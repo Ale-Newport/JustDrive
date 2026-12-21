@@ -1,0 +1,32 @@
+{
+  "name": "justdrive-gc",
+  "productName": "JustDrive",
+  "version": "0.1.0",
+  "description": "Conducción educativa en Gran Canaria",
+  "author": "JustDrive",
+  "private": true,
+  "type": "module",
+  "main": "apps/desktop/main.cjs",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts",
+    "build": "tsc --noEmit && vite build --base=./",
+    "desktop": "npm run build && electron .",
+    "package": "npm run build && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@electron/get": "5.1.1",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@types/three": "0.188.0",
+    "electron": "45.8.2",
+    "fflate": "0.8.4",
+    "lucide": "1.94.0",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "three": "0.188.0",
+    "tsx": "4.23.16",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

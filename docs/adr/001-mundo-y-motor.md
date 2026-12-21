@@ -1,0 +1,15 @@
+# ADR 001 · Mundo común y motor de ejecución
+
+## Decisión y pruebas
+
+El Mac de desarrollo tiene Node, Python 3.12, Blender, Xcode, Unity y Chrome. No se encontró Godot en PATH. La web estática y el paquete local ejecutan el mismo TypeScript, Three.js y WebGL2. Electron aporta Chromium local y ventanas sin duplicar la física. Implica una descarga grande y carece de acceso directo al par del volante. Se descartó la primera cadena de empaquetado con electron-builder por avisos de auditoría en dependencias transitivas.
+
+Se compararon proyecciones y representaciones con `geo/compare.py`, sin asumir que una coordenada de mapa sea una distancia física. Sobre 45 999 m geodésicos entre dos puntos de prueba, EPSG:3857 añade 6270 m, el plano local añade 177 m y REGCAN95 / UTM 28N resta 16,9 m. Se elige EPSG:4083. Con 5001 puntos sobre el segmento, JSON decimal comprimido ocupa 85 161 B, JSON con enteros 32 417 B y binario de enteros 18 976 B. Los índices y coordenadas se distribuyen en binario gzip, los atributos en JSON gzip. La cuantización a decímetros no acredita precisión decimétrica de las fuentes.
+
+## Alternativas consideradas
+
+- [Godot](https://github.com/godotengine/godot), [Jolt](https://github.com/jrouwe/JoltPhysics) y [SDL3](https://github.com/libsdl-org/SDL) ofrecen escenas nativas, cuerpos rígidos y periféricos. La [exportación web](https://docs.godotengine.org/en/4.5/tutorials/export/exporting_for_web.html) requiere compilar las extensiones para web y configurar el aislamiento para hilos. Queda abierta una ruta nativa si una comparación justifica los dos entornos. No se midieron Unity, Unreal ni Godot contra WebGL.
+- [Chrono](https://github.com/projectchrono/chrono) ofrece simulación multicuerpo y neumáticos que servirían de referencia para validar el modelo. [SUMO](https://github.com/eclipse-sumo/sumo) permite validar flujos microscópicos y demanda fuera de línea. No se distribuyen dependencias de ninguno.
+- [CARLA](https://github.com/carla-simulator/carla), [Town 12](https://carla.readthedocs.io/en/latest/map_town12/) y su [modo autónomo OpenDRIVE](https://carla.readthedocs.io/en/latest/adv_opendrive/) separan escenarios y carreteras. [OpenDRIVE](https://www.asam.net/standards/detail/opendrive/) es candidato a intercambio cuando haya curvas de referencia, perfiles y conexiones de carril validados. El formato interno no cumple OpenDRIVE ni OpenSCENARIO.
+- [OSM2World](https://github.com/tordanik/OSM2World) ofrece conversión de edificios. [OSMnx](https://github.com/gboeing/osmnx) simplifica grafos. Se preservan en su lugar los nodos originales con PyOsmium para no perder controles, niveles ni restricciones en la simplificación. [GDAL](https://github.com/OSGeo/gdal) mediante Rasterio reproyecta las geoceldas. [PDAL](https://github.com/PDAL/PDAL) resulta pertinente cuando se autoricen nubes LiDAR.
+- [Three.js](https://github.com/mrdoob/three.js) permite generar mallas en metros. Se eligió Canvas 2D frente a [MapLibre](https://github.com/maplibre/maplibre-gl-js) para dibujar directamente ese mismo grafo UTM sin teselas externas. No se ha medido una ventaja de rendimiento entre motores.

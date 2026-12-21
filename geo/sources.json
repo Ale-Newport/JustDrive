@@ -1,0 +1,5 @@
+{
+  "canarias.pbf": ["https://download.geofabrik.de/africa/canary-islands/canary-islands-261220.osm.pbf","f4f69aaff63ac6f3fb93b85cbb205d1aff39239115a5973543e6ad0048363f04"],
+  "27.tif": ["https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N27_00_W016_00_DEM/Copernicus_DSM_COG_10_N27_00_W016_00_DEM.tif","1d28cbade8135894a9a83eb389226c2d62e2ac232ed3875a8e4db4bdcebcdd76"],
+  "28.tif": ["https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N28_00_W016_00_DEM/Copernicus_DSM_COG_10_N28_00_W016_00_DEM.tif","4865311aef64a84053ea52bb5128660d25e2353e055ce02ac94d1518a5d3d9f9"]
+}
