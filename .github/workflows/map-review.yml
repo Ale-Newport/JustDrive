@@ -1,0 +1,31 @@
+name: Proponer cambios cartográficos
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '22 4 5 * *'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r geo/requirements.txt
+      - run: python -m unittest discover geo
+      - run: bash tools/world.sh
+      - run: python geo/fetch.py --latest
+      - run: python geo/build.py .cache/candidate
+      - run: python geo/review.py public/world .cache/candidate > changes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: propuesta
+          path: |
+            changes.json
+            .cache/candidate/manifest.json
+          retention-days: 14
