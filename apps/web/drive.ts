@@ -91,9 +91,14 @@ export async function drive(
   let c = incident
     ? { ...incident.frames[0].car }
     : vehicle(s.car, net.point(start.edge, start.t, true));
+  const initialDistance = c.dist;
   const spec = cars[c.index],
     view = new View(net, s);
-  if (incident) view.mode = type === "inside" ? 1 : 0;
+  if (incident) {
+    view.mode = type === "inside" ? 1 : 0;
+    $("cycle").textContent = "C · " + cameras[view.mode];
+    start = { edge: incident.edge, t: net.project(c, incident.edge).t };
+  }
   try {
     await view.world.update(c);
   } catch (e) {
@@ -101,13 +106,39 @@ export async function drive(
     view.destroy();
     throw e;
   }
+  if (!incident && view.world.blocked(c, spec.width, spec.length)) {
+    const candidate = [0.5, 0.25, 0.75, 0.1, 0.9].find(
+      (v) =>
+        !view.world.blocked(
+          net.point(start.edge, v, true),
+          spec.width,
+          spec.length,
+        ),
+    );
+    if (candidate === undefined) {
+      view.destroy();
+      engine.close();
+      throw new Error(
+        "La salida cruza un edificio cartografiado. Elige otro tramo.",
+      );
+    }
+    start = { ...start, t: candidate };
+    c = vehicle(s.car, net.point(start.edge, candidate, true));
+  }
+  let safe = { x: c.x, z: c.z, yaw: c.yaw };
   const traffic = new Traffic(net, s.density, s.seed);
   traffic.populate(c);
   const report: Report = {
     id: Date.now(),
     time: 0,
     start,
-    config: s,
+    config: {
+      ...s,
+      profiles: [s.profile],
+      favorites: [],
+      edited: [],
+      last: null,
+    },
     route,
     street: nameOf(net.way(start.edge)),
     distance: 0,
@@ -119,6 +150,9 @@ export async function drive(
     track: [],
     version: net.meta.stamp,
   };
+  if (s.mode === 4) {
+    $("keys").style.display = "block";
+  }
   const abort = new AbortController(),
     opt = { signal: abort.signal };
   const keys = new Set<string>(),
@@ -174,14 +208,14 @@ export async function drive(
   function log(kind: EventKind, note = "") {
     if (
       review ||
-      (!note &&
+      ((!note || kind === "off") &&
         t - (cooldown.get(kind) ?? -10) < (kind.includes("tall") ? 1 : 6))
     )
       return;
     cooldown.set(kind, t);
     const score = grade(kind, {
       assist: spec.auto || s.assist,
-      verified: kind === "crash",
+      verified: false,
     });
     report.events.push({
       time: t,
@@ -216,8 +250,10 @@ export async function drive(
     $("cycle").textContent = "C · " + cameras[view.mode];
   }
   function change(n: number) {
+    const prev = c.gear;
     if (!shift(c, n, u.clutch, s.assist))
       warn("Pisa el embrague o detén el coche para cambiar");
+    else if (prev !== c.gear) report.shifts++;
   }
   function button(code: string) {
     const k = s.keys;
@@ -512,6 +548,15 @@ export async function drive(
     const on = c.on,
       gear = c.gear;
     advance(c, u, gradeRoad, wet, s.assist, rough);
+    if (ticks % 4 === 0) {
+      if (
+        net.way(edge)[8] === 0 &&
+        view.world.blocked(c, spec.width, spec.length)
+      ) {
+        Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
+        log("off", "Límite de edificio cartografiado");
+      } else safe = { x: c.x, z: c.z, yaw: c.yaw };
+    }
     if (c.gear !== gear) report.shifts++;
     if (on && !c.on && c.energy > 0)
       log(u.brake > 0.1 ? "brakeStall" : "stall");
@@ -575,7 +620,19 @@ export async function drive(
         acc -= step;
       }
     }
-    view.render(c, actors, t, lights);
+    view.flash = !!turn && t % 1 < 0.52;
+    view.indicator = turn;
+    view.braking = u.brake > 0.1;
+    view.wiping = wiper;
+    view.render(
+      c,
+      actors,
+      review && incident ? incident.frames[0].time + t : t,
+      lights,
+    );
+    $("meter").hidden = view.mode === 1;
+    $("sim").classList.toggle("cockpit", view.mode === 1);
+    if (review) edge = net.nearest(c, 50).edge || edge;
     count++;
     if (now - lastFps >= 1000) {
       fps = Math.round((count * 1000) / (now - lastFps));
@@ -625,7 +682,18 @@ export async function drive(
     ]
       .filter(Boolean)
       .join(" · ");
-    $("keys").hidden = t > 8 || review;
+    $("keys").hidden = review || (s.mode !== 4 && (t > 8 || view.mode === 1));
+    if (s.mode === 4)
+      $("keys").textContent =
+        "Gas " +
+        Math.round(u.gas * 100) +
+        "% · Freno " +
+        Math.round(u.brake * 100) +
+        "% · Embrague " +
+        Math.round(u.clutch * 100) +
+        "% · Giro " +
+        Math.round(u.steer * 100) +
+        "%";
     if (t - lastWarning > 4) $("warning").textContent = "";
     if (aux && !aux.closed)
       aux.document.body.textContent =
@@ -645,7 +713,7 @@ export async function drive(
     frame = requestAnimationFrame(render);
     await ended;
     report.time = t;
-    report.distance = c.dist;
+    report.distance = c.dist - initialDistance;
     report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     return review ? undefined : report;
   } finally {

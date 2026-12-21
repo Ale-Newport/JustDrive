@@ -19,7 +19,7 @@ export class View {
   scene = new T.Scene();
   world: World;
   cam: T.PerspectiveCamera;
-  rear = new T.PerspectiveCamera(42, 3.8, 0.12, 200);
+  rear = new T.PerspectiveCamera(42, 3.8, 0.12, 650);
   root = new T.Group();
   model: T.Group;
   actors: T.Group[] = [];
@@ -30,12 +30,25 @@ export class View {
   cabin = new T.Group();
   wheel = new T.Group();
   mirror = new T.WebGLRenderTarget(456, 120);
+  sideMirrors = [
+    new T.WebGLRenderTarget(224, 136),
+    new T.WebGLRenderTarget(224, 136),
+  ];
+  sideCamera = new T.PerspectiveCamera(43, 224 / 136, 0.15, 650);
+  lastMirror = -1;
   rain?: T.Points;
   lastCell = "";
   mode = 0;
   look = 0;
   tilt = 0;
   time = 0;
+  panel = new T.CanvasTexture(document.createElement("canvas"));
+  dash = new T.CanvasTexture(document.createElement("canvas"));
+  wiper = new T.Group();
+  flash = false;
+  indicator = 0;
+  braking = false;
+  wiping = false;
   constructor(net: Network, s: Settings) {
     this.s = s;
     const gl = (this.renderer = new T.WebGLRenderer({
@@ -55,7 +68,7 @@ export class View {
     this.world = new World(net, s.quality, s.weather === 2);
     this.root.add(this.world.root);
     this.scene.environment = studio();
-    this.scene.environmentIntensity = 0.58;
+    this.scene.environmentIntensity = 0.32;
     const date = new Date(),
       day = (+date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 86400000;
     const dec = 0.409 * Math.sin((2 * Math.PI * (day - 81)) / 365),
@@ -97,7 +110,7 @@ export class View {
       30 * Math.cos(hr),
     );
     sun.color.setHex(0xffedd3);
-    sun.intensity = dayLight * (s.weather === 0 ? 2.45 : 0.85);
+    sun.intensity = dayLight * (s.weather === 0 ? 1.84 : 0.72);
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(s.quality === 2 ? 2048 : 1024);
     Object.assign(sun.shadow.camera, {
@@ -113,7 +126,7 @@ export class View {
     this.scene.add(
       sun,
       sun.target,
-      new T.HemisphereLight(0xe4efff, 0x9c8a78, 0.27 + dayLight * 1.9),
+      new T.HemisphereLight(0xe4efff, 0x9c8a78, 0.25 + dayLight * 1.25),
       this.lamp,
       this.lamp.target,
     );
@@ -167,6 +180,72 @@ export class View {
     this.cabin.add(mirror);
     box(this.cabin, dark, 0.252, 0.167, -0.544, 0.289, 0.087, 0.018, 0.008);
     this.cam.add(this.cabin);
+    const display = (
+      tex: T.CanvasTexture,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+    ) => {
+      tex.image.width = 512;
+      tex.image.height = 192;
+      tex.colorSpace = T.SRGBColorSpace;
+      const screen = new T.Mesh(
+        new T.PlaneGeometry(w, h),
+        new T.MeshBasicMaterial({ map: tex }),
+      );
+      screen.position.set(x, y, z);
+      this.cabin.add(screen);
+    };
+    display(this.panel, 0, -0.183, -0.427, 0.333, 0.115);
+    display(this.dash, 0.42, -0.179, -0.416, 0.268, 0.173);
+    box(this.wiper, dark, 0.31, 0, 0, 0.63, 0.009, 0.011);
+    this.wiper.position.set(-0.31, -0.235, -0.805);
+    this.cabin.add(this.wiper);
+    for (const sign of [-1, 1]) {
+      const mirror = new T.Mesh(
+        new T.PlaneGeometry(0.154, 0.091),
+        new T.MeshBasicMaterial({
+          map: this.sideMirrors[sign > 0 ? 1 : 0].texture,
+          side: T.DoubleSide,
+        }),
+      );
+      mirror.position.set(sign * 0.518, -0.049, -0.538);
+      mirror.scale.x = -1;
+      this.cabin.add(mirror);
+      box(
+        this.cabin,
+        dark,
+        mirror.position.x,
+        -0.049,
+        -0.556,
+        0.177,
+        0.106,
+        0.019,
+        0.009,
+      );
+    }
+    const texShade = document.createElement("canvas");
+    texShade.width = texShade.height = 128;
+    const context = texShade.getContext("2d")!;
+    const fade = context.createRadialGradient(64, 64, 28, 64, 64, 64);
+    fade.addColorStop(0, "#000d");
+    fade.addColorStop(1, "#0000");
+    context.fillStyle = fade;
+    context.fillRect(0, 0, 128, 128);
+    const shade = new T.Mesh(
+      new T.PlaneGeometry(2.94, 5.63),
+      new T.MeshBasicMaterial({
+        map: new T.CanvasTexture(texShade),
+        transparent: true,
+        depthWrite: false,
+      }),
+    );
+    shade.rotation.x = -Math.PI / 2;
+    shade.position.y = 0.019;
+    this.model.add(shade);
+
     if (s.weather === 2) {
       const pos = new Float32Array(4200);
       for (let i = 0; i < pos.length; i++) pos[i] = Math.random() * 34 - 17;
@@ -184,6 +263,82 @@ export class View {
       this.scene.add(this.rain);
     }
     this.resize();
+  }
+  instruments(car: Vehicle) {
+    const c = this.panel.image.getContext("2d")!;
+    c.fillStyle = "#0c131c";
+    c.fillRect(0, 0, 512, 192);
+    c.textAlign = "center";
+    for (const [x, value, limit] of [
+      [101, Math.abs(car.v) * 3.6, 200],
+      [411, car.rpm, 7500],
+    ]) {
+      for (let j = 0; j <= 40; j++) {
+        c.strokeStyle =
+          j > 34 ? "#f4472a" : (j * limit) / 40 < value ? "#ffcd42" : "#647488";
+        c.lineWidth = j % 5 === 0 ? 5 : 3;
+        const a = Math.PI * (0.73 + (j * 1.54) / 40);
+        c.beginPath();
+        c.moveTo(x + Math.cos(a) * 82, 99 + Math.sin(a) * 82);
+        c.lineTo(
+          x + Math.cos(a) * (j % 5 === 0 ? 63 : 72),
+          99 + Math.sin(a) * (j % 5 === 0 ? 63 : 72),
+        );
+        c.stroke();
+      }
+      c.fillStyle = "white";
+      c.font = "bold 40px sans-serif";
+      c.fillText(String(Math.round(value)), x, 106);
+      c.font = "18px sans-serif";
+      c.fillText(x === 101 ? "km/h" : "rpm", x, 144);
+    }
+    c.fillStyle = "#ffca33";
+    c.font = "bold 48px sans-serif";
+    c.fillText(
+      car.park
+        ? "P"
+        : car.gear < 0
+          ? "R"
+          : car.gear === 0
+            ? "N"
+            : (cars[car.index].auto ? "D" : "") + car.gear,
+      256,
+      106,
+    );
+    if (this.flash) {
+      c.fillStyle = "#58fa97";
+      c.font = "32px sans-serif";
+      c.fillText(
+        this.indicator === 2 ? "◀  ▶" : this.indicator < 0 ? "◀" : "▶",
+        256,
+        44,
+      );
+    }
+    c.fillStyle = "#cad5e1";
+    c.font = "19px sans-serif";
+    c.fillText(
+      Math.ceil((car.energy / cars[car.index].tank) * 100) + " %",
+      256,
+      149,
+    );
+    this.panel.needsUpdate = true;
+    const d = this.dash.image.getContext("2d")!;
+    d.fillStyle = "#102131";
+    d.fillRect(0, 0, 512, 192);
+    d.fillStyle = "#ffcd42";
+    d.font = "italic bold 36px sans-serif";
+    d.fillText("JustDrive", 31, 52);
+    d.font = "24px sans-serif";
+    d.fillStyle = "white";
+    d.fillText($("streetNow").textContent || "Gran Canaria", 32, 106, 450);
+    d.fillStyle = "#bfd6de";
+    d.fillText(
+      $("nav").textContent || $("modeNow").textContent || "",
+      32,
+      149,
+      450,
+    );
+    this.dash.needsUpdate = true;
   }
   resize() {
     const w = innerWidth,
@@ -218,6 +373,15 @@ export class View {
       g.rotation.set(Math.atan(incline(p)), -p.yaw - Math.PI / 2, 0, "YXZ");
     };
     place(model, car);
+    for (const part of model.children) {
+      if (
+        part instanceof T.Mesh &&
+        part.material.emissive &&
+        part.material.emissive.r > 0 &&
+        part.material.emissive.g === 0
+      )
+        part.material.emissiveIntensity = this.braking ? 6 : 1;
+    }
     model.rotation.x -= car.pitch;
     model.rotation.z -= car.roll;
     actors.forEach((p, i) => {
@@ -289,11 +453,35 @@ export class View {
     if (inside) {
       this.rear.position.set(-dx * 1.93, 1.18, -dz * 1.93);
       this.rear.lookAt(-dx * 10, 1 - grade * 10, -dz * 10);
-      renderer.setRenderTarget(this.mirror);
-      renderer.render(this.scene, this.rear);
-      renderer.setRenderTarget(null);
+      if (t - this.lastMirror > 0.06) {
+        this.lastMirror = t;
+        for (const d of [-1, 1]) {
+          this.sideCamera.position.set(
+            dx * 0.38 - dz * d,
+            1.08,
+            dz * 0.38 + dx * d,
+          );
+          this.sideCamera.lookAt(
+            -dx * 10 - dz * d * 3,
+            0.46 - grade * 10,
+            -dz * 10 + dx * d * 3,
+          );
+          renderer.setRenderTarget(this.sideMirrors[d > 0 ? 1 : 0]);
+          renderer.render(this.scene, this.sideCamera);
+        }
+        renderer.setRenderTarget(this.mirror);
+        renderer.render(this.scene, this.rear);
+        renderer.setRenderTarget(null);
+      }
       this.cabin.visible = true;
+      if (t - this.time > 0.08 || !this.time) {
+        this.instruments(car);
+        this.time = t;
+      }
+      this.wiper.visible = this.wiping;
+      this.wiper.rotation.z = (1 + Math.sin(t * 5)) * 0.78;
       this.cabin.position.x = mode === 4 ? -0.705 : 0;
+      this.cabin.rotation.set(this.tilt, this.look, 0, "YXZ");
       this.wheel.rotation.z = -car.wheel * 13;
     }
     renderer.render(this.scene, cam);
@@ -303,6 +491,7 @@ export class View {
     dispose(this.scene);
     this.scene.environment?.dispose();
     this.mirror.dispose();
+    this.sideMirrors.forEach((m) => m.dispose());
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();

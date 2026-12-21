@@ -58,12 +58,41 @@ class Batch {
         flatShading: true,
       }),
     );
+    // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
+    m.material.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        "varying vec3 gcPosition;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n gcPosition=position;",
+        );
+      shader.fragmentShader =
+        `varying vec3 gcPosition;
+     float hash2(vec2 p) {vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+     float gcNoise(vec2 p){
+       vec2 q=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);
+       return mix(mix(hash2(q),hash2(q+vec2(1,0)),u.x),mix(hash2(q+vec2(0,1)),hash2(q+vec2(1,1)),u.x),u.y);
+     }
+     ` +
+        shader.fragmentShader.replace(
+          "#include <color_fragment>",
+          `#include <color_fragment>
+     vec2 surface=gcPosition.xz+.6*gcPosition.yy;
+     float grain=hash2(floor(surface*36.));
+     diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
+     if(abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006){
+      float land=gcNoise(surface*.08)*.6+gcNoise(surface*.6)*.3+grain*.1;
+      diffuseColor.rgb*=mix(vec3(.25,.5,.28),vec3(1.,.92,.8),smoothstep(.26,.69,land));
+     }
+     `,
+        );
+    };
     m.receiveShadow = true;
     return m;
   }
 }
 const asphalt = 0x47494c,
-  stone = 0xc9beab;
+  stone = 0xaaa79f;
 function palm(b: Batch, x: number, y: number, z: number, h: number) {
   b.beam([x, y - 0.35, z], [x + 0.26, y + h, z], 0.17, 0x806045);
   for (let j = 0; j < 21; j++) {
@@ -132,9 +161,42 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       panel(0, w, ground, top - h + 1, 0.04 * sign, 0x92867c);
     }
     const count = Math.min(22, Math.floor(w / 2.8));
+    if (w > 3.1) {
+      for (const sign of [-1, 1]) {
+        const mid = w * 0.5,
+          base = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5) - 0.38;
+        panel(
+          mid - 0.76,
+          mid + 0.76,
+          base - 0.5,
+          base + 2.42,
+          0.09 * sign,
+          0x443626,
+        );
+        panel(
+          mid - 0.52,
+          mid + 0.52,
+          base + 0.87,
+          base + 2.23,
+          0.12 * sign,
+          0x263443,
+        );
+        panel(
+          mid - 0.18,
+          mid + 0.18,
+          base + 1.02,
+          base + 1.13,
+          0.14 * sign,
+          0xc0ad76,
+        );
+        panel(0, w, base + 2.54, base + 2.7, 0.22 * sign, 0xcbbdaf);
+      }
+    }
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
       for (let y = top - 2.63; y > top - h - 0.1; y -= 3.15) {
+        if (w > 3.1 && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
+          continue;
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         for (const sign of [-1, 1]) {
           panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
@@ -154,6 +216,43 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
   }
 }
 const size = 160;
+type Footprint = {
+  polygon: number[];
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+};
+function footprint(data: number[]): Footprint {
+  const xs = [],
+    zs = [];
+  for (let i = 1; i < data.length; i += 2) {
+    xs.push(data[i] / 10);
+    zs.push(data[i + 1] / 10);
+  }
+  return {
+    polygon: data,
+    minX: Math.min(...xs),
+    maxX: Math.max(...xs),
+    minZ: Math.min(...zs),
+    maxZ: Math.max(...zs),
+  };
+}
+function contains(f: Footprint, x: number, z: number) {
+  if (x < f.minX || x > f.maxX || z < f.minZ || z > f.maxZ) return false;
+  const p = f.polygon;
+  let inside = false;
+  for (let i = 1, j = p.length - 2; i < p.length; j = i, i += 2) {
+    if (
+      p[i + 1] > z * 10 !== p[j + 1] > z * 10 &&
+      x * 10 <
+        ((p[j] - p[i]) * (z * 10 - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]
+    )
+      inside = !inside;
+  }
+  return inside;
+}
+
 export class World {
   root = new T.Group();
   sectors = new Map<string, T.Group>();
@@ -167,6 +266,27 @@ export class World {
   signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>>();
   people: T.Group[] = [];
   active: Pose[] = [];
+  footprints = new Map<string, Footprint[]>();
+  blocked(p: Pose, w: number, l: number) {
+    const c = Math.cos(p.yaw),
+      s = Math.sin(p.yaw);
+    for (const entries of this.footprints.values())
+      for (const f of entries) {
+        if (
+          f.maxX < p.x - 4 ||
+          f.minX > p.x + 4 ||
+          f.maxZ < p.z - 4 ||
+          f.minZ > p.z + 4
+        )
+          continue;
+        if (contains(f, p.x, p.z)) return true;
+        for (const x of [-l * 0.48, l * 0.48])
+          for (const z of [-w * 0.46, w * 0.46])
+            if (contains(f, p.x + c * x - s * z, p.z + s * x + c * z))
+              return true;
+      }
+    return false;
+  }
   constructor(net: Network, q: number, wet: boolean) {
     this.net = net;
     this.quality = q;
@@ -203,6 +323,7 @@ export class World {
         this.root.remove(g);
         dispose(g);
         this.sectors.delete(k);
+        this.footprints.delete(k);
       }
     for (const k of this.tiles.keys()) {
       const [a, d] = k.split("_").map(Number);
@@ -243,10 +364,14 @@ export class World {
     const b = new Batch(),
       houses = new Batch(),
       rand = rng(cx * 573 + cz);
+    const footprints: Footprint[] = [];
+    this.footprints.set(cx + "_" + cz, footprints);
     for (const rows of await Promise.all(tiles))
       for (const pts of rows) {
-        if (inside(pts[1] / 10, pts[2] / 10))
+        if (inside(pts[1] / 10, pts[2] / 10)) {
+          footprints.push(footprint(pts));
           building(houses, pts, net, this.quality > 0);
+        }
       }
     if (houses.xyz.length) {
       const mesh = houses.mesh();
@@ -262,7 +387,7 @@ export class World {
           terrain(x + 5, z),
           terrain(x + 5, z + 5),
           terrain(x, z + 5),
-          a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x89834b : 0xb39f71,
+          a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x747842 : 0x9a8b65,
         );
       }
     for (const i of net.near(originX + 80, originZ + 80, 110)) {
@@ -287,15 +412,24 @@ export class World {
         color: number,
       ) => b.quad(f(d, u, h), f(end, u, h), f(end, v, h), f(d, v, h), color);
       const urban = r[3] >= 4 && r[3] <= 7 && !r[8];
-      const center = f(l / 2, 0);
-      if (!inside(center[0], center[2])) continue;
+      if (
+        !inside(a.x, a.z) &&
+        !inside(a.x + l * cos, a.z + l * sin) &&
+        (Math.max(a.x, a.x + l * cos) < originX ||
+          Math.min(a.x, a.x + l * cos) > originX + size ||
+          Math.max(a.z, a.z + l * sin) < originZ ||
+          Math.min(a.z, a.z + l * sin) > originZ + size)
+      )
+        continue;
       const roadColor = this.wet ? 0x343b40 : asphalt;
       for (const d of [0, l]) {
         const [x, y, z] = f(d, 0);
-        b.circle(x, y - 0.018, z, w * 0.5, roadColor);
+        if (inside(x, z)) b.circle(x, y - 0.018, z, w * 0.5, roadColor);
       }
       for (let d = 0; d < l; d += 3) {
         const end = Math.min(d + 3, l);
+        const mid = (end + d) / 2;
+        if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
@@ -334,6 +468,43 @@ export class World {
                 );
               }
             }
+            if (sign === 1) {
+              const off = q + 2.35;
+              const [x, y, z] = f(d, off);
+              if (net.nearest({ x, z }, 12).d > w / 2 + 1.5) {
+                b.quad(
+                  f(d, off, -0.5),
+                  f(end, off, -0.5),
+                  f(end, off, 0.52),
+                  f(d, off, 0.52),
+                  0x89715c,
+                );
+                panel(d, end, off - 0.05, off + 0.31, 0.53, 0xddd4bd);
+                if (d % 18 === 0) palm(b, x, y - 0.3, z, 3.8 + rand() * 1.8);
+                for (let j = 0; j < 7; j++) {
+                  const height = rand() * 0.65 + 0.55;
+                  const anchor = f(d + j * 0.43, off + 0.73, 0.27);
+                  for (let k = 0; k < 8; k++) {
+                    const a = k * 0.785;
+                    const tip: V = [
+                      anchor[0] + Math.cos(a) * 0.58,
+                      anchor[1] + height * rand(),
+                      anchor[2] + Math.sin(a) * 0.58,
+                    ];
+                    b.tri(
+                      anchor,
+                      [
+                        anchor[0] + Math.cos(a + 0.5) * 0.51,
+                        anchor[1] + 0.36,
+                        anchor[2] + Math.sin(a + 0.5) * 0.51,
+                      ],
+                      tip,
+                      [0x607a35, 0x43652d, 0x72954b][k % 3],
+                    );
+                  }
+                }
+              }
+            }
             if (d % 24 === 12 && sign === -1 && rand() > 0.18) {
               const [x, y, z] = f(d, q - 1.15);
               if (net.nearest({ x, z }, 10).d > w / 2 + 0.48)
@@ -363,6 +534,7 @@ export class World {
           d = signed > 0 ? l : 0,
           sg = Math.sign(signed),
           q = sg * (w / 2 + 0.48);
+        if (!inside(a.x + cos * d, a.z + sin * d)) continue;
         if (kind === "crossing") {
           if (!this.crossings.has(control[0]))
             this.crossings.set(control[0], signed);

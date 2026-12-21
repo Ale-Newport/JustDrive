@@ -132,7 +132,10 @@ const item = (to: string, title: string, desc = "") =>
 const list = (html: string) => '<div class="list">' + html + "</div>";
 const num = (n: number) =>
   n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
-const km = (m: number) => num(m / 1000) + " km";
+const km = (m: number) =>
+  m < 1000
+    ? Math.round(m) + " m"
+    : (m / 1000).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " km";
 const label = (
   k: keyof Options,
   name: string,
@@ -356,6 +359,9 @@ const lessons = [
 function setLesson(i: number) {
   s.lesson = i;
   s.mode = 2;
+  map.route = [];
+  map.dest = 0;
+  map.track = [];
   if ([3, 4, 6, 17].includes(i)) {
     s.car = 1;
     s.assist = false;
@@ -418,8 +424,18 @@ async function menu(key: string) {
     town = net.towns[r[10]],
     stats = net.meta.stats;
   switch (k) {
+    case "resetPlace":
+      select(20021, 0.23);
+      map.fit();
+      dlg.close();
+      break;
     case "drive":
       s.mode = 0;
+      choosingGoal = false;
+      $("panel").hidden = false;
+      $("restore").hidden = true;
+      query.value = "";
+      query.placeholder = "Buscar calle o lugar";
       map.route = [];
       map.dest = 0;
       map.track = [];
@@ -510,6 +526,11 @@ async function menu(key: string) {
           "</p>" +
           list(
             item("choose", "Buscar o elegir en el mapa") +
+              item(
+                "resetPlace",
+                "Siete Palmas · Hoya del Enamorado",
+                "Referencia de práctica sin verificar",
+              ) +
               (!r[4]
                 ? item("flip", "Invertir sentido de salida")
                 : item("center", "Sentido único · Ver salida")) +
@@ -551,6 +572,9 @@ async function menu(key: string) {
       break;
     case "destination":
       s.mode = 1;
+      map.route = [];
+      map.dest = 0;
+      map.track = [];
       choose(true);
       break;
     case "settings":
@@ -668,6 +692,7 @@ async function menu(key: string) {
       break;
     case "generate":
       s.mode = 3;
+      map.track = [];
       map.dest = 0;
       map.route = net.practice(
         map.start.edge,
@@ -707,6 +732,9 @@ async function menu(key: string) {
         $<HTMLSelectElement>("pupil").value;
       if (!s.profiles.includes(s.profile)) s.profiles.push(s.profile);
       s.mode = 4;
+      map.route = [];
+      map.dest = 0;
+      map.track = [];
       dlg.close();
       break;
     case "layers": {
@@ -849,7 +877,7 @@ async function menu(key: string) {
           esc(s.profile) +
           " · " +
           reports.length +
-          " sesiones · " +
+          (reports.length === 1 ? " sesión · " : " sesiones · ") +
           km(reports.reduce((n, r) => n + r.distance, 0)) +
           " · " +
           clock(reports.reduce((n, r) => n + r.time, 0)) +
@@ -903,6 +931,19 @@ async function menu(key: string) {
       dlg.close();
       await start(i, k);
       break;
+    case "locateEvent": {
+      const e = report.events[i],
+        p = e.frames.reduce((a, b) =>
+          Math.abs(a.time - e.time) < Math.abs(b.time - e.time) ? a : b,
+        ).car;
+      map.track = e.frames.map((f) => f.car);
+      map.start = { edge: e.edge, t: net.project(p, e.edge).t };
+      map.route = [];
+      map.dest = 0;
+      map.focus(p, 3);
+      dlg.close();
+      break;
+    }
     case "track":
       map.track = report.track;
       map.route = [];
@@ -951,11 +992,11 @@ function summary(r: Report) {
       (res.fail ? "No apto estimado" : "Sin umbral de suspenso") +
       "</h3><p>" +
       res.L +
-      " leves · " +
+      (res.L === 1 ? " leve · " : " leves · ") +
       res.D +
-      " deficientes · " +
+      (res.D === 1 ? " deficiente · " : " deficientes · ") +
       res.E +
-      " eliminatorias</p><p>" +
+      (res.E === 1 ? " eliminatoria</p><p>" : " eliminatorias</p><p>") +
       clock(r.time) +
       " min · " +
       km(r.distance) +
@@ -963,13 +1004,21 @@ function summary(r: Report) {
       num(r.vmax) +
       " km/h</p><p>" +
       r.brakes +
-      " frenadas · " +
+      (r.brakes === 1 ? " frenada · " : " frenadas · ") +
       r.accels +
-      " aceleraciones · " +
+      (r.accels === 1 ? " aceleración · " : " aceleraciones · ") +
       r.shifts +
       " cambios · " +
       r.events.filter((e) => e.kind.toLowerCase().includes("stall")).length +
-      " calados</p><p>Evaluación educativa parcial. Sin validez oficial ni garantía de aprobado. No se comprueba la mirada ni se puntúan señales sin verificar. El guion indica un aviso sin penalización.</p>" +
+      " calados</p><p>" +
+      esc(modes[r.config.mode]) +
+      " · " +
+      esc(r.config.profile) +
+      " · " +
+      (r.config.assist ? "Asistencia activada" : cars[r.config.car].box) +
+      " · " +
+      rules.version +
+      "</p><p>Evaluación educativa parcial. Sin validez oficial ni garantía de aprobado. No se comprueba la mirada ni se puntúan señales sin verificar. El guion indica un aviso sin penalización.</p>" +
       r.events
         .map(
           (e, i) =>
@@ -986,6 +1035,7 @@ function summary(r: Report) {
             " · " +
             rules.events[e.kind][3] +
             '</p><div class="row">' +
+            btn("locateEvent:" + i, "Mapa", "secondary") +
             btn("inside:" + i, "Cabina", "secondary") +
             btn("replay:" + i, "Exterior", "secondary") +
             btn("retry:" + i, "Practicar", "secondary") +
@@ -1099,7 +1149,7 @@ $("route").onclick = () =>
   menu(["drive", "destination", "academy", "exam", "instructor"][s.mode]);
 $("star").onclick = () => {
   const j = s.favorites.findIndex((f) => f.edge === map.start.edge);
-  if (j < 0) s.favorites.push(map.start);
+  if (j < 0) s.favorites.push({ ...map.start });
   else s.favorites.splice(j, 1);
   update();
   toast(j < 0 ? "Salida guardada" : "Salida eliminada de favoritos");

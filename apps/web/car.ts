@@ -170,10 +170,15 @@ export function vehicleMesh(index: number, lite = false) {
   add(black, 0, 0.636, -2.114, 1.16, 0.124, 0.058, 0.025);
   add(rim, 0, 0.672, -2.149, 1.08, 0.015, 0.01);
   add(black, 0, 0.242, 2.057, 1.51, 0.169, 0.145, 0.05);
-  add(black, 0, 0.77, 2.098, 1.48, 0.118, 0.053, 0.025);
+  add(black, 0, 0.77, 2.112, 1.48, 0.118, 0.053, 0.025);
   add(white, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
   add(white, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
   if (!lite) {
+    add(black, 0, 0.485, 2.139, 0.301, 0.045, 0.009);
+    add(black, 0, 0.337, 2.128, 1.35, 0.028, 0.012);
+    add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021, 0.01).rotation.z =
+      Math.PI / 4;
+    add(red, 0, 1.39, end + 0.13, 0.53, 0.031, 0.047);
     add(black, 0, 0.441, -2.179, 0.3, 0.042, 0.009);
     add(rim, 0, 0.628, -2.151, 0.084, 0.08, 0.019, 0.008).rotation.z =
       Math.PI / 4;
@@ -199,10 +204,10 @@ export function vehicleMesh(index: number, lite = false) {
       part.rotation.set(a, b * d, c * d);
       return part;
     };
-    bar(black, 0.704, 0.638, -2.061, 0.451, 0.15, 0.077, 0, 0.394, 0, 0.034);
-    bar(white, 0.7, 0.664, -2.104, 0.391, 0.052, 0.033, 0, 0.396, 0.061);
-    bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, 0.27, 0, 0.03);
-    bar(red, 0.621, 0.795, 2.096, 0.461, 0.093, 0.05, 0, -0.224, 0.024);
+    bar(black, 0.704, 0.638, -2.061, 0.451, 0.15, 0.077, 0, -0.31, 0, 0.034);
+    bar(white, 0.7, 0.664, -2.104, 0.391, 0.052, 0.033, 0, -0.31, 0.061);
+    bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, -0.24, 0, 0.03);
+    bar(red, 0.59, 0.795, 2.113, 0.49, 0.105, 0.073, 0, 0.176, 0.024);
     bar(red, 0.836, 0.798, 1.897, 0.067, 0.095, 0.367, 0, -0.276);
     bar(paint, 0.795, 1.161, -0.722, 0.065, 0.75, 0.068, 0.92, 0, 0.135);
     bar(
@@ -302,7 +307,8 @@ export function preview(canvas: HTMLCanvasElement) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(24, 740 / 320, 0.1, 80);
   scene.environment = studio();
-  const sun = new T.DirectionalLight(0xfff6e8, 2.45);
+  scene.environmentIntensity = 0.52;
+  const sun = new T.DirectionalLight(0xfff6e8, 1.32);
   sun.position.set(3, 6, -3);
   scene.add(sun, new T.HemisphereLight(0xffffff, 0x444455, 1.05));
   let model: T.Group;
@@ -315,7 +321,7 @@ export function preview(canvas: HTMLCanvasElement) {
     scene.add(model);
     const s = cars[index];
     camera.position
-      .set(5.28, 2.46, -5.22)
+      .set(5.24, 1.99, -4.66)
       .multiplyScalar((s.length + 1.6) / 5.87);
     camera.lookAt(0, s.height * 0.52, 0);
     renderer.render(scene, camera);

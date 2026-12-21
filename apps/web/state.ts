@@ -71,7 +71,7 @@ const defaults = {
   seat: 0,
   quality: 1,
   scale: 100,
-  keys: actions,
+  keys: { ...actions },
   dead: 0.08,
   invert: false,
   steer: 0,
@@ -155,7 +155,7 @@ export const esc = (text: unknown) =>
     .replaceAll('"', "&quot;");
 export const clock = (secs: number) =>
   [Math.floor(secs / 60), Math.floor(secs % 60)]
-    .map((n) => ("0" + n).slice(-2))
+    .map((n) => String(n).padStart(2, "0"))
     .join(":");
 let timer = 0;
 export function toast(message: string) {

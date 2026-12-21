@@ -335,9 +335,20 @@ export class Island {
               ? ["San Bartolomé", "de Tirajana"]
               : [name];
       const l = Math.max(...words.map((v) => c.measureText(v).width)) / 2;
-      const lx = name === "Las Palmas de Gran Canaria" ? x + l + 10 : x,
-        ly = name === "Las Palmas de Gran Canaria" ? y - 7 : y - 13;
-      if (!space(lx, ly, l + 5, sz * words.length * 0.57 + 4)) continue;
+      const lx =
+          name === "Las Palmas de Gran Canaria"
+            ? w < 760
+              ? x - 20
+              : x + l + 19
+            : x,
+        ly =
+          name === "Las Palmas de Gran Canaria"
+            ? w < 760
+              ? y - 44
+              : y - 7
+            : y - 13;
+      if (!space(lx, ly, l + 5, sz * words.length * 0.57 + 4) && i !== 0)
+        continue;
       c.fillStyle = "#fafcfc";
       c.shadowColor = "#081621";
       c.shadowBlur = 5;
