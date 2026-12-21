@@ -1,0 +1,169 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import { Network, angle, width, lanes } from "../core/network.ts";
+import { advance, step, vehicle, shift, cars } from "../core/vehicle.ts";
+import { grade, result } from "../core/exam.ts";
+import { Traffic, phase } from "../core/traffic.ts";
+const binary = (key: string) =>
+  new Uint8Array(gunzipSync(readFileSync("public/world/" + key + ".bin")))
+    .buffer;
+const net = new Network(
+  JSON.parse(readFileSync("public/world/manifest.json", "utf-8")),
+  JSON.parse(new TextDecoder().decode(binary("network"))),
+  new Int32Array(binary("positions")),
+  new Uint32Array(binary("edges")),
+);
+net.heights = new Uint16Array(binary("height"));
+const start = 20021,
+  p = net.point(start, 0.23, true);
+test("origen métrico, red y relieve", () => {
+  assert.equal(net.towns.length, 21);
+  assert.match(net.way(start)[1], /Hoya del Enamorado/);
+  assert.equal(net.towns[net.way(start)[10]], "Las Palmas de Gran Canaria");
+  assert.ok(Math.abs(net.node(net.from(20014)).x - 45902) < 0.1);
+  assert.ok(net.height(p.x, p.z) > 30 && net.height(p.x, p.z) < 350);
+  assert.equal(net.heights?.length, 2241 ** 2);
+  assert.equal(net.meta.stats.edges, net.lengths.length - 1);
+  assert.ok(net.meta.stats.traffic_signals > 0);
+});
+test("topología, accesos, sentidos, altura y grafo insular", () => {
+  let m = 0,
+    one = 0,
+    bridge = 0,
+    tunnel = 0,
+    circle = 0;
+  for (let i = 1; i < net.lengths.length; i++) {
+    const r = net.way(i);
+    assert.ok(net.len(i) > 0 && net.len(i) < 3000);
+    assert.ok(width(r) > 2 && lanes(r) >= 1 && r[7] >= 0);
+    assert.ok(r[13] !== "private" && r[13] !== "no");
+    if (r[8] > 0) bridge++;
+    if (r[8] < 0) tunnel++;
+    if (r[9]) circle++;
+    if (r[4]) one++;
+    m += net.len(i);
+    for (const j of net.choices(i)) {
+      assert.equal(net.to(i), net.from(j));
+      assert.ok(j > 0 || !net.way(j)[4]);
+      assert.notEqual(j, -i);
+    }
+  }
+  assert.ok(m > 5000000 && bridge * tunnel * circle * one > 0);
+  console.log({ m, bridge, tunnel, circle, one });
+});
+test("ruta dirigida Siete Palmas a Maspalomas", () => {
+  const [, x, z] = net.data.places.find((a) => a[0] === "Maspalomas")!;
+  const dest = net.nearest({ x: x / 10, z: z / 10 }, 450, true);
+  const path = net.route(start, dest.edge);
+  const km = path.reduce((n, i) => n + net.len(i), 0) / 1000;
+  console.log({ km, segments: path.length });
+  assert.ok(km > 40 && km < 85);
+  assert.equal(Math.abs(path.at(-1)!), dest.edge);
+  assert.ok(path.slice(1).every((j, k) => net.choices(path[k]).includes(j)));
+});
+test("semillas, giros y continuidad", () => {
+  const a = net.practice(start, 15, 6000);
+  assert.deepEqual(a, net.practice(start, 15, 6000));
+  assert.notDeepEqual(a, net.practice(start, 17, 6000));
+  assert.ok(a.slice(1).every((j, k) => net.choices(a[k]).includes(j)));
+});
+const input = { gas: 0, brake: 0, steer: 0, clutch: 0, hand: false };
+function run(
+  seconds: number,
+  gas: number,
+  brake: number,
+  wet = false,
+  v = 0,
+  slope = 0,
+  steer = 0,
+) {
+  const c = vehicle(0, p);
+  c.v = v;
+  for (let i = 0; i < seconds / step; i++)
+    advance(c, { ...input, gas, brake, steer }, slope, wet);
+  return c;
+}
+test("frenada en seco y mojado desde 80 km/h", () => {
+  const dry = run(6, 0, 1, false, 80 / 3.6),
+    wet = run(6, 0, 1, true, 80 / 3.6);
+  console.log({ dry: dry.dist, wet: wet.dist });
+  assert.equal(dry.v, 0);
+  assert.ok(dry.dist > 20 && dry.dist < 35 && wet.dist > dry.dist * 1.25);
+});
+test("pendiente, giro, ABS simplificado y aceleración", () => {
+  assert.ok(run(3, 1, 0).v > 7);
+  assert.ok(run(4, 1, 0, false, 0, 0.1).v < run(4, 1, 0).v);
+  assert.ok(angle(run(2, 0.5, 0, false, 4, 0, 0.2).yaw - p.yaw) > 0.2);
+  assert.ok(Math.abs(run(10, 0.6, 0, false, 10, 0, 0.5).side) < 8);
+});
+test("cambio manual, calado y marcha atrás", () => {
+  const c = vehicle(1, p);
+  assert.ok(!shift(c, 1, 0));
+  assert.ok(shift(c, 1, 1));
+  for (let i = 0; i < 120; i++) advance(c, input, 0);
+  assert.equal(c.on, false);
+  const a = vehicle(0, p);
+  shift(a, -1, 0);
+  for (let i = 0; i < 240; i++) advance(a, { ...input, gas: 0.6 }, 0);
+  assert.ok(a.v < 0);
+  assert.equal(shift(a, 1, 0), false);
+});
+test("independencia del ritmo de presentación", () => {
+  function at(fps: number) {
+    const c = vehicle(0, p);
+    let t = 0;
+    for (let j = 0; j < fps * 5; j++) {
+      t += 1 / fps;
+      while (t >= step - 1e-10) {
+        advance(c, { ...input, gas: 1 }, 0);
+        t -= step;
+      }
+    }
+    return c;
+  }
+  assert.deepEqual(at(30), at(60));
+  assert.deepEqual(at(144), at(60));
+  assert.equal(cars.length, 12);
+});
+test("umbrales de vías abiertas", () => {
+  for (const [text, fail] of [
+    ["E", true],
+    ["DD", true],
+    ["DLLLLL", true],
+    ["LLLLLLLLLL", true],
+    ["DLLLL", false],
+    ["LLLLLLLLL", false],
+    ["", false],
+  ] as const)
+    assert.equal(
+      result([...text].map((grade) => ({ grade: grade as "D" | "E" | "L" })))
+        .fail,
+      fail,
+    );
+});
+test("evidencia y excepciones", () => {
+  assert.equal(grade("red"), "–");
+  assert.equal(grade("red", { verified: true }), "E");
+  assert.equal(grade("help", { correct: false, danger: true }), "–");
+  assert.equal(grade("help", { correct: true, danger: true }), "E");
+  assert.equal(grade("stall", { assist: true }), "–");
+  assert.equal(grade("stall"), "L");
+  assert.equal(grade("rollback"), "D");
+  assert.equal(grade("crash"), "–");
+  assert.equal(grade("belt"), "L");
+});
+test("fases y movimiento de agentes", () => {
+  assert.equal(phase(0, 0), "green");
+  assert.equal(phase(25, 0), "amber");
+  assert.equal(phase(27, 0), "red");
+  for (let t = 0; t < 120; t++)
+    assert.ok(phase(t, 0) === "red" || phase(t, Math.PI / 2) === "red");
+  const tr = new Traffic(net, 2, 17);
+  tr.populate(p);
+  const old = tr.agents.map((a) => a.x);
+  for (let i = 0; i < 300; i++) tr.tick(1 / 30, i / 30, p);
+  assert.ok(tr.agents.some((a, i) => Math.abs(a.x - old[i]) > 1));
+  assert.ok(tr.agents.every((a) => a.v >= 0 && Number.isFinite(a.z)));
+});

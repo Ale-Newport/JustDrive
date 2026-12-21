@@ -9,10 +9,13 @@
   "main": "apps/desktop/main.cjs",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
     "build": "tsc --noEmit && vite build --base=./",
     "desktop": "npm run build && electron .",
-    "package": "npm run build && electron-builder --publish never"
+    "package": "npm run build && node tools/package.mjs",
+    "predev": "node tools/prepare.mjs",
+    "prebuild": "node tools/prepare.mjs",
+    "pretest": "node tools/prepare.mjs"
   },
   "devDependencies": {
     "@electron/get": "5.1.1",

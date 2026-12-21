@@ -1,0 +1,70 @@
+{
+  "version": "DGT-B-2026-12",
+  "source": "https://www.dgt.es/export/sites/web-DGT/.galleries/downloads/nuestros_servicios/permisos-de-conducir/obtener-un-nuevo-permiso/examen-practico/CRITERIOS_DE_CALIFICACION_DICIEMBRE_2026.pdf",
+  "sha256": "d989b9824459c1975999edca5017a9948841c8c02d2ddc8bc04a7fc54ec60dba",
+  "regulation": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-9481",
+  "minutes": 25,
+  "fail": [{ "E": 1 }, { "D": 2 }, { "D": 1, "L": 5 }, { "L": 10 }],
+  "events": {
+    "belt": [
+      "2.3",
+      "L",
+      "Salida sin cinturón",
+      "Abróchate antes de iniciar la marcha."
+    ],
+    "stall": [
+      "13.2.2",
+      "L",
+      "Calado al salir",
+      "Pisa el embrague, arranca y suelta el pedal gradualmente."
+    ],
+    "brakeStall": [
+      "13.2.1",
+      "L",
+      "Calado al frenar",
+      "Desembraga antes de que el motor se detenga."
+    ],
+    "rollback": [
+      "13.2.2",
+      "D",
+      "Retroceso superior a 50 cm",
+      "Mantén el freno hasta alcanzar el punto de fricción."
+    ],
+    "crash": [
+      "15.1.1",
+      "E",
+      "Contacto con otro usuario",
+      "Anticipa la trayectoria y aumenta la distancia de seguridad."
+    ],
+    "red": [
+      "11.3",
+      "E",
+      "Semáforo en rojo",
+      "Detente antes de la línea y comprueba la fase."
+    ],
+    "help": [
+      "15.1.6",
+      "E",
+      "Intervención del profesor",
+      "Revisa la situación con tu instructor."
+    ],
+    "off": [
+      "",
+      "–",
+      "Fuera de la calzada modelada",
+      "Comprueba los márgenes y recupera la trayectoria."
+    ],
+    "fast": [
+      "",
+      "–",
+      "Superado el límite cartografiado",
+      "Contrasta la señalización e inicia la reducción con antelación."
+    ],
+    "stop": [
+      "",
+      "–",
+      "Posible STOP sin detención",
+      "Comprueba la señal y detente en la línea correspondiente."
+    ]
+  }
+}

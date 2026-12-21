@@ -1,0 +1,149 @@
+import {
+  Network,
+  type Pose,
+  distance,
+  angle,
+  clamp,
+  rng,
+  width,
+} from "./network.ts";
+export const phase = (time: number, yaw: number) => {
+  const n = (time + (Math.abs(Math.sin(yaw)) > 0.707 ? 29 : 0)) % 58;
+  return n < 24 ? "green" : n < 27 ? "amber" : "red";
+};
+type Agent = Pose & {
+  edge: number;
+  t: number;
+  v: number;
+  wait: number;
+  target: number;
+  done: boolean;
+};
+export function applies(net: Network, i: number) {
+  const c = net.controls.get(net.to(i));
+  if ((c?.[4] === "forward" && i < 0) || (c?.[4] === "backward" && i > 0))
+    return;
+  return c;
+}
+export class Traffic {
+  agents: Agent[] = [];
+  random: () => number;
+  net: Network;
+  density: number;
+  constructor(net: Network, density: number, seed: number) {
+    this.net = net;
+    this.density = density;
+    this.random = rng(seed);
+  }
+  populate(p: Pose) {
+    const net = this.net;
+    this.agents = this.agents.filter((a) => distance(a, p) < 240);
+    if (this.agents.length >= this.density * 5) return;
+    const edges = [...net.near(p.x, p.z, 150)].filter(
+      (i) => net.len(i) > 14 && net.way(i)[3] !== 8,
+    );
+    for (
+      let n = 0;
+      n < 40 && this.agents.length < this.density * 5 && edges.length;
+      n++
+    ) {
+      let i = edges[Math.floor(this.random() * edges.length)];
+      if (!net.way(i)[4] && this.random() < 0.5) i = -i;
+      const t = 0.2 + 0.6 * this.random(),
+        pos = net.point(i, t, true);
+      if (
+        distance(p, pos) < (this.agents.length ? 45 : 24) ||
+        distance(p, pos) > 176 ||
+        this.agents.some((a) => distance(pos, a) < 14)
+      )
+        continue;
+      this.agents.push({
+        ...pos,
+        edge: i,
+        t,
+        v: 2,
+        wait: 0,
+        target: 0.68 + 0.26 * this.random(),
+        done: false,
+      });
+    }
+  }
+  tick(dt: number, time: number, player: Pose) {
+    const net = this.net;
+    for (const a of this.agents) {
+      const i = a.edge,
+        r = net.way(i),
+        d = net.len(i) * (1 - a.t),
+        control = applies(net, i),
+        options = net.choices(i);
+      let target =
+        Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
+      if (options.length > 1 || r[9]) target = Math.min(target, 5.5);
+      let gap = options.length ? Infinity : d;
+      const kind = control?.[2];
+      if (
+        (kind === "traffic_signals" && phase(time, a.yaw) !== "green") ||
+        (kind === "stop" && !a.done) ||
+        (kind === "crossing" && pedestrian(time, net.to(i)) !== null)
+      ) {
+        gap = Math.min(gap, d + 0.8);
+        if (kind === "stop" && d < 5 && a.v < 0.4) {
+          a.wait += dt;
+          if (a.wait > 1.5) a.done = true;
+        }
+      }
+      for (const b of [player, ...this.agents]) {
+        if (b === a) continue;
+        const dx = b.x - a.x,
+          dz = b.z - a.z,
+          along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
+          across = dz * Math.cos(a.yaw) - dx * Math.sin(a.yaw);
+        if (along > 0 && Math.abs(across) < 1.86)
+          gap = Math.min(gap, along - 2.4);
+        if (
+          d < 14 &&
+          (kind === "give_way" || options.length > 1) &&
+          distance(b, net.node(net.to(i))) < 7 &&
+          distance(b, a) > 4
+        )
+          gap = Math.min(gap, d);
+      }
+      target = Math.min(target, Math.sqrt(Math.max(0, 5 * (gap - 3.1))));
+      a.v += clamp(target - a.v, -5 * dt, 1.9 * dt);
+      a.t += (a.v * dt) / net.len(i);
+      if (a.t >= 1) {
+        if (!options.length) {
+          a.v = 0;
+          a.t = 1;
+          continue;
+        }
+        a.edge = options[Math.floor(this.random() * options.length)];
+        a.t = 0;
+        a.wait = 0;
+        a.done = false;
+      }
+      const next = net.point(a.edge, a.t, true);
+      const k = clamp(dt * 10, 0, 1);
+      a.x += (next.x - a.x) * k;
+      a.z += (next.z - a.z) * k;
+      a.yaw += angle(next.yaw - a.yaw) * k;
+    }
+  }
+}
+export function pedestrian(t: number, id: number) {
+  if (id % 4 !== 0) return null;
+  const u = (t + id * 13) % 31;
+  return u < 10 ? u / 10 : null;
+}
+export function walker(net: Network, i: number, t: number) {
+  const n = net.to(i),
+    u = pedestrian(t, n);
+  if (u === null) return;
+  const a = net.point(i, 1),
+    k = (u - 0.5) * (width(net.way(i)) + 3);
+  return {
+    x: a.x - Math.sin(a.yaw) * k,
+    z: a.z + Math.cos(a.yaw) * k,
+    yaw: a.yaw + Math.PI / 2,
+  };
+}

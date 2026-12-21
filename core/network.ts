@@ -1,0 +1,350 @@
+import { gunzipSync, strFromU8 } from "fflate";
+export type Point = { x: number; z: number };
+export type Pose = Point & { yaw: number };
+export type Way = [
+  id: number,
+  name: string,
+  ref: string,
+  type: number,
+  oneway: number,
+  lanes: number,
+  widthDm: number,
+  speed: number,
+  structure: number,
+  roundabout: number,
+  town: number,
+  end: number,
+  detail: Record<string, string>,
+  access: string,
+  edited: string,
+];
+export type Control = [
+  node: number,
+  id: number,
+  kind: string,
+  sign: string,
+  dir: string,
+  date: string,
+  crossing: string,
+];
+export type Place = [string, number, number, string];
+type Dataset = {
+  roads: Way[];
+  controls: Control[];
+  places: Place[];
+  turns: [number, number, number, string][];
+};
+export type Manifest = {
+  stamp: string;
+  stats: Record<string, number>;
+  municipalities: Record<string, Record<string, number>>;
+  types: string[];
+  files: Record<string, string>;
+};
+export const clamp = (n: number, a: number, b: number) =>
+  Math.max(a, Math.min(b, n));
+export const distance = (a: Point, b: Point) =>
+  Math.hypot(a.x - b.x, a.z - b.z);
+export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+export const nameOf = (r: Way) =>
+  r[1] || r[2] || (r[9] ? "Glorieta" : "Vía sin nombre");
+export const lanes = (r: Way) =>
+  clamp(r[5] || (r[4] ? (r[3] <= 1 ? 2 : 1) : r[3] === 8 ? 1 : 2), 1, 8);
+export const width = (r: Way) =>
+  clamp(
+    r[6] / 10 || lanes(r) * (r[3] < 4 ? 3.5 : r[3] === 8 ? 3.9 : 3.12),
+    2.6,
+    32,
+  );
+export const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]/g, "");
+export function rng(seed: number) {
+  return () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+}
+export async function read(key: string, meta: Manifest) {
+  const res = await fetch("./world/" + key.replace(".gz", ".bin"));
+  if (!res.ok) throw Error(key + " · " + res.status);
+  const data = await res.arrayBuffer();
+  if (crypto.subtle) {
+    const hash = await crypto.subtle.digest("SHA-256", data);
+    if (
+      Array.from(new Uint8Array(hash), (x) =>
+        x.toString(16).padStart(2, "0"),
+      ).join("") !== meta.files[key]
+    )
+      throw Error("Datos dañados · " + key);
+  }
+  return gunzipSync(new Uint8Array(data));
+}
+export async function load() {
+  const meta: Manifest = await (
+    await fetch("./world/manifest.json", { cache: "no-cache" })
+  ).json();
+  const [p, e, n] = await Promise.all(
+    ["positions.gz", "edges.gz", "network.gz"].map((k) => read(k, meta)),
+  );
+  return new Network(
+    meta,
+    JSON.parse(strFromU8(n)),
+    new Int32Array(p.buffer),
+    new Uint32Array(e.buffer),
+  );
+}
+export class Network {
+  meta: Manifest;
+  data: Dataset;
+  pos: Int32Array;
+  edges: Uint32Array;
+  towns: string[];
+  grid = new Map<number, number[]>();
+  controls = new Map<number, Control>();
+  turns = new Map<number, Dataset["turns"]>();
+  next: Int32Array;
+  head: Int32Array;
+  lengths: Float32Array;
+  heights?: Uint16Array;
+  constructor(meta: Manifest, data: Dataset, p: Int32Array, e: Uint32Array) {
+    this.meta = meta;
+    this.data = data;
+    this.towns = Object.keys(meta.municipalities);
+    this.pos = p;
+    this.edges = e;
+    this.head = new Int32Array(p.length / 2);
+    this.next = new Int32Array((e.length / 3) * 2 + 2);
+    this.lengths = new Float32Array(e.length / 3 + 1);
+    for (const c of data.controls) this.controls.set(c[0], c);
+    for (const t of data.turns)
+      this.turns.set(t[1], [...(this.turns.get(t[1]) || []), t]);
+    for (let i = 1; i <= e.length / 3; i++) {
+      const a = this.from(i),
+        b = this.to(i),
+        A = this.node(a),
+        B = this.node(b);
+      this.lengths[i] = distance(A, B);
+      this.next[2 * i] = this.head[a];
+      this.head[a] = i;
+      if (!this.way(i)[4]) {
+        this.next[2 * i + 1] = this.head[b];
+        this.head[b] = -i;
+      }
+      for (
+        let x = Math.floor(Math.min(A.x, B.x) / 160);
+        x <= Math.max(A.x, B.x) / 160;
+        x++
+      )
+        for (
+          let z = Math.floor(Math.min(A.z, B.z) / 160);
+          z <= Math.max(A.z, B.z) / 160;
+          z++
+        ) {
+          const k = x * 512 + z;
+          let list = this.grid.get(k);
+          if (!list) {
+            list = [];
+            this.grid.set(k, list);
+          }
+          list.push(i);
+        }
+    }
+  }
+  node(n: number) {
+    return { x: this.pos[n * 2] / 10, z: this.pos[n * 2 + 1] / 10 };
+  }
+  from(i: number) {
+    return this.edges[(Math.abs(i) - 1) * 3 + Number(i < 0)];
+  }
+  to(i: number) {
+    return this.from(-i);
+  }
+  way(i: number) {
+    return this.data.roads[this.edges[(Math.abs(i) - 1) * 3 + 2]];
+  }
+  len(i: number) {
+    return this.lengths[Math.abs(i)];
+  }
+  segment(i: number) {
+    const a = this.node(this.from(i)),
+      b = this.node(this.to(i));
+    return { a, b, yaw: Math.atan2(b.z - a.z, b.x - a.x) };
+  }
+  point(i: number, t = 0.5, lane = false): Pose {
+    const { a, b, yaw } = this.segment(i),
+      r = this.way(i);
+    const off = lane ? (width(r) * (1 - 1 / lanes(r))) / 2 : 0;
+    return {
+      x: a.x + (b.x - a.x) * t - Math.sin(yaw) * off,
+      z: a.z + (b.z - a.z) * t + Math.cos(yaw) * off,
+      yaw,
+    };
+  }
+  near(x: number, z: number, r: number) {
+    const ids = new Set<number>();
+    for (let a = Math.floor((x - r) / 160); a <= (x + r) / 160; a++)
+      for (let b = Math.floor((z - r) / 160); b <= (z + r) / 160; b++)
+        for (const i of this.grid.get(a * 512 + b) || []) ids.add(i);
+    return ids;
+  }
+  project(p: Point, i: number) {
+    const { a, b } = this.segment(i);
+    const t = clamp(
+      ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) /
+        this.len(i) ** 2,
+      0,
+      1,
+    );
+    return {
+      t,
+      d: distance(p, { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }),
+    };
+  }
+  nearest(p: Point, r = 200, spawn = false, prev = 0) {
+    let best = Infinity,
+      edge = 0,
+      t = 0,
+      d = Infinity;
+    for (const i of this.near(p.x, p.z, r)) {
+      let h = this.project(p, i);
+      if (h.d > r) continue;
+      const w = this.way(i);
+      if (
+        spawn &&
+        (w[9] ||
+          this.len(i) < 10 ||
+          w[8] ||
+          Object.keys(w[12]).some((k) => k.includes("conditional")))
+      )
+        continue;
+      const score =
+        h.d +
+        (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
+        (prev && this.way(prev)[8] !== w[8] ? 5 : 0);
+      if (score < best) {
+        best = score;
+        edge = i;
+        d = h.d;
+        t = spawn ? clamp(h.t, 5 / this.len(i), 1 - 5 / this.len(i)) : h.t;
+      }
+    }
+    return { edge, t, d };
+  }
+  height(x: number, z: number) {
+    if (!this.heights) return 0;
+    const X = clamp(x / 25, 0, 2239.999),
+      Z = clamp(z / 25, 0, 2239.999),
+      j = Math.floor(Z) * 2241 + Math.floor(X),
+      u = X % 1,
+      v = Z % 1,
+      H = this.heights;
+    return (
+      ((H[j] * (1 - u) + H[j + 1] * u) * (1 - v) +
+        (H[j + 2241] * (1 - u) + H[j + 2242] * u) * v) /
+      10
+    );
+  }
+  choices(i: number) {
+    const v = this.to(i),
+      res: number[] = [],
+      way = this.way(i)[0],
+      turns = this.turns.get(v);
+    for (
+      let j = this.head[v];
+      j;
+      j = this.next[Math.abs(j) * 2 + Number(j < 0)]
+    ) {
+      const w = this.way(j);
+      if (j === -i || Object.keys(w[12]).some((k) => k.includes("conditional")))
+        continue;
+      if (
+        turns?.some(
+          ([a, , b, t]) =>
+            a === way &&
+            (t.startsWith("only_")
+              ? b !== w[0]
+              : b === w[0] && !(a === b && t === "no_u_turn")),
+        )
+      )
+        continue;
+      res.push(j);
+    }
+    return res;
+  }
+  practice(start: number, seed: number, metres: number, difficulty = 1) {
+    const rand = rng(seed),
+      path = [start],
+      seen = new Set(path);
+    for (let m = 0; m < metres && path.length < 6000;) {
+      const i = path.at(-1)!,
+        a = this.segment(i).yaw;
+      const ranked = this.choices(i).map((j) => ({
+        j,
+        cost:
+          rand() * difficulty +
+          Number(seen.has(j)) * 5 +
+          Math.abs(angle(this.segment(j).yaw - a)) * 0.42 +
+          Number(this.way(j)[3] === 8) * 2,
+      }));
+      if (!ranked.length) break;
+      const j = ranked.sort((a, b) => a.cost - b.cost)[0].j;
+      m += this.len(j);
+      path.push(j);
+      seen.add(j);
+    }
+    return path;
+  }
+  route(start: number, goal: number) {
+    const target = this.node(this.from(goal)),
+      queue = new Heap(),
+      cost = new Map([[start, 0]]),
+      prior = new Map<number, number>();
+    queue.push(start, 0);
+    while (queue.nodes.length) {
+      const i = queue.pop();
+      if (Math.abs(i) === Math.abs(goal)) {
+        const path = [i];
+        while (prior.has(path.at(-1)!)) path.push(prior.get(path.at(-1)!)!);
+        return path.reverse();
+      }
+      for (const j of this.choices(i)) {
+        const c = cost.get(i)! + this.len(j) * (this.way(j)[3] === 8 ? 1.8 : 1);
+        if (c >= (cost.get(j) ?? Infinity)) continue;
+        cost.set(j, c);
+        prior.set(j, i);
+        queue.push(j, c + distance(this.node(this.to(j)), target));
+      }
+    }
+    return [];
+  }
+}
+class Heap {
+  nodes: { i: number; f: number }[] = [];
+  push(i: number, f: number) {
+    let k = this.nodes.length;
+    while (k && this.nodes[(k - 1) >> 1].f > f) {
+      this.nodes[k] = this.nodes[(k - 1) >> 1];
+      k = (k - 1) >> 1;
+    }
+    this.nodes[k] = { i, f };
+  }
+  pop() {
+    const a = this.nodes,
+      i = a[0].i,
+      last = a.pop()!;
+    if (a.length) {
+      let k = 0;
+      while (2 * k + 1 < a.length) {
+        let j = 2 * k + 1;
+        if (a[j + 1]?.f < a[j].f) j++;
+        if (a[j].f >= last.f) break;
+        a[k] = a[j];
+        k = j;
+      }
+      a[k] = last;
+    }
+    return i;
+  }
+}
