@@ -1,0 +1,1165 @@
+import "./style.css";
+import {
+  createIcons,
+  Search,
+  Maximize,
+  Settings,
+  Menu,
+  SteeringWheel,
+  GraduationCap,
+  ClipboardCheck,
+  ChartNoAxesColumnIncreasing,
+  UserRound,
+  Layers3,
+  LocateFixed,
+  Plus,
+  Minus,
+  Scan,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  MapPin,
+  Star,
+  Clock3,
+  Sun,
+  CarFront,
+  ArrowRight,
+  Navigation2,
+  Info,
+  X,
+  Cloud,
+  CloudRain,
+  CloudFog,
+  Haze,
+} from "lucide";
+import {
+  Network,
+  load,
+  nameOf,
+  read,
+  lanes,
+  width,
+} from "../../core/network.ts";
+import { cars } from "../../core/vehicle.ts";
+import { rules, result } from "../../core/exam.ts";
+import { Island } from "./map.ts";
+import {
+  settings as s,
+  save,
+  actions,
+  labels,
+  density,
+  weather,
+  modes,
+  $,
+  esc,
+  clock,
+  toast,
+  history,
+  type Report,
+  type Settings as Options,
+} from "./state.ts";
+const icons = () =>
+  createIcons({
+    icons: {
+      Search,
+      Maximize,
+      Settings,
+      Menu,
+      SteeringWheel,
+      GraduationCap,
+      ClipboardCheck,
+      ChartNoAxesColumnIncreasing,
+      UserRound,
+      Layers3,
+      LocateFixed,
+      Plus,
+      Minus,
+      Scan,
+      ChevronDown,
+      ChevronLeft,
+      ChevronRight,
+      ChevronUp,
+      MapPin,
+      Star,
+      Clock3,
+      Sun,
+      CarFront,
+      ArrowRight,
+      Navigation2,
+      Info,
+      X,
+      Cloud,
+      CloudRain,
+      CloudFog,
+      Haze,
+    },
+  });
+icons();
+const dlg = $<HTMLDialogElement>("dialog"),
+  query = $<HTMLInputElement>("query");
+let map: Island,
+  net: Network,
+  choosingGoal = false,
+  preview: ((i: number) => void) | undefined;
+const show = (title: string, body: string) => {
+  dlg.innerHTML =
+    '<div class="head"><h2>' +
+    esc(title) +
+    '</h2><button aria-label="Cerrar" data-go="close"><i data-lucide="x"></i></button></div>' +
+    body;
+  icons();
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+};
+const btn = (to: string, title: string, cls = "primary") =>
+  '<button class="' +
+  cls +
+  '" data-go="' +
+  to +
+  '">' +
+  esc(title) +
+  "</button>";
+const item = (to: string, title: string, desc = "") =>
+  '<button data-go="' +
+  to +
+  '"><div><b>' +
+  esc(title) +
+  "</b>" +
+  (desc ? "<span>" + esc(desc) + "</span>" : "") +
+  '</div><i data-lucide="chevron-right"></i></button>';
+const list = (html: string) => '<div class="list">' + html + "</div>";
+const num = (n: number) =>
+  n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
+const km = (m: number) => num(m / 1000) + " km";
+const label = (
+  k: keyof Options,
+  name: string,
+  opts?: string[],
+  min = 0,
+  max = 100,
+  step = 1,
+) =>
+  "<label>" +
+  name +
+  (opts
+    ? '<select data-key="' +
+      k +
+      '">' +
+      opts
+        .map(
+          (v, i) =>
+            '<option value="' +
+            i +
+            '" ' +
+            (i === s[k] ? "selected" : "") +
+            ">" +
+            v +
+            "</option>",
+        )
+        .join("") +
+      "</select>"
+    : typeof s[k] === "boolean"
+      ? '<input type="checkbox" data-key="' +
+        k +
+        '" ' +
+        (s[k] ? "checked" : "") +
+        ">"
+      : '<input type="number" data-key="' +
+        k +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '" step="' +
+        step +
+        '" value="' +
+        s[k] +
+        '">') +
+  "</label>";
+const road = () => net.way(map.start.edge);
+const hour = () => ("0" + s.hour).slice(-2) + ":00";
+const vehicle = (i: number) =>
+  cars[i].box + " · " + Math.round(cars[i].kw * 1.35962) + " CV";
+let lastCar = -1;
+function update() {
+  document.body.classList.toggle("light", s.light);
+  document.documentElement.style.fontSize = (15 * s.scale) / 100 + "px";
+  $("title").textContent = modes[s.mode];
+  $("hour").textContent = hour();
+  $("traffic").textContent = density[s.density];
+  $("weather").textContent = weather[s.weather];
+  $("skyIcon").setAttribute(
+    "data-lucide",
+    ["sun", "cloud", "cloud-rain", "cloud-fog", "haze"][s.weather],
+  );
+  icons();
+  $("model").children[0].textContent = cars[s.car].name;
+  $("model").children[1].textContent = vehicle(s.car);
+  if (preview && lastCar !== s.car) {
+    lastCar = s.car;
+    preview(s.car);
+  }
+  if (!map) return;
+  const r = road();
+  $("street").textContent = nameOf(r);
+  $("town").textContent =
+    (r[1].includes("Hoya del Enamorado") ? "Siete Palmas · " : "") +
+    (net.towns[r[10]] || "Gran Canaria");
+  $("star").classList.toggle(
+    "saved",
+    s.favorites.some((f) => f.edge === map.start.edge),
+  );
+  $("route").hidden = !s.mode;
+  $("route").textContent =
+    s.mode === 1
+      ? map.dest && map.route.length
+        ? "Hasta " +
+          nameOf(net.way(map.dest)) +
+          " · " +
+          km(map.route.reduce((n, i) => n + net.len(i), 0))
+        : "Elegir destino"
+      : s.mode === 2
+        ? lessons[s.lesson][0]
+        : s.mode === 3
+          ? s.minutes + " min · Semilla " + s.seed
+          : "Alumno · " + s.profile;
+  map.draw();
+  save();
+}
+function select(edge: number, t: number, focus = true) {
+  if (choosingGoal) {
+    map.dest = edge;
+    map.route = net.route(map.start.edge, edge);
+    if (!map.route.length) {
+      map.dest = 0;
+      toast("Sin conexión dirigida conocida. Elige otro destino.");
+      return;
+    }
+    choosingGoal = false;
+    map.fit();
+  } else {
+    map.start = { edge, t };
+    map.dest = 0;
+    map.route = [];
+    map.track = [];
+    if (focus) map.focus(net.point(edge, t), 0.78);
+  }
+  query.placeholder = "Buscar calle o lugar";
+  query.value = "";
+  $("matches").innerHTML = "";
+  $("panel").hidden = false;
+  $("restore").hidden = true;
+  update();
+}
+function choose(goal = false) {
+  dlg.close();
+  choosingGoal = goal;
+  query.placeholder = goal ? "Buscar destino" : "Buscar punto de partida";
+  query.focus();
+  $("panel").hidden = true;
+  $("restore").hidden = false;
+  toast(
+    goal
+      ? "Selecciona el destino en el mapa"
+      : "Selecciona una carretera del mapa",
+  );
+}
+const lessons = [
+  [
+    "Conocer los mandos",
+    "Usa W para acelerar y S para frenar. Pulsa Esc para consultar tus controles.",
+  ],
+  [
+    "Asiento y espejos",
+    "Ajusta altura y campo visual en Configuración. Usa C para entrar en la cabina.",
+  ],
+  [
+    "Preparación",
+    "Comprueba el cinturón con B y observa ambos lados arrastrando el ratón.",
+  ],
+  [
+    "Arranque",
+    "Con el embrague pisado, selecciona primera con E. Usa I para arrancar tras un calado.",
+  ],
+  [
+    "Embrague",
+    "Mantén Mayús, engrana primera y acelera ligeramente mientras sueltas Mayús.",
+  ],
+  [
+    "Dirección",
+    "Alterna pulsaciones breves de A y D. Endereza el volante antes de acelerar.",
+  ],
+  [
+    "Marchas",
+    "Usa Mayús y E para subir de marcha. Prueba Mayús y Q para reducir.",
+  ],
+  [
+    "Frenada progresiva",
+    "Levanta el acelerador, anticipa la frenada y detente suavemente.",
+  ],
+  [
+    "Incorporación",
+    "Observa el tráfico, indica con Z o X y adapta la velocidad al hueco.",
+  ],
+  [
+    "Tráfico urbano",
+    "Mantén espacio lateral y anticipa los pasos de peatones.",
+  ],
+  [
+    "Intersecciones",
+    "Reduce antes de llegar al cruce y comprueba la prioridad.",
+  ],
+  [
+    "Semáforos",
+    "Identifica la luz del sentido de marcha. Las fases aquí son estimadas.",
+  ],
+  [
+    "Ceda el paso",
+    "Busca visibilidad y espera un hueco suficiente antes de incorporarte.",
+  ],
+  ["Glorietas", "Planifica la salida y observa el carril exterior."],
+  [
+    "Cambio de carril",
+    "Comprueba el espejo y el ángulo muerto antes de señalizar.",
+  ],
+  ["Estacionamiento", "Busca una zona adecuada y maniobra a baja velocidad."],
+  [
+    "Marcha atrás",
+    "Detén el vehículo y selecciona R. Observa el entorno antes de moverte.",
+  ],
+  [
+    "Salida en pendiente",
+    "Coordina embrague y freno de mano para evitar el retroceso.",
+  ],
+  ["Carreteras secundarias", "Adapta la velocidad antes de cada curva."],
+  ["Autovías", "Ajusta la velocidad de incorporación y mantén la separación."],
+  ["Túneles", "Activa las luces con L y aumenta la distancia de seguridad."],
+  [
+    "Adelantamientos",
+    "Comprueba que hay visibilidad y espacio para volver al carril.",
+  ],
+  [
+    "Conducción nocturna",
+    "Enciende las luces y adapta la marcha al espacio visible.",
+  ],
+  [
+    "Visibilidad reducida",
+    "Activa el limpiaparabrisas con V y evita frenadas bruscas.",
+  ],
+  [
+    "Preparación del examen",
+    "Practica una ruta guiada y revisa el informe al terminar.",
+  ],
+];
+function setLesson(i: number) {
+  s.lesson = i;
+  s.mode = 2;
+  if ([3, 4, 6, 17].includes(i)) {
+    s.car = 1;
+    s.assist = false;
+  }
+  if (i === 22) s.hour = 22;
+  if (i === 23) s.weather = 2;
+  const targets: Record<number, string> = {
+    11: "traffic_signals",
+    12: "give_way",
+  };
+  const matches: number[] = [];
+  for (let j = 1; j < net.lengths.length; j++) {
+    const r = net.way(j),
+      a = net.node(net.from(j)),
+      b = net.node(net.to(j));
+    if (net.len(j) < 16 || r[9]) continue;
+    if (
+      targets[i]
+        ? net.controls.get(net.to(j))?.[2] === targets[i]
+        : i === 13
+          ? net.choices(j).some((k) => net.way(k)[9])
+          : i === 19
+            ? r[3] === 0
+            : i === 20
+              ? net.choices(j).some((k) => net.way(k)[8] < 0)
+              : i === 17
+                ? (net.height(b.x, b.z) - net.height(a.x, a.z)) / net.len(j) >
+                  0.045
+                : i === 18
+                  ? r[3] === 3
+                  : i === 14
+                    ? r[4] && r[5] > 1
+                    : i === 15
+                      ? r[3] === 8
+                      : false
+    )
+      matches.push(j);
+  }
+  if (matches.length)
+    select(matches[Math.floor(Math.random() * matches.length)], 0.25);
+  show(
+    lessons[i][0],
+    "<p>" +
+      lessons[i][1] +
+      "</p><p>" +
+      esc(nameOf(road())) +
+      " · Práctica guiada. Revisa las incidencias al finalizar.</p>" +
+      btn("close", "Preparar salida"),
+  );
+  update();
+}
+let reports: Report[] = [],
+  report: Report;
+async function menu(key: string) {
+  const [k, v] = key.split(":"),
+    i = Number(v);
+  if (k === "close") return dlg.close();
+  if (!map) return;
+  const r = road(),
+    town = net.towns[r[10]],
+    stats = net.meta.stats;
+  switch (k) {
+    case "drive":
+      s.mode = 0;
+      map.route = [];
+      map.dest = 0;
+      map.track = [];
+      map.fit();
+      dlg.close();
+      break;
+    case "modes":
+      show(
+        "Tipo de sesión",
+        list(
+          modes
+            .map((m, i) =>
+              item(
+                ["drive", "destination", "academy", "exam", "instructor"][i],
+                m,
+              ),
+            )
+            .join(""),
+        ),
+      );
+      break;
+    case "more":
+      show(
+        "JustDrive",
+        list(
+          item("choose", "Mapa de Gran Canaria") +
+            item("garage", "Mis vehículos") +
+            item("instructor", "Modo instructor") +
+            item("edit", "Editor del mapa") +
+            item("layers", "Fidelidad cartográfica") +
+            item("controls", "Controles y hardware") +
+            item("about", "Datos y descargas"),
+        ),
+      );
+      break;
+    case "garage":
+      show(
+        "Mis vehículos",
+        list(
+          cars
+            .map((c, i) =>
+              item(
+                "car:" + i,
+                c.name,
+                vehicle(i) + " · " + c.mass + " kg · " + c.torque + " Nm",
+              ),
+            )
+            .join(""),
+        ),
+      );
+      break;
+    case "car":
+      s.car = i;
+      dlg.close();
+      break;
+    case "time":
+      show(
+        "Hora de salida",
+        label("hour", "Hora local", undefined, 0, 23) + btn("close", "Aplicar"),
+      );
+      break;
+    case "weather":
+    case "traffic":
+      show(
+        k === "weather" ? "Clima" : "Tráfico estimado",
+        list(
+          (k === "weather" ? weather : density)
+            .map((w, j) => item(k + "Set:" + j, w))
+            .join(""),
+        ),
+      );
+      break;
+    case "weatherSet":
+      s.weather = i;
+      dlg.close();
+      break;
+    case "trafficSet":
+      s.density = i;
+      dlg.close();
+      break;
+    case "place":
+      show(
+        "Punto de partida",
+        "<p>" +
+          esc(nameOf(r)) +
+          " · " +
+          esc(town) +
+          "</p>" +
+          list(
+            item("choose", "Buscar o elegir en el mapa") +
+              (!r[4]
+                ? item("flip", "Invertir sentido de salida")
+                : item("center", "Sentido único · Ver salida")) +
+              item("favorite", "Guardar o quitar favorito") +
+              item("destination", "Añadir destino") +
+              (s.last
+                ? item("last", "Continuar desde la última ubicación")
+                : "") +
+              item("edit", "Revisar datos de la vía"),
+          ) +
+          list(
+            s.favorites
+              .map((f, j) => item("fav:" + j, nameOf(net.way(f.edge))))
+              .join(""),
+          ),
+      );
+      break;
+    case "flip":
+      select(-map.start.edge, 1 - map.start.t);
+      dlg.close();
+      break;
+    case "favorite":
+      $("star").click();
+      dlg.close();
+      break;
+    case "fav":
+    case "last": {
+      const f = k === "fav" ? s.favorites[i] : s.last!;
+      select(f.edge, f.t);
+      dlg.close();
+      break;
+    }
+    case "center":
+      $("center").click();
+      dlg.close();
+      break;
+    case "choose":
+      choose();
+      break;
+    case "destination":
+      s.mode = 1;
+      choose(true);
+      break;
+    case "settings":
+      show(
+        "Configuración",
+        label("light", "Tema claro") +
+          label("scale", "Interfaz (%)", undefined, 80, 130) +
+          label("quality", "Calidad", ["Baja", "Media", "Alta"]) +
+          label("fov", "Campo visual (°)", undefined, 42, 100) +
+          label("seat", "Altura del asiento (cm)", undefined, -20, 20) +
+          label("voice", "Instrucciones de voz local") +
+          label("sound", "Sonido") +
+          label("assist", "Cambio y embrague asistidos") +
+          label("mouse", "Dirección con ratón") +
+          list(
+            item("controls", "Teclado, volante y mando") +
+              item("screen", "Multi-Screen Studio"),
+          ) +
+          btn("close", "Listo"),
+      );
+      break;
+    case "controls":
+      show(
+        "Controles",
+        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar.</p>" +
+          list(
+            Object.entries(s.keys)
+              .map(([a, b], j) => item("key:" + a, labels[j] + " · " + b))
+              .join(""),
+          ) +
+          "<h3>Gamepad API</h3><p>" +
+          esc(
+            Array.from(navigator.getGamepads?.() || [])
+              .filter(Boolean)
+              .map((g) => g!.id)
+              .join(", ") ||
+              "Sin dispositivos activos. Pulsa un botón para detectar.",
+          ) +
+          "</p>" +
+          label("dead", "Zona muerta", undefined, 0, 0.7, 0.01) +
+          label("invert", "Invertir dirección") +
+          label("steer", "Eje de dirección", undefined, 0, 24) +
+          label("throttle", "Botón acelerador", undefined, 0, 40) +
+          label("brake", "Botón freno", undefined, 0, 40) +
+          label("clutch", "Botón embrague", undefined, 0, 40) +
+          btn("reset", "Restaurar teclado", "secondary") +
+          btn("close", "Listo"),
+      );
+      break;
+    case "reset":
+      s.keys = { ...actions };
+      menu("controls");
+      break;
+    case "key":
+      show("Pulsa una tecla", "<p>Esc para cancelar</p>");
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.code !== "Escape" && dlg.open) {
+            e.preventDefault();
+            s.keys[v as keyof typeof actions] = e.code;
+            save();
+            menu("controls");
+          }
+        },
+        { once: true },
+      );
+      break;
+    case "screen":
+      show(
+        "Multi-Screen Studio",
+        "<p>Inicia la marcha y pulsa M para abrir el cuadro auxiliar. Arrastra la ventana a otro monitor. Comparte la simulación original.</p>" +
+          btn("close", "Entendido"),
+      );
+      break;
+    case "academy":
+      show(
+        "Academia",
+        "<p>25 temas de práctica. Las recomendaciones se basan en tu historial local.</p>" +
+          list(
+            lessons
+              .map(([t], i) => item("lesson:" + i, i + 1 + ". " + t))
+              .join(""),
+          ),
+      );
+      break;
+    case "lesson":
+      setLesson(i);
+      break;
+    case "exam":
+      show(
+        "Práctica de examen",
+        "<p>Permiso B · " +
+          rules.minutes +
+          " minutos de conducción como referencia mínima. La ruta se genera sobre OSM. Ningún itinerario tiene todavía evidencia suficiente para habilitar un examen fiel al entorno real.</p><p>Autoescuelas ECO menciona Hoya del Enamorado y el entorno de Fuente Luminosa. Confirma la citación con tu centro.</p>" +
+          label("minutes", "Minutos", undefined, 1, 180) +
+          '<div class="row">' +
+          [5, 10, 15, 20, 25, 30]
+            .map((n) => btn("mins:" + n, n + "", "secondary"))
+            .join("") +
+          "</div>" +
+          label("seed", "Semilla", undefined, 1, 99999999) +
+          label("difficulty", "Dificultad", ["Suave", "Variada", "Más giros"]) +
+          btn("generate", "Generar práctica") +
+          btn("random", "Nueva semilla", "secondary"),
+      );
+      break;
+    case "mins":
+      s.minutes = i;
+      menu("exam");
+      break;
+    case "random":
+      s.seed = 1 + Math.floor(Math.random() * 999999);
+      menu("exam");
+      break;
+    case "generate":
+      s.mode = 3;
+      map.dest = 0;
+      map.route = net.practice(
+        map.start.edge,
+        s.seed,
+        s.minutes * 600,
+        [0.25, 1, 2.1][s.difficulty],
+      );
+      map.focus(net.point(map.start.edge), 0.1);
+      dlg.close();
+      toast(
+        "Recorrido propuesto · " +
+          km(map.route.reduce((n, j) => n + net.len(j), 0)),
+      );
+      break;
+    case "instructor":
+      show(
+        "Modo instructor",
+        '<p>Perfiles de este equipo. Durante la sesión pulsa J para intervenir con el freno, K para anotar una incidencia y Esc para pausar. El segundo mando también puede frenar.</p><label>Alumno<select id="pupil">' +
+          s.profiles
+            .map(
+              (n) =>
+                "<option " +
+                (n === s.profile ? "selected" : "") +
+                ">" +
+                esc(n) +
+                "</option>",
+            )
+            .join("") +
+          '</select></label><label>Nuevo perfil<input id="new" maxlength="42"></label>' +
+          btn("pupilSet", "Preparar sesión") +
+          btn("progress", "Historial", "secondary"),
+      );
+      break;
+    case "pupilSet":
+      s.profile =
+        $<HTMLInputElement>("new").value.trim() ||
+        $<HTMLSelectElement>("pupil").value;
+      if (!s.profiles.includes(s.profile)) s.profiles.push(s.profile);
+      s.mode = 4;
+      dlg.close();
+      break;
+    case "layers": {
+      const ms = Object.entries(net.meta.municipalities),
+        total = ms.reduce((n, [, t]) => n + t.m, 0);
+      show(
+        "Fidelidad cartográfica",
+        "<p>" +
+          net.meta.stamp.slice(0, 10) +
+          " · " +
+          km(total) +
+          " de ejes OSM en " +
+          ms.length +
+          " municipios. Porcentajes calculados por longitud importada con etiqueta de carriles o ancho.</p>" +
+          btn(
+            "quality",
+            map.quality ? "Volver al mapa habitual" : "Ver calidad en el mapa",
+          ) +
+          "<p>Verde indica ambos datos, amarillo solo carriles y naranja sin carriles declarados.</p><table><tr><th>Municipio</th><th>km</th><th>Carriles</th><th>Ancho</th></tr>" +
+          ms
+            .map(
+              ([n, t]) =>
+                "<tr><td>" +
+                esc(n) +
+                "</td><td>" +
+                num(t.m / 1000) +
+                "</td><td>" +
+                num((t.lanes / t.m) * 100) +
+                "%</td><td>" +
+                num((t.width / t.m) * 100) +
+                "%</td></tr>",
+            )
+            .join("") +
+          "</table><p>" +
+          stats.stop +
+          " STOP · " +
+          stats.give_way +
+          " ceda el paso · " +
+          stats.traffic_signals +
+          " semáforos · " +
+          stats.crossing +
+          " pasos · " +
+          stats.junctions +
+          " nodos de cruce · " +
+          stats.degenerate +
+          " segmentos degenerados descartados.</p><p>Verificación oficial de señales pendiente. Marcas, fases, carriles y alturas se estiman cuando faltan. Exhaustividad y error posicional desconocidos.</p>",
+      );
+      break;
+    }
+    case "quality":
+      map.quality = !map.quality;
+      dlg.close();
+      break;
+    case "edit": {
+      const p = net.point(map.start.edge, map.start.t);
+      show(
+        "Editor del mapa",
+        "<p>" +
+          esc(nameOf(r)) +
+          " · OSM " +
+          r[0] +
+          " · " +
+          r[14] +
+          "</p><p>REGCAN95 28N · E " +
+          (410000 + p.x).toFixed(1) +
+          " N " +
+          (3120000 - p.z).toFixed(1) +
+          "</p><p>" +
+          lanes(r) +
+          " carril(es) " +
+          (r[5] ? "OSM" : "estimados") +
+          " · " +
+          num(width(r)) +
+          " m " +
+          (r[6] ? "OSM" : "estimados") +
+          " · " +
+          (r[7] ? r[7] + " km/h" : "Límite desconocido") +
+          '</p><h3>Propuesta de corrección</h3><label>Fuente<input id="source" placeholder="Observación o URL"></label><textarea rows="3" placeholder="Señal, orientación, carril o geometría…" id="note"></textarea>' +
+          btn("proposal", "Guardar para revisión") +
+          btn("exportEdit", "Exportar capa local", "secondary") +
+          list(
+            s.edited
+              .map((e, j) =>
+                item("review:" + j, e.note, e.id + " · " + e.status),
+              )
+              .join(""),
+          ),
+      );
+      break;
+    }
+    case "proposal": {
+      const source = $<HTMLInputElement>("source").value.trim(),
+        note = $<HTMLTextAreaElement>("note").value.trim();
+      if (!source || !note) return;
+      s.edited.push({
+        id: r[0],
+        source,
+        note,
+        date: new Date().toISOString(),
+        status: "Pendiente",
+      });
+      menu("edit");
+      break;
+    }
+    case "review":
+      show(
+        "Revisión local",
+        "<p>" +
+          esc(s.edited[i].note) +
+          " · " +
+          esc(s.edited[i].source) +
+          "</p><p>La decisión se guarda en la capa local. El mapa de circulación permanece intacto.</p>" +
+          btn("accept:" + i, "Aceptar propuesta") +
+          btn("reject:" + i, "Rechazar", "secondary"),
+      );
+      break;
+    case "accept":
+    case "reject":
+      s.edited[i].status = k === "accept" ? "Aceptada localmente" : "Rechazada";
+      menu("edit");
+      break;
+    case "exportEdit":
+      download(s.edited);
+      break;
+    case "about":
+      show(
+        "JustDrive · Gran Canaria",
+        "<p>Mapa " +
+          net.meta.stamp.slice(0, 10) +
+          ' · <a target="_blank" href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap · ODbL</a>. <a href="https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220" target="_blank">Base derivada</a>.</p><p>Relieve producido con datos de superficie. produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p><a href="' +
+          rules.source +
+          '" target="_blank">Criterios DGT</a> · Práctica educativa, sin validez oficial.</p><p><a href="https://github.com/Ale-Newport/JustDrive/releases" target="_blank">Descargas de escritorio y mapas</a> · <a href="./licenses.txt" target="_blank">Licencias</a></p>',
+      );
+      break;
+    case "progress":
+      reports = await history();
+      show(
+        "Mi progreso",
+        "<p>" +
+          esc(s.profile) +
+          " · " +
+          reports.length +
+          " sesiones · " +
+          km(reports.reduce((n, r) => n + r.distance, 0)) +
+          " · " +
+          clock(reports.reduce((n, r) => n + r.time, 0)) +
+          " min</p>" +
+          recommend(reports) +
+          list(
+            reports
+              .map((r, j) =>
+                item(
+                  "report:" + j,
+                  r.street,
+                  new Date(r.id).toLocaleString("es-ES") +
+                    " · " +
+                    km(r.distance),
+                ),
+              )
+              .join(""),
+          ),
+      );
+      break;
+    case "report":
+      report = reports[i];
+      summary(report);
+      break;
+    case "json":
+      download(report);
+      break;
+    case "pdf":
+      window.print();
+      break;
+    case "repeat":
+      Object.assign(s, {
+        car: report.config.car,
+        weather: report.config.weather,
+        hour: report.config.hour,
+        seed: report.config.seed,
+        density: report.config.density,
+        minutes: report.config.minutes,
+        mode: report.config.mode,
+        lesson: report.config.lesson,
+      });
+      map.start = report.start;
+      map.route = report.route;
+      map.track = [];
+      dlg.close();
+      start();
+      break;
+    case "retry":
+    case "replay":
+    case "inside":
+      dlg.close();
+      await start(i, k);
+      break;
+    case "track":
+      map.track = report.track;
+      map.route = [];
+      map.focus(report.track[0] || net.point(report.start.edge), 0.28);
+      dlg.close();
+      break;
+  }
+  update();
+}
+function recommend(all: Report[]) {
+  const kinds = all.flatMap((r) => r.events.map((e) => e.kind));
+  const i =
+    kinds.filter((k) => k.includes("tall")).length > 1
+      ? 4
+      : kinds.includes("rollback")
+        ? 17
+        : kinds.includes("off")
+          ? 5
+          : kinds.includes("belt")
+            ? 2
+            : kinds.length
+              ? 7
+              : all.length
+                ? 10
+                : 0;
+  return btn("lesson:" + i, "Practicar · " + lessons[i][0], "secondary");
+}
+function download(data: unknown) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.download = "JustDrive-" + Date.now() + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function summary(r: Report) {
+  const res = result(r.events);
+  show(
+    "Informe de sesión",
+    "<p>" +
+      esc(r.street) +
+      " · " +
+      esc(cars[r.config.car].name) +
+      "</p><h3>" +
+      (res.fail ? "No apto estimado" : "Sin umbral de suspenso") +
+      "</h3><p>" +
+      res.L +
+      " leves · " +
+      res.D +
+      " deficientes · " +
+      res.E +
+      " eliminatorias</p><p>" +
+      clock(r.time) +
+      " min · " +
+      km(r.distance) +
+      " · Máx. " +
+      num(r.vmax) +
+      " km/h</p><p>" +
+      r.brakes +
+      " frenadas · " +
+      r.accels +
+      " aceleraciones · " +
+      r.shifts +
+      " cambios · " +
+      r.events.filter((e) => e.kind.toLowerCase().includes("stall")).length +
+      " calados</p><p>Evaluación educativa parcial. Sin validez oficial ni garantía de aprobado. No se comprueba la mirada ni se puntúan señales sin verificar. El guion indica un aviso sin penalización.</p>" +
+      r.events
+        .map(
+          (e, i) =>
+            "<h3>" +
+            clock(e.time) +
+            " · " +
+            e.grade +
+            " " +
+            rules.events[e.kind][0] +
+            " " +
+            esc(e.note || rules.events[e.kind][2]) +
+            "</h3><p>" +
+            esc(nameOf(net.way(e.edge))) +
+            " · " +
+            rules.events[e.kind][3] +
+            '</p><div class="row">' +
+            btn("inside:" + i, "Cabina", "secondary") +
+            btn("replay:" + i, "Exterior", "secondary") +
+            btn("retry:" + i, "Practicar", "secondary") +
+            "</div>",
+        )
+        .join("") +
+      recommend([r]) +
+      '<div class="row">' +
+      btn("json", "JSON", "secondary") +
+      btn("pdf", "Imprimir / PDF", "secondary") +
+      "</div>" +
+      btn("track", "Ver itinerario", "secondary") +
+      btn("repeat", "Repetir sesión"),
+  );
+}
+let busy = false;
+async function start(event = -1, type = "") {
+  if (busy) return;
+  if (event < 0 && s.mode === 1 && !map.route.length) return choose(true);
+  if (event < 0 && s.mode === 3 && !map.route.length) return menu("exam");
+  busy = true;
+  $<HTMLButtonElement>("go").disabled = true;
+  $("go").firstChild!.textContent = "Preparando entorno…";
+  try {
+    const { drive } = await import("./drive.ts");
+    if (!net.heights)
+      net.heights = new Uint16Array((await read("height.gz", net.meta)).buffer);
+    const review = event >= 0;
+    const result = await drive(
+      net,
+      structuredClone(review ? report.config : s),
+      review ? report.start : map.start,
+      review ? report.route : map.route,
+      review ? report.events[event] : undefined,
+      type,
+    );
+    if (result) {
+      report = result;
+      const last = net.nearest(
+        report.track.at(-1) ?? net.point(map.start.edge),
+        80,
+        true,
+      );
+      if (last.edge) {
+        s.last = last;
+        save();
+      }
+      try {
+        await history(report);
+      } catch {
+        toast("No se pudo guardar el historial");
+      }
+      summary(report);
+    } else if (review) summary(report);
+  } catch (e) {
+    console.error(e);
+    toast("Error al iniciar. " + String(e));
+  } finally {
+    busy = false;
+    $("sim").hidden = true;
+    $<HTMLButtonElement>("go").disabled = false;
+    $("go").firstChild!.textContent = "Iniciar conducción";
+  }
+}
+$("go").onclick = () => start();
+document.addEventListener("click", (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLElement>("[data-go]");
+  if (a) menu(a.dataset.go!);
+  if (!(e.target as HTMLElement).closest(".search"))
+    $("matches").innerHTML = "";
+});
+dlg.onclick = (e) => {
+  if (
+    e.target === dlg &&
+    !(
+      dlg.getBoundingClientRect().left < e.clientX &&
+      e.clientX < dlg.getBoundingClientRect().right &&
+      e.clientY > dlg.getBoundingClientRect().top &&
+      e.clientY < dlg.getBoundingClientRect().bottom
+    )
+  )
+    dlg.close();
+};
+dlg.onchange = (e) => {
+  const el = e.target as HTMLInputElement,
+    k = el.dataset.key;
+  if (k) {
+    const n =
+      el.type === "number"
+        ? Math.max(+el.min, Math.min(+el.max, +el.value))
+        : Number(el.value);
+    Object.assign(s, { [k]: el.type === "checkbox" ? el.checked : n });
+    if (el.type === "number") el.value = String(n);
+    update();
+  }
+};
+$("full").onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen?.();
+$("next").onclick = () => {
+  s.car = (s.car + 1) % cars.length;
+  update();
+};
+$("prev").onclick = () => {
+  s.car = (s.car + cars.length - 1) % cars.length;
+  update();
+};
+$("home").onclick = () => menu("drive");
+$("route").onclick = () =>
+  menu(["drive", "destination", "academy", "exam", "instructor"][s.mode]);
+$("star").onclick = () => {
+  const j = s.favorites.findIndex((f) => f.edge === map.start.edge);
+  if (j < 0) s.favorites.push(map.start);
+  else s.favorites.splice(j, 1);
+  update();
+  toast(j < 0 ? "Salida guardada" : "Salida eliminada de favoritos");
+};
+$("center").onclick = () =>
+  map.focus(net.point(map.start.edge, map.start.t), 1.1);
+$("fit").onclick = () => map.fit();
+$("plus").onclick = () => map.zoom(1.7);
+$("minus").onclick = () => map.zoom(1 / 1.7);
+$("restore").onclick = () => {
+  choosingGoal = false;
+  $("panel").hidden = false;
+  $("restore").hidden = true;
+  query.placeholder = "Buscar calle o lugar";
+};
+query.oninput = () => {
+  if (!map) return;
+  const result = map.search(query.value),
+    m = $("matches");
+  m.className = "list";
+  m.innerHTML = query.value
+    ? result.map((r, i) => item("pick:" + i, r.name, r.sub)).join("") ||
+      "<p>Sin coincidencias</p>"
+    : "";
+  m.querySelectorAll("button").forEach(
+    (el, i) => (el.onclick = () => select(result[i].edge, result[i].t)),
+  );
+};
+window.addEventListener("keydown", (e) => {
+  if (!dlg.open && !busy) {
+    if (e.key === "/" && document.activeElement !== query) {
+      e.preventDefault();
+      query.focus();
+    }
+    if (e.key === "Enter" && document.activeElement === query)
+      $("matches").querySelector("button")?.click();
+    if (e.key === "Escape") {
+      $("matches").innerHTML = "";
+      query.blur();
+    }
+  }
+});
+update();
+import("./car.ts")
+  .then((mod) => {
+    preview = mod.preview($("vehicle"));
+    update();
+  })
+  .catch(() => toast("La vista 3D requiere WebGL 2"));
+load()
+  .then((n) => {
+    net = n;
+    map = new Island($("island"), net);
+    map.onSelect = (e, t) => select(e, t, false);
+    $<HTMLButtonElement>("go").disabled = false;
+    update();
+    document.fonts.ready.then(() => map.draw());
+  })
+  .catch((e) => {
+    console.error(e);
+    $("street").textContent = "Mapa no disponible";
+    toast("Comprueba la descarga del mapa");
+  });

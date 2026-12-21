@@ -1,0 +1,411 @@
+import {
+  Network,
+  clamp,
+  normalize,
+  nameOf,
+  type Point,
+} from "../../core/network.ts";
+export class Island {
+  canvas: HTMLCanvasElement;
+  net: Network;
+  bg = new Image();
+  center = { x: 30900, z: 27500 };
+  scale = 0;
+  base = 0;
+  quality = false;
+  start = { edge: 20021, t: 0.23 };
+  dest = 0;
+  route: number[] = [];
+  track: Point[] = [];
+  onSelect = (edge: number, t: number) => {};
+  labels: [string, number, number, string][];
+  constructor(canvas: HTMLCanvasElement, net: Network) {
+    this.canvas = canvas;
+    this.net = net;
+    const priority = [
+      "Las Palmas de Gran Canaria",
+      "Maspalomas",
+      "Telde",
+      "Gáldar",
+      "Agaete",
+      "Teror",
+      "Tejeda",
+      "Arucas",
+      "Mogán",
+      "Vecindario",
+      "La Aldea de San Nicolás",
+      "San Bartolomé de Tirajana",
+      "Ingenio",
+      "Puerto Rico",
+      "Santa Brígida",
+      "Artenara",
+      "Valleseco",
+      "Vega de San Mateo",
+    ];
+    const order = ([name, , , kind]: Network["data"]["places"][number]) =>
+      priority.indexOf(name) === -1
+        ? kind === "town"
+          ? 25
+          : kind === "suburb"
+            ? 30
+            : 40
+        : priority.indexOf(name);
+    this.labels = net.data.places.slice().sort((a, b) => order(a) - order(b));
+    this.fit();
+    this.bg.onload = () => this.draw();
+    this.bg.src = "./world/relief.png";
+    new ResizeObserver(() => {
+      if (this.scale < 2 * this.base) this.fit();
+      else this.draw();
+    }).observe(canvas);
+    let x = 0,
+      y = 0,
+      moved = 0;
+    const pointers = new Map<number, PointerEvent>();
+    const span = () => {
+      const [a, b] = [...pointers.values()];
+      return b ? Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) : 0;
+    };
+    canvas.onpointerdown = (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, e);
+      x = e.clientX;
+      y = e.clientY;
+      moved = pointers.size > 1 ? 50 : 0;
+    };
+    canvas.onpointermove = (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      const before = span();
+      pointers.set(e.pointerId, e);
+      if (pointers.size > 1) {
+        if (before > 0) this.zoom(span() / before);
+        return;
+      }
+      this.center.x -= (e.clientX - x) / this.scale;
+      this.center.z -= (e.clientY - y) / this.scale;
+      moved += Math.hypot(x - e.clientX, y - e.clientY);
+      x = e.clientX;
+      y = e.clientY;
+      this.draw();
+    };
+    canvas.onpointerup = (e) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size) {
+        const last = [...pointers.values()][0];
+        x = last.clientX;
+        y = last.clientY;
+      }
+      if (moved > 5) return;
+      const p = this.world(e.offsetX, e.offsetY),
+        r = net.nearest(p, Math.max(28, 20 / this.scale), true);
+      if (r.edge) this.onSelect(r.edge, r.t);
+    };
+    canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+    canvas.onwheel = (e) => {
+      e.preventDefault();
+      this.zoom(Math.exp(-e.deltaY * 0.002), e.offsetX, e.offsetY);
+    };
+  }
+  get w() {
+    return this.canvas.clientWidth;
+  }
+  get h() {
+    return this.canvas.clientHeight;
+  }
+  get cx() {
+    return this.w * 0.5 + (this.w > 760 ? Math.min(224, this.w * 0.18) : 0);
+  }
+  get cy() {
+    return this.h * (this.w > 760 ? 0.51 : 0.32);
+  }
+  fit() {
+    this.center = { x: 31100, z: 27000 };
+    this.scale = this.base = Math.min(
+      (this.w > 760 ? this.w - this.cx * 2 + this.w : this.w) / 60500,
+      this.h / (this.w > 760 ? 59200 : 97000),
+    );
+    this.draw();
+  }
+  world(x: number, y: number) {
+    return {
+      x: this.center.x + (x - this.cx) / this.scale,
+      z: this.center.z + (y - this.cy) / this.scale,
+    };
+  }
+  zoom(k: number, x = this.cx, y = this.cy) {
+    const p = this.world(x, y);
+    this.scale = clamp(this.scale * k, this.base * 0.72, 12);
+    const q = this.world(x, y);
+    this.center.x += p.x - q.x;
+    this.center.z += p.z - q.z;
+    this.draw();
+  }
+  focus(p: Point, scale = 0.65) {
+    this.center = { ...p };
+    this.scale = scale;
+    this.draw();
+  }
+  search(term: string) {
+    const key = normalize(term),
+      found = new Map<
+        string,
+        { name: string; edge: number; t: number; sub: string }
+      >();
+    if (!key) return [];
+    for (const [name, x, z] of this.labels) {
+      if (!normalize(name).includes(key) || found.has(name)) continue;
+      const n = this.net.nearest({ x: x / 10, z: z / 10 }, 1200, true);
+      if (n.edge)
+        found.set(name, { name, ...n, sub: nameOf(this.net.way(n.edge)) });
+      if (found.size > 18) break;
+    }
+    for (const r of this.net.data.roads) {
+      if (!normalize(r[1] + r[2]).includes(key)) continue;
+      const name = nameOf(r),
+        sub = this.net.towns[r[10]];
+      if (found.has(name + sub) || r[9]) continue;
+      let edge = r[11];
+      while (edge > 0 && this.net.way(edge) === r && this.net.len(edge) < 10)
+        edge--;
+      if (!edge || this.net.way(edge) !== r) continue;
+      found.set(name + sub, { name, edge, t: 0.5, sub });
+      if (found.size > 55) break;
+    }
+    return [...found.values()]
+      .sort(
+        (a, b) =>
+          normalize(a.name).indexOf(key) - normalize(b.name).indexOf(key),
+      )
+      .slice(0, 10);
+  }
+  draw() {
+    const { canvas, net, scale: s, w, h } = this;
+    if (!w || !h || !s) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (
+      canvas.width !== Math.round(w * ratio) ||
+      canvas.height !== Math.round(h * ratio)
+    ) {
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+    }
+    const c = canvas.getContext("2d")!;
+    const X = (x: number) => this.cx + (x - this.center.x) * s,
+      Y = (z: number) => this.cy + (z - this.center.z) * s;
+    c.setTransform(ratio, 0, 0, ratio, 0, 0);
+    c.fillStyle = "#0a1a27";
+    c.fillRect(0, 0, w, h);
+    if (this.bg.naturalWidth)
+      c.drawImage(this.bg, X(-12.5), Y(-12.5), s * 56025, s * 56025);
+    const paths = Array.from({ length: 6 }, () => new Path2D()),
+      tags = new Map<string, number[]>(),
+      streets = new Map<string, number[]>();
+    const visible =
+      s > 0.15
+        ? net.near(this.center.x, this.center.z, Math.max(w, h) / s)
+        : null;
+    const path = (i: number) => {
+      const n = net.from(i),
+        l = net.to(i),
+        p = net.pos,
+        x = X(p[n * 2] / 10),
+        y = Y(p[n * 2 + 1] / 10),
+        a = X(p[l * 2] / 10),
+        b = Y(p[l * 2 + 1] / 10);
+      if (
+        (x < 0 && a < 0) ||
+        (x > w && a > w) ||
+        (y < 0 && b < 0) ||
+        (y > h && b > h)
+      )
+        return;
+      const r = net.way(i),
+        k = r[3],
+        type = this.quality
+          ? r[5] && r[6]
+            ? 5
+            : r[5]
+              ? 4
+              : 2
+          : k <= 1
+            ? 4
+            : k === 2
+              ? 3
+              : k < 5
+                ? 2
+                : k === 8
+                  ? 0
+                  : 1;
+      paths[type].moveTo(x, y);
+      paths[type].lineTo(a, b);
+      if (
+        r[2] &&
+        k < 4 &&
+        !r[2].includes(";") &&
+        x > 60 &&
+        x < w - 60 &&
+        y > 65 &&
+        y < h - 60
+      ) {
+        const list = tags.get(r[2]) || [];
+        list.push(x, y);
+        tags.set(r[2], list);
+      }
+      if (s > 0.67 && r[1] && net.len(i) * s > 90)
+        streets.set(r[1], [(x + a) / 2, (y + b) / 2, Math.atan2(b - y, a - x)]);
+    };
+    if (visible) visible.forEach(path);
+    else for (let i = 1; i < net.lengths.length; i++) path(i);
+    c.lineJoin = c.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      const width = Math.max(
+        [0.3, 0.48, 0.9, 1.35, 2.1, 2.2][i] *
+          clamp(Math.sqrt(s / 0.016), 0.8, 2.3),
+        s * [3.2, 5.6, 6, 7, 9, 7][i],
+      );
+      if (i > 1 || s > 0.14) {
+        c.lineWidth = width + (s > 0.14 ? 1.8 : 1.2);
+        c.strokeStyle = "#11242b99";
+        c.stroke(paths[i]);
+      }
+      c.lineWidth = width;
+      c.strokeStyle = (
+        this.quality
+          ? ["", "", "#f69768", "", "#ffe065", "#53efb0"]
+          : ["#a6c5c542", "#c3d6cf77", "#dbd9b7bc", "#ebd49b", "#ffca55", ""]
+      )[i];
+      c.stroke(paths[i]);
+    }
+    if (s > 0.4) {
+      c.fillStyle = "#ffc23d";
+      for (const [id, t] of net.controls) {
+        const n = net.node(id);
+        c.beginPath();
+        c.arc(X(n.x), Y(n.z), t[2] === "crossing" ? 1.8 : 3, 0, 7);
+        c.fill();
+      }
+    }
+    const drawLine = (pts: Point[], color: string) => {
+      c.beginPath();
+      for (const p of pts) c.lineTo(X(p.x), Y(p.z));
+      c.strokeStyle = "#19282d";
+      c.lineWidth = 7;
+      c.stroke();
+      c.strokeStyle = color;
+      c.lineWidth = 4;
+      c.stroke();
+    };
+    if (this.route.length)
+      drawLine(
+        this.route.map((i) => net.node(net.to(i))),
+        "#52eaff",
+      );
+    if (this.track.length) drawLine(this.track, "#ffb326");
+    const pt = net.point(this.start.edge, this.start.t, true),
+      px = X(pt.x),
+      py = Y(pt.z);
+    const reserved = [[px - 25, py - 55, px + 25, py + 20]];
+    function space(x: number, y: number, len: number, high: number) {
+      if (
+        reserved.some(
+          ([l, t, r, b]) =>
+            x + len > l && x - len < r && y + high > t && y - high < b,
+        )
+      )
+        return false;
+      reserved.push([x - len, y - high, x + len, y + high]);
+      return true;
+    }
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    for (const [i, [name, xx, zz, kind]] of this.labels.entries()) {
+      if (i >= (s < 0.026 ? 14 : s < 0.06 ? 36 : s < 0.15 ? 120 : 2000)) break;
+      const x = X(xx / 10),
+        y = Y(zz / 10);
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      const big = i < 3,
+        sz = (big ? 15 : i < 14 ? 13 : 12) * (w < 760 ? 0.8 : 1);
+      c.font = (big ? 800 : 680) + " " + sz + "px Inter Variable, sans-serif";
+      const words =
+        name === "Las Palmas de Gran Canaria"
+          ? ["Las Palmas", "de Gran Canaria"]
+          : name === "La Aldea de San Nicolás"
+            ? ["La Aldea", "de San Nicolás"]
+            : name === "San Bartolomé de Tirajana"
+              ? ["San Bartolomé", "de Tirajana"]
+              : [name];
+      const l = Math.max(...words.map((v) => c.measureText(v).width)) / 2;
+      const lx = name === "Las Palmas de Gran Canaria" ? x + l + 10 : x,
+        ly = name === "Las Palmas de Gran Canaria" ? y - 7 : y - 13;
+      if (!space(lx, ly, l + 5, sz * words.length * 0.57 + 4)) continue;
+      c.fillStyle = "#fafcfc";
+      c.shadowColor = "#081621";
+      c.shadowBlur = 5;
+      c.strokeStyle = "#0b1c25b0";
+      c.lineWidth = 3;
+      words.forEach((v, j) => {
+        const a = ly + (j - (words.length - 1) / 2) * (sz + 2);
+        c.strokeText(v, lx, a);
+        c.fillText(v, lx, a);
+      });
+      c.shadowBlur = 0;
+      c.beginPath();
+      c.arc(x, y, big ? 3.6 : 2.6, 0, 7);
+      c.stroke();
+      c.fill();
+    }
+    if (!this.quality)
+      for (const [tag, list] of [...tags].sort(
+        (a, b) => a[0].length - b[0].length,
+      )) {
+        if (s < 0.03 && tag.length > 4) continue;
+        c.font = "bold 10px Inter Variable,sans-serif";
+        const l = c.measureText(tag).width / 2 + 5;
+        for (let j = 0; j < list.length; j += 2) {
+          const k = (j + Math.floor(list.length / 4) * 2) % list.length,
+            x = list[k],
+            y = list[k + 1];
+          if (!space(x, y, l + 12, 14)) continue;
+          c.fillStyle = "#1b577d";
+          c.strokeStyle = "#a5d6e5";
+          c.lineWidth = 0.85;
+          c.beginPath();
+          c.roundRect(x - l, y - 8, l * 2, 16, 3);
+          c.fill();
+          c.stroke();
+          c.fillStyle = "white";
+          c.fillText(tag, x, y + 0.5);
+          break;
+        }
+      }
+    c.font = "600 11px Inter Variable,sans-serif";
+    for (const [street, [x, y, a]] of streets) {
+      if (!space(x, y, c.measureText(street).width / 2, 24)) continue;
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.abs(a) > Math.PI / 2 ? a + Math.PI : a);
+      c.strokeStyle = "#1c333b";
+      c.lineWidth = 3;
+      c.strokeText(street, 0, 0);
+      c.fillStyle = "white";
+      c.fillText(street, 0, 0);
+      c.restore();
+    }
+    if (this.dest) {
+      const dest = net.point(this.dest);
+      c.fillStyle = "#66ffff";
+      c.beginPath();
+      c.arc(X(dest.x), Y(dest.z), 8, 0, 7);
+      c.fill();
+    }
+    const pin = document.getElementById("pin")!;
+    pin.style.transform = "translate(" + px + "px," + py + "px)";
+    const scale = document.getElementById("scale")!,
+      unit =
+        [5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5].find(
+          (d) => d * s <= 115,
+        ) || 5;
+    scale.style.width = unit * s + "px";
+    scale.textContent = unit >= 1000 ? unit / 1000 + " km" : unit + " m";
+  }
+}

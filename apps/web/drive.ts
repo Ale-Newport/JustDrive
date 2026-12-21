@@ -1,0 +1,661 @@
+import "./drive.css";
+import {
+  advance,
+  vehicle,
+  cars,
+  shift,
+  step,
+  type Input,
+} from "../../core/vehicle.ts";
+import {
+  Network,
+  clamp,
+  distance,
+  nameOf,
+  angle,
+  width,
+  type Pose,
+} from "../../core/network.ts";
+import { Traffic, phase, applies } from "../../core/traffic.ts";
+import { grade, rules, type EventKind } from "../../core/exam.ts";
+import {
+  $,
+  esc,
+  clock,
+  modes,
+  labels,
+  type Settings,
+  type Report,
+  type Incident,
+  type Frame,
+} from "./state.ts";
+import { View, cameras } from "./view.ts";
+import { Engine } from "./sound.ts";
+
+function navigation(net: Network, route: number[], index: number, t: number) {
+  let remaining = net.len(route[index]) * (1 - t);
+  for (let j = index; j < route.length - 1 && remaining < 170; j++) {
+    const a = route[j],
+      b = route[j + 1],
+      turn = angle(net.segment(b).yaw - net.segment(a).yaw);
+    if (net.way(a)[9] && !net.way(b)[9])
+      return {
+        text: "Sal de la glorieta hacia " + nameOf(net.way(b)),
+        remaining,
+      };
+    if (!net.way(a)[9] && net.way(b)[9])
+      return { text: "Entra en la glorieta", remaining };
+    if (net.choices(a).length > 1 && Math.abs(turn) > 0.41)
+      return {
+        text:
+          "Gira a la " +
+          (turn > 0 ? "derecha" : "izquierda") +
+          " hacia " +
+          nameOf(net.way(b)),
+        remaining,
+      };
+    remaining += net.len(b);
+  }
+  return {
+    text: remaining < 170 ? "Fin del tramo guiado" : "Continúa de frente",
+    remaining,
+  };
+}
+export async function drive(
+  net: Network,
+  s: Settings,
+  start: Report["start"],
+  route: number[],
+  incident?: Incident,
+  type = "",
+) {
+  const sim = $("sim"),
+    review = !!incident && type !== "retry";
+  sim.hidden = false;
+  sim.innerHTML =
+    '<div id="top"><div><b id="streetNow"></b><span id="modeNow"></span></div><div id="nav"></div><button id="cycle">C · Exterior</button><button id="pause">Ⅱ</button></div><canvas id="mini" width="360" height="360"></canvas><div id="meter"><div id="gear"></div><div><strong id="speed">0</strong><small> km/h</small><div id="rpm"></div></div><div id="limit"></div></div><div id="status"></div><div id="warning"></div><div id="keys">W / S · Pedales　 A / D · Dirección　 C · Vista　 Esc · Pausa</div><div id="touch"><button data-touch="left">◀</button><button data-touch="right">▶</button><button data-touch="brake">Freno</button><button data-touch="gas">Gas</button></div><section id="paused" hidden><div><h2>Sesión en pausa</h2><p id="telemetry"></p><div id="bindings">' +
+    Object.entries(s.keys)
+      .map(
+        ([, value], i) =>
+          "<span>" +
+          labels[i] +
+          " <kbd>" +
+          esc(value.replace("Key", "")) +
+          "</kbd></span>",
+      )
+      .join("") +
+    '</div><p>N · Punto muerto　 P · Aparcar　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
+    (review ? "Volver al informe" : "Finalizar y ver informe") +
+    "</button></div></section>";
+  const engine = new Engine(s.sound);
+  let c = incident
+    ? { ...incident.frames[0].car }
+    : vehicle(s.car, net.point(start.edge, start.t, true));
+  const spec = cars[c.index],
+    view = new View(net, s);
+  if (incident) view.mode = type === "inside" ? 1 : 0;
+  try {
+    await view.world.update(c);
+  } catch (e) {
+    engine.close();
+    view.destroy();
+    throw e;
+  }
+  const traffic = new Traffic(net, s.density, s.seed);
+  traffic.populate(c);
+  const report: Report = {
+    id: Date.now(),
+    time: 0,
+    start,
+    config: s,
+    route,
+    street: nameOf(net.way(start.edge)),
+    distance: 0,
+    vmax: 0,
+    events: [],
+    brakes: 0,
+    accels: 0,
+    shifts: 0,
+    track: [],
+    version: net.meta.stamp,
+  };
+  const abort = new AbortController(),
+    opt = { signal: abort.signal };
+  const keys = new Set<string>(),
+    u: Input = { gas: 0, brake: 0, clutch: 0, steer: 0, hand: false };
+  let edge = start.edge,
+    gradeRoad = 0,
+    rough = false,
+    paused = false,
+    belt = true,
+    lights = s.hour < 7 || s.hour > 18,
+    turn = 0,
+    wiper = false,
+    mouse = 0,
+    last = performance.now(),
+    acc = 0,
+    t = 0,
+    ticks = 0,
+    lastWarning = -5,
+    rollback = 0,
+    stopped = false,
+    limitTimer = 0,
+    wet = s.weather === 2;
+  let aux: Window | null = null,
+    previousBrake = false,
+    previousGas = false,
+    instructor = false,
+    navIndex = 0,
+    said = "",
+    colliding = false,
+    frame = 0,
+    lastFrame = 0,
+    fps = 0,
+    lastFps = 0,
+    count = 0,
+    done = false,
+    drag = false;
+  let finish: () => void;
+  const ended = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const recent: Frame[] = [],
+    cooldown = new Map<EventKind, number>(),
+    ctx = $<HTMLCanvasElement>("mini").getContext("2d")!;
+  const snapshot = (): Frame => ({
+    time: t,
+    car: { ...c },
+    actors: traffic.agents.map(({ x, z, yaw }) => ({ x, z, yaw })),
+  });
+  function warn(text: string) {
+    $("warning").textContent = text;
+    lastWarning = t;
+  }
+  function log(kind: EventKind, note = "") {
+    if (
+      review ||
+      (!note &&
+        t - (cooldown.get(kind) ?? -10) < (kind.includes("tall") ? 1 : 6))
+    )
+      return;
+    cooldown.set(kind, t);
+    const score = grade(kind, {
+      assist: spec.auto || s.assist,
+      verified: kind === "crash",
+    });
+    report.events.push({
+      time: t,
+      edge,
+      kind,
+      note,
+      grade: score,
+      frames: [...recent, snapshot()],
+    });
+    warn(
+      (score === "–" ? "Aviso" : score) +
+        " · " +
+        (note || rules.events[kind][2]),
+    );
+  }
+  function pause() {
+    if (done) return;
+    paused = !paused;
+    $("paused").hidden = !paused;
+    keys.clear();
+    last = performance.now();
+    if (paused) {
+      engine.ctx?.suspend();
+      $("telemetry").textContent =
+        clock(t) + " · " + (c.dist / 1000).toFixed(2) + " km · " + fps + " FPS";
+      window.speechSynthesis?.cancel();
+    } else engine.ctx?.resume();
+  }
+  function cycle() {
+    view.mode = (view.mode + 1) % cameras.length;
+    view.look = view.tilt = 0;
+    $("cycle").textContent = "C · " + cameras[view.mode];
+  }
+  function change(n: number) {
+    if (!shift(c, n, u.clutch, s.assist))
+      warn("Pisa el embrague o detén el coche para cambiar");
+  }
+  function button(code: string) {
+    const k = s.keys;
+    if (code === k.camera) cycle();
+    if (review) return;
+    if (code === k.start) {
+      if (!c.on && (spec.auto || !c.gear || u.clutch > 0.7)) {
+        c.on = true;
+        c.rpm = 850;
+      } else if (c.on && Math.abs(c.v) < 0.1) {
+        c.on = false;
+        c.rpm = 0;
+      }
+    }
+    if (code === k.up) change(spec.auto || s.assist ? 1 : c.gear + 1);
+    if (code === k.down) change(spec.auto || s.assist ? 0 : c.gear - 1);
+    if (code === k.reverse) change(-1);
+    if (code === "KeyN") change(0);
+    if (code === "KeyP" && spec.auto && Math.abs(c.v) < 0.2) {
+      change(0);
+      c.park = true;
+    }
+    if (code === k.belt) {
+      belt = !belt;
+      warn(belt ? "Cinturón abrochado" : "Cinturón desabrochado");
+    }
+    if (code === k.lights) {
+      lights = !lights;
+      warn(lights ? "Luces de cruce" : "Luces apagadas");
+    }
+    if (code === k.horn) engine.beep(365, 0.55);
+    if (code === k.wiper) wiper = !wiper;
+    if (code === k.leftTurn) turn = turn === -1 ? 0 : -1;
+    if (code === k.rightTurn) turn = turn === 1 ? 0 : 1;
+    if (code === k.hazard) turn = turn === 2 ? 0 : 2;
+    if (code === "KeyK") {
+      pause();
+      const message = window.prompt("Observación del instructor");
+      if (message) log("help", message);
+    }
+    if (code === "KeyM") {
+      aux = window.open("", "JustDriveInstrumentos", "width=640,height=320");
+      if (aux) {
+        aux.document.title = "JustDrive · Instrumentos";
+        aux.document.body.style.cssText =
+          "font:600 5vw system-ui;color:#ffcd38;background:#10171d;text-align:center;padding:8vh 0;white-space:pre-line";
+      }
+    }
+  }
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.repeat) return;
+      if (e.code === "Escape") {
+        pause();
+        return;
+      }
+      if (paused) return;
+      keys.add(e.code);
+      button(e.code);
+      if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
+    },
+    opt,
+  );
+  window.addEventListener("keyup", (e) => keys.delete(e.code), opt);
+  window.addEventListener(
+    "blur",
+    () => {
+      keys.clear();
+      if (!paused && !aux && !review) pause();
+    },
+    opt,
+  );
+  window.addEventListener("resize", () => view.resize(), opt);
+  $("view").onpointerdown = (e) => {
+    drag = true;
+    $("view").setPointerCapture(e.pointerId);
+  };
+  $("view").onpointermove = (e) => {
+    if (drag) {
+      view.look += e.movementX * 0.006;
+      view.tilt = clamp(view.tilt - e.movementY * 0.004, -0.55, 0.55);
+    } else if (s.mouse)
+      mouse = clamp((e.clientX / innerWidth - 0.5) * 2, -1, 1);
+  };
+  $("view").onpointerup = () => {
+    drag = false;
+    view.look = view.tilt = 0;
+  };
+  $("pause").onclick = $("resume").onclick = pause;
+  $("cycle").onclick = cycle;
+  $("finish").onclick = () => finish();
+  sim.querySelectorAll<HTMLButtonElement>("[data-touch]").forEach((el) => {
+    const code = s.keys[el.dataset.touch as keyof Settings["keys"]];
+    el.onpointerdown = (e) => {
+      el.setPointerCapture(e.pointerId);
+      keys.add(code);
+    };
+    el.onpointercancel =
+      el.onlostpointercapture =
+      el.onpointerup =
+        () => keys.delete(code);
+  });
+  function minimap() {
+    const scale = 1.36;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#192b32";
+    ctx.fillRect(0, 0, 360, 360);
+    ctx.translate(180, 197);
+    ctx.rotate(-c.yaw - Math.PI / 2);
+    ctx.scale(scale, scale);
+    const draw = (j: number) => {
+      const a = net.node(net.from(j)),
+        b = net.node(net.to(j));
+      ctx.moveTo(a.x - c.x, a.z - c.z);
+      ctx.lineTo(b.x - c.x, b.z - c.z);
+    };
+    ctx.beginPath();
+    for (const j of net.near(c.x, c.z, 170)) draw(j);
+    ctx.lineCap = "round";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#6c8186";
+    ctx.stroke();
+    ctx.beginPath();
+    route.slice(navIndex, navIndex + 90).forEach(draw);
+    ctx.strokeStyle = "#ffcd48";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#ffcb39";
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(180, 170);
+    ctx.lineTo(165, 212);
+    ctx.lineTo(180, 205);
+    ctx.lineTo(195, 212);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+  }
+  function roadCheck() {
+    const closest = net.nearest(c, 35, false, edge);
+    if (closest.edge) edge = closest.edge;
+    const r = net.way(edge),
+      v = Math.abs(c.v) * 3.6;
+    const outside = closest.d > width(r) / 2 + 0.8;
+    if (outside && !rough) log("off");
+    rough = outside;
+    if (closest.d > width(r) / 2 + 2.2) {
+      const point = net.point(edge, closest.t);
+      const d = distance(point, c),
+        k = (width(r) / 2 + 2.1) / d;
+      if (d > 0) {
+        c.x = point.x + (c.x - point.x) * k;
+        c.z = point.z + (c.z - point.z) * k;
+      }
+      c.v *= 0.22;
+      c.side = c.spin = 0;
+    }
+    const dx = Math.cos(c.yaw) * 1.5,
+      dz = Math.sin(c.yaw) * 1.5;
+    gradeRoad = clamp(
+      (net.height(c.x + dx, c.z + dz) - net.height(c.x - dx, c.z - dz)) / 3,
+      -0.32,
+      0.32,
+    );
+    if (r[7] && v > r[7] + 3) {
+      limitTimer += 0.1;
+      if (limitTimer > 2) {
+        log("fast");
+        limitTimer = -25;
+      }
+    } else limitTimer = 0;
+    const directed =
+      Math.abs(angle(c.yaw - net.segment(edge).yaw)) < Math.PI / 2
+        ? edge
+        : -edge;
+    const d = net.len(edge) * (directed > 0 ? 1 - closest.t : closest.t),
+      control = applies(net, directed);
+    if (d > 12) stopped = false;
+    if (d < 9 && v < 0.5) stopped = true;
+    if (d < 2.1 && v > 3 && !stopped && control) {
+      if (control[2] === "stop") log("stop");
+      if (control[2] === "traffic_signals" && phase(t, c.yaw) === "red")
+        log("red");
+    }
+    if (route.length) {
+      const j = route.slice(navIndex, navIndex + 12).indexOf(directed);
+      if (j !== -1) navIndex += j;
+      const nav = navigation(
+        net,
+        route,
+        navIndex,
+        directed > 0 ? closest.t : 1 - closest.t,
+      );
+      const msg = j < 0 ? "Fuera del itinerario" : nav.text;
+      $("nav").textContent =
+        msg +
+        (j !== -1 && nav.remaining < 170
+          ? " · " + Math.round(nav.remaining) + " m"
+          : "");
+      if (
+        s.voice &&
+        msg !== said &&
+        nav.remaining < 100 &&
+        window.speechSynthesis
+      ) {
+        const voice = speechSynthesis
+          .getVoices()
+          .find((v) => v.localService && v.lang.startsWith("es"));
+        if (voice) {
+          const line = new SpeechSynthesisUtterance(msg);
+          line.voice = voice;
+          line.lang = "es-ES";
+          speechSynthesis.cancel();
+          speechSynthesis.speak(line);
+          said = msg;
+        }
+      }
+    }
+  }
+  const down = (key: string, alias = "") =>
+    Number(keys.has(key) || keys.has(alias));
+  const axis = (v: number) =>
+    Math.abs(v) < s.dead
+      ? 0
+      : (Math.sign(v) * (Math.abs(v) - s.dead)) / (1 - s.dead);
+  let lastButtons: number[] = [];
+  function physics() {
+    t += step;
+    ticks++;
+    const pads = Array.from(navigator.getGamepads?.() || []).filter(
+        (p): p is Gamepad => !!p,
+      ),
+      p = pads[0],
+      k = s.keys;
+    const buttonVal = (n: number) => p?.buttons[n]?.value || 0;
+    if (p) {
+      for (const [j, key] of [
+        [0, k.up],
+        [1, k.down],
+        [2, k.camera],
+        [3, k.reverse],
+      ] as const)
+        if (buttonVal(j) > 0.5 && !lastButtons.includes(j)) button(key);
+      lastButtons = [0, 1, 2, 3].filter((j) => buttonVal(j) > 0.5);
+      if (!drag) view.look = axis(p.axes[2] || 0) * 2.22;
+    } else lastButtons = [];
+    const instructorBrake = Math.max(
+      down("KeyJ"),
+      pads[1]?.buttons[s.brake]?.value || 0,
+    );
+    if (!instructor && instructorBrake > 0.1)
+      log("help", "Intervención de freno");
+    instructor = instructorBrake > 0.1;
+    const approach = (v: number, target: number, rate: number) =>
+      v + clamp(target - v, -step * rate, step * rate);
+    u.gas = approach(
+      u.gas,
+      Math.max(down(k.gas, "ArrowUp"), buttonVal(s.throttle)),
+      3.1,
+    );
+    u.brake = approach(
+      u.brake,
+      Math.max(down(k.brake, "ArrowDown"), buttonVal(s.brake), instructorBrake),
+      4.8,
+    );
+    u.clutch = approach(
+      u.clutch,
+      Math.max(down(k.clutch), buttonVal(s.clutch)),
+      down(k.clutch) ? 6 : 1.55,
+    );
+    u.steer = approach(
+      u.steer,
+      down(k.right, "ArrowRight") - down(k.left, "ArrowLeft") ||
+        axis(p?.axes[s.steer] || 0) * (s.invert ? -1 : 1) ||
+        mouse,
+      3.8,
+    );
+    u.hand = !!down(k.hand);
+    if (!previousBrake && u.brake > 0.1) report.brakes++;
+    if (!previousGas && u.gas > 0.1) report.accels++;
+    previousBrake = u.brake > 0.1;
+    previousGas = u.gas > 0.1;
+    if (ticks % 12 === 1) roadCheck();
+    if (ticks % 120 === 1) {
+      traffic.populate(c);
+      report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
+    }
+    if (ticks % 4 === 0) traffic.tick(step * 4, t, c);
+    const on = c.on,
+      gear = c.gear;
+    advance(c, u, gradeRoad, wet, s.assist, rough);
+    if (c.gear !== gear) report.shifts++;
+    if (on && !c.on && c.energy > 0)
+      log(u.brake > 0.1 ? "brakeStall" : "stall");
+    if (c.gear === 1 && c.v < 0 && !spec.auto && !s.assist) {
+      rollback -= c.v * step;
+      if (rollback > 0.5 && rollback < 50) {
+        log("rollback");
+        rollback = 100;
+      }
+    } else rollback = 0;
+    if (!belt && c.dist > 0.5 && !report.events.some((e) => e.kind === "belt"))
+      log("belt");
+    const contact = [...traffic.agents, ...view.world.active].some((a) => {
+      const x = a.x - c.x,
+        z = a.z - c.z;
+      return (
+        Math.abs(x * Math.cos(c.yaw) + z * Math.sin(c.yaw)) <
+          spec.length / 2 + ("edge" in a ? 1.68 : 0.17) &&
+        Math.abs(-x * Math.sin(c.yaw) + z * Math.cos(c.yaw)) <
+          spec.width / 2 + ("edge" in a ? 0.76 : 0.17)
+      );
+    });
+    if (contact && !colliding && Math.abs(c.v) > 0.2) {
+      log("crash");
+      engine.beep(90, 0.32);
+      c.v *= -0.18;
+    }
+    colliding = contact;
+    if (contact && c.v > 0) c.v = 0;
+    report.vmax = Math.max(report.vmax, Math.abs(c.v) * 3.6);
+    if (ticks % 12 === 0) {
+      const snap = snapshot();
+      recent.push(snap);
+      if (recent.length > 60) recent.shift();
+      for (const e of report.events) if (t - e.time < 1.6) e.frames.push(snap);
+    }
+    if (s.mode === 3 && t >= s.minutes * 60) finish();
+  }
+  function render(now: number) {
+    if (done) return;
+    frame = requestAnimationFrame(render);
+    if (paused) return;
+    const dt = Math.min(0.18, (now - last) / 1000);
+    last = now;
+    let actors: Pose[] = traffic.agents;
+    if (review && incident) {
+      t += dt;
+      const current = incident.frames.find(
+        (f) => f.time >= incident.frames[0].time + t,
+      );
+      if (!current) {
+        finish();
+        return;
+      }
+      c = current.car;
+      actors = current.actors;
+    } else {
+      acc += dt;
+      while (acc >= step) {
+        physics();
+        acc -= step;
+      }
+    }
+    view.render(c, actors, t, lights);
+    count++;
+    if (now - lastFps >= 1000) {
+      fps = Math.round((count * 1000) / (now - lastFps));
+      lastFps = now;
+      count = 0;
+    }
+    if (now - lastFrame < 75) return;
+    const r = net.way(edge);
+    $("streetNow").textContent = nameOf(r);
+    $("modeNow").textContent =
+      (review ? "Repetición" : modes[s.mode]) +
+      " · " +
+      clock(t) +
+      " · " +
+      (c.dist / 1000).toFixed(2) +
+      " km";
+    $("speed").textContent = Math.round(Math.abs(c.v) * 3.6) + "";
+    $("gear").textContent = c.park
+      ? "P"
+      : c.gear === 0
+        ? "N"
+        : c.gear < 0
+          ? "R"
+          : spec.auto || s.assist
+            ? "D" + c.gear
+            : String(c.gear);
+    $("rpm").textContent =
+      Math.round(c.rpm) +
+      " rpm · " +
+      Math.ceil((c.energy / spec.tank) * 100) +
+      "%";
+    $("limit").textContent = r[7] ? r[7] + "" : "";
+    $("limit").hidden = !r[7];
+    $("limit").title = "Límite OSM sin verificar";
+    const flash = turn && t % 1 < 0.52;
+    if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))
+      engine.beep(860);
+    $("status").textContent = [
+      flash && turn !== 1 ? "◀" : "",
+      u.hand ? "FRENO" : "",
+      !c.on ? "Motor parado · I para arrancar" : "",
+      lights ? "Luces" : "",
+      !belt ? "Sin cinturón" : "",
+      s.assist ? "Asistencia" : "",
+      wiper ? "Limpia" : "",
+      flash && turn !== -1 ? "▶" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    $("keys").hidden = t > 8 || review;
+    if (t - lastWarning > 4) $("warning").textContent = "";
+    if (aux && !aux.closed)
+      aux.document.body.textContent =
+        $("speed").textContent +
+        " km/h   " +
+        $("gear").textContent +
+        "\n" +
+        $("rpm").textContent +
+        "\n" +
+        nameOf(r);
+    engine.tick(c.rpm, c.v, u.gas, wet);
+    minimap();
+    lastFrame = now;
+  }
+  try {
+    last = lastFps = performance.now();
+    frame = requestAnimationFrame(render);
+    await ended;
+    report.time = t;
+    report.distance = c.dist;
+    report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
+    return review ? undefined : report;
+  } finally {
+    done = true;
+    cancelAnimationFrame(frame);
+    abort.abort();
+    engine.close();
+    view.destroy();
+    (aux as Window | null)?.close();
+    sim.innerHTML = "";
+    sim.hidden = true;
+  }
+}

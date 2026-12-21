@@ -1,0 +1,166 @@
+import { type Vehicle } from "../../core/vehicle.ts";
+import { type Grade, type EventKind } from "../../core/exam.ts";
+import { type Pose } from "../../core/network.ts";
+export const weather = ["Despejado", "Nublado", "Lluvia", "Niebla", "Calima"];
+export const density = ["Sin tráfico", "Bajo", "Medio", "Alto"];
+export const modes = [
+  "Conducción libre",
+  "Ruta personalizada",
+  "Academia",
+  "Práctica de examen",
+  "Modo instructor",
+];
+export const actions = {
+  gas: "KeyW",
+  brake: "KeyS",
+  left: "KeyA",
+  right: "KeyD",
+  clutch: "ShiftLeft",
+  up: "KeyE",
+  down: "KeyQ",
+  hand: "Space",
+  start: "KeyI",
+  camera: "KeyC",
+  reverse: "KeyR",
+  belt: "KeyB",
+  lights: "KeyL",
+  leftTurn: "KeyZ",
+  rightTurn: "KeyX",
+  hazard: "KeyH",
+  horn: "KeyF",
+  wiper: "KeyV",
+};
+export const labels = [
+  "Acelerar",
+  "Frenar",
+  "Izquierda",
+  "Derecha",
+  "Embrague",
+  "Subir marcha / D",
+  "Bajar marcha",
+  "Freno de mano",
+  "Contacto",
+  "Cámara",
+  "Marcha atrás",
+  "Cinturón",
+  "Luces",
+  "Intermitente izq.",
+  "Intermitente der.",
+  "Emergencia",
+  "Bocina",
+  "Limpiaparabrisas",
+];
+const defaults = {
+  profile: "Conductor",
+  profiles: ["Conductor"],
+  car: 0,
+  hour: 12,
+  weather: 0,
+  density: 2,
+  seed: 42,
+  minutes: 25,
+  difficulty: 1,
+  mode: 0,
+  lesson: 0,
+  assist: false,
+  voice: true,
+  sound: true,
+  mouse: false,
+  light: false,
+  fov: 66,
+  seat: 0,
+  quality: 1,
+  scale: 100,
+  keys: actions,
+  dead: 0.08,
+  invert: false,
+  steer: 0,
+  throttle: 7,
+  brake: 6,
+  clutch: 4,
+  favorites: [] as { edge: number; t: number }[],
+  last: null as { edge: number; t: number } | null,
+  edited: [] as {
+    id: number;
+    note: string;
+    source: string;
+    date: string;
+    status: string;
+  }[],
+};
+export type Settings = typeof defaults;
+export const settings: Settings = {
+  ...defaults,
+  ...JSON.parse(localStorage.getItem("jd-options") || "{}"),
+};
+export function save() {
+  localStorage.setItem("jd-options", JSON.stringify(settings));
+}
+export type Frame = { time: number; car: Vehicle; actors: Pose[] };
+export type Incident = {
+  time: number;
+  kind: EventKind;
+  grade: Grade;
+  edge: number;
+  note: string;
+  frames: Frame[];
+};
+export type Report = {
+  time: number;
+  id: number;
+  config: Settings;
+  start: { edge: number; t: number };
+  route: number[];
+  events: Incident[];
+  distance: number;
+  vmax: number;
+  brakes: number;
+  shifts: number;
+  accels: number;
+  track: Pose[];
+  street: string;
+  version: string;
+};
+export async function history(value?: Report): Promise<Report[]> {
+  return new Promise((ok, fail) => {
+    const req = indexedDB.open("JustDrive", 1);
+    req.onerror = () => fail(req.error);
+    req.onupgradeneeded = () =>
+      req.result.createObjectStore("history", { keyPath: "id" });
+    req.onsuccess = () => {
+      const db = req.result,
+        tx = db.transaction("history", value ? "readwrite" : "readonly"),
+        store = tx.objectStore("history");
+      if (value) store.put(value);
+      const all = store.getAll();
+      tx.oncomplete = () => {
+        db.close();
+        ok(
+          (all.result as Report[])
+            .filter((r) => r.config.profile === settings.profile)
+            .reverse(),
+        );
+      };
+      tx.onabort = () => fail(tx.error);
+    };
+  });
+}
+export const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T;
+export const esc = (text: unknown) =>
+  String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+export const clock = (secs: number) =>
+  [Math.floor(secs / 60), Math.floor(secs % 60)]
+    .map((n) => ("0" + n).slice(-2))
+    .join(":");
+let timer = 0;
+export function toast(message: string) {
+  $("toast").hidden = false;
+  $("toast").textContent = message;
+  clearTimeout(timer);
+  timer = window.setTimeout(() => ($("toast").hidden = true), 3300);
+}
