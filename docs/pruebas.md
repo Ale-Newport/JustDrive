@@ -10,8 +10,8 @@ Ejecución el 21 de diciembre de 2026 en Mac Apple Silicon M2 Max, 64 GiB, Darwi
 | Construcción Vite y TypeScript | Correcta. Aviso de tamaño en Three.js, aproximadamente 570 kB en el fragmento y 143 kB con gzip |
 | Geografía | 240.946 arcos geométricos, 76.429 unidireccionales, 945 con etiqueta de puente, 608 de túnel y 13.114 de rotonda. Son tramos, no recuentos de obras distintas |
 | Rutas a puntos de los 21 municipios | 21 rutas encontradas y recorridas por el validador de conectividad. Ver [informe](cobertura.md) |
-| Comparación de mapas iguales | Cero diferencias en vías, controles, restricciones y archivos. La ejecución mensual aún no se ha observado |
-| Triangulación | Una prueba con intersección, falta de permiso, paralelismo y orientación opuesta. Sin fotos reales |
+| Comparación de mapas iguales | Cero diferencias de contenido en vías, controles, restricciones y archivos. La [revisión manual en Actions](https://github.com/Ale-Newport/JustDrive/actions/runs/50929282198) distinguió correctamente 1.029 cambios exclusivos de compresión entre Linux y Mac. El primer disparo por calendario queda pendiente |
+| Triangulación | Una prueba con intersección, falta de permiso, paralelismo y orientación opuesta. Sin fotos reales. Segundo test Python de contenido idéntico con distinta compresión e integridad incorrecta |
 | Física | Desde 80 km/h y con freno máximo, 24,51 m en seco y 38,39 m en mojado. Sin tiempo de reacción. Es un resultado del modelo, pendiente de validación experimental |
 | Frecuencia | El mismo escenario simulado a 30, 60 y 144 presentaciones por segundo terminó con el mismo estado físico |
 | Evaluación | Umbrales E, DD, D + 5L y 10L, casos justo por debajo, reglas asistidas y evidencia insuficiente |

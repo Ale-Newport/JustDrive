@@ -15,8 +15,12 @@
 | 16–19. Práctica | Mapa, buscador, sentido, favoritos, hora, 5 climas, 25 temas, rutas dirigidas, semillas, instrucciones y duraciones ajustables | Validación de cada salida, maniobras reglamentarias, demostraciones por tema y exámenes completos. El examen fiel queda deshabilitado |
 | 20–22. Evaluación | Umbrales versionados, incidencias y avisos, historial IndexedDB, recomendaciones, exportación JSON e impresión, reproducción por muestras | Cobertura completa del baremo, evaluación humana, reproducción determinista total y resultados validados |
 | 23–24. Instructor y editor | Perfiles, freno, notas, telemetría, propuestas de corrección fechadas, revisión local y exportación | Control avanzado del instructor, edición geométrica y de carriles, integración de propuestas verificadas |
-| 25. Mantenimiento | Importación, manifiestos, huellas, versiones, comparación mensual configurada y triangulación de observaciones | Verificar primera ejecución programada, detección y OCR, actualización por sector sin reconstrucción global, migraciones y publicación controlada |
+| 25. Mantenimiento | Importación, manifiestos, huellas, versiones, [comparación probada en Actions](https://github.com/Ale-Newport/JustDrive/actions/runs/50929282198) con calendario mensual y triangulación de observaciones | Verificar primera ejecución programada, detección y OCR, actualización por sector sin reconstrucción global, migraciones y publicación controlada |
 | 26–27. Calidad | Pruebas de núcleo, sesiones automatizadas, medidas, documentación y commits publicados | Validación independiente, sesiones largas, otras GPU, dispositivos y pruebas de campo. No se ha asignado una licencia al código propio |
+
+## Cobertura de atributos
+
+Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple de número de carriles, el 0,93 % de anchura y el 28,50 % de límite de velocidad. Las cifras se refieren al extracto y al filtro actual. No indican precisión sobre el terreno ni proporción de calles reales completas.
 
 ## Incidencias detectadas por el agente de conducción
 
