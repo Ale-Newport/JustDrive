@@ -1211,5 +1211,9 @@ load()
   .catch((e) => {
     console.error(e);
     $("street").textContent = "Mapa no disponible";
+    const retry = $<HTMLButtonElement>("go");
+    retry.disabled = false;
+    retry.textContent = "Reintentar descarga";
+    retry.onclick = () => location.reload();
     toast("Comprueba la descarga del mapa");
   });

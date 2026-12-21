@@ -66,10 +66,32 @@ export function rng(seed: number) {
   return () =>
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
+export async function fetchWorld(key: string, request = fetch) {
+  const url = "./world/" + key.replace(".gz", ".bin");
+  for (let n = 0; ; n++) {
+    let response: Response | undefined;
+    try {
+      response = await request(url, {
+        cache: n ? "reload" : key === "manifest.json" ? "no-cache" : "default",
+      });
+      if (response.ok) return await response.arrayBuffer();
+    } catch (error) {
+      if (n >= 3) throw error;
+    }
+    if (
+      n >= 3 ||
+      (response &&
+        !response.ok &&
+        response.status < 500 &&
+        response.status !== 429 &&
+        response.status !== 408)
+    )
+      throw Error(key + " · " + response?.status);
+    await new Promise((resolve) => setTimeout(resolve, 450 * 2 ** n));
+  }
+}
 export async function read(key: string, meta: Manifest) {
-  const res = await fetch("./world/" + key.replace(".gz", ".bin"));
-  if (!res.ok) throw Error(key + " · " + res.status);
-  const data = await res.arrayBuffer();
+  const data = await fetchWorld(key);
   if (crypto.subtle) {
     const hash = await crypto.subtle.digest("SHA-256", data);
     if (
@@ -82,9 +104,9 @@ export async function read(key: string, meta: Manifest) {
   return gunzipSync(new Uint8Array(data));
 }
 export async function load() {
-  const meta: Manifest = await (
-    await fetch("./world/manifest.json", { cache: "no-cache" })
-  ).json();
+  const meta: Manifest = JSON.parse(
+    new TextDecoder().decode(await fetchWorld("manifest.json")),
+  );
   const [p, e, n] = await Promise.all(
     ["positions.gz", "edges.gz", "network.gz"].map((k) => read(k, meta)),
   );

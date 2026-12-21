@@ -1,5 +1,6 @@
 import {
   Network,
+  fetchWorld,
   clamp,
   normalize,
   nameOf,
@@ -52,8 +53,19 @@ export class Island {
         : priority.indexOf(name);
     this.labels = net.data.places.slice().sort((a, b) => order(a) - order(b));
     this.fit();
-    this.bg.onload = () => this.draw();
-    this.bg.src = "./world/relief.png";
+    this.bg.onload = () => {
+      this.draw();
+      URL.revokeObjectURL(this.bg.src);
+    };
+    fetchWorld("relief.png")
+      .then((bytes) => {
+        this.bg.src = URL.createObjectURL(
+          new Blob([bytes], { type: "image/png" }),
+        );
+      })
+      .catch(() => {
+        this.bg.src = "./world/relief.png";
+      });
     new ResizeObserver(() => {
       if (this.scale < 2 * this.base) this.fit();
       else this.draw();

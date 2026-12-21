@@ -357,7 +357,12 @@ export class World {
         if (!this.tiles.has(k))
           this.tiles.set(
             k,
-            read(file, net.meta).then((data) => JSON.parse(strFromU8(data))),
+            read(file, net.meta)
+              .then((data) => JSON.parse(strFromU8(data)))
+              .catch((error) => {
+                this.tiles.delete(k);
+                throw error;
+              }),
           );
         tiles.push(this.tiles.get(k)!);
       }

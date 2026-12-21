@@ -167,3 +167,22 @@ test("fases y movimiento de agentes", () => {
   assert.ok(tr.agents.some((a, i) => Math.abs(a.x - old[i]) > 1));
   assert.ok(tr.agents.every((a) => a.v >= 0 && Number.isFinite(a.z)));
 });
+test("recuperar una respuesta temporal sin reintentar un recurso inexistente", async () => {
+  const { fetchWorld } = await import("../core/network.ts");
+  let calls = 0;
+  const bytes = await fetchWorld("edges.gz", async (path) => {
+    assert.equal(path, "./world/edges.bin");
+    return ++calls === 1
+      ? new Response(null, { status: 503 })
+      : new Response("ok");
+  });
+  assert.equal(new TextDecoder().decode(bytes), "ok");
+  await assert.rejects(
+    fetchWorld("unknown", async () => {
+      calls++;
+      return new Response(null, { status: 404 });
+    }),
+    /404/,
+  );
+  assert.equal(calls, 3);
+});
