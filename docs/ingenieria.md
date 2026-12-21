@@ -1,0 +1,71 @@
+# Construcción y mantenimiento
+
+## Aplicación
+
+Se ha usado Node 26 con npm y Python 3.12 en macOS. El flujo web usa Node 24 en Ubuntu. Para compilar con el mapa publicado, desde la raíz en macOS o Bash con curl, shasum y unzip disponibles, ejecuta lo siguiente.
+
+```sh
+npm ci --ignore-scripts
+bash tools/world.sh
+npm test
+npm run build
+npm run dev
+```
+
+El mapa procede del [paquete fechado](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). El script verifica el ZIP y después los archivos con su manifiesto. En Windows se puede extraer el ZIP en public y ejecutar `node tools/prepare.mjs`. Esta preparación cambia la extensión de gzip a bin para evitar que el servidor descomprima antes de verificar. El identificador de archivo en el manifiesto conserva la extensión original.
+
+Para ejecutar desde el código fuente, instala el runtime oficial fijado mediante `node node_modules/electron/install.js` y luego usa `npm run desktop`. La distribución cruzada actual se prepara desde macOS con los archivos oficiales comprobados mediante sus huellas, ditto, plutil y codesign.
+
+```sh
+npm run build
+node tools/package.mjs darwin-arm64 win32-x64 darwin-x64
+cd release
+shasum -a 256 JustDrive-*.zip > SHA256SUMS
+```
+
+GitHub Pages usa la opción GitHub Actions. El flujo [pages.yml](../.github/workflows/pages.yml) descarga el mapa, ejecuta las pruebas, compila con rutas relativas, sube dist y despliega. Requiere permisos de lectura, escritura de Pages y token OIDC para el despliegue. Para un fork modifica el origen de descarga si mantienes tu propia base. El código local puede publicarse con `git push origin main` cuando se haya revisado. Ninguna clave se incluye en el cliente.
+
+## Reconstrucción de datos
+
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r geo/requirements.txt
+.venv/bin/python geo/fetch.py
+.venv/bin/python geo/compare.py
+.venv/bin/python geo/build.py
+node tools/prepare.mjs
+node --import tsx tools/coverage.mjs
+.venv/bin/python -m unittest discover geo
+```
+
+Los nombres y sumas originales están en [sources.json](../geo/sources.json). La disponibilidad histórica de los PBF de Geofabrik tiene límites. Si se retira la fecha, utiliza el paquete derivado publicado o genera un candidato de una fecha nueva. Los datos originales y los paquetes grandes permanecen fuera del historial Git.
+
+* **Sistema de referencia.** Entrada WGS84. Transformación PROJ a REGCAN95 / UTM 28N. En el plano local, x es el este menos 410000 y z es 3120000 menos el norte. La altura es y. El grupo 3D se desplaza en sentido opuesto al coche para conservar precisión. No se escalan las distancias entre pueblos.
+* **Grafo.** positions guarda pares Int32 de decímetros, edges guarda ternas UInt32 de nodo inicial, final e índice de vía, ambos little endian. Un tramo de ejecución es el índice de terna más uno y su signo el sentido. El grafo conecta por identificador OSM y conserva oneway, rotondas, accesos, etiquetas de carriles, puentes y túneles. No crea una intersección por el mero cruce geométrico. Las restricciones simples por nodo se usan en las rutas. Hay dos relaciones complejas sin resolver. Faltan conectividad fina de carril y validación de accesos temporales. Puede haber errores en los giros y en vías de acceso limitado.
+* **Relieve.** Dos geoceldas GLO-30, interpoladas a malla de 25 m y suavizadas para el perfil. El remuestreo no aumenta la resolución real. El DSM no permite distinguir rasantes superpuestas. Puentes y túneles tienen indicaciones gráficas, pero comparten superficie de altura con la vía inferior. Los coches pueden interactuar indebidamente entre niveles.
+* **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
+* **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
+
+## Control de cambios
+
+El flujo [map-review.yml](../.github/workflows/map-review.yml) crea una propuesta mensual. También se puede lanzar manualmente. No tiene permisos de escritura del repositorio. Usa el mapa de producción como referencia, descarga el último extracto, reconstruye un candidato independiente y entrega un informe de diferencias. Para probarlo en local con el mapa instalado ejecuta lo siguiente.
+
+```sh
+.venv/bin/python geo/fetch.py --latest
+.venv/bin/python geo/build.py .cache/candidate
+.venv/bin/python geo/review.py public/world .cache/candidate > .cache/propuesta.json
+```
+
+Revisa las altas, bajas, geometrías, etiquetas, giros, controles y fechas. La fecha es la edición de OSM. Las propuestas locales se conservan separadas. Comprueba los avisos en campo, revisa las condiciones de la fuente y vuelve a probar las rutas y los puntos iniciales. Los índices numéricos de segmentos, incluido el inicial 20021, dependen del paquete. Hay que remapearlos mediante ID de vía y posición y migrar favoritos, historial y pruebas antes de cambiar de versión. Actualiza el manifiesto de orígenes, genera un ZIP nuevo con directorio world, publica una versión con atribución y fija el enlace y la huella en tools/world.sh. Conserva el paquete anterior para volver a él con el commit correspondiente. La reconstrucción actual recorre todo el extracto y evita reescribir archivos idénticos. No hay fusión automática de correcciones ni publicación sin revisión.
+
+## Observaciones de campo
+
+`geo/observations.py` acepta una lista JSON de detecciones ya clasificadas. Cada fila requiere object, code, lon, lat, bearing_grid_deg, date, source y authorized verdadero. La autorización se comprueba por el responsable de los datos antes de importar. El azimut se mide en grados horarios respecto al norte de cuadrícula. Ejecuta `.venv/bin/python geo/observations.py observaciones.json`. El cálculo exige al menos dos observaciones, comprueba línea de base, condición geométrica, sentido, distancia y residuo, agrupa duplicados y devuelve vías candidatas en 14 m. La salida queda pendiente. No atribuye automáticamente orientación de la cara visible, carril ni derecho de uso. No envíes imágenes, caras, matrículas o credenciales.
+
+## Dinámica, tráfico y ampliaciones
+
+El integrador avanza a 120 Hz con acumulador y limita el tiempo recuperable tras una pausa larga. Las fuerzas longitudinales incluyen pendiente, arrastre, rodadura, relación de transmisión, par y acoplamiento del embrague. Un modelo de dos ejes limita fuerzas con la adherencia disponible y aproxima transferencia longitudinal, deriva, guiñada y balanceo. El freno tiene saturación global, sin ABS por rueda. Faltan neumáticos y suspensión independientes, diferencial dinámico, control de estabilidad completo, impactos con deformación y validación con telemetría real. Los parámetros describen vehículos genéricos.
+
+En [vehicle.ts](../core/vehicle.ts) añade una fila con caja, masa, dimensiones, potencia, par, grupo, resistencia aerodinámica, tracción, pintura y capacidad. Revisa las proporciones de [car.ts](../apps/web/car.ts), la selección en el garaje y las pruebas. Los doce perfiles comparten mallas paramétricas e interior. Para un ejercicio añade un tema en lessons y el predicado de selección en setLesson en [main.ts](../apps/web/main.ts). Los cambios de orden requieren migrar los identificadores locales.
+
+Los agentes cercanos avanzan a 30 Hz, eligen arcos permitidos y ajustan la velocidad a huecos, controles y cruces. La densidad y las fases son sintéticas. Hay peatones en un subconjunto de pasos. Los vehículos a distancia se descargan. Pueden producirse bloqueos, cambios de trayectoria abruptos y solapamientos, especialmente en cruces complejos. Las colisiones se aproximan con envolventes. El motor y la rodadura usan Web Audio. La voz depende de una voz española local disponible en el navegador.

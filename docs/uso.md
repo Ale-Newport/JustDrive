@@ -1,0 +1,49 @@
+# Instalación y conducción
+
+## Navegador
+
+Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. El tiempo depende de la conexión. La web necesita red para recuperar recursos que falten en caché.
+
+## macOS
+
+En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.1.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.1.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
+
+## Windows 11 de 64 bits
+
+Descarga win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.1.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. No se ha probado su ejecución en Windows.
+
+Los paquetes incluyen la isla completa y el navegador de ejecución. El esquema interno justdrive sirve los archivos del propio paquete. No hace falta arrancar un servidor ni iniciar sesión. No existe sincronización de perfiles entre plataformas. Los perfiles se guardan en la instalación o navegador, sin contraseña ni aislamiento entre usuarios del mismo equipo. Evita anotar datos sensibles. El JSON exportado incluye el perfil activo y el itinerario.
+
+## Primera salida
+
+1. La salida inicial está en la calle Hoya del Enamorado. Elige un coche con las flechas de la ficha. El compacto inicial es automático y comienza encendido, con cinturón.
+2. Pulsa en el mapa o busca una calle, una referencia o un lugar. Haz zoom con la rueda o dos dedos. Pulsa el campo de salida para invertir el sentido si es posible, recuperar la última zona o guardar favoritos. El marcador indica la posición de salida. La red de búsqueda se limita al extracto.
+3. En **Conducción libre** puedes cambiar de modo o elegir destino. Si el grafo no encuentra conexión, elige otro tramo. La ruta es orientativa. Los datos no sirven de navegador para circular en la calle.
+4. Esc pausa la marcha. Finalizar genera el informe. Puedes revisarlo en Mi progreso, abrir el itinerario, ver los segundos de una incidencia o volver a practicarla. Imprimir permite seleccionar un destino PDF cuando lo ofrezca el sistema.
+
+| Acción | Teclado inicial |
+|---|---|
+| Acelerar, frenar y girar | W, S, A, D o flechas |
+| Freno de mano y embrague | Espacio y Mayús izquierdo, respectivamente |
+| Subir y bajar marcha | E y Q. En automático seleccionan D y N |
+| Marcha atrás, neutro, aparcamiento | R, N, P con el coche detenido, P solo en automáticos |
+| Contacto, cinturón y luces | I, B y L |
+| Intermitentes y emergencia | Z, X y H |
+| Limpiaparabrisas y bocina | V y F |
+| Cámaras y vista lateral | C y arrastre del ratón |
+| Freno de instructor y nota | J y K |
+| Abrir instrumentos en otra ventana | M |
+
+En manual empieza en neutro. Mantén Mayús, pulsa E y da algo de gas mientras sueltas Mayús. El teclado suaviza el pedal. Si se cala, mantén Mayús y pulsa I. En Configuración puedes activar el cambio asistido. Las prácticas de embrague se realizan mejor con pedal.
+
+## Volantes, mandos y pantallas
+
+Conecta el dispositivo antes de iniciar la sesión y pulsa un botón. Abre Configuración y luego Controles. Comprueba que aparece su identificador. Configura zona muerta, inversión del eje de dirección y números de botones para los pedales si el navegador los presenta así. Valores iniciales para mandos estándar son eje 0, gas 7, freno 6 y embrague 4. Los botones 0 y 1 cambian de marcha, 2 cambia de vista y 3 selecciona marcha atrás. Si los pedales solo se exponen como ejes independientes, falta su asignación. No hay salida de fuerza. Un segundo mando puede intervenir con el botón configurado para frenar.
+
+En Multi-Screen Studio la configuración disponible es la vista principal y un cuadro auxiliar. Pulsa M durante la conducción, admite la ventana emergente si procede y muévela al monitor elegido. El cuadro recibe datos de una sola simulación. No hay proyecciones calibradas por monitor, conexión a móviles ni detección física de pantallas. Permanece en el equipo para preservar el funcionamiento local.
+
+## Academia e instructor
+
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. No hay demostraciones animadas ni rúbricas de dominio completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+
+En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

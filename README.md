@@ -1,1 +1,59 @@
-# JustDrive
+# JustDrive · Gran Canaria Driving Simulator
+
+[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.1.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive.mp4)
+
+Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un modelo de superficie de Copernicus. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
+
+**Versión preliminar.** Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+
+![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/mapa.png)
+
+## Primera práctica
+
+1. Busca una calle o selecciona una vía sobre el mapa. El campo de salida permite cambiar el sentido cuando la vía lo admite.
+2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
+3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
+
+La grabación y estas capturas proceden de la aplicación en ejecución. La prueba automatizada desabrocha el cinturón virtual a propósito para comprobar la detección de una incidencia, la repetición y el historial.
+
+![Prueba de aviso en vista exterior](docs/media/exterior.jpg)
+
+![Cabina y retrovisores durante la misma sesión](docs/media/cabina.jpg)
+
+## Distribución
+
+| Plataforma | Descarga | Estado |
+|---|---|---|
+| Web | [GitHub Pages](https://ale-newport.github.io/JustDrive/) | WebGL 2, sin registro |
+| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive-0.1.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
+| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive-0.1.0-darwin-x64.zip) | Archivo comprobado, ejecución pendiente |
+| Windows 11 | [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive-0.1.0-win32-x64.zip) | Archivo comprobado, ejecución pendiente |
+
+Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/SHA256SUMS) antes de utilizar las descargas.
+
+## Desarrollo
+
+Con Node 24 o 26, npm, Bash, curl, unzip y shasum, ejecuta desde la raíz del proyecto los siguientes comandos.
+
+```sh
+npm ci --ignore-scripts
+bash tools/world.sh
+npm test
+npm run dev
+```
+
+| Para consultar | Documento |
+|---|---|
+| Instalación, teclado, mando, pantallas y perfiles | [Manual](docs/uso.md) |
+| Arquitectura, compilación, física, tráfico, distribución y proceso GIS | [Ingeniería](docs/ingenieria.md) · [Decisión técnica](docs/adr/001-mundo-y-motor.md) |
+| Normativa, contexto de faltas y evidencia | [Evaluación](docs/evaluacion.md) |
+| Rendimiento medido y compatibilidad | [Pruebas](docs/pruebas.md) |
+| Funciones pendientes y continuidad del proyecto | [Estado del proyecto](PROJECT_STATUS.md) |
+
+## Datos y atribuciones
+
+Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve producido con Copernicus DEM GLO-30.
+
+> produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+[Fuentes geográficas y condiciones](docs/fuentes.md) · [Licencias de dependencias distribuidas](public/licenses.txt)

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const root = process.argv[2] || "https://ale-newport.github.io/JustDrive/";
 const record = process.argv.includes("--record");
 const browser = await chromium.launch({
-  channel: "chrome",
+  channel: process.env.JD_CHANNEL || "chrome",
   headless: true,
   args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
