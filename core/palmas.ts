@@ -1,0 +1,39 @@
+import { strFromU8 } from "fflate";
+import { clamp } from "./network.ts";
+
+type Feature = [kind: string, osmId: number, ...xy: number[]];
+export class Palmas {
+  readonly layers: Record<string, Feature[]>;
+  readonly city: {
+    heights: Record<string, number>;
+    additions: Record<string, number[][]>;
+  };
+  private dem: Int16Array;
+  constructor(dem: Uint8Array, features: Uint8Array, buildings: Uint8Array) {
+    this.layers = JSON.parse(strFromU8(features));
+    this.city = JSON.parse(strFromU8(buildings));
+    this.dem = new Int16Array(dem.buffer, dem.byteOffset, dem.byteLength / 2);
+    if (this.dem.length !== 3200 * 3600) throw Error("Malla MDT incompatible");
+    for (let i = 0; i < this.dem.length; i += 3200)
+      for (let j = i + 1; j < i + 3200; j++) this.dem[j] += this.dem[j - 1];
+  }
+  height(x: number, z: number, coarse: number) {
+    const border = Math.min(x - 38000, 54000 - x, z, 18000 - z);
+    if (border <= 2.5) return coarse;
+    const u = (x - 38002.5) / 5,
+      v = (z - 2.5) / 5,
+      i = Math.floor(v) * 3200 + Math.floor(u),
+      a = u % 1,
+      b = v % 1,
+      h = this.dem;
+    const fine =
+      ((h[i] * (1 - a) + h[i + 1] * a) * (1 - b) +
+        (h[i + 3200] * (1 - a) + h[i + 3201] * a) * b) /
+      20;
+    const t = clamp((border - 2.5) / 160, 0, 1);
+    return coarse + (fine - coarse) * t * t * (3 - 2 * t);
+  }
+  floors(p: number[]) {
+    return this.city.heights[p.slice(1, 5).join(",")] || 0;
+  }
+}

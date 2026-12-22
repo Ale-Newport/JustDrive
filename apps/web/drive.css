@@ -215,3 +215,9 @@
     top: 26%;
   }
 }
+
+@media (min-width: 1024px) {
+  #sim.cockpit #mini {
+    visibility: hidden;
+  }
+}

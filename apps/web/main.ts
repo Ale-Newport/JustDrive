@@ -1,3 +1,4 @@
+import { calibrate } from "./calibrate.ts";
 import "./style.css";
 import {
   createIcons,
@@ -33,14 +34,7 @@ import {
   CloudFog,
   Haze,
 } from "lucide";
-import {
-  Network,
-  load,
-  nameOf,
-  read,
-  lanes,
-  width,
-} from "../../core/network.ts";
+import { Network, load, nameOf, lanes, width } from "../../core/network.ts";
 import { cars } from "../../core/vehicle.ts";
 import { rules, result } from "../../core/exam.ts";
 import { Island } from "./map.ts";
@@ -585,6 +579,8 @@ async function menu(key: string) {
           label("quality", "Calidad", ["Baja", "Media", "Alta"]) +
           label("fov", "Campo visual (°)", undefined, 42, 100) +
           label("seat", "Altura del asiento (cm)", undefined, -20, 20) +
+          label("seatBack", "Asiento hacia atrás (cm)", undefined, -12, 18) +
+          item("mirrors", "Ajustar retrovisores") +
           label("voice", "Instrucciones de voz local") +
           label("sound", "Sonido") +
           label("assist", "Cambio y embrague asistidos") +
@@ -596,10 +592,37 @@ async function menu(key: string) {
           btn("close", "Listo"),
       );
       break;
+    case "mirrors":
+      show(
+        "Retrovisores",
+        label("mirrorL", "Izquierdo hacia fuera (°)", undefined, -10, 46) +
+          label("mirrorR", "Derecho hacia fuera (°)", undefined, -10, 46) +
+          label("mirrorCenter", "Giro del central (°)", undefined, -24, 24) +
+          label("mirrorPitch", "Inclinación lateral (°)", undefined, -20, 15) +
+          btn("settings", "Listo"),
+      );
+      break;
+    case "calibrate":
+      show(
+        "Volante, pedales y palanca",
+        '<section id="calibrator"></section>' +
+          label(
+            "steeringDegrees",
+            "Giro total del volante (°)",
+            undefined,
+            180,
+            1440,
+            30,
+          ) +
+          btn("controls", "Volver a controles"),
+      );
+      calibrate($("calibrator"));
+      break;
     case "controls":
       show(
         "Controles",
         "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar.</p>" +
+          btn("calibrate", "Calibrar dispositivos y palanca en H") +
           list(
             Object.entries(s.keys)
               .map(([a, b], j) => item("key:" + a, labels[j] + " · " + b))
@@ -864,7 +887,7 @@ async function menu(key: string) {
         "JustDrive · Gran Canaria",
         "<p>Mapa " +
           net.meta.stamp.slice(0, 10) +
-          ' · <a target="_blank" href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap · ODbL</a>. <a href="https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220" target="_blank">Base derivada</a>.</p><p>Relieve producido con datos de superficie. produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p><a href="' +
+          ' · <a target="_blank" href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap · ODbL</a>. <a href="https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220" target="_blank">Base derivada</a>.</p><p>Las Palmas · MDT de 5 m y ortofoto PNOA modificados. © Sistema Cartográfico Nacional (<a href="https://www.scne.es/" target="_blank">SCNE</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>. Geometría y plantas derivadas de INSPIRE, 21/08/2026. Autora y propietaria de la información original, Dirección General del Catastro (Ministerio de Hacienda). Edición independiente, con alturas y acabados estimados.</p><p>Relieve insular producido con datos de superficie. produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p><a href="' +
           rules.source +
           '" target="_blank">Criterios DGT</a> · Práctica educativa, sin validez oficial.</p><p><a href="https://github.com/Ale-Newport/JustDrive/releases" target="_blank">Descargas de escritorio y mapas</a> · <a href="./licenses.txt" target="_blank">Licencias</a></p>',
       );
@@ -1061,8 +1084,7 @@ async function start(event = -1, type = "") {
   $("go").firstChild!.textContent = "Preparando entorno…";
   try {
     const { drive } = await import("./drive.ts");
-    if (!net.heights)
-      net.heights = new Uint16Array((await read("height.gz", net.meta)).buffer);
+    await net.loadSurface();
     const review = event >= 0;
     const result = await drive(
       net,

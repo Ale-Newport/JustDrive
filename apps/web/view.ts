@@ -1,7 +1,8 @@
+import { atmosphere } from "./sky.ts";
 import * as T from "three";
-import { box, dispose, studio, vehicleMesh } from "./car.ts";
+import { animateCar, box, dispose, studio, vehicleMesh } from "./car.ts";
 import { World } from "./world.ts";
-import { type Vehicle, cars } from "../../core/vehicle.ts";
+import { type Vehicle, type Input, cars } from "../../core/vehicle.ts";
 import { Network, type Pose, clamp } from "../../core/network.ts";
 import { type Settings, $ } from "./state.ts";
 export const cameras = [
@@ -25,7 +26,7 @@ export class View {
   actors: T.Group[] = [];
   s: Settings;
   light = new T.DirectionalLight();
-  sky: T.Mesh;
+  sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   lamp = new T.SpotLight(0xfff1bc, 125, 65, 0.58, 0.58, 1.22);
   cabin = new T.Group();
   wheel = new T.Group();
@@ -38,6 +39,7 @@ export class View {
   lastMirror = -1;
   rain?: T.Points;
   lastCell = "";
+  edge = 0;
   mode = 0;
   look = 0;
   tilt = 0;
@@ -49,6 +51,16 @@ export class View {
   indicator = 0;
   braking = false;
   wiping = false;
+  high = false;
+  belt = true;
+  fogLights = false;
+  pedals?: Input;
+  shifter = new T.Group();
+  feet: T.Mesh[] = [];
+  parked = new Map<number, T.Group>();
+  shade!: T.Mesh;
+
+  lightSwitch = false;
   constructor(net: Network, s: Settings) {
     this.s = s;
     const gl = (this.renderer = new T.WebGLRenderer({
@@ -95,11 +107,17 @@ export class View {
       new T.ShaderMaterial({
         side: T.BackSide,
         depthWrite: false,
-        uniforms: { top: { value: top }, bottom: { value: bottom } },
+        uniforms: {
+          top: { value: top },
+          bottom: { value: bottom },
+          solar: { value: this.light.position },
+          dayLight: { value: dayLight },
+          clockTime: { value: 0 },
+          cover: { value: [0.19, 0.47, 0.59, 0.65, 0.36][s.weather] },
+        },
         vertexShader:
           "varying vec3 point;void main(){point=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader:
-          "varying vec3 point;uniform vec3 top,bottom;void main(){float v=normalize(point).y;gl_FragColor=vec4(mix(bottom,top,smoothstep(-.075,.65,v)),1.);\n#include <colorspace_fragment>\n}",
+        fragmentShader: atmosphere,
       }),
     );
     this.scene.add(this.sky);
@@ -112,7 +130,7 @@ export class View {
     sun.color.setHex(0xffedd3);
     sun.intensity = dayLight * (s.weather === 0 ? 1.84 : 0.72);
     sun.castShadow = true;
-    sun.shadow.mapSize.setScalar(s.quality === 2 ? 2048 : 1024);
+    sun.shadow.mapSize.setScalar(s.quality === 2 ? 3072 : 2048);
     Object.assign(sun.shadow.camera, {
       left: -36,
       right: 36,
@@ -136,19 +154,124 @@ export class View {
         color: 0x151d27,
         roughness: 0.72,
       }),
-      trim = new T.MeshStandardMaterial({ color: 0x55606c, metalness: 0.6 });
+      trim = new T.MeshStandardMaterial({
+        color: 0x78838d,
+        metalness: 0.76,
+        roughness: 0.29,
+      });
+    const inlay = new T.MeshStandardMaterial({
+        color: 0x080e13,
+        roughness: 0.32,
+      }),
+      chrome = new T.MeshStandardMaterial({
+        color: 0xbbc5c6,
+        metalness: 0.8,
+        roughness: 0.25,
+      }),
+      stitch = new T.MeshStandardMaterial({
+        color: cars[s.car].color,
+        roughness: 0.7,
+      });
+    const spec = cars[s.car];
+    for (const sign of [-1, 1]) {
+      const x = sign < 0 ? -0.374 : 0.652;
+      box(this.cabin, trim, x, -0.163, -0.465, 0.139, 0.088, 0.022, 0.012);
+      box(this.cabin, inlay, x, -0.163, -0.447, 0.127, 0.078, 0.019, 0.008);
+      for (let j = 0; j < 7; j++)
+        box(
+          this.cabin,
+          dark,
+          x,
+          -0.196 + j * 0.011,
+          -0.436,
+          0.115,
+          0.005,
+          0.009,
+        );
+      box(this.cabin, chrome, x, -0.163, -0.429, 0.043, 0.009, 0.006, 0.003);
+      box(
+        this.cabin,
+        inlay,
+        0.31 + sign * 0.829,
+        -0.394,
+        -0.27,
+        0.138,
+        0.51,
+        0.76,
+        0.062,
+      );
+      box(
+        this.cabin,
+        trim,
+        0.31 + sign * 0.758,
+        -0.21,
+        -0.276,
+        0.022,
+        0.016,
+        0.734,
+      );
+      box(
+        this.cabin,
+        dark,
+        0.31 + sign * 0.742,
+        -0.27,
+        -0.192,
+        0.076,
+        0.064,
+        0.39,
+        0.025,
+      );
+      box(
+        this.cabin,
+        inlay,
+        sign * 0.138,
+        -0.203,
+        -0.441,
+        0.183,
+        0.017,
+        0.024,
+      ).rotation.z = sign * 0.14;
+    }
+    box(this.cabin, dark, 0.024, -0.469, -0.677, 0.69, 0.65, 0.15, 0.035);
+    box(this.cabin, inlay, 0.374, -0.45, -0.293, 0.291, 0.183, 0.38, 0.033);
+    box(this.cabin, chrome, 0.374, -0.354, -0.283, 0.122, 0.009, 0.151, 0.006);
+    box(this.cabin, dark, 0.374, -0.348, -0.283, 0.108, 0.019, 0.139, 0.005);
+    this.shifter.position.set(0.374, -0.338, -0.283);
+    box(this.shifter, trim, 0, 0.056, 0, 0.012, 0.118, 0.012);
+    box(this.shifter, inlay, 0, 0.108, 0, 0.052, 0.061, 0.055, 0.021);
+    box(this.shifter, chrome, 0, 0.13, 0, 0.044, 0.022, 0.044, 0.009);
+    this.cabin.add(this.shifter);
+    for (let i = 0; i < (spec.auto ? 2 : 3); i++) {
+      const pedal = box(
+        this.cabin,
+        inlay,
+        0.113 - i * 0.118,
+        -0.569,
+        -0.491,
+        0.073,
+        0.128,
+        0.03,
+        0.008,
+      );
+      for (let j = 0; j < 6; j++)
+        box(pedal, trim, 0, j * 0.017 - 0.04, 0.016, 0.059, 0.006, 0.004);
+      this.feet.push(pedal);
+    }
+    box(this.cabin, inlay, 0.312, 0.377, -0.317, 1.87, 0.084, 0.783, 0.035);
+    box(this.cabin, dark, 0.253, 0.272, -0.579, 0.032, 0.194, 0.05, 0.01);
+    box(this.cabin, trim, 0.31, -0.247, -0.422, 1.78, 0.008, 0.01);
     box(this.cabin, dark, 0.31, -0.34, -0.67, 1.9, 0.37, 0.45, 0.09);
-    box(this.cabin, trim, 0.31, -0.223, -0.43, 1.83, 0.023, 0.021);
+    box(this.cabin, trim, 0.31, -0.251, -0.43, 1.83, 0.023, 0.021);
     box(this.cabin, dark, 0, -0.224, -0.58, 0.49, 0.221, 0.28, 0.085);
-    box(this.cabin, dark, 0.42, -0.19, -0.45, 0.31, 0.225, 0.04, 0.019);
+    box(this.cabin, dark, 0.337, -0.163, -0.464, 0.266, 0.181, 0.04, 0.019);
     box(
       this.cabin,
       new T.MeshBasicMaterial({ color: 0x283646 }),
-      0.42,
-      -0.18,
-      -0.425,
-      0.269,
-      0.177,
+      0.337,
+      -0.159,
+      -0.446,
+      0.252,
+      0.155,
       0.012,
     );
     for (const x of [-0.49, 1.11])
@@ -168,17 +291,99 @@ export class View {
     box(this.wheel, dark, 0, 0, 0, 0.136, 0.105, 0.065, 0.028);
     box(this.wheel, trim, 0, 0, 0, 0.343, 0.032, 0.024);
     box(this.wheel, trim, 0, -0.1, 0, 0.043, 0.15, 0.025);
-    this.wheel.position.set(0, -0.235, -0.388);
+    for (const sign of [-1, 1]) {
+      box(
+        this.wheel,
+        inlay,
+        sign * 0.108,
+        0.004,
+        0.015,
+        0.082,
+        0.054,
+        0.021,
+        0.01,
+      );
+      for (let i = 0; i < 3; i++)
+        box(
+          this.wheel,
+          trim,
+          sign * (0.086 + i * 0.02),
+          0.007,
+          0.03,
+          0.014,
+          0.017,
+          0.007,
+          0.002,
+        );
+      box(
+        this.wheel,
+        chrome,
+        sign * 0.11,
+        -0.026,
+        0.018,
+        0.088,
+        0.006,
+        0.011,
+        0.002,
+      );
+      box(
+        this.wheel,
+        dark,
+        sign * 0.172,
+        0.013,
+        0,
+        0.044,
+        0.102,
+        0.049,
+        0.02,
+      ).rotation.z = -sign * 0.19;
+      box(
+        this.wheel,
+        trim,
+        sign * 0.029,
+        -0.094,
+        0.012,
+        0.008,
+        0.146,
+        0.008,
+      ).rotation.z = -sign * 0.21;
+    }
+    box(
+      this.wheel,
+      chrome,
+      0,
+      0.009,
+      0.035,
+      0.026,
+      0.026,
+      0.003,
+      0.001,
+    ).rotation.z = Math.PI / 4;
+    box(
+      this.wheel,
+      inlay,
+      0,
+      0.009,
+      0.038,
+      0.019,
+      0.019,
+      0.003,
+      0.001,
+    ).rotation.z = Math.PI / 4;
+    this.wheel.add(
+      new T.Mesh(new T.TorusGeometry(0.164, 0.0013, 6, 80), stitch),
+    );
+    this.wheel.position.set(0, -0.21, -0.416);
     this.wheel.rotation.x = -0.19;
     this.cabin.add(this.wheel);
     const mirror = new T.Mesh(
-      new T.PlaneGeometry(0.275, 0.072),
+      new T.PlaneGeometry(0.239, 0.062),
       new T.MeshBasicMaterial({ map: this.mirror.texture, side: T.DoubleSide }),
     );
     mirror.position.set(0.252, 0.167, -0.53);
     mirror.scale.x = -1;
     this.cabin.add(mirror);
-    box(this.cabin, dark, 0.252, 0.167, -0.544, 0.289, 0.087, 0.018, 0.008);
+    box(this.cabin, dark, 0.252, 0.167, -0.544, 0.25, 0.075, 0.018, 0.008);
     this.cam.add(this.cabin);
     const display = (
       tex: T.CanvasTexture,
@@ -198,8 +403,28 @@ export class View {
       screen.position.set(x, y, z);
       this.cabin.add(screen);
     };
-    display(this.panel, 0, -0.183, -0.427, 0.333, 0.115);
-    display(this.dash, 0.42, -0.179, -0.416, 0.268, 0.173);
+    display(this.panel, 0, -0.151, -0.441, 0.289, 0.109);
+    display(this.dash, 0.33, -0.151, -0.433, 0.242, 0.142);
+    this.dash.image.height = 300;
+    for (const [i, x] of [0.257, 0.337, 0.417].entries()) {
+      const dial = new T.Mesh(
+        new T.CylinderGeometry(0.022, 0.022, 0.023, 24),
+        trim,
+      );
+      dial.rotation.x = Math.PI / 2;
+      dial.position.set(x, -0.265, -0.431);
+      this.cabin.add(dial);
+      box(
+        this.cabin,
+        i === 1 ? stitch : chrome,
+        x,
+        -0.252,
+        -0.417,
+        0.003,
+        0.01,
+        0.004,
+      );
+    }
     box(this.wiper, dark, 0.31, 0, 0, 0.63, 0.009, 0.011);
     this.wiper.position.set(-0.31, -0.235, -0.805);
     this.cabin.add(this.wiper);
@@ -244,6 +469,7 @@ export class View {
     );
     shade.rotation.x = -Math.PI / 2;
     shade.position.y = 0.019;
+    this.shade = shade;
     this.model.add(shade);
 
     if (s.weather === 2) {
@@ -322,22 +548,69 @@ export class View {
       149,
     );
     this.panel.needsUpdate = true;
-    const d = this.dash.image.getContext("2d")!;
-    d.fillStyle = "#102131";
-    d.fillRect(0, 0, 512, 192);
-    d.fillStyle = "#ffcd42";
-    d.font = "italic bold 36px sans-serif";
-    d.fillText("JustDrive", 31, 52);
-    d.font = "24px sans-serif";
-    d.fillStyle = "white";
-    d.fillText($("streetNow").textContent || "Gran Canaria", 32, 106, 450);
-    d.fillStyle = "#bfd6de";
-    d.fillText(
-      $("nav").textContent || $("modeNow").textContent || "",
-      32,
-      149,
-      450,
+    c.fillStyle = "#ffab46";
+    c.font = "bold 18px sans-serif";
+    c.fillText(
+      [
+        car.abs && "ABS",
+        car.esc && "ESC",
+        car.tc && "TC",
+        !this.belt && "CINT.",
+        this.pedals?.hand && "(P)",
+        !car.on && "OFF",
+      ]
+        .filter(Boolean)
+        .join(" "),
+      256,
+      174,
+      180,
     );
+    const d = this.dash.image.getContext("2d")!;
+    d.fillStyle = "#0a111a";
+    d.fillRect(0, 0, 512, 300);
+    d.save();
+    d.beginPath();
+    d.rect(0, 0, 223, 246);
+    d.clip();
+    d.drawImage($<HTMLCanvasElement>("mini"), -34, -16, 293, 293);
+    d.restore();
+    d.fillStyle = this.high ? "#69bfff" : "#ffcb49";
+    d.font = "bold 25px sans-serif";
+    d.fillText(
+      this.high
+        ? "LARGAS"
+        : this.fogLights
+          ? "ANTINIEBLA"
+          : this.lightSwitch
+            ? "CRUCE"
+            : "NAVEGACIÓN",
+      242,
+      42,
+      248,
+    );
+    d.font = "bold 23px sans-serif";
+    d.fillStyle = "white";
+    const title = $("streetNow").textContent || "Gran Canaria";
+    const words = title.split(" ");
+    d.fillText(words.slice(0, 2).join(" "), 242, 95, 246);
+    d.fillText(words.slice(2).join(" "), 242, 125, 246);
+    d.font = "21px sans-serif";
+    d.fillStyle = "#bed1dc";
+    d.fillText($("nav").textContent || "Conducción libre", 242, 178, 252);
+    d.fillStyle = "#72909e";
+    d.fillText((car.dist / 1000).toFixed(2) + " km", 242, 219);
+    d.fillStyle = "#192632";
+    d.fillRect(0, 246, 512, 54);
+    d.fillStyle = "#d8e6e9";
+    d.fillText(
+      Math.floor(this.s.hour).toString().padStart(2, "0") +
+        ":" +
+        String(Math.floor((this.s.hour % 1) * 60)).padStart(2, "0"),
+      21,
+      281,
+    );
+    d.fillText(cars[car.index].name, 114, 281, 222);
+    d.fillText(Math.round(car.temp ?? 20) + " °C", 402, 281);
     this.dash.needsUpdate = true;
   }
   resize() {
@@ -351,7 +624,7 @@ export class View {
     const { world, cam, root, model, s, mode, renderer } = this;
     const { x, z, yaw } = car,
       H = world.height,
-      h = H(x, z),
+      h = world.net.roadHeight(car, this.edge),
       dx = Math.cos(yaw),
       dz = Math.sin(yaw);
     const cell = Math.floor(x / 160) + "_" + Math.floor(z / 160);
@@ -363,36 +636,55 @@ export class View {
       });
     }
     root.position.set(-x, -h, -z);
-    const incline = (p: Pose) =>
-      (H(p.x + Math.cos(p.yaw) * 1.7, p.z + Math.sin(p.yaw) * 1.7) -
-        H(p.x - Math.cos(p.yaw) * 1.7, p.z - Math.sin(p.yaw) * 1.7)) /
-      3.4;
-    const grade = clamp(incline(car), -0.37, 0.37);
-    const place = (g: T.Group, p: Pose) => {
-      g.position.set(p.x, H(p.x, p.z) + 0.041, p.z);
-      g.rotation.set(Math.atan(incline(p)), -p.yaw - Math.PI / 2, 0, "YXZ");
+    const grade = world.net.grade(car, this.edge);
+    const place = (
+      g: T.Group,
+      p: Pose,
+      edge = (p as Pose & { edge?: number }).edge || 0,
+    ) => {
+      g.position.set(p.x, world.net.roadHeight(p, edge) + 0.021, p.z);
+      g.rotation.set(
+        Math.atan(world.net.grade(p, edge)),
+        -p.yaw - Math.PI / 2,
+        0,
+        "YXZ",
+      );
     };
-    place(model, car);
-    for (const part of model.children) {
-      if (
-        part instanceof T.Mesh &&
-        part.material.emissive &&
-        part.material.emissive.r > 0 &&
-        part.material.emissive.g === 0
-      )
-        part.material.emissiveIntensity = this.braking ? 6 : 1;
-    }
+    place(model, car, this.edge);
+    animateCar(
+      model,
+      car,
+      this.braking,
+      lights,
+      this.flash ? this.indicator : 0,
+    );
     model.rotation.x -= car.pitch;
-    model.rotation.z -= car.roll;
+    model.rotation.z += car.roll;
     actors.forEach((p, i) => {
       if (!this.actors[i]) {
         const g = vehicleMesh([1, 4, 5, 8, 2, 10, 9, 7][i % 8], true);
+        g.add(this.shade.clone());
         this.actors.push(g);
         root.add(g);
       }
       place(this.actors[i], p);
     });
     this.actors.forEach((g, i) => (g.visible = i < actors.length));
+    world.parked.forEach((p, i) => {
+      let g = this.parked.get(i);
+      if (Math.hypot(p.x - car.x, p.z - car.z) > 124) {
+        if (g) g.visible = false;
+        return;
+      }
+      if (!g) {
+        g = vehicleMesh(p.index, true);
+        g.add(this.shade.clone());
+        this.parked.set(i, g);
+        root.add(g);
+        place(g, p);
+      }
+      g.visible = true;
+    });
     world.animate(t, car);
     const inside = mode === 1 || mode === 4;
     model.visible = mode === 0 || mode === 7 || mode === 5;
@@ -411,7 +703,7 @@ export class View {
                 ? -11
                 : mode === 6
                   ? -2.4
-                  : -0.14;
+                  : -0.14 - (s.seatBack || 0) / 100;
     const y =
       mode === 0
         ? 3.14
@@ -430,7 +722,10 @@ export class View {
       cz = offset * Math.sin(heading) + lateral * dx;
     cam.position.set(
       cx,
-      y + Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29),
+      y +
+        (world.net.decks.has(Math.abs(this.edge))
+          ? grade * offset
+          : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
       cz,
     );
     cam.lookAt(
@@ -438,11 +733,17 @@ export class View {
       cam.position.y +
         (mode === 6 ? -grade : grade) +
         this.tilt -
+        (inside ? car.pitch * 0.7 : 0) -
         (mode === 0 ? 0.285 : mode === 7 ? 0.86 : inside ? 0.055 : 0.035),
       cz + Math.sin(rot),
     );
+    this.sky.material.uniforms.clockTime.value = t;
     this.sky.position.copy(cam.position);
+    this.lightSwitch = lights;
     this.lamp.visible = lights;
+    this.lamp.intensity = this.high ? 290 : this.fogLights ? 171 : 125;
+    this.lamp.angle = this.high ? 0.37 : this.fogLights ? 0.84 : 0.58;
+    this.lamp.distance = this.high ? 128 : this.fogLights ? 41 : 65;
     this.lamp.position.set(2 * dx, 0.72, 2 * dz);
     this.lamp.target.position.set(dx * 14, grade * 14, dz * 14);
     if (this.rain) {
@@ -452,7 +753,12 @@ export class View {
     this.cabin.visible = false;
     if (inside) {
       this.rear.position.set(-dx * 1.93, 1.18, -dz * 1.93);
-      this.rear.lookAt(-dx * 10, 1 - grade * 10, -dz * 10);
+      const center = yaw + ((s.mirrorCenter || 0) * Math.PI) / 180;
+      this.rear.lookAt(
+        -Math.cos(center) * 10,
+        1 - grade * 10,
+        -Math.sin(center) * 10,
+      );
       if (t - this.lastMirror > 0.06) {
         this.lastMirror = t;
         for (const d of [-1, 1]) {
@@ -461,10 +767,14 @@ export class View {
             1.08,
             dz * 0.38 + dx * d,
           );
+          const side =
+            yaw - (d * ((d < 0 ? s.mirrorL : s.mirrorR) ?? 11) * Math.PI) / 180;
           this.sideCamera.lookAt(
-            -dx * 10 - dz * d * 3,
-            0.46 - grade * 10,
-            -dz * 10 + dx * d * 3,
+            this.sideCamera.position.x - Math.cos(side) * 10,
+            1.08 +
+              Math.tan(((s.mirrorPitch ?? -4) * Math.PI) / 180) * 10 -
+              grade * 10,
+            this.sideCamera.position.z - Math.sin(side) * 10,
           );
           renderer.setRenderTarget(this.sideMirrors[d > 0 ? 1 : 0]);
           renderer.render(this.scene, this.sideCamera);
@@ -482,12 +792,32 @@ export class View {
       this.wiper.rotation.z = (1 + Math.sin(t * 5)) * 0.78;
       this.cabin.position.x = mode === 4 ? -0.705 : 0;
       this.cabin.rotation.set(this.tilt, this.look, 0, "YXZ");
-      this.wheel.rotation.z = -car.wheel * 13;
+      this.wheel.rotation.z =
+        (-car.wheel * (s.steeringDegrees || 900) * Math.PI) /
+        (360 * cars[car.index].steer);
+      this.feet.forEach(
+        (f, j) =>
+          (f.rotation.x =
+            -0.37 +
+            0.53 *
+              ([this.pedals?.gas, this.pedals?.brake, this.pedals?.clutch][j] ||
+                0)),
+      );
+      const gear = car.gear;
+      this.shifter.rotation.z =
+        cars[car.index].auto || !gear
+          ? 0
+          : gear < 0
+            ? -0.38
+            : (1 - Math.floor((gear - 1) / 2)) * 0.28;
+      this.shifter.rotation.x =
+        car.changeTime > 0 || gear === 0 ? 0 : gear % 2 ? 0.28 : -0.24;
     }
     renderer.render(this.scene, cam);
   }
   destroy() {
-    this.world.closed = true;
+    this.root.remove(this.world.root);
+    this.world.destroy();
     dispose(this.scene);
     this.scene.environment?.dispose();
     this.mirror.dispose();

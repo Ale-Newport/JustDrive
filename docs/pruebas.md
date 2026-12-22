@@ -1,4 +1,8 @@
-# Validación de JustDrive 0.1.0
+# Validación de JustDrive
+
+La [versión 0.2.0](palmas.md) incorpora 17 pruebas, doce perfiles, siete rutas sin recolocaciones y validación a 1080p. El compacto se detuvo desde 80 km/h en 26,72 m en seco y 41,38 m en mojado. Edge, Firefox 162.0.1 y WebKit 27.2 generaron informes con la compilación local.
+
+## Archivo histórico de 0.1.0
 
 ## Entorno y resultados
 

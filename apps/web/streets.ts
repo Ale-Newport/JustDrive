@@ -1,0 +1,298 @@
+import * as T from "three";
+import { rng, type Network } from "../../core/network.ts";
+import type { Batch, V } from "./world.ts";
+
+// Branch cards are generated once per scene. Every crown combines several
+// intersecting, independently tilted clusters in world space.
+export function leafTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const g = canvas.getContext("2d")!,
+    r = rng(87021);
+  const twig = (x: number, y: number, a: number, l: number, depth: number) => {
+    const u = x + l * Math.cos(a),
+      v = y + l * Math.sin(a);
+    g.strokeStyle = "#59432b";
+    g.lineWidth = 0.85 + depth * 0.7;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(u, v);
+    g.stroke();
+    if (depth > 0) {
+      for (const d of [-1, 0, 1])
+        twig(
+          u,
+          v,
+          a + d * (0.5 + r() * 0.72),
+          l * (0.55 + r() * 0.36),
+          depth - 1,
+        );
+    } else {
+      for (let j = 0; j < 34; j++) {
+        const s = r() * 6.28,
+          rad = r() * 34;
+        const light = 28 + Math.floor(r() * 42) - Math.floor(v / 18);
+        g.fillStyle = "hsl(" + (64 + r() * 39) + " 36% " + light + "%)";
+        g.beginPath();
+        g.ellipse(
+          u + Math.cos(s) * rad,
+          v + Math.sin(s) * rad,
+          3 + r() * 6,
+          1.5 + r() * 2.5,
+          s,
+          0,
+          Math.PI * 2,
+        );
+        g.fill();
+      }
+    }
+  };
+  for (let i = 0; i < 11; i++) twig(256, 256, 2.4 * i, 48 + r() * 25, 3);
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  return map;
+}
+
+export function streets(
+  group: T.Group,
+  b: Batch,
+  props: Batch,
+  net: Network,
+  key: number,
+  texture: T.Texture,
+  quality: number,
+  palm: (b: Batch, x: number, y: number, z: number, h: number) => void,
+) {
+  const features = net.palmas?.layers[key];
+  if (!features) return;
+  const H = (x: number, z: number) => net.height(x, z);
+  const crowns: T.Matrix4[] = [],
+    colors: T.Color[] = [];
+  const m = new T.Object3D();
+  for (const [kind, id, ...coords] of features) {
+    const rand = rng(id),
+      x = coords[0] / 10,
+      z = coords[1] / 10,
+      y = H(x, z),
+      dx = coords[2] / 10 - x,
+      dz = coords[3] / 10 - z;
+    const k = (x - 45831.3 + (z - 11304.9) * 0.194) * 0.982;
+    const hoya = 10944 < z && z < 11574 && Math.abs(k) < 10;
+    if (kind === "tree" || kind === "palm") {
+      const plaza = z > 11346 && z < 11440 && k < -12 && k > -39;
+      if (kind === "palm" || plaza) {
+        palm(props, x, y - 0.3, z, 3.8 + rand() * 3.7);
+        continue;
+      }
+      const park = hoya && k < 0;
+      const radius = park
+        ? 3.9 + rand() * 1.25
+        : hoya
+          ? 1.95 + rand() * 0.83
+          : 1.55 + rand() * 2.2;
+      const h = radius * 0.89 + 2.6 + rand() * 1.5;
+      const base: V = [x, y - 0.65, z],
+        fork: V = [x + 0.14, y + h * 0.47, z - 0.1];
+      const w = park ? 0.285 : 0.125 + rand() * 0.076;
+      for (let j = 0; j < 6; j++) {
+        const trunk = (i: number, pt: V, a: number): V => [
+          pt[0] + Math.cos((i * Math.PI) / 3) * a,
+          pt[1],
+          pt[2] + Math.sin((i * Math.PI) / 3) * a,
+        ];
+        props.quad(
+          trunk(j, base, w),
+          trunk(j + 1, base, w),
+          trunk(j + 1, fork, w * 0.69),
+          trunk(j, fork, w * 0.69),
+          j % 2 ? 0x685945 : 0x594637,
+        );
+      }
+      const count = quality === 0 ? 4 : park ? 13 : 8;
+      const tint = new T.Color()
+        .setHSL(
+          0.19 + rand() * 0.08,
+          0.25 + rand() * 0.17,
+          0.46 + rand() * 0.19,
+          T.SRGBColorSpace,
+        )
+        .multiplyScalar(1.69);
+      for (let j = 0; j < count; j++) {
+        const a = j * 2.399 + (id % 7),
+          spread = radius * (j < 3 ? 0.2 : 0.48 + rand() * 0.2);
+        const top: V = [
+          x + Math.cos(a) * spread,
+          y + h + (j < 3 ? 0.45 : rand() * 0.73 - 0.52) * radius,
+          z + Math.sin(a) * spread,
+        ];
+        if (j >= 3 && j < 7) props.beam(fork, top, w * 0.4, 0x584431);
+        m.position.set(...top);
+        m.rotation.set((rand() - 0.5) * 1.62, a + 0.4, rand() * 3, "YXZ");
+        m.scale.set(1.83 * radius, 1.9 * radius, 1);
+        m.updateMatrix();
+        crowns.push(m.matrix.clone());
+        colors.push(
+          tint.clone().multiplyScalar(j < 3 ? 1.1 : 0.52 + rand() * 0.45),
+        );
+      }
+      continue;
+    }
+    const pole = (h: number, r: number, c: number) =>
+      props.beam([x, y - 0.55, z], [x, y + h, z], r, c);
+    if (coords.length === 2) {
+      if (kind === "street_lamp" || kind === "bus_stop") {
+        const light = kind === "street_lamp",
+          h = light ? 6.7 : 2.55;
+        pole(h, 0.07, 0x616664);
+        if (light)
+          props.beam([x, y + h, z], [x + 0.67, y + h, z], 0.17, 0xf5ebca);
+        else {
+          props.beam([x, y + 1.88, z], [x, y + 2.62, z], 0.27, 0xebba2e);
+          props.beam([x, y + 2.11, z], [x, y + 2.4, z], 0.28, 0x1e4d72);
+        }
+      } else if (kind === "bench") {
+        for (const d of [-0.65, 0.65])
+          props.beam(
+            [x + d, y - 0.48, z],
+            [x + d, y + 0.32, z],
+            0.065,
+            0x41494b,
+          );
+        for (let i = 0; i < 4; i++)
+          props.beam(
+            [x - 0.93, y + 0.25, z + i * 0.118],
+            [x + 0.93, y + 0.25, z + i * 0.118],
+            0.059,
+            0x855536,
+          );
+        props.beam(
+          [x - 0.93, y + 0.56, z],
+          [x + 0.93, y + 0.56, z],
+          0.14,
+          0x895f38,
+        );
+      } else if (kind === "bollard" || kind === "bicycle_parking")
+        pole(0.83, 0.065, 0x353c3e);
+      else {
+        const color =
+          kind === "recycling"
+            ? [0x40668d, 0xc0ad35, 0x367855][id % 3]
+            : 0x535e5b;
+        pole(0.91, 0.32, color);
+        props.circle(x, y + 0.92, z, 0.35, 0x323d38);
+      }
+      continue;
+    }
+    const colorsByUse: Record<string, number> = {
+      garden: 0x687947,
+      grass: 0x698450,
+      water: 0x549799,
+      swimming_pool: 0x40b8ce,
+      parking: 0x666666,
+      football: id === 510315278 ? 0xa64c40 : 0x426e5b,
+      pitch: 0xba785b,
+      playground: 0xb5774a,
+      square: 0xc2aa8b,
+    };
+    if (colorsByUse[kind]) {
+      const points: T.Vector2[] = [];
+      for (let i = 0; i < coords.length; i += 2)
+        points.push(new T.Vector2(coords[i] / 10, coords[i + 1] / 10));
+      const verts = points.map((p) => [p.x, H(p.x, p.y) - 0.23, p.y] as V);
+      if (verts.length < 3) continue;
+      for (const [a, d, c] of T.ShapeUtils.triangulateShape(points, []))
+        b.tri(verts[a], verts[d], verts[c], colorsByUse[kind]);
+      if (kind === "football" || kind === "pitch") {
+        for (let j = 0; j < verts.length; j++) {
+          const a = verts[j],
+            d = verts[(j + 1) % verts.length];
+          props.beam(a, d, 0.07, 0xf8eee0);
+          props.beam(a, [a[0], a[1] + 3.3, a[2]], 0.052, 0x515557);
+          props.beam(
+            [a[0], a[1] + 3.3, a[2]],
+            [d[0], d[1] + 3.3, d[2]],
+            0.032,
+            0x465854,
+          );
+        }
+      }
+      continue;
+    }
+    const length = Math.hypot(dx, dz);
+    if (length < 0.1) continue;
+    const pt = (t: number, d: number, h: number): V => {
+      const a = x + t * dx - (dz * d) / length,
+        c = z + t * dz + (dx * d) / length;
+      return [a, H(a, c) + h, c];
+    };
+    const fence = kind === "fence" || kind === "handrail";
+    const wall =
+      kind === "wall" || kind === "retaining_wall" || kind === "hedge";
+    const n = Math.ceil(length / (fence ? 2.45 : 3.3));
+    for (let j = 0; j < n; j++) {
+      const a = j / n,
+        c = (j + 1) / n;
+      if (fence) {
+        const h = kind === "fence" ? 1.94 : 0.91;
+        props.beam(pt(a, 0, -0.55), pt(a, 0, h), 0.043, 0x383e41);
+        for (const v of [h, h * 0.3])
+          props.beam(pt(a, 0, v), pt(c, 0, v), 0.032, 0x3e4849);
+        if (quality > 0)
+          for (let k = 1; k < 7; k++) {
+            const u = a + k / (n * 7);
+            props.beam(pt(u, 0, -0.29), pt(u, 0, h), 0.012, 0x556063);
+          }
+      } else if (wall) {
+        const hedge = kind === "hedge",
+          h = hedge ? 1.13 : kind === "retaining_wall" ? 0.55 : 1.59;
+        props.quad(
+          pt(a, 0, -0.72),
+          pt(c, 0, -0.72),
+          pt(c, 0, h),
+          pt(a, 0, h),
+          hedge ? 0x45652d : 0xc2b39e,
+        );
+        props.quad(
+          pt(a, -0.13, h),
+          pt(c, -0.13, h),
+          pt(c, 0.13, h),
+          pt(a, 0.13, h),
+          hedge ? 0x637b42 : 0xe9ddd0,
+        );
+      } else {
+        const w = kind === "pedestrian" ? 1.72 : kind === "path" ? 0.57 : 1.05;
+        b.quad(
+          pt(a, -w, -0.095),
+          pt(c, -w, -0.095),
+          pt(c, w, -0.095),
+          pt(a, w, -0.095),
+          kind === "cycleway"
+            ? 0x9d6455
+            : kind === "path"
+              ? 0xad926c
+              : 0xb6aca1,
+        );
+      }
+    }
+  }
+  if (crowns.length) {
+    const canopy = new T.InstancedMesh(
+      new T.PlaneGeometry(),
+      new T.MeshLambertMaterial({
+        map: texture,
+        alphaTest: 0.42,
+        side: T.DoubleSide,
+        alphaToCoverage: quality > 0,
+      }),
+      crowns.length,
+    );
+    crowns.forEach((v, i) => {
+      canopy.setMatrixAt(i, v);
+      canopy.setColorAt(i, colors[i]);
+    });
+    canopy.castShadow = quality > 0;
+    canopy.receiveShadow = true;
+    group.add(canopy);
+  }
+}

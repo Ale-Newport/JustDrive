@@ -1,3 +1,4 @@
+import { Palmas } from "./palmas.ts";
 import { gunzipSync, strFromU8 } from "fflate";
 export type Point = { x: number; z: number };
 export type Pose = Point & { yaw: number };
@@ -67,12 +68,18 @@ export function rng(seed: number) {
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 export async function fetchWorld(key: string, request = fetch) {
-  const url = "./world/" + key.replace(".gz", ".bin");
+  const url =
+    (key.startsWith("palmas/") ? "./" : "./world/") +
+    key.replace(".gz", ".bin");
   for (let n = 0; ; n++) {
     let response: Response | undefined;
     try {
       response = await request(url, {
-        cache: n ? "reload" : key === "manifest.json" ? "no-cache" : "default",
+        cache: n
+          ? "reload"
+          : key.endsWith("manifest.json")
+            ? "no-cache"
+            : "default",
       });
       if (response.ok) return await response.arrayBuffer();
     } catch (error) {
@@ -90,8 +97,12 @@ export async function fetchWorld(key: string, request = fetch) {
     await new Promise((resolve) => setTimeout(resolve, 450 * 2 ** n));
   }
 }
-export async function read(key: string, meta: Manifest) {
-  const data = await fetchWorld(key);
+export async function read(
+  key: string,
+  meta: Pick<Manifest, "files">,
+  folder = "",
+) {
+  const data = await fetchWorld(folder + key);
   if (crypto.subtle) {
     const hash = await crypto.subtle.digest("SHA-256", data);
     if (
@@ -130,6 +141,98 @@ export class Network {
   head: Int32Array;
   lengths: Float32Array;
   heights?: Uint16Array;
+  palmas?: Palmas;
+  layerVersion = "";
+  decks = new Map<number, [number, number]>();
+  async loadSurface() {
+    if (this.heights && this.palmas) return;
+    const district = JSON.parse(
+      new TextDecoder().decode(await fetchWorld("palmas/manifest.json")),
+    );
+    const [main, dem, layers, city] = await Promise.all([
+      read("height.gz", this.meta),
+      ...["mdt.bin", "detail.bin", "city.bin"].map((k) =>
+        read(k, district, "palmas/"),
+      ),
+    ]);
+    this.heights = new Uint16Array(main.buffer);
+    this.palmas = new Palmas(dem, layers, city);
+    this.layerVersion = district.version;
+    this.profileStructures();
+  }
+  // Walk degree-two chains in both directions. Each portal is anchored to the terrain.
+  profileStructures() {
+    this.decks.clear();
+    const incidence = new Map<number, number[]>();
+    for (let i = 1; i < this.lengths.length; i++) {
+      if (!this.way(i)[8]) continue;
+      for (const j of [i, -i]) {
+        const v = this.from(j);
+        incidence.set(v, [...(incidence.get(v) || []), j]);
+      }
+    }
+    const visited = new Set<number>();
+    for (const list of incidence.values())
+      for (const first of list) {
+        if (visited.has(Math.abs(first))) continue;
+        const walk = (start: number) => {
+          const ids: number[] = [];
+          let current = start;
+          while (true) {
+            const out = incidence.get(this.to(current)) || [];
+            if (out.length !== 2) break;
+            const next = out.find((i) => i !== -current)!;
+            if (
+              !next ||
+              visited.has(Math.abs(next)) ||
+              this.way(next)[8] !== this.way(start)[8]
+            )
+              break;
+            ids.push(next);
+            visited.add(Math.abs(next));
+            current = next;
+          }
+          return ids;
+        };
+        visited.add(Math.abs(first));
+        const chain = [
+          ...walk(-first)
+            .reverse()
+            .map((i) => -i),
+          first,
+          ...walk(first),
+        ];
+        const a = this.node(this.from(chain[0])),
+          b = this.node(this.to(chain.at(-1)!));
+        const from = this.height(a.x, a.z),
+          to = this.height(b.x, b.z),
+          length = chain.reduce((v, i) => v + this.len(i), 0);
+        let offset = 0;
+        for (const i of chain) {
+          const y = from + ((to - from) * offset) / length;
+          offset += this.len(i);
+          const end = from + ((to - from) * offset) / length;
+          this.decks.set(Math.abs(i), i > 0 ? [y, end] : [end, y]);
+        }
+      }
+  }
+  roadHeight(p: Point, i: number) {
+    const deck = this.decks.get(Math.abs(i));
+    if (!deck) return this.height(p.x, p.z);
+    const t = this.project(p, Math.abs(i)).t;
+    return t === 1 ? deck[1] : deck[0] + (deck[1] - deck[0]) * t;
+  }
+  grade(p: Pose, i: number) {
+    const dx = Math.cos(p.yaw) * 1.7,
+      dz = Math.sin(p.yaw) * 1.7;
+    return clamp(
+      (this.roadHeight({ x: p.x + dx, z: p.z + dz }, i) -
+        this.roadHeight({ x: p.x - dx, z: p.z - dz }, i)) /
+        3.4,
+      -0.32,
+      0.32,
+    );
+  }
   constructor(meta: Manifest, data: Dataset, p: Int32Array, e: Uint32Array) {
     this.meta = meta;
     this.data = data;
@@ -215,7 +318,7 @@ export class Network {
     const { a, b } = this.segment(i);
     const t = clamp(
       ((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) /
-        this.len(i) ** 2,
+        ((b.x - a.x) ** 2 + (b.z - a.z) ** 2),
       0,
       1,
     );
@@ -262,11 +365,11 @@ export class Network {
       u = X % 1,
       v = Z % 1,
       H = this.heights;
-    return (
+    const coarse =
       ((H[j] * (1 - u) + H[j + 1] * u) * (1 - v) +
         (H[j + 2241] * (1 - u) + H[j + 2242] * u) * v) /
-      10
-    );
+      10;
+    return this.palmas?.height(x, z, coarse) ?? coarse;
   }
   choices(i: number) {
     const v = this.to(i),
@@ -332,7 +435,13 @@ export class Network {
         return path.reverse();
       }
       for (const j of this.choices(i)) {
-        const c = cost.get(i)! + this.len(j) * (this.way(j)[3] === 8 ? 1.8 : 1);
+        const turn = Math.abs(angle(this.segment(j).yaw - this.segment(i).yaw));
+        // Prefer a forward loop over a near reversal at the same vertex.
+        const costTurn = turn > 2.2 ? 80 + 1800 * (turn - 2.2) : 0;
+        const c =
+          cost.get(i)! +
+          this.len(j) * (this.way(j)[3] === 8 ? 1.8 : 1) +
+          costTurn;
         if (c >= (cost.get(j) ?? Infinity)) continue;
         cost.set(j, c);
         prior.set(j, i);

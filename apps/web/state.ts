@@ -1,3 +1,4 @@
+import type { Bindings } from "../../core/hardware.ts";
 import { type Vehicle } from "../../core/vehicle.ts";
 import { type Grade, type EventKind } from "../../core/exam.ts";
 import { type Pose } from "../../core/network.ts";
@@ -29,6 +30,8 @@ export const actions = {
   hazard: "KeyH",
   horn: "KeyF",
   wiper: "KeyV",
+  high: "KeyU",
+  fog: "KeyG",
 };
 export const labels = [
   "Acelerar",
@@ -49,6 +52,8 @@ export const labels = [
   "Emergencia",
   "Bocina",
   "Limpiaparabrisas",
+  "Luces largas",
+  "Antiniebla",
 ];
 const defaults = {
   profile: "Conductor",
@@ -72,6 +77,13 @@ const defaults = {
   quality: 1,
   scale: 100,
   keys: { ...actions },
+  bindings: {} as Bindings,
+  steeringDegrees: 900,
+  mirrorL: 11,
+  mirrorR: 11,
+  mirrorCenter: 0,
+  mirrorPitch: -4,
+  seatBack: 0,
   dead: 0.08,
   invert: false,
   steer: 0,

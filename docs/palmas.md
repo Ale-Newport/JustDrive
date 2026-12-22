@@ -1,0 +1,54 @@
+# Las Palmas · capa lp-1
+
+Esta capa se carga al iniciar la práctica. La red de diciembre de 2026 conserva sus identificadores. En Hoya del Enamorado se mantiene la salida sobre el tramo 20021, en la [vía 32196776](https://www.openstreetmap.org/way/32196776).
+
+## Qué se ha reconstruido
+
+| Evidencia | Transformación y alcance |
+|---|---|
+| [Servicio WCS MDT del Sistema Cartográfico Nacional](https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities) | Cuatro descargas de Elevacion4083_5, valores enteros de metro, recorte de 16 × 18 km que incluye mar, malla de 5 m. El filtro gaussiano de 6,6 m atenúa los escalones del muestreo. La codificación a 5 cm evita perder decimales del filtro. No acredita esa precisión. |
+| [Ortofoto de máxima actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities) | Textura del terreno de 4096 × 4096 sobre 3,2 × 3,2 km de Siete Palmas. Consulta aparte de 165 × 330 m para situar las hileras, la acera y el aparcamiento. Sin fecha de vuelo confirmada. |
+| [Catastro INSPIRE, edificios](https://www.catastro.hacienda.gob.es/webinspire/index.html) | Municipio 35017, 21 de agosto de 2026. Se emplean plantas y geometría transformada, sin referencias catastrales ni direcciones. De 110.917 partes consideradas, se generan 35.545 volúmenes adicionales, y se estima altura para 17.764 huellas OSM sin dato propio. Se excluyeron 3.978 candidatos por proximidad al tráfico antes del último recorte. Una parte no equivale a un edificio. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | La capa indexa 47.577 árboles, 1.432 paradas, 1.233 bancos, 550 polígonos deportivos y elementos de caminos, jardines y barreras en el rectángulo de trabajo. Los objetos que cruzan sectores se asignan por el inicio de su geometría. Es posible que desaparezcan antes de salir del campo visual. |
+
+El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer por su posición relativa. Las copas, especies que faltaban, balcones, aparcamiento, ocupación, luces y acabados son interpretaciones. Los vehículos aparcados tienen posiciones reproducibles en una banda estimada del tramo de salida. Los 3,1 m por planta son una hipótesis. Las partes con patio interior pueden generar un volumen cerrado. No hay reconocimiento oficial de una zona de examen. Se mantienen los avisos sin sanción para datos insuficientes.
+
+La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
+
+## Datos y licencias
+
+* MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
+* La Dirección General del Catastro del Ministerio de Hacienda es autora y propietaria de la información original. [Licencia INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf) y [catálogo provincial](https://www.catastro.hacienda.gob.es/INSPIRE/buildings/35/ES.SDGC.bu.atom_35.xml). Los volúmenes del juego se recalculan a partir de polígonos exteriores simplificados, alturas estimadas y exclusiones contra edificios y vías. El producto no acredita circunstancias reales de inmuebles. La DGC no es responsable de esta adaptación. Los originales se mantienen fuera del repositorio.
+* © colaboradores de OpenStreetMap. [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). [Capas derivadas disponibles](../public/palmas) y [paquete insular](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Los datos derivados de OSM están sujetos a ODbL. La licencia de los datos no concede derechos sobre el código del programa.
+
+## Regeneración local
+
+Después de preparar la [base insular](ingenieria.md) y el entorno de Python, ejecutar en la raíz del proyecto.
+
+```sh
+.venv/bin/python geo/fetch.py
+node tools/prepare.mjs
+.venv/bin/python geo/palmas.py --fetch
+npm test
+node --import tsx tools/autodrive.mjs
+```
+
+[Entradas y huellas](../geo/palmas.json) y [salidas](../public/palmas/manifest.json) se verifican por SHA-256. La descarga está fechada el 22 de diciembre de 2026. Los servicios de máxima actualidad y el ZIP municipal cambian. Ante una nueva huella, la reconstrucción se interrumpe para comprobar la edición antes de sustituir la versión. Los binarios ya incluidos permiten compilar la aplicación mientras tanto. Las comparaciones mensuales de la red aún no actualizan esta capa.
+
+## Verificación reproducible
+
+Los [ensayos de física](../tests/dynamics.test.ts) exigen que la suma de las cargas iguale el peso en llano, que cada rueda permanezca dentro de su círculo de adherencia, que la rueda interior gire más y que la exterior soporte más carga. Cubren doce aceleraciones distintas, ABS bajo lluvia, parada, arranque manual en pendiente del 7,5 %, frenada regenerativa, inversión de ejes y palanca. La entrada de hardware se prueba con valores sintéticos.
+
+| Recorrido desde Hoya del Enamorado | Tramos | km simulados | Recolocaciones |
+|---|---:|---:|---:|
+| Maspalomas | 906 | 55,59 | 0 |
+| Telde | 550 | 16,76 | 0 |
+| Tejeda | 1.650 | 31,53 | 0 |
+| Agaete | 1.057 | 34,38 | 0 |
+| Teror | 635 | 15,80 | 0 |
+| Arucas | 301 | 10,91 | 0 |
+| La Aldea de San Nicolás | 3.579 | 61,93 | 0 |
+
+El algoritmo penaliza cambios de rumbo superiores a 2,2 radianes en un único nodo. El conductor de prueba anticipa curvas hasta 50 m. Agaete y Arucas cambiaron de itinerario respecto a la versión anterior. Los dos giros conflictivos de la GC-172 y la GC-20 siguen necesitando inspección. Prueba en seco con el compacto y control a 20 Hz. Excluye gráficos, límites de edificios, aparcamiento, tráfico, cumplimiento de normas y validación de carriles. Las distancias redondeadas suman 226,90 km.
+
+En la aplicación arm64, M2 Max a 1920 × 1080, se midieron 721 fotogramas en 6.006 ms en exterior y 617 en 6.010 ms en cabina. Medias de 120,05 y 102,66 FPS, percentiles 95 de intervalo de 10,2 y 10,1 ms. Chrome 159 recorrió 55 m, generó el aviso del cinturón, guardó el informe, reprodujo el incidente y recuperó el historial tras recargar. Los resultados son de sesiones breves y automatizadas.

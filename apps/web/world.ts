@@ -1,3 +1,4 @@
+import { streets, leafTexture } from "./streets.ts";
 import * as T from "three";
 import { strFromU8 } from "fflate";
 import {
@@ -13,8 +14,8 @@ import {
 } from "../../core/network.ts";
 import { applies, phase, walker } from "../../core/traffic.ts";
 import { dispose, box } from "./car.ts";
-type V = [number, number, number];
-class Batch {
+export type V = [number, number, number];
+export class Batch {
   xyz: number[] = [];
   rgb: number[] = [];
   color = new T.Color();
@@ -45,7 +46,7 @@ class Batch {
       );
     }
   }
-  mesh() {
+  mesh(ortho?: T.Texture) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
@@ -59,7 +60,9 @@ class Batch {
       }),
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
+    m.material.customProgramCacheKey = () => (ortho ? "ortho" : "walls");
     m.material.onBeforeCompile = (shader) => {
+      if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
         "varying vec3 gcPosition;\n" +
         shader.vertexShader.replace(
@@ -67,6 +70,7 @@ class Batch {
           "#include <begin_vertex>\n gcPosition=position;",
         );
       shader.fragmentShader =
+        (ortho ? "uniform sampler2D gcTerrain;\n#define LOCAL_TERRAIN\n" : "") +
         `varying vec3 gcPosition;
      float hash2(vec2 p) {vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
      float gcNoise(vec2 p){
@@ -78,11 +82,27 @@ class Batch {
           "#include <color_fragment>",
           `#include <color_fragment>
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
-     float grain=hash2(floor(surface*36.));
+     float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
+     if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
+       float base=gcNoise(surface*.33)*.41+gcNoise(surface*2.7)*.34+grain*.25;
+       diffuseColor.rgb*=.72+.57*base;
+       diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
+       if(vColor.r<.05) diffuseColor.rgb+=vec3(.13,.18,.23)*pow(1.-abs(normalize(vViewPosition).y),5.)*smoothstep(.38,.72,base);
+     }
+     if(distance(vColor.rgb,vec3(.402,.386,.347))<.014){
+       vec2 grid=abs(fract(gcPosition.xz*2.5)-.5);
+       diffuseColor.rgb*=.74+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
+     }
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
      if(abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006){
       float land=gcNoise(surface*.08)*.6+gcNoise(surface*.6)*.3+grain*.1;
       diffuseColor.rgb*=mix(vec3(.25,.5,.28),vec3(1.,.92,.8),smoothstep(.26,.69,land));
+       #ifdef LOCAL_TERRAIN
+       vec2 uvGC=(gcPosition.xz-vec2(44000.,9600.))/3200.;
+       float dist=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
+       vec3 aerial=texture2D(gcTerrain,vec2(uvGC.x,1.-uvGC.y)).rgb;
+       diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92);
+       #endif
      }
      `,
         );
@@ -124,16 +144,20 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ground = Math.min(...levels) - 1;
   const seed = Math.floor(raw[1] + raw[2]),
     rand = rng(seed);
-  const h = raw[0] / 10 || 3.2 * ((seed % 4) + 1),
+  const h =
+      raw[0] / 10 || net.palmas?.floors(raw)! * 3.1 || 3.2 * ((seed % 4) + 1),
     top = Math.max(...levels) + h;
   const walls = [
       0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
       0xd5c4aa,
     ],
-    wall = walls[seed % walls.length];
+    hoya =
+      raw[1] > 458100 && raw[1] < 458350 && raw[2] >= 113530 && raw[2] < 114470,
+    wall = hoya ? 0xe7cfac : walls[seed % walls.length];
+  const exterior = T.ShapeUtils.isClockWise(corners) ? -1 : 1;
   const roof = corners.map((p) => [p.x, top, p.y] as V);
   for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
-    b.tri(roof[a], roof[d], roof[c], 0xcebead);
+    b.tri(roof[a], roof[d], roof[c], hoya ? 0x99544b : 0xcebead);
   for (let j = 0; j < corners.length; j++) {
     const a = corners[j],
       d = corners[(j + 1) % corners.length],
@@ -156,13 +180,13 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, wall);
     if (!near) continue;
-    for (const sign of [-1, 1]) {
+    for (const sign of [exterior]) {
       panel(0, w, top - 0.24, top, 0.06 * sign, 0xf3ebdb);
       panel(0, w, ground, top - h + 1, 0.04 * sign, 0x92867c);
     }
     const count = Math.min(22, Math.floor(w / 2.8));
     if (w > 3.1) {
-      for (const sign of [-1, 1]) {
+      for (const sign of [exterior]) {
         const mid = w * 0.5,
           base = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5) - 0.38;
         panel(
@@ -198,8 +222,39 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
         if (w > 3.1 && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
           continue;
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
-        for (const sign of [-1, 1]) {
+        for (const sign of [exterior]) {
+          panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
           panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
+          panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
+          panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
+          if (hoya || ((i + seed) % 4 === 1 && w > 7)) {
+            const depth = hoya ? 0.69 : 0.47;
+            b.quad(
+              f(x - 0.97, y),
+              f(x + 0.97, y),
+              f(x + 0.97, y, sign * depth),
+              f(x - 0.97, y, sign * depth),
+              0xd6c6b1,
+            );
+            panel(x - 0.97, x + 0.97, y - 0.19, y, sign * depth, 0xc0ad98);
+            panel(
+              x - 0.97,
+              x + 0.97,
+              y + 0.83,
+              y + 0.89,
+              sign * depth,
+              0x514b44,
+            );
+            for (let u = -0.95; u <= 0.98; u += 0.31)
+              panel(
+                x + u - 0.016,
+                x + u + 0.016,
+                y,
+                y + 0.85,
+                sign * depth,
+                0x544d46,
+              );
+          }
           panel(x - 0.8, x + 0.8, y - 0.12, y, sign * 0.16, 0xfcf1dc);
           if (seed % 3 === 0)
             panel(
@@ -255,6 +310,8 @@ function contains(f: Footprint, x: number, z: number) {
 
 export class World {
   root = new T.Group();
+  leaves = leafTexture();
+  ortho = new T.TextureLoader().load("./palmas/palmas.jpg");
   sectors = new Map<string, T.Group>();
   pending = new Set<string>();
   tiles = new Map<string, Promise<number[][]>>();
@@ -266,6 +323,7 @@ export class World {
   signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>>();
   people: T.Group[] = [];
   active: Pose[] = [];
+  parked: (Pose & { index: number })[] = [];
   footprints = new Map<string, Footprint[]>();
   blocked(p: Pose, w: number, l: number) {
     const c = Math.cos(p.yaw),
@@ -288,9 +346,27 @@ export class World {
     return false;
   }
   constructor(net: Network, q: number, wet: boolean) {
+    this.ortho.colorSpace = T.SRGBColorSpace;
+    this.ortho.anisotropy = 4;
     this.net = net;
     this.quality = q;
     this.wet = wet;
+    // Simulated occupancy, independent of the dates of the aerial images.
+    const rngPark = rng(317);
+    for (const i of net.near(45820, 11360, 220)) {
+      if (net.way(i)[0] !== 32196776 || net.len(i) < 180) continue;
+      for (let d = 14; d < net.len(i) - 12; d += 6.5) {
+        if (rngPark() < 0.38) continue;
+        const p = net.point(i, d / net.len(i)),
+          lateral = width(net.way(i)) * 0.5 + 1.12;
+        this.parked.push({
+          x: p.x + Math.sin(p.yaw) * lateral,
+          z: p.z - Math.cos(p.yaw) * lateral,
+          yaw: p.yaw + Math.PI,
+          index: [2, 4, 5, 8, 1, 7, 10][Math.floor(rngPark() * 7)],
+        });
+      }
+    }
   }
   height = (x: number, z: number) => this.net.height(x, z);
   async update(p: Point) {
@@ -368,16 +444,20 @@ export class World {
       }
     const b = new Batch(),
       houses = new Batch(),
+      props = new Batch(),
       rand = rng(cx * 573 + cz);
     const footprints: Footprint[] = [];
     this.footprints.set(cx + "_" + cz, footprints);
-    for (const rows of await Promise.all(tiles))
+    const key = cx * 512 + cz;
+    const additions = net.palmas?.city.additions[key] || [];
+    for (const rows of [...(await Promise.all(tiles)), additions])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
           footprints.push(footprint(pts));
           building(houses, pts, net, this.quality > 0);
         }
       }
+    streets(group, b, props, net, key, this.leaves, this.quality, palm);
     if (houses.xyz.length) {
       const mesh = houses.mesh();
       mesh.castShadow = true;
@@ -406,7 +486,14 @@ export class World {
       const f = (d: number, q: number, h = 0): V => {
         const x = a.x + cos * d - sin * q,
           z = a.z + sin * d + cos * q;
-        return [x, H(x, z) + h, z];
+        const deck = net.decks.get(i);
+        return [
+          x,
+          (deck
+            ? deck[0] + (deck[1] - deck[0]) * clamp(d / l, 0, 1)
+            : H(x, z)) + h,
+          z,
+        ];
       };
       const panel = (
         d: number,
@@ -426,6 +513,8 @@ export class World {
           Math.min(a.z, a.z + l * sin) > originZ + size)
       )
         continue;
+      const hoya = r[0] === 32196776;
+      const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
       const roadColor = this.wet ? 0x343b40 : asphalt;
       for (const d of [0, l]) {
         const [x, y, z] = f(d, 0);
@@ -443,11 +532,73 @@ export class World {
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
         }
         for (const sign of [-1, 1]) {
-          const q = (sign * w) / 2;
+          const extra = hoya && l > 25 ? 2.21 : 0;
+          const q = sign * (w / 2 + extra);
+          if (extra) {
+            panel(d, end, (sign * w) / 2, q, 0, roadColor);
+            if (sign < 0 && d > 3 && end < l - 4 && d % 6 === 0) {
+              panel(
+                d,
+                d + 1,
+                (sign * w) / 2 - 0.055,
+                (sign * w) / 2 + 0.055,
+                0.032,
+                0xdfded5,
+              );
+            }
+          }
           if (!urban && r[3] < 5)
             panel(d, end, q - 0.24 * sign, q - 0.11 * sign, 0.03, 0xeee9d9);
           if (urban && d >= 3 && end < l - 3) {
-            panel(d, end, q, q + sign * 1.88, 0.122, stone);
+            const outer = q + sign * (hoya ? 4.85 : 2.1);
+            panel(d, end, q, outer, 0.122, stone);
+            panel(d, end, q, q + sign * 0.22, 0.144, 0xd4cfc5);
+            panel(d, end, q - sign * 0.18, q, 0.018, 0x76746e);
+            b.quad(
+              f(d, outer, -0.72),
+              f(end, outer, -0.72),
+              f(end, outer, 0.122),
+              f(d, outer, 0.122),
+              0x897d6d,
+            );
+            if (d % 24 === 12) {
+              panel(
+                d,
+                d + 0.57,
+                q - sign * 0.37,
+                q - sign * 0.05,
+                0.025,
+                0x272d31,
+              );
+              for (let k = 0; k < 6; k++)
+                panel(
+                  d + 0.08 * k,
+                  d + 0.08 * k + 0.032,
+                  q - sign * 0.37,
+                  q - sign * 0.05,
+                  0.033,
+                  0x64666a,
+                );
+            }
+            if (hoya && sign === 1) {
+              const off = q + 4.4;
+              b.quad(
+                f(d, off, -0.64),
+                f(end, off, -0.64),
+                f(end, off, 0.5),
+                f(d, off, 0.5),
+                0x918675,
+              );
+              panel(d, end, off - 0.16, off + 0.16, 0.51, 0xd5c8ad);
+              for (let k = 0; k < 8; k++)
+                props.beam(
+                  f(d + k * 0.375, off, 0.5),
+                  f(d + k * 0.375, off, 1.52),
+                  0.021,
+                  0x394445,
+                );
+              props.beam(f(d, off, 1.52), f(end, off, 1.52), 0.034, 0x3e4746);
+            }
             b.quad(
               f(d, q),
               f(d, q, 0.13),
@@ -473,7 +624,7 @@ export class World {
                 );
               }
             }
-            if (sign === 1) {
+            if (!city && sign === 1) {
               const off = q + 2.35;
               const [x, y, z] = f(d, off);
               if (net.nearest({ x, z }, 12).d > w / 2 + 1.5) {
@@ -510,7 +661,7 @@ export class World {
                 }
               }
             }
-            if (d % 24 === 12 && sign === -1 && rand() > 0.18) {
+            if (!city && d % 24 === 12 && sign === -1 && rand() > 0.18) {
               const [x, y, z] = f(d, q - 1.15);
               if (net.nearest({ x, z }, 10).d > w / 2 + 0.48)
                 palm(b, x, y, z, 4.6 + rand() * 2.5);
@@ -617,7 +768,12 @@ export class World {
         }
       }
     }
-    group.add(b.mesh());
+    if (props.xyz.length) {
+      const mesh = props.mesh();
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
+    group.add(b.mesh(this.ortho));
     return group;
   }
   animate(t: number, p: Point) {
@@ -670,6 +826,8 @@ export class World {
   }
   destroy() {
     this.closed = true;
+    this.leaves.dispose();
+    this.ortho.dispose();
     dispose(this.root);
   }
 }

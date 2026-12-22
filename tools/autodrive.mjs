@@ -19,7 +19,13 @@ const net = new Network(
   new Uint32Array(binary("edges")),
 );
 net.heights = new Uint16Array(binary("height"));
+const { Palmas } = await import("../core/palmas.ts");
+const layer = (k) =>
+  new Uint8Array(gunzipSync(readFileSync("public/palmas/" + k + ".bin")));
+net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+net.profileStructures();
 const start = 20021;
+const classic = process.argv.includes("--classic");
 function driveTo(goal) {
   const [, x, z] = net.data.places.find((a) => a[0] === goal);
   const route = net.route(
@@ -72,31 +78,48 @@ function driveTo(goal) {
       );
     };
     const bend = Math.abs(angle(aim(11).yaw - c.yaw));
-    const adaptive = process.argv.includes("--adaptive");
+    const adaptive = !classic;
     const target = aim(
         adaptive
-          ? clamp(3.55 + c.v * 0.52 - 1.6 * bend, 3.8, 12)
+          ? clamp(4.05 + c.v * 0.46 + 0.77 * bend, 4.65, 10)
           : 4.2 + c.v * 0.55,
       ),
       far = aim(16 + c.v * 1.1);
-    const turn = angle(Math.atan2(target.z - c.z, target.x - c.x) - c.yaw);
+    const origin = c;
+    const turn = angle(
+      Math.atan2(target.z - origin.z, target.x - origin.x) - c.yaw,
+    );
     const steering = Math.atan(
-      (2 * spec.base * Math.sin(turn)) / Math.max(1.7, distance(c, target)),
+      (2 * spec.base * Math.sin(turn)) /
+        Math.max(1.7, distance(origin, target)),
     );
-    const dx = 1.5 * Math.cos(c.yaw),
-      dz = 1.5 * Math.sin(c.yaw);
-    const grade = clamp(
-      (net.height(c.x + dx, c.z + dz) - net.height(c.x - dx, c.z - dz)) / 3,
-      -0.32,
-      0.32,
-    );
+    const grade = net.grade(c, i);
+    // Limit entry speed before a bend. Integrate braking distance back from
+    // each upcoming change in tangent, using the same lateral acceleration target.
+    let entry = 14;
+    if (!classic) {
+      let prev = aim(0);
+      for (let look = 5; look < 55; look += 5) {
+        const ahead = aim(look);
+        const curvature = Math.abs(angle(ahead.yaw - prev.yaw)) / 5;
+        if (curvature > 0.004)
+          entry = Math.min(
+            entry,
+            Math.sqrt(
+              Math.max(6, 1.95 / curvature) + 4.2 * Math.max(0, look - 10),
+            ),
+          );
+        prev = ahead;
+      }
+    }
     const speed = Math.min(
+      entry,
       (way[7] || 30) / 3.6,
       adaptive ? Math.max(3, 14 / (1 + 3.1 * bend)) : 14,
       3.8 + 10 / (1 + Math.abs(angle(far.yaw - c.yaw)) * 6),
       Math.sqrt((2.4 * spec.base) / Math.max(0.01, Math.abs(steering))),
     );
-    const command = (speed - c.v) * 0.7 + grade * 9.81;
+    const command = (speed - c.v) * (classic ? 0.7 : 1.55) + grade * 9.81;
     const controls = {
       gas: clamp(0.07 + command / 3.5, 0, 1),
       brake: clamp(-command / 7, 0, 1),
@@ -120,6 +143,12 @@ function driveTo(goal) {
         cause: best > 5 ? "desviación" : "velocidad",
         grade,
         error: best,
+        speed: c.v,
+        steering,
+        turn,
+        target,
+        j,
+        edges: route.slice(Math.max(0, j - 2), j + 4),
       });
       if (j === route.length - 1) break;
       c = spawn(++j);
@@ -149,3 +178,10 @@ const results = [
   "La Aldea de San Nicolás",
 ].map(driveTo);
 writeFileSync(".cache/drive-audit.json", JSON.stringify(results, null, 2));
+if (
+  !classic &&
+  results.some((r) => r.resets > 0 || r.lastIndex !== r.segments - 1)
+) {
+  console.error("Hay recorridos incompletos o con recolocaciones.");
+  process.exitCode = 1;
+}

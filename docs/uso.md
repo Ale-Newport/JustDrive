@@ -6,11 +6,11 @@ Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacen
 
 ## macOS
 
-En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.1.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.1.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
+En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.2.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.2.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
 
 ## Windows 11 de 64 bits
 
-Descarga win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.1.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. No se ha probado su ejecución en Windows.
+El instalador JustDrive-0.2.0-setup-x64.exe instala por usuario en la carpeta local de programas, crea una entrada de inicio y permite desinstalar desde Aplicaciones. La alternativa portátil es el ZIP win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.2.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. Consulta el [estado de las pruebas](../PROJECT_STATUS.md).
 
 Los paquetes incluyen la isla completa y el navegador de ejecución. El esquema interno justdrive sirve los archivos del propio paquete. No hace falta arrancar un servidor ni iniciar sesión. No existe sincronización de perfiles entre plataformas. Los perfiles se guardan en la instalación o navegador, sin contraseña ni aislamiento entre usuarios del mismo equipo. Evita anotar datos sensibles. El JSON exportado incluye el perfil activo y el itinerario.
 
@@ -38,7 +38,13 @@ En manual empieza en neutro. Mantén Mayús, pulsa E y da algo de gas mientras s
 
 ## Volantes, mandos y pantallas
 
-Conecta el dispositivo antes de iniciar la sesión y pulsa un botón. Abre Configuración y luego Controles. Comprueba que aparece su identificador. Configura zona muerta, inversión del eje de dirección y números de botones para los pedales si el navegador los presenta así. Valores iniciales para mandos estándar son eje 0, gas 7, freno 6 y embrague 4. Los botones 0 y 1 cambian de marcha, 2 cambia de vista y 3 selecciona marcha atrás. Si los pedales solo se exponen como ejes independientes, falta su asignación. No hay salida de fuerza. Un segundo mando puede intervenir con el botón configurado para frenar.
+Conecta el dispositivo antes de iniciar la sesión y pulsa un botón. Abre Configuración y luego Controles. Comprueba que aparece su identificador. Configura zona muerta, inversión del eje de dirección y números de botones para los pedales si el navegador los presenta así. Valores iniciales para mandos estándar son eje 0, gas 7, freno 6 y embrague 4. Los botones 0 y 1 cambian de marcha, 2 cambia de vista y 3 selecciona marcha atrás. En el modo estándar un segundo mando puede intervenir con el botón de freno. No hay salida de fuerza.
+
+Para combinar periféricos, abre **Calibrar dispositivos y palanca en H**. Selecciona la función y el eje o botón. Registra el reposo y el recorrido máximo y pulsa **Asignar**. Para dirección, registra centro y tope derecho. Los ejes invertidos se reconocen por el sentido del recorrido. La zona muerta descarta pequeñas oscilaciones. Un exponente superior a 1 suaviza el inicio. La señal y el resultado se muestran en directo. Cada función se vincula al identificador expuesto por el navegador. Dos dispositivos idénticos con el mismo identificador no se distinguen.
+
+La primera asignación personalizada sustituye el esquema estándar completo del mando para evitar acciones duplicadas. Asigna todas las funciones necesarias. Los controles de teclado siguen disponibles. En manual sin asistencia, asigna cada posición de la palanca a su botón y pisa el embrague antes de engranar. Sin posición activa se selecciona punto muerto. Quita todas las asignaciones para volver al esquema estándar. El ajuste de giro total afecta a la animación del volante.
+
+Los retrovisores admiten ajuste angular en Configuración. El asiento se puede desplazar vertical y longitudinalmente. Pulsa U para largas, G para antiniebla y L para cruce. La pantalla central muestra la navegación y una estimación térmica del vehículo. Al arrastrar la mirada hacia abajo se ven los mandos inferiores.
 
 En Multi-Screen Studio la configuración disponible es la vista principal y un cuadro auxiliar. Pulsa M durante la conducción, admite la ventana emergente si procede y muévela al monitor elegido. El cuadro recibe datos de una sola simulación. No hay proyecciones calibradas por monitor, conexión a móviles ni detección física de pantallas. Permanece en el equipo para preservar el funcionamiento local.
 

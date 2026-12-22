@@ -1,8 +1,8 @@
 # JustDrive · Gran Canaria Driving Simulator
 
-[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.1.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive.mp4)
+[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.2.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive.mp4)
 
-Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un modelo de superficie de Copernicus. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
+Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un modelo de superficie de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
 **Versión preliminar.** Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
@@ -25,11 +25,11 @@ La grabación y estas capturas proceden de la aplicación en ejecución. La prue
 | Plataforma | Descarga | Estado |
 |---|---|---|
 | Web | [GitHub Pages](https://ale-newport.github.io/JustDrive/) | WebGL 2, sin registro |
-| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive-0.1.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
-| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive-0.1.0-darwin-x64.zip) | Archivo comprobado, ejecución pendiente |
-| Windows 11 | [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/JustDrive-0.1.0-win32-x64.zip) | Archivo comprobado, ejecución pendiente |
+| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
+| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-darwin-x64.zip) | Archivo comprobado, ejecución pendiente |
+| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-win32-x64.zip) | Archivo comprobado, ejecución pendiente |
 
-Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.1.0/SHA256SUMS) antes de utilizar las descargas.
+Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/SHA256SUMS) antes de utilizar las descargas.
 
 ## Desarrollo
 
@@ -52,7 +52,7 @@ npm run dev
 
 ## Datos y atribuciones
 
-Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve producido con Copernicus DEM GLO-30.
+Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve insular producido con Copernicus DEM GLO-30. En Las Palmas, MDT y ortofoto PNOA adaptados © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Construcciones derivadas de INSPIRE. Autora y propietaria de los datos originales, Dirección General del Catastro (Ministerio de Hacienda). [Procedencia, transformaciones y descargas](docs/palmas.md).
 
 > produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 

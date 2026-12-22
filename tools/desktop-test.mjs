@@ -2,21 +2,35 @@ import { _electron as electron } from "playwright-core";
 import assert from "node:assert/strict";
 const app = await electron.launch({
   executablePath: process.argv[2],
-  args: ["--disable-background-networking"],
+  args: [
+    "--disable-background-networking",
+    ...(process.env.CI
+      ? ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+      : []),
+  ],
 });
 try {
   const page = await app.firstWindow();
-  page.on("pageerror", console.error);
+  const issues = [];
+  page.on("pageerror", (e) => issues.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") console.error(m.text().slice(0, 200));
+    if (m.type() === "error") {
+      console.error(m.text().slice(0, 200));
+      issues.push(m.text().slice(0, 200));
+    }
   });
   console.log(page.url(), await page.title());
+  page.setDefaultTimeout(75000);
   await page.waitForSelector("#go:enabled");
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.keyboard.down("w");
   await page.waitForTimeout(3000);
+  if (process.env.CI)
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").textContent) > 5,
+    );
   await page.keyboard.up("w");
   const speed = Number(await page.locator("#speed").innerText());
   console.log("km/h", speed);
@@ -51,6 +65,7 @@ try {
   await page.keyboard.press("Escape");
   console.log(await page.locator("#telemetry").innerText());
   await page.screenshot({ path: ".cache/desktop.png" });
+  assert.deepEqual(issues, []);
 } finally {
   await app.close();
 }

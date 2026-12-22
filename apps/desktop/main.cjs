@@ -30,7 +30,7 @@ function create() {
         overrideBrowserWindowOptions: { webPreferences: prefs },
       };
     if (
-      /^https:\/\/(github\.com|www\.openstreetmap\.org|www\.dgt\.es)\//.test(
+      /^https:\/\/(github\.com|www\.scne\.es|creativecommons\.org|www\.openstreetmap\.org|www\.dgt\.es)\//.test(
         url,
       )
     )

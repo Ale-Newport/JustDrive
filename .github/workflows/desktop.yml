@@ -1,0 +1,65 @@
+name: Probar instalador Windows y aplicación Intel
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            suffix: setup-x64.exe
+          - os: macos-15-intel
+            suffix: darwin-x64.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Descargar el paquete de esta versión y comprobar su huella
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          mkdir -p .cache
+          ver=$(node -p 'require("./package.json").version')
+          file="JustDrive-$ver-$SUFFIX"
+          gh release download "v$ver" -p "$file" -p SHA256SUMS -D .cache
+          cd .cache
+          node -e "const fs=require('node:fs');const file=process.argv[1]; const hash=require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');if(!fs.readFileSync('SHA256SUMS','utf8').split(/\\r?\\n/).includes(hash+'  '+file))throw Error(file)" "$file"
+      - name: Instalación por usuario y prueba de conducción
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installer = Get-ChildItem .cache/*-setup-x64.exe
+          $run = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw 'Fallo de instalación' }
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs/JustDrive'
+          if (!(Test-Path "$dir/resources/app/dist/palmas/mdt.bin")) { throw 'Falta el MDT' }
+          if (!(Test-Path "$dir/Uninstall.exe")) { throw 'Falta el desinstalador' }
+          node tools/desktop-test.mjs "$dir/JustDrive.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Fallo durante la conducción' }
+          Set-Content -Path "$dir/personal.txt" -Value 'Conservar'
+          Start-Process -FilePath "$dir/Uninstall.exe" -ArgumentList '/S' -Wait
+          Start-Sleep -Seconds 4
+          if ((Test-Path "$dir/JustDrive.exe") -or !(Test-Path "$dir/personal.txt")) { throw 'Desinstalación incorrecta' }
+      - name: Verificar paquete Intel y conducir
+        if: runner.os == 'macOS'
+        run: |
+          ditto -x -k .cache/*-darwin-x64.zip .cache
+          codesign --verify --deep .cache/JustDrive/JustDrive.app
+          file .cache/JustDrive/JustDrive.app/Contents/MacOS/Electron
+          node tools/desktop-test.mjs .cache/JustDrive/JustDrive.app/Contents/MacOS/Electron
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: captura-${{ matrix.os }}
+          path: .cache/desktop.png

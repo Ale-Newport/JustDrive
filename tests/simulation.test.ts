@@ -186,3 +186,30 @@ test("recuperar una respuesta temporal sin reintentar un recurso inexistente", a
   );
   assert.equal(calls, 3);
 });
+
+test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MDT", async () => {
+  const { Palmas } = await import("../core/palmas.ts");
+  const layer = (file: string) =>
+    new Uint8Array(gunzipSync(readFileSync("public/palmas/" + file + ".bin")));
+  const before = net.height(29514, 30512);
+  net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+  net.profileStructures();
+  const h = net.height(p.x, p.z);
+  console.log({ h, slope: net.grade(p, start), profiles: net.decks.size });
+  assert.equal(net.height(29514, 30512), before);
+  assert.ok(h > 166 && h < 170);
+  assert.ok(Math.abs(net.grade(p, start)) < 0.08);
+  assert.ok(
+    net.palmas.layers[Math.floor(p.x / 160) * 512 + Math.floor(p.z / 160)].some(
+      (v) => v[1] === 11076055174,
+    ),
+  );
+  assert.equal(net.decks.size, 1553);
+  assert.equal(net.way(start)[0], 32196776);
+  for (const [i, [a, b]] of net.decks) {
+    assert.ok(Number.isFinite(a + b));
+    assert.equal(net.roadHeight(net.point(-i, 0), -i), b);
+  }
+  assert.ok(Object.keys(net.palmas.city.heights).length > 17000);
+  assert.ok(Object.values(net.palmas.city.additions).flat().length > 35000);
+});

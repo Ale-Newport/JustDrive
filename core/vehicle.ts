@@ -275,6 +275,24 @@ export function vehicle(index: number, p: Pose) {
     spin: 0,
     wheel: 0,
     ax: 0,
+    ay: 0,
+    rollRate: 0,
+    pitchRate: 0,
+    changeTime: 0,
+    abs: false,
+    tc: false,
+    esc: false,
+    tyres: Array.from({ length: 4 }, () => ({
+      load: 0,
+      force: 0,
+      lateral: 0,
+      omega: 0,
+      angle: 0,
+      steer: 0,
+      slip: 0,
+      compression: 0,
+      damper: 0,
+    })),
     roll: 0,
     pitch: 0,
     rpm: s.ev ? 0 : 850,
@@ -284,6 +302,7 @@ export function vehicle(index: number, p: Pose) {
     dist: 0,
     index,
     energy: s.tank,
+    temp: 20,
   };
 }
 export type Vehicle = ReturnType<typeof vehicle>;
@@ -297,6 +316,7 @@ export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
   )
     return false;
   c.park = false;
+  if (c.gear !== n) c.changeTime = 0.15;
   c.gear = n;
   return true;
 }
@@ -320,48 +340,71 @@ export function advance(
     -dt * 1.65,
     dt * 1.65,
   );
-  if (c.park) {
-    c.v = c.side = c.spin = 0;
-    return;
+  const slope = Math.atan(grade),
+    normal = g * Math.cos(slope),
+    gravity = g * Math.sin(slope);
+  const staticFront = s.drive === "F" ? 0.598 : s.drive === "R" ? 0.49 : 0.534;
+  const front = clamp(
+    staticFront - ((c.ax + gravity) * s.cg) / (s.base * normal),
+    0.22,
+    0.84,
+  );
+  const track = s.width * 0.86;
+  c.abs = c.tc = c.esc = false;
+  c.changeTime = Math.max(0, c.changeTime - dt);
+  if (auto && c.gear > 0 && !s.ev && c.changeTime === 0) {
+    const shiftUp = 2550 + 2650 * u.gas;
+    if (c.rpm > shiftUp && c.gear < s.ratios.length - 1) {
+      c.gear++;
+      c.changeTime = 0.29;
+    } else if (c.gear > 1 && c.rpm < 1100 + u.gas * 530) {
+      c.gear--;
+      c.changeTime = 0.21;
+    }
   }
-  if (auto && c.gear > 0 && !s.ev) {
-    if (c.rpm > 3750 && c.gear < s.ratios.length - 1) c.gear++;
-    else if (c.rpm < 1390 && c.gear > 1) c.gear--;
-  }
-  let ratio =
+  const ratio =
     (c.gear === -1 ? (s.ev ? -1 : -3.35) : s.ratios[c.gear]) * s.final;
   const coupled = ((c.v * ratio) / s.wheel) * 9.5493;
-  const grip = auto
-    ? clamp((speed + u.gas * 4) / 2.1, 0, 1)
-    : clamp((0.81 - u.clutch) / 0.52, 0, 1);
+  const engagement = clamp(1 - c.changeTime / 0.25, 0, 1);
   let drive = 0;
   if (c.energy <= 0) c.on = false;
   if (s.ev) {
     c.rpm = Math.abs(coupled);
-    drive = c.on
-      ? Math.sign(ratio) *
+    if (c.on && ratio)
+      drive =
+        Math.sign(ratio) *
         u.gas *
         Math.min(
           (s.torque * Math.abs(ratio)) / s.wheel,
           (s.kw * 1000) / Math.max(1, speed),
-        )
-      : 0;
+        );
   } else if (c.on) {
     const rpm = c.rpm,
       limit = clamp((6600 - rpm) / 480, 0, 1);
-    const throttle = Math.max(u.gas, clamp((895 - rpm) / 460, 0, 0.7));
+    const throttle = Math.max(
+      u.gas * (auto ? 0.48 + 0.52 * engagement : 1),
+      clamp((910 - rpm) / 515, 0, 0.7),
+    );
+    const torque = Math.min(
+      s.torque * clamp(0.61 + rpm / 5000, 0.55, 1),
+      (s.kw * 9549) / Math.max(rpm, 600),
+    );
     const engine =
-      s.torque * throttle * limit * clamp(0.53 + rpm / 4800, 0.52, 1) -
-      s.torque * (0.075 + rpm * 0.000019);
+      torque * throttle * limit - s.torque * (0.075 + rpm * 0.000019);
+    const grip = auto
+      ? clamp((speed + u.gas * 2.7) / 2.75, 0, 1)
+      : clamp((0.81 - u.clutch) / 0.52, 0, 1);
+    const capacity = s.torque * 1.65 * grip * engagement;
+    const target = auto ? Math.max(825 + u.gas * 530, coupled) : coupled;
     const clutch = ratio
       ? clamp(
-          (rpm - (auto ? Math.max(835, coupled) : coupled)) * 0.78,
-          -s.torque * 1.65 * grip,
-          s.torque * 1.65 * grip,
+          (rpm - target) * 0.82,
+          auto && coupled < target ? 0 : -capacity,
+          capacity,
         )
       : 0;
     c.rpm = clamp(
-      rpm + ((engine - clutch) * 9.55 * dt) / 0.24,
+      rpm + ((engine - clutch) * 9.5493 * dt) / 0.24,
       auto ? 810 : 0,
       7400,
     );
@@ -370,71 +413,184 @@ export function advance(
       c.rpm = 0;
     }
     drive = (clutch * ratio * 0.91) / s.wheel;
-    if (auto && ratio && speed < 2 && u.gas > 0)
-      drive =
-        Math.sign(ratio) *
-        Math.max(
-          Math.abs(drive),
-          (s.torque * Math.abs(ratio) * u.gas * 0.53) / s.wheel,
-        );
   }
-  // Normal loads with pitch transfer. Saturate lateral forces on each axle.
-  const front = clamp(
-    (s.drive === "F" ? 0.59 : 0.51) - (c.ax * s.cg) / (s.base * g),
-    0.24,
-    0.8,
-  );
-  const traction = s.drive === "4" ? 1 : s.drive === "F" ? front : 1 - front;
-  const power = (s.kw * 1000) / Math.max(1, speed);
-  const push = clamp(
-    drive,
-    -Math.min(mu * m * g * traction, power),
-    Math.min(mu * m * g * traction, power),
-  );
-  const coast =
-    (s.ev ? 0.73 : 0.13) * (1 - u.gas) * Number(Boolean(ratio && c.on));
-  const drag = (0.61 * s.drag * c.v * speed) / m;
-  const accel = push / m - g * Math.sin(Math.atan(grade)) - drag;
-  const brake = Math.min(
-    mu * g,
-    u.brake * s.brake + (u.hand ? 5 : 0) + coast + (rough ? 0.8 : 0.115),
-  );
-  const v = c.v + dt * accel;
-  c.v = Math.sign(v) * Math.max(0, Math.abs(v) - dt * brake);
-  c.ax = (c.v - (v - dt * accel)) / dt;
-  const lf = s.base * 0.44,
-    lr = s.base - lf,
-    den = Math.max(speed, 2.7);
-  const slipF =
-      Math.atan((c.side + lf * c.spin) / den) - c.wheel * Math.sign(c.v),
-    slipR = Math.atan((c.side - lr * c.spin) / den);
-  const lateral = Math.sqrt(
-    Math.max(
-      0.02,
-      (mu * g) ** 2 - clamp(c.ax + g * grade, -mu * g, mu * g) ** 2,
-    ),
-  );
-  const f = -Math.tanh(11 * slipF) * front * lateral,
-    b = -Math.tanh(12 * slipR) * (1 - front) * lateral * (u.hand ? 0.3 : 1);
-  const mix = clamp((speed - 1) / 3, 0, 1);
-  c.spin +=
-    (mix * ((lf * f - lr * b) / (0.21 * s.base ** 2) - 0.33 * c.spin) +
-      (1 - mix) * ((c.v * Math.tan(c.wheel)) / s.base - c.spin) * 20) *
-    dt;
-  c.side +=
-    (mix * (f + b - c.spin * c.v) + (1 - mix) * (lr * c.spin - c.side) * 20) *
-    dt;
-  c.roll += ((f + b) * s.cg * 0.012 - c.roll) * dt * 6;
-  c.pitch += (-c.ax * 0.005 - c.pitch) * dt * 7;
+  // Body coordinates are forward / right. Positive yaw turns clockwise.
+  const lf = s.base * (1 - staticFront),
+    lr = s.base * staticFront;
+  const desired = (c.v * Math.tan(c.wheel)) / s.base;
+  const error =
+    c.spin -
+    clamp(
+      desired,
+      (-mu * normal) / Math.max(1, speed),
+      (mu * normal) / Math.max(1, speed),
+    );
+  const stabilise = auto && !u.hand && speed > 7 && Math.abs(error) > 0.15;
+  c.esc = stabilise;
+  const brakeDemand =
+    u.brake * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
+  const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
+  const effectiveWheelMass = 15 + m * 0.0019;
+  let fx = 0,
+    fy = 0,
+    moment = 0,
+    work = 0;
+  const atRest =
+    c.park ||
+    (speed < 0.028 &&
+      Math.abs(c.side) < 0.06 &&
+      (brakeDemand + (u.hand ? 4 : 0) + 0.13 >= Math.abs(drive / m - gravity) ||
+        (auto && c.dist === 0 && u.gas === 0 && !!ratio)));
+  for (let j = 0; j < 4; j++) {
+    const tyre = c.tyres[j],
+      steering = j < 2,
+      sign = j % 2 ? 1 : -1;
+    const dx = steering ? lf : -lr,
+      dy = sign * track * 0.5;
+    const loadShare = steering ? front : 1 - front;
+    const lateralShift = clamp((c.ay * s.cg) / (normal * track), -0.46, 0.46);
+    const load = m * normal * loadShare * (0.5 - sign * lateralShift);
+    const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+    tyre.load = load;
+    // Sprung quarter mass with separate rebound and compression damping.
+    const delta = clamp(
+      (load - nominal) / (m * (steering ? 47 : 44)),
+      -0.1,
+      0.1,
+    );
+    tyre.damper +=
+      dt *
+      (151 * (delta - tyre.compression) -
+        (tyre.damper > 0 ? 13 : 18) * tyre.damper);
+    tyre.compression += dt * tyre.damper;
+    const steer = steering
+      ? Math.atan(
+          (s.base * Math.tan(c.wheel)) / (s.base - dy * Math.tan(c.wheel)),
+        )
+      : 0;
+    tyre.steer = steer;
+    if (atRest) {
+      tyre.omega = tyre.slip = tyre.lateral = 0;
+      tyre.force = (gravity * load) / normal;
+      continue;
+    }
+    const a = Math.cos(steer),
+      b = Math.sin(steer);
+    const vx = c.v - c.spin * dy,
+      vy = c.side + c.spin * dx;
+    const longitudinal = a * vx + b * vy,
+      transverse = -b * vx + a * vy;
+    const axle = s.drive === "4" ? 0.5 : Number(steering === (s.drive === "F"));
+    const cap = load * mu;
+    const speedRef = Math.max(2.4, Math.abs(longitudinal));
+    const slipAngle = Math.atan(transverse / speedRef);
+    const corner =
+      -cap * Math.tanh(((steering ? 10.6 : 12.25) * slipAngle) / mu);
+    const rearLocked = u.hand && !steering;
+    const reserve = Math.sqrt(Math.max(0, cap * cap - (corner * 0.86) ** 2));
+    const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
+    const service =
+      ((brakeDemand - regen) * m * (steering ? brakeBias : 1 - brakeBias)) / 2;
+    const assistBrake =
+      stabilise && sign === -Math.sign(error)
+        ? Math.min(0.33 * cap, Math.abs(error) * m)
+        : 0;
+    const requested = service + regen * m * axle * 0.5 + assistBrake;
+    const brake = rearLocked ? m * 3 : Math.min(requested, reserve * 0.992);
+    if (!rearLocked && speed > 1.3 && requested > reserve) c.abs = true;
+    const demand = drive * axle * 0.5;
+    if (Math.abs(demand) > reserve && u.gas > 0.1) c.tc = true;
+    const motor = clamp(demand, -reserve, reserve);
+    // Backward Euler for wheel inertia and linear longitudinal stiffness.
+    // The friction ellipse then limits the resultant at each contact patch.
+    if (!tyre.load || (!c.dist && speed > 0 && tyre.omega === 0))
+      tyre.omega = longitudinal / s.wheel;
+    const angular = tyre.omega * s.wheel;
+    const free = angular + (dt * motor) / effectiveWheelMass;
+    const dir = Math.sign(Math.abs(longitudinal) > 0.15 ? longitudinal : free);
+    const stiffness = (load * 16) / speedRef;
+    const response = dt / effectiveWheelMass;
+    const trial = free - dir * brake * response;
+    const force = clamp(
+      (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
+      -reserve,
+      reserve,
+    );
+    const contact = rearLocked ? -Math.sign(longitudinal) * cap * 0.8 : force;
+    const available = Math.sqrt(Math.max(0, cap * cap - contact * contact));
+    const lateral =
+      clamp(corner, -available, available) * (rearLocked ? 0.22 : 1);
+    const circum = free - response * contact;
+    const next = rearLocked
+      ? 0
+      : Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
+    tyre.omega = next / s.wheel;
+    tyre.angle = (tyre.angle + dt * tyre.omega) % (2 * Math.PI);
+    tyre.slip = (next - longitudinal) / speedRef;
+    tyre.force = contact;
+    tyre.lateral = lateral;
+    const forward = a * contact - b * lateral,
+      right = b * contact + a * lateral;
+    fx += forward;
+    fy += right;
+    moment += dx * right - dy * forward;
+    work += Math.max(0, motor * longitudinal);
+  }
+  if (atRest) {
+    c.v = c.side = c.spin = c.ay = c.ax = 0;
+  } else {
+    const previous = c.v;
+    const accel =
+      fx / m - gravity - (0.61 * s.drag * c.v * speed) / m + c.spin * c.side;
+    const next = c.v + dt * accel;
+    const coast = rough ? 0.84 : 0.116;
+    c.v = Math.sign(next) * Math.max(0, Math.abs(next) - dt * coast);
+    if (
+      previous * c.v < 0 &&
+      (u.brake > 0.03 || u.hand) &&
+      Math.abs(gravity) < brakeDemand + (u.hand ? 4 : 0)
+    )
+      c.v = 0;
+    c.ax = clamp((c.v - previous) / dt, -16, 16);
+    c.ay = fy / m;
+    const mix = clamp((speed - 1) / 2.6, 0, 1);
+    c.spin +=
+      dt *
+      (mix * (moment / (m * 0.225 * s.base * s.base) - 0.18 * c.spin) +
+        (1 - mix) * (desired - c.spin) * 22);
+    c.side +=
+      dt *
+      (mix * (c.ay - c.spin * c.v) + (1 - mix) * (lr * c.spin - c.side) * 22);
+  }
+  const [fl, fr, rl, rr] = c.tyres;
+  const pitch =
+    (fl.compression + fr.compression - rl.compression - rr.compression) /
+    (2 * s.base);
+  const roll =
+    (fl.compression + rl.compression - fr.compression - rr.compression) /
+    (2 * track);
+  c.rollRate += dt * (115 * (roll - c.roll) - 14 * c.rollRate);
+  c.pitchRate += dt * (141 * (pitch - c.pitch) - 16 * c.pitchRate);
+  c.roll += dt * c.rollRate;
+  c.pitch += dt * c.pitchRate;
   c.yaw += c.spin * dt;
   c.x += (Math.cos(c.yaw) * c.v - Math.sin(c.yaw) * c.side) * dt;
   c.z += (Math.sin(c.yaw) * c.v + Math.cos(c.yaw) * c.side) * dt;
   c.dist += Math.hypot(c.v, c.side) * dt;
-  c.energy = Math.max(
-    0,
+  const recovered =
+    s.ev && c.on && ratio
+      ? Math.min(0.78 * (1 - u.gas) * m * speed, Math.max(0, -fx * c.v)) * 0.62
+      : 0;
+  // Lumped thermal estimate, degrees Celsius.
+  const targetTemp = c.on ? (s.ev ? 29 + work / 7400 : 87 + work / 9600) : 20;
+  c.temp +=
+    ((targetTemp - c.temp) * (1 + speed * 0.01) * dt) / (c.on ? 175 : 670);
+  c.energy = clamp(
     c.energy -
-      (Math.max(push * c.v, 0) / (s.ev ? 3.3e6 : 9e6) +
+      ((work - recovered) / (s.ev ? 3.3e6 : 9e6) +
         (c.on && !s.ev ? 0.0002 : 0)) *
         dt,
+    0,
+    s.tank,
   );
 }

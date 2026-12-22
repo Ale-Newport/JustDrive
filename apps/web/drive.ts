@@ -1,3 +1,4 @@
+import { hShift, readControl, type Bindings } from "../../core/hardware.ts";
 import "./drive.css";
 import {
   advance,
@@ -148,7 +149,7 @@ export async function drive(
     accels: 0,
     shifts: 0,
     track: [],
-    version: net.meta.stamp,
+    version: [net.meta.stamp, net.layerVersion].join("/"),
   };
   if (s.mode === 4) {
     $("keys").style.display = "block";
@@ -165,6 +166,8 @@ export async function drive(
     lights = s.hour < 7 || s.hour > 18,
     turn = 0,
     wiper = false,
+    high = false,
+    fog = false,
     mouse = 0,
     last = performance.now(),
     acc = 0,
@@ -198,7 +201,7 @@ export async function drive(
     ctx = $<HTMLCanvasElement>("mini").getContext("2d")!;
   const snapshot = (): Frame => ({
     time: t,
-    car: { ...c },
+    car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
     actors: traffic.agents.map(({ x, z, yaw }) => ({ x, z, yaw })),
   });
   function warn(text: string) {
@@ -285,6 +288,15 @@ export async function drive(
       warn(lights ? "Luces de cruce" : "Luces apagadas");
     }
     if (code === k.horn) engine.beep(365, 0.55);
+    if (code === k.high) {
+      high = !high;
+      if (high) lights = true;
+    }
+    if (code === k.fog) {
+      fog = !fog;
+      if (fog) lights = true;
+    }
+    if (!lights) high = fog = false;
     if (code === k.wiper) wiper = !wiper;
     if (code === k.leftTurn) turn = turn === -1 ? 0 : -1;
     if (code === k.rightTurn) turn = turn === 1 ? 0 : 1;
@@ -335,7 +347,7 @@ export async function drive(
   $("view").onpointermove = (e) => {
     if (drag) {
       view.look += e.movementX * 0.006;
-      view.tilt = clamp(view.tilt - e.movementY * 0.004, -0.55, 0.55);
+      view.tilt = clamp(view.tilt - e.movementY * 0.004, -1.32, 0.55);
     } else if (s.mouse)
       mouse = clamp((e.clientX / innerWidth - 0.5) * 2, -1, 1);
   };
@@ -414,13 +426,7 @@ export async function drive(
       c.v *= 0.22;
       c.side = c.spin = 0;
     }
-    const dx = Math.cos(c.yaw) * 1.5,
-      dz = Math.sin(c.yaw) * 1.5;
-    gradeRoad = clamp(
-      (net.height(c.x + dx, c.z + dz) - net.height(c.x - dx, c.z - dz)) / 3,
-      -0.32,
-      0.32,
-    );
+    gradeRoad = net.grade(c, edge);
     if (r[7] && v > r[7] + 3) {
       limitTimer += 0.1;
       if (limitTimer > 2) {
@@ -482,7 +488,8 @@ export async function drive(
     Math.abs(v) < s.dead
       ? 0
       : (Math.sign(v) * (Math.abs(v) - s.dead)) / (1 - s.dead);
-  let lastButtons: number[] = [];
+  let lastButtons: number[] = [],
+    lastH: number | undefined;
   function physics() {
     t += step;
     ticks++;
@@ -492,20 +499,29 @@ export async function drive(
       p = pads[0],
       k = s.keys;
     const buttonVal = (n: number) => p?.buttons[n]?.value || 0;
-    if (p) {
-      for (const [j, key] of [
-        [0, k.up],
-        [1, k.down],
-        [2, k.camera],
-        [3, k.reverse],
-      ] as const)
-        if (buttonVal(j) > 0.5 && !lastButtons.includes(j)) button(key);
-      lastButtons = [0, 1, 2, 3].filter((j) => buttonVal(j) > 0.5);
-      if (!drag) view.look = axis(p.axes[2] || 0) * 2.22;
-    } else lastButtons = [];
+    const bindings = s.bindings || {};
+    const custom = Object.keys(bindings).length > 0;
+    const value = (key: keyof Bindings, legacy: number) =>
+      bindings[key]
+        ? readControl(bindings[key]!, pads, key === "steer")
+        : custom
+          ? 0
+          : legacy;
+    const buttons = [
+      value("up", buttonVal(0)),
+      value("down", buttonVal(1)),
+      value("camera", buttonVal(2)),
+      custom ? 0 : buttonVal(3),
+    ];
+    buttons.forEach((v, i) => {
+      if (v > 0.5 && !lastButtons.includes(i))
+        button([k.up, k.down, k.camera, k.reverse][i]);
+    });
+    lastButtons = buttons.flatMap((v, i) => (v > 0.5 ? [i] : []));
+    if (!drag && p && !custom) view.look = axis(p.axes[2] || 0) * 2.22;
     const instructorBrake = Math.max(
       down("KeyJ"),
-      pads[1]?.buttons[s.brake]?.value || 0,
+      value("teacher", pads[1]?.buttons[s.brake]?.value || 0),
     );
     if (!instructor && instructorBrake > 0.1)
       log("help", "Intervención de freno");
@@ -514,27 +530,40 @@ export async function drive(
       v + clamp(target - v, -step * rate, step * rate);
     u.gas = approach(
       u.gas,
-      Math.max(down(k.gas, "ArrowUp"), buttonVal(s.throttle)),
+      Math.max(down(k.gas, "ArrowUp"), value("gas", buttonVal(s.throttle))),
       3.1,
     );
     u.brake = approach(
       u.brake,
-      Math.max(down(k.brake, "ArrowDown"), buttonVal(s.brake), instructorBrake),
+      Math.max(
+        down(k.brake, "ArrowDown"),
+        value("brake", buttonVal(s.brake)),
+        instructorBrake,
+      ),
       4.8,
     );
     u.clutch = approach(
       u.clutch,
-      Math.max(down(k.clutch), buttonVal(s.clutch)),
+      Math.max(down(k.clutch), value("clutch", buttonVal(s.clutch))),
       down(k.clutch) ? 6 : 1.55,
     );
     u.steer = approach(
       u.steer,
       down(k.right, "ArrowRight") - down(k.left, "ArrowLeft") ||
-        axis(p?.axes[s.steer] || 0) * (s.invert ? -1 : 1) ||
+        value("steer", axis(p?.axes[s.steer] || 0) * (s.invert ? -1 : 1)) ||
         mouse,
       3.8,
     );
-    u.hand = !!down(k.hand);
+    u.hand = !!down(k.hand) || value("hand", 0) > 0.55;
+    const h = hShift(bindings, pads);
+    if (
+      !spec.auto &&
+      !s.assist &&
+      h !== undefined &&
+      (h !== lastH || (h !== c.gear && u.clutch >= 0.7))
+    )
+      change(h);
+    lastH = h;
     if (!previousBrake && u.brake > 0.1) report.brakes++;
     if (!previousGas && u.gas > 0.1) report.accels++;
     previousBrake = u.brake > 0.1;
@@ -549,7 +578,32 @@ export async function drive(
       gear = c.gear;
     advance(c, u, gradeRoad, wet, s.assist, rough);
     if (ticks % 4 === 0) {
-      if (
+      const parked = view.world.parked.some((p) => {
+        const dx = c.x - p.x,
+          dz = c.z - p.z,
+          cs = Math.cos(p.yaw),
+          sn = Math.sin(p.yaw),
+          a = c.yaw - p.yaw;
+        const along = dx * cs + dz * sn,
+          across = dz * cs - dx * sn,
+          other = cars[p.index];
+        return (
+          Math.abs(across) <
+            (other.width +
+              spec.width * Math.abs(Math.cos(a)) +
+              spec.length * Math.abs(Math.sin(a))) *
+              0.5 &&
+          Math.abs(along) <
+            (other.length +
+              spec.length * Math.abs(Math.cos(a)) +
+              spec.width * Math.abs(Math.sin(a))) *
+              0.5
+        );
+      });
+      if (parked) {
+        Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
+        log("off", "Contacto con vehículo estacionado simulado");
+      } else if (
         net.way(edge)[8] === 0 &&
         view.world.blocked(c, spec.width, spec.length)
       ) {
@@ -624,6 +678,11 @@ export async function drive(
     view.indicator = turn;
     view.braking = u.brake > 0.1;
     view.wiping = wiper;
+    view.high = high;
+    view.fogLights = fog;
+    view.belt = belt;
+    view.pedals = u;
+    view.edge = edge;
     view.render(
       c,
       actors,
@@ -674,7 +733,11 @@ export async function drive(
       flash && turn !== 1 ? "◀" : "",
       u.hand ? "FRENO" : "",
       !c.on ? "Motor parado · I para arrancar" : "",
-      lights ? "Luces" : "",
+      high ? "Largas" : lights ? "Cruce" : "",
+      fog ? "Antiniebla" : "",
+      c.abs ? "ABS" : "",
+      c.tc ? "Tracción" : "",
+      c.esc ? "ESC" : "",
       !belt ? "Sin cinturón" : "",
       s.assist ? "Asistencia" : "",
       wiper ? "Limpia" : "",

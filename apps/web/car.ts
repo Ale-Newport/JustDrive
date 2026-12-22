@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { cars } from "../../core/vehicle.ts";
+import { cars, type Vehicle } from "../../core/vehicle.ts";
 export function box(
   group: T.Object3D,
   mat: T.Material,
@@ -25,8 +25,9 @@ export function dispose(g: T.Object3D) {
   g.traverse((o) => {
     if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line) {
       o.geometry.dispose();
+      if (o instanceof T.InstancedMesh) o.dispose();
       for (const m of [o.material].flat()) {
-        m.map?.dispose();
+        if (!(o instanceof T.InstancedMesh)) m.map?.dispose();
         m.dispose();
       }
     }
@@ -73,14 +74,25 @@ export function vehicleMesh(index: number, lite = false) {
     g = new T.Group();
   const mat = (color: string, metalness = 0.1, roughness = 0.38) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
-  const paint = mat(s.color, 0.48, 0.225),
+  const paint = lite
+      ? mat(s.color, 0.48, 0.225)
+      : new T.MeshPhysicalMaterial({
+          color: s.color,
+          metalness: 0.48,
+          roughness: 0.245,
+          clearcoat: 1,
+          clearcoatRoughness: 0.11,
+        }),
     glass = mat("#101b28", 0.5, 0.16),
     rubber = mat("#131518", 0, 0.86),
     black = mat("#090d13"),
     rim = mat("#acb2be", 0.77, 0.25),
     white = mat("#d6edff"),
     red = mat("#b5000b");
-  red.emissive.setHex(0x670000);
+  red.name = "brake";
+  white.name = "head";
+  red.emissive.setHex(0x710105);
+  const axles: T.Group[] = [];
   white.emissive.setHex(0x9ca5c5);
   const add = (
     m: T.Material,
@@ -174,7 +186,67 @@ export function vehicleMesh(index: number, lite = false) {
   add(white, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
   add(white, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
   if (!lite) {
-    add(black, 0, 0.485, 2.139, 0.301, 0.045, 0.009);
+    const canvas = document.createElement("canvas");
+    canvas.width = 448;
+    canvas.height = 112;
+    const c = canvas.getContext("2d")!;
+    c.fillStyle = "#edece3";
+    c.fillRect(0, 0, 448, 112);
+    c.fillStyle = "#184b96";
+    c.fillRect(0, 0, 46, 112);
+    c.font = "bold 38px sans-serif";
+    c.fillStyle = "#fff";
+    c.fillText("E", 11, 92);
+    c.fillStyle = "#171716";
+    c.font = "bold 86px monospace";
+    c.fillText("JD 0" + String(index + 1).padStart(2, "0"), 61, 88);
+    const tex = new T.CanvasTexture(canvas);
+    tex.colorSpace = T.SRGBColorSpace;
+    const plate = new T.Mesh(
+      new T.PlaneGeometry(0.436, 0.107),
+      new T.MeshStandardMaterial({ map: tex }),
+    );
+    plate.position.set(0, 0.481, 2.142);
+    g.add(plate);
+    add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031, 0.009);
+    add(black, 0, 0.883, 2.052, 1.36, 0.017, 0.024);
+    add(red, 0, 1.402, end + 0.174, 0.48, 0.023, 0.009);
+    if (!saloon) {
+      add(black, 0, 1.054, 1.8, 0.53, 0.019, 0.027).rotation.x = -0.58;
+      add(black, 0.12, 1.018, 1.87, 0.081, 0.044, 0.019, 0.009);
+    }
+    for (const d of [-1, 1]) {
+      const amber = mat("#542313");
+      amber.name = d === -1 ? "left" : "right";
+      amber.emissive.setHex(0xff8104);
+      amber.emissiveIntensity = 0;
+      add(
+        amber,
+        d * 0.705,
+        0.79,
+        2.163,
+        0.169,
+        0.034,
+        0.015,
+        0.006,
+      ).rotation.y = d * 0.176;
+      add(
+        amber,
+        d * 0.82,
+        0.64,
+        -2.108,
+        0.088,
+        0.035,
+        0.026,
+        0.008,
+      ).rotation.y = -d * 0.31;
+      add(red, d * 0.595, 0.826, 2.16, 0.41, 0.026, 0.017, 0.006).rotation.y =
+        d * 0.176;
+      add(red, d * 0.633, 0.299, 2.124, 0.16, 0.029, 0.017, 0.007);
+      add(black, d * 0.601, 0.194, 2.12, 0.238, 0.082, 0.084, 0.025);
+      add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024, 0.016);
+      add(black, d * 0.601, 0.194, 2.178, 0.18, 0.04, 0.019, 0.01);
+    }
     add(black, 0, 0.337, 2.128, 1.35, 0.028, 0.012);
     add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021, 0.01).rotation.z =
       Math.PI / 4;
@@ -243,8 +315,17 @@ export function vehicleMesh(index: number, lite = false) {
         0.325,
         (((e * s.base) / 2) * 4.27) / s.length,
       );
+      const pivot = new T.Group();
+      pivot.position.copy(wheel.position);
+      wheel.position.set(0, 0, 0);
       wheel.rotation.z = Math.PI / 2;
-      g.add(wheel);
+      if (lite) g.add(pivot);
+      else {
+        pivot.name = "tyre" + ((e > 0 ? 2 : 0) + (d > 0 ? 1 : 0));
+        pivot.userData.rest = pivot.position.y;
+        axles.push(pivot);
+      }
+      pivot.add(wheel);
       const disk = (r: number, h: number, m: T.Material, y: number) => {
         const mesh = new T.Mesh(
           new T.CylinderGeometry(r, r, h, lite ? 12 : 40),
@@ -270,7 +351,7 @@ export function vehicleMesh(index: number, lite = false) {
           black,
         );
         arc.rotation.y = Math.PI / 2;
-        arc.position.set(d * 0.918, 0.31, wheel.position.z);
+        arc.position.set(d * 0.918, 0.31, pivot.position.z);
         g.add(arc);
       }
     }
@@ -281,7 +362,7 @@ export function vehicleMesh(index: number, lite = false) {
     if (o instanceof T.Mesh) {
       const parts = groups.get(o.material) || [];
       const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry;
-      geo.deleteAttribute("uv");
+      if (!o.material.map) geo.deleteAttribute("uv");
       geo.applyMatrix4(o.matrixWorld);
       parts.push(geo);
       groups.set(o.material, parts);
@@ -294,8 +375,35 @@ export function vehicleMesh(index: number, lite = false) {
     mesh.receiveShadow = true;
     car.add(mesh);
   }
+  if (axles.length) car.add(...axles);
   car.scale.set(s.width / 1.8, s.height / 1.46, s.length / 4.27);
   return car;
+}
+export function animateCar(
+  model: T.Group,
+  c: Vehicle,
+  brake: boolean,
+  lights: boolean,
+  turn: number,
+) {
+  for (const node of model.children) {
+    if (node.name.startsWith("tyre")) {
+      const t = c.tyres?.[Number(node.name[4])];
+      if (!t) continue;
+      node.rotation.y = -t.steer;
+      node.children[0].rotation.order = "ZXY";
+      node.children[0].rotation.y = t.angle;
+      node.position.y = node.userData.rest + t.compression / model.scale.y;
+    } else if (node instanceof T.Mesh) {
+      const m = node.material;
+      if (m.name === "brake")
+        m.emissiveIntensity = brake ? 7 : lights ? 1.32 : 0.28;
+      if (m.name === "head") m.emissiveIntensity = lights ? 3 : 0.28;
+      if (m.name === "left" || m.name === "right")
+        m.emissiveIntensity =
+          turn === 2 || turn === (m.name === "left" ? -1 : 1) ? 4 : 0;
+    }
+  }
 }
 export function preview(canvas: HTMLCanvasElement) {
   const renderer = new T.WebGLRenderer({
