@@ -100,9 +100,13 @@ En **Academia → 12. Semáforos** puedes [practicar la parada en Hoya del Enamo
 
 En [Fondos del Segura](docs/palmas.md#fondos-del-segura) la calzada deja espacio para aparcar en espiga junto al estadio y en línea frente a las viviendas. La disposición procede de imágenes históricas y puede diferir de la actual.
 
-![Conducción junto a las plazas en espiga en Siete Palmas](docs/media/fondos.jpg)
+Al llegar al [acceso este del estadio](docs/palmas.md#acceso-este-del-estadio), verás la escalinata y el paso de diez bandas. En circulación con tráfico, un peatón espera a que se pueda cruzar y los coches dejan libre el paso si hay una cola al otro lado. En Siete Palmas y Hoya del Enamorado los edificios y las copas de los árboles atenúan la luz ambiental a pie de calle.
 
-En **Academia → 15. Cambio de carril** puedes [practicar en un circuito simulado](docs/uso.md#cambio-de-carril-en-fondos-del-segura). El ejercicio sustituye las plazas en espiga por un segundo carril. Elige **Circuito libre con tráfico** o abre la demostración y pulsa **C** para observar cómo se acerca otro coche por el retrovisor izquierdo. En la práctica, el informe indica cuánto espacio dejaste al entrar en su carril.
+![Peatón frente al Estadio de Gran Canaria bajo la lluvia](docs/media/paso-estadio.jpg)
+
+En **Academia → 22. Adelantamientos** puedes [practicar la salida al carril izquierdo y el regreso al derecho](docs/uso.md#adelantamientos-en-circuito-cerrado). El turismo que te precede reduce la velocidad y luego acelera. El informe indica la distancia entre los coches y cuánto anticipaste ambas señales. Este circuito es ficticio.
+
+En **Academia → 15. Cambio de carril** puedes [practicar en un circuito simulado](docs/uso.md#cambio-de-carril-en-fondos-del-segura). El circuito sustituye las plazas en espiga y el paso por dos carriles de entrenamiento. Elige **Circuito libre con tráfico** o abre la demostración y pulsa **C** para observar cómo se acerca otro coche por el retrovisor izquierdo. En la práctica, el informe indica cuánto espacio dejaste al entrar en su carril.
 
 ![El turismo acaba de pasar por la izquierda en el circuito de Academia](docs/media/cambio.jpg)
 
@@ -118,7 +122,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay veinticinco demostraciones en 3D con los mandos visibles repartidas entre veintitrés temas. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay veintiséis demostraciones en 3D con los mandos visibles repartidas entre veinticuatro temas. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

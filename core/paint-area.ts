@@ -140,3 +140,24 @@ export function coverage(marks: (Mark & { cutAtStations?: boolean })[]) {
     return Math.max(0, Math.min(1, 1 - double / (1.4 * tread * tread)));
   };
 }
+
+// Exact area of a rectangle beyond the local tangent of the asphalt edge.
+// Project its half axes on the normal. Their sum has a trapezoidal density.
+export function beyond(d: number, halfA: number, halfB: number) {
+  const a = Math.max(halfA, halfB),
+    b = Math.min(halfA, halfB),
+    u = Math.abs(d);
+  if (u >= a + b) return d >= 0 ? 1 : 0;
+  const tail = u <= a - b ? (a - u) / (2 * a) : (a + b - u) ** 2 / (8 * a * b);
+  return d >= 0 ? 1 - tail : tail;
+}
+
+// Distance is positive on the pavement. The tyre can be steered
+// independently of the vehicle yaw used for gravity and suspension.
+export function pavingArea(d: number, heading: number, tread: number) {
+  return beyond(
+    d,
+    0.35 * tread * Math.abs(Math.sin(heading)),
+    0.5 * tread * Math.abs(Math.cos(heading)),
+  );
+}

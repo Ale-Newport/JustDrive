@@ -1,6 +1,8 @@
-import { angle, clamp, distance, type Pose } from "./network.ts";
+import { angle, clamp, distance, type Pose, type Network } from "./network.ts";
 import { offset } from "./parking.ts";
-import { cars, step, type Vehicle, type Input } from "./vehicle.ts";
+import { bodyCenter } from "./contact.ts";
+import { windAt } from "./wind.ts";
+import { advance, cars, step, type Vehicle, type Input } from "./vehicle.ts";
 export const pedals = (): Input => ({
   gas: 0,
   brake: 0,
@@ -35,4 +37,51 @@ export function control(
     step * 2.1,
   );
   u.hand = false;
+}
+
+// School traffic uses the same fixed-step chassis solver as the player.
+// The visual origin is between axles, not the integrated centre of mass.
+export function trafficBody(c: Vehicle, at: { edge: number; t: number }) {
+  return {
+    ...at,
+    ...bodyCenter(c, cars[c.index]),
+    v: 0,
+    next: 0,
+    indicator: 0,
+    braking: false,
+    wait: 0,
+    target: 1,
+    done: false,
+    wheel: 0,
+    chassis: { pitch: 0, roll: 0, rise: 0, rotation: [0, 0, 0, 0] },
+  };
+}
+export function runTrafficCar(
+  net: Network,
+  c: Vehicle,
+  u: Input,
+  actor: ReturnType<typeof trafficBody>,
+  time: number,
+  wet: boolean,
+  water: number,
+  wind: number,
+  seed: number,
+) {
+  const spec = cars[c.index],
+    plane = net.contactPlane(c, actor.edge, spec);
+  const air =
+    net.shelter?.wind(wind, seed, time, c, actor.edge) ??
+    windAt(wind, seed, time, c);
+  advance(c, u, plane, wet, true, false, air, water);
+  Object.assign(actor, bodyCenter(c, spec), {
+    v: c.v,
+    wheel: c.wheel,
+    braking: u.brake > 0.047,
+    chassis: {
+      pitch: Math.atan(plane.grade + c.bodyPitch) - c.pitch,
+      roll: Math.atan(plane.bank + c.bodyRoll) + c.roll,
+      rise: c.bodyRise,
+      rotation: c.tyres.map((k) => k.angle),
+    },
+  });
 }

@@ -1,6 +1,8 @@
-import { coverage } from "./paint-area.ts";
+import type { Patch } from "./surface.ts";
+import { coverage, pavingArea } from "./paint-area.ts";
 import segura from "./segura.json";
 import { indexPaint, type Mark } from "./markings.ts";
+import survey from "./tribuna.json";
 import plan from "./fondos.json";
 import type { Network, Point, Pose } from "./network.ts";
 
@@ -100,7 +102,81 @@ for (let u = 0; u < length; u += 3)
     b: [Math.min(u + 0.8, length), -west],
     width: 0.12,
   });
-const street = [...lip, ...right, ...dividers],
+const [near, far] = survey.ends;
+export const entrance = (near + far) / 2;
+export const bar = survey.bar;
+export const crossingPaint: Mark[] = survey.centres.map((q) => ({
+  a: [near, q],
+  b: [far, q],
+  width: survey.width,
+}));
+crossingPaint.push({ a: [bar, 0], b: [bar, east], width: 0.62 });
+// A blocked shaft in two layers. Approximate the silhouette visible in 2018
+// by contiguous rectangles, keeping the wheel material and mesh identical.
+crossingPaint.push({ a: [100.66, 1.7], b: [103.6, 1.7], width: 0.36 });
+for (let i = 0; i < 48; i++)
+  crossingPaint.push({
+    a: [103.6 + i * 0.04, 1.7],
+    b: [103.6 + (i + 1) * 0.04, 1.7],
+    width: 1.04 - (0.059 / 3) * i,
+  });
+
+function rampLevel(u: number) {
+  return easing((Math.abs(u - entrance) - 1.78) / 0.93);
+}
+
+// Match the mesh stations at metre intervals, including both flares.
+// The tyre approaches the lip over a short rounded profile. A high
+// kerb instead reacts against its sidewall in fondosCurb().
+export function kerbLevel(u: number) {
+  const x = Math.floor(u + 0.4) - 0.4;
+  return (
+    0.029 + 0.111 * (rampLevel(x) * (x + 1 - u) + rampLevel(x + 1) * (u - x))
+  );
+}
+export function approachHeight(u: number, d: number) {
+  const h = kerbLevel(u);
+  return h + (0.137 - h) * Math.max(0, Math.min(1, (d - 0.19) / 1.6));
+}
+export function stadiumLip(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+) {
+  const { u, q } = frame(p);
+  if (Math.abs(u - entrance) > 4 || Math.abs(q) < 4.8) return;
+  const side = Math.sign(q),
+    d = side * (q - (side > 0 ? bays.hi : bays.lo));
+  if (d < -0.31 || d > 4.65) return;
+  const rise = (x: number, y: number) =>
+    approachHeight(x, y) *
+    easing((y + 0.22) / 0.36) *
+    easing((4.65 - y) / 0.6) *
+    easing((4 - Math.abs(x - entrance)) / 0.94);
+  const h = rise(u, d);
+  if (h <= 0) return;
+  const lateral = (side * (rise(u, d + 0.08) - rise(u, d - 0.08))) / 0.16;
+  const along =
+    (rise(u + 0.08, d) - rise(u - 0.08, d)) / 0.16 - plan.slope * lateral;
+  const rel = yaw - origin.yaw,
+    c = Math.cos(rel),
+    s = Math.sin(rel);
+  patch.rise = h;
+  patch.height += h;
+  patch.grade = along * c + lateral * s;
+  patch.bank = lateral * c - along * s;
+  const share = pavingArea(
+    d / Math.hypot(1, plan.slope),
+    rel + steer - Math.atan(plan.slope),
+    tread,
+  );
+  if (share > 0) patch.pavingShare = share;
+  if (d > 0) patch.material = "paving";
+}
+
+const street = [...lip, ...right, ...dividers, ...crossingPaint],
   course = [...lip, ...right, ...left];
 export const lines = (training = false) => (training ? course : street);
 const streetPaint = indexPaint(street),

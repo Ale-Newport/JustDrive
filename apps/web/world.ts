@@ -5,6 +5,7 @@ import {
   padCars,
 } from "../../core/forecourt.ts";
 import { buildForecourt, padMaterial, padLight } from "./forecourt.ts";
+import { Skylight, nearAtlas, skyShade } from "./skylight.ts";
 import { canopyShade } from "./streets.ts";
 import {
   farinos,
@@ -147,6 +148,7 @@ import {
 import { dispose } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
+  constructor(private sky?: T.DataTexture) {}
   angledParking = false;
   lamps: V[] = [];
   xyz: number[] = [];
@@ -233,7 +235,8 @@ export class Batch {
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
-    const angled = this.angledParking;
+    const angled = this.angledParking,
+      sky = this.sky;
     const paved = this.pavement.bind(g);
     const glazed = this.glazing.bind(g);
     const m = new T.Mesh(
@@ -248,6 +251,7 @@ export class Batch {
     m.material.customProgramCacheKey = () =>
       (angled ? "angled-" : "") +
       (probe ? "store-" : "") +
+      (sky ? "skylight-" : "") +
       (shade ? "canopy-" : "") +
       (glazed ? "glazed-" : "") +
       (paved ? "paving-" : "") +
@@ -255,18 +259,30 @@ export class Batch {
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
       if (glazed) probe?.bindShop(shader);
-      if (shade) {
-        shader.uniforms.gcCanopy = { value: shade.map };
-        shader.uniforms.gcOrigin = { value: shade.origin };
+      if (shade || sky) {
+        if (shade) {
+          shader.uniforms.gcCanopy = { value: shade.map };
+          shader.uniforms.gcOrigin = { value: shade.origin };
+        }
+        if (sky) shader.uniforms.gcStreetSky = { value: sky };
         shader.fragmentShader =
-          "uniform sampler2D gcCanopy; uniform vec2 gcOrigin;\n" +
+          (sky ? "uniform sampler2D gcStreetSky;\n" : "") +
+          (shade
+            ? "uniform sampler2D gcCanopy; uniform vec2 gcOrigin;\n"
+            : "") +
           shader.fragmentShader.replace(
             "#include <lights_fragment_end>",
             `
         #include <lights_fragment_end>
-        vec2 locGC=(gcPosition.xz-gcOrigin)/256.;
+        ${
+          shade
+            ? `vec2 locGC=(gcPosition.xz-gcOrigin)/256.;
         float edgeGC=max(abs(locGC.x-.5),abs(locGC.y-.5));
         float shaded=texture2D(gcCanopy,locGC).r*(1.-smoothstep(.45,.5,edgeGC));
+        `
+            : "float shaded=0.;"
+        }
+        ${sky ? skyShade : ""}
         reflectedLight.indirectDiffuse*=1.-shaded;
        `,
           );
@@ -963,6 +979,7 @@ export class World {
     this.ortho.anisotropy = 4;
     this.net = net;
     this.quality = q;
+    if (q > 0) this.sky = new Skylight(net);
     this.wet = wet;
     if (wet && q > 0) this.reflection = new WetReflection(q);
     this.bay = hoyaBay(net);
@@ -1022,10 +1039,11 @@ export class World {
       );
     return this.tiles.get(k)!;
   }
+  private sky?: Skylight;
   private generation = 0;
   async update(p: Point) {
     const generation = ++this.generation;
-    await this.net.prepareTerrain(p);
+    await Promise.all([this.net.prepareTerrain(p), this.sky?.prepare(p)]);
     if (this.closed || generation !== this.generation) return;
     const x = Math.floor(p.x / size),
       z = Math.floor(p.z / size),
@@ -1076,7 +1094,7 @@ export class World {
     }
     const atRing = distance(p, centre) < (this.junction ? 680 : 620);
     if (atRing && !this.junction) {
-      const model = new Batch();
+      const model = new Batch(this.sky?.map);
       buildJunction(model, this.net, this.wet, this.quality > 0);
       this.junction = model.mesh(
         this.ortho,
@@ -1087,7 +1105,7 @@ export class World {
       if (this.reflection) this.junction.layers.set(1);
       this.junction.name = "Hoya · Lomo San Lázaro";
       this.root.add(this.junction);
-      const props = new Batch();
+      const props = new Batch(this.sky?.map);
       surroundings(props, this.net, this.quality > 0);
       this.plaza = props.mesh();
       this.plaza.castShadow = this.quality > 0;
@@ -1107,7 +1125,7 @@ export class World {
       Math.hypot(p.x - 45829, p.z - 11122) < (this.ponds ? 715 : 650);
     if (this.bay && north && !this.ponds) {
       this.ponds = new Ponds(
-        new Batch(),
+        new Batch(this.sky?.map),
         this.net,
         this.bay.origin,
         this.quality,
@@ -1123,7 +1141,7 @@ export class World {
       !!this.net.palmas &&
       Math.hypot(p.x - 45765, p.z - 11440) < (this.park ? 570 : 510);
     if (this.bay && parkLocal && !this.park) {
-      const model = new Batch();
+      const model = new Batch(this.sky?.map);
       buildPark(model, this.net, this.bay.origin, this.quality > 0);
       eastPatios(model, this.net, this.bay.origin, this.quality > 0);
       this.park = model.mesh(undefined, undefined, true);
@@ -1144,7 +1162,7 @@ export class World {
         Promise.all([this.tile("45_11"), this.tile("45_12")]).then((tiles) => {
           if (this.closed || this.shops || generation !== this.generation)
             return;
-          const model = new Batch(),
+          const model = new Batch(this.sky?.map),
             group = new T.Group(),
             colliders: Footprint[] = [],
             posts: Trunk[] = [];
@@ -1192,7 +1210,7 @@ export class World {
         this.tile("45_11").then((rows) => {
           if (this.closed || this.venues || generation !== this.generation)
             return;
-          const model = new Batch(),
+          const model = new Batch(this.sky?.map),
             colliders: Footprint[] = [];
           buildVenues(rows, model, this.net, this.quality > 0);
           if (!model.xyz.length) return;
@@ -1201,7 +1219,7 @@ export class World {
             if ((id && id !== 838660717) || westBuilding(model, row, this.net))
               colliders.push(footprint(row));
           }
-          const track = new Batch();
+          const track = new Batch(this.sky?.map);
           trackFrontage(track, this.net, this.wet);
           fondosStreet(track, model, this.net, this.wet, this.quality);
           this.bikePath = track.mesh(undefined, this.reflection);
@@ -1214,6 +1232,7 @@ export class World {
           this.venues = model.mesh(undefined, undefined, true);
           this.venues.name = "Ciudad Deportiva de Siete Palmas";
           this.venues.castShadow = true;
+          this.lamps.set("venues", model.lamps);
           this.root.add(this.venues);
         }),
       );
@@ -1227,6 +1246,7 @@ export class World {
       dispose(this.venues);
       this.venues = undefined;
       this.footprints.delete("venues");
+      this.lamps.delete("venues");
     }
     await Promise.all(jobs);
     if (!this.closed && generation === this.generation)
@@ -1256,9 +1276,12 @@ export class World {
         if (!net.meta.files[file]) continue;
         tiles.push(this.tile(k));
       }
-    const b = new Batch(),
-      houses = new Batch(),
-      props = new Batch(),
+    const sky = nearAtlas({ x: originX + 80, z: originZ + 80 }, 80)
+      ? this.sky?.map
+      : undefined;
+    const b = new Batch(sky),
+      houses = new Batch(sky),
+      props = new Batch(sky),
       rand = rng(cx * 573 + cz);
     const nearby = net.near(originX + 80, originZ + 80, 110);
     const bores = Array.from(nearby)
@@ -2155,7 +2178,10 @@ export class World {
       cover.layers.set(2);
       group.add(cover);
     }
-    const shade = this.quality > 0 ? canopyShade(net, cx, cz) : undefined;
+    const insideSky =
+      sky && nearAtlas({ x: originX + 80, z: originZ + 80 }, -153);
+    const shade =
+      this.quality > 0 && !insideSky ? canopyShade(net, cx, cz) : undefined;
     const ground = b.mesh(
       this.ortho,
       this.reflection,
@@ -2253,6 +2279,7 @@ export class World {
   }
   destroy() {
     this.closed = true;
+    this.sky?.dispose();
     this.skyline?.dispose();
     this.leaves.dispose();
     this.ponds?.reflection?.target.dispose();

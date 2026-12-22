@@ -1,3 +1,4 @@
+import { beyond } from "./paint-area.ts";
 import { HillsideDrive } from "./tamaraceite-access.ts";
 import plan from "./tamaraceite.json";
 import { blend, ease, interpolate } from "./profile.ts";
@@ -161,16 +162,7 @@ export const roadMarks = strokes;
 export const onPaint = indexPaint(strokes);
 export const paintArea = coverage(strokes);
 
-// Exact area of a rectangle beyond the local tangent of the asphalt edge.
-// Project its half axes on the normal. Their sum has a trapezoidal density.
-export function beyond(d: number, halfA: number, halfB: number) {
-  const a = Math.max(halfA, halfB),
-    b = Math.min(halfA, halfB),
-    u = Math.abs(d);
-  if (u >= a + b) return d >= 0 ? 1 : 0;
-  const tail = u <= a - b ? (a - u) / (2 * a) : (a + b - u) ** 2 / (8 * a * b);
-  return d >= 0 ? 1 - tail : tail;
-}
+export { beyond };
 export function verge(p: Point, yaw: number, tread: number, patch: Patch) {
   const { x, z } = p,
     side = x > axis(z) ? 1 : -1;

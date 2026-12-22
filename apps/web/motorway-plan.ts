@@ -156,3 +156,56 @@ function vehicles(ctx: CanvasRenderingContext2D, actors: Pose[]) {
   ctx.fill();
   ctx.restore();
 }
+
+import { frame, station, east, west, lines } from "../../core/fondos.ts";
+import type { OvertakeLesson } from "../../core/overtake.ts";
+// Keep the other car in view as it passes through the side blind spot.
+// Amber guides select a lane, not a prescribed steering trajectory.
+export function passPlan(
+  ctx: CanvasRenderingContext2D,
+  c: Pose,
+  lesson: OvertakeLesson,
+) {
+  const u = frame(c).u;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#233b37";
+  ctx.fillRect(0, 0, 360, 360);
+  ctx.translate(180, 237);
+  ctx.scale(7, 7);
+  ctx.rotate(-Math.PI * 0.5 - c.yaw);
+  ctx.translate(-c.x, -c.z);
+  const line = (
+    a: number,
+    l: number,
+    b: number,
+    r: number,
+    width: number,
+    color: string,
+  ) => {
+    const p = station(a, l),
+      q = station(b, r);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.z);
+    ctx.lineTo(q.x, q.z);
+    ctx.stroke();
+  };
+  const a = Math.max(0, u - 39),
+    b = Math.min(275, u + 48),
+    mid = (east - west) * 0.5;
+  line(a, mid, b, mid, east + west + 4.82, "#809599");
+  line(a, mid, b, mid, east + west + 4.12, "#354953");
+  for (const m of lines(true))
+    if (m.b[0] >= a && m.a[0] <= b) line(...m.a, ...m.b, 0.22, "#c0d0ce");
+  if (!lesson.attempt.error) {
+    const lane =
+      ["in", "settle"].includes(lesson.phase) ||
+      (lesson.phase === "follow" && u < 25)
+        ? east * 0.5
+        : -west * 0.5;
+    line(u + 4, lane, b, lane, 0.87, "#f7c95b");
+  }
+  vehicles(ctx, lesson.actors);
+}

@@ -10,16 +10,8 @@ import {
 import { bodyCenter, hullDistance, trafficModel } from "./contact.ts";
 import { type Network, type Point } from "./network.ts";
 import { offset } from "./parking.ts";
-import { control, pedals } from "./road-driver.ts";
-import {
-  advance,
-  vehicle,
-  step,
-  cars,
-  type Input,
-  type Vehicle,
-} from "./vehicle.ts";
-import { windAt } from "./wind.ts";
+import { control, pedals, runTrafficCar, trafficBody } from "./road-driver.ts";
+import { vehicle, step, cars, type Input, type Vehicle } from "./vehicle.ts";
 
 export const bendsSuccess = "Dos curvas completadas";
 export type BendAttempt = {
@@ -114,26 +106,11 @@ export class BendLesson {
     const z = dir === 1 ? to + 22 : from - 16;
     this.other = vehicle(trafficModel(0), lane(z, this.side));
     this.other.gear = 1;
-    this.actors = [
-      {
-        ...net.bends.at(z, this.side)!,
-        ...bodyCenter(this.other, cars[this.other.index]),
-        v: 0,
-        next: 0,
-        indicator: 0,
-        braking: false,
-        wait: 0,
-        target: 1,
-        done: false,
-        wheel: 0,
-        chassis: { pitch: 0, roll: 0, rise: 0, rotation: [0, 0, 0, 0] },
-      },
-    ];
+    this.actors = [trafficBody(this.other, net.bends.at(z, this.side)!)];
   }
   move(c: Vehicle, wet = false, water = 0, wind = 0, seed = 0) {
     this.timer += step;
     const r = this.other,
-      s = cars[r.index],
       u = this.u,
       a = this.actors[0];
     if (!a) return;
@@ -142,27 +119,13 @@ export class BendLesson {
     this.started = true;
     const goal = target(r.z, this.side);
     control(r, u, goal, (z) => lane(z, this.side));
-    const plane = this.net.contactPlane(r, a.edge, s);
-    const air =
-      this.net.shelter?.wind(wind, seed, this.timer, r, a.edge) ??
-      windAt(wind, seed, this.timer, r);
-    advance(r, u, plane, wet, true, false, air, water);
+    runTrafficCar(this.net, r, u, a, this.timer, wet, water, wind, seed);
     const pos = this.net.bends.at(r.z, this.side);
     if (!pos || r.z < north + 5 || r.z > south - 5) {
       this.actors.pop();
       return;
     }
-    Object.assign(a, pos, bodyCenter(r, s), {
-      v: r.v,
-      wheel: r.wheel,
-      braking: u.brake > 0.047,
-      chassis: {
-        pitch: Math.atan(plane.grade + r.bodyPitch) - r.pitch,
-        roll: Math.atan(plane.bank + r.bodyRoll) + r.roll,
-        rise: r.bodyRise,
-        rotation: r.tyres.map((k) => k.angle),
-      },
-    });
+    Object.assign(a, pos);
   }
   check(c: Vehicle, contact = false) {
     const a = this.attempt;

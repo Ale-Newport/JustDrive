@@ -681,6 +681,17 @@ export function advance(
         damp = road.wet + gravel * (loose.wet - road.wet);
       return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
     }
+    const paving = patches?.[j].pavingShare;
+    if (paving !== undefined) {
+      const road = surfaces.asphalt,
+        tile = surfaces.paving,
+        line = surfaces.paint;
+      const paint = Math.min(1 - paving, patches?.[j].paintShare ?? 0);
+      const mix = (k: "dry" | "wet") =>
+        road[k] + paving * (tile[k] - road[k]) + paint * (line[k] - road[k]);
+      const dry = mix("dry");
+      return (dry + rain * (mix("wet") - dry)) * (rough ? 0.54 : 1);
+    }
     const fraction = patches?.[j].paintShare;
     if (fraction !== undefined) {
       const road = surfaces[patches?.[j].paintBase ?? "asphalt"],
@@ -996,6 +1007,7 @@ export function advance(
         c.x + cos * dx - sin * dy,
         c.z + sin * dx + cos * dy,
         patch?.gravelShare,
+        patch?.pavingShare,
       );
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
@@ -1022,14 +1034,16 @@ export function advance(
     tyre.profile = patches?.[j].height ?? 0;
     const base = patches?.[j].paintBase;
     const texture = base ? surfaces[base] : surface;
-    const share = patch?.gravelShare;
+    const share = patch?.gravelShare ?? patch?.pavingShare;
+    const other =
+      patch?.pavingShare !== undefined ? surfaces.paving : surfaces.gravel;
     const amplitude =
-      share === undefined ? texture.height : surfaces.gravel.height * share;
+      share === undefined ? texture.height : other.height * share;
     const resistance =
       share === undefined
         ? texture.coast
         : surfaces.asphalt.coast +
-          share * (surfaces.gravel.coast - surfaces.asphalt.coast);
+          share * (other.coast - surfaces.asphalt.coast);
     tyre.rumble = rough ? 1 : amplitude / 0.021;
     coast += (resistance * load) / (m * normal);
     // Sprung quarter mass with separate rebound and compression damping.

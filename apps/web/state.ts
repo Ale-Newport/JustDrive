@@ -189,6 +189,7 @@ export type Report = {
   yield?: YieldAttempt;
   junction?: JunctionAttempt;
   change?: ChangeAttempt;
+  overtake?: import("../../core/overtake.ts").OvertakeAttempt;
   signals?: LightAttempt;
   crossing?: CrossingAttempt;
   hill?: { grade: number; progress: number; rollback: number; done: boolean };

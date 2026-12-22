@@ -4,6 +4,24 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Adelantamientos en circuito cerrado
+
+Elige **Academia → 22. Adelantamientos**. En el circuito de entrenamiento de Siete Palmas se han retirado el paso peatonal y las plazas en espiga de Fondos del Segura. En la calle del mapa, el espacio de la izquierda se usa para estacionar. **No traslades la maniobra a ese tramo real.**
+
+En **Ver demostración en 3D**, pulsa **C** al empezar para ver la maniobra desde el puesto de conducción. Observa los espejos antes de salir y antes de volver. El coche del plano marcado en azul es el turismo que vas a adelantar. La franja ámbar indica el carril al que debes dirigirte. Al terminar vuelves a la ficha del tema.
+
+![El compacto alcanza al turismo por la izquierda en el circuito ficticio](media/adelantamiento.jpg)
+
+Con **Preparar salida**, se eligen el compacto automático y una salida diurna en seco, sin viento. Puedes cambiar el clima y el viento antes de iniciar la conducción. Con los mandos iniciales sigue estos pasos.
+
+1. Pulsa y suelta **Espacio**. Con **W** y **S** mantén unos 28 km/h. El máximo del ejercicio es 35 km/h.
+2. Observa el espejo izquierdo, pulsa **Z** y comprueba el ángulo muerto. Espera al menos 0,8 s antes de tocar la línea. Desplázate suavemente con **A** y endereza con **D**. Conserva la distancia con el turismo mientras abandonas el carril.
+3. Cancela con **Z** cuando todo el coche esté a la izquierda. Conserva el centro del carril al pasar en paralelo. El otro coche desacelera y recupera velocidad.
+4. Observa el retrovisor interior y el derecho. Espera hasta que haya al menos 14 m entre tu parte trasera y el frontal del otro vehículo. Señaliza con **X**, comprueba el ángulo muerto y deja transcurrir al menos 0,8 s antes del cambio.
+5. Regresa con **D** y endereza con **A**. Cancela con **X** una vez despejada la línea. Mantén el coche centrado al menos 1,2 s y termina la sesión. En el informe puedes comprobar la separación mínima, la diferencia de velocidad y el tiempo de ambas señales. **Repetir sesión** conserva la configuración.
+
+En un mando con distribución estándar, usa los lados izquierdo y derecho de la cruceta para señalizar. Si usas asignaciones personalizadas, configura los dos intermitentes en el menú de calibración. En pantalla táctil tienes las dos flechas. La guía no mide la mirada. Tiempos, márgenes y velocidades son criterios del circuito, sin validez oficial.
+
 ### Curvas en la GC-340
 
 Abre **Academia → 19. Carreteras secundarias**. **Ver demostración en 3D** recorre la carretera hacia el sur. **Ver el regreso en 3D** la recorre hacia el norte. Pulsa **C** para observar la dirección y el tráfico desde otra cámara.
@@ -275,7 +293,7 @@ En una frenada fuerte sobre mojado puede aparecer el indicador de ABS. El simula
 
 En el mapa, **Fondos del Segura** te sitúa en la calle con aparcamiento en espiga a la izquierda y en línea a la derecha. Se deja libre una franja de paso. El trazado se ha [estimado a partir de dos vuelos históricos](palmas.md#fondos-del-segura).
 
-En **Academia → 15. Cambio de carril** se abre un **circuito simulado**. Solo para practicar, se retiran las plazas en espiga y se habilita un carril izquierdo. No uses el ejercicio para decidir dónde puedes cambiar de carril en la calle real.
+En **Academia → 15. Cambio de carril** se abre un **circuito simulado**. Como en el tema 22, se retiran las plazas en espiga y el paso peatonal para habilitar un carril izquierdo. No uses el ejercicio para decidir dónde puedes cambiar de carril en la calle real.
 
 Con **Ver demostración en 3D** puedes observar cómo el compacto deja pasar al turismo que se acerca por la izquierda. Pulsa **C** una vez al arrancar para ver el retrovisor y la comprobación lateral desde la cabina.
 

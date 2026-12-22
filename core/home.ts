@@ -2,7 +2,7 @@ import crossing from "./hoya-crossing.json";
 import type { Patch } from "./surface.ts";
 import edge from "./park-edge.json";
 import { at, frame } from "./light-frame.ts";
-import { coverage } from "./paint-area.ts";
+import { coverage, pavingArea } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
 import { north, south, paint } from "./surface.ts";
 import { indexPaint, type Mark } from "./markings.ts";
@@ -31,7 +31,13 @@ export function eastLip(u: number) {
 // Smooth across the contact length rather than imposing a step in hub
 // displacement. Do not extrapolate the device down the rest of the road.
 export const lowLip = 0.02;
-export function droppedLip(p: Point, yaw: number, patch: Patch) {
+export function droppedLip(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+) {
   const { u, q } = frame(p, homeSite);
   if (
     u < crossing.fromU - 1.6 ||
@@ -65,6 +71,13 @@ export function droppedLip(p: Point, yaw: number, patch: Patch) {
   patch.height += height;
   patch.grade = du * c + dq * s;
   patch.bank = dq * c - du * s;
+  const m = (side * (lip(u + 0.08) - lip(u - 0.08))) / 0.16;
+  const share = pavingArea(
+    (Math.abs(q) - lip(u)) / Math.hypot(1, m),
+    yaw + steer - homeSite.yaw - Math.atan(m),
+    tread,
+  );
+  if (share > 0) patch.pavingShare = share;
   if (Math.abs(q) > lip(u)) patch.material = "paving";
 }
 export const northCentre = (edge.paint + 0.4) * 0.5;

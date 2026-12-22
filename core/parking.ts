@@ -16,6 +16,7 @@ import { escaleritasEast } from "./light-frame.ts";
 import { central, at, plan as sitePlan, signalSite } from "./lights.ts";
 import {
   origin as fondosOrigin,
+  kerbLevel,
   obliqueSpaces,
   bays,
   centre,
@@ -396,11 +397,14 @@ export function bumperAt(c: Vehicle, d: number) {
   return offset(at, (s.base - s.length) / 2, 0);
 }
 
-export function fondosCurb(c: Vehicle) {
+export function fondosCurb(c: Vehicle, training = false) {
   return straightCurb(
     c,
     fondosOrigin,
-    (u, side) => side * (centre(u) + (side > 0 ? bays.hi : bays.lo)),
+    (u, side) =>
+      !training && kerbLevel(u) < 0.072
+        ? Infinity
+        : side * (centre(u) + (side > 0 ? bays.hi : bays.lo)),
     5,
     269,
   );

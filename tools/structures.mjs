@@ -385,6 +385,11 @@ try {
                 [56546, 0.07, 0.07, 0.06],
                 [56546, 0.14, 1.05, 0.21],
                 [56546, 0.31, 0, 0, 6],
+                [56546, 0.34, 0, 0, 6],
+                [56546, 0.35, 0, 0, 6],
+                [56546, 0.36, 0.03, 0.08],
+                [56546, 0.39, -0.76, 0.19],
+                [56546, 0.416, -1.34, 0.09],
                 [56546, 0.46, -1.23, 0.21],
                 [56546, 0.57, 0.11, 0.08],
                 [56546, 0.74, 0.66, 0.23],
@@ -501,7 +506,7 @@ try {
                             ];
   // Keep the photometric comparison in the same Hoya frame, even when
   // a local itinerary such as --mall supplies all the other viewpoints.
-  const route = special ?? standard;
+  const route = fondos ? standard : (special ?? standard);
   const needsReference =
     night &&
     !dusk &&
@@ -539,6 +544,15 @@ try {
         const c = vehicle(0, net.point(edge, t, true));
         const actors = [];
         view.world.avenueWalkers = [];
+        if (edge === 56546 && (t === 0.34 || t === 0.36)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const traffic = new Traffic(net, 1, 1);
+          for (let tick = 0; tick < 256; tick++)
+            traffic.tick(1 / 30, tick / 30, c, edge);
+          if (!traffic.stadium?.person?.walking)
+            throw Error("Falta el peatón del estadio");
+          view.world.avenueWalkers = [traffic.stadium.person];
+        }
         if (
           (inspection >= 20 && inspection < 24) ||
           (inspection >= 26 && inspection < 28)
@@ -802,7 +816,7 @@ try {
             }),
           );
           view.mode = 0;
-          view.render(c, [], 1.45, false);
+          view.render(c, actors, 1.45, !!beam && beam !== "off");
           view.mode = 2;
         } else if (inspection === 5) {
           view.cam.position.set(1, 18, 3);
@@ -915,6 +929,7 @@ try {
           mall: +!!view.world.root.getObjectByName(
             "Pintor Felo Monzón · Centros comerciales",
           ),
+          skylight: !!view.world.sky?.map,
           road: net.way(edge)[1] || net.way(edge)[2],
           deck: net.roadHeight(c, edge),
           terrain: net.height(c.x, c.z),
@@ -1034,6 +1049,10 @@ try {
       assert.equal(data.blockedParking, 0);
     if (fondos) {
       assert.ok(data.trunks > 40);
+      if (!low) assert.ok(data.skylight);
+      if (edge === 56546 && (t === 0.34 || t === 0.36))
+        assert.equal(data.walking, 1);
+      assert.ok(data.poles >= 22);
       assert.match(data.road, /Fondos del Segura/);
       assert.ok(data.count === 1 && !data.blocked);
     }

@@ -42,8 +42,12 @@ export class ParkCrossing {
   private entered?: number;
   private cycle = 0;
   private guided = false;
-  constructor(origin: Pose) {
-    this.at = offset(origin, center, 0);
+  constructor(
+    origin: Pose,
+    along = center,
+    private readonly setback = 4.45,
+  ) {
+    this.at = offset(origin, along, 0);
   }
   attempt?: CrossingAttempt;
   get requested() {
@@ -57,7 +61,7 @@ export class ParkCrossing {
     const remaining = -Math.sign(dir) * along;
     // The target-speed law in Traffic leaves another 3.1 m to body centre.
     // Vehicles already over the stripes need room to clear them.
-    return remaining > 4.5 ? remaining - 4.45 : Infinity;
+    return remaining > this.setback ? remaining - this.setback : Infinity;
   }
   tick(time: number, player: Moving, agents: Moving[]) {
     if (distance(player, this.at) > 180) {

@@ -36,6 +36,7 @@ import {
   fondosWay,
   section as fondosSection,
   fondosArea,
+  stadiumLip,
   marked as fondosPaint,
   rightLane,
 } from "./fondos.ts";
@@ -463,7 +464,10 @@ export class Network {
             s.tread ?? 0.2,
             patch,
           );
-        if (park) droppedLip(point, p.yaw, patch);
+        const steer = p.tyres?.[patches.length]?.steer;
+        if (park) droppedLip(point, p.yaw, patch, s.tread, steer);
+        if (fondos && !this.twoLaneCourse)
+          stadiumLip(point, p.yaw, patch, s.tread, steer);
         if (ramp) patch.rain = shelter(point.x, point.z);
         else if (motorway) patch.rain = exposure(motorway, point.z);
         else if (way && way[8] < 0) patch.rain = 0;

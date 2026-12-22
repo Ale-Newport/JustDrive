@@ -91,11 +91,31 @@ export async function roadQA(scenario) {
       Object.defineProperty(navigator, "getGamepads", {
         configurable: true,
         value: () => {
-          const [gas, brake, steer] = samples[tick++] ?? [0, 1, 0];
+          const [gas, brake, steer, left = 0, right = 0] = samples[tick++] ?? [
+            0, 1, 0,
+          ];
           return [
             {
               axes: [steer * 0.92 + Math.sign(steer) * 0.08, 0, 0, 0],
-              buttons: [0, 0, 0, 0, 0, 0, brake, gas].map((value) => ({
+              mapping: "standard",
+              buttons: [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                brake,
+                gas,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                left,
+                right,
+              ].map((value) => ({
                 value,
               })),
             },

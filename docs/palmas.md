@@ -239,6 +239,26 @@ Las capturas de Chrome muestran los dos puntos de vista después de frenar y gir
 
 ![Vista técnica de la vía ciclista y el acceso sur en Chrome](media/matias.jpg)
 
+## Acceso este del estadio
+
+En la calle Fondos del Segura de Siete Palmas, el [análisis del paso](../geo/tribuna.py) utiliza las tres ortofotos de [la misma serie](#fondos-del-segura) del IGN. Se comparan las imágenes en el marco de las plazas en espiga. La distancia longitudinal se mide desde el inicio del segmento 56546 del mapa de referencia hacia el norte. El paso cae dentro de un segmento largo del grafo. Se conserva su identificador.
+
+| Vuelo | Bandas completas | Ancho mediano a mitad del pico | Extremos longitudinales | Pico de la línea previa |
+|---|---:|---:|---:|---:|
+| PNOA 2018 | 10 | 0,629 m | 113,1 a 117,1 m | 110,8 m |
+| PNOA 2021 | 10 | 0,600 m | 113,0 a 117,0 m | 110,7 m |
+| Máxima actualidad | 10 | 0,495 m | 113,1 a 116,9 m | 110,8 m |
+
+La detección compara la señal de cada banda con dos muestras separadas medio periodo a cada lado. El contraste permite recuperar los diez picos incluso en sombra. Se descartó otro pico intermitente junto al bordillo occidental. La [mediana por posición](../core/tribuna.json) da un ancho común de 0,60 m y un paso de 3,90 m de longitud en el sentido de circulación. Las diferencias entre vuelos y la resolución del servicio limitan la precisión. La silueta de la flecha se estima del vuelo de 2018, sin el coche que la oculta en 2021. El ancho de la línea previa, los rebajes, el relieve táctil y las luminarias son aproximaciones. Esta reconstrucción no añade una penalización automática por la línea.
+
+![Paso y escalinata del acceso este en una vista lateral del simulador](media/tribuna.jpg)
+
+La fachada se proyecta entre los extremos exteriores de las huellas [838329843](https://www.openstreetmap.org/way/838329843) y [838329834](https://www.openstreetmap.org/way/838329834), a unos 51,45 m entre sí. Las franjas paralelas a la fachada se estiman a 3,5 y 7,2 m de ella. Los tres trazos transversales con contraste común quedan a 19,5, 32,3 y 45,2 m del extremo sur. Se interpola uno hacia el sur. La [escalinata](../apps/web/tribuna.ts) interpreta las franjas como descansillos. El número de peldaños, los pasamanos, los tornos, las posiciones de las puertas, el nivel de entrada y los acabados son hipótesis visuales. Pendiente comprobarlos y contrastarlos con la reforma del estadio.
+
+![Vista del paso bajo la lluvia con luz de cruce](media/paso-estadio.jpg)
+
+La presencia del peatón y el comportamiento de las colas se simulan en el modo libre con tráfico. Los temas 15 y 22 emplean una variante ficticia sin paso de peatones. La [iluminación ambiental de la zona](ingenieria.md#luz-ambiental-en-siete-palmas-y-hoya) también abarca Hoya del Enamorado.
+
 ## Fondos del Segura
 
 La [vía 158857613](https://www.openstreetmap.org/way/158857613) figura en el extracto como calle asfaltada de sentido único con dos carriles, aceras a ambos lados y límite de 40 km/h. El tramo recto de 274,94 m discurre al este del Estadio de Gran Canaria. El acceso desde el mapa mira hacia el norte. Se conserva el eje del grafo para las rutas. **El simulador reserva un carril de paso y representa plazas en espiga en el lado del estadio.** Esta interpretación de las imágenes históricas difiere de la etiqueta de carriles de OSM. Falta comprobar la señalización vigente sobre el terreno.
@@ -252,7 +272,7 @@ El [extractor](../geo/fondos.py) analiza tres recortes de 380 × 620 m en EPSG:4
 * Con filtros de longitud y separación quedan 81 trazos en 2018 y 79 en 2021, con una mediana de 3 m entre comienzos sucesivos. Se conservan los de 2021 y tres posiciones adicionales de 2018. La edición de máxima actualidad presenta sombra intensa. En solo nueve de las 82 posiciones la media RGB del punto central supera 60 sobre 255. Ese umbral no identifica pintura por sí solo. Quedan por comprobar el estado actual y los huecos sin marca visible.
 * Desde los [82 trazos longitudinales](../core/fondos.json), la [segunda extracción](../geo/segura.py) busca prolongaciones oblicuas hacia el estadio. Compara 29 muestras por línea con dos bandas separadas 38 cm a lo largo de la calle. Prueba 23 pendientes y 33 desplazamientos por vuelo y limita la influencia del brillo de los coches. Por cada metro transversal se miden 0,66 m longitudinales en 2018 y 0,68 m en 2021. Hay contraste medio de al menos 12 niveles en 69 y 67 posiciones respectivamente, 64 comunes. Se dibujan las 72 diagonales con apoyo en al menos un vuelo. Se deja el hueco en las otras diez. La profundidad común de 4,20 m se deduce de la caída del contraste medio.
 * En el lado de las viviendas hay 95 pares de picos a menos de 43,5 cm entre ambos vuelos en la distancia ponderada. Se retienen [92 posiciones](../core/segura.json) después de filtrar anchura aparente, brillo y distancia al eje. Solo cinco vuelven a dar un pico próximo en la imagen de máxima actualidad. Los trazos no se repiten con un periodo fijo. La anchura de la pintura, el borde exterior, los vados y las luminarias siguen siendo aproximaciones.
-* La ocupación es sintética. Se colocan 38 coches en espiga entre diagonales próximas y 19 en línea al este. Se evita el entorno de tres accesos y de los troncos cartografiados. La calzada visible, los obstáculos, las huellas de pintura de cada neumático y la circulación ordinaria comparten esta distribución. La [variante de Academia](uso.md#cambio-de-carril-en-fondos-del-segura) sustituye las plazas oblicuas por un segundo carril para el ejercicio.
+* La ocupación es sintética. Se colocan 38 coches en espiga entre diagonales próximas y 19 en línea al este. Se evita el entorno de tres accesos y de los troncos cartografiados. La calzada visible, los obstáculos, las huellas de pintura de cada neumático y la circulación ordinaria comparten esta distribución. La [variante de Academia](uso.md#cambio-de-carril-en-fondos-del-segura) sustituye las plazas oblicuas y el paso por dos carriles de entrenamiento.
 
 Las fachadas se ajustan a las huellas de Catastro mediante los contornos [830855571](https://www.openstreetmap.org/way/830855571), [830855563](https://www.openstreetmap.org/way/830855563), [830855555](https://www.openstreetmap.org/way/830855555) y [830855551](https://www.openstreetmap.org/way/830855551) de OSM. Se han modelado galerías, persianas, toldos, portales y garajes. El trazado de los cierres, los árboles y la conexión peatonal [1046957678](https://www.openstreetmap.org/way/1046957678) proceden de cartografía. Los acabados, la distribución de los huecos, las alturas de los cerramientos, las pendientes de acceso y la iluminación son interpretaciones visuales.
 

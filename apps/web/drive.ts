@@ -16,8 +16,9 @@ import { MergeLesson, mergeSite } from "../../core/merge.ts";
 import { boulevard, kerbWidth } from "../../core/mall.ts";
 import { eastLip } from "../../core/home.ts";
 import { coaches } from "../../core/ramal.ts";
+import { OvertakeLesson } from "../../core/overtake.ts";
 import { BendLesson, bendsSite } from "../../core/bend-lesson.ts";
-import { motorwayPlan, bendPlan } from "./motorway-plan.ts";
+import { motorwayPlan, bendPlan, passPlan } from "./motorway-plan.ts";
 import { MotorwayLesson, motorwaySite } from "../../core/motorway.ts";
 import { TunnelLesson, tunnelSite } from "../../core/tunnel-lesson.ts";
 import {
@@ -206,18 +207,25 @@ export async function drive(
 ) {
   if (s.wind) await net.loadShelter();
   const straight =
-    s.mode === 2 && s.lesson === 14 ? changeSite(net) : undefined;
+    s.mode === 2 && (s.lesson === 14 || (s.lesson === 21 && s.car === 0))
+      ? changeSite(net)
+      : undefined;
   const circuit =
     straight &&
     start.edge === straight.edge &&
     Math.abs(start.t - straight.t) < 0.001;
   if (circuit) net = net.withPassingCourse();
+  const pass =
+    circuit && !incident && s.lesson === 21
+      ? new OvertakeLesson(net, straight.edge)
+      : undefined;
   const shift =
-    circuit && !incident && !s.courseTraffic
+    circuit && !incident && !s.courseTraffic && !pass
       ? new ChangeLesson(straight.edge)
       : undefined;
   const sim = $("sim"),
     demo =
+      type === "overtakeDemo" ||
       type === "bendDemo" ||
       type === "bendReturn" ||
       type === "motorDemo" ||
@@ -498,6 +506,7 @@ export async function drive(
     net,
     switches ||
       merge ||
+      pass ||
       bends ||
       motor ||
       tunnel ||
@@ -548,6 +557,7 @@ export async function drive(
     ? signalOffset
     : (incident?.frames[0].signalOffset ?? 0);
   if (merge) traffic.agents = merge.actors;
+  else if (pass) traffic.agents = pass.actors;
   else if (bends) traffic.agents = bends.actors;
   else if (motor) traffic.agents = motor.actors;
   else if (tunnel) traffic.agents = tunnel.actors;
@@ -608,6 +618,7 @@ export async function drive(
   if (transit) report.transit = transit.attempt;
   if (braking) report.braking = braking.attempt;
   if (signals) report.signals = signals.attempt;
+  if (pass) report.overtake = pass.attempt;
   if (shift) report.change = shift.attempt;
   if (ring instanceof JunctionLesson) report.junction = ring.attempt;
   else if (ring instanceof YieldLesson) report.yield = ring.attempt;
@@ -616,6 +627,7 @@ export async function drive(
   let hold =
       (!!prep ||
         !!startup ||
+        !!pass ||
         !!bends ||
         !!motor ||
         !!tunnel ||
@@ -666,6 +678,7 @@ export async function drive(
   else if (
     report.preparation ||
     report.merge ||
+    report.overtake ||
     report.bends ||
     report.motorway ||
     report.tunnel ||
@@ -720,7 +733,10 @@ export async function drive(
     if (tunnel || motor || bends)
       pad.innerHTML =
         '<button data-touch="hand">F. mano</button><button data-touch="lights">Luces</button>';
-    if (bends && s.weather === 2)
+    if (pass)
+      pad.innerHTML =
+        '<button data-touch="hand">F. mano</button><button data-touch="leftTurn" aria-label="Intermitente izquierdo">↰</button><button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button><button data-touch="lights">Luces</button>';
+    if ((bends || pass) && s.weather === 2)
       pad.innerHTML += '<button data-touch="wiper">Limpia</button>';
     if (prep) {
       pad.classList.add("prepare");
@@ -1115,6 +1131,7 @@ export async function drive(
     if (nearBay) return bayPlan(ctx, c, back.attempt);
     if (showPlan)
       return parkingPlan(ctx, bay!, c, traffic.agents, report.parking!);
+    if (pass) return passPlan(ctx, c, pass);
     if (bends) return bendPlan(ctx, c, bends);
     if (motor) return motorwayPlan(ctx, c, motor.actors);
     const scale = 1.36;
@@ -1324,10 +1341,12 @@ export async function drive(
         : custom
           ? 0
           : buttonVal(3),
+      value("leftTurn", p?.mapping === "standard" ? buttonVal(14) : 0),
+      value("rightTurn", p?.mapping === "standard" ? buttonVal(15) : 0),
     ];
     buttons.forEach((v, i) => {
       if (v > 0.5 && !lastButtons.includes(i))
-        button([k.up, k.down, k.camera, k.reverse][i]);
+        button([k.up, k.down, k.camera, k.reverse, k.leftTurn, k.rightTurn][i]);
     });
     lastButtons = buttons.flatMap((v, i) => (v > 0.5 ? [i] : []));
     if (!drag && !looking && p && !custom)
@@ -1399,6 +1418,10 @@ export async function drive(
       const state = switches.demo(t);
       ({ lights, high, fog, wiper, turn } = state);
       u.brake = state.brake ? 1 : 0;
+    } else if (demo && pass) {
+      const command = pass.drive(c, u, t);
+      motorEnd = command.end;
+      turn = command.turn;
     } else if (demo && bends) {
       motorEnd = bends.drive(c, u, t);
     } else if (type === "motorDemo" && motor) {
@@ -1450,12 +1473,22 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      if (!merge && !bends && !motor && !tunnel && !ring && !shift && !signals)
+      if (
+        !merge &&
+        !pass &&
+        !bends &&
+        !motor &&
+        !tunnel &&
+        !ring &&
+        !shift &&
+        !signals
+      )
         traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
     if (merge) merge.move(t, wet, water);
+    else if (pass) pass.move(c, wet, water, s.wind, s.seed);
     else if (bends) bends.move(c, wet, water, s.wind, s.seed);
     else if (motor) motor.move(wet, water);
     else if (tunnel) tunnel.move();
@@ -1530,7 +1563,7 @@ export async function drive(
       (way === central.way
         ? centralCurb(c)
         : way === fondosWay
-          ? fondosCurb(c)
+          ? fondosCurb(c, net.twoLaneCourse)
           : way === 44886592
             ? schoolCurb(c)
             : way === arenaWay
@@ -1616,6 +1649,11 @@ export async function drive(
     view.world.avenueWalkers = traffic.commercial.walkers.length
       ? [...traffic.avenue.walkers, ...traffic.commercial.walkers]
       : traffic.avenue.walkers;
+    if (traffic.stadium?.person)
+      view.world.avenueWalkers = [
+        ...view.world.avenueWalkers,
+        traffic.stadium.person,
+      ];
     for (const rider of view.world.riders) {
       if (distance(rider, c) > 5) continue;
       const hit = vehicleContact(c, rider, riderSize);
@@ -1664,12 +1702,13 @@ export async function drive(
       }
     }
     const guided = motor ?? bends;
-    if (guided) {
-      guided.check(c, contact || curb !== undefined);
+    if (guided || pass) {
+      guided?.check(c, contact || curb !== undefined);
+      pass?.check(c, turn, contact || curb !== undefined);
       if (ticks % 12 === 1)
         $("nav").textContent = hold
           ? "Suelta el freno de mano · " + s.keys.hand.replace("Key", "")
-          : guided.prompt(c);
+          : (guided ?? pass!).prompt(c);
     }
     if (tunnel) {
       tunnel.check(c, lights && !high && !fog, contact || curb !== undefined);
@@ -1787,7 +1826,7 @@ export async function drive(
       demo &&
       (motorEnd ||
         t >
-          (bends
+          (bends || pass
             ? 64
             : motor
               ? 42
@@ -1829,6 +1868,7 @@ export async function drive(
                                                   ? 27
                                                   : 16) ||
         (!switches &&
+          !pass &&
           !bends &&
           !motor &&
           !tunnel &&
@@ -2030,6 +2070,16 @@ export async function drive(
             : 0;
       view.look += clamp(target - view.look, -dt * 2.7, dt * 2.7);
     }
+    if (type === "overtakeDemo" && !drag && !looking) {
+      const glance = (a: number, b: number) =>
+        clamp((t - a) * 1.8, 0, 1) * clamp((b - t) * 1.8, 0, 1);
+      const target =
+        -0.77 * glance(3.1, 4.7) -
+        1.21 * glance(5, 6.45) +
+        0.84 * glance(18.34, 20.45) +
+        1.2 * glance(21.3, 22.94);
+      view.look += clamp(target - view.look, -dt * 1.95, dt * 1.95);
+    }
     if (type === "changeDemo" && !drag && !looking) {
       const windowAt = (a: number, b: number) =>
         clamp((t - a) * 1.3, 0, 1) * clamp((b - t) * 1.3, 0, 1);
@@ -2113,7 +2163,7 @@ export async function drive(
       Math.ceil((c.energy / spec.tank) * 100) +
       "%";
     $("limit").textContent = r[7] ? r[7] + "" : "";
-    $("limit").hidden = !!bends || !r[7];
+    $("limit").hidden = !!bends || !!pass || !r[7];
     $("limit").title = "Límite OSM sin verificar";
     const flash = c.electrical.available && turn && sceneTime % 1 < 0.52;
     if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))

@@ -15,6 +15,8 @@ export const controls = {
   up: "Subir marcha",
   down: "Bajar marcha",
   camera: "Cambiar cámara",
+  leftTurn: "Intermitente izquierdo",
+  rightTurn: "Intermitente derecho",
   teacher: "Freno del instructor",
 };
 export type Binding = {

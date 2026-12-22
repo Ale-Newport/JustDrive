@@ -10,6 +10,7 @@ import { mergeSite } from "../../core/merge.ts";
 import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
+import { overtakeSuccess } from "../../core/overtake.ts";
 import { bendsSite, bendsSuccess } from "../../core/bend-lesson.ts";
 import { motorwaySite, success as motorSuccess } from "../../core/motorway.ts";
 import {
@@ -608,10 +609,30 @@ async function setLesson(i: number, local = false) {
         btn("signalLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
+  if (i === 21 && !local && changeSite(net)) {
+    const key = (x: string) => esc(x.replace("Key", ""));
+    return show(
+      "Adelantamientos",
+      "<p>Siete Palmas · Fondos del Segura · <b>Circuito cerrado ficticio</b></p>" +
+        "<p>El ejercicio sustituye las plazas en espiga y el paso peatonal por dos carriles de entrenamiento. La calle real tiene otra configuración. No practiques este adelantamiento allí.</p>" +
+        "<p>Libera el freno de mano con " +
+        key(s.keys.hand) +
+        ". Mantén unos 28 km/h, sin superar 35. El turismo marcado en azul en el plano reduce la velocidad y luego acelera. Mira el espejo y comprueba el ángulo muerto antes de cada cambio.</p>" +
+        "<p>Señaliza con " +
+        key(s.keys.leftTurn) +
+        " a la izquierda y " +
+        key(s.keys.rightTurn) +
+        " a la derecha al menos 0,8 s antes de tocar la línea. Cancela con la misma tecla cuando todo el coche esté en el nuevo carril.</p>" +
+        "<p>Vuelve a la derecha con al menos 14 m libres y centra el coche durante 1,2 s. Son objetivos de práctica. La mirada no se evalúa.</p>" +
+        btn("overtakePractice", "Preparar salida") +
+        btn("overtakeDemo", "Ver demostración en 3D", "secondary") +
+        btn("overtakeLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
   if (i === 14 && !local && changeSite(net)) {
     return show(
       "Cambio de carril",
-      "<p>Siete Palmas · Fondos del Segura · <b>Circuito simulado</b></p><p>Solo en este ejercicio se sustituye el aparcamiento en espiga por un segundo carril. No practiques esta maniobra en la calle real.</p><p>Un coche está detenido en tu carril. Circula a unos 24 km/h y observa el espejo izquierdo. Deja que pase el turismo y espera a tener 12 m libres entre ambos coches. Deja más espacio si te acercas a él.</p>" +
+      "<p>Siete Palmas · Fondos del Segura · <b>Circuito simulado</b></p><p>El circuito sustituye el aparcamiento en espiga y el paso peatonal por dos carriles de entrenamiento. No practiques esta maniobra en la calle real.</p><p>Un coche está detenido en tu carril. Circula a unos 24 km/h y observa el espejo izquierdo. Deja que pase el turismo y espera a tener 12 m libres entre ambos coches. Deja más espacio si te acercas a él.</p>" +
         "<p>Señaliza con " +
         esc(s.keys.leftTurn.replace("Key", "")) +
         " al menos 0,8 s antes de cruzar la línea. Comprueba el ángulo muerto y cambia suavemente. Centra el coche durante un segundo y cancela el intermitente con la misma tecla.</p>" +
@@ -1224,8 +1245,12 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "overtakeLocal":
+      return setLesson(21, true);
     case "bendLocal":
       return setLesson(18, true);
+    case "overtakePractice":
+    case "overtakeDemo":
     case "bendPractice":
     case "bendNorth":
     case "bendDemo":
@@ -1236,12 +1261,15 @@ async function menu(key: string) {
     case "tunnelDemo": {
       const bends = k.startsWith("bend");
       const motor = k.startsWith("motor");
-      const lesson = bends ? 18 : motor ? 19 : 20;
-      const site = bends
-        ? bendsSite(net, k === "bendNorth" || k === "bendReturn" ? -1 : 1)
-        : motor
-          ? motorwaySite(net)
-          : tunnelSite(net);
+      const pass = k.startsWith("overtake");
+      const lesson = pass ? 21 : bends ? 18 : motor ? 19 : 20;
+      const site = pass
+        ? changeSite(net)
+        : bends
+          ? bendsSite(net, k === "bendNorth" || k === "bendReturn" ? -1 : 1)
+          : motor
+            ? motorwaySite(net)
+            : tunnelSite(net);
       if (!site) return setLesson(lesson, true);
       dlg.close();
       if (k.endsWith("Demo") || k === "bendReturn") {
@@ -1782,7 +1810,7 @@ async function menu(key: string) {
                   "report:" + j,
                   r.fitting
                     ? "Asiento y espejos · " + r.street
-                    : (r.config.courseTraffic || r.change
+                    : (r.config.courseTraffic || r.change || r.overtake
                         ? "Circuito simulado · "
                         : "") + r.street,
                   new Date(r.id).toLocaleString("es-ES") +
@@ -1974,6 +2002,44 @@ function summary(r: Report) {
           " %. Resistencia máxima del agua " +
           r.water.drag.toFixed(1) +
           " N."
+        : "") +
+      (r.overtake
+        ? "</p><p>Circuito simulado · " +
+          (r.overtake.done
+            ? overtakeSuccess
+            : esc(r.overtake.error || "Objetivo pendiente")) +
+          "</p><p>Máxima " +
+          num(r.overtake.maximum) +
+          " km/h · Aceleración lateral máxima " +
+          num(r.overtake.lateral) +
+          " m/s²" +
+          (r.overtake.exitGap !== undefined
+            ? "</p><p>Salida · " +
+              num(r.overtake.exitGap) +
+              " m libres · Señal izquierda " +
+              num(r.overtake.left ?? 0) +
+              " s"
+            : "") +
+          (r.overtake.differential !== undefined
+            ? "</p><p>Diferencia al alcanzar al turismo " +
+              num(r.overtake.differential) +
+              " km/h"
+            : "") +
+          (r.overtake.clearance !== undefined
+            ? " · Separación mínima " +
+              r.overtake.clearance.toFixed(2).replace(".", ",") +
+              " m"
+            : "") +
+          (r.overtake.returnGap !== undefined
+            ? "</p><p>Regreso · " +
+              num(r.overtake.returnGap) +
+              " m libres · Señal derecha " +
+              num(r.overtake.right ?? 0) +
+              " s"
+            : "") +
+          " · Centrado " +
+          num(r.overtake.settled) +
+          " s"
         : "") +
       (r.bends
         ? "</p><p>GC-340 · Sentido " +
@@ -2528,8 +2594,9 @@ async function start(event = -1, type = "") {
     type === "signalDemo" || night ? signalSite(net, night) : undefined;
   if ((type === "signalDemo" || night) && !signals) return;
   const freeCourse = type === "changeTraffic" ? changeSite(net) : undefined;
-  const shift = type === "changeDemo" ? changeSite(net) : undefined;
-  if (type === "changeDemo" && !shift) return;
+  const pass = type === "overtakeDemo";
+  const shift = type === "changeDemo" || pass ? changeSite(net) : undefined;
+  if ((type === "changeDemo" || pass) && !shift) return;
   const ring =
     type === "junctionDemo"
       ? junctionSite(net)
@@ -2614,7 +2681,9 @@ async function start(event = -1, type = "") {
                                       ? 22
                                       : 11
                                     : shift
-                                      ? 14
+                                      ? pass
+                                        ? 21
+                                        : 14
                                       : arena
                                         ? 23
                                         : transit

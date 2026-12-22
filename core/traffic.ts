@@ -27,6 +27,9 @@ import {
 import { passPose, planPass, type Pass } from "./passing.ts";
 import {
   frame as streetFrame,
+  station as streetStation,
+  entrance,
+  bar,
   fondosWay,
   changeSite,
   length as streetLength,
@@ -166,6 +169,7 @@ export class Traffic {
       : this.agents;
   }
   crossing?: ParkCrossing;
+  stadium?: ParkCrossing;
   cycles = new CycleTraffic();
   avenue = new AvenueCrossings();
   commercial = new AvenueCrossings("mall");
@@ -179,6 +183,12 @@ export class Traffic {
     this.service = new Service(net);
     this.priority = new FeriaPriority(net);
     if (net.twoLaneCourse) this.straight = changeSite(net)?.edge;
+    else if (changeSite(net))
+      this.stadium = new ParkCrossing(
+        streetStation(entrance, 0),
+        0,
+        entrance - bar + 0.34,
+      );
     this.density = density;
     this.random = rng(seed);
     const axis = hoyaAxis(net);
@@ -228,6 +238,7 @@ export class Traffic {
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
+        (this.stadium && distance(pos, this.stadium.at) < 16) ||
         (this.crossing && distance(pos, this.crossing.at) < 15) ||
         (this.cycles.person && distance(pos, this.cycles.person) < 18) ||
         this.service.runs.some((r) => distance(r.actor, pos) < 28) ||
@@ -251,6 +262,7 @@ export class Traffic {
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
     this.cycles.tick(net, dt, time, player, this.agents, this.density);
+    if (this.density) this.stadium?.tick(time, player, this.agents);
     if (this.density || this.crossing?.attempt)
       this.crossing?.tick(time, player, this.agents);
     if (this.density)
@@ -410,6 +422,10 @@ export class Traffic {
         const stop = planPass(a, [player, ...this.agents], dt);
         if (stop !== undefined) gap = Math.min(gap, stop);
       }
+      const stadium =
+        r[0] === fondosWay && this.stadium ? streetFrame(a).u : undefined;
+      if (stadium !== undefined && this.stadium?.requested)
+        gap = Math.min(gap, this.stadium.gap(a));
       if (this.cycles.requested) gap = Math.min(gap, this.cycles.gap(a));
       if (this.crossing?.requested) {
         gap = Math.min(gap, this.crossing.gap(a));
@@ -583,6 +599,19 @@ export class Traffic {
           dz = b.z - a.z,
           along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
           across = dz * Math.cos(a.yaw) - dx * Math.sin(a.yaw);
+        // The stadium crossing is mid-edge. Keep its exit clear if a
+        // standing queue would trap the following car across the stripes.
+        if (
+          stadium !== undefined &&
+          stadium < bar - 0.25 &&
+          Math.abs(across) < 2.4 &&
+          along > 0 &&
+          stadium + along > bar &&
+          stadium + along < entrance + 10.7 &&
+          Math.cos(a.yaw - b.yaw) > 0.6 &&
+          ("v" in b ? Number(b.v) : 0) < 2.6
+        )
+          gap = Math.min(gap, bar - 0.34 - stadium);
         // Leave the entire pedestrian crossing free if there is less
         // than one vehicle plus a safe following gap on its far side.
         if (

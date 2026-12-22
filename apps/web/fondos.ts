@@ -1,5 +1,8 @@
 import {
   bays,
+  entrance,
+  kerbLevel,
+  approachHeight,
   centre,
   cx,
   cz,
@@ -9,6 +12,7 @@ import {
   changeSite,
   easing,
 } from "../../core/fondos.ts";
+import { eastStand } from "./tribuna.ts";
 import plan from "../../core/fondos.json";
 import { clamp, rng, type Network } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
@@ -25,6 +29,7 @@ export function fondosStreet(
 ) {
   if (!changeSite(net)) return;
   b.angledParking = !net.twoLaneCourse;
+  eastStand(props, net, quality > 0);
   const P = (u: number, q: number, h = 0): V => {
     const { x, z } = station(u, q);
     return [x, net.height(x, z) + h, z];
@@ -70,42 +75,85 @@ export function fondosStreet(
       surf(0, l, 0, r, -0.008, road);
       surf(l - s * 0.23, l, r - s * 0.23, r, 0.006, 0x686966);
       if (u < -54 || v > 323) continue;
+      const ramp =
+        !net.twoLaneCourse && u < entrance + 3.5 && v > entrance - 3.5;
+      const curb = (t: number) => (ramp ? kerbLevel(t) : 0.14);
       b.quad(
         P(u, l, -0.11),
         P(v, r, -0.11),
-        P(v, r, 0.14),
-        P(u, l, 0.14),
+        P(v, r, curb(v)),
+        P(u, l, curb(u)),
         0x8e8a82,
       );
-      surf(
-        l,
-        l + 0.19 * s,
-        r,
-        r + 0.19 * s,
-        0.14,
-        Math.round(u) % 4 === 0 ? 0xc6beb3 : 0xb1aba1,
-      );
-      surf(
-        l + 0.19 * s,
-        l + 1.79 * s,
-        r + 0.19 * s,
-        r + 1.79 * s,
-        0.137,
-        stone,
-      );
+      if (ramp) {
+        const face = (
+          a: number,
+          b1: number,
+          low: number,
+          high: number,
+          col: number,
+        ) => {
+          const height = (t: number, h: number) =>
+            curb(t) + (0.137 - curb(t)) * h;
+          b.quad(
+            P(u, l + s * a, height(u, low)),
+            P(v, r + s * a, height(v, low)),
+            P(v, r + s * b1, height(v, high)),
+            P(u, l + s * b1, height(u, high)),
+            col,
+          );
+        };
+        face(0, 0.19, 0, 0, 0xc3b7a5);
+        face(0.19, 0.83, 0, 0.4, 0xb18a66);
+        face(0.83, 1.79, 0.4, 1, stone);
+        if (quality && Math.abs((u + v) / 2 - entrance) < 2.06) {
+          for (let j = 0; j < 7; j++)
+            for (let k = 0; k < 4; k++) {
+              const t = u + (j + 0.5) / 7,
+                w = 0.24 + 0.153 * k;
+              const y = approachHeight(t, w);
+              member(
+                props,
+                P(t, l + s * w, y + 0.003),
+                P(t, l + s * w, y + 0.019),
+                0.044,
+                0.044,
+                0xe2be87,
+              );
+            }
+        }
+      } else {
+        surf(
+          l,
+          l + 0.19 * s,
+          r,
+          r + 0.19 * s,
+          0.14,
+          Math.round(u) % 4 === 0 ? 0xc6beb3 : 0xb1aba1,
+        );
+        surf(
+          l + 0.19 * s,
+          l + 1.79 * s,
+          r + 0.19 * s,
+          r + 1.79 * s,
+          0.137,
+          stone,
+        );
+      }
       const far = (t: number) =>
         s > 0
           ? Math.max(10.16, 12.87 - centre(t))
           : Math.min(-9.85, -10.04 - centre(t));
       surf(l + 1.79 * s, far(u), r + 1.79 * s, far(v), 0.137, stone);
-      surf(
-        l + 1.72 * s,
-        l + 1.79 * s,
-        r + 1.72 * s,
-        r + 1.79 * s,
-        0.15,
-        0x756e66,
-      );
+      if (!ramp)
+        surf(
+          l + 1.72 * s,
+          l + 1.79 * s,
+          r + 1.72 * s,
+          r + 1.79 * s,
+          0.15,
+          0x756e66,
+        );
       if (s < 0 && u > 42 && v < 110)
         surf(far(u), -14.56, far(v), -14.56, 0.126, 0xb3ada1, 1);
       if (Math.round(u) % 21 === 4) {
@@ -148,6 +196,7 @@ export function fondosStreet(
       member(props, S(7.18), S(7.89, 1.51), 0.089, 0.089, metal);
       member(props, S(7.89, 1.51), S(7.89, 2.38), 0.34, 0.16, metal);
       member(props, S(7.81, 1.61), S(7.81, 2.31), 0.288, 0.057, 0xffedb5);
+      props.lamps.push(S(7.74, 1.96));
       if (quality) member(props, S(6.6), S(7.65, 1.03), 0.05, 0.05, metal);
     }
   }
