@@ -44,6 +44,11 @@ void main(){
  radiance=mix(radiance,rim*dayLight,dens*.97);
  vec3 gold=mix(vec3(1.,.903,.756),vec3(1.,.425,.164),dusk);
  radiance+=gold*dayLight*clear*(.27*dusk*pow(sun,4.)*exp(-v*6.)+above*(1.-dens)*(.36*pow(sun,12.)+.69*pow(sun,540.)+4.*smoothstep(.99989,.99998,sun)));
+ // At civil twilight the high cloud layer still catches direct light
+ // while the road and the lower cloud bank have already fallen into shade.
+ float twilight=smoothstep(-.109,-.026,lightDir.y)*(1.-smoothstep(.0,.11,lightDir.y));
+ vec3 band=mix(vec3(.085,.075,.142),vec3(.69,.157,.041),pow(sun,2.1));
+ radiance+=twilight*clear*band*(.57*exp(-v*5.2)+.32*crest*dens+cirrus*.2);
  // Warm urban skyglow concentrated near the horizon and reflected
  // in the lower cloud layer. The clear zenith keeps its cooler tint.
  float night=1.-smoothstep(.017,.16,dayLight);

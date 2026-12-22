@@ -1,3 +1,4 @@
+import { Shelter, shelterTiles } from "../core/shelter.ts";
 import { loadRelief } from "./load-relief.mjs";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -18,4 +19,12 @@ const layer = (k) =>
 net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
 net.relief = loadRelief();
 net.profileStructures();
+export function loadShelter() {
+  return (net.shelter ??= new Shelter(
+    net,
+    shelterTiles.map((k) =>
+      JSON.parse(new TextDecoder().decode(binary("tiles/" + k))),
+    ),
+  ));
+}
 export { net, meta };

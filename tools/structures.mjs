@@ -27,6 +27,7 @@ try {
   );
   await page.goto(url);
   const low = process.argv.includes("--low");
+  const farinos = process.argv.includes("--farinos");
   const mall = process.argv.includes("--mall");
   const wind = process.argv.includes("--wind") ? 3 : 0;
   const dusk = process.argv.includes("--dusk");
@@ -55,6 +56,7 @@ try {
       const { settings } = await import("/apps/web/state.ts");
       const net = await load();
       await net.loadSurface();
+      if (wind) await net.loadShelter();
       const view = new View(
         net,
         high
@@ -78,6 +80,7 @@ try {
       low,
       wind,
       high:
+        farinos ||
         mall ||
         night ||
         alferez ||
@@ -95,55 +98,72 @@ try {
       rain,
     },
   );
-  const special = mall
+  const special = farinos
     ? [
-        [19416, 0.5, 0.56, 0.11],
-        [19416, 0.93, 1.02, 0.37],
-        [19417, 0.25, 1.2, 0.36],
-        [19417, 0.07, 0.87, 0.19],
-        [19417, 0.34, 0.95, 0.14],
-        [19417, 0.65, 0.59, 0.19],
-        [19417, 0.83, 0.03, 0, 0, "cabin"],
-        [19417, 0.57, 0, 0, 24],
-        [19422, 0.12, -0.59, 0.08],
-        [19422, 0.64, -0.91, 0.17],
-        [230985, 0.15, 0.61, 0.09],
-        [230985, 0.58, 0.68, 0.18],
-        [79976, 0.17, -0.87, 0.14],
-        [230985, 0.33, 0, 0, 25],
-        [165293, 0.5],
-        [19416, 0.7, 0, 0, 0, "exterior"],
+        [227774, 0.4, 0, 0, 26],
+        [227782, 0.3, 0, 0, 27],
+        [19417, 0.86, 0.06, 0.02],
+        [19418, 0.71, -0.25, 0.04],
+        [234400, 0.48, 0.0, 0, 0, "cabin"],
+        [234401, 0.43, -0.1, 0.09],
+        [79976, 0.8, 0, 0.03],
+        [79977, 0.6, -0.21, 0.08],
+        [-213487, 0.66, 0, 0.06],
+        [213485, 0.36, -0.31, 0.1],
+        [230280, 0.7, -0.31, 0.01],
+        [228588, 0.34, -0.6, 0.02],
+        [227781, 0.4, -0.54, 0.15],
+        [227775, 0.1, -0.28, 0.04, 0, "cabin"],
       ]
-    : dusk
+    : mall
       ? [
-          [20021, 0.15, 0.85, 0.16],
-          [20021, 0.63, 1.02, 0.15],
-          [20018, 0.03, 0.77, 0.1],
-          [20016, 0.57, 0.97, 0.06],
-          [56546, 0.72, 1.2, 0.09],
-          [56546, 0.23, 1.9, 0.13],
-          [56419, 0.3, 1.38, 0.15],
-          [20014, 0.15, 0.9, 0.03],
+          [19416, 0.5, 0.56, 0.11],
+          [19416, 0.93, 1.02, 0.37],
+          [19417, 0.25, 1.2, 0.36],
+          [19417, 0.07, 0.87, 0.19],
+          [19417, 0.34, 0.95, 0.14],
+          [19417, 0.65, 0.59, 0.19],
+          [19417, 0.83, 0.03, 0, 0, "cabin"],
+          [19417, 0.57, 0, 0, 24],
+          [19422, 0.12, -0.59, 0.08],
+          [19422, 0.64, -0.91, 0.17],
+          [230985, 0.15, 0.61, 0.09],
+          [230985, 0.58, 0.68, 0.18],
+          [79976, 0.17, -0.87, 0.14],
+          [230985, 0.33, 0, 0, 25],
+          [165293, 0.5],
+          [19416, 0.7, 0, 0, 0, "exterior"],
         ]
-      : night
+      : dusk
         ? [
-            [-20021, 0.86, 0, 0, 0, "off"],
-            [-20021, 0.86],
-            [-20021, 0.86, 0, 0, 0, "main"],
-            [-20021, 0.86, 0, 0, 0, "fog"],
-            [-20021, 0.76, 0.04, 0, 0, "cabin"],
-            [-20020, 0.3],
-            [-20019, 0.21, 0, 0, 0, "cabin"],
-            [20021, 0.12],
-            [20021, 0.35, 0.1, 0.04, 0, "exterior"],
-            [20016, 0.62],
-            [20018, 0.28],
-            [56546, 0.45],
-            [56556, 0.52],
-            [56419, 0.55],
-            [56746, 0.22],
+            [20021, 0.15, 0.85, 0.16],
+            [20021, 0.63, 1.02, 0.15],
+            [20018, 0.03, 0.77, 0.1],
+            [20016, 0.57, 0.97, 0.06],
+            [56546, 0.72, 1.2, 0.09],
+            [56546, 0.23, 1.9, 0.13],
+            [56419, 0.3, 1.38, 0.15],
+            [20014, 0.15, 0.9, 0.03],
           ]
-        : undefined;
+        : night
+          ? [
+              [-20021, 0.86, 0, 0, 0, "off"],
+              [-20021, 0.86],
+              [-20021, 0.86, 0, 0, 0, "main"],
+              [-20021, 0.86, 0, 0, 0, "fog"],
+              [-20021, 0.76, 0.04, 0, 0, "cabin"],
+              [-20020, 0.3],
+              [-20019, 0.21, 0, 0, 0, "cabin"],
+              [20021, 0.12],
+              [20021, 0.35, 0.1, 0.04, 0, "exterior"],
+              [20016, 0.62],
+              [20018, 0.28],
+              [56546, 0.45],
+              [56556, 0.52],
+              [56419, 0.55],
+              [56746, 0.22],
+            ]
+          : undefined;
   const standard = alferez
     ? [
         [56418, 0.72],
@@ -354,15 +374,17 @@ try {
       ) => {
         const c = vehicle(0, net.point(edge, t, true));
         const actors = [];
-        if (inspection >= 20 && inspection < 24) {
+        if ((inspection >= 20 && inspection < 24) || inspection >= 26) {
           const feria =
-            inspection >= 22
-              ? (await import("/core/alferez.ts")).alferez
-              : (await import("/core/feria.ts")).feria;
+            inspection >= 26
+              ? (await import("/core/farinos.ts")).farinos
+              : inspection >= 22
+                ? (await import("/core/alferez.ts")).alferez
+                : (await import("/core/feria.ts")).feria;
           const { Traffic } = await import("/core/traffic.ts");
           const traffic = new Traffic(net, 3, 5);
           const observer = { ...feria, yaw: 0 };
-          for (let n = 0; n < 1060; n++) {
+          for (let n = 0; n < (inspection >= 26 ? 1770 : 1060); n++) {
             if (n % 30 === 0) traffic.populate(observer);
             traffic.tick(1 / 30, n / 30, observer, 0);
           }
@@ -402,12 +424,25 @@ try {
           view.render(
             c,
             actors,
-            1 + frame * 0.1,
+            (inspection >= 26 ? 59 : 1) + frame * 0.1,
             beam ? beam !== "off" : net.way(edge)[8] < 0,
           );
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection >= 24) {
+        if (inspection >= 26) {
+          const { farinos } = await import("/core/farinos.ts");
+          const x = farinos.x - c.x,
+            z = farinos.z - c.z,
+            top = inspection === 26;
+          view.cam.position.set(
+            x + (top ? 0 : 47),
+            top ? 105 : 32,
+            z + (top ? 0.01 : 38),
+          );
+          view.cam.lookAt(x, 0, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection >= 24) {
           const north = inspection === 24;
           const x = (north ? 45224 : 45105) - c.x,
             z = (north ? 11901 : 12125) - c.z;
@@ -417,9 +452,11 @@ try {
           view.renderer.render(view.scene, view.cam);
         } else if (inspection >= 20) {
           const feria =
-            inspection >= 22
-              ? (await import("/core/alferez.ts")).alferez
-              : (await import("/core/feria.ts")).feria;
+            inspection >= 26
+              ? (await import("/core/farinos.ts")).farinos
+              : inspection >= 22
+                ? (await import("/core/alferez.ts")).alferez
+                : (await import("/core/feria.ts")).feria;
           const x = feria.x - c.x,
             z = feria.z - c.z,
             top = inspection === 20 || inspection === 22;
@@ -651,6 +688,10 @@ try {
       if (Math.abs(edge) === 125047) assert.equal(data.trunks, 3);
       else if (edge === 165293) assert.equal(data.trunks, 0);
       else assert.ok(data.trunks > 12);
+    }
+    if (farinos) {
+      assert.equal(data.blocked, false);
+      assert.ok(data.signals >= 7);
     }
     if (feria || alferez) {
       assert.equal(data.blocked, false);

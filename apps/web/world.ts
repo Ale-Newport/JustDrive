@@ -1,3 +1,11 @@
+import {
+  farinos,
+  farinosClip,
+  farinosBars,
+  farinosZebras,
+  signalMount,
+} from "../../core/farinos.ts";
+import { buildFarinos, farinosLights, farinosMaterial } from "./farinos.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
@@ -301,6 +309,7 @@ export class Batch {
      ${boulevardMaterial}
      ${avenueShader}
      ${feriaShader}
+     ${farinosMaterial}
      ${alferezShader}
      vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
      vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
@@ -417,6 +426,7 @@ export class Batch {
         ${glazed ? (landmark ? shopWindow : windowLight) : ""}
         ${avenueLights}
         ${feriaLights}
+        ${farinosLights}
         ${alferezLights}
         #if NUM_HEMI_LIGHTS > 0
          if(distance(vColor.rgb,vec3(1.,.863,.638))<.006){
@@ -1189,6 +1199,14 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality > 0,
       );
+    if (inside(farinos.x, farinos.z))
+      buildFarinos(
+        b,
+        props,
+        net,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality > 0,
+      );
     if (inside(feria.x, feria.z))
       buildFeria(
         b,
@@ -1299,6 +1317,7 @@ export class World {
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
+          !farinosClip(r[0], { x, z }) &&
           !feriaClip(r[0], { x, z }) &&
           !alferezClip(r[0], { x, z }) &&
           !inJunction(r[0], { x, z })
@@ -1315,7 +1334,8 @@ export class World {
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
-        if (shoppingRoad(r[0], midPoint)) continue;
+        if (farinosClip(r[0], midPoint) || shoppingRoad(r[0], midPoint))
+          continue;
         if (feriaClip(r[0], midPoint) || alferezClip(r[0], midPoint)) continue;
         const survey = nearbySignal(r[0], midPoint);
         const uSurvey =
@@ -1699,6 +1719,7 @@ export class World {
             !crossingAt(control[1]) &&
             !feriaZebras.has(control[1]) &&
             !alferezZebras.has(control[1]) &&
+            !farinosZebras.has(control[1]) &&
             !mallZebras.has(control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
@@ -1731,26 +1752,29 @@ export class World {
           const lane =
             avenue && site ? crossSection(avenue, mounting - d) : undefined;
           const slip = site === slipSignal;
+          const local = signalMount(control[1], signed, net.node(control[0]));
           const arm = signalHead(
             group,
-            f(
-              mounting,
-              lane
-                ? lane.right + 0.48
-                : slip
-                  ? 4.65
-                  : control[1] === 1868115706
-                    ? 4.82
-                    : post,
-            ),
-            yaw + (signed < 0 ? Math.PI : 0),
+            local
+              ? [local.x, H(local.x, local.z), local.z]
+              : f(
+                  mounting,
+                  lane
+                    ? lane.right + 0.48
+                    : slip
+                      ? 4.65
+                      : control[1] === 1868115706
+                        ? 4.82
+                        : post,
+                ),
+            local?.yaw ?? yaw + (signed < 0 ? Math.PI : 0),
             crossing,
-            crossing && r[4]
+            crossing && r[4] && !local
               ? f(mounting, lane ? lane.left - 0.48 : slip ? -2.96 : -post)
               : undefined,
           );
           this.signals.set(signed, arm);
-          if (!site)
+          if (!site && !farinosBars.has(control[1]))
             panel(
               signD - 0.64 * sg,
               signD - 0.31 * sg,
@@ -1888,7 +1912,11 @@ export class World {
         alferezZebras.has(this.net.controls.get(n)?.[1] ?? 0)
       )
         continue;
-      if (distance(this.net.node(n), p) > 125) continue;
+      if (
+        this.net.controls.get(n)?.[1] === 352930539 ||
+        distance(this.net.node(n), p) > 125
+      )
+        continue;
       const pos = walker(
         this.net,
         i,

@@ -96,6 +96,9 @@ export function skylineGeometry(
 
 export class Skyline {
   private material: T.ShaderMaterial;
+  setDaylight(day: number) {
+    this.material.uniforms.day.value = day;
+  }
   private active = new Map<string, T.Mesh>();
   private requested = new Set<string>();
   private wanted = new Set<string>();

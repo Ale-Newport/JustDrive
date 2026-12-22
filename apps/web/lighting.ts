@@ -156,6 +156,9 @@ export class Lighting {
   private size = new T.Vector2();
   private visibility: T.ShaderMaterial;
   private finish: T.ShaderMaterial;
+  get bloom() {
+    return !!this.halo;
+  }
   private halo?: {
     a: T.WebGLRenderTarget;
     b: T.WebGLRenderTarget;

@@ -1,3 +1,4 @@
+import { localFarinos, farinosSegments } from "./farinos.ts";
 import { boulevard, kerbWidth } from "./mall.ts";
 import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
 import { feria, kerbSegments } from "./feria.ts";
@@ -562,6 +563,9 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
   return hit;
 }
 
+export function farinosCurb(c: Vehicle) {
+  if (localFarinos(c)) return polylineCurb(c, farinosSegments);
+}
 export function feriaCurb(c: Vehicle): Contact | undefined {
   if (Math.abs(c.x - feria.x) > 50 || c.z - feria.z > 52 || c.z - feria.z < -94)
     return;

@@ -1,11 +1,11 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-import { net } from "./load-network.mjs";
+import { net, loadShelter } from "./load-network.mjs";
 import { clamp } from "../core/network.ts";
 import { vehicle, step, advance, cars } from "../core/vehicle.ts";
 import { WindLesson, windSite, success } from "../core/wind-lesson.ts";
-import { windAt } from "../core/wind.ts";
+const shelter = loadShelter();
 // Record pedals and steering offline against the production terrain. The
 // browser receives only Gamepad API readings.
 function recording() {
@@ -20,7 +20,7 @@ function recording() {
     const t = n * step;
     l.drive(c, u, t);
     if (n % 12 === 1) i = net.nearest(c, 35, false, i).edge;
-    const wind = windAt(3, 42, t, c);
+    const wind = shelter.wind(3, 42, t, c, i);
     const brake = u.hand ? 0.42 : u.brake;
     const request = [u.gas, brake, u.steer];
     const prev = inputs.at(-1) ?? [0, 0, 0];

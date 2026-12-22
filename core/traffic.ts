@@ -1,3 +1,5 @@
+import { farinosGap, farinosLink } from "./farinos-lanes.ts";
+import { farinos, farinosRing, farinosWalk, acrossFarinos } from "./farinos.ts";
 import {
   alferezArm,
   alferezLane,
@@ -98,6 +100,8 @@ export function controlled(c: Control | undefined) {
 }
 function signalAxis(net: Network, i: number) {
   const node = net.to(i);
+  const walk = farinosWalk(net.controls.get(node)?.[1]);
+  if (walk) return walk.yaw;
   // One reference orientation per pedestrian crossing, even on a bend.
   const ref =
     (net.controls.get(node)?.[2] === "crossing" && net.head[node]) || i;
@@ -130,6 +134,12 @@ function passage(net: Network, i: number, time: number) {
   if (s) return progress(s, time);
   const t = stage(time, signalAxis(net, i));
   const duration = Math.min(21, (width(net.way(i)) + 3) / 1.35);
+  const walk = farinosWalk(net.controls.get(id)?.[1]);
+  if (walk) {
+    const dt = t - 30,
+      span = (walk.count + 2.4) / 1.35;
+    return dt >= 0 && dt < span ? dt / span : null;
+  }
   const start = 29 + (id % 4);
   return t >= start && t < start + duration ? (t - start) / duration : null;
 }
@@ -194,6 +204,7 @@ export class Traffic {
         continue;
       const pos = approachLane(net, i, t);
       if (
+        distance(pos, farinos) < 52 ||
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
         inJunction(net.way(i)[0], pos, 36) ||
@@ -244,9 +255,18 @@ export class Traffic {
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
-        d = (a.lane?.edges[a.lane.index].length ?? net.len(i)) * (1 - a.t),
+        link = farinosLink(net, i),
+        d =
+          (a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i)) *
+          (1 - a.t),
         control = applies(net, i),
-        options = net.choices(i).filter((j) => net.way(j)[0] !== sharedWay);
+        options = net.choices(i).filter(
+          (j) =>
+            net.way(j)[0] !== sharedWay &&
+            // The two flares share the eastern crossing node. A U-turn here
+            // cuts across the hatched nose and the approaching traffic.
+            !(r[0] === 38062339 && net.way(j)[0] === 824199619),
+        );
       if (a.lane) a.next = a.lane.edges[a.lane.index].next ?? 0;
       if (!a.next && options.length) {
         // A near reversal from a through lane into a parallel access
@@ -308,6 +328,12 @@ export class Traffic {
           target,
           Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3.5)),
         );
+      if (link) target = Math.min(target, 4.1);
+      else if (a.next && farinosLink(net, a.next))
+        target = Math.min(
+          target,
+          Math.sqrt(4.1 ** 2 + 4 * Math.max(0, d - 3.5)),
+        );
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
       if (a.lane) {
@@ -367,7 +393,7 @@ export class Traffic {
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
         const ahead = applies(net, a.next),
-          distance = d + net.len(a.next);
+          distance = d + (farinosLink(net, a.next)?.length ?? net.len(a.next));
         const crossing = ahead?.[2] === "crossing";
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
@@ -518,6 +544,17 @@ export class Traffic {
           dz = b.z - a.z,
           along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
           across = dz * Math.cos(a.yaw) - dx * Math.sin(a.yaw);
+        // Leave the entire pedestrian crossing free if there is less
+        // than one vehicle plus a safe following gap on its far side.
+        if (
+          farinosWalk(control?.[1]) &&
+          d > 4 &&
+          along > d - 1 &&
+          along < d + 11.5 &&
+          Math.abs(across) < 3.05 &&
+          Math.cos(a.yaw - b.yaw) > 0.42
+        )
+          gap = Math.min(gap, d - 3.1);
         // Measure the spacing through a bend along the island, where
         // the bumper ahead is already outside the straight lane cone.
         if (
@@ -533,6 +570,13 @@ export class Traffic {
           if (delta > 0 && delta < 1.46)
             gap = Math.min(gap, 9.78 * delta - 2.95);
         }
+        if (
+          (link || farinosRing.has(r[0])) &&
+          "edge" in b &&
+          "t" in b &&
+          "v" in b
+        )
+          gap = Math.min(gap, farinosGap(net, a, b as Agent, along, across));
         if (straight) {
           // Project spacing onto the road even when a car is steering
           // across the dividing stripe. The car still occupies its old lane.
@@ -569,6 +613,7 @@ export class Traffic {
           // Once a nose has crossed the merge line, stopping in the
           // circulating lane can block both drivers indefinitely. Continue
           // checking the leader, but finish the committed manoeuvre.
+          (!link || b === player) &&
           (!a.lane || d > 4.5) &&
           d < 26 &&
           approachingEntry(
@@ -594,7 +639,8 @@ export class Traffic {
       target = Math.min(target, Math.sqrt(Math.max(0, 5 * (gap - 3.1))));
       a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
       a.v += clamp(target - a.v, -5 * dt, 1.9 * dt);
-      const length = a.lane?.edges[a.lane.index].length ?? net.len(i);
+      const length =
+        a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i);
       a.t += (a.v * dt) / length;
       if (a.t >= 1) {
         if (!options.length) {
@@ -610,7 +656,10 @@ export class Traffic {
         a.next = 0;
         a.t = Math.min(
           0.99,
-          overrun / (a.lane?.edges[a.lane.index].length ?? net.len(a.edge)),
+          overrun /
+            (a.lane?.edges[a.lane.index].length ??
+              farinosLink(net, a.edge)?.length ??
+              net.len(a.edge)),
         );
         a.wait = 0;
         a.done = false;
@@ -618,6 +667,7 @@ export class Traffic {
       const next = a.passing
         ? passPose(a.passing, a.t * streetLength)
         : (a.lane?.edges[a.lane.index].position(a.t) ??
+          farinosLink(net, a.edge)?.position(a.t) ??
           approachLane(net, a.edge, a.t));
       if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
         const d = local(next, albahaca).along;
@@ -653,6 +703,7 @@ export function walker(net: Network, i: number, t: number) {
     k =
       (u - 0.5) * ((platform ? platform.halfWidth * 2 : width(net.way(i))) + 3);
   return (
+    acrossFarinos(net.controls.get(net.to(i))?.[1], u) ??
     acrossAlferez(net.controls.get(net.to(i))?.[1], a, u) ??
     acrossFeria(net.controls.get(net.to(i))?.[1], a, u) ??
     onStripes(a, net.way(i)[0], u) ?? {

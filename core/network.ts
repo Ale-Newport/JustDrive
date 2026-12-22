@@ -1,3 +1,10 @@
+import { Shelter, shelterTiles } from "./shelter.ts";
+import {
+  farinosPaint,
+  farinosRing,
+  circlePosition,
+  localFarinos,
+} from "./farinos.ts";
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
@@ -181,6 +188,23 @@ export class Network {
   private formation?: Formation;
   layerVersion = "";
   decks = new Map<number, [number, number]>();
+  shelter?: Shelter;
+  async loadShelter() {
+    if (this.shelter) return;
+    const tiles = await Promise.all(
+      shelterTiles
+        .filter((key) => this.meta.files["tiles/" + key + ".gz"])
+        .map(
+          async (key) =>
+            JSON.parse(
+              new TextDecoder().decode(
+                await read("tiles/" + key + ".gz", this.meta),
+              ),
+            ) as number[][],
+        ),
+    );
+    this.shelter = new Shelter(this, tiles);
+  }
   async loadSurface() {
     if (this.heights && this.palmas) return;
     const district = JSON.parse(
@@ -297,12 +321,14 @@ export class Network {
     const circle = way && nearFeria(way[0], p);
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
+    const rotunda = localFarinos(p);
     const shopping = way && boulevard(way[0], p, 6);
     const felo = way && avenue(way[0]);
     const lights = way && nearbySignal(way[0], p);
     const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
     const patches: Patch[] | undefined =
       shopping ||
+      rotunda ||
       felo ||
       hoya ||
       lights ||
@@ -321,6 +347,7 @@ export class Network {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
+          (rotunda && farinosPaint(point)) ||
           (shopping && mallPaint(shopping, point)) ||
           (felo && avenueMark(felo, point)) ||
           (lights && signalPaint(lights, point)) ||
@@ -432,6 +459,7 @@ export class Network {
   point(i: number, t = 0.5, lane = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && i > 0 && farinosRing.has(r[0])) return circlePosition(a, b, t);
     const track = lane && i > 0 && avenueEdge(r[0], a);
     if (track)
       return avenuePose(

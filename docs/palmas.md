@@ -267,7 +267,7 @@ El segundo edificio conserva la altura base de 18 m y añade los cuerpos de 20 m
 
 ### Ocho pasos en Pintor Felo Monzón
 
-Se estudian las calzadas a ambos lados de la mediana en dos tramos de unos 195 y 136 m. La suma de los cuatro ejes es de 662,3 m. La glorieta intermedia conserva el modelo general. Las [peticiones de ortofoto y sus huellas](../geo/north.json) fijan una ventana de 480 × 580 m a 20 cm por píxel en EPSG:4083. Se comparan PNOA de máxima actualidad y PNOA 2021 del [IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Se estudian las calzadas a ambos lados de la mediana en dos tramos de unos 195 y 136 m. La suma de los cuatro ejes es de 662,3 m. La [glorieta intermedia](#rotonda-doctor-manuel-paradas-fariñós) tiene un modelo propio. Las [peticiones de ortofoto y sus huellas](../geo/north.json) fijan una ventana de 480 × 580 m a 20 cm por píxel en EPSG:4083. Se comparan PNOA de máxima actualidad y PNOA 2021 del [IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Nodos OSM según el sentido de marcha | Calzada | Franjas | Largo estimado por franja | Fuente elegida en cada paso |
 |---|---|---|---|---|
@@ -277,6 +277,23 @@ Se estudian las calzadas a ambos lados de la mediana en dos tramos de unos 195 y
 | 4275734737 y 1942791751 | Sur del cruce, hacia el parque | 9 y 10 | 4,0 y 4,1 m | 2021 y 2021 |
 
 Se conserva el perfil con más picos de pintura de separación regular a menos de un metro del nodo. A igualdad se prefiere el vuelo de máxima actualidad. Se representa medio metro de pintura por metro de paso. El [contacto](../core/mall.ts) y la [escena](../apps/web/boulevard.ts) comparten el centro, orientación y número de franjas. La sombra o el desgaste pueden ocultar otras marcas. La sección de 9,86 m entre bordillos, los dos carriles de 3,2 m, las bandas laterales, las luminarias y las zonas de rebaje son estimaciones. Falta comprobar la situación actual en calle.
+
+## Rotonda Doctor Manuel Paradas Fariñós
+
+![Planta de la rotonda y los cuatro accesos en el simulador](media/farinos-planta.jpg)
+
+La [extracción de la glorieta](../geo/farinos.py) contrasta las ocho vías del anillo de dos carriles, entre ellas [31538821](https://www.openstreetmap.org/way/31538821) y [1325863146](https://www.openstreetmap.org/way/1325863146), con el extracto de OpenStreetMap fijado para el proyecto. El anillo enlaza las cuatro calzadas modeladas de Pintor Felo Monzón y ambos sentidos en cada lado de Hoya de la Gallina. Se mantienen los tres nodos semafóricos sobre el anillo y los pasos de peatones de las avenidas. Las fases son simuladas.
+
+En las [ortofotos del IGN](../geo/north.json) de máxima actualidad y de 2021 se usa la misma ventana de 188 × 148 m con píxeles de 20 cm. Se buscan máximos claros en torno al bordillo de la isleta sobre 720 radios. Un ajuste robusto limita el peso de los vehículos y de la vegetación. En la primera imagen 517 máximos quedaron a menos de 40 cm del círculo ajustado y en la segunda, 705. Los centros difieren unos 10 cm en estas dos imágenes. Esta diferencia mide repetibilidad interna y no determina la precisión en el terreno.
+
+| Elemento | Resultado aplicado | Alcance |
+|---|---|---|
+| Isleta | Centro aproximado E 455.249,1 y N 3.107.955,4 m en EPSG 4083. Radio 20,46 m | Media de los dos ajustes |
+| Línea discontinua | Radio 24,63 m, con centro propio unos 0,66 m al sureste del de la isleta | 179 muestras a menos de 40 cm en la toma de 2021. El reparto de los trazos es aproximado |
+| Paso occidental | 17 franjas de unos 4 m | Máxima actualidad. El paso continuo combina los nodos 1709963721 y 352930539 |
+| Paso oriental | 10 franjas de unos 3,9 m | Imagen de 2021. Nodo 447597840, con oclusión parcial en la otra toma |
+
+Los bordillos exteriores y cuatro cebreados se trazaron sobre la imagen. Se interpolaron las partes bajo el arbolado y se ajustaron las uniones con la red vial. La separación de las líneas y las dimensiones de aceras, refugios, zonas verdes, báculo central, luminarias y plaza oriental son interpretaciones. Las [marcas](../core/farinos.ts) alimentan el mapa, el dibujo 3D y el contacto de los neumáticos. Los bordillos de la isleta y los cuatro encuentros exteriores reaccionan al paso de las ruedas. Los refugios de la mediana son visuales. Los vehículos de tráfico siguen el carril exterior y los [ocho enlaces](../core/farinos-lanes.ts). Quedan por contrastar el carril interior, los movimientos permitidos, los giros y la posición actual de las líneas de detención.
 
 ## Datos y licencias
 
@@ -305,6 +322,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/feria.py
 .venv/bin/python geo/alferez.py
 .venv/bin/python geo/mall.py
+.venv/bin/python geo/farinos.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

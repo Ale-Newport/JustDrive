@@ -1,6 +1,6 @@
 import grid from "./sun-grid.json";
 import type { Point } from "./network.ts";
-// Fixed local civil time for each drive. Resolve the Canarian clock even
+// Resolve the departure in the Canarian time zone even
 // when the simulator is running on a machine outside Atlantic/Canary.
 const clock = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Atlantic/Canary",
@@ -65,12 +65,27 @@ export function sunlight(
   const summer = local(utc - 3600000);
   const timestamp =
     summer.date === date && summer.hour === localHour ? utc - 3600000 : utc;
+  return solarAt(timestamp, point);
+}
+
+// Advance on the UTC timeline. Re-resolving a local hour at every step
+// would jump backwards in autumn and lose an hour on the spring boundary.
+export const solarRates = [0, 1, 10, 60] as const;
+export function solarTimestamp(start: number, elapsed: number, mode: number) {
+  return start + Math.round(1000 * elapsed * (solarRates[mode] ?? 0));
+}
+export function solarAt(
+  timestamp: number,
+  point: Point = { x: 45837.8, z: 11273.2 },
+) {
   const resolved = local(timestamp),
-    utcHour = (timestamp - midnight) / 3600000;
-  const year = Number(date.slice(0, 4)),
+    utcHour = (timestamp % 86400000) / 3600000,
+    utc = new Date(timestamp),
+    minute = utc.getUTCMinutes();
+  const year = utc.getUTCFullYear(),
     begin = Date.UTC(year, 0, 1);
   // NOAA General Solar Position Calculations. Unit vector in the scene's
-  // east, up, south basis, rotated to the start's projected grid.
+  // east, up, south basis, rotated to the local projected grid.
   const { latitude, longitude: lon, east } = coordinates(point);
   const rad = Math.PI / 180,
     lat = latitude * rad;

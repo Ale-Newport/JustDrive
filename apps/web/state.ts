@@ -74,6 +74,7 @@ const defaults = {
   car: 0,
   hour: 12,
   solarDate: "",
+  solarRate: 1,
   minute: 0,
   weather: 0,
   wind: 0,

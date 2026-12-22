@@ -1,3 +1,4 @@
+import { farinos, farinosMarks } from "../../core/farinos.ts";
 import { alferez, alferezMarks } from "../../core/alferez.ts";
 import { feria, feriaMarks } from "../../core/feria.ts";
 import { centre, divider, island, markings } from "../../core/lazaro.ts";
@@ -80,6 +81,18 @@ export function district(net: Network) {
       }
     else if (origin && scale > 1.3) {
       ctx.save();
+      ctx.beginPath();
+      ctx.arc(farinos.x, farinos.z, farinos.kerb, 0, Math.PI * 2);
+      ctx.fillStyle = "#647d46";
+      ctx.fill();
+      ctx.strokeStyle = "#fcf5dd";
+      for (const { a, b, width } of farinosMarks) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
       ctx.translate(alferez.x, alferez.z);
       ctx.strokeStyle = "#fcf5dd";
       for (const { a, b, width } of alferezMarks) {

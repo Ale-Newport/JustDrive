@@ -132,6 +132,21 @@ export const venues = [
     z: 11906,
     road: { x: 45284.09, z: 11985.31 },
   },
+  {
+    name: "Rotonda Doctor Manuel Paradas Fariñós · Siete Palmas",
+    way: 1415458139,
+    x: 45249.1,
+    z: 12044.55,
+    road: { x: 45173.1, z: 12014.33 },
+  },
+  {
+    name: "Hoya de la Gallina · Hacia los centros comerciales",
+    way: 824199620,
+    x: 45288.34,
+    z: 12070.35,
+    road: { x: 45318.1, z: 12090.56 },
+    reverse: true,
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

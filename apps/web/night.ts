@@ -29,6 +29,9 @@ export class NightStreet {
       scene.add(light, light.target);
     }
   }
+  setAltitude(altitude: number) {
+    this.dusk = 1 - T.MathUtils.smoothstep(altitude, -3, 5);
+  }
   update(world: World, origin: T.Vector3, actors: Participant[]) {
     const nearby: { d: number; p: V }[] = [];
     for (const sector of world.lamps.values()) {
@@ -83,6 +86,10 @@ export class NightStreet {
     }
   }
   dispose() {
-    for (const light of [...this.street, ...this.cars]) light.dispose();
+    for (const light of [...this.street, ...this.cars]) {
+      light.target.removeFromParent();
+      light.removeFromParent();
+      light.dispose();
+    }
   }
 }

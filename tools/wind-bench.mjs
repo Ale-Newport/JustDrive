@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { advance, vehicle, cars, step } from "../core/vehicle.ts";
-import { windAt } from "../core/wind.ts";
+
 import { windSite, WindLesson } from "../core/wind-lesson.ts";
-import { net } from "./load-network.mjs";
+import { net, loadShelter } from "./load-network.mjs";
 
 const neutral = { gas: 0, brake: 0, clutch: 1, hand: false, steer: 0 };
 // Straight level road, coasting in neutral. Report after 2 seconds
@@ -52,7 +52,8 @@ console.table(
     ),
   ),
 );
-const start = windSite(net);
+const start = windSite(net),
+  shelter = loadShelter();
 assert.ok(start);
 for (const mode of [3, 4])
   for (const wet of [false, true])
@@ -64,7 +65,7 @@ for (const mode of [3, 4])
         const t = i * step;
         l.drive(c, u, t);
         if (!correct) u.steer = 0;
-        const w = windAt(mode, 42, t, c);
+        const w = shelter.wind(mode, 42, t, c, start.edge);
         advance(
           c,
           u,

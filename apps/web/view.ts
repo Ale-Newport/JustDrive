@@ -1,5 +1,10 @@
 import { NightStreet } from "./night.ts";
-import { sunlight, timeLabel } from "../../core/daylight.ts";
+import {
+  solarAt,
+  solarTimestamp,
+  sunlight,
+  timeLabel,
+} from "../../core/daylight.ts";
 import { Headlights } from "./headlights.ts";
 import { cluster, door, steering, leather, upholstery } from "./cockpit.ts";
 import { ReverseScreen } from "./reverse.ts";
@@ -84,9 +89,11 @@ export class View {
   lighting?: Lighting;
   reflections?: StreetReflections;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
-  readonly solar: ReturnType<typeof sunlight>;
+  private readonly departure: number;
+  private hemisphere = new T.HemisphereLight(0xe4efff, 0x9c8a78);
+  solar: ReturnType<typeof sunlight>;
   readonly headlights: Headlights;
-  readonly night?: NightStreet;
+  night?: NightStreet;
   private glare = 0;
   private reverseLamp = new T.SpotLight(0xf4f7ff, 0, 8, 1.02, 0.54, 1.62);
   private sway = new T.Vector2();
@@ -137,6 +144,7 @@ export class View {
       Math.min(window.devicePixelRatio, [0.75, 1, 1.55][s.quality]),
     );
     this.solar = sunlight(s.solarDate, s.hour, s.minute, start);
+    this.departure = this.solar.timestamp;
     if (Lighting.supported(gl, s.quality))
       this.lighting = new Lighting(s.quality, this.solar.altitude < 5);
     gl.shadowMap.enabled = s.quality > 0;
@@ -155,27 +163,9 @@ export class View {
     this.root.add(this.world.root);
     this.scene.environment = studio();
     this.headlights = new Headlights(this.scene, s.quality);
-    const { y: sunY } = this.solar;
-    this.glare =
-      [1, 0.18, 0.04, 0, 0.37][s.weather] *
-      T.MathUtils.smoothstep(sunY, -0.003, 0.028) *
-      (1 - T.MathUtils.smoothstep(sunY, 0.09, 0.43));
-    if (this.solar.altitude < 5)
-      this.night = new NightStreet(
-        this.scene,
-        s.quality,
-        this.solar.altitude,
-        this.headlights.pattern("dipped"),
-      );
-    const dayLight = clamp(sunY * 3 + 0.18, 0.015, 1),
-      evening = clamp(1 - Math.abs(sunY) * 4, 0, 1);
-    this.scene.environmentIntensity = 0.019 + 0.301 * dayLight;
-    const top = new T.Color(
-      [0x318ad2, 0x7291ae, 0x606f86, 0xaab3b8, 0xbca775][s.weather],
-    ).multiplyScalar(dayLight);
-    const bottom = new T.Color(s.weather === 4 ? 0xf9dcad : 0xd9ecf5)
-      .lerp(new T.Color(0xff9053), evening * 0.68)
-      .multiplyScalar(dayLight);
+    const top = new T.Color(),
+      bottom = new T.Color(),
+      dayLight = 1;
     this.scene.fog = new T.Fog(
       bottom,
       s.weather === 3 ? 4 : max * 0.29,
@@ -189,7 +179,7 @@ export class View {
         uniforms: {
           top: { value: top },
           bottom: { value: bottom },
-          solar: { value: this.light.position },
+          solar: { value: new T.Vector3() },
           dayLight: { value: dayLight },
           clockTime: { value: 0 },
           advection: {
@@ -226,24 +216,7 @@ export class View {
       this.root.add(this.horizon.mesh);
     }
     const sun = this.light;
-    sun.position.set(
-      this.solar.x * 55,
-      Math.max(8, sunY * 55),
-      this.solar.z * 55,
-    );
-    // Keep the horizon projection independent of the minimum shadow slope.
-    this.sky.material.uniforms.solar.value = sun.position
-      .clone()
-      .setY(sunY * 55);
-    sun.color.setHex(0xfff0de).lerp(new T.Color(0xff9d57), evening * 0.86);
-    sun.intensity =
-      dayLight *
-      clamp((sunY + 0.026) * 12, 0, 1) *
-      (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
-    sun.castShadow = sun.intensity > 0;
     sun.shadow.mapSize.setScalar(s.quality === 2 ? 3072 : 2048);
-    this.sunRight.crossVectors(sun.up, sun.position).normalize();
-    this.sunUp.crossVectors(sun.position, this.sunRight).normalize();
     sun.shadow.camera.near = 0.1;
     sun.shadow.camera.far = 140;
     sun.shadow.radius = 1.35;
@@ -252,11 +225,7 @@ export class View {
     this.scene.add(
       sun,
       sun.target,
-      new T.HemisphereLight(
-        0xe4efff,
-        0x9c8a78,
-        0.147 + dayLight * (s.weather === 0 ? 1.133 : 1.303),
-      ),
+      this.hemisphere,
       this.reverseLamp,
       this.reverseLamp.target,
     );
@@ -497,13 +466,73 @@ export class View {
 
     if (s.weather === 2) {
       this.glass = windscreen();
-      this.glass.material.uniforms.light.value = 0.15 + dayLight * 0.85;
       this.cabin.add(this.glass);
       this.rain = rainfall();
-      this.rain.material.uniforms.light.value = 0.17 + dayLight * 0.83;
       this.scene.add(this.rain);
     }
+    this.applySun();
     this.resize();
+  }
+
+  private applySun() {
+    const { s, solar, light: sun } = this,
+      { y, altitude } = solar;
+    const night = altitude < 5;
+    if (night && !this.night) {
+      this.night = new NightStreet(
+        this.scene,
+        s.quality,
+        altitude,
+        this.headlights.pattern("dipped"),
+      );
+    } else if (!night && this.night) {
+      this.night.dispose();
+      this.night = undefined;
+    }
+    this.night?.setAltitude(altitude);
+    // Reconfigure the bloom targets at twilight only. Keep daytime free of
+    // extra light sources, shadow samplers and blur passes.
+    if (this.lighting && this.lighting.bloom !== night) {
+      this.lighting.dispose();
+      this.lighting = new Lighting(s.quality, night);
+    }
+    this.glare =
+      [1, 0.18, 0.04, 0, 0.37][s.weather] *
+      T.MathUtils.smoothstep(y, -0.003, 0.028) *
+      (1 - T.MathUtils.smoothstep(y, 0.09, 0.43));
+    const dayLight = clamp(y * 3 + 0.18, 0.015, 1),
+      evening = clamp(1 - Math.abs(y) * 4, 0, 1);
+    const u = this.sky.material.uniforms;
+    u.dayLight.value = dayLight;
+    u.top.value
+      .setHex([0x318ad2, 0x7291ae, 0x606f86, 0xaab3b8, 0xbca775][s.weather])
+      .multiplyScalar(dayLight);
+    u.bottom.value
+      .setHex(s.weather === 4 ? 0xf9dcad : 0xd9ecf5)
+      .lerp(new T.Color(0xff9053), evening * 0.68)
+      .multiplyScalar(dayLight);
+    this.scene.fog!.color.copy(u.bottom.value);
+    this.scene.environmentIntensity = 0.019 + 0.301 * dayLight;
+    this.hemisphere.intensity =
+      0.147 + dayLight * (s.weather === 0 ? 1.133 : 1.303);
+    if (this.horizon) this.horizon.mesh.material.uniforms.day.value = dayLight;
+    this.world.skyline?.setDaylight(dayLight);
+    if (this.glass)
+      this.glass.material.uniforms.light.value = 0.15 + dayLight * 0.85;
+    if (this.rain)
+      this.rain.material.uniforms.light.value = 0.17 + dayLight * 0.83;
+    // The projected disc follows the horizon even when limiting very
+    // shallow shadow slopes to preserve resolution close to the car.
+    u.solar.value.set(solar.x * 55, y * 55, solar.z * 55);
+    sun.position.copy(u.solar.value).setY(Math.max(8, y * 55));
+    sun.color.setHex(0xfff0de).lerp(new T.Color(0xff9d57), evening * 0.86);
+    sun.intensity =
+      dayLight *
+      clamp((y + 0.026) * 12, 0, 1) *
+      (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
+    sun.castShadow = sun.intensity > 0;
+    this.sunRight.crossVectors(sun.up, sun.position).normalize();
+    this.sunUp.crossVectors(sun.position, this.sunRight).normalize();
   }
   instruments(car: Vehicle) {
     const c = this.panel.image.getContext("2d")!;
@@ -590,13 +619,20 @@ export class View {
     actors: Participant[],
     t: number,
     lights: boolean,
-    wind = windAt(
+    wind = this.world.net.shelter?.wind(
       this.s.wind,
       this.s.seed,
       t,
       car,
-      !!this.edge && this.world.net.way(this.edge)[8] < 0,
-    ),
+      this.edge,
+    ) ??
+      windAt(
+        this.s.wind,
+        this.s.seed,
+        t,
+        car,
+        !!this.edge && this.world.net.way(this.edge)[8] < 0,
+      ),
   ) {
     const { world, cam, root, model, s, mode, renderer } = this;
     const { x, z, yaw } = car,
@@ -604,6 +640,15 @@ export class View {
       h = world.net.roadHeight(car, this.edge),
       dx = Math.cos(yaw),
       dz = Math.sin(yaw);
+    const timestamp = solarTimestamp(this.departure, t, s.solarRate);
+    if (
+      Math.abs(timestamp - this.solar.timestamp) >= 500 ||
+      timestamp < this.solar.timestamp ||
+      Math.floor(timestamp / 60000) !== Math.floor(this.solar.timestamp / 60000)
+    ) {
+      this.solar = solarAt(timestamp, car);
+      this.applySun();
+    }
     const cell = Math.floor(x / 160) + "_" + Math.floor(z / 160);
     if (cell !== this.lastCell) {
       this.lastCell = cell;

@@ -1,5 +1,58 @@
 # Validación de JustDrive
 
+## Glorieta comercial, ciclo de luz y viento urbano
+
+El 22 de diciembre de 2026 se ejecutaron 159 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche de 594,70 kB, 150,31 kB con gzip. La regeneración desde los dos recortes PNOA y el extracto fijado de OpenStreetMap reprodujo el mismo SHA-256 de [farinos.json](../core/farinos.json).
+
+### Entradas y salidas de la glorieta de Siete Palmas
+
+Los [ensayos de la glorieta](../tests/farinos.test.ts) verifican la vuelta completa por 23 segmentos de ocho vías y la continuidad de entrada o salida por 19 segmentos. Se muestrearon los centros de carril en las 12 configuraciones sin contacto de rueda con los bordillos. También se ensayaron contactos provocados, las 27 franjas peatonales, la coincidencia entre semáforos y peatones y las dos salidas en sentidos opuestos por Hoya de la Gallina.
+
+Al ensayar las colas se observaron solapes al incorporarse desde el este, detrás de un coche que giraba y con peatones ante vehículos detenidos sobre el paso. Se adelantó la espera en el carril de acceso, se midió la separación por arco y se reservó espacio tras el paso. En [144 sesiones](../tools/farinos-traffic.mjs) de 90 segundos a 30 Hz con tres densidades, 1.215 turismos llegaron al anillo y se observaron 903 salidas antes del final de cada muestra. No hubo solapes entre vehículos dentro de 45 m, centros fuera de la calzada dentro de 39 m ni solapes con los peatones de los dos pasos transversales en el radio de 55 m. El observador permaneció sobre la isleta. El recuento no distingue las colas pendientes de los coches que aún circulaban al final.
+
+Se comprobaron en Chrome 14 vistas diurnas y las mismas 14 con lluvia nocturna. Se cargaron los nueve semáforos del entorno y las 28 posiciones de cámara con coche quedaron libres de obstáculos. Las vistas elevadas usan tráfico generado por el simulador.
+
+![Cabina en la rotonda comercial con lluvia y luces de cruce](media/farinos-noche.jpg)
+
+En Electron local en el M2 Max, el coche llegó a 37 km/h antes de frenar. A 1920 × 1080 con calidad alta y tráfico alto, ya detenido, se midieron 120,2 FPS en exterior y 120,0 en cabina durante seis segundos por cámara. El percentil 95 del intervalo entre cuadros fue de 10,2 y 10,3 ms. Son mediciones puntuales de desarrollo antes del último ajuste del alumbrado del mástil.
+
+### Transiciones en Hoya del Enamorado
+
+Se [muestrearon 15 instantes](../tools/twilight.mjs) en una misma escena y otros 15 con lluvia, avanzando el reloj a 60×. El recorrido de prueba mueve el observador en el tramo 20021 y salta entre instantes, con un turismo de frente. Pasó de las 16:30 del 21 de diciembre a las 09:15 del 22, con dos saltos hacia atrás al final. Se comprobaron los valores del cielo y horizonte, los focos de la calle, el halo, la luz de la lluvia y la recuperación del estado al volver al instante inicial. Se corrigió el recuento para excluir proyectores invisibles y se usó la intensidad del sol bajo lluvia al comparar día y noche.
+
+La [prueba del reloj](../tests/twilight.test.ts) incluye ambos cambios estacionales, el año bisiesto y la medianoche de fin de año. El [recorrido interactivo en Chrome](../tools/clock-drive.mjs) abre las dos salidas de la rotonda a las 17:54 del 21 de diciembre, recibe el aviso de poca luz y prueba el alumbrado, la aceleración y la frenada. El informe conserva la hora de partida, el factor 60× y las rachas del oeste. Se repite tras recargar el historial.
+
+### Viento en las calles y en los túneles
+
+El [modelo de abrigo](../core/shelter.ts) rasteriza a 2 m las huellas con altura o plantas disponibles en nueve sectores de 1 km. Intervinieron 6.471 contornos en la malla. Se combinan cinco líneas de muestreo hasta 96 m a barlovento según la dirección de la racha predominante, con interpolación entre celdas y transición a campo abierto en los límites. La atenuación máxima elegida es del 73 %. La aproximación omite turbulencia de esquinas, relieve, permeabilidad y canalización entre edificios.
+
+Se detectaron 394 conexiones entre segmentos cubiertos y abiertos en la red insular. Se siguieron los enlaces del grafo para reducir el viento gradualmente entre 12 m antes y 8 m después de la boca. Se comprobó el perfil en ambos sentidos en la unión de los segmentos 5081 y 65726. Hay que contrastar las bocas, especialmente en ramales cortos, e instrumentar el resto de túneles.
+
+En las doce configuraciones en punto muerto a 9 m/s en el tramo 20021, la deriva lateral al cabo de 1,5 s con viento del este fue menor que el 80 % del valor sin abrigo. El [ensayo de dirección](../tools/wind-bench.mjs) de semilla 42 completó 110 m con corrección en los cuatro casos. La racha transversal máxima en seco y mojado fue de 70,0 y 70,0 km/h desde el oeste y de 52,5 y 51,0 km/h desde el este. Sin corregir se abandonó el carril en los cuatro ensayos. En Chrome se repitieron la demostración y la práctica con lluvia, el informe y el fallo al superar los 30 km/h. Las cifras proceden de simulación.
+
+### Regresión y reproducción
+
+Se repitieron las [42 rutas municipales](recorridos.md) sin recolocaciones, las colas semafóricas, las frenadas ABS, los descensos, las visitas a 160 paradas y los ensayos de La Feria y Alférez. Los dos últimos observaron 1.313 y 678 salidas respectivamente, sin solapes entre vehículos en sus áreas de prueba.
+
+Con las fuentes locales descritas en [Las Palmas](palmas.md#datos-y-licencias) y el servidor de desarrollo para las pruebas de Chrome se usaron los siguientes comandos.
+
+```sh
+.venv/bin/python geo/farinos.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node --import tsx tools/farinos-traffic.mjs 144
+node --import tsx tools/wind-bench.mjs
+node tools/municipalities.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --farinos --wind --hour=16
+node tools/structures.mjs http://127.0.0.1:5173/ --farinos --wind --hour=22 --rain
+node tools/twilight.mjs http://127.0.0.1:5173/
+node tools/twilight.mjs http://127.0.0.1:5173/ --rain
+node tools/clock-drive.mjs http://127.0.0.1:5173/
+node --import tsx tools/wind.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --farinos --high
+```
+
 ## Rachas en Hoya y zona comercial de Siete Palmas
 
 El 22 de diciembre de 2026 pasaron 148 pruebas de Node, cuatro de Python y la compilación. Vite avisó del módulo de coche de 594,70 kB, 150,32 kB con gzip. La regeneración desde los datos fijados reprodujo los cuatro JSON de Alférez y Siete Palmas con el mismo SHA-256. Se repitieron los [42 recorridos municipales](recorridos.md) en calma, sin recolocaciones. Las distancias redondeadas sumaron 621,84 km por condición.

@@ -22,6 +22,16 @@ En **Academia → 6. Dirección** puedes ver la demostración o elegir **Prepara
 
 En conducción libre, abre el botón del clima y elige **Viento**. Puedes combinar calma, brisa del nordeste o rachas del nordeste, oeste y este con cualquiera de los cinco climas. Las letras indican de dónde viene el viento y la flecha junto al tiempo de sesión indica hacia dónde empuja respecto al coche. La velocidad se expresa en km/h. Para volver a la configuración inicial selecciona **Calma**. Las condiciones son simuladas y se guardan en el informe. Para volver a practicar con rachas desde la salida guiada, usa **Repetir sesión**.
 
+En Hoya y Siete Palmas las rachas varían con los edificios que tienes a barlovento. Compara los vientos del este y del oeste junto al parque con el mismo coche y la misma semilla. Al entrar en un túnel se reduce el empuje lateral. Al salir, aumenta de forma gradual. El modelo [estima el abrigo de las fachadas](pruebas.md#viento-en-las-calles-y-en-los-túneles).
+
+### Glorieta de Siete Palmas
+
+En **Punto de partida**, elige **Rotonda Doctor Manuel Paradas Fariñós · Siete Palmas** para acercarte desde el oeste por Hoya de la Gallina. Para llegar desde el lado contrario, elige **Hoya de la Gallina · Hacia los centros comerciales**. Las dos salidas conducen a la intersección con Pintor Felo Monzón.
+
+![La glorieta de Siete Palmas entre los dos centros](media/farinos.jpg)
+
+El paso de peatones del oeste atraviesa las dos calzadas. Los coches simulados dejan libre el paso cuando hay cola. También hay tres semáforos en el anillo. Las [fases y las trayectorias](palmas.md#rotonda-doctor-manuel-paradas-fariñós) sirven para practicar en el simulador y requieren comprobación en la calle.
+
 ### Centros comerciales de Siete Palmas
 
 En el selector de salida, **Centro Comercial Siete Palmas** te sitúa antes de la fachada curva. **El Corte Inglés · Siete Palmas** empieza después de la glorieta, junto a la galería. **Siete Palmas · Pintor Felo Monzón hacia el parque** recorre la calzada de regreso. Puedes girar la cámara arrastrando el ratón. Consulta [qué partes se han medido](palmas.md#zona-comercial-de-siete-palmas) antes de utilizar las referencias del simulador.
@@ -41,7 +51,9 @@ Los 30 km/h son el máximo de este ejercicio. Los márgenes y las fases del sem�
 
 ### Hora y fecha de salida
 
-Abre el reloj en la pantalla principal. Introduce la hora y el minuto de Canarias, con independencia del huso horario de tu equipo. Puedes fijar una fecha de 2000 a 2099 o dejar el campo vacío para usar el día actual de Canarias. **Amanecer** y **Atardecer** eligen un minuto con el sol a unos 1,5° sobre el horizonte teórico. Una ladera, un edificio o un árbol pueden ocultarlo. El sol permanece en la posición de salida durante la sesión. El informe conserva la fecha y hora resueltas.
+Abre el reloj en la pantalla principal. Introduce la hora y el minuto de Canarias, con independencia del huso horario de tu equipo. Puedes fijar una fecha de 2000 a 2099 o dejar el campo vacío para usar el día actual de Canarias. **Amanecer** y **Atardecer** eligen un minuto con el sol a unos 1,5° sobre el horizonte teórico. Una ladera, un edificio o un árbol pueden ocultarlo. El informe conserva la salida y el ritmo del reloj.
+
+**Paso del tiempo solar** permite dejar la hora fija, seguir el tiempo de la sesión o acelerarlo 10 o 60 veces. A **60×** cada segundo de conducción equivale a un minuto de luz solar. El coche, el tráfico, los semáforos y el cronómetro del ejercicio conservan su ritmo. Al pausar la sesión se detiene también el reloj solar. Para probarlo, sal en Hoya a las 17:54 del 21 de diciembre de 2026 con **60×**. Al aparecer el aviso de poca luz, pulsa **L**. Si vuelves a abrir un informe antiguo sin este ajuste se mantiene la hora fija.
 
 En conducción libre, el alumbrado de cruce comienza encendido con el sol a menos de 2° de altura. **L** cambia el estado de las luces. **U** conmuta las largas y **G** el antiniebla. Las luces de otros vehículos se activan según su entorno y siguen funcionando aunque apagues las tuyas. En calidad alta se simulan las sombras de tus dos faros. El halo luminoso y el deslumbramiento solar requieren calidad media o alta y compatibilidad gráfica.
 

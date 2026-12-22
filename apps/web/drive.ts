@@ -1,3 +1,5 @@
+import { timeLabel } from "../../core/daylight.ts";
+import { farinosPavement } from "../../core/farinos.ts";
 import { JunctionLesson, junctionSite } from "../../core/junction-lesson.ts";
 import { alferezPavement } from "../../core/alferez.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
@@ -13,6 +15,7 @@ import { signalSite, signalPlan, central } from "../../core/lights.ts";
 import {
   centralCurb,
   avenueCurb,
+  farinosCurb,
   feriaCurb,
   alferezCurb,
 } from "../../core/parking.ts";
@@ -150,6 +153,7 @@ export async function drive(
   incident?: Incident,
   type = "",
 ) {
+  if (s.wind) await net.loadShelter();
   const sim = $("sim"),
     demo =
       type === "windDemo" ||
@@ -743,6 +747,7 @@ export async function drive(
       lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
     const flare =
       localPavement(r[0], c) ||
+      farinosPavement(c) ||
       feriaPavement(r[0], c) ||
       alferezPavement(r[0], c) ||
       avenuePavement(r[0], c);
@@ -967,10 +972,13 @@ export async function drive(
     else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
       gear = c.gear;
-    const wind = windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
+    const wind =
+      net.shelter?.wind(s.wind, s.seed, t, c, edge) ??
+      windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough, wind);
     const way = net.way(edge)[0];
     const kerbHit =
+      farinosCurb(c) ??
       feriaCurb(c) ??
       alferezCurb(c) ??
       (way === central.way
@@ -1287,7 +1295,9 @@ export async function drive(
         -(view.mode === 0 ? 0.73 : 1.04) * look * look * (3 - 2 * look);
       view.look += clamp(target - view.look, -dt * 1.2, dt * 1.2);
     }
-    const wind = windAt(s.wind, s.seed, sceneTime, c, net.way(edge)[8] < 0);
+    const wind =
+      net.shelter?.wind(s.wind, s.seed, sceneTime, c, edge) ??
+      windAt(s.wind, s.seed, sceneTime, c, net.way(edge)[8] < 0);
     view.render(c, actors, sceneTime, lights, wind);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);
@@ -1344,6 +1354,10 @@ export async function drive(
     if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))
       engine.beep(860);
     $("status").textContent = [
+      s.solarRate ? timeLabel(view.solar) : "",
+      view.solar.dipped && !lights && !review && !demo
+        ? "Poca luz · Activa el cruce"
+        : "",
       flash && turn !== 1 ? "◀" : "",
       u.hand ? "FRENO" : "",
       !c.on ? "Motor parado · I para arrancar" : "",

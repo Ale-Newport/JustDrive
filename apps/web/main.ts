@@ -1,4 +1,10 @@
-import { validDate, sunlight, timeLabel, lowSun } from "../../core/daylight.ts";
+import {
+  solarRates,
+  validDate,
+  sunlight,
+  timeLabel,
+  lowSun,
+} from "../../core/daylight.ts";
 import { junctionSite } from "../../core/junction-lesson.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
 import { winds } from "../../core/wind.ts";
@@ -665,9 +671,15 @@ async function menu(key: string) {
         "Hora de salida",
         label("hour", "Hora de Canarias", undefined, 0, 23) +
           label("minute", "Minuto", undefined, 0, 59) +
+          label("solarRate", "Paso del tiempo solar", [
+            "Hora fija",
+            "Tiempo real",
+            "10×",
+            "60×",
+          ]) +
           '<label>Fecha<input id="solarDate" type="date" min="2000-01-01" max="2099-12-31" value="' +
           (validDate(s.solarDate) ? s.solarDate : "") +
-          '"></label><p>Deja la fecha vacía para usar el día actual en Canarias.</p><p id="sunInfo"></p>' +
+          '"></label><p>La fecha vacía usa el día actual en Canarias. La velocidad solo cambia el reloj y la luz.</p><p id="sunInfo"></p>' +
           btn("dawn", "Amanecer", "secondary") +
           btn("dusk", "Atardecer", "secondary") +
           btn("close", "Aplicar"),
@@ -1391,6 +1403,7 @@ async function menu(key: string) {
         hour: report.config.hour,
         minute: report.config.minute ?? 0,
         solarDate: report.config.solarDate ?? "",
+        solarRate: report.config.solarRate ?? 0,
         seed: report.config.seed,
         density: report.config.density,
         minutes: report.config.minutes,
@@ -1470,7 +1483,10 @@ function summary(r: Report) {
         ? " · " +
           r.config.solarDate.split("-").reverse().join("/") +
           " · " +
-          timeLabel({ ...r.config, minute: r.config.minute ?? 0 })
+          timeLabel({ ...r.config, minute: r.config.minute ?? 0 }) +
+          (r.config.solarRate
+            ? " · Reloj " + solarRates[r.config.solarRate] + "×"
+            : " · Hora fija")
         : "") +
       (winds[r.config.wind]?.speed ? " · " + winds[r.config.wind].title : "") +
       (r.steering
@@ -1843,6 +1859,7 @@ async function start(event = -1, type = "") {
               density: 0,
               hour: night ? 22 : bay ? s.hour : 13,
               minute: bay ? s.minute : 0,
+              solarRate: bay ? s.solarRate : 1,
               wind: steering ? 3 : 0,
               weather: bay ? s.weather : arena ? 2 : 0,
             }
