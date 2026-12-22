@@ -1,3 +1,4 @@
+import { boulevard, kerbWidth } from "./mall.ts";
 import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
 import { feria, kerbSegments } from "./feria.ts";
 import {
@@ -488,6 +489,15 @@ export function avenueParking(net: Network): Parked[] {
 // perimeter, including finite ends, before selecting the deepest wheel.
 const edges = [...avenuePlan.refuges.map((r) => [...r, r[0]]), splitEdge];
 export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
+  const section = boulevard(way, c, 3);
+  if (section)
+    return straightCurb(
+      c,
+      section,
+      (u) => kerbWidth(section, u),
+      4.6,
+      section.length - 4.6,
+    );
   const a = avenue(way);
   if (a)
     return straightCurb(

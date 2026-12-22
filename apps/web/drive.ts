@@ -88,6 +88,8 @@ import {
   type Frame,
 } from "./state.ts";
 import { View, cameras } from "./view.ts";
+import { windSite, WindLesson } from "../../core/wind-lesson.ts";
+import { relativeAir, windAt } from "../../core/wind.ts";
 import { Engine } from "./sound.ts";
 import {
   constrainCurb,
@@ -150,6 +152,7 @@ export async function drive(
 ) {
   const sim = $("sim"),
     demo =
+      type === "windDemo" ||
       type === "rainDemo" ||
       type === "busDemo" ||
       type === "brakingDemo" ||
@@ -241,7 +244,21 @@ export async function drive(
     avenue && avenue.edge === start.edge && Math.abs(start.t - avenue.t) < 0.001
       ? new RainLesson()
       : undefined;
-  const traffic = new Traffic(net, transit || rain ? 0 : s.density, s.seed);
+  const stretch =
+    !incident && s.mode === 2 && s.lesson === 5 && s.wind
+      ? windSite(net)
+      : undefined;
+  const steering =
+    stretch &&
+    start.edge === stretch.edge &&
+    Math.abs(start.t - stretch.t) < 0.001
+      ? new WindLesson()
+      : undefined;
+  const traffic = new Traffic(
+    net,
+    transit || rain || steering ? 0 : s.density,
+    s.seed,
+  );
   if (rain) traffic.cycles.lesson = rain;
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
@@ -322,6 +339,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (steering) report.steering = steering.attempt;
   if (rain) report.rain = rain.attempt;
   if (transit) report.transit = transit.attempt;
   if (braking) report.braking = braking.attempt;
@@ -373,6 +391,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.steering ||
     report.rain ||
     report.transit ||
     report.braking ||
@@ -402,7 +421,7 @@ export async function drive(
         .replace("rightTurn", "leftTurn")
         .replace("derecho", "izquierdo")
         .replace("↱", "↰");
-    if (rain || signals?.attempt.night)
+    if (rain || (steering && s.weather === 2) || signals?.attempt.night)
       pad.innerHTML =
         (manual
           ? '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button>'
@@ -906,7 +925,8 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "rainDemo" && rain) {
+    if (type === "windDemo" && steering) steering.drive(c, u, t);
+    else if (type === "rainDemo" && rain) {
       lights = t > 0.52;
       wiper = t > 1.17;
       rain.drive(c, u, t);
@@ -947,7 +967,8 @@ export async function drive(
     else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
       gear = c.gear;
-    advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
+    const wind = windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
+    advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough, wind);
     const way = net.way(edge)[0];
     const kerbHit =
       feriaCurb(c) ??
@@ -1052,6 +1073,10 @@ export async function drive(
             : parkingPrompt(parking, c, hold);
       }
     }
+    if (steering) {
+      steering.check(c, wind, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = steering.prompt();
+    }
     if (signals) {
       signals.check(c, t, contact || curb !== undefined, lights, high, fog);
       if (ticks % 12 === 1)
@@ -1091,26 +1116,29 @@ export async function drive(
     if (
       demo &&
       (t >
-        (signals
-          ? 36
-          : shift
-            ? 29
-            : rain
-              ? 33
-              : transit
-                ? 38
-                : braking
-                  ? 18
-                  : ring instanceof JunctionLesson
-                    ? 37
-                    : ring
-                      ? 31
-                      : hill
-                        ? 11
-                        : report.crossing
-                          ? 27
-                          : 16) ||
-        (!signals &&
+        (steering
+          ? 26
+          : signals
+            ? 36
+            : shift
+              ? 29
+              : rain
+                ? 33
+                : transit
+                  ? 38
+                  : braking
+                    ? 18
+                    : ring instanceof JunctionLesson
+                      ? 37
+                      : ring
+                        ? 31
+                        : hill
+                          ? 11
+                          : report.crossing
+                            ? 27
+                            : 16) ||
+        (!steering &&
+          !signals &&
           !shift &&
           !rain &&
           !transit &&
@@ -1259,7 +1287,8 @@ export async function drive(
         -(view.mode === 0 ? 0.73 : 1.04) * look * look * (3 - 2 * look);
       view.look += clamp(target - view.look, -dt * 1.2, dt * 1.2);
     }
-    view.render(c, actors, sceneTime, lights);
+    const wind = windAt(s.wind, s.seed, sceneTime, c, net.way(edge)[8] < 0);
+    view.render(c, actors, sceneTime, lights, wind);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);
 
@@ -1279,6 +1308,20 @@ export async function drive(
       " · " +
       (c.dist / 1000).toFixed(2) +
       " km";
+    if (wind.x || wind.z) {
+      const { along, across } = relativeAir(c, wind);
+      const arrow = "↑↗→↘↓↙←↖"[
+        (Math.round((Math.atan2(across + c.side, along + c.v) * 4) / Math.PI) +
+          8) %
+          8
+      ];
+      $("modeNow").textContent +=
+        " · " +
+        arrow +
+        " " +
+        Math.round(Math.hypot(wind.x, wind.z) * 3.6) +
+        " km/h";
+    }
     $("speed").textContent = Math.round(Math.abs(c.v) * 3.6) + "";
     $("gear").textContent = c.park
       ? "P"
@@ -1350,6 +1393,7 @@ export async function drive(
       view.mode === 1 || view.mode === 4,
       actors,
       view.scan,
+      wind,
     );
     minimap();
     lastFrame = now;

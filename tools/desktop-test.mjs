@@ -55,7 +55,8 @@ try {
   }
   const alferez = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
-  const avenue = process.argv.includes("--avenue");
+  const mall = process.argv.includes("--mall");
+  const avenue = mall || process.argv.includes("--avenue");
   const night = process.argv.includes("--night");
   const signals = night || process.argv.includes("--signals");
   const change = process.argv.includes("--change");
@@ -97,7 +98,15 @@ try {
     await page.locator('[data-go="trafficSet:3"]').click();
   } else if (avenue) {
     await page.click("#place");
-    await page.locator('[data-go="venue:11"]').click();
+    await page
+      .locator(mall ? '[data-go="venue:15"]' : '[data-go="venue:11"]')
+      .click();
+    if (mall)
+      for (const action of ["weather", "wind", "windSet:3"])
+        await page
+          .locator('[data-go="' + action + '"]:visible')
+          .first()
+          .click();
     assert.match(
       await page.locator("#street").innerText(),
       /Pintor Felo Monzón/,
@@ -111,6 +120,7 @@ try {
   }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
+  if (mall) assert.match(await page.locator("#modeNow").innerText(), /km\/h/);
   if (avenue)
     assert.match(
       await page.locator("#streetNow").innerText(),
@@ -198,23 +208,25 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (alferez
-            ? "alferez-"
-            : feria
-              ? "feria-"
-              : avenue
-                ? "avenue-"
-                : signals
-                  ? night
-                    ? "night-"
-                    : "signals-"
-                  : change
-                    ? "change-"
-                    : arena
-                      ? "arena-"
-                      : reverse
-                        ? "reverse-"
-                        : "") +
+          (mall
+            ? "mall-"
+            : alferez
+              ? "alferez-"
+              : feria
+                ? "feria-"
+                : avenue
+                  ? "avenue-"
+                  : signals
+                    ? night
+                      ? "night-"
+                      : "signals-"
+                    : change
+                      ? "change-"
+                      : arena
+                        ? "arena-"
+                        : reverse
+                          ? "reverse-"
+                          : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

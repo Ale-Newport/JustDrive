@@ -27,6 +27,8 @@ try {
   );
   await page.goto(url);
   const low = process.argv.includes("--low");
+  const mall = process.argv.includes("--mall");
+  const wind = process.argv.includes("--wind") ? 3 : 0;
   const dusk = process.argv.includes("--dusk");
   const night = process.argv.includes("--night") || dusk;
   const patios = process.argv.includes("--patios");
@@ -46,7 +48,7 @@ try {
   const surface = process.argv.includes("--surface");
   const rain = process.argv.includes("--rain");
   const setup = await page.evaluateHandle(
-    async ({ high, rain, hour, dusk, low }) => {
+    async ({ high, rain, hour, dusk, low, wind }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle } = await import("/core/vehicle.ts");
       const { View } = await import("/apps/web/view.ts");
@@ -61,6 +63,7 @@ try {
               hour: dusk ? 17 : hour,
               minute: dusk ? 43 : 0,
               solarDate: "2026-12-21",
+              wind,
               quality: low ? 0 : 2,
               weather: rain ? 2 : 0,
             }
@@ -73,7 +76,9 @@ try {
       hour,
       dusk,
       low,
+      wind,
       high:
+        mall ||
         night ||
         alferez ||
         feria ||
@@ -90,36 +95,55 @@ try {
       rain,
     },
   );
-  const special = dusk
+  const special = mall
     ? [
-        [20021, 0.15, 0.85, 0.16],
-        [20021, 0.63, 1.02, 0.15],
-        [20018, 0.03, 0.77, 0.1],
-        [20016, 0.57, 0.97, 0.06],
-        [56546, 0.72, 1.2, 0.09],
-        [56546, 0.23, 1.9, 0.13],
-        [56419, 0.3, 1.38, 0.15],
-        [20014, 0.15, 0.9, 0.03],
+        [19416, 0.5, 0.56, 0.11],
+        [19416, 0.93, 1.02, 0.37],
+        [19417, 0.25, 1.2, 0.36],
+        [19417, 0.07, 0.87, 0.19],
+        [19417, 0.34, 0.95, 0.14],
+        [19417, 0.65, 0.59, 0.19],
+        [19417, 0.83, 0.03, 0, 0, "cabin"],
+        [19417, 0.57, 0, 0, 24],
+        [19422, 0.12, -0.59, 0.08],
+        [19422, 0.64, -0.91, 0.17],
+        [230985, 0.15, 0.61, 0.09],
+        [230985, 0.58, 0.68, 0.18],
+        [79976, 0.17, -0.87, 0.14],
+        [230985, 0.33, 0, 0, 25],
+        [165293, 0.5],
+        [19416, 0.7, 0, 0, 0, "exterior"],
       ]
-    : night
+    : dusk
       ? [
-          [-20021, 0.86, 0, 0, 0, "off"],
-          [-20021, 0.86],
-          [-20021, 0.86, 0, 0, 0, "main"],
-          [-20021, 0.86, 0, 0, 0, "fog"],
-          [-20021, 0.76, 0.04, 0, 0, "cabin"],
-          [-20020, 0.3],
-          [-20019, 0.21, 0, 0, 0, "cabin"],
-          [20021, 0.12],
-          [20021, 0.35, 0.1, 0.04, 0, "exterior"],
-          [20016, 0.62],
-          [20018, 0.28],
-          [56546, 0.45],
-          [56556, 0.52],
-          [56419, 0.55],
-          [56746, 0.22],
+          [20021, 0.15, 0.85, 0.16],
+          [20021, 0.63, 1.02, 0.15],
+          [20018, 0.03, 0.77, 0.1],
+          [20016, 0.57, 0.97, 0.06],
+          [56546, 0.72, 1.2, 0.09],
+          [56546, 0.23, 1.9, 0.13],
+          [56419, 0.3, 1.38, 0.15],
+          [20014, 0.15, 0.9, 0.03],
         ]
-      : undefined;
+      : night
+        ? [
+            [-20021, 0.86, 0, 0, 0, "off"],
+            [-20021, 0.86],
+            [-20021, 0.86, 0, 0, 0, "main"],
+            [-20021, 0.86, 0, 0, 0, "fog"],
+            [-20021, 0.76, 0.04, 0, 0, "cabin"],
+            [-20020, 0.3],
+            [-20019, 0.21, 0, 0, 0, "cabin"],
+            [20021, 0.12],
+            [20021, 0.35, 0.1, 0.04, 0, "exterior"],
+            [20016, 0.62],
+            [20018, 0.28],
+            [56546, 0.45],
+            [56556, 0.52],
+            [56419, 0.55],
+            [56746, 0.22],
+          ]
+        : undefined;
   const standard = alferez
     ? [
         [56418, 0.72],
@@ -330,7 +354,7 @@ try {
       ) => {
         const c = vehicle(0, net.point(edge, t, true));
         const actors = [];
-        if (inspection >= 20) {
+        if (inspection >= 20 && inspection < 24) {
           const feria =
             inspection >= 22
               ? (await import("/core/alferez.ts")).alferez
@@ -357,6 +381,7 @@ try {
             actors.push(run.actor);
           }
         }
+        view.mode = 2;
         if (beam) {
           view.mode = beam === "exterior" ? 0 : beam === "cabin" ? 1 : 2;
           view.high = beam === "main";
@@ -382,7 +407,15 @@ try {
           );
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection >= 20) {
+        if (inspection >= 24) {
+          const north = inspection === 24;
+          const x = (north ? 45224 : 45105) - c.x,
+            z = (north ? 11901 : 12125) - c.z;
+          view.cam.position.set(x + 149, 123, z + 74);
+          view.cam.lookAt(x, 10, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection >= 20) {
           const feria =
             inspection >= 22
               ? (await import("/core/alferez.ts")).alferez
@@ -554,6 +587,9 @@ try {
                   Math.hypot(p.x - 45736.58, p.z - 11663.48) < 100 &&
                   view.world.blocked(p, 1.85, 4.4),
               )),
+          mall: +!!view.world.root.getObjectByName(
+            "Pintor Felo Monzón · Centros comerciales",
+          ),
           road: net.way(edge)[1] || net.way(edge)[2],
           deck: net.roadHeight(c, edge),
           terrain: net.height(c.x, c.z),
@@ -604,6 +640,7 @@ try {
       );
     }
     console.log(edge, t, data);
+    assert.deepEqual(issues, []);
     if (night) {
       assert.equal(data.active, beam === "off" ? 0 : 2);
       if (Math.abs(edge) === 20021) assert.ok(data.poles >= 3);
@@ -618,6 +655,11 @@ try {
     if (feria || alferez) {
       assert.equal(data.blocked, false);
       assert.equal(data.blockedParking, 0);
+    }
+    if (mall) {
+      assert.equal(data.blocked, false);
+      assert.equal(data.mall, edge === 165293 ? 0 : 1);
+      if (edge !== 165293) assert.match(data.road, /Felo Monz/);
     }
     if (avenue) assert.equal(data.blocked, false);
     if (signals) assert.ok(data.signals >= 2 && !data.blocked);

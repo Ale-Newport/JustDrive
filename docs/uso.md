@@ -12,6 +12,20 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Dirección con viento en Hoya
+
+En **Academia → 6. Dirección** puedes ver la demostración o elegir **Preparar salida con rachas**. El coche sale en la calle Hoya del Enamorado, con el parque Juan Pablo II a la derecha. Se desactiva el tráfico aleatorio durante el ejercicio. El viento del oeste empuja hacia la línea central.
+
+1. Acelera hasta unos 22 km/h. Mira al fondo del carril y usa pulsaciones cortas de **A** y **D**. Con mando o volante evita los giros bruscos.
+2. Mantén toda la carrocería dentro del carril durante 110 m. Al menos 70 m deben recorrerse entre 18 y 30 km/h. El marcador indica la distancia que falta y cuántos metros llevas en esa banda de velocidad.
+3. Al terminar, pulsa **Esc** y **Finalizar y ver informe**. Puedes consultar la racha transversal máxima, la desviación del centro y la distancia recorrida. Si hay un contacto, te sales del carril o superas los 30 km/h, el informe indica el motivo de la interrupción. Los umbrales son del ejercicio.
+
+En conducción libre, abre el botón del clima y elige **Viento**. Puedes combinar calma, brisa del nordeste o rachas del nordeste, oeste y este con cualquiera de los cinco climas. Las letras indican de dónde viene el viento y la flecha junto al tiempo de sesión indica hacia dónde empuja respecto al coche. La velocidad se expresa en km/h. Para volver a la configuración inicial selecciona **Calma**. Las condiciones son simuladas y se guardan en el informe. Para volver a practicar con rachas desde la salida guiada, usa **Repetir sesión**.
+
+### Centros comerciales de Siete Palmas
+
+En el selector de salida, **Centro Comercial Siete Palmas** te sitúa antes de la fachada curva. **El Corte Inglés · Siete Palmas** empieza después de la glorieta, junto a la galería. **Siete Palmas · Pintor Felo Monzón hacia el parque** recorre la calzada de regreso. Puedes girar la cámara arrastrando el ratón. Consulta [qué partes se han medido](palmas.md#zona-comercial-de-siete-palmas) antes de utilizar las referencias del simulador.
+
 ### Conducción nocturna en Hoya del Enamorado
 
 En la web, abre **Academia → 23. Conducción nocturna**. **Ver demostración en 3D** recorre la calle hacia La Feria con el parque a la izquierda. Pulsa **C** para observar el paso desde la cabina. **Preparar salida nocturna** coloca tu vehículo en la misma aproximación a las 22 h. Puedes cambiar el clima antes de pulsar **Iniciar conducción**.
@@ -231,6 +245,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 8, 10, 11, 12, 13, 14, 15, 16, 18, 23 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 14 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 23 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 13 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

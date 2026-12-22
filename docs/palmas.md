@@ -251,6 +251,33 @@ El [extractor de marcas](../geo/hoya_axis.py) utiliza el [nodo 4278325383](https
 
 La [iluminación solar](../core/daylight.ts) usa las [ecuaciones aproximadas de NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), la fecha y hora de Atlantic/Canary, la posición de la salida y el giro del este geográfico en la cuadrícula. Se elige la primera ocurrencia de la hora repetida de otoño y se adelanta una hora la inexistente en primavera. El [ajuste de la proyección](../geo/daylight.py) usa 225 puntos de EPSG 4083 y se contrasta con pyproj en otros 4.225. Las diferencias angulares máximas de latitud y longitud son inferiores a 0,000001°. Esto solo mide la aproximación numérica a la transformación de coordenadas. El sol visible no incorpora refracción. Las sombras solares conservan una inclinación mínima para estabilizar la proyección.
 
+## Zona comercial de Siete Palmas
+
+![Vista elevada del centro comercial y el estadio en JustDrive](media/centro-aerea.jpg)
+
+Las tres salidas de la avenida Pintor Felo Monzón se sitúan en la calzada. Los establecimientos sirven de referencia para reconocer el lugar. El [directorio del centro](https://sietepalmascc.com/conocenos) y la [información turística municipal](https://lpavisit.com/atractivo/zona-comercial-siete-palmas/) permiten identificar la zona. La geometría se obtiene de las fuentes cartográficas indicadas a continuación.
+
+El [extractor](../geo/mall.py) contrasta los vértices de las parcelas del [Centro Comercial Siete Palmas](https://www.openstreetmap.org/way/31508308) y [El Corte Inglés](https://www.openstreetmap.org/way/31508327) con las teselas de producción. Solo se reemplaza una huella si coinciden todas las coordenadas y la altura del registro. Se mantiene una colisión por parcela al cruzar el límite de sector. La cubierta de la [galería oriental](https://www.openstreetmap.org/way/836830519) de 5 m y la del [lado occidental](https://www.openstreetmap.org/way/1456731784) dejan de formar dos muros macizos. Se simulan apoyos con contacto individual.
+
+En el primer centro se combinan las plantas sobre rasante de las partes del Catastro con la huella OSM. Las tres secciones por encima de la planta baja cubren unos 15.787, 15.028 y 9.310 m² en planta tras unir, recortar y simplificar los polígonos. Son medidas de la envolvente. Hay incertidumbre en los patios y accesos, y se estiman 4,86 m por planta. Los colores de las pistas, el trazado de los paneles y la distribución de los equipos en cubierta son interpretaciones de la ortofoto. Los materiales, escaparates, marquesinas y rótulos son de diseño propio.
+
+![Cúpulas del edificio sur y galería sobre la acera en el simulador](media/hipercor-aerea.jpg)
+
+El segundo edificio conserva la altura base de 18 m y añade los cuerpos de 20 m de las vías [1213924039](https://www.openstreetmap.org/way/1213924039) y [1213924040](https://www.openstreetmap.org/way/1213924040). El contraste radial en PNOA de máxima actualidad sitúa dos círculos de cubierta en las coordenadas locales (45.161,6, 12.105,6) y (45.137,2, 12.165,0), con radios estimados de 7,6 y 7,2 m. La elevación de las cúpulas y los lucernarios del ala occidental se simulan.
+
+### Ocho pasos en Pintor Felo Monzón
+
+Se estudian las calzadas a ambos lados de la mediana en dos tramos de unos 195 y 136 m. La suma de los cuatro ejes es de 662,3 m. La glorieta intermedia conserva el modelo general. Las [peticiones de ortofoto y sus huellas](../geo/north.json) fijan una ventana de 480 × 580 m a 20 cm por píxel en EPSG:4083. Se comparan PNOA de máxima actualidad y PNOA 2021 del [IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Nodos OSM según el sentido de marcha | Calzada | Franjas | Largo estimado por franja | Fuente elegida en cada paso |
+|---|---|---|---|---|
+| 4278024201 y 2536323717 | Norte del cruce, hacia el sur | 10 y 10 | 4,7 y 5,0 m | Actual y 2021 |
+| 2536323723 y 4278024200 | Norte del cruce, hacia el parque | 10 y 9 | 5,0 y 4,9 m | Actual y actual |
+| 352988331 y 4275734738 | Sur del cruce, hacia el sur | 10 y 9 | 4,0 y 4,0 m | Actual y actual |
+| 4275734737 y 1942791751 | Sur del cruce, hacia el parque | 9 y 10 | 4,0 y 4,1 m | 2021 y 2021 |
+
+Se conserva el perfil con más picos de pintura de separación regular a menos de un metro del nodo. A igualdad se prefiere el vuelo de máxima actualidad. Se representa medio metro de pintura por metro de paso. El [contacto](../core/mall.ts) y la [escena](../apps/web/boulevard.ts) comparten el centro, orientación y número de franjas. La sombra o el desgaste pueden ocultar otras marcas. La sección de 9,86 m entre bordillos, los dos carriles de 3,2 m, las bandas laterales, las luminarias y las zonas de rebaje son estimaciones. Falta comprobar la situación actual en calle.
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -277,6 +304,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/avenue.py
 .venv/bin/python geo/feria.py
 .venv/bin/python geo/alferez.py
+.venv/bin/python geo/mall.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

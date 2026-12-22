@@ -111,6 +111,27 @@ export const venues = [
     z: 10906.1,
     road: { x: 46051.6, z: 10861.4 },
   },
+  {
+    name: "Centro Comercial Siete Palmas",
+    way: 31545092,
+    x: 45222,
+    z: 11906,
+    road: { x: 45319.8, z: 11835.6 },
+  },
+  {
+    name: "El Corte Inglés · Siete Palmas",
+    way: 1332411819,
+    x: 45161.6,
+    z: 12105.6,
+    road: { x: 45214.12, z: 12099.94 },
+  },
+  {
+    name: "Siete Palmas · Pintor Felo Monzón hacia el parque",
+    way: 31545102,
+    x: 45269,
+    z: 11906,
+    road: { x: 45284.09, z: 11985.31 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

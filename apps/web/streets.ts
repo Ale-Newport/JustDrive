@@ -27,6 +27,7 @@ import {
   type Network,
 } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
+import { boulevards } from "../../core/mall.ts";
 import { treeWell } from "./hoya.ts";
 
 // Branch cards are generated once per scene. Every crown combines several
@@ -200,6 +201,7 @@ export function streets(
   quality: number,
   palm: (b: Batch, x: number, y: number, z: number, h: number) => void,
   trunks: Trunk[] = [],
+  sway = new T.Uniform(new T.Vector3()),
 ) {
   const features = net.palmas?.layers[key];
   if (!features) return;
@@ -311,6 +313,21 @@ export function streets(
       }
       const local = fondosFrame({ x, z });
       const fondos = local.u > -54 && local.u < 325 && Math.abs(local.q) < 8.7;
+      if (quality > 0 && z > 11813 && z < 12225 && x > 45150 && x < 45365) {
+        for (const road of boulevards) {
+          const { u, q } = centralFrame({ x, z }, road);
+          if (u > 6 && u < road.length - 6 && q > 5.9 && q < 11.6)
+            treeWell(
+              b,
+              net,
+              x,
+              z,
+              true,
+              Math.cos(road.yaw),
+              Math.sin(road.yaw),
+            );
+        }
+      }
       if (fondos && quality > 0) treeWell(b, net, x, z, false, fx, fz);
       const felo = avenues.find((a) => {
         if (Math.abs(x - a.site.x) > 86 || Math.abs(z - a.site.z) > 247)
@@ -656,8 +673,36 @@ export function streets(
     });
     // A completely fog-coloured leaf still writes depth and can erase
     // the foot of an entire block in the longer-range city layer.
-    if (quality > 0)
-      canopy.material.onBeforeCompile = (shader) => {
+    const bend: T.Material["onBeforeCompile"] = (shader) => {
+      shader.uniforms.canopyWind = sway;
+      shader.vertexShader =
+        "uniform vec3 canopyWind;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          `#include <begin_vertex>
+        mat3 basis=mat3(instanceMatrix);
+        vec3 local=basis*transformed;
+        vec2 center=instanceMatrix[3].xz;
+        float phase=canopyWind.z*2.7+dot(center,vec2(.32,.23));
+        float flutter=sin(phase*2.83+dot(local,vec3(2.,2.8,1.3)));
+        float flex=clamp(.65+.16*local.y,.2,1.15)*(.012+.005*sin(phase)+.002*flutter);
+        vec3 d=vec3(canopyWind.x*flex,.0015*length(canopyWind.xy)*flutter,canopyWind.y*flex);
+        transformed+=(d*basis)/vec3(dot(basis[0],basis[0]),dot(basis[1],basis[1]),dot(basis[2],basis[2]));
+        `,
+        );
+    };
+    if (quality > 0) {
+      const depth = new T.MeshDepthMaterial({
+        depthPacking: T.RGBADepthPacking,
+        map: texture,
+        alphaTest: 0.42,
+        side: T.DoubleSide,
+      });
+      depth.onBeforeCompile = bend;
+      canopy.customDepthMaterial = depth;
+      canopy.addEventListener("dispose", () => depth.dispose());
+      canopy.material.onBeforeCompile = (shader, renderer) => {
+        bend(shader, renderer);
         shader.fragmentShader = shader.fragmentShader.replace(
           "#include <fog_fragment>",
           `
@@ -676,6 +721,7 @@ export function streets(
       `,
         );
       };
+    } else canopy.material.onBeforeCompile = bend;
     canopy.castShadow = quality > 0;
     canopy.receiveShadow = true;
     // Hide low overlying foliage inside a cut-and-cover section.

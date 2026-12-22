@@ -11,6 +11,7 @@ import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
 import { Horizon } from "./horizon.ts";
 import type { Participant } from "../../core/traffic.ts";
+import { prevailing, windAt } from "../../core/wind.ts";
 import { rainfall, windscreen } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
@@ -191,6 +192,9 @@ export class View {
           solar: { value: this.light.position },
           dayLight: { value: dayLight },
           clockTime: { value: 0 },
+          advection: {
+            value: new T.Vector2(prevailing(s.wind).x, prevailing(s.wind).z),
+          },
           cover: { value: [0.19, 0.47, 0.59, 0.65, 0.36][s.weather] },
         },
         vertexShader:
@@ -581,7 +585,19 @@ export class View {
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
   }
-  render(car: Vehicle, actors: Participant[], t: number, lights: boolean) {
+  render(
+    car: Vehicle,
+    actors: Participant[],
+    t: number,
+    lights: boolean,
+    wind = windAt(
+      this.s.wind,
+      this.s.seed,
+      t,
+      car,
+      !!this.edge && this.world.net.way(this.edge)[8] < 0,
+    ),
+  ) {
     const { world, cam, root, model, s, mode, renderer } = this;
     const { x, z, yaw } = car,
       H = world.height,
@@ -818,6 +834,8 @@ export class View {
     );
     if (inside) cam.rotateZ(0.78 * (Math.atan(bank + lean) + car.roll));
     this.sky.material.uniforms.clockTime.value = t;
+    const ambient = tunnel ? windAt(s.wind, s.seed, t, car) : wind;
+    world.sway.value.set(ambient.x, ambient.z, t);
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
     this.night?.update(world, root.position, actors);
@@ -865,10 +883,12 @@ export class View {
       this.glass!.visible = !tunnel;
       this.rain.position.copy(cam.position);
       this.rain.material.uniforms.time.value = t;
-      this.rain.material.uniforms.speed.value.set(dx * car.v, dz * car.v);
+      const vx = dx * car.v - dz * car.side - wind.x,
+        vz = dz * car.v + dx * car.side - wind.z;
+      this.rain.material.uniforms.speed.value.set(vx, vz);
       const uniforms = this.glass!.material.uniforms;
       uniforms.time.value = t;
-      uniforms.speed.value = Math.abs(car.v);
+      uniforms.speed.value = Math.hypot(vx, vz);
       if (this.wiping) uniforms.lastPass.value = t;
     }
     this.cabin.visible = false;
@@ -882,6 +902,8 @@ export class View {
       tunnel,
     );
     if (world.ponds) {
+      const lake = windAt(s.wind, s.seed, t, { x: 45835, z: 11039 });
+      world.ponds.wind.value.set(lake.x, lake.z);
       world.ponds.light.value = Math.max(
         0.035,
         this.scene.environmentIntensity * 3,

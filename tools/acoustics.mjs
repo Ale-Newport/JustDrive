@@ -22,6 +22,7 @@ try {
         wet,
         cabin,
         passing = false,
+        wind,
       ) {
         const engine = new Engine(true, index);
         const car = vehicle(index, { x: 0, z: 0, yaw: 0 });
@@ -54,6 +55,7 @@ try {
                 distances: [0.21, Infinity, Infinity, Infinity],
               }
             : undefined,
+          wind,
         );
         const data = await engine.ctx.startRendering();
         const rms = [];
@@ -69,6 +71,19 @@ try {
         return { rms, peak };
       }
       return {
+        leftWind: await scenario(0, 0, 0, 0, false, false, false, {
+          x: 0,
+          z: 16,
+        }),
+        rightWind: await scenario(0, 0, 0, 0, false, false, false, {
+          x: 0,
+          z: -16,
+        }),
+        tail: await scenario(0, 0, 16, 0, false, false, false, { x: 16, z: 0 }),
+        against: await scenario(0, 0, 16, 0, false, false, false, {
+          x: -16,
+          z: 0,
+        }),
         stopped: await scenario(0, 0, 0, 0, false, false),
         idle: await scenario(0, 850, 0, 0, false, false),
         load: await scenario(0, 3700, 18, 1, false, false),
@@ -87,6 +102,9 @@ try {
   console.log(result);
   for (const sample of Object.values(result))
     assert.ok(Number.isFinite(sample.peak) && sample.peak < 1);
+  assert.ok(result.leftWind.rms[0] > 2 * result.leftWind.rms[1]);
+  assert.ok(result.rightWind.rms[1] > 2 * result.rightWind.rms[0]);
+  assert.ok(result.against.rms[0] > result.tail.rms[0]);
   assert.equal(result.stopped.peak, 0);
   assert.ok(result.load.rms[0] > result.idle.rms[0] && result.idle.rms[0] > 0);
   assert.ok(result.rain.rms[0] > result.load.rms[0]);

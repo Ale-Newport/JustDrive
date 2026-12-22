@@ -1,3 +1,4 @@
+import { mallIndex } from "./mall.ts";
 import { silhouette } from "./ballena.ts";
 import { isWest, cemeteryRow } from "./matias.ts";
 import { gardenBuilding } from "./ponds.ts";
@@ -28,7 +29,13 @@ export function skylineGeometry(
     indices: number[] = [];
   let buildings = 0;
   const append = (row: number[]) => {
-    if (row.length < 7 || venueId(row) || gardenBuilding(row) || isWest(row))
+    if (
+      row.length < 7 ||
+      mallIndex(row) >= 0 ||
+      venueId(row) ||
+      gardenBuilding(row) ||
+      isWest(row)
+    )
       return;
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {

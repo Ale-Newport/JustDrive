@@ -1,5 +1,6 @@
 import type { JunctionAttempt } from "../../core/junction-lesson.ts";
 import type { YieldAttempt } from "../../core/yield-lesson.ts";
+import type { WindAttempt } from "../../core/wind-lesson.ts";
 import type { LightAttempt } from "../../core/light-lesson.ts";
 import type { ChangeAttempt } from "../../core/change.ts";
 import type { Rider, RainAttempt } from "../../core/cycling.ts";
@@ -75,6 +76,7 @@ const defaults = {
   solarDate: "",
   minute: 0,
   weather: 0,
+  wind: 0,
   density: 2,
   seed: 42,
   minutes: 25,
@@ -155,6 +157,7 @@ export type Incident = {
 };
 export type Report = {
   rain?: RainAttempt;
+  steering?: WindAttempt;
   parking?: ParkingAttempt;
   transit?: BusAttempt;
   braking?: BrakingAttempt;

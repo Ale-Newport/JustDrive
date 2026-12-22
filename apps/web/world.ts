@@ -66,6 +66,9 @@ import { Skyline, buildingHeight } from "./skyline.ts";
 import { buildPark, crossingPaint } from "./parque.ts";
 import plan from "../../core/parque.json";
 import { sidewalk, frontage, hoyaBlock, roofDetails } from "./hoya.ts";
+import { boulevard as shoppingRoad, mallZebras } from "../../core/mall.ts";
+import { arcade, shopWindow, shoppingCenter, mallIndex } from "./mall.ts";
+import { boulevardMaterial, commercialStreet } from "./boulevard.ts";
 import { buildVenues, venueId } from "./venues.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
@@ -295,6 +298,7 @@ export class Batch {
        float noise=hash2(floor(uv*16.+.5));
        diffuseColor.rgb=mix(vec3(.166,.174,.177),vec3(.588,.606,.606),light)*(.86+.12*grain+.13*noise)*(.83+.17*edge);
      }
+     ${boulevardMaterial}
      ${avenueShader}
      ${feriaShader}
      ${alferezShader}
@@ -410,7 +414,7 @@ export class Batch {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-        ${glazed ? windowLight : ""}
+        ${glazed ? (landmark ? shopWindow : windowLight) : ""}
         ${avenueLights}
         ${feriaLights}
         ${alferezLights}
@@ -750,6 +754,7 @@ function contains(f: Footprint, x: number, z: number) {
 export class World {
   root = new T.Group();
   leaves = leafTexture();
+  readonly sway = new T.Uniform(new T.Vector3());
   ortho = new T.TextureLoader().load("./palmas/palmas.jpg");
   sectors = new Map<string, T.Group>();
   pending = new Map<string, Promise<void>>();
@@ -837,6 +842,7 @@ export class World {
   }
   height = (x: number, z: number) => this.net.height(x, z);
   skyline?: Skyline;
+  private shops?: T.Group;
   private venues?: T.Mesh;
   private bikePath?: T.Mesh;
   private park?: T.Mesh;
@@ -969,6 +975,48 @@ export class World {
       dispose(this.park);
       this.park = undefined;
     }
+    const shopping =
+      Math.hypot(p.x - 45188, p.z - 12016) < 1180 &&
+      !!this.net.meta.files["tiles/45_11.gz"] &&
+      !!this.net.meta.files["tiles/45_12.gz"];
+    if (shopping && !this.shops)
+      jobs.push(
+        Promise.all([this.tile("45_11"), this.tile("45_12")]).then((tiles) => {
+          if (this.closed || this.shops || generation !== this.generation)
+            return;
+          const model = new Batch(),
+            group = new T.Group(),
+            colliders: Footprint[] = [],
+            posts: Trunk[] = [];
+          for (const rows of tiles)
+            for (const row of rows) {
+              const index = mallIndex(row);
+              if (index < 0) continue;
+              if (index > 1) {
+                arcade(model, this.net, index, posts);
+                continue;
+              }
+              shoppingCenter(model, group, this.net, index, this.quality > 0);
+              colliders.push(footprint(row));
+            }
+          if (!colliders.length) return;
+          const mesh = model.mesh(undefined, undefined, true);
+          mesh.castShadow = this.quality > 0;
+          group.name = "Pintor Felo Monzón · Centros comerciales";
+          group.add(mesh);
+          this.footprints.set("comercio", colliders);
+          this.trunks.set("comercio", posts);
+          this.shops = group;
+          this.root.add(group);
+        }),
+      );
+    if (!shopping && this.shops) {
+      this.root.remove(this.shops);
+      dispose(this.shops);
+      this.shops = undefined;
+      this.footprints.delete("comercio");
+      this.trunks.delete("comercio");
+    }
     const local =
       Math.hypot(p.x - 45125, p.z - 11460) < 1230 &&
       !!this.net.meta.files["tiles/45_11.gz"];
@@ -1062,14 +1110,25 @@ export class World {
     for (const rows of [...(await Promise.all(tiles)), additions])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
-          if (venueId(pts) || isWest(pts)) continue;
+          if (mallIndex(pts) >= 0 || venueId(pts) || isWest(pts)) continue;
           footprints.push(footprint(pts));
           if (!gardenBuilding(pts))
             building(houses, pts, net, this.quality > 0);
         }
       }
     const trees: Trunk[] = [];
-    streets(group, b, props, net, key, this.leaves, this.quality, palm, trees);
+    streets(
+      group,
+      b,
+      props,
+      net,
+      key,
+      this.leaves,
+      this.quality,
+      palm,
+      trees,
+      this.sway,
+    );
     if (trees.length) this.trunks.set(cx + "_" + cz, trees);
     schoolArea(group, b, props, net, inside);
     if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495)
@@ -1138,6 +1197,15 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality > 0,
       );
+    commercialStreet(
+      b,
+      props,
+      net,
+      inside,
+      originX + 80,
+      originZ + 80,
+      this.wet ? 0x343b40 : asphalt,
+    );
     avenuesScene(
       b,
       props,
@@ -1247,6 +1315,7 @@ export class World {
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
+        if (shoppingRoad(r[0], midPoint)) continue;
         if (feriaClip(r[0], midPoint) || alferezClip(r[0], midPoint)) continue;
         const survey = nearbySignal(r[0], midPoint);
         const uSurvey =
@@ -1630,6 +1699,7 @@ export class World {
             !crossingAt(control[1]) &&
             !feriaZebras.has(control[1]) &&
             !alferezZebras.has(control[1]) &&
+            !mallZebras.has(control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))

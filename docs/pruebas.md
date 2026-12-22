@@ -1,5 +1,57 @@
 # Validación de JustDrive
 
+## Rachas en Hoya y zona comercial de Siete Palmas
+
+El 22 de diciembre de 2026 pasaron 148 pruebas de Node, cuatro de Python y la compilación. Vite avisó del módulo de coche de 594,70 kB, 150,32 kB con gzip. La regeneración desde los datos fijados reprodujo los cuatro JSON de Alférez y Siete Palmas con el mismo SHA-256. Se repitieron los [42 recorridos municipales](recorridos.md) en calma, sin recolocaciones. Las distancias redondeadas sumaron 621,84 km por condición.
+
+### Qué efecto tiene el viento en el coche
+
+El [campo de viento](../core/wind.ts) se calcula según posición, tiempo simulado y semilla. El [modelo de vehículo](../core/vehicle.ts) usa la velocidad relativa del aire en los ejes del coche. El empuje lateral añade un momento de guiñada y modifica la transferencia de carga. El centro de presión se estima al 55 % de la altura y un 7,4 % de la longitud por delante del centro de masa. Se usa el producto de longitud y altura por 0,61 como superficie lateral efectiva. Los parámetros no se han calibrado en túnel de viento. Las fuerzas exteriores cesan al entrar en un tramo etiquetado como túnel. Quedan por modelar las transiciones en los portales, el abrigo de edificios y el efecto sobre los otros vehículos.
+
+El [banco de pruebas](../tools/wind-bench.mjs) parte a 57,6 km/h en punto muerto, en llano y sin corregir la dirección. Los tres primeros ensayos miden velocidad final tras 2 s con viento longitudinal de 12 m/s o calma. El cuarto mide desplazamiento lateral y cambio de rumbo con aire transversal de 16 m/s.
+
+| Configuración | En contra | Calma | A favor | Desvío lateral | Giro |
+|---|---:|---:|---:|---:|---:|
+| Compacto escuela automático | 55,26 km/h | 56,30 km/h | 56,78 km/h | 0,62 m | 1,99° |
+| SUV grande | 55,39 km/h | 56,34 km/h | 56,77 km/h | 0,54 m | 1,67° |
+| Gran turismo EV | 55,97 km/h | 56,53 km/h | 56,78 km/h | 0,44 m | 1,35° |
+| Furgoneta ligera | 54,96 km/h | 56,20 km/h | 56,76 km/h | 0,65 m | 2,01° |
+
+Las [pruebas de las doce configuraciones](../tests/wind.test.ts) exigen simetría en rachas opuestas, más carga a sotavento, suma de cargas igual al peso en llano, respuesta longitudinal también en marcha atrás y ausencia de desplazamiento con freno de mano. Con la opción de calma se obtiene el mismo estado que al omitir el argumento de viento.
+
+### Práctica de dirección y reproducción
+
+La [lección](../core/wind-lesson.ts) usa el tramo 20021 junto al parque, un carril estimado de 3,12 m y una tolerancia de 6,5 cm al comprobar el contorno de la carrocería. En los cuatro ensayos de semilla 42 con rachas de este y oeste, en mojado y seco, la demostración completó 110 m en 20,53 a 20,68 s. Al anular la dirección en esas mismas condiciones el coche salió del carril entre los 43,33 y los 46,87 m.
+
+En [Chrome](../tools/wind.mjs) se eligieron rachas del este y después la práctica del oeste. La demostración terminó y el ensayo con lluvia y entradas de mando reproducidas registró 105 m en la banda de velocidad, máxima de 23,5 km/h, pico transversal de 70 km/h y desvío de 20 cm. Se recuperó el mismo informe tras recargar. Al repetir acelerando apareció el aviso por superar 30 km/h. Los umbrales son educativos. El vídeo local sin audio de la demostración se generó a partir de 414 capturas de Electron, en H.264 a 1600 × 900 y 30 fps. FFmpeg decodificó sus 673 fotogramas de salida y 22,43 s.
+
+En [Web Audio](../tools/acoustics.mjs), con coche e impulsor parados y viento transversal de 16 m/s, el nivel eficaz de los canales de barlovento y sotavento fue de 0,00313 y 0,00101 en escala digital. Se invirtieron los canales con el sentido de la racha. Se verificó una mayor amplitud contra el viento que a favor. Falta contraste con grabaciones en carretera.
+
+### Avenida y estanques
+
+Los [ensayos de cartografía](../tests/mall.test.ts) comprueban las cuatro huellas, la correspondencia de las tres salidas con su sentido y el contacto del neumático delantero izquierdo en el centro de las 77 franjas. Se corrigió una cubierta representada como muro ante El Corte Inglés. Las [vistas de control](../tools/structures.mjs) incluyeron 16 capturas con sol, 16 nocturnas con lluvia y 12 en el entorno de los estanques con lluvia. Se comprobó la descarga y recarga de las dos parcelas, la ausencia de contacto inicial y la compilación de los sombreadores de las copas, las sombras, los escaparates y el agua.
+
+Con Electron en el Mac de desarrollo, a 1920 × 1080 en calidad alta y tráfico alto, el coche alcanzó 39 km/h antes de frenar. Ya detenido junto al centro comercial, en muestras de seis segundos por vista, se registraron 120,1 y 118,0 llamadas de animación por segundo en exterior y cabina y un percentil 95 de intervalo de 9,3 ms en ambas. La medición es local y breve. Queda por medir conducción sostenida con carga de sectores.
+
+### Repetición local
+
+Con los datos preparados y el servidor de desarrollo abierto en el puerto 5173, ejecutar desde la raíz en macOS.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node --import tsx tools/wind-bench.mjs
+node tools/municipalities.mjs
+node tools/acoustics.mjs
+node --import tsx tools/wind.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --hour=11 --wind
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --wind --rain --hour=22
+node tools/structures.mjs http://127.0.0.1:5173/ --lake --wind --rain --hour=17
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --mall --high
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --wind
+```
+
 ## Conducción nocturna y suspensión por eje
 
 El 22 de diciembre de 2026 pasaron 139 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche, 594,67 kB y 150,29 kB comprimido con gzip. La regeneración de los dos JSON de [marcas y proyección](palmas.md#eje-de-hoya-e-iluminación) reprodujo sus SHA-256. Las pruebas muestrearon las 63 bandas con las cuatro ruedas, el cambio de hora, las dos estaciones, los haces con inclinación de carrocería y el límite de luces activas.

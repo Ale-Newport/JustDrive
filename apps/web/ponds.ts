@@ -312,7 +312,11 @@ function basin(
   return geometry;
 }
 
-function sheet(time: T.Uniform<number>, reflection?: WetReflection) {
+function sheet(
+  time: T.Uniform<number>,
+  wind: T.Uniform<T.Vector2>,
+  reflection?: WetReflection,
+) {
   const mat = new T.MeshPhongMaterial({
     color: 0x449898,
     specular: 0x94b6ae,
@@ -321,6 +325,7 @@ function sheet(time: T.Uniform<number>, reflection?: WetReflection) {
   mat.customProgramCacheKey = () => (reflection ? "reflecting-pool" : "pool");
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.seconds = time;
+    shader.uniforms.lakeWind = wind;
     shader.uniforms.fountain = { value: new T.Vector2(...measurements.jet) };
     if (reflection) {
       shader.uniforms.lakeView = { value: reflection.matrix };
@@ -333,7 +338,7 @@ function sheet(time: T.Uniform<number>, reflection?: WetReflection) {
         "#include <begin_vertex>\npond=position;",
       );
     shader.fragmentShader =
-      "varying vec3 pond; uniform float seconds; uniform vec2 fountain;\n" +
+      "varying vec3 pond; uniform float seconds; uniform vec2 fountain,lakeWind;\n" +
       (reflection ? "uniform sampler2D trees; uniform mat4 lakeView;\n" : "") +
       shader.fragmentShader
         .replace(
@@ -350,6 +355,9 @@ function sheet(time: T.Uniform<number>, reflection?: WetReflection) {
       ripple+=.53*sin(breeze.yx*15.3+seconds*vec2(-2.6,2.1));
       ripple+=.35*cos(breeze*23.1+sin(breeze.yx*5.1)+seconds*.85);
       ripple+=p/max(.01,radius)*cos(radius*7.4-seconds*6.2)*exp(-.15*radius)*2.;
+      float gust=length(lakeWind);
+      vec2 dir=lakeWind/max(gust,.01);
+      ripple+=dir*sin(dot(dir,p)*9.-seconds*8.4+.68*sin(phase))*.095*gust;
       normal=normalize(normal+mat3(viewMatrix)*vec3(ripple.x,0.,ripple.y)*.035);
       diffuseColor.rgb*=.85+.041*ripple.x+.024*ripple.y;
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.69,.85,.82),.83*(1.-smoothstep(.2,1.86,radius+.18*ripple.y)));
@@ -380,6 +388,7 @@ function sheet(time: T.Uniform<number>, reflection?: WetReflection) {
 // lifetime computed from the ballistic time to the receiving water level.
 function spray(
   clock: T.Uniform<number>,
+  wind: T.Uniform<T.Vector2>,
   level: number,
   upper: number,
   detail: boolean,
@@ -422,14 +431,16 @@ function spray(
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { seconds: clock, light },
+    uniforms: { seconds: clock, light, wind },
     vertexShader: `
       attribute vec3 velocity,cycle;
+      uniform vec2 wind;
       uniform float seconds;
       varying float mist;
       void main(){
         float t=fract(cycle.x+seconds/cycle.y)*cycle.y;
         vec3 p=position+velocity*t-vec3(0.,4.905*t*t,0.);
+        p.xz+=wind*(.085+.075*cycle.z)*t*t;
         vec4 eye=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*eye;
         gl_PointSize=clamp((43.+cycle.z*76.)/max(1.,-eye.z),1.,14.);
@@ -452,6 +463,7 @@ function spray(
 export class Ponds {
   readonly root = new T.Group();
   readonly time = new T.Uniform(0);
+  readonly wind = new T.Uniform(new T.Vector2());
   readonly reflection?: WetReflection;
   readonly water: T.Mesh;
   readonly level: number;
@@ -481,14 +493,14 @@ export class Ponds {
     const upper = net.height(45805.5, 11020) - 0.14;
     this.water = new T.Mesh(
       basin(b, origin, level, plan.lake),
-      sheet(this.time, this.reflection),
+      sheet(this.time, this.wind, this.reflection),
     );
     const pool = new T.Mesh(
       basin(b, origin, upper, plan.pond),
-      sheet(this.time),
+      sheet(this.time, this.wind),
     );
     this.water.receiveShadow = pool.receiveShadow = true;
-    const { points, light } = spray(this.time, level, upper, detail);
+    const { points, light } = spray(this.time, this.wind, level, upper, detail);
     this.light = light;
     this.root.add(this.water, pool, points);
     const pad = measurements.pad;

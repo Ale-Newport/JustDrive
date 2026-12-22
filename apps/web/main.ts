@@ -1,6 +1,8 @@
 import { validDate, sunlight, timeLabel, lowSun } from "../../core/daylight.ts";
 import { junctionSite } from "../../core/junction-lesson.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
+import { winds } from "../../core/wind.ts";
+import { success as windSuccess, windSite } from "../../core/wind-lesson.ts";
 import { signalSite } from "../../core/lights.ts";
 import { changeSite } from "../../core/fondos.ts";
 import { arenaSite } from "../../core/matias.ts";
@@ -201,7 +203,9 @@ function update() {
   $("title").textContent = modes[s.mode];
   $("hour").textContent = hour();
   $("traffic").textContent = density[s.density];
-  $("weather").textContent = weather[s.weather];
+  $("weather").textContent =
+    weather[s.weather] +
+    (winds[s.wind]?.code ? " · " + winds[s.wind].code : "");
   $("skyIcon").setAttribute(
     "data-lucide",
     ["sun", "cloud", "cloud-rain", "cloud-fog", "haze"][s.weather],
@@ -368,6 +372,17 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 5 && !local && windSite(net)) {
+    show(
+      "Dirección con viento",
+      "<p>Hoya del Enamorado · Tramo de 110 m junto al parque Juan Pablo II.</p><p>Las rachas del oeste empujan el coche hacia la línea central. Mira al fondo del carril y compensa con pequeños movimientos. La flecha indica hacia dónde sopla el viento.</p>" +
+        "<p>Conserva toda la carrocería en tu carril y recorre al menos 70 m entre 18 y 30 km/h. Superar los 30 km/h o tocar un obstáculo interrumpe el ejercicio. El viento y los umbrales son simulados. En este ejercicio se desactiva el tráfico aleatorio.</p>" +
+        btn("windPractice", "Preparar salida con rachas") +
+        btn("windDemo", "Ver demostración en 3D", "secondary") +
+        btn("windLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 23 && !local && arenaSite(net)) {
     show(
       "Lluvia junto al Arena",
@@ -666,9 +681,38 @@ async function menu(key: string) {
         list(
           (k === "weather" ? weather : density)
             .map((w, j) => item(k + "Set:" + j, w))
-            .join(""),
+            .join("") +
+            (k === "weather"
+              ? item("wind", "Viento", winds[s.wind]?.title ?? "Calma")
+              : ""),
         ),
       );
+      break;
+    case "wind":
+      show(
+        "Viento",
+        "<p>Escenarios simulados. Las rachas afectan a la dirección y al ruido del aire. La flecha en carretera indica hacia dónde empuja el viento.</p>" +
+          list(
+            winds
+              .map((w, j) =>
+                item(
+                  "windSet:" + j,
+                  w.title + (j === s.wind ? " · Actual" : ""),
+                  w.speed
+                    ? Math.round(w.speed * 3.6) +
+                        " km/h de base · rachas de hasta " +
+                        Math.round(3.6 * (w.speed + w.gust)) +
+                        " km/h"
+                    : "Solo el aire debido al avance",
+                ),
+              )
+              .join(""),
+          ),
+      );
+      break;
+    case "windSet":
+      s.wind = i;
+      dlg.close();
       break;
     case "weatherSet":
       s.weather = i;
@@ -912,6 +956,24 @@ async function menu(key: string) {
       choosingGoal = false;
       s.lesson = 7;
       s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "windLocal":
+      return setLesson(5, true);
+    case "windPractice":
+    case "windDemo": {
+      const site = windSite(net);
+      if (!site) return setLesson(5, true);
+      dlg.close();
+      if (k === "windDemo") {
+        await start(-1, k);
+        return setLesson(5);
+      }
+      choosingGoal = false;
+      s.lesson = 5;
+      s.mode = 2;
+      s.wind = 3;
       select(site.edge, site.t);
       break;
     }
@@ -1325,6 +1387,7 @@ async function menu(key: string) {
         car: report.config.car,
         assist: report.config.assist,
         weather: report.config.weather,
+        wind: report.config.wind ?? 0,
         hour: report.config.hour,
         minute: report.config.minute ?? 0,
         solarDate: report.config.solarDate ?? "",
@@ -1408,6 +1471,24 @@ function summary(r: Report) {
           r.config.solarDate.split("-").reverse().join("/") +
           " · " +
           timeLabel({ ...r.config, minute: r.config.minute ?? 0 })
+        : "") +
+      (winds[r.config.wind]?.speed ? " · " + winds[r.config.wind].title : "") +
+      (r.steering
+        ? "</p><p>Hoya del Enamorado · " +
+          (r.steering.done
+            ? windSuccess
+            : esc(r.steering.error || "Objetivo pendiente")) +
+          "</p><p>Tramo recorrido " +
+          num(r.steering.progress) +
+          " m · entre 18 y 30 km/h durante " +
+          num(r.steering.stable) +
+          " m · máxima " +
+          num(r.steering.speed) +
+          " km/h</p><p>Racha transversal máxima " +
+          num(r.steering.peak) +
+          " km/h · desviación máxima del centro " +
+          Math.round(r.steering.deviation * 100) +
+          " cm"
         : "") +
       (r.parking
         ? "</p><p>Estacionamiento en línea · " +
@@ -1665,6 +1746,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const steering = type === "windDemo" ? windSite(net) : undefined;
+  if (type === "windDemo" && !steering) return;
   const night = type === "nightDemo";
   const signals =
     type === "signalDemo" || night ? signalSite(net, night) : undefined;
@@ -1691,6 +1774,7 @@ async function start(event = -1, type = "") {
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
+    !!steering ||
     !!arena ||
     !!transit ||
     !!braking ||
@@ -1718,32 +1802,35 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: signals
-                ? night
-                  ? 22
-                  : 11
-                : shift
-                  ? 14
-                  : arena
-                    ? 23
-                    : transit
-                      ? 9
-                      : braking
-                        ? 7
-                        : ring
-                          ? type === "junctionDemo"
-                            ? 10
-                            : type === "yieldDemo"
-                              ? 12
-                              : 13
-                          : cross
-                            ? 9
-                            : bay
-                              ? 15
-                              : 17,
+              lesson: steering
+                ? 5
+                : signals
+                  ? night
+                    ? 22
+                    : 11
+                  : shift
+                    ? 14
+                    : arena
+                      ? 23
+                      : transit
+                        ? 9
+                        : braking
+                          ? 7
+                          : ring
+                            ? type === "junctionDemo"
+                              ? 10
+                              : type === "yieldDemo"
+                                ? 12
+                                : 13
+                            : cross
+                              ? 9
+                              : bay
+                                ? 15
+                                : 17,
               car: bay
                 ? s.car
-                : arena ||
+                : steering ||
+                    arena ||
                     transit ||
                     braking ||
                     cross ||
@@ -1756,13 +1843,15 @@ async function start(event = -1, type = "") {
               density: 0,
               hour: night ? 22 : bay ? s.hour : 13,
               minute: bay ? s.minute : 0,
+              wind: steering ? 3 : 0,
               weather: bay ? s.weather : arena ? 2 : 0,
             }
           : review
             ? report.config
             : s,
       ),
-      arena ??
+      steering ??
+        arena ??
         (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
         (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
         signals ??

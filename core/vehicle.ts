@@ -1,3 +1,4 @@
+import { relativeAir } from "./wind.ts";
 import { surfaces } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
@@ -602,6 +603,7 @@ export function advance(
   wet = false,
   assist = false,
   rough = false,
+  wind?: { x: number; z: number },
 ) {
   const s = cars[c.index],
     dt = step,
@@ -628,13 +630,25 @@ export function advance(
     gravity = normal * grade,
     gravityRight = normal * bank;
   const { staticFront, track } = s;
+  // CdA is already an area. Estimate lateral projected area separately.
+  // Reference pressure centre above the ground and ahead of the CG.
+  const air = wind && (wind.x || wind.z) ? relativeAir(c, wind) : undefined;
+  const pressure = 0.61 * (air ? Math.hypot(air.along, air.across) : speed);
+  const aero = air
+    ? pressure * s.drag * air.along
+    : -0.61 * s.drag * c.v * speed;
+  const lateralAir = air
+    ? pressure * 0.61 * s.length * s.height * air.across
+    : 0;
+  const rollMoment = lateralAir * 0.55 * s.height;
   const front = clamp(
     staticFront - (pitchTransfer(c, c.ax + gravity) * s.cg) / (s.base * normal),
     0.22,
     0.84,
   );
   const lateralShift = clamp(
-    (rollTransfer(c, c.ay + gravityRight) * s.cg) / (normal * track),
+    (rollTransfer(c, c.ay + gravityRight - rollMoment / (m * s.cg)) * s.cg) /
+      (normal * track),
     -0.46,
     0.46,
   );
@@ -1009,8 +1023,7 @@ export function advance(
     c.v = c.side = c.spin = c.ay = c.ax = 0;
   } else {
     const previous = c.v;
-    const accel =
-      fx / m - gravity - (0.61 * s.drag * c.v * speed) / m + c.spin * c.side;
+    const accel = fx / m - gravity + aero / m + c.spin * c.side;
     const next = c.v + dt * accel;
     coast = rough ? 0.84 : patches ? coast : surfaces.asphalt.coast;
     c.v = Math.sign(next) * Math.max(0, Math.abs(next) - dt * coast);
@@ -1021,7 +1034,8 @@ export function advance(
     )
       c.v = 0;
     c.ax = clamp((c.v - previous) / dt, -16, 16);
-    c.ay = fy / m - gravityRight;
+    c.ay = (fy + lateralAir) / m - gravityRight;
+    moment += lateralAir * 0.074 * s.length;
     const mix = clamp((speed - 1) / 2.6, 0, 1);
     c.spin +=
       dt *

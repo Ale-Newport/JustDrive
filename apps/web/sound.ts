@@ -1,3 +1,4 @@
+import { relativeAir } from "../../core/wind.ts";
 import type { Scan } from "../../core/proximity.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { cars, type Vehicle, type Input } from "../../core/vehicle.ts";
@@ -15,6 +16,7 @@ export class Engine {
   rumble!: GainNode;
   suspension!: GainNode;
   wind!: GainNode;
+  windPan!: StereoPannerNode;
   spray!: GainNode;
   scrub!: GainNode;
   passing!: GainNode;
@@ -68,7 +70,9 @@ export class Engine {
     };
     this.suspension = noise(65, 1.45);
     this.rumble = noise(108, 0.92);
-    this.wind = noise(730, 0.74);
+    this.windPan = ctx.createStereoPanner();
+    this.windPan.connect(this.master);
+    this.wind = noise(730, 0.74, this.windPan);
     this.spray = noise(3700, 0.58);
     this.scrub = noise(1260, 6.6);
     this.pan = ctx.createStereoPanner();
@@ -129,6 +133,7 @@ export class Engine {
     cabin: boolean,
     actors: Participant[],
     scan?: Scan,
+    wind?: { x: number; z: number },
   ) {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -177,7 +182,24 @@ export class Engine {
     );
     const hit = c.tyres?.reduce((sum, w) => sum + (w.thump ?? 0), 0) ?? 0;
     smooth(this.suspension.gain, Math.min(0.65, hit * 0.32), 0.015);
-    smooth(this.wind.gain, clamp(speed * speed * 0.000087, 0, 0.17), 0.22);
+    const airflow =
+      wind && (wind.x || wind.z) ? relativeAir(c, wind) : undefined;
+    smooth(
+      this.windPan.pan,
+      airflow ? -0.72 * Math.tanh(airflow.across / 12) : 0,
+      0.18,
+    );
+    smooth(
+      this.wind.gain,
+      clamp(
+        (airflow
+          ? airflow.along ** 2 + 1.6 * airflow.across ** 2
+          : speed * speed) * 0.000087,
+        0,
+        0.17,
+      ),
+      0.22,
+    );
     smooth(this.spray.gain, rain ? 0.015 + Math.min(0.069, speed * 0.0027) : 0);
     const slip = Math.max(0, ...(c.tyres || []).map((t) => Math.abs(t.slip)));
     smooth(

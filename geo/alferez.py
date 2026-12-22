@@ -95,7 +95,7 @@ def anchors():
     return centre, {i: nodes[i][0] for i in ids}, result
 
 
-def measure(image, x, y, theta, r):
+def measure(image, x, y, theta, r, origin=(45910, 10840)):
     # Contrast at the fundamental of the stripes (one cycle per metre).
     # Fit the rotation before estimating the walk edges and peak positions.
     q = np.arange(-r, r, 0.05)
@@ -117,7 +117,7 @@ def measure(image, x, y, theta, r):
     profile = gaussian_filter1d(mat[strength > strength.max() * 0.5].mean(axis=0), 2)
     peaks = q[find_peaks(profile, distance=15, prominence=14)[0]]
     assert max(abs(np.diff(peaks) - 1)) < 0.17
-    centre = complex(45910 + x / 5, 10840 + y / 5) + np.exp(1j * yaw) * complex(
+    centre = complex(origin[0] + x / 5, origin[1] + y / 5) + np.exp(1j * yaw) * complex(
         np.mean(peaks), np.mean(active[[0, -1]])
     )
     return dict(

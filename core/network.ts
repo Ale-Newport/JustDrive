@@ -1,6 +1,7 @@
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
+import { boulevard, mallPaint } from "./mall.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
 import { nearbySignal, marked as signalPaint } from "./lights.ts";
@@ -296,10 +297,12 @@ export class Network {
     const circle = way && nearFeria(way[0], p);
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
+    const shopping = way && boulevard(way[0], p, 6);
     const felo = way && avenue(way[0]);
     const lights = way && nearbySignal(way[0], p);
     const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
     const patches: Patch[] | undefined =
+      shopping ||
       felo ||
       hoya ||
       lights ||
@@ -318,6 +321,7 @@ export class Network {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
+          (shopping && mallPaint(shopping, point)) ||
           (felo && avenueMark(felo, point)) ||
           (lights && signalPaint(lights, point)) ||
           (hoya && axisMarked(point)) ||
