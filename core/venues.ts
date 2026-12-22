@@ -74,6 +74,27 @@ export const venues = [
     z: 11642.7,
     road: { x: 45231.43, z: 11731.62 },
   },
+  {
+    name: "Semáforo · Hoya del Enamorado",
+    way: 32196776,
+    x: 45837.8,
+    z: 11273.2,
+    road: { x: 45843.6, z: 11243.8 },
+  },
+  {
+    name: "Semáforo · Avenida Pintor Felo Monzón",
+    way: 158857616,
+    x: 45523.5,
+    z: 11272.6,
+    road: { x: 45513.8, z: 11317.5 },
+  },
+  {
+    name: "Semáforo · Avenida de Escaleritas",
+    way: 175999094,
+    x: 46758.1,
+    z: 10874.1,
+    road: { x: 46753.9, z: 10904.5 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

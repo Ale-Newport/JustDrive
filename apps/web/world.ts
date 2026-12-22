@@ -1,3 +1,14 @@
+import { eastResidence } from "./central-house.ts";
+import { signalHead } from "./lights.ts";
+import { signalPlaza, rampWalk } from "./signal-plaza.ts";
+import {
+  signalPlan,
+  central,
+  setback,
+  nearbySignal,
+  frame as signalFrame,
+} from "../../core/lights.ts";
+import { centralParking } from "../../core/parking.ts";
 import { fondosStreet, fondosFacade } from "./fondos.ts";
 import { section as fondosSection } from "../../core/fondos.ts";
 import { fondosParking } from "../../core/parking.ts";
@@ -54,9 +65,10 @@ import {
   applies,
   controlled,
   signalPhase,
+  pedestrianPhase,
   walker,
 } from "../../core/traffic.ts";
-import { dispose, box } from "./car.ts";
+import { dispose } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
   xyz: number[] = [];
@@ -231,7 +243,7 @@ export class Batch {
          diffuseColor.rgb*=mix(.84,1.,lane);
          diffuseColor.rgb*=mix(.62,1.,smoothstep(5.5,6.1,radial));
        }
-       if(street.y>0. && street.y<213. && abs(street.x)<5.34){
+       if(street.y> -115. && street.y<213. && abs(street.x)<5.34){
          float q=abs(street.x);
          float wheel=abs(abs(q-1.56)-.78+(gcNoise(street.yx*.13)-.5)*.11);
          float scuff=1.-smoothstep(.085,.42,wheel);
@@ -244,6 +256,17 @@ export class Batch {
          float cut=1.-smoothstep(.006,.026+fwidth(repairs.x),abs(max(repairs.x,repairs.y)-.41));
          diffuseColor.rgb*=1.-cut*.22*step(.79,hash2(floor((street+vec2(.34,1.3))*vec2(.39,.101))));
        }
+     }
+     if(distance(vColor.rgb,vec3(.2462,.28315,.2961))<.002 && abs(street.y+74.)<45.){
+       vec2 p=street.yx+vec2(74.2,-4.8);
+       vec2 uv=vec2(p.x+p.y,p.x-p.y)/10.75;
+       vec2 joints=abs(fract(uv*16.+.5)-.5);
+       vec2 stripe=abs(fract(uv+.5)-.5);
+       float dist=min(stripe.x,stripe.y);
+       float light=1.-smoothstep(.102,.115+min(.08,fwidth(dist)),dist);
+       float edge=smoothstep(.0,.034+fwidth(joints.x),min(joints.x,joints.y));
+       float noise=hash2(floor(uv*16.+.5));
+       diffuseColor.rgb=mix(vec3(.166,.174,.177),vec3(.588,.606,.606),light)*(.86+.12*grain+.13*noise)*(.83+.17*edge);
      }
      vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
      vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
@@ -443,6 +466,7 @@ function palm(b: Batch, x: number, y: number, z: number, h: number) {
   }
 }
 function building(b: Batch, raw: number[], net: Network, near: boolean) {
+  if (eastResidence(b, raw, net, near)) return;
   const corners: T.Vector2[] = [];
   for (let j = 1; j < raw.length; j += 2)
     corners.push(new T.Vector2(raw[j] / 10, raw[j + 1] / 10));
@@ -695,7 +719,8 @@ export class World {
   wet: boolean;
   reflection?: WetReflection;
   crossings = new Map<number, number>();
-  signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]>();
+  signalOffset = 0;
+  signals = new Map<number, ReturnType<typeof signalHead>>();
   people: Pedestrian[] = [];
   parkWalker?: Walker;
   arenaWalker?: Walker;
@@ -736,6 +761,7 @@ export class World {
     this.parked = [
       ...(this.bay?.parked ?? []),
       ...fondosParking(net),
+      ...centralParking(net),
       ...lotOccupancy(net),
       ...kerbParking(net),
       ...schoolParking(net),
@@ -1135,6 +1161,9 @@ export class World {
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
+        const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
+        const survey = nearbySignal(r[0], midPoint);
+        const uSurvey = survey ? signalFrame(midPoint, survey).u : Infinity;
         if (r[0] === sharedWay) {
           sharedStreet(b, f, d, end, cos, sin);
           continue;
@@ -1184,6 +1213,9 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
           if (
             j &&
+            !(survey === central
+              ? uSurvey > -29 && uSurvey < 24
+              : Math.abs(uSurvey) < 6) &&
             surface < 4 &&
             !inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }, 43) &&
             d % 6 === 0 &&
@@ -1275,20 +1307,31 @@ export class World {
                 0x9e9786,
               );
             }
+          } else if (survey && survey !== central && Math.abs(uSurvey) < 9.6) {
+            rampWalk(b, survey, f, d, end, uSurvey - mid, sign);
           } else if (frontageWalk) {
             const driveway = (z: number) =>
               sign < 0 &&
-              (Math.abs(z - 11299.4) < 0.2 || Math.abs(z - 11514) < 0.2);
+              (Math.abs(z - 11226.7) < 0.2 ||
+                Math.abs(z - 11299.4) < 0.2 ||
+                Math.abs(z - 11514) < 0.2);
             const cutStart = driveway(a.z),
               cutEnd = driveway(a.z + sin * l);
             const from = cutStart ? Math.max(d, 2.4) : d;
             const to = cutEnd ? Math.min(end, l - 2.4) : end;
             const { from: lo, to: hi } = plan.crossing;
-            const ramp = (x: number) => crossing && x >= lo && x <= hi;
+            const approach = survey === central;
+            const baseU = uSurvey - mid;
+            const low = approach ? -1.3 - baseU : lo,
+              high = approach ? 3.6 - baseU : hi;
+            const ramp = (x: number) =>
+              (crossing || approach) && x >= low && x <= high;
             const cuts = [
               from,
-              ...(crossing
-                ? [lo - 1, lo, hi, hi + 1].filter((x) => x > from && x < to)
+              ...(crossing || approach
+                ? [low - 1, low, high, high + 1].filter(
+                    (x) => x > from && x < to,
+                  )
                 : []),
               to,
             ];
@@ -1484,13 +1527,16 @@ export class World {
           sg = Math.sign(signed),
           q = sg * (w / 2 + 0.48);
         if (!inside(a.x + cos * d, a.z + sin * d)) continue;
-        const crossing = kind === "crossing";
+        const crossing = kind === "crossing",
+          site = signalPlan(control[1]);
+        if (site && signed > 0) signalPlaza(b, props, net, site);
         if (crossing) {
           if (control[1] === zebra.node) continue;
           if (!this.crossings.has(control[0]))
             this.crossings.set(control[0], signed);
           if (
             this.crossings.get(control[0]) === signed &&
+            !site &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
@@ -1515,60 +1561,27 @@ export class World {
         const base = f(signD, post, -0.4),
           top = f(signD, post, 2.4);
         if (controlled(control)) {
-          const pole = new T.MeshLambertMaterial({ color: 0x355653 }),
-            dark = new T.MeshLambertMaterial({ color: 0x242a2d });
-          const mast = new T.Mesh(
-            new T.CylinderGeometry(0.056, 0.076, 3.54, 10),
-            pole,
-          );
-          mast.position.set(base[0], base[1] + 1.77, base[2]);
-          mast.castShadow = true;
-          group.add(mast);
-          const housing = box(
+          const mounting = site
+            ? d -
+              sg * (setback(site, signed) - (site === central ? 2.54 : 1.12))
+            : signD;
+          const arm = signalHead(
             group,
-            dark,
-            top[0],
-            top[1] + 0.35,
-            top[2],
-            0.389,
-            1.08,
-            0.258,
-            0.047,
+            f(mounting, post),
+            yaw + (signed < 0 ? Math.PI : 0),
+            crossing,
+            crossing && r[4] ? f(mounting, -post) : undefined,
           );
-          housing.rotation.y = -yaw + Math.PI / 2;
-          housing.castShadow = true;
-          const lamps: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[] = [];
-          for (let index = 0; index < 3; index++) {
-            const offset = 2.75 + (1 - index) * 0.318;
-            const lens = new T.Mesh(
-              new T.SphereGeometry(0.125, 16, 10),
-              new T.MeshBasicMaterial({ color: 0x1b201d }),
+          this.signals.set(signed, arm);
+          if (!site)
+            panel(
+              signD - 0.64 * sg,
+              signD - 0.31 * sg,
+              r[4] ? -w / 2 : 0,
+              (w / 2) * sg,
+              0.042,
+              0xeee9da,
             );
-            lens.position.set(...f(signD - 0.15 * sg, post, offset));
-            lens.scale.z = 0.58;
-            lens.rotation.y = -yaw + Math.PI / 2;
-            group.add(lens);
-            lamps.push(lens);
-            const shade = box(
-              group,
-              dark,
-              ...f(signD - 0.23 * sg, post, offset + 0.133),
-              0.31,
-              0.026,
-              0.26,
-              0.01,
-            );
-            shade.rotation.y = -yaw + Math.PI / 2;
-          }
-          this.signals.set(signed, lamps);
-          panel(
-            signD - 0.64 * sg,
-            signD - 0.31 * sg,
-            r[4] ? -w / 2 : 0,
-            (w / 2) * sg,
-            0.042,
-            0xeee9da,
-          );
         } else {
           b.beam(base, top, 0.046, 0x777e84);
           const canvas = document.createElement("canvas");
@@ -1635,20 +1648,16 @@ export class World {
   }
   animate(t: number, p: Point) {
     if (this.ponds) this.ponds.time.value = t;
-    for (const [i, lamps] of this.signals) {
-      if (!lamps[0].parent?.parent) {
+    const clock = t + this.signalOffset;
+    for (const [i, head] of this.signals) {
+      if (!head.group.parent?.parent) {
         this.signals.delete(i);
         continue;
       }
-      const active = { red: 0, amber: 1, green: 2 }[
-        signalPhase(this.net, i, t)
-      ];
-      lamps.forEach((lamp, index) =>
-        lamp.material.color.setHex(
-          index === active
-            ? [0xff2916, 0xffac20, 0x25ff7b][index]
-            : [0x471a17, 0x372b16, 0x16332a][index],
-        ),
+      head.show(
+        signalPhase(this.net, i, clock),
+        pedestrianPhase(this.net, i, clock),
+        clock,
       );
     }
     for (const n of this.crossings.keys())
@@ -1694,7 +1703,11 @@ export class World {
       active.push(this.parkWalker);
     for (const [n, i] of this.crossings) {
       if (distance(this.net.node(n), p) > 125) continue;
-      const pos = walker(this.net, i, t);
+      const pos = walker(
+        this.net,
+        i,
+        t + (controlled(this.net.controls.get(n)) ? this.signalOffset : 0),
+      );
       if (pos && distance(pos, p) < 110)
         active.push(Object.assign(pos, { elevation: this.net.liftAt(pos, i) }));
     }

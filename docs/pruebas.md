@@ -1,5 +1,56 @@
 # Validación de JustDrive
 
+## Semáforos y frenada por rueda
+
+El 22 de diciembre de 2026 pasaron 107 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo que incluye Three.js, de 593,23 kB antes de la compresión de transporte. La red sigue en map-261220.
+
+### Frenada
+
+El [modelo de rueda](../core/vehicle.ts) usa la velocidad angular de la integración anterior y el avance longitudinal local para estimar la tendencia al bloqueo. A 120 Hz cada canal puede reducir, mantener o recuperar el esfuerzo de freno. Por debajo de 1,6 m/s deja de modular. Durante la intervención, el exceso de giro respecto al solicitado puede reducir hasta un 62 % la demanda del lado que agrava ese giro. El momento proviene de las fuerzas en las ruedas. El freno de mano sigue bloqueando el eje trasero.
+
+El uso de la velocidad de rueda y la modulación de presión se apoya en la [descripción de Bosch](https://www.bosch-mobility.com/en/solutions/braking-systems/antilock-braking-system/) y el [estudio de un sistema genérico de la NHTSA](https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13497a_812574_hydraulicbrakingsystem.pdf#page=35). Los coeficientes son propios del modelo. Los canales expresan la acción hidráulica como fuerza equivalente en el neumático. Faltan latencias de sensores, dinámica completa de las válvulas y calibración por vehículo.
+
+El [banco de frenada](../tools/abs.mjs) probó las doce configuraciones en llano, punto muerto, sin corrección de volante, con demanda plena, a 30, 60 y 90 km/h hacia delante y a 15 km/h hacia atrás. Hubo 192 detenciones. La adherencia desigual se mantuvo bajo las mismas dos ruedas durante todo el ensayo, incluso con desplazamiento lateral. Es una condición sintética. La tabla muestra el compacto automático desde 60 km/h, sin tiempo de reacción.
+
+| Superficie | Recorrido | Desvío lateral | Pasos con reducción de presión, DI / DD / TI / TD |
+|---|---:|---:|---|
+| Asfalto seco | 15,66 m | 0 m | 0 / 0 / 0 / 0 |
+| Asfalto mojado | 22,92 m | 0 m | 29 / 29 / 24 / 24 |
+| Pintura mojada a la izquierda y asfalto mojado a la derecha | 28,62 m | +0,55 m | 38 / 13 / 46 / 8 |
+| Superficies intercambiadas | 28,62 m | −0,55 m | 13 / 38 / 8 / 46 |
+
+Sin la corrección de guiñada, el mismo ensayo con pintura a la izquierda había dado 26,98 m y +1,53 m. La reducción del desvío alarga aquí la frenada. A 90 km/h, el peor desvío de las doce configuraciones bajó de 9,30 a 1,90 m. Es suficiente para salirse de un carril. Falta validar la respuesta con mediciones externas. Se repitieron también los doce descensos sintéticos de diez minutos al −22 % y los [42 recorridos a los municipios](recorridos.md) sin recolocaciones.
+
+### Cruces y práctica
+
+Las [pruebas](../tests/signals.test.ts) comprobaron las seis aproximaciones, la correspondencia entre pintura y puntos de contacto, la parada de los agentes antes de la barra y su reanudación. Se muestreó un ciclo de 58 s a 30 Hz para comprobar que los peatones cruzan sin saltos ni luz verde para los coches. Se comprobaron los volúmenes del [edificio oriental](palmas.md#pasos-semaforizados), la plaza, el estacionamiento y los rebajes. Se probaron las salidas prematuras, una parada insuficiente y dos ejecuciones de la demostración con la física a 120 Hz.
+
+En Chrome se generaron 15 vistas en seco a las 12 h y 15 con lluvia a las 19 h. Las posiciones de cámara de inspección son exclusivas de la prueba. Ninguna de las posiciones de vehículo ensayadas ni los coches aparcados en un radio de 120 m invadían las huellas de edificio cargadas. Se revisó visualmente una muestra. Las fachadas, el terreno y la iluminación de las calles adyacentes aún presentan diferencias visibles respecto a la ciudad.
+
+Se completaron la [demostración](uso.md#semáforos-en-hoya-del-enamorado) y una práctica en lluvia con un mando emulado. El informe registró 24,5 km/h de máxima, 15,8 s de espera y 1,7 m hasta la línea. Se conservó al recargar. Al repetir acelerando con el teclado se rechazó el intento por superar los 30 km/h. También se ensayaron los ocho controles táctiles en 390 × 844 y 844 × 390, y el estacionamiento de Hoya con consulta del historial y repetición. No se conectó un volante físico.
+
+En Electron de desarrollo con Mac M2 Max, calidad alta y 1920 × 1080 se observaron 49,3 y 119,5 llamadas por segundo a `requestAnimationFrame` en exterior y cabina durante dos ventanas de seis segundos con el coche detenido. El primer intervalo incluye carga inicial y coincide con otras pruebas. Estas cifras no representan el rendimiento sostenido en movimiento. En una ejecución aparte se grabó `release/Semaforo-Hoya.mp4` con 813 muestras de pantalla. Se verificaron 982 fotogramas H.264 a 1600 × 900 y 30 fps, 32,73 s de duración. El vídeo se conserva localmente.
+
+### Reproducción
+
+Después de [preparar los datos](palmas.md#regeneración-local), ejecutar en la raíz. Las pruebas web necesitan Chrome y el servidor de desarrollo abierto en otra terminal con `npm run dev`.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node --import tsx tools/abs.mjs
+node --import tsx tools/brake-descent.mjs
+node tools/municipalities.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --signals
+node tools/structures.mjs http://127.0.0.1:5173/ --signals --rain --hour=19
+node --import tsx tools/signal.mjs http://127.0.0.1:5173/
+node tools/parking-touch.mjs http://127.0.0.1:5173/ --signals
+node tools/parking.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --signals
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --signals
+```
+
 ## Fondos del Segura y transferencia lateral
 
 El 22 de diciembre de 2026 pasaron 99 pruebas de Node, cuatro de Python y la compilación con la red map-261220. Vite mantiene un aviso de tamaño por el módulo que incluye Three.js, de 592,46 kB sin comprimir. El [tramo](palmas.md#fondos-del-segura) y la [práctica](uso.md#cambio-de-carril-en-fondos-del-segura) están incluidos en la compilación web. Las descargas de escritorio 0.3.0 corresponden a una revisión anterior.

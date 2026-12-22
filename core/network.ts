@@ -1,3 +1,4 @@
+import { nearbySignal, marked as signalPaint } from "./lights.ts";
 import {
   fondosWay,
   section as fondosSection,
@@ -288,7 +289,9 @@ export class Network {
     const arena = way?.[0] === arenaWay && Math.abs(p.z - 11393.5) < 10;
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
+    const lights = way && nearbySignal(way[0], p);
     const patches: Patch[] | undefined =
+      lights ||
       fondos ||
       arena ||
       school ||
@@ -302,6 +305,7 @@ export class Network {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
+          (lights && signalPaint(lights, point)) ||
           (fondos && fondosPaint(point)) ||
           (arena && arenaPaint(point)) ||
           (school && schoolPaint(point)) ||

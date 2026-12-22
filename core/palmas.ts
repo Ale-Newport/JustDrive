@@ -1,3 +1,4 @@
+import { plan } from "./lights.ts";
 import patios from "./patios.json";
 import { strFromU8 } from "fflate";
 import { clamp } from "./network.ts";
@@ -14,7 +15,7 @@ export class Palmas {
     this.layers = JSON.parse(strFromU8(features));
     this.city = JSON.parse(strFromU8(buildings));
     // Local cadastral cutouts from the pinned lp-1/OSM pair.
-    for (const part of patios.lugo.parts) {
+    for (const part of [...patios.lugo.parts, ...plan.residence.parts]) {
       const key = Math.floor(part[1] / 1600) * 512 + Math.floor(part[2] / 1600);
       (this.city.additions[key] ??= []).push(part);
     }

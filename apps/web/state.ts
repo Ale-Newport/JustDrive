@@ -1,3 +1,4 @@
+import type { LightAttempt } from "../../core/light-lesson.ts";
 import type { ChangeAttempt } from "../../core/change.ts";
 import type { Rider, RainAttempt } from "../../core/cycling.ts";
 import type { BusAttempt } from "../../core/bus-lesson.ts";
@@ -120,6 +121,7 @@ export function save() {
   localStorage.setItem("jd-options", JSON.stringify(settings));
 }
 export type Frame = {
+  signalOffset?: number;
   time: number;
   car: Vehicle;
   actors: Participant[];
@@ -152,6 +154,7 @@ export type Report = {
   braking?: BrakingAttempt;
   ring?: RingAttempt;
   change?: ChangeAttempt;
+  signals?: LightAttempt;
   crossing?: CrossingAttempt;
   hill?: { grade: number; progress: number; rollback: number; done: boolean };
   time: number;

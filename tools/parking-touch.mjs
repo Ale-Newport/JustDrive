@@ -9,12 +9,15 @@ const browser = await chromium.launch({
 });
 const issues = [];
 const rain = process.argv.includes("--rain");
+const signals = process.argv.includes("--signals");
 const change = process.argv.includes("--change");
-const shot = change
-  ? ".cache/change-"
-  : rain
-    ? ".cache/rain-"
-    : ".cache/parking-";
+const shot = signals
+  ? ".cache/signal-"
+  : change
+    ? ".cache/change-"
+    : rain
+      ? ".cache/rain-"
+      : ".cache/parking-";
 try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -35,10 +38,32 @@ try {
   await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
   await page.waitForSelector("#go:enabled");
   await tap("academy");
-  await tap(change ? "lesson:14" : rain ? "lesson:23" : "lesson:15");
-  await tap(change ? "changePractice" : rain ? "rainPractice" : "parkPractice");
+  await tap(
+    signals
+      ? "lesson:11"
+      : change
+        ? "lesson:14"
+        : rain
+          ? "lesson:23"
+          : "lesson:15",
+  );
+  await tap(
+    signals
+      ? "signalPractice"
+      : change
+        ? "changePractice"
+        : rain
+          ? "rainPractice"
+          : "parkPractice",
+  );
   await page.tap("#go");
-  if (change) {
+  if (signals) {
+    await control("hand").tap();
+    await page
+      .locator("#nav")
+      .filter({ hasText: /Arranca|Ámbar|Rojo/ })
+      .waitFor();
+  } else if (change) {
     await control("leftTurn").tap();
     assert.equal(
       await control("leftTurn").getAttribute("aria-label"),
@@ -88,7 +113,7 @@ try {
     );
   }
   await page.screenshot({ path: shot + "landscape.png" });
-  if (!rain && !change) {
+  if (!rain && !change && !signals) {
     await control("hand").tap();
     await page.waitForFunction(
       () => Number(document.querySelector("#speed").innerText) > 0,

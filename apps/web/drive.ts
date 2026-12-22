@@ -1,3 +1,10 @@
+import {
+  SignalLesson,
+  signalOffset,
+  lightPosition,
+} from "../../core/light-lesson.ts";
+import { signalSite, signalPlan, central } from "../../core/lights.ts";
+import { centralCurb } from "../../core/parking.ts";
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
 import { fondosCurb } from "../../core/parking.ts";
@@ -135,6 +142,7 @@ export async function drive(
       type === "rainDemo" ||
       type === "busDemo" ||
       type === "brakingDemo" ||
+      type === "signalDemo" ||
       type === "changeDemo" ||
       type === "ringDemo" ||
       type === "parkDemo" ||
@@ -238,7 +246,17 @@ export async function drive(
     Math.abs(start.t - straight.t) < 0.001
       ? new ChangeLesson(straight.edge)
       : undefined;
-  if (shift) traffic.agents = shift.actors;
+  const site =
+    !incident && s.mode === 2 && s.lesson === 11 ? signalSite(net) : undefined;
+  const signals =
+    site && start.edge === site.edge && Math.abs(start.t - site.t) < 0.001
+      ? new SignalLesson(net)
+      : undefined;
+  view.world.signalOffset = signals
+    ? signalOffset
+    : (incident?.frames[0].signalOffset ?? 0);
+  if (signals) traffic.agents = signals.actors;
+  else if (shift) traffic.agents = shift.actors;
   else if (ring) traffic.agents = [ring.actor];
   else traffic.populate(c);
   const report: Report = {
@@ -274,6 +292,7 @@ export async function drive(
   if (rain) report.rain = rain.attempt;
   if (transit) report.transit = transit.attempt;
   if (braking) report.braking = braking.attempt;
+  if (signals) report.signals = signals.attempt;
   if (shift) report.change = shift.attempt;
   if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
@@ -324,6 +343,7 @@ export async function drive(
     report.braking ||
     report.hill ||
     report.parking ||
+    report.signals ||
     report.change ||
     report.ring ||
     report.crossing ||
@@ -404,6 +424,7 @@ export async function drive(
   const snapshot = (): Frame => ({
     time: t,
     car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
+    signalOffset: view.world.signalOffset || undefined,
     walker: view.world.parkWalker,
     riders: view.world.riders.length
       ? view.world.riders.map((r) => ({ ...r }))
@@ -648,6 +669,7 @@ export async function drive(
     ctx.stroke();
     ctx.fill();
   }
+  let lastBar: { edge: number; gap: number } | undefined;
   function roadCheck() {
     const closest = net.nearest(c, 35, false, edge);
     if (closest.edge) edge = closest.edge;
@@ -690,9 +712,24 @@ export async function drive(
       control = applies(net, directed);
     if (d > 12) stopped = false;
     if (d < 9 && v < 0.5) stopped = true;
-    if (d < 2.1 && v > 3 && !stopped && control) {
+    const measured = signalPlan(control?.[1]);
+    if (measured) {
+      const gap = lightPosition(c, measured, directed).gap;
+      if (
+        gap < 0 &&
+        lastBar?.edge === directed &&
+        lastBar.gap >= 0 &&
+        signalPhase(net, directed, t + view.world.signalOffset) === "red"
+      )
+        log("red");
+      lastBar = { edge: directed, gap };
+    } else lastBar = undefined;
+    if (d < 2.1 && v > 3 && !stopped && control && !measured) {
       if (control[2] === "stop") log("stop");
-      if (controlled(control) && signalPhase(net, directed, t) === "red")
+      if (
+        controlled(control) &&
+        signalPhase(net, directed, t + view.world.signalOffset) === "red"
+      )
         log("red");
     }
     if (route.length) {
@@ -827,6 +864,7 @@ export async function drive(
       rain.drive(c, u, t);
     } else if (type === "busDemo" && transit) transit.drive(c, u, t);
     else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
+    else if (type === "signalDemo" && signals) signals.drive(c, u, t);
     else if (type === "changeDemo" && shift) turn = shift.drive(c, u, t);
     else if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
@@ -843,11 +881,12 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      if (!ring && !shift) traffic.populate(c);
+      if (!ring && !shift && !signals) traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
-    if (shift) shift.move(c);
+    if (signals) signals.move(t);
+    else if (shift) shift.move(c);
     else if (ring) ring.move(c);
     else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
@@ -855,13 +894,15 @@ export async function drive(
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
     const way = net.way(edge)[0];
     const kerbHit =
-      way === fondosWay
-        ? fondosCurb(c)
-        : way === 44886592
-          ? schoolCurb(c)
-          : way === arenaWay
-            ? arenaCurb(c)
-            : undefined;
+      way === central.way
+        ? centralCurb(c)
+        : way === fondosWay
+          ? fondosCurb(c)
+          : way === 44886592
+            ? schoolCurb(c)
+            : way === arenaWay
+              ? arenaCurb(c)
+              : undefined;
     const curb = kerbHit
       ? resolveContact(c, kerbHit, c)
       : bay && Math.abs(edge) === Math.abs(bay.edge)
@@ -951,6 +992,10 @@ export async function drive(
             : parkingPrompt(parking, c, hold);
       }
     }
+    if (signals) {
+      signals.check(c, t, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = signals.prompt(t);
+    }
     if (shift) {
       shift.check(c, turn, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = shift.prompt();
@@ -980,22 +1025,25 @@ export async function drive(
     if (
       demo &&
       (t >
-        (shift
-          ? 29
-          : rain
-            ? 33
-            : transit
-              ? 38
-              : braking
-                ? 18
-                : ring
-                  ? 31
-                  : hill
-                    ? 11
-                    : report.crossing
-                      ? 27
-                      : 16) ||
-        (!shift &&
+        (signals
+          ? 36
+          : shift
+            ? 29
+            : rain
+              ? 33
+              : transit
+                ? 38
+                : braking
+                  ? 18
+                  : ring
+                    ? 31
+                    : hill
+                      ? 11
+                      : report.crossing
+                        ? 27
+                        : 16) ||
+        (!signals &&
+          !shift &&
           !rain &&
           !transit &&
           !braking &&

@@ -1,3 +1,4 @@
+import { frame as centralFrame, plan as sitePlan } from "../../core/lights.ts";
 import { frame as fondosFrame, cx as fx, cz as fz } from "../../core/fondos.ts";
 import { coordinates as matiasFrame } from "../../core/matias.ts";
 import matiasPlan from "../../core/matias.json";
@@ -322,7 +323,7 @@ export function streets(
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       if (
         fondos ||
-        (hoya && station > 0 && station < 208) ||
+        (hoya && station > -113 && station < 208) ||
         patios.lugo.trees.some((row) => row[0] === id)
       )
         trunks.push({ x, z, radius: w });
@@ -460,6 +461,7 @@ export function streets(
       square: 0xc2aa8b,
     };
     if (colorsByUse[kind]) {
+      if (kind === "square" && id === 849844178) continue;
       if (kind === "garden" && id === patios.east.garden) continue;
       const points: T.Vector2[] = [];
       for (let i = 0; i < coords.length; i += 2)
@@ -501,6 +503,15 @@ export function streets(
       const a = j / n,
         c = (j + 1) / n;
       if (fence) {
+        if (id === 31508227) {
+          const [X, , Z] = pt((a + c) * 0.5, 0, 0);
+          const { u, q } = centralFrame({ x: X, z: Z });
+          if (
+            Math.abs(u - sitePlan.entry[0]) < 2.57 &&
+            Math.abs(q - sitePlan.entry[1]) < 0.6
+          )
+            continue;
+        }
         const h = kind === "fence" ? 1.94 : 0.91;
         props.beam(pt(a, 0, -0.55), pt(a, 0, h), 0.043, 0x383e41);
         for (const v of [h, h * 0.3])

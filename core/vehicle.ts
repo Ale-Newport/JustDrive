@@ -303,6 +303,10 @@ export function vehicle(index: number, p: Pose) {
       driveTorque: 0,
       tractionBrake: 0,
       brakeTemp: 20,
+      valve: 0,
+      brakeLimit: 0,
+      appliedBrake: 0,
+      brakeSlip: 0,
       brakePower: 0,
       profile: 0,
       roadRise: 0,
@@ -415,6 +419,46 @@ export function rollTransfer(c: Vehicle, support: number, dt = step) {
 // contact never exceeds the friction circle of its current material.
 export function cornerPeak(cap: number, load: number, nominal: number) {
   return cap * (1 - 0.115 * clamp(load / nominal - 1, 0, 1.5));
+}
+// Per-wheel simplified hydraulic modulator. Brake forces are represented
+// at the rim in newtons. The previous wheel speed is the feedback channel.
+// Use a slip band above the knee of the implicit tyre force curve.
+export function modulate(
+  tyre: Vehicle["tyres"][number],
+  request: number,
+  longitudinal: number,
+  radius: number,
+  nominal: number,
+  enabled: boolean,
+) {
+  const v = Math.abs(longitudinal);
+  const slip = clamp(
+    1 - (tyre.omega * radius * Math.sign(longitudinal)) / Math.max(0.3, v),
+    -1,
+    1,
+  );
+  const delta = slip - tyre.brakeSlip;
+  tyre.brakeSlip = slip;
+  if (!enabled || v < 1.6 || request < 0.01 * nominal) {
+    tyre.valve = 0;
+    tyre.brakeLimit = request;
+  } else if (slip > 0.102 || (slip > 0.069 && delta > 0.011)) {
+    tyre.valve = -1;
+    // Rapid pressure release. A wheel which is still slowing after one
+    // control step opens the outlet further.
+    tyre.brakeLimit = Math.max(
+      0,
+      Math.min(request, tyre.brakeLimit) -
+        nominal * step * (8 + 40 * Math.min(0.35, Math.max(0, delta))),
+    );
+  } else if (tyre.valve && slip > 0.058) {
+    tyre.valve = 1;
+    tyre.brakeLimit = Math.min(request, tyre.brakeLimit);
+  } else if (tyre.valve) {
+    tyre.brakeLimit = Math.min(request, tyre.brakeLimit + step * nominal * 2.7);
+    tyre.valve = tyre.brakeLimit < request ? 2 : 0;
+  } else tyre.brakeLimit = request;
+  return tyre.brakeLimit;
 }
 export function advance(
   c: Vehicle,
@@ -560,6 +604,14 @@ export function advance(
     (pedal - c.pressure) *
     (1 - Math.exp(-dt / (pedal > c.pressure ? 0.048 : 0.031)));
   if (Math.abs(pedal - c.pressure) < 1e-6) c.pressure = pedal;
+  // Under sustained ABS intervention, limit the yaw moment on split grip.
+  // Bleed the side driving the error. Do not prescribe a restoring torque.
+  // Both the tyre model and the hydraulic channel can still limit braking.
+  const balance =
+    !u.hand && pedal > 0.24 && speed > 3.5 && c.tyres.some((t) => t.valve !== 0)
+      ? clamp((Math.abs(error) - 0.004) * (8 + 1.6 * speed), 0, 0.62)
+      : 0;
+  if (balance) c.esc = true;
   const brakeDemand =
     c.pressure * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
@@ -650,6 +702,7 @@ export function advance(
     tyre.brakeTemp =
       20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
     if (atRest) {
+      tyre.valve = tyre.appliedBrake = tyre.brakeLimit = tyre.brakeSlip = 0;
       tyre.omega = tyre.slip = 0;
       tyre.lateral = (gravityRight * load) / normal;
       tyre.force = (gravity * load) / normal;
@@ -713,9 +766,20 @@ export function advance(
           : 0;
       const electric = regen * m * axle * 0.5;
       const requested =
-        (service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric;
-      const brake = rearLocked ? m * 3 : Math.min(requested, reserve * 0.992);
-      if (!rearLocked && speed > 1.3 && requested > reserve) c.abs = true;
+        ((service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric) *
+        (sign === Math.sign(error * c.v) ? 1 - balance : 1);
+      if (!c.dist && speed > 0 && tyre.omega === 0)
+        tyre.omega = longitudinal / s.wheel;
+      const modulated = modulate(
+        tyre,
+        requested,
+        longitudinal,
+        s.wheel,
+        m * g * (steering ? staticFront : 1 - staticFront) * 0.5,
+        !rearLocked && u.brake > 0.01,
+      );
+      if (tyre.valve) c.abs = true;
+      const brake = rearLocked ? m * 3 : modulated;
       const demand = drive * axle * 0.5;
       const common = steering ? frontLimit : rearLimit;
       if (Math.abs(demand) > common && u.gas > 0.1) c.tc = true;
@@ -733,8 +797,7 @@ export function advance(
       tyre.tractionBrake = Math.abs(shaft - motor) * s.wheel;
       // Backward Euler for wheel inertia and linear longitudinal stiffness.
       // The friction ellipse then limits the resultant at each contact patch.
-      if (!tyre.load || (!c.dist && speed > 0 && tyre.omega === 0))
-        tyre.omega = longitudinal / s.wheel;
+      if (!tyre.load) tyre.omega = longitudinal / s.wheel;
       const angular = tyre.omega * s.wheel;
       const free = angular + (dt * motor) / effectiveWheelMass;
       const stiffness = (load * 16) / speedRef;
@@ -769,6 +832,7 @@ export function advance(
       const reacted = rearLocked
         ? 0
         : Math.min(brake, Math.abs(circum) / response);
+      tyre.appliedBrake = reacted;
       const generator = Math.min(electric, reacted);
       const effectiveMass = m * (steering ? 0.0065 : 0.0045);
       tyre.brakePower =

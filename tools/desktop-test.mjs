@@ -53,6 +53,7 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
+  const signals = process.argv.includes("--signals");
   const change = process.argv.includes("--change");
   const arena = process.argv.includes("--arena");
   const rain = arena || process.argv.includes("--rain");
@@ -61,10 +62,12 @@ try {
     await page.locator('[data-go="weatherSet:2"]').click();
   }
   const reverse = process.argv.includes("--reverse");
-  if (arena || change) {
-    for (const action of change
-      ? ["academy", "lesson:14", "changePractice"]
-      : ["academy", "lesson:23", "rainPractice"])
+  if (signals || arena || change) {
+    for (const action of signals
+      ? ["academy", "lesson:11", "signalPractice"]
+      : change
+        ? ["academy", "lesson:14", "changePractice"]
+        : ["academy", "lesson:23", "rainPractice"])
       await page
         .locator('[data-go="' + action + '"]:visible')
         .first()
@@ -82,7 +85,13 @@ try {
   }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
-  if (change) {
+  if (signals) {
+    await page.keyboard.down("s");
+    assert.match(
+      await page.locator("#streetNow").innerText(),
+      /Hoya del Enamorado/,
+    );
+  } else if (change) {
     await page.keyboard.down("s");
     assert.match(
       await page.locator("#streetNow").innerText(),
@@ -157,7 +166,15 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (change ? "change-" : arena ? "arena-" : reverse ? "reverse-" : "") +
+          (signals
+            ? "signals-"
+            : change
+              ? "change-"
+              : arena
+                ? "arena-"
+                : reverse
+                  ? "reverse-"
+                  : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

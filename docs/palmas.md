@@ -149,6 +149,35 @@ Las fachadas se ajustan a las huellas de Catastro mediante los contornos [830855
 
 ![Reflejos sobre la calzada mojada frente a los edificios de Fondos del Segura](media/fondos-mojado.jpg)
 
+## Pasos semaforizados
+
+El [extractor](../geo/signals.py) combina cinco nodos de cruce con las vías que desembocan en ellos. Las seis [peticiones de ortofoto](../geo/north.json) cubren Hoya del Enamorado, Pintor Felo Monzón y Escaleritas, con dos ediciones del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) por zona. Se han usado máxima actualidad y 2021, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Solo se distribuyen las [mediciones y geometrías derivadas](../core/signals.json).
+
+En cada caso se proyecta la ortofoto en EPSG 4083 a 0,20 m por píxel. Se interpola la intensidad sobre una malla local de 0,10 m y se busca el máximo medio en ventanas elegidas sobre la pintura. La interpolación no confiere precisión centimétrica. La distancia es longitudinal desde el centro de la línea hasta el nodo de cruce, siguiendo el eje del acceso.
+
+| Calle y nodo de OpenStreetMap | Sentido aproximado | Distancia | Edición elegida |
+|---|---|---:|---|
+| [Hoya del Enamorado](https://www.openstreetmap.org/node/4278325383) | Sur | 3,1 m | Máxima actualidad |
+| [Hoya del Enamorado](https://www.openstreetmap.org/node/4278325383) | Norte | 5,4 m | Máxima actualidad |
+| [Pintor Felo Monzón](https://www.openstreetmap.org/node/4278024226) | Sur | 3,9 m | 2021 |
+| [Pintor Felo Monzón](https://www.openstreetmap.org/node/4278024225) | Norte | 4,0 m | 2021 |
+| [Escaleritas](https://www.openstreetmap.org/node/1868115745) | Sur | 3,2 m | 2021 |
+| [Escaleritas](https://www.openstreetmap.org/node/1868115706) | Norte | 3,2 m | 2021 |
+
+En Hoya se observan dos filas a −0,6 y +2,9 m. La primera permite distinguir diez centros de marca y se ha trasladado el mismo patrón a la segunda, parcialmente oculta. La imagen de 2021 aún muestra franjas y máximos a −2,6 y +5,1 m. En las dos avenidas se eligió el par histórico por las sombras. Allí las posiciones de las filas y la separación de las marcas son aproximadas. El ancho de pintura y las dimensiones de los rebajes son estimaciones en todas las calles.
+
+![Paso de Hoya bajo lluvia en dirección norte](media/hoya-semaforo-lluvia.jpg)
+
+La [plaza peatonal](https://www.openstreetmap.org/way/849844178) tiene una banda de enlosado diagonal entre la acera y la verja. Se ajustó su contorno y la unión con el [camino del parque](https://www.openstreetmap.org/way/158811043). El dibujo se interpreta visualmente. El hueco en la verja, los bancos, los tres símbolos de accesibilidad y la ocupación con ocho coches son aproximaciones sin confirmación de normativa ni de horario. Se conserva libre el [acceso privado](https://www.openstreetmap.org/way/158806402) en la acera de enfrente.
+
+![Vista de inspección de la plaza y el acceso al parque](media/entrada-parque.jpg)
+
+Frente al parque faltaba casi toda la [relación residencial 16898312](https://www.openstreetmap.org/relation/16898312). Se recortaron los volúmenes del Catastro a la envolvente OSM, conservando el ala que ya se veía. Las cuatro partes añadidas y el ala previa cubren 1.337,7 m² en planta. Las seis zonas bajas del edificio corresponden a cuatro patios interiores en cubierta y dos piezas en los extremos. Se representan el escalón del terreno y las dos plantas superiores con una cota por planta estimada en 3,1 m. Los huecos, persianas, materiales y la marquesina son interpretaciones.
+
+![Cubiertas escalonadas y paso peatonal vistos desde el parque](media/hoya-central.jpg)
+
+El [ciclo de simulación](../core/lights.ts) dura 46 s en Hoya y 58 s en las dos avenidas. En cada avenida un peatón atraviesa las dos calzadas y la mediana en un solo recorrido. La posición de los postes, los tiempos y la velocidad peatonal son supuestos de entrenamiento. El pulsador es decorativo. Falta contrastar los programas municipales, la accesibilidad de los itinerarios y la posición actual de las marcas.
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -169,6 +198,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/patios.py
 .venv/bin/python geo/matias.py
 .venv/bin/python geo/fondos.py
+.venv/bin/python geo/signals.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

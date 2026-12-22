@@ -1,3 +1,10 @@
+import {
+  signalPlan,
+  lightTime,
+  progress,
+  traverse,
+  setback,
+} from "./lights.ts";
 import { passPose, planPass, type Pass } from "./passing.ts";
 import {
   frame as streetFrame,
@@ -77,12 +84,23 @@ function signalAxis(net: Network, i: number) {
   return net.segment(ref).yaw;
 }
 export function signalPhase(net: Network, i: number, time: number) {
-  return phase(time, signalAxis(net, i));
+  const s = signalPlan(net.controls.get(net.to(i))?.[1]);
+  return s ? lightTime(s, time).color : phase(time, signalAxis(net, i));
+}
+export function pedestrianPhase(net: Network, i: number, time: number) {
+  const s = signalPlan(net.controls.get(net.to(i))?.[1]);
+  const { t, green } = s
+    ? lightTime(s, time)
+    : { t: stage(time, signalAxis(net, i)) - 27, green: 31 };
+  if (t < 1.5 || t >= green - 2) return "red";
+  return t < green - 6 ? "green" : "flash";
 }
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
   if (!controlled(net.controls.get(id))) return pedestrian(time, id);
+  const s = signalPlan(net.controls.get(id)?.[1]);
+  if (s) return progress(s, time);
   const t = stage(time, signalAxis(net, i));
   const duration = Math.min(21, (width(net.way(i)) + 3) / 1.35);
   const start = 29 + (id % 4);
@@ -262,7 +280,8 @@ export class Traffic {
             gap,
             ahead?.[2] === "stop"
               ? Math.max(3.3 + d, distance - 0.83)
-              : distance - (crossing ? 1.96 : 0.83),
+              : distance -
+                  (crossing ? setback(signalPlan(ahead?.[1]), a.next) : 0.83),
           );
         if (Math.abs(turn) > 0.45)
           target = Math.min(
@@ -281,7 +300,11 @@ export class Traffic {
         (kind === "stop" && !a.done) ||
         (kind === "crossing" && passage(net, i, time) !== null)
       ) {
-        gap = Math.min(gap, d + (kind === "crossing" ? -1.96 : -0.83));
+        gap = Math.min(
+          gap,
+          d -
+            (kind === "crossing" ? setback(signalPlan(control?.[1]), i) : 0.83),
+        );
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {
           a.wait += dt;
           if (a.wait > 1.5) a.done = true;
@@ -464,6 +487,8 @@ export function pedestrian(t: number, id: number) {
 export function walker(net: Network, i: number, t: number) {
   const u = passage(net, i, t);
   if (u === null) return;
+  const s = signalPlan(net.controls.get(net.to(i))?.[1]);
+  if (s) return traverse(s, u);
   const platform = net.devices.nodes.get(net.to(i));
   const a = platform ?? net.point(i, 1),
     k =

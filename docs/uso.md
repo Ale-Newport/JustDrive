@@ -12,6 +12,23 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Semáforos en Hoya del Enamorado
+
+En **Academia → 12. Semáforos → Ver demostración en 3D**, pulsa **C** para observar la maniobra desde el asiento del conductor. La luz cambia a ámbar mientras te aproximas al paso junto al parque Juan Pablo II. El vehículo de frente también se detiene.
+
+![Vista desde el asiento del conductor mientras pasa el peatón](media/semaforo.jpg)
+
+Para conducir, elige el vehículo y el clima, pulsa **Preparar salida** e **Iniciar conducción**.
+
+1. Mantén el carril derecho y acércate a unos 24 km/h. El máximo del ejercicio es 30 km/h. El disco del cuadro muestra el límite importado de la calle, que puede ser distinto.
+2. Frena al aproximarte a la línea. Con la luz roja, el indicador muestra los metros que quedan hasta la pintura desde la esquina más adelantada del coche.
+3. Deja entre 0,45 y 5 m y permanece inmóvil al menos 1,5 s en rojo. Mantén el freno aunque el peatón ya haya pasado.
+4. Cuando la luz cambie a verde, comprueba el paso y avanza hasta que haya cruzado también la parte trasera del vehículo. Pulsa **Esc** y **Finalizar y ver informe** para revisar la distancia, la velocidad y la espera.
+
+El ciclo y los márgenes son propios del ejercicio. Si sales tarde, espera el siguiente rojo para hacer la parada. En **Práctica libre cerca de mi salida** se usa el entorno de la ubicación seleccionada. Para probar los pasos de otras calles, busca **Semáforo** en **Punto de partida** y elige **Avenida Pintor Felo Monzón** o **Avenida de Escaleritas**.
+
+En una frenada fuerte sobre mojado puede aparecer el indicador de ABS. El simulador calcula la velocidad angular de cada rueda y ajusta la fuerza de freno de cada una. La distancia varía con la velocidad, la adherencia, la temperatura y la pendiente. Los resultados son estimaciones, sin validez de ensayo de vehículos reales.
+
 ### Cambio de carril en Fondos del Segura
 
 En la web, abre **Academia → 15. Cambio de carril**. Con **Ver demostración en 3D** puedes observar cómo el compacto deja pasar al turismo que se acerca por la izquierda. Pulsa **C** una vez al arrancar para ver el retrovisor y la comprobación lateral desde la cabina.

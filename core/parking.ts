@@ -1,3 +1,4 @@
+import { central, at, plan as sitePlan, signalSite } from "./lights.ts";
 import {
   origin as fondosOrigin,
   bays,
@@ -409,4 +410,25 @@ export function fondosParking(net: Network) {
     }
   }
   return row;
+}
+
+export function centralCurb(c: Vehicle) {
+  return straightCurb(
+    c,
+    central,
+    (u, side) =>
+      (u > -1.3 && u < 3.6) ||
+      (side < 0 && Math.abs(u - sitePlan.driveway[0]) < 2.8)
+        ? Infinity
+        : 5.33,
+    -81,
+    22,
+  );
+}
+export function centralParking(net: Network): Parked[] {
+  if (!signalSite(net)) return [];
+  return [-74, -68, -59.6, -53, -42, -36.8, -30, -24].map((u, i) => ({
+    ...at(u, 4.23),
+    index: [0, 1, 7, 3, 5, 0, 9, 2][i],
+  }));
 }

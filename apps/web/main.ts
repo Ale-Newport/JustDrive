@@ -1,3 +1,4 @@
+import { signalSite } from "../../core/lights.ts";
 import { changeSite } from "../../core/fondos.ts";
 import { arenaSite } from "../../core/matias.ts";
 import { busSite } from "../../core/bus-lesson.ts";
@@ -383,6 +384,16 @@ async function setLesson(i: number, local = false) {
         btn("brakingPractice", "Preparar salida") +
         btn("brakingDemo", "Ver demostración en 3D", "secondary") +
         btn("brakingLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
+  if (i === 11 && !local && signalSite(net)) {
+    return show(
+      "Semáforos",
+      "<p>Siete Palmas · Calle Hoya del Enamorado</p><p>Sal por el carril derecho a unos 24 km/h. Al cambiar la luz, frena con suavidad. Deja entre 0,45 y 5 m desde el paragolpes hasta la línea y detente al menos 1,5 s en rojo. Mantén el freno hasta el verde y comprueba que el paso está libre antes de avanzar.</p>" +
+        "<p>Máximo de 30 km/h en esta práctica. El ciclo, el peatón y el coche de frente son simulados. Los tiempos y márgenes son educativos, sin calificación oficial.</p>" +
+        btn("signalPractice", "Preparar salida") +
+        btn("signalDemo", "Ver demostración en 3D", "secondary") +
+        btn("signalLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
   if (i === 14 && !local && changeSite(net)) {
@@ -836,6 +847,23 @@ async function menu(key: string) {
       }
       choosingGoal = false;
       s.lesson = 7;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "signalLocal":
+      return setLesson(11, true);
+    case "signalPractice":
+    case "signalDemo": {
+      const site = signalSite(net);
+      if (!site) return setLesson(11, true);
+      dlg.close();
+      if (k === "signalDemo") {
+        await start(-1, "signalDemo");
+        return setLesson(11);
+      }
+      choosingGoal = false;
+      s.lesson = 11;
       s.mode = 2;
       select(site.edge, site.t);
       break;
@@ -1334,6 +1362,20 @@ function summary(r: Report) {
               " mm"
             : "")
         : "") +
+      (r.signals
+        ? "</p><p>Hoya del Enamorado · " +
+          (r.signals.done
+            ? "Semáforo completado"
+            : esc(r.signals.error || "Objetivo pendiente")) +
+          "</p><p>Velocidad máxima " +
+          num(r.signals.speed) +
+          " km/h · espera en rojo " +
+          num(r.signals.waiting) +
+          " s" +
+          (r.signals.stop === undefined
+            ? ""
+            : " · distancia a la línea " + num(r.signals.stop) + " m")
+        : "") +
       (r.change
         ? "</p><p>Fondos del Segura · " +
           (r.change.done
@@ -1465,6 +1507,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const signals = type === "signalDemo" ? signalSite(net) : undefined;
+  if (type === "signalDemo" && !signals) return;
   const shift = type === "changeDemo" ? changeSite(net) : undefined;
   if (type === "changeDemo" && !shift) return;
   const ring = type === "ringDemo" ? ringSite(net) : undefined;
@@ -1479,6 +1523,7 @@ async function start(event = -1, type = "") {
     !!arena ||
     !!transit ||
     !!braking ||
+    !!signals ||
     !!shift ||
     !!ring ||
     !!bay ||
@@ -1502,24 +1547,32 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: shift
-                ? 14
-                : arena
-                  ? 23
-                  : transit
-                    ? 9
-                    : braking
-                      ? 7
-                      : ring
-                        ? 13
-                        : cross
-                          ? 9
-                          : bay
-                            ? 15
-                            : 17,
+              lesson: signals
+                ? 11
+                : shift
+                  ? 14
+                  : arena
+                    ? 23
+                    : transit
+                      ? 9
+                      : braking
+                        ? 7
+                        : ring
+                          ? 13
+                          : cross
+                            ? 9
+                            : bay
+                              ? 15
+                              : 17,
               car: bay
                 ? s.car
-                : arena || transit || braking || cross || ring || shift
+                : arena ||
+                    transit ||
+                    braking ||
+                    cross ||
+                    ring ||
+                    shift ||
+                    signals
                   ? 0
                   : 1,
               assist: false,
@@ -1534,6 +1587,7 @@ async function start(event = -1, type = "") {
       arena ??
         (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
         (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
+        signals ??
         shift ??
         ring ??
         cross ??
