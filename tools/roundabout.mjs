@@ -5,15 +5,20 @@ import { net } from "./load-network.mjs";
 import { clamp } from "../core/network.ts";
 import { vehicle, step, advance, cars } from "../core/vehicle.ts";
 import { RingLesson, ringSite } from "../core/roundabout.ts";
+import { YieldLesson } from "../core/yield-lesson.ts";
+import { feriaSite } from "../core/feria-lanes.ts";
+const feria = process.argv.includes("--feria");
+const demo = feria ? "yield" : "ring";
+const success = feria ? "Cesión completada" : "Segunda salida completada";
 
 // Record pedals and steering offline against the production terrain. The
 // browser receives only Gamepad API readings and the indicator key.
 function recording() {
-  const start = ringSite(net),
+  const start = feria ? feriaSite(net) : ringSite(net),
     wet = true;
   const c = vehicle(0, net.point(start.edge, start.t, true)),
     u = { steer: 0, gas: 0, brake: 0, hand: false, clutch: 0 },
-    l = new RingLesson();
+    l = feria ? new YieldLesson() : new RingLesson();
   let i = start.edge;
   const inputs = [];
   for (let n = 1; n < 32 * 120; n++) {
@@ -72,12 +77,12 @@ try {
   await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
   await page.waitForSelector("#go:enabled");
   const photo = (name) =>
-    page.screenshot({ path: ".cache/ring-" + name + ".png" });
+    page.screenshot({ path: ".cache/" + demo + "-" + name + ".png" });
   const prompt = async (text) => {
     await page
       .locator("#nav")
       .filter({ hasText: text })
-      .waitFor({ timeout: 26000 });
+      .waitFor({ timeout: 48000 });
     console.log(
       await page.locator("#modeNow").innerText(),
       await page.locator("#nav").innerText(),
@@ -85,33 +90,40 @@ try {
     );
   };
   await page.click("#place");
-  await click("venue:3");
+  await click(feria ? "venue:13" : "venue:3");
   assert.match(await page.locator("#street").innerText(), /Hoya del Enamorado/);
-  await page.fill("#query", "Glorieta de Hoya");
+  await page.fill(
+    "#query",
+    feria ? "Glorieta de Hoya del Enamorado y La Feria" : "Glorieta de Hoya",
+  );
   const place = page.locator("#matches button").first();
-  assert.match(await place.innerText(), /Lomo San Lázaro/);
+  assert.match(await place.innerText(), feria ? /La Feria/ : /Lomo San Lázaro/);
   await place.click();
   await photo("map");
   await click("academy");
-  await click("lesson:13");
+  await click(feria ? "lesson:12" : "lesson:13");
   await photo("setup");
-  await click("ringDemo");
+  await click(demo + "Demo");
   await prompt("Reduce");
   await photo("begin");
   await prompt("Cede el paso");
-  await page.waitForTimeout(5400);
+  if (feria)
+    await page.waitForFunction(
+      () => document.querySelector("#speed").innerText === "0",
+    );
+  else await page.waitForTimeout(5400);
   assert.equal(await page.locator("#speed").innerText(), "0");
   await photo("yield");
   await page.keyboard.press("c");
   await page.waitForTimeout(1900);
   await photo("driver");
   await prompt("Comprueba la izquierda");
-  await prompt("Mantén el exterior");
+  await prompt(feria ? "Primera salida · Avenida" : "Mantén el exterior");
   await photo("enter");
-  await prompt("Sal por la derecha");
+  await prompt(feria ? "Detente antes del paso" : "Sal por la derecha");
   await photo("second");
-  await prompt("Segunda salida completada");
-  await click("ringPractice");
+  await prompt(success);
+  await click(demo + "Practice");
   await click("weather");
   await click("weatherSet:2");
   await page.evaluate((samples) => {
@@ -134,19 +146,27 @@ try {
   await prompt("Reduce");
   await prompt("Cede el paso");
   await prompt("Comprueba la izquierda");
-  await prompt("Mantén el exterior");
-  await prompt("Indica a la derecha");
+  if (!feria) {
+    await prompt("Mantén el exterior");
+    await prompt("Indica a la derecha");
+  }
   await page.keyboard.press("x");
-  await prompt("Sal por la derecha");
+  await prompt(feria ? "Detente antes del paso" : "Sal por la derecha");
   await photo("rain");
-  await prompt("Segunda salida completada");
+  await prompt(success);
   await page.keyboard.press("x");
   await page.keyboard.press("Escape");
   await page.click("#finish");
   await page.waitForSelector("dialog[open]");
   const report = await page.locator("dialog").innerText();
   console.log(report.slice(0, 540));
-  assert.match(report, /Glorieta · Segunda salida completada/);
+  assert.match(
+    report,
+    feria
+      ? /La Feria · Cesión completada/
+      : /Glorieta · Segunda salida completada/,
+  );
+  if (feria) assert.match(report, /Margen al paso/);
   assert.match(report, /Espera en parado/);
   assert.match(report, /0 leves · 0 deficientes · 0 eliminatorias/);
   await page.reload();

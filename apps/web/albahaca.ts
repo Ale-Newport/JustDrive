@@ -1,3 +1,4 @@
+import { allotments } from "./feria-grounds.ts";
 import * as T from "three";
 import { busPaths } from "../../core/transit.ts";
 import { albahaca, curb, laneCentre } from "../../core/saramago.ts";
@@ -295,38 +296,7 @@ function schoolGround(b: Batch, props: Batch, net: Network) {
         props.beam(f(d, q, v), f(d + 3, q, v), 0.011, 0x5f6b65);
     }
   }
-  const rand = rng(204598962);
-  const [a, c, d, , e] = survey.garden.points;
-  // Plant beds follow the sloping allotments west of Hoya.
-  const plot = (u: number, v: number, h: number): V => {
-    const at = (j: number) =>
-      (a[j] * (1 - u) + c[j] * u) * (1 - v) + (e[j] * (1 - u) + d[j] * u) * v;
-    const x = at(0),
-      z = at(1);
-    return [x, net.height(x, z) + h, z];
-  };
-  for (let j = 0; j < 10; j++)
-    for (let i = 0; i < 8; i++) {
-      const u = 0.067 + 0.11 * i,
-        v = 0.048 + 0.09 * j;
-      const soil = rand() > 0.42 ? 0x72583c : 0x564633;
-      b.quad(
-        plot(u, v, 0.01),
-        plot(u + 0.091, v, 0.01),
-        plot(u + 0.091, v + 0.073, 0.01),
-        plot(u, v + 0.073, 0.01),
-        soil,
-      );
-      for (let k = 0; k < 4; k++) {
-        const t = v + 0.013 + k * 0.016;
-        if (rand() < 0.31) continue;
-        const h = 0.09 + rand() * 0.21;
-        const green = [0x5f7030, 0x618435, 0x426630, 0x436a27][
-          Math.floor(rand() * 4)
-        ];
-        props.beam(plot(u + 0.006, t, h), plot(u + 0.084, t, h), h, green);
-      }
-    }
+  allotments(b, props, net);
 }
 export function schoolArea(
   group: T.Group,

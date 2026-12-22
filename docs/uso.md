@@ -12,6 +12,21 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Ceda el paso en La Feria
+
+En la web, abre **Academia → 13. Ceda el paso**. Pulsa **Ver demostración en 3D** y después **C** para observar desde la cabina cómo cambia el campo de visión al mirar hacia las Borreras. El compacto sale hacia el norte por Hoya del Enamorado. El turismo que viene de la izquierda prosigue por el anillo.
+
+![Vista a la izquierda desde la cabina, con el turismo que llega por las Borreras](media/ceda-hoya.jpg)
+
+Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pulsa **Iniciar conducción**.
+
+1. Reduce antes de la cebra de Hoya. Sigue el carril a la derecha del cebreado central y mira a la izquierda con **1** o arrastrando la cámara.
+2. Deja pasar al turismo sin rebasar con el morro la línea discontinua. La práctica mide el tiempo parado en los últimos siete metros. No exige una duración mínima de espera en la entrada.
+3. Cuando la entrada esté libre, indica a la derecha con **X** y toma la primera salida, hacia la avenida de La Feria. El intermitente se comprueba al empezar a salir.
+4. Detén el coche durante un segundo, con el frontal entre 0,5 y 5 m antes de la cebra. Cancela el intermitente y termina con **Esc**. El informe incluye el margen medido desde el paragolpes.
+
+Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
+
 ### Pintor Felo Monzón
 
 Abre la calle de salida en la web, elige **Semáforo · Avenida Pintor Felo Monzón** y activa tráfico medio o alto. El coche sale en la calzada que mira al norte, en el carril contiguo a la vía de servicio. A la derecha está la parada 700. Al otro lado del paseo central se encuentra la 637. La presencia y posición de la guagua al arrancar dependen del espacio disponible y de la simulación.

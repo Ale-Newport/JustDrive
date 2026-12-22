@@ -53,6 +53,7 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
+  const feria = process.argv.includes("--feria");
   const avenue = process.argv.includes("--avenue");
   const signals = process.argv.includes("--signals");
   const change = process.argv.includes("--change");
@@ -79,6 +80,15 @@ try {
         .locator('[data-go="' + action + '"]:visible')
         .first()
         .click();
+  } else if (feria) {
+    await page.click("#place");
+    await page.locator('[data-go="venue:13"]').click();
+    assert.match(
+      await page.locator("#street").innerText(),
+      /Hoya del Enamorado/,
+    );
+    await page.locator('[data-go="traffic"]:visible').first().click();
+    await page.locator('[data-go="trafficSet:3"]').click();
   } else if (avenue) {
     await page.click("#place");
     await page.locator('[data-go="venue:11"]').click();
@@ -137,7 +147,7 @@ try {
     const speed = Number(await page.locator("#speed").innerText());
     console.log("km/h", speed);
     assert.ok(speed > 5);
-    if (avenue || process.argv.includes("--bus")) {
+    if (feria || avenue || process.argv.includes("--bus")) {
       await page.keyboard.down("s");
       await page.waitForFunction(
         () => Number(document.querySelector("#speed").innerText) === 0,
@@ -181,17 +191,19 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (avenue
-            ? "avenue-"
-            : signals
-              ? "signals-"
-              : change
-                ? "change-"
-                : arena
-                  ? "arena-"
-                  : reverse
-                    ? "reverse-"
-                    : "") +
+          (feria
+            ? "feria-"
+            : avenue
+              ? "avenue-"
+              : signals
+                ? "signals-"
+                : change
+                  ? "change-"
+                  : arena
+                    ? "arena-"
+                    : reverse
+                      ? "reverse-"
+                      : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

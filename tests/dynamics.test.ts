@@ -379,3 +379,59 @@ test("La pérdida súbita de adherencia o de apoyo limita la fuerza de deriva pr
   for (const t of c.tyres)
     assert.ok(Math.hypot(t.lateral, t.force) <= t.load * t.grip + 1e-8);
 });
+
+test("Al perder apoyo, la rueda conserva su giro y vuelve a rodar con una reacción limitada", () => {
+  for (const [i, s] of cars.entries()) {
+    for (const sign of [-1, 1]) {
+      const c = vehicle(i, p);
+      c.gear = 0;
+      c.v = sign * 11;
+      c.dist = 5;
+      for (const t of c.tyres) t.omega = c.v / s.wheel;
+      const t = c.tyres[1];
+      t.hub = t.sprung = 0.052;
+      t.omega *= 0.96;
+      const initial = t.omega;
+      advance(c, idle, 0);
+      assert.equal(t.load, 0);
+      assert.equal(Math.abs(t.lateral), 0);
+      assert.equal(Math.abs(t.force), 0);
+      assert.ok(Math.abs(t.omega - initial) < 1e-9);
+      advance(c, { ...idle, brake: 0.17 }, 0);
+      assert.ok(
+        !t.load && Math.abs(t.omega) < Math.abs(initial) && t.brakePower > 0,
+      );
+      let touch = false;
+      for (let n = 0; n < 150; n++) {
+        advance(c, idle, 0);
+        if (!touch && t.load > 0) {
+          touch = true;
+          assert.ok(sign * t.force < 0);
+        }
+        assert.ok(Math.hypot(t.force, t.lateral) <= t.load * t.grip + 1e-7);
+      }
+      assert.ok(touch && Math.abs(t.slip) < 0.01);
+    }
+  }
+});
+test("El par mueve una rueda motriz suspendida sin empujar el coche por el aire", () => {
+  const c = vehicle(
+    cars.findIndex((s) => s.ev),
+    p,
+  );
+  const s = cars[c.index];
+  c.v = 10;
+  c.dist = 10;
+  c.gear = 1;
+  for (const t of c.tyres) {
+    t.omega = c.v / s.wheel;
+    t.hub = t.sprung = 0.07;
+  }
+  const start = c.v;
+  advance(c, { ...idle, gas: 1 }, 0);
+  assert.ok(c.tyres.every((t) => !t.load && !t.force && !t.lateral));
+  assert.ok(
+    c.tyres.some((t) => t.driveTorque > 0 && t.omega * s.wheel > start),
+  );
+  assert.ok(c.v <= start);
+});

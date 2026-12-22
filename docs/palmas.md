@@ -203,6 +203,25 @@ En Escaleritas se sustituyeron dos aceras cruzadas en el [ramal 32004980](https:
 
 ![Bifurcación y refugio de Escaleritas](media/desvio-escaleritas.jpg)
 
+## Glorieta de La Feria y Hoya del Enamorado
+
+![Vista cenital en el motor con las cuatro entradas y el tráfico simulado](media/feria.jpg)
+
+El [proceso de extracción](../geo/feria.py) cruza el grafo OSM con dos imágenes de los [servicios PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), edición 2021 y máxima actualidad. Las [peticiones y huellas SHA-256](../geo/north.json) corresponden a un recorte de 280 × 240 m a 20 cm por píxel en REGCAN95 / UTM 28N. La fecha de descarga de la capa de máxima actualidad no identifica la fecha del vuelo.
+
+Se ajustó el borde del árido claro buscando la caída de luminosidad media en direcciones radiales. Los centros difieren unos 8 cm entre imágenes. Alrededor de ambos, el máximo de brillo del segundo anillo cae a 6,31 m. El [modelo](../core/feria.json) toma como centro E 455.903,23 m, N 3.109.068,61 m y como radios 4,81 y 6,31 m. Las cifras decimales sirven para reproducir el cálculo. La resolución de imagen, las sombras y la posición del borde impiden atribuirles precisión topográfica.
+
+| Ramal, visto desde el centro | Nodo peatonal OSM | Abscisa del paso en el modelo | Franjas | Evidencia |
+|---|---|---:|---:|---|
+| Avenida de La Feria | [361069187](https://www.openstreetmap.org/node/361069187) | 29,05 m | 11 | Se reconocen once máximos en ambas tomas |
+| Hoya hacia el parque | [4278325998](https://www.openstreetmap.org/node/4278325998) | 31,55 m | 10 | Siete máximos en 2021 y cuatro en la otra toma. Extremos aproximados |
+| Calle de las Borreras | [1716712174](https://www.openstreetmap.org/node/1716712174) | 32,62 m | 9 | Posición longitudinal tomada del nodo. Cinco y tres máximos. La copa oculta parte del paso |
+| Hoya hacia Albahaca | [4278326006](https://www.openstreetmap.org/node/4278326006) | 25,75 m | 10 | Diez máximos en ambas tomas |
+
+Cada abscisa mide la proyección desde el centro sobre la dirección del eje exterior de la calle. Se detecta la repetición de pintura en torno a un metro y se comprueba el perfil transversal. En los pasos despejados, la primera franja se ajusta con la mediana de ambas series. Las [marcas y bordillos](../core/feria.ts) alimentan el renderizado, los contactos y el material de cada rueda. La continuidad de los cuatro arcos procede del [anillo de OSM](https://www.openstreetmap.org/way/32005955). La abertura de los accesos, el cebreado, los triángulos, las líneas de cesión, los rebajes, las farolas, la palmera y la decoración se han interpretado para el simulador. Faltan una medición en calle y el inventario de señales.
+
+Al oeste del tramo norte están las 30 parcelas OSM 831408133 a 831408162 del [Huerto Urbano Siete Palmas](https://www.openstreetmap.org/way/204598962). Cada cuadrilátero conserva sus vértices. Se simulan las hileras de plantas y el riego. Al sureste, el [recinto privado](https://www.openstreetmap.org/way/1211372200) conserva su perímetro. En la fila sur se detectaron 14 trazos separados entre 2,45 y 2,65 m en PNOA 2021. La fila norte, los acabados de los muros y los 21 coches aparcados son ambientación. El recinto no se añade a la red pública de conducción.
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -225,6 +244,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/fondos.py
 .venv/bin/python geo/signals.py
 .venv/bin/python geo/avenue.py
+.venv/bin/python geo/feria.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

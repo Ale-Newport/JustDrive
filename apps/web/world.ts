@@ -1,3 +1,6 @@
+import { schoolLot } from "./feria-grounds.ts";
+import { feria, feriaClip, feriaZebras } from "../../core/feria.ts";
+import { buildFeria, feriaShader, feriaLights } from "./feria.ts";
 import {
   avenuesScene,
   avenueFacade,
@@ -282,6 +285,7 @@ export class Batch {
        diffuseColor.rgb=mix(vec3(.166,.174,.177),vec3(.588,.606,.606),light)*(.86+.12*grain+.13*noise)*(.83+.17*edge);
      }
      ${avenueShader}
+     ${feriaShader}
      vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
      vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
      if(sports.x>0. && sports.x<580. && sports.y> -12. && sports.y<150.){
@@ -396,6 +400,7 @@ export class Batch {
         `
         ${glazed ? windowLight : ""}
         ${avenueLights}
+        ${feriaLights}
         if(onFondos){
           // Simulated staggered lamp pools. Use the same spacing and
           // position as the luminaires. Fade out in strong daylight.
@@ -783,6 +788,7 @@ export class World {
       ...lotOccupancy(net),
       ...kerbParking(net),
       ...schoolParking(net),
+      ...schoolLot(),
     ];
   }
   markBay(bay: Bay) {
@@ -1087,6 +1093,14 @@ export class World {
             for (let k = 2; k < poly.length; k++)
               b.tri(poly[0], poly[k - 1], poly[k], color);
       }
+    if (inside(feria.x, feria.z))
+      buildFeria(
+        b,
+        props,
+        net,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality > 0,
+      );
     avenuesScene(
       b,
       props,
@@ -1178,7 +1192,11 @@ export class World {
       const avenue = avenueEdge(r[0], a);
       for (const d of avenue ? [] : [0, l]) {
         const [x, y, z] = f(d, 0);
-        if (inside(x, z) && !inJunction(r[0], { x, z })) {
+        if (
+          inside(x, z) &&
+          !feriaClip(r[0], { x, z }) &&
+          !inJunction(r[0], { x, z })
+        ) {
           const start = b.xyz.length;
           b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
@@ -1191,6 +1209,7 @@ export class World {
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
+        if (feriaClip(r[0], midPoint)) continue;
         const survey = nearbySignal(r[0], midPoint);
         const uSurvey = survey ? signalFrame(midPoint, survey).u : Infinity;
         if (r[0] === sharedWay) {
@@ -1568,6 +1587,7 @@ export class World {
             this.crossings.get(control[0]) === signed &&
             !site &&
             !crossingAt(control[1]) &&
+            !feriaZebras.has(control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))

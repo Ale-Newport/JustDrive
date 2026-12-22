@@ -1,3 +1,5 @@
+import { feriaLane } from "./feria-lanes.ts";
+import { feriaRing } from "./feria.ts";
 import { avenues, avenueEdge, avenuePose, crossingAt } from "./avenue.ts";
 import { at, frame, signalPlan } from "./lights.ts";
 import { approachingEntry } from "./ring-lanes.ts";
@@ -112,10 +114,18 @@ export class BusPath {
     const route = track?.route ?? plan.routes[direction];
     const joins: number[] = [];
     const controls: number[] = [];
-    for (const edge of edges) {
-      const count = Math.ceil(net.len(edge) / 0.42);
+    const first = edges.findIndex((i) => feriaRing.has(net.way(i)[0]));
+    const leaving = edges.findIndex((i, k) => k > first && !net.way(i)[9]);
+    const round =
+      first > 0 && leaving > first
+        ? feriaLane(net, edges.slice(first - 1, leaving + 1), true)
+        : undefined;
+    for (const [k, edge] of edges.entries()) {
+      const curve = round?.edges[k - first + 1];
+      const count = Math.ceil((curve?.length ?? net.len(edge)) / 0.42);
       for (let j = 0; j < count; j++) {
-        const origin = net.point(edge, j / count, !track);
+        const origin =
+          curve?.position(j / count) ?? net.point(edge, j / count, !track);
         const p = track
           ? avenuePose(track, frame(origin, track.site).u, true)
           : origin;

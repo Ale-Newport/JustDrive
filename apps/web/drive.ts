@@ -1,3 +1,6 @@
+import { feriaSite } from "../../core/feria-lanes.ts";
+import { YieldLesson } from "../../core/yield-lesson.ts";
+import { feriaPavement } from "../../core/feria.ts";
 import { avenuePavement } from "../../core/avenue.ts";
 import {
   SignalLesson,
@@ -5,7 +8,7 @@ import {
   lightPosition,
 } from "../../core/light-lesson.ts";
 import { signalSite, signalPlan, central } from "../../core/lights.ts";
-import { centralCurb, avenueCurb } from "../../core/parking.ts";
+import { centralCurb, avenueCurb, feriaCurb } from "../../core/parking.ts";
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
 import { fondosCurb } from "../../core/parking.ts";
@@ -145,6 +148,7 @@ export async function drive(
       type === "brakingDemo" ||
       type === "signalDemo" ||
       type === "changeDemo" ||
+      type === "yieldDemo" ||
       type === "ringDemo" ||
       type === "parkDemo" ||
       type === "hillDemo" ||
@@ -232,12 +236,20 @@ export async function drive(
   if (rain) traffic.cycles.lesson = rain;
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
-    !incident && s.mode === 2 && s.lesson === 13 ? ringSite(net) : undefined;
+    !incident && s.mode === 2
+      ? s.lesson === 12
+        ? feriaSite(net)
+        : s.lesson === 13
+          ? ringSite(net)
+          : undefined
+      : undefined;
   const ring =
     junction &&
     start.edge === junction.edge &&
     Math.abs(start.t - junction.t) < 0.001
-      ? new RingLesson()
+      ? s.lesson === 12
+        ? new YieldLesson()
+        : new RingLesson()
       : undefined;
   const straight =
     !incident && s.mode === 2 && s.lesson === 14 ? changeSite(net) : undefined;
@@ -295,7 +307,8 @@ export async function drive(
   if (braking) report.braking = braking.attempt;
   if (signals) report.signals = signals.attempt;
   if (shift) report.change = shift.attempt;
-  if (ring) report.ring = ring.attempt;
+  if (ring instanceof YieldLesson) report.yield = ring.attempt;
+  else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold = false,
     furthest = 0;
@@ -346,6 +359,7 @@ export async function drive(
     report.parking ||
     report.signals ||
     report.change ||
+    report.yield ||
     report.ring ||
     report.crossing ||
     (s.mode === 2 && s.lesson === 16)
@@ -682,7 +696,10 @@ export async function drive(
     const paved =
       width(r) / 2 +
       lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
-    const flare = localPavement(r[0], c) || avenuePavement(r[0], c);
+    const flare =
+      localPavement(r[0], c) ||
+      feriaPavement(r[0], c) ||
+      avenuePavement(r[0], c);
     const shared = r[0] === sharedWay;
     const lateral = shared
       ? distance(c, net.point(edge, closest.t, true))
@@ -870,7 +887,8 @@ export async function drive(
     else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
     else if (type === "signalDemo" && signals) signals.drive(c, u, t);
     else if (type === "changeDemo" && shift) turn = shift.drive(c, u, t);
-    else if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
+    else if ((type === "ringDemo" || type === "yieldDemo") && ring)
+      turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
     } else if (type === "hillDemo") {
@@ -898,7 +916,8 @@ export async function drive(
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
     const way = net.way(edge)[0];
     const kerbHit =
-      way === central.way
+      feriaCurb(c) ??
+      (way === central.way
         ? centralCurb(c)
         : way === fondosWay
           ? fondosCurb(c)
@@ -906,7 +925,7 @@ export async function drive(
             ? schoolCurb(c)
             : way === arenaWay
               ? arenaCurb(c)
-              : avenueCurb(c, way);
+              : avenueCurb(c, way));
     const curb = kerbHit
       ? resolveContact(c, kerbHit, c)
       : bay && Math.abs(edge) === Math.abs(bay.edge)
@@ -1006,7 +1025,7 @@ export async function drive(
       if (ticks % 12 === 1) $("nav").textContent = shift.prompt();
     }
     if (ring) {
-      ring.check(c, turn, contact);
+      ring.check(c, turn, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = ring.prompt(c);
     }
     if (transit) {
@@ -1181,8 +1200,10 @@ export async function drive(
         1.21 * windowAt(16.03, 18.13);
       view.look += clamp(target - view.look, -dt * 1.65, dt * 1.65);
     }
-    if (type === "ringDemo" && !drag) {
-      const look = clamp((t - 8.1) / 1.8, 0, 1) * clamp((15.2 - t) / 2.3, 0, 1);
+    if ((type === "ringDemo" || type === "yieldDemo") && !drag) {
+      const look =
+        clamp((t - 8.1) / 1.8, 0, 1) *
+        clamp(((type === "yieldDemo" ? 13.95 : 15.2) - t) / 2.3, 0, 1);
       const target =
         -(view.mode === 0 ? 0.73 : 1.04) * look * look * (3 - 2 * look);
       view.look += clamp(target - view.look, -dt * 1.2, dt * 1.2);

@@ -1,3 +1,4 @@
+import { approaches, feria, radial } from "./feria.ts";
 import type { Network } from "./network.ts";
 
 // Point of interest and driving approach are distinct. OSM place coordinates
@@ -94,6 +95,14 @@ export const venues = [
     x: 46758.1,
     z: 10874.1,
     road: { x: 46753.9, z: 10904.5 },
+  },
+  {
+    name: "Glorieta de Hoya del Enamorado y La Feria",
+    way: approaches[1].way,
+    x: feria.x,
+    z: feria.z,
+    road: radial(approaches[1], 53, approaches[1].axis),
+    reverse: true,
   },
 ];
 export function approach(net: Network, name: string) {

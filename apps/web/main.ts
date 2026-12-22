@@ -1,3 +1,4 @@
+import { feriaSite } from "../../core/feria-lanes.ts";
 import { signalSite } from "../../core/lights.ts";
 import { changeSite } from "../../core/fondos.ts";
 import { arenaSite } from "../../core/matias.ts";
@@ -407,6 +408,19 @@ async function setLesson(i: number, local = false) {
         btn("changePractice", "Preparar salida") +
         btn("changeDemo", "Ver demostración en 3D", "secondary") +
         btn("changeLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
+  if (i === 12 && !local && feriaSite(net)) {
+    return show(
+      "Ceda el paso",
+      "<p>Hoya del Enamorado · Avenida de La Feria</p><p>Acércate despacio al paso de peatones. Mira a la izquierda y deja pasar al turismo que circula por la glorieta. Mantén el morro detrás de la línea discontinua mientras pasa.</p>" +
+        "<p>Cuando tengas hueco, indica a la derecha con " +
+        esc(s.keys.rightTurn.replace("Key", "")) +
+        " y toma la primera salida. Detente un segundo entre 0,5 y 5 m antes del paso de La Feria.</p>" +
+        "<p>La parada final es un objetivo de esta práctica. Las marcas son aproximadas y el turismo sustituye al tráfico aleatorio. Demostración en seco con el compacto automático. Sin calificación oficial.</p>" +
+        btn("yieldPractice", "Preparar salida") +
+        btn("yieldDemo", "Ver demostración en 3D", "secondary") +
+        btn("yieldLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
   if (i === 13 && !local && ringSite(net)) {
@@ -881,6 +895,23 @@ async function menu(key: string) {
       }
       choosingGoal = false;
       s.lesson = 14;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "yieldLocal":
+      return setLesson(12, true);
+    case "yieldPractice":
+    case "yieldDemo": {
+      const site = feriaSite(net);
+      if (!site) return setLesson(12, true);
+      dlg.close();
+      if (k === "yieldDemo") {
+        await start(-1, "yieldDemo");
+        return setLesson(12);
+      }
+      choosingGoal = false;
+      s.lesson = 12;
       s.mode = 2;
       select(site.edge, site.t);
       break;
@@ -1395,6 +1426,23 @@ function summary(r: Report) {
           num(r.change.settled) +
           " s"
         : "") +
+      (r.yield
+        ? "</p><p>La Feria · " +
+          (r.yield.done
+            ? "Cesión completada"
+            : esc(r.yield.error || "Objetivo pendiente")) +
+          "</p><p>Espera en parado " +
+          num(r.yield.waiting) +
+          " s" +
+          (r.yield.entrySpeed === undefined
+            ? ""
+            : " · Entrada a " + num(r.yield.entrySpeed) + " km/h") +
+          " · Intermitente derecho " +
+          (r.yield.signalled ? "utilizado" : "pendiente") +
+          (r.yield.stop === undefined
+            ? ""
+            : " · Margen al paso " + num(r.yield.stop) + " m")
+        : "") +
       (r.ring
         ? "</p><p>Glorieta · " +
           (r.ring.done
@@ -1511,8 +1559,13 @@ async function start(event = -1, type = "") {
   if (type === "signalDemo" && !signals) return;
   const shift = type === "changeDemo" ? changeSite(net) : undefined;
   if (type === "changeDemo" && !shift) return;
-  const ring = type === "ringDemo" ? ringSite(net) : undefined;
-  if (type === "ringDemo" && !ring) return;
+  const ring =
+    type === "yieldDemo"
+      ? feriaSite(net)
+      : type === "ringDemo"
+        ? ringSite(net)
+        : undefined;
+  if ((type === "ringDemo" || type === "yieldDemo") && !ring) return;
   const braking = type === "brakingDemo" ? brakingSite(net) : undefined;
   if (type === "brakingDemo" && !braking) return;
   const arena = type === "rainDemo" ? arenaSite(net) : undefined;
@@ -1558,7 +1611,9 @@ async function start(event = -1, type = "") {
                       : braking
                         ? 7
                         : ring
-                          ? 13
+                          ? type === "yieldDemo"
+                            ? 12
+                            : 13
                           : cross
                             ? 9
                             : bay

@@ -1,3 +1,4 @@
+import { indexPaint, type Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 import plan from "./lazaro.json";
 
@@ -70,7 +71,6 @@ export function localPavement(id: number, p: Point) {
 }
 
 type Pair = [number, number];
-export type Mark = { a: Pair; b: Pair; width: number };
 export const markings: Mark[] = [];
 function line(a: Pair, b: Pair, width: number) {
   markings.push({ a, b, width });
@@ -134,43 +134,7 @@ giveWay([-4.65, 13.18], Math.PI + 0.35, 4.5);
 giveWay([12.7, 6.3], Math.PI / 2 + 0.42, 5.6);
 giveWay([-13.25, -4.55], -Math.PI / 2 + 0.32, 6.7);
 
-// Index the painted rectangles once. The same outlines feed the map,
-// the 3D mesh and the four contact patches on a wet or dry road.
-const cells = new Map<number, ((u: number, v: number) => boolean)[]>();
-function cell(x: number) {
-  return Math.floor(x / 4);
-}
-for (const {
-  a: [u, v],
-  b: [U, V],
-  width,
-} of markings) {
-  const x = U - u,
-    z = V - v,
-    l2 = x * x + z * z;
-  const contains = (i: number, j: number) => {
-    const t = (i - u) * x + (j - v) * z;
-    return (
-      t >= 0 &&
-      t <= l2 &&
-      ((i - u) * z - (j - v) * x) ** 2 <= 0.25 * width * width * l2
-    );
-  };
-  for (
-    let i = cell(Math.min(u, U) - width);
-    i <= cell(Math.max(u, U) + width);
-    i++
-  )
-    for (
-      let j = cell(Math.min(v, V) - width);
-      j <= cell(Math.max(v, V) + width);
-      j++
-    ) {
-      const k = i * 64 + j;
-      if (!cells.has(k)) cells.set(k, []);
-      cells.get(k)!.push(contains);
-    }
-}
+const painted = indexPaint(markings);
 export function localPaint(p: Point) {
   const { right: u, along: v } = axes(p);
   const r = Math.hypot(u, v);
@@ -181,5 +145,5 @@ export function localPaint(p: Point) {
     ((Math.atan2(u, -v) * 60) / Math.PI + 120) % 15 < 5
   )
     return true;
-  return cells.get(cell(u) * 64 + cell(v))?.some((mark) => mark(u, v)) ?? false;
+  return painted(u, v);
 }

@@ -54,5 +54,13 @@
   "escaleritas21.jpg": [
     "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456610,3108800,456860,3109260&WIDTH=1250&HEIGHT=2300&FORMAT=image/jpeg",
     "dce632b7e7c37a61717ac9e9f1dba2ab7abba38397c786706f6bbc47c5199392"
+  ],
+  "feria.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455760,3108960,456040,3109200&WIDTH=1400&HEIGHT=1200&FORMAT=image/jpeg",
+    "bbe71e272d4ebfdb6a5b783a560d4f427be795b1787e95df0c125b77b75548bb"
+  ],
+  "feria21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=455760,3108960,456040,3109200&WIDTH=1400&HEIGHT=1200&FORMAT=image/jpeg",
+    "e895cc51efbca2aff27623b41e8a5018fe744d99aaed8c0cdd58f4fa0ec19f03"
   ]
 }

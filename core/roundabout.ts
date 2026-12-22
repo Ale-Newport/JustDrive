@@ -1,3 +1,4 @@
+import { feria } from "./feria.ts";
 import { path } from "./ring-lanes.ts";
 import {
   yieldLine,
@@ -35,6 +36,13 @@ export function ringSite(net: Network) {
 // Model the raised kerb at the tyre, allowing bumper overhang.
 // The contact normal varies continuously around the circle.
 export function constrainIsland(c: Vehicle) {
+  return circularCurb(c, centre, island) ?? circularCurb(c, feria, feria.kerb);
+}
+function circularCurb(
+  c: Vehicle,
+  centre: { x: number; z: number },
+  island: number,
+) {
   if (distance(c, centre) > island + 4) return;
   const spec = cars[c.index];
   let deepest: Contact | undefined;
@@ -63,7 +71,7 @@ export function constrainIsland(c: Vehicle) {
         lever: (p.x - c.x) * nz - (p.z - c.z) * nx,
       };
   }
-  if (deepest) return resolveContact(c, deepest, centre);
+  if (deepest) return resolveContact(c, deepest, { ...centre, yaw: 0 });
 }
 
 const reference = path([

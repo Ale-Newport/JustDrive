@@ -530,7 +530,9 @@ function suspension(
   ) {
     t.hub = t.hubSpeed = t.sprung = t.springSpeed = t.vertical = 0;
   }
-  return Math.max(0, preload + impulse / step);
+  // Exact lift-off can leave a residual of a few ulps after summation.
+  const reaction = preload + impulse / step;
+  return reaction > 1e-8 ? reaction : 0;
 }
 export function advance(
   c: Vehicle,
@@ -847,14 +849,24 @@ export function advance(
       const limit = powered
         ? Math.min(steering ? frontHigh : rearHigh, common + 0.31 * m * g)
         : common;
-      const shaft = clamp(demand, -limit, limit);
-      const motor = clamp(shaft, -reserve, reserve);
+      // With the tyre in the air there is no road torque. The unloaded
+      // half-shaft can still accelerate the rotor until the traction brake
+      // catches up. Bound free acceleration and taper near the slip target.
+      const angular = tyre.omega * s.wheel;
+      const excess = (angular - longitudinal) * Math.sign(demand);
+      const headroom =
+        powered && !load
+          ? effectiveWheelMass * clamp((0.14 * speedRef - excess) * 18, 0, 26)
+          : 0;
+      const availableTorque = Math.max(limit, headroom);
+      const shaft = clamp(demand, -availableTorque, availableTorque);
+      const motor = clamp(shaft, -reserve - headroom, reserve + headroom);
       tyre.driveTorque = shaft * s.wheel;
       tyre.tractionBrake = Math.abs(shaft - motor) * s.wheel;
       // Backward Euler for wheel inertia and linear longitudinal stiffness.
       // The friction ellipse then limits the resultant at each contact patch.
-      if (!tyre.load) tyre.omega = longitudinal / s.wheel;
-      const angular = tyre.omega * s.wheel;
+      // In flight the same inertial update integrates any brake torque.
+      // On landing the slip reaction is bounded by the new normal load.
       const free = angular + (dt * motor) / effectiveWheelMass;
       const stiffness = (load * 16) / speedRef;
       const response = dt / effectiveWheelMass;
@@ -905,7 +917,10 @@ export function advance(
       fx += forward;
       fy += right;
       moment += dx * right - dy * forward;
-      work += Math.max(0, shaft * longitudinal);
+      work += Math.max(
+        0,
+        shaft * (load ? longitudinal : 0.5 * (angular + next)),
+      );
     }
   if (atRest) {
     c.v = c.side = c.spin = c.ay = c.ax = 0;

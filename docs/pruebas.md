@@ -1,5 +1,53 @@
 # Validación de JustDrive
 
+## Cesión en La Feria y pérdida de apoyo
+
+El 22 de diciembre de 2026 pasaron 123 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche, 593,23 kB y 149,68 kB con gzip. La regeneración desde los dos recortes PNOA y el extracto OSM dio el mismo SHA-256 de [feria.json](../core/feria.json). Se verificó la reproducibilidad del cálculo. Sigue pendiente contrastar en calle las [estimaciones geométricas](palmas.md#glorieta-de-la-feria-y-hoya-del-enamorado).
+
+### Conducción y contacto
+
+En los [ensayos de rueda](../tests/dynamics.test.ts) se elevó una esquina 52 mm con la rueda al 96 % de la velocidad de rodadura, en ambos sentidos a 11 m/s y en las doce configuraciones. Sin apoyo y en punto muerto se conservaron las revoluciones y desaparecieron las fuerzas de contacto. El pedal redujo el giro y calentó el freno. Al recuperar el apoyo apareció una reacción opuesta al movimiento, limitada por la carga y el agarre. Tras 150 pasos el deslizamiento absoluto era inferior al 1 %. En otra prueba, con las cuatro ruedas elevadas 70 mm, el par del eléctrico aceleró los rotores motrices sin acelerar el coche. La intervención para limitar el giro es una aproximación. Falta instrumentar la suspensión y el diferencial en vehículos reales.
+
+Las [pruebas locales](../tests/feria.test.ts) recorrieron 16 combinaciones de entrada y salida. Se muestrearon los flancos de una caja de 4 × 2 m cada 22 cm. Para la línea 35 se comprobaron los extremos, ejes y centro de ambos lados cada 15 cm dentro de 34 m del centro, en ambos sentidos. Todos los puntos quedaron dentro de la calzada. Se ensayaron los dos bordillos de cada acceso, los rebajes, el contacto con la isleta en las doce carrocerías y la separación de 21 coches del aparcamiento. La comprobación de la pintura usa las mismas franjas para las ruedas, la escena y el mapa.
+
+| Compacto con controlador a 120 Hz | Espera en parado | Entrada | Margen al paso |
+|---|---:|---:|---:|
+| Seco | 4,75 s | 10,44 km/h | 2,84 m |
+| Lluvia | 4,69 s | 9,61 km/h | 2,84 m |
+
+En Chrome, la [demostración y la práctica](../tools/roundabout.mjs) alcanzaron el objetivo. La segunda usó entradas de mando simuladas bajo lluvia y la tecla del intermitente. El informe registró 60 m, 24,6 km/h de máxima y 2,8 m hasta el paso. Se recuperó tras recargar. Al repetir acelerando antes de que pasara el turismo se registró el error. El núcleo también detectó el contacto y la salida sin indicar. La parada final forma parte de este ejercicio educativo.
+
+### Tráfico y presentación
+
+Al ensayar las entradas se observaron solapes al abandonar el nodo de unión. El cálculo ahora contempla la parte trasera del vehículo circulante, el acceso anterior ya comprometido y la frenada antes del paso. Otro solape de la línea 35 junto a Alférez Provisional se produjo al crear un turismo demasiado cerca de la intersección. Se reservó espacio al generar tráfico en cruces compartidos con guaguas.
+
+* En [144 sesiones de 90 segundos](../tools/feria-traffic.mjs), con tres densidades, un observador fijo sobre la isleta contó 1.301 vehículos en el anillo y 1.246 observados después en un ramal de salida. Los 55 restantes carecen de salida observada dentro de la ventana. No se detectaron solapes de carrocerías a 30 Hz entre vehículos con ambos centros a menos de 32 m de la isleta. Es un muestreo local y no demuestra ausencia de bloqueos o accidentes en otros escenarios.
+* Se repitieron 160 visitas a las paradas de las líneas 35 y 26 sin contactos detectados con las guaguas ni visitas perdidas, 70 colas semafóricas, 192 frenadas, doce descensos y los [42 recorridos a los 21 municipios](recorridos.md) sin recolocaciones.
+* Se capturaron 15 vistas de la zona a las 13 h en seco, 15 a las 17 h con lluvia y 15 a las 22 h. Los puntos de cámara y los aparcamientos próximos pasaron la comprobación de edificios. En Electron local, Mac M2 Max, calidad alta y tráfico alto, la ventana de 1920 × 1080 dio 120,1 FPS en ambas cámaras, p95 de 10,1 ms. Se midieron seis segundos por vista con el coche detenido tras acelerar y frenar. La película local de la demostración se decodificó completa, H.264 de 1600 × 900, 713 fotogramas a 30 FPS, 23,77 s, sin audio.
+
+### Repetición local
+
+Una vez preparados los [datos geográficos](palmas.md#regeneración-local), ejecutar los ensayos de navegador con el servidor de desarrollo en el puerto 5173. Los dos últimos comandos usan Electron para Mac.
+
+```sh
+.venv/bin/python geo/feria.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node --import tsx tools/feria-traffic.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/signal-queues.mjs
+node --import tsx tools/abs.mjs
+node --import tsx tools/brake-descent.mjs
+node tools/municipalities.mjs
+node --import tsx tools/roundabout.mjs http://127.0.0.1:5173/ --feria
+node tools/structures.mjs http://127.0.0.1:5173/ --feria --hour=13
+node tools/structures.mjs http://127.0.0.1:5173/ --feria --hour=17 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --feria --hour=22
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --feria --high
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --feria
+```
+
 ## Avenida Pintor Felo Monzón y suspensión
 
 El 22 de diciembre de 2026 se ejecutaron 115 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de 593,23 kB que incluye Three.js. El extractor de la avenida volvió a generar [los mismos datos](../core/avenue.json) a partir de las entradas locales verificadas.

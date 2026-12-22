@@ -1,3 +1,5 @@
+import { chooseFeria } from "./feria-lanes.ts";
+import { acrossFeria, feriaRing, feria, feriaZebras } from "./feria.ts";
 import { crossingAt } from "./avenue.ts";
 import { AvenueCrossings } from "./avenue-crossings.ts";
 import {
@@ -66,6 +68,9 @@ type Agent = Participant & {
   target: number;
   done: boolean;
 };
+function plannedCar(p: Pose): p is Agent {
+  return "lane" in p && "t" in p;
+}
 export function applies(net: Network, i: number) {
   const c = net.controls.get(net.to(i));
   if ((c?.[4] === "forward" && i < 0) || (c?.[4] === "backward" && i > 0))
@@ -158,8 +163,17 @@ export class Traffic {
         continue;
       if (crossingAt(applies(net, i)?.[1]) && (1 - t) * net.len(i) < 10)
         continue;
+      // Near a junction shared with a bus, allow for the swept front
+      // corner and the stopping distance before creating a moving car.
+      if (
+        (1 - t) * net.len(i) < 10 &&
+        net.choices(i).length > 1 &&
+        this.service.runs.some((r) => r.path.junctions.has(net.to(i)))
+      )
+        continue;
       const pos = approachLane(net, i, t);
       if (
+        distance(pos, feria) < 36 ||
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
@@ -231,6 +245,8 @@ export class Traffic {
       const entering = !!(a.next && !r[9] && net.way(a.next)[9]);
       if (entering && !a.lane && net.way(a.next)[0] === ringWay)
         a.lane = ringLane(net, i, a.next, this.random);
+      else if (entering && !a.lane && feriaRing.has(net.way(a.next)[0]))
+        a.lane = chooseFeria(net, i, a.next, this.random);
       a.indicator = r[9]
         ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
         : !entering &&
@@ -246,6 +262,18 @@ export class Traffic {
         net.devices.edges.has(Math.abs(a.next))
       )
         target = Math.min(target, passageSpeed(net, i, a.next, d));
+      // Decelerate on the axis before the zebra, while the car at the
+      // yield line may still be hidden by the flare.
+      if (
+        control &&
+        feriaZebras.has(control[1]) &&
+        a.next &&
+        net.choices(a.next).some((j) => feriaRing.has(net.way(j)[0]))
+      )
+        target = Math.min(
+          target,
+          Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3.5)),
+        );
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
       if (a.lane) {
@@ -429,6 +457,28 @@ export class Traffic {
             gap = Math.min(gap, them.u - us.u - 2.4);
         } else if (along > 0 && Math.abs(across) < 1.86)
           gap = Math.min(gap, along - 2.4);
+        // A vehicle can already be committed to the preceding arm while
+        // its centre still belongs to the entry edge. Include its approach
+        // when reserving this merge. Never make two waiting cars yield
+        // to each other on opposite sides of the island.
+        if (
+          entering &&
+          d > 4.5 &&
+          d < 26 &&
+          feriaRing.has(net.way(a.next)[0]) &&
+          plannedCar(b) &&
+          b.lane?.index === 0
+        ) {
+          const approach = b.lane.edges[0];
+          const ring = approach.next;
+          if (
+            ring &&
+            ring !== a.next &&
+            approach.length * (1 - b.t) <= 4.5 &&
+            approachingEntry(net, a.next, b, ring)
+          )
+            gap = Math.min(gap, d - 3.7);
+        }
         if (
           entering &&
           // Once a nose has crossed the merge line, stopping in the
@@ -443,10 +493,7 @@ export class Traffic {
             "edge" in b ? (b.edge as number) : playerEdge,
           )
         ) {
-          gap = Math.min(
-            gap,
-            d - (net.way(a.next)[0] === ringWay ? 3.7 : 1.55),
-          );
+          gap = Math.min(gap, d - (a.lane ? 3.7 : 1.55));
         }
         if (
           !r[9] &&
@@ -520,6 +567,7 @@ export function walker(net: Network, i: number, t: number) {
     k =
       (u - 0.5) * ((platform ? platform.halfWidth * 2 : width(net.way(i))) + 3);
   return (
+    acrossFeria(net.controls.get(net.to(i))?.[1], a, u) ??
     onStripes(a, net.way(i)[0], u) ?? {
       x: a.x - Math.sin(a.yaw) * k,
       z: a.z + Math.cos(a.yaw) * k,

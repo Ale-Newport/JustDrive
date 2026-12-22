@@ -1,3 +1,4 @@
+import { feria, feriaRing } from "./feria.ts";
 import { centre, ringWay, uv } from "./lazaro.ts";
 import {
   clamp,
@@ -11,7 +12,10 @@ import { local } from "./parking.ts";
 type Pair = [number, number];
 // Arc length, not cubic parameter, controls motion. This keeps the speed
 // continuous across graph nodes even where the lane does not follow the axis.
-export function path(parts: Pair[][]) {
+export function path(
+  parts: Pair[][],
+  project: (u: number, v: number) => Point = uv,
+) {
   const points: (Point & { s: number })[] = [];
   for (const [a, b, c, d] of parts) {
     for (let j = points.length ? 1 : 0; j <= 96; j++) {
@@ -22,7 +26,7 @@ export function path(parts: Pair[][]) {
         3 * h * h * t * b[i] +
         3 * h * t * t * c[i] +
         t ** 3 * d[i];
-      const p = uv(value(0), value(1)),
+      const p = project(value(0), value(1)),
         prev = points.at(-1);
       points.push({ ...p, s: prev ? prev.s + distance(p, prev) : 0 });
     }
@@ -123,7 +127,15 @@ function lane(net: Network, route: number[]) {
         .map((part) => part.reverse()),
     );
   }
-  const curve = path(parts);
+  return splitLane(net, route, path(parts));
+}
+
+export function splitLane(
+  net: Network,
+  route: number[],
+  curve: ReturnType<typeof path>,
+  approach?: [number, number],
+) {
   // Filter the small changes in curvature where an arc meets a flare.
   // Use the physical distance along the curve for the kernel, fading it
   // near each end so the endpoints remain tied to the imported lanes.
@@ -142,6 +154,10 @@ function lane(net: Network, route: number[]) {
     return { x: x / 25, z: z / 25, yaw: Math.atan2(b.z - a.z, b.x - a.x) };
   };
   const lengths = route.map((i) => net.len(i));
+  if (approach) {
+    lengths[0] = approach[0];
+    lengths[lengths.length - 1] = approach[1];
+  }
   const rest = lengths.slice(1, -1).reduce((a, b) => a + b, 0);
   const share = Math.min(
     (0.91 * curve.lengthMetres) / (lengths[0] + lengths.at(-1)!),
@@ -199,6 +215,19 @@ export function approachingEntry(
   const merge = net.from(ring),
     speed = Math.max(0, Number("v" in other ? other.v : 5));
   const horizon = Math.min(34 + extra, 5.5 + extra + speed * 2.7);
+  if (feriaRing.has(net.way(ring)[0])) {
+    // The logical node is upstream of the geometric merge. The car
+    // remains a conflict while its rear sweeps across the incoming lane.
+    const node = net.node(merge);
+    const bearing = (p: Point) => Math.atan2(p.z - feria.z, p.x - feria.x);
+    const delta = bearing(other) - bearing(node);
+    const along = 9.8 * Math.atan2(Math.sin(delta), Math.cos(delta));
+    return (
+      distance(other, feria) < 20 &&
+      along > -9.1 - extra * 0.5 &&
+      along < horizon + 3
+    );
+  }
   if (distance(other, net.node(merge)) > horizon + 4) return false;
   let along = net.len(edge) * (1 - net.project(other, edge).t);
   for (let j = 0; j < 40 && along < horizon; j++) {

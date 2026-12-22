@@ -1,3 +1,4 @@
+import type { YieldAttempt } from "../../core/yield-lesson.ts";
 import type { LightAttempt } from "../../core/light-lesson.ts";
 import type { ChangeAttempt } from "../../core/change.ts";
 import type { Rider, RainAttempt } from "../../core/cycling.ts";
@@ -154,6 +155,7 @@ export type Report = {
   transit?: BusAttempt;
   braking?: BrakingAttempt;
   ring?: RingAttempt;
+  yield?: YieldAttempt;
   change?: ChangeAttempt;
   signals?: LightAttempt;
   crossing?: CrossingAttempt;

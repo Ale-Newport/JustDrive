@@ -1,3 +1,4 @@
+import { feria, kerbSegments } from "./feria.ts";
 import {
   avenue,
   crossSection,
@@ -548,4 +549,33 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
       };
   }
   return hit;
+}
+
+export function feriaCurb(c: Vehicle): Contact | undefined {
+  if (Math.abs(c.x - feria.x) > 50 || c.z - feria.z > 52 || c.z - feria.z < -94)
+    return;
+  const spec = cars[c.index];
+  let deepest: Contact | undefined;
+  const wheels = c.tyres.map((_, i) =>
+    offset(
+      c,
+      ((i < 2 ? 1 : 0) - spec.staticFront) * spec.base,
+      (i % 2 ? 1 : -1) * spec.track * 0.5,
+    ),
+  );
+  for (const { x, z, nx, nz, tx, tz, length } of kerbSegments) {
+    if (Math.abs(x - c.x) > 4 || Math.abs(z - c.z) > 4) continue;
+    for (let i = 0; i < 4; i++) {
+      const w = wheels[i],
+        dx = w.x - x,
+        dz = w.z - z;
+      const u = dx * tx + dz * tz;
+      if (u < -0.015 || u > length + 0.015) continue;
+      const heading = w.yaw + c.tyres[i].steer - Math.atan2(tz, tx);
+      const depth = wheelExtent(spec, heading) - nx * dx - nz * dz;
+      if (depth > (deepest?.depth ?? 0) && depth < 0.42)
+        deepest = { nx, nz, depth, lever: (w.x - c.x) * nz - (w.z - c.z) * nx };
+    }
+  }
+  return deepest;
 }

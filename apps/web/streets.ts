@@ -1,3 +1,6 @@
+import { feria, approaches, armFrame, kerb } from "../../core/feria.ts";
+import { schoolWall } from "./feria-grounds.ts";
+import { feriaPavement } from "../../core/feria.ts";
 import {
   avenue,
   avenuePlan,
@@ -83,6 +86,7 @@ export function intrudes(net: Network, x: number, z: number) {
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
+  if (feriaPavement(r[0], { x, z })) return true;
   if (avenue(r[0]) && avenuePavement(r[0], { x, z })) return true;
   if (r[0] === sharedWay)
     return (
@@ -93,7 +97,7 @@ export function intrudes(net: Network, x: number, z: number) {
   );
 }
 
-function datePalm(
+export function datePalm(
   b: Batch,
   x: number,
   y: number,
@@ -334,6 +338,15 @@ export function streets(
       }
       const lakeside = station > -362 && station < -15 && k < -12 && k > -80;
       const park = hoya && k < 0;
+      const circle = distance({ x, z }, feria) < 60;
+      const arm =
+        circle &&
+        approaches.find((a) => {
+          const { u, q } = armFrame(a, { x, z });
+          const gap = Math.sign(q) * (q - kerb(a, u, Math.sign(q)));
+          return u >= 15 && u < a.end && gap > 0.56 && gap < 1.93;
+        });
+      if (arm && quality > 0) treeWell(b, net, x, z, false, arm.cos, arm.sin);
       const mature = park || lakeside || !!median;
       if (
         hoya &&
@@ -367,6 +380,7 @@ export function streets(
         ? 0.24 + rand() * 0.07
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       if (
+        circle ||
         felo ||
         fondos ||
         (hoya && station > -113 && station < 208) ||
@@ -387,7 +401,8 @@ export function streets(
           j % 2 ? 0x685945 : 0x594637,
         );
       }
-      const full = quality === 2 && (felo || hoya || lakeside || fondos);
+      const full =
+        quality === 2 && (circle || felo || hoya || lakeside || fondos);
       const count =
         quality === 0
           ? 5
@@ -413,7 +428,7 @@ export function streets(
           z + Math.sin(a) * spread,
         ];
         if (j >= 3 && j < (hoya ? 10 : 7)) {
-          if (felo || hoya || lakeside || fondos) {
+          if (circle || felo || hoya || lakeside || fondos) {
             const mid: V = [
               (top[0] + fork[0]) / 2,
               y + h * 0.68,
@@ -512,6 +527,7 @@ export function streets(
       playground: 0xb5774a,
       square: 0xc2aa8b,
     };
+    if (id === feria.lot.id) continue;
     if (colorsByUse[kind]) {
       if (kind === "square" && id === 849844178) continue;
       if (kind === "garden" && id === patios.east.garden) continue;
@@ -573,6 +589,8 @@ export function streets(
             const u = a + k / (n * 7);
             props.beam(pt(u, 0, -0.29), pt(u, 0, h), 0.012, 0x556063);
           }
+      } else if (wall && (id === 158811026 || id === 205606785)) {
+        schoolWall(props, pt, a, c, id);
       } else if (wall) {
         const hedge = kind === "hedge",
           h = hedge ? 1.13 : kind === "retaining_wall" ? 0.55 : 1.59;

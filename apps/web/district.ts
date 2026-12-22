@@ -1,3 +1,4 @@
+import { feria, feriaMarks } from "../../core/feria.ts";
 import { centre, divider, island, markings } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import { hoyaAxis, offset } from "../../core/parking.ts";
@@ -77,6 +78,21 @@ export function district(net: Network) {
         ctx.stroke(path);
       }
     else if (origin && scale > 1.3) {
+      ctx.save();
+      ctx.translate(feria.x, feria.z);
+      ctx.beginPath();
+      ctx.arc(0, 0, feria.kerb, 0, 2 * Math.PI);
+      ctx.fillStyle = "#dfd5bc";
+      ctx.fill();
+      ctx.strokeStyle = "#fcf5dd";
+      for (const { a, b, width } of feriaMarks) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.save();
       ctx.translate(centre.x, centre.z);
       ctx.rotate(centre.yaw);
