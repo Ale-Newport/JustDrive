@@ -7,20 +7,30 @@ import {
   courtPoint,
   matias,
 } from "../core/matias.ts";
-import { arenaCurb } from "../core/parking.ts";
+import { arenaCurb, curbContact, hoyaBay } from "../core/parking.ts";
+import { homeSite } from "../core/home.ts";
+import { at } from "../core/light-frame.ts";
+import park from "../core/hoya-crossing.json" with { type: "json" };
+
+const hoya = process.argv.includes("--hoya");
+const bay = hoya ? hoyaBay(net) : null;
+const crossings = hoya
+  ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
+  : arenaCrossings;
+const way = hoya ? 32196776 : arenaWay;
 
 // Same initial velocity and full pedal at every crossing. A control
 // preserves the gradient and water, removing only the enamel.
 const input = { gas: 0, brake: 1, clutch: 1, steer: 0, hand: false };
 function stop(crossing, index, dir, film, control = false) {
-  const origin = courtPoint(
-    crossing,
-    (crossing.lo + crossing.hi) / 2 - dir * 5.7,
-    dir * 1.65,
-  );
+  const u = (crossing.lo + crossing.hi) / 2 - dir * 5.7;
+  const origin = hoya
+    ? at(u, dir * 1.56, homeSite)
+    : courtPoint(crossing, u, dir * 1.65);
   const c = vehicle(index, {
     ...origin,
-    yaw: matias.yaw + crossing.turn + (dir < 0 ? Math.PI : 0),
+    yaw:
+      (hoya ? homeSite : matias).yaw + crossing.turn + (dir < 0 ? Math.PI : 0),
   });
   c.v = 40 / 3.6;
   c.gear = cars[index].ev ? 1 : 2;
@@ -28,11 +38,15 @@ function stop(crossing, index, dir, film, control = false) {
   c.rpm = gearRPM(c, c.gear);
   let paint = 0,
     mixed = 0,
-    edge = 0;
+    // Approach from the preceding lane, as in drive.ts. An untracked
+    // nearest-centre query at the T junction favours the driveway.
+    edge = hoya
+      ? net.nearest(at(u - dir * 5, dir * 1.56, homeSite), 8).edge
+      : 0;
   for (let n = 0; n < 120 * 6; n++) {
     if (n % 8 === 0) {
       edge = net.nearest(c, 8, false, edge).edge;
-      assert.equal(net.way(edge)[0], arenaWay);
+      assert.equal(net.way(edge)[0], way);
     }
     const ground = net.contactPlane(c, edge, cars[index]);
     for (const patch of ground.patches) {
@@ -45,7 +59,7 @@ function stop(crossing, index, dir, film, control = false) {
       paint = Math.max(paint, share);
       if (share > 0.01 && share < 0.99) mixed++;
     }
-    assert.equal(arenaCurb(c), undefined);
+    assert.equal(hoya ? curbContact(c, bay) : arenaCurb(c), undefined);
     advance(
       c,
       input,
@@ -64,7 +78,7 @@ function stop(crossing, index, dir, film, control = false) {
   return c.dist;
 }
 const results = [];
-for (const crossing of arenaCrossings)
+for (const crossing of crossings)
   for (const dir of [-1, 1])
     for (const index of cars.keys()) {
       const dry = stop(crossing, index, dir, -1);
@@ -85,7 +99,7 @@ function extent(rows, key) {
   const x = rows.map((r) => r[key]);
   return [Math.min(...x), Math.max(...x)].map((x) => +x.toFixed(4));
 }
-for (const crossing of [...arenaCrossings, {}]) {
+for (const crossing of [...crossings, {}]) {
   const rows = results.filter(
     (r) => !crossing.node || r.node === crossing.node,
   );

@@ -503,12 +503,12 @@ test("El bordillo reacciona al neumático, conserva la componente paralela y res
 });
 
 test("Huellas de Juan Pablo II, plaza, dos canchas y franjas en el eje de Hoya", async () => {
-  const { buildPark, crossingPaint } = await import("../apps/web/parque.ts");
+  const { buildPark } = await import("../apps/web/parque.ts");
   const { Batch } = await import("../apps/web/world.ts");
   const { approach } = await import("../core/venues.ts");
   const { crossingSite } = await import("../core/crossing.ts");
   const { hoyaAxis, offset, local } = await import("../core/parking.ts");
-  const { paint, farBar } = await import("../core/surface.ts");
+  const { paint } = await import("../core/surface.ts");
   const axis = hoyaAxis(net)!,
     site = crossingSite(net)!;
   const byName = approach(net, "Parque Juan Pablo II")!;
@@ -532,19 +532,12 @@ test("Huellas de Juan Pablo II, plaza, dos canchas y franjas en el eje de Hoya",
     }
   }
   assert.ok(triangles[1] > triangles[0] && triangles[0] > 2500);
-  const mark = new Batch();
-  for (let d = 0; d < axis.len; d += 3)
-    crossingPaint(
-      mark,
-      (u, v, h = 0) => [u, h, v],
-      d,
-      d + 3 >= axis.len ? farBar : d + 3,
-    );
-  let area = 0;
-  for (let i = 0; i < mark.xyz.length; i += 18) {
-    const a = mark.xyz.slice(i, i + 9);
-    area += Math.abs((a[6] - a[0]) * (a[8] - a[2]));
-  }
+  const { crossingLines } = await import("../core/home.ts");
+  const area = crossingLines.reduce(
+    (sum, { a, b, width }) =>
+      sum + Math.hypot(b[0] - a[0], b[1] - a[1]) * width,
+    0,
+  );
   assert.ok(Math.abs(area - 24.5024) < 1e-6);
   assert.equal(paint.length, 12);
   for (const direction of [0, Math.PI]) {

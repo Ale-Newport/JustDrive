@@ -1,4 +1,3 @@
-import { homeLines, homeSite } from "../../core/home.ts";
 import { axisPaint, poleSites, stripeHalf } from "../../core/hoya-axis.ts";
 import { at } from "../../core/light-frame.ts";
 import type { Network } from "../../core/network.ts";
@@ -13,28 +12,8 @@ export function hoyaAxis(
   net: Network,
   inside: (x: number, z: number) => boolean,
 ) {
-  for (const {
-    a: [u, q],
-    b: [v, r],
-    width,
-  } of homeLines) {
-    const length = Math.hypot(v - u, r - q),
-      count = Math.ceil(length / 1.15);
-    const x = ((r - q) * width) / (2 * length),
-      z = ((u - v) * width) / (2 * length);
-    const pt = (t: number, s: number): V => {
-      const p = at(u + t * (v - u) + s * x, q + t * (r - q) + s * z, homeSite);
-      return [p.x, net.height(p.x, p.z) + 0.037, p.z];
-    };
-    for (let j = 0; j < count; j++) {
-      const mid = pt((j + 0.5) / count, 0);
-      if (!inside(mid[0], mid[2])) continue;
-      const a = j / count,
-        d = (j + 1) / count;
-      b.quad(pt(a, -1), pt(d, -1), pt(d, 1), pt(a, 1), 0xece9d5);
-    }
-  }
   for (const [a, end, q] of axisPaint) {
+    if (a > 0) continue; // Southern stroke is embedded in the park road.
     for (let u = a; u < end; u += 1.25) {
       const v = Math.min(end, u + 1.25);
       const mid = at((u + v) / 2, q);

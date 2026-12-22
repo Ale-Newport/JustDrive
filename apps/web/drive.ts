@@ -14,7 +14,7 @@ import {
 } from "../../core/controls-lesson.ts";
 import { MergeLesson, mergeSite } from "../../core/merge.ts";
 import { boulevard, kerbWidth } from "../../core/mall.ts";
-import { westLip, eastLip } from "../../core/home.ts";
+import { westLip, eastLip, parkAccess } from "../../core/home.ts";
 import { coaches } from "../../core/ramal.ts";
 import { Rehearsal, rehearsalSite } from "../../core/rehearsal.ts";
 import { OvertakeLesson } from "../../core/overtake.ts";
@@ -1618,7 +1618,7 @@ export async function drive(
               : avenueCurb(c, way));
     const curb = kerbHit
       ? resolveContact(c, kerbHit, c)
-      : bay && Math.abs(edge) === Math.abs(bay.edge)
+      : bay && (way === parkAccess || way === central.way)
         ? constrainCurb(c, bay)
         : undefined;
     if (curb !== undefined && curb > 0.15 && !report.parking)

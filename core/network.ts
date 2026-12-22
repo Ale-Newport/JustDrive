@@ -40,6 +40,8 @@ import {
 } from "./farinos.ts";
 import {
   droppedLip,
+  drainContact,
+  parkAccess,
   homeArea,
   homePaint,
   homeLane,
@@ -392,7 +394,7 @@ export class Network {
     const way = i ? this.way(i) : undefined;
     const material = roadMaterial(way?.[12].surface);
     const park =
-      way?.[0] === 32196776 &&
+      (way?.[0] === 32196776 || way?.[0] === parkAccess) &&
       Math.abs(p.z - 11510) < 9 &&
       (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
         distance(this.node(this.to(Math.abs(i))), south) < 0.3);
@@ -553,6 +555,8 @@ export class Network {
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);
+        if (hoya || park)
+          drainContact(point, p.yaw, patch, s.tread, steer, scale);
         if (park) droppedLip(point, p.yaw, patch, s.tread, steer, scale);
         if (fondos && !this.twoLaneCourse)
           stadiumLip(point, p.yaw, patch, s.tread, steer, scale);

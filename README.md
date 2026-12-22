@@ -14,7 +14,7 @@ La web permite comparar [las doce carrocerías](docs/media/flota-frente.jpg). Co
 
 En la web, elige **Punto de partida → Alférez Provisional · Ladera de Los Tarahales** para recorrer [el tramo sobre Hoya del Enamorado](docs/palmas.md#alférez-provisional-y-la-ladera-de-hoya). La pendiente baja a la derecha hacia el parque Juan Pablo II. Puedes ensayar la frenada en seco y con lluvia. La pintura de [los dos pasos](docs/palmas.md#las-once-franjas-del-paso-sur) cambia el agarre de cada rueda según la superficie de contacto. Consulta las [pruebas de frenada](docs/pruebas.md#frenada-y-neumáticos-entre-hoya-y-siete-palmas).
 
-En la web puedes recorrer [Hoya del Enamorado junto al parque Juan Pablo II](docs/palmas.md#aparcamiento-del-lado-del-parque). El lado del parque se ha reconstruido con seis ortofotos. Prueba las dos paradas en cabina o cambia a la cámara exterior para ver cómo se encienden los tres pilotos de freno con lluvia.
+En la web puedes recorrer [Hoya del Enamorado junto al parque Juan Pablo II](docs/palmas.md#aparcamiento-del-lado-del-parque). Prueba las dos paradas en cabina. En la segunda, observa [las franjas al llegar al paso](docs/media/hoya-paso-noche.jpg). Con lluvia verás [la pintura y los reflejos en el asfalto](docs/media/hoya-calzada.jpg). La cámara libre permite acercarse a [la escalinata de la plaza de las palmeras](docs/media/hoya-escalinata.jpg). El modelo combina varias ortofotos y cotas de terreno. La [reconstrucción de la plaza](docs/palmas.md#escalinata-y-jardines-de-juan-pablo-ii) explica qué partes siguen siendo estimaciones.
 
 ![Frenada al anochecer junto al parque Juan Pablo II](docs/media/hoya-freno.jpg)
 

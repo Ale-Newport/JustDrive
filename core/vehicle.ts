@@ -1009,6 +1009,7 @@ export function advance(
         patch?.gravelShare,
         patch?.pavingShare,
       );
+      if (patch?.drainShare) tyre.film *= 1 - 0.65 * patch.drainShare;
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
           vy = c.side + c.spin * dx;

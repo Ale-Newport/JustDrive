@@ -1,6 +1,9 @@
-import { paint } from "../../core/surface.ts";
+import survey from "../../core/park-plaza.json";
+import { homeSite } from "../../core/home.ts";
+import { frame } from "../../core/light-frame.ts";
 import plan from "../../core/parque.json";
-import { clamp, type Network, type Pose } from "../../core/network.ts";
+import { member } from "./matias.ts";
+import { clamp, rng, type Network, type Pose } from "../../core/network.ts";
 import { offset } from "../../core/parking.ts";
 import type { Batch, V } from "./world.ts";
 
@@ -20,16 +23,6 @@ function patch(
   c: number,
 ) {
   b.quad(p(u, v, h), p(x, v, h), p(x, z, h), p(u, z, h), c);
-}
-
-// Seven complete stripes and part of the eighth. Continue the pitch in shade.
-// Keep each patch on its original 3 m road panel across sector boundaries.
-export function crossingPaint(b: Batch, p: Frame, d: number, end: number) {
-  for (const [a, z, q, r] of paint) {
-    const u = Math.max(d, a),
-      v = Math.min(end, z);
-    if (v > u) patch(b, p, u, q, v, r, 0.038, ivory);
-  }
 }
 
 // Bilinear interpolation preserves all four surveyed corners. Heights come
@@ -68,17 +61,22 @@ function court(
     X = W - 1.42,
     Z = L - 1.95;
   patch(b, pt, -W, -L, W, L, 0, grass ? 0x305747 : 0x743635);
-  for (let i = 0; i < 10; i++)
+  for (let i = 0; i < 10; i++) {
+    const u = -W + 0.22,
+      l = (-L + 0.22) * (1 - i / 5),
+      r = (-L + 0.22) * (1 - (i + 1) / 5);
     patch(
       b,
       pt,
-      -W + 0.22,
-      (-L + 0.22) * (1 - i / 5),
-      W - 0.22,
-      (-L + 0.22) * (1 - (i + 1) / 5),
+      u,
+      l,
+      -u,
+      r,
       0.008,
       grass ? (i % 2 ? 0x467c59 : 0x417456) : i % 2 ? 0xac4940 : 0xa94740,
     );
+    b.pavement.panel(b.xyz.length, -6, u, -u, l, l, r, r);
+  }
   const beam = (
     u: number,
     v: number,
@@ -218,141 +216,363 @@ function court(
     }
 }
 
+const [bottom, top] = survey.levels;
+const [eastRail, westRail] = survey.edges;
+const [eastSide, westSide] = survey.stations;
+// Midpoints between light bands delimit the two outer flights. Give all
+// three flights the same sill and landing to prevent cracks across joins.
+const low = (eastSide[0] + westSide[0]) / 2 - 0.415;
+const high = (eastSide.at(-1)! + westSide.at(-1)!) / 2 + 0.405;
+export const parkBands = survey.stations.map((row) => [
+  low,
+  ...row.slice(1).map((u, i) => (row[i] + u) / 2),
+  high,
+]);
+function smooth(t: number) {
+  const x = clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
+// Cut only the display mesh. Allow for interpolation between the 5 m
+// ground vertices. Never lower the road, the path at the fence or the MDT.
+export function parkTerrain(x: number, z: number, y: number) {
+  if (x < 45733 || x > 45808 || z < 11418 || z > 11494) return y;
+  const { u, q } = frame({ x, z }, homeSite);
+  const weight = smooth(
+    Math.min((u - 131) / 17, (185 - u) / 7, (q - 10) / 5, (59 - q) / 5),
+  );
+  const cap =
+    bottom - 0.3 + (top - bottom) * clamp((u - low - 4) / (high - low), 0, 1);
+  return y + Math.min(0, cap - y) * weight;
+}
+
 function plaza(b: Batch, g: Frame, detail: boolean) {
   const [nw, , ne, , , sw] = plan.palms.points,
     [, south, , , east] = plan.square.points;
-  const left = ne[1],
-    right = nw[1],
-    center = (left + right) / 2;
-  const low = plan.bands[0] - 0.43,
-    high = plan.bands.at(-1)! + 0.4;
+  const center = (eastRail + westRail) / 2;
   const edge = (u: number, west: boolean) => {
-    const i = clamp((u - ne[0]) / (low - ne[0]), 0, 1);
-    return west ? right + (south[1] - right) * i : left + (east[1] - left) * i;
+    const a = west ? nw : ne,
+      v = west ? south : east;
+    const i = clamp((u - a[0]) / (v[0] - a[0]), 0, 1);
+    return a[1] + (v[1] - a[1]) * i;
   };
-  const top = g(175, 35)[1] + 0.045,
-    bottom = top - 2.85;
-  // Ease the plaza into the first tread above the sloping terrain.
-  const p: Frame = (u, v, h = 0) => {
-    const a = g(u, v, h + 0.04);
-    a[1] += clamp((u - 147) / (low - 147), 0, 1) * (bottom + h - a[1]);
+  const p: Frame = (u, q, h = 0) => {
+    const a = g(u, q, h + 0.04);
+    a[1] += smooth((u - sw[0]) / (155 - sw[0])) * (bottom + h - a[1]);
     return a;
   };
-  const tiles = [ne[0], sw[0], low];
-  for (let i = 0; i < 2; i++) {
-    const n = Math.ceil((tiles[i + 1] - tiles[i]) / 2.5);
+  const flat: Frame = (u, q, h = 0) => {
+    const a = g(u, q);
+    a[1] = top + h;
+    return a;
+  };
+  const tile = (
+    pt: Frame,
+    u: number,
+    v: number,
+    l: number,
+    L: number,
+    r: number,
+    R: number,
+    h: number,
+    color: number,
+  ) => {
+    const start = b.xyz.length;
+    if (l === r || L === R) {
+      const x = l === r ? v : u,
+        q = l === r ? R : r;
+      b.tri(pt(u, l, h), pt(v, L, h), pt(x, q, h), color);
+      b.pavement.add(start, start + 3, -2, u + 200, l);
+      b.pavement.add(start + 3, start + 6, -2, v + 200, L);
+      b.pavement.add(start + 6, start + 9, -2, x + 200, q);
+    } else {
+      b.quad(pt(u, l, h), pt(v, L, h), pt(v, R, h), pt(u, r, h), color);
+      b.pavement.panel(b.xyz.length, -2, u + 200, v + 200, l, L, r, R);
+    }
+  };
+  // Split the mesh at the survey strips so the inlays stay flush on a slope.
+  const bands = [...survey.inlays];
+  for (let u = ne[0] + 0.19; u < sw[0]; u += 9.9) bands.push([u, 0.37]);
+  const [, , , , , , gateSouth, gateNorth] = plan.square.points;
+  const cuts = [ne[0], sw[0], gateNorth[0], gateSouth[0], low];
+  for (const [u, w] of bands) cuts.push(u - w / 2, u + w / 2);
+  cuts.sort((a, b) => a - b);
+  const lines = (u: number) => {
+    const l = edge(u, false),
+      r = edge(u, true);
+    return [l, l + 0.73, ...survey.ribbons, r - 0.73, r];
+  };
+  const retaining = (a: V, c: V, depth: number) => {
+    b.quad(
+      a,
+      c,
+      [c[0], c[1] - depth, c[2]],
+      [a[0], a[1] - depth, a[2]],
+      0x918472,
+    );
+  };
+  for (let i = 1; i < cuts.length; i++) {
+    const a = cuts[i - 1],
+      z = cuts[i],
+      n = Math.ceil((z - a) / 2.35);
+    const inlay = bands.some(([x, w]) => Math.abs((a + z) / 2 - x) < w / 2);
     for (let j = 0; j < n; j++) {
-      const a = tiles[i] + (j * (tiles[i + 1] - tiles[i])) / n,
-        c = tiles[i] + ((j + 1) * (tiles[i + 1] - tiles[i])) / n;
-      const lines = [0, 0.036, 0.34, 0.39, 0.61, 0.66, 0.964, 1];
-      const q = (u: number, k: number, h = 0) =>
-        p(u, edge(u, false) + (edge(u, true) - edge(u, false)) * lines[k], h);
-      for (let k = 0; k < 7; k++)
-        b.quad(
-          q(a, k),
-          q(a, k + 1),
-          q(c, k + 1),
-          q(c, k),
-          k % 2 ? 0xd4b68f : 0x8c827a,
-        );
-      if (j % 4 === 0) {
-        const w = i === 0 ? 0.37 : 0.55;
-        b.quad(
-          q(a, 0, 0.02),
-          q(a, 7, 0.02),
-          q(a + w, 7, 0.02),
-          q(a + w, 0, 0.02),
-          0x877b72,
+      const u = a + ((z - a) * j) / n,
+        v = a + ((z - a) * (j + 1)) / n;
+      const Q = lines(u),
+        R = lines(v);
+      for (let k = 0; k < 7; k++) {
+        tile(
+          p,
+          u,
+          v,
+          Q[k],
+          R[k],
+          Q[k + 1],
+          R[k + 1],
+          0,
+          inlay || k % 2 === 0 ? 0x8e8073 : 0xc9ad89,
         );
       }
-      for (const k of [0, 7])
-        b.quad(q(a, k), q(c, k), q(c, k, -1.7), q(a, k, -1.7), 0x8f8475);
+      for (const k of [0, 7]) {
+        retaining(p(u, Q[k]), p(v, R[k]), 2.4);
+        const west = k === 7;
+        const outside = west ? 53.8 : 15.9;
+        // The eastern notch is a continuation of the square in the OSM
+        // polygon. Its slope and the side planting are interpolated.
+        const gate = !west && u >= gateNorth[0] && v <= gateSouth[0];
+        const from = p(u, Q[k]),
+          to = p(v, R[k]);
+        const end = g(v, outside, 0.055),
+          start = g(u, outside, 0.055);
+        b.quad(from, to, end, start, gate ? 0xb7aa93 : 0x658447);
+        if (gate)
+          b.pavement.panel(
+            b.xyz.length,
+            -2,
+            u + 200,
+            v + 200,
+            Q[k],
+            R[k],
+            outside,
+            outside,
+          );
+        else {
+          const lip = (x: number, q: number) => p(x, q, 0.085);
+          b.quad(from, to, lip(v, R[k]), lip(u, Q[k]), 0x837969);
+          const delta = west ? 0.16 : -0.16;
+          tile(p, u, v, Q[k], R[k], Q[k] + delta, R[k] + delta, 0.085, stone);
+        }
+        retaining(start, end, 4.1);
+      }
     }
   }
-  const flat: Frame = (u, v, h = 0) => {
-    const pt = g(u, v);
-    pt[1] = top + h;
-    return pt;
+  const [a, c, d, corner, e] = plan.landing.points;
+  const far = (a[0] + c[0]) / 2;
+  tile(flat, high, far, d[1], c[1], e[1], a[1], 0, 0x897d73);
+  // Four inlaid lozenges, the westernmost identified only in the older image.
+  const centres = [...survey.lozenges, survey.shaded];
+  for (const [j, v] of centres.entries()) {
+    const u = (high + far) / 2;
+    const span = Math.min(
+      3.93,
+      (v - (centres[j - 1] ?? d[1] - 4)) * 0.5,
+      ((centres[j + 1] ?? a[1] + 4) - v) * 0.5,
+    );
+    for (const scale of [1, 0.87, 0.3]) {
+      const h = 0.025 - 0.018 * scale,
+        w = 3.64 * scale,
+        r = span * scale;
+      const color = scale === 0.87 ? 0xb75e44 : 0xd9a981;
+      tile(flat, u - w, u, v, v - r, v, v + r, h, color);
+      tile(flat, u, u + w, v - r, v, v + r, v, h, color);
+    }
+  }
+  retaining(flat(high, d[1]), flat(far, c[1]), 4.8);
+  retaining(flat(high, e[1]), flat(far, a[1]), 4.8);
+  retaining(flat(high, corner[1]), flat(high, e[1]), 4.8);
+  retaining(flat(far, c[1]), flat(far, a[1]), 4.8);
+
+  // The garden is visible between parallel bright edges in two flights.
+  // Grade a bed between the flat landing and the sloped exercise surface.
+  const [near, back] = survey.garden;
+  const [startExercise] = plan.fitness.points;
+  const garden: Frame = (u, q, h = 0) => {
+    const start = flat(u, q, 0.16 + h);
+    const t = clamp((u - near) / (back - near), 0, 1);
+    start[1] += t * (g(back, q, 0.09 + h)[1] - start[1]);
+    return start;
   };
-  const [a, c, d, , e] = plan.landing.points;
-  patch(b, flat, high, d[1], a[0], e[1], 0, 0x857a74);
-  for (let j = 0; j < 4; j++) {
-    const u = (high + c[0]) / 2,
-      v = d[1] + ((j + 0.5) * (e[1] - d[1])) / 4;
-    for (const w of [3.7, 3.23, 1.14]) {
-      const h = 0.025 - 0.005 * w;
-      b.quad(
-        flat(u - w, v, h),
-        flat(u, v - w * 1.18, h),
-        flat(u + w, v, h),
-        flat(u, v + w * 1.18, h),
-        w === 3.23 ? 0xc3785b : 0xd9a981,
-      );
-    }
-  }
-  for (const q of [d[1], e[1]])
+  const pathEnd = startExercise[0];
+  const rand = rng(plan.landing.id);
+  for (let i = 0; i < 18; i++) {
+    const q = 18.6 + i * 1.88,
+      r = q + 1.88;
+    tile(flat, far, near, q, q, r, r, 0, stone);
+    retaining(garden(near, q), garden(near, r), 0.2);
+    patch(b, garden, near, q, back, r, 0, 0x658447);
     b.quad(
-      flat(high, q),
-      flat(a[0], q),
-      flat(a[0], q, -2),
-      flat(high, q, -2),
+      garden(back, q),
+      g(pathEnd, q),
+      g(pathEnd, r),
+      garden(back, r),
       stone,
     );
-  b.quad(
-    flat(a[0], d[1]),
-    flat(a[0], e[1]),
-    flat(a[0], e[1], -2),
-    flat(a[0], d[1], -2),
-    stone,
-  );
-  const stairs: Frame = (u, v, h = 0) =>
-    flat(u, v, h + (bottom - top) * (1 - (u - low) / (high - low)));
-  patch(b, stairs, low, center - 1.4, high, center + 1.4, 0.01, 0xada491);
-  // Nine bright bands in each profile. Split each rise into two treads.
-  const n = plan.bands.length * 2;
-  for (const s of [-1, 1]) {
-    const q = center + s * 1.4;
-    const outer = (u: number) =>
-      s < 0
-        ? edge(low, false) +
-          ((d[1] - edge(low, false)) * (u - low)) / (high - low)
-        : edge(low, true) +
-          ((plan.landing.points[3][1] - edge(low, true)) * (u - low)) /
-            (high - low);
-    for (let i = 0; i < n; i++) {
-      const u = low + ((high - low) * i) / n,
-        v = low + ((high - low) * (i + 1)) / n,
-        y = (bottom - top) * (1 - (i + 1) / n);
-      b.quad(
-        flat(u, q, y),
-        flat(v, q, y),
-        flat(v, outer(v), y),
-        flat(u, outer(u), y),
-        i % 2 ? stone : 0xc9bdac,
-      );
-      b.quad(
-        flat(u, q, y),
-        flat(u, outer(u), y),
-        flat(u, outer(u), y - (top - bottom) / n),
-        flat(u, q, y - (top - bottom) / n),
-        0x69625b,
-      );
-      for (const [x, z] of [
-        [q, q],
-        [outer(u), outer(v)],
-      ])
-        b.quad(
-          flat(u, x, y),
-          flat(v, z, y),
-          flat(v, z, y - 1.8),
-          flat(u, x, y - 1.8),
-          stone,
-        );
+    if (i === 0 || i === 17) {
+      const x = i === 0 ? q : r;
+      retaining(garden(near, x), garden(back, x), 2.3);
     }
-    b.beam(stairs(low, q, 1), stairs(high, q, 1), 0.033, rail);
+    // Clumps of strap-shaped leaves. Keep the bed density reproducible.
+    if (detail)
+      for (let j = 0; j < 5; j++) {
+        const u = near + 0.41 + rand() * (back - near - 0.82),
+          v = q + (r - q) * rand();
+        const h = 0.29 + rand() * 0.45;
+        for (let k = 0; k < 8; k++) {
+          const yaw = ((k + rand() * 0.55) * Math.PI) / 4;
+          const dx = Math.cos(yaw),
+            dz = Math.sin(yaw);
+          const dist = h * (0.41 + rand() * 0.53);
+          const point = (d: number, offset: number, y: number) => {
+            const a = garden(u, v, y);
+            a[0] += dx * d - dz * offset;
+            a[2] += dz * d + dx * offset;
+            return a;
+          };
+          const l = point(dist * 0.46, -0.064, h * 0.75),
+            r = point(dist * 0.46, 0.064, h * 0.75);
+          b.tri(point(0, 0, -0.074), l, r, 0x375633);
+          b.tri(
+            l,
+            r,
+            point(dist, 0, h * (0.42 + 0.63 * rand())),
+            k % 2 ? 0x78914b : 0x526d3e,
+          );
+        }
+      }
+  }
+
+  const along = (u: number) => (u - low) / (high - low);
+  const stairs: Frame = (u, v, h = 0) =>
+    flat(u, v, h + (bottom - top) * (1 - along(u)));
+  const flight = (
+    stations: number[],
+    left: (u: number) => number,
+    right: (u: number) => number,
+    outer: number,
+  ) => {
+    const n = stations.length - 1,
+      rise = (top - bottom) / n;
+    for (let j = 0; j < n; j++) {
+      const u = stations[j],
+        v = stations[j + 1],
+        y = (j + 1 - n) * rise;
+      const nose = u + (outer ? 0.073 : 0.04);
+      tile(
+        flat,
+        u,
+        nose,
+        left(u),
+        left(nose),
+        right(u),
+        right(nose),
+        y,
+        0xd3c5aa,
+      );
+      tile(
+        flat,
+        nose,
+        v,
+        left(nose),
+        left(v),
+        right(nose),
+        right(v),
+        y,
+        outer ? 0xbaad98 : 0xc0ad8e,
+      );
+      // Recessed riser with an exposed stone nosing and a darker foot.
+      const heights = [y - rise, y - rise + 0.047, y - 0.034, y];
+      for (let k = 1; k < heights.length; k++) {
+        const a = heights[k - 1],
+          z = heights[k];
+        const from = u + (k === 2 ? 0.014 : 0),
+          to = u + (k === 1 ? 0.014 : 0);
+        b.quad(
+          flat(from, left(from), a),
+          flat(from, right(from), a),
+          flat(to, right(to), z),
+          flat(to, left(to), z),
+          [0, 0x776853, 0x9f907c, 0xc0af96][k],
+        );
+      }
+      if (outer) {
+        const edge = outer < 0 ? left : right;
+        retaining(flat(u, edge(u), y), flat(v, edge(v), y), 5);
+        const q = outer < 0 ? eastRail : westRail;
+        retaining(flat(u, q, y), flat(v, q, y), rise);
+      }
+    }
+  };
+  const n = 2 * eastSide.length;
+  flight(
+    Array.from({ length: n + 1 }, (_, i) => low + ((high - low) * i) / n),
+    () => eastRail,
+    () => westRail,
+    0,
+  );
+  for (const s of [-1, 1]) {
+    const q = s < 0 ? eastRail : westRail;
+    const outer = (u: number) => {
+      const start = edge(low, s > 0);
+      return start + ((s < 0 ? d : corner)[1] - start) * along(u);
+    };
+    flight(
+      parkBands[s < 0 ? 0 : 1],
+      s < 0 ? outer : () => q,
+      s < 0 ? () => q : outer,
+      s,
+    );
+    const path = s < 0 ? 15.9 : 53.8;
+    for (let i = 0; i < 12; i++) {
+      const u = low + ((high - low) * i) / 12,
+        v = low + ((high - low) * (i + 1)) / 12;
+      const n = stairs(u, outer(u)),
+        f = stairs(v, outer(v));
+      const l = g(u, path, 0.055),
+        r = g(v, path, 0.055);
+      b.quad(n, f, r, l, 0x658447);
+      retaining(l, r, 4.8);
+      if (i === 11) retaining(f, r, 4.8);
+    }
+    for (const height of [0.62, 1.08]) {
+      member(
+        b,
+        stairs(low, q, height),
+        stairs(high, q, height),
+        0.048,
+        0.048,
+        rail,
+      );
+      member(
+        b,
+        p(low - 0.38, q, height),
+        stairs(low, q, height),
+        0.048,
+        0.048,
+        rail,
+      );
+      member(
+        b,
+        stairs(high, q, height),
+        flat(high + 0.38, q, height),
+        0.048,
+        0.048,
+        rail,
+      );
+    }
     for (let i = 0; i <= 6; i++) {
       const u = low + ((high - low) * i) / 6;
-      b.beam(stairs(u, q), stairs(u, q, 1), 0.03, rail);
+      member(b, stairs(u, q, -0.18), stairs(u, q, 1.08), 0.045, 0.045, rail);
     }
     if (detail)
       for (let i = 0; i < 5; i++) {

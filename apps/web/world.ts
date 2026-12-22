@@ -17,6 +17,8 @@ import {
 import { buildFarinos, farinosLights, farinosMaterial } from "./farinos.ts";
 import {
   eastLip,
+  parkAccess,
+  driveHalfWidth,
   northCentre,
   homeLength,
   westLip,
@@ -119,13 +121,14 @@ import {
   southShader,
   southSite,
 } from "./hoya-sur.ts";
-import { buildPark, crossingPaint } from "./parque.ts";
+import { buildPark, parkTerrain } from "./parque.ts";
 import parkStripe from "../../core/hoya-crossing.json";
-import { farBar } from "../../core/surface.ts";
+import { bindHomePanel } from "./home-mask.ts";
 import {
   sidewalk,
   frontage,
   hoyaBlock,
+  parkApron,
   roofDetails,
   setback as upperStep,
 } from "./hoya.ts";
@@ -575,7 +578,7 @@ export class Batch {
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.224,.152,.093),.31*smoothstep(.64,.89,stain));
        }
      }
-     if(distance(vColor.rgb,vec3(.141,.231,.080))<.006 || distance(vColor.rgb,vec3(.138,.191,.063))<.006){
+     if(distance(vColor.rgb,vec3(.130,.231,.063))<.006 || distance(vColor.rgb,vec3(.141,.231,.080))<.006 || distance(vColor.rgb,vec3(.138,.191,.063))<.006){
        float blades=gcNoise(surface*23.);
        float clump=gcNoise(surface*3.1)*.43+blades*.33+grain*.24;
        float dry=smoothstep(.35,.76,gcNoise(surface*.124)*.5+gcNoise(surface*.42)*.26+clump*.24);
@@ -1220,7 +1223,12 @@ export class World {
       const model = new Batch(this.sky?.map);
       buildPark(model, this.net, this.bay.origin, this.quality > 0);
       eastPatios(model, this.net, this.bay.origin, this.quality > 0);
-      this.park = model.mesh(undefined, undefined, true);
+      const shade =
+        this.quality > 0 ? canopyShade(this.net, 285, 71) : undefined;
+      const park = model.mesh(undefined, undefined, true, false, shade);
+      this.park = park;
+      if (shade)
+        park.material.addEventListener("dispose", () => shade.map.dispose());
       this.park.name = "Parque Juan Pablo II";
       this.park.castShadow = this.quality > 0;
       this.root.add(this.park);
@@ -1509,7 +1517,9 @@ export class World {
         ? net.bends.terrain(net, x, z, H(x, z))
         : arenaBase
           ? arenaTerrain(x, z, H(x, z), arenaBase)
-          : H(x, z)) - 0.48,
+          : this.bay
+            ? parkTerrain(x, z, H(x, z))
+            : H(x, z)) - 0.48,
       z,
     ];
     for (let x = originX; x < originX + size; x += 5)
@@ -1701,6 +1711,7 @@ export class World {
           d,
         );
       };
+      let homeSurface = false;
       const panel = (
         d: number,
         end: number,
@@ -1708,7 +1719,11 @@ export class World {
         v: number,
         h: number,
         color: number,
-      ) => b.quad(f(d, u, h), f(end, u, h), f(end, v, h), f(d, v, h), color);
+      ) => {
+        const start = b.xyz.length;
+        b.quad(f(d, u, h), f(end, u, h), f(end, v, h), f(d, v, h), color);
+        if (homeSurface && h === 0) bindHomePanel(b, start, originZ, size);
+      };
       const surface = pavementCode[roadMaterial(r[12].surface)];
       const urban =
         r[3] >= 4 &&
@@ -1734,6 +1749,10 @@ export class World {
         crossing = byPark;
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
       const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
+      if (r[0] === parkAccess && this.bay) {
+        if (inside(a.x, a.z)) parkApron(b, net, f, w / 2, roadColor);
+        continue;
+      }
       const raised = net.devices.edges.get(i);
       if (raised)
         for (const d of raised)
@@ -1838,10 +1857,9 @@ export class World {
           }
           continue;
         }
-        // Surveyed paint already uses metric offsets. Do not shift it
-        // with the kerb, or cut the far bar at the OSM segment seam.
-        if (crossing && end > 204)
-          crossingPaint(b, groundPoint, d, end >= l ? farBar : end);
+        // Cover the outer stop bars on both adjoining segments as well.
+        homeSurface =
+          hoya && !!this.bay && midPoint.z >= 11288 && midPoint.z <= 11517;
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
@@ -1957,8 +1975,8 @@ export class World {
                 Math.abs(z - 11514) < 0.2);
             const cutStart = driveway(a.z),
               cutEnd = driveway(a.z + sin * l);
-            const from = cutStart ? Math.max(d, 2.4) : d;
-            const to = cutEnd ? Math.min(end, l - 2.4) : end;
+            const from = cutStart ? Math.max(d, driveHalfWidth) : d;
+            const to = cutEnd ? Math.min(end, l - driveHalfWidth) : end;
             const { fromU: lo, toU: hi } = parkStripe;
             const approach = survey === central;
             const baseU = uSurvey - mid;
@@ -1985,8 +2003,10 @@ export class World {
                   x,
                   z,
                   q,
-                  ramp(x) || (cutStart && x === 2.4),
-                  ramp(z) || (cutEnd && z === l - 2.4),
+                  ramp(x) || (cutStart && x === driveHalfWidth),
+                  ramp(z) || (cutEnd && z === l - driveHalfWidth),
+                  4.85,
+                  crossing,
                 );
             }
           } else if (

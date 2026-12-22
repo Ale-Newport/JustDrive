@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## Calzada y escalinata en Hoya del Enamorado
+
+El 22 de diciembre de 2026 se volvió a generar [la planta de la plaza](palmas.md#escalinata-y-jardines-de-juan-pablo-ii) a partir de tres ortofotos y el MDT. Al repetir la extracción se obtuvo el mismo SHA-256. En la [prueba de malla](../tests/park-front.test.ts) se lanzaron rayos verticales sobre las nueve gradas a cada lado, los 18 peldaños del centro, la entrada, la salida y los cuatro rombos. Se comprobaron las alturas contra la construcción prevista. El recuento real de escalones y las cotas siguen pendientes de verificación sobre el terreno.
+
+### Ruedas sobre las rejillas
+
+![La rejilla y el bordillo junto al estacionamiento de Hoya bajo la lluvia](media/hoya-rejilla.jpg)
+
+Se colocó la rueda delantera exterior de cada uno de los doce vehículos sobre cada una de las 18 rejillas. En los 216 casos solo esa rueda recibió el rebaje. También se ensayó la huella parcial con giro, inversión de rumbo y escalas longitudinales de 0,7 a 1,3.
+
+El [ensayo dinámico](../tools/drain.mjs) parte a 12 km/h en punto muerto, sin frenar ni acelerar. Recorre 9 m junto a la acera, con una rueda de cada eje alineada con la rejilla situada a 60,32 m. Se retiraron los coches aparcados y el tráfico. Se probaron los doce modelos, los dos lados de la calzada y ambos sentidos en seco y con 3 mm de agua. Cada una de las 96 pasadas tiene una repetición de control sin el efecto de la rejilla.
+
+| Resultado de la simulación | Seco | Con agua |
+|---|---:|---:|
+| Descenso máximo del buje | 8,68–9,08 mm | 8,68–9,11 mm |
+| Carga mínima respecto a la nominal | 73,6–85,5 % | 73,1–85,6 % |
+| Aumento del pico de carga frente al control, en puntos de carga nominal | 10,5–21,4 | 10,4–21,2 |
+| Desviación lateral máxima | 0,33–2,06 cm | 0,33–2,06 cm |
+
+Las dos ruedas exteriores llegaron a apoyar toda la huella en la rejilla en las 96 pasadas. La película local máxima durante el apoyo completo estuvo entre 0,47 y 0,55 mm en lluvia. Son resultados del modelo con [parámetros estimados](ingenieria.md#parque-juan-pablo-ii-y-calzada-de-hoya). El agua, el rozamiento y la carrera de la suspensión carecen de calibración física en estas rejillas.
+
+### Frenada y unión con la entrada de vehículos
+
+Al comenzar desde el sur, una búsqueda por distancia sin trayectoria previa asignó el coche a la vía de acceso 756936039. A la altura del empalme, su eje pasa a unos 6 cm del centro del coche y el eje de Hoya queda a 1,56 m. Se corrigió el contacto para que la barra de detención se conserve al cambiar de segmento. Se comprobaron ambas orientaciones del acceso, los dos tramos de Hoya y 20 posiciones a lo largo del acceso en los doce vehículos. La malla de la entrada se verificó con 23 rayos.
+
+En [72 frenadas](../tools/arena-braking.mjs) se inició el seguimiento desde el carril de aproximación y se aplicó todo el freno a 40 km/h a 5,70 m del centro del paso. Cada pareja de vehículo y sentido se repitió en seco, con 3 mm de agua y con la misma agua retirando la pintura de la simulación. Las distancias fueron 6,48–9,19 m, 10,00–14,41 m y 9,36–13,00 m respectivamente. La pintura aumentó la distancia de frenada en mojado entre 0,46 y 1,41 m en las 24 comparaciones. Se mantuvo la pendiente en cada caso. Se trata de un ensayo virtual de frenada, sin tiempo de reacción ni peatones.
+
+### Escena y conducción
+
+En Chrome se generaron [18 vistas](../tools/park-front.mjs) en cada una de cuatro configuraciones. Con calidad alta de día, con lluvia y de noche se cargaron 25 sectores. En baja de día se cargaron nueve. El conjunto de parque y patios pasó de 24.067 a 27.525 triángulos en alta y quedó en 17.269 en baja. En las 72 vistas el vehículo quedó en Hoya y libre de obstáculos. Las cuatro comprobaciones del paso localizaron 2.538 puntos de los 264 trazos y las 18 rejillas sobre los 632 triángulos de calzada que reciben la máscara.
+
+El contraste se calculó como la mediana de 15 muestras de brillo en el centro de cada franja menos la mayor de las medianas de los huecos contiguos. El mínimo entre las diez franjas fue de 92 niveles sobre 255 en alta de día, 151 en baja y 78 con lluvia. La [vista con los faros](media/hoya-paso-noche.jpg) se revisó visualmente. Se repitieron también las tres vistas cenitales de Matías Vega Guerra con lluvia.
+
+En la interfaz de Academia se completó el paso de peatones con 3,2 m de margen y 9,7 s de espera. Al repetirlo sin esperar se detectó el rebase anticipado. En el estacionamiento en línea se recorrieron 7,1 m en marcha atrás y quedaron 14 cm hasta el bordillo y 23 cm hasta el carril, sin contactos. En los dos ejercicios se recuperó el informe tras recargar y se comprobó la repetición desde el inicio.
+
+Pasaron 372 pruebas de Node, cuatro de Python, la compilación, 288 casos de volante virtual y los 42 recorridos a los 21 municipios, con 1.243,71 km acumulados y cero recolocaciones. Se repitieron las 216 frenadas y los 48 recorridos del Arena. Vite mantiene el aviso por el módulo de vehículos de unos 618 kB minificado.
+
+### Rendimiento de la salida de Hoya
+
+Se midieron dos arranques locales de Electron en Apple M2 Max, a 1920 × 1080 en cabina, con calidad y tráfico altos, lluvia de 3 mm y el reloj acelerado desde las 17:38. Se recorrieron unos 70 m por salida. Cada frecuencia procede de una de ocho ventanas de 1,7 s de `requestAnimationFrame`, incluida la composición.
+
+| Perfil | Menú | Carga de la conducción | Intervalos | Frecuencia por ventana | Mayor intervalo | Más de 50 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Nuevo | 2,54 s | 16,57 s | 778 | 54,11–59,85 Hz | 50,0 ms | 0 |
+| Reutilizado | 2,90 s | 3,34 s | 777 | 52,33–61,12 Hz | 50,3 ms | 2 |
+
+En el primer arranque pasaron 11,67 s entre los avisos de iluminación y vista trasera. En el segundo, 1,14 s. El primer arranque fue más lento que los 6,73 s de la revisión anterior en Hoya. El orden de las salidas cambió y las cachés del sistema no se aislaron. Falta medir por separado la preparación de materiales, las primeras vistas y el trabajo de la GPU.
+
+Con `node tools/benchmark-desktop.mjs --moving --trace-programs` se repitieron los dos arranques con otro perfil. En cada uno se enlazaron 58 programas de WebGL antes de iniciar el movimiento y ninguno durante el recorrido. Las cargas duraron 3,39 y 3,30 s. La instrumentación y la reutilización de las cachés del sistema limitan la comparación con las primeras medidas.
+
 ## Los tres pasos de Matías Vega Guerra
 
 El 22 de diciembre de 2026 se volvió a generar [la planta de la calle](palmas.md#matías-vega-guerra-y-el-paso-del-arena) a partir del PBF de referencia y los dos recortes PNOA. Dos ejecuciones dieron el mismo JSON con SHA-256 `1048715665c3945b5d47f23023f486b45345d3a8f6cb2652342cd5d404930a00`. Pasaron 363 pruebas de Node, cuatro de Python, Ruff para los dos extractores, TypeScript y Vite. Sigue el aviso de Vite sobre un módulo de más de 500 kB. Llegaron los 42 recorridos municipales sin recolocar el coche.

@@ -51,6 +51,25 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Parque Juan Pablo II y calzada de Hoya
+
+Para repetir la [extracción de la plaza](palmas.md#escalinata-y-jardines-de-juan-pablo-ii) se necesitan en `.cache/` los recortes `hoya-parque18.jpg`, `hoya-sur21.jpg` y `hoya-sur.jpg` de [north.json](../geo/north.json) y el ráster `mdt5.tif` de [palmas.json](../geo/palmas.json). Los lectores comprueban las huellas SHA-256 antes de muestrear. Con el entorno geográfico preparado, desde la raíz se puede ejecutar lo siguiente.
+
+```sh
+.venv/bin/python geo/park_plaza.py
+node --import tsx --test tests/park-front.test.ts
+node --import tsx tools/drain.mjs
+node --import tsx tools/arena-braking.mjs --hoya
+```
+
+[La plaza](../apps/web/parque.ts) interpola las juntas sobre la superficie de cada terraza y separa los dos perfiles laterales del tramo central. El recorte de la malla de terreno evita que el relieve suavizado atraviese las gradas. Se conserva el modelo de alturas de la calzada. En calidad media y alta se atenúa la iluminación indirecta bajo las copas con la misma función que en la calle.
+
+[El rasterizador](../apps/web/paint-mask.ts) proyecta cada rectángulo en su orientación y combina las intersecciones por máximo. El Arena usa un canal. En [Hoya](../apps/web/home-mask.ts) hay dos canales RG8 a 22 muestras por metro, con pintura en el rojo y metal en el verde. Se recorta cada sector en metros enteros, con margen para el filtrado. Las coordenadas de la calzada se calculan después de ensanchar el estacionamiento y resolver las uniones. La máscara reutiliza el muestreador del desgaste y se libera con el material. La [física](../core/home.ts) intersecta la huella orientada con los rectángulos originales en metros, sin consultar los píxeles.
+
+En cada rejilla de 64 × 34 cm, la fracción de huella apoyada en metal controla el rebaje de hasta 8 mm, la adherencia y la reducción local de la película de agua hasta un 65 %. Las diferencias de altura a 6 cm a cada lado dan las pendientes longitudinal y transversal que recibe la rueda. La adherencia de referencia del metal es de 0,77 en seco y 0,36 en mojado. Son parámetros de prueba. Se representa el efecto conjunto de las ocho barras en el contacto, sin resolver cada hueco ni el caudal de drenaje.
+
+Con Vite en el puerto 5173, `node tools/park-front.mjs` admite `--rain`, `--night` y `--low`. Para ver solo la escalinata y el paso, ejecuta `node tools/park-front.mjs steps crossing`. Con `crossing` se comprueban los triángulos cargados y, cuando hay luz diurna, el contraste de la pintura en WebGL. `node tools/crossing.mjs` y `node tools/parking.mjs` recorren las prácticas desde la interfaz.
+
 ## Calzada de Matías Vega Guerra
 
 Para [regenerar el tramo](palmas.md#matías-vega-guerra-y-el-paso-del-arena), guarda en `.cache/` el PBF `canarias.pbf` de [sources.json](../geo/sources.json) y los JPEG `matias21.jpg` y `matias.jpg` de [north.json](../geo/north.json). Se comprueba cada huella antes del cálculo. El paquete del mapa sigue siendo el mismo.

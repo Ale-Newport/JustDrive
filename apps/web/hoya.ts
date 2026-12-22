@@ -1,11 +1,59 @@
 import * as T from "three";
 import { at, frame } from "../../core/light-frame.ts";
 import survey from "../../core/homes.json";
-import { lowLip, homeSite, eastLip, homeLength } from "../../core/home.ts";
+import {
+  lowLip,
+  homeSite,
+  eastLip,
+  homeLength,
+  driveHalfWidth,
+} from "../../core/home.ts";
 import { member } from "./matias.ts";
 import type { Batch, V } from "./world.ts";
 import type { Network } from "../../core/network.ts";
 type Frame = (u: number, v: number, h: number) => V;
+
+// The final service link goes to the street centre in the route graph.
+// Stop the drawn road at the actual kerb, leaving the full stop bar and
+// wet reflections to the street. Interpolate the final 3 m panel edge.
+export function parkApron(
+  b: Batch,
+  net: Network,
+  f: Frame,
+  half: number,
+  color: number,
+) {
+  const before = 3 * Math.floor(homeLength / 3);
+  const lip =
+    5.33 + ((eastLip(before) - 5.33) * driveHalfWidth) / (homeLength - before);
+  const pt = (u: number, q: number): V => {
+    const { x, z } = at(u, q, homeSite);
+    return [x, net.height(x, z), z];
+  };
+  const n = pt(homeLength - driveHalfWidth, -lip),
+    s = pt(homeLength + driveHalfWidth, -5.33);
+  const middle = pt(homeLength, -5.33);
+  const a = f(0, half, 0),
+    d = f(0, -half, 0);
+  b.quad(a, n, middle, f(0, 0, 0), color);
+  b.quad(f(0, 0, 0), middle, s, d, color);
+  // Fill the small wedges against the pavement at the two cut ends.
+  for (const [road, corner, sign] of [
+    [a, n, -1],
+    [d, s, 1],
+  ] as const) {
+    const outside = pt(homeLength + sign * driveHalfWidth, -10.18);
+    b.tri(road, corner, outside, color);
+    const lift = (p: V, h: number): V => [p[0], p[1] + h, p[2]];
+    b.quad(
+      corner,
+      outside,
+      lift(outside, lowLip),
+      lift(corner, lowLip),
+      0x897d6d,
+    );
+  }
+}
 
 // Modelled finishes on the walks between the two OSM service roads.
 // The centre lines are imported. Apron widths, falls and stonework are estimates.
@@ -18,6 +66,7 @@ export function sidewalk(
   lowStart: boolean,
   lowEnd: boolean,
   depth = 4.85,
+  flush = false,
 ) {
   // Mirror the same construction details along the park frontage.
   const west = q > 0;
@@ -43,11 +92,34 @@ export function sidewalk(
   strip(q, q - 0.032, 0.101, 0.139, 0xbeb9ad);
   strip(q - 0.032, q - 0.18, 0.139, 0.144, 0xded7c7);
   strip(q - 0.18, q - 0.29, 0.144, 0.137, 0xbfb8ab);
-  strip(q - 0.29, q - depth, 0.126, 0.122, 0xaaa79f);
-  strip(q, q + 0.048, 0.014, 0.011, 0x44423f);
-  strip(q + 0.048, q + 0.23, 0.011, 0.003, 0x797976);
+  if (flush && lowStart && lowEnd) {
+    const start = b.xyz.length;
+    b.quad(
+      f(from, q - 0.29, lowLip),
+      f(to, q - 0.29, lowLip),
+      f(to, q - 1.09, lowLip),
+      f(from, q - 1.09, lowLip),
+      0xb58464,
+    );
+    if (b.xyz.length === start + 18)
+      b.pavement.panel(b.xyz.length, -3, from, to, 0.29, 0.29, 1.09, 1.09);
+    strip(q - 1.09, q - depth, 0.126, 0.122, 0xaaa79f);
+  } else strip(q - 0.29, q - depth, 0.126, 0.122, 0xaaa79f);
+  if (!flush) {
+    strip(q, q + 0.048, 0.014, 0.011, 0x44423f);
+    strip(q + 0.048, q + 0.23, 0.011, 0.003, 0x797976);
+  }
   if (!lowStart && !lowEnd) strip(q, q, 0, 0.043, 0x716d62);
-  strip(q, q, !lowStart && !lowEnd ? 0.043 : 0, 0.101, 0xb2aba1);
+  if (flush && (lowStart || lowEnd)) {
+    // Even the lowest lip has a vertical face. Leave its foot at road level.
+    b.quad(
+      f(from, q, 0),
+      f(from, q, edge(from, 0.101)),
+      f(to, q, edge(to, 0.101)),
+      f(to, q, 0),
+      0xb2aba1,
+    );
+  } else strip(q, q, !lowStart && !lowEnd ? 0.043 : 0, 0.101, 0xb2aba1);
   b.quad(
     f(from, q - depth, -0.72),
     f(to, q - depth, -0.72),
@@ -65,7 +137,7 @@ export function sidewalk(
       0x72695f,
     );
   }
-  if (from % 24 === 12 && to - from > 0.81) {
+  if (!flush && from % 24 === 12 && to - from > 0.81) {
     const grate = (a: number, end: number, h: number, c: number) =>
       b.quad(
         f(a, q + 0.05, h),

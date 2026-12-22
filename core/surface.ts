@@ -21,6 +21,7 @@ export type Patch = {
   paintShare?: number;
   gravelShare?: number;
   pavingShare?: number;
+  drainShare?: number;
   paintBase?: "concrete" | "asphalt";
   // Fraction of rain exposure at a wheel (one in the open).
   rain?: number;
@@ -38,6 +39,13 @@ export function patchGrip(
 ) {
   const material = surfaces[patch?.material ?? "asphalt"];
   const rain = wet ? (patch?.rain ?? 1) : 0;
+  const drain = patch?.drainShare;
+  if (drain !== undefined) {
+    const road = surfaces.asphalt;
+    const dry = road.dry + drain * (0.77 - road.dry);
+    const damp = road.wet + drain * (0.36 - road.wet);
+    return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
+  }
   const gravel = patch?.gravelShare;
   if (gravel !== undefined) {
     const road = surfaces.asphalt,

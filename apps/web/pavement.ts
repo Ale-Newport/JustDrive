@@ -1,4 +1,5 @@
 import * as T from "three";
+import { homeLength, parkEnd, eastLip, westLip } from "../../core/home.ts";
 import { upperCrossings, upperPoint } from "../../core/alferez-sur.ts";
 import type { Material } from "../../core/surface.ts";
 
@@ -24,7 +25,7 @@ export class Pavement {
   // on a curved strip. Use the same two triangles as Batch.quad.
   panel(
     end: number,
-    id: -1 | -2 | -3 | -4,
+    id: -1 | -2 | -3 | -4 | -6,
     u: number,
     U: number,
     q: number,
@@ -87,7 +88,43 @@ const crossings = upperCrossings
 
 // Conventional materials use a constant axis. Curved panels use local UVs.
 export const pavementShader = `
- if(gcPaving.x < -3.5){
+ if(gcPaving.x < -5.5){
+   vec2 uv=gcPaving.yz;
+   float fade=gcNoise(uv*vec2(.33,1.3))*.45+gcNoise(uv*3.1)*.32+.23*grain;
+   float edge=1.-smoothstep(.0,2.1,abs(uv.x));
+   float scuff=smoothstep(.57-.12*edge,.79-.09*edge,fade);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.315,.272,.197),scuff*.34);
+   diffuseColor.rgb*=.72+.53*fade+.09*grain;
+ }else if(gcPaving.x < -4.5){
+   vec2 uv=gcPaving.yz;
+   vec2 texel=vec2(uv.x-gcWearBounds.x,uv.y+6.5)*gcWearBounds.yz;
+   vec2 mask=texture2D(gcWear,texel).rg;
+   float chips=gcNoise(uv*vec2(6.4,11.1))*.42+grain*.58;
+   float tyre=abs(abs(abs(uv.y)-(uv.y>0.?1.31:1.75))-.78);
+   float path=1.-smoothstep(.085,.42,tyre);
+   float mottling=gcNoise(uv*vec2(.41,2.1))*.62+gcNoise(uv*2.7)*.38;
+   float scuff=smoothstep(.57-.13*path,.83-.09*path,.77*chips+.23*mottling);
+   vec3 tint=vec3(.785,.763,.672)*(.72+.26*mottling+.15*grain);
+   float sideEnd=uv.y<0.?${homeLength.toFixed(3)}:${parkEnd.toFixed(3)};
+   float lip=mix(5.33,uv.y<0.?${eastLip(60).toFixed(3)}:${westLip(60).toFixed(3)},smoothstep(0.,9.,min(uv.x,sideEnd-uv.x)));
+   float inset=lip-abs(uv.y);
+   float edge=1.-smoothstep(.21,.24+fwidth(uv.y),inset);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.156,.142,.118)*(.52+.92*chips),edge*.66);
+   #ifdef WET_STREET
+     tint*=.66;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.044,.064,.089),smoothstep(.45,.79,mottling)*(.27+.4*edge));
+   #endif
+   diffuseColor.rgb=mix(diffuseColor.rgb,tint,mask.r*(1.-.78*scuff));
+   float widthAA=fwidth(uv.x)*12.5;
+   if(mask.g>.001){
+     float rib=abs(fract(uv.x*12.5)-.5);
+     float iron=smoothstep(.24-.37*widthAA,.31+.37*widthAA,rib);
+     iron=mix(iron,.45,smoothstep(.25,1.1,widthAA));
+     iron=max(iron,smoothstep(.128,.155,abs(inset-.22)));
+     vec3 metal=vec3(.115,.121,.121)*(.53+.78*chips+.22*mottling);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.012,.014,.017),metal,iron),mask.g);
+   }
+ }else if(gcPaving.x < -3.5){
    // Continuous coordinates across texture rows keep the aggregate,
    // scuffs and repair seams stable through the northern curve.
    vec2 uv=sports;

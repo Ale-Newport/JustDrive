@@ -37,7 +37,15 @@ import {
 } from "./matias.ts";
 import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
-import { eastBand, eastLip, rowCentre, parkRow, westLip } from "./home.ts";
+import {
+  homeLength,
+  homeKerb,
+  eastBand,
+  eastLip,
+  rowCentre,
+  parkRow,
+  westLip,
+} from "./home.ts";
 import { north, south } from "./surface.ts";
 import crossing from "./hoya-crossing.json";
 import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
@@ -193,9 +201,12 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
     bay.origin,
     (u, side) => (side < 0 ? eastLip(u) : westLip(u)),
     0,
-    crossing.fromU - 1,
+    homeLength,
     "profile",
-    Infinity,
+    // Do not push a car back across the service entrance when it has
+    // already left the road and is travelling behind the kerb.
+    Math.abs(local(c, bay.origin).along - homeLength) < 5 ? 0.34 : Infinity,
+    homeKerb,
   );
 }
 
@@ -233,7 +244,7 @@ function straightCurb(
   to: number,
   direction: number | "profile" = 0,
   maxDepth = typeof halfWidth === "number" ? Infinity : 0.34,
-  lip?: (u: number) => number,
+  lip?: (u: number, side: number) => number,
   centre?: (u: number) => number,
 ): Contact | undefined {
   const origin = local(c, base),
@@ -259,7 +270,7 @@ function straightCurb(
     const arm = u * cos - v * sin,
       d = origin.along + arm;
     if (d < from || d > to) continue;
-    const height = lip?.(d) ?? 0.144;
+    const height = lip?.(d, side) ?? 0.144;
     if (height <= 0.072) continue;
     const width =
       typeof halfWidth === "number" ? halfWidth : halfWidth(d, side);
