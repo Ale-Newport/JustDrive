@@ -152,3 +152,41 @@ test("La deriva en dos peraltes opuestos es simétrica", () => {
   });
   assert.ok(Math.abs(results[0].z + results[1].z) < 1e-5);
 });
+test("Contacto orientado y respuesta sin impulso al alejarse", async () => {
+  const { hullContact, resolveContact } = await import("../core/contact.ts");
+  const body = { length: 4, width: 1.8 };
+  const c = vehicle(0, p);
+  const crossing = { x: 2.86, z: 0, yaw: Math.PI / 2 };
+  const impact = hullContact(c, body, crossing, body)!;
+  assert.ok(Math.abs(impact.depth - 0.04) < 1e-8);
+  assert.equal(hullContact(c, body, { ...crossing, x: 2.91 }, body), undefined);
+  c.v = 10;
+  assert.equal(resolveContact(c, impact, crossing), 10);
+  assert.ok(c.v < 0 && Math.abs(c.v) < 1);
+  assert.ok(Math.abs(c.spin) < 1e-5);
+  assert.equal(hullContact(c, body, crossing, body), undefined);
+  c.v = -2;
+  assert.equal(resolveContact(c, impact, crossing), 0);
+  assert.equal(c.v, -2);
+});
+test("Un roce lateral conserva la marcha y un impacto excéntrico induce guiñada", async () => {
+  const { hullContact, resolveContact } = await import("../core/contact.ts");
+  const c = vehicle(0, p);
+  const size = cars[0],
+    side = { x: 0, z: size.width - 0.05, yaw: 0 };
+  c.v = 6;
+  c.side = 1;
+  resolveContact(c, hullContact(c, size, side, size)!, side);
+  assert.ok(Math.abs(c.side) < 1e-6 && c.v === 6);
+  const rates = [-0.55, 0.55].map((z) => {
+    const b = { x: size.length - 0.06, z, yaw: 0 };
+    const testCar = vehicle(0, p);
+    testCar.v = 6;
+    resolveContact(testCar, hullContact(testCar, size, b, size)!, b);
+    // Positive yaw is clockwise. A backwards impulse on the right
+    // front corner rotates the nose towards that side.
+    assert.ok(testCar.v < 6 && testCar.spin * z > 0);
+    return testCar.spin;
+  });
+  assert.ok(Math.abs(rates[0] + rates[1]) < 1e-8);
+});

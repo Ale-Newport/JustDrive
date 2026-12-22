@@ -8,6 +8,10 @@ Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacen
 
 Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,2 × 3,2 km. Al cambiar de sentido, comprueba la flecha de salida. Los iconos de los semáforos en el mapa indican ubicaciones importadas. Los tiempos se simulan. En cabina, **V** acciona la escobilla y **C** cambia de vista. La calidad media o alta activa reflejos sobre el asfalto con lluvia. La calidad baja prescinde de estos reflejos y reduce la frecuencia de los espejos.
 
+### Salida en pendiente en la web
+
+Abre **Academia** y selecciona **Salida en pendiente**. Espera al cálculo de la pendiente y prepara la salida. El coche comienza con el freno de mano puesto. Mantén Mayús izquierdo, pulsa E para engranar primera y mantén Espacio. Da gas con W, suelta progresivamente el embrague y suelta Espacio cuando el coche empiece a tirar. La pantalla indica cuánto has avanzado y el retroceso máximo durante los primeros 10 m. El informe conserva el resultado. La pendiente se estima a partir de las cotas del simulador. Esta revisión es posterior a los paquetes 0.3.0.
+
 ## macOS
 
 En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.3.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.

@@ -5,6 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { Network, angle, width, lanes } from "../core/network.ts";
 import { advance, step, vehicle, shift, cars } from "../core/vehicle.ts";
 import { grade, result } from "../core/exam.ts";
+import { Palmas } from "../core/palmas.ts";
 import { Traffic, phase } from "../core/traffic.ts";
 const binary = (key: string) =>
   new Uint8Array(gunzipSync(readFileSync("public/world/" + key + ".bin")))
@@ -187,16 +188,17 @@ test("recuperar una respuesta temporal sin reintentar un recurso inexistente", a
   assert.equal(calls, 3);
 });
 
-test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MDT", async () => {
-  const { Palmas } = await import("../core/palmas.ts");
-  const layer = (file: string) =>
-    new Uint8Array(gunzipSync(readFileSync("public/palmas/" + file + ".bin")));
-  const before = net.height(29514, 30512);
-  net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
-  net.profileStructures();
+const layer = (file: string) =>
+  new Uint8Array(gunzipSync(readFileSync("public/palmas/" + file + ".bin")));
+const beforePalmas = net.height(29514, 30512);
+net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+net.profileStructures();
+
+test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MDT", () => {
+  assert.ok(net.palmas);
   const h = net.height(p.x, p.z);
   console.log({ h, slope: net.grade(p, start), profiles: net.decks.size });
-  assert.equal(net.height(29514, 30512), before);
+  assert.equal(net.height(29514, 30512), beforePalmas);
   assert.ok(h > 166 && h < 170);
   assert.ok(Math.abs(net.grade(p, start)) < 0.08);
   assert.ok(
@@ -287,4 +289,29 @@ test("El agente frena ante el paso de Hoya y reanuda la marcha al abrirse", () =
   assert.ok(net.len(edge) * (1 - a.t) > 4);
   for (let n = 18 * 30; n < 36 * 30; n++) tr.tick(1 / 30, n / 30, observer);
   assert.ok(a.edge !== edge && a.v > 1 && !a.braking);
+});
+test("Academia sitúa una subida sostenida y un paso semaforizado en Hoya", async () => {
+  const { nearbySite, requiresSite } = await import("../core/academy.ts");
+  const { applies, controlled } = await import("../core/traffic.ts");
+  const origin = net.point(20021, 0.23);
+  const ramp = nearbySite(net, origin, 17)!;
+  assert.equal(ramp.edge, 20021);
+  assert.ok(ramp.grade! > 0.045 && ramp.grade! < 0.105);
+  const lights = nearbySite(net, origin, 11)!;
+  assert.equal(net.way(lights.edge)[0], 32196776);
+  assert.equal(controlled(applies(net, lights.edge)), true);
+  assert.deepEqual(nearbySite(net, origin, 17), ramp);
+  for (let i = 0; i < 25; i++) {
+    if (!requiresSite(i) || i === 11 || i === 17) continue;
+    const site = nearbySite(net, origin, i)!;
+    assert.ok(site && site.t > 0 && site.t < 1);
+    assert.ok(site.edge > 0 || !net.way(site.edge)[4]);
+  }
+});
+test("Un coche en superficie y otro en la GC-23 bajo él no colisionan", async () => {
+  const { overlapsLevel } = await import("../core/contact.ts");
+  const i = 56746,
+    p = net.point(i, 0.5, true);
+  assert.equal(overlapsLevel(net, p, i, p, 0), false);
+  assert.equal(overlapsLevel(net, p, i, p, -i), true);
 });

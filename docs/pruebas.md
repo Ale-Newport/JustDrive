@@ -1,5 +1,17 @@
 # Validación de JustDrive
 
+## Revisión web posterior a la 0.3.0
+
+* Pasaron 29 pruebas de Node y cuatro de Python. TypeScript y Vite completaron la compilación. Se probó el solapamiento de carrocerías rectangulares giradas, el giro inducido por un impacto descentrado y la separación de un coche en superficie y otro en la GC-23 bajo el primero. La respuesta al contacto supone que el otro coche conserva la trayectoria del planificador. La altura de separación y la inercia se aproximan. No se modelan daños.
+* Chrome local abrió Academia sin datos previos, mantuvo el coche con el freno de mano y completó la salida en Hoya con cambio manual. La pendiente inicial estimada fue del 5,4 %. En los primeros 10 m se registraron 0 cm de retroceso y ningún calado. Otras sesiones locales comprobaron la marcha en sentido inverso con lluvia y la reproducción y recuperación del historial después de 54 m de conducción.
+* En el paquete 0.3.0 arm64, doce sesiones consecutivas con un perfil temporal, cinco manuales y siete automáticas, recorrieron las doce configuraciones y los cinco climas. Se comprobó aceleración, cambio de cámara, frenada completa, informe y doce entradas del historial. Las velocidades observadas al soltar el acelerador variaron entre 21 y 65 km/h. El paquete precede a los cambios web de Academia y contactos.
+* La [revisión cartográfica](https://github.com/Ale-Newport/JustDrive/actions/runs/50945093204) comparó dos extractos de diciembre de 2026. Del 20 al 21 se añadieron 9 vías, se retiraron 10 y cambiaron 85. Entre los controles hubo 29 altas, 6 bajas y 43 modificaciones. No hubo cambios de restricciones de giro detectados. Siete archivos cambiaron de contenido y 1.022 solo de compresión. Se probó el parche sobre una copia y tras la reversión se obtuvieron cero diferencias. Las diferencias entre extractos requieren revisión antes de atribuirlas a cambios en la calle.
+
+```sh
+node tools/hill.mjs http://127.0.0.1:5173/
+node tools/fleet.mjs release/JustDrive-0.3.0.app/Contents/MacOS/Electron
+```
+
 ## Versión 0.3.0 · 22 de diciembre de 2026
 
 Se ejecutaron 25 pruebas de Node, dos de Python y la compilación TypeScript y Vite. El fragmento de Three.js y modelos avisa por tamaño, 584 kB antes de comprimir. Se comprobó la integridad de los tres ZIP y la firma local de la aplicación arm64. La grabación de 9,44 segundos a 1280 × 720 proviene de 168 capturas de Chrome con tiempos de presentación, codificadas en H.264 sin audio.

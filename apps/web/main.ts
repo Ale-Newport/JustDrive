@@ -1,3 +1,4 @@
+import { nearbySite, requiresSite } from "../../core/academy.ts";
 import { calibrate } from "./calibrate.ts";
 import "./style.css";
 import {
@@ -350,7 +351,39 @@ const lessons = [
     "Practica una ruta guiada y revisa el informe al terminar.",
   ],
 ];
-function setLesson(i: number) {
+async function setLesson(i: number) {
+  const origin = net.point(map.start.edge, map.start.t);
+  if (i === 17) {
+    show(
+      lessons[i][0],
+      "<p>Buscando una pendiente próxima en el modelo de terreno…</p>",
+    );
+    const loading = dlg.querySelector(".head");
+    try {
+      await net.loadSurface();
+      await net.prepareTerrain(origin);
+    } catch {
+      if (dlg.open && loading?.isConnected)
+        show(
+          lessons[i][0],
+          "<p>No se pudo cargar el terreno.</p>" +
+            btn("lesson:17", "Reintentar"),
+        );
+      return;
+    }
+    if (!dlg.open || !loading?.isConnected) return;
+  }
+  const site = nearbySite(net, origin, i);
+  if (requiresSite(i) && !site) {
+    show(
+      lessons[i][0],
+      "<p>No hay una aproximación adecuada cerca de la salida elegida. Prueba en otra zona.</p>" +
+        btn("choose", "Elegir otra zona") +
+        btn("academy", "Volver a la academia", "secondary"),
+    );
+    return;
+  }
+  choosingGoal = false;
   s.lesson = i;
   s.mode = 2;
   map.route = [];
@@ -362,45 +395,20 @@ function setLesson(i: number) {
   }
   if (i === 22) s.hour = 22;
   if (i === 23) s.weather = 2;
-  const targets: Record<number, string> = {
-    11: "traffic_signals",
-    12: "give_way",
-  };
-  const matches: number[] = [];
-  for (let j = 1; j < net.lengths.length; j++) {
-    const r = net.way(j),
-      a = net.node(net.from(j)),
-      b = net.node(net.to(j));
-    if (net.len(j) < 16 || r[9]) continue;
-    if (
-      targets[i]
-        ? net.controls.get(net.to(j))?.[2] === targets[i]
-        : i === 13
-          ? net.choices(j).some((k) => net.way(k)[9])
-          : i === 19
-            ? r[3] === 0
-            : i === 20
-              ? net.choices(j).some((k) => net.way(k)[8] < 0)
-              : i === 17
-                ? (net.height(b.x, b.z) - net.height(a.x, a.z)) / net.len(j) >
-                  0.045
-                : i === 18
-                  ? r[3] === 3
-                  : i === 14
-                    ? r[4] && r[5] > 1
-                    : i === 15
-                      ? r[3] === 8
-                      : false
-    )
-      matches.push(j);
-  }
-  if (matches.length)
-    select(matches[Math.floor(Math.random() * matches.length)], 0.25);
+  if (site) select(site.edge, site.t);
+  const ramp =
+    site?.grade !== undefined
+      ? "<p>Subida estimada del " +
+        num(site.grade * 100) +
+        " %. El freno de mano empieza accionado. Mantén el embrague, engrana primera y acelera suavemente. Pulsa y suelta el freno de mano al iniciar el avance. Se medirán los primeros 10 m y el retroceso máximo.</p>"
+      : "";
   show(
     lessons[i][0],
     "<p>" +
       lessons[i][1] +
-      "</p><p>" +
+      "</p>" +
+      ramp +
+      "<p>" +
       esc(nameOf(road())) +
       " · Práctica guiada. Revisa las incidencias al finalizar.</p>" +
       btn("close", "Preparar salida"),
@@ -685,8 +693,7 @@ async function menu(key: string) {
       );
       break;
     case "lesson":
-      setLesson(i);
-      break;
+      return setLesson(i);
     case "exam":
       show(
         "Práctica de examen",
@@ -1019,6 +1026,17 @@ function summary(r: Report) {
       esc(r.street) +
       " · " +
       esc(cars[r.config.car].name) +
+      (r.hill
+        ? "</p><p>Salida en pendiente · " +
+          num(r.hill.grade * 100) +
+          " % estimado · " +
+          (r.hill.done
+            ? "10 m completados"
+            : num(Math.max(0, r.hill.progress)) + " de 10 m") +
+          " · retroceso máximo " +
+          Math.round(r.hill.rollback * 100) +
+          " cm"
+        : "") +
       "</p><h3>" +
       (res.fail ? "No apto estimado" : "Sin umbral de suspenso") +
       "</h3><p>" +
@@ -1039,7 +1057,7 @@ function summary(r: Report) {
       r.accels +
       (r.accels === 1 ? " aceleración · " : " aceleraciones · ") +
       r.shifts +
-      " cambios · " +
+      (r.shifts === 1 ? " cambio · " : " cambios · ") +
       r.events.filter((e) => e.kind.toLowerCase().includes("stall")).length +
       " calados</p><p>" +
       esc(modes[r.config.mode]) +

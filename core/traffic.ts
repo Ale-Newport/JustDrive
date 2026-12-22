@@ -1,3 +1,4 @@
+import { overlapsLevel } from "./contact.ts";
 import {
   Network,
   type Pose,
@@ -108,7 +109,7 @@ export class Traffic {
       });
     }
   }
-  tick(dt: number, time: number, player: Pose) {
+  tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
     for (const a of this.agents) {
       const i = a.edge,
@@ -178,7 +179,17 @@ export class Traffic {
         }
       }
       for (const b of [player, ...this.agents]) {
-        if (b === a) continue;
+        if (
+          b === a ||
+          !overlapsLevel(
+            net,
+            a,
+            i,
+            b,
+            "edge" in b ? (b.edge as number) : playerEdge,
+          )
+        )
+          continue;
         const dx = b.x - a.x,
           dz = b.z - a.z,
           along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),

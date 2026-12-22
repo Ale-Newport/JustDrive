@@ -1,3 +1,9 @@
+import {
+  hullContact,
+  resolveContact,
+  trafficModel,
+  overlapsLevel,
+} from "../../core/contact.ts";
 import { hShift, readControl, type Bindings } from "../../core/hardware.ts";
 import "./drive.css";
 import {
@@ -156,6 +162,16 @@ export async function drive(
     track: [],
     version: [net.meta.stamp, net.layerVersion].join("/"),
   };
+  const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
+  let hold = false,
+    furthest = 0;
+  if (s.mode === 2 && s.lesson === 17 && !review) {
+    const slope = net.contactPlane(c, start.edge, spec).grade;
+    if (slope >= 0.04) {
+      report.hill = { grade: slope, progress: 0, rollback: 0, done: false };
+      hold = true;
+    }
+  }
   if (s.mode === 4) {
     $("keys").style.display = "block";
   }
@@ -580,7 +596,9 @@ export async function drive(
         mouse,
       3.8,
     );
-    u.hand = !!down(k.hand) || value("hand", 0) > 0.55;
+    const lever = !!down(k.hand) || value("hand", 0) > 0.55;
+    if (lever) hold = false;
+    u.hand = lever || hold;
     const h = hShift(bindings, pads);
     if (
       !spec.auto &&
@@ -599,43 +617,75 @@ export async function drive(
       traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
-    if (ticks % 4 === 0) traffic.tick(step * 4, t, c);
+    if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
       gear = c.gear;
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
-    if (ticks % 4 === 0) {
-      const parked = view.world.parked.some((p) => {
-        const dx = c.x - p.x,
-          dz = c.z - p.z,
-          cs = Math.cos(p.yaw),
-          sn = Math.sin(p.yaw),
-          a = c.yaw - p.yaw;
-        const along = dx * cs + dz * sn,
-          across = dz * cs - dx * sn,
-          other = cars[p.index];
-        return (
-          Math.abs(across) <
-            (other.width +
-              spec.width * Math.abs(Math.cos(a)) +
-              spec.length * Math.abs(Math.sin(a))) *
-              0.5 &&
-          Math.abs(along) <
-            (other.length +
-              spec.length * Math.abs(Math.cos(a)) +
-              spec.width * Math.abs(Math.sin(a))) *
-              0.5
-        );
-      });
-      if (parked) {
-        Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
+    let contact = false;
+    for (const parked of view.world.parked) {
+      const hit = hullContact(c, spec, parked, cars[parked.index]);
+      if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
+      contact = true;
+      const speed = resolveContact(c, hit, parked);
+      if (!colliding && speed > 0.2)
         log("off", "Contacto con vehículo estacionado simulado");
-      } else if (
+    }
+    for (const [j, a] of traffic.agents.entries()) {
+      const hit = hullContact(c, spec, a, cars[trafficModel(j)]);
+      if (!hit || !overlapsLevel(net, c, edge, a, a.edge)) continue;
+      contact = true;
+      const speed = resolveContact(c, hit, a, a.v);
+      if (!colliding && speed > 0.2) {
+        log("crash");
+        engine.beep(90, 0.32);
+      }
+    }
+    for (const p of view.world.active) {
+      const hit = hullContact(c, spec, p, { length: 0.39, width: 0.46 });
+      if (!hit || !overlapsLevel(net, c, edge, p, 0)) continue;
+      contact = true;
+      const speed = resolveContact(c, hit, p);
+      if (speed > 0.2) {
+        c.v = c.side = c.spin = 0;
+        if (!colliding) {
+          log("crash");
+          engine.beep(90, 0.32);
+        }
+      }
+    }
+    colliding = contact;
+    if (ticks % 4 === 0) {
+      if (
         net.way(edge)[8] === 0 &&
         view.world.blocked(c, spec.width, spec.length)
       ) {
         Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
         log("off", "Límite de edificio cartografiado");
       } else safe = { x: c.x, z: c.z, yaw: c.yaw };
+    }
+    const hill = report.hill;
+    if (hill && !hill.done) {
+      hill.progress =
+        (c.x - hillStart.x) * Math.cos(hillStart.yaw) +
+        (c.z - hillStart.z) * Math.sin(hillStart.yaw);
+      hill.rollback = Math.max(hill.rollback, furthest - hill.progress);
+      furthest = Math.max(furthest, hill.progress);
+      hill.done = hill.progress >= 10;
+      if (ticks % 12 === 1 || hill.done) {
+        const prompt = hill.done
+          ? "10 m completados"
+          : !c.on
+            ? "Embrague y contacto"
+            : !c.gear
+              ? "Pisa el embrague y selecciona primera"
+              : hold
+                ? "Acciona y suelta el freno de mano"
+                : u.hand
+                  ? "Freno de mano accionado"
+                  : Math.max(0, hill.progress).toFixed(1) + " / 10 m";
+        $("nav").textContent =
+          prompt + " · Retroceso " + Math.round(hill.rollback * 100) + " cm";
+      }
     }
     if (c.gear !== gear) report.shifts++;
     if (on && !c.on && c.energy > 0)
@@ -649,23 +699,6 @@ export async function drive(
     } else rollback = 0;
     if (!belt && c.dist > 0.5 && !report.events.some((e) => e.kind === "belt"))
       log("belt");
-    const contact = [...traffic.agents, ...view.world.active].some((a) => {
-      const x = a.x - c.x,
-        z = a.z - c.z;
-      return (
-        Math.abs(x * Math.cos(c.yaw) + z * Math.sin(c.yaw)) <
-          spec.length / 2 + ("edge" in a ? 1.68 : 0.17) &&
-        Math.abs(-x * Math.sin(c.yaw) + z * Math.cos(c.yaw)) <
-          spec.width / 2 + ("edge" in a ? 0.76 : 0.17)
-      );
-    });
-    if (contact && !colliding && Math.abs(c.v) > 0.2) {
-      log("crash");
-      engine.beep(90, 0.32);
-      c.v *= -0.18;
-    }
-    colliding = contact;
-    if (contact && c.v > 0) c.v = 0;
     report.vmax = Math.max(report.vmax, Math.abs(c.v) * 3.6);
     if (ticks % 12 === 0) {
       const snap = snapshot();

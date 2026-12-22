@@ -1,3 +1,4 @@
+import { trafficModel } from "../../core/contact.ts";
 import { Horizon } from "./horizon.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { rainfall, windscreen } from "./weather.ts";
@@ -682,7 +683,7 @@ export class View {
     model.rotation.z = Math.atan(bank) + car.roll;
     actors.forEach((p, i) => {
       if (!this.actors[i]) {
-        const g = vehicleMesh([1, 4, 5, 8, 2, 10, 9, 7][i % 8], true);
+        const g = vehicleMesh(trafficModel(i), true);
         g.add(this.shade.clone());
         this.actors.push(g);
         root.add(g);

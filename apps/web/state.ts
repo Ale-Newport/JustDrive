@@ -134,6 +134,7 @@ export type Incident = {
   frames: Frame[];
 };
 export type Report = {
+  hill?: { grade: number; progress: number; rollback: number; done: boolean };
   time: number;
   id: number;
   config: Settings;
