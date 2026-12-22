@@ -1,3 +1,6 @@
+import { ringLane, type Lane } from "./ring-lanes.ts";
+import { ringWay, inJunction } from "./lazaro.ts";
+import { approachLane, onStripes } from "./roundabout.ts";
 import { ParkCrossing } from "./crossing.ts";
 import { hoyaAxis } from "./parking.ts";
 import { overlapsLevel } from "./contact.ts";
@@ -25,6 +28,7 @@ export type Participant = Pose & {
   v?: number;
 };
 type Agent = Participant & {
+  lane?: Lane;
   edge: number;
   next: number;
   indicator: number;
@@ -65,6 +69,29 @@ function passage(net: Network, i: number, time: number) {
   const start = 29 + (id % 4);
   return t >= start && t < start + duration ? (t - start) / duration : null;
 }
+// Remaining path along the circulating carriageway. Close on a curve
+// does not necessarily mean travelling towards this particular entry.
+export function approachingEntry(
+  net: Network,
+  ring: number,
+  other: Pose,
+  edge: number,
+) {
+  if (!edge || !net.way(edge)[9]) return false;
+  const merge = net.from(ring),
+    speed = Math.max(0, Number("v" in other ? other.v : 5));
+  const horizon = Math.min(34, 5.5 + speed * 2.7);
+  if (distance(other, net.node(merge)) > horizon + 4) return false;
+  let along = net.len(edge) * (1 - net.project(other, edge).t);
+  for (let j = 0; j < 40 && along < horizon; j++) {
+    if (net.to(edge) === merge) return true;
+    const next = net.choices(edge).find((i) => net.way(i)[9]);
+    if (!next || next === ring) break;
+    along += net.len(next);
+    edge = next;
+  }
+  return false;
+}
 export class Traffic {
   agents: Agent[] = [];
   crossing?: ParkCrossing;
@@ -93,8 +120,9 @@ export class Traffic {
       let i = edges[Math.floor(this.random() * edges.length)];
       if (!net.way(i)[4] && this.random() < 0.5) i = -i;
       const t = 0.2 + 0.6 * this.random(),
-        pos = net.point(i, t, true);
+        pos = approachLane(net, i, t);
       if (
+        inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
         (this.crossing && distance(pos, this.crossing.at) < 15) ||
@@ -122,23 +150,43 @@ export class Traffic {
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
-        d = net.len(i) * (1 - a.t),
+        d = (a.lane?.edges[a.lane.index].length ?? net.len(i)) * (1 - a.t),
         control = applies(net, i),
         options = net.choices(i);
+      if (a.lane) a.next = a.lane.edges[a.lane.index].next ?? 0;
       if (!a.next && options.length)
         a.next = options[Math.floor(this.random() * options.length)];
       const turn = a.next
         ? angle(net.segment(a.next).yaw - net.segment(i).yaw)
         : 0;
-      a.indicator =
-        d < Math.max(14, a.v * 3) &&
-        Math.abs(turn) > 0.43 &&
-        (options.length > 1 || !!r[9])
+      const entering = !!(a.next && !r[9] && net.way(a.next)[9]);
+      if (entering && !a.lane && net.way(a.next)[0] === ringWay)
+        a.lane = ringLane(net, i, a.next, this.random);
+      a.indicator = r[9]
+        ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
+        : !entering &&
+            d < Math.max(14, a.v * 3) &&
+            Math.abs(turn) > 0.43 &&
+            options.length > 1
           ? Math.sign(turn)
           : 0;
       let target =
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
-      if (options.length > 1 || r[9]) target = Math.min(target, 5.5);
+      if (options.length > 1 || r[9] || entering)
+        target = Math.min(target, 5.5);
+      if (a.lane) {
+        target = Math.min(target, 4.35);
+        const segment = a.lane.edges[a.lane.index];
+        const radius =
+          1.6 /
+          Math.max(
+            0.01,
+            Math.abs(
+              angle(segment.position(a.t + 1.6 / segment.length).yaw - a.yaw),
+            ),
+          );
+        target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
+      }
       let gap = options.length ? Infinity : d;
       if (this.crossing?.requested) {
         gap = Math.min(gap, this.crossing.gap(a));
@@ -215,6 +263,23 @@ export class Traffic {
         if (along > 0 && Math.abs(across) < 1.86)
           gap = Math.min(gap, along - 2.4);
         if (
+          entering &&
+          d < 26 &&
+          approachingEntry(
+            net,
+            a.next,
+            b,
+            "edge" in b ? (b.edge as number) : playerEdge,
+          )
+        ) {
+          gap = Math.min(
+            gap,
+            d - (net.way(a.next)[0] === ringWay ? 3.7 : 1.55),
+          );
+        }
+        if (
+          !r[9] &&
+          !entering &&
           d < 14 &&
           (kind === "give_way" || options.length > 1) &&
           distance(b, net.node(net.to(i))) < 7 &&
@@ -225,21 +290,29 @@ export class Traffic {
       target = Math.min(target, Math.sqrt(Math.max(0, 5 * (gap - 3.1))));
       a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
       a.v += clamp(target - a.v, -5 * dt, 1.9 * dt);
-      a.t += (a.v * dt) / net.len(i);
+      const length = a.lane?.edges[a.lane.index].length ?? net.len(i);
+      a.t += (a.v * dt) / length;
       if (a.t >= 1) {
         if (!options.length) {
           a.v = 0;
           a.t = 1;
           continue;
         }
-        const overrun = (a.t - 1) * net.len(i);
+        const overrun = (a.t - 1) * length;
+        if (a.lane && ++a.lane.index === a.lane.edges.length)
+          a.lane = undefined;
         a.edge = a.next;
         a.next = 0;
-        a.t = Math.min(0.99, overrun / net.len(a.edge));
+        a.t = Math.min(
+          0.99,
+          overrun / (a.lane?.edges[a.lane.index].length ?? net.len(a.edge)),
+        );
         a.wait = 0;
         a.done = false;
       }
-      const next = net.point(a.edge, a.t, true);
+      const next =
+        a.lane?.edges[a.lane.index].position(a.t) ??
+        approachLane(net, a.edge, a.t);
       const k = clamp(dt * 10, 0, 1);
       a.x += (next.x - a.x) * k;
       a.z += (next.z - a.z) * k;
@@ -257,9 +330,11 @@ export function walker(net: Network, i: number, t: number) {
   if (u === null) return;
   const a = net.point(i, 1),
     k = (u - 0.5) * (width(net.way(i)) + 3);
-  return {
-    x: a.x - Math.sin(a.yaw) * k,
-    z: a.z + Math.cos(a.yaw) * k,
-    yaw: a.yaw + Math.PI / 2,
-  };
+  return (
+    onStripes(a, net.way(i)[0], u) ?? {
+      x: a.x - Math.sin(a.yaw) * k,
+      z: a.z + Math.cos(a.yaw) * k,
+      yaw: a.yaw + Math.PI / 2,
+    }
+  );
 }

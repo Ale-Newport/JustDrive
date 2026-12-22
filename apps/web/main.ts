@@ -1,3 +1,4 @@
+import { ringSite } from "../../core/roundabout.ts";
 import { crossingSite } from "../../core/crossing.ts";
 import { venues, approach } from "../../core/venues.ts";
 import { nearbySite, requiresSite } from "../../core/academy.ts";
@@ -357,6 +358,19 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 13 && !local && ringSite(net)) {
+    show(
+      "Glorietas",
+      "<p>Hoya del Enamorado · Lomo San Lázaro</p><p>Modera la velocidad y mira a la izquierda. Para practicar la cesión, espera a que pase el turismo. Entra por el carril exterior y deja atrás la primera salida. Comprueba los espejos, indica a la derecha con " +
+        esc(s.keys.rightTurn.replace("Key", "")) +
+        " y toma la segunda salida hacia Hoya del Enamorado.</p>" +
+        "<p>Un vehículo simulado sustituye al tráfico aleatorio. Las marcas son aproximadas. Ejercicio sin calificación oficial. La demostración usa el compacto automático en seco.</p>" +
+        btn("ringPractice", "Preparar salida") +
+        btn("ringDemo", "Ver demostración en 3D", "secondary") +
+        btn("ringLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 9 && !local && crossingSite(net)) {
     show(
       "Paso de peatones",
@@ -746,6 +760,23 @@ async function menu(key: string) {
       dlg.close();
       await start(-1, "hillDemo");
       return setLesson(17);
+    case "ringLocal":
+      return setLesson(13, true);
+    case "ringPractice":
+    case "ringDemo": {
+      const site = ringSite(net);
+      if (!site) return setLesson(13, true);
+      dlg.close();
+      if (k === "ringDemo") {
+        await start(-1, "ringDemo");
+        return setLesson(13);
+      }
+      choosingGoal = false;
+      s.lesson = 13;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
     case "crossLocal":
       return setLesson(9, true);
     case "crossPractice":
@@ -1128,6 +1159,22 @@ function summary(r: Report) {
           " cm. Un valor negativo indica que se rebasa el límite.</p><p>Medidas del modelo al " +
           (r.parking.done ? "completar la maniobra." : "finalizar la sesión.")
         : "") +
+      (r.ring
+        ? "</p><p>Glorieta · " +
+          (r.ring.done
+            ? "Segunda salida completada"
+            : r.ring.error || "Objetivo pendiente") +
+          "</p><p>Espera en parado " +
+          num(r.ring.waiting) +
+          " s · Carril exterior " +
+          (r.ring.entered
+            ? r.ring.exterior
+              ? "mantenido"
+              : "abandonado"
+            : "pendiente") +
+          " · Intermitente derecho " +
+          (r.ring.signalled ? "utilizado" : "pendiente")
+        : "") +
       (r.crossing
         ? "</p><p>Paso de peatones · " +
           (r.crossing.done
@@ -1224,7 +1271,9 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
-  const demo = !!bay || !!cross || type === "hillDemo";
+  const ring = type === "ringDemo" ? ringSite(net) : undefined;
+  if (type === "ringDemo" && !ring) return;
+  const demo = !!ring || !!bay || !!cross || type === "hillDemo";
   if (!demo && event < 0 && s.mode === 1 && !map.route.length)
     return choose(true);
   if (!demo && event < 0 && s.mode === 3 && !map.route.length)
@@ -1243,8 +1292,8 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: cross ? 9 : bay ? 15 : 17,
-              car: bay || cross ? 0 : 1,
+              lesson: ring ? 13 : cross ? 9 : bay ? 15 : 17,
+              car: bay || cross || ring ? 0 : 1,
               assist: false,
               density: 0,
               hour: 13,
@@ -1254,7 +1303,8 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      cross ??
+      ring ??
+        cross ??
         (bay
           ? { edge: bay.edge, t: bay.t }
           : review

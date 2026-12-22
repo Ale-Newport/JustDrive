@@ -1,3 +1,5 @@
+import { centre, inJunction } from "../../core/lazaro.ts";
+import { buildJunction, lotOccupancy, surroundings } from "./lazaro.ts";
 import { Pavement, pavementCode, pavementShader } from "./pavement.ts";
 import { roadMaterial } from "../../core/surface.ts";
 import { Pedestrian } from "./pedestrian.ts";
@@ -162,6 +164,14 @@ export class Batch {
        diffuseColor.rgb*=.72+.57*base;
        diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
        if(vColor.r<.05) diffuseColor.rgb+=vec3(.017,.026,.037)*(.6+.4*base);
+       vec2 delta=gcPosition.xz-vec2(45736.58,11663.48);
+       float radial=length(delta);
+       if(radial>5.5 && radial<14.15){
+         float mark=min(abs(abs(radial-7.5)-.78),abs(abs(radial-11.9)-.78));
+         float lane=smoothstep(.04,.37,mark+.11*(base-.5));
+         diffuseColor.rgb*=mix(.84,1.,lane);
+         diffuseColor.rgb*=mix(.62,1.,smoothstep(5.5,6.1,radial));
+       }
        if(street.y>0. && street.y<213. && abs(street.x)<5.34){
          float q=abs(street.x);
          float wheel=abs(abs(q-1.56)-.78+(gcNoise(street.yx*.13)-.5)*.11);
@@ -575,7 +585,7 @@ export class World {
     this.wet = wet;
     if (wet && q > 0) this.reflection = new WetReflection(q);
     this.bay = hoyaBay(net);
-    this.parked = this.bay?.parked ?? [];
+    this.parked = [...(this.bay?.parked ?? []), ...lotOccupancy(net)];
   }
   markBay(bay: Bay) {
     const b = new Batch();
@@ -601,6 +611,8 @@ export class World {
   skyline?: Skyline;
   private venues?: T.Mesh;
   private park?: T.Mesh;
+  private junction?: T.Mesh;
+  private plaza?: T.Mesh;
   private tile(k: string) {
     if (!this.tiles.has(k))
       this.tiles.set(
@@ -661,6 +673,34 @@ export class World {
         Math.abs(d + 0.5 - p.z / 1000) > 2
       )
         this.tiles.delete(k);
+    }
+    const atRing = distance(p, centre) < (this.junction ? 680 : 620);
+    if (atRing && !this.junction) {
+      const model = new Batch();
+      buildJunction(model, this.net, this.wet, this.quality > 0);
+      this.junction = model.mesh(
+        this.ortho,
+        this.reflection,
+        false,
+        !!this.skyline,
+      );
+      if (this.reflection) this.junction.layers.set(1);
+      this.junction.name = "Hoya · Lomo San Lázaro";
+      this.root.add(this.junction);
+      const props = new Batch();
+      surroundings(props, this.net, this.quality > 0);
+      this.plaza = props.mesh();
+      this.plaza.castShadow = this.quality > 0;
+      this.root.add(this.plaza);
+    } else if (!atRing && this.junction) {
+      this.root.remove(this.junction);
+      dispose(this.junction);
+      this.junction = undefined;
+      if (this.plaza) {
+        this.root.remove(this.plaza);
+        dispose(this.plaza);
+        this.plaza = undefined;
+      }
     }
     const parkLocal =
       !!this.net.palmas &&
@@ -849,7 +889,7 @@ export class World {
       const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
       for (const d of [0, l]) {
         const [x, y, z] = f(d, 0);
-        if (inside(x, z)) {
+        if (inside(x, z) && !inJunction(r[0], { x, z })) {
           const start = b.xyz.length;
           b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
@@ -859,6 +899,8 @@ export class World {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
+        if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
+          continue;
         if (crossing && end > 204) crossingPaint(b, f, d, end);
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
@@ -869,6 +911,7 @@ export class World {
           if (
             j &&
             surface < 4 &&
+            !inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }, 43) &&
             d % 6 === 0 &&
             d > 0 &&
             end < l - 0.2 &&
@@ -1141,7 +1184,10 @@ export class World {
         if (crossing) {
           if (!this.crossings.has(control[0]))
             this.crossings.set(control[0], signed);
-          if (this.crossings.get(control[0]) === signed) {
+          if (
+            this.crossings.get(control[0]) === signed &&
+            !inJunction(r[0], net.node(control[0]))
+          ) {
             for (let t = -w / 2 + 0.16; t < w / 2 - 0.54; t += 1.02)
               panel(d - 1.62, d + 1.62, t, t + 0.52, 0.047, 0xe8e5d8);
           }

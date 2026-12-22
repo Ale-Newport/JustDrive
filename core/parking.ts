@@ -92,6 +92,15 @@ export function hoyaBay(net: Network): Bay | undefined {
   };
 }
 
+// Project the tyre onto a curb normal. The part of the tyre reaching the
+// top of the simulated 14.4 cm curb depends on radius and steering angle.
+export function wheelExtent(spec: (typeof cars)[number], heading: number) {
+  return (
+    spec.width * 0.067 * Math.abs(Math.cos(heading)) +
+    Math.sqrt(0.144 * (2 * spec.wheel - 0.144)) * Math.abs(Math.sin(heading))
+  );
+}
+
 // The wheel envelope, unlike a body rectangle, allows overhang at the curb.
 // The curb is only present on the modelled straight section, clear of driveways.
 export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
@@ -116,9 +125,7 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
       d = origin.along + arm;
     if (d < 0 || d > measurements.crossing.from - 1) continue;
     const heading = yaw + c.tyres[i].steer;
-    const span =
-      spec.width * 0.067 * Math.abs(Math.cos(heading)) +
-      Math.sqrt(0.144 * (2 * spec.wheel - 0.144)) * Math.abs(Math.sin(heading));
+    const span = wheelExtent(spec, heading);
     const pen =
       side * (origin.right + u * sin + v * cos) + span - bay.halfWidth;
     if (pen > depth) {

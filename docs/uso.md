@@ -10,6 +10,18 @@ Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,
 
 En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. También puedes buscar los nombres completos. Los dos recorridos empiezan en la calle Matías Vega Guerra con los recintos a la derecha. Arrastra la cámara para mirar a un lado y suelta para volver a mirar hacia delante.
 
+### Segunda salida en Siete Palmas
+
+En la web elige **Academia → 14. Glorietas**. Si prefieres explorar con el tráfico de tu perfil, busca **Glorieta de Hoya** en el mapa o en el selector de salida, en conducción libre.
+
+1. Pulsa **Ver demostración en 3D**. Observa los mandos y cómo la cámara gira hacia el vehículo que se acerca por la izquierda. Pulsa **C** para cambiar de vista.
+2. Pulsa **Preparar salida** y luego **Iniciar conducción**. Mantendrás el coche y el tiempo que hayas elegido. Un turismo con trayectoria predefinida sustituye al tráfico aleatorio para que puedas repetir el encuentro.
+3. Reduce en la aproximación. Sigue el carril a la derecha del cebreado y observa el anillo. En este ejercicio espera a que pase el turismo antes de cruzar la línea discontinua. El informe mide la espera, sin exigir un tiempo mínimo.
+4. Si el carril exterior está libre, incorpórate y deja atrás la primera salida. Comprueba el espejo y activa entonces el intermitente derecho con **X** o el botón táctil de giro. Mantenlo durante la salida hacia la calle de la Hoya del Enamorado y cancélalo al terminar. Atención al paso siguiente.
+5. Con **Esc** finaliza la práctica y revisa el resultado. Si te desvías o te adelantas al otro vehículo, puedes repetirla desde el informe. La práctica libre cerca de tu salida busca otro acceso compatible con el mapa.
+
+La guía sigue las [recomendaciones generales de la DGT sobre glorietas](https://revista.dgt.es/es/noticias/nacional/2026/05MAYO/0505-Accidentes-en-glorietas.shtml). El carril, la trayectoria y el momento de cesión forman parte de un escenario simulado. No se detecta la mirada ni se califica la maniobra como examen.
+
 ### Paso de peatones junto al parque
 
 Busca **Parque Juan Pablo II** en el mapa o elígelo como punto de partida. La salida queda en la calle Hoya del Enamorado, con el parque a la derecha. Para hacer el ejercicio guiado entra en **Academia → 10. Tráfico urbano**.

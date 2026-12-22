@@ -25,6 +25,17 @@ El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre
 
 ![Estacionamiento completado en el modelo de Hoya del Enamorado](media/hoya-estacionado.jpg)
 
+## Glorieta de Lomo San Lázaro
+
+El tramo de **Hoya del Enamorado** enlaza con la [glorieta OSM 158805040](https://www.openstreetmap.org/way/158805040) y la [isleta 1191300860](https://www.openstreetmap.org/way/1191300860). Se conserva el grafo de 19 segmentos del anillo con sus cuatro accesos y sus cuatro salidas. Se usó una segunda consulta al [servicio PNOA de máxima actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities) de 1.200 × 1.200 muestras sobre 240 × 240 m, EPSG 4083, entre (455620, 3108240) y (455860, 3108480). El paso de muestreo es de 20 cm. No implica esa precisión de la observación ni confirma la fecha del vuelo.
+
+* Sobre el centro seleccionado en la imagen, 240 radios muestreados dan una banda clara en torno a 5,5 m. La reconstrucción usa el centro proyectado (455736,58, 3108336,52). El radio exterior de 14,15 m y la división de carriles a 9,55 m son estimaciones visuales. Se reconocen dos árboles sobre la isleta en el extracto OSM. Se omiten objetos puntuales que invaden el firme reconstruido.
+* Los seis pasos peatonales están asociados a los nodos ya existentes. Se obtienen 52 máximos claros en perfiles transversales con separación típica de un metro. Las 53 bandas del modelo se completan por periodicidad donde hay sombras. Los cebreados, triángulos, líneas de cesión y rebajes se han aproximado. Se comparten entre el plano y el renderizado las líneas y las franjas que intervienen en el cálculo de adherencia. La altura de bordillo de 14,4 cm es un parámetro de simulación. No se han certificado señales verticales ni cambios de regulación.
+* La plaza al suroeste tiene dos sectores circulares distintos. El ajuste robusto a las transiciones claras y oscuras da radios de 14,8 y 14,7 m y un arco interior de 8,8 m. Las gradas, los muretes, las luminarias y las barandillas tienen alturas y acabados aproximados. La ocupación de los aparcamientos es sintética y repetible. No se cambian permisos de acceso ni se añaden viales.
+* En las rutas se cuentan nodos con salida accesible en el grafo, a partir de la incorporación. Los ramales próximos de una misma calle pueden contar como salidas distintas. Los vehículos simulados anticipan el cruce con el tráfico que ya circula y usan trayectorias continuas en las 16 combinaciones locales de entrada y salida. La asignación de carril, los tiempos de reacción y las preferencias de giro son hipótesis. No hay aforos ni simulación completa de los dos carriles.
+
+El [extractor](../geo/lazaro.py) incluye la consulta y la huella SHA-256 de la ortofoto. Desde la raíz, ejecuta `python geo/lazaro.py --fetch` en el entorno geográfico para generar [las medidas](../core/lazaro.json). Si cambia la imagen, la herramienta exige revisar los datos antes de sustituirlos. Las dimensiones de detalle y la orientación del eje se comprueban en [la geometría compartida](../core/lazaro.ts). Se aplican las atribuciones del SCNE y OSM indicadas al final.
+
 ## Parque Juan Pablo II
 
 ![Salida de Hoya y plano del parque en la web](media/juan-pablo-ii.png)

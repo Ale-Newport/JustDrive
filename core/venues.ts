@@ -24,6 +24,13 @@ export const venues = [
     z: 11252.4,
     road: { x: 45802.9, z: 11451.2 },
   },
+  {
+    name: "Glorieta de Hoya del Enamorado y Lomo San Lázaro",
+    way: 756782663,
+    x: 45736.58,
+    z: 11663.48,
+    road: { x: 45763.08, z: 11617.58 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

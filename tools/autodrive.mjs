@@ -1,8 +1,6 @@
-import { loadRelief } from "./load-relief.mjs";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
+import { net, meta } from "./load-network.mjs";
+import { writeFileSync, mkdirSync } from "node:fs";
 import {
-  Network,
   angle,
   normalize,
   clamp,
@@ -11,22 +9,6 @@ import {
   width,
 } from "../core/network.ts";
 import { advance, vehicle, step, cars } from "../core/vehicle.ts";
-const binary = (k) =>
-  new Uint8Array(gunzipSync(readFileSync("public/world/" + k + ".bin"))).buffer;
-const meta = JSON.parse(readFileSync("public/world/manifest.json"));
-const net = new Network(
-  meta,
-  JSON.parse(new TextDecoder().decode(binary("network"))),
-  new Int32Array(binary("positions")),
-  new Uint32Array(binary("edges")),
-);
-net.heights = new Uint16Array(binary("height"));
-const { Palmas } = await import("../core/palmas.ts");
-const layer = (k) =>
-  new Uint8Array(gunzipSync(readFileSync("public/palmas/" + k + ".bin")));
-net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
-net.relief = loadRelief();
-net.profileStructures();
 const start = 20021;
 const wet = process.argv.includes("--wet");
 const classic = process.argv.includes("--classic");

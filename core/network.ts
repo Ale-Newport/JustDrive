@@ -1,3 +1,4 @@
+import { inJunction, localPaint } from "./lazaro.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
 import { Palmas } from "./palmas.ts";
@@ -254,11 +255,17 @@ export class Network {
       Math.abs(p.z - 11510) < 9 &&
       distance(this.node(this.from(Math.abs(i))), north) < 0.3 &&
       distance(this.node(this.to(Math.abs(i))), south) < 0.3;
+    const roundabout = way && inJunction(way[0], p, 43);
     const patches: Patch[] | undefined =
-      park || material !== "asphalt" ? [] : undefined;
+      roundabout || park || material !== "asphalt" ? [] : undefined;
     const wheel = (u: number, v: number) => {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
-      if (patches) patches.push(patchAt(material, point, park));
+      if (patches)
+        patches.push(
+          roundabout && localPaint(point)
+            ? { material: "paint", height: 0.001 }
+            : patchAt(material, point, park),
+        );
       return this.roadHeight(point, i);
     };
     const front = (1 - s.staticFront) * s.base,

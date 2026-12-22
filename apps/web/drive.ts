@@ -1,3 +1,10 @@
+import { localPavement } from "../../core/lazaro.ts";
+import {
+  constrainIsland,
+  itineraryExit,
+  RingLesson,
+  ringSite,
+} from "../../core/roundabout.ts";
 import { lateralSpace } from "../../core/formation.ts";
 import {
   crossingAttempt,
@@ -72,8 +79,19 @@ function navigation(net: Network, route: number[], index: number, t: number) {
         text: "Sal de la glorieta hacia " + nameOf(net.way(b)),
         remaining,
       };
-    if (!net.way(a)[9] && net.way(b)[9])
-      return { text: "Entra en la glorieta", remaining };
+    if (!net.way(a)[9] && net.way(b)[9]) {
+      const exit = itineraryExit(net, route, j + 1);
+      return {
+        text: exit?.number
+          ? "Glorieta · " + exit.number + ".ª salida hacia " + nameOf(exit.road)
+          : "Entra en la glorieta",
+        remaining,
+      };
+    }
+    if (net.way(a)[9]) {
+      remaining += net.len(b);
+      continue;
+    }
     if (net.choices(a).length > 1 && Math.abs(turn) > 0.41)
       return {
         text:
@@ -99,7 +117,11 @@ export async function drive(
   type = "",
 ) {
   const sim = $("sim"),
-    demo = type === "parkDemo" || type === "hillDemo" || type === "crossDemo",
+    demo =
+      type === "ringDemo" ||
+      type === "parkDemo" ||
+      type === "hillDemo" ||
+      type === "crossDemo",
     review = !!incident && type !== "retry";
   sim.hidden = false;
   sim.innerHTML =
@@ -164,7 +186,16 @@ export async function drive(
   }
   let safe = { x: c.x, z: c.z, yaw: c.yaw };
   const traffic = new Traffic(net, s.density, s.seed);
-  traffic.populate(c);
+  const junction =
+    !incident && s.mode === 2 && s.lesson === 13 ? ringSite(net) : undefined;
+  const ring =
+    junction &&
+    start.edge === junction.edge &&
+    Math.abs(start.t - junction.t) < 0.001
+      ? new RingLesson()
+      : undefined;
+  if (ring) traffic.agents = [ring.actor];
+  else traffic.populate(c);
   const report: Report = {
     id: Date.now(),
     time: 0,
@@ -187,6 +218,7 @@ export async function drive(
     track: [],
     version: [net.meta.stamp, net.layerVersion].join("/"),
   };
+  if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold = false,
     furthest = 0;
@@ -230,6 +262,7 @@ export async function drive(
   else if (
     report.hill ||
     report.parking ||
+    report.ring ||
     report.crossing ||
     (s.mode === 2 && s.lesson === 16)
   ) {
@@ -539,10 +572,11 @@ export async function drive(
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
     const paved = width(r) / 2 + lateralSpace(r, net.len(edge));
-    const outside = closest.d > paved + 0.8;
+    const flare = localPavement(r[0], c);
+    const outside = !flare && closest.d > paved + 0.8;
     if (outside && !rough) log("off");
     rough = outside;
-    if (closest.d > paved + 2.2) {
+    if (!flare && closest.d > paved + 2.2) {
       const point = net.point(edge, closest.t);
       const d = distance(point, c),
         k = (paved + 2.1) / d;
@@ -694,7 +728,8 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "crossDemo" && cross && report.crossing) {
+    if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
+    else if (type === "crossDemo" && cross && report.crossing) {
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
     } else if (type === "hillDemo") {
       demonstrationStep = demonstrateHill(c, u, t, report.hill?.progress || 0);
@@ -708,10 +743,11 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      traffic.populate(c);
+      if (!ring) traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
-    if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
+    if (ring) ring.move(c);
+    else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
       gear = c.gear;
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
@@ -721,7 +757,10 @@ export async function drive(
         : undefined;
     if (curb !== undefined && curb > 0.15 && !report.parking)
       log("off", "Contacto con bordillo simulado");
-    let contact = false;
+    const island = constrainIsland(c);
+    if (island !== undefined && island > 0.15 && !colliding)
+      log("off", "Contacto con isleta simulada");
+    let contact = island !== undefined;
     for (const parked of view.world.parked) {
       const hit = vehicleContact(c, parked, cars[parked.index]);
       if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
@@ -774,6 +813,10 @@ export async function drive(
             : parkingPrompt(parking, c, hold);
       }
     }
+    if (ring) {
+      ring.check(c, turn, contact);
+      if (ticks % 12 === 1) $("nav").textContent = ring.prompt(c);
+    }
     const hill = report.hill;
     if (cross && report.crossing) {
       practiceCrossing(report.crossing, c, cross.at);
@@ -782,8 +825,8 @@ export async function drive(
     }
     if (
       demo &&
-      (t > (hill ? 11 : report.crossing ? 27 : 16) ||
-        (!parking && !hill && !report.crossing))
+      (t > (ring ? 31 : hill ? 11 : report.crossing ? 27 : 16) ||
+        (!parking && !hill && !report.crossing && !ring))
     )
       finish();
     if (hill && !hill.done) {
@@ -873,6 +916,12 @@ export async function drive(
     view.belt = belt;
     view.pedals = u;
     view.edge = edge;
+    if (type === "ringDemo" && !drag) {
+      const look = clamp((t - 8.1) / 1.8, 0, 1) * clamp((15.2 - t) / 2.3, 0, 1);
+      const target =
+        -(view.mode === 0 ? 0.73 : 1.04) * look * look * (3 - 2 * look);
+      view.look += clamp(target - view.look, -dt * 1.2, dt * 1.2);
+    }
     view.render(c, actors, sceneTime, lights);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);

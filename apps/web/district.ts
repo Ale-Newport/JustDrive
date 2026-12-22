@@ -1,3 +1,4 @@
+import { centre, divider, island, markings } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import { hoyaAxis, offset } from "../../core/parking.ts";
 import { paint } from "../../core/surface.ts";
@@ -67,6 +68,29 @@ export function district(net: Network) {
         ctx.stroke(path);
       }
     else if (origin && scale > 1.3) {
+      ctx.save();
+      ctx.translate(centre.x, centre.z);
+      ctx.rotate(centre.yaw);
+      ctx.fillStyle = "#577053";
+      ctx.strokeStyle = "#fcf5dd";
+      ctx.lineWidth = 0.25;
+      ctx.beginPath();
+      ctx.arc(0, 0, island, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (const { a, b, width } of markings) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[1], a[0]);
+        ctx.lineTo(b[1], b[0]);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 0.18;
+      ctx.setLineDash([2.5, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, divider, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
       ctx.translate(origin.x, origin.z);
       ctx.rotate(origin.yaw);
       ctx.fillStyle = "#fcf5dd";

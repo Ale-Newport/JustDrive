@@ -1,3 +1,4 @@
+import { localPavement } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import * as T from "three";
 import { rng, width, type Network } from "../../core/network.ts";
@@ -62,7 +63,9 @@ export function intrudes(net: Network, x: number, z: number) {
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
-  return !r[8] && n.d < width(r) * 0.5 + 0.15;
+  return (
+    !r[8] && (n.d < width(r) * 0.5 + 0.15 || localPavement(r[0], { x, z }))
+  );
 }
 
 function datePalm(

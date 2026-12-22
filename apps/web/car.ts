@@ -1,3 +1,4 @@
+import { angle, clamp, distance, type Pose } from "../../core/network.ts";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -69,7 +70,7 @@ export function studio() {
   tex.needsUpdate = true;
   return tex;
 }
-export function vehicleMesh(index: number, lite = false) {
+export function vehicleMesh(index: number, lite = false, rolling = false) {
   const s = cars[index],
     g = new T.Group();
   const mat = (color: string, metalness = 0.1, roughness = 0.38) =>
@@ -491,7 +492,7 @@ export function vehicleMesh(index: number, lite = false) {
       );
       wheel.position.set(0, 0, 0);
       wheel.rotation.z = Math.PI / 2;
-      if (lite) g.add(pivot);
+      if (lite && !rolling) g.add(pivot);
       else {
         pivot.name = "tyre" + ((e > 0 ? 2 : 0) + (d > 0 ? 1 : 0));
         pivot.userData.rest = pivot.position.y;
@@ -530,6 +531,36 @@ export function vehicleMesh(index: number, lite = false) {
             0.02,
             0.014,
           ).rotation.y = -0.16;
+      }
+      // A single draw per wheel for moving traffic. Keep the hub, tire and
+      // spokes in wheel space so the yaw and rotation axes stay independent.
+      if (lite && rolling) {
+        const pieces: T.BufferGeometry[] = [];
+        for (const child of wheel.children) child.updateMatrixWorld(true);
+        wheel.traverse((o) => {
+          if (!(o instanceof T.Mesh)) return;
+          const part = o.geometry.index
+            ? o.geometry.toNonIndexed()
+            : o.geometry.clone();
+          part.deleteAttribute("uv");
+          part.applyMatrix4(o.matrixWorld);
+          const rgb = new Float32Array(3 * part.attributes.position.count);
+          for (let i = 0; i < rgb.length; i += 3)
+            o.material.color.toArray(rgb, i);
+          part.setAttribute("color", new T.BufferAttribute(rgb, 3));
+          pieces.push(part);
+        });
+        wheel.clear();
+        const mesh = new T.Mesh(
+          mergeGeometries(pieces),
+          new T.MeshStandardMaterial({
+            vertexColors: true,
+            metalness: 0.27,
+            roughness: 0.48,
+          }),
+        );
+        mesh.castShadow = mesh.receiveShadow = true;
+        wheel.add(mesh);
       }
       const arch = new T.Mesh(
         new T.TorusGeometry(archRadius, 0.018, 5, lite ? 16 : 32, Math.PI),
@@ -580,6 +611,33 @@ export function vehicleMesh(index: number, lite = false) {
   if (axles.length) car.add(...axles);
   car.scale.copy(scale);
   return car;
+}
+// Derive Ackermann steering and rolling distance from successive poses.
+// Ignore discontinuities when an actor slot is reused or a replay seeks.
+export function trafficWheels(model: T.Group, index: number, p: Pose) {
+  const s = cars[index],
+    last = model.userData.lastPose as Pose | undefined;
+  model.userData.lastPose = { x: p.x, z: p.z, yaw: p.yaw };
+  const ds = last ? distance(p, last) : 0;
+  const turn = last ? angle(p.yaw - last.yaw) : 0;
+  const continuous = ds > 0.0001 && ds < 3 && Math.abs(turn) < 0.7;
+  if (last && ds <= 0.0001) return;
+  const curvature = continuous ? clamp(turn / ds, -0.19, 0.19) : 0;
+  for (const node of model.children) {
+    if (!node.name.startsWith("tyre")) continue;
+    const i = Number(node.name[4]);
+    const lateral = ((i % 2 ? 1 : -1) * s.track) / 2;
+    const forward = 1 - curvature * lateral,
+      side = i < 2 ? curvature * s.base : 0;
+    const knuckle = node.children[0],
+      tyre = knuckle.children[0];
+    knuckle.rotation.y = -Math.atan2(side, forward);
+    tyre.rotation.order = "ZXY";
+    tyre.rotation.y = continuous
+      ? (tyre.rotation.y - (ds * Math.hypot(forward, side)) / s.wheel) %
+        (2 * Math.PI)
+      : 0;
+  }
 }
 export function animateCar(
   model: T.Group,

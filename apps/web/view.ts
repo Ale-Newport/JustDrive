@@ -7,7 +7,14 @@ import type { Participant } from "../../core/traffic.ts";
 import { rainfall, windscreen } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
-import { animateCar, box, dispose, studio, vehicleMesh } from "./car.ts";
+import {
+  trafficWheels,
+  animateCar,
+  box,
+  dispose,
+  studio,
+  vehicleMesh,
+} from "./car.ts";
 import { World } from "./world.ts";
 import { type Vehicle, type Input, cars } from "../../core/vehicle.ts";
 import {
@@ -731,13 +738,14 @@ export class View {
     );
     actors.forEach((p, i) => {
       if (!this.actors[i]) {
-        const g = vehicleMesh(trafficModel(i), true);
+        const g = vehicleMesh(trafficModel(i), true, s.quality > 0);
         this.reflections?.apply(g);
         g.add(this.shade.clone());
         this.actors.push(g);
         root.add(g);
       }
       place(this.actors[i], p);
+      if (s.quality > 0) trafficWheels(this.actors[i], trafficModel(i), p);
       animateCar(
         this.actors[i],
         undefined,

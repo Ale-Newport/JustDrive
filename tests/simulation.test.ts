@@ -732,3 +732,247 @@ test("El modelo de neumáticos distingue los firmes importados y se omiten los t
   }
   assert.equal(types.size, 8);
 });
+
+test("Hoya y Lomo San Lázaro conservan el orden de salidas del grafo", async () => {
+  const { ringSite, itineraryExit } = await import("../core/roundabout.ts");
+  const { approach, venues } = await import("../core/venues.ts");
+  const site = ringSite(net)!;
+  assert.equal(site.edge, 209340);
+  assert.equal(approach(net, venues[3].name)?.edge, site.edge);
+  for (const [goal, count] of [
+    [26532, 1],
+    [-26569, 2],
+    [42555, 3],
+  ]) {
+    const route = net.route(site.edge, goal);
+    const start = route.findIndex((i) => net.way(i)[9]);
+    assert.ok(start > 0);
+    const exit = itineraryExit(net, route, start)!;
+    assert.equal(exit.number, count);
+    assert.equal(exit.road[0], net.way(goal)[0]);
+    assert.equal(
+      itineraryExit(net, route.slice(0, start + 1), start),
+      undefined,
+    );
+  }
+});
+
+test("los seis pasos de la glorieta comparten pintura, trayectoria y contacto", async () => {
+  const { uv, localPaint, markings } = await import("../core/lazaro.ts");
+  const { onStripes } = await import("../core/roundabout.ts");
+  const { default: plan } = await import("../core/lazaro.json");
+  assert.equal(plan.crossings.length, 6);
+  assert.equal(plan.radius, 5.5);
+  assert.equal(
+    plan.crossings.reduce((n, x) => n + x.visible.length, 0),
+    52,
+  );
+  const edges = [209340, 26569, 26533, 26577, 42553, 42555];
+  for (const [i, band] of plan.crossings.entries()) {
+    const edge = edges[i],
+      way = net.way(edge);
+    const p = net.point(edge, 1);
+    const walker = onStripes(p, way[0], 0.5)!;
+    const lateral = band.side === "W" || band.side === "E";
+    const f = (w: number) =>
+      lateral ? uv(band.station, w) : uv(w, band.station);
+    const mid = f((band.first + band.last) / 2);
+    assert.ok(Math.hypot(walker.x - mid.x, walker.z - mid.z) < 0.01);
+    assert.equal(localPaint(f(band.first)), true);
+    assert.equal(localPaint(f(band.first + 0.5)), false);
+    const plane = net.contactPlane(f(band.first + 2), edge, {
+      base: 0.1,
+      staticFront: 0.5,
+      track: 0.1,
+    });
+    assert.equal(
+      plane.patches?.filter((p) => p.material === "paint").length,
+      4,
+    );
+  }
+  for (const { a, b } of markings)
+    assert.ok(localPaint(uv((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)));
+});
+
+test("la isleta retiene las ruedas y admite el voladizo delantero de los doce coches", async () => {
+  const { uv, island } = await import("../core/lazaro.ts");
+  const { constrainIsland } = await import("../core/roundabout.ts");
+  for (const [i, s] of cars.entries()) {
+    const reach = (1 - s.staticFront) * s.base;
+    const c = vehicle(i, uv(0, -island - reach - 0.41));
+    c.v = 3;
+    assert.equal(constrainIsland(c), undefined);
+    Object.assign(c, uv(0, -island - reach - 0.12));
+    assert.ok((constrainIsland(c) ?? 0) > 2.9);
+    assert.ok(c.v < 3);
+    const outside = vehicle(i, uv(0, -island - reach - 0.12));
+    outside.v = -2;
+    assert.equal(constrainIsland(outside), 0);
+    assert.equal(outside.v, -2);
+  }
+});
+
+test("dieciséis maniobras autónomas siguen el carril sin saltar en las uniones", async () => {
+  const { uv, centre, verge } = await import("../core/lazaro.ts");
+  const { local } = await import("../core/parking.ts");
+  const { ringLane } = await import("../core/ring-lanes.ts");
+  const { distance } = await import("../core/network.ts");
+  for (const e of [209341, 26570, 26579, 42554]) {
+    const exits = new Set<number>();
+    for (let goal = 1; goal <= 4; goal++) {
+      let count = 0;
+      const lane = ringLane(net, e, net.choices(e)[0], () =>
+        ++count === goal ? 0 : 1,
+      )!;
+      const last = lane.edges.at(-1)!.edge;
+      exits.add(last);
+      const traffic = new Traffic(net, 0, 42);
+      const car = {
+        ...net.point(e, 0, true),
+        edge: e,
+        lane,
+        t: 0,
+        next: 0,
+        v: 4,
+        wait: 0,
+        target: 1,
+        braking: false,
+        indicator: 0,
+        done: false,
+      };
+      traffic.agents = [car];
+      for (let j = 0; j < 1200; j++) {
+        const prev = { ...car };
+        traffic.tick(1 / 30, j / 30, uv(0, 200));
+        assert.ok(distance(prev, car) * 30 < 4.6);
+        assert.ok(Math.abs(angle(car.yaw - prev.yaw)) * 30 < 1);
+        assert.ok(distance(car, centre) > 11.5);
+        const { right, along } = local(car, centre);
+        assert.ok(verge(right, along) < -1.6);
+        if (car.edge === last && car.t > 0.92) break;
+      }
+      assert.equal(car.edge, last);
+      assert.ok(car.t > 0.92);
+    }
+    assert.equal(exits.size, 4);
+  }
+});
+
+test("el turismo que entra cede al que ya circula y vuelve a arrancar", async () => {
+  const { approachLane } = await import("../core/roundabout.ts");
+  const { hullContact } = await import("../core/contact.ts");
+  const { uv } = await import("../core/lazaro.ts");
+  for (let seed = 0; seed < 10; seed++) {
+    const traffic = new Traffic(net, 0, seed);
+    const agent = (edge: number, t: number) => ({
+      ...approachLane(net, edge, t),
+      edge,
+      t,
+      next: 0,
+      indicator: 0,
+      braking: false,
+      v: 4,
+      wait: 0,
+      target: 1,
+      done: false,
+    });
+    const entering = agent(209341, 0.28),
+      other = agent(56453, 0.95);
+    traffic.agents = [entering, other];
+    let slow = false;
+    for (let n = 0; n < 215; n++) {
+      traffic.tick(1 / 30, n / 30, uv(0, 200));
+      if (entering.edge === 209341 && entering.braking && entering.v < 2.6)
+        slow = true;
+      assert.equal(hullContact(entering, cars[1], other, cars[4]), undefined);
+    }
+    assert.ok(slow);
+    assert.notEqual(entering.edge, 209341);
+    assert.ok(entering.v > 2);
+  }
+});
+
+test("segunda salida en seco y mojado por los mandos del vehículo", async () => {
+  const { RingLesson, ringSite, constrainIsland } =
+    await import("../core/roundabout.ts");
+  const { vehicleContact } = await import("../core/contact.ts");
+  const { distance } = await import("../core/network.ts");
+  const { centre, localPavement } = await import("../core/lazaro.ts");
+  const site = ringSite(net)!;
+  for (const wet of [false, true]) {
+    const lesson = new RingLesson(),
+      car = vehicle(0, net.point(site.edge, site.t, true));
+    const u = { gas: 0, brake: 0, steer: 0, hand: false, clutch: 0 };
+    let edge = site.edge,
+      closest = Infinity,
+      inside = Infinity,
+      peak = 0;
+    for (let i = 1; i <= 31 * 120; i++) {
+      const turn = lesson.drive(car, u, i * step);
+      if (i % 12 === 1) edge = net.nearest(car, 35, false, edge).edge;
+      lesson.move(car);
+      advance(car, u, net.contactPlane(car, edge, cars[0]), wet, false, false);
+      assert.equal(vehicleContact(car, lesson.actor, cars[1]), undefined);
+      assert.equal(constrainIsland(car), undefined);
+      lesson.check(car, turn, false);
+      closest = Math.min(closest, distance(lesson.actor, car));
+      inside = Math.min(inside, distance(car, centre));
+      if (distance(car, centre) < 35)
+        assert.ok(localPavement(net.way(edge)[0], car));
+      peak = Math.max(peak, Math.abs(car.v * car.spin));
+    }
+    assert.ok(
+      lesson.attempt.done &&
+        lesson.attempt.signalled &&
+        lesson.attempt.exterior,
+    );
+    assert.ok(closest > 6 && inside > 11.5 && peak < 1.7);
+    assert.ok(lesson.attempt.waiting > 7 && lesson.attempt.waiting < 7.5);
+    assert.ok(Math.abs(car.v) < 0.1);
+  }
+});
+
+test("el ejercicio de glorieta distingue cesión, salida errónea y aviso de giro", async () => {
+  const { RingLesson } = await import("../core/roundabout.ts");
+  const { uv } = await import("../core/lazaro.ts");
+  const a = new RingLesson();
+  a.check(vehicle(0, uv(5, -14)), 0, false);
+  assert.match(a.attempt.error, /antes/);
+  const b = new RingLesson();
+  b.attempt.entered = true;
+  b.check(vehicle(0, uv(17, -9)), 0, false);
+  assert.match(b.attempt.error, /Desvío/);
+  for (const turn of [0, 1, 2]) {
+    const c = new RingLesson();
+    c.attempt.entered = true;
+    c.check(vehicle(0, uv(9, -9)), turn, false);
+    c.check(vehicle(0, uv(12, 1)), turn, false);
+    c.check(vehicle(0, uv(3, 22)), turn, false);
+    assert.match(c.attempt.error, /indicar/);
+    assert.equal(c.attempt.done, false);
+  }
+});
+
+test("el turismo de tráfico orienta las ruedas delanteras y recorre arcos distintos", async () => {
+  const { vehicleMesh, trafficWheels, dispose } =
+    await import("../apps/web/car.ts");
+  for (const [index, s] of cars.entries()) {
+    const model = vehicleMesh(index, true, true);
+    const p = { x: 0, z: 0, yaw: Math.PI - 0.02 };
+    trafficWheels(model, index, p);
+    trafficWheels(model, index, { x: -1, z: 0, yaw: -Math.PI + 0.08 });
+    const nodes = [0, 1, 2, 3].map(
+      (i) => model.getObjectByName("tyre" + i)!.children[0],
+    );
+    assert.ok(nodes[1].rotation.y < nodes[0].rotation.y);
+    assert.ok(nodes[0].rotation.y < 0);
+    assert.equal(Math.abs(nodes[2].rotation.y), 0);
+    const distances = nodes.map((k) => -k.children[0].rotation.y * s.wheel);
+    assert.ok(Math.abs(distances[2] - distances[3] - s.track * 0.1) < 1e-8);
+    assert.ok(distances[0] > distances[2]);
+    trafficWheels(model, index, p);
+    trafficWheels(model, index, { x: 100, z: 0, yaw: 0 });
+    assert.equal(nodes[0].children[0].rotation.y, 0);
+    dispose(model);
+  }
+});
