@@ -1,3 +1,4 @@
+import type { CrossingAttempt, Walker } from "../../core/crossing.ts";
 import type { Participant } from "../../core/traffic.ts";
 import type { ParkingAttempt } from "../../core/parking.ts";
 import type { Input } from "../../core/vehicle.ts";
@@ -115,6 +116,7 @@ export type Frame = {
   time: number;
   car: Vehicle;
   actors: Participant[];
+  walker?: Walker;
   controls?: {
     input: Input;
     edge: number;
@@ -136,6 +138,7 @@ export type Incident = {
 };
 export type Report = {
   parking?: ParkingAttempt;
+  crossing?: CrossingAttempt;
   hill?: { grade: number; progress: number; rollback: number; done: boolean };
   time: number;
   id: number;

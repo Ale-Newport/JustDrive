@@ -1,3 +1,5 @@
+import { ParkCrossing } from "./crossing.ts";
+import { hoyaAxis } from "./parking.ts";
 import { overlapsLevel } from "./contact.ts";
 import {
   Network,
@@ -65,6 +67,7 @@ function passage(net: Network, i: number, time: number) {
 }
 export class Traffic {
   agents: Agent[] = [];
+  crossing?: ParkCrossing;
   random: () => number;
   net: Network;
   density: number;
@@ -72,6 +75,8 @@ export class Traffic {
     this.net = net;
     this.density = density;
     this.random = rng(seed);
+    const axis = hoyaAxis(net);
+    if (axis) this.crossing = new ParkCrossing(axis.origin);
   }
   populate(p: Pose) {
     const net = this.net;
@@ -92,6 +97,7 @@ export class Traffic {
       if (
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
+        (this.crossing && distance(pos, this.crossing.at) < 15) ||
         this.agents.some((a) => distance(pos, a) < 14)
       )
         continue;
@@ -111,6 +117,8 @@ export class Traffic {
   }
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
+    if (this.density || this.crossing?.attempt)
+      this.crossing?.tick(time, player, this.agents);
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
@@ -132,6 +140,16 @@ export class Traffic {
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
       if (options.length > 1 || r[9]) target = Math.min(target, 5.5);
       let gap = options.length ? Infinity : d;
+      if (this.crossing?.requested) {
+        gap = Math.min(gap, this.crossing.gap(a));
+        if (
+          d < 19 &&
+          a.next &&
+          Math.abs(turn) > 0.85 &&
+          distance(net.node(net.to(i)), this.crossing.at) < 6
+        )
+          gap = Math.min(gap, d - 1);
+      }
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {

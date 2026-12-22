@@ -1,10 +1,16 @@
+import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
 import { Palmas } from "./palmas.ts";
 import { Formation } from "./formation.ts";
 import { gunzipSync, strFromU8 } from "fflate";
 export type Point = { x: number; z: number };
 export type Pose = Point & { yaw: number };
-export type RoadPlane = { grade: number; bank: number; twist: number };
+export type RoadPlane = {
+  grade: number;
+  bank: number;
+  twist: number;
+  patches?: Patch[];
+};
 export type Way = [
   id: number,
   name: string,
@@ -241,8 +247,20 @@ export class Network {
   ): RoadPlane {
     const c = Math.cos(p.yaw),
       d = Math.sin(p.yaw);
-    const wheel = (u: number, v: number) =>
-      this.roadHeight({ x: p.x + c * u - d * v, z: p.z + d * u + c * v }, i);
+    const way = i ? this.way(i) : undefined;
+    const material = roadMaterial(way?.[12].surface);
+    const park =
+      way?.[0] === 32196776 &&
+      Math.abs(p.z - 11510) < 9 &&
+      distance(this.node(this.from(Math.abs(i))), north) < 0.3 &&
+      distance(this.node(this.to(Math.abs(i))), south) < 0.3;
+    const patches: Patch[] | undefined =
+      park || material !== "asphalt" ? [] : undefined;
+    const wheel = (u: number, v: number) => {
+      const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
+      if (patches) patches.push(patchAt(material, point, park));
+      return this.roadHeight(point, i);
+    };
     const front = (1 - s.staticFront) * s.base,
       rear = -s.staticFront * s.base,
       half = s.track * 0.5;
@@ -256,6 +274,7 @@ export class Network {
       grade: clamp((fl + fr - rl - rr) / (2 * s.base), -0.32, 0.32),
       bank: clamp((fr + rr - fl - rl) / (2 * s.track), -0.1, 0.1),
       twist: clamp((fl - fr - rl + rr) * 0.25, -0.045, 0.045),
+      patches,
     };
   }
   grade(p: Pose, i: number) {

@@ -1,0 +1,77 @@
+import plan from "../../core/parque.json";
+import { hoyaAxis, offset } from "../../core/parking.ts";
+import { paint } from "../../core/surface.ts";
+import type { Network } from "../../core/network.ts";
+import buildings from "./venues.json";
+
+// Use the same projected outlines for city navigation and the driving view.
+export function district(net: Network) {
+  const paths: { path: Path2D; color: string; line: boolean }[] = [];
+  const shape = (points: number[][], color: string, line = false) => {
+    const path = new Path2D();
+    for (const [x, z] of points) path.lineTo(x, z);
+    if (!line) path.closePath();
+    paths.push({ path, color, line });
+  };
+  const origin = hoyaAxis(net)?.origin;
+  if (origin) {
+    const area = (
+      outline: { points: number[][] },
+      color: string,
+      line = false,
+    ) => {
+      shape(
+        outline.points.map(([d, q]) => {
+          const { x, z } = offset(origin, d, q);
+          return [x, z];
+        }),
+        color,
+        line,
+      );
+    };
+    area(plan.park, "#286049");
+    for (const pond of [plan.lake, plan.pond]) area(pond, "#307c8d");
+    for (const court of [plan.green, plan.turf, plan.gym, plan.fitness])
+      area(court, "#47906c");
+    for (const court of [plan.playground, plan.sport, plan.multi, plan.red])
+      area(court, "#b47055");
+    for (const plaza of [plan.palms, plan.square, plan.landing])
+      area(plaza, "#96896a");
+    for (const track of [plan.track, plan.running, plan.avenue])
+      area(track, "#dad9ac97", true);
+  }
+  for (const [row, id] of Object.entries(buildings)) {
+    if (id !== 289163235 && id !== 838329801) continue;
+    const coords = row.split(",").map((n) => Number(n) / 10);
+    const points = [];
+    for (let i = 0; i < coords.length; i += 2)
+      points.push([coords[i], coords[i + 1]]);
+    shape(points, "#526678");
+  }
+  return (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    z: number,
+    scale: number,
+    marks = false,
+  ) => {
+    ctx.save();
+    ctx.translate(x, z);
+    ctx.scale(scale, scale);
+    if (!marks)
+      for (const { path, color, line } of paths) {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = line ? color : "#eef8df4d";
+        ctx.lineWidth = line ? 2.4 : Math.max(0.66, 1 / scale);
+        if (!line) ctx.fill(path);
+        ctx.stroke(path);
+      }
+    else if (origin && scale > 1.3) {
+      ctx.translate(origin.x, origin.z);
+      ctx.rotate(origin.yaw);
+      ctx.fillStyle = "#fcf5dd";
+      for (const [a, b, l, r] of paint) ctx.fillRect(a, l, b - a, r - l);
+    }
+    ctx.restore();
+  };
+}

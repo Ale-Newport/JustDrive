@@ -262,3 +262,52 @@ test("La demostración manual sube y frena en rampas del 4 al 10,5 %", async () 
     assert.ok(c.x >= 10 && c.x < 12 && u.hand && c.v === 0);
   }
 });
+
+test("Frenada a 60 km/h, rodadura y adherencia desigual por neumático", async () => {
+  const { surfaces } = await import("../core/surface.ts");
+  type Material = keyof typeof surfaces;
+  const run = (left: Material, right: Material, wet: boolean, brake = 1) => {
+    const c = vehicle(0, p);
+    c.gear = 0;
+    c.v = 60 / 3.6;
+    const patches = [left, right, left, right].map((material) => ({
+      material,
+      height: 0,
+    }));
+    let spin = 0;
+    for (let i = 0; i < 1200; i++) {
+      advance(
+        c,
+        { ...idle, brake },
+        { grade: 0, bank: 0, twist: 0, patches },
+        wet,
+      );
+      if (i === 18) spin = c.spin;
+      for (const [j, t] of c.tyres.entries()) {
+        const surface = surfaces[patches[j].material];
+        assert.equal(t.grip, wet ? surface.wet : surface.dry);
+        assert.ok(Math.hypot(t.force, t.lateral) <= t.grip * t.load + 1e-5);
+      }
+      if (c.v === 0) break;
+    }
+    if (brake) assert.equal(c.v, 0);
+    return { metres: c.dist, v: c.v, spin };
+  };
+  const rows = (Object.keys(surfaces) as Material[]).map((k) => {
+    const dry = run(k, k, false),
+      wet = run(k, k, true);
+    assert.ok(dry.metres < wet.metres && dry.metres > 12 && wet.metres < 55);
+    assert.ok(Math.abs(wet.spin) < 1e-7);
+    return [k, +dry.metres.toFixed(2), +wet.metres.toFixed(2)];
+  });
+  console.log("60 km/h", rows);
+  assert.ok(
+    run("gravel", "gravel", false, 0).v < run("asphalt", "asphalt", false, 0).v,
+  );
+  const a = run("asphalt", "paint", true),
+    b = run("paint", "asphalt", true);
+  assert.ok(
+    a.spin < -0.01 && b.spin > 0.01 && Math.abs(a.spin + b.spin) < 1e-6,
+  );
+  assert.ok(Math.abs(a.metres - b.metres) < 1e-6);
+});

@@ -1,5 +1,51 @@
 # Validación de JustDrive
 
+## Parque Juan Pablo II y tipos de firme
+
+El 22 de diciembre de 2026 se ejecutaron 47 pruebas de Node, cuatro de Python, la compilación TypeScript y Vite, Ruff sobre el extractor y Prettier sobre los módulos modificados. Todas pasaron. Vite mantiene el aviso del módulo de vehículos y Three.js de 586,58 kB sin comprimir. Dos extracciones de las [geometrías del parque](palmas.md#parque-juan-pablo-ii) produjeron el mismo SHA-256 `5922ec7c6d324086e045603ac9e7fa74d5c41faf78f1e086775bda8720a90896`.
+
+* Chrome local abrió la salida del parque mediante el selector y el buscador. Se reprodujo la demostración en tiempo real en las vistas exterior y de cabina. En la práctica por teclado con reloj controlado, el compacto se detuvo con 3,2 m de margen, esperó 9,6 s y terminó con una máxima de 38,9 km/h. El informe se recuperó tras recargar. En la repetición sin frenar apareció el aviso por rebasar la línea antes de tiempo.
+* El controlador de la demostración pasó la misma prueba física a 120 Hz en seco y con lluvia. Los márgenes fueron 0,84 y 0,81 m, con máximas de 28,84 y 28,37 km/h. Se verificaron la ausencia de contacto con el peatón, la espera, la salida de toda la carrocería y la detención final. También se ensayaron dos agentes simultáneos en sentidos opuestos y la espera del peatón ante un coche próximo.
+* Se inspeccionaron nueve vistas técnicas en Chrome, incluidas las cámaras altas de la plaza y las canchas, la descarga al cambiar a GC-60 y la recarga al regresar. El conjunto en calidad alta contiene 13.190 triángulos, sin contar arbolado, cercas del recinto ni calzada. Se comprobaron ocho tramos con diferentes tipos de pavimento, cada uno en seco y con lluvia. La primera inspección mostró un árbol sobre el carril en la calle Quince de Noviembre. Tras filtrar elementos que invaden el ancho de paso se repitieron las 16 vistas y se añadió una prueba de esa posición.
+* El ensayo de Electron con el directorio dist local en Apple M2 Max, calidad alta y 1920 × 1080 dio 120,09 FPS en exterior y 119,90 en cabina en seco. Con lluvia se obtuvieron 120,07 y 116,92 FPS respectivamente. Son intervalos de seis segundos, con el compacto en la salida de Hoya. Se grabó aparte la demostración del paso en `release/Paso-Juan-Pablo-II.mp4`, 26,37 s, 1600 × 900, H.264 a 30 FPS sin sonido. No se regeneraron instaladores.
+* Los [42 recorridos insulares](recorridos.md) terminaron sin recolocaciones. El máximo del indicador de seguimiento llegó a 4,55 en Valsequillo. Son ensayos de seguimiento del grafo sin otros agentes y se repiten segmentos entre destinos.
+
+![El peatón deja atrás el centro del paso en la demostración de Electron](media/hoya-paso.jpg)
+
+### Frenada del compacto en el modelo
+
+Salida en punto muerto a 60 km/h, terreno horizontal y freno de servicio a fondo desde el primer paso. La prueba cubre cada material de manera homogénea, incluso la pintura como caso límite. Las cifras excluyen el tiempo de reacción. Son parámetros de desarrollo sin medición instrumental en carretera. No sirven para calcular distancias de seguridad.
+
+| Material | Metros en seco | Metros con lluvia |
+|---|---:|---:|
+| Asfalto | 15,31 | 23,95 |
+| Hormigón | 15,99 | 25,12 |
+| Losetas | 17,76 | 29,17 |
+| Adoquín | 19,22 | 32,62 |
+| Compactado | 19,91 | 27,63 |
+| Grava | 22,22 | 29,14 |
+| Tierra | 22,01 | 36,49 |
+| Barro | 29,53 | 41,92 |
+| Pintura | 17,11 | 32,89 |
+
+El [modelo de firme](../core/surface.ts) distingue siete grupos adicionales al asfalto en 743 vías del extracto. Los tramos sin etiqueta útil conservan el asfalto. La adherencia de cada rueda depende de la lluvia y, en el paso de Hoya, de la pintura bajo el centro del neumático. Las dos franjas de detención y los rectángulos blancos usan la misma posición en física y gráficos. La prueba con asfalto en un lado y pintura mojada en el otro comprueba la simetría de la guiñada al invertir las superficies. Las ondulaciones pequeñas, la resistencia de rodadura, la animación de ruedas y el sonido son aproximaciones. En el resto de calzadas se usa el material del segmento activo para las cuatro ruedas.
+
+Con el servidor de desarrollo abierto se pueden repetir los ensayos desde la raíz del proyecto. El último comando necesita ffmpeg, Electron para Apple Silicon o Intel y una ruta de vídeo libre.
+
+```sh
+npm test
+npm run build
+node tools/municipalities.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --park
+node tools/structures.mjs http://127.0.0.1:5173/ --surface
+node tools/structures.mjs http://127.0.0.1:5173/ --surface --rain
+node tools/crossing.mjs http://127.0.0.1:5173/
+app=node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+node tools/desktop-test.mjs "$app" --local --high
+node tools/desktop-test.mjs "$app" --local --high --rain
+node tools/film.mjs "$app" --local --crossing release/Paso-Juan-Pablo-II.mp4
+```
+
 ## Estacionamiento, salida en pendiente y reflejos
 
 El 22 de diciembre de 2026 pasaron 40 pruebas de Node, cuatro de Python, la compilación TypeScript y Vite y la comprobación de formato de los archivos de código modificados. Se mantiene el aviso del módulo de vehículos y Three.js, 586,53 kB sin comprimir. Se repitieron los [42 recorridos a 21 destinos](recorridos.md) después de cambiar la frenada y la sección de Hoya. Llegaron sin recolocaciones y las tablas redondeadas no cambiaron.

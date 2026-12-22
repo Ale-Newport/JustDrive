@@ -2,17 +2,21 @@ import type { Batch, V } from "./world.ts";
 import type { Network } from "../../core/network.ts";
 type Frame = (u: number, v: number, h: number) => V;
 
-// Modelled finishes on the eastern walk between the two OSM service roads.
+// Modelled finishes on the walks between the two OSM service roads.
 // The centre lines are imported. Apron widths, falls and stonework are estimates.
-export function eastWalk(
+export function sidewalk(
   b: Batch,
-  f: Frame,
+  frame: Frame,
   from: number,
   to: number,
   q: number,
   lowStart: boolean,
   lowEnd: boolean,
 ) {
+  // Mirror the same construction details along the park frontage.
+  const west = q > 0;
+  const f: Frame = west ? (u, v, h) => frame(u, -v, h) : frame;
+  q = -Math.abs(q);
   const edge = (u: number, h: number) =>
     (lowStart && u === from) || (lowEnd && u === to) ? 0.02 : h;
   const strip = (

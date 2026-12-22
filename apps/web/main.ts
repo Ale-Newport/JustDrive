@@ -1,3 +1,4 @@
+import { crossingSite } from "../../core/crossing.ts";
 import { venues, approach } from "../../core/venues.ts";
 import { nearbySite, requiresSite } from "../../core/academy.ts";
 import { hoyaBay } from "../../core/parking.ts";
@@ -356,6 +357,17 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 9 && !local && crossingSite(net)) {
+    show(
+      "Paso de peatones",
+      "<p>Parque Juan Pablo II · Calle Hoya del Enamorado</p><p>Observa las dos aceras y frena de forma progresiva. En esta práctica, detente en tu carril a menos de 8 m de la línea blanca y espera hasta que el peatón termine de cruzar. Comprueba los dos lados antes de reanudar la marcha.</p>" +
+        "<p>Las franjas se han estimado a partir de la ortofoto. Es un ejercicio simulado sin calificación oficial. La demostración usa el compacto automático en seco y sin otros coches.</p>" +
+        btn("crossPractice", "Preparar salida") +
+        btn("crossDemo", "Ver demostración en 3D", "secondary") +
+        btn("crossLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 17) {
     show(
       lessons[i][0],
@@ -558,15 +570,16 @@ async function menu(key: string) {
                 "Referencia de práctica sin verificar",
               ) +
               venues
-                .map((v, j) =>
-                  approach(net, v.name)
+                .map((v, j) => {
+                  const site = approach(net, v.name);
+                  return site
                     ? item(
                         "venue:" + j,
                         v.name,
-                        "Siete Palmas · Calle Matías Vega Guerra",
+                        "Siete Palmas · " + nameOf(net.way(site.edge)),
                       )
-                    : "",
-                )
+                    : "";
+                })
                 .join("") +
               (!r[4]
                 ? item("flip", "Invertir sentido de salida")
@@ -733,6 +746,23 @@ async function menu(key: string) {
       dlg.close();
       await start(-1, "hillDemo");
       return setLesson(17);
+    case "crossLocal":
+      return setLesson(9, true);
+    case "crossPractice":
+    case "crossDemo": {
+      const site = crossingSite(net);
+      if (!site) return setLesson(9, true);
+      dlg.close();
+      if (k === "crossDemo") {
+        await start(-1, "crossDemo");
+        return setLesson(9);
+      }
+      choosingGoal = false;
+      s.lesson = 9;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
     case "parkLocal":
       return setLesson(15, true);
     case "parkPractice":
@@ -1098,6 +1128,21 @@ function summary(r: Report) {
           " cm. Un valor negativo indica que se rebasa el límite.</p><p>Medidas del modelo al " +
           (r.parking.done ? "completar la maniobra." : "finalizar la sesión.")
         : "") +
+      (r.crossing
+        ? "</p><p>Paso de peatones · " +
+          (r.crossing.done
+            ? "Objetivo completado"
+            : r.crossing.missed
+              ? "Línea rebasada antes de tiempo"
+              : "Objetivo pendiente") +
+          (r.crossing.stop !== undefined
+            ? "</p><p>Margen a la línea al detenerte " +
+              num(r.crossing.stop) +
+              " m · Espera en parado " +
+              num(r.crossing.waiting) +
+              " s"
+            : "")
+        : "") +
       (r.hill
         ? "</p><p>Salida en pendiente · " +
           num(r.hill.grade * 100) +
@@ -1177,7 +1222,9 @@ async function start(event = -1, type = "") {
   if (busy) return;
   const bay = type === "parkDemo" ? hoyaBay(net) : undefined;
   if (type === "parkDemo" && !bay) return;
-  const demo = !!bay || type === "hillDemo";
+  const cross = type === "crossDemo" ? crossingSite(net) : undefined;
+  if (type === "crossDemo" && !cross) return;
+  const demo = !!bay || !!cross || type === "hillDemo";
   if (!demo && event < 0 && s.mode === 1 && !map.route.length)
     return choose(true);
   if (!demo && event < 0 && s.mode === 3 && !map.route.length)
@@ -1196,8 +1243,8 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: bay ? 15 : 17,
-              car: bay ? 0 : 1,
+              lesson: cross ? 9 : bay ? 15 : 17,
+              car: bay || cross ? 0 : 1,
               assist: false,
               density: 0,
               hour: 13,
@@ -1207,7 +1254,12 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      bay ? { edge: bay.edge, t: bay.t } : review ? report.start : map.start,
+      cross ??
+        (bay
+          ? { edge: bay.edge, t: bay.t }
+          : review
+            ? report.start
+            : map.start),
       demo ? [] : review ? report.route : map.route,
       review ? report.events[event] : undefined,
       type,

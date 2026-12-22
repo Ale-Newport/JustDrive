@@ -1,5 +1,6 @@
+import plan from "../../core/parque.json";
 import * as T from "three";
-import { rng, type Network } from "../../core/network.ts";
+import { rng, width, type Network } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { treeWell } from "./hoya.ts";
 
@@ -55,6 +56,82 @@ export function leafTexture() {
   return map;
 }
 
+// A point conflicting with the modelled drivable lane needs review. Hide
+// conflicting scenery rather than moving its georeferenced coordinates.
+export function intrudes(net: Network, x: number, z: number) {
+  const n = net.nearest({ x, z }, 8);
+  if (!n.edge) return false;
+  const r = net.way(n.edge);
+  return !r[8] && n.d < width(r) * 0.5 + 0.15;
+}
+
+function datePalm(
+  b: Batch,
+  x: number,
+  y: number,
+  z: number,
+  h: number,
+  id: number,
+  detail: boolean,
+) {
+  const rand = rng(id);
+  const tilt = (rand() - 0.5) * 0.8,
+    lean = (rand() - 0.5) * 0.8;
+  const segments = detail ? 13 : 7,
+    sides = 8;
+  const trunk = (i: number, j: number): V => {
+    const f = i / segments,
+      a = (2 * Math.PI * j) / sides;
+    const r = 0.186 + 0.098 * (1 - f) ** 5 + 0.068 * f ** 4;
+    return [
+      x + tilt * f + r * Math.sin(a),
+      y + h * f,
+      z + lean * f + r * Math.cos(a),
+    ];
+  };
+  for (let i = 0; i < segments; i++)
+    for (let j = 0; j < sides; j++) {
+      b.quad(
+        trunk(i, j),
+        trunk(i + 1, j),
+        trunk(i + 1, j + 1),
+        trunk(i, j + 1),
+        [0x67513a, 0x81664a, 0x776044, 0x66523e][(i + j) % 4],
+      );
+    }
+  const count = detail ? 24 : 18;
+  for (let j = 0; j < count; j++) {
+    const a = 2.4 * j + (id % 19),
+      t = j / count;
+    const span = 1.28 + 2.55 * t + rand() * 0.28,
+      elevation = 2.1 - 3.46 * t;
+    const pt = (f: number, d: number, droop = 0): V => [
+      x + tilt + Math.cos(a) * f * span - Math.sin(a) * d,
+      y + h + elevation * f + 4.8 * f * (1 - f) - droop,
+      z + lean + Math.sin(a) * f * span + Math.cos(a) * d,
+    ];
+    const c = [0x47632b, 0x708639, 0x677c2f, 0x566e31, 0x718237][j % 5];
+    const steps = detail ? 10 : 5;
+    for (let i = 0; i < steps; i++) {
+      const u = i / steps,
+        v = (i + 1) / steps;
+      const w = 0.43 * Math.sin(Math.PI * (u + 0.045)) ** 0.61;
+      if (detail) b.beam(pt(u, 0), pt(v, 0), 0.024 * (1 - u), 0x959553);
+      for (const sign of [-1, 1]) {
+        const end = (v - u) * 0.58;
+        const tip = pt(v + end, w * sign, w * (0.43 + 0.4 * t));
+        b.tri(pt(u, 0), tip, pt(v, 0), c);
+        b.tri(
+          pt(u, 0),
+          pt(u + end * 1.4, w * 0.94 * sign, w * 0.67),
+          tip,
+          sign === 1 ? c : 0x506829,
+        );
+      }
+    }
+  }
+}
+
 export function streets(
   group: T.Group,
   b: Batch,
@@ -72,6 +149,8 @@ export function streets(
     colors: T.Color[] = [];
   const m = new T.Object3D();
   for (const [kind, id, ...coords] of features) {
+    if (kind === "football" && (id === plan.red.id || id === plan.turf.id))
+      continue;
     const rand = rng(id),
       x = coords[0] / 10,
       z = coords[1] / 10,
@@ -80,10 +159,27 @@ export function streets(
       dz = coords[3] / 10 - z;
     const k = (x - 45831.3 + (z - 11304.9) * 0.194) * 0.982;
     const hoya = 10944 < z && z < 11574 && Math.abs(k) < 10;
+    if (
+      (kind === "tree" ||
+        kind === "palm" ||
+        kind === "street_lamp" ||
+        kind === "bench") &&
+      intrudes(net, x, z)
+    )
+      continue;
     if (kind === "tree" || kind === "palm") {
-      const plaza = z > 11346 && z < 11440 && k < -12 && k > -39;
+      const station = (z - 11304.9 - 0.194 * (x - 45831.3)) * 0.982;
+      const plaza = station > 61 && station < 131 && k < -20 && k > -41.5;
       if (kind === "palm" || plaza) {
-        palm(props, x, y - 0.3, z, 3.8 + rand() * 3.7);
+        if (plaza)
+          datePalm(props, x, y - 0.3, z, 6.6 + rand() * 3.7, id, quality === 2);
+        else palm(props, x, y - 0.3, z, 3.8 + rand() * 3.7);
+        if (plaza) {
+          const ring = (r: number, h: number, c: number) =>
+            b.circle(x, y + h, z, r, c, (a, b) => H(a, b) + h + 0.018, 16);
+          ring(1.05, 0.082, 0x756755);
+          ring(0.9, 0.091, 0x4c3e30);
+        }
         continue;
       }
       const park = hoya && k < 0;
@@ -210,7 +306,7 @@ export function streets(
       water: 0x549799,
       swimming_pool: 0x40b8ce,
       parking: 0x666666,
-      football: id === 510315278 ? 0xa64c40 : 0x426e5b,
+      football: 0x426e5b,
       pitch: 0xba785b,
       playground: 0xb5774a,
       square: 0xc2aa8b,

@@ -10,6 +10,17 @@ Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,
 
 En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. También puedes buscar los nombres completos. Los dos recorridos empiezan en la calle Matías Vega Guerra con los recintos a la derecha. Arrastra la cámara para mirar a un lado y suelta para volver a mirar hacia delante.
 
+### Paso de peatones junto al parque
+
+Busca **Parque Juan Pablo II** en el mapa o elígelo como punto de partida. La salida queda en la calle Hoya del Enamorado, con el parque a la derecha. Para hacer el ejercicio guiado entra en **Academia → 10. Tráfico urbano**.
+
+1. Pulsa **Ver demostración en 3D** para observar la aproximación del compacto. **C** cambia de cámara. La demostración no aparece en el historial.
+2. Pulsa **Preparar salida** y luego **Iniciar conducción**. Esta vez se usan tu vehículo y los ajustes de tráfico y clima que hayas elegido. La práctica incluye al peatón incluso sin otros coches.
+3. Observa ambas aceras. Reduce antes de la línea, frena con **S** y detente en tu carril. El ejercicio detecta una parada de 0,75 s con el frontal a un máximo de 8 m antes de la línea. Mantén el freno mientras cruza el peatón. En manual recuerda el embrague.
+4. Cuando la pantalla indique que el paso está despejado, comprueba los dos lados y avanza hasta que la parte trasera deje atrás las franjas. **Esc → Finalizar y ver informe** muestra el margen al detenerte y el tiempo de espera. Si rebasas la línea demasiado pronto, usa **Repetir sesión** para volver a la salida.
+
+Los márgenes y tiempos son criterios de la práctica. La ubicación se estima sobre la ortofoto. Quedan por validar la regulación, el estado de las marcas y los accesos reales.
+
 ### Estacionamiento en línea
 
 En la web elige **Academia → 16. Estacionamiento**. **Ver demostración en 3D** ejecuta la maniobra en seco con el compacto automático y sin tráfico. Puedes cambiar de cámara con **C**. La demostración vuelve a la lección y queda fuera del historial. **Preparar salida** coloca tu vehículo en Hoya del Enamorado con el freno de mano accionado. Para practicar sin el hueco guiado, utiliza **Práctica libre cerca de mi salida**.

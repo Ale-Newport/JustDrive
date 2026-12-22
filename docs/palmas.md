@@ -25,6 +25,20 @@ El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre
 
 ![Estacionamiento completado en el modelo de Hoya del Enamorado](media/hoya-estacionado.jpg)
 
+## Parque Juan Pablo II
+
+![Salida de Hoya y plano del parque en la web](media/juan-pablo-ii.png)
+
+El plano utiliza el [contorno OSM del parque](https://www.openstreetmap.org/way/31508227), dos láminas de agua, trazados deportivos, plazas y otros recintos. La parte tridimensional más detallada corresponde al sector sur visible desde la calle. [Geometría derivada e identificadores originales](../core/parque.json) · [Extracción reproducible](../geo/parque.py).
+
+* La [plaza de las palmeras](https://www.openstreetmap.org/way/583836329), su [continuación](https://www.openstreetmap.org/way/583836330), la [plataforma superior](https://www.openstreetmap.org/way/583836317) y la [zona de ejercicio](https://www.openstreetmap.org/way/583836318) sirven de referencia para modelar terrazas, pavimento, arbolado y aparatos. La [adjudicación municipal de octubre de 2023](https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa/nota-de-prensa/El-Ayuntamiento-adjudica-las-obras-de-renovacion-y-mejoras-del-parque-Juan-Pablo-II-en-Siete-Palmas/) describe cambios previstos en alcorques y pavimento. El estado actual queda por confirmar.
+* Se conservaron las cuatro esquinas de cada una de las pistas [510315278](https://www.openstreetmap.org/way/510315278) y [510315277](https://www.openstreetmap.org/way/510315277). El modelo nivela los campos y genera cerramiento, porterías, redes y focos. El [Ayuntamiento documenta la intervención en tres pistas](https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa/nota-de-prensa/El-Ayuntamiento-invierte-cerca-de-100.000-euros-en-la-renovacion-de-las-canchas-deportivas-del-Parque-Juan-Pablo-II/). Se han detallado dos. El rojo y el verde siguen la apariencia en la ortofoto local. Los acabados, los apoyos y las cotas son estimaciones.
+* En la ortofoto de Hoya, dos perfiles longitudinales separados 12 m muestran nueve bandas claras entre 161,0 y 167,6 m desde el extremo norte del tramo. Se interpretan como una zona escalonada. La división en dos peldaños por banda, el desnivel de 2,85 m, el paso central y el pasamanos son hipótesis. No se conoce el número real de escalones ni la accesibilidad de ese punto.
+* Sobre la calzada se estiman las franjas entre los metros 206,8 y 210,7. La imagen de 750 × 1.500 píxeles cubre 165 × 330 m. Se promedian los canales RGB, se proyectan muestras sobre el eje local y se busca la serie más larga de filas con al menos diez muestras por encima de 143 sobre 255. En el perfil transversal aparecen siete máximos claros separados aproximadamente un metro. Las tres franjas restantes bajo las copas se extrapolan. La resolución de 22 cm por píxel y las sombras limitan la precisión. La interpolación no implica exactitud decimétrica.
+* El paso se muestra como ejercicio, sin semáforo asignado ni penalización. Se desconoce la regulación actual. La detección no cambia los nodos del grafo ni las cifras de controles importados. La acera occidental se prolonga frente a los dos accesos orientales y se rebaja junto al paso. La reacción del neumático al bordillo se limita a la recta, hasta un metro antes de las franjas.
+
+La escena omite árboles, palmeras, bancos y farolas cuando su punto cae dentro del ancho modelado de la vía más 15 cm de margen lateral. Se conservan las coordenadas originales para revisión. La anchura estimada puede ocultar mobiliario que sí existe, especialmente en calles de convivencia.
+
 ## Ciudad Deportiva de Siete Palmas
 
 La revisión web posterior a 0.3.0 conserva los vértices de 44 huellas del sector 45_11 para reconocer las piezas deportivas. El [índice generado](../apps/web/venues.json) solo da una coincidencia si todos los vértices coinciden con la geometría revisada. No modifica los identificadores de los recorridos. La ortofoto muestra la configuración de tribuna con cubierta occidental y el resto del graderío al aire libre. Se representa esa configuración. [El proyecto de reforma](https://bis211.com/proyecto/estadio-de-gran-canaria/) requiere su propia reconstrucción y revisión de las obras y de las afecciones al tráfico.
@@ -53,6 +67,7 @@ Después de preparar la [base insular](ingenieria.md) y el entorno de Python, ej
 node tools/prepare.mjs
 .venv/bin/python geo/palmas.py --fetch
 .venv/bin/python geo/venues.py
+.venv/bin/python geo/parque.py
 npm test
 node --import tsx tools/autodrive.mjs
 ```

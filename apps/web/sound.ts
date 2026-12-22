@@ -117,7 +117,12 @@ export class Engine {
           ? Math.min(0.039, speed * 0.002 + load * 0.019)
           : (0.084 + 0.123 * load) * (c.changeTime > 0.12 ? 0.58 : 1),
     );
-    smooth(this.rumble.gain, clamp(speed * 0.014, 0, 0.33));
+    const roughness =
+      c.tyres?.reduce((sum, w) => sum + (w.rumble ?? 0), 0) / 4 || 0;
+    smooth(
+      this.rumble.gain,
+      clamp(speed * (0.014 + roughness * 0.019), 0, 0.33 + 0.13 * roughness),
+    );
     smooth(this.wind.gain, clamp(speed * speed * 0.000087, 0, 0.17), 0.22);
     smooth(this.spray.gain, rain ? 0.015 + Math.min(0.069, speed * 0.0027) : 0);
     const slip = Math.max(0, ...(c.tyres || []).map((t) => Math.abs(t.slip)));

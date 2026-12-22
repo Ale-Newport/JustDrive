@@ -164,7 +164,7 @@ export class WetReflection {
 }
 
 export const wetRoad = `
-  if(distance(vColor.rgb,vec3(.034,.044,.051))<.009){
+  if(gcPaving.x<3.5 && distance(vColor.rgb,vec3(.034,.044,.051))<.009){
     vec4 reflectedCoord=gcProjection*vec4(gcPosition,1.);
     vec2 uv=reflectedCoord.xy/max(.01,reflectedCoord.w)*.5+.5;
     float margin=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));

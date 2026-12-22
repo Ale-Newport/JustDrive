@@ -1,3 +1,4 @@
+import { district } from "./district.ts";
 import { venues, approach } from "../../core/venues.ts";
 import { controlled } from "../../core/traffic.ts";
 import {
@@ -12,6 +13,7 @@ export class Island {
   canvas: HTMLCanvasElement;
   net: Network;
   bg = new Image();
+  private sites: ReturnType<typeof district>;
   center = { x: 30900, z: 27500 };
   scale = 0;
   base = 0;
@@ -49,6 +51,7 @@ export class Island {
   constructor(canvas: HTMLCanvasElement, net: Network) {
     this.canvas = canvas;
     this.net = net;
+    this.sites = district(net);
     const priority = [
       "Las Palmas de Gran Canaria",
       "Maspalomas",
@@ -77,14 +80,17 @@ export class Island {
             ? 30
             : 40
         : priority.indexOf(name);
-    this.labels = net.data.places
-      .map((place): typeof place => {
-        const v = venues.find((v) => v.name === place[0]);
-        return v
-          ? [v.name, Math.round(v.x * 10), Math.round(v.z * 10), "venue"]
-          : place;
-      })
-      .sort((a, b) => order(a) - order(b));
+    this.labels = net.data.places.filter(
+      (place) => !venues.some((v) => v.name === place[0]),
+    );
+    for (const v of venues)
+      this.labels.push([
+        v.name,
+        Math.round(v.x * 10),
+        Math.round(v.z * 10),
+        "venue",
+      ]);
+    this.labels.sort((a, b) => order(a) - order(b));
     this.fit();
     this.bg.onload = () => {
       this.draw();
@@ -257,6 +263,15 @@ export class Island {
       c.drawImage(this.photo, X(44000), Y(9600), 3200 * s, 3200 * s);
       c.restore();
     }
+    const local =
+      !overlay &&
+      !this.quality &&
+      s > 0.18 &&
+      X(45900) > 0 &&
+      X(44950) < w &&
+      Y(11800) > 0 &&
+      Y(10800) < h;
+    if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),
       streets = new Map<string, number[]>();
@@ -339,6 +354,7 @@ export class Island {
       c.stroke(paths[i]);
     }
     c.globalAlpha = 1;
+    if (local) this.sites(c, X(0), Y(0), s, true);
     if (s > 0.4) {
       c.fillStyle = "#ffc23d";
       for (const [id, t] of net.controls) {

@@ -8,9 +8,11 @@ mkdirSync(".cache", { recursive: true });
 mkdirSync("release", { recursive: true });
 const temp = mkdtempSync(resolve(".cache/film-"));
 const academy = process.argv.includes("--academy");
+const crossing = process.argv.includes("--crossing");
 const app = await electron.launch({
   executablePath: resolve(process.argv[2]),
   args: [
+    ...(process.argv.includes("--local") ? [resolve(".")] : []),
     "--disable-background-networking",
     "--user-data-dir=" + join(temp, "profile"),
   ],
@@ -50,12 +52,14 @@ try {
   await click("settings");
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
-  if (academy) {
+  if (academy || crossing) {
     await click("academy");
-    for (const [lesson, action, goal] of [
-      [15, "parkDemo", "Estacionamiento completado"],
-      [17, "hillDemo", "10 m completados"],
-    ]) {
+    for (const [lesson, action, goal] of crossing
+      ? [[9, "crossDemo", "Paso completado"]]
+      : [
+          [15, "parkDemo", "Estacionamiento completado"],
+          [17, "hillDemo", "10 m completados"],
+        ]) {
       await click("lesson:" + lesson);
       await click(action);
       await page.waitForSelector("#streetNow:not(:empty)");
@@ -72,10 +76,18 @@ try {
         maxHeight: 900,
         everyNthFrame: 2,
       });
+      if (crossing) {
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Mantén el freno" })
+          .waitFor();
+        await wait(2200);
+        await page.keyboard.press("c");
+      }
       await page
         .locator("#nav")
         .filter({ hasText: goal })
-        .waitFor({ timeout: 26000 });
+        .waitFor({ timeout: 35000 });
       await wait(1750);
       recording = false;
       await cdp.send("Page.stopScreencast");
@@ -183,7 +195,8 @@ const list = frames.map(({ file, time, shot }, i) => {
 const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
-  process.argv.slice(3).find((a) => a !== "--academy") ||
+  process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (crossing && "release/Paso-Juan-Pablo-II.mp4") ||
     (academy ? "release/Academia-Hoya.mp4" : "release/Siete-Palmas.mp4"),
 );
 execFileSync("ffmpeg", [

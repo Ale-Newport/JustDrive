@@ -1,3 +1,4 @@
+import { surfaces } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
 type Spec = [
@@ -294,6 +295,9 @@ export function vehicle(index: number, p: Pose) {
       slip: 0,
       compression: 0,
       damper: 0,
+      grip: 0,
+      profile: 0,
+      rumble: 0,
     })),
     roll: 0,
     pitch: 0,
@@ -334,7 +338,14 @@ export function advance(
     dt = step,
     m = s.mass,
     g = 9.81,
-    mu = (wet ? 0.61 : 0.97) * (rough ? 0.54 : 1);
+    patches = typeof ground === "number" ? undefined : ground.patches;
+  const friction = (j: number) => {
+    const material = surfaces[patches?.[j].material ?? "asphalt"];
+    return (wet ? material.wet : material.dry) * (rough ? 0.54 : 1);
+  };
+  const averageGrip = patches
+    ? (friction(0) + friction(1) + friction(2) + friction(3)) * 0.25
+    : friction(0);
   const speed = Math.abs(c.v),
     auto = s.auto || assist;
   c.wheel += clamp(
@@ -449,8 +460,8 @@ export function advance(
     c.spin -
     clamp(
       desired,
-      (-mu * normal) / Math.max(1, speed),
-      (mu * normal) / Math.max(1, speed),
+      (-averageGrip * normal) / Math.max(1, speed),
+      (averageGrip * normal) / Math.max(1, speed),
     );
   const stabilise = auto && !u.hand && speed > 7 && Math.abs(error) > 0.15;
   c.esc = stabilise;
@@ -458,7 +469,8 @@ export function advance(
     u.brake * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
   const effectiveWheelMass = 15 + m * 0.0019;
-  let fx = 0,
+  let coast = 0,
+    fx = 0,
     fy = 0,
     moment = 0,
     work = 0;
@@ -480,6 +492,11 @@ export function advance(
       (steering ? -sign : sign) * diagonal;
     const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
     tyre.load = load;
+    const surface = surfaces[patches?.[j].material ?? "asphalt"];
+    const mu = (tyre.grip = friction(j));
+    tyre.profile = patches?.[j].height ?? 0;
+    tyre.rumble = rough ? 1 : surface.height / 0.021;
+    coast += (surface.coast * load) / (m * normal);
     // Sprung quarter mass with separate rebound and compression damping.
     const delta = clamp(
       (load - nominal) / (m * (steering ? 47 : 44)),
@@ -488,7 +505,7 @@ export function advance(
     );
     tyre.damper +=
       dt *
-      (151 * (delta - tyre.compression) -
+      (151 * (delta + tyre.profile - tyre.compression) -
         (tyre.damper > 0 ? 13 : 18) * tyre.damper);
     tyre.compression += dt * tyre.damper;
     const steer = steering
@@ -581,7 +598,7 @@ export function advance(
     const accel =
       fx / m - gravity - (0.61 * s.drag * c.v * speed) / m + c.spin * c.side;
     const next = c.v + dt * accel;
-    const coast = rough ? 0.84 : 0.116;
+    coast = rough ? 0.84 : patches ? coast : surfaces.asphalt.coast;
     c.v = Math.sign(next) * Math.max(0, Math.abs(next) - dt * coast);
     if (
       previous * c.v < 0 &&

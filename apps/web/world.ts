@@ -1,5 +1,11 @@
+import { Pavement, pavementCode, pavementShader } from "./pavement.ts";
+import { roadMaterial } from "../../core/surface.ts";
+import { Pedestrian } from "./pedestrian.ts";
+import type { Walker } from "../../core/crossing.ts";
 import { Skyline, buildingHeight } from "./skyline.ts";
-import { eastWalk, frontage, hoyaBlock, roofDetails } from "./hoya.ts";
+import { buildPark, crossingPaint } from "./parque.ts";
+import plan from "../../core/parque.json";
+import { sidewalk, frontage, hoyaBlock, roofDetails } from "./hoya.ts";
 import { buildVenues, venueId } from "./venues.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
@@ -29,6 +35,7 @@ import { dispose, box } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
   xyz: number[] = [];
+  pavement = new Pavement();
   rgb: number[] = [];
   color = new T.Color();
   cuts?: Volume[];
@@ -108,6 +115,7 @@ export class Batch {
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
+    const paved = this.pavement.bind(g);
     const m = new T.Mesh(
       g,
       new T.MeshLambertMaterial({
@@ -118,17 +126,22 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
+      (paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
+        (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
         "varying vec3 gcPosition;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\n gcPosition=position;",
+          "#include <begin_vertex>\n gcPosition=position;" +
+            (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
+        (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
+        (wet ? "#define WET_STREET\n" : "") +
         (ortho ? "uniform sampler2D gcTerrain;\n#define LOCAL_TERRAIN\n" : "") +
         `varying vec3 gcPosition;
      float hash2(vec2 p) {vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
@@ -163,6 +176,7 @@ export class Batch {
          diffuseColor.rgb*=1.-cut*.22*step(.79,hash2(floor((street+vec2(.34,1.3))*vec2(.39,.101))));
        }
      }
+     ${paved ? pavementShader : ""}
      if(distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
         float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
         diffuseColor.rgb*=.92-.61*wear;
@@ -528,8 +542,8 @@ export class World {
   reflection?: WetReflection;
   crossings = new Map<number, number>();
   signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]>();
-  people: T.Group[] = [];
-  active: Pose[] = [];
+  people: Pedestrian[] = [];
+  parkWalker?: Walker;
   bay?: Bay;
   parked: Parked[];
   footprints = new Map<string, Footprint[]>();
@@ -586,6 +600,7 @@ export class World {
   height = (x: number, z: number) => this.net.height(x, z);
   skyline?: Skyline;
   private venues?: T.Mesh;
+  private park?: T.Mesh;
   private tile(k: string) {
     if (!this.tiles.has(k))
       this.tiles.set(
@@ -646,6 +661,21 @@ export class World {
         Math.abs(d + 0.5 - p.z / 1000) > 2
       )
         this.tiles.delete(k);
+    }
+    const parkLocal =
+      !!this.net.palmas &&
+      Math.hypot(p.x - 45765, p.z - 11440) < (this.park ? 570 : 510);
+    if (this.bay && parkLocal && !this.park) {
+      const model = new Batch();
+      buildPark(model, this.net, this.bay.origin, this.quality > 0);
+      this.park = model.mesh(undefined, undefined, true);
+      this.park.name = "Parque Juan Pablo II";
+      this.park.castShadow = this.quality > 0;
+      this.root.add(this.park);
+    } else if (!parkLocal && this.park) {
+      this.root.remove(this.park);
+      dispose(this.park);
+      this.park = undefined;
     }
     const local =
       Math.hypot(p.x - 45125, p.z - 11460) < 1230 &&
@@ -797,7 +827,13 @@ export class World {
         h: number,
         color: number,
       ) => b.quad(f(d, u, h), f(end, u, h), f(end, v, h), f(d, v, h), color);
-      const urban = r[3] >= 4 && r[3] <= 7 && !r[8];
+      const surface = pavementCode[roadMaterial(r[12].surface)];
+      const urban =
+        r[3] >= 4 &&
+        r[3] <= 7 &&
+        !r[8] &&
+        (surface < 4 ||
+          ["both", "left", "right", "yes"].includes(r[12].sidewalk));
       if (
         !inside(a.x, a.z) &&
         !inside(a.x + l * cos, a.z + l * sin) &&
@@ -807,23 +843,37 @@ export class World {
           Math.min(a.z, a.z + l * sin) > originZ + size)
       )
         continue;
-      const hoya = r[0] === 32196776;
+      const hoya = r[0] === 32196776,
+        crossing = i === -(this.bay?.edge ?? 0);
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
       const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
       for (const d of [0, l]) {
         const [x, y, z] = f(d, 0);
-        if (inside(x, z))
+        if (inside(x, z)) {
+          const start = b.xyz.length;
           b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
+          if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
+        }
       }
       for (let d = 0; d < l; d += 3) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
+        if (crossing && end > 204) crossingPaint(b, f, d, end);
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
+          const start = b.xyz.length;
           panel(d, end, u, v, 0, roadColor);
-          if (j && d % 6 === 0 && d > 0 && end < l - 0.2)
+          if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
+          if (
+            j &&
+            surface < 4 &&
+            d % 6 === 0 &&
+            d > 0 &&
+            end < l - 0.2 &&
+            (!crossing || end < 204)
+          )
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
         }
         for (const sign of [-1, 1]) {
@@ -831,7 +881,13 @@ export class World {
           const q = sign * (w / 2 + extra);
           if (extra) {
             panel(d, end, (sign * w) / 2, q, 0, roadColor);
-            if (sign < 0 && d > 3 && end < l - 4 && d % 6 === 0) {
+            if (
+              sign < 0 &&
+              d > 3 &&
+              end < l - 4 &&
+              d % 6 === 0 &&
+              (!crossing || end < 204)
+            ) {
               panel(
                 d,
                 d + 1,
@@ -842,27 +898,71 @@ export class World {
               );
             }
           }
-          if (!urban && r[3] < 5)
+          if (!urban && !r[8]) {
+            const outer = q + sign * (surface >= 4 ? 1.19 : 0.76);
+            const start = b.xyz.length;
+            b.quad(
+              f(d, q),
+              f(end, q),
+              f(end, outer, -0.62),
+              f(d, outer, -0.62),
+              0x847563,
+            );
+            b.pavement.add(
+              start,
+              b.xyz.length,
+              surface >= 4 ? surface : 5,
+              cos,
+              sin,
+            );
+          }
+          if (!urban && r[3] < 5 && surface < 4)
             panel(d, end, q - 0.24 * sign, q - 0.11 * sign, 0.03, 0xeee9d9);
-          const east = hoya && sign < 0 && a.z >= 11273 && a.z < 11570;
-          if (east) {
-            const cutStart =
-              Math.abs(a.z - 11299.4) < 0.2 || Math.abs(a.z - 11514) < 0.2;
-            const cutEnd =
-              Math.abs(a.z + sin * l - 11299.4) < 0.2 ||
-              Math.abs(a.z + sin * l - 11514) < 0.2;
+          const frontageWalk = hoya && a.z >= 11273 && a.z < 11570;
+          if (
+            (frontageWalk || (urban && d >= 3 && end < l - 3)) &&
+            d % 33 === 6 &&
+            sign === 1 &&
+            (!crossing || d < 202)
+          ) {
+            const pos = f(d, q + 1.24 * sign);
+            if (net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5) {
+              b.beam(pos, f(d, q + 1.24, 6.4), 0.065, 0x494e4a);
+              b.beam(f(d, q + 1.24, 6.4), f(d, q - 0.67, 6.8), 0.07, 0x41494e);
+              b.beam(f(d, q - 0.66, 6.8), f(d, q - 1.42, 6.8), 0.14, 0xf5f0d7);
+            }
+          }
+          if (frontageWalk) {
+            const driveway = (z: number) =>
+              sign < 0 &&
+              (Math.abs(z - 11299.4) < 0.2 || Math.abs(z - 11514) < 0.2);
+            const cutStart = driveway(a.z),
+              cutEnd = driveway(a.z + sin * l);
             const from = cutStart ? Math.max(d, 2.4) : d;
             const to = cutEnd ? Math.min(end, l - 2.4) : end;
-            if (to > from + 0.01)
-              eastWalk(
-                b,
-                f,
-                from,
-                to,
-                q,
-                cutStart && from === 2.4,
-                cutEnd && to === l - 2.4,
-              );
+            const { from: lo, to: hi } = plan.crossing;
+            const ramp = (x: number) => crossing && x >= lo && x <= hi;
+            const cuts = [
+              from,
+              ...(crossing
+                ? [lo - 1, lo, hi, hi + 1].filter((x) => x > from && x < to)
+                : []),
+              to,
+            ];
+            for (let k = 1; k < cuts.length; k++) {
+              const x = cuts[k - 1],
+                z = cuts[k];
+              if (z > x + 0.001)
+                sidewalk(
+                  b,
+                  f,
+                  x,
+                  z,
+                  q,
+                  ramp(x) || (cutStart && x === 2.4),
+                  ramp(z) || (cutEnd && z === l - 2.4),
+                );
+            }
           } else if (urban && d >= 3 && end < l - 3) {
             const outer = q + sign * (hoya ? 4.85 : 2.1);
             panel(d, end, q, outer, 0.122, stone);
@@ -920,24 +1020,6 @@ export class World {
               f(end, q),
               0xe2ded0,
             );
-            if (d % 33 === 6 && sign === 1) {
-              const pos = f(d, q + 1.24 * sign);
-              if (net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5) {
-                b.beam(pos, f(d, q + 1.24, 6.4), 0.065, 0x494e4a);
-                b.beam(
-                  f(d, q + 1.24, 6.4),
-                  f(d, q - 0.67, 6.8),
-                  0.07,
-                  0x41494e,
-                );
-                b.beam(
-                  f(d, q - 0.66, 6.8),
-                  f(d, q - 1.42, 6.8),
-                  0.14,
-                  0xf5f0d7,
-                );
-              }
-            }
             if (!city && sign === 1) {
               const off = q + 2.35;
               const [x, y, z] = f(d, off);
@@ -1210,39 +1292,31 @@ export class World {
         ),
       );
     }
-    this.active = [];
-    for (const [n, i] of this.crossings) {
-      if (distance(this.net.node(n), p) > 680) {
-        this.crossings.delete(n);
-        continue;
+    for (const n of this.crossings.keys())
+      if (distance(this.net.node(n), p) > 680) this.crossings.delete(n);
+    const active = this.pedestrians(t, p);
+    for (const [index, pos] of active.entries()) {
+      if (!this.people[index]) {
+        const person = new Pedestrian(index);
+        this.people.push(person);
+        this.root.add(person.mesh);
       }
-      const pos = walker(this.net, i, t);
-      if (!pos || distance(pos, p) > 110) continue;
-      if (!this.people[this.active.length]) {
-        const guy = new T.Group(),
-          skin = new T.MeshLambertMaterial({ color: 0xa27551 }),
-          coat = new T.MeshLambertMaterial({ color: 0xd76532 }),
-          denim = new T.MeshLambertMaterial({ color: 0x283140 });
-        box(guy, coat, 0, 1.12, 0, 0.42, 0.71, 0.24, 0.1);
-        box(guy, skin, 0, 1.66, 0, 0.27, 0.33, 0.275, 0.12);
-        for (const d of [-1, 1]) {
-          box(guy, denim, d * 0.105, 0.43, 0, 0.15, 0.86, 0.16);
-          box(guy, skin, d * 0.26, 1.1, 0, 0.105, 0.65, 0.13);
-        }
-        this.root.add(guy);
-        this.people.push(guy);
-      }
-      const guy = this.people[this.active.length];
-      guy.visible = true;
-      guy.rotation.y = -pos.yaw - Math.PI / 2;
-      guy.position.set(pos.x, this.height(pos.x, pos.z), pos.z);
-      guy.children.forEach((v, j) => {
-        if (j > 1)
-          v.rotation.x = Math.sin(t * 7) * 0.4 * (j === 2 || j === 5 ? 1 : -1);
-      });
-      this.active.push(pos);
+      this.people[index].move(pos, this.height(pos.x, pos.z) + 0.018, t);
     }
-    this.people.forEach((g, i) => (g.visible = i < this.active.length));
+    this.people.forEach((g, i) => (g.mesh.visible = i < active.length));
+  }
+  // Sample the crossing at simulation time, even when several physics
+  // substeps are processed between consecutive frames.
+  pedestrians(t: number, p: Point) {
+    const active: (Pose | Walker)[] = [];
+    if (this.parkWalker && distance(this.parkWalker, p) < 110)
+      active.push(this.parkWalker);
+    for (const [n, i] of this.crossings) {
+      if (distance(this.net.node(n), p) > 125) continue;
+      const pos = walker(this.net, i, t);
+      if (pos && distance(pos, p) < 110) active.push(pos);
+    }
+    return active;
   }
   destroy() {
     this.closed = true;

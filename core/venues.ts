@@ -5,20 +5,29 @@ import type { Network } from "./network.ts";
 export const venues = [
   {
     name: "Estadio de Gran Canaria",
+    way: 822224350,
     x: 45136.1,
     z: 11595.6,
     road: { x: 44969.2, z: 11707.2 },
   },
   {
     name: "Gran Canaria Arena",
+    way: 822224350,
     x: 45115.2,
     z: 11302.5,
     road: { x: 45019.4, z: 11385.0 },
+  },
+  {
+    name: "Parque Juan Pablo II",
+    way: 32196776,
+    x: 45744.7,
+    z: 11252.4,
+    road: { x: 45802.9, z: 11451.2 },
   },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);
   if (!venue) return;
   const n = net.nearest(venue.road, 18, true);
-  if (n.edge && net.way(n.edge)[0] === 822224350 && n.d < 3) return n;
+  if (n.edge && net.way(n.edge)[0] === venue.way && n.d < 3) return n;
 }

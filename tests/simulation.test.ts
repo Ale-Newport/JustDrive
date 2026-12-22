@@ -315,9 +315,9 @@ test("Un coche en superficie y otro en la GC-23 bajo él no colisionan", async (
   assert.equal(overlapsLevel(net, p, i, p, 0), false);
   assert.equal(overlapsLevel(net, p, i, p, -i), true);
 });
-test("Las dos referencias de Siete Palmas conducen a una calle y enlazan con Hoya", async () => {
+test("Los dos recintos deportivos conducen a una calle y enlazan con Hoya", async () => {
   const { venues, approach } = await import("../core/venues.ts");
-  for (const v of venues) {
+  for (const v of venues.slice(0, 2)) {
     const site = approach(net, v.name)!;
     assert.ok(site && site.t > 0 && site.t < 1);
     assert.equal(net.way(site.edge)[1], "Calle Matías Vega Guerra");
@@ -517,4 +517,218 @@ test("El bordillo reacciona al neumático, conserva la componente paralela y res
     Object.assign(c, offset(bay.center, u, 0.35));
     assert.equal(curbContact(c, bay), undefined);
   }
+});
+
+test("Huellas de Juan Pablo II, plaza, dos canchas y franjas en el eje de Hoya", async () => {
+  const { buildPark, crossingPaint } = await import("../apps/web/parque.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  const { approach } = await import("../core/venues.ts");
+  const { crossingSite } = await import("../core/crossing.ts");
+  const { hoyaAxis, offset, local } = await import("../core/parking.ts");
+  const { paint } = await import("../core/surface.ts");
+  const axis = hoyaAxis(net)!,
+    site = crossingSite(net)!;
+  const byName = approach(net, "Parque Juan Pablo II")!;
+  assert.equal(axis.edge, start);
+  assert.equal(site.edge, byName.edge);
+  assert.ok(Math.abs(site.t - byName.t) < 0.001);
+  assert.equal(net.controls.get(net.to(axis.edge)), undefined);
+  const triangles = [];
+  for (const detail of [false, true]) {
+    const b = new Batch();
+    buildPark(b, net, axis.origin, detail);
+    assert.ok(b.xyz.every(Number.isFinite));
+    assert.equal(b.xyz.length, b.rgb.length);
+    triangles.push(b.xyz.length / 9);
+    for (let j = 0; j < b.xyz.length; j += 3) {
+      const { along, right } = local(
+        { x: b.xyz[j], z: b.xyz[j + 2] },
+        axis.origin,
+      );
+      assert.ok(right > 7 && along < 275 && along > -198 && b.xyz[j + 1] > 140);
+    }
+  }
+  assert.ok(triangles[1] > triangles[0] && triangles[0] > 2500);
+  const mark = new Batch();
+  for (let d = 0; d < axis.len; d += 3)
+    crossingPaint(
+      mark,
+      (u, v, h = 0) => [u, h, v],
+      d,
+      Math.min(axis.len, d + 3),
+    );
+  let area = 0;
+  for (let i = 0; i < mark.xyz.length; i += 18) {
+    const a = mark.xyz.slice(i, i + 9);
+    area += Math.abs((a[6] - a[0]) * (a[8] - a[2]));
+  }
+  assert.ok(area > 21 && area < 24);
+  assert.equal(paint.length, 12);
+  for (const direction of [0, Math.PI]) {
+    const car = offset(axis.origin, 208.7, 1.56);
+    car.yaw += direction;
+    const plane = net.contactPlane(
+      car,
+      direction === 0 ? start : -start,
+      cars[0],
+    );
+    assert.ok(plane.patches?.some((p) => p.material === "paint"));
+    assert.ok(plane.patches?.some((p) => p.material === "asphalt"));
+  }
+});
+
+test("El rebaje admite el paso y el bordillo del parque desvía la rueda en ambos sentidos", async () => {
+  const { hoyaBay, offset, curbContact, constrainCurb } =
+    await import("../core/parking.ts");
+  const bay = hoyaBay(net)!;
+  for (const direction of [1, -1]) {
+    const c = vehicle(0, offset(bay.origin, 146, 4.59));
+    c.yaw += direction === 1 ? 0 : Math.PI;
+    c.side = direction * 0.52;
+    c.v = 2;
+    assert.ok(curbContact(c, bay));
+    assert.ok(constrainCurb(c, bay)! > 0.49);
+    assert.equal(curbContact(c, bay), undefined);
+    assert.ok(Math.abs(c.v - 2) < 1e-6);
+    Object.assign(c, offset(bay.origin, 208.7, 4.59));
+    assert.equal(curbContact(c, bay), undefined);
+  }
+});
+
+test("Los dos sentidos esperan antes del paso y reanudan la marcha cuando queda libre", async () => {
+  const { local } = await import("../core/parking.ts");
+  const tr = new Traffic(net, 1, 69);
+  const cross = tr.crossing!;
+  for (const edge of [20021, -20022]) {
+    const t = edge > 0 ? 0.79 : 0.33;
+    tr.agents.push({
+      ...net.point(edge, t, true),
+      edge,
+      t,
+      next: edge > 0 ? 20022 : -20021,
+      indicator: 0,
+      braking: false,
+      v: 7,
+      target: 0.91,
+      wait: 0,
+      done: false,
+    });
+  }
+  let waiting = 0;
+  for (let i = 0; i < 20 * 30; i++) {
+    tr.tick(1 / 30, i / 30, p, start);
+    if (!cross.requested) continue;
+    for (const a of tr.agents)
+      assert.ok(Math.abs(local(a, cross.at).along) > 7.4);
+    if (tr.agents.every((a) => a.v < 0.1 && a.braking)) waiting++;
+  }
+  assert.ok(waiting > 120);
+  for (const a of tr.agents)
+    assert.ok(local(a, cross.at).along * Math.sign(a.edge) > 15 && a.v > 1);
+});
+
+test("El peatón no se lanza ante un coche próximo y un paso anticipado no completa la práctica", async () => {
+  const { offset, hoyaAxis } = await import("../core/parking.ts");
+  const { ParkCrossing, crossingAttempt, practiceCrossing } =
+    await import("../core/crossing.ts");
+  const cross = new ParkCrossing(hoyaAxis(net)!.origin);
+  const c = vehicle(0, offset(cross.at, -8, 1.56));
+  c.v = 11;
+  for (let i = 0; i < 5 * 30; i++) cross.tick(i / 30, c, []);
+  assert.equal(cross.person!.progress, 0);
+  const a = crossingAttempt();
+  practiceCrossing(a, c, cross.at);
+  assert.ok(!a.missed);
+  Object.assign(c, offset(cross.at, -3, 1.56));
+  practiceCrossing(a, c, cross.at);
+  assert.ok(a.missed && a.stop === undefined);
+  Object.assign(c, offset(cross.at, 12, 1.56));
+  a.clear = true;
+  practiceCrossing(a, c, cross.at);
+  assert.equal(a.done, false);
+});
+
+test("Paso de peatones desde el parque con el compacto a 120 Hz en seco y lluvia", async () => {
+  const {
+    crossingSite,
+    crossingAttempt,
+    practiceCrossing,
+    demonstrateCrossing,
+  } = await import("../core/crossing.ts");
+  const { vehicleContact } = await import("../core/contact.ts");
+  const { edge, t } = crossingSite(net)!;
+  for (const wet of [false, true]) {
+    const c = vehicle(0, net.point(edge, t, true)),
+      tr = new Traffic(net, 0, 1);
+    const cross = tr.crossing!,
+      a = (cross.attempt = crossingAttempt()),
+      u = { ...input };
+    let v = 0,
+      painted = 0;
+    practiceCrossing(a, c, cross.at);
+    for (let i = 1; i <= 27 * 120; i++) {
+      demonstrateCrossing(c, u, i * step, a, cross.at);
+      if (i % 4 === 0) tr.tick(4 * step, i * step, c, edge);
+      advance(c, u, net.contactPlane(c, edge, cars[0]), wet);
+      practiceCrossing(a, c, cross.at);
+      if (cross.person)
+        assert.equal(
+          vehicleContact(c, cross.person, { width: 0.46, length: 0.39 }),
+          undefined,
+        );
+      if (c.tyres.some((w) => w.grip === (wet ? 0.44 : 0.86))) painted++;
+      v = Math.max(v, c.v);
+    }
+    assert.ok(a.done && a.clear && !a.missed && a.waiting >= 9.5 && c.v === 0);
+    assert.ok(
+      a.stop !== undefined &&
+        a.stop > 0.5 &&
+        a.stop < 1.2 &&
+        v < 8.5 &&
+        painted > 75,
+    );
+    console.log("Paso", {
+      wet,
+      margin: a.stop,
+      waiting: a.waiting,
+      vmax: v * 3.6,
+      painted,
+    });
+  }
+});
+
+test("El modelo de neumáticos distingue los firmes importados y se omiten los troncos dentro de la vía", async () => {
+  const { intrudes } = await import("../apps/web/streets.ts");
+  const { roadMaterial } = await import("../core/surface.ts");
+  assert.ok(intrudes(net, 48352.4, 9575));
+  assert.equal(roadMaterial(undefined), "asphalt");
+  const { offset } = await import("../core/parking.ts");
+  const sidewalk = offset(net.point(start, 0), 55, 6.53);
+  assert.ok(!intrudes(net, sidewalk.x, sidewalk.z));
+  const types = new Set();
+  for (const edge of [
+    76410, 201042, 184757, 125047, 173906, 191428, 90871, 20021,
+  ]) {
+    const p = net.point(edge, 0.5, true);
+    const plane = net.contactPlane(p, edge, cars[0]);
+    const type = roadMaterial(net.way(edge)[12].surface);
+    types.add(type);
+    if (type === "asphalt") continue;
+    assert.equal(plane.patches?.length, 4);
+    assert.ok(
+      plane.patches?.every(
+        (s) => s.material === type && Math.abs(s.height) < 0.022,
+      ),
+    );
+    const reverse = net.contactPlane({ ...p, yaw: p.yaw + Math.PI }, -edge, {
+      ...cars[0],
+      staticFront: 1 - cars[0].staticFront,
+    });
+    for (const [j, p] of plane.patches!.entries()) {
+      const q = reverse.patches![3 - j];
+      assert.equal(p.material, q.material);
+      assert.ok(Math.abs(p.height - q.height) < 1e-8);
+    }
+  }
+  assert.equal(types.size, 8);
 });

@@ -1,3 +1,11 @@
+import { lateralSpace } from "../../core/formation.ts";
+import {
+  crossingAttempt,
+  crossingPrompt,
+  crossingSite,
+  demonstrateCrossing,
+  practiceCrossing,
+} from "../../core/crossing.ts";
 import {
   vehicleContact,
   bodyCenter,
@@ -47,7 +55,6 @@ import { Engine } from "./sound.ts";
 import {
   constrainCurb,
   demonstrateParking,
-  local,
   parkingAttempt,
   practiceParking,
 } from "../../core/parking.ts";
@@ -92,7 +99,7 @@ export async function drive(
   type = "",
 ) {
   const sim = $("sim"),
-    demo = type === "parkDemo" || type === "hillDemo",
+    demo = type === "parkDemo" || type === "hillDemo" || type === "crossDemo",
     review = !!incident && type !== "retry";
   sim.hidden = false;
   sim.innerHTML =
@@ -184,6 +191,20 @@ export async function drive(
   let hold = false,
     furthest = 0;
   const bay = view.world.bay;
+  const cross = traffic.crossing,
+    approach = crossingSite(net);
+  if (
+    !review &&
+    cross &&
+    approach &&
+    s.mode === 2 &&
+    s.lesson === 9 &&
+    start.edge === approach.edge &&
+    Math.abs(start.t - approach.t) < 0.001
+  ) {
+    report.crossing = cross.attempt = crossingAttempt();
+    practiceCrossing(report.crossing, c, cross.at);
+  }
   if (
     bay &&
     s.mode === 2 &&
@@ -206,7 +227,12 @@ export async function drive(
     }
   }
   if (demo || review) $("touch").hidden = true;
-  else if (report.hill || report.parking || (s.mode === 2 && s.lesson === 16)) {
+  else if (
+    report.hill ||
+    report.parking ||
+    report.crossing ||
+    (s.mode === 2 && s.lesson === 16)
+  ) {
     const pad = document.createElement("div");
     pad.id = "manoeuvre";
     const manual = !spec.auto && !s.assist;
@@ -270,6 +296,7 @@ export async function drive(
   const snapshot = (): Frame => ({
     time: t,
     car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
+    walker: view.world.parkWalker,
     actors: traffic.agents.map(
       ({ x, z, yaw, edge, v, braking, indicator }) => ({
         x,
@@ -511,17 +538,7 @@ export async function drive(
     if (closest.edge) edge = closest.edge;
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
-    let shoulder = 0;
-    if (bay && Math.abs(edge) === Math.abs(bay.edge)) {
-      const { along, right } = local(c, bay.center);
-      if (
-        right >= -bay.width / 2 &&
-        along >= bay.curbStart &&
-        along <= bay.curbEnd
-      )
-        shoulder = bay.width;
-    }
-    const paved = width(r) / 2 + shoulder;
+    const paved = width(r) / 2 + lateralSpace(r, net.len(edge));
     const outside = closest.d > paved + 0.8;
     if (outside && !rough) log("off");
     rough = outside;
@@ -677,7 +694,9 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "hillDemo") {
+    if (type === "crossDemo" && cross && report.crossing) {
+      demonstrateCrossing(c, u, t, report.crossing, cross.at);
+    } else if (type === "hillDemo") {
       demonstrationStep = demonstrateHill(c, u, t, report.hill?.progress || 0);
     } else if (demo) {
       turn = report.parking?.done ? 0 : 1;
@@ -721,7 +740,8 @@ export async function drive(
         engine.beep(90, 0.32);
       }
     }
-    for (const p of view.world.active) {
+    view.world.parkWalker = cross?.person;
+    for (const p of view.world.pedestrians(t, c)) {
       const hit = vehicleContact(c, p, { length: 0.39, width: 0.46 });
       if (!hit || !overlapsLevel(net, c, edge, p, 0)) continue;
       contact = true;
@@ -755,7 +775,17 @@ export async function drive(
       }
     }
     const hill = report.hill;
-    if (demo && (t > (hill ? 11 : 16) || (!parking && !hill))) finish();
+    if (cross && report.crossing) {
+      practiceCrossing(report.crossing, c, cross.at);
+      if (ticks % 12 === 1)
+        $("nav").textContent = crossingPrompt(report.crossing);
+    }
+    if (
+      demo &&
+      (t > (hill ? 11 : report.crossing ? 27 : 16) ||
+        (!parking && !hill && !report.crossing))
+    )
+      finish();
     if (hill && !hill.done) {
       hill.progress =
         (c.x - hillStart.x) * Math.cos(hillStart.yaw) +
@@ -821,6 +851,7 @@ export async function drive(
       }
       c = current.car;
       actors = current.actors;
+      view.world.parkWalker = current.walker;
       if (current.controls) {
         ({ edge, turn, lights, high, fog, wiper, belt } = current.controls);
         Object.assign(u, current.controls.input);

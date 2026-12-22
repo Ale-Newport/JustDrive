@@ -27,38 +27,66 @@ try {
   );
   await page.goto(url);
   const venues = process.argv.includes("--venues");
-  const setup = await page.evaluateHandle(async (venues) => {
-    const { load } = await import("/core/network.ts");
-    const { vehicle } = await import("/core/vehicle.ts");
-    const { View } = await import("/apps/web/view.ts");
-    const { settings } = await import("/apps/web/state.ts");
-    const net = await load();
-    await net.loadSurface();
-    const view = new View(net, venues ? { ...settings, quality: 2 } : settings);
-    view.mode = 2;
-    return { net, view, vehicle };
-  }, venues);
-  const positions = venues
-    ? [
-        [211889, 0.12, 0.54, 0.07],
-        [211889, 0.43, 1.22, 0.15],
-        [211890, 0.08, 0.72, 0.12],
-        [-211899, 0.24, -0.94, 0.2],
-        [56545, 0.16, -0.66, 0.18],
-        [56546, 0.46, -1.23, 0.21],
-        [211889, 0.4, 0, 0, 1],
-        [211890, 0.42, 0, 0, 1],
-        [165293, 0.5],
-        [211889, 0.15, 0.42, 0.07],
-      ]
-    : [
-        [56746, 0.22],
-        [56746, 0.5],
-        [56746, 0.93],
-        [21139, 0.5],
-        [165293, 0.5],
-        [20021, 0.23],
-      ];
+  const park = process.argv.includes("--park");
+  const surface = process.argv.includes("--surface");
+  const rain = process.argv.includes("--rain");
+  const setup = await page.evaluateHandle(
+    async ({ high, rain }) => {
+      const { load } = await import("/core/network.ts");
+      const { vehicle } = await import("/core/vehicle.ts");
+      const { View } = await import("/apps/web/view.ts");
+      const { settings } = await import("/apps/web/state.ts");
+      const net = await load();
+      await net.loadSurface();
+      const view = new View(
+        net,
+        high ? { ...settings, quality: 2, weather: rain ? 2 : 0 } : settings,
+      );
+      view.mode = 2;
+      return { net, view, vehicle };
+    },
+    { high: venues || park || surface, rain },
+  );
+  const positions = surface
+    ? [76410, 201042, 184757, 125047, 173906, 191428, 90871, 20021].map((i) => [
+        i,
+        0.32,
+        0,
+        -0.096,
+      ])
+    : park
+      ? [
+          [20021, 0.42, 1.15, 0.05],
+          [20021, 0.49, 0, 0, 2],
+          [20021, 0.69, 0, 0, 2],
+          [20021, 0.86, 0.46, 0.03],
+          [20021, 0.91, 0, 0.03],
+          [20022, 0.26, 1.25, 0],
+          [20022, 0.29, 0, 0, 2],
+          [165293, 0.5],
+          [20021, 0.936, 0, -0.045],
+        ]
+      : venues
+        ? [
+            [211889, 0.12, 0.54, 0.07],
+            [211889, 0.43, 1.22, 0.15],
+            [211890, 0.08, 0.72, 0.12],
+            [-211899, 0.24, -0.94, 0.2],
+            [56545, 0.16, -0.66, 0.18],
+            [56546, 0.46, -1.23, 0.21],
+            [211889, 0.4, 0, 0, 1],
+            [211890, 0.42, 0, 0, 1],
+            [165293, 0.5],
+            [211889, 0.15, 0.42, 0.07],
+          ]
+        : [
+            [56746, 0.22],
+            [56746, 0.5],
+            [56746, 0.93],
+            [21139, 0.5],
+            [165293, 0.5],
+            [20021, 0.23],
+          ];
   for (const [edge, t, look = 0, tilt = 0, inspection = 0] of positions) {
     const data = await setup.evaluate(
       async ({ net, view, vehicle }, { edge, t, look, tilt, inspection }) => {
@@ -71,7 +99,14 @@ try {
           view.render(c, [], 1 + frame * 0.1, net.way(edge)[8] < 0);
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection) {
+        if (inspection === 2) {
+          const x = -32,
+            z = 4;
+          view.cam.position.set(x + 55, 47, z + 24);
+          view.cam.lookAt(x, 0, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection) {
           // Diagnostic overhead view of the same meshes. Not a driving camera.
           const stadium = edge === 211889;
           const x = (stadium ? 45136 : 45115) - c.x,
@@ -86,9 +121,19 @@ try {
           view.renderer.render(view.scene, view.cam);
         }
         const landmarks = view.world.root.children.filter(
-          (o) => o.name === "Ciudad Deportiva de Siete Palmas",
+          (o) =>
+            o.name ===
+            ([20021, 20022].includes(edge)
+              ? "Parque Juan Pablo II"
+              : "Ciudad Deportiva de Siete Palmas"),
         );
         return {
+          pavement:
+            net.contactPlane(c, edge, {
+              staticFront: 0.59,
+              base: 2.6,
+              track: 1.55,
+            }).patches?.[0]?.material ?? "asphalt",
           count: landmarks.length,
           triangles:
             (landmarks[0]?.geometry.attributes.position.count ?? 0) / 3,
@@ -102,12 +147,31 @@ try {
       { edge, t, look, tilt, inspection },
     );
     await page.screenshot({
-      path: ".cache/section-" + edge + "-" + t + ".png",
+      path:
+        (rain ? ".cache/rain-section-" : ".cache/section-") +
+        edge +
+        "-" +
+        t +
+        ".png",
     });
     console.log(edge, t, data);
-    if (venues) {
+    if (surface)
+      assert.equal(
+        data.pavement,
+        {
+          76410: "paving",
+          201042: "cobbles",
+          184757: "track",
+          125047: "concrete",
+          173906: "gravel",
+          191428: "dirt",
+          90871: "mud",
+          20021: "asphalt",
+        }[edge],
+      );
+    if (venues || park) {
       assert.equal(data.count, edge === 165293 ? 0 : 1);
-      if (data.count) assert.ok(data.triangles > 15000);
+      if (data.count) assert.ok(data.triangles > (park ? 6500 : 15000));
       assert.equal(data.blocked, false);
     }
     if (edge === 165293) assert.ok(Math.abs(data.deck - 1351) < 6);

@@ -1,3 +1,5 @@
+import { north, south } from "./surface.ts";
+import measurements from "./parque.json";
 import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
 import { lateralSpace } from "./formation.ts";
 import {
@@ -18,6 +20,8 @@ export type Bay = {
   center: Pose;
   width: number;
   length: number;
+  origin: Pose;
+  halfWidth: number;
   curbStart: number;
   curbEnd: number;
   parked: Parked[];
@@ -41,61 +45,66 @@ export function local(p: Point, ref: Pose) {
 
 // Verify both endpoints against the imported axis, independent of edge numbering.
 // Occupancy and the practice opening are simulated, not observed parking rules.
-export function hoyaBay(net: Network): Bay | undefined {
-  const north = { x: 45831.3, z: 11304.9 },
-    south = { x: 45790.7, z: 11514 };
+export function hoyaAxis(net: Network) {
   for (const i of net.near(north.x, north.z, 12)) {
     const way = net.way(i);
     if (way[0] !== 32196776 || way[4] || way[8]) continue;
     const { a, b } = net.segment(i);
     if (distance(a, north) > 0.3 || distance(b, south) > 0.3) continue;
-    const edge = -i,
-      len = net.len(i),
-      band = lateralSpace(way, len);
-    const station = 47.2,
-      length = 8;
-    const center = offset(
-      net.point(edge, 1 - station / len),
-      0,
-      (width(way) + band) / 2,
-    );
-    const parked: Parked[] = [];
-    const put = (along: number, index: number) =>
-      parked.push({ ...offset(center, along, 0), index });
-    put((length + cars[2].length) / 2, 2);
-    put(-(length + cars[8].length) / 2, 8);
-    const random = rng(317);
-    for (let d = 14; d < len - 12; d += 6.5) {
-      if (random() < 0.38) continue;
-      const model = [2, 4, 5, 8, 1, 7, 10][Math.floor(random() * 7)];
-      if (Math.abs(station - d) > 12) put(station - d, model);
-    }
-    return {
-      edge,
-      t: 1 - (station - 6.3) / len,
-      center,
-      width: band,
-      length,
-      curbStart: station - 3 * Math.floor((len - 3) / 3),
-      curbEnd: station,
-      parked,
-    };
+    return { edge: i, origin: net.point(i, 0), len: net.len(i), way };
   }
+}
+export function hoyaBay(net: Network): Bay | undefined {
+  const axis = hoyaAxis(net);
+  if (!axis) return;
+  const { edge: i, origin, len, way } = axis,
+    edge = -i,
+    band = lateralSpace(way, len);
+  const station = 47.2,
+    length = 8;
+  const center = offset(
+    net.point(edge, 1 - station / len),
+    0,
+    (width(way) + band) / 2,
+  );
+  const parked: Parked[] = [];
+  const put = (along: number, index: number) =>
+    parked.push({ ...offset(center, along, 0), index });
+  put((length + cars[2].length) / 2, 2);
+  put(-(length + cars[8].length) / 2, 8);
+  const random = rng(317);
+  for (let d = 14; d < len - 12; d += 6.5) {
+    if (random() < 0.38) continue;
+    const model = [2, 4, 5, 8, 1, 7, 10][Math.floor(random() * 7)];
+    if (Math.abs(station - d) > 12) put(station - d, model);
+  }
+  return {
+    edge,
+    t: 1 - (station - 6.3) / len,
+    center,
+    width: band,
+    length,
+    origin,
+    halfWidth: width(way) / 2 + band,
+    curbStart: station - (measurements.crossing.from - 1),
+    curbEnd: station,
+    parked,
+  };
 }
 
 // The wheel envelope, unlike a body rectangle, allows overhang at the curb.
 // The curb is only present on the modelled straight section, clear of driveways.
 export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
-  const origin = local(c, bay.center),
+  const origin = local(c, bay.origin),
     spec = cars[c.index];
   if (
-    origin.along < bay.curbStart - 3 ||
-    origin.along > bay.curbEnd + 3 ||
-    origin.right < -2.5 ||
-    origin.right > 2.5
+    origin.along < -3 ||
+    origin.along > measurements.crossing.to + 3 ||
+    Math.abs(Math.abs(origin.right) - bay.halfWidth) > 3.4
   )
     return;
-  const yaw = c.yaw - bay.center.yaw,
+  const side = Math.sign(origin.right);
+  const yaw = c.yaw - bay.origin.yaw,
     cos = Math.cos(yaw),
     sin = Math.sin(yaw);
   let depth = 0,
@@ -105,21 +114,22 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
       v = (i % 2 ? 1 : -1) * spec.track * 0.5;
     const arm = u * cos - v * sin,
       d = origin.along + arm;
-    if (d < bay.curbStart || d > bay.curbEnd) continue;
+    if (d < 0 || d > measurements.crossing.from - 1) continue;
     const heading = yaw + c.tyres[i].steer;
     const span =
       spec.width * 0.067 * Math.abs(Math.cos(heading)) +
       Math.sqrt(0.144 * (2 * spec.wheel - 0.144)) * Math.abs(Math.sin(heading));
-    const pen = origin.right + u * sin + v * cos + span - bay.width / 2;
+    const pen =
+      side * (origin.right + u * sin + v * cos) + span - bay.halfWidth;
     if (pen > depth) {
       depth = pen;
-      lever = -arm;
+      lever = -side * arm;
     }
   }
   if (depth > 0)
     return {
-      nx: Math.sin(bay.center.yaw),
-      nz: -Math.cos(bay.center.yaw),
+      nx: side * Math.sin(bay.origin.yaw),
+      nz: -side * Math.cos(bay.origin.yaw),
       depth,
       lever,
     };
