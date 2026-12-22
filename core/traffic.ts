@@ -61,10 +61,18 @@ export const phase = (time: number, yaw: number) => {
   const n = stage(time, yaw);
   return n < 24 ? "green" : n < 27 ? "amber" : "red";
 };
+export type Chassis = {
+  pitch: number;
+  roll: number;
+  rise: number;
+  rotation: number[];
+};
 export type Participant =
   | Coach
   | (Pose & {
       bus?: undefined;
+      wheel?: number;
+      chassis?: Chassis;
       edge?: number;
       braking?: boolean;
       indicator?: number;

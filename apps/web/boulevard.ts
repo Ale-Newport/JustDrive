@@ -43,9 +43,9 @@ export function commercialStreet(
       const d = Math.min(u + 1, r.length);
       const panel = (a: number, c: number, h: number, color: number) =>
         b.quad(pos(u, a, h), pos(d, a, h), pos(d, c, h), pos(u, c, h), color);
-      const q = kerbWidth(r, u),
-        w = kerbWidth(r, d);
       for (const side of [-1, 1]) {
+        const q = kerbWidth(r, u, side),
+          w = kerbWidth(r, d, side);
         const a = side * q,
           c = side * w,
           edge = side * 3.2;
@@ -67,8 +67,38 @@ export function commercialStreet(
             pos(u, a + right * side, y + k),
             col,
           );
-        strip(0, 0, 0x948f88, -0.45);
-        strip(0, 0.18, u % 4 === 0 ? 0xc2bdb2 : 0xb6b0a7);
+        strip(0, 0, 0x948f88, -0.45, -0.018);
+        strip(0, 0.026, 0xbab5ac, -0.018, 0);
+        strip(0.026, 0.18, u % 4 === 0 ? 0xc2bdb2 : 0xb6b0a7);
+        // Modelled channel and expansion joints stay parallel to the
+        // variable pavement edge. Keep the dropped kerbs clear.
+        if (Math.min(y, Y) > 0.128) {
+          const tile = (
+            x: number,
+            end: number,
+            l: number,
+            v: number,
+            h: number,
+            color: number,
+          ) => {
+            const at = (t: number, dq: number) =>
+              pos(u + t, a + (c - a) * t + dq * side, h);
+            b.quad(at(x, l), at(end, l), at(end, v), at(x, v), color);
+          };
+          tile(0, d - u, -0.224, -0.025, 0.009, 0x73716d);
+          tile(0, d - u, -0.025, 0, 0.012, 0x464441);
+          tile(0, 0.014, 0.026, 0.18, 0.142, 0x8d8982);
+          tile(0, 0.014, -0.224, -0.025, 0.011, 0x57534c);
+          if (u % 24 === 11 && side === 1) {
+            tile(0.16, 0.84, -0.38, -0.022, 0.018, 0x544e46);
+            tile(0.19, 0.81, -0.345, -0.048, 0.022, 0x26282a);
+            for (let j = 0; j < 8; j++) {
+              const x = 0.21 + j * 0.075;
+              tile(x, x + 0.029, -0.345, -0.048, 0.025, 0x626264);
+            }
+            tile(0.19, 0.81, -0.21, -0.19, 0.027, 0x656765);
+          }
+        }
         strip(0.18, 0.24, 0x837d77);
         const ramp = y < 0.04 && Y < 0.04;
         strip(0.24, 0.89, ramp ? 0xc47356 : 0xb6aa9d);
@@ -80,7 +110,7 @@ export function commercialStreet(
           strip(2.77, 2.92, 0x837a6c);
           strip(2.92, median + 0.04, 0xb7a694);
         } else {
-          const width = index % 2 === 0 ? 11.2 : 7.7;
+          const width = (index % 2 === 0 ? 11.2 : 7.7) - (r.outer - 4.93);
           for (let j = 0; j < 4; j++) {
             const s = 0.89 + (j * (width - 0.89)) / 4,
               e = 0.89 + ((j + 1) * (width - 0.89)) / 4;
@@ -91,7 +121,8 @@ export function commercialStreet(
         }
       }
       if (u % 30 === 16 && u < r.length - 6) {
-        const pole = (d: number, h: number) => pos(u, -q - 0.66 + d, h);
+        const pole = (d: number, h: number) =>
+          pos(u, -kerbWidth(r, u, -1) - 0.66 + d, h);
         member(props, pole(0, 0), pole(0, 8.35), 0.121, 0.121, 0x57616a);
         member(props, pole(0, 8.25), pole(2.4, 8.8), 0.085, 0.085, 0x56606a);
         member(props, pole(2, 8.74), pole(3.2, 8.74), 0.38, 0.14, 0x525b60);
@@ -123,7 +154,7 @@ export function commercialStreet(
     }
     for (const s of r.stops) {
       if (!owns(s.u)) continue;
-      const p = at(s.u, Math.max(s.q, kerbWidth(r, s.u) + 0.69), r);
+      const p = at(s.u, Math.max(s.q, kerbWidth(r, s.u, 1) + 0.69), r);
       platform(group, props, net, p, s.ref, s.shelter, "BUS", s.bench);
     }
     for (const z of r.crossings) {
@@ -166,7 +197,13 @@ function wearFrame(index: number) {
   return `{
  vec2 delta=gcPosition.xz-vec2(${r.x.toFixed(2)},${r.z.toFixed(2)});
  vec2 axis=vec2(${c.toFixed(7)},${s.toFixed(7)});
- lanesMall=vec4(dot(delta,vec2(-axis.y,axis.x)))-mix(${params(0)},${params(r.length)},dot(delta,axis)/${r.length.toFixed(3)});
+ float q=dot(delta,vec2(-axis.y,axis.x));
+ float u=dot(delta,axis);
+ float reach=q>0.?${r.outer.toFixed(3)}:4.93;
+ float lip=mix(reach,${(r.crossings[0].count * 0.5).toFixed(2)},clamp(1.-u/9.,0.,1.))+
+  (${(r.crossings[1].count * 0.5).toFixed(2)}-reach)*clamp(1.-(${r.length.toFixed(3)}-u)/9.,0.,1.);
+ gutterMall=lip-abs(q);
+ lanesMall=vec4(q)-mix(${params(0)},${params(r.length)},dot(delta,axis)/${r.length.toFixed(3)});
  }`;
 }
 
@@ -185,7 +222,7 @@ export const boulevardMaterial = `
       vec2 uv=vec2(alongMall,crossMall);
       bool roadMall=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
       if(roadMall){
-        vec4 lanesMall;
+        vec4 lanesMall;float gutterMall;
         if(north){
           if(crossMall<spacing*.5)${wearFrame(0)}else${wearFrame(1)}
         }else{
@@ -201,7 +238,9 @@ export const boulevardMaterial = `
         float dust=smoothstep(-.1,1.26,max(-lanesMall.z,lanesMall.w));
         diffuseColor.rgb*=1.02-.14*(1.-smoothstep(.035,.48,rut))+.132*rough+.118*(scar-.5)-.28*border;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.092,.071),dust*(.08+.33*grain));
-        diffuseColor.rgb*=1.-.41*smoothstep(4.5,4.93,offsetMall);
+        diffuseColor.rgb*=.59+.41*smoothstep(0.,.43,gutterMall);
+        float grit=gcNoise(uv*vec2(2.5,17.))*.57+grain*.43;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.115,.063),.51*(1.-smoothstep(.2,.62,gutterMall))*smoothstep(.43,.88,grit));
       }else if(distance(vColor.rgb,vec3(.521,.479,.407))<.02 || distance(vColor.rgb,vec3(.456,.418,.352))<.021 || distance(vColor.rgb,vec3(.474,.392,.304))<.021){
         vec2 tiles=uv*vec2(2.06,2.1);
         vec2 edgeMall=abs(fract(tiles)-.5);

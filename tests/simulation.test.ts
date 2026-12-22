@@ -389,7 +389,7 @@ test("Hoya conserva las tres huellas residenciales y el hueco entre vehículos",
   assert.equal(bay.edge, -20021);
   assert.deepEqual(hoyaBay(net), bay);
   assert.ok(bay.parked.length > 6);
-  assert.ok(Math.abs(net.project(bay.center, start).d - 4.225) < 0.001);
+  assert.ok(Math.abs(net.project(bay.center, start).d - 4.5875) < 0.001);
   assert.ok(
     Math.abs(
       local(bay.parked[0], bay.center).along -

@@ -1,3 +1,6 @@
+import edges from "./mall-edge.json";
+import { coverage } from "./paint-area.ts";
+import type { Mark } from "./markings.ts";
 import data from "./mall.json";
 import survey from "./commercial.json";
 import { frame, at } from "./light-frame.ts";
@@ -8,6 +11,7 @@ export const boulevards = data.map((r) => {
   const measurements = survey.find((m) => m.way === r.way)!;
   return {
     ...measurements,
+    outer: edges.find((e) => e.way === r.way)?.curb ?? 4.93,
     ...r,
     yaw: Math.atan2(z - r.z, x - r.x),
     length: Math.hypot(x - r.x, z - r.z),
@@ -26,13 +30,14 @@ export function boulevard(way: number, p: Point, pad = 0) {
     ? road
     : undefined;
 }
-export function kerbWidth(road: Boulevard, u: number) {
+export function kerbWidth(road: Boulevard, u: number, side: number) {
   const [a, b] = road.crossings;
   const start = 0.5 * a.count,
     end = 0.5 * b.count;
   const blend = (v: number) => Math.max(0, Math.min(1, 1 - v / 9));
+  const reach = side > 0 ? road.outer : 4.93;
   return (
-    4.93 + (start - 4.93) * blend(u) + (end - 4.93) * blend(road.length - u)
+    reach + (start - reach) * blend(u) + (end - reach) * blend(road.length - u)
   );
 }
 export function stripeCenters(count: number) {
@@ -104,4 +109,31 @@ export function mallPaint(road: Boulevard, p: Point) {
     Math.abs(q - stripeQ(middle, u)) < 0.069 &&
     Math.abs(phase - Math.round(phase / step) * step) <= size * 0.5
   );
+}
+
+// Work in the road frame. A zebra has its own measured yaw, independently
+// of the longitudinal stripes. Clip the tyre against the union of both.
+const painted = new Map(
+  boulevards.map((r) => {
+    const marks: (Mark & { cutAtStations?: boolean })[] = [];
+    for (const { line, start, end, half } of paintBands(r)) {
+      marks.push({
+        a: [start, stripeQ(line, start)],
+        b: [end, stripeQ(line, end)],
+        width: 2 * half,
+        cutAtStations: true,
+      });
+    }
+    for (const z of r.crossings)
+      for (const q of stripeCenters(z.count)) {
+        const a = frame(at(-z.length * 0.5, q, z), r),
+          b = frame(at(z.length * 0.5, q, z), r);
+        marks.push({ a: [a.u, a.q], b: [b.u, b.q], width: 0.5 });
+      }
+    return [r.way, coverage(marks)] as const;
+  }),
+);
+export function mallArea(r: Boulevard, p: Point, yaw: number, tread: number) {
+  const { u, q } = frame(p, r);
+  return painted.get(r.way)!(u, q, yaw - r.yaw, tread);
 }

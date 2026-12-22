@@ -25,6 +25,7 @@ import {
 import { matias, curb as eastCurb, westCurb, kerbHeight } from "./matias.ts";
 import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
+import { eastBand, eastLip, rowCentre } from "./home.ts";
 import { north, south } from "./surface.ts";
 import measurements from "./parque.json";
 import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
@@ -82,19 +83,16 @@ export function hoyaAxis(net: Network) {
     return { edge: i, origin: net.point(i, 0), len: net.len(i), way };
   }
 }
+export const hoyaStation = 47.2;
 export function hoyaBay(net: Network): Bay | undefined {
   const axis = hoyaAxis(net);
   if (!axis) return;
   const { edge: i, origin, len, way } = axis,
     edge = -i,
-    band = lateralSpace(way, len);
-  const station = 47.2,
+    band = eastBand;
+  const station = hoyaStation,
     length = 8;
-  const center = offset(
-    net.point(edge, 1 - station / len),
-    0,
-    (width(way) + band) / 2,
-  );
+  const center = offset(net.point(edge, 1 - station / len), 0, rowCentre);
   const parked: Parked[] = [];
   const put = (along: number, index: number) =>
     parked.push({ ...offset(center, along, 0), index });
@@ -113,7 +111,7 @@ export function hoyaBay(net: Network): Bay | undefined {
     width: band,
     length,
     origin,
-    halfWidth: width(way) / 2 + band,
+    halfWidth: width(way) / 2 + lateralSpace(way, len),
     curbStart: station - (measurements.crossing.from - 1),
     curbEnd: station,
     parked,
@@ -135,9 +133,11 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
   return straightCurb(
     c,
     bay.origin,
-    bay.halfWidth,
+    (u, side) => (side < 0 ? eastLip(u) : bay.halfWidth),
     0,
     measurements.crossing.from - 1,
+    0,
+    Infinity,
   );
 }
 
@@ -171,6 +171,7 @@ function straightCurb(
   from: number,
   to: number,
   tangent = 0,
+  maxDepth = typeof halfWidth === "number" ? Infinity : 0.34,
 ): Contact | undefined {
   const origin = local(c, base),
     spec = cars[c.index];
@@ -201,7 +202,7 @@ function straightCurb(
     const pen =
       (side * (origin.right + u * sin + v * cos) - width) * Math.cos(tangent) +
       span;
-    if (typeof halfWidth !== "number" && pen > 0.34) continue;
+    if (pen > maxDepth) continue;
     if (pen > depth) {
       depth = pen;
       lever =
@@ -322,7 +323,7 @@ export class ParkingDriver {
     // start unwinding slightly earlier where the bay allows it.
     const margin =
       spec.auto && !spec.ev
-        ? clamp((this.bay.width - spec.width - 0.26) * 0.19, 0, 0.03)
+        ? clamp((this.bay.width - spec.width - 0.26) * 0.28, 0, 0.035)
         : 0;
     if (this.phase === 1 && projected >= -margin) this.phase = 2;
     if (
@@ -492,7 +493,8 @@ export function shoppingParking(net: Network): Parked[] {
     for (let u = start; u <= end; u += 6.38) {
       if (random() < 0.28) continue;
       const index = [0, 1, 2, 4, 7][Math.floor(random() * 5)];
-      result.push({ ...at(u, q + random() * 0.08 - 0.04, r), index });
+      const drift = q > 0 ? (kerbWidth(r, u, 1) - 4.93) * 0.5 : 0;
+      result.push({ ...at(u, q + drift + random() * 0.08 - 0.04, r), index });
     }
   }
   return result;
@@ -542,7 +544,7 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
     return straightCurb(
       c,
       section,
-      (u) => kerbWidth(section, u),
+      (u, side) => kerbWidth(section, u, side),
       4.6,
       section.length - 4.6,
     );

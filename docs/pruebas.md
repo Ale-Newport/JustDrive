@@ -1,5 +1,54 @@
 # Validación de JustDrive
 
+## Incorporación y bordillos en Hoya y Siete Palmas
+
+El 22 de diciembre de 2026 se ejecutaron 245 pruebas de Node, cuatro de Python, TypeScript y Vite. El módulo de Three.js y vehículos mantiene el aviso de tamaño con 595,94 kB minificado y 151,02 kB en gzip. Los dos análisis de bordes regeneraron los mismos JSON al repetirlos. Ruff pasó en ambos scripts. Se completaron los [42 recorridos municipales](recorridos.md) sin recolocaciones.
+
+### Medidas de conducción
+
+En [Hoya](../tests/merge.test.ts) se integraron ambos turismos a 120 Hz durante 26 s. El margen al eje se mide desde la esquina más próxima de cualquiera de los dos coches. El tiempo de finalización comienza al abrirse el ejercicio. El primer turismo también sale desde una plaza y deja un mínimo de 26 cm a los coches estacionados. No hubo contactos con ellos, entre vehículos ni con el bordillo.
+
+| Condición | Fin del ejercicio | Separación al salir | Mínimo al coche de delante | Margen al eje | Velocidad máxima del alumno |
+|---|---:|---:|---:|---:|---:|
+| Seco | 23,18 s | 12,98 m | 31,7 cm | 15,1 cm | 7,26 km/h |
+| Mojado | 23,28 s | 12,95 m | 30,8 cm | 16,1 cm | 7,27 km/h |
+| Acumulación de 1 a 3 mm | 23,29 s | 12,94 a 12,95 m | 30,8 cm | 16,1 cm | 7,27 km/h |
+
+* Se probaron salidas anticipadas, señal tardía, cancelación prematura, contacto, velocidad excesiva, distancia insuficiente e invasión del carril contrario. También se comprobó el giro independiente de las ruedas en la reproducción y el apoyo en la pendiente.
+* En [Siete Palmas](../tests/mall.test.ts) se muestrearon los límites de los 91 trazos longitudinales para las doce carrocerías, con dirección girada sobre firme mojado. Se comprobó el recorte sobre las 77 franjas de los ocho pasos con cuatro rumbos. En los cuatro tramos se probaron ambos bordillos a un milímetro de cada lado del umbral calculado.
+* En la [prueba de dirección](../tests/steering.test.ts) en parado se aplicó de golpe el 30 % del recorrido en modo directo. La estimación inicial del compacto antes de asistencia fue de −36,29 N·m en seco y −22,82 N·m en mojado. Son resultados del modelo, sin medición física. Se verificaron la inversión, la relajación, el límite de adherencia y la inmovilidad en los doce coches.
+
+### Escenas y rendimiento
+
+En Chrome local, la demostración terminó en seco. Se condujo bajo lluvia con un mando virtual que reproduce entradas de conducción y con pulsaciones de teclado para freno de mano e intermitente. El informe marcó 7,3 km/h de máxima, 13 m al salir y 31 cm de margen mínimo. Se recuperó tras recargar, se repitió la salida y se comprobó el aviso por arrancar antes de tiempo. También pasaron la práctica de marcha atrás en línea, el ajuste de los espejos y el barrido geométrico ampliado de 45.756 encuadres.
+
+Se revisaron 14 vistas de Hoya bajo lluvia y 17 posiciones del recorrido comercial de día y de noche, sin solapes detectados de la salida ni del estacionamiento con edificios. La primera combinación de recorrido comercial y control nocturno no incluyó los fotogramas de referencia y falló con lecturas vacías. Se corrigió el comprobador para añadir las cuatro tomas de Hoya y usar las 22 h por defecto en modo nocturno. En la repetición con lluvia, el recorte de calzada de 180 × 98 píxeles dio 39,49 con luces apagadas, 61,94 con cruce, 73,79 con carretera y 75,72 con antiniebla en la escala de pantalla. No son lux.
+
+En Electron local en el M2 Max, a 1920 × 1080 y calidad alta, se arrancó en Pintor Felo Monzón con tráfico denso, viento y lluvia. Se alcanzaron 28 km/h y después se frenó hasta parar. Con el coche detenido, seis segundos por vista dieron 69,66 FPS en exterior y 71,76 en cabina con limpiaparabrisas. El percentil 95 fue de 25 ms en ambas cámaras. Ningún intervalo superó 50 ms. Quedan por medir sesiones largas, movimiento continuo y otros equipos.
+
+Se verificaron además los ejercicios de espejos y cambio de carril sobre la revisión web anterior tras [su publicación](https://github.com/Ale-Newport/JustDrive/actions/runs/51078613722).
+
+### Repetición local
+
+Los scripts geográficos usan los ficheros ya descargados de `geo/north.json`. Las pruebas de navegador requieren el servidor local de desarrollo.
+
+```sh
+.venv/bin/python geo/park_edge.py
+.venv/bin/python geo/mall_edge.py
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+MIRROR_SWEEP=1 node --import tsx --test tests/fitting.test.ts
+node tools/municipalities.mjs
+node --import tsx tools/merge.mjs http://127.0.0.1:5173/
+node tools/parking.mjs http://127.0.0.1:5173/
+node tools/fitting.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=22 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --rain --night
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --mall
+```
+
 ## Aparcamiento y adherencia en Fondos y Hoya
 
 El 22 de diciembre de 2026 pasaron 235 pruebas de Node, cuatro de Python, TypeScript y Vite. Permanece el aviso de tamaño del módulo de vehículos y Three.js, 595,78 kB minificado y 150,93 kB en gzip. La segunda ejecución de [la extracción](../geo/segura.py) produjo el mismo JSON byte a byte. El [recorte de 274,94 m](palmas.md#fondos-del-segura) se interpreta a partir de vuelos históricos. Queda pendiente su comprobación en calle.

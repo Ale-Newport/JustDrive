@@ -16,11 +16,11 @@ import {
   circlePosition,
   localFarinos,
 } from "./farinos.ts";
-import { homeArea, homePaint } from "./home.ts";
+import { homeArea, homePaint, homeLane } from "./home.ts";
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
-import { boulevard, commercialLane, mallPaint } from "./mall.ts";
+import { boulevard, commercialLane, mallPaint, mallArea } from "./mall.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
 import { nearbySignal, marked as signalPaint } from "./lights.ts";
@@ -401,14 +401,16 @@ export class Network {
               );
         if (
           s.tread &&
-          (fondos || hoya || park) &&
+          (fondos || hoya || park || shopping) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = fondos
-            ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
-            : homeArea(point, yaw, s.tread);
+          const share = shopping
+            ? mallArea(shopping, point, yaw, s.tread)
+            : fondos
+              ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
+              : homeArea(point, yaw, s.tread);
           // Keep unrelated markings such as signal stops on their own model.
           if (share > 0) {
             patch.paintShare = share;
@@ -550,6 +552,21 @@ export class Network {
         yaw,
       });
       if (point) return point;
+    }
+    if (
+      lane &&
+      i < 0 &&
+      r[0] === 32196776 &&
+      distance(a, south) < 0.3 &&
+      distance(b, north) < 0.3
+    ) {
+      const u = this.len(i) * (1 - t),
+        shift = homeLane(u);
+      return {
+        x: a.x + (b.x - a.x) * t - Math.sin(yaw) * shift,
+        z: a.z + (b.z - a.z) * t + Math.cos(yaw) * shift,
+        yaw: yaw + Math.atan((homeLane(u - 0.05) - homeLane(u + 0.05)) * 10),
+      };
     }
     const section = lane && i > 0 && this.gc23?.byEdge.get(i);
     if (section) {

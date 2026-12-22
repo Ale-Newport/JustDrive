@@ -59,7 +59,8 @@ Los muros, la sección interior, los apoyos del viaducto, las luminarias y las c
 
 El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre los puntos locales (45831,3 m, 11304,9 m) y (45790,7 m, 11514 m). El origen local resta 410.000 m al este y resta el norte a 3.120.000 m en EPSG 4083. La búsqueda exige la vía y los dos extremos con 30 cm de tolerancia. Esta tolerancia evita trasladar automáticamente la práctica a una vía distinta cuando cambia el mapa.
 
-* Los dos carriles constan en OSM. Su anchura de 3,12 m, la banda de 2,21 m y el hueco libre de 8 m centrado a 47,2 m del extremo norte son decisiones del modelo. La ortofoto permite apreciar la hilera oriental pero las copas ocultan buena parte del suelo. No se conoce la regulación de estacionamiento ni se afirma que exista esa plaza.
+* OSM recoge dos carriles. En el lado de las viviendas, la mediana de 79 marcas longitudinales está a 3,50 m del eje. El [análisis del borde oriental](../geo/park_edge.py) compara el brillo a ambos lados de la transición de asfalto a acera en diez ventanas de 20 m de la ortofoto PNOA de 2021. Ocho [perfiles](../core/park-edge.json) dan entre 5,60 y 5,75 m, con mediana 5,675 m. En máxima actualidad ninguna ventana supera ambos filtros de contraste. El bordillo de la escena toma la mediana histórica y vuelve al ancho contiguo en los últimos 9 m de cada extremo.
+* De estas dos medianas resulta una franja de 2,175 m. El centro de la hilera se desplaza unos 36 cm hacia las viviendas. El carril hacia el norte se centra a 1,95 m del eje, entre la banda y la marca central estimada a 0,40 m, con transición de 18 m. Se conserva el modelo anterior en el lado del parque, parcialmente oculto por árboles. El hueco libre de 8 m a 47,2 m del extremo norte y los coches son simulados. Tanto la regulación actual como el ancho real requieren inspección. La interpolación de brillo en pasos de 5 cm no implica precisión centimétrica.
 * Los rebajes orientales toman como referencia los ejes de servicio [1234386218](https://www.openstreetmap.org/way/1234386218) y [756936039](https://www.openstreetmap.org/way/756936039). La rampa y la anchura de las entradas son estimaciones. El bordillo físico solo se ensaya en el tramo recto de la práctica. La continuidad de los accesos y su uso actual quedan pendientes de inspección.
 * Los bloques de cuatro plantas [935899148](https://www.openstreetmap.org/way/935899148), [935899164](https://www.openstreetmap.org/way/935899164) y [935899162](https://www.openstreetmap.org/way/935899162) se identifican por sus 36 vértices y la altura del registro. La cubierta combina [las nueve partes de Catastro y los remates contrastados en dos vuelos](#viviendas-frente-al-parque-juan-pablo-ii). Las persianas, portales y balcones son procedurales. Los alcorques se sitúan en los troncos cartografiados. La especie y las dimensiones de las copas se aproximan.
 
@@ -373,9 +374,22 @@ La longitud de los trazos y el intervalo entre sus centros se estiman con la tom
 | [Hipercor, hacia el sur](https://www.openstreetmap.org/way/1332411819) | 14 | 2,41 m | 7,40 m | 3,16 m | +1,12 m |
 | [Hipercor, hacia el parque](https://www.openstreetmap.org/way/197021776) | 14 | 2,30 m | 7,46 m | 3,16 m | +2,11 m |
 
+El [análisis lateral](../geo/mall_edge.py) compara en ambos vuelos el máximo gradiente de brillo desde la calzada hacia la acera derecha en ventanas de 12 m. Exige coincidencias a 18 cm o menos en cinco ventanas o más, repartidas en al menos 60 m. Se toma la mediana de las posiciones medias y se descarta un ajuste si algún par se aparta de ella más de 18 cm. Los [resultados](../core/mall-edge.json) representan la transición visible. Podría tratarse del borde de la rigola y no de la cara vertical del bordillo.
+
+| Tramo en el sentido de circulación | Pares aceptados | Distancia lateral del borde derecho al eje OSM en el modelo |
+|---|---:|---:|
+| Centro hacia el sur | 8 | 5,50 m |
+| Centro hacia el parque | 1 | Se conserva la estimación de 4,93 m |
+| Hipercor hacia el sur | 3 | Se conserva la estimación de 4,93 m |
+| Hipercor hacia el parque | 5 | 5,825 m |
+
+En los extremos de cada tramo se mantiene la anchura derivada de las franjas peatonales. La transición ocupa 9 m. La malla de la acera, los alcorques, el desgaste del firme, la ocupación simulada, el contacto de las ruedas y la detección de salidas de la calzada comparten esa sección. Las rejillas y las juntas son aproximaciones gráficas.
+
+![Acera, rigola y aparcamiento en el frente comercial de Siete Palmas](media/calzada-siete-palmas.jpg)
+
 El centro de salida y el tráfico siguen la mitad del espacio entre la discontinua y la marca derecha. En los primeros y últimos 18 m se suaviza el enlace con la red contigua. El desgaste del asfalto sigue las dos trayectorias y la adherencia de cada neumático se consulta sobre las mismas franjas que se dibujan.
 
-Se importan del extracto de [OpenStreetMap](https://www.openstreetmap.org/copyright) los indicadores de marquesina y banco y las referencias de siete paradas. La [725](https://www.openstreetmap.org/node/596386959) figura sin marquesina. Su poste se desplaza unos 1,55 m hacia la acera para librar la calzada modelada. Las referencias 636, 736, 704, 624, 101011 y 101032 se muestran con cubierta y banco. La forma del mobiliario y la separación de las paradas próximas son aproximadas. No se asignan servicios de guaguas a partir de estos números. Los 42 coches estacionados son una ocupación simulada con colisión. Queda por verificar el uso autorizado de las bandas y la posición de cada vado.
+Se importan del extracto de [OpenStreetMap](https://www.openstreetmap.org/copyright) los indicadores de marquesina y banco y las referencias de siete paradas. La [725](https://www.openstreetmap.org/node/596386959) figura sin marquesina. Su poste se desplaza unos 2,12 m hacia la acera para librar la calzada modelada. Las referencias 636, 736, 704, 624, 101011 y 101032 se muestran con cubierta y banco. La forma del mobiliario y la separación de las paradas próximas son aproximadas. No se asignan servicios de guaguas a partir de estos números. Los 42 coches estacionados son una ocupación simulada con colisión. Queda por verificar el uso autorizado de las bandas y la posición de cada vado.
 
 ![Vista de la cubierta comercial generada por el simulador](media/cubierta-siete-palmas.jpg)
 

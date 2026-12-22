@@ -1,5 +1,5 @@
 import * as T from "three";
-import type { Network, Pose } from "../../core/network.ts";
+import { clamp, type Network, type Pose } from "../../core/network.ts";
 import type { Vehicle } from "../../core/vehicle.ts";
 
 type Body = {
@@ -8,6 +8,36 @@ type Body = {
   base: number;
   track: number;
 };
+
+// Chassis poses for traffic are centred between the two axles. YXZ is
+// the same order used to orient the car. Correct vertical travel in local
+// space before merging a parked car into a single static mesh.
+export function axleOffsets(
+  net: Network,
+  p: Pose,
+  edge: number,
+  body: Body,
+  base: number,
+  pitch: number,
+  roll: number,
+) {
+  const cos = Math.cos(p.yaw),
+    sin = Math.sin(p.yaw);
+  const raised = net.devices.edges.has(Math.abs(edge));
+  return [0, 1, 2, 3].map((j) => {
+    const u = (j < 2 ? 0.5 : -0.5) * body.base,
+      v = (j % 2 ? 0.5 : -0.5) * body.track;
+    const pt = { x: p.x + u * cos - v * sin, z: p.z + u * sin + v * cos };
+    const road = net.roadHeight(pt, edge) + (raised ? net.liftAt(pt, edge) : 0);
+    const plane =
+      base + Math.sin(pitch) * u + Math.cos(pitch) * Math.sin(roll) * v;
+    return clamp(
+      (road - plane) / (Math.cos(pitch) * Math.cos(roll)),
+      -0.115,
+      0.115,
+    );
+  });
+}
 
 // Near-field occlusion from the floor pan and each contact patch. The road
 // mesh sits below the body in the scene graph so all mirrors, probes and

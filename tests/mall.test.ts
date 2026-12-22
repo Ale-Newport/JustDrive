@@ -10,6 +10,7 @@ import {
   boulevards,
   boulevard,
   mallPaint,
+  mallArea,
   mallZebras,
   kerbWidth,
   stripeCenters,
@@ -17,7 +18,7 @@ import {
 import { arcade, mallIndex } from "../apps/web/mall.ts";
 import { Batch } from "../apps/web/world.ts";
 import { approach, venues } from "../core/venues.ts";
-import { vehicle, cars } from "../core/vehicle.ts";
+import { vehicle, cars, advance } from "../core/vehicle.ts";
 import { avenueCurb, shoppingParking } from "../core/parking.ts";
 import { vehicleContact, type Trunk } from "../core/contact.ts";
 import { roofDeck } from "../apps/web/roof-deck.ts";
@@ -67,7 +68,7 @@ test("Las salidas comerciales corresponden a su calzada de Pintor Felo Monzón y
     for (const k of cars.keys())
       assert.equal(avenueCurb(vehicle(k, p), r.way), undefined);
     for (const dir of [-1, 1]) {
-      const c = vehicle(0, at(u, dir * (kerbWidth(r, u) - 0.78), r));
+      const c = vehicle(0, at(u, dir * (kerbWidth(r, u, dir) - 0.78), r));
       assert.ok(avenueCurb(c, r.way)!.depth > 0.04);
     }
   }
@@ -153,7 +154,8 @@ test("Cada carrocería atraviesa ambos sentidos del frente comercial sin invadir
     const r = boulevards.find((r) => boulevard(r.way, p))!;
     const local = frame(p, r);
     assert.ok(
-      Math.abs(local.q) + cars[p.index].width / 2 < kerbWidth(r, local.u),
+      Math.abs(local.q) + cars[p.index].width / 2 <
+        kerbWidth(r, local.u, local.q),
     );
     if (local.q > 0)
       for (const stop of r.stops) assert.ok(Math.abs(stop.u - local.u) > 10);
@@ -189,5 +191,116 @@ test("Seis pistas de la cubierta comercial, una transversal, sin solapes en ambo
     roofDeck(batch, group, 241, detail);
     assert.ok(batch.xyz.length > 10000 && batch.xyz.every(Number.isFinite));
     assert.equal(group.children.length, Number(detail));
+  }
+});
+
+test("Siete Palmas · el bordillo exterior cambia solo en los dos tramos con cinco o más coincidencias distribuidas en dos ortofotos", async () => {
+  const survey = (await import("../core/mall-edge.json")).default;
+  assert.deepEqual(
+    boulevards.map((r) => r.outer),
+    [5.5, 4.93, 4.93, 5.825],
+  );
+  for (const r of boulevards) {
+    const data = survey.find((d) => d.way === r.way)!;
+    if (data.curb) {
+      assert.ok(
+        data.samples.length >= 5 &&
+          data.samples.at(-1)![0] - data.samples[0][0] >= 60,
+      );
+      const sorted = data.samples
+        .map(([, a, b]) => {
+          assert.ok(Math.abs(a - b) < 0.18);
+          return (a + b) * 0.5;
+        })
+        .sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      assert.ok(
+        Math.abs(
+          0.5 * (sorted[mid] + sorted[sorted.length - mid - 1]) - r.outer,
+        ) < 1e-6,
+      );
+    } else assert.ok(data.samples.length < 5);
+    for (const side of [-1, 1]) {
+      assert.equal(kerbWidth(r, 0, side), r.crossings[0].count * 0.5);
+      assert.equal(kerbWidth(r, r.length, side), r.crossings[1].count * 0.5);
+      const lip = kerbWidth(r, 24, side);
+      assert.equal(lip, side > 0 ? r.outer : 4.93);
+      for (const [index, s] of cars.entries()) {
+        const room = lip - s.track / 2 - s.width * 0.067;
+        const test = (offset: number) =>
+          avenueCurb(vehicle(index, at(24, side * (room + offset), r)), r.way);
+        assert.equal(test(-0.001), undefined);
+        assert.ok(Math.abs(test(0.001)!.depth - 0.001) < 1e-6);
+      }
+    }
+  }
+});
+test("Siete Palmas · la fracción de pintura cambia al pasar los lados, los extremos y las esquinas de las 77 franjas", () => {
+  for (const r of boulevards)
+    for (const z of r.crossings)
+      for (const q of stripeCenters(z.count))
+        for (const yaw of [0, 0.28, -1.08, Math.PI]) {
+          const area = (x: number, d: number) =>
+            mallArea(r, at(x, q + d, z), z.yaw + yaw, 0.22);
+          assert.ok(Math.abs(area(0, 0) - 1) < 1e-6);
+          assert.ok(Math.abs(area(0, 0.25) - 0.5) < 1e-6);
+          assert.ok(Math.abs(area(z.length / 2, 0) - 0.5) < 1e-6);
+          assert.ok(
+            Math.abs(
+              area(z.length / 2, 0.25) + area(-z.length / 2, 0.25) - 0.5,
+            ) < 1e-6,
+          );
+          assert.equal(area(0, 0.5), 0);
+        }
+});
+test("Siete Palmas · los límites de los 91 trazos longitudinales tienen adherencia parcial con las doce carrocerías", () => {
+  for (const [i, r] of boulevards.entries()) {
+    for (const band of paintBands(r)) {
+      const u = (band.start + band.end) / 2;
+      const q = stripeQ(band.line, u);
+      const p = at(u, q, r);
+      for (const [index, s] of cars.entries()) {
+        const k = (2 * band.half) / s.tread;
+        assert.ok(Math.abs(mallArea(r, p, p.yaw, s.tread) - k) < 1e-6);
+        assert.ok(
+          Math.abs(
+            mallArea(
+              r,
+              at(band.start, stripeQ(band.line, band.start), r),
+              p.yaw,
+              s.tread,
+            ) -
+              k * 0.5,
+          ) < 1e-6,
+        );
+        const edge = [u < 39.3 ? 19416 : 19417, 19422, 230985, 79976][i];
+        const c = vehicle(
+          index,
+          at(
+            u - s.base * (1 - s.staticFront),
+            q + 0.5 * s.track + band.half + 0.01,
+            r,
+          ),
+        );
+        c.tyres[0].steer = -0.32;
+        const plane = net.contactPlane(c, edge, s);
+        const f = mallArea(
+          r,
+          at(u, q + band.half + 0.01, r),
+          p.yaw - 0.32,
+          s.tread,
+        );
+        assert.ok(f > 0.35 && f < 0.5);
+        assert.ok(Math.abs(plane.patches![0].paintShare! - f) < 1e-6);
+        assert.equal(plane.patches![0].material, "asphalt");
+        advance(
+          c,
+          { brake: 0, gas: 0, hand: false, clutch: 1, steer: 0 },
+          plane,
+          true,
+        );
+        assert.ok(Math.abs(c.tyres[0].grip - (0.61 - 0.17 * f)) < 1e-6);
+      }
+    }
   }
 });

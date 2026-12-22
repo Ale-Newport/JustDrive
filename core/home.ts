@@ -1,3 +1,4 @@
+import edge from "./park-edge.json";
 import { at, frame } from "./light-frame.ts";
 import { coverage } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
@@ -11,6 +12,22 @@ export const homeSite = {
   ...north,
   yaw: Math.atan2(south.z - north.z, south.x - north.x),
 };
+export const eastBand = edge.curb - edge.paint;
+export const rowCentre = (edge.curb + edge.paint) * 0.5;
+export const homeLength = Math.hypot(north.x - south.x, north.z - south.z);
+// Retain the graph anchors. Blend the northbound path and pavement back
+// to the adjoining intersections. The park side is hidden under trees.
+function ramp(x: number) {
+  const t = Math.max(0, Math.min(1, x));
+  return t * t * (3 - 2 * t);
+}
+export function eastLip(u: number) {
+  return 5.33 + (edge.curb - 5.33) * ramp(Math.min(u, homeLength - u) / 9);
+}
+export const northCentre = (edge.paint + 0.4) * 0.5;
+export function homeLane(u: number) {
+  return 1.56 + (northCentre - 1.56) * ramp(Math.min(u, homeLength - u) / 18);
+}
 export const homeLines: Mark[] = survey.marks.map(([u, end, q]) => ({
   a: [u, q],
   b: [end, q],

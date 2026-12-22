@@ -1,7 +1,7 @@
 import * as T from "three";
 import { at, frame } from "../../core/light-frame.ts";
 import survey from "../../core/homes.json";
-import { homeSite } from "../../core/home.ts";
+import { homeSite, eastLip, homeLength } from "../../core/home.ts";
 import { member } from "./matias.ts";
 import type { Batch, V } from "./world.ts";
 import type { Network } from "../../core/network.ts";
@@ -40,11 +40,14 @@ export function sidewalk(
       c,
     );
   };
-  strip(q, q - 0.18, 0.101, 0.144, 0xded7c7);
+  strip(q, q - 0.032, 0.101, 0.139, 0xbeb9ad);
+  strip(q - 0.032, q - 0.18, 0.139, 0.144, 0xded7c7);
   strip(q - 0.18, q - 0.29, 0.144, 0.137, 0xbfb8ab);
   strip(q - 0.29, q - depth, 0.126, 0.122, 0xaaa79f);
-  strip(q, q + 0.23, 0.014, 0.003, 0x797976);
-  strip(q, q, 0, 0.104, 0xb2aba1);
+  strip(q, q + 0.048, 0.014, 0.011, 0x44423f);
+  strip(q + 0.048, q + 0.23, 0.011, 0.003, 0x797976);
+  if (!lowStart && !lowEnd) strip(q, q, 0, 0.043, 0x716d62);
+  strip(q, q, !lowStart && !lowEnd ? 0.043 : 0, 0.101, 0xb2aba1);
   b.quad(
     f(from, q - depth, -0.72),
     f(to, q - depth, -0.72),
@@ -55,10 +58,10 @@ export function sidewalk(
   if (lowStart || lowEnd) return;
   for (let u = from; u < to - 0.04; u += 0.99) {
     b.quad(
-      f(u, q, 0.104),
+      f(u, q - 0.032, 0.142),
       f(u, q - 0.18, 0.147),
       f(u + 0.013, q - 0.18, 0.147),
-      f(u + 0.013, q, 0.104),
+      f(u + 0.013, q - 0.032, 0.142),
       0x72695f,
     );
   }
@@ -71,6 +74,7 @@ export function sidewalk(
         f(end, q + 0.05, h),
         c,
       );
+    grate(from - 0.03, from + 0.67, 0.016, 0x595753);
     grate(from, from + 0.64, 0.021, 0x202327);
     for (let i = 0; i < 8; i++)
       grate(from + 0.08 * i, from + 0.08 * i + 0.036, 0.025, 0x616362);
@@ -86,8 +90,16 @@ export function treeWell(
   west: boolean,
   cos = 0.98157,
   sin = 0.1906,
+  limit = Infinity,
 ) {
-  const half = west ? 0.61 : 0.49;
+  const { u, q } = frame({ x, z }, homeSite);
+  const half = Number.isFinite(limit)
+    ? Math.max(0.22, Math.min(0.49, limit - 0.095))
+    : west
+      ? 0.61
+      : u >= 0 && u <= homeLength && q < 0
+        ? Math.max(0.22, Math.min(0.49, -q - eastLip(u) - 0.095))
+        : 0.49;
   const pt = (u: number, v: number, h: number): V => {
     const a = x + cos * u - sin * v,
       d = z + sin * u + cos * v;

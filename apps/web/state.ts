@@ -170,6 +170,7 @@ export type Report = {
   fitting?: import("../../core/fitting.ts").FitResult;
   rain?: RainAttempt;
   tunnel?: import("../../core/tunnel-lesson.ts").TunnelAttempt;
+  merge?: import("../../core/merge.ts").MergeAttempt;
   reverseBay?: import("../../core/reverse-bay.ts").BayAttempt;
   gears?: GearAttempt;
   startup?: StartAttempt;

@@ -315,6 +315,7 @@ export function vehicle(index: number, p: Pose) {
       omega: 0,
       angle: 0,
       steer: 0,
+      windup: 0,
       slip: 0,
       compression: 0,
       damper: 0,
@@ -991,6 +992,24 @@ export function advance(
           (s.base * Math.tan(c.wheel)) / (s.base - dy * Math.tan(c.wheel)),
         )
       : 0;
+    // At a standstill the contact patch twists relative to the rim. Fresh
+    // rubber entering the patch releases this deflection as the tyre rolls.
+    if (steering) {
+      const travel = Math.max(
+        Math.hypot(c.v - c.spin * dy, c.side + c.spin * dx),
+        Math.abs(tyre.omega) * s.wheel,
+      );
+      const change = steer - tyre.steer + c.spin * dt;
+      tyre.windup =
+        load > 0
+          ? clamp(
+              (tyre.windup + change) *
+                Math.exp(-dt * (0.35 + travel / (0.6 * s.tread))),
+              -0.09,
+              0.09,
+            )
+          : 0;
+    }
     tyre.steer = steer;
     tyre.driveTorque = tyre.tractionBrake = tyre.brakePower = 0;
     tyre.brakeTemp =

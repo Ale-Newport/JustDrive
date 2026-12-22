@@ -14,6 +14,7 @@ import {
   signalMount,
 } from "../../core/farinos.ts";
 import { buildFarinos, farinosLights, farinosMaterial } from "./farinos.ts";
+import { eastLip, northCentre, homeLength } from "../../core/home.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
@@ -350,12 +351,23 @@ export class Batch {
          diffuseColor.rgb*=mix(.84,1.,lane);
          diffuseColor.rgb*=mix(.62,1.,smoothstep(5.5,6.1,radial));
        }
-       if(street.y> -115. && street.y<213. && abs(street.x)<5.34){
+       if(street.y> -115. && street.y<213.1 && abs(street.x)<5.72){
          float q=abs(street.x);
-         float wheel=abs(abs(q-1.56)-.78+(gcNoise(street.yx*.13)-.5)*.11);
+         float localGC=street.x>0.?min(street.y,${homeLength.toFixed(3)}-street.y):0.;
+         float lipGC=mix(5.33,${eastLip(60).toFixed(3)},smoothstep(0.,9.,localGC));
+         float pathGC=mix(1.56,${northCentre.toFixed(3)},smoothstep(0.,18.,localGC));
+         float wheel=abs(abs(q-pathGC)-.78+(gcNoise(street.yx*.13)-.5)*.11);
          float scuff=1.-smoothstep(.085,.42,wheel);
-         float shoulder=smoothstep(3.,3.55,q);
-         float gutter=smoothstep(4.76,5.25,q);
+         float shoulder=smoothstep(pathGC+1.32,pathGC+1.95,q);
+         float gutter=smoothstep(lipGC-.65,lipGC-.13,q);
+         if(q>lipGC-1.7){
+           vec2 local=vec2(lipGC-q,street.y);
+           float drain=gcNoise(local*vec2(8.7,.34));
+           float buildup=1.-smoothstep(.20,.24+.39*drain,local.x);
+           float pieces=smoothstep(.57,.84,gcNoise(local*32.)*.55+.45*grain);
+           float fallen=buildup*pieces*smoothstep(.28,.65,drain);
+           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.187,.055),fallen*.83);
+         }
          float wear=gcNoise(street*vec2(3.2,.23));
          diffuseColor.rgb*=1.02-scuff*(.085+.15*wear)-gutter*.33;
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.067,.058,.048),shoulder*(.18+.28*wear));
@@ -421,8 +433,12 @@ export class Batch {
      }
      if(distance(vColor.rgb,vec3(.138,.1,.06))<.007 || distance(vColor.rgb,vec3(.1,.061,.038))<.011){
        vec2 bark=vec2(dot(localXZ,vec2(.81,.52))+gcNoise(surface*.43)*.13,gcPosition.y);
+       vec2 crossGC=vec2(dot(localXZ,vec2(-.52,.81)),gcPosition.y);
+       bark.x+=.042*(gcNoise(crossGC*vec2(4.,1.24))-.5);
        float ridges=gcNoise(bark*vec2(46.,2.3));
-       diffuseColor.rgb*=.52+.64*ridges+.37*gcNoise(bark*vec2(19.,.72));
+       float salt=gcNoise(crossGC*vec2(8.5,2.4))*.47+grain*.29+.24*ridges;
+       diffuseColor.rgb*=.44+.67*ridges+.32*gcNoise(bark*vec2(19.,.72));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.18,.115),.56*smoothstep(.57,.79,salt));
      }
      if(distance(vColor.rgb,vec3(.539,.462,.332))<.01 || distance(vColor.rgb,vec3(.27,.216,.168))<.009){
        vec2 coords=gcPosition.xz-vec2(45929.7,10801.7);
@@ -472,6 +488,13 @@ export class Batch {
        vec2 grid=abs(fract(paving)-.5);
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
+       if(onHoya){
+         float margin=abs(street.x)-(street.x>0.&&street.y>0.&&street.y<213.? ${eastLip(60).toFixed(3)} :5.33);
+         float stain=gcNoise(street*vec2(1.72,.35))*.56+.44*gcNoise(street*2.35);
+         float dark=1.-smoothstep(.3,1.18,margin)+smoothstep(3.9,5.,margin);
+         diffuseColor.rgb*=1.08-.18*stain-dark*.26;
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.224,.152,.093),.31*smoothstep(.64,.89,stain));
+       }
      }
      if(distance(vColor.rgb,vec3(.141,.231,.080))<.006 || distance(vColor.rgb,vec3(.138,.191,.063))<.006){
        float blades=gcNoise(surface*23.);
@@ -1427,9 +1450,12 @@ export class World {
         const bend = angle(net.segment(next).yaw - net.segment(i * side).yaw);
         return Math.abs(bend) < 0.35 ? -Math.tan(bend * 0.5) : 0;
       };
+      const byPark = i === -(this.bay?.edge ?? 0);
       const atStart = miter(-1),
         atEnd = miter(1);
       const f = (d: number, q: number, h = 0): V => {
+        if (byPark && q < -3.5)
+          q -= (eastLip(d) - 5.33) * Math.min(1, (-q - 3.5) / 1.34);
         const station = d + q * (d === 0 ? atStart : d === l ? atEnd : 0);
         const x = a.x + cos * station - sin * q,
           z = a.z + sin * station + cos * q;
@@ -1472,7 +1498,7 @@ export class World {
         northExit = r[0] === 44886592 && Math.abs(a.z - 10662.5) < 0.2;
       const southExit = r[0] === 1248256105 && Math.abs(a.z - 10818.1) < 0.2;
       const hoya = r[0] === 32196776,
-        crossing = i === -(this.bay?.edge ?? 0);
+        crossing = byPark;
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
       const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
       const raised = net.devices.edges.get(i);

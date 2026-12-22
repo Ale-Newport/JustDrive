@@ -44,7 +44,8 @@ try {
   const signals = process.argv.includes("--signals");
   const fondos = process.argv.includes("--fondos");
   const hour = Number(
-    process.argv.find((arg) => arg.startsWith("--hour="))?.split("=")[1] ?? 12,
+    process.argv.find((arg) => arg.startsWith("--hour="))?.split("=")[1] ??
+      (night ? 22 : 12),
   );
   const venues = process.argv.includes("--venues");
   const ring = process.argv.includes("--ring");
@@ -441,7 +442,28 @@ try {
                               [165293, 0.5],
                               [20021, 0.23],
                             ];
-  const positions = special ?? standard;
+  // Keep the photometric comparison in the same Hoya frame, even when
+  // a local itinerary such as --mall supplies all the other viewpoints.
+  const route = special ?? standard;
+  const needsReference =
+    night &&
+    !dusk &&
+    !route.some(
+      ([id, t, , , , lamp]) => id === -20021 && t === 0.86 && lamp === "off",
+    );
+  const positions = needsReference
+    ? [
+        ...route,
+        ...["off", "dipped", "main", "fog"].map((lamp) => [
+          -20021,
+          0.86,
+          0,
+          0,
+          0,
+          lamp,
+        ]),
+      ]
+    : route;
   const readings = {};
   for (const [
     edge,
@@ -868,6 +890,7 @@ try {
       assert.equal(data.active, beam === "off" ? 0 : 2);
       if (Math.abs(edge) === 20021) assert.ok(data.poles >= 3);
       assert.equal(data.blocked, false);
+      if (needsReference && edge === -20021 && t === 0.86) continue;
     }
     if (patios) {
       assert.equal(data.blocked, false);

@@ -1,9 +1,12 @@
+import type { MergeLesson } from "../../core/merge.ts";
+import { northCentre, rowCentre } from "../../core/home.ts";
 import { slot, forecourt, padCars } from "../../core/forecourt.ts";
 import { bayGaps, type BayAttempt } from "../../core/reverse-bay.ts";
 import { bodyCenter, trafficModel } from "../../core/contact.ts";
 import { type Pose } from "../../core/network.ts";
 import {
   type Bay,
+  parkingPosition,
   bumperAt,
   type ParkingAttempt,
   local,
@@ -102,7 +105,7 @@ function drawPlan(
     yellow = "#ffd45c";
   const paint = (pose: Pose, index: number, color: string) => {
     const { along, right } = local(pose, center);
-    if (Math.abs(along) > 12 || Math.abs(right) > 12) return;
+    if (Math.abs(along) > 20 || Math.abs(right) > 12) return;
     const { width: w, length: l } = cars[index];
     ctx.save();
     ctx.translate(right, -along);
@@ -190,5 +193,83 @@ export function bayPlan(
   ctx.textAlign = "right";
   ctx.fillText("Al fondo", 346, 33);
   ctx.fillText(Math.round(a.rear * 100) + " cm", 346, 62);
+  ctx.restore();
+}
+
+// Follow the vehicle along the row. The predicted lines are the two front
+// corners over a short turn at constant road-wheel angle.
+export function mergePlan(
+  ctx: CanvasRenderingContext2D,
+  c: Vehicle,
+  m: MergeLesson,
+) {
+  const bay = m.bay,
+    a = m.attempt,
+    p = parkingPosition(c, bay),
+    s = cars[c.index];
+  const from = offset(bay.center, p.along + (m.gap < 0 ? -2.3 : 2), 0);
+  const lane = northCentre - rowCentre,
+    width = 2 * Math.abs(lane + bay.width * 0.5);
+  ctx.save();
+  ctx.setTransform(12.8, 0, 0, 12.8, 218, 180);
+  ctx.fillStyle = "#182435";
+  ctx.fillRect(-18, -16, 32, 32);
+  ctx.fillStyle = "#394b60";
+  ctx.fillRect(bay.width * 0.5, -16, 12, 32);
+  ctx.fillStyle = "#60ebba1c";
+  ctx.fillRect(lane - width * 0.5, -16, width, 32);
+  ctx.fillStyle = "#c6d4e0";
+  ctx.fillRect(lane - width * 0.5, -16, 0.09, 32);
+  ctx.fillRect(bay.width * 0.5, -16, 0.12, 32);
+  const origin = local(bay.center, from).along;
+  for (let j = -10; j <= 14; j++)
+    ctx.fillRect(-bay.width * 0.5, -origin - 3 * j, 0.11, 1.3);
+  if (c.gear > 0 && !a.done && !a.error) {
+    ctx.strokeStyle = "#ffdf91";
+    ctx.lineWidth = 0.085;
+    for (const side of [-0.5, 0.5]) {
+      ctx.beginPath();
+      for (let j = 0; j <= 32; j++) {
+        const front = offset(bumperAt(c, -j * 0.12), s.length, side * s.width);
+        const { right, along } = local(front, from);
+        ctx.lineTo(right, -along);
+      }
+      ctx.stroke();
+    }
+  }
+  drawPlan(ctx, c, from, bay.parked, m.actors, {
+    done: a.done,
+    inside: m.ready,
+    touching: !!a.error,
+  });
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#111b2bf0";
+  ctx.fillRect(0, 0, 360, 47);
+  ctx.fillRect(0, 313, 360, 47);
+  ctx.fillStyle = a.error ? "#ff8b79" : m.ready ? "#60ebba" : "#ffd45c";
+  ctx.font = "600 23px system-ui";
+  ctx.fillText(
+    a.error
+      ? "Repetir"
+      : a.done
+        ? "Incorporación completa"
+        : m.gap < 0
+          ? "Cede el paso"
+          : "Separación   " + m.gap.toFixed(1) + " m",
+    18,
+    32,
+  );
+  ctx.fillStyle = "#f1f5fb";
+  ctx.font = "500 21px system-ui";
+  const lead = local(bay.parked[0], bay.center).along;
+  ctx.fillText(
+    p.along < lead + 1 && !a.done
+      ? "Al coche de delante   " + Math.round(100 * m.clearance(c)) + " cm"
+      : "Al centro del carril   " +
+          Math.round(100 * Math.abs(p.right - lane)) +
+          " cm",
+    18,
+    343,
+  );
   ctx.restore();
 }

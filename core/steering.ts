@@ -26,11 +26,21 @@ export function steeringTorque(c: Vehicle, range: number) {
     const speed = c.v - (c.spin * sign * s.track) / 2;
     const travel = Math.tanh(speed / 1.35);
     const trail = 0.015 + 0.22 * s.tread * spare * travel;
-    const contact = -t.lateral * trail - sign * 0.012 * t.force;
+    // Reserve room for longitudinal and lateral force. Static scrub
+    // opposes twisting the patch, including when travel is zero.
+    const scrub =
+      -0.3 *
+      s.tread *
+      capacity *
+      Math.sqrt(spare) *
+      (t.windup / 0.09) *
+      Math.max(0, 1 - Math.abs(speed) / 3);
+    const contact =
+      (-t.lateral * trail - sign * 0.012 * t.force) * Math.abs(travel) + scrub;
     // Virtual work. Differentiate each Ackermann angle with respect to
     // the centre road-wheel angle before applying the steering ratio.
     const k = (sign * 0.5 * s.track) / s.base;
-    moment += (contact * Math.abs(travel)) / ((b - k * a) ** 2 + a * a);
+    moment += contact / ((b - k * a) ** 2 + a * a);
   }
   return (moment * s.steer) / ((Math.max(180, range) * Math.PI) / 360);
 }

@@ -29,7 +29,7 @@ import {
   type Network,
 } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
-import { boulevards, mallStops } from "../../core/mall.ts";
+import { boulevards, kerbWidth, mallStops } from "../../core/mall.ts";
 import { treeWell } from "./hoya.ts";
 
 // Branch cards are generated once per scene. Every crown combines several
@@ -58,22 +58,37 @@ export function leafTexture() {
           depth - 1,
         );
     } else {
-      for (let j = 0; j < 34; j++) {
+      // Tapered leaf pairs grow along the terminal shoots.
+      for (let j = 0; j < 26; j++) {
         const s = r() * 6.28,
           rad = r() * 34;
-        const light = 28 + Math.floor(r() * 42) - Math.floor(v / 18);
-        g.fillStyle = "hsl(" + (64 + r() * 39) + " 36% " + light + "%)";
-        g.beginPath();
-        g.ellipse(
-          u + Math.cos(s) * rad,
-          v + Math.sin(s) * rad,
-          3 + r() * 6,
-          1.5 + r() * 2.5,
-          s,
-          0,
-          Math.PI * 2,
+        const light = 33 + Math.floor(r() * 36) - Math.floor(v / 21);
+        const hue = 61 + r() * 43;
+        const h = 1.5 + r() * 2.9,
+          w = 4 + r() * 8;
+        const along = Math.cos(s),
+          across = Math.sin(s);
+        g.setTransform(
+          along,
+          across,
+          -across,
+          along,
+          u + along * rad,
+          v + across * rad,
         );
+        g.fillStyle = "hsl(" + hue + " 29% " + light + "%)";
+        g.beginPath();
+        g.moveTo(-w, 0);
+        g.quadraticCurveTo(-0.25 * w, -h * 1.95, w, 0);
+        g.quadraticCurveTo(0.1 * w, h * 1.68, -w, 0);
         g.fill();
+        g.fillStyle = "rgba(252,231,123,.18)";
+        g.beginPath();
+        g.moveTo(-w, 0);
+        g.quadraticCurveTo(-0.25 * w, -h * 1.87, w, 0);
+        g.lineTo(-w, h * 0.1);
+        g.fill();
+        g.resetTransform();
       }
     }
   };
@@ -195,11 +210,20 @@ export function treeStem(
           0.21 * t ** 8);
       return [
         x + t * (fork[0] - x) + bend * Math.cos(phase) + r * Math.cos(a),
-        y + height + (k === 0 || k === heights.length - 1 ? 0 : 0.092 * flute),
+        y +
+          height +
+          (k === 0
+            ? 0
+            : k === heights.length - 1
+              ? -0.23 * (1 - Math.cos(a - phase))
+              : 0.092 * flute),
         z + t * (fork[2] - z) + bend * Math.sin(phase) + r * Math.sin(a),
       ];
     });
   });
+  const top = rings.at(-1)!;
+  for (let j = 0; j < sides; j++)
+    props.tri(top[j], top[(j + 1) % sides], fork, 0x594637);
   for (let i = 1; i < rings.length; i++)
     for (let j = 0; j < sides; j++) {
       const a = rings[i - 1],
@@ -442,9 +466,10 @@ export function streets(
               net,
               x,
               z,
-              true,
+              false,
+              -Math.sin(road.yaw),
               Math.cos(road.yaw),
-              Math.sin(road.yaw),
+              q - kerbWidth(road, u, 1),
             );
         }
       }
@@ -560,6 +585,7 @@ export function streets(
           );
         }
 
+      const shoots = rng(id + 571);
       const count =
         quality === 0
           ? 5
@@ -591,10 +617,17 @@ export function streets(
               y + h * 0.68,
               (top[2] + fork[2]) / 2,
             ];
-            if (full) {
-              mid[0] += 0.42 * Math.sin(a);
-              mid[2] -= 0.42 * Math.cos(a);
-              branch(props, fork, mid, w * 0.55, w * 0.32);
+            if (shaped) {
+              const arc = 0.24 + shoots() * 0.44;
+              mid[0] += arc * Math.sin(a);
+              mid[1] += (shoots() - 0.5) * 0.49;
+              mid[2] -= arc * Math.cos(a);
+              const origin: V = [
+                fork[0] + Math.cos(a) * w * 0.36,
+                fork[1] - shoots() * 0.41 - 0.19,
+                fork[2] + Math.sin(a) * w * 0.36,
+              ];
+              branch(props, origin, mid, w * (j === 3 ? 0.79 : 0.54), w * 0.32);
               branch(props, mid, top, w * 0.32, 0.035);
               const split: V = [
                 mid[0] + 1.2 * Math.sin(a),
@@ -602,13 +635,14 @@ export function streets(
                 mid[2] - 1.2 * Math.cos(a),
               ];
               branch(props, mid, split, w * 0.21, 0.022);
-              branch(
-                props,
-                split,
-                [split[0] + 0.58, split[1] + 0.41, split[2] - 0.26],
-                0.03,
-                0.012,
-              );
+              if (full)
+                branch(
+                  props,
+                  split,
+                  [split[0] + 0.58, split[1] + 0.41, split[2] - 0.26],
+                  0.03,
+                  0.012,
+                );
             } else {
               props.beam(fork, mid, w * 0.49, 0x584431);
               props.beam(mid, top, w * 0.28, 0x584431);
@@ -617,8 +651,16 @@ export function streets(
         }
         m.position.set(...top);
         m.rotation.set((rand() - 0.5) * 1.62, a + 0.4, rand() * 3, "YXZ");
+        if (shaped) {
+          m.rotation.y += 0.51 * (shoots() - 0.5);
+          m.position.y += (shoots() - 0.5) * 0.48;
+        }
         const size = full ? 1.28 + rand() * 0.58 : 1.88;
         m.scale.set(size * radius, size * radius * (0.77 + rand() * 0.32), 1);
+        if (shaped) {
+          m.scale.x *= 0.76 + 0.32 * shoots();
+          m.scale.y *= 0.77 + 0.28 * shoots();
+        }
         m.updateMatrix();
         crowns.push(m.matrix.clone());
         colors.push(
@@ -833,13 +875,8 @@ export function streets(
     }
   }
   if (crowns.length) {
-    const geometry = new T.PlaneGeometry(
-      1,
-      1,
-      quality === 2 ? 3 : 1,
-      quality === 2 ? 3 : 1,
-    );
-    if (quality === 2) {
+    const geometry = new T.PlaneGeometry(1, 1, quality + 1, quality + 1);
+    if (quality > 0) {
       const p = geometry.getAttribute("position");
       for (let j = 0; j < p.count; j++)
         p.setZ(j, 0.115 - 0.47 * (p.getX(j) ** 2 + p.getY(j) ** 2));
@@ -892,6 +929,16 @@ export function streets(
       canopy.material.onBeforeCompile = (shader, renderer) => {
         bend(shader, renderer);
         shader.fragmentShader = shader.fragmentShader
+          .replace(
+            "#include <alphatest_fragment>",
+            `
+          // A chase camera can pass into an overhanging crown. Open a
+          // small aperture close to the eye without affecting the shadow.
+          float nearGC=smoothstep(.86,2.52,length(vViewPosition));
+          diffuseColor.a*=nearGC;
+          #include <alphatest_fragment>
+          `,
+          )
           .replace(
             "#include <opaque_fragment>",
             `

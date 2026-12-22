@@ -1,3 +1,4 @@
+import { mergeSite } from "../../core/merge.ts";
 import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
@@ -418,6 +419,19 @@ async function setLesson(i: number, local = false) {
         btn("tunnelPractice", "Preparar paso inferior") +
         btn("tunnelDemo", "Ver demostración en 3D", "secondary") +
         btn("tunnelLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
+  if (i === 8 && !local && mergeSite(net)) {
+    show(
+      "Incorporación desde el estacionamiento",
+      "<p>Hoya del Enamorado · Frente al parque Juan Pablo II. El compacto automático está estacionado en línea. Otro conductor sale desde una plaza detrás de ti.</p>" +
+        "<p>Con las teclas iniciales, pulsa C para entrar en cabina y 1 para mirar a la izquierda. Comprueba los espejos y señaliza con Z. Espera a que el turismo pase y deje al menos 9 m. Vuelve a mirar hacia el ángulo muerto con Alt izquierda y 1.</p>" +
+        "<p>Gira con A, pulsa y suelta Espacio y modula los pedales con W y S. Vigila la esquina delantera derecha. Endereza con D sin invadir el sentido contrario. Avanza centrado un segundo y cancela el intermitente con Z.</p>" +
+        "<p>La separación, la antelación mínima de 0,8 s y el límite de 12 km/h son criterios de la práctica. El tráfico y el hueco son simulados.</p>" +
+        btn("mergePractice", "Preparar incorporación") +
+        btn("mergeDemo", "Ver demostración en 3D", "secondary") +
+        btn("mergeLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
     return;
   }
@@ -1148,17 +1162,22 @@ async function menu(key: string) {
     }
     case "bayLocal":
       return setLesson(16, true);
+    case "mergeLocal":
+      return setLesson(8, true);
+    case "mergePractice":
+    case "mergeDemo":
     case "bayPractice":
     case "bayDemo": {
-      const site = reverseSite(net);
-      if (!site) return setLesson(16, true);
+      const lesson = k.startsWith("merge") ? 8 : 16;
+      const site = lesson === 8 ? mergeSite(net) : reverseSite(net);
+      if (!site) return setLesson(lesson, true);
       dlg.close();
-      if (k === "bayDemo") {
+      if (k.endsWith("Demo")) {
         await start(-1, k);
-        return setLesson(16);
+        return setLesson(lesson);
       }
       choosingGoal = false;
-      s.lesson = 16;
+      s.lesson = lesson;
       s.mode = 2;
       s.car = 0;
       s.assist = false;
@@ -1822,6 +1841,32 @@ function summary(r: Report) {
             ? " · Intervalo mínimo estimado " + num(r.tunnel.seconds) + " s"
             : "")
         : "") +
+      (r.merge
+        ? "<h3>Hoya del Enamorado · " +
+          (r.merge.done
+            ? "Incorporación completada"
+            : esc(r.merge.error || "Objetivo pendiente")) +
+          "</h3><p>Velocidad máxima " +
+          num(r.merge.maxSpeed) +
+          " km/h" +
+          (r.merge.gap === undefined
+            ? ""
+            : " · Al salir, " +
+              (r.merge.gap < 0
+                ? "turismo sin rebasar"
+                : "separación " + num(r.merge.gap) + " m") +
+              " · Intermitente previo " +
+              num(r.merge.lead ?? 0) +
+              " s") +
+          (r.merge.minimum === undefined
+            ? ""
+            : " · Margen mínimo al coche de delante " +
+              Math.round(100 * r.merge.minimum) +
+              " cm") +
+          " · Centrado " +
+          num(r.merge.settled) +
+          " s</p>"
+        : "") +
       (r.reverseBay
         ? "</p><p>Siete Palmas · " +
           (r.reverseBay.done
@@ -2215,6 +2260,8 @@ async function start(event = -1, type = "") {
   if (type === "crossDemo" && !cross) return;
   const tunnel = type === "tunnelDemo" ? tunnelSite(net) : undefined;
   if (type === "tunnelDemo" && !tunnel) return;
+  const merge = type === "mergeDemo" ? mergeSite(net) : undefined;
+  if (type === "mergeDemo" && !merge) return;
   const back = type === "bayDemo" ? reverseSite(net) : undefined;
   if (type === "bayDemo" && !back) return;
   const startup = type === "startDemo" ? clutchSite(net) : undefined;
@@ -2252,6 +2299,7 @@ async function start(event = -1, type = "") {
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
+    !!merge ||
     !!tunnel ||
     !!back ||
     !!startup ||
@@ -2285,44 +2333,47 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: tunnel
-                ? 20
-                : back
-                  ? 16
-                  : startup
-                    ? 3
-                    : gears
-                      ? 6
-                      : bite
-                        ? 4
-                        : steering
-                          ? 5
-                          : signals
-                            ? night
-                              ? 22
-                              : 11
-                            : shift
-                              ? 14
-                              : arena
-                                ? 23
-                                : transit
-                                  ? 9
-                                  : braking
-                                    ? 7
-                                    : ring
-                                      ? type === "junctionDemo"
-                                        ? 10
-                                        : type === "yieldDemo"
-                                          ? 12
-                                          : 13
-                                      : cross
-                                        ? 9
-                                        : bay
-                                          ? 15
-                                          : 17,
+              lesson: merge
+                ? 8
+                : tunnel
+                  ? 20
+                  : back
+                    ? 16
+                    : startup
+                      ? 3
+                      : gears
+                        ? 6
+                        : bite
+                          ? 4
+                          : steering
+                            ? 5
+                            : signals
+                              ? night
+                                ? 22
+                                : 11
+                              : shift
+                                ? 14
+                                : arena
+                                  ? 23
+                                  : transit
+                                    ? 9
+                                    : braking
+                                      ? 7
+                                      : ring
+                                        ? type === "junctionDemo"
+                                          ? 10
+                                          : type === "yieldDemo"
+                                            ? 12
+                                            : 13
+                                        : cross
+                                          ? 9
+                                          : bay
+                                            ? 15
+                                            : 17,
               car: bay
                 ? s.car
-                : tunnel ||
+                : merge ||
+                    tunnel ||
                     back ||
                     steering ||
                     arena ||
@@ -2355,7 +2406,8 @@ async function start(event = -1, type = "") {
                 }
               : s,
       ),
-      tunnel ??
+      merge ??
+        tunnel ??
         back ??
         startup ??
         gears ??

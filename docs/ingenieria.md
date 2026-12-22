@@ -61,7 +61,17 @@ En [la lección de Hoya](../core/fitting.ts) la referencia central está al 60 %
 
 La [entrada directa](../core/hardware.ts) normaliza por separado cada lado del eje. Exige una lectura dentro del 4,5 % del semirrecorrido bruto al tomar el control. La entrada directa elimina la rampa y la reducción por velocidad del mando virtual. Se mantiene la geometría de Ackermann en la simulación a 120 Hz. Los perfiles anteriores siguen con asistencia salvo que se calibren ambos topes y se active el modo directo.
 
-El [par de diagnóstico](../core/steering.ts) se calcula a partir de las fuerzas de contacto delanteras. Se supone un avance mecánico de 15 mm, un brazo lateral de 12 mm por lado y un avance neumático que disminuye al agotar la adherencia. La contribución del neumático cambia de signo al invertir la marcha. Se combinan los dos momentos ponderados por la derivada de cada ángulo de Ackermann respecto al giro central y se aplica la relación del volante. Se atenúa la señal a muy baja velocidad. Son parámetros de simulación. Quedan fuera el rozamiento estático de la huella al girar en parado, la asistencia de potencia y el accionamiento de un motor de retorno.
+El [par de diagnóstico](../core/steering.ts) se calcula a partir de las fuerzas de contacto delanteras. Se supone un avance mecánico de 15 mm, un brazo lateral de 12 mm por lado y un avance neumático que disminuye al agotar la adherencia. La contribución del neumático cambia de signo al invertir la marcha. Se combinan los dos momentos ponderados por la derivada de cada ángulo de Ackermann respecto al giro central y se aplica la relación del volante. La contribución de rodadura se atenúa a baja velocidad.
+
+Al maniobrar se estima también la torsión de cada huella delantera. El cambio angular de la rueda más la guiñada del chasis acumulan una deformación limitada a ±0,09 rad. Se relaja exponencialmente a 0,35 por segundo y al recorrer 0,6 anchos de banda de rodadura. La fuerza disponible se reduce con el frenado o el apoyo lateral. Se supone un brazo de 0,30 anchos y se desvanece esta componente entre 0 y 3 m/s. La estimación queda en la telemetría previa a cualquier asistencia. No altera la trayectoria, no está calibrada contra un volante físico ni acciona motores de retorno.
+
+## Salida de una plaza
+
+En [Incorporación](../core/merge.ts) el turismo que sale primero se integra a 120 Hz con el mismo modelo del jugador, su propia transmisión manual asistida y el terreno bajo sus cuatro ruedas. En el ejemplo ambos controladores proyectan el eje trasero durante el contravolante y después corrigen el desvío del carril. El informe distingue la separación longitudinal respecto al vehículo en movimiento de la [distancia entre dos rectángulos orientados](../core/contact.ts) respecto al coche estacionado. Al solaparse en longitud, la separación física puede seguir siendo positiva.
+
+La primera salida se registra al acumular más de 10 cm de movimiento o cruzar el borde de la franja. El centrado exige avanzar más allá de los 6 m desde el centro del hueco, con desviación lateral inferior a 35 cm, error de rumbo menor de 0,09 rad y velocidad superior a 0,72 m/s. Hay que mantenerlo un segundo y cancelar la señal. El tráfico colocado para este ejercicio no se genera en la circulación libre.
+
+Las muestras del turismo conservan el cabeceo, el balanceo, la altura relativa y el giro de cada neumático. En los vehículos estacionados la corrección del apoyo se incorpora al combinar la geometría, sin añadir cuatro grupos móviles por coche.
 
 ## Control de cambios
 

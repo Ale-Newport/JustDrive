@@ -43,13 +43,14 @@ function remove(
 
 // Uniform contact pressure over a short rectangular footprint. The optional
 // shear is the slope of the surveyed reference line in the local road frame.
-export function coverage(marks: Mark[]) {
+export function coverage(marks: (Mark & { cutAtStations?: boolean })[]) {
   const grid = new Map<number, Strip[]>();
   const key = (x: number, z: number) => Math.floor(x) * 4096 + Math.floor(z);
   for (const {
     a: [u, q],
     b: [U, Q],
     width,
+    cutAtStations,
   } of marks) {
     const len = Math.hypot(U - u, Q - q);
     if (!len || width <= 0) continue;
@@ -65,6 +66,16 @@ export function coverage(marks: Mark[]) {
         [s, -c, -side + width / 2],
       ],
     };
+    // A band drawn between road stations has vertical ends in this frame
+    // and width along q. Its footprint is a parallelogram on an oblique line.
+    if (cutAtStations) {
+      strip.planes = [
+        [1, 0, Math.max(u, U)],
+        [-1, 0, -Math.min(u, U)],
+        [-s, c, side + (Math.abs(c) * width) / 2],
+        [s, -c, -side + (Math.abs(c) * width) / 2],
+      ];
+    }
     // The full support of any tyre in this fleet is within 24 cm.
     const pad = 0.24 + width / 2;
     for (

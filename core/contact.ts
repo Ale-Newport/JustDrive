@@ -27,6 +27,30 @@ export function vehicleContact(car: Vehicle, other: Pose, size: Extent) {
   return contact;
 }
 
+// Exact plan distance between two rectangular collision envelopes. For
+// separated convex polygons the nearest pair includes at least one vertex.
+export function hullDistance(a: Pose, body: Extent, b: Pose, other: Extent) {
+  if (hullContact(a, body, b, other)) return 0;
+  let closest = Infinity;
+  function corners(p: Pose, w: Extent, r: Pose, s: Extent) {
+    const c = Math.cos(r.yaw),
+      d = Math.sin(r.yaw);
+    const x = (p.x - r.x) * c + (p.z - r.z) * d,
+      z = (p.z - r.z) * c - (p.x - r.x) * d;
+    const u = Math.cos(p.yaw - r.yaw),
+      v = Math.sin(p.yaw - r.yaw);
+    for (const i of [-w.length * 0.5, w.length * 0.5])
+      for (const j of [-w.width * 0.5, w.width * 0.5]) {
+        const dx = Math.max(0, Math.abs(x + u * i - v * j) - s.length * 0.5);
+        const dz = Math.max(0, Math.abs(z + v * i + u * j) - s.width * 0.5);
+        closest = Math.min(closest, dx * dx + dz * dz);
+      }
+  }
+  corners(a, body, b, other);
+  corners(b, other, a, body);
+  return Math.sqrt(closest);
+}
+
 // Broad phase is intentionally two-dimensional. Deck elevations then reject
 // overpasses. The narrow phase projects both oriented hulls onto all four axes.
 export function overlapsLevel(

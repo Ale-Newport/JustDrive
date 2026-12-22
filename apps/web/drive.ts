@@ -1,3 +1,6 @@
+import { MergeLesson, mergeSite } from "../../core/merge.ts";
+import { boulevard, kerbWidth } from "../../core/mall.ts";
+import { eastLip } from "../../core/home.ts";
 import { TunnelLesson, tunnelSite } from "../../core/tunnel-lesson.ts";
 import {
   escaleritas,
@@ -123,6 +126,8 @@ import { filmSetting } from "../../core/water.ts";
 import { relativeAir, windAt } from "../../core/wind.ts";
 import { Engine } from "./sound.ts";
 import {
+  hoyaBay,
+  local,
   constrainCurb,
   schoolCurb,
   arenaCurb,
@@ -131,7 +136,7 @@ import {
   practiceParking,
 } from "../../core/parking.ts";
 import { demonstrateHill } from "../../core/academy.ts";
-import { bayPlan, parkingPlan, parkingPrompt } from "./parking.ts";
+import { mergePlan, bayPlan, parkingPlan, parkingPrompt } from "./parking.ts";
 
 function navigation(net: Network, route: number[], index: number, t: number) {
   let remaining = net.len(route[index]) * (1 - t);
@@ -197,6 +202,7 @@ export async function drive(
     demo =
       type === "tunnelDemo" ||
       type === "bayDemo" ||
+      type === "mergeDemo" ||
       type === "startDemo" ||
       type === "gearDemo" ||
       type === "clutchDemo" ||
@@ -255,12 +261,24 @@ export async function drive(
     Math.abs(start.t - prepared.t) < 0.001
       ? new ReverseBayLesson()
       : undefined;
+  const departure =
+    !incident && s.mode === 2 && s.lesson === 8 && s.car === 0
+      ? mergeSite(net)
+      : undefined;
+  const row =
+    departure &&
+    start.edge === departure.edge &&
+    Math.abs(start.t - departure.t) < 0.001
+      ? hoyaBay(net)
+      : undefined;
+  const merge = row ? new MergeLesson(net, row) : undefined;
   let c = incident
     ? restoreVehicle(incident.frames[0].car)
-    : vehicle(
+    : (merge?.player ??
+      vehicle(
         s.car,
         back ? reversePose() : net.point(start.edge, start.t, true),
-      );
+      ));
   const initialDistance = c.dist;
   const spec = cars[c.index],
     view = new View(net, s, c);
@@ -296,7 +314,7 @@ export async function drive(
           spec.length,
         ),
     );
-    if (back || candidate === undefined) {
+    if (merge || back || candidate === undefined) {
       view.destroy();
       engine.close();
       throw new Error(
@@ -374,7 +392,15 @@ export async function drive(
       : undefined;
   const traffic = new Traffic(
     net,
-    tunnel || back || transit || rain || steering || bite || gears || startup
+    merge ||
+      tunnel ||
+      back ||
+      transit ||
+      rain ||
+      steering ||
+      bite ||
+      gears ||
+      startup
       ? 0
       : s.density,
     s.seed,
@@ -413,7 +439,8 @@ export async function drive(
   view.world.signalOffset = signals
     ? signalOffset
     : (incident?.frames[0].signalOffset ?? 0);
-  if (tunnel) traffic.agents = tunnel.actors;
+  if (merge) traffic.agents = merge.actors;
+  else if (tunnel) traffic.agents = tunnel.actors;
   else if (signals) traffic.agents = signals.actors;
   else if (shift) traffic.agents = shift.actors;
   else if (ring instanceof JunctionLesson) traffic.service.runs = [ring.lead];
@@ -453,6 +480,10 @@ export async function drive(
       ? new BrakingLesson(platform, c)
       : undefined;
   if (tunnel) report.tunnel = tunnel.attempt;
+  if (merge) {
+    report.merge = merge.attempt;
+    view.parkingCamera = true;
+  }
   if (back) report.reverseBay = back.attempt;
   if (startup) report.startup = startup.attempt;
   if (gears) report.gears = gears.attempt;
@@ -468,7 +499,12 @@ export async function drive(
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold =
-      (!!startup || !!tunnel || !!back || !!signals?.attempt.night) && !demo,
+      (!!startup ||
+        !!tunnel ||
+        !!merge ||
+        !!back ||
+        !!signals?.attempt.night) &&
+      !demo,
     furthest = 0;
   const bay = view.world.bay;
   const cross = traffic.crossing,
@@ -510,6 +546,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.merge ||
     report.tunnel ||
     report.startup ||
     report.gears ||
@@ -545,7 +582,7 @@ export async function drive(
     if (bite || gears)
       pad.innerHTML =
         '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button><button data-touch="down">−</button>';
-    if (shift)
+    if (shift || merge)
       pad.innerHTML = pad.innerHTML
         .replace("rightTurn", "leftTurn")
         .replace("derecho", "izquierdo")
@@ -636,8 +673,8 @@ export async function drive(
       : undefined,
     actors: traffic.participants.map((a) => {
       if (a.bus !== undefined) return { ...a };
-      const { x, z, yaw, edge, v, braking, indicator } = a;
-      return { x, z, yaw, edge, v, braking, indicator };
+      const { x, z, yaw, edge, v, braking, indicator, wheel, chassis } = a;
+      return { x, z, yaw, edge, v, braking, indicator, wheel, chassis };
     }),
     controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
@@ -852,7 +889,12 @@ export async function drive(
   function minimap() {
     const showPlan = !!(bay && report.parking && distance(c, bay.center) < 10);
     const nearBay = back && distance(c, slot) < 9;
-    ctx.canvas.classList.toggle("parking", !!nearBay || showPlan);
+    const pullingOut = merge && distance(c, merge.bay.center) < 23;
+    ctx.canvas.classList.toggle(
+      "parking",
+      !!nearBay || showPlan || !!pullingOut,
+    );
+    if (pullingOut) return mergePlan(ctx, c, merge);
     if (nearBay) return bayPlan(ctx, c, back.attempt);
     if (showPlan)
       return parkingPlan(ctx, bay!, c, traffic.agents, report.parking!);
@@ -911,9 +953,23 @@ export async function drive(
     if (closest.edge) edge = closest.edge;
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
+    const park =
+      bay && Math.abs(edge) === Math.abs(bay.edge)
+        ? local(c, bay.origin)
+        : undefined;
+    const shops = boulevard(r[0], c);
+    const coords = shops ? local(c, shops) : undefined;
     const paved =
-      width(r) / 2 +
-      lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
+      shops && coords
+        ? kerbWidth(shops, coords.along, coords.right)
+        : park && park.right < 0
+          ? eastLip(park.along)
+          : width(r) / 2 +
+            lateralSpace(
+              r,
+              net.len(edge),
+              net.node(net.from(Math.abs(edge))).z,
+            );
     const flare =
       (upperWay(r[0]) && roundRadius(c) < escaleritas.outer + 0.28) ||
       net.gc23.byEdge.has(Math.abs(edge)) ||
@@ -924,9 +980,11 @@ export async function drive(
       alferezPavement(r[0], c) ||
       avenuePavement(r[0], c);
     const shared = r[0] === sharedWay;
-    const lateral = shared
-      ? distance(c, net.point(edge, closest.t, true))
-      : closest.d;
+    const lateral = coords
+      ? Math.abs(coords.right)
+      : shared
+        ? distance(c, net.point(edge, closest.t, true))
+        : closest.d;
     const outside = !flare && lateral > paved + 0.8;
     if (outside && !rough) log("off");
     rough = outside;
@@ -1120,7 +1178,8 @@ export async function drive(
     if (type === "tunnelDemo" && tunnel) {
       lights = t > 0.68;
       tunnel.drive(c, u, t);
-    } else if (type === "bayDemo" && back) back.drive(c, u, t);
+    } else if (type === "mergeDemo" && merge) turn = merge.drive(c, u, t);
+    else if (type === "bayDemo" && back) back.drive(c, u, t);
     else if (type === "startDemo" && startup) startup.drive(c, u, t);
     else if (type === "gearDemo" && gears) gears.drive(c, u, t);
     else if (type === "clutchDemo" && bite) bite.drive(c, u, t);
@@ -1156,11 +1215,12 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      if (!tunnel && !ring && !shift && !signals) traffic.populate(c);
+      if (!merge && !tunnel && !ring && !shift && !signals) traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
-    if (tunnel) tunnel.move();
+    if (merge) merge.move(t, wet, water);
+    else if (tunnel) tunnel.move();
     else if (signals) signals.move(t);
     else if (shift) shift.move(c);
     else if (ring) ring.move(c);
@@ -1345,6 +1405,10 @@ export async function drive(
             : tunnel.prompt(c, key(s.keys.lights));
       }
     }
+    if (merge) {
+      merge.check(c, turn, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = merge.prompt();
+    }
     if (back) {
       back.check(c, u, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = back.prompt(c, u);
@@ -1410,38 +1474,41 @@ export async function drive(
     if (
       demo &&
       (t >
-        (tunnel
-          ? 35
-          : back
-            ? 14
-            : startup
-              ? 16
-              : gears
-                ? 19
-                : bite
-                  ? 13
-                  : steering
-                    ? 26
-                    : signals
-                      ? 36
-                      : shift
-                        ? 29
-                        : rain
-                          ? 33
-                          : transit
-                            ? 38
-                            : braking
-                              ? 18
-                              : ring instanceof JunctionLesson
-                                ? 37
-                                : ring
-                                  ? 31
-                                  : hill
-                                    ? 11
-                                    : report.crossing
-                                      ? 27
-                                      : 16) ||
+        (merge
+          ? 26
+          : tunnel
+            ? 35
+            : back
+              ? 14
+              : startup
+                ? 16
+                : gears
+                  ? 19
+                  : bite
+                    ? 13
+                    : steering
+                      ? 26
+                      : signals
+                        ? 36
+                        : shift
+                          ? 29
+                          : rain
+                            ? 33
+                            : transit
+                              ? 38
+                              : braking
+                                ? 18
+                                : ring instanceof JunctionLesson
+                                  ? 37
+                                  : ring
+                                    ? 31
+                                    : hill
+                                      ? 11
+                                      : report.crossing
+                                        ? 27
+                                        : 16) ||
         (!tunnel &&
+          !merge &&
           !back &&
           !startup &&
           !gears &&
@@ -1602,6 +1669,19 @@ export async function drive(
     if (type === "busDemo" && !drag) {
       const look = clamp((t - 11) / 2, 0, 1) * clamp((22 - t) / 2, 0, 1);
       view.look += (0.27 * look - view.look) * Math.min(1, dt * 4);
+    }
+    if (type === "mergeDemo" && !drag && !looking) {
+      const look = (from: number, to: number) =>
+        clamp((t - from) * 1.8, 0, 1) * clamp((to - t) * 1.8, 0, 1);
+      const target =
+        view.mode === 1
+          ? -0.61 * look(3.1, 7.6) -
+            1.51 * look(7.5, 9.85) -
+            1.9 * look(10.24, 12.12)
+          : view.mode === 0
+            ? 0.16 * look(2.4, 8.2)
+            : 0;
+      view.look += clamp(target - view.look, -dt * 2.7, dt * 2.7);
     }
     if (type === "changeDemo" && !drag && !looking) {
       const windowAt = (a: number, b: number) =>

@@ -76,6 +76,7 @@ export function vehicleMesh(
   lite = false,
   rolling = false,
   serial = index,
+  travel?: readonly number[],
 ) {
   const s = cars[index],
     g = new T.Group();
@@ -708,6 +709,8 @@ export function vehicleMesh(
       );
       const pivot = new T.Group();
       pivot.position.copy(wheel.position);
+      if (travel)
+        pivot.position.y += travel[(e > 0 ? 2 : 0) + (d > 0 ? 1 : 0)] / scale.y;
       pivot.scale.set(1 / scale.x, 1 / scale.y, 1 / scale.z);
       wheel.scale.set(radius / 0.341, s.tread / 0.207, radius / 0.341);
       wheel.position.set(0, 0, 0);
@@ -864,15 +867,27 @@ export function vehicleMesh(
 }
 // Derive Ackermann steering and rolling distance from successive poses.
 // Ignore discontinuities when an actor slot is reused or a replay seeks.
-export function trafficWheels(model: T.Group, index: number, p: Pose) {
+export function trafficWheels(
+  model: T.Group,
+  index: number,
+  p: Pose & {
+    wheel?: number;
+    chassis?: import("../../core/traffic.ts").Chassis;
+  },
+) {
   const s = cars[index],
     last = model.userData.lastPose as Pose | undefined;
   model.userData.lastPose = { x: p.x, z: p.z, yaw: p.yaw };
   const ds = last ? distance(p, last) : 0;
   const turn = last ? angle(p.yaw - last.yaw) : 0;
   const continuous = ds > 0.0001 && ds < 3 && Math.abs(turn) < 0.7;
-  if (last && ds <= 0.0001) return;
-  const curvature = continuous ? clamp(turn / ds, -0.19, 0.19) : 0;
+  if (last && ds <= 0.0001 && p.wheel === undefined) return;
+  const curvature =
+    p.wheel !== undefined
+      ? Math.tan(p.wheel) / s.base
+      : continuous
+        ? clamp(turn / ds, -0.19, 0.19)
+        : 0;
   for (const node of model.children) {
     if (!node.name.startsWith("tyre")) continue;
     const i = Number(node.name[4]);
@@ -883,10 +898,12 @@ export function trafficWheels(model: T.Group, index: number, p: Pose) {
       tyre = knuckle.children[0];
     knuckle.rotation.y = -Math.atan2(side, forward);
     tyre.rotation.order = "ZXY";
-    tyre.rotation.y = continuous
-      ? (tyre.rotation.y - (ds * Math.hypot(forward, side)) / s.wheel) %
-        (2 * Math.PI)
-      : 0;
+    if (p.chassis) tyre.rotation.y = -p.chassis.rotation[i];
+    else if (ds > 0.0001 || !last)
+      tyre.rotation.y = continuous
+        ? (tyre.rotation.y - (ds * Math.hypot(forward, side)) / s.wheel) %
+          (2 * Math.PI)
+        : 0;
   }
 }
 export function animateCar(

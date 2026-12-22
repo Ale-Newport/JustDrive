@@ -1,6 +1,6 @@
 import { wheelDegrees } from "../../core/steering.ts";
 import { Pedestrian } from "./pedestrian.ts";
-import { ContactShade } from "./contact-shade.ts";
+import { axleOffsets, ContactShade } from "./contact-shade.ts";
 import { Gearbox } from "./gearbox.ts";
 import { NightStreet } from "./night.ts";
 import {
@@ -851,7 +851,11 @@ export class View {
           p.v ?? 0,
           filmSetting(s.water),
         );
-      if (world.net.devices.edges.has(Math.abs(edge))) {
+      if (p.chassis) {
+        actor.rotation.x = p.chassis.pitch;
+        actor.rotation.z = p.chassis.roll;
+        actor.position.y += p.chassis.rise;
+      } else if (world.net.devices.edges.has(Math.abs(edge))) {
         const base = cars[trafficModel(i)].base;
         const at = (d: number) =>
           world.net.liftAt(
@@ -862,6 +866,21 @@ export class View {
           rear = at(-base / 2);
         actor.position.y += (front + rear) / 2;
         actor.rotation.x += Math.atan((front - rear) / base);
+      }
+      if (s.quality > 0) {
+        const lift = axleOffsets(
+          world.net,
+          p,
+          edge,
+          cars[trafficModel(i)],
+          actor.position.y - 0.021,
+          actor.rotation.x,
+          actor.rotation.z,
+        );
+        for (const node of actor.children)
+          if (node.name.startsWith("tyre"))
+            node.position.y =
+              node.userData.rest + lift[Number(node.name[4])] / actor.scale.y;
       }
       this.actorShades[i].project(world.net, p, edge);
       if (s.quality > 0) trafficWheels(this.actors[i], trafficModel(i), p);
@@ -882,14 +901,33 @@ export class View {
         return;
       }
       if (!g) {
-        g = vehicleMesh(p.index, true, false, Math.round(p.x * 11 + p.z * 23));
+        const shape = cars[p.index];
+        const alignment = world.net.contactPlane(p, 0, {
+          ...shape,
+          staticFront: 0.5,
+        });
+        const lift = axleOffsets(
+          world.net,
+          p,
+          0,
+          shape,
+          world.net.roadHeight(p, 0),
+          Math.atan(alignment.grade),
+          Math.atan(alignment.bank),
+        );
+        g = vehicleMesh(
+          p.index,
+          true,
+          false,
+          Math.round(p.x * 11 + p.z * 23),
+          lift,
+        );
         this.reflections?.apply(g);
         const shade = new ContactShade(cars[p.index]);
         g.add(shade);
         this.parked.set(i, g);
         root.add(g);
         place(g, p);
-        const alignment = world.net.contactPlane(p, 0, cars[p.index]);
         g.rotation.x = Math.atan(alignment.grade);
         g.rotation.z = Math.atan(alignment.bank);
         shade.project(world.net, p, 0);
@@ -930,7 +968,7 @@ export class View {
     }
     const y =
       mode === 0
-        ? 3.14 + parking * 2.15
+        ? 3.14 + parking * 1.77
         : inside
           ? cars[s.car].height * 0.834 + s.seat / 100
           : mode === 2
@@ -944,7 +982,7 @@ export class View {
       yaw +
       this.look +
       (mode === 6 ? Math.PI : 0) +
-      (bay ? parking * angle(bay.center.yaw + 0.235 - yaw) : 0);
+      (bay ? parking * angle(bay.center.yaw + 0.405 - yaw) : 0);
     const heading = model.visible && mode !== 5 ? rot : yaw;
     const cx = offset * Math.cos(heading) - lateral * dz,
       cz = offset * Math.sin(heading) + lateral * dx;
@@ -983,7 +1021,7 @@ export class View {
         this.tilt -
         (inside ? car.pitch * 0.7 : 0) -
         (mode === 0
-          ? 0.285 + 0.31 * parking
+          ? 0.285 + 0.237 * parking
           : mode === 7
             ? 0.86
             : inside

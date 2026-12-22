@@ -4,6 +4,18 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Incorporación en Hoya
+
+En la web elige **Academia → 9. Incorporación**. Puedes ver la demostración o elegir **Preparar incorporación → Iniciar conducción**. El compacto automático empieza en D con el freno de mano puesto. La práctica conserva la hora y la lluvia que hayas elegido, sin viento ni tráfico aleatorio.
+
+![Cabina en Hoya mientras pasa el turismo](media/incorporacion-cabina.jpg)
+
+1. Pulsa **C** para ver la cabina. Mira el retrovisor izquierdo y la ventanilla con **1**. Otro coche empieza a salir de una plaza detrás. Activa el intermitente izquierdo con **Z**.
+2. Espera a que termine de pasar. El plano indica la separación entre parachoques. Necesitas al menos 9 m si vas más despacio. Si te acercas, deja además dos metros por cada metro por segundo de diferencia. Mira hacia atrás a la izquierda con **Alt izquierda + 1**. La práctica no mide la mirada.
+3. Mantén el intermitente al menos 0,8 s antes de moverte. Gira a la izquierda con **A**, pulsa y suelta **Espacio** y regula la velocidad con **W** y **S**. Las dos curvas del plano proyectan el recorrido de las esquinas delanteras si mantienes el giro actual.
+4. Vigila el margen al coche de delante. Gira a la derecha con **D** para enderezar sin cruzar el eje de la calzada. Mantente por debajo de 12 km/h. Conserva el intermitente hasta que toda la carrocería haya salido de la banda de estacionamiento. Avanza centrado un segundo, pulsa **Z** para cancelarlo si sigue activo y espera el mensaje de incorporación completada.
+5. Con **Esc → Finalizar y ver informe** puedes consultar la separación de salida, la antelación de la señal, la velocidad máxima y el margen mínimo al coche de delante. La distancia se mide entre rectángulos que aproximan las carrocerías. Los retrovisores quedan fuera de ese cálculo. Los límites son orientativos para el ejercicio.
+
 ### Asiento y espejos en Hoya
 
 Elige el coche y abre **Academia → 2. Asiento y espejos → Ajustar en la cabina**. La práctica se abre directamente en la plaza junto al parque Juan Pablo II, en seco, con el motor parado. Puedes ver primero la demostración y pausarla.
@@ -359,6 +371,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 7 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 6 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

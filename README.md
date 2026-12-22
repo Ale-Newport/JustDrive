@@ -14,6 +14,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
+En **Academia → 9. Incorporación** puedes [salir de una plaza en línea en Hoya del Enamorado](docs/uso.md#incorporación-en-hoya). Observa el turismo que sale detrás, espera a que pase y vigila la esquina delantera al girar. El informe indica cuánto espacio dejaste al coche estacionado.
+
+![Salida entre coches bajo la lluvia, frente al parque Juan Pablo II](docs/media/incorporacion-hoya.jpg)
+
 En **Academia → 2. Asiento y espejos** puedes [ajustar la cabina en Hoya](docs/uso.md#asiento-y-espejos-en-hoya). Durante la conducción mantén **4**, **5** o **6** para consultar cada espejo. En **Configuración** puedes [calibrar ambos topes del volante](docs/uso.md#volantes-mandos-y-pantallas) y elegir dirección directa.
 
 Abre **Clima → Agua acumulada** para [practicar con lluvia en Hoya](docs/uso.md#agua-acumulada-en-hoya). Prueba el barrido desde la cabina y comprueba la profundidad bajo cada rueda en pausa. Junto al parque se han reconstruido [los patios y las terrazas de los tres bloques](docs/palmas.md#viviendas-frente-al-parque-juan-pablo-ii).
@@ -98,7 +102,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay diecinueve demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay veinte demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

@@ -130,3 +130,55 @@ test("Volante · fuerzas de sentido opuesto, pérdida de apoyo y descarga de la 
   c.v = 0;
   close(steeringTorque(c, 900), 0);
 });
+
+test("Volante · torsión a vehículo parado, memoria al invertir el giro y relajación con el avance", () => {
+  const turn = (index: number, angle: number, wet = false) => {
+    const c = vehicle(index, pose);
+    const u = {
+      brake: 1,
+      hand: true,
+      steer: angle,
+      direct: true,
+      gas: 0,
+      clutch: 1,
+    };
+    advance(c, u, 0, wet);
+    return { c, u };
+  };
+  for (const [i, s] of cars.entries()) {
+    const { c, u } = turn(i, 0.3);
+    const dry = steeringTorque(c, 900),
+      rain = steeringTorque(turn(i, 0.3, true).c, 900);
+    assert.ok(dry < rain && rain < 0);
+    close(dry, -steeringTorque(turn(i, -0.3).c, 900));
+    const limit =
+      (s.tread * 0.3 * c.tyres[0].load * c.tyres[0].grip * 2 * s.steer) /
+      (Math.PI * 2.5);
+    assert.ok(Math.abs(dry) < limit * 1.1);
+    for (let j = 0; j < 120; j++) advance(c, u, 0);
+    close(c.dist, 0);
+    close(c.v, 0);
+    close(c.tyres[0].windup, 0.09 * Math.exp(-0.35), 1e-6);
+    close(c.tyres[2].windup, 0);
+    assert.ok(steeringTorque(c, 900) > dry && steeringTorque(c, 900) < 0);
+    advance(c, { ...u, steer: 0 }, 0);
+    assert.ok(steeringTorque(c, 900) > 0);
+    const peak = c.tyres[0].windup;
+    c.v = 2;
+    c.gear = 0;
+    for (let j = 0; j < 24; j++)
+      advance(c, { ...u, steer: 0, brake: 0, hand: false }, 0);
+    assert.ok(Math.abs(c.tyres[0].windup) < 0.1 * Math.abs(peak));
+    c.v = 0;
+    c.spin = 0;
+    for (const t of c.tyres) {
+      t.lateral = 0;
+      t.force = t.load * t.grip;
+    }
+    close(steeringTorque(c, 900), 0);
+  }
+  console.log(
+    "Compacto · giro al 30 % en parado, seco y mojado en N m",
+    ...[false, true].map((w) => steeringTorque(turn(0, 0.3, w).c, 900)),
+  );
+});
