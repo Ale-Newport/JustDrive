@@ -79,6 +79,12 @@ import { roadMaterial } from "../../core/surface.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { Skyline, buildingHeight } from "./skyline.ts";
+import {
+  buildSouth,
+  southBuilding,
+  southShader,
+  southSite,
+} from "./hoya-sur.ts";
 import { buildPark, crossingPaint } from "./parque.ts";
 import plan from "../../core/parque.json";
 import { sidewalk, frontage, hoyaBlock, roofDetails } from "./hoya.ts";
@@ -343,6 +349,7 @@ export class Batch {
      ${boulevardMaterial}
      ${avenueShader}
      ${feriaShader}
+     ${southShader}
      ${farinosMaterial}
      ${padMaterial}
      ${alferezShader}
@@ -1184,7 +1191,7 @@ export class World {
           const station = forecourtBuilding(pts);
           if (station === 0 || station === 3) continue;
           footprints.push(footprint(pts));
-          if (station >= 0) continue;
+          if (station >= 0 || southBuilding(pts)) continue;
           if (!gardenBuilding(pts))
             building(houses, pts, net, this.quality > 0);
         }
@@ -1266,6 +1273,14 @@ export class World {
       const shop = new Batch();
       buildForecourt(b, props, group, net, this.wet, this.quality > 0, shop);
       const mesh = shop.mesh(undefined, undefined, true, !!this.skyline);
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
+    if (inside(southSite.x, southSite.z)) {
+      const school = new Batch();
+      buildSouth(school, net, this.quality > 0);
+      const mesh = school.mesh(undefined, undefined, false, !!this.skyline);
+      mesh.name = "Hoya · Los Tarahales";
       mesh.castShadow = true;
       group.add(mesh);
     }

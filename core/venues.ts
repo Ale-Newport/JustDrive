@@ -185,6 +185,13 @@ export const venues = [
     z: 11318.54,
     road: { x: 46364.9, z: 11357.1 },
   },
+  {
+    name: "Hoya del Enamorado · Frente al IES Los Tarahales",
+    way: 32196776,
+    x: 45824.8,
+    z: 11531.6,
+    road: { x: 45802.47, z: 11453.36 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

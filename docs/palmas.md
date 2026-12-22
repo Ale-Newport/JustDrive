@@ -15,6 +15,24 @@ El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer 
 
 La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
 
+## Hoya del Enamorado frente al IES Los Tarahales
+
+En **Punto de partida → Hoya del Enamorado · Frente al IES Los Tarahales**, la calle desciende hacia el norte y la salida mira al sur. Al acercarse al paso se ven tres cubiertas de teja a la izquierda. Pasado el cruce, las pistas del parque quedan a la derecha y el pabellón del [IES Los Tarahales](https://www.gobiernodecanarias.org/educacion/centroseducativos/buscador-centros-openlayers/resultados/detalle?codigo=35010427) a la izquierda.
+
+![Paso desde la calle con el recinto a la izquierda](media/paso-tarahales.jpg)
+
+Se cotejaron los [contornos del recinto](https://www.openstreetmap.org/way/158811045) con dos ortofotos del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), máxima actualidad y 2021. El [manifiesto](../geo/north.json) contiene las peticiones y los SHA-256 de `hoya-sur.jpg` y `hoya-sur21.jpg`. Son recortes de 200 × 240 m a 20 cm por muestra en EPSG:4083. La resolución de muestreo y la repetibilidad entre vuelos no miden el error absoluto de posición.
+
+* En las casas [oeste](https://www.openstreetmap.org/way/935899144), [central](https://www.openstreetmap.org/way/935899146) y [este](https://www.openstreetmap.org/way/935899129), OpenStreetMap indica tres plantas y tejado a dos aguas. Cada perfil de color parte del alero visible en su propia foto, para que el desplazamiento del tejado entre vuelos no desplace la planta. Las distancias medias a las cumbreras son 6,6, 6,6 y 6,5 m. La diferencia mayor entre las dos lecturas fue de 0,4 m.
+* Sobre el [pabellón](https://www.openstreetmap.org/way/756936027), la media del canal verde en dos franjas longitudinales revela diez picos en cada una. Se tomaron los centros a media prominencia con una ventana local de 17 muestras. La dispersión máxima de las cuatro lecturas de una misma columna fue de 0,22 m. Las dos hileras de diez bandas claras reproducen esa separación irregular. Se adaptaron el [anexo](https://www.openstreetmap.org/way/756936028) y la [pista exterior](https://www.openstreetmap.org/way/756936026).
+* Para el [edificio docente](https://www.openstreetmap.org/way/756936025) se recuperaron cinco partes OSM entre dos y cuatro plantas sobre la base de una. Se buscaron pequeñas regiones claras aisladas en ambas imágenes. Tras compensar el desplazamiento mediano entre ellas se conservaron las coincidencias recíprocas a menos de 35 cm, separadas al menos 91 cm del límite de cada contorno. Los 170 centros aceptados dieron una separación residual mediana de unos 13 cm. Se representan como resaltos claros. Las fotos no permiten identificar la función de cada uno.
+
+![Los cinco volúmenes del instituto, las dos filas del pabellón y las casas en una vista técnica](media/tarahales-este.jpg)
+
+Las seis huellas originales siguen activas para las colisiones. El vallado se abre gráficamente en el acceso cartografiado. Se han aproximado las fachadas, las ventanas, las alturas, los muros de contención, los detalles de la pista y el perfil vertical de las cubiertas. La anchura del hueco y el acceso al recinto siguen sin verificación de campo.
+
+Con el extracto fijado en `geo/sources.json`, las dos imágenes en `.cache` y el mapa de producción descomprimido, ejecuta [`.venv/bin/python geo/hoya_sur.py`](../geo/hoya_sur.py) para regenerar [el plano](../core/hoya-sur.json). Los JPEG de referencia se usan para medir. Las capturas de esta sección proceden del motor 3D.
+
 ## Dos pasos inferiores de la GC-23
 
 El eje que discurre bajo las glorietas de Fernando Giménez Navarro y Doctor Juan Díaz Rodríguez conserva 12 segmentos de la red de [OpenStreetMap](https://www.openstreetmap.org/copyright). En sentido sur las dos secciones cubiertas miden unos 144 y 133 m en planta. Esta intervención comprende unos 774 m por sentido. Los tubos largos contiguos al norte conservan su modelo anterior.

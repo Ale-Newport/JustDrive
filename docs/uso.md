@@ -28,6 +28,19 @@ Para explorar el recinto en conducción libre, abre **Punto de partida** y selec
 
 En los cinco automáticos de combustión, al elegir **E** para D o **R** para retroceder, el motor puede mover el coche al ralentí. Al aparecer en D se conserva la inmovilidad inicial. La pausa permite ver la potencia disipada en el convertidor y la energía acumulada estimada durante esa maniobra. Los dos eléctricos conservan su propio control del motor.
 
+### Cambio manual en Hoya
+
+En la web entra en **Academia → 7. Marchas**. Puedes ver primero la demostración. Para conducir, elige **Preparar cambio manual → Iniciar conducción**. Se prepara el compacto manual sin asistencia, con calzada seca, en calma y sin tráfico aleatorio. Hay 140 m para terminar junto al parque Juan Pablo II.
+
+1. Mantén **Mayús izquierda**, pulsa **E** y suelta **Mayús**. Deja que el coche avance al menos 3 m en primera con el embrague suelto. Acelera con **W** hasta unos 20 km/h.
+2. Suelta **W**, pisa el embrague a fondo y pulsa **E**. La subida a segunda cuenta entre 18 y 31 km/h. La aguja blanca representa las revoluciones del eje primario, la marca amarilla indica el régimen que le corresponde por el giro de las ruedas y la marcha seleccionada. El cuentarrevoluciones del motor se lee aparte.
+3. Suelta el embrague, acelera hasta unos 25 km/h y recorre 4 m en segunda a 23 km/h o más con el pedal suelto. Levanta el pie y frena con pulsaciones cortas de **S**. Apunta a unos 17 km/h.
+4. Entre 10 y 20 km/h, pisa el embrague y pulsa **Q** para volver a primera. Suéltalo con suavidad y recorre 3 m más. Confirma la indicación **Subida y reducción completadas**. Frena y usa **Esc → Finalizar y ver informe**.
+
+Con los botones táctiles usa **Embrague**, **＋** y **−**. Con palanca en H puedes pasar por punto muerto. En las pantallas estrechas tienen prioridad el aviso de maniobra y los controles. El informe conserva las velocidades, la distancia recorrida, el tiempo de fricción del sincronizador y el calor estimado en julios.
+
+Un contacto, un calado, abandonar el carril, saltarse una fase o superar los 36 km/h del ejercicio interrumpe el intento. Las velocidades son consignas para este ejercicio simulado. Para practicar sin esa secuencia, pulsa **Práctica libre cerca de mi salida** y elige otro tramo. La salida **Frente al IES Los Tarahales** permite recorrer la misma calle más al sur.
+
 ### Salida al ralentí en Hoya
 
 En **Academia → 5. Embrague** puedes ver la demostración o pulsar **Preparar salida manual** y después **Iniciar conducción**. El ejercicio utiliza el compacto manual en calma y sin tráfico aleatorio, junto al parque Juan Pablo II. Conserva el punto de partida, la caja manual y la asistencia desactivada para ver las indicaciones.
@@ -301,6 +314,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 10 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 9 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

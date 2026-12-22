@@ -1,3 +1,4 @@
+import south from "../../core/hoya-sur.json";
 import { farinosPavement } from "../../core/farinos.ts";
 import { alferezPavement } from "../../core/alferez.ts";
 import { feria, approaches, armFrame, kerb } from "../../core/feria.ts";
@@ -683,7 +684,8 @@ export function streets(
       playground: 0xb5774a,
       square: 0xc2aa8b,
     };
-    if (id === feria.lot.id) continue;
+    if (id === feria.lot.id || (kind === "pitch" && id === south.court.id))
+      continue;
     if (colorsByUse[kind]) {
       if (kind === "square" && id === 849844178) continue;
       if (kind === "garden" && id === 203236856) continue;
@@ -757,6 +759,25 @@ export function streets(
       const a = j / n,
         c = (j + 1) / n;
       if (fence) {
+        if (id === south.fence) {
+          // Two 1.9 m ways cross the vehicle gate in the source line.
+          if (x < 45802 && z >= 11513.5 && z <= 11517.5 && length < 2.1)
+            continue;
+          props.quad(
+            pt(a, 0, -0.7),
+            pt(c, 0, -0.7),
+            pt(c, 0, 0.62),
+            pt(a, 0, 0.62),
+            0xb6a48e,
+          );
+          props.quad(
+            pt(a, -0.15, 0.62),
+            pt(c, -0.15, 0.62),
+            pt(c, 0.15, 0.62),
+            pt(a, 0.15, 0.62),
+            0xe2d6c3,
+          );
+        }
         if (id === 31508227) {
           const [X, , Z] = pt((a + c) * 0.5, 0, 0);
           const { u, q } = centralFrame({ x: X, z: Z });

@@ -1,3 +1,9 @@
+import {
+  inputShaft,
+  selectRatio,
+  neutral,
+  synchronize,
+} from "./synchronizer.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
@@ -286,6 +292,7 @@ export function vehicle(index: number, p: Pose) {
     pitchRate: 0,
     changeTime: 0,
     clutch: coldClutch(),
+    shaft: inputShaft(),
     pressure: 0,
     pitchDemand: 0,
     pitchVelocity: 0,
@@ -357,6 +364,7 @@ export function restoreVehicle(saved: Vehicle): Vehicle {
     ...fresh,
     ...saved,
     clutch: { ...fresh.clutch, ...saved.clutch },
+    shaft: { ...fresh.shaft, ...saved.shaft },
     tyres: fresh.tyres.map((tyre, j) => ({
       ...tyre,
       ...saved.tyres?.[j],
@@ -364,18 +372,35 @@ export function restoreVehicle(saved: Vehicle): Vehicle {
     })),
   };
 }
+export function gearRPM(c: Vehicle, gear: number) {
+  const s = cars[c.index];
+  return (
+    (carrierSpeed(c) *
+      s.final *
+      (gear === -1 ? (s.ev ? -1 : -3.35) : s.ratios[gear]) *
+      30) /
+    Math.PI
+  );
+}
 export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
   const s = cars[c.index];
   if (!s.auto && !assist && clutch < 0.7 && n !== 0) return false;
   if (
+    !Number.isInteger(n) ||
     n < -1 ||
     n >= s.ratios.length ||
     (Math.abs(c.v) > 0.4 && ((n < 0 && c.v > 0) || (n > 0 && c.v < 0)))
   )
     return false;
+  if (!s.auto && !assist && c.gear !== n && n > 0 && gearRPM(c, n) > 6600)
+    return false;
   c.park = false;
   const firstDrive = s.auto && !s.ev && !c.selected && n === 1 && c.gear === 1;
   if (c.gear !== n || firstDrive) {
+    if (!s.auto && !assist) {
+      if (c.gear && !c.shaft.active) c.shaft.rpm = gearRPM(c, c.gear);
+      selectRatio(c.shaft, gearRPM(c, n), n > 0 && Math.abs(c.v) > 0.4);
+    }
     c.gearFrom = firstDrive ? 0 : c.gear;
     c.changeTime = 0.15;
   }
@@ -694,7 +719,14 @@ export function advance(
   const ratio =
     (c.gear === -1 ? (s.ev ? -1 : -3.35) : s.ratios[c.gear]) * s.final;
   const coupled = carrierSpeed(c) * ratio * 9.5493;
-  const engagement = clamp(1 - c.changeTime / 0.25, 0, 1);
+  const syncing = !auto && c.shaft.active;
+  let reaction = 0;
+  if (!auto) {
+    if (ratio) reaction = synchronize(c.shaft, coupled, dt);
+    else neutral(c.shaft, c.rpm, clutchPressure(u.clutch), dt);
+    if (syncing) c.changeTime = Math.max(0.05, c.changeTime);
+  }
+  const engagement = syncing ? 0 : clamp(1 - c.changeTime / 0.25, 0, 1);
   let drive = 0,
     pumpLoss = 0;
   c.converterWatts = 0;
@@ -795,6 +827,7 @@ export function advance(
     }
     drive = (output * ratio * 0.91) / s.wheel;
   }
+  drive += (reaction * ratio) / s.wheel;
   // Body coordinates are forward / right. Positive yaw turns clockwise.
   const lf = s.base * (1 - staticFront),
     lr = s.base * staticFront;

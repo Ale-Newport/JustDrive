@@ -1,5 +1,44 @@
 # Validación de JustDrive
 
+## Marchas y pabellón en Hoya del Enamorado
+
+El 22 de diciembre de 2026 se ejecutaron 199 pruebas de Node, cuatro de Python y la compilación TypeScript y Vite. Pasaron todas. Vite mantiene el aviso por el módulo del coche de 594,72 kB minificado, 150,33 kB con gzip. La regeneración del plano produjo el mismo SHA-256. En los [42 recorridos municipales](recorridos.md) el automático completó 621,86 km en seco y 621,85 km en mojado sin recolocaciones.
+
+### Cambio manual
+
+[El modelo](../core/synchronizer.ts) separa las revoluciones del motor, el eje primario y el régimen que impone el diferencial con la nueva relación. El [principio de sincronización por fricción](https://www.mdpi.com/2076-3417/9/17/3622) se aproxima con una inercia de 0,012 kg·m² y un par límite de 11,4 N·m referidos al primario. Son parámetros de simulación. A más de 0,4 m/s, al seleccionar una marcha hacia delante, el cono corrige la diferencia de giro antes de transmitir el par del embrague. La reacción llega a las ruedas motrices. La palanca se mantiene en el recorrido central si la sincronización necesita más tiempo. El selector rechaza reducciones que exigirían superar 6.600 rpm.
+
+El modelo toma la velocidad de salida como constante durante cada paso de 1/120 s y recorta el último intervalo de contacto. Con salida fija, la integral de calor debe dar la mitad de la inercia por el cuadrado de la diferencia inicial de velocidad angular. Se comprobaron seis saltos de régimen en ambos sentidos, el signo del impulso, la desconexión del disco y la independencia de los datos al repetir una incidencia. En punto muerto el arrastre y el acoplamiento al motor son aproximados. Faltan medidas de cada caja real, fuerza en la palanca, holguras y calibración del desgaste.
+
+| Compacto manual en Hoya | Subida a segunda | Reducción | Recorrido | Velocidad máxima | Tiempo de cono | Calor del cono |
+|---|---:|---:|---:|---:|---:|---:|
+| Demostración en el núcleo en seco | 23,35 km/h | 17,37 km/h | 42,10 m | 24,73 km/h | 235 ms | 155 J |
+| Práctica con teclado en Chrome | 21 km/h | 19 km/h | 36,8 m | 26,1 km/h | 229 ms | 145 J |
+
+[Los cinco manuales](../tests/gears.test.ts) completaron la demostración tanto en seco como en mojado. Se rechazaron el inicio en segunda, saltarse los cuatro metros de segunda, reducir fuera de la ventana, el contacto, el calado, la salida de carril y el exceso de velocidad. En Chrome se usó el teclado con reloj de prueba. Se comprobó el resultado, se recargó la página, se recuperó el mismo informe y se repitió el ejercicio adelantando el cambio para comprobar el aviso. También se repitió la salida al ralentí del tema 5 con y sin aceleración. El vídeo local de Marchas se capturó en Electron, en H.264 sin audio a 1600 × 900. Se comprobaron los 454 cuadros y 15,13 s con ffprobe y una decodificación completa con ffmpeg.
+
+### Recinto y contacto con el firme
+
+Se comprobaron [las seis huellas y el paso por el acceso](../tests/hoya-sur.test.ts), los dos niveles de detalle, las cumbreras, las veinte bandas del pabellón y los 170 resaltos del [instituto](palmas.md#hoya-del-enamorado-frente-al-ies-los-tarahales). Diez vistas de Chrome a las 15 h y las mismas diez con lluvia a las 22 h cargaron la geometría. La comprobación de bloqueo por edificios quedó libre en las posiciones de observación y los vehículos estacionados que entraron en la muestra.
+
+La [oclusión bajo el vehículo](../apps/web/contact-shade.ts) combina la silueta de los bajos con cuatro zonas más oscuras a la altura de los neumáticos. La intensidad de cada apoyo del coche del usuario disminuye al separarse la rueda del firme. La malla se adapta al perfil del tramo y los reductores aunque se incline la carrocería. Se verificaron los vértices para las doce carrocerías y la guagua en cuatro tramos, incluido el nivel inferior de la GC-23. La separación gráfica de 48 mm evita que el asfalto y la pintura tapen la sombra. No modifica la distancia física al suelo. También se ejecutaron las 14 vistas de la prueba de guaguas.
+
+En Electron con calidad alta, lluvia y el vehículo detenido, 16 cambios de cámara registraron un intervalo máximo de 39 ms y dos enlaces de programa gráfico. Al ocaso con lluvia se registraron 43 ms y un enlace en otras 16 transiciones. No se superaron los 50 ms en esas muestras. La espera hasta el primer cuadro de prueba fue de 7,15 y 3,12 s respectivamente, con otras pruebas locales en ejecución. Quedan pendientes el estudio de los enlaces tardíos y la comparación con caché fría sin carga externa. Edge, Firefox y WebKit cargaron el mapa, iniciaron una sesión en Hoya y generaron el informe.
+
+Con el servidor de desarrollo abierto y los [datos de referencia](palmas.md#hoya-del-enamorado-frente-al-ies-los-tarahales) disponibles, se puede repetir la comprobación local con estos comandos.
+
+```sh
+.venv/bin/python geo/hoya_sur.py
+node --import tsx --test tests/gears.test.ts tests/hoya-sur.test.ts
+node --import tsx tools/gears.mjs http://127.0.0.1:5173/
+node --import tsx tools/clutch.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=22 --rain
+node tools/bus-view.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --cameras
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --gears
+```
+
 ## Dos pasos inferiores y la glorieta de Escaleritas
 
 El 22 de diciembre de 2026 pasaron 190 pruebas de Node, cuatro de Python, la compilación y los [42 recorridos municipales](recorridos.md). Vite mantiene el aviso por el módulo del coche de 594,72 kB minificado. El ensayo insular no valida por sí mismo las galerías.

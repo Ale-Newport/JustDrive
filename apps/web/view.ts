@@ -1,3 +1,4 @@
+import { ContactShade } from "./contact-shade.ts";
 import { Gearbox } from "./gearbox.ts";
 import { NightStreet } from "./night.ts";
 import {
@@ -136,7 +137,8 @@ export class View {
   pedals?: Input;
   gearbox: Gearbox;
   parked = new Map<number, T.Group>();
-  shade!: T.Mesh;
+  shade: ContactShade;
+  private actorShades: ContactShade[] = [];
 
   lightSwitch = false;
   constructor(net: Network, s: Settings, start?: Pose) {
@@ -446,26 +448,8 @@ export class View {
         trim,
         inlay,
       );
-    const texShade = document.createElement("canvas");
-    texShade.width = texShade.height = 128;
-    const context = texShade.getContext("2d")!;
-    const fade = context.createRadialGradient(64, 64, 28, 64, 64, 64);
-    fade.addColorStop(0, "#000d");
-    fade.addColorStop(1, "#0000");
-    context.fillStyle = fade;
-    context.fillRect(0, 0, 128, 128);
-    const shade = new T.Mesh(
-      new T.PlaneGeometry(2.94, 5.63),
-      new T.MeshBasicMaterial({
-        map: new T.CanvasTexture(texShade),
-        transparent: true,
-        depthWrite: false,
-      }),
-    );
-    shade.rotation.x = -Math.PI / 2;
-    shade.position.y = 0.019;
-    this.shade = shade;
-    this.model.add(shade);
+    this.shade = new ContactShade(cars[s.car], true);
+    this.model.add(this.shade);
 
     if (s.weather === 2) {
       this.glass = windscreen();
@@ -735,6 +719,7 @@ export class View {
     model.position.y += rise;
     model.rotation.x = Math.atan(grade + nose) - car.pitch;
     model.rotation.z = Math.atan(bank + lean) + car.roll;
+    this.shade.project(world.net, center, this.edge, car.tyres);
     const offsets = car.tyres?.map((_, j) => {
       const u = (j < 2 ? 0.5 : -0.5) * spec.base,
         v = (j % 2 ? 0.5 : -0.5) * spec.track;
@@ -770,7 +755,7 @@ export class View {
       if (p.bus !== undefined) {
         let bus = this.buses.get(p.bus);
         if (!bus) {
-          bus = new Guagua(p.bus, this.shade);
+          bus = new Guagua(p.bus);
           this.reflections?.apply(bus.body);
           root.add(bus.model);
           this.buses.set(p.bus, bus);
@@ -783,7 +768,9 @@ export class View {
       if (!this.actors[i]) {
         const g = vehicleMesh(trafficModel(i), true, s.quality > 0, i + 1000);
         this.reflections?.apply(g);
-        g.add(this.shade.clone());
+        const shade = new ContactShade(cars[trafficModel(i)]);
+        this.actorShades.push(shade);
+        g.add(shade);
         this.actors.push(g);
         root.add(g);
       }
@@ -802,6 +789,7 @@ export class View {
         actor.position.y += (front + rear) / 2;
         actor.rotation.x += Math.atan((front - rear) / base);
       }
+      this.actorShades[i].project(world.net, p, edge);
       if (s.quality > 0) trafficWheels(this.actors[i], trafficModel(i), p);
       animateCar(
         this.actors[i],
@@ -821,13 +809,15 @@ export class View {
       if (!g) {
         g = vehicleMesh(p.index, true, false, Math.round(p.x * 11 + p.z * 23));
         this.reflections?.apply(g);
-        g.add(this.shade.clone());
+        const shade = new ContactShade(cars[p.index]);
+        g.add(shade);
         this.parked.set(i, g);
         root.add(g);
         place(g, p);
         const alignment = world.net.contactPlane(p, 0, cars[p.index]);
         g.rotation.x = Math.atan(alignment.grade);
         g.rotation.z = Math.atan(alignment.bank);
+        shade.project(world.net, p, 0);
       }
       g.visible = true;
     });

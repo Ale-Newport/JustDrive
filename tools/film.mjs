@@ -12,6 +12,7 @@ const night = process.argv.includes("--night");
 const wind = process.argv.includes("--wind");
 const tunnel = process.argv.includes("--tunnel");
 const bay = process.argv.includes("--bay");
+const gears = process.argv.includes("--gears");
 const clutch = process.argv.includes("--clutch");
 const signals = night || process.argv.includes("--signals");
 const change = process.argv.includes("--change");
@@ -68,6 +69,7 @@ try {
   if (
     tunnel ||
     bay ||
+    gears ||
     clutch ||
     wind ||
     feria ||
@@ -86,38 +88,40 @@ try {
       ? [[20, "tunnelDemo", "Paso inferior completado"]]
       : bay
         ? [[16, "bayDemo", "Marcha atrás completada"]]
-        : clutch
-          ? [[4, "clutchDemo", "Salida al ralentí completada"]]
-          : wind
-            ? [[5, "windDemo", "Dirección con viento completada"]]
-            : feria
-              ? [[12, "yieldDemo", "Cesión completada"]]
-              : signals
-                ? night
-                  ? [[22, "nightDemo", "Conducción nocturna completada"]]
-                  : [[11, "signalDemo", "Semáforo completado"]]
-                : change
-                  ? [[14, "changeDemo", "Cambio de carril completado"]]
-                  : rain
-                    ? [[23, "rainDemo", "Paso del Arena completado"]]
-                    : reverse
-                      ? [[15, "parkDemo", "Estacionamiento completado"]]
-                      : transit
-                        ? [[9, "busDemo", "Incorporación facilitada"]]
-                        : braking
-                          ? [[7, "brakingDemo", "Frenada completada"]]
-                          : ring
-                            ? [[13, "ringDemo", "Segunda salida completada"]]
-                            : crossing
-                              ? [[9, "crossDemo", "Paso completado"]]
-                              : [
-                                  [
-                                    15,
-                                    "parkDemo",
-                                    "Estacionamiento completado",
-                                  ],
-                                  [17, "hillDemo", "10 m completados"],
-                                ]) {
+        : gears
+          ? [[6, "gearDemo", "Subida y reducción completadas"]]
+          : clutch
+            ? [[4, "clutchDemo", "Salida al ralentí completada"]]
+            : wind
+              ? [[5, "windDemo", "Dirección con viento completada"]]
+              : feria
+                ? [[12, "yieldDemo", "Cesión completada"]]
+                : signals
+                  ? night
+                    ? [[22, "nightDemo", "Conducción nocturna completada"]]
+                    : [[11, "signalDemo", "Semáforo completado"]]
+                  : change
+                    ? [[14, "changeDemo", "Cambio de carril completado"]]
+                    : rain
+                      ? [[23, "rainDemo", "Paso del Arena completado"]]
+                      : reverse
+                        ? [[15, "parkDemo", "Estacionamiento completado"]]
+                        : transit
+                          ? [[9, "busDemo", "Incorporación facilitada"]]
+                          : braking
+                            ? [[7, "brakingDemo", "Frenada completada"]]
+                            : ring
+                              ? [[13, "ringDemo", "Segunda salida completada"]]
+                              : crossing
+                                ? [[9, "crossDemo", "Paso completado"]]
+                                : [
+                                    [
+                                      15,
+                                      "parkDemo",
+                                      "Estacionamiento completado",
+                                    ],
+                                    [17, "hillDemo", "10 m completados"],
+                                  ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
@@ -172,6 +176,25 @@ try {
           .waitFor();
         await page.keyboard.press("c");
         await wait(4100);
+        await page.keyboard.press("c");
+      }
+      if (gears) {
+        await page.keyboard.press("c");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Acelera en primera" })
+          .waitFor();
+        await page.keyboard.down("Digit2");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Suelta el embrague en segunda" })
+          .waitFor();
+        await wait(340);
+        await page.keyboard.up("Digit2");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Avanza 3 m en primera" })
+          .waitFor();
         await page.keyboard.press("c");
       }
       if (clutch) {
@@ -373,6 +396,7 @@ const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
     (tunnel && "release/GC-23-Escaleritas.mp4") ||
     (bay && "release/Marcha-atras-Siete-Palmas.mp4") ||
+    (gears && "release/Marchas-Hoya.mp4") ||
     (clutch && "release/Embrague-Hoya.mp4") ||
     (wind && "release/Viento-Hoya.mp4") ||
     (feria && "release/La-Feria.mp4") ||

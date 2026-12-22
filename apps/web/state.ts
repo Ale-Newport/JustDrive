@@ -1,3 +1,4 @@
+import type { GearAttempt } from "../../core/gear-lesson.ts";
 import type { ClutchAttempt } from "../../core/clutch-lesson.ts";
 import type { JunctionAttempt } from "../../core/junction-lesson.ts";
 import type { YieldAttempt } from "../../core/yield-lesson.ts";
@@ -161,6 +162,7 @@ export type Report = {
   rain?: RainAttempt;
   tunnel?: import("../../core/tunnel-lesson.ts").TunnelAttempt;
   reverseBay?: import("../../core/reverse-bay.ts").BayAttempt;
+  gears?: GearAttempt;
   bite?: ClutchAttempt;
   steering?: WindAttempt;
   parking?: ParkingAttempt;

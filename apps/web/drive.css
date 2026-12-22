@@ -360,3 +360,32 @@
   background: white;
   box-shadow: 0 0 0 1px #121c28;
 }
+#keys.gears .travel {
+  background: repeating-linear-gradient(
+    90deg,
+    #abbbc5 0 1px,
+    #647887 1px 12.5%
+  );
+}
+#keys.gears #targetRPM {
+  width: 12px;
+  height: 11px;
+  border-radius: 3px;
+  background: #ffcb39;
+  transform: translateX(-6px);
+}
+#keys.gears #shaftRPM {
+  height: 19px;
+}
+@media (min-width: 650px) and (pointer: coarse),
+  (min-width: 650px) and (max-width: 760px) {
+  #keys.gears:not([hidden]) {
+    display: block;
+    bottom: 124px;
+    padding: 7px 10px;
+    font-size: 0.73rem;
+  }
+  #keys.gears .travel {
+    margin: 8px 2px;
+  }
+}

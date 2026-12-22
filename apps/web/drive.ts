@@ -11,6 +11,7 @@ import {
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
 import { fixtures, nearPad, padPavement, slot } from "../../core/forecourt.ts";
+import { GearLesson, gearSite } from "../../core/gear-lesson.ts";
 import { clutchSite, ClutchLesson } from "../../core/clutch-lesson.ts";
 import { digitalClutch } from "../../core/clutch.ts";
 import { timeLabel } from "../../core/daylight.ts";
@@ -75,6 +76,7 @@ import {
   restoreVehicle,
   vehicle,
   cars,
+  gearRPM,
   shift as shiftGear,
   step,
   type Input,
@@ -174,6 +176,7 @@ export async function drive(
     demo =
       type === "tunnelDemo" ||
       type === "bayDemo" ||
+      type === "gearDemo" ||
       type === "clutchDemo" ||
       type === "windDemo" ||
       type === "rainDemo" ||
@@ -298,6 +301,19 @@ export async function drive(
     avenue && avenue.edge === start.edge && Math.abs(start.t - avenue.t) < 0.001
       ? new RainLesson()
       : undefined;
+  const road =
+    !incident && s.mode === 2 && s.lesson === 6 && !spec.auto && !s.assist
+      ? gearSite(net)
+      : undefined;
+  const gears =
+    road && start.edge === road.edge && Math.abs(start.t - road.t) < 0.001
+      ? new GearLesson()
+      : undefined;
+  if (gears) {
+    $("keys").classList.add("bite", "gears");
+    $("keys").innerHTML =
+      '<div><b id="stroke"></b><span id="sliding"></span></div><div class="travel"><i id="targetRPM"></i><i id="shaftRPM"></i></div><div><span id="load"></span><span id="loss"></span></div>';
+  }
   const practice =
     !incident && s.mode === 2 && s.lesson === 4 && !spec.auto && !s.assist
       ? clutchSite(net)
@@ -325,7 +341,9 @@ export async function drive(
       : undefined;
   const traffic = new Traffic(
     net,
-    tunnel || back || transit || rain || steering || bite ? 0 : s.density,
+    tunnel || back || transit || rain || steering || bite || gears
+      ? 0
+      : s.density,
     s.seed,
   );
   if (rain) traffic.cycles.lesson = rain;
@@ -411,6 +429,7 @@ export async function drive(
       : undefined;
   if (tunnel) report.tunnel = tunnel.attempt;
   if (back) report.reverseBay = back.attempt;
+  if (gears) report.gears = gears.attempt;
   if (bite) report.bite = bite.attempt;
   if (steering) report.steering = steering.attempt;
   if (rain) report.rain = rain.attempt;
@@ -465,6 +484,7 @@ export async function drive(
   if (demo || review) $("touch").hidden = true;
   else if (
     report.tunnel ||
+    report.gears ||
     report.bite ||
     report.steering ||
     report.rain ||
@@ -491,7 +511,7 @@ export async function drive(
       '<button data-touch="reverse">R</button>' +
       '<button data-touch="hand">F. mano</button>' +
       '<button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button>';
-    if (bite)
+    if (bite || gears)
       pad.innerHTML =
         '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button><button data-touch="down">−</button>';
     if (shift)
@@ -567,6 +587,7 @@ export async function drive(
     car: {
       ...c,
       clutch: { ...c.clutch },
+      shaft: { ...c.shaft },
       tyres: c.tyres.map((t) => ({ ...t })),
     },
     signalOffset: view.world.signalOffset || undefined,
@@ -646,7 +667,11 @@ export async function drive(
               Math.round(c.clutch.lining) +
               " °C · " +
               (c.clutch.joules / 1000).toFixed(1) +
-              " kJ"
+              " kJ · Eje primario " +
+              Math.round(c.shaft.rpm) +
+              " rpm · Sincronizador " +
+              Math.round(c.shaft.joules) +
+              " J"
             : "");
       window.speechSynthesis?.cancel();
     } else engine.ctx?.resume();
@@ -660,7 +685,11 @@ export async function drive(
   function change(n: number) {
     const prev = c.gear;
     if (!shiftGear(c, n, u.clutch, s.assist))
-      warn("Pisa el embrague o detén el coche para cambiar");
+      warn(
+        !spec.auto && !s.assist && n > 0 && gearRPM(c, n) > 6600
+          ? "Reduce la velocidad · superarías las 6600 rpm"
+          : "Pisa el embrague o detén el coche para cambiar",
+      );
     else if (prev !== c.gear) report.shifts++;
   }
   function button(code: string) {
@@ -1048,6 +1077,7 @@ export async function drive(
       lights = t > 0.68;
       tunnel.drive(c, u, t);
     } else if (type === "bayDemo" && back) back.drive(c, u, t);
+    else if (type === "gearDemo" && gears) gears.drive(c, u, t);
     else if (type === "clutchDemo" && bite) bite.drive(c, u, t);
     else if (type === "windDemo" && steering) steering.drive(c, u, t);
     else if (type === "rainDemo" && rain) {
@@ -1237,6 +1267,10 @@ export async function drive(
       back.check(c, u, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = back.prompt(c, u);
     }
+    if (gears) {
+      gears.check(c, u, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = gears.prompt(c, u);
+    }
     if (bite) {
       bite.check(c, u, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = bite.prompt(c, u);
@@ -1288,31 +1322,34 @@ export async function drive(
           ? 35
           : back
             ? 14
-            : bite
-              ? 13
-              : steering
-                ? 26
-                : signals
-                  ? 36
-                  : shift
-                    ? 29
-                    : rain
-                      ? 33
-                      : transit
-                        ? 38
-                        : braking
-                          ? 18
-                          : ring instanceof JunctionLesson
-                            ? 37
-                            : ring
-                              ? 31
-                              : hill
-                                ? 11
-                                : report.crossing
-                                  ? 27
-                                  : 16) ||
+            : gears
+              ? 19
+              : bite
+                ? 13
+                : steering
+                  ? 26
+                  : signals
+                    ? 36
+                    : shift
+                      ? 29
+                      : rain
+                        ? 33
+                        : transit
+                          ? 38
+                          : braking
+                            ? 18
+                            : ring instanceof JunctionLesson
+                              ? 37
+                              : ring
+                                ? 31
+                                : hill
+                                  ? 11
+                                  : report.crossing
+                                    ? 27
+                                    : 16) ||
         (!tunnel &&
           !back &&
+          !gears &&
           !bite &&
           !steering &&
           !signals &&
@@ -1396,7 +1433,9 @@ export async function drive(
         return;
       }
       c =
-        current.car.pressure === undefined || !current.car.clutch
+        current.car.pressure === undefined ||
+        !current.car.clutch ||
+        !current.car.shaft
           ? restoreVehicle(current.car)
           : current.car;
       actors = current.actors;
@@ -1561,10 +1600,28 @@ export async function drive(
       .join(" · ");
     $("keys").hidden =
       review ||
-      (!bite &&
+      (!gears &&
+        !bite &&
         !demo &&
         (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1))));
-    if (bite) {
+    if (gears) {
+      const shaft = c.shaft;
+      $("stroke").textContent = "Eje " + Math.round(shaft.rpm) + " rpm";
+      $("sliding").textContent = shaft.active
+        ? "Sincronizando"
+        : c.gear
+          ? "Objetivo " + Math.round(shaft.target)
+          : "Punto muerto";
+      $("shaftRPM").style.left = clamp(shaft.rpm / 40, 0, 100) + "%";
+      $("targetRPM").style.left = clamp(shaft.target / 40, 0, 100) + "%";
+      $("load").textContent =
+        "Gas " +
+        Math.round(100 * u.gas) +
+        " % · Freno " +
+        Math.round(100 * u.brake) +
+        " %";
+      $("loss").textContent = "Embrague " + Math.round(100 * u.clutch) + " %";
+    } else if (bite) {
       $("stroke").textContent = "Pedal " + Math.round(u.clutch * 100) + " %";
       $("position").style.left = 100 * u.clutch + "%";
       $("sliding").textContent =

@@ -1,3 +1,4 @@
+import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
 import {
   tunnelSite,
   success as tunnelSuccess,
@@ -412,6 +413,19 @@ async function setLesson(i: number, local = false) {
         btn("bayPractice", "Preparar marcha atrás") +
         btn("bayDemo", "Ver demostración en 3D", "secondary") +
         btn("bayLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
+  if (i === 6 && !local && gearSite(net)) {
+    show(
+      "De primera a segunda y vuelta",
+      "<p>Hoya del Enamorado · Compacto manual junto al parque Juan Pablo II.</p><p>Pisa el embrague, engrana primera y suéltalo con suavidad. Avanza 3 m con el pedal suelto. Acelera hasta 20 km/h. Suelta el gas, pisa a fondo el embrague y selecciona segunda entre 18 y 31 km/h.</p>" +
+        "<p>Suelta el embrague y acelera hasta 25 km/h. Mantén al menos 23 km/h durante 4 m. Levanta el pie y frena con toques suaves. Reduce a primera entre 10 y 20 km/h y recorre 3 m con el pedal suelto.</p>" +
+        "<p>Teclas iniciales · Mayús izquierda para el embrague, E para subir, Q para reducir, W y S para acelerar y frenar. La barra compara el eje primario con el régimen de la marcha elegida.</p>" +
+        "<p>Ejercicio de 140 m en seco, sin tráfico y con un máximo de 36 km/h. Los umbrales son orientativos.</p>" +
+        btn("gearPractice", "Preparar cambio manual") +
+        btn("gearDemo", "Ver demostración en 3D", "secondary") +
+        btn("gearLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
     return;
   }
@@ -1070,6 +1084,27 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "gearLocal":
+      return setLesson(6, true);
+    case "gearPractice":
+    case "gearDemo": {
+      const site = gearSite(net);
+      if (!site) return setLesson(6, true);
+      dlg.close();
+      if (k === "gearDemo") {
+        await start(-1, k);
+        return setLesson(6);
+      }
+      choosingGoal = false;
+      s.lesson = 6;
+      s.mode = 2;
+      s.car = 1;
+      s.assist = false;
+      s.wind = 0;
+      s.weather = 0;
+      select(site.edge, site.t);
+      break;
+    }
     case "clutchLocal":
       return setLesson(4, true);
     case "clutchPractice":
@@ -1647,6 +1682,28 @@ function summary(r: Report) {
           Math.round(r.reverseBay.rear * 100) +
           " cm"
         : "") +
+      (r.gears
+        ? "</p><p>Hoya del Enamorado · " +
+          (r.gears.done
+            ? gearSuccess
+            : esc(r.gears.error || "Objetivo pendiente")) +
+          "</p><p>Subida a segunda " +
+          (r.gears.up ? num(r.gears.up) + " km/h" : "pendiente") +
+          " · Reducción a primera " +
+          (r.gears.down ? num(r.gears.down) + " km/h" : "pendiente") +
+          "</p><p>Tramo recorrido " +
+          num(r.gears.distance) +
+          " m · Máxima " +
+          num(r.gears.maxSpeed) +
+          " km/h · En segunda a partir de 23 km/h " +
+          num(r.gears.cruise) +
+          " m" +
+          "</p><p>Sincronizador · " +
+          Math.round(r.gears.seconds * 1000) +
+          " ms · Calor estimado " +
+          Math.round(r.gears.joules) +
+          " J"
+        : "") +
       (r.bite
         ? "</p><p>Hoya del Enamorado · " +
           (r.bite.done
@@ -1945,6 +2002,8 @@ async function start(event = -1, type = "") {
   if (type === "tunnelDemo" && !tunnel) return;
   const back = type === "bayDemo" ? reverseSite(net) : undefined;
   if (type === "bayDemo" && !back) return;
+  const gears = type === "gearDemo" ? gearSite(net) : undefined;
+  if (type === "gearDemo" && !gears) return;
   const bite = type === "clutchDemo" ? clutchSite(net) : undefined;
   if (type === "clutchDemo" && !bite) return;
   const steering = type === "windDemo" ? windSite(net) : undefined;
@@ -1977,6 +2036,7 @@ async function start(event = -1, type = "") {
   const demo =
     !!tunnel ||
     !!back ||
+    !!gears ||
     !!bite ||
     !!steering ||
     !!arena ||
@@ -2010,33 +2070,35 @@ async function start(event = -1, type = "") {
                 ? 20
                 : back
                   ? 16
-                  : bite
-                    ? 4
-                    : steering
-                      ? 5
-                      : signals
-                        ? night
-                          ? 22
-                          : 11
-                        : shift
-                          ? 14
-                          : arena
-                            ? 23
-                            : transit
-                              ? 9
-                              : braking
-                                ? 7
-                                : ring
-                                  ? type === "junctionDemo"
-                                    ? 10
-                                    : type === "yieldDemo"
-                                      ? 12
-                                      : 13
-                                  : cross
-                                    ? 9
-                                    : bay
-                                      ? 15
-                                      : 17,
+                  : gears
+                    ? 6
+                    : bite
+                      ? 4
+                      : steering
+                        ? 5
+                        : signals
+                          ? night
+                            ? 22
+                            : 11
+                          : shift
+                            ? 14
+                            : arena
+                              ? 23
+                              : transit
+                                ? 9
+                                : braking
+                                  ? 7
+                                  : ring
+                                    ? type === "junctionDemo"
+                                      ? 10
+                                      : type === "yieldDemo"
+                                        ? 12
+                                        : 13
+                                    : cross
+                                      ? 9
+                                      : bay
+                                        ? 15
+                                        : 17,
               car: bay
                 ? s.car
                 : tunnel ||
@@ -2065,6 +2127,7 @@ async function start(event = -1, type = "") {
       ),
       tunnel ??
         back ??
+        gears ??
         bite ??
         steering ??
         arena ??

@@ -14,6 +14,14 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
+En **Punto de partida → Hoya del Enamorado · Frente al IES Los Tarahales**, avanza hacia el paso de peatones del parque Juan Pablo II. A la izquierda quedan [las tres casas con tejado de teja, el pabellón y el instituto](docs/palmas.md#hoya-del-enamorado-frente-al-ies-los-tarahales).
+
+![Las casas, el pabellón y la pista del instituto vistos desde el parque en el simulador](docs/media/tarahales.jpg)
+
+En la web, **Academia → 7. Marchas** ofrece una demostración y una [práctica de subida a segunda y reducción a primera](docs/uso.md#cambio-manual-en-hoya). La barra inferior permite seguir la sincronización de la caja. El informe guarda las velocidades de cambio y la energía disipada.
+
+![El eje primario se aproxima a la velocidad de segunda en el compacto manual](docs/media/marchas-hoya.jpg)
+
 En la web, abre **Academia → 21. Túneles** para [practicar las luces y la distancia en la GC-23](docs/uso.md#túneles-de-la-gc-23). Un turismo reduce la velocidad bajo la glorieta de Escaleritas. Pulsa **C** para observarlo desde el asiento del conductor.
 
 ![Luces y distancia desde la cabina en el paso inferior de Escaleritas](docs/media/gc23-cabina.jpg)
@@ -74,7 +82,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay dieciséis demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay diecisiete demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

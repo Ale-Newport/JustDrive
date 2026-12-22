@@ -1,3 +1,4 @@
+import { ContactShade } from "./contact-shade.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { busBody, type Coach } from "../../core/transit.ts";
@@ -130,7 +131,8 @@ export class Guagua {
   brake = enamel(0xa21812);
   front = enamel(0xe4f3fc);
   blink = [enamel(0xa75810), enamel(0xa75810)];
-  constructor(direction: number, shadow: T.Mesh) {
+  private readonly shade = new ContactShade(busBody);
+  constructor(direction: number) {
     const { line, destination } = lineDisplay(direction);
     const g = this.body,
       paint = enamel(0xf6b619, 0.35, 0.28),
@@ -371,9 +373,7 @@ export class Guagua {
       }
       panel(trim, 1.174, 2.643, center, 0.112, 0.329, w * 2);
     }
-    const shade = shadow.clone();
-    shade.scale.set(1.295, 2.31, 1);
-    this.model.add(shade, g, this.boarding.mesh);
+    this.model.add(this.shade, g, this.boarding.mesh);
     const template = tyre();
     for (let i = 0; i < 4; i++) {
       const w = i ? template.clone() : template;
@@ -402,6 +402,7 @@ export class Guagua {
       Math.atan(bank),
       "YXZ",
     );
+    this.shade.project(net, a, a.edge);
     this.body.rotation.set(a.pitch, 0, a.roll - 0.051 * a.kneel);
     this.body.position.y = -0.068 * a.kneel;
     this.wheels.forEach((w, i) => {
