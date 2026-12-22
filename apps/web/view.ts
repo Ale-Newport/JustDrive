@@ -46,6 +46,28 @@ export class View {
   actors: T.Group[] = [];
   s: Settings;
   light = new T.DirectionalLight();
+  private sunRight = new T.Vector3();
+  private sunUp = new T.Vector3();
+  private alignSun(x: number, y: number, z: number, dx: number, dz: number) {
+    const shadow = this.light.shadow,
+      camera = shadow.camera;
+    const half = this.s.quality === 2 ? 52 : 39,
+      step = (2 * half) / shadow.mapSize.x;
+    // The renderer moves the world under a camera near zero. Quantize the
+    // shadow centre in absolute light space so leaf shadows stay attached.
+    const centre = (axis: T.Vector3) => {
+      const position = x * axis.x + y * axis.y + z * axis.z;
+      const ahead = (axis.x * dx + axis.z * dz) * half * 0.34;
+      return Math.round((position + ahead) / step) * step - position;
+    };
+    const u = centre(this.sunRight),
+      v = centre(this.sunUp);
+    camera.left = u - half;
+    camera.right = u + half;
+    camera.bottom = v - half;
+    camera.top = v + half;
+    camera.updateProjectionMatrix();
+  }
   parkingCamera = false;
   horizon?: Horizon;
   lighting?: Lighting;
@@ -186,23 +208,25 @@ export class View {
         55,
     );
     sun.color.setHex(0xffedd3);
-    sun.intensity = dayLight * (s.weather === 0 ? 1.84 : 0.72);
+    sun.intensity =
+      dayLight * (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(s.quality === 2 ? 3072 : 2048);
-    Object.assign(sun.shadow.camera, {
-      left: -36,
-      right: 36,
-      top: 36,
-      bottom: -36,
-      near: 0.1,
-      far: 130,
-    });
+    this.sunRight.crossVectors(sun.up, sun.position).normalize();
+    this.sunUp.crossVectors(sun.position, this.sunRight).normalize();
+    sun.shadow.camera.near = 0.1;
+    sun.shadow.camera.far = 140;
+    sun.shadow.radius = 1.35;
     sun.shadow.normalBias = 0.034;
     sun.shadow.bias = -0.00036;
     this.scene.add(
       sun,
       sun.target,
-      new T.HemisphereLight(0xe4efff, 0x9c8a78, 0.25 + dayLight * 1.25),
+      new T.HemisphereLight(
+        0xe4efff,
+        0x9c8a78,
+        0.22 + dayLight * (s.weather === 0 ? 1.06 : 1.23),
+      ),
       this.lamp,
       this.lamp.target,
     );
@@ -690,6 +714,7 @@ export class View {
       });
     }
     root.position.set(-x, -h, -z);
+    if (s.quality > 0) this.alignSun(x, h, z, dx, dz);
     this.horizon?.update(car);
     const { grade, bank } = world.net.contactPlane(
       car,
@@ -712,8 +737,12 @@ export class View {
     const spec = cars[car.index],
       center = bodyCenter(car, spec);
     place(model, center, this.edge);
-    model.rotation.x = Math.atan(grade) - car.pitch;
-    model.rotation.z = Math.atan(bank) + car.roll;
+    const rise = car.bodyRise ?? 0,
+      nose = car.bodyPitch ?? 0,
+      lean = car.bodyRoll ?? 0;
+    model.position.y += rise;
+    model.rotation.x = Math.atan(grade + nose) - car.pitch;
+    model.rotation.z = Math.atan(bank + lean) + car.roll;
     const offsets = car.tyres?.map((_, j) => {
       const u = (j < 2 ? 0.5 : -0.5) * spec.base,
         v = (j % 2 ? 0.5 : -0.5) * spec.track;
@@ -744,7 +773,21 @@ export class View {
         this.actors.push(g);
         root.add(g);
       }
-      place(this.actors[i], p);
+      const actor = this.actors[i];
+      place(actor, p);
+      const edge = p.edge ?? 0;
+      if (world.net.devices.edges.has(Math.abs(edge))) {
+        const base = cars[trafficModel(i)].base;
+        const at = (d: number) =>
+          world.net.liftAt(
+            { x: p.x + d * Math.cos(p.yaw), z: p.z + d * Math.sin(p.yaw) },
+            edge,
+          );
+        const front = at(base / 2),
+          rear = at(-base / 2);
+        actor.position.y += (front + rear) / 2;
+        actor.rotation.x += Math.atan((front - rear) / base);
+      }
       if (s.quality > 0) trafficWheels(this.actors[i], trafficModel(i), p);
       animateCar(
         this.actors[i],
@@ -768,6 +811,9 @@ export class View {
         this.parked.set(i, g);
         root.add(g);
         place(g, p);
+        const alignment = world.net.contactPlane(p, 0, cars[p.index]);
+        g.rotation.x = Math.atan(alignment.grade);
+        g.rotation.z = Math.atan(alignment.bank);
       }
       g.visible = true;
     });
@@ -825,6 +871,9 @@ export class View {
     cam.position.set(
       cx,
       (tunnel ? Math.min(3.9, y) : y) +
+        (mode === 0 || mode === 7
+          ? rise * 0.36
+          : rise + offset * nose + lateral * lean) +
         (world.net.decks.has(Math.abs(this.edge))
           ? grade * offset
           : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
@@ -833,7 +882,9 @@ export class View {
     cam.lookAt(
       cx + Math.cos(rot),
       cam.position.y +
-        (mode === 6 ? -grade : grade) +
+        (mode === 6
+          ? -grade - nose
+          : grade + (mode === 0 || mode === 7 ? 0 : nose)) +
         this.tilt -
         (inside ? car.pitch * 0.7 : 0) -
         (mode === 0
@@ -845,7 +896,7 @@ export class View {
               : 0.035),
       cz + Math.sin(rot),
     );
-    if (inside) cam.rotateZ(0.78 * (Math.atan(bank) + car.roll));
+    if (inside) cam.rotateZ(0.78 * (Math.atan(bank + lean) + car.roll));
     this.sky.material.uniforms.clockTime.value = t;
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
@@ -853,7 +904,7 @@ export class View {
     this.lamp.intensity = this.high ? 290 : this.fogLights ? 171 : 125;
     this.lamp.angle = this.high ? 0.37 : this.fogLights ? 0.84 : 0.58;
     this.lamp.distance = this.high ? 128 : this.fogLights ? 41 : 65;
-    this.lamp.position.set(2 * dx, 0.72, 2 * dz);
+    this.lamp.position.set(2 * dx, 0.72 + rise + 2 * nose, 2 * dz);
     this.lamp.target.position.set(dx * 14, grade * 14, dz * 14);
     if (this.rain) {
       this.rain.visible = !tunnel;
@@ -876,13 +927,20 @@ export class View {
       car.v,
       tunnel,
     );
+    if (world.ponds) {
+      world.ponds.light.value = Math.max(
+        0.035,
+        this.scene.environmentIntensity * 3,
+      );
+      world.ponds.reflect(renderer, this.scene, root, cam, t);
+    }
     world.reflection?.render(renderer, this.scene, root, cam, t, dx, dz, grade);
     if (inside) {
-      this.rear.position.set(-dx * 1.93, 1.18, -dz * 1.93);
+      this.rear.position.set(-dx * 1.93, 1.18 + rise - 1.93 * nose, -dz * 1.93);
       const center = yaw + ((s.mirrorCenter || 0) * Math.PI) / 180;
       this.rear.lookAt(
         -Math.cos(center) * 10,
-        1 - grade * 10,
+        1 + rise - (grade + nose) * 10,
         -Math.sin(center) * 10,
       );
       if (t - this.lastMirror > (s.quality === 0 ? 0.125 : 0.06)) {
@@ -892,16 +950,16 @@ export class View {
         for (const d of [-1, 1]) {
           this.sideCamera.position.set(
             dx * 0.38 - dz * d,
-            1.08,
+            1.08 + rise + 0.38 * nose + d * lean,
             dz * 0.38 + dx * d,
           );
           const side =
             yaw - (d * ((d < 0 ? s.mirrorL : s.mirrorR) ?? 11) * Math.PI) / 180;
           this.sideCamera.lookAt(
             this.sideCamera.position.x - Math.cos(side) * 10,
-            1.08 +
+            this.sideCamera.position.y +
               Math.tan(((s.mirrorPitch ?? -4) * Math.PI) / 180) * 10 -
-              grade * 10,
+              (grade + nose) * 10,
             this.sideCamera.position.z - Math.sin(side) * 10,
           );
           renderer.setRenderTarget(this.sideMirrors[d > 0 ? 1 : 0]);

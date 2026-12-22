@@ -1022,3 +1022,295 @@ test("cuatro accesos simultáneos a Lomo San Lázaro no bloquean la incorporaci�
       );
   }
 });
+
+test("Reductores sobre un par de brazos de OSM, sin extrapolar a cruces o estructuras", async () => {
+  const { default: raw } = await import("../core/calming.json", {
+    with: { type: "json" },
+  });
+  const { lift, devicePatch } = await import("../core/calming.ts");
+  const { offset } = await import("../core/parking.ts");
+  assert.equal(raw.length, 158);
+  const counts: Record<string, number> = {};
+  for (const d of net.devices.nodes.values()) {
+    const source = raw.find((p) => p.id === d.id)!;
+    assert.ok(source);
+    counts[d.kind] = (counts[d.kind] ?? 0) + 1;
+    const arms = [...net.near(d.x, d.z, 4)].filter((i) =>
+      net.devices.edges.get(i)?.includes(d),
+    );
+    assert.equal(arms.length, 2);
+    assert.ok(arms.includes(d.owner));
+    for (const i of arms) {
+      const w = net.way(i);
+      assert.ok(source.ways.includes(w[0]));
+      assert.ok(net.from(i) === d.node || net.to(i) === d.node);
+      assert.equal(w[8], 0);
+      assert.equal(net.liftAt(d, i), lift(d, 0));
+      assert.equal(net.liftAt(offset(d, 0, d.halfWidth + 0.01), -i), 0);
+    }
+    for (let j = 0; j <= 32; j++) {
+      const x = (d.half * j) / 32,
+        h = lift(d, x);
+      assert.equal(lift(d, -x), h);
+      assert.ok(h >= 0 && h <= 0.1);
+    }
+    assert.equal(lift(d, d.half), 0);
+    for (const v of d.stripes) {
+      const point = offset(d, 0, v);
+      assert.equal(
+        devicePatch([d], point, d.yaw, { material: "asphalt", height: 0 })
+          .material,
+        "paint",
+      );
+    }
+  }
+  assert.deepEqual(counts, { hump: 26, bump: 35, table: 71, rumble_strip: 10 });
+  assert.equal(net.devices.edges.get(20933)![0].id, 370353877);
+  assert.equal(net.devices.edges.get(20933)![0].stripes.length, 11);
+  assert.equal(net.devices.edges.get(20934)![0].stripes.length, 9);
+  assert.equal(net.devices.edges.get(80015)![0].id, 761330734);
+});
+
+test("Manuel de Falla, paso en ambos sentidos y suspensión a 120 Hz en toda la flota", async () => {
+  const { offset, local } = await import("../core/parking.ts");
+  const d = net.devices.edges.get(20933)![0];
+  const traverse = (index: number, v: number, wet: boolean, skew = 0) => {
+    const car = vehicle(index, offset(d, -7 * Math.sign(v), 1.56)),
+      spec = cars[index];
+    car.v = v;
+    car.on = false;
+    car.gear = 0;
+    car.yaw += skew;
+    const first = [-1, -1, -1, -1];
+    let load = 0,
+      peak = 0,
+      roll = 0,
+      impact = 0,
+      painted = 0;
+    for (let k = 0; k < 720; k++) {
+      const along = local(car, d).along;
+      const plane = net.contactPlane(car, along < 0 ? 64211 : 20933, spec);
+      // Isolate the device on level ground from the street's 3D grade.
+      advance(car, input, { ...plane, grade: 0, bank: 0, twist: 0 }, wet);
+      peak = Math.max(peak, car.bodyRise);
+      roll = Math.max(roll, Math.abs(car.bodyRoll));
+      load = Math.max(
+        load,
+        car.tyres.reduce((a, t) => a + t.load, 0) / spec.mass / 9.81,
+      );
+      for (const [j, w] of car.tyres.entries()) {
+        assert.ok(w.load >= 0 && Number.isFinite(w.load));
+        assert.ok(Math.hypot(w.force, w.lateral) <= w.grip * w.load + 1e-5);
+        if (first[j] < 0 && w.roadRise > 0) first[j] = k;
+        if (w.grip === (wet ? 0.44 : 0.86)) painted++;
+        impact = Math.max(impact, Math.abs(w.vertical));
+      }
+    }
+    assert.ok(first.every((k) => k >= 0));
+    assert.equal(first[0] < first[2], v > 0);
+    assert.ok(Math.abs((first[2] - first[0]) * step * v - spec.base) < 0.24);
+    assert.ok(peak > 0.095 && peak < 0.15 && load > 1.08 && load < 2.1);
+    assert.ok(
+      Math.abs(car.bodyRise) < 0.0008 && Math.abs(car.bodyPitch) < 0.0008,
+    );
+    assert.ok(
+      Math.abs(car.v) < Math.abs(v) && Math.sign(car.v) === Math.sign(v),
+    );
+    assert.ok(painted);
+    return { roll, load, impact, peak, first };
+  };
+  for (let i = 0; i < cars.length; i++)
+    for (const wet of [false, true])
+      for (const v of [7, -7]) traverse(i, v, wet);
+  const slow = traverse(0, 5, false),
+    fast = traverse(0, 14, false);
+  const diagonal = traverse(0, 7, true, 0.145);
+  assert.notEqual(diagonal.first[0], diagonal.first[1]);
+  assert.ok(diagonal.roll > 0.003);
+  assert.ok(fast.impact > slow.impact * 1.6 && fast.load > slow.load);
+  assert.deepEqual(fast, traverse(0, 14, false));
+  console.log({ slow, fast, diagonal });
+});
+
+test("Una salida detenida sobre el tablero carece de impulso artificial y la IA modera la marcha", async () => {
+  const { passageSpeed } = await import("../core/calming.ts");
+  const d = net.devices.edges.get(20933)![0];
+  const c = vehicle(0, d),
+    s = cars[0];
+  for (let i = 0; i < 240; i++)
+    advance(c, { ...input, brake: 1 }, net.contactPlane(c, 20933, s));
+  assert.ok(c.v === 0 && c.bodyRise === 0.1 && Math.abs(c.bodyPitch) < 1e-8);
+  assert.ok(c.tyres.every((w) => w.thump === 0 && w.vertical === 0));
+  const away = net.point(20021);
+  const sim = new Traffic(net, 0, 1032);
+  const actor = {
+    ...net.point(64211, 0.03, true),
+    edge: 64211,
+    next: 20933,
+    indicator: 0,
+    braking: false,
+    t: 0.03,
+    v: 8.2,
+    wait: 0,
+    target: 1,
+    done: false,
+  };
+  sim.agents.push(actor);
+  let speed = 0,
+    braked = false;
+  for (let j = 0; j < 390; j++) {
+    sim.tick(1 / 30, j / 30, away);
+    if (actor.braking) braked = true;
+    if (actor.edge === 20933) {
+      speed = actor.v;
+      break;
+    }
+  }
+  assert.ok(braked && speed > 3 && speed <= 4.41);
+  assert.equal(passageSpeed(net, -20933, -64211, 3), 4.4);
+  assert.equal(passageSpeed(net, 20933, 20934, net.len(20933) - 2), 4.4);
+});
+
+test("Los aparcamientos simulados de Falla quedan fuera de carriles y pasos", async () => {
+  const { kerbParking, raisedRoad } = await import("../apps/web/calming.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  const { approach } = await import("../core/venues.ts");
+  const { local } = await import("../core/parking.ts");
+  const { vehicleContact } = await import("../core/contact.ts");
+  const carsAtSide = kerbParking(net);
+  assert.equal(approach(net, "Paso elevado de Manuel de Falla")?.edge, 64211);
+  assert.ok(carsAtSide.length > 24);
+  for (const [j, p] of carsAtSide.entries()) {
+    const n = net.nearest(p, 8);
+    assert.ok(n.d - cars[p.index].width / 2 > width(net.way(n.edge)) * 0.5);
+    for (const d of net.devices.edges.get(Math.abs(n.edge)) ?? [])
+      assert.ok(
+        Math.abs(local(p, d).along) - cars[p.index].length / 2 > d.half,
+      );
+    const c = vehicle(p.index, p);
+    for (const q of carsAtSide.slice(j + 1))
+      assert.ok(!vehicleContact(c, q, cars[q.index]));
+  }
+  for (const d of net.devices.nodes.values()) {
+    const b = new Batch();
+    raisedRoad(b, net, d, 0x47494c);
+    assert.ok(b.xyz.every(Number.isFinite) && b.xyz.length > 180);
+  }
+});
+
+test("Los estanques siguen ambos contornos, con una sola representación de cada edificio", async () => {
+  const { Batch } = await import("../apps/web/world.ts");
+  const { Ponds, gardenBuilding } = await import("../apps/web/ponds.ts");
+  const { dispose } = await import("../apps/web/car.ts");
+  const { hoyaAxis } = await import("../core/parking.ts");
+  const { approach } = await import("../core/venues.ts");
+  const { default: plan } = await import("../core/parque.json", {
+    with: { type: "json" },
+  });
+  assert.equal(approach(net, "Estanque de Juan Pablo II")?.edge, 20015);
+  const ids = new Set<number>();
+  for (const key of ["45_10", "45_11"]) {
+    const rows: number[][] = JSON.parse(
+      new TextDecoder().decode(binary("tiles/" + key)),
+    );
+    for (const row of rows) {
+      const id = gardenBuilding(row);
+      if (id) ids.add(id);
+    }
+  }
+  assert.deepEqual(
+    ids,
+    new Set([
+      plan.hutA.id,
+      plan.hutB.id,
+      plan.cafe.id,
+      plan.east.id,
+      plan.west.id,
+    ]),
+  );
+  for (const quality of [0, 2]) {
+    const b = new Batch(),
+      p = new Ponds(b, net, hoyaAxis(net)!.origin, quality);
+    assert.ok(b.xyz.every(Number.isFinite));
+    assert.ok(p.level > 162.9 && p.level < 163.6);
+    assert.equal(!!p.reflection, !!quality);
+    for (const [j, key] of [plan.lake, plan.pond].entries()) {
+      const mesh = p.root.children[j] as typeof p.water;
+      const xyz = mesh.geometry.getAttribute("position");
+      assert.equal(xyz.count, key.points.length);
+      assert.equal(mesh.geometry.index?.count, 3 * (xyz.count - 2));
+      for (let i = 0; i < xyz.count; i++) {
+        assert.equal(xyz.getY(i), xyz.getY(0));
+        assert.ok(mesh.geometry.getAttribute("normal").getY(i) > 0.99);
+      }
+    }
+    p.reflection?.target.dispose();
+    dispose(p.root);
+  }
+});
+
+test("Academia mide la frenada inicial, la parada y el paso completo en Manuel de Falla", async () => {
+  const { BrakingLesson, brakingSite } = await import("../core/braking.ts");
+  const site = brakingSite(net)!;
+  for (const wet of [false, true])
+    for (const mode of ["demo", "gas", "contacto", "fuerte"]) {
+      const c = vehicle(0, net.point(site.edge, site.t, true)),
+        u = { ...input };
+      const lesson = new BrakingLesson(site, c);
+      let i = site.edge;
+      for (let j = 1; j <= 18 * 120; j++) {
+        if (mode === "demo") lesson.drive(c, u, j * step);
+        else if (mode === "fuerte") {
+          if (lesson.attempt.margin < 7) u.brake = 1;
+          u.gas = Number(!u.brake);
+        } else u.gas = 1;
+        if (j % 12 === 1) i = net.nearest(c, 35, false, i).edge;
+        advance(c, u, net.contactPlane(c, i, cars[0]), wet);
+        lesson.check(c, u, mode === "contacto");
+      }
+      const a = lesson.attempt;
+      if (mode === "demo") {
+        assert.ok(
+          a.done && !a.error && a.duration >= 1 && a.stop! > 1 && a.stop! < 3,
+        );
+        assert.ok(
+          a.decel < 2.5 &&
+            a.crossing <= 17 &&
+            a.compression > 0.03 &&
+            a.compression < 0.04,
+        );
+        assert.equal(c.v, 0);
+      } else {
+        assert.ok(a.error && !a.done);
+        if (mode === "contacto") assert.match(a.error, /Contacto/);
+        if (mode === "gas") assert.match(a.error, /Sin parada/);
+        if (mode === "fuerte") assert.ok(a.decel > 4.5);
+      }
+    }
+});
+
+test("El reflejo del lago excluye el subsuelo y conserva la proyección en pantalla", async () => {
+  const T = await import("three");
+  const { clipBasin } = await import("../apps/web/weather.ts");
+  const eye = new T.PerspectiveCamera(66, 16 / 9, 0.15, 7500);
+  eye.position.set(1, -6, 9);
+  eye.lookAt(0, 2, -2);
+  eye.updateMatrixWorld();
+  const surface = new T.Vector3(0, 1, -1),
+    above = surface.clone().add(new T.Vector3(0, 2, 0));
+  const screen = above.clone().project(eye);
+  clipBasin(eye, 1);
+  const result = above.project(eye);
+  assert.ok(
+    Math.abs(result.x - screen.x) < 1e-8 &&
+      Math.abs(result.y - screen.y) < 1e-8,
+  );
+  assert.ok(result.z > -1 && result.z < 1);
+  assert.ok(surface.clone().project(eye).z >= -1);
+  assert.ok(
+    surface
+      .clone()
+      .add(new T.Vector3(0, -0.5, 0))
+      .project(eye).z < -1,
+  );
+});

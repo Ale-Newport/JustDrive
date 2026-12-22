@@ -135,6 +135,30 @@ function datePalm(
   }
 }
 
+function branch(b: Batch, a: V, d: V, r: number, tip: number) {
+  const axis = new T.Vector3(d[0] - a[0], d[1] - a[1], d[2] - a[2]).normalize();
+  const u = new T.Vector3(1, 0, 0).cross(axis).normalize();
+  const v = axis.clone().cross(u);
+  const at = (p: V, i: number, w: number): V => {
+    const angle = (i * 2 * Math.PI) / 5,
+      x = Math.cos(angle) * w,
+      z = Math.sin(angle) * w;
+    return [
+      p[0] + x * u.x + z * v.x,
+      p[1] + x * u.y + z * v.y,
+      p[2] + x * u.z + z * v.z,
+    ];
+  };
+  for (let i = 0; i < 5; i++)
+    b.quad(
+      at(a, i, r),
+      at(d, i, tip),
+      at(d, i + 1, tip),
+      at(a, i + 1, r),
+      0x594637,
+    );
+}
+
 export function streets(
   group: T.Group,
   b: Batch,
@@ -152,6 +176,8 @@ export function streets(
     colors: T.Color[] = [];
   const m = new T.Object3D();
   for (const [kind, id, ...coords] of features) {
+    if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
+      continue;
     if (kind === "football" && (id === plan.red.id || id === plan.turf.id))
       continue;
     const rand = rng(id),
@@ -185,25 +211,31 @@ export function streets(
         }
         continue;
       }
+      const lakeside = station > -362 && station < -15 && k < -12 && k > -80;
       const park = hoya && k < 0;
+      const mature = park || lakeside;
       if (
         hoya &&
         Math.abs(k) > 5.78 &&
         Math.abs(k) < 8 &&
-        z > 11311 &&
+        z > 10964 &&
         z < 11510 &&
         quality > 0
       )
         treeWell(b, net, x, z, park);
-      const radius = park
-        ? 4.12 + rand() * 1.13
-        : hoya
-          ? 3.29 + rand() * 0.86
-          : 1.55 + rand() * 2.2;
-      const h = radius * 0.89 + (hoya ? 4.05 : 2.6) + rand() * 1.5;
+      const radius = lakeside
+        ? 3.36 + rand() * 2.38
+        : park
+          ? 4.12 + rand() * 1.13
+          : hoya
+            ? 3.29 + rand() * 0.86
+            : 1.55 + rand() * 2.2;
+      const h = radius * 0.83 + (hoya || lakeside ? 4.05 : 2.6) + rand() * 1.5;
       const base: V = [x, y - 0.65, z],
         fork: V = [x + 0.14, y + h * 0.47, z - 0.1];
-      const w = park ? 0.265 : (hoya ? 0.169 : 0.125) + rand() * 0.076;
+      const w = mature
+        ? 0.24 + rand() * 0.07
+        : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       for (let j = 0; j < 6; j++) {
         const trunk = (i: number, pt: V, a: number): V => [
           pt[0] + Math.cos((i * Math.PI) / 3) * a,
@@ -218,7 +250,8 @@ export function streets(
           j % 2 ? 0x685945 : 0x594637,
         );
       }
-      const count = quality === 0 ? 4 : hoya ? 15 : 8;
+      const full = quality === 2 && (hoya || lakeside);
+      const count = quality === 0 ? 5 : full ? 24 : hoya || lakeside ? 16 : 9;
       const tint = new T.Color()
         .setHSL(
           (hoya ? 0.214 : 0.19) + rand() * 0.08,
@@ -229,26 +262,47 @@ export function streets(
         .multiplyScalar(hoya ? 1.32 : 1.69);
       for (let j = 0; j < count; j++) {
         const a = j * 2.399 + (id % 7),
-          spread = radius * (j < 3 ? 0.2 : 0.48 + rand() * 0.2);
+          spread = radius * (j < 3 ? 0.2 : 0.41 + rand() * 0.39);
         const top: V = [
           x + Math.cos(a) * spread,
-          y + h + (j < 3 ? 0.45 : rand() * 0.73 - 0.52) * radius,
+          y + h + (j < 3 ? 0.33 : rand() * 0.73 - 0.48) * radius,
           z + Math.sin(a) * spread,
         ];
         if (j >= 3 && j < (hoya ? 10 : 7)) {
-          if (hoya) {
+          if (hoya || lakeside) {
             const mid: V = [
               (top[0] + fork[0]) / 2,
               y + h * 0.68,
               (top[2] + fork[2]) / 2,
             ];
-            props.beam(fork, mid, w * 0.49, 0x584431);
-            props.beam(mid, top, w * 0.28, 0x584431);
+            if (full) {
+              mid[0] += 0.42 * Math.sin(a);
+              mid[2] -= 0.42 * Math.cos(a);
+              branch(props, fork, mid, w * 0.55, w * 0.32);
+              branch(props, mid, top, w * 0.32, 0.035);
+              const split: V = [
+                mid[0] + 1.2 * Math.sin(a),
+                top[1] + 0.3,
+                mid[2] - 1.2 * Math.cos(a),
+              ];
+              branch(props, mid, split, w * 0.21, 0.022);
+              branch(
+                props,
+                split,
+                [split[0] + 0.58, split[1] + 0.41, split[2] - 0.26],
+                0.03,
+                0.012,
+              );
+            } else {
+              props.beam(fork, mid, w * 0.49, 0x584431);
+              props.beam(mid, top, w * 0.28, 0x584431);
+            }
           } else props.beam(fork, top, w * 0.4, 0x584431);
         }
         m.position.set(...top);
         m.rotation.set((rand() - 0.5) * 1.62, a + 0.4, rand() * 3, "YXZ");
-        m.scale.set(1.83 * radius, 1.9 * radius, 1);
+        const size = full ? 1.28 + rand() * 0.58 : 1.88;
+        m.scale.set(size * radius, size * radius * (0.77 + rand() * 0.32), 1);
         m.updateMatrix();
         crowns.push(m.matrix.clone());
         colors.push(
@@ -322,6 +376,8 @@ export function streets(
       if (verts.length < 3) continue;
       for (const [a, d, c] of T.ShapeUtils.triangulateShape(points, []))
         b.tri(verts[a], verts[d], verts[c], colorsByUse[kind]);
+      if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
+        continue;
       if (kind === "football" || kind === "pitch") {
         for (let j = 0; j < verts.length; j++) {
           const a = verts[j],
@@ -396,8 +452,20 @@ export function streets(
     }
   }
   if (crowns.length) {
+    const geometry = new T.PlaneGeometry(
+      1,
+      1,
+      quality === 2 ? 3 : 1,
+      quality === 2 ? 3 : 1,
+    );
+    if (quality === 2) {
+      const p = geometry.getAttribute("position");
+      for (let j = 0; j < p.count; j++)
+        p.setZ(j, 0.115 - 0.47 * (p.getX(j) ** 2 + p.getY(j) ** 2));
+      geometry.computeVertexNormals();
+    }
     const canopy = new T.InstancedMesh(
-      new T.PlaneGeometry(),
+      geometry,
       new T.MeshLambertMaterial({
         map: texture,
         alphaTest: 0.42,

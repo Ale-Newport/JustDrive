@@ -40,7 +40,7 @@ El [extractor](../geo/lazaro.py) incluye la consulta y la huella SHA-256 de la o
 
 ![Salida de Hoya y plano del parque en la web](media/juan-pablo-ii.png)
 
-El plano utiliza el [contorno OSM del parque](https://www.openstreetmap.org/way/31508227), dos láminas de agua, trazados deportivos, plazas y otros recintos. La parte tridimensional más detallada corresponde al sector sur visible desde la calle. [Geometría derivada e identificadores originales](../core/parque.json) · [Extracción reproducible](../geo/parque.py).
+El plano utiliza el [contorno OSM del parque](https://www.openstreetmap.org/way/31508227), dos láminas de agua, trazados deportivos, plazas y otros recintos. Se modelan el área de las pistas, el entorno de la cafetería y el sector de los estanques. [Geometría derivada e identificadores originales](../core/parque.json) · [Extracción reproducible](../geo/parque.py).
 
 * La [plaza de las palmeras](https://www.openstreetmap.org/way/583836329), su [continuación](https://www.openstreetmap.org/way/583836330), la [plataforma superior](https://www.openstreetmap.org/way/583836317) y la [zona de ejercicio](https://www.openstreetmap.org/way/583836318) sirven de referencia para modelar terrazas, pavimento, arbolado y aparatos. La [adjudicación municipal de octubre de 2023](https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa/nota-de-prensa/El-Ayuntamiento-adjudica-las-obras-de-renovacion-y-mejoras-del-parque-Juan-Pablo-II-en-Siete-Palmas/) describe cambios previstos en alcorques y pavimento. El estado actual queda por confirmar.
 * Se conservaron las cuatro esquinas de cada una de las pistas [510315278](https://www.openstreetmap.org/way/510315278) y [510315277](https://www.openstreetmap.org/way/510315277). El modelo nivela los campos y genera cerramiento, porterías, redes y focos. El [Ayuntamiento documenta la intervención en tres pistas](https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa/nota-de-prensa/El-Ayuntamiento-invierte-cerca-de-100.000-euros-en-la-renovacion-de-las-canchas-deportivas-del-Parque-Juan-Pablo-II/). Se han detallado dos. El rojo y el verde siguen la apariencia en la ortofoto local. Los acabados, los apoyos y las cotas son estimaciones.
@@ -49,6 +49,35 @@ El plano utiliza el [contorno OSM del parque](https://www.openstreetmap.org/way/
 * El paso se muestra como ejercicio, sin semáforo asignado ni penalización. Se desconoce la regulación actual. La detección no cambia los nodos del grafo ni las cifras de controles importados. La acera occidental se prolonga frente a los dos accesos orientales y se rebaja junto al paso. La reacción del neumático al bordillo se limita a la recta, hasta un metro antes de las franjas.
 
 La escena omite árboles, palmeras, bancos y farolas cuando su punto cae dentro del ancho modelado de la vía más 15 cm de margen lateral. Se conservan las coordenadas originales para revisión. La anchura estimada puede ocultar mobiliario que sí existe, especialmente en calles de convivencia.
+
+### Estanques y cafetería
+
+El área norte usa los contornos de [la lámina mayor](https://www.openstreetmap.org/way/158811022) y [la superior](https://www.openstreetmap.org/way/583834049), con 118 y 22 vértices respectivamente. Se conservan las esquinas de las dos casitas, los dos edificios de aseos y la [cafetería](https://www.openstreetmap.org/way/583836320), junto a [su terraza](https://www.openstreetmap.org/way/583836321). El [índice de huellas](../apps/web/ponds.json) evita duplicar los edificios genéricos en las vistas de calle y de fondo. La pista de carrera se cierra siguiendo [su trazado](https://www.openstreetmap.org/way/583836328).
+
+La ortofoto del SCNE se consultó en EPSG:4083 sobre 260 × 460 m, a 25 cm por píxel. El [extractor](../geo/ponds.py) busca la respuesta luminosa máxima en una ventana escogida junto al chorro. La sitúa cerca de (455836, 3108960). En otra ventana, se distinguen los píxeles menos cian del resto del agua y se estiman los ejes de una superficie casi rectangular de unos 5,3 × 8,8 m. Se representa como plataforma. El [Ayuntamiento documentó la renovación del lago y la cascada en marzo de 2023](https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa/nota-de-prensa/El-Ayuntamiento-finaliza-la-obra-de-la-fuente-del-Parque-Juan-Pablo-II-con-la-renovacion-de-todos-sus-elementos/).
+
+El agua se nivela por separado en cada vaso a partir del terreno. La cascada se interpreta en el borde occidental del estanque pequeño, dejando libre el camino entre ambos vasos. El juego anima una fuente en funcionamiento. No se conoce su horario actual. Los caudales, los escalones de la cascada, el material de la plataforma, el mobiliario y la altura de cada edificio son estimaciones visuales.
+
+![Vista técnica de la fuente y el vaso superior en el motor del simulador](media/estanque.png)
+
+## Manuel de Falla y reductores
+
+Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 142 posiciones insulares y quedan 16 por revisar. El inventario depende de las etiquetas y de la cobertura del mapa.
+
+| Perfil | Puntos activos | Geometría adoptada |
+|---|---:|---|
+| Plataforma | 71 | 10 cm de altura, una meseta de 4 m por defecto y rampas de 1 a 2,5 m |
+| Lomo | 26 | 6 cm en el centro y parábola de 4 m |
+| Resalto corto | 35 | 3 o 5 cm, con longitudes de 0,6 o 1,2 m |
+| Bandas | 10 | Cinco franjas de 12 mm de alto, con 0,75 m entre centros |
+
+Las dimensiones de los tres primeros modelos se inspiran en la [Orden FOM/3053/2008, apartado 3.3.2](https://www.boe.es/buscar/doc.php?id=BOE-A-2008-17255), referida a la red estatal. Se estima la rampa a partir de la velocidad cartografiada, con 1 m por defecto. Las alturas, las rampas y el pintado de advertencia no se han medido en las vías municipales. Las bandas son una hipótesis de simulación.
+
+En [el primer paso de Manuel de Falla](https://www.openstreetmap.org/node/370353877) y [el segundo](https://www.openstreetmap.org/node/370353879), se leen dos perfiles en una consulta de PNOA de 300 × 360 m a 25 cm por píxel. Se escogen los ejes manualmente, se busca la serie continua de filas brillantes y se miden máximos de intensidad a lo ancho. Resultan 11 y 9 franjas visibles. Las longitudes aproximadas de la pintura, 5,5 y 5,2 m, sirven para ajustar las dos mesetas. La imagen no permite deducir la pendiente de las rampas ni resolver las partes tapadas. Se modelan bandas laterales de 2,15 m y ocupación ficticia con 39 coches. Junto al parque se añadieron 18 coches al lado oriental de Hoya.
+
+El [extractor de reductores](../geo/calming.py) usa las mismas vías que el resto del simulador. Los dos [recortes de referencia y sus huellas](../geo/north.json) se descargan para la comprobación local. El juego emplea las medidas derivadas y conserva los identificadores del mapa.
+
+![Aproximación al primer resalto en la demostración del compacto](media/manuel-de-falla.jpg)
 
 ## Ciudad Deportiva de Siete Palmas
 
@@ -79,6 +108,8 @@ node tools/prepare.mjs
 .venv/bin/python geo/palmas.py --fetch
 .venv/bin/python geo/venues.py
 .venv/bin/python geo/parque.py
+.venv/bin/python geo/ponds.py --fetch
+.venv/bin/python geo/calming.py
 npm test
 node --import tsx tools/autodrive.mjs
 ```

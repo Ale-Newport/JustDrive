@@ -26,6 +26,8 @@ try {
     }),
   );
   await page.goto(url);
+  const lake = process.argv.includes("--lake");
+  const calming = process.argv.includes("--calming");
   const venues = process.argv.includes("--venues");
   const ring = process.argv.includes("--ring");
   const park = process.argv.includes("--park");
@@ -46,60 +48,88 @@ try {
       view.mode = 2;
       return { net, view, vehicle };
     },
-    { high: venues || park || surface || ring, rain },
+    { high: lake || calming || venues || park || surface || ring, rain },
   );
-  const positions = ring
+  const positions = lake
     ? [
-        [209340, 0.26],
-        [209341, 0.16],
-        [209341, 0.45, -0.53],
-        [56440, 0.3, 0, 0, 3],
-        [56442, 0.5],
-        [26570, 0.42],
-        [-26569, 0.8, 0.82, 0, 4],
-        [-26569, 0.83, 0.94],
-        [42554, 0.17],
-        [26579, 0.27],
+        [20015, 0.13],
+        [20015, 0.29, 1.08, 0.031],
+        [20015, 0.48, 1.36, -0.011],
+        [20015, 0.51, 0, 0, 7],
+        [20015, 0.54, 0, 0, 8],
+        [20015, 0.67, 0, 0, 9],
+        [20016, 0.14],
+        [20018, 0.52, 0.9],
+        [20019, 0.76, 0, 0, 10],
+        [20019, 0.86, 1.14],
         [165293, 0.5],
-        [209341, 0.25, 0, 0, 3],
+        [20015, 0.42, 0, 0, 7],
       ]
-    : surface
-      ? [76410, 201042, 184757, 125047, 173906, 191428, 90871, 20021].map(
-          (i) => [i, 0.32, 0, -0.096],
-        )
-      : park
+    : calming
+      ? [
+          [64211, 0.44],
+          [64211, 0.73, 0, -0.08],
+          [64211, 0.95, 0, 0, 5],
+          [20933, 0.015, 0, 0, 6],
+          [-20933, 0.87, 0, -0.07],
+          [20934, 0.53, 0, -0.05],
+          [80014, 0.45, 0, -0.09],
+          [132377, 0.16, 0, -0.08],
+          [165293, 0.5],
+          [64211, 0.81, 0, -0.18],
+        ]
+      : ring
         ? [
-            [20021, 0.42, 1.15, 0.05],
-            [20021, 0.49, 0, 0, 2],
-            [20021, 0.69, 0, 0, 2],
-            [20021, 0.86, 0.46, 0.03],
-            [20021, 0.91, 0, 0.03],
-            [20022, 0.26, 1.25, 0],
-            [20022, 0.29, 0, 0, 2],
+            [209340, 0.26],
+            [209341, 0.16],
+            [209341, 0.45, -0.53],
+            [56440, 0.3, 0, 0, 3],
+            [56442, 0.5],
+            [26570, 0.42],
+            [-26569, 0.8, 0.82, 0, 4],
+            [-26569, 0.83, 0.94],
+            [42554, 0.17],
+            [26579, 0.27],
             [165293, 0.5],
-            [20021, 0.936, 0, -0.045],
+            [209341, 0.25, 0, 0, 3],
           ]
-        : venues
-          ? [
-              [211889, 0.12, 0.54, 0.07],
-              [211889, 0.43, 1.22, 0.15],
-              [211890, 0.08, 0.72, 0.12],
-              [-211899, 0.24, -0.94, 0.2],
-              [56545, 0.16, -0.66, 0.18],
-              [56546, 0.46, -1.23, 0.21],
-              [211889, 0.4, 0, 0, 1],
-              [211890, 0.42, 0, 0, 1],
-              [165293, 0.5],
-              [211889, 0.15, 0.42, 0.07],
-            ]
-          : [
-              [56746, 0.22],
-              [56746, 0.5],
-              [56746, 0.93],
-              [21139, 0.5],
-              [165293, 0.5],
-              [20021, 0.23],
-            ];
+        : surface
+          ? [76410, 201042, 184757, 125047, 173906, 191428, 90871, 20021].map(
+              (i) => [i, 0.32, 0, -0.096],
+            )
+          : park
+            ? [
+                [20021, 0.42, 1.15, 0.05],
+                [20021, 0.49, 0, 0, 2],
+                [20021, 0.69, 0, 0, 2],
+                [20021, 0.86, 0.46, 0.03],
+                [20021, 0.91, 0, 0.03],
+                [20022, 0.26, 1.25, 0],
+                [20022, 0.29, 0, 0, 2],
+                [165293, 0.5],
+                [20021, 0.936, 0, -0.045],
+              ]
+            : venues
+              ? [
+                  [211889, 0.12, 0.54, 0.07],
+                  [211889, 0.43, 1.22, 0.15],
+                  [211890, 0.08, 0.72, 0.12],
+                  [-211899, 0.24, -0.94, 0.2],
+                  [56545, 0.16, -0.66, 0.18],
+                  [56546, 0.46, -1.23, 0.21],
+                  [211889, 0.4, 0, 0, 1],
+                  [211890, 0.42, 0, 0, 1],
+                  [165293, 0.5],
+                  [211889, 0.15, 0.42, 0.07],
+                ]
+              : [
+                  [56746, 0.22],
+                  [56746, 0.5],
+                  [56746, 0.93],
+                  [21139, 0.5],
+                  [165293, 0.5],
+                  [20021, 0.23],
+                ];
   for (const [edge, t, look = 0, tilt = 0, inspection = 0] of positions) {
     const data = await setup.evaluate(
       async (
@@ -115,7 +145,45 @@ try {
           view.render(c, [], 1 + frame * 0.1, net.way(edge)[8] < 0);
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection === 4) {
+        if (inspection >= 7) {
+          const [x, z, height, east, south, target] = {
+            7: [45840, 11020, 63, 46, 26, 0],
+            8: [45836, 11040, 7, 9, 13, 2.1],
+            9: [45806, 11024, 10, 16, 5, 4],
+            10: [45799, 11269, 27, 33, -11, 2],
+          }[inspection];
+          const h = net.height(x, z) - net.height(c.x, c.z);
+          view.cam.position.set(x - c.x + east, h + height, z - c.z + south);
+          view.cam.lookAt(x - c.x, h + target, z - c.z);
+          view.sky.position.copy(view.cam.position);
+          view.world.ponds.reflect(
+            view.renderer,
+            view.scene,
+            view.root,
+            view.cam,
+            3,
+          );
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection === 6) {
+          const { advance } = await import("/core/vehicle.ts");
+          advance(
+            c,
+            { brake: 1, steer: 0, gas: 0, clutch: 1, hand: false },
+            net.contactPlane(c, edge, {
+              staticFront: 0.59,
+              base: 2.6,
+              track: 1.55,
+            }),
+          );
+          view.mode = 0;
+          view.render(c, [], 1.45, false);
+          view.mode = 2;
+        } else if (inspection === 5) {
+          view.cam.position.set(1, 18, 3);
+          view.cam.lookAt(0, 0, 0);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection === 4) {
           const x = 45677.6 - c.x,
             z = 11706.2 - c.z;
           view.cam.position.set(x + 4, 58, z + 37);
@@ -159,13 +227,23 @@ try {
                 ? "Parque Juan Pablo II"
                 : "Ciudad Deportiva de Siete Palmas"),
         );
+        const nearParked = view.world.parked.filter(
+          (p) => Math.hypot(p.x - c.x, p.z - c.z) < 120,
+        );
         return {
+          blockedParking: nearParked.filter((p) =>
+            view.world.blocked(p, 1.96, 4.84),
+          ).length,
           pavement:
             net.contactPlane(c, edge, {
               staticFront: 0.59,
               base: 2.6,
               track: 1.55,
             }).patches?.[0]?.material ?? "asphalt",
+          ponds: view.world.root.children.filter(
+            (o) => o.name === "Estanques de Juan Pablo II",
+          ).length,
+          devices: net.devices.edges.get(Math.abs(edge))?.length ?? 0,
           count: landmarks.length,
           triangles:
             (landmarks[0]?.geometry.attributes.position.count ?? 0) / 3,
@@ -199,6 +277,15 @@ try {
         ".png",
     });
     console.log(edge, t, data);
+    if (lake || calming) assert.equal(data.blockedParking, 0);
+    if (lake) {
+      assert.equal(data.ponds, edge === 165293 ? 0 : 1);
+      assert.equal(data.blocked, false);
+    }
+    if (calming && edge !== 165293) {
+      assert.ok(data.devices > 0);
+      assert.equal(data.blocked, false);
+    }
     if (surface)
       assert.equal(
         data.pavement,

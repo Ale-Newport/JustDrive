@@ -31,6 +31,20 @@ export const venues = [
     z: 11663.48,
     road: { x: 45763.08, z: 11617.58 },
   },
+  {
+    name: "Paso elevado de Manuel de Falla",
+    way: 179223606,
+    x: 45953.6,
+    z: 12174.1,
+    road: { x: 45964.14, z: 12149.49 },
+  },
+  {
+    name: "Estanque de Juan Pablo II",
+    way: 32196776,
+    x: 45835,
+    z: 11039,
+    road: { x: 45892.38, z: 10991.57 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

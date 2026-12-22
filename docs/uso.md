@@ -10,6 +10,19 @@ Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,
 
 En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. También puedes buscar los nombres completos. Los dos recorridos empiezan en la calle Matías Vega Guerra con los recintos a la derecha. Arrastra la cámara para mirar a un lado y suelta para volver a mirar hacia delante.
 
+Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
+
+### Frenada en Manuel de Falla
+
+Entra en **Academia → 8. Frenada progresiva**. La demostración usa el compacto automático y no guarda una sesión. Elige **Preparar salida** y luego **Iniciar conducción** para practicar con tu coche y tus ajustes. Si buscas el paso sin el ejercicio, elige **Paso elevado de Manuel de Falla** como punto de partida en conducción libre.
+
+1. Apunta a unos 18 km/h y observa el margen hasta el comienzo de la rampa. La distancia se mide desde el paragolpes. Suelta el acelerador y frena con suavidad. Con teclado funcionan las pulsaciones breves de **S**.
+2. Detente durante un segundo, a una distancia de entre 0,5 y 5,5 m de la rampa. Para este ejercicio se pide alcanzar entre 14 y 25 km/h antes de frenar y usar el freno de servicio. Se calcula la mayor caída de velocidad en ventanas de medio segundo. La referencia de suavidad es 4,5 m/s².
+3. Comprueba el paso y avanza cuando esté despejado. El objetivo es que todo el coche salga del resalto sin superar 17 km/h sobre él y sin contacto con otros vehículos.
+4. Abre el informe con **Esc** y **Finalizar y ver informe**. Compara el margen de parada, la velocidad de paso y la compresión máxima del modelo por el resalto. Puedes cambiar el clima y repetir desde Academia.
+
+La parada y los umbrales son condiciones de esta práctica virtual. No describen la señalización de la calle ni el criterio de un examinador.
+
 ### Segunda salida en Siete Palmas
 
 En la web elige **Academia → 14. Glorietas**. Si prefieres explorar con el tráfico de tu perfil, busca **Glorieta de Hoya** en el mapa o en el selector de salida, en conducción libre.

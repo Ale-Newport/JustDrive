@@ -11,7 +11,15 @@ type Axis = {
 
 // Dimensions of the modelled section, in metres. Only the centreline is surveyed
 // via the source data. The verge and parking widths are visual estimates.
-export function lateralSpace(way: Way, length: number) {
+export function falla(way: Way, startZ: number) {
+  return (
+    (way[0] === 179223606 || way[0] === 32880550) &&
+    startZ > 12133 &&
+    startZ < 12270
+  );
+}
+export function lateralSpace(way: Way, length: number, startZ = 0) {
+  if (falla(way, startZ)) return 2.15;
   return way[0] === 32196776 && length > 0 ? 2.21 : 0;
 }
 const size = 20;
@@ -35,7 +43,7 @@ export class Formation {
       if (r[8] || length < 0.1 || r[3] === 8) continue;
       const { a, b } = net.segment(i);
       const verge = r[0] === 32196776 ? 4.85 : r[3] >= 4 ? 2.1 : 0.6;
-      const radius = width(r) / 2 + lateralSpace(r, length) + verge;
+      const radius = width(r) / 2 + lateralSpace(r, length, a.z) + verge;
       const axis = {
         x: a.x,
         z: a.z,

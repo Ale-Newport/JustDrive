@@ -297,8 +297,16 @@ export function vehicle(index: number, p: Pose) {
       damper: 0,
       grip: 0,
       profile: 0,
+      roadRise: 0,
+      sprung: 0,
+      springSpeed: 0,
+      vertical: 0,
+      thump: 0,
       rumble: 0,
     })),
+    bodyRise: 0,
+    bodyPitch: 0,
+    bodyRoll: 0,
     roll: 0,
     pitch: 0,
     rpm: s.ev ? 0 : 850,
@@ -312,6 +320,20 @@ export function vehicle(index: number, p: Pose) {
   };
 }
 export type Vehicle = ReturnType<typeof vehicle>;
+// IndexedDB reports can predate the four-point vertical model. Start
+// retries from a deep copy so the incident stored in memory stays intact.
+export function restoreVehicle(saved: Vehicle): Vehicle {
+  const fresh = vehicle(saved.index, {
+    x: saved.x,
+    z: saved.z,
+    yaw: saved.yaw,
+  });
+  return {
+    ...fresh,
+    ...saved,
+    tyres: fresh.tyres.map((tyre, j) => ({ ...tyre, ...saved.tyres?.[j] })),
+  };
+}
 export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
   const s = cars[c.index];
   if (!s.auto && !assist && clutch < 0.7 && n !== 0) return false;
@@ -474,11 +496,20 @@ export function advance(
     fy = 0,
     moment = 0,
     work = 0;
+  const rampGravity = patches
+    ? normal *
+      patches.reduce(
+        (sum, p, j) =>
+          sum + (p.grade ?? 0) * (j < 2 ? staticFront : 1 - staticFront) * 0.5,
+        0,
+      )
+    : 0;
   const atRest =
     c.park ||
     (speed < 0.028 &&
       Math.abs(c.side) < 0.06 &&
-      (brakeDemand + (u.hand ? 4 : 0) + 0.13 >= Math.abs(drive / m - gravity) ||
+      (brakeDemand + (u.hand ? 4 : 0) + 0.13 >=
+        Math.abs(drive / m - gravity - rampGravity) ||
         (auto && c.dist === 0 && u.gas === 0 && ratio > 0)));
   for (let j = 0; j < 4; j++) {
     const tyre = c.tyres[j],
@@ -487,10 +518,31 @@ export function advance(
     const dx = steering ? lf : -lr,
       dy = sign * track * 0.5;
     const loadShare = steering ? front : 1 - front;
-    const load =
+    const transferred =
       m * normal * loadShare * (0.5 - sign * lateralShift) +
       (steering ? -sign : sign) * diagonal;
     const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+    // Base excitation of the sprung quarter mass (m, s). Only the residual
+    // above the terrain belongs here. A stationary spawn starts in equilibrium.
+    const patch = patches?.[j],
+      rise = patch?.rise ?? 0;
+    if (!tyre.load && !c.dist && !speed) tyre.sprung = tyre.roadRise = rise;
+    const relative =
+      clamp((rise - tyre.roadRise) / dt, -1.5, 1.5) - tyre.springSpeed;
+    tyre.roadRise = rise;
+    const frequency = steering ? 9.5 : 10.1;
+    const vertical =
+      frequency * frequency * (rise - tyre.sprung) +
+      (relative > 0 ? 5.4 : 8.2) * relative;
+    // Unilateral contact, with limited rebound and a soft compression stop.
+    tyre.vertical = clamp(vertical, -0.92 * g, 1.35 * g);
+    tyre.springSpeed += dt * tyre.vertical;
+    tyre.sprung += dt * tyre.springSpeed;
+    tyre.thump = Math.max(
+      tyre.thump * (1 - 14 * dt),
+      Math.abs(relative) * 0.75,
+    );
+    const load = Math.max(0, transferred + (nominal * tyre.vertical) / g);
     tyre.load = load;
     const surface = surfaces[patches?.[j].material ?? "asphalt"];
     const mu = (tyre.grip = friction(j));
@@ -499,13 +551,13 @@ export function advance(
     coast += (surface.coast * load) / (m * normal);
     // Sprung quarter mass with separate rebound and compression damping.
     const delta = clamp(
-      (load - nominal) / (m * (steering ? 47 : 44)),
+      (transferred - nominal) / (m * (steering ? 47 : 44)),
       -0.1,
       0.1,
     );
     tyre.damper +=
       dt *
-      (151 * (delta + tyre.profile - tyre.compression) -
+      (151 * (delta + (tyre.profile - rise) - tyre.compression) -
         (tyre.damper > 0 ? 13 : 18) * tyre.damper);
     tyre.compression += dt * tyre.damper;
     const steer = steering
@@ -584,8 +636,8 @@ export function advance(
     tyre.slip = (next - longitudinal) / speedRef;
     tyre.force = contact;
     tyre.lateral = lateral;
-    const forward = a * contact - b * lateral,
-      right = b * contact + a * lateral;
+    const forward = a * contact - b * lateral - load * (patch?.grade ?? 0),
+      right = b * contact + a * lateral - load * (patch?.bank ?? 0);
     fx += forward;
     fy += right;
     moment += dx * right - dy * forward;
@@ -603,7 +655,7 @@ export function advance(
     if (
       previous * c.v < 0 &&
       (u.brake > 0.03 || u.hand) &&
-      Math.abs(gravity) < brakeDemand + (u.hand ? 4 : 0)
+      Math.abs(gravity + rampGravity) < brakeDemand + (u.hand ? 4 : 0)
     )
       c.v = 0;
     c.ax = clamp((c.v - previous) / dt, -16, 16);
@@ -618,6 +670,9 @@ export function advance(
       (mix * (c.ay - c.spin * c.v) + (1 - mix) * (lr * c.spin - c.side) * 22);
   }
   const [fl, fr, rl, rr] = c.tyres;
+  c.bodyRise = (fl.sprung + fr.sprung + rl.sprung + rr.sprung) * 0.25;
+  c.bodyPitch = (fl.sprung + fr.sprung - rl.sprung - rr.sprung) / (2 * s.base);
+  c.bodyRoll = (fr.sprung + rr.sprung - fl.sprung - rl.sprung) / (2 * track);
   const pitch =
     (fl.compression + fr.compression - rl.compression - rr.compression) /
     (2 * s.base);

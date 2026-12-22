@@ -15,7 +15,13 @@ export const surfaces = {
   paint: { dry: 0.86, wet: 0.44, coast: 0.116, height: 0 },
 } as const;
 export type Material = keyof typeof surfaces;
-export type Patch = { material: Material; height: number };
+export type Patch = {
+  material: Material;
+  height: number;
+  rise?: number;
+  grade?: number;
+  bank?: number;
+};
 
 export function roadMaterial(tag?: string): Material {
   switch (tag) {

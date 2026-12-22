@@ -311,3 +311,34 @@ test("Frenada a 60 km/h, rodadura y adherencia desigual por neumático", async (
   );
   assert.ok(Math.abs(a.metres - b.metres) < 1e-6);
 });
+
+test("Reintentar una sesión anterior completa los resortes sin alterar las ruedas guardadas", async () => {
+  const { vehicle, restoreVehicle, advance } =
+    await import("../core/vehicle.ts");
+  const original = vehicle(0, { x: 10, z: 12, yaw: 0.7 });
+  original.v = 5;
+  for (const t of original.tyres) {
+    for (const key of [
+      "roadRise",
+      "sprung",
+      "springSpeed",
+      "vertical",
+      "thump",
+    ])
+      Reflect.deleteProperty(t, key);
+  }
+  const before = JSON.stringify(original);
+  const copy = restoreVehicle(original);
+  advance(
+    copy,
+    { gas: 0.1, brake: 0, hand: false, clutch: 0, steer: 0.1 },
+    0.02,
+  );
+  assert.equal(JSON.stringify(original), before);
+  assert.ok(copy.v > 0 && Number.isFinite(copy.bodyRise));
+  assert.ok(
+    copy.tyres.every(
+      (w) => Number.isFinite(w.load) && Number.isFinite(w.sprung),
+    ),
+  );
+});

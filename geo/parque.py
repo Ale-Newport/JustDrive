@@ -80,6 +80,12 @@ def extract():
         158811022: "lake",
         583834049: "pond",
         583836328: "running",
+        583836320: "cafe",
+        583836321: "terrace",
+        583836322: "east",
+        583836323: "west",
+        583834050: "hutA",
+        583834051: "hutB",
         830862205: "sport",
         583836324: "multi",
         583836325: "green",
@@ -110,7 +116,7 @@ def extract():
             x, y = transform(n.lon, n.lat)
             pt = (complex(x - 410000, 3120000 - y) - north) / axis
             coords.append([round(pt.real, 2), round(pt.imag, 2)])
-        if way.is_closed() and names[way.id] != "track":
+        if way.is_closed() and names[way.id] not in ("running", "track"):
             coords.pop()
         result[names[way.id]] = {"id": way.id, "points": coords}
     if set(result) != set(names.values()):

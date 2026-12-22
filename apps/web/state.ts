@@ -1,3 +1,4 @@
+import type { BrakingAttempt } from "../../core/braking.ts";
 import type { RingAttempt } from "../../core/roundabout.ts";
 import type { CrossingAttempt, Walker } from "../../core/crossing.ts";
 import type { Participant } from "../../core/traffic.ts";
@@ -139,6 +140,7 @@ export type Incident = {
 };
 export type Report = {
   parking?: ParkingAttempt;
+  braking?: BrakingAttempt;
   ring?: RingAttempt;
   crossing?: CrossingAttempt;
   hill?: { grade: number; progress: number; rollback: number; done: boolean };

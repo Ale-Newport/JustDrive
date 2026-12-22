@@ -1,3 +1,5 @@
+import { gardenBuilding, Ponds } from "./ponds.ts";
+import { raisedRoad, kerbParking } from "./calming.ts";
 import { centre, inJunction } from "../../core/lazaro.ts";
 import { buildJunction, lotOccupancy, surroundings } from "./lazaro.ts";
 import { Pavement, pavementCode, pavementShader } from "./pavement.ts";
@@ -12,12 +14,13 @@ import { buildVenues, venueId } from "./venues.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
-import { lateralSpace } from "../../core/formation.ts";
+import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
 import { strFromU8 } from "fflate";
 import {
   Network,
+  angle,
   read,
   width,
   lanes,
@@ -211,6 +214,13 @@ export class Batch {
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
      }
+     if(distance(vColor.rgb,vec3(.141,.231,.080))<.006 || distance(vColor.rgb,vec3(.138,.191,.063))<.006){
+       float blades=gcNoise(surface*23.);
+       float clump=gcNoise(surface*3.1)*.43+blades*.33+grain*.24;
+       float dry=smoothstep(.35,.76,gcNoise(surface*.124)*.5+gcNoise(surface*.42)*.26+clump*.24);
+       vec3 gcTurf=mix(vec3(.048,.108,.028),vec3(.254,.239,.083),dry);
+       diffuseColor.rgb=gcTurf*(.49+1.07*clump);
+     }
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
      if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
       vec3 slope=normalize(cross(dFdx(gcPosition),dFdy(gcPosition)));
@@ -227,6 +237,17 @@ export class Batch {
        vec2 uvGC=(gcPosition.xz-vec2(44000.,9600.))/3200.;
        float dist=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
        vec3 aerial=texture2D(gcTerrain,vec2(uvGC.x,1.-uvGC.y)).rgb;
+       // The bright roofs, cars and dark tree shadows are already in the
+       // orthophoto. Near the player use its hue with a bounded luminance.
+       float lum=dot(aerial,vec3(.213,.715,.072));
+       float local=1.-smoothstep(42.,124.,length(vViewPosition));
+       vec3 soil=mix(vec3(.12,.088,.061),vec3(.32,.259,.183),blocks);
+       vec3 ground=mix(soil,aerial*clamp(.24/max(lum,.012),.22,1.),.61);
+       if(street.y< -5. && street.y> -371. && street.x< -11. && street.x> -87.){
+          ground=mix(vec3(.046,.089,.023),vec3(.234,.187,.085),smoothstep(.26,.77,cover))*(.4+blocks*1.24);
+          local=max(local,.91);
+       }
+       aerial=mix(aerial,ground,local);
        diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92*smoothstep(.54,.87,upright));
        #endif
      }
@@ -585,7 +606,11 @@ export class World {
     this.wet = wet;
     if (wet && q > 0) this.reflection = new WetReflection(q);
     this.bay = hoyaBay(net);
-    this.parked = [...(this.bay?.parked ?? []), ...lotOccupancy(net)];
+    this.parked = [
+      ...(this.bay?.parked ?? []),
+      ...lotOccupancy(net),
+      ...kerbParking(net),
+    ];
   }
   markBay(bay: Bay) {
     const b = new Batch();
@@ -611,6 +636,7 @@ export class World {
   skyline?: Skyline;
   private venues?: T.Mesh;
   private park?: T.Mesh;
+  ponds?: Ponds;
   private junction?: T.Mesh;
   private plaza?: T.Mesh;
   private tile(k: string) {
@@ -701,6 +727,23 @@ export class World {
         dispose(this.plaza);
         this.plaza = undefined;
       }
+    }
+    const north =
+      !!this.net.palmas &&
+      Math.hypot(p.x - 45829, p.z - 11122) < (this.ponds ? 715 : 650);
+    if (this.bay && north && !this.ponds) {
+      this.ponds = new Ponds(
+        new Batch(),
+        this.net,
+        this.bay.origin,
+        this.quality,
+      );
+      this.root.add(this.ponds.root);
+    } else if (!north && this.ponds) {
+      this.root.remove(this.ponds.root);
+      this.ponds.reflection?.target.dispose();
+      dispose(this.ponds.root);
+      this.ponds = undefined;
     }
     const parkLocal =
       !!this.net.palmas &&
@@ -797,7 +840,8 @@ export class World {
         if (inside(pts[1] / 10, pts[2] / 10)) {
           if (venueId(pts)) continue;
           footprints.push(footprint(pts));
-          building(houses, pts, net, this.quality > 0);
+          if (!gardenBuilding(pts))
+            building(houses, pts, net, this.quality > 0);
         }
       }
     streets(group, b, props, net, key, this.leaves, this.quality, palm);
@@ -847,9 +891,28 @@ export class World {
         cos = Math.cos(yaw),
         sin = Math.sin(yaw);
       b.cuts = r[8] < 0 ? undefined : tunnels;
+      // Meet the adjacent pavement at the bisector of the corner. Parallel
+      // offsets at two independent headings otherwise leave triangular holes.
+      const miter = (side: number) => {
+        if (r[0] !== 32196776 && !falla(r, a.z)) return 0;
+        const next = net
+          .choices(i * side)
+          .find(
+            (j) =>
+              net.way(j)[0] === r[0] ||
+              (falla(r, a.z) &&
+                falla(net.way(j), net.segment(Math.abs(j)).a.z)),
+          );
+        if (!next) return 0;
+        const bend = angle(net.segment(next).yaw - net.segment(i * side).yaw);
+        return Math.abs(bend) < 0.35 ? -Math.tan(bend * 0.5) : 0;
+      };
+      const atStart = miter(-1),
+        atEnd = miter(1);
       const f = (d: number, q: number, h = 0): V => {
-        const x = a.x + cos * d - sin * q,
-          z = a.z + sin * d + cos * q;
+        const station = d + q * (d === 0 ? atStart : d === l ? atEnd : 0);
+        const x = a.x + cos * station - sin * q,
+          z = a.z + sin * station + cos * q;
         const deck = net.decks.get(i);
         return [
           x,
@@ -883,10 +946,16 @@ export class World {
           Math.min(a.z, a.z + l * sin) > originZ + size)
       )
         continue;
+      const boulevard = falla(r, a.z);
       const hoya = r[0] === 32196776,
         crossing = i === -(this.bay?.edge ?? 0);
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
       const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
+      const raised = net.devices.edges.get(i);
+      if (raised)
+        for (const d of raised)
+          if (d.owner === i && inside(d.x, d.z))
+            raisedRoad(b, net, d, roadColor);
       for (const d of [0, l]) {
         const [x, y, z] = f(d, 0);
         if (inside(x, z) && !inJunction(r[0], { x, z })) {
@@ -915,17 +984,27 @@ export class World {
             d % 6 === 0 &&
             d > 0 &&
             end < l - 0.2 &&
+            !raised?.some(
+              (dev) =>
+                Math.hypot(dev.x - a.x - cos * mid, dev.z - a.z - sin * mid) <
+                dev.half + 2.2,
+            ) &&
             (!crossing || end < 204)
           )
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
         }
         for (const sign of [-1, 1]) {
-          const extra = lateralSpace(r, l);
+          const extra = lateralSpace(r, l, a.z);
           const q = sign * (w / 2 + extra);
           if (extra) {
             panel(d, end, (sign * w) / 2, q, 0, roadColor);
             if (
-              sign < 0 &&
+              (sign < 0 || boulevard) &&
+              !raised?.some(
+                (dev) =>
+                  Math.hypot(dev.x - a.x - cos * mid, dev.z - a.z - sin * mid) <
+                  dev.half + 2.2,
+              ) &&
               d > 3 &&
               end < l - 4 &&
               d % 6 === 0 &&
@@ -961,7 +1040,7 @@ export class World {
           }
           if (!urban && r[3] < 5 && surface < 4)
             panel(d, end, q - 0.24 * sign, q - 0.11 * sign, 0.03, 0xeee9d9);
-          const frontageWalk = hoya && a.z >= 11273 && a.z < 11570;
+          const frontageWalk = hoya && a.z >= 10962 && a.z < 11570;
           if (
             (frontageWalk || (urban && d >= 3 && end < l - 3)) &&
             d % 33 === 6 &&
@@ -975,7 +1054,21 @@ export class World {
               b.beam(f(d, q - 0.66, 6.8), f(d, q - 1.42, 6.8), 0.14, 0xf5f0d7);
             }
           }
-          if (frontageWalk) {
+          if (boulevard) {
+            // Keep both pavements continuous around the platforms. Extend
+            // the paving to the facade and leave space for the north junction.
+            if (a.z > 12135 || d >= 3) {
+              sidewalk(b, f, d, end, q, false, false);
+              const outer = q + sign * 4.85;
+              b.quad(
+                f(d, outer, 0.12),
+                f(end, outer, 0.12),
+                f(end, outer + sign * 6.4, -0.19),
+                f(d, outer + sign * 6.4, -0.19),
+                0x9e9786,
+              );
+            }
+          } else if (frontageWalk) {
             const driveway = (z: number) =>
               sign < 0 &&
               (Math.abs(z - 11299.4) < 0.2 || Math.abs(z - 11514) < 0.2);
@@ -1006,7 +1099,11 @@ export class World {
                   ramp(z) || (cutEnd && z === l - 2.4),
                 );
             }
-          } else if (urban && d >= 3 && end < l - 3) {
+          } else if (
+            urban &&
+            (d >= 3 || net.devices.nodes.has(net.from(i))) &&
+            (end < l - 3 || net.devices.nodes.has(net.to(i)))
+          ) {
             const outer = q + sign * (hoya ? 4.85 : 2.1);
             panel(d, end, q, outer, 0.122, stone);
             panel(d, end, q, q + sign * 0.22, 0.144, 0xd4cfc5);
@@ -1186,6 +1283,7 @@ export class World {
             this.crossings.set(control[0], signed);
           if (
             this.crossings.get(control[0]) === signed &&
+            !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
           ) {
             for (let t = -w / 2 + 0.16; t < w / 2 - 0.54; t += 1.02)
@@ -1198,8 +1296,13 @@ export class World {
           !["stop", "give_way", "traffic_signals"].includes(kind)
         )
           continue;
-        const signD = d - (crossing ? 2.45 : 0.66) * sg;
-        const post = q + sg * lateralSpace(r, l);
+        const signD =
+          d -
+          (crossing
+            ? (net.devices.nodes.get(control[0])?.half ?? 1.62) + 0.83
+            : 0.66) *
+            sg;
+        const post = q + sg * lateralSpace(r, l, a.z);
         const base = f(signD, post, -0.4),
           top = f(signD, post, 2.4);
         if (controlled(control)) {
@@ -1322,6 +1425,7 @@ export class World {
     return group;
   }
   animate(t: number, p: Point) {
+    if (this.ponds) this.ponds.time.value = t;
     for (const [i, lamps] of this.signals) {
       if (!lamps[0].parent?.parent) {
         this.signals.delete(i);
@@ -1347,7 +1451,15 @@ export class World {
         this.people.push(person);
         this.root.add(person.mesh);
       }
-      this.people[index].move(pos, this.height(pos.x, pos.z) + 0.018, t);
+      const elevation =
+        "elevation" in pos && typeof pos.elevation === "number"
+          ? pos.elevation
+          : 0;
+      this.people[index].move(
+        pos,
+        this.height(pos.x, pos.z) + elevation + 0.018,
+        t,
+      );
     }
     this.people.forEach((g, i) => (g.mesh.visible = i < active.length));
   }
@@ -1360,7 +1472,8 @@ export class World {
     for (const [n, i] of this.crossings) {
       if (distance(this.net.node(n), p) > 125) continue;
       const pos = walker(this.net, i, t);
-      if (pos && distance(pos, p) < 110) active.push(pos);
+      if (pos && distance(pos, p) < 110)
+        active.push(Object.assign(pos, { elevation: this.net.liftAt(pos, i) }));
     }
     return active;
   }
@@ -1368,6 +1481,7 @@ export class World {
     this.closed = true;
     this.skyline?.dispose();
     this.leaves.dispose();
+    this.ponds?.reflection?.target.dispose();
     this.reflection?.target.dispose();
     this.ortho.dispose();
     dispose(this.root);

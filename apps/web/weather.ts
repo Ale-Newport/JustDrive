@@ -126,6 +126,7 @@ export class WetReflection {
     dx: number,
     dz: number,
     grade: number,
+    level?: number,
   ) {
     if (
       t >= this.updated &&
@@ -136,6 +137,7 @@ export class WetReflection {
     const axis = this.normal.set(-dx * grade, 1, -dz * grade).normalize();
     const view = this.view;
     view.position.copy(camera.position).reflect(axis);
+    view.position.y += 2 * (level ?? 0);
     view.up.set(0, 1, 0).applyQuaternion(camera.quaternion).reflect(axis);
     view.lookAt(
       camera.getWorldDirection(this.forward).reflect(axis).add(view.position),
@@ -146,6 +148,7 @@ export class WetReflection {
     view.far = camera.far;
     view.updateProjectionMatrix();
     view.updateMatrixWorld();
+    if (level !== undefined) clipBasin(view, level);
     root.updateMatrix();
     this.matrix
       .multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)
@@ -179,3 +182,33 @@ export const wetRoad = `
     outgoingLight=mix(outgoingLight,reflection,strength*(.06+fresnel*.38)*(.41+.59*puddle));
   }
 `;
+
+// Reflecting a camera below a pool would otherwise see the underside of
+// the terrain. Put the near plane at the water surface in view space.
+export function clipBasin(view: T.PerspectiveCamera, level: number) {
+  const water = new T.Plane(
+    new T.Vector3(0, 1, 0),
+    -level + 0.006,
+  ).applyMatrix4(view.matrixWorldInverse);
+  const c = new T.Vector4(
+    water.normal.x,
+    water.normal.y,
+    water.normal.z,
+    water.constant,
+  );
+  const far = new T.Vector4(
+    Math.sign(c.x) || 1,
+    Math.sign(c.y) || 1,
+    1,
+    1,
+  ).applyMatrix4(view.projectionMatrixInverse);
+  const span = c.dot(far);
+  if (span <= 0.00001) return;
+  c.multiplyScalar(2 / span);
+  const a = view.projectionMatrix.elements;
+  a[2] = c.x - a[3];
+  a[6] = c.y - a[7];
+  a[10] = c.z - a[11];
+  a[14] = c.w - a[15];
+  view.projectionMatrixInverse.copy(view.projectionMatrix).invert();
+}

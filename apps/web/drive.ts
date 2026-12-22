@@ -1,3 +1,4 @@
+import { brakingSite, BrakingLesson } from "../../core/braking.ts";
 import { localPavement } from "../../core/lazaro.ts";
 import {
   constrainIsland,
@@ -24,6 +25,7 @@ import { hShift, readControl, type Bindings } from "../../core/hardware.ts";
 import "./drive.css";
 import {
   advance,
+  restoreVehicle,
   vehicle,
   cars,
   shift,
@@ -118,6 +120,7 @@ export async function drive(
 ) {
   const sim = $("sim"),
     demo =
+      type === "brakingDemo" ||
       type === "ringDemo" ||
       type === "parkDemo" ||
       type === "hillDemo" ||
@@ -145,7 +148,7 @@ export async function drive(
     "</button></div></section>";
   const engine = new Engine(s.sound, s.car);
   let c = incident
-    ? { ...incident.frames[0].car }
+    ? restoreVehicle(incident.frames[0].car)
     : vehicle(s.car, net.point(start.edge, start.t, true));
   const initialDistance = c.dist;
   const spec = cars[c.index],
@@ -218,6 +221,15 @@ export async function drive(
     track: [],
     version: [net.meta.stamp, net.layerVersion].join("/"),
   };
+  const platform =
+    !incident && s.mode === 2 && s.lesson === 7 ? brakingSite(net) : undefined;
+  const braking =
+    platform &&
+    start.edge === platform.edge &&
+    Math.abs(start.t - platform.t) < 0.001
+      ? new BrakingLesson(platform, c)
+      : undefined;
+  if (braking) report.braking = braking.attempt;
   if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold = false,
@@ -260,6 +272,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.braking ||
     report.hill ||
     report.parking ||
     report.ring ||
@@ -571,7 +584,9 @@ export async function drive(
     if (closest.edge) edge = closest.edge;
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
-    const paved = width(r) / 2 + lateralSpace(r, net.len(edge));
+    const paved =
+      width(r) / 2 +
+      lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
     const flare = localPavement(r[0], c);
     const outside = !flare && closest.d > paved + 0.8;
     if (outside && !rough) log("off");
@@ -728,7 +743,8 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
+    if (type === "brakingDemo" && braking) braking.drive(c, u, t);
+    else if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
     } else if (type === "hillDemo") {
@@ -817,6 +833,10 @@ export async function drive(
       ring.check(c, turn, contact);
       if (ticks % 12 === 1) $("nav").textContent = ring.prompt(c);
     }
+    if (braking) {
+      braking.check(c, u, contact);
+      if (ticks % 12 === 1) $("nav").textContent = braking.prompt();
+    }
     const hill = report.hill;
     if (cross && report.crossing) {
       practiceCrossing(report.crossing, c, cross.at);
@@ -825,8 +845,8 @@ export async function drive(
     }
     if (
       demo &&
-      (t > (ring ? 31 : hill ? 11 : report.crossing ? 27 : 16) ||
-        (!parking && !hill && !report.crossing && !ring))
+      (t > (braking ? 18 : ring ? 31 : hill ? 11 : report.crossing ? 27 : 16) ||
+        (!braking && !parking && !hill && !report.crossing && !ring))
     )
       finish();
     if (hill && !hill.done) {

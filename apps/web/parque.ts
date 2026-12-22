@@ -407,7 +407,10 @@ function recreation(b: Batch, g: Frame) {
     b.beam(g(u, v, -0.1), g(u, v, 2.38), 0.068, rail);
   }
   patch(b, g, 194.65, 21.65, 198.15, 25.35, 2.38, 0x345d7e);
-  const track = plan.track.points;
+  trackLoop(b, g, plan.track.points);
+}
+
+export function trackLoop(b: Batch, g: Frame, track: number[][]) {
   for (let i = 1; i < track.length; i++) {
     const [u, q] = track[i - 1],
       [x, z] = track[i],

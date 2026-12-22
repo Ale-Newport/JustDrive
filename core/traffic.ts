@@ -1,3 +1,4 @@
+import { passageSpeed } from "./calming.ts";
 import { ringLane, type Lane } from "./ring-lanes.ts";
 import { ringWay, inJunction } from "./lazaro.ts";
 import { approachLane, onStripes } from "./roundabout.ts";
@@ -172,6 +173,11 @@ export class Traffic {
           : 0;
       let target =
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
+      if (
+        net.devices.edges.has(Math.abs(i)) ||
+        net.devices.edges.has(Math.abs(a.next))
+      )
+        target = Math.min(target, passageSpeed(net, i, a.next, d));
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
       if (a.lane) {
@@ -332,8 +338,10 @@ export function pedestrian(t: number, id: number) {
 export function walker(net: Network, i: number, t: number) {
   const u = passage(net, i, t);
   if (u === null) return;
-  const a = net.point(i, 1),
-    k = (u - 0.5) * (width(net.way(i)) + 3);
+  const platform = net.devices.nodes.get(net.to(i));
+  const a = platform ?? net.point(i, 1),
+    k =
+      (u - 0.5) * ((platform ? platform.halfWidth * 2 : width(net.way(i))) + 3);
   return (
     onStripes(a, net.way(i)[0], u) ?? {
       x: a.x - Math.sin(a.yaw) * k,

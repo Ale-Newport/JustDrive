@@ -1,0 +1,10 @@
+{
+  "falla.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455870,3107680,456170,3108040&WIDTH=1200&HEIGHT=1440&FORMAT=image/jpeg",
+    "12e4561222929a451ba5265870991170e8ece634aac8e0e42a4489813441223d"
+  ],
+  "estanques.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455705,3108650,455965,3109110&WIDTH=1040&HEIGHT=1840&FORMAT=image/jpeg",
+    "f8b6b029e1dab3afe65ec9a5656656756af99ebb891b25d43fd0c81415ca17b6"
+  ]
+}

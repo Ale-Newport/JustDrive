@@ -21,7 +21,7 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 | Moya | 819 | 23,55 | 23,55 | 2,87 |
 | San Bartolomé de Tirajana | 2333 | 46,40 | 46,40 | 3,40 |
 | Santa Brígida | 416 | 11,07 | 11,07 | 2,81 |
-| Santa Lucía de Tirajana | 1965 | 50,28 | 50,28 | 3,16 |
+| Santa Lucía de Tirajana | 1965 | 50,28 | 50,28 | 3,14 |
 | Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,69 |
 | Tejeda | 1650 | 31,53 | 31,53 | 3,37 |
 | Telde | 550 | 16,76 | 16,76 | 2,68 |

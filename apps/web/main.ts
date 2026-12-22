@@ -1,3 +1,4 @@
+import { brakingSite } from "../../core/braking.ts";
 import { ringSite } from "../../core/roundabout.ts";
 import { crossingSite } from "../../core/crossing.ts";
 import { venues, approach } from "../../core/venues.ts";
@@ -358,6 +359,18 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 7 && !local && brakingSite(net)) {
+    return show(
+      lessons[i][0],
+      "<p>Siete Palmas · Calle Manuel de Falla</p>" +
+        "<p>Acelera hasta unos 18 km/h y frena de forma progresiva. Detente un segundo entre 0,5 y 5,5 m antes de la rampa. Mira a ambos lados y cruza a 17 km/h o menos.</p>" +
+        "<p>El ejercicio admite entre 14 y 25 km/h de aproximación y hasta 4,5 m/s² de deceleración media en medio segundo. Con teclado, da pulsaciones cortas de S.</p>" +
+        "<p>Son objetivos de entrenamiento sin puntuación oficial. La altura es estimada. La demostración usa el compacto automático en seco y sin tráfico.</p>" +
+        btn("brakingPractice", "Preparar salida") +
+        btn("brakingDemo", "Ver demostración en 3D", "secondary") +
+        btn("brakingLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
   if (i === 13 && !local && ringSite(net)) {
     show(
       "Glorietas",
@@ -760,6 +773,23 @@ async function menu(key: string) {
       dlg.close();
       await start(-1, "hillDemo");
       return setLesson(17);
+    case "brakingLocal":
+      return setLesson(7, true);
+    case "brakingPractice":
+    case "brakingDemo": {
+      const site = brakingSite(net);
+      if (!site) return setLesson(7, true);
+      dlg.close();
+      if (k === "brakingDemo") {
+        await start(-1, "brakingDemo");
+        return setLesson(7);
+      }
+      choosingGoal = false;
+      s.lesson = 7;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
     case "ringLocal":
       return setLesson(13, true);
     case "ringPractice":
@@ -1159,6 +1189,26 @@ function summary(r: Report) {
           " cm. Un valor negativo indica que se rebasa el límite.</p><p>Medidas del modelo al " +
           (r.parking.done ? "completar la maniobra." : "finalizar la sesión.")
         : "") +
+      (r.braking
+        ? "</p><p>Frenada progresiva · " +
+          (r.braking.done
+            ? "Objetivo completado"
+            : r.braking.error || "Objetivo pendiente") +
+          "</p><p>Aproximación " +
+          num(r.braking.kmh) +
+          " km/h · Deceleración máxima en 0,5 s " +
+          num(r.braking.decel) +
+          " m/s²" +
+          (r.braking.stop !== undefined
+            ? "</p><p>Parada a " +
+              num(r.braking.stop) +
+              " m de la rampa · Paso " +
+              num(r.braking.crossing) +
+              " km/h · Compresión por el resalto " +
+              Math.round(r.braking.compression * 1000) +
+              " mm"
+            : "")
+        : "") +
       (r.ring
         ? "</p><p>Glorieta · " +
           (r.ring.done
@@ -1273,7 +1323,9 @@ async function start(event = -1, type = "") {
   if (type === "crossDemo" && !cross) return;
   const ring = type === "ringDemo" ? ringSite(net) : undefined;
   if (type === "ringDemo" && !ring) return;
-  const demo = !!ring || !!bay || !!cross || type === "hillDemo";
+  const braking = type === "brakingDemo" ? brakingSite(net) : undefined;
+  if (type === "brakingDemo" && !braking) return;
+  const demo = !!braking || !!ring || !!bay || !!cross || type === "hillDemo";
   if (!demo && event < 0 && s.mode === 1 && !map.route.length)
     return choose(true);
   if (!demo && event < 0 && s.mode === 3 && !map.route.length)
@@ -1292,8 +1344,8 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: ring ? 13 : cross ? 9 : bay ? 15 : 17,
-              car: bay || cross || ring ? 0 : 1,
+              lesson: braking ? 7 : ring ? 13 : cross ? 9 : bay ? 15 : 17,
+              car: braking || bay || cross || ring ? 0 : 1,
               assist: false,
               density: 0,
               hour: 13,
@@ -1303,7 +1355,8 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      ring ??
+      (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
+        ring ??
         cross ??
         (bay
           ? { edge: bay.edge, t: bay.t }

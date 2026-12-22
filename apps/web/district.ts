@@ -38,6 +38,15 @@ export function district(net: Network) {
       area(court, "#b47055");
     for (const plaza of [plan.palms, plan.square, plan.landing])
       area(plaza, "#96896a");
+    for (const building of [
+      plan.cafe,
+      plan.east,
+      plan.west,
+      plan.hutA,
+      plan.hutB,
+    ])
+      area(building, "#ccad87");
+    area(plan.terrace, "#957155");
     for (const track of [plan.track, plan.running, plan.avenue])
       area(track, "#dad9ac97", true);
   }

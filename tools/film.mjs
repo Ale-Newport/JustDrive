@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 mkdirSync(".cache", { recursive: true });
 mkdirSync("release", { recursive: true });
 const temp = mkdtempSync(resolve(".cache/film-"));
+const braking = process.argv.includes("--braking");
 const ring = process.argv.includes("--ring");
 const academy = process.argv.includes("--academy");
 const crossing = process.argv.includes("--crossing");
@@ -53,22 +54,24 @@ try {
   await click("settings");
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
-  if (academy || crossing || ring) {
+  if (braking || academy || crossing || ring) {
     await click("academy");
-    for (const [lesson, action, goal] of ring
-      ? [[13, "ringDemo", "Segunda salida completada"]]
-      : crossing
-        ? [[9, "crossDemo", "Paso completado"]]
-        : [
-            [15, "parkDemo", "Estacionamiento completado"],
-            [17, "hillDemo", "10 m completados"],
-          ]) {
+    for (const [lesson, action, goal] of braking
+      ? [[7, "brakingDemo", "Frenada completada"]]
+      : ring
+        ? [[13, "ringDemo", "Segunda salida completada"]]
+        : crossing
+          ? [[9, "crossDemo", "Paso completado"]]
+          : [
+              [15, "parkDemo", "Estacionamiento completado"],
+              [17, "hillDemo", "10 m completados"],
+            ]) {
       await click("lesson:" + lesson);
       await click(action);
       await page.waitForSelector("#streetNow:not(:empty)");
       assert.match(
         await page.locator("#streetNow").innerText(),
-        /Hoya del Enamorado/,
+        braking ? /Manuel de Falla/ : /Hoya del Enamorado/,
       );
       const initial = frames.length;
       recording = true;
@@ -85,6 +88,13 @@ try {
           .filter({ hasText: "Mantén el exterior" })
           .waitFor();
         await wait(1200);
+        await page.keyboard.press("c");
+      }
+      if (braking) {
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Mantén el freno" })
+          .waitFor();
         await page.keyboard.press("c");
       }
       if (crossing) {
@@ -207,6 +217,7 @@ const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (braking && "release/Manuel-de-Falla.mp4") ||
     (ring && "release/Glorieta-Siete-Palmas.mp4") ||
     (crossing && "release/Paso-Juan-Pablo-II.mp4") ||
     (academy ? "release/Academia-Hoya.mp4" : "release/Siete-Palmas.mp4"),

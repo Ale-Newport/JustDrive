@@ -1,5 +1,54 @@
 # Validación de JustDrive
 
+## Frenada y estanques de Siete Palmas
+
+Revisión de la web posterior a 0.3.0 del 22 de diciembre de 2026. Pasaron 64 pruebas de Node, cuatro de Python, la compilación, Prettier y Ruff en los archivos de código modificados. Se regeneraron los tres JSON de parque, estanques y reductores con los mismos SHA-256. Vite mantiene el aviso por tamaño del módulo de coches y Three.js, 590,15 kB antes de comprimir.
+
+### Respuesta de la suspensión
+
+Se comprueban los 142 [perfiles activos](palmas.md#manuel-de-falla-y-reductores), su continuidad sobre ambos brazos de cada vía y los materiales en el centro de las franjas. La pendiente se estima en una huella de 16 cm por neumático y se proyecta en el sistema del coche. Cada esquina del chasis sigue el perfil con muelle y amortiguación distinta en compresión y extensión. La aceleración vertical modifica la carga que limita la fuerza de fricción. El desplazamiento medio y las diferencias entre ruedas orientan la carrocería, la cámara y los espejos. Se sintetiza el golpe según la velocidad relativa. Los topes y coeficientes son estimaciones. No se resuelve el vuelo de un neumático ni se han calibrado los resortes en coches físicos.
+
+La prueba a 120 Hz usa el primer paso de Manuel de Falla con el terreno base nivelado para aislar el resalto. Se hicieron 48 pasadas con las doce carrocerías, ambos sentidos de marcha a 7 m/s, en seco y mojado. Se comprueba el orden de los ejes, la pérdida de velocidad en punto muerto, la recuperación, la carga no negativa y el círculo de adherencia. Con el compacto también se compararon dos velocidades iniciales en seco.
+
+| Velocidad | Primera rueda delantera y trasera en contacto, pasos de simulación desde cero | Elevación máxima de la carrocería | Pico de carga total respecto al peso |
+|---|---:|---:|---:|
+| 18 km/h | 53 y 119 | 11,42 cm | 1,26 |
+| 50 km/h | 19 y 42 | 11,99 cm | 1,67 |
+
+El segundo caso se repitió con resultados idénticos. En una aproximación oblicua en mojado las delanteras entraron con cuatro pasos de diferencia. Es un ensayo numérico de sensibilidad, sin recomendación de velocidad. Otras pruebas cubren la salida inmóvil encima de la plataforma, la reducción de velocidad de un agente, el rechazo de contactos y paradas incorrectas y la recuperación de una sesión anterior a este modelo.
+
+### Zona y práctica
+
+* Se repitieron los [42 recorridos a los 21 destinos](recorridos.md). Todos llegaron sin recolocaciones. Solo cambió una cifra redondeada de seguimiento, de 3,16 a 3,14 en Santa Lucía de Tirajana.
+* En Chrome local se probaron en seco y lluvia diez vistas por clima alrededor de los reductores y doce por clima alrededor de los estanques, con ida a la GC-60 y regreso en cada serie. Se comprobó que las huellas de edificio no invadieran los puntos de prueba ni los coches estacionados próximos. Se verificaron también los 48 centros y radios de rueda en el garaje. Una prueba independiente comprueba que la cámara de reflejos del lago excluye el subsuelo.
+* En Chrome se eligieron las dos salidas, se condujo en Hoya y se completó la demostración de [Frenada progresiva](uso.md#frenada-en-manuel-de-falla). En la práctica sin tráfico, con lluvia y mando simulado, el informe registró 18,7 km/h de aproximación, una deceleración máxima en 0,5 s de 2,1 m/s², parada a 2,2 m de la rampa, cruce a 13,7 km/h y 35 mm de compresión por el resalto. Se reabrió el informe tras recargar y se repitió con teclado sin efectuar la parada. El ejercicio detectó la omisión.
+* La grabación local `release/Manuel-de-Falla.mp4` procede de la demostración en Electron, con exterior y cabina, antes del último ajuste del reflejo del lago y la ocupación al norte de Hoya. Son 359 capturas temporizadas, codificadas en H.264 a 1600 × 900, 30 FPS, 14,67 s, sin audio. [Fotograma de la aproximación](media/manuel-de-falla.jpg). La [vista del lago](media/estanque.png) es una cámara de inspección de la malla, fuera del recorrido de conducción.
+
+Se midió Electron arm64 con la compilación local en el M2 Max, a 1920 × 1080 y calidad alta en la salida inicial de Hoya. Cada intervalo de unos seis segundos cuenta llamadas de animación. Estas muestras cortas no miden estabilidad en rutas largas.
+
+| Clima | FPS exterior | Percentil 95 del intervalo | FPS cabina | Percentil 95 del intervalo |
+|---|---:|---:|---:|---:|
+| Despejado | 119,94 | 10,3 ms | 119,92 | 10,2 ms |
+| Lluvia | 120,06 | 9,7 ms | 116,41 | 9,8 ms |
+
+La aplicación local para Apple Silicon `0.3.0-dev.e1ef412d49` tiene firma ad hoc verificada y una copia de dist idéntica a la compilación medida. No está notarizada. Las descargas de la versión 0.3.0 se mantienen sin cambios.
+
+Para repetir la validación con el servidor de desarrollo abierto, utiliza un nombre de salida libre al grabar.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node tools/municipalities.mjs
+node tools/showroom.mjs http://127.0.0.1:5173/ --wheels
+node tools/structures.mjs http://127.0.0.1:5173/ --calming
+node tools/structures.mjs http://127.0.0.1:5173/ --calming --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --lake
+node tools/structures.mjs http://127.0.0.1:5173/ --lake --rain
+node --import tsx tools/braking.mjs http://127.0.0.1:5173/
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --braking release/Manuel-de-Falla.mp4
+```
+
 ## Glorieta de Siete Palmas
 
 El 22 de diciembre de 2026 se ejecutaron 56 pruebas de Node, cuatro de Python, la compilación, Prettier y Ruff sobre los archivos modificados. Se repitió la extracción de [las medidas en Lomo San Lázaro](palmas.md#glorieta-de-lomo-san-lázaro) con el mismo SHA-256 `a8812f9cecd99756373d1c3de5bb789224cbb2477ed7b2a449a73ae1e7ac8aa6`. Vite avisa del módulo de vehículos y Three.js de 587,63 kB sin comprimir.

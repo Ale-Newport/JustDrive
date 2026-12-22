@@ -1,3 +1,4 @@
+import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
@@ -241,6 +242,13 @@ export class Network {
     const t = this.project(p, Math.abs(i)).t;
     return t === 1 ? deck[1] : deck[0] + (deck[1] - deck[0]) * t;
   }
+  readonly devices: ReturnType<typeof indexDevices>;
+  liftAt(p: Point, edge: number) {
+    const list = this.devices.edges.get(Math.abs(edge));
+    return list
+      ? devicePatch(list, p, 0, { material: "asphalt", height: 0 }).height
+      : 0;
+  }
   contactPlane(
     p: Pose,
     i: number,
@@ -256,16 +264,18 @@ export class Network {
       distance(this.node(this.from(Math.abs(i))), north) < 0.3 &&
       distance(this.node(this.to(Math.abs(i))), south) < 0.3;
     const roundabout = way && inJunction(way[0], p, 43);
+    const raised = this.devices.edges.get(Math.abs(i));
     const patches: Patch[] | undefined =
-      roundabout || park || material !== "asphalt" ? [] : undefined;
+      raised || roundabout || park || material !== "asphalt" ? [] : undefined;
     const wheel = (u: number, v: number) => {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
-      if (patches)
-        patches.push(
+      if (patches) {
+        const patch: Patch =
           roundabout && localPaint(point)
             ? { material: "paint", height: 0.001 }
-            : patchAt(material, point, park),
-        );
+            : patchAt(material, point, park);
+        patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
+      }
       return this.roadHeight(point, i);
     };
     const front = (1 - s.staticFront) * s.base,
@@ -338,6 +348,7 @@ export class Network {
           list.push(i);
         }
     }
+    this.devices = indexDevices(this);
   }
   node(n: number) {
     return { x: this.pos[n * 2] / 10, z: this.pos[n * 2 + 1] / 10 };

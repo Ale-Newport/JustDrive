@@ -1,3 +1,4 @@
+import { gardenBuilding } from "./ponds.ts";
 import * as T from "three";
 import type { Network, Point } from "../../core/network.ts";
 import { venueId } from "./venues.ts";
@@ -24,7 +25,7 @@ export function skylineGeometry(
     indices: number[] = [];
   let buildings = 0;
   const append = (row: number[]) => {
-    if (row.length < 7 || venueId(row)) return;
+    if (row.length < 7 || venueId(row) || gardenBuilding(row)) return;
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {
       const u = row[i] / 10,

@@ -138,18 +138,21 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
       const ring = [
         ...line,
         ...line
-          .slice()
+          .slice(1)
           .reverse()
           .map(([x, y]) => [-x, y]),
       ];
-      for (let i = 0; i < 16; i++) {
+      // Share the centreline vertex between both flanks. A duplicate
+      // produces a normal discontinuity down the roof and rear window.
+      const stride = ring.length;
+      for (let i = 0; i < stride; i++) {
         arr.push(ring[i][0], ring[i][1], z);
-        const u = 16 * j + i,
-          v = 16 * j + ((i + 1) % 16);
-        if (j) inds.push(u - 16, u, v, v, v - 16, u - 16);
-        if (i > 0 && i < 15 && j === 0) inds.push(0, i, i + 1);
-        if (i > 0 && i < 15 && j === profile.length - 1)
-          inds.push(j * 16, v, u);
+        const u = stride * j + i,
+          v = stride * j + ((i + 1) % stride);
+        if (j) inds.push(u - stride, u, v, v, v - stride, u - stride);
+        if (i > 0 && i < stride - 1 && j === 0) inds.push(0, i, i + 1);
+        if (i > 0 && i < stride - 1 && j === profile.length - 1)
+          inds.push(j * stride, v, u);
       }
     });
     const geom = new T.BufferGeometry();
@@ -363,10 +366,50 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
     g.add(plate);
     add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031, 0.009);
     add(black, 0, 0.883, 2.052, 1.36, 0.017, 0.024);
-    add(red, 0, 1.402, end + 0.174, 0.48, 0.023, 0.009);
+    // Trace the heated rear window and its seals on the same ruled
+    // surface as the glass. The hatch angle varies by body style.
+    const hatch = (u: number, v: number, depth: number) => {
+      const h = roofH - 0.059;
+      const w = (roofW - 0.004) * (1 - v) + v * 0.818;
+      return [
+        u * w,
+        h + (1.003 - h) * v - (0.015 * Math.abs(u)) / 0.65 + depth,
+        rear * v + end * (1 - v) + depth * 0.75,
+      ];
+    };
+    const trim = (
+      v: number,
+      height: number,
+      span: number,
+      depth: number,
+      m: T.Material,
+    ) => {
+      for (const s of [-1, 1])
+        ribbon(
+          m,
+          hatch(0, v, depth),
+          hatch(s * span, v, depth),
+          hatch(s * span, v + height, depth),
+          hatch(0, v + height, depth),
+        );
+    };
+    trim(0.877, 0.093, 0.82, 0.014, black);
+    trim(0.043, 0.031, 0.8, 0.013, black);
+    for (let i = 0; i < 9; i++)
+      trim(0.16 + 0.075 * i, 0.0027, 0.67, 0.006, black);
     if (!saloon) {
-      add(black, 0, 1.054, 1.8, 0.53, 0.019, 0.027).rotation.x = -0.58;
-      add(black, 0.12, 1.018, 1.87, 0.081, 0.044, 0.019, 0.009);
+      const arm = hatch(0.05, 0.817, 0.029);
+      add(black, arm[0], arm[1], arm[2], 0.54, 0.014, 0.026).rotation.y =
+        -0.065;
+      const pivot = hatch(0.31, 0.91, 0.036);
+      add(black, pivot[0], pivot[1], pivot[2], 0.088, 0.032, 0.038, 0.009);
+      ribbon(
+        black,
+        hatch(0.06, 0.815, 0.034),
+        hatch(0.07, 0.84, 0.034),
+        hatch(0.33, 0.922, 0.036),
+        hatch(0.29, 0.877, 0.036),
+      );
     }
     for (const d of [-1, 1]) {
       const amber = mat("#542313");
@@ -429,6 +472,22 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
       add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024);
     }
     red.emissiveIntensity = white.emissiveIntensity = 0.08;
+    // Keep traffic plates readable at road distance without one canvas
+    // texture per parked vehicle. All marks are fictional.
+    for (const dir of [-1, 1]) {
+      const z = dir > 0 ? 2.141 : -2.179;
+      add(black, 0, 0.46 + dir * 0.021, z, 0.336, 0.043, 0.005);
+      for (let j = 0; j < 7; j++)
+        add(
+          white,
+          -0.142 + 0.047 * j,
+          0.46 + dir * 0.021,
+          z + dir * 0.005,
+          0.011,
+          0.046,
+          0.006,
+        );
+    }
   }
   for (const d of [-1, 1]) {
     const bar = (
