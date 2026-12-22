@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 mkdirSync(".cache", { recursive: true });
 mkdirSync("release", { recursive: true });
 const temp = mkdtempSync(resolve(".cache/film-"));
+const reverse = process.argv.includes("--reverse");
 const transit = process.argv.includes("--bus");
 const braking = process.argv.includes("--braking");
 const ring = process.argv.includes("--ring");
@@ -55,20 +56,22 @@ try {
   await click("settings");
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
-  if (transit || braking || academy || crossing || ring) {
+  if (reverse || transit || braking || academy || crossing || ring) {
     await click("academy");
-    for (const [lesson, action, goal] of transit
-      ? [[9, "busDemo", "Incorporación facilitada"]]
-      : braking
-        ? [[7, "brakingDemo", "Frenada completada"]]
-        : ring
-          ? [[13, "ringDemo", "Segunda salida completada"]]
-          : crossing
-            ? [[9, "crossDemo", "Paso completado"]]
-            : [
-                [15, "parkDemo", "Estacionamiento completado"],
-                [17, "hillDemo", "10 m completados"],
-              ]) {
+    for (const [lesson, action, goal] of reverse
+      ? [[15, "parkDemo", "Estacionamiento completado"]]
+      : transit
+        ? [[9, "busDemo", "Incorporación facilitada"]]
+        : braking
+          ? [[7, "brakingDemo", "Frenada completada"]]
+          : ring
+            ? [[13, "ringDemo", "Segunda salida completada"]]
+            : crossing
+              ? [[9, "crossDemo", "Paso completado"]]
+              : [
+                  [15, "parkDemo", "Estacionamiento completado"],
+                  [17, "hillDemo", "10 m completados"],
+                ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
@@ -90,6 +93,10 @@ try {
         maxHeight: 900,
         everyNthFrame: 2,
       });
+      if (reverse) {
+        await wait(2350);
+        await page.keyboard.press("c");
+      }
       if (transit) {
         await page
           .locator("#nav")
@@ -137,7 +144,7 @@ try {
       );
       shot++;
       await page.waitForSelector("dialog[open]");
-      if (lesson === 15) {
+      if (lesson === 15 && !reverse) {
         await page.keyboard.press("Escape");
         await click("academy");
       }
@@ -233,6 +240,7 @@ const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (reverse && "release/Cabina-Hoya.mp4") ||
     (transit && "release/Guagua-35.mp4") ||
     (braking && "release/Manuel-de-Falla.mp4") ||
     (ring && "release/Glorieta-Siete-Palmas.mp4") ||

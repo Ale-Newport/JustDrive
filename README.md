@@ -4,7 +4,7 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
-**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla y la línea 35 en Hoya del Enamorado. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla, la línea 35 en Hoya del Enamorado y la cabina con cámara de marcha atrás. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 ![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/ortofoto.jpg)
 
@@ -13,6 +13,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 1. Busca una calle o selecciona una vía sobre el mapa. Para ver la zona desde el aire, abre **Capas** y selecciona **Ver ortofoto de Siete Palmas**. El campo de salida permite cambiar el sentido cuando la vía lo admite.
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
+
+Para [aparcar en Hoya del Enamorado](docs/uso.md#estacionamiento-en-línea), elige vehículo, hora y clima. Abre **Academia → 16. Estacionamiento → Ver demostración en 3D** y pulsa **C**. Gira la vista con **1** y **3**. Al seleccionar la marcha atrás, la cámara del salpicadero proyecta el recorrido previsto del coche. Los avisos de proximidad solo detectan vehículos simulados. Puedes repetir la maniobra con cualquiera de los doce modelos.
+
+![Maniobra con el SUV grande en Hoya del Enamorado, con espejos y cámara de marcha atrás](docs/media/cabina-hoya.jpg)
 
 En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. Ambos inicios están en Matías Vega Guerra. [Ver cómo se modelaron los recintos](docs/palmas.md#ciudad-deportiva-de-siete-palmas).
 

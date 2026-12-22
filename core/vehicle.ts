@@ -296,6 +296,8 @@ export function vehicle(index: number, p: Pose) {
       compression: 0,
       damper: 0,
       grip: 0,
+      driveTorque: 0,
+      tractionBrake: 0,
       profile: 0,
       roadRise: 0,
       sprung: 0,
@@ -374,6 +376,16 @@ export function relaxLateral(
   return target + (previous - target) * memory;
 }
 
+// Symmetric open axle. At the carrier the rotational speed is the
+// mean of the two half-shafts, including during reverse and cornering.
+export function carrierSpeed(c: Vehicle) {
+  const s = cars[c.index],
+    [fl, fr, rl, rr] = c.tyres;
+  if (!c.dist) return c.v / s.wheel;
+  const front = (fl.omega + fr.omega) / 2,
+    rear = (rl.omega + rr.omega) / 2;
+  return s.drive === "F" ? front : s.drive === "R" ? rear : (front + rear) / 2;
+}
 export function advance(
   c: Vehicle,
   u: Input,
@@ -440,7 +452,7 @@ export function advance(
   }
   const ratio =
     (c.gear === -1 ? (s.ev ? -1 : -3.35) : s.ratios[c.gear]) * s.final;
-  const coupled = ((c.v * ratio) / s.wheel) * 9.5493;
+  const coupled = carrierSpeed(c) * ratio * 9.5493;
   const engagement = clamp(1 - c.changeTime / 0.25, 0, 1);
   let drive = 0;
   if (c.energy <= 0) c.on = false;
@@ -537,6 +549,12 @@ export function advance(
       (brakeDemand + (u.hand ? 4 : 0) + 0.13 >=
         Math.abs(drive / m - gravity - rampGravity) ||
         (auto && c.dist === 0 && u.gas === 0 && ratio > 0)));
+  // Determine both tyre budgets before applying torque to either side.
+  // Traction control limits the common command within each driven axle.
+  let frontLimit = Infinity,
+    rearLimit = Infinity,
+    frontHigh = 0,
+    rearHigh = 0;
   for (let j = 0; j < 4; j++) {
     const tyre = c.tyres[j],
       steering = j < 2,
@@ -592,6 +610,7 @@ export function advance(
         )
       : 0;
     tyre.steer = steer;
+    tyre.driveTorque = tyre.tractionBrake = 0;
     if (atRest) {
       tyre.omega = tyre.slip = 0;
       tyre.lateral = (gravityRight * load) / normal;
@@ -604,7 +623,6 @@ export function advance(
       vy = c.side + c.spin * dx;
     const longitudinal = a * vx + b * vy,
       transverse = -b * vx + a * vy;
-    const axle = s.drive === "4" ? 0.5 : Number(steering === (s.drive === "F"));
     const cap = load * mu;
     const speedRef = Math.max(2.4, Math.abs(longitudinal));
     const slipAngle = Math.atan(transverse / speedRef);
@@ -617,65 +635,105 @@ export function advance(
       -cap,
       cap,
     );
-    const rearLocked = u.hand && !steering;
+    tyre.lateral = corner;
     const reserve = Math.sqrt(Math.max(0, cap * cap - (corner * 0.86) ** 2));
-    const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
-    const service =
-      ((brakeDemand - regen) * m * (steering ? brakeBias : 1 - brakeBias)) / 2;
-    const assistBrake =
-      stabilise && sign === -Math.sign(error)
-        ? Math.min(0.33 * cap, Math.abs(error) * m)
-        : 0;
-    const requested = service + regen * m * axle * 0.5 + assistBrake;
-    const brake = rearLocked ? m * 3 : Math.min(requested, reserve * 0.992);
-    if (!rearLocked && speed > 1.3 && requested > reserve) c.abs = true;
-    const demand = drive * axle * 0.5;
-    if (Math.abs(demand) > reserve && u.gas > 0.1) c.tc = true;
-    const motor = clamp(demand, -reserve, reserve);
-    // Backward Euler for wheel inertia and linear longitudinal stiffness.
-    // The friction ellipse then limits the resultant at each contact patch.
-    if (!tyre.load || (!c.dist && speed > 0 && tyre.omega === 0))
-      tyre.omega = longitudinal / s.wheel;
-    const angular = tyre.omega * s.wheel;
-    const free = angular + (dt * motor) / effectiveWheelMass;
-    const stiffness = (load * 16) / speedRef;
-    const response = dt / effectiveWheelMass;
-    // At zero angular speed a brake can hold the wheel, never drive it
-    // backwards. Test static equilibrium with the road reaction included,
-    // then solve the slipping branch only if brake torque is exhausted.
-    const locked = clamp(-stiffness * longitudinal, -reserve, reserve);
-    const residual = free - response * locked;
-    const trial = free - Math.sign(residual) * brake * response;
-    const force =
-      Math.abs(residual) <= brake * response
-        ? locked
-        : clamp(
-            (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
-            -reserve,
-            reserve,
-          );
-    const contact = rearLocked
-      ? -Math.tanh(longitudinal / 0.115) * cap * 0.8
-      : force;
-    const available = Math.sqrt(Math.max(0, cap * cap - contact * contact));
-    const lateral =
-      clamp(corner, -available, available) * (rearLocked ? 0.22 : 1);
-    const circum = free - response * contact;
-    const next = rearLocked
-      ? 0
-      : Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
-    tyre.omega = next / s.wheel;
-    tyre.angle = (tyre.angle + dt * tyre.omega) % (2 * Math.PI);
-    tyre.slip = (next - longitudinal) / speedRef;
-    tyre.force = contact;
-    tyre.lateral = lateral;
-    const forward = a * contact - b * lateral - load * (patch?.grade ?? 0),
-      right = b * contact + a * lateral - load * (patch?.bank ?? 0);
-    fx += forward;
-    fy += right;
-    moment += dx * right - dy * forward;
-    work += Math.max(0, motor * longitudinal);
+    if (steering) {
+      frontLimit = Math.min(frontLimit, reserve);
+      frontHigh = Math.max(frontHigh, reserve);
+    } else {
+      rearLimit = Math.min(rearLimit, reserve);
+      rearHigh = Math.max(rearHigh, reserve);
+    }
   }
+  if (!atRest)
+    for (let j = 0; j < 4; j++) {
+      const tyre = c.tyres[j],
+        steering = j < 2,
+        sign = j % 2 ? 1 : -1;
+      const dx = steering ? lf : -lr,
+        dy = sign * track * 0.5;
+      const a = Math.cos(tyre.steer),
+        b = Math.sin(tyre.steer);
+      const longitudinal = a * (c.v - c.spin * dy) + b * (c.side + c.spin * dx);
+      const load = tyre.load,
+        corner = tyre.lateral,
+        cap = load * tyre.grip;
+      const reserve = Math.sqrt(Math.max(0, cap * cap - (corner * 0.86) ** 2));
+      const patch = patches?.[j];
+      const speedRef = Math.max(2.4, Math.abs(longitudinal));
+      const axle =
+        s.drive === "4" ? 0.5 : Number(steering === (s.drive === "F"));
+      const rearLocked = u.hand && !steering;
+      const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
+      const service =
+        ((brakeDemand - regen) * m * (steering ? brakeBias : 1 - brakeBias)) /
+        2;
+      const assistBrake =
+        stabilise && sign === -Math.sign(error)
+          ? Math.min(0.33 * cap, Math.abs(error) * m)
+          : 0;
+      const requested = service + regen * m * axle * 0.5 + assistBrake;
+      const brake = rearLocked ? m * 3 : Math.min(requested, reserve * 0.992);
+      if (!rearLocked && speed > 1.3 && requested > reserve) c.abs = true;
+      const demand = drive * axle * 0.5;
+      const common = steering ? frontLimit : rearLimit;
+      if (Math.abs(demand) > common && u.gas > 0.1) c.tc = true;
+      // A brake on the low-grip side can react part of the common
+      // half-shaft torque. Limit the intervention, never redirect braking
+      // torque into propulsion, and account for the drive work it absorbs.
+      const powered =
+        u.gas > 0.1 && Math.sign(demand) === Math.sign(ratio) && !rearLocked;
+      const limit = powered
+        ? Math.min(steering ? frontHigh : rearHigh, common + 0.31 * m * g)
+        : common;
+      const shaft = clamp(demand, -limit, limit);
+      const motor = clamp(shaft, -reserve, reserve);
+      tyre.driveTorque = shaft * s.wheel;
+      tyre.tractionBrake = Math.abs(shaft - motor) * s.wheel;
+      // Backward Euler for wheel inertia and linear longitudinal stiffness.
+      // The friction ellipse then limits the resultant at each contact patch.
+      if (!tyre.load || (!c.dist && speed > 0 && tyre.omega === 0))
+        tyre.omega = longitudinal / s.wheel;
+      const angular = tyre.omega * s.wheel;
+      const free = angular + (dt * motor) / effectiveWheelMass;
+      const stiffness = (load * 16) / speedRef;
+      const response = dt / effectiveWheelMass;
+      // At zero angular speed a brake can hold the wheel, never drive it
+      // backwards. Test static equilibrium with the road reaction included,
+      // then solve the slipping branch only if brake torque is exhausted.
+      const locked = clamp(-stiffness * longitudinal, -reserve, reserve);
+      const residual = free - response * locked;
+      const trial = free - Math.sign(residual) * brake * response;
+      const force =
+        Math.abs(residual) <= brake * response
+          ? locked
+          : clamp(
+              (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
+              -reserve,
+              reserve,
+            );
+      const contact = rearLocked
+        ? -Math.tanh(longitudinal / 0.115) * cap * 0.8
+        : force;
+      const available = Math.sqrt(Math.max(0, cap * cap - contact * contact));
+      const lateral =
+        clamp(corner, -available, available) * (rearLocked ? 0.22 : 1);
+      const circum = free - response * contact;
+      const next = rearLocked
+        ? 0
+        : Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
+      tyre.omega = next / s.wheel;
+      tyre.angle = (tyre.angle + dt * tyre.omega) % (2 * Math.PI);
+      tyre.slip = (next - longitudinal) / speedRef;
+      tyre.force = contact;
+      tyre.lateral = lateral;
+      const forward = a * contact - b * lateral - load * (patch?.grade ?? 0),
+        right = b * contact + a * lateral - load * (patch?.bank ?? 0);
+      fx += forward;
+      fy += right;
+      moment += dx * right - dy * forward;
+      work += Math.max(0, shaft * longitudinal);
+    }
   if (atRest) {
     c.v = c.side = c.spin = c.ay = c.ax = 0;
   } else {

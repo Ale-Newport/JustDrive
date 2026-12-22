@@ -137,3 +137,47 @@ export function resolveContact(
   }
   return -relative;
 }
+
+export type Trunk = { x: number; z: number; radius: number };
+// Closest point of the finite body, including a rounded contact normal
+// when the bumper just clips a tree. The lever is about the mass centre.
+export function trunkContact(c: Vehicle, tree: Trunk): Contact | undefined {
+  if (Math.abs(tree.x - c.x) > 4 || Math.abs(tree.z - c.z) > 4) return;
+  const spec = cars[c.index],
+    body = bodyCenter(c, spec);
+  const x = tree.x - body.x,
+    z = tree.z - body.z,
+    dx = Math.cos(c.yaw),
+    dz = Math.sin(c.yaw);
+  const u = dx * x + dz * z,
+    v = dx * z - dz * x;
+  const du = spec.length / 2,
+    dv = spec.width / 2;
+  let a = clamp(u, -du, du),
+    b = clamp(v, -dv, dv);
+  let right = b - v,
+    forward = a - u;
+  const dist = Math.hypot(right, forward);
+  let depth = tree.radius - dist;
+  if (depth <= 0) return;
+  if (dist > 1e-8) {
+    forward /= dist;
+    right /= dist;
+  } else if (du - Math.abs(u) < dv - Math.abs(v)) {
+    forward = u > 0 ? -1 : 1;
+    right = 0;
+    a = -du * forward;
+    depth += du - Math.abs(u);
+  } else {
+    right = v > 0 ? -1 : 1;
+    forward = 0;
+    b = -dv * right;
+    depth += dv - Math.abs(v);
+  }
+  return {
+    nx: dx * forward - dz * right,
+    nz: dz * forward + dx * right,
+    depth,
+    lever: (a + (0.5 - spec.staticFront) * spec.base) * right - b * forward,
+  };
+}

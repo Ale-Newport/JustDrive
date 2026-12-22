@@ -6,6 +6,7 @@ import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
 import { lateralSpace } from "./formation.ts";
 import {
   angle,
+  clamp,
   distance,
   rng,
   width,
@@ -249,24 +250,94 @@ export function practiceParking(
   attempt.done = attempt.held >= 1 - 1e-8;
 }
 
-// Demonstration on this one approach, with the school automatic on dry asphalt.
-// All movements go through the same idle torque, steering rate and brakes as a drive.
-export function demonstrateParking(c: Vehicle, u: Input, t: number) {
-  const end = c.dist >= 7.32;
-  const target = c.dist < 0.1 || c.dist >= 7.08 ? 0 : c.dist < 3.36 ? 1 : -1;
-  u.steer += Math.max(-3.8 * step, Math.min(3.8 * step, target - u.steer));
-  u.brake = t < 1.65 || end ? 1 : 0;
-  u.hand = t < 1.4 || (end && Math.abs(c.v) < 0.02);
-  if (t > 0.85 && c.gear !== -1) shift(c, -1, 0);
-  return t < 1.65
-    ? "Señaliza, observa y selecciona R"
-    : end
-      ? "Detén el coche y acciona el freno de mano"
-      : target === 1
-        ? "Gira a la derecha y vigila el frontal"
-        : target === -1
-          ? "Contravolante a la izquierda"
-          : c.dist < 0.1
-            ? "Suelta el freno con suavidad"
-            : "Centra el volante";
+// Two arcs joined through a finite-rate steering reversal. Estimate how
+// far the back axle will move sideways while steering passes through centre,
+// then during the return arc. Only used for a demonstration at the Hoya bay.
+export class ParkingDriver {
+  phase = 0;
+  target: Input = { gas: 0, brake: 1, hand: true, steer: 0, clutch: 0 };
+  constructor(readonly bay: Bay) {}
+  drive(c: Vehicle, u: Input, t: number) {
+    const spec = cars[c.index],
+      v = Math.max(0, -c.v);
+    const p = parkingPosition(c, this.bay);
+    const limit = Math.min(spec.steer, Math.atan(spec.base / 4.15));
+    const rear = p.right - (spec.base / 2) * Math.sin(p.yaw);
+    const radius = spec.base / Math.tan(limit / (1 + 0.012 * v * v));
+    const crossingTime = (2 * limit) / 1.65;
+    const projected =
+      rear +
+      radius * (1 - Math.cos(p.yaw)) -
+      v * (crossingTime + 0.09) * Math.sin(p.yaw);
+    if (t > 0.85 && c.gear !== -1) shift(c, -1, u.clutch);
+    if (this.phase === 0 && c.dist > 0.1) this.phase = 1;
+    if (this.phase === 1 && projected >= 0) this.phase = 2;
+    if (
+      this.phase === 2 &&
+      p.yaw > (-v * (crossingTime * 0.25 + 0.068)) / radius
+    )
+      this.phase = 3;
+    if (this.phase === 3 && p.yaw >= -0.019) this.phase = 4;
+    const stop = this.phase === 4,
+      hold = t < 1.6 || stop;
+    const approach = (a: number, b: number, r: number) =>
+      a + clamp(b - a, -step * r, step * r);
+    const error = 0.76 - v,
+      input = this.target;
+    input.steer =
+      this.phase === 1
+        ? limit / spec.steer
+        : this.phase === 2
+          ? -limit / spec.steer
+          : 0;
+    input.gas = hold
+      ? 0
+      : spec.ev
+        ? clamp(0.18 + 0.4 * error, 0, 1)
+        : spec.auto
+          ? 0
+          : clamp(0.14 + 0.08 * error, 0, 1);
+    input.clutch = spec.auto
+      ? 0
+      : hold
+        ? 1
+        : clamp(0.796 - 0.115 * error, 0.7, 0.81);
+    input.brake = hold ? 1 : clamp(-error * 0.52, 0, 0.4);
+    input.hand = t < 1.4 || (stop && Math.abs(c.v) < 0.02);
+    u.steer = approach(u.steer, input.steer, 3.8);
+    u.gas = approach(u.gas, input.gas, 3.1);
+    u.clutch = approach(u.clutch, input.clutch, 1.55);
+    u.brake = approach(u.brake, input.brake, 4.8);
+    u.hand = input.hand;
+    return t < 1.6
+      ? "Señaliza, observa y selecciona R"
+      : stop
+        ? "Detén el coche y acciona el freno de mano"
+        : this.phase === 1
+          ? "Gira a la derecha y vigila el frontal"
+          : this.phase === 2
+            ? "Contravolante a la izquierda"
+            : this.phase === 3
+              ? "Centra el volante"
+              : spec.ev
+                ? "Acelera con suavidad"
+                : spec.auto
+                  ? "Suelta el freno con suavidad"
+                  : "Busca el punto de fricción";
+  }
+}
+
+// Pose of the rear bumper along an arc for the current *road* wheel angle.
+// d is positive in reverse and measured at the centre of the rear axle.
+export function bumperAt(c: Vehicle, d: number) {
+  const s = cars[c.index],
+    k = Math.tan(c.wheel) / s.base,
+    theta = -k * d;
+  const axle = offset(c, -s.staticFront * s.base, 0);
+  const at =
+    Math.abs(k) < 1e-7
+      ? offset(axle, -d, 0)
+      : offset(axle, Math.sin(theta) / k, (1 - Math.cos(theta)) / k);
+  at.yaw += theta;
+  return offset(at, (s.base - s.length) / 2, 0);
 }

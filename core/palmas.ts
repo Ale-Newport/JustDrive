@@ -1,3 +1,4 @@
+import patios from "./patios.json";
 import { strFromU8 } from "fflate";
 import { clamp } from "./network.ts";
 
@@ -12,6 +13,11 @@ export class Palmas {
   constructor(dem: Uint8Array, features: Uint8Array, buildings: Uint8Array) {
     this.layers = JSON.parse(strFromU8(features));
     this.city = JSON.parse(strFromU8(buildings));
+    // Local cadastral cutouts from the pinned lp-1/OSM pair.
+    for (const part of patios.lugo.parts) {
+      const key = Math.floor(part[1] / 1600) * 512 + Math.floor(part[2] / 1600);
+      (this.city.additions[key] ??= []).push(part);
+    }
     this.dem = new Int16Array(dem.buffer, dem.byteOffset, dem.byteLength / 2);
     if (this.dem.length !== 3200 * 3600) throw Error("Malla MDT incompatible");
     for (let i = 0; i < this.dem.length; i += 3200)

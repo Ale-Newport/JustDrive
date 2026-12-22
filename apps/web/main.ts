@@ -433,9 +433,9 @@ async function setLesson(i: number, local = false) {
   if (bay) {
     show(
       "Estacionamiento en línea",
-      "<p>Siete Palmas · Calle Hoya del Enamorado</p><p>Practica en un hueco simulado de 8 m a tu derecha. La demostración usa el compacto automático en seco y sin tráfico. Al practicar conservarás tu coche y tus ajustes.</p>" +
+      "<p>Siete Palmas · Calle Hoya del Enamorado</p><p>Practica en un hueco simulado de 8 m a tu derecha. La demostración usa el vehículo y el clima elegidos, sin tráfico y con su transmisión original. Al practicar conservarás tus ajustes.</p>" +
         "<p>Señaliza, comprueba los espejos y selecciona R con el freno pisado. Pulsa y suelta el freno de mano. El automático de combustión retrocede al soltar el freno.</p>" +
-        "<p>Gira a la derecha para introducir la parte trasera. Vigila el frontal, gira a la izquierda y endereza. Deja toda la carrocería dentro. Detente y mantén el freno de mano un segundo o usa P en un automático.</p>" +
+        "<p>Con C puedes ver la cámara de marcha atrás en la cabina. El aviso sonoro solo detecta vehículos simulados. Gira a la derecha para introducir la parte trasera. Vigila el frontal, gira a la izquierda y endereza. Deja toda la carrocería dentro. Detente y mantén el freno de mano un segundo o usa P en un automático.</p>" +
         btn("parkPractice", "Preparar salida") +
         btn("parkDemo", "Ver demostración en 3D", "secondary") +
         btn("parkLocal", "Práctica libre cerca de mi salida", "secondary"),
@@ -668,8 +668,10 @@ async function menu(key: string) {
           label("seat", "Altura del asiento (cm)", undefined, -20, 20) +
           label("seatBack", "Asiento hacia atrás (cm)", undefined, -12, 18) +
           item("mirrors", "Ajustar retrovisores") +
+          label("headMotion", "Movimiento de cabeza por aceleración") +
           label("voice", "Instrucciones de voz local") +
           label("sound", "Sonido") +
+          label("parkingAid", "Cámara de marcha atrás y aviso de vehículos") +
           label("assist", "Cambio y embrague asistidos") +
           label("mouse", "Dirección con ratón") +
           list(
@@ -708,7 +710,7 @@ async function menu(key: string) {
     case "controls":
       show(
         "Controles",
-        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar.</p>" +
+        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar. Desde el asiento, mantén 1 o 3 para consultar los lados. Con Alt izquierdo también puedes mirar sobre el hombro.</p>" +
           btn("calibrate", "Calibrar dispositivos y palanca en H") +
           list(
             Object.entries(s.keys)
@@ -1403,11 +1405,11 @@ async function start(event = -1, type = "") {
                       : bay
                         ? 15
                         : 17,
-              car: transit || braking || bay || cross || ring ? 0 : 1,
+              car: bay ? s.car : transit || braking || cross || ring ? 0 : 1,
               assist: false,
               density: 0,
-              hour: 13,
-              weather: 0,
+              hour: bay ? s.hour : 13,
+              weather: bay ? s.weather : 0,
             }
           : review
             ? report.config

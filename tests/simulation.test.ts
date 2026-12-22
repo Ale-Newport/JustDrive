@@ -422,16 +422,17 @@ test("Estacionamiento con el compacto a 120 Hz, sin tocar el bordillo ni los coc
     hoyaBay,
     constrainCurb,
     parkingAttempt,
-    demonstrateParking,
+    ParkingDriver,
     practiceParking,
   } = await import("../core/parking.ts");
   const { vehicleContact } = await import("../core/contact.ts");
   const bay = hoyaBay(net)!;
   const c = vehicle(0, net.point(bay.edge, bay.t, true));
+  const driver = new ParkingDriver(bay);
   const result = parkingAttempt(c, bay),
     u = { ...input };
   for (let i = 1; i <= 16 / step; i++) {
-    demonstrateParking(c, u, i * step);
+    driver.drive(c, u, i * step);
     advance(c, u, net.contactPlane(c, bay.edge, cars[c.index]));
     assert.equal(constrainCurb(c, bay), undefined);
     for (const o of bay.parked)
@@ -682,7 +683,9 @@ test("Paso de peatones desde el parque con el compacto a 120 Hz en seco y lluvia
 test("El modelo de neumáticos distingue los firmes importados y se omiten los troncos dentro de la vía", async () => {
   const { intrudes } = await import("../apps/web/streets.ts");
   const { roadMaterial } = await import("../core/surface.ts");
-  assert.ok(intrudes(net, 48352.4, 9575));
+  assert.ok(!intrudes(net, 48352.4, 9575));
+  const shared = net.point(125047, 0.54, true);
+  assert.ok(intrudes(net, shared.x, shared.z));
   assert.equal(roadMaterial(undefined), "asphalt");
   const { offset } = await import("../core/parking.ts");
   const sidewalk = offset(net.point(start, 0), 55, 6.53);

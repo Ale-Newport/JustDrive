@@ -1,8 +1,16 @@
+import type { Trunk } from "../../core/contact.ts";
+import patios from "../../core/patios.json";
 import { customProps } from "./albahaca.ts";
 import { localPavement } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import * as T from "three";
-import { rng, width, type Network } from "../../core/network.ts";
+import {
+  rng,
+  sharedWay,
+  distance,
+  width,
+  type Network,
+} from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { treeWell } from "./hoya.ts";
 
@@ -64,6 +72,10 @@ export function intrudes(net: Network, x: number, z: number) {
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
+  if (r[0] === sharedWay)
+    return (
+      distance({ x, z }, net.point(n.edge, n.t, true)) < width(r) / 2 + 0.15
+    );
   return (
     !r[8] && (n.d < width(r) * 0.5 + 0.15 || localPavement(r[0], { x, z }))
   );
@@ -169,6 +181,7 @@ export function streets(
   texture: T.Texture,
   quality: number,
   palm: (b: Batch, x: number, y: number, z: number, h: number) => void,
+  trunks: Trunk[] = [],
 ) {
   const features = net.palmas?.layers[key];
   if (!features) return;
@@ -239,6 +252,11 @@ export function streets(
       const w = mature
         ? 0.24 + rand() * 0.07
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
+      if (
+        (hoya && station > 0 && station < 208) ||
+        patios.lugo.trees.some((row) => row[0] === id)
+      )
+        trunks.push({ x, z, radius: w });
       for (let j = 0; j < 6; j++) {
         const trunk = (i: number, pt: V, a: number): V => [
           pt[0] + Math.cos((i * Math.PI) / 3) * a,
@@ -372,6 +390,7 @@ export function streets(
       square: 0xc2aa8b,
     };
     if (colorsByUse[kind]) {
+      if (kind === "garden" && id === patios.east.garden) continue;
       const points: T.Vector2[] = [];
       for (let i = 0; i < coords.length; i += 2)
         points.push(new T.Vector2(coords[i] / 10, coords[i + 1] / 10));

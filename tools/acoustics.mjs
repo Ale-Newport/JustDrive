@@ -44,9 +44,16 @@ try {
                   doors: passing === "doors" ? 0.5 : 0,
                 },
               ]
-            : passing
+            : passing && passing !== "sensorLeft"
               ? [{ x: 0, z: 3, yaw: 0 }]
               : [],
+          passing === "sensorLeft"
+            ? {
+                nearest: 0.21,
+                pan: -1,
+                distances: [0.21, Infinity, Infinity, Infinity],
+              }
+            : undefined,
         );
         const data = await engine.ctx.startRendering();
         const rms = [];
@@ -70,6 +77,7 @@ try {
         cabin: await scenario(0, 3700, 18, 1, true, true),
         bus: await scenario(0, 0, 0, 0, false, false, "bus"),
         doors: await scenario(0, 0, 0, 0, false, false, "doors"),
+        sensorLeft: await scenario(0, 0, 0, 0, false, false, "sensorLeft"),
         right: await scenario(0, 0, 0, 0, false, false, true),
       };
     } finally {
@@ -88,6 +96,7 @@ try {
     result.doors.rms[0] > result.bus.rms[0] &&
       result.bus.rms[0] > result.bus.rms[1],
   );
+  assert.ok(result.sensorLeft.rms[0] > result.sensorLeft.rms[1]);
   assert.ok(result.right.rms[0] < result.right.rms[1]);
 } finally {
   await browser.close();

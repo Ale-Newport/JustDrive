@@ -1,3 +1,4 @@
+import patios from "./patios.json";
 import { schoolPaint } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
@@ -61,14 +62,21 @@ export const distance = (a: Point, b: Point) =>
 export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const nameOf = (r: Way) =>
   r[1] || r[2] || (r[9] ? "Glorieta" : "Vía sin nombre");
+// Only the mapped single shared approach, preserving the raw centreline
+// for graph and edition matching. Both directions use the same path.
+export const sharedWay = patios.lugo.way;
 export const lanes = (r: Way) =>
-  clamp(r[5] || (r[4] ? (r[3] <= 1 ? 2 : 1) : r[3] === 8 ? 1 : 2), 1, 8);
+  r[0] === sharedWay
+    ? 1
+    : clamp(r[5] || (r[4] ? (r[3] <= 1 ? 2 : 1) : r[3] === 8 ? 1 : 2), 1, 8);
 export const width = (r: Way) =>
-  clamp(
-    r[6] / 10 || lanes(r) * (r[3] < 4 ? 3.5 : r[3] === 8 ? 3.9 : 3.12),
-    2.6,
-    32,
-  );
+  r[0] === sharedWay
+    ? patios.lugo.width
+    : clamp(
+        r[6] / 10 || lanes(r) * (r[3] < 4 ? 3.5 : r[3] === 8 ? 3.9 : 3.12),
+        2.6,
+        32,
+      );
 export const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -379,7 +387,11 @@ export class Network {
   point(i: number, t = 0.5, lane = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
-    const off = lane ? (width(r) * (1 - 1 / lanes(r))) / 2 : 0;
+    const off = lane
+      ? r[0] === sharedWay
+        ? Math.sign(i) * patios.lugo.offset
+        : (width(r) * (1 - 1 / lanes(r))) / 2
+      : 0;
     return {
       x: a.x + (b.x - a.x) * t - Math.sin(yaw) * off,
       z: a.z + (b.z - a.z) * t + Math.cos(yaw) * off,

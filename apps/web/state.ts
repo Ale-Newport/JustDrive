@@ -77,6 +77,8 @@ const defaults = {
   assist: false,
   voice: true,
   sound: true,
+  parkingAid: true,
+  headMotion: true,
   mouse: false,
   light: false,
   fov: 66,

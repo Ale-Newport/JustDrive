@@ -1,3 +1,6 @@
+import { cluster, door, steering, leather, upholstery } from "./cockpit.ts";
+import { ReverseScreen } from "./reverse.ts";
+import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
 import { Lighting } from "./lighting.ts";
 import { StreetReflections } from "./reflections.ts";
@@ -41,7 +44,7 @@ export class View {
   scene = new T.Scene();
   world: World;
   cam: T.PerspectiveCamera;
-  rear = new T.PerspectiveCamera(42, 3.8, 0.12, 650);
+  rear = new T.PerspectiveCamera(21, 3.8, 0.12, 650);
   root = new T.Group();
   model: T.Group;
   actors: T.Group[] = [];
@@ -71,19 +74,25 @@ export class View {
     camera.updateProjectionMatrix();
   }
   parkingCamera = false;
+  reverse: ReverseScreen;
+  scan?: Scan;
   horizon?: Horizon;
   lighting?: Lighting;
   reflections?: StreetReflections;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   lamp = new T.SpotLight(0xfff1bc, 125, 65, 0.58, 0.58, 1.22);
+  private secondBeam = new T.SpotLight(0xfff1bc, 0, 65, 0.58, 0.58, 1.22);
+  private reverseLamp = new T.SpotLight(0xf4f7ff, 0, 8, 1.02, 0.54, 1.62);
+  private sway = new T.Vector2();
+  private lastHead = 0;
   cabin = new T.Group();
   wheel = new T.Group();
-  mirror = new T.WebGLRenderTarget(456, 120);
+  mirror = new T.WebGLRenderTarget(684, 180);
   sideMirrors = [
-    new T.WebGLRenderTarget(224, 136),
-    new T.WebGLRenderTarget(224, 136),
+    new T.WebGLRenderTarget(336, 204),
+    new T.WebGLRenderTarget(336, 204),
   ];
-  sideCamera = new T.PerspectiveCamera(43, 224 / 136, 0.15, 650);
+  sideCamera = new T.PerspectiveCamera(32, 224 / 136, 0.15, 650);
   lastMirror = -1;
   rain?: ReturnType<typeof rainfall>;
   glass?: ReturnType<typeof windscreen>;
@@ -231,6 +240,10 @@ export class View {
       ),
       this.lamp,
       this.lamp.target,
+      this.secondBeam,
+      this.secondBeam.target,
+      this.reverseLamp,
+      this.reverseLamp.target,
     );
     this.model = vehicleMesh(s.car);
     if (s.quality > 0) {
@@ -238,10 +251,7 @@ export class View {
       this.reflections.apply(this.model);
     }
     this.root.add(this.model);
-    const dark = new T.MeshStandardMaterial({
-        color: 0x151d27,
-        roughness: 0.72,
-      }),
+    const dark = leather(0x151d27, s.quality),
       trim = new T.MeshStandardMaterial({
         color: 0x78838d,
         metalness: 0.76,
@@ -324,6 +334,7 @@ export class View {
     box(this.cabin, inlay, 0.374, -0.45, -0.293, 0.291, 0.183, 0.38, 0.033);
     box(this.cabin, chrome, 0.374, -0.354, -0.283, 0.122, 0.009, 0.151, 0.006);
     box(this.cabin, dark, 0.374, -0.348, -0.283, 0.108, 0.019, 0.139, 0.005);
+    upholstery(this.cabin, dark, trim, inlay);
     this.shifter.position.set(0.374, -0.338, -0.283);
     box(this.shifter, trim, 0, 0.056, 0, 0.012, 0.118, 0.012);
     box(this.shifter, inlay, 0, 0.108, 0, 0.052, 0.061, 0.055, 0.021);
@@ -374,96 +385,17 @@ export class View {
         0.085,
         0.025,
       ).rotation.x = 0.47;
-    const rim = new T.Mesh(new T.TorusGeometry(0.181, 0.018, 10, 48), dark);
-    this.wheel.add(rim);
-    box(this.wheel, dark, 0, 0, 0, 0.136, 0.105, 0.065, 0.028);
-    box(this.wheel, trim, 0, 0, 0, 0.343, 0.032, 0.024);
-    box(this.wheel, trim, 0, -0.1, 0, 0.043, 0.15, 0.025);
-    for (const sign of [-1, 1]) {
-      box(
-        this.wheel,
-        inlay,
-        sign * 0.108,
-        0.004,
-        0.015,
-        0.082,
-        0.054,
-        0.021,
-        0.01,
-      );
-      for (let i = 0; i < 3; i++)
-        box(
-          this.wheel,
-          trim,
-          sign * (0.086 + i * 0.02),
-          0.007,
-          0.03,
-          0.014,
-          0.017,
-          0.007,
-          0.002,
-        );
-      box(
-        this.wheel,
-        chrome,
-        sign * 0.11,
-        -0.026,
-        0.018,
-        0.088,
-        0.006,
-        0.011,
-        0.002,
-      );
-      box(
-        this.wheel,
-        dark,
-        sign * 0.172,
-        0.013,
-        0,
-        0.044,
-        0.102,
-        0.049,
-        0.02,
-      ).rotation.z = -sign * 0.19;
-      box(
-        this.wheel,
-        trim,
-        sign * 0.029,
-        -0.094,
-        0.012,
-        0.008,
-        0.146,
-        0.008,
-      ).rotation.z = -sign * 0.21;
-    }
-    box(
+    steering(
       this.wheel,
-      chrome,
-      0,
-      0.009,
-      0.035,
-      0.026,
-      0.026,
-      0.003,
-      0.001,
-    ).rotation.z = Math.PI / 4;
-    box(
-      this.wheel,
+      this.cabin,
+      s.car,
+      s.quality,
+      dark,
       inlay,
-      0,
-      0.009,
-      0.038,
-      0.019,
-      0.019,
-      0.003,
-      0.001,
-    ).rotation.z = Math.PI / 4;
-    this.wheel.add(
-      new T.Mesh(new T.TorusGeometry(0.164, 0.0013, 6, 80), stitch),
+      trim,
+      chrome,
+      stitch,
     );
-    this.wheel.position.set(0, -0.21, -0.416);
-    this.wheel.rotation.x = -0.19;
-    this.cabin.add(this.wheel);
     const mirror = new T.Mesh(
       new T.PlaneGeometry(0.239, 0.062),
       new T.MeshBasicMaterial({ map: this.mirror.texture, side: T.DoubleSide }),
@@ -490,9 +422,11 @@ export class View {
       );
       screen.position.set(x, y, z);
       this.cabin.add(screen);
+      return screen;
     };
     display(this.panel, 0, -0.151, -0.441, 0.289, 0.109);
-    display(this.dash, 0.33, -0.151, -0.433, 0.242, 0.142);
+    const displayMap = display(this.dash, 0.33, -0.151, -0.433, 0.242, 0.142);
+    this.reverse = new ReverseScreen(this.cabin, displayMap, s.quality);
     this.dash.image.height = 300;
     for (const [i, x] of [0.257, 0.337, 0.417].entries()) {
       const dial = new T.Mesh(
@@ -516,29 +450,15 @@ export class View {
     box(this.wiper, dark, 0.31, 0, 0, 0.63, 0.009, 0.011);
     this.wiper.position.set(-0.31, -0.235, -0.805);
     this.cabin.add(this.wiper);
-    for (const sign of [-1, 1]) {
-      const mirror = new T.Mesh(
-        new T.PlaneGeometry(0.154, 0.091),
-        new T.MeshBasicMaterial({
-          map: this.sideMirrors[sign > 0 ? 1 : 0].texture,
-          side: T.DoubleSide,
-        }),
-      );
-      mirror.position.set(sign * 0.518, -0.049, -0.538);
-      mirror.scale.x = -1;
-      this.cabin.add(mirror);
-      box(
+    for (const sign of [-1, 1])
+      door(
         this.cabin,
+        sign,
+        this.sideMirrors[sign > 0 ? 1 : 0].texture,
         dark,
-        mirror.position.x,
-        -0.049,
-        -0.556,
-        0.177,
-        0.106,
-        0.019,
-        0.009,
+        trim,
+        inlay,
       );
-    }
     const texShade = document.createElement("canvas");
     texShade.width = texShade.height = 128;
     const context = texShade.getContext("2d")!;
@@ -572,45 +492,7 @@ export class View {
   }
   instruments(car: Vehicle) {
     const c = this.panel.image.getContext("2d")!;
-    c.fillStyle = "#0c131c";
-    c.fillRect(0, 0, 512, 192);
-    c.textAlign = "center";
-    for (const [x, value, limit] of [
-      [101, Math.abs(car.v) * 3.6, 200],
-      [411, car.rpm, 7500],
-    ]) {
-      for (let j = 0; j <= 40; j++) {
-        c.strokeStyle =
-          j > 34 ? "#f4472a" : (j * limit) / 40 < value ? "#ffcd42" : "#647488";
-        c.lineWidth = j % 5 === 0 ? 5 : 3;
-        const a = Math.PI * (0.73 + (j * 1.54) / 40);
-        c.beginPath();
-        c.moveTo(x + Math.cos(a) * 82, 99 + Math.sin(a) * 82);
-        c.lineTo(
-          x + Math.cos(a) * (j % 5 === 0 ? 63 : 72),
-          99 + Math.sin(a) * (j % 5 === 0 ? 63 : 72),
-        );
-        c.stroke();
-      }
-      c.fillStyle = "white";
-      c.font = "bold 40px sans-serif";
-      c.fillText(String(Math.round(value)), x, 106);
-      c.font = "18px sans-serif";
-      c.fillText(x === 101 ? "km/h" : "rpm", x, 144);
-    }
-    c.fillStyle = "#ffca33";
-    c.font = "bold 48px sans-serif";
-    c.fillText(
-      car.park
-        ? "P"
-        : car.gear < 0
-          ? "R"
-          : car.gear === 0
-            ? "N"
-            : (cars[car.index].auto ? "D" : "") + car.gear,
-      256,
-      106,
-    );
+    cluster(c, car);
     if (this.flash) {
       c.fillStyle = "#58fa97";
       c.font = "32px sans-serif";
@@ -620,14 +502,6 @@ export class View {
         44,
       );
     }
-    c.fillStyle = "#cad5e1";
-    c.font = "19px sans-serif";
-    c.fillText(
-      Math.ceil((car.energy / cars[car.index].tank) * 100) + " %",
-      256,
-      149,
-    );
-    this.panel.needsUpdate = true;
     c.fillStyle = "#ffab46";
     c.font = "bold 18px sans-serif";
     c.fillText(
@@ -645,6 +519,8 @@ export class View {
       174,
       180,
     );
+    this.panel.needsUpdate = true;
+    if (this.scan) return;
     const d = this.dash.image.getContext("2d")!;
     d.fillStyle = "#0a111a";
     d.fillRect(0, 0, 512, 300);
@@ -901,8 +777,23 @@ export class View {
           : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
       cz,
     );
+
+    if (inside && s.headMotion !== false) {
+      // Small bounded head lag in vehicle axes during changes of speed.
+      const dt = clamp(t - this.lastHead, 0, 0.15);
+      this.lastHead = t;
+      const response = 1 - Math.exp(-dt * 7);
+      this.sway.x +=
+        response * (clamp(-car.ay * 0.004, -0.03, 0.03) - this.sway.x);
+      this.sway.y +=
+        response * (clamp(-car.ax * 0.003, -0.024, 0.024) - this.sway.y);
+      const sideShift = this.sway.x,
+        foreShift = this.sway.y;
+      cam.position.x += foreShift * dx - sideShift * dz;
+      cam.position.z += foreShift * dz + sideShift * dx;
+    }
     cam.lookAt(
-      cx + Math.cos(rot),
+      cam.position.x + Math.cos(rot),
       cam.position.y +
         (mode === 6
           ? -grade - nose
@@ -914,20 +805,51 @@ export class View {
           : mode === 7
             ? 0.86
             : inside
-              ? 0.055
+              ? 0.113 + s.seat * 0.008
               : 0.035),
-      cz + Math.sin(rot),
+      cam.position.z + Math.sin(rot),
     );
     if (inside) cam.rotateZ(0.78 * (Math.atan(bank + lean) + car.roll));
     this.sky.material.uniforms.clockTime.value = t;
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
-    this.lamp.visible = lights;
-    this.lamp.intensity = this.high ? 290 : this.fogLights ? 171 : 125;
-    this.lamp.angle = this.high ? 0.37 : this.fogLights ? 0.84 : 0.58;
-    this.lamp.distance = this.high ? 128 : this.fogLights ? 41 : 65;
-    this.lamp.position.set(2 * dx, 0.72 + rise + 2 * nose, 2 * dz);
-    this.lamp.target.position.set(dx * 14, grade * 14, dz * 14);
+    const along = (0.5 - spec.staticFront) * spec.base,
+      lampHeight = spec.height * 0.427 + rise;
+    const front = along + spec.length * 0.5 + 0.045,
+      rear = along - spec.length * 0.5 - 0.045;
+    for (const sign of [-1, 1]) {
+      const lamp = sign === 1 ? this.secondBeam : this.lamp;
+      lamp.visible = lights;
+      lamp.intensity = this.high ? 147 : this.fogLights ? 88 : 65;
+      lamp.angle = this.high ? 0.37 : this.fogLights ? 0.84 : 0.58;
+      lamp.distance = this.high ? 128 : this.fogLights ? 41 : 65;
+      const q = sign * spec.width * 0.367;
+      const mount =
+        lampHeight +
+        front * (grade + nose - car.pitch) +
+        q * (bank + lean + car.roll);
+      lamp.position.set(front * dx - dz * q, mount, front * dz + dx * q);
+      lamp.target.position.set(
+        dx * 16 - dz * (q * 1.7 + 0.3),
+        16 * (grade + nose - car.pitch) +
+          (this.high ? 0.38 : sign > 0 ? 0.02 : -0.18),
+        dz * 16 + dx * (q * 1.7 + 0.3),
+      );
+    }
+    const reversing = car.gear === -1 && car.on;
+    this.reverseLamp.visible = reversing || this.braking || lights;
+    this.reverseLamp.intensity = reversing ? 4.7 : this.braking ? 1.7 : 0.34;
+    this.reverseLamp.color.setHex(reversing ? 0xf3f7ff : 0xff2212);
+    this.reverseLamp.position.set(
+      rear * dx,
+      lampHeight + rear * (grade + nose - car.pitch),
+      rear * dz,
+    );
+    this.reverseLamp.target.position.set(
+      (rear - 3) * dx,
+      (rear - 3) * grade - 0.18,
+      (rear - 3) * dz,
+    );
     if (this.rain) {
       this.rain.visible = !tunnel;
       this.glass!.visible = !tunnel;
@@ -957,23 +879,45 @@ export class View {
       world.ponds.reflect(renderer, this.scene, root, cam, t);
     }
     world.reflection?.render(renderer, this.scene, root, cam, t, dx, dz, grade);
+    this.scan =
+      car.gear === -1 && s.parkingAid !== false && car.on
+        ? scanBumper(car, world.net, this.edge, world.parked, actors)
+        : undefined;
     if (inside) {
-      this.rear.position.set(-dx * 1.93, 1.18 + rise - 1.93 * nose, -dz * 1.93);
+      this.reverse.render(
+        renderer,
+        this.scene,
+        world.net,
+        this.edge,
+        car,
+        t,
+        this.scan,
+      );
+      this.rear.position.set(
+        -dx * 1.93,
+        spec.height * 0.808 + rise - 1.93 * (grade + nose),
+        -dz * 1.93,
+      );
       const center = yaw + ((s.mirrorCenter || 0) * Math.PI) / 180;
       this.rear.lookAt(
         -Math.cos(center) * 10,
-        1 + rise - (grade + nose) * 10,
+        spec.height * 0.808 - 0.19 + rise - (grade + nose) * 10,
         -Math.sin(center) * 10,
       );
       if (t - this.lastMirror > (s.quality === 0 ? 0.125 : 0.06)) {
         this.lastMirror = t;
         // Reuse the main camera's sun map for all three mirrors.
         renderer.shadowMap.autoUpdate = false;
+        model.visible = true;
+        const mirrorOffset = spec.width * 0.5 + 0.106;
         for (const d of [-1, 1]) {
           this.sideCamera.position.set(
-            dx * 0.38 - dz * d,
-            1.08 + rise + 0.38 * nose + d * lean,
-            dz * 0.38 + dx * d,
+            dx * 0.31 - dz * d * mirrorOffset,
+            spec.height * 0.707 +
+              rise +
+              0.31 * (grade + nose) +
+              d * (bank + lean),
+            dz * 0.31 + dx * d * mirrorOffset,
           );
           const side =
             yaw - (d * ((d < 0 ? s.mirrorL : s.mirrorR) ?? 11) * Math.PI) / 180;
@@ -987,6 +931,7 @@ export class View {
           renderer.setRenderTarget(this.sideMirrors[d > 0 ? 1 : 0]);
           renderer.render(this.scene, this.sideCamera);
         }
+        model.visible = false;
         renderer.setRenderTarget(this.mirror);
         renderer.render(this.scene, this.rear);
         renderer.setRenderTarget(null);
@@ -999,8 +944,29 @@ export class View {
       }
       this.wiper.visible = this.wiping;
       this.wiper.rotation.z = (1 - Math.cos(t * 5)) * 0.78;
-      this.cabin.position.x = mode === 4 ? -0.705 : 0;
-      this.cabin.rotation.set(this.tilt, this.look, 0, "YXZ");
+      // Cancel the head transform only. Seat offsets move the eye relative
+      // to the dashboard and the passenger looks through the same cabin.
+      const reference = new T.Quaternion().setFromEuler(
+        new T.Euler(
+          Math.atan(grade + nose - car.pitch * 0.7 - 0.055),
+          -yaw - Math.PI / 2,
+          0.78 * (Math.atan(bank + lean) + car.roll),
+          "YXZ",
+        ),
+      );
+      this.cabin.quaternion.copy(cam.quaternion).invert().multiply(reference);
+      this.cabin.position
+        .set(
+          (mode === 4 ? -0.705 : 0) +
+            (cam.position.x - cx) * dz -
+            (cam.position.z - cz) * dx,
+          -s.seat / 100,
+          -(s.seatBack || 0) / 100 +
+            (cam.position.x - cx) * dx +
+            (cam.position.z - cz) * dz,
+        )
+        .applyQuaternion(this.cabin.quaternion);
+
       this.wheel.rotation.z =
         (-car.wheel * (s.steeringDegrees || 900) * Math.PI) /
         (360 * cars[car.index].steer);
@@ -1032,6 +998,7 @@ export class View {
     this.reflections?.dispose();
     dispose(this.scene);
     this.scene.environment?.dispose();
+    this.reverse.dispose();
     this.mirror.dispose();
     this.sideMirrors.forEach((m) => m.dispose());
     this.renderer.dispose();

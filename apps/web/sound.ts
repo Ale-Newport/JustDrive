@@ -1,3 +1,4 @@
+import type { Scan } from "../../core/proximity.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { cars, type Vehicle, type Input } from "../../core/vehicle.ts";
 import { clamp, rng } from "../../core/network.ts";
@@ -26,6 +27,9 @@ export class Engine {
   ev = false;
   cylinders = 4;
   lastGear?: number;
+  private ping!: GainNode;
+  private pingPan!: StereoPannerNode;
+  private pingStart = 0;
   constructor(enabled: boolean, index: number) {
     if (!enabled || !window.AudioContext) return;
     const ctx = (this.ctx = new AudioContext()),
@@ -108,6 +112,13 @@ export class Engine {
     low.gain.value = 0.32;
     this.bass.connect(low).connect(this.load);
     this.load.connect(this.motorLevel).connect(this.master);
+    const radar = ctx.createOscillator();
+    radar.frequency.value = 1040;
+    this.ping = ctx.createGain();
+    this.ping.gain.value = 0;
+    this.pingPan = ctx.createStereoPanner();
+    radar.connect(this.ping).connect(this.pingPan).connect(this.master);
+    radar.start();
     this.motor.start();
     this.bass.start();
   }
@@ -117,6 +128,7 @@ export class Engine {
     rain: boolean,
     cabin: boolean,
     actors: Participant[],
+    scan?: Scan,
   ) {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -127,6 +139,17 @@ export class Engine {
       p.setTargetAtTime(target, now, t);
     smooth(this.master.gain, cabin ? 0.415 : 0.65, 0.14);
     smooth(this.output.frequency, cabin ? 1740 : 7800, 0.18);
+    const range = scan?.nearest ?? Infinity;
+    if (!Number.isFinite(range)) this.pingStart = now - 1;
+    else if (now - this.pingStart >= 0.14 + 0.27 * range) this.pingStart = now;
+    smooth(this.pingPan.pan, (scan?.pan ?? 0) * 0.77, 0.035);
+    smooth(
+      this.ping.gain,
+      Number.isFinite(range) && (range <= 0.35 || now - this.pingStart < 0.1)
+        ? 0.13
+        : 0,
+      0.009,
+    );
     const base = this.ev
       ? 235 + c.rpm * 0.113
       : Math.max(18, (c.rpm * this.cylinders) / 120);

@@ -58,12 +58,16 @@ Los márgenes y tiempos son criterios de la práctica. La ubicación se estima s
 
 ### Estacionamiento en línea
 
-En la web elige **Academia → 16. Estacionamiento**. **Ver demostración en 3D** ejecuta la maniobra en seco con el compacto automático y sin tráfico. Puedes cambiar de cámara con **C**. La demostración vuelve a la lección y queda fuera del historial. **Preparar salida** coloca tu vehículo en Hoya del Enamorado con el freno de mano accionado. Para practicar sin el hueco guiado, utiliza **Práctica libre cerca de mi salida**.
+En la web elige **Academia → 16. Estacionamiento**. **Ver demostración en 3D** usa el coche elegido con su transmisión original, la hora y el clima del menú. Se desactiva el tráfico durante la demostración. Puedes cambiar de cámara con **C**. La demostración vuelve a la lección y queda fuera del historial. **Preparar salida** coloca tu vehículo en Hoya del Enamorado con el freno de mano accionado. Para practicar sin el hueco guiado, utiliza **Práctica libre cerca de mi salida**.
 
 1. Con las teclas predeterminadas, señaliza con **X**, observa el entorno y mantén **S**. Pulsa **R**. En manual mantén también **Mayús izquierdo** al seleccionar la marcha.
 2. Pulsa y suelta **Espacio**. Regula la velocidad con el freno. Con el automático de combustión, al soltarlo en R el coche puede retroceder al ralentí. En eléctrico usa el acelerador. En manual coordina el gas con la suelta del embrague.
 3. Usa **D** para iniciar el giro hacia el hueco y **A** para enderezar el coche. Observa el barrido del frontal. Las dos líneas amarillas del plano anticipan las esquinas traseras si mantienes el giro actual. El plano solo representa vehículos, bordillo y objetivo.
 4. Frena dentro del hueco y mantén el freno de mano un segundo. En automático también puedes seleccionar **P**. Consulta los márgenes y el ángulo con **Esc → Finalizar y ver informe**. Usa **Repetir sesión** para reintentarlo.
+
+En cabina, con el contacto puesto y **R**, el navegador pasa a mostrar la vista trasera. El rojo, el amarillo y el verde señalan hasta 0,6, 1,5 y 3 m de retroceso. Las guías muestran por dónde pasarían las esquinas si mantienes el volante. El modelo no prevé el deslizamiento ni la trayectoria de otros vehículos.
+
+Cuatro indicadores muestran los vehículos detectados hasta 1,8 m y la cifra en centímetros corresponde al más cercano. El pitido se acelera y se vuelve continuo a 35 cm. No cubre bordillos, muros, árboles ni personas. Para practicar sin estas ayudas, desactiva **Cámara de marcha atrás y aviso de vehículos** en Configuración.
 
 El objetivo de entrenamiento exige un metro de marcha atrás en la zona, toda la carrocería dentro, un margen longitudinal de al menos 25 cm en ambos extremos, una desviación de hasta 5° y un segundo inmóvil y sin contacto con el coche asegurado. Son tolerancias internas. El informe conserva los contactos de la maniobra aunque luego consigas la posición. Se excluyen los espejos del contorno. El indicador verde no acredita que el lugar real esté autorizado.
 
@@ -110,6 +114,8 @@ Conecta el dispositivo antes de iniciar la sesión y pulsa un botón. Abre Confi
 Para combinar periféricos, abre **Calibrar dispositivos y palanca en H**. Selecciona la función y el eje o botón. Registra el reposo y el recorrido máximo y pulsa **Asignar**. Para dirección, registra centro y tope derecho. Los ejes invertidos se reconocen por el sentido del recorrido. La zona muerta descarta pequeñas oscilaciones. Un exponente superior a 1 suaviza el inicio. La señal y el resultado se muestran en directo. Cada función se vincula al identificador expuesto por el navegador. Dos dispositivos idénticos con el mismo identificador no se distinguen.
 
 La primera asignación personalizada sustituye el esquema estándar completo del mando para evitar acciones duplicadas. Asigna todas las funciones necesarias. Los controles de teclado siguen disponibles. En manual sin asistencia, asigna cada posición de la palanca a su botón y pisa el embrague antes de engranar. Sin posición activa se selecciona punto muerto. Quita todas las asignaciones para volver al esquema estándar. El ajuste de giro total afecta a la animación del volante.
+
+En la web, mantén **1** para mirar a la izquierda o **3** para mirar a la derecha en cabina. Añade **Alt izquierdo** para mirar sobre el hombro y suelta para volver al frente. Una tecla reasignada a la conducción tiene prioridad. También puedes arrastrar para mirar. Para reducir el balanceo, desactiva **Movimiento de cabeza por aceleración**.
 
 Los retrovisores admiten ajuste angular en Configuración. El asiento se puede desplazar vertical y longitudinalmente. Pulsa U para largas, G para antiniebla y L para cruce. La pantalla central muestra la navegación y una estimación térmica del vehículo. Al arrastrar la mirada hacia abajo se ven los mandos inferiores.
 

@@ -10,6 +10,7 @@ import { hoyaAxis } from "./parking.ts";
 import { overlapsLevel } from "./contact.ts";
 import {
   Network,
+  sharedWay,
   type Pose,
   type Control,
   distance,
@@ -103,7 +104,8 @@ export class Traffic {
     if (this.density) this.service.populate(p, this.agents);
     if (this.agents.length >= this.density * 5) return;
     const edges = [...net.near(p.x, p.z, 150)].filter(
-      (i) => net.len(i) > 14 && net.way(i)[3] !== 8,
+      (i) =>
+        net.len(i) > 14 && net.way(i)[3] !== 8 && net.way(i)[0] !== sharedWay,
     );
     for (
       let n = 0;
@@ -155,7 +157,7 @@ export class Traffic {
         r = net.way(i),
         d = (a.lane?.edges[a.lane.index].length ?? net.len(i)) * (1 - a.t),
         control = applies(net, i),
-        options = net.choices(i);
+        options = net.choices(i).filter((j) => net.way(j)[0] !== sharedWay);
       if (a.lane) a.next = a.lane.edges[a.lane.index].next ?? 0;
       if (!a.next && options.length) {
         // A near reversal from a through lane into a parallel access

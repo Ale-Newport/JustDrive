@@ -60,6 +60,18 @@ El agua se nivela por separado en cada vaso a partir del terreno. La cascada se 
 
 ![Vista técnica de la fuente y el vaso superior en el motor del simulador](media/estanque.png)
 
+## Patios de Hoya y Quince de Noviembre
+
+Al este de Hoya del Enamorado, detrás de los tres bloques, se han adaptado los 72 vértices del [jardín 1209560437](https://www.openstreetmap.org/way/1209560437). Los pasos entre edificios siguen los cierres [1209560434](https://www.openstreetmap.org/way/1209560434) y [1209560435](https://www.openstreetmap.org/way/1209560435). Dos entrantes rectangulares de la huella dan envolventes de 24,40 × 12,26 m y 24,26 × 12,10 m en el sistema local de la calle. Sus medianas RGB en el [recorte de PNOA de 22 cm](../geo/palmas.json) son (123, 131, 120) y (128, 142, 125). Se interpretan como superficies verdes pavimentadas. Las marcas, jardines, luminarias y acabados son aproximaciones. No se acredita un uso deportivo ni acceso público.
+
+![Cámara de inspección de la malla de los patios y las cubiertas de Hoya](media/patios-hoya.jpg)
+
+En la [calle Quince de Noviembre](https://www.openstreetmap.org/way/312943847), el ancho por defecto de dos carriles invadía tres troncos cartografiados. Se conserva el eje de 49,72 m en el grafo y se interpreta una banda compartida de hormigón de 3,20 m, desplazada 1,15 m a la izquierda hacia el fondo de la calle. Ambos sentidos comparten la trayectoria. Se excluye el tráfico aleatorio en este tramo. El [recorte PNOA de 20 cm](../geo/north.json) tiene oclusiones de cubiertas y copas. El ancho y el desplazamiento se han elegido por espacio disponible y requieren medición de campo.
+
+Los alcorques siguen los nodos [4384066825](https://www.openstreetmap.org/node/4384066825), [4384066830](https://www.openstreetmap.org/node/4384066830) y [4384066855](https://www.openstreetmap.org/node/4384066855) a 26,83, 33,65 y 47,71 m del inicio. En la primera inspección faltaba una fachada. A la base lp-1 se añaden cinco partes del Catastro INSPIRE del municipio 35017. Se recortaron 6,37 m² al excluir los volúmenes ya presentes con una holgura de 16 cm. Tras redondear a decímetros, quedan 873,05 m² de planta y se estiman alturas a razón de 3,1 m por planta. Entre el metro 7 y el final hay 0,97 m de separación mínima entre la banda y las huellas originales del Catastro. El [generador](../geo/patios.py) comprueba las entradas y escribe [las geometrías derivadas](../core/patios.json). Se mantienen las atribuciones y condiciones de [los datos originales](#datos-y-licencias).
+
+![Vista técnica de la banda compartida y los tres alcorques en Quince de Noviembre](media/quince.jpg)
+
 ## Línea 35 y calle Albahaca
 
 La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la línea 35 entre Auditorio y La Ballena por Las Torres. Se contrastaron el orden y los códigos de seis paradas. La posición y las vías se extraen de las relaciones [18196120](https://www.openstreetmap.org/relation/18196120) y [18196121](https://www.openstreetmap.org/relation/18196121) del extracto de OpenStreetMap. Los destinos del panel son los de la línea. Cada recorrido del juego abarca aproximadamente un kilómetro alrededor de Siete Palmas.
@@ -126,6 +138,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/venues.py
 .venv/bin/python geo/parque.py
 .venv/bin/python geo/ponds.py --fetch
+.venv/bin/python geo/patios.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

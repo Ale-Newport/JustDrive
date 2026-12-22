@@ -1,3 +1,6 @@
+import { Glazing, windowLight } from "./facade.ts";
+import type { Trunk } from "../../core/contact.ts";
+import { eastPatios, sharedStreet } from "./patios.ts";
 import { bays, schoolArea, schoolParking, yardWalk } from "./albahaca.ts";
 import { busBays, schoolCrossing } from "../../core/saramago.ts";
 import { gardenBuilding, Ponds } from "./ponds.ts";
@@ -22,6 +25,7 @@ import * as T from "three";
 import { strFromU8 } from "fflate";
 import {
   Network,
+  sharedWay,
   angle,
   read,
   width,
@@ -43,6 +47,7 @@ export type V = [number, number, number];
 export class Batch {
   xyz: number[] = [];
   pavement = new Pavement();
+  glazing = new Glazing();
   rgb: number[] = [];
   color = new T.Color();
   cuts?: Volume[];
@@ -123,6 +128,7 @@ export class Batch {
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
     const paved = this.pavement.bind(g);
+    const glazed = this.glazing.bind(g);
     const m = new T.Mesh(
       g,
       new T.MeshLambertMaterial({
@@ -133,20 +139,24 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
+      (glazed ? "glazed-" : "") +
       (paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
+        (glazed ? "attribute vec3 pane; varying vec3 gcPane;\n" : "") +
         (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
         "varying vec3 gcPosition;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
           "#include <begin_vertex>\n gcPosition=position;" +
+            (glazed ? "gcPane=pane;" : "") +
             (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
+        (glazed ? "varying vec3 gcPane;\n" : "") +
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
         (wet ? "#define WET_STREET\n" : "") +
         (ortho ? "uniform sampler2D gcTerrain;\n#define LOCAL_TERRAIN\n" : "") +
@@ -284,6 +294,7 @@ export class Batch {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
+        ${glazed ? windowLight : ""}
         if(distance(vColor.rgb,vec3(1.,.847,.462))<.014)outgoingLight+=vec3(.93,.75,.49);
         #include <opaque_fragment>`,
       );
@@ -454,7 +465,9 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         for (const sign of [exterior]) {
           panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
+          const glass = b.xyz.length;
           panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
+          if (b.xyz.length - glass === 18) b.glazing.pane(glass, dx, dz);
           panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
           panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
           if (hoya) {
@@ -606,6 +619,7 @@ export class World {
   bay?: Bay;
   parked: Parked[];
   footprints = new Map<string, Footprint[]>();
+  trunks = new Map<string, Trunk[]>();
   blocked(p: Pose, w: number, l: number) {
     const c = Math.cos(p.yaw),
       s = Math.sin(p.yaw);
@@ -705,6 +719,7 @@ export class World {
                 if (this.closed || !this.needed.has(k)) {
                   dispose(g);
                   this.footprints.delete(k);
+                  this.trunks.delete(k);
                   return;
                 }
                 this.sectors.set(k, g);
@@ -720,6 +735,7 @@ export class World {
         dispose(g);
         this.sectors.delete(k);
         this.footprints.delete(k);
+        this.trunks.delete(k);
       }
     for (const k of this.tiles.keys()) {
       const [a, d] = k.split("_").map(Number);
@@ -780,6 +796,7 @@ export class World {
     if (this.bay && parkLocal && !this.park) {
       const model = new Batch();
       buildPark(model, this.net, this.bay.origin, this.quality > 0);
+      eastPatios(model, this.net, this.bay.origin, this.quality > 0);
       this.park = model.mesh(undefined, undefined, true);
       this.park.name = "Parque Juan Pablo II";
       this.park.castShadow = this.quality > 0;
@@ -873,7 +890,9 @@ export class World {
             building(houses, pts, net, this.quality > 0);
         }
       }
-    streets(group, b, props, net, key, this.leaves, this.quality, palm);
+    const trees: Trunk[] = [];
+    streets(group, b, props, net, key, this.leaves, this.quality, palm, trees);
+    if (trees.length) this.trunks.set(cx + "_" + cz, trees);
     schoolArea(group, b, props, net, inside);
     if (houses.xyz.length) {
       const mesh = houses.mesh(undefined, undefined, false, !!this.skyline);
@@ -1003,6 +1022,10 @@ export class World {
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
+        if (r[0] === sharedWay) {
+          sharedStreet(b, f, d, end, cos, sin);
+          continue;
+        }
         if (platform || (northExit && d < 3)) {
           bays(
             b,

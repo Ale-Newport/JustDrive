@@ -1,3 +1,4 @@
+import { sharedWay } from "../../core/network.ts";
 import { busSite, BusLesson } from "../../core/bus-lesson.ts";
 import { busBody } from "../../core/transit.ts";
 import type { Participant } from "../../core/traffic.ts";
@@ -19,6 +20,7 @@ import {
 } from "../../core/crossing.ts";
 import {
   vehicleContact,
+  trunkContact,
   bodyCenter,
   resolveContact,
   trafficModel,
@@ -67,7 +69,7 @@ import { Engine } from "./sound.ts";
 import {
   constrainCurb,
   schoolCurb,
-  demonstrateParking,
+  ParkingDriver,
   parkingAttempt,
   practiceParking,
 } from "../../core/parking.ts";
@@ -144,7 +146,7 @@ export async function drive(
           "</kbd></span>",
       )
       .join("") +
-    '</div><p>N · Punto muerto　 P · Aparcar　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
+    '</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
     (demo
       ? "Volver a la lección"
       : review
@@ -277,6 +279,8 @@ export async function drive(
     view.world.markBay(bay);
     view.parkingCamera = true;
   }
+  const parkingDriver =
+    type === "parkDemo" && bay ? new ParkingDriver(bay) : undefined;
   let demonstrationStep = "";
   if (s.mode === 2 && s.lesson === 17 && !review) {
     const slope = net.contactPlane(c, start.edge, spec).grade;
@@ -347,6 +351,7 @@ export async function drive(
     lastFps = 0,
     count = 0,
     done = false,
+    looking = false,
     drag = false;
   let finish: () => void;
   const ended = new Promise<void>((resolve) => {
@@ -598,11 +603,15 @@ export async function drive(
       width(r) / 2 +
       lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
     const flare = localPavement(r[0], c);
-    const outside = !flare && closest.d > paved + 0.8;
+    const shared = r[0] === sharedWay;
+    const lateral = shared
+      ? distance(c, net.point(edge, closest.t, true))
+      : closest.d;
+    const outside = !flare && lateral > paved + 0.8;
     if (outside && !rough) log("off");
     rough = outside;
-    if (!flare && closest.d > paved + 2.2) {
-      const point = net.point(edge, closest.t);
+    if (!flare && lateral > paved + 2.2) {
+      const point = net.point(edge, closest.t, shared);
       const d = distance(point, c),
         k = (paved + 2.1) / d;
       if (d > 0) {
@@ -694,14 +703,19 @@ export async function drive(
       value("up", buttonVal(0)),
       value("down", buttonVal(1)),
       value("camera", buttonVal(2)),
-      custom ? 0 : buttonVal(3),
+      spec.auto || s.assist
+        ? value("reverse", buttonVal(3))
+        : custom
+          ? 0
+          : buttonVal(3),
     ];
     buttons.forEach((v, i) => {
       if (v > 0.5 && !lastButtons.includes(i))
         button([k.up, k.down, k.camera, k.reverse][i]);
     });
     lastButtons = buttons.flatMap((v, i) => (v > 0.5 ? [i] : []));
-    if (!drag && p && !custom) view.look = axis(p.axes[2] || 0) * 2.22;
+    if (!drag && !looking && p && !custom)
+      view.look = axis(p.axes[2] || 0) * 2.22;
     const instructorBrake = Math.max(
       down("KeyJ"),
       value("teacher", pads[1]?.buttons[s.brake]?.value || 0),
@@ -760,9 +774,9 @@ export async function drive(
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
     } else if (type === "hillDemo") {
       demonstrationStep = demonstrateHill(c, u, t, report.hill?.progress || 0);
-    } else if (demo) {
+    } else if (parkingDriver) {
       turn = report.parking?.done ? 0 : 1;
-      demonstrationStep = demonstrateParking(c, u, t);
+      demonstrationStep = parkingDriver.drive(c, u, t);
     } else readInputs();
     if (!previousBrake && u.brake > 0.1) report.brakes++;
     if (!previousGas && u.gas > 0.1) report.accels++;
@@ -791,6 +805,16 @@ export async function drive(
     if (island !== undefined && island > 0.15 && !colliding)
       log("off", "Contacto con isleta simulada");
     let contact = island !== undefined;
+    if (!net.way(edge)[8])
+      for (const sector of view.world.trunks.values())
+        for (const tree of sector) {
+          const hit = trunkContact(c, tree);
+          if (!hit) continue;
+          contact = true;
+          const speed = resolveContact(c, hit, c);
+          if (!colliding && speed > 0.15)
+            log("off", "Contacto con árbol simulado");
+        }
     for (const parked of view.world.parked) {
       const hit = vehicleContact(c, parked, cars[parked.index]);
       if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
@@ -974,6 +998,17 @@ export async function drive(
     view.belt = belt;
     view.pedals = u;
     view.edge = edge;
+    if (!drag && (view.mode === 1 || view.mode === 4)) {
+      const assigned = Object.values(s.keys);
+      const direction =
+        Number(keys.has("Digit3") && !assigned.includes("Digit3")) -
+        Number(keys.has("Digit1") && !assigned.includes("Digit1"));
+      if (direction || looking) {
+        const target = direction * (keys.has("AltLeft") ? 2.16 : 0.92);
+        view.look += clamp(target - view.look, -dt * 6, dt * 6);
+        looking = !!direction || Math.abs(view.look) > 0.001;
+      }
+    }
     if (type === "busDemo" && !drag) {
       const look = clamp((t - 11) / 2, 0, 1) * clamp((22 - t) / 2, 0, 1);
       view.look += (0.27 * look - view.look) * Math.min(1, dt * 4);
@@ -1067,7 +1102,14 @@ export async function drive(
         $("rpm").textContent +
         "\n" +
         nameOf(r);
-    engine.tick(c, u, wet, view.mode === 1 || view.mode === 4, actors);
+    engine.tick(
+      c,
+      u,
+      wet,
+      view.mode === 1 || view.mode === 4,
+      actors,
+      view.scan,
+    );
     minimap();
     lastFrame = now;
   }

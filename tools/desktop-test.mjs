@@ -58,28 +58,43 @@ try {
     await page.locator('[data-go="weather"]:visible').first().click();
     await page.locator('[data-go="weatherSet:2"]').click();
   }
-  if (process.argv.includes("--bus")) {
+  const reverse = process.argv.includes("--reverse");
+  if (reverse) {
+    for (const action of ["academy", "lesson:15", "parkPractice"])
+      await page
+        .locator('[data-go="' + action + '"]:visible')
+        .first()
+        .click();
+  } else if (process.argv.includes("--bus")) {
     await page.click("#place");
     await page.locator('[data-go="venue:7"]').click();
     assert.match(await page.locator("#street").innerText(), /Albahaca/);
   }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
-  await page.keyboard.down("w");
-  await page.waitForTimeout(3000);
-  if (process.env.CI)
-    await page.waitForFunction(
-      () => Number(document.querySelector("#speed").textContent) > 5,
-    );
-  await page.keyboard.up("w");
-  const speed = Number(await page.locator("#speed").innerText());
-  console.log("km/h", speed);
-  assert.ok(speed > 5);
-  if (process.argv.includes("--bus")) {
+  if (reverse) {
     await page.keyboard.down("s");
-    await page.waitForFunction(
-      () => Number(document.querySelector("#speed").innerText) === 0,
-    );
+    await page.waitForTimeout(700);
+    await page.keyboard.press("r");
+    await page.waitForTimeout(380);
+    await page.keyboard.press("Space");
+  } else {
+    await page.keyboard.down("w");
+    await page.waitForTimeout(3000);
+    if (process.env.CI)
+      await page.waitForFunction(
+        () => Number(document.querySelector("#speed").textContent) > 5,
+      );
+    await page.keyboard.up("w");
+    const speed = Number(await page.locator("#speed").innerText());
+    console.log("km/h", speed);
+    assert.ok(speed > 5);
+    if (process.argv.includes("--bus")) {
+      await page.keyboard.down("s");
+      await page.waitForFunction(
+        () => Number(document.querySelector("#speed").innerText) === 0,
+      );
+    }
   }
   for (const name of ["exterior", "cabina"]) {
     if (name === "cabina") {
@@ -110,9 +125,18 @@ try {
       };
     });
     console.log(name, bench);
+    if (reverse) {
+      assert.match(await page.locator("#gear").textContent(), /R/);
+      assert.equal(Number(await page.locator("#speed").innerText()), 0);
+    }
     if (process.argv.includes("--local") || process.argv.includes("--capture"))
       await page.screenshot({
-        path: ".cache/test-" + (rain ? "rain-" : "dry-") + name + ".jpg",
+        path:
+          ".cache/test-" +
+          (reverse ? "reverse-" : "") +
+          (rain ? "rain-" : "dry-") +
+          name +
+          ".jpg",
         quality: 95,
       });
   }

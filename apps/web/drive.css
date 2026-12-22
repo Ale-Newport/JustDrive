@@ -274,3 +274,13 @@
     display: none;
   }
 }
+
+@media (min-width: 761px) and (pointer: fine) {
+  #sim.cockpit #status {
+    top: 91px;
+    bottom: auto;
+    right: 24px;
+    font-size: 0.82rem;
+    padding: 8px 12px;
+  }
+}

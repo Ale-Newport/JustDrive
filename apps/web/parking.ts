@@ -2,6 +2,7 @@ import { bodyCenter, trafficModel } from "../../core/contact.ts";
 import { type Pose } from "../../core/network.ts";
 import {
   type Bay,
+  bumperAt,
   type ParkingAttempt,
   local,
   offset,
@@ -107,23 +108,14 @@ export function parkingPlan(
   const body = bodyCenter(c, cars[c.index]),
     spec = cars[c.index];
   if (c.gear === -1 && !a.done) {
-    const axle = offset(body, -spec.base / 2, 0),
-      k = Math.tan(c.wheel) / spec.base;
     ctx.lineWidth = 0.088;
     ctx.strokeStyle = yellow;
     for (const side of [-1, 1]) {
       ctx.beginPath();
       for (let j = 0; j <= 32; j++) {
-        const d = -j * 0.14,
-          theta = k * d;
-        const center =
-          Math.abs(k) < 1e-5
-            ? offset(axle, d, 0)
-            : offset(axle, Math.sin(theta) / k, (1 - Math.cos(theta)) / k);
-        center.yaw += theta;
         const corner = offset(
-          center,
-          (spec.base - spec.length) / 2,
+          bumperAt(c, j * 0.14),
+          0,
           (side * spec.width) / 2,
         );
         const { along, right } = local(corner, bay.center);

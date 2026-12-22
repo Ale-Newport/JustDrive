@@ -1,5 +1,6 @@
 import { chromium, firefox, webkit } from "playwright-core";
 import assert from "node:assert/strict";
+const reverse = process.argv.includes("--reverse");
 const url = process.argv[2] || "https://ale-newport.github.io/JustDrive/";
 for (const [app, type, opts] of [
   ["Edge", chromium, { channel: "msedge" }],
@@ -12,13 +13,26 @@ for (const [app, type, opts] of [
     const page = await browser.newPage({
       viewport: { width: 1280, height: 720 },
     });
-    page.on("pageerror", (err) => console.log(app, err.toString()));
+    const issues = [];
+    page.on("pageerror", (err) => {
+      issues.push(err.message);
+      console.log(app, err.toString());
+    });
     page.on("console", (m) => {
-      if (m.type() === "error") console.log(app, m.text().slice(0, 180));
+      if (m.type() === "error") {
+        console.log(app, m.text().slice(0, 180));
+        issues.push(m.text().slice(0, 180));
+      }
     });
     await page.goto(url, { timeout: 60000 });
     await page.waitForSelector("#go:enabled");
-    if (process.argv.includes("--bus")) {
+    if (reverse) {
+      for (const action of ["academy", "lesson:15", "parkPractice"])
+        await page
+          .locator('[data-go="' + action + '"]:visible')
+          .first()
+          .click();
+    } else if (process.argv.includes("--bus")) {
       await page.click("#place");
       await page.locator('[data-go="venue:7"]').click();
       assert.match(await page.locator("#street").innerText(), /Albahaca/);
@@ -37,15 +51,37 @@ for (const [app, type, opts] of [
       throw Error("WebGL2 no disponible");
     await page.click("#go");
     await page.waitForSelector("#streetNow:not(:empty)", { timeout: 30000 });
-    await page.keyboard.down("w");
-    await page.waitForTimeout(2100);
-    await page.keyboard.up("w");
-    const speed = Number(await page.locator("#speed").innerText());
-    console.log(app, "km/h", speed);
-    assert.ok(speed > 4);
+    if (reverse) {
+      await page.keyboard.press("c");
+      await page.keyboard.down("s");
+      await page.waitForTimeout(500);
+      await page.keyboard.press("r");
+      await page
+        .locator("#gear")
+        .filter({ hasText: "R" })
+        .waitFor({ state: "attached" });
+      await page.keyboard.press("Space");
+      await page.keyboard.up("s");
+      await page.waitForFunction(
+        () => Number(document.querySelector("#speed").textContent) > 0,
+        null,
+        { timeout: 8500 },
+      );
+      console.log(app, "R", await page.locator("#speed").innerText(), "km/h");
+      await page.keyboard.down("s");
+      await page.waitForTimeout(700);
+    } else {
+      await page.keyboard.down("w");
+      await page.waitForTimeout(2100);
+      await page.keyboard.up("w");
+      const speed = Number(await page.locator("#speed").innerText());
+      console.log(app, "km/h", speed);
+      assert.ok(speed > 4);
+    }
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
+    assert.deepEqual(issues, []);
     console.log(app, "informe generado");
   } catch (e) {
     console.error(app, String(e).slice(0, 310));

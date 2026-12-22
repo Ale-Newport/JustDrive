@@ -1,5 +1,67 @@
 # Validación de JustDrive
 
+## Marcha atrás y diferencial
+
+El 22 de diciembre de 2026 pasaron 83 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por tamaño del módulo que incluye Three.js, de 590,19 kB antes de comprimir. La regeneración de [patios.json](../core/patios.json) conservó el SHA-256. Las [fuentes y limitaciones de las dos calles](palmas.md#patios-de-hoya-y-quince-de-noviembre) se documentan aparte.
+
+### Física de los doce coches
+
+Se calcula el régimen de transmisión a partir de la media de velocidades angulares del eje motriz. En los coches de tracción total el reparto entre ejes es fijo al 50 %. Se resuelve la reserva longitudinal después de estimar carga y deriva de las cuatro ruedas. El [diferencial abierto](https://www.eaton.com/us/en-us/products/differentials-traction-control/open-differential.html) aplica el mismo par a ambos semiejes. Se añade [frenado de la rueda con menos adherencia](https://www.fromtheroad.ford.com/ca/en/articles/2026/maverick-hybrid-awd-upgrades) durante la aceleración. Se limita la intervención a una fuerza equivalente a 0,31 veces el peso del vehículo. El límite es una elección de simulación. No hay un modelo de actuadores hidráulicos, control térmico del freno ni calibración individual.
+
+* En el primer ensayo en seco con la fuerza limitada por la rueda de menor reserva, hubo 22 recolocaciones en siete rutas. Con la intervención selectiva, los [42 trayectos insulares](recorridos.md) llegaron sin recolocaciones con los mismos criterios de seguimiento. Se acumularon 621,83 km por clima en rutas que comparten tramos. Queda por contrastar la inclinación de las rampas derivadas del terreno. Se excluyen tráfico, obstáculos urbanos y renderizado.
+* En el primer paso a plena carga sobre pintura y asfalto mojados, el eléctrico entregó 736 N·m por semieje delantero y 205 N·m de freno selectivo en la izquierda. Las fuerzas resultantes fueron 1.563 y 2.166 N. Se comprobó el sentido del par y el límite de adherencia en avance y retroceso.
+* El [ensayo a 120 Hz](../tests/reverse.test.ts) condujo cada configuración en seco y en mojado. La maniobra usa los pedales, la transmisión y la dirección del modelo. Anticipa el contravolante según la batalla y el giro alcanzado. Las 24 maniobras acabaron sin contacto con los coches aparcados ni con el bordillo. El máximo fue de 3,21 km/h y la duración máxima de 13,95 s. Al terminar, los márgenes al bordillo fueron de 9,83 a 26,84 cm, el menor hueco trasero fue de 62,78 cm y el desvío angular máximo de 0,473°. Es una salida fija con el hueco simulado de 8 m, sin tráfico.
+
+### Cabina y mandos
+
+La [cámara trasera](../apps/web/reverse.ts) renderiza la escena en una textura de 512 × 300 y proyecta las dos esquinas del parachoques siguiendo el arco del eje trasero. El sistema de [proximidad](../core/proximity.ts) lanza 17 rayos por cada uno de los cuatro sensores contra las cajas orientadas de los vehículos en el mismo nivel. Se comprobaron obstáculos oblicuos, laterales, fuera del alcance y en otro nivel. El tono continuo con un obstáculo simulado a 21 cm por la izquierda produjo amplitudes eficaces de 0,0626 y 0,0114 en los canales izquierdo y derecho a 48 kHz, sin saturación.
+
+En Chrome local, la [prueba de mandos](../tools/reverse.mjs) configuró dirección, gas, freno, embrague, marcha atrás y freno de mano con tres dispositivos simulados. Las entradas analógicas se generaron fuera del navegador a partir del controlador de la demostración. Se recuperó el último informe tras recargar la página. Las tres sesiones terminaron sin contactos ni calados. No se usaron periféricos físicos.
+
+| Ejercicio | Clima | Marcha atrás | Margen al bordillo | Desvío |
+|---|---|---:|---:|---:|
+| SUV grande | Despejado | 7,6 m | 10 cm | 0,4° |
+| Furgoneta ligera | Lluvia | 7,7 m | 14 cm | 0,4° |
+| Eléctrico urbano | Lluvia | 7,1 m | 22 cm | 0,5° |
+
+El compacto automático completó el ejercicio con teclado y reloj controlado en Chrome. Hubo 7 m de retroceso, 21 cm de margen al bordillo y cero contactos. Se recuperó el informe tras recargar y se detectó una repetición interrumpida. En vista táctil se comprobó la respuesta de los ocho controles a 390 × 844 y 844 × 390, el inicio de la marcha y la interrupción de la práctica.
+
+En Edge 159, Firefox 162 y WebKit 27.2 se abrió la práctica, se cambió a la vista del conductor, se inició el retroceso y se generó un informe en cada motor. WebKit no equivale a una prueba en Safari.
+
+Se comprobaron once vistas de cabina y exterior al mediodía y otras once a las 23 h, incluidos los asientos, retrovisores, cambio de marcha y desconexión de la ayuda. Se corrigió la actualización de la textura del cuadro al cambiar de marcha. El ensayo comprueba la extensión del texto iluminado y el avance de versión de la textura para tolerar diferencias de suavizado entre rasterizadores. El sensor calculó 1,385 m en la colocación conocida. Las 22 vistas independientes de las calles, en seco y lluvia, comprobaron la carga de 54 troncos en Hoya y tres en Quince de Noviembre, con ida a la GC-60 y regreso. Se ensayó la separación del vehículo tras un impacto oblicuo en un tronco y la trayectoria de los doce coches en ambas direcciones de Quince de Noviembre.
+
+En Electron arm64 de desarrollo sobre M2 Max, a 1920 × 1080 y calidad alta, se mantuvo el compacto frenado en R en la salida de la práctica. Cada ventana duró seis segundos. La cabina incluye espejos y cámara de marcha atrás. Se activó el limpiaparabrisas con lluvia.
+
+| Vista | FPS en seco | P95 en ms | FPS con lluvia | P95 en ms |
+|---|---:|---:|---:|---:|
+| Exterior | 115,44 | 10,2 | 119,87 | 10,2 |
+| Conductor | 107,46 | 9,9 | 113,79 | 10,2 |
+
+Son intervalos breves con el coche inmóvil. La grabación local independiente `release/Cabina-Hoya.mp4` contiene la demostración en Electron, con cambio de vista y sin sonido. Se usaron 374 capturas temporizadas y se verificó el vídeo H.264 de 15,03 s a 1600 × 900 y 30 FPS. La [captura del SUV](media/cabina-hoya.jpg) procede de la sesión de Chrome. Los paquetes públicos 0.3.0 se mantienen en la versión anterior.
+
+Para reproducir las comprobaciones del navegador con el servidor de desarrollo abierto en otra terminal, usar estas órdenes desde la raíz. Los ensayos de vistas y sonido importan módulos de desarrollo. Las pruebas de Electron leen la última compilación.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node --import tsx tools/municipalities.mjs
+url=http://127.0.0.1:5173/
+node --import tsx tools/reverse.mjs "$url"
+node tools/parking.mjs "$url"
+node tools/parking-touch.mjs "$url"
+node tools/reverse-view.mjs "$url"
+node tools/reverse-view.mjs "$url" --night
+node tools/acoustics.mjs "$url"
+node tools/structures.mjs "$url" --patios
+node tools/structures.mjs "$url" --patios --rain
+node tools/browsers.mjs "$url" --reverse
+electron=node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+node tools/desktop-test.mjs "$electron" --local --high --reverse
+node tools/desktop-test.mjs "$electron" --local --high --reverse --rain
+node tools/film.mjs "$electron" --local --reverse
+```
+
 ## Guaguas y respuesta lateral
 
 Revisión de la web del 22 de diciembre de 2026. Se completaron 77 pruebas de Node, cuatro de Python y la compilación. Vite mantiene un aviso de tamaño del módulo de coches y Three.js de 590,16 kB antes de comprimir. Se regeneró [transit.json](../core/transit.json) con el mismo SHA-256. Los [datos de Albahaca](palmas.md#línea-35-y-calle-albahaca) incluyen las fuentes, las medidas y las limitaciones de las paradas.
