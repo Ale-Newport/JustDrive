@@ -133,7 +133,13 @@ const painted = new Map(
     return [r.way, coverage(marks)] as const;
   }),
 );
-export function mallArea(r: Boulevard, p: Point, yaw: number, tread: number) {
+export function mallArea(
+  r: Boulevard,
+  p: Point,
+  yaw: number,
+  tread: number,
+  scale = 1,
+) {
   const { u, q } = frame(p, r);
-  return painted.get(r.way)!(u, q, yaw - r.yaw, tread);
+  return painted.get(r.way)!(u, q, yaw - r.yaw, tread, 0, scale);
 }

@@ -1,3 +1,4 @@
+import transects from "../../core/canopy.json";
 import south from "../../core/hoya-sur.json";
 import { farinosPavement } from "../../core/farinos.ts";
 import { alferezPavement } from "../../core/alferez.ts";
@@ -31,6 +32,23 @@ import {
 import type { Batch, V } from "./world.ts";
 import { boulevards, kerbWidth, mallStops } from "../../core/mall.ts";
 import { treeWell } from "./hoya.ts";
+
+// Green extent measured towards the road, not trunk or crown height.
+// Fit the envelope of the existing clusters rather than scaling the
+// trunk, roots or their collision cylinders.
+export const crownEdge = new Map<number, number>(
+  [...transects.hoya, ...transects.segura].map(([id, , edge]) => [id!, edge!]),
+);
+export function crownShape(edge: number) {
+  const radius = Math.min(5.85, Math.max(1.16, edge / 1.29));
+  const mature = Math.min(1, Math.max(0, (edge - 1.6) / 5));
+  return {
+    radius,
+    mature,
+    reach: Math.min(11.9, 3.8 + edge * 1.14),
+    shade: 0.19 + 0.225 * mature,
+  };
+}
 
 // Branch cards are generated once per scene. Every crown combines several
 // intersecting, independently tilted clusters in world space.
@@ -139,16 +157,19 @@ export function canopyShade(net: Network, cx: number, cz: number) {
         const u = ex / 10 - x0 - 0.5,
           v = ez / 10 - z0 - 0.5;
         if (
-          u < -10 ||
-          v < -10 ||
-          u > 265 ||
-          v > 265 ||
+          u < -12 ||
+          v < -12 ||
+          u > 267 ||
+          v > 267 ||
           intrudes(net, ex / 10, ez / 10)
         )
           continue;
         pixels ??= new Uint8Array(256 * 256);
-        const r = (kind === "palm" ? 4.4 : 6.7) + rng(id)() * 1.8;
-        const strength = kind === "palm" ? 0.128 : 0.298;
+        const edge = crownEdge.get(id);
+        const shape = edge && kind === "tree" ? crownShape(edge) : undefined;
+        const r =
+          shape?.reach ?? (kind === "palm" ? 4.4 : 6.7) + rng(id)() * 1.8;
+        const strength = shape?.shade ?? (kind === "palm" ? 0.128 : 0.298);
         for (
           let i = Math.max(0, Math.ceil(u - r));
           i <= Math.min(255, u + r);
@@ -531,7 +552,9 @@ export function streets(
         quality > 0
       )
         treeWell(b, net, x, z, park);
-      const radius = felo
+      const extent = crownEdge.get(id);
+      const envelope = extent ? crownShape(extent) : undefined;
+      const fallbackRadius = felo
         ? median
           ? 2.77 + rand() * 1.04
           : 2.13 + rand() * 0.84
@@ -544,10 +567,12 @@ export function streets(
               : hoya
                 ? 3.29 + rand() * 0.86
                 : 1.55 + rand() * 2.2;
-      const h =
-        radius * 0.83 +
-        (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
-        rand() * 1.5;
+      const radius = envelope?.radius ?? fallbackRadius;
+      const h = envelope
+        ? 3.42 + 1.12 * radius + rand() * 0.92
+        : radius * 0.83 +
+          (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
+          rand() * 1.5;
       const localTree = !!(
         (x > 46208 && x < 46432 && z > 11710 && z < 12240) ||
         circle ||
@@ -613,6 +638,10 @@ export function streets(
           T.SRGBColorSpace,
         )
         .multiplyScalar(felo ? 1.26 : hoya ? 1.32 : 1.69);
+      if (envelope) {
+        // Stronger self-occlusion and cooler shadows in dense crowns.
+        tint.lerp(new T.Color(0x697f63), 0.28 + 0.28 * envelope.mature);
+      }
       for (let j = 0; j < count; j++) {
         const a = j * 2.399 + (id % 7),
           spread = radius * (j < 3 ? 0.2 : 0.41 + rand() * 0.39);
@@ -629,7 +658,8 @@ export function streets(
               (top[2] + fork[2]) / 2,
             ];
             if (shaped) {
-              const arc = 0.24 + shoots() * 0.44;
+              const forkScale = envelope ? Math.min(1, radius * 0.37) : 1;
+              const arc = (0.24 + shoots() * 0.44) * forkScale;
               mid[0] += arc * Math.sin(a);
               mid[1] += (shoots() - 0.5) * 0.49;
               mid[2] -= arc * Math.cos(a);
@@ -641,16 +671,20 @@ export function streets(
               branch(props, origin, mid, w * (j === 3 ? 0.79 : 0.54), w * 0.32);
               branch(props, mid, top, w * 0.32, 0.035);
               const split: V = [
-                mid[0] + 1.2 * Math.sin(a),
+                mid[0] + 1.2 * forkScale * Math.sin(a),
                 top[1] + 0.3,
-                mid[2] - 1.2 * Math.cos(a),
+                mid[2] - 1.2 * forkScale * Math.cos(a),
               ];
               branch(props, mid, split, w * 0.21, 0.022);
               if (full)
                 branch(
                   props,
                   split,
-                  [split[0] + 0.58, split[1] + 0.41, split[2] - 0.26],
+                  [
+                    split[0] + 0.58 * forkScale,
+                    split[1] + 0.41 * forkScale,
+                    split[2] - 0.26 * forkScale,
+                  ],
                   0.03,
                   0.012,
                 );
@@ -672,11 +706,32 @@ export function streets(
           m.scale.x *= 0.76 + 0.32 * shoots();
           m.scale.y *= 0.77 + 0.28 * shoots();
         }
+        if (envelope) {
+          // Broad rows overhang the lane. Keep the whole cluster clear
+          // of vehicles, even when a card has tilted onto its diagonal.
+          const e = m.matrix.makeRotationFromEuler(m.rotation).elements;
+          const down =
+            0.5 * (Math.abs(e[1]) * m.scale.x + Math.abs(e[5]) * m.scale.y) +
+            0.16;
+          const clearance = extent! > 3.5 ? 4.6 : 2.94;
+          const slack = m.position.y - y - clearance;
+          if (slack > 0 && slack < down) {
+            const k = Math.max(0.65, slack / down);
+            m.scale.multiplyScalar(k);
+            m.position.y += Math.max(0, down * k - slack);
+          }
+        }
         m.updateMatrix();
         crowns.push(m.matrix.clone());
-        colors.push(
-          tint.clone().multiplyScalar(j < 3 ? 1.1 : 0.52 + rand() * 0.45),
+        const light = j < 3 ? 1.1 : 0.52 + rand() * 0.45;
+        const lower = Math.min(
+          1,
+          Math.max(0, (y + h - m.position.y) / radius + 0.34),
         );
+        const rgb = tint.clone().multiplyScalar(light);
+        if (envelope)
+          rgb.multiplyScalar(1.08 - (0.24 + 0.38 * envelope.mature) * lower);
+        colors.push(rgb);
       }
       continue;
     }

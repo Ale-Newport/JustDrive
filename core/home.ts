@@ -1,6 +1,7 @@
 import crossing from "./hoya-crossing.json";
 import type { Patch } from "./surface.ts";
 import edge from "./park-edge.json";
+import { central, signalLines } from "./lights.ts";
 import { at, frame } from "./light-frame.ts";
 import { coverage, pavingArea } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
@@ -37,6 +38,7 @@ export function droppedLip(
   patch: Patch,
   tread = 0.2,
   steer = 0,
+  scale = 1,
 ) {
   const { u, q } = frame(p, homeSite);
   if (
@@ -76,6 +78,7 @@ export function droppedLip(
     (Math.abs(q) - lip(u)) / Math.hypot(1, m),
     yaw + steer - homeSite.yaw - Math.atan(m),
     tread,
+    scale,
   );
   if (share > 0) patch.pavingShare = share;
   if (Math.abs(q) > lip(u)) patch.material = "paving";
@@ -91,7 +94,17 @@ export const homeLines: Mark[] = survey.marks.map(([u, end, q]) => ({
 }));
 const [start, , offset] = axis.south;
 const join = frame(at(start, offset), homeSite);
-homeLines.push({ a: [70.2, -0.4], b: [join.u, join.q], width: 0.146 });
+// Close both joints in the same frame used by the tyre contacts. The
+// north limit is the end of the stripe at the central traffic lights.
+const endBar = frame(at(25.5, 0), homeSite);
+let previous: Mark["a"] = [endBar.u, endBar.q];
+for (const [u, q] of [...axis.park.stations, [70.2, -0.4], [join.u, join.q]]) {
+  homeLines.push({ a: previous, b: [u, q], width: 0.146 });
+  previous = [u, q];
+}
+for (const [u, left, right, width] of axis.park.bands) {
+  homeLines.push({ a: [u, left], b: [u, right], width });
+}
 
 // The two faded ovals are visible in 2021. Reconstruct the numerals
 // from the speed tag on this way, without adding regulatory events.
@@ -132,7 +145,7 @@ for (const [u, q] of survey.ovals) {
 }
 const marked = indexPaint(homeLines);
 export function homePaint(p: Point) {
-  if (p.z < 11311 || p.z > 11505) return false;
+  if (p.z < 11290 || p.z > 11505) return false;
   const { u, q } = frame(p, homeSite);
   return marked(u, q);
 }
@@ -148,8 +161,22 @@ const crossingLines: Mark[] = paint.map(([u, v, l, r]) => ({
   b: [v, (l + r) / 2],
   width: r - l,
 }));
-const covered = coverage([...homeLines, ...avenueLines, ...crossingLines]);
-export function homeArea(p: Point, yaw: number, tread: number) {
+const asLocal = ([u, q]: number[]): Mark["a"] => {
+  const p = frame(at(u, q), homeSite);
+  return [p.u, p.q];
+};
+const signalPaint = signalLines(central).map(({ a, b, width }) => ({
+  a: asLocal(a),
+  b: asLocal(b),
+  width,
+}));
+const covered = coverage([
+  ...homeLines,
+  ...avenueLines,
+  ...crossingLines,
+  ...signalPaint,
+]);
+export function homeArea(p: Point, yaw: number, tread: number, scale = 1) {
   const { u, q } = frame(p, homeSite);
-  return covered(u, q, yaw - homeSite.yaw, tread);
+  return covered(u, q, yaw - homeSite.yaw, tread, 0, scale);
 }

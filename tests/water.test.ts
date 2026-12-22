@@ -187,7 +187,7 @@ test("El aerosol se desprende de las ruedas, cae y no salta al rebobinar", () =>
 test("Los 79 trazos, los dos óvalos y la línea del parque coinciden con las ruedas en ambos sentidos", () => {
   assert.equal(homes.marks.length, 79);
   assert.equal(homes.ovals.length, 2);
-  assert.equal(homeLines.length, 210);
+  assert.equal(homeLines.length, 224);
   const s = cars[0];
   for (const {
     a: [u, q],

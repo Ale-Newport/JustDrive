@@ -4,6 +4,22 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Dos paradas en Hoya del Enamorado
+
+Elige **Academia → 25. Preparación del examen**. Con **Ver demostración en 3D** verás al compacto automático recorrer unos 300 m desde el semáforo hasta el paso del parque Juan Pablo II. La demostración y la práctica guiada mantienen la vista del conductor, los tres espejos y las consignas. El recorrido abreviado no da una nota oficial ni reproduce un itinerario de examen verificado.
+
+![El peatón cruza junto al parque en la segunda parada](media/hoya-paso25.jpg)
+
+Para conducir, pulsa **Preparar salida** y luego **Iniciar conducción**. Puedes tomarte tiempo antes de soltar el freno de mano. Con las teclas iniciales, pulsa y suelta **Espacio** para iniciar el ejercicio.
+
+1. Sigue recto por la derecha a unos 24 km/h y deja margen respecto al máximo de práctica de 30. Observa el tráfico con **1** y **3**. Usa **S** para detenerte entre 0,45 y 5 m antes de la línea en rojo. Mantén la parada al menos 1,5 s y espera a que se ponga verde.
+2. Comprueba el paso. Avanza con **W** y continúa junto al parque. Mantén la trayectoria con **A** y **D**. Al acercarte al segundo paso, detente a un máximo de 8 m antes de la línea. El peatón espera a que te detengas. Mantén el freno mientras cruza.
+3. Comprueba ambos lados y vuelve a arrancar sin retroceder más de medio metro. Termina de cruzar con todo el coche. Pulsa **Esc → Finalizar y ver informe**. Las esperas se miden en rojo y desde que el segundo alto se reconoce tras 0,75 s inmóvil. En **Mi progreso** puedes recuperar el informe y repetir.
+
+Las distancias se refieren a la esquina delantera más adelantada. Las consignas, los peatones, las fases y el tráfico son simulados. Si hay una voz española local y la voz está activa, oirás las indicaciones principales. El ejercicio comprueba posición, velocidad, esperas, retroceso y contactos. La dirección de la mirada queda a tu criterio.
+
+En **Configuración** puedes desactivar el movimiento de cabeza por aceleración. **Estabilizar la cabina y reducir giros automáticos** suprime también la oscilación debida a la suspensión, el cabeceo, el balanceo y los giros de demostración en este recorrido. Conserva la pendiente, el control manual de la mirada y los espejos. Los ejercicios de presentación de mandos y preparación mantienen sus cambios de vista.
+
 ### Adelantamientos en circuito cerrado
 
 Elige **Academia → 22. Adelantamientos**. En el circuito de entrenamiento de Siete Palmas se han retirado el paso peatonal y las plazas en espiga de Fondos del Segura. En la calle del mapa, el espacio de la izquierda se usa para estacionar. **No traslades la maniobra a ese tramo real.**
@@ -451,6 +467,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 5 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los 25 temas incluyen demostraciones en 3D. Tráfico urbano ofrece dos ejercicios y Carreteras secundarias permite recorrer la horquilla en ambos sentidos. La última práctica une dos paradas en Hoya del Enamorado. Quedan por completar las rúbricas de evaluación. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

@@ -125,7 +125,11 @@ Las [ortofotos del PNOA](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servic
 
 La ortofoto de 2021 permite seguir 79 trazos junto al aparcamiento. Se aceptan máximos con contraste transversal, longitud compatible y al menos un vecino a entre 1,7 y 2,5 m. Se conservan las interrupciones del perfil. También se aprecian dos óvalos a 43,3 y 74,35 m desde el extremo norte del tramo. Se ha interpretado el numeral como 40 por el atributo de la [vía 32196776](https://www.openstreetmap.org/way/32196776). Su lectura y vigencia requieren comprobación en calle. No generan penalizaciones nuevas.
 
-La línea del eje se prolonga desde los 70,2 m hasta el comienzo del tramo ya medido al sur, interpolando bajo las sombras. Se retiraron los guiones automáticos del centro y del borde en esta recta. El [trazado](../core/home.ts) de la vista, el plano y el material de contacto es común. Quedan por medir el extremo norte de la línea, sus interrupciones y el ancho efectivo de los carriles. El hueco para la práctica de aparcamiento sigue siendo simulado.
+La [revisión histórica](../geo/parque_history.py) añade las tomas de 2018 del [PNOA histórico](https://centrodedescargas.cnig.es/CentroDescargas/ortofotos-historicas-pnoa) a las de 2021 y máxima actualidad. Entre −6,8 y +70,2 m se muestrea el eje cada 10 cm en los tres vuelos. El pico central supera ambos flancos en al menos 35 niveles en 707, 143 y 47 de las 770 secciones respectivamente. El perfil de 2018 permite aproximar el tramo de línea que faltaba bajo las copas. Siete ventanas de 10 m dan un desplazamiento al este de entre 40 y 50 cm. Los extremos enlazan con las marcas de los dos sectores contiguos. El perfil de 2018 es una referencia histórica. Entre las últimas tomas ha cambiado la pintura junto al semáforo.
+
+En el carril hacia La Feria se ven seis bandas transversales claras en 2018. En el sistema local del parque sus centros están a −13, 4,5, 20, 35,5, 51 y 66,5 m. Para cada máximo se busca una mancha continua que contraste con dos secciones situadas 80 cm antes y después. Se exige también contraste en 2021. Se estiman anchos de 52 a 65 cm y longitudes de 1,20 a 2,70 m. Se representan como pintura en el sentido de bajada hacia el norte. Falta comprobar en la calle su relieve, función y vigencia.
+
+La línea del eje continúa desde los 70,2 m hasta el comienzo del tramo medido al sur, interpolando bajo las sombras. Se retiraron los guiones automáticos del centro y del borde en esta recta. El [trazado](../core/home.ts) de la vista, el plano y el material de contacto es común. Quedan por medir el extremo norte de la línea, sus interrupciones y el ancho efectivo de los carriles. El hueco para la práctica de aparcamiento sigue siendo simulado.
 
 ## Glorieta de Lomo San Lázaro
 
@@ -386,9 +390,22 @@ El [extractor de marcas](../geo/hoya_axis.py) utiliza el [nodo 4278325383](https
 
 El [análisis de luminarias](../geo/hoya_lamps.py) recorre las ortofotos de Hoya central, Hoya sur, La Feria y los estanques del [inventario de fuentes](../geo/north.json). Se buscan regiones claras compactas con el lado largo transversal a la calle, seguidas de una secuencia regular. En 2021 hay 16 candidatas y en máxima actualidad 14. Coinciden 11 pares, con un desplazamiento mediano de 1,249 m longitudinal y 0,317 m transversal entre imágenes. Después de corregir esa traslación, la discrepancia máxima es de 0,155 m entre los pares. Puede influir la perspectiva de objetos elevados. Es una estimación de las cabezas de las farolas, sin identificación oficial de cada elemento.
 
-La [serie guardada](../core/hoya-axis.json) tiene 19 posiciones con evidencia en al menos una imagen. En dos huecos, a −318,39 y +42,66 m del origen de la recta del parque, se interpola con el paso ajustado de 30,088 m. Las bases se sitúan a 6,46 m del eje del parque y se desplazan hasta 2 m longitudinalmente para evitar árboles. La menor separación calculada respecto de un tronco es de 2,82 m. Los brazos se orientan individualmente hacia las posiciones de las ópticas. Quedan por comprobar el tipo de aparato, el emplazamiento de los postes, la altura, la potencia y la continuidad de la fila en los huecos.
+La comparación de 2021 y máxima actualidad dejaba 19 posiciones y dos huecos en la serie de paso 30,088 m. En los recortes de 2018 `hoya-feria18` y `hoya-parque18`, dos umbrales de brillo como mínimo encuentran [14 candidatas](../core/hoya-axis.json) cerca de la alineación. En las doce correspondencias con la serie previa, la mediana de la distancia es 6,4 cm y el máximo 13,8 cm. Es concordancia interna tras el filtrado, inferior al píxel de 20 cm. Las dos posiciones antes interpoladas a −318,39 y +42,66 m ahora se sitúan a −318,75 y +42,79 m por el vuelo de 2018, a 3,39 y 3,59 m al oeste. Las 21 candidatas tienen soporte en al menos un vuelo. Las bases se sitúan a 6,46 m del eje del parque y se desplazan hasta 2 m longitudinalmente para evitar árboles. La menor separación calculada respecto de un tronco es de 2,82 m. Los brazos se orientan individualmente hacia las posiciones de las ópticas. Quedan por comprobar el tipo de aparato, el emplazamiento de los postes, la altura, la potencia y su conservación en la actualidad.
 
 La [iluminación solar](../core/daylight.ts) usa las [ecuaciones aproximadas de NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), la fecha y hora de Atlantic/Canary, la posición de la salida y el giro del este geográfico en la cuadrícula. Se elige la primera ocurrencia de la hora repetida de otoño y se adelanta una hora la inexistente en primavera. El [ajuste de la proyección](../geo/daylight.py) usa 225 puntos de EPSG 4083 y se contrasta con pyproj en otros 4.225. Las diferencias angulares máximas de latitud y longitud son inferiores a 0,000001°. Esto solo mide la aproximación numérica a la transformación de coordenadas. El sol visible no incorpora refracción. Las sombras solares conservan una inclinación mínima para estabilizar la proyección.
+
+### Arbolado de Hoya y Fondos del Segura
+
+El [extractor](../geo/canopy.py) compara el PNOA de 2018, 2021 y máxima actualidad en torno a árboles de OSM. Las peticiones y huellas están en [north.json](../geo/north.json). En cada árbol se toman siete secciones perpendiculares a la calle, separadas 40 cm. Se busca vegetación por predominio de verde en los canales de color. Se cierran huecos pequeños y se excluyen manchas desconectadas, extremos fuera del perfil y grupos con dispersión igual o superior a 1,15 m. Se necesitan cuatro secciones de siete por imagen. Se guardan árboles con al menos dos estimaciones a menos de 1,05 m de la mediana y una diferencia entre extremos de hasta 1,65 m.
+
+| Vía y lado de la calle | Árboles con estimación | Extensión mediana hacia la calzada |
+|---|---:|---:|
+| Hoya, viviendas | 31 | 1,80 m |
+| Hoya, parque | 28 | 6,50 m |
+| Fondos, lado de las plazas en espiga | 39 | 2,90 m |
+| Fondos, lado de las viviendas | 29 | 2,20 m |
+
+La [muestra](../core/canopy.json) conserva 59 de los 71 árboles candidatos de Hoya y 68 de 90 en Fondos. Se mide el alcance aparente desde el tronco hacia la vía. La perspectiva de cada vuelo, la sombra, las podas y el solape con el jardín pueden desplazar el borde observado. La [escena](../apps/web/streets.ts) adapta ramas, follaje, tono y [sombra ambiental](ingenieria.md#luz-ambiental-en-siete-palmas-y-hoya) manteniendo las posiciones de los troncos y el radio de colisión. La altura, la forma tridimensional, la especie y la cara opuesta de la copa siguen siendo estimaciones. Los demás árboles conservan la generación anterior.
 
 ### Horizonte solar y arbolado
 
@@ -527,6 +544,8 @@ node tools/prepare.mjs
 .venv/bin/python geo/matias.py
 .venv/bin/python geo/fondos.py
 .venv/bin/python geo/segura.py
+.venv/bin/python geo/tribuna.py
+.venv/bin/python geo/canopy.py
 .venv/bin/python geo/signals.py
 .venv/bin/python geo/hoya_axis.py
 .venv/bin/python geo/homes.py
@@ -540,6 +559,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/forecourt.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
+node --import tsx tools/skylight.mjs
 npm test
 node --import tsx tools/autodrive.mjs
 ```

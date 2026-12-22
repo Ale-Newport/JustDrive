@@ -10,6 +10,7 @@ import { mergeSite } from "../../core/merge.ts";
 import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
+import { rehearsalSite, rehearsalSuccess } from "../../core/rehearsal.ts";
 import { overtakeSuccess } from "../../core/overtake.ts";
 import { bendsSite, bendsSuccess } from "../../core/bend-lesson.ts";
 import { motorwaySite, success as motorSuccess } from "../../core/motorway.ts";
@@ -609,6 +610,21 @@ async function setLesson(i: number, local = false) {
         btn("signalLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
+  if (i === 24 && !local && rehearsalSite(net)) {
+    return show(
+      "Preparación del examen",
+      "<p>Hoya del Enamorado · Desde el asiento del conductor</p>" +
+        "<p>Práctica abreviada con dos paradas en una misma subida. Las fases, los demás usuarios y los criterios son simulados. Sin calificación oficial.</p>" +
+        "<p>Pulsa y suelta " +
+        esc(s.keys.hand.replace("Key", "")) +
+        " para empezar. Sigue recto por el carril derecho a unos 24 km/h, sin superar 30. Observa los laterales con 1 y 3.</p>" +
+        "<p>Detente entre 0,45 y 5 m antes de la línea del semáforo durante al menos 1,5 s en rojo. Espera al verde. Junto al parque Juan Pablo II deja hasta 8 m antes de la segunda línea y espera a que el peatón termine de cruzar.</p>" +
+        "<p>Evita retroceder más de medio metro. Termina de pasar con la parte trasera del coche y abre el informe desde la pausa.</p>" +
+        btn("rehearsalPractice", "Preparar salida") +
+        btn("rehearsalDemo", "Ver demostración en 3D", "secondary") +
+        btn("rehearsalLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
   if (i === 21 && !local && changeSite(net)) {
     const key = (x: string) => esc(x.replace("Key", ""));
     return show(
@@ -1080,6 +1096,10 @@ async function menu(key: string) {
           label("seatBack", "Asiento hacia atrás (cm)", undefined, -12, 18) +
           item("mirrors", "Ajustar retrovisores") +
           label("headMotion", "Movimiento de cabeza por aceleración") +
+          label(
+            "steadyCamera",
+            "Estabilizar la cabina y reducir giros automáticos",
+          ) +
           label("voice", "Instrucciones de voz local") +
           label("sound", "Sonido") +
           label("parkingAid", "Cámara de marcha atrás y aviso de vehículos") +
@@ -1249,6 +1269,10 @@ async function menu(key: string) {
       return setLesson(21, true);
     case "bendLocal":
       return setLesson(18, true);
+    case "rehearsalLocal":
+      return setLesson(24, true);
+    case "rehearsalPractice":
+    case "rehearsalDemo":
     case "overtakePractice":
     case "overtakeDemo":
     case "bendPractice":
@@ -1262,14 +1286,17 @@ async function menu(key: string) {
       const bends = k.startsWith("bend");
       const motor = k.startsWith("motor");
       const pass = k.startsWith("overtake");
-      const lesson = pass ? 21 : bends ? 18 : motor ? 19 : 20;
-      const site = pass
-        ? changeSite(net)
-        : bends
-          ? bendsSite(net, k === "bendNorth" || k === "bendReturn" ? -1 : 1)
-          : motor
-            ? motorwaySite(net)
-            : tunnelSite(net);
+      const rehearsal = k.startsWith("rehearsal");
+      const lesson = rehearsal ? 24 : pass ? 21 : bends ? 18 : motor ? 19 : 20;
+      const site = rehearsal
+        ? rehearsalSite(net)
+        : pass
+          ? changeSite(net)
+          : bends
+            ? bendsSite(net, k === "bendNorth" || k === "bendReturn" ? -1 : 1)
+            : motor
+              ? motorwaySite(net)
+              : tunnelSite(net);
       if (!site) return setLesson(lesson, true);
       dlg.close();
       if (k.endsWith("Demo") || k === "bendReturn") {
@@ -1284,7 +1311,7 @@ async function menu(key: string) {
         assist: false,
         wind: 0,
         weather: 0,
-        hour: 13,
+        hour: rehearsal ? 16 : 13,
         minute: 0,
         solarRate: 1,
       });
@@ -1912,6 +1939,23 @@ function download(data: unknown) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function stopSummary(
+  label: string,
+  attempt: { stop?: number; waiting: number },
+) {
+  return (
+    "</p><p>" +
+    label +
+    " · " +
+    (attempt.stop === undefined
+      ? "Sin parada registrada"
+      : attempt.stop.toFixed(2).replace(".", ",") +
+        " m hasta la línea · " +
+        num(attempt.waiting) +
+        " s de espera")
+  );
+}
+
 function summary(r: Report) {
   if (r.fitting) {
     const p = r.config;
@@ -2002,6 +2046,24 @@ function summary(r: Report) {
           " %. Resistencia máxima del agua " +
           r.water.drag.toFixed(1) +
           " N."
+        : "") +
+      (r.rehearsal
+        ? "</p><p>Práctica abreviada · Sin calificación oficial</p><p>" +
+          (r.rehearsal.done
+            ? rehearsalSuccess
+            : esc(r.rehearsal.error || "Recorrido sin terminar")) +
+          " · " +
+          num(r.rehearsal.time) +
+          " s desde la salida · Máxima " +
+          num(r.rehearsal.maximum) +
+          " km/h" +
+          stopSummary("Semáforo", r.rehearsal.signal) +
+          stopSummary("Paso del parque", r.rehearsal.zebra) +
+          "</p><p>Retroceso máximo " +
+          Math.round(100 * r.rehearsal.rollback) +
+          " cm · Aceleración lateral máxima " +
+          num(r.rehearsal.lateral) +
+          " m/s²"
         : "") +
       (r.overtake
         ? "</p><p>Circuito simulado · " +
@@ -2590,9 +2652,13 @@ async function start(event = -1, type = "") {
   const steering = type === "windDemo" ? windSite(net) : undefined;
   if (type === "windDemo" && !steering) return;
   const night = type === "nightDemo";
-  const signals =
-    type === "signalDemo" || night ? signalSite(net, night) : undefined;
-  if ((type === "signalDemo" || night) && !signals) return;
+  const rehearsal = type === "rehearsalDemo";
+  const signals = rehearsal
+    ? rehearsalSite(net)
+    : type === "signalDemo" || night
+      ? signalSite(net, night)
+      : undefined;
+  if ((type === "signalDemo" || night || rehearsal) && !signals) return;
   const freeCourse = type === "changeTraffic" ? changeSite(net) : undefined;
   const pass = type === "overtakeDemo";
   const shift = type === "changeDemo" || pass ? changeSite(net) : undefined;
@@ -2679,7 +2745,9 @@ async function start(event = -1, type = "") {
                                   : signals
                                     ? night
                                       ? 22
-                                      : 11
+                                      : rehearsal
+                                        ? 24
+                                        : 11
                                     : shift
                                       ? pass
                                         ? 21
@@ -2721,7 +2789,7 @@ async function start(event = -1, type = "") {
                   : 1,
               assist: false,
               density: 0,
-              hour: night || controls ? 22 : bay ? s.hour : 13,
+              hour: night || controls ? 22 : bay ? s.hour : rehearsal ? 16 : 13,
               minute: bay ? s.minute : 0,
               solarRate: controls ? 0 : bay ? s.solarRate : 1,
               wind: steering ? 3 : 0,

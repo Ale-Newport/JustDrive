@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from hoya_lamps import sites
+from parque_history import park_paint
 import json
 import numpy as np
 from scipy.ndimage import gaussian_filter1d, map_coordinates, median_filter
@@ -58,7 +59,13 @@ def derive():
     print("South", offset, "contrast >38 in", int((v > 38).sum()), "/", len(u))
     assert -0.6 < offset < -0.2 and (v > 38).mean() > 0.65
     lamps, heads = sites(origin, axis)
-    return dict(dashes=new, south=[186, 236, offset], lamps=lamps, heads=heads)
+    return dict(
+        dashes=new,
+        south=[186, 236, offset],
+        lamps=lamps,
+        heads=heads,
+        park=park_paint(),
+    )
 
 
 if __name__ == "__main__":

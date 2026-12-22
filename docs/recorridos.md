@@ -9,12 +9,12 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 | Destino | Tramos | km en seco | km en mojado | Máximo de seguimiento |
 |---|---:|---:|---:|---:|
 | Agaete | 1057 | 34,38 | 34,38 | 2,88 |
-| Agüimes | 1210 | 31,64 | 31,64 | 2,02 |
+| Agüimes | 1210 | 31,64 | 31,64 | 2,01 |
 | Artenara | 1803 | 35,79 | 35,79 | 3,38 |
 | Arucas | 301 | 10,91 | 10,91 | 1,84 |
 | Firgas | 554 | 17,08 | 17,08 | 2,83 |
 | Gáldar | 863 | 26,32 | 26,32 | 2,32 |
-| Ingenio | 1093 | 29,41 | 29,41 | 2,87 |
+| Ingenio | 1093 | 29,41 | 29,41 | 2,89 |
 | La Aldea de San Nicolás | 3579 | 61,93 | 61,93 | 3,46 |
 | Las Palmas de Gran Canaria | 171 | 4,62 | 4,62 | 2,99 |
 | Mogán | 1146 | 80,81 | 80,81 | 3,21 |
@@ -27,7 +27,7 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 | Telde | 550 | 16,76 | 16,76 | 2,65 |
 | Teror | 635 | 15,81 | 15,80 | 2,16 |
 | Valleseco | 1001 | 22,78 | 22,78 | 2,44 |
-| Valsequillo de Gran Canaria | 995 | 27,89 | 27,89 | 4,53 |
+| Valsequillo de Gran Canaria | 995 | 27,89 | 27,89 | 4,54 |
 | Vega de San Mateo | 748 | 17,92 | 17,92 | 2,80 |
 
 Para reproducir ambos recorridos por destino y regenerar esta tabla, ejecuta `node tools/municipalities.mjs` después de preparar las capas. Los detalles quedan en la carpeta local .cache. [Cobertura por atributo](cobertura.md) · [Procedencia](fuentes.md).

@@ -95,6 +95,7 @@ const defaults = {
   parkingAid: true,
   examCabin: true,
   headMotion: true,
+  steadyCamera: false,
   mouse: false,
   light: false,
   fov: 66,
@@ -189,6 +190,7 @@ export type Report = {
   yield?: YieldAttempt;
   junction?: JunctionAttempt;
   change?: ChangeAttempt;
+  rehearsal?: import("../../core/rehearsal.ts").Rehearsal["attempt"];
   overtake?: import("../../core/overtake.ts").OvertakeAttempt;
   signals?: LightAttempt;
   crossing?: CrossingAttempt;

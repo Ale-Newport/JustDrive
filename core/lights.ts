@@ -10,6 +10,8 @@ import {
   type Site,
 } from "./light-frame.ts";
 export * from "./light-frame.ts";
+import { coverage } from "./paint-area.ts";
+import type { Mark as Stroke } from "./markings.ts";
 import type { Network, Point } from "./network.ts";
 import { crossSection, avenues, avenuePlan } from "./avenue.ts";
 const [[u0, q0], [u1, q1]] = avenuePlan.ramp;
@@ -82,6 +84,24 @@ for (const s of crossings) {
 }
 export function signalMarks(s: Site) {
   return markings.get(s)!;
+}
+export function signalLines(s: Site): Stroke[] {
+  return signalMarks(s).map(({ lo, hi, left, right }) => ({
+    a: [lo, (left + right) / 2],
+    b: [hi, (left + right) / 2],
+    width: right - left,
+  }));
+}
+const painted = new Map(crossings.map((s) => [s, coverage(signalLines(s))]));
+export function signalArea(
+  s: Site,
+  p: Point,
+  yaw: number,
+  tread: number,
+  scale = 1,
+) {
+  const { u, q } = frame(p, s);
+  return painted.get(s)!(u, q, yaw - s.yaw, tread, 0, scale);
 }
 export function nearbySignal(way: number, p: Point) {
   const s = byWay.get(way);

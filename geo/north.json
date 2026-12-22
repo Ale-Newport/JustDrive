@@ -31,6 +31,14 @@
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455110,3108000,455490,3108620&WIDTH=1900&HEIGHT=3100&FORMAT=image/jpeg",
     "a79bebc059940a2961d754e2e204e665c39084c2ca0ff49c1b328eda10d7abd8"
   ],
+  "hoya-parque18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455745,3108465,455890,3108765&WIDTH=725&HEIGHT=1500&FORMAT=image/jpeg",
+    "be0d0af89511902040d42444b9ab0c24699a8dcf4fc913cfe00de40e7eadd800"
+  ],
+  "hoya-feria18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455760,3108765,455945,3109070&WIDTH=925&HEIGHT=1525&FORMAT=image/jpeg",
+    "abddc86857ce62cc6f4782729260bcd73888dbb8ab43eed2fcc332092b0d0cff"
+  ],
   "hoya-central.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455720,3108595,455950,3108890&WIDTH=1150&HEIGHT=1475&FORMAT=image/jpeg",
     "4121729b8dd85b0f324cf2cfa939890a18ec0989a2fd4fc9c0ef559f6dec6c40"

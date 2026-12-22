@@ -122,7 +122,11 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay veintiséis demostraciones en 3D con los mandos visibles repartidas entre veinticuatro temas. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercicios en 3D. En [25. Preparación del examen](docs/uso.md#dos-paradas-en-hoya-del-enamorado) puedes enlazar el semáforo de Hoya del Enamorado y el paso del parque Juan Pablo II desde la cabina. El informe indica a qué distancia te detuviste y cuánto esperaste en cada cruce. Es una práctica abreviada sin validez oficial.
+
+![Práctica del tema 25 con un peatón ante el semáforo de Hoya del Enamorado](docs/media/hoya-tema25.jpg)
+
+Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

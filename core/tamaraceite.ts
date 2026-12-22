@@ -163,7 +163,13 @@ export const onPaint = indexPaint(strokes);
 export const paintArea = coverage(strokes);
 
 export { beyond };
-export function verge(p: Point, yaw: number, tread: number, patch: Patch) {
+export function verge(
+  p: Point,
+  yaw: number,
+  tread: number,
+  patch: Patch,
+  scale = 1,
+) {
   const { x, z } = p,
     side = x > axis(z) ? 1 : -1;
   if (!barrier(z, side)) return;
@@ -174,7 +180,7 @@ export function verge(p: Point, yaw: number, tread: number, patch: Patch) {
   const a = yaw + Math.atan(m);
   const ratio = beyond(
     dist / n,
-    0.35 * tread * Math.abs(Math.cos(a)),
+    0.35 * scale * tread * Math.abs(Math.cos(a)),
     0.5 * tread * Math.abs(Math.sin(a)),
   );
   if (!ratio) return;

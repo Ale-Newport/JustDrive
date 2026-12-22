@@ -9,6 +9,7 @@ from scipy import ndimage as ndi
 from parque import axis, north
 from patios import read
 from homes import ortho
+from parque_history import lamp_check
 
 
 def candidates():
@@ -137,6 +138,7 @@ def sites(origin, direction):
         and abs(z / 10 - north.imag) < 420
     }
     samples = detect()
+    lamp_check(samples)
     lamps = []
     offsets = []
     clearances = []

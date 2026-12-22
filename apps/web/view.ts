@@ -1,3 +1,4 @@
+import { HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
 import type { FreeCamera } from "./free-camera.ts";
 import { wheelDegrees } from "../../core/steering.ts";
@@ -123,8 +124,7 @@ export class View {
   }
   private glare = 0;
   private reverseLamp = new T.SpotLight(0xf4f7ff, 0, 8, 1.02, 0.54, 1.62);
-  private sway = new T.Vector2();
-  private lastHead = 0;
+  private head = new HeadMotion();
   cabin = new T.Group();
   wheel = new T.Group();
   mirror = new T.WebGLRenderTarget(684, 180);
@@ -1012,29 +1012,34 @@ export class View {
     const heading = model.visible && mode !== 5 ? rot : yaw;
     const cx = offset * Math.cos(heading) - lateral * dz,
       cz = offset * Math.sin(heading) + lateral * dx;
+    const stable = inside && s.steadyCamera;
+    // Keep the road slope and the selected view while filtering body
+    // motion. Vehicle position, tyre loads, headlamps and audio stay live.
+    const nod = stable ? 0 : car.pitch * 0.7;
+    const tilt = stable ? 0 : 0.78 * (Math.atan(bank + lean) + car.roll);
     cam.position.set(
       cx,
       (tunnel || trench ? Math.min(3.9, y) : y) +
         (mode === 0 || mode === 7
           ? rise * 0.36
-          : rise + offset * nose + lateral * lean) +
+          : stable
+            ? 0
+            : rise + offset * nose + lateral * lean) +
         (trench || world.net.decks.has(Math.abs(this.edge))
           ? grade * offset
           : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
       cz,
     );
 
-    if (inside && s.headMotion !== false) {
-      // Small bounded head lag in vehicle axes during changes of speed.
-      const dt = clamp(t - this.lastHead, 0, 0.15);
-      this.lastHead = t;
-      const response = 1 - Math.exp(-dt * 7);
-      this.sway.x +=
-        response * (clamp(-car.ay * 0.004, -0.03, 0.03) - this.sway.x);
-      this.sway.y +=
-        response * (clamp(-car.ax * 0.003, -0.024, 0.024) - this.sway.y);
-      const sideShift = this.sway.x,
-        foreShift = this.sway.y;
+    this.head.update(
+      t,
+      car.ax,
+      car.ay,
+      inside && !stable && s.headMotion !== false,
+    );
+    if (inside) {
+      const sideShift = this.head.side.position,
+        foreShift = this.head.fore.position;
       cam.position.x += foreShift * dx - sideShift * dz;
       cam.position.z += foreShift * dz + sideShift * dx;
     }
@@ -1043,9 +1048,9 @@ export class View {
       cam.position.y +
         (mode === 6
           ? -grade - nose
-          : grade + (mode === 0 || mode === 7 ? 0 : nose)) +
+          : grade + (stable || mode === 0 || mode === 7 ? 0 : nose)) +
         this.tilt -
-        (inside ? car.pitch * 0.7 : 0) -
+        (inside ? nod : 0) -
         (mode === 0
           ? 0.285 + 0.237 * parking
           : mode === 7
@@ -1055,13 +1060,13 @@ export class View {
               : 0.035),
       cam.position.z + Math.sin(rot),
     );
-    if (inside) cam.rotateZ(0.78 * (Math.atan(bank + lean) + car.roll));
+    if (inside) cam.rotateZ(tilt);
     const reference = inside
       ? new T.Quaternion().setFromEuler(
           new T.Euler(
-            Math.atan(grade + nose - car.pitch * 0.7 - 0.055),
+            Math.atan(grade + (stable ? 0 : nose) - nod - 0.055),
             -yaw - Math.PI / 2,
-            0.78 * (Math.atan(bank + lean) + car.roll),
+            tilt,
             "YXZ",
           ),
         )

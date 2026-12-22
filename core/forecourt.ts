@@ -175,8 +175,8 @@ for (const v of [-1.4, 14.31]) {
 }
 const paint = indexPaint(padMarks);
 const area = coverage(padMarks);
-export function padArea(p: Point, yaw: number, tread: number) {
-  return area(p.x, p.z, yaw, tread);
+export function padArea(p: Point, yaw: number, tread: number, scale = 1) {
+  return area(p.x, p.z, yaw, tread, 0, scale);
 }
 export function padPaint(p: Point) {
   return paint(p.x, p.z);

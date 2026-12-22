@@ -1,5 +1,19 @@
 import type { Mark } from "./markings.ts";
 
+// Proxy for footprint elongation at fixed inflation. The previous wheel
+// load keeps the surface query explicit. Leave neutral dimensions in
+// map-only queries and on the first frame before the suspension settles.
+export function footprintScale(load?: number, nominal?: number) {
+  if (
+    !nominal ||
+    load === undefined ||
+    !Number.isFinite(load) ||
+    !(nominal > 0)
+  )
+    return 1;
+  return Math.sqrt(Math.min(1.69, Math.max(0.49, load / nominal)));
+}
+
 type Vertex = [number, number];
 type Plane = [number, number, number];
 type Strip = { planes: Plane[] };
@@ -94,14 +108,22 @@ export function coverage(marks: (Mark & { cutAtStations?: boolean })[]) {
         grid.set(k, list);
       }
   }
-  return (u: number, q: number, yaw: number, tread: number, shear = 0) => {
+  return (
+    u: number,
+    q: number,
+    yaw: number,
+    tread: number,
+    shear = 0,
+    scale = 1,
+  ) => {
     const strips = grid.get(key(u, q));
     if (!strips || !(tread > 0)) return 0;
     const c = Math.cos(yaw),
       s = Math.sin(yaw),
       half = tread / 2;
-    const ax = 0.7 * half * c,
-      az = 0.7 * half * (s - shear * c),
+    const length = 0.7 * scale * half,
+      ax = length * c,
+      az = length * (s - shear * c),
       bx = -half * s,
       bz = half * (c + shear * s);
     let remaining: Vertex[][] | undefined;
@@ -137,7 +159,7 @@ export function coverage(marks: (Mark & { cutAtStations?: boolean })[]) {
         a = b;
       }
     }
-    return Math.max(0, Math.min(1, 1 - double / (1.4 * tread * tread)));
+    return Math.max(0, Math.min(1, 1 - double / (8 * length * half)));
   };
 }
 
@@ -154,10 +176,15 @@ export function beyond(d: number, halfA: number, halfB: number) {
 
 // Distance is positive on the pavement. The tyre can be steered
 // independently of the vehicle yaw used for gravity and suspension.
-export function pavingArea(d: number, heading: number, tread: number) {
+export function pavingArea(
+  d: number,
+  heading: number,
+  tread: number,
+  scale = 1,
+) {
   return beyond(
     d,
-    0.35 * tread * Math.abs(Math.sin(heading)),
+    0.35 * scale * tread * Math.abs(Math.sin(heading)),
     0.5 * tread * Math.abs(Math.cos(heading)),
   );
 }

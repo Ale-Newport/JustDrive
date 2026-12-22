@@ -150,6 +150,8 @@ test("Luminarias simuladas entre árboles cartografiados y luces dinámicas con 
   assert.equal(poleSites.length, 21);
   assert.equal(survey.heads.filter((s) => s.old && s.recent).length, 11);
   assert.equal(survey.heads.filter((s) => !s.old && !s.recent).length, 2);
+  assert.equal(survey.heads.filter((s) => s.archive).length, 14);
+  assert.ok(survey.heads.every((s) => s.old || s.recent || s.archive));
   for (const [i, [u, q, x, z]] of poleSites.entries()) {
     const lamp = models.lamps[i];
     const head = frame({ x: lamp[0], z: lamp[2] }, homeSite);

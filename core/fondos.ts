@@ -144,6 +144,7 @@ export function stadiumLip(
   patch: Patch,
   tread = 0.2,
   steer = 0,
+  scale = 1,
 ) {
   const { u, q } = frame(p);
   if (Math.abs(u - entrance) > 4 || Math.abs(q) < 4.8) return;
@@ -171,6 +172,7 @@ export function stadiumLip(
     d / Math.hypot(1, plan.slope),
     rel + steer - Math.atan(plan.slope),
     tread,
+    scale,
   );
   if (share > 0) patch.pavingShare = share;
   if (d > 0) patch.material = "paving";
@@ -193,6 +195,7 @@ export function fondosArea(
   yaw: number,
   tread: number,
   training = false,
+  scale = 1,
 ) {
   const { u, q } = frame(p);
   return (training ? courseArea : streetArea)(
@@ -201,6 +204,7 @@ export function fondosArea(
     yaw - origin.yaw,
     tread,
     plan.slope,
+    scale,
   );
 }
 

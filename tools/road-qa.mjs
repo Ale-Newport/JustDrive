@@ -36,7 +36,7 @@ export async function roadQA(scenario) {
         await page
           .locator("#nav")
           .filter({ hasText: text })
-          .waitFor({ timeout: 110000 });
+          .waitFor({ timeout: scenario.timeout ?? 110000 });
       } catch (error) {
         console.log(
           "Último estado",
@@ -66,6 +66,10 @@ export async function roadQA(scenario) {
       await click(key);
       for (const [message, label] of cues) {
         await prompt(message);
+        if (scenario.seated) {
+          assert.equal(await page.textContent("#cycle"), "Solo conductor");
+          assert.ok(await page.isDisabled("#cycle"));
+        }
         if (label === "start") await page.keyboard.press("c");
         else if (label) await photo(key + "-" + label);
       }
@@ -80,6 +84,10 @@ export async function roadQA(scenario) {
     await click(scenario.practice);
     await page.click("#go");
     await prompt("Suelta el freno de mano");
+    if (scenario.seated) {
+      await page.keyboard.press("c");
+      assert.ok(await page.isDisabled("#cycle"));
+    }
     await page.clock.pauseAt(
       new Date((await page.evaluate(() => Date.now())) + 430),
     );
@@ -87,13 +95,19 @@ export async function roadQA(scenario) {
     await page.clock.fastForward(52);
     await page.keyboard.up("Space");
     await page.evaluate((samples) => {
-      let tick = 0;
+      let tick = 0,
+        hand = false;
       Object.defineProperty(navigator, "getGamepads", {
         configurable: true,
         value: () => {
-          const [gas, brake, steer, left = 0, right = 0] = samples[tick++] ?? [
-            0, 1, 0,
-          ];
+          const [gas, brake, steer, left = 0, right = 0, lever = false] =
+            samples[tick++] ?? [0, 1, 0];
+          if (hand !== lever) {
+            hand = lever;
+            window.dispatchEvent(
+              new KeyboardEvent(hand ? "keydown" : "keyup", { code: "Space" }),
+            );
+          }
           return [
             {
               axes: [steer * 0.92 + Math.sign(steer) * 0.08, 0, 0, 0],

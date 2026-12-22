@@ -31,7 +31,8 @@ import { nearFeria, feriaPaint } from "./feria.ts";
 import { boulevard, commercialLane, mallPaint, mallArea } from "./mall.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
-import { nearbySignal, marked as signalPaint } from "./lights.ts";
+import { footprintScale } from "./paint-area.ts";
+import { nearbySignal, signalArea, marked as signalPaint } from "./lights.ts";
 import {
   fondosWay,
   section as fondosSection,
@@ -346,9 +347,15 @@ export class Network {
       : 0;
   }
   contactPlane(
-    p: Pose & { tyres?: readonly { steer: number }[] },
+    p: Pose & { tyres?: readonly { steer: number; load?: number }[] },
     i: number,
-    s: { base: number; track: number; staticFront: number; tread?: number },
+    s: {
+      base: number;
+      track: number;
+      staticFront: number;
+      tread?: number;
+      mass?: number;
+    },
   ): RoadPlane {
     const c = Math.cos(p.yaw),
       d = Math.sin(p.yaw);
@@ -403,10 +410,17 @@ export class Network {
       material !== "asphalt"
         ? []
         : undefined;
+    const seeded = p.tyres?.some((w) => w.load && w.load > 0);
     const wheel = (u: number, v: number) => {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const concrete = station && padPavement(point);
+        const j = patches.length;
+        const nominal =
+          seeded && s.mass
+            ? (s.mass * 9.81 * (j < 2 ? s.staticFront : 1 - s.staticFront)) / 2
+            : undefined;
+        const scale = footprintScale(p.tyres?.[j].load, nominal);
         const patch: Patch =
           (upper && circlePaint(point)) ||
           (motorway && gcPaint(motorway, point)) ||
@@ -428,7 +442,7 @@ export class Network {
             : patchAt(concrete ? "concrete" : material, point, park);
         if (s.tread && concrete) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const fraction = padArea(point, yaw, s.tread);
+          const fraction = padArea(point, yaw, s.tread, scale);
           if (fraction > 0) {
             patch.paintShare = fraction;
             patch.paintBase = "concrete";
@@ -437,21 +451,23 @@ export class Network {
           }
         } else if (
           s.tread &&
-          (fondos || hoya || park || shopping || ramp || bends) &&
+          (fondos || hoya || park || shopping || ramp || bends || lights) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
           const share = bends
-            ? paintArea(point.x, point.z, yaw, s.tread)
+            ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
             : ramp
-              ? rampArea(point.x, point.z, yaw, s.tread)
+              ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
               : shopping
-                ? mallArea(shopping, point, yaw, s.tread)
+                ? mallArea(shopping, point, yaw, s.tread, scale)
                 : fondos
-                  ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
-                  : homeArea(point, yaw, s.tread);
-          // Keep unrelated markings such as signal stops on their own model.
+                  ? fondosArea(point, yaw, s.tread, this.twoLaneCourse, scale)
+                  : lights && !hoya
+                    ? signalArea(lights, point, yaw, s.tread, scale)
+                    : homeArea(point, yaw, s.tread, scale);
+          // The Hoya index unites both sets of markings at the shared boundary.
           if (share > 0) {
             patch.paintShare = share;
             patch.height = 0.001 * share;
@@ -463,11 +479,12 @@ export class Network {
             p.yaw + (p.tyres?.[patches.length]?.steer ?? 0),
             s.tread ?? 0.2,
             patch,
+            scale,
           );
         const steer = p.tyres?.[patches.length]?.steer;
-        if (park) droppedLip(point, p.yaw, patch, s.tread, steer);
+        if (park) droppedLip(point, p.yaw, patch, s.tread, steer, scale);
         if (fondos && !this.twoLaneCourse)
-          stadiumLip(point, p.yaw, patch, s.tread, steer);
+          stadiumLip(point, p.yaw, patch, s.tread, steer, scale);
         if (ramp) patch.rain = shelter(point.x, point.z);
         else if (motorway) patch.rain = exposure(motorway, point.z);
         else if (way && way[8] < 0) patch.rain = 0;

@@ -1,5 +1,31 @@
 # Validación de JustDrive
 
+## Dos paradas en Hoya y apoyo de los neumáticos
+
+El 22 de diciembre de 2026 pasaron 306 pruebas con `npm test`, cuatro con `.venv/bin/python -m unittest discover geo` y la compilación TypeScript y Vite con `npm run build`. Vite advierte del tamaño del módulo de vehículos, 600,63 kB. No se regeneraron instaladores.
+
+### Práctica de preparación del examen
+
+* `REHEARSAL_SWEEP=1 node --import tsx --test tests/rehearsal.test.ts` ejecutó 60 recorridos del compacto a 120 Hz con cinco configuraciones de viento, semillas 42, 165 y 329, en seco y con 1, 2 y 3 mm de agua. Las seis secciones desde 20016 hasta 20021 se enlazan con 20022 al finalizar la demostración. Los dos peatones y el vehículo contrario siguen ciclos de práctica. Se comprobaron también los vehículos aparcados. Los 60 recorridos terminaron sin contacto ni error en 77,49–78,04 s, con máximas de 28,27–28,41 km/h y aceleración lateral de hasta 0,531 m/s². Las paradas se situaron a 1,66–1,73 m de la primera línea y 0,70–0,81 m de la segunda.
+* Se probaron 75 s con el freno de mano inicial, reanudación prematura en ambos cruces, desplazamiento discontinuo, salida lateral, retroceso y contacto inyectado. La prueba comprueba el motivo del rechazo. El ensayo final incluye una comprobación de inmovilidad del compacto tras la frenada automática de cierre de la demostración.
+* En Chrome local, `node --import tsx tools/rehearsal.mjs` a 1360 × 808 completó la demostración y después una práctica por las entradas de mando y freno de mano simulados. Al pulsar C se mantuvo el asiento. El informe registró 304 m en 78 s, 77,6 s desde la salida del ejercicio, 28,4 km/h de máxima y 0,3 m/s² de aceleración lateral máxima. Mostró 1,72 y 0,78 m de margen, esperas de 15,9 y 9,6 s, cero faltas y cero calados. Tras recargar, el texto recuperado coincidió con el original. Al repetir acelerando a fondo apareció el aviso al superar los 30 km/h. Sin errores de consola.
+* Tras compilar, `node tools/rehearsal-desktop.mjs` en Electron con perfil temporal, ajuste de estabilización, calidad alta y ventana de 1600 × 900 completó las dos paradas sin errores. Se obtuvieron 5.877 marcas de `requestAnimationFrame` en 77.187 ms, con mediana de intervalo de 10,3 ms, percentil 95 de 24,9 ms, percentil 99 de 26,2 ms y un intervalo superior a 50 ms. Hubo capturas y otra sesión de Chrome durante la medición. La cadencia de llamadas del navegador no mide los tiempos de la GPU. Las [pruebas de cámara](../tests/head-motion.test.ts) compararon la respuesta del modelo a 24, 48, 60, 120 y 144 Hz, las vistas repetidas en pausa y el reinicio al cambiar de cámara.
+
+### Neumáticos y escenarios
+
+* `FOOTPRINT_SWEEP=1 node --import tsx --test tests/footprint.test.ts` compara en el acceso al estadio 216 frenadas con la longitud de huella variable y otras 216 con la referencia fija. Se toman doce vehículos, posiciones laterales de 1,50, 1,71 y 1,92 m y dos velocidades iniciales. Se aplica el freno al máximo con el embrague pisado y sin corregir la dirección, desde la estación 108 m hasta que la velocidad cae por debajo de 0,01 m/s. Las distancias de la tabla son del modelo variable. La diferencia de distancia respecto al fijo varió de −10,84 a +6,98 cm. El desplazamiento lateral máximo del modelo variable fue de 8,13 cm. Las diferencias no demuestran mayor precisión real.
+
+| Firme simulado | Frenada desde 30 km/h | Frenada desde 39 km/h |
+|---|---:|---:|
+| Seco | 4,07–5,70 m | 6,89–8,78 m |
+| Mojado sin lámina adicional | 6,63–8,15 m | 11,14–12,52 m |
+| Mojado con ajuste de 3 mm | 6,75–8,26 m | 11,47–12,87 m |
+
+* Se repitieron `.venv/bin/python geo/hoya_axis.py`, `.venv/bin/python geo/canopy.py` y `node --import tsx tools/skylight.mjs`. Se verificaron los tres resultados con SHA-256. Los 127 árboles con medidas están presentes en la capa de detalle y ninguno cae dentro del descarte por invasión de calzada. En Chrome, `node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=16` y la variante `--fondos --rain --hour=16` dieron 14 y 16 imágenes a 1280 × 720 con la malla de luz cargada y sin posiciones bloqueadas.
+* `PASS_SWEEP=1 BEND_SWEEP=1 node --import tsx --test tests/overtake.test.ts tests/tamaraceite.test.ts` completó 60 adelantamientos y 120 encuentros en curvas. Con `node tools/municipalities.mjs` se completaron los [42 recorridos](recorridos.md) sin recolocaciones.
+
+La [publicación anterior de Fondos del Segura](https://github.com/Ale-Newport/JustDrive/actions/runs/51122008885) terminó correctamente. El HTML, los tres módulos principales y la malla de luz de Pages coincidieron con la compilación local de `d1d4ab7`. Chrome completó allí la demostración de adelantamiento, la práctica, la consulta del informe tras recargar y el reintento con exceso de velocidad.
+
 ## Adelantamiento y paso del estadio
 
 El 22 de diciembre de 2026 se ejecutaron 296 pruebas de Node, cuatro de Python y la compilación TypeScript y Vite en el Mac de desarrollo. Todas pasaron. Se mantiene el aviso del módulo de vehículos de 600,63 kB. Los [42 recorridos municipales](recorridos.md) llegaron a destino sin recolocaciones. Son ensayos automatizados.
