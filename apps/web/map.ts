@@ -1,3 +1,4 @@
+import { venues, approach } from "../../core/venues.ts";
 import { controlled } from "../../core/traffic.ts";
 import {
   Network,
@@ -76,7 +77,14 @@ export class Island {
             ? 30
             : 40
         : priority.indexOf(name);
-    this.labels = net.data.places.slice().sort((a, b) => order(a) - order(b));
+    this.labels = net.data.places
+      .map((place): typeof place => {
+        const v = venues.find((v) => v.name === place[0]);
+        return v
+          ? [v.name, Math.round(v.x * 10), Math.round(v.z * 10), "venue"]
+          : place;
+      })
+      .sort((a, b) => order(a) - order(b));
     this.fit();
     this.bg.onload = () => {
       this.draw();
@@ -191,7 +199,9 @@ export class Island {
     if (!key) return [];
     for (const [name, x, z] of this.labels) {
       if (!normalize(name).includes(key) || found.has(name)) continue;
-      const n = this.net.nearest({ x: x / 10, z: z / 10 }, 1200, true);
+      const n =
+        approach(this.net, name) ??
+        this.net.nearest({ x: x / 10, z: z / 10 }, 1200, true);
       if (n.edge)
         found.set(name, { name, ...n, sub: nameOf(this.net.way(n.edge)) });
       if (found.size > 18) break;
@@ -418,7 +428,7 @@ export class Island {
             : y - 13;
       if (!space(lx, ly, l + 5, sz * words.length * 0.57 + 4) && i !== 0)
         continue;
-      c.fillStyle = "#fafcfc";
+      c.fillStyle = kind === "venue" ? "#ffd478" : "#fafcfc";
       c.shadowColor = "#081621";
       c.shadowBlur = 5;
       c.strokeStyle = "#0b1c25b0";

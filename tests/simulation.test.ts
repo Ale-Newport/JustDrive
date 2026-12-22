@@ -315,3 +315,51 @@ test("Un coche en superficie y otro en la GC-23 bajo él no colisionan", async (
   assert.equal(overlapsLevel(net, p, i, p, 0), false);
   assert.equal(overlapsLevel(net, p, i, p, -i), true);
 });
+test("Las dos referencias de Siete Palmas conducen a una calle y enlazan con Hoya", async () => {
+  const { venues, approach } = await import("../core/venues.ts");
+  for (const v of venues) {
+    const site = approach(net, v.name)!;
+    assert.ok(site && site.t > 0 && site.t < 1);
+    assert.equal(net.way(site.edge)[1], "Calle Matías Vega Guerra");
+    const path = net.route(start, site.edge);
+    assert.equal(Math.abs(path.at(-1)!), site.edge);
+    const p = net.point(site.edge, site.t, true);
+    assert.ok(
+      Math.cos(p.yaw) * (v.x - p.x) + Math.sin(p.yaw) * (v.z - p.z) > 40,
+    );
+  }
+  assert.equal(approach(net, "Zona sin verificar"), undefined);
+});
+test("Las 44 geometrías deportivas conservan las huellas en los dos niveles de detalle", async () => {
+  const { venueId, buildVenues } = await import("../apps/web/venues.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  const rows: number[][] = JSON.parse(
+    new TextDecoder().decode(binary("tiles/45_11")),
+  );
+  const parts = rows.filter(venueId);
+  assert.equal(parts.length, 44);
+  assert.equal(new Set(parts.map(venueId)).size, 44);
+  const a = parts.find((r) => venueId(r) === 289163235)!;
+  const moved = [...a];
+  moved[moved.length - 1] += 1;
+  assert.equal(venueId(moved), undefined);
+  const cover = parts.find((r) => venueId(r) === 838660717)!;
+  const counts = [];
+  for (const detail of [false, true]) {
+    const b = new Batch();
+    buildVenues(rows, b, net, detail);
+    assert.ok(b.xyz.every(Number.isFinite));
+    assert.equal(b.xyz.length, b.rgb.length);
+    counts.push(b.xyz.length / 9);
+    const roof = new Batch();
+    buildVenues([cover], roof, net, detail);
+    const heights = roof.xyz.filter((_, i) => i % 3 === 1);
+    assert.ok(Math.min(...heights) > 207 && Math.max(...heights) > 224);
+    const arena = new Batch();
+    buildVenues([a], arena, net, detail);
+    const top = Math.max(...arena.xyz.filter((_, i) => i % 3 === 1));
+    assert.ok(Math.abs(top - net.groundHeight(45034, 11302.45) - 21) < 0.5);
+  }
+  console.log({ triangles: counts });
+  assert.ok(counts[0] < counts[1] * 0.6);
+});

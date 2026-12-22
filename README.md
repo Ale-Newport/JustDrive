@@ -14,7 +14,11 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
-En la web también puedes practicar la [salida en pendiente con freno de mano](docs/uso.md#salida-en-pendiente-en-la-web). El informe mide el retroceso durante los primeros 10 m. Esta mejora y la revisión de contactos entre vehículos son posteriores a los paquetes 0.3.0.
+En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. Ambos inicios están en Matías Vega Guerra. [Ver cómo se modelaron los recintos](docs/palmas.md#ciudad-deportiva-de-siete-palmas).
+
+![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
+
+También puedes practicar la [salida en pendiente con freno de mano](docs/uso.md#salida-en-pendiente-en-la-web). El informe mide el retroceso durante los primeros 10 m. Esta mejora y la revisión de contactos entre vehículos son posteriores a los paquetes 0.3.0.
 
 La grabación y estas capturas proceden de la aplicación en ejecución. La prueba automatizada desabrocha el cinturón virtual a propósito para comprobar la detección de una incidencia, la repetición y el historial.
 

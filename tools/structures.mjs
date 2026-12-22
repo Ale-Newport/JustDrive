@@ -26,47 +26,90 @@ try {
     }),
   );
   await page.goto(url);
-  const setup = await page.evaluateHandle(async () => {
+  const venues = process.argv.includes("--venues");
+  const setup = await page.evaluateHandle(async (venues) => {
     const { load } = await import("/core/network.ts");
     const { vehicle } = await import("/core/vehicle.ts");
     const { View } = await import("/apps/web/view.ts");
     const { settings } = await import("/apps/web/state.ts");
     const net = await load();
     await net.loadSurface();
-    const view = new View(net, settings);
+    const view = new View(net, venues ? { ...settings, quality: 2 } : settings);
     view.mode = 2;
     return { net, view, vehicle };
-  });
-  for (const [edge, t] of [
-    [56746, 0.22],
-    [56746, 0.5],
-    [56746, 0.93],
-    [21139, 0.5],
-    [165293, 0.5],
-    [20021, 0.23],
-  ]) {
+  }, venues);
+  const positions = venues
+    ? [
+        [211889, 0.12, 0.54, 0.07],
+        [211889, 0.43, 1.22, 0.15],
+        [211890, 0.08, 0.72, 0.12],
+        [-211899, 0.24, -0.94, 0.2],
+        [56545, 0.16, -0.66, 0.18],
+        [56546, 0.46, -1.23, 0.21],
+        [211889, 0.4, 0, 0, 1],
+        [211890, 0.42, 0, 0, 1],
+        [165293, 0.5],
+        [211889, 0.15, 0.42, 0.07],
+      ]
+    : [
+        [56746, 0.22],
+        [56746, 0.5],
+        [56746, 0.93],
+        [21139, 0.5],
+        [165293, 0.5],
+        [20021, 0.23],
+      ];
+  for (const [edge, t, look = 0, tilt = 0, inspection = 0] of positions) {
     const data = await setup.evaluate(
-      async ({ net, view, vehicle }, { edge, t }) => {
+      async ({ net, view, vehicle }, { edge, t, look, tilt, inspection }) => {
         const c = vehicle(0, net.point(edge, t, true));
         view.edge = edge;
+        view.look = look;
+        view.tilt = tilt;
         await view.world.update(c);
         for (let frame = 0; frame < 4; frame++) {
-          view.render(c, [], 1 + frame * 0.1, true);
+          view.render(c, [], 1 + frame * 0.1, net.way(edge)[8] < 0);
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
+        if (inspection) {
+          // Diagnostic overhead view of the same meshes. Not a driving camera.
+          const stadium = edge === 211889;
+          const x = (stadium ? 45136 : 45115) - c.x,
+            z = (stadium ? 11595 : 11302) - c.z;
+          view.cam.position.set(
+            x + 92,
+            stadium ? 187 : 94,
+            z + (stadium ? 127 : 95),
+          );
+          view.cam.lookAt(x, 10, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        }
+        const landmarks = view.world.root.children.filter(
+          (o) => o.name === "Ciudad Deportiva de Siete Palmas",
+        );
         return {
+          count: landmarks.length,
+          triangles:
+            (landmarks[0]?.geometry.attributes.position.count ?? 0) / 3,
+          blocked: view.world.blocked(c, 1.85, 4.4),
           road: net.way(edge)[1] || net.way(edge)[2],
           deck: net.roadHeight(c, edge),
           terrain: net.height(c.x, c.z),
           grade: net.grade(c, edge),
         };
       },
-      { edge, t },
+      { edge, t, look, tilt, inspection },
     );
     await page.screenshot({
       path: ".cache/section-" + edge + "-" + t + ".png",
     });
     console.log(edge, t, data);
+    if (venues) {
+      assert.equal(data.count, edge === 165293 ? 0 : 1);
+      if (data.count) assert.ok(data.triangles > 15000);
+      assert.equal(data.blocked, false);
+    }
     if (edge === 165293) assert.ok(Math.abs(data.deck - 1351) < 6);
     if (edge === 56746 && t === 0.5) assert.ok(data.terrain > data.deck);
   }

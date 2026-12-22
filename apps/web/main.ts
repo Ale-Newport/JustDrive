@@ -1,3 +1,4 @@
+import { venues, approach } from "../../core/venues.ts";
 import { nearbySite, requiresSite } from "../../core/academy.ts";
 import { calibrate } from "./calibrate.ts";
 import "./style.css";
@@ -518,6 +519,14 @@ async function menu(key: string) {
       s.density = i;
       dlg.close();
       break;
+    case "venue": {
+      const n = approach(net, venues[i].name);
+      if (!n) break;
+      choosingGoal = false;
+      select(n.edge, n.t);
+      dlg.close();
+      break;
+    }
     case "place":
       show(
         "Punto de partida",
@@ -533,6 +542,17 @@ async function menu(key: string) {
                 "Siete Palmas · Hoya del Enamorado",
                 "Referencia de práctica sin verificar",
               ) +
+              venues
+                .map((v, j) =>
+                  approach(net, v.name)
+                    ? item(
+                        "venue:" + j,
+                        v.name,
+                        "Siete Palmas · Calle Matías Vega Guerra",
+                      )
+                    : "",
+                )
+                .join("") +
               (!r[4]
                 ? item("flip", "Invertir sentido de salida")
                 : item("center", "Sentido único · Ver salida")) +

@@ -24,7 +24,7 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
-En la revisión web posterior a los paquetes se completaron 29 pruebas de Node y cuatro de Python. El vehículo de prueba alcanzó los destinos de los [21 municipios en seco y lluvia](docs/recorridos.md), sin recolocaciones. Los 1.243,66 km acumulados comparten tramos. El ensayo aísla el control y la física, sin tráfico, colisiones urbanas ni renderizado. La corrección del relieve en la GC-60 resolvió dos detenciones en mojado. Persisten 726 avisos de pendiente o giro en las rutas. La orientación de las señales y el examen fiel siguen sin validación externa.
+En la revisión web posterior a los paquetes se completaron 31 pruebas de Node y cuatro de Python. El vehículo de prueba alcanzó los destinos de los [21 municipios en seco y lluvia](docs/recorridos.md), sin recolocaciones. Los 1.243,66 km acumulados comparten tramos. El ensayo aísla el control y la física, sin tráfico, colisiones urbanas ni renderizado. La corrección del relieve en la GC-60 resolvió dos detenciones en mojado. Persisten 726 avisos de pendiente o giro en las rutas. La orientación de las señales y el examen fiel siguen sin validación externa.
 
 Se probó la salida con ortofoto en Hoya del Enamorado, la orientación, el cruce semaforizado y la escobilla. La lluvia incorpora gotas, barrido y reflejos en calidad media y alta. El sonido diferencia motor eléctrico y de combustión, rodadura, lluvia y tráfico cercano. Se recorta el terreno en túneles y se separan las superficies que cruzan el interior. Se revisaron capturas de GC-23 y Julio Luengo. El horizonte y los materiales del relieve siguen siendo aproximaciones.
 
@@ -35,6 +35,8 @@ La revisión posterior a los paquetes añade [migración y reversión](docs/inge
 La web posterior a la 0.3.0 selecciona la salida de Academia después de cargar el relieve y mide el retroceso en pendiente. Se verificó en Hoya del Enamorado en una subida estimada del 5,4 %. Los contactos distinguen coches a distinta altura en estructuras del grafo. En el paquete 0.3.0 arm64 se probaron las doce configuraciones de coche con informes en un perfil temporal.
 
 En la [comparación del 20 al 21 de diciembre](https://github.com/Ale-Newport/JustDrive/actions/runs/50945093204) cambiaron siete archivos de contenido. Se probó aplicar el parche y revertirlo en una copia. Quedan 312 sentidos de circulación pendientes de correspondencia. El candidato sigue en revisión.
+
+La web permite salir junto al [Estadio de Gran Canaria y Gran Canaria Arena](docs/palmas.md#ciudad-deportiva-de-siete-palmas) por Matías Vega Guerra. Hay 44 huellas deportivas con geometría propia, dos niveles de detalle, diez inspecciones de carga en Chrome y dos maniobras de aceleración y frenada. La configuración se basa en la ortofoto y documentación del conjunto anterior a las obras. La reforma, los accesos, los acabados y las cotas reales siguen pendientes de contraste.
 
 ## Próxima intervención
 

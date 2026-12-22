@@ -1,3 +1,4 @@
+import { buildVenues, venueId } from "./venues.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
@@ -94,7 +95,7 @@ export class Batch {
       this.tri([x, y, z], point(v), point(u), c);
     }
   }
-  mesh(ortho?: T.Texture, wet?: WetReflection) {
+  mesh(ortho?: T.Texture, wet?: WetReflection, landmark = false) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
@@ -109,7 +110,7 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
-      wet ? "rain" : ortho ? "ortho" : "walls";
+      wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls";
     m.material.onBeforeCompile = (shader) => {
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
@@ -169,6 +170,21 @@ export class Batch {
         if(distance(vColor.rgb,vec3(1.,.847,.462))<.014)outgoingLight+=vec3(.93,.75,.49);
         #include <opaque_fragment>`,
       );
+      if (landmark) {
+        // Large silhouettes can span multiple streaming cells. Extend the
+        // daylight visibility only. Retain the meteorological fog in low visibility.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <fog_fragment>",
+          `
+          #ifdef USE_FOG
+            float endDist=fogFar<100.?fogFar:fogFar*2.15;
+            float amount=smoothstep(fogNear,endDist,vFogDepth);
+            if(amount>.88 && hash2(floor(gl_FragCoord.xy))<(amount-.88)/.12)discard;
+            gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,amount);
+          #endif
+        `,
+        );
+      }
       if (wet) {
         shader.uniforms.gcProjection = { value: wet.matrix };
         shader.uniforms.gcReflection = { value: wet.target.texture };
@@ -444,6 +460,20 @@ export class World {
     }
   }
   height = (x: number, z: number) => this.net.height(x, z);
+  private venues?: T.Mesh;
+  private tile(k: string) {
+    if (!this.tiles.has(k))
+      this.tiles.set(
+        k,
+        read("tiles/" + k + ".gz", this.net.meta)
+          .then((data) => JSON.parse(strFromU8(data)))
+          .catch((error) => {
+            this.tiles.delete(k);
+            throw error;
+          }),
+      );
+    return this.tiles.get(k)!;
+  }
   private generation = 0;
   async update(p: Point) {
     const generation = ++this.generation;
@@ -485,6 +515,35 @@ export class World {
       if (Math.abs(a - p.x / 1000) > 2 || Math.abs(d - p.z / 1000) > 2)
         this.tiles.delete(k);
     }
+    const local =
+      Math.hypot(p.x - 45125, p.z - 11460) < 1230 &&
+      !!this.net.meta.files["tiles/45_11.gz"];
+    if (local && !this.venues)
+      jobs.push(
+        this.tile("45_11").then((rows) => {
+          if (this.closed || this.venues || generation !== this.generation)
+            return;
+          const model = new Batch(),
+            colliders: Footprint[] = [];
+          buildVenues(rows, model, this.net, this.quality > 0);
+          if (!model.xyz.length) return;
+          for (const row of rows) {
+            const id = venueId(row);
+            if (id && id !== 838660717) colliders.push(footprint(row));
+          }
+          this.footprints.set("venues", colliders);
+          this.venues = model.mesh(undefined, undefined, true);
+          this.venues.name = "Ciudad Deportiva de Siete Palmas";
+          this.venues.castShadow = true;
+          this.root.add(this.venues);
+        }),
+      );
+    if (!local && this.venues) {
+      this.root.remove(this.venues);
+      dispose(this.venues);
+      this.venues = undefined;
+      this.footprints.delete("venues");
+    }
     await Promise.all(jobs);
   }
   async make(cx: number, cz: number) {
@@ -509,17 +568,7 @@ export class World {
         const k = x + "_" + z,
           file = "tiles/" + k + ".gz";
         if (!net.meta.files[file]) continue;
-        if (!this.tiles.has(k))
-          this.tiles.set(
-            k,
-            read(file, net.meta)
-              .then((data) => JSON.parse(strFromU8(data)))
-              .catch((error) => {
-                this.tiles.delete(k);
-                throw error;
-              }),
-          );
-        tiles.push(this.tiles.get(k)!);
+        tiles.push(this.tile(k));
       }
     const b = new Batch(),
       houses = new Batch(),
@@ -542,6 +591,7 @@ export class World {
     for (const rows of [...(await Promise.all(tiles)), additions])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
+          if (venueId(pts)) continue;
           footprints.push(footprint(pts));
           building(houses, pts, net, this.quality > 0);
         }

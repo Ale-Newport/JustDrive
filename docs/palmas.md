@@ -15,6 +15,19 @@ El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer 
 
 La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
 
+## Ciudad Deportiva de Siete Palmas
+
+La revisión web posterior a 0.3.0 conserva los vértices de 44 huellas del sector 45_11 para reconocer las piezas deportivas. El [índice generado](../apps/web/venues.json) solo da una coincidencia si todos los vértices coinciden con la geometría revisada. No modifica los identificadores de los recorridos. La ortofoto muestra la configuración de tribuna con cubierta occidental y el resto del graderío al aire libre. Se representa esa configuración. [El proyecto de reforma](https://bis211.com/proyecto/estadio-de-gran-canaria/) requiere su propia reconstrucción y revisión de las obras y de las afecciones al tráfico.
+
+* El [graderío](https://www.openstreetmap.org/way/838329801) se reconstruye cortando el contorno con rayos desde el centro del [terreno de juego](https://www.openstreetmap.org/way/838329851). La [cubierta](https://www.openstreetmap.org/way/838660717) tiene estructura y apoyos independientes. El MDT sitúa el césped cerca de los 192 m y parte de la explanada unos 19 m por encima. Se usaron como referencias la [ficha del estadio](https://xxegc.ciudaddeportivagc.com/genesis/datos-generales.php) para la altura de los mástiles y la [descripción de la iluminación](https://www.atlanticohoy.com/gran-canaria/estadio-gran-canaria-estrena-iluminacion-ultima-generacion-temporada-2024-25_1535397_102_amp.html) para su distribución general. Las posiciones exactas, el número de filas, los módulos de las puertas y la estructura de la tribuna son estimados.
+* El [Arena](https://www.openstreetmap.org/way/289163235) toma centro y orientación de su huella. La [memoria de los arquitectos](https://mmft2018.arquitectosgrancanaria.es/proyectos/grancanaria_arena/) establece un cuerpo de 123,5 × 93 m, 21 m sobre la calle occidental, un hueco sur de 90 × 12 m y 12,36 m de desnivel entre plazas. Se ha modelado el volumen exterior, rampas, lucernario y paneles. No se conoce cada apoyo o panel ni la cota exacta de cada puerta.
+
+Las capturas de Chrome muestran los dos puntos de vista después de frenar y girar la cámara en la versión web. Las aproximaciones a los edificios parten de una calle de la red, sin certificar las condiciones de la vía real.
+
+![Tribuna desde Matías Vega Guerra](media/estadio.jpg)
+
+![Gran Canaria Arena desde la calzada](media/arena.jpg)
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -29,6 +42,7 @@ Después de preparar la [base insular](ingenieria.md) y el entorno de Python, ej
 .venv/bin/python geo/fetch.py
 node tools/prepare.mjs
 .venv/bin/python geo/palmas.py --fetch
+.venv/bin/python geo/venues.py
 npm test
 node --import tsx tools/autodrive.mjs
 ```

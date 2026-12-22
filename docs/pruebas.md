@@ -1,5 +1,16 @@
 # Validación de JustDrive
 
+## Dos recintos en Siete Palmas
+
+En la siguiente revisión pasaron 31 pruebas de Node, incluidas las rutas desde Hoya a los dos puntos de salida y la construcción de las 44 piezas deportivas. El conjunto ocupa 14.309 triángulos en calidad baja y 53.927 en media y alta. Se cambió un vértice de prueba para comprobar que una geometría alterada deja de reconocerse.
+
+El ensayo de estructuras toma diez capturas, incluidas dos inspecciones aéreas con cámara de diagnóstico y un desplazamiento a la GC-60. Comprueba que se carga un único conjunto, se descarga al salir y se recupera al volver, sin bloquear el vehículo en los puntos muestreados. Desde la interfaz normal se eligieron las dos salidas, se aceleró a más de 23 km/h, se frenó y se comprobó el nombre de la calle en ambos casos. [Vistas desde la calzada](palmas.md#ciudad-deportiva-de-siete-palmas).
+
+```sh
+node tools/structures.mjs http://127.0.0.1:5173/ --venues
+node tools/venues.mjs http://127.0.0.1:5173/
+```
+
 ## Revisión web posterior a la 0.3.0
 
 * Pasaron 29 pruebas de Node y cuatro de Python. TypeScript y Vite completaron la compilación. Se probó el solapamiento de carrocerías rectangulares giradas, el giro inducido por un impacto descentrado y la separación de un coche en superficie y otro en la GC-23 bajo el primero. La respuesta al contacto supone que el otro coche conserva la trayectoria del planificador. La altura de separación y la inercia se aproximan. No se modelan daños.
