@@ -1,3 +1,4 @@
+import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
@@ -297,8 +298,10 @@ export class Network {
     const raised = this.devices.edges.get(Math.abs(i));
     const felo = way && avenue(way[0]);
     const lights = way && nearbySignal(way[0], p);
+    const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
     const patches: Patch[] | undefined =
       felo ||
+      hoya ||
       lights ||
       fondos ||
       arena ||
@@ -317,6 +320,7 @@ export class Network {
         const patch: Patch =
           (felo && avenueMark(felo, point)) ||
           (lights && signalPaint(lights, point)) ||
+          (hoya && axisMarked(point)) ||
           (fondos && fondosPaint(point)) ||
           (arena && arenaPaint(point)) ||
           (school && schoolPaint(point)) ||

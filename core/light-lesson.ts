@@ -14,6 +14,7 @@ import { cars, step, type Vehicle, type Input } from "./vehicle.ts";
 
 export const signalOffset = 39.4;
 export type LightAttempt = {
+  night?: { dippedSeconds: number; engaged: boolean };
   waiting: number;
   speed: number;
   stop?: number;
@@ -55,14 +56,19 @@ export class SignalLesson {
   private oncoming = 47;
   private released = false;
   actors;
-  constructor(private net: Network) {
-    const n = net.nearest(at(this.oncoming, 0), 4, true);
+  private dir: 1 | -1;
+  constructor(
+    private net: Network,
+    night = false,
+  ) {
+    this.dir = night ? -1 : 1;
+    if (night) this.attempt.night = { dippedSeconds: 0, engaged: false };
+    const n = net.nearest(at(this.dir * this.oncoming, 0), 4);
     this.actors = [
       {
-        ...at(this.oncoming, -1.56),
-        yaw: central.yaw - Math.PI,
-        edge: -n.edge,
-        t: 1 - n.t,
+        ...this.other(),
+        edge: -this.dir * n.edge,
+        t: this.dir === 1 ? 1 - n.t : n.t,
         next: 0,
         indicator: 0,
         braking: false,
@@ -72,6 +78,12 @@ export class SignalLesson {
         done: false,
       },
     ];
+  }
+  private other() {
+    return {
+      ...at(this.dir * this.oncoming, -this.dir * 1.56),
+      yaw: central.yaw - (this.dir === 1 ? Math.PI : 0),
+    };
   }
   move(t: number) {
     const a = this.actors[0];
@@ -84,7 +96,12 @@ export class SignalLesson {
     a.braking = target < a.v - 0.001 || target < 0.1;
     a.v += clamp(target - a.v, -2.8 * step, 1.9 * step);
     this.oncoming -= a.v * step;
-    const n = this.net.nearest(at(this.oncoming, 0), 4, false, a.edge);
+    const n = this.net.nearest(
+      at(this.dir * this.oncoming, 0),
+      4,
+      false,
+      a.edge,
+    );
     if (
       !n.edge ||
       this.net.way(n.edge)[0] !== central.way ||
@@ -93,23 +110,40 @@ export class SignalLesson {
       this.actors.length = 0;
       return;
     }
-    a.edge = -n.edge;
-    a.t = 1 - n.t;
-    Object.assign(a, at(this.oncoming, -1.56), { yaw: central.yaw - Math.PI });
+    a.edge = -this.dir * n.edge;
+    a.t = this.dir === 1 ? 1 - n.t : n.t;
+    Object.assign(a, this.other());
   }
-  check(c: Vehicle, t: number, contact: boolean) {
+  check(
+    c: Vehicle,
+    t: number,
+    contact: boolean,
+    lights = false,
+    high = false,
+    fog = false,
+  ) {
     const a = this.attempt;
     if (a.error || a.done) return;
-    const p = lightPosition(c),
+    const p = lightPosition(c, central, this.dir),
       clock = t + signalOffset,
       { color } = lightTime(central, clock);
     this.gap = p.gap;
     a.speed = Math.max(a.speed, Math.abs(c.v) * 3.6);
+    const night = a.night;
+    if (night) {
+      night.engaged ||= Math.abs(c.v) > 0.13;
+      if (lights && !high && !fog) night.dippedSeconds += step;
+    }
     if (contact) a.error = "Contacto durante el ejercicio";
+    else if (night?.engaged && high) a.error = "Largas ante tráfico de frente";
+    else if (night?.engaged && fog)
+      a.error = "Usa solo el alumbrado de cruce en esta práctica";
+    else if (night?.engaged && !lights)
+      a.error = "Circulación sin luces de cruce";
     else if (
-      p.u < -62 ||
-      p.q - p.span < -0.1 ||
-      p.q + p.span > 3.32 ||
+      this.dir * p.u < (night ? -66 : -62) ||
+      this.dir * p.q - p.span < -0.1 ||
+      this.dir * p.q + p.span > 3.32 ||
       Math.abs(p.heading) > 0.54
     )
       a.error = "Mantén el carril derecho";
@@ -129,12 +163,22 @@ export class SignalLesson {
           a.error = "Reanudaste la marcha antes del verde";
         this.wait = 0;
       }
-    } else if (a.passed && p.rear > central.rows[1] + 0.3) a.done = true;
+    } else if (
+      a.passed &&
+      (this.dir === 1
+        ? p.rear > central.rows[1] + 0.3
+        : 2 * p.u - p.rear < central.rows[0] - 0.3)
+    )
+      a.done = true;
   }
-  prompt(t: number) {
+  prompt(t: number, dipped = false, held = false, key = "L") {
     const a = this.attempt;
     if (a.error) return a.error + " · Repite la práctica";
-    if (a.done) return "Semáforo completado";
+    if (a.done)
+      return a.night ? "Conducción nocturna completada" : "Semáforo completado";
+    if (a.night && !dipped) return "Enciende solo las luces de cruce · " + key;
+    if (a.night && held)
+      return "Comprueba el entorno y suelta el freno de mano";
     const clock = t + signalOffset,
       { color } = lightTime(central, clock);
     if (a.passed) return "Despeja el paso de peatones";
@@ -160,14 +204,14 @@ export class SignalLesson {
     const a = this.attempt,
       s = cars[c.index];
     const rear = offset(c, -s.base * s.staticFront, 0);
-    const aim = at(frame(rear).u + 4.5, 1.56);
+    const aim = at(frame(rear).u + this.dir * 4.5, this.dir * 1.56);
     const err = angle(Math.atan2(aim.z - rear.z, aim.x - rear.x) - c.yaw);
     const steer =
       (Math.atan2(2 * s.base * Math.sin(err), distance(aim, rear)) *
         (1 + 0.012 * c.v * c.v)) /
       s.steer;
     u.steer += clamp(clamp(steer, -1, 1) - u.steer, -step * 2.6, step * 2.6);
-    const gap = lightPosition(c).gap;
+    const gap = lightPosition(c, central, this.dir).gap;
     const proceed =
       a.passed ||
       (a.observed && lightTime(central, t + signalOffset).color === "green");

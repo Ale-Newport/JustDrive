@@ -8,7 +8,8 @@ mkdirSync(".cache", { recursive: true });
 mkdirSync("release", { recursive: true });
 const temp = mkdtempSync(resolve(".cache/film-"));
 const feria = process.argv.includes("--feria");
-const signals = process.argv.includes("--signals");
+const night = process.argv.includes("--night");
+const signals = night || process.argv.includes("--signals");
 const change = process.argv.includes("--change");
 const rain = process.argv.includes("--rain");
 const reverse = process.argv.includes("--reverse");
@@ -76,7 +77,9 @@ try {
     for (const [lesson, action, goal] of feria
       ? [[12, "yieldDemo", "Cesión completada"]]
       : signals
-        ? [[11, "signalDemo", "Semáforo completado"]]
+        ? night
+          ? [[22, "nightDemo", "Conducción nocturna completada"]]
+          : [[11, "signalDemo", "Semáforo completado"]]
         : change
           ? [[14, "changeDemo", "Cambio de carril completado"]]
           : rain
@@ -304,6 +307,7 @@ writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
     (feria && "release/La-Feria.mp4") ||
+    (night && "release/Noche-Hoya.mp4") ||
     (signals && "release/Semaforo-Hoya.mp4") ||
     (change && "release/Fondos-del-Segura.mp4") ||
     (rain && "release/Lluvia-Arena.mp4") ||

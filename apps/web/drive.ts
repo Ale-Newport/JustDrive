@@ -153,6 +153,7 @@ export async function drive(
       type === "rainDemo" ||
       type === "busDemo" ||
       type === "brakingDemo" ||
+      type === "nightDemo" ||
       type === "signalDemo" ||
       type === "changeDemo" ||
       type === "junctionDemo" ||
@@ -188,7 +189,7 @@ export async function drive(
     : vehicle(s.car, net.point(start.edge, start.t, true));
   const initialDistance = c.dist;
   const spec = cars[c.index],
-    view = new View(net, s);
+    view = new View(net, s, c);
   if (incident) {
     view.mode = type === "inside" ? 1 : 0;
     $("cycle").textContent = "C · " + cameras[view.mode];
@@ -271,11 +272,14 @@ export async function drive(
     Math.abs(start.t - straight.t) < 0.001
       ? new ChangeLesson(straight.edge)
       : undefined;
+  const night = s.lesson === 22 && view.solar.dipped;
   const site =
-    !incident && s.mode === 2 && s.lesson === 11 ? signalSite(net) : undefined;
+    !incident && s.mode === 2 && (s.lesson === 11 || night)
+      ? signalSite(net, night)
+      : undefined;
   const signals =
     site && start.edge === site.edge && Math.abs(start.t - site.t) < 0.001
-      ? new SignalLesson(net)
+      ? new SignalLesson(net, night)
       : undefined;
   view.world.signalOffset = signals
     ? signalOffset
@@ -291,6 +295,9 @@ export async function drive(
     start,
     config: {
       ...s,
+      solarDate: view.solar.date,
+      hour: view.solar.hour,
+      minute: view.solar.minute,
       profiles: [s.profile],
       favorites: [],
       edited: [],
@@ -324,7 +331,7 @@ export async function drive(
   else if (ring instanceof YieldLesson) report.yield = ring.attempt;
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
-  let hold = false,
+  let hold = !!signals?.attempt.night && !demo,
     furthest = 0;
   const bay = view.world.bay;
   const cross = traffic.crossing,
@@ -395,10 +402,13 @@ export async function drive(
         .replace("rightTurn", "leftTurn")
         .replace("derecho", "izquierdo")
         .replace("↱", "↰");
-    if (rain)
+    if (rain || signals?.attempt.night)
       pad.innerHTML =
         (manual
           ? '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button>'
+          : "") +
+        (signals?.attempt.night
+          ? '<button data-touch="hand">F. mano</button>'
           : "") +
         '<button data-touch="lights">Luces</button><button data-touch="wiper">Limpia</button>';
     $("touch").append(pad);
@@ -414,7 +424,7 @@ export async function drive(
     rough = false,
     paused = false,
     belt = true,
-    lights = s.hour < 7 || s.hour > 18,
+    lights = !signals?.attempt.night && view.solar.dipped,
     turn = 0,
     wiper = false,
     high = false,
@@ -902,8 +912,10 @@ export async function drive(
       rain.drive(c, u, t);
     } else if (type === "busDemo" && transit) transit.drive(c, u, t);
     else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
-    else if (type === "signalDemo" && signals) signals.drive(c, u, t);
-    else if (type === "changeDemo" && shift) turn = shift.drive(c, u, t);
+    else if ((type === "signalDemo" || type === "nightDemo") && signals) {
+      if (night) lights = t > 0.71;
+      signals.drive(c, u, t);
+    } else if (type === "changeDemo" && shift) turn = shift.drive(c, u, t);
     else if (
       (type === "junctionDemo" ||
         type === "ringDemo" ||
@@ -1041,8 +1053,14 @@ export async function drive(
       }
     }
     if (signals) {
-      signals.check(c, t, contact || curb !== undefined);
-      if (ticks % 12 === 1) $("nav").textContent = signals.prompt(t);
+      signals.check(c, t, contact || curb !== undefined, lights, high, fog);
+      if (ticks % 12 === 1)
+        $("nav").textContent = signals.prompt(
+          t,
+          lights && !high && !fog,
+          u.hand,
+          s.keys.lights.replace("Key", ""),
+        );
     }
     if (shift) {
       shift.check(c, turn, contact || curb !== undefined);

@@ -1,3 +1,4 @@
+import { validDate, sunlight, timeLabel, lowSun } from "../../core/daylight.ts";
 import { junctionSite } from "../../core/junction-lesson.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
 import { signalSite } from "../../core/lights.ts";
@@ -188,7 +189,9 @@ const label = (
         '">') +
   "</label>";
 const road = () => net.way(map.start.edge);
-const hour = () => ("0" + s.hour).slice(-2) + ":00";
+const origin = () => map && net.point(map.start.edge, map.start.t);
+const departure = () => sunlight(s.solarDate, s.hour, s.minute, origin());
+const hour = () => timeLabel(departure());
 const vehicle = (i: number) =>
   cars[i].box + " · " + Math.round(cars[i].kw * 1.35962) + " CV";
 let lastCar = -1;
@@ -388,6 +391,23 @@ async function setLesson(i: number, local = false) {
         btn("brakingLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
+  if (i === 22 && !local && signalSite(net, true)) {
+    return show(
+      lessons[i][0],
+      "<p>Siete Palmas · Hoya del Enamorado hacia La Feria · 22:00</p>" +
+        "<p>Empiezas con el freno de mano puesto. Enciende las luces de cruce con " +
+        esc(s.keys.lights.replace("Key", "")) +
+        " antes de iniciar la marcha. Evita las largas y el antiniebla durante todo el ejercicio. Suelta el freno de mano pulsando y soltando " +
+        esc(
+          s.keys.hand === "Space" ? "Espacio" : s.keys.hand.replace("Key", ""),
+        ) +
+        ".</p>" +
+        "<p>Acércate a unos 24 km/h y observa al peatón y al turismo de frente. Detente en rojo entre 0,45 y 5 m antes de la línea durante al menos 1,5 s. Espera al verde y despeja el paso. Máximo de 30 km/h en este ejercicio. Tráfico y ciclo simulados, sin calificación oficial.</p>" +
+        btn("nightPractice", "Preparar salida nocturna") +
+        btn("nightDemo", "Ver demostración en 3D", "secondary") +
+        btn("nightLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
   if (i === 11 && !local && signalSite(net)) {
     return show(
       "Semáforos",
@@ -516,7 +536,10 @@ async function setLesson(i: number, local = false) {
     s.car = 1;
     s.assist = false;
   }
-  if (i === 22) s.hour = 22;
+  if (i === 22) {
+    s.hour = 22;
+    s.minute = 0;
+  }
   if (i === 23) s.weather = 2;
   if (site) select(site.edge, site.t);
   const ramp =
@@ -617,11 +640,24 @@ async function menu(key: string) {
       s.car = i;
       dlg.close();
       break;
+    case "dawn":
+    case "dusk":
+      Object.assign(s, lowSun(s.solarDate, k === "dusk", origin()));
+      update();
+      return menu("time");
     case "time":
       show(
         "Hora de salida",
-        label("hour", "Hora local", undefined, 0, 23) + btn("close", "Aplicar"),
+        label("hour", "Hora de Canarias", undefined, 0, 23) +
+          label("minute", "Minuto", undefined, 0, 59) +
+          '<label>Fecha<input id="solarDate" type="date" min="2000-01-01" max="2099-12-31" value="' +
+          (validDate(s.solarDate) ? s.solarDate : "") +
+          '"></label><p>Deja la fecha vacía para usar el día actual en Canarias.</p><p id="sunInfo"></p>' +
+          btn("dawn", "Amanecer", "secondary") +
+          btn("dusk", "Atardecer", "secondary") +
+          btn("close", "Aplicar"),
       );
+      showSun();
       break;
     case "weather":
     case "traffic":
@@ -879,19 +915,29 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "nightLocal":
+      return setLesson(22, true);
     case "signalLocal":
       return setLesson(11, true);
+    case "nightPractice":
+    case "nightDemo":
     case "signalPractice":
     case "signalDemo": {
-      const site = signalSite(net);
-      if (!site) return setLesson(11, true);
+      const night = k.startsWith("night"),
+        topic = night ? 22 : 11;
+      const site = signalSite(net, night);
+      if (!site) return setLesson(topic, true);
       dlg.close();
-      if (k === "signalDemo") {
-        await start(-1, "signalDemo");
-        return setLesson(11);
+      if (k.endsWith("Demo")) {
+        await start(-1, k);
+        return setLesson(topic);
       }
       choosingGoal = false;
-      s.lesson = 11;
+      s.lesson = topic;
+      if (night) {
+        s.hour = 22;
+        s.minute = 0;
+      }
       s.mode = 2;
       select(site.edge, site.t);
       break;
@@ -1280,6 +1326,8 @@ async function menu(key: string) {
         assist: report.config.assist,
         weather: report.config.weather,
         hour: report.config.hour,
+        minute: report.config.minute ?? 0,
+        solarDate: report.config.solarDate ?? "",
         seed: report.config.seed,
         density: report.config.density,
         minutes: report.config.minutes,
@@ -1355,6 +1403,12 @@ function summary(r: Report) {
       esc(r.street) +
       " · " +
       esc(cars[r.config.car].name) +
+      (validDate(r.config.solarDate)
+        ? " · " +
+          r.config.solarDate.split("-").reverse().join("/") +
+          " · " +
+          timeLabel({ ...r.config, minute: r.config.minute ?? 0 })
+        : "") +
       (r.parking
         ? "</p><p>Estacionamiento en línea · " +
           (r.parking.done ? "Objetivo completado" : "Objetivo pendiente") +
@@ -1427,13 +1481,18 @@ function summary(r: Report) {
       (r.signals
         ? "</p><p>Hoya del Enamorado · " +
           (r.signals.done
-            ? "Semáforo completado"
+            ? r.signals.night
+              ? "Conducción nocturna completada"
+              : "Semáforo completado"
             : esc(r.signals.error || "Objetivo pendiente")) +
           "</p><p>Velocidad máxima " +
           num(r.signals.speed) +
           " km/h · espera en rojo " +
           num(r.signals.waiting) +
           " s" +
+          (r.signals.night
+            ? " · luces de cruce " + num(r.signals.night.dippedSeconds) + " s"
+            : "") +
           (r.signals.stop === undefined
             ? ""
             : " · distancia a la línea " + num(r.signals.stop) + " m")
@@ -1606,8 +1665,10 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
-  const signals = type === "signalDemo" ? signalSite(net) : undefined;
-  if (type === "signalDemo" && !signals) return;
+  const night = type === "nightDemo";
+  const signals =
+    type === "signalDemo" || night ? signalSite(net, night) : undefined;
+  if ((type === "signalDemo" || night) && !signals) return;
   const shift = type === "changeDemo" ? changeSite(net) : undefined;
   if (type === "changeDemo" && !shift) return;
   const ring =
@@ -1658,7 +1719,9 @@ async function start(event = -1, type = "") {
               ...s,
               mode: 2,
               lesson: signals
-                ? 11
+                ? night
+                  ? 22
+                  : 11
                 : shift
                   ? 14
                   : arena
@@ -1691,7 +1754,8 @@ async function start(event = -1, type = "") {
                   : 1,
               assist: false,
               density: 0,
-              hour: bay ? s.hour : 13,
+              hour: night ? 22 : bay ? s.hour : 13,
+              minute: bay ? s.minute : 0,
               weather: bay ? s.weather : arena ? 2 : 0,
             }
           : review
@@ -1761,9 +1825,27 @@ dlg.onclick = (e) => {
   )
     dlg.close();
 };
+function showSun() {
+  const sun = departure();
+  $("sunInfo").textContent =
+    sun.date.split("-").reverse().join("/") +
+    " · " +
+    hour() +
+    " · Altura solar " +
+    num(sun.altitude) +
+    "°" +
+    (sun.dipped ? " · Luces de cruce" : "") +
+    (sun.hour !== s.hour ? " · Hora ajustada por el cambio de horario" : "");
+}
 dlg.onchange = (e) => {
   const el = e.target as HTMLInputElement,
     k = el.dataset.key;
+  if (el.id === "solarDate") {
+    s.solarDate = validDate(el.value) ? el.value : "";
+    el.value = s.solarDate;
+    update();
+    showSun();
+  }
   if (k) {
     const n =
       el.type === "number"
@@ -1771,6 +1853,7 @@ dlg.onchange = (e) => {
         : Number(el.value);
     Object.assign(s, { [k]: el.type === "checkbox" ? el.checked : n });
     if (el.type === "number") el.value = String(n);
+    if (k === "hour" || k === "minute") showSun();
     update();
   }
 };

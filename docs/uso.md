@@ -12,6 +12,27 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Conducción nocturna en Hoya del Enamorado
+
+En la web, abre **Academia → 23. Conducción nocturna**. **Ver demostración en 3D** recorre la calle hacia La Feria con el parque a la izquierda. Pulsa **C** para observar el paso desde la cabina. **Preparar salida nocturna** coloca tu vehículo en la misma aproximación a las 22 h. Puedes cambiar el clima antes de pulsar **Iniciar conducción**.
+
+1. Con el coche parado, enciende las luces de cruce con **L**. Comprueba el indicador **Cruce**. Si llueve, activa el limpiaparabrisas con **V**. Pulsa y suelta **Espacio** para soltar el freno de mano. Hay botones táctiles para esas acciones.
+2. Avanza por tu derecha a unos 24 km/h y observa al peatón y al turismo de frente. Mantén las luces de cruce durante toda la práctica, incluso en la espera. El ejercicio registra un fallo si circulas con las luces apagadas, las largas o el antiniebla.
+3. Deja entre 0,45 y 5 m desde la esquina más adelantada del coche hasta la línea. Detente al menos 1,5 s en rojo y espera al verde. Comprueba que el paso está libre antes de avanzar. El objetivo se alcanza cuando la parte trasera despeja las marcas.
+4. Usa **Esc** y **Finalizar y ver informe** para consultar la espera, la distancia, los segundos con luces de cruce y la velocidad máxima. Puedes repetir desde **Mi progreso**.
+
+Los 30 km/h son el máximo de este ejercicio. Los márgenes y las fases del semáforo se han elegido para practicar. La mirada y el riesgo real de deslumbramiento a terceros quedan fuera de la evaluación. Cambiar a una hora diurna o a otra salida desactiva el ejercicio dirigido.
+
+![Práctica del paso de Hoya bajo lluvia con el semáforo en rojo y un peatón](media/noche-lluvia.jpg)
+
+### Hora y fecha de salida
+
+Abre el reloj en la pantalla principal. Introduce la hora y el minuto de Canarias, con independencia del huso horario de tu equipo. Puedes fijar una fecha de 2000 a 2099 o dejar el campo vacío para usar el día actual de Canarias. **Amanecer** y **Atardecer** eligen un minuto con el sol a unos 1,5° sobre el horizonte teórico. Una ladera, un edificio o un árbol pueden ocultarlo. El sol permanece en la posición de salida durante la sesión. El informe conserva la fecha y hora resueltas.
+
+En conducción libre, el alumbrado de cruce comienza encendido con el sol a menos de 2° de altura. **L** cambia el estado de las luces. **U** conmuta las largas y **G** el antiniebla. Las luces de otros vehículos se activan según su entorno y siguen funcionando aunque apagues las tuyas. En calidad alta se simulan las sombras de tus dos faros. El halo luminoso y el deslumbramiento solar requieren calidad media o alta y compatibilidad gráfica.
+
+![Atardecer hacia el oeste desde Alférez Provisional](media/ocaso-alferez.jpg)
+
 ### Giro en Alférez Provisional
 
 Entra en **Academia → 11. Intersecciones**. La demostración sale de la calle Alférez Provisional en sentido sur. Pulsa **C** para observar el paso desde la cabina. Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima e inicia la conducción.
@@ -185,6 +206,7 @@ Los paquetes incluyen la isla completa y el navegador de ejecución. El esquema 
 | Subir y bajar marcha | E y Q. En automático seleccionan D y N |
 | Marcha atrás, neutro, aparcamiento | R, N, P con el coche detenido, P solo en automáticos |
 | Contacto, cinturón y luces | I, B y L |
+| Luces largas y antiniebla | U y G |
 | Intermitentes y emergencia | Z, X y H |
 | Limpiaparabrisas y bocina | V y F |
 | Cámaras y vista lateral | C y arrastre del ratón |
@@ -209,6 +231,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 8, 10, 11, 12, 13, 14, 15, 16, 18 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 15 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 8, 10, 11, 12, 13, 14, 15, 16, 18, 23 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 14 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

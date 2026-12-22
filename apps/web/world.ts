@@ -1,3 +1,5 @@
+import { hoyaAxis } from "./hoya-axis.ts";
+import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
 import { alferezZebras, alferezClip } from "../../core/alferez.ts";
 import {
@@ -95,6 +97,7 @@ import {
 import { dispose } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
+  lamps: V[] = [];
   xyz: number[] = [];
   pavement = new Pavement();
   glazing = new Glazing();
@@ -411,6 +414,12 @@ export class Batch {
         ${avenueLights}
         ${feriaLights}
         ${alferezLights}
+        #if NUM_HEMI_LIGHTS > 0
+         if(distance(vColor.rgb,vec3(1.,.863,.638))<.006){
+           float dark=1.-smoothstep(.26,.76,hemisphereLights[0].skyColor.b);
+           outgoingLight+=dark*vec3(6.,4.7,3.1);
+         }
+        #endif
         if(onFondos){
           // Simulated staggered lamp pools. Use the same spacing and
           // position as the luminaires. Fade out in strong daylight.
@@ -765,6 +774,7 @@ export class World {
   parked: Parked[];
   footprints = new Map<string, Footprint[]>();
   trunks = new Map<string, Trunk[]>();
+  lamps = new Map<string, V[]>();
   blocked(p: Pose, w: number, l: number) {
     const c = Math.cos(p.yaw),
       s = Math.sin(p.yaw);
@@ -871,6 +881,7 @@ export class World {
                   dispose(g);
                   this.footprints.delete(k);
                   this.trunks.delete(k);
+                  this.lamps.delete(k);
                   return;
                 }
                 this.sectors.set(k, g);
@@ -887,6 +898,7 @@ export class World {
         this.sectors.delete(k);
         this.footprints.delete(k);
         this.trunks.delete(k);
+        this.lamps.delete(k);
       }
     for (const k of this.tiles.keys()) {
       const [a, d] = k.split("_").map(Number);
@@ -1060,6 +1072,8 @@ export class World {
     streets(group, b, props, net, key, this.leaves, this.quality, palm, trees);
     if (trees.length) this.trunks.set(cx + "_" + cz, trees);
     schoolArea(group, b, props, net, inside);
+    if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495)
+      hoyaAxis(b, props, net, inside);
     if (houses.xyz.length) {
       const mesh = houses.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
@@ -1235,7 +1249,8 @@ export class World {
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
         if (feriaClip(r[0], midPoint) || alferezClip(r[0], midPoint)) continue;
         const survey = nearbySignal(r[0], midPoint);
-        const uSurvey = survey ? signalFrame(midPoint, survey).u : Infinity;
+        const uSurvey =
+          hoya || survey ? signalFrame(midPoint, survey).u : Infinity;
         if (r[0] === sharedWay) {
           sharedStreet(b, f, d, end, cos, sin);
           continue;
@@ -1285,9 +1300,7 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
           if (
             j &&
-            !(survey === central
-              ? uSurvey > -29 && uSurvey < 24
-              : Math.abs(uSurvey) < 6) &&
+            !(hoya ? coversAxis(uSurvey) : Math.abs(uSurvey) < 6) &&
             surface < 4 &&
             !inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }, 43) &&
             d % 6 === 0 &&
@@ -1354,7 +1367,10 @@ export class World {
             panel(d, end, q - 0.24 * sign, q - 0.11 * sign, 0.03, 0xeee9d9);
           const frontageWalk = hoya && a.z >= 10962 && a.z < 11570;
           if (
-            (frontageWalk || (urban && d >= 3 && end < l - 3)) &&
+            !frontageWalk &&
+            urban &&
+            d >= 3 &&
+            end < l - 3 &&
             d % 33 === 6 &&
             sign === 1 &&
             (!crossing || d < 202)
@@ -1363,7 +1379,8 @@ export class World {
             if (net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5) {
               b.beam(pos, f(d, q + 1.24, 6.4), 0.065, 0x494e4a);
               b.beam(f(d, q + 1.24, 6.4), f(d, q - 0.67, 6.8), 0.07, 0x41494e);
-              b.beam(f(d, q - 0.66, 6.8), f(d, q - 1.42, 6.8), 0.14, 0xf5f0d7);
+              b.beam(f(d, q - 0.66, 6.8), f(d, q - 1.42, 6.8), 0.14, 0xffefd1);
+              props.lamps.push(f(d, q - 1.04, 6.6));
             }
           }
           if (boulevard) {
@@ -1721,6 +1738,7 @@ export class World {
         }
       }
     }
+    if (props.lamps.length) this.lamps.set(cx + "_" + cz, props.lamps);
     if (props.xyz.length) {
       const mesh = props.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;

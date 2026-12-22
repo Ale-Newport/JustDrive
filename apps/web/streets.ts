@@ -479,9 +479,10 @@ export function streets(
         const light = kind === "street_lamp",
           h = light ? 6.7 : 2.55;
         pole(h, 0.07, 0x616664);
-        if (light)
-          props.beam([x, y + h, z], [x + 0.67, y + h, z], 0.17, 0xf5ebca);
-        else {
+        if (light) {
+          props.beam([x, y + h, z], [x + 0.67, y + h, z], 0.17, 0xffefd1);
+          props.lamps.push([x + 0.335, y + h - 0.23, z]);
+        } else {
           props.beam([x, y + 1.88, z], [x, y + 2.62, z], 0.27, 0xebba2e);
           props.beam([x, y + 2.11, z], [x, y + 2.4, z], 0.28, 0x1e4d72);
         }
@@ -653,6 +654,28 @@ export function streets(
       canopy.setMatrixAt(i, v);
       canopy.setColorAt(i, colors[i]);
     });
+    // A completely fog-coloured leaf still writes depth and can erase
+    // the foot of an entire block in the longer-range city layer.
+    if (quality > 0)
+      canopy.material.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <fog_fragment>",
+          `
+        #ifdef USE_FOG
+          if(fogFar>100.){
+            float d=length(vViewPosition);
+            float fade=smoothstep(fogFar*.77,fogFar,d);
+            vec3 a=fract(vec3(floor(gl_FragCoord.xy).xyx)*.1031);
+            a+=dot(a,a.yzx+33.33);
+            if(fade>fract((a.x+a.y)*a.z))discard;
+            gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.31*smoothstep(.15*fogNear,fogFar,d));
+          }else{
+            #include <fog_fragment>
+          }
+        #endif
+      `,
+        );
+      };
     canopy.castShadow = quality > 0;
     canopy.receiveShadow = true;
     // Hide low overlying foliage inside a cut-and-cover section.

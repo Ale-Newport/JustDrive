@@ -30,10 +30,14 @@ const byWay = new Map(crossings.map((s) => [s.way, s]));
 export function signalPlan(node?: number) {
   return node ? byNode.get(node) : undefined;
 }
-export function signalSite(net: Network) {
-  const n = net.nearest(at(-58, 0), 4, true);
+export function signalSite(net: Network, night = false) {
+  const n = net.nearest(at(night ? 61 : -58, 0), 4, true);
   if (n.edge && net.way(n.edge)[0] === central.way && n.d < 1)
-    return { edge: n.edge, t: n.t };
+    return night
+      ? net.way(n.edge)[4]
+        ? undefined
+        : { edge: -n.edge, t: 1 - n.t }
+      : { edge: n.edge, t: n.t };
 }
 export function setback(s: Site | undefined, i: number) {
   return s ? (i < 0 && s.opposite ? s.opposite : -s.stop) : 1.96;
@@ -68,8 +72,8 @@ for (const s of crossings) {
   );
   if (s.opposite) {
     rect(s.opposite - 0.2, s.opposite + 0.2, -3.12, 0);
-    rect(-28, s.stop, -0.073, 0.073);
-    rect(s.opposite, 23, -0.073, 0.073);
+    rect(-29.9, s.stop, -0.073, 0.073);
+    rect(s.opposite, 25.5, -0.073, 0.073);
     for (const u of [-63.3, -56.4, -47.8, -33.2, -17.7, -3.1])
       rect(u - 0.085, u + 0.085, 3.12, 5.3);
     for (let u = -80; u < -4; u += 2.5) rect(u, u + 1, 3.06, 3.18);

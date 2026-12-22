@@ -1,3 +1,6 @@
+import { NightStreet } from "./night.ts";
+import { sunlight, timeLabel } from "../../core/daylight.ts";
+import { Headlights } from "./headlights.ts";
 import { cluster, door, steering, leather, upholstery } from "./cockpit.ts";
 import { ReverseScreen } from "./reverse.ts";
 import { scanBumper, type Scan } from "../../core/proximity.ts";
@@ -80,8 +83,10 @@ export class View {
   lighting?: Lighting;
   reflections?: StreetReflections;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
-  lamp = new T.SpotLight(0xfff1bc, 125, 65, 0.58, 0.58, 1.22);
-  private secondBeam = new T.SpotLight(0xfff1bc, 0, 65, 0.58, 0.58, 1.22);
+  readonly solar: ReturnType<typeof sunlight>;
+  readonly headlights: Headlights;
+  readonly night?: NightStreet;
+  private glare = 0;
   private reverseLamp = new T.SpotLight(0xf4f7ff, 0, 8, 1.02, 0.54, 1.62);
   private sway = new T.Vector2();
   private lastHead = 0;
@@ -119,7 +124,7 @@ export class View {
   shade!: T.Mesh;
 
   lightSwitch = false;
-  constructor(net: Network, s: Settings) {
+  constructor(net: Network, s: Settings, start?: Pose) {
     this.s = s;
     const gl = (this.renderer = new T.WebGLRenderer({
       antialias: s.quality > 0,
@@ -130,8 +135,9 @@ export class View {
     gl.setPixelRatio(
       Math.min(window.devicePixelRatio, [0.75, 1, 1.55][s.quality]),
     );
+    this.solar = sunlight(s.solarDate, s.hour, s.minute, start);
     if (Lighting.supported(gl, s.quality))
-      this.lighting = new Lighting(s.quality);
+      this.lighting = new Lighting(s.quality, this.solar.altitude < 5);
     gl.shadowMap.enabled = s.quality > 0;
     gl.shadowMap.type = T.PCFShadowMap;
     const max = s.quality === 2 ? 390 : 200;
@@ -147,17 +153,22 @@ export class View {
     this.world = new World(net, s.quality, s.weather === 2);
     this.root.add(this.world.root);
     this.scene.environment = studio();
-    const date = new Date(),
-      day = (+date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 86400000;
-    const dec = 0.409 * Math.sin((2 * Math.PI * (day - 81)) / 365),
-      lat = (28 * Math.PI) / 180,
-      hr = ((s.hour - 13) * Math.PI) / 12;
-    const sunY =
-      Math.sin(lat) * Math.sin(dec) +
-      Math.cos(lat) * Math.cos(dec) * Math.cos(hr);
+    this.headlights = new Headlights(this.scene, s.quality);
+    const { y: sunY } = this.solar;
+    this.glare =
+      [1, 0.18, 0.04, 0, 0.37][s.weather] *
+      T.MathUtils.smoothstep(sunY, -0.003, 0.028) *
+      (1 - T.MathUtils.smoothstep(sunY, 0.09, 0.43));
+    if (this.solar.altitude < 5)
+      this.night = new NightStreet(
+        this.scene,
+        s.quality,
+        this.solar.altitude,
+        this.headlights.pattern("dipped"),
+      );
     const dayLight = clamp(sunY * 3 + 0.18, 0.015, 1),
       evening = clamp(1 - Math.abs(sunY) * 4, 0, 1);
-    this.scene.environmentIntensity = 0.035 + 0.285 * dayLight;
+    this.scene.environmentIntensity = 0.019 + 0.301 * dayLight;
     const top = new T.Color(
       [0x318ad2, 0x7291ae, 0x606f86, 0xaab3b8, 0xbca775][s.weather],
     ).multiplyScalar(dayLight);
@@ -212,11 +223,9 @@ export class View {
     }
     const sun = this.light;
     sun.position.set(
-      -Math.sin(hr) * Math.cos(dec) * 55,
+      this.solar.x * 55,
       Math.max(8, sunY * 55),
-      (Math.sin(lat) * Math.cos(dec) * Math.cos(hr) -
-        Math.cos(lat) * Math.sin(dec)) *
-        55,
+      this.solar.z * 55,
     );
     // Keep the horizon projection independent of the minimum shadow slope.
     this.sky.material.uniforms.solar.value = sun.position
@@ -227,7 +236,7 @@ export class View {
       dayLight *
       clamp((sunY + 0.026) * 12, 0, 1) *
       (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
-    sun.castShadow = true;
+    sun.castShadow = sun.intensity > 0;
     sun.shadow.mapSize.setScalar(s.quality === 2 ? 3072 : 2048);
     this.sunRight.crossVectors(sun.up, sun.position).normalize();
     this.sunUp.crossVectors(sun.position, this.sunRight).normalize();
@@ -242,12 +251,8 @@ export class View {
       new T.HemisphereLight(
         0xe4efff,
         0x9c8a78,
-        0.22 + dayLight * (s.weather === 0 ? 1.06 : 1.23),
+        0.147 + dayLight * (s.weather === 0 ? 1.133 : 1.303),
       ),
-      this.lamp,
-      this.lamp.target,
-      this.secondBeam,
-      this.secondBeam.target,
       this.reverseLamp,
       this.reverseLamp.target,
     );
@@ -564,13 +569,7 @@ export class View {
     d.fillStyle = "#192632";
     d.fillRect(0, 246, 512, 54);
     d.fillStyle = "#d8e6e9";
-    d.fillText(
-      Math.floor(this.s.hour).toString().padStart(2, "0") +
-        ":" +
-        String(Math.floor((this.s.hour % 1) * 60)).padStart(2, "0"),
-      21,
-      281,
-    );
+    d.fillText(timeLabel(this.solar), 21, 281);
     d.fillText(cars[car.index].name, 114, 281, 222);
     d.fillText(Math.round(car.temp ?? 20) + " °C", 402, 281);
     this.dash.needsUpdate = true;
@@ -654,6 +653,11 @@ export class View {
     for (const bus of this.buses.values()) bus.model.visible = false;
     let visibleCars = 0;
     actors.forEach((p) => {
+      const autoLights =
+        this.solar.dipped ||
+        s.weather === 2 ||
+        s.weather === 3 ||
+        (!!p.edge && world.net.way(p.edge)[8] < 0);
       if (p.bus !== undefined) {
         let bus = this.buses.get(p.bus);
         if (!bus) {
@@ -663,12 +667,7 @@ export class View {
           this.buses.set(p.bus, bus);
         }
         bus.model.visible = true;
-        bus.animate(
-          p,
-          world.net,
-          t,
-          lights || s.weather === 2 || s.weather === 3,
-        );
+        bus.animate(p, world.net, t, autoLights);
         return;
       }
       const i = visibleCars++;
@@ -699,7 +698,7 @@ export class View {
         this.actors[i],
         undefined,
         !!p.braking,
-        lights || s.weather === 2 || s.weather === 3,
+        autoLights,
         t % 1 < 0.52 ? p.indicator || 0 : 0,
       );
     });
@@ -821,32 +820,35 @@ export class View {
     this.sky.material.uniforms.clockTime.value = t;
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
+    this.night?.update(world, root.position, actors);
     const along = (0.5 - spec.staticFront) * spec.base,
       lampHeight = spec.height * 0.427 + rise;
-    const front = along + spec.length * 0.5 + 0.045,
-      rear = along - spec.length * 0.5 - 0.045;
-    for (const sign of [-1, 1]) {
-      const lamp = sign === 1 ? this.secondBeam : this.lamp;
-      lamp.visible = lights;
-      lamp.intensity = this.high ? 147 : this.fogLights ? 88 : 65;
-      lamp.angle = this.high ? 0.37 : this.fogLights ? 0.84 : 0.58;
-      lamp.distance = this.high ? 128 : this.fogLights ? 41 : 65;
-      const q = sign * spec.width * 0.367;
-      const mount =
-        lampHeight +
-        front * (grade + nose - car.pitch) +
-        q * (bank + lean + car.roll);
-      lamp.position.set(front * dx - dz * q, mount, front * dz + dx * q);
-      lamp.target.position.set(
-        dx * 16 - dz * (q * 1.7 + 0.3),
-        16 * (grade + nose - car.pitch) +
-          (this.high ? 0.38 : sign > 0 ? 0.02 : -0.18),
-        dz * 16 + dx * (q * 1.7 + 0.3),
-      );
-    }
+    const rear = along - spec.length * 0.5 - 0.045;
+    this.headlights.place(
+      model,
+      root.position,
+      spec.width,
+      spec.height,
+      spec.length,
+      !lights
+        ? undefined
+        : this.high
+          ? "main"
+          : this.fogLights
+            ? "fog"
+            : "dipped",
+      !!this.night,
+    );
     const reversing = car.gear === -1 && car.on;
-    this.reverseLamp.visible = reversing || this.braking || lights;
-    this.reverseLamp.intensity = reversing ? 4.7 : this.braking ? 1.7 : 0.34;
+    this.reverseLamp.visible =
+      !!this.night || reversing || this.braking || lights;
+    this.reverseLamp.intensity = reversing
+      ? 4.7
+      : this.braking
+        ? 1.7
+        : lights
+          ? 0.34
+          : 0;
     this.reverseLamp.color.setHex(reversing ? 0xf3f7ff : 0xff2212);
     this.reverseLamp.position.set(
       rear * dx,
@@ -996,12 +998,22 @@ export class View {
       this.shifter.rotation.x =
         car.changeTime > 0 || gear === 0 ? 0 : gear % 2 ? 0.28 : -0.24;
     }
-    if (this.lighting) this.lighting.render(renderer, this.scene, cam);
+    if (this.lighting)
+      this.lighting.render(
+        renderer,
+        this.scene,
+        cam,
+        this.sky.material.uniforms.solar.value,
+        this.glare,
+      );
     else renderer.render(this.scene, cam);
   }
   destroy() {
     this.root.remove(this.world.root);
     this.world.destroy();
+    this.night?.dispose();
+    this.headlights.dispose();
+    this.light.dispose();
     this.lighting?.dispose();
     this.reflections?.dispose();
     dispose(this.scene);

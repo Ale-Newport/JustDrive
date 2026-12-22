@@ -56,7 +56,8 @@ try {
   const alferez = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
   const avenue = process.argv.includes("--avenue");
-  const signals = process.argv.includes("--signals");
+  const night = process.argv.includes("--night");
+  const signals = night || process.argv.includes("--signals");
   const change = process.argv.includes("--change");
   const arena = process.argv.includes("--arena");
   const rain = arena || process.argv.includes("--rain");
@@ -66,11 +67,13 @@ try {
   }
   const reverse = process.argv.includes("--reverse");
   if (signals || arena || change) {
-    for (const action of signals
-      ? ["academy", "lesson:11", "signalPractice"]
-      : change
-        ? ["academy", "lesson:14", "changePractice"]
-        : ["academy", "lesson:23", "rainPractice"])
+    for (const action of night
+      ? ["academy", "lesson:22", "nightPractice"]
+      : signals
+        ? ["academy", "lesson:11", "signalPractice"]
+        : change
+          ? ["academy", "lesson:14", "changePractice"]
+          : ["academy", "lesson:23", "rainPractice"])
       await page
         .locator('[data-go="' + action + '"]:visible')
         .first()
@@ -114,6 +117,7 @@ try {
       /Pintor Felo Monzón/,
     );
   if (signals) {
+    if (night) await page.keyboard.press("l");
     await page.keyboard.down("s");
     assert.match(
       await page.locator("#streetNow").innerText(),
@@ -201,7 +205,9 @@ try {
               : avenue
                 ? "avenue-"
                 : signals
-                  ? "signals-"
+                  ? night
+                    ? "night-"
+                    : "signals-"
                   : change
                     ? "change-"
                     : arena

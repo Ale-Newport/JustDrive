@@ -241,6 +241,16 @@ En los tres pasos con nodo, las posiciones estimadas difieren menos de 0,52 m en
 
 Se recuperaron [26 partes de edificios](../core/alferez-buildings.json) sobre cuatro volúmenes bajos del mapa en La Ballena, incluidos [el bloque occidental](https://www.openstreetmap.org/way/1309028607), [la planta curva](https://www.openstreetmap.org/way/1309028628) y dos cuerpos del [centro cívico](https://www.openstreetmap.org/way/1302946827). Ocupan en planta unos 2.953,5 m² sin solapamiento entre partes. Tras redondear a decímetros, unos 0,34 m² sobresalen de las huellas de referencia. Los niveles proceden de OSM. Se estiman 3,1 m por planta. Los balcones, acabados y ventanas son interpretaciones propias.
 
+## Eje de Hoya e iluminación
+
+El [extractor de marcas](../geo/hoya_axis.py) utiliza el [nodo 4278325383](https://www.openstreetmap.org/node/4278325383) y la dirección local de la [vía 32196776](https://www.openstreetmap.org/way/32196776). El origen está en el paso de peatones. La distancia longitudinal crece hacia el sur. En las [dos tomas del semáforo](../geo/north.json) del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) se interpola cada 10 cm la intensidad en una franja de 1,2 m sobre el eje. Las imágenes de partida tienen 20 cm por píxel.
+
+* Entre −155 y −31 m se calcula el contraste entre el máximo y la mediana de cada sección. Tras un filtrado gaussiano se retienen secuencias de 5 a 15 muestras por encima de 38 niveles. Se detectaron 62 trazos en la toma de máxima actualidad y 61 en 2021. Las medianas de separación fueron 2,00 y 1,98 m. Se usan las posiciones de la primera con una mediana de cinco trazos para suavizar el desplazamiento transversal. No se rellena el intervalo sin detección en torno a −90 m.
+* En la [imagen del parque](../geo/palmas.json) de 22 cm por píxel se estima un segundo tramo de línea continua entre +186 y +236 m, desplazado 40 cm al este del eje. Superan el umbral 403 de 501 muestras. La continuidad dentro de esa banda y la anchura de 14,6 cm son estimaciones. Hay sombra y oclusiones. Se mantienen marcas genéricas en zonas sin cobertura suficiente. Los remates junto a las dos líneas de detención se han aproximado en −29,9 y +25,5 m.
+* El [resultado](../core/hoya-axis.json) alimenta la [malla en sectores](../apps/web/hoya-axis.ts) y el [contacto de cada neumático](../core/hoya-axis.ts). Las 26 luminarias son una propuesta de ambientación para unos 573 m. Se alternan ambos lados y se desplaza la base para evitar accesos y árboles de la capa local. La distancia mínima a los troncos de la muestra es 2,76 m. Las posiciones, potencias, alturas y ópticas siguen pendientes de comprobación en calle.
+
+La [iluminación solar](../core/daylight.ts) usa las [ecuaciones aproximadas de NOAA](https://gml.noaa.gov/grad/solcalc/solareqns.PDF), la fecha y hora de Atlantic/Canary, la posición de la salida y el giro del este geográfico en la cuadrícula. Se elige la primera ocurrencia de la hora repetida de otoño y se adelanta una hora la inexistente en primavera. El [ajuste de la proyección](../geo/daylight.py) usa 225 puntos de EPSG 4083 y se contrasta con pyproj en otros 4.225. Las diferencias angulares máximas de latitud y longitud son inferiores a 0,000001°. Esto solo mide la aproximación numérica a la transformación de coordenadas. El sol visible no incorpora refracción. Las sombras solares conservan una inclinación mínima para estabilizar la proyección.
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -262,6 +272,8 @@ node tools/prepare.mjs
 .venv/bin/python geo/matias.py
 .venv/bin/python geo/fondos.py
 .venv/bin/python geo/signals.py
+.venv/bin/python geo/hoya_axis.py
+.venv/bin/python geo/daylight.py
 .venv/bin/python geo/avenue.py
 .venv/bin/python geo/feria.py
 .venv/bin/python geo/alferez.py

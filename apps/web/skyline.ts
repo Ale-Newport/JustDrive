@@ -132,7 +132,7 @@ export class Skyline {
         float random(vec2 v){vec3 a=fract(vec3(v.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
         void main(){
           vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
-          float alpha=smoothstep(.72*start,start,dist)*(1.-smoothstep(.76*distanceLimit,distanceLimit,dist));
+          float alpha=smoothstep(.72*start,start,dist)*(1.-smoothstep(.92*distanceLimit,distanceLimit,dist));
           if(alpha<=random(floor(gl_FragCoord.xy)))discard;
           vec3 base=mix(vec3(.69,.61,.49),vec3(.77,.74,.71),step(.5,mod(info.x,2.)));
           if(info.x>6.5)base=vec3(.65,.37,.21);
@@ -142,8 +142,10 @@ export class Skyline {
           if(abs(n.y)<.2){
             vec2 uv=vec2(dot(pos.xz,vec2(-n.z,n.x)),info.y)/3.12;
             vec2 pane=abs(fract(uv)-.5);
-            float window=(1.-smoothstep(.21,.32,max(pane.x,pane.y)))*(1.-smoothstep(380.,820.,dist));
-            float lamp=step(.73,random(floor(uv)))*(1.-day);
+            float window=(1.-smoothstep(.205,.325,max(pane.x,pane.y)))*(1.-smoothstep(430.,1050.,dist));
+            float band=1.-smoothstep(.0,.09,pane.y<.37?.1:abs(pane.y-.42));
+            rgb*=1.-.117*band*(1.-smoothstep(355.,750.,dist));
+            float lamp=step(.73,random(floor(uv)))*(1.-smoothstep(.026,.38,day));
             rgb=mix(rgb,vec3(.04,.08,.105)*day+vec3(1.,.72,.35)*lamp,window*.8);
           }
           gl_FragColor=vec4(mix(rgb,sky,.1+.7*pow(dist/distanceLimit,1.3)),1.);

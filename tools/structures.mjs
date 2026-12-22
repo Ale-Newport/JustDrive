@@ -15,7 +15,7 @@ try {
   const issues = [];
   page.on("pageerror", (err) => issues.push(err.message));
   page.on("console", (m) => {
-    if (m.type() === "error") issues.push(m.text().slice(0, 200));
+    if (m.type() === "error") issues.push(m.text().slice(0, 750));
   });
   const url = process.argv[2] || "http://127.0.0.1:5173/";
   // Use the development modules unchanged, with the three fields the instruments read.
@@ -26,6 +26,9 @@ try {
     }),
   );
   await page.goto(url);
+  const low = process.argv.includes("--low");
+  const dusk = process.argv.includes("--dusk");
+  const night = process.argv.includes("--night") || dusk;
   const patios = process.argv.includes("--patios");
   const lake = process.argv.includes("--lake");
   const calming = process.argv.includes("--calming");
@@ -43,7 +46,7 @@ try {
   const surface = process.argv.includes("--surface");
   const rain = process.argv.includes("--rain");
   const setup = await page.evaluateHandle(
-    async ({ high, rain, hour }) => {
+    async ({ high, rain, hour, dusk, low }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle } = await import("/core/vehicle.ts");
       const { View } = await import("/apps/web/view.ts");
@@ -53,7 +56,14 @@ try {
       const view = new View(
         net,
         high
-          ? { ...settings, hour, quality: 2, weather: rain ? 2 : 0 }
+          ? {
+              ...settings,
+              hour: dusk ? 17 : hour,
+              minute: dusk ? 43 : 0,
+              solarDate: "2026-12-21",
+              quality: low ? 0 : 2,
+              weather: rain ? 2 : 0,
+            }
           : settings,
       );
       view.mode = 2;
@@ -61,7 +71,10 @@ try {
     },
     {
       hour,
+      dusk,
+      low,
       high:
+        night ||
         alferez ||
         feria ||
         avenue ||
@@ -77,7 +90,37 @@ try {
       rain,
     },
   );
-  const positions = alferez
+  const special = dusk
+    ? [
+        [20021, 0.15, 0.85, 0.16],
+        [20021, 0.63, 1.02, 0.15],
+        [20018, 0.03, 0.77, 0.1],
+        [20016, 0.57, 0.97, 0.06],
+        [56546, 0.72, 1.2, 0.09],
+        [56546, 0.23, 1.9, 0.13],
+        [56419, 0.3, 1.38, 0.15],
+        [20014, 0.15, 0.9, 0.03],
+      ]
+    : night
+      ? [
+          [-20021, 0.86, 0, 0, 0, "off"],
+          [-20021, 0.86],
+          [-20021, 0.86, 0, 0, 0, "main"],
+          [-20021, 0.86, 0, 0, 0, "fog"],
+          [-20021, 0.76, 0.04, 0, 0, "cabin"],
+          [-20020, 0.3],
+          [-20019, 0.21, 0, 0, 0, "cabin"],
+          [20021, 0.12],
+          [20021, 0.35, 0.1, 0.04, 0, "exterior"],
+          [20016, 0.62],
+          [20018, 0.28],
+          [56546, 0.45],
+          [56556, 0.52],
+          [56419, 0.55],
+          [56746, 0.22],
+        ]
+      : undefined;
+  const standard = alferez
     ? [
         [56418, 0.72],
         [56419, 0.28],
@@ -270,11 +313,20 @@ try {
                               [165293, 0.5],
                               [20021, 0.23],
                             ];
-  for (const [edge, t, look = 0, tilt = 0, inspection = 0] of positions) {
+  const positions = special ?? standard;
+  const readings = {};
+  for (const [
+    edge,
+    t,
+    look = 0,
+    tilt = 0,
+    inspection = 0,
+    beam = dusk ? "off" : night ? "dipped" : undefined,
+  ] of positions) {
     const data = await setup.evaluate(
       async (
         { net, view, vehicle },
-        { edge, t, look, tilt, inspection, ring },
+        { edge, t, look, tilt, inspection, ring, beam },
       ) => {
         const c = vehicle(0, net.point(edge, t, true));
         const actors = [];
@@ -305,12 +357,29 @@ try {
             actors.push(run.actor);
           }
         }
+        if (beam) {
+          view.mode = beam === "exterior" ? 0 : beam === "cabin" ? 1 : 2;
+          view.high = beam === "main";
+          view.fogLights = beam === "fog";
+          if (edge === -20021 || edge === -20019 || edge === -20020) {
+            const { SignalLesson } = await import("/core/light-lesson.ts");
+            const lesson = new SignalLesson(net, true);
+            for (let i = 1; i < 1100; i++) lesson.move(i / 120);
+            actors.push(...lesson.actors);
+            view.world.signalOffset = 51;
+          }
+        }
         view.edge = edge;
         view.look = look;
         view.tilt = tilt;
         await view.world.update(c);
         for (let frame = 0; frame < 4; frame++) {
-          view.render(c, actors, 1 + frame * 0.1, net.way(edge)[8] < 0);
+          view.render(
+            c,
+            actors,
+            1 + frame * 0.1,
+            beam ? beam !== "off" : net.way(edge)[8] < 0,
+          );
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
         if (inspection >= 20) {
@@ -449,6 +518,11 @@ try {
           (p) => Math.hypot(p.x - c.x, p.z - c.z) < 120,
         );
         return {
+          poles: [...view.world.lamps.values()].flat().length,
+          bloom: !!view.lighting?.halo,
+          active: view.headlights.lamps.filter(
+            (x) => x.visible && x.intensity > 0 && x.map,
+          ).length,
           signals: view.world.signals.size,
           trunks: [...view.world.trunks.values()].flat().length,
           blockedParking: nearParked.filter((p) =>
@@ -486,21 +560,55 @@ try {
           grade: net.grade(c, edge),
         };
       },
-      { edge, t, look, tilt, inspection, ring },
+      { edge, t, look, tilt, inspection, ring, beam },
     );
-    await page.screenshot({
+    const png = await page.screenshot({
       path:
-        (fondos
-          ? ".cache/fondos-" + hour + (rain ? "-wet-" : "-")
-          : rain
-            ? ".cache/rain-section-"
-            : ".cache/section-") +
+        (low
+          ? ".cache/low-" + beam + "-"
+          : dusk
+            ? ".cache/dusk-"
+            : night
+              ? ".cache/night-" + hour + (rain ? "-wet-" : "-") + beam + "-"
+              : fondos
+                ? ".cache/fondos-" + hour + (rain ? "-wet-" : "-")
+                : rain
+                  ? ".cache/rain-section-"
+                  : ".cache/section-") +
         edge +
         "-" +
         t +
         ".png",
     });
+    if (night && !dusk && edge === -20021 && t === 0.86) {
+      // Measure the rendered road patch in all four switch positions.
+      // Compare display values on the same GPU, not real-world lux.
+      readings[beam] = await page.evaluate(
+        async (src) => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 98;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(image, 603, 359, 180, 98, 0, 0, 180, 98);
+          const rgba = ctx.getImageData(0, 0, 180, 98).data;
+          let sum = 0;
+          for (let i = 0; i < rgba.length; i += 4)
+            sum +=
+              0.2126 * rgba[i] + 0.7152 * rgba[i + 1] + 0.0722 * rgba[i + 2];
+          return sum / (rgba.length / 4);
+        },
+        "data:image/png;base64," + png.toString("base64"),
+      );
+    }
     console.log(edge, t, data);
+    if (night) {
+      assert.equal(data.active, beam === "off" ? 0 : 2);
+      if (Math.abs(edge) === 20021) assert.ok(data.poles >= 3);
+      assert.equal(data.blocked, false);
+    }
     if (patios) {
       assert.equal(data.blocked, false);
       if (Math.abs(edge) === 125047) assert.equal(data.trunks, 3);
@@ -551,6 +659,12 @@ try {
     if (edge === 56746 && t === 0.5) assert.ok(data.terrain > data.deck);
   }
   await setup.evaluate(({ view }) => view.destroy());
+  if (night && !dusk) {
+    console.log("Road", readings);
+    assert.ok(readings.dipped > readings.off + 3);
+    assert.ok(readings.main > readings.dipped + 0.1);
+    assert.ok(readings.fog > readings.dipped + 0.1);
+  }
   assert.deepEqual(issues, []);
 } finally {
   await browser.close();

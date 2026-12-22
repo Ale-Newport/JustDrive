@@ -245,6 +245,7 @@ test("La masa no suspendida se separa de la carrocería, pierde apoyo y vuelve a
     const c = vehicle(i, at(0, 0));
     const u = { steer: 0, gas: 0, brake: 1, hand: false, clutch: 1 };
     let compression = 0,
+      coupled = 0,
       air = 0;
     for (let k = 0; k < 960; k++) {
       const rise = k >= 24 && k < 58 ? 0.054 : 0;
@@ -269,8 +270,15 @@ test("La masa no suspendida se separa de la carrocería, pierde apoyo y vuelve a
       if (!t.load) air += step;
       compression = Math.max(compression, Math.abs(t.hub - t.sprung));
       assert.ok(Number.isFinite(t.load) && t.load >= 0);
-      assert.ok(c.tyres.slice(1).every((w) => !w.hub && !w.sprung));
+      // Local relief now couples the front wheels through the bar.
+      coupled = Math.max(coupled, Math.abs(c.tyres[1].sprung));
+      assert.ok(c.tyres.slice(2).every((w) => !w.hub && !w.sprung));
     }
+    assert.ok(
+      coupled > 0.001 &&
+        coupled < 0.025 &&
+        Math.abs(c.tyres[1].sprung) < 0.00001,
+    );
     assert.ok(compression > 0.03 && compression < 0.1 && air > 0 && air < 0.4);
     assert.ok(
       Math.abs(c.tyres[0].hub) < 0.00001 && Math.abs(c.bodyRise) < 0.00001,

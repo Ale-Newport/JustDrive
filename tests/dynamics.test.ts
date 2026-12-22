@@ -435,3 +435,72 @@ test("El par mueve una rueda motriz suspendida sin empujar el coche por el aire"
   );
   assert.ok(c.v <= start);
 });
+
+test("Barra estabilizadora, relieve unilateral en cada eje y simetría en las doce carrocerías", () => {
+  for (const [i, s] of cars.entries()) {
+    for (const axle of [0, 2]) {
+      const weight =
+        s.mass * 9.81 * (axle === 0 ? s.staticFront : 1 - s.staticFront);
+      const run = (side: number) => {
+        const c = vehicle(i, p);
+        c.dist = 5;
+        c.on = false;
+        c.gear = 0;
+        let opposite = 0,
+          roll = 0,
+          impulse = 0;
+        for (let n = 0; n < 800; n++) {
+          const pulse = n < 20 ? 0.034 * Math.sin((n * Math.PI) / 20) ** 2 : 0;
+          const patches = [0, 1, 2, 3].map((j) => {
+            const rise = j === axle + side ? pulse : 0;
+            return { rise, height: rise, material: "asphalt" as const };
+          });
+          advance(
+            c,
+            { ...idle, brake: 1, clutch: 1 },
+            { grade: 0, bank: 0, twist: 0, patches },
+          );
+          opposite = Math.max(
+            opposite,
+            Math.abs(c.tyres[axle + 1 - side].sprung),
+          );
+          impulse +=
+            (c.tyres[axle].load + c.tyres[axle + 1].load - weight) / 120;
+          if (Math.abs(c.bodyRoll) > Math.abs(roll)) roll = c.bodyRoll;
+          assert.ok(
+            c.tyres.every((t) => t.load >= 0 && Number.isFinite(t.vertical)),
+          );
+          assert.equal(c.tyres[(axle + 2) % 4].sprung, 0);
+        }
+        assert.ok(Math.abs(impulse) < 0.00001 && Math.abs(c.bodyRise) < 1e-8);
+        assert.ok(opposite > 0.002 && opposite < 0.003);
+        return roll;
+      };
+      const a = run(0),
+        b = run(1);
+      assert.ok(Math.abs(a + b) < 1e-10 && Math.abs(a) > 0.006);
+    }
+  }
+});
+test("Una excitación idéntica en las dos ruedas carece de respuesta de balanceo", () => {
+  for (const [i] of cars.entries()) {
+    const c = vehicle(i, p);
+    c.dist = 5;
+    c.gear = 0;
+    for (let n = 0; n < 400; n++) {
+      const rise = n < 30 ? 0.051 * Math.sin((Math.PI * n) / 30) ** 2 : 0;
+      const patches = [0, 1, 2, 3].map((j) => ({
+        material: "asphalt" as const,
+        height: j < 2 ? rise : 0,
+        rise: j < 2 ? rise : 0,
+      }));
+      advance(
+        c,
+        { ...idle, brake: 1 },
+        { grade: 0, bank: 0, twist: 0, patches },
+      );
+      assert.ok(Math.abs(c.bodyRoll) < 1e-12);
+      assert.equal(c.tyres[0].load, c.tyres[1].load);
+    }
+  }
+});

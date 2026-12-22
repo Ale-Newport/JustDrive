@@ -43,6 +43,11 @@ void main(){
  radiance=mix(radiance,rim*dayLight,dens*.97);
  vec3 gold=mix(vec3(1.,.903,.756),vec3(1.,.425,.164),dusk);
  radiance+=gold*dayLight*clear*(.27*dusk*pow(sun,4.)*exp(-v*6.)+above*(1.-dens)*(.36*pow(sun,12.)+.69*pow(sun,540.)+4.*smoothstep(.99989,.99998,sun)));
+ // Warm urban skyglow concentrated near the horizon and reflected
+ // in the lower cloud layer. The clear zenith keeps its cooler tint.
+ float night=1.-smoothstep(.017,.16,dayLight);
+ radiance+=night*vec3(.039,.022,.011)*(exp(-v*8.)+.31*dens);
+ radiance+=night*vec3(.003,.006,.014)*exp(-v*2.);
  gl_FragColor=vec4(radiance,1.);
  #include <colorspace_fragment>
 }`;

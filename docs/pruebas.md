@@ -1,5 +1,66 @@
 # Validación de JustDrive
 
+## Conducción nocturna y suspensión por eje
+
+El 22 de diciembre de 2026 pasaron 139 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche, 594,67 kB y 150,29 kB comprimido con gzip. La regeneración de los dos JSON de [marcas y proyección](palmas.md#eje-de-hoya-e-iluminación) reprodujo sus SHA-256. Las pruebas muestrearon las 63 bandas con las cuatro ruedas, el cambio de hora, las dos estaciones, los haces con inclinación de carrocería y el límite de luces activas.
+
+### Paso hacia La Feria
+
+Desde el tramo −20021, la [demostración](../core/light-lesson.ts) sigue el carril norte hasta la línea situada a 5,4 m del centro del semáforo. El [ensayo a 120 Hz](../tests/night.test.ts) comprobó en seco y mojado que el coche respetara la línea, esperara en rojo y saliera en verde. No se detectaron contactos con el turismo de frente ni el peatón. El control de luces distingue apagado, largas y antiniebla incluso después de detener el coche.
+
+En [Chrome](../tools/signal.mjs) se seleccionó el 21 de junio a las 20 h y después el 21 de diciembre a la misma hora. Se comprobó el cambio del indicador de luces y los dos botones de sol bajo. La demostración del tema 23 terminó y la práctica con lluvia, lecturas de mando simuladas y teclas L, Espacio y V registró 24,9 km/h de máxima, 16 s de espera, 31 s con luces de cruce y 1,6 m de margen. El informe del 21 de diciembre a las 22 h se recuperó tras recargar la página. Al repetir sin encender las luces se detectó el fallo. Las duraciones varían con el momento de pulsar las teclas.
+
+En Electron local se capturaron 801 imágenes de la demostración para el vídeo sin audio de 32,77 s, 1600 × 900 y 30 fotogramas por segundo. FFmpeg decodificó todo el archivo. El vídeo se genera en `release/Noche-Hoya.mp4` y queda fuera de las descargas 0.3.0.
+
+### Visibilidad e iluminación
+
+Los [faros](../apps/web/headlights.ts) usan una distribución angular sintética. En calidad alta cada faro proyecta su propia sombra. El [alumbrado urbano](../apps/web/night.ts) prioriza hasta una, tres o cinco farolas cercanas según calidad y hasta dos proyecciones de tráfico. Los halos dependen de la radiancia visible en la cámara y se calculan a un cuarto de ancho y alto. El velo de sol bajo comprueba cinco muestras de profundidad. Se corrigió una oclusión en el horizonte de Alférez en la que el follaje del color de la niebla tapaba la base de los edificios.
+
+Se comprobaron en Chrome 45 vistas a las 22 h y ocho a las 17:43, sin errores de sombreadores ni puntos de cámara de conducción con el automóvil dentro de un edificio. Se midió el mismo rectángulo de asfalto de 180 × 98 píxeles en Hoya a 1280 × 720, con una media ponderada de RGB de pantalla entre 0 y 255. La comparación solo verifica que el haz cambia en la imagen. No mide lux ni el alcance real de los faros.
+
+| Calidad y clima | Apagado | Cruce | Largas | Cruce con antiniebla |
+|---|---:|---:|---:|---:|
+| Alta en seco | 41,22 | 68,18 | 78,60 | 83,54 |
+| Alta con lluvia | 38,57 | 61,18 | 72,04 | 74,27 |
+| Baja en seco | 16,64 | 33,47 | 33,94 | 37,45 |
+
+En el M2 Max, Electron local a 1920 × 1080 y calidad alta mostró 78,9 FPS en exterior y 73,8 en cabina. El percentil 95 del intervalo de animación fue 17,3 ms en ambas. Fueron seis segundos por cámara con el coche detenido y otros ensayos en curso. Sigue pendiente medir sesiones largas, otras GPU, lluvia en movimiento y cambios de sector.
+
+### Carga y contacto en cada rueda
+
+La [barra estabilizadora simulada](../core/vehicle.ts) usa la diferencia de recorrido de suspensión entre ruedas del mismo eje. Cada paso de 1/120 s integra cuatro subpasos y aplica fuerzas opuestas a partir de las dos posiciones iniciales de cada subpaso. La rigidez adicional equivale al 26 % de la de un resorte delantero y al 17 % de uno trasero. Estos valores se eligieron para simular y están pendientes de calibración. Se corrigió el reinicio de la suspensión al perder apoyo con el coche detenido.
+
+En [48 ensayos unilaterales](../tests/dynamics.test.ts) con un impulso de 34 mm durante un sexto de segundo en las doce configuraciones, la masa suspendida del lado opuesto se movió entre 2,12 y 2,86 mm. El impulso vertical neto respecto al peso del eje quedó por debajo de 0,00001 N·s al volver al equilibrio. Invertir el lado invirtió el balanceo. Al subir las dos ruedas por igual el balanceo fue inferior a 10⁻¹² rad. Se actualizó el ensayo del escalón de 54 mm para exigir movimiento de la rueda opuesta y mantener el eje posterior en reposo.
+
+Se repitieron 192 frenadas, doce descensos y los [42 recorridos municipales](recorridos.md). Las pruebas de tráfico cubrieron 70 colas semafóricas, 160 visitas de guaguas y 144 sesiones de 90 s en cada cruce de La Feria y Alférez. Se observaron 1.375 y 742 entradas respectivamente, sin contactos detectados en esas muestras.
+
+### Repetición de la prueba nocturna
+
+Preparar los [datos locales](palmas.md#regeneración-local), ejecutar `npm run dev` en otra terminal para las pruebas de Chrome y usar Electron de macOS y FFmpeg para la grabación.
+
+```sh
+.venv/bin/python geo/daylight.py
+.venv/bin/python geo/hoya_axis.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node --import tsx tools/signal.mjs http://127.0.0.1:5173/ --night
+node tools/structures.mjs http://127.0.0.1:5173/ --night --hour=22
+node tools/structures.mjs http://127.0.0.1:5173/ --night --hour=22 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --night --hour=22 --low
+node tools/structures.mjs http://127.0.0.1:5173/ --dusk
+node --import tsx tools/abs.mjs
+node --import tsx tools/brake-descent.mjs
+node --import tsx tools/signal-queues.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/feria-traffic.mjs
+node --import tsx tools/alferez-traffic.mjs
+node tools/municipalities.mjs
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --night --high
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --night
+ffmpeg -v error -xerror -i release/Noche-Hoya.mp4 -f null -
+```
+
 ## Giro en Alférez y transferencia longitudinal
 
 El 22 de diciembre de 2026 pasaron 130 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por el módulo de coche de 593,23 kB, 149,69 kB con gzip. La regeneración desde los dos recortes PNOA y el extracto OSM reprodujo los dos JSON de Alférez con idéntico SHA-256.

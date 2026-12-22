@@ -72,6 +72,8 @@ const defaults = {
   profiles: ["Conductor"],
   car: 0,
   hour: 12,
+  solarDate: "",
+  minute: 0,
   weather: 0,
   density: 2,
   seed: 42,
