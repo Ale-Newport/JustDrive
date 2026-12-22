@@ -765,7 +765,11 @@ async function menu(key: string) {
         total = ms.reduce((n, [, t]) => n + t.m, 0);
       show(
         "Fidelidad cartográfica",
-        "<p>" +
+        btn(
+          "aerial",
+          map.aerial ? "Ocultar ortofoto" : "Ver ortofoto de Siete Palmas",
+        ) +
+          "<p>© Sistema Cartográfico Nacional · PNOA, CC BY 4.0. Cubre 3,2 × 3,2 km. Al abrir la ortofoto se centra la salida si está dentro del área. Los iconos de semáforo indican ubicaciones OSM, sin fase en tiempo real.</p><p>" +
           net.meta.stamp.slice(0, 10) +
           " · " +
           km(total) +
@@ -807,6 +811,10 @@ async function menu(key: string) {
       );
       break;
     }
+    case "aerial":
+      map.toggleAerial(() => toast("No se pudo cargar la ortofoto."));
+      dlg.close();
+      break;
     case "quality":
       map.quality = !map.quality;
       dlg.close();
@@ -887,7 +895,7 @@ async function menu(key: string) {
         "JustDrive · Gran Canaria",
         "<p>Mapa " +
           net.meta.stamp.slice(0, 10) +
-          ' · <a target="_blank" href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap · ODbL</a>. <a href="https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220" target="_blank">Base derivada</a>.</p><p>Las Palmas · MDT de 5 m y ortofoto PNOA modificados. © Sistema Cartográfico Nacional (<a href="https://www.scne.es/" target="_blank">SCNE</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>. Geometría y plantas derivadas de INSPIRE, 21/08/2026. Autora y propietaria de la información original, Dirección General del Catastro (Ministerio de Hacienda). Edición independiente, con alturas y acabados estimados.</p><p>Relieve insular producido con datos de superficie. produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p><a href="' +
+          ' · <a target="_blank" href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap · ODbL</a>. <a href="https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220" target="_blank">Base derivada</a>.</p><p>Terreno gc-mdt-1 · MDT de 5 m de Gran Canaria y ortofoto PNOA de Siete Palmas modificados. © Sistema Cartográfico Nacional (<a href="https://www.scne.es/" target="_blank">SCNE</a>), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank">CC BY 4.0</a>. Geometría y plantas derivadas de INSPIRE, 21/08/2026. Autora y propietaria de la información original, Dirección General del Catastro (Ministerio de Hacienda). Edición independiente, con alturas y acabados estimados.</p><p>Cartografía de fondo y relieve de respaldo producidos con datos de superficie. produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p><a href="' +
           rules.source +
           '" target="_blank">Criterios DGT</a> · Práctica educativa, sin validez oficial.</p><p><a href="https://github.com/Ale-Newport/JustDrive/releases" target="_blank">Descargas de escritorio y mapas</a> · <a href="./licenses.txt" target="_blank">Licencias</a></p>',
       );

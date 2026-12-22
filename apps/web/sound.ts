@@ -1,52 +1,185 @@
+import { cars, type Vehicle, type Input } from "../../core/vehicle.ts";
+import { clamp, rng, type Pose } from "../../core/network.ts";
+
+// All samples are synthesized locally. Filters and levels model a closed cabin.
 export class Engine {
   ctx?: AudioContext;
-  source?: OscillatorNode;
-  volume?: GainNode;
-  wind?: GainNode;
-  constructor(enabled: boolean) {
+  master!: GainNode;
+  output!: BiquadFilterNode;
+  motor!: OscillatorNode;
+  bass!: OscillatorNode;
+  motorLevel!: GainNode;
+  load!: BiquadFilterNode;
+  rumble!: GainNode;
+  wind!: GainNode;
+  spray!: GainNode;
+  scrub!: GainNode;
+  passing!: GainNode;
+  pan!: StereoPannerNode;
+  buffer!: AudioBuffer;
+  ev = false;
+  cylinders = 4;
+  lastGear?: number;
+  constructor(enabled: boolean, index: number) {
     if (!enabled || !window.AudioContext) return;
     const ctx = (this.ctx = new AudioContext()),
-      osc = (this.source = ctx.createOscillator()),
-      gain = (this.volume = ctx.createGain()),
-      filter = ctx.createBiquadFilter();
-    filter.frequency.value = 290;
-    gain.gain.value = 0;
-    osc.type = "sawtooth";
-    osc.connect(filter).connect(gain).connect(ctx.destination);
-    osc.start();
-    const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const noise = ctx.createBufferSource(),
-      wind = (this.wind = ctx.createGain());
-    noise.buffer = buffer;
-    noise.loop = true;
-    wind.gain.value = 0;
-    noise.connect(wind).connect(ctx.destination);
-    noise.start();
-  }
-  tick(rpm: number, v: number, gas: number, rain: boolean) {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    this.source!.frequency.setTargetAtTime(rpm / 30, now, 0.04);
-    this.volume!.gain.setTargetAtTime(rpm ? 0.035 + 0.064 * gas : 0, now, 0.08);
-    this.wind!.gain.setTargetAtTime(
-      0.0006 * Math.abs(v) + (rain ? 0.023 : 0),
-      now,
-      0.1,
+      rand = rng(3911);
+    this.ev = cars[index].ev;
+    this.cylinders = [2, 3].includes(index)
+      ? 3
+      : [6, 7, 11].includes(index)
+        ? 6
+        : 4;
+    this.master = ctx.createGain();
+    this.master.gain.value = 0.65;
+    this.output = ctx.createBiquadFilter();
+    this.output.type = "lowpass";
+    this.output.Q.value = 0.3;
+    const guard = ctx.createDynamicsCompressor();
+    guard.threshold.value = -12;
+    guard.ratio.value = 5;
+    this.master.connect(this.output).connect(guard).connect(ctx.destination);
+    this.buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const data = this.buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = rand() * 2 - 1;
+    const noise = (hz: number, q: number, dest: AudioNode = this.master) => {
+      const source = ctx.createBufferSource(),
+        filter = ctx.createBiquadFilter(),
+        gain = ctx.createGain();
+      source.buffer = this.buffer;
+      source.loop = true;
+      filter.type = "bandpass";
+      filter.frequency.value = hz;
+      filter.Q.value = q;
+      gain.gain.value = 0;
+      source.connect(filter).connect(gain).connect(dest);
+      source.start(0, rand() * 2.9);
+      return gain;
+    };
+    this.rumble = noise(108, 0.92);
+    this.wind = noise(730, 0.74);
+    this.spray = noise(3700, 0.58);
+    this.scrub = noise(1260, 6.6);
+    this.pan = ctx.createStereoPanner();
+    this.pan.connect(this.master);
+    this.passing = noise(396, 0.82, this.pan);
+    this.motor = ctx.createOscillator();
+    this.bass = ctx.createOscillator();
+    const sine = this.ev
+      ? [0, 1, 0.09, 0.04]
+      : [0, 0.62, 1, 0.54, 0.24, 0.31, 0.14, 0.08, 0.063, 0.042, 0.03];
+    this.motor.setPeriodicWave(
+      ctx.createPeriodicWave(
+        new Float32Array(sine.length),
+        new Float32Array(sine),
+      ),
     );
+    this.bass.type = "sine";
+    this.load = ctx.createBiquadFilter();
+    this.load.type = "lowpass";
+    this.load.Q.value = 1.1;
+    this.motorLevel = ctx.createGain();
+    this.motorLevel.gain.value = 0;
+    this.motor.connect(this.load);
+    const low = ctx.createGain();
+    low.gain.value = 0.32;
+    this.bass.connect(low).connect(this.load);
+    this.load.connect(this.motorLevel).connect(this.master);
+    this.motor.start();
+    this.bass.start();
+  }
+  tick(c: Vehicle, u: Input, rain: boolean, cabin: boolean, actors: Pose[]) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime,
+      speed = Math.abs(c.v),
+      load = u.gas * (1 - u.clutch);
+    const smooth = (p: AudioParam, target: number, t = 0.063) =>
+      p.setTargetAtTime(target, now, t);
+    smooth(this.master.gain, cabin ? 0.415 : 0.65, 0.14);
+    smooth(this.output.frequency, cabin ? 1740 : 7800, 0.18);
+    const base = this.ev
+      ? 235 + c.rpm * 0.113
+      : Math.max(18, (c.rpm * this.cylinders) / 120);
+    const pulse = 1 + 0.003 * Math.sin(now * 24) + 0.002 * Math.sin(now * 13);
+    smooth(this.motor.frequency, base * pulse, 0.033);
+    smooth(
+      this.bass.frequency,
+      this.ev ? base * 0.36 : Math.max(26, base * 0.5),
+      0.05,
+    );
+    smooth(this.load.frequency, this.ev ? 1900 : 171 + base * 2.7 + load * 481);
+    smooth(
+      this.motorLevel.gain,
+      !c.on
+        ? 0
+        : this.ev
+          ? Math.min(0.039, speed * 0.002 + load * 0.019)
+          : (0.084 + 0.123 * load) * (c.changeTime > 0.12 ? 0.58 : 1),
+    );
+    smooth(this.rumble.gain, clamp(speed * 0.014, 0, 0.33));
+    smooth(this.wind.gain, clamp(speed * speed * 0.000087, 0, 0.17), 0.22);
+    smooth(this.spray.gain, rain ? 0.015 + Math.min(0.069, speed * 0.0027) : 0);
+    const slip = Math.max(0, ...(c.tyres || []).map((t) => Math.abs(t.slip)));
+    smooth(
+      this.scrub.gain,
+      clamp((slip - 0.062) * 0.19 + Math.abs(c.side) * 0.034, 0, 0.14) *
+        Math.min(speed / 5, 1),
+    );
+    let nearest = 45,
+      balance = 0;
+    for (const a of actors) {
+      const x = a.x - c.x,
+        z = a.z - c.z,
+        range = Math.hypot(x, z);
+      if (range < nearest) {
+        nearest = range;
+        balance =
+          (z * Math.cos(c.yaw) - x * Math.sin(c.yaw)) / Math.max(0.5, range);
+      }
+    }
+    smooth(this.passing.gain, 0.23 * (1 - nearest / 45) ** 4, 0.11);
+    smooth(this.pan.pan, clamp(balance, -1, 1));
+    if (this.lastGear !== undefined && c.gear !== this.lastGear)
+      this.click(148, 0.093);
+    this.lastGear = c.gear;
+  }
+  click(freq: number, d = 0.043) {
+    const c = this.ctx;
+    if (!c) return;
+    const s = c.createBufferSource(),
+      filter = c.createBiquadFilter(),
+      g = c.createGain();
+    s.buffer = this.buffer;
+    filter.type = "bandpass";
+    filter.frequency.value = freq;
+    filter.Q.value = 1.7;
+    g.gain.setValueAtTime(0.32, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + d);
+    s.connect(filter).connect(g).connect(this.master);
+    s.start();
+    s.stop(c.currentTime + d);
   }
   beep(freq: number, d = 0.06) {
-    if (!this.ctx) return;
-    const ctx = this.ctx,
-      o = ctx.createOscillator(),
-      g = ctx.createGain();
-    o.frequency.value = freq;
-    g.gain.value = 0.095;
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + d);
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (freq === 860) {
+      this.click(1060);
+      return;
+    }
+    for (const tone of [freq, freq * 1.21]) {
+      const o = ctx.createOscillator(),
+        g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.value = tone;
+      g.gain.setValueAtTime(0, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.145, ctx.currentTime + 0.012);
+      g.gain.setValueAtTime(0.145, ctx.currentTime + Math.max(0.02, d - 0.07));
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d);
+      o.connect(g).connect(this.master);
+      o.start();
+      o.stop(ctx.currentTime + d);
+    }
   }
   close() {
     this.ctx?.close().catch(() => {});

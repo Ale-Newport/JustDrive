@@ -4,13 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. El tiempo depende de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Práctica en Siete Palmas
+
+Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,2 × 3,2 km. Al cambiar de sentido, comprueba la flecha de salida. Los iconos de los semáforos en el mapa indican ubicaciones importadas. Los tiempos se simulan. En cabina, **V** acciona la escobilla y **C** cambia de vista. La calidad media o alta activa reflejos sobre el asfalto con lluvia. La calidad baja prescinde de estos reflejos y reduce la frecuencia de los espejos.
+
 ## macOS
 
-En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.2.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.2.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
+En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.3.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
 
 ## Windows 11 de 64 bits
 
-Se comprobó la instalación por usuario en una máquina virtual Windows Server 2025. El instalador JustDrive-0.2.0-setup-x64.exe instala por usuario en la carpeta local de programas, crea una entrada de inicio y permite desinstalar desde Aplicaciones. La alternativa portátil es el ZIP win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.2.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. Consulta el [estado de las pruebas](../PROJECT_STATUS.md).
+Se comprobó la instalación por usuario en una máquina virtual Windows Server 2025. El instalador JustDrive-0.3.0-setup-x64.exe instala por usuario en la carpeta local de programas, crea una entrada de inicio y permite desinstalar desde Aplicaciones. La alternativa portátil es el ZIP win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.3.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. Consulta el [estado de las pruebas](../PROJECT_STATUS.md).
 
 Los paquetes incluyen la isla completa y el navegador de ejecución. El esquema interno justdrive sirve los archivos del propio paquete. No hace falta arrancar un servidor ni iniciar sesión. No existe sincronización de perfiles entre plataformas. Los perfiles se guardan en la instalación o navegador, sin contraseña ni aislamiento entre usuarios del mismo equipo. Evita anotar datos sensibles. El JSON exportado incluye el perfil activo y el itinerario.
 

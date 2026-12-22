@@ -258,6 +258,26 @@ export function vehicleMesh(index: number, lite = false) {
       add(rim, 0, 0.278 + k * 0.047, -2.163, 1.01, 0.006, 0.003);
     if (!saloon) add(paint, 0, 1.402, end, 1.46, 0.046, 0.33, 0.02);
   }
+  if (lite) {
+    add(red, 0, 1.39, end + 0.13, 0.53, 0.031, 0.047);
+    add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021).rotation.z = Math.PI / 4;
+    add(black, 0, 0.337, 2.128, 1.35, 0.028, 0.012);
+    add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031);
+    for (const d of [-1, 1]) {
+      const amber = mat("#542313");
+      amber.name = d < 0 ? "left" : "right";
+      amber.emissive.setHex(0xff8104);
+      amber.emissiveIntensity = 0;
+      add(amber, d * 0.705, 0.79, 2.163, 0.169, 0.034, 0.015).rotation.y =
+        d * 0.176;
+      add(amber, d * 0.82, 0.64, -2.108, 0.088, 0.035, 0.026).rotation.y =
+        -d * 0.31;
+      add(red, d * 0.633, 0.299, 2.124, 0.16, 0.029, 0.017);
+      add(black, d * 0.601, 0.194, 2.12, 0.238, 0.082, 0.084);
+      add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024);
+    }
+    red.emissiveIntensity = white.emissiveIntensity = 0.08;
+  }
   for (const d of [-1, 1]) {
     const bar = (
       m: T.Material,
@@ -381,14 +401,14 @@ export function vehicleMesh(index: number, lite = false) {
 }
 export function animateCar(
   model: T.Group,
-  c: Vehicle,
+  c: Vehicle | undefined,
   brake: boolean,
   lights: boolean,
   turn: number,
 ) {
   for (const node of model.children) {
     if (node.name.startsWith("tyre")) {
-      const t = c.tyres?.[Number(node.name[4])];
+      const t = c?.tyres?.[Number(node.name[4])];
       if (!t) continue;
       node.rotation.y = -t.steer;
       node.children[0].rotation.order = "ZXY";

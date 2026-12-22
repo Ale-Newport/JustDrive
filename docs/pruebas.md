@@ -1,5 +1,45 @@
 # Validación de JustDrive
 
+## Versión 0.3.0 · 22 de diciembre de 2026
+
+Se ejecutaron 25 pruebas de Node, dos de Python y la compilación TypeScript y Vite. El fragmento de Three.js y modelos avisa por tamaño, 584 kB antes de comprimir. Se comprobó la integridad de los tres ZIP y la firma local de la aplicación arm64. La grabación de 9,44 segundos a 1280 × 720 proviene de 168 capturas de Chrome con tiempos de presentación, codificadas en H.264 sin audio.
+
+### En carretera
+
+* Las [42 sesiones](recorridos.md) en seco y mojado avanzaron en la red a 120 Hz con la altura bajo cada rueda. La primera pasada sobre el antiguo modelo de superficie necesitó dos recolocaciones en la GC-60 con lluvia. Tras incorporar el MDT se repitieron todas las sesiones sin recolocación y sin modificar los umbrales de fallo. La suma de avisos de pendiente o giro en los 21 itinerarios bajó de 1.694 a 726, con tramos repetidos. En el recorrido a La Aldea quedaron 290 avisos. Estos números no equivalen a infracciones ni a fallos verificados de geometría.
+* Se probaron contactos opuestos, conservación de carga, deriva simétrica, arranque manual al ralentí, calado y frenada máxima desde 80 km/h en llano. El compacto necesitó 26,72 m en seco y 41,38 m en mojado. Sin tiempo de reacción ni comparación con coche físico.
+* En Chrome local se condujeron 62 m y se recuperó la práctica después de la repetición y recarga. Edge 159, Firefox 162 y WebKit 27.2 alcanzaron 31 km/h y generaron informes. WebKit es el motor de prueba de Playwright. No se ha ejecutado Safari.
+* La prueba de distrito comprueba el acceso a la ortofoto, el rumbo de salida y el calibrador, invierte el sentido, conduce en cabina, frena y acciona el limpiaparabrisas con lluvia. Se revisaron las capturas del cruce. Las seis posiciones de control de estructuras incluyen la GC-23, Julio Luengo, GC-60 y Hoya del Enamorado. La primera inspección encontró objetos de superficie dentro del túnel. Las capturas posteriores a la separación por capas ya no mostraron la acera y la copa atravesando la vía en Julio Luengo.
+* En siete escenarios de Web Audio con renderizado sin conexión se comprobaron encendido, ralentí, carga, motor eléctrico, lluvia, cabina y lateralidad. La amplitud eficaz bajo carga con lluvia fue 0,07889 en el exterior y 0,05108 en cabina. El máximo absoluto fue 0,255. Son niveles digitales internos. No se ha medido la fidelidad acústica con micrófonos.
+
+### Aplicación arm64 en M2 Max
+
+Medición de requestAnimationFrame sobre lienzo 1920 × 1080, calidad media, tráfico medio y salida en Hoya del Enamorado. Se activó la escobilla en la prueba de cabina con lluvia. Cada intervalo dura unos seis segundos. Se estaba generando el instalador Windows durante las mediciones. La cifra no mide latencia de entrada, memoria ni rendimiento sostenido.
+
+| Clima | Vista | Fotogramas | FPS medios | P95 de intervalo |
+|---|---|---:|---:|---:|
+| Despejado | Exterior | 721 | 120,03 | 10,2 ms |
+| Despejado | Conductor | 721 | 120,12 | 10,3 ms |
+| Lluvia | Exterior | 721 | 120,14 | 10,3 ms |
+| Lluvia | Conductor | 676 | 112,60 | 10,2 ms |
+
+Para reproducirlo, prepara los datos y los navegadores como se indica en [ingeniería](ingenieria.md) y al final de esta página. Con el servidor de desarrollo abierto en el puerto 5173, ejecutar desde la raíz.
+
+```sh
+node tools/municipalities.mjs
+node tools/district.mjs http://127.0.0.1:5173/ --rain
+node tools/structures.mjs
+node tools/acoustics.mjs
+node tools/journey.mjs http://127.0.0.1:5173/ --record
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs release/JustDrive-0.3.0.app/Contents/MacOS/Electron
+node tools/desktop-test.mjs release/JustDrive-0.3.0.app/Contents/MacOS/Electron --rain
+```
+
+## Archivo histórico de 0.2.0
+
+El [segundo ensayo completado de Windows Server](https://github.com/Ale-Newport/JustDrive/actions/runs/50939405352/job/157251453195) alcanzó 39 km/h, 10,27 FPS exteriores y 7,83 FPS en cabina con lienzo de 768 × 480. Se verificó la desinstalación. En [macOS Intel virtualizado](https://github.com/Ale-Newport/JustDrive/actions/runs/50939405352/job/157251452753) se verificó la firma local y la apertura del menú. El entorno no ofreció WebGL 2. El trabajo de conducción Intel falló y quedó pendiente comprobarlo en un equipo compatible.
+
 La [versión 0.2.0](palmas.md) incorpora 17 pruebas, doce perfiles, siete rutas sin recolocaciones y validación a 1080p. El compacto se detuvo desde 80 km/h en 26,72 m en seco y 41,38 m en mojado. Edge, Firefox 162.0.1 y WebKit 27.2 generaron informes con la compilación local.
 
 ## Verificación posterior al despliegue

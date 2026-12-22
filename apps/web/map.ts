@@ -1,3 +1,4 @@
+import { controlled } from "../../core/traffic.ts";
 import {
   Network,
   fetchWorld,
@@ -14,6 +15,30 @@ export class Island {
   scale = 0;
   base = 0;
   quality = false;
+  aerial = false;
+  photo = new Image();
+  toggleAerial(onError: () => void) {
+    this.aerial = !this.aerial;
+    if (this.aerial) {
+      if (!this.photo.src) {
+        this.photo.onload = () => this.draw();
+        this.photo.onerror = () => {
+          this.aerial = false;
+          this.photo.removeAttribute("src");
+          this.draw();
+          onError();
+        };
+        this.photo.src = "./palmas/palmas.jpg";
+      }
+      const p = this.net.point(this.start.edge, this.start.t);
+      this.focus(
+        p.x >= 44000 && p.x <= 47200 && p.z >= 9600 && p.z <= 12800
+          ? p
+          : this.net.point(20021, 0.23),
+        1.27,
+      );
+    } else this.draw();
+  }
   start = { edge: 20021, t: 0.23 };
   dest = 0;
   route: number[] = [];
@@ -209,6 +234,19 @@ export class Island {
     c.fillRect(0, 0, w, h);
     if (this.bg.naturalWidth)
       c.drawImage(this.bg, X(-12.5), Y(-12.5), s * 56025, s * 56025);
+    const overlay =
+      this.aerial &&
+      this.photo.naturalWidth &&
+      X(47200) > 0 &&
+      Y(12800) > 0 &&
+      X(44000) < w &&
+      Y(9600) < h;
+    if (overlay) {
+      c.save();
+      c.globalAlpha = 0.88;
+      c.drawImage(this.photo, X(44000), Y(9600), 3200 * s, 3200 * s);
+      c.restore();
+    }
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),
       streets = new Map<string, number[]>();
@@ -269,6 +307,7 @@ export class Island {
     if (visible) visible.forEach(path);
     else for (let i = 1; i < net.lengths.length; i++) path(i);
     c.lineJoin = c.lineCap = "round";
+    if (overlay && !this.quality) c.globalAlpha = 0.78;
     for (let i = 0; i < 6; i++) {
       const width = Math.max(
         [0.3, 0.48, 0.9, 1.35, 2.1, 2.2][i] *
@@ -276,11 +315,12 @@ export class Island {
         s * [3.2, 5.6, 6, 7, 9, 7][i],
       );
       if (i > 1 || s > 0.14) {
-        c.lineWidth = width + (s > 0.14 ? 1.8 : 1.2);
+        c.lineWidth =
+          (overlay ? Math.min(width, 3) : width) + (s > 0.14 ? 1.8 : 1.2);
         c.strokeStyle = "#11242b99";
         c.stroke(paths[i]);
       }
-      c.lineWidth = width;
+      c.lineWidth = overlay ? Math.min(width, 2.4) : width;
       c.strokeStyle = (
         this.quality
           ? ["", "", "#f69768", "", "#ffe065", "#53efb0"]
@@ -288,10 +328,27 @@ export class Island {
       )[i];
       c.stroke(paths[i]);
     }
+    c.globalAlpha = 1;
     if (s > 0.4) {
       c.fillStyle = "#ffc23d";
       for (const [id, t] of net.controls) {
         const n = net.node(id);
+        if (X(n.x) < -5 || X(n.x) > w + 5 || Y(n.z) < -5 || Y(n.z) > h + 5)
+          continue;
+        if (controlled(t) && s > 0.78) {
+          c.fillStyle = "#101c29";
+          c.beginPath();
+          c.roundRect(X(n.x) - 4.5, Y(n.z) - 10, 9, 20, 3);
+          c.fill();
+          ["#fa6050", "#ffcd38", "#79c983"].forEach((col, k) => {
+            c.fillStyle = col;
+            c.beginPath();
+            c.arc(X(n.x), Y(n.z) + (k - 1) * 5.5, 2.15, 0, Math.PI * 2);
+            c.fill();
+          });
+          continue;
+        }
+        c.fillStyle = t[2] === "stop" ? "#ff8864" : "#ffc23d";
         c.beginPath();
         c.arc(X(n.x), Y(n.z), t[2] === "crossing" ? 1.8 : 3, 0, 7);
         c.fill();
@@ -423,6 +480,7 @@ export class Island {
     }
     const pin = document.getElementById("pin")!;
     pin.style.transform = "translate(" + px + "px," + py + "px)";
+    pin.style.setProperty("--heading", pt.yaw + Math.PI / 2 + "rad");
     const scale = document.getElementById("scale")!,
       unit =
         [5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5].find(

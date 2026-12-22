@@ -1,3 +1,6 @@
+import { Horizon } from "./horizon.ts";
+import type { Participant } from "../../core/traffic.ts";
+import { rainfall, windscreen } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
 import { animateCar, box, dispose, studio, vehicleMesh } from "./car.ts";
@@ -26,6 +29,7 @@ export class View {
   actors: T.Group[] = [];
   s: Settings;
   light = new T.DirectionalLight();
+  horizon?: Horizon;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   lamp = new T.SpotLight(0xfff1bc, 125, 65, 0.58, 0.58, 1.22);
   cabin = new T.Group();
@@ -37,7 +41,8 @@ export class View {
   ];
   sideCamera = new T.PerspectiveCamera(43, 224 / 136, 0.15, 650);
   lastMirror = -1;
-  rain?: T.Points;
+  rain?: ReturnType<typeof rainfall>;
+  glass?: ReturnType<typeof windscreen>;
   lastCell = "";
   edge = 0;
   mode = 0;
@@ -75,8 +80,15 @@ export class View {
     gl.shadowMap.enabled = s.quality > 0;
     gl.shadowMap.type = T.PCFShadowMap;
     const max = s.quality === 2 ? 390 : 200;
-    this.cam = new T.PerspectiveCamera(s.fov, 1, 0.04, max * 1.6);
+    this.cam = new T.PerspectiveCamera(
+      s.fov,
+      1,
+      0.04,
+      s.quality > 0 ? 7500 : max * 1.6,
+    );
     this.scene.add(this.cam, this.root);
+    for (const camera of [this.cam, this.sideCamera, this.rear])
+      camera.layers.enable(1);
     this.world = new World(net, s.quality, s.weather === 2);
     this.root.add(this.world.root);
     this.scene.environment = studio();
@@ -120,7 +132,18 @@ export class View {
         fragmentShader: atmosphere,
       }),
     );
+    this.sky.renderOrder = -10;
     this.scene.add(this.sky);
+    if (s.quality > 0 && s.weather !== 3) {
+      this.horizon = new Horizon(
+        net,
+        bottom,
+        this.light.position,
+        dayLight,
+        s.weather === 4 || s.weather === 2,
+      );
+      this.root.add(this.horizon.mesh);
+    }
     const sun = this.light;
     sun.position.set(
       -Math.sin(hr) * 47,
@@ -473,19 +496,11 @@ export class View {
     this.model.add(shade);
 
     if (s.weather === 2) {
-      const pos = new Float32Array(4200);
-      for (let i = 0; i < pos.length; i++) pos[i] = Math.random() * 34 - 17;
-      const g = new T.BufferGeometry();
-      g.setAttribute("position", new T.BufferAttribute(pos, 3));
-      this.rain = new T.Points(
-        g,
-        new T.PointsMaterial({
-          color: 0xbad8ff,
-          transparent: true,
-          opacity: 0.58,
-          size: 0.04,
-        }),
-      );
+      this.glass = windscreen();
+      this.glass.material.uniforms.light.value = 0.15 + dayLight * 0.85;
+      this.cabin.add(this.glass);
+      this.rain = rainfall();
+      this.rain.material.uniforms.light.value = 0.17 + dayLight * 0.83;
       this.scene.add(this.rain);
     }
     this.resize();
@@ -620,7 +635,7 @@ export class View {
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
   }
-  render(car: Vehicle, actors: Pose[], t: number, lights: boolean) {
+  render(car: Vehicle, actors: Participant[], t: number, lights: boolean) {
     const { world, cam, root, model, s, mode, renderer } = this;
     const { x, z, yaw } = car,
       H = world.height,
@@ -636,7 +651,12 @@ export class View {
       });
     }
     root.position.set(-x, -h, -z);
-    const grade = world.net.grade(car, this.edge);
+    this.horizon?.update(car);
+    const { grade, bank } = world.net.contactPlane(
+      car,
+      this.edge,
+      cars[car.index],
+    );
     const place = (
       g: T.Group,
       p: Pose,
@@ -658,8 +678,8 @@ export class View {
       lights,
       this.flash ? this.indicator : 0,
     );
-    model.rotation.x -= car.pitch;
-    model.rotation.z += car.roll;
+    model.rotation.x = Math.atan(grade) - car.pitch;
+    model.rotation.z = Math.atan(bank) + car.roll;
     actors.forEach((p, i) => {
       if (!this.actors[i]) {
         const g = vehicleMesh([1, 4, 5, 8, 2, 10, 9, 7][i % 8], true);
@@ -668,6 +688,13 @@ export class View {
         root.add(g);
       }
       place(this.actors[i], p);
+      animateCar(
+        this.actors[i],
+        undefined,
+        !!p.braking,
+        lights || s.weather === 2 || s.weather === 3,
+        t % 1 < 0.52 ? p.indicator || 0 : 0,
+      );
     });
     this.actors.forEach((g, i) => (g.visible = i < actors.length));
     world.parked.forEach((p, i) => {
@@ -704,6 +731,11 @@ export class View {
                 : mode === 6
                   ? -2.4
                   : -0.14 - (s.seatBack || 0) / 100;
+    const tunnel = !!this.edge && world.net.way(this.edge)[8] < 0;
+    for (const eye of [cam, this.rear, this.sideCamera]) {
+      if (tunnel) eye.layers.disable(2);
+      else eye.layers.enable(2);
+    }
     const y =
       mode === 0
         ? 3.14
@@ -722,7 +754,7 @@ export class View {
       cz = offset * Math.sin(heading) + lateral * dx;
     cam.position.set(
       cx,
-      y +
+      (tunnel ? Math.min(3.9, y) : y) +
         (world.net.decks.has(Math.abs(this.edge))
           ? grade * offset
           : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
@@ -737,6 +769,7 @@ export class View {
         (mode === 0 ? 0.285 : mode === 7 ? 0.86 : inside ? 0.055 : 0.035),
       cz + Math.sin(rot),
     );
+    if (inside) cam.rotateZ(0.78 * (Math.atan(bank) + car.roll));
     this.sky.material.uniforms.clockTime.value = t;
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
@@ -747,10 +780,18 @@ export class View {
     this.lamp.position.set(2 * dx, 0.72, 2 * dz);
     this.lamp.target.position.set(dx * 14, grade * 14, dz * 14);
     if (this.rain) {
+      this.rain.visible = !tunnel;
+      this.glass!.visible = !tunnel;
       this.rain.position.copy(cam.position);
-      this.rain.position.y -= (t * 13) % 9;
+      this.rain.material.uniforms.time.value = t;
+      this.rain.material.uniforms.speed.value.set(dx * car.v, dz * car.v);
+      const uniforms = this.glass!.material.uniforms;
+      uniforms.time.value = t;
+      uniforms.speed.value = Math.abs(car.v);
+      if (this.wiping) uniforms.lastPass.value = t;
     }
     this.cabin.visible = false;
+    world.reflection?.render(renderer, this.scene, root, cam, t, dx, dz, grade);
     if (inside) {
       this.rear.position.set(-dx * 1.93, 1.18, -dz * 1.93);
       const center = yaw + ((s.mirrorCenter || 0) * Math.PI) / 180;
@@ -759,8 +800,10 @@ export class View {
         1 - grade * 10,
         -Math.sin(center) * 10,
       );
-      if (t - this.lastMirror > 0.06) {
+      if (t - this.lastMirror > (s.quality === 0 ? 0.125 : 0.06)) {
         this.lastMirror = t;
+        // Reuse the main camera's sun map for all three mirrors.
+        renderer.shadowMap.autoUpdate = false;
         for (const d of [-1, 1]) {
           this.sideCamera.position.set(
             dx * 0.38 - dz * d,
@@ -782,6 +825,7 @@ export class View {
         renderer.setRenderTarget(this.mirror);
         renderer.render(this.scene, this.rear);
         renderer.setRenderTarget(null);
+        renderer.shadowMap.autoUpdate = true;
       }
       this.cabin.visible = true;
       if (t - this.time > 0.08 || !this.time) {
@@ -789,7 +833,7 @@ export class View {
         this.time = t;
       }
       this.wiper.visible = this.wiping;
-      this.wiper.rotation.z = (1 + Math.sin(t * 5)) * 0.78;
+      this.wiper.rotation.z = (1 - Math.cos(t * 5)) * 0.78;
       this.cabin.position.x = mode === 4 ? -0.705 : 0;
       this.cabin.rotation.set(this.tilt, this.look, 0, "YXZ");
       this.wheel.rotation.z =

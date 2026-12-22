@@ -293,6 +293,16 @@ export function streets(
     });
     canopy.castShadow = quality > 0;
     canopy.receiveShadow = true;
+    // Hide low overlying foliage inside a cut-and-cover section.
+    if (
+      props.cuts?.some((cut) =>
+        crowns.some((m) => {
+          const [x, y, z] = m.elements.slice(12, 15);
+          return cut.planes.every((distance) => distance([x, y - 1.6, z]) >= 0);
+        }),
+      )
+    )
+      canopy.layers.set(2);
     group.add(canopy);
   }
 }

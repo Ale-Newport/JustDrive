@@ -24,6 +24,16 @@ try {
       .first()
       .click();
   await page.waitForSelector("#go:enabled");
+  await click("layers");
+  const photo = page.waitForResponse((r) =>
+    r.url().includes("palmas/palmas.jpg"),
+  );
+  await click("aerial");
+  const layer = await photo;
+  assert.ok(layer.ok());
+  await layer.finished();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: ".cache/ortho-map.png" });
   await click("settings");
   await click("controls");
   await click("calibrate");
@@ -31,8 +41,19 @@ try {
   await page.selectOption("#function", "gear3");
   await click("controls");
   await click("close");
+  const rain = process.argv.includes("--rain");
+  if (rain) {
+    await click("weather");
+    await click("weatherSet:2");
+  }
+  const bearing = () =>
+    page
+      .locator("#pin")
+      .evaluate((p) => parseFloat(p.style.getPropertyValue("--heading")));
+  const first = await bearing();
   await page.click("#place");
   await click("flip");
+  assert.ok(Math.abs(Math.abs(first - (await bearing())) - Math.PI) < 0.001);
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.keyboard.press("c");
@@ -47,7 +68,15 @@ try {
   );
   await page.waitForTimeout(250);
   console.log(await page.locator("#modeNow").innerText());
-  await page.screenshot({ path: ".cache/crossing.png" });
+  await page.screenshot({
+    path: rain ? ".cache/lluvia.png" : ".cache/crossing.png",
+  });
+  if (rain) {
+    await page.keyboard.press("v");
+    await page.getByText("Limpia", { exact: false }).first().waitFor();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: ".cache/limpia.png" });
+  }
   assert.match(
     await page.locator("#streetNow").innerText(),
     /Hoya del Enamorado/,

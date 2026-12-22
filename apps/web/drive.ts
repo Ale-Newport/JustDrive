@@ -93,7 +93,7 @@ export async function drive(
     '</div><p>N · Punto muerto　 P · Aparcar　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
     (review ? "Volver al informe" : "Finalizar y ver informe") +
     "</button></div></section>";
-  const engine = new Engine(s.sound);
+  const engine = new Engine(s.sound, s.car);
   let c = incident
     ? { ...incident.frames[0].car }
     : vehicle(s.car, net.point(start.edge, start.t, true));
@@ -164,7 +164,6 @@ export async function drive(
   const keys = new Set<string>(),
     u: Input = { gas: 0, brake: 0, clutch: 0, steer: 0, hand: false };
   let edge = start.edge,
-    gradeRoad = 0,
     rough = false,
     paused = false,
     belt = true,
@@ -207,7 +206,18 @@ export async function drive(
   const snapshot = (): Frame => ({
     time: t,
     car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
-    actors: traffic.agents.map(({ x, z, yaw }) => ({ x, z, yaw })),
+    actors: traffic.agents.map(
+      ({ x, z, yaw, edge, v, braking, indicator }) => ({
+        x,
+        z,
+        yaw,
+        edge,
+        v,
+        braking,
+        indicator,
+      }),
+    ),
+    controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
   function warn(text: string) {
     $("warning").textContent = text;
@@ -382,6 +392,18 @@ export async function drive(
     ctx.translate(180, 197);
     ctx.rotate(-c.yaw - Math.PI / 2);
     ctx.scale(scale, scale);
+    const aerial = view.world.ortho.image as HTMLImageElement | undefined;
+    if (
+      aerial?.naturalWidth &&
+      c.x >= 43800 &&
+      c.x <= 47400 &&
+      c.z >= 9400 &&
+      c.z <= 13000
+    ) {
+      ctx.globalAlpha = 0.53;
+      ctx.drawImage(aerial, 44000 - c.x, 9600 - c.z, 3200, 3200);
+      ctx.globalAlpha = 1;
+    }
     const draw = (j: number) => {
       const a = net.node(net.from(j)),
         b = net.node(net.to(j));
@@ -392,7 +414,7 @@ export async function drive(
     for (const j of net.near(c.x, c.z, 170)) draw(j);
     ctx.lineCap = "round";
     ctx.lineWidth = 6;
-    ctx.strokeStyle = "#6c8186";
+    ctx.strokeStyle = "#92a9ad";
     ctx.stroke();
     ctx.beginPath();
     route.slice(navIndex, navIndex + 90).forEach(draw);
@@ -431,7 +453,6 @@ export async function drive(
       c.v *= 0.22;
       c.side = c.spin = 0;
     }
-    gradeRoad = net.grade(c, edge);
     if (r[7] && v > r[7] + 3) {
       limitTimer += 0.1;
       if (limitTimer > 2) {
@@ -581,7 +602,7 @@ export async function drive(
     if (ticks % 4 === 0) traffic.tick(step * 4, t, c);
     const on = c.on,
       gear = c.gear;
-    advance(c, u, gradeRoad, wet, s.assist, rough);
+    advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
     if (ticks % 4 === 0) {
       const parked = view.world.parked.some((p) => {
         const dx = c.x - p.x,
@@ -672,6 +693,10 @@ export async function drive(
       }
       c = current.car;
       actors = current.actors;
+      if (current.controls) {
+        ({ edge, turn, lights, high, fog, wiper, belt } = current.controls);
+        Object.assign(u, current.controls.input);
+      } else edge = net.nearest(c, 50, false, edge).edge || edge;
     } else {
       acc += dt;
       while (acc >= step) {
@@ -679,7 +704,8 @@ export async function drive(
         acc -= step;
       }
     }
-    view.flash = !!turn && t % 1 < 0.52;
+    const sceneTime = review && incident ? incident.frames[0].time + t : t;
+    view.flash = !!turn && sceneTime % 1 < 0.52;
     view.indicator = turn;
     view.braking = u.brake > 0.1;
     view.wiping = wiper;
@@ -688,15 +714,10 @@ export async function drive(
     view.belt = belt;
     view.pedals = u;
     view.edge = edge;
-    view.render(
-      c,
-      actors,
-      review && incident ? incident.frames[0].time + t : t,
-      lights,
-    );
+    view.render(c, actors, sceneTime, lights);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);
-    if (review) edge = net.nearest(c, 50).edge || edge;
+
     count++;
     if (now - lastFps >= 1000) {
       fps = Math.round((count * 1000) / (now - lastFps));
@@ -731,7 +752,7 @@ export async function drive(
     $("limit").textContent = r[7] ? r[7] + "" : "";
     $("limit").hidden = !r[7];
     $("limit").title = "Límite OSM sin verificar";
-    const flash = turn && t % 1 < 0.52;
+    const flash = turn && sceneTime % 1 < 0.52;
     if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))
       engine.beep(860);
     $("status").textContent = [
@@ -772,7 +793,7 @@ export async function drive(
         $("rpm").textContent +
         "\n" +
         nameOf(r);
-    engine.tick(c.rpm, c.v, u.gas, wet);
+    engine.tick(c, u, wet, view.mode === 1 || view.mode === 4, actors);
     minimap();
     lastFrame = now;
   }

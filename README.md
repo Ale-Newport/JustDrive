@@ -1,35 +1,39 @@
 # JustDrive · Gran Canaria Driving Simulator
 
-[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.2.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive.mp4)
+[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive.mp4)
 
-Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un modelo de superficie de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
+Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
-**Versión preliminar.** Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Versión preliminar 0.3.0.** Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
-![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/mapa.png)
+![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/ortofoto.jpg)
 
 ## Primera práctica
 
-1. Busca una calle o selecciona una vía sobre el mapa. El campo de salida permite cambiar el sentido cuando la vía lo admite.
+1. Busca una calle o selecciona una vía sobre el mapa. Para ver la zona desde el aire, abre **Capas** y selecciona **Ver ortofoto de Siete Palmas**. El campo de salida permite cambiar el sentido cuando la vía lo admite.
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
-3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
+3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
 La grabación y estas capturas proceden de la aplicación en ejecución. La prueba automatizada desabrocha el cinturón virtual a propósito para comprobar la detección de una incidencia, la repetición y el historial.
 
-![Prueba de aviso en vista exterior](docs/media/exterior.jpg)
+![Prueba de aviso en vista exterior](docs/media/conduccion.jpg)
 
-![Cabina y retrovisores durante la misma sesión](docs/media/cabina.jpg)
+![Cabina y retrovisores durante la misma sesión](docs/media/conductor.jpg)
+
+![Frenada en Hoya del Enamorado con lluvia y limpiaparabrisas](docs/media/lluvia.jpg)
+
+Consulta las [42 prácticas automatizadas en seco y mojado](docs/recorridos.md) y las [pruebas de navegador y escritorio](docs/pruebas.md). Cada una comprueba una parte de la simulación.
 
 ## Distribución
 
 | Plataforma | Descarga | Estado |
 |---|---|---|
 | Web | [GitHub Pages](https://ale-newport.github.io/JustDrive/) | WebGL 2, sin registro |
-| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
-| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-darwin-x64.zip) | Archivo comprobado, ejecución pendiente |
-| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-win32-x64.zip) | Instalación, ejecución y desinstalación comprobadas en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
+| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
+| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-darwin-x64.zip) | Integridad del ZIP comprobada. Falta validar conducción con GPU Intel |
+| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-win32-x64.zip) | Pruebas del instalador en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
 
-Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/SHA256SUMS) antes de utilizar las descargas.
+Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/SHA256SUMS) antes de utilizar las descargas.
 
 ## Desarrollo
 

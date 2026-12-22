@@ -1,3 +1,5 @@
+import type { Participant } from "../../core/traffic.ts";
+import type { Input } from "../../core/vehicle.ts";
 import type { Bindings } from "../../core/hardware.ts";
 import { type Vehicle } from "../../core/vehicle.ts";
 import { type Grade, type EventKind } from "../../core/exam.ts";
@@ -108,7 +110,21 @@ export const settings: Settings = {
 export function save() {
   localStorage.setItem("jd-options", JSON.stringify(settings));
 }
-export type Frame = { time: number; car: Vehicle; actors: Pose[] };
+export type Frame = {
+  time: number;
+  car: Vehicle;
+  actors: Participant[];
+  controls?: {
+    input: Input;
+    edge: number;
+    turn: number;
+    lights: boolean;
+    high: boolean;
+    fog: boolean;
+    wiper: boolean;
+    belt: boolean;
+  };
+};
 export type Incident = {
   time: number;
   kind: EventKind;

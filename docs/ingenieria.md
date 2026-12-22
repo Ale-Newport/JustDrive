@@ -12,7 +12,7 @@ npm run build
 npm run dev
 ```
 
-El mapa procede del [paquete fechado](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). El script verifica el ZIP y después los archivos con su manifiesto. En Windows se puede extraer el ZIP en public y ejecutar `node tools/prepare.mjs`. Esta preparación cambia la extensión de gzip a bin para evitar que el servidor descomprima antes de verificar. El identificador de archivo en el manifiesto conserva la extensión original.
+El mapa procede del [paquete fechado](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). El [paquete de terreno](relieve.md) se descarga por separado. El script verifica ambos ZIP y después los archivos con sus manifiestos. En Windows se pueden extraer los dos ZIP en public y ejecutar `node tools/prepare.mjs`. Esta preparación cambia la extensión de gzip a bin para evitar que el servidor descomprima antes de verificar. El identificador de archivo en el manifiesto conserva la extensión original.
 
 Para ejecutar desde el código fuente, instala el runtime oficial fijado mediante `node node_modules/electron/install.js` y luego usa `npm run desktop`. La distribución cruzada actual se prepara desde macOS con los archivos oficiales comprobados mediante sus huellas, ditto, plutil y codesign.
 
@@ -33,6 +33,7 @@ python3.12 -m venv .venv
 .venv/bin/python geo/fetch.py
 .venv/bin/python geo/compare.py
 .venv/bin/python geo/build.py
+.venv/bin/python geo/relief.py --fetch
 node tools/prepare.mjs
 node --import tsx tools/coverage.mjs
 .venv/bin/python -m unittest discover geo
@@ -42,7 +43,9 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 
 * **Sistema de referencia.** Entrada WGS84. Transformación PROJ a REGCAN95 / UTM 28N. En el plano local, x es el este menos 410000 y z es 3120000 menos el norte. La altura es y. El grupo 3D se desplaza en sentido opuesto al coche para conservar precisión. No se escalan las distancias entre pueblos.
 * **Grafo.** positions guarda pares Int32 de decímetros, edges guarda ternas UInt32 de nodo inicial, final e índice de vía, ambos little endian. Un tramo de ejecución es el índice de terna más uno y su signo el sentido. El grafo conecta por identificador OSM y conserva oneway, rotondas, accesos, etiquetas de carriles, puentes y túneles. No crea una intersección por el mero cruce geométrico. Las restricciones simples por nodo se usan en las rutas. Hay dos relaciones complejas sin resolver. Faltan conectividad fina de carril y validación de accesos temporales. Puede haber errores en los giros y en vías de acceso limitado.
-* **Relieve.** En Las Palmas prevalece el [MDT local](palmas.md). En el resto, dos geoceldas GLO-30, interpoladas a malla de 25 m y suavizadas para el perfil. El remuestreo no aumenta la resolución real. El DSM no permite distinguir rasantes superpuestas. Puentes y túneles tienen indicaciones gráficas, pero comparten superficie de altura con la vía inferior. Los coches pueden interactuar indebidamente entre niveles.
+* **Relieve.** En Las Palmas prevalece el [MDT local](palmas.md). El [MDT insular](relieve.md) se carga por sectores próximos en una ventana de 2,4 km a cada lado del jugador. Las dos geoceldas GLO-30, interpoladas a malla de 25 m, permanecen como respaldo y base cartográfica. El sistema traza perfiles separados entre extremos de cadenas de puentes y túneles. La geometría del terreno se recorta contra prismas orientados siguiendo las rasantes. Las caras de objetos que invaden el túnel se separan en otra capa para la cámara de superficie. Sigue siendo posible encontrar solapamientos, especialmente en portales, uniones y obras que no tienen etiquetas.
+* **Firme y ruedas.** La corrección transversal conserva las cotas del eje y atenúa las pendientes laterales del terreno hacia un 2 % estimado donde hay una sola calzada aislada. Mezcla ejes próximos en cruces y excluye viales de servicio, puentes y túneles. La altura bajo cada rueda determina pendiente, peralte y desplazamiento diagonal. Los límites del modelo son 32 %, 10 % y 45 mm. La transferencia diagonal conserva la carga de cada eje. Se limita para evitar cargas negativas. La vista del conductor acompaña el balanceo. Estas aproximaciones no equivalen a mediciones del vehículo ni de la sección vial.
+* **Imagen y sonido.** La calidad media y alta añade un horizonte con relieve y reflejos en lluvia. Una cámara de resolución reducida refleja la escena sobre el plano tangente local. Las gotas se regeneran según el tiempo desde el último paso de la escobilla. La síntesis en Web Audio combina armónicos de combustión, motor eléctrico, rodadura, deslizamiento, lluvia y vehículos cercanos. Los controles y las luces quedan en las nuevas muestras de repetición. Los informes antiguos pueden carecer de esos campos.
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 

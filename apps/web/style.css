@@ -218,7 +218,7 @@ main:before {
   width: 20px;
   fill: #181e29;
   color: #181e29;
-  transform: rotate(22deg);
+  transform: rotate(var(--heading, 0rad));
 }
 aside,
 .search,

@@ -1,4 +1,7 @@
+import { bore, outside, type Volume } from "../../core/tunnel.ts";
+import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
+import { lateralSpace } from "../../core/formation.ts";
 import * as T from "three";
 import { strFromU8 } from "fflate";
 import {
@@ -24,7 +27,39 @@ export class Batch {
   xyz: number[] = [];
   rgb: number[] = [];
   color = new T.Color();
+  cuts?: Volume[];
+  overlay?: Batch;
   tri(a: V, b: V, c: V, col: number) {
+    // Split only surface geometry that can protrude through the tunnel.
+    // The clipped faces remain available to cars travelling above it.
+    if (this.cuts?.length) {
+      let pieces: V[][] | undefined;
+      const hidden: V[][] = [];
+      for (const volume of this.cuts) {
+        if (
+          Math.max(a[0], b[0], c[0]) < volume.minX ||
+          Math.min(a[0], b[0], c[0]) > volume.maxX ||
+          Math.max(a[2], b[2], c[2]) < volume.minZ ||
+          Math.min(a[2], b[2], c[2]) > volume.maxZ
+        )
+          continue;
+        pieces = (pieces ?? [[a, b, c]]).flatMap((poly) =>
+          outside(poly, volume, hidden),
+        );
+      }
+      if (pieces && hidden.length) {
+        for (const v of pieces)
+          for (let k = 2; k < v.length; k++)
+            this.face(v[0], v[k - 1], v[k], col);
+        for (const v of hidden)
+          for (let k = 2; k < v.length; k++)
+            this.overlay?.face(v[0], v[k - 1], v[k], col);
+        return;
+      }
+    }
+    this.face(a, b, c, col);
+  }
+  private face(a: V, b: V, c: V, col: number) {
     this.xyz.push(...a, ...b, ...c);
     const { r, g, b: blue } = this.color.setHex(col);
     this.rgb.push(r, g, blue, r, g, blue, r, g, blue);
@@ -39,19 +74,27 @@ export class Batch {
     this.quad([x - r, y, z], [x + r, y, z], [X + r, Y, Z], [X - r, Y, Z], c);
     this.quad([x, y, z - r], [x, y, z + r], [X, Y, Z + r], [X, Y, Z - r], c);
   }
-  circle(x: number, y: number, z: number, r: number, c: number, sides = 12) {
+  circle(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    c: number,
+    height?: (x: number, z: number) => number,
+    sides = 12,
+  ) {
+    const point = (angle: number): V => {
+      const a = x + r * Math.cos(angle),
+        b = z + r * Math.sin(angle);
+      return [a, height ? height(a, b) - 0.018 : y, b];
+    };
     for (let j = 0; j < sides; j++) {
       const u = (j * Math.PI * 2) / sides,
         v = ((j + 1) * Math.PI * 2) / sides;
-      this.tri(
-        [x, y, z],
-        [x + r * Math.cos(v), y, z + r * Math.sin(v)],
-        [x + r * Math.cos(u), y, z + r * Math.sin(u)],
-        c,
-      );
+      this.tri([x, y, z], point(v), point(u), c);
     }
   }
-  mesh(ortho?: T.Texture) {
+  mesh(ortho?: T.Texture, wet?: WetReflection) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
@@ -65,7 +108,8 @@ export class Batch {
       }),
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
-    m.material.customProgramCacheKey = () => (ortho ? "ortho" : "walls");
+    m.material.customProgramCacheKey = () =>
+      wet ? "rain" : ortho ? "ortho" : "walls";
     m.material.onBeforeCompile = (shader) => {
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
@@ -92,25 +136,49 @@ export class Batch {
        float base=gcNoise(surface*.33)*.41+gcNoise(surface*2.7)*.34+grain*.25;
        diffuseColor.rgb*=.72+.57*base;
        diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
-       if(vColor.r<.05) diffuseColor.rgb+=vec3(.13,.18,.23)*pow(1.-abs(normalize(vViewPosition).y),5.)*smoothstep(.38,.72,base);
+       if(vColor.r<.05) diffuseColor.rgb+=vec3(.017,.026,.037)*(.6+.4*base);
      }
      if(distance(vColor.rgb,vec3(.402,.386,.347))<.014){
        vec2 grid=abs(fract(gcPosition.xz*2.5)-.5);
        diffuseColor.rgb*=.74+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
      }
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
-     if(abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006){
-      float land=gcNoise(surface*.08)*.6+gcNoise(surface*.6)*.3+grain*.1;
-      diffuseColor.rgb*=mix(vec3(.25,.5,.28),vec3(1.,.92,.8),smoothstep(.26,.69,land));
+     if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
+      vec3 slope=normalize(cross(dFdx(gcPosition),dFdy(gcPosition)));
+      float upright=abs(slope.y);
+      vec2 uv=gcPosition.xz+gcPosition.yy*vec2(.52,-.72);
+      float blocks=.53*gcNoise(uv*.82)+.32*gcNoise(uv*3.1)+grain*.15;
+      float cover=.55*gcNoise(uv*.091)+.28*gcNoise(uv*.62)+blocks*.17;
+      float layer=gcNoise(vec2(dot(gcPosition.xz,vec2(.19,.132)),gcPosition.y*.91+cover*.56));
+      vec3 rock=mix(vec3(.065,.049,.043),vec3(.31,.22,.154),.46*blocks+.54*layer);
+      rock*=.58+.64*smoothstep(.22,.6,blocks)+.33*grain;
+      vec3 grass=mix(vec3(.055,.078,.025),vec3(.39,.297,.168),smoothstep(.33,.63,cover))*(.55+blocks*.81);
+      diffuseColor.rgb=mix(rock,grass,smoothstep(.59,.89,upright+cover*.19-.08));
        #ifdef LOCAL_TERRAIN
        vec2 uvGC=(gcPosition.xz-vec2(44000.,9600.))/3200.;
        float dist=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
        vec3 aerial=texture2D(gcTerrain,vec2(uvGC.x,1.-uvGC.y)).rgb;
-       diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92);
+       diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92*smoothstep(.54,.87,upright));
        #endif
      }
      `,
         );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+        if(distance(vColor.rgb,vec3(1.,.847,.462))<.014)outgoingLight+=vec3(.93,.75,.49);
+        #include <opaque_fragment>`,
+      );
+      if (wet) {
+        shader.uniforms.gcProjection = { value: wet.matrix };
+        shader.uniforms.gcReflection = { value: wet.target.texture };
+        shader.fragmentShader =
+          "uniform mat4 gcProjection;\nuniform sampler2D gcReflection;\n" +
+          shader.fragmentShader.replace(
+            "#include <opaque_fragment>",
+            wetRoad + "\n#include <opaque_fragment>",
+          );
+      }
     };
     m.receiveShadow = true;
     return m;
@@ -324,6 +392,7 @@ export class World {
   quality: number;
   closed = false;
   wet: boolean;
+  reflection?: WetReflection;
   crossings = new Map<number, number>();
   signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]>();
   people: T.Group[] = [];
@@ -356,6 +425,7 @@ export class World {
     this.net = net;
     this.quality = q;
     this.wet = wet;
+    if (wet && q > 0) this.reflection = new WetReflection(q);
     // Simulated occupancy, independent of the dates of the aerial images.
     const rngPark = rng(317);
     for (const i of net.near(45820, 11360, 220)) {
@@ -374,7 +444,11 @@ export class World {
     }
   }
   height = (x: number, z: number) => this.net.height(x, z);
+  private generation = 0;
   async update(p: Point) {
+    const generation = ++this.generation;
+    await this.net.prepareTerrain(p);
+    if (this.closed || generation !== this.generation) return;
     const x = Math.floor(p.x / size),
       z = Math.floor(p.z / size),
       radius = this.quality === 2 ? 2 : 1,
@@ -451,6 +525,16 @@ export class World {
       houses = new Batch(),
       props = new Batch(),
       rand = rng(cx * 573 + cz);
+    const nearby = net.near(originX + 80, originZ + 80, 110);
+    const tunnels = Array.from(nearby)
+      .filter((i) => net.way(i)[8] < 0 && net.len(i) > 0.05)
+      .map((i) => bore(net, i));
+    const overlay = new Batch();
+    if (tunnels.length)
+      for (const parts of [b, props, houses]) {
+        parts.cuts = tunnels;
+        parts.overlay = overlay;
+      }
     const footprints: Footprint[] = [];
     this.footprints.set(cx + "_" + cz, footprints);
     const key = cx * 512 + cz;
@@ -468,19 +552,39 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    b.cuts = undefined;
     const terrain = (x: number, z: number): V => [x, H(x, z) - 0.48, z];
     for (let x = originX; x < originX + size; x += 5)
       for (let z = originZ; z < originZ + size; z += 5) {
-        const a = terrain(x, z);
-        b.quad(
-          a,
-          terrain(x + 5, z),
-          terrain(x + 5, z + 5),
-          terrain(x, z + 5),
-          a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x747842 : 0x9a8b65,
-        );
+        const a = terrain(x, z),
+          u = terrain(x + 5, z),
+          v = terrain(x + 5, z + 5),
+          w = terrain(x, z + 5);
+        const color =
+          a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x747842 : 0x9a8b65;
+        let pieces: V[][] | undefined;
+        for (const cut of tunnels) {
+          if (
+            x > cut.maxX ||
+            x + 5 < cut.minX ||
+            z > cut.maxZ ||
+            z + 5 < cut.minZ
+          )
+            continue;
+          pieces = (
+            pieces ?? [
+              [a, u, v],
+              [v, w, a],
+            ]
+          ).flatMap((poly) => outside(poly, cut));
+        }
+        if (!pieces) b.quad(a, u, v, w, color);
+        else
+          for (const poly of pieces)
+            for (let k = 2; k < poly.length; k++)
+              b.tri(poly[0], poly[k - 1], poly[k], color);
       }
-    for (const i of net.near(originX + 80, originZ + 80, 110)) {
+    for (const i of nearby) {
       const { a, yaw } = net.segment(i),
         r = net.way(i),
         w = width(r),
@@ -488,6 +592,7 @@ export class World {
         n = lanes(r),
         cos = Math.cos(yaw),
         sin = Math.sin(yaw);
+      b.cuts = r[8] < 0 ? undefined : tunnels;
       const f = (d: number, q: number, h = 0): V => {
         const x = a.x + cos * d - sin * q,
           z = a.z + sin * d + cos * q;
@@ -520,10 +625,11 @@ export class World {
         continue;
       const hoya = r[0] === 32196776;
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
-      const roadColor = this.wet ? 0x343b40 : asphalt;
+      const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
       for (const d of [0, l]) {
         const [x, y, z] = f(d, 0);
-        if (inside(x, z)) b.circle(x, y - 0.018, z, w * 0.5, roadColor);
+        if (inside(x, z))
+          b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
       }
       for (let d = 0; d < l; d += 3) {
         const end = Math.min(d + 3, l);
@@ -537,7 +643,7 @@ export class World {
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
         }
         for (const sign of [-1, 1]) {
-          const extra = hoya && l > 25 ? 2.21 : 0;
+          const extra = lateralSpace(r, l);
           const q = sign * (w / 2 + extra);
           if (extra) {
             panel(d, end, (sign * w) / 2, q, 0, roadColor);
@@ -675,8 +781,58 @@ export class World {
           if (r[8] < 0) {
             b.quad(f(d, q), f(end, q), f(end, q, 5), f(d, q, 5), 0x6a6864);
             panel(d, end, 0, q, 5, 0x45443e);
+            const inner = q - sign * 0.04;
+            b.quad(
+              f(d, inner, 0.72),
+              f(end, inner, 0.72),
+              f(end, inner, 0.86),
+              f(d, inner, 0.86),
+              0xf0cd75,
+            );
+            b.quad(
+              f(d, inner, 0),
+              f(end, inner, 0),
+              f(end, inner, 0.47),
+              f(d, inner, 0.47),
+              0x363834,
+            );
+            panel(d, end, q - sign * 0.18, q - sign * 0.31, 0.025, 0xf7edd6);
+            b.quad(
+              f(d, q, 4.24),
+              f(end, q, 4.24),
+              f(end, q - sign * 0.78, 5),
+              f(d, q - sign * 0.78, 5),
+              0x636260,
+            );
+            if (d % 12 === 0) {
+              panel(
+                d,
+                Math.min(end, d + 1.85),
+                q * 0.61,
+                q * 0.61 + sign * 0.25,
+                4.94,
+                0xffedb5,
+              );
+              b.quad(
+                f(d, inner - sign * 0.02, 0.64),
+                f(d + 0.12, inner - sign * 0.02, 0.64),
+                f(d + 0.12, inner - sign * 0.02, 1.08),
+                f(d, inner - sign * 0.02, 1.08),
+                0xfff6df,
+              );
+            }
           }
-          if (r[8] > 0 || r[3] === 0) {
+          if (r[8] > 0) {
+            b.quad(
+              f(d, q),
+              f(end, q),
+              f(end, q, -0.67),
+              f(d, q, -0.67),
+              0x938e85,
+            );
+            panel(d, end, 0, q, -0.67, 0x67665f);
+          }
+          if (r[8] > 0 || (r[3] === 0 && !r[8])) {
             b.beam(f(d, q), f(d, q, 0.85), 0.072, 0x818994);
             b.quad(
               f(d, q, 0.52),
@@ -712,7 +868,7 @@ export class World {
         )
           continue;
         const signD = d - (crossing ? 2.45 : 0.66) * sg;
-        const post = q + (hoya && l > 25 ? sg * 2.21 : 0);
+        const post = q + sg * lateralSpace(r, l);
         const base = f(signD, post, -0.4),
           top = f(signD, post, 2.4);
         if (controlled(control)) {
@@ -824,7 +980,14 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
-    group.add(b.mesh(this.ortho));
+    if (overlay.xyz.length) {
+      const cover = overlay.mesh(this.ortho, this.reflection);
+      cover.layers.set(2);
+      group.add(cover);
+    }
+    const ground = b.mesh(this.ortho, this.reflection);
+    if (this.reflection) ground.layers.set(1);
+    group.add(ground);
     return group;
   }
   animate(t: number, p: Point) {
@@ -881,6 +1044,7 @@ export class World {
   destroy() {
     this.closed = true;
     this.leaves.dispose();
+    this.reflection?.target.dispose();
     this.ortho.dispose();
     dispose(this.root);
   }

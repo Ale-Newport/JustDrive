@@ -47,6 +47,11 @@ try {
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1024, height: 640 });
   } else await page.setViewportSize({ width: 1920, height: 1080 });
+  const rain = process.argv.includes("--rain");
+  if (rain) {
+    await page.locator('[data-go="weather"]:visible').first().click();
+    await page.locator('[data-go="weatherSet:2"]').click();
+  }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.keyboard.down("w");
@@ -60,7 +65,10 @@ try {
   console.log("km/h", speed);
   assert.ok(speed > 5);
   for (const name of ["exterior", "cabina"]) {
-    if (name === "cabina") await page.keyboard.press("c");
+    if (name === "cabina") {
+      await page.keyboard.press("c");
+      if (rain) await page.keyboard.press("v");
+    }
     const bench = await page.evaluate(async () => {
       const canvas = document.querySelector("#view");
       const start = performance.now(),

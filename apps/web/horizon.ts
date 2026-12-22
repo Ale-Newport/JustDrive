@@ -1,0 +1,77 @@
+import * as T from "three";
+import type { Network, Point } from "../../core/network.ts";
+
+// Reuse the resident island surface beyond the streaming district. A denser
+// first kilometre avoids a uniform grid of hundreds of thousands of vertices.
+export class Horizon {
+  readonly mesh: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
+  private x = -1;
+  private z = -1;
+  constructor(
+    private net: Network,
+    sky: T.Color,
+    sun: T.Vector3,
+    day: number,
+    haze: boolean,
+  ) {
+    const geometry = new T.PlaneGeometry(1, 1, 160, 160);
+    const material = new T.ShaderMaterial({
+      uniforms: {
+        sky: { value: sky },
+        sun: { value: sun },
+        day: { value: day },
+        range: { value: haze ? 1250 : 5150 },
+      },
+      vertexShader: `
+        varying vec3 n;
+        varying float dist,altitude;
+        void main(){
+          n=normal;
+          altitude=position.y;
+          vec4 mv=modelViewMatrix*vec4(position,1.);
+          dist=length(mv.xyz);
+          gl_Position=projectionMatrix*mv;
+        }`,
+      fragmentShader: `
+        varying vec3 n;
+        varying float dist,altitude;
+        uniform vec3 sky,sun;
+        uniform float day,range;
+        void main(){
+          if(dist<135.) discard;
+          vec3 slope=normalize(n);
+          float lit=.48+.68*max(0.,dot(slope,normalize(sun)));
+          vec3 stone=mix(vec3(.26,.205,.135),vec3(.11,.136,.07),smoothstep(.59,.98,slope.y));
+          vec3 land=mix(vec3(.032,.16,.245),stone,smoothstep(-9.,-5.,altitude));
+          float air=.21+.79*(1.-exp(-dist*2.7/range));
+          gl_FragColor=vec4(mix(land*lit*day,sky,air),1.);
+          #include <colorspace_fragment>
+        }`,
+      side: T.DoubleSide,
+    });
+    this.mesh = new T.Mesh(geometry, material);
+    this.mesh.frustumCulled = false;
+  }
+  update(p: Point) {
+    const cx = Math.round(p.x / 250) * 250,
+      cz = Math.round(p.z / 250) * 250;
+    if (this.x === cx && this.z === cz) return;
+    this.x = cx;
+    this.z = cz;
+    const g = this.mesh.geometry,
+      points = g.getAttribute("position");
+    const offset = (v: number) =>
+      Math.sign(v) *
+      (Math.min(Math.abs(v), 40) * 25 + Math.max(0, Math.abs(v) - 40) * 100);
+    for (let j = 0; j <= 160; j++)
+      for (let i = 0; i <= 160; i++) {
+        const x = cx + offset(i - 80),
+          z = cz + offset(j - 80);
+        const h = this.net.groundHeight(x, z);
+        points.setXYZ(j * 161 + i, x, h - 9, z);
+      }
+    points.needsUpdate = true;
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+  }
+}
