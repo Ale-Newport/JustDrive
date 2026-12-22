@@ -14,6 +14,7 @@ import {
 } from "../core/contact.ts";
 import { cars, vehicle, yawInertiaPerMass } from "../core/vehicle.ts";
 import {
+  upperJoin,
   upperFrame,
   upperPoint,
   upperWalk,
@@ -425,7 +426,11 @@ test("Alférez · dos furgonetas atraviesan las cinco aristas en sentidos opuest
           closest = Math.min(closest, hullDistance(a, s, b, s));
         for (const c of [a, b]) {
           if (!onRoad(c.edge)) continue;
-          const q = upperFrame(c).q * Math.sign(c.edge);
+          // After the shared cut, a turning car follows the junction arc.
+          // Its clearance is checked against the polygon in harald.test.ts.
+          const f = upperFrame(c);
+          if (f.u > upperJoin && c.lane) continue;
+          const q = f.q * Math.sign(c.edge);
           assert.ok(q > 1.55 && q < 1.67);
           for (const p of row)
             if (Math.abs(c.z - p.z) < 6)

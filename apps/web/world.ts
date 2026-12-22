@@ -26,6 +26,14 @@ import {
 } from "../../core/home.ts";
 import { SectorQueue } from "./sector-queue.ts";
 import { upperRoad, upperIndex, upperWalk } from "../../core/alferez-sur.ts";
+import {
+  harald,
+  armIndex,
+  replacedArm,
+  flickPerson,
+  flickWalk,
+} from "../../core/harald.ts";
+import { buildHarald, flickShader } from "./harald.ts";
 import { buildUpperRoad, upperParking } from "./alferez-sur.ts";
 import { upperResidence, upperFinish } from "./hoya-alta.ts";
 import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
@@ -163,6 +171,7 @@ export type V = [number, number, number];
 export class Batch {
   constructor(private sky?: T.DataTexture) {}
   angledParking = false;
+  wear?: T.DataTexture;
   lamps: V[] = [];
   xyz: number[] = [];
   pavement = new Pavement();
@@ -266,6 +275,8 @@ export class Batch {
       }),
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
+    const wear = this.wear;
+    if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
       (angled ? "angled-" : "") +
       (probe ? "store-" : "") +
@@ -276,6 +287,15 @@ export class Batch {
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
+      // Share the program across adjacent paved sectors. The optional
+      // wear mask belongs to the material and can unload independently.
+      if (paved) {
+        shader.uniforms.gcWear = { value: wear ?? null };
+        shader.uniforms.gcHasWear = { value: !!wear };
+        shader.fragmentShader =
+          "uniform sampler2D gcWear; uniform bool gcHasWear;\n" +
+          shader.fragmentShader;
+      }
       if (glazed) probe?.bindShop(shader);
       if (shade || sky) {
         if (shade) {
@@ -468,6 +488,7 @@ export class Batch {
        }
      }
      ${paved ? pavementShader : ""}
+     ${paved ? flickShader : ""}
      if(distance(vColor.rgb,vec3(.863,.815,.694))<.008||distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
         float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
         diffuseColor.rgb*=.92-.61*wear;
@@ -1538,6 +1559,8 @@ export class World {
       )
     )
       buildUpperRoad(b, props, net, this.wet, inside);
+    if (inside(harald.x, harald.z) && net.palmas)
+      buildHarald(b, props, net, this.wet);
     if (this.bay && inside(45824, 11468)) {
       buildPlot(props, net, this.quality > 0);
       buildUpperPlot(props, net, this.quality > 0);
@@ -1699,8 +1722,10 @@ export class World {
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
+      const arm = armIndex(r[0], a);
       const fitted = upperIndex(r[0], a.z) >= 0;
       for (const d of avenue || fitted ? [] : [0, l]) {
+        if (replacedArm(arm, d)) continue;
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
@@ -1731,6 +1756,7 @@ export class World {
       for (let d = 0; !avenue && !fitted && d < l; d += 3) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
+        if (replacedArm(arm, mid)) continue;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
@@ -2130,6 +2156,7 @@ export class World {
             !feriaZebras.has(control[1]) &&
             !alferezZebras.has(control[1]) &&
             control[1] !== upperRoad.node &&
+            !flickWalk(control[1]) &&
             !farinosZebras.has(control[1]) &&
             !mallZebras.has(control[1]) &&
             !schoolCrossing(control[1]) &&
@@ -2345,6 +2372,12 @@ export class World {
         distance(this.net.node(n), p) > 125
       )
         continue;
+      const flick = flickWalk(this.net.controls.get(n)?.[1]);
+      if (flick) {
+        const person = flickPerson(flick, n, t);
+        if (person && distance(person, p) < 110) active.push(person);
+        continue;
+      }
       if (this.net.controls.get(n)?.[1] === upperRoad.node) {
         const person = upperWalk(n, t);
         if (person && distance(person, p) < 110) active.push(person);

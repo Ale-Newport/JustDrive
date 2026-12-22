@@ -51,6 +51,23 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Cruce de Harald Flick
+
+Los [datos de planta](../core/harald.json) se regeneran con el PBF de [Canarias](../geo/sources.json), `alferez-sur.jpg` y `alferez-sur21.jpg` de [north.json](../geo/north.json). Para [los edificios](../core/harald-blocks.json) se necesitan también `35017.zip` de [palmas.json](../geo/palmas.json) y la tesela `45_11.bin` de map-261220. El generador comprueba el cruce de las dos vías, las franjas y las tres huellas en la cartografía local.
+
+```sh
+.venv/bin/python geo/harald.py
+.venv/bin/python geo/harald_blocks.py
+node --import tsx tools/skylight.mjs
+HARALD_SWEEP=1 node --import tsx --test tests/harald.test.ts
+```
+
+La [calzada](../apps/web/harald.ts) sustituye los últimos 14,34 m del tramo de Alférez y continúa hasta dos cortes en las salidas sur y este. Se conserva la trayectoria original del tramo superior. Los triángulos del cruce se subdividen por la arista más larga para seguir el terreno. Los 86 trazos alimentan la vista del mapa, la escena y el cálculo del porcentaje de pintura bajo cada rueda. La máscara de desgaste de 320 × 320 texeles usa el recorrido de las seis parejas de huellas y el borde de la calzada. Sus intensidades son visuales. Los bordillos de más de 72 mm se comprueban contra cada rueda. En los cuatro rebajes se interpola la cota y se calculan las dos componentes de pendiente según la orientación de la rueda y del bordillo.
+
+El [generador](../geo/harald.py) ajusta curvas cúbicas con tangentes fijadas en los extremos y continuidad de segunda derivada. Se convierten en segmentos Bézier y se tabulan a 96 intervalos por segmento. La [distancia recorrida](../core/harald-lanes.ts) determina el avance, incluso en la transición entre dos aristas. La velocidad de referencia en el cruce se limita a 4,35 m/s y se reduce en los radios pequeños. Se usa una reserva para cada trayectoria incompatible. Cinco pares pueden circular a la vez según el barrido de dos furgonetas. Se comprueba también la trayectoria rectilínea prevista del jugador durante tres segundos. Una vez dentro del cruce se mantiene el control de distancia al vehículo precedente.
+
+Se han modelado una espera mínima de 1,5 s en el giro de Harald hacia el norte y cruces peatonales de 12,8 m a 1,35 m/s con cuatro segundos de espera previa. En las aproximaciones se tiene en cuenta la velocidad de entrada al giro para decidir si cabe pasar antes de que el peatón pise la calzada. Tres distancias a las barras se estimaron proyectando los puntos medios sobre el carril. Al llegar desde el sur se adoptaron 3,90 m por falta de una lectura clara bajo las copas.
+
 ## Alférez Provisional y la ladera
 
 Con los ficheros de map-261220 y lp-1 preparados, se necesitan en `.cache` el PBF de [Canarias](../geo/sources.json), el [ZIP de edificios 35017](../geo/palmas.json) y los cuatro JPEG `alferez-sur`, `alferez-sur21`, `hoya-sur` y `hoya-sur21` de [north.json](../geo/north.json). Los lectores contrastan las huellas antes de procesar. Desde la raíz se reproduce con

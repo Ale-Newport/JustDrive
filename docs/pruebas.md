@@ -1,5 +1,41 @@
 # Validación de JustDrive
 
+## Harald Flick y Alférez Provisional
+
+En la revisión del 22 de diciembre de 2026 pasaron 343 pruebas de Node, cuatro de Python, TypeScript y la compilación Vite. El empaquetador sigue avisando del módulo de vehículos de 611,04 kB. También pasaron 39 pruebas ampliadas de prácticas, apoyo de rueda, curvas, ramal, adelantamiento y espejos. Los dos generadores del cruce, el generador de la ladera y la malla de luz reprodujeron las cinco huellas SHA-256 locales.
+
+### Seis movimientos y tres colas
+
+Se pueden repetir las [ocho pruebas del cruce](../tests/harald.test.ts) con `HARALD_SWEEP=1 node --import tsx --test tests/harald.test.ts`. El barrido ampliado incluye los siguientes casos.
+
+* En 36 recorridos se usaron el compacto de escuela, el SUV compacto y la furgoneta ligera, los seis movimientos, seco y película de agua de 2 mm. Un controlador de prueba acciona dirección, acelerador y freno a 120 Hz con velocidad objetivo de 3,65 m/s. La desviación máxima respecto al punto de seguimiento fue de 0,30 m y la aceleración lateral máxima de 2,05 m/s² redondeada al alza. Ninguna rueda entró en el triángulo rayado ni hubo contacto de bordillo. Es una prueba geométrica y dinámica sin peatones ni detención obligatoria.
+* En las colas se pusieron dos furgonetas por ramal. Se alternaron las ocho combinaciones de destinos de las primeras, las segundas tomaron el otro destino y se invirtió el orden de procesamiento en la mitad de los casos. Ocho instantes de salida y dos estados del firme dieron 128 ejecuciones. Todas despejaron el cruce en 77,54 s o menos. La menor separación entre cajas de vehículos fue de 0,514 m. Entre la caja y el disco peatonal de 32 cm de radio quedaron al menos 2,53 m. En el giro con STOP se midieron como mínimo 45 pasos a 30 Hz a menos de 0,05 m/s junto a la línea.
+* La velocidad angular del tráfico guiado llegó a 0,589 rad/s. Por encima de 0,4 m/s, el mayor cociente entre giro y velocidad fue 0,159 m⁻¹. El producto máximo de giro y velocidad fue 2,25 m/s². Son estimaciones a partir de poses consecutivas. La prueba con cuatro neumáticos usa las fuerzas del modelo del jugador.
+* Además se ensayaron los tres pasos en ambos sentidos, con 82 desfases de medio segundo, tres velocidades de entrada y dos estados del firme. En las 2.952 aproximaciones se completó el tramo y el margen mínimo al disco peatonal fue de 3,69 m.
+
+Se detectaron dos bloqueos durante el desarrollo. Un seguidor reservaba la salida antes que el coche detenido en el STOP. Una furgoneta que giraba frenaba al apuntar fugazmente hacia la cola contraria. La selección por orden en el carril y el uso de las reservas al cruzarse corrigieron esos casos. Al reducir la velocidad antes del giro también se corrigió la estimación del tiempo para dejar atrás el paso norte. Se repitieron sus 164 aproximaciones de regresión.
+
+Las pruebas de tráfico empiezan aguas arriba de los pasos. Inyectar artificialmente un coche ya dentro de la curva sobre la recta del grafo todavía puede causar una corrección brusca de rumbo al recibir el carril. El generador de tráfico libre evita crear coches a menos de 30 m del centro del cruce. Queda por probar la interacción con jugadores que interrumpan la maniobra y con colas prolongadas fuera del tramo.
+
+### Comprobación visual
+
+Se ejecutó `node tools/hillside.mjs --harald` en Chrome con SwiftShader, además de las variantes `--low`, `--rain` y `--night`. Se comprobaron 15 vistas por variante, con 25 sectores activos en alta y nueve en baja, los dos peatones en su fase prevista, las cajas de la furgoneta sobre las seis curvas frente a los edificios y los tres vehículos de la toma de tráfico. Se elevó la cámara de inspección de la cola para despejar una copa y se repitió esa toma en las cuatro variantes. La vista de la cola coloca los vehículos sobre las trayectorias para inspeccionar la escena. El movimiento se verifica por separado.
+
+![Paso de Harald Flick bajo la lluvia](media/harald-rain-walk-east.jpg)
+
+En la aplicación local se abrió **Harald Flick · Cruce con Alférez Provisional** desde el selector y se condujo desde cabina con lluvia, acumulación de hasta 3 mm y tráfico alto. El informe de la sesión de 12 m registró 22,7 km/h de máxima, una frenada y dos cambios. El ensayo se puede repetir con `node tools/streaming.mjs http://127.0.0.1:5173/ --harald`. Solo cubre el arranque y la aproximación.
+
+### Coste de los materiales y carga
+
+En la primera ejecución de Electron se observaron intervalos de 358,4 y 324,9 ms al avanzar por Alférez. Se cambió el material del cruce para que la máscara de desgaste sea opcional dentro del mismo programa de sombreado que usan otros sectores pavimentados. Se volvió a compilar y se repitió `node tools/benchmark-desktop.mjs --slope`. Ambos recorridos usaron el M2 Max, cabina a 1920 × 1080, calidad y tráfico altos, lluvia y agua de hasta 3 mm.
+
+| Ejecución final | Carga tras pulsar el botón | Distancia indicada | Intervalos de fotograma | Más de 50 ms | Máximo |
+|---|---:|---:|---:|---:|---:|
+| Perfil nuevo | 6,23 s | 80 m | 854 | 3 | 56,6 ms |
+| Segundo inicio | 3,09 s | 70 m | 840 | 1 | 58,3 ms |
+
+Se midieron ocho ventanas por recorrido. El percentil 95 más alto de una ventana fue de 41,7 ms. Son intervalos entre llamadas del navegador, incluida la planificación del compositor. Los recorridos parten de la ladera al norte del cruce. Las cachés del sistema, el perfil gráfico y la carga del equipo pueden variar entre pruebas. No se puede atribuir toda la diferencia al cambio de material ni extrapolar estos tiempos al resto de la ciudad.
+
 ## Carrocerías y tráfico en Hoya y Alférez
 
 El 22 de diciembre de 2026 pasaron 335 pruebas de Node, cuatro de Python, la comprobación de TypeScript y la compilación Vite. El módulo de vehículos mide 611,04 kB tras minimizarlo, 157,54 kB con gzip. Vite advierte del tamaño superior a 500 kB. Los comandos de la serie general fueron `npm test`, `.venv/bin/python -m unittest discover geo` y `npm run build`.

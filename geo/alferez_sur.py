@@ -251,10 +251,16 @@ def blocks(row):
     assert merged.intersection(outline).area > 0.96 * outline.area
     assert sorted(h for p, h in parts) == [1, 1, 1, 2, 2, 3, 4, 4, 5]
     roof_colors(parts)
+    origin = np.array([45890, 11510])
+    return dict(
+        id=house, source=row, origin=origin.tolist(), parts=wall_rings(parts, origin)
+    )
+
+
+def wall_rings(parts, origin):
     # Node all shared edges before writing. An edge next to a higher
     # terrace needs no duplicate wall, and no window in the party wall.
     result = []
-    origin = np.array([45890, 11510])
     for p, h in parts:
         assert not p.interiors
         pts = np.array(sh.orient_polygons(p).exterior.coords)
@@ -286,7 +292,7 @@ def blocks(row):
                     ]
                 )
         result.append(dict(floors=h, ring=rows))
-    return dict(id=house, source=row, origin=origin.tolist(), parts=result)
+    return result
 
 
 def traces():

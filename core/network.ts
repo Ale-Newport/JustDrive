@@ -1,5 +1,12 @@
 import { Tamaraceite, onPaint, paintArea, verge } from "./tamaraceite.ts";
 import { Ramp, rampPaint, rampArea, shelter } from "./ramal.ts";
+import {
+  flickArea,
+  flickPaint,
+  flickRamp,
+  nearHarald,
+  haraldWays,
+} from "./harald.ts";
 import { upperWay, roundWays, roundPose, circlePaint } from "./escaleritas.ts";
 import {
   GC23,
@@ -386,6 +393,7 @@ export class Network {
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
     const arena = way?.[0] === arenaWay && Math.abs(p.z - 11393.5) < 10;
+    const flick = way && nearHarald(p) && haraldWays.includes(way[0]);
     const hillside =
       way &&
       way[0] === 158805039 &&
@@ -422,6 +430,7 @@ export class Network {
       raised ||
       circle ||
       junction ||
+      flick ||
       hillside ||
       roundabout ||
       park ||
@@ -456,6 +465,7 @@ export class Network {
           (circle && feriaPaint(point)) ||
           (junction && alferezPaint(point)) ||
           (hillside && upperPaint(point)) ||
+          (flick && flickPaint(point)) ||
           (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
             : patchAt(concrete ? "concrete" : material, point, park);
@@ -477,24 +487,36 @@ export class Network {
             ramp ||
             bends ||
             lights ||
+            flick ||
             hillside) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = hillside
-            ? upperArea(point, yaw, s.tread, scale)
-            : bends
-              ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
-              : ramp
-                ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
-                : shopping
-                  ? mallArea(shopping, point, yaw, s.tread, scale)
-                  : fondos
-                    ? fondosArea(point, yaw, s.tread, this.twoLaneCourse, scale)
-                    : lights && !hoya
-                      ? signalArea(lights, point, yaw, s.tread, scale)
-                      : homeArea(point, yaw, s.tread, scale);
+          const share =
+            flick || hillside
+              ? Math.min(
+                  1,
+                  (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
+                    (hillside ? upperArea(point, yaw, s.tread, scale) : 0),
+                )
+              : bends
+                ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
+                : ramp
+                  ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
+                  : shopping
+                    ? mallArea(shopping, point, yaw, s.tread, scale)
+                    : fondos
+                      ? fondosArea(
+                          point,
+                          yaw,
+                          s.tread,
+                          this.twoLaneCourse,
+                          scale,
+                        )
+                      : lights && !hoya
+                        ? signalArea(lights, point, yaw, s.tread, scale)
+                        : homeArea(point, yaw, s.tread, scale);
           // The Hoya index unites both sets of markings at the shared boundary.
           if (share > 0) {
             patch.paintShare = share;
@@ -511,6 +533,7 @@ export class Network {
           );
         const steer = p.tyres?.[patches.length]?.steer;
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
+        if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (park) droppedLip(point, p.yaw, patch, s.tread, steer, scale);
         if (fondos && !this.twoLaneCourse)
           stadiumLip(point, p.yaw, patch, s.tread, steer, scale);

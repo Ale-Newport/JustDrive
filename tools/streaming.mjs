@@ -14,7 +14,7 @@ try {
   page.on("console", (m) => {
     if (m.type() === "error") issues.push(m.text().slice(0, 200));
   });
-  if (process.argv[2] && process.argv[2] !== "--slope")
+  if (process.argv[2] && !process.argv[2].startsWith("--"))
     await drive(page, process.argv[2], process.argv[3]);
   else await sectors(page);
   assert.deepEqual(issues, []);
@@ -141,12 +141,17 @@ async function drive(page, url, module) {
       1,
     );
   const slope = process.argv.includes("--slope");
-  const road = slope ? /Alférez Provisional/ : /Hoya del Enamorado/;
-  if (slope) {
+  const flick = process.argv.includes("--harald");
+  const road = flick
+    ? /Harald Flick/
+    : slope
+      ? /Alférez Provisional/
+      : /Hoya del Enamorado/;
+  if (slope || flick) {
     await page.click("#place");
     await page
       .locator('[data-go^="venue:"]')
-      .filter({ hasText: "Ladera de Los Tarahales" })
+      .filter({ hasText: flick ? "Harald Flick" : "Ladera de Los Tarahales" })
       .click();
   }
   await click("settings");
@@ -168,13 +173,14 @@ async function drive(page, url, module) {
     () => Number(document.querySelector("#speed").textContent) > 21,
   );
   await page.keyboard.up("w");
-  await page.waitForFunction(
-    (slope) =>
-      (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
-        document.querySelector("#modeNow").textContent,
-      ),
-    slope,
-  );
+  if (!flick)
+    await page.waitForFunction(
+      (slope) =>
+        (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
+          document.querySelector("#modeNow").textContent,
+        ),
+      slope,
+    );
   await page.keyboard.down("s");
   await page.waitForFunction(
     () => Number(document.querySelector("#speed").textContent) === 0,

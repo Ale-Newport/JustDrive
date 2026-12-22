@@ -233,7 +233,14 @@ export function pavingLevel(u: number, d: number) {
   if (d <= 1.3) return h - 0.004 - (0.005 * (d - 0.205)) / 1.095;
   return h - 0.009 + (0.124 - h + 0.009) * Math.min(1, (d - 1.3) / 1.7);
 }
-export const upperPanels = Array.from({ length: n + 1 }, (_, i) => i * ds);
+// The last 14.34 m share the junction pavement. Keep the full
+// surveyed trajectory and its markings on the northern approach.
+export const upperJoin = 258;
+const panelCount = Math.ceil(upperJoin / 0.46);
+export const upperPanels = Array.from(
+  { length: panelCount + 1 },
+  (_, i) => (i * upperJoin) / panelCount,
+);
 export const upperEdges = [-1, 1].flatMap((sign) =>
   upperPanels
     .slice(1)

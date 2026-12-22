@@ -66,7 +66,47 @@ try {
         view.edge = edge;
         await view.world.update(c);
         const traffic = new Traffic(net, 0, 736, rain);
-        if (meet) {
+        const junction = meet === "flick";
+        if (junction) {
+          const { haraldLane } = await import("/core/harald-lanes.ts");
+          // Two stop lines and a turning van, kept on the production arcs.
+          for (const [slot, entry, exit, d] of [
+            [5, 56433, -56534, 24],
+            [2, 56534, -56433, 18.3],
+            [6, 56534, 56434, 7.5],
+          ]) {
+            const lane = haraldLane(net, entry, exit);
+            const first = lane.edges[0];
+            const index = d > first.length ? 1 : 0;
+            const leg = lane.edges[index];
+            lane.index = index;
+            const t = (index ? d - first.length : d) / leg.length;
+            traffic.agents.push({
+              ...leg.position(t),
+              edge: leg.edge,
+              lane,
+              slot,
+              t,
+              v: 0,
+              indicator: Math.sign(exit),
+              next: exit,
+              target: 0.8,
+              braking: slot !== 5,
+              wait: 0,
+              done: false,
+            });
+          }
+          for (const e of [56433, -56434, 56534])
+            for (const out of net.choices(e)) {
+              for (const leg of haraldLane(net, e, out).edges)
+                for (let k = 0; k <= 60; k++) {
+                  const p = leg.position(k / 60);
+                  if (view.world.blocked(p, cars[10].width, cars[10].length))
+                    throw Error("La furgoneta entra en un edificio");
+                }
+            }
+        }
+        if (meet === true) {
           const add = (edge, t, slot) =>
             traffic.agents.push({
               ...net.point(edge, t, true),
@@ -86,12 +126,12 @@ try {
         }
         let van;
         for (let j = 0; j < 7; j++) {
-          if (meet && j === 2) {
+          if (meet === true && j === 2) {
             van = view.actors[5];
             traffic.agents[0].x += 390;
             traffic.populate(c);
           }
-          if (meet) traffic.tick(1 / 30, 2 + j / 30, c, edge);
+          if (meet === true) traffic.tick(1 / 30, 2 + j / 30, c, edge);
           view.render(
             c,
             traffic.participants,
@@ -99,7 +139,7 @@ try {
             night || rain,
           );
           if (
-            meet &&
+            meet === true &&
             j >= 2 &&
             (!van ||
               van !== view.actors[5] ||
@@ -112,16 +152,21 @@ try {
           await new Promise((r) => requestAnimationFrame(r));
         }
         if (clock > 2) {
-          const node = net.to(56432);
+          const edgeWalk = edge === 56533 || edge === -56435 ? edge : 56432;
+          const node = net.to(edgeWalk);
+          const { flickWalk, flickPerson } = await import("/core/harald.ts");
+          const walk = flickWalk(net.controls.get(node)[1]);
           const time = clock + 0.45;
-          const ref = upperWalk(node, time);
+          const ref = walk
+            ? flickPerson(walk, node, time)
+            : upperWalk(node, time);
           const group = view.world
             .pedestrians(time, c)
             .filter((p) => Math.hypot(p.x - ref.x, p.z - ref.z) < 0.01);
           if (
-            net.controls.get(node)[1] !== upperRoad.node ||
+            (!walk && net.controls.get(node)[1] !== upperRoad.node) ||
             group.length !== 1 ||
-            group[0].walking !== clock >= 34
+            group[0].walking !== (walk ? true : clock >= 34)
           )
             throw Error(
               "La escena del paso de Alférez no coincide con su fase",
@@ -154,30 +199,123 @@ try {
     },
     { low, rain, night },
   );
-  const shots = [
-    ["hoya-van", 20021, 0.355, 2, 0, 0, null, null, true],
-    ["upper-van", 56430, 0.468, 2, 0, 0, null, null, true],
-    ["hoya-hood", 20021, 0.355, 0, 0.68, 0.05],
-    ["rise", 20021, 0.743, 2, -1.49, 0.103],
-    ["approach", 56429, 0.291, 0],
-    ["cross", 56429, 0.365],
-    ["south", 56430, 0.468, 0],
-    ["inside", 56430, 0.468, 1],
-    ["wall", 56430, 0.685, 2, 1.35, -0.056],
-    ["house", 56431, 0.2, 2, 1.18, 0.124],
-    ["school", 56431, 0.6, 0],
-    ["park", -56432, 0.76, 0],
-    ["walk", 56432, 0.65],
-    ["waiting", -56433, 0.39, 2, 0.14, 0, null, null, false, 31],
-    ["walking", -56433, 0.39, 2, 0.14, 0, null, null, false, 37],
-    ["turn", -56430, 0.32],
-    ["stairs", 56431, 0.2, 2, 0, 0, [45920, 199, 11486], [45897, 198, 11508]],
-    ["alley", 56431, 0.2, 2, 0, 0, [45921, 195, 11515], [45907, 199, 11513]],
-    ["garden", 56431, 0.2, 2, 0, 0, [45852, 189, 11470], [45898, 194, 11494]],
-    ["roof", 56431, 0.15, 2, 0, 0, [45934, 226, 11469], [45893, 194, 11510]],
-    ["slope", 20021, 0.743, 2, 0, 0, [45839, 211, 11448], [45885, 188, 11478]],
-  ];
+  const flick = process.argv.includes("--harald");
+  const shots = flick
+    ? [
+        [
+          "plan",
+          56433,
+          0.42,
+          2,
+          0,
+          0,
+          [45906, 247, 11604],
+          [45906, 194, 11603],
+        ],
+        ["north", 56433, 0.14, 0],
+        ["main", 56433, 0.64],
+        ["south", -56435, 0.77, 0],
+        ["island", -56434, 0.26, 2, 0.56, -0.1],
+        ["east", 56533, 0.257, 0],
+        ["cab", 56533, 0.257, 1],
+        ["residence", -56434, 0.21, 2, 0.48, 0.12],
+        ["slip", -56434, 0.45, 2, 1.08, -0.095],
+        ["stop", 56534, 0.15, 2, 0.14, -0.095],
+        ["walk-east", 56533, 0.57, 2, 0, 0, null, null, false, 24],
+        ["walk-south", -56435, 0.64, 2, 0, 0, null, null, false, 36],
+        ["traffic", -56434, 0.258, 2, 0.61, 0.05, null, null, "flick"],
+        [
+          "queue",
+          -56434,
+          0.25,
+          2,
+          0,
+          0,
+          [45922.4, 204.4, 11616],
+          [45907, 194, 11602],
+          "flick",
+        ],
+        [
+          "courtyard",
+          56433,
+          0.15,
+          2,
+          0,
+          0,
+          [45931, 207, 11625],
+          [45903, 194, 11596],
+        ],
+      ]
+    : [
+        ["hoya-van", 20021, 0.355, 2, 0, 0, null, null, true],
+        ["upper-van", 56430, 0.468, 2, 0, 0, null, null, true],
+        ["hoya-hood", 20021, 0.355, 0, 0.68, 0.05],
+        ["rise", 20021, 0.743, 2, -1.49, 0.103],
+        ["approach", 56429, 0.291, 0],
+        ["cross", 56429, 0.365],
+        ["south", 56430, 0.468, 0],
+        ["inside", 56430, 0.468, 1],
+        ["wall", 56430, 0.685, 2, 1.35, -0.056],
+        ["house", 56431, 0.2, 2, 1.18, 0.124],
+        ["school", 56431, 0.6, 0],
+        ["park", -56432, 0.76, 0],
+        ["walk", 56432, 0.65],
+        ["waiting", -56433, 0.39, 2, 0.14, 0, null, null, false, 31],
+        ["walking", -56433, 0.39, 2, 0.14, 0, null, null, false, 37],
+        ["turn", -56430, 0.32],
+        [
+          "stairs",
+          56431,
+          0.2,
+          2,
+          0,
+          0,
+          [45920, 199, 11486],
+          [45897, 198, 11508],
+        ],
+        [
+          "alley",
+          56431,
+          0.2,
+          2,
+          0,
+          0,
+          [45921, 195, 11515],
+          [45907, 199, 11513],
+        ],
+        [
+          "garden",
+          56431,
+          0.2,
+          2,
+          0,
+          0,
+          [45852, 189, 11470],
+          [45898, 194, 11494],
+        ],
+        [
+          "roof",
+          56431,
+          0.15,
+          2,
+          0,
+          0,
+          [45934, 226, 11469],
+          [45893, 194, 11510],
+        ],
+        [
+          "slope",
+          20021,
+          0.743,
+          2,
+          0,
+          0,
+          [45839, 211, 11448],
+          [45885, 188, 11478],
+        ],
+      ];
   for (const [id, ...params] of shots) {
+    if (process.argv.includes("--queue") && id !== "queue") continue;
     const data = await draw.evaluate(
       async (draw, args) => draw(...args),
       params,
@@ -185,14 +323,17 @@ try {
     console.log(id, JSON.stringify(data));
     await page.screenshot({
       path:
-        ".cache/upper-" +
+        (flick ? ".cache/flick-" : ".cache/upper-") +
         (low ? "low-" : "") +
         (rain ? "rain-" : "") +
         (night ? "night-" : "") +
         id +
         ".png",
     });
-    assert.equal(data.visible, id.endsWith("-van") ? 1 : 0);
+    assert.equal(
+      data.visible,
+      ["traffic", "queue"].includes(id) ? 3 : id.endsWith("-van") ? 1 : 0,
+    );
     assert.equal(data.loaded, low ? 9 : 25);
     assert.equal(data.rows, 49);
     assert.equal(data.blocked, 0);

@@ -15,6 +15,36 @@ El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer 
 
 La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
 
+## Cruce de Harald Flick y Alférez Provisional
+
+En **Punto de partida → Harald Flick · Cruce con Alférez Provisional** se sale hacia el noroeste. Tras el paso de peatones se distingue el triángulo rayado. Enfrente queda el instituto. La vía de la derecha sigue la curva de la fachada residencial. Se puede [ver la aproximación desde la cabina](media/harald-cab.jpg).
+
+![Vista superior del cruce en el simulador, con Alférez al oeste del bloque de cubierta roja](media/harald-plan.jpg)
+
+### Cómo se trazó el cruce
+
+Las vías [Alférez Provisional](https://www.openstreetmap.org/way/158805039) y [Harald Flick](https://www.openstreetmap.org/way/158811042) comparten el [nodo 1709431225](https://www.openstreetmap.org/node/1709431225). Se comprobó el punto común y los dos pasos del extracto de OpenStreetMap frente a los anclajes del simulador. Se usaron dos imágenes del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), 2021 y máxima actualidad, con muestreo de 20 cm y proyección EPSG:4083. Las peticiones y huellas SHA-256 están en [north.json](../geo/north.json). Las imágenes de esta página son capturas del simulador.
+
+* En el [paso sur](https://www.openstreetmap.org/node/4280347149) se ajustaron nueve centros de franja de la imagen de máxima actualidad a una separación de un metro. Se completó la décima, oculta en parte, a partir de la traza visible en 2021.
+* En el [paso de Harald Flick](https://www.openstreetmap.org/node/1709431000) se usaron nueve centros de la imagen de máxima actualidad. Los extremos de las franjas, el ancho de 49 cm y la longitud de 4 m son aproximaciones.
+* Se trazaron manualmente el rayado, las flechas, el triángulo de ceda el paso y las referencias transversales. La zona rayada cambió entre vuelos. Se reprodujo el contorno más reciente. El texto STOP se redibujó con trazos. Las ramas bajo las copas, los bordillos, los radios de giro, la posición de las luminarias y las pendientes de los rebajes son estimaciones.
+
+![La furgoneta entra en Harald Flick junto a los dos carriles de aproximación](media/harald-queue.jpg)
+
+### Edificios y relieve
+
+Se compararon las tres huellas de OSM con la unión de las partes de [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html) del municipio 35017. La cobertura se calcula dividiendo el área de intersección por el área de la huella de OSM. Describe la concordancia entre conjuntos de datos.
+
+| Huella | Partes | Plantas según Catastro | Cobertura |
+|---|---:|---|---:|
+| [Instituto](https://www.openstreetmap.org/way/756936025) | 6 | 1 a 4 | 99,884 % |
+| [Edificio al sur de Harald Flick](https://www.openstreetmap.org/way/757056620) | 2 | 1 y 3 | 99,616 % |
+| [Bloque residencial](https://www.openstreetmap.org/way/843259254) | 7 | 4, 6 y 7 | 99,859 % |
+
+Las quince partes se usan en el mapa, el horizonte y el cálculo de luz ambiental. En el instituto se conserva de cerca la [cubierta ya reconstruida](#hoya-del-enamorado-frente-al-ies-los-tarahales). En las plantas segunda, tercera y cuarta, la intersección dividida por la unión de los contornos de ambas fuentes es del 99,70 %, 99,48 % y 96,52 %. En el bloque residencial se identificó un solape de 8,1 m². El cuerpo superior arranca en la cubierta de seis plantas.
+
+Las nueve partes de los otros dos edificios sustituyen a los dos volúmenes simples cercanos. Se mantuvieron los contornos exteriores de OSM para colisiones. Las alturas de 3,1 m por planta, acabados, ventanas, balcones y accesos son de diseño propio. Las trayectorias, la prioridad y los tiempos peatonales son supuestos de simulación. Queda por comprobar sobre el terreno la regulación de cada giro y la señalización actual.
+
 ## Alférez Provisional y la ladera de Hoya
 
 En **Punto de partida → Alférez Provisional · Ladera de Los Tarahales** sales hacia el sur. A la derecha queda el solar que baja hasta Hoya del Enamorado. Más adelante se ven el bloque escalonado y el instituto. Al invertir el sentido se circula hacia el paso de la parte norte del tramo.

@@ -199,6 +199,13 @@ export const venues = [
     z: 11510.48,
     road: { x: 45934.62, z: 11463.48 },
   },
+  {
+    name: "Harald Flick · Cruce con Alférez Provisional",
+    way: 158811042,
+    x: 45905.1,
+    z: 11600.7,
+    road: { x: 45936.24, z: 11627.59 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

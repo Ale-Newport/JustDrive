@@ -1,3 +1,5 @@
+import { harald, haraldOutline, haraldMarks } from "../../core/harald.ts";
+import flickSites from "../../core/harald-blocks.json";
 import block from "../../core/hoya-alta.json";
 import { lines, station, changeSite } from "../../core/fondos.ts";
 import homes from "../../core/homes.json";
@@ -38,6 +40,15 @@ export function district(net: Network) {
     : [];
   const origin = hoyaAxis(net)?.origin;
   if (origin) {
+    for (const {
+      origin: [x, z],
+      parts,
+    } of flickSites)
+      for (const { ring, floors } of parts)
+        shape(
+          ring.map(([u, v]) => [x + u, z + v]),
+          floors >= 6 ? "#ae6a56" : floors >= 3 ? "#b79676" : "#927664",
+        );
     for (const { ring, floors } of block.parts)
       shape(
         ring.map(([x, z]) => [x + block.origin[0], z + block.origin[1]]),
@@ -145,6 +156,20 @@ export function district(net: Network) {
       ctx.closePath();
       ctx.fillStyle = "#717276";
       ctx.fill();
+      ctx.beginPath();
+      for (const p of haraldOutline) ctx.lineTo(p.x, p.z);
+      ctx.closePath();
+      ctx.fill();
+      ctx.save();
+      ctx.translate(harald.x, harald.z);
+      for (const { a, b, width } of haraldMarks) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.translate(upperOrigin.x, upperOrigin.z);
       ctx.strokeStyle = "#fcf5dd";
       for (const { a, b, width } of upperStrokes) {

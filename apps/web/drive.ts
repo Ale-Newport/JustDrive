@@ -43,6 +43,7 @@ import { digitalClutch } from "../../core/clutch.ts";
 import { timeLabel } from "../../core/daylight.ts";
 import { farinosPavement } from "../../core/farinos.ts";
 import { JunctionLesson, junctionSite } from "../../core/junction-lesson.ts";
+import { haraldPavement } from "../../core/harald.ts";
 import { upperFrame, upperIndex, upperLip } from "../../core/alferez-sur.ts";
 import { alferezPavement } from "../../core/alferez.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
@@ -1237,6 +1238,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      haraldPavement(c) ||
       (upperWay(r[0]) && roundRadius(c) < escaleritas.outer + 0.28) ||
       net.gc23.byEdge.has(Math.abs(edge)) ||
       net.ramp.byEdge.has(Math.abs(edge)) ||

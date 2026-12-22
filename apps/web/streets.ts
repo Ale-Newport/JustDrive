@@ -1,9 +1,10 @@
+import { haraldPavement, flickEdges, nearHarald } from "../../core/harald.ts";
 import {
   nearUpper,
   upperFrame,
   upperLip,
   upperHeight,
-  upperLength,
+  upperJoin,
 } from "../../core/alferez-sur.ts";
 import transects from "../../core/canopy.json";
 import south from "../../core/hoya-sur.json";
@@ -134,6 +135,7 @@ export function intrudes(net: Network, x: number, z: number) {
   if (!n.edge) return false;
   const r = net.way(n.edge);
   if (
+    haraldPavement({ x, z }) ||
     farinosPavement({ x, z }) ||
     alferezPavement(r[0], { x, z }) ||
     feriaPavement(r[0], { x, z })
@@ -496,12 +498,28 @@ export function streets(
         }
         continue;
       }
+      if (quality > 0 && nearHarald({ x, z })) {
+        const e = flickEdges.reduce((best, p) =>
+          (x - p.x) ** 2 + (z - p.z) ** 2 <
+          (x - best.x) ** 2 + (z - best.z) ** 2
+            ? p
+            : best,
+        );
+        const limit = -(x - e.x) * e.nx - (z - e.z) * e.nz;
+        if (
+          limit > 0.34 &&
+          limit < 3.32 &&
+          Math.abs((x - e.x) * e.tx + (z - e.z) * e.tz) < 0.85 &&
+          e.height > 0.14
+        )
+          treeWell(b, net, x, z, false, e.nx, e.nz, limit);
+      }
       if (quality > 0 && nearUpper({ x, z })) {
         const { u, q, yaw } = upperFrame({ x, z });
         const limit = Math.abs(q) - upperLip(u, q);
         if (
           u > 1 &&
-          u < upperLength - 1 &&
+          u < upperJoin &&
           upperHeight(u) > 0.14 &&
           limit > 0.32 &&
           limit < 2.8

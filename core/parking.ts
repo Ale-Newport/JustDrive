@@ -1,3 +1,4 @@
+import { nearHarald, flickEdges } from "./harald.ts";
 import { nearUpper, upperEdges } from "./alferez-sur.ts";
 import { boundary, nearPad } from "./forecourt.ts";
 import { pedalAtPressure } from "./clutch.ts";
@@ -689,7 +690,10 @@ export function feriaCurb(c: Vehicle): Contact | undefined {
 // Only test nearby panels at physics frequency. Include the same 4 m
 // fringe as the narrow phase in each bucket, including both endpoints.
 const upperRows = new Map<number, typeof upperEdges>();
-for (const panel of upperEdges) {
+for (const panel of [
+  ...upperEdges,
+  ...flickEdges.filter((e) => e.height > 0.072),
+]) {
   for (
     let k = Math.floor((panel.z - 4) / 8);
     k <= Math.floor((panel.z + 4) / 8);
@@ -700,7 +704,7 @@ for (const panel of upperEdges) {
   }
 }
 export function alferezCurb(c: Vehicle) {
-  if (nearUpper(c)) {
+  if (nearUpper(c) || nearHarald(c)) {
     const row = upperRows.get(Math.floor(c.z / 8));
     return row && polylineCurb(c, row);
   }

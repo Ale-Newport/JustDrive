@@ -1,4 +1,5 @@
 import * as T from "three";
+import sites from "../../core/harald-blocks.json";
 import data from "../../core/hoya-alta.json";
 import { rng, type Network } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
@@ -28,15 +29,50 @@ export function upperParts(net: Network) {
   });
 }
 
-// Supply the same nine roof elevations to both the skyline and the
-// street illumination bake. The tile format stores decimetres.
+export function flickBuilding(row: number[]) {
+  if (row[1] < 458870 || row[1] > 459390 || row[2] < 115330 || row[2] > 116640)
+    return;
+  return sites.find(
+    (s) =>
+      s.source.length === row.length && s.source.every((v, i) => v === row[i]),
+  );
+}
+export function flickParts(site: (typeof sites)[number], net: Network) {
+  const [x, z] = site.origin;
+  // A shared reference for the street, horizon and light atlas. The school
+  // retains the existing detailed OSM geometry at street level.
+  const base =
+    site.kind === "school"
+      ? Math.max(
+          ...site.source
+            .slice(1)
+            .flatMap((a, i) =>
+              i % 2 ? [] : [net.height(a / 10, site.source[i + 2] / 10)],
+            ),
+        ) - 0.38
+      : net.groundHeight(x, z) - (site.kind === "residential" ? 0.78 : 0.3);
+  return site.parts.map(({ floors, ring, support }) => ({
+    floors,
+    ring,
+    base,
+    top: base + floors * 3.1,
+    support,
+    outline: ring.map(([a, b]) => new T.Vector2(x + a, z + b)),
+  }));
+}
+
+// Shared roof elevations for the skyline and the street illumination bake.
+// The tile format stores decimetres.
 export function expandUpperBlock(
   row: number[],
   net: Network,
   append: (outline: number[], roof: number) => void,
 ) {
-  if (!upperBlock(row)) return false;
-  for (const { floors, outline, top } of upperParts(net))
+  const site = flickBuilding(row);
+  if (!site && !upperBlock(row)) return false;
+  for (const { floors, outline, top } of site
+    ? flickParts(site, net)
+    : upperParts(net))
     append(
       [floors * 31, ...outline.flatMap(({ x, y }) => [x * 10, y * 10])],
       top,
@@ -50,9 +86,14 @@ export function upperResidence(
   net: Network,
   near: boolean,
 ) {
-  if (!upperBlock(row)) return false;
-  const parts = upperParts(net);
-  const random = rng(data.id);
+  const site = flickBuilding(row);
+  if (site?.kind === "school" || (!site && !upperBlock(row))) return false;
+  const clinic = site?.kind === "hospital",
+    apartments = site?.kind === "residential";
+  const parts = site
+    ? flickParts(site, net)
+    : upperParts(net).map((p) => ({ ...p, support: 0 }));
+  const random = rng(site?.id ?? data.id);
   // Match the exact roof height across the two directions of each seam,
   // including the two adjacent single-storey parts on different pads.
   const seams = new Map<string, number>();
@@ -61,16 +102,34 @@ export function upperResidence(
     outline.forEach((v, j) =>
       seams.set(key(outline[(j + 1) % outline.length], v), top),
     );
-  for (const { floors, ring, outline, base, top } of parts) {
+  for (const { floors, ring, outline, base, top, support } of parts) {
     const roof = outline.map(({ x, y }): V => [x, top, y]);
     for (const [a, c, d] of T.ShapeUtils.triangulateShape(outline, []))
       b.tri(
         roof[a],
         roof[c],
         roof[d],
-        floors <= 2 ? 0xb48672 : floors === 5 ? 0xb26252 : 0xb76e59,
+        clinic
+          ? 0x94897b
+          : apartments
+            ? 0xb26252
+            : floors <= 2
+              ? 0xb48672
+              : floors === 5
+                ? 0xb26252
+                : 0xb76e59,
       );
-    const plaster = floors === 5 ? 0xb9644a : floors < 3 ? 0xd4bea8 : 0xe6d6bb;
+    const plaster = clinic
+      ? 0xdfdfd8
+      : apartments
+        ? floors === 7
+          ? 0xb9644a
+          : 0xe6d6bb
+        : floors === 5
+          ? 0xb9644a
+          : floors < 3
+            ? 0xd4bea8
+            : 0xe6d6bb;
     for (const [i, a] of outline.entries()) {
       const c = outline[(i + 1) % outline.length],
         w = a.distanceTo(c);
@@ -102,25 +161,69 @@ export function upperResidence(
       ) => member(b, f(l, y, d), f(r, y, d), depth, h, col);
       const low =
         neighbor ??
-        Math.min(net.groundHeight(a.x, a.y), net.groundHeight(c.x, c.y), base) -
-          1.15;
+        (support
+          ? base + support * 3.1
+          : Math.min(
+              net.groundHeight(a.x, a.y),
+              net.groundHeight(c.x, c.y),
+              base,
+            ) - 1.15);
       face(0, w, low, top + 0.31, 0, plaster);
       face(0, w, top - 0.24, top - 0.12, 0.022, 0xb36a51);
       face(0, w, top, top + 0.3, -0.13, 0xe4cdb5);
       beam(0, w, top + 0.31, -0.06, 0.22, 0.094, 0xf6e8cd);
-      if (ring[i][2] || neighbor !== undefined) continue;
+      if (ring[i][2] || neighbor !== undefined || support) continue;
+      if (site) {
+        // Recessed floor lines and a dressed stone base, broken at returns.
+        for (let l = 1; l < floors; l++) {
+          const y = base + 3.1 * l;
+          face(0, w, y - 0.16, y - 0.06, 0.017, clinic ? 0x5c8485 : 0xb28f77);
+          if (near && w > 2) beam(0, w, y - 0.04, 0.065, 0.15, 0.084, 0xece3d3);
+        }
+        if (w > 3 && near) {
+          member(
+            b,
+            f(0.18, base, 0.125),
+            f(0.18, top, 0.125),
+            0.089,
+            0.09,
+            0x978e7a,
+          );
+          for (let l = 0; l < floors; l++)
+            beam(
+              0.09,
+              0.27,
+              base + l * 3.1 + 0.63,
+              0.124,
+              0.136,
+              0.049,
+              0x4f524d,
+            );
+        }
+      }
       face(0, w, low, base + 0.43, 0.015, 0x897262);
       if (w < 2.1) continue;
-      const count = Math.max(1, Math.round(w / 3.08));
+      // Keep railings and reveals on the façades facing the crossing.
+      // Windows on the inner and far façades retain their glass shader.
+      const detail = near && (!apartments || (a.x < 45950 && a.y > 11560));
+      const count = Math.max(1, Math.round(w / (clinic ? 2.54 : 3.08)));
       for (let k = 0; k < count; k++) {
         const x = (w * (k + 0.5)) / count;
         for (let j = 0; j < floors; j++) {
           const y = base + 3.1 * j;
-          const balcony = j > 0 && w > 6 && (k === 0 || k === count - 1);
-          const door = j === 0 && floors === 3 && w > 5 && w < 8;
+          const balcony =
+            !clinic && j > 0 && w > 6 && (k === 0 || k === count - 1);
+          const door =
+            j === 0 &&
+            (site
+              ? floors >= 3 && w > 6 && k === Math.floor(count / 2)
+              : floors === 3 && w > 5 && w < 8);
           const l = x - (balcony ? 0.87 : 0.7),
             r = x + (balcony ? 0.87 : 0.7);
-          const sill = y + (door || balcony ? 0.14 : 0.88),
+          const floor =
+            door && site ? net.height(a.x + dx * x, a.y + dz * x) + 0.13 : y;
+          const sill =
+              door && site ? floor : y + (door || balcony ? 0.14 : 0.88),
             lintel = y + 2.49;
           face(l - 0.1, r + 0.1, sill - 0.1, lintel + 0.1, 0.036, 0x645346);
           const glazing = b.xyz.length;
@@ -136,7 +239,37 @@ export function upperResidence(
           else if (b.xyz.length - glazing === 18)
             b.glazing.pane(glazing, dx, dz);
           face(x - 0.032, x + 0.032, sill, lintel, 0.091, 0xf5ebd6);
-          if (!near) continue;
+          if (site && door) {
+            beam(
+              l - 0.4,
+              r + 0.4,
+              lintel + 0.265,
+              0.69,
+              1.42,
+              0.19,
+              clinic ? 0x39636a : 0x9a735c,
+            );
+            beam(
+              l - 0.38,
+              r + 0.38,
+              lintel + 0.132,
+              1.39,
+              0.076,
+              0.073,
+              0xf2eee3,
+            );
+            face(l - 0.27, l - 0.13, sill + 1.17, sill + 1.5, 0.15, 0x343b3c);
+            for (const q of [-1, 1])
+              member(
+                b,
+                f(x + q * 0.087, sill + 0.78, 0.158),
+                f(x + q * 0.087, sill + 1.39, 0.158),
+                0.034,
+                0.043,
+                0xc0bcae,
+              );
+          }
+          if (!detail) continue;
           for (const edge of [l - 0.049, r + 0.049])
             member(
               b,
@@ -148,7 +281,10 @@ export function upperResidence(
             );
           beam(l - 0.17, r + 0.17, lintel + 0.13, 0.103, 0.25, 0.147, 0xffefd7);
           beam(l - 0.13, r + 0.13, sill - 0.058, 0.095, 0.244, 0.085, 0xe8d8c0);
-          if (!door) {
+          if (clinic && !door) {
+            for (const h of [0.46, 1.19])
+              face(l, r, sill + h, sill + h + 0.047, 0.121, 0xd4e5e2);
+          } else if (!door) {
             const rows = 1 + Math.floor(random() ** 3 * 12);
             for (let m = 0; m < rows; m++) {
               const h = lintel - m * 0.098;
@@ -186,7 +322,8 @@ export function upperResidence(
 // Procedural finishes only. Keep the unshifted cadastral footprint in
 // projected space so the grain does not move with the floating origin.
 export const upperFinish = `
- if(street.x>72.&&street.x<126.&&street.y>175.&&street.y<210.){
+ if((street.x>72.&&street.x<126.&&street.y>175.&&street.y<210.)||
+    (gcPosition.z>11524.&&gcPosition.z<11668.&&gcPosition.x>45886.&&gcPosition.x<45974.)){
     vec2 p=gcPosition.xz-vec2(45890.,11510.);
     vec2 uv=vec2(dot(p,vec2(.974,.227)),dot(p,vec2(-.227,.974)));
     bool terracotta=distance(vColor.rgb,vec3(.45641,.23840,.16827))<.001||

@@ -1,3 +1,5 @@
+import { harald, flickWalk, flickPerson, flickSetback } from "./harald.ts";
+import { haraldLane, HaraldPriority, flickRoute } from "./harald-lanes.ts";
 import {
   upperRoad,
   acrossUpper,
@@ -150,7 +152,10 @@ export function pedestrianPhase(net: Network, i: number, time: number) {
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
-  if (net.controls.get(id)?.[1] === upperRoad.node) {
+  if (
+    net.controls.get(id)?.[1] === upperRoad.node ||
+    flickWalk(net.controls.get(id)?.[1])
+  ) {
     return upperPhase(id, time).progress;
   }
   if (
@@ -196,6 +201,7 @@ export class Traffic {
   net: Network;
   density: number;
   private priority: FeriaPriority;
+  private harald = new HaraldPriority();
   private straight?: number;
   wet: boolean;
   constructor(net: Network, density: number, seed: number, wet = false) {
@@ -226,9 +232,10 @@ export class Traffic {
       (i) =>
         net.len(i) > 14 && net.way(i)[3] !== 8 && net.way(i)[0] !== sharedWay,
     );
+    const attempts = distance(p, harald) < 190 ? 64 : 40;
     for (
       let n = 0;
-      n < 40 && this.agents.length < this.density * 5 && edges.length;
+      n < attempts && this.agents.length < this.density * 5 && edges.length;
       n++
     ) {
       let i = edges[Math.floor(this.random() * edges.length)];
@@ -242,7 +249,8 @@ export class Traffic {
       if (
         (crossingAt(applies(net, i)?.[1]) ||
           refugeNodes.has(applies(net, i)?.[1] ?? 0) ||
-          applies(net, i)?.[1] === upperRoad.node) &&
+          applies(net, i)?.[1] === upperRoad.node ||
+          flickWalk(applies(net, i)?.[1])) &&
         (1 - t) * net.len(i) < 10
       )
         continue;
@@ -259,6 +267,7 @@ export class Traffic {
         distance(pos, farinos) < 52 ||
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
+        distance(pos, harald) < 30 ||
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
@@ -324,13 +333,11 @@ export class Traffic {
           signalPhase(net, edge, time) === "red"),
     );
     const buses = this.service.actors;
+    this.harald.update(this.agents, dt, player);
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
         link = farinosLink(net, i),
-        d =
-          (a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i)) *
-          (1 - a.t),
         control = applies(net, i),
         options = net.choices(i).filter(
           (j) =>
@@ -373,6 +380,16 @@ export class Traffic {
           a.lane = lane;
         }
       }
+      if (!a.lane && a.next) {
+        const lane = haraldLane(net, i, a.next);
+        if (lane) {
+          a.t = Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
+          a.lane = lane;
+        }
+      }
+      const d =
+        (a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i)) *
+        (1 - a.t);
       a.indicator = r[9]
         ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
         : !entering &&
@@ -400,6 +417,18 @@ export class Traffic {
           target,
           Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3.5)),
         );
+      if (
+        a.next &&
+        distance(a, harald) < 55 &&
+        distance(net.node(net.to(a.next)), harald) < 0.1
+      ) {
+        // Enter the bend at a speed that allows stopping behind the bar
+        // or a waiting car on the short branch.
+        target = Math.min(
+          target,
+          Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3)),
+        );
+      }
       if (link) target = Math.min(target, 4.1);
       else if (a.next && farinosLink(net, a.next))
         target = Math.min(
@@ -410,6 +439,7 @@ export class Traffic {
         target = Math.min(target, 5.5);
       if (a.lane) {
         if (
+          flickRoute(a.lane) ||
           !alferez.ways.includes(r[0]) ||
           distance(alferez, a) < 25 ||
           feriaRing.has(net.way(a.lane.edges[1].edge)[0])
@@ -426,19 +456,13 @@ export class Traffic {
           );
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
-      const reserve = this.priority.gap(
-        a,
-        time,
-        dt,
-        this.agents,
-        player,
-        buses,
-        (k) => {
+      const reserve =
+        this.harald.gap(a) ??
+        this.priority.gap(a, time, dt, this.agents, player, buses, (k) => {
           const node = alferez.stripes[k].node;
           const u = (time + (node % 27)) % 41;
           return u < 17.3 || u > 36;
-        },
-      );
+        });
       let gap = Math.min(
         mergeGap(a, this.agents),
         reserve ?? (options.length ? Infinity : d),
@@ -472,26 +496,40 @@ export class Traffic {
       // before the first step. Otherwise stop before the surveyed bar.
       const upperGap = (edge: number, remaining: number) => {
         const phase = upperPhase(net.to(edge), time);
+        const approachingBend =
+          !!a.next &&
+          edge === i &&
+          distance(net.node(net.to(a.next)), harald) < 0.1;
         const overhang = (spec?.length ?? 4.6) * 0.5;
         if (
           phase.progress === null &&
           (!phase.waiting ||
-            remaining + overhang + 3 < a.v * (phase.until - 0.2))
+            remaining + overhang + 3 <
+              (approachingBend ? Math.min(a.v, 4.35) : a.v) *
+                (phase.until - 0.2))
         )
           return Infinity;
         // The queue solver already subtracts 3.1 metres.
-        return remaining - upperBarOffset(edge) - overhang - 0.85 + 3.1;
+        const walk = flickWalk(applies(net, edge)?.[1]);
+        const bar = walk ? flickSetback(walk.node, edge) : upperBarOffset(edge);
+        return remaining - bar - overhang - 0.85 + 3.1;
       };
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
         const ahead = applies(net, a.next),
-          distance = d + (farinosLink(net, a.next)?.length ?? net.len(a.next));
+          distance =
+            d +
+            ((a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
+              ? a.lane.edges[1].length
+              : undefined) ??
+              farinosLink(net, a.next)?.length ??
+              net.len(a.next));
         const crossing = ahead?.[2] === "crossing";
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
           : undefined;
-        if (ahead?.[1] === upperRoad.node)
+        if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
           gap = Math.min(gap, upperGap(a.next, distance));
         else if (
           ahead?.[2] === "stop" ||
@@ -525,7 +563,8 @@ export class Traffic {
         signal = controlled(control);
       const light = signal ? signalPhase(net, i, time) : undefined;
       const refuge = refugeNodes.has(control?.[1] ?? 0);
-      if (control?.[1] === upperRoad.node) gap = Math.min(gap, upperGap(i, d));
+      if (control?.[1] === upperRoad.node || flickWalk(control?.[1]))
+        gap = Math.min(gap, upperGap(i, d));
       else if (
         (light === "red" && (!refuge || d > 5.4)) ||
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
@@ -665,7 +704,8 @@ export class Traffic {
         if (
           (farinosWalk(control?.[1]) ||
             refuge ||
-            control?.[1] === upperRoad.node) &&
+            control?.[1] === upperRoad.node ||
+            flickWalk(control?.[1])) &&
           d > 4 &&
           along > d - 1 &&
           along < d + 11.5 &&
@@ -695,6 +735,16 @@ export class Traffic {
           "v" in b
         )
           gap = Math.min(gap, farinosGap(net, a, b as Agent, along, across));
+        // At the STOP a bending lane briefly points at the opposite queue.
+        // The reservation already keeps their swept paths separated.
+        if (
+          flickRoute(a.lane) &&
+          plannedCar(b) &&
+          flickRoute(b.lane) &&
+          a.lane.edges[0].edge !== b.lane.edges[0].edge &&
+          Math.cos(a.yaw - b.yaw) < -0.65
+        )
+          continue;
         // Maintain bumper clearance even when the leader is a van
         // or is yawed across the lane. The player pose is at the CG.
         let allowance = 2.4;
@@ -885,6 +935,8 @@ export function walker(net: Network, i: number, t: number) {
   if (u === null) return;
   if (net.controls.get(net.to(i))?.[1] === upperRoad.node)
     return acrossUpper(u);
+  const walk = flickWalk(net.controls.get(net.to(i))?.[1]);
+  if (walk) return flickPerson(walk, net.to(i), t);
   const s = signalPlan(net.controls.get(net.to(i))?.[1]);
   if (s) return traverse(s, u);
   const platform = net.devices.nodes.get(net.to(i));
