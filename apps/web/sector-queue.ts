@@ -1,0 +1,50 @@
+// Networking can proceed in parallel. Once the source tiles arrive, let
+// only one distant sector start its CPU mesh construction in each frame.
+// The vehicle's own sector always bypasses this queue.
+export class SectorQueue {
+  private waits: { x: number; z: number; release: () => void }[] = [];
+  private x = 0;
+  private z = 0;
+  private radius = 0;
+  private frame?: number;
+  constructor(
+    private request: (run: () => void) => number = (run) =>
+      requestAnimationFrame(run),
+    private cancel: (frame: number) => void = (frame) =>
+      cancelAnimationFrame(frame),
+  ) {}
+  private distant(x: number, z: number) {
+    const d = Math.max(Math.abs(this.x - x), Math.abs(this.z - z));
+    return d > 0 && d <= this.radius;
+  }
+  focus(x: number, z: number, radius: number) {
+    this.x = x;
+    this.z = z;
+    this.radius = radius;
+    // Release stale work for the caller to discard. Do the same for the
+    // new centre, which can never wait behind the outer ring.
+    this.waits = this.waits.filter((job) => {
+      if (this.distant(job.x, job.z)) return true;
+      job.release();
+      return false;
+    });
+    if (!this.waits.length && this.frame !== undefined) {
+      this.cancel(this.frame);
+      this.frame = undefined;
+    }
+  }
+  wait(x: number, z: number) {
+    if (!this.distant(x, z)) return;
+    return new Promise<void>((release) => {
+      this.waits.push({ x, z, release });
+      if (this.frame === undefined) this.frame = this.request(this.next);
+    });
+  }
+  private next = () => {
+    const rank = (job: { x: number; z: number }) =>
+      (job.x - this.x) ** 2 + (job.z - this.z) ** 2;
+    this.waits.sort((a, b) => rank(a) - rank(b));
+    this.waits.shift()?.release();
+    this.frame = this.waits.length ? this.request(this.next) : undefined;
+  };
+}

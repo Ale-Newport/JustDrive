@@ -746,7 +746,7 @@ export class View {
     const cell = Math.floor(x / 160) + "_" + Math.floor(z / 160);
     if (cell !== this.lastCell) {
       this.lastCell = cell;
-      world.update(car).catch((e) => {
+      world.update(car, true).catch((e) => {
         this.lastCell = "";
         console.warn(e);
       });

@@ -1,5 +1,25 @@
 # Validación de JustDrive
 
+## Carga de sectores al circular por Hoya
+
+En la [versión 1650e47](https://github.com/Ale-Newport/JustDrive/actions/runs/51136908287) se verificaron los siete archivos principales de Pages comparándolos byte a byte con la compilación local. El tema 25 se completó desde Pages con demostración y mando simulado. El informe de 305 m mostró 77,6 s desde la salida, márgenes de 1,72 y 0,78 m, esperas de 15,8 y 9,6 s, sin faltas ni calados. Tras recargar, el informe se conservó y la repetición detectó el exceso de velocidad. En Chrome local se repitieron con éxito las pruebas de aparcamiento en línea, paso de peatones, embrague, cambio y viento. El aparcamiento registró 7,1 m marcha atrás sin contactos. En el ejercicio de viento la desviación máxima respecto al centro fue de 3 cm.
+
+En esa revisión se detectó una pausa al circular unos siete metros desde la salida inicial de Hoya. En ese punto se cruza el límite local z = 11.360 m. En calidad alta se reemplazan cinco de los 25 sectores de 160 m de lado. La [cola de construcción](../apps/web/sector-queue.ts) reparte la preparación de las nuevas mallas entre fotogramas, con prioridad para las más cercanas. El sector en el que circula el vehículo mantiene su geometría y sus colisiones. Se conserva la carga completa al abrir la escena y al saltar a una zona sin cargar.
+
+* Con el servidor de desarrollo en el puerto 5173, `node tools/streaming.mjs` comprobó en Chrome el salto de 6 a 9 sectores en baja y media y de 20 a 25 en alta, de uno en uno. También se ensayaron la inversión del recorrido con trabajo pendiente, las listas de colisiones, troncos y farolas, y el cierre con tres o cinco sectores en espera. Tras el cambio pasaron 316 pruebas de Node, cuatro de Python y la compilación TypeScript y Vite.
+* La opción `node tools/benchmark-desktop.mjs --moving` reproduce la salida en Electron en el M2 Max, a 1920 × 1080, desde cabina, con tráfico alto, lluvia de 3 mm y ritmo solar 60×. Se acelera con el teclado, se suelta el pedal al aproximarse al límite de sector y se vuelve a acelerar si la velocidad baja de 18 km/h en las muestras siguientes. Se frena en la octava ventana. Cada ventana dura al menos 1,7 s. Los seis recorridos acabaron detenidos tras 70–80 m según el indicador.
+* En las dos primeras parejas se utilizó el guion exploratorio. En la última se repitió la prueba con la opción integrada. La tabla da el mayor intervalo entre llamadas de animación en la segunda ventana, cuando el vehículo cruza el límite. Las dos columnas de tiempos corresponden al primer y segundo arranque de un mismo perfil temporal.
+
+| Construcción | Perfil nuevo | Reapertura | Intervalos mayores de 50 ms en las 16 ventanas |
+|---|---:|---:|---:|
+| Agrupada | 107,9 ms | 99,6 ms | 2 de 1.753 |
+| Repartida | 41,8 ms | 50,0 ms | 0 de 1.749 |
+| Repartida, repetición | 41,6 ms | 48,3 ms | 0 de 1.747 |
+
+En la última pareja, entre el clic y el comienzo de la preparación del entorno transcurrieron 572 y 625 ms. La fase de iluminación comenzó a los 1.587 y 1.620 ms. La pantalla de carga desapareció a los 2.963 y 2.870 ms. Son marcas de cambios del texto de progreso. Las cachés del sistema pueden seguir calientes entre perfiles. No se repitió en esta serie la espera de 15 s medida anteriormente. Faltan rutas largas, accesos diagonales, datos de GPU y otros equipos.
+
+![Cabina al finalizar la prueba de lluvia en Hoya a 1080p](media/hoya-cabina-lluvia.jpg)
+
 ## Hoya y Fondos con dos hileras
 
 El 22 de diciembre de 2026 pasaron 314 pruebas de Node, cuatro de Python, TypeScript y Vite con `npm test`, `.venv/bin/python -m unittest discover geo` y `npm run build`. Vite advierte del tamaño del módulo de vehículos, 603,96 kB antes de comprimir. Ambos generadores de [geometría de Hoya](ingenieria.md#banda-del-parque-contacto-lateral-y-flota) reprodujeron los JSON con el mismo SHA-256. Se comprobaron también Ruff, Prettier y las imágenes de las dos calles en Chrome.

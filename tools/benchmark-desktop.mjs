@@ -11,6 +11,7 @@ mkdirSync(".cache", { recursive: true });
 const profile = mkdtempSync(resolve(".cache/desktop-benchmark-"));
 console.log(process.platform, process.arch, cpus()[0]?.model);
 const issues = [];
+const moving = process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -65,6 +66,29 @@ for (const launch of ["new", "reuse"]) {
     assert.match(await page.innerText("#hour"), /17:38/);
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
+    await page.evaluate(() => {
+      const stats = { stages: [] };
+      window.sessionStages = stats;
+      document.getElementById("go").addEventListener(
+        "click",
+        () => {
+          stats.click = performance.now();
+          let previous = "";
+          const observer = new MutationObserver(() => {
+            const msg = document.querySelector("#entry small")?.textContent;
+            if ((!previous && !msg) || msg === previous) return;
+            stats.stages.push([
+              msg || "fin",
+              Math.round(performance.now() - stats.click),
+            ]);
+            previous = msg;
+            if (!msg) observer.disconnect();
+          });
+          observer.observe(document.body, { subtree: true, childList: true });
+        },
+        { capture: true, once: true },
+      );
+    });
     const start = performance.now();
     await page.click("#go");
     await page.waitForSelector("#streetNow:not(:empty)");
@@ -87,14 +111,34 @@ for (const launch of ["new", "reuse"]) {
         workingSetKiB: await memory(),
       }),
     );
-    for (let sample = 0; sample < 5; sample++) {
+    console.log(
+      JSON.stringify(await page.evaluate(() => window.sessionStages)),
+    );
+    if (moving) {
+      await page.keyboard.up("s");
+      await page.keyboard.down("w");
+    }
+    let reached = 0;
+    for (let sample = 0; sample < (moving ? 8 : 5); sample++) {
+      const speed = Number(await page.textContent("#speed"));
+      if (moving) {
+        if (sample === 1) await page.keyboard.up("w");
+        if (sample > 1 && sample < 7) {
+          if (speed < 18) await page.keyboard.down("w");
+          else await page.keyboard.up("w");
+        }
+        if (sample === 7) {
+          await page.keyboard.up("w");
+          await page.keyboard.down("s");
+        }
+      }
       const result = await page.evaluate(
-        () =>
+        (duration) =>
           new Promise((r) => {
             const frames = [];
             const tick = (t) => {
               frames.push(t);
-              if (t - frames[0] < 8500) {
+              if (t - frames[0] < duration) {
                 requestAnimationFrame(tick);
                 return;
               }
@@ -116,18 +160,34 @@ for (const launch of ["new", "reuse"]) {
             };
             requestAnimationFrame(tick);
           }),
+        moving ? 1700 : 8500,
       );
       assert.ok(result.intervals > 1);
       assert.match(await page.innerText("#cycle"), /Conductor/);
-      assert.equal(Number(await page.innerText("#speed")), 0);
+      const kmh = Number(await page.textContent("#speed"));
+      reached = Math.max(reached, kmh);
+      if (!moving) assert.equal(kmh, 0);
       console.log(
         JSON.stringify({
           launch,
           sample,
           ...result,
+          startSpeed: speed,
+          kmh,
+          location: await page.textContent("#streetNow"),
+          trip: await page.textContent("#modeNow"),
+          status: await page.textContent("#warning"),
           workingSetKiB: await memory(),
         }),
       );
+    }
+    if (moving) {
+      assert.ok(reached > 10);
+      await page.waitForTimeout(1000);
+      await page.screenshot({
+        path: ".cache/benchmark-moving-" + launch + ".jpg",
+        quality: 94,
+      });
     }
     await page.keyboard.up("s");
     await page.keyboard.press("Escape");

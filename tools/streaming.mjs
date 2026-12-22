@@ -1,0 +1,164 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+// Test the real sector builder and data cache while tracking when groups
+// become available. Time intervals here are not a GPU benchmark.
+const browser = await chromium.launch({
+  channel: "chrome",
+  headless: true,
+  args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
+const issues = [];
+try {
+  const page = await browser.newPage();
+  page.on("pageerror", (e) => issues.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") issues.push(m.text().slice(0, 200));
+  });
+  if (process.argv[2]) await drive(page, process.argv[2], process.argv[3]);
+  else await sectors(page);
+  assert.deepEqual(issues, []);
+} finally {
+  console.log(issues);
+  await browser.close();
+}
+async function sectors(page) {
+  const url = "http://127.0.0.1:5173/";
+  await page.route(url, (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<link rel="icon" href="data:,"><body></body>',
+    }),
+  );
+  await page.goto(url);
+  const data = await page.evaluate(async () => {
+    const { load } = await import("/core/network.ts");
+    const { World } = await import("/apps/web/world.ts");
+    const net = await load();
+    await net.loadSurface();
+    const out = [];
+    const next = () => new Promise((r) => requestAnimationFrame(r));
+    const a = net.point(20021, 0.23, true);
+    const b = net.point(20021, 0.31, true);
+    const key = (p) => Math.floor(p.x / 160) + "_" + Math.floor(p.z / 160);
+    if (key(a) !== "286_70" || key(b) !== "286_71")
+      throw Error("La salida ya no cruza el límite estudiado");
+    for (const quality of [0, 1, 2]) {
+      const world = new World(net, quality, true);
+      const radius = quality === 2 ? 2 : 1,
+        span = 2 * radius + 1;
+      const check = (p) => {
+        const ids = new Set();
+        for (let x = -radius; x <= radius; x++)
+          for (let z = -radius; z <= radius; z++)
+            ids.add(
+              Math.floor(p.x / 160) + x + "_" + (Math.floor(p.z / 160) + z),
+            );
+        if (world.sectors.size !== ids.size || world.pending.size)
+          throw Error("Carga parcial");
+        for (const id of ids) {
+          if (
+            world.sectors.get(id)?.parent !== world.root ||
+            !world.footprints.has(id)
+          )
+            throw Error("Falta malla o colisión " + id);
+        }
+        for (const m of [world.footprints, world.trunks, world.lamps])
+          for (const k of m.keys())
+            if (/^\d+_\d+$/.test(k) && !ids.has(k))
+              throw Error("Sector obsoleto " + k);
+      };
+      await world.update(a);
+      check(a);
+      const current = world.sectors.get(key(b));
+      const wait = world.update(b, true);
+      const counts = [];
+      for (let i = 0; i < 80; i++) {
+        await next();
+        if (world.sectors.get(key(b)) !== current)
+          throw Error("Se sustituyó la celda activa");
+        if (world.pending.size || counts.length)
+          counts.push(world.sectors.size);
+        if (counts.length && !world.pending.size) break;
+      }
+      await wait;
+      check(b);
+      if (
+        !counts.length ||
+        counts[0] !== span * (span - 1) ||
+        counts.at(-1) !== span * span ||
+        counts.some((n, i) => i > 0 && n - counts[i - 1] > 1)
+      )
+        throw Error("Cadencia " + counts.join());
+      const turn = world.update(a, true);
+      await next();
+      await Promise.all([turn, world.update(b, true)]);
+      check(b);
+      const returning = world.update(a, true);
+      await next();
+      const pending = world.pending.size;
+      world.destroy();
+      await returning;
+      if (world.pending.size || !pending)
+        throw Error("Cierre con trabajos pendientes");
+      out.push({ quality, counts, pending });
+    }
+    return out;
+  });
+  console.log(data);
+  assert.equal(data.length, 3);
+}
+// In the published build use only the displayed controls. From the
+// default start the next 160 m sector begins after about seven metres.
+async function drive(page, url, module) {
+  page.setDefaultTimeout(120000);
+  const click = (k) =>
+    page
+      .locator('[data-go="' + k + '"]:visible')
+      .first()
+      .click();
+  await page.goto(url);
+  await page.waitForSelector("#go:enabled");
+  if (module)
+    assert.equal(
+      await page.locator('script[src*="' + module + '"]').count(),
+      1,
+    );
+  await click("settings");
+  await page.locator('[data-key="quality"]').selectOption("2");
+  await page.keyboard.press("Escape");
+  await click("weather");
+  await click("water");
+  await click("waterSet:3");
+  await click("traffic");
+  await click("trafficSet:3");
+  await page.click("#go");
+  await page.waitForSelector("#streetNow:not(:empty)");
+  await page.waitForSelector("#entry", { state: "detached" });
+  assert.match(await page.innerText("#streetNow"), /Hoya del Enamorado/);
+  if (!(await page.innerText("#cycle")).includes("Conductor"))
+    await page.keyboard.press("c");
+  await page.keyboard.down("w");
+  await page.waitForFunction(
+    () => Number(document.querySelector("#speed").textContent) > 21,
+  );
+  await page.keyboard.up("w");
+  await page.waitForFunction(() =>
+    /0[.,]0[3-9] km/.test(document.querySelector("#modeNow").textContent),
+  );
+  await page.keyboard.down("s");
+  await page.waitForFunction(
+    () => Number(document.querySelector("#speed").textContent) === 0,
+  );
+  assert.match(await page.innerText("#cycle"), /Conductor/);
+  console.log(
+    await page.innerText("#streetNow"),
+    await page.innerText("#modeNow"),
+  );
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("s");
+  await page.click("#finish");
+  await page.waitForSelector("dialog[open]");
+  const report = await page.innerText("dialog");
+  console.log(report.slice(0, 480));
+  assert.match(report, /Hoya del Enamorado/);
+}

@@ -24,6 +24,7 @@ import {
   parkEnd,
   approachEnd,
 } from "../../core/home.ts";
+import { SectorQueue } from "./sector-queue.ts";
 import { buildPlot, plotShader } from "./hoya-plot.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
@@ -1054,7 +1055,8 @@ export class World {
   }
   private sky?: Skylight;
   private generation = 0;
-  async update(p: Point) {
+  private readonly queue = new SectorQueue();
+  async update(p: Point, travelling = false) {
     const generation = ++this.generation;
     await Promise.all([this.net.prepareTerrain(p), this.sky?.prepare(p)]);
     if (this.closed || generation !== this.generation) return;
@@ -1064,6 +1066,13 @@ export class World {
       keys = new Set<string>(),
       jobs: Promise<void>[] = [];
     this.needed = keys;
+    // Build the whole window for a cold start or teleport. At a normal
+    // crossing the active cell and its colliders are already present.
+    this.queue.focus(
+      x,
+      z,
+      travelling && this.sectors.has(x + "_" + z) ? radius : 0,
+    );
     for (let a = x - radius; a <= x + radius; a++)
       for (let d = z - radius; d <= z + radius; d++) {
         const k = a + "_" + d;
@@ -1074,6 +1083,7 @@ export class World {
             k,
             this.make(a, d)
               .then((g) => {
+                if (!g) return;
                 if (this.closed || !this.needed.has(k)) {
                   dispose(g);
                   this.footprints.delete(k);
@@ -1289,6 +1299,13 @@ export class World {
         if (!net.meta.files[file]) continue;
         tiles.push(this.tile(k));
       }
+    const blocks = await Promise.all(tiles);
+    const sector = cx + "_" + cz;
+    if (this.closed || !this.needed.has(sector)) return;
+    await this.queue.wait(cx, cz);
+    // The car may have crossed back while waiting. No geometry, signals
+    // or collision data have been allocated for this sector yet.
+    if (this.closed || !this.needed.has(sector)) return;
     const sky = nearAtlas({ x: originX + 80, z: originZ + 80 }, 80)
       ? this.sky?.map
       : undefined;
@@ -1374,11 +1391,7 @@ export class World {
     this.footprints.set(cx + "_" + cz, footprints);
     const key = cx * 512 + cz;
     const additions = net.palmas?.city.additions[key] || [];
-    for (const rows of [
-      ...(await Promise.all(tiles)),
-      additions,
-      western ? hillside : [],
-    ])
+    for (const rows of [...blocks, additions, western ? hillside : []])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
           if (mallIndex(pts) >= 0 || venueId(pts) || isWest(pts)) continue;
@@ -2300,6 +2313,7 @@ export class World {
   }
   destroy() {
     this.closed = true;
+    this.queue.focus(0, 0, 0);
     this.sky?.dispose();
     this.skyline?.dispose();
     this.leaves.dispose();
