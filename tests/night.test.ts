@@ -144,9 +144,8 @@ test("Pintura de la aproximación norte y la recta del parque en los cuatro neum
 });
 
 test("Luminarias simuladas entre árboles cartografiados y luces dinámicas con presupuesto fijo", () => {
-  const models = new Batch(),
-    ground = new Batch();
-  hoyaAxis(ground, models, net, () => true);
+  const models = new Batch();
+  hoyaAxis(models, net, () => true);
   assert.equal(poleSites.length, 21);
   assert.equal(survey.heads.filter((s) => s.old && s.recent).length, 11);
   assert.equal(survey.heads.filter((s) => !s.old && !s.recent).length, 2);

@@ -9,6 +9,7 @@ import {
   central,
   sites,
   marked,
+  signalMarks,
   signalPlan,
   lightTime,
   setback,
@@ -114,11 +115,17 @@ test("Seis aproximaciones verifican líneas, marcas, dirección y material en lo
       a.patches!.map((t) => t.material),
       ["paint", "paint", "asphalt", "asphalt"],
     );
-    for (const k of s.rows)
-      for (const y of s.dots) {
-        assert.ok(marked(s, at(k, y, s)));
-        assert.equal(marked(s, at(k, y + 0.36, s)), false);
+    for (const k of s.rows) {
+      const row = signalMarks(s).filter(
+        (m) => Math.abs((m.lo + m.hi) / 2 - k) < 0.32,
+      );
+      assert.ok(row.length >= s.dots.length);
+      for (const { lo, hi, left, right } of row) {
+        const u = (lo + hi) / 2;
+        assert.ok(marked(s, at(u, (left + right) / 2, s)));
+        assert.equal(marked(s, at(u, right + 0.1, s)), false);
       }
+    }
   }
   assert.deepEqual(central.rows, [-0.6, 2.9]);
   assert.equal(central.dots.length, 10);

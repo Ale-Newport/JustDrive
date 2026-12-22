@@ -1,4 +1,5 @@
 import * as T from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { box } from "./car.ts";
 import type { V } from "./world.ts";
 
@@ -11,8 +12,9 @@ function mask(icon: Icon) {
   if (!canvas) {
     canvas = document.createElement("canvas");
     masks.set(icon, canvas);
-    canvas.width = canvas.height = 128;
+    canvas.width = canvas.height = 256;
     const c = canvas.getContext("2d")!;
+    c.scale(2, 2);
     if (icon === "bloom") {
       const gradient = c.createRadialGradient(64, 64, 0, 64, 64, 64);
       gradient.addColorStop(0, "#ffffffff");
@@ -51,16 +53,81 @@ function mask(icon: Icon) {
         c.lineWidth = 21;
         line(walk ? 63 : 64, 47, walk ? 55 : 64, 69);
       }
-      c.fillStyle = "#0006";
-      for (let j = 0; j < 128; j += 6) {
-        c.fillRect(j, 0, 1.35, 128);
-        c.fillRect(0, j, 128, 1.35);
-      }
+      // Staggered reflector wells multiply the same vehicle or pedestrian
+      // silhouette. Mipmaps integrate their light on distant approaches.
+      c.globalCompositeOperation = "multiply";
+      const falloff = c.createRadialGradient(57, 58, 14, 64, 64, 64);
+      falloff.addColorStop(0, "#fff");
+      falloff.addColorStop(0.79, "#eee");
+      falloff.addColorStop(0.94, "#bbb");
+      falloff.addColorStop(1, "#303030");
+      c.fillStyle = falloff;
+      c.fillRect(0, 0, 128, 128);
+      const grid = document.createElement("canvas");
+      grid.width = grid.height = 256;
+      const paint = grid.getContext("2d")!;
+      paint.scale(2, 2);
+      paint.fillStyle = "#616161";
+      paint.fillRect(0, 0, 128, 128);
+      for (let j = 0; j <= 22; j++)
+        for (let k = -1; k <= 20; k++) {
+          const x = 64 + (k - 9) * 6.8 + 3.4 * (j % 2),
+            y = 64 + (j - 10) * 5.89;
+          const led = paint.createRadialGradient(
+            x - 0.26,
+            y - 0.46,
+            0.12,
+            x,
+            y,
+            3.38,
+          );
+          led.addColorStop(0, "#fff");
+          led.addColorStop(0.53, "#fdfdfd");
+          led.addColorStop(0.81, "#b2b2b2");
+          led.addColorStop(1, "#606060");
+          paint.fillStyle = led;
+          paint.beginPath();
+          paint.arc(x, y, 3.39, 0, Math.PI * 2);
+          paint.fill();
+        }
+      c.drawImage(grid, 0, 0, 128, 128);
+      c.globalCompositeOperation = "source-over";
     }
   }
   const texture = new T.CanvasTexture(canvas);
   texture.anisotropy = 4;
   return texture;
+}
+// Consolidate the hardware in local coordinates before putting it on
+// the GPU. Keep the lenses and halos independent for the phase changes.
+function hardware(group: T.Group) {
+  const finishes = new Map<T.MeshStandardMaterial, T.Mesh[]>();
+  group.updateWorldMatrix(true, true);
+  const local = group.matrixWorld.clone().invert();
+  group.traverse((o) => {
+    if (
+      !(o instanceof T.Mesh) ||
+      !(o.material instanceof T.MeshStandardMaterial)
+    )
+      return;
+    if (!finishes.has(o.material)) finishes.set(o.material, []);
+    finishes.get(o.material)!.push(o);
+  });
+  for (const [mat, meshes] of finishes) {
+    const parts = meshes.map((piece) => {
+      const g = piece.geometry as T.BufferGeometry;
+      const part = g.index ? g.toNonIndexed() : g;
+      part.applyMatrix4(local.clone().multiply(piece.matrixWorld));
+      piece.removeFromParent();
+      if (part !== g) g.dispose();
+      return part;
+    });
+    const combined = new T.Mesh(mergeGeometries(parts), mat);
+    for (const part of parts) part.dispose();
+    combined.name = "signal-housing";
+    combined.castShadow = combined.receiveShadow = true;
+    group.add(combined);
+  }
 }
 const shades = [0xff2411, 0xffae0c, 0x04ff6b];
 function lamp(
@@ -98,6 +165,7 @@ function lamp(
     new T.CircleGeometry(r, 28),
     new T.MeshBasicMaterial({ map: mask(icon), toneMapped: false }),
   );
+  lens.name = icon;
   lens.position.set(0, y, 0.003);
   g.add(lens);
   const glow = new T.Mesh(
@@ -112,6 +180,7 @@ function lamp(
       toneMapped: false,
     }),
   );
+  glow.name = "halo";
   glow.position.set(0, y, 0.014);
   g.add(glow);
   let last: boolean | undefined;
@@ -169,12 +238,29 @@ export function signalHead(
     cylinder(0.21, 0.56, 0.127, 0.097, green);
     cylinder(0.56, point === left ? 2.45 : 3.26, 0.072, 0.054, green);
     cylinder(0.54, 0.58, 0.103, 0.101, steel);
+    cylinder(0.204, 0.226, 0.155, 0.14, steel);
+    cylinder(0.592, 0.616, 0.086, 0.084, body);
+    box(pole, body, 0, 0.378, 0.111, 0.081, 0.176, 0.021);
+    for (const side of [-1, 1])
+      for (const dir of [-1, 1]) {
+        box(pole, steel, 0.091 * side, 0.225, 0.091 * dir, 0.026, 0.031, 0.026);
+      }
     if (point !== left) {
+      for (const h of [2.54, 3.22]) {
+        cylinder(h - 0.043, h + 0.043, 0.083, 0.081, body);
+        box(pole, steel, 0, h, 0.089, 0.092, 0.058, 0.15);
+      }
       const g = new T.Group();
       pole.add(g);
       g.position.z = 0.347;
       box(g, body, 0, 2.95, -0.14, 0.42, 1.095, 0.27, 0.055).castShadow = true;
       box(g, hood, 0, 2.95, -0.038, 0.47, 1.16, 0.038, 0.018);
+      for (const side of [-1, 1]) {
+        for (const y of [2.41, 3.49])
+          box(g, steel, 0.195 * side, y, -0.015, 0.014, 0.014, 0.014);
+        for (const y of [2.785, 3.115])
+          box(g, body, 0.195 * side, y, -0.017, 0.041, 0.086, 0.039);
+      }
       for (let j = 0; j < 3; j++)
         vehicle.push(lamp(g, 3.28 - j * 0.33, 0.131, "disc", j, hood));
     }
@@ -187,6 +273,8 @@ export function signalHead(
         true;
       stop.push(lamp(g, 2.25, 0.106, "stop", 0, hood));
       walk.push(lamp(g, 1.98, 0.106, "walk", 2, hood));
+      for (const h of [1.13, 2.1])
+        box(g, steel, 0, h, -0.213, 0.064, 0.084, 0.093);
       box(g, amber, 0, 1.13, -0.159, 0.163, 0.264, 0.098, 0.024);
       const pad = new T.Mesh(
         new T.CylinderGeometry(0.051, 0.055, 0.032, 20),
@@ -197,6 +285,7 @@ export function signalHead(
       g.add(pad);
     }
   }
+  hardware(group);
   return {
     group,
     show(

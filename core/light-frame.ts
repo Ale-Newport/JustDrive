@@ -1,3 +1,4 @@
+import { axis as street, incoming } from "./central-walk.json";
 import data from "./signals.json";
 import type { Point, Pose } from "./network.ts";
 
@@ -5,6 +6,18 @@ export const { sites, plan } = data;
 export const [central, feloWest, feloEast, escaleritasWest, escaleritasEast] =
   sites;
 export type Site = (typeof sites)[number];
+// Project each imported road segment into the frame of the traffic light.
+export function centralAxis(u: number) {
+  if (u < street[0][0]) return street[0][1] + (u - street[0][0]) * incoming;
+  let i = 1;
+  while (i < street.length - 1 && street[i][0] < u) i++;
+  const [a, q] = street[i - 1],
+    [b, r] = street[i];
+  return q + ((u - a) * (r - q)) / (b - a);
+}
+export function centralLip(u: number, side: number) {
+  return 5.33 + side * centralAxis(u);
+}
 export function frame(p: Point, s: Pose = central) {
   const c = Math.cos(s.yaw),
     d = Math.sin(s.yaw),

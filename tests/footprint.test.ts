@@ -8,6 +8,7 @@ import {
   sites,
   slipSignal,
   signalArea,
+  barHalf,
   signalMarks,
 } from "../core/lights.ts";
 import { homeArea, homeSite } from "../core/home.ts";
@@ -76,7 +77,7 @@ test("Las barras de los semáforos reciben la huella completa, incluida la unió
       assert.ok(area > 0.3 && area <= 1);
       if (site === central) close(area, homeArea(mid, mid.yaw, 0.21));
     }
-    const p = at(site.stop - (site === slipSignal ? 0.186 : 0.2), 1, site);
+    const p = at(site.stop - barHalf(site, 1), 1, site);
     const edge = net.nearest(p, 8).edge;
     assert.equal(net.way(edge)[0], site.way);
     const spec = cars[0],

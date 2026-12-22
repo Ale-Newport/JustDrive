@@ -447,13 +447,33 @@ En cada caso se proyecta la ortofoto en EPSG 4083 a 0,20 m por píxel. Se interp
 | [Escaleritas](https://www.openstreetmap.org/node/1868115745) | Sur | 3,2 m | 2021 |
 | [Escaleritas](https://www.openstreetmap.org/node/1868115706) | Norte | 3,2 m | 2021 |
 
-En Hoya se observan dos filas a −0,6 y +2,9 m. La primera permite distinguir diez centros de marca y se ha trasladado el mismo patrón a la segunda, parcialmente oculta. La imagen de 2021 aún muestra franjas y máximos a −2,6 y +5,1 m. En las dos avenidas se eligió el par histórico por las sombras. Allí las posiciones de las filas y la separación de las marcas son aproximadas. El ancho de pintura y las dimensiones de los rebajes son estimaciones en todas las calles.
+En las dos avenidas se eligió el par histórico por las sombras. Allí las posiciones de las filas, su separación y los anchos son aproximados. Las dimensiones de los rebajes son estimaciones en todas las calles.
 
-![Paso de Hoya bajo lluvia en dirección norte](media/hoya-semaforo-lluvia.jpg)
+### Plaza y semáforo de Hoya del Enamorado
 
-La [plaza peatonal](https://www.openstreetmap.org/way/849844178) tiene una banda de enlosado diagonal entre la acera y la verja. Se ajustó su contorno y la unión con el [camino del parque](https://www.openstreetmap.org/way/158811043). El dibujo se interpreta visualmente. El hueco en la verja, los bancos, los tres símbolos de accesibilidad y la ocupación con ocho coches son aproximaciones sin confirmación de normativa ni de horario. Se conserva libre el [acceso privado](https://www.openstreetmap.org/way/158806402) en la acera de enfrente.
+Se contrastaron las ortofotos de 2018, 2021 y máxima actualidad del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) con la [plaza 849844178](https://www.openstreetmap.org/way/849844178) y el [eje de Hoya](https://www.openstreetmap.org/way/32196776). Las distancias se expresan desde el nodo de cruce. Las posiciones positivas avanzan hacia el sur y los desplazamientos positivos hacia el parque. Los [resultados](../core/central-walk.json) contienen geometría derivada de OpenStreetMap y del Sistema Cartográfico Nacional. Se mantienen los [créditos y licencias](#datos-y-licencias). El nombre «máxima actualidad» corresponde al servicio de imágenes. No acredita la fecha de la pintura.
 
-![Vista de inspección de la plaza y el acceso al parque](media/entrada-parque.jpg)
+![Bancos, diagonales y entrada desde el extremo sur de la plaza](media/hoya-central-walk.jpg)
+
+El [análisis](../geo/central_walk.py) descarta 55 cm junto al perímetro y usa los 11.300 centros de píxel interiores en cada edición. Para cada familia de bandas claras, busca por separado la dirección y el periodo con mayor amplitud de Fourier. Agrupa el brillo en 96 intervalos de fase y estima el ancho a media prominencia. Los ángulos de la tabla son los de las normales a las bandas respecto al eje local de la calle. No se impone que las familias sean perpendiculares.
+
+| Edición | Ángulos | Separación entre centros | Ancho de las franjas claras |
+|---|---|---|---|
+| 2018 | −47,3° y +47,6° | 5,84 y 5,75 m | 1,53 y 1,54 m |
+| 2021 | −48,2° y +47,8° | 5,72 y 5,69 m | 1,51 y 1,49 m |
+| Máxima actualidad | −46,3° y +47,2° | 5,89 y 5,83 m | 1,51 y 1,52 m |
+
+![Vista vertical de la unión del enlosado con el camino](media/hoya-central-diagonal.jpg)
+
+Se usó el último ajuste. Las diferencias entre vuelos y la resolución de 20 cm limitan la precisión. La separación de las juntas pequeñas, el material, los bancos y la cancela abierta se han interpretado. La entrada sigue el [camino del parque](https://www.openstreetmap.org/way/158811043). Dentro de las dos zonas de césped [583836759](https://www.openstreetmap.org/way/583836759) y [1185166896](https://www.openstreetmap.org/way/1185166896) se contrastaron 68 ventanas de 9 × 9 muestras. En 43 de ellas más del 45 % tenía el canal verde más de tres niveles por encima del rojo y el azul en ambos mosaicos recientes. Se añadió vegetación baja en esas ventanas. Se desconocen las especies, la altura y el número de plantas.
+
+![Acceso al parque y vegetación a ambos lados de la entrada](media/hoya-central-entry.jpg)
+
+En el paso hay dos filas alrededor de −0,6 y +2,9 m. Se buscaron máximos de brillo en dos direcciones. En máxima actualidad se distinguen diez marcas en la primera fila y cinco en la segunda. Para las otras cinco se conservan los laterales de la primera y se emplea la mediana de longitud de las cinco visibles de la segunda. Los anchos aparentes de las líneas de detención son 0,49 y 0,46 m. Se mantienen los centros de la tabla a −3,1 y +5,4 m. En 2021 aún se ven franjas y máximos a −2,6 y +5,1 m. La interpolación a 5 cm sirve para localizar los máximos dentro de los píxeles originales.
+
+Entre −81 y −4 m, en el borde de estacionamiento del lado del parque, el intervalo de repetición de la pintura es de unos 2,05 m en ambas ediciones recientes. En máxima actualidad aparecen 23 máximos a menos de 38 cm de los 37 centros esperados, con longitud mediana de 94 cm. Los otros 14 se interpolan. En 2021 se obtienen 16 coincidencias con su propia serie. La posición de los pictogramas, las plazas azules, las separaciones transversales y la ocupación con ocho coches son aproximaciones sin confirmación de normativa ni de horario.
+
+En el [acceso privado 158806402](https://www.openstreetmap.org/way/158806402) se buscaron los cambios de intensidad de ambos bordes entre los 18 y 34 m hacia el este. De 17 perfiles, 15 en máxima actualidad y 16 en 2021 dieron dos bordes compatibles. Las medianas de los bordes distan 6,10 y 6,15 m respectivamente. En la escena se usa 6,10 m y se estrecha al llegar a la acera. La anchura en los retornos, los muros y los desniveles de la entrada son aproximados. El vial privado queda fuera del grafo de rutas. La superficie del [acceso de servicio 1234386218](https://www.openstreetmap.org/way/1234386218) termina al llegar a la calzada principal para evitar que tape la pintura.
 
 Frente al parque faltaba casi toda la [relación residencial 16898312](https://www.openstreetmap.org/relation/16898312). Se recortaron los volúmenes del Catastro a la envolvente OSM, conservando el ala que ya se veía. Las cuatro partes añadidas y el ala previa cubren 1.337,7 m² en planta. Las seis zonas bajas del edificio corresponden a cuatro patios interiores en cubierta y dos piezas en los extremos. Se representan el escalón del terreno y las dos plantas superiores con una cota por planta estimada en 3,1 m. Los huecos, persianas, materiales y la marquesina son interpretaciones.
 

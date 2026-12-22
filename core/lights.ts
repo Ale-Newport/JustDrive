@@ -3,6 +3,7 @@ import {
   frame,
   sites,
   central,
+  centralLip,
   feloEast,
   feloWest,
   escaleritasEast,
@@ -10,6 +11,7 @@ import {
   type Site,
 } from "./light-frame.ts";
 export * from "./light-frame.ts";
+import walk from "./central-walk.json";
 import { coverage } from "./paint-area.ts";
 import type { Mark as Stroke } from "./markings.ts";
 import type { Network, Point } from "./network.ts";
@@ -44,7 +46,30 @@ export function signalSite(net: Network, night = false) {
 export function setback(s: Site | undefined, i: number) {
   return s ? (i < 0 && s.opposite ? s.opposite : -s.stop) : 1.96;
 }
-type Mark = { lo: number; hi: number; left: number; right: number };
+export function barHalf(s: Site, dir: number) {
+  return s === central
+    ? walk.bars[dir < 0 ? 1 : 0] / 2
+    : s === slipSignal
+      ? 0.186
+      : 0.2;
+}
+// Reserve the leading paint edge when approaching a stop. Unmapped
+// controls retain their default clearance to the node.
+export function stopEdge(s: Site | undefined, dir: number) {
+  return setback(s, dir) + (s ? barHalf(s, dir) : 0);
+}
+export const crossingLimits = [
+  Math.min(...walk.dots[0].map((m) => m.lo)),
+  Math.max(...walk.dots[1].map((m) => m.hi)),
+];
+export const blueBays = [-15.19, -10.41, -5.7];
+type Mark = {
+  lo: number;
+  hi: number;
+  left: number;
+  right: number;
+  blue?: boolean;
+};
 const markings = new Map<Site, Mark[]>();
 for (const s of crossings) {
   const lines: Mark[] = [];
@@ -64,29 +89,44 @@ for (const s of crossings) {
     for (let q = -3.5; q > section.left + 0.28; q--) dots.push(q);
     for (let q = 3.5; q < section.right - 0.27; q++) dots.push(q);
   }
-  for (const u of s.rows)
-    for (const q of dots) rect(u - 0.25, u + 0.25, q - 0.25, q + 0.25);
+  if (s === central) {
+    for (const row of walk.dots)
+      for (const { lo, hi, left, right } of row) rect(lo, hi, left, right);
+  } else
+    for (const u of s.rows)
+      for (const q of dots) rect(u - 0.25, u + 0.25, q - 0.25, q + 0.25);
   rect(
-    s.stop - 0.2,
-    s.stop + 0.2,
+    s.stop - barHalf(s, 1),
+    s.stop + barHalf(s, 1),
     s.opposite ? 0 : section && track ? section.line - 2 * track.gap : -3.12,
     section?.right ?? 3.12,
   );
   if (s.opposite) {
-    rect(s.opposite - 0.2, s.opposite + 0.2, -3.12, 0);
+    rect(s.opposite - barHalf(s, -1), s.opposite + barHalf(s, -1), -3.12, 0);
     rect(-29.9, s.stop, -0.073, 0.073);
     rect(s.opposite, 25.5, -0.073, 0.073);
     for (const u of [-63.3, -56.4, -47.8, -33.2, -17.7, -3.1])
-      rect(u - 0.085, u + 0.085, 3.12, 5.3);
-    for (let u = -80; u < -4; u += 2.5) rect(u, u + 1, 3.06, 3.18);
+      rect(u - 0.085, u + 0.085, 3.12, centralLip(u, 1) - 0.034);
+    for (const { lo, hi } of walk.dashes)
+      rect(lo, hi, walk.q - 0.06, walk.q + 0.06);
+    // Blue paint and its white pictogram have one surface response.
+    for (const u of blueBays)
+      lines.push({
+        lo: u - 2.27,
+        hi: u + 2.27,
+        left: 3.34,
+        right: 5.1,
+        blue: true,
+      });
   }
   markings.set(s, lines);
 }
 export function signalMarks(s: Site) {
   return markings.get(s)!;
 }
-export function signalLines(s: Site): Stroke[] {
-  return signalMarks(s).map(({ lo, hi, left, right }) => ({
+export function signalLines(s: Site): (Stroke & { blue?: boolean })[] {
+  return signalMarks(s).map(({ lo, hi, left, right, blue }) => ({
+    blue,
     a: [lo, (left + right) / 2],
     b: [hi, (left + right) / 2],
     width: right - left,

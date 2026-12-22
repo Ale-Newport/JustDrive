@@ -29,9 +29,11 @@ export function signalPlaza(b: Batch, props: Batch, net: Network, s: Site) {
       b.quad(f(u, q, h), f(u, r, h), f(v, r, h), f(v, q, h), color);
     }
   }
-  for (const m of signalMarks(s))
-    tile(m.lo, m.hi, m.left, m.right, 0.046, 0xf2f0de);
-  if (s !== central) return;
+  if (s !== central) {
+    for (const m of signalMarks(s))
+      tile(m.lo, m.hi, m.left, m.right, 0.046, 0xf2f0de);
+    return;
+  }
   // Follow the surveyed outside edge. Subdivide on the slope, including
   // the level break at the gate. The inner edge meets the city sidewalk.
   let [a, q] = plan.boundary[1];
@@ -40,27 +42,46 @@ export function signalPlaza(b: Batch, props: Batch, net: Network, s: Site) {
       const v = Math.min(end, u + 1.1);
       const side = (d: number) => q + ((r - q) * (d - a)) / (end - a);
       for (let j = 0; j < 6; j++) {
-        const p = (d: number, k: number) =>
-          f(d, 9.52 + ((side(d) - 9.52) * k) / 6, 0.155);
-        b.quad(p(u, j), p(u, j + 1), p(v, j + 1), p(v, j), 0x889194);
+        const across = (d: number, k: number) =>
+          9.52 + ((side(d) - 9.52) * k) / 6;
+        const p = (d: number, k: number) => f(d, across(d, k), 0.155);
+        const start = b.xyz.length;
+        b.quad(p(u, j), p(v, j), p(v, j + 1), p(u, j + 1), 0x889194);
+        if (b.xyz.length === start + 18)
+          b.pavement.panel(
+            b.xyz.length,
+            -7,
+            u,
+            v,
+            across(u, j),
+            across(v, j),
+            across(u, j + 1),
+            across(v, j + 1),
+          );
       }
-      member(
-        props,
-        f(u, side(u), 0.078),
-        f(v, side(v), 0.078),
-        0.19,
-        0.175,
-        0xbeb9ac,
-      );
+      if (Math.abs((u + v) / 2 - plan.entry[0]) > 2.36)
+        member(
+          props,
+          f(u, side(u), 0.078),
+          f(v, side(v), 0.078),
+          0.19,
+          0.175,
+          0xbeb9ac,
+        );
     }
     a = end;
     q = r;
   }
   const [entry, y] = plan.entry;
   // Join the path without blocking it with the generic perimeter fence.
+  const path = (t: number, d: number, lift = 0): V =>
+    f(
+      entry + t * 0.04 + d,
+      y + t,
+      lift + 0.043 + 0.112 * Math.max(0, 1 - t * 0.26),
+    );
   for (let v = 0; v < 11; v++) {
-    const path = (t: number, d: number): V =>
-      f(entry + t * 0.04 + d, y + t, 0.043 + 0.105 * Math.max(0, 1 - t * 0.26));
+    const start = b.xyz.length;
     b.quad(
       path(v, -2.36),
       path(v, 2.36),
@@ -68,29 +89,79 @@ export function signalPlaza(b: Batch, props: Batch, net: Network, s: Site) {
       path(v + 1, -2.36),
       0xc2b39e,
     );
-  }
-  for (const sign of [-1, 1]) {
-    const u = entry + 2.52 * sign;
-    for (const h of [0.26, 1.88])
-      member(props, f(u, y - 0.31, h), f(u, y + 0.31, h), 0.68, 0.22, 0xafa696);
-    member(props, f(u, y, 0.28), f(u, y, 1.84), 0.55, 0.55, 0x79695b);
-    // Tactile studs and ribbed guidance at the foot of the sloped walk.
-    const k = sign * 5.77;
-    tile(-0.58, 2.89, k - 0.277, k + 0.277, 0.046, 0xbd6e44);
-    for (let i = 0; i < 24; i++)
-      for (let j = -1; j < 2; j++) {
-        const [x, h, z] = f(-0.5 + i * 0.143, k + j * 0.158, 0.052);
-        props.circle(x, h, z, 0.032, 0xd78b56);
-      }
-    for (let i = -2; i <= 2; i++)
+    if (b.xyz.length === start + 18)
+      b.pavement.panel(b.xyz.length, -6, -2.36, 2.36, v, v, v + 1, v + 1);
+    for (const dir of [-1, 1]) {
       member(
         props,
-        f(1.16 + i * 0.147, sign * 6.11, 0.049),
-        f(1.16 + i * 0.147, sign * 9.34, 0.116),
-        0.059,
-        0.024,
-        0xc4835c,
+        path(v, dir * 2.38),
+        path(v + 1, dir * 2.38),
+        0.145,
+        0.112,
+        0xad9d87,
       );
+    }
+  }
+  // An original, open two-leaf gate. Keep the centre of the OSM path clear.
+  for (const sign of [-1, 1]) {
+    const u = entry + 2.52 * sign;
+    const block = (
+      h: number,
+      width: number,
+      depth: number,
+      thick: number,
+      c: number,
+    ) =>
+      member(
+        props,
+        f(u, y - depth * 0.5, h),
+        f(u, y + depth * 0.5, h),
+        width,
+        thick,
+        c,
+      );
+    block(0.243, 0.72, 0.69, 0.19, 0x857867);
+    block(0.37, 0.648, 0.62, 0.067, 0xc0ad95);
+    block(1.102, 0.544, 0.53, 1.4, 0x645e52);
+    for (let i = 0; i < 8; i++) {
+      const tone = [0xa9957c, 0x928372, 0x9d8b73, 0x968675][
+        (i + (sign > 0 ? 2 : 0)) % 4
+      ];
+      block(0.486 + i * 0.175, 0.57, 0.56, 0.165, tone);
+    }
+    block(1.825, 0.61, 0.62, 0.066, 0x635846);
+    block(1.902, 0.713, 0.71, 0.097, 0xcabb9d);
+    block(1.972, 0.584, 0.592, 0.048, 0xe2d6c1);
+    const iron = 0x30483e;
+    const leaf = (t: number, h: number) =>
+      path(0.33 + t, sign * (2.27 + 0.143 * t), h);
+    for (const h of [0.23, 0.49, 1.41, 1.58]) {
+      member(props, leaf(0, h), leaf(2.26, h), 0.075, 0.068, iron);
+    }
+    for (let k = 0; k <= 16; k++) {
+      const w = k === 0 || k === 16 ? 0.066 : 0.029;
+      member(props, leaf(0.141 * k, 0.195), leaf(0.141 * k, 1.65), w, w, iron);
+    }
+    for (const h of [0.39, 1.41]) {
+      member(
+        props,
+        f(u, y + 0.245, h + 0.12),
+        leaf(0, h),
+        0.087,
+        0.064,
+        0x1c2a22,
+      );
+      member(
+        props,
+        leaf(0, h - 0.09),
+        leaf(0, h + 0.09),
+        0.097,
+        0.097,
+        0x5d6352,
+      );
+    }
+    member(props, leaf(0.04, 0.51), leaf(2.22, 1.4), 0.042, 0.037, iron);
+    member(props, leaf(2.26, 0.79), leaf(2.26, 1.09), 0.115, 0.13, 0x242f2b);
   }
   // Bench slats, armrests and narrow drainage joint.
   for (const u of [-58, -50, -33, -25]) {
@@ -147,35 +218,6 @@ export function signalPlaza(b: Batch, props: Batch, net: Network, s: Site) {
       0.225,
       0xbdb9ad,
     );
-  }
-  // Approximate blue bay symbols. Keep the end nearest the crossing empty.
-  for (const u of [-15.19, -10.41, -5.7]) {
-    tile(u - 2.27, u + 2.27, 3.34, 5.1, 0.029, 0x407da2);
-    const mark = (x: number, y: number, X: number, Y: number) =>
-      member(
-        b,
-        f(u + x, 4.23 + y, 0.054),
-        f(u + X, 4.23 + Y, 0.054),
-        0.078,
-        0.009,
-        0xf2ebdc,
-      );
-    for (let j = 0; j < 17; j++) {
-      const a = 0.27 + j * 0.284,
-        k = a + 0.284;
-      mark(
-        -0.17 + 0.357 * Math.cos(a),
-        -0.13 + 0.357 * Math.sin(a),
-        -0.17 + 0.357 * Math.cos(k),
-        -0.13 + 0.357 * Math.sin(k),
-      );
-    }
-    const [x, h, z] = f(u + 0.53, 4.09, 0.055);
-    b.circle(x, h, z, 0.106, 0xf2ebdc);
-    mark(0.36, -0.14, -0.09, -0.05);
-    mark(-0.09, -0.05, -0.09, 0.32);
-    mark(-0.09, 0.32, -0.41, 0.49);
-    mark(0.12, -0.08, 0.12, 0.25);
   }
 }
 

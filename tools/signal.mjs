@@ -74,7 +74,10 @@ try {
       .locator('[data-go="' + k + '"]:visible')
       .first()
       .click();
-  await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
+  await page.goto(
+    process.argv.slice(2).find((arg) => !arg.startsWith("--")) ||
+      "http://127.0.0.1:5173/",
+  );
   await page.waitForSelector("#go:enabled");
   const photo = (name) =>
     page.screenshot({

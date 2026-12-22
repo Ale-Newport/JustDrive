@@ -4,7 +4,8 @@ import {
   at,
   lightTime,
   progress,
-  setback,
+  stopEdge,
+  crossingLimits,
   type Site,
 } from "./lights.ts";
 import { bodyCenter } from "./contact.ts";
@@ -37,7 +38,7 @@ export function lightPosition(c: Vehicle, site: Site = central, dir = 1) {
     ...p,
     heading,
     span,
-    gap: -setback(site, dir) - 0.2 - p.u * Math.sign(dir) - half,
+    gap: -stopEdge(site, dir) - p.u * Math.sign(dir) - half,
     rear: p.u - half,
   };
 }
@@ -166,8 +167,8 @@ export class SignalLesson {
     } else if (
       a.passed &&
       (this.dir === 1
-        ? p.rear > central.rows[1] + 0.3
-        : 2 * p.u - p.rear < central.rows[0] - 0.3)
+        ? p.rear > crossingLimits[1]
+        : 2 * p.u - p.rear < crossingLimits[0])
     )
       a.done = true;
   }

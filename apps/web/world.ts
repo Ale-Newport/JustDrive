@@ -18,6 +18,7 @@ import { buildFarinos, farinosLights, farinosMaterial } from "./farinos.ts";
 import {
   eastLip,
   parkAccess,
+  signalAccess,
   driveHalfWidth,
   northCentre,
   homeLength,
@@ -39,6 +40,7 @@ import { buildHarald, flickShader } from "./harald.ts";
 import { buildUpperRoad, upperParking } from "./alferez-sur.ts";
 import { upperResidence, upperFinish } from "./hoya-alta.ts";
 import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
+import { privateFrontage } from "./hoya-private.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
@@ -126,6 +128,7 @@ import parkStripe from "../../core/hoya-crossing.json";
 import { bindHomePanel } from "./home-mask.ts";
 import {
   sidewalk,
+  signalWalk,
   frontage,
   hoyaBlock,
   parkApron,
@@ -452,17 +455,6 @@ export class Batch {
          float cut=1.-smoothstep(.006,.026+fwidth(repairs.x),abs(max(repairs.x,repairs.y)-.41));
          diffuseColor.rgb*=1.-cut*.22*step(.79,hash2(floor((street+vec2(.34,1.3))*vec2(.39,.101))));
        }
-     }
-     if(distance(vColor.rgb,vec3(.2462,.28315,.2961))<.002 && abs(street.y+74.)<45.){
-       vec2 p=street.yx+vec2(74.2,-4.8);
-       vec2 uv=vec2(p.x+p.y,p.x-p.y)/10.75;
-       vec2 joints=abs(fract(uv*16.+.5)-.5);
-       vec2 stripe=abs(fract(uv+.5)-.5);
-       float dist=min(stripe.x,stripe.y);
-       float light=1.-smoothstep(.102,.115+min(.08,fwidth(dist)),dist);
-       float edge=smoothstep(.0,.034+fwidth(joints.x),min(joints.x,joints.y));
-       float noise=hash2(floor(uv*16.+.5));
-       diffuseColor.rgb=mix(vec3(.166,.174,.177),vec3(.588,.606,.606),light)*(.86+.12*grain+.13*noise)*(.83+.17*edge);
      }
      ${boulevardMaterial}
      ${avenueShader}
@@ -1489,8 +1481,10 @@ export class World {
       this.sway,
     );
     schoolArea(group, b, props, net, inside);
-    if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495)
-      hoyaAxis(b, props, net, inside);
+    if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495) {
+      hoyaAxis(props, net, inside);
+      privateFrontage(b, net, inside, this.wet ? 0x343b40 : asphalt);
+    }
     if (houses.xyz.length) {
       const mesh = houses.mesh(
         undefined,
@@ -1749,8 +1743,9 @@ export class World {
         crossing = byPark;
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
       const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
-      if (r[0] === parkAccess && this.bay) {
-        if (inside(a.x, a.z)) parkApron(b, net, f, w / 2, roadColor);
+      if ((r[0] === parkAccess || r[0] === signalAccess) && this.bay) {
+        if (inside(a.x, a.z))
+          parkApron(b, net, f, w / 2, roadColor, r[0] === signalAccess);
         continue;
       }
       const raised = net.devices.edges.get(i);
@@ -1859,7 +1854,7 @@ export class World {
         }
         // Cover the outer stop bars on both adjoining segments as well.
         homeSurface =
-          hoya && !!this.bay && midPoint.z >= 11288 && midPoint.z <= 11517;
+          hoya && !!this.bay && midPoint.z >= 11116 && midPoint.z <= 11517;
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
@@ -1868,6 +1863,7 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
           if (
             j &&
+            !homeSurface &&
             !(hoya ? coversAxis(uSurvey) : Math.abs(uSurvey) < 6) &&
             surface < 4 &&
             !inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }, 43) &&
@@ -1892,6 +1888,7 @@ export class World {
           if (extra) {
             panel(d, end, (sign * w) / 2, q, 0, roadColor);
             if (
+              !homeSurface &&
               (sign < 0 || boulevard) &&
               !raised?.some(
                 (dev) =>
@@ -1970,7 +1967,8 @@ export class World {
           } else if (frontageWalk) {
             const driveway = (z: number) =>
               sign < 0 &&
-              (Math.abs(z - 11226.7) < 0.2 ||
+              (Math.abs(z - 11073.5) < 0.2 ||
+                Math.abs(z - 11226.7) < 0.2 ||
                 Math.abs(z - 11299.4) < 0.2 ||
                 Math.abs(z - 11514) < 0.2);
             const cutStart = driveway(a.z),
@@ -1978,15 +1976,16 @@ export class World {
             const from = cutStart ? Math.max(d, driveHalfWidth) : d;
             const to = cutEnd ? Math.min(end, l - driveHalfWidth) : end;
             const { fromU: lo, toU: hi } = parkStripe;
-            const approach = survey === central;
-            const baseU = uSurvey - mid;
-            const low = approach ? -1.3 - baseU : lo,
-              high = approach ? 3.6 - baseU : hi;
-            const ramp = (x: number) =>
-              (crossing || approach) && x >= low && x <= high;
+            if (survey === central && Math.abs(uSurvey) < 6.5) {
+              signalWalk(b, f, from, to, q, uSurvey - mid);
+              continue;
+            }
+            const low = lo,
+              high = hi;
+            const ramp = (x: number) => crossing && x >= low && x <= high;
             const cuts = [
               from,
-              ...(crossing || approach
+              ...(crossing
                 ? [low - 1, low, high, high + 1].filter(
                     (x) => x > from && x < to,
                   )
@@ -2006,7 +2005,7 @@ export class World {
                   ramp(x) || (cutStart && x === driveHalfWidth),
                   ramp(z) || (cutEnd && z === l - driveHalfWidth),
                   4.85,
-                  crossing,
+                  crossing || homeSurface,
                 );
             }
           } else if (

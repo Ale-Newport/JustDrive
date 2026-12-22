@@ -108,7 +108,9 @@ En **Semáforo · Avenida Pintor Felo Monzón** puedes [conducir junto a la lín
 
 En **Academia → 12. Semáforos** puedes [practicar la parada en Hoya del Enamorado](docs/uso.md#semáforos-en-hoya-del-enamorado). Mira cómo se detiene el vehículo de frente y espera a que el peatón termine de cruzar. El informe guarda cuánto tiempo estuviste parado en rojo y a qué distancia quedó el paragolpes de la línea.
 
-![Espera en rojo frente al parque Juan Pablo II en Hoya del Enamorado](docs/media/semaforo.jpg)
+En **Punto de partida → Semáforo · Hoya del Enamorado**, mira a la derecha para ver la [entrada del parque y las diagonales de la plaza](docs/palmas.md#plaza-y-semáforo-de-hoya-del-enamorado). Con lluvia se ven los reflejos sobre las plazas azules y las dos filas del paso. El simulador calcula cuánto apoya cada rueda sobre la pintura al frenar.
+
+![Aproximación al semáforo de Hoya del Enamorado bajo la lluvia](docs/media/hoya-central-rain-approach.jpg)
 
 En [Fondos del Segura](docs/palmas.md#fondos-del-segura) la calzada deja espacio para aparcar en espiga junto al estadio y en línea frente a las viviendas. La disposición procede de imágenes históricas y puede diferir de la actual.
 

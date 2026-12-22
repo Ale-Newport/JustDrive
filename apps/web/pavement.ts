@@ -1,5 +1,12 @@
+import { paving, axis as street } from "../../core/central-walk.json";
 import * as T from "three";
-import { homeLength, parkEnd, eastLip, westLip } from "../../core/home.ts";
+import {
+  asLocal,
+  homeLength,
+  parkEnd,
+  eastLip,
+  westLip,
+} from "../../core/home.ts";
 import { upperCrossings, upperPoint } from "../../core/alferez-sur.ts";
 import type { Material } from "../../core/surface.ts";
 
@@ -25,7 +32,7 @@ export class Pavement {
   // on a curved strip. Use the same two triangles as Batch.quad.
   panel(
     end: number,
-    id: -1 | -2 | -3 | -4 | -6,
+    id: -1 | -2 | -3 | -4 | -6 | -7 | -8,
     u: number,
     U: number,
     q: number,
@@ -86,9 +93,60 @@ const crossings = upperCrossings
   })
   .join("\n");
 
+// Local (station, offset) coordinates preserve the independently fitted
+// pitch, phase and skew of both runs of pale stone across sector seams.
+const pair = (key: number) =>
+  "vec2(" + paving.map((row) => row[key].toFixed(6)).join(",") + ")";
+const curve = street.map(asLocal);
+const shoulder = curve
+  .slice(1)
+  .map(([v, r], i) => {
+    const [u, q] = curve[i];
+    return `+(${(r - q).toFixed(6)})*clamp((uv.x-(${u.toFixed(5)}))/${(v - u).toFixed(5)},0.,1.)`;
+  })
+  .join("");
 // Conventional materials use a constant axis. Curved panels use local UVs.
 export const pavementShader = `
- if(gcPaving.x < -5.5){
+ if(gcPaving.x < -7.5){
+   vec2 local=gcPaving.yz-vec2(.75,1.09);
+   float t=local.x*10.;
+   float x=fract(t)-.5;
+   float relief=(1.-smoothstep(.115,.236,abs(x)))*(.61+1.6*x);
+   vec2 joint=abs(fract(local*2.5+.5)-.5);
+   float seam=1.-smoothstep(.004,.027,min(joint.x,joint.y));
+   float nearGC=1.-smoothstep(.16,1.18,fwidth(t));
+   diffuseColor.rgb*=.78+.22*gcNoise(local*4.)+.13*grain+nearGC*(relief-.28*seam);
+   #ifdef WET_STREET
+     diffuseColor.rgb*=.67;
+   #endif
+ }else if(gcPaving.x < -6.5){
+   vec2 local=gcPaving.yz;
+   vec2 pitch=${pair(2)};
+   vec2 metres=local.x*${pair(0)}+local.y*${pair(1)};
+   vec2 uv=metres/pitch-${pair(3)};
+   vec2 dist=abs(fract(uv+.5)-.5)*pitch;
+   vec2 aa=clamp(fwidth(metres)*.61,vec2(.005),vec2(.74));
+   vec2 halfStripe=.5*${pair(4)};
+   vec2 ink=vec2(1.)-smoothstep(halfStripe-aa,halfStripe+aa,dist);
+   float pale=max(ink.x,ink.y);
+   vec2 p=uv*16.;
+   vec2 joint=abs(fract(p+.5)-.5);
+   float fade=1.-smoothstep(.09,.63,length(fwidth(p)));
+   float seam=1.-smoothstep(.002,.026,min(joint.x,joint.y));
+   float rock=hash2(floor(p));
+   float speck=gcNoise(local*1.83)*.31+grain*.39+.30*gcNoise(local*.38);
+   float soil=smoothstep(.57,.82,speck);
+   vec3 slab=mix(vec3(.137,.152,.162),vec3(.562,.57,.542),pale);
+   slab*=.73+.54*speck+.18*fade*(rock-.5)-.41*fade*seam;
+   // Weather along the short gate return and the line of the perimeter.
+   float outer=smoothstep(16.1,19.7,local.y);
+   float post=length(vec2(abs(local.x+41.8)-2.52,local.y-19.63));
+   slab*=.64+.36*smoothstep(.24,.91,post);
+   diffuseColor.rgb=mix(slab,vec3(.14,.098,.053),soil*(.22+.35*outer));
+   #ifdef WET_STREET
+     diffuseColor.rgb*=.49+.32*speck;
+   #endif
+ }else if(gcPaving.x < -5.5){
    vec2 uv=gcPaving.yz;
    float fade=gcNoise(uv*vec2(.33,1.3))*.45+gcNoise(uv*3.1)*.32+.23*grain;
    float edge=1.-smoothstep(.0,2.1,abs(uv.x));
@@ -107,6 +165,7 @@ export const pavementShader = `
    vec3 tint=vec3(.785,.763,.672)*(.72+.26*mottling+.15*grain);
    float sideEnd=uv.y<0.?${homeLength.toFixed(3)}:${parkEnd.toFixed(3)};
    float lip=mix(5.33,uv.y<0.?${eastLip(60).toFixed(3)}:${westLip(60).toFixed(3)},smoothstep(0.,9.,min(uv.x,sideEnd-uv.x)));
+   if(uv.x<0.)lip+=sign(uv.y)*(${curve[0][1].toFixed(6)}${shoulder});
    float inset=lip-abs(uv.y);
    float edge=1.-smoothstep(.21,.24+fwidth(uv.y),inset);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.156,.142,.118)*(.52+.92*chips),edge*.66);
@@ -114,9 +173,18 @@ export const pavementShader = `
      tint*=.66;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.044,.064,.089),smoothstep(.45,.79,mottling)*(.27+.4*edge));
    #endif
+   // Only the three accessible bays share the drainage channel here.
+   bool accessible=uv.y>2.65 && uv.x>-51. && uv.x< -34.;
+   if(accessible && mask.g>.001){
+     vec3 blue=vec3(.039,.185,.326)*(.81+.22*mottling+.15*grain);
+     #ifdef WET_STREET
+       blue*=.64;
+     #endif
+     diffuseColor.rgb=mix(diffuseColor.rgb,blue,mask.g*(1.-.64*scuff));
+   }
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,mask.r*(1.-.78*scuff));
    float widthAA=fwidth(uv.x)*12.5;
-   if(mask.g>.001){
+   if(!accessible && mask.g>.001){
      float rib=abs(fract(uv.x*12.5)-.5);
      float iron=smoothstep(.24-.37*widthAA,.31+.37*widthAA,rib);
      iron=mix(iron,.45,smoothstep(.25,1.1,widthAA));

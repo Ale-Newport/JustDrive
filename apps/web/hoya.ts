@@ -1,7 +1,12 @@
 import * as T from "three";
-import { at, frame } from "../../core/light-frame.ts";
+import { at, frame, centralAxis } from "../../core/light-frame.ts";
 import survey from "../../core/homes.json";
 import {
+  signalEntries,
+  signalEnd,
+  signalLevel,
+  signalLow,
+  signalHigh,
   lowLip,
   homeSite,
   eastLip,
@@ -22,15 +27,27 @@ export function parkApron(
   f: Frame,
   half: number,
   color: number,
+  signal = false,
 ) {
   const before = 3 * Math.floor(homeLength / 3);
   const lip =
     5.33 + ((eastLip(before) - 5.33) * driveHalfWidth) / (homeLength - before);
   const pt = (u: number, q: number): V => {
-    const { x, z } = at(u, q, homeSite);
+    // The eastern link at the signal has a bend at the centre of its
+    // opening. Keep both mouth corners exactly on the relative segments.
+    const delta = u - homeLength,
+      station = signalEntries[1];
+    const enter = at(station, centralAxis(station));
+    const probe = delta < 0 ? 0 : signalEnd;
+    const bearing = Math.atan(
+      (centralAxis(probe) - centralAxis(station)) / (probe - station),
+    );
+    const { x, z } = signal
+      ? at(delta, q, { ...enter, yaw: enter.yaw + bearing })
+      : at(u, q, homeSite);
     return [x, net.height(x, z), z];
   };
-  const n = pt(homeLength - driveHalfWidth, -lip),
+  const n = pt(homeLength - driveHalfWidth, signal ? -5.33 : -lip),
     s = pt(homeLength + driveHalfWidth, -5.33);
   const middle = pt(homeLength, -5.33);
   const a = f(0, half, 0),
@@ -50,6 +67,86 @@ export function parkApron(
       outside,
       lift(outside, lowLip),
       lift(corner, lowLip),
+      0x897d6d,
+    );
+  }
+}
+
+// Tactile tiles and guidance ribs belong to the sloping walk itself.
+// Cut at every break in the profile, even on the short segment at the node.
+export function signalWalk(
+  b: Batch,
+  f: Frame,
+  from: number,
+  to: number,
+  q: number,
+  base: number,
+) {
+  const side = Math.sign(q);
+  const cuts = [
+    from,
+    ...[
+      signalLow - 1,
+      signalLow,
+      -0.6,
+      0.75,
+      1.55,
+      2.9,
+      signalHigh,
+      signalHigh + 1,
+    ]
+      .map((x) => x - base)
+      .filter((x) => x > from + 1e-5 && x < to - 1e-5),
+    to,
+  ];
+  for (let i = 1; i < cuts.length; i++) {
+    const a = cuts[i - 1],
+      z = cuts[i],
+      u = base + a,
+      v = base + z;
+    const p = (s: number, d: number, h: number) =>
+      f(s, q + side * d, signalLevel(base + s, d, h));
+    const strip = (
+      d: number,
+      D: number,
+      h: number,
+      H: number,
+      c: number,
+      id?: -2 | -3 | -8,
+    ) => {
+      const start = b.xyz.length;
+      b.quad(p(a, d, h), p(z, d, h), p(z, D, H), p(a, D, H), c);
+      if (id && b.xyz.length === start + 18)
+        b.pavement.panel(b.xyz.length, id, u, v, d, d, D, D);
+    };
+    b.quad(f(a, q, 0), p(a, 0, 0.101), p(z, 0, 0.101), f(z, q, 0), 0xb2aba1);
+    strip(0, 0.032, 0.101, 0.139, 0xbeb9ad);
+    strip(0.032, 0.18, 0.139, 0.144, 0xded7c7);
+    strip(0.18, 0.29, 0.144, 0.126, 0xbfb8ab);
+    const warning = u >= -0.601 && v <= 2.901;
+    strip(
+      0.29,
+      1.09,
+      0.126,
+      0.125,
+      warning ? 0xc5855a : 0xaaa79f,
+      warning ? -3 : -2,
+    );
+    const ribbed = u >= 0.749 && v <= 1.551;
+    strip(
+      1.09,
+      4.09,
+      0.125,
+      0.123,
+      ribbed ? 0xb37f58 : 0xaaa79f,
+      ribbed ? -8 : -2,
+    );
+    strip(4.09, 4.85, 0.123, 0.122, 0xaaa79f, -2);
+    b.quad(
+      f(a, q + side * 4.85, -0.72),
+      f(z, q + side * 4.85, -0.72),
+      p(z, 4.85, 0.122),
+      p(a, 4.85, 0.122),
       0x897d6d,
     );
   }

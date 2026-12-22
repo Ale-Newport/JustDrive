@@ -31,7 +31,7 @@ import {
   lightTime,
   progress,
   traverse,
-  setback,
+  stopEdge,
 } from "./lights.ts";
 import { passPose, planPass, type Pass } from "./passing.ts";
 import {
@@ -248,7 +248,7 @@ export class Traffic {
       // A new car rolls at 2 m/s. Leave the same 3.1 m resting distance
       // used by the queue solver, plus v² / (2a) at its 2.5 m/s² approach.
       const light = signalPlan(applies(net, i)?.[1]);
-      if (light && (1 - t) * net.len(i) < setback(light, i) + 3.1 + 4 / 5)
+      if (light && (1 - t) * net.len(i) < stopEdge(light, i) + 3.1 + 4 / 5)
         continue;
       if (
         (crossingAt(applies(net, i)?.[1]) ||
@@ -573,7 +573,7 @@ export class Traffic {
                   (crossing
                     ? refugeNodes.has(ahead?.[1] ?? 0)
                       ? 4
-                      : setback(signalPlan(ahead?.[1]), a.next)
+                      : stopEdge(signalPlan(ahead?.[1]), a.next)
                     : 0.83),
           );
         if (Math.abs(turn) > 0.45)
@@ -606,7 +606,7 @@ export class Traffic {
                 ? 4
                 : crossingAt(control?.[1])
                   ? 4.65
-                  : setback(signalPlan(control?.[1]), i)
+                  : stopEdge(signalPlan(control?.[1]), i)
               : 0.83),
         );
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {

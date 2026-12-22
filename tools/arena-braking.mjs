@@ -7,16 +7,25 @@ import {
   courtPoint,
   matias,
 } from "../core/matias.ts";
-import { arenaCurb, curbContact, hoyaBay } from "../core/parking.ts";
+import {
+  arenaCurb,
+  curbContact,
+  hoyaBay,
+  centralCurb,
+} from "../core/parking.ts";
 import { homeSite } from "../core/home.ts";
-import { at } from "../core/light-frame.ts";
+import { at, central } from "../core/light-frame.ts";
 import park from "../core/hoya-crossing.json" with { type: "json" };
 
-const hoya = process.argv.includes("--hoya");
+const signal = process.argv.includes("--central");
+const site = signal ? central : homeSite;
+const hoya = signal || process.argv.includes("--hoya");
 const bay = hoya ? hoyaBay(net) : null;
-const crossings = hoya
-  ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
-  : arenaCrossings;
+const crossings = signal
+  ? [{ node: central.node, lo: central.rows[0], hi: central.rows[1], turn: 0 }]
+  : hoya
+    ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
+    : arenaCrossings;
 const way = hoya ? 32196776 : arenaWay;
 
 // Same initial velocity and full pedal at every crossing. A control
@@ -25,12 +34,11 @@ const input = { gas: 0, brake: 1, clutch: 1, steer: 0, hand: false };
 function stop(crossing, index, dir, film, control = false) {
   const u = (crossing.lo + crossing.hi) / 2 - dir * 5.7;
   const origin = hoya
-    ? at(u, dir * 1.56, homeSite)
+    ? at(u, dir * 1.56, site)
     : courtPoint(crossing, u, dir * 1.65);
   const c = vehicle(index, {
     ...origin,
-    yaw:
-      (hoya ? homeSite : matias).yaw + crossing.turn + (dir < 0 ? Math.PI : 0),
+    yaw: (hoya ? site : matias).yaw + crossing.turn + (dir < 0 ? Math.PI : 0),
   });
   c.v = 40 / 3.6;
   c.gear = cars[index].ev ? 1 : 2;
@@ -40,9 +48,7 @@ function stop(crossing, index, dir, film, control = false) {
     mixed = 0,
     // Approach from the preceding lane, as in drive.ts. An untracked
     // nearest-centre query at the T junction favours the driveway.
-    edge = hoya
-      ? net.nearest(at(u - dir * 5, dir * 1.56, homeSite), 8).edge
-      : 0;
+    edge = hoya ? net.nearest(at(u - dir * 5, dir * 1.56, site), 8).edge : 0;
   for (let n = 0; n < 120 * 6; n++) {
     if (n % 8 === 0) {
       edge = net.nearest(c, 8, false, edge).edge;
@@ -59,7 +65,10 @@ function stop(crossing, index, dir, film, control = false) {
       paint = Math.max(paint, share);
       if (share > 0.01 && share < 0.99) mixed++;
     }
-    assert.equal(hoya ? curbContact(c, bay) : arenaCurb(c), undefined);
+    assert.equal(
+      signal ? centralCurb(c) : hoya ? curbContact(c, bay) : arenaCurb(c),
+      undefined,
+    );
     advance(
       c,
       input,

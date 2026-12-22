@@ -3,13 +3,14 @@ import type { Patch } from "./surface.ts";
 import edge from "./park-edge.json";
 import west from "./park-west.json";
 import { central, signalLines } from "./lights.ts";
-import { at, frame } from "./light-frame.ts";
+import { at, frame, centralLip } from "./light-frame.ts";
 import { coverage, pavingArea } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
 import { north, south, paint } from "./surface.ts";
 import { forty, indexPaint, type Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 import survey from "./homes.json";
+import { axis as street } from "./central-walk.json";
 import axis from "./hoya-axis.json";
 
 export const homeSite = {
@@ -50,6 +51,60 @@ export function southLane(u: number) {
 export const lowLip = 0.02;
 export const parkAccess = 756936039;
 export const driveHalfWidth = 2.4;
+export const signalAccess = 1234386218;
+export const signalEnd = street[5][0];
+export const signalEntries = [street[1][0], street[4][0], street[0][0]];
+export const signalStart = street[0][0];
+export const signalLow = -1.3,
+  signalHigh = 3.6;
+const flares = (u: number) => Math.max(0, signalLow - u, u - signalHigh);
+export function signalKerb(u: number, side: number) {
+  if (
+    side < 0 &&
+    signalEntries.some((at) => Math.abs(u - at) <= driveHalfWidth)
+  )
+    return 0;
+  return lowLip + Math.min(1, flares(u)) * (0.144 - lowLip);
+}
+// Heights, flares and widths are modelled. The domed tiles end at the
+// foot of the incline. The back edge remains level with the adjoining walk.
+export function signalLevel(u: number, d: number, high: number) {
+  const x = Math.min(1, flares(u));
+  const climb = Math.max(0, Math.min(1, (d - 1.09) / 3));
+  return lowLip + (high - lowLip) * (x + (1 - x) * climb);
+}
+export function signalRamp(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+  scale = 1,
+) {
+  const { u, q } = frame(p);
+  if (flares(u) >= 1.6 || Math.abs(q) < 4.8 || Math.abs(q) > 10.6) return;
+  const side = Math.sign(q);
+  const lip = (x: number) => centralLip(x, side);
+  const rise = (x: number, y: number) => {
+    const d = y * side - lip(x);
+    const h = signalLevel(
+      x,
+      d,
+      d < 0.29
+        ? 0.144 - 0.018 * Math.max(0, (d - 0.18) / 0.11)
+        : 0.126 - 0.004 * Math.min(1, (d - 0.29) / 4.56),
+    );
+    // Splice the short ramp into the surrounding terrain outside its
+    // flares. The vertical kerb contact handles the high part of the lip.
+    return (
+      h *
+      ramp((d + 0.23) / 0.33) *
+      (1 - ramp((flares(x) - 1) / 0.6)) *
+      (1 - ramp((d - 4.1) / 0.65))
+    );
+  };
+  support(u, q, yaw - central.yaw, patch, tread, steer, scale, lip, rise, 1);
+}
 const serviceEntry = homeLength - driveHalfWidth;
 export function droppedLip(
   p: Point,
@@ -85,27 +140,53 @@ export function droppedLip(
       (1 - ramp((d - 4.1) / 0.55))
     );
   };
+  support(
+    u,
+    q,
+    yaw - homeSite.yaw,
+    patch,
+    tread,
+    steer,
+    scale,
+    lip,
+    rise,
+    walk(u),
+  );
+}
+function support(
+  u: number,
+  q: number,
+  heading: number,
+  patch: Patch,
+  tread: number,
+  steer: number,
+  scale: number,
+  lip: (x: number) => number,
+  rise: (x: number, y: number) => number,
+  paved: number,
+) {
+  const side = Math.sign(q);
   const height = rise(u, q);
   if (!height) return;
   const du = (rise(u + 0.08, q) - rise(u - 0.08, q)) / 0.16;
   const dq = (rise(u, q + 0.08) - rise(u, q - 0.08)) / 0.16;
-  const c = Math.cos(yaw - homeSite.yaw),
-    s = Math.sin(yaw - homeSite.yaw);
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
   patch.rise = height;
   patch.height += height;
   patch.grade = du * c + dq * s;
   patch.bank = dq * c - du * s;
   const m = (side * (lip(u + 0.08) - lip(u - 0.08))) / 0.16;
   const share =
-    walk(u) *
+    paved *
     pavingArea(
       (Math.abs(q) - lip(u)) / Math.hypot(1, m),
-      yaw + steer - homeSite.yaw - Math.atan(m),
+      heading + steer - Math.atan(m),
       tread,
       scale,
     );
   if (share > 0) patch.pavingShare = share;
-  if (walk(u) >= 0.5 && Math.abs(q) > lip(u)) patch.material = "paving";
+  if (paved >= 0.5 && Math.abs(q) > lip(u)) patch.material = "paving";
 }
 export const northCentre = (edge.paint + 0.4) * 0.5;
 export function homeLane(u: number) {
@@ -166,21 +247,27 @@ export const crossingLines: Mark[] = paint.map(([u, v, l, r]) => ({
   width: r - l,
 }));
 // The last axis stroke continues the centre line on the park side.
-// Its northern dashes are still attached to the separate approach.
+// Its northern dashes are grouped with the central crossing below.
 export const homeStrokes = [
   ...homeLines,
   avenueLines.at(-1)!,
   ...crossingLines,
 ];
-const asLocal = ([u, q]: number[]): Mark["a"] => {
+export const asLocal = ([u, q]: number[]): Mark["a"] => {
   const p = frame(at(u, q), homeSite);
   return [p.u, p.q];
 };
-const signalPaint = signalLines(central).map(({ a, b, width }) => ({
+const signalPaint = signalLines(central).map(({ a, b, width, blue }) => ({
   a: asLocal(a),
   b: asLocal(b),
   width,
+  blue,
 }));
+export const centralStrokes = [
+  ...avenueLines.slice(0, -1),
+  ...signalPaint.filter((m) => !m.blue),
+];
+export const centralBlue = signalPaint.filter((m) => m.blue);
 const covered = coverage([
   ...homeLines,
   ...avenueLines,
@@ -201,7 +288,24 @@ for (let u = 12; u + 0.64 < homeLength; u += 24) {
     homeDrains.push({ a: [u, q], b: [u + 0.64, q], width: 0.34 });
   }
 }
-const metal = coverage(homeDrains);
+export const centralDrains: Mark[] = [];
+// Retain the old 12 + 24 n pattern along the north approach except
+// under the blue bay and at driveway openings. These positions are modelled.
+for (let i = 0; i < street.length - 1; i++) {
+  const start = street[i][0],
+    end = street[i + 1][0];
+  for (let u = start + 12; u + 0.64 < end; u += 24) {
+    if (u < -155 || signalEntries.some((at) => Math.abs(at - u) < 3.1))
+      continue;
+    for (const side of [-1, 1]) {
+      if (side > 0 && u > -18 && u < -3) continue;
+      const pt = (x: number) =>
+        asLocal([x, side * (centralLip(x, side) - 0.22)]);
+      centralDrains.push({ a: pt(u), b: pt(u + 0.64), width: 0.34 });
+    }
+  }
+}
+const metal = coverage([...homeDrains, ...centralDrains]);
 export function drainContact(
   p: Point,
   yaw: number,
@@ -213,10 +317,10 @@ export function drainContact(
   const { u, q } = frame(p, homeSite);
   if (
     Math.abs(q) < 4.2 ||
-    Math.abs(q) > 5.89 ||
-    u < 11 ||
+    Math.abs(q) > 6.24 ||
+    u < -189 ||
     u > 205 ||
-    Math.abs((u % 24) - 12.32) > 0.65
+    (u >= 0 && Math.abs((u % 24) - 12.32) > 0.65)
   )
     return;
   const heading = yaw - homeSite.yaw;

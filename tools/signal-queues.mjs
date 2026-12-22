@@ -1,6 +1,13 @@
 import { net } from "./load-network.mjs";
 import { Traffic, walker } from "../core/traffic.ts";
-import { at, frame, signalPlan, setback, lightTime } from "../core/lights.ts";
+import {
+  at,
+  frame,
+  signalPlan,
+  setback,
+  barHalf,
+  lightTime,
+} from "../core/lights.ts";
 import { hullContact, trafficModel } from "../core/contact.ts";
 import { cars } from "../core/vehicle.ts";
 import assert from "node:assert/strict";
@@ -51,7 +58,7 @@ for (const edge of [20018, -20019, 56556, 211668, 60105, 202515, 19694]) {
             -frame(a, s).u * Math.sign(edge) -
               body.length / 2 -
               setback(s, edge) -
-              0.2,
+              barHalf(s, edge),
           );
         if (person && hullContact(a, body, person, foot)) ped++;
         if (j && a.edge === edge) {

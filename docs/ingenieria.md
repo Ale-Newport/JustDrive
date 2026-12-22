@@ -51,6 +51,25 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Semáforo central de Hoya
+
+El [extractor](../geo/central_walk.py) utiliza el PBF insular del manifiesto de fuentes, la capa de detalle de Las Palmas y los recortes `hoya-parque18.jpg`, `hoya-feria18.jpg`, `hoya-central21.jpg` y `hoya-central.jpg` de [north.json](../geo/north.json). Con las fuentes en `.cache/` y las dependencias geográficas instaladas, se puede reproducir la medición y ejecutar los ensayos desde la raíz.
+
+```sh
+.venv/bin/python geo/central_walk.py
+node --import tsx --test tests/central-walk.test.ts tests/signals.test.ts
+node --import tsx tools/central-ramp.mjs
+node --import tsx tools/drain.mjs --central
+node --import tsx tools/arena-braking.mjs --central
+node --import tsx tools/signal-queues.mjs
+```
+
+Las [filas y los bordes de detención](../core/lights.ts) se proyectan al mismo sistema que los trazos del parque antes de calcular el área cubierta. La distancia a la línea se mide desde la esquina adelantada del vehículo hasta el borde de pintura más cercano. El tráfico y el ejercicio usan ese límite. La [curva del bordillo](../core/light-frame.ts) interpola las ordenadas de los tramos importados. La pendiente se proyecta en los ejes longitudinal y transversal del vehículo. La fracción de rueda sobre la acera se calcula con el giro de cada rueda y la escala de la huella.
+
+El [pavimento de la plaza](../apps/web/signal-plaza.ts) conserva las coordenadas del cruce en cada triángulo. El [material](../apps/web/pavement.ts) evalúa las dos bandas de piedra y filtra las juntas a distancia. Las baldosas de botones se prolongan con nervaduras sobre la propia pendiente del rebaje. En los [semáforos](../apps/web/lights.ts) se agrupan por acabado las piezas fijas y se conservan independientes las lentes y los halos. La [calle privada](../apps/web/hoya-private.ts) se genera por sectores sin añadir conexiones de tráfico.
+
+Con Vite en el puerto 5173, `node tools/park-front.mjs --central` recorre 25 cámaras. Admite `--rain`, `--low` y `--night`. Para revisar solo la pintura y las ópticas, ejecuta `node tools/park-front.mjs --central dots lens`. Las dos prácticas completas se comprueban con `node --import tsx tools/signal.mjs` y `node --import tsx tools/signal.mjs --night`. Para probar la salida libre en la versión publicada, `node tools/streaming.mjs https://ale-newport.github.io/JustDrive/ --central` selecciona la plaza de Hoya con lluvia y tráfico alto.
+
 ## Parque Juan Pablo II y calzada de Hoya
 
 Para repetir la [extracción de la plaza](palmas.md#escalinata-y-jardines-de-juan-pablo-ii) se necesitan en `.cache/` los recortes `hoya-parque18.jpg`, `hoya-sur21.jpg` y `hoya-sur.jpg` de [north.json](../geo/north.json) y el ráster `mdt5.tif` de [palmas.json](../geo/palmas.json). Los lectores comprueban las huellas SHA-256 antes de muestrear. Con el entorno geográfico preparado, desde la raíz se puede ejecutar lo siguiente.
@@ -64,7 +83,7 @@ node --import tsx tools/arena-braking.mjs --hoya
 
 [La plaza](../apps/web/parque.ts) interpola las juntas sobre la superficie de cada terraza y separa los dos perfiles laterales del tramo central. El recorte de la malla de terreno evita que el relieve suavizado atraviese las gradas. Se conserva el modelo de alturas de la calzada. En calidad media y alta se atenúa la iluminación indirecta bajo las copas con la misma función que en la calle.
 
-[El rasterizador](../apps/web/paint-mask.ts) proyecta cada rectángulo en su orientación y combina las intersecciones por máximo. El Arena usa un canal. En [Hoya](../apps/web/home-mask.ts) hay dos canales RG8 a 22 muestras por metro, con pintura en el rojo y metal en el verde. Se recorta cada sector en metros enteros, con margen para el filtrado. Las coordenadas de la calzada se calculan después de ensanchar el estacionamiento y resolver las uniones. La máscara reutiliza el muestreador del desgaste y se libera con el material. La [física](../core/home.ts) intersecta la huella orientada con los rectángulos originales en metros, sin consultar los píxeles.
+[El rasterizador](../apps/web/paint-mask.ts) proyecta cada rectángulo en su orientación y combina las intersecciones por máximo. El Arena usa un canal. En [Hoya](../apps/web/home-mask.ts) hay dos canales RG8 a 22 muestras por metro, con pintura blanca en el rojo y metal en el verde. El fondo de las tres plazas azules reutiliza el canal verde en una zona sin rejillas. Se recorta cada sector en metros enteros, con margen para el filtrado. Las coordenadas de la calzada se calculan después de ensanchar el estacionamiento y resolver las uniones. La máscara reutiliza el muestreador del desgaste y se libera con el material. La [física](../core/home.ts) intersecta la huella orientada con los rectángulos originales en metros, sin consultar los píxeles.
 
 En cada rejilla de 64 × 34 cm, la fracción de huella apoyada en metal controla el rebaje de hasta 8 mm, la adherencia y la reducción local de la película de agua hasta un 65 %. Las diferencias de altura a 6 cm a cada lado dan las pendientes longitudinal y transversal que recibe la rueda. La adherencia de referencia del metal es de 0,77 en seco y 0,36 en mojado. Son parámetros de prueba. Se representa el efecto conjunto de las ocho barras en el contacto, sin resolver cada hueco ni el caudal de drenaje.
 

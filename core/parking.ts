@@ -16,7 +16,7 @@ import {
 } from "./avenue.ts";
 import { diazUpper, diazKerbs } from "./diaz.ts";
 import { escaleritasEast } from "./light-frame.ts";
-import { central, at, plan as sitePlan, signalSite } from "./lights.ts";
+import { central, centralLip, centralAxis, at, signalSite } from "./lights.ts";
 import {
   origin as fondosOrigin,
   kerbLevel,
@@ -39,6 +39,9 @@ import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
 import {
   homeLength,
+  signalStart,
+  signalEnd,
+  signalKerb,
   homeKerb,
   eastBand,
   eastLip,
@@ -545,13 +548,13 @@ export function centralCurb(c: Vehicle) {
   return straightCurb(
     c,
     central,
-    (u, side) =>
-      (u > -1.3 && u < 3.6) ||
-      (side < 0 && Math.abs(u - sitePlan.driveway[0]) < 2.8)
-        ? Infinity
-        : 5.33,
-    -81,
-    22,
+    centralLip,
+    signalStart,
+    signalEnd,
+    "profile",
+    0.34,
+    signalKerb,
+    centralAxis,
   );
 }
 export function centralParking(net: Network): Parked[] {

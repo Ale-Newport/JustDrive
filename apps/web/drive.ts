@@ -14,7 +14,7 @@ import {
 } from "../../core/controls-lesson.ts";
 import { MergeLesson, mergeSite } from "../../core/merge.ts";
 import { boulevard, kerbWidth } from "../../core/mall.ts";
-import { westLip, eastLip, parkAccess } from "../../core/home.ts";
+import { westLip, eastLip, parkAccess, signalAccess } from "../../core/home.ts";
 import { coaches } from "../../core/ramal.ts";
 import { Rehearsal, rehearsalSite } from "../../core/rehearsal.ts";
 import { OvertakeLesson } from "../../core/overtake.ts";
@@ -1607,7 +1607,7 @@ export async function drive(
       farinosCurb(c) ??
       feriaCurb(c) ??
       alferezCurb(c) ??
-      (way === central.way
+      (way === central.way || way === signalAccess
         ? centralCurb(c)
         : way === fondosWay
           ? fondosCurb(c, net.twoLaneCourse)

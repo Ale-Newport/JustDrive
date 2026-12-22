@@ -1,5 +1,50 @@
 # Validación de JustDrive
 
+## Semáforo central y plaza de Hoya del Enamorado
+
+El 22 de diciembre de 2026 se ejecutó dos veces la [extracción](../geo/central_walk.py) a partir de las fuentes locales verificadas. Se obtuvo el mismo archivo de [medidas](../core/central-walk.json) byte a byte. Las [seis pruebas de esta zona](../tests/central-walk.test.ts) cubren cambios de dirección del eje, los dos lados de la calzada, el área de contacto, la continuidad entre sectores y las coordenadas del pavimento. Se comprobó también que la vía privada queda fuera del grafo y que hay suelo bajo los accesos.
+
+### Frenada y apoyos en el paso central
+
+En [72 frenadas](../tools/arena-braking.mjs) se partió a 40 km/h, con el centro del vehículo a 5,7 m del centro del paso. Se mantuvo el freno a fondo en dos sentidos con los doce vehículos. En las 24 parejas sobre mojado se alargó la detención al introducir la pintura. La diferencia se calcula por pareja, conservando el relieve y la película de 3 mm.
+
+| Configuración | Distancia de detención |
+|---|---:|
+| Seco | 6,76–8,43 m |
+| Lluvia | 10,77–12,34 m |
+| Lluvia con la pintura retirada del cálculo | 10,26–11,71 m |
+| Diferencia por la pintura sobre mojado | +0,32 a +0,85 m |
+
+En el [ensayo perpendicular a los rebajes](../tools/central-ramp.mjs), se retiraron los demás usuarios y el mobiliario. El vehículo parte a 10 km/h en punto muerto con la suspensión asentada. Se ensayaron ambas aceras, subida y bajada, doce vehículos, seco y lluvia. Cada una de las 96 pasadas tiene un control que conserva la adherencia y suprime el relieve local de la rampa. Es un banco de pruebas virtual.
+
+| Magnitud | Subida | Bajada |
+|---|---:|---:|
+| Recorrido relativo máximo entre rueda y carrocería | 12,97–13,54 mm | 13,67–14,69 mm |
+| Carga mínima respecto a la nominal | 80,1–90,1 % | 68,7–71,5 % |
+| Carga máxima respecto a la nominal | 121,2–124,1 % | 110,7–117,4 % |
+
+En las 96 pasadas las cuatro ruedas alcanzaron un apoyo parcial durante la transición y conservaron carga positiva. En [otras 96 pasadas y sus controles](../tools/drain.mjs) se alineó una rueda de cada eje sobre la rejilla a 29,16 m al norte del semáforo. A 12 km/h en punto muerto, el descenso máximo del buje abarcó 8,73–9,05 mm. Las pendientes del rebaje, la profundidad de las rejillas y las adherencias son parámetros de simulación. Queda pendiente contrastarlos con mediciones físicas.
+
+### Visibilidad y paso de las colas
+
+![Semáforo y rebaje de la acera oeste de noche](media/hoya-central-night-lamp.jpg)
+
+En Chrome se generaron 25 vistas por cada una de cuatro configuraciones. Con calidad alta de día, con lluvia y de noche se cargaron 25 sectores. En baja de día se cargaron nueve. Se corrigieron dos extremos de pintura que sobrepasaban el bordillo en el lado del parque. Las 1.305 muestras de los 129 trazos blancos, tres fondos azules y trece rejillas cayeron sobre los triángulos de calzada con textura en las cuatro configuraciones.
+
+La [prueba de imagen](../tools/park-front.mjs) proyecta los centros de las veinte marcas y los huecos contiguos. Para cada posición se usa la mediana de 15 lecturas del promedio RGB. La diferencia mínima frente al hueco más claro fue de 109 niveles de día, 152 en calidad baja y 81 con lluvia en una escala de 0 a 255. No se midió el contraste de noche. Se comprobaron los cinco estados de los halos de los dos semáforos, incluido el parpadeo peatonal.
+
+Las [colas de tráfico](../tools/signal-queues.mjs) completaron las diez semillas de cada uno de siete accesos sin contacto entre vehículos ni con el peatón. En los dos sentidos de Hoya quedaron al menos 0,98 y 0,26 m hasta el borde de la línea, redondeados al centímetro. Los programas de fases y la afluencia son simulados.
+
+En Chrome se completaron las dos demostraciones y las prácticas con lluvia a través de la interfaz de mandos. De día se registraron 15,8 s en rojo y 1,7 m a la línea. De noche fueron 16,1 s y 2,7 m, con 31,3 s de luces de cruce. Los dos informes quedaron sin faltas y se conservaron al recargar. En las repeticiones se detectaron el exceso de velocidad de día y la salida sin luces de noche.
+
+Pasaron 378 pruebas de Node y cuatro de Python. La compilación de producción conserva el aviso de Vite por el módulo de vehículos de más de 500 kB. También se completaron 288 casos de volante virtual y 42 recorridos municipales con 1.243,71 km acumulados y cero recolocaciones. Se repitieron 72 frenadas en el paso meridional de Hoya y 216 en los tres pasos de Matías Vega Guerra.
+
+### Arranque con las dos plazas de Juan Pablo II
+
+En Electron, con Apple M2 Max, calidad alta, 1920 × 1080, tráfico alto y lluvia de 3 mm, se cronometró [la salida desde Hoya](../tools/benchmark-desktop.mjs) en dos aperturas del mismo perfil. El tiempo desde el botón de inicio hasta la conducción fue de 16,70 s con el perfil nuevo y 3,28 s al reutilizarlo. En la primera carga transcurrieron 11,74 s entre los mensajes de iluminación de la calle y vista trasera. El intervalo entre mensajes engloba varias tareas.
+
+En ocho ventanas por apertura se registraron 790 y 808 intervalos de animación, con tasas de 53,07 a 63,51 imágenes por segundo. El intervalo más largo fue de 42 ms. El valor máximo del percentil 95 por ventana fue de 34,5 ms. Son dos trayectos de unos 80 m en una máquina. Falta reducir la primera espera y repetir el recorrido en otras GPU. En dos arranques adicionales con registro WebGL se enlazaron 58 programas antes de conducir en cada uno y ninguno en marcha. Los tiempos de esos arranques instrumentados quedan fuera de la comparación.
+
 ## Calzada y escalinata en Hoya del Enamorado
 
 El 22 de diciembre de 2026 se volvió a generar [la planta de la plaza](palmas.md#escalinata-y-jardines-de-juan-pablo-ii) a partir de tres ortofotos y el MDT. Al repetir la extracción se obtuvo el mismo SHA-256. En la [prueba de malla](../tests/park-front.test.ts) se lanzaron rayos verticales sobre las nueve gradas a cada lado, los 18 peldaños del centro, la entrada, la salida y los cuatro rombos. Se comprobaron las alturas contra la construcción prevista. El recuento real de escalones y las cotas siguen pendientes de verificación sobre el terreno.

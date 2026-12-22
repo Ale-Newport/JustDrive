@@ -20,7 +20,12 @@ import {
   avenues,
   crossSection,
 } from "../../core/avenue.ts";
-import { frame as centralFrame, plan as sitePlan } from "../../core/lights.ts";
+import { garden as shrubs } from "../../core/central-walk.json";
+import {
+  at,
+  frame as centralFrame,
+  plan as sitePlan,
+} from "../../core/lights.ts";
 import { frame as fondosFrame, cx as fx, cz as fz } from "../../core/fondos.ts";
 import { coordinates as matiasFrame } from "../../core/matias.ts";
 import matiasPlan from "../../core/matias.json";
@@ -847,6 +852,44 @@ export function streets(
       continue;
     if (colorsByUse[kind]) {
       if (kind === "square" && id === 849844178) continue;
+      if (kind === "grass" && (id === 583836759 || id === 1185166896)) {
+        // Vegetation supported by both images. Use the existing foliage
+        // instances without treating a green pixel as a mapped tree.
+        for (const [owner, u, q, cover] of shrubs) {
+          if (owner !== id) continue;
+          const p = at(u, q),
+            base = H(p.x, p.z) - 0.23;
+          const shoots = rng(id + u * 137 + Math.round(q * 100));
+          const size = 1.1 + 0.63 * cover;
+          const tall = q > 20.9 ? 1.27 : 0.85;
+          for (let j = 0; j < (quality === 0 ? 3 : 7); j++) {
+            const angle = shoots() * Math.PI * 2;
+            m.position.set(
+              p.x + 0.43 * Math.cos(angle),
+              base + size * tall * (0.21 + shoots() * 0.38),
+              p.z + 0.43 * Math.sin(angle),
+            );
+            m.scale.set(
+              size * (0.88 + 0.67 * shoots()),
+              size * tall * (0.92 + shoots() * 0.31),
+              1,
+            );
+            m.rotation.set(
+              j === 2 ? -1.24 : shoots() * 0.63 - 0.2,
+              (j * Math.PI) / 3,
+              shoots() * 0.5 - 0.25,
+              "YXZ",
+            );
+            m.updateMatrix();
+            crowns.push(m.matrix.clone());
+            colors.push(
+              new T.Color(j % 2 ? 0x879c6a : 0x9ea66a).multiplyScalar(
+                0.78 + 0.46 * shoots(),
+              ),
+            );
+          }
+        }
+      }
       if (kind === "garden" && id === 203236856) continue;
       if (kind === "garden" && id === patios.east.garden) continue;
       const points: T.Vector2[] = [];

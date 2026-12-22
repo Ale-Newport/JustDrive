@@ -40,6 +40,8 @@ import {
 } from "./farinos.ts";
 import {
   droppedLip,
+  signalRamp,
+  signalAccess,
   drainContact,
   parkAccess,
   homeArea,
@@ -418,8 +420,12 @@ export class Network {
     const rotunda = localFarinos(p);
     const shopping = way && boulevard(way[0], p, 6);
     const felo = way && avenue(way[0]);
-    const lights = way && nearbySignal(way[0], p);
-    const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
+    const lights =
+      way && nearbySignal(way[0] === signalAccess ? 32196776 : way[0], p);
+    const hoya =
+      (way?.[0] === 32196776 || way?.[0] === signalAccess) &&
+      p.z > 11115 &&
+      p.z < 11511;
     const motorway = this.gc23.byEdge.get(Math.abs(i));
     const bends = this.bends.byEdge.has(Math.abs(i));
     const ramp = this.ramp.byEdge.has(Math.abs(i));
@@ -557,6 +563,8 @@ export class Network {
         if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hoya || park)
           drainContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (hoya && Math.abs(point.z - 11273) < 9)
+          signalRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (park) droppedLip(point, p.yaw, patch, s.tread, steer, scale);
         if (fondos && !this.twoLaneCourse)
           stadiumLip(point, p.yaw, patch, s.tread, steer, scale);

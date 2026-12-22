@@ -302,6 +302,10 @@ En **Academia → 12. Semáforos → Ver demostración en 3D**, pulsa **C** para
 
 ![Vista desde el asiento del conductor mientras pasa el peatón](media/semaforo.jpg)
 
+En conducción libre, selecciona **Semáforo · Hoya del Enamorado** y **Lluvia**. La plaza con bandas diagonales queda a la derecha al salir. Más adelante se ven las tres plazas azules. La línea de detención queda justo antes de la primera fila de marcas cuadradas. En el informe de la práctica, la distancia se mide hasta el borde más próximo de la línea.
+
+![La aproximación a la línea desde la cabina en conducción libre con lluvia](media/hoya-central-rain-cab.jpg)
+
 Para conducir, elige el vehículo y el clima, pulsa **Preparar salida** e **Iniciar conducción**.
 
 1. Mantén el carril derecho y acércate a unos 24 km/h. El máximo del ejercicio es 30 km/h. El disco del cuadro muestra el límite importado de la calle, que puede ser distinto.
