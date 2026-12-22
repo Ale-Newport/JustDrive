@@ -18,6 +18,8 @@ export type Material = keyof typeof surfaces;
 export type Patch = {
   material: Material;
   height: number;
+  // Fraction of rain exposure at a wheel (one in the open).
+  rain?: number;
   rise?: number;
   grade?: number;
   bank?: number;

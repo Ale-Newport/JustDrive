@@ -15,6 +15,28 @@ El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer 
 
 La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
 
+## Dos pasos inferiores de la GC-23
+
+El eje que discurre bajo las glorietas de Fernando Giménez Navarro y Doctor Juan Díaz Rodríguez conserva 12 segmentos de la red de [OpenStreetMap](https://www.openstreetmap.org/copyright). En sentido sur las dos secciones cubiertas miden unos 144 y 133 m en planta. Esta intervención comprende unos 774 m por sentido. Los tubos largos contiguos al norte conservan su modelo anterior.
+
+[El cálculo reproducible](../geo/gc23.py) usa [ortofotos del PNOA](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) de máxima actualidad y de 2021. Las [peticiones y sumas SHA-256](../geo/north.json) corresponden a una ventana de 200 × 780 m en REGCAN95, EPSG 4083. Se pidieron 0,20 m por píxel. Ese paso de muestreo no determina la precisión de las posiciones. Datos modificados del Sistema Cartográfico Nacional, [SCNE](https://www.scne.es/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Marcas de borde | Distancia mediana actual | Mediana de 2021 | Pares aceptados actuales |
+|---|---:|---:|---:|
+| Acceso norte, sentido sur | 10,72 m | 10,74 m | 243 de 245 |
+| Acceso norte, sentido norte | 7,15 m | 7,13 m | 225 de 245 |
+| Salida sur, sentido sur | 10,65 m | 10,69 m | 114 de 114 |
+
+Se buscó contraste a ambos lados de cada marca y se descartaron los anchos alejados más de 30 cm de la mediana. Se conserva el eje de la red. Se interpolan las anchuras en los espacios sin visibilidad y se estima el enlace de tres a dos carriles hacia el norte. Las pendientes del terreno sobre los tableros no representan la vía inferior. Se tomaron medianas de nueve ventanas de 3 × 5 celdas del MDT5, un control interior estimado de 142,4 m y dos enlaces a la superficie del juego. Una curva cúbica con tangentes compartidas alimenta la calzada, las cámaras y las ruedas.
+
+En la glorieta de Escaleritas, el círculo interior de pintura tiene un radio ajustado de 30,99 m. De 720 direcciones, 709 dieron una observación a menos de 25 cm del ajuste. El radio de 2021 es 30,98 m. En ambas imágenes aparecen máximos de contraste cerca de 35,48 y 40,04 m. La periodicidad dominante en la banda central corresponde a 30 trazos. Los huecos en las bocas, el ancho de pintura y los remates de acera son orientativos.
+
+![La superficie de la glorieta y la trinchera norte en el simulador](media/escaleritas-gc23.jpg)
+
+La posición de la isleta y los cuatro parterres triangulares se contrastaron desde arriba. En el centro hay una interpretación geométrica propia como referencia vertical del entorno de [Argos, el vigía, de Miquel Navarro](https://mappingcanarias.com/las-palmas-de-gran-canaria/mapa/argos-el-vigia). Su altura y forma son aproximadas. La glorieta de Doctor Juan Díaz Rodríguez aún usa la superficie genérica.
+
+Los muros, la sección interior, los apoyos del viaducto, las luminarias y las cajas de servicio son diseños de simulación. Quedan por medir gálibos, cotas inferiores, arcenes y transiciones. No se asignan infracciones a las barreras. Esta reconstrucción no certifica el estado actual de la vía.
+
 ## Hoya del Enamorado
 
 El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre los puntos locales (45831,3 m, 11304,9 m) y (45790,7 m, 11514 m). El origen local resta 410.000 m al este y resta el norte a 3.120.000 m en EPSG 4083. La búsqueda exige la vía y los dos extremos con 30 cm de tolerancia. Esta tolerancia evita trasladar automáticamente la práctica a una vía distinta cuando cambia el mapa.

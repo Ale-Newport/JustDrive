@@ -66,6 +66,7 @@ async function test() {
   }
   const alferez = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
+  const gc23 = process.argv.includes("--gc23");
   const station = process.argv.includes("--station");
   const farinos = process.argv.includes("--farinos");
   const mall = process.argv.includes("--mall");
@@ -81,7 +82,11 @@ async function test() {
     await page.locator('[data-go="weatherSet:2"]').click();
   }
   const reverse = process.argv.includes("--reverse");
-  if (signals || arena || change) {
+  if (gc23) {
+    await page.click("#place");
+    await page.locator('[data-go="venue:22"]').click();
+    assert.match(await page.locator("#street").innerText(), /GC-23/);
+  } else if (signals || arena || change) {
     for (const action of night
       ? ["academy", "lesson:22", "nightPractice"]
       : signals
@@ -184,6 +189,7 @@ async function test() {
     });
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
+  if (gc23) assert.match(await page.innerText("#streetNow"), /GC-23/);
   if (cameras) {
     const moving = process.argv.includes("--moving");
     if (moving) {

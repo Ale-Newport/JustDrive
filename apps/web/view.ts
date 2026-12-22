@@ -857,9 +857,10 @@ export class View {
                 : mode === 6
                   ? -2.4
                   : -0.14 - (s.seatBack || 0) / 100;
+    const trench = world.net.gc23.byEdge.has(Math.abs(this.edge));
     const tunnel = !!this.edge && world.net.way(this.edge)[8] < 0;
     for (const eye of [cam, this.rear, this.sideCamera]) {
-      if (tunnel) eye.layers.disable(2);
+      if (tunnel || trench) eye.layers.disable(2);
       else eye.layers.enable(2);
     }
     const y =
@@ -884,11 +885,11 @@ export class View {
       cz = offset * Math.sin(heading) + lateral * dx;
     cam.position.set(
       cx,
-      (tunnel ? Math.min(3.9, y) : y) +
+      (tunnel || trench ? Math.min(3.9, y) : y) +
         (mode === 0 || mode === 7
           ? rise * 0.36
           : rise + offset * nose + lateral * lean) +
-        (world.net.decks.has(Math.abs(this.edge))
+        (trench || world.net.decks.has(Math.abs(this.edge))
           ? grade * offset
           : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
       cz,

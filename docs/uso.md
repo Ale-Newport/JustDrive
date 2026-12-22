@@ -63,6 +63,21 @@ En Pintor Felo Monzón, con tráfico activado, los peatones pueden esperar en la
 
 En el selector de salida, **Centro Comercial Siete Palmas** te sitúa antes de la fachada curva. **El Corte Inglés · Siete Palmas** empieza después de la glorieta, junto a la galería. **Siete Palmas · Pintor Felo Monzón hacia el parque** recorre la calzada de regreso. Puedes girar la cámara arrastrando el ratón. Consulta [qué partes se han medido](palmas.md#zona-comercial-de-siete-palmas) antes de utilizar las referencias del simulador.
 
+### Túneles de la GC-23
+
+En la web, abre **Academia → 21. Túneles** y elige **Ver demostración en 3D** o **Preparar paso inferior**. La práctica coloca el compacto automático al norte de Escaleritas, de día y en seco, con un turismo delante.
+
+1. Pulsa **L** para encender las luces de cruce. Suelta el freno de mano con **Espacio**. Pulsa **C** para ver la cabina.
+2. Acelera con **W**. Mantente en el carril derecho y acompaña la curva suave a la derecha al entrar. El aviso de dirección indica hacia dónde corregir. En la prueba de teclado se pudo completar a unos 34 km/h.
+3. Observa los metros entre los parachoques y el intervalo estimado a tu velocidad. Cuando el otro coche reduzca la marcha, levanta el pie y frena con **S** si hace falta. Sin adelantar, guarda al menos cuatro segundos o cien metros dentro del paso. El objetivo aplica al turismo de esta práctica. Consulta el [artículo 95 del Reglamento General de Circulación](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514#a95).
+4. Conserva el alumbrado hasta que haya salido el coche entero y avanza otros 24 m. Con **Esc → Finalizar y ver informe** revisa cuándo encendiste las luces, los metros iluminados, la velocidad máxima y los dos mínimos de separación. Pueden darse en momentos distintos.
+
+El ejercicio comprueba exclusivamente cruce, sin largas ni antiniebla. El tope de 65 km/h y el tramo posterior a la salida son criterios didácticos. El [reglamento de alumbrado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514#a99) contempla otras condiciones de circulación. La práctica carece de validez oficial.
+
+En **Punto de partida**, las dos entradas **GC-23** sirven para explorar ambos sentidos con el clima y el tráfico que elijas. Para circular por arriba, busca **Escaleritas · Rotonda Fernando Giménez Navarro**.
+
+![Acceso norte con lluvia y alumbrado de la galería](media/gc23-lluvia.jpg)
+
 ### Conducción nocturna en Hoya del Enamorado
 
 En la web, abre **Academia → 23. Conducción nocturna**. **Ver demostración en 3D** recorre la calle hacia La Feria con el parque a la izquierda. Pulsa **C** para observar el paso desde la cabina. **Preparar salida nocturna** coloca tu vehículo en la misma aproximación a las 22 h. Puedes cambiar el clima antes de pulsar **Iniciar conducción**.
@@ -286,6 +301,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 11 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 10 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

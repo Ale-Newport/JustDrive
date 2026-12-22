@@ -1,4 +1,8 @@
 import {
+  tunnelSite,
+  success as tunnelSuccess,
+} from "../../core/tunnel-lesson.ts";
+import {
   reverseSite,
   success as reverseSuccess,
 } from "../../core/reverse-bay.ts";
@@ -386,6 +390,19 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 20 && !local && tunnelSite(net)) {
+    show(
+      "Luces y distancia en la GC-23",
+      "<p>Escaleritas · Entra en el paso inferior detrás del turismo. Usa las luces de cruce antes de entrar y mantenlas hasta que haya salido todo el coche.</p>" +
+        "<p>Con los controles iniciales pulsa L para las luces y Espacio para soltar el freno de mano. Acelera con W y frena con S. Sigue el carril derecho con A y D. Verás la separación entre parachoques y el intervalo estimado a tu velocidad actual.</p>" +
+        "<p>Sin adelantar, conserva al menos cuatro segundos o cien metros dentro del paso. El turismo reduce la velocidad. Levanta el pie con tiempo y continúa 24 m más tras la salida.</p>" +
+        "<p>Compacto automático, de día y en seco. El tope de 65 km/h es del ejercicio. La pendiente, las luces y el tráfico son simulados.</p>" +
+        btn("tunnelPractice", "Preparar paso inferior") +
+        btn("tunnelDemo", "Ver demostración en 3D", "secondary") +
+        btn("tunnelLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 16 && !local && reverseSite(net)) {
     show(
       "Marcha atrás en batería",
@@ -798,7 +815,9 @@ async function menu(key: string) {
                         v.name,
                         nameOf(net.way(site.edge)).startsWith("Siete Palmas")
                           ? nameOf(net.way(site.edge))
-                          : "Siete Palmas · " + nameOf(net.way(site.edge)),
+                          : (v.area ?? "Siete Palmas") +
+                              " · " +
+                              nameOf(net.way(site.edge)),
                       )
                     : "";
                 })
@@ -1002,6 +1021,32 @@ async function menu(key: string) {
       choosingGoal = false;
       s.lesson = 7;
       s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "tunnelLocal":
+      return setLesson(20, true);
+    case "tunnelPractice":
+    case "tunnelDemo": {
+      const site = tunnelSite(net);
+      if (!site) return setLesson(20, true);
+      dlg.close();
+      if (k === "tunnelDemo") {
+        await start(-1, k);
+        return setLesson(20);
+      }
+      choosingGoal = false;
+      Object.assign(s, {
+        lesson: 20,
+        mode: 2,
+        car: 0,
+        assist: false,
+        wind: 0,
+        weather: 0,
+        hour: 13,
+        minute: 0,
+        solarRate: 1,
+      });
       select(site.edge, site.t);
       break;
     }
@@ -1563,6 +1608,26 @@ function summary(r: Report) {
             : " · Hora fija")
         : "") +
       (winds[r.config.wind]?.speed ? " · " + winds[r.config.wind].title : "") +
+      (r.tunnel
+        ? "</p><p>GC-23 · " +
+          (r.tunnel.done
+            ? tunnelSuccess
+            : esc(r.tunnel.error || "Objetivo pendiente")) +
+          "</p><p>Con luces de cruce " +
+          num(r.tunnel.lit) +
+          " m · Máxima " +
+          num(r.tunnel.speed) +
+          " km/h" +
+          (r.tunnel.lightsAt !== undefined && r.tunnel.lightsAt >= 0
+            ? " · Encendido " + num(r.tunnel.lightsAt) + " m antes de entrar"
+            : "") +
+          (r.tunnel.minimum !== undefined
+            ? "</p><p>Separación mínima " + num(r.tunnel.minimum) + " m"
+            : "") +
+          (r.tunnel.seconds !== undefined
+            ? " · Intervalo mínimo estimado " + num(r.tunnel.seconds) + " s"
+            : "")
+        : "") +
       (r.reverseBay
         ? "</p><p>Siete Palmas · " +
           (r.reverseBay.done
@@ -1876,6 +1941,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const tunnel = type === "tunnelDemo" ? tunnelSite(net) : undefined;
+  if (type === "tunnelDemo" && !tunnel) return;
   const back = type === "bayDemo" ? reverseSite(net) : undefined;
   if (type === "bayDemo" && !back) return;
   const bite = type === "clutchDemo" ? clutchSite(net) : undefined;
@@ -1908,6 +1975,7 @@ async function start(event = -1, type = "") {
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
+    !!tunnel ||
     !!back ||
     !!bite ||
     !!steering ||
@@ -1938,38 +2006,41 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: back
-                ? 16
-                : bite
-                  ? 4
-                  : steering
-                    ? 5
-                    : signals
-                      ? night
-                        ? 22
-                        : 11
-                      : shift
-                        ? 14
-                        : arena
-                          ? 23
-                          : transit
-                            ? 9
-                            : braking
-                              ? 7
-                              : ring
-                                ? type === "junctionDemo"
-                                  ? 10
-                                  : type === "yieldDemo"
-                                    ? 12
-                                    : 13
-                                : cross
-                                  ? 9
-                                  : bay
-                                    ? 15
-                                    : 17,
+              lesson: tunnel
+                ? 20
+                : back
+                  ? 16
+                  : bite
+                    ? 4
+                    : steering
+                      ? 5
+                      : signals
+                        ? night
+                          ? 22
+                          : 11
+                        : shift
+                          ? 14
+                          : arena
+                            ? 23
+                            : transit
+                              ? 9
+                              : braking
+                                ? 7
+                                : ring
+                                  ? type === "junctionDemo"
+                                    ? 10
+                                    : type === "yieldDemo"
+                                      ? 12
+                                      : 13
+                                  : cross
+                                    ? 9
+                                    : bay
+                                      ? 15
+                                      : 17,
               car: bay
                 ? s.car
-                : back ||
+                : tunnel ||
+                    back ||
                     steering ||
                     arena ||
                     transit ||
@@ -1992,7 +2063,8 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      back ??
+      tunnel ??
+        back ??
         bite ??
         steering ??
         arena ??

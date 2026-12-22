@@ -1,5 +1,26 @@
 # Validación de JustDrive
 
+## Dos pasos inferiores y la glorieta de Escaleritas
+
+El 22 de diciembre de 2026 pasaron 190 pruebas de Node, cuatro de Python, la compilación y los [42 recorridos municipales](recorridos.md). Vite mantiene el aviso por el módulo del coche de 594,72 kB minificado. El ensayo insular no valida por sí mismo las galerías.
+
+* En [las pruebas de la GC-23](../tests/gc23.test.ts) se muestrearon 101 posiciones por segmento. La máxima pendiente absoluta de la nueva rasante en el carril derecho fue del 6,85 %. Al tomar directamente el terreno en las secciones abiertas se llegaba al 53,93 % antes de aplicar el límite del simulador. La diferencia se debe a las estructuras superpuestas. No se midió la pendiente real.
+* En las 3.024 posiciones de las doce carrocerías sobre el carril derecho no hubo contacto con los muros. Se provocaron contactos laterales en cada tramo. También se ensayaron la separación entre las dos alturas, los empalmes, los dos niveles de detalle, la pintura y los 30 trazos de la glorieta. La exposición de las cuatro ruedas a la lluvia pasa del 100 % en la boca al 14 % a 24 m hacia el interior. Es una interpolación para el juego.
+* El demostrador a 120 Hz terminó en 31,88 s tanto en seco como con lluvia, con unos 5,19 s de margen mínimo estimado. En el ensayo de Chrome con teclado se recorrieron 300 m, de ellos 143,6 m con cruce dentro del paso. El informe registró 38,3 km/h de máxima, 64,3 m de separación mínima y 6,7 s de intervalo mínimo. Tras recargar, el informe conservó los datos. En el segundo intento sin luces falló el objetivo. La distancia usa las proyecciones de los parachoques sobre el eje norte-sur y el intervalo se estima dividiendo esa separación por la velocidad. No se miden tiempos de paso por un hito fijo.
+* Se generaron 28 vistas de día y otras 28 de noche con lluvia. Todas cargaron la geometría y pasaron la comprobación de obstáculos de edificios. La revisión de las vistas permitió corregir jardines suspendidos sobre el viaducto y una imagen anterior que persistía en el espejo al reiniciar el reloj del ensayo. Los tiempos se reinician entre muestras en esta herramienta.
+* En Electron local, con lluvia y calidad alta en el acceso norte, 16 cambios de cámara registraron un intervalo máximo de 20 ms y ningún enlace nuevo de programa gráfico. La primera espera fue de 4,43 s. Es una sesión corta con el coche detenido. Edge, Firefox y WebKit cargaron la salida de Hoya del Enamorado, avanzaron y abrieron el informe.
+
+Con el servidor de desarrollo abierto y los [datos de la GC-23](palmas.md#dos-pasos-inferiores-de-la-gc-23) disponibles, los comandos específicos son
+
+```sh
+.venv/bin/python geo/gc23.py
+node --import tsx --test tests/gc23.test.ts
+node --import tsx tools/tunnel.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --gc23 --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --gc23 --hour=22 --rain
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --gc23 --rain --cameras
+```
+
 ## Estación y marcha atrás en Siete Palmas
 
 El 22 de diciembre de 2026 pasaron 181 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por el módulo del coche de 594,72 kB, 150,33 kB con gzip. Los [42 recorridos desde Hoya del Enamorado](recorridos.md) terminaron sin recolocaciones. Las distancias redondeadas se mantuvieron en 621,86 km en seco y 621,85 km en mojado. Los recorridos se solapan.

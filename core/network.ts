@@ -1,3 +1,13 @@
+import { upperWay, roundWays, roundPose, circlePaint } from "./escaleritas.ts";
+import {
+  GC23,
+  exposure,
+  gcPaint,
+  southbound,
+  firstZ,
+  lastZ,
+  rightX,
+} from "./gc23.ts";
 import { serviceWays, nearPad, padPavement, padPaint } from "./forecourt.ts";
 import { Shelter, shelterTiles } from "./shelter.ts";
 import {
@@ -180,6 +190,7 @@ export async function load() {
   );
 }
 export class Network {
+  readonly gc23: GC23;
   meta: Manifest;
   data: Dataset;
   pos: Int32Array;
@@ -291,8 +302,11 @@ export class Network {
           this.decks.set(Math.abs(i), i > 0 ? [y, end] : [end, y]);
         }
       }
+    this.gc23.prepare(this);
   }
   roadHeight(p: Point, i: number) {
+    const section = this.gc23.byEdge.get(Math.abs(i));
+    if (section) return this.gc23.height(section, p.z);
     const deck = this.decks.get(Math.abs(i));
     if (!deck) return this.height(p.x, p.z);
     const t = this.project(p, Math.abs(i)).t;
@@ -336,7 +350,11 @@ export class Network {
     const felo = way && avenue(way[0]);
     const lights = way && nearbySignal(way[0], p);
     const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
+    const motorway = this.gc23.byEdge.get(Math.abs(i));
+    const upper = way && upperWay(way[0]);
     const patches: Patch[] | undefined =
+      upper ||
+      motorway ||
       station ||
       shopping ||
       rotunda ||
@@ -358,6 +376,8 @@ export class Network {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
+          (upper && circlePaint(point)) ||
+          (motorway && gcPaint(motorway, point)) ||
           (station && padPaint(point)) ||
           (rotunda && farinosPaint(point)) ||
           (shopping && mallPaint(shopping, point)) ||
@@ -376,6 +396,7 @@ export class Network {
                 point,
                 park,
               );
+        if (motorway) patch.rain = exposure(motorway, point.z);
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
       }
       return this.roadHeight(point, i);
@@ -450,6 +471,7 @@ export class Network {
           list.push(i);
         }
     }
+    this.gc23 = new GC23(this);
     this.devices = indexDevices(this);
   }
   node(n: number) {
@@ -475,6 +497,7 @@ export class Network {
   point(i: number, t = 0.5, lane = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && i > 0 && roundWays.has(r[0])) return roundPose(a, b, t);
     if (lane && i > 0 && farinosRing.has(r[0])) return circlePosition(a, b, t);
     const track = lane && i > 0 && avenueEdge(r[0], a);
     if (track)
@@ -492,6 +515,18 @@ export class Network {
         yaw,
       });
       if (point) return point;
+    }
+    const section = lane && i > 0 && this.gc23?.byEdge.get(i);
+    if (section) {
+      const z = a.z + (b.z - a.z) * t;
+      return {
+        x: rightX(section, z),
+        z,
+        yaw: Math.atan2(
+          b.z - a.z,
+          (rightX(section, z + 0.5) - rightX(section, z - 0.5)) * (b.z - a.z),
+        ),
+      };
     }
     const off = lane
       ? r[0] === sharedWay
@@ -529,7 +564,19 @@ export class Network {
       edge = 0,
       t = 0,
       d = Infinity;
+    const level = spawn ? undefined : this.gc23.tracking(p, prev);
     for (const i of this.near(p.x, p.z, r)) {
+      if (level !== undefined) {
+        const s = this.gc23.byEdge.get(i);
+        if (
+          !s
+            ? level !== 0
+            : level !== (southbound(s) ? 1 : -1) ||
+              p.z < firstZ(s) ||
+              p.z > lastZ(s)
+        )
+          continue;
+      }
       let h = this.project(p, i);
       if (h.d > r) continue;
       const w = this.way(i);

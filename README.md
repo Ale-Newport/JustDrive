@@ -14,6 +14,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
+En la web, abre **Academia → 21. Túneles** para [practicar las luces y la distancia en la GC-23](docs/uso.md#túneles-de-la-gc-23). Un turismo reduce la velocidad bajo la glorieta de Escaleritas. Pulsa **C** para observarlo desde el asiento del conductor.
+
+![Luces y distancia desde la cabina en el paso inferior de Escaleritas](docs/media/gc23-cabina.jpg)
+
 Para llegar a los centros comerciales por Hoya de la Gallina, elige [Rotonda Doctor Manuel Paradas Fariñós](docs/uso.md#glorieta-de-siete-palmas) en el selector de salida. Abre el reloj, pulsa **Atardecer** y elige **60×** para ver el cambio de luz mientras conduces. El tráfico y el coche siguen a velocidad normal.
 
 ![Los dos centros comerciales desde la glorieta de Siete Palmas en JustDrive](docs/media/farinos.jpg)
@@ -70,7 +74,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay quince demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay dieciséis demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

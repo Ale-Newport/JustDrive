@@ -36,7 +36,13 @@ export function overlapsLevel(
   b: Pose,
   j: number,
 ) {
-  if (!net.decks.has(Math.abs(i)) && !net.decks.has(Math.abs(j))) return true;
+  if (
+    !net.decks.has(Math.abs(i)) &&
+    !net.decks.has(Math.abs(j)) &&
+    !net.gc23.byEdge.has(Math.abs(i)) &&
+    !net.gc23.byEdge.has(Math.abs(j))
+  )
+    return true;
   return Math.abs(net.roadHeight(a, i) - net.roadHeight(b, j)) < 2.35;
 }
 export function hullContact(

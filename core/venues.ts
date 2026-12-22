@@ -161,6 +161,30 @@ export const venues = [
     z: 12046.9,
     road: { x: 45193.75, z: 12041.56 },
   },
+  {
+    name: "GC-23 · Paso inferior de Escaleritas hacia el sur",
+    area: "Ciudad Alta",
+    way: 158895466,
+    x: 46417.5,
+    z: 11257.3,
+    road: { x: 46416.81, z: 11128 },
+  },
+  {
+    name: "GC-23 · Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte",
+    area: "La Ballena",
+    way: 700495182,
+    x: 46408.4,
+    z: 11727.1,
+    road: { x: 46405.71, z: 11765 },
+  },
+  {
+    name: "Escaleritas · Rotonda Fernando Giménez Navarro",
+    area: "Ciudad Alta",
+    way: 176322942,
+    x: 46414.78,
+    z: 11318.54,
+    road: { x: 46364.9, z: 11357.1 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

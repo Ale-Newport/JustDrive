@@ -1,3 +1,10 @@
+import { TunnelLesson, tunnelSite } from "../../core/tunnel-lesson.ts";
+import {
+  escaleritas,
+  upperWay,
+  radius as roundRadius,
+} from "../../core/escaleritas.ts";
+import { escaleritasKerb, wallContact } from "../../core/gc23-contact.ts";
 import {
   reverseSite,
   reversePose,
@@ -165,6 +172,7 @@ export async function drive(
   if (s.wind) await net.loadShelter();
   const sim = $("sim"),
     demo =
+      type === "tunnelDemo" ||
       type === "bayDemo" ||
       type === "clutchDemo" ||
       type === "windDemo" ||
@@ -205,6 +213,16 @@ export async function drive(
   const prepared =
     !incident && s.mode === 2 && s.lesson === 16 && s.car === 0
       ? reverseSite(net)
+      : undefined;
+  const entrance =
+    !incident && s.mode === 2 && s.lesson === 20 && s.car === 0
+      ? tunnelSite(net)
+      : undefined;
+  const tunnel =
+    entrance &&
+    entrance.edge === start.edge &&
+    Math.abs(start.t - entrance.t) < 0.001
+      ? new TunnelLesson(net)
       : undefined;
   const back =
     prepared &&
@@ -307,7 +325,7 @@ export async function drive(
       : undefined;
   const traffic = new Traffic(
     net,
-    back || transit || rain || steering || bite ? 0 : s.density,
+    tunnel || back || transit || rain || steering || bite ? 0 : s.density,
     s.seed,
   );
   if (rain) traffic.cycles.lesson = rain;
@@ -352,7 +370,8 @@ export async function drive(
   view.world.signalOffset = signals
     ? signalOffset
     : (incident?.frames[0].signalOffset ?? 0);
-  if (signals) traffic.agents = signals.actors;
+  if (tunnel) traffic.agents = tunnel.actors;
+  else if (signals) traffic.agents = signals.actors;
   else if (shift) traffic.agents = shift.actors;
   else if (ring instanceof JunctionLesson) traffic.service.runs = [ring.lead];
   else if (ring) traffic.agents = [ring.actor];
@@ -390,6 +409,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (tunnel) report.tunnel = tunnel.attempt;
   if (back) report.reverseBay = back.attempt;
   if (bite) report.bite = bite.attempt;
   if (steering) report.steering = steering.attempt;
@@ -402,7 +422,7 @@ export async function drive(
   else if (ring instanceof YieldLesson) report.yield = ring.attempt;
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
-  let hold = (!!back || !!signals?.attempt.night) && !demo,
+  let hold = (!!tunnel || !!back || !!signals?.attempt.night) && !demo,
     furthest = 0;
   const bay = view.world.bay;
   const cross = traffic.crossing,
@@ -444,6 +464,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.tunnel ||
     report.bite ||
     report.steering ||
     report.rain ||
@@ -487,6 +508,9 @@ export async function drive(
           ? '<button data-touch="hand">F. mano</button>'
           : "") +
         '<button data-touch="lights">Luces</button><button data-touch="wiper">Limpia</button>';
+    if (tunnel)
+      pad.innerHTML =
+        '<button data-touch="hand">F. mano</button><button data-touch="lights">Luces</button>';
     $("touch").append(pad);
   }
   if (s.mode === 4) {
@@ -500,7 +524,7 @@ export async function drive(
     rough = false,
     paused = false,
     belt = true,
-    lights = !signals?.attempt.night && view.solar.dipped,
+    lights = !tunnel && !signals?.attempt.night && view.solar.dipped,
     turn = 0,
     wiper = false,
     high = false,
@@ -820,6 +844,8 @@ export async function drive(
       width(r) / 2 +
       lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
     const flare =
+      (upperWay(r[0]) && roundRadius(c) < escaleritas.outer + 0.28) ||
+      net.gc23.byEdge.has(Math.abs(edge)) ||
       localPavement(r[0], c) ||
       padPavement(c) ||
       farinosPavement(c) ||
@@ -1018,7 +1044,10 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "bayDemo" && back) back.drive(c, u, t);
+    if (type === "tunnelDemo" && tunnel) {
+      lights = t > 0.68;
+      tunnel.drive(c, u, t);
+    } else if (type === "bayDemo" && back) back.drive(c, u, t);
     else if (type === "clutchDemo" && bite) bite.drive(c, u, t);
     else if (type === "windDemo" && steering) steering.drive(c, u, t);
     else if (type === "rainDemo" && rain) {
@@ -1052,11 +1081,12 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      if (!ring && !shift && !signals) traffic.populate(c);
+      if (!tunnel && !ring && !shift && !signals) traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
-    if (signals) signals.move(t);
+    if (tunnel) tunnel.move();
+    else if (signals) signals.move(t);
     else if (shift) shift.move(c);
     else if (ring) ring.move(c);
     else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
@@ -1067,7 +1097,10 @@ export async function drive(
       windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough, wind);
     const way = net.way(edge)[0];
+    const wall = wallContact(net, c, edge);
     const kerbHit =
+      wall ??
+      escaleritasKerb(c, way) ??
       padCurb(c) ??
       farinosCurb(c) ??
       feriaCurb(c) ??
@@ -1087,12 +1120,17 @@ export async function drive(
         ? constrainCurb(c, bay)
         : undefined;
     if (curb !== undefined && curb > 0.15 && !report.parking)
-      log("off", "Contacto con bordillo simulado");
+      log(
+        "off",
+        wall
+          ? "Contacto con barrera de la GC-23"
+          : "Contacto con bordillo simulado",
+      );
     const island = constrainIsland(c);
     if (island !== undefined && island > 0.15 && !colliding)
       log("off", "Contacto con isleta simulada");
     let contact = island !== undefined;
-    if (!net.way(edge)[8])
+    if (!net.way(edge)[8] && !net.gc23.byEdge.has(Math.abs(edge)))
       for (const sector of view.world.trunks.values())
         for (const tree of sector) {
           const hit = trunkContact(c, tree);
@@ -1167,6 +1205,7 @@ export async function drive(
     if (ticks % 4 === 0) {
       if (
         net.way(edge)[8] === 0 &&
+        !net.gc23.byEdge.has(Math.abs(edge)) &&
         view.world.blocked(bodyCenter(c, spec), spec.width, spec.length)
       ) {
         Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
@@ -1182,6 +1221,16 @@ export async function drive(
           demo && !parking.done
             ? demonstrationStep
             : parkingPrompt(parking, c, hold);
+      }
+    }
+    if (tunnel) {
+      tunnel.check(c, lights && !high && !fog, contact || curb !== undefined);
+      if (ticks % 12 === 1) {
+        const key = (k: string) => k.replace("Key", "");
+        $("nav").textContent =
+          hold && lights
+            ? "Suelta el freno de mano · " + key(s.keys.hand)
+            : tunnel.prompt(c, key(s.keys.lights));
       }
     }
     if (back) {
@@ -1235,32 +1284,35 @@ export async function drive(
     if (
       demo &&
       (t >
-        (back
-          ? 14
-          : bite
-            ? 13
-            : steering
-              ? 26
-              : signals
-                ? 36
-                : shift
-                  ? 29
-                  : rain
-                    ? 33
-                    : transit
-                      ? 38
-                      : braking
-                        ? 18
-                        : ring instanceof JunctionLesson
-                          ? 37
-                          : ring
-                            ? 31
-                            : hill
-                              ? 11
-                              : report.crossing
-                                ? 27
-                                : 16) ||
-        (!back &&
+        (tunnel
+          ? 35
+          : back
+            ? 14
+            : bite
+              ? 13
+              : steering
+                ? 26
+                : signals
+                  ? 36
+                  : shift
+                    ? 29
+                    : rain
+                      ? 33
+                      : transit
+                        ? 38
+                        : braking
+                          ? 18
+                          : ring instanceof JunctionLesson
+                            ? 37
+                            : ring
+                              ? 31
+                              : hill
+                                ? 11
+                                : report.crossing
+                                  ? 27
+                                  : 16) ||
+        (!tunnel &&
+          !back &&
           !bite &&
           !steering &&
           !signals &&

@@ -625,7 +625,12 @@ export function advance(
     patches = typeof ground === "number" ? undefined : ground.patches;
   const friction = (j: number) => {
     const material = surfaces[patches?.[j].material ?? "asphalt"];
-    return (wet ? material.wet : material.dry) * (rough ? 0.54 : 1);
+    const rain = wet ? (patches?.[j].rain ?? 1) : 0;
+    const grip =
+      rain === 1
+        ? material.wet
+        : material.dry + (material.wet - material.dry) * rain;
+    return grip * (rough ? 0.54 : 1);
   };
   const averageGrip = patches
     ? (friction(0) + friction(1) + friction(2) + friction(3)) * 0.25

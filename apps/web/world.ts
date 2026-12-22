@@ -86,6 +86,14 @@ import { boulevard as shoppingRoad, mallZebras } from "../../core/mall.ts";
 import { arcade, shopWindow, shoppingCenter, mallIndex } from "./mall.ts";
 import { boulevardMaterial, commercialStreet } from "./boulevard.ts";
 import { buildVenues, venueId } from "./venues.ts";
+import {
+  escaleritas,
+  roundWays,
+  upperWay,
+  radius as roundRadius,
+} from "../../core/escaleritas.ts";
+import { buildEscaleritas } from "./escaleritas.ts";
+import { gallery } from "./gc23.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
@@ -1133,9 +1141,32 @@ export class World {
       props = new Batch(),
       rand = rng(cx * 573 + cz);
     const nearby = net.near(originX + 80, originZ + 80, 110);
-    const tunnels = Array.from(nearby)
-      .filter((i) => net.way(i)[8] < 0 && net.len(i) > 0.05)
+    const bores = Array.from(nearby)
+      .filter(
+        (i) =>
+          net.way(i)[8] < 0 && net.len(i) > 0.05 && !net.gc23.byEdge.has(i),
+      )
       .map((i) => bore(net, i));
+    const local =
+      originX < 46460 &&
+      originX + size > 46365 &&
+      originZ < 11810 &&
+      originZ + size > 11025;
+    const tunnels = local ? [...bores, ...net.gc23.cuts(nearby)] : bores;
+    const earthCuts = local
+      ? [...bores, ...net.gc23.cuts(nearby, true)]
+      : bores;
+    if (local) {
+      const road = gallery(
+        new Batch(),
+        net,
+        nearby,
+        inside,
+        this.quality > 0,
+        this.reflection,
+      );
+      if (road) group.add(road);
+    }
     const overlay = new Batch();
     if (tunnels.length)
       for (const parts of [b, props, houses]) {
@@ -1201,7 +1232,7 @@ export class World {
         const color =
           a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x747842 : 0x9a8b65;
         let pieces: V[][] | undefined;
-        for (const cut of tunnels) {
+        for (const cut of earthCuts) {
           if (
             x > cut.maxX ||
             x + 5 < cut.minX ||
@@ -1238,6 +1269,8 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    if (inside(escaleritas.x, escaleritas.z))
+      buildEscaleritas(b, props, net, this.wet, this.quality > 0);
     if (inside(farinos.x, farinos.z))
       buildFarinos(
         b,
@@ -1274,6 +1307,7 @@ export class World {
       this.wet ? 0x343b40 : asphalt,
     );
     for (const i of nearby) {
+      if (net.gc23.byEdge.has(i) || roundWays.has(net.way(i)[0])) continue;
       const { a, yaw } = net.segment(i),
         r = net.way(i),
         w = width(r),
@@ -1356,6 +1390,7 @@ export class World {
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
+          !(upperWay(r[0]) && roundRadius({ x, z }) < 40.85) &&
           !omitService(r[0], { x, z }) &&
           !farinosClip(r[0], { x, z }) &&
           !feriaClip(r[0], { x, z }) &&
@@ -1374,6 +1409,7 @@ export class World {
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
+        if (upperWay(r[0]) && roundRadius(midPoint) < 39.6) continue;
         if (
           omitService(r[0], midPoint) ||
           farinosClip(r[0], midPoint) ||
@@ -1574,6 +1610,7 @@ export class World {
             }
           } else if (
             urban &&
+            !(upperWay(r[0]) && roundRadius(midPoint) < 43) &&
             (d >= 3 || net.devices.nodes.has(net.from(i))) &&
             (end < l - 3 || net.devices.nodes.has(net.to(i)))
           ) {

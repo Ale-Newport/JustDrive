@@ -686,14 +686,44 @@ export function streets(
     if (id === feria.lot.id) continue;
     if (colorsByUse[kind]) {
       if (kind === "square" && id === 849844178) continue;
+      if (kind === "garden" && id === 203236856) continue;
       if (kind === "garden" && id === patios.east.garden) continue;
       const points: T.Vector2[] = [];
       for (let i = 0; i < coords.length; i += 2)
         points.push(new T.Vector2(coords[i] / 10, coords[i + 1] / 10));
       const verts = points.map((p) => [p.x, H(p.x, p.y) - 0.23, p.y] as V);
       if (verts.length < 3) continue;
-      for (const [a, d, c] of T.ShapeUtils.triangulateShape(points, []))
-        b.tri(verts[a], verts[d], verts[c], colorsByUse[kind]);
+      // The gardens flanking the GC-23 viaduct have long, thin triangles.
+      // Drape their interiors as well as their boundaries, or hanging sheets
+      // connect the two roundabouts across the open cut.
+      const drape = (a: V, d: V, c: V) => {
+        const length = (p: V, q: V) => (p[0] - q[0]) ** 2 + (p[2] - q[2]) ** 2;
+        const l = length(a, d),
+          m = length(d, c),
+          n = length(c, a);
+        if (Math.max(l, m, n) < 64) return b.tri(a, d, c, colorsByUse[kind]);
+        if (m > l && m >= n) [a, d, c] = [d, c, a];
+        else if (n > l) [a, d, c] = [c, a, d];
+        const x = (a[0] + d[0]) * 0.5,
+          z = (a[2] + d[2]) * 0.5;
+        const mid: V = [x, H(x, z) - 0.23, z];
+        drape(a, mid, c);
+        drape(mid, d, c);
+      };
+      const hillside =
+        kind === "garden" && (id === 831920048 || id === 831920057);
+      const oldCuts = b.cuts,
+        oldOverlay = b.overlay;
+      if (hillside) {
+        b.cuts = net.gc23.cuts(net.gc23.byEdge.keys(), true);
+        b.overlay = undefined;
+      }
+      for (const [a, d, c] of T.ShapeUtils.triangulateShape(points, [])) {
+        if (hillside) drape(verts[a], verts[d], verts[c]);
+        else b.tri(verts[a], verts[d], verts[c], colorsByUse[kind]);
+      }
+      b.cuts = oldCuts;
+      b.overlay = oldOverlay;
       if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
         continue;
       if (kind === "football" || kind === "pitch") {
