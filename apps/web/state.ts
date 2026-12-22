@@ -171,6 +171,7 @@ export type Report = {
   wheel?: { seconds: number; angle: number; torque: number };
   fitting?: import("../../core/fitting.ts").FitResult;
   rain?: RainAttempt;
+  motorway?: import("../../core/motorway.ts").MotorwayAttempt;
   tunnel?: import("../../core/tunnel-lesson.ts").TunnelAttempt;
   merge?: import("../../core/merge.ts").MergeAttempt;
   switches?: import("../../core/controls-lesson.ts").ControlsAttempt;

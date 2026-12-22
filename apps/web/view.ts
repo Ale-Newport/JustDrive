@@ -981,7 +981,10 @@ export class View {
                 : mode === 6
                   ? -2.4
                   : (instructor ? -0.63 : -0.14) - (s.seatBack || 0) / 100;
-    const trench = world.net.gc23.byEdge.has(Math.abs(this.edge));
+    const trench =
+      world.net.gc23.byEdge.has(Math.abs(this.edge)) ||
+      world.net.ramp.byEdge.has(Math.abs(this.edge)) ||
+      world.net.ramp.north.has(Math.abs(this.edge));
     const tunnel = !!this.edge && world.net.way(this.edge)[8] < 0;
     for (const eye of [cam, this.rear, this.sideCamera]) {
       if (tunnel || trench) eye.layers.disable(2);

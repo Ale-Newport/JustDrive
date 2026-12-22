@@ -4,6 +4,19 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Autovías en la GC-23
+
+Abre **Academia → 20. Autovías**. Elige **Ver demostración en 3D** o **Preparar ramal sur → Iniciar conducción**. El ejercicio selecciona un compacto automático, a las 13 h y en seco. La opción de práctica libre conserva la salida de tu zona.
+
+1. Pulsa y suelta **Espacio** para soltar el freno de mano. Acelera con **W**. Mantén hasta 60 km/h en el primer tramo junto a las guaguas estacionadas.
+2. Sigue el borde derecho mientras se estrecha la calzada. Da toques cortos de **A** y **D**. Al cambiar el límite a 80, regula el acelerador para llegar al final de las líneas convergentes entre 50 y 80 km/h.
+3. Pulsa **C** para ver la maniobra desde el asiento. Comprueba el espejo izquierdo. El carril de acceso continúa a la derecha del turismo que circula por la autovía. Evita cruzar el cebreado.
+4. Deja al menos dos segundos con el vehículo que te precede. Reduce con **S** si se acorta el intervalo. Sigue la curva hasta **Enlace completado**. Abre **Esc → Finalizar y ver informe** para consultar el resultado.
+
+![Compacto al inicio del cebreado con el plano de carriles](media/ramal-sur.jpg)
+
+El plano local muestra en amarillo la trayectoria del ejercicio y en azul los otros vehículos. La distancia indicada es la separación en planta entre las carrocerías. El intervalo se calcula con tu velocidad actual. Los límites de la práctica y las distancias son criterios educativos del simulador. La aplicación no detecta dónde miras. El informe conserva por separado los mínimos de distancia a cada turismo.
+
 ### Mandos y niebla en Hoya
 
 Elige **Academia → 1. Conocer los mandos**. En **Ver demostración en 3D** la cámara alterna entre la cabina y el exterior. En **Practicar en el coche** pulsa **Iniciar conducción**. El compacto queda inmovilizado junto al parque Juan Pablo II con la transmisión en P, el freno de mano puesto y el motor apagado. Para practicar sin este bloqueo, selecciona **Práctica libre cerca de mi salida** y elige otro tramo.

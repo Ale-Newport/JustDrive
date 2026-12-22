@@ -82,6 +82,7 @@ type Agent = Participant & {
   lane?: Lane;
   passing?: Pass;
   edge: number;
+  through?: boolean;
   next: number;
   indicator: number;
   braking: boolean;
@@ -690,6 +691,11 @@ export class Traffic {
         if (a.lane && ++a.lane.index === a.lane.edges.length)
           a.lane = undefined;
         a.passing = undefined;
+        const path = net.ramp.byEdge.get(i);
+        a.through =
+          (net.ramp.byEdge.get(a.next)?.branch === "four" ||
+            (net.way(a.next)[2] === "GC-23" && net.way(a.next)[5] === 4)) &&
+          (a.through || path?.branch === "through");
         a.edge = a.next;
         a.next = 0;
         a.t = Math.min(
@@ -702,11 +708,13 @@ export class Traffic {
         a.wait = 0;
         a.done = false;
       }
-      const next = a.passing
-        ? passPose(a.passing, a.t * streetLength)
-        : (a.lane?.edges[a.lane.index].position(a.t) ??
-          farinosLink(net, a.edge)?.position(a.t) ??
-          approachLane(net, a.edge, a.t));
+      const next = a.through
+        ? net.point(a.edge, a.t, true, true)
+        : a.passing
+          ? passPose(a.passing, a.t * streetLength)
+          : (a.lane?.edges[a.lane.index].position(a.t) ??
+            farinosLink(net, a.edge)?.position(a.t) ??
+            approachLane(net, a.edge, a.t));
       if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
         const d = local(next, albahaca).along;
         Object.assign(

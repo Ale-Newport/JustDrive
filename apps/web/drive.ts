@@ -15,6 +15,9 @@ import {
 import { MergeLesson, mergeSite } from "../../core/merge.ts";
 import { boulevard, kerbWidth } from "../../core/mall.ts";
 import { eastLip } from "../../core/home.ts";
+import { coaches } from "../../core/ramal.ts";
+import { motorwayPlan } from "./motorway-plan.ts";
+import { MotorwayLesson, motorwaySite } from "../../core/motorway.ts";
 import { TunnelLesson, tunnelSite } from "../../core/tunnel-lesson.ts";
 import {
   escaleritas,
@@ -214,6 +217,7 @@ export async function drive(
       : undefined;
   const sim = $("sim"),
     demo =
+      type === "motorDemo" ||
       type === "tunnelDemo" ||
       type === "controlsDemo" ||
       type === "prepDemo" ||
@@ -293,6 +297,17 @@ export async function drive(
     s.car === 0
       ? reverseSite(net)
       : undefined;
+  const rampStart =
+    !incident && s.mode === 2 && s.lesson === 19 && s.car === 0
+      ? motorwaySite(net)
+      : undefined;
+  const motor =
+    rampStart &&
+    rampStart.edge === start.edge &&
+    Math.abs(start.t - rampStart.t) < 0.001
+      ? new MotorwayLesson(net)
+      : undefined;
+  let motorEnd = false;
   const entrance =
     !incident && s.mode === 2 && s.lesson === 20 && s.car === 0
       ? tunnelSite(net)
@@ -469,6 +484,7 @@ export async function drive(
     net,
     switches ||
       merge ||
+      motor ||
       tunnel ||
       back ||
       prep ||
@@ -517,6 +533,7 @@ export async function drive(
     ? signalOffset
     : (incident?.frames[0].signalOffset ?? 0);
   if (merge) traffic.agents = merge.actors;
+  else if (motor) traffic.agents = motor.actors;
   else if (tunnel) traffic.agents = tunnel.actors;
   else if (signals) traffic.agents = signals.actors;
   else if (shift) traffic.agents = shift.actors;
@@ -557,6 +574,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (motor) report.motorway = motor.attempt;
   if (tunnel) report.tunnel = tunnel.attempt;
   if (merge) {
     report.merge = merge.attempt;
@@ -581,6 +599,7 @@ export async function drive(
   let hold =
       (!!prep ||
         !!startup ||
+        !!motor ||
         !!tunnel ||
         !!merge ||
         !!back ||
@@ -629,6 +648,7 @@ export async function drive(
   else if (
     report.preparation ||
     report.merge ||
+    report.motorway ||
     report.tunnel ||
     report.startup ||
     report.gears ||
@@ -678,7 +698,7 @@ export async function drive(
           ? '<button data-touch="hand">F. mano</button>'
           : "") +
         '<button data-touch="lights">Luces</button><button data-touch="wiper">Limpia</button>';
-    if (tunnel)
+    if (tunnel || motor)
       pad.innerHTML =
         '<button data-touch="hand">F. mano</button><button data-touch="lights">Luces</button>';
     if (prep) {
@@ -1074,6 +1094,7 @@ export async function drive(
     if (nearBay) return bayPlan(ctx, c, back.attempt);
     if (showPlan)
       return parkingPlan(ctx, bay!, c, traffic.agents, report.parking!);
+    if (motor) return motorwayPlan(ctx, c, motor.actors);
     const scale = 1.36;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#192b32";
@@ -1149,6 +1170,7 @@ export async function drive(
     const flare =
       (upperWay(r[0]) && roundRadius(c) < escaleritas.outer + 0.28) ||
       net.gc23.byEdge.has(Math.abs(edge)) ||
+      net.ramp.byEdge.has(Math.abs(edge)) ||
       localPavement(r[0], c) ||
       padPavement(c) ||
       farinosPavement(c) ||
@@ -1355,6 +1377,8 @@ export async function drive(
       const state = switches.demo(t);
       ({ lights, high, fog, wiper, turn } = state);
       u.brake = state.brake ? 1 : 0;
+    } else if (type === "motorDemo" && motor) {
+      motorEnd = motor.drive(c, u, t);
     } else if (type === "tunnelDemo" && tunnel) {
       lights = t > 0.68;
       tunnel.drive(c, u, t);
@@ -1402,11 +1426,13 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      if (!merge && !tunnel && !ring && !shift && !signals) traffic.populate(c);
+      if (!merge && !motor && !tunnel && !ring && !shift && !signals)
+        traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
     if (merge) merge.move(t, wet, water);
+    else if (motor) motor.move(wet, water);
     else if (tunnel) tunnel.move();
     else if (signals) signals.move(t);
     else if (shift) shift.move(c);
@@ -1511,6 +1537,21 @@ export async function drive(
           if (!colliding && speed > 0.15)
             log("off", "Contacto con árbol simulado");
         }
+    if (
+      net.ramp.byEdge.size &&
+      c.x > 46345 &&
+      c.x < 46377 &&
+      c.z > 11739 &&
+      c.z < 11800
+    )
+      for (const bus of coaches) {
+        const hit = vehicleContact(c, bus, bus);
+        if (!hit || !overlapsLevel(net, c, edge, bus, 0)) continue;
+        contact = true;
+        const speed = resolveContact(c, hit, bus);
+        if (!colliding && speed > 0.2)
+          log("off", "Contacto con guagua estacionada");
+      }
     if (nearPad(c))
       for (const prop of fixtures) {
         const hit = vehicleContact(c, prop, prop);
@@ -1593,6 +1634,13 @@ export async function drive(
             ? demonstrationStep
             : parkingPrompt(parking, c, hold);
       }
+    }
+    if (motor) {
+      motor.check(c, contact || curb !== undefined);
+      if (ticks % 12 === 1)
+        $("nav").textContent = hold
+          ? "Suelta el freno de mano · " + s.keys.hand.replace("Key", "")
+          : motor.prompt(c);
     }
     if (tunnel) {
       tunnel.check(c, lights && !high && !fog, contact || curb !== undefined);
@@ -1708,45 +1756,49 @@ export async function drive(
     }
     if (
       demo &&
-      (t >
-        (switches
-          ? tourEnd
-          : prep
-            ? 23
-            : merge
-              ? 26
-              : tunnel
-                ? 35
-                : back
-                  ? 14
-                  : startup
-                    ? 16
-                    : gears
-                      ? 19
-                      : bite
-                        ? 13
-                        : steering
-                          ? 26
-                          : signals
-                            ? 36
-                            : shift
-                              ? 29
-                              : rain
-                                ? 33
-                                : transit
-                                  ? 38
-                                  : braking
-                                    ? 18
-                                    : ring instanceof JunctionLesson
-                                      ? 37
-                                      : ring
-                                        ? 31
-                                        : hill
-                                          ? 11
-                                          : report.crossing
-                                            ? 27
-                                            : 16) ||
+      (motorEnd ||
+        t >
+          (motor
+            ? 42
+            : switches
+              ? tourEnd
+              : prep
+                ? 23
+                : merge
+                  ? 26
+                  : tunnel
+                    ? 35
+                    : back
+                      ? 14
+                      : startup
+                        ? 16
+                        : gears
+                          ? 19
+                          : bite
+                            ? 13
+                            : steering
+                              ? 26
+                              : signals
+                                ? 36
+                                : shift
+                                  ? 29
+                                  : rain
+                                    ? 33
+                                    : transit
+                                      ? 38
+                                      : braking
+                                        ? 18
+                                        : ring instanceof JunctionLesson
+                                          ? 37
+                                          : ring
+                                            ? 31
+                                            : hill
+                                              ? 11
+                                              : report.crossing
+                                                ? 27
+                                                : 16) ||
         (!switches &&
+          !motor &&
           !tunnel &&
           !merge &&
           !prep &&

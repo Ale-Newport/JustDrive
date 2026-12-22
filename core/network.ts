@@ -1,3 +1,4 @@
+import { Ramp, rampPaint, rampArea, shelter } from "./ramal.ts";
 import { upperWay, roundWays, roundPose, circlePaint } from "./escaleritas.ts";
 import {
   GC23,
@@ -103,13 +104,15 @@ export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const nameOf = (r: Way) =>
   r[1] ||
   r[2] ||
-  (serviceWays.has(r[0])
-    ? r[0] === 824199614
-      ? "Siete Palmas · Aparcamiento"
-      : "Siete Palmas · Estación de servicio"
-    : r[9]
-      ? "Glorieta"
-      : "Vía sin nombre");
+  (r[0] === 158806400 || r[0] === 763979019
+    ? "GC-23 · Ramal sur"
+    : serviceWays.has(r[0])
+      ? r[0] === 824199614
+        ? "Siete Palmas · Aparcamiento"
+        : "Siete Palmas · Estación de servicio"
+      : r[9]
+        ? "Glorieta"
+        : "Vía sin nombre");
 // Only the mapped single shared approach, preserving the raw centreline
 // for graph and edition matching. Both directions use the same path.
 export const sharedWay = patios.lugo.way;
@@ -199,6 +202,7 @@ export async function load() {
 }
 export class Network {
   readonly gc23: GC23;
+  readonly ramp: Ramp;
   meta: Manifest;
   data: Dataset;
   pos: Int32Array;
@@ -311,10 +315,14 @@ export class Network {
         }
       }
     this.gc23.prepare(this);
+    this.ramp.prepare(this);
   }
   roadHeight(p: Point, i: number) {
     const section = this.gc23.byEdge.get(Math.abs(i));
     if (section) return this.gc23.height(section, p.z);
+    if (this.ramp.byEdge.has(Math.abs(i))) return this.ramp.height(p.x, p.z);
+    if (this.ramp.north.has(Math.abs(i)))
+      return this.ramp.northHeight(p, this.height(p.x, p.z));
     const deck = this.decks.get(Math.abs(i));
     if (!deck) return this.height(p.x, p.z);
     const t = this.project(p, Math.abs(i)).t;
@@ -359,11 +367,13 @@ export class Network {
     const lights = way && nearbySignal(way[0], p);
     const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
     const motorway = this.gc23.byEdge.get(Math.abs(i));
+    const ramp = this.ramp.byEdge.has(Math.abs(i));
     const upper = way && upperWay(way[0]);
     const patches: Patch[] | undefined =
       (way && way[8] < 0) ||
       upper ||
       motorway ||
+      ramp ||
       station ||
       shopping ||
       rotunda ||
@@ -388,6 +398,7 @@ export class Network {
         const patch: Patch =
           (upper && circlePaint(point)) ||
           (motorway && gcPaint(motorway, point)) ||
+          (ramp && rampPaint(point.x, point.z)) ||
           (station && padPaint(point)) ||
           (rotunda && farinosPaint(point)) ||
           (shopping && mallPaint(shopping, point)) ||
@@ -413,16 +424,18 @@ export class Network {
           }
         } else if (
           s.tread &&
-          (fondos || hoya || park || shopping) &&
+          (fondos || hoya || park || shopping || ramp) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = shopping
-            ? mallArea(shopping, point, yaw, s.tread)
-            : fondos
-              ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
-              : homeArea(point, yaw, s.tread);
+          const share = ramp
+            ? rampArea(point.x, point.z, yaw, s.tread)
+            : shopping
+              ? mallArea(shopping, point, yaw, s.tread)
+              : fondos
+                ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
+                : homeArea(point, yaw, s.tread);
           // Keep unrelated markings such as signal stops on their own model.
           if (share > 0) {
             patch.paintShare = share;
@@ -430,7 +443,8 @@ export class Network {
           }
         }
         if (park) droppedLip(point, p.yaw, patch);
-        if (motorway) patch.rain = exposure(motorway, point.z);
+        if (ramp) patch.rain = shelter(point.x, point.z);
+        else if (motorway) patch.rain = exposure(motorway, point.z);
         else if (way && way[8] < 0) patch.rain = 0;
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
       }
@@ -512,6 +526,7 @@ export class Network {
         }
     }
     this.gc23 = new GC23(this);
+    this.ramp = new Ramp(this);
     this.devices = indexDevices(this);
   }
   node(n: number) {
@@ -534,7 +549,7 @@ export class Network {
       b = this.node(this.to(i));
     return { a, b, yaw: Math.atan2(b.z - a.z, b.x - a.x) };
   }
-  point(i: number, t = 0.5, lane = false): Pose {
+  point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
     if (lane && i > 0 && roundWays.has(r[0])) return roundPose(a, b, t);
@@ -581,6 +596,8 @@ export class Network {
         yaw: yaw + Math.atan((homeLane(u - 0.05) - homeLane(u + 0.05)) * 10),
       };
     }
+    const ramp = lane && i > 0 && this.ramp?.byEdge.get(i);
+    if (ramp) return this.ramp.position(this, ramp, t, through);
     const section = lane && i > 0 && this.gc23?.byEdge.get(i);
     if (section) {
       const z = a.z + (b.z - a.z) * t;
@@ -596,7 +613,7 @@ export class Network {
     const off = lane
       ? r[0] === sharedWay
         ? Math.sign(i) * patios.lugo.offset
-        : (width(r) * (1 - 1 / lanes(r))) / 2
+        : (width(r) * (1 - (through && lanes(r) >= 4 ? 3 : 1) / lanes(r))) / 2
       : 0;
     return {
       x: a.x + (b.x - a.x) * t - Math.sin(yaw) * off,
@@ -629,6 +646,15 @@ export class Network {
       edge = 0,
       t = 0,
       d = Infinity;
+    if (
+      !spawn &&
+      prev &&
+      (this.ramp.byEdge.has(Math.abs(prev)) ||
+        this.gc23.byEdge.has(Math.abs(prev)))
+    ) {
+      const tracked = this.ramp.tracking(p, prev, r);
+      if (tracked) return tracked;
+    }
     const level = spawn ? undefined : this.gc23.tracking(p, prev);
     for (const i of this.near(p.x, p.z, r)) {
       if (level !== undefined) {

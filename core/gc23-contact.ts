@@ -1,3 +1,4 @@
+import { gate, railX, start, end, portal } from "./ramal.ts";
 import { escaleritas as ring, upperWay } from "./escaleritas.ts";
 import { bodyCenter, type Contact } from "./contact.ts";
 import { edgeX, firstZ, lastZ, southbound } from "./gc23.ts";
@@ -8,7 +9,8 @@ import { cars, type Vehicle } from "./vehicle.ts";
 // the taper. Compute torque about the centre of mass, not the box centre.
 export function wallContact(net: Network, c: Vehicle, edge: number) {
   const section = net.gc23.byEdge.get(Math.abs(edge));
-  if (!section) return;
+  const ramp = net.ramp.byEdge.get(Math.abs(edge));
+  if (!section && !ramp) return;
   const spec = cars[c.index],
     p = bodyCenter(c, spec),
     co = Math.cos(c.yaw),
@@ -18,8 +20,9 @@ export function wallContact(net: Network, c: Vehicle, edge: number) {
     for (const v of [-spec.width / 2, spec.width / 2]) {
       const x = p.x + u * co - v * si,
         z = p.z + u * si + v * co;
-      const s =
-        z >= firstZ(section) && z <= lastZ(section)
+      const s = !section
+        ? undefined
+        : z >= firstZ(section) && z <= lastZ(section)
           ? section
           : [...net.gc23.byEdge.values()].find(
               (s) =>
@@ -27,11 +30,18 @@ export function wallContact(net: Network, c: Vehicle, edge: number) {
                 z >= firstZ(s) &&
                 z <= lastZ(s),
             );
-      if (!s) continue;
+      if (
+        !s &&
+        (!ramp || z < (ramp.branch === "entry" ? start : portal) || z > end)
+      )
+        continue;
       for (const sign of [-1, 1]) {
-        const d = (x - edgeX(s, z, sign)) * sign + (s.covered ? 0 : 0.15);
+        if (ramp?.branch === "entry" && sign < 0 && gate(z)) continue;
+        const at = (q: number) =>
+          s ? edgeX(s, q, sign) : railX(q, sign, ramp?.branch === "entry");
+        const d = (x - at(z)) * sign + (s?.covered ? 0 : 0.15);
         if (d <= 0) continue;
-        const m = (edgeX(s, z + 0.1, sign) - edgeX(s, z - 0.1, sign)) * 5;
+        const m = (at(z + 0.1) - at(z - 0.1)) * 5;
         const scale = 1 / Math.hypot(1, m),
           nx = -sign * scale,
           nz = -nx * m,

@@ -441,6 +441,16 @@ export function streets(
           continue;
         }
       }
+      // Rows of compact crowns on the embankment by Cronista Martín
+      // Moreno. Keep their mapped positions. Species and heights inferred.
+      if (
+        (id >= 11014535629 && id <= 11014535633) ||
+        (id >= 11014535812 && id <= 11014535819)
+      ) {
+        datePalm(props, x, y - 0.42, z, 3.8 + rand() * 2.9, id, quality === 2);
+        trunks.push({ x, z, radius: 0.24 });
+        continue;
+      }
       const station = (z - 11304.9 - 0.194 * (x - 45831.3)) * 0.982;
       const plaza = station > 61 && station < 131 && k < -20 && k > -41.5;
       if (kind === "palm" || plaza) {
@@ -539,6 +549,7 @@ export function streets(
         (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
         rand() * 1.5;
       const localTree = !!(
+        (x > 46208 && x < 46432 && z > 11710 && z < 12240) ||
         circle ||
         felo ||
         hoya ||

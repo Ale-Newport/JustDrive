@@ -10,6 +10,7 @@ import { mergeSite } from "../../core/merge.ts";
 import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
+import { motorwaySite, success as motorSuccess } from "../../core/motorway.ts";
 import {
   tunnelSite,
   success as tunnelSuccess,
@@ -427,6 +428,19 @@ async function setLesson(i: number, local = false) {
         btn("fitPractice", "Ajustar en la cabina") +
         btn("fitDemo", "Ver demostración en 3D", "secondary") +
         btn("fitLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
+  if (i === 19 && !local && motorwaySite(net)) {
+    show(
+      "Autovías · Ramal de la GC-23",
+      "<p>Desde la rotonda Doctor Juan Díaz Rodríguez, sigue en sentido sur bajo la avenida Cronista Martín Moreno. El ramal se convierte en el carril derecho. Un turismo llega por la izquierda y el coche de delante reduce la velocidad.</p>" +
+        "<p>Con los mandos iniciales, pulsa y suelta Espacio. Acelera con W y regula la velocidad con S. Usa toques cortos de A y D. Mira el espejo izquierdo y mantén todo el coche entre las líneas.</p>" +
+        "<p>Respeta los 60 km/h del primer tramo. Pasa el final del cebreado a 50–80 km/h y deja dos segundos o más al coche de delante hasta completar la curva.</p>" +
+        "<p>Compacto automático, de día y en seco. Los umbrales son del ejercicio. La rasante, el tráfico y las marcas ocultas por el puente son aproximados.</p>" +
+        btn("motorPractice", "Preparar ramal sur") +
+        btn("motorDemo", "Ver demostración en 3D", "secondary") +
+        btn("motorLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
     return;
   }
@@ -1195,20 +1209,26 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "motorLocal":
+      return setLesson(19, true);
     case "tunnelLocal":
       return setLesson(20, true);
+    case "motorPractice":
+    case "motorDemo":
     case "tunnelPractice":
     case "tunnelDemo": {
-      const site = tunnelSite(net);
-      if (!site) return setLesson(20, true);
+      const motor = k === "motorDemo" || k === "motorPractice";
+      const lesson = motor ? 19 : 20;
+      const site = motor ? motorwaySite(net) : tunnelSite(net);
+      if (!site) return setLesson(lesson, true);
       dlg.close();
-      if (k === "tunnelDemo") {
+      if (k === "tunnelDemo" || k === "motorDemo") {
         await start(-1, k);
-        return setLesson(20);
+        return setLesson(lesson);
       }
       choosingGoal = false;
       Object.assign(s, {
-        lesson: 20,
+        lesson,
         mode: 2,
         car: 0,
         assist: false,
@@ -1929,6 +1949,31 @@ function summary(r: Report) {
           r.water.drag.toFixed(1) +
           " N."
         : "") +
+      (r.motorway
+        ? "</p><p>Ramal sur · " +
+          (r.motorway.done
+            ? motorSuccess
+            : esc(r.motorway.error || "Objetivo pendiente")) +
+          "</p><p>Máxima " +
+          num(r.motorway.speed) +
+          " km/h" +
+          (r.motorway.entry !== undefined
+            ? " · Fin del cebreado " + num(r.motorway.entry) + " km/h"
+            : "") +
+          (r.motorway.gap !== undefined
+            ? "</p><p>Distancia mínima al coche de delante " +
+              num(r.motorway.gap) +
+              " m"
+            : "") +
+          (r.motorway.seconds !== undefined
+            ? " · Intervalo mínimo " + num(r.motorway.seconds) + " s"
+            : "") +
+          (r.motorway.side !== undefined
+            ? "</p><p>Distancia mínima al turismo de la izquierda " +
+              num(r.motorway.side) +
+              " m"
+            : "")
+        : "") +
       (r.tunnel
         ? "</p><p>GC-23 · " +
           (r.tunnel.done
@@ -2403,6 +2448,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const motor = type === "motorDemo" ? motorwaySite(net) : undefined;
+  if (type === "motorDemo" && !motor) return;
   const tunnel = type === "tunnelDemo" ? tunnelSite(net) : undefined;
   if (type === "tunnelDemo" && !tunnel) return;
   const controls = type === "controlsDemo";
@@ -2449,6 +2496,7 @@ async function start(event = -1, type = "") {
   const demo =
     controls ||
     !!merge ||
+    !!motor ||
     !!tunnel ||
     !!back ||
     !!startup ||
@@ -2486,47 +2534,50 @@ async function start(event = -1, type = "") {
                 ? 0
                 : merge
                   ? 8
-                  : tunnel
-                    ? 20
-                    : back
-                      ? type === "prepDemo"
-                        ? 2
-                        : 16
-                      : startup
-                        ? 3
-                        : gears
-                          ? 6
-                          : bite
-                            ? 4
-                            : steering
-                              ? 5
-                              : signals
-                                ? night
-                                  ? 22
-                                  : 11
-                                : shift
-                                  ? 14
-                                  : arena
-                                    ? 23
-                                    : transit
-                                      ? 9
-                                      : braking
-                                        ? 7
-                                        : ring
-                                          ? type === "junctionDemo"
-                                            ? 10
-                                            : type === "yieldDemo"
-                                              ? 12
-                                              : 13
-                                          : cross
-                                            ? 9
-                                            : bay
-                                              ? 15
-                                              : 17,
+                  : motor
+                    ? 19
+                    : tunnel
+                      ? 20
+                      : back
+                        ? type === "prepDemo"
+                          ? 2
+                          : 16
+                        : startup
+                          ? 3
+                          : gears
+                            ? 6
+                            : bite
+                              ? 4
+                              : steering
+                                ? 5
+                                : signals
+                                  ? night
+                                    ? 22
+                                    : 11
+                                  : shift
+                                    ? 14
+                                    : arena
+                                      ? 23
+                                      : transit
+                                        ? 9
+                                        : braking
+                                          ? 7
+                                          : ring
+                                            ? type === "junctionDemo"
+                                              ? 10
+                                              : type === "yieldDemo"
+                                                ? 12
+                                                : 13
+                                            : cross
+                                              ? 9
+                                              : bay
+                                                ? 15
+                                                : 17,
               car: bay
                 ? s.car
                 : controls ||
                     merge ||
+                    motor ||
                     tunnel ||
                     back ||
                     steering ||
@@ -2563,6 +2614,7 @@ async function start(event = -1, type = "") {
       ),
       inspection ??
         merge ??
+        motor ??
         tunnel ??
         back ??
         startup ??

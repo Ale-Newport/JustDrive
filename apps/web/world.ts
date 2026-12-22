@@ -112,6 +112,7 @@ import {
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
+import { approach } from "./ramal.ts";
 import { gallery } from "./gc23.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import type { StreetReflections } from "./reflections.ts";
@@ -529,6 +530,15 @@ export class Batch {
        if(street.y< -5. && street.y> -371. && street.x< -11. && street.x> -87.){
           ground=mix(vec3(.046,.089,.023),vec3(.234,.187,.085),smoothstep(.26,.77,cover))*(.4+blocks*1.24);
           local=max(local,.91);
+       }
+       if(gcPosition.z>11716.&&gcPosition.z<12280.&&gcPosition.x>46202.&&gcPosition.x<46423.){
+          // Blend out baked roof and shadow detail on the exposed banks.
+          float rampMask=smoothstep(11716.,11760.,gcPosition.z)*(1.-smoothstep(12219.,12280.,gcPosition.z));
+          float fissure=gcNoise(surface*vec2(.31,1.14));
+          vec3 mineral=mix(vec3(.066,.052,.04),vec3(.304,.222,.145),.47*blocks+.53*fissure);
+          mineral=mix(mineral,vec3(.097,.115,.039),smoothstep(.59,.8,cover)*.67);
+          ground=mix(ground,mineral*(.65+.37*grain+.39*blocks),rampMask*.93);
+          local=max(local,.92*rampMask);
        }
        aerial=mix(aerial,ground,local);
        diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92*smoothstep(.54,.87,upright));
@@ -1249,9 +1259,25 @@ export class World {
       originZ < 11810 &&
       originZ + size > 11025;
     const tunnels = local ? [...bores, ...net.gc23.cuts(nearby)] : bores;
-    const earthCuts = local
-      ? [...bores, ...net.gc23.cuts(nearby, true)]
-      : bores;
+    let earthCuts = local ? [...bores, ...net.gc23.cuts(nearby, true)] : bores;
+    if (
+      net.ramp.byEdge.size &&
+      originX < 46410 &&
+      originX + size > 46235 &&
+      originZ < 12242 &&
+      originZ + size > 11708
+    ) {
+      earthCuts = [...earthCuts, ...net.ramp.cuts(originZ, originZ + size)];
+      const road = approach(
+        new Batch(),
+        props,
+        net,
+        inside,
+        this.quality === 0,
+        this.reflection,
+      );
+      if (road) group.add(road);
+    }
     if (local) {
       const road = gallery(
         new Batch(),
@@ -1426,7 +1452,12 @@ export class World {
       this.wet ? 0x343b40 : asphalt,
     );
     for (const i of nearby) {
-      if (net.gc23.byEdge.has(i) || roundWays.has(net.way(i)[0])) continue;
+      if (
+        net.gc23.byEdge.has(i) ||
+        net.ramp.byEdge.has(i) ||
+        roundWays.has(net.way(i)[0])
+      )
+        continue;
       const { a, yaw } = net.segment(i),
         r = net.way(i),
         w = width(r),
@@ -1467,7 +1498,9 @@ export class World {
           x,
           (deck
             ? deck[0] + (deck[1] - deck[0]) * clamp(d / l, 0, 1)
-            : H(x, z)) + h,
+            : net.ramp.north.has(i)
+              ? net.roadHeight({ x, z }, i)
+              : H(x, z)) + h,
           z,
         ];
       };
@@ -1532,7 +1565,8 @@ export class World {
           !inJunction(r[0], { x, z })
         ) {
           const start = b.xyz.length;
-          b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
+          if (!(net.ramp.north.has(i) && Math.abs(z - 11968) < 1))
+            b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
       }

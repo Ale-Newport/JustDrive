@@ -55,6 +55,27 @@ La posición de la isleta y los cuatro parterres triangulares se contrastaron de
 
 Los muros, la sección interior, los apoyos del viaducto, las luminarias y las cajas de servicio son diseños de simulación. Quedan por medir gálibos, cotas inferiores, arcenes y transiciones. No se asignan infracciones a las barreras. Esta reconstrucción no certifica el estado actual de la vía.
 
+## Ramal sur de la GC-23
+
+El acceso desde la rotonda Doctor Juan Díaz Rodríguez enlaza con la calzada hacia el sur bajo la avenida Cronista Martín Moreno. El nodo compartido por los ejes de [OpenStreetMap](https://www.openstreetmap.org/copyright) provocaba un salto lateral de 5,25 m al pasar del ramal al tramo de cuatro carriles. La nueva representación mantiene el carril añadido a la derecha y el de paso a su izquierda. Se conservan los identificadores y las conexiones de la red.
+
+![Eje del ramal y dos tableros de la avenida en el simulador](media/ramal-avenida.jpg)
+
+[El programa de medición](../geo/ramal.py) toma dos imágenes del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), máxima actualidad y 2021, con píxel de 20 cm. Las [peticiones y huellas SHA-256](../geo/north.json) se denominan `ramal.jpg` y `ramal21.jpg`. En cada fila se busca el máximo local de contraste respecto de los dos lados de la pintura. Se ajustan curvas cúbicas con descarte de valores atípicos. La franja cubierta por los tableros se excluye y se interpola.
+
+| Línea | Perfiles actuales retenidos | Residuo mediano actual | Mediana de la diferencia con los máximos de 2021 |
+|---|---:|---:|---:|
+| Exterior del ramal y de la curva | 2.206 | 4,8 cm | 12,4 cm |
+| Interior del ramal | 932 | 4,6 cm | 7,0 cm |
+| Borde de la mediana | 1.947 | 4,5 cm | 10,2 cm |
+| Borde derecho previo al enlace | 623 | 5,2 cm | 12,3 cm |
+
+Los residuos miden el ajuste horizontal en la imagen. La resolución del original, la ventana de búsqueda, la georreferenciación de cada vuelo y la propia pintura limitan la precisión geográfica. Las cifras no certifican la posición sobre el terreno.
+
+Se encontraron 14 vértices del cebreado en ambos vuelos con una diferencia longitudinal mediana de 10 cm. Se ajustaron 63 trazos discontinuos en la imagen reciente. Otros seis se interpolaron bajo el paso. La forma de cada V, el firme, las barreras, la sección del puente, los soportes, la iluminación y la especie de las palmeras se interpretan. El tablero conserva sus alturas de red y la rasante bajo él se calcula con muestras exteriores del MDT y una corrección local de hasta 57 cm. El peralte añadido llega al 2,2 %. Faltan nivelación y medición de campo.
+
+En el recinto lateral se recuperaron once separadores de plazas y seis centros de cubiertas largas de color azul en la ortofoto reciente. Se representaron como guaguas originales sin logotipos. Son una muestra estática de la ocupación fotografiada. El ancho y el largo de las carrocerías son estimaciones. El acceso lateral de la red queda abierto en la barrera. No se ha comprobado el permiso de entrada al recinto.
+
 ## Hoya del Enamorado
 
 El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre los puntos locales (45831,3 m, 11304,9 m) y (45790,7 m, 11514 m). El origen local resta 410.000 m al este y resta el norte a 3.120.000 m en EPSG 4083. La búsqueda exige la vía y los dos extremos con 30 cm de tolerancia. Esta tolerancia evita trasladar automáticamente la práctica a una vía distinta cuando cambia el mapa.
