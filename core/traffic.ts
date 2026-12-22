@@ -15,8 +15,17 @@ export const phase = (time: number, yaw: number) => {
   const n = stage(time, yaw);
   return n < 24 ? "green" : n < 27 ? "amber" : "red";
 };
-type Agent = Pose & {
+export type Participant = Pose & {
+  edge?: number;
+  braking?: boolean;
+  indicator?: number;
+  v?: number;
+};
+type Agent = Participant & {
   edge: number;
+  next: number;
+  indicator: number;
+  braking: boolean;
   t: number;
   v: number;
   wait: number;
@@ -88,6 +97,9 @@ export class Traffic {
       this.agents.push({
         ...pos,
         edge: i,
+        next: 0,
+        indicator: 0,
+        braking: false,
         t,
         v: 2,
         wait: 0,
@@ -104,10 +116,52 @@ export class Traffic {
         d = net.len(i) * (1 - a.t),
         control = applies(net, i),
         options = net.choices(i);
+      if (!a.next && options.length)
+        a.next = options[Math.floor(this.random() * options.length)];
+      const turn = a.next
+        ? angle(net.segment(a.next).yaw - net.segment(i).yaw)
+        : 0;
+      a.indicator =
+        d < Math.max(14, a.v * 3) &&
+        Math.abs(turn) > 0.43 &&
+        (options.length > 1 || !!r[9])
+          ? Math.sign(turn)
+          : 0;
       let target =
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
       if (options.length > 1 || r[9]) target = Math.min(target, 5.5);
       let gap = options.length ? Infinity : d;
+      // Short approach segments can be much shorter than the stopping distance.
+      // Anticipate the next stop before passing its upstream junction.
+      if (a.next && d < 70) {
+        const ahead = applies(net, a.next),
+          distance = d + net.len(a.next);
+        const crossing = ahead?.[2] === "crossing";
+        const phase = controlled(ahead)
+          ? signalPhase(net, a.next, time)
+          : undefined;
+        if (
+          ahead?.[2] === "stop" ||
+          phase === "red" ||
+          (phase === "amber" && distance > 4.8 + (a.v * a.v) / 8) ||
+          (crossing && passage(net, a.next, time) !== null)
+        )
+          // A very short STOP approach must still be entered for the dwell
+          // timer on that edge to run. Limit entry to a walking pace.
+          gap = Math.min(
+            gap,
+            ahead?.[2] === "stop"
+              ? Math.max(3.3 + d, distance - 0.83)
+              : distance - (crossing ? 1.96 : 0.83),
+          );
+        if (Math.abs(turn) > 0.45)
+          target = Math.min(
+            target,
+            Math.sqrt(
+              Math.max(8, 14 / Math.abs(turn)) + 4 * Math.max(0, d - 3),
+            ),
+          );
+      }
       const kind = control?.[2],
         signal = controlled(control);
       const light = signal ? signalPhase(net, i, time) : undefined;
@@ -140,6 +194,7 @@ export class Traffic {
           gap = Math.min(gap, d);
       }
       target = Math.min(target, Math.sqrt(Math.max(0, 5 * (gap - 3.1))));
+      a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
       a.v += clamp(target - a.v, -5 * dt, 1.9 * dt);
       a.t += (a.v * dt) / net.len(i);
       if (a.t >= 1) {
@@ -148,8 +203,10 @@ export class Traffic {
           a.t = 1;
           continue;
         }
-        a.edge = options[Math.floor(this.random() * options.length)];
-        a.t = 0;
+        const overrun = (a.t - 1) * net.len(i);
+        a.edge = a.next;
+        a.next = 0;
+        a.t = Math.min(0.99, overrun / net.len(a.edge));
         a.wait = 0;
         a.done = false;
       }

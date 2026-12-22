@@ -239,3 +239,52 @@ test("Cruces con semáforo peatonal comparten ciclo en ambos sentidos", async ()
     assert.ok(walking >= 60);
   }
 });
+test("El firme de Hoya reduce el talud lateral y mantiene la rasante", () => {
+  const i = 20018,
+    center = net.point(i, 0.34);
+  assert.equal(net.way(i)[0], 32196776);
+  const x = center.x + 3 * Math.sin(center.yaw),
+    z = center.z - 3 * Math.cos(center.yaw);
+  const original =
+    net.groundHeight(x, z) - net.groundHeight(center.x, center.z);
+  const corrected = net.height(x, z) - net.height(center.x, center.z);
+  assert.ok(original > 0.4 && Math.abs(corrected) < 0.061);
+  assert.ok(
+    Math.abs(
+      net.height(center.x, center.z) - net.groundHeight(center.x, center.z),
+    ) < 1e-4,
+  );
+  const a = net.contactPlane(center, i, cars[0]);
+  console.log({ original, corrected, plane: a });
+  assert.ok(Math.abs(a.bank) <= 0.021);
+  const before = net.height(500, 500) - net.groundHeight(500, 500);
+  assert.equal(before, 0);
+});
+test("El agente frena ante el paso de Hoya y reanuda la marcha al abrirse", () => {
+  const edge = 20018,
+    tr = new Traffic(net, 1, 69);
+  const a = {
+    ...net.point(edge, 0.15, true),
+    edge,
+    t: 0.15,
+    v: 8,
+    wait: 0,
+    target: 1,
+    done: false,
+    next: 0,
+    indicator: 0,
+    braking: false,
+  };
+  tr.agents.push(a);
+  const observer = net.point(20021, 0.67, true);
+  let brake = false;
+  for (let n = 0; n < 18 * 30; n++) {
+    tr.tick(1 / 30, n / 30, observer);
+    brake ||= a.braking;
+    assert.equal(a.edge, edge);
+  }
+  assert.ok(brake && a.v < 0.05 && a.braking);
+  assert.ok(net.len(edge) * (1 - a.t) > 4);
+  for (let n = 18 * 30; n < 36 * 30; n++) tr.tick(1 / 30, n / 30, observer);
+  assert.ok(a.edge !== edge && a.v > 1 && !a.braking);
+});

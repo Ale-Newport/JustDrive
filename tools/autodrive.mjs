@@ -1,3 +1,4 @@
+import { loadRelief } from "./load-relief.mjs";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import {
@@ -24,6 +25,7 @@ const { Palmas } = await import("../core/palmas.ts");
 const layer = (k) =>
   new Uint8Array(gunzipSync(readFileSync("public/palmas/" + k + ".bin")));
 net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+net.relief = loadRelief();
 net.profileStructures();
 const start = 20021;
 const wet = process.argv.includes("--wet");
@@ -101,7 +103,7 @@ function driveTo(goal) {
       (2 * spec.base * Math.sin(turn)) /
         Math.max(1.7, distance(origin, target)),
     );
-    const grade = net.grade(c, i);
+    const { grade } = net.contactPlane(c, i, spec);
     // Limit entry speed before a bend. Integrate braking distance back from
     // each upcoming change in tangent, using the same lateral acceleration target.
     let entry = 14;
@@ -135,7 +137,8 @@ function driveTo(goal) {
       steer: clamp((steering * (1 + 0.012 * c.v * c.v)) / spec.steer, -1, 1),
       hand: false,
     };
-    for (let n = 0; n < 6; n++) advance(c, controls, grade, wet);
+    for (let n = 0; n < 6; n++)
+      advance(c, controls, net.contactPlane(c, i, spec), wet);
     if (!Number.isFinite(c.x)) throw Error("Divergencia física");
     clock += dt;
     dist += c.dist - last;

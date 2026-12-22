@@ -57,6 +57,22 @@ test("Salida manual en rampa y sujeción por freno", () => {
   }
   assert.ok(c.on && c.x > 8 && c.v > 3);
 });
+test("En llano, soltar el embrague poco a poco permite salir al ralentí", () => {
+  for (const seconds of [0.5, 1.5, 2.5]) {
+    const c = vehicle(1, p);
+    shift(c, 1, 1);
+    for (let i = 0; i < (seconds + 3) * 120; i++) {
+      advance(c, { ...idle, clutch: Math.max(0, 1 - i / (seconds * 120)) }, 0);
+    }
+    if (seconds < 1) {
+      assert.equal(c.on, false);
+      assert.equal(c.rpm, 0);
+    } else {
+      assert.ok(c.on && c.rpm > 750 && c.rpm < 950);
+      assert.ok(c.v > 1.5 && c.v < 2.1);
+    }
+  }
+});
 test("Regeneración limitada y freno de estacionamiento", () => {
   const c = vehicle(8, p);
   c.energy -= 5;
@@ -96,4 +112,43 @@ test("Calibración invertida, desconexión y palanca independiente", () => {
   assert.equal(hShift({ gear3: gear, gear2: gear }, devices), 0);
   assert.equal(hShift({ reverse: gear }, devices), -1);
   assert.equal(hShift({ gear3: gear }, []), undefined);
+});
+test("Peralte y desnivel diagonal redistribuyen carga sin crear fuerza vertical", () => {
+  const c = vehicle(0, p),
+    mass = cars[0].mass;
+  c.park = true;
+  const grade = 0.05,
+    bank = 0.07;
+  const normal = 9.81 / Math.sqrt(1 + grade ** 2 + bank ** 2);
+  advance(c, idle, { grade, bank, twist: 0 });
+  const base = c.tyres.map((t) => t.load);
+  assert.ok(base[0] > base[1] && base[2] > base[3]);
+  assert.ok(
+    Math.abs(
+      c.tyres.reduce((a, t) => a + t.lateral, 0) - mass * normal * bank,
+    ) < 1e-6,
+  );
+  for (const twist of [0.01, 0.045, -0.045]) {
+    advance(c, idle, { grade, bank, twist });
+    const load = c.tyres.map((t) => t.load);
+    assert.ok(load.every((x) => x > 0));
+    assert.ok(Math.abs(load.reduce((a, b) => a + b, 0) - normal * mass) < 1e-6);
+    assert.ok(Math.abs(load[0] + load[1] - base[0] - base[1]) < 1e-6);
+    assert.ok(Math.abs(load[0] + load[2] - base[0] - base[2]) < 1e-6);
+    assert.ok(twist * (load[0] - base[0]) > 0);
+    assert.ok(twist * (load[3] - base[3]) > 0);
+  }
+  assert.equal(c.dist, 0);
+});
+test("La deriva en dos peraltes opuestos es simétrica", () => {
+  const results = [-1, 1].map((sign) => {
+    const c = vehicle(0, p);
+    c.v = 12;
+    c.gear = 0;
+    for (let i = 0; i < 240; i++)
+      advance(c, idle, { grade: 0, bank: sign * 0.06, twist: 0 });
+    assert.ok(c.z * sign < 0);
+    return c;
+  });
+  assert.ok(Math.abs(results[0].z + results[1].z) < 1e-5);
 });

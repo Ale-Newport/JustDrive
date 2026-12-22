@@ -46,9 +46,10 @@ for name, (url, digest) in sources.items():
         valid[tile] = mask
 assert 1900 < mosaic.max() < 2100
 # No road vertex should be left outside a downloaded coverage.
-coords = np.frombuffer(
-    gzip.decompress(Path("public/world/positions.bin").read_bytes()), "<i4"
-).reshape(-1, 2)
+positions = Path("public/world/positions.gz")
+if not positions.exists():
+    positions = positions.with_suffix(".bin")
+coords = np.frombuffer(gzip.decompress(positions.read_bytes()), "<i4").reshape(-1, 2)
 cols, rows = (coords[:, 0] - 80000) // 50, coords[:, 1] // 50
 assert cols.min() >= 0 and rows.min() >= 0 and cols.max() < 9200 and rows.max() < 10800
 missing = int((~valid[rows, cols]).sum())

@@ -1,0 +1,65 @@
+import { type Point, read } from "./network.ts";
+
+type Index = { version: string; files: Record<string, string> };
+const size = 1001;
+const cellX = (x: number) => Math.floor((x - 8002.5) / 5000);
+const cellZ = (z: number) => Math.floor((z - 2.5) / 5000);
+
+export class Relief {
+  private generation = 0;
+  private tiles = new Map<string, Int16Array>();
+  private pending = new Map<string, Promise<void>>();
+  constructor(readonly index: Index) {
+    if (index.version !== "gc-mdt-1")
+      throw Error("Versión de terreno incompatible");
+  }
+  install(key: string, bytes: Uint8Array) {
+    if (bytes.byteLength !== size * size * 2)
+      throw Error("Sector de relieve incompleto");
+    const values = new Int16Array(bytes.buffer, bytes.byteOffset, size * size);
+    for (let i = 0; i < values.length; i += size)
+      for (let j = i + 1; j < i + size; j++) values[j] += values[j - 1];
+    this.tiles.set(key, values);
+  }
+  async prepare(p: Point) {
+    const generation = ++this.generation;
+    const tasks: Promise<void>[] = [];
+    const retain = new Set<string>();
+    for (let j = cellZ(p.z - 2400); j <= cellZ(p.z + 2400); j++)
+      for (let i = cellX(p.x - 2400); i <= cellX(p.x + 2400); i++) {
+        const key = i + "-" + j + ".bin";
+        if (!this.index.files[key]) continue;
+        retain.add(key);
+        if (this.tiles.has(key)) continue;
+        let task = this.pending.get(key);
+        if (!task) {
+          task = read(key, this.index, "relief/")
+            .then((bytes) => this.install(key, bytes))
+            .finally(() => this.pending.delete(key));
+          this.pending.set(key, task);
+        }
+        tasks.push(task);
+      }
+    await Promise.all(tasks);
+    if (generation !== this.generation) return false;
+    for (const key of this.tiles.keys())
+      if (!retain.has(key)) this.tiles.delete(key);
+    return tasks.length > 0;
+  }
+  height(x: number, z: number) {
+    const i = cellX(x),
+      j = cellZ(z);
+    const data = this.tiles.get(i + "-" + j + ".bin");
+    if (!data) return;
+    const u = (x - 8002.5) / 5 - i * 1000,
+      v = (z - 2.5) / 5 - j * 1000;
+    const k = Math.floor(v) * size + Math.floor(u),
+      a = u % 1,
+      b = v % 1;
+    return (
+      ((data[k] * (1 - a) + data[k + 1] * a) * (1 - b) +
+        (data[k + size] * (1 - a) + data[k + size + 1] * a) * b) /
+      10
+    );
+  }
+}

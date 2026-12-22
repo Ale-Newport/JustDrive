@@ -1,7 +1,10 @@
+import { Relief } from "./relief.ts";
 import { Palmas } from "./palmas.ts";
+import { Formation } from "./formation.ts";
 import { gunzipSync, strFromU8 } from "fflate";
 export type Point = { x: number; z: number };
 export type Pose = Point & { yaw: number };
+export type RoadPlane = { grade: number; bank: number; twist: number };
 export type Way = [
   id: number,
   name: string,
@@ -69,8 +72,9 @@ export function rng(seed: number) {
 }
 export async function fetchWorld(key: string, request = fetch) {
   const url =
-    (key.startsWith("palmas/") ? "./" : "./world/") +
-    key.replace(".gz", ".bin");
+    (key.startsWith("palmas/") || key.startsWith("relief/")
+      ? "./"
+      : "./world/") + key.replace(".gz", ".bin");
   for (let n = 0; ; n++) {
     let response: Response | undefined;
     try {
@@ -142,6 +146,8 @@ export class Network {
   lengths: Float32Array;
   heights?: Uint16Array;
   palmas?: Palmas;
+  relief?: Relief;
+  private formation?: Formation;
   layerVersion = "";
   decks = new Map<number, [number, number]>();
   async loadSurface() {
@@ -149,19 +155,25 @@ export class Network {
     const district = JSON.parse(
       new TextDecoder().decode(await fetchWorld("palmas/manifest.json")),
     );
-    const [main, dem, layers, city] = await Promise.all([
+    const [main, dem, layers, city, index] = await Promise.all([
       read("height.gz", this.meta),
-      ...["mdt.bin", "detail.bin", "city.bin"].map((k) =>
-        read(k, district, "palmas/"),
-      ),
-    ]);
+      read("mdt.bin", district, "palmas/"),
+      read("detail.bin", district, "palmas/"),
+      read("city.bin", district, "palmas/"),
+      fetchWorld("relief/manifest.json"),
+    ] as const);
+    this.relief = new Relief(JSON.parse(new TextDecoder().decode(index)));
     this.heights = new Uint16Array(main.buffer);
     this.palmas = new Palmas(dem, layers, city);
-    this.layerVersion = district.version;
+    this.layerVersion = district.version + "/" + this.relief.index.version;
     this.profileStructures();
+  }
+  async prepareTerrain(p: Point) {
+    if (await this.relief?.prepare(p)) this.profileStructures();
   }
   // Walk degree-two chains in both directions. Each portal is anchored to the terrain.
   profileStructures() {
+    if (!this.formation && this.palmas) this.formation = new Formation(this);
     this.decks.clear();
     const incidence = new Map<number, number[]>();
     for (let i = 1; i < this.lengths.length; i++) {
@@ -221,6 +233,30 @@ export class Network {
     if (!deck) return this.height(p.x, p.z);
     const t = this.project(p, Math.abs(i)).t;
     return t === 1 ? deck[1] : deck[0] + (deck[1] - deck[0]) * t;
+  }
+  contactPlane(
+    p: Pose,
+    i: number,
+    s: { base: number; track: number; staticFront: number },
+  ): RoadPlane {
+    const c = Math.cos(p.yaw),
+      d = Math.sin(p.yaw);
+    const wheel = (u: number, v: number) =>
+      this.roadHeight({ x: p.x + c * u - d * v, z: p.z + d * u + c * v }, i);
+    const front = (1 - s.staticFront) * s.base,
+      rear = -s.staticFront * s.base,
+      half = s.track * 0.5;
+    const fl = wheel(front, -half),
+      fr = wheel(front, half),
+      rl = wheel(rear, -half),
+      rr = wheel(rear, half);
+    // Bank is positive when the right wheel is higher. The remaining
+    // diagonal displacement cannot be represented by a rigid plane.
+    return {
+      grade: clamp((fl + fr - rl - rr) / (2 * s.base), -0.32, 0.32),
+      bank: clamp((fr + rr - fl - rl) / (2 * s.track), -0.1, 0.1),
+      twist: clamp((fl - fr - rl + rr) * 0.25, -0.045, 0.045),
+    };
   }
   grade(p: Pose, i: number) {
     const dx = Math.cos(p.yaw) * 1.7,
@@ -365,7 +401,13 @@ export class Network {
     return { edge, t, d };
   }
   height(x: number, z: number) {
+    const h = this.groundHeight(x, z);
+    return this.formation?.height(x, z, h) ?? h;
+  }
+  groundHeight(x: number, z: number) {
     if (!this.heights) return 0;
+    const local = this.relief?.height(x, z);
+    if (local !== undefined) return this.palmas?.height(x, z, local) ?? local;
     const X = clamp(x / 25, 0, 2239.999),
       Z = clamp(z / 25, 0, 2239.999),
       j = Math.floor(Z) * 2241 + Math.floor(X),

@@ -36,7 +36,7 @@ const sum = (rows) => num(rows.reduce((value, r) => value + r.drivenKm, 0));
 const doc = [
   "# Prueba de conducción a 21 destinos municipales",
   "",
-  "Desde Hoya del Enamorado, el compacto automático sigue rutas calculadas en la red map-261220 con relieve lp-1. Prueba independiente de gráficos y tráfico a 120 Hz, con mandos actualizados a 20 Hz. Una llegada exige alcanzar el último segmento y proyectar el vehículo a menos de 2 m de su extremo longitudinal. El ensayo falla si el coche necesita recolocación, se atasca, se desvía demasiado o agota el tiempo.",
+  "Desde Hoya del Enamorado, el compacto automático sigue rutas calculadas en la red map-261220 con relieve gc-mdt-1 y lp-1. Se muestrean los cuatro puntos de contacto del coche en cada paso físico. Prueba independiente de gráficos y tráfico a 120 Hz, con mandos actualizados a 20 Hz. Una llegada exige alcanzar el último segmento y proyectar el vehículo a menos de 2 m de su extremo longitudinal. El ensayo falla si el coche necesita recolocación, se atasca, se desvía demasiado o agota el tiempo.",
   "",
   "Las 42 sesiones terminaron sin recolocaciones. Suma de distancias redondeadas en seco de " +
     sum(dry) +

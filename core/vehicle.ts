@@ -1,4 +1,4 @@
-import { clamp, type Pose } from "./network.ts";
+import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
 type Spec = [
   string,
@@ -247,6 +247,8 @@ export const cars = specs.map(
     tank,
     ev: box === "Eléctrico",
     auto: box !== "Manual",
+    track: width * 0.86,
+    staticFront: drive === "F" ? 0.598 : drive === "R" ? 0.49 : 0.534,
     wheel: 0.29 + (height - 1.3) * 0.1,
     cg: height * 0.36,
     steer: 0.6 - (base - 2.5) * 0.11,
@@ -323,7 +325,7 @@ export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
 export function advance(
   c: Vehicle,
   u: Input,
-  grade: number,
+  ground: number | RoadPlane,
   wet = false,
   assist = false,
   rough = false,
@@ -340,16 +342,31 @@ export function advance(
     -dt * 1.65,
     dt * 1.65,
   );
-  const slope = Math.atan(grade),
-    normal = g * Math.cos(slope),
-    gravity = g * Math.sin(slope);
-  const staticFront = s.drive === "F" ? 0.598 : s.drive === "R" ? 0.49 : 0.534;
+  const { grade, bank, twist } =
+    typeof ground === "number" ? { grade: ground, bank: 0, twist: 0 } : ground;
+  const normal = g / Math.sqrt(1 + grade * grade + bank * bank),
+    gravity = normal * grade,
+    gravityRight = normal * bank;
+  const { staticFront, track } = s;
   const front = clamp(
     staticFront - ((c.ax + gravity) * s.cg) / (s.base * normal),
     0.22,
     0.84,
   );
-  const track = s.width * 0.86;
+  const lateralShift = clamp(
+    ((c.ay + gravityRight) * s.cg) / (normal * track),
+    -0.46,
+    0.46,
+  );
+  // Equal and opposite transfer between diagonals leaves axle loads and
+  // the total normal force unchanged even when one corner is nearly unloaded.
+  const diagonalLimit =
+    0.94 *
+    m *
+    normal *
+    Math.min(front, 1 - front) *
+    (0.5 - Math.abs(lateralShift));
+  const diagonal = clamp(m * 45 * twist, -diagonalLimit, diagonalLimit);
   c.abs = c.tc = c.esc = false;
   c.changeTime = Math.max(0, c.changeTime - dt);
   if (auto && c.gear > 0 && !s.ev && c.changeTime === 0) {
@@ -448,8 +465,9 @@ export function advance(
     const dx = steering ? lf : -lr,
       dy = sign * track * 0.5;
     const loadShare = steering ? front : 1 - front;
-    const lateralShift = clamp((c.ay * s.cg) / (normal * track), -0.46, 0.46);
-    const load = m * normal * loadShare * (0.5 - sign * lateralShift);
+    const load =
+      m * normal * loadShare * (0.5 - sign * lateralShift) +
+      (steering ? -sign : sign) * diagonal;
     const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
     tyre.load = load;
     // Sprung quarter mass with separate rebound and compression damping.
@@ -470,7 +488,8 @@ export function advance(
       : 0;
     tyre.steer = steer;
     if (atRest) {
-      tyre.omega = tyre.slip = tyre.lateral = 0;
+      tyre.omega = tyre.slip = 0;
+      tyre.lateral = (gravityRight * load) / normal;
       tyre.force = (gravity * load) / normal;
       continue;
     }
@@ -552,7 +571,7 @@ export function advance(
     )
       c.v = 0;
     c.ax = clamp((c.v - previous) / dt, -16, 16);
-    c.ay = fy / m;
+    c.ay = fy / m - gravityRight;
     const mix = clamp((speed - 1) / 2.6, 0, 1);
     c.spin +=
       dt *

@@ -1,3 +1,4 @@
+import { loadRelief } from "./load-relief.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { Network, normalize, angle } from "../core/network.ts";
@@ -15,6 +16,7 @@ const { Palmas } = await import("../core/palmas.ts");
 const layer = (k) =>
   new Uint8Array(gunzipSync(readFileSync("public/palmas/" + k + ".bin")));
 net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+net.relief = loadRelief();
 net.profileStructures();
 const start = 20021;
 const rows = [];
@@ -58,7 +60,7 @@ const doc = [
   "",
   "Los kilómetros miden ejes importados, con ambas calzadas si tienen geometrías separadas. A cada vía OSM se le asigna el municipio más cercano a su nodo intermedio. Los porcentajes indican longitud con etiquetas numéricas simples. No miden exactitud ni exhaustividad.",
   "",
-  "El agente de prueba recorre el grafo desde Hoya del Enamorado hasta la vía seleccionable más próxima al topónimo OSM o a un punto representativo del municipio. Comprueba los sentidos y las restricciones modeladas. Señala para revisión tramos con más de un 20 % de pendiente aparente en la superficie de conducción lp-1 o un giro de más de 135°. No prueba el paso de un coche ni acredita itinerarios de examen.",
+  "El agente de prueba recorre el grafo desde Hoya del Enamorado hasta la vía seleccionable más próxima al topónimo OSM o a un punto representativo del municipio. Comprueba los sentidos y las restricciones modeladas. Señala para revisión tramos con más de un 20 % de pendiente aparente en la superficie de conducción gc-mdt-1 y lp-1 o un giro de más de 135°. No prueba el paso de un coche ni acredita itinerarios de examen.",
   "",
   "| Municipio | km | Carriles | Ancho | Límite | Ruta km | Revisar |",
   "|---|---:|---:|---:|---:|---:|---:|",
