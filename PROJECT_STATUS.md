@@ -32,7 +32,9 @@ En [Academia → 20. Autovías](docs/uso.md#autovías-en-la-gc-23), sigue el car
 
 La [reconstrucción del enlace](docs/palmas.md#ramal-sur-de-la-gc-23) elimina el salto de 5,25 m del ramal al nodo común. Incluye 15 segmentos hacia el sur, 14 vértices del cebreado contrastados en dos vuelos, 63 trazos discontinuos detectados, dos tableros, firme bajo el puente en ambos sentidos y seis guaguas estacionadas en el lateral. La rasante, el peralte, los soportes, la geometría tapada y el tráfico son simulados. Falta contraste de campo.
 
-Pasaron [273 pruebas de Node, cuatro de Python, la compilación, 42 recorridos municipales, Chrome y Electron](docs/pruebas.md#autovías-y-ramal-sur). Continúan pendientes las demostraciones específicas de los temas 19, 22 y 25, la validación del examen y los demás criterios abiertos de la tabla. Los instaladores siguen en 0.3.0.
+Se corrigieron además las cotas de los neumáticos al entrar desde la glorieta y salir de la curva. Las doce carrocerías mantienen la misma altura de cada apoyo al cambiar a los dos segmentos contiguos.
+
+Pasaron [274 pruebas de Node, cuatro de Python, la compilación, 42 recorridos municipales, Chrome y Electron](docs/pruebas.md#autovías-y-ramal-sur). Continúan pendientes las demostraciones específicas de los temas 19, 22 y 25, la validación del examen y los demás criterios abiertos de la tabla. Los instaladores siguen en 0.3.0.
 
 ### Mandos, niebla y alumbrado de Hoya
 

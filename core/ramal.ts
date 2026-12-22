@@ -117,6 +117,7 @@ type Section = { branch: Branch; edge: number; a: number; b: number };
 export class Ramp {
   byEdge = new Map<number, Section>();
   private profile: number[][] = [];
+  inbound = 0;
   outbound = 0;
   readonly north = new Set<number>();
   readonly bridges = new Set<number>();
@@ -135,6 +136,8 @@ export class Ramp {
     for (const edge of near) {
       const id = net.way(edge)[0];
       const { a, b } = net.segment(edge);
+      if (id === 158806400 && a.z === 11699.7 && b.z === start)
+        this.inbound = edge;
       if (id === 203236854 && a.z === end && b.z === 12284.6)
         this.outbound = edge;
       if (
@@ -166,7 +169,7 @@ export class Ramp {
       this.byEdge.clear();
       this.bridges.clear();
       this.north.clear();
-      this.outbound = 0;
+      this.inbound = this.outbound = 0;
     }
   }
   position(net: Network, s: Section, t: number, through: boolean) {
@@ -191,7 +194,7 @@ export class Ramp {
     // Sample away from the raised MDT hump under Cronista Martín Moreno.
     // The gap is bridged with a single cubic, including the transverse grade.
     this.profile = [
-      [start, net.height(46383.2, start), -0.122],
+      [start, net.height(46383.2, start), -0.041],
       [11745, net.height(46381.3, 11745), -0.008],
       [11775, net.height(46379.5, 11775), 0.017],
       [portal, net.height(46388.4, portal), 0.048],
@@ -223,6 +226,19 @@ export class Ramp {
       ease(z, portal, 11835) *
       (1 - ease(z, 12204, end));
     return base + (x - axis(z)) * cross;
+  }
+  approach(edge: number) {
+    return !!edge && (edge === this.inbound || edge === this.outbound);
+  }
+  // An axle may still be on the measured section after the vehicle's
+  // centre has moved onto an ordinary OSM edge. Extend the same surface
+  // across both joins, then fade into the terrain beyond the wheelbase.
+  adjacent(p: Point, h: number, edge: number) {
+    const w =
+      edge === this.inbound
+        ? ease(p.z, start - 8.5, start - 4.1)
+        : 1 - ease(p.z, end + 5, end + 22);
+    return w ? blend(h, this.height(p.x, p.z), w) : h;
   }
   northHeight(p: Point, h: number) {
     const w = ease(p.z, 11937, 11962) * (1 - ease(p.z, 12003, 12021.1));

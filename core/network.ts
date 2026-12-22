@@ -321,6 +321,8 @@ export class Network {
     const section = this.gc23.byEdge.get(Math.abs(i));
     if (section) return this.gc23.height(section, p.z);
     if (this.ramp.byEdge.has(Math.abs(i))) return this.ramp.height(p.x, p.z);
+    if (this.ramp.approach(Math.abs(i)))
+      return this.ramp.adjacent(p, this.height(p.x, p.z), Math.abs(i));
     if (this.ramp.north.has(Math.abs(i)))
       return this.ramp.northHeight(p, this.height(p.x, p.z));
     const deck = this.decks.get(Math.abs(i));

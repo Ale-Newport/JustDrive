@@ -1498,7 +1498,7 @@ export class World {
           x,
           (deck
             ? deck[0] + (deck[1] - deck[0]) * clamp(d / l, 0, 1)
-            : net.ramp.north.has(i)
+            : net.ramp.north.has(i) || net.ramp.approach(i)
               ? net.roadHeight({ x, z }, i)
               : H(x, z)) + h,
           z,
@@ -1566,7 +1566,18 @@ export class World {
         ) {
           const start = b.xyz.length;
           if (!(net.ramp.north.has(i) && Math.abs(z - 11968) < 1))
-            b.circle(x, y - 0.018, z, w * 0.5, roadColor, r[8] ? undefined : H);
+            b.circle(
+              x,
+              y - 0.018,
+              z,
+              w * 0.5,
+              roadColor,
+              r[8]
+                ? undefined
+                : net.ramp.approach(i)
+                  ? (x, z) => net.roadHeight({ x, z }, i)
+                  : H,
+            );
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
       }

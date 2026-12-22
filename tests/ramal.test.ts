@@ -273,3 +273,35 @@ test("Alcanzar al precedente y pasar despacio el fin de las líneas convergentes
   assert.equal(slow.attempt.entry, 36);
   assert.ok(!slow.attempt.done);
 });
+
+test("Las doce carrocerías conservan la cota de cada rueda al cambiar de segmento en los extremos", () => {
+  for (const [a, b, through] of [
+    [56473, 56474, false],
+    [84842, 84843, false],
+    [84842, 84843, true],
+    [208462, 208463, true],
+  ] as const) {
+    const pose = net.point(a, 1, true, through);
+    for (const spec of cars) {
+      for (const axle of [0, 1])
+        for (const side of [-0.5, 0.5]) {
+          const forward = spec.base * (axle - spec.staticFront);
+          const p = {
+            x:
+              pose.x +
+              forward * Math.cos(pose.yaw) -
+              side * spec.track * Math.sin(pose.yaw),
+            z:
+              pose.z +
+              forward * Math.sin(pose.yaw) +
+              side * spec.track * Math.cos(pose.yaw),
+          };
+          const change = Math.abs(net.roadHeight(p, a) - net.roadHeight(p, b));
+          assert.ok(
+            change < (a === 208462 ? 0.01 : 1e-8),
+            a + " → " + b + " " + spec.name + " " + change,
+          );
+        }
+    }
+  }
+});
