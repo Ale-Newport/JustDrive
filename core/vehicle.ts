@@ -282,6 +282,7 @@ export function vehicle(index: number, p: Pose) {
     rollRate: 0,
     pitchRate: 0,
     changeTime: 0,
+    pressure: 0,
     abs: false,
     tc: false,
     esc: false,
@@ -298,6 +299,8 @@ export function vehicle(index: number, p: Pose) {
       grip: 0,
       driveTorque: 0,
       tractionBrake: 0,
+      brakeTemp: 20,
+      brakePower: 0,
       profile: 0,
       roadRise: 0,
       sprung: 0,
@@ -386,6 +389,10 @@ export function carrierSpeed(c: Vehicle) {
     rear = (rl.omega + rr.omega) / 2;
   return s.drive === "F" ? front : s.drive === "R" ? rear : (front + rear) / 2;
 }
+// Lumped rotor/pad model, not an instrument reading. Effective heat
+// capacities, pressure time constants and fade curve are sim parameters.
+export const brakeFactor = (temperature: number) =>
+  1 - 0.42 * clamp((temperature - 340) / 245, 0, 1);
 export function advance(
   c: Vehicle,
   u: Input,
@@ -525,14 +532,20 @@ export function advance(
     );
   const stabilise = auto && !u.hand && speed > 7 && Math.abs(error) > 0.15;
   c.esc = stabilise;
+  const pedal = clamp(u.brake, 0, 1);
+  c.pressure +=
+    (pedal - c.pressure) *
+    (1 - Math.exp(-dt / (pedal > c.pressure ? 0.048 : 0.031)));
+  if (Math.abs(pedal - c.pressure) < 1e-6) c.pressure = pedal;
   const brakeDemand =
-    u.brake * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
+    c.pressure * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
   const effectiveWheelMass = 15 + m * 0.0019;
   let coast = 0,
     fx = 0,
     fy = 0,
     moment = 0,
+    recovery = 0,
     work = 0;
   const rampGravity = patches
     ? normal *
@@ -610,7 +623,9 @@ export function advance(
         )
       : 0;
     tyre.steer = steer;
-    tyre.driveTorque = tyre.tractionBrake = 0;
+    tyre.driveTorque = tyre.tractionBrake = tyre.brakePower = 0;
+    tyre.brakeTemp =
+      20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
     if (atRest) {
       tyre.omega = tyre.slip = 0;
       tyre.lateral = (gravityRight * load) / normal;
@@ -672,7 +687,9 @@ export function advance(
         stabilise && sign === -Math.sign(error)
           ? Math.min(0.33 * cap, Math.abs(error) * m)
           : 0;
-      const requested = service + regen * m * axle * 0.5 + assistBrake;
+      const electric = regen * m * axle * 0.5;
+      const requested =
+        (service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric;
       const brake = rearLocked ? m * 3 : Math.min(requested, reserve * 0.992);
       if (!rearLocked && speed > 1.3 && requested > reserve) c.abs = true;
       const demand = drive * axle * 0.5;
@@ -722,6 +739,18 @@ export function advance(
       const next = rearLocked
         ? 0
         : Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
+      // Energy dissipated at the rotor is the reacted torque times
+      // angular travel, not the tyre-road work of a locked wheel.
+      const speedAtRim = 0.5 * (Math.abs(angular) + Math.abs(next));
+      const reacted = rearLocked
+        ? 0
+        : Math.min(brake, Math.abs(circum) / response);
+      const generator = Math.min(electric, reacted);
+      const effectiveMass = m * (steering ? 0.0065 : 0.0045);
+      tyre.brakePower =
+        (reacted - generator + tyre.tractionBrake / s.wheel) * speedAtRim;
+      tyre.brakeTemp += (tyre.brakePower * dt) / (effectiveMass * 480);
+      recovery += generator * speedAtRim;
       tyre.omega = next / s.wheel;
       tyre.angle = (tyre.angle + dt * tyre.omega) % (2 * Math.PI);
       tyre.slip = (next - longitudinal) / speedRef;
@@ -780,7 +809,7 @@ export function advance(
   c.dist += Math.hypot(c.v, c.side) * dt;
   const recovered =
     s.ev && c.on && ratio
-      ? Math.min(0.78 * (1 - u.gas) * m * speed, Math.max(0, -fx * c.v)) * 0.62
+      ? Math.min(recovery, Math.max(0, -fx * c.v)) * 0.62
       : 0;
   // Lumped thermal estimate, degrees Celsius.
   const targetTemp = c.on ? (s.ev ? 29 + work / 7400 : 87 + work / 9600) : 20;

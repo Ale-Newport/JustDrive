@@ -1,3 +1,4 @@
+import { member } from "./matias.ts";
 import parts from "./venues.json";
 import * as T from "three";
 import type { Network } from "../../core/network.ts";
@@ -111,13 +112,46 @@ function arena(b: Batch, raw: number[], net: Network, detail: boolean) {
         0xb7afa4,
       );
       b.quad(
-        P(lo, bottom(lo) - 0.52, 3.4),
-        P(hi, bottom(hi) - 0.52, 3.4),
+        P(lo, bottom(lo) - 12, 3.4),
+        P(hi, bottom(hi) - 12, 3.4),
         P(hi, bottom(hi) + 1.08, 3.4),
         P(lo, bottom(lo) + 1.08, 3.4),
         lip,
       );
       if (detail) {
+        const slat = (u: number, h: number, y: number): V => {
+          const k = inset * Math.max(0, -u / l);
+          return P(u, h, 0.04 + (k * (21 - h)) / (17 - y));
+        };
+        for (let j = 1; j <= 4; j++) {
+          const h = 5 + 3 * j;
+          b.beam(
+            slat(lo, h, bottom(lo)),
+            slat(hi, h, bottom(hi)),
+            0.017,
+            0x706963,
+          );
+        }
+        const t = (lo + hi) / 2;
+        for (const v of [lo, t]) {
+          const y = bottom(v);
+          member(
+            b,
+            P(v, y + 0.1, 0.13),
+            P(v, y + 4.1, 0.13),
+            0.089,
+            0.115,
+            0x30383b,
+          );
+        }
+        member(
+          b,
+          P(lo, bottom(lo) + 1.07, 3.4),
+          P(hi, bottom(hi) + 1.07, 3.4),
+          0.15,
+          0.095,
+          0x737676,
+        );
         b.beam(wall(lo), P(lo, 21), 0.024, 0x545450);
         b.beam(P(lo, bottom(lo)), wall(lo), 0.16, 0x615e59);
         b.beam(P(lo, 20.7, 0.05), P(hi, 20.7, 0.05), 0.11, lip);
@@ -333,6 +367,44 @@ function roof(b: Batch, r: number[], net: Network) {
   for (let j = 0; j < shell.length; j++) {
     const k = (j + 1) % shell.length;
     b.quad(top(j), top(k), top(k, -0.88), top(j, -0.88), 0xc0beba);
+  }
+  // Follow each segment of the western eaves. Extend the piers to the
+  // local platform, with the projecting beams tied to the inner chords.
+  for (let i = 14; i + 1 < shell.length; i++) {
+    const a = top(i, -0.93),
+      d = top(i + 1, -0.93);
+    const start: V = [
+      a[0] - 1.43,
+      Math.max(base + 16.45, net.height(a[0] - 1.43, a[2]) - 0.83),
+      a[2] - 0.225,
+    ];
+    member(b, start, a, 0.47, 0.59, 0x968c82);
+    member(b, a, d, 0.55, 0.57, 0xe5e2db);
+    const origin: V = [a[0] - 0.83, base + 26, a[2] - 0.13];
+    member(b, origin, d, 0.23, 0.22, 0x878d91);
+    member(b, origin, top(i, -1.28), 0.23, 0.22, 0x777e84);
+    if (i > 14 && i < 31) {
+      const idx = 1 + Math.round(((31 - i) * 12) / 17),
+        end = top(idx, -0.92);
+      const path = (t: number, y: number): V => [
+        a[0] + (end[0] - a[0]) * t,
+        a[1] + (end[1] - a[1]) * t - y,
+        a[2] + (end[2] - a[2]) * t,
+      ];
+      member(b, path(0, 3.5), path(1, 0.17), 0.25, 0.25, 0x626e76);
+      for (let j = 0; j < 12; j++) {
+        const d = j / 12,
+          t = (j + 1) / 12;
+        member(
+          b,
+          path(d, j % 2 ? 3.5 - 3.33 * d : 0),
+          path(t, j % 2 ? 0 : 3.5 - 3.33 * t),
+          0.103,
+          0.112,
+          0xa6a7a4,
+        );
+      }
+    }
   }
   for (let j = 1; j <= 13; j++) {
     const t = (j - 1) / 12;

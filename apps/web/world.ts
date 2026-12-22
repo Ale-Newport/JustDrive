@@ -1,3 +1,14 @@
+import {
+  westBuilding,
+  isWest,
+  cemeteryRow,
+  frontage as trackFrontage,
+  arenaTerrain,
+  courts,
+} from "./matias.ts";
+import { Cyclist } from "./cyclist.ts";
+import { type Rider } from "../../core/cycling.ts";
+import { zebra, arenaWay } from "../../core/matias.ts";
 import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
@@ -214,6 +225,38 @@ export class Batch {
          diffuseColor.rgb*=1.-cut*.22*step(.79,hash2(floor((street+vec2(.34,1.3))*vec2(.39,.101))));
        }
      }
+     vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
+     vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
+     if(sports.x>0. && sports.x<580. && sports.y> -12. && sports.y<150.){
+       bool west=distance(vColor.rgb,vec3(.485,.402,.3005))<.006;
+       bool wall=distance(vColor.rgb,vec3(.34,.33,.298))<.04;
+       if(west||wall){
+          vec2 uv=vec2(west||sports.y<35.8?sports.x:sports.y,gcPosition.y);
+          vec2 block=uv*(west?vec2(1.48,3.8):vec2(.644,1.02));
+          block.x+=west?.5*mod(floor(block.y),2.):0.;
+          vec2 edge=abs(fract(block)-.5);
+          float seam=smoothstep(.454,.496,max(edge.x,edge.y))*(1.-smoothstep(.07,.6,length(fwidth(block))));
+          float wash=gcNoise(uv*vec2(5.,.26))*.31+gcNoise(uv*vec2(.77,.15))*.48+grain*.21;
+          diffuseColor.rgb*=.71+.31*wash+.16*hash2(floor(block))+.081*grain-.23*seam;
+          if(!west){
+            vec2 hole=(fract(block)-.5)*vec2(1.55,.98);
+            float recess=length(abs(hole)-vec2(.54,.29));
+            diffuseColor.rgb*=.98-.61*(1.-smoothstep(.009,.028+length(fwidth(hole)),recess))*(1.-smoothstep(.05,.18,length(fwidth(block))));
+          }
+       } else if(distance(vColor.rgb,vec3(.3185,.0782,.0685))<.005 || distance(vColor.rgb,vec3(.15,.292,.25))<.007){
+          float dust=gcNoise(sports*vec2(.38,1.91));
+          float faded=gcNoise(sports*5.7)*.43+grain*.24+dust*.33;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.232,.211,.185),smoothstep(.57,.84,faded)*.53);
+          float gap=min(abs(sports.x-335.9),4.);
+          diffuseColor.rgb*=.64+.48*faded+.125*grain-.064*step(gap,2.1);
+          #ifdef WET_STREET
+          diffuseColor.rgb*=.81;
+          #endif
+       } else if(distance(vColor.rgb,vec3(.0222,.0561,.0823))<.006){
+          float sky=clamp(normalize(vViewPosition).y*-.96+.22,0.,1.);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.47,.54),sky*(.67+.12*grain));
+       }
+     }
      ${paved ? pavementShader : ""}
      if(distance(vColor.rgb,vec3(.863,.815,.694))<.008||distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
         float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
@@ -247,7 +290,7 @@ export class Batch {
        vec2 v=gcPosition.xz-vec2(45929.7,10801.7);
        vec2 walk=vec2(dot(v,vec2(.99313,.117)),dot(v,vec2(.117,-.99313)));
        bool onAlbahaca=walk.y> -6. && walk.y<144. && abs(walk.x)<12.;
-       vec2 paving=(onHoya ? street : onAlbahaca? walk : gcPosition.xz)*2.5;
+       vec2 paving=(onHoya ? street : onAlbahaca? walk : (sports.x>0. && sports.x<561. && abs(sports.y)<21.)?sports:gcPosition.xz)*2.5;
        vec2 grid=abs(fract(paving)-.5);
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
@@ -375,14 +418,15 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ground = Math.min(...levels) - 1;
   const seed = Math.floor(raw[1] + raw[2]),
     rand = rng(seed);
-  const h = buildingHeight(raw, net),
+  const niches = cemeteryRow(raw),
+    h = buildingHeight(raw, net),
     top = Math.max(...levels) + h;
   const walls = [
       0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
       0xd5c4aa,
     ],
     hoya = hoyaBlock(raw),
-    wall = hoya ? 0xe7cfac : walls[seed % walls.length];
+    wall = niches ? 0xb9aa95 : hoya ? 0xe7cfac : walls[seed % walls.length];
   const exterior = T.ShapeUtils.isClockWise(corners) ? -1 : 1;
   const roof = corners.map((p) => [p.x, top, p.y] as V);
   for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
@@ -409,6 +453,11 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       c: number,
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, wall);
+    if (niches) {
+      panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
+      panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
+      continue;
+    }
     if (!near) continue;
     for (const sign of [exterior]) {
       panel(0, w, top - 0.24, top, 0.06 * sign, 0xf3ebdb);
@@ -616,6 +665,9 @@ export class World {
   signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]>();
   people: Pedestrian[] = [];
   parkWalker?: Walker;
+  arenaWalker?: Walker;
+  riders: Rider[] = [];
+  cyclists: Cyclist[] = [];
   bay?: Bay;
   parked: Parked[];
   footprints = new Map<string, Footprint[]>();
@@ -678,6 +730,7 @@ export class World {
   height = (x: number, z: number) => this.net.height(x, z);
   skyline?: Skyline;
   private venues?: T.Mesh;
+  private bikePath?: T.Mesh;
   private park?: T.Mesh;
   ponds?: Ponds;
   private junction?: T.Mesh;
@@ -820,8 +873,16 @@ export class World {
           if (!model.xyz.length) return;
           for (const row of rows) {
             const id = venueId(row);
-            if (id && id !== 838660717) colliders.push(footprint(row));
+            if ((id && id !== 838660717) || westBuilding(model, row, this.net))
+              colliders.push(footprint(row));
           }
+          const track = new Batch();
+          trackFrontage(track, this.net, this.wet);
+          this.bikePath = track.mesh(undefined, this.reflection);
+          this.bikePath.name = "Matías Vega Guerra · Carril bici";
+          if (this.reflection) this.bikePath.layers.set(1);
+          this.root.add(this.bikePath);
+          courts(model, this.net, this.quality > 0);
           this.footprints.set("venues", colliders);
           this.venues = model.mesh(undefined, undefined, true);
           this.venues.name = "Ciudad Deportiva de Siete Palmas";
@@ -830,6 +891,11 @@ export class World {
         }),
       );
     if (!local && this.venues) {
+      if (this.bikePath) {
+        this.root.remove(this.bikePath);
+        dispose(this.bikePath);
+        this.bikePath = undefined;
+      }
       this.root.remove(this.venues);
       dispose(this.venues);
       this.venues = undefined;
@@ -884,7 +950,7 @@ export class World {
     for (const rows of [...(await Promise.all(tiles)), additions])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
-          if (venueId(pts)) continue;
+          if (venueId(pts) || isWest(pts)) continue;
           footprints.push(footprint(pts));
           if (!gardenBuilding(pts))
             building(houses, pts, net, this.quality > 0);
@@ -900,7 +966,17 @@ export class World {
       group.add(mesh);
     }
     b.cuts = undefined;
-    const terrain = (x: number, z: number): V => [x, H(x, z) - 0.48, z];
+    const arenaBase =
+      net.palmas &&
+      Math.abs(originX - 45100) < 365 &&
+      Math.abs(originZ - 11300) < 455
+        ? net.groundHeight(45034, 11302.5)
+        : 0;
+    const terrain = (x: number, z: number): V => [
+      x,
+      (arenaBase ? arenaTerrain(x, z, H(x, z), arenaBase) : H(x, z)) - 0.48,
+      z,
+    ];
     for (let x = originX; x < originX + size; x += 5)
       for (let z = originZ; z < originZ + size; z += 5) {
         const a = terrain(x, z),
@@ -1081,11 +1157,13 @@ export class World {
                 Math.hypot(dev.x - a.x - cos * mid, dev.z - a.z - sin * mid) <
                 dev.half + 2.2,
             ) &&
-            (!crossing || end < 204)
+            (!crossing || end < 204) &&
+            (r[0] !== arenaWay || Math.abs(a.z - 11393.5 + sin * mid) > 5)
           )
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
         }
         for (const sign of [-1, 1]) {
+          if (r[0] === arenaWay && a.z <= 11725.6 && a.z > 11190) continue;
           const extra = lateralSpace(r, l, a.z);
           const q = sign * (w / 2 + extra);
           if (extra) {
@@ -1371,6 +1449,7 @@ export class World {
         if (!inside(a.x + cos * d, a.z + sin * d)) continue;
         const crossing = kind === "crossing";
         if (crossing) {
+          if (control[1] === zebra.node) continue;
           if (!this.crossings.has(control[0]))
             this.crossings.set(control[0], signed);
           if (
@@ -1537,6 +1616,18 @@ export class World {
     }
     for (const n of this.crossings.keys())
       if (distance(this.net.node(n), p) > 680) this.crossings.delete(n);
+    let shown = 0;
+    for (const rider of this.riders) {
+      const d = distance(rider, p);
+      if (d > 148) continue;
+      if (!this.cyclists[shown]) {
+        const actor = new Cyclist();
+        this.cyclists.push(actor);
+        this.root.add(actor.root);
+      }
+      this.cyclists[shown++].move(rider, this.net, d < 46);
+    }
+    this.cyclists.forEach((g, i) => (g.root.visible = i < shown));
     const active = this.pedestrians(t, p);
     for (const [index, pos] of active.entries()) {
       if (!this.people[index]) {
@@ -1560,6 +1651,8 @@ export class World {
   // substeps are processed between consecutive frames.
   pedestrians(t: number, p: Point) {
     const active: (Pose | Walker)[] = [];
+    if (this.arenaWalker && distance(this.arenaWalker, p) < 118)
+      active.push(this.arenaWalker);
     if (this.parkWalker && distance(this.parkWalker, p) < 110)
       active.push(this.parkWalker);
     for (const [n, i] of this.crossings) {

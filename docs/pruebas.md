@@ -1,12 +1,67 @@
 # Validación de JustDrive
 
+## Lluvia en el Arena y frenos
+
+El 22 de diciembre de 2026 pasaron 91 pruebas de Node, cuatro de Python y la compilación. Vite mantiene un aviso de tamaño por el módulo que incluye Three.js, de 591,79 kB sin comprimir. La regeneración de [matias.json](../core/matias.json) a partir de las fuentes locales conservó el SHA-256. Se documentan por separado [los perfiles, las huellas y las decisiones de reconstrucción](palmas.md#matías-vega-guerra-y-el-paso-del-arena).
+
+### Trabajo y temperatura por rueda
+
+El pedal alimenta una presión común de primer orden, con constantes de subida y bajada de 48 y 31 ms. En cada rueda se integra el producto del par de frenado efectivo por el giro. Se separa la recuperación eléctrica y se incluye el trabajo del freno selectivo. El modelo no asigna al disco el calor del contacto de un neumático bloqueado con la carretera. La presión, la temperatura y la potencia se conservan en las muestras del historial. Las muestras antiguas usan valores iniciales cuando faltan esos campos.
+
+Cada conjunto se aproxima mediante una masa térmica uniforme, con el 0,65 % de la masa del vehículo por freno delantero y el 0,45 % por trasero, y calor específico de 480 J/(kg·K). La diferencia respecto a 20 °C decae con un coeficiente de 0,0028 más 0,00032 veces la rapidez en m/s. La capacidad de frenado mecánico baja linealmente del 100 % al 58 % entre 340 y 585 °C. Se tomaron como referencia general el [balance de calor en un disco](https://doc.comsol.com/6.3/doc/com.comsol.help.models.heat.brake_disc/brake_disc.html) y las [limitaciones del modelado térmico](https://www.mdpi.com/1996-1073/13/1/203). Todos los parámetros de esta aproximación son estimados. Falta instrumentar vehículos, medir la ventilación y resolver hidráulica por rueda, gradientes térmicos y temperatura del líquido.
+
+El [ensayo a 120 Hz](../tests/arena.test.ts) usa el compacto en punto muerto en una superficie horizontal con freno de servicio al máximo desde el primer paso. Las distancias excluyen el tiempo de reacción del conductor. La fila a 580 °C parte de un estado impuesto para comprobar la pérdida de eficacia.
+
+| Velocidad inicial | Asfalto | Temperatura inicial | Distancia | Delanteros al parar | Traseros al parar |
+|---|---|---:|---:|---:|---:|
+| 60 km/h | Seco | 20 °C | 15,97 m | 36,9 °C | 27,2 °C |
+| 60 km/h | Mojado | 20 °C | 24,20 m | 35,7 °C | 29,1 °C |
+| 100 km/h | Seco | 20 °C | 43,39 m | 66,3 °C | 39,2 °C |
+| 100 km/h | Seco | 580 °C | 70,99 m | 601,3 °C | 585,1 °C |
+
+Los [42 recorridos](recorridos.md) en seco y mojado terminaron sin recolocaciones. En el primer ensayo de la glorieta, el retardo de presión redujo la separación mínima a menos de 6 m en mojado. Se adelantó 35 cm el objetivo de parada del conductor de demostración. Se mantuvo la prueba de separación. En Chrome se repitió la segunda salida de Lomo San Lázaro con espera de 7,2 s y señalización. En Manuel de Falla se completó el ejercicio en lluvia y se detectó el intento sin detención. En el estacionamiento por teclado en Hoya del Enamorado se recorrieron 7 m marcha atrás sin contactos, con 25 cm libres junto al bordillo y 12 cm hasta el carril.
+
+### Carril bici y demostración
+
+Se comprobaron los bordillos y el rebaje con los doce coches. En 36 ensayos de 90 s a 30 Hz con semillas distintas, tres densidades y observador fijo, se iniciaron 102 cruces y se registraron 48 ciclistas que se detuvieron y reanudaron la marcha. No se detectaron solapamientos de los ciclistas entre sí, con el peatón ni con los turismos, ni de estos últimos con el peatón del paso. El ensayo no mide choques entre turismos, tiempos reales de cesión ni la red de vías ciclistas de la ciudad.
+
+En Chrome local, la demostración y el [ejercicio con mando simulado](../tools/rain.mjs) completaron el cruce en unos 29 s de simulación. El informe del ejercicio registró 79 m, máxima de 27,8 km/h, margen de 3,1 m y espera de 10,9 s. Se comprobó el historial tras recargar y se detectó una salida sin luces ni limpiaparabrisas. Se pulsaron los dos botones en emulación táctil y se verificó el centro de los seis controles a 390 × 844 y 844 × 390. Son pruebas de navegador sin dispositivos físicos. Se comprobaron 15 vistas técnicas en seco y 15 con lluvia, incluida una de control fuera del sector en cada serie.
+
+![Paso desde la cabina durante la demostración](media/lluvia-cabina.jpg)
+
+En Electron arm64 de desarrollo sobre M2 Max, a 1920 × 1080 y calidad alta, se mantuvo el coche frenado en la salida bajo lluvia con luces y limpiaparabrisas. En dos ventanas consecutivas de seis segundos se midieron 109,5 FPS en exterior y 120,1 FPS en cabina. Los percentiles 95 de intervalo entre cuadros fueron 9,7 y 10,2 ms, respectivamente. Son periodos breves sin desplazamiento del jugador. La grabación independiente `release/Lluvia-Arena.mp4` contiene la demostración real, con cambio de cámara y sin audio. Se usaron 767 capturas temporizadas y se verificaron 922 fotogramas H.264 a 1600 × 900 y 30 FPS, con duración de 30,73 s.
+
+### Reproducción local
+
+Con dependencias instaladas, datos preparados y el servidor de Vite en el puerto 5173 para las pruebas de Chrome, se usaron los siguientes comandos. La grabación requiere FFmpeg y una ruta de salida libre.
+
+```sh
+.venv/bin/python geo/matias.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node tools/municipalities.mjs
+node --import tsx tools/cycle-traffic.mjs
+node --import tsx tools/rain.mjs http://127.0.0.1:5173/
+node tools/parking-touch.mjs http://127.0.0.1:5173/ --rain
+node tools/parking.mjs http://127.0.0.1:5173/
+node --import tsx tools/roundabout.mjs http://127.0.0.1:5173/
+node --import tsx tools/braking.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --venues
+node tools/structures.mjs http://127.0.0.1:5173/ --venues --rain
+electron=node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+node tools/desktop-test.mjs "$electron" --local --high --arena --rain
+node tools/film.mjs "$electron" --local --rain
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration release/Lluvia-Arena.mp4
+```
+
 ## Marcha atrás y diferencial
 
 El 22 de diciembre de 2026 pasaron 83 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por tamaño del módulo que incluye Three.js, de 590,19 kB antes de comprimir. La regeneración de [patios.json](../core/patios.json) conservó el SHA-256. Las [fuentes y limitaciones de las dos calles](palmas.md#patios-de-hoya-y-quince-de-noviembre) se documentan aparte.
 
 ### Física de los doce coches
 
-Se calcula el régimen de transmisión a partir de la media de velocidades angulares del eje motriz. En los coches de tracción total el reparto entre ejes es fijo al 50 %. Se resuelve la reserva longitudinal después de estimar carga y deriva de las cuatro ruedas. El [diferencial abierto](https://www.eaton.com/us/en-us/products/differentials-traction-control/open-differential.html) aplica el mismo par a ambos semiejes. Se añade [frenado de la rueda con menos adherencia](https://www.fromtheroad.ford.com/ca/en/articles/2026/maverick-hybrid-awd-upgrades) durante la aceleración. Se limita la intervención a una fuerza equivalente a 0,31 veces el peso del vehículo. El límite es una elección de simulación. No hay un modelo de actuadores hidráulicos, control térmico del freno ni calibración individual.
+Se calcula el régimen de transmisión a partir de la media de velocidades angulares del eje motriz. En los coches de tracción total el reparto entre ejes es fijo al 50 %. Se resuelve la reserva longitudinal después de estimar carga y deriva de las cuatro ruedas. El [diferencial abierto](https://www.eaton.com/us/en-us/products/differentials-traction-control/open-differential.html) aplica el mismo par a ambos semiejes. Se añade [frenado de la rueda con menos adherencia](https://www.fromtheroad.ford.com/ca/en/articles/2026/maverick-hybrid-awd-upgrades) durante la aceleración. Se limita la intervención a una fuerza equivalente a 0,31 veces el peso del vehículo. El límite es una elección de simulación. Esta revisión anterior a la práctica bajo lluvia no incluía la respuesta de presión ni el modelo térmico de frenos.
 
 * En el primer ensayo en seco con la fuerza limitada por la rueda de menor reserva, hubo 22 recolocaciones en siete rutas. Con la intervención selectiva, los [42 trayectos insulares](recorridos.md) llegaron sin recolocaciones con los mismos criterios de seguimiento. Se acumularon 621,83 km por clima en rutas que comparten tramos. Queda por contrastar la inclinación de las rampas derivadas del terreno. Se excluyen tráfico, obstáculos urbanos y renderizado.
 * En el primer paso a plena carga sobre pintura y asfalto mojados, el eléctrico entregó 736 N·m por semieje delantero y 205 N·m de freno selectivo en la izquierda. Las fuerzas resultantes fueron 1.563 y 2.166 N. Se comprobó el sentido del par y el límite de adherencia en avance y retroceso.

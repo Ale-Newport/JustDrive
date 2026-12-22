@@ -1,3 +1,5 @@
+import { CycleTraffic } from "./cycling.ts";
+import { zebra } from "./matias.ts";
 import { Service, type Coach, busBody } from "./transit.ts";
 import { albahaca, halfLane, laneCentre, busBays } from "./saramago.ts";
 import { local, offset } from "./parking.ts";
@@ -71,6 +73,7 @@ export function signalPhase(net: Network, i: number, time: number) {
 }
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
+  if (net.controls.get(id)?.[1] === zebra.node) return null;
   if (!controlled(net.controls.get(id))) return pedestrian(time, id);
   const t = stage(time, signalAxis(net, i));
   const duration = Math.min(21, (width(net.way(i)) + 3) / 1.35);
@@ -87,6 +90,7 @@ export class Traffic {
       : this.agents;
   }
   crossing?: ParkCrossing;
+  cycles = new CycleTraffic();
   random: () => number;
   net: Network;
   density: number;
@@ -121,6 +125,7 @@ export class Traffic {
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
         (this.crossing && distance(pos, this.crossing.at) < 15) ||
+        (this.cycles.person && distance(pos, this.cycles.person) < 18) ||
         this.service.runs.some((r) => distance(r.actor, pos) < 28) ||
         this.agents.some((a) => distance(pos, a) < 14)
       )
@@ -141,6 +146,7 @@ export class Traffic {
   }
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
+    this.cycles.tick(net, dt, time, player, this.agents, this.density);
     if (this.density || this.crossing?.attempt)
       this.crossing?.tick(time, player, this.agents);
     this.service.tick(
@@ -209,6 +215,7 @@ export class Traffic {
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
       let gap = options.length ? Infinity : d;
+      if (this.cycles.requested) gap = Math.min(gap, this.cycles.gap(a));
       if (this.crossing?.requested) {
         gap = Math.min(gap, this.crossing.gap(a));
         if (

@@ -1,3 +1,4 @@
+import { matias, curb as eastCurb, westCurb, kerbHeight } from "./matias.ts";
 import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
 import { north, south } from "./surface.ts";
@@ -127,10 +128,22 @@ export function schoolCurb(c: Vehicle) {
   );
 }
 
+// The east bay widens beside the stadium. Test each sidewall against
+// the edge drawn at its own station. Let wheels traverse the dropped kerb.
+export function arenaCurb(c: Vehicle) {
+  return straightCurb(
+    c,
+    matias,
+    (u, side) =>
+      kerbHeight(u) < 0.072 ? Infinity : side > 0 ? eastCurb(u) : -westCurb(u),
+    45,
+    457,
+  );
+}
 function straightCurb(
   c: Vehicle,
   base: Pose,
-  halfWidth: number,
+  halfWidth: number | ((station: number, side: number) => number),
   from: number,
   to: number,
 ): Contact | undefined {
@@ -139,7 +152,9 @@ function straightCurb(
   if (
     origin.along < from - 3 ||
     origin.along > to + 3 ||
-    Math.abs(Math.abs(origin.right) - halfWidth) > 3.4
+    (typeof halfWidth === "number"
+      ? Math.abs(Math.abs(origin.right) - halfWidth) > 3.4
+      : Math.abs(origin.right) > 7.8)
   )
     return;
   const side = Math.sign(origin.right);
@@ -156,7 +171,10 @@ function straightCurb(
     if (d < from || d > to) continue;
     const heading = yaw + c.tyres[i].steer;
     const span = wheelExtent(spec, heading);
-    const pen = side * (origin.right + u * sin + v * cos) + span - halfWidth;
+    const width =
+      typeof halfWidth === "number" ? halfWidth : halfWidth(d, side);
+    const pen = side * (origin.right + u * sin + v * cos) + span - width;
+    if (typeof halfWidth !== "number" && pen > 0.34) continue;
     if (pen > depth) {
       depth = pen;
       lever = -side * arm;

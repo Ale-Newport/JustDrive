@@ -8,6 +8,8 @@ const browser = await chromium.launch({
   args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 const issues = [];
+const rain = process.argv.includes("--rain");
+const shot = rain ? ".cache/rain-" : ".cache/parking-";
 try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -28,14 +30,23 @@ try {
   await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
   await page.waitForSelector("#go:enabled");
   await tap("academy");
-  await tap("lesson:15");
-  await tap("parkPractice");
+  await tap(rain ? "lesson:23" : "lesson:15");
+  await tap(rain ? "rainPractice" : "parkPractice");
   await page.tap("#go");
-  await page.waitForSelector("#mini.parking");
-  await control("rightTurn").tap();
-  await control("reverse").tap();
-  await page.locator("#gear").filter({ hasText: "R" }).waitFor();
-  await page.screenshot({ path: ".cache/parking-mobile.png" });
+  if (rain) {
+    await control("lights").tap();
+    await control("wiper").tap();
+    await page
+      .locator("#nav")
+      .filter({ hasText: "Observa el carril bici" })
+      .waitFor({ timeout: 8000 });
+  } else {
+    await page.waitForSelector("#mini.parking");
+    await control("rightTurn").tap();
+    await control("reverse").tap();
+    await page.locator("#gear").filter({ hasText: "R" }).waitFor();
+  }
+  await page.screenshot({ path: shot + "mobile.png" });
   for (const viewport of [
     { width: 390, height: 844 },
     { width: 844, height: 390 },
@@ -55,15 +66,20 @@ try {
       }),
     );
     console.log(viewport, controls);
-    assert.ok(controls.length >= 8 && controls.every(([, active]) => active));
+    assert.ok(
+      controls.length >= (rain ? 6 : 8) &&
+        controls.every(([, active]) => active),
+    );
   }
-  await page.screenshot({ path: ".cache/parking-landscape.png" });
-  await control("hand").tap();
-  await page.waitForFunction(
-    () => Number(document.querySelector("#speed").innerText) > 0,
-    null,
-    { timeout: 5500 },
-  );
+  await page.screenshot({ path: shot + "landscape.png" });
+  if (!rain) {
+    await control("hand").tap();
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").innerText) > 0,
+      null,
+      { timeout: 5500 },
+    );
+  }
   await page.tap("#pause");
   await page.tap("#finish");
   await page.waitForSelector("dialog[open]");

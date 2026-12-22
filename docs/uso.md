@@ -12,6 +12,23 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Lluvia junto al Arena
+
+Abre **Academia → 24. Visibilidad reducida**. Puedes ver la demostración con el compacto automático al mediodía o pulsar **Preparar salida con lluvia** y después **Iniciar conducción**. Mantén seleccionados el punto de partida y la lluvia para activar el ejercicio. Conservarás tu coche y la hora. Dos ciclistas y un peatón sustituyen al tráfico aleatorio.
+
+1. Antes de avanzar, comprueba los avisos **Cruce** y **Limpia**. Las teclas iniciales son **L** para la luz de cruce y **V** para el limpiaparabrisas. De noche las luces pueden estar ya encendidas. En la pantalla táctil aparecen los dos botones.
+2. Observa el carril bici a la derecha y el paso que atraviesa la calzada. **C** cambia de cámara. En cabina, **1** y **3** permiten mirar a los lados.
+3. Frena en tu carril dejando entre 0 y 7 m desde la parte delantera hasta las franjas. El peatón espera a que el coche esté parado al menos 0,75 s y a que las bicicletas puedan cederle el paso. Mantén el freno hasta que aparezca **Paso libre**.
+4. Comprueba los dos lados y avanza hasta que la parte trasera supere el paso. Con **Esc → Finalizar y ver informe** podrás consultar la velocidad máxima, el margen de parada y el tiempo de espera después de los 0,75 s iniciales.
+
+Los umbrales son propios de la práctica. El programa comprueba los mandos y la posición del vehículo. La observación visual y la suavidad del frenado quedan a cargo del conductor. Para explorar sin la secuencia guiada elige conducción libre, busca **Carril bici** y activa el tráfico. Los agentes se retiran en los extremos del tramo reconstruido.
+
+![El ejercicio visto desde el exterior en la web](media/lluvia-arena.jpg)
+
+### Temperatura de los frenos
+
+En la pausa se muestra la presión de servicio en porcentaje de la demanda máxima y la temperatura estimada de los cuatro frenos en orden delantero izquierdo, delantero derecho, trasero izquierdo y trasero derecho. Las frenadas sucesivas pueden elevar la temperatura hasta activar el aviso **FRENOS CALIENTES**. En el modelo disminuye entonces el par disponible. Las temperaturas, umbrales y distancias son valores de simulación. [Consultar el ensayo con discos fríos y calientes](pruebas.md#lluvia-en-el-arena-y-frenos).
+
 ### Salida de una guagua
 
 En la web elige **Academia → 10. Tráfico urbano → Otra práctica · Salida de una guagua**. **Ver demostración en 3D** recorre la maniobra en seco con el compacto automático. **Preparar salida** conserva tu coche y el clima. Pulsa **Iniciar conducción** cuando estés listo.
@@ -123,6 +140,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Estacionamiento y Salida en pendiente incluyen demostraciones con el motor de conducción y lectura de pedales y volante. Faltan demostraciones en los otros temas y rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 8, 10, 14, 16, 18 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 19 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

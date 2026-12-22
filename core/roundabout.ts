@@ -262,7 +262,7 @@ export class RingLesson {
       t < 0.6 || this.attempt.done || this.attempt.error
         ? 0
         : !this.clear
-          ? Math.min(7.5, Math.sqrt(Math.max(0, 3.8 * (-v - 18))))
+          ? Math.min(7.5, Math.sqrt(Math.max(0, 3.8 * (-v - 18.35))))
           : v < 14
             ? 3.7
             : 5;

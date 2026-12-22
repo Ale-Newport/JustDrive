@@ -1,3 +1,5 @@
+import { RainLesson, riderSize } from "../../core/cycling.ts";
+import { arenaSite, arenaWay } from "../../core/matias.ts";
 import { sharedWay } from "../../core/network.ts";
 import { busSite, BusLesson } from "../../core/bus-lesson.ts";
 import { busBody } from "../../core/transit.ts";
@@ -69,6 +71,7 @@ import { Engine } from "./sound.ts";
 import {
   constrainCurb,
   schoolCurb,
+  arenaCurb,
   ParkingDriver,
   parkingAttempt,
   practiceParking,
@@ -126,6 +129,7 @@ export async function drive(
 ) {
   const sim = $("sim"),
     demo =
+      type === "rainDemo" ||
       type === "busDemo" ||
       type === "brakingDemo" ||
       type === "ringDemo" ||
@@ -203,7 +207,16 @@ export async function drive(
     Math.abs(start.t - station.t) < 0.001
       ? new BusLesson(station, c)
       : undefined;
-  const traffic = new Traffic(net, transit ? 0 : s.density, s.seed);
+  const avenue =
+    !incident && s.mode === 2 && s.lesson === 23 && s.weather === 2
+      ? arenaSite(net)
+      : undefined;
+  const rain =
+    avenue && avenue.edge === start.edge && Math.abs(start.t - avenue.t) < 0.001
+      ? new RainLesson()
+      : undefined;
+  const traffic = new Traffic(net, transit || rain ? 0 : s.density, s.seed);
+  if (rain) traffic.cycles.lesson = rain;
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
     !incident && s.mode === 2 && s.lesson === 13 ? ringSite(net) : undefined;
@@ -245,6 +258,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (rain) report.rain = rain.attempt;
   if (transit) report.transit = transit.attempt;
   if (braking) report.braking = braking.attempt;
   if (ring) report.ring = ring.attempt;
@@ -291,6 +305,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.rain ||
     report.transit ||
     report.braking ||
     report.hill ||
@@ -310,6 +325,12 @@ export async function drive(
       '<button data-touch="reverse">R</button>' +
       '<button data-touch="hand">F. mano</button>' +
       '<button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button>';
+    if (rain)
+      pad.innerHTML =
+        (manual
+          ? '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button>'
+          : "") +
+        '<button data-touch="lights">Luces</button><button data-touch="wiper">Limpia</button>';
     $("touch").append(pad);
   }
   if (s.mode === 4) {
@@ -364,6 +385,10 @@ export async function drive(
     time: t,
     car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
     walker: view.world.parkWalker,
+    riders: view.world.riders.length
+      ? view.world.riders.map((r) => ({ ...r }))
+      : undefined,
+    arenaWalker: view.world.arenaWalker,
     actors: traffic.participants.map((a) => {
       if (a.bus !== undefined) return { ...a };
       const { x, z, yaw, edge, v, braking, indicator } = a;
@@ -410,7 +435,16 @@ export async function drive(
     if (paused) {
       engine.ctx?.suspend();
       $("telemetry").textContent =
-        clock(t) + " · " + (c.dist / 1000).toFixed(2) + " km · " + fps + " FPS";
+        clock(t) +
+        " · " +
+        (c.dist / 1000).toFixed(2) +
+        " km · " +
+        fps +
+        " FPS · Presión " +
+        Math.round(100 * c.pressure) +
+        " % · Frenos estimados (DI / DD / TI / TD) " +
+        c.tyres.map((t) => Math.round(t.brakeTemp ?? 20)).join(" / ") +
+        " °C";
       window.speechSynthesis?.cancel();
     } else engine.ctx?.resume();
   }
@@ -767,7 +801,11 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "busDemo" && transit) transit.drive(c, u, t);
+    if (type === "rainDemo" && rain) {
+      lights = t > 0.52;
+      wiper = t > 1.17;
+      rain.drive(c, u, t);
+    } else if (type === "busDemo" && transit) transit.drive(c, u, t);
     else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
     else if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
@@ -793,9 +831,15 @@ export async function drive(
     const on = c.on,
       gear = c.gear;
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
-    const schoolHit = net.way(edge)[0] === 44886592 ? schoolCurb(c) : undefined;
-    const curb = schoolHit
-      ? resolveContact(c, schoolHit, c)
+    const way = net.way(edge)[0];
+    const kerbHit =
+      way === 44886592
+        ? schoolCurb(c)
+        : way === arenaWay
+          ? arenaCurb(c)
+          : undefined;
+    const curb = kerbHit
+      ? resolveContact(c, kerbHit, c)
       : bay && Math.abs(edge) === Math.abs(bay.edge)
         ? constrainCurb(c, bay)
         : undefined;
@@ -836,6 +880,18 @@ export async function drive(
         log("crash");
         engine.beep(90, 0.32);
       }
+    }
+    view.world.riders = traffic.cycles.riders;
+    view.world.arenaWalker = traffic.cycles.person;
+    for (const rider of view.world.riders) {
+      if (distance(rider, c) > 5) continue;
+      const hit = vehicleContact(c, rider, riderSize);
+      if (!hit || !overlapsLevel(net, c, edge, rider, 0)) continue;
+      contact = true;
+      const speed = resolveContact(c, hit, rider, rider.v);
+      c.v = c.side = c.spin = 0;
+      if (!colliding && speed > 0.15)
+        log("crash", "Contacto con ciclista simulado");
     }
     view.world.parkWalker = cross?.person;
     for (const p of view.world.pedestrians(t, c)) {
@@ -879,6 +935,10 @@ export async function drive(
       transit.check(c, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = transit.prompt();
     }
+    if (rain) {
+      rain.check(c, lights && !high, wiper, contact);
+      if (ticks % 12 === 1) $("nav").textContent = rain.prompt();
+    }
     if (braking) {
       braking.check(c, u, contact);
       if (ticks % 12 === 1) $("nav").textContent = braking.prompt();
@@ -892,18 +952,21 @@ export async function drive(
     if (
       demo &&
       (t >
-        (transit
-          ? 38
-          : braking
-            ? 18
-            : ring
-              ? 31
-              : hill
-                ? 11
-                : report.crossing
-                  ? 27
-                  : 16) ||
-        (!transit &&
+        (rain
+          ? 33
+          : transit
+            ? 38
+            : braking
+              ? 18
+              : ring
+                ? 31
+                : hill
+                  ? 11
+                  : report.crossing
+                    ? 27
+                    : 16) ||
+        (!rain &&
+          !transit &&
           !braking &&
           !parking &&
           !hill &&
@@ -974,8 +1037,13 @@ export async function drive(
         finish();
         return;
       }
-      c = current.car;
+      c =
+        current.car.pressure === undefined
+          ? restoreVehicle(current.car)
+          : current.car;
       actors = current.actors;
+      view.world.riders = current.riders ?? [];
+      view.world.arenaWalker = current.arenaWalker;
       view.world.parkWalker = current.walker;
       if (current.controls) {
         ({ edge, turn, lights, high, fog, wiper, belt } = current.controls);
@@ -1008,6 +1076,12 @@ export async function drive(
         view.look += clamp(target - view.look, -dt * 6, dt * 6);
         looking = !!direction || Math.abs(view.look) > 0.001;
       }
+    }
+    if (type === "rainDemo" && !drag) {
+      const look = clamp((t - 8) / 4, 0, 1) * clamp((21 - t) / 4, 0, 1);
+      view.look +=
+        (look * (view.mode === 0 ? 0.34 : 0.53) - view.look) *
+        Math.min(1, dt * 4);
     }
     if (type === "busDemo" && !drag) {
       const look = clamp((t - 11) / 2, 0, 1) * clamp((22 - t) / 2, 0, 1);
@@ -1067,6 +1141,7 @@ export async function drive(
       high ? "Largas" : lights ? "Cruce" : "",
       fog ? "Antiniebla" : "",
       c.abs ? "ABS" : "",
+      c.tyres.some((t) => t.brakeTemp > 340) ? "FRENOS CALIENTES" : "",
       c.tc ? "Tracción" : "",
       c.esc ? "ESC" : "",
       !belt ? "Sin cinturón" : "",

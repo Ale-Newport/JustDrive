@@ -129,6 +129,11 @@ try {
                 ]
               : venues
                 ? [
+                    [211889, 0.973, 0, 0, 15],
+                    [211890, 0.31, 0, 0, 16],
+                    [211890, 0.85, 0, 0, 17],
+                    [211889, 0.79, 0.11, 0.025],
+                    [211889, 0.96, 0.17, 0],
                     [211889, 0.12, 0.54, 0.07],
                     [211889, 0.43, 1.22, 0.15],
                     [211890, 0.08, 0.72, 0.12],
@@ -163,7 +168,28 @@ try {
           view.render(c, [], 1 + frame * 0.1, net.way(edge)[8] < 0);
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection >= 7) {
+        if (inspection >= 15) {
+          const { atCourt } = await import("/core/matias.ts");
+          const { CycleTraffic, RainLesson } = await import("/core/cycling.ts");
+          const cycles = new CycleTraffic();
+          cycles.lesson = new RainLesson();
+          for (let n = 1; n < 450; n++)
+            cycles.tick(net, 1 / 30, n / 30, c, [], 0);
+          view.world.riders = cycles.riders;
+          view.world.arenaWalker = cycles.person;
+          view.world.animate(15, c);
+          const [a, b, y, u, q, h] = {
+            15: [327, 2.7, 2.15, 332, 6.6, 1.04],
+            16: [313, 47, 10, 395, 82, 10],
+            17: [602, -28, 43, 497, 74, 2],
+          }[inspection];
+          const from = atCourt(a, b),
+            aim = atCourt(u, q);
+          view.cam.position.set(from.x - c.x, y, from.z - c.z);
+          view.cam.lookAt(aim.x - c.x, h, aim.z - c.z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection >= 7) {
           const [x, z, height, east, south, target] = {
             7: [45840, 11020, 63, 46, 26, 0],
             8: [45836, 11040, 7, 9, 13, 2.1],

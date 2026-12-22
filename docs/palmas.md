@@ -121,6 +121,17 @@ Las capturas de Chrome muestran los dos puntos de vista después de frenar y gir
 
 ![Gran Canaria Arena desde la calzada](media/arena.jpg)
 
+### Matías Vega Guerra y el paso del Arena
+
+[El extractor](../geo/matias.py) combina el PBF insular con un recorte PNOA de 400 × 730 m solicitado a 0,20 m por píxel. La URL y la huella del JPEG están en [north.json](../geo/north.json). La malla de muestreo no acredita esa precisión. Las distancias se expresan sobre la recta de 335,986 m de [Matías Vega Guerra](https://www.openstreetmap.org/way/822224350) que termina en el [nodo 4275735105](https://www.openstreetmap.org/node/4275735105). El eje transversal positivo apunta a los recintos deportivos.
+
+* La calzada figura con dos carriles, aceras y una etiqueta de vía ciclista a la izquierda. La imagen y el [trazado separado](https://www.openstreetmap.org/way/756948385) sitúan el carril segregado al este, a la derecha en sentido norte. Se usa esta segunda posición. En 30 perfiles se detecta la banda roja mediante la mediana de 17 muestras longitudinales. La mediana de las anchuras detectadas es 2,10 m. El centro se interpola con tangentes compartidas entre las secciones de 46 a 540 m. Los cuatro puntos intermedios del acceso gris entre 266 y 304 m son supuestos. Frente a nueve nodos OSM, la interpolación lineal de los perfiles difiere como máximo 0,80 m transversalmente. Es una comparación entre fuentes.
+* La banda clara del paso se detecta de 334 a 337,8 m. Los siete centros transversales están en −2,8, −1,8, −0,8, 0,2, 1,2, 2,2 y 3,25 m. Se supone una anchura de 0,50 m por franja. El dibujo y las cuatro ruedas consultan los mismos valores. Las barras estrechas sobre el carril bici, pictogramas, rebajes, luminarias y rejillas son aproximaciones. No se ha deducido una línea de parada reglamentaria.
+* Se conserva el contorno del [edificio occidental](https://www.openstreetmap.org/way/834348985) junto al [cementerio de San Lázaro](https://www.openstreetmap.org/way/31508278). El remate sigue la rasante. Otras once huellas reciben una altura baja estimada y se omiten las ventanas residenciales generadas. Las piezas de fábrica y los detalles del muro son interpretaciones.
+* La explanada sur, los dos accesos laterales y la plaza norte usan la diferencia de altura de la memoria del Arena. Se rebaja la malla de terreno visible debajo de las plataformas sin cambiar la física de la calzada. Se modelan los dos tramos de [escalera norte del acceso](https://www.openstreetmap.org/way/1046957684) y [escalera sur](https://www.openstreetmap.org/way/1046957687), los jardines [lateral](https://www.openstreetmap.org/way/1299806909) y [norte](https://www.openstreetmap.org/way/1299806910), las posiciones de arbolado y la superficie oscura entre 72 y 129,5 m de desplazamiento transversal en la parte central de la plaza norte. La especie de las palmeras, los límites en sombra, los peldaños, el letrero, las cerchas y los acabados son estimados. Se conservan las limitaciones de fecha y obra de la revisión del estadio.
+
+![Vista técnica de la vía ciclista y el acceso sur en Chrome](media/matias.jpg)
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -139,6 +150,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/parque.py
 .venv/bin/python geo/ponds.py --fetch
 .venv/bin/python geo/patios.py
+.venv/bin/python geo/matias.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

@@ -1,3 +1,4 @@
+import type { Rider, RainAttempt } from "../../core/cycling.ts";
 import type { BusAttempt } from "../../core/bus-lesson.ts";
 import type { BrakingAttempt } from "../../core/braking.ts";
 import type { RingAttempt } from "../../core/roundabout.ts";
@@ -122,6 +123,8 @@ export type Frame = {
   car: Vehicle;
   actors: Participant[];
   walker?: Walker;
+  riders?: Rider[];
+  arenaWalker?: Walker;
   controls?: {
     input: Input;
     edge: number;
@@ -142,6 +145,7 @@ export type Incident = {
   frames: Frame[];
 };
 export type Report = {
+  rain?: RainAttempt;
   parking?: ParkingAttempt;
   transit?: BusAttempt;
   braking?: BrakingAttempt;

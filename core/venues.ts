@@ -60,6 +60,13 @@ export const venues = [
     road: { x: 45939.4, z: 10719.4 },
     reverse: true,
   },
+  {
+    name: "Carril bici · Gran Canaria Arena",
+    way: 822224350,
+    x: 45024,
+    z: 11394.4,
+    road: { x: 45006.94, z: 11464.64 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

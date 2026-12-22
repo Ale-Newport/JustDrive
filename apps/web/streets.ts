@@ -1,3 +1,5 @@
+import { coordinates as matiasFrame } from "../../core/matias.ts";
+import matiasPlan from "../../core/matias.json";
 import type { Trunk } from "../../core/contact.ts";
 import patios from "../../core/patios.json";
 import { customProps } from "./albahaca.ts";
@@ -212,7 +214,64 @@ export function streets(
       intrudes(net, x, z)
     )
       continue;
+    if (
+      id === 31508278 &&
+      x === 44962.2 &&
+      z === 11719.1 &&
+      coords[2] === 450334 &&
+      coords[3] === 112656
+    ) {
+      // Only the two returns are visible outside the dedicated stepped building.
+      for (const [a, d] of [
+        [0, 0.126],
+        [0.927, 1],
+      ]) {
+        const pt = (t: number, h: number): V => [
+          x + t * dx,
+          H(x + t * dx, z + t * dz) + h,
+          z + t * dz,
+        ];
+        const n = Math.ceil((d - a) * 100);
+        for (let j = 0; j < n; j++) {
+          const u = a + ((d - a) * j) / n,
+            v = a + ((d - a) * (j + 1)) / n;
+          props.quad(
+            pt(u, -0.58),
+            pt(v, -0.58),
+            pt(v, 1.96),
+            pt(u, 1.96),
+            0xb9aa95,
+          );
+          props.beam(pt(u, 1.96), pt(v, 1.96), 0.13, 0xe6d7bd);
+        }
+      }
+      continue;
+    }
+    if (id === 1299806910 || id === 1299806909) continue;
+    if (id === matiasPlan.bike) {
+      const u = matiasFrame({ x, z }).u;
+      if (u >= 50 && u <= 520) continue;
+    }
+    if (id === 1046957684 || id === 1046957687) continue;
     if (kind === "tree" || kind === "palm") {
+      if (x > 44950 && x < 45250 && z > 11118 && z < 11752) {
+        const { u, q } = matiasFrame({ x, z });
+        const court = u > 504 && u < 560 && q > 35 && q < 59;
+        if (court || (u < 110 && q > 23 && q < 62)) {
+          const floor = court ? net.groundHeight(45034, 11302.5) - 12.36 : y;
+          datePalm(
+            props,
+            x,
+            floor - 0.2,
+            z,
+            5.1 + rand() * 2.9,
+            id,
+            quality === 2,
+          );
+          b.circle(x, floor + 0.054, z, 0.91, 0x645145, undefined, 16);
+          continue;
+        }
+      }
       const station = (z - 11304.9 - 0.194 * (x - 45831.3)) * 0.982;
       const plaza = station > 61 && station < 131 && k < -20 && k > -41.5;
       if (kind === "palm" || plaza) {

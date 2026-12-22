@@ -1,3 +1,4 @@
+import { arenaWay, arenaPaint } from "./matias.ts";
 import patios from "./patios.json";
 import { schoolPaint } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
@@ -275,17 +276,20 @@ export class Network {
     const school =
       way?.[0] === 44886592 &&
       (Math.abs(p.z - 10801.7) < 8 || Math.abs(p.z - 10662.5) < 8);
+    const arena = way?.[0] === arenaWay && Math.abs(p.z - 11393.5) < 10;
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
     const patches: Patch[] | undefined =
-      school || raised || roundabout || park || material !== "asphalt"
+      arena || school || raised || roundabout || park || material !== "asphalt"
         ? []
         : undefined;
     const wheel = (u: number, v: number) => {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
-          (school && schoolPaint(point)) || (roundabout && localPaint(point))
+          (arena && arenaPaint(point)) ||
+          (school && schoolPaint(point)) ||
+          (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
             : patchAt(material, point, park);
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);

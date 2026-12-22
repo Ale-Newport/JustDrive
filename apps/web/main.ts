@@ -1,3 +1,4 @@
+import { arenaSite } from "../../core/matias.ts";
 import { busSite } from "../../core/bus-lesson.ts";
 import { brakingSite } from "../../core/braking.ts";
 import { ringSite } from "../../core/roundabout.ts";
@@ -360,6 +361,17 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 23 && !local && arenaSite(net)) {
+    show(
+      "Lluvia junto al Arena",
+      "<p>Siete Palmas · Calle Matías Vega Guerra</p><p>Antes de arrancar, enciende las luces de cruce y activa el limpiaparabrisas. Con las teclas iniciales, usa L y V. Observa el carril bici a la derecha y el paso que cruza ambas vías.</p>" +
+        "<p>Frena con suavidad y detente en tu carril a menos de 7 m de las franjas. Espera al peatón y comprueba los dos lados antes de avanzar. Dos ciclistas y un peatón sustituyen al tráfico aleatorio. Es un ejercicio de observación sin calificación oficial.</p>" +
+        btn("rainPractice", "Preparar salida con lluvia") +
+        btn("rainDemo", "Ver demostración en 3D", "secondary") +
+        btn("rainLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 7 && !local && brakingSite(net)) {
     return show(
       lessons[i][0],
@@ -779,6 +791,24 @@ async function menu(key: string) {
       dlg.close();
       await start(-1, "hillDemo");
       return setLesson(17);
+    case "rainLocal":
+      return setLesson(23, true);
+    case "rainPractice":
+    case "rainDemo": {
+      const site = arenaSite(net);
+      if (!site) return setLesson(23, true);
+      dlg.close();
+      if (k === "rainDemo") {
+        await start(-1, "rainDemo");
+        return setLesson(23);
+      }
+      choosingGoal = false;
+      s.lesson = 23;
+      s.mode = 2;
+      s.weather = 2;
+      select(site.edge, site.t);
+      break;
+    }
     case "brakingLocal":
       return setLesson(7, true);
     case "brakingPractice":
@@ -1236,6 +1266,23 @@ function summary(r: Report) {
             ? "</p><p>Margen antes del paso " + num(r.transit.margin) + " m"
             : "")
         : "") +
+      (r.rain
+        ? "</p><p>Lluvia junto al Arena · " +
+          (r.rain.done
+            ? "Objetivo completado"
+            : r.rain.error || "Objetivo pendiente") +
+          "</p><p>Máxima " +
+          num(r.rain.speed) +
+          " km/h · Luces de cruce y limpiaparabrisas " +
+          (r.rain.ready ? "activos" : "pendientes") +
+          (r.rain.stop !== undefined
+            ? "</p><p>Margen a las franjas " +
+              num(r.rain.stop) +
+              " m · Espera en parado " +
+              num(r.rain.waiting) +
+              " s"
+            : "")
+        : "") +
       (r.braking
         ? "</p><p>Frenada progresiva · " +
           (r.braking.done
@@ -1372,10 +1419,18 @@ async function start(event = -1, type = "") {
   if (type === "ringDemo" && !ring) return;
   const braking = type === "brakingDemo" ? brakingSite(net) : undefined;
   if (type === "brakingDemo" && !braking) return;
+  const arena = type === "rainDemo" ? arenaSite(net) : undefined;
+  if (type === "rainDemo" && !arena) return;
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
-    !!transit || !!braking || !!ring || !!bay || !!cross || type === "hillDemo";
+    !!arena ||
+    !!transit ||
+    !!braking ||
+    !!ring ||
+    !!bay ||
+    !!cross ||
+    type === "hillDemo";
   if (!demo && event < 0 && s.mode === 1 && !map.route.length)
     return choose(true);
   if (!demo && event < 0 && s.mode === 3 && !map.route.length)
@@ -1394,28 +1449,35 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: transit
-                ? 9
-                : braking
-                  ? 7
-                  : ring
-                    ? 13
-                    : cross
-                      ? 9
-                      : bay
-                        ? 15
-                        : 17,
-              car: bay ? s.car : transit || braking || cross || ring ? 0 : 1,
+              lesson: arena
+                ? 23
+                : transit
+                  ? 9
+                  : braking
+                    ? 7
+                    : ring
+                      ? 13
+                      : cross
+                        ? 9
+                        : bay
+                          ? 15
+                          : 17,
+              car: bay
+                ? s.car
+                : arena || transit || braking || cross || ring
+                  ? 0
+                  : 1,
               assist: false,
               density: 0,
               hour: bay ? s.hour : 13,
-              weather: bay ? s.weather : 0,
+              weather: bay ? s.weather : arena ? 2 : 0,
             }
           : review
             ? report.config
             : s,
       ),
-      (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
+      arena ??
+        (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
         (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
         ring ??
         cross ??

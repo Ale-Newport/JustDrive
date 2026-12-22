@@ -1,3 +1,4 @@
+import { isWest, cemeteryRow } from "./matias.ts";
 import { gardenBuilding } from "./ponds.ts";
 import * as T from "three";
 import type { Network, Point } from "../../core/network.ts";
@@ -5,6 +6,7 @@ import { venueId } from "./venues.ts";
 
 // Share the same floor count and pseudo-random fallback as the street facade.
 export function buildingHeight(raw: number[], net: Network) {
+  if (cemeteryRow(raw)) return 3.32;
   return (
     raw[0] / 10 ||
     (net.palmas?.floors(raw) || 0) * 3.1 ||
@@ -25,7 +27,8 @@ export function skylineGeometry(
     indices: number[] = [];
   let buildings = 0;
   const append = (row: number[]) => {
-    if (row.length < 7 || venueId(row) || gardenBuilding(row)) return;
+    if (row.length < 7 || venueId(row) || gardenBuilding(row) || isWest(row))
+      return;
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {
       const u = row[i] / 10,

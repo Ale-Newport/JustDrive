@@ -53,13 +53,20 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
-  const rain = process.argv.includes("--rain");
+  const arena = process.argv.includes("--arena");
+  const rain = arena || process.argv.includes("--rain");
   if (rain) {
     await page.locator('[data-go="weather"]:visible').first().click();
     await page.locator('[data-go="weatherSet:2"]').click();
   }
   const reverse = process.argv.includes("--reverse");
-  if (reverse) {
+  if (arena) {
+    for (const action of ["academy", "lesson:23", "rainPractice"])
+      await page
+        .locator('[data-go="' + action + '"]:visible')
+        .first()
+        .click();
+  } else if (reverse) {
     for (const action of ["academy", "lesson:15", "parkPractice"])
       await page
         .locator('[data-go="' + action + '"]:visible')
@@ -72,7 +79,15 @@ try {
   }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
-  if (reverse) {
+  if (arena) {
+    await page.keyboard.down("s");
+    await page.keyboard.press("l");
+    await page.keyboard.press("v");
+    assert.match(
+      await page.locator("#streetNow").innerText(),
+      /Matías Vega Guerra/,
+    );
+  } else if (reverse) {
     await page.keyboard.down("s");
     await page.waitForTimeout(700);
     await page.keyboard.press("r");
@@ -99,7 +114,7 @@ try {
   for (const name of ["exterior", "cabina"]) {
     if (name === "cabina") {
       await page.keyboard.press("c");
-      if (rain) await page.keyboard.press("v");
+      if (rain && !arena) await page.keyboard.press("v");
     }
     const bench = await page.evaluate(async () => {
       const canvas = document.querySelector("#view");
@@ -133,7 +148,7 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (reverse ? "reverse-" : "") +
+          (arena ? "arena-" : reverse ? "reverse-" : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",
