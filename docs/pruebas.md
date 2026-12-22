@@ -2,7 +2,7 @@
 
 ## Semáforos y frenada por rueda
 
-El 22 de diciembre de 2026 pasaron 107 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo que incluye Three.js, de 593,23 kB antes de la compresión de transporte. La red sigue en map-261220.
+El 22 de diciembre de 2026 pasaron 108 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo que incluye Three.js, de 593,23 kB antes de la compresión de transporte. La red sigue en map-261220.
 
 ### Frenada
 
@@ -25,6 +25,10 @@ Sin la corrección de guiñada, el mismo ensayo con pintura a la izquierda habí
 
 Las [pruebas](../tests/signals.test.ts) comprobaron las seis aproximaciones, la correspondencia entre pintura y puntos de contacto, la parada de los agentes antes de la barra y su reanudación. Se muestreó un ciclo de 58 s a 30 Hz para comprobar que los peatones cruzan sin saltos ni luz verde para los coches. Se comprobaron los volúmenes del [edificio oriental](palmas.md#pasos-semaforizados), la plaza, el estacionamiento y los rebajes. Se probaron las salidas prematuras, una parada insuficiente y dos ejecuciones de la demostración con la física a 120 Hz.
 
+La prueba adicional de generación de tráfico reveló que algunos coches aparecían demasiado cerca de la línea para detenerse. En 1.500 inicializaciones con cinco puntos de observación se encontraron 70 de 1.457 turismos de aproximación con menos de 3,5 m entre su centro y la línea. El generador ahora reserva 3,1 m más la distancia de frenada desde 2 m/s a 2,5 m/s². En la repetición, los 1.398 turismos de aproximación cumplieron ese margen de 3,9 m.
+
+Se [ensayaron 60 colas](../tools/signal-queues.mjs) de dos o tres coches con separaciones iniciales de 8 m entre centros y velocidades entre 1,63 y 3,70 m/s. A 30 Hz no se observaron contactos con el peatón ni entre coches consecutivos en el acceso. El margen mínimo estimado de la fila a la pintura fue de 0,29 m. En todos los casos los coches salieron del tramo de aproximación en los 14 s posteriores al verde. Un escenario artificial con coches insertados a menos de 6 m del nodo llegó a rebasar la barra en 0,68 m. El filtro afecta a las nuevas apariciones y no corrige situaciones impuestas con distancia insuficiente.
+
 En Chrome se generaron 15 vistas en seco a las 12 h y 15 con lluvia a las 19 h. Las posiciones de cámara de inspección son exclusivas de la prueba. Ninguna de las posiciones de vehículo ensayadas ni los coches aparcados en un radio de 120 m invadían las huellas de edificio cargadas. Se revisó visualmente una muestra. Las fachadas, el terreno y la iluminación de las calles adyacentes aún presentan diferencias visibles respecto a la ciudad.
 
 Se completaron la [demostración](uso.md#semáforos-en-hoya-del-enamorado) y una práctica en lluvia con un mando emulado. El informe registró 24,5 km/h de máxima, 15,8 s de espera y 1,7 m hasta la línea. Se conservó al recargar. Al repetir acelerando con el teclado se rechazó el intento por superar los 30 km/h. También se ensayaron los ocho controles táctiles en 390 × 844 y 844 × 390, y el estacionamiento de Hoya con consulta del historial y repetición. No se conectó un volante físico.
@@ -40,6 +44,7 @@ npm test
 .venv/bin/python -m unittest discover geo
 npm run build
 node --import tsx tools/abs.mjs
+node --import tsx tools/signal-queues.mjs
 node --import tsx tools/brake-descent.mjs
 node tools/municipalities.mjs
 node tools/structures.mjs http://127.0.0.1:5173/ --signals

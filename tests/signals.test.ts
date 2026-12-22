@@ -292,3 +292,22 @@ test("El ejercicio rechaza una salida anticipada y una parada demasiado breve", 
     );
   }
 });
+
+test("Al crear el tráfico queda margen de frenada hasta la barra aunque el tramo sea corto", () => {
+  let count = 0;
+  for (const site of sites)
+    for (let seed = 10; seed < 910; seed += 3) {
+      const tr = new Traffic(net, 4, seed);
+      tr.populate(at(-72, 0, site));
+      for (const a of tr.agents) {
+        const i = a.edge,
+          s = signalPlan(net.controls.get(net.to(i))?.[1]);
+        if (!s) continue;
+        const left = net.len(i) * (1 - a.t) - setback(s, i);
+        assert.ok(left >= 3.1 + (a.v * a.v) / 5);
+        count++;
+      }
+    }
+  assert.ok(count > 1000);
+  console.log("Turismos generados en aproximaciones al semáforo", count);
+});

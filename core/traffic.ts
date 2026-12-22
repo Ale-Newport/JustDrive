@@ -146,8 +146,13 @@ export class Traffic {
     ) {
       let i = edges[Math.floor(this.random() * edges.length)];
       if (!net.way(i)[4] && this.random() < 0.5) i = -i;
-      const t = 0.2 + 0.6 * this.random(),
-        pos = approachLane(net, i, t);
+      const t = 0.2 + 0.6 * this.random();
+      // A new car rolls at 2 m/s. Leave the same 3.1 m resting distance
+      // used by the queue solver, plus v² / (2a) at its 2.5 m/s² approach.
+      const light = signalPlan(applies(net, i)?.[1]);
+      if (light && (1 - t) * net.len(i) < setback(light, i) + 3.1 + 4 / 5)
+        continue;
+      const pos = approachLane(net, i, t);
       if (
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
