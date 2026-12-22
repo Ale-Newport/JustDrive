@@ -12,6 +12,17 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Salida al ralentí en Hoya
+
+En **Academia → 5. Embrague** puedes ver la demostración o pulsar **Preparar salida manual** y después **Iniciar conducción**. El ejercicio utiliza el compacto manual en calma y sin tráfico aleatorio, junto al parque Juan Pablo II. Conserva el punto de partida, la caja manual y la asistencia desactivada para ver las indicaciones.
+
+1. Mantén pulsada **Mayús izquierda** hasta que el indicador de pedal llegue al 100 %. Pulsa **E** para engranar primera. En cabina, mantén **2** para mirar la palanca y suelta la tecla para volver a la carretera.
+2. Suelta **Mayús**. La tecla y el botón táctil recorren gradualmente la zona de fricción. Si has calibrado un eje, tú controlas la rapidez del recorrido. Las revoluciones bajan al empezar a transmitir par. El indicador central muestra la diferencia de giro de las superficies de fricción y el calor acumulado desde el inicio.
+3. Deja que el coche avance sin pisar el acelerador. Recorre al menos tres metros con el embrague suelto. Al recibir el aviso a los seis metros, pisa el embrague y frena con **S**. Detente antes de los once metros.
+4. Mantén el freno, pon punto muerto con **N** y espera la confirmación. En pantalla táctil puedes bajar de primera a punto muerto con **−**. Pulsa **Esc → Finalizar y ver informe** para consultar distancia, revoluciones mínimas, velocidad, aceleración, duración del deslizamiento y energía disipada.
+
+Un calado, dar gas, engranar otra marcha, tocar un obstáculo o salirse del carril interrumpen la evaluación. Para volver a intentarlo, elige **Repetir sesión** en el informe. Para trabajar con gas, elige **Práctica libre cerca de mi salida** en la lección. La pausa muestra la temperatura estimada del embrague en los manuales sin asistencia. Se trata de un modelo educativo sin calibración en un vehículo real.
+
 ### Dirección con viento en Hoya
 
 En **Academia → 6. Dirección** puedes ver la demostración o elegir **Preparar salida con rachas**. El coche sale en la calle Hoya del Enamorado, con el parque Juan Pablo II a la derecha. Se desactiva el tráfico aleatorio durante el ejercicio. El viento del oeste empuja hacia la línea central.
@@ -30,7 +41,7 @@ En **Punto de partida**, elige **Rotonda Doctor Manuel Paradas Fariñós · Siet
 
 ![La glorieta de Siete Palmas entre los dos centros](media/farinos.jpg)
 
-El paso de peatones del oeste atraviesa las dos calzadas. Los coches simulados dejan libre el paso cuando hay cola. También hay tres semáforos en el anillo. Las [fases y las trayectorias](palmas.md#rotonda-doctor-manuel-paradas-fariñós) sirven para practicar en el simulador y requieren comprobación en la calle.
+En Pintor Felo Monzón, con tráfico activado, los peatones pueden esperar en la mediana antes de atravesar la segunda calzada. Los dos pasos del lado sur tienen semáforo. El paso de peatones del oeste atraviesa las dos calzadas de Hoya de la Gallina. Los coches simulados dejan libre el paso cuando hay cola. También hay tres semáforos en el anillo. Las [fases y las trayectorias](palmas.md#rotonda-doctor-manuel-paradas-fariñós) sirven para practicar en el simulador y requieren comprobación en la calle.
 
 ### Centros comerciales de Siete Palmas
 
@@ -52,6 +63,8 @@ Los 30 km/h son el máximo de este ejercicio. Los márgenes y las fases del sem�
 ### Hora y fecha de salida
 
 Abre el reloj en la pantalla principal. Introduce la hora y el minuto de Canarias, con independencia del huso horario de tu equipo. Puedes fijar una fecha de 2000 a 2099 o dejar el campo vacío para usar el día actual de Canarias. **Amanecer** y **Atardecer** eligen un minuto con el sol a unos 1,5° sobre el horizonte teórico. Una ladera, un edificio o un árbol pueden ocultarlo. El informe conserva la salida y el ritmo del reloj.
+
+La luz directa depende de la ladera en la dirección del sol. Para ver la diferencia, prueba las 17:32 del 21 de diciembre de 2026 con cielo despejado. El tramo del ejercicio de embrague ya está en la sombra del terreno. En los dos accesos de Hoya de la Gallina el terreno todavía permite que llegue luz directa. Las fachadas y copas pueden ocultarla. Son resultados del [modelo de horizonte](palmas.md#horizonte-solar-y-arbolado).
 
 **Paso del tiempo solar** permite dejar la hora fija, seguir el tiempo de la sesión o acelerarlo 10 o 60 veces. A **60×** cada segundo de conducción equivale a un minuto de luz solar. El coche, el tráfico, los semáforos y el cronómetro del ejercicio conservan su ritmo. Al pausar la sesión se detiene también el reloj solar. Para probarlo, sal en Hoya a las 17:54 del 21 de diciembre de 2026 con **60×**. Al aparecer el aviso de poca luz, pulsa **L**. Si vuelves a abrir un informe antiguo sin este ajuste se mantiene la hora fija.
 
@@ -257,6 +270,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 23 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 13 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 12 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

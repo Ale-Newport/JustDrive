@@ -10,6 +10,7 @@ const temp = mkdtempSync(resolve(".cache/film-"));
 const feria = process.argv.includes("--feria");
 const night = process.argv.includes("--night");
 const wind = process.argv.includes("--wind");
+const clutch = process.argv.includes("--clutch");
 const signals = night || process.argv.includes("--signals");
 const change = process.argv.includes("--change");
 const rain = process.argv.includes("--rain");
@@ -63,6 +64,7 @@ try {
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
   if (
+    clutch ||
     wind ||
     feria ||
     signals ||
@@ -76,32 +78,34 @@ try {
     ring
   ) {
     await click("academy");
-    for (const [lesson, action, goal] of wind
-      ? [[5, "windDemo", "Dirección con viento completada"]]
-      : feria
-        ? [[12, "yieldDemo", "Cesión completada"]]
-        : signals
-          ? night
-            ? [[22, "nightDemo", "Conducción nocturna completada"]]
-            : [[11, "signalDemo", "Semáforo completado"]]
-          : change
-            ? [[14, "changeDemo", "Cambio de carril completado"]]
-            : rain
-              ? [[23, "rainDemo", "Paso del Arena completado"]]
-              : reverse
-                ? [[15, "parkDemo", "Estacionamiento completado"]]
-                : transit
-                  ? [[9, "busDemo", "Incorporación facilitada"]]
-                  : braking
-                    ? [[7, "brakingDemo", "Frenada completada"]]
-                    : ring
-                      ? [[13, "ringDemo", "Segunda salida completada"]]
-                      : crossing
-                        ? [[9, "crossDemo", "Paso completado"]]
-                        : [
-                            [15, "parkDemo", "Estacionamiento completado"],
-                            [17, "hillDemo", "10 m completados"],
-                          ]) {
+    for (const [lesson, action, goal] of clutch
+      ? [[4, "clutchDemo", "Salida al ralentí completada"]]
+      : wind
+        ? [[5, "windDemo", "Dirección con viento completada"]]
+        : feria
+          ? [[12, "yieldDemo", "Cesión completada"]]
+          : signals
+            ? night
+              ? [[22, "nightDemo", "Conducción nocturna completada"]]
+              : [[11, "signalDemo", "Semáforo completado"]]
+            : change
+              ? [[14, "changeDemo", "Cambio de carril completado"]]
+              : rain
+                ? [[23, "rainDemo", "Paso del Arena completado"]]
+                : reverse
+                  ? [[15, "parkDemo", "Estacionamiento completado"]]
+                  : transit
+                    ? [[9, "busDemo", "Incorporación facilitada"]]
+                    : braking
+                      ? [[7, "brakingDemo", "Frenada completada"]]
+                      : ring
+                        ? [[13, "ringDemo", "Segunda salida completada"]]
+                        : crossing
+                          ? [[9, "crossDemo", "Paso completado"]]
+                          : [
+                              [15, "parkDemo", "Estacionamiento completado"],
+                              [17, "hillDemo", "10 m completados"],
+                            ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
@@ -133,6 +137,22 @@ try {
           .filter({ hasText: "Cede el paso" })
           .waitFor();
         await wait(2100);
+        await page.keyboard.press("c");
+      }
+      if (clutch) {
+        await page.keyboard.press("c");
+        await page.keyboard.down("Digit2");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Suelta el embrague" })
+          .waitFor();
+        await wait(550);
+        await page.keyboard.up("Digit2");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Sin acelerar ·" })
+          .waitFor();
+        await wait(1200);
         await page.keyboard.press("c");
       }
       if (wind) {
@@ -316,6 +336,7 @@ const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (clutch && "release/Embrague-Hoya.mp4") ||
     (wind && "release/Viento-Hoya.mp4") ||
     (feria && "release/La-Feria.mp4") ||
     (night && "release/Noche-Hoya.mp4") ||

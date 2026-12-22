@@ -1,3 +1,4 @@
+import { pedalAtPressure } from "./clutch.ts";
 import { localFarinos, farinosSegments } from "./farinos.ts";
 import { boulevard, kerbWidth } from "./mall.ts";
 import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
@@ -345,7 +346,7 @@ export class ParkingDriver {
       ? 0
       : hold
         ? 1
-        : clamp(0.796 - 0.115 * error, 0.7, 0.81);
+        : pedalAtPressure(clamp(0.027 + 0.221 * error, 0, 0.212));
     input.brake = hold ? 1 : clamp(-error * 0.52, 0, 0.4);
     input.hand = t < 1.4 || (stop && Math.abs(c.v) < 0.02);
     u.steer = approach(u.steer, input.steer, 3.8);

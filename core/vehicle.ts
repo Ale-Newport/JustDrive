@@ -1,3 +1,4 @@
+import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
 import { surfaces } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
@@ -283,6 +284,7 @@ export function vehicle(index: number, p: Pose) {
     rollRate: 0,
     pitchRate: 0,
     changeTime: 0,
+    clutch: coldClutch(),
     pressure: 0,
     pitchDemand: 0,
     pitchVelocity: 0,
@@ -329,6 +331,7 @@ export function vehicle(index: number, p: Pose) {
     pitch: 0,
     rpm: s.ev ? 0 : 850,
     gear: s.auto ? 1 : 0,
+    gearFrom: 0,
     park: false,
     on: true,
     dist: 0,
@@ -349,6 +352,7 @@ export function restoreVehicle(saved: Vehicle): Vehicle {
   return {
     ...fresh,
     ...saved,
+    clutch: { ...fresh.clutch, ...saved.clutch },
     tyres: fresh.tyres.map((tyre, j) => ({
       ...tyre,
       ...saved.tyres?.[j],
@@ -366,7 +370,10 @@ export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
   )
     return false;
   c.park = false;
-  if (c.gear !== n) c.changeTime = 0.15;
+  if (c.gear !== n) {
+    c.gearFrom = c.gear;
+    c.changeTime = 0.15;
+  }
   c.gear = n;
   return true;
 }
@@ -679,6 +686,7 @@ export function advance(
   const engagement = clamp(1 - c.changeTime / 0.25, 0, 1);
   let drive = 0;
   if (c.energy <= 0) c.on = false;
+  if (!auto && !c.on) dryClutch(c.clutch, 0, 0, s.torque, speed, dt);
   if (s.ev) {
     c.rpm = Math.abs(coupled);
     if (c.on && ratio)
@@ -694,7 +702,13 @@ export function advance(
       limit = clamp((6600 - rpm) / 480, 0, 1);
     const throttle = Math.max(
       u.gas * (auto ? 0.48 + 0.52 * engagement : 1),
-      clamp((910 - rpm) / 515, 0, 0.7),
+      auto
+        ? clamp((910 - rpm) / 515, 0, 0.7)
+        : clamp(
+            (910 - rpm) / 515 + 0.26 * clamp((840 - rpm) / 210, 0, 1),
+            0,
+            0.89,
+          ),
     );
     const torque = Math.min(
       s.torque * clamp(0.61 + rpm / 5000, 0.55, 1),
@@ -711,21 +725,32 @@ export function advance(
         : 0;
     const grip = auto
       ? clamp((speed + u.gas * 2.7) / 2.75, 0, 1)
-      : clamp((0.81 - u.clutch) / 0.52, 0, 1);
+      : clutchPressure(u.clutch);
     const capacity = s.torque * 1.65 * grip * engagement;
     const target = auto ? Math.max(825 + u.gas * 530, coupled) : coupled;
-    const coupledTorque = ratio
-      ? clamp(
-          (rpm - target) * 0.82,
-          auto && coupled < target ? 0 : -capacity,
-          capacity,
+    const coupledTorque = !auto
+      ? dryClutch(
+          c.clutch,
+          ratio ? rpm - coupled : 0,
+          ratio ? capacity : 0,
+          s.torque,
+          speed,
+          dt,
         )
-      : 0;
+      : ratio
+        ? clamp(
+            (rpm - target) * 0.82,
+            auto && coupled < target ? 0 : -capacity,
+            capacity,
+          )
+        : 0;
     const clutch = creep
       ? Math.max(creep * s.torque * 0.155, coupledTorque)
       : coupledTorque;
     c.rpm = clamp(
-      rpm + ((engine - clutch) * 9.5493 * dt) / 0.24,
+      rpm +
+        ((engine - clutch) * 9.5493 * dt) /
+          (auto ? 0.24 : 0.13 + 0.00055 * s.torque),
       auto ? 810 : 0,
       7400,
     );

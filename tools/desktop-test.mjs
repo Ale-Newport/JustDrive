@@ -53,6 +53,12 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
+  const sunset = process.argv.includes("--sunset");
+  if (process.argv.includes("--basic")) {
+    await page.locator('[data-go="settings"]:visible').first().click();
+    await page.locator('[data-key="quality"]').selectOption("0");
+    await page.keyboard.press("Escape");
+  }
   const alferez = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
   const farinos = process.argv.includes("--farinos");
@@ -125,6 +131,26 @@ try {
     await page.locator('[data-go="venue:7"]').click();
     assert.match(await page.locator("#street").innerText(), /Albahaca/);
   }
+  if (sunset) {
+    const select = async (name) =>
+      page
+        .locator('[data-go="' + name + '"]:visible')
+        .first()
+        .click();
+    await select("time");
+    await page.locator("#solarDate").fill("2026-12-21");
+    await page.locator('[data-key="hour"]').fill("17");
+    await page.locator('[data-key="minute"]').fill("18");
+    await page.locator('[data-key="solarRate"]').selectOption("3");
+    await page.getByRole("button", { name: "Aplicar", exact: true }).click();
+    if (!avenue) {
+      await select("traffic");
+      await select("trafficSet:3");
+    }
+    await select("weather");
+    await select("wind");
+    await select("windSet:3");
+  }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   if (mall) assert.match(await page.locator("#modeNow").innerText(), /km\/h/);
@@ -171,42 +197,64 @@ try {
     const speed = Number(await page.locator("#speed").innerText());
     console.log("km/h", speed);
     assert.ok(speed > 5);
-    if (alferez || feria || avenue || process.argv.includes("--bus")) {
+    if (
+      sunset ||
+      alferez ||
+      feria ||
+      avenue ||
+      process.argv.includes("--bus")
+    ) {
       await page.keyboard.down("s");
       await page.waitForFunction(
         () => Number(document.querySelector("#speed").innerText) === 0,
       );
     }
   }
+  if (sunset) await page.keyboard.press("l");
   for (const name of ["exterior", "cabina"]) {
     if (name === "cabina") {
       await page.keyboard.press("c");
       if (rain && !arena) await page.keyboard.press("v");
     }
-    const bench = await page.evaluate(async () => {
-      const canvas = document.querySelector("#view");
-      const start = performance.now(),
-        dt = [];
-      let last = start;
-      await new Promise((resolve) =>
-        requestAnimationFrame(function tick(t) {
-          if (t > last) dt.push(t - last);
-          last = t;
-          if (t - start < 6000) requestAnimationFrame(tick);
-          else resolve();
-        }),
-      );
-      dt.sort((a, b) => a - b);
-      return {
-        width: canvas.width,
-        height: canvas.height,
-        frames: dt.length,
-        ms: last - start,
-        fps: (dt.length * 1000) / (last - start),
-        p95: dt[Math.floor(0.95 * dt.length)],
-      };
-    });
+    const bench = await page.evaluate(
+      async (duration) => {
+        const clock = () =>
+          document.querySelector("#status").textContent.slice(0, 5);
+        const begin = clock();
+        const long = [];
+        const canvas = document.querySelector("#view");
+        const start = performance.now(),
+          dt = [];
+        let last = start;
+        await new Promise((resolve) =>
+          requestAnimationFrame(function tick(t) {
+            if (t > last) dt.push(t - last);
+            if (t - last > 50) long.push([clock(), Math.round(t - last)]);
+            last = t;
+            if (t - start < duration) requestAnimationFrame(tick);
+            else resolve();
+          }),
+        );
+        dt.sort((a, b) => a - b);
+        return {
+          begin,
+          end: clock(),
+          longFrames: long.length,
+          pauses: long.slice(0, 5),
+          max: dt.at(-1),
+          p99: dt[Math.floor(0.99 * dt.length)],
+          width: canvas.width,
+          height: canvas.height,
+          frames: dt.length,
+          ms: last - start,
+          fps: (dt.length * 1000) / (last - start),
+          p95: dt[Math.floor(0.95 * dt.length)],
+        };
+      },
+      sunset ? 32000 : 6000,
+    );
     console.log(name, bench);
+    if (sunset) assert.notEqual(bench.begin, bench.end);
     if (reverse) {
       assert.match(await page.locator("#gear").textContent(), /R/);
       assert.equal(Number(await page.locator("#speed").innerText()), 0);

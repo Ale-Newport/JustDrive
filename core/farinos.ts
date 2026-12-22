@@ -132,7 +132,52 @@ export const returns = data.corners.map((path, k) => {
     };
   });
 });
+// Shared refuge surfaces. PNOA pixel edges in the same window as the
+// roundabout. Begin both closed outlines at the lowered end of the median.
+export const refuges = [
+  [
+    [518, 164],
+    [574, 186],
+    [553, 218],
+    [536, 216],
+    [516, 207],
+    [508, 196],
+  ],
+  [
+    [409, 597],
+    [355, 575],
+    [374, 543],
+    [392, 540],
+    [409, 548],
+    [420, 563],
+  ],
+].map((path, index) => {
+  const [[x, z], [a, b]] = path;
+  const length = Math.hypot(a - x, b - z);
+  const ramp = index === 0 ? 2.5 : 2.05;
+  return path.flatMap(([i, j], k) => {
+    const [u, v] = path[(k + 1) % path.length];
+    const n = Math.ceil(Math.hypot(u - i, v - j) / 3);
+    return Array.from({ length: n }, (_, t) => {
+      const col = i + ((u - i) * t) / n,
+        row = j + ((v - j) * t) / n;
+      const d = ((a - x) * (row - z) - (b - z) * (col - x)) / (5 * length);
+      const height = 0.023 + 0.14 * Math.min(1, Math.max(0, (d - ramp) / 1.44));
+      return { x: 45156 + col / 5, z: 11968 + row / 5, height, d };
+    });
+  });
+});
+export const refugeSegments = refuges.flatMap((path) =>
+  path.flatMap((p, i) => {
+    const next = path[(i + 1) % path.length];
+    const h = (p.height + next.height) * 0.5;
+    // The screen-clockwise outlines enclose paving. The contact normal
+    // must point out to the road. Leave wheelchair ramps uninterrupted.
+    return h > 0.072 ? [segment(pair(next), pair(p), h)] : [];
+  }),
+);
 export const farinosSegments = [
+  ...refugeSegments,
   ...island,
   ...returns.flatMap((path) =>
     path

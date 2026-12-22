@@ -18,6 +18,10 @@ Para llegar a los centros comerciales por Hoya de la Gallina, elige [Rotonda Doc
 
 ![Los dos centros comerciales desde la glorieta de Siete Palmas en JustDrive](docs/media/farinos.jpg)
 
+En la web, abre **Academia → 5. Embrague** para [salir sin acelerar en Hoya del Enamorado](docs/uso.md#salida-al-ralentí-en-hoya). Pulsa **C** para entrar en cabina. Mantén **2** para mirar la palanca, engrana primera y vuelve a mirar la calle. El ejercicio muestra cuándo empieza a transmitir par el disco y mide el avance con el pedal suelto.
+
+![Primera engranada en la práctica de embrague junto al parque](docs/media/embrague-hoya.jpg)
+
 En **Academia → 6. Dirección** puedes [compensar las rachas de viento en Hoya del Enamorado](docs/uso.md#dirección-con-viento-en-hoya). Recorre 110 m junto al parque. Al terminar podrás revisar cuánto te alejaste del centro del carril.
 
 ![Dirección con rachas del oeste y lluvia junto al parque Juan Pablo II](docs/media/viento-hoya.jpg)
@@ -62,7 +66,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay trece demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay catorce demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

@@ -30,7 +30,10 @@ export class NightStreet {
     }
   }
   setAltitude(altitude: number) {
-    this.dusk = 1 - T.MathUtils.smoothstep(altitude, -3, 5);
+    const next = 1 - T.MathUtils.smoothstep(altitude, -3, 5);
+    if (this.dusk > 0 && next === 0)
+      for (const light of [...this.street, ...this.cars]) light.intensity = 0;
+    this.dusk = next;
   }
   update(world: World, origin: T.Vector3, actors: Participant[]) {
     const nearby: { d: number; p: V }[] = [];

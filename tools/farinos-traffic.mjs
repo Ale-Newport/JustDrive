@@ -9,6 +9,8 @@ import { distance } from "../core/network.ts";
 import { hullContact, trafficModel } from "../core/contact.ts";
 import { cars } from "../core/vehicle.ts";
 let onFoot = 0,
+  refugeContacts = [],
+  legs = 0,
   results = [],
   entered = 0,
   passed = 0,
@@ -28,8 +30,32 @@ for (let seed = 0; seed < Number(process.argv[2] ?? 72); seed++) {
     const walking = [19715, 24456]
       .map((i) => walker(net, i, n / 30))
       .filter(Boolean);
+    for (const p of t.commercial.walkers) if (p.progress === 1) legs++;
     for (const [i, a] of list.entries()) {
       if (distance(a, farinos) > 55) continue;
+      for (const b of t.commercial.walkers) {
+        if (
+          hullContact(
+            a,
+            a.bus !== undefined ? busBody : cars[trafficModel(i)],
+            b,
+            { width: 0.54, length: 0.54 },
+          ) &&
+          refugeContacts.at(-1)?.[0] !== seed
+        )
+          refugeContacts.push([
+            seed,
+            n,
+            a.edge,
+            a.t,
+            a.v,
+            b.progress,
+            b.x,
+            b.z,
+            a.x,
+            a.z,
+          ]);
+      }
       for (const b of walking)
         if (
           hullContact(a, cars[trafficModel(i)], b, {
@@ -73,10 +99,22 @@ for (let seed = 0; seed < Number(process.argv[2] ?? 72); seed++) {
   visits += buses.size;
 }
 console.log(
-  { entered, passed, visits, miss, onFoot, contacts: results.length },
+  {
+    entered,
+    passed,
+    visits,
+    miss,
+    onFoot,
+    contacts: results.length,
+    legs,
+    refugeContacts: refugeContacts.length,
+  },
+  JSON.stringify(refugeContacts.slice(0, 5)),
   JSON.stringify(results.slice(0, 20)),
 );
 assert.equal(miss, 0);
+assert.equal(refugeContacts.length, 0);
+assert.ok(legs >= 6 * Number(process.argv[2] ?? 72));
 assert.deepEqual(results, []);
 assert.equal(onFoot, 0);
 assert.ok(passed >= Number(process.argv[2] ?? 72) * 2);

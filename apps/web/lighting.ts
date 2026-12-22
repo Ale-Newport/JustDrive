@@ -101,7 +101,7 @@ const composite =
     return step(.9999998,texture2D(cameraDepth,uv).r);
   }
   #ifdef GLOW
-   uniform sampler2D bloom;
+   uniform sampler2D bloom;uniform bool showBloom;
   #endif
   uniform vec2 aoSize;
   void main(){
@@ -123,7 +123,7 @@ const composite =
     }
     color*=lum/weight;
     #ifdef GLOW
-      color+=texture2D(bloom,uv0).rgb*.32;
+      if(showBloom)color+=texture2D(bloom,uv0).rgb*.32;
     #endif
     if(disc.z>0.){
       // Five points across the projected solar disc. A pillar, roof,
@@ -157,7 +157,10 @@ export class Lighting {
   private visibility: T.ShaderMaterial;
   private finish: T.ShaderMaterial;
   get bloom() {
-    return !!this.halo;
+    return !!this.halo && !!this.finish.uniforms.showBloom.value;
+  }
+  setBloom(active: boolean) {
+    this.finish.uniforms.showBloom.value = active;
   }
   private halo?: {
     a: T.WebGLRenderTarget;
@@ -242,6 +245,7 @@ export class Lighting {
         ...shared,
         colorBuffer: { value: this.image.texture },
         bloom: { value: this.halo?.a.texture },
+        showBloom: { value: night },
         aoBuffer: { value: this.ao.texture },
         disc: { value: new T.Vector3() },
         tangentSize: { value: new T.Vector2() },
@@ -294,7 +298,7 @@ export class Lighting {
     this.quad.material = this.visibility;
     renderer.setRenderTarget(this.ao);
     renderer.render(this.quad, this.camera);
-    if (this.halo) {
+    if (this.halo && this.bloom) {
       const { a, b, extract, blur } = this.halo;
       a.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
       b.setSize(a.width, a.height);

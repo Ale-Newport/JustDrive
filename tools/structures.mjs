@@ -374,6 +374,7 @@ try {
       ) => {
         const c = vehicle(0, net.point(edge, t, true));
         const actors = [];
+        view.world.avenueWalkers = [];
         if ((inspection >= 20 && inspection < 24) || inspection >= 26) {
           const feria =
             inspection >= 26
@@ -389,6 +390,8 @@ try {
             traffic.tick(1 / 30, n / 30, observer, 0);
           }
           actors.push(...traffic.participants);
+          if (inspection >= 26)
+            view.world.avenueWalkers = traffic.commercial.walkers;
         }
         if (
           (edge >= 211667 && edge <= 211670) ||
@@ -588,8 +591,9 @@ try {
           (p) => Math.hypot(p.x - c.x, p.z - c.z) < 120,
         );
         return {
+          walking: view.world.avenueWalkers.length,
           poles: [...view.world.lamps.values()].flat().length,
-          bloom: !!view.lighting?.halo,
+          bloom: !!view.lighting?.bloom,
           active: view.headlights.lamps.filter(
             (x) => x.visible && x.intensity > 0 && x.map,
           ).length,
@@ -690,6 +694,7 @@ try {
       else assert.ok(data.trunks > 12);
     }
     if (farinos) {
+      if (inspection >= 26) assert.ok(data.walking > 0);
       assert.equal(data.blocked, false);
       assert.ok(data.signals >= 7);
     }

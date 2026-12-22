@@ -2,6 +2,7 @@ import {
   farinos,
   farinosMarks,
   returns,
+  refuges,
   ringPoint,
 } from "../../core/farinos.ts";
 import { rng, type Network, type Point } from "../../core/network.ts";
@@ -90,45 +91,45 @@ export function buildFarinos(
   }
   // The painted noses end at two raised pedestrian refuges. Match the
   // dropped end of the boulevard before gaining the full kerb height.
-  for (const path of [
-    [
-      [518, 164],
-      [574, 186],
-      [553, 218],
-      [536, 216],
-      [516, 207],
-      [508, 196],
-    ],
-    [
-      [355, 575],
-      [374, 543],
-      [392, 540],
-      [409, 548],
-      [420, 563],
-      [409, 597],
-    ],
-  ]) {
-    const f = ([i, k]: number[], h: number) =>
-      surface(45156 + i / 5, 11968 + k / 5, h);
-    const cx = path.reduce((n, p) => n + p[0], 0) / 6,
-      cz = path.reduce((n, p) => n + p[1], 0) / 6;
-    for (let j = 0; j < 6; j++) {
-      const a = path[j],
-        e = path[(j + 1) % 6],
-        h = j < 2 ? 0.031 : 0.163,
-        k = (j + 1) % 6 < 2 ? 0.031 : 0.163;
-      b.quad(f(a, -0.08), f(a, h), f(e, k), f(e, -0.08), 0x9c9486);
-      const inset = (a: number[]) => [
-        a[0] * 0.91 + cx * 0.09,
-        a[1] * 0.91 + cz * 0.09,
-      ];
-      b.quad(f(a, h), f(e, k), f(inset(e), k), f(inset(a), h), 0xd5ccbb);
-      b.tri(
-        f(inset(a), h),
-        f(inset(e), k),
-        f([cx, cz], 0.177),
-        j === 0 ? 0xc7b5a4 : 0x888060,
+  for (const path of refuges) {
+    const cx = path.reduce((n, p) => n + p.x, 0) / path.length;
+    const cz = path.reduce((n, p) => n + p.z, 0) / path.length;
+    const cd = path.reduce((n, p) => n + p.d, 0) / path.length;
+    for (const [j, a] of path.entries()) {
+      const e = path[(j + 1) % path.length];
+      const pt = (p: typeof a, k: number, h = 0): V => {
+        const d = p.d + (cd - p.d) * k;
+        const ramp = path === refuges[0] ? 2.5 : 2.05;
+        const y = 0.023 + 0.14 * Math.min(1, Math.max(0, (d - ramp) / 1.44));
+        return surface(p.x + (cx - p.x) * k, p.z + (cz - p.z) * k, y + h);
+      };
+      b.quad(pt(a, 0, -0.24), pt(a, 0), pt(e, 0), pt(e, 0, -0.24), 0x9c9486);
+      b.quad(
+        pt(a, 0),
+        pt(e, 0),
+        pt(e, 0.063),
+        pt(a, 0.063),
+        j % 3 === 0 ? 0xc4bda9 : 0xe2dac9,
       );
+      const lowered = a.height < 0.065;
+      b.quad(
+        pt(a, 0.063),
+        pt(e, 0.063),
+        pt(e, 0.208),
+        pt(a, 0.208),
+        lowered && a.d > 0.2 ? 0xc47356 : 0xb1a599,
+      );
+      for (let k = 0; k < 4; k++) {
+        const s = 0.208 + 0.198 * k,
+          t = s + 0.198;
+        b.quad(
+          pt(a, s),
+          pt(e, s),
+          pt(e, t),
+          pt(a, t),
+          k % 2 ? 0xc2b1a1 : 0xb7a694,
+        );
+      }
     }
   }
   // The eastern plaza fans out between the line of trees and the

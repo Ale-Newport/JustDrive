@@ -1,3 +1,4 @@
+import { boulevards } from "./mall.ts";
 import { avenues, crossSection } from "./avenue.ts";
 import { at, frame } from "./light-frame.ts";
 import type { Walker } from "./crossing.ts";
@@ -9,8 +10,11 @@ const approaches = avenues.map((a) =>
     const u = (c.lo + c.hi) * 0.5;
     const lane = crossSection(a, u);
     return {
-      a,
+      site: a.site,
       u,
+      left: lane.left,
+      right: lane.right,
+      signalled: false,
       node: c.node,
       outer: at(u, lane.right + 0.77, a.site),
       inner: at(u, lane.left - 0.8, a.site),
@@ -18,6 +22,29 @@ const approaches = avenues.map((a) =>
   }),
 );
 const pairs = approaches[0].map((w, i) => [w, approaches[1][2 - i]]);
+// Pair the four stripes facing the commercial roundabout. Each crossing
+// was fitted in a common west-to-east frame, opposite the first road.
+const felo = boulevards.map((road, j) => {
+  const c = road.crossings[j === 0 || j === 3 ? 1 : 0];
+  const site = { ...c, yaw: c.yaw + (j % 2 === 0 ? Math.PI : 0) };
+  const right = c.count / 2,
+    left = -right;
+  return {
+    node: c.node,
+    site,
+    u: 0,
+    left,
+    right,
+    signalled: j >= 2,
+    outer: at(0, right + 1, site),
+    inner: at(0, left - 1, site),
+  };
+});
+const commercial = [
+  [felo[0], felo[1]],
+  [felo[2], felo[3]],
+];
+export const refugeNodes = new Set(felo.map((c) => c.node));
 const speed = 1.28;
 type Trip = { start: number; leg: number; reverse: boolean; depart?: number };
 
@@ -27,14 +54,26 @@ export class AvenueCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
   private trips: Trip[] = [];
-  tick(time: number, player: Body, cars: Body[], buses: Body[]) {
+  constructor(private area: "north" | "mall" = "north") {}
+  tick(
+    time: number,
+    player: Body,
+    cars: Body[],
+    buses: Body[],
+    canStart?: (yaw: number) => boolean,
+  ) {
     this.walkers = [];
     this.requested.clear();
-    if (Math.abs(player.x - 45512) > 218 || Math.abs(player.z - 11270) > 335) {
+    const mall = this.area === "mall";
+    if (
+      mall
+        ? Math.hypot(player.x - 45249, player.z - 12045) > 190
+        : Math.abs(player.x - 45512) > 218 || Math.abs(player.z - 11270) > 335
+    ) {
       this.trips = [];
       return;
     }
-    for (const [j, pair] of pairs.entries()) {
+    for (const [j, pair] of (mall ? commercial : pairs).entries()) {
       const trip = (this.trips[j] ??= {
         start: time + j * 9,
         leg: 0,
@@ -49,14 +88,14 @@ export class AvenueCrossings {
         dz = last.z - first.z;
       const crossing = trip.leg === 0 ? from : trip.leg === 2 ? to : undefined;
       if (crossing) {
-        const { a, u, node } = crossing;
-        const { left, right } = crossSection(a, u);
+        const { site, u, node, left, right, signalled } = crossing;
+        const open = !signalled || !!canStart?.(site.yaw);
         const unsafe = (p: Body) => {
-          const local = frame(p, a.site),
+          const local = frame(p, site),
             d = u - local.u;
           if (local.q < left - 0.7 || local.q > right + 0.7 || Math.abs(d) > 95)
             return false;
-          const v = (p.v ?? 0) * Math.cos(p.yaw - a.site.yaw);
+          const v = (p.v ?? 0) * Math.cos(p.yaw - site.yaw);
           const margin = p.bus === undefined ? 4.7 : 7.3;
           return (
             // Slow traffic already committed beyond the stopping point
@@ -67,8 +106,9 @@ export class AvenueCrossings {
               Math.abs(d) < margin + 0.72 * Math.abs(v) + (v * v) / 6)
           );
         };
-        this.requested.add(node);
+        if (open || trip.depart !== undefined) this.requested.add(node);
         if (
+          open &&
           trip.depart === undefined &&
           time >= trip.start + 0.88 &&
           !unsafe(player) &&

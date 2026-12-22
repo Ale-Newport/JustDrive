@@ -174,6 +174,14 @@ test("Luminarias simuladas entre árboles cartografiados y luces dinámicas con 
   assert.ok(main >= 4 && main <= 5);
   street.update(world, origin, [{ ...at(-14, 1.56), edge: 20018 }]);
   assert.equal(count(), main + 1);
+  const mounted = scene.children.length;
+  street.setAltitude(5.3);
+  assert.equal(count(), 0);
+  assert.equal(scene.children.length, mounted);
+  street.setAltitude(-12);
+  street.update(world, origin, []);
+  assert.equal(count(), main);
+  assert.equal(scene.children.length, mounted);
   world.lamps.clear();
   street.update(world, origin, []);
   assert.equal(count(), 0);

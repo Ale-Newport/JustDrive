@@ -105,6 +105,119 @@ export function intrudes(net: Network, x: number, z: number) {
   );
 }
 
+// One metre per texel, 48 m overlap. Neighbouring road meshes and
+// triangle edges outside their home tile query the same absolute positions.
+// This is the diffuse sky reduction only, independent of solar azimuth.
+export function canopyShade(net: Network, cx: number, cz: number) {
+  const layers = net.palmas?.layers;
+  if (!layers) return;
+  const x0 = cx * 160 - 48,
+    z0 = cz * 160 - 48;
+  let pixels: Uint8Array | undefined;
+  for (let x = cx - 1; x <= cx + 1; x++)
+    for (let z = cz - 1; z <= cz + 1; z++) {
+      const features = layers[x * 512 + z];
+      if (!features) continue;
+      for (const [kind, id, ex, ez] of features) {
+        if (kind !== "tree" && kind !== "palm") continue;
+        const u = ex / 10 - x0 - 0.5,
+          v = ez / 10 - z0 - 0.5;
+        if (
+          u < -10 ||
+          v < -10 ||
+          u > 265 ||
+          v > 265 ||
+          intrudes(net, ex / 10, ez / 10)
+        )
+          continue;
+        pixels ??= new Uint8Array(256 * 256);
+        const r = (kind === "palm" ? 4.4 : 6.7) + rng(id)() * 1.8;
+        const strength = kind === "palm" ? 0.128 : 0.298;
+        for (
+          let i = Math.max(0, Math.ceil(u - r));
+          i <= Math.min(255, u + r);
+          i++
+        )
+          for (
+            let j = Math.max(0, Math.ceil(v - r));
+            j <= Math.min(255, v + r);
+            j++
+          ) {
+            const q = ((i - u) ** 2 + (j - v) ** 2) / (r * r);
+            if (q >= 1) continue;
+            const k = j * 256 + i;
+            pixels[k] = Math.min(
+              123,
+              Math.round(
+                pixels[k] + (255 - pixels[k]) * strength * (1 - q) ** 3,
+              ),
+            );
+          }
+      }
+    }
+  if (!pixels) return;
+  const map = new T.DataTexture(pixels, 256, 256, T.RedFormat);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  return { map, origin: new T.Vector2(x0, z0) };
+}
+
+export function treeStem(
+  props: Batch,
+  base: V,
+  fork: V,
+  w: number,
+  id: number,
+  detail: boolean,
+) {
+  const rand = rng(id + 641);
+  const sides = detail ? 13 : 9,
+    phase = rand() * 6.28;
+  const [x, y, z] = base;
+  const heights = detail
+    ? [0, 0.72, 0.92, 1.34, 2, 2.77, fork[1] - y]
+    : [0, 0.73, 1.15, 2.3, fork[1] - y];
+  const eccentric = 0.035 + 0.076 * rand();
+  const rings = heights.map((height, k) => {
+    const t = height / (fork[1] - y);
+    const bend = Math.sin(t * Math.PI) * eccentric;
+    return Array.from({ length: sides }, (_, j): V => {
+      const a = phase + (Math.PI * 2 * j) / sides + t * 0.27;
+      const flute = Math.sin(5 * a + phase + t);
+      const flare = Math.max(0, 1.43 - height);
+      const r =
+        w *
+        (1 -
+          0.35 * t +
+          0.037 * flute +
+          (0.29 + 0.29 * flute) * flare * flare +
+          0.21 * t ** 8);
+      return [
+        x + t * (fork[0] - x) + bend * Math.cos(phase) + r * Math.cos(a),
+        y + height + (k === 0 || k === heights.length - 1 ? 0 : 0.092 * flute),
+        z + t * (fork[2] - z) + bend * Math.sin(phase) + r * Math.sin(a),
+      ];
+    });
+  });
+  for (let i = 1; i < rings.length; i++)
+    for (let j = 0; j < sides; j++) {
+      const a = rings[i - 1],
+        b = rings[i],
+        k = (j + 1) % sides;
+      props.quad(
+        a[j],
+        b[j],
+        b[k],
+        a[k],
+        i === 1
+          ? 0x49382b
+          : Math.sin(phase + j * 4.68 + i * 0.46) > 0.23
+            ? 0x685945
+            : 0x594637,
+      );
+    }
+}
+
 export function datePalm(
   b: Batch,
   x: number,
@@ -398,8 +511,25 @@ export function streets(
         radius * 0.83 +
         (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
         rand() * 1.5;
+      const localTree = !!(
+        circle ||
+        felo ||
+        hoya ||
+        lakeside ||
+        fondos ||
+        (z > 11813 && z < 12225 && x > 45150 && x < 45365)
+      );
+      const shaped = quality > 0 && localTree;
+      const full = quality === 2 && localTree;
+      const angle = id % 53;
       const base: V = [x, y - 0.65, z],
-        fork: V = [x + 0.14, y + h * 0.47, z - 0.1];
+        fork: V = shaped
+          ? [
+              x + 0.24 * Math.cos(angle),
+              y + h * (0.395 + 0.11 * rng(id + 1)()),
+              z + 0.27 * Math.sin(angle),
+            ]
+          : [x + 0.14, y + h * 0.47, z - 0.1];
       const w = mature
         ? 0.24 + rand() * 0.07
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
@@ -411,22 +541,23 @@ export function streets(
         patios.lugo.trees.some((row) => row[0] === id)
       )
         trunks.push({ x, z, radius: w });
-      for (let j = 0; j < 6; j++) {
-        const trunk = (i: number, pt: V, a: number): V => [
-          pt[0] + Math.cos((i * Math.PI) / 3) * a,
-          pt[1],
-          pt[2] + Math.sin((i * Math.PI) / 3) * a,
-        ];
-        props.quad(
-          trunk(j, base, w),
-          trunk(j + 1, base, w),
-          trunk(j + 1, fork, w * 0.69),
-          trunk(j, fork, w * 0.69),
-          j % 2 ? 0x685945 : 0x594637,
-        );
-      }
-      const full =
-        quality === 2 && (circle || felo || hoya || lakeside || fondos);
+      if (shaped) treeStem(props, base, fork, w, id, full);
+      else
+        for (let j = 0; j < 6; j++) {
+          const trunk = (i: number, pt: V, a: number): V => [
+            pt[0] + Math.cos((i * Math.PI) / 3) * a,
+            pt[1],
+            pt[2] + Math.sin((i * Math.PI) / 3) * a,
+          ];
+          props.quad(
+            trunk(j, base, w),
+            trunk(j + 1, base, w),
+            trunk(j + 1, fork, w * 0.69),
+            trunk(j, fork, w * 0.69),
+            j % 2 ? 0x685945 : 0x594637,
+          );
+        }
+
       const count =
         quality === 0
           ? 5
@@ -452,7 +583,7 @@ export function streets(
           z + Math.sin(a) * spread,
         ];
         if (j >= 3 && j < (hoya ? 10 : 7)) {
-          if (circle || felo || hoya || lakeside || fondos) {
+          if (localTree) {
             const mid: V = [
               (top[0] + fork[0]) / 2,
               y + h * 0.68,
@@ -708,9 +839,24 @@ export function streets(
       canopy.addEventListener("dispose", () => depth.dispose());
       canopy.material.onBeforeCompile = (shader, renderer) => {
         bend(shader, renderer);
-        shader.fragmentShader = shader.fragmentShader.replace(
-          "#include <fog_fragment>",
-          `
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            "#include <opaque_fragment>",
+            `
+        #if NUM_DIR_LIGHTS > 0
+         // Thin leaves pass warm light through to a shaded viewer.
+         vec3 rayGC=normalize(vViewPosition);
+         vec3 sourceGC=directionalLights[0].direction;
+         float through=pow(max(0.,dot(-rayGC,sourceGC)),3.3);
+         float facing=.3+.7*abs(dot(normal,sourceGC));
+         outgoingLight+=directionalLights[0].color*diffuseColor.rgb*vec3(.132,.157,.042)*through*facing;
+        #endif
+        #include <opaque_fragment>
+        `,
+          )
+          .replace(
+            "#include <fog_fragment>",
+            `
         #ifdef USE_FOG
           if(fogFar>100.){
             float d=length(vViewPosition);
@@ -724,7 +870,7 @@ export function streets(
           }
         #endif
       `,
-        );
+          );
       };
     } else canopy.material.onBeforeCompile = bend;
     canopy.castShadow = quality > 0;

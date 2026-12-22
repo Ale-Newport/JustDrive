@@ -284,3 +284,38 @@
     padding: 8px 12px;
   }
 }
+#keys.bite {
+  width: min(335px, 40vw);
+  font-variant-numeric: tabular-nums;
+}
+#keys.bite > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+}
+#sliding {
+  color: #ffcb39;
+  font-weight: 650;
+}
+#keys .travel {
+  position: relative;
+  margin: 11px 2px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #64caa4 29%,
+    #ffcb39 29% 81%,
+    #556271 81%
+  );
+}
+#keys .travel i {
+  position: absolute;
+  height: 15px;
+  width: 4px;
+  border-radius: 2px;
+  transform: translateX(-2px);
+  background: white;
+  box-shadow: 0 0 0 1px #121c28;
+}

@@ -1,0 +1,89 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { net } from "./network-fixture.ts";
+import { disc, radius, solarHorizon } from "../core/horizon.ts";
+import { sunlight } from "../core/daylight.ts";
+import { Ranges } from "../apps/web/horizon.ts";
+test("Ocaso geométrico del disco sobre el mar y en una cresta a 200 m", () => {
+  assert.equal(disc(0), 0.5);
+  assert.equal(disc(-radius), 0);
+  assert.equal(disc(radius), 1);
+  assert.ok(Math.abs(disc(0.18) + disc(-0.18) - 1) < 1e-9);
+  const p = { x: 5100, z: 1000 },
+    light = { x: -1, z: 0, altitude: 4 };
+  const groundHeight = (x: number) => (x === 4900 ? 25 : 0);
+  const model = { groundHeight, residentHeight: () => 0 };
+  const blocked = solarHorizon(model, p, 5, light);
+  assert.equal(blocked.distance, 200);
+  assert.equal(blocked.visible, 0);
+  assert.ok(blocked.angle > 5.7 && blocked.angle < 5.72);
+  assert.equal(solarHorizon(model, p, 13, light).visible, 1);
+  const sea = solarHorizon(model, p, 170, { x: 1, z: 0, altitude: -0.25 });
+  assert.ok(sea.angle < -0.41 && sea.visible > 0.8);
+});
+test("A la misma hora el terreno de Hoya recibe sombra y los dos accesos del centro comercial conservan sol", () => {
+  for (const edge of [20021, 234400, -213487]) {
+    const p = net.point(edge, 0.23, true);
+    const at = (m: number) =>
+      solarHorizon(
+        net,
+        p,
+        net.roadHeight(p, edge) + 1.24,
+        sunlight("2026-12-21", 17, m, p),
+      );
+    assert.equal(at(20).visible, 1);
+    const cover = at(32);
+    assert.equal(cover.visible, edge === 20021 ? 0 : 1);
+    const partial = at(edge === 20021 ? 26 : 42);
+    assert.ok(partial.visible > 0 && partial.visible < 1);
+    assert.ok(
+      edge === 20021 ? partial.distance < 210 : partial.distance > 16500,
+    );
+    assert.equal(at(47).visible, 0);
+  }
+});
+test("El panorama cambia de una vez tras un desplazamiento y no depende de la hora", () => {
+  const layer = new Ranges(net),
+    p = net.point(20021, 0.23, true);
+  layer.update(p, 170);
+  const prev = layer.map.version;
+  assert.ok(prev >= 1);
+  const data = layer.map.image.data!.slice();
+  for (let j = 0; j < 31; j++) layer.update({ ...p, x: p.x + 70 }, 170);
+  assert.equal(layer.map.version, prev);
+  assert.deepEqual(layer.map.image.data, data);
+  layer.update({ ...p, x: p.x + 70 }, 170);
+  assert.equal(layer.map.version, prev + 1);
+  assert.notDeepEqual(layer.map.image.data, data);
+  layer.map.dispose();
+});
+test("Las copas de Hoya atenúan la luz ambiental sin costura entre sectores y los troncos se anclan en el alcorque", async () => {
+  const { canopyShade, treeStem } = await import("../apps/web/streets.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  const p = net.point(20021, 0.23, true);
+  const x = Math.floor(p.x / 160),
+    z = Math.floor(p.z / 160);
+  const a = canopyShade(net, x, z)!,
+    b = canopyShade(net, x, z + 1)!;
+  assert.ok(a && b);
+  const first = a.map.image.data!,
+    next = b.map.image.data!;
+  assert.ok(first.some((v) => v > 45));
+  for (let j = 160; j < 256; j++)
+    for (let i = 0; i < 256; i++)
+      assert.equal(first[j * 256 + i], next[(j - 160) * 256 + i]);
+  a.map.dispose();
+  b.map.dispose();
+  const create = (id: number) => {
+    const props = new Batch();
+    treeStem(props, [0, -0.65, 0], [0.1, 3.8, 0.14], 0.21, id, true);
+    return props.xyz;
+  };
+  const stem = create(41);
+  assert.ok(stem.every(Number.isFinite));
+  assert.deepEqual(stem, create(41));
+  assert.notDeepEqual(stem, create(52));
+  assert.ok(
+    Math.abs(Math.max(...stem.filter((_, k) => k % 3 === 1)) - 3.8) < 1e-10,
+  );
+});

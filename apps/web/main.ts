@@ -1,4 +1,8 @@
 import {
+  clutchSite,
+  success as clutchSuccess,
+} from "../../core/clutch-lesson.ts";
+import {
   solarRates,
   validDate,
   sunlight,
@@ -378,6 +382,18 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 4 && !local && clutchSite(net)) {
+    show(
+      "Salida al ralentí",
+      "<p>Hoya del Enamorado · Compacto manual junto al parque Juan Pablo II.</p><p>Pisa el embrague a fondo, engrana primera y suéltalo poco a poco. Mantén el pie fuera del acelerador. Fíjate en cómo caen las revoluciones y el coche empieza a avanzar cuando el disco transmite par.</p>" +
+        "<p>Recorre al menos 3 m con el embrague suelto. Entre los 6 y los 11 m, pisa embrague y freno, detente, pon punto muerto y mantén el freno. Con las teclas iniciales usa Mayús izquierda, E, S y N. En teclado y pantalla, soltar el botón reduce la presión de forma gradual.</p>" +
+        "<p>La práctica prepara el compacto manual en calma y sin tráfico. Las medidas son orientativas.</p>" +
+        btn("clutchPractice", "Preparar salida manual") +
+        btn("clutchDemo", "Ver demostración en 3D", "secondary") +
+        btn("clutchLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 5 && !local && windSite(net)) {
     show(
       "Dirección con viento",
@@ -971,6 +987,26 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "clutchLocal":
+      return setLesson(4, true);
+    case "clutchPractice":
+    case "clutchDemo": {
+      const site = clutchSite(net);
+      if (!site) return setLesson(4, true);
+      dlg.close();
+      if (k === "clutchDemo") {
+        await start(-1, k);
+        return setLesson(4);
+      }
+      choosingGoal = false;
+      s.lesson = 4;
+      s.mode = 2;
+      s.car = 1;
+      s.assist = false;
+      s.wind = 0;
+      select(site.edge, site.t);
+      break;
+    }
     case "windLocal":
       return setLesson(5, true);
     case "windPractice":
@@ -1489,6 +1525,27 @@ function summary(r: Report) {
             : " · Hora fija")
         : "") +
       (winds[r.config.wind]?.speed ? " · " + winds[r.config.wind].title : "") +
+      (r.bite
+        ? "</p><p>Hoya del Enamorado · " +
+          (r.bite.done
+            ? clutchSuccess
+            : esc(r.bite.error || "Objetivo pendiente")) +
+          "</p><p>Avance " +
+          num(r.bite.distance) +
+          " m · embrague suelto " +
+          num(r.bite.engaged) +
+          " m · máxima " +
+          num(r.bite.maxSpeed) +
+          " km/h</p><p>Régimen mínimo " +
+          Math.round(r.bite.minRPM) +
+          " rpm · aceleración máxima " +
+          num(r.bite.peak) +
+          " m/s²</p><p>Deslizamiento " +
+          num(r.bite.slipTime) +
+          " s · calor estimado " +
+          num(r.bite.joules / 1000) +
+          " kJ"
+        : "") +
       (r.steering
         ? "</p><p>Hoya del Enamorado · " +
           (r.steering.done
@@ -1762,6 +1819,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const bite = type === "clutchDemo" ? clutchSite(net) : undefined;
+  if (type === "clutchDemo" && !bite) return;
   const steering = type === "windDemo" ? windSite(net) : undefined;
   if (type === "windDemo" && !steering) return;
   const night = type === "nightDemo";
@@ -1790,6 +1849,7 @@ async function start(event = -1, type = "") {
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
+    !!bite ||
     !!steering ||
     !!arena ||
     !!transit ||
@@ -1818,31 +1878,33 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: steering
-                ? 5
-                : signals
-                  ? night
-                    ? 22
-                    : 11
-                  : shift
-                    ? 14
-                    : arena
-                      ? 23
-                      : transit
-                        ? 9
-                        : braking
-                          ? 7
-                          : ring
-                            ? type === "junctionDemo"
-                              ? 10
-                              : type === "yieldDemo"
-                                ? 12
-                                : 13
-                            : cross
-                              ? 9
-                              : bay
-                                ? 15
-                                : 17,
+              lesson: bite
+                ? 4
+                : steering
+                  ? 5
+                  : signals
+                    ? night
+                      ? 22
+                      : 11
+                    : shift
+                      ? 14
+                      : arena
+                        ? 23
+                        : transit
+                          ? 9
+                          : braking
+                            ? 7
+                            : ring
+                              ? type === "junctionDemo"
+                                ? 10
+                                : type === "yieldDemo"
+                                  ? 12
+                                  : 13
+                              : cross
+                                ? 9
+                                : bay
+                                  ? 15
+                                  : 17,
               car: bay
                 ? s.car
                 : steering ||
@@ -1867,7 +1929,8 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      steering ??
+      bite ??
+        steering ??
         arena ??
         (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
         (braking ? { edge: braking.edge, t: braking.t } : undefined) ??

@@ -1,3 +1,4 @@
+import { canopyShade } from "./streets.ts";
 import {
   farinos,
   farinosClip,
@@ -186,6 +187,7 @@ export class Batch {
     wet?: WetReflection,
     landmark = false,
     extended = false,
+    shade?: ReturnType<typeof canopyShade>,
   ) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
@@ -203,11 +205,28 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
+      (shade ? "canopy-" : "") +
       (glazed ? "glazed-" : "") +
       (paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
+      if (shade) {
+        shader.uniforms.gcCanopy = { value: shade.map };
+        shader.uniforms.gcOrigin = { value: shade.origin };
+        shader.fragmentShader =
+          "uniform sampler2D gcCanopy; uniform vec2 gcOrigin;\n" +
+          shader.fragmentShader.replace(
+            "#include <lights_fragment_end>",
+            `
+        #include <lights_fragment_end>
+        vec2 locGC=(gcPosition.xz-gcOrigin)/256.;
+        float edgeGC=max(abs(locGC.x-.5),abs(locGC.y-.5));
+        float shaded=texture2D(gcCanopy,locGC).r*(1.-smoothstep(.45,.5,edgeGC));
+        reflectedLight.indirectDiffuse*=1.-shaded;
+       `,
+          );
+      }
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
         (glazed ? "attribute vec3 pane; varying vec3 gcPane;\n" : "") +
@@ -1843,7 +1862,16 @@ export class World {
       cover.layers.set(2);
       group.add(cover);
     }
-    const ground = b.mesh(this.ortho, this.reflection, false, !!this.skyline);
+    const shade = this.quality > 0 ? canopyShade(net, cx, cz) : undefined;
+    const ground = b.mesh(
+      this.ortho,
+      this.reflection,
+      false,
+      !!this.skyline,
+      shade,
+    );
+    if (shade)
+      ground.material.addEventListener("dispose", () => shade.map.dispose());
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
     return group;

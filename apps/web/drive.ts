@@ -1,3 +1,5 @@
+import { clutchSite, ClutchLesson } from "../../core/clutch-lesson.ts";
+import { digitalClutch } from "../../core/clutch.ts";
 import { timeLabel } from "../../core/daylight.ts";
 import { farinosPavement } from "../../core/farinos.ts";
 import { JunctionLesson, junctionSite } from "../../core/junction-lesson.ts";
@@ -156,6 +158,7 @@ export async function drive(
   if (s.wind) await net.loadShelter();
   const sim = $("sim"),
     demo =
+      type === "clutchDemo" ||
       type === "windDemo" ||
       type === "rainDemo" ||
       type === "busDemo" ||
@@ -183,7 +186,7 @@ export async function drive(
           "</kbd></span>",
       )
       .join("") +
-    '</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
+    '</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 2 · Mirar la palanca　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
     (demo
       ? "Volver a la lección"
       : review
@@ -248,6 +251,21 @@ export async function drive(
     avenue && avenue.edge === start.edge && Math.abs(start.t - avenue.t) < 0.001
       ? new RainLesson()
       : undefined;
+  const practice =
+    !incident && s.mode === 2 && s.lesson === 4 && !spec.auto && !s.assist
+      ? clutchSite(net)
+      : undefined;
+  const bite =
+    practice &&
+    start.edge === practice.edge &&
+    Math.abs(start.t - practice.t) < 0.001
+      ? new ClutchLesson()
+      : undefined;
+  if (bite) {
+    $("keys").classList.add("bite");
+    $("keys").innerHTML =
+      '<div><b id="stroke"></b><span id="sliding"></span></div><div class="travel"><i id="position"></i></div><div><span id="load"></span><span id="loss"></span></div>';
+  }
   const stretch =
     !incident && s.mode === 2 && s.lesson === 5 && s.wind
       ? windSite(net)
@@ -260,7 +278,7 @@ export async function drive(
       : undefined;
   const traffic = new Traffic(
     net,
-    transit || rain || steering ? 0 : s.density,
+    transit || rain || steering || bite ? 0 : s.density,
     s.seed,
   );
   if (rain) traffic.cycles.lesson = rain;
@@ -343,6 +361,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (bite) report.bite = bite.attempt;
   if (steering) report.steering = steering.attempt;
   if (rain) report.rain = rain.attempt;
   if (transit) report.transit = transit.attempt;
@@ -395,6 +414,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.bite ||
     report.steering ||
     report.rain ||
     report.transit ||
@@ -420,6 +440,9 @@ export async function drive(
       '<button data-touch="reverse">R</button>' +
       '<button data-touch="hand">F. mano</button>' +
       '<button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button>';
+    if (bite)
+      pad.innerHTML =
+        '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button><button data-touch="down">−</button>';
     if (shift)
       pad.innerHTML = pad.innerHTML
         .replace("rightTurn", "leftTurn")
@@ -476,6 +499,7 @@ export async function drive(
     count = 0,
     done = false,
     looking = false,
+    consoleView = false,
     drag = false;
   let finish: () => void;
   const ended = new Promise<void>((resolve) => {
@@ -486,7 +510,11 @@ export async function drive(
     ctx = $<HTMLCanvasElement>("mini").getContext("2d")!;
   const snapshot = (): Frame => ({
     time: t,
-    car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
+    car: {
+      ...c,
+      clutch: { ...c.clutch },
+      tyres: c.tyres.map((t) => ({ ...t })),
+    },
     signalOffset: view.world.signalOffset || undefined,
     walker: view.world.parkWalker,
     junctionWalker: view.world.junctionWalker,
@@ -552,7 +580,14 @@ export async function drive(
         Math.round(100 * c.pressure) +
         " % · Frenos estimados (DI / DD / TI / TD) " +
         c.tyres.map((t) => Math.round(t.brakeTemp ?? 20)).join(" / ") +
-        " °C";
+        " °C" +
+        (!spec.auto && !s.assist
+          ? " · Embrague estimado " +
+            Math.round(c.clutch.lining) +
+            " °C · " +
+            (c.clutch.joules / 1000).toFixed(1) +
+            " kJ"
+          : "");
       window.speechSynthesis?.cancel();
     } else engine.ctx?.resume();
   }
@@ -846,6 +881,8 @@ export async function drive(
       ? 0
       : (Math.sign(v) * (Math.abs(v) - s.dead)) / (1 - s.dead);
   let lastButtons: number[] = [],
+    digitalPedal = 0,
+    analogButton = false,
     lastH: number | undefined;
   function readInputs() {
     const pads = Array.from(navigator.getGamepads?.() || []).filter(
@@ -902,11 +939,22 @@ export async function drive(
       ),
       4.8,
     );
-    u.clutch = approach(
-      u.clutch,
-      Math.max(down(k.clutch), value("clutch", buttonVal(s.clutch))),
-      down(k.clutch) ? 6 : 1.55,
+    const pedal = value("clutch", buttonVal(s.clutch));
+    // A pressure-sensitive button may report the same full stroke as a
+    // switch. Preserve continuous values after the first partial reading.
+    if (pedal > 0 && pedal < 1 && !bindings.clutch?.axis) analogButton = true;
+    const axisPedal = bindings.clutch?.axis || analogButton;
+    if (axisPedal && !down(k.clutch)) digitalPedal = 0;
+    digitalPedal = digitalClutch(
+      digitalPedal,
+      !!down(k.clutch) || (!axisPedal && pedal > 0.5),
+      c.gear,
+      c.v,
+      u.gas,
+      step,
     );
+    u.clutch = Math.max(digitalPedal, axisPedal ? pedal : 0);
+    if (pedal === 0) analogButton = false;
     u.steer = approach(
       u.steer,
       down(k.right, "ArrowRight") - down(k.left, "ArrowLeft") ||
@@ -930,7 +978,8 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "windDemo" && steering) steering.drive(c, u, t);
+    if (type === "clutchDemo" && bite) bite.drive(c, u, t);
+    else if (type === "windDemo" && steering) steering.drive(c, u, t);
     else if (type === "rainDemo" && rain) {
       lights = t > 0.52;
       wiper = t > 1.17;
@@ -1035,7 +1084,9 @@ export async function drive(
     }
     view.world.riders = traffic.cycles.riders;
     view.world.arenaWalker = traffic.cycles.person;
-    view.world.avenueWalkers = traffic.avenue.walkers;
+    view.world.avenueWalkers = traffic.commercial.walkers.length
+      ? [...traffic.avenue.walkers, ...traffic.commercial.walkers]
+      : traffic.avenue.walkers;
     for (const rider of view.world.riders) {
       if (distance(rider, c) > 5) continue;
       const hit = vehicleContact(c, rider, riderSize);
@@ -1081,6 +1132,10 @@ export async function drive(
             : parkingPrompt(parking, c, hold);
       }
     }
+    if (bite) {
+      bite.check(c, u, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = bite.prompt(c, u);
+    }
     if (steering) {
       steering.check(c, wind, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = steering.prompt();
@@ -1124,28 +1179,31 @@ export async function drive(
     if (
       demo &&
       (t >
-        (steering
-          ? 26
-          : signals
-            ? 36
-            : shift
-              ? 29
-              : rain
-                ? 33
-                : transit
-                  ? 38
-                  : braking
-                    ? 18
-                    : ring instanceof JunctionLesson
-                      ? 37
-                      : ring
-                        ? 31
-                        : hill
-                          ? 11
-                          : report.crossing
-                            ? 27
-                            : 16) ||
-        (!steering &&
+        (bite
+          ? 13
+          : steering
+            ? 26
+            : signals
+              ? 36
+              : shift
+                ? 29
+                : rain
+                  ? 33
+                  : transit
+                    ? 38
+                    : braking
+                      ? 18
+                      : ring instanceof JunctionLesson
+                        ? 37
+                        : ring
+                          ? 31
+                          : hill
+                            ? 11
+                            : report.crossing
+                              ? 27
+                              : 16) ||
+        (!bite &&
+          !steering &&
           !signals &&
           !shift &&
           !rain &&
@@ -1221,7 +1279,7 @@ export async function drive(
         return;
       }
       c =
-        current.car.pressure === undefined
+        current.car.pressure === undefined || !current.car.clutch
           ? restoreVehicle(current.car)
           : current.car;
       actors = current.actors;
@@ -1256,10 +1314,19 @@ export async function drive(
       const direction =
         Number(keys.has("Digit3") && !assigned.includes("Digit3")) -
         Number(keys.has("Digit1") && !assigned.includes("Digit1"));
-      if (direction || looking) {
-        const target = direction * (keys.has("AltLeft") ? 2.16 : 0.92);
+      const lower = keys.has("Digit2") && !assigned.includes("Digit2");
+      if (lower || consoleView) {
+        view.tilt += clamp((lower ? -0.65 : 0) - view.tilt, -dt * 4, dt * 4);
+        consoleView = lower || Math.abs(view.tilt) > 0.001;
+      }
+      if (direction || looking || lower) {
+        const target = lower
+          ? view.mode === 1
+            ? 0.91
+            : -0.86
+          : direction * (keys.has("AltLeft") ? 2.16 : 0.92);
         view.look += clamp(target - view.look, -dt * 6, dt * 6);
-        looking = !!direction || Math.abs(view.look) > 0.001;
+        looking = lower || !!direction || Math.abs(view.look) > 0.001;
       }
     }
     if (type === "rainDemo" && !drag) {
@@ -1363,6 +1430,7 @@ export async function drive(
       !c.on ? "Motor parado · I para arrancar" : "",
       high ? "Largas" : lights ? "Cruce" : "",
       fog ? "Antiniebla" : "",
+      c.clutch.lining > 180 ? "EMBRAGUE CALIENTE" : "",
       c.abs ? "ABS" : "",
       c.tyres.some((t) => t.brakeTemp > 340) ? "FRENOS CALIENTES" : "",
       c.tc ? "Tracción" : "",
@@ -1376,9 +1444,27 @@ export async function drive(
       .join(" · ");
     $("keys").hidden =
       review ||
-      (!demo &&
+      (!bite &&
+        !demo &&
         (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1))));
-    if (s.mode === 4 || demo)
+    if (bite) {
+      $("stroke").textContent = "Pedal " + Math.round(u.clutch * 100) + " %";
+      $("position").style.left = 100 * u.clutch + "%";
+      $("sliding").textContent =
+        c.clutch.watts > 12
+          ? "Desliza"
+          : !c.gear
+            ? "Punto muerto"
+            : u.clutch >= 0.81
+              ? "Desacoplado"
+              : "Acoplado";
+      $("load").textContent =
+        Math.round(c.clutch.torque) +
+        " Nm · " +
+        Math.round(Math.abs(c.clutch.rpm)) +
+        " rpm de deslizamiento";
+      $("loss").textContent = (c.clutch.joules / 1000).toFixed(1) + " kJ";
+    } else if (s.mode === 4 || demo)
       $("keys").textContent =
         "Gas " +
         Math.round(u.gas * 100) +

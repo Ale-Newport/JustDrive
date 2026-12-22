@@ -1,5 +1,76 @@
 # Validación de JustDrive
 
+## Embrague, horizonte y refugios
+
+El 22 de diciembre de 2026 pasaron 173 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche, 594,72 kB y 150,33 kB con gzip. Los [42 recorridos municipales](recorridos.md) en el compacto automático terminaron sin recolocaciones. Se mantuvieron las distancias redondeadas de la revisión anterior.
+
+### Salida y maniobras con embrague
+
+El [modelo de embrague seco](../core/clutch.ts) combina rozamiento limitado por la presión del plato, elasticidad torsional y amortiguación. En adherencia, una diferencia de velocidad momentánea puede deformar el cubo sin generar calor de deslizamiento. Cuando patina, se integra el producto del par y la velocidad angular de deslizamiento. Se reparte la energía entre dos masas térmicas y se modela intercambio y enfriamiento. Véase [Heat generation and transfer in automotive dry clutch engagement](https://knowledge.lancashire.ac.uk/id/eprint/32112/) para el principio físico.
+
+La curva de presión, la inercia del motor por par nominal, las capacidades térmicas, el descenso de par a partir de 180 °C, el sonido y el recorrido digital son hipótesis propias. El teclado suaviza el paso por la zona de fricción en primera y marcha atrás. Un eje calibrado transmite el recorrido continuo. El modelo no mide el desgaste ni predice temperaturas de un coche concreto. Los automáticos y el modo asistido siguen un modelo de transmisión aparte.
+
+* Los [ensayos](../tests/clutch.test.ts) incluyen adherencia, inversión de par, pedal suelto de golpe, desembrague, saturación térmica, recuperación y posiciones de palanca. A 2.250 rpm de diferencia y 120 Nm de capacidad inicial durante 15 s, con ventilación de vehículo parado, el caso artificial de 200 Nm nominales llegó a 301,7 °C y 75,4 Nm. Tras 90 s sin transmitir par y con ventilación correspondiente a 25 m/s quedó en 84,8 °C.
+* Las cinco configuraciones manuales completaron [la práctica](../core/clutch-lesson.ts) en seco y mojado sin gas ni asistencia. En seco, el compacto se detuvo tras 7,12 m. Recorrió 4,79 m con el pedal suelto. El mínimo fue de 675 rpm y la aceleración máxima de 2,50 m/s². Hubo 1,36 s por encima de 12 W de disipación y se integraron 2,34 kJ.
+* La transición inicial del nuevo modelo dejó cuatro demostraciones manuales en seco sin terminar el estacionamiento en 16 s. Se corrigió el cálculo del recorrido del pedal del conductor de demostración invirtiendo la curva de presión. Las [24 maniobras](../tests/reverse.test.ts) acabaron sin contacto y sin relajar las condiciones. La más lenta duró 14,03 s. La holgura al bordillo quedó entre 9,7 y 26,5 cm.
+
+En [Chrome](../tools/clutch.mjs) se completó la demostración, se alternó la vista de la palanca con la de la carretera y se terminó una salida con teclado. Se reabrió el informe tras recargar, se repitió la sesión y se comprobó que usar el acelerador la interrumpía. La [grabación local en Electron](../tools/film.mjs) con la opción --clutch produjo un vídeo H.264 de 1.600 × 900, 348 fotogramas y 11,60 s. FFmpeg decodificó el vídeo completo sin errores.
+
+### Luz en Hoya y Siete Palmas
+
+Se comparó el [cálculo para la conducción](../core/horizon.ts) con [otro muestreo cada 5 m](../tools/sun-terrain.mjs) que dispone de los sectores de terreno de toda la isla. Se evaluaron 32 direcciones de salida y puesta del sol en el punto de embrague, la aproximación a La Feria y ambos accesos de Hoya de la Gallina los días 20 de marzo, 21 de junio, 23 de septiembre y 21 de diciembre de 2026. La diferencia angular absoluta máxima fue de 0,024° redondeada al alza. La medición comprueba la aproximación frente a otro muestreo de datos relacionados. Falta contraste fotográfico a pie de calle.
+
+En Chrome se tomaron [19 muestras](../tools/twilight.mjs) por clima en una misma sesión, en despejado y bajo lluvia. Incluyen ocaso, noche, amanecer y vuelta a instantes anteriores. En el segmento 20021 al 23 %, el obstáculo del terreno quedó a unos 192 m en la dirección del sol. La luz directa sobre la calle se fue apagando antes de que el cielo oscureciese.
+
+| Hora canaria del 21 de diciembre | Elevación del sol | Horizonte del terreno | Fracción geométrica visible | Intensidad direccional de la escena en despejado |
+|---|---:|---:|---:|---:|
+| 17:24 | 8,11° | 7,787° | 100 % | 1,834 |
+| 17:25 | 7,93° | 7,799° | 79,1 % | 1,427 |
+| 17:26 | 7,74° | 7,811° | 32,9 % | 0,585 |
+| 17:27 | 7,55° | 7,823° | 0 % | 0 |
+
+Al activar y desactivar sombras y focos durante el ciclo se detectó una pausa de 7.020 ms en vista exterior en Electron local. Se mantuvo estable el número de luces y proyectores durante la sesión con reloj en movimiento. Los proyectores inactivos conservan su recurso y tienen intensidad cero. Se omiten los pasos de difusión luminosa diurna y las actualizaciones innecesarias de sombras.
+
+Se repitió el recorrido en un M2 Max a 1920 × 1080 en calidad alta, tráfico alto, lluvia, rachas del oeste y reloj a 60×. Las mediciones se hicieron tras frenar en Hoya, 32 s por cámara. Las dos ejecuciones alcanzaron velocidades distintas antes de frenar. La comparación no aísla todas las variables.
+
+| Cámara después del ajuste | Hora inicial y final | Cuadros | FPS medios | P95 del intervalo | Máximo |
+|---|---|---:|---:|---:|---:|
+| Exterior | 17:22 a 17:54 | 2.973 | 92,9 | 16,8 ms | 33,4 ms |
+| Conductor | 17:54 a 18:25 | 2.685 | 83,9 | 17,0 ms | 899,2 ms |
+
+Quedó una pausa superior a 50 ms coincidiendo con el primer cambio a cabina. Hay que separar el coste de sus materiales, los espejos y los reflejos. El ajuste conserva más recursos durante el día. Faltan mediciones de memoria, equipos modestos, una sesión prolongada y tráfico en movimiento.
+
+![Última luz en Hoya con la calzada mojada y el reloj a 60×](media/ocaso-hoya.jpg)
+
+### Dos medianas en la glorieta comercial
+
+Los [ensayos de los refugios](../tests/farinos.test.ts) comprueban la dirección del contacto en los lados elevados, el rebaje, la espera ante un coche comprometido y el segundo cruce desde la mediana. Se repitieron 14 posiciones de cámara con cielo despejado y otras 14 con lluvia nocturna en Chrome. Las vistas elevadas incorporan peatones del recorrido por etapas.
+
+En [144 simulaciones de 90 s](../tools/farinos-traffic.mjs) se observaron 1.167 coches en el anillo y 866 primeras salidas. Se completaron 1.296 etapas a pie, contando por separado cada calzada y la conexión entre ambas. No se detectaron solapes entre vehículos en los 45 m centrales ni con peatones en el área ampliada de 55 m, a 30 Hz. No pasaron guaguas por este ensayo.
+
+Se repitieron las semillas con [seguimiento de las colas](../tools/farinos-drain.mjs). A los 90 s se interrumpió la creación de tráfico y se siguió a los 301 coches que seguían en el anillo, manteniendo las otras aproximaciones. Salieron todos en los siguientes 180 s. La mediana de la espera adicional fue de 32,57 s, el percentil 95 de 93,2 s y el máximo de 163,23 s. El ensayo no mide el vaciado de los accesos ni el rendimiento de la glorieta con demanda continua. El tráfico usa el carril exterior.
+
+### Reproducción de esta revisión
+
+Desde la raíz, con los datos preparados y el servidor local de Vite en el puerto 5173 para las pruebas de Chrome. El comando de Electron utiliza la compilación local para macOS.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node --import tsx tools/sun-terrain.mjs
+node --import tsx tools/farinos-traffic.mjs 144
+node --import tsx tools/farinos-drain.mjs 144
+node tools/municipalities.mjs
+node --import tsx tools/clutch.mjs
+node tools/twilight.mjs
+node tools/twilight.mjs http://127.0.0.1:5173/ --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --farinos --wind --hour=17
+node tools/structures.mjs http://127.0.0.1:5173/ --farinos --wind --hour=22 --rain
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --sunset
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --clutch
+```
+
 ## Glorieta comercial, ciclo de luz y viento urbano
 
 El 22 de diciembre de 2026 se ejecutaron 159 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche de 594,70 kB, 150,31 kB con gzip. La regeneración desde los dos recortes PNOA y el extracto fijado de OpenStreetMap reprodujo el mismo SHA-256 de [farinos.json](../core/farinos.json).

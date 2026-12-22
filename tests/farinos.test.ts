@@ -155,3 +155,87 @@ test("Los peatones cruzan Hoya de la Gallina con las calzadas en rojo y postes f
     assert.ok(n > 90);
   }
 });
+
+test("Dos medianas con entrada rebajada, superficie común y contacto orientado hacia el carril", async () => {
+  const { refuges, refugeSegments } = await import("../core/farinos.ts");
+  for (const path of refuges) {
+    assert.ok(path.filter((p) => p.height === 0.023).length > 18);
+    const cx = path.reduce((s, p) => s + p.x, 0) / path.length;
+    const cz = path.reduce((s, p) => s + p.z, 0) / path.length;
+    for (const [j, p] of path.entries()) {
+      const n = path[(j + 1) % path.length];
+      const seg = refugeSegments.find((s) => s.x === n.x && s.z === n.z);
+      if ((n.height + p.height) / 2 <= 0.072) {
+        assert.equal(seg, undefined);
+        continue;
+      }
+      assert.ok(seg);
+      assert.ok(seg.nx * (p.x - cx) + seg.nz * (p.z - cz) > 0);
+      assert.ok(seg.length <= 0.601);
+      const heading = { ...seg, yaw: Math.atan2(seg.tz, seg.tx) };
+      const spec = cars[0];
+      const c = vehicle(
+        0,
+        at(
+          seg.length / 2 - spec.base * (1 - spec.staticFront),
+          spec.track / 2 + 0.03,
+          heading,
+        ),
+      );
+      assert.ok(farinosCurb(c));
+    }
+  }
+});
+test("La mediana separa las dos decisiones y el paso sur cabe en verde peatonal", async () => {
+  const { Traffic } = await import("../core/traffic.ts");
+  const { boulevards } = await import("../core/mall.ts");
+  const t = new Traffic(net, 1, 1);
+  const observer = { ...farinos, yaw: 0, v: 0 };
+  const halves = boulevards.map(
+    (r, j) => r.crossings[j === 0 || j === 3 ? 1 : 0],
+  );
+  const seen = new Set<number>();
+  let crossed = 0,
+    waiting = 0;
+  for (let j = 0; j < 90 * 30; j++) {
+    const time = j / 30;
+    t.tick(1 / 30, time, observer);
+    for (const w of t.commercial.walkers) {
+      if (!w.walking) waiting++;
+      if (w.progress === 1) crossed++;
+      for (const [i, p] of halves.entries()) {
+        const { u, q } = frame(w, p);
+        if (Math.abs(q) > 4.98 || Math.abs(u) > 1) continue;
+        assert.ok(w.walking && Math.abs(u) < 0.01);
+        seen.add(i);
+        if (i >= 2) {
+          const edge = i === 2 ? 230984 : 79976;
+          assert.equal(signalPhase(net, edge, time), "red");
+          assert.equal(pedestrianPhase(net, edge, time), "green");
+        }
+      }
+    }
+  }
+  assert.equal(seen.size, 4);
+  assert.ok(waiting > 300 && crossed >= 9);
+});
+test("Una persona deja pasar al coche comprometido y vuelve a comprobar al llegar a la mediana", async () => {
+  const { AvenueCrossings } = await import("../core/avenue-crossings.ts");
+  const { boulevards } = await import("../core/mall.ts");
+  const north = new AvenueCrossings("mall"),
+    observer = { ...farinos, yaw: 0 };
+  const first = boulevards[0].crossings[1],
+    last = boulevards[1].crossings[0];
+  for (let j = 0; j < 900; j++) {
+    const time = j / 30;
+    const car =
+      time < 4
+        ? { ...at(6, 1, first), yaw: first.yaw + Math.PI, v: 5 }
+        : at(0, 0, last);
+    north.tick(time, observer, [car], []);
+    if (time < 4) assert.ok(!north.walkers[0].walking);
+  }
+  assert.ok(north.requested.has(last.node) && !north.walkers[0].walking);
+  north.tick(30, observer, [], []);
+  assert.ok(north.walkers[0].walking);
+});

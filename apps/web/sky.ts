@@ -3,7 +3,8 @@ export const atmosphere = `
 varying vec3 point;
 uniform vec3 top,bottom,solar;
 uniform vec2 advection;
-uniform float cover,clockTime,dayLight;
+uniform float cover,clockTime,dayLight,visibleSun,contrast;
+uniform sampler2D ridges;
 float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 float noise(vec2 p){
  vec2 a=floor(p),u=fract(p);u=u*u*(3.-2.*u);
@@ -43,7 +44,7 @@ void main(){
  rim+=bright*(1.-dens)*(.26+.79*pow(sun,9.))*above;
  radiance=mix(radiance,rim*dayLight,dens*.97);
  vec3 gold=mix(vec3(1.,.903,.756),vec3(1.,.425,.164),dusk);
- radiance+=gold*dayLight*clear*(.27*dusk*pow(sun,4.)*exp(-v*6.)+above*(1.-dens)*(.36*pow(sun,12.)+.69*pow(sun,540.)+4.*smoothstep(.99989,.99998,sun)));
+ radiance+=gold*dayLight*clear*(.27*dusk*pow(sun,4.)*exp(-v*6.)+above*(1.-dens)*(.36*pow(sun,12.)+(.17+.52*visibleSun)*pow(sun,540.)+visibleSun*(1.9*pow(sun,17000.)+9.*smoothstep(.999981,.999995,sun))));
  // At civil twilight the high cloud layer still catches direct light
  // while the road and the lower cloud bank have already fallen into shade.
  float twilight=smoothstep(-.109,-.026,lightDir.y)*(1.-smoothstep(.0,.11,lightDir.y));
@@ -54,6 +55,18 @@ void main(){
  float night=1.-smoothstep(.017,.16,dayLight);
  radiance+=night*vec3(.039,.022,.011)*(exp(-v*8.)+.31*dens);
  radiance+=night*vec3(.003,.006,.014)*exp(-v*2.);
+ // Atmospheric perspective across the actual island profile. Keep the
+ // aureole in the air but suppress direct light on the shaded road.
+ if(contrast>0. && ray.y<.56){
+   float m=ray.y/max(.1,length(ray.xz));
+   vec3 heights=texture2D(ridges,vec2(atan(ray.z,ray.x)/6.2831853,.5)).rgb;
+   vec3 crest=1.-smoothstep(heights-vec3(.001),heights+vec3(.001),vec3(m));
+   vec3 air=mix(bottom,radiance,.26);
+   vec3 shade=mix(vec3(.065,.098,.157),vec3(.172,.102,.116),dusk)*dayLight;
+   shade+=vec3(.011,.013,.024)*night;
+   float mask=max(.69*crest.x,max(.48*crest.y,.31*crest.z));
+   radiance=mix(radiance,mix(air,shade,mask*contrast),max(crest.x,max(crest.y,crest.z)));
+ }
  gl_FragColor=vec4(radiance,1.);
  #include <colorspace_fragment>
 }`;

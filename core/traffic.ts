@@ -16,7 +16,7 @@ import {
   feriaZebras,
 } from "./feria.ts";
 import { crossingAt } from "./avenue.ts";
-import { AvenueCrossings } from "./avenue-crossings.ts";
+import { AvenueCrossings, refugeNodes } from "./avenue-crossings.ts";
 import {
   signalPlan,
   lightTime,
@@ -122,7 +122,11 @@ export function pedestrianPhase(net: Network, i: number, time: number) {
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
-  if (crossingAt(net.controls.get(id)?.[1])) return null;
+  if (
+    crossingAt(net.controls.get(id)?.[1]) ||
+    refugeNodes.has(net.controls.get(id)?.[1] ?? 0)
+  )
+    return null;
   const crossing = alferezZebras.get(net.controls.get(id)?.[1] ?? 0);
   if (crossing) {
     const t = (time + (crossing.node % 27)) % 41;
@@ -155,6 +159,7 @@ export class Traffic {
   crossing?: ParkCrossing;
   cycles = new CycleTraffic();
   avenue = new AvenueCrossings();
+  commercial = new AvenueCrossings("mall");
   random: () => number;
   net: Network;
   density: number;
@@ -192,7 +197,11 @@ export class Traffic {
       const light = signalPlan(applies(net, i)?.[1]);
       if (light && (1 - t) * net.len(i) < setback(light, i) + 3.1 + 4 / 5)
         continue;
-      if (crossingAt(applies(net, i)?.[1]) && (1 - t) * net.len(i) < 10)
+      if (
+        (crossingAt(applies(net, i)?.[1]) ||
+          refugeNodes.has(applies(net, i)?.[1] ?? 0)) &&
+        (1 - t) * net.len(i) < 10
+      )
         continue;
       // Near a junction shared with a bus, allow for the swept front
       // corner and the stopping distance before creating a moving car.
@@ -237,8 +246,22 @@ export class Traffic {
       this.crossing?.tick(time, player, this.agents);
     if (this.density)
       this.avenue.tick(time, player, this.agents, this.service.actors);
+    if (this.density) {
+      this.commercial.tick(
+        time,
+        player,
+        this.agents,
+        this.service.actors,
+        (yaw) => {
+          // Leave enough of the pedestrian green for the 12 m crossing.
+          const n = stage(time, yaw);
+          return n >= 29 && n <= 42;
+        },
+      );
+    }
     const requested = (node?: number) =>
-      !!node && this.avenue.requested.has(node);
+      !!node &&
+      (this.avenue.requested.has(node) || this.commercial.requested.has(node));
     this.service.tick(
       dt,
       time,
@@ -412,7 +435,11 @@ export class Traffic {
             ahead?.[2] === "stop"
               ? Math.max(3.3 + d, distance - 0.83)
               : distance -
-                  (crossing ? setback(signalPlan(ahead?.[1]), a.next) : 0.83),
+                  (crossing
+                    ? refugeNodes.has(ahead?.[1] ?? 0)
+                      ? 4
+                      : setback(signalPlan(ahead?.[1]), a.next)
+                    : 0.83),
           );
         if (Math.abs(turn) > 0.45)
           target = Math.min(
@@ -425,21 +452,24 @@ export class Traffic {
       const kind = control?.[2],
         signal = controlled(control);
       const light = signal ? signalPhase(net, i, time) : undefined;
+      const refuge = refugeNodes.has(control?.[1] ?? 0);
       if (
-        light === "red" ||
+        (light === "red" && (!refuge || d > 5.4)) ||
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
         (kind === "stop" && !a.done) ||
         (kind === "crossing" &&
-          ((requested(control?.[1]) && d > 7.5) ||
+          ((requested(control?.[1]) && d > (refuge ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
       ) {
         gap = Math.min(
           gap,
           d -
             (kind === "crossing"
-              ? crossingAt(control?.[1])
-                ? 4.65
-                : setback(signalPlan(control?.[1]), i)
+              ? refuge
+                ? 4
+                : crossingAt(control?.[1])
+                  ? 4.65
+                  : setback(signalPlan(control?.[1]), i)
               : 0.83),
         );
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {
@@ -547,7 +577,7 @@ export class Traffic {
         // Leave the entire pedestrian crossing free if there is less
         // than one vehicle plus a safe following gap on its far side.
         if (
-          farinosWalk(control?.[1]) &&
+          (farinosWalk(control?.[1]) || refuge) &&
           d > 4 &&
           along > d - 1 &&
           along < d + 11.5 &&

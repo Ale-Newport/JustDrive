@@ -37,6 +37,7 @@ try {
     await net.loadShelter();
     const edge = 20021;
     const c = vehicle(0, net.point(edge, 0.23, true));
+    await net.prepareTerrain(c);
     const view = new View(
       net,
       {
@@ -61,10 +62,15 @@ try {
   // then replay an instant from the previous day.
   const rows = [];
   for (const time of [
-    0, 30, 57, 73, 81, 87, 100, 150, 510, 905, 930, 958, 1005, 73, 0,
+    0, 30, 57, 73, 81, 87, 100, 150, 510, 905, 930, 958, 1005, 54, 55, 56, 57,
+    73, 0,
   ]) {
     const data = await setup.evaluate(async ({ view, net, c, edge }, time) => {
-      const point = net.point(edge, 0.23 + 0.001 * Math.min(time, 135), true);
+      const point = net.point(
+        edge,
+        time >= 54 && time <= 57 ? 0.23 : 0.23 + 0.001 * Math.min(time, 135),
+        true,
+      );
       Object.assign(c, point);
       const others = [{ ...net.point(-edge, 0.61, true), edge: -edge, v: 5 }];
       for (let j = 0; j < 3; j++) {
@@ -78,12 +84,18 @@ try {
         date: s.date,
         altitude: +s.altitude.toFixed(2),
         night: !!view.night,
+        crest: +view.ridge.angle.toFixed(3),
+        distance: Math.round(view.ridge.distance),
+        visible: +view.ridge.visible.toFixed(3),
+        glare: +view.glare.toFixed(4),
+        layers: view.ranges?.map.version,
         light: +view.light.intensity.toFixed(3),
         env: +view.scene.environmentIntensity.toFixed(4),
         active: view.scene.children.filter(
           (c) => c.isSpotLight && c.visible && c.intensity > 0,
         ).length,
         total: view.scene.children.filter((c) => c.isSpotLight).length,
+        shadows: view.light.castShadow,
         glow: view.lighting?.bloom ?? null,
         sky: view.sky.material.uniforms.dayLight.value,
         horizon: view.horizon.mesh.material.uniforms.day.value,
@@ -106,8 +118,25 @@ try {
   }
   assert.deepEqual(rows[0], rows.at(-1));
   assert.deepEqual(rows[3], rows.at(-2));
+  const [before, first, last, after] = rows.slice(13, 17);
+  assert.equal(before.visible, 1);
+  assert.ok(
+    first.visible > last.visible && last.visible > 0 && first.visible < 1,
+  );
+  assert.equal(after.visible, 0);
+  assert.ok(
+    before.light > first.light &&
+      first.light > last.light &&
+      last.light > after.light,
+  );
+  assert.ok(before.glare > 0 && after.glare === 0 && after.altitude > 7);
+  assert.ok(after.distance > 180 && after.distance < 205 && after.layers >= 1);
   assert.equal(rows[7].light, 0);
-  assert.ok(rows[7].active >= 5 && rows[7].total > rows[0].total);
+  assert.equal(rows.at(-1).active, 0);
+  assert.ok(
+    rows[7].active >= 5 &&
+      rows.every((r) => r.total === rows[0].total && r.shadows),
+  );
   assert.ok(
     rows[7].env < rows[0].env * 0.2 && rows[0].light > (wet ? 0.68 : 2.9),
   );

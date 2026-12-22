@@ -553,6 +553,11 @@ export class Network {
     if (!this.heights) return 0;
     const local = this.relief?.height(x, z);
     if (local !== undefined) return this.palmas?.height(x, z, local) ?? local;
+    return this.residentHeight(x, z);
+  }
+  // The resident raster is independent of the currently streamed sectors.
+  residentHeight(x: number, z: number) {
+    if (!this.heights) return 0;
     const X = clamp(x / 25, 0, 2239.999),
       Z = clamp(z / 25, 0, 2239.999),
       j = Math.floor(Z) * 2241 + Math.floor(X),

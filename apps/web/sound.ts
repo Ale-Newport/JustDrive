@@ -139,7 +139,8 @@ export class Engine {
     if (!ctx) return;
     const now = ctx.currentTime,
       speed = Math.abs(c.v),
-      load = u.gas * (1 - u.clutch);
+      bite = clamp((c.clutch?.watts ?? 0) / 4500, 0, 1),
+      load = Math.max(u.gas * (1 - u.clutch), bite * 0.39);
     const smooth = (p: AudioParam, target: number, t = 0.063) =>
       p.setTargetAtTime(target, now, t);
     smooth(this.master.gain, cabin ? 0.415 : 0.65, 0.14);
@@ -178,7 +179,8 @@ export class Engine {
       c.tyres?.reduce((sum, w) => sum + (w.rumble ?? 0), 0) / 4 || 0;
     smooth(
       this.rumble.gain,
-      clamp(speed * (0.014 + roughness * 0.019), 0, 0.33 + 0.13 * roughness),
+      0.086 * bite +
+        clamp(speed * (0.014 + roughness * 0.019), 0, 0.33 + 0.13 * roughness),
     );
     const hit = c.tyres?.reduce((sum, w) => sum + (w.thump ?? 0), 0) ?? 0;
     smooth(this.suspension.gain, Math.min(0.65, hit * 0.32), 0.015);

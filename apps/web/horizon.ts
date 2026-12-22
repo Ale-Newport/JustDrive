@@ -87,3 +87,63 @@ export class Horizon {
     g.computeBoundingSphere();
   }
 }
+
+import { ridge } from "../../core/horizon.ts";
+// Three mountain ranges beyond the street-level terrain mesh. Recompute
+// consecutive bearings over several frames, then swap complete panoramas.
+export class Ranges {
+  private size = 1024;
+  private first = new Uint16Array(this.size * 4);
+  private buffer = new Uint16Array(this.first.length);
+  private origin = { x: 0, z: 0 };
+  private height = 0;
+  private cursor = this.size;
+  readonly map = new T.DataTexture(
+    this.first,
+    this.size,
+    1,
+    T.RGBAFormat,
+    T.HalfFloatType,
+  );
+  constructor(private net: Network) {
+    this.map.wrapS = T.RepeatWrapping;
+    this.map.magFilter = this.map.minFilter = T.LinearFilter;
+  }
+  update(p: Point, h: number) {
+    const first = this.map.version === 0;
+    if (this.cursor === this.size) {
+      if (
+        !first &&
+        Math.hypot(this.origin.x - p.x, this.origin.z - p.z) < 38 &&
+        Math.abs(h - this.height) < 4
+      )
+        return;
+      this.origin = { x: p.x, z: p.z };
+      this.height = h;
+      this.cursor = 0;
+    }
+    const last = first ? this.size : Math.min(this.size, this.cursor + 32);
+    const bounds = [4550, 9000, 17000, 80000];
+    for (; this.cursor < last; this.cursor++) {
+      const a = ((this.cursor + 0.5) * Math.PI * 2) / this.size;
+      const x = Math.cos(a),
+        z = Math.sin(a);
+      for (let j = 0; j < 3; j++) {
+        const r = ridge(
+          this.net,
+          this.origin,
+          this.height,
+          x,
+          z,
+          bounds[j],
+          bounds[j + 1],
+        );
+        this.buffer[this.cursor * 4 + j] = T.DataUtils.toHalfFloat(r.slope);
+      }
+    }
+    if (this.cursor === this.size) {
+      this.first.set(this.buffer);
+      this.map.needsUpdate = true;
+    }
+  }
+}

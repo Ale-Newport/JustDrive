@@ -1,3 +1,4 @@
+import type { ClutchAttempt } from "../../core/clutch-lesson.ts";
 import type { JunctionAttempt } from "../../core/junction-lesson.ts";
 import type { YieldAttempt } from "../../core/yield-lesson.ts";
 import type { WindAttempt } from "../../core/wind-lesson.ts";
@@ -158,6 +159,7 @@ export type Incident = {
 };
 export type Report = {
   rain?: RainAttempt;
+  bite?: ClutchAttempt;
   steering?: WindAttempt;
   parking?: ParkingAttempt;
   transit?: BusAttempt;
