@@ -1,6 +1,6 @@
 import { distance, clamp, type Network, type Point } from "./network.ts";
 import { applies, controlled } from "./traffic.ts";
-import { cars } from "./vehicle.ts";
+import { cars, shift, type Vehicle, type Input } from "./vehicle.ts";
 
 export type LessonSite = { edge: number; t: number; grade?: number };
 export const requiresSite = (i: number) =>
@@ -75,4 +75,35 @@ export function nearbySite(
     }
   }
   return site;
+}
+
+// Manual compact on the selected approach. Reduce throttle before the ten
+// metre marker so the stopping phase fits in the same straight.
+export function demonstrateHill(
+  c: Vehicle,
+  u: Input,
+  t: number,
+  progress: number,
+) {
+  const stopping = progress >= 10;
+  u.hand = t < 2.75 || (stopping && Math.abs(c.v) < 0.02);
+  u.brake = stopping ? 0.63 : 0;
+  u.gas = stopping
+    ? 0
+    : progress > 8
+      ? 0.12
+      : clamp((t - 1.81) * 1.6, 0, c.v > 3.1 ? 0.35 : 0.64);
+  u.clutch = stopping
+    ? 1
+    : clamp((t - 0.3) * 2.5, 0, 1) * clamp(1 - (t - 2.27) * 0.73, 0, 1);
+  if (t > 1.18 && !c.gear) shift(c, 1, u.clutch);
+  return t < 1.18
+    ? "Pisa el embrague"
+    : t < 1.81
+      ? "Engrana primera"
+      : t < 2.75
+        ? "Da gas y busca el punto de fricción"
+        : t < 3.7
+          ? "Suelta el freno de mano"
+          : "Avanza hasta los 10 m";
 }

@@ -15,6 +15,16 @@ El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer 
 
 La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
 
+## Hoya del Enamorado
+
+El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre los puntos locales (45831,3 m, 11304,9 m) y (45790,7 m, 11514 m). El origen local resta 410.000 m al este y resta el norte a 3.120.000 m en EPSG 4083. La búsqueda exige la vía y los dos extremos con 30 cm de tolerancia. Esta tolerancia evita trasladar automáticamente la práctica a una vía distinta cuando cambia el mapa.
+
+* Los dos carriles constan en OSM. Su anchura de 3,12 m, la banda de 2,21 m y el hueco libre de 8 m centrado a 47,2 m del extremo norte son decisiones del modelo. La ortofoto permite apreciar la hilera oriental pero las copas ocultan buena parte del suelo. No se conoce la regulación de estacionamiento ni se afirma que exista esa plaza.
+* Los rebajes orientales toman como referencia los ejes de servicio [1234386218](https://www.openstreetmap.org/way/1234386218) y [756936039](https://www.openstreetmap.org/way/756936039). La rampa y la anchura de las entradas son estimaciones. El bordillo físico solo se ensaya en el tramo recto de la práctica. La continuidad de los accesos y su uso actual quedan pendientes de inspección.
+* Los bloques de cuatro plantas [935899148](https://www.openstreetmap.org/way/935899148), [935899164](https://www.openstreetmap.org/way/935899164) y [935899162](https://www.openstreetmap.org/way/935899162) se distinguen por el arranque de su huella, la altura y el número de vértices. La cubierta rojiza y la disposición general se basan en la ortofoto. Los remates, persianas, portales y balcones son procedurales. Los alcorques se sitúan en los troncos cartografiados. La especie y las dimensiones de las copas se aproximan.
+
+![Estacionamiento completado en el modelo de Hoya del Enamorado](media/hoya-estacionado.jpg)
+
 ## Ciudad Deportiva de Siete Palmas
 
 La revisión web posterior a 0.3.0 conserva los vértices de 44 huellas del sector 45_11 para reconocer las piezas deportivas. El [índice generado](../apps/web/venues.json) solo da una coincidencia si todos los vértices coinciden con la geometría revisada. No modifica los identificadores de los recorridos. La ortofoto muestra la configuración de tribuna con cubierta occidental y el resto del graderío al aire libre. Se representa esa configuración. [El proyecto de reforma](https://bis211.com/proyecto/estadio-de-gran-canaria/) requiere su propia reconstrucción y revisión de las obras y de las afecciones al tráfico.

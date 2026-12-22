@@ -386,3 +386,135 @@ test("Horizonte de Siete Palmas conserva volumen y evita duplicar el estadio", a
   geo.dispose();
   without.dispose();
 });
+
+test("Hoya conserva las tres huellas residenciales y el hueco entre vehículos", async () => {
+  const { hoyaBlock, roofDetails } = await import("../apps/web/hoya.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  const { hoyaBay, local } = await import("../core/parking.ts");
+  const { hullContact } = await import("../core/contact.ts");
+  const rows: number[][] = JSON.parse(
+    new TextDecoder().decode(binary("tiles/45_11")),
+  );
+  const blocks = rows.filter(hoyaBlock);
+  assert.equal(blocks.length, 3);
+  for (const b of blocks) {
+    const geometry = new Batch();
+    roofDetails(geometry, b, 185);
+    assert.ok(geometry.xyz.every(Number.isFinite));
+    assert.ok(geometry.xyz.length > 100);
+  }
+  const bay = hoyaBay(net)!;
+  assert.equal(bay.edge, -20021);
+  assert.deepEqual(hoyaBay(net), bay);
+  assert.ok(bay.parked.length > 6);
+  assert.ok(Math.abs(net.project(bay.center, start).d - 4.225) < 0.001);
+  assert.ok(
+    Math.abs(
+      local(bay.parked[0], bay.center).along -
+        cars[bay.parked[0].index].length / 2 -
+        bay.length / 2,
+    ) < 1e-5,
+  );
+  assert.ok(
+    Math.abs(
+      local(bay.parked[1], bay.center).along +
+        cars[bay.parked[1].index].length / 2 +
+        bay.length / 2,
+    ) < 1e-5,
+  );
+  for (const [i, p] of bay.parked.entries()) {
+    assert.equal(
+      hullContact(p, cars[p.index], bay.center, {
+        length: bay.length - 0.001,
+        width: bay.width,
+      }),
+      undefined,
+    );
+    for (const q of bay.parked.slice(i + 1))
+      assert.equal(hullContact(p, cars[p.index], q, cars[q.index]), undefined);
+  }
+});
+
+test("Estacionamiento con el compacto a 120 Hz, sin tocar el bordillo ni los coches de Hoya", async () => {
+  const {
+    hoyaBay,
+    constrainCurb,
+    parkingAttempt,
+    demonstrateParking,
+    practiceParking,
+  } = await import("../core/parking.ts");
+  const { vehicleContact } = await import("../core/contact.ts");
+  const bay = hoyaBay(net)!;
+  const c = vehicle(0, net.point(bay.edge, bay.t, true));
+  const result = parkingAttempt(c, bay),
+    u = { ...input };
+  for (let i = 1; i <= 16 / step; i++) {
+    demonstrateParking(c, u, i * step);
+    advance(c, u, net.contactPlane(c, bay.edge, cars[c.index]));
+    assert.equal(constrainCurb(c, bay), undefined);
+    for (const o of bay.parked)
+      assert.equal(vehicleContact(c, o, cars[o.index]), undefined);
+    practiceParking(result, c, bay, u.hand, false);
+    if (i < 11 / step) assert.ok(!result.done);
+  }
+  assert.ok(
+    result.done && c.v === 0 && result.reverse > 6.8 && result.touches === 0,
+  );
+  assert.ok(result.curb > 0.18 && result.curb < 0.32 && result.lane > 0.07);
+  assert.ok(Math.abs(result.yaw) < 0.02);
+  console.log({ reverse: result.reverse, curb: result.curb, yaw: result.yaw });
+});
+
+test("El objetivo exige carrocería dentro, orientación, retroceso y un segundo inmóvil sin contacto", async () => {
+  const { hoyaBay, offset, parkingAttempt, parkingPosition, practiceParking } =
+    await import("../core/parking.ts");
+  const bay = hoyaBay(net)!;
+  for (const [index, spec] of cars.entries()) {
+    const car = vehicle(index, bay.center);
+    assert.ok(parkingPosition(car, bay).inside);
+    car.yaw += Math.PI;
+    assert.ok(!parkingPosition(car, bay).inside);
+    car.yaw = bay.center.yaw + 0.11;
+    assert.ok(!parkingPosition(car, bay).inside);
+    Object.assign(
+      car,
+      offset(bay.center, 0, (bay.width - spec.width) * 0.5 + 0.01),
+    );
+    assert.ok(!parkingPosition(car, bay).inside);
+    Object.assign(car, bay.center);
+    const attempt = parkingAttempt(car, bay);
+    const run = (n: number, hand: boolean, hit = false) => {
+      for (let i = 0; i < n; i++) practiceParking(attempt, car, bay, hand, hit);
+    };
+    run(180, true);
+    assert.ok(!attempt.done);
+    attempt.reverse = 2;
+    run(200, false);
+    run(116, true);
+    run(1, true, true);
+    run(5, true);
+    run(1, true, true);
+    run(119, true);
+    assert.equal(attempt.touches, 1);
+    assert.ok(!attempt.done);
+    run(1, true);
+    assert.equal(attempt.done, true);
+  }
+});
+
+test("El bordillo reacciona al neumático, conserva la componente paralela y respeta los accesos", async () => {
+  const { hoyaBay, offset, curbContact, constrainCurb } =
+    await import("../core/parking.ts");
+  const bay = hoyaBay(net)!;
+  const c = vehicle(0, offset(bay.center, 0, 0.24));
+  c.v = -0.6;
+  c.side = 0.3;
+  assert.ok(curbContact(c, bay));
+  assert.ok(constrainCurb(c, bay)! > 0.29);
+  assert.equal(curbContact(c, bay), undefined);
+  assert.ok(Math.abs(c.v + 0.6) < 1e-6 && c.side < 0.3);
+  for (const u of [bay.curbStart - 4, bay.curbEnd + 4]) {
+    Object.assign(c, offset(bay.center, u, 0.35));
+    assert.equal(curbContact(c, bay), undefined);
+  }
+});

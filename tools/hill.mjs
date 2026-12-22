@@ -31,6 +31,18 @@ try {
   console.log(description);
   assert.match(description, /Hoya del Enamorado/);
   await page.screenshot({ path: ".cache/hill-setup.png" });
+  await click("hillDemo");
+  await page.locator("#modeNow").filter({ hasText: "Demostración" }).waitFor();
+  await page
+    .locator("#nav")
+    .filter({ hasText: "10 m completados · Retroceso 0 cm" })
+    .waitFor({ timeout: 20000 });
+  await page.screenshot({ path: ".cache/hill-demo.png" });
+  await page
+    .locator("dialog[open]")
+    .filter({ hasText: "Ver demostración" })
+    .waitFor();
+  assert.equal(await page.locator("dialog").innerText(), description);
   await click("close");
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");

@@ -10,6 +10,17 @@ Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,
 
 En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. También puedes buscar los nombres completos. Los dos recorridos empiezan en la calle Matías Vega Guerra con los recintos a la derecha. Arrastra la cámara para mirar a un lado y suelta para volver a mirar hacia delante.
 
+### Estacionamiento en línea
+
+En la web elige **Academia → 16. Estacionamiento**. **Ver demostración en 3D** ejecuta la maniobra en seco con el compacto automático y sin tráfico. Puedes cambiar de cámara con **C**. La demostración vuelve a la lección y queda fuera del historial. **Preparar salida** coloca tu vehículo en Hoya del Enamorado con el freno de mano accionado. Para practicar sin el hueco guiado, utiliza **Práctica libre cerca de mi salida**.
+
+1. Con las teclas predeterminadas, señaliza con **X**, observa el entorno y mantén **S**. Pulsa **R**. En manual mantén también **Mayús izquierdo** al seleccionar la marcha.
+2. Pulsa y suelta **Espacio**. Regula la velocidad con el freno. Con el automático de combustión, al soltarlo en R el coche puede retroceder al ralentí. En eléctrico usa el acelerador. En manual coordina el gas con la suelta del embrague.
+3. Usa **D** para iniciar el giro hacia el hueco y **A** para enderezar el coche. Observa el barrido del frontal. Las dos líneas amarillas del plano anticipan las esquinas traseras si mantienes el giro actual. El plano solo representa vehículos, bordillo y objetivo.
+4. Frena dentro del hueco y mantén el freno de mano un segundo. En automático también puedes seleccionar **P**. Consulta los márgenes y el ángulo con **Esc → Finalizar y ver informe**. Usa **Repetir sesión** para reintentarlo.
+
+El objetivo de entrenamiento exige un metro de marcha atrás en la zona, toda la carrocería dentro, un margen longitudinal de al menos 25 cm en ambos extremos, una desviación de hasta 5° y un segundo inmóvil y sin contacto con el coche asegurado. Son tolerancias internas. El informe conserva los contactos de la maniobra aunque luego consigas la posición. Se excluyen los espejos del contorno. El indicador verde no acredita que el lugar real esté autorizado.
+
 ### Salida en pendiente en la web
 
 Abre **Academia** y selecciona **Salida en pendiente**. Espera al cálculo de la pendiente y prepara la salida. El coche comienza con el freno de mano puesto. Mantén Mayús izquierdo, pulsa E para engranar primera y mantén Espacio. Da gas con W, suelta progresivamente el embrague y suelta Espacio cuando el coche empiece a tirar. La pantalla indica cuánto has avanzado y el retroceso máximo durante los primeros 10 m. El informe conserva el resultado. La pendiente se estima a partir de las cotas del simulador. Esta revisión es posterior a los paquetes 0.3.0.
@@ -60,6 +71,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. No hay demostraciones animadas ni rúbricas de dominio completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Estacionamiento y Salida en pendiente incluyen demostraciones con el motor de conducción y lectura de pedales y volante. Faltan demostraciones en los otros temas y rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

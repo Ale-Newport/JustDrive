@@ -211,3 +211,54 @@ test("Centro de carrocería, batalla y momento de impacto comparten referencia f
     assert.equal(vehicleContact(car, obstacle, spec), undefined);
   }
 });
+test("R transmite par al ralentí en automáticos térmicos y el freno mantiene las ruedas quietas", () => {
+  for (const [index, s] of cars.entries()) {
+    if (!s.auto) continue;
+    const c = vehicle(index, p);
+    for (let i = 0; i < 240; i++) advance(c, idle, 0);
+    assert.equal(c.dist, 0);
+    assert.ok(shift(c, -1, 0));
+    for (let i = 0; i < 240; i++) advance(c, { ...idle, brake: 0.5 }, 0);
+    assert.equal(c.dist, 0);
+    for (let i = 0; i < 600; i++) advance(c, idle, 0);
+    if (s.ev) assert.equal(c.dist, 0);
+    else assert.ok(c.v < -0.5 && c.v > -1.35);
+    for (let i = 0; i < 180; i++) advance(c, { ...idle, brake: 0.65 }, 0);
+    assert.equal(c.v, 0);
+    assert.ok(c.tyres.every((w) => w.omega === 0));
+  }
+});
+
+test("Al frenar en giro lento el coche no vuelve a salir en sentido contrario", () => {
+  for (const wet of [true, false])
+    for (const direction of [1, -1]) {
+      const c = vehicle(0, p);
+      shift(c, direction, 0);
+      c.v = direction * 0.96;
+      c.side = direction * 0.36;
+      c.spin = direction * 0.24;
+      c.wheel = 0.52;
+      for (let i = 0; i < 360; i++) {
+        advance(c, { ...idle, brake: 1 }, 0, wet);
+        assert.ok(direction * c.v >= -0.01);
+      }
+      assert.equal(c.v, 0);
+      assert.equal(c.side, 0);
+      assert.ok(c.dist < 0.21);
+    }
+});
+
+test("La demostración manual sube y frena en rampas del 4 al 10,5 %", async () => {
+  const { demonstrateHill } = await import("../core/academy.ts");
+  for (const grade of [0.04, 0.045, 0.054, 0.06, 0.085, 0.105]) {
+    const c = vehicle(1, p),
+      u = { ...idle };
+    for (let i = 1; i <= 11 * 120; i++) {
+      demonstrateHill(c, u, i / 120, c.x);
+      advance(c, u, grade);
+      assert.ok(c.on && c.v >= 0);
+      if (i < 2.75 * 120) assert.equal(c.dist, 0);
+    }
+    assert.ok(c.x >= 10 && c.x < 12 && u.hand && c.v === 0);
+  }
+});

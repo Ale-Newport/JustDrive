@@ -1,5 +1,45 @@
 # Validación de JustDrive
 
+## Estacionamiento, salida en pendiente y reflejos
+
+El 22 de diciembre de 2026 pasaron 40 pruebas de Node, cuatro de Python, la compilación TypeScript y Vite y la comprobación de formato de los archivos de código modificados. Se mantiene el aviso del módulo de vehículos y Three.js, 586,53 kB sin comprimir. Se repitieron los [42 recorridos a 21 destinos](recorridos.md) después de cambiar la frenada y la sección de Hoya. Llegaron sin recolocaciones y las tablas redondeadas no cambiaron.
+
+* En la prueba de estacionamiento de Node se usaron las cotas del mapa bajo cada rueda a 120 Hz, la caja automática en R y el volante de la demostración. La proyección longitudinal en marcha atrás fue de 6,96 m. El compacto terminó con 27,2 cm de margen al bordillo, 12,6 cm al carril y 0,15° de desvío, sin contacto en ningún paso. La prueba contrasta las tres huellas residenciales, la separación de los vehículos estacionados y los bordes de la carrocería en las doce configuraciones. Solo se ensayó la maniobra completa con el compacto automático.
+* La primera prueba de frenada lenta durante un giro en R detectó velocidad residual de signo contrario. Se corrigió el equilibrio entre rueda bloqueada y fuerza del suelo. Se cubren ambos sentidos y los dos niveles de adherencia. La prueba de 80 km/h en llano dio 26,72 m en seco y 41,38 m en mojado. La prueba de pendiente recorre seis inclinaciones constantes entre el 4 y el 10,5 % con el compacto manual y se detiene entre los 10 y los 12 m. No hay validación instrumental en un vehículo físico.
+* Chrome local reprodujo las dos demostraciones en tiempo real. En pendiente se practicó con embrague, primera y freno de mano por teclado. En la subida estimada del 5,4 % se alcanzaron 10 m con 0 cm de retroceso y sin calado. En estacionamiento se accionaron los mandos por teclado con el reloj de Playwright controlado. Una ejecución dio 21 cm de margen al bordillo, 19 cm al carril y 0,1° de desvío, sin contactos. El ensayo comprueba el objetivo y la ausencia de incidencias puntuadas. No mide destreza humana ni rendimiento de fotogramas.
+* Se emuló la pantalla táctil de Chrome en 390 × 844 y 844 × 390. Un primer intento detectó que un toque muy breve podía no liberar el freno entre fotogramas. Tras corregirlo se comprobaron los ocho botones del automático, el intermitente, la selección de R, el comienzo del retroceso y el informe de objetivo pendiente al interrumpir la maniobra. Queda la prueba en dispositivos físicos.
+
+Al recargar Chrome y abrir el historial solo apareció la práctica, con el mismo informe. Repetirla y finalizar antes de moverse dejó el nuevo objetivo pendiente. La prueba espera a que IndexedDB muestre la entrada, tras detectar que una consulta inmediata leía el diálogo vacío.
+
+En conducción libre local Edge 159, Firefox 162 y WebKit 27.2 generaron un informe tras alcanzar 29, 28 y 28 km/h respectivamente. Para repetirlo se usó la ruta de navegadores del proyecto. El primer intento buscaba Firefox y WebKit fuera de ella. No se probó Safari.
+
+La aplicación para Apple Silicon `0.3.0-dev.d387f41ea2` pasó la verificación de firma ad hoc y la comparación de su carpeta dist con la web compilada. Doce sesiones en el mismo perfil temporal cubrieron los doce coches y cinco climas. En M2 Max a 1920 × 1080 se contaron 720 fotogramas por intervalo de unos seis segundos desde Hoya. Se usa el tiempo entre llamadas a requestAnimationFrame. Estos intervalos no representan conducción prolongada.
+
+| Calidad y clima | Vista | FPS medios | P95 de intervalo |
+|---|---|---:|---:|
+| Media, despejado | Exterior | 119,97 | 10,2 ms |
+| Media, despejado | Cabina | 119,95 | 10,3 ms |
+| Alta, lluvia | Exterior | 119,88 | 10,3 ms |
+| Alta, lluvia | Cabina | 119,98 | 10,2 ms |
+
+En calidad media y alta, la pintura y los cristales de los coches comparten un mapa de entorno cúbico de 128 o 256 píxeles por cara. Se dibuja una cara por actualización y se muestra el último cubo completo. Puede haber desfase en movimiento y errores de perspectiva en coches alejados. El reflejo de lluvia usa otro pase. El vídeo local Academia-Hoya.mp4 se grabó en la revisión previa al ajuste táctil, `0.3.0-dev.2a1b14facd`. Son 551 capturas de la aplicación en ejecución, codificadas en H.264, 1600 × 900, 30 FPS, 22,2 s y sin audio.
+
+Para repetir los ensayos con Vite activo, prepara la aplicación siguiendo la [guía de ingeniería](ingenieria.md). La variable `app` es la ruta del ejecutable. Elige un nombre de vídeo libre.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+node tools/municipalities.mjs
+node tools/hill.mjs http://127.0.0.1:5173/
+node tools/parking.mjs http://127.0.0.1:5173/
+node tools/parking-touch.mjs http://127.0.0.1:5173/
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/
+node tools/fleet.mjs "$app"
+node tools/desktop-test.mjs "$app" --capture
+node tools/desktop-test.mjs "$app" --capture --rain --high
+node tools/film.mjs "$app" release/Academia-Hoya.mp4 --academy
+```
+
 ## Reconstrucción urbana, iluminación y tren de rodaje
 
 El 22 de diciembre de 2026 se ejecutaron 33 pruebas de Node y la compilación TypeScript y Vite. Se mantuvo el aviso de tamaño de Three.js y modelos, unos 586 kB antes de comprimir. En el sector 45_11 se generaron 507 volúmenes de fondo con las huellas simplificadas de ambas fuentes y se comprobó que las 44 piezas deportivas quedaran excluidas.

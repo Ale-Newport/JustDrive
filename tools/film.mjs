@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 mkdirSync(".cache", { recursive: true });
 mkdirSync("release", { recursive: true });
 const temp = mkdtempSync(resolve(".cache/film-"));
+const academy = process.argv.includes("--academy");
 const app = await electron.launch({
   executablePath: resolve(process.argv[2]),
   args: [
@@ -49,76 +50,123 @@ try {
   await click("settings");
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
-  for (shot = 0; shot < 3; shot++) {
-    if (shot > 0) {
-      await page.click("#place");
-      await click("venue:" + (shot - 1));
-    }
-    await click("weather");
-    await click("weatherSet:" + (shot === 0 ? 2 : 0));
-    await page.click("#go");
-    await page.waitForSelector("#streetNow:not(:empty)");
-    if (shot > 0) {
-      await page.keyboard.press("c");
-      await page.keyboard.press("c");
-      await page.mouse.move(770, 485);
-      await page.mouse.down();
-      await page.mouse.move(812, 456, { steps: 10 });
-    }
-    await wait(850);
-    const street = await page.locator("#streetNow").innerText();
-    assert.match(
-      street,
-      shot === 0 ? /Hoya del Enamorado/ : /Matías Vega Guerra/,
-    );
-    const initial = frames.length;
-    recording = true;
-    await cdp.send("Page.startScreencast", {
-      format: "jpeg",
-      quality: 91,
-      maxWidth: 1600,
-      maxHeight: 900,
-      everyNthFrame: 2,
-    });
-    await page.keyboard.down("w");
-    await wait(shot === 0 ? 2850 : 2140);
-    await page.keyboard.up("w");
-    const speed = Number(await page.locator("#speed").innerText());
-    assert.ok(speed > 8);
-    if (shot === 0) {
-      await page.keyboard.press("c");
-      await page.keyboard.press("v");
-      await wait(2440);
-    } else {
-      for (let j = 1; j <= 38; j++) {
-        const s = (1 - Math.cos((Math.PI * j) / 38)) * 0.5;
-        await page.mouse.move(812 + (shot === 2 ? 140 : 115) * s, 456 - 31 * s);
-        await wait(32);
+  if (academy) {
+    await click("academy");
+    for (const [lesson, action, goal] of [
+      [15, "parkDemo", "Estacionamiento completado"],
+      [17, "hillDemo", "10 m completados"],
+    ]) {
+      await click("lesson:" + lesson);
+      await click(action);
+      await page.waitForSelector("#streetNow:not(:empty)");
+      assert.match(
+        await page.locator("#streetNow").innerText(),
+        /Hoya del Enamorado/,
+      );
+      const initial = frames.length;
+      recording = true;
+      await cdp.send("Page.startScreencast", {
+        format: "jpeg",
+        quality: 91,
+        maxWidth: 1600,
+        maxHeight: 900,
+        everyNthFrame: 2,
+      });
+      await page
+        .locator("#nav")
+        .filter({ hasText: goal })
+        .waitFor({ timeout: 26000 });
+      await wait(1750);
+      recording = false;
+      await cdp.send("Page.stopScreencast");
+      assert.ok(frames.length - initial > 40);
+      console.log(
+        action,
+        goal,
+        frames.length - initial,
+        frames.at(-1).time - frames[initial].time,
+      );
+      shot++;
+      await page.waitForSelector("dialog[open]");
+      if (lesson === 15) {
+        await page.keyboard.press("Escape");
+        await click("academy");
       }
     }
-    await page.keyboard.down("s");
-    await page.waitForFunction(
-      () => Number(document.querySelector("#speed").innerText) === 0,
-    );
-    await page.keyboard.up("s");
-    await wait(330);
-    recording = false;
-    await cdp.send("Page.stopScreencast");
-    if (shot > 0) await page.mouse.up();
-    assert.ok(frames.length - initial > 40);
-    console.log(
-      shot,
-      street,
-      speed,
-      frames.length - initial,
-      "fotogramas",
-      frames.at(-1).time - frames[initial].time,
-    );
-    await page.keyboard.press("Escape");
-    await page.click("#finish");
-    await page.waitForSelector("dialog[open]");
-    await click("close");
-  }
+  } else
+    for (shot = 0; shot < 3; shot++) {
+      if (shot > 0) {
+        await page.click("#place");
+        await click("venue:" + (shot - 1));
+      }
+      await click("weather");
+      await click("weatherSet:" + (shot === 0 ? 2 : 0));
+      await page.click("#go");
+      await page.waitForSelector("#streetNow:not(:empty)");
+      if (shot > 0) {
+        await page.keyboard.press("c");
+        await page.keyboard.press("c");
+        await page.mouse.move(770, 485);
+        await page.mouse.down();
+        await page.mouse.move(812, 456, { steps: 10 });
+      }
+      await wait(850);
+      const street = await page.locator("#streetNow").innerText();
+      assert.match(
+        street,
+        shot === 0 ? /Hoya del Enamorado/ : /Matías Vega Guerra/,
+      );
+      const initial = frames.length;
+      recording = true;
+      await cdp.send("Page.startScreencast", {
+        format: "jpeg",
+        quality: 91,
+        maxWidth: 1600,
+        maxHeight: 900,
+        everyNthFrame: 2,
+      });
+      await page.keyboard.down("w");
+      await wait(shot === 0 ? 2850 : 2140);
+      await page.keyboard.up("w");
+      const speed = Number(await page.locator("#speed").innerText());
+      assert.ok(speed > 8);
+      if (shot === 0) {
+        await page.keyboard.press("c");
+        await page.keyboard.press("v");
+        await wait(2440);
+      } else {
+        for (let j = 1; j <= 38; j++) {
+          const s = (1 - Math.cos((Math.PI * j) / 38)) * 0.5;
+          await page.mouse.move(
+            812 + (shot === 2 ? 140 : 115) * s,
+            456 - 31 * s,
+          );
+          await wait(32);
+        }
+      }
+      await page.keyboard.down("s");
+      await page.waitForFunction(
+        () => Number(document.querySelector("#speed").innerText) === 0,
+      );
+      await page.keyboard.up("s");
+      await wait(330);
+      recording = false;
+      await cdp.send("Page.stopScreencast");
+      if (shot > 0) await page.mouse.up();
+      assert.ok(frames.length - initial > 40);
+      console.log(
+        shot,
+        street,
+        speed,
+        frames.length - initial,
+        "fotogramas",
+        frames.at(-1).time - frames[initial].time,
+      );
+      await page.keyboard.press("Escape");
+      await page.click("#finish");
+      await page.waitForSelector("dialog[open]");
+      await click("close");
+    }
   assert.deepEqual(issues, []);
 } finally {
   await app.close();
@@ -134,7 +182,10 @@ const list = frames.map(({ file, time, shot }, i) => {
 });
 const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
-const target = resolve(process.argv[3] || "release/Siete-Palmas.mp4");
+const target = resolve(
+  process.argv.slice(3).find((a) => a !== "--academy") ||
+    (academy ? "release/Academia-Hoya.mp4" : "release/Siete-Palmas.mp4"),
+);
 execFileSync("ffmpeg", [
   "-nostdin",
   "-n",

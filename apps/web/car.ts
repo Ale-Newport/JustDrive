@@ -95,12 +95,17 @@ export function vehicleMesh(index: number, lite = false) {
     red = mat("#b5000b");
   glass.envMapIntensity = 0.9;
   glass.name = "glazing";
+  paint.name = "paint";
   paint.envMapIntensity = 0.69;
   red.name = "brake";
   white.name = "head";
   red.emissive.setHex(0x710105);
   const axles: T.Group[] = [];
   white.emissive.setHex(0x9ca5c5);
+  const reversing = mat("#9aadb8");
+  reversing.name = "reverse";
+  reversing.emissive.setHex(0xe4f4ff);
+  reversing.emissiveIntensity = 0;
   const add = (
     m: T.Material,
     x: number,
@@ -446,6 +451,7 @@ export function vehicleMesh(index: number, lite = false) {
     bar(white, 0.7, 0.664, -2.104, 0.391, 0.052, 0.033, 0, -0.31, 0.061);
     bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, -0.24, 0, 0.03);
     bar(red, 0.59, 0.795, 2.113, 0.49, 0.105, 0.073, 0, 0.176, 0.024);
+    bar(reversing, 0.443, 0.782, 2.181, 0.148, 0.038, 0.017, 0, 0.176);
     bar(red, 0.836, 0.798, 1.897, 0.067, 0.095, 0.367, 0, -0.276);
     bar(black, 0.929, 0.987, -0.774, 0.266, 0.052, 0.076);
     bar(paint, 1.033, 1.017, -0.764, 0.206, 0.103, 0.188, 0, 0, 0, 0.047);
@@ -600,6 +606,8 @@ export function animateCar(
       if (m.name === "brake")
         m.emissiveIntensity = brake ? 7 : lights ? 1.32 : 0.28;
       if (m.name === "head") m.emissiveIntensity = lights ? 3 : 0.28;
+      if (m.name === "reverse")
+        m.emissiveIntensity = c?.gear === -1 && c.on ? 3.6 : 0;
       if (m.name === "left" || m.name === "right")
         m.emissiveIntensity =
           turn === 2 || turn === (m.name === "left" ? -1 : 1) ? 4 : 0;

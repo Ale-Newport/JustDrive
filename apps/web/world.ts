@@ -1,9 +1,11 @@
 import { Skyline, buildingHeight } from "./skyline.ts";
+import { eastWalk, frontage, hoyaBlock, roofDetails } from "./hoya.ts";
 import { buildVenues, venueId } from "./venues.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
 import { lateralSpace } from "../../core/formation.ts";
+import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
 import { strFromU8 } from "fflate";
 import {
@@ -140,15 +142,50 @@ export class Batch {
           `#include <color_fragment>
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
      float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
+     vec2 localXZ=gcPosition.xz-vec2(45831.3,11304.9);
+     vec2 street=vec2(dot(localXZ,vec2(.98167,.19061)),dot(localXZ,vec2(-.19061,.98167)));
      if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
        float base=gcNoise(surface*.33)*.41+gcNoise(surface*2.7)*.34+grain*.25;
        diffuseColor.rgb*=.72+.57*base;
        diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
        if(vColor.r<.05) diffuseColor.rgb+=vec3(.017,.026,.037)*(.6+.4*base);
+       if(street.y>0. && street.y<213. && abs(street.x)<5.34){
+         float q=abs(street.x);
+         float wheel=abs(abs(q-1.56)-.78+(gcNoise(street.yx*.13)-.5)*.11);
+         float scuff=1.-smoothstep(.085,.42,wheel);
+         float shoulder=smoothstep(3.,3.55,q);
+         float gutter=smoothstep(4.76,5.25,q);
+         float wear=gcNoise(street*vec2(3.2,.23));
+         diffuseColor.rgb*=1.02-scuff*(.085+.15*wear)-gutter*.33;
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.067,.058,.048),shoulder*(.18+.28*wear));
+         vec2 repairs=abs(fract((street+vec2(.34,1.3))*vec2(.39,.101))-.5);
+         float cut=1.-smoothstep(.006,.026+fwidth(repairs.x),abs(max(repairs.x,repairs.y)-.41));
+         diffuseColor.rgb*=1.-cut*.22*step(.79,hash2(floor((street+vec2(.34,1.3))*vec2(.39,.101))));
+       }
+     }
+     if(distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
+        float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
+        diffuseColor.rgb*=.92-.61*wear;
+     }
+     if(distance(vColor.rgb,vec3(.138,.1,.06))<.007 || distance(vColor.rgb,vec3(.1,.061,.038))<.011){
+       vec2 bark=vec2(dot(localXZ,vec2(.81,.52))+gcNoise(surface*.43)*.13,gcPosition.y);
+       float ridges=gcNoise(bark*vec2(46.,2.3));
+       diffuseColor.rgb*=.52+.64*ridges+.37*gcNoise(bark*vec2(19.,.72));
+     }
+     if(distance(vColor.rgb,vec3(.799,.624,.413))<.007){
+       float wash=gcNoise(vec2(dot(localXZ,vec2(.72,.87))*2.3,gcPosition.y*.36));
+       diffuseColor.rgb*=.88+.12*wash+.105*gcNoise(surface*.4);
+     }
+     if(distance(vColor.rgb,vec3(.034,.067,.08))<.007){
+       float sky=clamp(normalize(vViewPosition).y*-.93+.18,0.,1.);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.418,.51),sky*(.52+.19*grain));
      }
      if(distance(vColor.rgb,vec3(.402,.386,.347))<.014){
-       vec2 grid=abs(fract(gcPosition.xz*2.5)-.5);
-       diffuseColor.rgb*=.74+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
+       bool onHoya=abs(street.x)<11. && street.y> -31. && street.y<270.;
+       vec2 paving=(onHoya ? street : gcPosition.xz)*2.5;
+       vec2 grid=abs(fract(paving)-.5);
+       diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
+       diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
      }
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
      if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
@@ -260,13 +297,13 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
       0xd5c4aa,
     ],
-    hoya =
-      raw[1] > 458100 && raw[1] < 458350 && raw[2] >= 113530 && raw[2] < 114470,
+    hoya = hoyaBlock(raw),
     wall = hoya ? 0xe7cfac : walls[seed % walls.length];
   const exterior = T.ShapeUtils.isClockWise(corners) ? -1 : 1;
   const roof = corners.map((p) => [p.x, top, p.y] as V);
   for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
     b.tri(roof[a], roof[d], roof[c], hoya ? 0x99544b : 0xcebead);
+  if (hoya && near) roofDetails(b, raw, top);
   for (let j = 0; j < corners.length; j++) {
     const a = corners[j],
       d = corners[(j + 1) % corners.length],
@@ -294,7 +331,18 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       panel(0, w, ground, top - h + 1, 0.04 * sign, 0x92867c);
     }
     const count = Math.min(22, Math.floor(w / 2.8));
-    if (w > 3.1) {
+    const entrance = hoya ? w > 9 : w > 3.1;
+    if (hoya) {
+      frontage(
+        b,
+        f,
+        w,
+        exterior,
+        top,
+        net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5) - 0.12,
+        entrance,
+      );
+    } else if (entrance) {
       for (const sign of [exterior]) {
         const mid = w * 0.5,
           base = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5) - 0.38;
@@ -328,7 +376,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
       for (let y = top - 2.63; y > top - h - 0.1; y -= 3.15) {
-        if (w > 3.1 && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
+        if (entrance && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
           continue;
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         for (const sign of [exterior]) {
@@ -336,6 +384,29 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
           panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
           panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
           panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
+          if (hoya) {
+            const drop = Math.floor(rand() ** 2 * 14);
+            for (let k = 0; k < drop; k++) {
+              const sill = y + 1.57 - k * 0.097;
+              panel(
+                x - 0.65,
+                x + 0.65,
+                sill - 0.089,
+                sill,
+                sign * 0.134,
+                0xe1d7bc,
+              );
+            }
+            for (const side of [-0.78, 0.78]) {
+              b.quad(
+                f(x + side, y - 0.11),
+                f(x + side, y + 1.69),
+                f(x + side, y + 1.69, sign * 0.16),
+                f(x + side, y - 0.11, sign * 0.16),
+                0xb9a893,
+              );
+            }
+          }
           if (hoya || ((i + seed) % 4 === 1 && w > 7)) {
             const depth = hoya ? 0.69 : 0.47;
             b.quad(
@@ -346,6 +417,31 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
               0xd6c6b1,
             );
             panel(x - 0.97, x + 0.97, y - 0.19, y, sign * depth, 0xc0ad98);
+            if (hoya) {
+              for (const side of [-0.97, 0.97]) {
+                const u = x + side;
+                b.quad(
+                  f(u, y - 0.19),
+                  f(u, y),
+                  f(u, y, sign * depth),
+                  f(u, y - 0.19, sign * depth),
+                  0xd3c0a9,
+                );
+                b.beam(
+                  f(u, y + 0.86, sign * depth),
+                  f(u, y + 0.86),
+                  0.026,
+                  0x514b44,
+                );
+                for (const d of [0.07, 0.32, 0.56])
+                  b.beam(
+                    f(u, y, sign * d),
+                    f(u, y + 0.86, sign * d),
+                    0.016,
+                    0x544d46,
+                  );
+              }
+            }
             panel(
               x - 0.97,
               x + 0.97,
@@ -434,7 +530,8 @@ export class World {
   signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]>();
   people: T.Group[] = [];
   active: Pose[] = [];
-  parked: (Pose & { index: number })[] = [];
+  bay?: Bay;
+  parked: Parked[];
   footprints = new Map<string, Footprint[]>();
   blocked(p: Pose, w: number, l: number) {
     const c = Math.cos(p.yaw),
@@ -463,22 +560,28 @@ export class World {
     this.quality = q;
     this.wet = wet;
     if (wet && q > 0) this.reflection = new WetReflection(q);
-    // Simulated occupancy, independent of the dates of the aerial images.
-    const rngPark = rng(317);
-    for (const i of net.near(45820, 11360, 220)) {
-      if (net.way(i)[0] !== 32196776 || net.len(i) < 180) continue;
-      for (let d = 14; d < net.len(i) - 12; d += 6.5) {
-        if (rngPark() < 0.38) continue;
-        const p = net.point(i, d / net.len(i)),
-          lateral = width(net.way(i)) * 0.5 + 1.12;
-        this.parked.push({
-          x: p.x + Math.sin(p.yaw) * lateral,
-          z: p.z - Math.cos(p.yaw) * lateral,
-          yaw: p.yaw + Math.PI,
-          index: [2, 4, 5, 8, 1, 7, 10][Math.floor(rngPark() * 7)],
-        });
+    this.bay = hoyaBay(net);
+    this.parked = this.bay?.parked ?? [];
+  }
+  markBay(bay: Bay) {
+    const b = new Batch();
+    const point = (along: number, right: number): V => {
+      const { x, z } = offset(bay.center, along, right);
+      return [x, this.height(x, z) + 0.051, z];
+    };
+    for (const i of [-1, 1])
+      for (const j of [-1, 1]) {
+        const x = i * bay.length * 0.5,
+          z = j * bay.width * 0.5;
+        const stripe = (u: number, v: number) =>
+          b.quad(point(x, z), point(u, z), point(u, v), point(x, v), 0x6fffcc);
+        stripe(x - i * 0.88, z - j * 0.095);
+        stripe(x - i * 0.095, z - j * 0.54);
       }
-    }
+    const marker = b.mesh();
+    marker.name = "Referencia de estacionamiento de Academia";
+    marker.material.emissive.setHex(0x238461);
+    this.root.add(marker);
   }
   height = (x: number, z: number) => this.net.height(x, z);
   skyline?: Skyline;
@@ -741,7 +844,26 @@ export class World {
           }
           if (!urban && r[3] < 5)
             panel(d, end, q - 0.24 * sign, q - 0.11 * sign, 0.03, 0xeee9d9);
-          if (urban && d >= 3 && end < l - 3) {
+          const east = hoya && sign < 0 && a.z >= 11273 && a.z < 11570;
+          if (east) {
+            const cutStart =
+              Math.abs(a.z - 11299.4) < 0.2 || Math.abs(a.z - 11514) < 0.2;
+            const cutEnd =
+              Math.abs(a.z + sin * l - 11299.4) < 0.2 ||
+              Math.abs(a.z + sin * l - 11514) < 0.2;
+            const from = cutStart ? Math.max(d, 2.4) : d;
+            const to = cutEnd ? Math.min(end, l - 2.4) : end;
+            if (to > from + 0.01)
+              eastWalk(
+                b,
+                f,
+                from,
+                to,
+                q,
+                cutStart && from === 2.4,
+                cutEnd && to === l - 2.4,
+              );
+          } else if (urban && d >= 3 && end < l - 3) {
             const outer = q + sign * (hoya ? 4.85 : 2.1);
             panel(d, end, q, outer, 0.122, stone);
             panel(d, end, q, q + sign * 0.22, 0.144, 0xd4cfc5);

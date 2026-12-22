@@ -1,4 +1,5 @@
 import { Lighting } from "./lighting.ts";
+import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
 import { Horizon } from "./horizon.ts";
@@ -9,7 +10,13 @@ import * as T from "three";
 import { animateCar, box, dispose, studio, vehicleMesh } from "./car.ts";
 import { World } from "./world.ts";
 import { type Vehicle, type Input, cars } from "../../core/vehicle.ts";
-import { Network, type Pose, clamp } from "../../core/network.ts";
+import {
+  Network,
+  type Pose,
+  clamp,
+  angle,
+  distance,
+} from "../../core/network.ts";
 import { type Settings, $ } from "./state.ts";
 export const cameras = [
   "Exterior",
@@ -32,8 +39,10 @@ export class View {
   actors: T.Group[] = [];
   s: Settings;
   light = new T.DirectionalLight();
+  parkingCamera = false;
   horizon?: Horizon;
   lighting?: Lighting;
+  reflections?: StreetReflections;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   lamp = new T.SpotLight(0xfff1bc, 125, 65, 0.58, 0.58, 1.22);
   cabin = new T.Group();
@@ -98,7 +107,6 @@ export class View {
     this.world = new World(net, s.quality, s.weather === 2);
     this.root.add(this.world.root);
     this.scene.environment = studio();
-    this.scene.environmentIntensity = 0.32;
     const date = new Date(),
       day = (+date - Date.UTC(date.getUTCFullYear(), 0, 1)) / 86400000;
     const dec = 0.409 * Math.sin((2 * Math.PI * (day - 81)) / 365),
@@ -109,6 +117,7 @@ export class View {
       Math.cos(lat) * Math.cos(dec) * Math.cos(hr);
     const dayLight = clamp(sunY * 3 + 0.18, 0.015, 1),
       evening = clamp(1 - Math.abs(sunY) * 4, 0, 1);
+    this.scene.environmentIntensity = 0.035 + 0.285 * dayLight;
     const top = new T.Color(
       [0x318ad2, 0x7291ae, 0x606f86, 0xaab3b8, 0xbca775][s.weather],
     ).multiplyScalar(dayLight);
@@ -163,9 +172,11 @@ export class View {
     }
     const sun = this.light;
     sun.position.set(
-      -Math.sin(hr) * 47,
+      -Math.sin(hr) * Math.cos(dec) * 55,
       Math.max(8, sunY * 55),
-      30 * Math.cos(hr),
+      (Math.sin(lat) * Math.cos(dec) * Math.cos(hr) -
+        Math.cos(lat) * Math.sin(dec)) *
+        55,
     );
     sun.color.setHex(0xffedd3);
     sun.intensity = dayLight * (s.weather === 0 ? 1.84 : 0.72);
@@ -189,6 +200,10 @@ export class View {
       this.lamp.target,
     );
     this.model = vehicleMesh(s.car);
+    if (s.quality > 0) {
+      this.reflections = new StreetReflections(s.quality);
+      this.reflections.apply(this.model);
+    }
     this.root.add(this.model);
     const dark = new T.MeshStandardMaterial({
         color: 0x151d27,
@@ -717,6 +732,7 @@ export class View {
     actors.forEach((p, i) => {
       if (!this.actors[i]) {
         const g = vehicleMesh(trafficModel(i), true);
+        this.reflections?.apply(g);
         g.add(this.shade.clone());
         this.actors.push(g);
         root.add(g);
@@ -739,6 +755,7 @@ export class View {
       }
       if (!g) {
         g = vehicleMesh(p.index, true);
+        this.reflections?.apply(g);
         g.add(this.shade.clone());
         this.parked.set(i, g);
         root.add(g);
@@ -748,12 +765,19 @@ export class View {
     });
     world.animate(t, car);
     const inside = mode === 1 || mode === 4;
+    // Keep the outside camera on the road while the tail swings towards
+    // the trees. The driver can still orbit or use the mirrors in the cabin.
+    const bay = world.bay;
+    const parking =
+      mode === 0 && this.parkingCamera && bay
+        ? clamp((13 - distance(bay.center, car)) / 4, 0, 1)
+        : 0;
     model.visible = mode === 0 || mode === 7 || mode === 5;
     const lateral =
       mode === 1 ? -0.345 : mode === 4 ? 0.36 : mode === 5 ? 1.12 : 0;
     const offset =
       mode === 0
-        ? -6.65
+        ? -6.65 - parking * 1.35
         : mode === 2
           ? 1.36
           : mode === 3
@@ -772,7 +796,7 @@ export class View {
     }
     const y =
       mode === 0
-        ? 3.14
+        ? 3.14 + parking * 2.15
         : inside
           ? cars[s.car].height * 0.834 + s.seat / 100
           : mode === 2
@@ -782,7 +806,11 @@ export class View {
               : mode === 5
                 ? 0.55
                 : 0.68;
-    const rot = yaw + this.look + (mode === 6 ? Math.PI : 0);
+    const rot =
+      yaw +
+      this.look +
+      (mode === 6 ? Math.PI : 0) +
+      (bay ? parking * angle(bay.center.yaw + 0.235 - yaw) : 0);
     const heading = model.visible && mode !== 5 ? rot : yaw;
     const cx = offset * Math.cos(heading) - lateral * dz,
       cz = offset * Math.sin(heading) + lateral * dx;
@@ -800,7 +828,13 @@ export class View {
         (mode === 6 ? -grade : grade) +
         this.tilt -
         (inside ? car.pitch * 0.7 : 0) -
-        (mode === 0 ? 0.285 : mode === 7 ? 0.86 : inside ? 0.055 : 0.035),
+        (mode === 0
+          ? 0.285 + 0.31 * parking
+          : mode === 7
+            ? 0.86
+            : inside
+              ? 0.055
+              : 0.035),
       cz + Math.sin(rot),
     );
     if (inside) cam.rotateZ(0.78 * (Math.atan(bank) + car.roll));
@@ -825,6 +859,15 @@ export class View {
       if (this.wiping) uniforms.lastPass.value = t;
     }
     this.cabin.visible = false;
+    this.reflections?.render(
+      renderer,
+      this.scene,
+      root,
+      model,
+      t,
+      car.v,
+      tunnel,
+    );
     world.reflection?.render(renderer, this.scene, root, cam, t, dx, dz, grade);
     if (inside) {
       this.rear.position.set(-dx * 1.93, 1.18, -dz * 1.93);
@@ -898,6 +941,7 @@ export class View {
     this.root.remove(this.world.root);
     this.world.destroy();
     this.lighting?.dispose();
+    this.reflections?.dispose();
     dispose(this.scene);
     this.scene.environment?.dispose();
     this.mirror.dispose();

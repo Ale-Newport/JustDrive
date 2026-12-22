@@ -12,7 +12,7 @@ type Axis = {
 // Dimensions of the modelled section, in metres. Only the centreline is surveyed
 // via the source data. The verge and parking widths are visual estimates.
 export function lateralSpace(way: Way, length: number) {
-  return way[0] === 32196776 && length > 25 ? 2.21 : 0;
+  return way[0] === 32196776 && length > 0 ? 2.21 : 0;
 }
 const size = 20;
 

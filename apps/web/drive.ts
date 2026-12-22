@@ -44,6 +44,15 @@ import {
 } from "./state.ts";
 import { View, cameras } from "./view.ts";
 import { Engine } from "./sound.ts";
+import {
+  constrainCurb,
+  demonstrateParking,
+  local,
+  parkingAttempt,
+  practiceParking,
+} from "../../core/parking.ts";
+import { demonstrateHill } from "../../core/academy.ts";
+import { parkingPlan, parkingPrompt } from "./parking.ts";
 
 function navigation(net: Network, route: number[], index: number, t: number) {
   let remaining = net.len(route[index]) * (1 - t);
@@ -83,6 +92,7 @@ export async function drive(
   type = "",
 ) {
   const sim = $("sim"),
+    demo = type === "parkDemo" || type === "hillDemo",
     review = !!incident && type !== "retry";
   sim.hidden = false;
   sim.innerHTML =
@@ -98,7 +108,11 @@ export async function drive(
       )
       .join("") +
     '</div><p>N · Punto muerto　 P · Aparcar　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
-    (review ? "Volver al informe" : "Finalizar y ver informe") +
+    (demo
+      ? "Volver a la lección"
+      : review
+        ? "Volver al informe"
+        : "Finalizar y ver informe") +
     "</button></div></section>";
   const engine = new Engine(s.sound, s.car);
   let c = incident
@@ -169,12 +183,42 @@ export async function drive(
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold = false,
     furthest = 0;
+  const bay = view.world.bay;
+  if (
+    bay &&
+    s.mode === 2 &&
+    s.lesson === 15 &&
+    !review &&
+    start.edge === bay.edge &&
+    Math.abs(start.t - bay.t) < 0.001
+  ) {
+    report.parking = parkingAttempt(c, bay);
+    hold = true;
+    view.world.markBay(bay);
+    view.parkingCamera = true;
+  }
+  let demonstrationStep = "";
   if (s.mode === 2 && s.lesson === 17 && !review) {
     const slope = net.contactPlane(c, start.edge, spec).grade;
     if (slope >= 0.04) {
       report.hill = { grade: slope, progress: 0, rollback: 0, done: false };
       hold = true;
     }
+  }
+  if (demo || review) $("touch").hidden = true;
+  else if (report.hill || report.parking || (s.mode === 2 && s.lesson === 16)) {
+    const pad = document.createElement("div");
+    pad.id = "manoeuvre";
+    const manual = !spec.auto && !s.assist;
+    pad.innerHTML =
+      (manual ? '<button data-touch="clutch">Embrague</button>' : "") +
+      '<button data-touch="up">' +
+      (manual ? "＋" : "D") +
+      "</button>" +
+      '<button data-touch="reverse">R</button>' +
+      '<button data-touch="hand">F. mano</button>' +
+      '<button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button>';
+    $("touch").append(pad);
   }
   if (s.mode === 4) {
     $("keys").style.display = "block";
@@ -296,7 +340,10 @@ export async function drive(
   function button(code: string) {
     const k = s.keys;
     if (code === k.camera) cycle();
-    if (review) return;
+    if (review || demo) return;
+    // A tap may start and finish between two animation frames. Release the
+    // initial latch on the event, then keep braking only while held.
+    if (code === k.hand) hold = false;
     if (code === k.start) {
       if (!c.on && (spec.auto || !c.gear || u.clutch > 0.7)) {
         c.on = true;
@@ -398,6 +445,7 @@ export async function drive(
     el.onpointerdown = (e) => {
       el.setPointerCapture(e.pointerId);
       keys.add(code);
+      if (el.parentElement?.id === "manoeuvre") button(code);
     };
     el.onpointercancel =
       el.onlostpointercapture =
@@ -405,6 +453,10 @@ export async function drive(
         () => keys.delete(code);
   });
   function minimap() {
+    const showPlan = !!(bay && report.parking && distance(c, bay.center) < 10);
+    ctx.canvas.classList.toggle("parking", showPlan);
+    if (showPlan)
+      return parkingPlan(ctx, bay!, c, traffic.agents, report.parking!);
     const scale = 1.36;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#192b32";
@@ -459,13 +511,24 @@ export async function drive(
     if (closest.edge) edge = closest.edge;
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
-    const outside = closest.d > width(r) / 2 + 0.8;
+    let shoulder = 0;
+    if (bay && Math.abs(edge) === Math.abs(bay.edge)) {
+      const { along, right } = local(c, bay.center);
+      if (
+        right >= -bay.width / 2 &&
+        along >= bay.curbStart &&
+        along <= bay.curbEnd
+      )
+        shoulder = bay.width;
+    }
+    const paved = width(r) / 2 + shoulder;
+    const outside = closest.d > paved + 0.8;
     if (outside && !rough) log("off");
     rough = outside;
-    if (closest.d > width(r) / 2 + 2.2) {
+    if (closest.d > paved + 2.2) {
       const point = net.point(edge, closest.t);
       const d = distance(point, c),
-        k = (width(r) / 2 + 2.1) / d;
+        k = (paved + 2.1) / d;
       if (d > 0) {
         c.x = point.x + (c.x - point.x) * k;
         c.z = point.z + (c.z - point.z) * k;
@@ -536,9 +599,7 @@ export async function drive(
       : (Math.sign(v) * (Math.abs(v) - s.dead)) / (1 - s.dead);
   let lastButtons: number[] = [],
     lastH: number | undefined;
-  function physics() {
-    t += step;
-    ticks++;
+  function readInputs() {
     const pads = Array.from(navigator.getGamepads?.() || []).filter(
         (p): p is Gamepad => !!p,
       ),
@@ -612,6 +673,16 @@ export async function drive(
     )
       change(h);
     lastH = h;
+  }
+  function physics() {
+    t += step;
+    ticks++;
+    if (type === "hillDemo") {
+      demonstrationStep = demonstrateHill(c, u, t, report.hill?.progress || 0);
+    } else if (demo) {
+      turn = report.parking?.done ? 0 : 1;
+      demonstrationStep = demonstrateParking(c, u, t);
+    } else readInputs();
     if (!previousBrake && u.brake > 0.1) report.brakes++;
     if (!previousGas && u.gas > 0.1) report.accels++;
     previousBrake = u.brake > 0.1;
@@ -625,6 +696,12 @@ export async function drive(
     const on = c.on,
       gear = c.gear;
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
+    const curb =
+      bay && Math.abs(edge) === Math.abs(bay.edge)
+        ? constrainCurb(c, bay)
+        : undefined;
+    if (curb !== undefined && curb > 0.15 && !report.parking)
+      log("off", "Contacto con bordillo simulado");
     let contact = false;
     for (const parked of view.world.parked) {
       const hit = vehicleContact(c, parked, cars[parked.index]);
@@ -667,7 +744,18 @@ export async function drive(
         log("off", "Límite de edificio cartografiado");
       } else safe = { x: c.x, z: c.z, yaw: c.yaw };
     }
+    const parking = report.parking;
+    if (parking && bay && !parking.done) {
+      practiceParking(parking, c, bay, u.hand, contact || curb !== undefined);
+      if (parking.done || ticks % 12 === 1) {
+        $("nav").textContent =
+          demo && !parking.done
+            ? demonstrationStep
+            : parkingPrompt(parking, c, hold);
+      }
+    }
     const hill = report.hill;
+    if (demo && (t > (hill ? 11 : 16) || (!parking && !hill))) finish();
     if (hill && !hill.done) {
       hill.progress =
         (c.x - hillStart.x) * Math.cos(hillStart.yaw) +
@@ -688,7 +776,10 @@ export async function drive(
                   ? "Freno de mano accionado"
                   : Math.max(0, hill.progress).toFixed(1) + " / 10 m";
         $("nav").textContent =
-          prompt + " · Retroceso " + Math.round(hill.rollback * 100) + " cm";
+          (demo && !hill.done ? demonstrationStep : prompt) +
+          " · Retroceso " +
+          Math.round(hill.rollback * 100) +
+          " cm";
       }
     }
     if (c.gear !== gear) report.shifts++;
@@ -765,7 +856,7 @@ export async function drive(
     const r = net.way(edge);
     $("streetNow").textContent = nameOf(r);
     $("modeNow").textContent =
-      (review ? "Repetición" : modes[s.mode]) +
+      (demo ? "Demostración" : review ? "Repetición" : modes[s.mode]) +
       " · " +
       clock(t) +
       " · " +
@@ -808,8 +899,11 @@ export async function drive(
     ]
       .filter(Boolean)
       .join(" · ");
-    $("keys").hidden = review || (s.mode !== 4 && (t > 8 || view.mode === 1));
-    if (s.mode === 4)
+    $("keys").hidden =
+      review ||
+      (!demo &&
+        (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1))));
+    if (s.mode === 4 || demo)
       $("keys").textContent =
         "Gas " +
         Math.round(u.gas * 100) +
@@ -818,7 +912,8 @@ export async function drive(
         "% · Embrague " +
         Math.round(u.clutch * 100) +
         "% · Giro " +
-        Math.round(u.steer * 100) +
+        (u.steer > 0 ? "→ " : u.steer < 0 ? "← " : "") +
+        Math.round(Math.abs(u.steer) * 100) +
         "%";
     if (t - lastWarning > 4) $("warning").textContent = "";
     if (aux && !aux.closed)
@@ -841,7 +936,7 @@ export async function drive(
     report.time = t;
     report.distance = c.dist - initialDistance;
     report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
-    return review ? undefined : report;
+    return review || demo ? undefined : report;
   } finally {
     done = true;
     cancelAnimationFrame(frame);

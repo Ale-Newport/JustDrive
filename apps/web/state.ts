@@ -1,4 +1,5 @@
 import type { Participant } from "../../core/traffic.ts";
+import type { ParkingAttempt } from "../../core/parking.ts";
 import type { Input } from "../../core/vehicle.ts";
 import type { Bindings } from "../../core/hardware.ts";
 import { type Vehicle } from "../../core/vehicle.ts";
@@ -134,6 +135,7 @@ export type Incident = {
   frames: Frame[];
 };
 export type Report = {
+  parking?: ParkingAttempt;
   hill?: { grade: number; progress: number; rollback: number; done: boolean };
   time: number;
   id: number;

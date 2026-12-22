@@ -4,7 +4,7 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
-**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, la Ciudad Deportiva y el renderizado. [Ver capturas y mediciones de la última compilación](docs/pruebas.md#reconstrucción-urbana-iluminación-y-tren-de-rodaje). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, la Ciudad Deportiva y el renderizado. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 ![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/ortofoto.jpg)
 
@@ -18,7 +18,9 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-También puedes practicar la [salida en pendiente con freno de mano](docs/uso.md#salida-en-pendiente-en-la-web). El informe mide el retroceso durante los primeros 10 m. Esta mejora y la revisión de contactos entre vehículos son posteriores a los paquetes 0.3.0.
+En **Academia**, elige [Estacionamiento](docs/uso.md#estacionamiento-en-línea) para practicar en Hoya del Enamorado o [Salida en pendiente](docs/uso.md#salida-en-pendiente-en-la-web) para medir el retroceso durante los primeros 10 m. Las dos lecciones ofrecen una demostración en 3D con los mandos visibles. El aparcamiento y la ocupación son simulados.
+
+![Demostración de estacionamiento en Hoya del Enamorado](docs/media/hoya-estacionamiento.jpg)
 
 La grabación y estas capturas proceden de la aplicación en ejecución. La prueba automatizada desabrocha el cinturón virtual a propósito para comprobar la detección de una incidencia, la repetición y el historial.
 

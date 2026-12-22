@@ -221,3 +221,56 @@
     visibility: hidden;
   }
 }
+
+#sim #mini.parking {
+  visibility: visible;
+  width: min(25vw, 260px);
+  height: min(25vw, 260px);
+  border-radius: 17px;
+  border: 1px solid #ffffff47;
+}
+@media (max-width: 760px) {
+  #sim #mini.parking {
+    width: min(39vw, 164px);
+    height: min(39vw, 164px);
+  }
+}
+#touch[hidden] {
+  display: none;
+}
+#manoeuvre {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 6px;
+  width: 100%;
+  justify-content: center;
+}
+#manoeuvre button {
+  padding: 12px;
+  margin: 0;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  #sim:has(#manoeuvre) #mini,
+  #sim:has(#manoeuvre) #meter {
+    bottom: 126px;
+  }
+  #sim:has(#manoeuvre) #status {
+    bottom: 203px;
+  }
+}
+@media (max-height: 520px) {
+  #sim:has(#manoeuvre) #mini {
+    width: 27vh;
+    height: 27vh;
+  }
+  #sim:has(#manoeuvre) #meter {
+    gap: 6px;
+    padding: 4px;
+  }
+  #sim:has(#manoeuvre) #rpm,
+  #sim:has(#manoeuvre) #limit {
+    display: none;
+  }
+}

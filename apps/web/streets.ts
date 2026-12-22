@@ -1,6 +1,7 @@
 import * as T from "three";
 import { rng, type Network } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
+import { treeWell } from "./hoya.ts";
 
 // Branch cards are generated once per scene. Every crown combines several
 // intersecting, independently tilted clusters in world space.
@@ -86,15 +87,24 @@ export function streets(
         continue;
       }
       const park = hoya && k < 0;
+      if (
+        hoya &&
+        Math.abs(k) > 5.78 &&
+        Math.abs(k) < 8 &&
+        z > 11311 &&
+        z < 11510 &&
+        quality > 0
+      )
+        treeWell(b, net, x, z, park);
       const radius = park
-        ? 3.9 + rand() * 1.25
+        ? 4.12 + rand() * 1.13
         : hoya
-          ? 1.95 + rand() * 0.83
+          ? 3.29 + rand() * 0.86
           : 1.55 + rand() * 2.2;
-      const h = radius * 0.89 + 2.6 + rand() * 1.5;
+      const h = radius * 0.89 + (hoya ? 4.05 : 2.6) + rand() * 1.5;
       const base: V = [x, y - 0.65, z],
         fork: V = [x + 0.14, y + h * 0.47, z - 0.1];
-      const w = park ? 0.285 : 0.125 + rand() * 0.076;
+      const w = park ? 0.265 : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       for (let j = 0; j < 6; j++) {
         const trunk = (i: number, pt: V, a: number): V => [
           pt[0] + Math.cos((i * Math.PI) / 3) * a,
@@ -109,15 +119,15 @@ export function streets(
           j % 2 ? 0x685945 : 0x594637,
         );
       }
-      const count = quality === 0 ? 4 : park ? 13 : 8;
+      const count = quality === 0 ? 4 : hoya ? 15 : 8;
       const tint = new T.Color()
         .setHSL(
-          0.19 + rand() * 0.08,
+          (hoya ? 0.214 : 0.19) + rand() * 0.08,
           0.25 + rand() * 0.17,
           0.46 + rand() * 0.19,
           T.SRGBColorSpace,
         )
-        .multiplyScalar(1.69);
+        .multiplyScalar(hoya ? 1.32 : 1.69);
       for (let j = 0; j < count; j++) {
         const a = j * 2.399 + (id % 7),
           spread = radius * (j < 3 ? 0.2 : 0.48 + rand() * 0.2);
@@ -126,7 +136,17 @@ export function streets(
           y + h + (j < 3 ? 0.45 : rand() * 0.73 - 0.52) * radius,
           z + Math.sin(a) * spread,
         ];
-        if (j >= 3 && j < 7) props.beam(fork, top, w * 0.4, 0x584431);
+        if (j >= 3 && j < (hoya ? 10 : 7)) {
+          if (hoya) {
+            const mid: V = [
+              (top[0] + fork[0]) / 2,
+              y + h * 0.68,
+              (top[2] + fork[2]) / 2,
+            ];
+            props.beam(fork, mid, w * 0.49, 0x584431);
+            props.beam(mid, top, w * 0.28, 0x584431);
+          } else props.beam(fork, top, w * 0.4, 0x584431);
+        }
         m.position.set(...top);
         m.rotation.set((rand() - 0.5) * 1.62, a + 0.4, rand() * 3, "YXZ");
         m.scale.set(1.83 * radius, 1.9 * radius, 1);

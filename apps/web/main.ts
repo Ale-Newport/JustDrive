@@ -1,5 +1,6 @@
 import { venues, approach } from "../../core/venues.ts";
 import { nearbySite, requiresSite } from "../../core/academy.ts";
+import { hoyaBay } from "../../core/parking.ts";
 import { calibrate } from "./calibrate.ts";
 import "./style.css";
 import {
@@ -352,8 +353,9 @@ const lessons = [
     "Practica una ruta guiada y revisa el informe al terminar.",
   ],
 ];
-async function setLesson(i: number) {
+async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
+  const bay = i === 15 && !local ? hoyaBay(net) : undefined;
   if (i === 17) {
     show(
       lessons[i][0],
@@ -374,7 +376,7 @@ async function setLesson(i: number) {
     }
     if (!dlg.open || !loading?.isConnected) return;
   }
-  const site = nearbySite(net, origin, i);
+  const site = bay ? { edge: bay.edge, t: bay.t } : nearbySite(net, origin, i);
   if (requiresSite(i) && !site) {
     show(
       lessons[i][0],
@@ -385,6 +387,18 @@ async function setLesson(i: number) {
     return;
   }
   choosingGoal = false;
+  if (bay) {
+    show(
+      "Estacionamiento en línea",
+      "<p>Siete Palmas · Calle Hoya del Enamorado</p><p>Practica en un hueco simulado de 8 m a tu derecha. La demostración usa el compacto automático en seco y sin tráfico. Al practicar conservarás tu coche y tus ajustes.</p>" +
+        "<p>Señaliza, comprueba los espejos y selecciona R con el freno pisado. Pulsa y suelta el freno de mano. El automático de combustión retrocede al soltar el freno.</p>" +
+        "<p>Gira a la derecha para introducir la parte trasera. Vigila el frontal, gira a la izquierda y endereza. Deja toda la carrocería dentro. Detente y mantén el freno de mano un segundo o usa P en un automático.</p>" +
+        btn("parkPractice", "Preparar salida") +
+        btn("parkDemo", "Ver demostración en 3D", "secondary") +
+        btn("parkLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   s.lesson = i;
   s.mode = 2;
   map.route = [];
@@ -401,7 +415,7 @@ async function setLesson(i: number) {
     site?.grade !== undefined
       ? "<p>Subida estimada del " +
         num(site.grade * 100) +
-        " %. El freno de mano empieza accionado. Mantén el embrague, engrana primera y acelera suavemente. Pulsa y suelta el freno de mano al iniciar el avance. Se medirán los primeros 10 m y el retroceso máximo.</p>"
+        " %. El freno de mano empieza accionado. Mantén el embrague, engrana primera y acelera suavemente. Pulsa y suelta el freno de mano al iniciar el avance. Se medirán los primeros 10 m y el retroceso máximo. La demostración se realiza en seco y sin tráfico.</p>"
       : "";
   show(
     lessons[i][0],
@@ -412,7 +426,8 @@ async function setLesson(i: number) {
       "<p>" +
       esc(nameOf(road())) +
       " · Práctica guiada. Revisa las incidencias al finalizar.</p>" +
-      btn("close", "Preparar salida"),
+      btn("close", "Preparar salida") +
+      (ramp ? btn("hillDemo", "Ver demostración en 3D", "secondary") : ""),
   );
   update();
 }
@@ -714,6 +729,26 @@ async function menu(key: string) {
       break;
     case "lesson":
       return setLesson(i);
+    case "hillDemo":
+      dlg.close();
+      await start(-1, "hillDemo");
+      return setLesson(17);
+    case "parkLocal":
+      return setLesson(15, true);
+    case "parkPractice":
+    case "parkDemo": {
+      const bay = hoyaBay(net);
+      if (!bay) return setLesson(15, true);
+      dlg.close();
+      if (k === "parkDemo") {
+        await start(-1, "parkDemo");
+        return setLesson(15);
+      }
+      s.lesson = 15;
+      s.mode = 2;
+      select(bay.edge, bay.t);
+      break;
+    }
     case "exam":
       show(
         "Práctica de examen",
@@ -969,6 +1004,7 @@ async function menu(key: string) {
     case "repeat":
       Object.assign(s, {
         car: report.config.car,
+        assist: report.config.assist,
         weather: report.config.weather,
         hour: report.config.hour,
         seed: report.config.seed,
@@ -1046,6 +1082,22 @@ function summary(r: Report) {
       esc(r.street) +
       " · " +
       esc(cars[r.config.car].name) +
+      (r.parking
+        ? "</p><p>Estacionamiento en línea · " +
+          (r.parking.done ? "Objetivo completado" : "Objetivo pendiente") +
+          " · Marcha atrás " +
+          num(r.parking.reverse) +
+          " m · Contactos " +
+          r.parking.touches +
+          "</p><p>Desvío angular " +
+          num((Math.abs(r.parking.yaw) * 180) / Math.PI) +
+          "° · Margen al bordillo " +
+          Math.round(100 * r.parking.curb) +
+          " cm · Margen al carril " +
+          Math.round(100 * r.parking.lane) +
+          " cm. Un valor negativo indica que se rebasa el límite.</p><p>Medidas del modelo al " +
+          (r.parking.done ? "completar la maniobra." : "finalizar la sesión.")
+        : "") +
       (r.hill
         ? "</p><p>Salida en pendiente · " +
           num(r.hill.grade * 100) +
@@ -1123,8 +1175,13 @@ function summary(r: Report) {
 let busy = false;
 async function start(event = -1, type = "") {
   if (busy) return;
-  if (event < 0 && s.mode === 1 && !map.route.length) return choose(true);
-  if (event < 0 && s.mode === 3 && !map.route.length) return menu("exam");
+  const bay = type === "parkDemo" ? hoyaBay(net) : undefined;
+  if (type === "parkDemo" && !bay) return;
+  const demo = !!bay || type === "hillDemo";
+  if (!demo && event < 0 && s.mode === 1 && !map.route.length)
+    return choose(true);
+  if (!demo && event < 0 && s.mode === 3 && !map.route.length)
+    return menu("exam");
   busy = true;
   $<HTMLButtonElement>("go").disabled = true;
   $("go").firstChild!.textContent = "Preparando entorno…";
@@ -1134,9 +1191,24 @@ async function start(event = -1, type = "") {
     const review = event >= 0;
     const result = await drive(
       net,
-      structuredClone(review ? report.config : s),
-      review ? report.start : map.start,
-      review ? report.route : map.route,
+      structuredClone(
+        demo
+          ? {
+              ...s,
+              mode: 2,
+              lesson: bay ? 15 : 17,
+              car: bay ? 0 : 1,
+              assist: false,
+              density: 0,
+              hour: 13,
+              weather: 0,
+            }
+          : review
+            ? report.config
+            : s,
+      ),
+      bay ? { edge: bay.edge, t: bay.t } : review ? report.start : map.start,
+      demo ? [] : review ? report.route : map.route,
       review ? report.events[event] : undefined,
       type,
     );

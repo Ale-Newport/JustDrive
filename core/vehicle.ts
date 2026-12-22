@@ -408,18 +408,28 @@ export function advance(
     );
     const engine =
       torque * throttle * limit - s.torque * (0.075 + rpm * 0.000019);
+    // At idle the converter in R transmits a small, speed-dependent torque.
+    // Brake or park can hold it. Selecting a direction explicitly keeps the
+    // initial automatic spawn in D stationary. EVs retain one-pedal control.
+    const creep =
+      auto && c.gear === -1
+        ? clamp(1 + c.v / 1.22, 0, 1) * clamp(1 - u.gas * 5, 0, 1) * engagement
+        : 0;
     const grip = auto
       ? clamp((speed + u.gas * 2.7) / 2.75, 0, 1)
       : clamp((0.81 - u.clutch) / 0.52, 0, 1);
     const capacity = s.torque * 1.65 * grip * engagement;
     const target = auto ? Math.max(825 + u.gas * 530, coupled) : coupled;
-    const clutch = ratio
+    const coupledTorque = ratio
       ? clamp(
           (rpm - target) * 0.82,
           auto && coupled < target ? 0 : -capacity,
           capacity,
         )
       : 0;
+    const clutch = creep
+      ? Math.max(creep * s.torque * 0.155, coupledTorque)
+      : coupledTorque;
     c.rpm = clamp(
       rpm + ((engine - clutch) * 9.5493 * dt) / 0.24,
       auto ? 810 : 0,
@@ -457,7 +467,7 @@ export function advance(
     (speed < 0.028 &&
       Math.abs(c.side) < 0.06 &&
       (brakeDemand + (u.hand ? 4 : 0) + 0.13 >= Math.abs(drive / m - gravity) ||
-        (auto && c.dist === 0 && u.gas === 0 && !!ratio)));
+        (auto && c.dist === 0 && u.gas === 0 && ratio > 0)));
   for (let j = 0; j < 4; j++) {
     const tyre = c.tyres[j],
       steering = j < 2,
@@ -526,16 +536,25 @@ export function advance(
       tyre.omega = longitudinal / s.wheel;
     const angular = tyre.omega * s.wheel;
     const free = angular + (dt * motor) / effectiveWheelMass;
-    const dir = Math.sign(Math.abs(longitudinal) > 0.15 ? longitudinal : free);
     const stiffness = (load * 16) / speedRef;
     const response = dt / effectiveWheelMass;
-    const trial = free - dir * brake * response;
-    const force = clamp(
-      (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
-      -reserve,
-      reserve,
-    );
-    const contact = rearLocked ? -Math.sign(longitudinal) * cap * 0.8 : force;
+    // At zero angular speed a brake can hold the wheel, never drive it
+    // backwards. Test static equilibrium with the road reaction included,
+    // then solve the slipping branch only if brake torque is exhausted.
+    const locked = clamp(-stiffness * longitudinal, -reserve, reserve);
+    const residual = free - response * locked;
+    const trial = free - Math.sign(residual) * brake * response;
+    const force =
+      Math.abs(residual) <= brake * response
+        ? locked
+        : clamp(
+            (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
+            -reserve,
+            reserve,
+          );
+    const contact = rearLocked
+      ? -Math.tanh(longitudinal / 0.115) * cap * 0.8
+      : force;
     const available = Math.sqrt(Math.max(0, cap * cap - contact * contact));
     const lateral =
       clamp(corner, -available, available) * (rearLocked ? 0.22 : 1);
