@@ -976,3 +976,49 @@ test("el turismo de tráfico orienta las ruedas delanteras y recorre arcos disti
     dispose(model);
   }
 });
+
+test("cuatro accesos simultáneos a Lomo San Lázaro no bloquean la incorporación", async () => {
+  const { centre, uv } = await import("../core/lazaro.ts");
+  const { approachLane } = await import("../core/roundabout.ts");
+  const { distance } = await import("../core/network.ts");
+  const { hullContact, trafficModel } = await import("../core/contact.ts");
+  const remote = uv(0, 200);
+  for (let seed = 1; seed <= 64; seed++) {
+    const traffic = new Traffic(net, 0, seed);
+    traffic.agents = [209341, 26570, 26579, 42554].map((edge) => ({
+      ...approachLane(net, edge, 0),
+      edge,
+      t: 0,
+      v: 3,
+      braking: false,
+      next: 0,
+      target: 0.85,
+      done: false,
+      wait: 0,
+      indicator: 0,
+    }));
+    for (let n = 0; n < 900; n++) {
+      traffic.tick(1 / 30, n / 30, remote);
+      for (const [i, a] of traffic.agents.entries()) {
+        if (distance(a, centre) > 24) continue;
+        for (let j = 0; j < i; j++) {
+          assert.equal(
+            hullContact(
+              a,
+              cars[trafficModel(i)],
+              traffic.agents[j],
+              cars[trafficModel(j)],
+            ),
+            undefined,
+            "Solapamiento con semilla " + seed,
+          );
+        }
+      }
+    }
+    for (const a of traffic.agents)
+      assert.ok(
+        distance(a, centre) > 20 || a.v > 0.1,
+        "Bloqueo con semilla " + seed,
+      );
+  }
+});

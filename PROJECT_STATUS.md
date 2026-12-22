@@ -26,9 +26,9 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 La web incorpora la [glorieta de Hoya del Enamorado y Lomo San Lázaro](docs/palmas.md#glorieta-de-lomo-san-lázaro), seis pasos peatonales, cebreados, isleta, plaza y aparcamientos próximos. En **Academia → 14. Glorietas** ya se puede observar y practicar la cesión al turismo que circula por la izquierda, tomar la segunda salida y revisar el informe. La práctica sustituye el tráfico aleatorio por un encuentro repetible. Las marcas y la maniobra son estimaciones educativas sin validación oficial.
 
-La física incluye la adherencia por rueda en las marcas y el contacto de los neumáticos con la isleta. El tráfico adapta la entrada al movimiento del anillo y se han ensayado 16 trayectorias locales. En calidad media y alta las ruedas de los coches que circulan giran según el recorrido. La navegación cuenta salidas del grafo.
+La física incluye la adherencia por rueda en las marcas y el contacto de los neumáticos con la isleta. El tráfico adapta la entrada al movimiento del anillo y se han ensayado 16 trayectorias locales. Se corrigió un bloqueo al coincidir cuatro vehículos y se repitieron 64 semillas de tráfico simultáneo. En calidad media y alta las ruedas de los coches que circulan giran según el recorrido. La navegación cuenta salidas del grafo.
 
-Pasaron 55 pruebas de Node, cuatro de Python, la compilación, los [42 recorridos a los 21 municipios](docs/recorridos.md), las vistas técnicas y la sesión de Chrome con mando simulado. Se grabó `release/Glorieta-Siete-Palmas.mp4` desde Electron. Los [resultados y límites](docs/pruebas.md#glorieta-de-siete-palmas) distinguen los ensayos del motor, el navegador y la aplicación local. Las descargas de escritorio 0.3.0 siguen siendo anteriores.
+Pasaron 56 pruebas de Node, cuatro de Python, la compilación, los [42 recorridos a los 21 municipios](docs/recorridos.md), las vistas técnicas y la sesión de Chrome con mando simulado. Se grabó `release/Glorieta-Siete-Palmas.mp4` desde Electron. Los [resultados y límites](docs/pruebas.md#glorieta-de-siete-palmas) distinguen los ensayos del motor, el navegador y la aplicación local. Las descargas de escritorio 0.3.0 siguen siendo anteriores.
 
 ### Revisiones anteriores
 

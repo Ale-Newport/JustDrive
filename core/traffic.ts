@@ -264,6 +264,10 @@ export class Traffic {
           gap = Math.min(gap, along - 2.4);
         if (
           entering &&
+          // Once a nose has crossed the merge line, stopping in the
+          // circulating lane can block both drivers indefinitely. Continue
+          // checking the leader, but finish the committed manoeuvre.
+          (!a.lane || d > 4.5) &&
           d < 26 &&
           approachingEntry(
             net,
