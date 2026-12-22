@@ -14,6 +14,12 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
+En **Academia → 2. Asiento y espejos** puedes [ajustar la cabina en Hoya](docs/uso.md#asiento-y-espejos-en-hoya). Durante la conducción mantén **4**, **5** o **6** para consultar cada espejo. En **Configuración** puedes [calibrar ambos topes del volante](docs/uso.md#volantes-mandos-y-pantallas) y elegir dirección directa.
+
+Abre **Clima → Agua acumulada** para [practicar con lluvia en Hoya](docs/uso.md#agua-acumulada-en-hoya). Prueba el barrido desde la cabina y comprueba la profundidad bajo cada rueda en pausa. Junto al parque se han reconstruido [los patios y las terrazas de los tres bloques](docs/palmas.md#viviendas-frente-al-parque-juan-pablo-ii).
+
+![Cabina en Hoya del Enamorado durante el barrido de las dos escobillas](docs/media/agua-hoya.jpg)
+
 En **Punto de partida → Hoya del Enamorado · Frente al IES Los Tarahales**, avanza hacia el paso de peatones del parque Juan Pablo II. A la izquierda quedan [las tres casas con tejado de teja, el pabellón y el instituto](docs/palmas.md#hoya-del-enamorado-frente-al-ies-los-tarahales).
 
 ![Las casas, el pabellón y la pista del instituto vistos desde el parque en el simulador](docs/media/tarahales.jpg)
@@ -72,9 +78,13 @@ En **Academia → 12. Semáforos** puedes [practicar la parada en Hoya del Enamo
 
 ![Espera en rojo frente al parque Juan Pablo II en Hoya del Enamorado](docs/media/semaforo.jpg)
 
-En **Academia → 15. Cambio de carril** puedes [practicar junto al estadio](docs/uso.md#cambio-de-carril-en-fondos-del-segura). Abre la demostración y pulsa **C** para observar cómo se acerca otro coche por el retrovisor izquierdo. En la práctica, el informe indica cuánto espacio dejaste al entrar en su carril.
+En [Fondos del Segura](docs/palmas.md#fondos-del-segura) la calzada deja espacio para aparcar en espiga junto al estadio y en línea frente a las viviendas. La disposición procede de imágenes históricas y puede diferir de la actual.
 
-![El turismo acaba de pasar por la izquierda en Fondos del Segura](docs/media/cambio.jpg)
+![Conducción junto a las plazas en espiga en Siete Palmas](docs/media/fondos.jpg)
+
+En **Academia → 15. Cambio de carril** puedes [practicar en un circuito simulado](docs/uso.md#cambio-de-carril-en-fondos-del-segura). El ejercicio sustituye las plazas en espiga por un segundo carril. Elige **Circuito libre con tráfico** o abre la demostración y pulsa **C** para observar cómo se acerca otro coche por el retrovisor izquierdo. En la práctica, el informe indica cuánto espacio dejaste al entrar en su carril.
+
+![El turismo acaba de pasar por la izquierda en el circuito de Academia](docs/media/cambio.jpg)
 
 En **Academia → 24. Visibilidad reducida**, observa cómo dos ciclistas y un peatón se encuentran en [el paso del Gran Canaria Arena](docs/uso.md#lluvia-junto-al-arena). Elige **Preparar salida con lluvia** para conducir. Activa las luces de cruce y el limpiaparabrisas con **L** y **V** antes de avanzar. Al terminar podrás revisar el margen que dejaste hasta las franjas y cuánto esperaste.
 
@@ -88,7 +98,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay dieciocho demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay diecinueve demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

@@ -1,5 +1,118 @@
 # Validación de JustDrive
 
+## Aparcamiento y adherencia en Fondos y Hoya
+
+El 22 de diciembre de 2026 pasaron 235 pruebas de Node, cuatro de Python, TypeScript y Vite. Permanece el aviso de tamaño del módulo de vehículos y Three.js, 595,78 kB minificado y 150,93 kB en gzip. La segunda ejecución de [la extracción](../geo/segura.py) produjo el mismo JSON byte a byte. El [recorte de 274,94 m](palmas.md#fondos-del-segura) se interpreta a partir de vuelos históricos. Queda pendiente su comprobación en calle.
+
+### Geometría y física
+
+* Se comprobó el punto inicial de cada marca de la escena al alternar calle, circuito y calle. Las cuatro esquinas de los 57 coches quedan dentro de las bandas de aparcamiento. Se comprobaron las parejas de carrocerías y el paso por el centro del carril de los 12 vehículos. Se verificaron las 45 partes, los cuatro huecos de cubierta y su coincidencia con las plantas bajas. La malla de fondo conserva el área recortada con tolerancia de 0,24 m² por el almacenamiento en coma flotante.
+* En la calle se simularon seis coches seguidos que se detienen ante un vehículo, esperan y reanudan la marcha. Pasaron los dos órdenes de actualización a 24, 30 y 60 Hz sin contacto ni entrada en las plazas oblicuas. En el circuito de dos carriles, 96 escenarios con tres agentes produjeron 288 adelantamientos con retorno y cero contactos.
+* Se comprobó el recorte de la superficie de contacto sobre marcas coincidentes, cruces, extremos, giros y óvalos. En 211 posiciones separadas 1 mm por cada uno de los doce coches, el incremento de agarre mojado por paso fue menor de 0,001 al salir de una raya. Se ensayaron los dos estados del firme en las cuatro ruedas, el ángulo de giro, 63 trazos del eje y 210 del entorno del parque. Se repitieron los 288 ensayos de volante virtual y los [42 recorridos municipales](recorridos.md) sin recolocaciones.
+
+### Chrome
+
+El comprobador de escenas aisladas usaba el tamaño predeterminado del lienzo tras el cambio del ajuste de cabina. Se corrigió su hoja de estilo y se añadió una comprobación de las dimensiones y la relación de aspecto. Las pruebas siguientes se hicieron a 1280 × 720 con calidad alta.
+
+* Se verificaron once vistas en seco y once con lluvia en Fondos y catorce en cada configuración en Hoya. Las 50 posiciones dieron paso libre y cero coches estacionados bloqueados. Se inspeccionaron los reflejos en los portales, la perspectiva de los interiores, las plazas y los patios. Tras retocar el procesado HDR se repitieron las 22 de Fondos y las 14 nocturnas de Hoya.
+* El filtrado de altas luces conserva la relación de los tres canales al comprimir el brillo. En una comparación de la vista de cabina de Hoya en el segmento −20021, fracción 0,738, con 2 mm y luz de cruce, se analizó el rectángulo de 72 × 47 píxeles desde (705, 298). En la trasera del vehículo turquesa pasaron de 795 a 22 los píxeles con algún canal saturado a 255. La media ponderada de todo el fotograma pasó de 30,00 a 29,75 sobre 255.
+* Se ejecutaron 15 vistas nocturnas adicionales con lluvia. En el recorte de carretera a la altura de la fracción 0,86, el promedio ponderado de RGB dio 38,37 con las luces apagadas, 59,62 con cruce, 70,72 con largas y 72,05 con antiniebla. Son valores de pantalla de una escena sintética y carecen de calibración fotométrica.
+
+![Conducción nocturna con lluvia en Hoya del Enamorado](media/hoya-noche-lluvia.jpg)
+
+En sesiones interactivas locales se probaron la cabina, el agua, el Arena y el cambio en circuito antes del último ajuste de reflejos y altas luces. El guion de cambio completó la práctica en lluvia a 24 km/h con 2,3 s de aviso, 22,2 m de separación y cero faltas. Se comprobaron la recarga, el error de carril ocupado y la repetición del circuito libre con tráfico. La sesión de Hoya alcanzó 1,84 mm, 2,7 % de sustentación y 10,5 N de resistencia máxima. El intento de salir en el Arena sin activar luces ni escobillas se interrumpió a 11 km/h.
+
+### Reproducción local
+
+Con los datos indicados en [Las Palmas](palmas.md#fondos-del-segura) y el servidor de desarrollo en el puerto 5173 se ejecutaron estas pruebas.
+
+```sh
+.venv/bin/python geo/segura.py
+node --import tsx --test tests/segura.test.ts tests/fondos.test.ts
+node --import tsx tools/passing.mjs
+node --import tsx tools/wheel-sweep.mjs
+node tools/municipalities.mjs
+node tools/fitting.mjs http://127.0.0.1:5173/
+node tools/water.mjs http://127.0.0.1:5173/
+node --import tsx tools/change.mjs http://127.0.0.1:5173/
+node --import tsx tools/rain.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --fondos --hour=14
+node tools/structures.mjs http://127.0.0.1:5173/ --fondos --hour=20 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=22 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --night --hour=22 --rain
+```
+
+## Óptica de cabina y dirección directa
+
+El 22 de diciembre de 2026 terminaron 227 pruebas de Node, cuatro de Python, TypeScript y Vite. El módulo del coche sigue dando el aviso de tamaño con 595,78 kB minificado y 150,93 kB en gzip.
+
+Las [pruebas geométricas](../tests/fitting.test.ts) combinaron 12 carrocerías, nueve alturas y siete posiciones longitudinales del asiento. Se pudieron ajustar los 2.268 encuadres con los mandos enteros de la práctica. Las coordenadas calculadas coincidieron con la proyección de las cámaras de Three.js en CPU, incluida la inversión horizontal. La comprobación ampliada recorrió también todos los pasos de 1 cm en las dos dimensiones del asiento. Las 45.756 proyecciones pasaron las mismas comprobaciones. Se lanzaron rayos contra las mallas. En los doce coches el rayo central corta el cristal del turismo aparcado a menos de 0,01 mm del punto elegido en el modelo. Las carrocerías del jugador y del turismo trasero dejan libres los rayos hacia las referencias de los dos conos. También se ensayaron los topes de asiento frente a los pilares, la inclinación de la carrocería, el desplazamiento de cabeza, los avances y retrocesos de la lección y la demostración reproducida con saltos. La tolerancia numérica del cálculo es ajena a la precisión de las medidas en la calle.
+
+En las [pruebas de dirección](../tests/steering.test.ts) se usaron señales sintéticas. Se ensayaron topes asimétricos, inversión, pérdida del dispositivo, retorno al centro, intervención del teclado, simetría de las fuerzas y los 12 coches con recorridos de 180, 540, 900 y 1.440 grados. En el compacto sobre plano, con entrada equivalente a 30° en un volante de 900° y velocidad inicial de 16 m/s, tras un segundo se obtuvieron 30° en directo y 7,50° con la ayuda de velocidad.
+
+El [barrido por las dos calles](../tools/wheel-sweep.mjs) ejecutó 288 pruebas de dos segundos en las superficies simuladas de Hoya del Enamorado y Fondos del Segura. Se usaron 12 coches en punto muerto con motor apagado, un volante virtual de 900°, velocidades iniciales de 20, 30 y 40 km/h, los dos sentidos iniciales del giro y dos estados de la calzada. Se aplicó un ciclo sinusoidal completo de ±18° en cada pasada a 120 Hz. Coincidieron los 69.120 ángulos pedidos con los del modelo dentro de 10⁻⁸ grados. Se comprobó el presupuesto de adherencia en cada rueda. La tabla incluye los máximos absolutos de cada grupo de 72 pasadas. La desviación se mide desde la recta tangente a la posición inicial, sin corrección de trayectoria.
+
+| Calle | Firme | Par antes de asistencia (N·m) | Aceleración lateral (m/s²) | Guiñada (rad/s) | Desviación (m) |
+|---|---|---:|---:|---:|---:|
+| Hoya del Enamorado | Seco | 5,74 | 1,10 | 0,104 | 0,746 |
+| Hoya del Enamorado | Lluvia, hasta 2 mm | 5,60 | 1,10 | 0,104 | 0,744 |
+| Fondos del Segura | Seco | 5,70 | 1,13 | 0,105 | 0,770 |
+| Fondos del Segura | Lluvia, hasta 2 mm | 5,57 | 1,12 | 0,105 | 0,768 |
+
+En 756 sesiones del núcleo se siguieron las pistas de la lección en pasos de un grado desde la posición inicial de los espejos. Los doce coches completaron las tres referencias en las 63 posiciones de asiento de la prueba básica. Hubo 62.600 correcciones en total y un máximo de 52 en un espejo.
+
+Se comprobó la secuencia de ajustes del guion en el núcleo y se compararon byte a byte el HTML y los módulos de entrada, conducción y vehículos servidos por HTTP en el puerto local 5190 con los de `dist`. Los cuatro coincidieron. Se completó después la [prueba de interfaz](../tools/fitting.mjs) en Chrome tras corregir una carrera del comprobador. Ahora espera a que IndexedDB llene la lista antes de contar las sesiones. Pasaron el ajuste de los tres espejos, la desalineación intencionada del derecho, la vista a 390 × 844, el informe, la repetición, la cancelación, la demostración y los nueve valores guardados tras recargar. Falta contraste en pista y con volante físico.
+
+```sh
+node --import tsx --test tests/fitting.test.ts tests/steering.test.ts
+MIRROR_SWEEP=1 node --import tsx --test tests/fitting.test.ts
+node --import tsx tools/wheel-sweep.mjs
+```
+
+## Lluvia y viviendas de Hoya
+
+El 22 de diciembre de 2026 pasaron 215 pruebas de Node, cuatro de Python, TypeScript y Vite. Permanece el aviso de tamaño del módulo del coche, 595,79 kB minificado y 150,93 kB con gzip. La revisión de [Arranque publicada anteriormente](https://github.com/Ale-Newport/JustDrive/actions/runs/51060166513) se había verificado en Pages por comparación del HTML y tres módulos, y con el ejercicio de teclado en Chrome.
+
+### Frenada y carga en cada contacto
+
+El [estudio de presión bajo el neumático en firme mojado](https://link.springer.com/article/10.1007/s41104-020-00056-z) motivó distinguir la profundidad y la velocidad. Los coeficientes del [modelo](ingenieria.md) son propios. Los resultados siguientes proceden del simulador y carecen de validación experimental en pista.
+
+Se hicieron [240 paradas](../tests/water.test.ts) en asfalto horizontal a 120 Hz, con 12 vehículos, cuatro velocidades y cinco condiciones. Se parte de la misma posición y orientación, motor desconectado, punto muerto, freno a fondo y sin tiempo de reacción. Se termina por debajo de 0,03 m/s. La lámina cambia con la posición de cada rueda. La tabla da los metros recorridos por el compacto escuela, con máximos de profundidad configurados para las tres últimas columnas.
+
+| Velocidad inicial | Seco | Mojado | Hasta 1 mm | Hasta 2 mm | Hasta 3 mm |
+|---|---:|---:|---:|---:|---:|
+| 30 km/h | 4,08 | 5,80 | 5,87 | 5,91 | 5,94 |
+| 50 km/h | 10,97 | 15,97 | 16,46 | 16,73 | 16,90 |
+| 90 km/h | 34,57 | 51,10 | 56,37 | 59,25 | 60,91 |
+| 120 km/h | 60,58 | 89,88 | 106,69 | 115,31 | 120,58 |
+
+Se comprobó el presupuesto combinado de fuerzas en cada paso, el cambio de sentido de la guiñada en marcha atrás con agua a un lado, la recuperación de una instantánea, la reducción de exposición en la GC-23 y la ausencia de sustentación sin velocidad o sin carga. Se repitieron los [42 recorridos a los 21 municipios](recorridos.md) en seco y con el mojado de referencia, sin acumulación añadida ni recolocaciones. Cambiaron ligeramente los máximos de seguimiento de cuatro rutas.
+
+### Inspección y conducción
+
+* Se regeneró [la geometría](palmas.md#viviendas-frente-al-parque-juan-pablo-ii) con el mismo SHA-256. Se verificaron las áreas trianguladas de nueve partes y se colocó cada rueda sobre cada uno de los 210 segmentos de pintura en ambos sentidos, 1.680 muestras.
+* Chrome generó 14 vistas en cada configuración, con calidad alta en seco a las 15 h y con agua a las 22 h y baja con agua a las 11 h. Las 42 posiciones quedaron libres de obstáculos. La prueba de calidad baja distinguió la descarga del instituto en las dos vistas del norte que quedan a dos sectores de distancia. La iluminación HDR estaba disponible en las vistas de lluvia de calidad alta. También se ensayó la máscara de gotas sin HDR.
+* En [Chrome con teclado](../tools/water.mjs) se seleccionaron 2 mm y se comprobó la persistencia tras recargar, el cambio de cámara, la activación y la parada de las escobillas, la telemetría y la recuperación del informe tras seleccionar tiempo seco. En una pasada se alcanzaron 22,7 km/h, 1,84 mm en una rueda, 2,0 % de sustentación y 8,4 N de resistencia total. Los tiempos de pulsación dependen del equipo.
+* En la [lección del Arena](../tools/rain.mjs) terminaron tanto la demostración como la práctica de Chrome, con un margen de 3 m y 10,8 s de espera en la segunda. El comprobador exigía decimales incluso para valores enteros. Se corrigió y se verificó contra el informe capturado, decimales y valores fuera de rango. Tras el vencimiento inicial del control de permisos, se volvió a ejecutar el guion completo en la revisión de Fondos. Pasó también el intento sin luces ni limpiaparabrisas tras repetir.
+* Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 en macOS, automatizados con Playwright, mostraron 2,7 mm al arrancar en el escenario de hasta 3 mm. Los tres alcanzaron 19 km/h y abrieron el informe. No se ha probado Safari físico en este ensayo.
+* En Electron local del M2 Max, con calidad alta, 2 mm y las escobillas activas, se probaron 16 cambios de cámara parado y otros 16 entre 15 y 30 km/h. Después de 60 cuadros iniciales se midieron 30 por cambio. En parado la preparación duró 3,01 s y el peor cuadro tardó 23 ms. En movimiento el peor tardó 20 ms. No hubo enlaces de programas nuevos ni intervalos de más de 50 ms en esas muestras. No son mediciones de una sesión larga.
+* En la grabación local con Electron, 3 mm y tráfico desactivado se alcanzaron 36 km/h en Hoya, se cambió a la cabina y se frenó hasta detenerse. Se revisaron fotogramas del recorrido y se decodificó entero el vídeo H.264 sin audio de 1600 × 900 y 12,73 s. El archivo local no forma parte de la distribución pública.
+
+```sh
+.venv/bin/python geo/homes.py
+node --import tsx --test tests/water.test.ts
+node tools/municipalities.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=22 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --hoya-sur --hour=11 --rain --low
+node tools/water.mjs http://127.0.0.1:5173/
+node tools/browsers.mjs http://127.0.0.1:5173/ --water
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --water --cameras
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --water --cameras --moving
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --water
+```
+
 ## Arranque en Hoya y calzadas comerciales
 
 El 22 de diciembre de 2026 pasaron 208 pruebas de Node, cuatro de Python, TypeScript y Vite. Sigue el aviso de tamaño del módulo del coche, 595,79 kB minificado y 150,91 kB con gzip. Los [42 recorridos municipales](recorridos.md) terminaron sin recolocaciones. Se mantuvieron las sumas de 621,86 km en seco y 621,85 km en mojado. Cambió ligeramente el máximo de seguimiento de Ingenio y Telde.
@@ -627,6 +740,8 @@ node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Elect
 
 ## Fondos del Segura y transferencia lateral
 
+Esta sección recoge la versión anterior de dos carriles, conservada para el circuito de Academia. Para la vía en conducción libre consulta [la revisión de las plazas en espiga](#aparcamiento-y-adherencia-en-fondos-y-hoya).
+
 El 22 de diciembre de 2026 pasaron 99 pruebas de Node, cuatro de Python y la compilación con la red map-261220. Vite mantiene un aviso de tamaño por el módulo que incluye Three.js, de 592,46 kB sin comprimir. El [tramo](palmas.md#fondos-del-segura) y la [práctica](uso.md#cambio-de-carril-en-fondos-del-segura) están incluidos en la compilación web. Las descargas de escritorio 0.3.0 corresponden a una revisión anterior.
 
 ### Física
@@ -1186,9 +1301,9 @@ En la siguiente matriz, P indica prueba física pendiente y — indica que no se
 
 | Familia | Detección | Dirección | Gas | Freno | Embrague | Palanca H | Botones | Fuerza | Win | Mac | Web |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Logitech G29, G920, G923 y Driving Force Shifter | P | P | P | P | P | — | P | — | P | P | P |
-| Thrustmaster T150, T248, T300 y TH8A | P | P | P | P | P | — | P | — | P | P | P |
-| Fanatec, MOZA, Simagic y USB genéricos | P | P | P | P | P | — | P | — | P | P | P |
+| Logitech G29, G920, G923 y Driving Force Shifter | P | P | P | P | P | P | P | — | P | P | P |
+| Thrustmaster T150, T248, T300 y TH8A | P | P | P | P | P | P | P | — | P | P | P |
+| Fanatec, MOZA, Simagic y USB genéricos | P | P | P | P | P | P | P | — | P | P | P |
 | Mandos Xbox y PlayStation | P | P | P | P | P | — | P | — | P | P | P |
 
 ## Reproducción

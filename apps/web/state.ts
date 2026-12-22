@@ -80,6 +80,7 @@ const defaults = {
   solarRate: 1,
   minute: 0,
   weather: 0,
+  water: 0,
   wind: 0,
   density: 2,
   seed: 42,
@@ -105,6 +106,8 @@ const defaults = {
   mirrorR: 11,
   mirrorCenter: 0,
   mirrorPitch: -4,
+  mirrorPitchR: -4,
+  mirrorPitchCenter: -1,
   seatBack: 0,
   dead: 0.08,
   invert: false,
@@ -122,10 +125,13 @@ const defaults = {
     status: string;
   }[],
 };
-export type Settings = typeof defaults;
+export type Settings = typeof defaults & { courseTraffic?: boolean };
+const stored = JSON.parse(localStorage.getItem("jd-options") || "{}");
 export const settings: Settings = {
   ...defaults,
-  ...JSON.parse(localStorage.getItem("jd-options") || "{}"),
+  ...stored,
+  mirrorPitchR:
+    stored.mirrorPitchR ?? stored.mirrorPitch ?? defaults.mirrorPitchR,
 };
 export function save() {
   localStorage.setItem("jd-options", JSON.stringify(settings));
@@ -160,6 +166,8 @@ export type Incident = {
   frames: Frame[];
 };
 export type Report = {
+  wheel?: { seconds: number; angle: number; torque: number };
+  fitting?: import("../../core/fitting.ts").FitResult;
   rain?: RainAttempt;
   tunnel?: import("../../core/tunnel-lesson.ts").TunnelAttempt;
   reverseBay?: import("../../core/reverse-bay.ts").BayAttempt;
@@ -185,6 +193,7 @@ export type Report = {
   events: Incident[];
   distance: number;
   vmax: number;
+  water?: { depth: number; share: number; drag: number };
   brakes: number;
   shifts: number;
   accels: number;

@@ -20,7 +20,7 @@ for (let seed = 0; seed < 96; seed++) {
   const u = 123 + r() * 13;
   const player = vehicle(seed % 12, station(u, 1.71));
   player.v = seed % 2 === 0 ? 0 : 1 + r() * 1.27;
-  const world = new Traffic(net, 0, seed);
+  const world = new Traffic(net.withPassingCourse(), 0, seed);
   const step = 1 / [24, 30, 60][seed % 3];
   let d = 8;
   for (let i = 0; i < 3; i++) {

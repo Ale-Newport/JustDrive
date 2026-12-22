@@ -1,3 +1,6 @@
+import { lines, station, changeSite } from "../../core/fondos.ts";
+import homes from "../../core/homes.json";
+import { homeLines } from "../../core/home.ts";
 import { padMarks, apron, pad } from "../../core/forecourt.ts";
 import { farinos, farinosMarks } from "../../core/farinos.ts";
 import { alferez, alferezMarks } from "../../core/alferez.ts";
@@ -18,6 +21,13 @@ export function district(net: Network) {
     if (!line) path.closePath();
     paths.push({ path, color, line });
   };
+  const segura = changeSite(net)
+    ? lines(net.twoLaneCourse).map(({ a, b, width }) => ({
+        a: station(...a),
+        b: station(...b),
+        width,
+      }))
+    : [];
   const origin = hoyaAxis(net)?.origin;
   if (origin) {
     const area = (
@@ -34,6 +44,15 @@ export function district(net: Network) {
         line,
       );
     };
+    for (const home of homes.homes) {
+      for (const [ring, color] of [
+        [home.roof, "#ad6a56"],
+        [home.terrace, "#d29975"],
+        [home.well, "#574841"],
+      ] as const) {
+        area({ points: ring.map(([u, e]) => [u, -e]) }, color);
+      }
+    }
     area(plan.park, "#286049");
     for (const pond of [plan.lake, plan.pond]) area(pond, "#307c8d");
     for (const court of [plan.green, plan.turf, plan.gym, plan.fitness])
@@ -150,8 +169,26 @@ export function district(net: Network) {
       ctx.arc(0, 0, divider, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
+      ctx.strokeStyle = "#fff6d8";
+      ctx.lineCap = "butt";
+      for (const { a, b, width } of segura) {
+        ctx.lineWidth = Math.max(0.56 / scale, width);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.z);
+        ctx.lineTo(b.x, b.z);
+        ctx.stroke();
+      }
       ctx.translate(origin.x, origin.z);
       ctx.rotate(origin.yaw);
+      ctx.strokeStyle = "#fff6d8";
+      ctx.lineCap = "butt";
+      for (const { a, b, width } of homeLines) {
+        ctx.lineWidth = Math.max(0.56 / scale, width);
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
       ctx.fillStyle = "#fcf5dd";
       for (const [a, b, l, r] of paint) ctx.fillRect(a, l, b - a, r - l);
     }

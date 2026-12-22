@@ -1,16 +1,133 @@
 import * as T from "three";
 import { rng } from "../../core/network.ts";
 
-// Local windscreen coordinates in metres, relative to the pivot of the blade.
+import {
+  heel,
+  pivots,
+  sweepBase,
+  sweepLimit,
+  sweepRate,
+  tip,
+} from "../../core/wipers.ts";
+import { pondShader } from "../../core/water.ts";
+import { box } from "./car.ts";
+
+export function blades(cabin: T.Group, dark: T.Material, trim: T.Material) {
+  return pivots.map((x) => {
+    const arm = new T.Group();
+    cabin.add(arm);
+    arm.position.set(x, -0.235, -0.806);
+    box(arm, trim, 0, 0, 0.005, 0.041, 0.035, 0.017, 0.007);
+    box(arm, dark, 0.182, 0.014, 0.002, 0.365, 0.012, 0.014).rotation.z = 0.083;
+    box(arm, trim, 0.324, 0.018, 0, 0.059, 0.009, 0.012).rotation.z = -0.49;
+    box(arm, dark, 0.346, 0.005, -0.002, 0.059, 0.022, 0.018, 0.005);
+    for (const dir of [-1, 1]) {
+      const hinge = dir < 0 ? 0.345 : 0.35;
+      box(
+        arm,
+        dark,
+        hinge + 0.082 * dir,
+        0.008,
+        -0.006,
+        0.17,
+        0.008,
+        0.008,
+      ).rotation.z = -dir * 0.067;
+      box(arm, trim, hinge + 0.171 * dir, 0.004, -0.007, 0.093, 0.005, 0.006);
+    }
+    box(arm, dark, (tip + heel) * 0.5, 0, -0.008, tip - heel, 0.009, 0.006);
+    return arm;
+  });
+}
+
+// The mesh in the low-cost renderer and the depth-aware HDR pass share
+// one set of droplet normals, timing and blade footprints in glass metres.
+export const droplets = `
+  uniform float flow,phase,previous,idle,soak,sheltered,across,light;
+  float dropHash(vec2 p){
+    vec3 a=fract(vec3(p.xyx)*.1031);
+    a+=dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+  }
+  float age(vec2 p){
+    float angle=atan(p.y,p.x)-${sweepBase};
+    float r=length(p);
+    if(angle<0.||angle>${sweepLimit}||r>${tip}||r<${heel})return 10.;
+    float stroke=acos(clamp(1.-2.*angle/${sweepLimit},-1.,1.));
+    float motor=phase*${sweepRate}.0;
+    float last=motor>=6.2831853-stroke?6.2831853-stroke:stroke;
+    float elapsed=(motor-last)/${sweepRate}.0;
+    if(elapsed<0.){
+      if(previous<0.)return 10.;
+      elapsed=phase+previous+stroke/${sweepRate}.0;
+    }
+    return max(0.,idle+elapsed-sheltered);
+  }
+  vec4 beads(vec2 p,float scale,float t){
+    vec2 uv=p*scale;
+    vec2 cell=floor(uv);
+    float id=dropHash(cell);
+    float life=fract(t*(.37+.24*id)+dropHash(cell+7.61));
+    float slide=smoothstep(.57,1.,life)*(.094+.15*id);
+    vec2 offset=vec2(id,dropHash(cell-2.85))*.54+vec2(.23,.323);
+    vec2 q=fract(uv)-offset+slide*vec2(across*.48,1.);
+    float radius=(.025+.132*id)*smoothstep(.0,.11,life)*(1.-smoothstep(.8,1.,life));
+    q.y*=.94-.24*life;
+    float dist=length(q);
+    float edge=clamp(.65*fwidth(dist),.009,.12);
+    float alpha=(1.-smoothstep(radius-edge,radius+edge,dist))*step(.02,radius);
+    vec2 n=q/max(.034,radius);
+    float spec=1.-smoothstep(.01,.46,length(n+vec2(.32,-.34)));
+    float rim=smoothstep(.58,1.,length(n));
+    return vec4(n,.055+spec*.89+rim*.27,1.)*alpha;
+  }
+  vec4 rainGlass(vec2 p){
+    vec4 drop=beads(p,23.,flow);
+    vec4 fine=beads(p+4.4,55.,flow*1.1);
+    float delay=min(age(p),age(p-vec2(${pivots[1] - pivots[0]},0.)));
+    float trail=(1.-smoothstep(.025,.36,delay))*smoothstep(.002,.021,delay);
+    float streak=sin(min(length(p),length(p-vec2(${pivots[1] - pivots[0]},0.)))*479.)*.37+.5;
+    return soak*((drop+fine*vec4(.47,.47,.47,.56))*smoothstep(.034,1.42,delay)
+      +vec4(.01,0.,.017,.026)*trail*(.4+streak));
+  }
+`;
+
+// Intersect each eye ray with the physical windscreen. The opaque depth
+// rejects mirrors, pillars, moving arms and the dashboard before refraction.
+export const refraction = `
+  uniform mat4 eyeToGlass;
+  uniform vec2 glassFov;
+  uniform bool onGlass;
+  vec3 wetView(vec3 color,vec2 coord,float depth){
+    if(!onGlass)return color;
+    vec3 origin=eyeToGlass[3].xyz;
+    vec3 ray=mat3(eyeToGlass)*vec3((2.*coord-1.)*glassFov,-1.);
+    if(ray.z>=-.0001)return color;
+    float distanceZ=-origin.z/ray.z;
+    vec2 p=origin.xy+distanceZ*ray.xy;
+    if(distanceZ<0.||depth<=distanceZ||abs(p.x)>.825||abs(p.y)>.285)return color;
+    vec4 drop=rainGlass(p+vec2(.62,.285));
+    vec2 uv=coord-drop.xy*.019/glassFov;
+    vec3 street=texture2D(colorBuffer,uv).rgb;
+    float opacity=clamp(drop.w,0.,1.);
+    vec3 spec=vec3(.76,.87,1.)*drop.z*light;
+    return mix(color,street*.67,.81*opacity)+spec;
+  }
+`;
+
 export function windscreen() {
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
     side: T.DoubleSide,
     uniforms: {
-      time: { value: 0 },
-      lastPass: { value: -10 },
-      speed: { value: 0 },
+      flow: { value: 0 },
+      phase: { value: 0 },
+      previous: { value: -1 },
+      idle: { value: 0 },
+      soak: { value: 1 },
+      sheltered: { value: 0 },
+      across: { value: 0 },
       light: { value: 1 },
     },
     vertexShader: `
@@ -19,40 +136,13 @@ export function windscreen() {
       pos=position.xy+vec2(.62,.285);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
-    fragmentShader: `
+    fragmentShader:
+      droplets +
+      `
     varying vec2 pos;
-    uniform float time,lastPass,speed,light;
-    float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
-    float age(vec2 p){
-      float a=atan(p.y,p.x);
-      float r=length(p);
-      if(a<=0.||a>=1.56||r>.625||r<.06||lastPass<0.)return 5.;
-      float first=acos(clamp(1.-a/.78,-1.,1.));
-      vec2 elapsed=mod(vec2(5.*lastPass)-vec2(first,6.283185-first),6.283185);
-      return time-lastPass+min(elapsed.x,elapsed.y)/5.;
-    }
-    vec2 droplets(vec2 p,float scale,float t){
-      vec2 uv=p*scale;
-      vec2 cell=floor(uv);
-      float id=hash(cell);
-      float delay=hash(cell+7.61);
-      float life=fract(t*.57+delay);
-      vec2 offset=vec2(id,hash(cell-2.85))*.62+.19;
-      offset.y-=smoothstep(.72,1.,life)*.175;
-      vec2 q=fract(uv)-offset;
-      q.y*=.95-.28*life;
-      float radius=(.035+.113*id)*smoothstep(.0,.11,life)*(1.-smoothstep(.83,1.,life));
-      float dist=length(q);
-      float edge=clamp(.65*fwidth(dist),.009,.12);
-      float alpha=(1.-smoothstep(radius-edge,radius+edge,dist))*step(.02,radius);
-      float spec=1.-smoothstep(.0,.065,length(q+vec2(.035,-.026)));
-      return vec2(.09+spec*.88+smoothstep(radius*.55,radius+.0001,dist)*.4,alpha);
-    }
     void main(){
-      float t=time*(1.+speed*.008);
-      vec2 drops=droplets(pos,26.,t)+droplets(pos+4.4,53.,t*1.1)*vec2(.66,.65);
-      float mask=smoothstep(.03,1.3,age(pos));
-      gl_FragColor=vec4(vec3(.81,.89,1.)*min(1.0,drops.x)*light,clamp(drops.y*.49*mask,0.,.78));
+      vec4 drop=rainGlass(pos);
+      gl_FragColor=vec4(vec3(.81,.89,1.)*min(1.0,drop.z)*light,clamp(drop.w*.59,0.,.78));
       #include <colorspace_fragment>
     }`,
   });
@@ -88,8 +178,11 @@ export function rainfall() {
       float y=position.y;
       float cell=floor((y+13.-time*12.8)/26.);
       p.y=y-time*12.8-cell*26.;
-      if((gl_VertexID%2)==1)p+=vec3(.017,.147,.019);
       p.xz+=p.y*speed/12.8;
+      if((gl_VertexID%2)==1){
+        float shutter=.008+.006*fract(y*63.);
+        p+=shutter*vec3(speed.x,12.8,speed.y);
+      }
       opacity=.22*(1.-smoothstep(5.,17.,length(p)))*smoothstep(1.5,2.4,length(p.xz));
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,
@@ -107,6 +200,8 @@ export function rainfall() {
 export class WetReflection {
   readonly target: T.WebGLRenderTarget;
   readonly matrix = new T.Matrix4();
+  readonly film = new T.Uniform(0);
+  readonly time = new T.Uniform(0);
   private view = new T.PerspectiveCamera();
   private normal = new T.Vector3();
   private forward = new T.Vector3();
@@ -134,6 +229,7 @@ export class WetReflection {
     )
       return;
     this.updated = t;
+    this.time.value = t;
     const axis = this.normal.set(-dx * grade, 1, -dz * grade).normalize();
     const view = this.view;
     view.position.copy(camera.position).reflect(axis);
@@ -173,13 +269,26 @@ export const wetRoad = `
     float margin=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
     float strength=smoothstep(.00,.09,margin)*(1.-smoothstep(20.,50.,length(vViewPosition)));
     float puddle=smoothstep(.28,.77,gcNoise(gcPosition.xz*.52)*.7+gcNoise(gcPosition.xz*1.9)*.3);
+    ${pondShader}
+    float depth=gcFilm*(.51+.49*basin);
+    puddle=mix(puddle,basin+.15,clamp(depth*.43,0.,1.));
     vec2 rough=vec2(gcNoise(surface*6.7),gcNoise(surface*15.3))-.5;
     uv+=rough*vec2(.007,.036)*(1.2-.84*puddle);
+    if(depth>.3&&length(vViewPosition)<27.){
+      // Small, dissipating capillary rings, stable in projected space.
+      vec2 cell=rel*1.52;
+      float seq=hash2(floor(cell));
+      float phase=fract(seq+gcWetTime*.97);
+      vec2 d=fract(cell)-.5+vec2(.21,-.19)*(seq-.5);
+      float wavefront=length(d)-phase*.374;
+      float ring=sin(wavefront*115.)*exp(-abs(wavefront)*17.)*(1.-phase);
+      uv+=vec2(.022,.056)*d*ring*basin*(1.-smoothstep(11.,27.,length(vViewPosition)));
+    }
     vec2 blur=vec2(.0007,.008-.005*puddle);
     vec3 reflection=texture2D(gcReflection,uv).rgb*.4+
       (texture2D(gcReflection,uv+blur).rgb+texture2D(gcReflection,uv-blur).rgb)*.3;
     float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-    outgoingLight=mix(outgoingLight,reflection,strength*(.06+fresnel*.38)*(.41+.59*puddle));
+    outgoingLight=mix(outgoingLight,reflection,strength*(.06+fresnel*.38+.058*depth)*(.41+.59*puddle));
   }
 `;
 

@@ -1,0 +1,72 @@
+import * as T from "three";
+import {
+  aperture,
+  eyeRay,
+  type Glass,
+  type Position,
+} from "../../core/mirrors.ts";
+
+export function mirrorCamera(side: Glass) {
+  const { fov, aspect } = aperture(side);
+  return new T.PerspectiveCamera(fov, aspect, side ? 0.15 : 0.12, 650);
+}
+
+// The render target is linear. Apply the tint and the occlusion of the
+// rubber lip before the cabin passes through the display transform.
+export function glassMaterial(map: T.Texture, outer: boolean) {
+  const material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+  const focus = { value: 0 };
+  material.userData.focus = focus;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.guideMirror = focus;
+    shader.uniforms.convexMirror = { value: outer ? 1 : 0 };
+    shader.fragmentShader =
+      "uniform float convexMirror, guideMirror;\n" +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `
+      vec2 p = vMapUv * 2.0 - 1.0;
+      vec2 r = abs(p);
+      float rim = max(r.x, r.y);
+      vec2 lens = p * (1.0 - convexMirror * 0.046 * smoothstep(0.20,0.65,rim) * (1.0-rim*rim));
+      vec3 silver = texture2D(map, lens * 0.5 + 0.5).rgb;
+      silver *= mix(vec3(0.94,0.96,0.97),vec3(0.81,0.92,0.96),convexMirror);
+      silver *= 1.0 - 0.46*smoothstep(0.87,1.0,rim);
+      silver += 0.006 + 0.014*pow(max(p.y,0.0),5.0);
+      // Four brackets delimit the same region as the geometric test.
+      vec2 dr = abs(r - vec2(0.13,0.19));
+      float bracket = max(
+        (1.0-smoothstep(0.005,0.015,dr.x))*step(0.104,r.y)*step(r.y,0.19),
+        (1.0-smoothstep(0.012,0.027,dr.y))*step(0.077,r.x)*step(r.x,0.13));
+      silver = mix(silver,guideMirror>1.5 ? vec3(0.18,1.,0.60) : vec3(1.,0.74,0.12),bracket*step(0.5,guideMirror));
+      diffuseColor.rgb *= silver;
+      `,
+      );
+  };
+  return material;
+}
+
+export function inspectGlass(
+  cam: T.PerspectiveCamera,
+  reference: T.Quaternion,
+  side: Glass,
+  s: Position,
+  strength = 1,
+  shift = 0,
+  fore = 0,
+) {
+  const v = eyeRay(side, s, shift, fore);
+  const mix = strength * strength * (3 - 2 * strength);
+  const before = cam.quaternion.clone();
+  const target = new T.Vector3(v.x, v.y, v.z).applyQuaternion(reference);
+  const fov =
+    (2 * Math.atan2(side ? 0.186 : 0.239, 2 * target.length()) * 180) / Math.PI;
+  cam.fov = T.MathUtils.lerp(
+    s.fov,
+    T.MathUtils.clamp((fov * 1.72) / Math.min(1.7, cam.aspect), 7, 78),
+    mix * mix,
+  );
+  cam.updateProjectionMatrix();
+  cam.lookAt(cam.position.clone().add(target));
+  cam.quaternion.slerp(before, 1 - mix);
+}

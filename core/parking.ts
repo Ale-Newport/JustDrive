@@ -16,6 +16,7 @@ import { escaleritasEast } from "./light-frame.ts";
 import { central, at, plan as sitePlan, signalSite } from "./lights.ts";
 import {
   origin as fondosOrigin,
+  obliqueSpaces,
   bays,
   centre,
   changeSite,
@@ -415,6 +416,19 @@ export function fondosParking(net: Network) {
           trees.push({ x: a / 10, z: b / 10 });
   const random = rng(158857613),
     row: Parked[] = [];
+  const place = (p: Pose, index: number) => {
+    if (
+      trees.some((t) => {
+        const { along, right } = local(t, p);
+        return (
+          Math.abs(along) < cars[index].length * 0.5 + 0.52 &&
+          Math.abs(right) < cars[index].width * 0.5 + 0.56
+        );
+      })
+    )
+      return;
+    row.push({ ...p, index });
+  };
   for (const side of [-1, 1]) {
     const q = side > 0 ? bays.hi - 1.02 : bays.lo + 1.04;
     for (let u = 10 + (side > 0 ? 4 : 0); u < 266; u += 6.2) {
@@ -422,17 +436,15 @@ export function fondosParking(net: Network) {
         continue;
       const index = [0, 1, 2, 4, 5, 8, 10][Math.floor(random() * 7)];
       const p = station(u, q + (random() - 0.5) * 0.11);
-      if (
-        trees.some((t) => {
-          const { along, right } = local(t, p);
-          return (
-            Math.abs(along) < cars[index].length * 0.5 + 0.52 &&
-            Math.abs(right) < cars[index].width * 0.5 + 0.56
-          );
-        })
-      )
-        continue;
-      row.push({ ...p, index });
+      if (side > 0 || net.twoLaneCourse) place(p, index);
+    }
+  }
+  // Draw angled occupancy independently, keeping the east row stable.
+  if (!net.twoLaneCourse) {
+    const sizes = [0, 1, 2, 3, 8];
+    for (const p of obliqueSpaces()) {
+      if (random() < 0.32) continue;
+      place(p, sizes[Math.floor(random() * sizes.length)]);
     }
   }
   return row;

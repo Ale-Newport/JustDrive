@@ -5,7 +5,15 @@ import * as T from "three";
 export class Glazing {
   private panes: number[] = [];
   pane(start: number, dx: number, dz: number) {
-    this.panes.push(start, Math.atan2(dz, dx));
+    this.panes.push(start, Math.atan2(dz, dx), 1);
+  }
+  // Opposite signs of the packed angle distinguish an entrance from
+  // an upstairs window without allocating another vertex attribute.
+  lobby(xyz: number[], start: number) {
+    if (xyz.length - start !== 18) return;
+    const dx = xyz[start + 3] - xyz[start],
+      dz = xyz[start + 5] - xyz[start + 2];
+    this.panes.push(start, Math.atan2(dz, dx), -1);
   }
   bind(g: T.BufferGeometry) {
     if (!this.panes.length) return false;
@@ -18,13 +26,13 @@ export class Glazing {
       [-1, 1],
       [-1, -1],
     ];
-    for (let j = 0; j < this.panes.length; j += 2) {
+    for (let j = 0; j < this.panes.length; j += 3) {
       let idx = this.panes[j];
       const axis = Math.round(16000 + this.panes[j + 1] * 4800);
       for (const [x, y] of corners) {
         data[idx++] = 32767 * x;
         data[idx++] = 32767 * y;
-        data[idx++] = axis;
+        data[idx++] = axis * this.panes[j + 2];
       }
     }
     g.setAttribute("pane", new T.BufferAttribute(data, 3, true));
@@ -35,8 +43,9 @@ export class Glazing {
 // Ray-box intersection in a shallow virtual room. Procedural fabric and
 // shutters have different depths. The sky reflection is an analytic proxy.
 export const windowLight = `
-if(gcPane.z>.005){
-  float heading=(gcPane.z*32767.-16000.)/4800.;
+if(abs(gcPane.z)>.005){
+  bool lobby=gcPane.z<0.;
+  float heading=(abs(gcPane.z)*32767.-16000.)/4800.;
   vec3 axis=vec3(cos(heading),0.,sin(heading));
   vec3 eye=normalize(vViewPosition)*mat3(viewMatrix);
   vec2 slope=vec2(dot(eye,axis),eye.y);
@@ -73,9 +82,50 @@ if(gcPane.z>.005){
   interior=mix(interior,vec3(.188,.164,.135)*fibres,cloth*.69);
   interior*=.25+.75*day;
   interior+=lit*vec3(.94,.509,.195)*mix(shade,fibres,cloth*.81);
+  if(lobby){
+    // Project the glass onto an entrance hall. Compare distances to the
+    // floor, ceiling, side walls and lift at the back before adding detail.
+    vec2 p=gcPane.xy*vec2(.94,1.19);
+    vec2 bound=(vec2(1.95,1.34)-p*sign(ray))/max(vec2(.001),abs(ray));
+    float t=min(4.6,min(bound.x,bound.y));
+    vec2 uv=p+ray*t;
+    vec2 joint=abs(fract(vec2(uv.x,t)/.53)-.5);
+    float seam=smoothstep(.454,.5,max(joint.x,joint.y));
+    vec3 hall=mix(vec3(.26,.211,.152),vec3(.39,.347,.273),smoothstep(-1.32,.7,uv.y));
+    if(uv.y< -1.335){
+      hall=vec3(.184,.164,.149)*(1.-seam*.37);
+      hall+=.16*exp(-abs(uv.x-.12)*2.);
+    }else if(uv.y>1.335){
+      float light=1.-smoothstep(.09,.127,length(vec2(uv.x,mod(t,1.9)-.95)));
+      hall=vec3(.28,.234,.188)+light*vec3(2.3,1.71,1.06);
+    }else if(t>4.59 && abs(uv.x)<.84 && uv.y<.89){
+      float metal=.17+.14*cos(uv.x*4.);
+      hall=vec3(.82,.88,.92)*metal*smoothstep(.01,.036,abs(uv.x));
+    }else if(abs(uv.x)>1.94 && t>1. && t<2.8 && abs(uv.y-.1)<.47){
+      vec2 slot=fract(vec2(t*3.,uv.y*5.));
+      float plate=step(.07,min(slot.x,slot.y));
+      hall=mix(vec3(.047),vec3(.38,.34,.29),plate);
+      if(slot.y>.58 && slot.y<.76 && abs(slot.x-.51)<.27)hall=vec3(.038);
+    }
+    interior=hall*(.74+.26*day)/(1.+t*.18);
+    trim*=.81+.19*smoothstep(-1.,-.58,gcPane.y);
+  }
   float horizon=smoothstep(-.097,.23,-eye.y);
   vec3 sky=mix(vec3(.052,.073,.083),vec3(.24,.43,.65),horizon);
-  float fresnel=.14+.74*pow(1.-facing,4.);
+  #ifdef LOCAL_STORE_GLASS
+    if(streetReady>.5 && fade>0.){
+      // Reproject to a plane across the road. Fade before the eye passes
+      // behind the façade and as the probe gets too far from the pane.
+      vec3 n=vec3(-axis.z,0.,axis.x);
+      vec3 delta=gcPosition-streetLocation;
+      vec3 target=delta+reflect(-eye,n)*(18./max(.16,facing));
+      float weight=smoothstep(.3,1.8,-dot(delta,n)*sign(dot(n,eye)))*
+                   (1.-smoothstep(24.,63.,length(delta)));
+      vec3 local=textureCube(streetEnvironment,target).rgb;
+      sky=mix(sky,local*vec3(.83,.93,1.02),weight*.94);
+    }
+  #endif
+  float fresnel=(lobby?.31:.14)+(lobby?.56:.74)*pow(1.-min(1.,facing),4.);
   vec3 glass=interior*(1.-fresnel)+sky*(.095+day*.91)*fresnel;
   outgoingLight=mix(outgoingLight*.63+lit*vec3(.23,.12,.064),glass*trim,fade*.9);
 }

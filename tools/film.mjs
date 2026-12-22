@@ -17,6 +17,7 @@ const gears = process.argv.includes("--gears");
 const clutch = process.argv.includes("--clutch");
 const signals = night || process.argv.includes("--signals");
 const change = process.argv.includes("--change");
+const water = process.argv.includes("--water");
 const rain = process.argv.includes("--rain");
 const reverse = process.argv.includes("--reverse");
 const transit = process.argv.includes("--bus");
@@ -323,13 +324,18 @@ try {
       }
     }
   } else
-    for (shot = 0; shot < 3; shot++) {
+    for (shot = 0; shot < (water ? 1 : 3); shot++) {
       if (shot > 0) {
         await page.click("#place");
         await click("venue:" + (shot - 1));
       }
       await click("weather");
-      await click("weatherSet:" + (shot === 0 ? 2 : 0));
+      if (water) {
+        await click("water");
+        await click("waterSet:3");
+        await click("traffic");
+        await click("trafficSet:0");
+      } else await click("weatherSet:" + (shot === 0 ? 2 : 0));
       await page.click("#go");
       await page.waitForSelector("#streetNow:not(:empty)");
       if (shot > 0) {
@@ -339,7 +345,11 @@ try {
         await page.mouse.down();
         await page.mouse.move(812, 456, { steps: 10 });
       }
-      await wait(850);
+      if (water) {
+        await page.locator("#entry").waitFor({ state: "detached" });
+        await page.keyboard.press("l");
+        await wait(2700);
+      } else await wait(850);
       const street = await page.locator("#streetNow").innerText();
       assert.match(
         street,
@@ -355,14 +365,19 @@ try {
         everyNthFrame: 2,
       });
       await page.keyboard.down("w");
-      await wait(shot === 0 ? 2850 : 2140);
+      if (water)
+        await page.waitForFunction(
+          () => Number(document.querySelector("#speed").innerText) >= 36,
+        );
+      else await wait(shot === 0 ? 2850 : 2140);
       await page.keyboard.up("w");
       const speed = Number(await page.locator("#speed").innerText());
       assert.ok(speed > 8);
       if (shot === 0) {
         await page.keyboard.press("c");
+        if (water) await wait(1430);
         await page.keyboard.press("v");
-        await wait(2440);
+        await wait(water ? 4010 : 2440);
       } else {
         for (let j = 1; j <= 38; j++) {
           const s = (1 - Math.cos((Math.PI * j) / 38)) * 0.5;
@@ -378,7 +393,10 @@ try {
         () => Number(document.querySelector("#speed").innerText) === 0,
       );
       await page.keyboard.up("s");
-      await wait(330);
+      if (water) {
+        await page.keyboard.press("v");
+        await wait(2250);
+      } else await wait(330);
       recording = false;
       await cdp.send("Page.stopScreencast");
       if (shot > 0) await page.mouse.up();
@@ -423,6 +441,7 @@ const target = resolve(
     (night && "release/Noche-Hoya.mp4") ||
     (signals && "release/Semaforo-Hoya.mp4") ||
     (change && "release/Fondos-del-Segura.mp4") ||
+    (water && "release/Agua-Hoya.mp4") ||
     (rain && "release/Lluvia-Arena.mp4") ||
     (reverse && "release/Cabina-Hoya.mp4") ||
     (transit && "release/Guagua-35.mp4") ||

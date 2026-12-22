@@ -219,7 +219,16 @@ export class Engine {
       ),
       0.22,
     );
-    smooth(this.spray.gain, rain ? 0.015 + Math.min(0.069, speed * 0.0027) : 0);
+    const splash = c.tyres.reduce((sum, w) => sum + (w.waterDrag ?? 0), 0);
+    smooth(
+      this.spray.gain,
+      rain
+        ? 0.015 +
+            Math.min(0.069, speed * 0.0027) +
+            Math.min(0.117, splash * 0.0019)
+        : 0,
+      0.093,
+    );
     const slip = Math.max(0, ...(c.tyres || []).map((t) => Math.abs(t.slip)));
     smooth(
       this.scrub.gain,

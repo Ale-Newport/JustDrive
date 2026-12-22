@@ -61,9 +61,31 @@ El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre
 
 * Los dos carriles constan en OSM. Su anchura de 3,12 m, la banda de 2,21 m y el hueco libre de 8 m centrado a 47,2 m del extremo norte son decisiones del modelo. La ortofoto permite apreciar la hilera oriental pero las copas ocultan buena parte del suelo. No se conoce la regulación de estacionamiento ni se afirma que exista esa plaza.
 * Los rebajes orientales toman como referencia los ejes de servicio [1234386218](https://www.openstreetmap.org/way/1234386218) y [756936039](https://www.openstreetmap.org/way/756936039). La rampa y la anchura de las entradas son estimaciones. El bordillo físico solo se ensaya en el tramo recto de la práctica. La continuidad de los accesos y su uso actual quedan pendientes de inspección.
-* Los bloques de cuatro plantas [935899148](https://www.openstreetmap.org/way/935899148), [935899164](https://www.openstreetmap.org/way/935899164) y [935899162](https://www.openstreetmap.org/way/935899162) se distinguen por el arranque de su huella, la altura y el número de vértices. La cubierta rojiza y la disposición general se basan en la ortofoto. Los remates, persianas, portales y balcones son procedurales. Los alcorques se sitúan en los troncos cartografiados. La especie y las dimensiones de las copas se aproximan.
+* Los bloques de cuatro plantas [935899148](https://www.openstreetmap.org/way/935899148), [935899164](https://www.openstreetmap.org/way/935899164) y [935899162](https://www.openstreetmap.org/way/935899162) se identifican por sus 36 vértices y la altura del registro. La cubierta combina [las nueve partes de Catastro y los remates contrastados en dos vuelos](#viviendas-frente-al-parque-juan-pablo-ii). Las persianas, portales y balcones son procedurales. Los alcorques se sitúan en los troncos cartografiados. La especie y las dimensiones de las copas se aproximan.
 
 ![Estacionamiento completado en el modelo de Hoya del Enamorado](media/hoya-estacionado.jpg)
+
+## Viviendas frente al parque Juan Pablo II
+
+Desde la salida inicial de Hoya del Enamorado se ven los portales a la izquierda. En el sentido ascendente del parque, el bloque central tiene una terraza trasera de casi el doble de superficie que las otras dos. El [generador](../geo/homes.py) comprueba las tres huellas de OSM contra los volúmenes del [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html) del municipio 35017. La intersección supera el 96 % de cada huella. Las cifras corresponden a superficies horizontales de las partes según su altura, sin sumar las plantas.
+
+| Bloque de norte a sur | Fondo del patio sobre una planta | Terraza sobre tres plantas | Azotea sobre cuatro plantas | Remates asociados |
+|---|---:|---:|---:|---:|
+| Norte | 39,6 m² | 101,6 m² | 738,6 m² | 19 |
+| Centro | 38,4 m² | 199,7 m² | 645,5 m² | 16 |
+| Sur | 39,0 m² | 100,5 m² | 745,2 m² | 20 |
+
+![Vista elevada del simulador con las tres cubiertas y el parque en primer plano](media/azoteas-parque.jpg)
+
+La [malla](../apps/web/hoya.ts) conserva los salientes y el contorno de colisión de OSM en las tres primeras plantas. Se abre un patio sobre la primera y se retranquea la última siguiendo el [polígono de cada parte](../core/homes.json). Las alturas intermedias, los huecos, las piezas de ventilación, los colores y los acabados son interpretaciones. Se han proyectado las plantas en el mapa de detalle.
+
+Las [ortofotos del PNOA](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) de 2021 y de máxima actualidad proceden de las peticiones `hoya-central` y `hoya-sur` del [manifiesto](../geo/north.json), a 20 cm por píxel. Las cubiertas se desplazan entre los vuelos. Para cada bloque se buscan manchas claras pequeñas dentro del paño superior, se estima un desplazamiento común por consenso y se emparejan las más próximas en ambas direcciones. En el eje de la calle, la diferencia aparente entre vuelos es de 1,88 a 1,97 m. El filtro de 32 cm sobre el residuo del emparejamiento mide concordancia interna. Las posiciones absolutas se aproximan centrando la fila occidental de cada cubierta en el bloque. Faltan observaciones de altura y función de los 55 remates.
+
+![Portales y banda oriental de aparcamiento en el modelo](media/portales-parque.jpg)
+
+La ortofoto de 2021 permite seguir 79 trazos junto al aparcamiento. Se aceptan máximos con contraste transversal, longitud compatible y al menos un vecino a entre 1,7 y 2,5 m. Se conservan las interrupciones del perfil. También se aprecian dos óvalos a 43,3 y 74,35 m desde el extremo norte del tramo. Se ha interpretado el numeral como 40 por el atributo de la [vía 32196776](https://www.openstreetmap.org/way/32196776). Su lectura y vigencia requieren comprobación en calle. No generan penalizaciones nuevas.
+
+La línea del eje se prolonga desde los 70,2 m hasta el comienzo del tramo ya medido al sur, interpolando bajo las sombras. Se retiraron los guiones automáticos del centro y del borde en esta recta. El [trazado](../core/home.ts) de la vista, el plano y el material de contacto es común. Quedan por medir el extremo norte de la línea, sus interrupciones y el ancho efectivo de los carriles. El hueco para la práctica de aparcamiento sigue siendo simulado.
 
 ## Glorieta de Lomo San Lázaro
 
@@ -174,18 +196,26 @@ Las capturas de Chrome muestran los dos puntos de vista después de frenar y gir
 
 ## Fondos del Segura
 
-La [vía 158857613](https://www.openstreetmap.org/way/158857613) figura en el extracto como calle asfaltada de sentido único con dos carriles, aceras a ambos lados y límite de 40 km/h. El tramo recto de 274,94 m discurre al este del Estadio de Gran Canaria. El acceso desde el mapa y la práctica miran hacia el norte. El eje del grafo se conserva para el cálculo de rutas.
+La [vía 158857613](https://www.openstreetmap.org/way/158857613) figura en el extracto como calle asfaltada de sentido único con dos carriles, aceras a ambos lados y límite de 40 km/h. El tramo recto de 274,94 m discurre al este del Estadio de Gran Canaria. El acceso desde el mapa mira hacia el norte. Se conserva el eje del grafo para las rutas. **El simulador reserva un carril de paso y representa plazas en espiga en el lado del estadio.** Esta interpretación de las imágenes históricas difiere de la etiqueta de carriles de OSM. Falta comprobar la señalización vigente sobre el terreno.
 
 ![Calzada y frente de viviendas desde el sur de Fondos del Segura](media/fondos.jpg)
 
 El [extractor](../geo/fondos.py) analiza tres recortes de 380 × 620 m en EPSG:4083, solicitados a 0,20 m por píxel. Las [peticiones y huellas](../geo/north.json) corresponden a PNOA de máxima actualidad y a las capas PNOA2018 y PNOA2021 del [servicio histórico del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Solo se distribuyen las medidas derivadas de esta consulta.
 
-* Se proyectan las imágenes sobre el eje del tramo. En cada edición histórica, 21 ventanas de 12 m entre las estaciones 20 y 260 m localizan por contraste la línea discontinua y las marcas laterales. El algoritmo busca en bandas próximas al trazado esperado. La diferencia máxima entre ediciones para el centro fue 0,10 m. Depende de la interpolación y de la restricción de búsqueda. No representa precisión topográfica.
-* La recta común se desplaza hacia la derecha del eje 0,7105 m al inicio y unos 1,21 m hacia la izquierda al final. Las medianas de las semicalzadas son 3,075 m al oeste y 3,425 m al este. El modelo usa 3,08 y 3,42 m. Hay una transición aproximada en los tramos contiguos.
+* Se proyectan las imágenes sobre el eje del tramo. En cada edición histórica, 21 ventanas de 12 m entre las estaciones 20 y 260 m localizan por contraste los extremos blancos de las plazas y otros máximos de brillo laterales. El algoritmo busca en bandas próximas al trazado esperado. La diferencia máxima entre ediciones para esa referencia fue 0,10 m. Depende de la interpolación y de la restricción de búsqueda. No representa precisión topográfica.
+* La recta común se desplaza hacia la derecha del eje 0,7105 m al inicio y unos 1,21 m hacia la izquierda al final. Las medianas de las distancias a los máximos laterales son 3,075 m al oeste y 3,425 m al este. Solo la segunda se interpreta como ancho de paso, redondeado a 3,42 m. Hay una transición aproximada en los tramos contiguos.
 * Con filtros de longitud y separación quedan 81 trazos en 2018 y 79 en 2021, con una mediana de 3 m entre comienzos sucesivos. Se conservan los de 2021 y tres posiciones adicionales de 2018. La edición de máxima actualidad presenta sombra intensa. En solo nueve de las 82 posiciones la media RGB del punto central supera 60 sobre 255. Ese umbral no identifica pintura por sí solo. Quedan por comprobar el estado actual y los huecos sin marca visible.
-* Las [82 franjas centrales](../core/fondos.json) se comparten entre el material bajo cada neumático y la escena. El ancho de 15 cm de la pintura, la repetición lateral, los 2,08 y 2,06 m reservados para aparcar, los bordillos y el alumbrado son estimaciones. Hay 36 coches simulados junto a las aceras. Las plazas y los espacios de acceso no están certificados.
+* Desde los [82 trazos longitudinales](../core/fondos.json), la [segunda extracción](../geo/segura.py) busca prolongaciones oblicuas hacia el estadio. Compara 29 muestras por línea con dos bandas separadas 38 cm a lo largo de la calle. Prueba 23 pendientes y 33 desplazamientos por vuelo y limita la influencia del brillo de los coches. Por cada metro transversal se miden 0,66 m longitudinales en 2018 y 0,68 m en 2021. Hay contraste medio de al menos 12 niveles en 69 y 67 posiciones respectivamente, 64 comunes. Se dibujan las 72 diagonales con apoyo en al menos un vuelo. Se deja el hueco en las otras diez. La profundidad común de 4,20 m se deduce de la caída del contraste medio.
+* En el lado de las viviendas hay 95 pares de picos a menos de 43,5 cm entre ambos vuelos en la distancia ponderada. Se retienen [92 posiciones](../core/segura.json) después de filtrar anchura aparente, brillo y distancia al eje. Solo cinco vuelven a dar un pico próximo en la imagen de máxima actualidad. Los trazos no se repiten con un periodo fijo. La anchura de la pintura, el borde exterior, los vados y las luminarias siguen siendo aproximaciones.
+* La ocupación es sintética. Se colocan 38 coches en espiga entre diagonales próximas y 19 en línea al este. Se evita el entorno de tres accesos y de los troncos cartografiados. La calzada visible, los obstáculos, las huellas de pintura de cada neumático y la circulación ordinaria comparten esta distribución. La [variante de Academia](uso.md#cambio-de-carril-en-fondos-del-segura) sustituye las plazas oblicuas por un segundo carril para el ejercicio.
 
 Las fachadas se ajustan a las huellas de Catastro mediante los contornos [830855571](https://www.openstreetmap.org/way/830855571), [830855563](https://www.openstreetmap.org/way/830855563), [830855555](https://www.openstreetmap.org/way/830855555) y [830855551](https://www.openstreetmap.org/way/830855551) de OSM. Se han modelado galerías, persianas, toldos, portales y garajes. El trazado de los cierres, los árboles y la conexión peatonal [1046957678](https://www.openstreetmap.org/way/1046957678) proceden de cartografía. Los acabados, la distribución de los huecos, las alturas de los cerramientos, las pendientes de acceso y la iluminación son interpretaciones visuales.
+
+El nuevo recorte de [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html) recupera 45 cuerpos de menos de 25 m², con 330,64 m² de huella sumada, además de los 32 del paquete base. Las cuatro parcelas cuentan con 14, 14, 14 y 35 partes. En el bloque norte se recortan cuatro patios en el volumen de seis plantas y cada hueco coincide con un cuerpo de una planta. Tras redondear a decímetros, la cubierta pasa de 2.047,105 a 1.726,245 m². Los tiradores y los umbrales de los portales siguen el relieve local. Las puertas, buzones, paños de ventilación, persianas e interiores son detalles generados.
+
+![Cuatro patios y cubierta del bloque norte junto al estadio](media/fondos-patios.jpg)
+
+![Portal a cota de acera con reflejos en los cristales](media/fondos-portales.jpg)
 
 ![Reflejos sobre la calzada mojada frente a los edificios de Fondos del Segura](media/fondos-mojado.jpg)
 
@@ -409,8 +439,10 @@ node tools/prepare.mjs
 .venv/bin/python geo/patios.py
 .venv/bin/python geo/matias.py
 .venv/bin/python geo/fondos.py
+.venv/bin/python geo/segura.py
 .venv/bin/python geo/signals.py
 .venv/bin/python geo/hoya_axis.py
+.venv/bin/python geo/homes.py
 .venv/bin/python geo/daylight.py
 .venv/bin/python geo/avenue.py
 .venv/bin/python geo/feria.py

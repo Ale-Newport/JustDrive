@@ -1,3 +1,4 @@
+import { wells } from "./segura.ts";
 import { mallIndex } from "./mall.ts";
 import { silhouette } from "./ballena.ts";
 import { isWest, cemeteryRow } from "./matias.ts";
@@ -37,12 +38,13 @@ export function skylineGeometry(
       isWest(row)
     )
       return;
+    const holes = wells(row);
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {
       const u = row[i] / 10,
         v = row[i + 1] / 10;
       const prev = ring.at(-1);
-      if (!prev || (prev.x - u) ** 2 + (prev.y - v) ** 2 > 1)
+      if (holes.length || !prev || (prev.x - u) ** 2 + (prev.y - v) ** 2 > 1)
         ring.push(new T.Vector2(u, v));
     }
     const h = buildingHeight(row, net);
@@ -51,7 +53,7 @@ export function skylineGeometry(
       Math.abs(T.ShapeUtils.area(ring)) < (h < 8 ? 62 : 28)
     )
       return;
-    const faces = T.ShapeUtils.triangulateShape(ring, []);
+    const faces = T.ShapeUtils.triangulateShape(ring, holes);
     if (!faces.length) return;
     const offset = vertices.length / 3,
       seed = (row[1] + row[2]) % 8;
@@ -63,12 +65,15 @@ export function skylineGeometry(
       high = Math.max(high, elevation);
     }
     const top = high + h - 0.13;
-    for (const [j, v] of ring.entries()) {
-      vertices.push(v.x, top, v.y, v.x, low - 12, v.y);
-      attributes.push(seed, 0, seed, top - low + 12);
-      const a = offset + 2 * j,
-        c = offset + 2 * ((j + 1) % ring.length);
-      indices.push(a, a + 1, c, c, a + 1, c + 1);
+    for (const contour of [ring, ...holes]) {
+      const first = vertices.length / 3;
+      for (const [j, v] of contour.entries()) {
+        vertices.push(v.x, top, v.y, v.x, low - 12, v.y);
+        attributes.push(seed, 0, seed, top - low + 12);
+        const a = first + 2 * j,
+          c = first + 2 * ((j + 1) % contour.length);
+        indices.push(a, a + 1, c, c, a + 1, c + 1);
+      }
     }
     for (const [a, b, c] of faces)
       indices.push(offset + 2 * a, offset + 2 * b, offset + 2 * c);

@@ -1,0 +1,247 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { advance, cars, vehicle, restoreVehicle } from "../core/vehicle.ts";
+import { Wipers, cycle, sweepLimit, sweepBase } from "../core/wipers.ts";
+import { filmDepth, waterContact, pond } from "../core/water.ts";
+import { net } from "./network-fixture.ts";
+import { at } from "../core/light-frame.ts";
+import { homeSite, homeLines, homePaint } from "../core/home.ts";
+import homes from "../core/homes.json";
+import { Batch } from "../apps/web/world.ts";
+import { roofDetails, setback, hoyaBlock } from "../apps/web/hoya.ts";
+import { Spray } from "../apps/web/spray.ts";
+
+const brake = { steer: 0, hand: false, gas: 0, clutch: 1, brake: 1 };
+const p = at(10, 1.43, homeSite);
+function stop(index: number, speed: number, mm: number) {
+  const c = vehicle(index, p);
+  c.v = speed / 3.6;
+  c.gear = 0;
+  c.on = false;
+  let peak = 0,
+    n = 0;
+  while (c.v > 0.03 && n++ < 2000) {
+    advance(c, brake, 0, mm >= 0, false, false, undefined, mm);
+    let lift = 0;
+    for (const t of c.tyres) {
+      assert.ok(t.waterLoad >= 0 && t.waterLoad <= 0.75 * t.load);
+      assert.ok(Math.hypot(t.force, t.lateral) <= t.load * t.grip + 1e-5);
+      lift += t.waterLoad;
+    }
+    peak = Math.max(peak, lift / (9.81 * cars[index].mass));
+  }
+  assert.ok(n < 2000);
+  return [c.dist, peak, n / 120];
+}
+test("Frenada de doce vehículos en llano con la misma entrada y cinco estados del firme", () => {
+  for (let i = 0; i < cars.length; i++) {
+    let last = 0;
+    for (const speed of [30, 50, 90, 120]) {
+      const table = [-1, 0, 1, 2, 3].map((mm) => stop(i, speed, mm));
+      for (let j = 1; j < table.length; j++) {
+        assert.ok(
+          table[j][0] > table[j - 1][0],
+          JSON.stringify({ i, speed, table }),
+        );
+        if (j > 1) assert.ok(table[j][1] > table[j - 1][1]);
+      }
+      assert.equal(table[1][1], 0);
+      assert.ok(table[4][1] > last);
+      last = table[4][1];
+      if (!i)
+        console.log(
+          "Compacto",
+          speed,
+          table
+            .map(([d, p]) => d.toFixed(2) + "/" + (100 * p).toFixed(1))
+            .join(" "),
+        );
+    }
+  }
+});
+test("La lámina se reduce en pendientes y bajo cubierta y permanece fija en el mundo", () => {
+  const { x, z } = p;
+  const full = filmDepth(3, 1, "asphalt", 0, 0, x, z);
+  assert.ok(full > 0 && full <= 3 && pond(x, z) >= 0 && pond(x, z) <= 1);
+  assert.equal(full, filmDepth(5, 1, "asphalt", 0, 0, x, z));
+  assert.equal(filmDepth(3, 0, "paint", 0, 0, x, z), 0);
+  assert.equal(filmDepth(NaN, 1, "asphalt", 0, 0, x, z), 0);
+  for (const [g, b] of [
+    [-0.1, 0],
+    [0.04, -0.03],
+    [0, 0.02],
+  ])
+    assert.ok(filmDepth(3, 1, "asphalt", g, b, x, z) < full);
+  assert.ok(filmDepth(3, 1, "gravel", 0, 0, x, z) < full);
+  for (const contact of [
+    waterContact(0, 3200, 0.2, 900, 2),
+    waterContact(3200, 3200, 0.2, 0, 2),
+  ])
+    assert.deepEqual(contact, { lift: 0, drag: 0 });
+  assert.ok(
+    waterContact(3200, 3200, 0.2, 900, 2).lift >
+      waterContact(3200, 3200, 0.18, 900, 2).lift,
+  );
+  const c = vehicle(0, net.point(7892, 0, true));
+  const plane = net.contactPlane(c, 56649, cars[0]);
+  c.v = 21;
+  advance(c, brake, plane, true, false, false, undefined, 3);
+  assert.ok(c.tyres.every((w) => w.waterDrag > 0));
+  for (let i = 0; i < 2; i++) {
+    const patch = plane.patches![i];
+    assert.ok(c.tyres[i].film <= 3 * patch.rain! && patch.rain! < 1);
+  }
+  advance(c, brake, plane, false, false, false, undefined, 3);
+  assert.ok(c.tyres.every((w) => !w.waterLoad && !w.film && !w.waterDrag));
+});
+test("Agua en dos ruedas produce un momento, frena en reversa y se reproduce desde el historial", () => {
+  const ground = {
+    bank: 0,
+    twist: 0,
+    grade: 0,
+    patches: [1, 0, 1, 0].map((rain) => ({
+      material: "asphalt" as const,
+      rain,
+      height: 0,
+    })),
+  };
+  for (const sign of [-1, 1]) {
+    const c = vehicle(0, p);
+    c.v = sign * 13;
+    c.gear = 0;
+    const run = (v: typeof c) =>
+      advance(
+        v,
+        { ...brake, brake: 0 },
+        ground,
+        true,
+        false,
+        false,
+        undefined,
+        3,
+      );
+    run(c);
+    assert.ok(Math.abs(c.v) < 13 && c.spin * sign < 0);
+    assert.ok(c.tyres[0].film > 0 && !c.tyres[1].film);
+    const copy = restoreVehicle(structuredClone(c));
+    for (let i = 0; i < 42; i++) {
+      run(copy);
+      run(c);
+    }
+    assert.deepEqual(copy, c);
+  }
+});
+test("Conmutación, estacionamiento automático y secado progresivo del parabrisas", () => {
+  const w = new Wipers();
+  const go = (t: number, switchOn: boolean, tunnel = false) =>
+    w.update(t, switchOn, tunnel, 20, 1);
+  go(20, false);
+  go(44, true);
+  assert.equal(w.angle, sweepBase);
+  assert.equal(w.previous, -1);
+  go(44 + cycle / 2, false);
+  assert.ok(Math.abs(w.angle - sweepBase - sweepLimit) < 1e-8);
+  go(44 + cycle * 0.81, false);
+  assert.ok(w.angle > sweepBase);
+  go(44 + cycle + 0.03, false);
+  assert.equal(w.angle, sweepBase);
+  assert.ok(Math.abs(w.idle - 0.03) < 1e-8);
+  go(47, true);
+  assert.ok(w.previous > 1);
+  go(47.12, true, true);
+  const before = w.soak;
+  go(49, true, true);
+  assert.ok(w.soak < before && before < 1 && w.soak > 0.35);
+  go(50, true);
+  assert.ok(w.soak > 0.85);
+  go(0, false);
+  assert.equal(w.phase, 0);
+  assert.equal(w.previous, -1);
+});
+test("El aerosol se desprende de las ruedas, cae y no salta al rebobinar", () => {
+  const mist = new Spray(),
+    v = { x: 2, z: 1 };
+  mist.begin(0, v, 720, 1);
+  mist.begin(0.1, v, 720, 1);
+  mist.emit(net, p, 20021, 0, 0, 3);
+  assert.equal(mist.end(), 0);
+  mist.emit(net, p, 20021, 0, 14, 2);
+  const initial = mist.end();
+  assert.ok(initial > 30);
+  const pos = mist.mesh.geometry.getAttribute("position");
+  const x = pos.getX(0),
+    y = pos.getY(0);
+  mist.begin(0.16, v, 720, 1);
+  mist.end();
+  assert.ok(pos.getY(0) > y && pos.getX(0) !== x);
+  mist.begin(0.82, v, 720, 1);
+  assert.equal(mist.end(), 0);
+  mist.begin(0.92, v, 720, 1);
+  mist.emit(net, p, 20021, 0, -12, 2);
+  assert.ok(mist.end() > 0);
+  mist.begin(0.1, v, 720, 1);
+  assert.equal(mist.end(), 0);
+  mist.mesh.material.dispose();
+  mist.mesh.geometry.dispose();
+});
+test("Los 79 trazos, los dos óvalos y la línea del parque coinciden con las ruedas en ambos sentidos", () => {
+  assert.equal(homes.marks.length, 79);
+  assert.equal(homes.ovals.length, 2);
+  assert.equal(homeLines.length, 210);
+  const s = cars[0];
+  for (const {
+    a: [u, q],
+    b: [U, Q],
+  } of homeLines) {
+    const m = (u + U) / 2,
+      k = (q + Q) / 2;
+    assert.ok(homePaint(at(m, k, homeSite)));
+    for (const sign of [-1, 1])
+      for (let j = 0; j < 4; j++) {
+        const c = at(
+          m - sign * ((j < 2 ? 1 : 0) - s.staticFront) * s.base,
+          k - sign * (j % 2 ? 0.5 : -0.5) * s.track,
+          homeSite,
+        );
+        if (sign < 0) c.yaw += Math.PI;
+        const plane = net.contactPlane(c, sign * 20021, s);
+        assert.equal(plane.patches?.[j].material, "paint");
+      }
+  }
+  assert.ok(!homePaint(at(43.3, -1.95, homeSite)));
+});
+test("Tres azoteas, terrazas y patios conservan sus áreas de Catastro tras la triangulación", () => {
+  const count = homes.homes.reduce((n, h) => n + h.caps.length, 0);
+  assert.equal(count, 55);
+  for (const d of homes.homes) {
+    assert.ok(hoyaBlock(d.ring));
+    const fake = d.ring.slice();
+    fake[12]++;
+    assert.ok(!hoyaBlock(fake));
+    const b = new Batch();
+    roofDetails(b, d.ring, 185, false);
+    const area = (h: number) => {
+      let sum = 0;
+      for (let j = 0; j < b.xyz.length; j += 9) {
+        const [x, y, z, a, Y, c, m, k, n] = b.xyz.slice(j, j + 9);
+        if (Math.max(Math.abs(h - y), Math.abs(h - Y), Math.abs(h - k)) < 1e-6)
+          sum += Math.abs((a - x) * (n - z) - (m - x) * (c - z)) / 2;
+      }
+      return sum;
+    };
+    for (const [height, ring] of [
+      [185, d.roof],
+      [185 - setback + 0.021, d.terrace],
+      [185 - 3 * setback, d.well],
+    ] as const) {
+      const size =
+        Math.abs(
+          ring.reduce((sum, [u, q], i) => {
+            const [v, r] = ring[(i + 1) % ring.length];
+            return sum + u * r - v * q;
+          }, 0),
+        ) / 2;
+      assert.ok(Math.abs(area(height) - size) < 1e-4);
+    }
+  }
+});

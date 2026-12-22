@@ -169,7 +169,7 @@ export class Traffic {
     this.net = net;
     this.service = new Service(net);
     this.priority = new FeriaPriority(net);
-    this.straight = changeSite(net)?.edge;
+    if (net.twoLaneCourse) this.straight = changeSite(net)?.edge;
     this.density = density;
     this.random = rng(seed);
     const axis = hoyaAxis(net);

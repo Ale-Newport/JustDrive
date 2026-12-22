@@ -10,6 +10,7 @@ import { changeSite } from "../core/fondos.ts";
 // Record pedals and steering offline against the production terrain. The
 // browser receives only Gamepad API readings and the indicator key.
 function recording() {
+  const course = net.withPassingCourse();
   const start = changeSite(net),
     wet = true;
   const c = vehicle(0, net.point(start.edge, start.t, true)),
@@ -38,7 +39,7 @@ function recording() {
     advance(
       c,
       { ...u, hand: false, brake: b, gas, steer },
-      net.contactPlane(c, i, cars[0]),
+      course.contactPlane(c, i, cars[0]),
       wet,
       false,
       false,
@@ -91,9 +92,11 @@ try {
   await photo("map");
   await click("academy");
   await click("lesson:14");
+  assert.match(await page.innerText("dialog"), /Circuito simulado/);
   await photo("setup");
   await click("changeDemo");
   await prompt("Arranca");
+  assert.match(await page.innerText("#streetNow"), /Circuito simulado/);
   await photo("begin");
   await prompt("Observa el espejo");
   await page.keyboard.press("c");
@@ -161,6 +164,27 @@ try {
   await page.click("#finish");
   await page.waitForSelector("dialog[open]");
   assert.match(await page.locator("dialog").innerText(), /Carril ocupado/);
+  await page.reload();
+  await page.waitForSelector("#go:enabled");
+  await click("academy");
+  await click("lesson:14");
+  await click("changeTraffic");
+  for (let i = 0; i < 2; i++) {
+    await page
+      .locator("#streetNow")
+      .filter({ hasText: "Circuito simulado" })
+      .waitFor();
+    await page.locator("#entry").waitFor({ state: "detached" });
+    await photo("traffic-" + i);
+    await page.keyboard.press("Escape");
+    await page.click("#finish");
+    await page.waitForSelector("dialog[open]");
+    assert.match(
+      await page.innerText("dialog"),
+      /Circuito simulado con tráfico/,
+    );
+    if (!i) await click("repeat");
+  }
   assert.deepEqual(issues, []);
 } finally {
   console.log(issues);

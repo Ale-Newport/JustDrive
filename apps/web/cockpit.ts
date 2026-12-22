@@ -1,4 +1,5 @@
 import * as T from "three";
+import { glassMaterial } from "./mirror.ts";
 import { box } from "./car.ts";
 import { clamp } from "../../core/network.ts";
 import { cars, type Vehicle } from "../../core/vehicle.ts";
@@ -187,6 +188,12 @@ export function steering(
   cabin.add(group);
 }
 
+export function pillars(cabin: T.Group, dark: T.Material) {
+  for (const x of [-0.49, 1.11])
+    box(cabin, dark, x, 0.08, -0.64, 0.077, 1.08, 0.085, 0.025).rotation.x =
+      0.47;
+}
+
 // Mirror frames and attachment arms are fixed to the door. Driver and
 // passenger see the same geometry when they turn their heads.
 export function door(
@@ -206,8 +213,9 @@ export function door(
   box(mount, trim, 0, 0, 0.008, 0.195, 0.112, 0.017, 0.007);
   const mirror = new T.Mesh(
     new T.PlaneGeometry(0.186, 0.104),
-    new T.MeshBasicMaterial({ map: texture, side: T.DoubleSide }),
+    glassMaterial(texture, true),
   );
+  mirror.name = "mirror-" + sign;
   mirror.scale.x = -1;
   mirror.position.z = 0.017;
   mount.add(mirror);
@@ -230,6 +238,7 @@ export function door(
   box(cabin, dark, x, -0.417, 0.487, 0.1, 0.54, 0.93, 0.03);
   box(cabin, inlay, x - sign * 0.047, 0.02, 0.389, 0.021, 0.54, 0.049, 0.008);
   box(cabin, trim, x - sign * 0.064, 0.19, 0.389, 0.015, 0.066, 0.055, 0.008);
+  return mirror.material.userData.focus as { value: number };
 }
 export function upholstery(
   cabin: T.Group,
@@ -246,6 +255,7 @@ export function upholstery(
     const seat = new T.Group();
     cabin.add(seat);
     seat.position.x = x;
+    if (x === 0) seat.name = "driver-seat";
     box(seat, dark, 0, -0.496, 0.01, 0.46, 0.115, 0.475, 0.049);
     const back = new T.Group();
     seat.add(back);

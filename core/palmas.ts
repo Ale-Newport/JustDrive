@@ -1,4 +1,5 @@
 import { plan } from "./lights.ts";
+import segura from "./segura.json";
 import patios from "./patios.json";
 import { strFromU8 } from "fflate";
 import { clamp } from "./network.ts";
@@ -15,8 +16,18 @@ export class Palmas {
     this.layers = JSON.parse(strFromU8(features));
     this.city = JSON.parse(strFromU8(buildings));
     // Local cadastral cutouts from the pinned lp-1/OSM pair.
-    for (const part of [...patios.lugo.parts, ...plan.residence.parts]) {
-      const key = Math.floor(part[1] / 1600) * 512 + Math.floor(part[2] / 1600);
+    const keyOf = (part: number[]) =>
+      Math.floor(part[1] / 1600) * 512 + Math.floor(part[2] / 1600);
+    const high = segura.high;
+    const ok = this.city.additions[keyOf(high)]?.some(
+      (r) => r.length === high.length && high.every((v, i) => r[i] === v),
+    );
+    for (const part of [
+      ...patios.lugo.parts,
+      ...plan.residence.parts,
+      ...(ok ? segura.infill : []),
+    ]) {
+      const key = keyOf(part);
       (this.city.additions[key] ??= []).push(part);
     }
     this.dem = new Int16Array(dem.buffer, dem.byteOffset, dem.byteLength / 2);

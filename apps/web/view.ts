@@ -1,3 +1,4 @@
+import { wheelDegrees } from "../../core/steering.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import { ContactShade } from "./contact-shade.ts";
 import { Gearbox } from "./gearbox.ts";
@@ -9,7 +10,16 @@ import {
   timeLabel,
 } from "../../core/daylight.ts";
 import { Headlights } from "./headlights.ts";
-import { cluster, door, steering, leather, upholstery } from "./cockpit.ts";
+import { mirrors, sight, type Glass } from "../../core/mirrors.ts";
+import { glassMaterial, mirrorCamera, inspectGlass } from "./mirror.ts";
+import {
+  cluster,
+  door,
+  pillars,
+  steering,
+  leather,
+  upholstery,
+} from "./cockpit.ts";
 import { ReverseScreen } from "./reverse.ts";
 import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
@@ -21,7 +31,10 @@ import { solarHorizon } from "../../core/horizon.ts";
 import { Horizon, Ranges } from "./horizon.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { prevailing, windAt } from "../../core/wind.ts";
-import { rainfall, windscreen } from "./weather.ts";
+import { Spray } from "./spray.ts";
+import { filmSetting } from "../../core/water.ts";
+import { Wipers } from "../../core/wipers.ts";
+import { rainfall, windscreen, blades } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
 import {
@@ -57,7 +70,7 @@ export class View {
   scene = new T.Scene();
   world: World;
   cam: T.PerspectiveCamera;
-  rear = new T.PerspectiveCamera(21, 3.8, 0.12, 650);
+  rear = mirrorCamera(0);
   root = new T.Group();
   model: T.Group;
   actors: T.Group[] = [];
@@ -115,8 +128,26 @@ export class View {
     new T.WebGLRenderTarget(336, 204),
     new T.WebGLRenderTarget(336, 204),
   ];
-  sideCamera = new T.PerspectiveCamera(32, 224 / 136, 0.15, 650);
+  sideCamera = mirrorCamera(1);
   lastMirror = -1;
+  focus?: Glass;
+  private focusStrength = 1;
+  glance(side: Glass | undefined, dt: number) {
+    if (this.mode !== 1) {
+      this.focus = undefined;
+      this.focusStrength = 0;
+      return;
+    }
+    if (this.focus === undefined) {
+      this.focusStrength = 0;
+      this.focus = side;
+    }
+    const direction = side === undefined || this.focus !== side ? -1 : 1;
+    this.focusStrength = clamp(this.focusStrength + direction * dt * 5, 0, 1);
+    if (!this.focusStrength) this.focus = side;
+  }
+  driverSeat: T.Object3D;
+  readonly guides = new Map<Glass, { value: number }>();
   rain?: ReturnType<typeof rainfall>;
   glass?: ReturnType<typeof windscreen>;
   lastCell = "";
@@ -127,7 +158,9 @@ export class View {
   time = 0;
   panel = new T.CanvasTexture(document.createElement("canvas"));
   dash = new T.CanvasTexture(document.createElement("canvas"));
-  wiper = new T.Group();
+  private spray?: Spray;
+  private blades: T.Group[];
+  readonly sweep = new Wipers();
   flash = false;
   indicator = 0;
   braking = false;
@@ -339,6 +372,7 @@ export class View {
     box(this.cabin, chrome, 0.374, -0.354, -0.283, 0.122, 0.009, 0.151, 0.006);
     box(this.cabin, dark, 0.374, -0.348, -0.283, 0.108, 0.019, 0.139, 0.005);
     upholstery(this.cabin, dark, trim, inlay);
+    this.driverSeat = this.cabin.getObjectByName("driver-seat")!;
     this.gearbox = new Gearbox(
       this.cabin,
       spec.auto,
@@ -364,18 +398,7 @@ export class View {
       0.155,
       0.012,
     );
-    for (const x of [-0.49, 1.11])
-      box(
-        this.cabin,
-        dark,
-        x,
-        0.08,
-        -0.64,
-        0.077,
-        1.08,
-        0.085,
-        0.025,
-      ).rotation.x = 0.47;
+    pillars(this.cabin, dark);
     steering(
       this.wheel,
       this.cabin,
@@ -389,10 +412,11 @@ export class View {
     );
     const mirror = new T.Mesh(
       new T.PlaneGeometry(0.239, 0.062),
-      new T.MeshBasicMaterial({ map: this.mirror.texture, side: T.DoubleSide }),
+      glassMaterial(this.mirror.texture, false),
     );
     mirror.position.set(0.252, 0.167, -0.53);
     mirror.scale.x = -1;
+    this.guides.set(0, mirror.material.userData.focus);
     this.cabin.add(mirror);
     box(this.cabin, dark, 0.252, 0.167, -0.544, 0.25, 0.075, 0.018, 0.008);
     this.cam.add(this.cabin);
@@ -438,17 +462,18 @@ export class View {
         0.004,
       );
     }
-    box(this.wiper, dark, 0.31, 0, 0, 0.63, 0.009, 0.011);
-    this.wiper.position.set(-0.31, -0.235, -0.805);
-    this.cabin.add(this.wiper);
-    for (const sign of [-1, 1])
-      door(
-        this.cabin,
+    this.blades = blades(this.cabin, dark, trim);
+    for (const sign of [-1, 1] as const)
+      this.guides.set(
         sign,
-        this.sideMirrors[sign > 0 ? 1 : 0].texture,
-        dark,
-        trim,
-        inlay,
+        door(
+          this.cabin,
+          sign,
+          this.sideMirrors[sign > 0 ? 1 : 0].texture,
+          dark,
+          trim,
+          inlay,
+        ),
       );
     this.shade = new ContactShade(cars[s.car], true);
     this.model.add(this.shade);
@@ -456,8 +481,14 @@ export class View {
     if (s.weather === 2) {
       this.glass = windscreen();
       this.cabin.add(this.glass);
+      this.lighting?.bindGlass(this.glass);
       this.rain = rainfall();
       this.scene.add(this.rain);
+      if (s.quality > 0) {
+        this.spray = new Spray();
+        this.root.add(this.spray.mesh);
+        this.world.reflection!.film.value = filmSetting(s.water);
+      }
     }
     this.applySun();
     this.resize();
@@ -595,8 +626,8 @@ export class View {
     this.dash.needsUpdate = true;
   }
   resize() {
-    const w = innerWidth,
-      h = innerHeight;
+    const w = this.renderer.domElement.clientWidth || innerWidth,
+      h = this.renderer.domElement.clientHeight || innerHeight;
     this.renderer.setSize(w, h, false);
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
@@ -761,6 +792,24 @@ export class View {
       offsets,
     );
     for (const bus of this.buses.values()) bus.model.visible = false;
+    const spray = this.spray;
+    if (spray) {
+      spray.begin(
+        t,
+        wind,
+        renderer.domElement.height,
+        this.rain!.material.uniforms.light.value,
+      );
+      spray.emit(
+        world.net,
+        center,
+        this.edge,
+        car.index,
+        car.v,
+        s.water,
+        car.tyres,
+      );
+    }
     let visibleCars = 0;
     actors.forEach((p) => {
       const autoLights =
@@ -793,6 +842,15 @@ export class View {
       const actor = this.actors[i];
       place(actor, p);
       const edge = p.edge ?? 0;
+      if (spray && Math.hypot(p.x - x, p.z - z) < 48)
+        spray.emit(
+          world.net,
+          p,
+          edge,
+          trafficModel(i),
+          p.v ?? 0,
+          filmSetting(s.water),
+        );
       if (world.net.devices.edges.has(Math.abs(edge))) {
         const base = cars[trafficModel(i)].base;
         const at = (d: number) =>
@@ -815,6 +873,7 @@ export class View {
         t % 1 < 0.52 ? p.indicator || 0 : 0,
       );
     });
+    spray?.end();
     this.actors.forEach((g, i) => (g.visible = i < visibleCars));
     world.parked.forEach((p, i) => {
       let g = this.parked.get(i);
@@ -933,6 +992,32 @@ export class View {
       cam.position.z + Math.sin(rot),
     );
     if (inside) cam.rotateZ(0.78 * (Math.atan(bank + lean) + car.roll));
+    const reference = inside
+      ? new T.Quaternion().setFromEuler(
+          new T.Euler(
+            Math.atan(grade + nose - car.pitch * 0.7 - 0.055),
+            -yaw - Math.PI / 2,
+            0.78 * (Math.atan(bank + lean) + car.roll),
+            "YXZ",
+          ),
+        )
+      : undefined;
+    const shift = (cam.position.z - cz) * dx - (cam.position.x - cx) * dz;
+    const fore = (cam.position.x - cx) * dx + (cam.position.z - cz) * dz;
+    if (this.focus !== undefined && reference)
+      inspectGlass(
+        cam,
+        reference,
+        this.focus,
+        s,
+        this.focusStrength,
+        shift,
+        fore,
+      );
+    else if (cam.fov !== s.fov) {
+      cam.fov = s.fov;
+      cam.updateProjectionMatrix();
+    }
     this.sky.material.uniforms.clockTime.value = t;
     const ambient = tunnel ? windAt(s.wind, s.seed, t, car) : wind;
     world.sway.value.set(ambient.x, ambient.z, t);
@@ -976,18 +1061,30 @@ export class View {
       (rear - 3) * grade - 0.18,
       (rear - 3) * dz,
     );
+    const sweep = this.sweep;
+    sweep.update(
+      t,
+      this.wiping,
+      tunnel,
+      Math.abs(car.v),
+      -dz * wind.x + dx * wind.z - car.side,
+    );
+    for (const blade of this.blades) blade.rotation.z = sweep.angle;
     if (this.rain) {
       this.rain.visible = !tunnel;
-      this.glass!.visible = !tunnel;
       this.rain.position.copy(cam.position);
       this.rain.material.uniforms.time.value = t;
       const vx = dx * car.v - dz * car.side - wind.x,
         vz = dz * car.v + dx * car.side - wind.z;
       this.rain.material.uniforms.speed.value.set(vx, vz);
       const uniforms = this.glass!.material.uniforms;
-      uniforms.time.value = t;
-      uniforms.speed.value = Math.hypot(vx, vz);
-      if (this.wiping) uniforms.lastPass.value = t;
+      uniforms.flow.value = sweep.flow;
+      uniforms.phase.value = sweep.phase;
+      uniforms.idle.value = sweep.idle;
+      uniforms.previous.value = sweep.previous;
+      uniforms.sheltered.value = sweep.sheltered;
+      uniforms.soak.value = sweep.soak;
+      uniforms.across.value = sweep.side;
     }
     this.cabin.visible = false;
     this.reflections?.render(
@@ -1023,83 +1120,63 @@ export class View {
         t,
         this.scan,
       );
-      this.rear.position.set(
-        -dx * 1.93,
-        spec.height * 0.808 + rise - 1.93 * (grade + nose),
-        -dz * 1.93,
-      );
-      const center = yaw + ((s.mirrorCenter || 0) * Math.PI) / 180;
-      this.rear.lookAt(
-        -Math.cos(center) * 10,
-        spec.height * 0.808 - 0.19 + rise - (grade + nose) * 10,
-        -Math.sin(center) * 10,
-      );
-      if (t - this.lastMirror > (s.quality === 0 ? 0.125 : 0.06)) {
+      if (
+        t < this.lastMirror ||
+        t - this.lastMirror > (s.quality === 0 ? 0.125 : 0.06)
+      ) {
         this.lastMirror = t;
-        // Reuse the main camera's sun map for all three mirrors.
+        const shadow = renderer.shadowMap.autoUpdate,
+          target = renderer.getRenderTarget();
+        const body = {
+          yaw,
+          grade: Math.tan(model.rotation.x),
+          bank: Math.tan(model.rotation.z),
+          rise,
+          index: car.index,
+        };
         renderer.shadowMap.autoUpdate = false;
-        model.visible = true;
-        const mirrorOffset = spec.width * 0.5 + 0.106;
-        for (const d of [-1, 1]) {
-          this.sideCamera.position.set(
-            dx * 0.31 - dz * d * mirrorOffset,
-            spec.height * 0.707 +
-              rise +
-              0.31 * (grade + nose) +
-              d * (bank + lean),
-            dz * 0.31 + dx * d * mirrorOffset,
-          );
-          const side =
-            yaw - (d * ((d < 0 ? s.mirrorL : s.mirrorR) ?? 11) * Math.PI) / 180;
-          this.sideCamera.lookAt(
-            this.sideCamera.position.x - Math.cos(side) * 10,
-            this.sideCamera.position.y +
-              Math.tan(((s.mirrorPitch ?? -4) * Math.PI) / 180) * 10 -
-              (grade + nose) * 10,
-            this.sideCamera.position.z - Math.sin(side) * 10,
-          );
-          renderer.setRenderTarget(this.sideMirrors[d > 0 ? 1 : 0]);
-          renderer.render(this.scene, this.sideCamera);
+        try {
+          for (const d of mirrors) {
+            const camera = d === 0 ? this.rear : this.sideCamera;
+            const {
+              origin: o,
+              forward: v,
+              up,
+            } = sight(s, d, body, shift, fore);
+            camera.up.set(up.x, up.y, up.z);
+            camera.position.set(o.x, o.y, o.z);
+            camera.lookAt(o.x + v.x, o.y + v.y, o.z + v.z);
+            model.visible = d !== 0;
+            renderer.setRenderTarget(
+              d === 0 ? this.mirror : this.sideMirrors[d > 0 ? 1 : 0],
+            );
+            renderer.render(this.scene, camera);
+          }
+        } finally {
+          model.visible = false;
+          renderer.setRenderTarget(target);
+          renderer.shadowMap.autoUpdate = shadow;
         }
-        model.visible = false;
-        renderer.setRenderTarget(this.mirror);
-        renderer.render(this.scene, this.rear);
-        renderer.setRenderTarget(null);
-        renderer.shadowMap.autoUpdate = true;
       }
+      this.driverSeat.position.set(0, s.seat / 100, s.seatBack / 100);
       this.cabin.visible = true;
       if (t - this.time > 0.08 || !this.time) {
         this.instruments(car);
         this.time = t;
       }
-      this.wiper.visible = this.wiping;
-      this.wiper.rotation.z = (1 - Math.cos(t * 5)) * 0.78;
       // Cancel the head transform only. Seat offsets move the eye relative
       // to the dashboard and the passenger looks through the same cabin.
-      const reference = new T.Quaternion().setFromEuler(
-        new T.Euler(
-          Math.atan(grade + nose - car.pitch * 0.7 - 0.055),
-          -yaw - Math.PI / 2,
-          0.78 * (Math.atan(bank + lean) + car.roll),
-          "YXZ",
-        ),
-      );
-      this.cabin.quaternion.copy(cam.quaternion).invert().multiply(reference);
+      this.cabin.quaternion.copy(cam.quaternion).invert().multiply(reference!);
       this.cabin.position
         .set(
-          (mode === 4 ? -0.705 : 0) +
-            (cam.position.x - cx) * dz -
-            (cam.position.z - cz) * dx,
+          (mode === 4 ? -0.705 : 0) - shift,
           -s.seat / 100,
-          -(s.seatBack || 0) / 100 +
-            (cam.position.x - cx) * dx +
-            (cam.position.z - cz) * dz,
+          -(s.seatBack || 0) / 100 + fore,
         )
         .applyQuaternion(this.cabin.quaternion);
 
       this.wheel.rotation.z =
-        (-car.wheel * (s.steeringDegrees || 900) * Math.PI) /
-        (360 * cars[car.index].steer);
+        (-wheelDegrees(car, s.steeringDegrees || 900) * Math.PI) / 180;
       this.gearbox.update(car, this.pedals);
     }
     if (this.lighting)

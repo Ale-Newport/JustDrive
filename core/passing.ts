@@ -1,7 +1,7 @@
 import { easing, east, west, frame, length, station } from "./fondos.ts";
 import { angle, type Pose, clamp } from "./network.ts";
 
-// Only for the surveyed straight on Fondos del Segura. Both lanes are in
+// Only for the simulated two-lane training layout. Both lanes are in
 // the same direction. Signal first, then interpolate in metres (not time).
 export type Pass = {
   side: -1 | 1;

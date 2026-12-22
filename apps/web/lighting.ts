@@ -1,3 +1,4 @@
+import { droplets, refraction, type windscreen } from "./weather.ts";
 import * as T from "three";
 
 // Ambient obscurance from the current camera depth. A single visibility
@@ -72,7 +73,9 @@ const highlights = `
       vec2 uv=uv0+inverseSize*(vec2(float(i),float(j))*2.-1.);
       vec3 rgb=texture2D(hdrScene,uv).rgb;
       float v=max(rgb.r,max(rgb.g,rgb.b));
-      sum+=min(rgb,vec3(7.))*smoothstep(.59,1.35,v);
+      // Bound the energy of a bright patch without turning the reflected
+      // colour of a nearby car into a white emitter.
+      sum+=rgb*(3.25/max(3.25,v))*smoothstep(.67,1.59,v);
     }
     gl_FragColor=vec4(sum*.25,1.);
   }`;
@@ -93,6 +96,10 @@ const composite =
   depthFunctions +
   `
   uniform sampler2D colorBuffer;
+  #ifdef WINDSCREEN
+  ${droplets}
+  ${refraction}
+  #endif
   uniform sampler2D aoBuffer;
   uniform vec3 disc;
   uniform vec2 tangentSize;
@@ -137,9 +144,17 @@ const composite =
       float veil=.091/(1.+r2*6.4)+.34/(1.+r2*115.);
       color+=vec3(1.,.693,.38)*sun*disc.z*veil;
     }
-    // Gentle highlight rolloff retains bright paint and headlamp details.
-    vec3 excess=max(color-.58,vec3(0.));
-    color= min(color,vec3(.58))+excess/(1.+excess*2.);
+    #ifdef WINDSCREEN
+      color=wetView(color,uv0,d);
+    #endif
+    // Roll off the brightest component and apply the same gain to all
+    // channels. Reserve a little headroom for the final saturation pass.
+    float peak=max(color.r,max(color.g,color.b));
+    if(peak>.58){
+      float over=peak-.58;
+      float target=.58+over/(1.+2.59*over);
+      color*=target/peak;
+    }
     float grey=dot(color,vec3(.2126,.7152,.0722));
     color=max(vec3(0.),mix(vec3(grey),color,1.065));
     vec2 p=uv0-.5;
@@ -156,6 +171,18 @@ export class Lighting {
   private size = new T.Vector2();
   private visibility: T.ShaderMaterial;
   private finish: T.ShaderMaterial;
+  private glass?: ReturnType<typeof windscreen>;
+  bindGlass(glass: ReturnType<typeof windscreen>) {
+    this.glass = glass;
+    glass.visible = false;
+    this.finish.defines.WINDSCREEN = 1;
+    Object.assign(this.finish.uniforms, glass.material.uniforms, {
+      eyeToGlass: { value: new T.Matrix4() },
+      glassFov: this.visibility.uniforms.halfFov,
+      onGlass: { value: false },
+    });
+    this.finish.needsUpdate = true;
+  }
   get bloom() {
     return !!this.halo && !!this.finish.uniforms.showBloom.value;
   }
@@ -317,6 +344,15 @@ export class Lighting {
       }
     }
     renderer.setRenderTarget(null);
+    if (this.glass) {
+      const params = this.finish.uniforms;
+      params.onGlass.value = !!this.glass.parent?.visible;
+      if (params.onGlass.value)
+        params.eyeToGlass.value
+          .copy(this.glass.matrixWorld)
+          .invert()
+          .multiply(camera.matrixWorld);
+    }
     this.quad.material = this.finish;
     renderer.render(this.quad, this.camera);
   }

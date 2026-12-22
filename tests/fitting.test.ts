@@ -1,0 +1,290 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { vehicleMesh, dispose } from "../apps/web/car.ts";
+import { bodyFrame } from "../core/body.ts";
+import { net } from "./network-fixture.ts";
+import { cars } from "../core/vehicle.ts";
+import { bodyCenter } from "../core/contact.ts";
+import { hoyaBay } from "../core/parking.ts";
+import {
+  adjustment,
+  fittingSite,
+  example,
+  sight,
+  frameError,
+  mirrors,
+  reflectedRay,
+  paneCenter,
+  projectReference,
+} from "../core/mirrors.ts";
+import { duration, Fitting, walkthrough } from "../core/fitting.ts";
+import { inspectGlass, mirrorCamera } from "../apps/web/mirror.ts";
+import { pillars, door, upholstery } from "../apps/web/cockpit.ts";
+const bay = hoyaBay(net)!;
+const site = fittingSite(net, bay, 0);
+const defaults = {
+  seat: 0,
+  seatBack: 0,
+  fov: 66,
+  mirrorL: 11,
+  mirrorR: 11,
+  mirrorCenter: 0,
+  mirrorPitch: -4,
+};
+const initial = adjustment(defaults);
+const close = (a: number, b: number, tolerance = 1e-8) =>
+  assert.ok(Math.abs(a - b) < tolerance, a + " ≠ " + b);
+function scenePoint(p: { x: number; y: number; z: number }) {
+  return new T.Vector3(p.x, p.y, p.z);
+}
+test("Cristales · el reglaje nominal se conserva y los movimientos de cabeza cambian el reflejo", () => {
+  assert.equal(initial.mirrorPitchR, defaults.mirrorPitch);
+  assert.equal(initial.mirrorPitchCenter, -1);
+  for (const side of mirrors) {
+    const base = reflectedRay(defaults, side);
+    const v = scenePoint(base);
+    close(v.length(), 1);
+    close((Math.asin(v.y) * 180) / Math.PI, side ? -4 : -1);
+    close((Math.atan2(v.x, v.z) * 180) / Math.PI, side * 11);
+    for (const [shift, fore] of [
+      [0.028, 0],
+      [-0.028, 0.018],
+      [0, -0.021],
+    ]) {
+      const look = scenePoint(reflectedRay(defaults, side, shift, fore));
+      close(look.length(), 1);
+      assert.ok(v.distanceTo(look) > 0.002);
+    }
+    const raised = reflectedRay({ ...initial, seat: 7 }, side);
+    assert.ok(raised.y < base.y);
+    const right = reflectedRay({ ...initial, mirrorPitchR: 5 }, side);
+    if (side === 1) assert.ok(right.y > 0);
+    else assert.deepEqual(right, base);
+  }
+});
+test("Hoya · los tres encuadres son alcanzables en los doce vehículos y coinciden con la proyección de Three.js", () => {
+  const sweep = process.env.MIRROR_SWEEP === "1";
+  const delta = sweep ? 1 : 5;
+  let n = 0;
+  for (const [index, spec] of cars.entries()) {
+    const s = fittingSite(net, bay, index);
+    const center = bodyCenter(s.driver, spec);
+    close(center.x, bay.center.x);
+    close(center.z, bay.center.z);
+    for (let seat = -20; seat <= 20; seat += delta)
+      for (let seatBack = -12; seatBack <= 18; seatBack += delta) {
+        for (const [i, side] of mirrors.entries()) {
+          const p = example(s, { ...initial, seat, seatBack }, i);
+          const error = frameError(s, p, i);
+          assert.ok(
+            error.visible && error.aligned,
+            JSON.stringify({ index, seat, seatBack, side, error }),
+          );
+          const camera = mirrorCamera(side);
+          const feed = sight(p, side, s.body);
+          camera.position.copy(scenePoint(feed.origin));
+          camera.up.copy(scenePoint(feed.up));
+          camera.lookAt(scenePoint(feed.forward).add(camera.position));
+          camera.updateMatrixWorld();
+          const pt = scenePoint(s.targets[i].target).project(camera);
+          close(error.x, -pt.x);
+          close(error.y, pt.y);
+          assert.ok(pt.z > -1 && pt.z < 1);
+          n++;
+        }
+      }
+  }
+  assert.equal(n, sweep ? 45756 : 2268);
+});
+test("Encuadre · rechaza referencias detrás del plano de cámara o fuera del campo", () => {
+  const feed = sight(initial, 1, site.body);
+  const behind = scenePoint(feed.origin).sub(scenePoint(feed.forward));
+  const result = projectReference(feed, behind, 1);
+  assert.equal(result.visible, false);
+  assert.equal(result.aligned, false);
+  assert.equal(frameError(site, { ...initial, mirrorR: 46 }, 2).visible, false);
+});
+test("Cabina · la mirada pasa entre montantes, respaldos y carcasas con los dos espejos exteriores", () => {
+  const cabin = new T.Group();
+  const trim = new T.MeshBasicMaterial();
+  pillars(cabin, trim);
+  upholstery(cabin, trim, trim, trim);
+  for (const d of [-1, 1]) door(cabin, d, new T.Texture(), trim, trim, trim);
+  const reference = new T.Quaternion().setFromEuler(
+    new T.Euler(-0.073, -1.23, 0.04, "YXZ"),
+  );
+  const cam = new T.PerspectiveCamera(66, 16 / 9, 0.04, 7500);
+  for (let seat = -20; seat <= 20; seat += 5)
+    for (let seatBack = -12; seatBack <= 18; seatBack += 5) {
+      const eye = new T.Vector3(0, seat / 100, seatBack / 100);
+      cabin.getObjectByName("driver-seat")!.position.copy(eye);
+      cabin.updateMatrixWorld(true);
+      for (const side of mirrors) {
+        const glass = scenePoint(paneCenter(side));
+        if (side) {
+          const pane = cabin.getObjectByName("mirror-" + side)!;
+          close(glass.distanceTo(pane.getWorldPosition(new T.Vector3())), 0);
+          const hit = new T.Raycaster(
+            eye,
+            glass.clone().sub(eye).normalize(),
+          ).intersectObjects(cabin.children)[0];
+          assert.equal(hit.object.name, pane.name);
+        }
+        cam.position.copy(eye).applyQuaternion(reference);
+        inspectGlass(cam, reference, side, { ...initial, seat, seatBack });
+        cam.updateMatrixWorld();
+        const p = glass.applyQuaternion(reference).project(cam);
+        close(p.x, 0);
+        close(p.y, 0);
+        assert.ok(p.z > -1 && p.z < 1);
+      }
+    }
+});
+test("Academia 2 · conserva el original, limita los mandos y exige volver a comprobar tras mover el asiento", () => {
+  const saved = { ...initial };
+  const trial = new Fitting(site, saved);
+  trial.change("seat", 48);
+  trial.change("seatBack", -31);
+  trial.change("fov", NaN);
+  assert.equal(trial.draft.seat, 20);
+  assert.equal(trial.draft.seatBack, -12);
+  assert.equal(trial.draft.fov, 66);
+  trial.change("seat", 4);
+  trial.change("seatBack", 2);
+  trial.next();
+  for (let i = 0; i < 3; i++) {
+    assert.equal(trial.ready, false);
+    trial.next();
+    assert.equal(trial.step, i + 1);
+    trial.change("seat", 15);
+    assert.equal(trial.draft.seat, 4);
+    for (let j = 0; j < 90 && !trial.ready; j++) {
+      const hint = trial.hint()!;
+      trial.change(hint.key, trial.draft[hint.key] + (hint.increase ? 1 : -1));
+    }
+    assert.ok(trial.ready);
+    assert.equal(trial.result(), undefined);
+    trial.next();
+  }
+  const report = trial.result()!;
+  assert.equal(report.references.length, 3);
+  assert.deepEqual(report.initial, initial);
+  for (let i = 0; i < 4; i++) trial.back();
+  trial.change("seat", -18);
+  trial.next();
+  trial.next();
+  assert.equal(trial.step, 1);
+  assert.equal(trial.result(), undefined);
+  assert.deepEqual(saved, initial);
+});
+test("Demostración · avanza, permite saltos y conserva los ajustes de los doce coches", () => {
+  for (const [index] of cars.entries()) {
+    const saved = { ...initial, seat: 19, seatBack: 17 };
+    const walk = walkthrough(fittingSite(net, bay, index), saved);
+    assert.equal(walk(0).step, 0);
+    const end = structuredClone(walk(duration).draft);
+    assert.equal(walk(8.5).step, 2);
+    for (const t of [3.99, 7.99, 11.99, 15.99]) {
+      assert.ok(walk(t).ready);
+    }
+    assert.deepEqual(walk(16.5).draft, end);
+    assert.equal(walk(duration).result()?.references.length, 3);
+    assert.equal(saved.seat, 19);
+  }
+});
+
+test("Hoya · los rayos alcanzan la luna del turismo trasero y las carrocerías no tapan los conos", () => {
+  const behind = bay.parked[1],
+    b = vehicleMesh(behind.index, true);
+  const g = net.contactPlane(behind, 0, cars[behind.index]);
+  b.rotation.set(
+    Math.atan(g.grade),
+    -behind.yaw - Math.PI / 2,
+    Math.atan(g.bank),
+    "YXZ",
+  );
+  for (const [i, spec] of cars.entries()) {
+    const s = fittingSite(net, bay, i);
+    const car = vehicleMesh(i);
+    const p = bodyCenter(s.driver, spec);
+    const h = net.roadHeight(s.driver, bay.edge);
+    car.position.set(
+      p.x - s.driver.x,
+      net.roadHeight(p, bay.edge) + 0.021 - h,
+      p.z - s.driver.z,
+    );
+    car.rotation.set(
+      Math.atan(s.body.grade),
+      -s.driver.yaw - Math.PI / 2,
+      Math.atan(s.body.bank),
+      "YXZ",
+    );
+    b.position.set(
+      behind.x - s.driver.x,
+      net.roadHeight(behind, 0) + 0.021 - h,
+      behind.z - s.driver.z,
+    );
+    car.updateMatrixWorld(true);
+    b.updateMatrixWorld(true);
+    for (const { side, target } of s.targets) {
+      const { origin } = sight(initial, side, s.body);
+      const start = scenePoint(origin),
+        dir = scenePoint(target).sub(start);
+      const ray = new T.Raycaster(
+        start,
+        dir.clone().normalize(),
+        mirrorCamera(side).near,
+        dir.length() + 0.01,
+      );
+      const hits = ray.intersectObjects(side ? [b, car] : [b]);
+      if (side) assert.equal(hits.length, 0);
+      else {
+        assert.equal(
+          ((hits[0].object as T.Mesh).material as T.Material).name,
+          "glazing",
+        );
+        close(hits[0].distance, dir.length(), 0.00001);
+      }
+    }
+    dispose(car);
+  }
+  dispose(b);
+});
+test("Cabeceo y balanceo · el sistema de referencia gira con la carrocería y el acercamiento mantiene centrado el cristal", () => {
+  for (const yaw of [-2.7, 0.1, 1.7])
+    for (const grade of [-0.24, 0, 0.25])
+      for (const bank of [-0.08, 0, 0.065]) {
+        const frame = bodyFrame(yaw, grade, bank);
+        const body = new T.Quaternion().setFromEuler(
+          new T.Euler(
+            Math.atan(grade),
+            -yaw - Math.PI / 2,
+            Math.atan(bank),
+            "YXZ",
+          ),
+        );
+        const sway = -0.027,
+          fore = 0.019;
+        for (const side of mirrors) {
+          const ref = scenePoint(paneCenter(side));
+          close(
+            scenePoint(frame(ref)).distanceTo(
+              ref.clone().applyQuaternion(body),
+            ),
+            0,
+          );
+          const cam = new T.PerspectiveCamera(66, 390 / 440, 0.04, 600);
+          const start = cam.quaternion.clone();
+          cam.position.set(sway, 0, -fore).applyQuaternion(body);
+          inspectGlass(cam, body, side, initial, 0, sway, fore);
+          assert.ok(cam.quaternion.angleTo(start) < 1e-6);
+          close(cam.fov, initial.fov);
+          inspectGlass(cam, body, side, initial, 1, sway, fore);
+          cam.updateMatrixWorld();
+          const p = ref.applyQuaternion(body).project(cam);
+          close(p.x, 0);
+          close(p.y, 0);
+        }
+      }
+});

@@ -1,3 +1,6 @@
+import { coverage } from "./paint-area.ts";
+import segura from "./segura.json";
+import { indexPaint, type Mark } from "./markings.ts";
 import plan from "./fondos.json";
 import type { Network, Point, Pose } from "./network.ts";
 
@@ -67,11 +70,81 @@ export function changeSite(net: Network) {
   }
 }
 export const stripe = 0.075;
-export function marked(p: Point) {
+const lip: Mark[] = plan.dashes.map(([u, v]) => ({
+  a: [u, 0],
+  b: [v, 0],
+  width: 2 * stripe,
+}));
+const right: Mark[] = segura.marks.map(([u, v, q]) => ({
+  a: [u, q],
+  b: [v, q],
+  width: 0.12,
+}));
+const toes = plan.dashes.map(([a, b]) => (a + b) / 2 + segura.phase);
+export const dividers: Mark[] = toes.flatMap<Mark>((u, i) =>
+  segura.support[i]
+    ? [
+        {
+          a: [u, 0],
+          b: [u + segura.skew * segura.depth, -segura.depth],
+          width: 0.122,
+        },
+      ]
+    : [],
+);
+// Only the teaching layout clears the angled parking for a second lane.
+const left: Mark[] = [];
+for (let u = 0; u < length; u += 3)
+  left.push({
+    a: [u, -west],
+    b: [Math.min(u + 0.8, length), -west],
+    width: 0.12,
+  });
+const street = [...lip, ...right, ...dividers],
+  course = [...lip, ...right, ...left];
+export const lines = (training = false) => (training ? course : street);
+const streetPaint = indexPaint(street),
+  coursePaint = indexPaint(course);
+export function marked(p: Point, training = false) {
   const { u, q } = frame(p);
-  if (u < 0 || u > length) return false;
-  if (Math.abs(q) < stripe)
-    return plan.dashes.some(([a, b]) => u >= a && u <= b);
-  if (Math.abs(q + west) < 0.06) return u % 3 < 0.8;
-  return Math.abs(q - east) < 0.06 && u % 1.8 < 1;
+  return (training ? coursePaint : streetPaint)(u, q);
+}
+
+const streetArea = coverage(street),
+  courseArea = coverage(course);
+export function fondosArea(
+  p: Point,
+  yaw: number,
+  tread: number,
+  training = false,
+) {
+  const { u, q } = frame(p);
+  return (training ? courseArea : streetArea)(
+    u,
+    q,
+    yaw - origin.yaw,
+    tread,
+    plan.slope,
+  );
+}
+
+export function obliqueSpaces() {
+  const spaces: Pose[] = [];
+  for (let i = 1; i < toes.length; i++) {
+    const gap = toes[i] - toes[i - 1];
+    if (
+      !segura.support[i] ||
+      !segura.support[i - 1] ||
+      gap < 2.72 ||
+      gap > 3.24
+    )
+      continue;
+    const depth = -bays.lo / 2;
+    const u = (toes[i] + toes[i - 1]) / 2 + segura.skew * depth;
+    if ([80, 161, 246].some((k) => Math.abs(k - u) < 8)) continue;
+    const p = station(u, -depth);
+    p.yaw = origin.yaw + Math.atan2(-1 + plan.slope * segura.skew, segura.skew);
+    spaces.push(p);
+  }
+  return spaces;
 }

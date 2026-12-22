@@ -8,6 +8,7 @@ import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
+import { filmDepth, waterContact } from "./water.ts";
 import { surfaces } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
@@ -259,6 +260,7 @@ export const cars = specs.map(
     ev: box === "Eléctrico",
     auto: box !== "Manual",
     track: width * 0.86,
+    tread: (width * 0.134 * 0.207) / 0.236,
     staticFront: drive === "F" ? 0.598 : drive === "R" ? 0.49 : 0.534,
     wheel: 0.29 + (height - 1.3) * 0.1,
     cg: height * 0.36,
@@ -277,6 +279,7 @@ export type Input = {
   brake: number;
   clutch: number;
   steer: number;
+  direct?: boolean;
   hand: boolean;
 };
 export function vehicle(index: number, p: Pose) {
@@ -316,6 +319,9 @@ export function vehicle(index: number, p: Pose) {
       compression: 0,
       damper: 0,
       grip: 0,
+      film: 0,
+      waterLoad: 0,
+      waterDrag: 0,
       driveTorque: 0,
       tractionBrake: 0,
       brakeTemp: 20,
@@ -645,6 +651,7 @@ export function advance(
   assist = false,
   rough = false,
   wind?: { x: number; z: number },
+  filmMM = 0,
 ) {
   const s = cars[c.index],
     dt = step,
@@ -654,22 +661,34 @@ export function advance(
   const friction = (j: number) => {
     const material = surfaces[patches?.[j].material ?? "asphalt"];
     const rain = wet ? (patches?.[j].rain ?? 1) : 0;
+    const fraction = patches?.[j].paintShare;
+    if (fraction !== undefined) {
+      const road = surfaces.asphalt,
+        line = surfaces.paint;
+      const dry = road.dry + fraction * (line.dry - road.dry);
+      const damp = road.wet + fraction * (line.wet - road.wet);
+      return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
+    }
     const grip =
       rain === 1
         ? material.wet
         : material.dry + (material.wet - material.dry) * rain;
     return grip * (rough ? 0.54 : 1);
   };
-  const averageGrip = patches
-    ? (friction(0) + friction(1) + friction(2) + friction(3)) * 0.25
-    : friction(0);
   const speed = Math.abs(c.v),
     auto = s.auto || assist;
-  c.wheel += clamp(
-    (u.steer * s.steer) / (1 + 0.012 * speed ** 2) - c.wheel,
-    -dt * 1.65,
-    dt * 1.65,
-  );
+  // A calibrated handwheel already reports a position. Only apply the
+  // speed-dependent assist and slew limit to virtual controls.
+  if (u.direct && Number.isFinite(u.steer))
+    c.wheel = clamp(u.steer, -1, 1) * s.steer;
+  else
+    c.wheel += clamp(
+      ((Number.isFinite(u.steer) ? u.steer : 0) * s.steer) /
+        (1 + 0.012 * speed ** 2) -
+        c.wheel,
+      -dt * 1.65,
+      dt * 1.65,
+    );
   const { grade, bank, twist } =
     typeof ground === "number" ? { grade: ground, bank: 0, twist: 0 } : ground;
   const normal = g / Math.sqrt(1 + grade * grade + bank * bank),
@@ -839,28 +858,11 @@ export function advance(
   const lf = s.base * (1 - staticFront),
     lr = s.base * staticFront;
   const desired = (c.v * Math.tan(c.wheel)) / s.base;
-  const error =
-    c.spin -
-    clamp(
-      desired,
-      (-averageGrip * normal) / Math.max(1, speed),
-      (averageGrip * normal) / Math.max(1, speed),
-    );
-  const stabilise = auto && !u.hand && speed > 7 && Math.abs(error) > 0.15;
-  c.esc = stabilise;
   const pedal = clamp(u.brake, 0, 1);
   c.pressure +=
     (pedal - c.pressure) *
     (1 - Math.exp(-dt / (pedal > c.pressure ? 0.048 : 0.031)));
   if (Math.abs(pedal - c.pressure) < 1e-6) c.pressure = pedal;
-  // Under sustained ABS intervention, limit the yaw moment on split grip.
-  // Bleed the side driving the error. Do not prescribe a restoring torque.
-  // Both the tyre model and the hydraulic channel can still limit braking.
-  const balance =
-    !u.hand && pedal > 0.24 && speed > 3.5 && c.tyres.some((t) => t.valve !== 0)
-      ? clamp((Math.abs(error) - 0.004) * (8 + 1.6 * speed), 0, 0.62)
-      : 0;
-  if (balance) c.esc = true;
   const brakeDemand =
     c.pressure * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
@@ -892,6 +894,10 @@ export function advance(
     !c.dist && !speed && c.tyres.every((w) => !w.load && settled(w, 0));
   // Determine both tyre budgets before applying torque to either side.
   // Traction control limits the common command within each driven axle.
+  const water = wet && filmMM > 0,
+    cos = Math.cos(c.yaw),
+    sin = Math.sin(c.yaw);
+  let gripSum = 0;
   let frontLimit = Infinity,
     rearLimit = Infinity,
     frontHigh = 0,
@@ -932,7 +938,40 @@ export function advance(
     }
     const load = tyre.load;
     const surface = surfaces[patches?.[j].material ?? "asphalt"];
-    const mu = (tyre.grip = friction(j));
+    let mu = friction(j);
+    tyre.film = tyre.waterLoad = tyre.waterDrag = 0;
+    if (water) {
+      tyre.film = filmDepth(
+        filmMM,
+        patch?.rain ?? 1,
+        patch?.material ?? "asphalt",
+        grade + (patch?.grade ?? 0),
+        bank + (patch?.bank ?? 0),
+        c.x + cos * dx - sin * dy,
+        c.z + sin * dx + cos * dy,
+      );
+      if (!atRest && load > 0 && tyre.film > 0) {
+        const vx = c.v - c.spin * dy,
+          vy = c.side + c.spin * dx;
+        const v2 = vx * vx + vy * vy;
+        const { lift, drag } = waterContact(
+          load,
+          nominal,
+          s.tread,
+          v2,
+          tyre.film,
+        );
+        tyre.waterLoad = lift;
+        tyre.waterDrag = drag;
+        mu *= 1 - lift / load;
+        const k = drag / Math.max(0.001, Math.sqrt(v2));
+        fx -= k * vx;
+        fy -= k * vy;
+        moment += k * (dy * vx - dx * vy);
+      }
+    }
+    tyre.grip = mu;
+    gripSum += mu;
     tyre.profile = patches?.[j].height ?? 0;
     tyre.rumble = rough ? 1 : surface.height / 0.021;
     coast += (surface.coast * load) / (m * normal);
@@ -992,6 +1031,24 @@ export function advance(
       rearHigh = Math.max(rearHigh, reserve);
     }
   }
+  const averageGrip = gripSum * 0.25;
+  const error =
+    c.spin -
+    clamp(
+      desired,
+      (-averageGrip * normal) / Math.max(1, speed),
+      (averageGrip * normal) / Math.max(1, speed),
+    );
+  const stabilise = auto && !u.hand && speed > 7 && Math.abs(error) > 0.15;
+  c.esc = stabilise;
+  // Under sustained ABS intervention, limit the yaw moment on split grip.
+  // Bleed the side driving the error. Do not prescribe a restoring torque.
+  // Both the tyre model and the hydraulic channel can still limit braking.
+  const balance =
+    !u.hand && pedal > 0.24 && speed > 3.5 && c.tyres.some((t) => t.valve !== 0)
+      ? clamp((Math.abs(error) - 0.004) * (8 + 1.6 * speed), 0, 0.62)
+      : 0;
+  if (balance) c.esc = true;
   if (!atRest)
     for (let j = 0; j < 4; j++) {
       const tyre = c.tyres[j],

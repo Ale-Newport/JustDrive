@@ -1,5 +1,6 @@
 import { chromium, firefox, webkit } from "playwright-core";
 import assert from "node:assert/strict";
+const water = process.argv.includes("--water");
 const reverse = process.argv.includes("--reverse");
 const url = process.argv[2] || "https://ale-newport.github.io/JustDrive/";
 for (const [app, type, opts] of [
@@ -26,6 +27,13 @@ for (const [app, type, opts] of [
     });
     await page.goto(url, { timeout: 60000 });
     await page.waitForSelector("#go:enabled");
+    if (water) {
+      for (const k of ["weather", "water", "waterSet:3"])
+        await page
+          .locator('[data-go="' + k + '"]:visible')
+          .first()
+          .click();
+    }
     if (reverse) {
       for (const action of ["academy", "lesson:15", "parkPractice"])
         await page
@@ -50,7 +58,14 @@ for (const [app, type, opts] of [
     )
       throw Error("WebGL2 no disponible");
     await page.click("#go");
-    await page.waitForSelector("#streetNow:not(:empty)", { timeout: 30000 });
+    await page.waitForSelector("#streetNow:not(:empty)", { timeout: 60000 });
+    if (water) {
+      await page.locator("#entry").waitFor({ state: "detached" });
+      await page.keyboard.press("c");
+      await page.keyboard.press("v");
+      await page.locator("#status").filter({ hasText: "Limpia" }).waitFor();
+      console.log(app, await page.innerText("#modeNow"));
+    }
     if (reverse) {
       await page.keyboard.press("c");
       await page.keyboard.down("s");
@@ -81,6 +96,11 @@ for (const [app, type, opts] of [
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
+    if (water)
+      assert.match(
+        await page.locator("dialog").innerText(),
+        /Lluvia · Hasta 3 mm/,
+      );
     assert.deepEqual(issues, []);
     console.log(app, "informe generado");
   } catch (e) {

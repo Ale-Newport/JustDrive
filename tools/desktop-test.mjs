@@ -76,10 +76,14 @@ async function test() {
   const signals = night || process.argv.includes("--signals");
   const change = process.argv.includes("--change");
   const arena = process.argv.includes("--arena");
-  const rain = arena || process.argv.includes("--rain");
+  const water = process.argv.includes("--water");
+  const rain = water || arena || process.argv.includes("--rain");
   if (rain) {
     await page.locator('[data-go="weather"]:visible').first().click();
-    await page.locator('[data-go="weatherSet:2"]').click();
+    if (water) {
+      await page.locator('[data-go="water"]').click();
+      await page.locator('[data-go="waterSet:2"]').click();
+    } else await page.locator('[data-go="weatherSet:2"]').click();
   }
   const reverse = process.argv.includes("--reverse");
   if (gc23) {

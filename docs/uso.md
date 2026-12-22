@@ -4,9 +4,33 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Asiento y espejos en Hoya
+
+Elige el coche y abre **Academia → 2. Asiento y espejos → Ajustar en la cabina**. La práctica se abre directamente en la plaza junto al parque Juan Pablo II, en seco, con el motor parado. Puedes ver primero la demostración y pausarla.
+
+1. Regula la altura y la distancia al volante en centímetros. Elige el campo de visión que te permita leer los instrumentos y ver la calle.
+2. En el central, encuadra la zona alta del parabrisas del turismo aparcado detrás. Usa los dos deslizadores o las flechas del teclado. El texto bajo los controles indica qué valor mover.
+3. En los laterales, centra entre las marcas la banda blanca superior del cono de tu lado. El izquierdo está en la calzada y el derecho en la acera. Los conos solo aparecen durante la práctica.
+4. Si necesitas mover el asiento, vuelve con **Atrás** y revisa los tres espejos. Pulsa **Aplicar y guardar** para conservar la posición y los seis ángulos. La demostración, **Cancelar** y **Esc** dejan los ajustes como estaban.
+
+En **Mi progreso** puedes consultar el resultado, imprimirlo, descargar el JSON o repetir la sesión. Las tolerancias pertenecen al simulador. El ejercicio evalúa la proyección de tres referencias. La posición que elijas en el simulador carece de validación ergonómica en un coche físico.
+
+![Encuadre del espejo izquierdo y cono de referencia en la práctica](media/ajuste-espejo.jpg)
+
+### Agua acumulada en Hoya
+
+1. Conserva la salida de **Calle Hoya del Enamorado** y elige **Clima → Agua acumulada**. Las cuatro opciones activan la lluvia. Puedes elegir firme mojado sin acumulación o un máximo de 1, 2 o 3 mm. Al cambiar a tiempo seco se elimina la acumulación.
+2. Pulsa **Iniciar conducción** y cambia a la cabina con **C**. **V** enciende y apaga las dos escobillas. Al apagarlas terminan el barrido y regresan a su posición de reposo.
+3. En la esquina superior izquierda, junto a la distancia, aparece la mayor profundidad actual entre las cuatro ruedas. En pausa con **Esc** se muestra cada rueda en el mismo orden que los frenos, desde la delantera izquierda a la trasera derecha.
+4. El informe conserva los máximos de profundidad, fracción de carga sostenida por el agua y resistencia al avance. Pueden darse en momentos distintos. **Repetir sesión** recupera el clima del informe.
+
+![Barrido en la cabina frente al parque Juan Pablo II con agua acumulada](media/agua-hoya.jpg)
+
+La profundidad depende del escenario, del punto, del firme, de la pendiente y de la exposición a la lluvia. Los charcos son sintéticos. Los [ensayos de frenada](pruebas.md#lluvia-y-viviendas-de-hoya) sirven para comparar ajustes del simulador. No permiten determinar una velocidad segura en carretera.
+
 ### Práctica en Siete Palmas
 
-Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,2 × 3,2 km. Al cambiar de sentido, comprueba la flecha de salida. Los iconos de los semáforos en el mapa indican ubicaciones importadas. Los tiempos se simulan. En cabina, **V** acciona la escobilla y **C** cambia de vista. La calidad media o alta activa reflejos sobre el asfalto con lluvia. La calidad baja prescinde de estos reflejos y reduce la frecuencia de los espejos.
+Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,2 × 3,2 km. Al cambiar de sentido, comprueba la flecha de salida. Los iconos de los semáforos en el mapa indican ubicaciones importadas. Los tiempos se simulan. En cabina, **V** acciona las dos escobillas y **C** cambia de vista. La calidad media o alta activa reflejos sobre el asfalto con lluvia. La calidad baja prescinde de estos reflejos y reduce la frecuencia de los espejos.
 
 En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. También puedes buscar los nombres completos. Los dos recorridos empiezan en la calle Matías Vega Guerra con los recintos a la derecha. Arrastra la cámara para mirar a un lado y suelta para volver a mirar hacia delante.
 
@@ -184,7 +208,11 @@ En una frenada fuerte sobre mojado puede aparecer el indicador de ABS. El simula
 
 ### Cambio de carril en Fondos del Segura
 
-En la web, abre **Academia → 15. Cambio de carril**. Con **Ver demostración en 3D** puedes observar cómo el compacto deja pasar al turismo que se acerca por la izquierda. Pulsa **C** una vez al arrancar para ver el retrovisor y la comprobación lateral desde la cabina.
+En el mapa, **Fondos del Segura** te sitúa en la calle con aparcamiento en espiga a la izquierda y en línea a la derecha. Se deja libre una franja de paso. El trazado se ha [estimado a partir de dos vuelos históricos](palmas.md#fondos-del-segura).
+
+En **Academia → 15. Cambio de carril** se abre un **circuito simulado**. Solo para practicar, se retiran las plazas en espiga y se habilita un carril izquierdo. No uses el ejercicio para decidir dónde puedes cambiar de carril en la calle real.
+
+Con **Ver demostración en 3D** puedes observar cómo el compacto deja pasar al turismo que se acerca por la izquierda. Pulsa **C** una vez al arrancar para ver el retrovisor y la comprobación lateral desde la cabina.
 
 ![El turismo se acerca por el lado izquierdo, junto al estadio](media/cambio-espejo.jpg)
 
@@ -196,7 +224,7 @@ Con **Preparar salida**, el ejercicio usa tu vehículo y el clima elegido. Pulsa
 4. Gira a la izquierda con suavidad, recupera la dirección y mantén el vehículo centrado y en movimiento durante un segundo. Cancela el intermitente con **Z**. En pantalla táctil usa el botón **↰**.
 5. Con **Esc → Finalizar y ver informe** revisa la velocidad, el margen al cruzar la línea y el tiempo que señalizaste. Puedes abrir el informe otra vez desde el historial.
 
-Estas distancias y tiempos son objetivos de entrenamiento. El sistema no sabe dónde miras. Un roce, una entrada demasiado temprana o una salida de la zona interrumpen la evaluación. Los dos turismos siguen un guion y sustituyen al tráfico habitual. Para practicar con otros vehículos, selecciona **Fondos del Segura** desde el mapa en conducción libre.
+Estas distancias y tiempos son objetivos de entrenamiento. El sistema no sabe dónde miras. Un roce, una entrada demasiado temprana o una salida de la zona interrumpen la evaluación. Los dos turismos siguen un guion y sustituyen al tráfico habitual. Para probar el segundo carril con otros vehículos, pulsa **Circuito libre con tráfico** en la misma lección. Este modo activa como mínimo la densidad baja. La etiqueta de circuito aparece al conducir, en el informe y al repetir desde el historial.
 
 ### Lluvia junto al Arena
 
@@ -315,11 +343,15 @@ En manual empieza en neutro. Mantén Mayús, pulsa E y da algo de gas mientras s
 
 Conecta el dispositivo antes de iniciar la sesión y pulsa un botón. Abre Configuración y luego Controles. Comprueba que aparece su identificador. Configura zona muerta, inversión del eje de dirección y números de botones para los pedales si el navegador los presenta así. Valores iniciales para mandos estándar son eje 0, gas 7, freno 6 y embrague 4. Los botones 0 y 1 cambian de marcha, 2 cambia de vista y 3 selecciona marcha atrás. En el modo estándar un segundo mando puede intervenir con el botón de freno. No hay salida de fuerza.
 
-Para combinar periféricos, abre **Calibrar dispositivos y palanca en H**. Selecciona la función y el eje o botón. Registra el reposo y el recorrido máximo y pulsa **Asignar**. Para dirección, registra centro y tope derecho. Los ejes invertidos se reconocen por el sentido del recorrido. La zona muerta descarta pequeñas oscilaciones. Un exponente superior a 1 suaviza el inicio. La señal y el resultado se muestran en directo. Cada función se vincula al identificador expuesto por el navegador. Dos dispositivos idénticos con el mismo identificador no se distinguen.
+Para combinar periféricos, abre **Calibrar dispositivos y palanca en H**. Selecciona la función y el eje o botón. Registra el reposo y el recorrido máximo y pulsa **Asignar**. Para dirección, registra **Centro**, **Tope derecho** y **Tope izquierdo**. Los ejes invertidos se reconocen por el sentido del recorrido. La zona muerta descarta pequeñas oscilaciones. Un exponente superior a 1 suaviza el inicio. La señal y el resultado se muestran en directo. Cada función se vincula al identificador expuesto por el navegador. Dos dispositivos idénticos con el mismo identificador no se distinguen.
 
-La primera asignación personalizada sustituye el esquema estándar completo del mando para evitar acciones duplicadas. Asigna todas las funciones necesarias. Los controles de teclado siguen disponibles. En manual sin asistencia, asigna cada posición de la palanca a su botón y pisa el embrague antes de engranar. Sin posición activa se selecciona punto muerto. Quita todas las asignaciones para volver al esquema estándar. El ajuste de giro total afecta a la animación del volante.
+La primera asignación personalizada sustituye el esquema estándar completo del mando para evitar acciones duplicadas. Asigna todas las funciones necesarias. Los controles de teclado siguen disponibles. En manual sin asistencia, asigna cada posición de la palanca a su botón y pisa el embrague antes de engranar. Sin posición activa se selecciona punto muerto. Quita todas las asignaciones para volver al esquema estándar. El ajuste de giro total afecta a la animación y a la estimación del par.
 
-En la web, mantén **1** para mirar a la izquierda o **3** para mirar a la derecha en cabina. Añade **Alt izquierdo** para mirar sobre el hombro y suelta para volver al frente. Una tecla reasignada a la conducción tiene prioridad. También puedes arrastrar para mirar. Para reducir el balanceo, desactiva **Movimiento de cabeza por aceleración**.
+La opción **Volante directo** es para un eje de volante calibrado con ambos topes. Para seguir el giro físico elige el recorrido total del dispositivo, zona muerta 0 y exponente 1. Pulsa **Asignar**. Centra el aro al empezar y al volver a conectarlo. En este modo el simulador aplica el recorrido calibrado sin reducirlo con la velocidad. Si pulsas una tecla de dirección, la ayuda progresiva del teclado tiene prioridad y tendrás que centrar de nuevo el aro para retomar el control.
+
+La pausa muestra el ángulo y una estimación del par antes de la asistencia de dirección. El informe conserva el tiempo de uso directo y los máximos absolutos. El simulador no manda fuerzas al periférico. La conexión con volantes reales sigue pendiente de prueba.
+
+En la web, mantén **1** para mirar a la izquierda o **3** para mirar a la derecha en cabina. Añade **Alt izquierdo** para mirar sobre el hombro y suelta para volver al frente. En el asiento del conductor, mantén **4**, **5** o **6** para acercar la vista al espejo izquierdo, al central o al derecho. Al soltar la tecla, la vista regresa al encuadre anterior. Una tecla reasignada a la conducción tiene prioridad. También puedes arrastrar para mirar. Para reducir el balanceo, desactiva **Movimiento de cabeza por aceleración**.
 
 Los retrovisores admiten ajuste angular en Configuración. El asiento se puede desplazar vertical y longitudinalmente. Pulsa U para largas, G para antiniebla y L para cruce. La pantalla central muestra la navegación y una estimación térmica del vehículo. Al arrastrar la mirada hacia abajo se ven los mandos inferiores.
 
@@ -327,6 +359,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 8 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 7 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

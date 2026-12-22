@@ -1,3 +1,4 @@
+import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
 import {
@@ -225,6 +226,7 @@ function update() {
   $("traffic").textContent = density[s.density];
   $("weather").textContent =
     weather[s.weather] +
+    (s.weather === 2 && s.water ? " · " + s.water + " mm" : "") +
     (winds[s.wind]?.code ? " · " + winds[s.wind].code : "");
   $("skyIcon").setAttribute(
     "data-lucide",
@@ -392,6 +394,20 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 1 && !local && hoyaBay(net)) {
+    show(
+      "Asiento y espejos",
+      "<p>Hoya del Enamorado · Junto al parque Juan Pablo II, en el " +
+        esc(cars[s.car].name) +
+        ".</p>" +
+        "<p>El coche está aparcado y el motor apagado. Elige la posición del asiento. Después, centra el coche de detrás y los dos conos en sus respectivos espejos.</p>" +
+        "<p>Empezarás con los espejos desajustados. Solo se guardan los cambios al confirmar la vista de conjunto. La demostración no modifica tu configuración.</p>" +
+        btn("fitPractice", "Ajustar en la cabina") +
+        btn("fitDemo", "Ver demostración en 3D", "secondary") +
+        btn("fitLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 20 && !local && tunnelSite(net)) {
     show(
       "Luces y distancia en la GC-23",
@@ -518,13 +534,14 @@ async function setLesson(i: number, local = false) {
   if (i === 14 && !local && changeSite(net)) {
     return show(
       "Cambio de carril",
-      "<p>Siete Palmas · Calle Fondos del Segura</p><p>Un coche está detenido en tu carril. Circula a unos 24 km/h y observa el espejo izquierdo. Deja que pase el turismo y espera a tener 12 m libres entre ambos coches. Deja más espacio si te acercas a él.</p>" +
+      "<p>Siete Palmas · Fondos del Segura · <b>Circuito simulado</b></p><p>Solo en este ejercicio se sustituye el aparcamiento en espiga por un segundo carril. No practiques esta maniobra en la calle real.</p><p>Un coche está detenido en tu carril. Circula a unos 24 km/h y observa el espejo izquierdo. Deja que pase el turismo y espera a tener 12 m libres entre ambos coches. Deja más espacio si te acercas a él.</p>" +
         "<p>Señaliza con " +
         esc(s.keys.leftTurn.replace("Key", "")) +
         " al menos 0,8 s antes de cruzar la línea. Comprueba el ángulo muerto y cambia suavemente. Centra el coche durante un segundo y cancela el intermitente con la misma tecla.</p>" +
         "<p>Los dos coches sustituyen al tráfico aleatorio. Los umbrales son del ejercicio. La mirada queda a tu criterio y la práctica carece de calificación oficial.</p>" +
         btn("changePractice", "Preparar salida") +
         btn("changeDemo", "Ver demostración en 3D", "secondary") +
+        btn("changeTraffic", "Circuito libre con tráfico", "secondary") +
         btn("changeLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
@@ -771,10 +788,41 @@ async function menu(key: string) {
             .map((w, j) => item(k + "Set:" + j, w))
             .join("") +
             (k === "weather"
-              ? item("wind", "Viento", winds[s.wind]?.title ?? "Calma")
+              ? item(
+                  "water",
+                  "Agua acumulada",
+                  s.water && s.weather === 2
+                    ? "Hasta " + s.water + " mm"
+                    : "Sin acumulación",
+                ) + item("wind", "Viento", winds[s.wind]?.title ?? "Calma")
               : ""),
         ),
       );
+      break;
+    case "water":
+      show(
+        "Agua acumulada",
+        "<p>Escenarios de lluvia simulada. Cada rueda encuentra una profundidad distinta según la calzada y la pendiente. A mayor velocidad, el agua puede reducir el agarre.</p>" +
+          list(
+            [0, 1, 2, 3]
+              .map((mm) =>
+                item(
+                  "waterSet:" + mm,
+                  (mm ? "Hasta " + mm + " mm" : "Solo lluvia") +
+                    (s.weather === 2 && s.water === mm ? " · Actual" : ""),
+                  mm
+                    ? "Charcos y resistencia al avance"
+                    : "Firme mojado sin acumulación",
+                ),
+              )
+              .join(""),
+          ),
+      );
+      break;
+    case "waterSet":
+      s.weather = 2;
+      s.water = i;
+      dlg.close();
       break;
     case "wind":
       show(
@@ -804,6 +852,7 @@ async function menu(key: string) {
       break;
     case "weatherSet":
       s.weather = i;
+      if (i !== 2) s.water = 0;
       dlg.close();
       break;
     case "trafficSet":
@@ -924,7 +973,22 @@ async function menu(key: string) {
         label("mirrorL", "Izquierdo hacia fuera (°)", undefined, -10, 46) +
           label("mirrorR", "Derecho hacia fuera (°)", undefined, -10, 46) +
           label("mirrorCenter", "Giro del central (°)", undefined, -24, 24) +
-          label("mirrorPitch", "Inclinación lateral (°)", undefined, -20, 15) +
+          label(
+            "mirrorPitch",
+            "Inclinación izquierda (°)",
+            undefined,
+            -32,
+            32,
+          ) +
+          label("mirrorPitchR", "Inclinación derecha (°)", undefined, -32, 32) +
+          label(
+            "mirrorPitchCenter",
+            "Inclinación central (°)",
+            undefined,
+            -32,
+            32,
+          ) +
+          btn("lesson:1", "Practicar en la cabina", "secondary") +
           btn("settings", "Listo"),
       );
       break;
@@ -947,7 +1011,7 @@ async function menu(key: string) {
     case "controls":
       show(
         "Controles",
-        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar. Desde el asiento, mantén 1 o 3 para consultar los lados. Con Alt izquierdo también puedes mirar sobre el hombro.</p>" +
+        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar. Desde el asiento, mantén 1 o 3 para consultar los lados. Con Alt izquierdo también puedes mirar sobre el hombro. Mantén 4, 5 o 6 para ampliar el espejo izquierdo, central o derecho.</p>" +
           btn("calibrate", "Calibrar dispositivos y palanca en H") +
           list(
             Object.entries(s.keys)
@@ -1012,6 +1076,11 @@ async function menu(key: string) {
       break;
     case "lesson":
       return setLesson(i);
+    case "fitLocal":
+      return setLesson(1, true);
+    case "fitDemo":
+    case "fitPractice":
+      return runFitting(k === "fitDemo");
     case "hillDemo":
       dlg.close();
       await start(-1, "hillDemo");
@@ -1190,11 +1259,16 @@ async function menu(key: string) {
     }
     case "changeLocal":
       return setLesson(14, true);
+    case "changeTraffic":
     case "changePractice":
     case "changeDemo": {
       const site = changeSite(net);
       if (!site) return setLesson(14, true);
       dlg.close();
+      if (k === "changeTraffic") {
+        await start(-1, k);
+        break;
+      }
       if (k === "changeDemo") {
         await start(-1, "changeDemo");
         return setLesson(14);
@@ -1546,7 +1620,11 @@ async function menu(key: string) {
               .map((r, j) =>
                 item(
                   "report:" + j,
-                  r.street,
+                  r.fitting
+                    ? "Asiento y espejos · " + r.street
+                    : (r.config.courseTraffic || r.change
+                        ? "Circuito simulado · "
+                        : "") + r.street,
                   new Date(r.id).toLocaleString("es-ES") +
                     " · " +
                     km(r.distance),
@@ -1567,10 +1645,12 @@ async function menu(key: string) {
       window.print();
       break;
     case "repeat":
+      if (report.fitting) return runFitting(false, report.config.car);
       Object.assign(s, {
         car: report.config.car,
         assist: report.config.assist,
         weather: report.config.weather,
+        water: report.config.water ?? 0,
         wind: report.config.wind ?? 0,
         hour: report.config.hour,
         minute: report.config.minute ?? 0,
@@ -1586,7 +1666,7 @@ async function menu(key: string) {
       map.route = report.route;
       map.track = [];
       dlg.close();
-      start();
+      start(-1, report.config.courseTraffic ? "changeTraffic" : "");
       break;
     case "retry":
     case "replay":
@@ -1644,6 +1724,47 @@ function download(data: unknown) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function summary(r: Report) {
+  if (r.fitting) {
+    const p = r.config;
+    show(
+      "Asiento y espejos · 3 de 3",
+      "<p>" +
+        esc(r.street) +
+        " · " +
+        esc(cars[p.car].name) +
+        " · " +
+        clock(r.time) +
+        "</p>" +
+        "<p>Altura " +
+        p.seat +
+        " cm · Desplazamiento " +
+        p.seatBack +
+        " cm · Campo visual " +
+        p.fov +
+        "°</p>" +
+        "<h3>Giro e inclinación</h3><p>Central " +
+        p.mirrorCenter +
+        "° / " +
+        p.mirrorPitchCenter +
+        "°<br>Izquierdo " +
+        p.mirrorL +
+        "° / " +
+        p.mirrorPitch +
+        "°<br>Derecho " +
+        p.mirrorR +
+        "° / " +
+        p.mirrorPitchR +
+        "°</p>" +
+        "<p>Las tres referencias quedaron centradas. El ejercicio mide el encuadre. Comprueba los ángulos muertos antes de maniobrar.</p>" +
+        '<div class="row">' +
+        btn("json", "JSON", "secondary") +
+        btn("pdf", "Imprimir / PDF", "secondary") +
+        "</div>" +
+        btn("repeat", "Repetir sesión", "secondary") +
+        btn("close", "Listo"),
+    );
+    return;
+  }
   const res = result(r.events);
   show(
     "Informe de sesión",
@@ -1661,6 +1782,26 @@ function summary(r: Report) {
             : " · Hora fija")
         : "") +
       (winds[r.config.wind]?.speed ? " · " + winds[r.config.wind].title : "") +
+      (r.wheel
+        ? "</p><p>Volante directo durante " +
+          num(r.wheel.seconds) +
+          " s · Giro máximo " +
+          Math.round(r.wheel.angle) +
+          "° · Par máximo estimado antes de asistencia " +
+          num(r.wheel.torque) +
+          " N·m. Sin envío de fuerzas al dispositivo."
+        : "") +
+      (r.water
+        ? "</p><p>Lluvia · Hasta " +
+          r.config.water +
+          " mm. Profundidad máxima simulada en una rueda " +
+          r.water.depth.toFixed(2) +
+          " mm. Carga máxima sostenida por el agua " +
+          (100 * r.water.share).toFixed(1) +
+          " %. Resistencia máxima del agua " +
+          r.water.drag.toFixed(1) +
+          " N."
+        : "") +
       (r.tunnel
         ? "</p><p>GC-23 · " +
           (r.tunnel.done
@@ -1872,7 +2013,7 @@ function summary(r: Report) {
             : " · distancia a la línea " + num(r.signals.stop) + " m")
         : "") +
       (r.change
-        ? "</p><p>Fondos del Segura · " +
+        ? "</p><p>Circuito simulado · Fondos del Segura · " +
           (r.change.done
             ? "Cambio de carril completado"
             : r.change.error || "Objetivo pendiente") +
@@ -1992,7 +2133,9 @@ function summary(r: Report) {
       (r.shifts === 1 ? " cambio · " : " cambios · ") +
       r.events.filter((e) => e.kind.toLowerCase().includes("stall")).length +
       " calados</p><p>" +
-      esc(modes[r.config.mode]) +
+      (r.config.courseTraffic
+        ? "Circuito simulado con tráfico"
+        : esc(modes[r.config.mode])) +
       " · " +
       esc(r.config.profile) +
       " · " +
@@ -2033,6 +2176,37 @@ function summary(r: Report) {
   );
 }
 let busy = false;
+async function runFitting(demo: boolean, car = s.car) {
+  if (busy) return;
+  busy = true;
+  dlg.close();
+  $<HTMLButtonElement>("go").disabled = true;
+  try {
+    const { fit } = await import("./drive.ts");
+    await net.loadSurface();
+    const r = await fit(net, structuredClone({ ...s, car }), demo);
+    if (!r) return await setLesson(1);
+    Object.assign(s, adjustment(r.config));
+    report = r;
+    try {
+      save();
+    } catch {
+      toast("Los ajustes solo se aplicarán durante esta sesión");
+    }
+    try {
+      await history(r);
+    } catch {
+      toast("No se pudo guardar el historial");
+    }
+    summary(r);
+  } catch (e) {
+    console.error(e);
+    toast("No se pudo preparar la cabina. " + String(e));
+  } finally {
+    busy = false;
+    $<HTMLButtonElement>("go").disabled = false;
+  }
+}
 async function start(event = -1, type = "") {
   if (busy) return;
   const bay = type === "parkDemo" ? hoyaBay(net) : undefined;
@@ -2055,6 +2229,7 @@ async function start(event = -1, type = "") {
   const signals =
     type === "signalDemo" || night ? signalSite(net, night) : undefined;
   if ((type === "signalDemo" || night) && !signals) return;
+  const freeCourse = type === "changeTraffic" ? changeSite(net) : undefined;
   const shift = type === "changeDemo" ? changeSite(net) : undefined;
   if (type === "changeDemo" && !shift) return;
   const ring =
@@ -2092,9 +2267,9 @@ async function start(event = -1, type = "") {
     !!bay ||
     !!cross ||
     type === "hillDemo";
-  if (!demo && event < 0 && s.mode === 1 && !map.route.length)
+  if (!demo && !freeCourse && event < 0 && s.mode === 1 && !map.route.length)
     return choose(true);
-  if (!demo && event < 0 && s.mode === 3 && !map.route.length)
+  if (!demo && !freeCourse && event < 0 && s.mode === 3 && !map.route.length)
     return menu("exam");
   busy = true;
   $<HTMLButtonElement>("go").disabled = true;
@@ -2166,10 +2341,19 @@ async function start(event = -1, type = "") {
               solarRate: bay ? s.solarRate : 1,
               wind: steering ? 3 : 0,
               weather: bay ? s.weather : arena ? 2 : 0,
+              water: bay ? s.water : 0,
             }
           : review
             ? report.config
-            : s,
+            : freeCourse
+              ? {
+                  ...s,
+                  mode: 2,
+                  lesson: 14,
+                  density: Math.max(s.density, 1),
+                  courseTraffic: true,
+                }
+              : s,
       ),
       tunnel ??
         back ??
@@ -2181,6 +2365,7 @@ async function start(event = -1, type = "") {
         (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
         (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
         signals ??
+        freeCourse ??
         shift ??
         ring ??
         cross ??
@@ -2189,7 +2374,7 @@ async function start(event = -1, type = "") {
           : review
             ? report.start
             : map.start),
-      demo ? [] : review ? report.route : map.route,
+      demo || freeCourse ? [] : review ? report.route : map.route,
       review ? report.events[event] : undefined,
       type,
     );

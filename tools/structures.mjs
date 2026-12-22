@@ -22,7 +22,7 @@ try {
   await page.route(url, (r) =>
     r.fulfill({
       contentType: "text/html",
-      body: '<link rel="icon" href="data:,"><body style="margin:0"><div id="sim"></div><div hidden><canvas id="mini"></canvas><div id="streetNow"></div><div id="nav"></div></div></body>',
+      body: '<link rel="icon" href="data:,"><style>#view{display:block;width:100vw;height:100vh}</style><body style="margin:0"><div id="sim"></div><div hidden><canvas id="mini"></canvas><div id="streetNow"></div><div id="nav"></div></div></body>',
     }),
   );
   await page.goto(url);
@@ -71,10 +71,17 @@ try {
               wind,
               quality: low ? 0 : 2,
               weather: rain ? 2 : 0,
+              water: rain ? 2 : 0,
             }
           : settings,
       );
       view.mode = 2;
+      if (
+        view.renderer.domElement.clientWidth !== innerWidth ||
+        view.renderer.domElement.clientHeight !== innerHeight ||
+        view.cam.aspect !== innerWidth / innerHeight
+      )
+        throw Error("La cámara no ocupa la ventana");
       return { net, view, vehicle };
     },
     {
@@ -106,6 +113,10 @@ try {
   );
   const special = south
     ? [
+        [20021, 0.42, 0, 0, 36],
+        [20021, 0.061, -1.041, 0.149],
+        [-20021, 0.595, 0, 0, 37, "cabin"],
+        [-20021, 0.738, 0, 0, 38, "cabin"],
         [20021, 0.71, -0.53, 0.1],
         [20021, 0.86, -1.37, 0.19],
         [20021, 0.95, -0.66, 0.08],
@@ -319,7 +330,9 @@ try {
                 [56546, 0.46, -1.23, 0.21],
                 [56546, 0.57, 0.11, 0.08],
                 [56546, 0.74, 0.66, 0.23],
+                [56546, 0.83, 0, 0, 39],
                 [56546, 0.89, 0, 0, 5],
+                [56546, 0.41, 0, 0, 40],
                 [56547, 0.13, -0.29, 0.17],
               ]
             : patios
@@ -443,6 +456,7 @@ try {
         { net, view, vehicle },
         { edge, t, look, tilt, inspection, ring, beam },
       ) => {
+        const { southSite } = await import("/apps/web/hoya-sur.ts");
         const c = vehicle(0, net.point(edge, t, true));
         const actors = [];
         view.world.avenueWalkers = [];
@@ -480,6 +494,7 @@ try {
             actors.push(run.actor);
           }
         }
+        view.wiping = !!view.glass && inspection === 38;
         view.mode = 2;
         if (beam) {
           view.mode = beam === "exterior" ? 0 : beam === "cabin" ? 1 : 2;
@@ -511,7 +526,30 @@ try {
           );
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection === 35) {
+        if (inspection === 39 || inspection === 40) {
+          const roof = inspection === 39;
+          const x = (roof ? 45368 : 45273) - c.x,
+            z = (roof ? 11488 : 11635) - c.z;
+          view.cam.position.set(
+            x - (roof ? 36 : 20),
+            roof ? 78 : 45,
+            z + (roof ? 31 : 56),
+          );
+          view.cam.lookAt(x, roof ? 10 : 2, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection === 37 || inspection === 38) {
+          if (view.mode !== 1) throw Error("Inspección de cabina");
+          if (inspection === 38 && view.glass && view.sweep.angle < 0.4)
+            throw Error("Motor detenido");
+        } else if (inspection === 36) {
+          const x = 45838 - c.x,
+            z = 11388 - c.z;
+          view.cam.position.set(x - 92, 111, z - 62);
+          view.cam.lookAt(x, 6, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection === 35) {
           const x = 45210 - c.x,
             z = 11936 - c.z;
           view.cam.position.set(x + 20, 139, z + 14);
@@ -726,12 +764,20 @@ try {
           walking: view.world.avenueWalkers.length,
           poles: [...view.world.lamps.values()].flat().length,
           bloom: !!view.lighting?.bloom,
+          refraction: !!view.lighting && !!view.glass,
+          blade: view.sweep.angle,
           active: view.headlights.lamps.filter(
             (x) => x.visible && x.intensity > 0 && x.map,
           ).length,
           signals: view.world.signals.size,
           trunks: [...view.world.trunks.values()].flat().length,
           south: !!view.world.root.getObjectByName("Hoya · Los Tarahales"),
+          // The north facade can be two 160 m sectors from the school.
+          // Check both loading and eviction at the configured detail radius.
+          schoolDistance: Math.max(
+            Math.abs(Math.floor(c.x / 160) - Math.floor(southSite.x / 160)),
+            Math.abs(Math.floor(c.z / 160) - Math.floor(southSite.z / 160)),
+          ),
           gc23: !!view.world.root.getObjectByName("GC-23 · Pasos inferiores"),
           activeParking: nearParked.length,
           deckGlass: !!view.world.root.getObjectByName("Pistas · Siete Palmas"),
@@ -832,7 +878,7 @@ try {
     if (south) {
       assert.equal(data.blocked, false);
       assert.equal(data.blockedParking, 0);
-      assert.ok(data.south);
+      assert.equal(data.south, data.schoolDistance <= (low ? 1 : 2));
     }
     if (gc23) {
       assert.equal(data.blocked, false);

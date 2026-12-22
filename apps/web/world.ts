@@ -55,6 +55,7 @@ import {
   avenueParking,
   shoppingParking,
 } from "../../core/parking.ts";
+import { seguraRoof, smallPart } from "./segura.ts";
 import { fondosStreet, fondosFacade } from "./fondos.ts";
 import { section as fondosSection } from "../../core/fondos.ts";
 import { fondosParking } from "../../core/parking.ts";
@@ -91,7 +92,13 @@ import {
 } from "./hoya-sur.ts";
 import { buildPark, crossingPaint } from "./parque.ts";
 import plan from "../../core/parque.json";
-import { sidewalk, frontage, hoyaBlock, roofDetails } from "./hoya.ts";
+import {
+  sidewalk,
+  frontage,
+  hoyaBlock,
+  roofDetails,
+  setback as upperStep,
+} from "./hoya.ts";
 import { boulevard as shoppingRoad, mallZebras } from "../../core/mall.ts";
 import { arcade, shopWindow, shoppingCenter, mallIndex } from "./mall.ts";
 import { boulevardMaterial, commercialStreet } from "./boulevard.ts";
@@ -135,6 +142,7 @@ import {
 import { dispose } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
+  angledParking = false;
   lamps: V[] = [];
   xyz: number[] = [];
   pavement = new Pavement();
@@ -220,6 +228,7 @@ export class Batch {
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
+    const angled = this.angledParking;
     const paved = this.pavement.bind(g);
     const glazed = this.glazing.bind(g);
     const m = new T.Mesh(
@@ -232,6 +241,7 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
+      (angled ? "angled-" : "") +
       (probe ? "store-" : "") +
       (shade ? "canopy-" : "") +
       (glazed ? "glazed-" : "") +
@@ -239,7 +249,7 @@ export class Batch {
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
-      if (glazed && landmark) probe?.bindShop(shader);
+      if (glazed) probe?.bindShop(shader);
       if (shade) {
         shader.uniforms.gcCanopy = { value: shade.map };
         shader.uniforms.gcOrigin = { value: shade.origin };
@@ -299,6 +309,17 @@ export class Batch {
           float axle=avenue.y>0.?1.71:-1.54;
           float rubber=1.-smoothstep(.085,.51,abs(abs(avenue.y-axle)-.762));
           float edge=abs(avenue.y)-abs(axle)*2.;
+          ${
+            angled
+              ? `if(avenue.y<0.){
+             float across=avenue.x+.67*avenue.y;
+             float track=abs(abs(mod(across+1.48,2.96)-1.48)-.93);
+             float fade=1.-smoothstep(.15,.55,length(fwidth(avenue)));
+             rubber=(1.-smoothstep(.09,.49,track))*fade*smoothstep(0.,1.7,-avenue.y)*.62;
+             edge=-.46*avenue.y;
+          }`
+              : ""
+          }
           float stain=gcNoise(avenue*vec2(.47,1.04));
           diffuseColor.rgb*=1.05-rubber*(.107+.124*gcNoise(avenue*vec2(.147,3.8)));
           diffuseColor.rgb*=1.-smoothstep(0.,2.05,edge)*(.17+.22*stain);
@@ -413,9 +434,30 @@ export class Batch {
        diffuseColor.rgb*=(.73+.24*hash2(floor(stone))+.12*grain-.19*cement);
        diffuseColor.rgb*=.79+.37*gcNoise(vec2(pos.x*3.,pos.y*.34));
      }
-     if(distance(vColor.rgb,vec3(.799,.624,.413))<.007){
-       float wash=gcNoise(vec2(dot(localXZ,vec2(.72,.87))*2.3,gcPosition.y*.36));
-       diffuseColor.rgb*=.88+.12*wash+.105*gcNoise(surface*.4);
+     if(street.x>7.5&&street.x<37. && street.y>10. && street.y<145.){
+       if(distance(vColor.rgb,vec3(.799,.624,.413))<.007 || distance(vColor.rgb,vec3(.815,.645,.456))<.007){
+         vec2 wall=vec2(dot(street,vec2(.76,.83)),gcPosition.y);
+         float wash=gcNoise(wall*vec2(1.43,.22))*.63+gcNoise(wall*vec2(9.4,.51))*.37;
+         float drips=smoothstep(.57,.815,wash);
+         diffuseColor.rgb*=.83+.24*grain+.116*gcNoise(surface*.43)-.21*drips;
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.31,.211,.157),.17*drips);
+       }else if(distance(vColor.rgb,vec3(.287,.238,.202))<.008){
+         vec2 block=vec2(dot(street,vec2(.98,.93)),gcPosition.y)*vec2(1.46,3.8);
+         block.x+=.5*mod(floor(block.y),2.);
+         vec2 edge=abs(fract(block)-.5);
+         float seam=smoothstep(.45,.5,max(edge.x,edge.y))*(1.-smoothstep(.085,.62,length(fwidth(block))));
+         diffuseColor.rgb*=.66+.22*hash2(floor(block))+.27*grain+.12*gcNoise(surface*2.7)-seam*.33;
+       }else if(distance(vColor.rgb,vec3(.381,.133,.093))<.007||distance(vColor.rgb,vec3(.445,.162,.091))<.007){
+         vec2 uv=street*2.86;
+         vec2 tile=abs(fract(uv)-.5);
+         float grout=smoothstep(.45,.497,max(tile.x,tile.y))*(1.-smoothstep(.1,.45,length(fwidth(uv))));
+         float stain=gcNoise(street*.52)*.7+gcNoise(street*3.1)*.3;
+         diffuseColor.rgb*=.65+.19*hash2(floor(uv))+.12*grain+.4*stain-.18*grout;
+       }
+     }
+     if(street.y>5.&&street.y<204.&&abs(street.x)<3.9&&distance(vColor.rgb,vec3(.839,.815,.665))<.007){
+       float scar=gcNoise(street*vec2(13.2,5.3))*.41+grain*.59;
+       diffuseColor.rgb*=.9-.63*smoothstep(.52,.79,scar);
      }
      if(distance(vColor.rgb,vec3(.034,.067,.08))<.007){
        float sky=clamp(normalize(vViewPosition).y*-.93+.18,0.,1.);
@@ -530,10 +572,12 @@ export class Batch {
         );
       }
       if (wet) {
+        shader.uniforms.gcFilm = wet.film;
+        shader.uniforms.gcWetTime = wet.time;
         shader.uniforms.gcProjection = { value: wet.matrix };
         shader.uniforms.gcReflection = { value: wet.target.texture };
         shader.fragmentShader =
-          "uniform mat4 gcProjection;\nuniform sampler2D gcReflection;\n" +
+          "uniform float gcFilm,gcWetTime; uniform mat4 gcProjection;\nuniform sampler2D gcReflection;\n" +
           shader.fragmentShader.replace(
             "#include <opaque_fragment>",
             wetRoad + "\n#include <opaque_fragment>",
@@ -579,19 +623,22 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
   const seed = Math.floor(raw[1] + raw[2]),
     rand = rng(seed);
   const niches = cemeteryRow(raw),
-    h = buildingHeight(raw, net),
+    hoya = hoyaBlock(raw),
+    h = buildingHeight(raw, net) - (hoya ? upperStep : 0),
     top = Math.max(...levels) + h;
   const walls = [
       0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
       0xd5c4aa,
     ],
-    hoya = hoyaBlock(raw),
     wall = niches ? 0xb9aa95 : hoya ? 0xe7cfac : walls[seed % walls.length];
+  const small = smallPart(raw);
   const exterior = T.ShapeUtils.isClockWise(corners) ? -1 : 1;
-  const roof = corners.map((p) => [p.x, top, p.y] as V);
-  for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
-    b.tri(roof[a], roof[d], roof[c], hoya ? 0x99544b : 0xcebead);
-  if (hoya && near) roofDetails(b, raw, top);
+  if (hoya) roofDetails(b, raw, top + upperStep, near);
+  else if (!seguraRoof(b, raw, corners, ground, top, near)) {
+    const roof = corners.map((p) => [p.x, top, p.y] as V);
+    for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
+      b.tri(roof[a], roof[d], roof[c], 0xcebead);
+  }
   const base = podium(raw);
   if (base) upperFloors(b, base, top, near);
   for (let j = 0; j < corners.length; j++) {
@@ -614,9 +661,10 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       o: number,
       c: number,
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
-    panel(0, w, ground, top, 0, wall);
+    panel(0, w, ground, top, 0, small ? 0xd8cbb8 : wall);
+    if (small) continue;
     if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
-    if (fondosFacade(b, a, d, w, top, ground, f, near)) continue;
+    if (fondosFacade(b, a, d, w, top, ground, f, near, net)) continue;
     if (niches) {
       panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
       panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
@@ -1231,7 +1279,14 @@ export class World {
     if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495)
       hoyaAxis(b, props, net, inside);
     if (houses.xyz.length) {
-      const mesh = houses.mesh(undefined, undefined, false, !!this.skyline);
+      const mesh = houses.mesh(
+        undefined,
+        undefined,
+        false,
+        !!this.skyline,
+        undefined,
+        this.shopReflection,
+      );
       mesh.castShadow = true;
       group.add(mesh);
     }
@@ -1520,7 +1575,7 @@ export class World {
                 Math.hypot(dev.x - a.x - cos * mid, dev.z - a.z - sin * mid) <
                 dev.half + 2.2,
             ) &&
-            (!crossing || end < 204) &&
+            !crossing &&
             (r[0] !== arenaWay || Math.abs(a.z - 11393.5 + sin * mid) > 5)
           )
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
@@ -1542,7 +1597,7 @@ export class World {
               d > 3 &&
               end < l - 4 &&
               d % 6 === 0 &&
-              (!crossing || end < 204)
+              !crossing
             ) {
               panel(
                 d,

@@ -16,6 +16,7 @@ import {
   circlePosition,
   localFarinos,
 } from "./farinos.ts";
+import { homeArea, homePaint } from "./home.ts";
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
@@ -26,6 +27,7 @@ import { nearbySignal, marked as signalPaint } from "./lights.ts";
 import {
   fondosWay,
   section as fondosSection,
+  fondosArea,
   marked as fondosPaint,
   rightLane,
 } from "./fondos.ts";
@@ -320,9 +322,9 @@ export class Network {
       : 0;
   }
   contactPlane(
-    p: Pose,
+    p: Pose & { tyres?: readonly { steer: number }[] },
     i: number,
-    s: { base: number; track: number; staticFront: number },
+    s: { base: number; track: number; staticFront: number; tread?: number },
   ): RoadPlane {
     const c = Math.cos(p.yaw),
       d = Math.sin(p.yaw);
@@ -353,6 +355,7 @@ export class Network {
     const motorway = this.gc23.byEdge.get(Math.abs(i));
     const upper = way && upperWay(way[0]);
     const patches: Patch[] | undefined =
+      (way && way[8] < 0) ||
       upper ||
       motorway ||
       station ||
@@ -383,8 +386,8 @@ export class Network {
           (shopping && mallPaint(shopping, point)) ||
           (felo && avenueMark(felo, point)) ||
           (lights && signalPaint(lights, point)) ||
-          (hoya && axisMarked(point)) ||
-          (fondos && fondosPaint(point)) ||
+          (hoya && (axisMarked(point) || homePaint(point))) ||
+          (fondos && fondosPaint(point, this.twoLaneCourse)) ||
           (arena && arenaPaint(point)) ||
           (school && schoolPaint(point)) ||
           (circle && feriaPaint(point)) ||
@@ -396,7 +399,24 @@ export class Network {
                 point,
                 park,
               );
+        if (
+          s.tread &&
+          (fondos || hoya || park) &&
+          material === "asphalt" &&
+          (patch.material === "asphalt" || patch.material === "paint")
+        ) {
+          const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
+          const share = fondos
+            ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
+            : homeArea(point, yaw, s.tread);
+          // Keep unrelated markings such as signal stops on their own model.
+          if (share > 0) {
+            patch.paintShare = share;
+            patch.height = 0.001 * share;
+          }
+        }
         if (motorway) patch.rain = exposure(motorway, point.z);
+        else if (way && way[8] < 0) patch.rain = 0;
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
       }
       return this.roadHeight(point, i);
@@ -427,6 +447,11 @@ export class Network {
       -0.32,
       0.32,
     );
+  }
+  readonly twoLaneCourse = false;
+  // Share the loaded graph and terrain without changing any future session.
+  withPassingCourse(): Network {
+    return Object.create(this, { twoLaneCourse: { value: true } });
   }
   constructor(meta: Manifest, data: Dataset, p: Int32Array, e: Uint32Array) {
     this.meta = meta;

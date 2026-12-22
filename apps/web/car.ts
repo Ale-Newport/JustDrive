@@ -1,3 +1,4 @@
+import { windscreenProfile } from "../../core/body.ts";
 import { angle, clamp, distance, type Pose } from "../../core/network.ts";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -230,13 +231,11 @@ export function vehicleMesh(
     1.22, 1.22, 1.46, 1.42, 0.79, 1.49, 1.58, 0.63, 1.35, 0.76, 1.8, 1.63,
   ][index];
   const rear = saloon ? 1.65 : index === 10 ? 2.056 : 1.923;
-  const front = index === 10 ? -0.74 : index === 7 ? -0.18 : -0.39;
+  const { front, foot, roofH, bottom, top } = windscreenProfile(index);
   const roofW = index === 10 ? 0.8 : index === 7 ? 0.64 : wagon ? 0.75 : 0.714;
-  const foot = index === 10 ? -1.23 : -1.088;
-  const roofH = index === 7 ? 1.413 : 1.46;
   const cabin = [
-    [foot, 0.831, 0.862, 0.937],
-    [front - 0.1, roofW + 0.022, 0.872, roofH - 0.089],
+    [foot, 0.831, 0.862, bottom],
+    [front - 0.1, roofW + 0.022, 0.872, top],
     [front, roofW, 0.874, roofH - 0.037],
     [(front + end) * 0.5, roofW + 0.008, 0.899, roofH],
     [end - 0.11, roofW, 0.913, roofH - 0.026],
@@ -710,11 +709,7 @@ export function vehicleMesh(
       const pivot = new T.Group();
       pivot.position.copy(wheel.position);
       pivot.scale.set(1 / scale.x, 1 / scale.y, 1 / scale.z);
-      wheel.scale.set(
-        radius / 0.341,
-        (s.width * 0.134) / 0.236,
-        radius / 0.341,
-      );
+      wheel.scale.set(radius / 0.341, s.tread / 0.207, radius / 0.341);
       wheel.position.set(0, 0, 0);
       wheel.rotation.z = Math.PI / 2;
       if (lite && !rolling) g.add(pivot);

@@ -3,13 +3,10 @@ import {
   centre,
   cx,
   cz,
-  east,
-  west,
+  lines,
   frame,
   station,
   changeSite,
-  length,
-  stripe,
   easing,
 } from "../../core/fondos.ts";
 import plan from "../../core/fondos.json";
@@ -18,7 +15,7 @@ import type { Batch, V } from "./world.ts";
 import { member } from "./matias.ts";
 
 // Use the traced street only with its matching road graph. All lateral dimensions
-// here (including tyre contacts and parking) refer to the fitted white divider.
+// here (including tyre contacts and parking) refer to the fitted ends of the western bays.
 export function fondosStreet(
   b: Batch,
   props: Batch,
@@ -27,6 +24,7 @@ export function fondosStreet(
   quality: number,
 ) {
   if (!changeSite(net)) return;
+  b.angledParking = !net.twoLaneCourse;
   const P = (u: number, q: number, h = 0): V => {
     const { x, z } = station(u, q);
     return [x, net.height(x, z) + h, z];
@@ -124,21 +122,23 @@ export function fondosStreet(
       }
     }
   }
-  for (const [u, v] of plan.dashes) patch(u, v, -stripe, stripe, 0.024, white);
+  for (const {
+    a: [u, q],
+    b: [v, r],
+    width,
+  } of lines(net.twoLaneCourse)) {
+    const half = (0.5 * width) / Math.hypot(v - u, r - q),
+      du = (q - r) * half,
+      dq = (v - u) * half;
+    b.quad(
+      P(u - du, q - dq, 0.024),
+      P(v - du, r - dq, 0.024),
+      P(v + du, r + dq, 0.024),
+      P(u + du, q + dq, 0.024),
+      white,
+    );
+  }
   for (const side of [-1, 1]) {
-    const q = side > 0 ? east : -west,
-      period = side > 0 ? 1.8 : 3;
-    for (let i = 0; i * period < length; i++) {
-      const u = i * period;
-      patch(
-        u,
-        Math.min(length, u + (side > 0 ? 1 : 0.8)),
-        q - 0.06,
-        q + 0.06,
-        0.024,
-        white,
-      );
-    }
     for (let i = 0; i < 11; i++) {
       const u = side > 0 ? 8 + 26 * i : 20 + 26 * i;
       const q = edge(u, side) + side * 2.35;
@@ -230,6 +230,7 @@ export function fondosFacade(
   ground: number,
   f: Project,
   near: boolean,
+  net: Network,
 ) {
   if (a.x < 45223 || a.x > 45365 || a.y > 11753 || a.y < 11442 || w < 3.8)
     return false;
@@ -282,6 +283,13 @@ export function fondosFacade(
     col: number,
   ) =>
     b.quad(point(l, y, z), point(r, y, z), point(r, y, Z), point(l, y, Z), col);
+  // The mapped podium rises several metres relative to the falling
+  // pavement. Place handles and thresholds at each door's local grade.
+  const floor = (x: number) => {
+    const [X, , Z] = point(x, 0, 0.25);
+    return net.height(X, Z) + 0.152;
+  };
+  if (top - 15.48 - floor(w / 2) < 2.47) return false;
   const recess = w < 7,
     ivory = 0xe6d9c2,
     lintel = 0xc4b49e,
@@ -296,37 +304,126 @@ export function fondosFacade(
     const left = (i * w) / n + 0.145,
       right = ((i + 1) * w) / n - 0.145,
       x = (left + right) * 0.5;
-    const cap = top - 15.48;
-    panel(left, right, ground, cap, 0.05, recess ? 0x343e42 : 0x50524e);
-    panel(left - 0.14, left, ground, cap + 0.25, 0.13, lintel);
+    const soffit = top - 15.48,
+      base = floor(x);
+    const cap = Math.min(soffit, base + 2.89);
+    panel(left, right, ground, soffit, 0.05, recess ? 0x343e42 : 0x50524e);
+    panel(left - 0.14, left, ground, soffit + 0.25, 0.13, lintel);
     if (near) {
+      if (soffit > cap + 0.1) {
+        // Recessed transom above the entrance follows the stepped plinth.
+        panel(
+          left + 0.025,
+          right - 0.025,
+          cap,
+          soffit - 0.025,
+          0.083,
+          0x776b5e,
+        );
+        let y = cap + 0.025;
+        const upper = soffit - 0.04;
+        if (upper - y > 0.59) {
+          panel(left + 0.09, right - 0.09, y, y + 0.53, 0.099, 0x233640);
+          for (let t = left + 0.13; t < right - 0.09; t += 0.174)
+            panel(t, t + 0.027, y, y + 0.53, 0.129, 0x9e9a8f);
+          y += 0.58;
+        }
+        for (; y < upper - 0.02; y += 0.38)
+          panel(
+            left + 0.039,
+            right - 0.039,
+            y,
+            Math.min(y + 0.368, upper),
+            0.116,
+            lintel,
+          );
+      }
       if (recess || i % 3 === 0) {
-        panel(left + 0.15, right - 0.15, ground, cap - 0.12, 0.072, 0x344950);
-        panel(left + 0.15, right - 0.15, ground, cap - 2.35, 0.078, 0x4c4947);
-        panel(left + 0.1, left + 0.17, ground, cap - 0.12, 0.093, 0xaca89e);
-        panel(right - 0.17, right - 0.1, ground, cap - 0.12, 0.093, 0xaca89e);
-        panel(x - 0.13, x - 0.103, cap - 1.74, cap - 1.12, 0.112, 0xbfb8ac);
-        panel(x + 0.103, x + 0.13, cap - 1.74, cap - 1.12, 0.112, 0xbfb8ac);
+        const half = Math.min(0.99, (right - left) / 2 - 0.18);
+        panel(left + 0.044, right - 0.044, ground, cap - 0.12, 0.071, 0x3e3a34);
+        for (const side of [-1, 1]) {
+          const jamb = x + side * (half + 0.07);
+          panel(jamb - 0.075, jamb + 0.075, ground, cap - 0.12, 0.16, 0xb6ac9c);
+          const edge = x + side * half;
+          b.quad(
+            point(edge, base, 0.077),
+            point(edge, base, 0.16),
+            point(edge, cap - 0.12, 0.16),
+            point(edge, cap - 0.12, 0.077),
+            0x6a655b,
+          );
+        }
+        const lobby = b.xyz.length;
+        panel(x - half, x + half, base + 0.075, base + 2.45, 0.086, 0x344950);
+        b.glazing.lobby(b.xyz, lobby);
+        for (const sign of [-1, 1]) {
+          const u = x + sign * 0.116;
+          member(
+            b,
+            point(u, base + 0.86, 0.163),
+            point(u, base + 1.54, 0.163),
+            0.031,
+            0.028,
+            0xd3c5a7,
+          );
+          for (const y of [0.91, 1.49])
+            member(
+              b,
+              point(u, base + y, 0.093),
+              point(u, base + y, 0.16),
+              0.024,
+              0.029,
+              rail,
+            );
+        }
+        ledge(x - half, x + half, base + 0.078, 0.078, 0.31, 0xcac1b2);
+        panel(x - half, x + half, ground, base + 0.078, 0.31, 0x685f53);
         ledge(left, right, cap - 0.17, 0.057, 0.43, lintel);
         panel(left, right, cap - 0.17, cap - 0.07, 0.43, rail);
-        panel(x - 0.041, x + 0.041, cap - 2.52, cap - 0.12, 0.09, ivory);
-        panel(left + 0.15, right - 0.15, cap - 0.58, cap - 0.51, 0.1, ivory);
+        panel(x - 0.041, x + 0.041, base + 0.08, base + 2.46, 0.125, ivory);
+        for (const y of [0.14, 2.1, 2.44])
+          panel(
+            x - half,
+            x + half,
+            base + y - 0.034,
+            base + y + 0.034,
+            0.131,
+            ivory,
+          );
+        panel(x - half, x + half, base + 1.15, base + 1.19, 0.102, 0xc9a676);
+        const intercom = x + half + 0.068;
         panel(
-          left + 0.15,
-          right - 0.15,
-          cap - 1.66,
-          cap - 1.591,
-          0.092,
-          0xc9a676,
+          intercom - 0.059,
+          intercom + 0.059,
+          base + 1.123,
+          base + 1.51,
+          0.182,
+          rail,
         );
+        for (let j = 0; j < 6; j++) {
+          const h = base + 1.15 + 0.042 * j;
+          panel(
+            intercom - 0.043,
+            intercom + 0.039,
+            h,
+            h + 0.025,
+            0.188,
+            0xc4c2b9,
+          );
+        }
       } else {
-        for (let h = cap - 0.18; h > Math.max(ground, cap - 4.9); h -= 0.165)
-          panel(left + 0.05, right - 0.05, h, h + 0.142, 0.081, 0x767a73);
+        const grille = (i + block) % 2 ? 0x767a73 : 0x867b70;
+        for (let h = cap - 0.18; h > ground; h -= 0.143) {
+          panel(left + 0.05, right - 0.05, h, h + 0.122, 0.081, grille);
+          ledge(left + 0.05, right - 0.05, h + 0.122, 0.056, 0.09, 0xb7b3a5);
+        }
         panel(left + 0.07, right - 0.07, cap - 0.54, cap - 0.22, 0.103, rail);
         for (let j = 0; j < 20; j++) {
           const t = left + 0.09 + (j * (right - left - 0.18)) / 20;
           panel(t, t + 0.038, cap - 0.54, cap - 0.22, 0.125, 0x96948b);
         }
+        panel(left + 0.05, right - 0.05, ground, base + 0.09, 0.112, 0x383731);
+        panel(x - 0.184, x + 0.184, base + 0.25, base + 0.316, 0.114, rail);
       }
     }
     for (let j = 0; j < 5; j++) {

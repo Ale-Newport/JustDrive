@@ -147,9 +147,17 @@ try {
   const report = await page.locator("dialog").innerText();
   console.log(report.slice(0, 660));
   assert.match(report, /Lluvia junto al Arena · Objetivo completado/);
-  assert.match(
-    report,
-    /Margen a las franjas [2-4][.,]\d+ m · Espera en parado 10[.,]\d+ s/,
+  // The formatter drops a trailing zero at whole metres or seconds.
+  const values = report.match(
+    /Margen a las franjas (\d+(?:[.,]\d+)?) m · Espera en parado (\d+(?:[.,]\d+)?) s/,
+  );
+  assert.ok(values, report);
+  const [margin, waited] = values
+    .slice(1)
+    .map((s) => Number(s.replace(",", ".")));
+  assert.ok(
+    margin >= 2 && margin < 5 && waited >= 10 && waited < 11,
+    values[0],
   );
   assert.match(report, /0 leves · 0 deficientes · 0 eliminatorias/);
   await photo("report");

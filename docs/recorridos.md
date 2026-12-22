@@ -8,21 +8,21 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 
 | Destino | Tramos | km en seco | km en mojado | Máximo de seguimiento |
 |---|---:|---:|---:|---:|
-| Agaete | 1057 | 34,38 | 34,38 | 2,88 |
+| Agaete | 1057 | 34,38 | 34,38 | 2,87 |
 | Agüimes | 1210 | 31,64 | 31,64 | 2,02 |
 | Artenara | 1803 | 35,79 | 35,79 | 3,40 |
 | Arucas | 301 | 10,91 | 10,91 | 1,84 |
-| Firgas | 554 | 17,08 | 17,08 | 2,82 |
+| Firgas | 554 | 17,08 | 17,08 | 2,84 |
 | Gáldar | 863 | 26,32 | 26,32 | 2,36 |
 | Ingenio | 1093 | 29,41 | 29,41 | 2,86 |
 | La Aldea de San Nicolás | 3579 | 61,93 | 61,93 | 3,43 |
 | Las Palmas de Gran Canaria | 171 | 4,62 | 4,62 | 2,99 |
 | Mogán | 1146 | 80,81 | 80,81 | 3,21 |
-| Moya | 819 | 23,55 | 23,55 | 2,88 |
+| Moya | 819 | 23,55 | 23,55 | 2,89 |
 | San Bartolomé de Tirajana | 2333 | 46,40 | 46,40 | 3,43 |
 | Santa Brígida | 416 | 11,07 | 11,07 | 2,80 |
 | Santa Lucía de Tirajana | 1965 | 50,29 | 50,29 | 3,15 |
-| Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,67 |
+| Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,68 |
 | Tejeda | 1650 | 31,53 | 31,53 | 3,40 |
 | Telde | 550 | 16,76 | 16,76 | 2,67 |
 | Teror | 635 | 15,81 | 15,80 | 2,14 |

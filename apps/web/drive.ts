@@ -72,7 +72,13 @@ import {
   trafficModel,
   overlapsLevel,
 } from "../../core/contact.ts";
-import { hShift, readControl, type Bindings } from "../../core/hardware.ts";
+import { wheelDegrees, steeringTorque } from "../../core/steering.ts";
+import {
+  hShift,
+  readControl,
+  WheelLink,
+  type Bindings,
+} from "../../core/hardware.ts";
 import "./drive.css";
 import {
   advance,
@@ -113,6 +119,7 @@ import {
 } from "./state.ts";
 import { View, cameras } from "./view.ts";
 import { windSite, WindLesson } from "../../core/wind-lesson.ts";
+import { filmSetting } from "../../core/water.ts";
 import { relativeAir, windAt } from "../../core/wind.ts";
 import { Engine } from "./sound.ts";
 import {
@@ -175,6 +182,17 @@ export async function drive(
   type = "",
 ) {
   if (s.wind) await net.loadShelter();
+  const straight =
+    s.mode === 2 && s.lesson === 14 ? changeSite(net) : undefined;
+  const circuit =
+    straight &&
+    start.edge === straight.edge &&
+    Math.abs(start.t - straight.t) < 0.001;
+  if (circuit) net = net.withPassingCourse();
+  const shift =
+    circuit && !incident && !s.courseTraffic
+      ? new ChangeLesson(straight.edge)
+      : undefined;
   const sim = $("sim"),
     demo =
       type === "tunnelDemo" ||
@@ -383,14 +401,6 @@ export async function drive(
           ? new YieldLesson()
           : new RingLesson()
       : undefined;
-  const straight =
-    !incident && s.mode === 2 && s.lesson === 14 ? changeSite(net) : undefined;
-  const shift =
-    straight &&
-    start.edge === straight.edge &&
-    Math.abs(start.t - straight.t) < 0.001
-      ? new ChangeLesson(straight.edge)
-      : undefined;
   const night = s.lesson === 22 && view.solar.dipped;
   const site =
     !incident && s.mode === 2 && (s.lesson === 11 || night)
@@ -579,7 +589,9 @@ export async function drive(
     rollback = 0,
     stopped = false,
     limitTimer = 0,
-    wet = s.weather === 2;
+    wet = s.weather === 2,
+    water = wet ? filmSetting(s.water) : 0;
+  if (water) report.water = { depth: 0, share: 0, drag: 0 };
   let aux: Window | null = null,
     previousBrake = false,
     previousGas = false,
@@ -673,11 +685,22 @@ export async function drive(
         (c.dist / 1000).toFixed(2) +
         " km · " +
         fps +
-        " FPS · Presión " +
+        " FPS · Volante " +
+        Math.round(wheelDegrees(c, s.steeringDegrees)) +
+        "° · Par estimado antes de asistencia " +
+        steeringTorque(c, s.steeringDegrees).toFixed(1) +
+        " N·m · Presión " +
         Math.round(100 * c.pressure) +
         " % · Frenos estimados (DI / DD / TI / TD) " +
         c.tyres.map((t) => Math.round(t.brakeTemp ?? 20)).join(" / ") +
         " °C" +
+        (water
+          ? " · Agua por rueda " +
+            c.tyres.map((t) => (t.film ?? 0).toFixed(2)).join(" / ") +
+            " mm · Resistencia " +
+            c.tyres.reduce((sum, t) => sum + (t.waterDrag ?? 0), 0).toFixed(1) +
+            " N"
+          : "") +
         (spec.auto && !spec.ev
           ? " · Convertidor al ralentí · " +
             Math.round(c.converterWatts) +
@@ -998,6 +1021,7 @@ export async function drive(
     digitalPedal = 0,
     analogButton = false,
     lastH: number | undefined;
+  const wheelLink = new WheelLink();
   function readInputs() {
     const pads = Array.from(navigator.getGamepads?.() || []).filter(
         (p): p is Gamepad => !!p,
@@ -1069,13 +1093,14 @@ export async function drive(
     );
     u.clutch = Math.max(digitalPedal, axisPedal ? pedal : 0);
     if (pedal === 0) analogButton = false;
-    u.steer = approach(
-      u.steer,
-      down(k.right, "ArrowRight") - down(k.left, "ArrowLeft") ||
-        value("steer", axis(p?.axes[s.steer] || 0) * (s.invert ? -1 : 1)) ||
-        mouse,
-      3.8,
-    );
+    const digital = down(k.right, "ArrowRight") - down(k.left, "ArrowLeft");
+    const direct = wheelLink.read(bindings.steer, pads, digital);
+    const assisted =
+      wheelLink.mode === "assisted"
+        ? value("steer", axis(p?.axes[s.steer] || 0) * (s.invert ? -1 : 1))
+        : 0;
+    u.direct = direct !== undefined;
+    u.steer = direct ?? approach(u.steer, digital || assisted || mouse, 3.8);
     const lever = !!down(k.hand) || value("hand", 0) > 0.55;
     if (lever) hold = false;
     u.hand = lever || hold;
@@ -1145,7 +1170,44 @@ export async function drive(
     const wind =
       net.shelter?.wind(s.wind, s.seed, t, c, edge) ??
       windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
-    advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough, wind);
+    advance(
+      c,
+      u,
+      net.contactPlane(c, edge, spec),
+      wet,
+      s.assist,
+      rough,
+      wind,
+      water,
+    );
+    if (u.direct) {
+      const samples = (report.wheel ??= { seconds: 0, angle: 0, torque: 0 });
+      samples.seconds += step;
+      samples.angle = Math.max(
+        samples.angle,
+        Math.abs(wheelDegrees(c, s.steeringDegrees)),
+      );
+      samples.torque = Math.max(
+        samples.torque,
+        Math.abs(steeringTorque(c, s.steeringDegrees)),
+      );
+    }
+    if (report.water) {
+      let load = 0,
+        lift = 0,
+        drag = 0;
+      for (const wheel of c.tyres) {
+        load += wheel.load;
+        lift += wheel.waterLoad;
+        drag += wheel.waterDrag;
+        report.water.depth = Math.max(report.water.depth, wheel.film);
+      }
+      report.water.share = Math.max(
+        report.water.share,
+        lift / Math.max(1, load),
+      );
+      report.water.drag = Math.max(report.water.drag, drag);
+    }
     const way = net.way(edge)[0];
     const wall = wallContact(net, c, edge);
     const kerbHit =
@@ -1499,6 +1561,18 @@ export async function drive(
     view.belt = belt;
     view.pedals = u;
     view.edge = edge;
+    const glance = (key: string) =>
+      !drag && keys.has(key) && !Object.values(s.keys).includes(key);
+    view.glance(
+      glance("Digit4")
+        ? -1
+        : glance("Digit5")
+          ? 0
+          : glance("Digit6")
+            ? 1
+            : undefined,
+      dt,
+    );
     if (!drag && (view.mode === 1 || view.mode === 4)) {
       const assigned = Object.values(s.keys);
       const direction =
@@ -1567,7 +1641,8 @@ export async function drive(
     }
     if (now - lastFrame < 75) return;
     const r = net.way(edge);
-    $("streetNow").textContent = nameOf(r);
+    $("streetNow").textContent =
+      (circuit ? "Circuito simulado · " : "") + nameOf(r);
     $("modeNow").textContent =
       (demo ? "Demostración" : review ? "Repetición" : modes[s.mode]) +
       " · " +
@@ -1588,6 +1663,10 @@ export async function drive(
         " " +
         Math.round(Math.hypot(wind.x, wind.z) * 3.6) +
         " km/h";
+    }
+    if (water) {
+      const depth = Math.max(...c.tyres.map((w) => w.film ?? 0));
+      $("modeNow").textContent += " · Agua " + depth.toFixed(1) + " mm";
     }
     $("speed").textContent = Math.round(Math.abs(c.v) * 3.6) + "";
     $("gear").textContent = c.park
@@ -1611,6 +1690,13 @@ export async function drive(
     if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))
       engine.beep(860);
     $("status").textContent = [
+      u.direct
+        ? "Directo · " + Math.round(wheelDegrees(c, s.steeringDegrees)) + "°"
+        : wheelLink.mode === "center"
+          ? "Centra el volante"
+          : wheelLink.mode === "disconnected"
+            ? "Volante desconectado"
+            : "",
       s.solarRate ? timeLabel(view.solar) : "",
       view.solar.dipped && !lights && !review && !demo
         ? "Poca luz · Activa el cruce"
@@ -1758,3 +1844,5 @@ export async function drive(
     sim.hidden = true;
   }
 }
+
+export { fit } from "./fitting.ts";

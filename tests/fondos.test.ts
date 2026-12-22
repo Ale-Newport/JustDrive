@@ -31,6 +31,7 @@ import { approach, venues } from "../core/venues.ts";
 import { fondosCurb, fondosParking } from "../core/parking.ts";
 import { angle, distance, rng } from "../core/network.ts";
 const { edge, t } = changeSite(net)!;
+const course = net.withPassingCourse();
 test("La salida conserva el sentido único y las dos bandas de Fondos del Segura", () => {
   assert.equal(approach(net, venues[9].name)?.edge, edge);
   assert.equal(net.way(edge)[5], 2);
@@ -67,11 +68,11 @@ test("Las 82 marcas afectan al contacto sobre pintura y dejan huecos de asfalto"
     last = b;
   }
   for (const u of [17, 32, 158, 260]) {
-    for (const s of [-1, 1]) assert.equal(patch(u, lane(u, s)), "asphalt");
+    assert.equal(patch(u, lane(u, 1)), "asphalt");
   }
 });
-test("Los aparcamientos respetan los portales, el paso entre coches y ambos bordillos", () => {
-  const parked = fondosParking(net);
+test("Los aparcamientos del circuito respetan los portales, el paso entre coches y ambos bordillos", () => {
+  const parked = fondosParking(course);
   assert.equal(parked.length, 36);
   for (const [i, p] of parked.entries()) {
     const c = vehicle(p.index, p);
@@ -110,7 +111,7 @@ test("El cambio en seco y mojado espera al turismo y completa la maniobra con vo
     for (let n = 1; n < 120 * 28; n++) {
       const turn = l.drive(c, u, n * step);
       l.move(c);
-      advance(c, u, net.contactPlane(c, edge, cars[0]), wet, false, false);
+      advance(c, u, course.contactPlane(c, edge, cars[0]), wet, false, false);
       const contact = l.actors.some((a, i) =>
         vehicleContact(c, a, cars[trafficModel(i)]),
       );
@@ -151,13 +152,13 @@ test("Se detectan la primera esquina, la falta de señal, la cancelación premat
     assert.ok(!l.attempt.done);
   }
 });
-test("Tráfico libre adelanta y vuelve con aviso, separación y continuidad en 36 encuentros", () => {
+test("El tráfico del circuito adelanta y vuelve con aviso, separación y continuidad en 36 encuentros", () => {
   const random = rng(56546);
   for (let seed = 0; seed < 36; seed++) {
     const start = 75 + random() * 34;
     const player = vehicle(seed % 12, station(start, 1.71));
     player.v = (seed % 3) * 1.06;
-    const world = new Traffic(net, 0, seed);
+    const world = new Traffic(course, 0, seed);
     const a = {
       ...station(9, 1.71),
       edge,
