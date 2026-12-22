@@ -61,6 +61,11 @@ button {
     color 0.16s,
     opacity 0.16s;
 }
+/* An input can commit on blur, replacing the Lucide path between
+   pointer down and pointer up. Keep both events on the same button. */
+button svg {
+  pointer-events: none;
+}
 button:disabled {
   opacity: 0.55;
   cursor: progress;
@@ -573,6 +578,12 @@ dialog .head {
   justify-content: space-between;
   margin-bottom: 18px;
   gap: 10px;
+}
+dialog .head button {
+  flex: 0 0 44px;
+  min-height: 44px;
+  margin: -10px -12px -10px 0;
+  border-radius: 12px;
 }
 dialog p,
 dialog li {

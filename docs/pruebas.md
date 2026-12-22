@@ -1,5 +1,13 @@
 # Validación de JustDrive
 
+## Hora de salida y arranque en alta
+
+Al probar la hora de salida, la X podía recibir la pulsación sobre un trazo del icono y perder el clic al renovarse el formulario. Se reprodujo dos veces en Chrome a 1920 × 1080. El botón conserva ahora el destino de ambos eventos y dispone de 44 × 44 píxeles de área activa. Con `node tools/dialogs.mjs` se alternaron la X y **Aplicar** tras modificar hora y minutos, con y sin cambiar el ritmo del reloj. Los ocho cierres en Chrome local, cuatro a 1920 × 1080 y cuatro a 390 × 844, aplicaron los minutos del 38 al 41.
+
+* La [revisión 1eee939](https://github.com/Ale-Newport/JustDrive/actions/runs/51128070347) pasó la publicación. El HTML, los tres módulos principales y la malla de luz coincidieron byte por byte con los resultados locales. En Chrome contra Pages, `tools/rehearsal.mjs` completó las dos paradas con mando simulado, recuperó el informe tras recargar y detectó el exceso de velocidad al repetir. Márgenes de 1,72 y 0,78 m, 77,6 s de ejercicio y 306 m al cerrar la práctica. Sin errores de consola.
+* La compilación de desarrollo `0.3.0-dev.054077d319` creada con `node tools/package.mjs darwin-arm64 --preview` contiene la misma carpeta dist. La firma local pasó `codesign --verify --deep --strict`. El ejecutable del paquete completó la demostración en el M2 Max con perfil temporal, sin servidor, a 1600 × 900. Se identificó por su versión de desarrollo. Electron indicó `isPackaged=false` y la aplicación usa `app.getAppPath()`. No se acredita firma de distribución ni notarización.
+* En otra prueba exploratoria de Electron local en el M2 Max a 1920 × 1080 se eligieron calidad alta, hora inicial 17:38, ritmo solar 60×, lluvia de 3 mm y tráfico alto. Con el coche detenido y freno pisado en Hoya del Enamorado se cambió a cabina. En el primer inicio de un perfil nuevo se midieron 11,53 s desde la orden de conducir hasta la vista utilizable. Al cerrar y reabrir el programa con ese perfil se midieron 4,01 s. Cinco muestras sucesivas de 8,5 s por ejecución dieron 56,8–59,9 y 60,9–78,6 llamadas a animación por segundo, respectivamente. El percentil 95 por muestra no superó 33,4 ms. Hubo un intervalo de más de 50 ms en la segunda ejecución. Coincidieron con pruebas de navegador y empaquetado. Son dos sesiones con carga externa distinta. No permiten atribuir el cambio a la caché ni garantizar 60 FPS.
+
 ## Dos paradas en Hoya y apoyo de los neumáticos
 
 El 22 de diciembre de 2026 pasaron 306 pruebas con `npm test`, cuatro con `.venv/bin/python -m unittest discover geo` y la compilación TypeScript y Vite con `npm run build`. Vite advierte del tamaño del módulo de vehículos, 600,63 kB. No se regeneraron instaladores.

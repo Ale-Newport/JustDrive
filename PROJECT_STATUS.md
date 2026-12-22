@@ -24,6 +24,10 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Cierre de la hora y comprobación en Apple Silicon
+
+La [publicación de la práctica 25](https://github.com/Ale-Newport/JustDrive/actions/runs/51128070347) pasó las dos tareas y la comprobación en Pages. También se completaron las dos paradas en la aplicación de desarrollo local para Apple Silicon `0.3.0-dev.054077d319`. Posteriormente se corrigió la X de los diálogos al cambiar un ajuste y se comprobaron ocho cierres en Chrome. La compilación local anterior permite usar **Aplicar** o **Esc**. La espera en calidad alta y los tiempos de imagen con lluvia siguen en estudio. Véanse las [mediciones](docs/pruebas.md#hora-de-salida-y-arranque-en-alta).
+
 ### Dos paradas, huella de los neumáticos y arbolado
 
 En [Academia → 25. Preparación del examen](docs/uso.md#dos-paradas-en-hoya-del-enamorado) ya se puede observar, conducir y repetir una práctica de unos 300 m desde el semáforo de Hoya del Enamorado hasta el paso del parque Juan Pablo II. El informe conserva las dos paradas, las esperas, la velocidad, la aceleración lateral, el retroceso y el primer incumplimiento del ejercicio. Los 25 temas cuentan con demostración. La opción de examen fiel sigue deshabilitada. Faltan rutas verificadas y evaluación completa.
