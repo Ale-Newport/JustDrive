@@ -1,3 +1,4 @@
+import { DiazMerges } from "./diaz-traffic.ts";
 import { harald, flickWalk, flickPerson, flickSetback } from "./harald.ts";
 import { haraldLane, HaraldPriority, flickRoute } from "./harald-lanes.ts";
 import {
@@ -201,10 +202,12 @@ export class Traffic {
   net: Network;
   density: number;
   private priority: FeriaPriority;
+  private ovalMerges: DiazMerges;
   private harald = new HaraldPriority();
   private straight?: number;
   wet: boolean;
   constructor(net: Network, density: number, seed: number, wet = false) {
+    this.ovalMerges = new DiazMerges(net);
     this.wet = wet;
     this.net = net;
     this.service = new Service(net);
@@ -264,6 +267,7 @@ export class Traffic {
         continue;
       const pos = approachLane(net, i, t);
       if (
+        net.diaz.has(i) ||
         distance(pos, farinos) < 52 ||
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
@@ -338,6 +342,8 @@ export class Traffic {
       const i = a.edge,
         r = net.way(i),
         link = farinosLink(net, i),
+        oval = net.diaz.get(i),
+        mouth = this.ovalMerges.approach(i),
         control = applies(net, i),
         options = net.choices(i).filter(
           (j) =>
@@ -388,7 +394,10 @@ export class Traffic {
         }
       }
       const d =
-        (a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i)) *
+        (a.lane?.edges[a.lane.index].length ??
+          link?.length ??
+          oval?.length ??
+          net.len(i)) *
         (1 - a.t);
       a.indicator = r[9]
         ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
@@ -429,8 +438,9 @@ export class Traffic {
           Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3)),
         );
       }
+      if (oval) target = Math.min(target, r[9] ? 5.1 : 3.65);
       if (link) target = Math.min(target, 4.1);
-      else if (a.next && farinosLink(net, a.next))
+      else if (a.next && (net.diaz.has(a.next) || farinosLink(net, a.next)))
         target = Math.min(
           target,
           Math.sqrt(4.1 ** 2 + 4 * Math.max(0, d - 3.5)),
@@ -523,6 +533,7 @@ export class Traffic {
             ((a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
               ? a.lane.edges[1].length
               : undefined) ??
+              net.diaz.get(a.next)?.length ??
               farinosLink(net, a.next)?.length ??
               net.len(a.next));
         const crossing = ahead?.[2] === "crossing";
@@ -682,6 +693,16 @@ export class Traffic {
           )
         )
           continue;
+        if (mouth)
+          gap = Math.min(
+            gap,
+            this.ovalMerges.gap(
+              a,
+              mouth,
+              b,
+              "edge" in b ? Number(b.edge) : playerEdge,
+            ),
+          );
         const dx = b.x - a.x,
           dz = b.z - a.z,
           along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
@@ -806,6 +827,7 @@ export class Traffic {
           // Once a nose has crossed the merge line, stopping in the
           // circulating lane can block both drivers indefinitely. Continue
           // checking the leader, but finish the committed manoeuvre.
+          !mouth &&
           (!link || b === player) &&
           (!a.lane || d > 4.5) &&
           d < 26 &&
@@ -855,7 +877,10 @@ export class Traffic {
       a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
       a.v += clamp(target - a.v, -limit.brake * dt, limit.power * dt);
       const length =
-        a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i);
+        a.lane?.edges[a.lane.index].length ??
+        link?.length ??
+        oval?.length ??
+        net.len(i);
       a.t += (a.v * dt) / length;
       if (a.t >= 1) {
         if (!options.length) {
@@ -878,6 +903,7 @@ export class Traffic {
             0.99,
             overrun /
               (a.lane?.edges[a.lane.index].length ??
+                net.diaz.get(a.edge)?.length ??
                 farinosLink(net, a.edge)?.length ??
                 net.len(a.edge)),
           );

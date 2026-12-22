@@ -16,13 +16,13 @@ import type { Batch, V } from "./world.ts";
 // Rasterise wheel paths and gutter staining once per loaded junction.
 // A single-channel mask follows the actual six curves, including the slip.
 // The brightness weights describe visual wear, not measured traffic counts.
-export function flickWear() {
-  const size = 320,
-    texels = 5,
+export function wearTexture(origin: Point, span: number) {
+  const texels = 5,
+    size = span * texels,
     img = new Uint8Array(size * size);
   const dab = (x: number, z: number, r: number, strength: number) => {
-    const u = (x - harald.x) * texels + size / 2 - 0.5,
-      v = (z - harald.z - 8) * texels + size / 2 - 0.5;
+    const u = (x - origin.x) * texels + size / 2 - 0.5,
+      v = (z - origin.z) * texels + size / 2 - 0.5;
     r *= texels;
     for (let i = Math.max(0, Math.floor(u - r)); i <= u + r && i < size; i++)
       for (
@@ -35,6 +35,16 @@ export function flickWear() {
         img[k] = Math.max(img[k], strength * d * d);
       }
   };
+  const map = new T.DataTexture(img, size, size, T.RedFormat);
+  map.magFilter = T.LinearFilter;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  map.userData.bounds = new T.Vector3(origin.x, origin.z, span);
+  return { map, dab };
+}
+export function flickWear() {
+  const { map, dab } = wearTexture({ x: harald.x, z: harald.z + 8 }, 64);
   for (const move of ["NS", "SN", "EN", "ES", "NE", "SE"] as Movement[]) {
     const { total, sample } = flickArc(move);
     for (let s = 0; s < total; s += 0.14) {
@@ -48,18 +58,13 @@ export function flickWear() {
   for (const e of flickEdges)
     for (let t = 0; t < e.length; t += 0.14)
       dab(e.x + e.tx * t, e.z + e.tz * t, 0.92, 255);
-  const map = new T.DataTexture(img, size, size, T.RedFormat);
-  map.magFilter = T.LinearFilter;
-  map.minFilter = T.LinearMipmapLinearFilter;
-  map.generateMipmaps = true;
-  map.needsUpdate = true;
   return map;
 }
 export const flickShader = `
  if (gcHasWear && (distance(vColor.rgb,vec3(.063,.067,.072))<.012 ||
      distance(vColor.rgb,vec3(.034,.044,.051))<.009 ||
      distance(vColor.rgb,vec3(.807,.784,.687))<.012)) {
-    vec2 uvHF=(gcPosition.xz-vec2(${harald.x},${harald.z + 8}))/64.+.5;
+    vec2 uvHF=(gcPosition.xz-gcWearBounds.xy)/gcWearBounds.z+.5;
     float exposureHF=texture2D(gcWear,uvHF).r;
     float scrubHF=gcNoise(surface*vec2(2.4,.51))*.58+grain*.42;
     float fadeHF=.132+.28*scrubHF;

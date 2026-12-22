@@ -1,3 +1,10 @@
+import {
+  diaz,
+  diazIsland,
+  diazOutline,
+  diazBeds,
+  diazMarks,
+} from "../../core/diaz.ts";
 import { harald, haraldOutline, haraldMarks } from "../../core/harald.ts";
 import flickSites from "../../core/harald-blocks.json";
 import block from "../../core/hoya-alta.json";
@@ -170,6 +177,34 @@ export function district(net: Network) {
         ctx.stroke();
       }
       ctx.restore();
+      if (net.diaz.size) {
+        ctx.save();
+        ctx.beginPath();
+        for (const p of diazOutline) ctx.lineTo(p.x, p.z);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#999181";
+        ctx.beginPath();
+        for (const p of diazIsland) ctx.lineTo(p.x, p.z);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#53664d";
+        for (const bed of diazBeds) {
+          ctx.beginPath();
+          ctx.arc(bed.x, bed.z, bed.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.translate(diaz.x, diaz.z);
+        ctx.strokeStyle = "#fcf5dd";
+        for (const { a, b, width } of diazMarks) {
+          ctx.beginPath();
+          ctx.lineWidth = width;
+          ctx.moveTo(...a);
+          ctx.lineTo(...b);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       ctx.translate(upperOrigin.x, upperOrigin.z);
       ctx.strokeStyle = "#fcf5dd";
       for (const { a, b, width } of upperStrokes) {

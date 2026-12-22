@@ -142,16 +142,25 @@ async function drive(page, url, module) {
     );
   const slope = process.argv.includes("--slope");
   const flick = process.argv.includes("--harald");
-  const road = flick
-    ? /Harald Flick/
-    : slope
-      ? /Alférez Provisional/
-      : /Hoya del Enamorado/;
-  if (slope || flick) {
+  const oval = process.argv.includes("--diaz");
+  const road = oval
+    ? /Carretera del Norte/
+    : flick
+      ? /Harald Flick/
+      : slope
+        ? /Alférez Provisional/
+        : /Hoya del Enamorado/;
+  if (slope || flick || oval) {
     await page.click("#place");
     await page
       .locator('[data-go^="venue:"]')
-      .filter({ hasText: flick ? "Harald Flick" : "Ladera de Los Tarahales" })
+      .filter({
+        hasText: oval
+          ? "Rotonda Doctor Juan"
+          : flick
+            ? "Harald Flick"
+            : "Ladera de Los Tarahales",
+      })
       .click();
   }
   await click("settings");
@@ -173,7 +182,7 @@ async function drive(page, url, module) {
     () => Number(document.querySelector("#speed").textContent) > 21,
   );
   await page.keyboard.up("w");
-  if (!flick)
+  if (!flick && !oval)
     await page.waitForFunction(
       (slope) =>
         (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(

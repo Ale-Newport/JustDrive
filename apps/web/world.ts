@@ -133,6 +133,8 @@ import {
   upperWay,
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
+import { diaz, diazPost } from "../../core/diaz.ts";
+import { buildDiaz, diazLights } from "./diaz.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
 import { hillside } from "../../core/tamaraceite.ts";
@@ -171,6 +173,7 @@ export type V = [number, number, number];
 export class Batch {
   constructor(private sky?: T.DataTexture) {}
   angledParking = false;
+  ovalLights = false;
   wear?: T.DataTexture;
   lamps: V[] = [];
   xyz: number[] = [];
@@ -263,6 +266,7 @@ export class Batch {
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
     const angled = this.angledParking,
+      oval = this.ovalLights,
       sky = this.sky;
     const paved = this.pavement.bind(g);
     const glazed = this.glazing.bind(g);
@@ -279,6 +283,7 @@ export class Batch {
     if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
       (angled ? "angled-" : "") +
+      (oval ? "oval-" : "") +
       (probe ? "store-" : "") +
       (sky ? "skylight-" : "") +
       (shade ? "canopy-" : "") +
@@ -291,9 +296,12 @@ export class Batch {
       // wear mask belongs to the material and can unload independently.
       if (paved) {
         shader.uniforms.gcWear = { value: wear ?? null };
+        shader.uniforms.gcWearBounds = {
+          value: wear?.userData.bounds ?? new T.Vector3(0, 0, 1),
+        };
         shader.uniforms.gcHasWear = { value: !!wear };
         shader.fragmentShader =
-          "uniform sampler2D gcWear; uniform bool gcHasWear;\n" +
+          "uniform sampler2D gcWear; uniform bool gcHasWear; uniform vec3 gcWearBounds;\n" +
           shader.fragmentShader;
       }
       if (glazed) probe?.bindShop(shader);
@@ -626,6 +634,7 @@ export class Batch {
         ${glazed ? (landmark ? shopWindow : windowLight) : ""}
         ${avenueLights}
         ${feriaLights}
+        ${oval ? diazLights : ""}
         ${farinosLights}
         ${padLight}
         ${alferezLights}
@@ -1573,6 +1582,8 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    if (inside(diaz.x, diaz.z) && net.diaz.size)
+      buildDiaz(b, props, net, this.wet, this.quality > 0);
     if (inside(escaleritas.x, escaleritas.z))
       buildEscaleritas(b, props, net, this.wet, this.quality > 0);
     if (inside(farinos.x, farinos.z))
@@ -1724,7 +1735,7 @@ export class World {
       const avenue = avenueEdge(r[0], a);
       const arm = armIndex(r[0], a);
       const fitted = upperIndex(r[0], a.z) >= 0;
-      for (const d of avenue || fitted ? [] : [0, l]) {
+      for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
         if (replacedArm(arm, d)) continue;
         const [x, y, z] = f(d, 0);
         if (
@@ -1753,7 +1764,7 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
       }
-      for (let d = 0; !avenue && !fitted && d < l; d += 3) {
+      for (let d = 0; !avenue && !fitted && !net.diaz.has(i) && d < l; d += 3) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
         if (replacedArm(arm, mid)) continue;
@@ -1966,8 +1977,16 @@ export class World {
           } else if (
             urban &&
             !(upperWay(r[0]) && roundRadius(midPoint) < 43) &&
-            (d >= 3 || net.devices.nodes.has(net.from(i))) &&
-            (end < l - 3 || net.devices.nodes.has(net.to(i)))
+            (d >= 3 ||
+              net.devices.nodes.has(net.from(i)) ||
+              (Math.abs(a.x - diaz.x) < 52 &&
+                Math.abs(a.z - diaz.z) < 61 &&
+                net.choices(-i).some((e) => net.diaz.has(-e)))) &&
+            (end < l - 3 ||
+              net.devices.nodes.has(net.to(i)) ||
+              (Math.abs(midPoint.x - diaz.x) < 52 &&
+                Math.abs(midPoint.z - diaz.z) < 61 &&
+                net.choices(i).some((e) => net.diaz.has(e))))
           ) {
             const outer = q + sign * (hoya ? 4.85 : 2.1);
             panel(d, end, q, outer, 0.122, stone);
@@ -2180,8 +2199,11 @@ export class World {
             : 0.66) *
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
-        const base = f(signD, post, -0.4),
-          top = f(signD, post, 2.4);
+        const pole = net.diaz.has(i) ? diazPost(control[1]) : undefined;
+        const tip = (h: number): V =>
+          pole ? [pole.x, H(pole.x, pole.z) + h, pole.z] : f(signD, post, h);
+        const base = tip(-0.4),
+          top = tip(2.4);
         if (controlled(control)) {
           const mounting = site
             ? d -
@@ -2258,7 +2280,10 @@ export class World {
           );
           sign.position.set(...top);
           sign.rotation.y = -yaw - (sg * Math.PI) / 2;
+          // Place the front face on the near side of its mounting pole.
+          sign.translateZ(0.064);
           group.add(sign);
+          if (net.diaz.has(i)) continue;
           panel(
             d - 1.7 * sg,
             d - 1.38 * sg,

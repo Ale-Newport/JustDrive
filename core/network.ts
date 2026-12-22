@@ -1,3 +1,10 @@
+import {
+  diazGrade,
+  diazLanes,
+  diazUpper,
+  diazArea,
+  diazPaint,
+} from "./diaz.ts";
 import { Tamaraceite, onPaint, paintArea, verge } from "./tamaraceite.ts";
 import { Ramp, rampPaint, rampArea, shelter } from "./ramal.ts";
 import {
@@ -225,6 +232,7 @@ export async function load() {
 }
 export class Network {
   readonly gc23: GC23;
+  readonly diaz: ReturnType<typeof diazLanes>;
   readonly ramp: Ramp;
   readonly bends: Tamaraceite;
   meta: Manifest;
@@ -241,6 +249,7 @@ export class Network {
   heights?: Uint16Array;
   palmas?: Palmas;
   relief?: Relief;
+  private ovalGrade?: ReturnType<typeof diazGrade>;
   private formation?: Formation;
   layerVersion = "";
   decks = new Map<number, [number, number]>();
@@ -285,6 +294,7 @@ export class Network {
   // Walk degree-two chains in both directions. Each portal is anchored to the terrain.
   profileStructures() {
     if (!this.formation && this.palmas) this.formation = new Formation(this);
+    if (this.diaz.size && this.palmas) this.ovalGrade = diazGrade(this);
     this.decks.clear();
     const incidence = new Map<number, number[]>();
     for (let i = 1; i < this.lengths.length; i++) {
@@ -412,9 +422,11 @@ export class Network {
     const bends = this.bends.byEdge.has(Math.abs(i));
     const ramp = this.ramp.byEdge.has(Math.abs(i));
     const upper = way && upperWay(way[0]);
+    const oval = way && this.diaz.size && diazUpper(way[0], p);
     const patches: Patch[] | undefined =
       (way && way[8] < 0) ||
       upper ||
+      oval ||
       bends ||
       motorway ||
       ramp ||
@@ -450,6 +462,7 @@ export class Network {
         const scale = footprintScale(p.tyres?.[j].load, nominal);
         const patch: Patch =
           (upper && circlePaint(point)) ||
+          (oval && diazPaint(point)) ||
           (motorway && gcPaint(motorway, point)) ||
           (bends && onPaint(point.x, point.z)) ||
           (ramp && rampPaint(point.x, point.z)) ||
@@ -487,14 +500,16 @@ export class Network {
             ramp ||
             bends ||
             lights ||
+            oval ||
             flick ||
             hillside) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share =
-            flick || hillside
+          const share = oval
+            ? diazArea(point, yaw, s.tread, scale)
+            : flick || hillside
               ? Math.min(
                   1,
                   (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
@@ -619,6 +634,7 @@ export class Network {
           list.push(i);
         }
     }
+    this.diaz = diazLanes(this);
     this.gc23 = new GC23(this);
     this.ramp = new Ramp(this);
     this.bends = new Tamaraceite(this);
@@ -647,6 +663,8 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    const oval = lane && this.diaz?.get(i);
+    if (oval) return oval.position(t);
     if (lane && r[0] === 158805039) {
       const section = upperIndex(r[0], i > 0 ? a.z : b.z);
       if (section >= 0) return upperLane(section, t, Math.sign(i));
@@ -805,7 +823,12 @@ export class Network {
   }
   height(x: number, z: number) {
     const h = this.groundHeight(x, z);
-    return this.formation?.height(x, z, h) ?? h;
+    const surface = this.formation?.height(x, z, h) ?? h;
+    return this.ovalGrade &&
+      Math.abs(x - 46405) < 50 &&
+      Math.abs(z - 11667) < 65
+      ? this.ovalGrade(x, z, surface)
+      : surface;
   }
   groundHeight(x: number, z: number) {
     if (!this.heights) return 0;

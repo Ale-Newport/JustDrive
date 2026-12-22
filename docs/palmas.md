@@ -106,9 +106,32 @@ En la glorieta de Escaleritas, el círculo interior de pintura tiene un radio aj
 
 ![La superficie de la glorieta y la trinchera norte en el simulador](media/escaleritas-gc23.jpg)
 
-La posición de la isleta y los cuatro parterres triangulares se contrastaron desde arriba. En el centro hay una interpretación geométrica propia como referencia vertical del entorno de [Argos, el vigía, de Miquel Navarro](https://mappingcanarias.com/las-palmas-de-gran-canaria/mapa/argos-el-vigia). Su altura y forma son aproximadas. La glorieta de Doctor Juan Díaz Rodríguez aún usa la superficie genérica.
+La posición de la isleta y los cuatro parterres triangulares se contrastaron desde arriba. En el centro hay una interpretación geométrica propia como referencia vertical del entorno de [Argos, el vigía, de Miquel Navarro](https://mappingcanarias.com/las-palmas-de-gran-canaria/mapa/argos-el-vigia). Su altura y forma son aproximadas.
 
 Los muros, la sección interior, los apoyos del viaducto, las luminarias y las cajas de servicio son diseños de simulación. Quedan por medir gálibos, cotas inferiores, arcenes y transiciones. No se asignan infracciones a las barreras. Esta reconstrucción no certifica el estado actual de la vía.
+
+## Rotonda Doctor Juan Díaz Rodríguez
+
+El [Ayuntamiento de Las Palmas de Gran Canaria](https://www.laspalmasgc.es/export/sites/laspalmasgc/.galleries/documentos-actas-comisiones/180109-CP_OFRG-DS-20180109-31-O.pdf#page=5) identifica esta glorieta con La Ballena. La [red de OpenStreetMap](https://www.openstreetmap.org/way/158806403) contiene un anillo de dos carriles. El [generador](../geo/diaz.py) comprueba siete vías del anillo con 28 vértices distintos, sus cinco entradas, cuatro salidas y dos ramales laterales. El óvalo queda sobre las dos calzadas de la GC-23 y enlaza al sur con el [ramal de incorporación](#ramal-sur-de-la-gc-23).
+
+![Óvalo, plantaciones y marcas en la simulación](media/diaz-plan.jpg)
+
+### Qué se ha medido
+
+Se emplearon los vuelos de máxima actualidad y de 2021 del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web). Las dos peticiones de 20 cm por píxel y sus sumas están en [north.json](../geo/north.json) como `ballena.jpg` y `ballena21.jpg`. El origen local del modelo es 456405 E, 3108333 N en EPSG 4083. Se distribuyen las medidas derivadas y las capturas del simulador.
+
+* La elipse de referencia ajustada a OSM tiene semiejes de 29,44 y 43,90 m. El residuo cuadrático medio de la aproximación radial escalada es de 0,48 m. La pintura sigue el contorno observado, con variaciones respecto de esa elipse.
+* En 631 de 720 transversales hacia el interior, el máximo de contraste frente a ambos lados supera 30 niveles en los dos vuelos y queda a menos de 21 cm de su homólogo. Entre las muestras admitidas, la mediana de la diferencia absoluta es de 5 cm y el percentil 95 de 20 cm. Se interpolan los huecos y se suaviza el resultado. La comparación entre imágenes remuestreadas con la misma referencia no permite inferir precisión centimétrica en la calle.
+* Se identificaron 34 máximos candidatos en la divisoria de 2021. Solo siete superan el contraste de 30 en el vuelo de máxima actualidad dentro de 25 cm del ajuste. Se completaron dos huecos con trazos estimados. La separación mediana modelada entre borde interior y divisoria es de 5,71 m y se estrecha en el sur. La visibilidad de esta marca cambia mucho entre vuelos.
+* Los radios de los cuatro parterres resultaron de 3,08 a 3,13 m por contraste radial en ambas imágenes. Los bordes exteriores, las cuñas, las líneas de entrada y las 15 bandas oblicuas del sur se trazaron a mano. Los encuentros con los tramos genéricos se adaptan al ancho del grafo. Las dos líneas hacia el ramal terminan en la sección ya reconstruida.
+
+### Qué se ha interpretado
+
+El [catálogo de Manolo González](https://www.manologonzalezescultor.com/obras/) sitúa en esta rotonda *Doble Giro*, de 2001, en bronce y hormigón, con dimensiones de 18,5 × 12 × 4 m. El hito del simulador usa esa referencia de escala, una base escalonada y dos cintas curvas de diseño propio. Su forma, orientación, vegetación, texturas, proyectores y farolas son aproximaciones visuales. La posición de las señales se ha adaptado al nuevo borde a partir de los nodos de OSM.
+
+![Vista nocturna desde el oeste en el simulador](media/diaz-noche.jpg)
+
+Quedan por contrastar in situ las prioridades, anchuras, líneas de detención, estado de la divisoria, radios de giro, alzados, continuidad de aceras y cotas de los dos niveles. La altura superior procede del modelo del terreno suavizado. Las trayectorias y los tiempos de espera son decisiones del simulador. Los resultados se detallan en [pruebas](pruebas.md#la-ballena-en-dos-niveles).
 
 ## Curvas de la GC-340
 

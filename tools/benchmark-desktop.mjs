@@ -12,7 +12,8 @@ const profile = mkdtempSync(resolve(".cache/desktop-benchmark-"));
 console.log(process.platform, process.arch, cpus()[0]?.model);
 const issues = [];
 const slope = process.argv.includes("--slope");
-const moving = slope || process.argv.includes("--moving");
+const oval = process.argv.includes("--diaz");
+const moving = oval || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -46,11 +47,13 @@ for (const launch of ["new", "reuse"]) {
       );
     await page.waitForSelector("#go:enabled");
     const menuMs = Math.round(performance.now() - begin);
-    if (slope) {
+    if (slope || oval) {
       await page.click("#place");
       await page
         .locator('[data-go^="venue:"]')
-        .filter({ hasText: "Ladera de Los Tarahales" })
+        .filter({
+          hasText: oval ? "Rotonda Doctor Juan" : "Ladera de Los Tarahales",
+        })
         .click();
     }
     await click("settings");
@@ -104,7 +107,11 @@ for (const launch of ["new", "reuse"]) {
     const loadMs = Math.round(performance.now() - start);
     assert.match(
       await page.innerText("#streetNow"),
-      slope ? /Alférez Provisional/ : /Hoya del Enamorado/,
+      oval
+        ? /Carretera del Norte/
+        : slope
+          ? /Alférez Provisional/
+          : /Hoya del Enamorado/,
     );
     await page.keyboard.down("s");
     if (!(await page.innerText("#cycle")).includes("Conductor"))
@@ -133,8 +140,10 @@ for (const launch of ["new", "reuse"]) {
     for (let sample = 0; sample < (moving ? 8 : 5); sample++) {
       const speed = Number(await page.textContent("#speed"));
       if (moving) {
-        if (sample === 1) await page.keyboard.up("w");
-        if (sample > 1 && sample < 7) {
+        if (sample === (oval ? 2 : 1)) await page.keyboard.up("w");
+        // Brake before the yield line in the shorter western approach.
+        if (oval && sample === 3) await page.keyboard.down("s");
+        if (!oval && sample > 1 && sample < 7) {
           if (speed < 18) await page.keyboard.down("w");
           else await page.keyboard.up("w");
         }
@@ -171,7 +180,7 @@ for (const launch of ["new", "reuse"]) {
             };
             requestAnimationFrame(tick);
           }),
-        moving ? 1700 : 8500,
+        oval && sample < 4 ? 950 : moving ? 1700 : 8500,
       );
       assert.ok(result.intervals > 1);
       assert.match(await page.innerText("#cycle"), /Conductor/);
@@ -197,7 +206,11 @@ for (const launch of ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (slope ? ".cache/benchmark-slope-" : ".cache/benchmark-moving-") +
+          (oval
+            ? ".cache/benchmark-diaz-"
+            : slope
+              ? ".cache/benchmark-slope-"
+              : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,

@@ -27,6 +27,7 @@ import {
   upperWay,
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
+import { diazPavement } from "../../core/diaz.ts";
 import { escaleritasKerb, wallContact } from "../../core/gc23-contact.ts";
 import {
   reverseSite,
@@ -63,6 +64,7 @@ import {
   farinosCurb,
   feriaCurb,
   alferezCurb,
+  diazCurb,
 } from "../../core/parking.ts";
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
@@ -1239,6 +1241,7 @@ export async function drive(
             );
     const flare =
       haraldPavement(c) ||
+      (net.diaz.size > 0 && diazPavement(r[0], c)) ||
       (upperWay(r[0]) && roundRadius(c) < escaleritas.outer + 0.28) ||
       net.gc23.byEdge.has(Math.abs(edge)) ||
       net.ramp.byEdge.has(Math.abs(edge)) ||
@@ -1599,6 +1602,7 @@ export async function drive(
     const kerbHit =
       wall ??
       escaleritasKerb(c, way) ??
+      (net.diaz.size ? diazCurb(c, way) : undefined) ??
       padCurb(c) ??
       farinosCurb(c) ??
       feriaCurb(c) ??

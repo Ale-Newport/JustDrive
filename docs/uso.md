@@ -223,7 +223,9 @@ En la web, abre **Academia → 21. Túneles** y elige **Ver demostración en 3D*
 
 El ejercicio comprueba exclusivamente cruce, sin largas ni antiniebla. El tope de 65 km/h y el tramo posterior a la salida son criterios didácticos. El [reglamento de alumbrado](https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514#a99) contempla otras condiciones de circulación. La práctica carece de validez oficial.
 
-En **Punto de partida**, las dos entradas **GC-23** sirven para explorar ambos sentidos con el clima y el tráfico que elijas. Para circular por arriba, busca **Escaleritas · Rotonda Fernando Giménez Navarro**.
+En **Punto de partida**, las dos entradas **GC-23** sirven para explorar ambos sentidos con el clima y el tráfico que elijas. Para circular sobre la galería norte, busca **Escaleritas · Rotonda Fernando Giménez Navarro**.
+
+Para circular por encima de la galería sur elige **Rotonda Doctor Juan Díaz Rodríguez · Carretera del Norte**. Saldrás al oeste del óvalo de La Ballena. Entra por la calzada superior y toma la primera salida para continuar por el ramal hacia el sur. Para pasar por debajo en sentido contrario elige **GC-23 · Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte**. Puedes comparar el [plano del óvalo](media/diaz-plan.jpg) con [la vista desde el túnel](media/diaz-tunel.jpg). La conducción libre en este cruce sirve para practicar y conocer la zona. La prioridad y las marcas siguen pendientes de verificación en la calle.
 
 ![Acceso norte con lluvia y alumbrado de la galería](media/gc23-lluvia.jpg)
 

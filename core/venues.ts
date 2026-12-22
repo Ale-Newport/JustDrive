@@ -206,6 +206,14 @@ export const venues = [
     z: 11600.7,
     road: { x: 45936.24, z: 11627.59 },
   },
+  {
+    name: "Rotonda Doctor Juan Díaz Rodríguez · Carretera del Norte",
+    area: "La Ballena",
+    way: 179223597,
+    x: 46405,
+    z: 11667,
+    road: { x: 46350, z: 11704.6 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

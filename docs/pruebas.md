@@ -1,5 +1,40 @@
 # Validación de JustDrive
 
+## La Ballena en dos niveles
+
+En la revisión de Doctor Juan Díaz Rodríguez del 22 de diciembre de 2026 pasaron 348 pruebas de Node, cuatro de Python, la comprobación de TypeScript y la compilación Vite. Sigue el aviso por tamaño del módulo de vehículos. Se volvió a generar [diaz.json](../core/diaz.json) con idéntica suma SHA-256. Los 39 ensayos ampliados de espejos, prácticas, autovía, GC-340, huellas y adelantamientos también pasaron. El barrido municipal completó las 21 rutas en seco y las 21 en mojado sin recolocaciones. Los totales de 621,86 y 621,85 km incluyen tramos compartidos.
+
+### Cinco pruebas del óvalo
+
+Ejecuta `DIAZ_SWEEP=1 node --import tsx --test tests/diaz.test.ts` para repetir el [barrido completo](../tests/diaz.test.ts).
+
+* En las 49 aristas se comprobaron origen, orientación, altura, muestras de trayectoria y continuidad con la sección siguiente. Las curvas suman 428,84 m. El radio mínimo estimado por cuerdas fue de 5,33 m. Sobre la trayectoria de la furgoneta se obtuvo un máximo absoluto de pendiente longitudinal de 5,80 % y transversal de 6,43 %. Son valores del modelo y requieren contraste de campo.
+* Se revisaron los centros de los 291 trazos, la fracción de pintura bajo el neumático en el límite del borde interior y la continuidad en el ramal sur. Se situó el mismo coche sobre cada calzada de la GC-23 y a la altura de la isleta. Se comprobó que la pintura y los bordillos superiores no interfiriesen en las dos galerías.
+* Cada combinación de cinco entradas y cuatro salidas se recorrió con el compacto de escuela, el SUV compacto y la furgoneta ligera, en seco y con 2 mm de agua. Un controlador de prueba actuó sobre volante, acelerador y freno a 120 Hz. En 120 trayectos se completaron curvas con una longitud de referencia acumulada de 16,43 km. La mayor distancia a la trayectoria fue de 0,393 m. La aceleración lateral llegó a 3,29 m/s² y la dirección al 87 % del tope. Ninguna rueda activó el contacto con un bordillo.
+* En la primera versión dos furgonetas se solapaban a los 5,53 s junto al STOP del noroeste. El tráfico ahora busca los vehículos que llegan a la incorporación por las aristas anteriores y espera antes de que su parte delantera invada la trayectoria. Se repitieron 128 escenarios con siete furgonetas, variando los destinos, el orden de actualización, el firme y la velocidad inicial. Todas salieron antes de 62 s. La menor separación calculada entre carrocerías fue de 1,60 m. Cada escenario incluyó una parada de al menos un segundo ante el STOP.
+* En la prueba con el jugador detenido, una furgoneta del acceso norte esperó seis segundos con el jugador en el anillo. Pasó cuando el jugador ocupó el mismo punto horizontal en el túnel. Tras retirar el obstáculo ambos casos acabaron en el anillo.
+
+Las furgonetas usan trayectorias guiadas. La dinámica completa corresponde a los ensayos con los coches del jugador. Las pruebas no cubren cambios de carril, demanda continua ni todas las combinaciones de llegada.
+
+### Escena y escritorio
+
+Se comprobaron diez vistas con `node tools/diaz.mjs` en Chrome y se repitieron en calidad baja, con lluvia y de noche. Las 40 vistas cargaron 25 sectores en alta o nueve en baja, sin errores de consola. En cada caso se comprobaron 1.617 posiciones frente a la geometría de los edificios. Los cinco coches de las [vistas de inspección](media/diaz-rampa.jpg) se colocaron sobre las curvas a velocidad cero. La circulación se ensayó por separado.
+
+![Frenada antes del óvalo con lluvia, vista de escritorio](media/diaz-cabina.jpg)
+
+En Electron local, Apple M2 Max, a 1920 × 1080, con cabina, lluvia y tráfico alto, la primera ejecución de prueba tardó 15,17 s en cargar y se observó una pausa de 378,1 ms. El ensayo se interrumpió al comprobar que 0,95 s de acelerador solo habían permitido alcanzar 6 km/h. Con `node tools/benchmark-desktop.mjs --diaz` se prolongó la aceleración a 1,90 s y se frenó antes de la entrada. En los dos arranques siguientes, con un perfil nuevo y al reutilizarlo, la conducción estuvo disponible en 2,95 y 2,83 s desde el clic. En las 16 ventanas hubo 1.605 intervalos de animación, máximo de 42,5 ms y percentil 95 por ventana de hasta 25 ms. La repetición puede aprovechar cachés de la GPU. La pausa del primer arranque requiere más investigación.
+
+### Coste de las luces en Hoya
+
+Se repitió `node tools/benchmark-desktop.mjs --slope` en la ladera de Alférez Provisional con la misma máquina, lluvia, cabina, tráfico alto y luces del atardecer. El primer cambio de sombreado hizo que todo el mapa compilara el cálculo de las luces del óvalo. El segundo restringió ese programa a las dos mallas locales que lo necesitan.
+
+| Dos arranques de la misma escena | Intervalos | Mayores de 50 ms | Máximo | Frecuencia por ventana |
+|---|---:|---:|---:|---:|
+| Cálculo incluido en todas las zonas | 1.207 | 60 | 66,7 ms | 40,37 a 46,93 Hz |
+| Cálculo limitado al óvalo | 1.768 | 1 | 50,1 ms | 58,25 a 71,76 Hz |
+
+La conducción de la segunda serie estuvo disponible a los 6,01 y 3,17 s. Se midieron los intervalos entre llamadas a `requestAnimationFrame` durante unos 80 m por salida. En el óvalo, con el sombreado local definitivo, las dos cargas llevaron 7,35 y 2,95 s. En la primera aceleración se observó un intervalo de 350,8 ms. Fue el único superior a 50 ms de los 2.096 registrados. La segunda salida tuvo un máximo de 25 ms. La mejora observada en la ladera no elimina los tirones de arranque en La Ballena. Falta medir la transición desde un sector vecino y repetir la prueba con más GPU.
+
 ## Harald Flick y Alférez Provisional
 
 En la revisión del 22 de diciembre de 2026 pasaron 343 pruebas de Node, cuatro de Python, TypeScript y la compilación Vite. El empaquetador sigue avisando del módulo de vehículos de 611,04 kB. También pasaron 39 pruebas ampliadas de prácticas, apoyo de rueda, curvas, ramal, adelantamiento y espejos. Los dos generadores del cruce, el generador de la ladera y la malla de luz reprodujeron las cinco huellas SHA-256 locales.

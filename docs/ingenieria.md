@@ -51,6 +51,23 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Óvalo de La Ballena
+
+Con los tres archivos fijados en [sources.json](../geo/sources.json) y [north.json](../geo/north.json) ya preparados en la caché, regenera la geometría y ejecuta los ensayos ampliados desde la raíz.
+
+```sh
+.venv/bin/python geo/diaz.py
+DIAZ_SWEEP=1 node --import tsx --test tests/diaz.test.ts
+```
+
+El [generador](../geo/diaz.py) reproyecta el PBF, calcula normales de la elipse y busca los máximos de luminosidad frente al asfalto a 40 cm a cada lado. En el anillo ajusta una curva periódica al carril exterior. En los accesos traza cúbicas con tangentes compartidas y las subdivide sin desplazar los controles de la red. Cada fila de [diaz.json](../core/diaz.json) conserva la vía de OSM y las dos coordenadas que identifican la arista. Si al cargar faltan coincidencias, se conserva la geometría genérica. La numeración interna de las aristas solo se usa como referencia del paquete de pruebas actual.
+
+* [Superficie y dinámica](../core/diaz.ts). La calzada superior se interpola con una superficie de B-splines cúbicas sobre el MDT de 5 m. Se desvanece en los últimos cinco metros del rectángulo de ajuste. La GC-23 conserva sus perfiles longitudinales independientes. Las ruedas consultan los mismos segmentos de pintura que el mapa y la malla, incluyendo una prolongación de la pintura del ramal para los instantes en que los ejes quedan a distintos lados de la unión.
+* [Tráfico](../core/diaz-traffic.ts). Se tabulan 128 intervalos por Bézier para invertir longitud y calcular el rumbo con la derivada. En cada incorporación se recorren los predecesores y se reserva espacio hasta que se despeja la parte trasera del vehículo precedente. Los siete retranqueos se ajustaron en simulación para las trayectorias de las furgonetas. El tráfico generado en el exterior evita aparecer ya dentro de una curva de incorporación. El jugador puede ocupar ambos carriles. La circulación autónoma usa el exterior.
+* [Escena](../apps/web/diaz.ts). Se triangula la calzada con un hueco interior y se subdividen las caras largas para seguir el terreno. La textura de desgaste representa dos huellas de neumáticos y depósitos junto a los bordillos. La misma función de desgaste se usa en Harald Flick con otra ventana de coordenadas. El sombreado local de las luces del óvalo se compila solo para los dos lotes de geometría que lo utilizan. Las doce luminarias tienen un aporte distante que acompaña a las luces dinámicas. El efecto de los dos proyectores centrales se restringe por posición y altura.
+
+Con el servidor de desarrollo en el puerto 5173, `node tools/diaz.mjs` admite `--night`, `--low` y `--rain`. Después de compilar, `node tools/benchmark-desktop.mjs --diaz` mide dos arranques locales en la aproximación oeste. El perfil `--slope` conserva la prueba más larga en la ladera de Hoya.
+
 ## Cruce de Harald Flick
 
 Los [datos de planta](../core/harald.json) se regeneran con el PBF de [Canarias](../geo/sources.json), `alferez-sur.jpg` y `alferez-sur21.jpg` de [north.json](../geo/north.json). Para [los edificios](../core/harald-blocks.json) se necesitan también `35017.zip` de [palmas.json](../geo/palmas.json) y la tesela `45_11.bin` de map-261220. El generador comprueba el cruce de las dos vías, las franjas y las tres huellas en la cartografía local.

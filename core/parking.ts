@@ -14,6 +14,7 @@ import {
   splitEdge,
   splitWay,
 } from "./avenue.ts";
+import { diazUpper, diazKerbs } from "./diaz.ts";
 import { escaleritasEast } from "./light-frame.ts";
 import { central, at, plan as sitePlan, signalSite } from "./lights.ts";
 import {
@@ -702,6 +703,9 @@ for (const panel of [
     if (!upperRows.has(k)) upperRows.set(k, []);
     upperRows.get(k)!.push(panel);
   }
+}
+export function diazCurb(c: Vehicle, way: number) {
+  if (diazUpper(way, c)) return polylineCurb(c, diazKerbs);
 }
 export function alferezCurb(c: Vehicle) {
   if (nearUpper(c) || nearHarald(c)) {

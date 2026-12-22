@@ -116,6 +116,8 @@ export const pavementShader = `
      float ridges=gcNoise(uv*vec2(.19,3.8));
      vec3 soil=gcPaving.x>6.5?vec3(.138,.083,.047):gcPaving.x>5.5?vec3(.288,.174,.098):
        gcPaving.x>4.5?vec3(.25,.234,.205):vec3(.335,.264,.17);
+     // Volcanic aggregate and basalt borders retain their individual tones.
+     if(gcPaving.x>7.5)soil=vColor.rgb*(.85+.22*gcNoise(surface*.43));
      diffuseColor.rgb=soil*(.18+.85*dust+.5*grains+.24*ridges);
    }
    #ifdef WET_STREET
