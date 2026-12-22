@@ -452,7 +452,7 @@ export function streets(
     if (id === 1299806910 || id === 1299806909) continue;
     if (id === matiasPlan.bike) {
       const u = matiasFrame({ x, z }).u;
-      if (u >= 50 && u <= 520) continue;
+      if (u >= 38 && u <= 572) continue;
     }
     if (id === 1046957684 || id === 1046957687) continue;
     if (kind === "tree" || kind === "palm") {

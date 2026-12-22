@@ -92,7 +92,13 @@ import {
 } from "./matias.ts";
 import { Cyclist } from "./cyclist.ts";
 import { type Rider } from "../../core/cycling.ts";
-import { zebra, arenaWay } from "../../core/matias.ts";
+import {
+  arenaCrossings,
+  arenaWay,
+  coordinates as arenaCoords,
+  arenaStart,
+  arenaEnd,
+} from "../../core/matias.ts";
 import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
@@ -126,7 +132,7 @@ import {
 import { boulevard as shoppingRoad, mallZebras } from "../../core/mall.ts";
 import { arcade, shopWindow, shoppingCenter, mallIndex } from "./mall.ts";
 import { boulevardMaterial, commercialStreet } from "./boulevard.ts";
-import { buildVenues, venueId } from "./venues.ts";
+import { buildVenues, venueId, arenaGlass } from "./venues.ts";
 import {
   escaleritas,
   roundWays,
@@ -175,6 +181,7 @@ export class Batch {
   angledParking = false;
   ovalLights = false;
   wear?: T.DataTexture;
+  paint?: T.DataTexture;
   lamps: V[] = [];
   xyz: number[] = [];
   pavement = new Pavement();
@@ -279,7 +286,7 @@ export class Batch {
       }),
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
-    const wear = this.wear;
+    const wear = this.wear ?? this.paint;
     if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
       (angled ? "angled-" : "") +
@@ -299,7 +306,7 @@ export class Batch {
         shader.uniforms.gcWearBounds = {
           value: wear?.userData.bounds ?? new T.Vector3(0, 0, 1),
         };
-        shader.uniforms.gcHasWear = { value: !!wear };
+        shader.uniforms.gcHasWear = { value: !!this.wear };
         shader.fragmentShader =
           "uniform sampler2D gcWear; uniform bool gcHasWear; uniform vec3 gcWearBounds;\n" +
           shader.fragmentShader;
@@ -485,7 +492,7 @@ export class Batch {
           float dust=gcNoise(sports*vec2(.38,1.91));
           float faded=gcNoise(sports*5.7)*.43+grain*.24+dust*.33;
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.232,.211,.185),smoothstep(.57,.84,faded)*.53);
-          float gap=min(abs(sports.x-335.9),4.);
+          float gap=min(abs(sports.x-335.9),abs(sports.x-562.6));
           diffuseColor.rgb*=.64+.48*faded+.125*grain-.064*step(gap,2.1);
           #ifdef WET_STREET
           diffuseColor.rgb*=.81;
@@ -631,7 +638,7 @@ export class Batch {
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
-        ${glazed ? (landmark ? shopWindow : windowLight) : ""}
+        ${glazed ? (landmark ? shopWindow + arenaGlass : windowLight) : ""}
         ${avenueLights}
         ${feriaLights}
         ${oval ? diazLights : ""}
@@ -705,6 +712,7 @@ export class Batch {
     return m;
   }
 }
+const localVenues = (net: Network) => !!net.meta.files["tiles/45_11.gz"];
 const asphalt = 0x47494c,
   stone = 0xaaa79f;
 function palm(b: Batch, x: number, y: number, z: number, h: number) {
@@ -1223,7 +1231,7 @@ export class World {
     }
     const shopping =
       Math.hypot(p.x - 45188, p.z - 12016) < 1180 &&
-      !!this.net.meta.files["tiles/45_11.gz"] &&
+      localVenues(this.net) &&
       !!this.net.meta.files["tiles/45_12.gz"];
     if (shopping && !this.shops)
       jobs.push(
@@ -1271,8 +1279,7 @@ export class World {
       this.trunks.delete("comercio");
     }
     const local =
-      Math.hypot(p.x - 45125, p.z - 11460) < 1230 &&
-      !!this.net.meta.files["tiles/45_11.gz"];
+      Math.hypot(p.x - 45125, p.z - 11460) < 1230 && localVenues(this.net);
     if (local && !this.venues)
       jobs.push(
         this.tile("45_11").then((rows) => {
@@ -1734,9 +1741,17 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const arm = armIndex(r[0], a);
-      const fitted = upperIndex(r[0], a.z) >= 0;
+      const court = r[0] === arenaWay && localVenues(net);
+      const startU = court ? arenaCoords(a).u : Infinity;
+      const southApproach =
+        court &&
+        startU < arenaStart &&
+        Math.abs(arenaCoords(net.segment(i).b).u) < 0.01;
+      const fitted =
+        upperIndex(r[0], a.z) >= 0 ||
+        (startU >= arenaStart && startU < arenaEnd - 0.01);
       for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
-        if (replacedArm(arm, d)) continue;
+        if (replacedArm(arm, d) || (southApproach && d === l)) continue;
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
@@ -1767,7 +1782,7 @@ export class World {
       for (let d = 0; !avenue && !fitted && !net.diaz.has(i) && d < l; d += 3) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
-        if (replacedArm(arm, mid)) continue;
+        if (replacedArm(arm, mid) || (southApproach && d >= 63)) continue;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
@@ -2165,7 +2180,11 @@ export class World {
           site = signalPlan(control[1]);
         if (site && signed > 0) signalPlaza(b, props, net, site);
         if (crossing) {
-          if (control[1] === zebra.node) continue;
+          if (
+            localVenues(net) &&
+            arenaCrossings.some((s) => s.node === control[1])
+          )
+            continue;
           if (!this.crossings.has(control[0]))
             this.crossings.set(control[0], signed);
           if (

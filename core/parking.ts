@@ -26,7 +26,15 @@ import {
   changeSite,
   station,
 } from "./fondos.ts";
-import { matias, curb as eastCurb, westCurb, kerbHeight } from "./matias.ts";
+import {
+  matias,
+  axis as arenaAxis,
+  arenaStart,
+  arenaEnd,
+  curb as eastCurb,
+  westCurb,
+  kerbHeight,
+} from "./matias.ts";
 import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
 import { eastBand, eastLip, rowCentre, parkRow, westLip } from "./home.ts";
@@ -208,10 +216,13 @@ export function arenaCurb(c: Vehicle) {
   return straightCurb(
     c,
     matias,
-    (u, side) =>
-      kerbHeight(u) < 0.072 ? Infinity : side > 0 ? eastCurb(u) : -westCurb(u),
-    45,
-    457,
+    (u, side) => (side > 0 ? eastCurb(u) : -westCurb(u)),
+    arenaStart,
+    arenaEnd,
+    "profile",
+    0.34,
+    kerbHeight,
+    arenaAxis,
   );
 }
 function straightCurb(
@@ -222,6 +233,8 @@ function straightCurb(
   to: number,
   direction: number | "profile" = 0,
   maxDepth = typeof halfWidth === "number" ? Infinity : 0.34,
+  lip?: (u: number) => number,
+  centre?: (u: number) => number,
 ): Contact | undefined {
   const origin = local(c, base),
     spec = cars[c.index];
@@ -230,10 +243,10 @@ function straightCurb(
     origin.along > to + 3 ||
     (typeof halfWidth === "number"
       ? Math.abs(Math.abs(origin.right) - halfWidth) > 3.4
-      : Math.abs(origin.right) > 12.6)
+      : Math.abs(origin.right - (centre?.(origin.along) ?? 0)) > 12.6)
   )
     return;
-  const side = Math.sign(origin.right);
+  const side = Math.sign(origin.right - (centre?.(origin.along) ?? 0));
   const yaw = c.yaw - base.yaw,
     cos = Math.cos(yaw),
     sin = Math.sin(yaw);
@@ -246,6 +259,8 @@ function straightCurb(
     const arm = u * cos - v * sin,
       d = origin.along + arm;
     if (d < from || d > to) continue;
+    const height = lip?.(d) ?? 0.144;
+    if (height <= 0.072) continue;
     const width =
       typeof halfWidth === "number" ? halfWidth : halfWidth(d, side);
     const offset = side * (origin.right + u * sin + v * cos) - width;
@@ -258,14 +273,14 @@ function straightCurb(
       if (Number.isFinite(rate)) tangent = Math.atan(rate);
     }
     const heading = yaw + c.tyres[i].steer - tangent;
-    const span = wheelExtent(spec, heading);
+    const span = wheelExtent(spec, heading, height);
     const pen = offset * Math.cos(tangent) + span;
     if (pen > maxDepth) continue;
     if (pen > depth) {
       depth = pen;
       angleAtContact = tangent;
       lever =
-        wheelLever(spec, heading, pen) -
+        wheelLever(spec, heading, pen, height) -
         side *
           (arm * Math.cos(tangent) + (u * sin + v * cos) * Math.sin(tangent));
     }

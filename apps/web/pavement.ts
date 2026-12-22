@@ -24,7 +24,7 @@ export class Pavement {
   // on a curved strip. Use the same two triangles as Batch.quad.
   panel(
     end: number,
-    id: -1 | -2 | -3,
+    id: -1 | -2 | -3 | -4,
     u: number,
     U: number,
     q: number,
@@ -87,7 +87,38 @@ const crossings = upperCrossings
 
 // Conventional materials use a constant axis. Curved panels use local UVs.
 export const pavementShader = `
- if(gcPaving.x<-.5){
+ if(gcPaving.x < -3.5){
+   // Continuous coordinates across texture rows keep the aggregate,
+   // scuffs and repair seams stable through the northern curve.
+   vec2 uv=sports;
+   float t=uv.x;
+   float centre=1.27112*clamp((t-335.986)/132.467,0.,1.)
+                -1.372*clamp((t-468.453)/36.826,0.,1.)
+                -2.897*clamp((t-505.279)/29.708,0.,1.)
+                -4.375*clamp((t-534.987)/26.846,0.,1.)
+                -1.902*clamp((t-561.833)/10.938,0.,1.);
+   uv.y-=centre;
+   float drift=.16*(gcNoise(uv*.12)-.5);
+   float path=abs(abs(abs(uv.y+drift)-1.61)-.78);
+   float track=1.-smoothstep(.07,.42,path);
+   float grain2=gcNoise(uv*vec2(4.3,12.1))*.42+grain*.58;
+   float dust=gcNoise(uv*vec2(.26,2.4))*.41+gcNoise(uv*2.7)*.29+grain2*.3;
+   float edge=smoothstep(2.84,3.54,abs(uv.y));
+   diffuseColor.rgb*=.85+.48*dust-track*(.078+.24*grain2)-.14*edge;
+   vec2 patchUV=uv*vec2(.145,.412)+.06*gcNoise(uv*1.6);
+   vec2 rim=abs(fract(patchUV)-.5);
+   float tape=max(rim.x,rim.y);
+   float repair=step(.876,hash2(floor(patchUV)))*(1.-smoothstep(.371,.38+length(fwidth(patchUV)),tape));
+   diffuseColor.rgb*=1.-repair*(.14+.27*smoothstep(.35,.362,tape));
+   float enamel=texture2D(gcWear,gcPaving.yz).r;
+   float abrasion=smoothstep(.59-.14*track,.83-.12*track,grain2*.78+.22*dust);
+   vec3 tint=vec3(.785,.763,.672)*(.74+.32*dust+.10*grain);
+   #ifdef WET_STREET
+     tint*=.66;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.043,.061,.084),smoothstep(.46,.79,dust)*(.31+.33*edge));
+   #endif
+   diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.73*abrasion));
+ }else if(gcPaving.x<-.5){
    vec2 uv=gcPaving.yz;
    float mottling=gcNoise(uv*vec2(.41,2.1))*.62+gcNoise(uv*2.7)*.38;
    if(gcPaving.x> -1.5){

@@ -130,9 +130,9 @@ Para [aparcar en Hoya del Enamorado](docs/uso.md#estacionamiento-en-línea), eli
 
 ![Maniobra con el SUV grande en Hoya del Enamorado, con espejos y cámara de marcha atrás](docs/media/cabina-hoya.jpg)
 
-En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. Ambos inicios están en Matías Vega Guerra. [Ver cómo se modelaron los recintos](docs/palmas.md#ciudad-deportiva-de-siete-palmas).
+En **Punto de partida**, elige **Estadio de Gran Canaria** para recorrer Matías Vega Guerra o **Carril bici · Gran Canaria Arena** para acercarte al paso central. Activa el tráfico para ver cómo se coordinan peatones, ciclistas y coches. Las ruedas comparten con el mapa y la calzada las [21 franjas de los tres pasos](docs/palmas.md#matías-vega-guerra-y-el-paso-del-arena).
 
-![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
+![Reflejo de los ciclistas y del Gran Canaria Arena sobre el firme mojado](docs/media/matias-lluvia.jpg)
 
 En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercicios en 3D. En [25. Preparación del examen](docs/uso.md#dos-paradas-en-hoya-del-enamorado) puedes enlazar el semáforo de Hoya del Enamorado y el paso del parque Juan Pablo II desde la cabina. El informe indica a qué distancia te detuviste y cuánto esperaste en cada cruce. Es una práctica abreviada sin validez oficial.
 

@@ -44,7 +44,7 @@ import {
   length as streetLength,
 } from "./fondos.ts";
 import { CycleTraffic } from "./cycling.ts";
-import { zebra } from "./matias.ts";
+import { arenaCrossings, arenaWay } from "./matias.ts";
 import { Service, type Coach, busBody } from "./transit.ts";
 import { albahaca, halfLane, laneCentre, busBays } from "./saramago.ts";
 import { local, offset } from "./parking.ts";
@@ -152,7 +152,8 @@ export function pedestrianPhase(net: Network, i: number, time: number) {
 }
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
-  if (net.controls.get(id)?.[1] === zebra.node) return null;
+  const node = net.controls.get(id)?.[1];
+  if (node && arenaCrossings.some((s) => s.node === node)) return null;
   if (
     net.controls.get(id)?.[1] === upperRoad.node ||
     flickWalk(net.controls.get(id)?.[1])
@@ -278,6 +279,8 @@ export class Traffic {
         (this.stadium && distance(pos, this.stadium.at) < 16) ||
         (this.crossing && distance(pos, this.crossing.at) < 15) ||
         (this.cycles.person && distance(pos, this.cycles.person) < 18) ||
+        (this.cycles.outer.person &&
+          distance(pos, this.cycles.outer.person) < 18) ||
         this.service.runs.some((r) => distance(r.actor, pos) < 28) ||
         this.agents.some((a) => distance(pos, a) < 14)
       )
@@ -302,7 +305,15 @@ export class Traffic {
   }
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
-    this.cycles.tick(net, dt, time, player, this.agents, this.density);
+    this.cycles.tick(
+      net,
+      dt,
+      time,
+      player,
+      this.agents,
+      this.density,
+      this.service.actors,
+    );
     if (this.density) this.stadium?.tick(time, player, this.agents);
     if (this.density || this.crossing?.attempt)
       this.crossing?.tick(time, player, this.agents);
@@ -331,6 +342,8 @@ export class Traffic {
       playerEdge,
       this.agents,
       (edge) =>
+        (this.cycles.outer.node !== undefined &&
+          applies(net, edge)?.[1] === this.cycles.outer.node) ||
         requested(applies(net, edge)?.[1]) ||
         passage(net, edge, time) !== null ||
         (controlled(applies(net, edge)) &&
@@ -489,6 +502,7 @@ export class Traffic {
       if (stadium !== undefined && this.stadium?.requested)
         gap = Math.min(gap, this.stadium.gap(a));
       if (this.cycles.requested) gap = Math.min(gap, this.cycles.gap(a));
+      if (r[0] === arenaWay) gap = Math.min(gap, this.cycles.outer.gap(a));
       if (this.crossing?.requested) {
         gap = Math.min(gap, this.crossing.gap(a));
         if (

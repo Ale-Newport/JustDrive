@@ -3,6 +3,8 @@ import { cars, step, type Vehicle, type Input } from "./vehicle.ts";
 import { bodyCenter } from "./contact.ts";
 import { type Walker } from "./crossing.ts";
 import {
+  arenaCrossings,
+  courtPoint,
   atCourt,
   coordinates,
   crossingU,
@@ -37,9 +39,131 @@ function spawn(id: number, u: number, dir: number): Rider {
   };
 }
 
+// An observer can only see one of the two outer crossings at a time.
+// The pedestrian waits on the footway for approaching vehicles to stop
+// or pass. All times and walking speeds are simulation parameters.
+export class OuterWalks {
+  person?: Walker;
+  node?: number;
+  private site?: (typeof arenaCrossings)[number];
+  private entered?: number;
+  private ready = 0;
+  private direction = 1;
+  private along = 0;
+  private right = 0;
+  private yaw = 0;
+  private origin = { x: 0, z: 0 };
+  private station(p: Pose) {
+    const dx = p.x - this.origin.x,
+      dz = p.z - this.origin.z;
+    return dx * Math.cos(this.yaw) + dz * Math.sin(this.yaw);
+  }
+  private committed(p: Moving, half = 4.5) {
+    const dist = distance(p, this.origin);
+    if (dist > 100) return false;
+    const q =
+      (p.z - this.origin.z) * Math.cos(this.yaw) -
+      (p.x - this.origin.x) * Math.sin(this.yaw);
+    if (q < -5.3 || q > this.right + 1.4) return false;
+    const d = -this.station(p),
+      speed = (p.v ?? 0) * Math.cos(p.yaw - this.yaw);
+    return (
+      Math.abs(d) < half ||
+      (d * speed > 0 &&
+        Math.abs(d) < half + 0.65 * Math.abs(speed) + (speed * speed) / 6)
+    );
+  }
+  gap(p: Moving) {
+    if (!this.node || distance(p, this.origin) > 78) return Infinity;
+    const cos = Math.cos(p.yaw - this.yaw);
+    const d = -Math.sign(cos) * this.station(p);
+    if (d <= 0 || Math.abs(cos) < 0.6) return Infinity;
+    if (!this.person?.walking && this.committed(p)) return Infinity;
+    // Traffic adds a standing distance of 3.1 m to its target gap.
+    return d - 3.54;
+  }
+  riderGap(r: Rider) {
+    if (!this.node || !this.site?.bike) return Infinity;
+    const d = (this.along - r.u) * r.dir;
+    if (d <= 0 || (!this.person?.walking && d < 3.6 + (r.v * r.v) / 5.9))
+      return Infinity;
+    return d - 4.58;
+  }
+  update(
+    t: number,
+    player: Moving,
+    agents: Moving[],
+    buses: Moving[],
+    riders: Rider[],
+    enabled: boolean,
+  ) {
+    if (!enabled || (this.site && distance(player, this.origin) > 168)) {
+      this.site = this.person = this.node = this.entered = undefined;
+      if (!enabled) return;
+    }
+    if (!this.site) {
+      const { u, q } = coordinates(player);
+      if (Math.abs(q) > 125 || (u > 136 && u < 424)) return;
+      const s = arenaCrossings[u < 136 ? 0 : 2];
+      const origin = courtPoint(s, (s.lo + s.hi) * 0.5, 0);
+      if (distance(origin, player) > 133) return;
+      this.site = s;
+      this.origin = origin;
+      this.yaw = matias.yaw + s.turn;
+      this.along = coordinates(courtPoint(s, (s.lo + s.hi) * 0.5, 5.7)).u;
+      this.right = s.bike ? 9.42 : 4.24;
+      this.direction = s.bike ? -1 : 1;
+      this.ready = t + 2.35;
+    }
+    if (t < this.ready) return;
+    const s = this.site;
+    const duration = (this.right + 4.22) / 1.31;
+    if (this.entered !== undefined && t >= this.entered + duration + 1.1) {
+      this.entered = this.person = this.node = undefined;
+      this.ready = t + 23;
+      this.direction *= -1;
+      return;
+    }
+    const progress =
+      this.entered === undefined
+        ? 0
+        : clamp((t - this.entered) / duration, 0, 1);
+    const q =
+      -4.22 +
+      (this.right + 4.22) * (this.direction > 0 ? progress : 1 - progress);
+    this.person = {
+      ...courtPoint(s, (s.lo + s.hi) * 0.5, q),
+      yaw: this.yaw + (this.direction * Math.PI) / 2,
+      walking: this.entered !== undefined && progress < 1,
+      progress,
+    };
+    this.node = progress < 1 ? s.node : undefined;
+    if (this.entered !== undefined || t < this.ready + 0.95) return;
+    if (
+      this.committed(player) ||
+      agents.some((p) => this.committed(p)) ||
+      buses.some((p) => this.committed(p, 9))
+    )
+      return;
+    if (
+      s.bike &&
+      riders.some((r) => {
+        const d = (this.along - r.u) * r.dir;
+        return (
+          Math.abs(d) < 3.15 ||
+          (d > 0 && d < 3.65 + r.v * 0.55 + (r.v * r.v) / 4.2)
+        );
+      })
+    )
+      return;
+    this.entered = t;
+  }
+}
+
 // One pedestrian demand shared by both directions of the road and track.
 // Track traffic stays local. A rider leaving the coverage is retired.
 export class CycleTraffic {
+  outer = new OuterWalks();
   riders: Rider[] = [];
   person?: Walker;
   lesson?: RainLesson;
@@ -69,7 +193,16 @@ export class CycleTraffic {
     player: Moving,
     agents: Moving[],
     density: number,
+    buses: Moving[] = [],
   ) {
+    this.outer.update(
+      t,
+      player,
+      agents,
+      buses,
+      this.riders,
+      density > 0 && !this.lesson,
+    );
     const { u, q } = coordinates(player);
     if (!this.lesson && (!density || u < -78 || u > 665 || Math.abs(q) > 220)) {
       if (this.active) {
@@ -98,7 +231,7 @@ export class CycleTraffic {
     }
     if (!this.lesson && t >= this.extra) {
       const dir = this.serial % 2 ? -1 : 1,
-        head = spawn(this.serial++, dir > 0 ? 47 : 539, dir);
+        head = spawn(this.serial++, dir > 0 ? 39 : 571, dir);
       if (
         distance(head, player) > 18 &&
         this.riders.every((r) => r.dir !== dir || Math.abs(r.u - head.u) > 14)
@@ -168,6 +301,7 @@ export class CycleTraffic {
         this.requested && toStep > 4.1 + (r.v * r.v) / 5.9
           ? toStep - 4.8
           : Infinity;
+      gap = Math.min(gap, this.outer.riderGap(r));
       for (const other of this.riders) {
         const d = (other.u - r.u) * dir;
         if (other.dir === dir && d > 0) gap = Math.min(gap, d - 3.1);
@@ -197,7 +331,7 @@ export class CycleTraffic {
         dt * 0.62,
       );
     }
-    this.riders = this.riders.filter((r) => r.u > 46 && r.u < 540);
+    this.riders = this.riders.filter((r) => r.u > 38 && r.u < 572);
   }
 }
 

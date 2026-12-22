@@ -1696,6 +1696,11 @@ export async function drive(
     view.world.avenueWalkers = traffic.commercial.walkers.length
       ? [...traffic.avenue.walkers, ...traffic.commercial.walkers]
       : traffic.avenue.walkers;
+    if (traffic.cycles.outer.person)
+      view.world.avenueWalkers = [
+        ...view.world.avenueWalkers,
+        traffic.cycles.outer.person,
+      ];
     if (traffic.stadium?.person)
       view.world.avenueWalkers = [
         ...view.world.avenueWalkers,

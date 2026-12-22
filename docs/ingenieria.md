@@ -51,6 +51,24 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Calzada de Matías Vega Guerra
+
+Para [regenerar el tramo](palmas.md#matías-vega-guerra-y-el-paso-del-arena), guarda en `.cache/` el PBF `canarias.pbf` de [sources.json](../geo/sources.json) y los JPEG `matias21.jpg` y `matias.jpg` de [north.json](../geo/north.json). Se comprueba cada huella antes del cálculo. El paquete del mapa sigue siendo el mismo.
+
+```sh
+.venv/bin/python geo/matias.py
+node --import tsx --test tests/arena.test.ts tests/matias.test.ts
+node --import tsx tools/arena-braking.mjs
+node --import tsx tools/arena-run.mjs
+node --import tsx tools/cycle-traffic.mjs --all
+```
+
+[El perfil](../core/matias.ts) define las dos aceras, los tres pasos y los trazos en coordenadas longitudinales y transversales. La vista ampliada del mapa agrupa los caminos por grosor. El modelo del neumático recorta la huella rectangular girada contra la unión de los trazos. El peso modifica la longitud de esa huella. La orientación del bordillo se toma de la tangente local. La sección vertical de la rueda limita el contacto con el canto. En las rampas se reduce la altura de 134 a 28 mm y se reparte el apoyo entre el adoquín y el asfalto. Estas alturas son hipótesis de simulación.
+
+[La máscara](../apps/web/arena-mask.ts) rasteriza los mismos trazos en ocho filas R8 de 80 m útiles, con un metro repetido a cada extremo, a 22 muestras por metro. Los paneles se cortan al cambiar de fila para que las coordenadas interpoladas conserven la continuidad de la línea. El material calcula el desgaste y recibe el reflejo del firme al mojarse. La textura mide 1.804 × 3.872 píxeles y se libera con el material. La calzada y las aceras sustituyen la malla genérica del tramo cuando están disponibles los datos de la Ciudad Deportiva.
+
+Con Vite en el puerto 5173, `node tools/matias.mjs` admite `--rain`, `--night` y `--low`. Usa `--steps` para aislar las tres vistas cenitales, `--walk` para los dos cruces de los extremos y `--buildings` para las plazas. La práctica se comprueba con `node --import tsx tools/rain.mjs`. Después de compilar, `node tools/benchmark-desktop.mjs --arena` mide dos salidas desde el carril bici en Electron.
+
 ## Óvalo de La Ballena
 
 Con los tres archivos fijados en [sources.json](../geo/sources.json) y [north.json](../geo/north.json) ya preparados en la caché, regenera la geometría y ejecuta los ensayos ampliados desde la raíz.

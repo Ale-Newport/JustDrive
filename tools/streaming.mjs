@@ -143,23 +143,28 @@ async function drive(page, url, module) {
   const slope = process.argv.includes("--slope");
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
-  const road = oval
-    ? /Carretera del Norte/
-    : flick
-      ? /Harald Flick/
-      : slope
-        ? /Alférez Provisional/
-        : /Hoya del Enamorado/;
-  if (slope || flick || oval) {
+  const arena = process.argv.includes("--arena");
+  const road = arena
+    ? /Matías Vega Guerra/
+    : oval
+      ? /Carretera del Norte/
+      : flick
+        ? /Harald Flick/
+        : slope
+          ? /Alférez Provisional/
+          : /Hoya del Enamorado/;
+  if (slope || flick || oval || arena) {
     await page.click("#place");
     await page
       .locator('[data-go^="venue:"]')
       .filter({
-        hasText: oval
-          ? "Rotonda Doctor Juan"
-          : flick
-            ? "Harald Flick"
-            : "Ladera de Los Tarahales",
+        hasText: arena
+          ? "Carril bici · Gran Canaria Arena"
+          : oval
+            ? "Rotonda Doctor Juan"
+            : flick
+              ? "Harald Flick"
+              : "Ladera de Los Tarahales",
       })
       .click();
   }

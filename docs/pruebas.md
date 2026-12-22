@@ -1,5 +1,52 @@
 # Validación de JustDrive
 
+## Los tres pasos de Matías Vega Guerra
+
+El 22 de diciembre de 2026 se volvió a generar [la planta de la calle](palmas.md#matías-vega-guerra-y-el-paso-del-arena) a partir del PBF de referencia y los dos recortes PNOA. Dos ejecuciones dieron el mismo JSON con SHA-256 `1048715665c3945b5d47f23023f486b45345d3a8f6cb2652342cd5d404930a00`. Pasaron 363 pruebas de Node, cuatro de Python, Ruff para los dos extractores, TypeScript y Vite. Sigue el aviso de Vite sobre un módulo de más de 500 kB. Llegaron los 42 recorridos municipales sin recolocar el coche.
+
+### Ensayos de rueda y recorrido
+
+Se comprobaron [las 21 franjas y sus huecos](../tests/matias.test.ts) en los tres rumbos ensayados por franja. En cada modelo se situó la rueda delantera izquierda 3 cm dentro del inicio de cada franja, girada 0,23 radianes y con tres cargas. Se comparó la adherencia seca y mojada con el área resultante del recorte. Otras pruebas cubren la transición a la acera, la normal del bordillo en curva y el reparto de la pintura a ambos lados de los cortes de textura.
+
+Las [216 frenadas](../tools/arena-braking.mjs) parten a 40 km/h, 5,70 m antes del centro del paso, en ambos sentidos con las doce carrocerías. Las ruedas se inicializan en rodadura a la velocidad del coche y el motor al régimen correspondiente a segunda o a la relación única del eléctrico. El conductor pisa el freno a fondo sin tiempo de reacción. Cada caso incluye una pasada en seco, otra con 3 mm de agua y una tercera con la misma agua eliminando solo la pintura del contacto. La última columna compara pares individuales.
+
+| Paso | Seco | Con agua | Con agua sin pintura | Aumento con pintura |
+|---|---:|---:|---:|---:|
+| Sur | 6,76–8,35 m | 11,01–12,61 m | 10,40–11,63 m | 0,39–1,08 m |
+| Central | 6,83–8,50 m | 10,95–12,56 m | 10,12–11,91 m | 0,13–0,89 m |
+| Norte | 6,70–8,80 m | 10,50–13,39 m | 9,77–12,41 m | 0,28–1,13 m |
+
+En los [48 recorridos continuos](../tools/arena-run.mjs) se recorrieron 27,71 km en conjunto. El conductor automático de prueba mira siete metros por delante y apunta a 1,56 m del eje. Los doce coches pasaron sobre las marcas de los tres pasos en ambos sentidos, en seco y con 3 mm de agua, sin tocar bordillo ni apoyar una rueda en la acera. La velocidad se mantuvo entre 31,90 y 36,08 km/h. El máximo error transversal fue de 9,81 cm respecto a la trayectoria objetivo del programa. La prueba se hizo sin tráfico. Las distancias describen el modelo y no sirven para determinar distancias de seguridad reales.
+
+### Peatones y ciclistas
+
+Con `node --import tsx tools/cycle-traffic.mjs --all` se ejecutaron 36 semillas de 90 segundos a 30 Hz por paso con tres densidades. Se contaron 108 cruces completos al sur, 102 en el centro y 107 al norte. Los peatones iniciaron otros dos cruces que seguían abiertos al terminar las muestras. No se detectaron solapamientos de peatón con turismo o bicicleta, de bicicleta con turismo ni entre ciclistas en las muestras. La prueba no cubre todas las interacciones con guaguas ni la conducción humana. Los tiempos de espera y la elección del momento para entrar son simulados.
+
+![Peatón cruzando junto al estadio](media/matias-sur.jpg)
+
+En Chrome se completaron la demostración y [la práctica de lluvia](../tools/rain.mjs) con señales de mando reproducidas mediante la API de gamepads. El informe registró 78 m, 27,6 km/h de máxima, 4,2 m de margen y 10,9 s en parado, sin incidencias educativas. Tras recargar la página se abrió el mismo informe. Al repetir y arrancar sin activar luces ni limpiaparabrisas se mostró el aviso previsto.
+
+### Comprobación de imagen
+
+[El recorrido de cámara](../tools/matias.mjs) en Chrome produjo 20 vistas a 1360 × 808 por configuración, en alta y baja de día, alta con lluvia y alta de noche. Las 80 vistas comprobaron la vía, los sectores activos, los ciclistas y la ausencia de obstáculos en la posición del vehículo. Las dos escenas con un peatón en los extremos toman su posición del modelo de espera y cruce. Las poses de las bicicletas en estas vistas están fijadas para comparar encuadres.
+
+En las tres series diurnas se proyectaron al fotograma los centros de las franjas y los huecos vecinos. Se tomó la mediana de 15 muestras longitudinales de la media RGB y se restó el hueco vecino más claro. Las 63 diferencias superaron el umbral de 15 sobre 255. La mínima fue de 109 en alta, 146 en baja y 44 con lluvia. La serie de noche comprueba la ejecución sin aplicar un umbral de legibilidad.
+
+### Rendimiento en Matías Vega Guerra
+
+Se ensayó la compilación local con `node tools/benchmark-desktop.mjs --arena` en Electron, Apple M2 Max, a 1920 × 1080. Se eligieron cabina, calidad alta, tráfico alto y lluvia con 3 mm seleccionados. La película de agua local varía durante la marcha. Cada salida midió ocho ventanas de aproximadamente 1,7 s después de cargar.
+
+| Perfil | Desde iniciar hasta entrar | Intervalos | Frecuencia por ventana | Mayor intervalo |
+|---|---:|---:|---:|---:|
+| Nuevo | 11,394 s | 1.447 | 98,71–120,00 Hz | 23,8 ms |
+| Reutilizado | 2,313 s | 1.410 | 99,39–112,83 Hz | 26,1 ms |
+
+Los 2.857 intervalos entre llamadas a `requestAnimationFrame` quedaron por debajo de 50 ms. La primera carga tardó 9,08 s más y acumuló casi 6,3 s entre los avisos de iluminación y vista trasera. Queda por aislar el coste de compilar materiales. Las muestras cubren unos 100 y 90 m respectivamente y no permiten extrapolar el resultado a toda la isla ni a otros equipos.
+
+![Cabina en Matías Vega Guerra al terminar la primera medición de Electron](media/matias-cabina.jpg)
+
+Se repitió el recorrido de control desde Hoya del Enamorado con `--moving`, con el mismo equipo y ajustes. Las cargas fueron de 6,73 y 3,26 s. Se midieron 789 y 791 intervalos, con frecuencias por ventana de 54,10 a 61,47 Hz y de 54,49 a 63,30 Hz respectivamente. Los máximos fueron 42,0 y 50,1 ms. Un intervalo superó los 50 ms en la segunda salida. Se recorrieron unos 80 m cada vez. Las dos zonas difieren en visibilidad, tránsito y carga geométrica.
+
 ## Frenada y neumáticos entre Hoya y Siete Palmas
 
 La revisión del 22 de diciembre de 2026 se comparó con la versión `a74f743`. Pasaron 356 pruebas de Node, cuatro de Python, TypeScript y Vite. Sigue el aviso de tamaño del módulo de vehículos. También pasaron 52 pruebas ampliadas y los 288 casos del [volante virtual](../tools/wheel-sweep.mjs). En los [recorridos municipales](recorridos.md) se completaron las 42 sesiones sin recolocaciones.

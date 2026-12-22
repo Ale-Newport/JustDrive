@@ -11,8 +11,12 @@ import {
   cx,
   cz,
   pathWidth,
-  zebra,
+  arenaCrossings,
+  arenaStart,
+  arenaEnd,
+  crossOffset,
 } from "../../core/matias.ts";
+import { arenaMask, markPanel } from "./arena-mask.ts";
 import type { Batch, V } from "./world.ts";
 
 // A road frame shared by the MDT, the surveyed paint and the OSM paths.
@@ -27,7 +31,11 @@ const stone = 0xaaa79f,
   stripe = 0xf5f2df,
   rail = 0x545e62;
 function bikeSymbol(b: Batch, P: PointAt, u: number, q: number, dir: number) {
-  const point = (d: number, s: number) => P(u + dir * d, q + dir * s, 0.163);
+  const angle = Math.atan(cycleAxis(u + 0.5) - cycleAxis(u - 0.5));
+  const c = Math.cos(angle) * dir,
+    k = Math.sin(angle) * dir;
+  const point = (d: number, s: number) =>
+    P(u + c * d - k * s, q + k * d + c * s, 0.151);
   const line = (a: number, s: number, d: number, t: number) => {
     const l = Math.hypot(d - a, t - s),
       x = ((t - s) * 0.024) / l,
@@ -68,10 +76,24 @@ export function frontage(b: Batch, net: Network, wet: boolean) {
   const P = ground(net),
     road = wet ? 0x343b40 : 0x47494c,
     half = pathWidth / 2;
-  const track = (u: number) =>
-    u < 46 ? 10.85 : u > 540 ? axis(u) + 6.04 : cycleAxis(u);
-  for (let u = 0; u < 562; u++) {
-    const v = u + 1;
+  b.paint = arenaMask();
+  // Do not straddle atlas boundaries. Additional pieces follow both
+  // slopes of the lowered kerbs and the lay-by entrance.
+  const stations = [arenaStart];
+  for (let u = Math.ceil(arenaStart); u < arenaEnd; u++) {
+    stations.push(u);
+    if (
+      u < 5 ||
+      (u >= 276 && u < 283) ||
+      (u >= 331 && u < 341) ||
+      (u >= 556 && u < 568)
+    )
+      stations.push(u + 0.25, u + 0.5, u + 0.75);
+  }
+  stations.push(arenaEnd);
+  for (let j = 1; j < stations.length; j++) {
+    const u = stations[j - 1],
+      v = stations[j];
     const band = (
       l: number,
       r: number,
@@ -84,17 +106,26 @@ export function frontage(b: Batch, net: Network, wet: boolean) {
     ) => {
       const start = b.xyz.length;
       b.quad(P(u, l, h), P(v, L, H), P(v, R, H), P(u, r, h), c);
-      if (tex) b.pavement.add(start, b.xyz.length, tex, cx, cz);
+      if (tex === -4) markPanel(b.pavement, b.xyz.length, u, v, l, r, L, R);
+      else if (tex === -3) b.pavement.panel(b.xyz.length, -3, u, v, l, L, r, R);
+      else if (tex) b.pavement.add(start, b.xyz.length, tex, cx, cz);
     };
     const a = curb(u),
       d = curb(v),
       h = kerbHeight(u),
       H = kerbHeight(v),
-      p = track(u),
-      n = track(v);
+      p = cycleAxis(u),
+      n = cycleAxis(v);
     const back = westCurb(u),
       next = westCurb(v);
-    // Continuous west sidewalk, with dropped kerbs on both banks of the crossing.
+    const tactile = kerbHeight((u + v) * 0.5) < 0.055;
+    const edge = 0x686967;
+    // Flush enamel and gutters share the grade of the full road.
+    band(back, back + 0.16, next, next + 0.16, 0, 0, edge, -4);
+    band(back + 0.16, axis(u), next + 0.16, axis(v), 0, 0, road, -4);
+    band(axis(u), a - 0.18, axis(v), d - 0.18, 0, 0, road, -4);
+    band(a - 0.18, a, d - 0.18, d, 0, 0, edge, -4);
+    // Continuous west sidewalk with three lowered landings.
     b.quad(
       P(u, back, -0.16),
       P(v, next, -0.16),
@@ -103,14 +134,52 @@ export function frontage(b: Batch, net: Network, wet: boolean) {
       0x928e87,
     );
     band(back - 0.19, back, next - 0.19, next, h + 0.009, H + 0.009, 0xd4cfc5);
-    band(back - 2.16, back - 0.19, next - 2.16, next - 0.19, h, H, stone);
-    band(back, back + 0.16, next, next + 0.16, 0.016, 0.016, 0x67696a);
-    band(axis(u) + 3.075, a, axis(v) + 3.075, d, 0.007, 0.007, road);
-    band(a - 0.184, a, d - 0.184, d, 0.017, 0.017, 0x67696a);
+    band(back - 2.16, back - 1.11, next - 2.16, next - 1.11, h, H, stone, 2);
+    band(
+      back - 1.11,
+      back - 0.19,
+      next - 1.11,
+      next - 0.19,
+      h,
+      H,
+      tactile ? 0xc99d72 : stone,
+      tactile ? -3 : 2,
+    );
     b.quad(P(u, a), P(v, d), P(v, d, H), P(u, a, h), 0xaba69e);
     band(a, a + 0.21, d, d + 0.21, h + 0.008, H + 0.008, 0xd4cfc5);
-    if (u < 46 || u >= 540) {
-      band(a + 0.21, a + 2.42, d + 0.21, d + 2.42, h, H, stone);
+    if (u < 38) {
+      band(
+        a + 0.21,
+        a + 1.14,
+        d + 0.21,
+        d + 1.14,
+        h,
+        H,
+        tactile ? 0xc99d72 : stone,
+        tactile ? -3 : 2,
+      );
+      const flare = (s: number) =>
+        Math.max(0, Math.min(1, (s - 17) / 21)) ** 1.3;
+      band(
+        a + 1.14,
+        a + 2.42 + 9 * flare(u),
+        d + 1.14,
+        d + 2.42 + 9 * flare(v),
+        h,
+        H,
+        stone,
+        2,
+      );
+      if (u >= 17) {
+        const edge = (s: number) => curb(s) + 2.42 + 9 * flare(s);
+        b.quad(
+          P(u, edge(u), h),
+          P(v, edge(v), H),
+          P(v, edge(v), -0.51),
+          P(u, edge(u), -0.51),
+          0xb2aba4,
+        );
+      }
       continue;
     }
     const lo = p - half,
@@ -125,12 +194,13 @@ export function frontage(b: Batch, net: Network, wet: boolean) {
       LO - 0.11,
       h,
       H,
-      garden ? 0x725742 : u < 212 ? 0x45484b : stone,
+      tactile ? 0xc99d72 : garden ? 0x725742 : u < 212 ? 0x45484b : stone,
+      tactile ? -3 : garden || u < 212 ? 0 : 1,
     );
     band(lo - 0.11, lo, LO - 0.11, LO, h, H, 0xebe4d6);
     const transition = u >= 266 && u < 304;
     band(lo, hi, LO, HI, h, H, transition ? 0x998e89 : 0x994f4a);
-    if (u % 2 === 0 && !transition && !(u >= 333 && u < 339))
+    if (Math.floor(u) % 2 === 0 && !transition && !tactile)
       band(
         p - 0.048,
         p + 0.048,
@@ -142,13 +212,13 @@ export function frontage(b: Batch, net: Network, wet: boolean) {
       );
     band(hi, hi + 0.09, HI, HI + 0.09, h, H, 0xddd4c2);
     band(hi + 0.09, hi + 1.23, HI + 0.09, HI + 1.23, h, H, 0x6c9389);
-    band(hi + 1.23, hi + 2.06, HI + 1.23, HI + 2.06, h, H, stone);
+    band(hi + 1.23, hi + 2.06, HI + 1.23, HI + 2.06, h, H, stone, 2);
     if (u >= 305) {
       const x = hi + 2.06,
         X = HI + 2.06;
       band(x, x + 2.31, X, X + 2.31, h, H, 0xb5b3ac, 1);
     }
-    if (u % 18 === 4) {
+    if (u % 18 === 4 && v - u === 1 && !tactile) {
       const y = P(u, a - 0.31, 0.026);
       b.quad(
         y,
@@ -169,33 +239,19 @@ export function frontage(b: Batch, net: Network, wet: boolean) {
         );
       }
     }
-    if (u >= 245 && u < 303 && u % 2 === 1) {
-      const t = 3.68;
-      band(t, t + 0.16, t, t + 0.16, 0.033, 0.033, stripe);
+  }
+  // The two groups on the cycle path follow the slope of the landings.
+  for (const s of arenaCrossings)
+    for (const [q, width] of s.bike ?? []) {
+      const point = (t: number, d: number) => {
+        const [u, r] = crossOffset(s, t, q + d * width * 0.5);
+        return P(u, r, kerbHeight(u) + 0.014);
+      };
+      for (let t = s.lo; t < s.hi; t += 0.5) {
+        const v = Math.min(t + 0.5, s.hi);
+        b.quad(point(t, -1), point(v, -1), point(v, 1), point(t, 1), stripe);
+      }
     }
-  }
-  // The seven road stripes and the narrower bars across the track form one passage.
-  for (const q of zebra.centres) {
-    for (let u = zebra.lo; u < zebra.hi; u += 0.95) {
-      const v = Math.min(zebra.hi, u + 0.95);
-      b.quad(
-        P(u, q - 0.25, 0.046),
-        P(v, q - 0.25, 0.046),
-        P(v, q + 0.25, 0.046),
-        P(u, q + 0.25, 0.046),
-        stripe,
-      );
-    }
-  }
-  for (let q = 4.16; q < 8.95; q += 0.54) {
-    b.quad(
-      P(334, q, 0.057),
-      P(337.8, q, 0.057),
-      P(337.8, q + 0.276, 0.057),
-      P(334, q + 0.276, 0.057),
-      stripe,
-    );
-  }
   for (const u of [74, 146, 224, 319, 359, 422, 496])
     for (const dir of [-1, 1])
       bikeSymbol(b, P, u, cycleAxis(u) + dir * 0.525, dir);
@@ -236,9 +292,12 @@ export function member(
 export function arenaTerrain(x: number, z: number, y: number, base: number) {
   if (x < 45022 || x > 45219 || z < 11122 || z > 11465) return y;
   const { u, q } = coordinates({ x, z });
-  if (u < 327 || u > 570 || q < 26 || q > 148) return y;
+  if (u < 327 || u > 578 || q < 22 || q > 150) return y;
   const deck = base - 12.36 * clamp((u - 379.1) / 123.5, 0, 1);
-  return Math.min(y, deck - 0.58 + Math.max(0, 32 - q) * 1.32);
+  const ceiling = deck - 0.98 + Math.max(0, 25.5 - q) * 0.38;
+  // Ease the cut back to the original surface under the garden.
+  const blend = clamp((u - 566) / 12, 0, 1);
+  return Math.min(y, ceiling + blend * (y - ceiling));
 }
 function sign(b: Batch, f: PointAt) {
   // Letter strokes on the fascia, each specified on a 4 by 6 grid.
@@ -337,6 +396,45 @@ export function courts(b: Batch, net: Network, detail: boolean) {
       0x867969,
     );
   const rand = rng(756948385);
+  // Raised planting bed west of the stadium forecourt. The boundary
+  // comes from the OSM polygon, individual succulents are procedural.
+  const bed = plan.paths[1214576057];
+  for (let i = 1; i < bed.length; i++) {
+    const [u, q] = bed[i - 1],
+      [v, r] = bed[i];
+    const n = Math.ceil(Math.hypot(v - u, r - q) / 1.5);
+    const point = (t: number, h: number) =>
+      P(u + ((v - u) * t) / n, q + ((r - q) * t) / n, h);
+    for (let k = 0; k < n; k++) {
+      member(b, point(k, 0.218), point(k + 1, 0.218), 0.145, 0.192, 0xa69b85);
+      member(b, point(k, 0.321), point(k + 1, 0.321), 0.186, 0.042, light);
+    }
+  }
+  if (detail) {
+    const leaves = rng(1214576057);
+    for (let j = 0; j < 52; j++) {
+      const u = 215.72 + j * 0.525,
+        q = 4.64 + leaves() * 3.24;
+      const size = 0.36 + leaves() * 0.51;
+      for (let k = 0; k < 15; k++) {
+        const a = k * 2.4 + u,
+          r = size * (0.87 - k * 0.038),
+          x = r * Math.cos(a),
+          z = r * Math.sin(a);
+        const point = (f: number, off: number, h: number) =>
+          P(u + f * x - off * z, q + f * z + off * x, 0.15 + h * size);
+        const tip = point(1, 0, 0.28 + 0.073 * k);
+        const color = [0x6f813b, 0x446438, 0x9b9d53, 0x77865a][k % 4];
+        b.tri(point(0, 0, 0), point(0.57, 0.158, 0.48 + 0.042 * k), tip, color);
+        b.tri(
+          point(0, 0, 0),
+          point(0.57, -0.158, 0.44 + 0.042 * k),
+          tip,
+          color,
+        );
+      }
+    }
+  }
   for (let i = 0; i <= 18; i++) {
     const u = 186 + i * 4.38;
     for (const q of [19.9, 27.65]) {
@@ -452,21 +550,30 @@ export function courts(b: Batch, net: Network, detail: boolean) {
       );
       member(b, f(out, q, y + 0.48), f(edge, q, y + 0.48), 0.43, 1.04, light);
     }
-    b.quad(
-      f(out, 25.5, y - 14),
-      f(out, 145.5, y - 14),
-      f(out, 145.5, y),
-      f(out, 25.5, y),
-      0x907c6a,
-    );
-    if (north)
-      b.quad(
-        f(out, 25.5, y),
-        f(out, 145.5, y),
-        P(573, 145.5),
-        P(573, 25.5),
-        0x978e7e,
-      );
+    if (!north) {
+      // A retaining wall carries the high plaza down to the local ground.
+      // Let the foot follow the MDT along the full 120 m frontage.
+      for (let q = 25.5; q < 145.5; q += 2.5) {
+        const base = (r: number) => P(out, r, -1.34);
+        b.quad(base(q), base(q + 2.5), f(out, q + 2.5), f(out, q), 0x907c6a);
+        const top = (r: number, h: number) => f(out - 0.08, r, h);
+        member(b, top(q, 0.06), top(q + 2.5, 0.06), 0.24, 0.19, light);
+        member(b, top(q, 0.08), top(q, 1.08), 0.068, 0.068, rail);
+        member(b, top(q, 1.08), top(q + 2.5, 1.08), 0.102, 0.098, rail);
+        if (detail) {
+          b.beam(top(q, 0.54), top(q + 2.5, 0.54), 0.034, rail);
+          const foot = base(q);
+          member(
+            b,
+            [foot[0] - 0.08, foot[1], foot[2]],
+            top(q, -0.05),
+            0.091,
+            0.13,
+            0x685f59,
+          );
+        }
+      }
+    }
   }
   for (let j = 0; j < 42; j++) {
     const u = 379.1 + (j * 123.5) / 42,
@@ -596,13 +703,65 @@ export function courts(b: Batch, net: Network, detail: boolean) {
     [523, east, 558, east],
   ])
     member(b, dark(a, q), dark(d, r), 0.27, 0.086, 0xaaa593);
-  const edge = plan.paths[1299806910];
-  for (let j = 1; j < 3; j++) {
-    const [u, q] = edge[j],
-      [v, r] = edge[j + 1];
-    const g = (i: number) => f(u + i * (v - u), q + i * (r - q), -12.31);
-    b.quad(g(0), g(1), P(578, r, 0.22), P(578, q, 0.22), 0x536e25);
-    member(b, g(0), g(1), 0.29, 0.21, light);
+  // Follow the mapped garden edge. Keep its western tip on the deck,
+  // then grade each transverse section down or up to the surrounding land.
+  const border = plan.paths[1299806910].slice(1, 8);
+  const knots = [25.5, ...border.map(([, q]) => q), 145.5];
+  for (let j = 1; j < knots.length; j++) {
+    const a = knots[j - 1],
+      z = knots[j];
+    const n = Math.ceil((z - a) / 2.5);
+    const garden = j > 1 && j < knots.length - 1;
+    const edge = (i: number) =>
+      garden
+        ? border[j - 2][0] + ((border[j - 1][0] - border[j - 2][0]) * i) / n
+        : 561;
+    const q = (i: number) => a + ((z - a) * i) / n;
+    const join = (i: number) => f(edge(i), q(i), -12.31);
+    const end = (i: number) => P(578, q(i), 0.18);
+    const point = (i: number, k: number): V => {
+      const v = q(i),
+        u = Math.max(561, edge(i));
+      const p = join(i),
+        d = end(i);
+      return f(
+        u + ((578 - u) * k) / 6,
+        v,
+        p[1] - base + ((d[1] - p[1]) * k) / 6,
+      );
+    };
+    for (let i = 0; i < n; i++) {
+      if (garden) member(b, join(i), join(i + 1), 0.29, 0.21, light);
+      for (const side of [-1, 1]) {
+        const left = side > 0 ? Math.max : Math.min;
+        const x = left(561, edge(i)),
+          X = left(561, edge(i + 1));
+        if (x === 561 && X === 561) continue;
+        b.quad(
+          f(561, q(i), -12.31),
+          f(561, q(i + 1), -12.31),
+          f(X, q(i + 1), -12.31),
+          f(x, q(i), -12.31),
+          side > 0 ? 0xba957f : 0x536e25,
+        );
+      }
+      for (let k = 0; k < 6; k++)
+        b.quad(
+          point(i, k),
+          point(i + 1, k),
+          point(i + 1, k + 1),
+          point(i, k + 1),
+          garden ? 0x536e25 : 0x978e7e,
+        );
+      // The ground grid lies below the sampled MDT surface.
+      b.quad(
+        end(i),
+        end(i + 1),
+        P(578, q(i + 1), -1.42),
+        P(578, q(i), -1.42),
+        0x89765a,
+      );
+    }
   }
   // Square flush rooflights on the south forecourt.
   for (let i = 0; i < 3; i++)
@@ -633,6 +792,7 @@ export function courts(b: Batch, net: Network, detail: boolean) {
     const base = P(u, q, -0.02);
     member(b, base, P(u, q, 7.58), 0.102, 0.102, 0x717075);
     member(b, P(u, q, 7.45), P(u, q - 2.85, 7.96), 0.079, 0.088, metal);
+    b.lamps.push(P(u, q - 3.03, 7.79));
     member(b, P(u, q - 2.59, 7.93), P(u, q - 3.45, 7.93), 0.251, 0.11, rail);
     member(
       b,

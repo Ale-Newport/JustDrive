@@ -14,7 +14,8 @@ const issues = [];
 const slope = process.argv.includes("--slope");
 const oval = process.argv.includes("--diaz");
 const tracePrograms = process.argv.includes("--trace-programs");
-const moving = oval || slope || process.argv.includes("--moving");
+const arena = process.argv.includes("--arena");
+const moving = arena || oval || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -48,12 +49,16 @@ for (const launch of ["new", "reuse"]) {
       );
     await page.waitForSelector("#go:enabled");
     const menuMs = Math.round(performance.now() - begin);
-    if (slope || oval) {
+    if (slope || oval || arena) {
       await page.click("#place");
       await page
         .locator('[data-go^="venue:"]')
         .filter({
-          hasText: oval ? "Rotonda Doctor Juan" : "Ladera de Los Tarahales",
+          hasText: arena
+            ? "Carril bici · Gran Canaria Arena"
+            : oval
+              ? "Rotonda Doctor Juan"
+              : "Ladera de Los Tarahales",
         })
         .click();
     }
@@ -125,11 +130,13 @@ for (const launch of ["new", "reuse"]) {
     const loadMs = Math.round(performance.now() - start);
     assert.match(
       await page.innerText("#streetNow"),
-      oval
-        ? /Carretera del Norte/
-        : slope
-          ? /Alférez Provisional/
-          : /Hoya del Enamorado/,
+      arena
+        ? /Matías Vega Guerra/
+        : oval
+          ? /Carretera del Norte/
+          : slope
+            ? /Alférez Provisional/
+            : /Hoya del Enamorado/,
     );
     await page.keyboard.down("s");
     if (!(await page.innerText("#cycle")).includes("Conductor"))
@@ -228,11 +235,13 @@ for (const launch of ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (oval
-            ? ".cache/benchmark-diaz-"
-            : slope
-              ? ".cache/benchmark-slope-"
-              : ".cache/benchmark-moving-") +
+          (arena
+            ? ".cache/benchmark-arena-"
+            : oval
+              ? ".cache/benchmark-diaz-"
+              : slope
+                ? ".cache/benchmark-slope-"
+                : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,

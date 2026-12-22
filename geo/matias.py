@@ -1,4 +1,4 @@
-"""Measure the track and zebra by the Arena in the road's own coordinate system."""
+"""Measure the Arena track and the three crossings in the local road frame."""
 
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ import osmium as osm
 from pyproj import Transformer
 from scipy.ndimage import map_coordinates
 
+from arena_marks import survey
 from parque import source
 from patios import read
 
@@ -77,6 +78,7 @@ profiles = [
 def extract():
     transform = Transformer.from_crs(4326, 4083, always_xy=True).transform
     paths = {}
+    nodes = []
     for w in (
         osm.FileProcessor(
             source("sources.json", "canarias.pbf"), osm.osm.NODE | osm.osm.WAY
@@ -98,8 +100,11 @@ def extract():
                 and w.tags.get("cycleway:oneway") == "no"
             )
         if w.id == road:
+            nodes = [n.ref for n in w.nodes]
+            assert [nodes[i] for i in [3, 4, 8]] == [2927179394, crossing, 2927179400]
             assert w.nodes[4].ref == crossing and w.tags["lanes"] == "2"
             assert w.tags.get("cycleway:left:oneway") == "no"
+            assert w.tags.get("maxspeed") == "40"
     a, b = paths[road][3:5]
     assert a == 44966.4 + 11725.5j and b == 45018 + 11393.5j
     axis = (b - a) / abs(b - a)
@@ -130,10 +135,7 @@ def extract():
         assert 1.55 < hi - lo < 2.5
         widths.append(hi - lo)
         track.append([u, round((lo + hi) / 2, 2)])
-    # Pale crossing through the ramp access. Continuity and centreline
-    # here are an interpretation, not a measured red surface.
-    track.extend([[274, 10.6], [284, 10.3], [292, 9.3], [300, 7.6]])
-    track.sort()
+    markings = survey(paths[road], rgb, track, nodes)
     # Independent comparison at the nine OSM nodes on the western frontage.
     errors = [abs(p.imag - np.interp(p.real, *zip(*track))) for p in path]
     print("OSM nodes", len(path), "max deviation (m)", max(errors))
@@ -148,10 +150,11 @@ def extract():
     bands = np.split(cols, np.where(np.diff(cols) > 0.17)[0] + 1)
     centres = [round(float(row.mean()), 2) for row in bands if len(row) > 2]
     assert len(centres) == 7 and np.allclose(np.diff(centres), 1, atol=0.12)
-    zebra = dict(
-        node=crossing, lo=rows.min().item(), hi=rows.max().item(), centres=centres
-    )
-    print("Station", abs(b - a), "zebra", zebra, "width", width, "track", track)
+    middle = markings["crossings"][1]
+    assert np.allclose([q for q, _ in middle["stripes"]], centres, atol=0.15)
+    assert abs(middle["u"] + middle["lo"] - rows.min()) < 0.25
+    assert abs(middle["u"] + middle["hi"] - rows.max()) < 0.25
+    print("Station", abs(b - a), "width", width, "track", track)
     # Dark, nearly neutral surface between the northern forecourt and gardens.
     # Retain only the uninterrupted span away from palms and cast shadows.
     q = np.arange(60, 140, 0.5)
@@ -176,8 +179,8 @@ def extract():
         start=pair(a),
         end=pair(b),
         track=track,
+        markings=markings,
         width=width,
-        zebra=zebra,
         paths=outlines,
     )
 

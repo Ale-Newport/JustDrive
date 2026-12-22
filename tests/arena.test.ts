@@ -107,9 +107,9 @@ test("Pasos y recorridos laterales de Matías Vega Guerra comparten posición y 
   assert.equal(site.edge, 211889);
   assert.equal(approach(net, venues[8].name)?.edge, site.edge);
   assert.equal(net.controls.get(net.to(site.edge))?.[1], zebra.node);
-  assert.equal(plan.track.length, 34);
+  assert.equal(plan.track.length, 48);
   for (const [u, q] of plan.track) assert.equal(cycleAxis(u), q);
-  for (let u = 46; u < 540; u += 0.5) {
+  for (let u = 38; u < 572; u += 0.5) {
     const a = cycleLine(u, 1),
       b = cycleLine(u, -1);
     assert.ok(Math.abs(coordinates(a).q - coordinates(b).q - 1.05) < 1e-7);

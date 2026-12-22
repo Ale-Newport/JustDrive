@@ -28,6 +28,18 @@ import { hoyaAxis, offset } from "../../core/parking.ts";
 import { paint } from "../../core/surface.ts";
 import type { Network } from "../../core/network.ts";
 import buildings from "./venues.json";
+import {
+  matias,
+  arenaStrokes,
+  arenaStart,
+  arenaEnd,
+  curb as arenaRight,
+  westCurb,
+  cycleAxis,
+  pathWidth,
+  arenaCrossings,
+  crossOffset,
+} from "../../core/matias.ts";
 
 // Use the same projected outlines for city navigation and the driving view.
 export function district(net: Network) {
@@ -46,6 +58,37 @@ export function district(net: Network) {
       }))
     : [];
   const origin = hoyaAxis(net)?.origin;
+  // Paths are cached by width. The high-zoom map shares the world stencil.
+  const court = new Path2D(),
+    track = new Path2D(),
+    enamel = new Map<number, Path2D>();
+  if (origin) {
+    const stations = [
+      arenaStart,
+      ...Array.from({ length: 582 }, (_, i) => i - 9),
+      arenaEnd,
+    ];
+    for (const u of stations) {
+      court.lineTo(u, westCurb(u));
+      if (u >= 38) track.lineTo(u, cycleAxis(u) - pathWidth / 2);
+    }
+    for (const u of stations.reverse()) {
+      court.lineTo(u, arenaRight(u));
+      if (u >= 38) track.lineTo(u, cycleAxis(u) + pathWidth / 2);
+    }
+    court.closePath();
+    track.closePath();
+    const draw = (a: [number, number], b: [number, number], width: number) => {
+      const path = enamel.get(width) ?? new Path2D();
+      path.moveTo(...a);
+      path.lineTo(...b);
+      enamel.set(width, path);
+    };
+    for (const { a, b, width } of arenaStrokes) draw(a, b, width);
+    for (const s of arenaCrossings)
+      for (const [q, width] of s.bike ?? [])
+        draw(crossOffset(s, s.lo, q), crossOffset(s, s.hi, q), width);
+  }
   if (origin) {
     for (const {
       origin: [x, z],
@@ -205,6 +248,20 @@ export function district(net: Network) {
         }
         ctx.restore();
       }
+      ctx.save();
+      ctx.translate(matias.x, matias.z);
+      ctx.rotate(matias.yaw);
+      ctx.fillStyle = "#717276";
+      ctx.fill(court);
+      ctx.fillStyle = "#a65c4e";
+      ctx.fill(track);
+      ctx.strokeStyle = "#fcf5dd";
+      ctx.lineCap = "butt";
+      for (const [width, path] of enamel) {
+        ctx.lineWidth = width;
+        ctx.stroke(path);
+      }
+      ctx.restore();
       ctx.translate(upperOrigin.x, upperOrigin.z);
       ctx.strokeStyle = "#fcf5dd";
       for (const { a, b, width } of upperStrokes) {

@@ -51,7 +51,57 @@ function arena(b: Batch, raw: number[], net: Network, detail: boolean) {
       lower = s < 0 ? -12.36 : 0;
     strip(b, f, -w, w, face, -21, face, lower, 0x6c6d6c);
     strip(b, f, -w, w, inside, lower, face, lower, 0xc0ad9f);
-    strip(b, f, -w, w, inside, lower, inside, lower + 4, glass);
+    if (!detail) strip(b, f, -w, w, inside, lower, inside, lower + 4, glass);
+    else {
+      // The public entrances are recessed into the bowl. Separate the
+      // lower pairs of leaves, the fanlights and the metal fascia.
+      const pane = (x: number, h: number, d = 0.08) =>
+        f(x, inside + s * d, lower + h);
+      for (let j = -15; j < 15; j++) {
+        const a = j * 3,
+          mid = a + 1.5;
+        const start = b.xyz.length;
+        strip(b, f, a, a + 3, inside, lower, inside, lower + 4, glass);
+        b.glazing.lobby(b.xyz, start);
+        member(b, pane(a, 2.52), pane(a + 3, 2.52), 0.14, 0.11, lip);
+        member(b, pane(a, 0.14), pane(a + 3, 0.14), 0.12, 0.28, dark);
+        if (Math.abs(mid) < 38 && Math.abs(j) % 3 !== 2) {
+          member(b, pane(mid, 0.15), pane(mid, 2.52), 0.066, 0.093, lip);
+          for (const d of [-1, 1])
+            member(
+              b,
+              pane(mid + 0.16 * d, 0.77, 0.15),
+              pane(mid + 0.16 * d, 1.58, 0.15),
+              0.041,
+              0.042,
+              0xd4c8ae,
+            );
+        }
+        if (j % 3 === 0) {
+          member(
+            b,
+            pane(mid - 1, 4.14, 2.8),
+            pane(mid + 1, 4.14, 2.8),
+            0.32,
+            0.29,
+            0x444749,
+          );
+          member(
+            b,
+            pane(mid - 0.9, 3.98, 2.8),
+            pane(mid + 0.9, 3.98, 2.8),
+            0.19,
+            0.052,
+            0xffefd7,
+          );
+          if (Math.abs(mid) < 14) b.lamps.push(pane(mid, 3.87, 2.8));
+        }
+      }
+      for (const h of [4.1, 4.35])
+        member(b, pane(-45, h, 3), pane(45, h, 3), 0.25, 0.17, 0x626568);
+      for (let i = -43; i <= 43; i += 2)
+        b.beam(f(i, face, 11.86), f(i, inside - 6 * s, 11.86), 0.083, 0x777671);
+    }
     strip(b, f, -w, w, inside + 3 * s, lower + 4, inside - 7 * s, 17, dark);
     strip(b, f, -w, w, inside, lower + 4, inside + 3 * s, lower + 4, dark);
     strip(b, f, -w, w, face, 12, face, 21, stone);
@@ -83,6 +133,12 @@ function arena(b: Batch, raw: number[], net: Network, detail: boolean) {
     const P = (u: number, h: number, out = 0) => f(X + side * out, u, h);
     // Tilt the north-west plane inward. Keep a continuous pitched side ramp.
     const inset = side === -1 ? -5 : 0;
+    if (inset) {
+      // Close the north return where the inclined plane meets the end.
+      const heel = P(-l, -8.36, inset);
+      b.tri(P(-l, -12.36), heel, P(-l, 21), stone);
+      if (detail) member(b, heel, P(-l, 21), 0.095, 0.092, lip);
+    }
     for (let i = 0; i < 32; i++) {
       const lo = -l + (2 * l * i) / 32,
         hi = lo + (2 * l) / 32;
@@ -545,3 +601,37 @@ export function buildVenues(
     }
   }
 }
+
+// Procedural foyer behind the recessed glass. Use the same signed pane
+// attribute as the other entrances and leave street-facing shops alone.
+export const arenaGlass = `
+if(gcPane.z < -.005){
+  float heading=(-gcPane.z*32767.-16000.)/4800.;
+  vec3 axis=vec3(cos(heading),0.,sin(heading));
+  vec3 eye=normalize(vViewPosition)*mat3(viewMatrix);
+  vec2 slope=vec2(dot(eye,axis),eye.y);
+  float facing=sqrt(max(.002,1.-dot(slope,slope)));
+  vec2 ray=-slope/facing;
+  vec2 p=vec2(dot(gcPosition.xz-vec2(45098.,11303.),axis.xz),gcPane.y*2.);
+  float t=min(6.,(2.-p.y*sign(ray.y))/max(.001,abs(ray.y)));
+  vec2 end=p+t*ray;
+  float day=1.;
+  #if NUM_HEMI_LIGHTS > 0
+    day=smoothstep(.15,1.15,hemisphereLights[0].skyColor.b);
+  #endif
+  float wall=step(5.99,t);
+  float roof=step(1.995,end.y);
+  float column=1.-smoothstep(.032,.064,abs(fract(end.x/4.5)-.5));
+  float lamp=1.-smoothstep(.045,.13,length(fract(vec2(end.x,t)/2.6)-.5));
+  float band=1.-smoothstep(.09,.15,abs(p.y+.64));
+  vec3 hall=mix(vec3(.157,.129,.101),vec3(.039,.065,.074),wall);
+  hall+=vec3(.091,.071,.045)*column*wall;
+  hall=hall*(.29+.22*day)+vec3(2.8,1.94,1.04)*lamp*roof;
+  hall+=mix(vec3(.16,.091,.045),vec3(.044,.088,.12),day)*(.36+.51*wall);
+  vec3 outside=mix(vec3(.055,.041,.031),vec3(.23,.36,.48),smoothstep(-.55,.14,ray.y));
+  outside*=.07+.8*day;
+  float reflection=.16+.64*pow(1.-facing,3.);
+  vec3 lit=mix(hall,outside,reflection)+vec3(.10,.095,.082)*band;
+  outgoingLight=mix(outgoingLight,lit,.81);
+}
+`;

@@ -131,6 +131,8 @@ Desde **Capas** activa **Ver ortofoto de Siete Palmas**. La fotografía cubre 3,
 
 En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran Canaria Arena**. También puedes buscar los nombres completos. Los dos recorridos empiezan en la calle Matías Vega Guerra con los recintos a la derecha. Arrastra la cámara para mirar a un lado y suelta para volver a mirar hacia delante.
 
+En **Carril bici · Gran Canaria Arena**, activa el tráfico y acércate al paso central junto a la entrada acristalada. Observa si hay alguien a punto de cruzar la vía ciclista. Más adelante, al terminar la curva a la izquierda, verás las franjas del [paso norte](media/matias-norte.jpg). Los tiempos de espera y la adherencia en lluvia son simulados. Las marcas reconstruidas en esta calle no se usan para calificar infracciones.
+
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
 En **Punto de partida → Centro Comercial Siete Palmas**, mira a la derecha para ver los escaparates y la parada 725. La [separación de las marcas](palmas.md#carriles-y-cubierta-frente-al-centro-comercial) cambia según la calzada. Los coches estacionados tienen colisión. La vista desde la avenida solo deja ver parte de las pistas elevadas.
