@@ -67,6 +67,13 @@ export const venues = [
     z: 11394.4,
     road: { x: 45006.94, z: 11464.64 },
   },
+  {
+    name: "Fondos del Segura · Lado este del estadio",
+    way: 158857613,
+    x: 45242.6,
+    z: 11642.7,
+    road: { x: 45231.43, z: 11731.62 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

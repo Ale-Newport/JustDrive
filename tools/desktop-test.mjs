@@ -53,6 +53,7 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
+  const change = process.argv.includes("--change");
   const arena = process.argv.includes("--arena");
   const rain = arena || process.argv.includes("--rain");
   if (rain) {
@@ -60,8 +61,10 @@ try {
     await page.locator('[data-go="weatherSet:2"]').click();
   }
   const reverse = process.argv.includes("--reverse");
-  if (arena) {
-    for (const action of ["academy", "lesson:23", "rainPractice"])
+  if (arena || change) {
+    for (const action of change
+      ? ["academy", "lesson:14", "changePractice"]
+      : ["academy", "lesson:23", "rainPractice"])
       await page
         .locator('[data-go="' + action + '"]:visible')
         .first()
@@ -79,7 +82,13 @@ try {
   }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
-  if (arena) {
+  if (change) {
+    await page.keyboard.down("s");
+    assert.match(
+      await page.locator("#streetNow").innerText(),
+      /Fondos del Segura/,
+    );
+  } else if (arena) {
     await page.keyboard.down("s");
     await page.keyboard.press("l");
     await page.keyboard.press("v");
@@ -148,7 +157,7 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (arena ? "arena-" : reverse ? "reverse-" : "") +
+          (change ? "change-" : arena ? "arena-" : reverse ? "reverse-" : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

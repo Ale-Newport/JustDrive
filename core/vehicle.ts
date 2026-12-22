@@ -283,6 +283,9 @@ export function vehicle(index: number, p: Pose) {
     pitchRate: 0,
     changeTime: 0,
     pressure: 0,
+    rollDemand: 0,
+    rollVelocity: 0,
+    transferredAcceleration: 0,
     abs: false,
     tc: false,
     esc: false,
@@ -393,6 +396,26 @@ export function carrierSpeed(c: Vehicle) {
 // capacities, pressure time constants and fade curve are sim parameters.
 export const brakeFactor = (temperature: number) =>
   1 - 0.42 * clamp((temperature - 340) / 245, 0, 1);
+// One sprung roll degree of freedom in equivalent lateral-acceleration
+// units. Direct load transfer is immediate. The remaining roll moment is
+// reacted by the spring and damper, not by the inertia of the body.
+export function rollTransfer(c: Vehicle, support: number, dt = step) {
+  const w = 10.1 * Math.sqrt(0.54 / cars[c.index].cg);
+  const damping = 0.76 * w;
+  const direct = 0.28;
+  if (!c.dist && !c.tyres[0].load) c.rollDemand = support;
+  c.rollVelocity +=
+    dt * (w * w * (support - c.rollDemand) - damping * c.rollVelocity);
+  c.rollDemand += dt * c.rollVelocity;
+  const reaction = c.rollDemand + (damping * c.rollVelocity) / (w * w);
+  c.transferredAcceleration = direct * support + (1 - direct) * reaction;
+  return c.transferredAcceleration;
+}
+// Reduce only the lateral peak of an overloaded contact. The unloaded
+// contact never exceeds the friction circle of its current material.
+export function cornerPeak(cap: number, load: number, nominal: number) {
+  return cap * (1 - 0.115 * clamp(load / nominal - 1, 0, 1.5));
+}
 export function advance(
   c: Vehicle,
   u: Input,
@@ -432,7 +455,7 @@ export function advance(
     0.84,
   );
   const lateralShift = clamp(
-    ((c.ay + gravityRight) * s.cg) / (normal * track),
+    (rollTransfer(c, c.ay + gravityRight) * s.cg) / (normal * track),
     -0.46,
     0.46,
   );
@@ -641,14 +664,15 @@ export function advance(
     const cap = load * mu;
     const speedRef = Math.max(2.4, Math.abs(longitudinal));
     const slipAngle = Math.atan(transverse / speedRef);
+    const peak = cornerPeak(cap, load, nominal);
     const steady =
-      -cap * Math.tanh(((steering ? 10.6 : 12.25) * slipAngle) / mu);
+      -peak * Math.tanh(((steering ? 10.6 : 12.25) * slipAngle) / mu);
     // Previous lateral force is already part of replay snapshots. A
     // newly unloaded or slippery wheel cannot retain its old force budget.
     const corner = clamp(
       relaxLateral(tyre.lateral, steady, load, longitudinal),
-      -cap,
-      cap,
+      -peak,
+      peak,
     );
     tyre.lateral = corner;
     const reserve = Math.sqrt(Math.max(0, cap * cap - (corner * 0.86) ** 2));

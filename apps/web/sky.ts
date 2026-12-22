@@ -15,14 +15,34 @@ float clouds(vec2 p){
 }
 void main(){
  vec3 ray=normalize(point);float v=max(.0,ray.y);
- float sun=max(0.,dot(ray,normalize(solar)));
+ vec3 lightDir=normalize(solar);
+ float sun=max(0.,dot(ray,lightDir));
+ float above=smoothstep(-.02,.024,lightDir.y);
+ float clear=1.-smoothstep(.19,.62,cover);
+ float dusk=1.-smoothstep(.0,.32,abs(lightDir.y));
  vec3 radiance=mix(bottom,top,1.-exp(-v*4.4));
- vec2 uv=ray.xz/(v+.065)*1.3+vec2(0.,.005*clockTime);
+ vec2 plane=ray.xz/(v+.065);
+ // Fine streaks and a lower broken layer move at different speeds.
+ vec2 upper=plane*vec2(.73,2.7)+vec2(.002*clockTime,.3);
+ float ice=noise(upper)*.62+noise(upper*2.7)*.25+noise(upper*5.7)*.13;
+ float cirrus=smoothstep(.57,.84,ice)*smoothstep(.01,.27,v);
+ radiance=mix(radiance,vec3(.83,.88,.93)*dayLight,cirrus*.25*clear);
+ vec2 uv=plane*1.14+vec2(.0009,.006)*clockTime;
  float cloud=clouds(uv);
- float dens=smoothstep(.72-cover,.91-cover,cloud)*smoothstep(.0,.11,v);
- vec3 rim=mix(vec3(1.,.992,.98),vec3(.31,.38,.42),smoothstep(.58-cover*.3,.9,cloud));
- radiance=mix(radiance,rim*dayLight,dens*.92);
- radiance+=vec3(1.,.88,.65)*dayLight*(1.-dens)*(.36*pow(sun,12.)+.69*pow(sun,540.)+4.*smoothstep(.99989,.99998,sun));
+ float horizon=smoothstep(.0,.15,v);
+ float dens=smoothstep(.735-cover,.914-cover,cloud)*horizon;
+ // A second sample towards the light estimates the shadow below a crest.
+ vec2 delta=lightDir.xz-ray.xz*lightDir.y/(v+.065);
+ float neighbor=clouds(uv+.136*delta);
+ float crest=smoothstep(-.04,.119,cloud-neighbor);
+ float optical=smoothstep(.62-cover*.55,.84,neighbor*.53+cloud*.47);
+ vec3 shadow=mix(vec3(.29,.375,.492),vec3(.118,.156,.186),1.-clear);
+ vec3 bright=mix(vec3(1.,.992,.98),vec3(1.,.56,.31),dusk*(.44+.56*sun));
+ vec3 rim=mix(shadow,bright,(.29+.48*clear)*(1.-optical)+crest*.32);
+ rim+=bright*(1.-dens)*(.26+.79*pow(sun,9.))*above;
+ radiance=mix(radiance,rim*dayLight,dens*.97);
+ vec3 gold=mix(vec3(1.,.903,.756),vec3(1.,.425,.164),dusk);
+ radiance+=gold*dayLight*clear*(.27*dusk*pow(sun,4.)*exp(-v*6.)+above*(1.-dens)*(.36*pow(sun,12.)+.69*pow(sun,540.)+4.*smoothstep(.99989,.99998,sun)));
  gl_FragColor=vec4(radiance,1.);
  #include <colorspace_fragment>
 }`;

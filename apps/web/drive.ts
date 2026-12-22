@@ -1,3 +1,6 @@
+import { ChangeLesson } from "../../core/change.ts";
+import { changeSite, fondosWay } from "../../core/fondos.ts";
+import { fondosCurb } from "../../core/parking.ts";
 import { RainLesson, riderSize } from "../../core/cycling.ts";
 import { arenaSite, arenaWay } from "../../core/matias.ts";
 import { sharedWay } from "../../core/network.ts";
@@ -35,7 +38,7 @@ import {
   restoreVehicle,
   vehicle,
   cars,
-  shift,
+  shift as shiftGear,
   step,
   type Input,
 } from "../../core/vehicle.ts";
@@ -132,6 +135,7 @@ export async function drive(
       type === "rainDemo" ||
       type === "busDemo" ||
       type === "brakingDemo" ||
+      type === "changeDemo" ||
       type === "ringDemo" ||
       type === "parkDemo" ||
       type === "hillDemo" ||
@@ -226,7 +230,16 @@ export async function drive(
     Math.abs(start.t - junction.t) < 0.001
       ? new RingLesson()
       : undefined;
-  if (ring) traffic.agents = [ring.actor];
+  const straight =
+    !incident && s.mode === 2 && s.lesson === 14 ? changeSite(net) : undefined;
+  const shift =
+    straight &&
+    start.edge === straight.edge &&
+    Math.abs(start.t - straight.t) < 0.001
+      ? new ChangeLesson(straight.edge)
+      : undefined;
+  if (shift) traffic.agents = shift.actors;
+  else if (ring) traffic.agents = [ring.actor];
   else traffic.populate(c);
   const report: Report = {
     id: Date.now(),
@@ -261,6 +274,7 @@ export async function drive(
   if (rain) report.rain = rain.attempt;
   if (transit) report.transit = transit.attempt;
   if (braking) report.braking = braking.attempt;
+  if (shift) report.change = shift.attempt;
   if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold = false,
@@ -310,6 +324,7 @@ export async function drive(
     report.braking ||
     report.hill ||
     report.parking ||
+    report.change ||
     report.ring ||
     report.crossing ||
     (s.mode === 2 && s.lesson === 16)
@@ -325,6 +340,11 @@ export async function drive(
       '<button data-touch="reverse">R</button>' +
       '<button data-touch="hand">F. mano</button>' +
       '<button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button>';
+    if (shift)
+      pad.innerHTML = pad.innerHTML
+        .replace("rightTurn", "leftTurn")
+        .replace("derecho", "izquierdo")
+        .replace("↱", "↰");
     if (rain)
       pad.innerHTML =
         (manual
@@ -455,7 +475,7 @@ export async function drive(
   }
   function change(n: number) {
     const prev = c.gear;
-    if (!shift(c, n, u.clutch, s.assist))
+    if (!shiftGear(c, n, u.clutch, s.assist))
       warn("Pisa el embrague o detén el coche para cambiar");
     else if (prev !== c.gear) report.shifts++;
   }
@@ -807,6 +827,7 @@ export async function drive(
       rain.drive(c, u, t);
     } else if (type === "busDemo" && transit) transit.drive(c, u, t);
     else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
+    else if (type === "changeDemo" && shift) turn = shift.drive(c, u, t);
     else if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
@@ -822,22 +843,25 @@ export async function drive(
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
     if (ticks % 120 === 1) {
-      if (!ring) traffic.populate(c);
+      if (!ring && !shift) traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
-    if (ring) ring.move(c);
+    if (shift) shift.move(c);
+    else if (ring) ring.move(c);
     else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
       gear = c.gear;
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
     const way = net.way(edge)[0];
     const kerbHit =
-      way === 44886592
-        ? schoolCurb(c)
-        : way === arenaWay
-          ? arenaCurb(c)
-          : undefined;
+      way === fondosWay
+        ? fondosCurb(c)
+        : way === 44886592
+          ? schoolCurb(c)
+          : way === arenaWay
+            ? arenaCurb(c)
+            : undefined;
     const curb = kerbHit
       ? resolveContact(c, kerbHit, c)
       : bay && Math.abs(edge) === Math.abs(bay.edge)
@@ -927,6 +951,10 @@ export async function drive(
             : parkingPrompt(parking, c, hold);
       }
     }
+    if (shift) {
+      shift.check(c, turn, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = shift.prompt();
+    }
     if (ring) {
       ring.check(c, turn, contact);
       if (ticks % 12 === 1) $("nav").textContent = ring.prompt(c);
@@ -952,20 +980,23 @@ export async function drive(
     if (
       demo &&
       (t >
-        (rain
-          ? 33
-          : transit
-            ? 38
-            : braking
-              ? 18
-              : ring
-                ? 31
-                : hill
-                  ? 11
-                  : report.crossing
-                    ? 27
-                    : 16) ||
-        (!rain &&
+        (shift
+          ? 29
+          : rain
+            ? 33
+            : transit
+              ? 38
+              : braking
+                ? 18
+                : ring
+                  ? 31
+                  : hill
+                    ? 11
+                    : report.crossing
+                      ? 27
+                      : 16) ||
+        (!shift &&
+          !rain &&
           !transit &&
           !braking &&
           !parking &&
@@ -1086,6 +1117,15 @@ export async function drive(
     if (type === "busDemo" && !drag) {
       const look = clamp((t - 11) / 2, 0, 1) * clamp((22 - t) / 2, 0, 1);
       view.look += (0.27 * look - view.look) * Math.min(1, dt * 4);
+    }
+    if (type === "changeDemo" && !drag && !looking) {
+      const windowAt = (a: number, b: number) =>
+        clamp((t - a) * 1.3, 0, 1) * clamp((b - t) * 1.3, 0, 1);
+      const target =
+        -0.52 * windowAt(6.6, 10.6) -
+        0.88 * windowAt(10.3, 13.7) -
+        1.21 * windowAt(16.03, 18.13);
+      view.look += clamp(target - view.look, -dt * 1.65, dt * 1.65);
     }
     if (type === "ringDemo" && !drag) {
       const look = clamp((t - 8.1) / 1.8, 0, 1) * clamp((15.2 - t) / 2.3, 0, 1);

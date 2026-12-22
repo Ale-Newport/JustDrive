@@ -1,5 +1,67 @@
 # Validación de JustDrive
 
+## Fondos del Segura y transferencia lateral
+
+El 22 de diciembre de 2026 pasaron 99 pruebas de Node, cuatro de Python y la compilación con la red map-261220. Vite mantiene un aviso de tamaño por el módulo que incluye Three.js, de 592,46 kB sin comprimir. El [tramo](palmas.md#fondos-del-segura) y la [práctica](uso.md#cambio-de-carril-en-fondos-del-segura) están incluidos en la compilación web. Las descargas de escritorio 0.3.0 corresponden a una revisión anterior.
+
+### Física
+
+El modelo de [transferencia lateral](../core/vehicle.ts) separa una fracción directa del 28 % y una respuesta amortiguada del 72 % con un grado de libertad de balanceo. Se integra a 120 Hz con precarga al aparecer en un peralte. La reacción del muelle y el amortiguador redistribuye la carga entre lados. El máximo de fuerza lateral de cada neumático se reduce de forma progresiva si la fuerza vertical supera el valor estático. La forma del modelo toma como referencia conceptual el [apartado 4.5.3 del compendio de dinámica de vehículos de Chalmers](https://publications.lib.chalmers.se/records/fulltext/253045/253045.pdf#page=230). El reparto, la frecuencia, el amortiguamiento y la sensibilidad a carga son parámetros de simulación pendientes de medición.
+
+| Ensayo controlado | Resultado en el modelo |
+|---|---|
+| 12 vehículos, asfalto seco y mojado, dos sentidos, una oscilación de 2,4 s al 24,5 % de dirección desde 50 km/h | 48 ejecuciones en punto muerto. Picos de aceleración lateral de 2,20 a 2,96 m/s² y de balanceo visible de 0,57 a 1,02°. El cambio de signo de la aceleración equivalente de transferencia se produjo entre cero y dos pasos después de la aceleración lateral |
+| Cargas en la misma prueba | Mínimo observado de 1.460 N. La suma de las cuatro cargas se mantuvo igual al peso en llano con una tolerancia de 0,00001 N. Se comprobó la simetría de las magnitudes al invertir el volante |
+| Descenso sintético de diez minutos al −22 %, objetivo de 60 km/h, seguido de tres minutos de enfriamiento en llano | Las doce configuraciones alcanzaron máximos de 389 a 409 °C por vehículo. La temperatura final de cada rueda descendió con respecto al fin de la bajada. El regulador mantuvo el error de velocidad por debajo de 1 m/s durante el descenso |
+| [21 destinos desde Hoya del Enamorado](recorridos.md) en seco y mojado | 42 llegadas sin recolocaciones. Suma de 621,84 km por condición. Se comprueba la continuidad de conducción sin tráfico ni evaluación de señales |
+
+La bajada en punto muerto es una prueba numérica para aislar el trabajo de los frenos. Se trata de un perfil artificial. No constituye una recomendación de conducción ni una medición de resistencia térmica real.
+
+### Geometría y tráfico
+
+Las [pruebas de núcleo](../tests/fondos.test.ts) comprobaron las 82 franjas centrales y sus huecos, las transiciones con los dos tramos vecinos, la separación de 36 vehículos estacionados, los dos bordillos con las doce carrocerías y la restauración de la dinámica lateral. La demostración del compacto en seco y mojado completó el cambio en torno a 23,1 s. Se rechazaron la invasión prematura, la falta de aviso, la cancelación antes de terminar, el contacto y la salida de la zona.
+
+En conducción libre, el [controlador](../core/passing.ts) se limita a este tramo de sentido único. Ante un vehículo detenido o lento comprueba el espacio actual y una proyección a 3,6 s. Espera al menos 0,95 s con el intermitente y utiliza 32 m de transición para cada desplazamiento lateral. Los 36 encuentros individuales de la prueba de núcleo incluyen tres velocidades del otro vehículo. Se comprueban también tres situaciones en las que el carril izquierdo no está disponible.
+
+En la primera ejecución del [ensayo con tres vehículos](../tools/passing.mjs), tres coches se quedaron sin espacio para iniciar el desplazamiento al despejarse el carril. Se corrigió la distancia de espera y se prolongó la observación hasta el extremo de la recta para registrar dos retornos tardíos. En 96 escenarios con orden y separación iniciales variables, a 24, 30 y 60 Hz para el tráfico, se comprobaron 288 salidas y 288 retornos sin solapes de las carrocerías. Quedan por validar el comportamiento ante cambios repentinos de trayectoria, las colas más largas y las intersecciones vecinas.
+
+### Práctica y renderizado
+
+En Chrome, la [secuencia automatizada](../tools/change.mjs) abrió el lugar desde el mapa, observó la demostración y completó la práctica con lluvia, ejes de mando simulados y la tecla Z. El informe registró 140 m en 23 s, un máximo de 24,7 km/h y 24 km/h cuando la primera esquina cruzó la línea. Llevaba 2,6 s señalizando y había 22,2 m libres. Se recuperó el mismo informe después de recargar. Al repetir y girar hacia el carril ocupado se rechazó el intento. Se comprobaron los ocho botones táctiles por emulación a 390 × 844 y 844 × 390.
+
+![Comprobación de la izquierda antes del cambio en la demostración](media/cambio-espejo.jpg)
+
+Se verificaron nueve posiciones en calidad alta a las 14 h con cielo despejado, las 17 h con lluvia y las 21 h en seco. Se comprobaron la carga del conjunto deportivo, los troncos, la ausencia de edificios en la salida o en los coches estacionados próximos y los errores de consola. La revisión de la imagen detectó un nombre reservado en el programa de sombreado. Se corrigió y se repitieron las capturas. Las nubes emplean dos capas y una muestra en dirección al sol. La posición aparente del disco solar es independiente del límite de inclinación de las sombras. Las luminarias de esta calle proyectan manchas de luz aproximadas.
+
+En Electron arm64 de desarrollo sobre M2 Max, calidad alta y 1920 × 1080, el coche permaneció frenado al comienzo de la práctica. En dos ventanas consecutivas de seis segundos se midieron 106,7 FPS en exterior y 119,4 FPS en cabina, con percentiles 95 de intervalo de 9,6 y 10,3 ms. Son medidas locales de presentación con el coche detenido. El vídeo local `release/Fondos-del-Segura.mp4` contiene una demostración completa, con 615 capturas de la aplicación codificadas en 751 fotogramas H.264 a 1600 × 900 y 30 FPS. La duración medida es de 25,03 s. La grabación cambia entre exterior, cabina y capó.
+
+### Reproducción de esta revisión
+
+Con las fuentes locales verificadas y el servidor de Vite en el puerto 5173, se pueden ejecutar las pruebas desde la raíz. La grabación requiere FFmpeg y una ruta de salida libre.
+
+```sh
+.venv/bin/python geo/fondos.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node --import tsx tools/lane-response.mjs
+node --import tsx tools/brake-descent.mjs
+node --import tsx tools/passing.mjs
+node tools/municipalities.mjs
+node --import tsx tools/change.mjs http://127.0.0.1:5173/
+node tools/parking-touch.mjs http://127.0.0.1:5173/ --change
+node tools/parking.mjs http://127.0.0.1:5173/
+node --import tsx tools/roundabout.mjs http://127.0.0.1:5173/
+node --import tsx tools/rain.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --fondos --hour=14
+node tools/structures.mjs http://127.0.0.1:5173/ --fondos --hour=21
+node tools/structures.mjs http://127.0.0.1:5173/ --fondos --hour=17 --rain
+electron=node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+node tools/desktop-test.mjs "$electron" --local --high --change
+node tools/film.mjs "$electron" --local --change
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration release/Fondos-del-Segura.mp4
+```
+
 ## Lluvia en el Arena y frenos
 
 El 22 de diciembre de 2026 pasaron 91 pruebas de Node, cuatro de Python y la compilación. Vite mantiene un aviso de tamaño por el módulo que incluye Three.js, de 591,79 kB sin comprimir. La regeneración de [matias.json](../core/matias.json) a partir de las fuentes locales conservó el SHA-256. Se documentan por separado [los perfiles, las huellas y las decisiones de reconstrucción](palmas.md#matías-vega-guerra-y-el-paso-del-arena).

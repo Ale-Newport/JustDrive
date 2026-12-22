@@ -132,6 +132,23 @@ Las capturas de Chrome muestran los dos puntos de vista después de frenar y gir
 
 ![Vista técnica de la vía ciclista y el acceso sur en Chrome](media/matias.jpg)
 
+## Fondos del Segura
+
+La [vía 158857613](https://www.openstreetmap.org/way/158857613) figura en el extracto como calle asfaltada de sentido único con dos carriles, aceras a ambos lados y límite de 40 km/h. El tramo recto de 274,94 m discurre al este del Estadio de Gran Canaria. El acceso desde el mapa y la práctica miran hacia el norte. El eje del grafo se conserva para el cálculo de rutas.
+
+![Calzada y frente de viviendas desde el sur de Fondos del Segura](media/fondos.jpg)
+
+El [extractor](../geo/fondos.py) analiza tres recortes de 380 × 620 m en EPSG:4083, solicitados a 0,20 m por píxel. Las [peticiones y huellas](../geo/north.json) corresponden a PNOA de máxima actualidad y a las capas PNOA2018 y PNOA2021 del [servicio histórico del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Solo se distribuyen las medidas derivadas de esta consulta.
+
+* Se proyectan las imágenes sobre el eje del tramo. En cada edición histórica, 21 ventanas de 12 m entre las estaciones 20 y 260 m localizan por contraste la línea discontinua y las marcas laterales. El algoritmo busca en bandas próximas al trazado esperado. La diferencia máxima entre ediciones para el centro fue 0,10 m. Depende de la interpolación y de la restricción de búsqueda. No representa precisión topográfica.
+* La recta común se desplaza hacia la derecha del eje 0,7105 m al inicio y unos 1,21 m hacia la izquierda al final. Las medianas de las semicalzadas son 3,075 m al oeste y 3,425 m al este. El modelo usa 3,08 y 3,42 m. Hay una transición aproximada en los tramos contiguos.
+* Con filtros de longitud y separación quedan 81 trazos en 2018 y 79 en 2021, con una mediana de 3 m entre comienzos sucesivos. Se conservan los de 2021 y tres posiciones adicionales de 2018. La edición de máxima actualidad presenta sombra intensa. En solo nueve de las 82 posiciones la media RGB del punto central supera 60 sobre 255. Ese umbral no identifica pintura por sí solo. Quedan por comprobar el estado actual y los huecos sin marca visible.
+* Las [82 franjas centrales](../core/fondos.json) se comparten entre el material bajo cada neumático y la escena. El ancho de 15 cm de la pintura, la repetición lateral, los 2,08 y 2,06 m reservados para aparcar, los bordillos y el alumbrado son estimaciones. Hay 36 coches simulados junto a las aceras. Las plazas y los espacios de acceso no están certificados.
+
+Las fachadas se ajustan a las huellas de Catastro mediante los contornos [830855571](https://www.openstreetmap.org/way/830855571), [830855563](https://www.openstreetmap.org/way/830855563), [830855555](https://www.openstreetmap.org/way/830855555) y [830855551](https://www.openstreetmap.org/way/830855551) de OSM. Se han modelado galerías, persianas, toldos, portales y garajes. El trazado de los cierres, los árboles y la conexión peatonal [1046957678](https://www.openstreetmap.org/way/1046957678) proceden de cartografía. Los acabados, la distribución de los huecos, las alturas de los cerramientos, las pendientes de acceso y la iluminación son interpretaciones visuales.
+
+![Reflejos sobre la calzada mojada frente a los edificios de Fondos del Segura](media/fondos-mojado.jpg)
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -151,6 +168,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/ponds.py --fetch
 .venv/bin/python geo/patios.py
 .venv/bin/python geo/matias.py
+.venv/bin/python geo/fondos.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

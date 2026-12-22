@@ -79,11 +79,13 @@ export function treeWell(
   x: number,
   z: number,
   west: boolean,
+  cos = 0.98157,
+  sin = 0.1906,
 ) {
   const half = west ? 0.61 : 0.49;
   const pt = (u: number, v: number, h: number): V => {
-    const a = x + 0.98157 * u - 0.1906 * v,
-      d = z + 0.1906 * u + 0.98157 * v;
+    const a = x + cos * u - sin * v,
+      d = z + sin * u + cos * v;
     return [a, net.height(a, d) + h, d];
   };
   const rect = (

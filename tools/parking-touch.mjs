@@ -9,7 +9,12 @@ const browser = await chromium.launch({
 });
 const issues = [];
 const rain = process.argv.includes("--rain");
-const shot = rain ? ".cache/rain-" : ".cache/parking-";
+const change = process.argv.includes("--change");
+const shot = change
+  ? ".cache/change-"
+  : rain
+    ? ".cache/rain-"
+    : ".cache/parking-";
 try {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -30,10 +35,21 @@ try {
   await page.goto(process.argv[2] || "http://127.0.0.1:5173/");
   await page.waitForSelector("#go:enabled");
   await tap("academy");
-  await tap(rain ? "lesson:23" : "lesson:15");
-  await tap(rain ? "rainPractice" : "parkPractice");
+  await tap(change ? "lesson:14" : rain ? "lesson:23" : "lesson:15");
+  await tap(change ? "changePractice" : rain ? "rainPractice" : "parkPractice");
   await page.tap("#go");
-  if (rain) {
+  if (change) {
+    await control("leftTurn").tap();
+    assert.equal(
+      await control("leftTurn").getAttribute("aria-label"),
+      "Intermitente izquierdo",
+    );
+    await control("leftTurn").tap();
+    await page
+      .locator("#nav")
+      .filter({ hasText: /Arranca|Observa el espejo/ })
+      .waitFor();
+  } else if (rain) {
     await control("lights").tap();
     await control("wiper").tap();
     await page
@@ -72,7 +88,7 @@ try {
     );
   }
   await page.screenshot({ path: shot + "landscape.png" });
-  if (!rain) {
+  if (!rain && !change) {
     await control("hand").tap();
     await page.waitForFunction(
       () => Number(document.querySelector("#speed").innerText) > 0,

@@ -12,6 +12,22 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Cambio de carril en Fondos del Segura
+
+En la web, abre **Academia → 15. Cambio de carril**. Con **Ver demostración en 3D** puedes observar cómo el compacto deja pasar al turismo que se acerca por la izquierda. Pulsa **C** una vez al arrancar para ver el retrovisor y la comprobación lateral desde la cabina.
+
+![El turismo se acerca por el lado izquierdo, junto al estadio](media/cambio-espejo.jpg)
+
+Con **Preparar salida**, el ejercicio usa tu vehículo y el clima elegido. Pulsa **Iniciar conducción**. Hay un coche detenido más adelante en el carril derecho.
+
+1. Arranca y mantén unos 24 km/h. Un segundo coche se acerca por el carril izquierdo cuando avanzas 1,5 m. Si estás aprendiendo a usar el embrague, puedes preparar la salida con calma.
+2. Observa el espejo y deja pasar al turismo. Espera al aviso de espacio libre. El ejercicio pide un mínimo de 12 m entre los paragolpes. Si te acercas al turismo, añade la distancia que recortarías en dos segundos a esa velocidad relativa.
+3. Pulsa **Z** para indicar a la izquierda. En cabina, usa **1** para mirar al lado y **Alt izquierdo + 1** para mirar sobre el hombro. Comprueba el ángulo muerto antes de moverte. El intermitente debe llevar activo al menos 0,8 s al cruzar la primera esquina de la carrocería.
+4. Gira a la izquierda con suavidad, recupera la dirección y mantén el vehículo centrado y en movimiento durante un segundo. Cancela el intermitente con **Z**. En pantalla táctil usa el botón **↰**.
+5. Con **Esc → Finalizar y ver informe** revisa la velocidad, el margen al cruzar la línea y el tiempo que señalizaste. Puedes abrir el informe otra vez desde el historial.
+
+Estas distancias y tiempos son objetivos de entrenamiento. El sistema no sabe dónde miras. Un roce, una entrada demasiado temprana o una salida de la zona interrumpen la evaluación. Los dos turismos siguen un guion y sustituyen al tráfico habitual. Para practicar con otros vehículos, selecciona **Fondos del Segura** desde el mapa en conducción libre.
+
 ### Lluvia junto al Arena
 
 Abre **Academia → 24. Visibilidad reducida**. Puedes ver la demostración con el compacto automático al mediodía o pulsar **Preparar salida con lluvia** y después **Iniciar conducción**. Mantén seleccionados el punto de partida y la lluvia para activar el ejercicio. Conservarás tu coche y la hora. Dos ciclistas y un peatón sustituyen al tráfico aleatorio.

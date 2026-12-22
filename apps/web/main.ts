@@ -1,3 +1,4 @@
+import { changeSite } from "../../core/fondos.ts";
 import { arenaSite } from "../../core/matias.ts";
 import { busSite } from "../../core/bus-lesson.ts";
 import { brakingSite } from "../../core/braking.ts";
@@ -382,6 +383,19 @@ async function setLesson(i: number, local = false) {
         btn("brakingPractice", "Preparar salida") +
         btn("brakingDemo", "Ver demostración en 3D", "secondary") +
         btn("brakingLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
+  if (i === 14 && !local && changeSite(net)) {
+    return show(
+      "Cambio de carril",
+      "<p>Siete Palmas · Calle Fondos del Segura</p><p>Un coche está detenido en tu carril. Circula a unos 24 km/h y observa el espejo izquierdo. Deja que pase el turismo y espera a tener 12 m libres entre ambos coches. Deja más espacio si te acercas a él.</p>" +
+        "<p>Señaliza con " +
+        esc(s.keys.leftTurn.replace("Key", "")) +
+        " al menos 0,8 s antes de cruzar la línea. Comprueba el ángulo muerto y cambia suavemente. Centra el coche durante un segundo y cancela el intermitente con la misma tecla.</p>" +
+        "<p>Los dos coches sustituyen al tráfico aleatorio. Los umbrales son del ejercicio. La mirada queda a tu criterio y la práctica carece de calificación oficial.</p>" +
+        btn("changePractice", "Preparar salida") +
+        btn("changeDemo", "Ver demostración en 3D", "secondary") +
+        btn("changeLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
   if (i === 13 && !local && ringSite(net)) {
@@ -822,6 +836,23 @@ async function menu(key: string) {
       }
       choosingGoal = false;
       s.lesson = 7;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "changeLocal":
+      return setLesson(14, true);
+    case "changePractice":
+    case "changeDemo": {
+      const site = changeSite(net);
+      if (!site) return setLesson(14, true);
+      dlg.close();
+      if (k === "changeDemo") {
+        await start(-1, "changeDemo");
+        return setLesson(14);
+      }
+      choosingGoal = false;
+      s.lesson = 14;
       s.mode = 2;
       select(site.edge, site.t);
       break;
@@ -1303,6 +1334,25 @@ function summary(r: Report) {
               " mm"
             : "")
         : "") +
+      (r.change
+        ? "</p><p>Fondos del Segura · " +
+          (r.change.done
+            ? "Cambio de carril completado"
+            : r.change.error || "Objetivo pendiente") +
+          (r.change.gap === undefined
+            ? ""
+            : "</p><p>Al cruzar la línea · " +
+              num(r.change.speed ?? 0) +
+              " km/h · intermitente " +
+              num(r.change.lead ?? 0) +
+              " s · " +
+              (r.change.gap < 0
+                ? "turismo aún sin pasar"
+                : "separación " + num(r.change.gap) + " m")) +
+          "</p><p>Tiempo centrado " +
+          num(r.change.settled) +
+          " s"
+        : "") +
       (r.ring
         ? "</p><p>Glorieta · " +
           (r.ring.done
@@ -1415,6 +1465,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const shift = type === "changeDemo" ? changeSite(net) : undefined;
+  if (type === "changeDemo" && !shift) return;
   const ring = type === "ringDemo" ? ringSite(net) : undefined;
   if (type === "ringDemo" && !ring) return;
   const braking = type === "brakingDemo" ? brakingSite(net) : undefined;
@@ -1427,6 +1479,7 @@ async function start(event = -1, type = "") {
     !!arena ||
     !!transit ||
     !!braking ||
+    !!shift ||
     !!ring ||
     !!bay ||
     !!cross ||
@@ -1449,22 +1502,24 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: arena
-                ? 23
-                : transit
-                  ? 9
-                  : braking
-                    ? 7
-                    : ring
-                      ? 13
-                      : cross
-                        ? 9
-                        : bay
-                          ? 15
-                          : 17,
+              lesson: shift
+                ? 14
+                : arena
+                  ? 23
+                  : transit
+                    ? 9
+                    : braking
+                      ? 7
+                      : ring
+                        ? 13
+                        : cross
+                          ? 9
+                          : bay
+                            ? 15
+                            : 17,
               car: bay
                 ? s.car
-                : arena || transit || braking || cross || ring
+                : arena || transit || braking || cross || ring || shift
                   ? 0
                   : 1,
               assist: false,
@@ -1479,6 +1534,7 @@ async function start(event = -1, type = "") {
       arena ??
         (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
         (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
+        shift ??
         ring ??
         cross ??
         (bay

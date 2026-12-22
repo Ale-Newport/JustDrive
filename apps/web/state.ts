@@ -1,3 +1,4 @@
+import type { ChangeAttempt } from "../../core/change.ts";
 import type { Rider, RainAttempt } from "../../core/cycling.ts";
 import type { BusAttempt } from "../../core/bus-lesson.ts";
 import type { BrakingAttempt } from "../../core/braking.ts";
@@ -150,6 +151,7 @@ export type Report = {
   transit?: BusAttempt;
   braking?: BrakingAttempt;
   ring?: RingAttempt;
+  change?: ChangeAttempt;
   crossing?: CrossingAttempt;
   hill?: { grade: number; progress: number; rollback: number; done: boolean };
   time: number;

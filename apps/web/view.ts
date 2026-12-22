@@ -218,9 +218,15 @@ export class View {
         Math.cos(lat) * Math.sin(dec)) *
         55,
     );
-    sun.color.setHex(0xffedd3);
+    // Keep the horizon projection independent of the minimum shadow slope.
+    this.sky.material.uniforms.solar.value = sun.position
+      .clone()
+      .setY(sunY * 55);
+    sun.color.setHex(0xfff0de).lerp(new T.Color(0xff9d57), evening * 0.86);
     sun.intensity =
-      dayLight * (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
+      dayLight *
+      clamp((sunY + 0.026) * 12, 0, 1) *
+      (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
     sun.castShadow = true;
     sun.shadow.mapSize.setScalar(s.quality === 2 ? 3072 : 2048);
     this.sunRight.crossVectors(sun.up, sun.position).normalize();
@@ -665,7 +671,7 @@ export class View {
       }
       const i = visibleCars++;
       if (!this.actors[i]) {
-        const g = vehicleMesh(trafficModel(i), true, s.quality > 0);
+        const g = vehicleMesh(trafficModel(i), true, s.quality > 0, i + 1000);
         this.reflections?.apply(g);
         g.add(this.shade.clone());
         this.actors.push(g);
@@ -703,7 +709,7 @@ export class View {
         return;
       }
       if (!g) {
-        g = vehicleMesh(p.index, true);
+        g = vehicleMesh(p.index, true, false, Math.round(p.x * 11 + p.z * 23));
         this.reflections?.apply(g);
         g.add(this.shade.clone());
         this.parked.set(i, g);

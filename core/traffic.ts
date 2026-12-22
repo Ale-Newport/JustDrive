@@ -1,3 +1,10 @@
+import { passPose, planPass, type Pass } from "./passing.ts";
+import {
+  frame as streetFrame,
+  fondosWay,
+  changeSite,
+  length as streetLength,
+} from "./fondos.ts";
 import { CycleTraffic } from "./cycling.ts";
 import { zebra } from "./matias.ts";
 import { Service, type Coach, busBody } from "./transit.ts";
@@ -39,6 +46,7 @@ export type Participant =
     });
 type Agent = Participant & {
   lane?: Lane;
+  passing?: Pass;
   edge: number;
   next: number;
   indicator: number;
@@ -94,9 +102,11 @@ export class Traffic {
   random: () => number;
   net: Network;
   density: number;
+  private straight?: number;
   constructor(net: Network, density: number, seed: number) {
     this.net = net;
     this.service = new Service(net);
+    this.straight = changeSite(net)?.edge;
     this.density = density;
     this.random = rng(seed);
     const axis = hoyaAxis(net);
@@ -215,6 +225,11 @@ export class Traffic {
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
       let gap = options.length ? Infinity : d;
+      const straight = r[0] === fondosWay && i === this.straight;
+      if (straight) {
+        const stop = planPass(a, [player, ...this.agents], dt);
+        if (stop !== undefined) gap = Math.min(gap, stop);
+      }
       if (this.cycles.requested) gap = Math.min(gap, this.cycles.gap(a));
       if (this.crossing?.requested) {
         gap = Math.min(gap, this.crossing.gap(a));
@@ -356,7 +371,14 @@ export class Traffic {
           dz = b.z - a.z,
           along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
           across = dz * Math.cos(a.yaw) - dx * Math.sin(a.yaw);
-        if (along > 0 && Math.abs(across) < 1.86)
+        if (straight) {
+          // Project spacing onto the road even when a car is steering
+          // across the dividing stripe. The car still occupies its old lane.
+          const us = streetFrame(a),
+            them = streetFrame(b);
+          if (them.u > us.u && Math.abs(them.q - us.q) < 2.16)
+            gap = Math.min(gap, them.u - us.u - 2.4);
+        } else if (along > 0 && Math.abs(across) < 1.86)
           gap = Math.min(gap, along - 2.4);
         if (
           entering &&
@@ -401,6 +423,7 @@ export class Traffic {
         const overrun = (a.t - 1) * length;
         if (a.lane && ++a.lane.index === a.lane.edges.length)
           a.lane = undefined;
+        a.passing = undefined;
         a.edge = a.next;
         a.next = 0;
         a.t = Math.min(
@@ -410,9 +433,10 @@ export class Traffic {
         a.wait = 0;
         a.done = false;
       }
-      const next =
-        a.lane?.edges[a.lane.index].position(a.t) ??
-        approachLane(net, a.edge, a.t);
+      const next = a.passing
+        ? passPose(a.passing, a.t * streetLength)
+        : (a.lane?.edges[a.lane.index].position(a.t) ??
+          approachLane(net, a.edge, a.t));
       if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
         const d = local(next, albahaca).along;
         Object.assign(

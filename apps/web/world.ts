@@ -1,3 +1,6 @@
+import { fondosStreet, fondosFacade } from "./fondos.ts";
+import { section as fondosSection } from "../../core/fondos.ts";
+import { fondosParking } from "../../core/parking.ts";
 import {
   westBuilding,
   isWest,
@@ -183,6 +186,10 @@ export class Batch {
           `#include <color_fragment>
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
      float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
+     vec2 deltaFS=gcPosition.xz-vec2(45226.2,11744.6);
+     vec2 avenue=vec2(dot(deltaFS,vec2(.373898,-.92747)),dot(deltaFS,vec2(.92747,.373898)));
+     avenue.y+=.006997*avenue.x-.7105;
+     bool onFondos=avenue.x>0. && avenue.x<275. && abs(avenue.y)<13.;
      vec2 localXZ=gcPosition.xz-vec2(45831.3,11304.9);
      vec2 street=vec2(dot(localXZ,vec2(.98167,.19061)),dot(localXZ,vec2(-.19061,.98167)));
      if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
@@ -190,6 +197,19 @@ export class Batch {
        diffuseColor.rgb*=.72+.57*base;
        diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
        if(vColor.r<.05) diffuseColor.rgb+=vec3(.017,.026,.037)*(.6+.4*base);
+       if(onFondos){
+          float axle=avenue.y>0.?1.71:-1.54;
+          float rubber=1.-smoothstep(.085,.51,abs(abs(avenue.y-axle)-.762));
+          float edge=abs(avenue.y)-abs(axle)*2.;
+          float stain=gcNoise(avenue*vec2(.47,1.04));
+          diffuseColor.rgb*=1.05-rubber*(.107+.124*gcNoise(avenue*vec2(.147,3.8)));
+          diffuseColor.rgb*=1.-smoothstep(0.,2.05,edge)*(.17+.22*stain);
+          vec2 uv=avenue*vec2(.076,.29);
+          vec2 rect=abs(fract(uv)-.5);
+          float seam=max(rect.x,.82*rect.y);
+          float sealFS=step(.73,hash2(floor(uv)))*(1.-smoothstep(.32,.33+length(fwidth(uv)),seam));
+          diffuseColor.rgb*=1.-sealFS*(.054+.17*smoothstep(.306,.33,seam));
+       }
        vec2 district=gcPosition.xz-vec2(45929.7,10801.7);
        vec2 lane=vec2(dot(district,vec2(.99313,.117)),dot(district,vec2(.117,-.99313)));
        if(lane.y> -5. && lane.y<143. && abs(lane.x-.3)<6.13){
@@ -290,7 +310,7 @@ export class Batch {
        vec2 v=gcPosition.xz-vec2(45929.7,10801.7);
        vec2 walk=vec2(dot(v,vec2(.99313,.117)),dot(v,vec2(.117,-.99313)));
        bool onAlbahaca=walk.y> -6. && walk.y<144. && abs(walk.x)<12.;
-       vec2 paving=(onHoya ? street : onAlbahaca? walk : (sports.x>0. && sports.x<561. && abs(sports.y)<21.)?sports:gcPosition.xz)*2.5;
+       vec2 paving=(onFondos?avenue:onHoya ? street : onAlbahaca? walk : (sports.x>0. && sports.x<561. && abs(sports.y)<21.)?sports:gcPosition.xz)*2.5;
        vec2 grid=abs(fract(paving)-.5);
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
@@ -338,6 +358,18 @@ export class Batch {
         "#include <opaque_fragment>",
         `
         ${glazed ? windowLight : ""}
+        if(onFondos){
+          // Simulated staggered lamp pools. Use the same spacing and
+          // position as the luminaires. Fade out in strong daylight.
+          float eveningFS=0.;
+          #if NUM_HEMI_LIGHTS > 0
+            eveningFS=1.-smoothstep(.27,.82,hemisphereLights[0].skyColor.b);
+          #endif
+          vec2 lightE=vec2(mod(avenue.x+5.,26.)-13.,avenue.y-5.86);
+          vec2 lightW=vec2(mod(avenue.x-7.,26.)-13.,avenue.y+5.54);
+          float lampFS=exp(-dot(lightE,lightE)*.017)+exp(-dot(lightW,lightW)*.017);
+          outgoingLight+=diffuseColor.rgb*vec3(.39,.316,.232)*lampFS*eveningFS;
+        }
         if(distance(vColor.rgb,vec3(1.,.847,.462))<.014)outgoingLight+=vec3(.93,.75,.49);
         #include <opaque_fragment>`,
       );
@@ -453,6 +485,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       c: number,
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, wall);
+    if (fondosFacade(b, a, d, w, top, ground, f, near)) continue;
     if (niches) {
       panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
       panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
@@ -702,6 +735,7 @@ export class World {
     this.bay = hoyaBay(net);
     this.parked = [
       ...(this.bay?.parked ?? []),
+      ...fondosParking(net),
       ...lotOccupancy(net),
       ...kerbParking(net),
       ...schoolParking(net),
@@ -878,8 +912,10 @@ export class World {
           }
           const track = new Batch();
           trackFrontage(track, this.net, this.wet);
+          fondosStreet(track, model, this.net, this.wet, this.quality);
           this.bikePath = track.mesh(undefined, this.reflection);
-          this.bikePath.name = "Matías Vega Guerra · Carril bici";
+          this.bikePath.name =
+            "Matías Vega Guerra · Carril bici y Fondos del Segura";
           if (this.reflection) this.bikePath.layers.set(1);
           this.root.add(this.bikePath);
           courts(model, this.net, this.quality > 0);
@@ -1071,6 +1107,7 @@ export class World {
           Math.min(a.z, a.z + l * sin) > originZ + size)
       )
         continue;
+      if (fondosSection(r[0], a.z)) continue;
       const boulevard = falla(r, a.z);
       const platform = busBays(r, a.z),
         northExit = r[0] === 44886592 && Math.abs(a.z - 10662.5) < 0.2;

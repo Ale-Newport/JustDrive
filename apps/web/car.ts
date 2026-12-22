@@ -70,7 +70,12 @@ export function studio() {
   tex.needsUpdate = true;
   return tex;
 }
-export function vehicleMesh(index: number, lite = false, rolling = false) {
+export function vehicleMesh(
+  index: number,
+  lite = false,
+  rolling = false,
+  serial = index,
+) {
   const s = cars[index],
     g = new T.Group();
   const mat = (color: string, metalness = 0.1, roughness = 0.38) =>
@@ -79,8 +84,23 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
   const axleZ = (rear: boolean) => (s.base * (rear ? 0.5 : -0.5)) / scale.z;
   const radius = s.wheel,
     hubHeight = (radius - 0.017) / scale.y;
+  const enamel = [
+    "#c5c6c8",
+    "#323d4a",
+    "#f2f3ed",
+    "#677d86",
+    "#672e32",
+    "#91979b",
+    "#164457",
+    "#a09488",
+  ];
+  const variant = Math.abs(31 * serial + 73 * index);
   const paint = lite
-      ? mat(s.color, 0.48, 0.225)
+      ? mat(
+          variant % 5 < 3 ? enamel[(variant >> 2) % enamel.length] : s.color,
+          0.48,
+          0.225,
+        )
       : new T.MeshPhysicalMaterial({
           color: s.color,
           metalness: 0.48,
@@ -341,7 +361,7 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
   add(black, 0, 0.77, 2.112, 1.48, 0.118, 0.053, 0.025);
   add(white, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
   add(white, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
-  if (!lite) {
+  if (typeof document !== "undefined") {
     const canvas = document.createElement("canvas");
     canvas.width = 448;
     canvas.height = 112;
@@ -355,7 +375,14 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
     c.fillText("E", 11, 92);
     c.fillStyle = "#171716";
     c.font = "bold 86px monospace";
-    c.fillText("JD 0" + String(index + 1).padStart(2, "0"), 61, 88);
+    c.fillText(
+      lite
+        ? String((variant * 73 + 1750) % 10000).padStart(4, "0") + " JD"
+        : "JD 0" + String(index + 1).padStart(2, "0"),
+      54,
+      88,
+      385,
+    );
     const tex = new T.CanvasTexture(canvas);
     tex.colorSpace = T.SRGBColorSpace;
     const plate = new T.Mesh(
@@ -364,6 +391,12 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
     );
     plate.position.set(0, 0.481, 2.142);
     g.add(plate);
+    const frontPlate = plate.clone();
+    frontPlate.rotation.y = Math.PI;
+    frontPlate.position.set(0, 0.437, -2.181);
+    g.add(frontPlate);
+  }
+  {
     add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031, 0.009);
     add(black, 0, 0.883, 2.052, 1.36, 0.017, 0.024);
     // Trace the heated rear window and its seals on the same ruled
@@ -395,8 +428,8 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
     };
     trim(0.877, 0.093, 0.82, 0.014, black);
     trim(0.043, 0.031, 0.8, 0.013, black);
-    for (let i = 0; i < 9; i++)
-      trim(0.16 + 0.075 * i, 0.0027, 0.67, 0.006, black);
+    for (let i = 0; i < (lite ? 5 : 9); i++)
+      trim(0.16 + (lite ? 0.134 : 0.075) * i, 0.0027, 0.67, 0.006, black);
     if (!saloon) {
       const arm = hatch(0.05, 0.817, 0.029);
       add(black, arm[0], arm[1], arm[2], 0.54, 0.014, 0.026).rotation.y =
@@ -411,52 +444,58 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
         hatch(0.29, 0.877, 0.036),
       );
     }
-    for (const d of [-1, 1]) {
-      const amber = mat("#542313");
-      amber.name = d === -1 ? "left" : "right";
-      amber.emissive.setHex(0xff8104);
-      amber.emissiveIntensity = 0;
-      add(
-        amber,
-        d * 0.705,
-        0.79,
-        2.163,
-        0.169,
-        0.034,
-        0.015,
-        0.006,
-      ).rotation.y = d * 0.176;
-      add(
-        amber,
-        d * 0.82,
-        0.64,
-        -2.108,
-        0.088,
-        0.035,
-        0.026,
-        0.008,
-      ).rotation.y = -d * 0.31;
-      add(red, d * 0.595, 0.826, 2.16, 0.41, 0.026, 0.017, 0.006).rotation.y =
-        d * 0.176;
-      add(red, d * 0.633, 0.299, 2.124, 0.16, 0.029, 0.017, 0.007);
-      add(black, d * 0.601, 0.194, 2.12, 0.238, 0.082, 0.084, 0.025);
-      add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024, 0.016);
-      add(black, d * 0.601, 0.194, 2.178, 0.18, 0.04, 0.019, 0.01);
-    }
+    if (!lite)
+      for (const d of [-1, 1]) {
+        const amber = mat("#542313");
+        amber.name = d === -1 ? "left" : "right";
+        amber.emissive.setHex(0xff8104);
+        amber.emissiveIntensity = 0;
+        add(
+          amber,
+          d * 0.705,
+          0.79,
+          2.163,
+          0.169,
+          0.034,
+          0.015,
+          0.006,
+        ).rotation.y = d * 0.176;
+        add(
+          amber,
+          d * 0.82,
+          0.64,
+          -2.108,
+          0.088,
+          0.035,
+          0.026,
+          0.008,
+        ).rotation.y = -d * 0.31;
+        add(red, d * 0.595, 0.826, 2.16, 0.41, 0.026, 0.017, 0.006).rotation.y =
+          d * 0.176;
+        add(red, d * 0.633, 0.299, 2.124, 0.16, 0.029, 0.017, 0.007);
+        add(black, d * 0.601, 0.194, 2.12, 0.238, 0.082, 0.084, 0.025);
+        add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024, 0.016);
+        add(black, d * 0.601, 0.194, 2.178, 0.18, 0.04, 0.019, 0.01);
+      }
     add(black, 0, 0.337, 2.128, 1.35, 0.028, 0.012);
     add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021, 0.01).rotation.z =
       Math.PI / 4;
-    add(red, 0, 1.39, end + 0.13, 0.53, 0.031, 0.047);
-    add(black, 0, 0.441, -2.179, 0.3, 0.042, 0.009);
+    add(
+      red,
+      0,
+      saloon ? 1.037 : 1.39,
+      saloon ? rear - 0.047 : end + 0.13,
+      0.53,
+      0.031,
+      0.047,
+    );
+
     add(rim, 0, 0.628, -2.151, 0.084, 0.08, 0.019, 0.008).rotation.z =
       Math.PI / 4;
     for (let k = 0; k < 4; k++)
       add(rim, 0, 0.278 + k * 0.047, -2.163, 1.01, 0.006, 0.003);
   }
   if (lite) {
-    add(red, 0, 1.39, end + 0.13, 0.53, 0.031, 0.047);
-    add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021).rotation.z = Math.PI / 4;
-    add(black, 0, 0.337, 2.128, 1.35, 0.028, 0.012);
     add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031);
     for (const d of [-1, 1]) {
       const amber = mat("#542313");
@@ -472,22 +511,6 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
       add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024);
     }
     red.emissiveIntensity = white.emissiveIntensity = 0.08;
-    // Keep traffic plates readable at road distance without one canvas
-    // texture per parked vehicle. All marks are fictional.
-    for (const dir of [-1, 1]) {
-      const z = dir > 0 ? 2.141 : -2.179;
-      add(black, 0, 0.46 + dir * 0.021, z, 0.336, 0.043, 0.005);
-      for (let j = 0; j < 7; j++)
-        add(
-          white,
-          -0.142 + 0.047 * j,
-          0.46 + dir * 0.021,
-          z + dir * 0.005,
-          0.011,
-          0.046,
-          0.006,
-        );
-    }
   }
   for (const d of [-1, 1]) {
     const bar = (
@@ -510,7 +533,27 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
     bar(black, 0.704, 0.638, -2.061, 0.451, 0.15, 0.077, 0, -0.31, 0, 0.034);
     bar(white, 0.7, 0.664, -2.104, 0.391, 0.052, 0.033, 0, -0.31, 0.061);
     bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, -0.24, 0, 0.03);
-    bar(red, 0.59, 0.795, 2.113, 0.49, 0.105, 0.073, 0, 0.176, 0.024);
+    const lens = saloon ? 0.424 : wagon ? 0.336 : 0.48;
+    bar(
+      black,
+      0.594,
+      0.798,
+      2.104,
+      lens + 0.035,
+      0.138,
+      0.074,
+      0,
+      0.176,
+      0.024,
+    );
+    bar(red, 0.59, 0.795, 2.113, lens, 0.105, 0.073, 0, 0.176, 0.024);
+    for (const dy of [0.818, 0.835])
+      bar(red, 0.59, dy, 2.151, lens - 0.034, 0.009, 0.015, 0, 0.176, 0.024, 0);
+    bar(rim, 0.637, 0.362, 2.124, 0.35, 0.012, 0.014, 0, 0.13, 0, 0);
+    if (wagon)
+      bar(red, 0.784, 0.902, 2.057, 0.074, 0.178, 0.043, 0, 0.34, -0.23, 0);
+    if (saloon)
+      bar(paint, 0.372, 0.979, 2.01, 0.736, 0.045, 0.112, 0, 0.061, -0.026, 0);
     bar(reversing, 0.443, 0.782, 2.181, 0.148, 0.038, 0.017, 0, 0.176);
     bar(red, 0.836, 0.798, 1.897, 0.067, 0.095, 0.367, 0, -0.276);
     bar(black, 0.929, 0.987, -0.774, 0.266, 0.052, 0.076);
@@ -568,10 +611,40 @@ export function vehicleMesh(index: number, lite = false, rolling = false) {
         mesh.position.y = -d * y;
         wheel.add(mesh);
       };
-      disk(0.341, 0.236, rubber, 0);
+      disk(0.341, 0.207, rubber, 0);
+      // Rounded sidewall rolls into the tread. Keep the outside diameter
+      // identical to the wheel used by the tyre and contact solvers.
+      for (const sign of [-1, 1]) {
+        const wall = new T.Mesh(
+          new T.TorusGeometry(0.317, 0.024, 6, lite ? 24 : 48),
+          rubber,
+        );
+        wall.rotation.x = Math.PI / 2;
+        wall.position.y = 0.098 * sign;
+        wheel.add(wall);
+      }
+      disk(0.307, 0.237, rubber, 0);
       disk(0.253, 0.243, rim, 0);
       disk(0.219, 0.249, black, 0);
       disk(0.071, 0.262, rim, 0);
+      disk(0.041, 0.276, black, 0);
+      disk(0.028, 0.28, rim, 0);
+      if (!lite) {
+        disk(0.185, 0.252, mat("#63656a", 0.64, 0.52), 0);
+        for (let j = 0; j < 5; j++) {
+          const a = (j / 5) * Math.PI * 2;
+          const nut = new T.Mesh(
+            new T.CylinderGeometry(0.008, 0.008, 0.01, 6),
+            black,
+          );
+          nut.position.set(
+            Math.sin(a) * 0.053,
+            -d * 0.134,
+            Math.cos(a) * 0.053,
+          );
+          wheel.add(nut);
+        }
+      }
       const spokes = [7, 7, 5, 5, 9, 6, 6, 10, 5, 8, 6, 7][index];
       for (let j = 0; j < spokes; j++) {
         const spoke = new T.Group();

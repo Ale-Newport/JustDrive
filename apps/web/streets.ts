@@ -1,3 +1,4 @@
+import { frame as fondosFrame, cx as fx, cz as fz } from "../../core/fondos.ts";
 import { coordinates as matiasFrame } from "../../core/matias.ts";
 import matiasPlan from "../../core/matias.json";
 import type { Trunk } from "../../core/contact.ts";
@@ -286,6 +287,9 @@ export function streets(
         }
         continue;
       }
+      const local = fondosFrame({ x, z });
+      const fondos = local.u > -54 && local.u < 325 && Math.abs(local.q) < 8.7;
+      if (fondos && quality > 0) treeWell(b, net, x, z, false, fx, fz);
       const lakeside = station > -362 && station < -15 && k < -12 && k > -80;
       const park = hoya && k < 0;
       const mature = park || lakeside;
@@ -298,20 +302,26 @@ export function streets(
         quality > 0
       )
         treeWell(b, net, x, z, park);
-      const radius = lakeside
-        ? 3.36 + rand() * 2.38
-        : park
-          ? 4.12 + rand() * 1.13
-          : hoya
-            ? 3.29 + rand() * 0.86
-            : 1.55 + rand() * 2.2;
-      const h = radius * 0.83 + (hoya || lakeside ? 4.05 : 2.6) + rand() * 1.5;
+      const radius = fondos
+        ? 2.16 + rand() * 1.08
+        : lakeside
+          ? 3.36 + rand() * 2.38
+          : park
+            ? 4.12 + rand() * 1.13
+            : hoya
+              ? 3.29 + rand() * 0.86
+              : 1.55 + rand() * 2.2;
+      const h =
+        radius * 0.83 +
+        (hoya || lakeside || fondos ? 4.05 : 2.6) +
+        rand() * 1.5;
       const base: V = [x, y - 0.65, z],
         fork: V = [x + 0.14, y + h * 0.47, z - 0.1];
       const w = mature
         ? 0.24 + rand() * 0.07
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       if (
+        fondos ||
         (hoya && station > 0 && station < 208) ||
         patios.lugo.trees.some((row) => row[0] === id)
       )
@@ -330,8 +340,9 @@ export function streets(
           j % 2 ? 0x685945 : 0x594637,
         );
       }
-      const full = quality === 2 && (hoya || lakeside);
-      const count = quality === 0 ? 5 : full ? 24 : hoya || lakeside ? 16 : 9;
+      const full = quality === 2 && (hoya || lakeside || fondos);
+      const count =
+        quality === 0 ? 5 : full ? 24 : hoya || lakeside || fondos ? 16 : 9;
       const tint = new T.Color()
         .setHSL(
           (hoya ? 0.214 : 0.19) + rand() * 0.08,
@@ -349,7 +360,7 @@ export function streets(
           z + Math.sin(a) * spread,
         ];
         if (j >= 3 && j < (hoya ? 10 : 7)) {
-          if (hoya || lakeside) {
+          if (hoya || lakeside || fondos) {
             const mid: V = [
               (top[0] + fork[0]) / 2,
               y + h * 0.68,

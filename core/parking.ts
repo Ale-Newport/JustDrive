@@ -1,3 +1,10 @@
+import {
+  origin as fondosOrigin,
+  bays,
+  centre,
+  changeSite,
+  station,
+} from "./fondos.ts";
 import { matias, curb as eastCurb, westCurb, kerbHeight } from "./matias.ts";
 import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
@@ -358,4 +365,48 @@ export function bumperAt(c: Vehicle, d: number) {
       : offset(axle, Math.sin(theta) / k, (1 - Math.cos(theta)) / k);
   at.yaw += theta;
   return offset(at, (s.base - s.length) / 2, 0);
+}
+
+export function fondosCurb(c: Vehicle) {
+  return straightCurb(
+    c,
+    fondosOrigin,
+    (u, side) => side * (centre(u) + (side > 0 ? bays.hi : bays.lo)),
+    5,
+    269,
+  );
+}
+// Simulated occupancy. Reserve the mapped gates and leave a buffer by each
+// tree. Use the same positions for occlusion, mirrors, sensors and contacts.
+export function fondosParking(net: Network) {
+  if (!changeSite(net)) return [];
+  const trees: Point[] = [];
+  for (let x = 282; x <= 283; x++)
+    for (let z = 71; z <= 73; z++)
+      for (const [kind, , a, b] of net.palmas?.layers[x * 512 + z] ?? [])
+        if (kind === "tree" || kind === "palm")
+          trees.push({ x: a / 10, z: b / 10 });
+  const random = rng(158857613),
+    row: Parked[] = [];
+  for (const side of [-1, 1]) {
+    const q = side > 0 ? bays.hi - 1.02 : bays.lo + 1.04;
+    for (let u = 10 + (side > 0 ? 4 : 0); u < 266; u += 6.2) {
+      if (random() < 0.33 || [80, 161, 246].some((k) => Math.abs(k - u) < 8))
+        continue;
+      const index = [0, 1, 2, 4, 5, 8, 10][Math.floor(random() * 7)];
+      const p = station(u, q + (random() - 0.5) * 0.11);
+      if (
+        trees.some((t) => {
+          const { along, right } = local(t, p);
+          return (
+            Math.abs(along) < cars[index].length * 0.5 + 0.52 &&
+            Math.abs(right) < cars[index].width * 0.5 + 0.56
+          );
+        })
+      )
+        continue;
+      row.push({ ...p, index });
+    }
+  }
+  return row;
 }
