@@ -200,6 +200,14 @@ export async function drive(
   const initialDistance = c.dist;
   const spec = cars[c.index],
     view = new View(net, s, c);
+  const entry = document.createElement("section");
+  entry.id = "entry";
+  entry.setAttribute("role", "status");
+  entry.innerHTML =
+    "<div><span></span><strong></strong><div><i></i></div><small>Preparando el entorno…</small></div>";
+  entry.querySelector("span")!.textContent = spec.name;
+  entry.querySelector("strong")!.textContent = nameOf(net.way(start.edge));
+  sim.append(entry);
   if (incident) {
     view.mode = type === "inside" ? 1 : 0;
     $("cycle").textContent = "C · " + cameras[view.mode];
@@ -592,6 +600,7 @@ export async function drive(
     } else engine.ctx?.resume();
   }
   function cycle() {
+    if (entry.isConnected) return;
     view.mode = (view.mode + 1) % cameras.length;
     view.look = view.tilt = 0;
     $("cycle").textContent = "C · " + cameras[view.mode];
@@ -665,7 +674,7 @@ export async function drive(
   window.addEventListener(
     "keydown",
     (e) => {
-      if (e.repeat) return;
+      if (e.repeat || entry.isConnected) return;
       if (e.code === "Escape") {
         pause();
         return;
@@ -682,7 +691,7 @@ export async function drive(
     "blur",
     () => {
       keys.clear();
-      if (!paused && !aux && !review) pause();
+      if (!entry.isConnected && !paused && !aux && !review) pause();
     },
     opt,
   );
@@ -1266,6 +1275,12 @@ export async function drive(
     if (done) return;
     frame = requestAnimationFrame(render);
     if (paused) return;
+    if (entry.isConnected) {
+      // The physics clock starts with the first usable frame.
+      last = lastFps = now;
+      lastFrame = now - 80;
+      entry.remove();
+    }
     const dt = Math.min(0.18, (now - last) / 1000);
     last = now;
     let actors: Participant[] = traffic.participants;
@@ -1499,7 +1514,16 @@ export async function drive(
     lastFrame = now;
   }
   try {
-    last = lastFps = performance.now();
+    view.edge = edge;
+    await view.prepareCameras(
+      c,
+      review && incident ? incident.frames[0].actors : traffic.participants,
+      lights,
+      (label, fraction) => {
+        entry.querySelector("small")!.textContent = label;
+        entry.querySelector("i")!.style.transform = "scaleX(" + fraction + ")";
+      },
+    );
     frame = requestAnimationFrame(render);
     await ended;
     report.time = t;

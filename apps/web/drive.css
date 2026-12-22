@@ -17,6 +17,47 @@
   height: 100%;
   display: block;
 }
+#sim:has(#entry) > :not(#entry) {
+  visibility: hidden;
+}
+#entry {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #203448, #0b1421 82%);
+}
+#entry > div {
+  width: min(440px, 85vw);
+  display: grid;
+  gap: 12px;
+}
+#entry span {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffcb39;
+}
+#entry strong {
+  line-height: 1.2;
+  font-size: clamp(1.3rem, 5vw, 2rem);
+}
+#entry div div {
+  margin-top: 16px;
+  height: 4px;
+  background: #ffffff24;
+}
+#entry i {
+  display: block;
+  height: 100%;
+  background: #ffcb39;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+#entry small {
+  color: #c0c9d2;
+}
 #top,
 #meter,
 #mini,

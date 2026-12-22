@@ -15,7 +15,7 @@ const app = await electron.launch({
       : []),
   ],
 });
-try {
+async function test() {
   const page = await app.firstWindow();
   const issues = [];
   page.on("pageerror", (e) => issues.push(e.message));
@@ -54,6 +54,11 @@ try {
     await page.keyboard.press("Escape");
   }
   const sunset = process.argv.includes("--sunset");
+  if (process.argv.includes("--fixed")) {
+    await page.locator('[data-go="time"]:visible').first().click();
+    await page.locator('[data-key="solarRate"]').selectOption("0");
+    await page.getByRole("button", { name: "Aplicar", exact: true }).click();
+  }
   if (process.argv.includes("--basic")) {
     await page.locator('[data-go="settings"]:visible').first().click();
     await page.locator('[data-key="quality"]').selectOption("0");
@@ -151,8 +156,100 @@ try {
     await select("wind");
     await select("windSet:3");
   }
+  const cameras = process.argv.includes("--cameras");
+  if (cameras)
+    await page.evaluate(() => {
+      const gl = WebGL2RenderingContext.prototype;
+      window.links = 0;
+      const link = gl.linkProgram;
+      gl.linkProgram = function (...args) {
+        window.links++;
+        return link.apply(this, args);
+      };
+      document.querySelector("#go").addEventListener(
+        "click",
+        () => {
+          window.began = performance.now();
+        },
+        { capture: true, once: true },
+      );
+    });
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
+  if (cameras) {
+    const moving = process.argv.includes("--moving");
+    if (moving) {
+      await page.keyboard.down("w");
+      await page.waitForFunction(
+        () => Number(document.querySelector("#speed").textContent) >= 28,
+      );
+      await page.keyboard.up("w");
+    } else await page.keyboard.down("s");
+    if (sunset) await page.keyboard.press("l");
+    if (rain) await page.keyboard.press("v");
+    const readings = await page.evaluate(async (moving) => {
+      const next = () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => resolve(performance.now())),
+        );
+      const started = moving ? null : (await next()) - window.began;
+      const startView = document.querySelector("#cycle").textContent;
+      const entry = document.querySelector("#entry") !== null;
+      const initialFrames = [];
+      let previous = await next();
+      for (let i = 0; i < 60; i++) {
+        const now = await next();
+        initialFrames.push(now - previous);
+        previous = now;
+      }
+      const initialPrograms = window.links;
+      const button = document.querySelector("#cycle");
+      const views = [];
+      const speeds = [];
+      const speed = document.querySelector("#speed");
+      let prev = await next();
+      for (let j = 0; j < 16; j++) {
+        const before = window.links;
+        const dt = [];
+        button.click();
+        for (let i = 0; i < 30; i++) {
+          const now = await next();
+          if (moving) speeds.push(Number(speed.textContent));
+          dt.push(now - prev);
+          prev = now;
+        }
+        views.push({
+          name: button.textContent,
+          links: window.links - before,
+          first: Math.round(dt[0]),
+          max: Math.round(Math.max(...dt)),
+          over50: dt.filter((x) => x > 50).length,
+        });
+      }
+      return {
+        started,
+        startView,
+        entry,
+        initialMax: Math.max(...initialFrames),
+        initialPrograms,
+        ...(moving && {
+          slowest: Math.min(...speeds),
+          fastest: Math.max(...speeds),
+          street: document.querySelector("#streetNow").textContent,
+        }),
+        views,
+      };
+    }, moving);
+    console.log(JSON.stringify(readings));
+    if (moving) assert.ok(readings.slowest > 0);
+    assert.equal(readings.entry, false);
+    assert.match(readings.startView, /Exterior/);
+    assert.match(readings.views[0].name, /Conductor/);
+    assert.equal(readings.views.at(-1).name, readings.startView);
+    assert.equal(new Set(readings.views.map((v) => v.name)).size, 8);
+    assert.deepEqual(issues, []);
+    return;
+  }
   if (mall) assert.match(await page.locator("#modeNow").innerText(), /km\/h/);
   if (avenue)
     assert.match(
@@ -294,6 +391,9 @@ try {
   console.log(await page.locator("#telemetry").innerText());
   await page.screenshot({ path: ".cache/desktop.png" });
   assert.deepEqual(issues, []);
+}
+try {
+  await test();
 } finally {
   await app.close();
 }

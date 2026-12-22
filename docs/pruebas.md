@@ -38,9 +38,42 @@ Se repitió el recorrido en un M2 Max a 1920 × 1080 en calidad alta, tráfico a
 | Exterior | 17:22 a 17:54 | 2.973 | 92,9 | 16,8 ms | 33,4 ms |
 | Conductor | 17:54 a 18:25 | 2.685 | 83,9 | 17,0 ms | 899,2 ms |
 
-Quedó una pausa superior a 50 ms coincidiendo con el primer cambio a cabina. Hay que separar el coste de sus materiales, los espejos y los reflejos. El ajuste conserva más recursos durante el día. Faltan mediciones de memoria, equipos modestos, una sesión prolongada y tráfico en movimiento.
+En la primera revisión del ciclo solar quedó una pausa superior a 50 ms coincidiendo con el primer cambio a cabina. Se investigó en la prueba de cámaras que sigue.
 
 ![Última luz en Hoya con la calzada mojada y el reloj a 60×](media/ocaso-hoya.jpg)
+
+### Preparación de la cabina y de los reflejos
+
+Se encontró una pausa al cambiar desde la vista exterior a la del conductor. Ahora, antes de arrancar el reloj de simulación, [se dibuja la escena](../apps/web/view.ts) desde ambos sentidos, la cabina y sus retrovisores. En los manuales se prepara también la palanca. En calidad media y alta se incluye la vista del acompañante y se completa el cubo de reflejos a tiempo para la primera imagen jugable. La pantalla de carga muestra el nombre de la calle y la fase de preparación. El indicador representa fases, sin cálculo de tiempo restante.
+
+Los focos de cruce y la luz que ilumina la calzada al frenar o dar marcha atrás conservan su lugar en la escena también a mediodía con el reloj parado. Al apagarlos se anula la intensidad. Así se evitan cambios del programa de iluminación para todos los materiales de la escena. El coste incluye tener los proyectores asignados aunque se circule sin las luces.
+
+Se probó el cambio con el [ensayo de cámaras](../tools/desktop-test.mjs) en Electron local en un M2 Max. En la tabla se usaron perfiles temporales, una ventana de 1.920 × 1.080 y el freno pulsado. Tras 60 cuadros de estabilización se recorren dos vueltas de ocho cámaras. Se miden 30 intervalos por cambio incluido el primero con el reloj de alto rendimiento en el navegador. La medida incluye el trabajo de JavaScript y la espera hasta el siguiente cuadro. No mide la presentación física del monitor. Las llamadas a linkProgram de WebGL cuentan solicitudes de enlace durante los cambios, sin indicar cuánto tardó cada una.
+
+| Escena | Revisión | Acceso al juego desde el clic | Enlaces en la primera vista de conductor | Primer intervalo al entrar en cabina | Máximo de los 480 intervalos | Intervalos de más de 50 ms |
+|---|---|---:|---:|---:|---:|---:|
+| Hoya, alta, ocaso y lluvia | f4094d7 | 2,89 s | 5 | 94 ms | 608 ms | 3 |
+| Hoya, alta, ocaso y lluvia | Con preparación | 3,04 s | 0 | 21 ms | 43 ms | 0 |
+| Hoya, alta, despejado | f4094d7 | 2,46 s | 4 | 62 ms | 256 ms | 2 |
+| Hoya, alta, despejado | Con preparación | 3,08 s | 0 | 17 ms | 42 ms | 0 |
+| Hoya, baja, despejado | f4094d7 | 4,70 s | 18 | 3.051 ms | 3.051 ms | 3 |
+| Hoya, baja, despejado | Con preparación | 1,95 s | 0 | 12 ms | 17 ms | 0 |
+| Siete Palmas, Hoya de la Gallina, alta, hora fija | Con preparación | 2,44 s | 0 | 11 ms | 20 ms | 0 |
+
+Las tres mediciones de referencia se hicieron con la aplicación de f4094d7 y el mismo procedimiento de cámaras. El acceso se mide hasta el primer cuadro de prueba una vez visibles la calle y los mandos. El tiempo de inicio en calidad alta aumentó en ambos ensayos de Hoya. Son muestras individuales y no se controló la caché del controlador gráfico. Todavía hubo un enlace durante los cambios en lluvia y dos en cada prueba con seco en Hoya. En Siete Palmas ninguno. La inspección no permite separar con precisión el coste de los materiales, las texturas y el resto de la escena.
+
+También se repitió la prueba de 32 s por vista con lluvia al ocaso, reloj a 60×, tráfico alto y viento del oeste. El coche llegó a 28 km/h al soltar el acelerador antes de detenerse. Las dos ventanas de medida se tomaron una vez parado. No se repitió la pausa de 899 ms de la primera versión. Falta repetir con el coche en movimiento durante toda la medición, en sesiones largas y en equipos más modestos.
+
+| Cámara tras la preparación | Hora canaria | Cuadros | FPS medios | P95 del intervalo | Máximo |
+|---|---|---:|---:|---:|---:|
+| Exterior | 17:22 a 17:54 | 2.792 | 87,2 | 17,2 ms | 25,6 ms |
+| Conductor | 17:55 a 18:27 | 2.768 | 86,5 | 17,6 ms | 26,7 ms |
+
+![Vista del conductor a las 18:27 en la prueba de Hoya del Enamorado](media/cabina-ocaso-hoya.jpg)
+
+Se repitieron 16 cambios en movimiento en Hoya, con calidad alta, tráfico alto, ocaso acelerado, viento y lluvia. Se soltó el acelerador al alcanzar al menos 28 km/h. Durante los 480 intervalos la velocidad indicada osciló entre 11 y 31 km/h. El máximo fue de 31 ms al entrar por primera vez en cabina. En los cambios no hubo enlaces de programas. El ensayo cubre solo la salida, sin recorrer el barrio entero.
+
+Durante la carga de la práctica manual se simuló la tecla de cambio de vista. En [Chrome](../tools/clutch.mjs) se observaron las fases de cabina, retrovisores, pedales y palanca. La práctica comenzó en vista exterior a 0 km/h, tiempo 00:00 y 0,00 km. Pasaron la salida manual, la recuperación del informe y la repetición con error de acelerador. En [Edge 159, Firefox 162 y WebKit 27.2](../tools/browsers.mjs) se arrancó en Hoya, se alcanzaron 28, 28 y 27 km/h respectivamente y se generó el informe. Estas pruebas usaron el servidor local de desarrollo.
 
 ### Dos medianas en la glorieta comercial
 
@@ -63,12 +96,18 @@ node --import tsx tools/farinos-traffic.mjs 144
 node --import tsx tools/farinos-drain.mjs 144
 node tools/municipalities.mjs
 node --import tsx tools/clutch.mjs
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/
 node tools/twilight.mjs
 node tools/twilight.mjs http://127.0.0.1:5173/ --rain
 node tools/structures.mjs http://127.0.0.1:5173/ --farinos --wind --hour=17
 node tools/structures.mjs http://127.0.0.1:5173/ --farinos --wind --hour=22 --rain
 node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --sunset
 node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --clutch
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --sunset --cameras
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --sunset --cameras --moving
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --cameras
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --basic --cameras
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --fixed --farinos --high --cameras
 ```
 
 ## Glorieta comercial, ciclo de luz y viento urbano

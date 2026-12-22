@@ -112,7 +112,11 @@ test("Distribución asimétrica, largas y antiniebla solidarias con la carrocer�
     const dir = a.target.position.clone().sub(a.position);
     assert.ok(Math.abs(dir.dot(a.shadow.camera.up)) < 1e-9);
     assert.ok(a.castShadow && a.visible && b.visible);
-    pair.place(model, origin, s.width, s.height, s.length, undefined, true);
+    const projected = a.map;
+    pair.place(model, origin, s.width, s.height, s.length, undefined);
+    assert.ok(
+      a.visible && b.visible && a.map === projected && b.map === projected,
+    );
     assert.equal(a.intensity + b.intensity, 0);
   }
   pair.dispose();

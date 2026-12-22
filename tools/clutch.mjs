@@ -56,8 +56,42 @@ try {
   await page.keyboard.press("c");
   await prompt(success);
   await click("clutchPractice");
+  await page.evaluate(() => {
+    // Sample the very first HUD update even when the host is slow.
+    const sim = document.querySelector("#sim");
+    const steps = new Set();
+    const observer = new MutationObserver(() => {
+      const label = sim.querySelector("#entry small")?.textContent;
+      if (label) {
+        if (steps.has(label)) return;
+        steps.add(label);
+        if (label === "Pedales y cambio") {
+          window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyC" }));
+          window.dispatchEvent(new KeyboardEvent("keyup", { code: "KeyC" }));
+        }
+      } else if (sim.querySelector("#streetNow")?.textContent) {
+        window.firstFrame = {
+          steps: [...steps],
+          speed: sim.querySelector("#speed").textContent,
+          time: sim.querySelector("#modeNow").textContent,
+          view: sim.querySelector("#cycle").textContent,
+        };
+        observer.disconnect();
+      }
+    });
+    observer.observe(sim, { subtree: true, childList: true });
+  });
   await page.click("#go");
   await prompt("Pisa el embrague");
+  const first = await page.evaluate(() => window.firstFrame);
+  console.log(first);
+  assert.ok(
+    first.steps.includes("Cabina y retrovisores") &&
+      first.steps.includes("Pedales y cambio"),
+  );
+  assert.equal(first.speed, "0");
+  assert.match(first.time, /00:00 · 0\.00 km/);
+  assert.match(first.view, /Exterior/);
   await page.keyboard.press("c");
   await page.keyboard.down("Digit2");
   await page.waitForTimeout(1000);

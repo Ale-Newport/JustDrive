@@ -78,13 +78,11 @@ export class Headlights {
     height: number,
     length: number,
     mode: Beam | undefined,
-    night = false,
   ) {
     for (const [i, lamp] of this.lamps.entries()) {
-      // Keep the program and projector count stable when the driver
-      // switches the lamps during a night drive.
-      lamp.visible = !!mode || night;
-      if (!lamp.visible) continue;
+      // Changing the number of projectors invalidates every lit material.
+      // Keep both in the scene in daylight too. With the beam off, no
+      // shadow pass is needed after its first allocation.
       lamp.intensity = mode ? 8300 : 0;
       lamp.shadow.autoUpdate = !!mode || !lamp.shadow.map;
       lamp.map = this.pattern(mode ?? "dipped");

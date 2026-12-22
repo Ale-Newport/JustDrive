@@ -615,6 +615,45 @@ export class View {
     this.cam.aspect = w / h;
     this.cam.updateProjectionMatrix();
   }
+  // The mirrors, HDR buffer and default framebuffer do not necessarily use
+  // the same shader variants. Exercise their real render paths at t=0 before
+  // accepting input. Compiling scene materials alone misses the mirror pass.
+  async prepareCameras(
+    car: Vehicle,
+    actors: Participant[],
+    lights: boolean,
+    progress: (name: string, fraction: number) => void,
+  ) {
+    const stages: [string, number, boolean?][] = [
+      ["Iluminación de la calle", 0],
+      ["Vista trasera", 6],
+      ["Cabina y retrovisores", 1],
+    ];
+    // The local reflection cube captures one face per draw. With the
+    // passenger view the sixth face is ready by the first playable frame.
+    if (this.reflections) stages.push(["Vista del acompañante", 4]);
+    if (!cars[car.index].auto) stages.push(["Pedales y cambio", 1, true]);
+    stages.push(["Vista delantera", 2]);
+    const { mode, look, tilt } = this;
+    try {
+      for (const [i, [name, camera, lever]] of stages.entries()) {
+        progress(name, (i + 1) / (stages.length + 1));
+        // Yield for a paint before submitting the next set of draw calls.
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => setTimeout(resolve, 0)),
+        );
+        this.mode = camera;
+        this.look = lever ? 0.91 : 0;
+        this.tilt = lever ? -0.65 : 0;
+        this.render(car, actors, 0, lights);
+      }
+    } finally {
+      this.mode = mode;
+      this.look = look;
+      this.tilt = tilt;
+      this.lastMirror = -1;
+    }
+  }
   render(
     car: Vehicle,
     actors: Participant[],
@@ -909,11 +948,9 @@ export class View {
           : this.fogLights
             ? "fog"
             : "dipped",
-      !!this.street,
     );
     const reversing = car.gear === -1 && car.on;
-    this.reverseLamp.visible =
-      !!this.street || reversing || this.braking || lights;
+    // Keep the projector in the lighting layout even between brake inputs.
     this.reverseLamp.intensity = reversing
       ? 4.7
       : this.braking
