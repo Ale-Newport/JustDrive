@@ -35,6 +35,21 @@ Se repitió `node tools/benchmark-desktop.mjs --slope` en la ladera de Alférez 
 
 La conducción de la segunda serie estuvo disponible a los 6,01 y 3,17 s. Se midieron los intervalos entre llamadas a `requestAnimationFrame` durante unos 80 m por salida. En el óvalo, con el sombreado local definitivo, las dos cargas llevaron 7,35 y 2,95 s. En la primera aceleración se observó un intervalo de 350,8 ms. Fue el único superior a 50 ms de los 2.096 registrados. La segunda salida tuvo un máximo de 25 ms. La mejora observada en la ladera no elimina los tirones de arranque en La Ballena. Falta medir la transición desde un sector vecino y repetir la prueba con más GPU.
 
+### Primer atardecer en marcha
+
+En otra salida desde La Ballena a las 17:38, con el reloj a 60×, se registraron las llamadas a `WebGL2RenderingContext.linkProgram`. El sistema enlazó los dos programas de extracción y desenfoque de luces 2.142 y 2.162 ms después de la orden de marcha. El velocímetro marcaba 16 km/h. Ahora, si la escena admite halos, la [iluminación](../apps/web/lighting.ts) dibuja las tres pasadas en sus texturas durante la preparación de las cámaras. Los halos siguen ocultos de día. Al repetir la traza, esos dos enlaces ocurrieron 1.055 y 1.053 ms antes de la orden de marcha.
+
+Se volvió a ejecutar `node tools/benchmark-desktop.mjs --diaz` sin instrumentar WebGL, en Electron local en el M2 Max a 1920 × 1080 con lluvia, cabina y tráfico alto. Los tiempos de carga se miden desde el clic en el menú. El percentil corresponde a la peor de ocho ventanas de cada recorrido.
+
+| Perfil | Carga | Intervalos | Frecuencia por ventana | P95 máximo | Intervalo más largo |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 3,03 s | 1.105 | 100,74 a 110,53 Hz | 16,8 ms | 24,9 ms |
+| Reutilizado | 2,92 s | 1.142 | 104,66 a 112,52 Hz | 16,7 ms | 17,7 ms |
+
+La traza confirma el cambio de momento de enlace. Las cachés de la GPU pueden persistir entre ejecuciones incluso con perfil nuevo. Dos trayectos cortos son insuficientes para atribuir toda la pausa anterior a esos programas o descartar otras pausas.
+
+En Chrome se repitieron las diez vistas nocturnas de La Ballena. La [prueba del reloj](../tools/twilight.mjs) comprueba ahora que el lienzo ocupa los 1280 × 720 píxeles de la ventana y cuenta las pasadas ejecutadas. Se probaron veinte instantes por clima, con tres fotogramas por instante, en despejado y bajo lluvia. Solo el primer fotograma diurno preparó los halos. Cada fotograma por debajo de 5° de elevación solar ejecutó una extracción y dos desenfoques. En el tramo 20021, a las 17:27 quedaba visible un 0,4 % del disco solar con el relieve actual. Se prolongó la observación un minuto para comprobar la ocultación total.
+
 ## Harald Flick y Alférez Provisional
 
 En la revisión del 22 de diciembre de 2026 pasaron 343 pruebas de Node, cuatro de Python, TypeScript y la compilación Vite. El empaquetador sigue avisando del módulo de vehículos de 611,04 kB. También pasaron 39 pruebas ampliadas de prácticas, apoyo de rueda, curvas, ramal, adelantamiento y espejos. Los dos generadores del cruce, el generador de la ladera y la malla de luz reprodujeron las cinco huellas SHA-256 locales.
@@ -687,7 +702,7 @@ En [Chrome](../tools/clutch.mjs) se completó la demostración, se alternó la v
 
 Se comparó el [cálculo para la conducción](../core/horizon.ts) con [otro muestreo cada 5 m](../tools/sun-terrain.mjs) que dispone de los sectores de terreno de toda la isla. Se evaluaron 32 direcciones de salida y puesta del sol en el punto de embrague, la aproximación a La Feria y ambos accesos de Hoya de la Gallina los días 20 de marzo, 21 de junio, 23 de septiembre y 21 de diciembre de 2026. La diferencia angular absoluta máxima fue de 0,024° redondeada al alza. La medición comprueba la aproximación frente a otro muestreo de datos relacionados. Falta contraste fotográfico a pie de calle.
 
-En Chrome se tomaron [19 muestras](../tools/twilight.mjs) por clima en una misma sesión, en despejado y bajo lluvia. Incluyen ocaso, noche, amanecer y vuelta a instantes anteriores. En el segmento 20021 al 23 %, el obstáculo del terreno quedó a unos 192 m en la dirección del sol. La luz directa sobre la calle se fue apagando antes de que el cielo oscureciese.
+En la prueba inicial en Chrome se tomaron [19 muestras](../tools/twilight.mjs) por clima en una misma sesión, en despejado y bajo lluvia. Incluyen ocaso, noche, amanecer y vuelta a instantes anteriores. En el segmento 20021 al 23 %, el obstáculo del terreno quedó a unos 192 m en la dirección del sol. La luz directa sobre la calle se fue apagando antes de que el cielo oscureciese.
 
 | Hora canaria del 21 de diciembre | Elevación del sol | Horizonte del terreno | Fracción geométrica visible | Intensidad direccional de la escena en despejado |
 |---|---:|---:|---:|---:|

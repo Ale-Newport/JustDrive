@@ -205,6 +205,7 @@ export class Lighting {
   setBloom(active: boolean) {
     this.finish.uniforms.showBloom.value = active;
   }
+  private haloReady = false;
   private halo?: {
     a: T.WebGLRenderTarget;
     b: T.WebGLRenderTarget;
@@ -357,7 +358,10 @@ export class Lighting {
     this.quad.material = this.visibility;
     renderer.setRenderTarget(this.ao);
     renderer.render(this.quad, this.camera);
-    if (this.halo && this.bloom) {
+    // A running solar clock can reach dusk while the vehicle is moving.
+    // Submit the real HDR highlights and both blur passes once during
+    // camera preparation. The composite still obeys the current sun angle.
+    if (this.halo && (!this.haloReady || this.bloom)) {
       const { a, b, extract, blur } = this.halo;
       a.setSize(Math.ceil(w / 4), Math.ceil(h / 4));
       b.setSize(a.width, a.height);
@@ -374,6 +378,7 @@ export class Lighting {
         renderer.setRenderTarget(horizontal ? b : a);
         renderer.render(this.quad, this.camera);
       }
+      this.haloReady = true;
     }
     renderer.setRenderTarget(null);
     if (this.glass) {
