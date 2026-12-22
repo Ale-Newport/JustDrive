@@ -1,3 +1,4 @@
+import { roofDeck } from "./roof-deck.ts";
 import type { Trunk } from "../../core/contact.ts";
 import * as T from "three";
 import plan from "./mall.json";
@@ -335,35 +336,7 @@ export function shoppingCenter(
         }
       }
     }
-    roofDeck(b, ground + storey * 4, detail);
-    // Rooftop solar arrays. Layout estimated within the southern wing.
-    const dir = 0.372;
-    const point = (u: number, q: number, y: number): V => [
-      45203 + q * Math.cos(dir) - u * Math.sin(dir),
-      ground + 4 * storey + y,
-      11928 + q * Math.sin(dir) + u * Math.cos(dir),
-    ];
-    for (let i = 0; i < 15; i++)
-      for (let j = 0; j < 7; j++) {
-        const u = i * 2.9 - 24,
-          q = j * 1.63 - 19;
-        b.quad(
-          point(u, q, 0.8),
-          point(u + 2.7, q, 0.28),
-          point(u + 2.7, q + 1.55, 0.28),
-          point(u, q + 1.55, 0.8),
-          0x374b60,
-        );
-        if (detail)
-          member(
-            b,
-            point(u, q, 0.84),
-            point(u, q + 1.55, 0.84),
-            0.067,
-            0.056,
-            trim,
-          );
-      }
+    roofDeck(b, group, ground + storey * 4, detail);
   } else {
     const high = ground + plot.height;
     rooflights(b, high, detail);
@@ -580,14 +553,46 @@ if(gcPane.z>.005){
   float ceiling=step(2.71,hit.y);
   float spot=1.-smoothstep(.025,.081,length(fract(vec2(hit.x,depth)/1.88)-.5));
   vec3 room=mix(back,vec3(.13,.12,.1)+vec3(3.3,2.7,1.6)*spot,ceiling);
-  room=mix(room,vec3(.18,.15,.13),step(hit.y,-2.71));
+  vec2 tile=abs(fract(vec2(hit.x,depth)*1.25)-.5);
+  float joint=smoothstep(.002,.021,min(tile.x,tile.y));
+  room=mix(room,vec3(.18,.15,.13)*(.69+.31*joint),step(hit.y,-2.71));
+  // Set a second row of display bays in front of the back wall. Project
+  // each ray to the nearer plane so the shelving slides against the aisles.
+  vec2 bay=p+1.65*ray;
+  float section=hash2(vec2(floor(bay.x/4.2),9.));
+  float inset=abs(fract(bay.x/4.2)-.5);
+  if(depth>1.65 && inset<.37 && bay.y<.47 && bay.y> -2.63){
+    float panels=step(.16,fract(bay.y*2.35));
+    vec2 id=floor(bay*vec2(4.,2.35));
+    vec3 boxes=mix(vec3(.71,.48,.26),vec3(.11,.38,.43),hash2(id+1.));
+    float product=step(.085,fract(bay.x*4.))*step(.25,hash2(id));
+    vec3 rack=mix(vec3(.076,.056,.042),boxes*(.4+section*.33),product);
+    room=mix(vec3(.41,.36,.29),rack,panels);
+    room*=.5+.5*smoothstep(-1.5,.4,bay.y);
+  }
+  float column=abs(fract((p.x+ray.x*.77)/8.4)-.5);
+  if(depth>.77 && column<.023)room=vec3(.137,.14,.133)*(.76+7.*column);
   float glow=.9;
   #if NUM_HEMI_LIGHTS > 0
     glow=smoothstep(.15,1.1,hemisphereLights[0].skyColor.b);
   #endif
   vec3 reflected=mix(vec3(.065,.092,.11),vec3(.36,.6,.83),smoothstep(-.075,.26,-eye.y));
+  #ifdef LOCAL_STORE_GLASS
+    if(streetReady>.5 && length(vViewPosition)<100.){
+      vec3 n=vec3(-axis.z,0.,axis.x);
+      vec3 r=reflect(-eye,n);
+      // Estimate parallax against the opposite street frontage. Fade out
+      // when the moving probe is distant from the pane or behind it.
+      vec3 delta=gcPosition-streetLocation;
+      vec3 target=delta+r*(26./max(.17,facing));
+      float coverage=smoothstep(0.,2.,-dot(delta,n)*sign(dot(eye,n)))*
+                     (1.-smoothstep(43.,95.,length(delta)));
+      vec3 local=textureCube(streetEnvironment,target).rgb;
+      reflected=mix(reflected,local*vec3(.85,.96,1.05),coverage*.92);
+    }
+  #endif
   float edge=smoothstep(.909,1.,max(abs(gcPane.x),abs(gcPane.y)));
-  float sheen=.24+.69*pow(1.-facing,3.);
+  float sheen=.31+.55*pow(1.-facing,3.);
   vec3 glass=mix(room*vec3(.68,.77,.86),reflected*(.15+.85*glow),sheen);
   outgoingLight=mix(outgoingLight,glass*(1.-edge*.56),.91-.51*smoothstep(50.,110.,length(vViewPosition)));
 }
@@ -621,82 +626,5 @@ function rooflights(b: Batch, top: number, detail: boolean) {
           member(b, f(k, j), f(k, j + 1), 0.115, 0.11, metal);
     }
     for (const i of [0, 6]) member(b, f(-28, i), f(34, i), 0.46, 0.63, metal);
-  }
-}
-
-// Small rooftop service structures, coloured enclosures and solar panels
-// are interpretive details based on the visible roof pattern in the ortho.
-function roofDeck(b: Batch, top: number, detail: boolean) {
-  const at = (u: number, q: number, h: number): V => [
-    45226 + 0.93 * q - 0.368 * u,
-    top + h,
-    11944 + 0.368 * q + 0.93 * u,
-  ];
-  for (let i = 0; i < 2; i++) {
-    const lo = i * 11.3 + 1,
-      hi = lo + 10;
-    for (let j = 0; j < 2; j++) {
-      const a = -18 + j * 21.35,
-        d = a + 20;
-      const floor = (x: number, y: number, z = 0.21) => at(x, y, z);
-      b.quad(
-        floor(a, lo),
-        floor(d, lo),
-        floor(d, hi),
-        floor(a, hi),
-        i + j === 2 ? 0x557999 : 0x508067,
-      );
-      for (const x of [a, d]) {
-        member(b, floor(x, lo, 2.9), floor(x, hi, 2.9), 0.073, 0.081, metal);
-        member(b, floor(x, lo, 0.26), floor(x, hi, 0.26), 0.085, 0.06, trim);
-        for (let v = lo; v <= hi; v += 2)
-          member(b, floor(x, v), floor(x, v, 2.95), 0.095, 0.094, metal);
-      }
-      for (const side of [lo, hi]) {
-        member(b, floor(a, side, 2.9), floor(d, side, 2.9), 0.08, 0.08, metal);
-        member(
-          b,
-          floor(a, side, 0.26),
-          floor(d, side, 0.26),
-          0.071,
-          0.075,
-          trim,
-        );
-        if (detail)
-          for (let u = a + 2; u < d; u += 2)
-            member(b, floor(u, side), floor(u, side, 2.9), 0.069, 0.069, metal);
-      }
-      for (const u of [a + 3, d - 3])
-        member(b, floor(u, lo, 0.25), floor(u, hi, 0.25), 0.082, 0.04, trim);
-      member(
-        b,
-        floor(a + 10, lo, 1.12),
-        floor(a + 10, hi, 1.12),
-        0.054,
-        0.045,
-        trim,
-      );
-      member(
-        b,
-        floor(a + 3, lo + 5, 0.25),
-        floor(d - 3, lo + 5, 0.25),
-        0.068,
-        0.05,
-        trim,
-      );
-    }
-  }
-  for (const u of [-12, 0, 12, 24]) {
-    member(b, at(u, -41, 0.85), at(u, -34, 0.85), 5.2, 1.69, 0x909da1);
-    if (detail)
-      for (let j = 0; j < 11; j++)
-        member(
-          b,
-          at(u - 2, -40 + j * 0.5, 1.72),
-          at(u + 2, -40 + j * 0.5, 1.72),
-          0.21,
-          0.083,
-          metal,
-        );
   }
 }

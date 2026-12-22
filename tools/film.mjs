@@ -12,6 +12,7 @@ const night = process.argv.includes("--night");
 const wind = process.argv.includes("--wind");
 const tunnel = process.argv.includes("--tunnel");
 const bay = process.argv.includes("--bay");
+const startup = process.argv.includes("--start");
 const gears = process.argv.includes("--gears");
 const clutch = process.argv.includes("--clutch");
 const signals = night || process.argv.includes("--signals");
@@ -69,6 +70,7 @@ try {
   if (
     tunnel ||
     bay ||
+    startup ||
     gears ||
     clutch ||
     wind ||
@@ -88,40 +90,48 @@ try {
       ? [[20, "tunnelDemo", "Paso inferior completado"]]
       : bay
         ? [[16, "bayDemo", "Marcha atrás completada"]]
-        : gears
-          ? [[6, "gearDemo", "Subida y reducción completadas"]]
-          : clutch
-            ? [[4, "clutchDemo", "Salida al ralentí completada"]]
-            : wind
-              ? [[5, "windDemo", "Dirección con viento completada"]]
-              : feria
-                ? [[12, "yieldDemo", "Cesión completada"]]
-                : signals
-                  ? night
-                    ? [[22, "nightDemo", "Conducción nocturna completada"]]
-                    : [[11, "signalDemo", "Semáforo completado"]]
-                  : change
-                    ? [[14, "changeDemo", "Cambio de carril completado"]]
-                    : rain
-                      ? [[23, "rainDemo", "Paso del Arena completado"]]
-                      : reverse
-                        ? [[15, "parkDemo", "Estacionamiento completado"]]
-                        : transit
-                          ? [[9, "busDemo", "Incorporación facilitada"]]
-                          : braking
-                            ? [[7, "brakingDemo", "Frenada completada"]]
-                            : ring
-                              ? [[13, "ringDemo", "Segunda salida completada"]]
-                              : crossing
-                                ? [[9, "crossDemo", "Paso completado"]]
-                                : [
+        : startup
+          ? [[3, "startDemo", "Arranque y salida completados"]]
+          : gears
+            ? [[6, "gearDemo", "Subida y reducción completadas"]]
+            : clutch
+              ? [[4, "clutchDemo", "Salida al ralentí completada"]]
+              : wind
+                ? [[5, "windDemo", "Dirección con viento completada"]]
+                : feria
+                  ? [[12, "yieldDemo", "Cesión completada"]]
+                  : signals
+                    ? night
+                      ? [[22, "nightDemo", "Conducción nocturna completada"]]
+                      : [[11, "signalDemo", "Semáforo completado"]]
+                    : change
+                      ? [[14, "changeDemo", "Cambio de carril completado"]]
+                      : rain
+                        ? [[23, "rainDemo", "Paso del Arena completado"]]
+                        : reverse
+                          ? [[15, "parkDemo", "Estacionamiento completado"]]
+                          : transit
+                            ? [[9, "busDemo", "Incorporación facilitada"]]
+                            : braking
+                              ? [[7, "brakingDemo", "Frenada completada"]]
+                              : ring
+                                ? [
                                     [
-                                      15,
-                                      "parkDemo",
-                                      "Estacionamiento completado",
+                                      13,
+                                      "ringDemo",
+                                      "Segunda salida completada",
                                     ],
-                                    [17, "hillDemo", "10 m completados"],
-                                  ]) {
+                                  ]
+                                : crossing
+                                  ? [[9, "crossDemo", "Paso completado"]]
+                                  : [
+                                      [
+                                        15,
+                                        "parkDemo",
+                                        "Estacionamiento completado",
+                                      ],
+                                      [17, "hillDemo", "10 m completados"],
+                                    ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
@@ -176,6 +186,15 @@ try {
           .waitFor();
         await page.keyboard.press("c");
         await wait(4100);
+        await page.keyboard.press("c");
+      }
+      if (startup) {
+        await page.keyboard.press("c");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Pulsa y suelta" })
+          .waitFor();
+        await wait(920);
         await page.keyboard.press("c");
       }
       if (gears) {
@@ -396,6 +415,7 @@ const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
     (tunnel && "release/GC-23-Escaleritas.mp4") ||
     (bay && "release/Marcha-atras-Siete-Palmas.mp4") ||
+    (startup && "release/Arranque-Hoya.mp4") ||
     (gears && "release/Marchas-Hoya.mp4") ||
     (clutch && "release/Embrague-Hoya.mp4") ||
     (wind && "release/Viento-Hoya.mp4") ||

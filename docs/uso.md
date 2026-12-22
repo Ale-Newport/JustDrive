@@ -12,6 +12,8 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+En **Punto de partida → Centro Comercial Siete Palmas**, mira a la derecha para ver los escaparates y la parada 725. La [separación de las marcas](palmas.md#carriles-y-cubierta-frente-al-centro-comercial) cambia según la calzada. Los coches estacionados tienen colisión. La vista desde la avenida solo deja ver parte de las pistas elevadas.
+
 ### Marcha atrás en batería
 
 En la web, entra en **Academia → 17. Marcha atrás**. Elige la demostración o pulsa **Preparar marcha atrás → Iniciar conducción**. El compacto empieza alineado a 5,75 m del centro de la tercera plaza de la fila norte. La práctica mantiene la hora y el clima elegidos. Se desactivan el viento y el tráfico aleatorio.
@@ -27,6 +29,17 @@ En la web, entra en **Academia → 17. Marcha atrás**. Elige la demostración o
 Para explorar el recinto en conducción libre, abre **Punto de partida** y selecciona **Estación de servicio · Hoya de la Gallina** o **Aparcamiento exterior · Siete Palmas**. Las marquesinas dejan paso entre los apoyos. Los surtidores forman parte del escenario. La práctica y el plano no acreditan el uso permitido de estas plazas.
 
 En los cinco automáticos de combustión, al elegir **E** para D o **R** para retroceder, el motor puede mover el coche al ralentí. Al aparecer en D se conserva la inmovilidad inicial. La pausa permite ver la potencia disipada en el convertidor y la energía acumulada estimada durante esa maniobra. Los dos eléctricos conservan su propio control del motor.
+
+### Arranque en Hoya
+
+En **Academia → 4. Arranque** puedes ver la demostración o elegir **Preparar arranque → Iniciar conducción**. El compacto manual empieza en primera con el motor parado y el freno de mano puesto. La práctica transcurre junto al parque Juan Pablo II en seco, sin viento ni tráfico aleatorio.
+
+1. Mantén **S** y **Mayús izquierda** para pisar freno y embrague. Pon punto muerto con **N** o reduciendo con **Q**.
+2. Pulsa **I** una vez y mantén los pedales pisados. La gráfica recoge los primeros 2,5 s. El verde indica rpm y el amarillo, voltios. Se ve la caída de tensión al girar el motor de arranque, la recuperación y el paso al ralentí.
+3. Cuando la pantalla lo indique, pulsa **E** para engranar primera. Pulsa y suelta **Espacio** para quitar el freno de mano. Suelta **S** y después **Mayús izquierda**. En teclado, el pedal vuelve progresivamente.
+4. Avanza 4 m sin dar gas. Con **Esc → Finalizar** verás el tiempo de arranque, la tensión mínima, el pico de corriente, la energía entregada al arrancador y el recorrido. Los resultados son estimaciones del simulador.
+
+En pantalla táctil usa el botón **−** para pasar de primera a punto muerto. Se necesitan varios contactos simultáneos. En conducción libre el contacto también responde a **I**. Con una marcha manual engranada, mantén el embrague pisado durante el giro. Si has seleccionado D o R en un automático pasa a N o P. El eléctrico se conecta directamente. Volver a pulsar el contacto durante el arranque lo interrumpe.
 
 ### Cambio manual en Hoya
 
@@ -314,6 +327,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 9 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 8 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { net, binary } from "./network-fixture.ts";
 import { at, frame } from "../core/light-frame.ts";
 import {
+  commercialLane,
+  mallStops,
+  paintBands,
+  stripeQ,
   boulevards,
   boulevard,
   mallPaint,
@@ -14,8 +18,12 @@ import { arcade, mallIndex } from "../apps/web/mall.ts";
 import { Batch } from "../apps/web/world.ts";
 import { approach, venues } from "../core/venues.ts";
 import { vehicle, cars } from "../core/vehicle.ts";
-import { avenueCurb } from "../core/parking.ts";
-import type { Trunk } from "../core/contact.ts";
+import { avenueCurb, shoppingParking } from "../core/parking.ts";
+import { vehicleContact, type Trunk } from "../core/contact.ts";
+import { roofDeck } from "../apps/web/roof-deck.ts";
+import { Group } from "three";
+import deck from "../apps/web/deck.json";
+
 import plan from "../apps/web/mall.json";
 
 test("Siete Palmas reconoce las dos parcelas y dos cubiertas por su perímetro completo", () => {
@@ -54,7 +62,7 @@ test("Las salidas comerciales corresponden a su calzada de Pintor Felo Monzón y
     const p = net.point(edge, site.t, true);
     const r = boulevard(net.way(edge)[0], p)!;
     const { u, q } = frame(p, r);
-    assert.ok(q > 1.3 && q < 1.8);
+    assert.ok(Math.abs(q - [-0.23, 1.18, 1.32][i]) < 0.17, String(q));
     assert.ok(u > 10 && r.length - u > 10);
     for (const k of cars.keys())
       assert.equal(avenueCurb(vehicle(k, p), r.way), undefined);
@@ -93,4 +101,93 @@ test("Ocho pasos y 77 franjas comparten el contacto del neumático con la geomet
       }
     }
   assert.equal(count, 77);
+});
+
+test("Felo Monzón mantiene la cadencia y comparte los once ajustes con los neumáticos", () => {
+  let count = 0,
+    lines = 0,
+    detections = 0;
+  for (const [i, r] of boulevards.entries()) {
+    const edge = [19417, 19422, 230985, 79976][i];
+    const bands = [...paintBands(r)];
+    assert.ok(r.pattern.step > 7.39 && r.pattern.step < 7.53);
+    detections += r.pattern.dashes;
+    for (const band of bands) {
+      if (band.line === r.middle) count++;
+      else lines++;
+      for (const k of [0.2, 0.5, 0.75]) {
+        const u = band.start + k * (band.end - band.start),
+          q = stripeQ(band.line, u);
+        assert.ok(mallPaint(r, at(u, q, r)));
+        assert.ok(!mallPaint(r, at(u, q + 0.09, r)));
+        const s = cars[0],
+          pose = at(u - s.base * (1 - s.staticFront), q + 0.5 * s.track, r);
+        const patch = net.contactPlane(
+          pose,
+          i === 0 && u < 39.3 ? 19416 : edge,
+          s,
+        ).patches![0];
+        assert.equal(patch.material, "paint");
+      }
+      if (band.line === r.middle && band.end < r.length - 9) {
+        const u = band.end + 1;
+        assert.ok(!mallPaint(r, at(u, stripeQ(band.line, u), r)));
+      }
+    }
+    for (const u of [0, r.length])
+      assert.ok(Math.abs(frame(commercialLane(r, u), r).q - 1.56) < 0.001);
+  }
+  assert.equal(count, 84);
+  assert.equal(lines + 4, 11);
+  assert.equal(detections, 70);
+  const a = net.point(19416, 1, true),
+    b = net.point(19417, 0, true);
+  assert.ok(Math.hypot(a.x - b.x, a.z - b.z) < 0.001);
+  assert.ok(Math.abs(a.yaw - b.yaw) < 0.0001);
+});
+test("Cada carrocería atraviesa ambos sentidos del frente comercial sin invadir el estacionamiento", () => {
+  const carsAtRest = shoppingParking(net);
+  assert.equal(mallStops.size, 7);
+  assert.equal(carsAtRest.length, 42);
+  for (const p of carsAtRest) {
+    const r = boulevards.find((r) => boulevard(r.way, p))!;
+    const local = frame(p, r);
+    assert.ok(
+      Math.abs(local.q) + cars[p.index].width / 2 < kerbWidth(r, local.u),
+    );
+    if (local.q > 0)
+      for (const stop of r.stops) assert.ok(Math.abs(stop.u - local.u) > 10);
+    assert.equal(avenueCurb(vehicle(p.index, p), r.way), undefined);
+  }
+  for (const i of [19416, 19417, 19422, 230985, 79976]) {
+    for (let u = 0; u <= net.len(i); u += 1) {
+      const pose = net.point(i, u / net.len(i), true);
+      for (const index of cars.keys()) {
+        const car = vehicle(index, pose);
+        assert.equal(avenueCurb(car, net.way(i)[0]), undefined);
+        for (const p of carsAtRest)
+          assert.equal(vehicleContact(car, p, cars[p.index]), undefined);
+      }
+    }
+  }
+});
+test("Seis pistas de la cubierta comercial, una transversal, sin solapes en ambos niveles de detalle", () => {
+  assert.equal(deck.courts.length, 6);
+  assert.equal(deck.courts.filter((c) => c.transverse).length, 1);
+  for (const [i, court] of deck.courts.entries()) {
+    for (const other of deck.courts.slice(0, i)) {
+      const sum = Number(court.transverse) + Number(other.transverse);
+      assert.ok(
+        Math.abs(court.u - other.u) > 20 - 5 * sum ||
+          Math.abs(court.q - other.q) > 10 + 5 * sum,
+      );
+    }
+  }
+  for (const detail of [true, false]) {
+    const batch = new Batch(),
+      group = new Group();
+    roofDeck(batch, group, 241, detail);
+    assert.ok(batch.xyz.length > 10000 && batch.xyz.every(Number.isFinite));
+    assert.equal(group.children.length, Number(detail));
+  }
 });

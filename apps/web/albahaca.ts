@@ -126,6 +126,7 @@ export function platform(
   ref: number,
   shelter: boolean,
   line = "35",
+  bench = line === "35",
 ) {
   const y = net.height(p.x, p.z) + 0.135;
   const f = (d: number, q: number, h: number): V => {
@@ -152,7 +153,7 @@ export function platform(
   g.fillStyle = "#fff";
   g.font = "bold 38px sans-serif";
   g.fillText("PARADA", 128, 216);
-  g.font = "bold 86px sans-serif";
+  g.font = ref >= 10000 ? "bold 57px sans-serif" : "bold 86px sans-serif";
   g.fillText(String(ref), 128, 304);
   g.fillStyle = "#0e2330";
   g.font = "bold 34px sans-serif";
@@ -192,8 +193,7 @@ export function platform(
   for (const d of [-4.3, -1.15]) {
     props.beam(f(d, 1.4, -0.54), f(d, 1.4, 2.48), 0.07, metal);
     props.beam(f(d, 1.49, 2.45), f(d, -0.08, 2.51), 0.056, metal);
-    if (line === "35")
-      props.beam(f(d, 1.05, -0.38), f(d, 1.05, 0.51), 0.048, metal);
+    if (bench) props.beam(f(d, 1.05, -0.38), f(d, 1.05, 0.51), 0.048, metal);
   }
   props.quad(
     f(-4.52, 1.58, 2.46),
@@ -203,7 +203,7 @@ export function platform(
     0xa7b5b4,
   );
   props.beam(f(-4.54, -0.22, 2.54), f(-0.87, -0.22, 2.54), 0.069, 0xffbb27);
-  if (line === "35")
+  if (bench)
     for (let j = 0; j < 4; j++)
       props.beam(
         f(-4.38, 0.82 + 0.12 * j, 0.48),

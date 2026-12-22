@@ -195,6 +195,7 @@ try {
                 [19417, 0.65, 0.59, 0.19],
                 [19417, 0.83, 0.03, 0, 0, "cabin"],
                 [19417, 0.57, 0, 0, 24],
+                [19417, 0.58, 0, 0, 35],
                 [19422, 0.12, -0.59, 0.08],
                 [19422, 0.64, -0.91, 0.17],
                 [230985, 0.15, 0.61, 0.09],
@@ -498,7 +499,10 @@ try {
         view.look = look;
         view.tilt = tilt;
         await view.world.update(c);
-        for (let frame = 0; frame < 4; frame++) {
+        // Complete the six cube faces at the new viewpoint before sampling
+        // commercial glazing. Avoid mixing two sites in the same panorama.
+        const frames = view.world.shops && view.reflections ? 7 : 4;
+        for (let frame = 0; frame < frames; frame++) {
           view.render(
             c,
             actors,
@@ -507,7 +511,14 @@ try {
           );
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        if (inspection === 34) {
+        if (inspection === 35) {
+          const x = 45210 - c.x,
+            z = 11936 - c.z;
+          view.cam.position.set(x + 20, 139, z + 14);
+          view.cam.lookAt(x, 21, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        } else if (inspection === 34) {
           const x = 45876 - c.x,
             z = 11577 - c.z;
           view.cam.position.set(x + 53, 73, z - 73);
@@ -722,6 +733,8 @@ try {
           trunks: [...view.world.trunks.values()].flat().length,
           south: !!view.world.root.getObjectByName("Hoya · Los Tarahales"),
           gc23: !!view.world.root.getObjectByName("GC-23 · Pasos inferiores"),
+          activeParking: nearParked.length,
+          deckGlass: !!view.world.root.getObjectByName("Pistas · Siete Palmas"),
           blockedParking: nearParked.filter((p) =>
             view.world.blocked(p, 1.96, 4.84),
           ).length,
@@ -839,9 +852,14 @@ try {
       assert.equal(data.blockedParking, 0);
     }
     if (mall) {
+      assert.equal(data.blockedParking, 0);
       assert.equal(data.blocked, false);
       assert.equal(data.mall, edge === 165293 ? 0 : 1);
-      if (edge !== 165293) assert.match(data.road, /Felo Monz/);
+      if (edge !== 165293) {
+        assert.match(data.road, /Felo Monz/);
+        assert.equal(data.deckGlass, !low);
+        if (edge === 19417) assert.ok(data.activeParking > 6);
+      }
     }
     if (avenue) assert.equal(data.blocked, false);
     if (signals) assert.ok(data.signals >= 2 && !data.blocked);

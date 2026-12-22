@@ -29,7 +29,7 @@ import {
   type Network,
 } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
-import { boulevards } from "../../core/mall.ts";
+import { boulevards, mallStops } from "../../core/mall.ts";
 import { treeWell } from "./hoya.ts";
 
 // Branch cards are generated once per scene. Every crown combines several
@@ -331,7 +331,8 @@ export function streets(
   for (const [kind, id, ...coords] of features) {
     if (
       (kind === "bus_stop" &&
-        avenuePlan.routes.some((a) => a.stops[0].id === id)) ||
+        (mallStops.has(id) ||
+          avenuePlan.routes.some((a) => a.stops[0].id === id))) ||
       (kind === "square" && avenuePlan.islands.slice(0, 2).includes(id)) ||
       avenuePlan.walks.includes(id)
     )

@@ -19,7 +19,7 @@ import {
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
-import { boulevard, mallPaint } from "./mall.ts";
+import { boulevard, commercialLane, mallPaint } from "./mall.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
 import { nearbySignal, marked as signalPaint } from "./lights.ts";
@@ -499,6 +499,16 @@ export class Network {
       r = this.way(i);
     if (lane && i > 0 && roundWays.has(r[0])) return roundPose(a, b, t);
     if (lane && i > 0 && farinosRing.has(r[0])) return circlePosition(a, b, t);
+    const mall =
+      lane &&
+      i > 0 &&
+      boulevard(r[0], { x: (a.x + b.x) * 0.5, z: (a.z + b.z) * 0.5 });
+    if (mall)
+      return commercialLane(
+        mall,
+        lightFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, mall)
+          .u,
+      );
     const track = lane && i > 0 && avenueEdge(r[0], a);
     if (track)
       return avenuePose(

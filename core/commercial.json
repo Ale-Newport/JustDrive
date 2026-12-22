@@ -1,0 +1,173 @@
+[
+  {
+    "way": 31545092,
+    "left": null,
+    "middle": {
+      "q": -1.835,
+      "slope": -0.000596,
+      "samples": 28,
+      "total": 28
+    },
+    "right": {
+      "q": 1.392,
+      "slope": 1.2e-05,
+      "samples": 30,
+      "total": 30
+    },
+    "pattern": {
+      "first": 6.77,
+      "step": 7.51,
+      "size": 2.23,
+      "dashes": 21,
+      "mad": 0.29
+    },
+    "stops": [
+      {
+        "id": 596386959,
+        "ref": 725,
+        "u": 77.04,
+        "q": 4.07,
+        "shelter": false,
+        "bench": false
+      }
+    ]
+  },
+  {
+    "way": 31545102,
+    "left": {
+      "q": -2.728,
+      "slope": 0.001006,
+      "samples": 20,
+      "total": 20
+    },
+    "middle": {
+      "q": -0.104,
+      "slope": 0.000936,
+      "samples": 19,
+      "total": 19
+    },
+    "right": {
+      "q": 2.593,
+      "slope": 0.000624,
+      "samples": 22,
+      "total": 22
+    },
+    "pattern": {
+      "first": 5.65,
+      "step": 7.465,
+      "size": 2.01,
+      "dashes": 21,
+      "mad": 0.22
+    },
+    "stops": [
+      {
+        "id": 4278024199,
+        "ref": 636,
+        "u": 174.53,
+        "q": 7.09,
+        "shelter": true,
+        "bench": true
+      }
+    ]
+  },
+  {
+    "way": 1332411819,
+    "left": {
+      "q": -3.468,
+      "slope": -0.002781,
+      "samples": 12,
+      "total": 14
+    },
+    "middle": {
+      "q": -0.216,
+      "slope": -0.003669,
+      "samples": 17,
+      "total": 17
+    },
+    "right": {
+      "q": 2.899,
+      "slope": -0.002963,
+      "samples": 19,
+      "total": 19
+    },
+    "pattern": {
+      "first": 4.51,
+      "step": 7.4,
+      "size": 2.41,
+      "dashes": 14,
+      "mad": 0.15
+    },
+    "stops": [
+      {
+        "id": 12271796633,
+        "ref": 101011,
+        "u": 53.33,
+        "q": 5.88,
+        "shelter": true,
+        "bench": true
+      },
+      {
+        "id": 4275734741,
+        "ref": 704,
+        "u": 56.89,
+        "q": 6.23,
+        "shelter": true,
+        "bench": true
+      },
+      {
+        "id": 4275734739,
+        "ref": 736,
+        "u": 92.75,
+        "q": 6.84,
+        "shelter": true,
+        "bench": true
+      }
+    ]
+  },
+  {
+    "way": 197021776,
+    "left": {
+      "q": -2.683,
+      "slope": 0.001193,
+      "samples": 20,
+      "total": 20
+    },
+    "middle": {
+      "q": 0.509,
+      "slope": 0.000376,
+      "samples": 17,
+      "total": 17
+    },
+    "right": {
+      "q": 3.775,
+      "slope": -0.001197,
+      "samples": 16,
+      "total": 17
+    },
+    "pattern": {
+      "first": 3.69,
+      "step": 7.455,
+      "size": 2.3,
+      "dashes": 14,
+      "mad": 0.25
+    },
+    "stops": [
+      {
+        "id": 12271796645,
+        "ref": 101032,
+        "u": 74.84,
+        "q": 6.78,
+        "shelter": true,
+        "bench": true
+      },
+      {
+        "id": 4275734740,
+        "ref": 624,
+        "u": 78.41,
+        "q": 6.58,
+        "shelter": true,
+        "bench": true
+      }
+    ]
+  }
+]

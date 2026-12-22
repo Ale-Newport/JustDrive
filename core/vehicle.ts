@@ -4,6 +4,7 @@ import {
   neutral,
   synchronize,
 } from "./synchronizer.ts";
+import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
@@ -293,6 +294,7 @@ export function vehicle(index: number, p: Pose) {
     changeTime: 0,
     clutch: coldClutch(),
     shaft: inputShaft(),
+    starter: starterState(),
     pressure: 0,
     pitchDemand: 0,
     pitchVelocity: 0,
@@ -365,6 +367,7 @@ export function restoreVehicle(saved: Vehicle): Vehicle {
     ...saved,
     clutch: { ...fresh.clutch, ...saved.clutch },
     shaft: { ...fresh.shaft, ...saved.shaft },
+    starter: { ...fresh.starter, ...saved.starter },
     tyres: fresh.tyres.map((tyre, j) => ({
       ...tyre,
       ...saved.tyres?.[j],
@@ -730,7 +733,11 @@ export function advance(
   let drive = 0,
     pumpLoss = 0;
   c.converterWatts = 0;
-  if (c.energy <= 0) c.on = false;
+  if (c.energy <= 0) {
+    c.on = false;
+    c.rpm = 0;
+  }
+  crank(c, s, u.clutch, assist, dt);
   if (!auto && !c.on) dryClutch(c.clutch, 0, 0, s.torque, speed, dt);
   if (s.ev) {
     c.rpm = Math.abs(coupled);

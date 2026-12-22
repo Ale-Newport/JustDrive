@@ -1,7 +1,7 @@
 import { boundary, nearPad } from "./forecourt.ts";
 import { pedalAtPressure } from "./clutch.ts";
 import { localFarinos, farinosSegments } from "./farinos.ts";
-import { boulevard, kerbWidth } from "./mall.ts";
+import { boulevard, boulevards, kerbWidth } from "./mall.ts";
 import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
 import { feria, kerbSegments } from "./feria.ts";
 import {
@@ -457,6 +457,33 @@ export function centralParking(net: Network): Parked[] {
     ...at(u, 4.23),
     index: [0, 1, 7, 3, 5, 0, 9, 2][i],
   }));
+}
+
+// Decorative occupancy with solid bodies. Exclude bus platforms, approaches
+// to the crossings and the commercial entrances. No legal parking inference.
+export function shoppingParking(net: Network): Parked[] {
+  const result: Parked[] = [];
+  const strips = [
+    [0, 3.54, 24, 44],
+    [0, 3.54, 147, 178],
+    [1, -3.78, 24, 140],
+    [1, 3.78, 45, 141],
+    [2, 3.83, 21, 32],
+    [2, 3.83, 112, 117],
+    [3, -3.78, 20, 90],
+  ];
+  for (const [i, q, start, end] of strips) {
+    const r = boulevards[i],
+      random = rng(r.way + start);
+    const road = net.nearest(at(start, 0, r), 4);
+    if (!road.edge || net.way(road.edge)[0] !== r.way) continue;
+    for (let u = start; u <= end; u += 6.38) {
+      if (random() < 0.28) continue;
+      const index = [0, 1, 2, 4, 7][Math.floor(random() * 5)];
+      result.push({ ...at(u, q + random() * 0.08 - 0.04, r), index });
+    }
+  }
+  return result;
 }
 
 export function avenueParking(net: Network): Parked[] {

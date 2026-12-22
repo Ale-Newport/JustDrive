@@ -1,0 +1,37 @@
+{
+  "x": 45226,
+  "z": 11944,
+  "angle": 0.376,
+  "courts": [
+    {
+      "u": -22.25,
+      "q": 11.4,
+      "transverse": true
+    },
+    {
+      "u": -4.95,
+      "q": 5.7,
+      "transverse": false
+    },
+    {
+      "u": -6.35,
+      "q": 17.4,
+      "transverse": false
+    },
+    {
+      "u": 17.75,
+      "q": 4.46,
+      "transverse": false
+    },
+    {
+      "u": 40.25,
+      "q": 3.3,
+      "transverse": false
+    },
+    {
+      "u": 27.95,
+      "q": 16.65,
+      "transverse": false
+    }
+  ]
+}

@@ -326,7 +326,34 @@ Se estudian las calzadas a ambos lados de la mediana en dos tramos de unos 195 y
 | 352988331 y 4275734738 | Sur del cruce, hacia el sur | 10 y 9 | 4,0 y 4,0 m | Actual y actual |
 | 4275734737 y 1942791751 | Sur del cruce, hacia el parque | 9 y 10 | 4,0 y 4,1 m | 2021 y 2021 |
 
-Se conserva el perfil con más picos de pintura de separación regular a menos de un metro del nodo. A igualdad se prefiere el vuelo de máxima actualidad. Se representa medio metro de pintura por metro de paso. El [contacto](../core/mall.ts) y la [escena](../apps/web/boulevard.ts) comparten el centro, orientación y número de franjas. La sombra o el desgaste pueden ocultar otras marcas. La sección de 9,86 m entre bordillos, los dos carriles de 3,2 m, las bandas laterales, las luminarias y las zonas de rebaje son estimaciones. Falta comprobar la situación actual en calle.
+Se conserva el perfil con más picos de pintura de separación regular a menos de un metro del nodo. A igualdad se prefiere el vuelo de máxima actualidad. Se representa medio metro de pintura por metro de paso. El [contacto](../core/mall.ts) y la [escena](../apps/web/boulevard.ts) comparten el centro, orientación y número de franjas. La sombra o el desgaste pueden ocultar otras marcas. La sección de 9,86 m entre bordillos, las luminarias y las zonas de rebaje son estimaciones. El ancho entre marcas se calcula por calzada. Falta comprobar la situación actual en calle.
+
+### Carriles y cubierta frente al centro comercial
+
+![Calzada hacia el sur, banda lateral y coches estacionados](media/felo-comercio.jpg)
+
+El [análisis reproducible](../geo/commercial.py) utiliza las dos ortofotos indicadas arriba. Cada imagen se proyecta en el sentido de circulación y se interpola cada 10 cm para localizar máximos de brillo entre dos muestras laterales separadas 80 cm. La resolución de origen sigue siendo 20 cm. A partir de bandas de búsqueda elegidas a mano, se ajustan once rectas por mínimos cuadrados robustos. De 223 máximos por ventanas de 12 m, 220 quedan a menos de 24 cm de su propia recta. Esta cifra describe el ajuste interno, no la precisión geográfica.
+
+La longitud de los trazos y el intervalo entre sus centros se estiman con la toma de 2021, menos afectada por sombras en la calzada este. Se cuentan 70 máximos compatibles con las cuatro secuencias. La [tabla de resultados](../core/commercial.json) guarda el desfase inicial y la mediana de la desviación absoluta de cada serie. Estos datos se usan para reconstruir 84 trazos entre los pasos, incluidos los intervalos ocultos. Las siete líneas laterales se representan continuas. Hay incertidumbre en las interrupciones de acceso, la anchura de la pintura y los cambios posteriores a 2021.
+
+| Calzada | Picos de 2021 | Tramo pintado | Intervalo | Ancho del carril derecho a mitad de tramo | Centro respecto al eje OSM, positivo a la derecha |
+|---|---:|---:|---:|---:|---:|
+| [Centro, hacia el sur](https://www.openstreetmap.org/way/31545092) | 21 | 2,23 m | 7,51 m | 3,29 m | −0,25 m |
+| [Centro, hacia el parque](https://www.openstreetmap.org/way/31545102) | 21 | 2,01 m | 7,47 m | 2,67 m | +1,32 m |
+| [Hipercor, hacia el sur](https://www.openstreetmap.org/way/1332411819) | 14 | 2,41 m | 7,40 m | 3,16 m | +1,12 m |
+| [Hipercor, hacia el parque](https://www.openstreetmap.org/way/197021776) | 14 | 2,30 m | 7,46 m | 3,16 m | +2,11 m |
+
+El centro de salida y el tráfico siguen la mitad del espacio entre la discontinua y la marca derecha. En los primeros y últimos 18 m se suaviza el enlace con la red contigua. El desgaste del asfalto sigue las dos trayectorias y la adherencia de cada neumático se consulta sobre las mismas franjas que se dibujan.
+
+Se importan del extracto de [OpenStreetMap](https://www.openstreetmap.org/copyright) los indicadores de marquesina y banco y las referencias de siete paradas. La [725](https://www.openstreetmap.org/node/596386959) figura sin marquesina. Su poste se desplaza unos 1,55 m hacia la acera para librar la calzada modelada. Las referencias 636, 736, 704, 624, 101011 y 101032 se muestran con cubierta y banco. La forma del mobiliario y la separación de las paradas próximas son aproximadas. No se asignan servicios de guaguas a partir de estos números. Los 42 coches estacionados son una ocupación simulada con colisión. Queda por verificar el uso autorizado de las bandas y la posición de cada vado.
+
+![Vista de la cubierta comercial generada por el simulador](media/cubierta-siete-palmas.jpg)
+
+El [directorio del centro](https://sietepalmascc.com/el-centro/mf-padel-7-palmas) indica seis pistas de pádel en la planta 3. Una es transversal y cinco son longitudinales según lo visible en PNOA de máxima actualidad. Se situaron las [seis pistas](../apps/web/deck.json) con una plantilla de 20 × 10 m, buscando contraste en las líneas de servicio y la divisoria dentro de ±1,2 m de las posiciones iniciales. Se aplicó una corrección común estimada de −1,95 y −1,60 m en los dos ejes locales, comprobando que cada rectángulo cabe en la envolvente de la tercera planta. La altura de juego, la corrección por el desplazamiento aparente de objetos elevados, las redes, los focos, los lucernarios y los paneles carecen de verificación de campo.
+
+![Reflejos de la avenida y estanterías a dos profundidades](media/escaparates-felo.jpg)
+
+Los escaparates simulan dos planos interiores. En calidad media y alta reutilizan las seis vistas del entorno que se generan para la pintura y las ventanillas de los coches. Se corrige el paralaje suponiendo la fachada opuesta a 26 m, con transición a cielo aproximado a distancia. Los reflejos se actualizan por caras y pueden mostrar retraso en movimiento. Los locales y su contenido son interpretaciones originales.
 
 ## Rotonda Doctor Manuel Paradas Fariñós
 
@@ -389,6 +416,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/feria.py
 .venv/bin/python geo/alferez.py
 .venv/bin/python geo/mall.py
+.venv/bin/python geo/commercial.py
 .venv/bin/python geo/farinos.py
 .venv/bin/python geo/forecourt.py
 .venv/bin/python geo/transit.py

@@ -270,7 +270,43 @@ export function vehicleMesh(
     m.side = T.DoubleSide;
     g.add(new T.Mesh(mesh, m));
   };
+  // Wrap the rear bumper with one continuous surface. Keep adjoining
+  // strips on the same perimeter so the corners meet at the waistline.
+  const contour = [
+    [0, 2.158],
+    [0.58, 2.158],
+    [0.686, 2.144],
+    [0.757, 2.116],
+    [0.802, 2.079],
+    [0.837, 2.024],
+    [0.868, 1.951],
+    [0.882, 1.861],
+    [0.856, 1.772],
+  ];
+  const bands = [
+    [0.158, 0.934, 0.062],
+    [0.179, 0.98, 0.014],
+    [0.221, 0.989, 0.005],
+    [0.293, 1, 0.004],
+    [0.355, 1, 0],
+    [0.399, 0.995, 0.008],
+    [0.408, 0.97, 0.061],
+  ];
   for (const sign of [-1, 1]) {
+    const pt = (i: number, j: number) => {
+      const [x, z] = contour[i],
+        [h, scale, depth] = bands[j];
+      return [sign * x * scale, h + 0.034 * Math.max(0, 2.09 - z), z - depth];
+    };
+    for (let i = 1; i < contour.length; i++)
+      for (let j = 1; j < bands.length; j++)
+        ribbon(
+          j <= 3 ? black : paint,
+          pt(i - 1, j - 1),
+          pt(i, j - 1),
+          pt(i, j),
+          pt(i - 1, j),
+        );
     for (let k = 1; k < cabin.length; k++) {
       const a = cabin[k - 1],
         b = cabin[k];
@@ -357,8 +393,8 @@ export function vehicleMesh(
   add(black, 0, 0.376, -2.113, 1.13, 0.271, 0.095, 0.041);
   add(black, 0, 0.636, -2.114, 1.16, 0.124, 0.058, 0.025);
   add(rim, 0, 0.672, -2.149, 1.08, 0.015, 0.01);
-  add(black, 0, 0.242, 2.057, 1.51, 0.169, 0.145, 0.05);
-  add(black, 0, 0.77, 2.112, 1.48, 0.118, 0.053, 0.025);
+
+  add(black, 0, 0.77, 2.112, 1.39, 0.118, 0.053, 0.025);
   add(white, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
   add(white, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
   if (typeof document !== "undefined") {
@@ -472,12 +508,8 @@ export function vehicleMesh(
         ).rotation.y = -d * 0.31;
         add(red, d * 0.595, 0.826, 2.16, 0.41, 0.026, 0.017, 0.006).rotation.y =
           d * 0.176;
-        add(red, d * 0.633, 0.299, 2.124, 0.16, 0.029, 0.017, 0.007);
-        add(black, d * 0.601, 0.194, 2.12, 0.238, 0.082, 0.084, 0.025);
-        add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024, 0.016);
-        add(black, d * 0.601, 0.194, 2.178, 0.18, 0.04, 0.019, 0.01);
       }
-    add(black, 0, 0.337, 2.128, 1.35, 0.028, 0.012);
+    add(black, 0, 0.42, 2.117, 1.18, 0.009, 0.009);
     add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021, 0.01).rotation.z =
       Math.PI / 4;
     add(
@@ -506,9 +538,6 @@ export function vehicleMesh(
         d * 0.176;
       add(amber, d * 0.82, 0.64, -2.108, 0.088, 0.035, 0.026).rotation.y =
         -d * 0.31;
-      add(red, d * 0.633, 0.299, 2.124, 0.16, 0.029, 0.017);
-      add(black, d * 0.601, 0.194, 2.12, 0.238, 0.082, 0.084);
-      add(rim, d * 0.601, 0.194, 2.16, 0.21, 0.057, 0.024);
     }
     red.emissiveIntensity = white.emissiveIntensity = 0.08;
   }
@@ -549,13 +578,62 @@ export function vehicleMesh(
     bar(red, 0.59, 0.795, 2.113, lens, 0.105, 0.073, 0, 0.176, 0.024);
     for (const dy of [0.818, 0.835])
       bar(red, 0.59, dy, 2.151, lens - 0.034, 0.009, 0.015, 0, 0.176, 0.024, 0);
-    bar(rim, 0.637, 0.362, 2.124, 0.35, 0.012, 0.014, 0, 0.13, 0, 0);
+    bar(red, 0.613, 0.348, 2.16, 0.19, 0.021, 0.009, 0, 0.11, 0.015, 0.006);
+    if (!s.ev) {
+      bar(rim, 0.548, 0.224, 2.157, 0.19, 0.059, 0.03, 0, 0.018, 0, 0.022);
+      bar(black, 0.548, 0.224, 2.172, 0.163, 0.041, 0.016, 0, 0.018, 0, 0.016);
+    }
+    for (const x of [0.307, 0.568])
+      bar(black, x, 0.366, 2.16, 0.021, 0.021, 0.012, 0, 0, 0, 0.008);
     if (wagon)
       bar(red, 0.784, 0.902, 2.057, 0.074, 0.178, 0.043, 0, 0.34, -0.23, 0);
     if (saloon)
       bar(paint, 0.372, 0.979, 2.01, 0.736, 0.045, 0.112, 0, 0.061, -0.026, 0);
     bar(reversing, 0.443, 0.782, 2.181, 0.148, 0.038, 0.017, 0, 0.176);
-    bar(red, 0.836, 0.798, 1.897, 0.067, 0.095, 0.367, 0, -0.276);
+    // Keep the side repeater, seams and beltline on the swept skin. The
+    // shoulders change both height and slope at the wheel arches.
+    const flank = (y: number, z: number, stand = 0.004) => {
+      const [, w, b, t] = sill(z),
+        h = (t - y) / Math.max(0.001, t - b);
+      let x = w;
+      if (h < 0.27) x *= 1 - 0.02 * Math.min(1, (0.27 - h) / 0.13);
+      if (h < 0.14)
+        x -= 0.1 * w * clamp((0.14 - h) / (0.14 - 0.045 / (t - b)), 0, 1);
+      if (h > 0.75)
+        x -=
+          0.06 *
+          w *
+          clamp((h - 0.75) / Math.max(0.01, 0.25 - 0.035 / (t - b)), 0, 1);
+      return [d * (x + stand), y, z];
+    };
+    const contour = (
+      m: T.Material,
+      y: number,
+      z: number,
+      end: number,
+      height: number,
+      slope: number,
+      segments: number,
+      stand: number,
+    ) => {
+      for (let j = 0; j < segments; j++) {
+        const a = z + ((end - z) * j) / segments,
+          b = z + ((end - z) * (j + 1)) / segments;
+        const low = y + (a - z) * slope,
+          high = y + (b - z) * slope;
+        ribbon(
+          m,
+          flank(low, a, stand),
+          flank(high, b, stand),
+          flank(high + height, b, stand),
+          flank(low + height, a, stand),
+        );
+      }
+    };
+    const tip = saloon ? 1.69 : wagon ? 1.84 : 1.75;
+    contour(black, 0.775, tip, 2.101, 0.103, -0.022, 10, 0.011);
+    contour(red, 0.795, tip + 0.018, 2.096, 0.061, -0.025, 10, 0.017);
+    contour(red, 0.776, tip + 0.07, 2.099, 0.012, -0.014, 9, 0.017);
     bar(black, 0.929, 0.987, -0.774, 0.266, 0.052, 0.076);
     bar(paint, 1.033, 1.017, -0.764, 0.206, 0.103, 0.188, 0, 0, 0, 0.047);
     bar(
@@ -569,11 +647,56 @@ export function vehicleMesh(
     );
     {
       bar(black, 0.828, 0.943, 0.217, 0.022, 0.021, 2.484, -0.037);
-      bar(rim, 0.906, 0.704, -0.012, 0.025, 0.02, 1.903, -0.045);
-      for (const z of [0.064, 0.955])
-        bar(paint, 0.902, 0.841, z, 0.038, 0.044, 0.177);
-      for (const z of [-0.866, 0.229, 0.99])
-        bar(black, 0.897, 0.578, z, 0.012, 0.585, 0.008);
+      contour(rim, 0.658, -0.895, 0.882, 0.012, 0.052, 13, 0.004);
+      contour(black, 0.647, -0.895, 0.882, 0.009, 0.052, 13, 0.004);
+      for (const z of [0.059, 0.973]) {
+        const y = 0.795 + 0.039 * z;
+        const x = Math.abs(flank(y, z)[0]);
+        bar(
+          black,
+          x,
+          y,
+          z,
+          0.024,
+          0.041,
+          0.155,
+          0,
+          z > 0.5 ? 0.055 : 0,
+          0,
+          0.014,
+        );
+        bar(
+          paint,
+          x + 0.016,
+          y + 0.008,
+          z,
+          0.029,
+          0.028,
+          0.157,
+          0,
+          z > 0.5 ? 0.055 : 0,
+          0,
+          0.013,
+        );
+      }
+      for (const z of [-0.868, 0.229, 1.132]) {
+        let a = z;
+        const lower = z > 1 ? sill(z)[2] + 0.025 : 0.29;
+        for (let j = 0; j < 12; j++) {
+          const v = (j + 1) / 12;
+          const b = z + (z > 1 ? 0.058 : -0.037) * v;
+          const y = lower + (0.85 - lower) * (v - 1 / 12),
+            h = lower + (0.85 - lower) * v;
+          ribbon(
+            black,
+            flank(y, a),
+            flank(y, a + 0.008),
+            flank(h, b + 0.008),
+            flank(h, b),
+          );
+          a = b;
+        }
+      }
       bar(white, 0.729, 0.411, -2.127, 0.116, 0.016, 0.011, 0, 0.295);
       bar(black, 0.51, 0.89, -1.333, 0.008, 0.008, 0.576, -0.116);
     }

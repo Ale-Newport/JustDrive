@@ -1,4 +1,12 @@
-import { boulevards, kerbWidth, stripeCenters } from "../../core/mall.ts";
+import { platform } from "./albahaca.ts";
+import type { Group } from "three";
+import {
+  boulevards,
+  kerbWidth,
+  stripeCenters,
+  stripeQ,
+  paintBands,
+} from "../../core/mall.ts";
 import { at } from "../../core/light-frame.ts";
 import type { Network, Pose } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
@@ -6,6 +14,7 @@ import { member } from "./matias.ts";
 
 // One joint frame per carriageway, including the node at the bus stop.
 export function commercialStreet(
+  group: Group,
   b: Batch,
   props: Batch,
   net: Network,
@@ -42,8 +51,6 @@ export function commercialStreet(
           edge = side * 3.2;
         panel(0, edge, 0, asphalt);
         b.quad(pos(u, edge), pos(d, edge), pos(d, c), pos(u, a), asphalt);
-        if (u >= 6 && u + 1 <= r.length - 6 && u % 3 === 0)
-          panel(edge - 0.054, edge + 0.054, 0.029, white);
         const y = grade(u),
           Y = grade(d);
         const strip = (
@@ -83,8 +90,6 @@ export function commercialStreet(
           strip(width, width + 0.38, 0x918975, 0, -0.52);
         }
       }
-      if (u >= 6 && u + 1 <= r.length - 6 && u % 6 < 3)
-        panel(-0.069, 0.069, 0.032, white);
       if (u % 30 === 16 && u < r.length - 6) {
         const pole = (d: number, h: number) => pos(u, -q - 0.66 + d, h);
         member(props, pole(0, 0), pole(0, 8.35), 0.121, 0.121, 0x57616a);
@@ -100,6 +105,26 @@ export function commercialStreet(
         );
         props.lamps.push(pole(2.7, 8.53));
       }
+    }
+    for (const { start, end, half, line } of paintBands(r)) {
+      for (let u = start; u < end; u += 1) {
+        const d = Math.min(u + 1, end);
+        if (!owns((u + d) * 0.5)) continue;
+        const a = stripeQ(line, u),
+          c = stripeQ(line, d);
+        b.quad(
+          pos(u, a - half, 0.032),
+          pos(d, c - half, 0.032),
+          pos(d, c + half, 0.032),
+          pos(u, a + half, 0.032),
+          white,
+        );
+      }
+    }
+    for (const s of r.stops) {
+      if (!owns(s.u)) continue;
+      const p = at(s.u, Math.max(s.q, kerbWidth(r, s.u) + 0.69), r);
+      platform(group, props, net, p, s.ref, s.shelter, "BUS", s.bench);
     }
     for (const z of r.crossings) {
       if (!inside(z.x, z.z)) continue;
@@ -121,6 +146,30 @@ export function commercialStreet(
   }
 }
 
+// Return signed distances to the two lane centres and edge lines.
+// Interpolate along the measured road, including the opposing carriageway.
+function wearFrame(index: number) {
+  const r = boulevards[index],
+    { left, middle, right } = r;
+  const params = (u: number) => {
+    const m = stripeQ(middle, u),
+      a = left ? stripeQ(left, u) : -4.93,
+      d = stripeQ(right, u);
+    return (
+      "vec4(" +
+      [(a + m) / 2, (d + m) / 2, a, d].map((n) => n.toFixed(5)).join(",") +
+      ")"
+    );
+  };
+  const c = Math.cos(r.yaw),
+    s = Math.sin(r.yaw);
+  return `{
+ vec2 delta=gcPosition.xz-vec2(${r.x.toFixed(2)},${r.z.toFixed(2)});
+ vec2 axis=vec2(${c.toFixed(7)},${s.toFixed(7)});
+ lanesMall=vec4(dot(delta,vec2(-axis.y,axis.x)))-mix(${params(0)},${params(r.length)},dot(delta,axis)/${r.length.toFixed(3)});
+ }`;
+}
+
 // Tile joints, repairs, wheel wear and parking strip dust in a shared
 // map frame. Keep the two carriageways in phase across streaming cells.
 export const boulevardMaterial = `
@@ -136,14 +185,20 @@ export const boulevardMaterial = `
       vec2 uv=vec2(alongMall,crossMall);
       bool roadMall=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
       if(roadMall){
-        float rut=abs(abs(offsetMall-1.56)-.78+(gcNoise(uv*vec2(.17,.61))-.5)*.11);
+        vec4 lanesMall;
+        if(north){
+          if(crossMall<spacing*.5)${wearFrame(0)}else${wearFrame(1)}
+        }else{
+          if(crossMall<spacing*.5)${wearFrame(2)}else${wearFrame(3)}
+        }
+        float rut=abs(min(abs(lanesMall.x),abs(lanesMall.y))-.78+(gcNoise(uv*vec2(.17,.61))-.5)*.11);
         vec2 repairsMall=uv+vec2(.085,.01)*gcNoise(uv*5.);
         float seams=abs(fract(repairsMall.x*.047)-.5);
         float border=1.-smoothstep(.0008,.0032+fwidth(seams),seams);
         vec2 key=floor(vec2(repairsMall.x*.047+.5,crossMall*.305));
         float scar=hash2(key);
         float rough=gcNoise(uv*vec2(.54,5.3))-.5;
-        float dust=smoothstep(3.1,4.82,offsetMall);
+        float dust=smoothstep(-.1,1.26,max(-lanesMall.z,lanesMall.w));
         diffuseColor.rgb*=1.02-.14*(1.-smoothstep(.035,.48,rut))+.132*rough+.118*(scar-.5)-.28*border;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.115,.092,.071),dust*(.08+.33*grain));
         diffuseColor.rgb*=1.-.41*smoothstep(4.5,4.93,offsetMall);

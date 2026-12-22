@@ -251,6 +251,7 @@ export class View {
     this.model = vehicleMesh(s.car);
     if (s.quality > 0) {
       this.reflections = new StreetReflections(s.quality);
+      this.world.shopReflection = this.reflections;
       this.reflections.apply(this.model);
     }
     this.root.add(this.model);

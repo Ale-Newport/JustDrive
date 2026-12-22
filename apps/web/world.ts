@@ -50,7 +50,11 @@ import {
   nearbySignal,
   frame as signalFrame,
 } from "../../core/lights.ts";
-import { centralParking, avenueParking } from "../../core/parking.ts";
+import {
+  centralParking,
+  avenueParking,
+  shoppingParking,
+} from "../../core/parking.ts";
 import { fondosStreet, fondosFacade } from "./fondos.ts";
 import { section as fondosSection } from "../../core/fondos.ts";
 import { fondosParking } from "../../core/parking.ts";
@@ -101,6 +105,7 @@ import {
 import { buildEscaleritas } from "./escaleritas.ts";
 import { gallery } from "./gc23.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
+import type { StreetReflections } from "./reflections.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
 import { lateralSpace, falla } from "../../core/formation.ts";
@@ -209,6 +214,7 @@ export class Batch {
     landmark = false,
     extended = false,
     shade?: ReturnType<typeof canopyShade>,
+    probe?: StreetReflections,
   ) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
@@ -226,12 +232,14 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
+      (probe ? "store-" : "") +
       (shade ? "canopy-" : "") +
       (glazed ? "glazed-" : "") +
       (paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
+      if (glazed && landmark) probe?.bindShop(shader);
       if (shade) {
         shader.uniforms.gcCanopy = { value: shade.map };
         shader.uniforms.gcOrigin = { value: shade.origin };
@@ -830,6 +838,7 @@ export class World {
   cyclists: Cyclist[] = [];
   bay?: Bay;
   parked: Parked[];
+  shopReflection?: StreetReflections;
   footprints = new Map<string, Footprint[]>();
   trunks = new Map<string, Trunk[]>();
   lamps = new Map<string, V[]>();
@@ -866,6 +875,7 @@ export class World {
       ...fondosParking(net),
       ...centralParking(net),
       ...avenueParking(net),
+      ...shoppingParking(net),
       ...lotOccupancy(net),
       ...padCars,
       ...kerbParking(net),
@@ -1054,7 +1064,14 @@ export class World {
               colliders.push(footprint(row));
             }
           if (!colliders.length) return;
-          const mesh = model.mesh(undefined, undefined, true);
+          const mesh = model.mesh(
+            undefined,
+            undefined,
+            true,
+            false,
+            undefined,
+            this.shopReflection,
+          );
           mesh.castShadow = this.quality > 0;
           group.name = "Pintor Felo Monzón · Centros comerciales";
           group.add(mesh);
@@ -1272,7 +1289,14 @@ export class World {
     if (inside(forecourt.x, forecourt.z)) {
       const shop = new Batch();
       buildForecourt(b, props, group, net, this.wet, this.quality > 0, shop);
-      const mesh = shop.mesh(undefined, undefined, true, !!this.skyline);
+      const mesh = shop.mesh(
+        undefined,
+        undefined,
+        true,
+        !!this.skyline,
+        undefined,
+        this.shopReflection,
+      );
       mesh.castShadow = true;
       group.add(mesh);
     }
@@ -1303,6 +1327,7 @@ export class World {
         this.quality > 0,
       );
     commercialStreet(
+      group,
       b,
       props,
       net,

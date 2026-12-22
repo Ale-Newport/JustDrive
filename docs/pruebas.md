@@ -1,5 +1,43 @@
 # Validación de JustDrive
 
+## Arranque en Hoya y calzadas comerciales
+
+El 22 de diciembre de 2026 pasaron 208 pruebas de Node, cuatro de Python, TypeScript y Vite. Sigue el aviso de tamaño del módulo del coche, 595,79 kB minificado y 150,91 kB con gzip. Los [42 recorridos municipales](recorridos.md) terminaron sin recolocaciones. Se mantuvieron las sumas de 621,86 km en seco y 621,85 km en mojado. Cambió ligeramente el máximo de seguimiento de Ingenio y Telde.
+
+### Arranque
+
+El [arrancador](../core/starter.ts) toma como referencia funcional la [descripción de HELLA](https://www.hella.com/techworld/mx/informacion-tecnica/electricos-y-electronica-del-automovil/sistema-de-arranque-y-carga/revision-del-motor-de-arranque/). Se simulan el acoplamiento, el giro eléctrico y el desacoplamiento al iniciar la combustión. Se usa una máquina de corriente continua equivalente referida al cigüeñal. La fuerza contraelectromotriz aumenta con el giro, disminuyendo la corriente. La inercia se toma del modelo de conducción y la resistencia periódica se calcula a partir de las vueltas acumuladas.
+
+Son decisiones de simulación los 55 Ah, la resistencia interna inicial de 8 mΩ, el tiempo de acoplamiento, el rizado de compresión, los umbrales de 1,68 vueltas y 195 rpm y la recarga simplificada. Se integra la energía en bornes durante el giro eléctrico. Se mide el tiempo desde el contacto hasta la entrega al modelo de ralentí. La simulación omite los accesorios, la química de la batería, los cilindros individuales y el desgaste del arrancador. El sonido usa síntesis local. No se midió su semejanza acústica.
+
+| Ensayo | Resultado |
+|---|---|
+| Diez térmicos en frío en el modelo, a 20 °C | Entre 667 y 1.008 ms hasta entregar el control al ralentí. Los diez se estabilizaron cerca de 850 rpm. |
+| Dos eléctricos | Conexión sin giro del arrancador ni gasto en este componente. |
+| Cinco manuales en la salida de Hoya | Diez salidas de 4 m sin acelerar, cinco en seco y cinco en mojado. |
+| Compacto manual con teclado en Chrome | 717 ms, mínimo de 9,7 V, máximo de 373 A, 752 J, 0,6 s de ralentí estable y 4 m. |
+
+Las [pruebas](../tests/start.test.ts) comprueban corriente, energía, caída de tensión, interrupción del giro, falta de combustible, bloqueo con marcha engranada, reanudación a mitad del giro y errores de procedimiento. En [Chrome](../tools/start.mjs) se completaron la demostración y el ejercicio con teclado, se recuperó el mismo informe después de recargar y se rechazó un intento en primera. En Edge 159, Firefox 162 y WebKit 27.2 se inició conducción en Hoya, se alcanzaron 30, 30 y 28 km/h respectivamente y se generaron los informes. La grabación de la demostración en Electron produjo un MP4 H.264 local de 12,73 s a 1600 × 900 sin audio. Se verificó con ffprobe y decodificación completa con ffmpeg.
+
+### Avenida Pintor Felo Monzón
+
+La regeneración del [ajuste de las calzadas y la cubierta](palmas.md#carriles-y-cubierta-frente-al-centro-comercial) repitió las huellas SHA-256 de los dos JSON. Se comprobó el contacto en tres puntos de cada uno de los 84 trazos y las siete marcas laterales, así como los huecos entre trazos. Las doce carrocerías recorrieron por muestreo de posición cada metro de los cinco segmentos sin contacto con los 42 coches estacionados ni con el bordillo. Esta prueba geométrica no comprueba el comportamiento de conductores en movimiento. Se revisó la separación entre las seis pistas y la geometría de cubierta en los dos niveles de detalle.
+
+En Chrome se generaron 17 vistas por configuración, incluida una de control en la GC-60. Se usó calidad alta a las 15 h y a las 22 h con lluvia, y baja a las 11 h. Las posiciones de cámara y los coches estacionados próximos quedaron libres de huellas bloqueantes. Se comprobaron la carga y retirada del grupo comercial y del vidrio de las pistas. Las carrocerías recibieron un paragolpes trasero continuo, pilotos laterales y juntas que siguen el perfil de las puertas. Se verificaron posiciones y normales finitas para los doce vehículos en las variantes de tráfico y conducción.
+
+En Electron local en un M2 Max, calidad alta y lluvia en la salida del centro, la preparación tardó 10,88 s. Con el freno pisado, tras 60 cuadros iniciales se recorrieron dos veces las ocho vistas. Hubo cero enlaces nuevos de programas gráficos y cero intervalos por encima de 50 ms en esos 480 cuadros. El mayor intervalo fue de 32 ms. Es una medición puntual en este equipo.
+
+```sh
+.venv/bin/python geo/commercial.py
+node --import tsx --test tests/start.test.ts tests/mall.test.ts tests/vehicle-mesh.test.ts
+node --import tsx tools/start.mjs http://127.0.0.1:5173/
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --hour=22 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --mall --low --hour=11
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --mall --cameras
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --start
+```
+
 ## Marchas y pabellón en Hoya del Enamorado
 
 El 22 de diciembre de 2026 se ejecutaron 199 pruebas de Node, cuatro de Python y la compilación TypeScript y Vite. Pasaron todas. Vite mantiene el aviso por el módulo del coche de 594,72 kB minificado, 150,33 kB con gzip. La regeneración del plano produjo el mismo SHA-256. En los [42 recorridos municipales](recorridos.md) el automático completó 621,86 km en seco y 621,85 km en mojado sin recolocaciones.

@@ -11,6 +11,9 @@ import {
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
 import { fixtures, nearPad, padPavement, slot } from "../../core/forecourt.ts";
+import { StartLesson } from "../../core/start-lesson.ts";
+import { StartPlot } from "./start-plot.ts";
+import { ignition } from "../../core/starter.ts";
 import { GearLesson, gearSite } from "../../core/gear-lesson.ts";
 import { clutchSite, ClutchLesson } from "../../core/clutch-lesson.ts";
 import { digitalClutch } from "../../core/clutch.ts";
@@ -176,6 +179,7 @@ export async function drive(
     demo =
       type === "tunnelDemo" ||
       type === "bayDemo" ||
+      type === "startDemo" ||
       type === "gearDemo" ||
       type === "clutchDemo" ||
       type === "windDemo" ||
@@ -315,15 +319,26 @@ export async function drive(
       '<div><b id="stroke"></b><span id="sliding"></span></div><div class="travel"><i id="targetRPM"></i><i id="shaftRPM"></i></div><div><span id="load"></span><span id="loss"></span></div>';
   }
   const practice =
-    !incident && s.mode === 2 && s.lesson === 4 && !spec.auto && !s.assist
+    !incident &&
+    s.mode === 2 &&
+    (s.lesson === 4 || s.lesson === 3) &&
+    !spec.auto &&
+    !s.assist
       ? clutchSite(net)
       : undefined;
-  const bite =
+  const atPark =
     practice &&
     start.edge === practice.edge &&
-    Math.abs(start.t - practice.t) < 0.001
-      ? new ClutchLesson()
-      : undefined;
+    Math.abs(start.t - practice.t) < 0.001;
+  const bite = atPark && s.lesson === 4 ? new ClutchLesson() : undefined;
+  const startup = atPark && s.lesson === 3 ? new StartLesson(c) : undefined;
+  let plot: StartPlot | undefined;
+  if (startup) {
+    $("keys").classList.add("bite", "gears", "startup");
+    $("keys").innerHTML =
+      '<div><b id="stroke"></b><span id="sliding"></span></div><canvas id="ignitionChart" width="600" height="94" aria-label="Régimen y tensión durante los primeros 2,5 s"></canvas><div><span id="load"></span><span id="loss"></span></div>';
+    plot = new StartPlot($<HTMLCanvasElement>("ignitionChart"));
+  }
   if (bite) {
     $("keys").classList.add("bite");
     $("keys").innerHTML =
@@ -341,7 +356,7 @@ export async function drive(
       : undefined;
   const traffic = new Traffic(
     net,
-    tunnel || back || transit || rain || steering || bite || gears
+    tunnel || back || transit || rain || steering || bite || gears || startup
       ? 0
       : s.density,
     s.seed,
@@ -429,6 +444,7 @@ export async function drive(
       : undefined;
   if (tunnel) report.tunnel = tunnel.attempt;
   if (back) report.reverseBay = back.attempt;
+  if (startup) report.startup = startup.attempt;
   if (gears) report.gears = gears.attempt;
   if (bite) report.bite = bite.attempt;
   if (steering) report.steering = steering.attempt;
@@ -441,7 +457,8 @@ export async function drive(
   else if (ring instanceof YieldLesson) report.yield = ring.attempt;
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
-  let hold = (!!tunnel || !!back || !!signals?.attempt.night) && !demo,
+  let hold =
+      (!!startup || !!tunnel || !!back || !!signals?.attempt.night) && !demo,
     furthest = 0;
   const bay = view.world.bay;
   const cross = traffic.crossing,
@@ -484,6 +501,7 @@ export async function drive(
   if (demo || review) $("touch").hidden = true;
   else if (
     report.tunnel ||
+    report.startup ||
     report.gears ||
     report.bite ||
     report.steering ||
@@ -511,6 +529,9 @@ export async function drive(
       '<button data-touch="reverse">R</button>' +
       '<button data-touch="hand">F. mano</button>' +
       '<button data-touch="rightTurn" aria-label="Intermitente derecho">↱</button>';
+    if (startup)
+      pad.innerHTML =
+        '<button data-touch="clutch">Embrague</button><button data-touch="down">−</button><button data-touch="start">Contacto</button><button data-touch="up">＋</button><button data-touch="hand">F. mano</button>';
     if (bite || gears)
       pad.innerHTML =
         '<button data-touch="clutch">Embrague</button><button data-touch="up">＋</button><button data-touch="down">−</button>';
@@ -588,6 +609,7 @@ export async function drive(
       ...c,
       clutch: { ...c.clutch },
       shaft: { ...c.shaft },
+      starter: { ...c.starter },
       tyres: c.tyres.map((t) => ({ ...t })),
     },
     signalOffset: view.world.signalOffset || undefined,
@@ -700,13 +722,10 @@ export async function drive(
     // initial latch on the event, then keep braking only while held.
     if (code === k.hand) hold = false;
     if (code === k.start) {
-      if (!c.on && (spec.auto || !c.gear || u.clutch > 0.7)) {
-        c.on = true;
-        c.rpm = 850;
-      } else if (c.on && Math.abs(c.v) < 0.1) {
-        c.on = false;
-        c.rpm = 0;
-      }
+      const issue = startup
+        ? startup.key(c, u)
+        : ignition(c, spec, u.clutch, s.assist);
+      if (issue) warn(issue);
     }
     if (code === k.up) change(spec.auto || s.assist ? 1 : c.gear + 1);
     if (code === k.down) change(spec.auto || s.assist ? 0 : c.gear - 1);
@@ -1077,6 +1096,7 @@ export async function drive(
       lights = t > 0.68;
       tunnel.drive(c, u, t);
     } else if (type === "bayDemo" && back) back.drive(c, u, t);
+    else if (type === "startDemo" && startup) startup.drive(c, u, t);
     else if (type === "gearDemo" && gears) gears.drive(c, u, t);
     else if (type === "clutchDemo" && bite) bite.drive(c, u, t);
     else if (type === "windDemo" && steering) steering.drive(c, u, t);
@@ -1267,6 +1287,16 @@ export async function drive(
       back.check(c, u, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = back.prompt(c, u);
     }
+    if (startup) {
+      startup.check(c, u, contact || curb !== undefined);
+      plot?.tick(c);
+      if (ticks % 12 === 1)
+        $("nav").textContent = startup.prompt(
+          c,
+          u,
+          s.keys.start.replace("Key", ""),
+        );
+    }
     if (gears) {
       gears.check(c, u, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = gears.prompt(c, u);
@@ -1322,33 +1352,36 @@ export async function drive(
           ? 35
           : back
             ? 14
-            : gears
-              ? 19
-              : bite
-                ? 13
-                : steering
-                  ? 26
-                  : signals
-                    ? 36
-                    : shift
-                      ? 29
-                      : rain
-                        ? 33
-                        : transit
-                          ? 38
-                          : braking
-                            ? 18
-                            : ring instanceof JunctionLesson
-                              ? 37
-                              : ring
-                                ? 31
-                                : hill
-                                  ? 11
-                                  : report.crossing
-                                    ? 27
-                                    : 16) ||
+            : startup
+              ? 16
+              : gears
+                ? 19
+                : bite
+                  ? 13
+                  : steering
+                    ? 26
+                    : signals
+                      ? 36
+                      : shift
+                        ? 29
+                        : rain
+                          ? 33
+                          : transit
+                            ? 38
+                            : braking
+                              ? 18
+                              : ring instanceof JunctionLesson
+                                ? 37
+                                : ring
+                                  ? 31
+                                  : hill
+                                    ? 11
+                                    : report.crossing
+                                      ? 27
+                                      : 16) ||
         (!tunnel &&
           !back &&
+          !startup &&
           !gears &&
           !bite &&
           !steering &&
@@ -1435,7 +1468,8 @@ export async function drive(
       c =
         current.car.pressure === undefined ||
         !current.car.clutch ||
-        !current.car.shaft
+        !current.car.shaft ||
+        !current.car.starter
           ? restoreVehicle(current.car)
           : current.car;
       actors = current.actors;
@@ -1583,7 +1617,17 @@ export async function drive(
         : "",
       flash && turn !== 1 ? "◀" : "",
       u.hand ? "FRENO" : "",
-      !c.on ? "Motor parado · I para arrancar" : "",
+      c.starter.active
+        ? (c.starter.firing ? "Encendido" : "Arrancando") +
+          " · " +
+          Math.round(c.rpm) +
+          " rpm"
+        : !c.on
+          ? (c.starter.fault || "Motor parado") +
+            " · " +
+            s.keys.start.replace("Key", "") +
+            " para arrancar"
+          : "",
       high ? "Largas" : lights ? "Cruce" : "",
       fog ? "Antiniebla" : "",
       c.clutch.lining > 180 ? "EMBRAGUE CALIENTE" : "",
@@ -1600,11 +1644,22 @@ export async function drive(
       .join(" · ");
     $("keys").hidden =
       review ||
-      (!gears &&
+      (!startup &&
+        !gears &&
         !bite &&
         !demo &&
         (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1))));
-    if (gears) {
+    if (startup) {
+      plot?.draw();
+      $("stroke").textContent = Math.round(c.rpm) + " rpm";
+      $("sliding").textContent =
+        c.starter.volts.toFixed(1) +
+        " V · " +
+        Math.round(c.starter.amps) +
+        " A";
+      $("load").textContent = "Freno " + Math.round(100 * u.brake) + " %";
+      $("loss").textContent = "Embrague " + Math.round(100 * u.clutch) + " %";
+    } else if (gears) {
       const shaft = c.shaft;
       $("stroke").textContent = "Eje " + Math.round(shaft.rpm) + " rpm";
       $("sliding").textContent = shaft.active

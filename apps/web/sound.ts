@@ -12,6 +12,8 @@ export class Engine {
   motor!: OscillatorNode;
   bass!: OscillatorNode;
   motorLevel!: GainNode;
+  starter!: OscillatorNode;
+  crankLevel!: GainNode;
   load!: BiquadFilterNode;
   rumble!: GainNode;
   suspension!: GainNode;
@@ -123,6 +125,12 @@ export class Engine {
     this.pingPan = ctx.createStereoPanner();
     radar.connect(this.ping).connect(this.pingPan).connect(this.master);
     radar.start();
+    this.starter = ctx.createOscillator();
+    this.starter.type = "triangle";
+    this.crankLevel = ctx.createGain();
+    this.crankLevel.gain.value = 0;
+    this.starter.connect(this.crankLevel).connect(this.master);
+    this.starter.start();
     this.motor.start();
     this.bass.start();
   }
@@ -156,6 +164,13 @@ export class Engine {
         : 0,
       0.009,
     );
+    const draw = c.starter.amps;
+    smooth(this.starter.frequency, 83 + c.rpm * 0.91, 0.017);
+    smooth(
+      this.crankLevel.gain,
+      draw > 0 ? 0.089 + Math.min(0.095, draw * 0.00042) : 0,
+      0.013,
+    );
     const base = this.ev
       ? 235 + c.rpm * 0.113
       : Math.max(18, (c.rpm * this.cylinders) / 120);
@@ -169,11 +184,13 @@ export class Engine {
     smooth(this.load.frequency, this.ev ? 1900 : 171 + base * 2.7 + load * 481);
     smooth(
       this.motorLevel.gain,
-      !c.on
-        ? 0
-        : this.ev
-          ? Math.min(0.039, speed * 0.002 + load * 0.019)
-          : (0.084 + 0.123 * load) * (c.changeTime > 0.12 ? 0.58 : 1),
+      c.starter.firing
+        ? 0.12
+        : !c.on
+          ? 0
+          : this.ev
+            ? Math.min(0.039, speed * 0.002 + load * 0.019)
+            : (0.084 + 0.123 * load) * (c.changeTime > 0.12 ? 0.58 : 1),
     );
     const roughness =
       c.tyres?.reduce((sum, w) => sum + (w.rumble ?? 0), 0) / 4 || 0;

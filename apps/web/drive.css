@@ -389,3 +389,20 @@
     margin: 8px 2px;
   }
 }
+#keys.startup #stroke {
+  color: #6ff1c7;
+}
+#ignitionChart {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+}
+#sim:has(.startup) #manoeuvre button {
+  padding-inline: 7px;
+}
+@media (max-height: 520px) {
+  #ignitionChart {
+    height: 25px;
+    margin: 3px 0;
+  }
+}

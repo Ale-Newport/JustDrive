@@ -18,6 +18,10 @@ En **Punto de partida → Hoya del Enamorado · Frente al IES Los Tarahales**, a
 
 ![Las casas, el pabellón y la pista del instituto vistos desde el parque en el simulador](docs/media/tarahales.jpg)
 
+En la web, **Academia → 4. Arranque** permite [volver a arrancar tras un calado en Hoya](docs/uso.md#arranque-en-hoya). La gráfica muestra cómo cambian el régimen del motor y la tensión de la batería.
+
+![Compacto manual en Hoya del Enamorado al engranar primera tras arrancar](docs/media/arranque-hoya.jpg)
+
 En la web, **Academia → 7. Marchas** ofrece una demostración y una [práctica de subida a segunda y reducción a primera](docs/uso.md#cambio-manual-en-hoya). La barra inferior permite seguir la sincronización de la caja. El informe guarda las velocidades de cambio y la energía disipada.
 
 ![El eje primario se aproxima a la velocidad de segunda en el compacto manual](docs/media/marchas-hoya.jpg)
@@ -43,6 +47,8 @@ En **Academia → 6. Dirección** puedes [compensar las rachas de viento en Hoya
 ![Dirección con rachas del oeste y lluvia junto al parque Juan Pablo II](docs/media/viento-hoya.jpg)
 
 Para recorrer la [zona comercial de Siete Palmas](docs/palmas.md#zona-comercial-de-siete-palmas), pulsa la calle de salida y elige **Centro Comercial Siete Palmas** o **El Corte Inglés · Siete Palmas**. Hay una tercera salida hacia el parque por la otra calzada de Pintor Felo Monzón.
+
+La [avenida frente a los centros comerciales](docs/palmas.md#carriles-y-cubierta-frente-al-centro-comercial) incorpora marcas ajustadas a ortofotos, siete paradas y coches estacionados. Los escaparates reflejan el entorno en calidad media y alta.
 
 ![Escaparates de Siete Palmas y reflejos en el asfalto con lluvia de noche](docs/media/centro-noche.jpg)
 
@@ -82,7 +88,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay diecisiete demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay dieciocho demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

@@ -11,6 +11,21 @@ export class StreetReflections {
   private last = -1;
   private street = new T.Uniform<T.CubeTexture | null>(null);
   private strength = new T.Uniform(0);
+  private location = new T.Uniform(new T.Vector3());
+  private display = new T.Uniform(0);
+  // A façade can sample the last full cube. Disable this path while a face
+  // is being captured to avoid reflecting the old reflection in the new one.
+  bindShop(shader: T.WebGLProgramParametersWithUniforms) {
+    shader.uniforms.streetEnvironment = this.street;
+    shader.uniforms.streetLocation = this.location;
+    shader.uniforms.streetReady = this.display;
+    shader.fragmentShader =
+      `#define LOCAL_STORE_GLASS
+      uniform samplerCube streetEnvironment;
+      uniform vec3 streetLocation;
+      uniform float streetReady;
+      ` + shader.fragmentShader;
+  }
   constructor(private quality: number) {
     const target = () =>
       new T.WebGLCubeRenderTarget(quality === 2 ? 256 : 128, {
@@ -74,6 +89,13 @@ export class StreetReflections {
       Math.abs(speed) < 0.1 ? 0.085 : this.quality === 2 ? 0.015 : 0.031;
     if (this.strength.value && t >= this.last && t - this.last < interval)
       return;
+    if (
+      t < this.last ||
+      root.position.distanceToSquared(this.origin) > 50 ** 2
+    ) {
+      this.face = 0;
+      this.strength.value = this.display.value = 0;
+    }
     this.last = t;
     // The local origin follows the driver. Capture a coherent panorama around
     // the same world point across all six frames, including a change in grade.
@@ -86,6 +108,7 @@ export class StreetReflections {
     const update = renderer.shadowMap.autoUpdate,
       target = renderer.getRenderTarget(),
       visible = player.visible;
+    this.display.value = 0;
     player.visible = false;
     renderer.shadowMap.autoUpdate = false;
     try {
@@ -95,11 +118,14 @@ export class StreetReflections {
         this.face = 0;
         [this.pending, this.complete] = [this.complete, this.pending];
         this.street.value = this.complete.texture;
+        this.location.value.copy(this.origin).negate();
+        this.location.value.y += 1.3;
         this.strength.value = 1;
       }
     } finally {
       renderer.setRenderTarget(target);
       renderer.shadowMap.autoUpdate = update;
+      this.display.value = this.strength.value;
       player.visible = visible;
     }
   }
