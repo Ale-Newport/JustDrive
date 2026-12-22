@@ -19,6 +19,25 @@ export class Pavement {
   add(start: number, end: number, id: number, cos: number, sin: number) {
     if (end > start) this.runs.push(start, end, id, cos, sin);
   }
+  // Negative codes carry interpolated station and cross-section distance
+  // on a curved strip. Use the same two triangles as Batch.quad.
+  panel(
+    end: number,
+    id: -1 | -2 | -3,
+    u: number,
+    U: number,
+    q: number,
+    Q: number,
+    r: number,
+    R: number,
+  ) {
+    const from = end - 18;
+    this.add(from, from + 3, id, u, q);
+    this.add(from + 3, from + 6, id, U, Q);
+    this.add(from + 6, from + 12, id, U, R);
+    this.add(from + 12, from + 15, id, u, r);
+    this.add(from + 15, end, id, u, q);
+  }
   bind(g: T.BufferGeometry) {
     if (!this.runs.length) return false;
     const attr = new Float32Array(g.getAttribute("position").count * 3);
@@ -34,9 +53,48 @@ export class Pavement {
   }
 }
 
-// The type and longitudinal vector are constant across each triangle.
+// Conventional materials use a constant axis. Curved panels use local UVs.
 export const pavementShader = `
- if(gcPaving.x>.5){
+ if(gcPaving.x<-.5){
+   vec2 uv=gcPaving.yz;
+   float mottling=gcNoise(uv*vec2(.41,2.1))*.62+gcNoise(uv*2.7)*.38;
+   if(gcPaving.x> -1.5){
+     float lane=uv.y<0.?-1.575:1.65;
+     float trace=abs(abs(uv.y-lane+.1*(gcNoise(uv*.28)-.5))-.78);
+     float rubber=1.-smoothstep(.078,.39,trace);
+     float parking=smoothstep(3.08,3.8,abs(uv.y));
+     float grit=gcNoise(uv*vec2(4.,12.))*.44+grain*.56;
+     float gutter=smoothstep(4.65,5.25,abs(uv.y));
+     float damp=smoothstep(.22,.74,mottling);
+     diffuseColor.rgb*=1.08-(.082+.18*mottling)*rubber-.19*parking*damp;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.195,.143,.078),gutter*smoothstep(.43,.88,grit)*(.4+.56*damp));
+     vec2 grid=uv*vec2(.26,.65);
+     vec2 corner=abs(fract(grid)-.5);
+     float seal=step(.87,hash2(floor(grid)))*(1.-smoothstep(.39,.403+length(fwidth(grid)),max(corner.x,corner.y)));
+     diffuseColor.rgb*=1.-seal*(.12+.27*smoothstep(.36,.39,max(corner.x,corner.y)));
+     #ifdef WET_STREET
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.054,.075,.103),smoothstep(.51,.89,mottling)*(.4+.33*gutter));
+     #endif
+   }else{
+     vec2 slab=uv*2.5;
+     vec2 inner=abs(fract(slab)-.5);
+     float detail=1.-smoothstep(.086,.7,length(fwidth(slab)));
+     float joint=smoothstep(.448,.497,max(inner.x,inner.y));
+     diffuseColor.rgb*=.72+.21*hash2(floor(slab))+.27*mottling+.09*grain-.31*joint*detail;
+     if(gcPaving.x< -2.5){
+       vec2 button=fract(slab*6.)-.5;
+       diffuseColor.rgb*=1.+(.73*button.y-.06)*(1.-smoothstep(.14,.37,length(button)))*detail;
+     }else{
+       vec2 edging=abs(fract(uv*vec2(.36,.5)+.5)-.5);
+       float border=1.-smoothstep(.052,.073+length(fwidth(uv)),min(edging.x,edging.y));
+       if(uv.x>25. && uv.x<147. && uv.y>0.)diffuseColor.rgb*=.82+.57*border;
+       diffuseColor.rgb*=.76+.24*smoothstep(.23,1.3,abs(uv.y));
+     }
+     #ifdef WET_STREET
+       diffuseColor.rgb*=.67;
+     #endif
+   }
+ }else if(gcPaving.x>.5){
    vec2 axis=gcPaving.yz;
    vec2 uv=vec2(dot(localXZ,axis),dot(localXZ,vec2(-axis.y,axis.x)));
    float dust=gcNoise(surface*.43)*.45+gcNoise(surface*2.83)*.37+grain*.18;

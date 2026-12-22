@@ -252,6 +252,10 @@ En conducción libre, el alumbrado de cruce comienza encendido con el sol a meno
 
 ![Atardecer hacia el oeste desde Alférez Provisional](media/ocaso-alferez.jpg)
 
+### Sobre Hoya del Enamorado
+
+Para explorar la parte alta en conducción libre, abre **Punto de partida → Alférez Provisional · Ladera de Los Tarahales**. Saldrás orientado al sur junto al solar que baja a Hoya. Al pasar el edificio escalonado verás el instituto y un paso con un peatón simulado. Puedes invertir el sentido antes de salir para recorrer el tramo hacia el norte. El paso de ese lado solo tiene pintura y rebajes. Las filas de coches y las apariciones del peatón son simuladas.
+
 ### Giro en Alférez Provisional
 
 Entra en **Academia → 11. Intersecciones**. La demostración sale de la calle Alférez Provisional en sentido sur. Pulsa **C** para observar el paso desde la cabina. Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima e inicia la conducción.

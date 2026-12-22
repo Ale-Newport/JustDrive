@@ -1,3 +1,10 @@
+import {
+  nearUpper,
+  upperFrame,
+  upperLip,
+  upperHeight,
+  upperLength,
+} from "../../core/alferez-sur.ts";
 import transects from "../../core/canopy.json";
 import south from "../../core/hoya-sur.json";
 import { farinosPavement } from "../../core/farinos.ts";
@@ -488,6 +495,18 @@ export function streets(
           ring(0.9, 0.091, 0x4c3e30);
         }
         continue;
+      }
+      if (quality > 0 && nearUpper({ x, z })) {
+        const { u, q, yaw } = upperFrame({ x, z });
+        const limit = Math.abs(q) - upperLip(u, q);
+        if (
+          u > 1 &&
+          u < upperLength - 1 &&
+          upperHeight(u) > 0.14 &&
+          limit > 0.32 &&
+          limit < 2.8
+        )
+          treeWell(b, net, x, z, false, -Math.sin(yaw), Math.cos(yaw), limit);
       }
       const local = fondosFrame({ x, z });
       const fondos = local.u > -54 && local.u < 325 && Math.abs(local.q) < 8.7;

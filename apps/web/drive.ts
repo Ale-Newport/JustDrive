@@ -14,7 +14,7 @@ import {
 } from "../../core/controls-lesson.ts";
 import { MergeLesson, mergeSite } from "../../core/merge.ts";
 import { boulevard, kerbWidth } from "../../core/mall.ts";
-import { eastLip } from "../../core/home.ts";
+import { westLip, eastLip } from "../../core/home.ts";
 import { coaches } from "../../core/ramal.ts";
 import { Rehearsal, rehearsalSite } from "../../core/rehearsal.ts";
 import { OvertakeLesson } from "../../core/overtake.ts";
@@ -43,6 +43,7 @@ import { digitalClutch } from "../../core/clutch.ts";
 import { timeLabel } from "../../core/daylight.ts";
 import { farinosPavement } from "../../core/farinos.ts";
 import { JunctionLesson, junctionSite } from "../../core/junction-lesson.ts";
+import { upperFrame, upperIndex, upperLip } from "../../core/alferez-sur.ts";
 import { alferezPavement } from "../../core/alferez.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
 import { YieldLesson } from "../../core/yield-lesson.ts";
@@ -1215,11 +1216,18 @@ export async function drive(
         : undefined;
     const shops = boulevard(r[0], c);
     const coords = shops ? local(c, shops) : undefined;
-    const paved =
-      shops && coords
+    const hillside =
+      upperIndex(r[0], net.node(net.from(Math.abs(edge))).z) >= 0
+        ? upperFrame(c)
+        : undefined;
+    const paved = hillside
+      ? upperLip(hillside.u, hillside.q)
+      : shops && coords
         ? kerbWidth(shops, coords.along, coords.right)
-        : park && park.right < 0
-          ? eastLip(park.along)
+        : park
+          ? park.right < 0
+            ? eastLip(park.along)
+            : westLip(park.along)
           : width(r) / 2 +
             lateralSpace(
               r,
@@ -1237,11 +1245,13 @@ export async function drive(
       alferezPavement(r[0], c) ||
       avenuePavement(r[0], c);
     const shared = r[0] === sharedWay;
-    const lateral = coords
-      ? Math.abs(coords.right)
-      : shared
-        ? distance(c, net.point(edge, closest.t, true))
-        : closest.d;
+    const lateral = hillside
+      ? Math.abs(hillside.q)
+      : coords
+        ? Math.abs(coords.right)
+        : shared
+          ? distance(c, net.point(edge, closest.t, true))
+          : closest.d;
     const outside = !flare && lateral > paved + 0.8;
     if (outside && !rough) log("off");
     rough = outside;

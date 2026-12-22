@@ -1,3 +1,4 @@
+import { expandUpperBlock } from "./hoya-alta.ts";
 import { wells } from "./segura.ts";
 import { mallIndex } from "./mall.ts";
 import { silhouette } from "./ballena.ts";
@@ -29,7 +30,8 @@ export function skylineGeometry(
     attributes: number[] = [],
     indices: number[] = [];
   let buildings = 0;
-  const append = (row: number[]) => {
+  const append = (row: number[], roof?: number) => {
+    if (expandUpperBlock(row, net, append)) return;
     if (
       row.length < 7 ||
       mallIndex(row) >= 0 ||
@@ -44,13 +46,19 @@ export function skylineGeometry(
       const u = row[i] / 10,
         v = row[i + 1] / 10;
       const prev = ring.at(-1);
-      if (holes.length || !prev || (prev.x - u) ** 2 + (prev.y - v) ** 2 > 1)
+      if (
+        roof !== undefined ||
+        holes.length ||
+        !prev ||
+        (prev.x - u) ** 2 + (prev.y - v) ** 2 > 1
+      )
         ring.push(new T.Vector2(u, v));
     }
     const h = buildingHeight(row, net);
     if (
       ring.length < 3 ||
-      Math.abs(T.ShapeUtils.area(ring)) < (h < 8 ? 62 : 28)
+      (roof === undefined &&
+        Math.abs(T.ShapeUtils.area(ring)) < (h < 8 ? 62 : 28))
     )
       return;
     const faces = T.ShapeUtils.triangulateShape(ring, holes);
@@ -64,7 +72,7 @@ export function skylineGeometry(
       low = Math.min(low, elevation);
       high = Math.max(high, elevation);
     }
-    const top = high + h - 0.13;
+    const top = (roof ?? high + h) - 0.13;
     for (const contour of [ring, ...holes]) {
       const first = vertices.length / 3;
       for (const [j, v] of contour.entries()) {

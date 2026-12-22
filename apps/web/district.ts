@@ -1,8 +1,16 @@
+import block from "../../core/hoya-alta.json";
 import { lines, station, changeSite } from "../../core/fondos.ts";
 import homes from "../../core/homes.json";
 import { homeLines } from "../../core/home.ts";
 import { padMarks, apron, pad } from "../../core/forecourt.ts";
 import { farinos, farinosMarks } from "../../core/farinos.ts";
+import {
+  upperOrigin,
+  upperStrokes,
+  upperPanels,
+  upperPoint,
+  upperLip,
+} from "../../core/alferez-sur.ts";
 import { alferez, alferezMarks } from "../../core/alferez.ts";
 import { feria, feriaMarks } from "../../core/feria.ts";
 import { centre, divider, island, markings } from "../../core/lazaro.ts";
@@ -30,6 +38,11 @@ export function district(net: Network) {
     : [];
   const origin = hoyaAxis(net)?.origin;
   if (origin) {
+    for (const { ring, floors } of block.parts)
+      shape(
+        ring.map(([x, z]) => [x + block.origin[0], z + block.origin[1]]),
+        floors < 3 ? "#967963" : floors === 5 ? "#c27254" : "#bd9270",
+      );
     const area = (
       outline: { points: number[][] },
       color: string,
@@ -121,6 +134,27 @@ export function district(net: Network) {
         ctx.lineTo(b[0], b[1]);
         ctx.stroke();
       }
+      ctx.save();
+      ctx.beginPath();
+      for (const sign of [-1, 1])
+        for (let i = 0; i < upperPanels.length; i++) {
+          const u = upperPanels[sign < 0 ? i : upperPanels.length - 1 - i];
+          const p = upperPoint(u, sign * upperLip(u, sign));
+          ctx.lineTo(p.x, p.z);
+        }
+      ctx.closePath();
+      ctx.fillStyle = "#717276";
+      ctx.fill();
+      ctx.translate(upperOrigin.x, upperOrigin.z);
+      ctx.strokeStyle = "#fcf5dd";
+      for (const { a, b, width } of upperStrokes) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.translate(alferez.x, alferez.z);
       ctx.strokeStyle = "#fcf5dd";
       for (const { a, b, width } of alferezMarks) {

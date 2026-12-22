@@ -15,6 +15,31 @@ El parque, la plaza, los bloques residenciales y las pistas se pueden reconocer 
 
 La interpolación en la salida produce 168,09 m y una pendiente local del 0,38 % en el sentido de salida. Son resultados del modelo. La malla de 5 m es de terreno desnudo y la referencia insular fuera de ella es un modelo de superficie. La franja de transición de 160 m reduce discontinuidades. Los valores ausentes del mosaico marino se sustituyen por cero. En los 1.553 tramos etiquetados con estructuras se interpola entre extremos de cadenas de grado dos, por separado del suelo. Se desconoce la altura de tablero real, el gálibo y la sección de portales. La malla superficial puede tapar entradas de túneles y algunas rampas pueden quedar desalineadas.
 
+## Alférez Provisional y la ladera de Hoya
+
+En **Punto de partida → Alférez Provisional · Ladera de Los Tarahales** sales hacia el sur. A la derecha queda el solar que baja hasta Hoya del Enamorado. Más adelante se ven el bloque escalonado y el instituto. Al invertir el sentido se circula hacia el paso de la parte norte del tramo.
+
+![Calzada y ladera desde la salida de Alférez Provisional en el simulador](media/alferez-ladera.jpg)
+
+### Eje, carriles y pasos
+
+Se reconstruyeron 272,34 m de la [vía 158805039](https://www.openstreetmap.org/way/158805039) en las aristas 56429 a 56433. Se cotejaron seis vértices del extracto de OpenStreetMap con la vía proyectada. Se compararon imágenes del [PNOA de 2021 y de máxima actualidad](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) del IGN a 20 cm por píxel. Las [peticiones de imagen y sus huellas](../geo/north.json) fijan las dos muestras consultadas.
+
+* Cada 5 m se busca el máximo contraste de la línea central frente a ambos lados, a 45 cm de distancia. En 47 de las 53 estaciones la diferencia entre imágenes es de 18 cm o menos. La mediana de la diferencia absoluta en las 53 fue de 5 cm. La concordancia entre muestras interpoladas no da la precisión absoluta del eje. Se usa el promedio donde concuerdan y la referencia de 2021 en las otras seis. Se suaviza la traza y se vuelve al grafo en los extremos.
+* Mirando al sur, las medianas de los bordes candidatos quedan a 5,25 m a la izquierda y 5,40 m a la derecha del eje. Se obtuvieron 10 y 25 votos en ventanas de 20 m de ambas imágenes. Las marcas de aparcamiento se estiman a 3,15 y 3,30 m. Se mantienen 42 y 24 trazos con un segundo candidato a entre 1,70 y 2,37 m. Los huecos pueden deberse a sombra, desgaste u oclusión. La ocupación de 49 plazas es ficticia.
+* El paso a 43,8 m se representa con las ocho franjas identificadas en máxima actualidad. Falta en la imagen de 2021 y carece de nodo en el extracto. Solo se reproduce su pintura y los rebajes. En el [paso sur](https://www.openstreetmap.org/node/1709357613) se detectaron diez picos de brillo en 2021 y once en máxima actualidad. La escena usa los diez de 2021, centrados a 251,55 m. Un peatón simulado recorre 12,8 m a 1,35 m/s en un ciclo de 41 s compartido por los dos sentidos.
+* Se aislaron once trazos transversales en ventanas inspeccionadas de máxima actualidad. Se situaron tres óvalos por estimación visual. El número 40 procede del atributo de la vía. La orientación y el tamaño de las cifras son interpretativos. No se asignan nuevas sanciones ni se certifica señalización vigente.
+
+### Desnivel hacia Hoya
+
+![Reconstrucción del solar, edificio escalonado e instituto](media/hoya-alta.jpg)
+
+La [huella de 51 vértices](https://www.openstreetmap.org/way/935899176) está etiquetada con una planta. Para la vista cercana, el horizonte, el mapa y la luz ambiental se han usado nueve partes de [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html), de una a cinco plantas. Sus 642,54 m² en planta comparten 640,51 m² con los 662,96 m² de OSM. La colisión conserva el contorno OSM. Se ha supuesto una altura de 3,10 m por planta y apoyos a distintas cotas sobre la pendiente.
+
+Dentro de los cuatro polígonos de tres o más plantas, el 75,27 % de los píxeles en 2021 y el 66,77 % en máxima actualidad cumplen el umbral de teja rojiza del [extractor](../geo/alferez_sur.py). Al desplazar la máscara hasta el mejor ajuste se obtienen 77,22 % y 68,50 %. Se dejan los polígonos en su posición catastral. La prueba respalda la elección del acabado de cubierta, sin determinar las alturas, los huecos ni la fachada.
+
+En la parte alta del [solar de Hoya](../apps/web/hoya-plot.ts) se siguieron trazas claras de forma independiente en las dos imágenes. En tres búsquedas coincidieron a un metro o menos 17 de 35, 34 de 39 y 25 de 32 muestras. Tras descartar grupos cortos se conservaron cinco fragmentos con 72 pares y un punto intermedio interpolado. La malla de tierra sube hasta el borde de la acera. No se ha habilitado una conexión entre calles. Quedan por medir los muros, los accesos, los bordillos, los puntos de luz y los detalles de fachada. Los acabados, alcorques y vegetación son recreaciones.
+
 ## Hoya del Enamorado frente al IES Los Tarahales
 
 En **Punto de partida → Hoya del Enamorado · Frente al IES Los Tarahales**, la calle desciende hacia el norte y la salida mira al sur. Al acercarse al paso se ven tres cubiertas de teja a la izquierda. Pasado el cruce, las pistas del parque quedan a la derecha y el pabellón del [IES Los Tarahales](https://www.gobiernodecanarias.org/educacion/centroseducativos/buscador-centros-openlayers/resultados/detalle?codigo=35010427) a la izquierda.

@@ -1,5 +1,44 @@
 # Validación de JustDrive
 
+## Alférez Provisional y la ladera de Hoya
+
+El 22 de diciembre de 2026 pasaron 326 pruebas de Node, cuatro de Python y la compilación TypeScript y Vite (`npm test`, `.venv/bin/python -m unittest discover geo` y `npm run build`). Vite advierte del módulo de vehículos de 603,96 kB antes de gzip. Se repitió `node --import tsx tools/municipalities.mjs` en los [21 destinos desde Hoya](recorridos.md). Las 42 sesiones terminaron sin recolocaciones y las cifras del informe se mantuvieron.
+
+### Comprobaciones de mapa y física
+
+* Se regeneraron los dos JSON con `.venv/bin/python geo/alferez_sur.py` y la malla de luz con `node --import tsx tools/skylight.mjs`. Las huellas SHA-256 coincidieron en la repetición. Respecto a la revisión `a488acb` cambiaron 3.512 muestras de pérdida de luz y ninguna de la cota de referencia. Se conservó la misma cuadrícula de 960 × 960.
+* Las [nueve pruebas del tramo](../tests/alferez-sur.test.ts) recorren los empalmes de cinco aristas, la proyección inversa hasta el borde de la calzada, los 414 trazos, el paso en ambos sentidos durante un ciclo de 41 s, los dos rebajes y la sección de contacto según la altura. También se comprueban las coordenadas del firme por sector, la superficie de las nueve partes, sus cotas de cubierta en los dos niveles de detalle y la continuidad del solar desde Hoya.
+* Se muestrearon 13.128 posiciones de carrocería cada medio metro sobre ambos carriles, incluyendo las doce configuraciones. La menor separación calculada frente a 49 vehículos estacionados fue de 0,675 m. La comprobación presupone seguimiento ideal del carril.
+* El ensayo de frenada comienza a 38 m del inicio del tramo, con las ruedas girando a 40 km/h, presión de freno inicial nula, pedal a fondo y embrague pisado. Se integra a 120 Hz hasta bajar de 0,05 m/s. Se conserva la pendiente y se mide el desplazamiento del centro de masa. En el control mojado se desconecta la capa de marcas para aislar su efecto. Se usó adherencia en mojado sin lámina de agua acumulada.
+
+| Vehículo | Paso seco | Paso mojado | Control de asfalto mojado |
+|---|---:|---:|---:|
+| Compacto escuela automático | 8,52 m | 12,07 m | 10,87 m |
+| SUV compacto | 7,17 m | 11,01 m | 9,95 m |
+| Eléctrico urbano | 6,96 m | 10,85 m | 9,94 m |
+| Familiar | 8,50 m | 11,77 m | 11,01 m |
+
+Son resultados del modelo con coeficientes simulados. Falta contrastar el frenado con medidas independientes.
+
+### Escena y conducción en carga
+
+Con el servidor de desarrollo en 5173, `node tools/streaming.mjs` y `node tools/streaming.mjs --slope` recorrieron los cambios de sector en Hoya y Alférez. Se ensayó la vuelta atrás con trabajos pendientes y el cierre en las tres calidades. Los sectores entraron de uno en uno, sin publicar en la espera obstáculos de zonas incompletas. En Alférez, la transición de 20 a 25 sectores en alta ocupó once observaciones de animación, incluidas las dos de los extremos.
+
+En Chrome local, `node tools/hillside.mjs` en alta a las 14 h y `node tools/hillside.mjs --low --rain --night` de noche con lluvia en baja generaron 16 vistas por serie, entre ellas los dos sentidos, el paso del peatón, el ascenso desde Hoya y las cubiertas. Se comprobó la carga de 25 y 9 sectores respectivamente. En esas vistas, el coche y los 49 estacionados pasaron la comprobación de obstáculos cargados. No se registraron errores de página ni de consola.
+
+`node tools/streaming.mjs http://127.0.0.1:5173/ --slope` eligió la nueva salida desde el menú, aceleró en cabina, frenó y abrió el informe en Chrome con calidad y tráfico altos. Se recorrieron 38 m con lluvia y una profundidad máxima de agua simulada de 2,68 mm. Esta prueba usa la interfaz y una ventana de distancia redondeada, por lo que las cifras pueden variar.
+
+En Electron con Apple M2 Max, `node tools/benchmark-desktop.mjs --slope` recorrió 80 m desde cabina a 1920 × 1080 en calidad alta, tráfico alto, lluvia de hasta 3 mm y reloj 60×. Se midieron ocho ventanas de 1,7 s por arranque. En el cruce al sur de z = 11.520 m, el sector 289_74 tardó de 56,3 a 60,4 ms solo en construir geometría en tres pasadas de diagnóstico en Chrome. Esa observación motivó fraccionar el trabajo entre fases.
+
+| Construcción local | Máximo en la sexta ventana, perfil nuevo | Máximo en la sexta ventana, reapertura | Intervalos superiores a 50 ms en las 16 ventanas |
+|---|---:|---:|---:|
+| Un sector por turno | 298,5 ms | 66,4 ms | 3 de 1.910 |
+| Sector con pausas entre fases | 49,9 ms | 50,2 ms | 1 de 1.918 |
+
+En la segunda pareja se registraron de 62,91 a 77,47 llamadas de animación por segundo según la ventana. Entre el clic y la desaparición de la pantalla de carga pasaron 3.082 y 3.054 ms. En la primera pareja fueron 13.979 y 2.980 ms. Un perfil nuevo puede reutilizar cachés del sistema. Con dos arranques por versión no se puede atribuir el valor de 298,5 ms a una sola causa ni garantizar esa cadencia en otro equipo.
+
+![Sesión local en Electron al final de la frenada en Alférez Provisional](media/alferez-cabina.jpg)
+
 ## Carga de sectores al circular por Hoya
 
 En la [versión 1650e47](https://github.com/Ale-Newport/JustDrive/actions/runs/51136908287) se verificaron los siete archivos principales de Pages comparándolos byte a byte con la compilación local. El tema 25 se completó desde Pages con demostración y mando simulado. El informe de 305 m mostró 77,6 s desde la salida, márgenes de 1,72 y 0,78 m, esperas de 15,8 y 9,6 s, sin faltas ni calados. Tras recargar, el informe se conservó y la repetición detectó el exceso de velocidad. En Chrome local se repitieron con éxito las pruebas de aparcamiento en línea, paso de peatones, embrague, cambio y viento. El aparcamiento registró 7,1 m marcha atrás sin contactos. En el ejercicio de viento la desviación máxima respecto al centro fue de 3 cm.

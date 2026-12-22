@@ -25,7 +25,10 @@ import {
   approachEnd,
 } from "../../core/home.ts";
 import { SectorQueue } from "./sector-queue.ts";
-import { buildPlot, plotShader } from "./hoya-plot.ts";
+import { upperRoad, upperIndex } from "../../core/alferez-sur.ts";
+import { buildUpperRoad, upperParking } from "./alferez-sur.ts";
+import { upperResidence, upperFinish } from "./hoya-alta.ts";
+import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
@@ -173,20 +176,25 @@ export class Batch {
     // The clipped faces remain available to cars travelling above it.
     if (this.cuts?.length) {
       let pieces: V[][] | undefined;
-      const hidden: V[][] = [];
+      let hidden: V[][] | undefined;
+      const left = Math.min(a[0], b[0], c[0]),
+        right = Math.max(a[0], b[0], c[0]),
+        north = Math.min(a[2], b[2], c[2]),
+        south = Math.max(a[2], b[2], c[2]);
       for (const volume of this.cuts) {
         if (
-          Math.max(a[0], b[0], c[0]) < volume.minX ||
-          Math.min(a[0], b[0], c[0]) > volume.maxX ||
-          Math.max(a[2], b[2], c[2]) < volume.minZ ||
-          Math.min(a[2], b[2], c[2]) > volume.maxZ
+          right < volume.minX ||
+          left > volume.maxX ||
+          south < volume.minZ ||
+          north > volume.maxZ
         )
           continue;
+        hidden ??= [];
         pieces = (pieces ?? [[a, b, c]]).flatMap((poly) =>
           outside(poly, volume, hidden),
         );
       }
-      if (pieces && hidden.length) {
+      if (pieces && hidden?.length) {
         for (const v of pieces)
           for (let k = 2; k < v.length; k++)
             this.face(v[0], v[k - 1], v[k], col);
@@ -423,6 +431,7 @@ export class Batch {
      ${feriaShader}
      ${southShader}
      ${plotShader}
+     ${upperFinish}
      ${farinosMaterial}
      ${padMaterial}
      ${alferezShader}
@@ -692,7 +701,12 @@ function palm(b: Batch, x: number, y: number, z: number, h: number) {
   }
 }
 function building(b: Batch, raw: number[], net: Network, near: boolean) {
-  if (eastResidence(b, raw, net, near) || terrace(b, raw, net, near)) return;
+  if (
+    upperResidence(b, raw, net, near) ||
+    eastResidence(b, raw, net, near) ||
+    terrace(b, raw, net, near)
+  )
+    return;
   const corners: T.Vector2[] = [];
   for (let j = 1; j < raw.length; j += 2)
     corners.push(new T.Vector2(raw[j] / 10, raw[j + 1] / 10));
@@ -1009,6 +1023,7 @@ export class World {
       ...schoolParking(net),
       ...schoolLot(),
       ...alferezParking(net),
+      ...upperParking(net),
     ];
   }
   markBay(bay: Bay) {
@@ -1306,6 +1321,16 @@ export class World {
     // The car may have crossed back while waiting. No geometry, signals
     // or collision data have been allocated for this sector yet.
     if (this.closed || !this.needed.has(sector)) return;
+    const budget = this.queue.budget(cx, cz);
+    // Keep incomplete geometry and colliders private until every phase
+    // has finished. A refocus can release a waiter just to cancel it.
+    const cancelled = async () => {
+      const wait = budget?.();
+      if (wait) await wait;
+      if (!this.closed && this.needed.has(sector)) return false;
+      dispose(group);
+      return true;
+    };
     const sky = nearAtlas({ x: originX + 80, z: originZ + 80 }, 80)
       ? this.sky?.map
       : undefined;
@@ -1370,6 +1395,7 @@ export class World {
       );
       if (road) group.add(road);
     }
+    if (budget && (await cancelled())) return;
     if (local) {
       const road = gallery(
         new Batch(),
@@ -1381,6 +1407,7 @@ export class World {
       );
       if (road) group.add(road);
     }
+    if (budget && (await cancelled())) return;
     const overlay = new Batch();
     if (tunnels.length)
       for (const parts of [b, props, houses]) {
@@ -1388,7 +1415,6 @@ export class World {
         parts.overlay = overlay;
       }
     const footprints: Footprint[] = [];
-    this.footprints.set(cx + "_" + cz, footprints);
     const key = cx * 512 + cz;
     const additions = net.palmas?.city.additions[key] || [];
     for (const rows of [...blocks, additions, western ? hillside : []])
@@ -1403,6 +1429,7 @@ export class World {
             building(houses, pts, net, this.quality > 0);
         }
       }
+    if (budget && (await cancelled())) return;
     const trees: Trunk[] = [];
     streets(
       group,
@@ -1416,7 +1443,6 @@ export class World {
       trees,
       this.sway,
     );
-    if (trees.length) this.trunks.set(cx + "_" + cz, trees);
     schoolArea(group, b, props, net, inside);
     if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495)
       hoyaAxis(b, props, net, inside);
@@ -1432,6 +1458,7 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    if (budget && (await cancelled())) return;
     b.cuts = undefined;
     const arenaBase =
       net.palmas &&
@@ -1501,8 +1528,20 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
-    if (this.bay && inside(45824, 11468))
+    if (
+      originX < 45971 &&
+      originX + size > 45888 &&
+      originZ < 11605 &&
+      originZ + size > 11330 &&
+      Array.from(nearby).some(
+        (i) => upperIndex(net.way(i)[0], net.segment(i).a.z) >= 0,
+      )
+    )
+      buildUpperRoad(b, props, net, this.wet, inside);
+    if (this.bay && inside(45824, 11468)) {
       buildPlot(props, net, this.quality > 0);
+      buildUpperPlot(props, net, this.quality > 0);
+    }
     if (inside(southSite.x, southSite.z)) {
       const school = new Batch();
       buildSouth(school, net, this.quality > 0);
@@ -1549,6 +1588,7 @@ export class World {
       originZ + 80,
       this.wet ? 0x343b40 : asphalt,
     );
+    if (budget && (await cancelled())) return;
     for (const i of nearby) {
       if (
         net.gc23.byEdge.has(i) ||
@@ -1659,7 +1699,8 @@ export class World {
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
-      for (const d of avenue ? [] : [0, l]) {
+      const fitted = upperIndex(r[0], a.z) >= 0;
+      for (const d of avenue || fitted ? [] : [0, l]) {
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
@@ -1687,7 +1728,7 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
       }
-      for (let d = 0; !avenue && d < l; d += 3) {
+      for (let d = 0; !avenue && !fitted && d < l; d += 3) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
@@ -2088,6 +2129,7 @@ export class World {
             !crossingAt(control[1]) &&
             !feriaZebras.has(control[1]) &&
             !alferezZebras.has(control[1]) &&
+            control[1] !== upperRoad.node &&
             !farinosZebras.has(control[1]) &&
             !mallZebras.has(control[1]) &&
             !schoolCrossing(control[1]) &&
@@ -2201,7 +2243,9 @@ export class World {
         }
       }
     }
-    if (props.lamps.length) this.lamps.set(cx + "_" + cz, props.lamps);
+    this.footprints.set(sector, footprints);
+    if (trees.length) this.trunks.set(sector, trees);
+    if (props.lamps.length) this.lamps.set(sector, props.lamps);
     if (props.xyz.length) {
       const mesh = props.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;

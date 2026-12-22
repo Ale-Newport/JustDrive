@@ -32,6 +32,13 @@ import {
   southLane,
 } from "./home.ts";
 import { axisMarked } from "./hoya-axis.ts";
+import {
+  upperLane,
+  upperIndex,
+  upperRamp,
+  upperPaint,
+  upperArea,
+} from "./alferez-sur.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
 import { boulevard, commercialLane, mallPaint, mallArea } from "./mall.ts";
@@ -379,6 +386,10 @@ export class Network {
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
     const arena = way?.[0] === arenaWay && Math.abs(p.z - 11393.5) < 10;
+    const hillside =
+      way &&
+      way[0] === 158805039 &&
+      upperIndex(way[0], this.node(this.from(Math.abs(i))).z) >= 0;
     const junction = way && nearAlferez(way[0], p);
     const circle = way && nearFeria(way[0], p);
     const roundabout = way && inJunction(way[0], p, 43);
@@ -411,6 +422,7 @@ export class Network {
       raised ||
       circle ||
       junction ||
+      hillside ||
       roundabout ||
       park ||
       material !== "asphalt"
@@ -443,6 +455,7 @@ export class Network {
           (school && schoolPaint(point)) ||
           (circle && feriaPaint(point)) ||
           (junction && alferezPaint(point)) ||
+          (hillside && upperPaint(point)) ||
           (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
             : patchAt(concrete ? "concrete" : material, point, park);
@@ -457,22 +470,31 @@ export class Network {
           }
         } else if (
           s.tread &&
-          (fondos || hoya || park || shopping || ramp || bends || lights) &&
+          (fondos ||
+            hoya ||
+            park ||
+            shopping ||
+            ramp ||
+            bends ||
+            lights ||
+            hillside) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = bends
-            ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
-            : ramp
-              ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
-              : shopping
-                ? mallArea(shopping, point, yaw, s.tread, scale)
-                : fondos
-                  ? fondosArea(point, yaw, s.tread, this.twoLaneCourse, scale)
-                  : lights && !hoya
-                    ? signalArea(lights, point, yaw, s.tread, scale)
-                    : homeArea(point, yaw, s.tread, scale);
+          const share = hillside
+            ? upperArea(point, yaw, s.tread, scale)
+            : bends
+              ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
+              : ramp
+                ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
+                : shopping
+                  ? mallArea(shopping, point, yaw, s.tread, scale)
+                  : fondos
+                    ? fondosArea(point, yaw, s.tread, this.twoLaneCourse, scale)
+                    : lights && !hoya
+                      ? signalArea(lights, point, yaw, s.tread, scale)
+                      : homeArea(point, yaw, s.tread, scale);
           // The Hoya index unites both sets of markings at the shared boundary.
           if (share > 0) {
             patch.paintShare = share;
@@ -488,6 +510,7 @@ export class Network {
             scale,
           );
         const steer = p.tyres?.[patches.length]?.steer;
+        if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (park) droppedLip(point, p.yaw, patch, s.tread, steer, scale);
         if (fondos && !this.twoLaneCourse)
           stadiumLip(point, p.yaw, patch, s.tread, steer, scale);
@@ -601,6 +624,10 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && r[0] === 158805039) {
+      const section = upperIndex(r[0], i > 0 ? a.z : b.z);
+      if (section >= 0) return upperLane(section, t, Math.sign(i));
+    }
     if (lane && i > 0 && roundWays.has(r[0])) return roundPose(a, b, t);
     if (lane && i > 0 && farinosRing.has(r[0])) return circlePosition(a, b, t);
     const mall =

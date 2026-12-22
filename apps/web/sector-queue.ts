@@ -40,6 +40,19 @@ export class SectorQueue {
       if (this.frame === undefined) this.frame = this.request(this.next);
     });
   }
+  // Distant cells can include the motorway, houses and street furniture.
+  // Return to the same queue between expensive phases without delaying
+  // a teleport or construction of the driver's own cell.
+  budget(x: number, z: number, now: () => number = () => performance.now()) {
+    if (!this.distant(x, z)) return;
+    let start = now();
+    return () => {
+      if (now() - start < 6) return;
+      return this.wait(x, z)?.then(() => {
+        start = now();
+      });
+    };
+  }
   private next = () => {
     const rank = (job: { x: number; z: number }) =>
       (job.x - this.x) ** 2 + (job.z - this.z) ** 2;

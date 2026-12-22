@@ -7,7 +7,7 @@ import { at, frame } from "./light-frame.ts";
 import { coverage, pavingArea } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
 import { north, south, paint } from "./surface.ts";
-import { indexPaint, type Mark } from "./markings.ts";
+import { forty, indexPaint, type Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 import survey from "./homes.json";
 import axis from "./hoya-axis.json";
@@ -137,30 +137,7 @@ for (const [u, q] of survey.ovals) {
   ) => {
     homeLines.push({ a: [u + y, q - x], b: [u + Y, q - X], width });
   };
-  function oval(
-    middle: number,
-    w: number,
-    h: number,
-    n: number,
-    width: number,
-  ) {
-    for (let i = 0; i < n; i++) {
-      const a = (2 * Math.PI * i) / n,
-        d = (2 * Math.PI * (i + 1)) / n;
-      stroke(
-        middle + w * Math.cos(a),
-        h * Math.sin(a),
-        middle + w * Math.cos(d),
-        h * Math.sin(d),
-        width,
-      );
-    }
-  }
-  oval(0, 0.71, 1.04, 40, 0.125);
-  oval(0.235, 0.147, 0.46, 22, 0.097);
-  stroke(-0.153, -0.47, -0.44, 0.165);
-  stroke(-0.463, 0.16, -0.058, 0.16);
-  stroke(-0.145, -0.467, -0.145, 0.477);
+  forty(stroke);
 }
 const marked = indexPaint(homeLines);
 export function homePaint(p: Point) {

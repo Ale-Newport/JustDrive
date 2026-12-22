@@ -54,3 +54,32 @@ test("Al cambiar de sentido se liberan de inmediato el nuevo centro y los sector
   await job(285, 70);
   assert.equal(callbacks.size, 0);
 });
+
+test("Alférez · un sector pesado vuelve a la cola entre fases y deja de esperar si pasa a ser el central", async () => {
+  const { queue, frame, callbacks } = scheduler();
+  let time = 0;
+  const now = () => time;
+  assert.equal(queue.budget(289, 74, now), undefined);
+  queue.focus(287, 72, 2);
+  assert.equal(queue.budget(287, 72, now), undefined);
+  const pause = queue.budget(289, 74, now)!;
+  time = 5.9;
+  assert.equal(pause(), undefined);
+  assert.equal(callbacks.size, 0);
+  time = 6.1;
+  const wait = pause();
+  assert.ok(wait);
+  assert.equal(callbacks.size, 1);
+  time = 62;
+  await frame();
+  await wait;
+  assert.equal(pause(), undefined);
+  time = 72;
+  const resume = pause();
+  assert.ok(resume);
+  queue.focus(289, 74, 2);
+  await resume;
+  assert.equal(callbacks.size, 0);
+  time = 87;
+  assert.equal(pause(), undefined);
+});

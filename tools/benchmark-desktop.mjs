@@ -11,7 +11,8 @@ mkdirSync(".cache", { recursive: true });
 const profile = mkdtempSync(resolve(".cache/desktop-benchmark-"));
 console.log(process.platform, process.arch, cpus()[0]?.model);
 const issues = [];
-const moving = process.argv.includes("--moving");
+const slope = process.argv.includes("--slope");
+const moving = slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -45,6 +46,13 @@ for (const launch of ["new", "reuse"]) {
       );
     await page.waitForSelector("#go:enabled");
     const menuMs = Math.round(performance.now() - begin);
+    if (slope) {
+      await page.click("#place");
+      await page
+        .locator('[data-go^="venue:"]')
+        .filter({ hasText: "Ladera de Los Tarahales" })
+        .click();
+    }
     await click("settings");
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
@@ -94,7 +102,10 @@ for (const launch of ["new", "reuse"]) {
     await page.waitForSelector("#streetNow:not(:empty)");
     await page.waitForSelector("#entry", { state: "detached" });
     const loadMs = Math.round(performance.now() - start);
-    assert.match(await page.innerText("#streetNow"), /Hoya del Enamorado/);
+    assert.match(
+      await page.innerText("#streetNow"),
+      slope ? /Alférez Provisional/ : /Hoya del Enamorado/,
+    );
     await page.keyboard.down("s");
     if (!(await page.innerText("#cycle")).includes("Conductor"))
       await page.keyboard.press("c");
@@ -185,7 +196,10 @@ for (const launch of ["new", "reuse"]) {
       assert.ok(reached > 10);
       await page.waitForTimeout(1000);
       await page.screenshot({
-        path: ".cache/benchmark-moving-" + launch + ".jpg",
+        path:
+          (slope ? ".cache/benchmark-slope-" : ".cache/benchmark-moving-") +
+          launch +
+          ".jpg",
         quality: 94,
       });
     }

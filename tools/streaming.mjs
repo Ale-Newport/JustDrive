@@ -14,7 +14,8 @@ try {
   page.on("console", (m) => {
     if (m.type() === "error") issues.push(m.text().slice(0, 200));
   });
-  if (process.argv[2]) await drive(page, process.argv[2], process.argv[3]);
+  if (process.argv[2] && process.argv[2] !== "--slope")
+    await drive(page, process.argv[2], process.argv[3]);
   else await sectors(page);
   assert.deepEqual(issues, []);
 } finally {
@@ -30,17 +31,24 @@ async function sectors(page) {
     }),
   );
   await page.goto(url);
-  const data = await page.evaluate(async () => {
+  const data = await page.evaluate(async (slope) => {
     const { load } = await import("/core/network.ts");
     const { World } = await import("/apps/web/world.ts");
     const net = await load();
     await net.loadSurface();
     const out = [];
     const next = () => new Promise((r) => requestAnimationFrame(r));
-    const a = net.point(20021, 0.23, true);
-    const b = net.point(20021, 0.31, true);
+    const a = slope
+      ? net.point(56430, 0.468, true)
+      : net.point(20021, 0.23, true);
+    const b = slope
+      ? net.point(56431, 0.31, true)
+      : net.point(20021, 0.31, true);
     const key = (p) => Math.floor(p.x / 160) + "_" + Math.floor(p.z / 160);
-    if (key(a) !== "286_70" || key(b) !== "286_71")
+    if (
+      key(a) !== (slope ? "287_71" : "286_70") ||
+      key(b) !== (slope ? "287_72" : "286_71")
+    )
       throw Error("La salida ya no cruza el límite estudiado");
     for (const quality of [0, 1, 2]) {
       const world = new World(net, quality, true);
@@ -70,10 +78,19 @@ async function sectors(page) {
       await world.update(a);
       check(a);
       const current = world.sectors.get(key(b));
+      const published = () => {
+        for (const id of world.pending.keys())
+          if (
+            !world.sectors.has(id) &&
+            [world.footprints, world.trunks, world.lamps].some((m) => m.has(id))
+          )
+            throw Error("Datos parciales de " + id);
+      };
       const wait = world.update(b, true);
       const counts = [];
       for (let i = 0; i < 80; i++) {
         await next();
+        published();
         if (world.sectors.get(key(b)) !== current)
           throw Error("Se sustituyó la celda activa");
         if (world.pending.size || counts.length)
@@ -103,7 +120,7 @@ async function sectors(page) {
       out.push({ quality, counts, pending });
     }
     return out;
-  });
+  }, process.argv.includes("--slope"));
   console.log(data);
   assert.equal(data.length, 3);
 }
@@ -118,11 +135,20 @@ async function drive(page, url, module) {
       .click();
   await page.goto(url);
   await page.waitForSelector("#go:enabled");
-  if (module)
+  if (module && !module.startsWith("--"))
     assert.equal(
       await page.locator('script[src*="' + module + '"]').count(),
       1,
     );
+  const slope = process.argv.includes("--slope");
+  const road = slope ? /Alférez Provisional/ : /Hoya del Enamorado/;
+  if (slope) {
+    await page.click("#place");
+    await page
+      .locator('[data-go^="venue:"]')
+      .filter({ hasText: "Ladera de Los Tarahales" })
+      .click();
+  }
   await click("settings");
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
@@ -134,7 +160,7 @@ async function drive(page, url, module) {
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.waitForSelector("#entry", { state: "detached" });
-  assert.match(await page.innerText("#streetNow"), /Hoya del Enamorado/);
+  assert.match(await page.innerText("#streetNow"), road);
   if (!(await page.innerText("#cycle")).includes("Conductor"))
     await page.keyboard.press("c");
   await page.keyboard.down("w");
@@ -142,8 +168,12 @@ async function drive(page, url, module) {
     () => Number(document.querySelector("#speed").textContent) > 21,
   );
   await page.keyboard.up("w");
-  await page.waitForFunction(() =>
-    /0[.,]0[3-9] km/.test(document.querySelector("#modeNow").textContent),
+  await page.waitForFunction(
+    (slope) =>
+      (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
+        document.querySelector("#modeNow").textContent,
+      ),
+    slope,
   );
   await page.keyboard.down("s");
   await page.waitForFunction(
@@ -160,5 +190,5 @@ async function drive(page, url, module) {
   await page.waitForSelector("dialog[open]");
   const report = await page.innerText("dialog");
   console.log(report.slice(0, 480));
-  assert.match(report, /Hoya del Enamorado/);
+  assert.match(report, road);
 }

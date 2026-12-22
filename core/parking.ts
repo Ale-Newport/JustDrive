@@ -1,3 +1,4 @@
+import { nearUpper, upperEdges } from "./alferez-sur.ts";
 import { boundary, nearPad } from "./forecourt.ts";
 import { pedalAtPressure } from "./clutch.ts";
 import { localFarinos, farinosSegments } from "./farinos.ts";
@@ -135,11 +136,15 @@ export function hoyaBay(net: Network): Bay | undefined {
 }
 
 // Project the tyre onto a curb normal. The part of the tyre reaching the
-// top of the simulated 14.4 cm curb depends on radius and steering angle.
-export function wheelExtent(spec: (typeof cars)[number], heading: number) {
+// top of each lip depends on its local height, radius and steering angle.
+export function wheelExtent(
+  spec: (typeof cars)[number],
+  heading: number,
+  height = 0.144,
+) {
   return (
     spec.width * 0.067 * Math.abs(Math.cos(heading)) +
-    Math.sqrt(0.144 * (2 * spec.wheel - 0.144)) * Math.abs(Math.sin(heading))
+    Math.sqrt(height * (2 * spec.wheel - height)) * Math.abs(Math.sin(heading))
   );
 }
 
@@ -153,6 +158,7 @@ export function wheelLever(
   spec: (typeof cars)[number],
   heading: number,
   depth: number,
+  height = 0.144,
 ) {
   const x = Math.cos(heading),
     y = Math.sin(heading);
@@ -165,7 +171,7 @@ export function wheelLever(
   };
   return (
     y * reach(spec.width * 0.067, x) -
-    x * reach(Math.sqrt(0.144 * (2 * spec.wheel - 0.144)), y)
+    x * reach(Math.sqrt(height * (2 * spec.wheel - height)), y)
   );
 }
 
@@ -680,7 +686,24 @@ export function feriaCurb(c: Vehicle): Contact | undefined {
     return;
   return polylineCurb(c, kerbSegments);
 }
+// Only test nearby panels at physics frequency. Include the same 4 m
+// fringe as the narrow phase in each bucket, including both endpoints.
+const upperRows = new Map<number, typeof upperEdges>();
+for (const panel of upperEdges) {
+  for (
+    let k = Math.floor((panel.z - 4) / 8);
+    k <= Math.floor((panel.z + 4) / 8);
+    k++
+  ) {
+    if (!upperRows.has(k)) upperRows.set(k, []);
+    upperRows.get(k)!.push(panel);
+  }
+}
 export function alferezCurb(c: Vehicle) {
+  if (nearUpper(c)) {
+    const row = upperRows.get(Math.floor(c.z / 8));
+    return row && polylineCurb(c, row);
+  }
   if (nearAlferez(alferez.ways[0], c)) return polylineCurb(c, alferezSegments);
 }
 function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
@@ -693,7 +716,7 @@ function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
       (i % 2 ? 1 : -1) * spec.track * 0.5,
     ),
   );
-  for (const { x, z, nx, nz, tx, tz, length } of segments) {
+  for (const { x, z, nx, nz, tx, tz, length, height } of segments) {
     if (Math.abs(x - c.x) > 4 || Math.abs(z - c.z) > 4) continue;
     for (let i = 0; i < 4; i++) {
       const w = wheels[i],
@@ -702,7 +725,7 @@ function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
       const u = dx * tx + dz * tz;
       if (u < -0.015 || u > length + 0.015) continue;
       const heading = w.yaw + c.tyres[i].steer - Math.atan2(tz, tx);
-      const depth = wheelExtent(spec, heading) - nx * dx - nz * dz;
+      const depth = wheelExtent(spec, heading, height) - nx * dx - nz * dz;
       if (depth > (deepest?.depth ?? 0) && depth < 0.42)
         deepest = {
           nx,
@@ -711,7 +734,7 @@ function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
           lever:
             (w.x - c.x) * nz -
             (w.z - c.z) * nx +
-            wheelLever(spec, heading, depth),
+            wheelLever(spec, heading, depth, height),
         };
     }
   }

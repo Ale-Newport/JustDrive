@@ -192,6 +192,13 @@ export const venues = [
     z: 11531.6,
     road: { x: 45802.47, z: 11453.36 },
   },
+  {
+    name: "Alférez Provisional · Ladera de Los Tarahales",
+    way: 158805039,
+    x: 45893.25,
+    z: 11510.48,
+    road: { x: 45934.62, z: 11463.48 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { net } from "./load-network.mjs";
 import { atlas } from "../apps/web/skylight.ts";
+import { expandUpperBlock } from "../apps/web/hoya-alta.ts";
 import { buildingHeight } from "../apps/web/skyline.ts";
 import { canopyShade } from "../apps/web/streets.ts";
 import { venueId } from "../apps/web/venues.ts";
@@ -25,6 +26,9 @@ for (let z = 0; z < side; z++)
   }
 let buildings = 0;
 function add(row) {
+  if (!expandUpperBlock(row, net, raster)) raster(row);
+}
+function raster(row, override) {
   // Sports outlines cover open fields inside the stands. Don't fill them.
   if (
     venueId(row) ||
@@ -47,7 +51,7 @@ function add(row) {
     floor = Math.max(floor, net.residentHeight(x, z));
     points.push([(x - x0) / pitch, j]);
   }
-  const roof = floor + buildingHeight(row, net);
+  const roof = override ?? floor + buildingHeight(row, net);
   let used = false;
   for (let j = Math.max(0, Math.ceil(lo)); j < Math.min(side, hi); j++) {
     const cuts = [];

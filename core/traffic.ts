@@ -1,3 +1,4 @@
+import { upperRoad, acrossUpper } from "./alferez-sur.ts";
 import { farinosGap, farinosLink } from "./farinos-lanes.ts";
 import { farinos, farinosRing, farinosWalk, acrossFarinos } from "./farinos.ts";
 import {
@@ -134,6 +135,11 @@ export function pedestrianPhase(net: Network, i: number, time: number) {
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
+  if (net.controls.get(id)?.[1] === upperRoad.node) {
+    const t = (time + (id % 27)) % 41;
+    const duration = 12.8 / 1.35;
+    return t < duration ? t / duration : null;
+  }
   if (
     crossingAt(net.controls.get(id)?.[1]) ||
     refugeNodes.has(net.controls.get(id)?.[1] ?? 0)
@@ -771,6 +777,8 @@ export function pedestrian(t: number, id: number) {
 export function walker(net: Network, i: number, t: number) {
   const u = passage(net, i, t);
   if (u === null) return;
+  if (net.controls.get(net.to(i))?.[1] === upperRoad.node)
+    return acrossUpper(u);
   const s = signalPlan(net.controls.get(net.to(i))?.[1]);
   if (s) return traverse(s, u);
   const platform = net.devices.nodes.get(net.to(i));
