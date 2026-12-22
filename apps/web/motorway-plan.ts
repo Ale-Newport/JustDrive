@@ -8,6 +8,8 @@ import {
   right,
   rampMarks,
 } from "../../core/ramal.ts";
+import { corners, type BendLesson } from "../../core/bend-lesson.ts";
+import { axis, border, lane, north, south } from "../../core/tamaraceite.ts";
 import type { Pose } from "../../core/network.ts";
 import { cars } from "../../core/vehicle.ts";
 import { trafficModel } from "../../core/contact.ts";
@@ -74,6 +76,54 @@ export function motorwayPlan(
     ctx.stroke();
   }
   track((z) => laneX(z), 1.16, "#edbe40", c.z, b);
+  vehicles(ctx, actors);
+}
+
+export function bendPlan(
+  ctx: CanvasRenderingContext2D,
+  c: Pose,
+  b: BendLesson,
+) {
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#233333";
+  ctx.fillRect(0, 0, 360, 360);
+  ctx.translate(180, 237);
+  ctx.scale(2.42, 2.42);
+  ctx.rotate(-Math.PI * 0.5 - c.yaw);
+  ctx.translate(-c.x, -c.z);
+  const a = Math.max(north, c.z - 135),
+    end = Math.min(south, c.z + 135);
+  function line(
+    f: (z: number) => number,
+    width: number,
+    col: string,
+    x = a,
+    y = end,
+  ) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    for (let z = x; z <= y; z++) ctx.lineTo(f(z), z);
+    ctx.stroke();
+  }
+  line(axis, 11, "#566864");
+  line(axis, 7.3, "#293840");
+  for (const k of corners)
+    line(axis, 7.3, "#805b26", Math.max(a, k.start), Math.min(end, k.end));
+  for (const side of [1, -1]) line((z) => border(z, side), 0.51, "#c6d4cd");
+  line(axis, 0.35, "#dbe6dd");
+  line(
+    (z) => lane(z, b.dir).x,
+    0.91,
+    "#ffcc57",
+    b.dir > 0 ? c.z : a,
+    b.dir > 0 ? end : c.z,
+  );
+  vehicles(ctx, b.actors);
+}
+
+function vehicles(ctx: CanvasRenderingContext2D, actors: Pose[]) {
   for (const [j, p] of actors.entries()) {
     const spec = cars[trafficModel(j)];
     ctx.save();

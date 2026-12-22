@@ -673,6 +673,14 @@ export function advance(
   const friction = (j: number) => {
     const material = surfaces[patches?.[j].material ?? "asphalt"];
     const rain = wet ? (patches?.[j].rain ?? 1) : 0;
+    const gravel = patches?.[j].gravelShare;
+    if (gravel !== undefined) {
+      const road = surfaces.asphalt,
+        loose = surfaces.gravel;
+      const dry = road.dry + gravel * (loose.dry - road.dry),
+        damp = road.wet + gravel * (loose.wet - road.wet);
+      return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
+    }
     const fraction = patches?.[j].paintShare;
     if (fraction !== undefined) {
       const road = surfaces[patches?.[j].paintBase ?? "asphalt"],
@@ -987,6 +995,7 @@ export function advance(
         bank + (patch?.bank ?? 0),
         c.x + cos * dx - sin * dy,
         c.z + sin * dx + cos * dy,
+        patch?.gravelShare,
       );
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
@@ -1013,8 +1022,16 @@ export function advance(
     tyre.profile = patches?.[j].height ?? 0;
     const base = patches?.[j].paintBase;
     const texture = base ? surfaces[base] : surface;
-    tyre.rumble = rough ? 1 : texture.height / 0.021;
-    coast += (texture.coast * load) / (m * normal);
+    const share = patch?.gravelShare;
+    const amplitude =
+      share === undefined ? texture.height : surfaces.gravel.height * share;
+    const resistance =
+      share === undefined
+        ? texture.coast
+        : surfaces.asphalt.coast +
+          share * (surfaces.gravel.coast - surfaces.asphalt.coast);
+    tyre.rumble = rough ? 1 : amplitude / 0.021;
+    coast += (resistance * load) / (m * normal);
     // Sprung quarter mass with separate rebound and compression damping.
     const delta = clamp(
       (transferred - nominal) / (m * (steering ? 47 : 44)),

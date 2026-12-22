@@ -38,12 +38,15 @@ export function filmDepth(
   bank: number,
   x: number,
   z: number,
+  gravelShare?: number,
 ) {
   const slope = Math.hypot(grade, bank);
   return (
     (filmSetting(mm) *
       Math.max(0, Math.min(1, rain)) *
-      retention[material] *
+      (gravelShare === undefined
+        ? retention[material]
+        : 1 - gravelShare * (1 - retention.gravel)) *
       (0.51 + 0.49 * pond(x, z))) /
     (1 + 6 * slope)
   );

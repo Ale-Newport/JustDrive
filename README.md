@@ -14,6 +14,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
+En la web, **Academia → 19. Carreteras secundarias** permite [practicar dos curvas en ambos sentidos](docs/uso.md#curvas-en-la-gc-340) en la Carretera General a Tamaraceite, junto a Siete Palmas. Frena antes de cada curva y mantén el coche en tu carril mientras pasa el turismo de frente.
+
+![Encuentro en la GC-340 desde el puesto de conducción](docs/media/curvas-gc340.jpg)
+
 En la web, **Academia → 20. Autovías** permite [practicar el acceso sur de la GC-23](docs/uso.md#autovías-en-la-gc-23). Acelera en el ramal, vigila al turismo que se aproxima por la izquierda y conserva la distancia con el coche de delante bajo la avenida Cronista Martín Moreno.
 
 ![Vista del conductor en la curva de la GC-23](docs/media/autovia-gc23.jpg)
@@ -114,7 +118,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay veintitrés demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay veinticinco demostraciones en 3D con los mandos visibles repartidas entre veintitrés temas. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

@@ -64,7 +64,9 @@ void main(){
    vec3 air=mix(bottom,radiance,.26);
    vec3 shade=mix(vec3(.065,.098,.157),vec3(.172,.102,.116),dusk)*dayLight;
    shade+=vec3(.011,.013,.024)*night;
-   float mask=max(.69*crest.x,max(.48*crest.y,.31*crest.z));
+   // The distant silhouette must remain paler than the last ring of
+   // terrain in front. Otherwise the ridge looks detached from its foot.
+   float mask=max(.213*crest.x,max(.133*crest.y,.077*crest.z));
    radiance=mix(radiance,mix(air,shade,mask*contrast),max(crest.x,max(crest.y,crest.z)));
  }
  gl_FragColor=vec4(radiance,1.);

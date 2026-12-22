@@ -1,3 +1,4 @@
+import { Tamaraceite, onPaint, paintArea, verge } from "./tamaraceite.ts";
 import { Ramp, rampPaint, rampArea, shelter } from "./ramal.ts";
 import { upperWay, roundWays, roundPose, circlePaint } from "./escaleritas.ts";
 import {
@@ -203,6 +204,7 @@ export async function load() {
 export class Network {
   readonly gc23: GC23;
   readonly ramp: Ramp;
+  readonly bends: Tamaraceite;
   meta: Manifest;
   data: Dataset;
   pos: Int32Array;
@@ -316,10 +318,15 @@ export class Network {
       }
     this.gc23.prepare(this);
     this.ramp.prepare(this);
+    this.bends.prepare(this);
   }
   roadHeight(p: Point, i: number) {
     const section = this.gc23.byEdge.get(Math.abs(i));
     if (section) return this.gc23.height(section, p.z);
+    if (this.bends.accessRoad(Math.abs(i)))
+      return this.bends.access.height(this, p);
+    if (this.bends.byEdge.has(Math.abs(i)))
+      return this.bends.height(this, p.x, p.z);
     if (this.ramp.byEdge.has(Math.abs(i))) return this.ramp.height(p.x, p.z);
     if (this.ramp.approach(Math.abs(i)))
       return this.ramp.adjacent(p, this.height(p.x, p.z), Math.abs(i));
@@ -369,11 +376,13 @@ export class Network {
     const lights = way && nearbySignal(way[0], p);
     const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
     const motorway = this.gc23.byEdge.get(Math.abs(i));
+    const bends = this.bends.byEdge.has(Math.abs(i));
     const ramp = this.ramp.byEdge.has(Math.abs(i));
     const upper = way && upperWay(way[0]);
     const patches: Patch[] | undefined =
       (way && way[8] < 0) ||
       upper ||
+      bends ||
       motorway ||
       ramp ||
       station ||
@@ -400,6 +409,7 @@ export class Network {
         const patch: Patch =
           (upper && circlePaint(point)) ||
           (motorway && gcPaint(motorway, point)) ||
+          (bends && onPaint(point.x, point.z)) ||
           (ramp && rampPaint(point.x, point.z)) ||
           (station && padPaint(point)) ||
           (rotunda && farinosPaint(point)) ||
@@ -426,24 +436,33 @@ export class Network {
           }
         } else if (
           s.tread &&
-          (fondos || hoya || park || shopping || ramp) &&
+          (fondos || hoya || park || shopping || ramp || bends) &&
           material === "asphalt" &&
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = ramp
-            ? rampArea(point.x, point.z, yaw, s.tread)
-            : shopping
-              ? mallArea(shopping, point, yaw, s.tread)
-              : fondos
-                ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
-                : homeArea(point, yaw, s.tread);
+          const share = bends
+            ? paintArea(point.x, point.z, yaw, s.tread)
+            : ramp
+              ? rampArea(point.x, point.z, yaw, s.tread)
+              : shopping
+                ? mallArea(shopping, point, yaw, s.tread)
+                : fondos
+                  ? fondosArea(point, yaw, s.tread, this.twoLaneCourse)
+                  : homeArea(point, yaw, s.tread);
           // Keep unrelated markings such as signal stops on their own model.
           if (share > 0) {
             patch.paintShare = share;
             patch.height = 0.001 * share;
           }
         }
+        if (bends)
+          verge(
+            point,
+            p.yaw + (p.tyres?.[patches.length]?.steer ?? 0),
+            s.tread ?? 0.2,
+            patch,
+          );
         if (park) droppedLip(point, p.yaw, patch);
         if (ramp) patch.rain = shelter(point.x, point.z);
         else if (motorway) patch.rain = exposure(motorway, point.z);
@@ -529,6 +548,7 @@ export class Network {
     }
     this.gc23 = new GC23(this);
     this.ramp = new Ramp(this);
+    this.bends = new Tamaraceite(this);
     this.devices = indexDevices(this);
   }
   node(n: number) {
@@ -598,6 +618,10 @@ export class Network {
         yaw: yaw + Math.atan((homeLane(u - 0.05) - homeLane(u + 0.05)) * 10),
       };
     }
+    if (lane && this.bends?.accessRoad(Math.abs(i)))
+      return this.bends.access.pose(i, t);
+    const bend = lane && this.bends?.byEdge.get(Math.abs(i));
+    if (bend) return this.bends.pose(this, bend, i, t);
     const ramp = lane && i > 0 && this.ramp?.byEdge.get(i);
     if (ramp) return this.ramp.position(this, ramp, t, through);
     const section = lane && i > 0 && this.gc23?.byEdge.get(i);

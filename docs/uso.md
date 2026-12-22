@@ -4,6 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Curvas en la GC-340
+
+Abre **Academia → 19. Carreteras secundarias**. **Ver demostración en 3D** recorre la carretera hacia el sur. **Ver el regreso en 3D** la recorre hacia el norte. Pulsa **C** para observar la dirección y el tráfico desde otra cámara.
+
+1. Elige **Preparar sentido sur** o **Preparar sentido norte** y pulsa **Iniciar conducción**. El punto de partida incluye el sentido y el compacto automático. Se seleccionan las 13 h en seco. Puedes cambiar el clima y el viento.
+2. Pulsa y suelta **Espacio**. Usa **W** para acelerar hasta unos 27 km/h. El máximo del ejercicio en recta es de 30 km/h.
+3. Al aproximarte a la banda ámbar del plano, suelta **W** y frena con **S**. Entra a 25 km/h o menos y mantente por debajo del máximo hasta salir de la curva. Corrige con toques cortos de **A** y **D**. El indicador de centímetros mide hacia qué lado estás desplazado.
+4. Mientras pasa el turismo de frente, sigue la curva sin pisar el eje ni la línea de borde. Tras la segunda curva continúa hasta ver **Dos curvas completadas**. Pulsa **Esc → Finalizar y ver informe** para consultar las dos velocidades de entrada, la aceleración lateral máxima y la separación mínima entre los vehículos.
+
+Las velocidades de práctica son consignas didácticas. La vía importada tiene una etiqueta de 40 km/h sin verificar y varias marcas desgastadas. El ejercicio oculta el indicador de la etiqueta. La opción de práctica libre busca una carretera secundaria cerca de la salida elegida.
+
 ### Autovías en la GC-23
 
 Abre **Academia → 20. Autovías**. Elige **Ver demostración en 3D** o **Preparar ramal sur → Iniciar conducción**. El ejercicio selecciona un compacto automático, a las 13 h y en seco. La opción de práctica libre conserva la salida de tu zona.

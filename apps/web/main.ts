@@ -10,6 +10,7 @@ import { mergeSite } from "../../core/merge.ts";
 import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
+import { bendsSite, bendsSuccess } from "../../core/bend-lesson.ts";
 import { motorwaySite, success as motorSuccess } from "../../core/motorway.ts";
 import {
   tunnelSite,
@@ -428,6 +429,20 @@ async function setLesson(i: number, local = false) {
         btn("fitPractice", "Ajustar en la cabina") +
         btn("fitDemo", "Ver demostración en 3D", "secondary") +
         btn("fitLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
+  if (i === 18 && !local && bendsSite(net)) {
+    show(
+      "Curvas en la GC-340",
+      "<p>Carretera General a Tamaraceite · Practica dos curvas enlazadas junto a Siete Palmas. Viene un turismo de frente. Mantén todo el coche en tu carril.</p>" +
+        "<p>Con los mandos iniciales, pulsa y suelta Espacio. Acelera con W y frena con S antes de girar. Da toques cortos de A y D. El plano indica por dónde seguir y destaca las curvas en ámbar.</p>" +
+        "<p>Máximo de 30 km/h en la práctica y 25 km/h en ambas curvas. Son objetivos del ejercicio. Los peraltes y los márgenes son aproximados.</p>" +
+        btn("bendPractice", "Preparar sentido sur") +
+        btn("bendNorth", "Preparar sentido norte", "secondary") +
+        btn("bendDemo", "Ver demostración en 3D", "secondary") +
+        btn("bendReturn", "Ver el regreso en 3D", "secondary") +
+        btn("bendLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
     return;
   }
@@ -1209,20 +1224,27 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
-    case "motorLocal":
-      return setLesson(19, true);
-    case "tunnelLocal":
-      return setLesson(20, true);
+    case "bendLocal":
+      return setLesson(18, true);
+    case "bendPractice":
+    case "bendNorth":
+    case "bendDemo":
+    case "bendReturn":
     case "motorPractice":
     case "motorDemo":
     case "tunnelPractice":
     case "tunnelDemo": {
-      const motor = k === "motorDemo" || k === "motorPractice";
-      const lesson = motor ? 19 : 20;
-      const site = motor ? motorwaySite(net) : tunnelSite(net);
+      const bends = k.startsWith("bend");
+      const motor = k.startsWith("motor");
+      const lesson = bends ? 18 : motor ? 19 : 20;
+      const site = bends
+        ? bendsSite(net, k === "bendNorth" || k === "bendReturn" ? -1 : 1)
+        : motor
+          ? motorwaySite(net)
+          : tunnelSite(net);
       if (!site) return setLesson(lesson, true);
       dlg.close();
-      if (k === "tunnelDemo" || k === "motorDemo") {
+      if (k.endsWith("Demo") || k === "bendReturn") {
         await start(-1, k);
         return setLesson(lesson);
       }
@@ -1241,6 +1263,10 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "motorLocal":
+      return setLesson(19, true);
+    case "tunnelLocal":
+      return setLesson(20, true);
     case "bayLocal":
       return setLesson(16, true);
     case "controlsLocal":
@@ -1949,6 +1975,31 @@ function summary(r: Report) {
           r.water.drag.toFixed(1) +
           " N."
         : "") +
+      (r.bends
+        ? "</p><p>GC-340 · Sentido " +
+          (r.bends.direction === 1 ? "sur" : "norte") +
+          " · " +
+          (r.bends.done
+            ? bendsSuccess
+            : esc(r.bends.error || "Objetivo pendiente")) +
+          "</p><p>Máxima " +
+          num(r.bends.maximum) +
+          " km/h" +
+          r.bends.entries
+            .map((v, j) => " · Curva " + (j + 1) + " a " + num(v) + " km/h")
+            .join("") +
+          "</p><p>Aceleración lateral máxima " +
+          num(r.bends.lateral) +
+          " m/s²" +
+          (r.bends.margin !== undefined
+            ? " · Margen mínimo " + Math.round(r.bends.margin * 100) + " cm"
+            : "") +
+          (r.bends.clearance !== undefined
+            ? "</p><p>Separación mínima del turismo de frente " +
+              num(r.bends.clearance) +
+              " m"
+            : "")
+        : "") +
       (r.motorway
         ? "</p><p>Ramal sur · " +
           (r.motorway.done
@@ -2448,6 +2499,11 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const bendsDemo = type === "bendDemo" || type === "bendReturn";
+  const bends = bendsDemo
+    ? bendsSite(net, type === "bendReturn" ? -1 : 1)
+    : undefined;
+  if (bendsDemo && !bends) return;
   const motor = type === "motorDemo" ? motorwaySite(net) : undefined;
   if (type === "motorDemo" && !motor) return;
   const tunnel = type === "tunnelDemo" ? tunnelSite(net) : undefined;
@@ -2496,6 +2552,7 @@ async function start(event = -1, type = "") {
   const demo =
     controls ||
     !!merge ||
+    !!bends ||
     !!motor ||
     !!tunnel ||
     !!back ||
@@ -2534,49 +2591,52 @@ async function start(event = -1, type = "") {
                 ? 0
                 : merge
                   ? 8
-                  : motor
-                    ? 19
-                    : tunnel
-                      ? 20
-                      : back
-                        ? type === "prepDemo"
-                          ? 2
-                          : 16
-                        : startup
-                          ? 3
-                          : gears
-                            ? 6
-                            : bite
-                              ? 4
-                              : steering
-                                ? 5
-                                : signals
-                                  ? night
-                                    ? 22
-                                    : 11
-                                  : shift
-                                    ? 14
-                                    : arena
-                                      ? 23
-                                      : transit
-                                        ? 9
-                                        : braking
-                                          ? 7
-                                          : ring
-                                            ? type === "junctionDemo"
-                                              ? 10
-                                              : type === "yieldDemo"
-                                                ? 12
-                                                : 13
-                                            : cross
-                                              ? 9
-                                              : bay
-                                                ? 15
-                                                : 17,
+                  : bends
+                    ? 18
+                    : motor
+                      ? 19
+                      : tunnel
+                        ? 20
+                        : back
+                          ? type === "prepDemo"
+                            ? 2
+                            : 16
+                          : startup
+                            ? 3
+                            : gears
+                              ? 6
+                              : bite
+                                ? 4
+                                : steering
+                                  ? 5
+                                  : signals
+                                    ? night
+                                      ? 22
+                                      : 11
+                                    : shift
+                                      ? 14
+                                      : arena
+                                        ? 23
+                                        : transit
+                                          ? 9
+                                          : braking
+                                            ? 7
+                                            : ring
+                                              ? type === "junctionDemo"
+                                                ? 10
+                                                : type === "yieldDemo"
+                                                  ? 12
+                                                  : 13
+                                              : cross
+                                                ? 9
+                                                : bay
+                                                  ? 15
+                                                  : 17,
               car: bay
                 ? s.car
                 : controls ||
                     merge ||
+                    bends ||
                     motor ||
                     tunnel ||
                     back ||
@@ -2614,6 +2674,7 @@ async function start(event = -1, type = "") {
       ),
       inspection ??
         merge ??
+        bends ??
         motor ??
         tunnel ??
         back ??

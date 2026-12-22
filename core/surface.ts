@@ -19,6 +19,7 @@ export type Patch = {
   material: Material;
   height: number;
   paintShare?: number;
+  gravelShare?: number;
   paintBase?: "concrete" | "asphalt";
   // Fraction of rain exposure at a wheel (one in the open).
   rain?: number;

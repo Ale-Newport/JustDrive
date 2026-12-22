@@ -1,3 +1,4 @@
+import { barrier, railing } from "./tamaraceite.ts";
 import { gate, railX, start, end, portal } from "./ramal.ts";
 import { escaleritas as ring, upperWay } from "./escaleritas.ts";
 import { bodyCenter, type Contact } from "./contact.ts";
@@ -10,7 +11,9 @@ import { cars, type Vehicle } from "./vehicle.ts";
 export function wallContact(net: Network, c: Vehicle, edge: number) {
   const section = net.gc23.byEdge.get(Math.abs(edge));
   const ramp = net.ramp.byEdge.get(Math.abs(edge));
-  if (!section && !ramp) return;
+  const bends = net.bends.byEdge.has(Math.abs(edge));
+  const access = net.bends.accessRoad(Math.abs(edge));
+  if (!section && !ramp && !bends && !access) return;
   const spec = cars[c.index],
     p = bodyCenter(c, spec),
     co = Math.cos(c.yaw),
@@ -20,6 +23,12 @@ export function wallContact(net: Network, c: Vehicle, edge: number) {
     for (const v of [-spec.width / 2, spec.width / 2]) {
       const x = p.x + u * co - v * si,
         z = p.z + u * si + v * co;
+      if (access) {
+        const q = net.bends.access.wall({ x, z });
+        if (q && (!hit || q.depth > hit.depth))
+          hit = { ...q, lever: (x - c.x) * q.nz - (z - c.z) * q.nx };
+        continue;
+      }
       const s = !section
         ? undefined
         : z >= firstZ(section) && z <= lastZ(section)
@@ -32,14 +41,23 @@ export function wallContact(net: Network, c: Vehicle, edge: number) {
             );
       if (
         !s &&
+        !bends &&
         (!ramp || z < (ramp.branch === "entry" ? start : portal) || z > end)
       )
         continue;
       for (const sign of [-1, 1]) {
+        if (bends && !barrier(z, sign)) continue;
         if (ramp?.branch === "entry" && sign < 0 && gate(z)) continue;
         const at = (q: number) =>
-          s ? edgeX(s, q, sign) : railX(q, sign, ramp?.branch === "entry");
-        const d = (x - at(z)) * sign + (s?.covered ? 0 : 0.15);
+          bends
+            ? railing(q, sign)
+            : s
+              ? edgeX(s, q, sign)
+              : railX(q, sign, ramp?.branch === "entry");
+        const d =
+          (x - at(z)) * sign +
+          (s?.covered ? 0 : bends && sign < 0 ? 0.08 : 0.15);
+        if (bends && d > 2.9) continue;
         if (d <= 0) continue;
         const m = (at(z + 0.1) - at(z - 0.1)) * 5;
         const scale = 1 / Math.hypot(1, m),

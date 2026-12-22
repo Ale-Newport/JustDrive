@@ -55,6 +55,24 @@ La posición de la isleta y los cuatro parterres triangulares se contrastaron de
 
 Los muros, la sección interior, los apoyos del viaducto, las luminarias y las cajas de servicio son diseños de simulación. Quedan por medir gálibos, cotas inferiores, arcenes y transiciones. No se asignan infracciones a las barreras. Esta reconstrucción no certifica el estado actual de la vía.
 
+## Curvas de la GC-340
+
+Se sigue la [Carretera General a Tamaraceite en OpenStreetMap](https://www.openstreetmap.org/way/193352294), al oeste de Siete Palmas. La [red de OSM](https://www.openstreetmap.org/copyright) identifica dos carriles, asfalto y una etiqueta de 40 km/h. Ninguna de estas fuentes acredita el límite actual ni la clasificación administrativa del tramo.
+
+El [análisis](../geo/tamaraceite.py) parte de dos ortofotos del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), máxima actualidad y 2021, a 20 cm por píxel. El encuadre en EPSG 4083 va de 454490 a 454690 m al este y de 3108160 a 3108630 m al norte. Los [enlaces y sumas](../geo/north.json) corresponden a los ficheros que empiezan por `tamaraceitesur`. El otro tramo candidato, entre naves industriales al nordeste, no se ha usado.
+
+Se compara cada franja clara con el asfalto a 42 cm a ambos lados. Sobre el vuelo reciente se ajusta cada trazo por separado y se descartan residuos superiores a 16 cm en la última pasada. La comparación histórica toma todos los máximos de contraste que superan el umbral. Los residuos miden la distancia este-oeste al ajuste, con referencia compartida y píxeles interpolados. La precisión absoluta sigue sin determinarse.
+
+| Trazo | Muestras recientes conservadas | Mediana reciente | Muestras de 2021 | Mediana de 2021 |
+|---|---:|---:|---:|---:|
+| Borde oeste | 1472 | 4,7 cm | 1486 | 7,3 cm |
+| Eje | 1648 | 4,5 cm | 1663 | 5,8 cm |
+| Borde este | 1438 | 4,6 cm | 1776 | 6,9 cm |
+
+La longitud ajustada es de unos 381 m. Las anchuras medianas proyectadas sobre la normal son de 3,24 y 3,27 m. Se suavizan los 15 m de cada extremo para enlazar con el trazado general. Se recuperaron dos bandas transversales al sur y se aproximaron dos bicicletas con flechas y tres óvalos. Se omiten las cifras dudosas. Ocho puntos brillantes son candidatos a luminarias y se completó el ritmo con siete posiciones estimadas. Cinco torres siguen la [línea 429078993](https://www.openstreetmap.org/way/429078993). Los apoyos, tendidos, alturas, ópticas, vallas, vegetación y secciones laterales se modelaron para la simulación.
+
+En el [acceso lateral](https://www.openstreetmap.org/way/428420530) se mantienen los siete segmentos y se estima una subida continua hasta la plataforma superior. Su condición de paso público, gálibos, firme y rasante requieren comprobación. El [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html) aportó 24 partes pequeñas adicionales con geometría sin solapar los volúmenes del juego. Hay siete de una planta, diez de dos, seis de tres y una de cuatro. Dos partes ya existentes en la plataforma comparten la misma cota de apoyo. Huecos, revestimiento, puerta, escalonamiento y cimientos son interpretaciones.
+
 ## Ramal sur de la GC-23
 
 El acceso desde la rotonda Doctor Juan Díaz Rodríguez enlaza con la calzada hacia el sur bajo la avenida Cronista Martín Moreno. El nodo compartido por los ejes de [OpenStreetMap](https://www.openstreetmap.org/copyright) provocaba un salto lateral de 5,25 m al pasar del ramal al tramo de cuatro carriles. La nueva representación mantiene el carril añadido a la derecha y el de paso a su izquierda. Se conservan los identificadores y las conexiones de la red.

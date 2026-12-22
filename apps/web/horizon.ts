@@ -27,9 +27,10 @@ export class Horizon {
         photo: { value: ortho },
       },
       vertexShader: `
-        varying vec3 n; varying vec2 uvGC;
+        varying vec3 n, sight; varying vec2 uvGC;
         varying float dist,altitude;
         void main(){
+          sight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
           n=normal;uvGC=(position.xz-vec2(44000.,9600.))/3200.;
           altitude=position.y;
           vec4 mv=modelViewMatrix*vec4(position,1.);
@@ -37,7 +38,7 @@ export class Horizon {
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader: `
-        varying vec3 n; varying vec2 uvGC;
+        varying vec3 n, sight; varying vec2 uvGC;
         varying float dist,altitude;
         uniform vec3 sky,sun;
         uniform float day,range,start;uniform sampler2D photo;
@@ -50,7 +51,11 @@ export class Horizon {
           float border=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
           vec3 aerial=texture2D(photo,vec2(uvGC.x,1.-uvGC.y)).rgb;
           land=mix(land,.035+pow(max(aerial,vec3(.001)),vec3(.75)),smoothstep(0.,.04,border)*.94);
-          float air=.14+.79*(1.-exp(-dist*2.7/range));
+          // Limit the haze at 4.55 km, where the more distant skyline
+          // begins. Preserve some contrast in the intervening valley.
+          float air=.105+.78*(1.-exp(-dist*1.52/range));
+          float backlight=pow(max(0.,dot(normalize(sun),normalize(sight))),4.);
+          air+=.11*backlight*(1.-air);
           gl_FragColor=vec4(mix(land*lit*day,sky,air),1.);
           #include <colorspace_fragment>
         }`,

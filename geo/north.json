@@ -102,5 +102,13 @@
   "ramal21.jpg": [
     "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456210,3107720,456460,3108330&WIDTH=1250&HEIGHT=3050&FORMAT=image/jpeg",
     "432144a1565ec0c3d73cf49bca44633251a1e4ec97cd7ee923c9efeeac8427f8"
+  ],
+  "tamaraceitesur.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=454490,3108160,454690,3108630&WIDTH=1000&HEIGHT=2350&FORMAT=image/jpeg",
+    "5564aec74aa5d2dd8961de1b78c1f9def3bd9cb0c8a792a567e6bea5cae7a301"
+  ],
+  "tamaraceitesur21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=454490,3108160,454690,3108630&WIDTH=1000&HEIGHT=2350&FORMAT=image/jpeg",
+    "30d8e8d2c45d349c97795b235bd2168328aa6f360872b63096c14c8b7cc033af"
   ]
 }

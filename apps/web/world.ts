@@ -112,6 +112,8 @@ import {
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
+import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
+import { hillside } from "../../core/tamaraceite.ts";
 import { approach } from "./ramal.ts";
 import { gallery } from "./gc23.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
@@ -540,6 +542,18 @@ export class Batch {
           ground=mix(ground,mineral*(.65+.37*grain+.39*blocks),rampMask*.93);
           local=max(local,.92*rampMask);
        }
+       if(gcPosition.x>44358.&&gcPosition.x<44691.&&gcPosition.z>11400.&&gcPosition.z<11845.){
+          // Dry terraces and volcanic scree around the western approaches.
+          vec2 uv=gcPosition.xz-vec2(44551.,11444.);
+          float patch340=gcNoise(uv*vec2(.23,.17))*.58+.42*gcNoise(uv*vec2(.35,.68));
+          float dry340=smoothstep(.57,.74,patch340+.11*cover);
+          vec3 sand340=mix(vec3(.067,.043,.028),vec3(.269,.208,.129),.25*blocks+.75*patch340);
+          sand340=mix(sand340,vec3(.066,.099,.037),dry340*.73);
+          float extent=smoothstep(11400.,11462.,gcPosition.z)*(1.-smoothstep(11761.,11845.,gcPosition.z));
+          extent*=smoothstep(44358.,44482.,gcPosition.x)*(1.-smoothstep(44650.,44691.,gcPosition.x));
+          ground=mix(ground,sand340*(.6+.41*grain+.36*blocks),extent*.82);
+          local=max(local,.92*extent);
+       }
        aerial=mix(aerial,ground,local);
        diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92*smoothstep(.54,.87,upright));
        #endif
@@ -648,7 +662,7 @@ function palm(b: Batch, x: number, y: number, z: number, h: number) {
   }
 }
 function building(b: Batch, raw: number[], net: Network, near: boolean) {
-  if (eastResidence(b, raw, net, near)) return;
+  if (eastResidence(b, raw, net, near) || terrace(b, raw, net, near)) return;
   const corners: T.Vector2[] = [];
   for (let j = 1; j < raw.length; j += 2)
     corners.push(new T.Vector2(raw[j] / 10, raw[j + 1] / 10));
@@ -1260,6 +1274,31 @@ export class World {
       originZ + size > 11025;
     const tunnels = local ? [...bores, ...net.gc23.cuts(nearby)] : bores;
     let earthCuts = local ? [...bores, ...net.gc23.cuts(nearby, true)] : bores;
+    const western =
+      !!net.bends.byEdge.size &&
+      originX < 44688 &&
+      originX + size > 44511 &&
+      originZ < 11812 &&
+      originZ + size > 11410;
+    if (
+      net.bends.byEdge.size &&
+      originX < 44746 &&
+      originX + size > 44321 &&
+      originZ < 11541 &&
+      originZ + size > 11430
+    )
+      pylons(props, net, inside, this.quality === 0);
+    if (western) {
+      const road = countryRoad(
+        new Batch(),
+        props,
+        net,
+        inside,
+        this.quality === 0,
+        this.reflection,
+      );
+      if (road) group.add(road);
+    }
     if (
       net.ramp.byEdge.size &&
       originX < 46410 &&
@@ -1299,7 +1338,11 @@ export class World {
     this.footprints.set(cx + "_" + cz, footprints);
     const key = cx * 512 + cz;
     const additions = net.palmas?.city.additions[key] || [];
-    for (const rows of [...(await Promise.all(tiles)), additions])
+    for (const rows of [
+      ...(await Promise.all(tiles)),
+      additions,
+      western ? hillside : [],
+    ])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
           if (mallIndex(pts) >= 0 || venueId(pts) || isWest(pts)) continue;
@@ -1349,7 +1392,11 @@ export class World {
         : 0;
     const terrain = (x: number, z: number): V => [
       x,
-      (arenaBase ? arenaTerrain(x, z, H(x, z), arenaBase) : H(x, z)) - 0.48,
+      (western
+        ? net.bends.terrain(net, x, z, H(x, z))
+        : arenaBase
+          ? arenaTerrain(x, z, H(x, z), arenaBase)
+          : H(x, z)) - 0.48,
       z,
     ];
     for (let x = originX; x < originX + size; x += 5)
@@ -1455,6 +1502,8 @@ export class World {
       if (
         net.gc23.byEdge.has(i) ||
         net.ramp.byEdge.has(i) ||
+        net.bends.byEdge.has(i) ||
+        net.bends.accessRoad(i) ||
         roundWays.has(net.way(i)[0])
       )
         continue;
