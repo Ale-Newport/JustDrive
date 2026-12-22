@@ -61,6 +61,24 @@ El flujo [map-review.yml](../.github/workflows/map-review.yml) crea una propuest
 
 Revisa las altas, bajas, geometrías, etiquetas, giros, controles y fechas. La comparación comprueba primero las huellas SHA-256 de los archivos distribuidos y después contrasta el contenido sin comprimir. El campo packagingOnly cuenta cambios del contenedor que no afectan a los datos. La fecha es la edición de OSM. Las propuestas locales se conservan separadas. Comprueba los avisos en campo, revisa las condiciones de la fuente y vuelve a probar las rutas y los puntos iniciales. Los índices numéricos de segmentos, incluido el inicial 20021, dependen del paquete. Hay que remapearlos mediante ID de vía y posición y migrar favoritos, historial y pruebas antes de cambiar de versión. Actualiza el manifiesto de orígenes, genera un ZIP nuevo con directorio world, publica una versión con atribución y fija el enlace y la huella en tools/world.sh. Conserva el paquete anterior para volver a él con el commit correspondiente. La reconstrucción actual recorre todo el extracto y evita reescribir archivos idénticos. No hay fusión automática de correcciones ni publicación sin revisión.
 
+### Parche y recuperación de posiciones
+
+El trabajo de revisión construye el candidato completo y prepara una distribución incremental. Para probarlo en local a partir de dos mapas ya preparados, usa nombres de salida nuevos. Los comandos no cambian el paquete en uso.
+
+```sh
+.venv/bin/python geo/migration.py public/world .cache/candidate .cache/migration.json.gz
+.venv/bin/python geo/delta.py build public/world .cache/candidate .cache/sectors.zip
+.venv/bin/python geo/delta.py apply public/world .cache/sectors.zip .cache/staging
+.venv/bin/python geo/delta.py rollback .cache/staging .cache/sectors.zip .cache/restored
+.venv/bin/python geo/review.py public/world .cache/restored
+```
+
+El ZIP conserva ambas versiones de los archivos que han cambiado y los manifiestos para validar origen y destino. Ante cambios únicamente en el contenedor gzip se conservan los bytes anteriores y se adapta la huella en el manifiesto de destino. La comparación de staging debe coincidir con el contenido descomprimido del candidato. Tras el rollback deben coincidir también los contenedores originales. Los parches se generan localmente o en Actions con fuentes examinadas. Los hashes verifican integridad, sin autenticar al editor. No se instalan automáticamente.
+
+La migración compara ID de vía, coordenadas dirigidas en decímetros, clase de estructura y acceso. Descarta sentidos prohibidos o condicionales y marca las coincidencias múltiples para revisión. El archivo comprimido enumera los pares de índices que cambiaron y los índices pendientes. Para convertir una copia de un informe exportado añade `--report informe.json` al comando de migración y elige una salida con extensión .json. Se revisan ruta, giros, salida, incidencias, vehículos y mandos guardados. Se conservan la versión original, calificaciones y notas, con migratedTo como edición de destino. Si no se puede reasignar un dato, se interrumpe antes de escribir. Falta integrar la migración en el almacenamiento del navegador. La tarea de Actions nunca lee un informe de usuario.
+
+Al comparar map-261220 consigo mismo se encontraron 405.411 sentidos admitidos por el filtro. Se reconocieron 405.405 de forma unívoca. Los segmentos 240746, 240747 y 240748 de la vía OSM 1590120296 repiten las mismas dos posiciones, dejando seis sentidos ambiguos. Se mantienen pendientes. En pruebas independientes con geometrías sintéticas se invirtieron y permutaron tramos y se comprobaron cambios de dirección, giros prohibidos, altas, bajas, recompresión, datos dañados y recuperación exacta del origen.
+
 ## Observaciones de campo
 
 `geo/observations.py` acepta una lista JSON de detecciones ya clasificadas. Cada fila requiere object, code, lon, lat, bearing_grid_deg, date, source y authorized verdadero. La autorización se comprueba por el responsable de los datos antes de importar. El azimut se mide en grados horarios respecto al norte de cuadrícula. Ejecuta `.venv/bin/python geo/observations.py observaciones.json`. El cálculo exige al menos dos observaciones, comprueba línea de base, condición geométrica, sentido, distancia y residuo, agrupa duplicados y devuelve vías candidatas en 14 m. La salida queda pendiente. No atribuye automáticamente orientación de la cara visible, carril ni derecho de uso. No envíes imágenes, caras, matrículas o credenciales.

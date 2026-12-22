@@ -15,7 +15,7 @@
 | 16–19. Práctica | Mapa, buscador, sentido, favoritos, hora, 5 climas, 25 temas, rutas dirigidas, semillas, instrucciones y duraciones ajustables | Validación de cada salida, maniobras reglamentarias, demostraciones por tema y exámenes completos. El examen fiel queda deshabilitado |
 | 20–22. Evaluación | Umbrales versionados, incidencias y avisos, historial IndexedDB, recomendaciones, exportación JSON e impresión, reproducción por muestras con mandos y luces | Cobertura completa del baremo, evaluación humana, reproducción determinista total y resultados validados |
 | 23–24. Instructor y editor | Perfiles, freno, notas, telemetría, propuestas de corrección fechadas, revisión local y exportación | Control avanzado del instructor, edición geométrica y de carriles, integración de propuestas verificadas |
-| 25. Mantenimiento | Importación, manifiestos, huellas, versiones, [comparación probada en Actions](https://github.com/Ale-Newport/JustDrive/actions/runs/50929282198) con calendario mensual y triangulación de observaciones | Verificar primera ejecución programada, detección y OCR, actualización por sector sin reconstrucción global, migraciones y publicación controlada |
+| 25. Mantenimiento | Importación, manifiestos, huellas, versiones, [comparación probada en Actions](https://github.com/Ale-Newport/JustDrive/actions/runs/50929282198) con calendario mensual y triangulación de observaciones. Parche reversible por archivo, detección de índices ambiguos y conversión local de informes exportados | Verificar primera ejecución programada, detección y OCR, regeneración sin reconstrucción global, migración integrada del historial y publicación controlada |
 | 26–27. Calidad | Pruebas de núcleo, sesiones automatizadas, medidas, documentación y commits publicados | Validación independiente, sesiones largas, otras GPU, dispositivos y pruebas de campo. No se ha asignado una licencia al código propio |
 
 ## Cobertura de atributos
@@ -28,7 +28,9 @@ Se completaron 25 pruebas de Node y dos de Python. El vehículo de prueba alcanz
 
 Se probó la salida con ortofoto en Hoya del Enamorado, la orientación, el cruce semaforizado y la escobilla. La lluvia incorpora gotas, barrido y reflejos en calidad media y alta. El sonido diferencia motor eléctrico y de combustión, rodadura, lluvia y tráfico cercano. Se recorta el terreno en túneles y se separan las superficies que cruzan el interior. Se revisaron capturas de GC-23 y Julio Luengo. El horizonte y los materiales del relieve siguen siendo aproximaciones.
 
-Chrome, Edge, Firefox y WebKit generaron informes locales. En la aplicación arm64 del M2 Max, a 1080p en intervalos de seis segundos, se midieron 120,12 FPS de cabina en seco y 112,60 con lluvia. En la 0.2.0 se verificó el instalador en Windows Server 2025 virtualizado. El Mac Intel virtual no pudo crear WebGL 2. [Método, resultados y límites](docs/pruebas.md).
+Chrome, Edge, Firefox y WebKit generaron informes locales. En la aplicación arm64 del M2 Max, a 1080p en intervalos de seis segundos, se midieron 120,12 FPS de cabina en seco y 112,60 con lluvia. El instalador 0.3.0 pasó en Windows Server 2025 virtualizado con cadencia insuficiente. La sesión pública de Chrome pasó al segundo intento y se comprobó también con lluvia. El Mac Intel virtual no pudo crear WebGL 2. [Método, resultados y límites](docs/pruebas.md).
+
+La revisión posterior a los paquetes añade [migración y reversión](docs/ingenieria.md#parche-y-recuperación-de-posiciones) a las herramientas. Cuatro pruebas de Python correctas. En la comparación del mapa consigo mismo se detectaron seis sentidos ambiguos en la vía OSM 1590120296. La restauración local conservó todos los archivos de la versión de referencia sin diferencias. No se sustituyó el mapa ni se tocó el historial del usuario.
 
 ## Próxima intervención
 

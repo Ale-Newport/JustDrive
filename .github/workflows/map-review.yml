@@ -22,10 +22,23 @@ jobs:
       - run: python geo/fetch.py --latest
       - run: python geo/build.py .cache/candidate
       - run: python geo/review.py public/world .cache/candidate > changes.json
+      - run: python geo/migration.py public/world .cache/candidate migration.json.gz
+      - run: python geo/delta.py build public/world .cache/candidate sectors.zip > sectors.json
+      - run: python geo/delta.py apply public/world sectors.zip .cache/staging
+      - run: python geo/review.py .cache/candidate .cache/staging > staging.json
+      - run: python -c "import json; d=json.load(open('staging.json')); assert not any(d['files'].values())"
+      - run: python geo/delta.py rollback .cache/staging sectors.zip .cache/restored
+      - run: python geo/review.py public/world .cache/restored > rollback.json
+      - run: python -c "import json; d=json.load(open('rollback.json')); assert not any(d['files'].values()) and not d['packagingOnly']"
       - uses: actions/upload-artifact@v4
         with:
           name: propuesta
           path: |
             changes.json
+            migration.json.gz
+            sectors.json
+            sectors.zip
+            staging.json
+            rollback.json
             .cache/candidate/manifest.json
           retention-days: 14

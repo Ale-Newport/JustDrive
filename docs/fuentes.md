@@ -1,6 +1,6 @@
 # Procedencia y condiciones de uso
 
-La isla base se publica aparte. Las capas locales están en public/palmas. El manifiesto de cada paquete identifica las entradas y los SHA-256 de las capas. Las fechas OSM son de edición o del extracto, no de observación de campo.
+La isla base se publica aparte. El [terreno gc-mdt-1](relieve.md) de 5 m está dividido en sectores. Las capas locales están en public/palmas. El manifiesto de cada paquete identifica las entradas y los SHA-256 de las capas. Las fechas OSM son de edición o del extracto, no de observación de campo.
 
 * Red, puntos, costa, límites y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), [extracto Geofabrik](https://download.geofabrik.de/africa/canary-islands.html). La base derivada se ofrece bajo ODbL 1.0 en los archivos positions, edges, network y tiles. El relieve sombreado combina esta costa con el DSM.
 * Altitud separada height y sombreado, [licencia Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). “produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.”

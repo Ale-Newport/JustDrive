@@ -36,6 +36,14 @@ node tools/desktop-test.mjs release/JustDrive-0.3.0.app/Contents/MacOS/Electron
 node tools/desktop-test.mjs release/JustDrive-0.3.0.app/Contents/MacOS/Electron --rain
 ```
 
+### Comprobaciones tras publicar la 0.3.0
+
+El [despliegue de Pages](https://github.com/Ale-Newport/JustDrive/actions/runs/50943980803) superó las pruebas. Coincidieron con el equipo local el manifiesto insular y el sector 7-2 de la web. Las cinco huellas SHA-256 de los ZIP, instalador y vídeo coincidieron con los metadatos de [GitHub Releases](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0).
+
+La primera comprobación pública superó el tiempo de espera de 60 s al abrir la conducción, mientras se subían los paquetes. No se pudo determinar la causa. En la repetición instrumentada el menú se habilitó en 3,68 s y la última descarga del entorno inicial, la ortofoto, terminó a los 26,26 s desde la navegación, incluyendo la interacción con los menús. Chrome aceleró a 44 km/h, recorrió 55 m, produjo el informe y recuperó el historial tras la repetición y recarga. Una sesión pública adicional recorrió unos 60 m en sentido inverso con lluvia y accionó la escobilla. Ambas terminaron sin errores registrados.
+
+En [Windows Server 2025 virtualizado](https://github.com/Ale-Newport/JustDrive/actions/runs/50944456874/job/157268363987) se instaló y desinstaló el paquete por usuario, comprobando la conservación de un archivo ajeno. Con Microsoft Basic Render Driver y lienzo de 768 × 480 el coche alcanzó 41 km/h. Se midieron 12,49 FPS exteriores y 9,99 en cabina. La cadencia es insuficiente para entrenar. En [macOS Intel virtualizado](https://github.com/Ale-Newport/JustDrive/actions/runs/50944456874/job/157268364399) se verificó la firma ad hoc, se abrió el menú y falló la creación del contexto WebGL 2. El flujo combinado de escritorio terminó con error por esta prueba. No se ha comprobado Windows 11 físico ni conducción en Intel.
+
 ## Archivo histórico de 0.2.0
 
 El [segundo ensayo completado de Windows Server](https://github.com/Ale-Newport/JustDrive/actions/runs/50939405352/job/157251453195) alcanzó 39 km/h, 10,27 FPS exteriores y 7,83 FPS en cabina con lienzo de 768 × 480. Se verificó la desinstalación. En [macOS Intel virtualizado](https://github.com/Ale-Newport/JustDrive/actions/runs/50939405352/job/157251452753) se verificó la firma local y la apertura del menú. El entorno no ofreció WebGL 2. El trabajo de conducción Intel falló y quedó pendiente comprobarlo en un equipo compatible.
