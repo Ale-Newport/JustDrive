@@ -1,3 +1,4 @@
+import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
@@ -290,6 +291,7 @@ export class Network {
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
     const arena = way?.[0] === arenaWay && Math.abs(p.z - 11393.5) < 10;
+    const junction = way && nearAlferez(way[0], p);
     const circle = way && nearFeria(way[0], p);
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
@@ -303,6 +305,7 @@ export class Network {
       school ||
       raised ||
       circle ||
+      junction ||
       roundabout ||
       park ||
       material !== "asphalt"
@@ -318,6 +321,7 @@ export class Network {
           (arena && arenaPaint(point)) ||
           (school && schoolPaint(point)) ||
           (circle && feriaPaint(point)) ||
+          (junction && alferezPaint(point)) ||
           (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
             : patchAt(material, point, park);

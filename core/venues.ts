@@ -104,6 +104,13 @@ export const venues = [
     road: radial(approaches[1], 53, approaches[1].axis),
     reverse: true,
   },
+  {
+    name: "Alférez Provisional · Avenida de La Feria",
+    way: 158805039,
+    x: 46046.6,
+    z: 10906.1,
+    road: { x: 46051.6, z: 10861.4 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

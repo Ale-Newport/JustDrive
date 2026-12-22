@@ -10,22 +10,22 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 |---|---:|---:|---:|---:|
 | Agaete | 1057 | 34,38 | 34,38 | 2,87 |
 | Agüimes | 1210 | 31,64 | 31,64 | 2,01 |
-| Artenara | 1803 | 35,79 | 35,79 | 3,39 |
+| Artenara | 1803 | 35,79 | 35,79 | 3,40 |
 | Arucas | 301 | 10,91 | 10,91 | 1,84 |
-| Firgas | 554 | 17,08 | 17,08 | 2,84 |
-| Gáldar | 863 | 26,32 | 26,32 | 2,34 |
-| Ingenio | 1093 | 29,41 | 29,41 | 2,88 |
-| La Aldea de San Nicolás | 3579 | 61,93 | 61,93 | 3,46 |
+| Firgas | 554 | 17,08 | 17,08 | 2,83 |
+| Gáldar | 863 | 26,32 | 26,32 | 2,36 |
+| Ingenio | 1093 | 29,41 | 29,41 | 2,86 |
+| La Aldea de San Nicolás | 3579 | 61,93 | 61,93 | 3,42 |
 | Las Palmas de Gran Canaria | 171 | 4,62 | 4,62 | 2,99 |
-| Mogán | 1146 | 80,81 | 80,81 | 3,32 |
-| Moya | 819 | 23,55 | 23,55 | 2,88 |
-| San Bartolomé de Tirajana | 2333 | 46,40 | 46,40 | 3,46 |
+| Mogán | 1146 | 80,81 | 80,81 | 3,21 |
+| Moya | 819 | 23,55 | 23,55 | 2,89 |
+| San Bartolomé de Tirajana | 2333 | 46,40 | 46,40 | 3,42 |
 | Santa Brígida | 416 | 11,07 | 11,07 | 2,81 |
-| Santa Lucía de Tirajana | 1965 | 50,28 | 50,28 | 3,16 |
-| Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,66 |
-| Tejeda | 1650 | 31,53 | 31,53 | 3,39 |
-| Telde | 550 | 16,76 | 16,76 | 2,65 |
-| Teror | 635 | 15,80 | 15,80 | 2,18 |
+| Santa Lucía de Tirajana | 1965 | 50,28 | 50,28 | 3,17 |
+| Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,70 |
+| Tejeda | 1650 | 31,53 | 31,53 | 3,40 |
+| Telde | 550 | 16,76 | 16,76 | 2,68 |
+| Teror | 635 | 15,80 | 15,80 | 2,16 |
 | Valleseco | 1001 | 22,78 | 22,78 | 2,44 |
 | Valsequillo de Gran Canaria | 995 | 27,89 | 27,89 | 4,53 |
 | Vega de San Mateo | 748 | 17,92 | 17,92 | 2,81 |

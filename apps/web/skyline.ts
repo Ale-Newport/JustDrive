@@ -1,3 +1,4 @@
+import { silhouette } from "./ballena.ts";
 import { isWest, cemeteryRow } from "./matias.ts";
 import { gardenBuilding } from "./ponds.ts";
 import * as T from "three";
@@ -67,6 +68,7 @@ export function skylineGeometry(
     buildings++;
   };
   for (const row of rows) append(row);
+  if (x === 46 && z === 10) for (const row of silhouette) append(row);
   if (net.palmas) {
     for (let i = Math.floor((x * 1000) / 160); i * 160 < (x + 1) * 1000; i++)
       for (let j = Math.floor((z * 1000) / 160); j * 160 < (z + 1) * 1000; j++)

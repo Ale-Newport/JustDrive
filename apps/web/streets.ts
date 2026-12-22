@@ -1,3 +1,4 @@
+import { alferezPavement } from "../../core/alferez.ts";
 import { feria, approaches, armFrame, kerb } from "../../core/feria.ts";
 import { schoolWall } from "./feria-grounds.ts";
 import { feriaPavement } from "../../core/feria.ts";
@@ -86,7 +87,8 @@ export function intrudes(net: Network, x: number, z: number) {
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
-  if (feriaPavement(r[0], { x, z })) return true;
+  if (alferezPavement(r[0], { x, z }) || feriaPavement(r[0], { x, z }))
+    return true;
   if (avenue(r[0]) && avenuePavement(r[0], { x, z })) return true;
   if (r[0] === sharedWay)
     return (

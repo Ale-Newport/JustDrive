@@ -1,3 +1,4 @@
+import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
 import { feria, kerbSegments } from "./feria.ts";
 import {
   avenue,
@@ -554,6 +555,12 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
 export function feriaCurb(c: Vehicle): Contact | undefined {
   if (Math.abs(c.x - feria.x) > 50 || c.z - feria.z > 52 || c.z - feria.z < -94)
     return;
+  return polylineCurb(c, kerbSegments);
+}
+export function alferezCurb(c: Vehicle) {
+  if (nearAlferez(alferez.ways[0], c)) return polylineCurb(c, alferezSegments);
+}
+function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
   const spec = cars[c.index];
   let deepest: Contact | undefined;
   const wheels = c.tyres.map((_, i) =>
@@ -563,7 +570,7 @@ export function feriaCurb(c: Vehicle): Contact | undefined {
       (i % 2 ? 1 : -1) * spec.track * 0.5,
     ),
   );
-  for (const { x, z, nx, nz, tx, tz, length } of kerbSegments) {
+  for (const { x, z, nx, nz, tx, tz, length } of segments) {
     if (Math.abs(x - c.x) > 4 || Math.abs(z - c.z) > 4) continue;
     for (let i = 0; i < 4; i++) {
       const w = wheels[i],

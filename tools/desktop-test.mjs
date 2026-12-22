@@ -53,6 +53,7 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
+  const alferez = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
   const avenue = process.argv.includes("--avenue");
   const signals = process.argv.includes("--signals");
@@ -80,12 +81,14 @@ try {
         .locator('[data-go="' + action + '"]:visible')
         .first()
         .click();
-  } else if (feria) {
+  } else if (feria || alferez) {
     await page.click("#place");
-    await page.locator('[data-go="venue:13"]').click();
+    await page
+      .locator(alferez ? '[data-go="venue:14"]' : '[data-go="venue:13"]')
+      .click();
     assert.match(
       await page.locator("#street").innerText(),
-      /Hoya del Enamorado/,
+      alferez ? /Alférez Provisional/ : /Hoya del Enamorado/,
     );
     await page.locator('[data-go="traffic"]:visible').first().click();
     await page.locator('[data-go="trafficSet:3"]').click();
@@ -114,7 +117,7 @@ try {
     await page.keyboard.down("s");
     assert.match(
       await page.locator("#streetNow").innerText(),
-      /Hoya del Enamorado/,
+      alferez ? /Alférez Provisional/ : /Hoya del Enamorado/,
     );
   } else if (change) {
     await page.keyboard.down("s");
@@ -147,7 +150,7 @@ try {
     const speed = Number(await page.locator("#speed").innerText());
     console.log("km/h", speed);
     assert.ok(speed > 5);
-    if (feria || avenue || process.argv.includes("--bus")) {
+    if (alferez || feria || avenue || process.argv.includes("--bus")) {
       await page.keyboard.down("s");
       await page.waitForFunction(
         () => Number(document.querySelector("#speed").innerText) === 0,
@@ -191,19 +194,21 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (feria
-            ? "feria-"
-            : avenue
-              ? "avenue-"
-              : signals
-                ? "signals-"
-                : change
-                  ? "change-"
-                  : arena
-                    ? "arena-"
-                    : reverse
-                      ? "reverse-"
-                      : "") +
+          (alferez
+            ? "alferez-"
+            : feria
+              ? "feria-"
+              : avenue
+                ? "avenue-"
+                : signals
+                  ? "signals-"
+                  : change
+                    ? "change-"
+                    : arena
+                      ? "arena-"
+                      : reverse
+                        ? "reverse-"
+                        : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

@@ -283,6 +283,9 @@ export function vehicle(index: number, p: Pose) {
     pitchRate: 0,
     changeTime: 0,
     pressure: 0,
+    pitchDemand: 0,
+    pitchVelocity: 0,
+    longitudinalTransfer: 0,
     rollDemand: 0,
     rollVelocity: 0,
     transferredAcceleration: 0,
@@ -420,6 +423,22 @@ export function rollTransfer(c: Vehicle, support: number, dt = step) {
   const reaction = c.rollDemand + (damping * c.rollVelocity) / (w * w);
   c.transferredAcceleration = direct * support + (1 - direct) * reaction;
   return c.transferredAcceleration;
+}
+// The tyre forces act below the centre of mass. Only part of this moment
+// goes straight through the suspension links. Use the same frequency and
+// damping as visual pitch, in equivalent m/s² so the axle pair conserves
+// normal force. Static support on a hill is present even at spawn.
+export function pitchTransfer(c: Vehicle, support: number, dt = step) {
+  const stiffness = 141,
+    damping = 16,
+    direct = 0.32;
+  if (!c.dist && !c.tyres[0].load) c.pitchDemand = support;
+  c.pitchVelocity +=
+    dt * (stiffness * (support - c.pitchDemand) - damping * c.pitchVelocity);
+  c.pitchDemand += dt * c.pitchVelocity;
+  const reaction = c.pitchDemand + (damping * c.pitchVelocity) / stiffness;
+  c.longitudinalTransfer = direct * support + (1 - direct) * reaction;
+  return c.longitudinalTransfer;
 }
 // Reduce only the lateral peak of an overloaded contact. The unloaded
 // contact never exceeds the friction circle of its current material.
@@ -568,7 +587,7 @@ export function advance(
     gravityRight = normal * bank;
   const { staticFront, track } = s;
   const front = clamp(
-    staticFront - ((c.ax + gravity) * s.cg) / (s.base * normal),
+    staticFront - (pitchTransfer(c, c.ax + gravity) * s.cg) / (s.base * normal),
     0.22,
     0.84,
   );

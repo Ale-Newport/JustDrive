@@ -1,3 +1,4 @@
+import { alferez, alferezMarks } from "../../core/alferez.ts";
 import { feria, feriaMarks } from "../../core/feria.ts";
 import { centre, divider, island, markings } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
@@ -78,6 +79,17 @@ export function district(net: Network) {
         ctx.stroke(path);
       }
     else if (origin && scale > 1.3) {
+      ctx.save();
+      ctx.translate(alferez.x, alferez.z);
+      ctx.strokeStyle = "#fcf5dd";
+      for (const { a, b, width } of alferezMarks) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.save();
       ctx.translate(feria.x, feria.z);
       ctx.beginPath();

@@ -1,3 +1,11 @@
+import { podium, upperFloors } from "./ballena.ts";
+import { alferezZebras, alferezClip } from "../../core/alferez.ts";
+import {
+  alferezParking,
+  buildAlferez,
+  alferezShader,
+  alferezLights,
+} from "./alferez.ts";
 import { schoolLot } from "./feria-grounds.ts";
 import { feria, feriaClip, feriaZebras } from "../../core/feria.ts";
 import { buildFeria, feriaShader, feriaLights } from "./feria.ts";
@@ -286,6 +294,7 @@ export class Batch {
      }
      ${avenueShader}
      ${feriaShader}
+     ${alferezShader}
      vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
      vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
      if(sports.x>0. && sports.x<580. && sports.y> -12. && sports.y<150.){
@@ -401,6 +410,7 @@ export class Batch {
         ${glazed ? windowLight : ""}
         ${avenueLights}
         ${feriaLights}
+        ${alferezLights}
         if(onFondos){
           // Simulated staggered lamp pools. Use the same spacing and
           // position as the luminaires. Fade out in strong daylight.
@@ -508,6 +518,8 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
   for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
     b.tri(roof[a], roof[d], roof[c], hoya ? 0x99544b : 0xcebead);
   if (hoya && near) roofDetails(b, raw, top);
+  const base = podium(raw);
+  if (base) upperFloors(b, base, top, near);
   for (let j = 0; j < corners.length; j++) {
     const a = corners[j],
       d = corners[(j + 1) % corners.length],
@@ -744,6 +756,7 @@ export class World {
   signals = new Map<number, ReturnType<typeof signalHead>>();
   people: Pedestrian[] = [];
   parkWalker?: Walker;
+  junctionWalker?: Walker;
   arenaWalker?: Walker;
   avenueWalkers: Walker[] = [];
   riders: Rider[] = [];
@@ -789,6 +802,7 @@ export class World {
       ...kerbParking(net),
       ...schoolParking(net),
       ...schoolLot(),
+      ...alferezParking(net),
     ];
   }
   markBay(bay: Bay) {
@@ -1093,6 +1107,15 @@ export class World {
             for (let k = 2; k < poly.length; k++)
               b.tri(poly[0], poly[k - 1], poly[k], color);
       }
+    if (cx >= 287 && cx <= 288 && cz >= 67 && cz <= 69)
+      buildAlferez(
+        b,
+        props,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality > 0,
+      );
     if (inside(feria.x, feria.z))
       buildFeria(
         b,
@@ -1195,6 +1218,7 @@ export class World {
         if (
           inside(x, z) &&
           !feriaClip(r[0], { x, z }) &&
+          !alferezClip(r[0], { x, z }) &&
           !inJunction(r[0], { x, z })
         ) {
           const start = b.xyz.length;
@@ -1209,7 +1233,7 @@ export class World {
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
-        if (feriaClip(r[0], midPoint)) continue;
+        if (feriaClip(r[0], midPoint) || alferezClip(r[0], midPoint)) continue;
         const survey = nearbySignal(r[0], midPoint);
         const uSurvey = survey ? signalFrame(midPoint, survey).u : Infinity;
         if (r[0] === sharedWay) {
@@ -1588,6 +1612,7 @@ export class World {
             !site &&
             !crossingAt(control[1]) &&
             !feriaZebras.has(control[1]) &&
+            !alferezZebras.has(control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
@@ -1768,7 +1793,13 @@ export class World {
       active.push(this.arenaWalker);
     if (this.parkWalker && distance(this.parkWalker, p) < 110)
       active.push(this.parkWalker);
+    if (this.junctionWalker) active.push(this.junctionWalker);
     for (const [n, i] of this.crossings) {
+      if (
+        this.junctionWalker &&
+        alferezZebras.has(this.net.controls.get(n)?.[1] ?? 0)
+      )
+        continue;
       if (distance(this.net.node(n), p) > 125) continue;
       const pos = walker(
         this.net,

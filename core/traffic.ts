@@ -1,5 +1,18 @@
+import {
+  alferezArm,
+  alferezLane,
+  FeriaPriority,
+  mergeGap,
+} from "./alferez-lanes.ts";
+import { alferez, alferezZebras, acrossAlferez } from "./alferez.ts";
 import { chooseFeria } from "./feria-lanes.ts";
-import { acrossFeria, feriaRing, feria, feriaZebras } from "./feria.ts";
+import {
+  feriaArm,
+  acrossFeria,
+  feriaRing,
+  feria,
+  feriaZebras,
+} from "./feria.ts";
 import { crossingAt } from "./avenue.ts";
 import { AvenueCrossings } from "./avenue-crossings.ts";
 import {
@@ -106,6 +119,12 @@ function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
   if (crossingAt(net.controls.get(id)?.[1])) return null;
+  const crossing = alferezZebras.get(net.controls.get(id)?.[1] ?? 0);
+  if (crossing) {
+    const t = (time + (crossing.node % 27)) % 41;
+    const duration = (crossing.count + 2.25) / 1.35;
+    return t < duration ? t / duration : null;
+  }
   if (!controlled(net.controls.get(id))) return pedestrian(time, id);
   const s = signalPlan(net.controls.get(id)?.[1]);
   if (s) return progress(s, time);
@@ -129,10 +148,12 @@ export class Traffic {
   random: () => number;
   net: Network;
   density: number;
+  private priority: FeriaPriority;
   private straight?: number;
   constructor(net: Network, density: number, seed: number) {
     this.net = net;
     this.service = new Service(net);
+    this.priority = new FeriaPriority(net);
     this.straight = changeSite(net)?.edge;
     this.density = density;
     this.random = rng(seed);
@@ -174,6 +195,7 @@ export class Traffic {
       const pos = approachLane(net, i, t);
       if (
         distance(pos, feria) < 36 ||
+        distance(pos, alferez) < 29 ||
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
@@ -247,6 +269,18 @@ export class Traffic {
         a.lane = ringLane(net, i, a.next, this.random);
       else if (entering && !a.lane && feriaRing.has(net.way(a.next)[0]))
         a.lane = chooseFeria(net, i, a.next, this.random);
+      if (
+        !a.lane &&
+        a.next &&
+        alferez.ways.includes(r[0]) &&
+        alferezArm(net, i) >= 0
+      ) {
+        const lane = alferezLane(net, i, a.next);
+        if (lane) {
+          a.t = Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
+          a.lane = lane;
+        }
+      }
       a.indicator = r[9]
         ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
         : !entering &&
@@ -277,7 +311,12 @@ export class Traffic {
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
       if (a.lane) {
-        target = Math.min(target, 4.35);
+        if (
+          !alferez.ways.includes(r[0]) ||
+          distance(alferez, a) < 25 ||
+          feriaRing.has(net.way(a.lane.edges[1].edge)[0])
+        )
+          target = Math.min(target, 4.35);
         const segment = a.lane.edges[a.lane.index];
         const radius =
           1.6 /
@@ -289,7 +328,25 @@ export class Traffic {
           );
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
-      let gap = options.length ? Infinity : d;
+      const reserve = this.priority.gap(
+        a,
+        time,
+        dt,
+        this.agents,
+        player,
+        buses,
+        (k) => {
+          const node = alferez.stripes[k].node;
+          const u = (time + (node % 27)) % 41;
+          return u < 17.3 || u > 36;
+        },
+      );
+      let gap = Math.min(
+        mergeGap(a, this.agents),
+        reserve ?? (options.length ? Infinity : d),
+      );
+      if (reserve !== undefined && distance(alferez, a) < 25)
+        target = Math.min(target, 4.35);
       const straight = r[0] === fondosWay && i === this.straight;
       if (straight) {
         const stop = planPass(a, [player, ...this.agents], dt);
@@ -367,6 +424,18 @@ export class Traffic {
       for (const bus of buses) {
         if (distance(bus, a) > 60 || !overlapsLevel(net, a, i, bus, bus.edge))
           continue;
+        // The bus from Albahaca sweeps across the west entry. Keep the
+        // yield line occupied through its entire northern approach, even
+        // when slowing down before it enters the circulating edge.
+        if (
+          entering &&
+          feriaArm(r[0])?.i === 2 &&
+          feriaArm(net.way(bus.edge)[0])?.i === 3 &&
+          distance(bus, feria) < 46 &&
+          local(feria, bus).along > 0 &&
+          d > 4.5
+        )
+          gap = Math.min(gap, d - 4.1);
         const { along, right } = local(bus, a);
         // Keep following distance along the arc even before the front
         // vehicle is directly in the follower's field of view.
@@ -412,6 +481,7 @@ export class Traffic {
             choices.length > 1 &&
             Math.abs(Math.sin(net.segment(leg).yaw - bus.yaw)) > 0.49;
           if (
+            reserve === undefined &&
             reach > 3.1 &&
             (joins ||
               across ||
@@ -448,6 +518,21 @@ export class Traffic {
           dz = b.z - a.z,
           along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
           across = dz * Math.cos(a.yaw) - dx * Math.sin(a.yaw);
+        // Measure the spacing through a bend along the island, where
+        // the bumper ahead is already outside the straight lane cone.
+        if (
+          r[9] &&
+          feriaRing.has(r[0]) &&
+          plannedCar(b) &&
+          feriaRing.has(net.way(b.edge)[0])
+        ) {
+          const delta = angle(
+            Math.atan2(a.z - feria.z, a.x - feria.x) -
+              Math.atan2(b.z - feria.z, b.x - feria.x),
+          );
+          if (delta > 0 && delta < 1.46)
+            gap = Math.min(gap, 9.78 * delta - 2.95);
+        }
         if (straight) {
           // Project spacing onto the road even when a car is steering
           // across the dividing stripe. The car still occupies its old lane.
@@ -496,6 +581,7 @@ export class Traffic {
           gap = Math.min(gap, d - (a.lane ? 3.7 : 1.55));
         }
         if (
+          reserve === undefined &&
           !r[9] &&
           !entering &&
           d < 14 &&
@@ -567,6 +653,7 @@ export function walker(net: Network, i: number, t: number) {
     k =
       (u - 0.5) * ((platform ? platform.halfWidth * 2 : width(net.way(i))) + 3);
   return (
+    acrossAlferez(net.controls.get(net.to(i))?.[1], a, u) ??
     acrossFeria(net.controls.get(net.to(i))?.[1], a, u) ??
     onStripes(a, net.way(i)[0], u) ?? {
       x: a.x - Math.sin(a.yaw) * k,

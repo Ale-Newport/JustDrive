@@ -1,3 +1,5 @@
+import { JunctionLesson, junctionSite } from "../../core/junction-lesson.ts";
+import { alferezPavement } from "../../core/alferez.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
 import { YieldLesson } from "../../core/yield-lesson.ts";
 import { feriaPavement } from "../../core/feria.ts";
@@ -8,7 +10,12 @@ import {
   lightPosition,
 } from "../../core/light-lesson.ts";
 import { signalSite, signalPlan, central } from "../../core/lights.ts";
-import { centralCurb, avenueCurb, feriaCurb } from "../../core/parking.ts";
+import {
+  centralCurb,
+  avenueCurb,
+  feriaCurb,
+  alferezCurb,
+} from "../../core/parking.ts";
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
 import { fondosCurb } from "../../core/parking.ts";
@@ -148,6 +155,7 @@ export async function drive(
       type === "brakingDemo" ||
       type === "signalDemo" ||
       type === "changeDemo" ||
+      type === "junctionDemo" ||
       type === "yieldDemo" ||
       type === "ringDemo" ||
       type === "parkDemo" ||
@@ -237,19 +245,23 @@ export async function drive(
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
     !incident && s.mode === 2
-      ? s.lesson === 12
-        ? feriaSite(net)
-        : s.lesson === 13
-          ? ringSite(net)
-          : undefined
+      ? s.lesson === 10
+        ? junctionSite(net)
+        : s.lesson === 12
+          ? feriaSite(net)
+          : s.lesson === 13
+            ? ringSite(net)
+            : undefined
       : undefined;
   const ring =
     junction &&
     start.edge === junction.edge &&
     Math.abs(start.t - junction.t) < 0.001
-      ? s.lesson === 12
-        ? new YieldLesson()
-        : new RingLesson()
+      ? s.lesson === 10
+        ? new JunctionLesson(net)
+        : s.lesson === 12
+          ? new YieldLesson()
+          : new RingLesson()
       : undefined;
   const straight =
     !incident && s.mode === 2 && s.lesson === 14 ? changeSite(net) : undefined;
@@ -270,6 +282,7 @@ export async function drive(
     : (incident?.frames[0].signalOffset ?? 0);
   if (signals) traffic.agents = signals.actors;
   else if (shift) traffic.agents = shift.actors;
+  else if (ring instanceof JunctionLesson) traffic.service.runs = [ring.lead];
   else if (ring) traffic.agents = [ring.actor];
   else traffic.populate(c);
   const report: Report = {
@@ -307,7 +320,8 @@ export async function drive(
   if (braking) report.braking = braking.attempt;
   if (signals) report.signals = signals.attempt;
   if (shift) report.change = shift.attempt;
-  if (ring instanceof YieldLesson) report.yield = ring.attempt;
+  if (ring instanceof JunctionLesson) report.junction = ring.attempt;
+  else if (ring instanceof YieldLesson) report.yield = ring.attempt;
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold = false,
@@ -359,6 +373,7 @@ export async function drive(
     report.parking ||
     report.signals ||
     report.change ||
+    report.junction ||
     report.yield ||
     report.ring ||
     report.crossing ||
@@ -441,6 +456,7 @@ export async function drive(
     car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
     signalOffset: view.world.signalOffset || undefined,
     walker: view.world.parkWalker,
+    junctionWalker: view.world.junctionWalker,
     riders: view.world.riders.length
       ? view.world.riders.map((r) => ({ ...r }))
       : undefined,
@@ -699,6 +715,7 @@ export async function drive(
     const flare =
       localPavement(r[0], c) ||
       feriaPavement(r[0], c) ||
+      alferezPavement(r[0], c) ||
       avenuePavement(r[0], c);
     const shared = r[0] === sharedWay;
     const lateral = shared
@@ -887,7 +904,12 @@ export async function drive(
     else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
     else if (type === "signalDemo" && signals) signals.drive(c, u, t);
     else if (type === "changeDemo" && shift) turn = shift.drive(c, u, t);
-    else if ((type === "ringDemo" || type === "yieldDemo") && ring)
+    else if (
+      (type === "junctionDemo" ||
+        type === "ringDemo" ||
+        type === "yieldDemo") &&
+      ring
+    )
       turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
@@ -917,6 +939,7 @@ export async function drive(
     const way = net.way(edge)[0];
     const kerbHit =
       feriaCurb(c) ??
+      alferezCurb(c) ??
       (way === central.way
         ? centralCurb(c)
         : way === fondosWay
@@ -983,6 +1006,7 @@ export async function drive(
         log("crash", "Contacto con ciclista simulado");
     }
     view.world.parkWalker = cross?.person;
+    if (ring instanceof JunctionLesson) view.world.junctionWalker = ring.person;
     for (const p of view.world.pedestrians(t, c)) {
       const hit = vehicleContact(c, p, { length: 0.39, width: 0.46 });
       if (!hit || !overlapsLevel(net, c, edge, p, 0)) continue;
@@ -1059,13 +1083,15 @@ export async function drive(
                 ? 38
                 : braking
                   ? 18
-                  : ring
-                    ? 31
-                    : hill
-                      ? 11
-                      : report.crossing
-                        ? 27
-                        : 16) ||
+                  : ring instanceof JunctionLesson
+                    ? 37
+                    : ring
+                      ? 31
+                      : hill
+                        ? 11
+                        : report.crossing
+                          ? 27
+                          : 16) ||
         (!signals &&
           !shift &&
           !rain &&
@@ -1149,6 +1175,7 @@ export async function drive(
       view.world.arenaWalker = current.arenaWalker;
       view.world.avenueWalkers = current.avenueWalkers ?? [];
       view.world.parkWalker = current.walker;
+      view.world.junctionWalker = current.junctionWalker;
       if (current.controls) {
         ({ edge, turn, lights, high, fog, wiper, belt } = current.controls);
         Object.assign(u, current.controls.input);
@@ -1199,6 +1226,12 @@ export async function drive(
         0.88 * windowAt(10.3, 13.7) -
         1.21 * windowAt(16.03, 18.13);
       view.look += clamp(target - view.look, -dt * 1.65, dt * 1.65);
+    }
+    if (type === "junctionDemo" && !drag) {
+      const look = (a: number, b: number) =>
+        clamp((t - a) / 1.32, 0, 1) * clamp((b - t) / 1.32, 0, 1);
+      const target = -1.23 * look(11.9, 18.75) + 0.68 * look(18.9, 21.9);
+      view.look += clamp(target - view.look, -dt * 1.25, dt * 1.25);
     }
     if ((type === "ringDemo" || type === "yieldDemo") && !drag) {
       const look =

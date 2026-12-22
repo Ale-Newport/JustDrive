@@ -1,5 +1,58 @@
 # Validación de JustDrive
 
+## Giro en Alférez y transferencia longitudinal
+
+El 22 de diciembre de 2026 pasaron 130 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por el módulo de coche de 593,23 kB, 149,69 kB con gzip. La regeneración desde los dos recortes PNOA y el extracto OSM reprodujo los dos JSON de Alférez con idéntico SHA-256.
+
+### Práctica y circulación
+
+En [la prueba del compacto a 120 Hz](../tests/alferez.test.ts) se comprobó la parada ante el paso oblicuo, la trayectoria del peatón, la guagua desde la parada 595, el uso del intermitente y la salida hacia Hoya. También se ensayaron entrada sin parar, avance con el paso ocupado, contacto, giro sin indicar e intermitente sin cancelar.
+
+| Firme | Espera inmóvil | Margen al STOP | Velocidad de entrada |
+|---|---:|---:|---:|
+| Seco | 12,50 s | 1,62 m | 10,51 km/h |
+| Mojado | 12,47 s | 1,61 m | 9,58 km/h |
+
+En Chrome la demostración llegó al objetivo. La práctica con mando simulado, intermitente mediante teclado y lluvia registró 65 m, espera de 12,5 s, margen de 1,6 m, entrada a 9,6 km/h y un segundo centrado. Se recuperó el mismo informe después de recargar. Al repetir acelerando sin detenerse, se registró la omisión de la parada. Estos resultados no validan hardware físico ni conducta real.
+
+Las 12 trayectorias del cruce se muestrearon cada 22 cm dentro de 23 m, con cinco puntos por flanco en una caja de 4,8 × 2 m. En la línea 35 se comprobaron ambos extremos y el centro de los dos flancos cada 30 cm sobre el tramo reconstruido. También se comprobó el material de las 45 franjas y se generaron las 26 partes altas desde la tesela publicada.
+
+| Tráfico simulado durante 144 sesiones de 90 s por zona | Entradas | Salidas observadas | Visitas de guaguas | Solapamientos detectados |
+|---|---:|---:|---:|---:|
+| [Alférez](../tools/alferez-traffic.mjs) | 742 | 678 | 288 | 0 |
+| [Glorieta de La Feria](../tools/feria-traffic.mjs) | 1.375 | 1.313 | 247 | 0 |
+
+Alférez usa un observador tras la valla. Se cuenta una entrada por agente a menos de 8 m del centro y la primera salida más allá de 19 m. El ramal que pasa fuera del centro puede no sumar una entrada. Se comprueban las cajas dentro de 25 m. La glorieta usa los segmentos del anillo y un radio de 32 m. El final de la ventana puede dejar vehículos dentro y estos ensayos no excluyen bloqueos en otras situaciones. Se repitieron 160 visitas a paradas sin contactos ni pérdidas registradas y 70 pruebas de colas semafóricas.
+
+### Física y gráficos
+
+El [modelo de cabeceo](../core/vehicle.ts) transmite de inmediato el 32 % del momento longitudinal. El resto responde con muelle y amortiguador. Los parámetros son de simulación. Se verificaron en las doce configuraciones el equilibrio en pendientes de ±14 %, la suma de las cargas y la continuidad al restaurar la sesión. En 192 frenadas el pico de deslizamiento a 90 km/h fue 0,152 y la mayor desviación lateral a esa velocidad fue 1,89 m. En los doce descensos las temperaturas máximas simuladas estuvieron entre 389,75 y 409,05 °C. Los [42 recorridos insulares](recorridos.md) terminaron sin recolocaciones.
+
+En Chrome se capturaron 16 vistas a las 13 h, 16 a las 17 h con lluvia y 16 a las 22 h. Ningún punto de prueba ni vehículo de la muestra de estacionados apareció dentro de un edificio. En Electron local, Mac M2 Max, calidad y tráfico altos, 1920 × 1080, se alcanzaron 30 km/h antes de frenar. Con el coche parado se midieron seis segundos por cámara. La vista exterior dio 120,1 FPS y p95 de 9,0 ms. La cabina dio 119,2 FPS y p95 de 9,1 ms. Estas muestras cortas no miden el rendimiento sostenido en movimiento.
+
+### Repetición del giro
+
+Usar los [datos locales](palmas.md#regeneración-local), el servidor de desarrollo para las pruebas de Chrome y la versión local de Electron para macOS para la última orden.
+
+```sh
+.venv/bin/python geo/alferez.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node --import tsx tools/alferez-traffic.mjs
+node --import tsx tools/feria-traffic.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/signal-queues.mjs
+node --import tsx tools/abs.mjs
+node --import tsx tools/brake-descent.mjs
+node tools/municipalities.mjs
+node --import tsx tools/roundabout.mjs http://127.0.0.1:5173/ --alferez
+node tools/structures.mjs http://127.0.0.1:5173/ --alferez --hour=13
+node tools/structures.mjs http://127.0.0.1:5173/ --alferez --hour=17 --rain
+node tools/structures.mjs http://127.0.0.1:5173/ --alferez --hour=22
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --alferez --high
+```
+
 ## Cesión en La Feria y pérdida de apoyo
 
 El 22 de diciembre de 2026 pasaron 123 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche, 593,23 kB y 149,68 kB con gzip. La regeneración desde los dos recortes PNOA y el extracto OSM dio el mismo SHA-256 de [feria.json](../core/feria.json). Se verificó la reproducibilidad del cálculo. Sigue pendiente contrastar en calle las [estimaciones geométricas](palmas.md#glorieta-de-la-feria-y-hoya-del-enamorado).

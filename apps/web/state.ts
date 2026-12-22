@@ -1,3 +1,4 @@
+import type { JunctionAttempt } from "../../core/junction-lesson.ts";
 import type { YieldAttempt } from "../../core/yield-lesson.ts";
 import type { LightAttempt } from "../../core/light-lesson.ts";
 import type { ChangeAttempt } from "../../core/change.ts";
@@ -127,6 +128,7 @@ export type Frame = {
   car: Vehicle;
   actors: Participant[];
   walker?: Walker;
+  junctionWalker?: Walker;
   riders?: Rider[];
   arenaWalker?: Walker;
   avenueWalkers?: Walker[];
@@ -156,6 +158,7 @@ export type Report = {
   braking?: BrakingAttempt;
   ring?: RingAttempt;
   yield?: YieldAttempt;
+  junction?: JunctionAttempt;
   change?: ChangeAttempt;
   signals?: LightAttempt;
   crossing?: CrossingAttempt;

@@ -1,3 +1,4 @@
+import type { Mark } from "../../core/markings.ts";
 import { parkingArea } from "./feria-grounds.ts";
 import {
   approaches,
@@ -23,7 +24,7 @@ export function buildFeria(
   detail: boolean,
 ) {
   parkingArea(b, net);
-  const paint = 0xe8e5d8;
+
   const f = (p: Point, h = 0.008): V => [p.x, net.height(p.x, p.z) + h, p.z];
   const strip = (p: Point, q: Point, u: Point, v: Point, n = 12) => {
     for (let j = 0; j < n; j++) {
@@ -136,26 +137,7 @@ export function buildFeria(
       props.beam(top(-0.44, 6.91), top(-1.25, 6.91), 0.082, 0xffefd1);
     }
   }
-  for (const {
-    a: [x, z],
-    b: [X, Z],
-    width,
-  } of feriaMarks) {
-    const dx = X - x,
-      dz = Z - z,
-      length = Math.hypot(dx, dz),
-      n = Math.ceil(length / 0.78);
-    const p = (j: number, s: number) =>
-      f(
-        {
-          x: feria.x + x + (j * dx) / n - (s * 0.5 * width * dz) / length,
-          z: feria.z + z + (j * dz) / n + (s * 0.5 * width * dx) / length,
-        },
-        0.046,
-      );
-    for (let j = 0; j < n; j++)
-      b.quad(p(j, -1), p(j, 1), p(j + 1, 1), p(j + 1, -1), paint);
-  }
+  roadPaint(b, net, feria, feriaMarks);
   // Low stone kerb, dark apron, white aggregate and a four-point inlay.
   const rand = rng(32005955);
   const polar = (a: number, r: number, h: number) =>
@@ -306,3 +288,35 @@ export const feriaShader = `
      diffuseColor.rgb*=.59+.41*smoothstep(.18,1.44,rFeria);
    }
  }`;
+
+export function roadPaint(
+  b: Batch,
+  net: Network,
+  origin: Point,
+  markings: Mark[],
+  inside: (x: number, z: number) => boolean = () => true,
+) {
+  const paint = 0xe8e5d8;
+  const f = (p: Point, h: number): V => [p.x, net.height(p.x, p.z) + h, p.z];
+  for (const {
+    a: [x, z],
+    b: [X, Z],
+    width,
+  } of markings) {
+    if (!inside(origin.x + x, origin.z + z)) continue;
+    const dx = X - x,
+      dz = Z - z,
+      length = Math.hypot(dx, dz),
+      n = Math.ceil(length / 0.78);
+    const p = (j: number, s: number) =>
+      f(
+        {
+          x: origin.x + x + (j * dx) / n - (s * 0.5 * width * dz) / length,
+          z: origin.z + z + (j * dz) / n + (s * 0.5 * width * dx) / length,
+        },
+        0.046,
+      );
+    for (let j = 0; j < n; j++)
+      b.quad(p(j, -1), p(j, 1), p(j + 1, 1), p(j + 1, -1), paint);
+  }
+}

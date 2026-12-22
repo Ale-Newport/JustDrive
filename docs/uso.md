@@ -12,6 +12,17 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Giro en Alférez Provisional
+
+Entra en **Academia → 11. Intersecciones**. La demostración sale de la calle Alférez Provisional en sentido sur. Pulsa **C** para observar el paso desde la cabina. Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima e inicia la conducción.
+
+1. Deja el frontal a un máximo de 3,5 m de la línea oblicua sin pisarla. Mantén el coche quieto un segundo. El ejercicio mide desde la esquina delantera que llega primero.
+2. Espera al peatón y a que la parte trasera de la guagua 35 haya pasado. Comprueba los dos lados. Activa el intermitente derecho con **X** antes de avanzar.
+3. Cruza la línea a un máximo de 20 km/h. Gira a la derecha hacia Hoya del Enamorado. Al recibir el aviso de salida, cancela el intermitente con **X** y mantén el carril entre 6 y 24 km/h durante un segundo.
+4. Termina con **Esc** y consulta el margen de parada, la espera, la velocidad de entrada y el tiempo centrado. En **Progreso** puedes recuperar el informe y repetir la sesión.
+
+El peatón y la guagua de la parada 595 siguen una secuencia que se activa al acercarte. Los umbrales son didácticos. El programa no comprueba la mirada. Para conducir con tráfico variable busca **Alférez Provisional · Avenida de La Feria** en la lista de salidas del modo libre.
+
 ### Ceda el paso en La Feria
 
 En la web, abre **Academia → 13. Ceda el paso**. Pulsa **Ver demostración en 3D** y después **C** para observar desde la cabina cómo cambia el campo de visión al mirar hacia las Borreras. El compacto sale hacia el norte por Hoya del Enamorado. El turismo que viene de la izquierda prosigue por el anillo.
@@ -198,6 +209,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 8, 10, 14, 16, 18 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 19 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 8, 10, 11, 12, 13, 14, 15, 16, 18 y 24 incluyen demostraciones con lectura de pedales y volante. Tráfico urbano ofrece dos recorridos. Quedan 15 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

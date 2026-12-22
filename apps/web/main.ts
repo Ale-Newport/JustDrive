@@ -1,3 +1,4 @@
+import { junctionSite } from "../../core/junction-lesson.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
 import { signalSite } from "../../core/lights.ts";
 import { changeSite } from "../../core/fondos.ts";
@@ -408,6 +409,19 @@ async function setLesson(i: number, local = false) {
         btn("changePractice", "Preparar salida") +
         btn("changeDemo", "Ver demostración en 3D", "secondary") +
         btn("changeLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+  }
+  if (i === 10 && !local && junctionSite(net)) {
+    return show(
+      "Intersecciones",
+      "<p>Alférez Provisional · Avenida de La Feria</p><p>Detente un segundo antes del paso. Deja hasta 3,5 m entre el frontal y la línea oblicua de STOP. Espera al peatón y a que la guagua 35 de la izquierda termine de pasar.</p>" +
+        "<p>Comprueba ambos lados, indica a la derecha con " +
+        esc(s.keys.rightTurn.replace("Key", "")) +
+        " y gira hacia Hoya del Enamorado. Cruza la línea a un máximo de 20 km/h. Al salir cancela el intermitente con la misma tecla y sigue un segundo en tu carril entre 6 y 24 km/h.</p>" +
+        "<p>El peatón y la guagua sustituyen al tráfico aleatorio. La marca se ha estimado sobre ortofoto. Los tiempos y márgenes son propios del ejercicio. Sin calificación oficial.</p>" +
+        btn("junctionPractice", "Preparar salida") +
+        btn("junctionDemo", "Ver demostración en 3D", "secondary") +
+        btn("junctionLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
   }
   if (i === 12 && !local && feriaSite(net)) {
@@ -895,6 +909,23 @@ async function menu(key: string) {
       }
       choosingGoal = false;
       s.lesson = 14;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "junctionLocal":
+      return setLesson(10, true);
+    case "junctionPractice":
+    case "junctionDemo": {
+      const site = junctionSite(net);
+      if (!site) return setLesson(10, true);
+      dlg.close();
+      if (k === "junctionDemo") {
+        await start(-1, "junctionDemo");
+        return setLesson(10);
+      }
+      choosingGoal = false;
+      s.lesson = 10;
       s.mode = 2;
       select(site.edge, site.t);
       break;
@@ -1426,6 +1457,26 @@ function summary(r: Report) {
           num(r.change.settled) +
           " s"
         : "") +
+      (r.junction
+        ? "</p><p>Alférez Provisional · " +
+          (r.junction.done
+            ? "Giro completado"
+            : esc(r.junction.error || "Objetivo pendiente")) +
+          "</p><p>Espera en parado " +
+          num(r.junction.waiting) +
+          " s" +
+          (r.junction.margin === undefined
+            ? ""
+            : " · Margen al STOP " + num(r.junction.margin) + " m") +
+          (r.junction.entrySpeed === undefined
+            ? ""
+            : " · Entrada a " + num(r.junction.entrySpeed) + " km/h") +
+          " · Intermitente derecho " +
+          (r.junction.signalled ? "utilizado" : "pendiente") +
+          " · Tiempo centrado " +
+          num(r.junction.aligned) +
+          " s"
+        : "") +
       (r.yield
         ? "</p><p>La Feria · " +
           (r.yield.done
@@ -1560,12 +1611,18 @@ async function start(event = -1, type = "") {
   const shift = type === "changeDemo" ? changeSite(net) : undefined;
   if (type === "changeDemo" && !shift) return;
   const ring =
-    type === "yieldDemo"
-      ? feriaSite(net)
-      : type === "ringDemo"
-        ? ringSite(net)
-        : undefined;
-  if ((type === "ringDemo" || type === "yieldDemo") && !ring) return;
+    type === "junctionDemo"
+      ? junctionSite(net)
+      : type === "yieldDemo"
+        ? feriaSite(net)
+        : type === "ringDemo"
+          ? ringSite(net)
+          : undefined;
+  if (
+    (type === "junctionDemo" || type === "ringDemo" || type === "yieldDemo") &&
+    !ring
+  )
+    return;
   const braking = type === "brakingDemo" ? brakingSite(net) : undefined;
   if (type === "brakingDemo" && !braking) return;
   const arena = type === "rainDemo" ? arenaSite(net) : undefined;
@@ -1611,9 +1668,11 @@ async function start(event = -1, type = "") {
                       : braking
                         ? 7
                         : ring
-                          ? type === "yieldDemo"
-                            ? 12
-                            : 13
+                          ? type === "junctionDemo"
+                            ? 10
+                            : type === "yieldDemo"
+                              ? 12
+                              : 13
                           : cross
                             ? 9
                             : bay

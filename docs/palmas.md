@@ -222,6 +222,25 @@ Cada abscisa mide la proyección desde el centro sobre la dirección del eje ext
 
 Al oeste del tramo norte están las 30 parcelas OSM 831408133 a 831408162 del [Huerto Urbano Siete Palmas](https://www.openstreetmap.org/way/204598962). Cada cuadrilátero conserva sus vértices. Se simulan las hileras de plantas y el riego. Al sureste, el [recinto privado](https://www.openstreetmap.org/way/1211372200) conserva su perímetro. En la fila sur se detectaron 14 trazos separados entre 2,45 y 2,65 m en PNOA 2021. La fila norte, los acabados de los muros y los 21 coches aparcados son ambientación. El recinto no se añade a la red pública de conducción.
 
+## La Feria y Alférez Provisional
+
+![Vista del cruce reconstruido con la guagua de la línea 35 y el paso oblicuo](media/alferez.jpg)
+
+El [extractor](../geo/alferez.py) identifica el nodo común de las vías [32196767](https://www.openstreetmap.org/way/32196767), [158895473](https://www.openstreetmap.org/way/158895473) y [158805039](https://www.openstreetmap.org/way/158805039) en E 456.046,6 m, N 3.109.093,9 m. Las tres llevan 40 km/h en el extracto. La calzada reconstruida continúa desde la glorieta de Hoya hasta las paradas 595 y 608, y se prolonga por Alférez hacia el sur.
+
+Se compararon [PNOA 2021 y máxima actualidad del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) en una ventana de 280 × 240 m con 20 cm por píxel. Las [peticiones y sumas de comprobación](../geo/north.json) fijan las imágenes usadas. En cada ventana se busca la orientación con mayor contraste periódico a un ciclo por metro. El largo procede de la extensión de la señal y las franjas del recuento de picos. Las medidas son estimaciones, sensibles a sombras, coches y desgaste.
+
+| Paso | Franjas en el modelo | Largo aproximado de franja | Detección en 2021 |
+|---|---:|---:|---|
+| [Norte oblicuo](https://www.openstreetmap.org/node/4281947727) | 21 | 4,0 m | 22 picos |
+| [Sur](https://www.openstreetmap.org/node/3449217385) | 10 | 4,1 m | 10 picos |
+| [Este](https://www.openstreetmap.org/node/4280347988) | 7 | 4,0 m | 7 picos |
+| Entre las paradas y el paso este | 7 | 4,1 m | Sin señal periódica suficiente |
+
+En los tres pasos con nodo, las posiciones estimadas difieren menos de 0,52 m entre imágenes. En el norte se acortan los extremos junto a la acera curva. El paso intermedio tiene pintura y rebajes sin añadir un nodo a la red. El STOP pintado sirve para la práctica y el tráfico. No se ha añadido una infracción al examen. El trazado de los bordillos, los desvíos de carril, el pavimento, las luces, los horarios y la ocupación de plazas son aproximaciones. El solar vallado cambia entre las dos imágenes. Las filas de coches tras la valla son decorado y no implican acceso público.
+
+Se recuperaron [26 partes de edificios](../core/alferez-buildings.json) sobre cuatro volúmenes bajos del mapa en La Ballena, incluidos [el bloque occidental](https://www.openstreetmap.org/way/1309028607), [la planta curva](https://www.openstreetmap.org/way/1309028628) y dos cuerpos del [centro cívico](https://www.openstreetmap.org/way/1302946827). Ocupan en planta unos 2.953,5 m² sin solapamiento entre partes. Tras redondear a decímetros, unos 0,34 m² sobresalen de las huellas de referencia. Los niveles proceden de OSM. Se estiman 3,1 m por planta. Los balcones, acabados y ventanas son interpretaciones propias.
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -245,6 +264,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/signals.py
 .venv/bin/python geo/avenue.py
 .venv/bin/python geo/feria.py
+.venv/bin/python geo/alferez.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

@@ -1,3 +1,4 @@
+import { JunctionLesson, junctionSite } from "../core/junction-lesson.ts";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -7,21 +8,34 @@ import { vehicle, step, advance, cars } from "../core/vehicle.ts";
 import { RingLesson, ringSite } from "../core/roundabout.ts";
 import { YieldLesson } from "../core/yield-lesson.ts";
 import { feriaSite } from "../core/feria-lanes.ts";
+const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
-const demo = feria ? "yield" : "ring";
-const success = feria ? "Cesión completada" : "Segunda salida completada";
+const demo = junction ? "junction" : feria ? "yield" : "ring";
+const success = junction
+  ? "Giro completado"
+  : feria
+    ? "Cesión completada"
+    : "Segunda salida completada";
 
 // Record pedals and steering offline against the production terrain. The
 // browser receives only Gamepad API readings and the indicator key.
 function recording() {
-  const start = feria ? feriaSite(net) : ringSite(net),
+  const start = junction
+      ? junctionSite(net)
+      : feria
+        ? feriaSite(net)
+        : ringSite(net),
     wet = true;
   const c = vehicle(0, net.point(start.edge, start.t, true)),
     u = { steer: 0, gas: 0, brake: 0, hand: false, clutch: 0 },
-    l = feria ? new YieldLesson() : new RingLesson();
+    l = junction
+      ? new JunctionLesson(net)
+      : feria
+        ? new YieldLesson()
+        : new RingLesson();
   let i = start.edge;
   const inputs = [];
-  for (let n = 1; n < 32 * 120; n++) {
+  for (let n = 1; n < (junction ? 38 : 32) * 120; n++) {
     const t = n * step,
       turn = l.drive(c, u, t);
     if (n % 12 === 1) i = net.nearest(c, 35, false, i).edge;
@@ -90,24 +104,34 @@ try {
     );
   };
   await page.click("#place");
-  await click(feria ? "venue:13" : "venue:3");
-  assert.match(await page.locator("#street").innerText(), /Hoya del Enamorado/);
+  await click(junction ? "venue:14" : feria ? "venue:13" : "venue:3");
+  assert.match(
+    await page.locator("#street").innerText(),
+    junction ? /Alférez Provisional/ : /Hoya del Enamorado/,
+  );
   await page.fill(
     "#query",
-    feria ? "Glorieta de Hoya del Enamorado y La Feria" : "Glorieta de Hoya",
+    junction
+      ? "Alférez Provisional · Avenida de La Feria"
+      : feria
+        ? "Glorieta de Hoya del Enamorado y La Feria"
+        : "Glorieta de Hoya",
   );
   const place = page.locator("#matches button").first();
-  assert.match(await place.innerText(), feria ? /La Feria/ : /Lomo San Lázaro/);
+  assert.match(
+    await place.innerText(),
+    junction || feria ? /La Feria/ : /Lomo San Lázaro/,
+  );
   await place.click();
   await photo("map");
   await click("academy");
-  await click(feria ? "lesson:12" : "lesson:13");
+  await click(junction ? "lesson:10" : feria ? "lesson:12" : "lesson:13");
   await photo("setup");
   await click(demo + "Demo");
   await prompt("Reduce");
   await photo("begin");
   await prompt("Cede el paso");
-  if (feria)
+  if (feria || junction)
     await page.waitForFunction(
       () => document.querySelector("#speed").innerText === "0",
     );
@@ -117,10 +141,22 @@ try {
   await page.keyboard.press("c");
   await page.waitForTimeout(1900);
   await photo("driver");
-  await prompt("Comprueba la izquierda");
-  await prompt(feria ? "Primera salida · Avenida" : "Mantén el exterior");
+  await prompt(junction ? "Comprueba ambos lados" : "Comprueba la izquierda");
+  await prompt(
+    junction
+      ? "Gira a la derecha"
+      : feria
+        ? "Primera salida · Avenida"
+        : "Mantén el exterior",
+  );
   await photo("enter");
-  await prompt(feria ? "Detente antes del paso" : "Sal por la derecha");
+  await prompt(
+    junction
+      ? "Cancela el intermitente"
+      : feria
+        ? "Detente antes del paso"
+        : "Sal por la derecha",
+  );
   await photo("second");
   await prompt(success);
   await click(demo + "Practice");
@@ -145,16 +181,23 @@ try {
   await page.click("#go");
   await prompt("Reduce");
   await prompt("Cede el paso");
-  await prompt("Comprueba la izquierda");
-  if (!feria) {
+  await prompt(junction ? "Comprueba ambos lados" : "Comprueba la izquierda");
+  if (!feria && !junction) {
     await prompt("Mantén el exterior");
     await prompt("Indica a la derecha");
   }
   await page.keyboard.press("x");
-  await prompt(feria ? "Detente antes del paso" : "Sal por la derecha");
+  await prompt(
+    junction
+      ? "Cancela el intermitente"
+      : feria
+        ? "Detente antes del paso"
+        : "Sal por la derecha",
+  );
+  if (junction) await page.keyboard.press("x");
   await photo("rain");
   await prompt(success);
-  await page.keyboard.press("x");
+  if (!junction) await page.keyboard.press("x");
   await page.keyboard.press("Escape");
   await page.click("#finish");
   await page.waitForSelector("dialog[open]");
@@ -162,10 +205,13 @@ try {
   console.log(report.slice(0, 540));
   assert.match(
     report,
-    feria
-      ? /La Feria · Cesión completada/
-      : /Glorieta · Segunda salida completada/,
+    junction
+      ? /Alférez Provisional · Giro completado/
+      : feria
+        ? /La Feria · Cesión completada/
+        : /Glorieta · Segunda salida completada/,
   );
+  if (junction) assert.match(report, /Margen al STOP/);
   if (feria) assert.match(report, /Margen al paso/);
   assert.match(report, /Espera en parado/);
   assert.match(report, /0 leves · 0 deficientes · 0 eliminatorias/);
@@ -177,14 +223,16 @@ try {
   await click("repeat");
   await prompt("Reduce");
   await page.keyboard.down("w");
-  await prompt("Entrada antes de que pasara");
+  await prompt(
+    junction ? "sin completar la parada" : "Entrada antes de que pasara",
+  );
   await page.keyboard.up("w");
   await page.keyboard.press("Escape");
   await page.click("#finish");
   await page.waitForSelector("dialog[open]");
   assert.match(
     await page.locator("dialog").innerText(),
-    /Entrada antes de que pasara/,
+    junction ? /sin completar la parada/ : /Entrada antes de que pasara/,
   );
   assert.deepEqual(issues, []);
 } finally {
