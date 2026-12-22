@@ -190,3 +190,24 @@ test("Un roce lateral conserva la marcha y un impacto excéntrico induce guiñad
   });
   assert.ok(Math.abs(rates[0] + rates[1]) < 1e-8);
 });
+test("Centro de carrocería, batalla y momento de impacto comparten referencia física", async () => {
+  const { bodyCenter, vehicleContact } = await import("../core/contact.ts");
+  for (const [index, spec] of cars.entries()) {
+    const car = vehicle(index, { x: 1, z: 0, yaw: Math.PI * 0.5 });
+    const centre = bodyCenter(car, spec);
+    assert.ok(Math.abs(centre.x - 1) < 1e-8);
+    assert.ok(
+      Math.abs(centre.z + spec.base / 2 - spec.base * (1 - spec.staticFront)) <
+        1e-8,
+    );
+    assert.ok(
+      Math.abs(centre.z - spec.base / 2 + spec.base * spec.staticFront) < 1e-8,
+    );
+    const obstacle = { ...centre, z: centre.z + spec.length - 0.015 };
+    const impact = vehicleContact(car, obstacle, spec)!;
+    assert.ok(Math.abs(impact.depth - 0.015) < 1e-8);
+    assert.ok(Math.abs(impact.lever) < 1e-8);
+    obstacle.z += 0.02;
+    assert.equal(vehicleContact(car, obstacle, spec), undefined);
+  }
+});

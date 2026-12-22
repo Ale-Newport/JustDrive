@@ -16,6 +16,8 @@ El mapa procede del [paquete fechado](https://github.com/Ale-Newport/JustDrive/r
 
 Para ejecutar desde el código fuente, instala el runtime oficial fijado mediante `node node_modules/electron/install.js` y luego usa `npm run desktop`. La distribución cruzada actual se prepara desde macOS con los archivos oficiales comprobados mediante sus huellas, ditto, plutil y codesign.
 
+Para obtener solo una aplicación local de prueba en Apple Silicon, usa `npm run build` y luego `node tools/package.mjs darwin-arm64 --preview`. El comando comprueba la firma local y muestra la ruta en release. El nombre contiene los primeros diez caracteres de la huella SHA-256 del HTML compilado, que referencia los fragmentos de Vite. Este identificador no comprueba el contenido completo del paquete. Se conservan las versiones anteriores. Para generar los archivos distribuibles se utiliza la variante sin `--preview`.
+
 ```sh
 npm run build
 node tools/package.mjs darwin-arm64 win32-x64 darwin-x64

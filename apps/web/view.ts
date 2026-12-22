@@ -1,4 +1,6 @@
-import { trafficModel } from "../../core/contact.ts";
+import { Lighting } from "./lighting.ts";
+import { Skyline } from "./skyline.ts";
+import { trafficModel, bodyCenter } from "../../core/contact.ts";
 import { Horizon } from "./horizon.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { rainfall, windscreen } from "./weather.ts";
@@ -31,6 +33,7 @@ export class View {
   s: Settings;
   light = new T.DirectionalLight();
   horizon?: Horizon;
+  lighting?: Lighting;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   lamp = new T.SpotLight(0xfff1bc, 125, 65, 0.58, 0.58, 1.22);
   cabin = new T.Group();
@@ -78,6 +81,8 @@ export class View {
     gl.setPixelRatio(
       Math.min(window.devicePixelRatio, [0.75, 1, 1.55][s.quality]),
     );
+    if (Lighting.supported(gl, s.quality))
+      this.lighting = new Lighting(s.quality);
     gl.shadowMap.enabled = s.quality > 0;
     gl.shadowMap.type = T.PCFShadowMap;
     const max = s.quality === 2 ? 390 : 200;
@@ -138,6 +143,17 @@ export class View {
     if (s.quality > 0 && s.weather !== 3) {
       this.horizon = new Horizon(
         net,
+        bottom,
+        this.light.position,
+        dayLight,
+        s.weather === 4 || s.weather === 2,
+        this.world.ortho,
+        s.quality,
+      );
+      this.world.skyline = new Skyline(
+        net,
+        this.world.root,
+        s.quality,
         bottom,
         this.light.position,
         dayLight,
@@ -671,16 +687,33 @@ export class View {
         "YXZ",
       );
     };
-    place(model, car, this.edge);
+    const spec = cars[car.index],
+      center = bodyCenter(car, spec);
+    place(model, center, this.edge);
+    model.rotation.x = Math.atan(grade) - car.pitch;
+    model.rotation.z = Math.atan(bank) + car.roll;
+    const offsets = car.tyres?.map((_, j) => {
+      const u = (j < 2 ? 0.5 : -0.5) * spec.base,
+        v = (j % 2 ? 0.5 : -0.5) * spec.track;
+      const road = world.net.roadHeight(
+        { x: center.x + dx * u - dz * v, z: center.z + dz * u + dx * v },
+        this.edge,
+      );
+      const plane =
+        model.position.y -
+        0.021 +
+        Math.sin(model.rotation.x) * u +
+        Math.sin(model.rotation.z) * v;
+      return clamp(road - plane, -0.115, 0.115);
+    });
     animateCar(
       model,
       car,
       this.braking,
       lights,
       this.flash ? this.indicator : 0,
+      offsets,
     );
-    model.rotation.x = Math.atan(grade) - car.pitch;
-    model.rotation.z = Math.atan(bank) + car.roll;
     actors.forEach((p, i) => {
       if (!this.actors[i]) {
         const g = vehicleMesh(trafficModel(i), true);
@@ -858,11 +891,13 @@ export class View {
       this.shifter.rotation.x =
         car.changeTime > 0 || gear === 0 ? 0 : gear % 2 ? 0.28 : -0.24;
     }
-    renderer.render(this.scene, cam);
+    if (this.lighting) this.lighting.render(renderer, this.scene, cam);
+    else renderer.render(this.scene, cam);
   }
   destroy() {
     this.root.remove(this.world.root);
     this.world.destroy();
+    this.lighting?.dispose();
     dispose(this.scene);
     this.scene.environment?.dispose();
     this.mirror.dispose();

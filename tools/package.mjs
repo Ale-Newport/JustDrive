@@ -1,8 +1,11 @@
 // Bundle Electron's official archives on a Mac. Keep ZIP permissions and symlinks.
 import { downloadArtifact } from "@electron/get";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import {
   mkdirSync,
+  readFileSync,
+  existsSync,
   writeFileSync,
   cpSync,
   renameSync,
@@ -13,7 +16,10 @@ import { execFileSync as exec } from "node:child_process";
 const require = createRequire(import.meta.url),
   app = require("../package.json");
 mkdirSync("release", { recursive: true });
-const builds = process.argv.slice(2);
+const preview = process.argv.includes("--preview");
+const builds = process.argv.slice(2).filter((a) => a !== "--preview");
+if (preview && (builds.length !== 1 || !builds[0].startsWith("darwin-")))
+  throw Error("La previsualización requiere una única arquitectura Mac");
 for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
   const [platform, arch] = name.split("-"),
     mac = platform === "darwin";
@@ -45,7 +51,12 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
   mkdirSync(dest);
   for (const src of ["dist", "apps/desktop"])
     cpSync(src, join(dest, src), { recursive: true });
-  const { version, main, productName, description } = app;
+  const { main, productName, description } = app;
+  const revision = createHash("sha256")
+    .update(readFileSync(join(dest, "dist/index.html")))
+    .digest("hex")
+    .slice(0, 10);
+  const version = preview ? app.version + "-dev." + revision : app.version;
   writeFileSync(
     join(dest, "package.json"),
     JSON.stringify({
@@ -66,6 +77,16 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
       exec("plutil", ["-replace", k, "-string", v, info]);
     exec("codesign", ["--force", "--deep", "--sign", "-", bundle]);
     exec("codesign", ["--verify", "--deep", bundle]);
+    if (preview) {
+      const target = resolve(
+        "release/JustDrive-" + version + "-" + arch + ".app",
+      );
+      if (existsSync(target))
+        throw Error("Ya existe esta compilación en " + target);
+      renameSync(bundle, target);
+      console.log(target);
+      continue;
+    }
   }
   const out = resolve("release/JustDrive-" + version + "-" + name + ".zip");
   exec("ditto", ["-c", "-k", "--norsrc", "--keepParent", base, out]);

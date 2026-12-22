@@ -1,3 +1,4 @@
+import { Skyline, buildingHeight } from "./skyline.ts";
 import { buildVenues, venueId } from "./venues.ts";
 import { bore, outside, type Volume } from "../../core/tunnel.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
@@ -95,7 +96,12 @@ export class Batch {
       this.tri([x, y, z], point(v), point(u), c);
     }
   }
-  mesh(ortho?: T.Texture, wet?: WetReflection, landmark = false) {
+  mesh(
+    ortho?: T.Texture,
+    wet?: WetReflection,
+    landmark = false,
+    extended = false,
+  ) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
@@ -110,7 +116,8 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     m.material.customProgramCacheKey = () =>
-      wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls";
+      (extended ? "extended-" : "") +
+      (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     m.material.onBeforeCompile = (shader) => {
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
@@ -170,6 +177,20 @@ export class Batch {
         if(distance(vColor.rgb,vec3(1.,.847,.462))<.014)outgoingLight+=vec3(.93,.75,.49);
         #include <opaque_fragment>`,
       );
+      if (extended && !landmark) {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <fog_fragment>",
+          `
+          #ifdef USE_FOG
+            float d=length(vViewPosition);
+            float fade=smoothstep(fogFar*.77,fogFar,d);
+            if(fade>hash2(floor(gl_FragCoord.xy)))discard;
+            float amount=mix(.02,.31,smoothstep(.15*fogNear,fogFar,d));
+            gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,amount);
+          #endif
+        `,
+        );
+      }
       if (landmark) {
         // Large silhouettes can span multiple streaming cells. Extend the
         // daylight visibility only. Retain the meteorological fog in low visibility.
@@ -233,8 +254,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ground = Math.min(...levels) - 1;
   const seed = Math.floor(raw[1] + raw[2]),
     rand = rng(seed);
-  const h =
-      raw[0] / 10 || net.palmas?.floors(raw)! * 3.1 || 3.2 * ((seed % 4) + 1),
+  const h = buildingHeight(raw, net),
     top = Math.max(...levels) + h;
   const walls = [
       0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
@@ -402,7 +422,8 @@ export class World {
   leaves = leafTexture();
   ortho = new T.TextureLoader().load("./palmas/palmas.jpg");
   sectors = new Map<string, T.Group>();
-  pending = new Set<string>();
+  pending = new Map<string, Promise<void>>();
+  private needed = new Set<string>();
   tiles = new Map<string, Promise<number[][]>>();
   net: Network;
   quality: number;
@@ -460,6 +481,7 @@ export class World {
     }
   }
   height = (x: number, z: number) => this.net.height(x, z);
+  skyline?: Skyline;
   private venues?: T.Mesh;
   private tile(k: string) {
     if (!this.tiles.has(k))
@@ -484,24 +506,28 @@ export class World {
       radius = this.quality === 2 ? 2 : 1,
       keys = new Set<string>(),
       jobs: Promise<void>[] = [];
+    this.needed = keys;
     for (let a = x - radius; a <= x + radius; a++)
       for (let d = z - radius; d <= z + radius; d++) {
         const k = a + "_" + d;
         keys.add(k);
-        if (this.sectors.has(k) || this.pending.has(k)) continue;
-        this.pending.add(k);
-        jobs.push(
-          this.make(a, d)
-            .then((g) => {
-              if (this.closed) {
-                dispose(g);
-                return;
-              }
-              this.sectors.set(k, g);
-              this.root.add(g);
-            })
-            .finally(() => this.pending.delete(k)),
-        );
+        if (this.sectors.has(k)) continue;
+        if (!this.pending.has(k))
+          this.pending.set(
+            k,
+            this.make(a, d)
+              .then((g) => {
+                if (this.closed || !this.needed.has(k)) {
+                  dispose(g);
+                  this.footprints.delete(k);
+                  return;
+                }
+                this.sectors.set(k, g);
+                this.root.add(g);
+              })
+              .finally(() => this.pending.delete(k)),
+          );
+        jobs.push(this.pending.get(k)!);
       }
     for (const [k, g] of this.sectors)
       if (!keys.has(k)) {
@@ -512,7 +538,10 @@ export class World {
       }
     for (const k of this.tiles.keys()) {
       const [a, d] = k.split("_").map(Number);
-      if (Math.abs(a - p.x / 1000) > 2 || Math.abs(d - p.z / 1000) > 2)
+      if (
+        Math.abs(a + 0.5 - p.x / 1000) > 2 ||
+        Math.abs(d + 0.5 - p.z / 1000) > 2
+      )
         this.tiles.delete(k);
     }
     const local =
@@ -545,6 +574,8 @@ export class World {
       this.footprints.delete("venues");
     }
     await Promise.all(jobs);
+    if (!this.closed && generation === this.generation)
+      this.skyline?.update(p, (k) => this.tile(k));
   }
   async make(cx: number, cz: number) {
     const originX = cx * size,
@@ -598,7 +629,7 @@ export class World {
       }
     streets(group, b, props, net, key, this.leaves, this.quality, palm);
     if (houses.xyz.length) {
-      const mesh = houses.mesh();
+      const mesh = houses.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
       group.add(mesh);
     }
@@ -1026,7 +1057,7 @@ export class World {
       }
     }
     if (props.xyz.length) {
-      const mesh = props.mesh();
+      const mesh = props.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
       group.add(mesh);
     }
@@ -1035,7 +1066,7 @@ export class World {
       cover.layers.set(2);
       group.add(cover);
     }
-    const ground = b.mesh(this.ortho, this.reflection);
+    const ground = b.mesh(this.ortho, this.reflection, false, !!this.skyline);
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
     return group;
@@ -1093,6 +1124,7 @@ export class World {
   }
   destroy() {
     this.closed = true;
+    this.skyline?.dispose();
     this.leaves.dispose();
     this.reflection?.target.dispose();
     this.ortho.dispose();

@@ -1,0 +1,161 @@
+import { _electron as electron } from "playwright-core";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { resolve, join } from "node:path";
+import assert from "node:assert/strict";
+
+mkdirSync(".cache", { recursive: true });
+mkdirSync("release", { recursive: true });
+const temp = mkdtempSync(resolve(".cache/film-"));
+const app = await electron.launch({
+  executablePath: resolve(process.argv[2]),
+  args: [
+    "--disable-background-networking",
+    "--user-data-dir=" + join(temp, "profile"),
+  ],
+});
+const frames = [],
+  issues = [];
+try {
+  const page = await app.firstWindow();
+  page.setDefaultTimeout(75000);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  page.on("pageerror", (err) => issues.push(err.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") issues.push(m.text().slice(0, 200));
+  });
+  const click = (k) =>
+    page
+      .locator('[data-go="' + k + '"]:visible')
+      .first()
+      .click();
+  const cdp = await page.context().newCDPSession(page);
+  let recording = false,
+    shot = 0;
+  cdp.on("Page.screencastFrame", ({ sessionId, data, metadata }) => {
+    cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+    if (
+      !recording ||
+      (frames.at(-1)?.shot === shot &&
+        metadata.timestamp - frames.at(-1).time < 0.029)
+    )
+      return;
+    const file = "frame-" + frames.length + ".jpg";
+    writeFileSync(join(temp, file), Buffer.from(data, "base64"));
+    frames.push({ time: metadata.timestamp, shot, file });
+  });
+  const wait = (ms) => page.waitForTimeout(ms);
+  await page.waitForSelector("#go:enabled");
+  await click("settings");
+  await page.locator('[data-key="quality"]').selectOption("2");
+  await page.keyboard.press("Escape");
+  for (shot = 0; shot < 3; shot++) {
+    if (shot > 0) {
+      await page.click("#place");
+      await click("venue:" + (shot - 1));
+    }
+    await click("weather");
+    await click("weatherSet:" + (shot === 0 ? 2 : 0));
+    await page.click("#go");
+    await page.waitForSelector("#streetNow:not(:empty)");
+    if (shot > 0) {
+      await page.keyboard.press("c");
+      await page.keyboard.press("c");
+      await page.mouse.move(770, 485);
+      await page.mouse.down();
+      await page.mouse.move(812, 456, { steps: 10 });
+    }
+    await wait(850);
+    const street = await page.locator("#streetNow").innerText();
+    assert.match(
+      street,
+      shot === 0 ? /Hoya del Enamorado/ : /Matías Vega Guerra/,
+    );
+    const initial = frames.length;
+    recording = true;
+    await cdp.send("Page.startScreencast", {
+      format: "jpeg",
+      quality: 91,
+      maxWidth: 1600,
+      maxHeight: 900,
+      everyNthFrame: 2,
+    });
+    await page.keyboard.down("w");
+    await wait(shot === 0 ? 2850 : 2140);
+    await page.keyboard.up("w");
+    const speed = Number(await page.locator("#speed").innerText());
+    assert.ok(speed > 8);
+    if (shot === 0) {
+      await page.keyboard.press("c");
+      await page.keyboard.press("v");
+      await wait(2440);
+    } else {
+      for (let j = 1; j <= 38; j++) {
+        const s = (1 - Math.cos((Math.PI * j) / 38)) * 0.5;
+        await page.mouse.move(812 + (shot === 2 ? 140 : 115) * s, 456 - 31 * s);
+        await wait(32);
+      }
+    }
+    await page.keyboard.down("s");
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").innerText) === 0,
+    );
+    await page.keyboard.up("s");
+    await wait(330);
+    recording = false;
+    await cdp.send("Page.stopScreencast");
+    if (shot > 0) await page.mouse.up();
+    assert.ok(frames.length - initial > 40);
+    console.log(
+      shot,
+      street,
+      speed,
+      frames.length - initial,
+      "fotogramas",
+      frames.at(-1).time - frames[initial].time,
+    );
+    await page.keyboard.press("Escape");
+    await page.click("#finish");
+    await page.waitForSelector("dialog[open]");
+    await click("close");
+  }
+  assert.deepEqual(issues, []);
+} finally {
+  await app.close();
+}
+const list = frames.map(({ file, time, shot }, i) => {
+  const next = frames[i + 1];
+  return (
+    "file '" +
+    file +
+    "'\nduration " +
+    (next?.shot === shot ? Math.max(0.001, next.time - time) : 0.04)
+  );
+});
+const concat = join(temp, "frames.txt");
+writeFileSync(concat, list.join("\n"));
+const target = resolve(process.argv[3] || "release/Siete-Palmas.mp4");
+execFileSync("ffmpeg", [
+  "-nostdin",
+  "-n",
+  "-loglevel",
+  "error",
+  "-f",
+  "concat",
+  "-safe",
+  "0",
+  "-i",
+  concat,
+  "-vf",
+  "fps=30",
+  "-pix_fmt",
+  "yuv420p",
+  "-c:v",
+  "libx264",
+  "-crf",
+  "20",
+  "-movflags",
+  "+faststart",
+  target,
+]);
+console.log(target);

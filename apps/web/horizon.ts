@@ -13,6 +13,8 @@ export class Horizon {
     sun: T.Vector3,
     day: number,
     haze: boolean,
+    ortho: T.Texture,
+    quality: number,
   ) {
     const geometry = new T.PlaneGeometry(1, 1, 160, 160);
     const material = new T.ShaderMaterial({
@@ -21,29 +23,34 @@ export class Horizon {
         sun: { value: sun },
         day: { value: day },
         range: { value: haze ? 1250 : 5150 },
+        start: { value: (quality === 2 ? 390 : 200) * (haze ? 0.45 : 0.6) },
+        photo: { value: ortho },
       },
       vertexShader: `
-        varying vec3 n;
+        varying vec3 n; varying vec2 uvGC;
         varying float dist,altitude;
         void main(){
-          n=normal;
+          n=normal;uvGC=(position.xz-vec2(44000.,9600.))/3200.;
           altitude=position.y;
           vec4 mv=modelViewMatrix*vec4(position,1.);
           dist=length(mv.xyz);
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader: `
-        varying vec3 n;
+        varying vec3 n; varying vec2 uvGC;
         varying float dist,altitude;
         uniform vec3 sky,sun;
-        uniform float day,range;
+        uniform float day,range,start;uniform sampler2D photo;
         void main(){
-          if(dist<135.) discard;
+          if(dist<start)discard;
           vec3 slope=normalize(n);
           float lit=.48+.68*max(0.,dot(slope,normalize(sun)));
           vec3 stone=mix(vec3(.26,.205,.135),vec3(.11,.136,.07),smoothstep(.59,.98,slope.y));
           vec3 land=mix(vec3(.032,.16,.245),stone,smoothstep(-9.,-5.,altitude));
-          float air=.21+.79*(1.-exp(-dist*2.7/range));
+          float border=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
+          vec3 aerial=texture2D(photo,vec2(uvGC.x,1.-uvGC.y)).rgb;
+          land=mix(land,.035+pow(max(aerial,vec3(.001)),vec3(.75)),smoothstep(0.,.04,border)*.94);
+          float air=.14+.79*(1.-exp(-dist*2.7/range));
           gl_FragColor=vec4(mix(land*lit*day,sky,air),1.);
           #include <colorspace_fragment>
         }`,
@@ -68,7 +75,12 @@ export class Horizon {
         const x = cx + offset(i - 80),
           z = cz + offset(j - 80);
         const h = this.net.groundHeight(x, z);
-        points.setXYZ(j * 161 + i, x, h - 9, z);
+        points.setXYZ(
+          j * 161 + i,
+          x,
+          h - (x > 44000 && x < 47200 && z > 9600 && z < 12800 ? 3.75 : 9),
+          z,
+        );
       }
     points.needsUpdate = true;
     g.computeVertexNormals();

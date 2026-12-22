@@ -1,5 +1,37 @@
 # Validación de JustDrive
 
+## Reconstrucción urbana, iluminación y tren de rodaje
+
+El 22 de diciembre de 2026 se ejecutaron 33 pruebas de Node y la compilación TypeScript y Vite. Se mantuvo el aviso de tamaño de Three.js y modelos, unos 586 kB antes de comprimir. En el sector 45_11 se generaron 507 volúmenes de fondo con las huellas simplificadas de ambas fuentes y se comprobó que las 44 piezas deportivas quedaran excluidas.
+
+En Chrome se generaron las doce vistas de selección y se midieron las transformaciones de los neumáticos con la dirección delantera a 0,37 rad y cada rueda girada 1,28 rad. Las 48 ruedas conservaron radio, semivía, distancia al centro entre ejes y altura de reposo dentro de una tolerancia de 0,01 mm. Es una comprobación interna de las matrices. No mide la exactitud de los parámetros del coche frente a neumáticos físicos.
+
+La aplicación local para Apple Silicon `0.3.0-dev.0f2ff854bc` pasó la verificación de firma ad hoc y su carpeta dist coincidió con la compilación. Prueba en M2 Max, 1920 × 1080, seis segundos por vista. Se utilizó el mismo compacto desde Hoya del Enamorado en dos perfiles temporales. Las cifras cuentan llamadas a requestAnimationFrame y no miden el peor caso en el centro urbano ni la tasa sostenida.
+
+| Calidad y clima | Vista | Fotogramas | FPS medios | P95 de intervalo |
+|---|---|---:|---:|---:|
+| Media, despejado | Exterior | 720 | 119,95 | 10,3 ms |
+| Media, despejado | Cabina | 721 | 120,12 | 10,2 ms |
+| Alta, lluvia | Exterior | 721 | 120,16 | 10,2 ms |
+| Alta, lluvia | Cabina | 688 | 114,66 | 10,3 ms |
+
+Se ejecutaron doce sesiones consecutivas con las doce configuraciones de coche en el nuevo paquete. Todas las sesiones produjeron informes. Se grabó la conducción local en tres tomas mediante Electron, una salida con lluvia en Hoya y dos con tiempo despejado en Matías Vega Guerra. Las 415 capturas con sus marcas de tiempo se codificaron a 30 FPS, H.264, 1600 × 900, 18,57 segundos sin audio. La grabación coincidió en parte con las pruebas de flota, después de las mediciones de cadencia.
+
+![Vista exterior en seco en la aplicación Mac](media/hoya-exterior.jpg)
+
+![Escobilla y espejos en lluvia, calidad alta](media/hoya-cabina.jpg)
+
+Para repetir las pruebas, con el servidor local de Vite en marcha y la aplicación generada mediante el [empaquetado de desarrollo](ingenieria.md), sustituye la ruta en la variable por la que imprime el empaquetador. El último comando requiere FFmpeg y una ruta de salida libre.
+
+```sh
+node tools/showroom.mjs http://127.0.0.1:5173/ --wheels
+app=release/JustDrive-0.3.0-dev.0f2ff854bc-arm64.app/Contents/MacOS/Electron
+node tools/desktop-test.mjs "$app" --capture
+node tools/desktop-test.mjs "$app" --capture --rain --high
+node tools/fleet.mjs "$app"
+node tools/film.mjs "$app" release/Siete-Palmas.mp4
+```
+
 ## Dos recintos en Siete Palmas
 
 En la siguiente revisión pasaron 31 pruebas de Node, incluidas las rutas desde Hoya a los dos puntos de salida y la construcción de las 44 piezas deportivas. El conjunto ocupa 14.309 triángulos en calidad baja y 53.927 en media y alta. Se cambió un vértice de prueba para comprobar que una geometría alterada deja de reconocerse.

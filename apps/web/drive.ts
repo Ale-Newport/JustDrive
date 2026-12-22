@@ -1,5 +1,6 @@
 import {
-  hullContact,
+  vehicleContact,
+  bodyCenter,
   resolveContact,
   trafficModel,
   overlapsLevel,
@@ -118,11 +119,14 @@ export async function drive(
     view.destroy();
     throw e;
   }
-  if (!incident && view.world.blocked(c, spec.width, spec.length)) {
+  if (
+    !incident &&
+    view.world.blocked(bodyCenter(c, spec), spec.width, spec.length)
+  ) {
     const candidate = [0.5, 0.25, 0.75, 0.1, 0.9].find(
       (v) =>
         !view.world.blocked(
-          net.point(start.edge, v, true),
+          bodyCenter(net.point(start.edge, v, true), spec),
           spec.width,
           spec.length,
         ),
@@ -623,7 +627,7 @@ export async function drive(
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
     let contact = false;
     for (const parked of view.world.parked) {
-      const hit = hullContact(c, spec, parked, cars[parked.index]);
+      const hit = vehicleContact(c, parked, cars[parked.index]);
       if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
       contact = true;
       const speed = resolveContact(c, hit, parked);
@@ -631,7 +635,7 @@ export async function drive(
         log("off", "Contacto con vehículo estacionado simulado");
     }
     for (const [j, a] of traffic.agents.entries()) {
-      const hit = hullContact(c, spec, a, cars[trafficModel(j)]);
+      const hit = vehicleContact(c, a, cars[trafficModel(j)]);
       if (!hit || !overlapsLevel(net, c, edge, a, a.edge)) continue;
       contact = true;
       const speed = resolveContact(c, hit, a, a.v);
@@ -641,7 +645,7 @@ export async function drive(
       }
     }
     for (const p of view.world.active) {
-      const hit = hullContact(c, spec, p, { length: 0.39, width: 0.46 });
+      const hit = vehicleContact(c, p, { length: 0.39, width: 0.46 });
       if (!hit || !overlapsLevel(net, c, edge, p, 0)) continue;
       contact = true;
       const speed = resolveContact(c, hit, p);
@@ -657,7 +661,7 @@ export async function drive(
     if (ticks % 4 === 0) {
       if (
         net.way(edge)[8] === 0 &&
-        view.world.blocked(c, spec.width, spec.length)
+        view.world.blocked(bodyCenter(c, spec), spec.width, spec.length)
       ) {
         Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
         log("off", "Límite de edificio cartografiado");

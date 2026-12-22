@@ -363,3 +363,26 @@ test("Las 44 geometrías deportivas conservan las huellas en los dos niveles de 
   console.log({ triangles: counts });
   assert.ok(counts[0] < counts[1] * 0.6);
 });
+test("Horizonte de Siete Palmas conserva volumen y evita duplicar el estadio", async () => {
+  const { skylineGeometry } = await import("../apps/web/skyline.ts");
+  const { venueId } = await import("../apps/web/venues.ts");
+  const rows: number[][] = JSON.parse(
+    new TextDecoder().decode(binary("tiles/45_11")),
+  );
+  const geo = skylineGeometry(net, rows, 45, 11);
+  const without = skylineGeometry(
+    net,
+    rows.filter((r) => !venueId(r)),
+    45,
+    11,
+  );
+  const count = geo.getAttribute("position").count;
+  assert.ok(geo.userData.buildings > 100);
+  assert.equal(geo.userData.buildings, without.userData.buildings);
+  assert.equal(geo.getAttribute("building").count, count);
+  assert.ok(geo.getAttribute("position").array.every(Number.isFinite));
+  assert.ok(geo.index?.array.every((i) => i >= 0 && i < count));
+  console.log({ blocks: geo.userData.buildings });
+  geo.dispose();
+  without.dispose();
+});

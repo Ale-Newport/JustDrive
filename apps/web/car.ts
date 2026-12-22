@@ -74,6 +74,10 @@ export function vehicleMesh(index: number, lite = false) {
     g = new T.Group();
   const mat = (color: string, metalness = 0.1, roughness = 0.38) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
+  const scale = new T.Vector3(s.width / 1.8, s.height / 1.46, s.length / 4.27);
+  const axleZ = (rear: boolean) => (s.base * (rear ? 0.5 : -0.5)) / scale.z;
+  const radius = s.wheel,
+    hubHeight = (radius - 0.017) / scale.y;
   const paint = lite
       ? mat(s.color, 0.48, 0.225)
       : new T.MeshPhysicalMaterial({
@@ -83,12 +87,15 @@ export function vehicleMesh(index: number, lite = false) {
           clearcoat: 1,
           clearcoatRoughness: 0.11,
         }),
-    glass = mat("#101b28", 0.5, 0.16),
+    glass = mat("#172530", 0.72, 0.086),
     rubber = mat("#131518", 0, 0.86),
     black = mat("#090d13"),
     rim = mat("#acb2be", 0.77, 0.25),
     white = mat("#d6edff"),
     red = mat("#b5000b");
+  glass.envMapIntensity = 0.9;
+  glass.name = "glazing";
+  paint.envMapIntensity = 0.69;
   red.name = "brake";
   white.name = "head";
   red.emissive.setHex(0x710105);
@@ -104,7 +111,7 @@ export function vehicleMesh(index: number, lite = false) {
     l: number,
     r = 0,
   ) => box(g, m, x, y, z, w, h, l, lite ? 0 : r);
-  const wagon = [10, 11, 6].includes(index),
+  const wagon = [10, 11, 6, 5].includes(index),
     saloon = [4, 7, 9].includes(index);
   // Swept sections in metres. Local forward is negative Z.
   function shell(profile: number[][], m: T.Material) {
@@ -146,37 +153,177 @@ export function vehicleMesh(index: number, lite = false) {
     m.side = T.DoubleSide;
     g.add(new T.Mesh(geom, m));
   }
+  const shoulder = [
+    [-2.13, 0.685, 0.24, 0.715],
+    [-2.09, 0.806, 0.175, 0.776],
+    [-1.95, 0.87, 0.17, 0.81],
+    [-1.68, 0.898, 0.16, 0.855],
+    [-1.28, 0.92, 0.16, 0.902],
+    [-0.95, 0.903, 0.16, 0.918],
+    [-0.3, 0.882, 0.16, 0.938],
+    [0.58, 0.89, 0.16, 0.963],
+    [1.32, 0.924, 0.17, 0.995],
+    [1.83, 0.898, 0.185, 1.008],
+    [2.05, 0.81, 0.21, 0.97],
+    [2.115, 0.72, 0.255, 0.88],
+  ];
+  // Cut the arches into the swept body. A gap above the tyre allows suspension
+  // travel. The model is centred halfway between the two axles.
+  const stations = new Set(shoulder.map((row) => row[0]));
+  const centres = [axleZ(false), axleZ(true)];
+  const archRadius = radius + 0.053;
+  for (const z of centres)
+    for (let k = 0; k <= 16; k++) {
+      const u = z + (archRadius * Math.cos((Math.PI * k) / 16)) / scale.z;
+      if (u > -2.13 && u < 2.115) stations.add(u);
+    }
+  const sill = (z: number) => {
+    const i = Math.max(
+      1,
+      shoulder.findIndex((pt) => pt[0] >= z),
+    );
+    const a = shoulder[i - 1],
+      b = shoulder[i],
+      t = (z - a[0]) / (b[0] - a[0]);
+    const blend = (k: number) => a[k] + (b[k] - a[k]) * t;
+    const dist = Math.min(...centres.map((u) => Math.abs(u - z))) * scale.z;
+    const opening = dist <= archRadius + 0.0001;
+    const bottom = opening
+      ? hubHeight +
+        Math.sqrt(Math.max(0, archRadius ** 2 - dist ** 2)) / scale.y
+      : blend(2);
+    return [z, blend(1) + (opening ? 0.012 : 0), bottom, blend(3)];
+  };
+  shell([...stations].sort((a, b) => a - b).map(sill), paint);
+  add(black, 0, 0.235, 0, 1.25, 0.148, 3.54, 0.051);
+  // Projected roof rails and pillars share vertices with the cabin loft.
+  const end = [
+    1.22, 1.22, 1.46, 1.42, 0.79, 1.49, 1.58, 0.63, 1.35, 0.76, 1.8, 1.63,
+  ][index];
+  const rear = saloon ? 1.65 : index === 10 ? 2.056 : 1.923;
+  const front = index === 10 ? -0.74 : index === 7 ? -0.18 : -0.39;
+  const roofW = index === 10 ? 0.8 : index === 7 ? 0.64 : wagon ? 0.75 : 0.714;
+  const foot = index === 10 ? -1.23 : -1.088;
+  const roofH = index === 7 ? 1.413 : 1.46;
+  const cabin = [
+    [foot, 0.831, 0.862, 0.937],
+    [front - 0.1, roofW + 0.022, 0.872, roofH - 0.089],
+    [front, roofW, 0.874, roofH - 0.037],
+    [(front + end) * 0.5, roofW + 0.008, 0.899, roofH],
+    [end - 0.11, roofW, 0.913, roofH - 0.026],
+    [end, roofW - 0.004, 0.918, roofH - 0.059],
+    [rear, 0.818, 0.942, 1.003],
+  ];
+  shell(cabin, glass);
   shell(
     [
-      [-2.13, 0.685, 0.24, 0.715],
-      [-2.09, 0.806, 0.175, 0.776],
-      [-1.95, 0.87, 0.17, 0.81],
-      [-1.68, 0.898, 0.16, 0.855],
-      [-1.28, 0.92, 0.16, 0.902],
-      [-0.95, 0.903, 0.16, 0.918],
-      [-0.3, 0.882, 0.16, 0.938],
-      [0.58, 0.89, 0.16, 0.963],
-      [1.32, 0.924, 0.17, 0.995],
-      [1.83, 0.875, 0.185, 1.008],
-      [2.05, 0.81, 0.21, 0.97],
-      [2.115, 0.72, 0.255, 0.88],
+      [front - 0.042, roofW * 0.855, roofH - 0.095, roofH - 0.027],
+      [front + 0.082, roofW * 0.93, roofH - 0.039, roofH + 0.008],
+      [(front + end) * 0.5, roofW * 0.96, roofH - 0.022, roofH + 0.036],
+      [end - 0.09, roofW * 0.94, roofH - 0.056, roofH + 0.007],
+      [end + 0.034, roofW * 0.88, roofH - 0.088, roofH - 0.041],
     ],
     paint,
   );
-  const end = saloon ? 0.85 : wagon ? 1.58 : 1.28;
-  shell(
-    [
-      [-1.09, 0.83, 0.853, 0.94],
-      [-0.48, 0.746, 0.866, 1.375],
-      [-0.29, 0.736, 0.875, 1.443],
-      [0.18, 0.74, 0.892, 1.47],
-      [end - 0.26, 0.73, 0.92, 1.457],
-      [end, 0.725, 0.935, 1.406],
-      [saloon ? 1.64 : 1.906, 0.804, 0.96, 1.01],
-    ],
-    glass,
-  );
-  add(paint, 0, 1.451, (end - 0.39) / 2, 1.366, 0.05, end + 0.24, 0.025);
+  const ribbon = (
+    m: T.Material,
+    a: number[],
+    b: number[],
+    c: number[],
+    d: number[],
+  ) => {
+    const mesh = new T.BufferGeometry();
+    mesh.setAttribute(
+      "position",
+      new T.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3),
+    );
+    mesh.computeVertexNormals();
+    m.side = T.DoubleSide;
+    g.add(new T.Mesh(mesh, m));
+  };
+  for (const sign of [-1, 1]) {
+    for (let k = 1; k < cabin.length; k++) {
+      const a = cabin[k - 1],
+        b = cabin[k];
+      const at = (p: number[], u: number, v: number) => [
+        sign * (p[1] * u + 0.007),
+        p[3] - v,
+        p[0],
+      ];
+      ribbon(
+        paint,
+        at(a, 0.78, 0.024),
+        at(b, 0.78, 0.024),
+        at(b, 0.994, 0.085),
+        at(a, 0.994, 0.085),
+      );
+      ribbon(
+        rim,
+        at(a, 0.994, 0.085),
+        at(b, 0.994, 0.085),
+        at(b, 0.997, 0.096),
+        at(a, 0.997, 0.096),
+      );
+      const belt = (p: number[], dh: number) => [
+        sign * (p[1] + 0.014),
+        p[2] + dh,
+        p[0],
+      ];
+      ribbon(
+        black,
+        belt(a, 0.062),
+        belt(b, 0.062),
+        belt(b, 0.082),
+        belt(a, 0.082),
+      );
+    }
+    const bar = (
+      start: number,
+      y: number,
+      width: number,
+      lower: number,
+      top: number,
+      w: number,
+      m: T.Material,
+    ) => {
+      ribbon(
+        m,
+        [sign * width, y, start],
+        [sign * (width - 0.01), y + 0.01, start + lower],
+        [sign * (roofW + 0.01), roofH - 0.062, top + w],
+        [sign * roofW, roofH - 0.055, top],
+      );
+    };
+    bar(foot, 0.9, 0.843, 0.097, front - 0.106, 0.087, paint);
+    bar(0.13, 0.934, roofW + 0.052, 0.12, 0.17, 0.095, black);
+    bar(
+      rear - (wagon ? 0.28 : 0.36),
+      0.965,
+      0.836,
+      wagon ? 0.32 : 0.38,
+      end - 0.14,
+      0.177,
+      paint,
+    );
+    if (wagon) bar(1, 0.967, roofW + 0.055, 0.087, 1, 0.082, black);
+    if (index === 10)
+      ribbon(
+        paint,
+        [sign * 0.838, 0.945, 0.375],
+        [sign * 0.84, 0.965, rear],
+        [sign * roofW, roofH - 0.071, end],
+        [sign * (roofW + 0.012), roofH - 0.065, 0.38],
+      );
+    if (wagon && index !== 10) {
+      add(black, sign * 0.59, 1.52, 0.51, 0.035, 0.038, 1.68, 0.016);
+      for (const z of [-0.27, 1.29])
+        add(black, sign * 0.59, 1.48, z, 0.046, 0.09, 0.113, 0.012);
+    }
+  }
+  if (!saloon) {
+    add(paint, 0, roofH - 0.039, end, roofW * 1.98, 0.064, 0.23, 0.025);
+    add(black, 0, roofH - 0.08, end + 0.095, roofW * 1.82, 0.019, 0.071);
+  }
   add(black, 0, 0.209, -2.066, 1.6, 0.083, 0.167, 0.04);
   add(black, 0, 0.376, -2.113, 1.13, 0.271, 0.095, 0.041);
   add(black, 0, 0.636, -2.114, 1.16, 0.124, 0.058, 0.025);
@@ -256,7 +403,6 @@ export function vehicleMesh(index: number, lite = false) {
       Math.PI / 4;
     for (let k = 0; k < 4; k++)
       add(rim, 0, 0.278 + k * 0.047, -2.163, 1.01, 0.006, 0.003);
-    if (!saloon) add(paint, 0, 1.402, end, 1.46, 0.046, 0.33, 0.02);
   }
   if (lite) {
     add(red, 0, 1.39, end + 0.13, 0.53, 0.031, 0.047);
@@ -301,24 +447,18 @@ export function vehicleMesh(index: number, lite = false) {
     bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, -0.24, 0, 0.03);
     bar(red, 0.59, 0.795, 2.113, 0.49, 0.105, 0.073, 0, 0.176, 0.024);
     bar(red, 0.836, 0.798, 1.897, 0.067, 0.095, 0.367, 0, -0.276);
-    bar(paint, 0.795, 1.161, -0.722, 0.065, 0.75, 0.068, 0.92, 0, 0.135);
-    bar(
-      paint,
-      0.787,
-      1.19,
-      (end + (saloon ? 1.64 : 1.906)) / 2,
-      0.09,
-      0.643,
-      0.168,
-      -0.952,
-      0,
-      0.157,
-    );
-    bar(black, 0.748, 1.16, 0.222, 0.067, 0.483, 0.089, 0, 0, 0.058);
     bar(black, 0.929, 0.987, -0.774, 0.266, 0.052, 0.076);
     bar(paint, 1.033, 1.017, -0.764, 0.206, 0.103, 0.188, 0, 0, 0, 0.047);
-    bar(black, 0.885, 0.216, 0, 0.057, 0.105, 2.32);
-    if (!lite) {
+    bar(
+      black,
+      0.885,
+      0.216,
+      (centres[0] + centres[1]) / 2,
+      0.057,
+      0.105,
+      (s.base - archRadius * 2) / scale.z,
+    );
+    {
       bar(black, 0.828, 0.943, 0.217, 0.022, 0.021, 2.484, -0.037);
       bar(rim, 0.906, 0.704, -0.012, 0.025, 0.02, 1.903, -0.045);
       for (const z of [0.064, 0.955])
@@ -331,12 +471,18 @@ export function vehicleMesh(index: number, lite = false) {
     for (const e of [-1, 1]) {
       const wheel = new T.Group();
       wheel.position.set(
-        0.84 * d,
-        0.325,
-        (((e * s.base) / 2) * 4.27) / s.length,
+        (s.track * d) / (2 * scale.x),
+        hubHeight,
+        axleZ(e > 0),
       );
       const pivot = new T.Group();
       pivot.position.copy(wheel.position);
+      pivot.scale.set(1 / scale.x, 1 / scale.y, 1 / scale.z);
+      wheel.scale.set(
+        radius / 0.341,
+        (s.width * 0.134) / 0.236,
+        radius / 0.341,
+      );
       wheel.position.set(0, 0, 0);
       wheel.rotation.z = Math.PI / 2;
       if (lite) g.add(pivot);
@@ -345,10 +491,12 @@ export function vehicleMesh(index: number, lite = false) {
         pivot.userData.rest = pivot.position.y;
         axles.push(pivot);
       }
-      pivot.add(wheel);
+      const knuckle = new T.Group();
+      pivot.add(knuckle);
+      knuckle.add(wheel);
       const disk = (r: number, h: number, m: T.Material, y: number) => {
         const mesh = new T.Mesh(
-          new T.CylinderGeometry(r, r, h, lite ? 12 : 40),
+          new T.CylinderGeometry(r, r, h, lite ? 24 : 48),
           m,
         );
         mesh.position.y = -d * y;
@@ -357,23 +505,51 @@ export function vehicleMesh(index: number, lite = false) {
       disk(0.341, 0.236, rubber, 0);
       disk(0.253, 0.243, rim, 0);
       disk(0.219, 0.249, black, 0);
-      if (!lite) {
-        disk(0.083, 0.253, rim, 0);
-        for (let j = 0; j < 7; j++) {
-          const spoke = new T.Group();
-          spoke.rotation.y = (j * Math.PI * 2) / 7;
-          wheel.add(spoke);
-          box(spoke, rim, 0.14, -d * 0.13, 0, 0.175, 0.018, 0.036).rotation.y =
-            0.22;
-        }
-        const arc = new T.Mesh(
-          new T.TorusGeometry(0.36, 0.023, 6, 36, Math.PI),
-          black,
-        );
-        arc.rotation.y = Math.PI / 2;
-        arc.position.set(d * 0.918, 0.31, pivot.position.z);
-        g.add(arc);
+      disk(0.071, 0.262, rim, 0);
+      const spokes = [7, 7, 5, 5, 9, 6, 6, 10, 5, 8, 6, 7][index];
+      for (let j = 0; j < spokes; j++) {
+        const spoke = new T.Group();
+        spoke.rotation.y = (j * Math.PI * 2) / spokes;
+        wheel.add(spoke);
+        box(spoke, rim, 0.14, -d * 0.13, 0, 0.178, 0.018, 0.033).rotation.y =
+          0.24;
+        if (!lite)
+          box(
+            spoke,
+            rim,
+            0.155,
+            -d * 0.132,
+            0.032,
+            0.144,
+            0.02,
+            0.014,
+          ).rotation.y = -0.16;
       }
+      const arch = new T.Mesh(
+        new T.TorusGeometry(archRadius, 0.018, 5, lite ? 16 : 32, Math.PI),
+        black,
+      );
+      arch.rotation.y = Math.PI / 2;
+      arch.scale.set(1 / scale.z, 1 / scale.y, 1);
+      arch.position.set(d * 0.911, hubHeight, pivot.position.z);
+      g.add(arch);
+      const liner = new T.Mesh(
+        new T.CylinderGeometry(
+          archRadius,
+          archRadius,
+          0.025,
+          24,
+          1,
+          false,
+          0,
+          Math.PI,
+        ),
+        black,
+      );
+      liner.rotation.z = Math.PI / 2;
+      liner.scale.set(1 / scale.y, 1, 1 / scale.z);
+      liner.position.set(d * 0.68, hubHeight, pivot.position.z);
+      g.add(liner);
     }
   }
   const groups = new Map<T.Material, T.BufferGeometry[]>();
@@ -396,7 +572,7 @@ export function vehicleMesh(index: number, lite = false) {
     car.add(mesh);
   }
   if (axles.length) car.add(...axles);
-  car.scale.set(s.width / 1.8, s.height / 1.46, s.length / 4.27);
+  car.scale.copy(scale);
   return car;
 }
 export function animateCar(
@@ -405,15 +581,20 @@ export function animateCar(
   brake: boolean,
   lights: boolean,
   turn: number,
+  suspension?: number[],
 ) {
   for (const node of model.children) {
     if (node.name.startsWith("tyre")) {
       const t = c?.tyres?.[Number(node.name[4])];
       if (!t) continue;
-      node.rotation.y = -t.steer;
-      node.children[0].rotation.order = "ZXY";
-      node.children[0].rotation.y = t.angle;
-      node.position.y = node.userData.rest + t.compression / model.scale.y;
+      const knuckle = node.children[0],
+        tyre = knuckle.children[0];
+      knuckle.rotation.y = -t.steer;
+      tyre.rotation.order = "ZXY";
+      tyre.rotation.y = -t.angle;
+      node.position.y =
+        node.userData.rest +
+        (suspension?.[Number(node.name[4])] ?? t.compression) / model.scale.y;
     } else if (node instanceof T.Mesh) {
       const m = node.material;
       if (m.name === "brake")

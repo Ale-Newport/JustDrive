@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 const app = await electron.launch({
   executablePath: process.argv[2],
   args: [
+    ...(process.argv.includes("--local") ? [resolve(".")] : []),
     "--disable-background-networking",
     "--user-data-dir=" + mkdtempSync(resolve(".cache/profile-")),
     ...(process.env.CI
@@ -47,6 +48,11 @@ try {
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1024, height: 640 });
   } else await page.setViewportSize({ width: 1920, height: 1080 });
+  if (process.argv.includes("--high") && !process.env.CI) {
+    await page.locator('[data-go="settings"]:visible').first().click();
+    await page.locator('[data-key="quality"]').selectOption("2");
+    await page.keyboard.press("Escape");
+  }
   const rain = process.argv.includes("--rain");
   if (rain) {
     await page.locator('[data-go="weather"]:visible').first().click();
@@ -93,6 +99,11 @@ try {
       };
     });
     console.log(name, bench);
+    if (process.argv.includes("--local") || process.argv.includes("--capture"))
+      await page.screenshot({
+        path: ".cache/test-" + (rain ? "rain-" : "dry-") + name + ".jpg",
+        quality: 95,
+      });
   }
   await page.keyboard.press("Escape");
   console.log(await page.locator("#telemetry").innerText());

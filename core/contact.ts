@@ -6,6 +6,27 @@ export type Contact = { nx: number; nz: number; depth: number; lever: number };
 export const trafficModel = (slot: number) =>
   [1, 4, 5, 8, 2, 10, 9, 7][slot % 8];
 
+// The solver integrates the centre of mass. The body and its collision box
+// share a centre midway between the axles, with equal front and rear overhang.
+export function bodyCenter(p: Pose, spec: (typeof cars)[number]): Pose {
+  const offset = (0.5 - spec.staticFront) * spec.base;
+  return {
+    x: p.x + Math.cos(p.yaw) * offset,
+    z: p.z + Math.sin(p.yaw) * offset,
+    yaw: p.yaw,
+  };
+}
+
+export function vehicleContact(car: Vehicle, other: Pose, size: Extent) {
+  const spec = cars[car.index],
+    center = bodyCenter(car, spec);
+  const contact = hullContact(center, spec, other, size);
+  if (contact)
+    contact.lever +=
+      (center.x - car.x) * contact.nz - (center.z - car.z) * contact.nx;
+  return contact;
+}
+
 // Broad phase is intentionally two-dimensional. Deck elevations then reject
 // overpasses. The narrow phase projects both oriented hulls onto all four axes.
 export function overlapsLevel(

@@ -1,6 +1,6 @@
 # Estado de JustDrive
 
-**Versión preliminar 0.3.0. Entrega integral pendiente.** [Web](https://ale-newport.github.io/JustDrive/) · [Distribución](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0) · [Datos de Las Palmas y pruebas](docs/palmas.md). La red sigue en map-261220. La capa lp-1 se distribuye con el código y [gc-mdt-1](docs/relieve.md) se descarga por separado durante la preparación. Los recursos y modelos son originales o proceden de las fuentes indicadas. Sigue pendiente alcanzar el nivel de calidad visual, dinámica y de contenidos solicitado.
+**Versión pública de escritorio 0.3.0. Web y compilación local para Apple Silicon más recientes. Entrega integral pendiente.** [Web](https://ale-newport.github.io/JustDrive/) · [Distribución](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0) · [Datos de Las Palmas y pruebas](docs/palmas.md). La red sigue en map-261220. La capa lp-1 se distribuye con el código y [gc-mdt-1](docs/relieve.md) se descarga por separado durante la preparación. Los recursos y modelos son originales o proceden de las fuentes indicadas. Sigue pendiente alcanzar el nivel de calidad visual, dinámica y de contenidos solicitado.
 
 ## Estado de los criterios de entrega
 
@@ -24,7 +24,7 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
-En la revisión web posterior a los paquetes se completaron 31 pruebas de Node y cuatro de Python. El vehículo de prueba alcanzó los destinos de los [21 municipios en seco y lluvia](docs/recorridos.md), sin recolocaciones. Los 1.243,66 km acumulados comparten tramos. El ensayo aísla el control y la física, sin tráfico, colisiones urbanas ni renderizado. La corrección del relieve en la GC-60 resolvió dos detenciones en mojado. Persisten 726 avisos de pendiente o giro en las rutas. La orientación de las señales y el examen fiel siguen sin validación externa.
+En la revisión web posterior a los paquetes se completaron 33 pruebas de Node y cuatro de Python. El vehículo de prueba alcanzó los destinos de los [21 municipios en seco y lluvia](docs/recorridos.md), sin recolocaciones. Los 1.243,66 km acumulados comparten tramos. El ensayo aísla el control y la física, sin tráfico, colisiones urbanas ni renderizado. La corrección del relieve en la GC-60 resolvió dos detenciones en mojado. Persisten 726 avisos de pendiente o giro en las rutas. La orientación de las señales y el examen fiel siguen sin validación externa.
 
 Se probó la salida con ortofoto en Hoya del Enamorado, la orientación, el cruce semaforizado y la escobilla. La lluvia incorpora gotas, barrido y reflejos en calidad media y alta. El sonido diferencia motor eléctrico y de combustión, rodadura, lluvia y tráfico cercano. Se recorta el terreno en túneles y se separan las superficies que cruzan el interior. Se revisaron capturas de GC-23 y Julio Luengo. El horizonte y los materiales del relieve siguen siendo aproximaciones.
 
@@ -38,9 +38,14 @@ En la [comparación del 20 al 21 de diciembre](https://github.com/Ale-Newport/Ju
 
 La web permite salir junto al [Estadio de Gran Canaria y Gran Canaria Arena](docs/palmas.md#ciudad-deportiva-de-siete-palmas) por Matías Vega Guerra. Hay 44 huellas deportivas con geometría propia, dos niveles de detalle, diez inspecciones de carga en Chrome y dos maniobras de aceleración y frenada. La configuración se basa en la ortofoto y documentación del conjunto anterior a las obras. La reforma, los accesos, los acabados y las cotas reales siguen pendientes de contraste.
 
+La compilación de desarrollo para Apple Silicon `0.3.0-dev.0f2ff854bc` contiene la misma carpeta dist que la web local. Se verificaron la firma local, la apertura sin servidor, dos prácticas a 1080p, los doce vehículos y la geometría de 48 ruedas. Incluye las salidas deportivas, la revisión de contactos y las mejoras de Academia. Se conserva la 0.3.0 pública para Windows e Intel. Las mediciones y la reproducción de las pruebas figuran en [validación](docs/pruebas.md). Se generó el vídeo local release/Siete-Palmas.mp4.
+
+Se añadieron pasos de rueda, techos y llantas diferenciados, corrección de la posición de las ruedas por cota y guiñada de impacto alrededor del centro de masa. El fondo urbano usa huellas reales simplificadas hasta 800 m en calidad media y 1,1 km en alta con tiempo despejado. El sombreado de contacto depende del soporte de la GPU. Las plazas deportivas, la vegetación y las fachadas siguen siendo aproximaciones.
+
 ## Próxima intervención
 
 1. Reproducir la prueba de [ingeniería](docs/ingenieria.md) y consultar los [avisos de cobertura](docs/cobertura.md). No sustituir el paquete de producción hasta estabilizar IDs de segmentos entre importaciones y migrar el progreso.
 2. Verificar con autoescuelas y administración las citaciones actuales, calzadas, líneas y maniobras en Hoya del Enamorado, Siete Palmas y Fuente Luminosa. Registrar permisos y fechas. La referencia de una autoescuela por sí sola no certifica el estado actual.
 3. Verificar los gálibos, resolver oclusiones de terreno en túneles y ensayar cruces complejos desde ambas direcciones. Refinar cotas y resolver cruces a distinto nivel antes de activar evaluación de señales. Priorizar Almatriche, Tamaraceite, La Feria, Escaleritas y Ciudad Alta y después completar Las Palmas y Telde. Las fases restantes tienen importación insular base. La reconstrucción detallada del resto de municipios y de los hitos reconocibles sigue pendiente.
-4. Ampliar el corpus de pruebas de coche, tráfico, navegador y hardware. Medir pendientes reales, aplicar los cambios solo después de comprobarlos y repetir los recorridos con cada versión. Mantener sin penalización las señales y contactos cuya evidencia sea insuficiente.
+4. En la Ciudad Deportiva, mejorar los accesos del norte, los apoyos de cubierta y la continuidad de las dos plazas con el terreno. Contrastar la fase de obra en los viales. En Hoya, revisar la transición entre aparcamiento y carril, el acceso a garajes, el arbolado y las texturas de los bloques.
+5. Ampliar el corpus de pruebas de coche, tráfico, navegador y hardware. Medir pendientes reales, aplicar los cambios solo después de comprobarlos y repetir los recorridos con cada versión. Mantener sin penalización las señales y contactos cuya evidencia sea insuficiente.
