@@ -1,5 +1,8 @@
 // Equivalent DC machine referred to the crankshaft. Calibration for the
 // simulator, including the reduction ratio in both torque and back EMF.
+export const capacity = 55 * 3600;
+export const restingVolts = (charge: number) => 11.6 + 1.08 * charge;
+export const resistance = (charge: number) => 0.008 + 0.064 * (1 - charge) ** 3;
 export function starterState() {
   return {
     active: false,
@@ -51,6 +54,7 @@ export function ignition(c: Motor, spec: Spec, clutch: number, assist = false) {
   if (c.energy <= 0) return spec.ev ? "Sin carga" : "Sin combustible";
   const block = interlock(c, spec, clutch, assist);
   if (block) return block;
+  if (spec.ev && a.charge <= 0) return "Batería auxiliar agotada";
   if (spec.ev) {
     c.on = true;
     return;
@@ -64,15 +68,13 @@ export function crank(
   clutch: number,
   assist: boolean,
   dt: number,
+  parallel = 0,
 ) {
   const a = c.starter;
   if (spec.ev) return;
-  const resting = 11.6 + 1.08 * a.charge;
-  const capacity = 55 * 3600;
+  const resting = restingVolts(a.charge);
   if (!a.active) {
     a.amps = 0;
-    if (c.on && a.charge < 1)
-      a.charge = Math.min(1, a.charge + (dt * 13) / capacity);
     a.volts = c.on ? 14.1 : resting;
     return;
   }
@@ -92,11 +94,17 @@ export function crank(
   }
   const omega = (c.rpm * Math.PI) / 30;
   const k = 0.31,
-    resistance = 0.008 + 0.064 * (1 - a.charge) ** 3;
+    internal = resistance(a.charge);
+  // The brake and turn lamps are still connected to the bus while
+  // cranking. Use the equivalent source seen by the starter winding.
+  const divisor = 1 + internal * parallel;
   a.amps = a.firing
     ? 0
-    : Math.max(0, (resting - k * omega) / (resistance + 0.026));
-  a.volts = resting - resistance * a.amps;
+    : Math.max(
+        0,
+        (resting / divisor - k * omega) / (internal / divisor + 0.026),
+      );
+  a.volts = (resting - internal * a.amps) / divisor;
   a.minVolts = Math.min(a.minVolts, a.volts);
   a.charge = Math.max(0, a.charge - (a.amps * dt) / capacity);
   a.joules += a.volts * a.amps * dt;

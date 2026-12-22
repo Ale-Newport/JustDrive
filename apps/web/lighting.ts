@@ -1,3 +1,5 @@
+import { mist, mistUniforms, projectBeams } from "./mist.ts";
+import type { Headlights } from "./headlights.ts";
 import { droplets, refraction, type windscreen } from "./weather.ts";
 import * as T from "three";
 
@@ -23,6 +25,7 @@ const depthFunctions = `
 const occlusion =
   depthFunctions +
   `
+  ${mist}
   uniform vec2 halfFov;
   vec3 reconstruct(vec2 uv){
     return vec3((2.*uv-1.)*halfFov,-1.)*metres(uv);
@@ -34,8 +37,13 @@ const occlusion =
     vec2 uv=(floor(uv0/inverseSize)+.5)*inverseSize;
     vec3 p=reconstruct(uv);
     float d=-p.z;
+    float random=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+    float haze=0.,pool=0.;
+    #ifdef MIST
+      haze=scattered(p,random);pool=streetMist(p);
+    #endif
     if(d>65.){
-      gl_FragColor=vec4(1.,65.,0.,1.);
+      gl_FragColor=vec4(1.,65.,haze,pool);
       return;
     }
     vec2 stepX=vec2(inverseSize.x,0.),stepY=vec2(0.,inverseSize.y);
@@ -43,7 +51,6 @@ const occlusion =
     vec3 dy=closer(reconstruct(uv+stepY)-p,p-reconstruct(uv-stepY));
     vec3 n=normalize(cross(dx,dy));
     float radius=clamp(.19*d,.13,1.45);
-    float random=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
     float angle=6.283185*random;
     vec2 v=vec2(cos(angle),sin(angle));
     float sum=0.;
@@ -58,7 +65,7 @@ const occlusion =
       sum+=max(0.,(dot(n,delta)-.003*radius)*inversesqrt(d2+.00001)-.075)*atten;
     }
     float visibility=max(.43,1.-sum*(2.85/float(STEPS))*(1.-smoothstep(27.,65.,d)));
-    gl_FragColor=vec4(visibility,d,0.,1.);
+    gl_FragColor=vec4(visibility,d,haze,pool);
   }`;
 // The main camera stores linear half-float radiance before tone mapping.
 // Extract emitters at quarter resolution. Apply a separable Gaussian to
@@ -114,21 +121,30 @@ const composite =
   void main(){
     vec3 color=texture2D(colorBuffer,uv0).rgb;
     float d=metres(uv0);
-    float weight=.035,lum=weight;
+    float weight=.035,lum=weight,haze=0.,pool=0.;
+    #ifdef MIST
+      d=min(d,65.);
+      {
+    #else
     if(d<65.){
+    #endif
       // Bilateral reconstruction keeps the dark side of an edge from bleeding
       // onto the sky or the windscreen. Only mix samples close in eye space.
       vec2 grid=uv0*aoSize-.5;
       for(int y=0;y<2;y++)for(int x=0;x<2;x++){
         vec2 cell=floor(grid)+vec2(float(x),float(y));
-        vec2 sampleAO=texture2D(aoBuffer,(cell+.5)/aoSize).rg;
+        vec4 sampleAO=texture2D(aoBuffer,(cell+.5)/aoSize);
         vec2 offset=cell-grid;
         float w=exp2(-dot(offset,offset)*1.5-abs(sampleAO.y-d)*34./max(.7,d));
         weight+=w;
         lum+=sampleAO.x*w;
+        haze+=sampleAO.z*w;pool+=sampleAO.w*w;
       }
     }
     color*=lum/weight;
+    #ifdef MIST
+      color+=(vec3(1.,.865,.67)*haze+vec3(1.,.685,.401)*pool)/weight;
+    #endif
     #ifdef GLOW
       if(showBloom)color+=texture2D(bloom,uv0).rgb*.32;
     #endif
@@ -205,7 +221,7 @@ export class Lighting {
     ) as Int32Array | null;
     return samples?.some((n) => n >= (quality === 2 ? 4 : 2)) ?? false;
   }
-  constructor(quality: number, night = false) {
+  constructor(quality: number, night = false, range = 0) {
     this.image = new T.WebGLRenderTarget(1, 1, {
       type: T.HalfFloatType,
       samples: quality === 2 ? 4 : 2,
@@ -213,7 +229,7 @@ export class Lighting {
     });
     this.ao = new T.WebGLRenderTarget(1, 1, {
       type: T.HalfFloatType,
-      format: T.RGFormat,
+      format: range ? T.RGBAFormat : T.RGFormat,
       depthBuffer: false,
       minFilter: T.NearestFilter,
       magFilter: T.NearestFilter,
@@ -226,10 +242,23 @@ export class Lighting {
     this.visibility = new T.ShaderMaterial({
       vertexShader,
       fragmentShader: occlusion,
-      defines: { STEPS: quality === 2 ? 16 : 10 },
+      defines: {
+        STEPS: quality === 2 ? 16 : 10,
+        ...(range
+          ? {
+              MIST: 1,
+              FOG_STEPS: quality === 2 ? 24 : 14,
+              ...(quality === 2 ? { BEAM_SHADOWS: 1 } : {}),
+            }
+          : {}),
+      },
       depthTest: false,
       depthWrite: false,
-      uniforms: { ...shared, halfFov: { value: new T.Vector2() } },
+      uniforms: {
+        ...shared,
+        ...(range ? mistUniforms(range) : {}),
+        halfFov: { value: new T.Vector2() },
+      },
     });
     if (night) {
       const target = () =>
@@ -263,7 +292,7 @@ export class Lighting {
       };
     }
     this.finish = new T.ShaderMaterial({
-      defines: night ? { GLOW: 1 } : {},
+      defines: { ...(night ? { GLOW: 1 } : {}), ...(range ? { MIST: 1 } : {}) },
       vertexShader,
       fragmentShader: composite,
       depthTest: false,
@@ -288,6 +317,8 @@ export class Lighting {
     camera: T.PerspectiveCamera,
     sun?: T.Vector3,
     glare = 0,
+    head?: Headlights,
+    street?: T.SpotLight[],
   ) {
     const { x: w, y: h } = renderer.getDrawingBufferSize(this.size);
     if (w < 2 || h < 2) return;
@@ -322,6 +353,7 @@ export class Lighting {
     }
     renderer.setRenderTarget(this.image);
     renderer.render(scene, camera);
+    if (head && u.power) projectBeams(u, camera, head, street);
     this.quad.material = this.visibility;
     renderer.setRenderTarget(this.ao);
     renderer.render(this.quad, this.camera);

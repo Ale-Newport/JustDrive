@@ -81,6 +81,7 @@ const defaults = {
   minute: 0,
   weather: 0,
   water: 0,
+  fogRange: 75,
   wind: 0,
   density: 2,
   seed: 42,
@@ -172,6 +173,7 @@ export type Report = {
   rain?: RainAttempt;
   tunnel?: import("../../core/tunnel-lesson.ts").TunnelAttempt;
   merge?: import("../../core/merge.ts").MergeAttempt;
+  switches?: import("../../core/controls-lesson.ts").ControlsAttempt;
   preparation?: import("../../core/preparation.ts").PreparationAttempt;
   reverseBay?: import("../../core/reverse-bay.ts").BayAttempt;
   gears?: GearAttempt;
@@ -196,6 +198,7 @@ export type Report = {
   events: Incident[];
   distance: number;
   vmax: number;
+  electrics?: { peak: number; wh: number; charge: number };
   water?: { depth: number; share: number; drag: number };
   brakes: number;
   shifts: number;

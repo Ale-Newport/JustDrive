@@ -196,10 +196,12 @@ export class View {
     );
     this.solar = sunlight(s.solarDate, s.hour, s.minute, start);
     this.departure = this.solar.timestamp;
+    const fogRange = [40, 75, 120, 180].includes(s.fogRange) ? s.fogRange : 75;
     if (Lighting.supported(gl, s.quality))
       this.lighting = new Lighting(
         s.quality,
         !!s.solarRate || this.solar.altitude < 5,
+        s.weather === 3 ? fogRange : 0,
       );
     gl.shadowMap.enabled = s.quality > 0;
     gl.shadowMap.type = T.PCFShadowMap;
@@ -223,7 +225,7 @@ export class View {
     this.scene.fog = new T.Fog(
       bottom,
       s.weather === 3 ? 4 : max * 0.29,
-      s.weather === 3 ? 75 : s.weather === 4 ? max * 0.69 : max * 0.89,
+      s.weather === 3 ? fogRange : s.weather === 4 ? max * 0.69 : max * 0.89,
     );
     if (s.quality > 0 && s.weather !== 3) this.ranges = new Ranges(net);
     this.sky = new T.Mesh(
@@ -800,6 +802,7 @@ export class View {
       this.flash ? this.indicator : 0,
       offsets,
       this.belt,
+      this.fogLights,
     );
     for (const bus of this.buses.values()) bus.model.visible = false;
     const spray = this.spray;
@@ -1101,6 +1104,7 @@ export class View {
           : this.fogLights
             ? "fog"
             : "dipped",
+      car.electrical?.intensity ?? 1,
     );
     const reversing = car.gear === -1 && car.on;
     // Keep the projector in the lighting layout even between brake inputs.
@@ -1252,6 +1256,8 @@ export class View {
         cam,
         this.sky.material.uniforms.solar.value,
         this.glare,
+        this.headlights,
+        this.night?.street,
       );
     else renderer.render(this.scene, cam);
   }

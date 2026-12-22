@@ -78,12 +78,13 @@ export class Headlights {
     height: number,
     length: number,
     mode: Beam | undefined,
+    intensity = 1,
   ) {
     for (const [i, lamp] of this.lamps.entries()) {
       // Changing the number of projectors invalidates every lit material.
       // Keep both in the scene in daylight too. With the beam off, no
       // shadow pass is needed after its first allocation.
-      lamp.intensity = mode ? 8300 : 0;
+      lamp.intensity = mode ? 8300 * intensity : 0;
       lamp.shadow.autoUpdate = !!mode || !lamp.shadow.map;
       lamp.map = this.pattern(mode ?? "dipped");
       lamp.distance = mode === "main" ? 132 : 80;

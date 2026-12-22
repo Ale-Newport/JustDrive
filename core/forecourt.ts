@@ -98,22 +98,31 @@ for (const [i, index] of [-1, 1, 3, -1, 2, 7].entries()) {
   if (index >= 0)
     park((i + 0.5) * w, h * 0.5, i === 2 ? Math.PI / 2 : -Math.PI / 2, index);
 }
-// Remaining parking strips and arrows are traced or inferred, independently
-// of the measured grid. Never use photographs as occupancy records.
-for (let i = 0; i <= 4; i++) {
-  const v = 0.12 + i * 2.65;
-  line(-10.22, v, -5.27, v);
-  if (i !== 1 && i !== 4) park(-7.74, v + 1.325, Math.PI, [2, 0, 8, 1][i]);
-  const t = -1.05 + i * 2.86;
-  line(21.33, t, 26.11, t + 0.56);
-  if (i === 1 || i === 2)
-    park(23.74, t + 1.66, Math.PI + 0.116, i === 1 ? 2 : 8);
+// The three additional fits share their axes and spacing with the
+// parked bodies, wheel patches and map. Ends remain approximations.
+export const sideRows = [
+  { name: "west", start: -10.22, end: -5.27, models: [2, -1, 8, 1] },
+  { name: "east", start: 21.33, end: 26.11, models: [-1, 2, 8, -1] },
+  { name: "south", start: 10.73, end: 15.72, models: [3, -1, 5, -1] },
+] as const;
+for (const { name, start, end, models } of sideRows) {
+  const row = plan.sides[name];
+  const at = (t: number, i: number): Pair => {
+    const n = row.first + i * row.pitch + (t - row.mid) * row.slope;
+    return name === "south" ? [n, t] : [t, n];
+  };
+  for (let i = 0; i <= models.length; i++) {
+    const a = at(start, i),
+      b = at(end, i);
+    line(...a, ...b);
+    const index = models[i];
+    if (index >= 0) {
+      const center = at((start + end) * 0.5, i + 0.5);
+      park(...center, Math.atan2(a[1] - b[1], a[0] - b[0]), index);
+    }
+  }
 }
-for (let j = 0; j <= 3; j++) {
-  const u = -0.27 + 2.7 * j;
-  line(u, 11.44, u, 16.4);
-  if (j !== 1 && j < 3) park(u + 1.35, 13.89, -Math.PI / 2, j === 2 ? 5 : 3);
-}
+// The strip against the shop is unresolved under equipment and vehicles.
 for (let i = 0; i <= 4; i++) {
   const v = -0.7 + i * 2.67;
   line(-24.4, v, -19.58, v);

@@ -1,4 +1,8 @@
 import {
+  controlsSite,
+  success as controlsSuccess,
+} from "../../core/controls-lesson.ts";
+import {
   success as preparationSuccess,
   dwell,
 } from "../../core/preparation.ts";
@@ -231,6 +235,7 @@ function update() {
   $("traffic").textContent = density[s.density];
   $("weather").textContent =
     weather[s.weather] +
+    (s.weather === 3 ? " · " + s.fogRange + " m" : "") +
     (s.weather === 2 && s.water ? " · " + s.water + " mm" : "") +
     (winds[s.wind]?.code ? " · " + winds[s.wind].code : "");
   $("skyIcon").setAttribute(
@@ -399,6 +404,18 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 0 && !local && controlsSite(net)) {
+    show(
+      "Conocer los mandos",
+      "<p>Hoya del Enamorado · Práctica en parado junto al parque Juan Pablo II.</p>" +
+        "<p>Desde el asiento del conductor, compara el reflejo del cruce y las largas en la niebla. Observa los intermitentes, los limpias y las luces de freno. El panel muestra qué consume la batería con el motor apagado.</p>" +
+        "<p>El compacto queda en P con el freno de mano puesto. Mantén cada ajuste hasta que cambie la indicación. Puedes usar el teclado o los botones de la pantalla. La demostración se realiza a las 22 h con 75 m de niebla simulada.</p>" +
+        btn("controlsPractice", "Practicar en el coche") +
+        btn("controlsDemo", "Ver demostración en 3D", "secondary") +
+        btn("controlsLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 1 && !local && hoyaBay(net)) {
     show(
       "Asiento y espejos",
@@ -825,10 +842,37 @@ async function menu(key: string) {
                   s.water && s.weather === 2
                     ? "Hasta " + s.water + " mm"
                     : "Sin acumulación",
-                ) + item("wind", "Viento", winds[s.wind]?.title ?? "Calma")
+                ) +
+                item("mist", "Alcance de la niebla", s.fogRange + " m") +
+                item("wind", "Viento", winds[s.wind]?.title ?? "Calma")
               : ""),
         ),
       );
+      break;
+    case "mist":
+      show(
+        "Alcance de la niebla",
+        "<p>Elige a qué distancia se funde la calle con el fondo. En calidad media o alta puedes ver cómo la niebla dispersa la luz de tus faros.</p>" +
+          list(
+            [40, 75, 120, 180]
+              .map((m, j) =>
+                item(
+                  "mistSet:" + m,
+                  m +
+                    " m" +
+                    (s.weather === 3 && s.fogRange === m ? " · Actual" : ""),
+                  ["Muy densa", "Densa", "Moderada", "Ligera"][j],
+                ),
+              )
+              .join(""),
+          ),
+      );
+      break;
+    case "mistSet":
+      s.weather = 3;
+      s.water = 0;
+      s.fogRange = i;
+      dlg.close();
       break;
     case "water":
       show(
@@ -1179,6 +1223,34 @@ async function menu(key: string) {
     }
     case "bayLocal":
       return setLesson(16, true);
+    case "controlsLocal":
+      return setLesson(0, true);
+    case "controlsPractice":
+    case "controlsDemo": {
+      const site = controlsSite(net);
+      if (!site) return setLesson(0, true);
+      dlg.close();
+      if (k === "controlsDemo") {
+        await start(-1, k);
+        return setLesson(0);
+      }
+      choosingGoal = false;
+      Object.assign(s, {
+        lesson: 0,
+        mode: 2,
+        car: 0,
+        assist: false,
+        wind: 0,
+        hour: 22,
+        minute: 0,
+        solarRate: 0,
+        weather: 3,
+        fogRange: 75,
+        water: 0,
+      });
+      select(site.edge, site.t);
+      break;
+    }
     case "prepLocal":
       return setLesson(2, true);
     case "mergeLocal":
@@ -1693,6 +1765,7 @@ async function menu(key: string) {
         assist: report.config.assist,
         weather: report.config.weather,
         water: report.config.water ?? 0,
+        fogRange: report.config.fogRange ?? 75,
         wind: report.config.wind ?? 0,
         hour: report.config.hour,
         minute: report.config.minute ?? 0,
@@ -1833,6 +1906,18 @@ function summary(r: Report) {
           num(r.wheel.torque) +
           " N·m. Sin envío de fuerzas al dispositivo."
         : "") +
+      (r.config.weather === 3
+        ? "</p><p>Niebla · " + (r.config.fogRange ?? 75) + " m"
+        : "") +
+      (r.electrics
+        ? "</p><p>Accesorios · " +
+          r.electrics.wh.toFixed(2) +
+          " Wh · Pico " +
+          Math.round(r.electrics.peak) +
+          " W · Batería auxiliar " +
+          (100 * r.electrics.charge).toFixed(2) +
+          " %"
+        : "") +
       (r.water
         ? "</p><p>Lluvia · Hasta " +
           r.config.water +
@@ -1892,6 +1977,15 @@ function summary(r: Report) {
         : "") +
       (r.config.mode === 3 && r.config.examCabin
         ? "</p><p>Práctica desde el puesto de conducción · Sin cámara de aparcamiento"
+        : "") +
+      (r.switches
+        ? "</p><p>Hoya del Enamorado · " +
+          (r.switches.done ? controlsSuccess : "Mandos pendientes") +
+          " · " +
+          r.switches.count +
+          "/" +
+          r.switches.seconds.length +
+          " pasos"
         : "") +
       (r.preparation
         ? "</p><p>Siete Palmas · " +
@@ -2311,8 +2405,10 @@ async function start(event = -1, type = "") {
   if (type === "crossDemo" && !cross) return;
   const tunnel = type === "tunnelDemo" ? tunnelSite(net) : undefined;
   if (type === "tunnelDemo" && !tunnel) return;
+  const controls = type === "controlsDemo";
+  const inspection = controls ? controlsSite(net) : undefined;
   const merge = type === "mergeDemo" ? mergeSite(net) : undefined;
-  if (type === "mergeDemo" && !merge) return;
+  if ((controls && !inspection) || (type === "mergeDemo" && !merge)) return;
   const station = type === "bayDemo" || type === "prepDemo";
   const back = station ? reverseSite(net) : undefined;
   if (station && !back) return;
@@ -2351,6 +2447,7 @@ async function start(event = -1, type = "") {
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
+    controls ||
     !!merge ||
     !!tunnel ||
     !!back ||
@@ -2385,48 +2482,51 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: merge
-                ? 8
-                : tunnel
-                  ? 20
-                  : back
-                    ? type === "prepDemo"
-                      ? 2
-                      : 16
-                    : startup
-                      ? 3
-                      : gears
-                        ? 6
-                        : bite
-                          ? 4
-                          : steering
-                            ? 5
-                            : signals
-                              ? night
-                                ? 22
-                                : 11
-                              : shift
-                                ? 14
-                                : arena
-                                  ? 23
-                                  : transit
-                                    ? 9
-                                    : braking
-                                      ? 7
-                                      : ring
-                                        ? type === "junctionDemo"
-                                          ? 10
-                                          : type === "yieldDemo"
-                                            ? 12
-                                            : 13
-                                        : cross
-                                          ? 9
-                                          : bay
-                                            ? 15
-                                            : 17,
+              lesson: controls
+                ? 0
+                : merge
+                  ? 8
+                  : tunnel
+                    ? 20
+                    : back
+                      ? type === "prepDemo"
+                        ? 2
+                        : 16
+                      : startup
+                        ? 3
+                        : gears
+                          ? 6
+                          : bite
+                            ? 4
+                            : steering
+                              ? 5
+                              : signals
+                                ? night
+                                  ? 22
+                                  : 11
+                                : shift
+                                  ? 14
+                                  : arena
+                                    ? 23
+                                    : transit
+                                      ? 9
+                                      : braking
+                                        ? 7
+                                        : ring
+                                          ? type === "junctionDemo"
+                                            ? 10
+                                            : type === "yieldDemo"
+                                              ? 12
+                                              : 13
+                                          : cross
+                                            ? 9
+                                            : bay
+                                              ? 15
+                                              : 17,
               car: bay
                 ? s.car
-                : merge ||
+                : controls ||
+                    merge ||
                     tunnel ||
                     back ||
                     steering ||
@@ -2441,11 +2541,12 @@ async function start(event = -1, type = "") {
                   : 1,
               assist: false,
               density: 0,
-              hour: night ? 22 : bay ? s.hour : 13,
+              hour: night || controls ? 22 : bay ? s.hour : 13,
               minute: bay ? s.minute : 0,
-              solarRate: bay ? s.solarRate : 1,
+              solarRate: controls ? 0 : bay ? s.solarRate : 1,
               wind: steering ? 3 : 0,
-              weather: bay ? s.weather : arena ? 2 : 0,
+              weather: controls ? 3 : bay ? s.weather : arena ? 2 : 0,
+              fogRange: controls ? 75 : s.fogRange,
               water: bay ? s.water : 0,
             }
           : review
@@ -2460,7 +2561,8 @@ async function start(event = -1, type = "") {
                 }
               : s,
       ),
-      merge ??
+      inspection ??
+        merge ??
         tunnel ??
         back ??
         startup ??

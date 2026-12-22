@@ -1,7 +1,7 @@
 """Measure longitudinal markings near the park and fit simulated lighting between mapped trees."""
 
 from pathlib import Path
-import gzip
+from hoya_lamps import sites
 import json
 import numpy as np
 from scipy.ndimage import gaussian_filter1d, map_coordinates, median_filter
@@ -57,46 +57,8 @@ def derive():
     offset = float(q[strip.mean(axis=0).argmax()])
     print("South", offset, "contrast >38 in", int((v > 38).sum()), "/", len(u))
     assert -0.6 < offset < -0.2 and (v > 38).mean() > 0.65
-    # Positions below are *estimates*. Start with a staggered arrangement,
-    # shift each base to a gap in the OSM tree row and exclude driveways.
-    detail = json.loads(gzip.decompress(Path("public/palmas/detail.bin").read_bytes()))
-    trunks = set()
-    for items in detail.values():
-        for kind, _, x, z, *_ in items:
-            if kind == "tree":
-                p = (complex(x, z) / 10 - origin) / axis
-                if abs(p.imag) < 12 and abs(p.real) < 327:
-                    trunks.add(p)
-    assert len(trunks) > 130
-    lamps = []
-    for i, station in enumerate(range(-300, 298, 23)):
-        side = 1 if i % 2 == 0 else -1
-        if abs(station) < 8:
-            station = -9
-        if side < 0 and any(abs(station - k) < 8 for k in (-47, 27, 245)):
-            side = 1
-        lateral = round(6.32 * side - 0.0018 * station, 2)
-
-        def safety(k):
-            return min(abs(t - complex(k, lateral)) for t in trunks)
-
-        u = max(
-            [
-                station + 0.1 * k
-                for k in range(-39, 40)
-                if abs(station + 0.1 * k) >= 7 and abs(station + 0.1 * k - 241) > 4
-            ],
-            key=lambda k: min(4, safety(k)) - 0.21 * abs(k - station),
-        )
-        assert safety(u) > 1.5, (u, lateral, safety(u))
-        lamps.append([round(u, 1), lateral])
-    print(
-        "Simulated lights",
-        len(lamps),
-        "minimum trunk clearance",
-        round(min(abs(t - complex(*p)) for t in trunks for p in lamps), 2),
-    )
-    return dict(dashes=new, south=[186, 236, offset], lamps=lamps)
+    lamps, heads = sites(origin, axis)
+    return dict(dashes=new, south=[186, 236, offset], lamps=lamps, heads=heads)
 
 
 if __name__ == "__main__":

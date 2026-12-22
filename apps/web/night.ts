@@ -7,7 +7,7 @@ import { halfAngle } from "./headlights.ts";
 // Fixed light count for the lifetime of a scene. Fade the most distant
 // source at the boundary of the budget before handing it to the next pole.
 export class NightStreet {
-  private street: T.SpotLight[] = [];
+  readonly street: T.SpotLight[] = [];
   private cars: T.SpotLight[] = [];
   private dusk: number;
   constructor(

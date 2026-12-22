@@ -4,6 +4,12 @@ import {
   neutral,
   synchronize,
 } from "./synchronizer.ts";
+import {
+  accessories,
+  safetyCircuit,
+  electricalState,
+  type Switches,
+} from "./electrics.ts";
 import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
@@ -298,6 +304,7 @@ export function vehicle(index: number, p: Pose) {
     clutch: coldClutch(),
     shaft: inputShaft(),
     starter: starterState(),
+    electrical: electricalState(),
     pressure: 0,
     servoReserve: 1,
     brakeStroke: 0,
@@ -377,6 +384,7 @@ export function restoreVehicle(saved: Vehicle): Vehicle {
     clutch: { ...fresh.clutch, ...saved.clutch },
     shaft: { ...fresh.shaft, ...saved.shaft },
     starter: { ...fresh.starter, ...saved.starter },
+    electrical: { ...fresh.electrical, ...saved.electrical },
     tyres: fresh.tyres.map((tyre, j) => ({
       ...tyre,
       ...saved.tyres?.[j],
@@ -655,6 +663,7 @@ export function advance(
   rough = false,
   wind?: { x: number; z: number },
   filmMM = 0,
+  switches?: Switches,
 ) {
   const s = cars[c.index],
     dt = step,
@@ -759,7 +768,15 @@ export function advance(
     c.on = false;
     c.rpm = 0;
   }
-  crank(c, s, u.clutch, assist, dt);
+  crank(
+    c,
+    s,
+    u.clutch,
+    assist,
+    dt,
+    safetyCircuit(u.brake > 0.1, switches?.blink),
+  );
+  accessories(c, s.ev, dt, u.brake > 0.1, switches);
   if (!auto && !c.on) dryClutch(c.clutch, 0, 0, s.torque, speed, dt);
   if (s.ev) {
     c.rpm = Math.abs(coupled);
@@ -800,8 +817,11 @@ export function advance(
       s.torque * clamp(0.61 + rpm / 5000, 0.55, 1),
       (s.kw * 9549) / Math.max(rpm, 600),
     );
+    const governor = clamp((1320 - rpm) / 360, 0, 1) * c.electrical.idleTorque;
     const engine =
-      torque * throttle * limit - s.torque * (0.075 + rpm * 0.000019);
+      Math.min(torque, torque * throttle + governor) * limit -
+      s.torque * (0.075 + rpm * 0.000019) -
+      c.electrical.loadTorque;
     const grip = auto
       ? clamp((speed + u.gas * 2.7) / 2.75, 0, 1)
       : clutchPressure(u.clutch);
@@ -1264,7 +1284,7 @@ export function advance(
       : 0;
   // Only wheel work is counted above. A stalled turbine still loads
   // the engine. With a back-driven turbine some loss comes from the road.
-  work += pumpLoss;
+  work += pumpLoss + c.electrical.input;
   // Lumped thermal estimate, degrees Celsius.
   const targetTemp = c.on ? (s.ev ? 29 + work / 7400 : 87 + work / 9600) : 20;
   c.temp +=

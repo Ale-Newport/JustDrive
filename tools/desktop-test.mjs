@@ -76,6 +76,26 @@ async function test() {
   const signals = night || process.argv.includes("--signals");
   const change = process.argv.includes("--change");
   const arena = process.argv.includes("--arena");
+  const mist = process.argv.includes("--mist");
+  if (mist) {
+    await page.locator('[data-go="time"]:visible').first().click();
+    await page.locator('[data-key="hour"]').fill("22");
+    await page.locator('[data-key="minute"]').fill("00");
+    await page.locator('[data-key="solarRate"]').selectOption("0");
+    await page.getByRole("button", { name: "Aplicar", exact: true }).click();
+    for (const action of [
+      "weather",
+      "mist",
+      "mistSet:75",
+      "traffic",
+      "trafficSet:3",
+    ])
+      await page
+        .locator('[data-go="' + action + '"]:visible')
+        .first()
+        .click();
+    assert.match(await page.innerText("#weather"), /Niebla · 75 m/);
+  }
   const water = process.argv.includes("--water");
   const rain = water || arena || process.argv.includes("--rain");
   if (rain) {
@@ -194,6 +214,10 @@ async function test() {
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   if (gc23) assert.match(await page.innerText("#streetNow"), /GC-23/);
+  if (mist) {
+    await page.keyboard.press("g");
+    await page.locator("#status").filter({ hasText: "Antiniebla" }).waitFor();
+  }
   if (cameras) {
     const moving = process.argv.includes("--moving");
     if (moving) {
@@ -408,7 +432,7 @@ async function test() {
                             : reverse
                               ? "reverse-"
                               : "") +
-          (rain ? "rain-" : "dry-") +
+          (mist ? "mist-" : rain ? "rain-" : "dry-") +
           name +
           ".jpg",
         quality: 95,

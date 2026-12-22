@@ -1,5 +1,37 @@
 # Validación de JustDrive
 
+## Mandos, alumbrado y niebla
+
+El 22 de diciembre de 2026 se ejecutaron 264 pruebas de Node, cuatro de Python, TypeScript y la compilación Vite. Todas pasaron. El paquete de Three.js y vehículos sigue superando el aviso de 500 kB, con 600,63 kB minificados y 153,07 kB gzip. Se repitieron los [42 recorridos de los municipios](recorridos.md) tras incorporar el par del alternador. Llegaron todos con cero recolocaciones.
+
+* Los [ensayos de electricidad](../tests/electrics.test.ts) cubren balance de corriente y energía, agotamiento, desconexión de luces al arrancar, recarga limitada por régimen, recuperación del ralentí, consumo de tracción en las doce variantes y copia para reintentos. El primer ensayo de arranque detectó que la energía del motor de arranque se calculaba antes de aplicar la caída de tensión por las luces de freno. Se corrigió el circuito en paralelo y se volvió a comprobar la integral de potencia del motor de arranque.
+* El ejercicio del [tema 1](../tools/controls.mjs) llegó al final en la demostración y mediante teclado. También se completaron los 14 pasos en una pantalla táctil emulada de 844 × 390 con Chrome. Se comprobaron los cuatro alcances, el aviso por activar el antiniebla antes del cruce, el bloqueo de la transmisión y el informe tras recargar. En el ensayo táctil el coche recorrió 0 m, alcanzó un pico de 204 W y usó 0,44 Wh. Sigue pendiente un móvil físico.
+* En la [prueba del búfer de niebla](../tools/mist.mjs) se corrigió una declaración de densidad que impedía compilar el sombreador. En Hoya, a 75 m y calidad alta, las medias del canal de dispersión de los faros fueron 0 apagados, 0,01138 con cruce, 0,03073 con largas y 0,01631 con antiniebla. Son valores lineales internos. La cámara trasera no recibió contribución de los faros, la cabina sí y ninguna muestra a profundidad inferior a 1,1 m recibió luz de ese canal. La prueba incluye calidad media a 40 y 180 m y la ruta básica a 120 m.
+* Se regeneraron las [filas de Siete Palmas](palmas.md#estación-y-aparcamiento-de-hoya-de-la-gallina) y el [alumbrado de Hoya](palmas.md#eje-de-hoya-e-iluminación). Se verificaron los quince centros de línea en el material de contacto, los siete coches centrados, las 21 posiciones de las ópticas y los márgenes a troncos. El ensayo de Chrome recorrió 17 vistas de la estación y 18 de la serie nocturna, sin errores de WebGL.
+* En el Apple M2 Max, Electron local a 1920 × 1080 con calidad alta, tráfico alto, 22 h, niebla de 75 m y antiniebla activo, dos muestras consecutivas de seis segundos dieron 88,98 FPS en exterior y 92,42 FPS en cabina. Los percentiles 95 fueron 17,1 y 18,1 ms. El coche se dejó rodar tras alcanzar 38 km/h. En otra sesión entre 11 y 32 km/h se observaron 104,3 ms de máximo en los primeros 60 fotogramas. En las 18 transiciones posteriores entre las nueve vistas no hubo nuevos enlaces de programas y el máximo fue 26 ms. Son mediciones puntuales en este equipo.
+* Se grabó la demostración de mandos desde Electron local. FFprobe identificó H.264, 1600 × 900, 685 fotogramas y 22,83 s. FFmpeg decodificó todo el vídeo sin errores. Se conserva localmente en release/Mandos-Hoya.mp4.
+
+Para reproducir con los datos preparados y el servidor local de Vite en el puerto 5173, ejecuta desde la raíz los siguientes comandos. La grabación necesita una ruta de salida libre y FFmpeg.
+
+```sh
+.venv/bin/python geo/forecourt.py
+.venv/bin/python geo/hoya_axis.py
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node tools/municipalities.mjs
+node tools/mist.mjs
+node --import tsx tools/controls.mjs
+node --import tsx tools/controls.mjs http://127.0.0.1:5173/ --touch
+node tools/structures.mjs http://127.0.0.1:5173/ --forecourt --hour=11
+node tools/structures.mjs http://127.0.0.1:5173/ --night --hoya-sur
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --mist
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --mist --cameras --moving
+node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --controls
+```
+
+La [publicación anterior 587a4fc](https://github.com/Ale-Newport/JustDrive/actions/runs/51092363414) pasó las pruebas y el despliegue. El HTML y los tres módulos coincidieron byte por byte con la compilación local. En Chrome público pasaron la demostración del tema 3, el ejercicio con teclado, la recuperación del informe y el intento de arrancar sin revisar los espejos. En Chrome local se probaron los tres contactos táctiles simultáneos de freno, freno de mano y P en 844 × 390. El vídeo local de preparación se decodificó completo, con 568 fotogramas a 1600 × 900 y 18,93 s.
+
 ## Preparación en Siete Palmas y cámaras en Hoya
 
 El 22 de diciembre de 2026 pasaron 258 pruebas de Node, cuatro de Python, TypeScript y Vite. Sigue el aviso de tamaño de Three.js y vehículos, 600,31 kB minificados y 152,92 kB en gzip. Los [42 recorridos municipales](recorridos.md) llegaron a destino sin reposiciones. Los dos generadores geográficos pasaron Ruff. Se volvieron a procesar las ortofotos locales verificadas y se contrastaron los [extremos de las plazas](palmas.md#estación-y-aparcamiento-de-hoya-de-la-gallina) y el paso peatonal.

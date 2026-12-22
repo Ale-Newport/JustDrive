@@ -117,7 +117,12 @@ export function vehicleMesh(
     black = mat("#090d13"),
     rim = mat("#acb2be", 0.77, 0.25),
     white = mat("#d6edff"),
+    fogLamp = mat("#81909e"),
+    plate = mat("#dfded7"),
     red = mat("#b5000b");
+  fogLamp.name = "fog";
+  fogLamp.emissive.setHex(0xffe6b5);
+  fogLamp.emissiveIntensity = 0;
   glass.envMapIntensity = 0.64;
   glass.transparent = true;
   glass.depthWrite = false;
@@ -508,8 +513,8 @@ export function vehicleMesh(
   add(rim, 0, 0.672, -2.149, 1.08, 0.015, 0.01);
 
   add(black, 0, 0.77, 2.112, 1.39, 0.118, 0.053, 0.025);
-  add(white, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
-  add(white, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
+  add(plate, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
+  add(plate, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
   if (typeof document !== "undefined") {
     const canvas = document.createElement("canvas");
     canvas.width = 448;
@@ -811,7 +816,21 @@ export function vehicleMesh(
           a = b;
         }
       }
-      bar(white, 0.729, 0.411, -2.127, 0.116, 0.016, 0.011, 0, 0.295);
+      bar(rim, 0.699, 0.381, -2.16, 0.153, 0.068, 0.017, 0, 0.255, 0, 0.014);
+      bar(black, 0.699, 0.381, -2.172, 0.142, 0.06, 0.016, 0, 0.255, 0, 0.012);
+      bar(
+        fogLamp,
+        0.699,
+        0.381,
+        -2.182,
+        0.13,
+        0.043,
+        0.012,
+        0,
+        0.255,
+        0,
+        0.009,
+      );
       bar(black, 0.51, 0.89, -1.333, 0.008, 0.008, 0.576, -0.116);
     }
     for (const e of [-1, 1]) {
@@ -1029,6 +1048,7 @@ export function animateCar(
   turn: number,
   suspension?: number[],
   belt = true,
+  fog = false,
 ) {
   for (const node of model.children) {
     if (node.name.startsWith("tyre")) {
@@ -1051,7 +1071,13 @@ export function animateCar(
         );
       if (m.name === "brake")
         m.emissiveIntensity = brake ? 7 : lights ? 1.32 : 0.28;
-      if (m.name === "head") m.emissiveIntensity = lights ? 3 : 0.28;
+      if (m.name === "head")
+        m.emissiveIntensity = lights
+          ? 3 * (c?.electrical?.intensity ?? 1)
+          : 0.08;
+      if (m.name === "fog")
+        m.emissiveIntensity =
+          lights && fog ? 4.5 * (c?.electrical?.intensity ?? 1) : 0;
       if (m.name === "reverse")
         m.emissiveIntensity = c?.gear === -1 && c.on ? 3.6 : 0;
       if (m.name === "left" || m.name === "right")

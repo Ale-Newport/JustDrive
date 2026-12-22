@@ -5,6 +5,8 @@ import { Headlights, distribution } from "../apps/web/headlights.ts";
 import { NightStreet } from "../apps/web/night.ts";
 import { Batch, type World } from "../apps/web/world.ts";
 import { hoyaAxis } from "../apps/web/hoya-axis.ts";
+import survey from "../core/hoya-axis.json";
+import { homeSite } from "../core/home.ts";
 import { axisPaint, axisMarked, poleSites } from "../core/hoya-axis.ts";
 import {
   localDate,
@@ -145,7 +147,18 @@ test("Luminarias simuladas entre árboles cartografiados y luces dinámicas con 
   const models = new Batch(),
     ground = new Batch();
   hoyaAxis(ground, models, net, () => true);
-  assert.equal(poleSites.length, 26);
+  assert.equal(poleSites.length, 21);
+  assert.equal(survey.heads.filter((s) => s.old && s.recent).length, 11);
+  assert.equal(survey.heads.filter((s) => !s.old && !s.recent).length, 2);
+  for (const [i, [u, q, x, z]] of poleSites.entries()) {
+    const lamp = models.lamps[i];
+    const head = frame({ x: lamp[0], z: lamp[2] }, homeSite);
+    const [a, b] = survey.heads[i].center;
+    assert.ok(Math.hypot(head.u - a, head.q - b) < 0.002);
+    assert.ok(Math.hypot(u - x, q - z) < 3.7);
+    if (i > 0)
+      assert.ok(Math.abs(a - survey.heads[i - 1].center[0] - 30) < 0.6);
+  }
   assert.equal(models.lamps.length, poleSites.length);
   const points = Object.values(net.palmas!.layers)
     .flat()

@@ -14,6 +14,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 2. Elige vehículo, hora, clima y tráfico. El compacto inicial tiene cambio automático. Pulsa **Iniciar conducción**.
 3. Usa **W** para acelerar, **S** para frenar y **A / D** para dirigir. **C** cambia la cámara y **V** activa el limpiaparabrisas. **Esc** muestra los controles, permite pausar y abre el informe al terminar.
 
+En **Academia → 1. Conocer los mandos** puedes [probar las luces, los intermitentes, los limpias y el freno en Hoya](docs/uso.md#mandos-y-niebla-en-hoya). El coche se queda en P. Con el motor apagado se ve cómo cambia el consumo de la batería. En conducción libre elige **Clima → Alcance de la niebla** para ajustar la distancia de 40 a 180 m.
+
+![Niebla nocturna del simulador junto al parque Juan Pablo II](docs/media/niebla-hoya.jpg)
+
 En **Academia → 3. Preparación** puedes [salir de una plaza en Siete Palmas](docs/uso.md#preparación-en-siete-palmas). Comprueba los tres espejos desde el asiento, arranca en P y avanza al ralentí. En otras prácticas, pulsa **9** para observar al alumno desde atrás y **0** para recorrer la escena con el tiempo en pausa.
 
 ![Vista del instructor durante la práctica en Hoya del Enamorado](docs/media/instructor-hoya.jpg)
@@ -106,7 +110,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay veintiuna demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay veintidós demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

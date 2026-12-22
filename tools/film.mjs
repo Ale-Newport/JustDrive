@@ -12,6 +12,8 @@ const night = process.argv.includes("--night");
 const wind = process.argv.includes("--wind");
 const tunnel = process.argv.includes("--tunnel");
 const bay = process.argv.includes("--bay");
+const controls = process.argv.includes("--controls");
+const prep = process.argv.includes("--prep");
 const startup = process.argv.includes("--start");
 const gears = process.argv.includes("--gears");
 const clutch = process.argv.includes("--clutch");
@@ -71,6 +73,8 @@ try {
   if (
     tunnel ||
     bay ||
+    controls ||
+    prep ||
     startup ||
     gears ||
     clutch ||
@@ -87,52 +91,62 @@ try {
     ring
   ) {
     await click("academy");
-    for (const [lesson, action, goal] of tunnel
-      ? [[20, "tunnelDemo", "Paso inferior completado"]]
-      : bay
-        ? [[16, "bayDemo", "Marcha atrás completada"]]
-        : startup
-          ? [[3, "startDemo", "Arranque y salida completados"]]
-          : gears
-            ? [[6, "gearDemo", "Subida y reducción completadas"]]
-            : clutch
-              ? [[4, "clutchDemo", "Salida al ralentí completada"]]
-              : wind
-                ? [[5, "windDemo", "Dirección con viento completada"]]
-                : feria
-                  ? [[12, "yieldDemo", "Cesión completada"]]
-                  : signals
-                    ? night
-                      ? [[22, "nightDemo", "Conducción nocturna completada"]]
-                      : [[11, "signalDemo", "Semáforo completado"]]
-                    : change
-                      ? [[14, "changeDemo", "Cambio de carril completado"]]
-                      : rain
-                        ? [[23, "rainDemo", "Paso del Arena completado"]]
-                        : reverse
-                          ? [[15, "parkDemo", "Estacionamiento completado"]]
-                          : transit
-                            ? [[9, "busDemo", "Incorporación facilitada"]]
-                            : braking
-                              ? [[7, "brakingDemo", "Frenada completada"]]
-                              : ring
-                                ? [
-                                    [
-                                      13,
-                                      "ringDemo",
-                                      "Segunda salida completada",
-                                    ],
-                                  ]
-                                : crossing
-                                  ? [[9, "crossDemo", "Paso completado"]]
-                                  : [
-                                      [
-                                        15,
-                                        "parkDemo",
-                                        "Estacionamiento completado",
-                                      ],
-                                      [17, "hillDemo", "10 m completados"],
-                                    ]) {
+    for (const [lesson, action, goal] of controls
+      ? [[0, "controlsDemo", "Mandos comprobados"]]
+      : prep
+        ? [[2, "prepDemo", "Preparación y salida completadas"]]
+        : tunnel
+          ? [[20, "tunnelDemo", "Paso inferior completado"]]
+          : bay
+            ? [[16, "bayDemo", "Marcha atrás completada"]]
+            : startup
+              ? [[3, "startDemo", "Arranque y salida completados"]]
+              : gears
+                ? [[6, "gearDemo", "Subida y reducción completadas"]]
+                : clutch
+                  ? [[4, "clutchDemo", "Salida al ralentí completada"]]
+                  : wind
+                    ? [[5, "windDemo", "Dirección con viento completada"]]
+                    : feria
+                      ? [[12, "yieldDemo", "Cesión completada"]]
+                      : signals
+                        ? night
+                          ? [
+                              [
+                                22,
+                                "nightDemo",
+                                "Conducción nocturna completada",
+                              ],
+                            ]
+                          : [[11, "signalDemo", "Semáforo completado"]]
+                        : change
+                          ? [[14, "changeDemo", "Cambio de carril completado"]]
+                          : rain
+                            ? [[23, "rainDemo", "Paso del Arena completado"]]
+                            : reverse
+                              ? [[15, "parkDemo", "Estacionamiento completado"]]
+                              : transit
+                                ? [[9, "busDemo", "Incorporación facilitada"]]
+                                : braking
+                                  ? [[7, "brakingDemo", "Frenada completada"]]
+                                  : ring
+                                    ? [
+                                        [
+                                          13,
+                                          "ringDemo",
+                                          "Segunda salida completada",
+                                        ],
+                                      ]
+                                    : crossing
+                                      ? [[9, "crossDemo", "Paso completado"]]
+                                      : [
+                                          [
+                                            15,
+                                            "parkDemo",
+                                            "Estacionamiento completado",
+                                          ],
+                                          [17, "hillDemo", "10 m completados"],
+                                        ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
@@ -141,7 +155,7 @@ try {
         await page.locator("#streetNow").innerText(),
         tunnel
           ? /GC-23/
-          : bay
+          : bay || prep
             ? /Siete Palmas/
             : change
               ? /Fondos del Segura/
@@ -433,6 +447,8 @@ const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
     (tunnel && "release/GC-23-Escaleritas.mp4") ||
     (bay && "release/Marcha-atras-Siete-Palmas.mp4") ||
+    (controls && "release/Mandos-Hoya.mp4") ||
+    (prep && "release/Preparacion-Siete-Palmas.mp4") ||
     (startup && "release/Arranque-Hoya.mp4") ||
     (gears && "release/Marchas-Hoya.mp4") ||
     (clutch && "release/Embrague-Hoya.mp4") ||

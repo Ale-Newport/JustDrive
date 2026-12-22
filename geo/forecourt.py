@@ -1,4 +1,4 @@
-"""Measure two back-to-back rows of bays beside Hoya de la Gallina."""
+"""Measure the parking grid beside Hoya de la Gallina in two PNOA flights."""
 
 import gzip
 import json
@@ -146,12 +146,81 @@ def measure(image):
     return p, width, yaw, ends
 
 
+def side_rows(img, frame, historic):
+    # Work in each flight's own central frame. East and west use v(u)
+    # while the row across the aisle uses u(v). Avoid sampling cars at
+    # the exposed ends. The south search window differs between flights.
+    p, _, yaw, _ = frame
+
+    def sample(q):
+        c = (p - offset + q * np.exp(1j * yaw)) * 5 - (0.5 + 0.5j)
+        return map_coordinates(img, [c.imag, c.real], order=1)
+
+    rows = {}
+    for key, start, end, rise, initial, separation in [
+        ("east", 23.96, 25.64, 0.117, 0.49, 2.50),
+        ("south", 11.2, 15.46, 0, 0.86 if historic else -0.04, 2.615),
+        ("west", -9.75, -5.7, 0, 0.28, 2.615),
+    ]:
+        south = key == "south"
+        t = np.arange(start, end, 0.14)
+        mid = (start + end) / 2
+        d = 0.37 if south else 0.37j
+        ds = np.arange(-0.50, 0.501, 0.01)
+        j = np.arange(5)[:, None]
+        marks = initial + separation * j
+        v = marks[..., None] + ds[:, None] + (t - mid) * rise
+        a = v + 1j * t if south else t + 1j * v
+        contrast = sample(a) - 0.5 * (sample(a - d) + sample(a + d))
+        change = ds[contrast.argmax(1)]
+        q = marks + change + (t - mid) * rise
+        # The south dividers are faint in the shadow of the current mosaic.
+        threshold = 3.4 if south and not historic else 9
+        valid = (abs(change) < 0.48) & (contrast.max(1) > threshold)
+
+        def residual(params):
+            return q - params[0] - params[1] * j - params[2] * (t - mid)
+
+        fit = least_squares(
+            lambda x: residual(x)[valid],
+            [initial, separation, rise],
+            loss="soft_l1",
+            f_scale=0.046,
+        ).x
+        first, pitch, slope = fit
+        counts = (valid & (abs(residual(fit)) < 0.15)).sum(1)
+        assert np.min(counts) >= len(t) * 0.32 and 2.45 < pitch < 2.70
+        assert abs(slope - rise) < 0.06
+        print(
+            key, "apoyos", counts, "de", len(t), "base, paso y pendiente", fit.round(3)
+        )
+        rows[key] = dict(
+            first=round(first, 3),
+            pitch=round(pitch, 3),
+            slope=round(slope, 3),
+            mid=round(mid, 3),
+            support=counts.tolist(),
+        )
+    return rows
+
+
 def main():
     buildings = structures()
-    first, second = [
-        measure(read("north.json", name).mean(axis=0)[1320:1840, 740:1460])
+    images = [
+        read("north.json", name).mean(axis=0)[1320:1910, 740:1530]
         for name in ("mall.jpg", "mall21.jpg")
     ]
+    first, second = [measure(img) for img in images]
+    sides = side_rows(images[0], first, False)
+    previous = side_rows(images[1], second, True)
+    for k, row in sides.items():
+        old = previous[k]
+        deviation = old["first"] - row["first"]
+        print(k, "diferencia en el arranque", round(deviation, 3))
+        assert abs(old["pitch"] - row["pitch"]) < 0.06
+        # The old south row has a substantial displacement. Do not mix
+        # observations from different imagery into an artificial average.
+        assert abs(deviation) < (0.30 if k != "south" else 1.10)
 
     def grid(row):
         p, w, a, _ = row
@@ -180,6 +249,7 @@ def main():
         depth=depth,
         northEnds=ends.tolist(),
         observed=np.flatnonzero(accepted).tolist(),
+        sides=sides,
         aisles=aisles,
         buildings=buildings,
     )

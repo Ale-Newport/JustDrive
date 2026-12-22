@@ -4,6 +4,8 @@ import { Group } from "three";
 import { net, binary } from "./network-fixture.ts";
 import {
   forecourt,
+  sideRows,
+  padArea,
   slot,
   pad,
   padCars,
@@ -276,4 +278,37 @@ test("La marcha atrás requiere freno al engranar, rotación y márgenes válido
     if (kind !== "quieto")
       assert.ok(a.attempt.error.includes(kind), a.attempt.error);
   }
+});
+
+test("Quince divisorias laterales de Siete Palmas con el eje en la pintura y los siete coches centrados entre marcas", () => {
+  let count = 0,
+    parked = 0;
+  for (const { name, start, end, models } of sideRows) {
+    const row = forecourt.sides[name];
+    assert.ok(row.support.every((n) => n >= 10));
+    const run = (start + end) / 2;
+    for (let i = 0; i < 5; i++) {
+      const n = row.first + i * row.pitch + (run - row.mid) * row.slope;
+      const point = (d: number) =>
+        name === "south" ? pad(n + d, run) : pad(run, n + d);
+      const p = point(0);
+      assert.ok(padPavement(p) && padPaint(p));
+      assert.ok(!padPaint(point(0.29)));
+      assert.ok(padArea(p, p.yaw, 0.205) > 0);
+      if (models[i] >= 0) {
+        const car = point(row.pitch * 0.5);
+        assert.ok(
+          padCars.some(
+            (q) =>
+              q.index === models[i] &&
+              Math.hypot(car.x - q.x, car.z - q.z) < 0.001,
+          ),
+        );
+        parked++;
+      }
+      count++;
+    }
+  }
+  assert.equal(parked, 7);
+  assert.equal(count, 15);
 });

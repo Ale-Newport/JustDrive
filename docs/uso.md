@@ -4,6 +4,20 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Mandos y niebla en Hoya
+
+Elige **Academia → 1. Conocer los mandos**. En **Ver demostración en 3D** la cámara alterna entre la cabina y el exterior. En **Practicar en el coche** pulsa **Iniciar conducción**. El compacto queda inmovilizado junto al parque Juan Pablo II con la transmisión en P, el freno de mano puesto y el motor apagado. Para practicar sin este bloqueo, selecciona **Práctica libre cerca de mi salida** y elige otro tramo.
+
+![Tablero de mandos con el antiniebla delantero en la práctica táctil](media/mandos-hoya.jpg)
+
+1. Pulsa **L** para encender el cruce. Prueba **U** en parado para comparar la luz que devuelve la niebla. Pulsa **U** otra vez y después **G** para ver el haz delantero más ancho y bajo. Vuelve a pulsar **G**.
+2. Cambia de intermitente con **Z** y **X**. Con **H** activa y desactiva la emergencia. Deja transcurrir un ciclo de destellos en cada paso.
+3. Enciende y apaga el limpiaparabrisas con **V**. Mantén **S** hasta el aviso de soltar el freno. Para terminar apaga las luces con **L**.
+
+El panel también acepta pulsaciones en pantalla. El borde amarillo marca el siguiente mando y el fondo verde indica que está activo. Mantén cada combinación hasta que cambie el número de paso. Si te equivocas, la indicación vuelve a guiarte desde la posición actual. El informe conserva los pasos completados, la energía consumida por los accesorios en Wh, la potencia máxima en W y la carga auxiliar final.
+
+En **Clima → Alcance de la niebla** se puede elegir 40, 75, 120 o 180 m. Cada valor activa la niebla y desactiva los charcos de lluvia. En calidad media o alta, con soporte de renderizado de coma flotante, también se ve la luz dispersada por la niebla. Con la calidad básica se conserva el fundido de los objetos con el fondo. Son escenarios de visibilidad simulada. La práctica de mandos comienza a las 22 h con 75 m y se puede modificar antes de arrancar la sesión.
+
 ### Preparación en Siete Palmas
 
 En la web elige **Academia → 3. Preparación → Preparar la salida**. Pulsa **Iniciar conducción**. El compacto empieza en la tercera plaza de la estación junto a Hoya de la Gallina. Se ve el cuadro desde la cabina.

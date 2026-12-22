@@ -359,7 +359,7 @@ export function cluster(c: CanvasRenderingContext2D, v: Vehicle) {
   gauge(416, v.rpm, "rpm", spec.ev ? 2000 : 800);
   c.fillStyle = "#8599ac";
   c.font = "600 15px system-ui";
-  if (v.starter.active) {
+  if (v.starter.active || !v.on || !v.electrical.available) {
     c.fillStyle = v.starter.firing ? "#7ce9ce" : "#ffcb71";
     c.fillText(v.starter.volts.toFixed(1) + " V", 256, 57);
   } else c.fillText((v.dist / 1000).toFixed(2) + " km", 256, 57);
