@@ -1,7 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { busBody, type Coach } from "../../core/transit.ts";
-import plan from "../../core/transit.json";
+import { lineDisplay } from "../../core/transit.ts";
 import { clamp, type Network } from "../../core/network.ts";
 import { offset } from "../../core/parking.ts";
 import { box } from "./car.ts";
@@ -131,6 +131,7 @@ export class Guagua {
   front = enamel(0xe4f3fc);
   blink = [enamel(0xa75810), enamel(0xa75810)];
   constructor(direction: number, shadow: T.Mesh) {
+    const { line, destination } = lineDisplay(direction);
     const g = this.body,
       paint = enamel(0xf6b619, 0.35, 0.28),
       trim = enamel(0x171f23),
@@ -157,10 +158,8 @@ export class Guagua {
       l: number,
       r = 0,
     ) => box(g, m, x, y, z, w, h, l, r);
-    const display = led(
-      "35 " + plan.routes[direction].destination.toUpperCase(),
-    );
-    const code = led("35");
+    const display = led(line + " " + destination.toUpperCase());
+    const code = led(line);
     const plate = fleetPlate(351 + direction);
     const sign = (
       mat: T.Material,
@@ -386,7 +385,7 @@ export class Guagua {
       this.wheels.push(w);
       this.model.add(w);
     }
-    this.model.name = "Guagua 35 · " + plan.routes[direction].destination;
+    this.model.name = "Guagua " + line + " · " + destination;
   }
   animate(a: Coach, net: Network, t: number, lights: boolean) {
     const h = (d: number, q: number) => net.roadHeight(offset(a, d, q), a.edge);

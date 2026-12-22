@@ -1,5 +1,53 @@
 # Validación de JustDrive
 
+## Avenida Pintor Felo Monzón y suspensión
+
+El 22 de diciembre de 2026 se ejecutaron 115 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de 593,23 kB que incluye Three.js. El extractor de la avenida volvió a generar [los mismos datos](../core/avenue.json) a partir de las entradas locales verificadas.
+
+### Contacto y movimiento vertical
+
+En el [modelo de vehículo](../core/vehicle.ts) cada esquina tiene una masa suspendida y una masa de rueda, con topes progresivos y amortiguación distinta en extensión y compresión. La elevación de un reductor excita la base del neumático. Cuatro subpasos por ciclo de 120 Hz permiten calcular el impulso vertical, con fuerza de contacto limitada a compresión. La animación emplea el desplazamiento del buje. Las masas y rigideces son estimadas y la transferencia de peso se superpone por separado. Falta acoplar los cuatro puntos mediante una suspensión multibrazo y caracterizar cada neumático.
+
+El ensayo del paso elevado de Manuel de Falla conserva el perfil del reductor y elimina la inclinación del terreno. Se repitió a 7 m/s en doce vehículos, en seco y mojado, tanto de frente como en marcha atrás. Se comprobaron el orden de entrada de los ejes, el límite de fuerza por rueda y la recuperación de la posición de reposo. Los valores siguientes son del compacto en seco.
+
+| Entrada | Elevación máxima de carrocería | Pico de carga total dividido por el peso | Máximo absoluto de aceleración vertical suspendida en una esquina |
+|---|---:|---:|---:|
+| 5 m/s | 11,77 cm | 1,25 | 4,78 m/s² |
+| 14 m/s | 12,57 cm | 1,71 | 12,24 m/s² |
+
+Otro ensayo aplicó un escalón sintético de 54 mm a una rueda de cada vehículo, guardó y restauró el estado durante la compresión y verificó pérdida temporal de apoyo y recuperación sin cargar las otras tres ruedas verticalmente. Se repitieron 192 frenadas de ABS, doce descensos sintéticos y [42 recorridos insulares](recorridos.md) sin recolocaciones. Los recorridos no prueban la seguridad del tráfico.
+
+### Avenida y ramal
+
+* Las [pruebas locales](../tests/avenue.test.ts) verificaron las uniones de los diez segmentos, las 58 franjas, las marcas de velocidad, las 34 plazas ocupadas y la separación respecto a la circulación. Para la línea 26 se iniciaron dos aproximaciones a 4 m del punto de parada con velocidad de 2 m/s. Tras abrir puertas, ambos vehículos esperaron el verde. Los márgenes mínimos del frontal respecto al centro de la barra fueron 0,85 y 0,84 m.
+* Se detectaron dos solapes entre peatones y turismos en el paso de la calzada oeste al usar una aparición por tiempo fijo. Se sustituyó por [espera condicionada por distancia y velocidad](../core/avenue-crossings.ts). Al repetir 24 sesiones de 90 s con observadores junto a las dos calzadas no se detectaron esos solapes.
+* El [ensayo de guaguas](../tools/transit-traffic.mjs) observó 120 visitas de la 35 y 40 de la 26, alternando sentidos y tres densidades. En ventanas de 90 s a 30 Hz se alcanzaron las 160 paradas objetivo sin intersecciones de guaguas con otras guaguas o turismos. En la avenida también se comprobaron los encuentros con peatones. Los observadores permanecieron fuera de la vía. Falta probar cortes de trayectoria por parte del jugador.
+* En las [70 salidas de colas](../tools/signal-queues.mjs), diez por aproximación, todos los turismos avanzaron después del verde sin coincidir con el peatón ni con el vehículo precedente. El ramal se probó además con los doce coches en nueve segmentos, con 33 posiciones por segmento. La línea de detención y las franjas de este ramal se estimaron.
+* Chrome comprobó 17 vistas en seco, 17 con lluvia y 17 de noche, además de las 15 de los semáforos. El ensayo coloca las guaguas en las paradas para reproducir los encuadres. Se comprobaron obstáculos en el punto de vista y en los coches estacionados próximos. En Hoya se completaron la demostración y la práctica con mando simulado bajo lluvia. El informe de la práctica registró 24,5 km/h de máxima, 15,8 s de espera y 1,7 m a la línea. La salida con exceso de velocidad activó el aviso esperado.
+* Electron local en Mac M2 Max, calidad alta y tráfico alto, 1920 × 1080 en seco. Se aceleró hasta 42 km/h y se frenó hasta detenerse en Pintor Felo Monzón. En dos ventanas de seis segundos se midieron 119,2 y 119,3 llamadas de animación por segundo en exterior y cabina, con percentiles 95 de intervalo de 9,8 y 9,3 ms. El coche estaba detenido durante la medida. Es una comprobación corta en un equipo concreto.
+
+### Repetición local
+
+Tras [preparar los datos](palmas.md#regeneración-local), ejecutar desde la raíz. Para las pruebas de Chrome, mantener el servidor de desarrollo abierto en otra terminal con `npm run dev`.
+
+```sh
+.venv/bin/python geo/avenue.py
+.venv/bin/python -m unittest discover geo
+npm test
+npm run build
+node --import tsx tools/abs.mjs
+node --import tsx tools/brake-descent.mjs
+node --import tsx tools/signal-queues.mjs
+node --import tsx tools/transit-traffic.mjs
+node tools/municipalities.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --avenue --hour=13
+node tools/structures.mjs http://127.0.0.1:5173/ --avenue --rain --hour=17
+node tools/structures.mjs http://127.0.0.1:5173/ --avenue --hour=21
+node tools/structures.mjs http://127.0.0.1:5173/ --signals
+node --import tsx tools/signal.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --avenue --high
+```
+
 ## Semáforos y frenada por rueda
 
 El 22 de diciembre de 2026 pasaron 108 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo que incluye Three.js, de 593,23 kB antes de la compresión de transporte. La red sigue en map-261220.

@@ -1,3 +1,5 @@
+import { crossingAt } from "./avenue.ts";
+import { AvenueCrossings } from "./avenue-crossings.ts";
 import {
   signalPlan,
   lightTime,
@@ -98,6 +100,7 @@ export function pedestrianPhase(net: Network, i: number, time: number) {
 function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
+  if (crossingAt(net.controls.get(id)?.[1])) return null;
   if (!controlled(net.controls.get(id))) return pedestrian(time, id);
   const s = signalPlan(net.controls.get(id)?.[1]);
   if (s) return progress(s, time);
@@ -117,6 +120,7 @@ export class Traffic {
   }
   crossing?: ParkCrossing;
   cycles = new CycleTraffic();
+  avenue = new AvenueCrossings();
   random: () => number;
   net: Network;
   density: number;
@@ -152,6 +156,8 @@ export class Traffic {
       const light = signalPlan(applies(net, i)?.[1]);
       if (light && (1 - t) * net.len(i) < setback(light, i) + 3.1 + 4 / 5)
         continue;
+      if (crossingAt(applies(net, i)?.[1]) && (1 - t) * net.len(i) < 10)
+        continue;
       const pos = approachLane(net, i, t);
       if (
         inJunction(net.way(i)[0], pos, 36) ||
@@ -182,13 +188,21 @@ export class Traffic {
     this.cycles.tick(net, dt, time, player, this.agents, this.density);
     if (this.density || this.crossing?.attempt)
       this.crossing?.tick(time, player, this.agents);
+    if (this.density)
+      this.avenue.tick(time, player, this.agents, this.service.actors);
+    const requested = (node?: number) =>
+      !!node && this.avenue.requested.has(node);
     this.service.tick(
       dt,
       time,
       player,
       playerEdge,
       this.agents,
-      (edge) => passage(net, edge, time) !== null,
+      (edge) =>
+        requested(applies(net, edge)?.[1]) ||
+        passage(net, edge, time) !== null ||
+        (controlled(applies(net, edge)) &&
+          signalPhase(net, edge, time) === "red"),
     );
     const buses = this.service.actors;
     for (const a of this.agents) {
@@ -277,7 +291,8 @@ export class Traffic {
           ahead?.[2] === "stop" ||
           phase === "red" ||
           (phase === "amber" && distance > 4.8 + (a.v * a.v) / 8) ||
-          (crossing && passage(net, a.next, time) !== null)
+          (crossing &&
+            (requested(ahead?.[1]) || passage(net, a.next, time) !== null))
         )
           // A very short STOP approach must still be entered for the dwell
           // timer on that edge to run. Limit entry to a walking pace.
@@ -303,12 +318,18 @@ export class Traffic {
         light === "red" ||
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
         (kind === "stop" && !a.done) ||
-        (kind === "crossing" && passage(net, i, time) !== null)
+        (kind === "crossing" &&
+          ((requested(control?.[1]) && d > 7.5) ||
+            passage(net, i, time) !== null))
       ) {
         gap = Math.min(
           gap,
           d -
-            (kind === "crossing" ? setback(signalPlan(control?.[1]), i) : 0.83),
+            (kind === "crossing"
+              ? crossingAt(control?.[1])
+                ? 4.65
+                : setback(signalPlan(control?.[1]), i)
+              : 0.83),
         );
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {
           a.wait += dt;

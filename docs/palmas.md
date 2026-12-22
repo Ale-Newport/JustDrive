@@ -178,6 +178,31 @@ Frente al parque faltaba casi toda la [relación residencial 16898312](https://w
 
 El [ciclo de simulación](../core/lights.ts) dura 46 s en Hoya y 58 s en las dos avenidas. En cada avenida un peatón atraviesa las dos calzadas y la mediana en un solo recorrido. La posición de los postes, los tiempos y la velocidad peatonal son supuestos de entrenamiento. El pulsador es decorativo. Falta contrastar los programas municipales, la accesibilidad de los itinerarios y la posición actual de las marcas.
 
+## Pintor Felo Monzón y Escaleritas
+
+El [extractor de la avenida](../geo/avenue.py) proyecta la [ortofoto PNOA de 2021](../geo/north.json) en las dos referencias de los semáforos. En máxima actualidad, las sombras de las fachadas y las copas tapan parte de la pintura. Los [resultados](../core/avenue.json) proceden de una franja de 260 m por calzada para la separación longitudinal y de seis ventanas adicionales para las cebras. La resolución de origen es de 20 cm por píxel. Las coordenadas se interpolan para seguir el giro de cada referencia.
+
+| Medición o hipótesis | Calzada hacia el sur | Calzada hacia el norte |
+|---|---:|---:|
+| Longitud longitudinal del modelo, incluidas las transiciones | 414,35 m | 414,72 m |
+| Perfiles de 10 m retenidos tras excluir pasos y sombras | 20 | 20 |
+| Distancia ajustada entre el separador continuo y la línea discontinua | 2,78 m | 2,66 m |
+| Centros de franjas recuperados | 28 | 30 |
+| Ancho exterior supuesto desde el separador | 3,44 m | 3,44 m |
+| Ancho supuesto de la banda de estacionamiento | 2,04 m | 2,04 m |
+
+Los ejes de las vías [31545156](https://www.openstreetmap.org/way/31545156), [820950676](https://www.openstreetmap.org/way/820950676) y [158857616](https://www.openstreetmap.org/way/158857616) siguen en el grafo. En el tramo central, la línea continua se ajusta mediante regresión. Las posiciones de los dos carriles generales, la vía lateral y el estacionamiento se derivan de esa línea. El ajuste se prolonga fuera de la franja observada y se enlaza con la geometría genérica en los últimos 35 m de cada extremo. El modelo representa 34 coches estacionados, 17 por lado, con ocupación simulada. Las seis cebras y los distintivos de 40 están en la escena y en el contacto de los neumáticos. Los cortes de las líneas y las dimensiones de los distintivos son aproximaciones visuales.
+
+La mediana sigue el [paseo 820950665](https://www.openstreetmap.org/way/820950665). Se comprueba que los pasos pertenecen a los caminos transversales. Los peatones se desplazan en dos etapas con espera independiente cuando hay vehículos próximos. En el cruce central se ha ampliado el rojo de los vehículos a 33 s para que la persona pueda recorrer todo el ancho. Las fachadas de siete edificios mantienen los quiebros de sus huellas. Los colores, balcones, entradas, toldos, alcorques y farolas son una interpretación. Las cotas del terreno y los rebajes siguen siendo estimaciones.
+
+![La línea 26 junto a la parada 700](media/felo.jpg)
+
+Las relaciones [18180527](https://www.openstreetmap.org/relation/18180527) y [18180526](https://www.openstreetmap.org/relation/18180526) enlazan las paradas [637](https://www.openstreetmap.org/node/4278024229) y [700](https://www.openstreetmap.org/node/4278024224) con el sentido que les corresponde. La primera tiene poste y la segunda, marquesina sin banco. Los destinos se basan en el recorrido ordinario de la [línea 26](https://www.guaguas.com/lineas/26). El juego simula un tramo con una parada por sentido, sin reproducir horarios ni [desvíos por obras](https://www.guaguas.com/empresa/noticias/guaguas-municipales-pone-en-marcha-la-linea-27-para-conectar-siete-palmas-y-el-campus-universitario-de-tafira-durante-las-obras-del-viaducto-del-guiniguada-4454). El uso de la vía lateral se apoya en una [referencia histórica al carril guagua](https://www.eldiario.es/canariasahora/sociedad/ayuntamiento-vehiculos-electricos-circular-palmas_1_2028139.html). No se evalúa si un tipo de vehículo puede circular allí actualmente.
+
+En Escaleritas se sustituyeron dos aceras cruzadas en el [ramal 32004980](https://www.openstreetmap.org/way/32004980) por una superficie continua y los contornos de las isletas [764590834](https://www.openstreetmap.org/way/764590834) y [764590833](https://www.openstreetmap.org/way/764590833). Se usan los mismos perímetros para el relieve visible y el contacto de las ruedas. El ensanchamiento exterior se ha estimado entre el eje y el [espacio peatonal vecino](https://www.openstreetmap.org/way/772964160). El [semáforo del ramal](https://www.openstreetmap.org/node/4301852127) se sincroniza con la avenida a efectos de simulación. El árbol oculta la pintura en las dos ortofotos, por lo que este séptimo acceso queda fuera de las seis mediciones de línea de detención.
+
+![Bifurcación y refugio de Escaleritas](media/desvio-escaleritas.jpg)
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -199,6 +224,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/matias.py
 .venv/bin/python geo/fondos.py
 .venv/bin/python geo/signals.py
+.venv/bin/python geo/avenue.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

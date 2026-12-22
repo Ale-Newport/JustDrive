@@ -1,3 +1,4 @@
+import { avenueEdge } from "./avenue.ts";
 import { section as fondosSection } from "./fondos.ts";
 import { busBays } from "./saramago.ts";
 import { clamp, width, type Network, type Way } from "./network.ts";
@@ -47,7 +48,9 @@ export class Formation {
       if (r[8] || length < 0.1 || r[3] === 8) continue;
       const { a, b } = net.segment(i);
       const verge = r[0] === 32196776 ? 4.85 : r[3] >= 4 ? 2.1 : 0.6;
-      const radius = width(r) / 2 + lateralSpace(r, length, a.z) + verge;
+      const radius = avenueEdge(r[0], a)
+        ? 8.4
+        : width(r) / 2 + lateralSpace(r, length, a.z) + verge;
       const axis = {
         x: a.x,
         z: a.z,

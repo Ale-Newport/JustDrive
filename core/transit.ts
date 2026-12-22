@@ -1,3 +1,5 @@
+import { avenues, avenueEdge, avenuePose, crossingAt } from "./avenue.ts";
+import { at, frame, signalPlan } from "./lights.ts";
 import { approachingEntry } from "./ring-lanes.ts";
 import plan from "./transit.json";
 import {
@@ -98,18 +100,25 @@ export class BusPath {
   readonly stops: PathStop[] = [];
   readonly curves: { station: number; speed: number }[] = [];
   length = 0;
+  get terminus() {
+    return this.length - (this.direction >= plan.routes.length ? 43 : 28);
+  }
   constructor(
     net: Network,
     public direction: number,
     readonly edges: number[],
   ) {
-    const route = plan.routes[direction];
+    const track = avenues[direction - plan.routes.length];
+    const route = track?.route ?? plan.routes[direction];
     const joins: number[] = [];
     const controls: number[] = [];
     for (const edge of edges) {
       const count = Math.ceil(net.len(edge) / 0.42);
       for (let j = 0; j < count; j++) {
-        const p = net.point(edge, j / count, true);
+        const origin = net.point(edge, j / count, !track);
+        const p = track
+          ? avenuePose(track, frame(origin, track.site).u, true)
+          : origin;
         if (net.way(edge)[0] === 44886592 || net.way(edge)[0] === 1248256105) {
           const { along } = local(p, albahaca),
             sign = direction === 0 ? 1 : -1;
@@ -240,6 +249,43 @@ export function busPaths(net: Network) {
   paths.set(net, result);
   return result;
 }
+const extensions = new WeakMap<Network, BusPath[]>();
+export function avenuePaths(net: Network) {
+  const found = extensions.get(net);
+  if (found) return found;
+  const result: BusPath[] = [];
+  for (const [index, a] of avenues.entries()) {
+    const sorted = [...net.near(a.site.x, a.site.z, 250)]
+      .filter((i) => avenueEdge(net.way(i)[0], net.segment(i).a) === a)
+      .sort(
+        (i, j) =>
+          frame(net.segment(i).a, a.site).u - frame(net.segment(j).a, a.site).u,
+      );
+    if (
+      sorted.length !== a.axis.length - 1 ||
+      !sorted.every((i, j) => {
+        const [x, z] = a.axis[j];
+        return (
+          distance(net.segment(i).a, at(x, z, a.site)) < 0.1 &&
+          (!j || net.choices(sorted[j - 1]).includes(i))
+        );
+      })
+    )
+      continue;
+    const run = new BusPath(net, plan.routes.length + index, sorted);
+    if (run.stops.length === 1) result.push(run);
+  }
+  extensions.set(net, result);
+  return result;
+}
+export function lineDisplay(direction: number) {
+  const service = plan.routes[direction];
+  return {
+    line: service ? "35" : "26",
+    destination: (service ?? avenues[direction - plan.routes.length].route)
+      .destination,
+  };
+}
 const duration = 9;
 export class Bus {
   actor: Coach;
@@ -280,7 +326,10 @@ export class Bus {
       stop = path.stops[this.next];
     const to = stop ? stop.station - a.travel : Infinity;
     const last = path.stops[this.next - 1];
-    const leaving = last && a.travel - last.station < 18;
+    const leaving =
+      path.direction < plan.routes.length &&
+      last &&
+      a.travel - last.station < 18;
     const roadLimit = net.way(a.edge)[7] || 30;
     let limit = Math.min(9.3, roadLimit / 3.6);
     for (const curve of path.curves) {
@@ -292,22 +341,27 @@ export class Bus {
         );
     }
     const bend = angle(path.at(a.travel + 13).yaw - a.yaw);
-    a.indicator = leaving
-      ? -1
-      : to < 29
-        ? a.dwell > duration - 1.6
+    a.indicator =
+      path.direction >= plan.routes.length
+        ? to < 25
+          ? 1
+          : 0
+        : leaving
           ? -1
-          : 1
-        : Math.abs(bend) > 0.42
-          ? Math.sign(bend)
-          : 0;
+          : to < 29
+            ? a.dwell > duration - 1.6
+              ? -1
+              : 1
+            : Math.abs(bend) > 0.42
+              ? Math.sign(bend)
+              : 0;
     if (to < 65)
       limit = Math.min(
         limit,
         Math.sqrt(4.35 ** 2 + 2.6 * Math.max(to - 24, 0)),
       );
     if (leaving) limit = Math.min(limit, 4.35);
-    let remaining = Math.min(to, path.length - 28 - a.travel);
+    let remaining = Math.min(to, path.terminus - a.travel);
     // A 10 m bus needs to clear the merge with its tail. Check the
     // circulating lane early, until the nose commits to the entry.
     for (const entry of path.entries) {
@@ -328,8 +382,17 @@ export class Bus {
     }
     for (const crossing of path.crossings) {
       const d = crossing.station - a.travel;
-      if (d > busBody.length / 2 + 2.2 && d < 60 && walk(crossing.edge))
-        remaining = Math.min(remaining, d - busBody.length / 2 - 3.85);
+      if (d > busBody.length / 2 + 2.2 && d < 60 && walk(crossing.edge)) {
+        const node = net.controls.get(net.to(crossing.edge))?.[1];
+        const lights = signalPlan(node);
+        if (crossingAt(node) && d < 9.7) continue;
+        const reserve = lights
+          ? -lights.stop + 0.43
+          : crossingAt(node)
+            ? 4.85
+            : 3.85;
+        remaining = Math.min(remaining, d - busBody.length / 2 - reserve);
+      }
     }
     // Sweep the bus envelope along the future curve. A car that is alongside
     // the platform must be allowed to pass before we rejoin the driving lane.
@@ -422,7 +485,7 @@ export class Bus {
 // independent of real timetables. Never recycle a vehicle beside the driver.
 export class Service {
   runs: Bus[] = [];
-  private nextSpawn = [0, 0];
+  private nextSpawn = [0, 0, 0, 0];
   private time = 0;
   constructor(private net: Network) {}
   get actors() {
@@ -441,14 +504,17 @@ export class Service {
   populate(player: Pose, cars: Pose[]) {
     this.runs = this.runs.filter((run) => {
       const a = run.actor,
-        end = a.travel > run.path.length - 28.01;
+        end = a.travel > run.path.terminus - 0.01;
       if (distance(player, a) < (end ? 150 : 420)) return true;
       this.nextSpawn[a.bus] = this.time + (end ? 17 : 5);
       return false;
     });
-    if (Math.abs(player.x - 45935) > 480 || Math.abs(player.z - 10670) > 515)
-      return;
-    for (const path of busPaths(this.net)) {
+    const paths: BusPath[] = [];
+    if (Math.abs(player.x - 45935) < 480 && Math.abs(player.z - 10670) < 515)
+      paths.push(...busPaths(this.net));
+    if (distance(player, avenues[0].site) < 335)
+      paths.push(...avenuePaths(this.net));
+    for (const path of paths) {
       if (
         this.nextSpawn[path.direction] > this.time ||
         this.runs.some((run) => run.path === path)
@@ -462,11 +528,17 @@ export class Service {
       const first = this.time === 0;
       const starts = first ? [lead, 8, 0, 85, 155] : [175, 225, 270];
       for (const ahead of starts) {
-        const start = Math.max(8, near.station - ahead);
+        const start = Math.max(
+          path.direction >= plan.routes.length ? 43 : 8,
+          near.station - ahead,
+        );
         const p = path.at(start);
         if (
           distance(player, p) < (first ? 14 : 125) ||
-          cars.some((q) => distance(q, p) < 20) ||
+          cars.some(
+            (q) =>
+              distance(q, p) < (path.direction >= plan.routes.length ? 9 : 20),
+          ) ||
           this.runs.some((r) => distance(r.actor, p) < 12)
         )
           continue;

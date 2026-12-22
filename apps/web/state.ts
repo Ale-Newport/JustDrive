@@ -128,6 +128,7 @@ export type Frame = {
   walker?: Walker;
   riders?: Rider[];
   arenaWalker?: Walker;
+  avenueWalkers?: Walker[];
   controls?: {
     input: Input;
     edge: number;

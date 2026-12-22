@@ -117,13 +117,14 @@ export function bays(
   strip(4.5, 134.82, laneCentre - 0.072, laneCentre + 0.072, 0.028, paint);
 }
 
-function platform(
+export function platform(
   group: T.Group,
   props: Batch,
   net: Network,
   p: Pose,
   ref: number,
   shelter: boolean,
+  line = "35",
 ) {
   const y = net.height(p.x, p.z) + 0.135;
   const f = (d: number, q: number, h: number): V => {
@@ -145,7 +146,7 @@ function platform(
   g.textAlign = "center";
   g.fillStyle = "#0e2330";
   g.font = "bold 130px sans-serif";
-  g.fillText("35", 128, 129);
+  g.fillText(line, 128, 129);
   g.fillRect(0, 163, 256, 168);
   g.fillStyle = "#fff";
   g.font = "bold 38px sans-serif";
@@ -190,7 +191,8 @@ function platform(
   for (const d of [-4.3, -1.15]) {
     props.beam(f(d, 1.4, -0.54), f(d, 1.4, 2.48), 0.07, metal);
     props.beam(f(d, 1.49, 2.45), f(d, -0.08, 2.51), 0.056, metal);
-    props.beam(f(d, 1.05, -0.38), f(d, 1.05, 0.51), 0.048, metal);
+    if (line === "35")
+      props.beam(f(d, 1.05, -0.38), f(d, 1.05, 0.51), 0.048, metal);
   }
   props.quad(
     f(-4.52, 1.58, 2.46),
@@ -200,13 +202,14 @@ function platform(
     0xa7b5b4,
   );
   props.beam(f(-4.54, -0.22, 2.54), f(-0.87, -0.22, 2.54), 0.069, 0xffbb27);
-  for (let j = 0; j < 4; j++)
-    props.beam(
-      f(-4.38, 0.82 + 0.12 * j, 0.48),
-      f(-1, 0.82 + 0.12 * j, 0.48),
-      0.056,
-      0x987551,
-    );
+  if (line === "35")
+    for (let j = 0; j < 4; j++)
+      props.beam(
+        f(-4.38, 0.82 + 0.12 * j, 0.48),
+        f(-1, 0.82 + 0.12 * j, 0.48),
+        0.056,
+        0x987551,
+      );
   const panel = new T.MeshLambertMaterial({
     color: 0x88afba,
     transparent: true,

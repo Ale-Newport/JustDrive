@@ -1,3 +1,12 @@
+import {
+  avenue,
+  crossSection,
+  avenues,
+  avenuePlan,
+  splitEdge,
+  splitWay,
+} from "./avenue.ts";
+import { escaleritasEast } from "./light-frame.ts";
 import { central, at, plan as sitePlan, signalSite } from "./lights.ts";
 import {
   origin as fondosOrigin,
@@ -154,6 +163,7 @@ function straightCurb(
   halfWidth: number | ((station: number, side: number) => number),
   from: number,
   to: number,
+  tangent = 0,
 ): Contact | undefined {
   const origin = local(c, base),
     spec = cars[c.index];
@@ -162,7 +172,7 @@ function straightCurb(
     origin.along > to + 3 ||
     (typeof halfWidth === "number"
       ? Math.abs(Math.abs(origin.right) - halfWidth) > 3.4
-      : Math.abs(origin.right) > 7.8)
+      : Math.abs(origin.right) > 12.6)
   )
     return;
   const side = Math.sign(origin.right);
@@ -177,21 +187,25 @@ function straightCurb(
     const arm = u * cos - v * sin,
       d = origin.along + arm;
     if (d < from || d > to) continue;
-    const heading = yaw + c.tyres[i].steer;
+    const heading = yaw + c.tyres[i].steer - tangent;
     const span = wheelExtent(spec, heading);
     const width =
       typeof halfWidth === "number" ? halfWidth : halfWidth(d, side);
-    const pen = side * (origin.right + u * sin + v * cos) + span - width;
+    const pen =
+      (side * (origin.right + u * sin + v * cos) - width) * Math.cos(tangent) +
+      span;
     if (typeof halfWidth !== "number" && pen > 0.34) continue;
     if (pen > depth) {
       depth = pen;
-      lever = -side * arm;
+      lever =
+        -side *
+        (arm * Math.cos(tangent) + (u * sin + v * cos) * Math.sin(tangent));
     }
   }
   if (depth > 0)
     return {
-      nx: side * Math.sin(base.yaw),
-      nz: -side * Math.cos(base.yaw),
+      nx: side * Math.sin(base.yaw + tangent),
+      nz: -side * Math.cos(base.yaw + tangent),
       depth,
       lever,
     };
@@ -431,4 +445,107 @@ export function centralParking(net: Network): Parked[] {
     ...at(u, 4.23),
     index: [0, 1, 7, 3, 5, 0, 9, 2][i],
   }));
+}
+
+export function avenueParking(net: Network): Parked[] {
+  const trees: Point[] = [];
+  for (let x = 283; x <= 285; x++)
+    for (let z = 69; z <= 71; z++)
+      for (const [kind, , a, b] of net.palmas?.layers[x * 512 + z] ?? [])
+        if (kind === "tree" || kind === "palm")
+          trees.push({ x: a / 10, z: b / 10 });
+  const result: Parked[] = [];
+  for (const a of avenues) {
+    const random = rng(a.way);
+    const n = net.nearest(a.site, 4);
+    if (!n.edge || net.way(n.edge)[0] !== a.way) continue;
+    for (let u = -129; u < 132; u += 6.43) {
+      const lane = crossSection(a, u);
+      if (lane.clear < 7 || lane.reach < 38 || random() < 0.32) continue;
+      const p = at(u, lane.left + 1.068, a.site);
+      p.yaw += Math.atan(a.slope);
+      const index = [0, 1, 2, 4, 7][Math.floor(random() * 5)];
+      if (
+        trees.some((t) => {
+          const { along, right } = local(t, p);
+          return (
+            Math.abs(along) < cars[index].length / 2 + 0.5 &&
+            Math.abs(right) < cars[index].width / 2 + 0.51
+          );
+        })
+      )
+        continue;
+      result.push({ ...p, index });
+    }
+  }
+  return result;
+}
+
+// Polygon boundary in road coordinates. The tyre centres can approach
+// rounded corners from either side. Use the closest point of the whole
+// perimeter, including finite ends, before selecting the deepest wheel.
+const edges = [...avenuePlan.refuges.map((r) => [...r, r[0]]), splitEdge];
+export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
+  const a = avenue(way);
+  if (a)
+    return straightCurb(
+      c,
+      a.site,
+      (u, side) => {
+        const lane = crossSection(a, u);
+        return lane.clear < 0.1 ? Infinity : side > 0 ? lane.right : -lane.left;
+      },
+      a.lo,
+      a.hi,
+      Math.atan(a.slope),
+    );
+  if (!splitWay(way)) return;
+  const s = escaleritasEast,
+    p = local(c, s);
+  if (p.along < -72 || p.along > 18 || p.right < 0.24 || p.right > 25) return;
+  const spec = cars[c.index],
+    angle = c.yaw - s.yaw;
+  let hit: Contact | undefined;
+  for (let i = 0; i < 4; i++) {
+    const u = ((i < 2 ? 1 : 0) - spec.staticFront) * spec.base,
+      v = (i % 2 ? 1 : -1) * spec.track * 0.5;
+    const x = p.along + u * Math.cos(angle) - v * Math.sin(angle);
+    const z = p.right + u * Math.sin(angle) + v * Math.cos(angle);
+    let shortest = 0.5,
+      nx = 0,
+      nz = 0;
+    for (const line of edges)
+      for (let j = 1; j < line.length; j++) {
+        const [l, r] = line[j - 1],
+          du = line[j][0] - l,
+          dq = line[j][1] - r;
+        const t = clamp(
+          ((x - l) * du + (z - r) * dq) / (du * du + dq * dq),
+          0,
+          1,
+        );
+        const dx = x - l - du * t,
+          dz = z - r - dq * t,
+          d = Math.hypot(dx, dz);
+        if (d > 1e-8 && d < shortest) {
+          shortest = d;
+          nx = dx / d;
+          nz = dz / d;
+        }
+      }
+    if (shortest >= 0.5) continue;
+    const span = wheelExtent(
+      spec,
+      angle + c.tyres[i].steer - Math.atan2(-nx, nz),
+    );
+    const depth = span - shortest;
+    if (depth > (hit?.depth ?? 0))
+      hit = {
+        nx: nx * Math.cos(s.yaw) - nz * Math.sin(s.yaw),
+        nz: nx * Math.sin(s.yaw) + nz * Math.cos(s.yaw),
+        depth,
+        lever: (x - p.along) * nz - (z - p.right) * nx,
+      };
+  }
+  return hit;
 }

@@ -89,7 +89,7 @@ export class BrakingLesson {
       if (a.margin < 0) a.crossing = Math.max(a.crossing, 3.6 * v);
       if (a.crossing > 17) a.error = "Más de 17 km/h sobre el paso";
       for (const w of c.tyres)
-        a.compression = Math.max(a.compression, w.roadRise - w.sprung);
+        a.compression = Math.max(a.compression, w.hub - w.sprung);
       if (clear && !a.error) a.done = true;
     }
   }

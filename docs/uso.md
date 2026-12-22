@@ -12,6 +12,16 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Pintor Felo Monzón
+
+Abre la calle de salida en la web, elige **Semáforo · Avenida Pintor Felo Monzón** y activa tráfico medio o alto. El coche sale en la calzada que mira al norte, en el carril contiguo a la vía de servicio. A la derecha está la parada 700. Al otro lado del paseo central se encuentra la 637. La presencia y posición de la guagua al arrancar dependen del espacio disponible y de la simulación.
+
+![Paso central y retrovisores en Pintor Felo Monzón](media/felo-cabina.jpg)
+
+Mira hacia la izquierda con **1** y hacia la derecha con **3**. En los pasos laterales puedes ver a una persona detenerse en la mediana para comprobar la segunda calzada. En el central se ha programado una fase peatonal común. El reloj, los desplazamientos y el servicio de la línea 26 son simulados. Las condiciones vigentes de acceso a los carriles y los cortes temporales requieren comprobación local.
+
+Para ver el desvío de Escaleritas, elige **Semáforo · Avenida de Escaleritas**. Desde la cámara exterior puedes distinguir el ramal, el refugio peatonal y los dos semáforos. Los acabados y parte de la pintura son aproximados.
+
 ### Semáforos en Hoya del Enamorado
 
 En **Academia → 12. Semáforos → Ver demostración en 3D**, pulsa **C** para observar la maniobra desde el asiento del conductor. La luz cambia a ámbar mientras te aproximas al paso junto al parque Juan Pablo II. El vehículo de frente también se detiene.

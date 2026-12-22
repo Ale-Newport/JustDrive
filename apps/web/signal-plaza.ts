@@ -2,8 +2,6 @@ import {
   at,
   plan,
   central,
-  feloEast,
-  feloWest,
   escaleritasEast,
   escaleritasWest,
   signalMarks,
@@ -33,7 +31,6 @@ export function signalPlaza(b: Batch, props: Batch, net: Network, s: Site) {
   }
   for (const m of signalMarks(s))
     tile(m.lo, m.hi, m.left, m.right, 0.046, 0xf2f0de);
-  if (s === feloWest) promenade(b, net);
   if (s !== central) return;
   // Follow the surveyed outside edge. Subdivide on the slope, including
   // the level break at the gate. The inner edge meets the city sidewalk.
@@ -231,26 +228,6 @@ export function rampWalk(
         f(z, 3.39 * side, 0.026),
         0xb9764e,
       );
-    }
-  }
-}
-function promenade(b: Batch, net: Network) {
-  const A = at(0, -5.18, feloWest),
-    B = at(0, -5.18, feloEast);
-  const p = (u: number, k: number, h: number): V => {
-    const x = A.x + (B.x - A.x) * k + u * Math.cos(A.yaw),
-      z = A.z + (B.z - A.z) * k + u * Math.sin(A.yaw);
-    return [x, net.height(x, z) + h, z];
-  };
-  for (let j = 0; j < 14; j++) {
-    const a = j / 14,
-      c = (j + 1) / 14;
-    for (const [left, right, h, col] of [
-      [-1.6, 1.56, 0.022, 0xd4cab4],
-      [-1.78, -1.6, 0.035, 0x806c57],
-      [1.56, 1.74, 0.035, 0x806c57],
-    ]) {
-      b.quad(p(left, a, h), p(left, c, h), p(right, c, h), p(right, a, h), col);
     }
   }
 }

@@ -6,7 +6,7 @@ import { cars } from "../core/vehicle.ts";
 import assert from "node:assert/strict";
 // Release a queue at each surveyed stop. Give the first car at least nine metres from the graph node.
 const foot = { length: 0.6, width: 0.65 };
-for (const edge of [20018, -20019, 56556, 211668, 60105, 202515]) {
+for (const edge of [20018, -20019, 56556, 211668, 60105, 202515, 19694]) {
   const s = signalPlan(net.controls.get(net.to(edge))[1]);
   const launch = Math.min(net.len(edge) - 1.5, 31);
   const n = Math.floor((launch - 9) / 8) + 1;

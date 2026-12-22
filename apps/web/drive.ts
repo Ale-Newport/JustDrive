@@ -1,10 +1,11 @@
+import { avenuePavement } from "../../core/avenue.ts";
 import {
   SignalLesson,
   signalOffset,
   lightPosition,
 } from "../../core/light-lesson.ts";
 import { signalSite, signalPlan, central } from "../../core/lights.ts";
-import { centralCurb } from "../../core/parking.ts";
+import { centralCurb, avenueCurb } from "../../core/parking.ts";
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
 import { fondosCurb } from "../../core/parking.ts";
@@ -430,6 +431,9 @@ export async function drive(
       ? view.world.riders.map((r) => ({ ...r }))
       : undefined,
     arenaWalker: view.world.arenaWalker,
+    avenueWalkers: view.world.avenueWalkers.length
+      ? view.world.avenueWalkers
+      : undefined,
     actors: traffic.participants.map((a) => {
       if (a.bus !== undefined) return { ...a };
       const { x, z, yaw, edge, v, braking, indicator } = a;
@@ -678,7 +682,7 @@ export async function drive(
     const paved =
       width(r) / 2 +
       lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
-    const flare = localPavement(r[0], c);
+    const flare = localPavement(r[0], c) || avenuePavement(r[0], c);
     const shared = r[0] === sharedWay;
     const lateral = shared
       ? distance(c, net.point(edge, closest.t, true))
@@ -902,7 +906,7 @@ export async function drive(
             ? schoolCurb(c)
             : way === arenaWay
               ? arenaCurb(c)
-              : undefined;
+              : avenueCurb(c, way);
     const curb = kerbHit
       ? resolveContact(c, kerbHit, c)
       : bay && Math.abs(edge) === Math.abs(bay.edge)
@@ -948,6 +952,7 @@ export async function drive(
     }
     view.world.riders = traffic.cycles.riders;
     view.world.arenaWalker = traffic.cycles.person;
+    view.world.avenueWalkers = traffic.avenue.walkers;
     for (const rider of view.world.riders) {
       if (distance(rider, c) > 5) continue;
       const hit = vehicleContact(c, rider, riderSize);
@@ -1123,6 +1128,7 @@ export async function drive(
       actors = current.actors;
       view.world.riders = current.riders ?? [];
       view.world.arenaWalker = current.arenaWalker;
+      view.world.avenueWalkers = current.avenueWalkers ?? [];
       view.world.parkWalker = current.walker;
       if (current.controls) {
         ({ edge, turn, lights, high, fog, wiper, belt } = current.controls);

@@ -1,26 +1,34 @@
-import data from "./signals.json";
+import {
+  at,
+  frame,
+  sites,
+  central,
+  feloEast,
+  feloWest,
+  escaleritasEast,
+  escaleritasWest,
+  type Site,
+} from "./light-frame.ts";
+export * from "./light-frame.ts";
 import type { Network, Point } from "./network.ts";
-
-export const { sites, plan } = data;
-export const [central, feloWest, feloEast, escaleritasWest, escaleritasEast] =
-  sites;
-export type Site = (typeof sites)[number];
-const byNode = new Map(sites.map((s) => [s.node, s]));
-const byWay = new Map(sites.map((s) => [s.way, s]));
+import { crossSection, avenues, avenuePlan } from "./avenue.ts";
+const [[u0, q0], [u1, q1]] = avenuePlan.ramp;
+// The signal node and both approach bearings come from OSM. Paint is
+// obscured by the canopy here, so all transverse extents are estimates.
+export const slipSignal: Site = {
+  ...at(u1, q1, escaleritasEast),
+  yaw: escaleritasEast.yaw + Math.atan2(q1 - q0, u1 - u0),
+  way: 32004980,
+  node: 4301852127,
+  rows: [-1.6, 1.6],
+  stop: -2.98,
+  dots: [-1.49, -0.49, 0.51, 1.51, 2.51, 3.51],
+};
+const crossings = [...sites, slipSignal];
+const byNode = new Map(crossings.map((s) => [s.node, s]));
+const byWay = new Map(crossings.map((s) => [s.way, s]));
 export function signalPlan(node?: number) {
   return node ? byNode.get(node) : undefined;
-}
-export function frame(p: Point, s = central) {
-  const c = Math.cos(s.yaw),
-    d = Math.sin(s.yaw),
-    x = p.x - s.x,
-    z = p.z - s.z;
-  return { u: c * x + d * z, q: c * z - d * x };
-}
-export function at(u: number, q: number, s = central) {
-  const c = Math.cos(s.yaw),
-    d = Math.sin(s.yaw);
-  return { x: s.x + c * u - d * q, z: s.z + d * u + c * q, yaw: s.yaw };
 }
 export function signalSite(net: Network) {
   const n = net.nearest(at(-58, 0), 4, true);
@@ -32,14 +40,32 @@ export function setback(s: Site | undefined, i: number) {
 }
 type Mark = { lo: number; hi: number; left: number; right: number };
 const markings = new Map<Site, Mark[]>();
-for (const s of sites) {
+for (const s of crossings) {
   const lines: Mark[] = [];
   function rect(lo: number, hi: number, left: number, right: number) {
     lines.push({ lo, hi, left, right });
   }
+  if (s === slipSignal) {
+    for (const q of s.dots) rect(s.rows[0], s.rows[1], q - 0.245, q + 0.245);
+    rect(s.stop - 0.186, s.stop + 0.186, -1.89, 3.83);
+    markings.set(s, lines);
+    continue;
+  }
+  const track = avenues.find((a) => a.site === s);
+  const section = track && crossSection(track, s.stop);
+  const dots = s.dots.slice();
+  if (track && section) {
+    for (let q = -3.5; q > section.left + 0.28; q--) dots.push(q);
+    for (let q = 3.5; q < section.right - 0.27; q++) dots.push(q);
+  }
   for (const u of s.rows)
-    for (const q of s.dots) rect(u - 0.25, u + 0.25, q - 0.25, q + 0.25);
-  rect(s.stop - 0.2, s.stop + 0.2, s.opposite ? 0 : -3.12, 3.12);
+    for (const q of dots) rect(u - 0.25, u + 0.25, q - 0.25, q + 0.25);
+  rect(
+    s.stop - 0.2,
+    s.stop + 0.2,
+    s.opposite ? 0 : section && track ? section.line - 2 * track.gap : -3.12,
+    section?.right ?? 3.12,
+  );
   if (s.opposite) {
     rect(s.opposite - 0.2, s.opposite + 0.2, -3.12, 0);
     rect(-28, s.stop, -0.073, 0.073);
@@ -71,7 +97,7 @@ export function marked(s: Site, p: Point) {
 // Training cycles. No municipal timing or demand data are supplied by OSM.
 export function lightTime(s: Site, time: number) {
   const cycle = s === central ? 46 : 58,
-    green = s === central ? 21 : 31;
+    green = s === central ? 21 : s === feloWest || s === feloEast ? 33 : 31;
   const t = ((time % cycle) + cycle) % cycle;
   return {
     t,
@@ -95,12 +121,26 @@ for (const [west, east] of [
   [escaleritasWest, escaleritasEast],
 ]) {
   const margin = west === east ? 6.1 : 4.15;
-  const a = at(centre(west), margin, west),
-    b = at(centre(east), west === east ? -margin : margin, east);
+  const outside = (s: Site) => {
+    const a = avenues.find((a) => a.site === s);
+    return a
+      ? crossSection(a, centre(s)).right + 0.68
+      : s === escaleritasEast
+        ? 5.04
+        : margin;
+  };
+  const a = at(centre(west), outside(west), west),
+    b = at(centre(east), west === east ? -margin : outside(east), east);
   const duration = Math.hypot(a.x - b.x, a.z - b.z) / 1.26;
   paths.set(west, { a, b, duration, owner: true });
   if (east !== west) paths.set(east, { a, b, duration, owner: false });
 }
+paths.set(slipSignal, {
+  a: at(0, 4.76, slipSignal),
+  b: at(0, -2.61, slipSignal),
+  duration: 7.37 / 1.26,
+  owner: true,
+});
 export function progress(s: Site, time: number) {
   const { t } = lightTime(s, time),
     { duration } = paths.get(s)!;

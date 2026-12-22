@@ -1,14 +1,27 @@
+import {
+  avenuesScene,
+  avenueFacade,
+  avenueShader,
+  avenueLights,
+} from "./avenue.ts";
+import {
+  avenueEdge,
+  crossingAt,
+  crossSection,
+  splitInfill,
+} from "../../core/avenue.ts";
 import { eastResidence } from "./central-house.ts";
 import { signalHead } from "./lights.ts";
 import { signalPlaza, rampWalk } from "./signal-plaza.ts";
 import {
   signalPlan,
+  slipSignal,
   central,
   setback,
   nearbySignal,
   frame as signalFrame,
 } from "../../core/lights.ts";
-import { centralParking } from "../../core/parking.ts";
+import { centralParking, avenueParking } from "../../core/parking.ts";
 import { fondosStreet, fondosFacade } from "./fondos.ts";
 import { section as fondosSection } from "../../core/fondos.ts";
 import { fondosParking } from "../../core/parking.ts";
@@ -268,6 +281,7 @@ export class Batch {
        float noise=hash2(floor(uv*16.+.5));
        diffuseColor.rgb=mix(vec3(.166,.174,.177),vec3(.588,.606,.606),light)*(.86+.12*grain+.13*noise)*(.83+.17*edge);
      }
+     ${avenueShader}
      vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
      vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
      if(sports.x>0. && sports.x<580. && sports.y> -12. && sports.y<150.){
@@ -333,7 +347,7 @@ export class Batch {
        vec2 v=gcPosition.xz-vec2(45929.7,10801.7);
        vec2 walk=vec2(dot(v,vec2(.99313,.117)),dot(v,vec2(.117,-.99313)));
        bool onAlbahaca=walk.y> -6. && walk.y<144. && abs(walk.x)<12.;
-       vec2 paving=(onFondos?avenue:onHoya ? street : onAlbahaca? walk : (sports.x>0. && sports.x<561. && abs(sports.y)<21.)?sports:gcPosition.xz)*2.5;
+       vec2 paving=(inFelo?felo:onFondos?avenue:onHoya ? street : onAlbahaca? walk : (sports.x>0. && sports.x<561. && abs(sports.y)<21.)?sports:gcPosition.xz)*2.5;
        vec2 grid=abs(fract(paving)-.5);
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
@@ -381,6 +395,7 @@ export class Batch {
         "#include <opaque_fragment>",
         `
         ${glazed ? windowLight : ""}
+        ${avenueLights}
         if(onFondos){
           // Simulated staggered lamp pools. Use the same spacing and
           // position as the luminaires. Fade out in strong daylight.
@@ -509,6 +524,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       c: number,
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, wall);
+    if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
     if (fondosFacade(b, a, d, w, top, ground, f, near)) continue;
     if (niches) {
       panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
@@ -724,6 +740,7 @@ export class World {
   people: Pedestrian[] = [];
   parkWalker?: Walker;
   arenaWalker?: Walker;
+  avenueWalkers: Walker[] = [];
   riders: Rider[] = [];
   cyclists: Cyclist[] = [];
   bay?: Bay;
@@ -762,6 +779,7 @@ export class World {
       ...(this.bay?.parked ?? []),
       ...fondosParking(net),
       ...centralParking(net),
+      ...avenueParking(net),
       ...lotOccupancy(net),
       ...kerbParking(net),
       ...schoolParking(net),
@@ -1069,6 +1087,16 @@ export class World {
             for (let k = 2; k < poly.length; k++)
               b.tri(poly[0], poly[k - 1], poly[k], color);
       }
+    avenuesScene(
+      b,
+      props,
+      net,
+      group,
+      inside,
+      originX + 80,
+      originZ + 80,
+      this.wet ? 0x343b40 : asphalt,
+    );
     for (const i of nearby) {
       const { a, yaw } = net.segment(i),
         r = net.way(i),
@@ -1147,7 +1175,8 @@ export class World {
         for (const d of raised)
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
-      for (const d of [0, l]) {
+      const avenue = avenueEdge(r[0], a);
+      for (const d of avenue ? [] : [0, l]) {
         const [x, y, z] = f(d, 0);
         if (inside(x, z) && !inJunction(r[0], { x, z })) {
           const start = b.xyz.length;
@@ -1155,7 +1184,7 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
       }
-      for (let d = 0; d < l; d += 3) {
+      for (let d = 0; !avenue && d < l; d += 3) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
@@ -1232,6 +1261,7 @@ export class World {
             panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
         }
         for (const sign of [-1, 1]) {
+          if (splitInfill(r[0], midPoint, sign)) continue;
           if (r[0] === arenaWay && a.z <= 11725.6 && a.z > 11190) continue;
           const extra = lateralSpace(r, l, a.z);
           const q = sign * (w / 2 + extra);
@@ -1537,6 +1567,7 @@ export class World {
           if (
             this.crossings.get(control[0]) === signed &&
             !site &&
+            !crossingAt(control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
@@ -1565,12 +1596,26 @@ export class World {
             ? d -
               sg * (setback(site, signed) - (site === central ? 2.54 : 1.12))
             : signD;
+          const lane =
+            avenue && site ? crossSection(avenue, mounting - d) : undefined;
+          const slip = site === slipSignal;
           const arm = signalHead(
             group,
-            f(mounting, post),
+            f(
+              mounting,
+              lane
+                ? lane.right + 0.48
+                : slip
+                  ? 4.65
+                  : control[1] === 1868115706
+                    ? 4.82
+                    : post,
+            ),
             yaw + (signed < 0 ? Math.PI : 0),
             crossing,
-            crossing && r[4] ? f(mounting, -post) : undefined,
+            crossing && r[4]
+              ? f(mounting, lane ? lane.left - 0.48 : slip ? -2.96 : -post)
+              : undefined,
           );
           this.signals.set(signed, arm);
           if (!site)
@@ -1697,6 +1742,8 @@ export class World {
   // substeps are processed between consecutive frames.
   pedestrians(t: number, p: Point) {
     const active: (Pose | Walker)[] = [];
+    for (const person of this.avenueWalkers)
+      if (distance(person, p) < 111) active.push(person);
     if (this.arenaWalker && distance(this.arenaWalker, p) < 118)
       active.push(this.arenaWalker);
     if (this.parkWalker && distance(this.parkWalker, p) < 110)

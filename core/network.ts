@@ -1,3 +1,5 @@
+import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
+import { frame as lightFrame } from "./light-frame.ts";
 import { nearbySignal, marked as signalPaint } from "./lights.ts";
 import {
   fondosWay,
@@ -289,8 +291,10 @@ export class Network {
     const arena = way?.[0] === arenaWay && Math.abs(p.z - 11393.5) < 10;
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
+    const felo = way && avenue(way[0]);
     const lights = way && nearbySignal(way[0], p);
     const patches: Patch[] | undefined =
+      felo ||
       lights ||
       fondos ||
       arena ||
@@ -305,6 +309,7 @@ export class Network {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
+          (felo && avenueMark(felo, point)) ||
           (lights && signalPaint(lights, point)) ||
           (fondos && fondosPaint(point)) ||
           (arena && arenaPaint(point)) ||
@@ -411,6 +416,15 @@ export class Network {
   point(i: number, t = 0.5, lane = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    const track = lane && i > 0 && avenueEdge(r[0], a);
+    if (track)
+      return avenuePose(
+        track,
+        lightFrame(
+          { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t },
+          track.site,
+        ).u,
+      );
     if (lane && i > 0 && fondosSection(r[0], a.z)) {
       const point = rightLane({
         x: a.x + (b.x - a.x) * t,

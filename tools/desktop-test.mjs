@@ -53,6 +53,7 @@ try {
     await page.locator('[data-key="quality"]').selectOption("2");
     await page.keyboard.press("Escape");
   }
+  const avenue = process.argv.includes("--avenue");
   const signals = process.argv.includes("--signals");
   const change = process.argv.includes("--change");
   const arena = process.argv.includes("--arena");
@@ -78,6 +79,15 @@ try {
         .locator('[data-go="' + action + '"]:visible')
         .first()
         .click();
+  } else if (avenue) {
+    await page.click("#place");
+    await page.locator('[data-go="venue:11"]').click();
+    assert.match(
+      await page.locator("#street").innerText(),
+      /Pintor Felo Monzón/,
+    );
+    await page.locator('[data-go="traffic"]:visible').first().click();
+    await page.locator('[data-go="trafficSet:3"]').click();
   } else if (process.argv.includes("--bus")) {
     await page.click("#place");
     await page.locator('[data-go="venue:7"]').click();
@@ -85,6 +95,11 @@ try {
   }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
+  if (avenue)
+    assert.match(
+      await page.locator("#streetNow").innerText(),
+      /Pintor Felo Monzón/,
+    );
   if (signals) {
     await page.keyboard.down("s");
     assert.match(
@@ -122,7 +137,7 @@ try {
     const speed = Number(await page.locator("#speed").innerText());
     console.log("km/h", speed);
     assert.ok(speed > 5);
-    if (process.argv.includes("--bus")) {
+    if (avenue || process.argv.includes("--bus")) {
       await page.keyboard.down("s");
       await page.waitForFunction(
         () => Number(document.querySelector("#speed").innerText) === 0,
@@ -166,15 +181,17 @@ try {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (signals
-            ? "signals-"
-            : change
-              ? "change-"
-              : arena
-                ? "arena-"
-                : reverse
-                  ? "reverse-"
-                  : "") +
+          (avenue
+            ? "avenue-"
+            : signals
+              ? "signals-"
+              : change
+                ? "change-"
+                : arena
+                  ? "arena-"
+                  : reverse
+                    ? "reverse-"
+                    : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

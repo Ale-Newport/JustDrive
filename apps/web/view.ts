@@ -639,7 +639,9 @@ export class View {
         0.021 +
         Math.sin(model.rotation.x) * u +
         Math.sin(model.rotation.z) * v;
-      return clamp(road + (car.tyres[j].profile ?? 0) - plane, -0.115, 0.115);
+      const t = car.tyres[j];
+      const lift = (t.hub ?? t.roadRise ?? 0) - (t.roadRise ?? 0);
+      return clamp(road + (t.profile ?? 0) + lift - plane, -0.115, 0.115);
     });
     animateCar(
       model,

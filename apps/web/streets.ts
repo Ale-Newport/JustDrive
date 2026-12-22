@@ -1,3 +1,10 @@
+import {
+  avenue,
+  avenuePlan,
+  avenuePavement,
+  avenues,
+  crossSection,
+} from "../../core/avenue.ts";
 import { frame as centralFrame, plan as sitePlan } from "../../core/lights.ts";
 import { frame as fondosFrame, cx as fx, cz as fz } from "../../core/fondos.ts";
 import { coordinates as matiasFrame } from "../../core/matias.ts";
@@ -76,6 +83,7 @@ export function intrudes(net: Network, x: number, z: number) {
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
+  if (avenue(r[0]) && avenuePavement(r[0], { x, z })) return true;
   if (r[0] === sharedWay)
     return (
       distance({ x, z }, net.point(n.edge, n.t, true)) < width(r) / 2 + 0.15
@@ -194,6 +202,13 @@ export function streets(
     colors: T.Color[] = [];
   const m = new T.Object3D();
   for (const [kind, id, ...coords] of features) {
+    if (
+      (kind === "bus_stop" &&
+        avenuePlan.routes.some((a) => a.stops[0].id === id)) ||
+      (kind === "square" && avenuePlan.islands.slice(0, 2).includes(id)) ||
+      avenuePlan.walks.includes(id)
+    )
+      continue;
     if (customProps.has(id) && (kind === "bus_stop" || kind === "pitch"))
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
@@ -291,9 +306,35 @@ export function streets(
       const local = fondosFrame({ x, z });
       const fondos = local.u > -54 && local.u < 325 && Math.abs(local.q) < 8.7;
       if (fondos && quality > 0) treeWell(b, net, x, z, false, fx, fz);
+      const felo = avenues.find((a) => {
+        if (Math.abs(x - a.site.x) > 86 || Math.abs(z - a.site.z) > 247)
+          return false;
+        const { u, q } = centralFrame({ x, z }, a.site);
+        const section = crossSection(a, u);
+        return (
+          section.reach > 0 &&
+          q > section.median &&
+          q < section.line + a.front + 0.6
+        );
+      });
+      const median = felo && centralFrame({ x, z }, felo.site).q < 0;
+      if (felo && !median && quality > 0) {
+        const { u, q } = centralFrame({ x, z }, felo.site);
+        const lane = crossSection(felo, u);
+        if (q > lane.right + 0.57 && lane.clear > 1)
+          treeWell(
+            b,
+            net,
+            x,
+            z,
+            false,
+            Math.cos(felo.site.yaw),
+            Math.sin(felo.site.yaw),
+          );
+      }
       const lakeside = station > -362 && station < -15 && k < -12 && k > -80;
       const park = hoya && k < 0;
-      const mature = park || lakeside;
+      const mature = park || lakeside || !!median;
       if (
         hoya &&
         Math.abs(k) > 5.78 &&
@@ -303,18 +344,22 @@ export function streets(
         quality > 0
       )
         treeWell(b, net, x, z, park);
-      const radius = fondos
-        ? 2.16 + rand() * 1.08
-        : lakeside
-          ? 3.36 + rand() * 2.38
-          : park
-            ? 4.12 + rand() * 1.13
-            : hoya
-              ? 3.29 + rand() * 0.86
-              : 1.55 + rand() * 2.2;
+      const radius = felo
+        ? median
+          ? 2.77 + rand() * 1.04
+          : 2.13 + rand() * 0.84
+        : fondos
+          ? 2.16 + rand() * 1.08
+          : lakeside
+            ? 3.36 + rand() * 2.38
+            : park
+              ? 4.12 + rand() * 1.13
+              : hoya
+                ? 3.29 + rand() * 0.86
+                : 1.55 + rand() * 2.2;
       const h =
         radius * 0.83 +
-        (hoya || lakeside || fondos ? 4.05 : 2.6) +
+        (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
         rand() * 1.5;
       const base: V = [x, y - 0.65, z],
         fork: V = [x + 0.14, y + h * 0.47, z - 0.1];
@@ -322,6 +367,7 @@ export function streets(
         ? 0.24 + rand() * 0.07
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       if (
+        felo ||
         fondos ||
         (hoya && station > -113 && station < 208) ||
         patios.lugo.trees.some((row) => row[0] === id)
@@ -341,9 +387,15 @@ export function streets(
           j % 2 ? 0x685945 : 0x594637,
         );
       }
-      const full = quality === 2 && (hoya || lakeside || fondos);
+      const full = quality === 2 && (felo || hoya || lakeside || fondos);
       const count =
-        quality === 0 ? 5 : full ? 24 : hoya || lakeside || fondos ? 16 : 9;
+        quality === 0
+          ? 5
+          : full
+            ? 24
+            : felo || hoya || lakeside || fondos
+              ? 16
+              : 9;
       const tint = new T.Color()
         .setHSL(
           (hoya ? 0.214 : 0.19) + rand() * 0.08,
@@ -351,7 +403,7 @@ export function streets(
           0.46 + rand() * 0.19,
           T.SRGBColorSpace,
         )
-        .multiplyScalar(hoya ? 1.32 : 1.69);
+        .multiplyScalar(felo ? 1.26 : hoya ? 1.32 : 1.69);
       for (let j = 0; j < count; j++) {
         const a = j * 2.399 + (id % 7),
           spread = radius * (j < 3 ? 0.2 : 0.41 + rand() * 0.39);
@@ -361,7 +413,7 @@ export function streets(
           z + Math.sin(a) * spread,
         ];
         if (j >= 3 && j < (hoya ? 10 : 7)) {
-          if (hoya || lakeside || fondos) {
+          if (felo || hoya || lakeside || fondos) {
             const mid: V = [
               (top[0] + fork[0]) / 2,
               y + h * 0.68,

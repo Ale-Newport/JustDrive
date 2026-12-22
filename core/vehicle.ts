@@ -310,6 +310,8 @@ export function vehicle(index: number, p: Pose) {
       brakePower: 0,
       profile: 0,
       roadRise: 0,
+      hub: 0,
+      hubSpeed: 0,
       sprung: 0,
       springSpeed: 0,
       vertical: 0,
@@ -343,7 +345,11 @@ export function restoreVehicle(saved: Vehicle): Vehicle {
   return {
     ...fresh,
     ...saved,
-    tyres: fresh.tyres.map((tyre, j) => ({ ...tyre, ...saved.tyres?.[j] })),
+    tyres: fresh.tyres.map((tyre, j) => ({
+      ...tyre,
+      ...saved.tyres?.[j],
+      hub: saved.tyres?.[j]?.hub ?? saved.tyres?.[j]?.roadRise ?? 0,
+    })),
   };
 }
 export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
@@ -459,6 +465,72 @@ export function modulate(
     tyre.valve = tyre.brakeLimit < request ? 2 : 0;
   } else tyre.brakeLimit = request;
   return tyre.brakeLimit;
+}
+// Two vertical degrees of freedom per corner about static equilibrium.
+// Only local relief above the terrain excites the hub. Load transfer is a
+// separate quasi-static term and must not accelerate the body a second time.
+function suspension(
+  t: Vehicle["tyres"][number],
+  rise: number,
+  mass: number,
+  preload: number,
+  front: boolean,
+) {
+  if (
+    !rise &&
+    !t.roadRise &&
+    !t.hub &&
+    !t.sprung &&
+    !t.hubSpeed &&
+    !t.springSpeed
+  ) {
+    t.vertical = 0;
+    t.thump *= 1 - 14 * step;
+    return Math.max(0, preload);
+  }
+  const wheel = clamp(17 + mass * 0.065, 28, 62);
+  const body = mass - wheel;
+  const stiffness = mass * 580;
+  const rate = front ? 9.5 : 10.1;
+  const slope = (rise - t.roadRise) / step;
+  const h = step / 4;
+  let impulse = 0;
+  t.thump *= 1 - 14 * step;
+  for (let n = 0; n < 4; n++) {
+    const road = t.roadRise + slope * n * h;
+    const travel = t.hub - t.sprung;
+    const relative = t.hubSpeed - t.springSpeed;
+    const end = Math.sign(travel) * Math.max(0, Math.abs(travel) - 0.084);
+    const spring =
+      body *
+      (rate * rate * travel +
+        (relative > 0 ? 5.4 : 8.2) * relative +
+        1050 * end);
+    // No tension across the contact patch. A wheel may go airborne.
+    const tyre = Math.max(
+      -preload,
+      stiffness * (road - t.hub) + mass * 0.74 * (slope - t.hubSpeed),
+    );
+    impulse += tyre * h;
+    t.vertical = spring / body;
+    t.hubSpeed += (h * (tyre - spring)) / wheel;
+    t.springSpeed += h * t.vertical;
+    t.hub += h * t.hubSpeed;
+    t.sprung += h * t.springSpeed;
+    t.thump = Math.max(t.thump, Math.min(1.2, Math.abs(relative) * 0.75));
+  }
+  t.roadRise = rise;
+  if (
+    !rise &&
+    Math.abs(t.hub) +
+      Math.abs(t.hubSpeed) +
+      Math.abs(t.sprung) +
+      Math.abs(t.springSpeed) <
+      1e-8
+  ) {
+    t.hub = t.hubSpeed = t.sprung = t.springSpeed = t.vertical = 0;
+  }
+  return Math.max(0, preload + impulse / step);
 }
 export function advance(
   c: Vehicle,
@@ -654,27 +726,11 @@ export function advance(
       m * normal * loadShare * (0.5 - sign * lateralShift) +
       (steering ? -sign : sign) * diagonal;
     const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
-    // Base excitation of the sprung quarter mass (m, s). Only the residual
-    // above the terrain belongs here. A stationary spawn starts in equilibrium.
     const patch = patches?.[j],
       rise = patch?.rise ?? 0;
-    if (!tyre.load && !c.dist && !speed) tyre.sprung = tyre.roadRise = rise;
-    const relative =
-      clamp((rise - tyre.roadRise) / dt, -1.5, 1.5) - tyre.springSpeed;
-    tyre.roadRise = rise;
-    const frequency = steering ? 9.5 : 10.1;
-    const vertical =
-      frequency * frequency * (rise - tyre.sprung) +
-      (relative > 0 ? 5.4 : 8.2) * relative;
-    // Unilateral contact, with limited rebound and a soft compression stop.
-    tyre.vertical = clamp(vertical, -0.92 * g, 1.35 * g);
-    tyre.springSpeed += dt * tyre.vertical;
-    tyre.sprung += dt * tyre.springSpeed;
-    tyre.thump = Math.max(
-      tyre.thump * (1 - 14 * dt),
-      Math.abs(relative) * 0.75,
-    );
-    const load = Math.max(0, transferred + (nominal * tyre.vertical) / g);
+    if (!tyre.load && !c.dist && !speed)
+      tyre.hub = tyre.sprung = tyre.roadRise = rise;
+    const load = suspension(tyre, rise, nominal / g, transferred, steering);
     tyre.load = load;
     const surface = surfaces[patches?.[j].material ?? "asphalt"];
     const mu = (tyre.grip = friction(j));
