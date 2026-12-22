@@ -1,3 +1,4 @@
+import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
 import { surfaces } from "./surface.ts";
@@ -332,6 +333,9 @@ export function vehicle(index: number, p: Pose) {
     rpm: s.ev ? 0 : 850,
     gear: s.auto ? 1 : 0,
     gearFrom: 0,
+    selected: false,
+    converterWatts: 0,
+    converterJoules: 0,
     park: false,
     on: true,
     dist: 0,
@@ -370,10 +374,12 @@ export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
   )
     return false;
   c.park = false;
-  if (c.gear !== n) {
-    c.gearFrom = c.gear;
+  const firstDrive = s.auto && !s.ev && !c.selected && n === 1 && c.gear === 1;
+  if (c.gear !== n || firstDrive) {
+    c.gearFrom = firstDrive ? 0 : c.gear;
     c.changeTime = 0.15;
   }
+  c.selected = n !== 0;
   c.gear = n;
   return true;
 }
@@ -684,7 +690,9 @@ export function advance(
     (c.gear === -1 ? (s.ev ? -1 : -3.35) : s.ratios[c.gear]) * s.final;
   const coupled = carrierSpeed(c) * ratio * 9.5493;
   const engagement = clamp(1 - c.changeTime / 0.25, 0, 1);
-  let drive = 0;
+  let drive = 0,
+    pumpLoss = 0;
+  c.converterWatts = 0;
   if (c.energy <= 0) c.on = false;
   if (!auto && !c.on) dryClutch(c.clutch, 0, 0, s.torque, speed, dt);
   if (s.ev) {
@@ -703,7 +711,12 @@ export function advance(
     const throttle = Math.max(
       u.gas * (auto ? 0.48 + 0.52 * engagement : 1),
       auto
-        ? clamp((910 - rpm) / 515, 0, 0.7)
+        ? clamp(
+            (910 - rpm) / 515 +
+              (s.auto && c.selected ? 0.1 * clamp((846 - rpm) / 65, 0, 1) : 0),
+            0,
+            0.7,
+          )
         : clamp(
             (910 - rpm) / 515 + 0.26 * clamp((840 - rpm) / 210, 0, 1),
             0,
@@ -716,13 +729,6 @@ export function advance(
     );
     const engine =
       torque * throttle * limit - s.torque * (0.075 + rpm * 0.000019);
-    // At idle the converter in R transmits a small, speed-dependent torque.
-    // Brake or park can hold it. Selecting a direction explicitly keeps the
-    // initial automatic spawn in D stationary. EVs retain one-pedal control.
-    const creep =
-      auto && c.gear === -1
-        ? clamp(1 + c.v / 1.22, 0, 1) * clamp(1 - u.gas * 5, 0, 1) * engagement
-        : 0;
     const grip = auto
       ? clamp((speed + u.gas * 2.7) / 2.75, 0, 1)
       : clutchPressure(u.clutch);
@@ -744,9 +750,33 @@ export function advance(
             capacity,
           )
         : 0;
-    const clutch = creep
-      ? Math.max(creep * s.torque * 0.155, coupledTorque)
-      : coupledTorque;
+    // Select D or R explicitly for idle creep. Preserve the stationary
+    // initial D and the independent EV and dry-clutch paths.
+    let clutch = coupledTorque,
+      output = clutch;
+    if (
+      s.auto &&
+      c.selected &&
+      Math.abs(c.gear) === 1 &&
+      rpm < 1450 &&
+      u.gas < 0.2 &&
+      coupled < rpm
+    ) {
+      const fluid = idleConverter(rpm, coupled, s.torque);
+      const blend =
+        (1 - 5 * u.gas) *
+        clamp((1450 - rpm) / 480, 0, 1) *
+        clamp((rpm - coupled) / 120, 0, 1);
+      const fraction = blend * engagement;
+      clutch = coupledTorque * (1 - blend) + fluid.pump * fraction;
+      output = coupledTorque * (1 - blend) + fluid.output * fraction;
+      c.converterWatts = fluid.watts * fraction;
+      pumpLoss = Math.min(
+        c.converterWatts,
+        (fluid.pump * fraction * rpm * Math.PI) / 30,
+      );
+      c.converterJoules += c.converterWatts * dt;
+    }
     c.rpm = clamp(
       rpm +
         ((engine - clutch) * 9.5493 * dt) /
@@ -758,7 +788,7 @@ export function advance(
       c.on = false;
       c.rpm = 0;
     }
-    drive = (clutch * ratio * 0.91) / s.wheel;
+    drive = (output * ratio * 0.91) / s.wheel;
   }
   // Body coordinates are forward / right. Positive yaw turns clockwise.
   const lf = s.base * (1 - staticFront),
@@ -810,7 +840,7 @@ export function advance(
       Math.abs(c.side) < 0.06 &&
       (brakeDemand + (u.hand ? 4 : 0) + 0.13 >=
         Math.abs(drive / m - gravity - rampGravity) ||
-        (auto && c.dist === 0 && u.gas === 0 && ratio > 0)));
+        (auto && !c.selected && c.dist === 0 && u.gas === 0 && ratio > 0)));
   // Zero contact force also occurs during lift-off. Seed the static
   // position only once, while every corner is still uninitialised.
   const initialRest =
@@ -1092,6 +1122,9 @@ export function advance(
     s.ev && c.on && ratio
       ? Math.min(recovery, Math.max(0, -fx * c.v)) * 0.62
       : 0;
+  // Only wheel work is counted above. A stalled turbine still loads
+  // the engine. With a back-driven turbine some loss comes from the road.
+  work += pumpLoss;
   // Lumped thermal estimate, degrees Celsius.
   const targetTemp = c.on ? (s.ev ? 29 + work / 7400 : 87 + work / 9600) : 20;
   c.temp +=

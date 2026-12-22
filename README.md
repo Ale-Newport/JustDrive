@@ -4,7 +4,7 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
-**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla, la línea 35 en Hoya del Enamorado, la cabina con cámara de marcha atrás, el paso del Arena, Fondos del Segura, los semáforos de Hoya, Pintor Felo Monzón y Escaleritas, el ABS por rueda, la transferencia lateral de carga, la línea 26, la suspensión con masas separadas, la glorieta de La Feria, el cabeceo al frenar, el cruce de Alférez Provisional, la conducción nocturna, los dos centros comerciales de Siete Palmas, la rotonda Doctor Manuel Paradas Fariñós, las rachas de viento y el paso del día a la noche. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla, la línea 35 en Hoya del Enamorado, la cabina con cámara de marcha atrás, el paso del Arena, Fondos del Segura, los semáforos de Hoya, Pintor Felo Monzón y Escaleritas, el ABS por rueda, la transferencia lateral de carga, la línea 26, la suspensión con masas separadas, la glorieta de La Feria, el cabeceo al frenar, el cruce de Alférez Provisional, la conducción nocturna, los dos centros comerciales de Siete Palmas, la rotonda Doctor Manuel Paradas Fariñós, las rachas de viento, el paso del día a la noche y la estación de Hoya de la Gallina. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 ![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/ortofoto.jpg)
 
@@ -17,6 +17,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 Para llegar a los centros comerciales por Hoya de la Gallina, elige [Rotonda Doctor Manuel Paradas Fariñós](docs/uso.md#glorieta-de-siete-palmas) en el selector de salida. Abre el reloj, pulsa **Atardecer** y elige **60×** para ver el cambio de luz mientras conduces. El tráfico y el coche siguen a velocidad normal.
 
 ![Los dos centros comerciales desde la glorieta de Siete Palmas en JustDrive](docs/media/farinos.jpg)
+
+En la web, entra en **Academia → 17. Marcha atrás** para [aparcar en batería en Siete Palmas](docs/uso.md#marcha-atrás-en-batería). Con **C** puedes seguir la maniobra en los espejos y en la pantalla de la cabina. En **Punto de partida** también puedes salir junto a [la estación de Hoya de la Gallina](docs/palmas.md#estación-y-aparcamiento-de-hoya-de-la-gallina).
+
+![Marcha atrás en Siete Palmas con el plano de las plazas y la vista de la cámara trasera](docs/media/bateria-cabina.jpg)
 
 En la web, abre **Academia → 5. Embrague** para [salir sin acelerar en Hoya del Enamorado](docs/uso.md#salida-al-ralentí-en-hoya). Pulsa **C** para entrar en cabina. Mantén **2** para mirar la palanca, engrana primera y vuelve a mirar la calle. El ejercicio muestra cuándo empieza a transmitir par el disco y mide el avance con el pedal suelto.
 
@@ -66,7 +70,7 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay catorce demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+En **Academia** hay quince demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

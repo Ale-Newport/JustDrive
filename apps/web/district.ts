@@ -1,3 +1,4 @@
+import { padMarks, apron, pad } from "../../core/forecourt.ts";
 import { farinos, farinosMarks } from "../../core/farinos.ts";
 import { alferez, alferezMarks } from "../../core/alferez.ts";
 import { feria, feriaMarks } from "../../core/feria.ts";
@@ -86,7 +87,15 @@ export function district(net: Network) {
       ctx.fillStyle = "#647d46";
       ctx.fill();
       ctx.strokeStyle = "#fcf5dd";
-      for (const { a, b, width } of farinosMarks) {
+      ctx.beginPath();
+      for (const [i, [u, v]] of apron.entries()) {
+        const p = pad(u, v);
+        if (!i) ctx.moveTo(p.x, p.z);
+        else ctx.lineTo(p.x, p.z);
+      }
+      ctx.fillStyle = "#717276";
+      ctx.fill();
+      for (const { a, b, width } of [...farinosMarks, ...padMarks]) {
         ctx.beginPath();
         ctx.lineWidth = width;
         ctx.moveTo(a[0], a[1]);

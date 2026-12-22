@@ -1,4 +1,8 @@
 import {
+  reverseSite,
+  success as reverseSuccess,
+} from "../../core/reverse-bay.ts";
+import {
   clutchSite,
   success as clutchSuccess,
 } from "../../core/clutch-lesson.ts";
@@ -382,6 +386,18 @@ const lessons = [
 async function setLesson(i: number, local = false) {
   const origin = net.point(map.start.edge, map.start.t);
   const bay = i === 15 && !local ? hoyaBay(net) : undefined;
+  if (i === 16 && !local && reverseSite(net)) {
+    show(
+      "Marcha atrás en batería",
+      "<p>Siete Palmas · Aparcamiento junto a la estación de la avenida Hoya de la Gallina.</p><p>El compacto automático empieza alineado con la tercera plaza. Comprueba los espejos y el entorno. Pisa el freno, selecciona R y pulsa y suelta el freno de mano. Con las teclas iniciales usa S, R y Espacio. La cámara de cabina se activa con C.</p>" +
+        "<p>Retrocede sin acelerar. Modula el freno en la bajada y mantente por debajo de 10 km/h. El plano indica la distancia entre el parachoques y la línea de fondo. Detente dentro de la plaza sin tocar las líneas y selecciona P o mantén el freno de mano un segundo.</p>" +
+        "<p>Ejercicio simulado en calma y sin tráfico. Las plazas y la pendiente son aproximaciones.</p>" +
+        btn("bayPractice", "Preparar marcha atrás") +
+        btn("bayDemo", "Ver demostración en 3D", "secondary") +
+        btn("bayLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
   if (i === 4 && !local && clutchSite(net)) {
     show(
       "Salida al ralentí",
@@ -780,7 +796,9 @@ async function menu(key: string) {
                     ? item(
                         "venue:" + j,
                         v.name,
-                        "Siete Palmas · " + nameOf(net.way(site.edge)),
+                        nameOf(net.way(site.edge)).startsWith("Siete Palmas")
+                          ? nameOf(net.way(site.edge))
+                          : "Siete Palmas · " + nameOf(net.way(site.edge)),
                       )
                     : "";
                 })
@@ -984,6 +1002,26 @@ async function menu(key: string) {
       choosingGoal = false;
       s.lesson = 7;
       s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
+    case "bayLocal":
+      return setLesson(16, true);
+    case "bayPractice":
+    case "bayDemo": {
+      const site = reverseSite(net);
+      if (!site) return setLesson(16, true);
+      dlg.close();
+      if (k === "bayDemo") {
+        await start(-1, k);
+        return setLesson(16);
+      }
+      choosingGoal = false;
+      s.lesson = 16;
+      s.mode = 2;
+      s.car = 0;
+      s.assist = false;
+      s.wind = 0;
       select(site.edge, site.t);
       break;
     }
@@ -1525,6 +1563,25 @@ function summary(r: Report) {
             : " · Hora fija")
         : "") +
       (winds[r.config.wind]?.speed ? " · " + winds[r.config.wind].title : "") +
+      (r.reverseBay
+        ? "</p><p>Siete Palmas · " +
+          (r.reverseBay.done
+            ? reverseSuccess
+            : esc(r.reverseBay.error || "Objetivo pendiente")) +
+          "</p><p>Retroceso " +
+          num(r.reverseBay.reverse) +
+          " m · Máxima " +
+          num(r.reverseBay.maxSpeed) +
+          " km/h · Ángulo " +
+          num((Math.abs(r.reverseBay.yaw) * 180) / Math.PI) +
+          "°</p><p>Margen lateral " +
+          Math.round(r.reverseBay.side * 100) +
+          " cm · Frontal " +
+          Math.round(r.reverseBay.front * 100) +
+          " cm · Fondo " +
+          Math.round(r.reverseBay.rear * 100) +
+          " cm"
+        : "") +
       (r.bite
         ? "</p><p>Hoya del Enamorado · " +
           (r.bite.done
@@ -1819,6 +1876,8 @@ async function start(event = -1, type = "") {
   if (type === "parkDemo" && !bay) return;
   const cross = type === "crossDemo" ? crossingSite(net) : undefined;
   if (type === "crossDemo" && !cross) return;
+  const back = type === "bayDemo" ? reverseSite(net) : undefined;
+  if (type === "bayDemo" && !back) return;
   const bite = type === "clutchDemo" ? clutchSite(net) : undefined;
   if (type === "clutchDemo" && !bite) return;
   const steering = type === "windDemo" ? windSite(net) : undefined;
@@ -1849,6 +1908,7 @@ async function start(event = -1, type = "") {
   const transit = type === "busDemo" ? busSite(net) : undefined;
   if (type === "busDemo" && !transit) return;
   const demo =
+    !!back ||
     !!bite ||
     !!steering ||
     !!arena ||
@@ -1878,36 +1938,39 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: bite
-                ? 4
-                : steering
-                  ? 5
-                  : signals
-                    ? night
-                      ? 22
-                      : 11
-                    : shift
-                      ? 14
-                      : arena
-                        ? 23
-                        : transit
-                          ? 9
-                          : braking
-                            ? 7
-                            : ring
-                              ? type === "junctionDemo"
-                                ? 10
-                                : type === "yieldDemo"
-                                  ? 12
-                                  : 13
-                              : cross
-                                ? 9
-                                : bay
-                                  ? 15
-                                  : 17,
+              lesson: back
+                ? 16
+                : bite
+                  ? 4
+                  : steering
+                    ? 5
+                    : signals
+                      ? night
+                        ? 22
+                        : 11
+                      : shift
+                        ? 14
+                        : arena
+                          ? 23
+                          : transit
+                            ? 9
+                            : braking
+                              ? 7
+                              : ring
+                                ? type === "junctionDemo"
+                                  ? 10
+                                  : type === "yieldDemo"
+                                    ? 12
+                                    : 13
+                                : cross
+                                  ? 9
+                                  : bay
+                                    ? 15
+                                    : 17,
               car: bay
                 ? s.car
-                : steering ||
+                : back ||
+                    steering ||
                     arena ||
                     transit ||
                     braking ||
@@ -1929,7 +1992,8 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      bite ??
+      back ??
+        bite ??
         steering ??
         arena ??
         (transit ? { edge: transit.edge, t: transit.t } : undefined) ??

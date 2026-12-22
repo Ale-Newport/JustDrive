@@ -1,5 +1,47 @@
 # Validación de JustDrive
 
+## Estación y marcha atrás en Siete Palmas
+
+El 22 de diciembre de 2026 pasaron 181 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por el módulo del coche de 594,72 kB, 150,33 kB con gzip. Los [42 recorridos desde Hoya del Enamorado](recorridos.md) terminaron sin recolocaciones. Las distancias redondeadas se mantuvieron en 621,86 km en seco y 621,85 km en mojado. Los recorridos se solapan.
+
+### Geometría y conducción
+
+* Al regenerar las [plazas de Hoya de la Gallina](palmas.md#estación-y-aparcamiento-de-hoya-de-la-gallina) se obtuvieron 39, 40, 43, 43, 43, 43 y 40 muestras a menos de 15 cm del ajuste de cada divisoria en máxima actualidad y 34, 28, 43, 39, 28, 34 y 31 en 2021. La transversal aportó 126 y 117 muestras aceptadas respectivamente.
+* En las [pruebas de posición](../tests/forecourt.test.ts) se muestrearon los 29 segmentos en 31 posiciones con cada una de las 12 configuraciones. Las 10.788 posiciones quedaron libres de contacto con las isletas, postes, coches estacionados y bordillo del recinto. El muestreo no prueba que cada giro pueda trazarse con todos los vehículos. Se probaron contactos directos, detección trasera, pintura bajo las ruedas y el reconocimiento de las cinco huellas.
+* En Chrome se renderizaron 17 vistas a las 15 h y las mismas 17 con lluvia a las 22 h. Las posiciones de observación y los coches aparcados pasaron la comprobación de bloqueo por edificios. En Electron local, con calidad alta, lluvia, tráfico alto y el coche detenido junto a la estación, la vista exterior dio 100,3 FPS y la cabina 111,8 FPS a 1.920 × 1.080. El percentil 95 del intervalo entre cuadros fue de 16,8 y 16,4 ms. Son dos muestras de seis segundos en M2 Max.
+* En [la práctica](../core/reverse-bay.ts), el compacto arranca con el morro orientado hacia la avenida y retrocede entre los dos coches. Se mide la envolvente girada del vehículo respecto del borde interior de la pintura. La demostración acciona el cambio y los frenos sin modificar la posición del vehículo. Se repitió también con la secuencia de teclas simulada a 120 Hz, sin modular la velocidad durante la bajada y con 200 ms de reacción al aviso de frenada.
+
+| Prueba de núcleo | Retroceso | Velocidad punta | Margen lateral mínimo al terminar | Margen al fondo |
+|---|---:|---:|---:|---:|
+| Demostración en seco | 5,63 m | 4,35 km/h | 34,8 cm | 42,7 cm |
+| Demostración en mojado | 5,64 m | 4,35 km/h | 34,8 cm | 41,6 cm |
+| Teclas en seco | 5,70 m | 8,06 km/h | 34,4 cm | 35,8 cm |
+| Teclas en mojado | 5,79 m | 8,06 km/h | 34,4 cm | 27,1 cm |
+
+En [Chrome con teclado](../tools/bay.mjs), se completaron la demostración y la práctica, se comprobó la selección de P y se recuperó el informe tras recargar. Al repetir y acelerar se interrumpió el intento. La [grabación real en Electron](../tools/film.mjs) produjo un vídeo local H.264 de 1.600 × 900, 368 fotogramas a 30 FPS y 12,27 s, decodificado por completo con FFmpeg.
+
+### Automáticos al ralentí
+
+El [modelo simplificado](../core/converter.ts) emplea las relaciones de velocidad y par y el factor de capacidad descritos por [MathWorks](https://se.mathworks.com/help/sdl/ref/torqueconverter.html). El par de la bomba es proporcional al cuadrado de las rpm. La relación de par parte de 1,9 y decae hacia uno. Se calcula la potencia disipada por diferencia entre la entrada y la salida, incluso si el coche está frenado. El consumo incluye la parte de esas pérdidas que corresponde al motor. La intervención se reduce al acelerar y al acercarse a la sincronización. Fuera de la maniobra se conserva la transmisión simplificada. Las curvas y los parámetros son propios y no se han calibrado en banco.
+
+* Tras seleccionar D o R se aplicó un 60 % de pedal durante dos segundos y se soltó durante cinco segundos en llano. Ninguna de las cinco configuraciones térmicas automáticas se desplazó con el freno aplicado. Al concluir avanzaban entre 0,90 y 1,18 m/s en D o retrocedían entre 0,95 y 1,25 m/s en R. En el compacto la disipación estimada pasó de 1.586 W en parado a 133 W en D o 202 W en R. Los dos eléctricos permanecieron inmóviles.
+* En la primera integración se agotaba el tiempo en el turismo pequeño y el compacto quedaba demasiado cerca del bordillo de Hoya. Se ajustaron la curva de par al ralentí y el momento de invertir el giro del volante en la demostración. Las [24 maniobras de Hoya](../tests/reverse.test.ts) terminaron sin contacto. La más lenta duró 15,27 s. El margen al bordillo quedó entre 9,4 y 26,5 cm. En [Chrome](../tools/parking.mjs) el compacto completó el estacionamiento en línea con teclado, retrocedió 7,1 m y se detuvo a 20 cm del bordillo. Los botones táctiles de esa maniobra pasaron las pruebas en ambas orientaciones.
+
+Con el servidor de desarrollo en el puerto 5173 y Chrome instalado, desde la raíz del proyecto se pueden repetir estas comprobaciones.
+
+```sh
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node tools/municipalities.mjs
+node tools/structures.mjs http://127.0.0.1:5173/ --forecourt --hour=15
+node tools/structures.mjs http://127.0.0.1:5173/ --forecourt --hour=22 --rain
+node --import tsx tools/bay.mjs http://127.0.0.1:5173/
+node tools/parking.mjs http://127.0.0.1:5173/
+node tools/parking-touch.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --station --high --rain
+```
+
 ## Embrague, horizonte y refugios
 
 El 22 de diciembre de 2026 pasaron 173 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño del módulo de coche, 594,72 kB y 150,33 kB con gzip. Los [42 recorridos municipales](recorridos.md) en el compacto automático terminaron sin recolocaciones. Se mantuvieron las distancias redondeadas de la revisión anterior.

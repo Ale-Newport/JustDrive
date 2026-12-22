@@ -66,9 +66,11 @@ async function test() {
   }
   const alferez = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
+  const station = process.argv.includes("--station");
   const farinos = process.argv.includes("--farinos");
   const mall = process.argv.includes("--mall");
-  const avenue = farinos || mall || process.argv.includes("--avenue");
+  const avenue =
+    station || farinos || mall || process.argv.includes("--avenue");
   const night = process.argv.includes("--night");
   const signals = night || process.argv.includes("--signals");
   const change = process.argv.includes("--change");
@@ -112,11 +114,13 @@ async function test() {
     await page.click("#place");
     await page
       .locator(
-        farinos
-          ? '[data-go="venue:18"]'
-          : mall
-            ? '[data-go="venue:15"]'
-            : '[data-go="venue:11"]',
+        station
+          ? '[data-go="venue:20"]'
+          : farinos
+            ? '[data-go="venue:18"]'
+            : mall
+              ? '[data-go="venue:15"]'
+              : '[data-go="venue:11"]',
       )
       .click();
     if (mall)
@@ -127,7 +131,11 @@ async function test() {
           .click();
     assert.match(
       await page.locator("#street").innerText(),
-      farinos ? /Hoya de la Gallina/ : /Pintor Felo Monzón/,
+      station
+        ? /Siete Palmas/
+        : farinos
+          ? /Hoya de la Gallina/
+          : /Pintor Felo Monzón/,
     );
     await page.locator('[data-go="traffic"]:visible').first().click();
     await page.locator('[data-go="trafficSet:3"]').click();
@@ -254,7 +262,11 @@ async function test() {
   if (avenue)
     assert.match(
       await page.locator("#streetNow").innerText(),
-      farinos ? /Hoya de la Gallina/ : /Pintor Felo Monzón/,
+      station
+        ? /Siete Palmas/
+        : farinos
+          ? /Hoya de la Gallina/
+          : /Pintor Felo Monzón/,
     );
   if (signals) {
     if (night) await page.keyboard.press("l");
@@ -277,6 +289,8 @@ async function test() {
       await page.locator("#streetNow").innerText(),
       /Matías Vega Guerra/,
     );
+  } else if (station) {
+    await page.keyboard.down("s");
   } else if (reverse) {
     await page.keyboard.down("s");
     await page.waitForTimeout(700);
@@ -360,27 +374,29 @@ async function test() {
       await page.screenshot({
         path:
           ".cache/test-" +
-          (farinos
-            ? "farinos-"
-            : mall
-              ? "mall-"
-              : alferez
-                ? "alferez-"
-                : feria
-                  ? "feria-"
-                  : avenue
-                    ? "avenue-"
-                    : signals
-                      ? night
-                        ? "night-"
-                        : "signals-"
-                      : change
-                        ? "change-"
-                        : arena
-                          ? "arena-"
-                          : reverse
-                            ? "reverse-"
-                            : "") +
+          (station
+            ? "station-"
+            : farinos
+              ? "farinos-"
+              : mall
+                ? "mall-"
+                : alferez
+                  ? "alferez-"
+                  : feria
+                    ? "feria-"
+                    : avenue
+                      ? "avenue-"
+                      : signals
+                        ? night
+                          ? "night-"
+                          : "signals-"
+                        : change
+                          ? "change-"
+                          : arena
+                            ? "arena-"
+                            : reverse
+                              ? "reverse-"
+                              : "") +
           (rain ? "rain-" : "dry-") +
           name +
           ".jpg",

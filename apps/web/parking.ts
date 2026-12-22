@@ -1,3 +1,5 @@
+import { slot, forecourt, padCars } from "../../core/forecourt.ts";
+import { bayGaps, type BayAttempt } from "../../core/reverse-bay.ts";
 import { bodyCenter, trafficModel } from "../../core/contact.ts";
 import { type Pose } from "../../core/network.ts";
 import {
@@ -55,8 +57,7 @@ export function parkingPlan(
   a: ParkingAttempt,
 ) {
   const scale = 19.5,
-    green = "#60ebba",
-    yellow = "#ffd45c";
+    green = "#60ebba";
   ctx.save();
   ctx.setTransform(scale, 0, 0, scale, 208, 186);
   ctx.fillStyle = "#182435";
@@ -75,13 +76,37 @@ export function parkingPlan(
   ctx.setLineDash([0.38, 0.24]);
   ctx.strokeRect(-bay.width / 2, -bay.length / 2, bay.width, bay.length);
   ctx.setLineDash([]);
+  drawPlan(ctx, c, bay.center, bay.parked, actors, a);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#efeff3";
+  ctx.font = "600 22px system-ui";
+  ctx.fillText(a.done ? "Completo" : "En línea", 14, 32);
+  ctx.font = "500 20px system-ui";
+  ctx.fillStyle = a.curb <= 0 ? "#ff8166" : "#ced9e4";
+  ctx.fillText("Bordillo", 14, 298);
+  ctx.fillText(Math.round(100 * a.curb) + " cm", 14, 326);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(((Math.abs(a.yaw) * 180) / Math.PI).toFixed(1) + "°", 14, 60);
+  ctx.restore();
+}
+
+function drawPlan(
+  ctx: CanvasRenderingContext2D,
+  c: Vehicle,
+  center: Pose,
+  parked: Bay["parked"],
+  actors: Pose[],
+  a: Pick<ParkingAttempt, "inside" | "done" | "touching">,
+) {
+  const green = "#60ebba",
+    yellow = "#ffd45c";
   const paint = (pose: Pose, index: number, color: string) => {
-    const { along, right } = local(pose, bay.center);
+    const { along, right } = local(pose, center);
     if (Math.abs(along) > 12 || Math.abs(right) > 12) return;
     const { width: w, length: l } = cars[index];
     ctx.save();
     ctx.translate(right, -along);
-    ctx.rotate(pose.yaw - bay.center.yaw);
+    ctx.rotate(pose.yaw - center.yaw);
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.roundRect(-w / 2, -l / 2, w, l, 0.31);
@@ -103,7 +128,7 @@ export function parkingPlan(
       ctx.fillRect(j * w * 0.31 - 0.16, l / 2 - 0.16, 0.32, 0.12);
     ctx.restore();
   };
-  bay.parked.forEach((p) => paint(p, p.index, "#a9b5c3"));
+  parked.forEach((p) => paint(p, p.index, "#a9b5c3"));
   actors.forEach((p, i) => paint(p, trafficModel(i), "#fc9572"));
   const body = bodyCenter(c, cars[c.index]),
     spec = cars[c.index];
@@ -118,22 +143,52 @@ export function parkingPlan(
           0,
           (side * spec.width) / 2,
         );
-        const { along, right } = local(corner, bay.center);
+        const { along, right } = local(corner, center);
         ctx.lineTo(right, -along);
       }
       ctx.stroke();
     }
   }
   paint(body, c.index, a.touching ? "#ff8166" : a.inside ? green : yellow);
+}
+
+export function bayPlan(
+  ctx: CanvasRenderingContext2D,
+  c: Vehicle,
+  a: BayAttempt,
+) {
+  // Keep the plan live after an attempt is recorded. The report retains
+  // the measured margins at the instant of success or interruption.
+  if (a.done || a.error) a = { ...a, ...bayGaps(c) };
+  const w = forecourt.pitch,
+    h = forecourt.depth;
+  ctx.save();
+  ctx.setTransform(24, 0, 0, 24, 180, 230);
+  ctx.fillStyle = "#182435";
+  ctx.fillRect(-8, -10, 16, 16);
+  ctx.fillStyle = "#394b60";
+  ctx.fillRect(-8, -9.35, 16, 6.85);
+  ctx.fillStyle = a.inside ? "#60ebba66" : "#60ebba26";
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.fillStyle = "#b5c3d6";
+  for (let j = -2; j <= 3; j++)
+    ctx.fillRect((j - 0.5) * w - 0.0575, -h / 2, 0.115, h * 2);
+  ctx.fillRect(-2.5 * w, h / 2 - 0.0575, w * 6, 0.115);
+  ctx.strokeStyle = a.error ? "#fa6861" : "#60ebba";
+  ctx.lineWidth = 0.11;
+  ctx.strokeRect(-w / 2, -h / 2, w, h);
+  drawPlan(ctx, c, slot, padCars, [], { ...a, touching: !!a.error });
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = "#efeff3";
-  ctx.font = "600 22px system-ui";
-  ctx.fillText(a.done ? "Completo" : "En línea", 14, 32);
-  ctx.font = "500 20px system-ui";
-  ctx.fillStyle = a.curb <= 0 ? "#ff8166" : "#ced9e4";
-  ctx.fillText("Bordillo", 14, 298);
-  ctx.fillText(Math.round(100 * a.curb) + " cm", 14, 326);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(((Math.abs(a.yaw) * 180) / Math.PI).toFixed(1) + "°", 14, 60);
+  ctx.fillStyle = "#f1f5ff";
+  ctx.font = "600 21px system-ui";
+  ctx.fillText(a.done ? "Completo" : "En batería", 14, 33);
+  ctx.fillText(
+    ((Math.abs(a.yaw) * 180) / Math.PI).toFixed(1).replace(".", ",") + "°",
+    14,
+    62,
+  );
+  ctx.textAlign = "right";
+  ctx.fillText("Al fondo", 346, 33);
+  ctx.fillText(Math.round(a.rear * 100) + " cm", 346, 62);
   ctx.restore();
 }

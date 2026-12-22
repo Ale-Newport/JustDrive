@@ -10,6 +10,7 @@ const temp = mkdtempSync(resolve(".cache/film-"));
 const feria = process.argv.includes("--feria");
 const night = process.argv.includes("--night");
 const wind = process.argv.includes("--wind");
+const bay = process.argv.includes("--bay");
 const clutch = process.argv.includes("--clutch");
 const signals = night || process.argv.includes("--signals");
 const change = process.argv.includes("--change");
@@ -64,6 +65,7 @@ try {
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
   if (
+    bay ||
     clutch ||
     wind ||
     feria ||
@@ -78,49 +80,53 @@ try {
     ring
   ) {
     await click("academy");
-    for (const [lesson, action, goal] of clutch
-      ? [[4, "clutchDemo", "Salida al ralentí completada"]]
-      : wind
-        ? [[5, "windDemo", "Dirección con viento completada"]]
-        : feria
-          ? [[12, "yieldDemo", "Cesión completada"]]
-          : signals
-            ? night
-              ? [[22, "nightDemo", "Conducción nocturna completada"]]
-              : [[11, "signalDemo", "Semáforo completado"]]
-            : change
-              ? [[14, "changeDemo", "Cambio de carril completado"]]
-              : rain
-                ? [[23, "rainDemo", "Paso del Arena completado"]]
-                : reverse
-                  ? [[15, "parkDemo", "Estacionamiento completado"]]
-                  : transit
-                    ? [[9, "busDemo", "Incorporación facilitada"]]
-                    : braking
-                      ? [[7, "brakingDemo", "Frenada completada"]]
-                      : ring
-                        ? [[13, "ringDemo", "Segunda salida completada"]]
-                        : crossing
-                          ? [[9, "crossDemo", "Paso completado"]]
-                          : [
-                              [15, "parkDemo", "Estacionamiento completado"],
-                              [17, "hillDemo", "10 m completados"],
-                            ]) {
+    for (const [lesson, action, goal] of bay
+      ? [[16, "bayDemo", "Marcha atrás completada"]]
+      : clutch
+        ? [[4, "clutchDemo", "Salida al ralentí completada"]]
+        : wind
+          ? [[5, "windDemo", "Dirección con viento completada"]]
+          : feria
+            ? [[12, "yieldDemo", "Cesión completada"]]
+            : signals
+              ? night
+                ? [[22, "nightDemo", "Conducción nocturna completada"]]
+                : [[11, "signalDemo", "Semáforo completado"]]
+              : change
+                ? [[14, "changeDemo", "Cambio de carril completado"]]
+                : rain
+                  ? [[23, "rainDemo", "Paso del Arena completado"]]
+                  : reverse
+                    ? [[15, "parkDemo", "Estacionamiento completado"]]
+                    : transit
+                      ? [[9, "busDemo", "Incorporación facilitada"]]
+                      : braking
+                        ? [[7, "brakingDemo", "Frenada completada"]]
+                        : ring
+                          ? [[13, "ringDemo", "Segunda salida completada"]]
+                          : crossing
+                            ? [[9, "crossDemo", "Paso completado"]]
+                            : [
+                                [15, "parkDemo", "Estacionamiento completado"],
+                                [17, "hillDemo", "10 m completados"],
+                              ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
       await page.waitForSelector("#streetNow:not(:empty)");
       assert.match(
         await page.locator("#streetNow").innerText(),
-        change
-          ? /Fondos del Segura/
-          : rain
-            ? /Matías Vega Guerra/
-            : transit
-              ? /Albahaca/
-              : braking
-                ? /Manuel de Falla/
-                : /Hoya del Enamorado/,
+        bay
+          ? /Siete Palmas/
+          : change
+            ? /Fondos del Segura/
+            : rain
+              ? /Matías Vega Guerra/
+              : transit
+                ? /Albahaca/
+                : braking
+                  ? /Manuel de Falla/
+                  : /Hoya del Enamorado/,
       );
       const initial = frames.length;
       recording = true;
@@ -137,6 +143,15 @@ try {
           .filter({ hasText: "Cede el paso" })
           .waitFor();
         await wait(2100);
+        await page.keyboard.press("c");
+      }
+      if (bay) {
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Retrocede sin acelerar" })
+          .waitFor();
+        await page.keyboard.press("c");
+        await wait(4100);
         await page.keyboard.press("c");
       }
       if (clutch) {
@@ -336,6 +351,7 @@ const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (bay && "release/Marcha-atras-Siete-Palmas.mp4") ||
     (clutch && "release/Embrague-Hoya.mp4") ||
     (wind && "release/Viento-Hoya.mp4") ||
     (feria && "release/La-Feria.mp4") ||

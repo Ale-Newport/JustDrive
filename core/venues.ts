@@ -147,6 +147,20 @@ export const venues = [
     road: { x: 45318.1, z: 12090.56 },
     reverse: true,
   },
+  {
+    name: "Estación de servicio · Hoya de la Gallina",
+    way: 824199613,
+    x: 45139.5,
+    z: 12035.2,
+    road: { x: 45168.94, z: 12043.38 },
+  },
+  {
+    name: "Aparcamiento exterior · Siete Palmas",
+    way: 824199614,
+    x: 45191.5,
+    z: 12046.9,
+    road: { x: 45193.75, z: 12041.56 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

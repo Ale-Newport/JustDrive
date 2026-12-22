@@ -1,3 +1,9 @@
+import {
+  reverseSite,
+  reversePose,
+  ReverseBayLesson,
+} from "../../core/reverse-bay.ts";
+import { fixtures, nearPad, padPavement, slot } from "../../core/forecourt.ts";
 import { clutchSite, ClutchLesson } from "../../core/clutch-lesson.ts";
 import { digitalClutch } from "../../core/clutch.ts";
 import { timeLabel } from "../../core/daylight.ts";
@@ -17,6 +23,7 @@ import { signalSite, signalPlan, central } from "../../core/lights.ts";
 import {
   centralCurb,
   avenueCurb,
+  padCurb,
   farinosCurb,
   feriaCurb,
   alferezCurb,
@@ -105,7 +112,7 @@ import {
   practiceParking,
 } from "../../core/parking.ts";
 import { demonstrateHill } from "../../core/academy.ts";
-import { parkingPlan, parkingPrompt } from "./parking.ts";
+import { bayPlan, parkingPlan, parkingPrompt } from "./parking.ts";
 
 function navigation(net: Network, route: number[], index: number, t: number) {
   let remaining = net.len(route[index]) * (1 - t);
@@ -158,6 +165,7 @@ export async function drive(
   if (s.wind) await net.loadShelter();
   const sim = $("sim"),
     demo =
+      type === "bayDemo" ||
       type === "clutchDemo" ||
       type === "windDemo" ||
       type === "rainDemo" ||
@@ -194,9 +202,22 @@ export async function drive(
         : "Finalizar y ver informe") +
     "</button></div></section>";
   const engine = new Engine(s.sound, s.car);
+  const prepared =
+    !incident && s.mode === 2 && s.lesson === 16 && s.car === 0
+      ? reverseSite(net)
+      : undefined;
+  const back =
+    prepared &&
+    start.edge === prepared.edge &&
+    Math.abs(start.t - prepared.t) < 0.001
+      ? new ReverseBayLesson()
+      : undefined;
   let c = incident
     ? restoreVehicle(incident.frames[0].car)
-    : vehicle(s.car, net.point(start.edge, start.t, true));
+    : vehicle(
+        s.car,
+        back ? reversePose() : net.point(start.edge, start.t, true),
+      );
   const initialDistance = c.dist;
   const spec = cars[c.index],
     view = new View(net, s, c);
@@ -232,7 +253,7 @@ export async function drive(
           spec.length,
         ),
     );
-    if (candidate === undefined) {
+    if (back || candidate === undefined) {
       view.destroy();
       engine.close();
       throw new Error(
@@ -286,7 +307,7 @@ export async function drive(
       : undefined;
   const traffic = new Traffic(
     net,
-    transit || rain || steering || bite ? 0 : s.density,
+    back || transit || rain || steering || bite ? 0 : s.density,
     s.seed,
   );
   if (rain) traffic.cycles.lesson = rain;
@@ -369,6 +390,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (back) report.reverseBay = back.attempt;
   if (bite) report.bite = bite.attempt;
   if (steering) report.steering = steering.attempt;
   if (rain) report.rain = rain.attempt;
@@ -380,7 +402,7 @@ export async function drive(
   else if (ring instanceof YieldLesson) report.yield = ring.attempt;
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
-  let hold = !!signals?.attempt.night && !demo,
+  let hold = (!!back || !!signals?.attempt.night) && !demo,
     furthest = 0;
   const bay = view.world.bay;
   const cross = traffic.crossing,
@@ -589,13 +611,19 @@ export async function drive(
         " % · Frenos estimados (DI / DD / TI / TD) " +
         c.tyres.map((t) => Math.round(t.brakeTemp ?? 20)).join(" / ") +
         " °C" +
-        (!spec.auto && !s.assist
-          ? " · Embrague estimado " +
-            Math.round(c.clutch.lining) +
-            " °C · " +
-            (c.clutch.joules / 1000).toFixed(1) +
-            " kJ"
-          : "");
+        (spec.auto && !spec.ev
+          ? " · Convertidor al ralentí · " +
+            Math.round(c.converterWatts) +
+            " W · " +
+            (c.converterJoules / 1000).toFixed(1) +
+            " kJ estimados"
+          : !spec.auto && !s.assist
+            ? " · Embrague estimado " +
+              Math.round(c.clutch.lining) +
+              " °C · " +
+              (c.clutch.joules / 1000).toFixed(1) +
+              " kJ"
+            : "");
       window.speechSynthesis?.cancel();
     } else engine.ctx?.resume();
   }
@@ -728,7 +756,9 @@ export async function drive(
   });
   function minimap() {
     const showPlan = !!(bay && report.parking && distance(c, bay.center) < 10);
-    ctx.canvas.classList.toggle("parking", showPlan);
+    const nearBay = back && distance(c, slot) < 9;
+    ctx.canvas.classList.toggle("parking", !!nearBay || showPlan);
+    if (nearBay) return bayPlan(ctx, c, back.attempt);
     if (showPlan)
       return parkingPlan(ctx, bay!, c, traffic.agents, report.parking!);
     const scale = 1.36;
@@ -791,6 +821,7 @@ export async function drive(
       lateralSpace(r, net.len(edge), net.node(net.from(Math.abs(edge))).z);
     const flare =
       localPavement(r[0], c) ||
+      padPavement(c) ||
       farinosPavement(c) ||
       feriaPavement(r[0], c) ||
       alferezPavement(r[0], c) ||
@@ -987,7 +1018,8 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "clutchDemo" && bite) bite.drive(c, u, t);
+    if (type === "bayDemo" && back) back.drive(c, u, t);
+    else if (type === "clutchDemo" && bite) bite.drive(c, u, t);
     else if (type === "windDemo" && steering) steering.drive(c, u, t);
     else if (type === "rainDemo" && rain) {
       lights = t > 0.52;
@@ -1036,6 +1068,7 @@ export async function drive(
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough, wind);
     const way = net.way(edge)[0];
     const kerbHit =
+      padCurb(c) ??
       farinosCurb(c) ??
       feriaCurb(c) ??
       alferezCurb(c) ??
@@ -1069,6 +1102,15 @@ export async function drive(
           if (!colliding && speed > 0.15)
             log("off", "Contacto con árbol simulado");
         }
+    if (nearPad(c))
+      for (const prop of fixtures) {
+        const hit = vehicleContact(c, prop, prop);
+        if (!hit) continue;
+        contact = true;
+        const speed = resolveContact(c, hit, prop);
+        if (!colliding && speed > 0.15)
+          log("off", "Contacto con elemento fijo de la estación");
+      }
     for (const parked of view.world.parked) {
       const hit = vehicleContact(c, parked, cars[parked.index]);
       if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
@@ -1128,6 +1170,7 @@ export async function drive(
         view.world.blocked(bodyCenter(c, spec), spec.width, spec.length)
       ) {
         Object.assign(c, safe, { v: 0, spin: 0, side: 0 });
+        contact = true;
         log("off", "Límite de edificio cartografiado");
       } else safe = { x: c.x, z: c.z, yaw: c.yaw };
     }
@@ -1140,6 +1183,10 @@ export async function drive(
             ? demonstrationStep
             : parkingPrompt(parking, c, hold);
       }
+    }
+    if (back) {
+      back.check(c, u, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = back.prompt(c, u);
     }
     if (bite) {
       bite.check(c, u, contact || curb !== undefined);
@@ -1188,30 +1235,33 @@ export async function drive(
     if (
       demo &&
       (t >
-        (bite
-          ? 13
-          : steering
-            ? 26
-            : signals
-              ? 36
-              : shift
-                ? 29
-                : rain
-                  ? 33
-                  : transit
-                    ? 38
-                    : braking
-                      ? 18
-                      : ring instanceof JunctionLesson
-                        ? 37
-                        : ring
-                          ? 31
-                          : hill
-                            ? 11
-                            : report.crossing
-                              ? 27
-                              : 16) ||
-        (!bite &&
+        (back
+          ? 14
+          : bite
+            ? 13
+            : steering
+              ? 26
+              : signals
+                ? 36
+                : shift
+                  ? 29
+                  : rain
+                    ? 33
+                    : transit
+                      ? 38
+                      : braking
+                        ? 18
+                        : ring instanceof JunctionLesson
+                          ? 37
+                          : ring
+                            ? 31
+                            : hill
+                              ? 11
+                              : report.crossing
+                                ? 27
+                                : 16) ||
+        (!back &&
+          !bite &&
           !steering &&
           !signals &&
           !shift &&
@@ -1485,9 +1535,12 @@ export async function drive(
         Math.round(u.gas * 100) +
         "% · Freno " +
         Math.round(u.brake * 100) +
-        "% · Embrague " +
-        Math.round(u.clutch * 100) +
-        "% · Giro " +
+        (spec.auto
+          ? u.hand
+            ? "% · F. mano"
+            : "%"
+          : "% · Embrague " + Math.round(u.clutch * 100) + "%") +
+        " · Giro " +
         (u.steer > 0 ? "→ " : u.steer < 0 ? "← " : "") +
         Math.round(Math.abs(u.steer) * 100) +
         "%";

@@ -1,3 +1,10 @@
+import {
+  forecourt,
+  forecourtBuilding,
+  omitService,
+  padCars,
+} from "../../core/forecourt.ts";
+import { buildForecourt, padMaterial, padLight } from "./forecourt.ts";
 import { canopyShade } from "./streets.ts";
 import {
   farinos,
@@ -329,6 +336,7 @@ export class Batch {
      ${avenueShader}
      ${feriaShader}
      ${farinosMaterial}
+     ${padMaterial}
      ${alferezShader}
      vec2 plaza=gcPosition.xz-vec2(44966.4,11725.5);
      vec2 sports=vec2(dot(plaza,vec2(.15358,-.98814)),dot(plaza,vec2(.98814,.15358)));
@@ -446,6 +454,7 @@ export class Batch {
         ${avenueLights}
         ${feriaLights}
         ${farinosLights}
+        ${padLight}
         ${alferezLights}
         #if NUM_HEMI_LIGHTS > 0
          if(distance(vColor.rgb,vec3(1.,.863,.638))<.006){
@@ -843,6 +852,7 @@ export class World {
       ...centralParking(net),
       ...avenueParking(net),
       ...lotOccupancy(net),
+      ...padCars,
       ...kerbParking(net),
       ...schoolParking(net),
       ...schoolLot(),
@@ -1140,7 +1150,10 @@ export class World {
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
           if (mallIndex(pts) >= 0 || venueId(pts) || isWest(pts)) continue;
+          const station = forecourtBuilding(pts);
+          if (station === 0 || station === 3) continue;
           footprints.push(footprint(pts));
+          if (station >= 0) continue;
           if (!gardenBuilding(pts))
             building(houses, pts, net, this.quality > 0);
         }
@@ -1218,6 +1231,13 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality > 0,
       );
+    if (inside(forecourt.x, forecourt.z)) {
+      const shop = new Batch();
+      buildForecourt(b, props, group, net, this.wet, this.quality > 0, shop);
+      const mesh = shop.mesh(undefined, undefined, true, !!this.skyline);
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
     if (inside(farinos.x, farinos.z))
       buildFarinos(
         b,
@@ -1336,6 +1356,7 @@ export class World {
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
+          !omitService(r[0], { x, z }) &&
           !farinosClip(r[0], { x, z }) &&
           !feriaClip(r[0], { x, z }) &&
           !alferezClip(r[0], { x, z }) &&
@@ -1353,7 +1374,11 @@ export class World {
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
         const midPoint = { x: a.x + cos * mid, z: a.z + sin * mid };
-        if (farinosClip(r[0], midPoint) || shoppingRoad(r[0], midPoint))
+        if (
+          omitService(r[0], midPoint) ||
+          farinosClip(r[0], midPoint) ||
+          shoppingRoad(r[0], midPoint)
+        )
           continue;
         if (feriaClip(r[0], midPoint) || alferezClip(r[0], midPoint)) continue;
         const survey = nearbySignal(r[0], midPoint);

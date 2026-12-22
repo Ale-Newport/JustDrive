@@ -1,3 +1,4 @@
+import { fixtures, nearPad } from "./forecourt.ts";
 import { overlapsLevel, trafficModel, type Extent } from "./contact.ts";
 import { type Pose, type Network, clamp } from "./network.ts";
 import { bumperAt, offset, local, type Parked } from "./parking.ts";
@@ -55,6 +56,7 @@ export function scanBumper(
       }
     }
   };
+  if (nearPad(c)) for (const p of fixtures) sense(p, p, 0);
   for (const p of parked) sense(p, cars[p.index], 0);
   actors.forEach((p, j) =>
     sense(

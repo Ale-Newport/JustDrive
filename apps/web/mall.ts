@@ -25,7 +25,7 @@ const metal = 0x5e6b71,
 type Line = (u: number, y: number, n?: number) => V;
 
 // Simple original wayfinding, without commercial logos or advertisements.
-function lettering(
+export function lettering(
   group: T.Group,
   f: Line,
   mid: number,
@@ -69,7 +69,7 @@ function lettering(
   group.add(sign);
 }
 
-function shell(
+export function shell(
   b: Batch,
   points: number[][],
   bottom: number,
@@ -420,7 +420,98 @@ export function shoppingCenter(
               trim,
             );
         }
-      } else
+      } else {
+        const [x, , z] = f(w / 2, 0);
+        // North facade behind the station. Reuse the mapped wall segments.
+        // Panel seams, louvres and service doors are illustrative.
+        if (wall.nz < -0.75 && x > 45080 && w > 4) {
+          const plinth = net.height(x, z);
+          const n = Math.ceil(w / 3.15);
+          member(
+            b,
+            f(0, plinth + 0.41, 0.086),
+            f(w, plinth + 0.41, 0.086),
+            0.2,
+            1.49,
+            0x8e8477,
+          );
+          for (let j = 0; j < n; j++) {
+            const start = (w * j) / n,
+              end = (w * (j + 1)) / n;
+            member(
+              b,
+              f(start, plinth - 0.55, 0.046),
+              f(start, high, 0.046),
+              0.092,
+              0.078,
+              0x918777,
+            );
+            for (let k = 1; k < 5; k++)
+              member(
+                b,
+                f(start, high - 5 * k, 0.054),
+                f(end, high - 5 * k, 0.054),
+                0.076,
+                0.045,
+                0x928e81,
+              );
+            if (j % 4 === 2 || w < 7) {
+              const a = start + 0.17,
+                d = end - 0.17,
+                h = plinth + 5.88;
+              b.quad(
+                f(a, h - 1.4, 0.077),
+                f(d, h - 1.4, 0.077),
+                f(d, h, 0.077),
+                f(a, h, 0.077),
+                0x485455,
+              );
+              for (let k = 0; k <= 10; k++)
+                member(
+                  b,
+                  f(a, h - k * 0.14, 0.12),
+                  f(d, h - k * 0.14, 0.12),
+                  0.11,
+                  0.04,
+                  0xa7a89d,
+                );
+              if (j === 2 || w < 7) {
+                const m = (a + d) * 0.5;
+                b.quad(
+                  f(a, plinth - 0.7, 0.23),
+                  f(d, plinth - 0.7, 0.23),
+                  f(d, plinth + 2.67, 0.23),
+                  f(a, plinth + 2.67, 0.23),
+                  0x536369,
+                );
+                member(
+                  b,
+                  f(m, plinth - 0.7, 0.24),
+                  f(m, plinth + 2.67, 0.24),
+                  0.07,
+                  0.05,
+                  metal,
+                );
+                member(
+                  b,
+                  f(a, plinth + 2.79, 0.32),
+                  f(d, plinth + 2.79, 0.32),
+                  0.62,
+                  0.16,
+                  trim,
+                );
+                member(
+                  b,
+                  f(m - 0.62, plinth + 2.67, 0.38),
+                  f(m + 0.62, plinth + 2.67, 0.38),
+                  0.21,
+                  0.08,
+                  0xffefd1,
+                );
+              }
+            }
+          }
+        }
         for (let i = 0; i < 3; i++)
           member(
             b,
@@ -430,6 +521,7 @@ export function shoppingCenter(
             0.71,
             metal,
           );
+      }
     }
     for (const wing of plan.wings)
       shell(b, wing.outline, high, ground + wing.height, 0x858783, 0xc5b6a2);

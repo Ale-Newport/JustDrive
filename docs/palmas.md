@@ -307,6 +307,21 @@ Los bordillos exteriores y cuatro cebreados se trazaron sobre la imagen. Se inte
 
 Los cuatro pasos de Pintor Felo Monzón contiguos al anillo se agrupan de dos en dos. Se emplean los centros y direcciones medidos de los nodos 2536323717 y 2536323723 en el norte, 352988331 y 1942791751 en el sur. La [simulación peatonal](../core/avenue-crossings.ts) enlaza una acera, la mediana y la segunda acera. Comprueba los vehículos antes de cada cruce, incluidos el jugador y quienes salen del anillo. En los dos semaforizados del sur se reserva tiempo de verde peatonal. En el norte se modela la cesión sin semáforo. La velocidad a pie de 1,28 m/s, las esperas, la afluencia y la coordinación semafórica son supuestos.
 
+## Estación y aparcamiento de Hoya de la Gallina
+
+Entre la avenida y la fachada norte de El Corte Inglés se puede circular por los viales interiores y pasar bajo las dos marquesinas. La [ficha de la estación](https://www.repsol.es/buscador-eess-y-puntos-de-recarga/las-palmas/palmas-de-gran-canarias/av-hoya-de-la-gallina-sn/) confirma la dirección y la tienda. Los rótulos del simulador son originales.
+
+![Vista cenital en el motor 3D del recinto, los dos centros comerciales y la avenida](media/estacion-planta.jpg)
+
+* El [generador](../geo/forecourt.py) contrasta el [recinto](https://www.openstreetmap.org/way/1415458136), ocho vías de servicio y cinco contornos con la edición de OpenStreetMap usada en el proyecto. Compara los vértices cuantizados a decímetros con la tesela 45_12. Solo se excluyen del bloqueo las cubiertas [924135969](https://www.openstreetmap.org/way/924135969) y [1415458143](https://www.openstreetmap.org/way/1415458143). Los tres edificios cerrados conservan su huella.
+* Para medir las dos filas centrales se usan las [ortofotos del PNOA](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) de máxima actualidad y de 2021, solicitadas a 20 cm por píxel. Las [peticiones y sumas de comprobación](../geo/north.json) corresponden a `mall.jpg` y `mall21.jpg`. En cada imagen se muestrean siete divisorias en 43 secciones a intervalos de 22 cm. Se busca la máxima diferencia de luminancia respecto a dos muestras a 33 cm de cada lado y se ajustan separación y orientación en conjunto con una pérdida robusta. La transversal se estima por la mediana de las detecciones a lo largo de la fila.
+* En máxima actualidad resultan **2,617 m entre ejes** y 22,819° desde el este hacia el sur. En 2021 se obtienen 2,627 m y 22,557°. Con profundidad supuesta de 5 m, los 21 puntos de ambas retículas se separan hasta 12,1 cm. Es concordancia entre dos ajustes con el mismo método. No establece la precisión absoluta ni confirma el estado actual. La [retícula del juego](../core/forecourt.json) usa el primer ajuste.
+* La geometría de las plazas laterales, las flechas, las bandas junto a la fachada, la tienda, los paneles solares, las luces, los soportes, la distribución de los surtidores y los acabados son interpretaciones. Se simulan 17 coches estacionados. La pendiente procede del terreno interpolado de 5 m, sensible a los desniveles exteriores. Quedan por medir niveles, rebajes, accesos, gálibos, cerramientos y señales. Las bandas no añaden obligaciones al examen.
+
+![Vista de las isletas, mangueras e iluminación de la tienda de noche en el simulador](media/estacion-noche.jpg)
+
+La [planta](../core/forecourt.ts) se comparte entre el mapa, el renderizado y el contacto de los neumáticos con la pintura y el hormigón. Las tres isletas y los cuatro postes de la cubierta secundaria tienen volúmenes de colisión y participan en la detección de marcha atrás. Los detalles de mangueras, las farolas y el resto de accesorios no tienen colisión individual. [Pruebas del recinto y la maniobra](pruebas.md#estación-y-marcha-atrás-en-siete-palmas).
+
 ## Datos y licencias
 
 * MDT y PNOA, © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se han recortado y combinado coberturas, filtrado cotas y adaptado el color durante el renderizado. [Servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign).
@@ -335,6 +350,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/alferez.py
 .venv/bin/python geo/mall.py
 .venv/bin/python geo/farinos.py
+.venv/bin/python geo/forecourt.py
 .venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test

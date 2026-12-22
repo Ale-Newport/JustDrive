@@ -1,3 +1,4 @@
+import { boundary, nearPad } from "./forecourt.ts";
 import { pedalAtPressure } from "./clutch.ts";
 import { localFarinos, farinosSegments } from "./farinos.ts";
 import { boulevard, kerbWidth } from "./mall.ts";
@@ -316,7 +317,13 @@ export class ParkingDriver {
       v * (crossingTime + 0.09) * Math.sin(p.yaw);
     if (t > 0.85 && c.gear !== -1) shift(c, -1, u.clutch);
     if (this.phase === 0 && c.dist > 0.1) this.phase = 1;
-    if (this.phase === 1 && projected >= 0) this.phase = 2;
+    // With the fluid path still driving through the steering reversal,
+    // start unwinding slightly earlier where the bay allows it.
+    const margin =
+      spec.auto && !spec.ev
+        ? clamp((this.bay.width - spec.width - 0.26) * 0.19, 0, 0.03)
+        : 0;
+    if (this.phase === 1 && projected >= -margin) this.phase = 2;
     if (
       this.phase === 2 &&
       p.yaw > (-v * (crossingTime * 0.25 + 0.068)) / radius
@@ -564,6 +571,9 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
   return hit;
 }
 
+export function padCurb(c: Vehicle) {
+  if (nearPad(c)) return polylineCurb(c, boundary);
+}
 export function farinosCurb(c: Vehicle) {
   if (localFarinos(c)) return polylineCurb(c, farinosSegments);
 }

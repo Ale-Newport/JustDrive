@@ -1,3 +1,4 @@
+import { serviceWays, nearPad, padPavement, padPaint } from "./forecourt.ts";
 import { Shelter, shelterTiles } from "./shelter.ts";
 import {
   farinosPaint,
@@ -82,7 +83,15 @@ export const distance = (a: Point, b: Point) =>
   Math.hypot(a.x - b.x, a.z - b.z);
 export const angle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const nameOf = (r: Way) =>
-  r[1] || r[2] || (r[9] ? "Glorieta" : "Vía sin nombre");
+  r[1] ||
+  r[2] ||
+  (serviceWays.has(r[0])
+    ? r[0] === 824199614
+      ? "Siete Palmas · Aparcamiento"
+      : "Siete Palmas · Estación de servicio"
+    : r[9]
+      ? "Glorieta"
+      : "Vía sin nombre");
 // Only the mapped single shared approach, preserving the raw centreline
 // for graph and edition matching. Both directions use the same path.
 export const sharedWay = patios.lugo.way;
@@ -321,12 +330,14 @@ export class Network {
     const circle = way && nearFeria(way[0], p);
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
+    const station = nearPad(p);
     const rotunda = localFarinos(p);
     const shopping = way && boulevard(way[0], p, 6);
     const felo = way && avenue(way[0]);
     const lights = way && nearbySignal(way[0], p);
     const hoya = way?.[0] === 32196776 && p.z > 11115 && p.z < 11511;
     const patches: Patch[] | undefined =
+      station ||
       shopping ||
       rotunda ||
       felo ||
@@ -347,6 +358,7 @@ export class Network {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
+          (station && padPaint(point)) ||
           (rotunda && farinosPaint(point)) ||
           (shopping && mallPaint(shopping, point)) ||
           (felo && avenueMark(felo, point)) ||
@@ -359,7 +371,11 @@ export class Network {
           (junction && alferezPaint(point)) ||
           (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
-            : patchAt(material, point, park);
+            : patchAt(
+                station && padPavement(point) ? "concrete" : material,
+                point,
+                park,
+              );
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
       }
       return this.roadHeight(point, i);

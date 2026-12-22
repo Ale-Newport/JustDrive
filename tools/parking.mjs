@@ -78,12 +78,12 @@ try {
   await page.keyboard.up("Space");
   await advance(400);
   await page.keyboard.up("s");
-  await advance(610);
+  await advance(830);
   await page.keyboard.down("d");
-  await advance(5060);
+  await advance(5760);
   await page.keyboard.up("d");
   await page.keyboard.down("a");
-  await advance(3950);
+  await advance(4350);
   await page.keyboard.up("a");
   await advance(170);
   await page.keyboard.down("s");

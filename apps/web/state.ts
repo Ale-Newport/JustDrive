@@ -159,6 +159,7 @@ export type Incident = {
 };
 export type Report = {
   rain?: RainAttempt;
+  reverseBay?: import("../../core/reverse-bay.ts").BayAttempt;
   bite?: ClutchAttempt;
   steering?: WindAttempt;
   parking?: ParkingAttempt;

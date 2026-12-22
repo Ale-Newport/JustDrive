@@ -12,6 +12,22 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Marcha atrás en batería
+
+En la web, entra en **Academia → 17. Marcha atrás**. Elige la demostración o pulsa **Preparar marcha atrás → Iniciar conducción**. El compacto empieza alineado a 5,75 m del centro de la tercera plaza de la fila norte. La práctica mantiene la hora y el clima elegidos. Se desactivan el viento y el tráfico aleatorio.
+
+1. Comprueba el entorno. Entra en cabina con **C** para observar los espejos y la pantalla de marcha atrás.
+2. Mantén **S** y selecciona **R**. Pulsa y suelta **Espacio** para soltar el freno de mano inicial.
+3. Ve soltando el freno. Retrocede sin acelerar y regula la velocidad en la bajada. El ejercicio permite hasta 10 km/h. Las líneas amarillas del plano anticipan la trayectoria de las esquinas traseras con el giro actual.
+4. Frena dentro de la plaza. Si aún sobresale el frontal, retrocede un poco más. El plano indica cuánto queda hasta la pintura del fondo. La pantalla de cabina indica la distancia a los obstáculos detectados por los sensores. Son dos referencias diferentes.
+5. Con el coche parado, selecciona **P** o mantén pulsado **Espacio** un segundo. En pantalla táctil usa el botón del freno de mano. Abre **Esc → Finalizar y ver informe** para consultar las holguras. Una cifra negativa indica que esa parte de la carrocería quedó fuera.
+
+![Vista exterior al asegurar el coche en la plaza](media/bateria-exterior.jpg)
+
+Para explorar el recinto en conducción libre, abre **Punto de partida** y selecciona **Estación de servicio · Hoya de la Gallina** o **Aparcamiento exterior · Siete Palmas**. Las marquesinas dejan paso entre los apoyos. Los surtidores forman parte del escenario. La práctica y el plano no acreditan el uso permitido de estas plazas.
+
+En los cinco automáticos de combustión, al elegir **E** para D o **R** para retroceder, el motor puede mover el coche al ralentí. Al aparecer en D se conserva la inmovilidad inicial. La pausa permite ver la potencia disipada en el convertidor y la energía acumulada estimada durante esa maniobra. Los dos eléctricos conservan su propio control del motor.
+
 ### Salida al ralentí en Hoya
 
 En **Academia → 5. Embrague** puedes ver la demostración o pulsar **Preparar salida manual** y después **Iniciar conducción**. El ejercicio utiliza el compacto manual en calma y sin tráfico aleatorio, junto al parque Juan Pablo II. Conserva el punto de partida, la caja manual y la asistencia desactivada para ver las indicaciones.
@@ -213,7 +229,7 @@ En la web elige **Academia → 16. Estacionamiento**. **Ver demostración en 3D*
 
 En cabina, con el contacto puesto y **R**, el navegador pasa a mostrar la vista trasera. El rojo, el amarillo y el verde señalan hasta 0,6, 1,5 y 3 m de retroceso. Las guías muestran por dónde pasarían las esquinas si mantienes el volante. El modelo no prevé el deslizamiento ni la trayectoria de otros vehículos.
 
-Cuatro indicadores muestran los vehículos detectados hasta 1,8 m y la cifra en centímetros corresponde al más cercano. El pitido se acelera y se vuelve continuo a 35 cm. No cubre bordillos, muros, árboles ni personas. Para practicar sin estas ayudas, desactiva **Cámara de marcha atrás y aviso de vehículos** en Configuración.
+Cuatro indicadores muestran los vehículos detectados hasta 1,8 m y también las isletas y cuatro postes de la estación de Hoya de la Gallina y la cifra en centímetros corresponde al más cercano. El pitido se acelera y se vuelve continuo a 35 cm. No cubre bordillos, muros, árboles ni personas. Para practicar sin estas ayudas, desactiva **Cámara de marcha atrás y aviso de vehículos** en Configuración.
 
 El objetivo de entrenamiento exige un metro de marcha atrás en la zona, toda la carrocería dentro, un margen longitudinal de al menos 25 cm en ambos extremos, una desviación de hasta 5° y un segundo inmóvil y sin contacto con el coche asegurado. Son tolerancias internas. El informe conserva los contactos de la maniobra aunque luego consigas la posición. Se excluyen los espejos del contorno. El indicador verde no acredita que el lugar real esté autorizado.
 
@@ -270,6 +286,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 12 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 11 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.
