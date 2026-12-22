@@ -36,7 +36,8 @@ import { prevailing, windAt } from "../../core/wind.ts";
 import { Spray } from "./spray.ts";
 import { filmSetting } from "../../core/water.ts";
 import { Wipers } from "../../core/wipers.ts";
-import { rainfall, windscreen, blades } from "./weather.ts";
+import { RainCover } from "../../core/rainfall.ts";
+import { applyCover, rainfall, windscreen, blades } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
 import {
@@ -169,6 +170,7 @@ export class View {
   private spray?: Spray;
   private blades: T.Group[];
   readonly sweep = new Wipers();
+  readonly rainCover = new RainCover();
   flash = false;
   indicator = 0;
   braking = false;
@@ -1130,10 +1132,20 @@ export class View {
       (rear - 3) * dz,
     );
     const sweep = this.sweep;
+    // A wide overpass can shelter the glass without hiding rain outside
+    // either edge. Follow the windscreen, not the current camera.
+    if (this.rain) this.rainCover.update(world.net, car);
+    const covered =
+      this.rain &&
+      this.rainCover.covered(
+        { x: x + 0.7 * dx, z: z + 0.7 * dz },
+        h + cars[s.car].height * 0.78,
+        wind,
+      );
     sweep.update(
       t,
       this.wiping,
-      tunnel,
+      tunnel || !!covered,
       Math.abs(car.v),
       -dz * wind.x + dx * wind.z - car.side,
     );
@@ -1141,6 +1153,14 @@ export class View {
     if (this.rain) {
       this.rain.visible = !tunnel;
       this.rain.position.copy(cam.position);
+      applyCover(
+        this.rain,
+        this.rainCover,
+        wind,
+        x + cam.position.x,
+        h + cam.position.y,
+        z + cam.position.z,
+      );
       this.rain.material.uniforms.time.value = t;
       const vx = dx * car.v - dz * car.side - wind.x,
         vz = dz * car.v + dx * car.side - wind.z;

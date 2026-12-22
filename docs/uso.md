@@ -153,6 +153,8 @@ En conducción libre, abre el botón del clima y elige **Viento**. Puedes combin
 
 En Hoya y Siete Palmas las rachas varían con los edificios que tienes a barlovento. Compara los vientos del este y del oeste junto al parque con el mismo coche y la misma semilla. Al entrar en un túnel se reduce el empuje lateral. Al salir, aumenta de forma gradual. El modelo [estima el abrigo de las fachadas](pruebas.md#viento-en-las-calles-y-en-los-túneles).
 
+En los pasos bajo puentes, las gotas que llegan a tu parabrisas dependen de la dirección del viento y de la altura de la carretera superior. Sigue siendo posible ver lluvia más allá del puente. El agua acumulada y la que ya quedó en el cristal tardan en desaparecer.
+
 ### Glorieta de Siete Palmas
 
 En **Punto de partida**, elige **Rotonda Doctor Manuel Paradas Fariñós · Siete Palmas** para acercarte desde el oeste por Hoya de la Gallina. Para llegar desde el lado contrario, elige **Hoya de la Gallina · Hacia los centros comerciales**. Las dos salidas conducen a la intersección con Pintor Felo Monzón.

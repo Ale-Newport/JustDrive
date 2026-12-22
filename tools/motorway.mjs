@@ -54,10 +54,22 @@ try {
       path: ".cache/motorway-" + name + ".png",
     });
   const prompt = async (text) => {
-    await page
-      .locator("#nav")
-      .filter({ hasText: text })
-      .waitFor({ timeout: 210000 });
+    try {
+      await page
+        .locator("#nav")
+        .filter({ hasText: text })
+        .waitFor({ timeout: 110000 });
+    } catch (error) {
+      console.log(
+        "Último estado",
+        await page
+          .locator("body")
+          .innerText()
+          .then((s) => s.slice(0, 420)),
+      );
+      await photo("timeout");
+      throw error;
+    }
     console.log(
       await page.locator("#modeNow").innerText(),
       await page.locator("#nav").innerText(),
@@ -106,7 +118,14 @@ try {
     });
   }, controls());
   await page.clock.resume();
-  await prompt("50–80 km/h");
+  await prompt(
+    /Ramal · Máx|50–80 km\/h|Turismo a la izquierda|Continúa por la derecha|Sigue la curva|Reduce antes|Respeta|Mantén la carrocería|Enlace completado/,
+  );
+  // Timing on the handbrake changes when the car on the left is nearest.
+  // Its warning can take priority over the speed cue throughout the ramp.
+  await prompt(
+    /50–80 km\/h|Turismo a la izquierda|Continúa por la derecha|Sigue la curva|Reduce antes|Respeta|Mantén la carrocería|Enlace completado/,
+  );
   await photo("practice");
   await prompt(
     /Enlace completado|Respeta|Mantén la carrocería|Reduce antes|Repite sin|Deja dos/,

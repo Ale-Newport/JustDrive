@@ -1,5 +1,6 @@
 import * as T from "three";
-import { rng } from "../../core/network.ts";
+import { rng, type Point } from "../../core/network.ts";
+import { fallSpeed, maxSpans, type RainCover } from "../../core/rainfall.ts";
 
 import {
   heel,
@@ -171,19 +172,46 @@ export function rainfall() {
       time: { value: 0 },
       speed: { value: new T.Vector2() },
       light: { value: 1 },
+      air: { value: new T.Vector2() },
+      spanCount: { value: 0 },
+      originSpan: {
+        value: Array.from({ length: maxSpans }, () => new T.Vector4()),
+      },
+      spanAxis: {
+        value: Array.from({ length: maxSpans }, () => new T.Vector4()),
+      },
     },
-    vertexShader: `uniform float time;uniform vec2 speed; varying float opacity;
+    vertexShader: `uniform float time; uniform vec2 speed,air; varying float opacity;
+    uniform int spanCount;
+    uniform vec4 originSpan[${maxSpans}],spanAxis[${maxSpans}];
+    const float fall=${fallSpeed};
+    bool blockedByDeck(vec3 p){
+      for(int i=0;i<${maxSpans};i++){
+        if(i>=spanCount)break;
+        vec4 o=originSpan[i],axis=spanAxis[i];
+        vec3 delta=p-o.xyz;
+        float u=dot(delta.xz,axis.xy);
+        float dt=(u*o.w-delta.y)/(fall+o.w*dot(air,axis.xy));
+        if(dt<=0.)continue;
+        vec2 impact=delta.xz-air*dt;
+        float v=dot(impact,axis.xy);
+        float q=dot(impact,vec2(-axis.y,axis.x));
+        if(v>=0.&&v<=axis.z&&abs(q)<=axis.w)return true;
+      }
+      return false;
+    }
     void main(){
       vec3 p=position;
       float y=position.y;
-      float cell=floor((y+13.-time*12.8)/26.);
-      p.y=y-time*12.8-cell*26.;
-      p.xz+=p.y*speed/12.8;
+      float cell=floor((y+13.-time*fall)/26.);
+      p.y=y-time*fall-cell*26.;
+      p.xz+=p.y*speed/fall;
       if((gl_VertexID%2)==1){
         float shutter=.008+.006*fract(y*63.);
-        p+=shutter*vec3(speed.x,12.8,speed.y);
+        p+=shutter*vec3(speed.x,fall,speed.y);
       }
       opacity=.22*(1.-smoothstep(5.,17.,length(p)))*smoothstep(1.5,2.4,length(p.xz));
+      if(opacity>0. && blockedByDeck(p))opacity=0.;
       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,
     fragmentShader: `varying float opacity;uniform float light;
@@ -193,6 +221,23 @@ export function rainfall() {
     }`,
   });
   return new T.LineSegments(geo, mat);
+}
+
+export function applyCover(
+  rain: ReturnType<typeof rainfall>,
+  cover: RainCover,
+  wind: Point,
+  x: number,
+  y: number,
+  z: number,
+) {
+  const u = rain.material.uniforms;
+  u.air.value.set(wind.x, wind.z);
+  u.spanCount.value = cover.spans.length;
+  for (const [j, d] of cover.spans.entries()) {
+    u.originSpan.value[j].set(d.x - x, d.base - y, d.z - z, d.slope);
+    u.spanAxis.value[j].set(d.c, d.s, d.length, d.half);
+  }
 }
 
 // A small, linear-colour render of the real scene reflected about the current

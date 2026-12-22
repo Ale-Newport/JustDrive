@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { net } from "./network-fixture.ts";
+import { net, binary } from "./network-fixture.ts";
+import { Shelter, shelterTiles } from "../core/shelter.ts";
 import { angle, distance } from "../core/network.ts";
 import { advance, vehicle, cars, step } from "../core/vehicle.ts";
 import {
@@ -172,47 +173,60 @@ test("La malla del ramal, el pavimento y los soportes del puente son finitos en 
   }
 });
 test("Dos turismos con cuatro ruedas y el compacto recorren el enlace a 120 Hz en seco y con agua", () => {
-  for (const water of [0, 1, 2, 3]) {
-    const l = new MotorwayLesson(net);
-    const c = vehicle(0, net.point(site.edge, site.t, true));
-    const u = { gas: 0, brake: 0, hand: false, clutch: 0, steer: 0 };
-    let edge = site.edge,
-      pass = false;
-    const seen = new Set<number>();
-    for (let j = 1; j <= 120 * 38; j++) {
-      if (l.drive(c, u, j * step)) break;
-      if (j % 12 === 1) edge = net.nearest(c, 35, false, edge).edge;
-      seen.add(edge);
-      l.move(water > 0, water);
-      advance(
-        c,
-        u,
-        net.contactPlane(c, edge, cars[0]),
-        water > 0,
-        false,
-        false,
-        undefined,
-        water,
-      );
-      assert.ok(!wallContact(net, c, edge));
-      for (const [k, a] of l.actors.entries()) {
-        pass ||= k === 1 && a.z > c.z && a.z > 11935;
-        assert.equal(a.chassis.rotation.length, 4);
-        assert.ok(!vehicleContact(c, a, cars[trafficModel(k)]));
-        assert.ok(!wallContact(net, l.vehicles[k], a.edge));
-        if (a.z > portal)
-          assert.ok(Math.abs(a.x - motorwayPose(a.z, k === 1).x) < 0.35);
+  const extended = process.env.MOTORWAY_SWEEP === "1";
+  const shelter = extended
+    ? new Shelter(
+        net,
+        shelterTiles.map((k) =>
+          JSON.parse(new TextDecoder().decode(binary("tiles/" + k))),
+        ),
+      )
+    : undefined;
+  for (const seed of extended ? [42, 165, 329] : [42])
+    for (const wind of extended ? [0, 1, 2, 3, 4] : [0])
+      for (const water of [0, 1, 2, 3]) {
+        const l = new MotorwayLesson(net);
+        const c = vehicle(0, net.point(site.edge, site.t, true));
+        const u = { gas: 0, brake: 0, hand: false, clutch: 0, steer: 0 };
+        let edge = site.edge,
+          pass = false;
+        const seen = new Set<number>();
+        for (let j = 1; j <= 120 * 38; j++) {
+          if (l.drive(c, u, j * step)) break;
+          if (j % 12 === 1) edge = net.nearest(c, 35, false, edge).edge;
+          seen.add(edge);
+          l.move(water > 0, water);
+          advance(
+            c,
+            u,
+            net.contactPlane(c, edge, cars[0]),
+            water > 0,
+            false,
+            false,
+            shelter?.wind(wind, seed, j * step, c, edge),
+            water,
+          );
+          assert.ok(!wallContact(net, c, edge));
+          for (const [k, a] of l.actors.entries()) {
+            pass ||= k === 1 && a.z > c.z && a.z > 11935;
+            assert.equal(a.chassis.rotation.length, 4);
+            assert.ok(!vehicleContact(c, a, cars[trafficModel(k)]));
+            assert.ok(!wallContact(net, l.vehicles[k], a.edge));
+            if (a.z > portal)
+              assert.ok(Math.abs(a.x - motorwayPose(a.z, k === 1).x) < 0.35);
+          }
+          l.check(c);
+          assert.equal(l.attempt.error, "");
+        }
+        assert.equal(l.prompt(c), success);
+        assert.ok(seen.size === 10 && pass && l.attempt.done);
+        assert.ok(
+          l.attempt.seconds! >= 2 &&
+            l.attempt.entry! > 55 &&
+            l.attempt.speed < 80,
+        );
+        assert.ok(l.attempt.gap! > 30 && l.attempt.side! > (wind ? 1.1 : 1.3));
       }
-      l.check(c);
-      assert.equal(l.attempt.error, "");
-    }
-    assert.equal(l.prompt(c), success);
-    assert.ok(seen.size === 10 && pass && l.attempt.done);
-    assert.ok(
-      l.attempt.seconds! >= 2 && l.attempt.entry! > 55 && l.attempt.speed < 80,
-    );
-    assert.ok(l.attempt.gap! > 30 && l.attempt.side! > 1.3);
-  }
 });
 test("El ejercicio detecta exceso de velocidad, invasión, marcha atrás, contacto y atajos", () => {
   for (const [dx, v, contact, reason] of [

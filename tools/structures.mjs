@@ -142,7 +142,11 @@ try {
           [209518, 0.55],
           [209519, 0.68],
           [84836, 0.32, 0, 0, 0, "cabin"],
+          [84836, 0.47, 0, 0, 0, "cabin"],
           [84836, 0.68],
+          [84836, 0.75, 0, 0, 0, "cabin"],
+          [208413, 0.52],
+          [62398, 0.48],
           [84837, 0.52],
           [84838, 0.53],
           [84839, 0.67],
@@ -824,6 +828,8 @@ try {
           bloom: !!view.lighting?.bloom,
           refraction: !!view.lighting && !!view.glass,
           blade: view.sweep.angle,
+          covered: view.sweep.sheltered,
+          slabs: view.rain?.material.uniforms.spanCount.value,
           active: view.headlights.lamps.filter(
             (x) => x.visible && x.intensity > 0 && x.map,
           ).length,
@@ -943,6 +949,16 @@ try {
     if (ramal) {
       assert.equal(data.blocked, false);
       assert.ok(data.ramal);
+      if (
+        rain &&
+        !wind &&
+        ((edge === 84836 && (t === 0.47 || t === 0.75)) ||
+          (edge === 208413 && t === 0.52))
+      ) {
+        assert.ok(data.slabs >= 2 && data.covered > 0);
+      }
+      if (rain && (edge === 62398 || edge === 62445 || edge === 84837))
+        assert.equal(data.covered, 0);
     }
     if (gc23) {
       assert.equal(data.blocked, false);
