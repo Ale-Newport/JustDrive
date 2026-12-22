@@ -185,3 +185,28 @@ export function ringLane(
     i = next;
   }
 }
+
+// Remaining path along the circulating carriageway. Close on a curve
+// does not necessarily mean travelling towards this particular entry.
+export function approachingEntry(
+  net: Network,
+  ring: number,
+  other: Pose,
+  edge: number,
+  extra = 0,
+) {
+  if (!edge || !net.way(edge)[9]) return false;
+  const merge = net.from(ring),
+    speed = Math.max(0, Number("v" in other ? other.v : 5));
+  const horizon = Math.min(34 + extra, 5.5 + extra + speed * 2.7);
+  if (distance(other, net.node(merge)) > horizon + 4) return false;
+  let along = net.len(edge) * (1 - net.project(other, edge).t);
+  for (let j = 0; j < 40 && along < horizon; j++) {
+    if (net.to(edge) === merge) return true;
+    const next = net.choices(edge).find((i) => net.way(i)[9]);
+    if (!next || next === ring) break;
+    along += net.len(next);
+    edge = next;
+  }
+  return false;
+}

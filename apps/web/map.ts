@@ -1,3 +1,4 @@
+import busLine from "../../core/transit.json";
 import { district } from "./district.ts";
 import { venues, approach } from "../../core/venues.ts";
 import { controlled } from "../../core/traffic.ts";
@@ -413,6 +414,34 @@ export class Island {
     }
     c.textAlign = "center";
     c.textBaseline = "middle";
+    if (s > 0.66 && !this.quality) {
+      for (const [j, route] of busLine.routes.entries())
+        for (const stop of route.stops) {
+          const x = X(stop.x),
+            y = Y(stop.z);
+          if (x < 0 || x > w || y < 0 || y > h) continue;
+          const u = x + (j === 0 ? 1 : -1) * 36,
+            v = y + (j === 0 ? -14 : 14);
+          if (!space(u, v, 31, 11)) continue;
+          c.strokeStyle = "#fabe44";
+          c.lineWidth = 1.5;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(u, v);
+          c.stroke();
+          c.beginPath();
+          c.arc(x, y, 2.5, 0, Math.PI * 2);
+          c.fillStyle = "#ffbf3e";
+          c.fill();
+          c.fillStyle = "#172831";
+          c.beginPath();
+          c.roundRect(u - 29, v - 9, 58, 18, 4);
+          c.fill();
+          c.font = "700 10px Inter Variable, sans-serif";
+          c.fillStyle = "#ffc148";
+          c.fillText("35 · " + stop.ref, u, v);
+        }
+    }
     for (const [i, [name, xx, zz, kind]] of this.labels.entries()) {
       if (i >= (s < 0.026 ? 14 : s < 0.06 ? 36 : s < 0.15 ? 120 : 2000)) break;
       const x = X(xx / 10),

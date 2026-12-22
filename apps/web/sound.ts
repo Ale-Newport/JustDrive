@@ -1,5 +1,6 @@
+import type { Participant } from "../../core/traffic.ts";
 import { cars, type Vehicle, type Input } from "../../core/vehicle.ts";
-import { clamp, rng, type Pose } from "../../core/network.ts";
+import { clamp, rng } from "../../core/network.ts";
 
 // All samples are synthesized locally. Filters and levels model a closed cabin.
 export class Engine {
@@ -17,6 +18,10 @@ export class Engine {
   scrub!: GainNode;
   passing!: GainNode;
   pan!: StereoPannerNode;
+  busPan!: StereoPannerNode;
+  busMotor!: GainNode;
+  valve!: GainNode;
+  diesel!: OscillatorNode;
   buffer!: AudioBuffer;
   ev = false;
   cylinders = 4;
@@ -65,6 +70,22 @@ export class Engine {
     this.pan = ctx.createStereoPanner();
     this.pan.connect(this.master);
     this.passing = noise(396, 0.82, this.pan);
+    this.busPan = ctx.createStereoPanner();
+    this.busPan.connect(this.master);
+    this.valve = noise(1750, 0.62, this.busPan);
+    this.busMotor = ctx.createGain();
+    this.busMotor.gain.value = 0;
+    this.diesel = ctx.createOscillator();
+    this.diesel.setPeriodicWave(
+      ctx.createPeriodicWave(
+        new Float32Array(10),
+        new Float32Array([
+          0, 0.6, 0.87, 0.44, 0.28, 0.09, 0.19, 0.04, 0.06, 0.02,
+        ]),
+      ),
+    );
+    this.diesel.connect(this.busMotor).connect(this.busPan);
+    this.diesel.start();
     this.motor = ctx.createOscillator();
     this.bass = ctx.createOscillator();
     const sine = this.ev
@@ -90,7 +111,13 @@ export class Engine {
     this.motor.start();
     this.bass.start();
   }
-  tick(c: Vehicle, u: Input, rain: boolean, cabin: boolean, actors: Pose[]) {
+  tick(
+    c: Vehicle,
+    u: Input,
+    rain: boolean,
+    cabin: boolean,
+    actors: Participant[],
+  ) {
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime,
@@ -135,18 +162,40 @@ export class Engine {
       clamp((slip - 0.062) * 0.19 + Math.abs(c.side) * 0.034, 0, 0.14) *
         Math.min(speed / 5, 1),
     );
+    let nearestBus = 68,
+      thrum = 0,
+      air = 0,
+      busBalance = 0;
     let nearest = 45,
       balance = 0;
     for (const a of actors) {
       const x = a.x - c.x,
         z = a.z - c.z,
         range = Math.hypot(x, z);
-      if (range < nearest) {
+      if (a.bus !== undefined && range < nearestBus) {
+        nearestBus = range;
+        busBalance =
+          (z * Math.cos(c.yaw) - x * Math.sin(c.yaw)) / Math.max(0.5, range);
+        const weight = (1 - nearestBus / 68) ** 3;
+        const radial =
+          ((a.v * Math.cos(a.yaw) - c.v * Math.cos(c.yaw)) * x +
+            (a.v * Math.sin(a.yaw) - c.v * Math.sin(c.yaw)) * z) /
+          Math.max(range, 0.1);
+        const hz =
+          (35 + Math.min(a.v * 6, 39)) / (1 + clamp(radial / 343, -0.18, 0.18));
+        smooth(this.diesel.frequency, hz, 0.09);
+        thrum = (0.11 + 0.15 * Math.min(a.v / 6, 1)) * weight;
+        air = 0.61 * weight * 4 * a.doors * (1 - a.doors);
+      }
+      if (range < nearest && (a.bus === undefined || a.v > 0.25)) {
         nearest = range;
         balance =
           (z * Math.cos(c.yaw) - x * Math.sin(c.yaw)) / Math.max(0.5, range);
       }
     }
+    smooth(this.busPan.pan, clamp(busBalance, -1, 1));
+    smooth(this.busMotor.gain, thrum, 0.14);
+    smooth(this.valve.gain, air, 0.042);
     smooth(this.passing.gain, 0.23 * (1 - nearest / 45) ** 4, 0.11);
     smooth(this.pan.pan, clamp(balance, -1, 1));
     if (this.lastGear !== undefined && c.gear !== this.lastGear)

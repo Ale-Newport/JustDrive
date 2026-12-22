@@ -12,6 +12,7 @@ export function sidewalk(
   q: number,
   lowStart: boolean,
   lowEnd: boolean,
+  depth = 4.85,
 ) {
   // Mirror the same construction details along the park frontage.
   const west = q > 0;
@@ -36,14 +37,14 @@ export function sidewalk(
   };
   strip(q, q - 0.18, 0.101, 0.144, 0xded7c7);
   strip(q - 0.18, q - 0.29, 0.144, 0.137, 0xbfb8ab);
-  strip(q - 0.29, q - 4.85, 0.126, 0.122, 0xaaa79f);
+  strip(q - 0.29, q - depth, 0.126, 0.122, 0xaaa79f);
   strip(q, q + 0.23, 0.014, 0.003, 0x797976);
   strip(q, q, 0, 0.104, 0xb2aba1);
   b.quad(
-    f(from, q - 4.85, -0.72),
-    f(to, q - 4.85, -0.72),
-    f(to, q - 4.85, edge(to, 0.122)),
-    f(from, q - 4.85, edge(from, 0.122)),
+    f(from, q - depth, -0.72),
+    f(to, q - depth, -0.72),
+    f(to, q - depth, edge(to, 0.122)),
+    f(from, q - depth, edge(from, 0.122)),
     0x897d6d,
   );
   if (lowStart || lowEnd) return;

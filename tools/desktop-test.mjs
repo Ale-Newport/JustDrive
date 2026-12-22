@@ -58,6 +58,11 @@ try {
     await page.locator('[data-go="weather"]:visible').first().click();
     await page.locator('[data-go="weatherSet:2"]').click();
   }
+  if (process.argv.includes("--bus")) {
+    await page.click("#place");
+    await page.locator('[data-go="venue:7"]').click();
+    assert.match(await page.locator("#street").innerText(), /Albahaca/);
+  }
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.keyboard.down("w");
@@ -70,6 +75,12 @@ try {
   const speed = Number(await page.locator("#speed").innerText());
   console.log("km/h", speed);
   assert.ok(speed > 5);
+  if (process.argv.includes("--bus")) {
+    await page.keyboard.down("s");
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").innerText) === 0,
+    );
+  }
   for (const name of ["exterior", "cabina"]) {
     if (name === "cabina") {
       await page.keyboard.press("c");

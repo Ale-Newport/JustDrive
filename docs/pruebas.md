@@ -1,5 +1,49 @@
 # Validación de JustDrive
 
+## Guaguas y respuesta lateral
+
+Revisión de la web del 22 de diciembre de 2026. Se completaron 77 pruebas de Node, cuatro de Python y la compilación. Vite mantiene un aviso de tamaño del módulo de coches y Three.js de 590,16 kB antes de comprimir. Se regeneró [transit.json](../core/transit.json) con el mismo SHA-256. Los [datos de Albahaca](palmas.md#línea-35-y-calle-albahaca) incluyen las fuentes, las medidas y las limitaciones de las paradas.
+
+### Tráfico y geometría
+
+* [Dos recorridos sin otros vehículos](../tests/transit.test.ts) recorren las dos secuencias de vías de la 35. Cada vehículo efectúa tres paradas de unos nueve segundos a 30 Hz con puertas abiertas solo en reposo. Se comprueban frenada, señalización, descenso lateral, bordillos, trece coches estacionados y separación de las catorce siluetas del recinto occidental. Hay pruebas independientes de seguimiento de un vehículo detenido, de espera ante un paso ocupado y de incorporación con un turismo al lado.
+* El primer barrido de la carrocería dio un exceso de unos 7 cm sobre el bordillo en el lado este. Tras desplazar la detención hacia el carril, las esquinas quedaron dentro de los límites simulados. Las doce carrocerías del jugador se probaron en ambos bordillos y en el rebaje. En los dos pasos se probaron las fuerzas sobre pintura y asfalto en los centros de las franjas y sus huecos.
+* El [ensayo con tráfico](../tools/transit-traffic.mjs) reproduce 120 sesiones de 90 s, 20 por parada, con tres densidades y observador fijo fuera de la carretera. El primer barrido de 120 detectó cinco sesiones con solapes. Se anticipó la cesión en glorietas y tramos cortos y se corrigió la distancia de seguimiento en curva. En la repetición final hubo 120 visitas a la parada observada y cero solapes de las envolventes de las guaguas entre sí o con turismos activos. Se añaden 24 encuentros de 36 s con el jugador detenido en las dos salidas.
+* Estos ensayos no excluyen bloqueos, solapes entre turismos o problemas con otras semillas, peatones o un conductor en movimiento. El tráfico regional y los horarios no se han calibrado. El embarque es una animación local en 663 y 670. La trayectoria central se suaviza y se muestrea por longitud de arco. El modelo de guagua de 10,4 × 2,48 m con 5,2 m de batalla usa aceleración limitada y una envolvente orientada. La simulación se detiene antes del extremo del trazado y retira el vehículo cuando se aleja el jugador.
+
+### Neumáticos y conducción
+
+Se añadió un retardo de primer orden al desarrollo de la fuerza lateral de cada neumático, antes de limitar las fuerzas combinadas según la adherencia. La longitud de relajación usa el ajuste de la [ecuación 6 y la tabla 2 de Sensors 22, 6380](https://www.mdpi.com/1424-8220/22/17/6380). Se acotan los parámetros del ajuste a 2–6 kN y 30–70 km/h y se reduce progresivamente el retardo hasta anularlo a 3 m/s para maniobras lentas. Son decisiones de modelado, sin calibración individual de los coches.
+
+A 60 km/h y 4 kN, la longitud calculada es de 0,714 m. Se verificó el 63,2 % de la fuerza de destino tras esa distancia en 1, 6 y 36 subpasos. Se comprobó el límite de fuerza al pasar a pintura mojada con carga asimétrica. Los [42 recorridos a los 21 municipios](recorridos.md) se completaron sin recolocaciones, 621,84 km acumulados en cada clima con tramos compartidos. Este ensayo aísla la conducción y el terreno.
+
+### Aplicación
+
+En Chrome local se probaron 14 vistas en seco y 14 con lluvia, incluida la salida a la GC-60 y la vuelta a Albahaca. Se comprobó la descarga de postes y vehículos, la visibilidad de las puertas y la posición de los coches estacionados respecto a edificios. Una inspección visual mostró que un vehículo del recinto atravesaba la valla. Se ajustó la acera occidental y se repitieron los encuadres. El audio sin salida a 48 kHz distinguió el lado del motor y el accionamiento neumático. El canal próximo dio una amplitud eficaz de 0,029 con puertas cerradas y 0,083 en movimiento.
+
+En la [práctica de la guagua](uso.md#salida-de-una-guagua) se comprobó la demostración en seco en Chrome y Electron. En Chrome, con lluvia y mando simulado, el compacto recorrió 77 m, alcanzó 21,5 km/h, dejó 5 m hasta la trasera y esperó 10,8 s después del primer segundo detenido. La distancia final al paso fue de 2 m. Se recuperó el informe tras recargar y se verificó un intento fallido al omitir la espera. Edge 159, Firefox 162 y WebKit 27.2 abrieron Albahaca, aceleraron y generaron informes. WebKit no equivale a una prueba en Safari.
+
+La grabación local `release/Guagua-35.mp4` procede de 883 capturas de la demostración en Electron, con vista exterior y de cabina. El archivo H.264 dura 35,4 s, con 1.062 fotogramas a 1600 × 900 y 30 FPS, sin pista de audio. Para medir el rendimiento se ejecutó por separado la compilación local con Electron arm64 a 1920 × 1080 y calidad alta en el M2 Max. Cada intervalo de seis segundos en Albahaca empezó después de acelerar y detener el coche. La conducción continua, los equipos de gama baja y la red completa necesitan más ensayos.
+
+| Clima | FPS exterior | Percentil 95 | FPS cabina | Percentil 95 |
+|---|---:|---:|---:|---:|
+| Despejado | 120,10 | 10,1 ms | 119,91 | 10,3 ms |
+| Lluvia | 120,10 | 10,3 ms | 120,14 | 10,2 ms |
+
+Para repetir los ensayos con los datos del mapa y el servidor local preparados, ejecutar desde la raíz del proyecto.
+
+```sh
+node --import tsx tools/transit-traffic.mjs
+node tools/bus-view.mjs http://127.0.0.1:5173/
+node tools/bus-view.mjs http://127.0.0.1:5173/ --rain
+node --import tsx tools/transit.mjs http://127.0.0.1:5173/
+node tools/acoustics.mjs http://127.0.0.1:5173/
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --bus
+npm run build
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --bus
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --bus --rain
+```
+
 ## Frenada y estanques de Siete Palmas
 
 Revisión de la web posterior a 0.3.0 del 22 de diciembre de 2026. Pasaron 64 pruebas de Node, cuatro de Python, la compilación, Prettier y Ruff en los archivos de código modificados. Se regeneraron los tres JSON de parque, estanques y reductores con los mismos SHA-256. Vite mantiene el aviso por tamaño del módulo de coches y Three.js, 590,15 kB antes de comprimir.

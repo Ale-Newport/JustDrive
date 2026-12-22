@@ -1,3 +1,5 @@
+import { bays, schoolArea, schoolParking, yardWalk } from "./albahaca.ts";
+import { busBays, schoolCrossing } from "../../core/saramago.ts";
 import { gardenBuilding, Ponds } from "./ponds.ts";
 import { raisedRoad, kerbParking } from "./calming.ts";
 import { centre, inJunction } from "../../core/lazaro.ts";
@@ -167,6 +169,19 @@ export class Batch {
        diffuseColor.rgb*=.72+.57*base;
        diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
        if(vColor.r<.05) diffuseColor.rgb+=vec3(.017,.026,.037)*(.6+.4*base);
+       vec2 district=gcPosition.xz-vec2(45929.7,10801.7);
+       vec2 lane=vec2(dot(district,vec2(.99313,.117)),dot(district,vec2(.117,-.99313)));
+       if(lane.y> -5. && lane.y<143. && abs(lane.x-.3)<6.13){
+         float q=abs(lane.x-.3);
+         float parking=smoothstep(3.9,4.1,q);
+         float wheel=abs(abs(q-2.)-.82+.13*(gcNoise(lane*.19)-.5));
+         float track=1.-smoothstep(.085,.42,wheel);
+         float stain=gcNoise(lane*vec2(2.4,.51));
+         float depot=smoothstep(3.11,4.37,q)*(1.-smoothstep(15.,28.,lane.y));
+         diffuseColor.rgb*=1.08-track*(.081+.176*stain)-.34*smoothstep(5.52,6.14,q);
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.103,.087,.069),parking*(.091+.18*stain));
+         diffuseColor.rgb*=1.-depot*(.06+.35*smoothstep(.43,.69,gcNoise(lane*1.42)));
+       }
        vec2 delta=gcPosition.xz-vec2(45736.58,11663.48);
        float radial=length(delta);
        if(radial>5.5 && radial<14.15){
@@ -190,7 +205,7 @@ export class Batch {
        }
      }
      ${paved ? pavementShader : ""}
-     if(distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
+     if(distance(vColor.rgb,vec3(.863,.815,.694))<.008||distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
         float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
         diffuseColor.rgb*=.92-.61*wear;
      }
@@ -198,6 +213,16 @@ export class Batch {
        vec2 bark=vec2(dot(localXZ,vec2(.81,.52))+gcNoise(surface*.43)*.13,gcPosition.y);
        float ridges=gcNoise(bark*vec2(46.,2.3));
        diffuseColor.rgb*=.52+.64*ridges+.37*gcNoise(bark*vec2(19.,.72));
+     }
+     if(distance(vColor.rgb,vec3(.539,.462,.332))<.01 || distance(vColor.rgb,vec3(.27,.216,.168))<.009){
+       vec2 coords=gcPosition.xz-vec2(45929.7,10801.7);
+       vec2 pos=vec2(dot(coords,vec2(.117,-.99313)),gcPosition.y);
+       vec2 stone=pos*vec2(1.59,3.36);
+       stone.x+=.5*mod(floor(stone.y),2.);
+       vec2 edge=abs(fract(stone)-.5);
+       float cement=smoothstep(.45,.5,max(edge.x,edge.y));
+       diffuseColor.rgb*=(.73+.24*hash2(floor(stone))+.12*grain-.19*cement);
+       diffuseColor.rgb*=.79+.37*gcNoise(vec2(pos.x*3.,pos.y*.34));
      }
      if(distance(vColor.rgb,vec3(.799,.624,.413))<.007){
        float wash=gcNoise(vec2(dot(localXZ,vec2(.72,.87))*2.3,gcPosition.y*.36));
@@ -209,7 +234,10 @@ export class Batch {
      }
      if(distance(vColor.rgb,vec3(.402,.386,.347))<.014){
        bool onHoya=abs(street.x)<11. && street.y> -31. && street.y<270.;
-       vec2 paving=(onHoya ? street : gcPosition.xz)*2.5;
+       vec2 v=gcPosition.xz-vec2(45929.7,10801.7);
+       vec2 walk=vec2(dot(v,vec2(.99313,.117)),dot(v,vec2(.117,-.99313)));
+       bool onAlbahaca=walk.y> -6. && walk.y<144. && abs(walk.x)<12.;
+       vec2 paving=(onHoya ? street : onAlbahaca? walk : gcPosition.xz)*2.5;
        vec2 grid=abs(fract(paving)-.5);
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
@@ -610,6 +638,7 @@ export class World {
       ...(this.bay?.parked ?? []),
       ...lotOccupancy(net),
       ...kerbParking(net),
+      ...schoolParking(net),
     ];
   }
   markBay(bay: Bay) {
@@ -845,6 +874,7 @@ export class World {
         }
       }
     streets(group, b, props, net, key, this.leaves, this.quality, palm);
+    schoolArea(group, b, props, net, inside);
     if (houses.xyz.length) {
       const mesh = houses.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
@@ -947,6 +977,9 @@ export class World {
       )
         continue;
       const boulevard = falla(r, a.z);
+      const platform = busBays(r, a.z),
+        northExit = r[0] === 44886592 && Math.abs(a.z - 10662.5) < 0.2;
+      const southExit = r[0] === 1248256105 && Math.abs(a.z - 10818.1) < 0.2;
       const hoya = r[0] === 32196776,
         crossing = i === -(this.bay?.edge ?? 0);
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
@@ -970,6 +1003,42 @@ export class World {
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
         if (inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }))
           continue;
+        if (platform || (northExit && d < 3)) {
+          bays(
+            b,
+            props,
+            f,
+            d,
+            end,
+            northExit ? 140.163 : a.z > 10804 ? -l : 0,
+            roadColor,
+          );
+          continue;
+        }
+        if (southExit || northExit) {
+          const taper = (x: number, s: number) =>
+            (s * w) / 2 +
+            clamp(northExit ? (l - x) / (l - 3) : x / l, 0, 1) *
+              (0.3 + s * 2.93);
+          for (const s of [-1, 1]) {
+            const u = taper(d, s),
+              v = taper(end, s);
+            b.quad(f(d, 0), f(end, 0), f(end, v), f(d, u), roadColor);
+            const panel = (start: number, q: number, h: number): V =>
+              f(start, q + taper(start, s) - (s * w) / 2, h);
+            sidewalk(
+              b,
+              panel,
+              d,
+              end,
+              (s * w) / 2,
+              false,
+              false,
+              s < 0 ? yardWalk : 4.85,
+            );
+          }
+          continue;
+        }
         if (crossing && end > 204) crossingPaint(b, f, d, end);
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
@@ -1283,6 +1352,7 @@ export class World {
             this.crossings.set(control[0], signed);
           if (
             this.crossings.get(control[0]) === signed &&
+            !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
           ) {

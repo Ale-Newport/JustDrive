@@ -4,7 +4,7 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
-**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme y los pasos elevados de Manuel de Falla. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla y la línea 35 en Hoya del Enamorado. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 ![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/ortofoto.jpg)
 
@@ -18,7 +18,11 @@ En la web, abre **Punto de partida** y elige **Estadio de Gran Canaria** o **Gra
 
 ![Tribuna del Estadio de Gran Canaria vista desde Matías Vega Guerra](docs/media/estadio.jpg)
 
-En **Academia** hay cinco demostraciones en 3D con los mandos visibles. Prueba [Frenada progresiva](docs/uso.md#frenada-en-manuel-de-falla) para detenerte antes del paso elevado y ver cómo trabaja la suspensión al cruzarlo. En [Glorietas](docs/uso.md#segunda-salida-en-siete-palmas), cede el paso a un turismo en Lomo San Lázaro y continúa por Hoya del Enamorado. Prueba [Tráfico urbano](docs/uso.md#paso-de-peatones-junto-al-parque) para frenar y dejar cruzar a un peatón en Hoya del Enamorado. Elige [Estacionamiento](docs/uso.md#estacionamiento-en-línea) para practicar la marcha atrás en una plaza simulada o [Salida en pendiente](docs/uso.md#salida-en-pendiente-en-la-web) para medir el retroceso durante los primeros 10 m.
+En **Academia** hay seis demostraciones en 3D con los mandos visibles. Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+
+![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
+
+Prueba [Frenada progresiva](docs/uso.md#frenada-en-manuel-de-falla) para detenerte antes del paso elevado y ver cómo trabaja la suspensión al cruzarlo. En [Glorietas](docs/uso.md#segunda-salida-en-siete-palmas), cede el paso a un turismo en Lomo San Lázaro y continúa por Hoya del Enamorado. Prueba [Tráfico urbano](docs/uso.md#paso-de-peatones-junto-al-parque) para frenar y dejar cruzar a un peatón en Hoya del Enamorado. Elige [Estacionamiento](docs/uso.md#estacionamiento-en-línea) para practicar la marcha atrás en una plaza simulada o [Salida en pendiente](docs/uso.md#salida-en-pendiente-en-la-web) para medir el retroceso durante los primeros 10 m.
 
 ![Glorieta de Siete Palmas durante la demostración de la segunda salida](docs/media/glorieta.jpg)
 

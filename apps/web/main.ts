@@ -1,3 +1,4 @@
+import { busSite } from "../../core/bus-lesson.ts";
 import { brakingSite } from "../../core/braking.ts";
 import { ringSite } from "../../core/roundabout.ts";
 import { crossingSite } from "../../core/crossing.ts";
@@ -391,6 +392,9 @@ async function setLesson(i: number, local = false) {
         "<p>Las franjas se han estimado a partir de la ortofoto. Es un ejercicio simulado sin calificación oficial. La demostración usa el compacto automático en seco y sin otros coches.</p>" +
         btn("crossPractice", "Preparar salida") +
         btn("crossDemo", "Ver demostración en 3D", "secondary") +
+        (busSite(net)
+          ? btn("busInfo", "Otra práctica · Salida de una guagua", "secondary")
+          : "") +
         btn("crossLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
     return;
@@ -807,6 +811,31 @@ async function menu(key: string) {
       select(site.edge, site.t);
       break;
     }
+    case "busInfo":
+      return show(
+        "Salida de una guagua",
+        "<p>Tráfico urbano · Calle Albahaca · Línea 35 hacia La Ballena</p><p>Observa la guagua amarilla de tu derecha. Acércate a unos 20 km/h y detente en tu carril entre 2 y 10 m detrás de ella. Espera sin avanzar mientras cierra las puertas, señaliza y se incorpora.</p>" +
+          "<p>Cuando salga, avanza despacio y detente un segundo entre 0,5 y 5 m antes del paso de peatones. Comprueba los dos lados.</p>" +
+          "<p>Dos guaguas simuladas sustituyen al tráfico aleatorio. El tiempo de espera se adapta a tu llegada. Las dos paradas son objetivos del ejercicio sin calificación oficial.</p>" +
+          btn("busPractice", "Preparar salida") +
+          btn("busDemo", "Ver demostración en 3D", "secondary") +
+          btn("lesson:9", "Volver a Tráfico urbano", "secondary"),
+      );
+    case "busPractice":
+    case "busDemo": {
+      const site = busSite(net);
+      if (!site) return setLesson(9, true);
+      dlg.close();
+      if (k === "busDemo") {
+        await start(-1, "busDemo");
+        return menu("busInfo");
+      }
+      choosingGoal = false;
+      s.lesson = 9;
+      s.mode = 2;
+      select(site.edge, site.t);
+      break;
+    }
     case "crossLocal":
       return setLesson(9, true);
     case "crossPractice":
@@ -1189,6 +1218,22 @@ function summary(r: Report) {
           " cm. Un valor negativo indica que se rebasa el límite.</p><p>Medidas del modelo al " +
           (r.parking.done ? "completar la maniobra." : "finalizar la sesión.")
         : "") +
+      (r.transit
+        ? "</p><p>Salida de la guagua 35 · " +
+          (r.transit.done
+            ? "Objetivo completado"
+            : esc(r.transit.error || "Objetivo pendiente")) +
+          (r.transit.stop === undefined
+            ? ""
+            : "</p><p>Parada a " +
+              num(r.transit.stop) +
+              " m de la trasera · Espera tras el primer segundo " +
+              num(r.transit.wait) +
+              " s") +
+          (r.transit.done
+            ? "</p><p>Margen antes del paso " + num(r.transit.margin) + " m"
+            : "")
+        : "") +
       (r.braking
         ? "</p><p>Frenada progresiva · " +
           (r.braking.done
@@ -1325,7 +1370,10 @@ async function start(event = -1, type = "") {
   if (type === "ringDemo" && !ring) return;
   const braking = type === "brakingDemo" ? brakingSite(net) : undefined;
   if (type === "brakingDemo" && !braking) return;
-  const demo = !!braking || !!ring || !!bay || !!cross || type === "hillDemo";
+  const transit = type === "busDemo" ? busSite(net) : undefined;
+  if (type === "busDemo" && !transit) return;
+  const demo =
+    !!transit || !!braking || !!ring || !!bay || !!cross || type === "hillDemo";
   if (!demo && event < 0 && s.mode === 1 && !map.route.length)
     return choose(true);
   if (!demo && event < 0 && s.mode === 3 && !map.route.length)
@@ -1344,8 +1392,18 @@ async function start(event = -1, type = "") {
           ? {
               ...s,
               mode: 2,
-              lesson: braking ? 7 : ring ? 13 : cross ? 9 : bay ? 15 : 17,
-              car: braking || bay || cross || ring ? 0 : 1,
+              lesson: transit
+                ? 9
+                : braking
+                  ? 7
+                  : ring
+                    ? 13
+                    : cross
+                      ? 9
+                      : bay
+                        ? 15
+                        : 17,
+              car: transit || braking || bay || cross || ring ? 0 : 1,
               assist: false,
               density: 0,
               hour: 13,
@@ -1355,7 +1413,8 @@ async function start(event = -1, type = "") {
             ? report.config
             : s,
       ),
-      (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
+      (transit ? { edge: transit.edge, t: transit.t } : undefined) ??
+        (braking ? { edge: braking.edge, t: braking.t } : undefined) ??
         ring ??
         cross ??
         (bay

@@ -1,3 +1,4 @@
+import { customProps } from "./albahaca.ts";
 import { localPavement } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import * as T from "three";
@@ -176,6 +177,8 @@ export function streets(
     colors: T.Color[] = [];
   const m = new T.Object3D();
   for (const [kind, id, ...coords] of features) {
+    if (customProps.has(id) && (kind === "bus_stop" || kind === "pitch"))
+      continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
       continue;
     if (kind === "football" && (id === plan.red.id || id === plan.turf.id))

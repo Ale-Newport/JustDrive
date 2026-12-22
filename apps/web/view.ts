@@ -1,3 +1,4 @@
+import { Guagua } from "./bus.ts";
 import { Lighting } from "./lighting.ts";
 import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
@@ -44,6 +45,7 @@ export class View {
   root = new T.Group();
   model: T.Group;
   actors: T.Group[] = [];
+  buses = new Map<number, Guagua>();
   s: Settings;
   light = new T.DirectionalLight();
   private sunRight = new T.Vector3();
@@ -765,7 +767,27 @@ export class View {
       this.flash ? this.indicator : 0,
       offsets,
     );
-    actors.forEach((p, i) => {
+    for (const bus of this.buses.values()) bus.model.visible = false;
+    let visibleCars = 0;
+    actors.forEach((p) => {
+      if (p.bus !== undefined) {
+        let bus = this.buses.get(p.bus);
+        if (!bus) {
+          bus = new Guagua(p.bus, this.shade);
+          this.reflections?.apply(bus.body);
+          root.add(bus.model);
+          this.buses.set(p.bus, bus);
+        }
+        bus.model.visible = true;
+        bus.animate(
+          p,
+          world.net,
+          t,
+          lights || s.weather === 2 || s.weather === 3,
+        );
+        return;
+      }
+      const i = visibleCars++;
       if (!this.actors[i]) {
         const g = vehicleMesh(trafficModel(i), true, s.quality > 0);
         this.reflections?.apply(g);
@@ -797,7 +819,7 @@ export class View {
         t % 1 < 0.52 ? p.indicator || 0 : 0,
       );
     });
-    this.actors.forEach((g, i) => (g.visible = i < actors.length));
+    this.actors.forEach((g, i) => (g.visible = i < visibleCars));
     world.parked.forEach((p, i) => {
       let g = this.parked.get(i);
       if (Math.hypot(p.x - car.x, p.z - car.z) > 124) {

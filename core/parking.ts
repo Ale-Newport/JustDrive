@@ -1,3 +1,5 @@
+import { albahaca, curb, laneCentre } from "./saramago.ts";
+import stopPlan from "./transit.json";
 import { north, south } from "./surface.ts";
 import measurements from "./parque.json";
 import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
@@ -104,16 +106,43 @@ export function wheelExtent(spec: (typeof cars)[number], heading: number) {
 // The wheel envelope, unlike a body rectangle, allows overhang at the curb.
 // The curb is only present on the modelled straight section, clear of driveways.
 export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
-  const origin = local(c, bay.origin),
+  return straightCurb(
+    c,
+    bay.origin,
+    bay.halfWidth,
+    0,
+    measurements.crossing.from - 1,
+  );
+}
+
+export function schoolCurb(c: Vehicle) {
+  const [south, north] = stopPlan.crossings;
+  return straightCurb(
+    c,
+    offset(albahaca, 0, laneCentre),
+    curb,
+    south.hi + 1,
+    north.lo - 1,
+  );
+}
+
+function straightCurb(
+  c: Vehicle,
+  base: Pose,
+  halfWidth: number,
+  from: number,
+  to: number,
+): Contact | undefined {
+  const origin = local(c, base),
     spec = cars[c.index];
   if (
-    origin.along < -3 ||
-    origin.along > measurements.crossing.to + 3 ||
-    Math.abs(Math.abs(origin.right) - bay.halfWidth) > 3.4
+    origin.along < from - 3 ||
+    origin.along > to + 3 ||
+    Math.abs(Math.abs(origin.right) - halfWidth) > 3.4
   )
     return;
   const side = Math.sign(origin.right);
-  const yaw = c.yaw - bay.origin.yaw,
+  const yaw = c.yaw - base.yaw,
     cos = Math.cos(yaw),
     sin = Math.sin(yaw);
   let depth = 0,
@@ -123,11 +152,10 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
       v = (i % 2 ? 1 : -1) * spec.track * 0.5;
     const arm = u * cos - v * sin,
       d = origin.along + arm;
-    if (d < 0 || d > measurements.crossing.from - 1) continue;
+    if (d < from || d > to) continue;
     const heading = yaw + c.tyres[i].steer;
     const span = wheelExtent(spec, heading);
-    const pen =
-      side * (origin.right + u * sin + v * cos) + span - bay.halfWidth;
+    const pen = side * (origin.right + u * sin + v * cos) + span - halfWidth;
     if (pen > depth) {
       depth = pen;
       lever = -side * arm;
@@ -135,8 +163,8 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
   }
   if (depth > 0)
     return {
-      nx: side * Math.sin(bay.origin.yaw),
-      nz: -side * Math.cos(bay.origin.yaw),
+      nx: side * Math.sin(base.yaw),
+      nz: -side * Math.cos(base.yaw),
       depth,
       lever,
     };

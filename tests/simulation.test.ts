@@ -1,22 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { gunzipSync } from "node:zlib";
-import { Network, angle, width, lanes } from "../core/network.ts";
+import { binary, net, beforePalmas } from "./network-fixture.ts";
+import { angle, width, lanes } from "../core/network.ts";
 import { advance, step, vehicle, shift, cars } from "../core/vehicle.ts";
 import { grade, result } from "../core/exam.ts";
-import { Palmas } from "../core/palmas.ts";
 import { Traffic, phase } from "../core/traffic.ts";
-const binary = (key: string) =>
-  new Uint8Array(gunzipSync(readFileSync("public/world/" + key + ".bin")))
-    .buffer;
-const net = new Network(
-  JSON.parse(readFileSync("public/world/manifest.json", "utf-8")),
-  JSON.parse(new TextDecoder().decode(binary("network"))),
-  new Int32Array(binary("positions")),
-  new Uint32Array(binary("edges")),
-);
-net.heights = new Uint16Array(binary("height"));
 const start = 20021,
   p = net.point(start, 0.23, true);
 test("origen métrico, red y relieve", () => {
@@ -187,12 +175,6 @@ test("recuperar una respuesta temporal sin reintentar un recurso inexistente", a
   );
   assert.equal(calls, 3);
 });
-
-const layer = (file: string) =>
-  new Uint8Array(gunzipSync(readFileSync("public/palmas/" + file + ".bin")));
-const beforePalmas = net.height(29514, 30512);
-net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
-net.profileStructures();
 
 test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MDT", () => {
   assert.ok(net.palmas);

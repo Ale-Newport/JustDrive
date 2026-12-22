@@ -1,0 +1,494 @@
+import { approachingEntry } from "./ring-lanes.ts";
+import plan from "./transit.json";
+import {
+  angle,
+  clamp,
+  distance,
+  type Network,
+  type Point,
+  type Pose,
+} from "./network.ts";
+import {
+  hullContact,
+  overlapsLevel,
+  trafficModel,
+  bodyCenter,
+} from "./contact.ts";
+import { local, offset } from "./parking.ts";
+import { cars } from "./vehicle.ts";
+import { albahaca, halfLane, curb, laneCentre } from "./saramago.ts";
+
+export const busBody = {
+  length: 10.4,
+  width: 2.48,
+  base: 5.2,
+  track: 2.04,
+  staticFront: 0.5,
+  wheel: 0.466,
+};
+export type Coach = Pose & {
+  edge: number;
+  v: number;
+  indicator: number;
+  braking: boolean;
+  bus: number;
+  doors: number;
+  kneel: number;
+  travel: number;
+  steer: number;
+  roll: number;
+  pitch: number;
+  platform?: number;
+  dwell: number;
+};
+type Sample = Point & { edge: number; station: number };
+type Body = Pose & { edge?: number; v?: number; index?: number };
+type PathStop = (typeof plan.routes)[number]["stops"][number] & {
+  station: number;
+};
+const ease = (t: number) => {
+  const a = clamp(t, 0, 1);
+  return a * a * (3 - 2 * a);
+};
+const tangent = (a: Point, b: Point) => Math.atan2(b.z - a.z, b.x - a.x);
+
+// Resolve a contiguous, legal part of each ordered bus relation, without
+// relying on the importer's edge numbering or filling gaps with a detour.
+function trace(net: Network, route: (typeof plan.routes)[number]) {
+  const ids = route.ways;
+  const start = route.stops[0],
+    goal = route.stops.at(-1)!;
+  const first = [...net.near(start.x, start.z, 120)].filter(
+    (i) => net.way(i)[0] === ids[0],
+  );
+  const path: number[] = [];
+  let edge = first.find(
+    (i) =>
+      !net.choices(-i).some((j) => net.way(j)[0] === ids[0]) &&
+      net.choices(i).some((j) => net.way(j)[0] === ids[0]),
+  );
+  if (!edge) return;
+  let index = 0;
+  for (let n = 0; n < 128; n++) {
+    path.push(edge);
+    const options = net.choices(edge);
+    const next =
+      options.find((j) => net.way(j)[0] === ids[index + 1]) ??
+      options.find((j) => net.way(j)[0] === ids[index]);
+    if (!next) break;
+    if (net.way(next)[0] !== ids[index]) index++;
+    if (path.includes(next)) return;
+    edge = next;
+  }
+  if (
+    index !== ids.length - 1 ||
+    distance(net.point(path.at(-1)!, 1), goal) > 180
+  )
+    return;
+  return path;
+}
+
+// Resample the lane at sub-metre spacing. Smooth its corners before
+// computing arc length so speed and steering use the same path.
+export class BusPath {
+  readonly samples: Sample[] = [];
+  readonly junctions = new Map<number, number>();
+  readonly entries: { edge: number; station: number }[] = [];
+  readonly crossings: { edge: number; station: number }[] = [];
+  readonly stops: PathStop[] = [];
+  readonly curves: { station: number; speed: number }[] = [];
+  length = 0;
+  constructor(
+    net: Network,
+    public direction: number,
+    readonly edges: number[],
+  ) {
+    const route = plan.routes[direction];
+    const joins: number[] = [];
+    const controls: number[] = [];
+    for (const edge of edges) {
+      const count = Math.ceil(net.len(edge) / 0.42);
+      for (let j = 0; j < count; j++) {
+        const p = net.point(edge, j / count, true);
+        if (net.way(edge)[0] === 44886592 || net.way(edge)[0] === 1248256105) {
+          const { along } = local(p, albahaca),
+            sign = direction === 0 ? 1 : -1;
+          const main = halfLane + sign * laneCentre;
+          // The 663 platform lies near the zebra. Leave the entire rear
+          // overhang beyond the stripes before opening the doors.
+          const center = direction === 0 ? 10 : 14.8;
+          const bay = curb + sign * laneCentre - busBody.width / 2 - 0.335;
+          const q =
+            (main - 1.56) * ease((along + 13) / 12) * ease((155 - along) / 15) +
+            (bay - main) * ease((25 - Math.abs(along - center)) / 18);
+          Object.assign(p, offset(p, 0, q));
+        }
+        this.samples.push({ x: p.x, z: p.z, edge, station: 0 });
+      }
+      joins.push(this.samples.length - 1);
+      if (net.controls.get(net.to(edge))?.[2] === "crossing")
+        controls.push(this.samples.length - 1);
+    }
+    for (const radius of [13, 10, 8]) {
+      const src = this.samples.map(({ x, z }) => ({ x, z }));
+      this.samples.forEach((v, i) => {
+        const r = Math.min(i, src.length - 1 - i, radius);
+        let x = 0,
+          z = 0;
+        for (let j = i - r; j <= i + r; j++) {
+          x += src[j].x;
+          z += src[j].z;
+        }
+        v.x = x / (2 * r + 1);
+        v.z = z / (2 * r + 1);
+      });
+    }
+    this.samples.forEach((p, i) => {
+      if (i) this.length += distance(p, this.samples[i - 1]);
+      p.station = this.length;
+    });
+    for (const i of joins) {
+      const from = this.samples[i].edge,
+        to = this.samples[i + 1]?.edge;
+      this.junctions.set(net.to(from), this.samples[i].station);
+      if (to && !net.way(from)[9] && net.way(to)[9])
+        this.entries.push({ edge: to, station: this.samples[i].station });
+    }
+    for (const i of controls) {
+      const { edge, station } = this.samples[i];
+      this.crossings.push({ edge, station });
+    }
+    for (const stop of route.stops) {
+      const nearest = this.samples.reduce((a, b) =>
+        distance(a, stop) < distance(b, stop) ? a : b,
+      );
+      if (distance(nearest, stop) > 9) return;
+      let station = nearest.station - 4.1;
+      if (stop.ref === 663 || stop.ref === 670) {
+        const along = stop.ref === 663 ? 10 : 14.8;
+        station =
+          nearest.station +
+          (along - local(nearest, albahaca).along) * (direction === 0 ? 1 : -1);
+      }
+      this.stops.push({ ...stop, station });
+    }
+    for (const i of joins) {
+      const { station } = this.samples[i];
+      for (
+        let d = Math.max(3, station - 8);
+        d <= Math.min(this.length - 3, station + 8);
+        d += 2
+      ) {
+        const k = Math.abs(angle(this.at(d + 2).yaw - this.at(d - 2).yaw)) / 4;
+        if (k > 0.02)
+          this.curves.push({ station: d, speed: Math.sqrt(1.42 / k) });
+      }
+    }
+  }
+  point(station: number) {
+    const samples = this.samples;
+    let a = 0,
+      b = samples.length - 1;
+    while (b - a > 1) {
+      const mid = (a + b) >> 1;
+      if (samples[mid].station < station) a = mid;
+      else b = mid;
+    }
+    const p = samples[a],
+      q = samples[b],
+      t = clamp(
+        (station - p.station) / Math.max(1e-6, q.station - p.station),
+        0,
+        1,
+      );
+    return {
+      x: p.x + (q.x - p.x) * t,
+      z: p.z + (q.z - p.z) * t,
+      edge: t < 0.5 ? p.edge : q.edge,
+    };
+  }
+  at(d: number) {
+    return {
+      ...this.point(d),
+      yaw: tangent(
+        this.point(d - busBody.base / 2),
+        this.point(d + busBody.base / 2),
+      ),
+    };
+  }
+}
+const paths = new WeakMap<Network, BusPath[]>();
+export function busPaths(net: Network) {
+  const hit = paths.get(net);
+  if (hit) return hit;
+  const result: BusPath[] = [];
+  plan.routes.forEach((r, dir) => {
+    const edges = trace(net, r);
+    if (!edges) return;
+    const path = new BusPath(net, dir, edges);
+    if (
+      path.stops.length === 3 &&
+      path.stops.every(
+        (stop, i) =>
+          stop.station > 10 &&
+          stop.station < path.length - 8 &&
+          (!i || stop.station > path.stops[i - 1].station + 70),
+      )
+    )
+      result.push(path);
+  });
+  paths.set(net, result);
+  return result;
+}
+const duration = 9;
+export class Bus {
+  actor: Coach;
+  next: number;
+  accel = 0;
+  constructor(
+    public path: BusPath,
+    start = 8,
+    speed = 0,
+  ) {
+    this.next = path.stops.filter((s) => s.station < start).length;
+    this.actor = {
+      ...path.at(start),
+      bus: path.direction,
+      travel: start,
+      v: speed,
+      doors: 0,
+      kneel: 0,
+      indicator: 0,
+      braking: false,
+      steer: 0,
+      roll: 0,
+      pitch: 0,
+      dwell: 0,
+    };
+  }
+  tick(
+    dt: number,
+    net: Network,
+    player: Body,
+    playerEdge: number,
+    actors: Body[],
+    other: Coach[],
+    walk: (edge: number) => boolean,
+  ) {
+    const a = this.actor,
+      path = this.path,
+      stop = path.stops[this.next];
+    const to = stop ? stop.station - a.travel : Infinity;
+    const last = path.stops[this.next - 1];
+    const leaving = last && a.travel - last.station < 18;
+    const roadLimit = net.way(a.edge)[7] || 30;
+    let limit = Math.min(9.3, roadLimit / 3.6);
+    for (const curve of path.curves) {
+      const d = curve.station - a.travel;
+      if (d > -3 && d < 44)
+        limit = Math.min(
+          limit,
+          Math.sqrt(curve.speed ** 2 + 2.6 * Math.max(d - 2, 0)),
+        );
+    }
+    const bend = angle(path.at(a.travel + 13).yaw - a.yaw);
+    a.indicator = leaving
+      ? -1
+      : to < 29
+        ? a.dwell > duration - 1.6
+          ? -1
+          : 1
+        : Math.abs(bend) > 0.42
+          ? Math.sign(bend)
+          : 0;
+    if (to < 65)
+      limit = Math.min(
+        limit,
+        Math.sqrt(4.35 ** 2 + 2.6 * Math.max(to - 24, 0)),
+      );
+    if (leaving) limit = Math.min(limit, 4.35);
+    let remaining = Math.min(to, path.length - 28 - a.travel);
+    // A 10 m bus needs to clear the merge with its tail. Check the
+    // circulating lane early, until the nose commits to the entry.
+    for (const entry of path.entries) {
+      const d = entry.station - a.travel;
+      if (d < 6.4 || d > 52) continue;
+      limit = Math.min(limit, Math.sqrt(4.35 ** 2 + 2.6 * Math.max(d - 10, 0)));
+      if (
+        approachingEntry(net, entry.edge, player, playerEdge, 7) ||
+        actors.some((p) =>
+          approachingEntry(net, entry.edge, p, p.edge ?? 0, 7),
+        ) ||
+        other.some(
+          (o) => o !== a && approachingEntry(net, entry.edge, o, o.edge, 10),
+        )
+      ) {
+        remaining = Math.min(remaining, d - 9.2);
+      }
+    }
+    for (const crossing of path.crossings) {
+      const d = crossing.station - a.travel;
+      if (d > busBody.length / 2 + 2.2 && d < 60 && walk(crossing.edge))
+        remaining = Math.min(remaining, d - busBody.length / 2 - 3.85);
+    }
+    // Sweep the bus envelope along the future curve. A car that is alongside
+    // the platform must be allowed to pass before we rejoin the driving lane.
+    const scan = Math.min(48, Math.max(15, 9 + a.v * 1.1 + (a.v * a.v) / 5));
+    const check = (p: Body, index: number, isBus = false) => {
+      if (
+        p === a ||
+        distance(p, a) > scan + 12 ||
+        !overlapsLevel(net, a, a.edge, p, p.edge ?? playerEdge)
+      )
+        return;
+      const size = isBus ? busBody : cars[index];
+      const centre = p === player ? bodyCenter(p, cars[index]) : p;
+      const { along, right } = local(centre, a);
+      if (along < -size.length / 2 && Math.abs(right) < 2.7) return;
+      if (
+        leaving &&
+        Math.abs(right) < 4.4 &&
+        right < 0 &&
+        Math.abs(Math.sin(p.yaw - a.yaw)) < 0.32 &&
+        Math.cos(p.yaw - a.yaw) > 0 &&
+        along < 6 &&
+        along + 1.8 * (p.v ?? 0) > -6 &&
+        Math.abs(right) > 2.0
+      )
+        remaining = 0;
+      if (along < 0) return;
+      // Oncoming traffic in the other lane must not be mistaken for a
+      // queue, especially on the tighter arcs at either end of the street.
+      if (
+        Math.cos(p.yaw - a.yaw) < -0.55 &&
+        Math.abs(right) > (size.width + busBody.width) / 2 + 0.12
+      )
+        return;
+      for (let d = 0; d < scan && d < remaining + 2.1; d += 0.7) {
+        const here = path.at(a.travel + d);
+        if (hullContact(here, busBody, centre, size)) {
+          remaining = Math.min(remaining, d - 2.1);
+          break;
+        }
+      }
+    };
+    check(player, player.index ?? 0);
+    actors.forEach((p, i) => check(p, trafficModel(i)));
+    other.forEach((p) => check(p, 0, true));
+    if (stop && to <= 0.015 && a.v < 0.08) {
+      a.travel = stop.station;
+      a.dwell += dt;
+      a.v = 0;
+      a.braking = true;
+      this.accel = 0;
+      a.platform = stop.ref;
+      a.doors =
+        ease((a.dwell - 0.6) / 1.05) * ease((duration - 1.65 - a.dwell) / 1.05);
+      a.kneel = ease(a.dwell / 0.85) * ease((duration - 0.8 - a.dwell) / 0.85);
+      if (a.dwell >= duration) {
+        this.next++;
+        a.dwell = 0;
+        a.platform = undefined;
+      }
+    } else {
+      const target = Math.min(limit, Math.sqrt(3.1 * Math.max(0, remaining)));
+      const wanted =
+        remaining <= (a.v * a.v) / 3.1 + 0.12 && a.v > 0.08
+          ? -Math.min(4.75, (a.v * a.v) / (2 * Math.max(0.01, remaining)))
+          : clamp((target - a.v) * 3.1, -4.75, 1.22);
+      const hard = remaining < (a.v * a.v) / 4.7 + 0.6;
+      this.accel += clamp(
+        wanted - this.accel,
+        -(hard ? 15 : 3.2) * dt,
+        2.6 * dt,
+      );
+      if (remaining > 0 && a.v > 0 && a.v * a.v > 3.5 * remaining)
+        this.accel = Math.min(this.accel, wanted);
+      const v = Math.max(0, a.v + this.accel * dt);
+      const advance = Math.max(0, Math.min(remaining, (a.v + v) * 0.5 * dt));
+      a.travel += advance;
+      a.v = advance >= remaining ? 0 : v;
+      a.braking = this.accel < -0.15 || a.v < 0.1;
+    }
+    Object.assign(a, path.at(a.travel));
+    const k = angle(path.at(a.travel + 1).yaw - path.at(a.travel - 1).yaw) / 2;
+    a.steer = Math.atan(busBody.base * k);
+    a.roll += (clamp(-0.022 * k * a.v * a.v, -0.05, 0.05) - a.roll) * dt * 4;
+    a.pitch += (this.accel * 0.006 - a.pitch) * dt * 5;
+  }
+}
+
+// Stream one vehicle per direction around the nearest stop. Timings are
+// independent of real timetables. Never recycle a vehicle beside the driver.
+export class Service {
+  runs: Bus[] = [];
+  private nextSpawn = [0, 0];
+  private time = 0;
+  constructor(private net: Network) {}
+  get actors() {
+    return this.runs.map((r) => r.actor);
+  }
+  occupied(node: number, bus: Coach) {
+    const run = this.runs.find((r) => r.actor === bus);
+    const station = run?.path.junctions.get(node);
+    if (station === undefined) return false;
+    const gap = station - bus.travel;
+    return (
+      gap > -busBody.length / 2 - 2.5 &&
+      gap < busBody.length / 2 + 3.1 * bus.v + 3
+    );
+  }
+  populate(player: Pose, cars: Pose[]) {
+    this.runs = this.runs.filter((run) => {
+      const a = run.actor,
+        end = a.travel > run.path.length - 28.01;
+      if (distance(player, a) < (end ? 150 : 420)) return true;
+      this.nextSpawn[a.bus] = this.time + (end ? 17 : 5);
+      return false;
+    });
+    if (Math.abs(player.x - 45935) > 480 || Math.abs(player.z - 10670) > 515)
+      return;
+    for (const path of busPaths(this.net)) {
+      if (
+        this.nextSpawn[path.direction] > this.time ||
+        this.runs.some((run) => run.path === path)
+      )
+        continue;
+      const near = path.stops.reduce((a, b) =>
+        distance(a, player) < distance(b, player) ? a : b,
+      );
+      if (distance(near, player) > 224) continue;
+      const lead = near === path.stops[1] ? (path.direction ? 46 : 17) : 30;
+      const first = this.time === 0;
+      const starts = first ? [lead, 8, 0, 85, 155] : [175, 225, 270];
+      for (const ahead of starts) {
+        const start = Math.max(8, near.station - ahead);
+        const p = path.at(start);
+        if (
+          distance(player, p) < (first ? 14 : 125) ||
+          cars.some((q) => distance(q, p) < 20) ||
+          this.runs.some((r) => distance(r.actor, p) < 12)
+        )
+          continue;
+        this.runs.push(
+          new Bus(path, start, ahead === 0 ? 0 : ahead <= 20 ? 3.7 : 6),
+        );
+        break;
+      }
+    }
+  }
+  tick(
+    dt: number,
+    time: number,
+    player: Body,
+    playerEdge: number,
+    cars: Body[],
+    walk: (edge: number) => boolean,
+  ) {
+    this.time = time;
+    if (!this.runs.length) return;
+    const actors = this.actors;
+    for (const run of this.runs)
+      run.tick(dt, this.net, player, playerEdge, cars, actors, walk);
+  }
+}

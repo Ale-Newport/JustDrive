@@ -6,5 +6,9 @@
   "estanques.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455705,3108650,455965,3109110&WIDTH=1040&HEIGHT=1840&FORMAT=image/jpeg",
     "f8b6b029e1dab3afe65ec9a5656656756af99ebb891b25d43fd0c81415ca17b6"
+  ],
+  "saramago.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455800,3109060,456100,3109500&WIDTH=1500&HEIGHT=2200&FORMAT=image/jpeg",
+    "551fca09b2a8c0e9c0e7835c18795c419de762ac8443cd13daa5de0bb330efae"
   ]
 }

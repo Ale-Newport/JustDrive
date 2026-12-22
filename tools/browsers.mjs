@@ -18,6 +18,11 @@ for (const [app, type, opts] of [
     });
     await page.goto(url, { timeout: 60000 });
     await page.waitForSelector("#go:enabled");
+    if (process.argv.includes("--bus")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:7"]').click();
+      assert.match(await page.locator("#street").innerText(), /Albahaca/);
+    }
     console.log(
       app,
       browser.version(),

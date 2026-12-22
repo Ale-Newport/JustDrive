@@ -1,3 +1,4 @@
+import type { BusAttempt } from "../../core/bus-lesson.ts";
 import type { BrakingAttempt } from "../../core/braking.ts";
 import type { RingAttempt } from "../../core/roundabout.ts";
 import type { CrossingAttempt, Walker } from "../../core/crossing.ts";
@@ -140,6 +141,7 @@ export type Incident = {
 };
 export type Report = {
   parking?: ParkingAttempt;
+  transit?: BusAttempt;
   braking?: BrakingAttempt;
   ring?: RingAttempt;
   crossing?: CrossingAttempt;

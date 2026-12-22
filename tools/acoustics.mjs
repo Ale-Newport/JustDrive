@@ -33,7 +33,20 @@ try {
           { gas, clutch: 0, brake: 0, hand: false, steer: 0 },
           wet,
           cabin,
-          passing ? [{ x: 0, z: 3, yaw: 0 }] : [],
+          passing === "doors" || passing === "bus"
+            ? [
+                {
+                  x: 0,
+                  z: -5,
+                  yaw: 0,
+                  bus: 0,
+                  v: 0,
+                  doors: passing === "doors" ? 0.5 : 0,
+                },
+              ]
+            : passing
+              ? [{ x: 0, z: 3, yaw: 0 }]
+              : [],
         );
         const data = await engine.ctx.startRendering();
         const rms = [];
@@ -55,6 +68,8 @@ try {
         ev: await scenario(8, 3700, 18, 1, false, false),
         rain: await scenario(0, 3700, 18, 1, true, false),
         cabin: await scenario(0, 3700, 18, 1, true, true),
+        bus: await scenario(0, 0, 0, 0, false, false, "bus"),
+        doors: await scenario(0, 0, 0, 0, false, false, "doors"),
         right: await scenario(0, 0, 0, 0, false, false, true),
       };
     } finally {
@@ -69,6 +84,10 @@ try {
   assert.ok(result.rain.rms[0] > result.load.rms[0]);
   assert.ok(result.cabin.rms[0] < result.rain.rms[0]);
   assert.ok(result.ev.rms[0] > 0 && result.ev.rms[0] !== result.load.rms[0]);
+  assert.ok(
+    result.doors.rms[0] > result.bus.rms[0] &&
+      result.bus.rms[0] > result.bus.rms[1],
+  );
   assert.ok(result.right.rms[0] < result.right.rms[1]);
 } finally {
   await browser.close();

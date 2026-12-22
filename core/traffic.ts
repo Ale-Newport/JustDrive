@@ -1,5 +1,8 @@
+import { Service, type Coach, busBody } from "./transit.ts";
+import { albahaca, halfLane, laneCentre, busBays } from "./saramago.ts";
+import { local, offset } from "./parking.ts";
 import { passageSpeed } from "./calming.ts";
-import { ringLane, type Lane } from "./ring-lanes.ts";
+import { approachingEntry, ringLane, type Lane } from "./ring-lanes.ts";
 import { ringWay, inJunction } from "./lazaro.ts";
 import { approachLane, onStripes } from "./roundabout.ts";
 import { ParkCrossing } from "./crossing.ts";
@@ -22,12 +25,15 @@ export const phase = (time: number, yaw: number) => {
   const n = stage(time, yaw);
   return n < 24 ? "green" : n < 27 ? "amber" : "red";
 };
-export type Participant = Pose & {
-  edge?: number;
-  braking?: boolean;
-  indicator?: number;
-  v?: number;
-};
+export type Participant =
+  | Coach
+  | (Pose & {
+      bus?: undefined;
+      edge?: number;
+      braking?: boolean;
+      indicator?: number;
+      v?: number;
+    });
 type Agent = Participant & {
   lane?: Lane;
   edge: number;
@@ -70,37 +76,22 @@ function passage(net: Network, i: number, time: number) {
   const start = 29 + (id % 4);
   return t >= start && t < start + duration ? (t - start) / duration : null;
 }
-// Remaining path along the circulating carriageway. Close on a curve
-// does not necessarily mean travelling towards this particular entry.
-export function approachingEntry(
-  net: Network,
-  ring: number,
-  other: Pose,
-  edge: number,
-) {
-  if (!edge || !net.way(edge)[9]) return false;
-  const merge = net.from(ring),
-    speed = Math.max(0, Number("v" in other ? other.v : 5));
-  const horizon = Math.min(34, 5.5 + speed * 2.7);
-  if (distance(other, net.node(merge)) > horizon + 4) return false;
-  let along = net.len(edge) * (1 - net.project(other, edge).t);
-  for (let j = 0; j < 40 && along < horizon; j++) {
-    if (net.to(edge) === merge) return true;
-    const next = net.choices(edge).find((i) => net.way(i)[9]);
-    if (!next || next === ring) break;
-    along += net.len(next);
-    edge = next;
-  }
-  return false;
-}
+export { approachingEntry } from "./ring-lanes.ts";
 export class Traffic {
   agents: Agent[] = [];
+  service: Service;
+  get participants(): Participant[] {
+    return this.service.runs.length
+      ? [...this.agents, ...this.service.actors]
+      : this.agents;
+  }
   crossing?: ParkCrossing;
   random: () => number;
   net: Network;
   density: number;
   constructor(net: Network, density: number, seed: number) {
     this.net = net;
+    this.service = new Service(net);
     this.density = density;
     this.random = rng(seed);
     const axis = hoyaAxis(net);
@@ -109,6 +100,7 @@ export class Traffic {
   populate(p: Pose) {
     const net = this.net;
     this.agents = this.agents.filter((a) => distance(a, p) < 240);
+    if (this.density) this.service.populate(p, this.agents);
     if (this.agents.length >= this.density * 5) return;
     const edges = [...net.near(p.x, p.z, 150)].filter(
       (i) => net.len(i) > 14 && net.way(i)[3] !== 8,
@@ -127,6 +119,7 @@ export class Traffic {
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
         (this.crossing && distance(pos, this.crossing.at) < 15) ||
+        this.service.runs.some((r) => distance(r.actor, pos) < 28) ||
         this.agents.some((a) => distance(pos, a) < 14)
       )
         continue;
@@ -148,6 +141,15 @@ export class Traffic {
     const net = this.net;
     if (this.density || this.crossing?.attempt)
       this.crossing?.tick(time, player, this.agents);
+    this.service.tick(
+      dt,
+      time,
+      player,
+      playerEdge,
+      this.agents,
+      (edge) => passage(net, edge, time) !== null,
+    );
+    const buses = this.service.actors;
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
@@ -155,8 +157,19 @@ export class Traffic {
         control = applies(net, i),
         options = net.choices(i);
       if (a.lane) a.next = a.lane.edges[a.lane.index].next ?? 0;
-      if (!a.next && options.length)
-        a.next = options[Math.floor(this.random() * options.length)];
+      if (!a.next && options.length) {
+        // A near reversal from a through lane into a parallel access
+        // road would require a multi-point manoeuvre.
+        const yaw = net.segment(i).yaw;
+        const direct =
+          options.length > 1
+            ? options.filter(
+                (j) => Math.abs(angle(net.segment(j).yaw - yaw)) < 2.45,
+              )
+            : options;
+        const choices = direct.length ? direct : options;
+        a.next = choices[Math.floor(this.random() * choices.length)];
+      }
       const turn = a.next
         ? angle(net.segment(a.next).yaw - net.segment(i).yaw)
         : 0;
@@ -250,6 +263,74 @@ export class Traffic {
           if (a.wait > 1.5) a.done = true;
         }
       }
+      for (const bus of buses) {
+        if (distance(bus, a) > 60 || !overlapsLevel(net, a, i, bus, bus.edge))
+          continue;
+        const { along, right } = local(bus, a);
+        // Keep following distance along the arc even before the front
+        // vehicle is directly in the follower's field of view.
+        if (r[9] && net.way(bus.edge)[9] && distance(a, bus) < 24) {
+          let cursor = i,
+            ahead = -a.t * net.len(i);
+          for (let k = 0; k < 14 && ahead < 32; k++) {
+            if (cursor === bus.edge) {
+              ahead += net.project(bus, cursor).t * net.len(cursor);
+              if (ahead > 0)
+                gap = Math.min(gap, ahead - busBody.length / 2 - 2.2);
+              break;
+            }
+            ahead += net.len(cursor);
+            cursor = net.choices(cursor).find((j) => net.way(j)[9]) ?? 0;
+            if (!cursor || cursor === i) break;
+          }
+        }
+        const h = bus.yaw - a.yaw,
+          c = Math.cos(h),
+          s = Math.abs(Math.sin(h));
+        const slot = 0.5 * (busBody.width * Math.abs(c) + busBody.length * s);
+        const span = 0.5 * (busBody.length * Math.abs(c) + busBody.width * s);
+        // Leave the bay exit free once the bus signals. Existing traffic
+        // beside the rear doors continues so the driver can find a gap.
+        if (
+          along > span + 1.6 &&
+          (Math.abs(right) < slot + 1.05 ||
+            (bus.indicator === -1 && c > 0.88 && right > 0 && right < 4.35)) &&
+          !(c < -0.64 && Math.abs(local(a, bus).right) > 2.35)
+        )
+          gap = Math.min(gap, along - span - 1);
+        // The last approach can be just eight metres long. Reserve
+        // space before its upstream crossing to brake at a normal rate.
+        let leg = i,
+          reach = d;
+        for (let j = 0; j < 5 && reach < 44; j++) {
+          const choices = net.choices(leg);
+          const outgoing =
+            j === 0 ? a.next : choices.length === 1 ? choices[0] : 0;
+          const joins = outgoing && !net.way(leg)[9] && net.way(outgoing)[9];
+          const across =
+            choices.length > 1 &&
+            Math.abs(Math.sin(net.segment(leg).yaw - bus.yaw)) > 0.49;
+          if (
+            reach > 3.1 &&
+            (joins ||
+              across ||
+              (j === 0 && choices.length > 1 && Math.abs(turn) > 0.46)) &&
+            this.service.occupied(net.to(leg), bus)
+          ) {
+            gap = Math.min(gap, reach - (joins ? 5.3 : 3.85));
+            break;
+          }
+          if (!outgoing || net.way(outgoing)[9]) break;
+          leg = outgoing;
+          reach += net.len(leg);
+        }
+        if (
+          entering &&
+          d < 30 &&
+          approachingEntry(net, a.next, bus, bus.edge, 7)
+        )
+          gap = Math.min(gap, d - 3.85);
+      }
       for (const b of [player, ...this.agents]) {
         if (
           b === a ||
@@ -323,6 +404,18 @@ export class Traffic {
       const next =
         a.lane?.edges[a.lane.index].position(a.t) ??
         approachLane(net, a.edge, a.t);
+      if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
+        const d = local(next, albahaca).along;
+        Object.assign(
+          next,
+          offset(
+            next,
+            0,
+            clamp(Math.min(d / 8, (140 - d) / 8), 0, 1) *
+              (halfLane + Math.sign(a.edge) * laneCentre - 1.56),
+          ),
+        );
+      }
       const k = clamp(dt * 10, 0, 1);
       a.x += (next.x - a.x) * k;
       a.z += (next.z - a.z) * k;

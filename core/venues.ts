@@ -45,10 +45,28 @@ export const venues = [
     z: 11039,
     road: { x: 45892.38, z: 10991.57 },
   },
+  {
+    name: "Guagua 35 · Hoya del Enamorado (IES José Saramago)",
+    way: 1248256105,
+    x: 45937.7,
+    z: 10794.7,
+    road: { x: 45913.1, z: 10856.4 },
+  },
+  {
+    name: "Guagua 35 · Albahaca hacia La Ballena",
+    way: 44886592,
+    x: 45924.6,
+    z: 10790.4,
+    road: { x: 45939.4, z: 10719.4 },
+    reverse: true,
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);
   if (!venue) return;
   const n = net.nearest(venue.road, 18, true);
-  if (n.edge && net.way(n.edge)[0] === venue.way && n.d < 3) return n;
+  if (n.edge && net.way(n.edge)[0] === venue.way && n.d < 3)
+    return venue.reverse && !net.way(n.edge)[4]
+      ? { ...n, edge: -n.edge, t: 1 - n.t }
+      : n;
 }

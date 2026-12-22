@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 mkdirSync(".cache", { recursive: true });
 mkdirSync("release", { recursive: true });
 const temp = mkdtempSync(resolve(".cache/film-"));
+const transit = process.argv.includes("--bus");
 const braking = process.argv.includes("--braking");
 const ring = process.argv.includes("--ring");
 const academy = process.argv.includes("--academy");
@@ -54,24 +55,31 @@ try {
   await click("settings");
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
-  if (braking || academy || crossing || ring) {
+  if (transit || braking || academy || crossing || ring) {
     await click("academy");
-    for (const [lesson, action, goal] of braking
-      ? [[7, "brakingDemo", "Frenada completada"]]
-      : ring
-        ? [[13, "ringDemo", "Segunda salida completada"]]
-        : crossing
-          ? [[9, "crossDemo", "Paso completado"]]
-          : [
-              [15, "parkDemo", "Estacionamiento completado"],
-              [17, "hillDemo", "10 m completados"],
-            ]) {
+    for (const [lesson, action, goal] of transit
+      ? [[9, "busDemo", "Incorporación facilitada"]]
+      : braking
+        ? [[7, "brakingDemo", "Frenada completada"]]
+        : ring
+          ? [[13, "ringDemo", "Segunda salida completada"]]
+          : crossing
+            ? [[9, "crossDemo", "Paso completado"]]
+            : [
+                [15, "parkDemo", "Estacionamiento completado"],
+                [17, "hillDemo", "10 m completados"],
+              ]) {
       await click("lesson:" + lesson);
+      if (transit) await click("busInfo");
       await click(action);
       await page.waitForSelector("#streetNow:not(:empty)");
       assert.match(
         await page.locator("#streetNow").innerText(),
-        braking ? /Manuel de Falla/ : /Hoya del Enamorado/,
+        transit
+          ? /Albahaca/
+          : braking
+            ? /Manuel de Falla/
+            : /Hoya del Enamorado/,
       );
       const initial = frames.length;
       recording = true;
@@ -82,6 +90,14 @@ try {
         maxHeight: 900,
         everyNthFrame: 2,
       });
+      if (transit) {
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Frena con suavidad" })
+          .waitFor();
+        await wait(750);
+        await page.keyboard.press("c");
+      }
       if (ring) {
         await page
           .locator("#nav")
@@ -217,6 +233,7 @@ const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (transit && "release/Guagua-35.mp4") ||
     (braking && "release/Manuel-de-Falla.mp4") ||
     (ring && "release/Glorieta-Siete-Palmas.mp4") ||
     (crossing && "release/Paso-Juan-Pablo-II.mp4") ||

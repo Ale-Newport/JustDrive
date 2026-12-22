@@ -12,6 +12,16 @@ En la web, pulsa la calle de salida y elige **Estadio de Gran Canaria** o **Gran
 
 Elige **Estanque de Juan Pablo II** para salir en el tramo norte de Hoya del Enamorado. El lago queda a tu derecha, tras la arboleda y el cerramiento. Las copas y la valla ocultan parte del agua desde el coche. La vista exterior permite ver el surtidor entre los árboles. La cafetería está más adelante, después de las pistas.
 
+### Salida de una guagua
+
+En la web elige **Academia → 10. Tráfico urbano → Otra práctica · Salida de una guagua**. **Ver demostración en 3D** recorre la maniobra en seco con el compacto automático. **Preparar salida** conserva tu coche y el clima. Pulsa **Iniciar conducción** cuando estés listo.
+
+1. Por Albahaca, sigue a la guagua 35 hacia La Ballena. Acércate a unos 20 km/h. Frena y deja entre 2 y 10 m desde tu paragolpes hasta donde queda la parte trasera de la guagua cuando para. La indicación mide hasta ese lugar fijo.
+2. Mantén el coche detenido al menos un segundo y sigue esperando mientras la guagua señaliza y se incorpora. El tiempo con las puertas abiertas se prolonga si tardas en llegar.
+3. Cuando la guagua se haya alejado y tengas visibilidad, avanza y detente un segundo entre 0,5 y 5 m antes de las franjas. **Esc → Finalizar y ver informe** muestra el resultado y los márgenes. Las distancias son objetivos de práctica sin puntuación oficial.
+
+En conducción libre, busca **Guagua 35** o selecciona uno de los dos inicios de **Punto de partida**. Con tráfico bajo, medio o alto puedes encontrar una guagua por sentido. El mapa de detalle muestra números de parada. Se simula [una sección de la línea](palmas.md#línea-35-y-calle-albahaca) con tiempos propios, sin información en directo.
+
 ### Frenada en Manuel de Falla
 
 Entra en **Academia → 8. Frenada progresiva**. La demostración usa el compacto automático y no guarda una sesión. Elige **Preparar salida** y luego **Iniciar conducción** para practicar con tu coche y tus ajustes. Si buscas el paso sin el ejercicio, elige **Paso elevado de Manuel de Falla** como punto de partida en conducción libre.

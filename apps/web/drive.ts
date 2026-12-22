@@ -1,3 +1,6 @@
+import { busSite, BusLesson } from "../../core/bus-lesson.ts";
+import { busBody } from "../../core/transit.ts";
+import type { Participant } from "../../core/traffic.ts";
 import { brakingSite, BrakingLesson } from "../../core/braking.ts";
 import { localPavement } from "../../core/lazaro.ts";
 import {
@@ -63,6 +66,7 @@ import { View, cameras } from "./view.ts";
 import { Engine } from "./sound.ts";
 import {
   constrainCurb,
+  schoolCurb,
   demonstrateParking,
   parkingAttempt,
   practiceParking,
@@ -120,6 +124,7 @@ export async function drive(
 ) {
   const sim = $("sim"),
     demo =
+      type === "busDemo" ||
       type === "brakingDemo" ||
       type === "ringDemo" ||
       type === "parkDemo" ||
@@ -188,7 +193,16 @@ export async function drive(
     c = vehicle(s.car, net.point(start.edge, candidate, true));
   }
   let safe = { x: c.x, z: c.z, yaw: c.yaw };
-  const traffic = new Traffic(net, s.density, s.seed);
+  const station =
+    !incident && s.mode === 2 && s.lesson === 9 ? busSite(net) : undefined;
+  const transit =
+    station &&
+    station.edge === start.edge &&
+    Math.abs(start.t - station.t) < 0.001
+      ? new BusLesson(station, c)
+      : undefined;
+  const traffic = new Traffic(net, transit ? 0 : s.density, s.seed);
+  if (transit) traffic.service.runs = [transit.lead, transit.opposite];
   const junction =
     !incident && s.mode === 2 && s.lesson === 13 ? ringSite(net) : undefined;
   const ring =
@@ -229,6 +243,7 @@ export async function drive(
     Math.abs(start.t - platform.t) < 0.001
       ? new BrakingLesson(platform, c)
       : undefined;
+  if (transit) report.transit = transit.attempt;
   if (braking) report.braking = braking.attempt;
   if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
@@ -272,6 +287,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.transit ||
     report.braking ||
     report.hill ||
     report.parking ||
@@ -343,17 +359,11 @@ export async function drive(
     time: t,
     car: { ...c, tyres: c.tyres.map((t) => ({ ...t })) },
     walker: view.world.parkWalker,
-    actors: traffic.agents.map(
-      ({ x, z, yaw, edge, v, braking, indicator }) => ({
-        x,
-        z,
-        yaw,
-        edge,
-        v,
-        braking,
-        indicator,
-      }),
-    ),
+    actors: traffic.participants.map((a) => {
+      if (a.bus !== undefined) return { ...a };
+      const { x, z, yaw, edge, v, braking, indicator } = a;
+      return { x, z, yaw, edge, v, braking, indicator };
+    }),
     controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
   function warn(text: string) {
@@ -743,7 +753,8 @@ export async function drive(
   function physics() {
     t += step;
     ticks++;
-    if (type === "brakingDemo" && braking) braking.drive(c, u, t);
+    if (type === "busDemo" && transit) transit.drive(c, u, t);
+    else if (type === "brakingDemo" && braking) braking.drive(c, u, t);
     else if (type === "ringDemo" && ring) turn = ring.drive(c, u, t);
     else if (type === "crossDemo" && cross && report.crossing) {
       demonstrateCrossing(c, u, t, report.crossing, cross.at);
@@ -762,13 +773,16 @@ export async function drive(
       if (!ring) traffic.populate(c);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
+    transit?.waitForDriver();
     if (ring) ring.move(c);
     else if (ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
     const on = c.on,
       gear = c.gear;
     advance(c, u, net.contactPlane(c, edge, spec), wet, s.assist, rough);
-    const curb =
-      bay && Math.abs(edge) === Math.abs(bay.edge)
+    const schoolHit = net.way(edge)[0] === 44886592 ? schoolCurb(c) : undefined;
+    const curb = schoolHit
+      ? resolveContact(c, schoolHit, c)
+      : bay && Math.abs(edge) === Math.abs(bay.edge)
         ? constrainCurb(c, bay)
         : undefined;
     if (curb !== undefined && curb > 0.15 && !report.parking)
@@ -785,9 +799,13 @@ export async function drive(
       if (!colliding && speed > 0.2)
         log("off", "Contacto con vehículo estacionado simulado");
     }
-    for (const [j, a] of traffic.agents.entries()) {
-      const hit = vehicleContact(c, a, cars[trafficModel(j)]);
-      if (!hit || !overlapsLevel(net, c, edge, a, a.edge)) continue;
+    for (const [j, a] of traffic.participants.entries()) {
+      const hit = vehicleContact(
+        c,
+        a,
+        a.bus !== undefined ? busBody : cars[trafficModel(j)],
+      );
+      if (!hit || !overlapsLevel(net, c, edge, a, a.edge ?? 0)) continue;
       contact = true;
       const speed = resolveContact(c, hit, a, a.v);
       if (!colliding && speed > 0.2) {
@@ -833,6 +851,10 @@ export async function drive(
       ring.check(c, turn, contact);
       if (ticks % 12 === 1) $("nav").textContent = ring.prompt(c);
     }
+    if (transit) {
+      transit.check(c, contact || curb !== undefined);
+      if (ticks % 12 === 1) $("nav").textContent = transit.prompt();
+    }
     if (braking) {
       braking.check(c, u, contact);
       if (ticks % 12 === 1) $("nav").textContent = braking.prompt();
@@ -845,8 +867,24 @@ export async function drive(
     }
     if (
       demo &&
-      (t > (braking ? 18 : ring ? 31 : hill ? 11 : report.crossing ? 27 : 16) ||
-        (!braking && !parking && !hill && !report.crossing && !ring))
+      (t >
+        (transit
+          ? 38
+          : braking
+            ? 18
+            : ring
+              ? 31
+              : hill
+                ? 11
+                : report.crossing
+                  ? 27
+                  : 16) ||
+        (!transit &&
+          !braking &&
+          !parking &&
+          !hill &&
+          !report.crossing &&
+          !ring))
     )
       finish();
     if (hill && !hill.done) {
@@ -902,7 +940,7 @@ export async function drive(
     if (paused) return;
     const dt = Math.min(0.18, (now - last) / 1000);
     last = now;
-    let actors: Pose[] = traffic.agents;
+    let actors: Participant[] = traffic.participants;
     if (review && incident) {
       t += dt;
       const current = incident.frames.find(
@@ -936,6 +974,10 @@ export async function drive(
     view.belt = belt;
     view.pedals = u;
     view.edge = edge;
+    if (type === "busDemo" && !drag) {
+      const look = clamp((t - 11) / 2, 0, 1) * clamp((22 - t) / 2, 0, 1);
+      view.look += (0.27 * look - view.look) * Math.min(1, dt * 4);
+    }
     if (type === "ringDemo" && !drag) {
       const look = clamp((t - 8.1) / 1.8, 0, 1) * clamp((15.2 - t) / 2.3, 0, 1);
       const target =

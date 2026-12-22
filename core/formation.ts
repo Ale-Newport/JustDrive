@@ -1,3 +1,4 @@
+import { busBays } from "./saramago.ts";
 import { clamp, width, type Network, type Way } from "./network.ts";
 
 type Axis = {
@@ -19,6 +20,7 @@ export function falla(way: Way, startZ: number) {
   );
 }
 export function lateralSpace(way: Way, length: number, startZ = 0) {
+  if (busBays(way, startZ)) return 2.93;
   if (falla(way, startZ)) return 2.15;
   return way[0] === 32196776 && length > 0 ? 2.21 : 0;
 }

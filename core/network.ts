@@ -1,3 +1,4 @@
+import { schoolPaint } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
@@ -263,15 +264,20 @@ export class Network {
       Math.abs(p.z - 11510) < 9 &&
       distance(this.node(this.from(Math.abs(i))), north) < 0.3 &&
       distance(this.node(this.to(Math.abs(i))), south) < 0.3;
+    const school =
+      way?.[0] === 44886592 &&
+      (Math.abs(p.z - 10801.7) < 8 || Math.abs(p.z - 10662.5) < 8);
     const roundabout = way && inJunction(way[0], p, 43);
     const raised = this.devices.edges.get(Math.abs(i));
     const patches: Patch[] | undefined =
-      raised || roundabout || park || material !== "asphalt" ? [] : undefined;
+      school || raised || roundabout || park || material !== "asphalt"
+        ? []
+        : undefined;
     const wheel = (u: number, v: number) => {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
         const patch: Patch =
-          roundabout && localPaint(point)
+          (school && schoolPaint(point)) || (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
             : patchAt(material, point, park);
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);

@@ -342,3 +342,40 @@ test("Reintentar una sesión anterior completa los resortes sin alterar las rued
     ),
   );
 });
+test("Respuesta lateral por distancia rodada y carga, también al cambiar el paso de integración", async () => {
+  const { lateralLength, relaxLateral } = await import("../core/vehicle.ts");
+  const speed = 60 / 3.6,
+    load = 4000;
+  const length = lateralLength(load, speed);
+  assert.ok(Math.abs(length - 0.714) < 1e-10);
+  for (const steps of [1, 6, 36]) {
+    let f = 0;
+    for (let i = 0; i < steps; i++)
+      f = relaxLateral(f, 1000, load, speed, length / speed / steps);
+    assert.ok(Math.abs(f - 1000 * (1 - Math.exp(-1))) < 1e-9);
+  }
+  assert.ok(
+    relaxLateral(0, 1000, 2500, speed) > relaxLateral(0, 1000, 5000, speed),
+  );
+  assert.equal(
+    relaxLateral(0, 1000, load, speed),
+    relaxLateral(0, 1000, load, -speed),
+  );
+  assert.equal(relaxLateral(781, 0, load, 0), 0);
+  assert.equal(relaxLateral(0, 710, load, 2), 710);
+});
+test("La pérdida súbita de adherencia o de apoyo limita la fuerza de deriva previa", () => {
+  const c = vehicle(0, p);
+  c.v = 17;
+  c.side = 2;
+  for (let i = 0; i < 10; i++) advance(c, idle, 0);
+  const previous = c.tyres.map((t) => t.lateral);
+  assert.ok(previous.some((f) => Math.abs(f) > 1100));
+  const patches = Array.from({ length: 4 }, () => ({
+    material: "paint" as const,
+    height: 0.001,
+  }));
+  advance(c, idle, { grade: 0, bank: 0, twist: 0.043, patches }, true);
+  for (const t of c.tyres)
+    assert.ok(Math.hypot(t.lateral, t.force) <= t.load * t.grip + 1e-8);
+});

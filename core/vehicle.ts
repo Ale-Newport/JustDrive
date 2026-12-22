@@ -348,6 +348,32 @@ export function shift(c: Vehicle, n: number, clutch: number, assist = false) {
   c.gear = n;
   return true;
 }
+// First-order lateral force response to distance rolled. The fit in
+// Sensors 22 (2022), 6380, eq. 6 and table 2 uses m/s and N. Limit the
+// inputs to the range used here and fade to the static solver at low speed.
+export function lateralLength(load: number, speed: number) {
+  const f = clamp(load, 2000, 6000),
+    v = clamp(Math.abs(speed), 30 / 3.6, 70 / 3.6);
+  return -0.14 + 0.021 * v + 0.00019 * f - 1.6e-8 * f * f;
+}
+export function relaxLateral(
+  previous: number,
+  target: number,
+  load: number,
+  speed: number,
+  dt = step,
+) {
+  const v = Math.abs(speed);
+  if (v <= 3 || load <= 0) return target;
+  const blend = clamp((v - 3) / (30 / 3.6 - 3), 0, 1);
+  const memory =
+    blend *
+    blend *
+    (3 - 2 * blend) *
+    Math.exp((-dt * v) / lateralLength(load, v));
+  return target + (previous - target) * memory;
+}
+
 export function advance(
   c: Vehicle,
   u: Input,
@@ -582,8 +608,15 @@ export function advance(
     const cap = load * mu;
     const speedRef = Math.max(2.4, Math.abs(longitudinal));
     const slipAngle = Math.atan(transverse / speedRef);
-    const corner =
+    const steady =
       -cap * Math.tanh(((steering ? 10.6 : 12.25) * slipAngle) / mu);
+    // Previous lateral force is already part of replay snapshots. A
+    // newly unloaded or slippery wheel cannot retain its old force budget.
+    const corner = clamp(
+      relaxLateral(tyre.lateral, steady, load, longitudinal),
+      -cap,
+      cap,
+    );
     const rearLocked = u.hand && !steering;
     const reserve = Math.sqrt(Math.max(0, cap * cap - (corner * 0.86) ** 2));
     const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;

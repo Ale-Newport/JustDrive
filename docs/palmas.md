@@ -60,6 +60,23 @@ El agua se nivela por separado en cada vaso a partir del terreno. La cascada se 
 
 ![Vista técnica de la fuente y el vaso superior en el motor del simulador](media/estanque.png)
 
+## Línea 35 y calle Albahaca
+
+La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la línea 35 entre Auditorio y La Ballena por Las Torres. Se contrastaron el orden y los códigos de seis paradas. La posición y las vías se extraen de las relaciones [18196120](https://www.openstreetmap.org/relation/18196120) y [18196121](https://www.openstreetmap.org/relation/18196121) del extracto de OpenStreetMap. Los destinos del panel son los de la línea. Cada recorrido del juego abarca aproximadamente un kilómetro alrededor de Siete Palmas.
+
+| Sentido | Paradas incluidas en orden | Segmentos dirigidos | Longitud del trazado simulado |
+|---|---|---:|---:|
+| Auditorio | 595 Los Geranios → 663 Hoya del Enamorado (IES José Saramago) → 597 Archivero Joaquín Blanco Montesdeoca | 41 | 1.012,45 m |
+| La Ballena | 606 Archivero Joaquín Blanco Montesdeoca → 670 Hoya del Enamorado (IES José Saramago) → 608 Los Geranios | 43 | 1.008,74 m |
+
+Los puntos 663 y 670 caen junto al extremo sur de la calle rotulada Albahaca en esta edición de OSM. Se conserva el nombre comercial de la parada y el nombre del segmento de conducción por separado. Los postes se representan con un diseño propio. Se apartan de la trayectoria si la distancia a la puerta resulta inferior a 2,07 m, como en la 597. Los nodos de Los Geranios incluyen marquesina. La posición exacta del mobiliario, la forma de las dársenas, la flota, las frecuencias y las maniobras reales siguen pendientes de inspección.
+
+El [extractor](../geo/transit.py) utiliza la [consulta y huella de PNOA-MA](../geo/north.json) de 300 × 440 m en EPSG:4083, con 20 cm por píxel. Proyecta los perfiles de brillo sobre el tramo de 140,16 m de Albahaca. Se estiman tres líneas a −3,7, 0,3 y 4,3 m del eje OSM y doce franjas en cada uno de los pasos. Los intervalos longitudinales detectados son −2,7 a 2,0 m y 137,1 a 142,1 m desde el nodo sur. Las franjas comparten posición con el contacto de los neumáticos. Los bordillos de 14,4 cm y sus rebajes son aproximaciones. Se simulan trece coches estacionados fuera de las zonas de aproximación.
+
+Al oeste se localizaron catorce regiones alargadas y brillantes en la ortofoto mediante cierre morfológico y ejes principales. Se muestran como vehículos de fondo, con longitudes aparentes entre 9,2 y 14 m. La detección no identifica vehículos, ni acredita la ocupación actual o el uso del recinto. Se conservaron los centros y orientaciones al corregir la acera para que no atravesaran la valla. Las tres canchas al este y el huerto al suroeste proceden de polígonos OSM. Los colores, cultivos, porterías, vallas y líneas interiores son interpretaciones.
+
+En [los datos reproducibles](../core/transit.json), los campos de medidas de la ortofoto son `crossings`, `lines` y `yard` del SCNE. Los ejes de referencia, rutas, paradas, pistas y huerto proceden de OpenStreetMap. Las licencias y atribuciones se detallan [más abajo](#datos-y-licencias).
+
 ## Manuel de Falla y reductores
 
 Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 142 posiciones insulares y quedan 16 por revisar. El inventario depende de las etiquetas y de la cobertura del mapa.
@@ -109,6 +126,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/venues.py
 .venv/bin/python geo/parque.py
 .venv/bin/python geo/ponds.py --fetch
+.venv/bin/python geo/transit.py
 .venv/bin/python geo/calming.py
 npm test
 node --import tsx tools/autodrive.mjs
