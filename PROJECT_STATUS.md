@@ -30,6 +30,8 @@ Se reconstruyeron [unos 774 m por sentido bajo dos glorietas](docs/palmas.md#dos
 
 Pasaron [190 pruebas de Node, cuatro de Python, la compilación y 42 recorridos municipales](docs/pruebas.md#dos-pasos-inferiores-y-la-glorieta-de-escaleritas). Se ensayaron 56 vistas, 16 cambios de cámara en Electron, la práctica con teclado, la persistencia del informe y el fallo al entrar sin luces. También se probó la salida de Hoya en Edge, Firefox y WebKit.
 
+Se comprobó la decodificación del vídeo local de Escaleritas. En el [primer despliegue](https://github.com/Ale-Newport/JustDrive/actions/runs/51047332068) se cargó el paquete pero Pages no lo encontró a tiempo. Al reintentar encontró dos con el mismo nombre. La compilación y la publicación pasan a trabajos independientes con nombre de paquete por intento.
+
 ### Revisiones anteriores
 
 En la web, **Academia → 17. Marcha atrás** permite [aparcar en batería en Siete Palmas](docs/uso.md#marcha-atrás-en-batería). Con **C** se ven la cámara trasera y los espejos. El plano indica la distancia a la pintura. El informe recoge los márgenes de la carrocería, el ángulo final y la velocidad máxima. Los automáticos térmicos incorporan un [convertidor al ralentí](docs/pruebas.md#automáticos-al-ralentí) al seleccionar expresamente D o R.

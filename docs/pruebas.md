@@ -10,6 +10,8 @@ El 22 de diciembre de 2026 pasaron 190 pruebas de Node, cuatro de Python, la com
 * Se generaron 28 vistas de día y otras 28 de noche con lluvia. Todas cargaron la geometría y pasaron la comprobación de obstáculos de edificios. La revisión de las vistas permitió corregir jardines suspendidos sobre el viaducto y una imagen anterior que persistía en el espejo al reiniciar el reloj del ensayo. Los tiempos se reinician entre muestras en esta herramienta.
 * En Electron local, con lluvia y calidad alta en el acceso norte, 16 cambios de cámara registraron un intervalo máximo de 20 ms y ningún enlace nuevo de programa gráfico. La primera espera fue de 4,43 s. Es una sesión corta con el coche detenido. Edge, Firefox y WebKit cargaron la salida de Hoya del Enamorado, avanzaron y abrieron el informe.
 
+La captura local de la demostración en Electron produjo un MP4 H.264 sin audio de 37,33 s y 1600 × 900. Se comprobó con ffprobe y se decodificó de principio a fin con ffmpeg. El ritmo de salida de 30 fotogramas por segundo se obtiene del tiempo de cada captura. Para repetirla tras compilar, usa `node tools/film.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --tunnel` con ffmpeg instalado. Puedes añadir una ruta de salida nueva al final.
+
 Con el servidor de desarrollo abierto y los [datos de la GC-23](palmas.md#dos-pasos-inferiores-de-la-gc-23) disponibles, los comandos específicos son
 
 ```sh

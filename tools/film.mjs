@@ -10,6 +10,7 @@ const temp = mkdtempSync(resolve(".cache/film-"));
 const feria = process.argv.includes("--feria");
 const night = process.argv.includes("--night");
 const wind = process.argv.includes("--wind");
+const tunnel = process.argv.includes("--tunnel");
 const bay = process.argv.includes("--bay");
 const clutch = process.argv.includes("--clutch");
 const signals = night || process.argv.includes("--signals");
@@ -65,6 +66,7 @@ try {
   await page.locator('[data-key="quality"]').selectOption("2");
   await page.keyboard.press("Escape");
   if (
+    tunnel ||
     bay ||
     clutch ||
     wind ||
@@ -80,53 +82,61 @@ try {
     ring
   ) {
     await click("academy");
-    for (const [lesson, action, goal] of bay
-      ? [[16, "bayDemo", "Marcha atrás completada"]]
-      : clutch
-        ? [[4, "clutchDemo", "Salida al ralentí completada"]]
-        : wind
-          ? [[5, "windDemo", "Dirección con viento completada"]]
-          : feria
-            ? [[12, "yieldDemo", "Cesión completada"]]
-            : signals
-              ? night
-                ? [[22, "nightDemo", "Conducción nocturna completada"]]
-                : [[11, "signalDemo", "Semáforo completado"]]
-              : change
-                ? [[14, "changeDemo", "Cambio de carril completado"]]
-                : rain
-                  ? [[23, "rainDemo", "Paso del Arena completado"]]
-                  : reverse
-                    ? [[15, "parkDemo", "Estacionamiento completado"]]
-                    : transit
-                      ? [[9, "busDemo", "Incorporación facilitada"]]
-                      : braking
-                        ? [[7, "brakingDemo", "Frenada completada"]]
-                        : ring
-                          ? [[13, "ringDemo", "Segunda salida completada"]]
-                          : crossing
-                            ? [[9, "crossDemo", "Paso completado"]]
-                            : [
-                                [15, "parkDemo", "Estacionamiento completado"],
-                                [17, "hillDemo", "10 m completados"],
-                              ]) {
+    for (const [lesson, action, goal] of tunnel
+      ? [[20, "tunnelDemo", "Paso inferior completado"]]
+      : bay
+        ? [[16, "bayDemo", "Marcha atrás completada"]]
+        : clutch
+          ? [[4, "clutchDemo", "Salida al ralentí completada"]]
+          : wind
+            ? [[5, "windDemo", "Dirección con viento completada"]]
+            : feria
+              ? [[12, "yieldDemo", "Cesión completada"]]
+              : signals
+                ? night
+                  ? [[22, "nightDemo", "Conducción nocturna completada"]]
+                  : [[11, "signalDemo", "Semáforo completado"]]
+                : change
+                  ? [[14, "changeDemo", "Cambio de carril completado"]]
+                  : rain
+                    ? [[23, "rainDemo", "Paso del Arena completado"]]
+                    : reverse
+                      ? [[15, "parkDemo", "Estacionamiento completado"]]
+                      : transit
+                        ? [[9, "busDemo", "Incorporación facilitada"]]
+                        : braking
+                          ? [[7, "brakingDemo", "Frenada completada"]]
+                          : ring
+                            ? [[13, "ringDemo", "Segunda salida completada"]]
+                            : crossing
+                              ? [[9, "crossDemo", "Paso completado"]]
+                              : [
+                                  [
+                                    15,
+                                    "parkDemo",
+                                    "Estacionamiento completado",
+                                  ],
+                                  [17, "hillDemo", "10 m completados"],
+                                ]) {
       await click("lesson:" + lesson);
       if (transit) await click("busInfo");
       await click(action);
       await page.waitForSelector("#streetNow:not(:empty)");
       assert.match(
         await page.locator("#streetNow").innerText(),
-        bay
-          ? /Siete Palmas/
-          : change
-            ? /Fondos del Segura/
-            : rain
-              ? /Matías Vega Guerra/
-              : transit
-                ? /Albahaca/
-                : braking
-                  ? /Manuel de Falla/
-                  : /Hoya del Enamorado/,
+        tunnel
+          ? /GC-23/
+          : bay
+            ? /Siete Palmas/
+            : change
+              ? /Fondos del Segura/
+              : rain
+                ? /Matías Vega Guerra/
+                : transit
+                  ? /Albahaca/
+                  : braking
+                    ? /Manuel de Falla/
+                    : /Hoya del Enamorado/,
       );
       const initial = frames.length;
       recording = true;
@@ -143,6 +153,16 @@ try {
           .filter({ hasText: "Cede el paso" })
           .waitFor();
         await wait(2100);
+        await page.keyboard.press("c");
+      }
+      if (tunnel) {
+        await wait(4800);
+        await page.keyboard.press("c");
+        await page
+          .locator("#nav")
+          .filter({ hasText: "Mantén las luces" })
+          .waitFor();
+        await wait(7900);
         await page.keyboard.press("c");
       }
       if (bay) {
@@ -351,6 +371,7 @@ const concat = join(temp, "frames.txt");
 writeFileSync(concat, list.join("\n"));
 const target = resolve(
   process.argv.slice(3).find((a) => !a.startsWith("--")) ||
+    (tunnel && "release/GC-23-Escaleritas.mp4") ||
     (bay && "release/Marcha-atras-Siete-Palmas.mp4") ||
     (clutch && "release/Embrague-Hoya.mp4") ||
     (wind && "release/Viento-Hoya.mp4") ||
