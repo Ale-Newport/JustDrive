@@ -22,7 +22,7 @@ function patch(
   b.quad(p(u, v, h), p(x, v, h), p(x, z, h), p(u, z, h), c);
 }
 
-// PNOA resolves seven stripe centres. Continue the pitch under tree shadow.
+// Seven complete stripes and part of the eighth. Continue the pitch in shade.
 // Keep each patch on its original 3 m road panel across sector boundaries.
 export function crossingPaint(b: Batch, p: Frame, d: number, end: number) {
   for (const [a, z, q, r] of paint) {

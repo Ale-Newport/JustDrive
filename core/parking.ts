@@ -27,7 +27,7 @@ import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
 import { eastBand, eastLip, rowCentre } from "./home.ts";
 import { north, south } from "./surface.ts";
-import measurements from "./parque.json";
+import crossing from "./hoya-crossing.json";
 import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
 import { lateralSpace } from "./formation.ts";
 import {
@@ -112,7 +112,7 @@ export function hoyaBay(net: Network): Bay | undefined {
     length,
     origin,
     halfWidth: width(way) / 2 + lateralSpace(way, len),
-    curbStart: station - (measurements.crossing.from - 1),
+    curbStart: station - (crossing.fromU - 1),
     curbEnd: station,
     parked,
   };
@@ -135,7 +135,7 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
     bay.origin,
     (u, side) => (side < 0 ? eastLip(u) : bay.halfWidth),
     0,
-    measurements.crossing.from - 1,
+    crossing.fromU - 1,
     0,
     Infinity,
   );

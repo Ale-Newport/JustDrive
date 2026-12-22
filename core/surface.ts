@@ -1,4 +1,4 @@
-import plan from "./parque.json";
+import crossing from "./hoya-crossing.json";
 import type { Point } from "./network.ts";
 
 // Simulation parameters. OSM identifies a material, not measured adhesion.
@@ -19,6 +19,7 @@ export type Patch = {
   material: Material;
   height: number;
   paintShare?: number;
+  paintBase?: "concrete" | "asphalt";
   // Fraction of rain exposure at a wheel (one in the open).
   rain?: number;
   rise?: number;
@@ -61,21 +62,16 @@ export const north = { x: 45831.3, z: 11304.9 },
 const length = Math.hypot(south.x - north.x, south.z - north.z);
 const cos = (south.x - north.x) / length,
   sin = (south.z - north.z) / length;
-export const stopBar = 204.32;
-const marks = plan.crossing;
-export const paint = [
-  [stopBar, 204.74, 0.07, 3.15],
-  [212.72, 213.12, -3.15, -0.07],
-];
-for (let q = marks.visible[0]; q < 5; q += marks.pitch)
-  paint.push([marks.from, marks.to, q - 0.255, q + 0.255]);
+export const stopBar = crossing.bars[0][0];
+export const farBar = crossing.bars[1][1];
+export const paint = [...crossing.bars, ...crossing.stripes];
 
 // Keep the renderer and the tyre samples aligned in either driving direction.
 export function patchAt(material: Material, p: Point, park: boolean): Patch {
   const { x, z } = p;
   if (park) {
     const u = (x - north.x) * cos + (z - north.z) * sin;
-    if (u >= stopBar && u <= 213.12) {
+    if (u >= stopBar && u <= farBar) {
       const q = -(x - north.x) * sin + (z - north.z) * cos;
       if (paint.some(([a, b, l, r]) => u >= a && u <= b && q >= l && q <= r))
         return { material: "paint", height: 0.001 };

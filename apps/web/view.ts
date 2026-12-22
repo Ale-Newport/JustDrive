@@ -1,3 +1,5 @@
+import { seatedDriver } from "./driver.ts";
+import type { FreeCamera } from "./free-camera.ts";
 import { wheelDegrees } from "../../core/steering.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import { axleOffsets, ContactShade } from "./contact-shade.ts";
@@ -64,6 +66,7 @@ export const cameras = [
   "Rueda",
   "Trasera",
   "Panorámica",
+  "Instructor",
 ];
 export class View {
   renderer: T.WebGLRenderer;
@@ -132,6 +135,9 @@ export class View {
   lastMirror = -1;
   focus?: Glass;
   private focusStrength = 1;
+  get viewedMirror() {
+    return this.focusStrength > 0.87 ? this.focus : undefined;
+  }
   glance(side: Glass | undefined, dt: number) {
     if (this.mode !== 1) {
       this.focus = undefined;
@@ -147,11 +153,13 @@ export class View {
     if (!this.focusStrength) this.focus = side;
   }
   driverSeat: T.Object3D;
+  occupant: ReturnType<typeof seatedDriver>;
   readonly guides = new Map<Glass, { value: number }>();
   rain?: ReturnType<typeof rainfall>;
   glass?: ReturnType<typeof windscreen>;
   lastCell = "";
   edge = 0;
+  free?: FreeCamera;
   mode = 0;
   look = 0;
   tilt = 0;
@@ -399,7 +407,7 @@ export class View {
       0.012,
     );
     pillars(this.cabin, dark);
-    steering(
+    const steeringRadius = steering(
       this.wheel,
       this.cabin,
       s.car,
@@ -410,6 +418,7 @@ export class View {
       chrome,
       stitch,
     );
+    this.occupant = seatedDriver(this.cabin, this.wheel, steeringRadius);
     const mirror = new T.Mesh(
       new T.PlaneGeometry(0.239, 0.062),
       glassMaterial(this.mirror.texture, false),
@@ -790,6 +799,7 @@ export class View {
       lights,
       this.flash ? this.indicator : 0,
       offsets,
+      this.belt,
     );
     for (const bus of this.buses.values()) bus.model.visible = false;
     const spray = this.spray;
@@ -831,7 +841,14 @@ export class View {
       }
       const i = visibleCars++;
       if (!this.actors[i]) {
-        const g = vehicleMesh(trafficModel(i), true, s.quality > 0, i + 1000);
+        const g = vehicleMesh(
+          trafficModel(i),
+          true,
+          s.quality > 0,
+          i + 1000,
+          undefined,
+          true,
+        );
         this.reflections?.apply(g);
         const shade = new ContactShade(cars[trafficModel(i)]);
         this.actorShades.push(shade);
@@ -935,7 +952,8 @@ export class View {
       g.visible = true;
     });
     world.animate(t, car);
-    const inside = mode === 1 || mode === 4;
+    const instructor = mode === 8;
+    const inside = mode === 1 || mode === 4 || instructor;
     // Keep the outside camera on the road while the tail swings towards
     // the trees. The driver can still orbit or use the mirrors in the cabin.
     const bay = world.bay;
@@ -959,7 +977,7 @@ export class View {
                 ? -11
                 : mode === 6
                   ? -2.4
-                  : -0.14 - (s.seatBack || 0) / 100;
+                  : (instructor ? -0.63 : -0.14) - (s.seatBack || 0) / 100;
     const trench = world.net.gc23.byEdge.has(Math.abs(this.edge));
     const tunnel = !!this.edge && world.net.way(this.edge)[8] < 0;
     for (const eye of [cam, this.rear, this.sideCamera]) {
@@ -970,7 +988,7 @@ export class View {
       mode === 0
         ? 3.14 + parking * 1.77
         : inside
-          ? cars[s.car].height * 0.834 + s.seat / 100
+          ? cars[s.car].height * 0.834 + s.seat / 100 + (instructor ? 0.05 : 0)
           : mode === 2
             ? 1.08
             : mode === 7
@@ -1055,6 +1073,11 @@ export class View {
     else if (cam.fov !== s.fov) {
       cam.fov = s.fov;
       cam.updateProjectionMatrix();
+    }
+    if (this.free) {
+      const floor =
+        trench || tunnel ? 0 : H(x + this.free.x, z + this.free.z) - h;
+      this.free.apply(cam, floor);
     }
     this.sky.material.uniforms.clockTime.value = t;
     const ambient = tunnel ? windAt(s.wind, s.seed, t, car) : wind;
@@ -1207,14 +1230,19 @@ export class View {
       this.cabin.quaternion.copy(cam.quaternion).invert().multiply(reference!);
       this.cabin.position
         .set(
-          (mode === 4 ? -0.705 : 0) - shift,
-          -s.seat / 100,
-          -(s.seatBack || 0) / 100 + fore,
+          (mode === 4 ? -0.705 : instructor ? -0.345 : 0) - shift,
+          -s.seat / 100 - (instructor ? 0.05 : 0),
+          -(s.seatBack || 0) / 100 + fore - (instructor ? 0.49 : 0),
         )
         .applyQuaternion(this.cabin.quaternion);
 
       this.wheel.rotation.z =
         (-wheelDegrees(car, s.steeringDegrees || 900) * Math.PI) / 180;
+      this.occupant(
+        instructor || mode === 4,
+        this.driverSeat.position,
+        this.belt,
+      );
       this.gearbox.update(car, this.pedals);
     }
     if (this.lighting)

@@ -8,7 +8,13 @@ import {
   lastZ,
   rightX,
 } from "./gc23.ts";
-import { serviceWays, nearPad, padPavement, padPaint } from "./forecourt.ts";
+import {
+  serviceWays,
+  nearPad,
+  padPavement,
+  padPaint,
+  padArea,
+} from "./forecourt.ts";
 import { Shelter, shelterTiles } from "./shelter.ts";
 import {
   farinosPaint,
@@ -16,7 +22,7 @@ import {
   circlePosition,
   localFarinos,
 } from "./farinos.ts";
-import { homeArea, homePaint, homeLane } from "./home.ts";
+import { droppedLip, homeArea, homePaint, homeLane } from "./home.ts";
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
@@ -333,8 +339,8 @@ export class Network {
     const park =
       way?.[0] === 32196776 &&
       Math.abs(p.z - 11510) < 9 &&
-      distance(this.node(this.from(Math.abs(i))), north) < 0.3 &&
-      distance(this.node(this.to(Math.abs(i))), south) < 0.3;
+      (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
+        distance(this.node(this.to(Math.abs(i))), south) < 0.3);
     const school =
       way?.[0] === 44886592 &&
       (Math.abs(p.z - 10801.7) < 8 || Math.abs(p.z - 10662.5) < 8);
@@ -378,6 +384,7 @@ export class Network {
     const wheel = (u: number, v: number) => {
       const point = { x: p.x + c * u - d * v, z: p.z + d * u + c * v };
       if (patches) {
+        const concrete = station && padPavement(point);
         const patch: Patch =
           (upper && circlePaint(point)) ||
           (motorway && gcPaint(motorway, point)) ||
@@ -394,12 +401,17 @@ export class Network {
           (junction && alferezPaint(point)) ||
           (roundabout && localPaint(point))
             ? { material: "paint", height: 0.001 }
-            : patchAt(
-                station && padPavement(point) ? "concrete" : material,
-                point,
-                park,
-              );
-        if (
+            : patchAt(concrete ? "concrete" : material, point, park);
+        if (s.tread && concrete) {
+          const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
+          const fraction = padArea(point, yaw, s.tread);
+          if (fraction > 0) {
+            patch.paintShare = fraction;
+            patch.paintBase = "concrete";
+            patch.height =
+              patchAt("concrete", point, false).height + 0.001 * fraction;
+          }
+        } else if (
           s.tread &&
           (fondos || hoya || park || shopping) &&
           material === "asphalt" &&
@@ -417,6 +429,7 @@ export class Network {
             patch.height = 0.001 * share;
           }
         }
+        if (park) droppedLip(point, p.yaw, patch);
         if (motorway) patch.rain = exposure(motorway, point.z);
         else if (way && way[8] < 0) patch.rain = 0;
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);

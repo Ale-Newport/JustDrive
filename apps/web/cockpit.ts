@@ -186,6 +186,7 @@ export function steering(
   group.rotation.x = -0.19;
   group.position.set(0, -0.211, -0.382);
   cabin.add(group);
+  return size;
 }
 
 export function pillars(cabin: T.Group, dark: T.Material) {

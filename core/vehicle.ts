@@ -299,6 +299,8 @@ export function vehicle(index: number, p: Pose) {
     shaft: inputShaft(),
     starter: starterState(),
     pressure: 0,
+    servoReserve: 1,
+    brakeStroke: 0,
     pitchDemand: 0,
     pitchVelocity: 0,
     longitudinalTransfer: 0,
@@ -664,7 +666,7 @@ export function advance(
     const rain = wet ? (patches?.[j].rain ?? 1) : 0;
     const fraction = patches?.[j].paintShare;
     if (fraction !== undefined) {
-      const road = surfaces.asphalt,
+      const road = surfaces[patches?.[j].paintBase ?? "asphalt"],
         line = surfaces.paint;
       const dry = road.dry + fraction * (line.dry - road.dry);
       const damp = road.wet + fraction * (line.wet - road.wet);
@@ -772,11 +774,18 @@ export function advance(
   } else if (c.on) {
     const rpm = c.rpm,
       limit = clamp((6600 - rpm) / 480, 0, 1);
+    // The converter remains filled on tip-in. Transfer to the coupled
+    // path as turbine speed rises, independently of pedal position.
+    const fluidRange =
+      s.auto && c.selected && Math.abs(c.gear) === 1
+        ? clamp((1550 - coupled) / 720, 0, 1)
+        : 0;
+    const targetIdle = 910 + 1520 * u.gas * fluidRange;
     const throttle = Math.max(
       u.gas * (auto ? 0.48 + 0.52 * engagement : 1),
       auto
         ? clamp(
-            (910 - rpm) / 515 +
+            (targetIdle - rpm) / 515 +
               (s.auto && c.selected ? 0.1 * clamp((846 - rpm) / 65, 0, 1) : 0),
             0,
             0.7,
@@ -818,19 +827,9 @@ export function advance(
     // initial D and the independent EV and dry-clutch paths.
     let clutch = coupledTorque,
       output = clutch;
-    if (
-      s.auto &&
-      c.selected &&
-      Math.abs(c.gear) === 1 &&
-      rpm < 1450 &&
-      u.gas < 0.2 &&
-      coupled < rpm
-    ) {
+    if (fluidRange && coupled < rpm) {
       const fluid = idleConverter(rpm, coupled, s.torque);
-      const blend =
-        (1 - 5 * u.gas) *
-        clamp((1450 - rpm) / 480, 0, 1) *
-        clamp((rpm - coupled) / 120, 0, 1);
+      const blend = fluidRange * clamp((rpm - coupled) / 120, 0, 1);
       const fraction = blend * engagement;
       clutch = coupledTorque * (1 - blend) + fluid.pump * fraction;
       output = coupledTorque * (1 - blend) + fluid.output * fraction;
@@ -859,7 +858,25 @@ export function advance(
   const lf = s.base * (1 - staticFront),
     lr = s.base * staticFront;
   const desired = (c.v * Math.tan(c.wheel)) / s.base;
-  const pedal = clamp(u.brake, 0, 1);
+  // Normalized vacuum store. When the control valve returns, air in
+  // the working chamber enters the low-pressure chamber. A held foot
+  // therefore keeps its assistance even after the engine stops. Model
+  // the electric booster as independent of the traction motor.
+  const stroke = clamp(u.brake, 0, 1);
+  if (s.ev) c.servoReserve = 1;
+  else if (c.on) {
+    c.servoReserve = Math.min(
+      1,
+      c.servoReserve + dt * (0.51 + 0.16 * clamp((c.rpm - 850) / 1500, 0, 1)),
+    );
+  } else {
+    c.servoReserve = Math.max(
+      0,
+      c.servoReserve - 0.36 * Math.max(0, c.brakeStroke - stroke),
+    );
+  }
+  c.brakeStroke = stroke;
+  const pedal = stroke * (0.28 + 0.72 * c.servoReserve);
   c.pressure +=
     (pedal - c.pressure) *
     (1 - Math.exp(-dt / (pedal > c.pressure ? 0.048 : 0.031)));
@@ -974,8 +991,10 @@ export function advance(
     tyre.grip = mu;
     gripSum += mu;
     tyre.profile = patches?.[j].height ?? 0;
-    tyre.rumble = rough ? 1 : surface.height / 0.021;
-    coast += (surface.coast * load) / (m * normal);
+    const base = patches?.[j].paintBase;
+    const texture = base ? surfaces[base] : surface;
+    tyre.rumble = rough ? 1 : texture.height / 0.021;
+    coast += (texture.coast * load) / (m * normal);
     // Sprung quarter mass with separate rebound and compression damping.
     const delta = clamp(
       (transferred - nominal) / (m * (steering ? 47 : 44)),

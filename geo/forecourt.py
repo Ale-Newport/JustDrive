@@ -124,7 +124,26 @@ def measure(image):
         round(np.rad2deg(yaw), 3),
     )
     assert min(counts) >= 5 and 2.45 < width < 2.8 and ok.sum() >= 16
-    return p, width, yaw
+    # Estimate the end of each northern divider at half contrast, relative
+    # to the approach and the continuation of the same line into the aisle.
+    # Work in the independently fitted frame for each flight. Reject
+    # occlusions and ambiguous transitions instead of picking the last one.
+    d = np.arange(3.2, 6.1, 0.01)
+    z = np.arange(7) * width - 1j * d[:, None]
+
+    def field(q):
+        c = (p - offset + q * np.exp(1j * yaw)) * 5 - (0.5 + 0.5j)
+        return map_coordinates(image, [c.imag, c.real], order=1)
+
+    score = field(z) - 0.5 * (field(z - 0.36) + field(z + 0.36))
+    ref = np.median(score[d < 4.2], axis=0)
+    tail = np.median(score[(d > 5.38) & (d < 5.9)], axis=0)
+    bright = score > (ref + tail) * 0.5
+    stop = (d[1:, None] > 4.55) & bright[:-1] & ~bright[1:]
+    valid = (ref > 20) & (abs(tail) < 15) & (stop.sum(0) == 1)
+    ends = np.where(valid, d[1:][stop.argmax(0)], np.nan)
+    print("Extremos norte", ends.round(2))
+    return p, width, yaw, ends
 
 
 def main():
@@ -135,19 +154,32 @@ def main():
     ]
 
     def grid(row):
-        p, w, a = row
+        p, w, a, _ = row
         return p + (np.arange(7) * w + np.array([-5j, 0, 5j])[:, None]) * np.exp(1j * a)
 
     deviation = abs(grid(first) - grid(second)).max()
     print("Diferencia máxima de la retícula", round(deviation, 3))
     assert deviation < 0.35
-    p, width, yaw = first
+    p, width, yaw, north = first
+    check = second[3]
+    accepted = abs(north - check) <= 0.16
+    assert accepted.sum() >= 4
+    estimate = np.median((north[accepted] + check[accepted]) / 2)
+    depth = round(float(estimate) * 10) / 10
+    assert abs(depth - 5) <= 0.11
+    # Use the main flight for the accepted ends; keep the common depth
+    # at gaps and on the partly hidden opposite row.
+    ends = np.where(accepted, np.rint(north * 20) / 20, depth)
+    print("Extremos aceptados", np.flatnonzero(accepted), "mediana", round(estimate, 3))
+
     data = dict(
         x=round(p.real, 3),
         z=round(p.imag, 3),
         pitch=round(width, 4),
         yaw=round(yaw, 6),
-        depth=5,
+        depth=depth,
+        northEnds=ends.tolist(),
+        observed=np.flatnonzero(accepted).tolist(),
         aisles=aisles,
         buildings=buildings,
     )

@@ -4,6 +4,19 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Preparación en Siete Palmas
+
+En la web elige **Academia → 3. Preparación → Preparar la salida**. Pulsa **Iniciar conducción**. El compacto empieza en la tercera plaza de la estación junto a Hoya de la Gallina. Se ve el cuadro desde la cabina.
+
+![Comprobación de la fila de coches por el retrovisor izquierdo](media/preparacion-espejo.jpg)
+
+1. Abrocha el cinturón con **B**. Mantén por separado **4**, **5** y **6** para consultar los espejos. Cada casilla se vuelve verde cuando mantienes el encuadre durante 0,4 s. Puedes empezar por cualquiera.
+2. Mantén pisado el freno con **S**. Con la palanca en P y el freno de mano puesto, pulsa **I** una vez y espera al ralentí. Selecciona D con **E**.
+3. Sin soltar el freno, mira a ambos lados con **1** y **3**. Deja que la vista vuelva al frente. Al recibir el aviso, pulsa y suelta **Espacio**.
+4. Suelta **S**. El coche avanza por sí solo. Frena al recibir el aviso y detente entre 1,65 y 2,65 m de avance. Mantén **S** y **Espacio** juntos durante medio segundo y pulsa **P**. Consulta el informe con **Esc**.
+
+El informe registra la vista en pantalla, el margen lateral y el avance. Se desconoce la dirección real de tu mirada. Las distancias y tiempos son criterios del ejercicio. Si configuras otros mandos, deja libres las teclas numéricas de observación.
+
 ### Incorporación en Hoya
 
 En la web elige **Academia → 9. Incorporación**. Puedes ver la demostración o elegir **Preparar incorporación → Iniciar conducción**. El compacto automático empieza en D con el freno de mano puesto. La práctica conserva la hora y la lluvia que hayas elegido, sin viento ni tráfico aleatorio.
@@ -346,10 +359,19 @@ Los paquetes incluyen la isla completa y el navegador de ejecución. El esquema 
 | Intermitentes y emergencia | Z, X y H |
 | Limpiaparabrisas y bocina | V y F |
 | Cámaras y vista lateral | C y arrastre del ratón |
+| Instructor y observación libre | 9 y 0 |
 | Freno de instructor y nota | J y K |
 | Abrir instrumentos en otra ventana | M |
 
 En manual empieza en neutro. Mantén Mayús, pulsa E y da algo de gas mientras sueltas Mayús. El teclado suaviza el pedal. Si se cala, mantén Mayús y pulsa I. En Configuración puedes activar el cambio asistido. Las prácticas de embrague se realizan mejor con pedal.
+
+### Vistas de práctica y examen
+
+Pulsa **9** en una práctica para ver el volante, el perfil del alumno y el selector desde la parte central del asiento de atrás. **C** recorre las nueve vistas. La vista del instructor muestra los mandos.
+
+Con **0** se detiene el tiempo. Usa las **flechas** para desplazarte, **Re Pág** y **Av Pág** para cambiar la altura, **Mayús izquierda** para ir más rápido y el ratón pulsado para orientar la cámara. **0**, **Esc** o **Volver** reanudan la sesión. También puedes hacerlo durante la repetición de una incidencia. La cámara permite inspeccionar hasta 72 m alrededor del coche. Puede atravesar árboles y edificios.
+
+En **Práctica de examen**, la opción **Solo vista del conductor durante la prueba** viene activada. Mantiene la navegación y los tres retrovisores. Desactiva las vistas exteriores, la cámara libre y el asistente de marcha atrás durante el recorrido. Puedes desmarcarla al generar la práctica. Las vistas de revisión y las ayudas vuelven a respetar los ajustes originales. Las rutas siguen siendo simuladas.
 
 ## Volantes, mandos y pantallas
 
@@ -371,6 +393,6 @@ En Multi-Screen Studio la configuración disponible es la vista principal y un c
 
 ## Academia e instructor
 
-Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 6 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
+Los temas muestran una consigna previa. Algunos buscan tramos con el atributo relacionado, otros utilizan la salida elegida. Practicar de nuevo puede seleccionar otro lugar. Los temas 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23 y 24 incluyen demostraciones con indicadores de los mandos. Tráfico urbano ofrece dos recorridos. Quedan 5 temas sin demostración y faltan rúbricas completas. En Modo instructor selecciona un perfil o escribe un alias. Durante la marcha se muestran los mandos. K pausa para añadir una observación al informe. La revisión manual es complementaria y no cambia la calificación.
 
 En Editor del mapa se pueden consultar los atributos de la vía seleccionada y enviar una propuesta a la cola local con fuente. La aprobación local conserva el comentario para exportar y revisar fuera de la aplicación. Ninguna decisión modifica la base pública.

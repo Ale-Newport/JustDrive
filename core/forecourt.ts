@@ -1,3 +1,4 @@
+import { coverage } from "./paint-area.ts";
 import plan from "./forecourt.json";
 import type { Point, Pose } from "./network.ts";
 import { indexPaint, type Mark } from "./markings.ts";
@@ -87,7 +88,7 @@ function park(u: number, v: number, a: number, index: number) {
   padCars.push({ ...pad(u, v, a), index });
 }
 // Fit to the central twelve spaces. The exercise bay remains unoccupied.
-for (let i = 0; i <= 6; i++) line(i * w, -h, i * w, h);
+for (let i = 0; i <= 6; i++) line(i * w, -plan.northEnds[i], i * w, h);
 line(0, 0, w * 6, 0);
 for (const [i, index] of [2, 5, -1, 8, -1, 4].entries()) {
   if (index >= 0)
@@ -164,6 +165,10 @@ for (const v of [-1.4, 14.31]) {
   line(-1.94, v, -2.68, v + 1.75, 0.18);
 }
 const paint = indexPaint(padMarks);
+const area = coverage(padMarks);
+export function padArea(p: Point, yaw: number, tread: number) {
+  return area(p.x, p.z, yaw, tread);
+}
 export function padPaint(p: Point) {
   return paint(p.x, p.z);
 }

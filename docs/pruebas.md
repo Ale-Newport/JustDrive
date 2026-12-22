@@ -1,5 +1,39 @@
 # Validación de JustDrive
 
+## Preparación en Siete Palmas y cámaras en Hoya
+
+El 22 de diciembre de 2026 pasaron 258 pruebas de Node, cuatro de Python, TypeScript y Vite. Sigue el aviso de tamaño de Three.js y vehículos, 600,31 kB minificados y 152,92 kB en gzip. Los [42 recorridos municipales](recorridos.md) llegaron a destino sin reposiciones. Los dos generadores geográficos pasaron Ruff. Se volvieron a procesar las ortofotos locales verificadas y se contrastaron los [extremos de las plazas](palmas.md#estación-y-aparcamiento-de-hoya-de-la-gallina) y el paso peatonal.
+
+### Pruebas de conducción y visualización
+
+* [Preparación](../tests/preparation.test.ts) se completó en seco y mojado con cuatro cadencias simuladas de cámara, incluida una espera inicial de 30 s. Con muestras cada 100 ms, el compacto avanzó 2,03 m y dejó 35,1 cm de margen lateral. La velocidad máxima fue 1,34 km/h. También se ensayaron ocho errores y pulsaciones de observación demasiado breves.
+* En [320 salidas](../tests/converter-assist.test.ts) de los cinco automáticos térmicos, el aumento del pedal de 0 a 40 % en ocho niveles elevó la velocidad al cabo de uno y tres segundos. Se probaron D y R, suelo plano y subida del 5 %, seco y mojado. Se comprobó el agotamiento y la recuperación del servofreno en los diez térmicos y la independencia de los dos eléctricos.
+* En la prueba numérica a 50 km/h, en neutro con el motor apagado, firme plano y demanda de pedal del 60 %, el compacto se detuvo en 17,74, 23,56, 35,32 y 58,28 m tras cero, una, dos y tres carreras completas previas. Son resultados del modelo y no predicciones para un coche real.
+* Las [pruebas de contacto](../tests/lane-detail.test.ts) recorrieron los siete extremos de la retícula, el centro de cada trazo, las cuatro ruedas de las doce configuraciones en hormigón seco y mojado, la unión entre los segmentos de Hoya y ambos rebajes. Se repitieron 45.756 proyecciones de los espejos en Three.js y 25 incorporaciones en Hoya con distintas esperas y niveles de lluvia. No hubo contactos.
+* Chrome local completó el tema 3 con la demostración y con teclado. Se observaron cinco encuadres, 1,9 m de avance y 35 cm de margen. Al recargar se recuperó el mismo informe. Al repetir sin visitar los espejos se registró el fallo. Se probó también el paso peatonal con parada a 3,2 m de la línea, espera de 9,7 s y segundo intento rebasando la línea.
+* En Chrome se congeló la escena, se trasladó la cámara, se volvió a la conducción y se aceleró. En la práctica de examen se probaron C, 9 y 0 con la vista restringida. Se reprodujo una salida sin cinturón y se recuperó el informe tras recargar. Fue una sesión corta, sin completar la ruta de cinco minutos.
+* Electron local en un Mac M2 Max, a 1.920 × 1.080, con lluvia, calidad alta y vehículo parado, tardó 4,59 s en preparar la escena. Tras 60 fotogramas iniciales se dieron dos vueltas a las nueve vistas. En 540 fotogramas no hubo enlaces nuevos de programas ni intervalos superiores a 50 ms. El máximo redondeado fue 30 ms. Esta muestra no cubre otras GPU ni circulación prolongada.
+* Se había probado también la incorporación en Hoya en la [web publicada anterior](https://github.com/Ale-Newport/JustDrive/actions/runs/51085410116), incluida la recarga de la sesión.
+
+### Reproducción local
+
+Con dependencias, mapa y fuentes locales según [ingeniería](ingenieria.md), ejecutar desde la raíz. Los ensayos de navegador usan Chrome y el servidor de desarrollo abierto en otra terminal.
+
+```sh
+.venv/bin/python geo/forecourt.py
+.venv/bin/python geo/hoya_crossing.py
+npm test
+.venv/bin/python -m unittest discover geo
+MIRROR_SWEEP=1 node --import tsx --test tests/fitting.test.ts
+node tools/municipalities.mjs
+npm run build
+node --import tsx tools/preflight.mjs http://127.0.0.1:5173/
+node tools/cameras.mjs http://127.0.0.1:5173/
+node tools/journey.mjs http://127.0.0.1:5173/
+node tools/crossing.mjs http://127.0.0.1:5173/
+node tools/desktop-test.mjs node_modules/electron/dist/Electron.app/Contents/MacOS/Electron --local --high --rain --cameras
+```
+
 ## Incorporación y bordillos en Hoya y Siete Palmas
 
 El 22 de diciembre de 2026 se ejecutaron 245 pruebas de Node, cuatro de Python, TypeScript y Vite. El módulo de Three.js y vehículos mantiene el aviso de tamaño con 595,94 kB minificado y 151,02 kB en gzip. Los dos análisis de bordes regeneraron los mismos JSON al repetirlos. Ruff pasó en ambos scripts. Se completaron los [42 recorridos municipales](recorridos.md) sin recolocaciones.

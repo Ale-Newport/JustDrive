@@ -1,7 +1,7 @@
 import * as T from "three";
 import { at, frame } from "../../core/light-frame.ts";
 import survey from "../../core/homes.json";
-import { homeSite, eastLip, homeLength } from "../../core/home.ts";
+import { lowLip, homeSite, eastLip, homeLength } from "../../core/home.ts";
 import { member } from "./matias.ts";
 import type { Batch, V } from "./world.ts";
 import type { Network } from "../../core/network.ts";
@@ -24,7 +24,7 @@ export function sidewalk(
   const f: Frame = west ? (u, v, h) => frame(u, -v, h) : frame;
   q = -Math.abs(q);
   const edge = (u: number, h: number) =>
-    (lowStart && u === from) || (lowEnd && u === to) ? 0.02 : h;
+    (lowStart && u === from) || (lowEnd && u === to) ? lowLip : h;
   const strip = (
     left: number,
     right: number,

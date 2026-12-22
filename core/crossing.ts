@@ -1,11 +1,11 @@
 import { bodyCenter } from "./contact.ts";
 import { angle, clamp, distance, type Network, type Pose } from "./network.ts";
 import { hoyaAxis, local, offset } from "./parking.ts";
-import plan from "./parque.json";
+import stripes from "./hoya-crossing.json";
 import { cars, step, type Input, type Vehicle } from "./vehicle.ts";
 
 import { stopBar } from "./surface.ts";
-const center = (plan.crossing.from + plan.crossing.to) / 2;
+const center = (stripes.fromU + stripes.toU) / 2;
 type Moving = Pose & { v?: number };
 export type Walker = Pose & { walking: boolean; progress: number };
 export type CrossingAttempt = {
@@ -145,7 +145,7 @@ export function practiceCrossing(a: CrossingAttempt, c: Vehicle, at: Pose) {
       if (a.stop !== undefined) a.waiting += step;
     } else a.held = 0;
   } else if (
-    along - half > plan.crossing.to - center &&
+    along - half > stripes.toU - center &&
     right > 0 &&
     right < 3.12 &&
     a.stop !== undefined

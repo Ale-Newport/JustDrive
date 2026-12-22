@@ -43,7 +43,6 @@ try {
   await action("mins:5");
   await action("generate");
   assert.match(await text("#route"), /5 min/);
-  await action("drive");
   await click("#next");
   assert.match(await text("#model"), /Manual/);
   await click("#prev");
@@ -77,9 +76,16 @@ try {
   await page.keyboard.up("w");
   const kmh = Number(await text("#speed"));
   assert.ok(kmh > 8);
-  await page.screenshot({ path: ".cache/exterior.png" });
+  assert.ok(await page.locator("#cycle").isDisabled());
+  assert.equal(await text("#cycle"), "Solo conductor");
+  assert.ok(await page.locator("#mini").isHidden());
+  await page.keyboard.press("0");
+  await page.keyboard.press("9");
+  await page.screenshot({ path: ".cache/examen.png" });
   await page.keyboard.press("c");
   await wait(1800);
+  assert.equal(await text("#cycle"), "Solo conductor");
+  assert.ok(await page.locator("#meter").isHidden());
   await page.screenshot({ path: ".cache/cabina.png" });
   await page.keyboard.down("s");
   await wait(2350);
@@ -106,8 +112,10 @@ try {
   await page.waitForSelector("dialog[open]");
   console.log(await text("dialog"));
   assert.match(await text("dialog"), /2.3/);
+  assert.match(await text("dialog"), /Sin cámara de aparcamiento/);
   await action("inside:0");
   await page.waitForSelector("#view");
+  assert.ok(await page.locator("#cycle").isEnabled());
   await page.waitForSelector("dialog[open]");
   await action("close");
   await page.reload();

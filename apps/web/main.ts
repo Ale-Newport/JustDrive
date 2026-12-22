@@ -1,3 +1,7 @@
+import {
+  success as preparationSuccess,
+  dwell,
+} from "../../core/preparation.ts";
 import { mergeSite } from "../../core/merge.ts";
 import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
@@ -432,6 +436,19 @@ async function setLesson(i: number, local = false) {
         btn("mergePractice", "Preparar incorporación") +
         btn("mergeDemo", "Ver demostración en 3D", "secondary") +
         btn("mergeLocal", "Práctica libre cerca de mi salida", "secondary"),
+    );
+    return;
+  }
+  if (i === 2 && !local && reverseSite(net)) {
+    show(
+      "Preparación antes de la marcha",
+      "<p>Siete Palmas · Estás en la tercera plaza de la estación de Hoya de la Gallina. Empiezas en P con el motor apagado y el freno de mano puesto.</p>" +
+        "<p>Abrocha el cinturón con B. Mantén 4, 5 y 6 por separado para consultar los tres espejos. Cada vista se marca en verde al mantenerla 0,4 s. Desde ahora mantén pisado el freno con S. Pulsa I una vez y espera al ralentí.</p>" +
+        "<p>Selecciona D con E. Mira a ambos lados con 1 y 3. Vuelve al frente y pulsa y suelta Espacio. Suelta S para avanzar al ralentí hasta el aviso de frenada. Detente con S, mantén también Espacio y pulsa P cuando se indique.</p>" +
+        "<p>Teclas iniciales y compacto automático sin tráfico. Se registra la vista en pantalla. El ejercicio termina antes de cruzar el pasillo.</p>" +
+        btn("prepPractice", "Preparar la salida") +
+        btn("prepDemo", "Ver demostración en 3D", "secondary") +
+        btn("prepLocal", "Práctica libre cerca de mi salida", "secondary"),
     );
     return;
   }
@@ -1162,13 +1179,17 @@ async function menu(key: string) {
     }
     case "bayLocal":
       return setLesson(16, true);
+    case "prepLocal":
+      return setLesson(2, true);
     case "mergeLocal":
       return setLesson(8, true);
+    case "prepDemo":
+    case "prepPractice":
     case "mergePractice":
     case "mergeDemo":
     case "bayPractice":
     case "bayDemo": {
-      const lesson = k.startsWith("merge") ? 8 : 16;
+      const lesson = k.startsWith("merge") ? 8 : k.startsWith("prep") ? 2 : 16;
       const site = lesson === 8 ? mergeSite(net) : reverseSite(net);
       if (!site) return setLesson(lesson, true);
       dlg.close();
@@ -1421,6 +1442,8 @@ async function menu(key: string) {
           "</div>" +
           label("seed", "Semilla", undefined, 1, 99999999) +
           label("difficulty", "Dificultad", ["Suave", "Variada", "Más giros"]) +
+          label("examCabin", "Solo vista del conductor durante la prueba") +
+          "<p>Esta opción conserva la navegación y los tres espejos. Las cámaras exteriores y la ayuda al aparcamiento vuelven a estar disponibles durante la revisión.</p>" +
           btn("generate", "Generar práctica") +
           btn("random", "Nueva semilla", "secondary"),
       );
@@ -1867,6 +1890,34 @@ function summary(r: Report) {
           num(r.merge.settled) +
           " s</p>"
         : "") +
+      (r.config.mode === 3 && r.config.examCabin
+        ? "</p><p>Práctica desde el puesto de conducción · Sin cámara de aparcamiento"
+        : "") +
+      (r.preparation
+        ? "</p><p>Siete Palmas · " +
+          (r.preparation.done
+            ? preparationSuccess
+            : esc(r.preparation.error || "Objetivo pendiente")) +
+          "</p><p>Vistas comprobadas " +
+          r.preparation.seconds.filter((v) => v >= dwell).length +
+          "/5 · Espejos " +
+          r.preparation.seconds
+            .slice(0, 3)
+            .map((v) => num(v))
+            .join(" / ") +
+          " s · Laterales " +
+          r.preparation.seconds
+            .slice(3)
+            .map((v) => num(v))
+            .join(" / ") +
+          " s</p><p>Avance " +
+          num(r.preparation.distance) +
+          " m · Máxima " +
+          num(r.preparation.peak) +
+          " km/h · Margen lateral " +
+          Math.round(100 * r.preparation.minSide) +
+          " cm"
+        : "") +
       (r.reverseBay
         ? "</p><p>Siete Palmas · " +
           (r.reverseBay.done
@@ -2262,8 +2313,9 @@ async function start(event = -1, type = "") {
   if (type === "tunnelDemo" && !tunnel) return;
   const merge = type === "mergeDemo" ? mergeSite(net) : undefined;
   if (type === "mergeDemo" && !merge) return;
-  const back = type === "bayDemo" ? reverseSite(net) : undefined;
-  if (type === "bayDemo" && !back) return;
+  const station = type === "bayDemo" || type === "prepDemo";
+  const back = station ? reverseSite(net) : undefined;
+  if (station && !back) return;
   const startup = type === "startDemo" ? clutchSite(net) : undefined;
   if (type === "startDemo" && !startup) return;
   const gears = type === "gearDemo" ? gearSite(net) : undefined;
@@ -2338,7 +2390,9 @@ async function start(event = -1, type = "") {
                 : tunnel
                   ? 20
                   : back
-                    ? 16
+                    ? type === "prepDemo"
+                      ? 2
+                      : 16
                     : startup
                       ? 3
                       : gears

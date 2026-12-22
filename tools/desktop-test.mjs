@@ -226,7 +226,7 @@ async function test() {
       const speeds = [];
       const speed = document.querySelector("#speed");
       let prev = await next();
-      for (let j = 0; j < 16; j++) {
+      for (let j = 0; j < 18; j++) {
         const before = window.links;
         const dt = [];
         button.click();
@@ -264,7 +264,8 @@ async function test() {
     assert.match(readings.startView, /Exterior/);
     assert.match(readings.views[0].name, /Conductor/);
     assert.equal(readings.views.at(-1).name, readings.startView);
-    assert.equal(new Set(readings.views.map((v) => v.name)).size, 8);
+    assert.match(readings.views[7].name, /Instructor/);
+    assert.equal(new Set(readings.views.map((v) => v.name)).size, 9);
     assert.deepEqual(issues, []);
     return;
   }

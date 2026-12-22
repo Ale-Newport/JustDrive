@@ -508,7 +508,7 @@ test("Huellas de Juan Pablo II, plaza, dos canchas y franjas en el eje de Hoya",
   const { approach } = await import("../core/venues.ts");
   const { crossingSite } = await import("../core/crossing.ts");
   const { hoyaAxis, offset, local } = await import("../core/parking.ts");
-  const { paint } = await import("../core/surface.ts");
+  const { paint, farBar } = await import("../core/surface.ts");
   const axis = hoyaAxis(net)!,
     site = crossingSite(net)!;
   const byName = approach(net, "Parque Juan Pablo II")!;
@@ -538,14 +538,14 @@ test("Huellas de Juan Pablo II, plaza, dos canchas y franjas en el eje de Hoya",
       mark,
       (u, v, h = 0) => [u, h, v],
       d,
-      Math.min(axis.len, d + 3),
+      d + 3 >= axis.len ? farBar : d + 3,
     );
   let area = 0;
   for (let i = 0; i < mark.xyz.length; i += 18) {
     const a = mark.xyz.slice(i, i + 9);
     area += Math.abs((a[6] - a[0]) * (a[8] - a[2]));
   }
-  assert.ok(area > 21 && area < 24);
+  assert.ok(Math.abs(area - 24.5024) < 1e-6);
   assert.equal(paint.length, 12);
   for (const direction of [0, Math.PI]) {
     const car = offset(axis.origin, 208.7, 1.56);

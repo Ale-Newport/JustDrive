@@ -92,6 +92,7 @@ const defaults = {
   voice: true,
   sound: true,
   parkingAid: true,
+  examCabin: true,
   headMotion: true,
   mouse: false,
   light: false,
@@ -171,6 +172,7 @@ export type Report = {
   rain?: RainAttempt;
   tunnel?: import("../../core/tunnel-lesson.ts").TunnelAttempt;
   merge?: import("../../core/merge.ts").MergeAttempt;
+  preparation?: import("../../core/preparation.ts").PreparationAttempt;
   reverseBay?: import("../../core/reverse-bay.ts").BayAttempt;
   gears?: GearAttempt;
   startup?: StartAttempt;

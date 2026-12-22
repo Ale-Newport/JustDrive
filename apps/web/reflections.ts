@@ -52,7 +52,7 @@ export class StreetReflections {
         shader: T.WebGLProgramParametersWithUniforms,
       ) => {
         shader.uniforms.streetEnvironment = this.street;
-        shader.uniforms.streetIntensity = this.strength;
+        shader.uniforms.streetIntensity = this.display;
         shader.fragmentShader =
           "uniform samplerCube streetEnvironment;\nuniform float streetIntensity;\n" +
           shader.fragmentShader.replace(
@@ -65,9 +65,10 @@ export class StreetReflections {
             ${
               glass
                 ? `vec3 tint=vec3(.46,.59,.65);
+                diffuseColor.a=mix(diffuseColor.a,.92,grazing);
                 float above=smoothstep(-.1,.68,ray.y);
                 vec3 reflected=streetSample*tint*(.84-.35*above);
-                outgoingLight=mix(outgoingLight*.82,reflected,streetIntensity*(.25+grazing*.59));`
+                outgoingLight=mix(outgoingLight*.82,reflected,streetIntensity*(.36+grazing*.54));`
                 : "outgoingLight=mix(outgoingLight,streetSample,streetIntensity*(.065+grazing*.35));"
             }
             #include <opaque_fragment>

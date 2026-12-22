@@ -1,3 +1,5 @@
+import crossing from "./hoya-crossing.json";
+import type { Patch } from "./surface.ts";
 import edge from "./park-edge.json";
 import { at, frame } from "./light-frame.ts";
 import { coverage } from "./paint-area.ts";
@@ -23,6 +25,47 @@ function ramp(x: number) {
 }
 export function eastLip(u: number) {
   return 5.33 + (edge.curb - 5.33) * ramp(Math.min(u, homeLength - u) / 9);
+}
+// The front gutter and dropped kerbs on the two sides of the park
+// crossing. These elevations match sidewalk(), not a terrain survey.
+// Smooth across the contact length rather than imposing a step in hub
+// displacement. Do not extrapolate the device down the rest of the road.
+export const lowLip = 0.02;
+export function droppedLip(p: Point, yaw: number, patch: Patch) {
+  const { u, q } = frame(p, homeSite);
+  if (
+    u < crossing.fromU - 1.6 ||
+    u > crossing.toU + 1.6 ||
+    Math.abs(q) < 4.87 ||
+    Math.abs(q) > 10.36
+  )
+    return;
+  const side = Math.sign(q);
+  const lip = (x: number) => (side < 0 ? eastLip(x) : 5.33);
+  const rise = (x: number, y: number) => {
+    const d = y * side - lip(x);
+    const blend = ramp((d + 0.23) / 0.33);
+    const ends = Math.max(0, crossing.fromU - x, x - crossing.toU);
+    // Linear one-metre flares on the pavement, fading the local model
+    // out beyond them. The high kerb is handled by the sidewall solver.
+    return (
+      blend *
+      (lowLip + Math.min(1, ends) * 0.119) *
+      (1 - ramp((ends - 1) / 0.6)) *
+      (1 - ramp((d - 4.1) / 0.55))
+    );
+  };
+  const height = rise(u, q);
+  if (!height) return;
+  const du = (rise(u + 0.08, q) - rise(u - 0.08, q)) / 0.16;
+  const dq = (rise(u, q + 0.08) - rise(u, q - 0.08)) / 0.16;
+  const c = Math.cos(yaw - homeSite.yaw),
+    s = Math.sin(yaw - homeSite.yaw);
+  patch.rise = height;
+  patch.height += height;
+  patch.grade = du * c + dq * s;
+  patch.bank = dq * c - du * s;
+  if (Math.abs(q) > lip(u)) patch.material = "paving";
 }
 export const northCentre = (edge.paint + 0.4) * 0.5;
 export function homeLane(u: number) {

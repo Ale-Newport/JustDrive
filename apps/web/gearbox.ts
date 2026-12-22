@@ -63,6 +63,7 @@ function pattern() {
 }
 export class Gearbox {
   private lever = new T.Group();
+  private hand = new T.Group();
   private boot?: T.Mesh<T.BufferGeometry, T.Material>;
   private pedals: T.Group[] = [];
   private last = Infinity;
@@ -74,6 +75,14 @@ export class Gearbox {
     black: T.Material,
     chrome: T.Material,
   ) {
+    const grip = this.hand;
+    parent.add(grip);
+    grip.position.set(0.298, -0.326, 0.115);
+    grip.name = "parking-brake";
+    box(parent, black, 0.298, -0.344, 0.068, 0.063, 0.043, 0.179, 0.013);
+    box(grip, trim, 0, 0, -0.071, 0.021, 0.022, 0.149, 0.007);
+    box(grip, hide, 0, 0, -0.164, 0.036, 0.038, 0.129, 0.015);
+    box(grip, chrome, 0, 0, -0.232, 0.017, 0.016, 0.018, 0.006);
     const lever = this.lever;
     lever.position.set(0.374, -0.338, -0.283);
     parent.add(lever);
@@ -197,6 +206,7 @@ export class Gearbox {
       this.flex(side, fore);
     this.last = fore;
     this.lever.rotation.set(fore, 0, side);
+    this.hand.rotation.x = u?.hand ? 0.49 : 0.091;
     this.pedals.forEach(
       (f, j) =>
         (f.rotation.x =

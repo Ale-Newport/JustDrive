@@ -1,3 +1,10 @@
+import { FreeCamera } from "./free-camera.ts";
+import {
+  Preparation,
+  dwell,
+  shortcuts,
+  views,
+} from "../../core/preparation.ts";
 import { MergeLesson, mergeSite } from "../../core/merge.ts";
 import { boulevard, kerbWidth } from "../../core/mall.ts";
 import { eastLip } from "../../core/home.ts";
@@ -201,6 +208,7 @@ export async function drive(
   const sim = $("sim"),
     demo =
       type === "tunnelDemo" ||
+      type === "prepDemo" ||
       type === "bayDemo" ||
       type === "mergeDemo" ||
       type === "startDemo" ||
@@ -220,6 +228,9 @@ export async function drive(
       type === "hillDemo" ||
       type === "crossDemo",
     review = !!incident && type !== "retry";
+  const seated = s.mode === 3 && s.examCabin !== false && !incident;
+  const explore = !seated && !demo;
+  const shortcut = (key: string) => !Object.values(s.keys).includes(key);
   sim.hidden = false;
   sim.innerHTML =
     '<div id="top"><div><b id="streetNow"></b><span id="modeNow"></span></div><div id="nav"></div><button id="cycle">C · Exterior</button><button id="pause">Ⅱ</button></div><canvas id="mini" width="360" height="360"></canvas><div id="meter"><div id="gear"></div><div><strong id="speed">0</strong><small> km/h</small><div id="rpm"></div></div><div id="limit"></div></div><div id="status"></div><div id="warning"></div><div id="keys">W / S · Pedales　 A / D · Dirección　 C · Vista　 Esc · Pausa</div><div id="touch"><button data-touch="left">◀</button><button data-touch="right">▶</button><button data-touch="brake">Freno</button><button data-touch="gas">Gas</button></div><section id="paused" hidden><div><h2>Sesión en pausa</h2><p id="telemetry"></p><div id="bindings">' +
@@ -240,9 +251,24 @@ export async function drive(
         ? "Volver al informe"
         : "Finalizar y ver informe") +
     "</button></div></section>";
+  if (explore) {
+    const hint = document.createElement("div");
+    hint.id = "cameraHint";
+    hint.hidden = true;
+    hint.textContent =
+      "Cámara libre · Flechas para desplazarte · Arrastra para girar · Re Pág y Av Pág para subir y bajar · 0 para volver";
+    sim.append(hint);
+    $("bindings").insertAdjacentHTML(
+      "afterend",
+      "<p>0 · Cámara libre con el tiempo en pausa　9 · Puesto del instructor</p>",
+    );
+  }
   const engine = new Engine(s.sound, s.car);
   const prepared =
-    !incident && s.mode === 2 && s.lesson === 16 && s.car === 0
+    !incident &&
+    s.mode === 2 &&
+    (s.lesson === 16 || s.lesson === 2) &&
+    s.car === 0
       ? reverseSite(net)
       : undefined;
   const entrance =
@@ -255,12 +281,13 @@ export async function drive(
     Math.abs(start.t - entrance.t) < 0.001
       ? new TunnelLesson(net)
       : undefined;
-  const back =
+  const aligned =
     prepared &&
     start.edge === prepared.edge &&
-    Math.abs(start.t - prepared.t) < 0.001
-      ? new ReverseBayLesson()
-      : undefined;
+    Math.abs(start.t - prepared.t) < 0.001;
+  const back = aligned && s.lesson === 16 ? new ReverseBayLesson() : undefined;
+  const prep = aligned && s.lesson === 2 ? new Preparation() : undefined;
+  let tour: ReturnType<Preparation["demo"]> | undefined;
   const departure =
     !incident && s.mode === 2 && s.lesson === 8 && s.car === 0
       ? mergeSite(net)
@@ -274,14 +301,15 @@ export async function drive(
   const merge = row ? new MergeLesson(net, row) : undefined;
   let c = incident
     ? restoreVehicle(incident.frames[0].car)
-    : (merge?.player ??
+    : (prep?.car ??
+      merge?.player ??
       vehicle(
         s.car,
         back ? reversePose() : net.point(start.edge, start.t, true),
       ));
   const initialDistance = c.dist;
   const spec = cars[c.index],
-    view = new View(net, s, c);
+    view = new View(net, seated ? { ...s, parkingAid: false } : s, c);
   const entry = document.createElement("section");
   entry.id = "entry";
   entry.setAttribute("role", "status");
@@ -290,6 +318,25 @@ export async function drive(
   entry.querySelector("span")!.textContent = spec.name;
   entry.querySelector("strong")!.textContent = nameOf(net.way(start.edge));
   sim.append(entry);
+  if (seated) {
+    view.mode = 1;
+    const label = $<HTMLButtonElement>("cycle");
+    label.disabled = true;
+    label.textContent = "Solo conductor";
+    $("mini").style.visibility = "hidden";
+  }
+  if (prep) {
+    view.mode = 1;
+    $("cycle").textContent = "C · " + cameras[1];
+    if (demo) $<HTMLButtonElement>("cycle").disabled = true;
+    $("keys").classList.add("inspection");
+    $("keys").innerHTML =
+      "<div>" +
+      shortcuts
+        .map((n, i) => '<span title="' + views[i] + '">' + n + "</span>")
+        .join("") +
+      '</div><small id="foot"></small>';
+  }
   if (incident) {
     view.mode = type === "inside" ? 1 : 0;
     $("cycle").textContent = "C · " + cameras[view.mode];
@@ -314,7 +361,7 @@ export async function drive(
           spec.length,
         ),
     );
-    if (merge || back || candidate === undefined) {
+    if (prep || merge || back || candidate === undefined) {
       view.destroy();
       engine.close();
       throw new Error(
@@ -395,6 +442,7 @@ export async function drive(
     merge ||
       tunnel ||
       back ||
+      prep ||
       transit ||
       rain ||
       steering ||
@@ -452,6 +500,7 @@ export async function drive(
     start,
     config: {
       ...s,
+      examCabin: s.mode === 3 ? seated : s.examCabin,
       solarDate: view.solar.date,
       hour: view.solar.hour,
       minute: view.solar.minute,
@@ -484,6 +533,7 @@ export async function drive(
     report.merge = merge.attempt;
     view.parkingCamera = true;
   }
+  if (prep) report.preparation = prep.attempt;
   if (back) report.reverseBay = back.attempt;
   if (startup) report.startup = startup.attempt;
   if (gears) report.gears = gears.attempt;
@@ -499,7 +549,8 @@ export async function drive(
   else if (ring) report.ring = ring.attempt;
   const hillStart = { x: c.x, z: c.z, yaw: c.yaw };
   let hold =
-      (!!startup ||
+      (!!prep ||
+        !!startup ||
         !!tunnel ||
         !!merge ||
         !!back ||
@@ -546,6 +597,7 @@ export async function drive(
   }
   if (demo || review) $("touch").hidden = true;
   else if (
+    report.preparation ||
     report.merge ||
     report.tunnel ||
     report.startup ||
@@ -599,6 +651,23 @@ export async function drive(
     if (tunnel)
       pad.innerHTML =
         '<button data-touch="hand">F. mano</button><button data-touch="lights">Luces</button>';
+    if (prep) {
+      pad.classList.add("prepare");
+      pad.innerHTML =
+        shortcuts
+          .map(
+            (n, i) =>
+              '<button data-touch="Digit' +
+              n +
+              '" aria-label="' +
+              views[i] +
+              '">' +
+              n +
+              "</button>",
+          )
+          .join("") +
+        '<button data-touch="belt">Cinturón</button><button data-touch="start">Contacto</button><button data-touch="up">D</button><button data-touch="hand">F. mano</button><button data-touch="KeyP">P</button>';
+    }
     $("touch").append(pad);
   }
   if (s.mode === 4) {
@@ -611,7 +680,7 @@ export async function drive(
   let edge = start.edge,
     rough = false,
     paused = false,
-    belt = true,
+    belt = !prep,
     lights = !tunnel && !signals?.attempt.night && view.solar.dipped,
     turn = 0,
     wiper = false,
@@ -728,7 +797,13 @@ export async function drive(
         steeringTorque(c, s.steeringDegrees).toFixed(1) +
         " N·m · Presión " +
         Math.round(100 * c.pressure) +
-        " % · Frenos estimados (DI / DD / TI / TD) " +
+        " %" +
+        (!spec.ev
+          ? " · Reserva del servofreno " +
+            Math.round((c.servoReserve ?? 1) * 100) +
+            " %"
+          : "") +
+        " · Frenos estimados (DI / DD / TI / TD) " +
         c.tyres.map((t) => Math.round(t.brakeTemp ?? 20)).join(" / ") +
         " °C" +
         (water
@@ -758,9 +833,35 @@ export async function drive(
       window.speechSynthesis?.cancel();
     } else engine.ctx?.resume();
   }
-  function cycle() {
-    if (entry.isConnected) return;
-    view.mode = (view.mode + 1) % cameras.length;
+  let previousCamera = 0;
+  let stillActors: Participant[] = [];
+  let stillTime = 0;
+  function free() {
+    if (!explore || paused || entry.isConnected) return;
+    const leaving = !!view.free;
+    keys.clear();
+    drag = looking = consoleView = false;
+    view.look = view.tilt = 0;
+    sim.classList.toggle("exploring", !leaving);
+    $("cameraHint").hidden = leaving;
+    if (leaving) {
+      view.free = undefined;
+      view.mode = previousCamera;
+      engine.ctx?.resume();
+    } else {
+      engine.ctx?.suspend();
+      previousCamera = view.mode;
+      view.free = new FreeCamera(c.yaw);
+      view.mode = 7;
+      view.glance(undefined, 0);
+    }
+    $("cycle").textContent = leaving ? "C · " + cameras[view.mode] : "Volver";
+    last = performance.now();
+  }
+  function cycle(target?: number) {
+    if (entry.isConnected || seated || paused || (demo && prep)) return;
+    if (view.free) return free();
+    view.mode = target ?? (view.mode + 1) % cameras.length;
     view.look = view.tilt = 0;
     $("cycle").textContent = "C · " + cameras[view.mode];
   }
@@ -776,15 +877,20 @@ export async function drive(
   }
   function button(code: string) {
     const k = s.keys;
+    if (code === "Digit0" && shortcut(code)) return free();
+    if (view.free) return;
+    if (code === "Digit9" && shortcut(code) && explore) return cycle(8);
     if (code === k.camera) cycle();
     if (review || demo) return;
     // A tap may start and finish between two animation frames. Release the
     // initial latch on the event, then keep braking only while held.
     if (code === k.hand) hold = false;
     if (code === k.start) {
-      const issue = startup
-        ? startup.key(c, u)
-        : ignition(c, spec, u.clutch, s.assist);
+      const issue = prep
+        ? prep.key(u, belt)
+        : startup
+          ? startup.key(c, u)
+          : ignition(c, spec, u.clutch, s.assist);
       if (issue) warn(issue);
     }
     if (code === k.up) change(spec.auto || s.assist ? 1 : c.gear + 1);
@@ -797,6 +903,7 @@ export async function drive(
     }
     if (code === k.belt) {
       belt = !belt;
+      engine.click(belt ? 2480 : 1520, belt ? 0.065 : 0.093);
       warn(belt ? "Cinturón abrochado" : "Cinturón desabrochado");
     }
     if (code === k.lights) {
@@ -836,6 +943,7 @@ export async function drive(
     (e) => {
       if (e.repeat || entry.isConnected) return;
       if (e.code === "Escape") {
+        if (view.free) return free();
         pause();
         return;
       }
@@ -851,6 +959,7 @@ export async function drive(
     "blur",
     () => {
       keys.clear();
+      if (view.free) free();
       if (!entry.isConnected && !paused && !aux && !review) pause();
     },
     opt,
@@ -861,6 +970,10 @@ export async function drive(
     $("view").setPointerCapture(e.pointerId);
   };
   $("view").onpointermove = (e) => {
+    if (view.free) {
+      if (drag) view.free.rotate(e.movementX, e.movementY);
+      return;
+    }
     if (drag) {
       view.look += e.movementX * 0.006;
       view.tilt = clamp(view.tilt - e.movementY * 0.004, -1.32, 0.55);
@@ -872,10 +985,11 @@ export async function drive(
     view.look = view.tilt = 0;
   };
   $("pause").onclick = $("resume").onclick = pause;
-  $("cycle").onclick = cycle;
+  $("cycle").onclick = () => cycle();
   $("finish").onclick = () => finish();
   sim.querySelectorAll<HTMLButtonElement>("[data-touch]").forEach((el) => {
-    const code = s.keys[el.dataset.touch as keyof Settings["keys"]];
+    const code =
+      s.keys[el.dataset.touch as keyof Settings["keys"]] ?? el.dataset.touch!;
     el.onpointerdown = (e) => {
       el.setPointerCapture(e.pointerId);
       keys.add(code);
@@ -1178,6 +1292,9 @@ export async function drive(
     if (type === "tunnelDemo" && tunnel) {
       lights = t > 0.68;
       tunnel.drive(c, u, t);
+    } else if (type === "prepDemo" && prep) {
+      tour = prep.demo(u, t);
+      belt = tour.belt;
     } else if (type === "mergeDemo" && merge) turn = merge.drive(c, u, t);
     else if (type === "bayDemo" && back) back.drive(c, u, t);
     else if (type === "startDemo" && startup) startup.drive(c, u, t);
@@ -1409,6 +1526,32 @@ export async function drive(
       merge.check(c, turn, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = merge.prompt();
     }
+    if (prep) {
+      prep.check(
+        u,
+        belt,
+        {
+          driver: view.mode === 1,
+          mirror: view.viewedMirror,
+          look: view.look,
+          tilt: view.tilt,
+        },
+        contact || curb !== undefined,
+      );
+      if (ticks % 12 === 1) {
+        const label = (key: string) =>
+          key === "Space" ? "Espacio" : key.replace("Key", "");
+        const k = s.keys;
+        $("nav").textContent = prep.prompt(u, belt, view.mode === 1, {
+          camera: label(k.camera),
+          up: label(k.up),
+          belt: label(k.belt),
+          brake: label(k.brake),
+          start: label(k.start),
+          hand: label(k.hand),
+        });
+      }
+    }
     if (back) {
       back.check(c, u, contact || curb !== undefined);
       if (ticks % 12 === 1) $("nav").textContent = back.prompt(c, u);
@@ -1474,41 +1617,44 @@ export async function drive(
     if (
       demo &&
       (t >
-        (merge
-          ? 26
-          : tunnel
-            ? 35
-            : back
-              ? 14
-              : startup
-                ? 16
-                : gears
-                  ? 19
-                  : bite
-                    ? 13
-                    : steering
-                      ? 26
-                      : signals
-                        ? 36
-                        : shift
-                          ? 29
-                          : rain
-                            ? 33
-                            : transit
-                              ? 38
-                              : braking
-                                ? 18
-                                : ring instanceof JunctionLesson
-                                  ? 37
-                                  : ring
-                                    ? 31
-                                    : hill
-                                      ? 11
-                                      : report.crossing
-                                        ? 27
-                                        : 16) ||
+        (prep
+          ? 23
+          : merge
+            ? 26
+            : tunnel
+              ? 35
+              : back
+                ? 14
+                : startup
+                  ? 16
+                  : gears
+                    ? 19
+                    : bite
+                      ? 13
+                      : steering
+                        ? 26
+                        : signals
+                          ? 36
+                          : shift
+                            ? 29
+                            : rain
+                              ? 33
+                              : transit
+                                ? 38
+                                : braking
+                                  ? 18
+                                  : ring instanceof JunctionLesson
+                                    ? 37
+                                    : ring
+                                      ? 31
+                                      : hill
+                                        ? 11
+                                        : report.crossing
+                                          ? 27
+                                          : 16) ||
         (!tunnel &&
           !merge &&
+          !prep &&
           !back &&
           !startup &&
           !gears &&
@@ -1584,6 +1730,11 @@ export async function drive(
     }
     const dt = Math.min(0.18, (now - last) / 1000);
     last = now;
+    if (view.free) {
+      view.free.move(keys, dt);
+      view.render(c, stillActors, stillTime, lights);
+      return;
+    }
     let actors: Participant[] = traffic.participants;
     if (review && incident) {
       t += dt;
@@ -1631,13 +1782,15 @@ export async function drive(
     const glance = (key: string) =>
       !drag && keys.has(key) && !Object.values(s.keys).includes(key);
     view.glance(
-      glance("Digit4")
-        ? -1
-        : glance("Digit5")
-          ? 0
-          : glance("Digit6")
-            ? 1
-            : undefined,
+      tour
+        ? tour.mirror
+        : glance("Digit4")
+          ? -1
+          : glance("Digit5")
+            ? 0
+            : glance("Digit6")
+              ? 1
+              : undefined,
       dt,
     );
     if (!drag && (view.mode === 1 || view.mode === 4)) {
@@ -1660,6 +1813,8 @@ export async function drive(
         looking = lower || !!direction || Math.abs(view.look) > 0.001;
       }
     }
+    if (tour && !drag && !looking)
+      view.look += clamp(tour.look - view.look, -dt * 3.1, dt * 3.1);
     if (type === "rainDemo" && !drag) {
       const look = clamp((t - 8) / 4, 0, 1) * clamp((21 - t) / 4, 0, 1);
       view.look +=
@@ -1709,6 +1864,8 @@ export async function drive(
     const wind =
       net.shelter?.wind(s.wind, s.seed, sceneTime, c, edge) ??
       windAt(s.wind, s.seed, sceneTime, c, net.way(edge)[8] < 0);
+    stillActors = actors;
+    stillTime = sceneTime;
     view.render(c, actors, sceneTime, lights, wind);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);
@@ -1797,6 +1954,9 @@ export async function drive(
       high ? "Largas" : lights ? "Cruce" : "",
       fog ? "Antiniebla" : "",
       c.clutch.lining > 180 ? "EMBRAGUE CALIENTE" : "",
+      c.servoReserve < 0.65
+        ? "SERVO " + Math.round(100 * c.servoReserve) + " %"
+        : "",
       c.abs ? "ABS" : "",
       c.tyres.some((t) => t.brakeTemp > 340) ? "FRENOS CALIENTES" : "",
       c.tc ? "Tracción" : "",
@@ -1810,12 +1970,34 @@ export async function drive(
       .join(" · ");
     $("keys").hidden =
       review ||
-      (!startup &&
+      (view.mode !== 8 &&
+        !prep &&
+        !startup &&
         !gears &&
         !bite &&
         !demo &&
         (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1))));
-    if (startup) {
+    if (prep) {
+      const a = prep.attempt;
+      $("keys")
+        .querySelectorAll("span")
+        .forEach((el, i) => {
+          el.classList.toggle("checked", a.seconds[i] >= dwell);
+          el.classList.toggle("current", prep.looking === i);
+        });
+      $("foot").textContent =
+        (prep.moving
+          ? Math.max(0, a.distance).toFixed(2) + " m"
+          : belt
+            ? "Cinturón ✓"
+            : "Sin cinturón") +
+        " · " +
+        (c.park ? "P" : c.gear ? "D" : "N") +
+        " · Freno " +
+        Math.round(100 * c.pressure) +
+        " %" +
+        (u.hand ? " · F. mano" : "");
+    } else if (startup) {
       plot?.draw();
       $("stroke").textContent = Math.round(c.rpm) + " rpm";
       $("sliding").textContent =
@@ -1859,7 +2041,7 @@ export async function drive(
         Math.round(Math.abs(c.clutch.rpm)) +
         " rpm de deslizamiento";
       $("loss").textContent = (c.clutch.joules / 1000).toFixed(1) + " kJ";
-    } else if (s.mode === 4 || demo)
+    } else if (s.mode === 4 || view.mode === 8 || demo)
       $("keys").textContent =
         "Gas " +
         Math.round(u.gas * 100) +
@@ -1888,7 +2070,7 @@ export async function drive(
       c,
       u,
       wet,
-      view.mode === 1 || view.mode === 4,
+      view.mode === 1 || view.mode === 4 || view.mode === 8,
       actors,
       view.scan,
       wind,

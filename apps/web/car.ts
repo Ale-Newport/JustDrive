@@ -1,3 +1,4 @@
+import { cabinInsert } from "./cabin-insert.ts";
 import { windscreenProfile } from "../../core/body.ts";
 import { angle, clamp, distance, type Pose } from "../../core/network.ts";
 import * as T from "three";
@@ -77,6 +78,7 @@ export function vehicleMesh(
   rolling = false,
   serial = index,
   travel?: readonly number[],
+  occupied = !lite || rolling,
 ) {
   const s = cars[index],
     g = new T.Group();
@@ -110,13 +112,16 @@ export function vehicleMesh(
           clearcoat: 1,
           clearcoatRoughness: 0.11,
         }),
-    glass = mat("#172530", 0.72, 0.086),
+    glass = mat("#18303c", 0.36, 0.09),
     rubber = mat("#131518", 0, 0.86),
     black = mat("#090d13"),
     rim = mat("#acb2be", 0.77, 0.25),
     white = mat("#d6edff"),
     red = mat("#b5000b");
-  glass.envMapIntensity = 0.9;
+  glass.envMapIntensity = 0.64;
+  glass.transparent = true;
+  glass.depthWrite = false;
+  glass.opacity = 0.49;
   glass.name = "glazing";
   paint.name = "paint";
   paint.envMapIntensity = 0.69;
@@ -351,16 +356,33 @@ export function vehicleMesh(
       w: number,
       m: T.Material,
     ) => {
-      ribbon(
-        m,
+      const outer = [
         [sign * width, y, start],
         [sign * (width - 0.01), y + 0.01, start + lower],
-        [sign * (roofW + 0.01), roofH - 0.062, top + w],
-        [sign * roofW, roofH - 0.055, top],
-      );
+        [sign * (roofW + 0.01), roofH - 0.039, top + w],
+        [sign * roofW, roofH - 0.038, top],
+      ];
+      const depth = m === black ? 0.049 : 0.117;
+      const inner = outer.map(([x, y, z], i) => [
+        x - sign * depth,
+        y - (i < 2 ? 0.033 : 0.052),
+        z + (i < 2 ? 0 : 0.036),
+      ]);
+      ribbon(m, outer[0], outer[1], outer[2], outer[3]);
+      ribbon(black, inner[3], inner[2], inner[1], inner[0]);
+      for (let j = 0; j < 4; j++) {
+        const k = (j + 1) % 4;
+        ribbon(
+          j === 3 || j === 2 ? m : black,
+          outer[j],
+          inner[j],
+          inner[k],
+          outer[k],
+        );
+      }
     };
-    bar(foot, 0.9, 0.843, 0.097, front - 0.106, 0.087, paint);
-    bar(0.13, 0.934, roofW + 0.052, 0.12, 0.17, 0.095, black);
+    bar(foot, 0.891, 0.819, 0.097, front - 0.106, 0.087, paint);
+    bar(0.13, 0.918, roofW + 0.025, 0.12, 0.17, 0.095, black);
     bar(
       rear - (wagon ? 0.28 : 0.36),
       0.965,
@@ -370,7 +392,7 @@ export function vehicleMesh(
       0.177,
       paint,
     );
-    if (wagon) bar(1, 0.967, roofW + 0.055, 0.087, 1, 0.082, black);
+    if (wagon) bar(1, 0.951, roofW + 0.023, 0.087, 1, 0.082, black);
     if (index === 10)
       ribbon(
         paint,
@@ -389,7 +411,98 @@ export function vehicleMesh(
     add(paint, 0, roofH - 0.039, end, roofW * 1.98, 0.064, 0.23, 0.025);
     add(black, 0, roofH - 0.08, end + 0.095, roofW * 1.82, 0.019, 0.071);
   }
-  add(black, 0, 0.209, -2.066, 1.6, 0.083, 0.167, 0.04);
+  add(black, 0, 0.922, foot + 0.019, 1.49, 0.044, 0.069);
+  add(black, 0, roofH - 0.074, front - 0.069, roofW * 1.728, 0.044, 0.078);
+  // The lower lip follows the wheel arch instead of ending at the
+  // width of the intake. The edge of the painted surround turns inwards.
+  const nose = [
+    [0, 2.174],
+    [0.492, 2.174],
+    [0.63, 2.16],
+    [0.725, 2.139],
+    [0.797, 2.103],
+    [0.845, 2.033],
+    [0.879, 1.947],
+    [0.889, 1.819],
+    [0.871, 1.755],
+  ];
+  const folds = [
+    [0.141, 0.968, 0.05],
+    [0.16, 0.997, 0],
+    [0.191, 1, 0.005],
+    [0.224, 0.989, 0.019],
+    [0.246, 0.994, 0.013],
+    [0.298, 1, 0.042],
+    [0.486, 0.99, 0.065],
+  ];
+  for (const d of [-1, 1]) {
+    const pt = (i: number, j: number) => {
+      const [x, z] = nose[i],
+        [y, k, a] = folds[j];
+      return [d * k * x, y + 0.053 * Math.max(0, 2.08 - z), a - z];
+    };
+    for (let i = 1; i < nose.length; i++)
+      for (let j = 1; j < folds.length; j++)
+        ribbon(
+          j <= 3 ? black : paint,
+          pt(i - 1, j - 1),
+          pt(i, j - 1),
+          pt(i, j),
+          pt(i - 1, j),
+        );
+    // Swept projector cowling and eyebrow. Change bevel at the corner
+    // of the wing. Each strip shares its contour with the next.
+    const lamps = [
+      [0.46, -2.16, 0.667, 0.59],
+      [0.544, -2.166, 0.703, 0.578],
+      [0.694, -2.145, 0.718, 0.581],
+      [0.772, -2.126, 0.728, 0.594],
+      [0.838, -2.076, 0.745, 0.617],
+      [0.868, -2.012, 0.752, 0.655],
+      [0.875, -1.959, 0.747, 0.709],
+    ];
+    const lens = (i: number, f: number, depth: number) => {
+      const [x, z, h, b] = lamps[i];
+      return [d * x, b + f * (h - b), z + depth];
+    };
+    for (let i = 1; i < lamps.length; i++) {
+      const strip = (m: T.Material, p: number, q: number, bias = 0) =>
+        ribbon(
+          m,
+          lens(i - 1, p, bias),
+          lens(i, p, bias),
+          lens(i, q, bias),
+          lens(i - 1, q, bias),
+        );
+      strip(black, 0, 1);
+      strip(white, 0.76, 0.9, -0.005);
+      strip(rim, 0.08, 0.14, -0.003);
+      strip(paint, 1, 1.12, 0.001);
+      ribbon(
+        paint,
+        lens(i - 1, 1.12, 0.001),
+        lens(i, 1.12, 0.001),
+        lens(i, 1, 0.082),
+        lens(i - 1, 1, 0.082),
+      );
+    }
+    for (const [x, z, r] of [
+      [0.592, -2.167, 0.031],
+      [0.692, -2.148, 0.037],
+    ]) {
+      for (const [m, rad, dz] of [
+        [rim, r + 0.006, 0],
+        [black, r, 0.003],
+        [white, r * 0.69, 0.006],
+      ] as const) {
+        const lens = new T.Mesh(new T.CylinderGeometry(rad, rad, 0.012, 16), m);
+        lens.rotation.order = "YXZ";
+        lens.rotation.set(Math.PI / 2, -d * 0.2, 0);
+        lens.position.set(x * d, 0.638, z - dz);
+        g.add(lens);
+      }
+    }
+  }
   add(black, 0, 0.376, -2.113, 1.13, 0.271, 0.095, 0.041);
   add(black, 0, 0.636, -2.114, 1.16, 0.124, 0.058, 0.025);
   add(rim, 0, 0.672, -2.149, 1.08, 0.015, 0.01);
@@ -559,9 +672,10 @@ export function vehicleMesh(
       part.rotation.set(a, b * d, c * d);
       return part;
     };
-    bar(black, 0.704, 0.638, -2.061, 0.451, 0.15, 0.077, 0, -0.31, 0, 0.034);
-    bar(white, 0.7, 0.664, -2.104, 0.391, 0.052, 0.033, 0, -0.31, 0.061);
-    bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, -0.24, 0, 0.03);
+    for (let k = 0; k < 3; k++)
+      bar(rim, 0.703, 0.311 + k * 0.046, -2.132, 0.17, 0.005, 0.006, 0, 0.24);
+    bar(black, 0.795, 0.49, -2.105, 0.019, 0.019, 0.016, 0, -0.28);
+    bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, 0.24, 0, 0.03);
     const lens = saloon ? 0.424 : wagon ? 0.336 : 0.48;
     bar(
       black,
@@ -857,11 +971,12 @@ export function vehicleMesh(
   const car = new T.Group();
   for (const [m, parts] of groups) {
     const mesh = new T.Mesh(mergeGeometries(parts), m);
-    mesh.castShadow = true;
+    mesh.castShadow = m !== glass;
     mesh.receiveShadow = true;
     car.add(mesh);
   }
   if (axles.length) car.add(...axles);
+  car.add(cabinInsert(index, occupied, variant));
   car.scale.copy(scale);
   return car;
 }
@@ -913,6 +1028,7 @@ export function animateCar(
   lights: boolean,
   turn: number,
   suspension?: number[],
+  belt = true,
 ) {
   for (const node of model.children) {
     if (node.name.startsWith("tyre")) {
@@ -928,6 +1044,11 @@ export function animateCar(
         (suspension?.[Number(node.name[4])] ?? t.compression) / model.scale.y;
     } else if (node instanceof T.Mesh) {
       const m = node.material;
+      if (node.name === "occupied" && node.userData.beltStart)
+        node.geometry.setDrawRange(
+          0,
+          belt ? Infinity : node.userData.beltStart,
+        );
       if (m.name === "brake")
         m.emissiveIntensity = brake ? 7 : lights ? 1.32 : 0.28;
       if (m.name === "head") m.emissiveIntensity = lights ? 3 : 0.28;

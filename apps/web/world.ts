@@ -92,7 +92,8 @@ import {
   southSite,
 } from "./hoya-sur.ts";
 import { buildPark, crossingPaint } from "./parque.ts";
-import plan from "../../core/parque.json";
+import parkStripe from "../../core/hoya-crossing.json";
+import { farBar } from "../../core/surface.ts";
 import {
   sidewalk,
   frontage,
@@ -1453,10 +1454,12 @@ export class World {
       const byPark = i === -(this.bay?.edge ?? 0);
       const atStart = miter(-1),
         atEnd = miter(1);
-      const f = (d: number, q: number, h = 0): V => {
-        if (byPark && q < -3.5)
-          q -= (eastLip(d) - 5.33) * Math.min(1, (-q - 3.5) / 1.34);
-        const station = d + q * (d === 0 ? atStart : d === l ? atEnd : 0);
+      const groundPoint = (
+        station: number,
+        q: number,
+        h = 0,
+        d = station,
+      ): V => {
         const x = a.x + cos * station - sin * q,
           z = a.z + sin * station + cos * q;
         const deck = net.decks.get(i);
@@ -1467,6 +1470,16 @@ export class World {
             : H(x, z)) + h,
           z,
         ];
+      };
+      const f = (d: number, q: number, h = 0): V => {
+        if (byPark && q < -3.5)
+          q -= (eastLip(d) - 5.33) * Math.min(1, (-q - 3.5) / 1.34);
+        return groundPoint(
+          d + q * (d === 0 ? atStart : d === l ? atEnd : 0),
+          q,
+          h,
+          d,
+        );
       };
       const panel = (
         d: number,
@@ -1581,7 +1594,10 @@ export class World {
           }
           continue;
         }
-        if (crossing && end > 204) crossingPaint(b, f, d, end);
+        // Surveyed paint already uses metric offsets. Do not shift it
+        // with the kerb, or cut the far bar at the OSM segment seam.
+        if (crossing && end > 204)
+          crossingPaint(b, groundPoint, d, end >= l ? farBar : end);
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
@@ -1699,7 +1715,7 @@ export class World {
               cutEnd = driveway(a.z + sin * l);
             const from = cutStart ? Math.max(d, 2.4) : d;
             const to = cutEnd ? Math.min(end, l - 2.4) : end;
-            const { from: lo, to: hi } = plan.crossing;
+            const { fromU: lo, toU: hi } = parkStripe;
             const approach = survey === central;
             const baseU = uSurvey - mid;
             const low = approach ? -1.3 - baseU : lo,
