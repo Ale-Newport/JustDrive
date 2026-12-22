@@ -1,3 +1,4 @@
+import { Pedestrian } from "./pedestrian.ts";
 import { ContactShade } from "./contact-shade.ts";
 import { Gearbox } from "./gearbox.ts";
 import { NightStreet } from "./night.ts";
@@ -619,6 +620,18 @@ export class View {
     if (!cars[car.index].auto) stages.push(["Pedales y cambio", 1, true]);
     stages.push(["Vista delantera", 2]);
     const { mode, look, tilt } = this;
+    // The first walker may arrive long after the mirrors are ready.
+    // Send an empty set of coloured instances through the same depth and
+    // lighting passes. The object stays in the pool for the first crossing.
+    const people = this.world.people;
+    const pedestrian = people[0] ?? new Pedestrian(0);
+    if (!people.length) {
+      pedestrian.mesh.setColorAt(0, new T.Color());
+      pedestrian.mesh.count = 0;
+      people.push(pedestrian);
+      this.world.root.add(pedestrian.mesh);
+    }
+    pedestrian.mesh.frustumCulled = false;
     try {
       for (const [i, [name, camera, lever]] of stages.entries()) {
         progress(name, (i + 1) / (stages.length + 1));
@@ -632,6 +645,8 @@ export class View {
         this.render(car, actors, 0, lights);
       }
     } finally {
+      pedestrian.mesh.frustumCulled = true;
+      pedestrian.mesh.visible = pedestrian.mesh.count > 0;
       this.mode = mode;
       this.look = look;
       this.tilt = tilt;

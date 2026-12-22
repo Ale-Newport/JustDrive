@@ -1998,7 +1998,10 @@ export class World {
         t,
       );
     }
-    this.people.forEach((g, i) => (g.mesh.visible = i < active.length));
+    this.people.forEach((g, i) => {
+      if (i >= active.length) g.mesh.count = 0;
+      g.mesh.visible = i < active.length || !g.mesh.frustumCulled;
+    });
   }
   // Sample the crossing at simulation time, even when several physics
   // substeps are processed between consecutive frames.
