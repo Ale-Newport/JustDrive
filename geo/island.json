@@ -1,0 +1,106 @@
+{
+  "mdt-28-18.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(438000,448000)&SUBSET=Y(3092000,3102000)&FORMAT=image/tiff",
+    "6a802b106d4bad2b0b8d0e6ea5d50d2d7e4df2b893085541ba8e7d0d460b6719"
+  ],
+  "mdt-18-18.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(428000,438000)&SUBSET=Y(3092000,3102000)&FORMAT=image/tiff",
+    "bb3de31ac640a9f5c9000b94e94f10a25d23c033bc0a9416d63f258d228e4b21"
+  ],
+  "mdt-8-18.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(418000,428000)&SUBSET=Y(3092000,3102000)&FORMAT=image/tiff",
+    "bb21f1a7bf0592e061a60be5646658e6a2551fc894df9ff653fccd299b005087"
+  ],
+  "mdt-38-18.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(448000,458000)&SUBSET=Y(3092000,3102000)&FORMAT=image/tiff",
+    "60d6df83c6e7b9828c22ad0492444f13a81c8e7f038bc3c6c665ab5593afc9c9"
+  ],
+  "mdt-48-18.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(458000,464000)&SUBSET=Y(3092000,3102000)&FORMAT=image/tiff",
+    "bde784e6c9c23262e6e563b2d64a52a1fb244eeb1df7b7b360f48e609d25d9ef"
+  ],
+  "mdt-28-28.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(438000,448000)&SUBSET=Y(3082000,3092000)&FORMAT=image/tiff",
+    "201b5fd901aff7d2e4d3070dcbe63ef287f0d3bddb514a2874a23fed2f170910"
+  ],
+  "mdt-18-28.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(428000,438000)&SUBSET=Y(3082000,3092000)&FORMAT=image/tiff",
+    "9007005a388a9e03f7a3ef6f2fe162d3e8405b194dca6e5247f5580a4de56d1d"
+  ],
+  "mdt-8-28.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(418000,428000)&SUBSET=Y(3082000,3092000)&FORMAT=image/tiff",
+    "a3824a2836869eea86beedd8f60d6392963854bc21fd4e6714ffcf465b63bc67"
+  ],
+  "mdt-38-28.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(448000,458000)&SUBSET=Y(3082000,3092000)&FORMAT=image/tiff",
+    "17dc14a9bb403a69417721d78f723c5c46c84684eb44acf8c4a8d10d0391ac7a"
+  ],
+  "mdt-48-28.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(458000,464000)&SUBSET=Y(3082000,3092000)&FORMAT=image/tiff",
+    "bb5f0d5a68c1c92f5d2cdc4de7d5ea88aed614ebce15954dd4ad06c5a9f8ab2c"
+  ],
+  "mdt-28-8.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(438000,448000)&SUBSET=Y(3102000,3112000)&FORMAT=image/tiff",
+    "fa4867a18399e3873a7675bb764d305cb1dcc3801c8934dba6ac751af5548cc6"
+  ],
+  "mdt-18-8.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(428000,438000)&SUBSET=Y(3102000,3112000)&FORMAT=image/tiff",
+    "61a93260f56dd7addbeef3cfcfd5a6f789b458c6d4a9b241d07b84a4d36ff4e2"
+  ],
+  "mdt-8-8.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(418000,428000)&SUBSET=Y(3102000,3112000)&FORMAT=image/tiff",
+    "548fb9599819486ba0e6a5f83c02c362232405f925e365b41beea872335590d8"
+  ],
+  "mdt5.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(448000,458000)&SUBSET=Y(3102000,3112000)&FORMAT=image/tiff",
+    "0acd4772ce9decc41ea2c563e6482d8f78177c319195364bdd99dd4fd05ce2ba"
+  ],
+  "este.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(458000,464000)&SUBSET=Y(3102000,3112000)&FORMAT=image/tiff",
+    "818b56fe62ca8c6dd35cb9b8648190e7bc78a21fd1e437a0e253726e7a64206d"
+  ],
+  "mdt-28--2.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(438000,448000)&SUBSET=Y(3112000,3122000)&FORMAT=image/tiff",
+    "fafa89e3bd0de91ec0261ff3bee659091863f2d48064bd0d55d5cc00154b397c"
+  ],
+  "mdt-18--2.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(428000,438000)&SUBSET=Y(3112000,3122000)&FORMAT=image/tiff",
+    "eb7c32d1d349323181eb0dd5124a9daf66d8a031500060a1c0ad95782952ffa0"
+  ],
+  "norte.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(448000,458000)&SUBSET=Y(3112000,3122000)&FORMAT=image/tiff",
+    "d98ecbe84edd4364a448c056e60fe75894032644b4864ecb837f79408827a947"
+  ],
+  "noreste.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(458000,464000)&SUBSET=Y(3112000,3122000)&FORMAT=image/tiff",
+    "384ff1b90e038ef1fe95813c9ee130f951a5a17a647e97c57e76a04524cc06a0"
+  ],
+  "mdt-28-38.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(438000,448000)&SUBSET=Y(3072000,3082000)&FORMAT=image/tiff",
+    "0fd5547bec8fb6d07589a8295dbbc6c85cfccb7a7c673421ab305a4dfa8b2b1d"
+  ],
+  "mdt-18-38.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(428000,438000)&SUBSET=Y(3072000,3082000)&FORMAT=image/tiff",
+    "e93a4fb7b09347ae37e0c342bb2ae68a41efae58c79898862553a8d2a3fd1cd6"
+  ],
+  "mdt-8-38.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(418000,428000)&SUBSET=Y(3072000,3082000)&FORMAT=image/tiff",
+    "296c018bb6d74d1c8007f81ec26c8e15ea821bc34bf3ba840312cf29643b41e3"
+  ],
+  "mdt-38-38.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(448000,458000)&SUBSET=Y(3072000,3082000)&FORMAT=image/tiff",
+    "0e79a55f0689133d32abea9a1f3dc85c33539bd143b1e2a494c3c090c1fd4ee2"
+  ],
+  "mdt-48-38.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(458000,464000)&SUBSET=Y(3072000,3082000)&FORMAT=image/tiff",
+    "37e3b0eb75e0a90f3af5ba1d911136826088cfcc016f0cf6b8a2d40e014e873b"
+  ],
+  "mdt-28-48.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(438000,448000)&SUBSET=Y(3066000,3072000)&FORMAT=image/tiff",
+    "a8adb4861013a6ece513fb08a3eb6326ed43c1cb3f0afb77a4bf5256073a9881"
+  ],
+  "mdt-18-48.tif": [
+    "https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=Elevacion4083_5&SUBSET=X(428000,438000)&SUBSET=Y(3066000,3072000)&FORMAT=image/tiff",
+    "64df14b7181c7f4809fa24b3ce3dbfcab9331f30e7b97a49b1b31f96b23d7577"
+  ]
+}

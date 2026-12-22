@@ -7,3 +7,5 @@ release/
 public/world/
 .DS_Store
 *.log
+
+public/relief/
