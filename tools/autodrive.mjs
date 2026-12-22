@@ -1,8 +1,9 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import {
   Network,
   angle,
+  normalize,
   clamp,
   distance,
   nameOf,
@@ -25,9 +26,12 @@ const layer = (k) =>
 net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
 net.profileStructures();
 const start = 20021;
+const wet = process.argv.includes("--wet");
 const classic = process.argv.includes("--classic");
 function driveTo(goal) {
-  const [, x, z] = net.data.places.find((a) => a[0] === goal);
+  const [, x, z] = net.data.places.find(
+    (a) => normalize(a[0]) === normalize(goal),
+  );
   const route = net.route(
     start,
     net.nearest({ x: x / 10, z: z / 10 }, 2200, true).edge,
@@ -44,7 +48,8 @@ function driveTo(goal) {
   const stops = [],
     spec = cars[0],
     dt = step * 6;
-  let peak = 0;
+  let peak = 0,
+    arrived = false;
   while (clock < 36000) {
     let best = Infinity,
       index = j,
@@ -66,7 +71,10 @@ function driveTo(goal) {
     const i = route[j],
       way = net.way(i),
       d = net.len(i) * (1 - t);
-    if (j === route.length - 1 && d < 2) break;
+    if (j === route.length - 1 && d < 2) {
+      arrived = true;
+      break;
+    }
     const aim = (metres) => {
       let left = metres - d,
         k = j;
@@ -127,7 +135,7 @@ function driveTo(goal) {
       steer: clamp((steering * (1 + 0.012 * c.v * c.v)) / spec.steer, -1, 1),
       hand: false,
     };
-    for (let n = 0; n < 6; n++) advance(c, controls, grade);
+    for (let n = 0; n < 6; n++) advance(c, controls, grade, wet);
     if (!Number.isFinite(c.x)) throw Error("Divergencia física");
     clock += dt;
     dist += c.dist - last;
@@ -158,6 +166,8 @@ function driveTo(goal) {
   }
   const summary = {
     goal,
+    arrived,
+    wet,
     segments: route.length,
     clock: Math.round(clock),
     drivenKm: +(dist / 1000).toFixed(2),
@@ -168,7 +178,7 @@ function driveTo(goal) {
   console.log(summary);
   return { ...summary, stops };
 }
-const results = [
+const standard = [
   "Maspalomas",
   "Telde",
   "Tejeda",
@@ -176,11 +186,25 @@ const results = [
   "Teror",
   "Arucas",
   "La Aldea de San Nicolás",
-].map(driveTo);
-writeFileSync(".cache/drive-audit.json", JSON.stringify(results, null, 2));
+];
+const island = process.argv.includes("--island");
+const results = (island ? Object.keys(meta.municipalities) : standard).map(
+  driveTo,
+);
+mkdirSync(".cache", { recursive: true });
+writeFileSync(
+  ".cache/" +
+    (island ? "island" : "drive") +
+    "-audit" +
+    (wet ? "-wet" : "") +
+    ".json",
+  JSON.stringify(results, null, 2),
+);
 if (
   !classic &&
-  results.some((r) => r.resets > 0 || r.lastIndex !== r.segments - 1)
+  results.some(
+    (r) => !r.arrived || r.resets > 0 || r.lastIndex !== r.segments - 1,
+  )
 ) {
   console.error("Hay recorridos incompletos o con recolocaciones.");
   process.exitCode = 1;

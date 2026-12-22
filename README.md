@@ -27,7 +27,7 @@ La grabación y estas capturas proceden de la aplicación en ejecución. La prue
 | Web | [GitHub Pages](https://ale-newport.github.io/JustDrive/) | WebGL 2, sin registro |
 | Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
 | Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-darwin-x64.zip) | Archivo comprobado, ejecución pendiente |
-| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-win32-x64.zip) | Archivo comprobado, ejecución pendiente |
+| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/JustDrive-0.2.0-win32-x64.zip) | Instalación, ejecución y desinstalación comprobadas en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
 
 Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.2.0/SHA256SUMS) antes de utilizar las descargas.
 

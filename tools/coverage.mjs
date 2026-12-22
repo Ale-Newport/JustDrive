@@ -11,6 +11,11 @@ const net = new Network(
   new Uint32Array(binary("edges")),
 );
 net.heights = new Uint16Array(binary("height"));
+const { Palmas } = await import("../core/palmas.ts");
+const layer = (k) =>
+  new Uint8Array(gunzipSync(readFileSync("public/palmas/" + k + ".bin")));
+net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+net.profileStructures();
 const start = 20021;
 const rows = [];
 for (const [town, stats] of Object.entries(meta.municipalities)) {
@@ -25,7 +30,7 @@ for (const [town, stats] of Object.entries(meta.municipalities)) {
       throw Error("Conexión no permitida");
     const { a, b, yaw } = net.segment(i);
     const grade =
-      Math.abs(net.height(a.x, a.z) - net.height(b.x, b.z)) / net.len(i);
+      Math.abs(net.roadHeight(a, i) - net.roadHeight(b, i)) / net.len(i);
     if (
       grade > 0.2 ||
       (k && Math.abs(angle(yaw - net.segment(path[k - 1]).yaw)) > 2.36)
@@ -53,7 +58,7 @@ const doc = [
   "",
   "Los kilómetros miden ejes importados, con ambas calzadas si tienen geometrías separadas. A cada vía OSM se le asigna el municipio más cercano a su nodo intermedio. Los porcentajes indican longitud con etiquetas numéricas simples. No miden exactitud ni exhaustividad.",
   "",
-  "El agente de prueba recorre el grafo desde Hoya del Enamorado hasta la vía seleccionable más próxima al topónimo OSM o a un punto representativo del municipio. Comprueba los sentidos y las restricciones modeladas. Señala para revisión tramos con más de un 20 % de pendiente aparente en el DSM o un giro de más de 135°. No prueba el paso de un coche ni acredita itinerarios de examen.",
+  "El agente de prueba recorre el grafo desde Hoya del Enamorado hasta la vía seleccionable más próxima al topónimo OSM o a un punto representativo del municipio. Comprueba los sentidos y las restricciones modeladas. Señala para revisión tramos con más de un 20 % de pendiente aparente en la superficie de conducción lp-1 o un giro de más de 135°. No prueba el paso de un coche ni acredita itinerarios de examen.",
   "",
   "| Municipio | km | Carriles | Ancho | Límite | Ruta km | Revisar |",
   "|---|---:|---:|---:|---:|---:|---:|",

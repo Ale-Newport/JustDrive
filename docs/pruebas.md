@@ -2,6 +2,14 @@
 
 La [versión 0.2.0](palmas.md) incorpora 17 pruebas, doce perfiles, siete rutas sin recolocaciones y validación a 1080p. El compacto se detuvo desde 80 km/h en 26,72 m en seco y 41,38 m en mojado. Edge, Firefox 162.0.1 y WebKit 27.2 generaron informes con la compilación local.
 
+## Verificación posterior al despliegue
+
+El [despliegue de la 0.2.0](https://github.com/Ale-Newport/JustDrive/actions/runs/50936683433) coincidió con el manifiesto local. En Chrome 159 se practicaron 40 m en la web pública, se activó la incidencia leve del cinturón y se recuperó la sesión tras la repetición y recarga. Las huellas de los cinco archivos de la versión coincidieron con GitHub Releases.
+
+En [Windows Server 2025 virtualizado](https://github.com/Ale-Newport/JustDrive/actions/runs/50936973258/job/157243226125) se instaló por usuario, se llegó a 8 km/h, se alternaron vista exterior y cabina y se desinstaló sin borrar un archivo ajeno. Cadencia a 1080p de 1,12 y 1,14 FPS en el entorno de CI. Esa prueba no acredita rendimiento de una tarjeta gráfica física. La primera máquina virtual Intel abrió la aplicación pero no creó el contexto WebGL 2.
+
+La [extensión de la prueba de conducción](recorridos.md) añade 21 destinos en seco y mojado. La 0.2.0 publicada necesitaba una recolocación en Calle Los Frailes para llegar a Valsequillo. La revisión web posterior aumenta el coste de los cambios de sentido bruscos. El nuevo recorrido mide 27,89 km frente a 27,09 km del intento inicial. Se mantienen los mismos criterios de fallo. Las diferencias de planificación de la web respecto al paquete se limitan al coste de los giros.
+
 ## Archivo histórico de 0.1.0
 
 ## Entorno y resultados

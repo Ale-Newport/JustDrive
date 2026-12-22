@@ -6,7 +6,7 @@
 
 | Criterios | Implementado y comprobable | Alcance pendiente |
 |---|---|---|
-| 1–3. Distribución | Instalador por usuario NSIS y ZIP portable x64 para Windows, aplicaciones Mac arm64 y x64, web desplegada por Actions | Firma de distribución, notarización, ejecución en Windows y en Mac Intel |
+| 1–3. Distribución | Instalador NSIS probado en Windows Server 2025 y ZIP portable x64 para Windows, aplicaciones Mac arm64 y x64, web desplegada por Actions | Firma de distribución, notarización, validación en Windows 11 físico y renderizado Intel |
 | 4–5. Mapa y terreno | 31.620 vías, 240.946 segmentos, 75.839 huellas OSM, 35.545 volúmenes adicionales, relieve DSM y MDT de 5 m en Las Palmas, perfiles separados para 1.553 tramos. Grafo conectado a destinos de los 21 municipios desde Siete Palmas | Censo completo de vías públicas, validación de transitabilidad, MDT insular, geometrías e inspección de alturas, rampas y portales |
 | 6–7. Señales | Se importan 2.162 STOP, 1.251 ceda, 139 semáforos y 10.523 nodos de cruce peatonal. Modelos y marcas parciales, fases calculadas | Trabajo de campo, catálogo reglamentario completo, orientación, programas municipales y líneas de detención con evidencia. No hay verificación oficial |
 | 8. Agentes | Coches y peatones simulados en el entorno cercano, paradas, seguimiento y respuesta al jugador | Transporte público, ciclistas, cambios complejos, bloqueos y validación de prioridades, demanda con aforos |
@@ -25,6 +25,8 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 ## Validación de la revisión
 
 Las 17 pruebas pasan. La conducción automática completó 226,90 km en siete rutas con cero recolocaciones. Se modificaron la anticipación en curva y el coste de cambios bruscos de rumbo. El agente tomó alternativas a los giros anteriores en GC-172 y GC-20, que siguen pendientes de revisión local. El ensayo no incluye tráfico ni geometría 3D. Chrome, Edge, Firefox y WebKit generaron informes en local. El paquete arm64 en M2 Max dio 120,05 FPS exteriores y 102,66 FPS en cabina en intervalos de seis segundos a 1080p.
+
+En la web posterior al paquete 0.2.0 se ha corregido el coste del giro de Calle Los Frailes al llegar a Valsequillo. [42 sesiones](docs/recorridos.md) alcanzaron los destinos de los 21 municipios en seco y lluvia, sin recolocaciones. Los binarios de la 0.2.0 conservan la ruta anterior. El instalador se probó en Windows Server virtualizado con cadencia insuficiente a 1080p, ver [pruebas](docs/pruebas.md). La comprobación de WebGL en Intel sigue abierta.
 
 ## Próxima intervención
 

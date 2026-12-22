@@ -5,7 +5,13 @@ const app = await electron.launch({
   args: [
     "--disable-background-networking",
     ...(process.env.CI
-      ? ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+      ? [
+          "--enable-unsafe-swiftshader",
+          "--ignore-gpu-blocklist",
+          "--use-gl=angle",
+          "--use-angle=swiftshader",
+          "--enable-webgl",
+        ]
       : []),
   ],
 });
@@ -22,7 +28,18 @@ try {
   console.log(page.url(), await page.title());
   page.setDefaultTimeout(75000);
   await page.waitForSelector("#go:enabled");
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  if (process.env.CI) {
+    console.log("CI · ANGLE por software · calidad baja");
+    await page.evaluate(() =>
+      localStorage.setItem(
+        "jd-options",
+        JSON.stringify({ quality: 0, sound: false, voice: false }),
+      ),
+    );
+    await page.reload();
+    await page.waitForSelector("#go:enabled");
+    await page.setViewportSize({ width: 1024, height: 640 });
+  } else await page.setViewportSize({ width: 1920, height: 1080 });
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.keyboard.down("w");

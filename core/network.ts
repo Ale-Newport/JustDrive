@@ -437,7 +437,7 @@ export class Network {
       for (const j of this.choices(i)) {
         const turn = Math.abs(angle(this.segment(j).yaw - this.segment(i).yaw));
         // Prefer a forward loop over a near reversal at the same vertex.
-        const costTurn = turn > 2.2 ? 80 + 1800 * (turn - 2.2) : 0;
+        const costTurn = turn > 2.2 ? 80 + 3600 * (turn - 2.2) : 0;
         const c =
           cost.get(i)! +
           this.len(j) * (this.way(j)[3] === 8 ? 1.8 : 1) +
