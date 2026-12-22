@@ -1,14 +1,18 @@
 import {
   Network,
   type Pose,
+  type Control,
   distance,
   angle,
   clamp,
   rng,
   width,
 } from "./network.ts";
+function stage(time: number, yaw: number) {
+  return (time + (Math.abs(Math.sin(yaw)) > 0.707 ? 29 : 0)) % 58;
+}
 export const phase = (time: number, yaw: number) => {
-  const n = (time + (Math.abs(Math.sin(yaw)) > 0.707 ? 29 : 0)) % 58;
+  const n = stage(time, yaw);
   return n < 24 ? "green" : n < 27 ? "amber" : "red";
 };
 type Agent = Pose & {
@@ -24,6 +28,30 @@ export function applies(net: Network, i: number) {
   if ((c?.[4] === "forward" && i < 0) || (c?.[4] === "backward" && i > 0))
     return;
   return c;
+}
+export function controlled(c: Control | undefined) {
+  return (
+    c?.[2] === "traffic_signals" ||
+    (c?.[2] === "crossing" && c[6] === "traffic_signals")
+  );
+}
+function signalAxis(net: Network, i: number) {
+  const node = net.to(i);
+  // One reference orientation per pedestrian crossing, even on a bend.
+  const ref =
+    (net.controls.get(node)?.[2] === "crossing" && net.head[node]) || i;
+  return net.segment(ref).yaw;
+}
+export function signalPhase(net: Network, i: number, time: number) {
+  return phase(time, signalAxis(net, i));
+}
+function passage(net: Network, i: number, time: number) {
+  const id = net.to(i);
+  if (!controlled(net.controls.get(id))) return pedestrian(time, id);
+  const t = stage(time, signalAxis(net, i));
+  const duration = Math.min(21, (width(net.way(i)) + 3) / 1.35);
+  const start = 29 + (id % 4);
+  return t >= start && t < start + duration ? (t - start) / duration : null;
 }
 export class Traffic {
   agents: Agent[] = [];
@@ -80,14 +108,17 @@ export class Traffic {
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
       if (options.length > 1 || r[9]) target = Math.min(target, 5.5);
       let gap = options.length ? Infinity : d;
-      const kind = control?.[2];
+      const kind = control?.[2],
+        signal = controlled(control);
+      const light = signal ? signalPhase(net, i, time) : undefined;
       if (
-        (kind === "traffic_signals" && phase(time, a.yaw) !== "green") ||
+        light === "red" ||
+        (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
         (kind === "stop" && !a.done) ||
-        (kind === "crossing" && pedestrian(time, net.to(i)) !== null)
+        (kind === "crossing" && passage(net, i, time) !== null)
       ) {
-        gap = Math.min(gap, d + 0.8);
-        if (kind === "stop" && d < 5 && a.v < 0.4) {
+        gap = Math.min(gap, d + (kind === "crossing" ? -1.96 : -0.83));
+        if (kind === "stop" && d < 5.2 && a.v < 0.4) {
           a.wait += dt;
           if (a.wait > 1.5) a.done = true;
         }
@@ -136,8 +167,7 @@ export function pedestrian(t: number, id: number) {
   return u < 10 ? u / 10 : null;
 }
 export function walker(net: Network, i: number, t: number) {
-  const n = net.to(i),
-    u = pedestrian(t, n);
+  const u = passage(net, i, t);
   if (u === null) return;
   const a = net.point(i, 1),
     k = (u - 0.5) * (width(net.way(i)) + 3);

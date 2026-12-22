@@ -1,17 +1,16 @@
 import { _electron as electron } from "playwright-core";
 import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { resolve } from "node:path";
 const app = await electron.launch({
   executablePath: process.argv[2],
   args: [
     "--disable-background-networking",
+    "--user-data-dir=" + mkdtempSync(resolve(".cache/profile-")),
     ...(process.env.CI
-      ? [
-          "--enable-unsafe-swiftshader",
-          "--ignore-gpu-blocklist",
-          "--use-gl=angle",
-          "--use-angle=swiftshader",
-          "--enable-webgl",
-        ]
+      ? process.platform === "darwin"
+        ? ["--use-gl=angle", "--use-angle=metal", "--enable-webgl"]
+        : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
       : []),
   ],
 });
@@ -29,15 +28,23 @@ try {
   page.setDefaultTimeout(75000);
   await page.waitForSelector("#go:enabled");
   if (process.env.CI) {
-    console.log("CI · ANGLE por software · calidad baja");
-    await page.evaluate(() =>
-      localStorage.setItem(
-        "jd-options",
-        JSON.stringify({ quality: 0, sound: false, voice: false }),
-      ),
+    console.log(
+      "CI · calidad baja",
+      await app.evaluate(({ app }) => app.getGPUFeatureStatus()),
     );
-    await page.reload();
-    await page.waitForSelector("#go:enabled");
+    const gl = await page.evaluate(() => {
+      const context = document.createElement("canvas").getContext("webgl2");
+      if (!context) return false;
+      const debug = context.getExtension("WEBGL_debug_renderer_info");
+      return debug
+        ? context.getParameter(debug.UNMASKED_RENDERER_WEBGL)
+        : "WebGL 2";
+    });
+    console.log("Renderizador", gl);
+    assert.ok(gl, "WebGL 2 no disponible en la máquina virtual");
+    await page.locator('[data-go="settings"]:visible').first().click();
+    await page.locator('[data-key="quality"]').selectOption("0");
+    await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 1024, height: 640 });
   } else await page.setViewportSize({ width: 1920, height: 1080 });
   await page.click("#go");

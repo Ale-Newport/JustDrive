@@ -327,7 +327,7 @@ export class Network {
       d: distance(p, { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }),
     };
   }
-  nearest(p: Point, r = 200, spawn = false, prev = 0) {
+  nearest(p: Point & { yaw?: number }, r = 200, spawn = false, prev = 0) {
     let best = Infinity,
       edge = 0,
       t = 0,
@@ -344,8 +344,15 @@ export class Network {
           Object.keys(w[12]).some((k) => k.includes("conditional")))
       )
         continue;
+      // Near a T junction the centre of a driveway can be closer than the
+      // lane centre. Heading matters only while tracking an existing drive.
+      const misalignment =
+        prev && p.yaw !== undefined && !spawn
+          ? Math.sin(p.yaw - this.segment(i).yaw) ** 2
+          : 0;
       const score =
         h.d +
+        2.85 * misalignment +
         (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
         (prev && this.way(prev)[8] !== w[8] ? 5 : 0);
       if (score < best) {

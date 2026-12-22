@@ -8,7 +8,11 @@ El [despliegue de la 0.2.0](https://github.com/Ale-Newport/JustDrive/actions/run
 
 En [Windows Server 2025 virtualizado](https://github.com/Ale-Newport/JustDrive/actions/runs/50936973258/job/157243226125) se instaló por usuario, se llegó a 8 km/h, se alternaron vista exterior y cabina y se desinstaló sin borrar un archivo ajeno. Cadencia a 1080p de 1,12 y 1,14 FPS en el entorno de CI. Esa prueba no acredita rendimiento de una tarjeta gráfica física. La primera máquina virtual Intel abrió la aplicación pero no creó el contexto WebGL 2.
 
-La [extensión de la prueba de conducción](recorridos.md) añade 21 destinos en seco y mojado. La 0.2.0 publicada necesitaba una recolocación en Calle Los Frailes para llegar a Valsequillo. La revisión web posterior aumenta el coste de los cambios de sentido bruscos. El nuevo recorrido mide 27,89 km frente a 27,09 km del intento inicial. Se mantienen los mismos criterios de fallo. Las diferencias de planificación de la web respecto al paquete se limitan al coste de los giros.
+La [extensión de la prueba de conducción](recorridos.md) añade 21 destinos en seco y mojado. La 0.2.0 publicada necesitaba una recolocación en Calle Los Frailes para llegar a Valsequillo. La revisión web posterior aumenta el coste de los cambios de sentido bruscos. El nuevo recorrido mide 27,89 km frente a 27,09 km del intento inicial. Se mantienen los mismos criterios de fallo. La web cambia el coste de los giros. También tiene en cuenta el rumbo en la selección de la calle para evitar confundir un acceso lateral con la vía recorrida.
+
+En la revisión de semáforos, 18 pruebas. Se verifican 371 nodos de cruce con semáforo y un ciclo completo en ambos sentidos en el [nodo 4278325383](https://www.openstreetmap.org/node/4278325383) de Hoya del Enamorado. El peatón solo aparece con los vehículos en fase roja. En Chrome, `node tools/district.mjs` abre el calibrador, cambia de sentido y frena en cabina conservando el nombre de la calle. Los programas y la posición de cada cabezal son estimaciones, sin consecuencias en la calificación.
+
+![Aproximación al cruce desde el compacto](media/paso.jpg)
 
 ## Archivo histórico de 0.1.0
 

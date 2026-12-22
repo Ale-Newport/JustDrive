@@ -12,7 +12,12 @@ import {
   clamp,
   distance,
 } from "../../core/network.ts";
-import { applies, phase, walker } from "../../core/traffic.ts";
+import {
+  applies,
+  controlled,
+  signalPhase,
+  walker,
+} from "../../core/traffic.ts";
 import { dispose, box } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
@@ -320,7 +325,7 @@ export class World {
   closed = false;
   wet: boolean;
   crossings = new Map<number, number>();
-  signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>>();
+  signals = new Map<number, T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[]>();
   people: T.Group[] = [];
   active: Pose[] = [];
   parked: (Pose & { index: number })[] = [];
@@ -691,36 +696,82 @@ export class World {
           sg = Math.sign(signed),
           q = sg * (w / 2 + 0.48);
         if (!inside(a.x + cos * d, a.z + sin * d)) continue;
-        if (kind === "crossing") {
+        const crossing = kind === "crossing";
+        if (crossing) {
           if (!this.crossings.has(control[0]))
             this.crossings.set(control[0], signed);
-          if (signed < 0 && !r[4] && net.head[control[0]] !== signed) continue;
-          for (let t = -w / 2 + 0.16; t < w / 2 - 0.54; t += 1.02)
-            panel(d - 1.62, d + 1.62, t, t + 0.52, 0.047, 0xe8e5d8);
-          continue;
+          if (this.crossings.get(control[0]) === signed) {
+            for (let t = -w / 2 + 0.16; t < w / 2 - 0.54; t += 1.02)
+              panel(d - 1.62, d + 1.62, t, t + 0.52, 0.047, 0xe8e5d8);
+          }
+          if (!controlled(control)) continue;
         }
-        if (!["stop", "give_way", "traffic_signals"].includes(kind)) continue;
-        const base = f(d, q),
-          top = f(d, q, 2.4);
-        b.beam(base, top, 0.046, 0x777e84);
-        if (kind === "traffic_signals") {
-          const mat = new T.MeshBasicMaterial({ color: 0xffffff });
-          const lamp = new T.Mesh(new T.SphereGeometry(0.138, 10, 8), mat);
-          const pos = f(d - 0.15 * sg, q, 2.64);
-          lamp.position.set(...pos);
-          group.add(lamp);
-          this.signals.set(signed, lamp);
-          box(
+        if (
+          !crossing &&
+          !["stop", "give_way", "traffic_signals"].includes(kind)
+        )
+          continue;
+        const signD = d - (crossing ? 2.45 : 0.66) * sg;
+        const post = q + (hoya && l > 25 ? sg * 2.21 : 0);
+        const base = f(signD, post, -0.4),
+          top = f(signD, post, 2.4);
+        if (controlled(control)) {
+          const pole = new T.MeshLambertMaterial({ color: 0x355653 }),
+            dark = new T.MeshLambertMaterial({ color: 0x242a2d });
+          const mast = new T.Mesh(
+            new T.CylinderGeometry(0.056, 0.076, 3.54, 10),
+            pole,
+          );
+          mast.position.set(base[0], base[1] + 1.77, base[2]);
+          mast.castShadow = true;
+          group.add(mast);
+          const housing = box(
             group,
-            new T.MeshLambertMaterial({ color: 0x161b1f }),
+            dark,
             top[0],
-            top[1] + 0.3,
+            top[1] + 0.35,
             top[2],
-            0.42,
-            1.05,
-            0.25,
-          ).rotation.y = -yaw + Math.PI / 2;
+            0.389,
+            1.08,
+            0.258,
+            0.047,
+          );
+          housing.rotation.y = -yaw + Math.PI / 2;
+          housing.castShadow = true;
+          const lamps: T.Mesh<T.SphereGeometry, T.MeshBasicMaterial>[] = [];
+          for (let index = 0; index < 3; index++) {
+            const offset = 2.75 + (1 - index) * 0.318;
+            const lens = new T.Mesh(
+              new T.SphereGeometry(0.125, 16, 10),
+              new T.MeshBasicMaterial({ color: 0x1b201d }),
+            );
+            lens.position.set(...f(signD - 0.15 * sg, post, offset));
+            lens.scale.z = 0.58;
+            lens.rotation.y = -yaw + Math.PI / 2;
+            group.add(lens);
+            lamps.push(lens);
+            const shade = box(
+              group,
+              dark,
+              ...f(signD - 0.23 * sg, post, offset + 0.133),
+              0.31,
+              0.026,
+              0.26,
+              0.01,
+            );
+            shade.rotation.y = -yaw + Math.PI / 2;
+          }
+          this.signals.set(signed, lamps);
+          panel(
+            signD - 0.64 * sg,
+            signD - 0.31 * sg,
+            r[4] ? -w / 2 : 0,
+            (w / 2) * sg,
+            0.042,
+            0xeee9da,
+          );
         } else {
+          b.beam(base, top, 0.046, 0x777e84);
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 128;
           const ctx = canvas.getContext("2d")!,
@@ -777,18 +828,21 @@ export class World {
     return group;
   }
   animate(t: number, p: Point) {
-    for (const [i, lamp] of this.signals) {
-      if (!lamp.parent?.parent) {
+    for (const [i, lamps] of this.signals) {
+      if (!lamps[0].parent?.parent) {
         this.signals.delete(i);
         continue;
       }
-      const state = phase(t, this.net.segment(i).yaw);
-      lamp.material.color.setHex(
-        { red: 0xff2612, green: 0x20ff65, amber: 0xffac20 }[state],
+      const active = { red: 0, amber: 1, green: 2 }[
+        signalPhase(this.net, i, t)
+      ];
+      lamps.forEach((lamp, index) =>
+        lamp.material.color.setHex(
+          index === active
+            ? [0xff2916, 0xffac20, 0x25ff7b][index]
+            : [0x471a17, 0x372b16, 0x16332a][index],
+        ),
       );
-      lamp.position.y =
-        this.height(lamp.position.x, lamp.position.z) +
-        { red: 3, green: 2.4, amber: 2.7 }[state];
     }
     this.active = [];
     for (const [n, i] of this.crossings) {

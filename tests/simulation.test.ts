@@ -213,3 +213,29 @@ test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MD
   assert.ok(Object.keys(net.palmas.city.heights).length > 17000);
   assert.ok(Object.values(net.palmas.city.additions).flat().length > 35000);
 });
+
+test("Cruces con semáforo peatonal comparten ciclo en ambos sentidos", async () => {
+  const { controlled, signalPhase, walker, applies } =
+    await import("../core/traffic.ts");
+  const lights = net.data.controls.filter(
+    (c) => c[2] === "crossing" && controlled(c),
+  );
+  assert.equal(lights.length, 371);
+  const hoya = lights.find((c) => c[1] === 4278325383)!;
+  const incoming = [...net.near(45837.8, 11273.2, 12)]
+    .flatMap((i) => (net.way(i)[4] ? [i] : [i, -i]))
+    .filter((i) => applies(net, i) === hoya);
+  assert.equal(incoming.length, 2);
+  for (const i of incoming) {
+    let walking = 0;
+    for (let j = 0; j < 580; j++) {
+      const t = j / 10;
+      assert.equal(signalPhase(net, i, t), signalPhase(net, incoming[0], t));
+      if (walker(net, i, t)) {
+        assert.equal(signalPhase(net, i, t), "red");
+        walking++;
+      }
+    }
+    assert.ok(walking >= 60);
+  }
+});

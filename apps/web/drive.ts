@@ -17,7 +17,12 @@ import {
   width,
   type Pose,
 } from "../../core/network.ts";
-import { Traffic, phase, applies } from "../../core/traffic.ts";
+import {
+  Traffic,
+  controlled,
+  signalPhase,
+  applies,
+} from "../../core/traffic.ts";
 import { grade, rules, type EventKind } from "../../core/exam.ts";
 import {
   $,
@@ -444,7 +449,7 @@ export async function drive(
     if (d < 9 && v < 0.5) stopped = true;
     if (d < 2.1 && v > 3 && !stopped && control) {
       if (control[2] === "stop") log("stop");
-      if (control[2] === "traffic_signals" && phase(t, c.yaw) === "red")
+      if (controlled(control) && signalPhase(net, directed, t) === "red")
         log("red");
     }
     if (route.length) {

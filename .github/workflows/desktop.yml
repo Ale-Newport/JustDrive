@@ -11,7 +11,7 @@ jobs:
         include:
           - os: windows-2025
             suffix: setup-x64.exe
-          - os: macos-15-intel
+          - os: macos-26-intel
             suffix: darwin-x64.zip
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
