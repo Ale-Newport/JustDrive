@@ -1605,9 +1605,12 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality > 0,
       );
-    if (inside(feria.x, feria.z))
+    // This sector also carries the longitudinal map for Hoya. Use a
+    // separate material for the four arms without recompiling the shader.
+    const junction = inside(feria.x, feria.z) ? new Batch(sky) : undefined;
+    if (junction)
       buildFeria(
-        b,
+        junction,
         props,
         net,
         this.wet ? 0x343b40 : asphalt,
@@ -1854,7 +1857,7 @@ export class World {
         }
         // Cover the outer stop bars on both adjoining segments as well.
         homeSurface =
-          hoya && !!this.bay && midPoint.z >= 11116 && midPoint.z <= 11517;
+          hoya && !!this.bay && midPoint.z >= 10965 && midPoint.z <= 11517;
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
@@ -2361,6 +2364,17 @@ export class World {
       ground.material.addEventListener("dispose", () => shade.map.dispose());
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
+    if (junction) {
+      const mesh = junction.mesh(
+        this.ortho,
+        this.reflection,
+        false,
+        !!this.skyline,
+        shade,
+      );
+      if (this.reflection) mesh.layers.set(1);
+      group.add(mesh);
+    }
     return group;
   }
   animate(t: number, p: Point) {

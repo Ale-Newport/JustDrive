@@ -21,16 +21,17 @@ assert outline.is_valid
 
 
 class Survey:
-    def __init__(self, name):
+    def __init__(self, name, pixel=0.2):
+        self.pixel = pixel
         self.rgb = read("north.json", name)
         source = json.loads(Path("geo/north.json").read_text())[name][0]
         x, z, X, Z = map(float, source.split("&BBOX=")[1].split("&")[0].split(","))
         self.corner = complex(x - 410000, 3120000 - Z)
         h, w = self.rgb.shape[1:]
-        assert abs(X - x - w * 0.2) < 1e-6 and abs(Z - z - h * 0.2) < 1e-6
+        assert abs(X - x - w * pixel) < 1e-6 and abs(Z - z - h * pixel) < 1e-6
 
-    def grid(self, u, q):
-        p = (origin + axis * (u[:, None] + 1j * q) - self.corner) * 5
+    def grid(self, u, q, anchor=origin, bearing=axis):
+        p = (anchor + bearing * (u[:, None] + 1j * q) - self.corner) / self.pixel
         a, b = p.imag - 0.5, p.real - 0.5
         assert min(a.min(), b.min()) >= 0
         assert a.max() < self.rgb.shape[1] - 1 and b.max() < self.rgb.shape[2] - 1
@@ -40,7 +41,7 @@ class Survey:
         # Original pixel centres inside the OSM polygon, away from its edges.
         h, w = self.rgb.shape[1:]
         v, u = np.ogrid[:h, :w]
-        p = (self.corner + 0.2 * (u + 0.5 + 1j * (v + 0.5)) - origin) / axis
+        p = (self.corner + self.pixel * (u + 0.5 + 1j * (v + 0.5)) - origin) / axis
         inside = sh.contains_xy(outline.buffer(-0.55), p.real, p.imag)
         z = p[inside]
         brightness = self.rgb.mean(0)[inside]

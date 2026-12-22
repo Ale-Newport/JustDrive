@@ -144,6 +144,7 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
+  const feria = process.argv.includes("--feria");
   const signal = process.argv.includes("--central");
   const road = arena
     ? /Matías Vega Guerra/
@@ -154,20 +155,22 @@ async function drive(page, url, module) {
         : slope
           ? /Alférez Provisional/
           : /Hoya del Enamorado/;
-  if (slope || flick || oval || arena || signal) {
+  if (slope || flick || oval || arena || signal || feria) {
     await page.click("#place");
     await page
       .locator('[data-go^="venue:"]')
       .filter({
-        hasText: signal
-          ? "Semáforo · Hoya del Enamorado"
-          : arena
-            ? "Carril bici · Gran Canaria Arena"
-            : oval
-              ? "Rotonda Doctor Juan"
-              : flick
-                ? "Harald Flick"
-                : "Ladera de Los Tarahales",
+        hasText: feria
+          ? "Glorieta de Hoya del Enamorado y La Feria"
+          : signal
+            ? "Semáforo · Hoya del Enamorado"
+            : arena
+              ? "Carril bici · Gran Canaria Arena"
+              : oval
+                ? "Rotonda Doctor Juan"
+                : flick
+                  ? "Harald Flick"
+                  : "Ladera de Los Tarahales",
       })
       .click();
   }

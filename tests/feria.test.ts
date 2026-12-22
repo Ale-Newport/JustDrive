@@ -44,11 +44,13 @@ test("Hoya y La Feria conservan los cuatro pasos, su material y las uniones con 
     assert.ok(!feriaClip(a.way, radial(a, a.end + 0.5, a.axis)));
     assert.ok(ramp(a, a.station) < 0.04);
     assert.ok(ramp(a, a.station + 4) > 0.12);
-    for (let q = a.first; q < a.last + 0.01; q++) {
+    assert.equal(a.stripes.length, Math.round(a.last - a.first) + 1);
+    for (const [j, { q }] of a.stripes.entries()) {
       stripes++;
       const p = radial(a, a.station, q);
       assert.ok(feriaPaint(p));
-      assert.ok(!feriaPaint(radial(a, a.station, q + 0.45)));
+      const next = a.stripes[j + 1]?.q ?? q + 1;
+      assert.ok(!feriaPaint(radial(a, a.station, (q + next) / 2)));
       const pose = { ...p, yaw: a.yaw };
       const wheel = net.contactPlane(offset(pose, -1, 1), edge, {
         track: 2,

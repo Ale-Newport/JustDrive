@@ -2,6 +2,7 @@ import * as T from "three";
 import {
   homeSite,
   homeStrokes,
+  northStrokes,
   homeDrains,
   centralDrains,
   centralStrokes,
@@ -48,14 +49,14 @@ for (const u of blueBays) {
   stroke(-0.09, 0.32, -0.41, 0.49);
   stroke(0.12, -0.08, 0.12, 0.25);
 }
-const white = [...homeStrokes, ...centralStrokes, ...icons];
+const white = [...northStrokes, ...homeStrokes, ...centralStrokes, ...icons];
 const secondary = [...homeDrains, ...centralBlue, ...centralDrains];
 // Crop the longitudinal extent per sector, using whole metres to preserve
 // identical sample positions in overlaps. Allow for the skew of the road,
 // the maximum panel overhang and the mip filter at the seam.
 export function homeMask(originZ: number, size: number) {
   const pitch = Math.sin(homeSite.yaw);
-  const a = Math.max(-193, Math.floor((originZ - homeSite.z) / pitch) - 5);
+  const a = Math.max(-345, Math.floor((originZ - homeSite.z) / pitch) - 5);
   const b = Math.min(218, Math.ceil((originZ + size - homeSite.z) / pitch) + 5);
   const density = 22,
     W = (b - a) * density,

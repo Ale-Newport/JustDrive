@@ -521,7 +521,30 @@ Se ajustó el borde del árido claro buscando la caída de luminosidad media en 
 | Calle de las Borreras | [1716712174](https://www.openstreetmap.org/node/1716712174) | 32,62 m | 9 | Posición longitudinal tomada del nodo. Cinco y tres máximos. La copa oculta parte del paso |
 | Hoya hacia Albahaca | [4278326006](https://www.openstreetmap.org/node/4278326006) | 25,75 m | 10 | Diez máximos en ambas tomas |
 
-Cada abscisa mide la proyección desde el centro sobre la dirección del eje exterior de la calle. Se detecta la repetición de pintura en torno a un metro y se comprueba el perfil transversal. En los pasos despejados, la primera franja se ajusta con la mediana de ambas series. Las [marcas y bordillos](../core/feria.ts) alimentan el renderizado, los contactos y el material de cada rueda. La continuidad de los cuatro arcos procede del [anillo de OSM](https://www.openstreetmap.org/way/32005955). La abertura de los accesos, el cebreado, los triángulos, las líneas de cesión, los rebajes, las farolas, la palmera y la decoración se han interpretado para el simulador. Faltan una medición en calle y el inventario de señales.
+Cada abscisa se mide desde el centro de la isla en dirección al exterior del ramal. Los máximos de la tabla proceden del primer ajuste transversal. La continuidad de los cuatro arcos procede del [anillo de OSM](https://www.openstreetmap.org/way/32005955).
+
+### Pintura y piedra en La Feria
+
+La [segunda medición](../geo/feria_walk.py) usa las mismas tomas y, hacia el parque, el recorte de 2018. Además del máximo transversal, exige una franja clara de entre 3,1 y 4,85 m a lo largo de la calzada. Se calcula el ancho a media prominencia y se conservan el origen y los extremos de [cada marca](../core/feria-walk.json). Se da preferencia a máxima actualidad, después a 2021 y por último a 2018. Las diez posiciones que quedan en sombra mantienen el paso de un metro de la primera reconstrucción. En cinco de las treinta detectadas, un extremo difiere más de 30 cm de la mediana del grupo. En esos casos se conserva el centro transversal y se sustituyen los extremos longitudinales por las medianas de su ramal.
+
+| Ramal | Máxima actualidad | 2021 | 2018 | Posición interpolada | Intervalos corregidos entre las detectadas |
+|---|---:|---:|---:|---:|---:|
+| La Feria | 9 | 2 | 0 | 0 | 1 |
+| Hoya hacia el parque | 2 | 3 | 1 | 4 | 2 |
+| Las Borreras | 1 | 2 | 0 | 6 | 2 |
+| Hoya hacia Albahaca | 10 | 0 | 0 | 0 | 0 |
+
+Hay cuatro líneas de detención con contraste suficiente y dos aproximadas, una en Hoya y otra en Las Borreras. En el brazo de Albahaca se retiraron las dos barras genéricas junto al paso. Se ajustaron por regresión dos bandas oblicuas de la salida y cuatro trazos del cebreado. Otros cuatro corresponden a la avenida de La Feria. Se trazaron a mano los contornos de ambos cebreados, los triángulos y la posición de las líneas de cesión. Los otros dos separadores siguen siendo aproximaciones. En los cuatro ramales quedan por medir las aperturas, los bordillos, los rebajes, los postes y la señalización vertical.
+
+![Bandas oblicuas y paso de la salida hacia Albahaca en el simulador](media/feria-exit.jpg)
+
+La incrustación oscura se ajustó en la corona de 3,90 a 4,35 m de radio con las dos imágenes de la glorieta. Los mínimos de luminosidad se sitúan en promedio a 13°, 103°, 188° y 271°, en sentido horario desde el este. La intersección de las dos diagonales, tomando un radio representativo de 4,15 m, cae 45 cm al oeste y 10 cm al sur del centro del bordillo. Se usó como pie de la [palmera](../apps/web/island-palm.ts). La perspectiva de la copa y las sombras limitan esta estimación. La altura, la forma de las hojas y la talla de la piedra son interpretaciones gráficas.
+
+### Desde La Feria hasta el eje central de Hoya
+
+Se emplea el mismo origen que en el semáforo de Hoya. El empalme con el ramal sur de la glorieta corresponde a −304,2 m. En la imagen de los estanques del [inventario PNOA](../geo/north.json), a 25 cm por píxel, se restó la mediana local al máximo de cada sección. Con umbral de 35 niveles tras el filtrado se conservaron 27 trazos entre −205 y −155,55 m, hasta el inicio del tramo medido anteriormente. Se deja el hueco que aparece cerca de −170 m. Hacia el norte, la posición de la línea continua se interpola entre el empalme y tres secciones con contraste. La continuidad bajo los árboles y la anchura se han estimado.
+
+En la ortofoto de 2018 se detectaron cuatro bandas transversales hacia La Feria a −296,91, −281,31, −265,85 y −250,43 m. Las longitudes visibles van de 1,23 a 3,01 m. La segunda está cerca de un vehículo que puede alterar la medida. Se conservan como pintura histórica sin relieve adicional. Su vigencia requiere una visita. Ninguna de estas medidas se usa para inferir restricciones ni sancionar al alumno.
 
 Al oeste del tramo norte están las 30 parcelas OSM 831408133 a 831408162 del [Huerto Urbano Siete Palmas](https://www.openstreetmap.org/way/204598962). Cada cuadrilátero conserva sus vértices. Se simulan las hileras de plantas y el riego. Al sureste, el [recinto privado](https://www.openstreetmap.org/way/1211372200) conserva su perímetro. En la fila sur se detectaron 14 trazos separados entre 2,45 y 2,65 m en PNOA 2021. La fila norte, los acabados de los muros y los 21 coches aparcados son ambientación. El recinto no se añade a la red pública de conducción.
 

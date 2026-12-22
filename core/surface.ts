@@ -1,3 +1,4 @@
+import { pavingArea } from "./paint-area.ts";
 import crossing from "./hoya-crossing.json";
 import type { Point } from "./network.ts";
 
@@ -141,4 +142,41 @@ export function patchAt(material: Material, p: Point, park: boolean): Patch {
           0.31 * Math.sin(z * 5.7 - x * 4.3) +
           0.17 * Math.sin(x * 9.3 + z * 7.7));
   return { material, height };
+}
+
+// Compute elevation, both slopes and the contact area at a dropped kerb.
+export function support(
+  u: number,
+  q: number,
+  heading: number,
+  patch: Patch,
+  tread: number,
+  steer: number,
+  scale: number,
+  lip: (x: number) => number,
+  rise: (x: number, y: number) => number,
+  paved: number,
+) {
+  const side = Math.sign(q);
+  const height = rise(u, q);
+  if (!height) return;
+  const du = (rise(u + 0.08, q) - rise(u - 0.08, q)) / 0.16;
+  const dq = (rise(u, q + 0.08) - rise(u, q - 0.08)) / 0.16;
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
+  patch.rise = height;
+  patch.height += height;
+  patch.grade = du * c + dq * s;
+  patch.bank = dq * c - du * s;
+  const m = (side * (lip(u + 0.08) - lip(u - 0.08))) / 0.16;
+  const share =
+    paved *
+    pavingArea(
+      (Math.abs(q) - lip(u)) / Math.hypot(1, m),
+      heading + steer - Math.atan(m),
+      tread,
+      scale,
+    );
+  if (share > 0) patch.pavingShare = share;
+  if (paved >= 0.5 && Math.abs(q) > lip(u)) patch.material = "paving";
 }

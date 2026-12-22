@@ -824,16 +824,25 @@ export class Traffic {
           d < 26 &&
           feriaRing.has(net.way(a.next)[0]) &&
           plannedCar(b) &&
-          b.lane?.index === 0
+          b.lane
         ) {
-          const approach = b.lane.edges[0];
-          const ring = approach.next;
-          if (
-            ring &&
-            ring !== a.next &&
-            approach.length * (1 - b.t) <= 4.5 &&
-            approachingEntry(net, a.next, b, ring)
-          )
+          const { edges, index } = b.lane;
+          const approach = edges[0];
+          // A slow car can stop on the first metres of its exit with its
+          // rear still sweeping across this entry. Keep the angular test
+          // active until the rear axle has cleared the split.
+          const leaving =
+            index === edges.length - 1 && b.t * edges[index].length < 4.5;
+          const joining =
+            index === 0 &&
+            approach.next !== a.next &&
+            approach.length * (1 - b.t) <= 4.5;
+          const ring = leaving
+            ? edges[index - 1].edge
+            : joining
+              ? approach.next
+              : 0;
+          if (ring && approachingEntry(net, a.next, b, ring))
             gap = Math.min(gap, d - 3.7);
         }
         if (
@@ -843,7 +852,7 @@ export class Traffic {
           // checking the leader, but finish the committed manoeuvre.
           !mouth &&
           (!link || b === player) &&
-          (!a.lane || d > 4.5) &&
+          (!a.lane || d > (feriaRing.has(net.way(a.next)[0]) ? 2.7 : 4.5)) &&
           d < 26 &&
           approachingEntry(
             net,

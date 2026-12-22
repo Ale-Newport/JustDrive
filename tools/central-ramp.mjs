@@ -1,22 +1,26 @@
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { at, centralLip, frame } from "../core/light-frame.ts";
-import { centralCurb, offset } from "../core/parking.ts";
+import { approaches, radial, kerb, armFrame } from "../core/feria.ts";
+import { feriaCurb, centralCurb, offset } from "../core/parking.ts";
 import { vehicle, cars, advance, step } from "../core/vehicle.ts";
 
 // Isolated rig, perpendicular to the kerb. No actors, furniture or route.
 // Start with the suspension settled on the actual terrain. Reverse the
 // heading to measure unloading when coming off the lip as well.
 const controls = { gas: 0, brake: 0, hand: false, clutch: 1, steer: 0 };
-function run(index, side, direction, film, flat) {
+function run(index, side, direction, film, flat, arm) {
   const spec = cars[index],
-    u = 1.15;
+    u = arm ? arm.station : 1.15;
+  const edge = arm ? [-20013, 20014, -30857, 222415][arm.i] : 20019;
+  const lip = (x) => (arm ? side * kerb(arm, x, side) : centralLip(x, side));
   const front = (1 - spec.staticFront) * spec.base;
-  const contact = at(u, side * (centralLip(u, side) - direction * 0.74));
+  const q = side * (lip(u) - direction * 0.74);
+  const contact = arm ? { ...radial(arm, u, q), yaw: arm.yaw } : at(u, q);
   contact.yaw += (side * direction * Math.PI) / 2;
   const c = vehicle(index, offset(contact, -front, 0));
   const plane = () => {
-    const ground = net.contactPlane(c, 20019, spec);
+    const ground = net.contactPlane(c, edge, spec);
     if (flat)
       for (const p of ground.patches) {
         p.height -= p.rise ?? 0;
@@ -37,7 +41,9 @@ function run(index, side, direction, film, flat) {
     undefined,
     film,
   );
-  c.v = 10 / 3.6;
+  // The shorter La Feria ramp reaches a 135 mm plateau. Leave enough
+  // momentum to coast both axles across it even on the steeper approaches.
+  c.v = (arm ? 13 : 10) / 3.6;
   for (const w of c.tyres) w.omega = c.v / spec.wheel;
   const mixed = [0, 0, 0, 0];
   let min = Infinity,
@@ -47,13 +53,14 @@ function run(index, side, direction, film, flat) {
     drift = 0,
     hit = false;
   for (let n = 0; n < 4 / step; n++) {
-    const p = frame(offset(c, front, 0));
-    const dist = (side * p.q - centralLip(p.u, side)) * direction;
+    const hub = offset(c, front, 0);
+    const p = arm ? armFrame(arm, hub) : frame(hub);
+    const dist = (side * p.q - lip(p.u)) * direction;
     if (dist > spec.base + 0.33) {
       hit = true;
       break;
     }
-    assert.equal(centralCurb(c), undefined);
+    assert.equal(arm ? feriaCurb(c) : centralCurb(c), undefined);
     const ground = plane();
     advance(c, controls, ground, !!film, false, false, undefined, film);
     drift = Math.max(drift, Math.abs(p.u - u));
@@ -75,6 +82,7 @@ function run(index, side, direction, film, flat) {
   assert.ok(
     hit && min > 0 && mixed.every((n) => n > 0),
     JSON.stringify({
+      arm: arm?.node,
       index,
       side,
       direction,
@@ -87,18 +95,24 @@ function run(index, side, direction, film, flat) {
     }),
   );
   if (flat) assert.equal(move, 0);
-  else assert.ok(move > 0.019 && move < 0.135 && travel > 0.003 && peak < 2);
+  else {
+    if (arm) assert.ok(move > 0.13 && move < 0.15);
+    else assert.ok(move > 0.019 && move < 0.135);
+    assert.ok(travel > 0.003 && peak < 2);
+  }
   return { min, peak, move, travel, drift };
 }
+const locations = process.argv.includes("--feria") ? approaches : [undefined];
 for (const direction of [1, -1]) {
   const rows = [];
-  for (const index of cars.keys())
-    for (const side of [-1, 1])
-      for (const film of [0, 3]) {
-        const rig = run(index, side, direction, film, false);
-        const base = run(index, side, direction, film, true);
-        rows.push({ ...rig, extra: rig.peak - base.peak });
-      }
+  for (const arm of locations)
+    for (const index of cars.keys())
+      for (const side of [-1, 1])
+        for (const film of [0, 3]) {
+          const rig = run(index, side, direction, film, false, arm);
+          const base = run(index, side, direction, film, true, arm);
+          rows.push({ ...rig, extra: rig.peak - base.peak });
+        }
   console.log({ direction, runs: rows.length });
   for (const key of Object.keys(rows[0])) {
     const values = rows.map((r) => r[key]);

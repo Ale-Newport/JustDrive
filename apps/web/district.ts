@@ -10,7 +10,12 @@ import flickSites from "../../core/harald-blocks.json";
 import block from "../../core/hoya-alta.json";
 import { lines, station, changeSite } from "../../core/fondos.ts";
 import homes from "../../core/homes.json";
-import { homeLines } from "../../core/home.ts";
+import {
+  homeStrokes,
+  centralStrokes,
+  centralBlue,
+  northStrokes,
+} from "../../core/home.ts";
 import { padMarks, apron, pad } from "../../core/forecourt.ts";
 import { farinos, farinosMarks } from "../../core/farinos.ts";
 import {
@@ -25,7 +30,6 @@ import { feria, feriaMarks } from "../../core/feria.ts";
 import { centre, divider, island, markings } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import { hoyaAxis, offset } from "../../core/parking.ts";
-import { paint } from "../../core/surface.ts";
 import type { Network } from "../../core/network.ts";
 import buildings from "./venues.json";
 import {
@@ -42,6 +46,12 @@ import {
 } from "../../core/matias.ts";
 
 // Use the same projected outlines for city navigation and the driving view.
+const hoyaStrokes = [
+  ...homeStrokes,
+  ...centralStrokes,
+  ...northStrokes,
+  ...centralBlue,
+];
 export function district(net: Network) {
   const paths: { path: Path2D; color: string; line: boolean }[] = [];
   const shape = (points: number[][], color: string, line = false) => {
@@ -333,15 +343,15 @@ export function district(net: Network) {
       ctx.rotate(origin.yaw);
       ctx.strokeStyle = "#fff6d8";
       ctx.lineCap = "butt";
-      for (const { a, b, width } of homeLines) {
+      for (const line of hoyaStrokes) {
+        const { a, b, width } = line;
+        ctx.strokeStyle = "blue" in line && line.blue ? "#2d7ac6" : "#fff6d8";
         ctx.lineWidth = Math.max(0.56 / scale, width);
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         ctx.lineTo(b[0], b[1]);
         ctx.stroke();
       }
-      ctx.fillStyle = "#fcf5dd";
-      for (const [a, b, l, r] of paint) ctx.fillRect(a, l, b - a, r - l);
     }
     ctx.restore();
   };

@@ -4,9 +4,11 @@ import edge from "./park-edge.json";
 import west from "./park-west.json";
 import { central, signalLines } from "./lights.ts";
 import { at, frame, centralLip } from "./light-frame.ts";
-import { coverage, pavingArea } from "./paint-area.ts";
+import { coverage } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
-import { north, south, paint } from "./surface.ts";
+import { southernJoin } from "./feria.ts";
+import { north as approach } from "./feria-walk.json";
+import { north, south, paint, support } from "./surface.ts";
 import { forty, indexPaint, type Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 import survey from "./homes.json";
@@ -54,7 +56,7 @@ export const driveHalfWidth = 2.4;
 export const signalAccess = 1234386218;
 export const signalEnd = street[5][0];
 export const signalEntries = [street[1][0], street[4][0], street[0][0]];
-export const signalStart = street[0][0];
+export const signalStart = frame(southernJoin).u;
 export const signalLow = -1.3,
   signalHigh = 3.6;
 const flares = (u: number) => Math.max(0, signalLow - u, u - signalHigh);
@@ -153,41 +155,6 @@ export function droppedLip(
     walk(u),
   );
 }
-function support(
-  u: number,
-  q: number,
-  heading: number,
-  patch: Patch,
-  tread: number,
-  steer: number,
-  scale: number,
-  lip: (x: number) => number,
-  rise: (x: number, y: number) => number,
-  paved: number,
-) {
-  const side = Math.sign(q);
-  const height = rise(u, q);
-  if (!height) return;
-  const du = (rise(u + 0.08, q) - rise(u - 0.08, q)) / 0.16;
-  const dq = (rise(u, q + 0.08) - rise(u, q - 0.08)) / 0.16;
-  const c = Math.cos(heading),
-    s = Math.sin(heading);
-  patch.rise = height;
-  patch.height += height;
-  patch.grade = du * c + dq * s;
-  patch.bank = dq * c - du * s;
-  const m = (side * (lip(u + 0.08) - lip(u - 0.08))) / 0.16;
-  const share =
-    paved *
-    pavingArea(
-      (Math.abs(q) - lip(u)) / Math.hypot(1, m),
-      heading + steer - Math.atan(m),
-      tread,
-      scale,
-    );
-  if (share > 0) patch.pavingShare = share;
-  if (paved >= 0.5 && Math.abs(q) > lip(u)) patch.material = "paving";
-}
 export const northCentre = (edge.paint + 0.4) * 0.5;
 export function homeLane(u: number) {
   return 1.56 + (northCentre - 1.56) * ramp(Math.min(u, homeLength - u) / 18);
@@ -230,9 +197,9 @@ for (const [u, q] of survey.ovals) {
 }
 const marked = indexPaint(homeLines);
 export function homePaint(p: Point) {
-  if (p.z < 11290 || p.z > 11505) return false;
+  if (p.z < 10966 || p.z > 11505 || (p.z > 11126 && p.z < 11290)) return false;
   const { u, q } = frame(p, homeSite);
-  return marked(u, q);
+  return p.z < 11290 ? northPaint(u, q) : marked(u, q);
 }
 
 // Express the three surveys in the same frame so a tyre may cross the join.
@@ -268,7 +235,26 @@ export const centralStrokes = [
   ...signalPaint.filter((m) => !m.blue),
 ];
 export const centralBlue = signalPaint.filter((m) => m.blue);
+const joint = frame(southernJoin);
+const guide = [[joint.u, joint.q], ...approach.solid];
+export const northStrokes: Mark[] = [
+  ...guide
+    .slice(1)
+    .map((b, j) => ({ a: asLocal(guide[j]), b: asLocal(b), width: 0.14 })),
+  ...approach.dashes.map(([u, v, q]) => ({
+    a: asLocal([u, q]),
+    b: asLocal([v, q]),
+    width: 2 * stripeHalf,
+  })),
+  ...approach.bands.map(([u, q, r, width]) => ({
+    a: asLocal([u, q]),
+    b: asLocal([u, r]),
+    width,
+  })),
+];
+const northPaint = indexPaint(northStrokes);
 const covered = coverage([
+  ...northStrokes,
   ...homeLines,
   ...avenueLines,
   ...crossingLines,

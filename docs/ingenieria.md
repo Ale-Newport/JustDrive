@@ -51,6 +51,34 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Cruces de La Feria y eje norte de Hoya
+
+El [extractor](../geo/feria_walk.py) parte de los cuatro marcos de [feria.json](../core/feria.json) y del sistema de referencia del semáforo de Hoya. Usa los ficheros locales `feria.jpg`, `feria21.jpg`, `hoya-feria18.jpg` y `estanques.jpg` en `.cache`. Las descargas y sumas están en [north.json](../geo/north.json). La lectura comprueba el SHA-256, la caja del WMS y el tamaño de píxel. Las observaciones se reproducen con los siguientes comandos desde la raíz.
+
+```sh
+.venv/bin/python geo/feria_walk.py
+node --import tsx --test tests/feria.test.ts tests/feria-walk.test.ts
+node --import tsx tools/arena-braking.mjs --feria
+node --import tsx tools/central-ramp.mjs --feria
+node --import tsx tools/feria-traffic.mjs
+node --import tsx tools/feria-traffic.mjs --wet
+```
+
+[El perfil de cada entrada](../core/feria.ts) se expresa en metros desde el centro de la isla. El desplazamiento transversal es positivo a la derecha al salir. Los intervalos de pintura llevan la fuente y un indicador de sustitución de los extremos cuando hay sombra. Los trazos se transforman a coordenadas locales de la glorieta para el mapa y para calcular la unión de las áreas que cubren la huella del neumático. En el empalme con Hoya se suman las dos partes de la huella separadas por la junta. El siguiente tramo comparte proyección con el paso central.
+
+[La malla de la glorieta](../apps/web/feria.ts) usa una textura R8 de 1.600 × 2.720 a 20 muestras por metro. El sector también contiene el eje de Hoya con otro origen y otra densidad. Se separan los materiales y se comparte el programa de sombreado. Los 128 trazos se filtran sobre los triángulos del firme. En los rebajes, los límites del tramo plano y de los abanicos laterales se insertan en la propia malla y en los segmentos de colisión. La altura pasa de 27 mm en el borde a 15 mm en las losetas y sube a 135 mm en el fondo. El [apoyo](../core/surface.ts) suaviza el salto de la esquina, calcula ambas pendientes y pondera la adherencia por la superficie pisada. La altura se funde con el terreno a lo largo de los siguientes tres metros. El cambio de material termina al salir de la acera.
+
+Con Vite en el puerto 5173, la primera orden genera 19 vistas. Admite también `--low`, `--rain` y `--night`. La última prueba requiere la compilación web reciente y Electron.
+
+```sh
+node tools/park-front.mjs --feria
+node --import tsx tools/roundabout.mjs http://127.0.0.1:5173/ --feria
+node tools/streaming.mjs http://127.0.0.1:5173/ --feria
+node tools/benchmark-desktop.mjs --feria
+```
+
+Para investigar las pausas, repite el último comando con `--trace-frames` o `--trace-programs`. El primero registra las tareas de los fotogramas largos mediante `PerformanceObserver` y el segundo comprueba cuándo se enlazaron los programas de WebGL. Ambas opciones pueden afectar a la medida.
+
 ## Semáforo central de Hoya
 
 El [extractor](../geo/central_walk.py) utiliza el PBF insular del manifiesto de fuentes, la capa de detalle de Las Palmas y los recortes `hoya-parque18.jpg`, `hoya-feria18.jpg`, `hoya-central21.jpg` y `hoya-central.jpg` de [north.json](../geo/north.json). Con las fuentes en `.cache/` y las dependencias geográficas instaladas, se puede reproducir la medición y ejecutar los ensayos desde la raíz.

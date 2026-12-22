@@ -58,7 +58,7 @@ import {
   upperArea,
 } from "./alferez-sur.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
-import { nearFeria, feriaPaint } from "./feria.ts";
+import { nearFeria, feriaPaint, feriaRamp, feriaArea } from "./feria.ts";
 import { boulevard, commercialLane, mallPaint, mallArea } from "./mall.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
@@ -424,7 +424,7 @@ export class Network {
       way && nearbySignal(way[0] === signalAccess ? 32196776 : way[0], p);
     const hoya =
       (way?.[0] === 32196776 || way?.[0] === signalAccess) &&
-      p.z > 11115 &&
+      p.z > 10965 &&
       p.z < 11511;
     const motorway = this.gc23.byEdge.get(Math.abs(i));
     const bends = this.bends.byEdge.has(Math.abs(i));
@@ -509,6 +509,7 @@ export class Network {
             bends ||
             lights ||
             oval ||
+            circle ||
             arena ||
             flick ||
             hillside) &&
@@ -516,33 +517,39 @@ export class Network {
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = arena
-            ? arenaArea(point, yaw, s.tread, scale)
-            : oval
-              ? diazArea(point, yaw, s.tread, scale)
-              : flick || hillside
-                ? Math.min(
-                    1,
-                    (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
-                      (hillside ? upperArea(point, yaw, s.tread, scale) : 0),
-                  )
-                : bends
-                  ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
-                  : ramp
-                    ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
-                    : shopping
-                      ? mallArea(shopping, point, yaw, s.tread, scale)
-                      : fondos
-                        ? fondosArea(
-                            point,
-                            yaw,
-                            s.tread,
-                            this.twoLaneCourse,
-                            scale,
-                          )
-                        : lights && !hoya
-                          ? signalArea(lights, point, yaw, s.tread, scale)
-                          : homeArea(point, yaw, s.tread, scale);
+          const share = circle
+            ? Math.min(
+                1,
+                feriaArea(point, yaw, s.tread, scale) +
+                  (hoya ? homeArea(point, yaw, s.tread, scale) : 0),
+              )
+            : arena
+              ? arenaArea(point, yaw, s.tread, scale)
+              : oval
+                ? diazArea(point, yaw, s.tread, scale)
+                : flick || hillside
+                  ? Math.min(
+                      1,
+                      (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
+                        (hillside ? upperArea(point, yaw, s.tread, scale) : 0),
+                    )
+                  : bends
+                    ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
+                    : ramp
+                      ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
+                      : shopping
+                        ? mallArea(shopping, point, yaw, s.tread, scale)
+                        : fondos
+                          ? fondosArea(
+                              point,
+                              yaw,
+                              s.tread,
+                              this.twoLaneCourse,
+                              scale,
+                            )
+                          : lights && !hoya
+                            ? signalArea(lights, point, yaw, s.tread, scale)
+                            : homeArea(point, yaw, s.tread, scale);
           // The Hoya index unites both sets of markings at the shared boundary.
           if (share > 0) {
             patch.paintShare = share;
@@ -558,6 +565,7 @@ export class Network {
             scale,
           );
         const steer = p.tyres?.[patches.length]?.steer;
+        if (circle) feriaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);

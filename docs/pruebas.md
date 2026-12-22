@@ -1,5 +1,44 @@
 # Validación de JustDrive
 
+## Glorieta de La Feria y Hoya norte
+
+El 22 de diciembre de 2026 se reprodujeron dos veces los datos de [La Feria](../core/feria-walk.json) y del [paso central](../core/central-walk.json). Ambos archivos coincidieron byte a byte con los del proyecto. Las [cinco pruebas nuevas](../tests/feria-walk.test.ts) cubren la procedencia de las franjas, ambos bordes de cada una, las ocho rampas, la unión de las máscaras en dos sectores y dos conflictos de tráfico. Pasaron 383 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por tamaño de módulo. En 42 recorridos automáticos a los 21 municipios se sumaron 1.243,71 km sin recolocaciones.
+
+### Frenada y rebajes de La Feria
+
+En el [ensayo a 30 km/h](../tools/arena-braking.mjs) se aplicó el freno a fondo a 3,65 m del centro de cada paso. Se mantuvo la dirección recta en ambos sentidos con los doce coches. Se repitieron los 96 casos en seco, con lluvia y película nominal de 3 mm, y con la misma lluvia retirando del cálculo solo la pintura. La tabla reúne las 288 detenciones. La última columna compara pares individuales.
+
+| Paso | Seco | Agua | Agua sin pintura | Aumento con pintura |
+|---|---:|---:|---:|---:|
+| La Feria | 3,86–5,41 m | 5,72–8,20 m | 5,37–7,36 m | 0,31–1,09 m |
+| Hoya hacia el parque | 4,02–4,89 m | 6,55–7,59 m | 5,83–6,66 m | 0,63–1,04 m |
+| Las Borreras | 3,85–5,39 m | 5,90–8,27 m | 5,29–7,47 m | 0,60–1,23 m |
+| Hoya hacia Albahaca | 3,61–5,74 m | 5,30–9,10 m | 5,04–7,90 m | 0,25–1,21 m |
+
+Al probar las rampas se detectó una descarga completa de rueda por una caída brusca al final de la acera. Se prolongó la transición de altura al terreno. En las primeras pruebas a 10 km/h un vehículo no logró subir por inercia en una de las pendientes. Para comparar toda la flota se usó una entrada a 13 km/h en punto muerto con el eje delantero a 74 cm del bordillo. El [banco de simulación](../tools/central-ramp.mjs) aísla las rampas del mobiliario y de los demás usuarios.
+
+En 192 subidas y 192 bajadas en seco y mojado, las cuatro ruedas pasaron por apoyo mixto y mantuvieron carga positiva. Se repitieron las 384 pasadas anulando la altura local para aislar el efecto de la rampa. La carga máxima llegó a 1,803 veces la nominal en subida y a 1,754 en bajada. El desplazamiento relativo máximo entre rueda y carrocería fue de 28,4 y 37,2 mm, respectivamente. Son resultados del modelo con perfiles de acera y coeficientes de agarre estimados. Falta contraste con vehículos reales.
+
+![Borde rebajado y baldosa de botones en el ramal hacia el parque](media/feria-lip.jpg)
+
+### Incorporación y visibilidad en La Feria
+
+Se reprodujeron dos contactos. En la semilla 40 el coche que salía se detuvo con la parte trasera todavía en el recorrido de entrada. En la 2 un coche avanzó antes de dejar pasar a otro que circulaba por el anillo. La [prioridad](../core/traffic.ts) ahora considera los primeros 4,5 m de la salida y sigue comprobando el tráfico del anillo hasta que queden 2,7 m del segmento de entrada.
+
+El [ensayo de tráfico](../tools/feria-traffic.mjs) usa las dimensiones asociadas al identificador estable de cada coche. Se simularon 144 sesiones de 90 segundos a 30 Hz con tres densidades por condición. En seco se contaron 1.345 entradas al anillo, 1.278 salidas y 248 presencias de guaguas. En mojado fueron 1.376, 1.310 y 245. En ambos grupos hubo cero solapamientos detectados y cero centros de vehículos fuera de la calzada comprobada. El observador permanece en la isla y solo registra pares dentro de 32 m. Algunas maniobras siguen en curso cuando termina cada sesión.
+
+En Chrome se completaron la demostración y la práctica con lluvia y mando virtual. La maniobra duró 22 s, con 4,7 s de espera en parado, 9,6 km/h a la entrada y 2,9 m hasta el paso al detenerse. Se recuperó el informe tras recargar y se detectó una entrada prematura provocada al repetir. En conducción libre desde el selector, con lluvia y tráfico alto, el coche recorrió 29 m y alcanzó 25,4 km/h.
+
+En [76 capturas](../tools/park-front.mjs) de 1.360 × 808 se probaron 19 encuadres con detalle alto, bajo, lluvia y noche. En cada configuración se proyectaron 1.152 puntos de la glorieta y 306 de la prolongación sobre los triángulos cargados. Ninguno quedó fuera de su superficie. Se bajó la cámara cenital para que las copas no ocultasen las franjas durante la medida. En las tres series diurnas se comparó el brillo medio RGB de cada franja con el del hueco adyacente más claro. Las diferencias mínimas fueron 131, 149 y 76 niveles sobre 255. La noche se revisó visualmente.
+
+![Cabina de noche en el acceso desde Hoya del Enamorado](media/feria-night-cab.jpg)
+
+### Fluidez en la aproximación
+
+Se hicieron dos arranques de [Electron](../tools/benchmark-desktop.mjs) con la misma carpeta de perfil en un Apple M2 Max, a 1.920 × 1.080, en cabina, con detalle alto, tráfico alto y lluvia de 3 mm. Se aceleró y se frenó dentro del tramo de aproximación. Entre pulsar el botón de inicio y retirar la pantalla de carga transcurrieron 20,19 s en la primera apertura y 3,39 s en la segunda. El mayor tiempo de la primera carga se concentró en la iluminación de la calle. Hubo un intervalo de más de 50 ms entre los 1.639 registrados. Duró 374,8 ms durante la frenada de la segunda apertura. La prueba incluye tiempo en parado y mide la cadencia de los callbacks del navegador.
+
+Se repitieron dos aperturas con registro de programas WebGL activado. Se observaron 57 enlaces por apertura y ninguno en marcha. El mayor intervalo de los 1.723 registrados en estas dos ejecuciones fue de 41,8 ms. Con el registro de fotogramas largos, en dos aperturas adicionales el máximo fue de 31,8 ms sobre 1.714 intervalos y el navegador no notificó fotogramas largos. La pausa anterior sigue sin atribuirse a una causa concreta.
+
 ## Semáforo central y plaza de Hoya del Enamorado
 
 El 22 de diciembre de 2026 se ejecutó dos veces la [extracción](../geo/central_walk.py) a partir de las fuentes locales verificadas. Se obtuvo el mismo archivo de [medidas](../core/central-walk.json) byte a byte. Las [seis pruebas de esta zona](../tests/central-walk.test.ts) cubren cambios de dirección del eje, los dos lados de la calzada, el área de contacto, la continuidad entre sectores y las coordenadas del pavimento. Se comprobó también que la vía privada queda fuera del grafo y que hay suelo bajo los accesos.

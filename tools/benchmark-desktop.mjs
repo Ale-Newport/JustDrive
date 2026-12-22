@@ -13,9 +13,12 @@ console.log(process.platform, process.arch, cpus()[0]?.model);
 const issues = [];
 const slope = process.argv.includes("--slope");
 const oval = process.argv.includes("--diaz");
+const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
-const moving = arena || oval || slope || process.argv.includes("--moving");
+const feria = process.argv.includes("--feria");
+const short = oval || feria;
+const moving = arena || short || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -49,16 +52,18 @@ for (const launch of ["new", "reuse"]) {
       );
     await page.waitForSelector("#go:enabled");
     const menuMs = Math.round(performance.now() - begin);
-    if (slope || oval || arena) {
+    if (slope || short || arena) {
       await page.click("#place");
       await page
         .locator('[data-go^="venue:"]')
         .filter({
-          hasText: arena
-            ? "Carril bici · Gran Canaria Arena"
-            : oval
-              ? "Rotonda Doctor Juan"
-              : "Ladera de Los Tarahales",
+          hasText: feria
+            ? "Glorieta de Hoya del Enamorado y La Feria"
+            : arena
+              ? "Carril bici · Gran Canaria Arena"
+              : oval
+                ? "Rotonda Doctor Juan"
+                : "Ladera de Los Tarahales",
         })
         .click();
     }
@@ -161,6 +166,38 @@ for (const launch of ["new", "reuse"]) {
       await page.evaluate(() => {
         window.programTrace.driving = true;
       });
+    if (traceFrames)
+      await page.evaluate(() => {
+        // Keep individual long frames, including a possible pause between
+        // samples. Record timings and attribution only, never URL parameters.
+        const supported = PerformanceObserver.supportedEntryTypes.includes(
+          "long-animation-frame",
+        );
+        if (!supported) throw new Error("Falta long-animation-frame");
+        const entries = [];
+        const start = performance.now();
+        const observer = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            if (entry.startTime < start) continue;
+            const scripts = entry.scripts
+              .map((script) => ({
+                duration: Math.round(script.duration),
+                layout: Math.round(script.forcedStyleAndLayoutDuration),
+                name: script.sourceFunctionName,
+                offset: script.sourceCharPosition,
+              }))
+              .sort((a, b) => b.duration - a.duration);
+            entries.push({
+              time: Math.round(entry.startTime - start),
+              duration: Math.round(entry.duration),
+              blocking: Math.round(entry.blockingDuration),
+              scripts: scripts.slice(0, 3),
+            });
+          }
+        });
+        observer.observe({ type: "long-animation-frame" });
+        window.longFrames = { entries, observer };
+      });
     if (moving) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
@@ -169,10 +206,10 @@ for (const launch of ["new", "reuse"]) {
     for (let sample = 0; sample < (moving ? 8 : 5); sample++) {
       const speed = Number(await page.textContent("#speed"));
       if (moving) {
-        if (sample === (oval ? 2 : 1)) await page.keyboard.up("w");
-        // Brake before the yield line in the shorter western approach.
-        if (oval && sample === 3) await page.keyboard.down("s");
-        if (!oval && sample > 1 && sample < 7) {
+        if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
+        // Brake before the yield line on the short approaches.
+        if (short && sample === 3) await page.keyboard.down("s");
+        if (!short && sample > 1 && sample < 7) {
           if (speed < 18) await page.keyboard.down("w");
           else await page.keyboard.up("w");
         }
@@ -209,7 +246,7 @@ for (const launch of ["new", "reuse"]) {
             };
             requestAnimationFrame(tick);
           }),
-        oval && sample < 4 ? 950 : moving ? 1700 : 8500,
+        short && sample < 4 ? 950 : moving ? 1700 : 8500,
       );
       assert.ok(result.intervals > 1);
       assert.match(await page.innerText("#cycle"), /Conductor/);
@@ -235,17 +272,26 @@ for (const launch of ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (arena
-            ? ".cache/benchmark-arena-"
-            : oval
-              ? ".cache/benchmark-diaz-"
-              : slope
-                ? ".cache/benchmark-slope-"
-                : ".cache/benchmark-moving-") +
+          (feria
+            ? ".cache/benchmark-feria-"
+            : arena
+              ? ".cache/benchmark-arena-"
+              : oval
+                ? ".cache/benchmark-diaz-"
+                : slope
+                  ? ".cache/benchmark-slope-"
+                  : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,
       });
+    }
+    if (traceFrames) {
+      const frames = await page.evaluate(() => {
+        window.longFrames.observer.disconnect();
+        return window.longFrames.entries;
+      });
+      console.log(JSON.stringify({ launch, frames }));
     }
     if (tracePrograms) {
       const programs = await page.evaluate(() => window.programTrace.entries);

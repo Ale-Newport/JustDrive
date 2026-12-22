@@ -1,3 +1,6 @@
+import survey from "./feria-walk.json";
+import { coverage } from "./paint-area.ts";
+import { support, type Patch } from "./surface.ts";
 import plan from "./feria.json";
 import { indexPaint, type Mark } from "./markings.ts";
 import type { Point, Pose } from "./network.ts";
@@ -8,6 +11,7 @@ export const feriaRing = new Set(plan.ring);
 // outbound side in every arm. The flares and paint noses are estimates.
 export const approaches = plan.arms.map((a, i) => ({
   ...a,
+  ...survey.arms[i],
   i,
   cos: Math.cos(a.yaw),
   sin: Math.sin(a.yaw),
@@ -26,6 +30,11 @@ export const approaches = plan.arms.map((a, i) => ({
   high: [2.3, 2.95, 3.8, 2.45][i],
 }));
 export type Approach = (typeof approaches)[number];
+export const southernJoin = radial(
+  approaches[1],
+  approaches[1].end,
+  approaches[1].axis,
+);
 export const feriaArm = (way: number) => approaches.find((a) => a.way === way);
 export const feriaZebras = new Map(approaches.map((a) => [a.node, a]));
 export function radial(a: Approach, u: number, q: number): Point {
@@ -64,7 +73,7 @@ export function kerb(a: Approach, u: number, sign: number) {
   return (lip + (crossing - lip) * t) * (1 - k) + join * k;
 }
 export function ramp(a: Approach, u: number) {
-  return 0.027 + 0.118 * smooth((Math.abs(u - a.station) - 1.96) / 1.08);
+  return 0.027 + 0.118 * smooth((Math.abs(u - a.station) - openHalf) / 1.08);
 }
 export function mixPoint(a: Point, b: Point, t: number) {
   return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
@@ -138,15 +147,58 @@ for (const a of approaches) {
   const line = (from: Pair, to: Pair, width = 0.14) =>
     feriaMarks.push({ a: pos(from), b: pos(to), width });
   const { inner, nose, low, high, axis, station } = a;
-  for (let q = a.first; q <= a.last + 0.01; q++) {
-    line([station - 1.91, q], [station + 1.91, q], 0.51);
+  for (const { start, end, q, width } of a.stripes)
+    line([start, q], [end, q], width);
+  for (const { side, u, width } of a.bars) {
+    const limit = side < 0 ? a.first - 0.28 : a.last + 0.27;
+    line([u, axis], [u, limit], width);
   }
-  line([station - 3.85, axis], [station - 3.85, a.last + 0.27], 0.38);
-  line([station + 3.85, a.first - 0.28], [station + 3.85, axis], 0.38);
-  line([station + 2.25, axis], [station + 7, axis], 0.14);
+  line([station + 2.25, axis], [a.i === 1 ? a.end : station + 7, axis], 0.14);
   if (a.i === 3) {
+    for (const [j, { m, b, width }] of survey.diagonals.entries()) {
+      const start = j ? 2.14 : 2.53;
+      const end = j ? 6.46 : 7.23;
+      line([m * start + b, start], [m * end + b, end], width);
+    }
     for (let u = station + 10; u < a.end - 2; u += 6)
       line([u, axis], [u + 2, axis], 0.125);
+  }
+  const island = survey.islands.find((item) => item.arm === a.i);
+  if (island) {
+    const border = island.border as Pair[];
+    for (const [j, p] of border.entries())
+      line(p, border[(j + 1) % border.length], j === 0 ? 0.19 : 0.14);
+    for (const { start, end, width } of island.marks)
+      line(start as Pair, end as Pair, width);
+    if (a.i === 0) line(border.at(-1)!, [station - 2.2, axis]);
+    // Painted triangle and yield dashes traced by hand. Keep them clear
+    // of the splitter and perpendicular to the corresponding approach.
+    const [bar, l, r, tip]: Pair[] =
+      a.i === 0
+        ? [
+            [12.49, -7.2],
+            [15.37, -5.51],
+            [15.37, -4.47],
+            [18.45, -4.59],
+          ]
+        : [
+            [13.84, -7.98],
+            [16.51, -4.41],
+            [16.37, -3.28],
+            [19.65, -3.03],
+          ];
+    const count = a.i === 0 ? 4 : 6;
+    for (let i = 0; i < count; i++) {
+      const point = (k: number): Pair => [
+        bar[0] + (border[0][0] - bar[0]) * k,
+        bar[1] + (border[0][1] - bar[1]) * k,
+      ];
+      line(point(i / count), point((i + 0.55) / count), 0.39);
+    }
+    line(l, r, 0.39);
+    line(l, tip, 0.16);
+    line(r, tip, 0.16);
+    continue;
   }
   const edge = (q: number, t: number): Pair => [
     inner + (nose - inner) * t,
@@ -176,9 +228,70 @@ export function feriaPaint(p: Point) {
   return painted(p.x - plan.x, p.z - plan.z);
 }
 
+const covered = coverage(feriaMarks);
+export function feriaArea(p: Point, yaw: number, tread: number, scale = 1) {
+  return covered(p.x - plan.x, p.z - plan.z, yaw, tread, 0, scale);
+}
+
+// The render mesh and collision tests share the four break points of
+// each ramp. Sample its profile in the wheel frame, including steering.
+export const openHalf = 1.96;
+export function feriaRamp(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+  scale = 1,
+) {
+  for (const a of approaches) {
+    const { u, q } = armFrame(a, p);
+    if (Math.abs(u - a.station) > 3.7) continue;
+    const side = q < a.axis ? -1 : 1;
+    const edge = (x: number) => side * kerb(a, x, side);
+    const depth = side * q - edge(u);
+    if (depth < -0.24 || depth > 5.52) continue;
+    // Continue the height into the verge with a gradual blend. Adhesion
+    // returns to the underlying surface at the back edge of the paving.
+    const fade = (x: number, d: number) =>
+      smooth((3.7 - Math.abs(x - a.station)) / 0.66) * smooth((5.52 - d) / 3);
+    const rise = (x: number, y: number) => {
+      const d = side * y - edge(x);
+      const h = ramp(a, x);
+      const slab = h - 0.012 * smooth((d - 0.07) / 0.24);
+      const top =
+        slab + (0.135 - slab) * Math.max(0, Math.min(1, (d - 0.82) / 1.7));
+      return fade(x, d) * smooth((d + 0.2) / 0.4) * top;
+    };
+    support(
+      u,
+      q,
+      yaw - a.yaw,
+      patch,
+      tread,
+      steer,
+      scale,
+      edge,
+      rise,
+      fade(u, depth) * smooth((2.62 - depth) / 0.2),
+    );
+    return;
+  }
+}
+
 // Polyline colliders for the four flares and curved returns. Endpoints also
 // drive tessellation, so the tyres can descend at the same four ramps.
-export const panels = (a: Approach) => Math.ceil((a.end - lip) / 0.86);
+export function walkCuts(a: Approach) {
+  const n = Math.ceil((a.end - lip) / 0.86);
+  const corners = [-3.04, -2.5, -openHalf, openHalf, 2.5, 3.04].map(
+    (x) => x + a.station,
+  );
+  const grid = Array.from(
+    { length: n + 1 },
+    (_, j) => lip + ((a.end - lip) * j) / n,
+  ).filter((u) => corners.every((v) => Math.abs(u - v) > 0.12));
+  return [...grid, ...corners].sort((a, b) => a - b);
+}
 export const kerbSegments = approaches.flatMap((a) => {
   const segment = (p: Point, q: Point, sg: number, height: number) => {
     const dx = q.x - p.x,
@@ -198,12 +311,11 @@ export const kerbSegments = approaches.flatMap((a) => {
   const bends = Array.from({ length: 16 }, (_, j) =>
     segment(corner(a.i, j / 16), corner(a.i, (j + 1) / 16), 1, 0.145),
   );
-  const n = panels(a);
+  const cuts = walkCuts(a);
   const edge = (u: number, sg: number) => radial(a, u, kerb(a, u, sg));
   const sides = [-1, 1].flatMap((sign) =>
-    Array.from({ length: n }, (_, j) => {
-      const u = lip + ((a.end - lip) * j) / n,
-        v = lip + ((a.end - lip) * (j + 1)) / n;
+    cuts.slice(1).map((v, j) => {
+      const u = cuts[j];
       return segment(
         edge(u, sign),
         edge(v, sign),

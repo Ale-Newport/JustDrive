@@ -1,3 +1,5 @@
+import { inlay } from "../../core/feria-walk.json";
+import { rasterize, paintTexture } from "./paint-mask.ts";
 import type { Mark } from "../../core/markings.ts";
 import { parkingArea } from "./feria-grounds.ts";
 import {
@@ -7,14 +9,25 @@ import {
   feriaMarks,
   kerb,
   lip,
-  panels,
+  walkCuts,
+  openHalf,
   mixPoint,
   radial,
   ramp,
 } from "../../core/feria.ts";
 import { rng, type Network, type Point } from "../../core/network.ts";
+import { islandPalm } from "./island-palm.ts";
 import { datePalm } from "./streets.ts";
 import type { Batch, V } from "./world.ts";
+
+export function feriaMask() {
+  const density = 20,
+    W = 80 * density,
+    H = 136 * density;
+  const data = new Uint8Array(W * H);
+  rasterize(feriaMarks, density, W, H, -42, -89, data);
+  return paintTexture(data, W, H);
+}
 
 export function buildFeria(
   b: Batch,
@@ -24,12 +37,14 @@ export function buildFeria(
   detail: boolean,
 ) {
   parkingArea(b, net);
+  b.paint = feriaMask();
 
-  const f = (p: Point, h = 0.008): V => [p.x, net.height(p.x, p.z) + h, p.z];
+  const f = (p: Point, h = 0): V => [p.x, net.height(p.x, p.z) + h, p.z];
   const strip = (p: Point, q: Point, u: Point, v: Point, n = 12) => {
     for (let j = 0; j < n; j++) {
       const t = j / n,
         r = (j + 1) / n;
+      const start = b.xyz.length;
       b.quad(
         f(mixPoint(p, q, t)),
         f(mixPoint(p, q, r)),
@@ -37,6 +52,14 @@ export function buildFeria(
         f(mixPoint(u, v, t)),
         asphalt,
       );
+      for (let j = start; j < b.xyz.length; j += 3)
+        b.pavement.add(
+          j,
+          j + 3,
+          -9,
+          b.xyz[j] - feria.x,
+          b.xyz[j + 2] - feria.z,
+        );
     }
   };
   // Each pair of rays terminates at the same vertices as the next two
@@ -56,6 +79,8 @@ export function buildFeria(
     lo: number,
     hi: number,
     tactile: boolean,
+    station: number,
+    end: number,
   ) => {
     const panel = (
       d: number,
@@ -65,7 +90,20 @@ export function buildFeria(
       h: number,
       k: number,
       col: number,
-    ) => b.quad(a(d, u), a(e, v), c(e, k), c(d, h), col);
+    ) => {
+      b.quad(a(d, u), c(d, h), c(e, k), a(e, v), col);
+      if (d >= 0.21 && e > d)
+        b.pavement.panel(
+          b.xyz.length,
+          tactile && d === 0.21 ? -3 : -2,
+          station,
+          end,
+          d,
+          d,
+          e,
+          e,
+        );
+    };
     panel(0, 0, -0.17, lo, -0.17, hi, 0x817b72);
     panel(0, 0.17, lo, lo, hi, hi, 0xcac5b9);
     panel(0.17, 0.21, lo, lo - 0.012, hi, hi - 0.012, 0x716d64);
@@ -80,23 +118,10 @@ export function buildFeria(
     );
     panel(0.82, 2.52, lo - 0.012, 0.135, hi - 0.012, 0.135, 0xaaa79f);
     panel(2.52, 2.52, 0.135, -0.61, 0.135, -0.61, 0x897863);
-    if (tactile && detail)
-      for (let i = 0; i < 5; i++) {
-        const d = 0.27 + i * 0.114;
-        panel(
-          d,
-          d + 0.028,
-          lo - 0.002,
-          lo - 0.002,
-          hi - 0.002,
-          hi - 0.002,
-          0xc4724f,
-        );
-      }
   };
   for (const a of approaches) {
     const base = (t: number) => radial(a, lip, a.left + (a.right - a.left) * t);
-    const n = panels(a);
+    const cuts = walkCuts(a);
     const at = (u: number, s: number, d = 0) =>
       radial(a, u, kerb(a, u, s) + s * d);
     const h = (u: number, sign: number) => (d: number, y: number) =>
@@ -112,11 +137,13 @@ export function buildFeria(
         0.145,
         0.145,
         false,
+        6 * t,
+        6 * k,
       );
     }
-    for (let j = 0; j < n; j++) {
-      const u = lip + (a.end - lip) * (j / n),
-        v = lip + (a.end - lip) * ((j + 1) / n);
+    for (let j = 1; j < cuts.length; j++) {
+      const u = cuts[j - 1],
+        v = cuts[j];
       strip(at(u, -1), at(u, 1), at(v, -1), at(v, 1), 16);
       for (const sign of [-1, 1])
         walk(
@@ -124,7 +151,9 @@ export function buildFeria(
           h(v, sign),
           ramp(a, u),
           ramp(a, v),
-          Math.abs((u + v) / 2 - a.station) < 1.9,
+          Math.abs((u + v) / 2 - a.station) < openHalf,
+          u,
+          v,
         );
     }
     for (const u of lightStations(a.i)) {
@@ -137,7 +166,6 @@ export function buildFeria(
       props.beam(top(-0.44, 6.91), top(-1.25, 6.91), 0.082, 0xffefd1);
     }
   }
-  roadPaint(b, net, feria, feriaMarks);
   // Low stone kerb, dark apron, white aggregate and a four-point inlay.
   const rand = rng(32005955);
   const polar = (a: number, r: number, h: number) =>
@@ -175,25 +203,52 @@ export function buildFeria(
       0x554331,
     );
   }
-  for (let j = 0; j < 4; j++) {
-    const a = 0.225 + (j * Math.PI) / 2;
+  // Fit the dark inlay to the four observed tips. Its two axes do
+  // not intersect at the geometric centre of the circular kerb.
+  const [dx, dz] = inlay.centre;
+  const centre = { x: feria.x + dx, z: feria.z + dz };
+  const vertex = (angle: number, r: number, height: number) =>
+    f(
+      { x: centre.x + r * Math.cos(angle), z: centre.z + r * Math.sin(angle) },
+      height,
+    );
+  for (let j = 0; j < 64; j++) {
+    const a = (j * Math.PI) / 32,
+      end = ((j + 1) * Math.PI) / 32;
+    b.tri(
+      f(centre, 0.284),
+      vertex(a, 1.19, 0.281),
+      vertex(end, 1.19, 0.281),
+      0x574034,
+    );
+  }
+  for (const degrees of inlay.tips) {
+    const t = (degrees * Math.PI) / 180;
+    const x = 4.15 * Math.cos(t) - dx,
+      z = 4.15 * Math.sin(t) - dz;
+    const angle = Math.atan2(z, x);
+    const length = Math.hypot(x, z) + 0.35;
     for (let k = 0; k < 8; k++) {
-      const p = (i: number, s: number) =>
-        polar(a + s * 0.78 * (1 - i / 8), 1.25 + 3.26 * (i / 8) ** 1.85, 0.29);
+      const point = (j: number, s: number) => {
+        const u = j / 8;
+        const r = 0.97 + (length - 0.97) * u;
+        const w = s * (0.11 + 0.87 * (1 - u) ** 1.62);
+        return f(
+          {
+            x: centre.x + r * Math.cos(angle) - w * Math.sin(angle),
+            z: centre.z + r * Math.sin(angle) + w * Math.cos(angle),
+          },
+          0.293 + 0.018 * (s === 0 ? 1 : 0),
+        );
+      };
       for (const sign of [-1, 1])
         b.quad(
-          p(k, sign),
-          p(k, 0),
-          p(k + 1, 0),
-          p(k + 1, sign),
+          point(k, sign),
+          point(k, 0),
+          point(k + 1, 0),
+          point(k + 1, sign),
           sign > 0 ? 0x483a30 : 0x655044,
         );
-      b.tri(
-        f(feria, 0.285),
-        polar(a - 0.79 + k * 0.197, 1.26, 0.29),
-        polar(a - 0.79 + (k + 1) * 0.197, 1.26, 0.29),
-        0x574034,
-      );
     }
   }
   if (detail)
@@ -208,15 +263,9 @@ export function buildFeria(
         rand() < 0.46 ? 0xbcb096 : 0xfff1d2,
       );
     }
-  datePalm(
-    props,
-    feria.x,
-    net.height(feria.x, feria.z) + 0.23,
-    feria.z,
-    6.38,
-    32005955,
-    detail,
-  );
+  const foot = net.height(centre.x, centre.z) + 0.23;
+  if (detail) islandPalm(props, centre.x, foot, centre.z);
+  else datePalm(props, centre.x, foot, centre.z, 6.38, 32005955, detail);
 }
 
 function lightStations(i: number) {
@@ -284,8 +333,17 @@ export const feriaShader = `
    }
    if(rFeria<6.4){
      float pebble=hash2(floor(hoyaNorth*24.));
-     diffuseColor.rgb*=.84+.24*pebble+.12*grain;
-     diffuseColor.rgb*=.59+.41*smoothstep(.18,1.44,rFeria);
+     float grit=gcNoise(hoyaNorth*9.3);
+     diffuseColor.rgb*=.71+.28*pebble+.12*grain+.22*grit;
+     diffuseColor.rgb*=.54+.46*smoothstep(.24,1.44,length(hoyaNorth-vec2(-.449,.101)));
+     if(rFeria>4.75){
+       float edge=abs(rFeria-5.89);
+       float arc=atan(hoyaNorth.y,hoyaNorth.x)*10.185916;
+       float joint=abs(fract(arc+.5)-.5);
+       float aa=min(.3,fwidth(arc));
+       float blocks=smoothstep(5.89,5.92,rFeria)*(1.-smoothstep(.006,.026+aa,joint));
+       diffuseColor.rgb*=1.-.49*blocks-.38*(1.-smoothstep(.006,.058+fwidth(edge),edge));
+     }
    }
  }`;
 

@@ -9,38 +9,56 @@ import {
 } from "../core/matias.ts";
 import {
   arenaCurb,
+  feriaCurb,
   curbContact,
   hoyaBay,
   centralCurb,
 } from "../core/parking.ts";
+import { approaches, radial } from "../core/feria.ts";
 import { homeSite } from "../core/home.ts";
 import { at, central } from "../core/light-frame.ts";
 import park from "../core/hoya-crossing.json" with { type: "json" };
 
+const feria = process.argv.includes("--feria");
 const signal = process.argv.includes("--central");
 const site = signal ? central : homeSite;
 const hoya = signal || process.argv.includes("--hoya");
 const bay = hoya ? hoyaBay(net) : null;
-const crossings = signal
-  ? [{ node: central.node, lo: central.rows[0], hi: central.rows[1], turn: 0 }]
-  : hoya
-    ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
-    : arenaCrossings;
+const crossings = feria
+  ? approaches
+  : signal
+    ? [
+        {
+          node: central.node,
+          lo: central.rows[0],
+          hi: central.rows[1],
+          turn: 0,
+        },
+      ]
+    : hoya
+      ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
+      : arenaCrossings;
 const way = hoya ? 32196776 : arenaWay;
 
 // Same initial velocity and full pedal at every crossing. A control
 // preserves the gradient and water, removing only the enamel.
 const input = { gas: 0, brake: 1, clutch: 1, steer: 0, hand: false };
 function stop(crossing, index, dir, film, control = false) {
-  const u = (crossing.lo + crossing.hi) / 2 - dir * 5.7;
-  const origin = hoya
-    ? at(u, dir * 1.56, site)
-    : courtPoint(crossing, u, dir * 1.65);
+  const u = feria
+    ? crossing.station - dir * 3.65
+    : (crossing.lo + crossing.hi) / 2 - dir * 5.7;
+  const origin = feria
+    ? radial(crossing, u, crossing.axis + dir * 1.56)
+    : hoya
+      ? at(u, dir * 1.56, site)
+      : courtPoint(crossing, u, dir * 1.65);
   const c = vehicle(index, {
     ...origin,
-    yaw: (hoya ? site : matias).yaw + crossing.turn + (dir < 0 ? Math.PI : 0),
+    yaw:
+      (feria ? crossing.yaw : (hoya ? site : matias).yaw + crossing.turn) +
+      (dir < 0 ? Math.PI : 0),
   });
-  c.v = 40 / 3.6;
+  c.v = (feria ? 30 : 40) / 3.6;
   c.gear = cars[index].ev ? 1 : 2;
   for (const w of c.tyres) w.omega = c.v / cars[index].wheel;
   c.rpm = gearRPM(c, c.gear);
@@ -52,7 +70,7 @@ function stop(crossing, index, dir, film, control = false) {
   for (let n = 0; n < 120 * 6; n++) {
     if (n % 8 === 0) {
       edge = net.nearest(c, 8, false, edge).edge;
-      assert.equal(net.way(edge)[0], way);
+      assert.equal(net.way(edge)[0], feria ? crossing.way : way);
     }
     const ground = net.contactPlane(c, edge, cars[index]);
     for (const patch of ground.patches) {
@@ -66,7 +84,13 @@ function stop(crossing, index, dir, film, control = false) {
       if (share > 0.01 && share < 0.99) mixed++;
     }
     assert.equal(
-      signal ? centralCurb(c) : hoya ? curbContact(c, bay) : arenaCurb(c),
+      feria
+        ? feriaCurb(c)
+        : signal
+          ? centralCurb(c)
+          : hoya
+            ? curbContact(c, bay)
+            : arenaCurb(c),
       undefined,
     );
     advance(
@@ -82,7 +106,7 @@ function stop(crossing, index, dir, film, control = false) {
     if (c.v === 0) break;
   }
   assert.equal(c.v, 0);
-  assert.ok(c.dist > 4 && c.dist < 18);
+  assert.ok(c.dist > (feria ? 2.9 : 4) && c.dist < (feria ? 12 : 18));
   if (!control) assert.ok(paint > 0 && mixed > 0);
   return c.dist;
 }
@@ -93,7 +117,10 @@ for (const crossing of crossings)
       const dry = stop(crossing, index, dir, -1);
       const rain = stop(crossing, index, dir, 3);
       const control = stop(crossing, index, dir, 3, true);
-      assert.ok(rain > dry && rain > control);
+      assert.ok(
+        rain > dry && rain > control,
+        JSON.stringify({ node: crossing.node, dir, index, dry, rain, control }),
+      );
       results.push({
         node: crossing.node,
         dir,

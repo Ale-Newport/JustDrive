@@ -1,3 +1,5 @@
+import { signalStart } from "../../core/home.ts";
+import { centralAxis } from "../../core/light-frame.ts";
 import { paving, axis as street } from "../../core/central-walk.json";
 import * as T from "three";
 import {
@@ -97,7 +99,7 @@ const crossings = upperCrossings
 // pitch, phase and skew of both runs of pale stone across sector seams.
 const pair = (key: number) =>
   "vec2(" + paving.map((row) => row[key].toFixed(6)).join(",") + ")";
-const curve = street.map(asLocal);
+const curve = [[signalStart, centralAxis(signalStart)], ...street].map(asLocal);
 const shoulder = curve
   .slice(1)
   .map(([v, r], i) => {
@@ -107,7 +109,19 @@ const shoulder = curve
   .join("");
 // Conventional materials use a constant axis. Curved panels use local UVs.
 export const pavementShader = `
- if(gcPaving.x < -7.5){
+ if(gcPaving.x < -8.5){
+   vec2 local=gcPaving.yz;
+   float enamel=texture2D(gcWear,(local+vec2(42.,89.))/vec2(80.,136.)).r;
+   float chip=gcNoise(local*vec2(10.7,7.3))*.41+grain*.59;
+   float rub=gcNoise(local*vec2(.73,1.31));
+   float exposed=smoothstep(.57,.84,chip*.79+rub*.21);
+   vec3 tint=vec3(.785,.763,.672)*(.73+.24*rub+.15*grain);
+   #ifdef WET_STREET
+     tint*=.66;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.044,.064,.089),.29*smoothstep(.36,.79,rub));
+   #endif
+   diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.78*exposed));
+ }else if(gcPaving.x < -7.5){
    vec2 local=gcPaving.yz-vec2(.75,1.09);
    float t=local.x*10.;
    float x=fract(t)-.5;

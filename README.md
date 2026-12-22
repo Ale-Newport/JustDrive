@@ -100,6 +100,10 @@ En **Academia → 11. Intersecciones** puedes [girar hacia Hoya del Enamorado](d
 
 En **Academia → 13. Ceda el paso** puedes [tomar la primera salida hacia La Feria](docs/uso.md#ceda-el-paso-en-la-feria). Mira a la izquierda desde la cabina mientras el otro coche pasa por delante. El informe indica cuánto esperaste, a qué velocidad entraste y qué margen dejaste antes del paso de peatones.
 
+En **Punto de partida → Glorieta de Hoya del Enamorado y La Feria**, prueba el mismo paso en seco y con lluvia. Cada rueda responde a la parte de neumático que pisa la pintura. De las [40 franjas de los cuatro pasos](docs/palmas.md#pintura-y-piedra-en-la-feria), 30 tienen posición transversal medida en ortofoto y 10 se han interpolado bajo las copas. La señalización sigue pendiente de comprobación en calle.
+
+![Palmera y piedra de la glorieta de La Feria en el simulador](docs/media/feria-crown.jpg)
+
 ![Glorieta de Hoya del Enamorado y La Feria con el huerto a la izquierda y la guagua 35 al norte](docs/media/feria-norte.jpg)
 
 En **Semáforo · Avenida Pintor Felo Monzón** puedes [conducir junto a la línea 26](docs/uso.md#pintor-felo-monzón). Activa el tráfico para ver las guaguas y a los peatones que esperan en la mediana. Con lluvia se reflejan en la calzada.
