@@ -4,6 +4,7 @@ import { seatedDriver } from "./driver.ts";
 import type { FreeCamera } from "./free-camera.ts";
 import { wheelDegrees } from "../../core/steering.ts";
 import { Pedestrian } from "./pedestrian.ts";
+import { seatWheels } from "./tyre.ts";
 import { axleOffsets, ContactShade } from "./contact-shade.ts";
 import { Gearbox } from "./gearbox.ts";
 import { NightStreet } from "./night.ts";
@@ -754,11 +755,8 @@ export class View {
     root.position.set(-x, -h, -z);
     if (s.quality > 0) this.alignSun(x, h, z, dx, dz);
     this.horizon?.update(car);
-    const { grade, bank } = world.net.contactPlane(
-      car,
-      this.edge,
-      cars[car.index],
-    );
+    const plane = world.net.contactPlane(car, this.edge, cars[car.index]);
+    const { grade, bank } = plane;
     const place = (
       g: T.Group,
       p: Pose,
@@ -782,32 +780,17 @@ export class View {
     model.rotation.x = Math.atan(grade + nose) - car.pitch;
     model.rotation.z = Math.atan(bank + lean) + car.roll;
     this.shade.project(world.net, center, this.edge, car.tyres);
-    const offsets = car.tyres?.map((_, j) => {
-      const u = (j < 2 ? 0.5 : -0.5) * spec.base,
-        v = (j % 2 ? 0.5 : -0.5) * spec.track;
-      const road = world.net.roadHeight(
-        { x: center.x + dx * u - dz * v, z: center.z + dz * u + dx * v },
-        this.edge,
-      );
-      const plane =
-        model.position.y -
-        0.021 +
-        Math.sin(model.rotation.x) * u +
-        Math.sin(model.rotation.z) * v;
-      const t = car.tyres[j];
-      const lift = (t.hub ?? t.roadRise ?? 0) - (t.roadRise ?? 0);
-      return clamp(road + (t.profile ?? 0) + lift - plane, -0.115, 0.115);
-    });
     animateCar(
       model,
       car,
       this.braking,
       lights,
       this.flash ? this.indicator : 0,
-      offsets,
+      undefined,
       this.belt,
       this.fogLights,
     );
+    seatWheels(model, world.net, car, center, this.edge, plane);
     for (const bus of this.buses.values()) bus.model.visible = false;
     const spray = this.spray;
     if (spray) {
@@ -921,7 +904,8 @@ export class View {
         t % 1 < 0.52 ? p.indicator || 0 : 0,
       );
     });
-    spray?.end();
+    // Camera preparation draws at t=0, before the first wet tyre moves.
+    spray?.end(t === 0);
     world.parked.forEach((p, i) => {
       let g = this.parked.get(i);
       if (Math.hypot(p.x - car.x, p.z - car.z) > 124) {
@@ -1198,7 +1182,18 @@ export class View {
       );
       world.ponds.reflect(renderer, this.scene, root, cam, t);
     }
-    world.reflection?.render(renderer, this.scene, root, cam, t, dx, dz, grade);
+    world.reflection?.render(
+      renderer,
+      this.scene,
+      root,
+      cam,
+      t,
+      dx,
+      dz,
+      grade,
+      undefined,
+      bank,
+    );
     this.scan =
       car.gear === -1 && s.parkingAid !== false && car.on
         ? scanBumper(car, world.net, this.edge, world.parked, actors)

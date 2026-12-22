@@ -1,7 +1,8 @@
 import {
   upperOrigin,
   upperRoad,
-  upperStrokes,
+  upperLines,
+  upperCrossings,
   upperPanels,
   upperHeight,
   pavingLevel,
@@ -121,6 +122,23 @@ export function buildUpperRoad(
         f(start, 0, 0.008),
         0x726f67,
       );
+      // The first southern stripe also reaches the flush gutter.
+      if (
+        upperCrossings.some(({ u, half }) => Math.abs(mid - u) < half + 0.7)
+      ) {
+        const q = sign * upperLip(start, sign),
+          Q = sign * upperLip(end, sign);
+        b.pavement.panel(
+          b.xyz.length,
+          -1,
+          start,
+          end,
+          q - sign * 0.19,
+          Q - sign * 0.19,
+          q,
+          Q,
+        );
+      }
       b.quad(
         f(start, 0, -0.17),
         f(end, 0, -0.17),
@@ -209,7 +227,7 @@ export function buildUpperRoad(
       }
     }
   }
-  roadPaint(b, net, upperOrigin, upperStrokes, inside);
+  roadPaint(b, net, upperOrigin, upperLines, inside);
   // Estimated lamp positions and heights. Light pools follow the lamp heads.
   for (let u = 13; u < upperLength - 8; u += 31) {
     const at = upperPoint(u, 6.98);

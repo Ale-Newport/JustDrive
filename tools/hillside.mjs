@@ -35,7 +35,7 @@ try {
       const { settings } = await import("/apps/web/state.ts");
       const { Traffic } = await import("/core/traffic.ts");
       const { upperParking } = await import("/apps/web/alferez-sur.ts");
-      const { upperPoint, upperWalk, upperRoad } =
+      const { upperPoint, upperWalk, upperRoad, upperCrossings } =
         await import("/core/alferez-sur.ts");
       const net = await load();
       await net.loadSurface();
@@ -172,6 +172,15 @@ try {
               "La escena del paso de Alférez no coincide con su fase",
             );
         }
+        const crossing =
+          typeof eye === "number" ? upperCrossings[eye] : undefined;
+        let contrast;
+        if (crossing) {
+          const { x, z } = upperPoint(crossing.u);
+          const y = net.height(x, z);
+          eye = [x, y + 10, z + 0.47];
+          target = [x, y, z];
+        }
         if (eye) {
           const shift = ([x, h, z]) => [
             x - c.x,
@@ -181,10 +190,60 @@ try {
           view.cam.position.set(...shift(eye));
           view.cam.lookAt(...shift(target));
           view.sky.position.copy(view.cam.position);
+          const { grade, bank } = net.contactPlane(c, edge, cars[c.index]);
+          view.world.reflection?.render(
+            view.renderer,
+            view.scene,
+            view.root,
+            view.cam,
+            clock + 0.45,
+            Math.cos(c.yaw),
+            Math.sin(c.yaw),
+            grade,
+            undefined,
+            bank,
+          );
           view.renderer.render(view.scene, view.cam);
+          if (crossing && !night) {
+            // Compare each painted centre with the two neighbouring gaps in
+            // the actual WebGL frame. Use a short median to tolerate wear.
+            const { u, stripes } = crossing;
+            const source = view.renderer.domElement;
+            const { width, height } = source;
+            const sheet = new OffscreenCanvas(width, height);
+            const ctx = sheet.getContext("2d");
+            ctx.drawImage(source, 0, 0);
+            const data = ctx.getImageData(0, 0, width, height).data;
+            const sample = (q) => {
+              const { x, z, yaw } = upperPoint(u, q);
+              const row = [];
+              for (let i = -8; i <= 8; i++) {
+                const X = x + 0.1 * i * Math.cos(yaw),
+                  Z = z + 0.1 * i * Math.sin(yaw);
+                const p = view.cam.position
+                  .clone()
+                  .set(...shift([X, net.height(X, Z), Z]))
+                  .project(view.cam);
+                const j =
+                  4 *
+                  (Math.floor(((p.x + 1) * width) / 2) +
+                    width * Math.floor(((1 - p.y) * height) / 2));
+                row.push((data[j] + data[j + 1] + data[j + 2]) / 3);
+              }
+              return row.sort((a, b) => a - b)[8];
+            };
+            contrast = stripes.map(([q], i) => {
+              const gaps = [];
+              if (i) gaps.push(sample((q + stripes[i - 1][0]) / 2));
+              if (i + 1 < stripes.length)
+                gaps.push(sample((q + stripes[i + 1][0]) / 2));
+              return Math.round(sample(q) - Math.max(...gaps));
+            });
+          }
         }
         const position = upperPoint(131);
         return {
+          contrast,
           road: net.way(edge)[1],
           visible: view.actors.filter((a) => a.visible).length,
           loaded: view.world.sectors.size,
@@ -259,6 +318,8 @@ try {
         ["house", 56431, 0.2, 2, 1.18, 0.124],
         ["school", 56431, 0.6, 0],
         ["park", -56432, 0.76, 0],
+        ["zebra-north", 56429, 0.365, 2, 0, 0, 0],
+        ["zebra", 56432, 0.65, 2, 0, 0, 1],
         ["walk", 56432, 0.65],
         ["waiting", -56433, 0.39, 2, 0.14, 0, null, null, false, 31],
         ["walking", -56433, 0.39, 2, 0.14, 0, null, null, false, 37],
@@ -315,6 +376,7 @@ try {
         ],
       ];
   for (const [id, ...params] of shots) {
+    if (process.argv.includes("--zebra") && !id.startsWith("zebra")) continue;
     if (process.argv.includes("--queue") && id !== "queue") continue;
     const data = await draw.evaluate(
       async (draw, args) => draw(...args),
@@ -334,6 +396,10 @@ try {
       data.visible,
       ["traffic", "queue"].includes(id) ? 3 : id.endsWith("-van") ? 1 : 0,
     );
+    if (id.startsWith("zebra") && !night) {
+      assert.equal(data.contrast.length, id === "zebra" ? 11 : 8);
+      assert.ok(data.contrast.every((x) => x > 20));
+    }
     assert.equal(data.loaded, low ? 9 : 25);
     assert.equal(data.rows, 49);
     assert.equal(data.blocked, 0);

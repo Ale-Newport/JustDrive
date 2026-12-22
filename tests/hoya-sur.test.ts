@@ -107,7 +107,9 @@ test("La sombra de apoyo sigue la rasante bajo todas las carrocerías con balanc
           .fromBufferAttribute(a, i)
           .applyMatrix4(shade.matrixWorld);
         const y = net.roadHeight(v, edge) + net.liftAt(v, edge);
-        assert.ok(Math.abs(v.y - y - 0.048) < 0.00001);
+        assert.ok(
+          Math.abs(v.y - y - (body === cars[1] ? 0.008 : 0.048)) < 0.00001,
+        );
       }
       shade.geometry.dispose();
       shade.material.dispose();

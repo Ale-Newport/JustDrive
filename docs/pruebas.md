@@ -1,5 +1,79 @@
 # Validación de JustDrive
 
+## Frenada y neumáticos entre Hoya y Siete Palmas
+
+La revisión del 22 de diciembre de 2026 se comparó con la versión `a74f743`. Pasaron 356 pruebas de Node, cuatro de Python, TypeScript y Vite. Sigue el aviso de tamaño del módulo de vehículos. También pasaron 52 pruebas ampliadas y los 288 casos del [volante virtual](../tools/wheel-sweep.mjs). En los [recorridos municipales](recorridos.md) se completaron las 42 sesiones sin recolocaciones.
+
+### Carga y movimiento de la carrocería
+
+El [ensayo de ejes](../tools/axle-run.mjs) combina las doce configuraciones, asfalto seco o con 2 mm de agua y cuatro salidas. Se mantiene el freno un segundo, se acelera al 68 % durante dos segundos y se frena al 58 % hasta detenerse. Son 780 pasos por prueba a 120 Hz, con la dirección centrada. En los 96 casos se verifican el apoyo de las cuatro ruedas, el límite de fuerza por adherencia, la suma de las reacciones normales y el reparto estático en la pendiente al terminar.
+
+| Salida | Pendiente inicial | Velocidad máxima | Desfase al frenar |
+|---|---:|---:|---:|
+| Alférez Provisional en subida | 2,96 a 3,06 % | 10,13 a 31,26 km/h | 75 a 100 ms |
+| Alférez Provisional en bajada | −1,53 a −1,21 % | 12,43 a 35,43 km/h | 66,7 a 100 ms |
+| Hoya del Enamorado | 0,38 % | 11,39 a 33,12 km/h | 75 a 100 ms |
+| Fondos del Segura | −1,80 a −1,54 % | 12,41 a 34,99 km/h | 66,7 a 100 ms |
+
+El desfase mide el tiempo entre dos sucesos después de pisar el freno. Primero la fracción de carga delantera supera el reparto estático en llano y luego el cabeceo pasa a ser positivo, con el morro hacia abajo. Antes transcurrían de 183,3 a 233,3 ms. El cambio de inclinación durante el primer segundo inmóvil llegó a 0,034° en la subida con el modelo anterior. Ahora es inferior a 10⁻⁸ rad en las 96 salidas. Son comprobaciones internas del modelo, pendientes de contraste con vehículos instrumentados.
+
+### ABS con adherencia desigual
+
+El [barrido de frenadas](../tools/abs.mjs) combina cuatro velocidades, doce vehículos y cuatro superficies en llano. Se prueba asfalto seco, asfalto mojado y pintura mojada solo bajo el lado izquierdo o el derecho. Se exige simetría al intercambiar lados, coherencia del trabajo de frenado y detención en los 192 casos.
+
+| Velocidad de partida | Máximo desvío final anterior | Máximo desvío final actual | Máximo deslizamiento actual por encima de 2 m/s |
+|---|---:|---:|---:|
+| −15 km/h | 0,00 m | 0,00 m | 0,189 |
+| 30 km/h | 0,07 m | 0,05 m | 0,164 |
+| 60 km/h | 0,63 m | 0,26 m | 0,144 |
+| 90 km/h | 1,89 m | 0,63 m | 0,151 |
+
+La reducción del desvío tiene un coste. Con pintura mojada bajo un lado, el compacto automático a 60 km/h pasó de 0,56 a 0,23 m de desvío y de 28,69 a 30,16 m de frenada. Al probar el regulador se detectó una recuperación brusca de presión cuando cesaba la corrección por guiñada. Se limitó la velocidad de recuperación por rueda y se repitió la serie. En el [paso norte de Alférez](#comprobaciones-de-mapa-y-física), donde se alternan franjas y asfalto bajo el coche, el mismo compacto desde 40 km/h pasó de 12,07 a 11,85 m en mojado. Los resultados corresponden a coeficientes sintéticos.
+
+### Ruedas y pasos de peatones
+
+![Rueda delantera del compacto con la dirección girada junto al parque en Hoya del Enamorado](media/rueda-hoya.jpg)
+
+Las [ocho pruebas de ejes y ruedas](../tests/axle.test.ts) incluyen 144 apoyos con dirección, cabeceo y balanceo en tres calles. La separación mínima de los vértices de cada cubierta respecto al plano de referencia de su rueda se comprobó con tolerancia numérica de 10⁻⁶ m. La prueba cubre el ajuste al plano local. La precisión de las alturas de las calles es mucho menor. Se comprobó el sentido del giro, la orientación de la pinza, la recuperación del perfil sin carga y el recorte del reflejo en pausa.
+
+![Rueda del deportivo, disco, pinza y flanco bajo lluvia en Fondos del Segura](media/rueda-fondos.jpg)
+
+En Chrome se revisaron las 48 ruedas de los doce modelos en el selector. Se ensayaron seis vistas por vehículo con el compacto en seco, el deportivo con 2 mm de agua, la furgoneta en calidad baja y el SUV compacto de noche. Las vistas de [Hoya](media/ruedas-hoya-lluvia.jpg), [Alférez](media/rueda-alferez.jpg) y [Fondos](media/ruedas-estadio.jpg) utilizan la cámara libre con un estado físico detenido. Se revisó un fallo que estiraba los reflejos al cambiar la cámara durante la pausa.
+
+Se regeneraron `alferez-sur.json` y `hoya-alta.json` dos veces con idénticas huellas SHA-256. En dos series de 23 vistas de Hoya y Alférez se comprobaron también los [dos pasos sobre el asfalto](palmas.md#las-once-franjas-del-paso-sur). Para cada franja, la prueba cenital de Chrome toma la mediana de 17 píxeles sobre el centro y la compara con el más claro de los huecos vecinos, muestreados del mismo modo. En las ocho franjas del norte y las once del sur los mínimos fueron 118 y 109 niveles en seco. Con lluvia y 3 mm de agua fueron 74 y 61. La prueba mide el contraste de la escena generada con luz diurna. La detección en las ortofotos es independiente.
+
+Con el servidor de desarrollo en el puerto 5173 se puede repetir la serie con estos comandos.
+
+```sh
+node --import tsx tools/axle-run.mjs
+node --import tsx tools/abs.mjs
+node --import tsx tools/wheel-sweep.mjs
+node tools/showroom.mjs http://127.0.0.1:5173/ --wheels
+node tools/tyres.mjs 0
+node tools/tyres.mjs 7 --rain
+node tools/tyres.mjs 10 --low
+node tools/tyres.mjs 5 --night
+node tools/hillside.mjs
+node tools/hillside.mjs --rain
+```
+
+### Rendimiento en cabina con lluvia
+
+Se ejecutó `node tools/benchmark-desktop.mjs --slope` y luego el mismo programa con `--moving` en la compilación local de Electron. En cada calle se hizo una salida con un perfil nuevo y otra reutilizándolo. En el Apple M2 Max se usaron 1920 × 1080, calidad y tráfico altos, lluvia con ajuste de 3 mm y reloj solar a 60× desde las 17:38. Se tomaron ocho ventanas por salida de unos 70 a 80 m. La carga se mide desde el inicio de la conducción en el menú hasta el cierre de la pantalla de preparación.
+
+| Calle y perfil | Carga | Intervalos entre fotogramas | Frecuencia por ventana | Más de 50 ms | Mayor intervalo |
+|---|---:|---:|---:|---:|---:|
+| Alférez, nuevo | 8,80 s | 858 | 51,74 a 70,58 Hz | 3 | 334,0 ms |
+| Alférez, reutilizado | 3,04 s | 886 | 57,03 a 72,01 Hz | 1 | 50,9 ms |
+| Hoya, nuevo | 5,48 s | 780 | 53,85 a 60,58 Hz | 0 | 50,0 ms |
+| Hoya, reutilizado | 3,26 s | 783 | 53,63 a 62,06 Hz | 0 | 43,3 ms |
+
+Se observó una pausa de 334 ms durante la sexta ventana de la primera salida en Alférez, con el coche en movimiento. No se aislaron las cachés del sistema. Los intervalos de animación incluyen el trabajo del navegador y la composición. Quedan pendientes sesiones largas y pruebas en otras GPU.
+
+Al repetir el recorrido de Alférez con un registro de WebGL se detectó que el programa del aerosol de las ruedas se enlazaba por primera vez a 8 km/h. Se envía ahora al motor gráfico durante la preparación de las cámaras con cero partículas, sin avanzar el generador aleatorio. Con `node tools/benchmark-desktop.mjs --slope --trace-programs` se registraron 53 enlaces en cada arranque, incluido el aerosol, todos antes de salir. La inspección altera los tiempos. El enlace observado se produjo antes en el trayecto que la pausa de 334 ms y se desconoce la causa de esta última.
+
+Se repitieron los dos arranques de Alférez sin el registro de programas. Las cargas duraron 3,08 y 3,01 s. Hubo 877 y 885 intervalos con máximos de 60,0 y 58,4 ms. Dos intervalos superaron 50 ms en total. Las frecuencias medias por ventana fueron de 58,18 a 71,69 Hz. La pausa de 334 ms sigue sin reproducirse en estas dos pasadas.
+
 ## La Ballena en dos niveles
 
 En la revisión de Doctor Juan Díaz Rodríguez del 22 de diciembre de 2026 pasaron 348 pruebas de Node, cuatro de Python, la comprobación de TypeScript y la compilación Vite. Sigue el aviso por tamaño del módulo de vehículos. Se volvió a generar [diaz.json](../core/diaz.json) con idéntica suma SHA-256. Los 39 ensayos ampliados de espejos, prácticas, autovía, GC-340, huellas y adelantamientos también pasaron. El barrido municipal completó las 21 rutas en seco y las 21 en mojado sin recolocaciones. Los totales de 621,86 y 621,85 km incluyen tramos compartidos.
@@ -137,18 +211,18 @@ El 22 de diciembre de 2026 pasaron 326 pruebas de Node, cuatro de Python y la co
 ### Comprobaciones de mapa y física
 
 * Se regeneraron los dos JSON con `.venv/bin/python geo/alferez_sur.py` y la malla de luz con `node --import tsx tools/skylight.mjs`. Las huellas SHA-256 coincidieron en la repetición. Respecto a la revisión `a488acb` cambiaron 3.512 muestras de pérdida de luz y ninguna de la cota de referencia. Se conservó la misma cuadrícula de 960 × 960.
-* Las [nueve pruebas del tramo](../tests/alferez-sur.test.ts) recorren los empalmes de cinco aristas, la proyección inversa hasta el borde de la calzada, los 414 trazos, el paso en ambos sentidos durante un ciclo de 41 s, los dos rebajes y la sección de contacto según la altura. También se comprueban las coordenadas del firme por sector, la superficie de las nueve partes, sus cotas de cubierta en los dos niveles de detalle y la continuidad del solar desde Hoya.
+* Las [nueve pruebas del tramo](../tests/alferez-sur.test.ts) recorren los empalmes de cinco aristas, la proyección inversa hasta el borde de la calzada, los 415 trazos de la revisión actual, el paso en ambos sentidos durante un ciclo de 41 s, los dos rebajes y la sección de contacto según la altura. También se comprueban las coordenadas del firme por sector, la superficie de las nueve partes, sus cotas de cubierta en los dos niveles de detalle y la continuidad del solar desde Hoya.
 * Se muestrearon 13.128 posiciones de carrocería cada medio metro sobre ambos carriles, incluyendo las doce configuraciones. La menor separación calculada frente a 49 vehículos estacionados fue de 0,675 m. La comprobación presupone seguimiento ideal del carril.
 * El ensayo de frenada comienza a 38 m del inicio del tramo, con las ruedas girando a 40 km/h, presión de freno inicial nula, pedal a fondo y embrague pisado. Se integra a 120 Hz hasta bajar de 0,05 m/s. Se conserva la pendiente y se mide el desplazamiento del centro de masa. En el control mojado se desconecta la capa de marcas para aislar su efecto. Se usó adherencia en mojado sin lámina de agua acumulada.
 
 | Vehículo | Paso seco | Paso mojado | Control de asfalto mojado |
 |---|---:|---:|---:|
-| Compacto escuela automático | 8,52 m | 12,07 m | 10,87 m |
-| SUV compacto | 7,17 m | 11,01 m | 9,95 m |
-| Eléctrico urbano | 6,96 m | 10,85 m | 9,94 m |
-| Familiar | 8,50 m | 11,77 m | 11,01 m |
+| Compacto escuela automático | 8,54 m | 11,85 m | 10,85 m |
+| SUV compacto | 7,21 m | 11,24 m | 9,95 m |
+| Eléctrico urbano | 7,02 m | 11,10 m | 9,92 m |
+| Familiar | 8,54 m | 11,87 m | 11,03 m |
 
-Son resultados del modelo con coeficientes simulados. Falta contrastar el frenado con medidas independientes.
+Se repitió la tabla tras la revisión del ABS y la suspensión. Son resultados del modelo con coeficientes simulados. Falta contrastar el frenado con medidas independientes.
 
 ### Escena y conducción en carga
 

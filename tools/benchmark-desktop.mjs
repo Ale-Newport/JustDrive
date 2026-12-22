@@ -13,6 +13,7 @@ console.log(process.platform, process.arch, cpus()[0]?.model);
 const issues = [];
 const slope = process.argv.includes("--slope");
 const oval = process.argv.includes("--diaz");
+const tracePrograms = process.argv.includes("--trace-programs");
 const moving = oval || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
@@ -77,6 +78,23 @@ for (const launch of ["new", "reuse"]) {
     assert.match(await page.innerText("#hour"), /17:38/);
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
+    if (tracePrograms) {
+      // Opt in only. Reading shader sources can change timings.
+      await page.evaluate(() => {
+        const proto = WebGL2RenderingContext.prototype;
+        const link = proto.linkProgram;
+        const entries = [];
+        window.programTrace = { entries, driving: false };
+        proto.linkProgram = function (program) {
+          const shaders = this.getAttachedShaders(program) ?? [];
+          const spray = shaders.some((s) =>
+            this.getShaderSource(s)?.includes("attribute vec2 mist;"),
+          );
+          entries.push({ spray, driving: window.programTrace.driving });
+          return link.call(this, program);
+        };
+      });
+    }
     await page.evaluate(() => {
       const stats = { stages: [] };
       window.sessionStages = stats;
@@ -132,6 +150,10 @@ for (const launch of ["new", "reuse"]) {
     console.log(
       JSON.stringify(await page.evaluate(() => window.sessionStages)),
     );
+    if (tracePrograms)
+      await page.evaluate(() => {
+        window.programTrace.driving = true;
+      });
     if (moving) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
@@ -215,6 +237,21 @@ for (const launch of ["new", "reuse"]) {
           ".jpg",
         quality: 94,
       });
+    }
+    if (tracePrograms) {
+      const programs = await page.evaluate(() => window.programTrace.entries);
+      const during = programs.filter((p) => p.driving);
+      const spray = programs.filter((p) => p.spray);
+      console.log(
+        JSON.stringify({
+          launch,
+          linked: programs.length,
+          afterStart: during.length,
+          spray,
+        }),
+      );
+      assert.ok(spray.length > 0);
+      assert.ok(spray.every((p) => !p.driving));
     }
     await page.keyboard.up("s");
     await page.keyboard.press("Escape");

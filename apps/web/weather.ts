@@ -251,6 +251,9 @@ export class WetReflection {
   private normal = new T.Vector3();
   private forward = new T.Vector3();
   private updated = -1;
+  private source = new T.Vector3();
+  private rotation = new T.Quaternion();
+  private anchor = new T.Vector3();
   constructor(private quality: number) {
     this.target = new T.WebGLRenderTarget(
       quality === 2 ? 768 : 416,
@@ -267,18 +270,35 @@ export class WetReflection {
     dz: number,
     grade: number,
     level?: number,
+    bank = 0,
   ) {
+    // At a pause or seek, camera motion is independent of the clock.
+    // In particular a change from the driver's seat to a low exterior
+    // shot must never project the old image across the new viewpoint.
+    const dt = t - this.updated;
     if (
-      t >= this.updated &&
-      t - this.updated < (this.quality === 2 ? 0.032 : 0.065)
+      dt >= 0 &&
+      dt < (this.quality === 2 ? 0.032 : 0.065) &&
+      this.source.distanceToSquared(camera.position) <
+        (dt === 0 ? 1e-10 : 0.16) &&
+      this.anchor.distanceToSquared(root.position) < (dt === 0 ? 1e-10 : 4) &&
+      Math.abs(this.rotation.dot(camera.quaternion)) >
+        (dt === 0 ? 1 - 1e-10 : 0.9994) &&
+      camera.fov === this.view.fov &&
+      camera.aspect === this.view.aspect
     )
       return;
+    this.source.copy(camera.position);
+    this.rotation.copy(camera.quaternion);
+    this.anchor.copy(root.position);
     this.updated = t;
     this.time.value = t;
-    const axis = this.normal.set(-dx * grade, 1, -dz * grade).normalize();
+    const axis = this.normal
+      .set(-dx * grade + dz * bank, 1, -dz * grade - dx * bank)
+      .normalize();
     const view = this.view;
     view.position.copy(camera.position).reflect(axis);
-    view.position.y += 2 * (level ?? 0);
+    view.position.addScaledVector(axis, 2 * (level ?? 0) * axis.y);
     view.up.set(0, 1, 0).applyQuaternion(camera.quaternion).reflect(axis);
     view.lookAt(
       camera.getWorldDirection(this.forward).reflect(axis).add(view.position),
@@ -289,7 +309,7 @@ export class WetReflection {
     view.far = camera.far;
     view.updateProjectionMatrix();
     view.updateMatrixWorld();
-    if (level !== undefined) clipBasin(view, level);
+    clipSurface(view, axis, level ?? 0);
     root.updateMatrix();
     this.matrix
       .multiplyMatrices(view.projectionMatrix, view.matrixWorldInverse)
@@ -312,7 +332,7 @@ export const wetRoad = `
     vec4 reflectedCoord=gcProjection*vec4(gcPosition,1.);
     vec2 uv=reflectedCoord.xy/max(.01,reflectedCoord.w)*.5+.5;
     float margin=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
-    float strength=smoothstep(.00,.09,margin)*(1.-smoothstep(20.,50.,length(vViewPosition)));
+    float strength=smoothstep(.05,.4,reflectedCoord.w)*smoothstep(.00,.09,margin)*(1.-smoothstep(20.,50.,length(vViewPosition)));
     float puddle=smoothstep(.28,.77,gcNoise(gcPosition.xz*.52)*.7+gcNoise(gcPosition.xz*1.9)*.3);
     ${pondShader}
     float depth=gcFilm*(.51+.49*basin);
@@ -340,9 +360,19 @@ export const wetRoad = `
 // Reflecting a camera below a pool would otherwise see the underside of
 // the terrain. Put the near plane at the water surface in view space.
 export function clipBasin(view: T.PerspectiveCamera, level: number) {
+  clipSurface(view, new T.Vector3(0, 1, 0), level);
+}
+
+// Clip away the underside of embankments and the road deck, including
+// on a cross slope. Only the depth row changes, preserving projected UVs.
+function clipSurface(
+  view: T.PerspectiveCamera,
+  normal: T.Vector3,
+  level: number,
+) {
   const water = new T.Plane(
-    new T.Vector3(0, 1, 0),
-    -level + 0.006,
+    normal.clone(),
+    -level * normal.y + 0.006,
   ).applyMatrix4(view.matrixWorldInverse);
   const c = new T.Vector4(
     water.normal.x,

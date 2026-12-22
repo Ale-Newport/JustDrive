@@ -57,8 +57,18 @@ Se reconstruyeron 272,34 m de la [vía 158805039](https://www.openstreetmap.org/
 
 * Cada 5 m se busca el máximo contraste de la línea central frente a ambos lados, a 45 cm de distancia. En 47 de las 53 estaciones la diferencia entre imágenes es de 18 cm o menos. La mediana de la diferencia absoluta en las 53 fue de 5 cm. La concordancia entre muestras interpoladas no da la precisión absoluta del eje. Se usa el promedio donde concuerdan y la referencia de 2021 en las otras seis. Se suaviza la traza y se vuelve al grafo en los extremos.
 * Mirando al sur, las medianas de los bordes candidatos quedan a 5,25 m a la izquierda y 5,40 m a la derecha del eje. Se obtuvieron 10 y 25 votos en ventanas de 20 m de ambas imágenes. Las marcas de aparcamiento se estiman a 3,15 y 3,30 m. Se mantienen 42 y 24 trazos con un segundo candidato a entre 1,70 y 2,37 m. Los huecos pueden deberse a sombra, desgaste u oclusión. La ocupación de 49 plazas es ficticia.
-* El paso a 43,8 m se representa con las ocho franjas identificadas en máxima actualidad. Falta en la imagen de 2021 y carece de nodo en el extracto. Solo se reproduce su pintura y los rebajes. En el [paso sur](https://www.openstreetmap.org/node/1709357613) se detectaron diez picos de brillo en 2021 y once en máxima actualidad. La escena usa los diez de 2021, centrados a 251,55 m. Un peatón simulado recorre 12,8 m a 1,35 m/s en un ciclo de 41 s compartido por los dos sentidos.
+* El paso a 43,8 m se representa con las ocho franjas identificadas en máxima actualidad. Falta en la imagen de 2021 y carece de nodo en el extracto. Solo se reproduce su pintura y los rebajes. En el [paso sur](https://www.openstreetmap.org/node/1709357613) se detectaron diez picos de brillo en 2021 y once en máxima actualidad. La escena reproduce las once franjas de máxima actualidad a 251,55 m del inicio del tramo. Un peatón simulado recorre 12,8 m a 1,35 m/s en un ciclo de 41 s compartido por los dos sentidos.
 * Se aislaron once trazos transversales en ventanas inspeccionadas de máxima actualidad. Se situaron tres óvalos por estimación visual. El número 40 procede del atributo de la vía. La orientación y el tamaño de las cifras son interpretativos. No se asignan nuevas sanciones ni se certifica señalización vigente.
+
+### Las once franjas del paso sur
+
+![Paso sur de Alférez en el simulador, visto desde arriba con la persona a la espera y las once franjas visibles](media/alferez-paso-sur.jpg)
+
+Para distinguir las franjas de un bordillo o una línea continua, el [proceso de medición](../geo/alferez_sur.py) aplica el mismo criterio a las dos ortofotos. Se usa una única tangente a través del cambio de dirección de la vía. Se estima el desplazamiento transversal del eje con 18 perfiles antes y otros 18 después del paso. El ajuste medio fue de 24 cm en 2021 y de 26 cm en máxima actualidad, redondeados al centímetro.
+
+En el interior se muestrean 19 perfiles separados 20 cm. Se compara cada pico con la media de los tonos a medio metro a ambos lados. Se exigen al menos 16 niveles de gris de ventaja en 15 perfiles y una diferencia media de 25 frente a otros 16 perfiles exteriores. En 2021 pasan diez franjas. En máxima actualidad pasan once, una en 16 de los 19 perfiles y las demás en todos. La diferencia respecto al exterior va de 35,9 a 97 niveles en la segunda imagen.
+
+Se toman los centros y los anchos a media prominencia de esta última imagen. El [modelo](../core/alferez-sur.json) guarda anchos de 0,42 a 0,52 m. Los decimales de la interpolación exceden la resolución del original. Quedan por contrastar el estado actual y las dimensiones en la calle. Se conserva el mismo nodo peatonal y la misma fase simulada.
 
 ### Desnivel hacia Hoya
 

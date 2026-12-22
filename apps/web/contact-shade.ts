@@ -46,7 +46,10 @@ export class ContactShade extends T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> {
   private readonly ground = new T.Matrix4();
   private readonly weights = new T.Vector4(1, 1, 1, 1);
   private readonly sample = { x: 0, z: 0 };
-  constructor(body: Body, player = false) {
+  constructor(
+    body: Body,
+    private player = false,
+  ) {
     const geometry = new T.PlaneGeometry(
       body.width + 1.72,
       body.length + 1.72,
@@ -131,7 +134,9 @@ export class ContactShade extends T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> {
       const y =
         net.roadHeight(this.sample, edge) +
         (lifted ? net.liftAt(this.sample, edge) : 0);
-      verts.setY(i, y - h + 0.048);
+      // The dense player mesh can follow the asphalt closely. A high
+      // transparent overlay otherwise cuts across the tyre sidewall.
+      verts.setY(i, y - h + (this.player ? 0.008 : 0.048));
     }
     verts.needsUpdate = true;
     if (tyres)

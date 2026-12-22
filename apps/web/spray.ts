@@ -161,7 +161,7 @@ export class Spray {
       }
     }
   }
-  end() {
+  end(prepare = false) {
     let n = 0;
     for (const d of this.buffer) {
       if (d.age >= d.life) continue;
@@ -170,7 +170,9 @@ export class Spray {
       this.sizes.setXY(n++, d.scale * (1 + t), d.density * (1 - t * t));
     }
     this.mesh.geometry.setDrawRange(0, n);
-    this.mesh.visible = n > 0;
+    // A visible, zero-count draw links the program for each camera
+    // target without creating droplets or consuming random numbers.
+    this.mesh.visible = n > 0 || prepare;
     if (n) {
       this.xyz.needsUpdate = this.sizes.needsUpdate = true;
     }

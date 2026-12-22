@@ -1,0 +1,320 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { net } from "./network-fixture.ts";
+import {
+  cars,
+  advance,
+  vehicle,
+  step,
+  restoreVehicle,
+  modulate,
+} from "../core/vehicle.ts";
+import { upperPoint } from "../core/alferez-sur.ts";
+import { lane, station } from "../core/fondos.ts";
+import { bodyCenter } from "../core/contact.ts";
+import { footprintScale } from "../core/paint-area.ts";
+import {
+  animateCar,
+  vehicleMesh,
+  dispose,
+  trafficWheels,
+} from "../apps/web/car.ts";
+import { Casing, flatten, seatWheels } from "../apps/web/tyre.ts";
+import { WetReflection } from "../apps/web/weather.ts";
+import type { RoadPlane } from "../core/network.ts";
+
+const near = (a: number, b: number, tol = 1e-8) =>
+  assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
+const p = { x: 0, z: 0, yaw: 0 };
+const brake = { brake: 1, hand: false, clutch: 1, gas: 0, steer: 0 };
+
+test("Carga y carrocería comparten una respuesta amortiguada, incluso al aparecer en cuesta", () => {
+  for (const [index, s] of cars.entries()) {
+    const plane = { grade: 0.11, bank: -0.034, twist: 0 };
+    const c = vehicle(index, p);
+    advance(c, brake, plane);
+    const a = c.pitch,
+      b = c.roll;
+    assert.ok(a < 0 && b < 0);
+    for (let n = 0; n < 120; n++) advance(c, brake, plane);
+    near(a, c.pitch);
+    near(b, c.roll);
+    near(c.pitchRate, 0);
+    near(c.rollRate, 0);
+    c.v = 10;
+    c.gear = 0;
+    c.dist = 10;
+    for (let n = 0; n < 70; n++) {
+      const prev = c.pitch;
+      advance(c, brake, plane);
+      near((c.pitch - prev) / step, c.pitchRate);
+      near(
+        c.pitch,
+        (-0.5 * c.pitchDemand * s.cg * (1 / 47 + 1 / 44)) / s.base ** 2,
+      );
+      const ratio =
+        (c.tyres[0].load + c.tyres[1].load) /
+        ((s.mass * 9.81) / Math.hypot(1, plane.grade, plane.bank));
+      assert.ok(ratio >= 0.22 - 1e-8 && ratio <= 0.84 + 1e-8);
+    }
+    assert.ok(c.pitch > 0);
+  }
+});
+
+test("El arrastre aplicado en el centro de masa no suma un momento ficticio al soltar el acelerador", () => {
+  for (const wind of [-15, 0, 15]) {
+    const c = vehicle(0, p);
+    c.gear = 0;
+    c.v = 22;
+    const air = { x: wind, z: 0 };
+    for (let k = 0; k < 200; k++) {
+      const v = c.v;
+      advance(c, { ...brake, brake: 0 }, 0, false, false, false, air);
+      const drag = (-0.61 * cars[0].drag * (v - wind) ** 2) / cars[0].mass;
+      near(c.pitchCorrection, drag);
+      // The flywheels also release kinetic energy through the contact.
+      const support =
+        c.tyres.reduce((sum, w) => sum + w.force, 0) / cars[0].mass - 0.116;
+      near(c.ax - c.pitchCorrection, support, 1e-7);
+    }
+    near(c.pitchDemand, c.ax - c.pitchCorrection, 0.001);
+  }
+});
+
+test("La salida hidráulica es continua al iniciar la descarga y limita la intervención a cada canal", () => {
+  const nominal = 4000;
+  const limit = (slip: number) => {
+    const w = vehicle(0, p).tyres[0];
+    w.brakeSlip = slip;
+    w.omega = (20 * (1 - slip)) / 0.31;
+    w.brakeLimit = 2300;
+    return modulate(w, 2300, 20, 0.31, nominal, true);
+  };
+  near(limit(0.102), 2300);
+  assert.ok(limit(0.102001) > 2299.9);
+  near(limit(0.108), 2300 - nominal * step * 4);
+  near(limit(0.114), 2300 - nominal * step * 8);
+});
+
+test("A 90 km/h el ABS reduce el desvío con agarre desigual y repone presión sin volver a bloquear la rueda", () => {
+  for (const index of cars.keys()) {
+    for (const side of [0, 1]) {
+      const c = vehicle(index, p);
+      c.gear = 0;
+      c.v = 25;
+      const plane: RoadPlane = {
+        grade: 0,
+        bank: 0,
+        twist: 0,
+        patches: c.tyres.map((_, j) => ({
+          height: 0,
+          material: j % 2 === side ? "paint" : "asphalt",
+        })),
+      };
+      let max = 0,
+        largest = 0,
+        trimmed = false;
+      for (let n = 0; n < 1000 && c.v > 0; n++) {
+        advance(c, brake, plane, true);
+        max = Math.max(max, Math.abs(c.z));
+        for (const w of c.tyres) {
+          if (c.v > 2) largest = Math.max(largest, w.brakeSlip);
+          if (w.yawRelief > 0) trimmed = true;
+          assert.ok(w.yawRelief >= 0 && w.brakePower >= 0);
+        }
+        if (n === 130) {
+          const held = restoreVehicle(c),
+            copy = restoreVehicle(c);
+          assert.ok(Math.abs(held.brakeYaw) > 0);
+          advance(held, { ...brake, brake: 0 }, plane, true);
+          assert.equal(held.brakeYaw, 0);
+          advance(copy, { ...brake, direct: true, steer: 0.25 }, plane, true);
+          assert.equal(copy.brakeYaw, 0);
+        }
+      }
+      assert.equal(c.v, 0);
+      assert.ok(trimmed && max < 0.7 && largest < 0.17);
+      assert.ok(c.dist > 55 && c.dist < 76);
+      advance(c, brake, plane, true);
+      assert.equal(c.brakeYaw, 0);
+      assert.ok(c.tyres.every((w) => !w.yawRelief));
+    }
+  }
+});
+
+test("La cuerda de contacto coincide con el muestreo de pintura y el neumático se recupera al perder apoyo", () => {
+  for (const [index, s] of cars.entries()) {
+    const tyre = new Casing(s, true);
+    const n = (s.mass * 9.81 * s.staticFront) / 2;
+    for (const ratio of [0, 0.1225, 0.49, 1, 1.3, 1.69, 2.4, 0]) {
+      const depth = flatten(s, ratio * n, n);
+      near(
+        2 * Math.sqrt(s.wheel ** 2 - (s.wheel - depth) ** 2),
+        0.7 *
+          s.tread *
+          (ratio < 0.49 ? Math.sqrt(ratio) : footprintScale(ratio * n, n)),
+      );
+      tyre.roll(0.8 * index, n * ratio);
+      near(tyre.material.map!.offset.x, (-0.8 * index) / (2 * Math.PI));
+      const pos = tyre.geometry.getAttribute("position");
+      let lower = 1,
+        upper = -1;
+      const normals = tyre.geometry.getAttribute("normal");
+      for (let j = 0; j < pos.count; j++) {
+        lower = Math.min(lower, pos.getY(j));
+        upper = Math.max(upper, pos.getY(j));
+        near(
+          Math.hypot(normals.getX(j), normals.getY(j), normals.getZ(j)),
+          1,
+          1e-6,
+        );
+      }
+      near(upper, s.wheel, 1e-6);
+      near(lower, depth - s.wheel, 1e-6);
+    }
+    dispose(tyre);
+  }
+});
+
+test("La llanta rueda hacia atrás en el contacto y la pinza acompaña al giro de dirección", () => {
+  for (const lite of [true, false]) {
+    const model = vehicleMesh(0, lite, true);
+    for (const sign of [-1, 1]) {
+      const c = vehicle(0, p);
+      const axle = model.getObjectByName("tyre1")!,
+        knuckle = axle.children[0],
+        rim = knuckle.children[0];
+      function spin(a: number) {
+        c.tyres[1].angle = a;
+        c.tyres[1].steer = 0.31;
+        if (lite)
+          trafficWheels(model, 0, {
+            ...p,
+            wheel: 0.29,
+            chassis: { rotation: [a, a, a, a], pitch: 0, roll: 0, rise: 0 },
+          });
+        else animateCar(model, c, true, true, 0);
+        model.updateMatrixWorld(true);
+        return new T.Vector3(1, 0, 0).applyMatrix4(rim.matrixWorld);
+      }
+      const bottom = spin(0);
+      const caliper = knuckle.getObjectByName("caliper");
+      const fixed = caliper?.matrixWorld.clone();
+      const next = spin(sign * 0.001);
+      const dz = next
+        .sub(bottom)
+        .applyQuaternion(knuckle.quaternion.clone().invert());
+      assert.ok(dz.z * sign > 0);
+      near(dz.x, 0);
+      if (!lite) assert.ok(fixed?.equals(caliper!.matrixWorld));
+    }
+    dispose(model);
+  }
+});
+
+test("Hoya, Alférez y Fondos · el neumático se apoya en el plano de cada rueda con giro, balanceo y cabeceo", () => {
+  for (const [index, s] of cars.entries()) {
+    const model = vehicleMesh(index);
+    for (const [at, edge] of [
+      [net.point(20021, 0.23, true), 20021],
+      [upperPoint(94, 1.6), 56430],
+      [station(90, lane(90, 1)), 56546],
+    ] as const) {
+      const c = vehicle(index, at);
+      const plane = net.contactPlane(c, edge, s);
+      advance(c, { ...brake, steer: 0.55, direct: true }, plane);
+      const center = bodyCenter(c, s);
+      model.rotation.set(
+        Math.atan(plane.grade) - 0.025,
+        -at.yaw - Math.PI / 2,
+        Math.atan(plane.bank) + 0.041,
+        "YXZ",
+      );
+      model.position.set(
+        center.x,
+        net.roadHeight(center, edge) + 0.021,
+        center.z,
+      );
+      animateCar(model, c, true, false, 0);
+      seatWheels(model, net, c, center, edge, plane);
+      model.updateMatrixWorld(true);
+      for (const [j, w] of c.tyres.entries()) {
+        const v = (j % 2 ? 0.5 : -0.5) * s.track,
+          u = (j < 2 ? 0.5 : -0.5) * s.base;
+        const d = Math.sin(c.yaw),
+          b = Math.cos(c.yaw);
+        const x = center.x + b * u - d * v,
+          z = center.z + d * u + b * v;
+        const patch = plane.patches?.[j];
+        const y = net.roadHeight({ x, z }, edge) + (patch?.height ?? 0);
+        const g = plane.grade + (patch?.grade ?? 0),
+          h = plane.bank + (patch?.bank ?? 0);
+        const normal = new T.Vector3(
+          -g * b + h * d,
+          1,
+          -g * d - h * b,
+        ).normalize();
+        const tyre = model
+          .getObjectByName("tyre" + j)!
+          .getObjectByName("casing") as Casing;
+        const pos = tyre.geometry.getAttribute("position");
+        const a = new T.Vector3(),
+          origin = new T.Vector3(x, y, z);
+        let gap = Infinity;
+        for (let k = 0; k < pos.count; k++) {
+          a.fromBufferAttribute(pos, k).applyMatrix4(tyre.matrixWorld);
+          gap = Math.min(gap, a.sub(origin).dot(normal));
+        }
+        near(gap, 0, 1e-6);
+        assert.ok(w.load > 0);
+      }
+    }
+    dispose(model);
+  }
+});
+
+test("El reflejo respeta pendiente y peralte y cambia de cámara durante la pausa", () => {
+  const wet = new WetReflection(2),
+    scene = new T.Scene(),
+    root = new T.Group();
+  root.position.set(-45821, -129, -11351);
+  const cam = new T.PerspectiveCamera(54, 16 / 9, 0.08, 800);
+  const normal = new T.Vector3(-0.06, 1, -0.09).normalize();
+  cam.position.set(-4, 1.8, 1);
+  cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  let calls = 0;
+  const renderer = {
+    shadowMap: { autoUpdate: true },
+    getRenderTarget: () => null,
+    setRenderTarget: () => {},
+    render(_scene: T.Scene, mirror: T.PerspectiveCamera) {
+      calls++;
+      near(mirror.position.dot(normal), -cam.position.dot(normal));
+      const world = new T.Vector3(0, 0, 0);
+      assert.ok(
+        world.clone().addScaledVector(normal, -0.16).project(mirror).z < -1,
+      );
+      const above = world.clone().addScaledVector(normal, 0.16).project(mirror);
+      assert.ok(above.z > -1 && above.z < 1);
+      const a = world.clone().project(mirror);
+      const b = world.clone().sub(root.position).applyMatrix4(wet.matrix);
+      near(a.x, b.x);
+      near(a.y, b.y);
+    },
+  } as unknown as T.WebGLRenderer;
+  const render = () =>
+    wet.render(renderer, scene, root, cam, 2, 1, 0, 0.06, undefined, 0.09);
+  render();
+  render();
+  assert.equal(calls, 1);
+  cam.position.set(-1.6, 0.5, 2.1);
+  cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  render();
+  render();
+  assert.equal(calls, 2);
+  assert.ok(renderer.shadowMap.autoUpdate);
+  wet.target.dispose();
+});

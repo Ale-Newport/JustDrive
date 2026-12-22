@@ -46,10 +46,13 @@ try {
         model.updateMatrixWorld(true);
         for (let j = 0; j < 4; j++) {
           const axle = model.getObjectByName("tyre" + j);
-          const wheel = axle.children[0].children[0].children[0];
+          const wheel = axle.getObjectByName("casing");
           const matrix = wheel.matrixWorld.elements;
-          const radius = wheel.geometry.parameters.radiusTop;
-          const u = Math.hypot(...matrix.slice(0, 3)) * radius;
+          const pos = wheel.geometry.getAttribute("position");
+          let radius = 0;
+          for (let k = 0; k < pos.count; k++)
+            radius = Math.max(radius, Math.hypot(pos.getY(k), pos.getZ(k)));
+          const u = Math.hypot(...matrix.slice(4, 7)) * radius;
           const v = Math.hypot(...matrix.slice(8, 11)) * radius;
           errors.push(
             Math.max(

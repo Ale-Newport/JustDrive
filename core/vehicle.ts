@@ -302,6 +302,9 @@ export function vehicle(index: number, p: Pose) {
     spin: 0,
     wheel: 0,
     ax: 0,
+    // Part of dv/dt that does not act at road level, in m/s².
+    pitchCorrection: 0,
+    brakeYaw: 0,
     ay: 0,
     rollRate: 0,
     pitchRate: 0,
@@ -342,6 +345,7 @@ export function vehicle(index: number, p: Pose) {
       brakeTemp: 20,
       valve: 0,
       brakeLimit: 0,
+      yawRelief: 0,
       appliedBrake: 0,
       brakeSlip: 0,
       brakePower: 0,
@@ -489,9 +493,9 @@ export function rollTransfer(c: Vehicle, support: number, dt = step) {
   return c.transferredAcceleration;
 }
 // The tyre forces act below the centre of mass. Only part of this moment
-// goes straight through the suspension links. Use the same frequency and
-// damping as visual pitch, in equivalent m/s² so the axle pair conserves
-// normal force. Static support on a hill is present even at spawn.
+// goes straight through the suspension links. The displacement state
+// drives the body, while displacement plus damper force loads the axles.
+// Both are expressed in equivalent m/s². Seed static support on a hill.
 export function pitchTransfer(c: Vehicle, support: number, dt = step) {
   const stiffness = 141,
     damping = 16,
@@ -512,6 +516,7 @@ export function cornerPeak(cap: number, load: number, nominal: number) {
 // Per-wheel simplified hydraulic modulator. Brake forces are represented
 // at the rim in newtons. The previous wheel speed is the feedback channel.
 // Use a slip band above the knee of the implicit tyre force curve.
+const refillRate = 2.7;
 export function modulate(
   tyre: Vehicle["tyres"][number],
   request: number,
@@ -528,29 +533,46 @@ export function modulate(
   );
   const delta = slip - tyre.brakeSlip;
   tyre.brakeSlip = slip;
+  // Vary the outlet duty continuously around the two slip thresholds.
+  // Crossing one threshold by a tiny amount must not cause a full
+  // pressure dump in one tick. Rapid lock-up still opens it fully.
+  const outlet = clamp(
+    Math.max(
+      (slip - 0.102) / 0.012,
+      Math.min((slip - 0.069) / 0.01, (delta - 0.011) / 0.006),
+    ),
+    0,
+    1,
+  );
   if (!enabled || v < 1.6 || request < 0.01 * nominal) {
     tyre.valve = 0;
     tyre.brakeLimit = request;
-  } else if (slip > 0.102 || (slip > 0.069 && delta > 0.011)) {
+  } else if (outlet > 0) {
     tyre.valve = -1;
     // Rapid pressure release. A wheel which is still slowing after one
     // control step opens the outlet further.
     tyre.brakeLimit = Math.max(
       0,
       Math.min(request, tyre.brakeLimit) -
-        nominal * step * (8 + 40 * Math.min(0.35, Math.max(0, delta))),
+        nominal * step * outlet * (8 + 40 * Math.min(0.35, Math.max(0, delta))),
     );
   } else if (tyre.valve && slip > 0.058) {
     tyre.valve = 1;
     tyre.brakeLimit = Math.min(request, tyre.brakeLimit);
   } else if (tyre.valve) {
-    tyre.brakeLimit = Math.min(request, tyre.brakeLimit + step * nominal * 2.7);
+    tyre.brakeLimit = Math.min(
+      request,
+      tyre.brakeLimit + step * nominal * refillRate,
+    );
     tyre.valve = tyre.brakeLimit < request ? 2 : 0;
   } else tyre.brakeLimit = request;
   return tyre.brakeLimit;
 }
 type Corner = Vehicle["tyres"][number];
 const verticalStep = step / 4;
+// Normalised radial stiffness. At nominal static load the free spring
+// length is reached when the hub has risen g / radialRate above rest.
+export const radialRate = 580;
 function settled(t: Corner, rise: number) {
   return (
     !rise && !t.roadRise && !t.hub && !t.sprung && !t.hubSpeed && !t.springSpeed
@@ -593,7 +615,8 @@ function corner(
     bar;
   const tyre = Math.max(
     -preload,
-    (body + wheel) * (580 * (road - t.hub) + 0.74 * (slope - t.hubSpeed)),
+    (body + wheel) *
+      (radialRate * (road - t.hub) + 0.74 * (slope - t.hubSpeed)),
   );
   t.vertical = spring / body;
   t.hubSpeed += (verticalStep * (tyre - spring)) / wheel;
@@ -707,8 +730,15 @@ export function advance(
     ? pressure * 0.61 * s.length * s.height * air.across
     : 0;
   const rollMoment = lateralAir * 0.55 * s.height;
+  // dv/dt includes yaw rate times lateral velocity (rotating frame).
+  // Approximate drag as acting at the centre of mass, so coasting
+  // through still air alone does not pitch the chassis. Use the
+  // correction from the same integration step as ax.
+  const airCorrection = aero / m;
+  const correction = !speed && !c.spin ? airCorrection : c.pitchCorrection;
+  const longitudinal = pitchTransfer(c, c.ax + gravity - correction);
   const front = clamp(
-    staticFront - (pitchTransfer(c, c.ax + gravity) * s.cg) / (s.base * normal),
+    staticFront - (longitudinal * s.cg) / (s.base * normal),
     0.22,
     0.84,
   );
@@ -1016,17 +1046,18 @@ export function advance(
           share * (other.coast - surfaces.asphalt.coast);
     tyre.rumble = rough ? 1 : amplitude / 0.021;
     coast += (resistance * load) / (m * normal);
-    // Sprung quarter mass with separate rebound and compression damping.
-    const delta = clamp(
-      (transferred - nominal) / (m * (steering ? 47 : 44)),
+    // Convert the two sprung displacements to corner travel. Direct
+    // link forces and damper forces transfer load without adding a second
+    // spring displacement. Roughness is already integrated in corner().
+    const compliance = s.cg / (steering ? 47 : 44);
+    const dive = (steering ? -0.5 : 0.5) / s.base;
+    const lean = (-sign * (steering ? staticFront : 1 - staticFront)) / track;
+    tyre.compression = clamp(
+      compliance * (dive * c.pitchDemand + lean * c.rollDemand),
       -0.1,
       0.1,
     );
-    tyre.damper +=
-      dt *
-      (151 * (delta + (tyre.profile - rise) - tyre.compression) -
-        (tyre.damper > 0 ? 13 : 18) * tyre.damper);
-    tyre.compression += dt * tyre.damper;
+    tyre.damper = compliance * (dive * c.pitchVelocity + lean * c.rollVelocity);
     const steer = steering
       ? Math.atan(
           (s.base * Math.tan(c.wheel)) / (s.base - dy * Math.tan(c.wheel)),
@@ -1056,6 +1087,7 @@ export function advance(
       20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
     if (atRest) {
       tyre.valve = tyre.appliedBrake = tyre.brakeLimit = tyre.brakeSlip = 0;
+      tyre.yawRelief = 0;
       tyre.omega = tyre.slip = 0;
       tyre.lateral = (gravityRight * load) / normal;
       tyre.force = (gravity * load) / normal;
@@ -1103,10 +1135,26 @@ export function advance(
   // Under sustained ABS intervention, limit the yaw moment on split grip.
   // Bleed the side driving the error. Do not prescribe a restoring torque.
   // Both the tyre model and the hydraulic channel can still limit braking.
-  const balance =
-    !u.hand && pedal > 0.24 && speed > 3.5 && c.tyres.some((t) => t.valve !== 0)
-      ? clamp((Math.abs(error) - 0.004) * (8 + 1.6 * speed), 0, 0.62)
+  const braking = !atRest && !u.hand && pedal > 0.24 && speed > 3.5;
+  const modulating = braking && c.tyres.some((t) => t.valve !== 0);
+  // A rate-only controller leaves a sustained heading error on split
+  // friction. Integrate the difference from the driver's requested turn
+  // while ABS is active. Bleed this short memory on steering input,
+  // and clear it immediately when the driver releases the brake.
+  const straight = clamp(1 - Math.abs(c.wheel) / 0.045, 0, 1);
+  c.brakeYaw =
+    braking && straight > 0
+      ? clamp(
+          c.brakeYaw * Math.exp(-dt * (0.6 + 10 * (1 - straight))) +
+            (modulating ? dt * straight * error : 0),
+          -0.02,
+          0.02,
+        )
       : 0;
+  const yawDemand = error + 3.2 * straight * c.brakeYaw;
+  const balance = modulating
+    ? clamp((Math.abs(yawDemand) - 0.004) * (8 + 1.6 * speed), 0, 0.62)
+    : 0;
   if (balance) c.esc = true;
   if (!atRest)
     for (let j = 0; j < 4; j++) {
@@ -1136,9 +1184,21 @@ export function advance(
           ? Math.min(0.33 * cap, Math.abs(error) * m)
           : 0;
       const electric = regen * m * axle * 0.5;
-      const requested =
-        ((service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric) *
-        (sign === Math.sign(error * c.v) ? 1 - balance : 1);
+      // A relieved channel cannot jump back to pedal pressure in one
+      // tick when ABS stops regulating or the vehicle slows below 3.5 m/s.
+      // Refill through the same bounded inlet as the slip controller.
+      const demandBrake =
+        (service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric;
+      const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+      const bleed = sign === Math.sign(yawDemand * c.v) ? balance : 0;
+      tyre.yawRelief = Math.min(
+        demandBrake,
+        Math.max(
+          demandBrake * bleed,
+          tyre.yawRelief - nominal * step * refillRate,
+        ),
+      );
+      const requested = demandBrake - tyre.yawRelief;
       if (!c.dist && speed > 0 && tyre.omega === 0)
         tyre.omega = longitudinal / s.wheel;
       const modulated = modulate(
@@ -1146,7 +1206,7 @@ export function advance(
         requested,
         longitudinal,
         s.wheel,
-        m * g * (steering ? staticFront : 1 - staticFront) * 0.5,
+        nominal,
         !rearLocked && u.brake > 0.01,
       );
       if (tyre.valve) c.abs = true;
@@ -1249,6 +1309,7 @@ export function advance(
       Math.abs(gravity + rampGravity) < brakeDemand + (u.hand ? 4 : 0)
     )
       c.v = 0;
+    c.pitchCorrection = c.spin * c.side + airCorrection;
     c.ax = clamp((c.v - previous) / dt, -16, 16);
     c.ay = (fy + lateralAir) / m - gravityRight;
     moment += lateralAir * 0.074 * s.length;
@@ -1271,10 +1332,12 @@ export function advance(
   const roll =
     (fl.compression + rl.compression - fr.compression - rr.compression) /
     (2 * track);
-  c.rollRate += dt * (115 * (roll - c.roll) - 14 * c.rollRate);
-  c.pitchRate += dt * (141 * (pitch - c.pitch) - 16 * c.pitchRate);
-  c.roll += dt * c.rollRate;
-  c.pitch += dt * c.pitchRate;
+  // A single damped mode per axis. The quarter-car responses above
+  // remain independent of the inertial pitch and roll.
+  c.pitchRate = (fl.damper + fr.damper - rl.damper - rr.damper) / (2 * s.base);
+  c.rollRate = (fl.damper + rl.damper - fr.damper - rr.damper) / (2 * track);
+  c.pitch = pitch;
+  c.roll = roll;
   c.yaw += c.spin * dt;
   c.x += (Math.cos(c.yaw) * c.v - Math.sin(c.yaw) * c.side) * dt;
   c.z += (Math.sin(c.yaw) * c.v + Math.cos(c.yaw) * c.side) * dt;

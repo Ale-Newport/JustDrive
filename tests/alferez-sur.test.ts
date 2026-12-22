@@ -14,6 +14,8 @@ import {
   upperPoint,
   upperRoad,
   upperStrokes,
+  upperLines,
+  upperCrossings,
   upperZebra,
   pavingLevel,
   upperEdges,
@@ -89,7 +91,7 @@ test("Alférez Provisional · las cinco aristas comparten dos carriles continuos
   eq(upperFrame(net.point(site.edge, site.t, true)).q, 1.65);
 });
 
-test("Alférez · 414 trazos con agarre por huella y dos pasos distintos", () => {
+test("Alférez · 415 trazos con agarre por huella y dos pasos distintos", () => {
   assert.deepEqual(
     upperRoad.zebra.map((a) => a.length),
     [8, 10, 11],
@@ -99,7 +101,30 @@ test("Alférez · 414 trazos con agarre por huella y dos pasos distintos", () =>
     [42, 24],
   );
   assert.equal(upperRoad.bands.length, 11);
-  assert.equal(upperStrokes.length, 414);
+  assert.equal(upperStrokes.length, 415);
+  assert.equal(upperLines.length, 396);
+  assert.deepEqual(
+    upperCrossings.map((m) => m.stripes.length),
+    [8, 11],
+  );
+  assert.equal(upperRoad.southPaint.length, 11);
+  const mid = upperPoint(upperZebra);
+  for (const [q, width] of upperRoad.southPaint) {
+    assert.ok(width > 0.4 && width <= 0.53);
+    assert.ok(Math.abs(q) + width / 2 < upperLip(upperZebra, q));
+    const at = (d: number) => upperPoint(upperZebra, q + d);
+    eq(upperArea(at(0), mid.yaw, 0.21), 1);
+    eq(upperArea(at(width / 2), mid.yaw, 0.21), 0.5);
+    eq(upperArea(at(0.5), mid.yaw, 0.21), 0);
+    for (const dir of [-1, 1]) {
+      const root = at(0);
+      const end = {
+        x: root.x + dir * 2 * Math.cos(mid.yaw),
+        z: root.z + dir * 2 * Math.sin(mid.yaw),
+      };
+      eq(upperArea(end, mid.yaw, 0.21), 0.5);
+    }
+  }
   for (const { a, b } of upperStrokes) {
     const p = {
       x: upperOrigin.x + (a[0] + b[0]) / 2,
@@ -244,7 +269,8 @@ test("Alférez · al frenar desde 40 km/h sobre el primer paso se distingue pint
     assert.ok(wet > asphalt + 0.6 && asphalt > dry + 2.3);
     if (!i) {
       eq(dry, 8.52, 0.04);
-      eq(wet, 12.07, 0.04);
+      // Proportional ABS release on the alternating paint and asphalt.
+      eq(wet, 11.85, 0.04);
       eq(asphalt, 10.87, 0.04);
     }
   }

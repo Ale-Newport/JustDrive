@@ -1,0 +1,315 @@
+import * as T from "three";
+import {
+  clamp,
+  type Network,
+  type Pose,
+  type RoadPlane,
+} from "../../core/network.ts";
+import { footprintScale } from "../../core/paint-area.ts";
+import { cars, radialRate, type Vehicle } from "../../core/vehicle.ts";
+
+type Spec = (typeof cars)[number];
+const tau = Math.PI * 2;
+
+// The tyre's free radius also remains the effective rolling radius used
+// in the transmission. The loaded radius is a separate geometric length.
+// The chord has the same length as the patch sampled across road markings.
+// Continue towards zero at lift-off, below the map sampler's lower bound.
+export function flatten(s: Spec, load: number, nominal: number) {
+  if (!(load > 0) || !(nominal > 0)) return 0;
+  const scale =
+    load < 0.49 * nominal
+      ? Math.sqrt(load / nominal)
+      : footprintScale(load, nominal);
+  const half = 0.35 * s.tread * scale;
+  return s.wheel - Math.sqrt(s.wheel ** 2 - half ** 2);
+}
+
+// Cross section in fractions of tread width and free radius. Model the
+// bead, convex sidewalls, rounded shoulders and four recessed water channels.
+const side = [
+  [0.058, 1],
+  [0.064, 0.996],
+  [0.07, 0.978],
+  [0.094, 0.978],
+  [0.1, 0.997],
+  [0.106, 1],
+  [0.287, 1],
+  [0.293, 0.996],
+  [0.3, 0.978],
+  [0.323, 0.978],
+  [0.33, 0.996],
+  [0.337, 1],
+  [0.457, 1],
+  [0.489, 0.998],
+  [0.516, 0.989],
+  [0.538, 0.969],
+  [0.551, 0.939],
+  [0.56, 0.89],
+  [0.56, 0.846],
+  [0.552, 0.804],
+  [0.535, 0.751],
+  [0.522, 0.74],
+  [0.51, 0.721],
+  [0.47, 0.714],
+];
+const section = [
+  ...side
+    .slice()
+    .reverse()
+    .map(([x, r]) => [-x, r]),
+  ...side,
+];
+const rings = 80;
+const stride = section.length;
+const textureWidth = 1024,
+  textureHeight = 192;
+let mould: T.DataTexture | undefined;
+function rubberMap() {
+  if (!mould) {
+    // Deterministic tread cuts and moulded rings. Wrapping the UVs allows
+    // the rubber to rotate through a contact shape fixed to the knuckle.
+    const pixel = new Uint8Array(textureWidth * textureHeight * 4);
+    for (let i = 0; i < textureHeight; i++) {
+      const t = (i + 0.5) / textureHeight,
+        s = Math.abs(2 * t - 1);
+      const k = Math.min(stride - 2, Math.floor(t * (stride - 1)));
+      const x = Math.abs(
+        T.MathUtils.lerp(
+          section[k][0],
+          section[k + 1][0],
+          t * (stride - 1) - k,
+        ),
+      );
+      for (let j = 0; j < textureWidth; j++) {
+        const a = j / textureWidth;
+        const hash =
+          ((Math.imul(i + 197, 2654435761) ^ Math.imul(j + 13, 2137218329)) >>>
+            24) /
+          255;
+        const h = Math.abs(
+          ((a * 64 +
+            (t < 0.5 ? 0.24 : 0.63) +
+            x * 1.25 +
+            0.11 * Math.sin(16 * x)) %
+            1) -
+            0.5,
+        );
+        let shade = 33 + hash * 6;
+        if (s < 0.65) {
+          if ((x > 0.065 && x < 0.101) || (x > 0.29 && x < 0.33)) shade *= 0.36;
+          if (x > 0.11 && h < (x > 0.33 ? 0.088 : 0.05)) shade *= 0.39;
+          else if (x > 0.11 && h < 0.11) shade *= 1.24;
+          if (x < 0.28 && Math.abs(h - 0.36) < 0.021) shade *= 0.67;
+        } else {
+          shade *= 0.79;
+          if (s < 0.7 && h < 0.088) shade *= 0.58;
+          if (Math.abs(s - 0.72) < 0.009 || Math.abs(s - 0.87) < 0.01)
+            shade *= 1.36;
+          if (
+            s > 0.747 &&
+            s < 0.848 &&
+            (a * 8) % 1 < 0.265 &&
+            (a * 192) % 1 < 0.52
+          )
+            shade *= 1.24;
+        }
+        pixel.set(
+          [shade, shade + 1, shade + 3, 255],
+          (i * textureWidth + j) * 4,
+        );
+      }
+    }
+    mould = new T.DataTexture(pixel, textureWidth, textureHeight);
+    mould.wrapS = T.RepeatWrapping;
+    mould.magFilter = T.LinearFilter;
+    mould.minFilter = T.LinearMipMapLinearFilter;
+    mould.generateMipmaps = true;
+    mould.anisotropy = 4;
+    mould.colorSpace = T.SRGBColorSpace;
+  }
+  const tex = mould.clone();
+  tex.needsUpdate = true;
+  return tex;
+}
+
+// Only the contact arc needs updates. Use actual vertices for the silhouette,
+// the depth prepass and all shadow views. The rim and rotor stay circular.
+export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
+  depth = 0;
+  private readonly radius: number;
+  private readonly width: number;
+  private readonly nominal: number;
+  private readonly spec: Spec;
+  private readonly sectors: { start: number; c: number; s: number }[] = [];
+  private readonly cross: {
+    x: number;
+    r: number;
+    nx: number;
+    nr: number;
+    wall: number;
+    face: number;
+  }[] = [];
+  constructor(spec: Spec, front: boolean) {
+    const geom = new T.BufferGeometry();
+    super(
+      geom,
+      new T.MeshStandardMaterial({
+        map: rubberMap(),
+        metalness: 0.012,
+        roughness: 0.84,
+      }),
+    );
+    this.name = "casing";
+    this.spec = spec;
+    this.nominal =
+      (spec.mass * 9.81 * (front ? spec.staticFront : 1 - spec.staticFront)) /
+      2;
+    this.castShadow = this.receiveShadow = true;
+    this.width = spec.tread;
+    this.radius = spec.wheel;
+    this.cross = section.map(([x, r], j) => {
+      const [a, b] = section[Math.max(0, j - 1)],
+        [u, v] = section[Math.min(stride - 1, j + 1)];
+      const dx = (u - a) * this.width,
+        dr = (v - b) * this.radius;
+      const len = Math.hypot(dx, dr);
+      const face = clamp((r - 0.77) / 0.204, 0, 1);
+      return {
+        x: x * this.width,
+        r: r * this.radius,
+        nx: -dr / len,
+        nr: dx / len,
+        wall: Math.sign(x) * Math.sin(face * Math.PI),
+        face,
+      };
+    });
+    const pos = new T.BufferAttribute(
+      new Float32Array((rings + 1) * stride * 3),
+      3,
+    ).setUsage(T.DynamicDrawUsage);
+    const normals = new T.BufferAttribute(
+      new Float32Array(pos.array.length),
+      3,
+    ).setUsage(T.DynamicDrawUsage);
+    const uv = new T.BufferAttribute(
+      new Float32Array((rings + 1) * stride * 2),
+      2,
+    );
+    const ids: number[] = [];
+    geom.setAttribute("position", pos);
+    geom.setAttribute("normal", normals);
+    geom.setAttribute("uv", uv);
+    for (let i = 0; i <= rings; i++) {
+      // More angular samples near the footprint. Put the UV seam at the top.
+      const a = tau * (i / rings - 0.5);
+      const angle = a - 0.64 * Math.sin(a);
+      const row = { start: i * stride, c: Math.cos(angle), s: Math.sin(angle) };
+      if (row.c > 0.7) this.sectors.push(row);
+      this.write(row);
+      for (let j = 0; j < stride; j++) {
+        const k = i * stride + j;
+        uv.setXY(k, angle / tau + 0.5, j / (stride - 1));
+        if (j && i)
+          ids.push(k - stride - 1, k - stride, k, k, k - 1, k - stride - 1);
+      }
+    }
+    geom.setIndex(ids);
+    geom.computeBoundingSphere();
+  }
+  private write(row: { start: number; c: number; s: number }) {
+    const { start, c, s } = row;
+    const pos = this.geometry.getAttribute("position");
+    const normals = this.geometry.getAttribute("normal");
+    const inset = this.depth - this.radius * (1 - c);
+    const bulge = this.depth * 0.38 * Math.max(0, (c - 0.7) / 0.3) ** 2;
+    const flat = clamp(0.5 + inset / 0.004, 0, 1);
+    for (let j = 0; j < stride; j++) {
+      const { x, r, nx, nr, wall, face } = this.cross[j];
+      pos.setXYZ(
+        start + j,
+        x + wall * bulge,
+        -c * r + Math.max(0, inset) * face,
+        s * r,
+      );
+      const ny = -nr * (c + (1 - c) * face * flat),
+        nz = nr * s * (1 - flat * face);
+      const den = 1 / Math.hypot(nx, ny, nz);
+      normals.setXYZ(start + j, nx * den, ny * den, nz * den);
+    }
+  }
+  roll(angle: number, load: number) {
+    this.material.map!.offset.x = -angle / tau;
+    const depth = flatten(this.spec, load, this.nominal);
+    if (Math.abs(depth - this.depth) < 1e-6) return;
+    this.depth = depth;
+    for (const row of this.sectors) this.write(row);
+    for (const key of ["position", "normal"]) {
+      const attr = this.geometry.getAttribute(key) as T.BufferAttribute;
+      attr.clearUpdateRanges();
+      attr.addUpdateRange(
+        this.sectors[0].start * 3,
+        this.sectors.length * stride * 3,
+      );
+      attr.needsUpdate = true;
+    }
+  }
+}
+
+// Solve the height along the suspension axis, with the road normal
+// expressed in the pitched and rolled frame. The axle locations and
+// roadHeight queries stay in the same horizontal frame as contactPlane.
+export function seatWheels(
+  model: T.Group,
+  net: Network,
+  car: Vehicle,
+  center: Pose,
+  edge: number,
+  plane: RoadPlane,
+) {
+  const s = cars[car.index],
+    cos = Math.cos(car.yaw),
+    sin = Math.sin(car.yaw);
+  const vertical = new T.Vector3(0, 1, 0),
+    up = new T.Vector3(),
+    normal = new T.Vector3();
+  const inv = new T.Quaternion().setFromEuler(
+    new T.Euler(-model.rotation.x, 0, -model.rotation.z, "ZXY"),
+  );
+  const orient = new T.Quaternion();
+  for (const node of model.children) {
+    if (!node.name.startsWith("tyre")) continue;
+    const j = Number(node.name[4]);
+    const t = car.tyres?.[j];
+    const knuckle = node.children[0];
+    const casing = knuckle.children[1] as Casing;
+    const u = (j < 2 ? 0.5 : -0.5) * s.base,
+      v = (j % 2 ? 0.5 : -0.5) * s.track;
+    const point = {
+      x: center.x + cos * u - sin * v,
+      z: center.z + sin * u + cos * v,
+    };
+    const patch = plane.patches?.[j];
+    const grade = plane.grade + (patch?.grade ?? 0),
+      bank = plane.bank + (patch?.bank ?? 0);
+    up.set(-bank, 1, grade).normalize();
+    normal.copy(up).applyQuaternion(inv);
+    orient.setFromUnitVectors(vertical, normal);
+    const road =
+      net.roadHeight(point, edge) + (patch?.height ?? t?.profile ?? 0);
+    const gap =
+      t && !t.load
+        ? Math.max(0, (t.hub ?? 0) - (t.roadRise ?? 0) - 9.81 / radialRate)
+        : 0;
+    const distance =
+      up.y * (model.position.y - road + grade * u + bank * v) +
+      normal.x * v -
+      normal.z * u;
+    const height = (s.wheel - casing.depth + gap - distance) / normal.y;
+    const rest = node.userData.rest * model.scale.y;
+    node.position.y =
+      (rest + clamp(height - rest, -0.115, 0.115)) / model.scale.y;
+    knuckle.rotation.set(0, -(t?.steer ?? 0), 0);
+    knuckle.quaternion.premultiply(orient);
+  }
+}

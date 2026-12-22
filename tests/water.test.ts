@@ -162,9 +162,13 @@ test("El aerosol se desprende de las ruedas, cae y no salta al rebobinar", () =>
   const mist = new Spray(),
     v = { x: 2, z: 1 };
   mist.begin(0, v, 720, 1);
+  assert.equal(mist.end(true), 0);
+  assert.ok(mist.mesh.visible);
+  assert.equal(mist.mesh.geometry.drawRange.count, 0);
   mist.begin(0.1, v, 720, 1);
   mist.emit(net, p, 20021, 0, 0, 3);
   assert.equal(mist.end(), 0);
+  assert.equal(mist.mesh.visible, false);
   mist.emit(net, p, 20021, 0, 14, 2);
   const initial = mist.end();
   assert.ok(initial > 30);

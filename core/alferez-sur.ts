@@ -177,21 +177,6 @@ for (const [i, dashes] of plan.marks.entries())
     longitudinal(u - len / 2, u + len / 2, plan.side[i], 0.12);
 for (const [u, r] of plan.bands)
   line(upperPoint(u, r * 0.25), upperPoint(u, r * 3.04), 0.38);
-// The MA photograph has a crossing not represented by a node in the graph.
-// Keep it as observed paint. The southern crossing has its own OSM node.
-for (const [i, u, half, shift] of [
-  [0, 43.8, 2.77, 0.35],
-  [1, upperZebra, 2, 0.19],
-]) {
-  const mid = upperPoint(u);
-  for (const d of plan.zebra[i]) {
-    const offset = (l: number) => ({
-      x: mid.x + l * Math.cos(mid.yaw) - (d + shift) * Math.sin(mid.yaw),
-      z: mid.z + l * Math.sin(mid.yaw) + (d + shift) * Math.cos(mid.yaw),
-    });
-    line(offset(-half), offset(half), 0.49);
-  }
-}
 // Position of the oval and orientation of the text in the two lanes.
 // Digits use the 40 km/h tag, not automated recognition or a new rule.
 for (const [u, q] of [
@@ -207,6 +192,25 @@ for (const [u, q] of [
       w,
     ),
   );
+}
+// Paint the crossings directly in the road material. The rest of the
+// markings keep their geometry, including the continuation into Harald.
+export const upperLines = upperStrokes.slice();
+// The northern crossing is observed paint only. Use a single local
+// tangent across the southern node, including both sides of the bend.
+export const upperCrossings = [
+  { u: 43.8, half: 2.77, stripes: plan.zebra[0].map((q) => [q + 0.35, 0.49]) },
+  { u: upperZebra, half: 2, stripes: plan.southPaint },
+];
+for (const { u, half, stripes } of upperCrossings) {
+  const mid = upperPoint(u);
+  for (const [q, width] of stripes) {
+    const offset = (l: number) => ({
+      x: mid.x + l * Math.cos(mid.yaw) - q * Math.sin(mid.yaw),
+      z: mid.z + l * Math.sin(mid.yaw) + q * Math.cos(mid.yaw),
+    });
+    line(offset(-half), offset(half), width);
+  }
 }
 export function acrossUpper(fraction: number) {
   const p = upperPoint(upperZebra, (fraction - 0.5) * 12.8);

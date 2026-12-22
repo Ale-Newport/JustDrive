@@ -1,4 +1,5 @@
 import * as T from "three";
+import { upperCrossings, upperPoint } from "../../core/alferez-sur.ts";
 import type { Material } from "../../core/surface.ts";
 
 // Keep expensive attributes off the ordinary asphalt sectors. Record the
@@ -53,6 +54,37 @@ export class Pavement {
   }
 }
 
+// Evaluate the measured bars in the same tangent frame as upperArea.
+// Use station only for the early out. The road bends under the crossing.
+// As part of the road these receive tyre shadows and the wet reflection.
+const crossings = upperCrossings
+  .map(({ u, half, stripes }) => {
+    const { x, z, yaw } = upperPoint(u);
+    return `
+    if (abs(uv.x - ${u.toFixed(3)}) < ${(half + 0.6).toFixed(3)}) {
+      vec2 along = vec2(${Math.cos(yaw).toFixed(8)},${Math.sin(yaw).toFixed(8)});
+      vec2 deltaZebra = gcPosition.xz - vec2(${x.toFixed(4)},${z.toFixed(4)});
+      vec2 p = vec2(dot(deltaZebra,along),dot(deltaZebra,vec2(-along.y,along.x)));
+      float border = 10.;
+      ${stripes
+        .map(
+          ([q, width]) =>
+            `border = min(border, abs(p.y - (${q.toFixed(4)})) - ${(width / 2).toFixed(4)});`,
+        )
+        .join("\n      ")}
+      vec2 dist = vec2(abs(p.x) - ${half.toFixed(3)}, border);
+      vec2 ink = vec2(1.) - smoothstep(-edgeAA,edgeAA,dist);
+      float scuff = gcNoise(p*vec2(4.2,10.5))*.46 + grain*.54;
+      float wear = smoothstep(.57-.14*rubber,.8-.10*rubber,scuff);
+      vec3 enamel = vec3(.807,.784,.687) * (.79+.17*mottling+.07*grain);
+      #ifdef WET_STREET
+        enamel *= .65;
+      #endif
+      diffuseColor.rgb = mix(diffuseColor.rgb,enamel,ink.x*ink.y*(1.-.77*wear));
+    }`;
+  })
+  .join("\n");
+
 // Conventional materials use a constant axis. Curved panels use local UVs.
 export const pavementShader = `
  if(gcPaving.x<-.5){
@@ -75,6 +107,8 @@ export const pavementShader = `
      #ifdef WET_STREET
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.054,.075,.103),smoothstep(.51,.89,mottling)*(.4+.33*gutter));
      #endif
+     vec2 edgeAA = clamp(.57*fwidth(uv),vec2(.004),vec2(.38));
+     ${crossings}
    }else{
      vec2 slab=uv*2.5;
      vec2 inner=abs(fract(slab)-.5);

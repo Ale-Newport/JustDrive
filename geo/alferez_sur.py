@@ -80,6 +80,84 @@ def contrast(a, sigma=1.35, shift=9):
     return w - np.maximum(np.roll(w, shift, axis=-1), np.roll(w, -shift, axis=-1))
 
 
+def south_paint(axis):
+    """Test both dates on a single tangent through the bend at the OSM node."""
+
+    # Project onto the fitted centreline in core/alferez-sur.ts. The old
+    # extraction changed basis half way through this crossing.
+    def centre(d):
+        t = d + np.arange(-15, 16)
+        offsets = np.interp(t, np.arange(len(axis)) * 5, axis)
+        return np.average(
+            project(t, offsets), weights=np.exp(-0.5 * ((t - d) / 5) ** 2)
+        )
+
+    anchor = 251.55
+    origin = centre(anchor)
+    tangent = centre(anchor + 0.1) - centre(anchor - 0.1)
+    tangent /= abs(tangent)
+    lateral = np.arange(-232, 233) / 40
+    inner = np.arange(-9, 10)[:, None] / 5
+    outer = np.r_[np.arange(-19, -11), np.arange(12, 20)][:, None] / 5
+
+    def inspect(year):
+        photo = read("north.json", "alferez-sur" + year + ".jpg").mean(axis=0)
+
+        def sample(t, side):
+            world = origin + tangent * (t + 1j * side)
+            p = (world - 45868 - 11305j) * 5 - 0.5 - 0.5j
+            return ndi.map_coordinates(photo, [p.imag, p.real], order=1)
+
+        # Estimate a local lateral registration from the approach and
+        # departure stripes, without using the crossing bars themselves.
+        gate = np.arange(-26, 27) / 40
+        estimates = []
+        for sign in (-1, 1):
+            t = sign * np.arange(23, 41)[:, None] / 5
+            v = sample(t, gate) - np.maximum(
+                sample(t, gate - 0.43), sample(t, gate + 0.43)
+            )
+            score = v.mean(axis=0)
+            assert score.max() > 5
+            estimates.append(gate[score.argmax()])
+        shift = np.mean(estimates)
+        mean = sample(inner, lateral).mean(axis=0)
+        hits, props = find_peaks(mean, prominence=22, distance=30, width=(14, 28))
+        keep = abs(lateral[hits] - shift) <= 5.2
+        peaks = lateral[hits[keep]]
+
+        def diff(d):
+            return sample(d, peaks) - 0.5 * (
+                sample(d, peaks - 0.5) + sample(d, peaks + 0.5)
+            )
+
+        # Require a local peak both across and along the street. A
+        # continuous kerb or edge line also shows up outside the crossing.
+        centre_hits = (diff(inner) >= 16).sum(axis=0)
+        advantage = diff(inner).mean(axis=0) - diff(outer).mean(axis=0)
+        valid = (centre_hits >= 15) & (advantage >= 25)
+        offsets = peaks[valid] - shift
+        widths = props["widths"][keep][valid] / 40
+        assert np.max(abs(np.diff(offsets) - 1)) < 0.08
+        print("south", year or "MA", estimates, "hits", centre_hits[valid])
+        print(
+            "offsets",
+            offsets,
+            "widths",
+            widths.round(3),
+            "contrast",
+            advantage[valid].round(1),
+        )
+        return [
+            [round(float(c), 2), round(float(w), 2)] for c, w in zip(offsets, widths)
+        ]
+
+    old = inspect("21")
+    recent = inspect("")
+    assert len(old) == 10 and len(recent) == 11
+    return recent
+
+
 def survey():
     photos = [
         read("north.json", "alferez-sur" + yr + ".jpg").mean(axis=0)
@@ -186,7 +264,7 @@ def survey():
             k = gate[np.argmax(score[gate])]
             assert score[k] > 20 and abs(u[k] - v) < 0.28
             bands.append([float(u[k]), r])
-    return dict(
+    result = dict(
         way=road,
         node=crossing,
         knots=[[p.real, p.imag] for p in knots],
@@ -201,6 +279,8 @@ def survey():
         zebra=zebra,
         bands=bands,
     )
+    result["southPaint"] = south_paint(result["axis"])
+    return result
 
 
 def roof_colors(parts):

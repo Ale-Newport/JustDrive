@@ -1,4 +1,5 @@
 import { tyrePath, wheelPath } from "../../core/traffic-ride.ts";
+import { Casing } from "./tyre.ts";
 import { greenhouse } from "./canopy-car.ts";
 import { frontBody, join, joinWidth, noseHeight } from "./front.ts";
 import { tailgate } from "./tail.ts";
@@ -227,17 +228,20 @@ export function vehicleMesh(
     const arr: number[] = [],
       inds: number[] = [];
     profile.forEach(([z, w, b, t], j) => {
-      const f = t - b;
+      // A cutout in the lower panel must not move either of the
+      // shoulder creases up the door. Keep the upper tooling fixed.
       const line = [
         [0, t],
         [0.65 * w, t - 0.015],
         [0.88 * w, t - 0.045],
-        [0.98 * w, t - 0.14 * f],
-        [w, t - 0.27 * f],
-        [w, b + 0.25 * f],
-        [0.94 * w, b + 0.035],
-        [0.86 * w, b],
+        [0.967 * w, t - 0.083],
+        [0.992 * w, t - 0.119],
       ];
+      for (const depth of [0, 0.42, 0.8, 1]) {
+        const y = T.MathUtils.lerp(t - 0.15, b, depth);
+        line.push([panelWidth(y, w, t), y]);
+      }
+      line.push([0.85 * w, b - 0.006]);
       const ring = [
         ...line,
         ...line
@@ -283,11 +287,25 @@ export function vehicleMesh(
   const stations = new Set(shoulder.map((row) => row[0]));
   const centres = [axleZ(false), axleZ(true)];
   const archRadius = radius + 0.053;
-  for (const z of centres)
-    for (let k = 0; k <= 16; k++) {
-      const u = z + (archRadius * Math.cos((Math.PI * k) / 16)) / scale.z;
+  const archSteps = lite ? 16 : 32;
+  for (const z of centres) {
+    for (let k = 0; k <= archSteps; k++) {
+      const u =
+        z + (archRadius * Math.cos((Math.PI * k) / archSteps)) / scale.z;
       if (u > join && u < 2.092) stations.add(u);
     }
+    for (const sign of [-1, 1]) {
+      const u = z + (sign * (archRadius + 0.002)) / scale.z;
+      if (u > join && u < 2.092) stations.add(u);
+    }
+  }
+  const panelWidth = (y: number, w: number, t: number) => {
+    const h = t - y;
+    if (h < 0.083) return w * (0.88 + 0.087 * clamp((h - 0.045) / 0.038, 0, 1));
+    if (h < 0.119) return w * (0.967 + (0.025 * (h - 0.083)) / 0.036);
+    if (h < 0.15) return w * (0.992 + (0.008 * (h - 0.119)) / 0.031);
+    return w * (1 - 0.028 * clamp((0.52 - y) / 0.36, 0, 1) ** 2);
+  };
   const sill = (z: number) => {
     const i = Math.max(
       1,
@@ -303,12 +321,7 @@ export function vehicleMesh(
       ? hubHeight +
         Math.sqrt(Math.max(0, archRadius ** 2 - dist ** 2)) / scale.y
       : blend(2);
-    return [
-      z,
-      Math.min(0.9, blend(1) + (opening ? 0.004 : 0)),
-      bottom,
-      blend(3),
-    ];
+    return [z, blend(1), bottom, blend(3)];
   };
   shell([...stations].sort((a, b) => a - b).map(sill), paint);
   add(black, 0, 0.235, 0, 1.25, 0.148, 3.54, 0.051);
@@ -590,18 +603,8 @@ export function vehicleMesh(
     // Keep the side repeater, seams and beltline on the swept skin. The
     // shoulders change both height and slope at the wheel arches.
     const flank = (y: number, z: number, stand = 0.004) => {
-      const [, w, b, t] = sill(z),
-        h = (t - y) / Math.max(0.001, t - b);
-      let x = w;
-      if (h < 0.27) x *= 1 - 0.02 * Math.min(1, (0.27 - h) / 0.13);
-      if (h < 0.14)
-        x -= 0.1 * w * clamp((0.14 - h) / (0.14 - 0.045 / (t - b)), 0, 1);
-      if (h > 0.75)
-        x -=
-          0.06 *
-          w *
-          clamp((h - 0.75) / Math.max(0.01, 0.25 - 0.035 / (t - b)), 0, 1);
-      return [d * (x + stand), y, z];
+      const [, w, , t] = sill(z);
+      return [d * (panelWidth(y, w, t) + stand), y, z];
     };
     const contour = (
       m: T.Material,
@@ -783,7 +786,9 @@ export function vehicleMesh(
       pivot.scale.set(1 / scale.x, 1 / scale.y, 1 / scale.z);
       wheel.scale.set(radius / 0.341, s.tread / 0.207, radius / 0.341);
       wheel.position.set(0, 0, 0);
-      wheel.rotation.z = Math.PI / 2;
+      // Local +Y must point right. With forward travel along -Z a point
+      // at the bottom of the wheel moves rearwards relative to the hub.
+      wheel.rotation.z = -Math.PI / 2;
       if (lite && !rolling) g.add(pivot);
       else {
         pivot.name = "tyre" + ((e > 0 ? 2 : 0) + (d > 0 ? 1 : 0));
@@ -798,40 +803,103 @@ export function vehicleMesh(
           new T.CylinderGeometry(r, r, h, lite ? 24 : 48),
           m,
         );
-        mesh.position.y = -d * y;
+        mesh.position.y = d * y;
         wheel.add(mesh);
       };
-      disk(0.341, 0.207, rubber, 0);
-      // Rounded sidewall rolls into the tread. Keep the outside diameter
-      // identical to the wheel used by the tyre and contact solvers.
-      for (const sign of [-1, 1]) {
-        const wall = new T.Mesh(
-          new T.TorusGeometry(0.317, 0.024, 6, lite ? 24 : 48),
-          rubber,
+      if (lite) {
+        disk(0.341, 0.207, rubber, 0);
+        // Rounded sidewall rolls into the tread. Keep the outside diameter
+        // identical to the wheel used by the tyre and contact solvers.
+        for (const sign of [-1, 1]) {
+          const wall = new T.Mesh(
+            new T.TorusGeometry(0.317, 0.024, 6, lite ? 24 : 48),
+            rubber,
+          );
+          wall.rotation.x = Math.PI / 2;
+          wall.position.y = 0.098 * sign;
+          wheel.add(wall);
+        }
+        disk(0.307, 0.237, rubber, 0);
+        disk(0.253, 0.243, rim, 0);
+        disk(0.219, 0.249, black, 0);
+      } else {
+        knuckle.add(new Casing(s, e < 0));
+        // Turned lip and open barrel, leaving room behind the spokes for
+        // a vented rotor and a caliper that turns with the knuckle.
+        const lathe = (profile: number[][], m: T.Material) => {
+          const strip = profile.map(([r, y]) => new T.Vector2(r, d * y));
+          if (d < 0) strip.reverse();
+          wheel.add(new T.Mesh(new T.LatheGeometry(strip, 48), m));
+        };
+        lathe(
+          [
+            [0.204, -0.101],
+            [0.236, -0.101],
+            [0.25, -0.089],
+            [0.25, 0.114],
+            [0.246, 0.124],
+            [0.242, 0.128],
+            [0.236, 0.128],
+            [0.231, 0.116],
+            [0.226, 0.114],
+            [0.215, 0.12],
+            [0.211, 0.118],
+            [0.211, 0.063],
+            [0.204, -0.101],
+          ],
+          rim,
         );
-        wall.rotation.x = Math.PI / 2;
-        wall.position.y = 0.098 * sign;
-        wheel.add(wall);
+        disk(0.21, 0.011, black, -0.06);
+        const size = e < 0 ? 0.177 : 0.158;
+        const iron = mat("#797c7c", 0.76, 0.48);
+        disk(size, 0.025, iron, 0.079);
+        disk(0.091, 0.055, black, 0.069);
+        for (const r of [0.105, size - 0.007])
+          lathe(
+            [
+              [r, 0.0918],
+              [r + 0.002, 0.0918],
+            ],
+            black,
+          );
+        for (let i = 0; i < 12; i++) {
+          const a = (2 * Math.PI * i) / 12;
+          const hole = new T.Mesh(
+            new T.CylinderGeometry(0.005, 0.005, 0.002, 8),
+            black,
+          );
+          hole.position.set(
+            (size - 0.021) * Math.cos(a),
+            d * 0.0912,
+            (size - 0.021) * Math.sin(a),
+          );
+          wheel.add(hole);
+        }
+        const pad = box(
+          knuckle,
+          mat(index === 7 ? "#a61710" : "#484b50", 0.53, 0.39),
+          (d * 0.102 * s.tread) / 0.207,
+          0.012,
+          ((e < 0 ? 1 : -1) * size * radius) / 0.341,
+          0.033,
+          0.112,
+          0.046,
+          0.008,
+        );
+        pad.name = "caliper";
+        pad.castShadow = pad.receiveShadow = true;
       }
-      disk(0.307, 0.237, rubber, 0);
-      disk(0.253, 0.243, rim, 0);
-      disk(0.219, 0.249, black, 0);
       disk(0.071, 0.262, rim, 0);
       disk(0.041, 0.276, black, 0);
       disk(0.028, 0.28, rim, 0);
       if (!lite) {
-        disk(0.185, 0.252, mat("#63656a", 0.64, 0.52), 0);
         for (let j = 0; j < 5; j++) {
           const a = (j / 5) * Math.PI * 2;
           const nut = new T.Mesh(
             new T.CylinderGeometry(0.008, 0.008, 0.01, 6),
             black,
           );
-          nut.position.set(
-            Math.sin(a) * 0.053,
-            -d * 0.134,
-            Math.cos(a) * 0.053,
-          );
+          nut.position.set(Math.sin(a) * 0.053, d * 0.134, Math.cos(a) * 0.053);
           wheel.add(nut);
         }
       }
@@ -865,7 +933,7 @@ export function vehicleMesh(
           b = Math.sin(a);
         const point = (r: number, z: number, h: number) => [
           r * c - z * b,
-          -d * h,
+          d * h,
           r * b + z * c,
         ];
         const section = (r: number, z: number, w: number) => [
@@ -878,7 +946,7 @@ export function vehicleMesh(
         const root = section(x0, z0, w0),
           tip = section(x1, z1, w1);
         for (let i = lite ? 1 : 0; i < (lite ? 3 : 4); i++) {
-          const [l, r] = d === 1 ? [i, i + 1] : [i + 1, i];
+          const [l, r] = d === -1 ? [i, i + 1] : [i + 1, i];
           face.push(
             ...root[l],
             ...tip[l],
@@ -942,13 +1010,12 @@ export function vehicleMesh(
         wheel.add(mesh);
       }
       if (!lite) {
-        // Keep the outside tyre cylinder as the reference surface. Combine
-        // all the repeated spokes, bolts and trim in rotating wheel space.
-        const first = wheel.children[0],
-          byFinish = new Map<T.Material, T.BufferGeometry[]>();
+        // Batch all rotating pieces by finish. The casing and fixed
+        // caliper are attached directly to the steering knuckle.
+        const byFinish = new Map<T.Material, T.BufferGeometry[]>();
         for (const child of wheel.children) child.updateMatrixWorld(true);
         wheel.traverse((o) => {
-          if (!(o instanceof T.Mesh) || o === first) return;
+          if (!(o instanceof T.Mesh)) return;
           const part = o.geometry.index
             ? o.geometry.toNonIndexed()
             : o.geometry;
@@ -959,49 +1026,59 @@ export function vehicleMesh(
           byFinish.set(o.material, parts);
         });
         wheel.clear();
-        wheel.add(first);
-        first.castShadow = first.receiveShadow = true;
         for (const [finish, parts] of byFinish) {
           const mesh = new T.Mesh(mergeGeometries(parts), finish);
           mesh.castShadow = mesh.receiveShadow = true;
           wheel.add(mesh);
         }
       }
-      const arch = new T.Mesh(
-        new T.TorusGeometry(
-          archRadius,
-          wagon ? 0.028 : 0.014,
-          6,
-          lite ? 16 : 32,
-          Math.PI,
-        ),
-        black,
-      );
-      arch.rotation.y = Math.PI / 2;
-      arch.scale.set(1 / scale.z, 1 / scale.y, 1);
-      arch.position.set(
-        d * (wagon ? 0.881 : 0.891),
-        hubHeight,
-        pivot.position.z,
-      );
-      g.add(arch);
-      const liner = new T.Mesh(
-        new T.CylinderGeometry(
-          archRadius,
-          archRadius,
-          0.025,
-          24,
-          1,
-          false,
-          0,
-          Math.PI,
-        ),
-        black,
-      );
-      liner.rotation.z = Math.PI / 2;
-      liner.scale.set(1 / scale.y, 1, 1 / scale.z);
-      liner.position.set(d * 0.68, hubHeight, pivot.position.z);
-      g.add(liner);
+      // Roll the actual fender edge into the wheel well. Close the two
+      // legs against the sill and sweep the black liner to the inboard
+      // wall so daylight and paint cannot appear behind a steered tyre.
+      const wheelZ = pivot.position.z;
+      const trim = wagon ? 0.038 : 0.014;
+      const rimPoint = (i: number, dr: number, out: number, inner = false) => {
+        const a = clamp(i / archSteps, 0, 1) * Math.PI;
+        const z = wheelZ + (Math.cos(a) * (archRadius + dr)) / scale.z;
+        const [, w, , t] = sill(z);
+        const y =
+          i < 0 || i > archSteps
+            ? e > 0
+              ? 0.176
+              : 0.16
+            : hubHeight + (Math.sin(a) * (archRadius + dr)) / scale.y;
+        const x = inner ? 0.55 : panelWidth(y, w, t) + out;
+        return [d * x, y, z];
+      };
+      for (let k = -1; k <= archSteps; k++) {
+        const sweep = (
+          m: T.Material,
+          r: number,
+          w: number,
+          R: number,
+          W: number,
+          inside = false,
+        ) => {
+          ribbon(
+            m,
+            rimPoint(k, r, w),
+            rimPoint(k + 1, r, w),
+            rimPoint(k + 1, R, W, inside),
+            rimPoint(k, R, W, inside),
+          );
+        };
+        sweep(wagon ? black : paint, trim, 0.003, 0.004, 0.013);
+        sweep(black, 0.004, 0.013, -0.008, 0.009);
+        sweep(black, -0.008, 0.009, -0.01, 0, true);
+        const floor = [d * 0.55, 0.166, wheelZ];
+        ribbon(
+          black,
+          rimPoint(k, -0.01, 0, true),
+          rimPoint(k + 1, -0.01, 0, true),
+          floor,
+          floor,
+        );
+      }
     }
   }
   for (const [m, v] of ribbons) {
@@ -1109,7 +1186,9 @@ export function animateCar(
       if (!t) continue;
       const knuckle = node.children[0],
         tyre = knuckle.children[0];
-      knuckle.rotation.y = -t.steer;
+      knuckle.rotation.set(0, -t.steer, 0);
+      const casing = knuckle.children[1];
+      if (casing instanceof Casing) casing.roll(t.angle, t.load);
       tyre.rotation.order = "ZXY";
       tyre.rotation.y = -t.angle;
       node.position.y =
