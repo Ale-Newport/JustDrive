@@ -46,7 +46,7 @@ export type Coach = Pose & {
   dwell: number;
 };
 type Sample = Point & { edge: number; station: number };
-type Body = Pose & { edge?: number; v?: number; index?: number };
+type Body = Pose & { slot?: number; edge?: number; v?: number; index?: number };
 type PathStop = (typeof plan.routes)[number]["stops"][number] & {
   station: number;
 };
@@ -446,7 +446,7 @@ export class Bus {
       }
     };
     check(player, player.index ?? 0);
-    actors.forEach((p, i) => check(p, trafficModel(i)));
+    actors.forEach((p, i) => check(p, trafficModel(p.slot ?? i)));
     other.forEach((p) => check(p, 0, true));
     if (stop && to <= 0.015 && a.v < 0.08) {
       a.travel = stop.station;

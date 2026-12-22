@@ -112,6 +112,43 @@ export function upperLane(index: number, t: number, dir: number) {
   return p;
 }
 export const upperZebra = 251.55;
+// The crossing occupies the node between the final two arcs. Its
+// surveyed centre and the transverse stop bars are offset from this node.
+const nodeU = lengths[lengths.length - 2];
+const bars = [-1, 1].map(
+  (sign) =>
+    plan.bands
+      .filter(([u, d]) => d === sign && sign * (upperZebra - u) > 0)
+      .sort(([a], [b]) => sign * (b - a))[0][0],
+);
+export function upperBarOffset(dir: number) {
+  return Math.sign(dir) * (nodeU - bars[dir > 0 ? 1 : 0]);
+}
+
+const walkTime = 12.8 / 1.35;
+const period = 41;
+const lead = 4;
+export function upperPhase(node: number, time: number) {
+  const t = (time + (node % 27)) % period;
+  return {
+    progress: t < walkTime ? t / walkTime : null,
+    waiting: t >= period - lead,
+    until: period - t,
+  };
+}
+export function upperWalk(node: number, time: number) {
+  const phase = upperPhase(node, time);
+  if (!phase.waiting && phase.progress === null) return;
+  const progress = phase.progress ?? 0;
+  const q = (progress - 0.5) * 12.8;
+  const over = Math.abs(q) - upperLip(upperZebra, q);
+  return {
+    ...acrossUpper(progress),
+    progress,
+    walking: !phase.waiting,
+    elevation: over > 0 ? pavingLevel(upperZebra, over) : 0,
+  };
+}
 export const upperStrokes: Mark[] = [];
 function line(p: Point, q: Point, width: number) {
   upperStrokes.push({

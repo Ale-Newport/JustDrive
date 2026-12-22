@@ -25,7 +25,7 @@ import {
   approachEnd,
 } from "../../core/home.ts";
 import { SectorQueue } from "./sector-queue.ts";
-import { upperRoad, upperIndex } from "../../core/alferez-sur.ts";
+import { upperRoad, upperIndex, upperWalk } from "../../core/alferez-sur.ts";
 import { buildUpperRoad, upperParking } from "./alferez-sur.ts";
 import { upperResidence, upperFinish } from "./hoya-alta.ts";
 import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
@@ -2345,6 +2345,11 @@ export class World {
         distance(this.net.node(n), p) > 125
       )
         continue;
+      if (this.net.controls.get(n)?.[1] === upperRoad.node) {
+        const person = upperWalk(n, t);
+        if (person && distance(person, p) < 110) active.push(person);
+        continue;
+      }
       const pos = walker(
         this.net,
         i,

@@ -297,7 +297,7 @@ export class View {
     );
     this.model = vehicleMesh(s.car);
     if (s.quality > 0) {
-      this.reflections = new StreetReflections(s.quality);
+      this.reflections = new StreetReflections(s.quality, s.weather === 2);
       this.world.shopReflection = this.reflections;
       this.reflections.apply(this.model);
     }
@@ -827,6 +827,9 @@ export class View {
         car.tyres,
       );
     }
+    // Live actors keep their mesh when a different car leaves the area.
+    // Older replays and scripted lessons retain the original list order.
+    this.actors.forEach((g) => (g.visible = false));
     let visibleCars = 0;
     actors.forEach((p) => {
       const autoLights =
@@ -838,7 +841,7 @@ export class View {
         let bus = this.buses.get(p.bus);
         if (!bus) {
           bus = new Guagua(p.bus);
-          this.reflections?.apply(bus.body);
+          this.reflections?.apply(bus.body, false);
           root.add(bus.model);
           this.buses.set(p.bus, bus);
         }
@@ -846,7 +849,8 @@ export class View {
         bus.animate(p, world.net, t, autoLights);
         return;
       }
-      const i = visibleCars++;
+      const i = p.slot ?? visibleCars;
+      visibleCars++;
       if (!this.actors[i]) {
         const g = vehicleMesh(
           trafficModel(i),
@@ -858,12 +862,13 @@ export class View {
         );
         this.reflections?.apply(g);
         const shade = new ContactShade(cars[trafficModel(i)]);
-        this.actorShades.push(shade);
+        this.actorShades[i] = shade;
         g.add(shade);
-        this.actors.push(g);
+        this.actors[i] = g;
         root.add(g);
       }
       const actor = this.actors[i];
+      actor.visible = true;
       place(actor, p);
       const edge = p.edge ?? 0;
       if (spray && Math.hypot(p.x - x, p.z - z) < 48)
@@ -917,7 +922,6 @@ export class View {
       );
     });
     spray?.end();
-    this.actors.forEach((g, i) => (g.visible = i < visibleCars));
     world.parked.forEach((p, i) => {
       let g = this.parked.get(i);
       if (Math.hypot(p.x - car.x, p.z - car.z) > 124) {
@@ -1093,7 +1097,7 @@ export class View {
     world.sway.value.set(ambient.x, ambient.z, t);
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
-    this.night?.update(world, root.position, actors);
+    this.night?.update(world, root.position, actors, this.actors);
     const along = (0.5 - spec.staticFront) * spec.base,
       lampHeight = spec.height * 0.427 + rise;
     const rear = along - spec.length * 0.5 - 0.045;

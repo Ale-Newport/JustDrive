@@ -15,9 +15,14 @@ import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
 import { filmDepth, waterContact } from "./water.ts";
-import { surfaces } from "./surface.ts";
+import { surfaces, patchGrip } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
+
+// Squared yaw radius of gyration. Both driving torque and contact
+// impulses act on the same body, about the same centre of mass.
+export const yawInertiaPerMass = (s: { base: number }) =>
+  0.225 * s.base * s.base;
 type Spec = [
   string,
   string,
@@ -670,42 +675,7 @@ export function advance(
     m = s.mass,
     g = 9.81,
     patches = typeof ground === "number" ? undefined : ground.patches;
-  const friction = (j: number) => {
-    const material = surfaces[patches?.[j].material ?? "asphalt"];
-    const rain = wet ? (patches?.[j].rain ?? 1) : 0;
-    const gravel = patches?.[j].gravelShare;
-    if (gravel !== undefined) {
-      const road = surfaces.asphalt,
-        loose = surfaces.gravel;
-      const dry = road.dry + gravel * (loose.dry - road.dry),
-        damp = road.wet + gravel * (loose.wet - road.wet);
-      return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
-    }
-    const paving = patches?.[j].pavingShare;
-    if (paving !== undefined) {
-      const road = surfaces.asphalt,
-        tile = surfaces.paving,
-        line = surfaces.paint;
-      const paint = Math.min(1 - paving, patches?.[j].paintShare ?? 0);
-      const mix = (k: "dry" | "wet") =>
-        road[k] + paving * (tile[k] - road[k]) + paint * (line[k] - road[k]);
-      const dry = mix("dry");
-      return (dry + rain * (mix("wet") - dry)) * (rough ? 0.54 : 1);
-    }
-    const fraction = patches?.[j].paintShare;
-    if (fraction !== undefined) {
-      const road = surfaces[patches?.[j].paintBase ?? "asphalt"],
-        line = surfaces.paint;
-      const dry = road.dry + fraction * (line.dry - road.dry);
-      const damp = road.wet + fraction * (line.wet - road.wet);
-      return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
-    }
-    const grip =
-      rain === 1
-        ? material.wet
-        : material.dry + (material.wet - material.dry) * rain;
-    return grip * (rough ? 0.54 : 1);
-  };
+
   const speed = Math.abs(c.v),
     auto = s.auto || assist;
   // A calibrated handwheel already reports a position. Only apply the
@@ -995,7 +965,7 @@ export function advance(
     }
     const load = tyre.load;
     const surface = surfaces[patches?.[j].material ?? "asphalt"];
-    let mu = friction(j);
+    let mu = patchGrip(patch, wet, rough);
     tyre.film = tyre.waterLoad = tyre.waterDrag = 0;
     if (water) {
       tyre.film = filmDepth(
@@ -1285,7 +1255,7 @@ export function advance(
     const mix = clamp((speed - 1) / 2.6, 0, 1);
     c.spin +=
       dt *
-      (mix * (moment / (m * 0.225 * s.base * s.base) - 0.18 * c.spin) +
+      (mix * (moment / (m * yawInertiaPerMass(s)) - 0.18 * c.spin) +
         (1 - mix) * (desired - c.spin) * 22);
     c.side +=
       dt *

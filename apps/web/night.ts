@@ -1,4 +1,6 @@
 import * as T from "three";
+import { cars } from "../../core/vehicle.ts";
+import { trafficModel } from "../../core/contact.ts";
 import { clamp } from "../../core/network.ts";
 import type { Participant } from "../../core/traffic.ts";
 import type { World, V } from "./world.ts";
@@ -35,7 +37,12 @@ export class NightStreet {
       for (const light of [...this.street, ...this.cars]) light.intensity = 0;
     this.dusk = next;
   }
-  update(world: World, origin: T.Vector3, actors: Participant[]) {
+  update(
+    world: World,
+    origin: T.Vector3,
+    actors: Participant[],
+    models?: T.Group[],
+  ) {
     const nearby: { d: number; p: V }[] = [];
     for (const sector of world.lamps.values()) {
       for (const p of sector) {
@@ -61,7 +68,7 @@ export class NightStreet {
     }
     if (!this.cars.length) return;
     const visible = actors
-      .map((p) => ({ p, d: Math.hypot(p.x + origin.x, p.z + origin.z) }))
+      .map((p, i) => ({ p, i, d: Math.hypot(p.x + origin.x, p.z + origin.z) }))
       .filter((a) => a.d < 58)
       .sort((a, b) => a.d - b.d);
     const limit = visible[this.cars.length]?.d ?? 58;
@@ -73,18 +80,38 @@ export class NightStreet {
       }
       const p = car.p,
         edge = p.edge ?? 0;
-      const grade = world.net.grade(p, edge);
-      const dx = Math.cos(p.yaw),
-        dz = Math.sin(p.yaw),
-        front = p.bus !== undefined ? 6.2 : 2.43;
-      lamp.position
-        .set(
-          p.x + front * dx,
-          world.net.roadHeight(p, edge) + 0.69 + grade * front,
-          p.z + front * dz,
-        )
-        .add(origin);
-      lamp.target.position.set(dx, grade, dz).add(lamp.position);
+      const slot = p.bus === undefined ? (p.slot ?? car.i) : undefined;
+      const model = slot !== undefined ? models?.[slot] : undefined;
+      // The pooled traffic light represents both lenses. Anchor it to
+      // their midpoint, just ahead of the actual bumper. Use the same
+      // pitch, roll, ride height and up axis as the rendered vehicle.
+      if (model && slot !== undefined) {
+        const s = cars[trafficModel(slot)];
+        lamp.position
+          .set(0, model.userData.projector.y, -s.length * 0.5 - 0.045)
+          .applyQuaternion(model.quaternion)
+          .add(model.position)
+          .add(origin);
+        lamp.target.position
+          .set(0, 0, -1)
+          .applyQuaternion(model.quaternion)
+          .add(lamp.position);
+        lamp.shadow.camera.up.set(0, 1, 0).applyQuaternion(model.quaternion);
+      } else {
+        const grade = world.net.grade(p, edge);
+        const dx = Math.cos(p.yaw),
+          dz = Math.sin(p.yaw),
+          front = p.bus !== undefined ? 6.2 : 2.43;
+        lamp.position
+          .set(
+            p.x + front * dx,
+            world.net.roadHeight(p, edge) + 0.69 + grade * front,
+            p.z + front * dz,
+          )
+          .add(origin);
+        lamp.target.position.set(dx, grade, dz).add(lamp.position);
+        lamp.shadow.camera.up.set(0, 1, 0);
+      }
       lamp.intensity = 6200 * this.dusk * clamp((limit - car.d) / 7, 0, 1);
     }
   }

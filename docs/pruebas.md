@@ -1,5 +1,49 @@
 # Validación de JustDrive
 
+## Carrocerías y tráfico en Hoya y Alférez
+
+El 22 de diciembre de 2026 pasaron 335 pruebas de Node, cuatro de Python, la comprobación de TypeScript y la compilación Vite. El módulo de vehículos mide 611,04 kB tras minimizarlo, 157,54 kB con gzip. Vite advierte del tamaño superior a 500 kB. Los comandos de la serie general fueron `npm test`, `.venv/bin/python -m unittest discover geo` y `npm run build`.
+
+### Geometría y dinámica
+
+Las [nueve pruebas de esta revisión](../tests/coachwork.test.ts) se pueden repetir con `node --import tsx --test tests/coachwork.test.ts`.
+
+* Se comprobaron los extremos delantero y trasero y la altura de 36 combinaciones de carrocería y detalle, con tolerancia de 3 mm respecto a las dimensiones programadas. Esa tolerancia mide la coherencia interna del modelo. Los coches son diseños originales. Se comprobaron también los faros, la dirección al retroceder, los arcos de las cuatro ruedas, el cambio de orden de los coches cercanos y la distancia de los sensores.
+* En choques excéntricos a 4 m/s y 19 m/s, con el contacto desplazado a ambos lados, se comprobó el giro, la velocidad de separación, el límite de guiñada y la energía. En el caso de 4 m/s se comprobó la velocidad proyectada de cada rueda, incluida una bloqueada.
+* Se ensayaron una berlina, un urbano y una furgoneta en los dos sentidos del primer tramo de Alférez, en seco y en mojado. Cada uno pasó junto a los coches aparcados y, en otra ejecución, tuvo que parar detrás de una furgoneta. Las separaciones al detenerse quedaron entre 1,9 y 2,1 m. En la bajada, la furgoneta empezó a frenar en el paso de cálculo 20 con lluvia y en el 34 en seco, unos 0,47 s de diferencia a 30 Hz.
+* Dos furgonetas recorrieron los cinco segmentos desde extremos opuestos. Se simularon siete instantes de salida en seco y otros siete con lluvia. La distancia mínima entre cajas orientadas fue de 1,304 m. Frente a los 49 estacionados, el mínimo fue de 0,710 m. Las cajas excluyen los espejos.
+* En la aproximación descendente al paso sur, una salida a los 32 s dejaba parada la furgoneta sobre las franjas. El contorno de prueba del peatón llegaba a solaparse unos 16 cm en mojado. Tras ajustar el punto de parada y anticipar la presencia del peatón, se recorrieron los 41 segundos iniciales posibles a intervalos de un segundo, en los dos sentidos, en seco y mojado. En esas 164 ejecuciones con una furgoneta a 4 m/s iniciales, la separación mínima respecto al disco de 32 cm de radio durante el cruce superó los 4,70 m. Queda por comprobar el caso de colas complejas y otras velocidades de entrada.
+
+Se ejecutaron además 39 pruebas con los barridos ampliados de espejos, prácticas, contacto de los neumáticos, curvas, adelantamiento y ramal.
+
+```sh
+MIRROR_SWEEP=1 MOTORWAY_SWEEP=1 PASS_SWEEP=1 BEND_SWEEP=1 FOOTPRINT_SWEEP=1 REHEARSAL_SWEEP=1 node --import tsx --test --test-concurrency=1 tests/{fitting,rehearsal,ramal,tamaraceite,footprint,overtake}.test.ts
+```
+
+### Escenas y rendimiento
+
+Con el servidor de desarrollo en el puerto 5173, `node tools/coachwork.mjs fleet41` produjo cuatro láminas de doce coches. Se pueden comparar [los frontales](media/flota-frente.jpg) y [los perfiles](media/flota-perfil.jpg). La vista lateral del coche conducible registró de 39.712 a 44.210 triángulos. La representación móvil de tráfico registró de 14.536 a 15.698 con 22 llamadas de dibujo por coche. Las cifras se refieren al estudio aislado, sin el suelo.
+
+Las escenas de [Hoya con lluvia](media/hoya-furgoneta.jpg) y del paso de Alférez durante la [espera](media/alferez-espera.jpg) y el [cruce](media/alferez-peaton.jpg) proceden del motor. El ensayo usa Chrome con SwiftShader. Se retira un vehículo que precede a la furgoneta en la lista y se comprueba que esta sigue usando la misma malla. La espera y la marcha se comprueban en el mundo cargado, con una sola figura en la posición prevista.
+
+```sh
+node tools/hillside.mjs
+node tools/hillside.mjs --rain
+node tools/hillside.mjs --rain --night
+node tools/hillside.mjs --low
+```
+
+Se completaron las cuatro series de 21 vistas a 1360 × 808 sin errores de consola. En cada vista se verificaron los 25 sectores de calidad alta o los nueve de calidad baja, el inicio libre del jugador y los 49 estacionados sin solaparse con los edificios detectados.
+
+Tras compilar, `node tools/benchmark-desktop.mjs --slope` recorrió dos veces unos 80 m en Electron a 1920 × 1080 en un Mac con M2 Max. Se usaron la cabina, la calidad alta, tráfico alto y lluvia con ajuste de agua de 3 mm. Cada recorrido incluye ocho ventanas de medición de 1,7 s.
+
+| Perfil | Carga de la escena | Llamadas de animación por segundo, rango entre ventanas | Mayor intervalo | Intervalos de más de 50 ms |
+|---|---:|---:|---:|---:|
+| Nuevo | 3,084 s | 59,97–70,48 | 50,1 ms | 1 de 887 |
+| Reutilizado | 2,970 s | 57,35–70,99 | 66,2 ms | 2 de 880 |
+
+Estos intervalos incluyen el planificador del navegador. Hubo pausas y ventanas por debajo de 60 llamadas por segundo. Falta medir los tiempos de GPU y las sesiones largas en otros equipos. No se acredita un rendimiento sostenido de 60 FPS.
+
 ## Alférez Provisional y la ladera de Hoya
 
 El 22 de diciembre de 2026 pasaron 326 pruebas de Node, cuatro de Python y la compilación TypeScript y Vite (`npm test`, `.venv/bin/python -m unittest discover geo` y `npm run build`). Vite advierte del módulo de vehículos de 603,96 kB antes de gzip. Se repitió `node --import tsx tools/municipalities.mjs` en los [21 destinos desde Hoya](recorridos.md). Las 42 sesiones terminaron sin recolocaciones y las cifras del informe se mantuvieron.

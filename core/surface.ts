@@ -29,6 +29,49 @@ export type Patch = {
   bank?: number;
 };
 
+// Area-weighted peak adhesion. The full tyre solver further accounts for
+// load, slip, roughness and hydrodynamic lift.
+export function patchGrip(
+  patch: Patch | undefined,
+  wet: boolean,
+  rough = false,
+) {
+  const material = surfaces[patch?.material ?? "asphalt"];
+  const rain = wet ? (patch?.rain ?? 1) : 0;
+  const gravel = patch?.gravelShare;
+  if (gravel !== undefined) {
+    const road = surfaces.asphalt,
+      loose = surfaces.gravel;
+    const dry = road.dry + gravel * (loose.dry - road.dry),
+      damp = road.wet + gravel * (loose.wet - road.wet);
+    return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
+  }
+  const paving = patch?.pavingShare;
+  if (paving !== undefined) {
+    const road = surfaces.asphalt,
+      tile = surfaces.paving,
+      line = surfaces.paint;
+    const paint = Math.min(1 - paving, patch?.paintShare ?? 0);
+    const mix = (k: "dry" | "wet") =>
+      road[k] + paving * (tile[k] - road[k]) + paint * (line[k] - road[k]);
+    const dry = mix("dry");
+    return (dry + rain * (mix("wet") - dry)) * (rough ? 0.54 : 1);
+  }
+  const fraction = patch?.paintShare;
+  if (fraction !== undefined) {
+    const road = surfaces[patch?.paintBase ?? "asphalt"],
+      line = surfaces.paint;
+    const dry = road.dry + fraction * (line.dry - road.dry);
+    const damp = road.wet + fraction * (line.wet - road.wet);
+    return (dry + rain * (damp - dry)) * (rough ? 0.54 : 1);
+  }
+  const grip =
+    rain === 1
+      ? material.wet
+      : material.dry + (material.wet - material.dry) * rain;
+  return grip * (rough ? 0.54 : 1);
+}
+
 export function roadMaterial(tag?: string): Material {
   switch (tag) {
     case "concrete":

@@ -80,6 +80,7 @@ export class Headlights {
     mode: Beam | undefined,
     intensity = 1,
   ) {
+    const mount = model.userData.projector;
     for (const [i, lamp] of this.lamps.entries()) {
       // Changing the number of projectors invalidates every lit material.
       // Keep both in the scene in daylight too. With the beam off, no
@@ -92,8 +93,8 @@ export class Headlights {
       // the body. Roll the projector as well as translating its lens.
       lamp.position
         .set(
-          (i ? 1 : -1) * width * 0.367,
-          height * 0.427,
+          (i ? 1 : -1) * (mount?.x ?? width * 0.367),
+          mount?.y ?? height * 0.427,
           -length * 0.5 - 0.045,
         )
         .applyQuaternion(model.quaternion)

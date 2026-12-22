@@ -26,7 +26,10 @@ export class StreetReflections {
       uniform float streetReady;
       ` + shader.fragmentShader;
   }
-  constructor(private quality: number) {
+  constructor(
+    private quality: number,
+    private wet = false,
+  ) {
     const target = () =>
       new T.WebGLCubeRenderTarget(quality === 2 ? 256 : 128, {
         generateMipmaps: false,
@@ -40,17 +43,18 @@ export class StreetReflections {
     this.eye.updateCoordinateSystem();
     this.eye.layers.enable(2);
   }
-  apply(model: T.Group) {
+  apply(model: T.Group, car = true) {
     for (const node of model.children) {
       if (!(node instanceof T.Mesh)) continue;
       const material = node.material;
       const glass = material.name === "glazing";
       if (!glass && material.name !== "paint") continue;
       material.customProgramCacheKey = () =>
-        glass ? "local-windows" : "local-paint";
+        [glass ? "local-windows" : "local-paint", car, this.wet].join("-");
       material.onBeforeCompile = (
         shader: T.WebGLProgramParametersWithUniforms,
       ) => {
+        if (car) coachFinish(shader, glass, this.wet);
         shader.uniforms.streetEnvironment = this.street;
         shader.uniforms.streetIntensity = this.display;
         shader.fragmentShader =
@@ -71,6 +75,7 @@ export class StreetReflections {
                 outgoingLight=mix(outgoingLight*.82,reflected,streetIntensity*(.36+grazing*.54));`
                 : "outgoingLight=mix(outgoingLight,streetSample,streetIntensity*(.065+grazing*.35));"
             }
+            ${car && this.wet ? "outgoingLight += streetSample*beads*.17*streetIntensity;" : ""}
             #include <opaque_fragment>
           `,
           );
@@ -134,4 +139,91 @@ export class StreetReflections {
     this.complete.dispose();
     this.pending.dispose();
   }
+}
+
+// Pattern in unscaled body coordinates. The panel axes follow the moving
+// vehicle so reflections can travel across a stationary coat of droplets.
+function coachFinish(
+  shader: T.WebGLProgramParametersWithUniforms,
+  glass: boolean,
+  wet: boolean,
+) {
+  if (glass && !wet) return;
+  shader.vertexShader =
+    "varying vec3 coachPosition;\n" +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\ncoachPosition=position;",
+    );
+  shader.fragmentShader =
+    `
+    varying vec3 coachPosition;
+    // Floating point hashes avoid large trigonometric arguments on mobile.
+    vec3 paintNoise(vec2 p){
+      vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+      q+=dot(q,q.yxz+33.33);
+      return fract((q.xxy+q.yxx)*q.zyx);
+    }
+    float grain(vec2 p){
+      vec2 i=floor(p),f=fract(p);
+      f=f*f*(3.-2.*f);
+      return mix(
+        mix(paintNoise(i).x,paintNoise(i+vec2(1.,0.)).x,f.x),
+        mix(paintNoise(i+vec2(0.,1.)).x,paintNoise(i+1.).x,f.x),f.y
+      );
+    }
+    ` +
+    shader.fragmentShader.replace(
+      "#include <roughnessmap_fragment>",
+      `
+    #include <roughnessmap_fragment>
+    vec3 panel=coachPosition;
+    float nearPanel=1.-smoothstep(4.,19.,length(vViewPosition));
+    ${
+      glass
+        ? ""
+        : `
+      // Soft film around the sills with more spray behind each tyre.
+      vec2 skirt=vec2(panel.z+panel.x*.71,panel.y);
+      float trail=1.-smoothstep(.0,.47,abs(abs(panel.z-.36)-1.31));
+      float wash=grain(skirt*vec2(19.,7.));
+      float mask=1.-smoothstep(.18,.68+.13*trail,panel.y+.082*(wash-.5));
+      float dust=mask*(.46+.33*trail+.21*wash);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.135,.112,.091),dust*.19);
+      roughnessFactor+=dust*.19;
+    `
+    }
+    ${
+      wet
+        ? `
+      // A thin film lowers the roughness. The pearled highlights fade
+      // before they are smaller than a pixel, including in the mirrors.
+      roughnessFactor=max(.052,roughnessFactor*.69);
+      vec2 skin=vec2(panel.x+panel.z*.81,panel.y+panel.z*.59);
+      vec2 uv=skin*vec2(76.,58.);
+      vec3 seed=paintNoise(floor(uv));
+      vec2 d=fract(uv)-.5-(seed.xy-.5)*.49;
+      float radius=.061+.164*seed.z;
+      float footprint=max(length(dFdx(uv)),length(dFdy(uv)));
+      float beads=nearPanel*(1.-smoothstep(.19,.62,footprint))
+        *(1.-smoothstep(.1,1.,dot(d,d)/(radius*radius)));
+      roughnessFactor=mix(roughnessFactor,.064,beads);
+    `
+        : ""
+    }
+  `,
+    );
+  if (wet)
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_maps>",
+      `
+      #include <normal_fragment_maps>
+      vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
+      vec3 a=cross(dy,normal),b=cross(normal,dx);
+      float det=dot(dx,a);
+      // Surface gradient of a shallow cap in view space.
+      vec3 slope=dFdx(beads)*a+dFdy(beads)*b;
+      normal=normalize(normal-.0014*sign(det)*slope/max(abs(det),1e-8));
+    `,
+    );
 }

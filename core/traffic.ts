@@ -1,4 +1,9 @@
-import { upperRoad, acrossUpper } from "./alferez-sur.ts";
+import {
+  upperRoad,
+  acrossUpper,
+  upperBarOffset,
+  upperPhase,
+} from "./alferez-sur.ts";
 import { farinosGap, farinosLink } from "./farinos-lanes.ts";
 import { farinos, farinosRing, farinosWalk, acrossFarinos } from "./farinos.ts";
 import {
@@ -46,7 +51,14 @@ import { ringWay, inJunction } from "./lazaro.ts";
 import { approachLane, onStripes } from "./roundabout.ts";
 import { ParkCrossing } from "./crossing.ts";
 import { hoyaAxis } from "./parking.ts";
-import { overlapsLevel } from "./contact.ts";
+import { overlapsLevel, trafficModel } from "./contact.ts";
+import { cars } from "./vehicle.ts";
+import {
+  restingRide,
+  trafficLimits,
+  trafficRide,
+  type Ride,
+} from "./traffic-ride.ts";
 import {
   Network,
   sharedWay,
@@ -75,6 +87,7 @@ export type Participant =
   | Coach
   | (Pose & {
       bus?: undefined;
+      slot?: number;
       wheel?: number;
       chassis?: Chassis;
       edge?: number;
@@ -83,6 +96,8 @@ export type Participant =
       v?: number;
     });
 type Agent = Participant & {
+  slot?: number;
+  ride?: Ride;
   lane?: Lane;
   passing?: Pass;
   edge: number;
@@ -136,9 +151,7 @@ function passage(net: Network, i: number, time: number) {
   const id = net.to(i);
   if (net.controls.get(id)?.[1] === zebra.node) return null;
   if (net.controls.get(id)?.[1] === upperRoad.node) {
-    const t = (time + (id % 27)) % 41;
-    const duration = 12.8 / 1.35;
-    return t < duration ? t / duration : null;
+    return upperPhase(id, time).progress;
   }
   if (
     crossingAt(net.controls.get(id)?.[1]) ||
@@ -184,7 +197,9 @@ export class Traffic {
   density: number;
   private priority: FeriaPriority;
   private straight?: number;
-  constructor(net: Network, density: number, seed: number) {
+  wet: boolean;
+  constructor(net: Network, density: number, seed: number, wet = false) {
+    this.wet = wet;
     this.net = net;
     this.service = new Service(net);
     this.priority = new FeriaPriority(net);
@@ -205,6 +220,8 @@ export class Traffic {
     this.agents = this.agents.filter((a) => distance(a, p) < 240);
     if (this.density) this.service.populate(p, this.agents);
     if (this.agents.length >= this.density * 5) return;
+    const occupied = new Set(this.agents.map((a, i) => a.slot ?? i));
+    let slot = 0;
     const edges = [...net.near(p.x, p.z, 150)].filter(
       (i) =>
         net.len(i) > 14 && net.way(i)[3] !== 8 && net.way(i)[0] !== sharedWay,
@@ -224,7 +241,8 @@ export class Traffic {
         continue;
       if (
         (crossingAt(applies(net, i)?.[1]) ||
-          refugeNodes.has(applies(net, i)?.[1] ?? 0)) &&
+          refugeNodes.has(applies(net, i)?.[1] ?? 0) ||
+          applies(net, i)?.[1] === upperRoad.node) &&
         (1 - t) * net.len(i) < 10
       )
         continue;
@@ -251,8 +269,12 @@ export class Traffic {
         this.agents.some((a) => distance(pos, a) < 14)
       )
         continue;
+      // Keep geometry, lights, clearance and proximity probes attached
+      // to the same vehicle for its lifetime. Only recycle vacated slots.
+      while (occupied.has(slot)) slot++;
       this.agents.push({
         ...pos,
+        slot: slot++,
         edge: i,
         next: 0,
         indicator: 0,
@@ -443,6 +465,23 @@ export class Traffic {
         )
           gap = Math.min(gap, d - 1);
       }
+      const spec =
+        a.slot !== undefined ? cars[trafficModel(a.slot)] : undefined;
+      // The waiting pedestrian is visible before stepping off the kerb.
+      // Let an approach clear only if its rear can pass the entire crossing
+      // before the first step. Otherwise stop before the surveyed bar.
+      const upperGap = (edge: number, remaining: number) => {
+        const phase = upperPhase(net.to(edge), time);
+        const overhang = (spec?.length ?? 4.6) * 0.5;
+        if (
+          phase.progress === null &&
+          (!phase.waiting ||
+            remaining + overhang + 3 < a.v * (phase.until - 0.2))
+        )
+          return Infinity;
+        // The queue solver already subtracts 3.1 metres.
+        return remaining - upperBarOffset(edge) - overhang - 0.85 + 3.1;
+      };
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
@@ -452,7 +491,9 @@ export class Traffic {
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
           : undefined;
-        if (
+        if (ahead?.[1] === upperRoad.node)
+          gap = Math.min(gap, upperGap(a.next, distance));
+        else if (
           ahead?.[2] === "stop" ||
           phase === "red" ||
           (phase === "amber" && distance > 4.8 + (a.v * a.v) / 8) ||
@@ -484,7 +525,8 @@ export class Traffic {
         signal = controlled(control);
       const light = signal ? signalPhase(net, i, time) : undefined;
       const refuge = refugeNodes.has(control?.[1] ?? 0);
-      if (
+      if (control?.[1] === upperRoad.node) gap = Math.min(gap, upperGap(i, d));
+      else if (
         (light === "red" && (!refuge || d > 5.4)) ||
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
         (kind === "stop" && !a.done) ||
@@ -621,7 +663,9 @@ export class Traffic {
         // Leave the entire pedestrian crossing free if there is less
         // than one vehicle plus a safe following gap on its far side.
         if (
-          (farinosWalk(control?.[1]) || refuge) &&
+          (farinosWalk(control?.[1]) ||
+            refuge ||
+            control?.[1] === upperRoad.node) &&
           d > 4 &&
           along > d - 1 &&
           along < d + 11.5 &&
@@ -651,15 +695,40 @@ export class Traffic {
           "v" in b
         )
           gap = Math.min(gap, farinosGap(net, a, b as Agent, along, across));
+        // Maintain bumper clearance even when the leader is a van
+        // or is yawed across the lane. The player pose is at the CG.
+        let allowance = 2.4;
+        if (spec && along > 0 && Math.abs(across) < 3) {
+          const leader =
+            "slot" in b && typeof b.slot === "number"
+              ? cars[trafficModel(b.slot)]
+              : "index" in b && typeof b.index === "number"
+                ? cars[b.index]
+                : undefined;
+          if (leader) {
+            const delta = b.yaw - a.yaw;
+            const rear =
+              Math.abs(Math.cos(delta)) * leader.length * 0.5 +
+              Math.abs(Math.sin(delta)) * leader.width * 0.5;
+            const offset =
+              b === player
+                ? (0.5 - leader.staticFront) * leader.base * Math.cos(delta)
+                : 0;
+            allowance = Math.max(
+              allowance,
+              0.5 * spec.length + rear - offset - 1.08,
+            );
+          }
+        }
         if (straight) {
           // Project spacing onto the road even when a car is steering
           // across the dividing stripe. The car still occupies its old lane.
           const us = streetFrame(a),
             them = streetFrame(b);
           if (them.u > us.u && Math.abs(them.q - us.q) < 2.16)
-            gap = Math.min(gap, them.u - us.u - 2.4);
+            gap = Math.min(gap, them.u - us.u - allowance);
         } else if (along > 0 && Math.abs(across) < 1.86)
-          gap = Math.min(gap, along - 2.4);
+          gap = Math.min(gap, along - allowance);
         // A vehicle can already be committed to the preceding arm while
         // its centre still belongs to the entry edge. Include its approach
         // when reserving this merge. Never make two waiting cars yield
@@ -710,9 +779,31 @@ export class Traffic {
         )
           gap = Math.min(gap, d);
       }
-      target = Math.min(target, Math.sqrt(Math.max(0, 5 * (gap - 3.1))));
+      // A lane pose is at the axle midpoint. Sample the footprint there
+      // while keeping the true static load distribution for adhesion.
+      const support =
+        spec && dt > 0
+          ? net.contactPlane(a, i, {
+              base: spec.base,
+              track: spec.track,
+              tread: spec.tread,
+              staticFront: 0.5,
+            })
+          : undefined;
+      const limit =
+        support && spec
+          ? trafficLimits(spec, support, this.wet, a.ride?.lateral ?? 0)
+          : { brake: 5, plan: 2.5, power: 1.9 };
+      const previous = support
+        ? { x: a.x, z: a.z, yaw: a.yaw, v: a.v }
+        : undefined;
+      if (Number.isFinite(gap))
+        target = Math.min(
+          target,
+          Math.sqrt(Math.max(0, 2 * limit.plan * (gap - 3.1))),
+        );
       a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
-      a.v += clamp(target - a.v, -5 * dt, 1.9 * dt);
+      a.v += clamp(target - a.v, -limit.brake * dt, limit.power * dt);
       const length =
         a.lane?.edges[a.lane.index].length ?? link?.length ?? net.len(i);
       a.t += (a.v * dt) / length;
@@ -720,28 +811,29 @@ export class Traffic {
         if (!options.length) {
           a.v = 0;
           a.t = 1;
-          continue;
+          a.braking = true;
+        } else {
+          const overrun = (a.t - 1) * length;
+          if (a.lane && ++a.lane.index === a.lane.edges.length)
+            a.lane = undefined;
+          a.passing = undefined;
+          const path = net.ramp.byEdge.get(i);
+          a.through =
+            (net.ramp.byEdge.get(a.next)?.branch === "four" ||
+              (net.way(a.next)[2] === "GC-23" && net.way(a.next)[5] === 4)) &&
+            (a.through || path?.branch === "through");
+          a.edge = a.next;
+          a.next = 0;
+          a.t = Math.min(
+            0.99,
+            overrun /
+              (a.lane?.edges[a.lane.index].length ??
+                farinosLink(net, a.edge)?.length ??
+                net.len(a.edge)),
+          );
+          a.wait = 0;
+          a.done = false;
         }
-        const overrun = (a.t - 1) * length;
-        if (a.lane && ++a.lane.index === a.lane.edges.length)
-          a.lane = undefined;
-        a.passing = undefined;
-        const path = net.ramp.byEdge.get(i);
-        a.through =
-          (net.ramp.byEdge.get(a.next)?.branch === "four" ||
-            (net.way(a.next)[2] === "GC-23" && net.way(a.next)[5] === 4)) &&
-          (a.through || path?.branch === "through");
-        a.edge = a.next;
-        a.next = 0;
-        a.t = Math.min(
-          0.99,
-          overrun /
-            (a.lane?.edges[a.lane.index].length ??
-              farinosLink(net, a.edge)?.length ??
-              net.len(a.edge)),
-        );
-        a.wait = 0;
-        a.done = false;
       }
       const next = a.through
         ? net.point(a.edge, a.t, true, true)
@@ -766,6 +858,20 @@ export class Traffic {
       a.x += (next.x - a.x) * k;
       a.z += (next.z - a.z) * k;
       a.yaw += angle(next.yaw - a.yaw) * k;
+      if (previous && support && spec && a.bus === undefined) {
+        const pose = trafficRide(
+          spec,
+          support,
+          (a.ride ??= restingRide()),
+          previous,
+          a,
+          dt,
+          a.chassis,
+        );
+        a.chassis = pose.chassis;
+        if (distance(previous, a) > 0.0001 || a.wheel === undefined)
+          a.wheel = pose.wheel;
+      }
     }
   }
 }

@@ -537,6 +537,7 @@ export async function drive(
       ? 0
       : s.density,
     s.seed,
+    s.weather === 2,
   );
   if (rain) traffic.cycles.lesson = rain;
   if (transit) traffic.service.runs = [transit.lead, transit.opposite];
@@ -861,8 +862,9 @@ export async function drive(
       : undefined,
     actors: traffic.participants.map((a) => {
       if (a.bus !== undefined) return { ...a };
-      const { x, z, yaw, edge, v, braking, indicator, wheel, chassis } = a;
-      return { x, z, yaw, edge, v, braking, indicator, wheel, chassis };
+      const { x, z, yaw, edge, v, braking, indicator, wheel, chassis, slot } =
+        a;
+      return { x, z, yaw, edge, v, braking, indicator, wheel, chassis, slot };
     }),
     controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
@@ -1673,7 +1675,7 @@ export async function drive(
       const hit = vehicleContact(
         c,
         a,
-        a.bus !== undefined ? busBody : cars[trafficModel(j)],
+        a.bus !== undefined ? busBody : cars[trafficModel(a.slot ?? j)],
       );
       if (!hit || !overlapsLevel(net, c, edge, a, a.edge ?? 0)) continue;
       contact = true;

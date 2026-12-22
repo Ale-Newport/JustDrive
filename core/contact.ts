@@ -1,5 +1,5 @@
 import { clamp, type Network, type Pose } from "./network.ts";
-import { cars, type Vehicle } from "./vehicle.ts";
+import { cars, type Vehicle, yawInertiaPerMass } from "./vehicle.ts";
 
 export type Extent = { length: number; width: number };
 export type Contact = { nx: number; nz: number; depth: number; lever: number };
@@ -154,16 +154,29 @@ export function resolveContact(
   car.z += nz * correction;
   if (relative >= 0) return 0;
   const spec = cars[car.index],
-    inertia = (spec.width ** 2 + spec.length ** 2) / 12;
-  const impulse =
-    (-relative * (Math.abs(relative) > 2 ? 1.06 : 1)) /
-    (1 + (lever * lever) / inertia);
+    inertia = yawInertiaPerMass(spec);
+  const target = -relative * (relative < -2 ? 1.06 : 1);
+  const free = target / (1 + (lever * lever) / inertia);
+  const spin = clamp(car.spin + (lever * free) / inertia, -2.6, 2.6);
+  // If the yaw limiter saturates, its missing angular contribution
+  // would leave the contact closing and cause a second impact.
+  const impulse = target - (spin - car.spin) * lever;
   car.v += forward * impulse;
   car.side += right * impulse;
-  car.spin = clamp(car.spin + (lever * impulse) / inertia, -2.6, 2.6);
-  // Avoid releasing the pre-impact energy of spinning wheels as a second launch.
+  car.spin = spin;
+  // Cap the energy released by a spinning wheel after a hard impact.
+  // An oblique hit changes the rolling speed differently on each corner.
+  // Never accelerate a locked wheel or reverse it with the body impulse.
   if (-relative > 1) {
-    for (const t of car.tyres) t.omega = car.v / spec.wheel;
+    for (const [j, t] of car.tyres.entries()) {
+      const dx = ((j < 2 ? 1 : 0) - spec.staticFront) * spec.base,
+        dy = (j % 2 ? 0.5 : -0.5) * spec.track;
+      const speed =
+        (car.v - car.spin * dy) * Math.cos(t.steer) +
+        (car.side + car.spin * dx) * Math.sin(t.steer);
+      const rolling = speed / spec.wheel;
+      t.omega = clamp(t.omega, Math.min(0, rolling), Math.max(0, rolling));
+    }
   }
   return -relative;
 }

@@ -61,7 +61,7 @@ export function scanBumper(
   actors.forEach((p, j) =>
     sense(
       p,
-      p.bus !== undefined ? busBody : cars[trafficModel(j)],
+      p.bus !== undefined ? busBody : cars[trafficModel(p.slot ?? j)],
       p.edge ?? 0,
     ),
   );

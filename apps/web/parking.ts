@@ -56,7 +56,7 @@ export function parkingPlan(
   ctx: CanvasRenderingContext2D,
   bay: Bay,
   c: Vehicle,
-  actors: Pose[],
+  actors: (Pose & { slot?: number })[],
   a: ParkingAttempt,
 ) {
   const scale = 19.5,
@@ -98,7 +98,7 @@ function drawPlan(
   c: Vehicle,
   center: Pose,
   parked: Bay["parked"],
-  actors: Pose[],
+  actors: (Pose & { slot?: number })[],
   a: Pick<ParkingAttempt, "inside" | "done" | "touching">,
 ) {
   const green = "#60ebba",
@@ -132,7 +132,7 @@ function drawPlan(
     ctx.restore();
   };
   parked.forEach((p) => paint(p, p.index, "#a9b5c3"));
-  actors.forEach((p, i) => paint(p, trafficModel(i), "#fc9572"));
+  actors.forEach((p, i) => paint(p, trafficModel(p.slot ?? i), "#fc9572"));
   const body = bodyCenter(c, cars[c.index]),
     spec = cars[c.index];
   if (c.gear === -1 && !a.done) {
