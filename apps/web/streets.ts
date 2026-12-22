@@ -111,6 +111,9 @@ export function leafTexture() {
     }
   };
   for (let i = 0; i < 11; i++) twig(256, 256, 2.4 * i, 48 + r() * 25, 3);
+  // Shorter interior shoots break up the empty annulus left by the
+  // long outer branches. Keep the existing silhouette and seed sequence.
+  for (let i = 0; i < 5; i++) twig(256, 256, 0.87 + 2.4 * i, 15 + r() * 19, 2);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
@@ -633,7 +636,7 @@ export function streets(
       const tint = new T.Color()
         .setHSL(
           (hoya ? 0.214 : 0.19) + rand() * 0.08,
-          0.25 + rand() * 0.17,
+          0.19 + rand() * 0.16,
           0.46 + rand() * 0.19,
           T.SRGBColorSpace,
         )
@@ -697,7 +700,17 @@ export function streets(
         m.position.set(...top);
         m.rotation.set((rand() - 0.5) * 1.62, a + 0.4, rand() * 3, "YXZ");
         if (shaped) {
-          m.rotation.y += 0.51 * (shoots() - 0.5);
+          // Turn each cluster towards the outside of its branch. Cross
+          // three axes through the centre to avoid an edge-on gap
+          // from the street or from above, even in a still breeze.
+          const jitter = 0.51 * (shoots() - 0.5);
+          if (j < 3) {
+            m.rotation.y = angle + (j * Math.PI) / 3 + jitter;
+            m.rotation.x = j === 2 ? -1.17 : -0.14 + 0.24 * j;
+          } else {
+            m.rotation.y = Math.PI * 0.5 - a + jitter;
+            m.rotation.x -= 0.21;
+          }
           m.position.y += (shoots() - 0.5) * 0.48;
         }
         const size = full ? 1.28 + rand() * 0.58 : 1.88;
@@ -715,7 +728,7 @@ export function streets(
             0.16;
           const clearance = extent! > 3.5 ? 4.6 : 2.94;
           const slack = m.position.y - y - clearance;
-          if (slack > 0 && slack < down) {
+          if (slack < down) {
             const k = Math.max(0.65, slack / down);
             m.scale.multiplyScalar(k);
             m.position.y += Math.max(0, down * k - slack);

@@ -15,7 +15,16 @@ import {
   signalMount,
 } from "../../core/farinos.ts";
 import { buildFarinos, farinosLights, farinosMaterial } from "./farinos.ts";
-import { eastLip, northCentre, homeLength } from "../../core/home.ts";
+import {
+  eastLip,
+  northCentre,
+  homeLength,
+  westLip,
+  southCentre,
+  parkEnd,
+  approachEnd,
+} from "../../core/home.ts";
+import { buildPlot, plotShader } from "./hoya-plot.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
@@ -373,9 +382,10 @@ export class Batch {
        }
        if(street.y> -115. && street.y<213.1 && abs(street.x)<5.72){
          float q=abs(street.x);
-         float localGC=street.x>0.?min(street.y,${homeLength.toFixed(3)}-street.y):0.;
-         float lipGC=mix(5.33,${eastLip(60).toFixed(3)},smoothstep(0.,9.,localGC));
-         float pathGC=mix(1.56,${northCentre.toFixed(3)},smoothstep(0.,18.,localGC));
+         bool housing=street.x>0.;
+         float localGC=min(street.y,(housing?${homeLength.toFixed(3)}:${parkEnd.toFixed(3)})-street.y);
+         float lipGC=mix(5.33,housing?${eastLip(60).toFixed(3)}:${westLip(60).toFixed(3)},smoothstep(0.,9.,localGC));
+         float pathGC=mix(1.56,housing?${northCentre.toFixed(3)}:${southCentre.toFixed(3)},smoothstep(0.,18.,housing?localGC:min(street.y,${approachEnd.toFixed(3)}-street.y)));
          float wheel=abs(abs(q-pathGC)-.78+(gcNoise(street.yx*.13)-.5)*.11);
          float scuff=1.-smoothstep(.085,.42,wheel);
          float shoulder=smoothstep(pathGC+1.32,pathGC+1.95,q);
@@ -411,6 +421,7 @@ export class Batch {
      ${avenueShader}
      ${feriaShader}
      ${southShader}
+     ${plotShader}
      ${farinosMaterial}
      ${padMaterial}
      ${alferezShader}
@@ -509,7 +520,9 @@ export class Batch {
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
        if(onHoya){
-         float margin=abs(street.x)-(street.x>0.&&street.y>0.&&street.y<213.? ${eastLip(60).toFixed(3)} :5.33);
+         bool housing=street.x>0.;
+         float sideEnd=housing?${homeLength.toFixed(3)}:${parkEnd.toFixed(3)};
+         float margin=abs(street.x)-mix(5.33,housing?${eastLip(60).toFixed(3)}:${westLip(60).toFixed(3)},smoothstep(0.,9.,min(street.y,sideEnd-street.y)));
          float stain=gcNoise(street*vec2(1.72,.35))*.56+.44*gcNoise(street*2.35);
          float dark=1.-smoothstep(.3,1.18,margin)+smoothstep(3.9,5.,margin);
          diffuseColor.rgb*=1.08-.18*stain-dark*.26;
@@ -1475,6 +1488,8 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    if (this.bay && inside(45824, 11468))
+      buildPlot(props, net, this.quality > 0);
     if (inside(southSite.x, southSite.z)) {
       const school = new Batch();
       buildSouth(school, net, this.quality > 0);
@@ -1579,6 +1594,12 @@ export class World {
       const f = (d: number, q: number, h = 0): V => {
         if (byPark && q < -3.5)
           q -= (eastLip(d) - 5.33) * Math.min(1, (-q - 3.5) / 1.34);
+        // Preserve the inner edge of the lane and the line of the park
+        // fence. Only the shoulder, gutter and near paving follow the lip.
+        if (byPark && q > 3.12)
+          q +=
+            (westLip(d) - 5.33) *
+            clamp(Math.min((q - 3.12) / 1.7, (10.18 - q) / 3.9), 0, 1);
         return groundPoint(
           d + q * (d === 0 ? atStart : d === l ? atEnd : 0),
           q,

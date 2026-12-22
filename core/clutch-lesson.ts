@@ -1,3 +1,4 @@
+import { homeSite, southCentre } from "./home.ts";
 import { angle, clamp, type Network } from "./network.ts";
 import { at, central, frame } from "./light-frame.ts";
 import { digitalClutch } from "./clutch.ts";
@@ -49,8 +50,8 @@ export class ClutchLesson {
     const a = this.attempt;
     if (a.done || a.error) return;
     const s = cars[c.index],
-      p = frame(bodyCenter(c, s)),
-      delta = angle(c.yaw - central.yaw);
+      p = frame(bodyCenter(c, s), homeSite),
+      delta = angle(c.yaw - homeSite.yaw);
     const half =
       0.5 *
       (s.width * Math.abs(Math.cos(delta)) +
@@ -77,7 +78,7 @@ export class ClutchLesson {
       a.error = "Usa solo primera y punto muerto";
     else if (d < -0.4) a.error = "El coche retrocedió";
     else if (d > 11) a.error = "Superaste los 11 m";
-    else if (Math.abs(p.q - 1.56) + half > 1.63)
+    else if (Math.abs(p.q - southCentre) + half > 1.63)
       a.error = "La carrocería salió del carril";
     else if (this.held > 0.6) {
       if (!this.pressed || a.slipTime < 0.1 || a.engaged < 3 || d < 6)

@@ -26,7 +26,7 @@ import {
 import { matias, curb as eastCurb, westCurb, kerbHeight } from "./matias.ts";
 import { albahaca, curb, laneCentre } from "./saramago.ts";
 import stopPlan from "./transit.json";
-import { eastBand, eastLip, rowCentre } from "./home.ts";
+import { eastBand, eastLip, rowCentre, parkRow, westLip } from "./home.ts";
 import { north, south } from "./surface.ts";
 import crossing from "./hoya-crossing.json";
 import { bodyCenter, resolveContact, type Contact } from "./contact.ts";
@@ -105,6 +105,21 @@ export function hoyaBay(net: Network): Bay | undefined {
     const model = [2, 4, 5, 8, 1, 7, 10][Math.floor(random() * 7)];
     if (Math.abs(station - d) > 12) put(station - d, model);
   }
+  // Synthetic occupation on the park side. Keep a clear approach to
+  // both crossings, out of the junctions and inside the measured band.
+  // Independent of the eastern teaching gap and its existing sequence.
+  const west = rng(32196776);
+  const sizes = [0, 1, 2, 3, 4, 5, 8];
+  for (let u = 24; u < 188; u += 6.55) {
+    if (west() < 0.32) continue;
+    const index = sizes[Math.floor(west() * sizes.length)];
+    const p = offset(
+      origin,
+      u + west() * 0.54,
+      parkRow + (west() - 0.5) * 0.11,
+    );
+    parked.push({ ...p, index });
+  }
   return {
     edge,
     t: 1 - (station - 6.3) / len,
@@ -128,16 +143,42 @@ export function wheelExtent(spec: (typeof cars)[number], heading: number) {
   );
 }
 
+// Offset of the pressure resultant from the hub along the kerb. At the
+// height of the lip the wheel section is a rectangle. Cut the two edges
+// meeting at the outer corner by the penetration depth and use the midpoint
+// of their intersections with the wall. A parallel side contacts at its
+// centre. Clipping each half prevents the reaction changing sides on a
+// deep overlap. The signed moment arm is independent of kerb orientation.
+export function wheelLever(
+  spec: (typeof cars)[number],
+  heading: number,
+  depth: number,
+) {
+  const x = Math.cos(heading),
+    y = Math.sin(heading);
+  const reach = (half: number, projection: number) => {
+    if (Math.abs(projection) < 1e-8) return 0;
+    return (
+      Math.sign(projection) *
+      Math.max(0, half - (0.5 * depth) / Math.abs(projection))
+    );
+  };
+  return (
+    y * reach(spec.width * 0.067, x) -
+    x * reach(Math.sqrt(0.144 * (2 * spec.wheel - 0.144)), y)
+  );
+}
+
 // The wheel envelope, unlike a body rectangle, allows overhang at the curb.
 // The curb is only present on the modelled straight section, clear of driveways.
 export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
   return straightCurb(
     c,
     bay.origin,
-    (u, side) => (side < 0 ? eastLip(u) : bay.halfWidth),
+    (u, side) => (side < 0 ? eastLip(u) : westLip(u)),
     0,
     crossing.fromU - 1,
-    0,
+    "profile",
     Infinity,
   );
 }
@@ -171,7 +212,7 @@ function straightCurb(
   halfWidth: number | ((station: number, side: number) => number),
   from: number,
   to: number,
-  tangent = 0,
+  direction: number | "profile" = 0,
   maxDepth = typeof halfWidth === "number" ? Infinity : 0.34,
 ): Contact | undefined {
   const origin = local(c, base),
@@ -189,6 +230,7 @@ function straightCurb(
     cos = Math.cos(yaw),
     sin = Math.sin(yaw);
   let depth = 0,
+    angleAtContact = 0,
     lever = 0;
   for (let i = 0; i < 4; i++) {
     const u = ((i < 2 ? 1 : 0) - spec.staticFront) * spec.base,
@@ -196,25 +238,34 @@ function straightCurb(
     const arm = u * cos - v * sin,
       d = origin.along + arm;
     if (d < from || d > to) continue;
-    const heading = yaw + c.tyres[i].steer - tangent;
-    const span = wheelExtent(spec, heading);
     const width =
       typeof halfWidth === "number" ? halfWidth : halfWidth(d, side);
-    const pen =
-      (side * (origin.right + u * sin + v * cos) - width) * Math.cos(tangent) +
-      span;
+    const offset = side * (origin.right + u * sin + v * cos) - width;
+    if (offset < -0.5 || !Number.isFinite(width)) continue;
+    let tangent = direction === "profile" ? 0 : direction;
+    if (direction === "profile" && typeof halfWidth === "function") {
+      const rate =
+        (side * (halfWidth(d + 0.04, side) - halfWidth(d - 0.04, side))) / 0.08;
+      // A dropped kerb has no vertical wall. Never fit a tangent across its gap.
+      if (Number.isFinite(rate)) tangent = Math.atan(rate);
+    }
+    const heading = yaw + c.tyres[i].steer - tangent;
+    const span = wheelExtent(spec, heading);
+    const pen = offset * Math.cos(tangent) + span;
     if (pen > maxDepth) continue;
     if (pen > depth) {
       depth = pen;
+      angleAtContact = tangent;
       lever =
-        -side *
-        (arm * Math.cos(tangent) + (u * sin + v * cos) * Math.sin(tangent));
+        wheelLever(spec, heading, pen) -
+        side *
+          (arm * Math.cos(tangent) + (u * sin + v * cos) * Math.sin(tangent));
     }
   }
   if (depth > 0)
     return {
-      nx: side * Math.sin(base.yaw + tangent),
-      nz: -side * Math.cos(base.yaw + tangent),
+      nx: side * Math.sin(base.yaw + angleAtContact),
+      nz: -side * Math.cos(base.yaw + angleAtContact),
       depth,
       lever,
     };
@@ -407,6 +458,7 @@ export function fondosCurb(c: Vehicle, training = false) {
         : side * (centre(u) + (side > 0 ? bays.hi : bays.lo)),
     5,
     269,
+    "profile",
   );
 }
 // Simulated occupancy. Reserve the mapped gates and leave a buffer by each
@@ -600,17 +652,18 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
         }
       }
     if (shortest >= 0.5) continue;
-    const span = wheelExtent(
-      spec,
-      angle + c.tyres[i].steer - Math.atan2(-nx, nz),
-    );
+    const heading = angle + c.tyres[i].steer - Math.atan2(-nx, nz);
+    const span = wheelExtent(spec, heading);
     const depth = span - shortest;
     if (depth > (hit?.depth ?? 0))
       hit = {
         nx: nx * Math.cos(s.yaw) - nz * Math.sin(s.yaw),
         nz: nx * Math.sin(s.yaw) + nz * Math.cos(s.yaw),
         depth,
-        lever: (x - p.along) * nz - (z - p.right) * nx,
+        lever:
+          (x - p.along) * nz -
+          (z - p.right) * nx +
+          wheelLever(spec, heading, depth),
       };
   }
   return hit;
@@ -651,7 +704,15 @@ function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
       const heading = w.yaw + c.tyres[i].steer - Math.atan2(tz, tx);
       const depth = wheelExtent(spec, heading) - nx * dx - nz * dz;
       if (depth > (deepest?.depth ?? 0) && depth < 0.42)
-        deepest = { nx, nz, depth, lever: (w.x - c.x) * nz - (w.z - c.z) * nx };
+        deepest = {
+          nx,
+          nz,
+          depth,
+          lever:
+            (w.x - c.x) * nz -
+            (w.z - c.z) * nx +
+            wheelLever(spec, heading, depth),
+        };
     }
   }
   return deepest;

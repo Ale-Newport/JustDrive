@@ -51,6 +51,23 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Banda del parque, contacto lateral y flota
+
+Con el entorno geográfico activo, guarda en `.cache` los JPEG de [north.json](../geo/north.json) de Hoya central y sur de 2021 y máxima actualidad, `hoya-parque18.jpg` de 2018 y los tres `hoya-borde` de 2009, 2012 y 2015. Cada lector exige el SHA-256 del manifiesto. Para regenerar los perfiles y comprobar sus consumidores, ejecuta desde la raíz
+
+```sh
+.venv/bin/python geo/park_west.py
+.venv/bin/python geo/hoya_plot.py
+node --import tsx --test tests/park-west.test.ts tests/fleet.test.ts
+node --import tsx tools/parking-profile.mjs
+```
+
+En el marco de [Hoya](../core/home.ts), la coordenada longitudinal crece hacia el sur y la transversal hacia el parque. El solar se mide hacia el este, con signo opuesto. La trayectoria sur pasa al centro entre la marca del parque y el eje pintado en 18 m. Regresa a la tangente de acceso 10 m antes de la línea de detención. La transición de 9 m del borde se completa antes del rebaje. El [grafo](../core/network.ts) orienta el vehículo según la tangente a la trayectoria desplazada. Las prácticas y el tráfico utilizan esa misma referencia. Las marcas renderizadas intervienen en el área de pintura bajo cada rueda.
+
+El [contacto de la rueda](../core/parking.ts) proyecta una sección rectangular a la altura simulada del bordillo h = 0,144 m. Sus semiejes son el 6,7 % del ancho del vehículo y la semicuerda √(h·(2R−h)), con radio de rueda R. El giro desplaza el punto de aplicación del impulso. Se utiliza el punto medio de los cortes de la pared con los dos lados de la esquina que penetra, limitando el desplazamiento hasta el centro de cada lado. Una cara paralela recibe el impulso en su centro. En los tramos con ancho variable se aproxima la tangente en 8 cm, sin cruzar las discontinuidades de las entradas. El modelo sigue siendo rígido y carece de deformación lateral y de subida real al bordillo.
+
+[ParkedFleet](../apps/web/fleet.ts) conserva una plantilla por modelo y escena. Las piezas fijas de los coches apagados comparten malla con color, metalicidad y rugosidad por vértice. Cada copia conserva su pintura, matrícula y posiciones de los cuatro apoyos. Los coches que circulan tienen materiales de luces independientes. La medición de geometría en Node y los tiempos de Electron se describen en las [pruebas](pruebas.md#hoya-y-fondos-con-dos-hileras).
+
 ## Luz ambiental en Siete Palmas y Hoya
 
 El [generador de luz ambiental](../tools/skylight.mjs) usa los nueve sectores de map-261220 entre 44_10 y 46_12, las partes de edificios, el arbolado y las alturas de terreno de lp-1. Tras preparar esos paquetes y las ortofotos, ejecuta `.venv/bin/python geo/canopy.py` y luego `node --import tsx tools/skylight.mjs`. Las [medidas de las copas](palmas.md#arbolado-de-hoya-y-fondos-del-segura) alimentan tanto la malla de luz como la geometría de las ramas. Se rasterizan 1.802 contornos en una cuadrícula con 72 m de margen por lado. Para cada techo se toma la mayor cota del perímetro y la altura del renderizador, que admite plantas catastrales y estimaciones. Se excluyen los contornos deportivos para evitar cubrir el campo abierto del estadio.

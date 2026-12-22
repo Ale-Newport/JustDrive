@@ -6,6 +6,10 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 
 **Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla, la línea 35 en Hoya del Enamorado, la cabina con cámara de marcha atrás, el paso del Arena, Fondos del Segura, los semáforos de Hoya, Pintor Felo Monzón y Escaleritas, el ABS por rueda, la transferencia lateral de carga, la línea 26, la suspensión con masas separadas, la glorieta de La Feria, el cabeceo al frenar, el cruce de Alférez Provisional, la conducción nocturna, los dos centros comerciales de Siete Palmas, la rotonda Doctor Manuel Paradas Fariñós, las rachas de viento, el paso del día a la noche y la estación de Hoya de la Gallina. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
+En la web puedes recorrer [Hoya del Enamorado junto al parque Juan Pablo II](docs/palmas.md#aparcamiento-del-lado-del-parque). El lado del parque se ha reconstruido con seis ortofotos. Prueba las dos paradas en cabina o cambia a la cámara exterior para ver cómo se encienden los tres pilotos de freno con lluvia.
+
+![Frenada al anochecer junto al parque Juan Pablo II](docs/media/hoya-freno.jpg)
+
 ![Mapa interactivo con la salida en Hoya del Enamorado](docs/media/ortofoto.jpg)
 
 ## Primera práctica

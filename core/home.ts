@@ -1,6 +1,7 @@
 import crossing from "./hoya-crossing.json";
 import type { Patch } from "./surface.ts";
 import edge from "./park-edge.json";
+import west from "./park-west.json";
 import { central, signalLines } from "./lights.ts";
 import { at, frame } from "./light-frame.ts";
 import { coverage, pavingArea } from "./paint-area.ts";
@@ -15,17 +16,32 @@ export const homeSite = {
   ...north,
   yaw: Math.atan2(south.z - north.z, south.x - north.x),
 };
+export const parkLine = west.shift;
+export const parkRow = (west.curb + west.shift) / 2;
+export const southCentre = (west.shift - 0.4) / 2;
+// Leave the entire lowered pavement and its flares in the separately
+// reconstructed crossing frame.
+export const parkEnd = crossing.fromU - 1.6;
+// Finish the return to the approach tangent before the driver brakes
+// to walking pace at the stop line.
+export const approachEnd = crossing.bars[0][0] - 10;
 export const eastBand = edge.curb - edge.paint;
 export const rowCentre = (edge.curb + edge.paint) * 0.5;
 export const homeLength = Math.hypot(north.x - south.x, north.z - south.z);
 // Retain the graph anchors. Blend the northbound path and pavement back
-// to the adjoining intersections. The park side is hidden under trees.
+// to the adjoining intersections. The two sides have different tapers.
 function ramp(x: number) {
   const t = Math.max(0, Math.min(1, x));
   return t * t * (3 - 2 * t);
 }
 export function eastLip(u: number) {
   return 5.33 + (edge.curb - 5.33) * ramp(Math.min(u, homeLength - u) / 9);
+}
+export function westLip(u: number) {
+  return 5.33 + (west.curb - 5.33) * ramp(Math.min(u, parkEnd - u) / 9);
+}
+export function southLane(u: number) {
+  return 1.56 + (southCentre - 1.56) * ramp(Math.min(u, approachEnd - u) / 18);
 }
 // The front gutter and dropped kerbs on the two sides of the park
 // crossing. These elevations match sidewalk(), not a terrain survey.
@@ -49,7 +65,7 @@ export function droppedLip(
   )
     return;
   const side = Math.sign(q);
-  const lip = (x: number) => (side < 0 ? eastLip(x) : 5.33);
+  const lip = (x: number) => (side < 0 ? eastLip(x) : westLip(x));
   const rise = (x: number, y: number) => {
     const d = y * side - lip(x);
     const blend = ramp((d + 0.23) / 0.33);
@@ -92,6 +108,9 @@ export const homeLines: Mark[] = survey.marks.map(([u, end, q]) => ({
   b: [end, q],
   width: 0.117,
 }));
+for (const { start, end } of west.marks) {
+  homeLines.push({ a: [start, parkLine], b: [end, parkLine], width: 0.117 });
+}
 const [start, , offset] = axis.south;
 const join = frame(at(start, offset), homeSite);
 // Close both joints in the same frame used by the tyre contacts. The

@@ -27,6 +27,7 @@ try {
   );
   await page.goto(url);
   const low = process.argv.includes("--low");
+  const frontage = process.argv.includes("--frontage");
   const south = process.argv.includes("--hoya-sur");
   const bends = process.argv.includes("--bends");
   const ramal = process.argv.includes("--ramal");
@@ -93,6 +94,7 @@ try {
       low,
       wind,
       high:
+        frontage ||
         south ||
         bends ||
         ramal ||
@@ -506,7 +508,24 @@ try {
                             ];
   // Keep the photometric comparison in the same Hoya frame, even when
   // a local itinerary such as --mall supplies all the other viewpoints.
-  const route = fondos ? standard : (special ?? standard);
+  const route = frontage
+    ? [
+        [20021, 0.112, 0, 0.03],
+        [20021, 0.124, 0, 0, 0, "cabin"],
+        [20021, 0.27, 0.11, 0.08],
+        [20021, 0.359, 0, 0, 0, "exterior"],
+        [20021, 0.552, 0, 0.065],
+        [20021, 0.58, 0, 0, 0, "cabin"],
+        [20021, 0.692, -1.27, 0.09],
+        [20021, 0.743, -1.56, 0.055],
+        [20021, 0.766, 0, 0, 47],
+        [-20021, 0.493, 0.086, 0.036],
+        [-20021, 0.623, 0, 0, 0, "cabin"],
+        [20021, 0.9, 0, 0.018],
+      ]
+    : fondos
+      ? standard
+      : (special ?? standard);
   const needsReference =
     night &&
     !dusk &&
@@ -858,6 +877,17 @@ try {
           view.sky.position.copy(view.cam.position);
           view.renderer.render(view.scene, view.cam);
         }
+        if (inspection === 47) {
+          const { at } = await import("/core/light-frame.ts");
+          const { homeSite } = await import("/core/home.ts");
+          const focus = at(164, -30, homeSite);
+          const x = focus.x - c.x,
+            z = focus.z - c.z;
+          view.cam.position.set(x - 35, 40, z - 13);
+          view.cam.lookAt(x, 0, z);
+          view.sky.position.copy(view.cam.position);
+          view.renderer.render(view.scene, view.cam);
+        }
         const landmarks = view.world.root.children.filter(
           (o) =>
             o.name ===
@@ -871,6 +901,14 @@ try {
           (p) => Math.hypot(p.x - c.x, p.z - c.z) < 120,
         );
         return {
+          mounted: [...view.parked.values()].filter(
+            (g) =>
+              g.visible &&
+              g.children.filter((m) => m.material?.name === "parked").length ===
+                1 &&
+              g.children.some((m) => m.material?.name === "registration") &&
+              g.children.filter((m) => m.name.startsWith("tyre")).length === 4,
+          ).length,
           walking: view.world.avenueWalkers.length,
           poles: [...view.world.lamps.values()].flat().length,
           bloom: !!view.lighting?.bloom,
@@ -986,6 +1024,68 @@ try {
       if (Math.abs(edge) === 20021) assert.ok(data.poles >= 3);
       assert.equal(data.blocked, false);
       if (needsReference && edge === -20021 && t === 0.86) continue;
+    }
+    if (frontage) {
+      if (beam === "exterior") {
+        // Compare the same camera, cycle time, aperture and tailgate with
+        // and without braking. Count increases in red in each lamp region.
+        await setup.evaluate(
+          async ({ view, net, vehicle }, { edge, t }) => {
+            view.braking = true;
+            view.render(vehicle(0, net.point(edge, t, true)), [], 1.6, true);
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            view.braking = false;
+          },
+          { edge, t },
+        );
+        const brighter = await page.screenshot({
+          path:
+            ".cache/stop-" +
+            hour +
+            (rain ? "-wet" : "") +
+            (low ? "-low" : "") +
+            ".png",
+        });
+        const pixels = await page.evaluate(
+          async (images) => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 1280;
+            canvas.height = 720;
+            const ctx = canvas.getContext("2d");
+            const [a, b] = await Promise.all(
+              images.map(async (src) => {
+                const image = new Image();
+                image.src = src;
+                await image.decode();
+                ctx.drawImage(image, 0, 0);
+                return ctx.getImageData(0, 0, 1280, 720).data;
+              }),
+            );
+            return [
+              [531, 582, 473, 530],
+              [677, 738, 473, 530],
+              [593, 692, 371, 431],
+            ].map(([x, X, y, Y]) => {
+              let count = 0;
+              for (let v = y; v < Y; v++)
+                for (let u = x; u < X; u++) {
+                  const i = (1280 * v + u) * 4;
+                  if (b[i] - a[i] > 12 && b[i] > b[i + 1] * 1.3) count++;
+                }
+              return count;
+            });
+          },
+          [png, brighter].map(
+            (image) => "data:image/png;base64," + image.toString("base64"),
+          ),
+        );
+        console.log("Freno, incremento rojo", pixels);
+        assert.ok(pixels.every((x) => x > 6));
+      }
+      assert.equal(data.blocked, false);
+      assert.equal(data.blockedParking, 0);
+      assert.ok(data.mounted >= data.activeParking && data.activeParking > 10);
+      if (!low) assert.ok(data.skylight);
     }
     if (patios) {
       assert.equal(data.blocked, false);

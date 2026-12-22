@@ -99,11 +99,38 @@ En el recinto lateral se recuperaron once separadores de plazas y seis centros d
 El ejercicio de estacionamiento usa el eje de 213,01 m de la vía 32196776 entre los puntos locales (45831,3 m, 11304,9 m) y (45790,7 m, 11514 m). El origen local resta 410.000 m al este y resta el norte a 3.120.000 m en EPSG 4083. La búsqueda exige la vía y los dos extremos con 30 cm de tolerancia. Esta tolerancia evita trasladar automáticamente la práctica a una vía distinta cuando cambia el mapa.
 
 * OSM recoge dos carriles. En el lado de las viviendas, la mediana de 79 marcas longitudinales está a 3,50 m del eje. El [análisis del borde oriental](../geo/park_edge.py) compara el brillo a ambos lados de la transición de asfalto a acera en diez ventanas de 20 m de la ortofoto PNOA de 2021. Ocho [perfiles](../core/park-edge.json) dan entre 5,60 y 5,75 m, con mediana 5,675 m. En máxima actualidad ninguna ventana supera ambos filtros de contraste. El bordillo de la escena toma la mediana histórica y vuelve al ancho contiguo en los últimos 9 m de cada extremo.
-* De estas dos medianas resulta una franja de 2,175 m. El centro de la hilera se desplaza unos 36 cm hacia las viviendas. El carril hacia el norte se centra a 1,95 m del eje, entre la banda y la marca central estimada a 0,40 m, con transición de 18 m. Se conserva el modelo anterior en el lado del parque, parcialmente oculto por árboles. El hueco libre de 8 m a 47,2 m del extremo norte y los coches son simulados. Tanto la regulación actual como el ancho real requieren inspección. La interpolación de brillo en pasos de 5 cm no implica precisión centimétrica.
+* De estas dos medianas resulta una franja de 2,175 m. El centro de la hilera se desplaza unos 36 cm hacia las viviendas. El carril hacia el norte se centra a 1,95 m del eje, entre la banda y la marca central estimada a 0,40 m, con transición de 18 m. El hueco libre de 8 m a 47,2 m del extremo norte y los coches son simulados. Tanto la regulación actual como el ancho real requieren inspección. La interpolación de brillo en pasos de 5 cm no implica precisión centimétrica.
 * Los rebajes orientales toman como referencia los ejes de servicio [1234386218](https://www.openstreetmap.org/way/1234386218) y [756936039](https://www.openstreetmap.org/way/756936039). La rampa y la anchura de las entradas son estimaciones. El bordillo físico solo se ensaya en el tramo recto de la práctica. La continuidad de los accesos y su uso actual quedan pendientes de inspección.
 * Los bloques de cuatro plantas [935899148](https://www.openstreetmap.org/way/935899148), [935899164](https://www.openstreetmap.org/way/935899164) y [935899162](https://www.openstreetmap.org/way/935899162) se identifican por sus 36 vértices y la altura del registro. La cubierta combina [las nueve partes de Catastro y los remates contrastados en dos vuelos](#viviendas-frente-al-parque-juan-pablo-ii). Las persianas, portales y balcones son procedurales. Los alcorques se sitúan en los troncos cartografiados. La especie y las dimensiones de las copas se aproximan.
 
 ![Estacionamiento completado en el modelo de Hoya del Enamorado](media/hoya-estacionado.jpg)
+
+### Aparcamiento del lado del parque
+
+Los árboles ocultan parte del bordillo oeste. El [análisis de seis ortofotos](../geo/park_west.py) busca la marca longitudinal y el borde claro de la cuneta con respecto al eje pintado de **cada vuelo**. Así se reduce el efecto de los desplazamientos entre imágenes. Para las marcas se mide el contraste respecto a ambos lados a 45 cm de distancia. Para la cuneta se cuentan las muestras donde aumenta el brillo al ir hacia el parque. Los perfiles contiguos están correlacionados.
+
+| Capa del IGN | Marca desde el eje pintado | Cuneta desde el eje pintado | Muestras de contraste en la cuneta |
+|---|---:|---:|---:|
+| 2009 | 3,15 m | 5,40 m | 96 |
+| 2012 | 3,20 m | 5,40 m | 77 |
+| 2015 | 3,20 m | 5,35 m | 101 |
+| 2018 | 3,15 m | 5,20 m | 53 |
+| 2021 | 3,15 m | descartada (5,80 m) | 16 |
+| Máxima actualidad | 3,15 m | 5,30 m | 69 |
+
+Las medianas de las marcas y de las cunetas con al menos 50 muestras son 3,15 y 5,35 m. El centro pintado de la escena queda unos 40 cm al este del eje OSM. Esto sitúa la línea a 2,75 m y el bordillo a 4,95 m al oeste del eje OSM, con una banda de 2,20 m. Los extremos enlazan gradualmente con las intersecciones. La calzada, la acera, la franja de desgaste y la respuesta al contacto usan el mismo borde. La cuneta es una referencia indirecta del pie del bordillo.
+
+De [27 trazos candidatos](../core/park-west.json), 17 aparecen en dos o más capas. Se agrupan detecciones en 68 cm y se exige otro trazo a una distancia de 1,74 a 2,40 m. Los casos con una sola detección también necesitan ese ritmo dentro del mismo vuelo. Se mantienen los huecos sin evidencia y se estima un ancho de 11,7 cm. El tráfico en sentido sur pasa a 1,175 m del eje OSM en la parte central. Los 18 coches del parque y los 16 del lado de las viviendas son ocupación simulada. Las posiciones y la regulación del estacionamiento siguen pendientes de inspección.
+
+![Hoya del Enamorado en sentido sur, con el parque a la derecha](media/hoya-dos-filas.jpg)
+
+### Solar de Los Tarahales
+
+Entre los bloques del parque y la hilera de Los Tarahales, el [análisis del solar](../geo/hoya_plot.py) contrasta dos bandas claras de las imágenes de 2021 y de máxima actualidad. Entre 10 y 55,9 m al este del eje OSM se ajusta cada recta con Theil–Sen y mínimos cuadrados tras descartar residuos de 27 cm o más. Se retienen 40 y 39 perfiles al norte, 43 y 44 al sur. Los ajustes difieren como máximo en 4,2 y 7,5 cm respectivamente. Es una medida de concordancia entre imágenes. La resolución de origen, los errores comunes y las sombras limitan la precisión en el terreno.
+
+La traza clara del suelo se sigue por continuidad en 41 secciones separadas un metro. Las diferencias tienen mediana de 40 cm y alcanzan 5,20 m al separarse las trazas. El [modelo](../core/hoya-plot.json) usa 29 coincidencias a un metro o menos y seis secciones intermedias interpoladas. Es un detalle visual sin conexión al grafo de circulación. Las alturas de los muretes, materiales, piedras y vegetación son interpretaciones. Falta contrastar los desniveles y detallar la parte alta del solar.
+
+![Vista lateral desde Hoya hacia el solar y las viviendas de Los Tarahales](media/hoya-solar.jpg)
 
 ## Viviendas frente al parque Juan Pablo II
 

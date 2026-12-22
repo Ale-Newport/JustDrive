@@ -24,7 +24,13 @@ import {
   circlePosition,
   localFarinos,
 } from "./farinos.ts";
-import { droppedLip, homeArea, homePaint, homeLane } from "./home.ts";
+import {
+  droppedLip,
+  homeArea,
+  homePaint,
+  homeLane,
+  southLane,
+} from "./home.ts";
 import { axisMarked } from "./hoya-axis.ts";
 import { nearAlferez, alferezPaint } from "./alferez.ts";
 import { nearFeria, feriaPaint } from "./feria.ts";
@@ -626,17 +632,18 @@ export class Network {
     }
     if (
       lane &&
-      i < 0 &&
       r[0] === 32196776 &&
-      distance(a, south) < 0.3 &&
-      distance(b, north) < 0.3
+      distance(a, i < 0 ? south : north) < 0.3 &&
+      distance(b, i < 0 ? north : south) < 0.3
     ) {
-      const u = this.len(i) * (1 - t),
-        shift = homeLane(u);
+      const dir = Math.sign(i);
+      const u = this.len(i) * (i < 0 ? 1 - t : t),
+        path = i < 0 ? homeLane : southLane,
+        shift = path(u);
       return {
         x: a.x + (b.x - a.x) * t - Math.sin(yaw) * shift,
         z: a.z + (b.z - a.z) * t + Math.cos(yaw) * shift,
-        yaw: yaw + Math.atan((homeLane(u - 0.05) - homeLane(u + 0.05)) * 10),
+        yaw: yaw + Math.atan(dir * (path(u + 0.05) - path(u - 0.05)) * 10),
       };
     }
     if (lane && this.bends?.accessRoad(Math.abs(i)))

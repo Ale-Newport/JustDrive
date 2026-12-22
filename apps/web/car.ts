@@ -1,3 +1,4 @@
+import { tailgate } from "./tail.ts";
 import { cabinInsert } from "./cabin-insert.ts";
 import { windscreenProfile } from "../../core/body.ts";
 import { angle, clamp, distance, type Pose } from "../../core/network.ts";
@@ -72,6 +73,59 @@ export function studio() {
   tex.needsUpdate = true;
   return tex;
 }
+const enamel = [
+  "#c5c6c8",
+  "#323d4a",
+  "#f2f3ed",
+  "#677d86",
+  "#672e32",
+  "#91979b",
+  "#164457",
+  "#a09488",
+  "#a6acaf",
+  "#b1bfca",
+  "#413f3c",
+  "#ece9df",
+  "#334354",
+  "#7b2121",
+  "#797e75",
+  "#2b3937",
+];
+export function trafficColor(index: number, variant: number) {
+  // Position-derived serials often form nearly arithmetic sequences in
+  // parking rows. Decorrelate their low bits before picking the enamel.
+  const hash = Math.imul(variant ^ (variant >>> 13), 0x9e3779b1) >>> 0;
+  return hash % 7 === 0
+    ? cars[index].color
+    : enamel[(hash >>> 19) % enamel.length];
+}
+export function registration(index: number, lite: boolean, variant: number) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 448;
+  canvas.height = 112;
+  const c = canvas.getContext("2d")!;
+  c.fillStyle = "#edece3";
+  c.fillRect(0, 0, 448, 112);
+  c.fillStyle = "#184b96";
+  c.fillRect(0, 0, 46, 112);
+  c.font = "bold 38px sans-serif";
+  c.fillStyle = "#fff";
+  c.fillText("E", 11, 92);
+  c.fillStyle = "#171716";
+  c.font = "bold 86px monospace";
+  c.fillText(
+    lite
+      ? String((variant * 73 + 1750) % 10000).padStart(4, "0") + " JD"
+      : "JD 0" + String(index + 1).padStart(2, "0"),
+    54,
+    88,
+    385,
+  );
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  return tex;
+}
+
 export function vehicleMesh(
   index: number,
   lite = false,
@@ -88,23 +142,9 @@ export function vehicleMesh(
   const axleZ = (rear: boolean) => (s.base * (rear ? 0.5 : -0.5)) / scale.z;
   const radius = s.wheel,
     hubHeight = (radius - 0.017) / scale.y;
-  const enamel = [
-    "#c5c6c8",
-    "#323d4a",
-    "#f2f3ed",
-    "#677d86",
-    "#672e32",
-    "#91979b",
-    "#164457",
-    "#a09488",
-  ];
   const variant = Math.abs(31 * serial + 73 * index);
   const paint = lite
-      ? mat(
-          variant % 5 < 3 ? enamel[(variant >> 2) % enamel.length] : s.color,
-          0.48,
-          0.225,
-        )
+      ? mat(trafficColor(index, variant), 0.48, 0.225)
       : new T.MeshPhysicalMaterial({
           color: s.color,
           metalness: 0.48,
@@ -132,7 +172,8 @@ export function vehicleMesh(
   paint.envMapIntensity = 0.69;
   red.name = "brake";
   white.name = "head";
-  red.emissive.setHex(0x710105);
+  red.emissive.setHex(0xff1006);
+  red.emissiveIntensity = 0;
   const axles: T.Group[] = [];
   white.emissive.setHex(0x9ca5c5);
   const reversing = mat("#9aadb8");
@@ -206,7 +247,7 @@ export function vehicleMesh(
     [1.32, 0.924, 0.17, 0.995],
     [1.83, 0.898, 0.185, 1.008],
     [2.05, 0.81, 0.21, 0.97],
-    [2.115, 0.72, 0.255, 0.88],
+    [2.092, 0.699, 0.255, 0.88],
   ];
   // Cut the arches into the swept body. A gap above the tyre allows suspension
   // travel. The model is centred halfway between the two axles.
@@ -216,7 +257,7 @@ export function vehicleMesh(
   for (const z of centres)
     for (let k = 0; k <= 16; k++) {
       const u = z + (archRadius * Math.cos((Math.PI * k) / 16)) / scale.z;
-      if (u > -2.13 && u < 2.115) stations.add(u);
+      if (u > -2.13 && u < 2.092) stations.add(u);
     }
   const sill = (z: number) => {
     const i = Math.max(
@@ -264,6 +305,9 @@ export function vehicleMesh(
     ],
     paint,
   );
+  // Group strips by finish before allocating GPU geometry. Preserve
+  // hard folds with flat normals on these unindexed triangles.
+  const ribbons = new Map<T.Material, number[]>();
   const ribbon = (
     m: T.Material,
     a: number[],
@@ -271,14 +315,12 @@ export function vehicleMesh(
     c: number[],
     d: number[],
   ) => {
-    const mesh = new T.BufferGeometry();
-    mesh.setAttribute(
-      "position",
-      new T.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3),
-    );
-    mesh.computeVertexNormals();
-    m.side = T.DoubleSide;
-    g.add(new T.Mesh(mesh, m));
+    let v = ribbons.get(m);
+    if (!v) {
+      v = [];
+      ribbons.set(m, v);
+    }
+    v.push(...a, ...b, ...c, ...a, ...c, ...d);
   };
   // Wrap the rear bumper with one continuous surface. Keep adjoining
   // strips on the same perimeter so the corners meet at the waistline.
@@ -397,7 +439,8 @@ export function vehicleMesh(
       0.177,
       paint,
     );
-    if (wagon) bar(1, 0.951, roofW + 0.023, 0.087, 1, 0.082, black);
+    if (wagon && index !== 10)
+      bar(1, 0.951, roofW + 0.023, 0.087, 1, 0.082, black);
     if (index === 10)
       ribbon(
         paint,
@@ -413,8 +456,44 @@ export function vehicleMesh(
     }
   }
   if (!saloon) {
-    add(paint, 0, roofH - 0.039, end, roofW * 1.98, 0.064, 0.23, 0.025);
-    add(black, 0, roofH - 0.08, end + 0.095, roofW * 1.82, 0.019, 0.071);
+    // Rolled edge of the roof spoiler. The face drops towards the pillars.
+    const wing = (u: number, h: number, z: number) => [
+      roofW * u,
+      roofH + h - 0.048 * u * u,
+      end + z - 0.06 * u * u,
+    ];
+    for (let j = -8; j < 8; j++) {
+      const a = j / 8,
+        b = (j + 1) / 8;
+      ribbon(
+        paint,
+        wing(a, -0.009, -0.15),
+        wing(b, -0.009, -0.15),
+        wing(b, -0.021, 0.132),
+        wing(a, -0.021, 0.132),
+      );
+      ribbon(
+        paint,
+        wing(a, -0.021, 0.132),
+        wing(b, -0.021, 0.132),
+        wing(b, -0.05, 0.126),
+        wing(a, -0.05, 0.126),
+      );
+      ribbon(
+        black,
+        wing(a, -0.05, 0.126),
+        wing(b, -0.05, 0.126),
+        wing(b, -0.088, 0.118),
+        wing(a, -0.088, 0.118),
+      );
+      ribbon(
+        black,
+        wing(a, -0.088, 0.118),
+        wing(b, -0.088, 0.118),
+        wing(b, -0.076, -0.086),
+        wing(a, -0.076, -0.086),
+      );
+    }
   }
   add(black, 0, 0.922, foot + 0.019, 1.49, 0.044, 0.069);
   add(black, 0, roofH - 0.074, front - 0.069, roofW * 1.728, 0.044, 0.078);
@@ -512,38 +591,17 @@ export function vehicleMesh(
   add(black, 0, 0.636, -2.114, 1.16, 0.124, 0.058, 0.025);
   add(rim, 0, 0.672, -2.149, 1.08, 0.015, 0.01);
 
-  add(black, 0, 0.77, 2.112, 1.39, 0.118, 0.053, 0.025);
-  add(plate, 0, 0.479, 2.124, 0.446, 0.113, 0.024, 0.01);
+  add(black, 0, 0.48, 2.135, 0.47, 0.133, 0.014, 0.006);
+  add(plate, 0, 0.479, 2.143, 0.446, 0.113, 0.024, 0.01);
   add(plate, 0, 0.437, -2.167, 0.446, 0.109, 0.016, 0.009);
   if (typeof document !== "undefined") {
-    const canvas = document.createElement("canvas");
-    canvas.width = 448;
-    canvas.height = 112;
-    const c = canvas.getContext("2d")!;
-    c.fillStyle = "#edece3";
-    c.fillRect(0, 0, 448, 112);
-    c.fillStyle = "#184b96";
-    c.fillRect(0, 0, 46, 112);
-    c.font = "bold 38px sans-serif";
-    c.fillStyle = "#fff";
-    c.fillText("E", 11, 92);
-    c.fillStyle = "#171716";
-    c.font = "bold 86px monospace";
-    c.fillText(
-      lite
-        ? String((variant * 73 + 1750) % 10000).padStart(4, "0") + " JD"
-        : "JD 0" + String(index + 1).padStart(2, "0"),
-      54,
-      88,
-      385,
-    );
-    const tex = new T.CanvasTexture(canvas);
-    tex.colorSpace = T.SRGBColorSpace;
+    const tex = registration(index, lite, variant);
     const plate = new T.Mesh(
       new T.PlaneGeometry(0.436, 0.107),
       new T.MeshStandardMaterial({ map: tex }),
     );
-    plate.position.set(0, 0.481, 2.142);
+    plate.material.name = "registration";
+    plate.position.set(0, 0.481, 2.157);
     g.add(plate);
     const frontPlate = plate.clone();
     frontPlate.rotation.y = Math.PI;
@@ -551,8 +609,6 @@ export function vehicleMesh(
     g.add(frontPlate);
   }
   {
-    add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031, 0.009);
-    add(black, 0, 0.883, 2.052, 1.36, 0.017, 0.024);
     // Trace the heated rear window and its seals on the same ruled
     // surface as the glass. The hatch angle varies by body style.
     const hatch = (u: number, v: number, depth: number) => {
@@ -564,6 +620,21 @@ export function vehicleMesh(
         rear * v + end * (1 - v) + depth * 0.75,
       ];
     };
+    // Painted C pillars wrap into the rear glass with a narrow seal.
+    for (const sign of [-1, 1]) {
+      for (const [a, b, m, d] of [
+        [0.725, 0.77, black, 0.012],
+        [0.77, 1.015, paint, 0.015],
+      ] as const) {
+        ribbon(
+          m,
+          hatch(sign * a, 0.014, d),
+          hatch(sign * b, 0.014, d),
+          hatch(sign * b, 0.972, d),
+          hatch(sign * a, 0.972, d),
+        );
+      }
+    }
     const trim = (
       v: number,
       height: number,
@@ -598,66 +669,72 @@ export function vehicleMesh(
         hatch(0.29, 0.877, 0.036),
       );
     }
-    if (!lite)
-      for (const d of [-1, 1]) {
-        const amber = mat("#542313");
-        amber.name = d === -1 ? "left" : "right";
-        amber.emissive.setHex(0xff8104);
-        amber.emissiveIntensity = 0;
+    const indicators = [-1, 1].map((d) => {
+      const amber = mat("#764124", 0.3, 0.24);
+      amber.name = d < 0 ? "left" : "right";
+      amber.emissive.setHex(0xff8004);
+      amber.emissiveIntensity = 0;
+      add(
+        amber,
+        d * 0.82,
+        0.64,
+        -2.108,
+        0.088,
+        0.035,
+        0.026,
+        0.008,
+      ).rotation.y = -d * 0.31;
+      return amber;
+    });
+    g.add(
+      tailgate(
+        index,
+        wagon,
+        saloon,
+        paint,
+        black,
+        rim,
+        red,
+        reversing,
+        indicators,
+        ribbon,
+      ),
+    );
+    // A hollow metal badge with the hatch colour visible between the bars.
+    for (const d of [-1, 1])
+      for (const v of [-1, 1]) {
         add(
-          amber,
-          d * 0.705,
-          0.79,
-          2.163,
-          0.169,
-          0.034,
-          0.015,
-          0.006,
-        ).rotation.y = d * 0.176;
-        add(
-          amber,
-          d * 0.82,
-          0.64,
-          -2.108,
-          0.088,
-          0.035,
-          0.026,
-          0.008,
-        ).rotation.y = -d * 0.31;
-        add(red, d * 0.595, 0.826, 2.16, 0.41, 0.026, 0.017, 0.006).rotation.y =
-          d * 0.176;
+          rim,
+          0.025 * d,
+          0.762 + 0.024 * v,
+          2.168,
+          0.078,
+          0.011,
+          0.011,
+          0.003,
+        ).rotation.z = -d * v * 0.76;
       }
-    add(black, 0, 0.42, 2.117, 1.18, 0.009, 0.009);
-    add(rim, 0, 0.762, 2.153, 0.093, 0.093, 0.021, 0.01).rotation.z =
-      Math.PI / 4;
+    const stop = mat("#88050a", 0.24, 0.23);
+    stop.name = "stop";
+    stop.emissive.setHex(0xdd0204);
+    stop.emissiveIntensity = 0;
     add(
-      red,
+      stop,
       0,
-      saloon ? 1.037 : 1.39,
+      saloon ? 1.037 : roofH - 0.072,
       saloon ? rear - 0.047 : end + 0.13,
       0.53,
-      0.031,
-      0.047,
+      0.024,
+      0.026,
+      0.007,
     );
-
     add(rim, 0, 0.628, -2.151, 0.084, 0.08, 0.019, 0.008).rotation.z =
       Math.PI / 4;
     for (let k = 0; k < 4; k++)
       add(rim, 0, 0.278 + k * 0.047, -2.163, 1.01, 0.006, 0.003);
   }
   if (lite) {
-    add(black, 0, 0.599, 2.139, 0.34, 0.033, 0.031);
-    for (const d of [-1, 1]) {
-      const amber = mat("#542313");
-      amber.name = d < 0 ? "left" : "right";
-      amber.emissive.setHex(0xff8104);
-      amber.emissiveIntensity = 0;
-      add(amber, d * 0.705, 0.79, 2.163, 0.169, 0.034, 0.015).rotation.y =
-        d * 0.176;
-      add(amber, d * 0.82, 0.64, -2.108, 0.088, 0.035, 0.026).rotation.y =
-        -d * 0.31;
-    }
-    red.emissiveIntensity = white.emissiveIntensity = 0.08;
+    white.emissiveIntensity = 0.08;
   }
   for (const d of [-1, 1]) {
     const bar = (
@@ -681,34 +758,12 @@ export function vehicleMesh(
       bar(rim, 0.703, 0.311 + k * 0.046, -2.132, 0.17, 0.005, 0.006, 0, 0.24);
     bar(black, 0.795, 0.49, -2.105, 0.019, 0.019, 0.016, 0, -0.28);
     bar(black, 0.708, 0.361, -2.09, 0.218, 0.173, 0.069, 0, 0.24, 0, 0.03);
-    const lens = saloon ? 0.424 : wagon ? 0.336 : 0.48;
-    bar(
-      black,
-      0.594,
-      0.798,
-      2.104,
-      lens + 0.035,
-      0.138,
-      0.074,
-      0,
-      0.176,
-      0.024,
-    );
-    bar(red, 0.59, 0.795, 2.113, lens, 0.105, 0.073, 0, 0.176, 0.024);
-    for (const dy of [0.818, 0.835])
-      bar(red, 0.59, dy, 2.151, lens - 0.034, 0.009, 0.015, 0, 0.176, 0.024, 0);
-    bar(red, 0.613, 0.348, 2.16, 0.19, 0.021, 0.009, 0, 0.11, 0.015, 0.006);
     if (!s.ev) {
       bar(rim, 0.548, 0.224, 2.157, 0.19, 0.059, 0.03, 0, 0.018, 0, 0.022);
       bar(black, 0.548, 0.224, 2.172, 0.163, 0.041, 0.016, 0, 0.018, 0, 0.016);
     }
-    for (const x of [0.307, 0.568])
-      bar(black, x, 0.366, 2.16, 0.021, 0.021, 0.012, 0, 0, 0, 0.008);
-    if (wagon)
-      bar(red, 0.784, 0.902, 2.057, 0.074, 0.178, 0.043, 0, 0.34, -0.23, 0);
-    if (saloon)
-      bar(paint, 0.372, 0.979, 2.01, 0.736, 0.045, 0.112, 0, 0.061, -0.026, 0);
-    bar(reversing, 0.443, 0.782, 2.181, 0.148, 0.038, 0.017, 0, 0.176);
+    for (const x of [0.307, 0.51])
+      bar(black, x, 0.363, 2.163, 0.019, 0.019, 0.012, 0, 0, 0, 0.008);
     // Keep the side repeater, seams and beltline on the swept skin. The
     // shoulders change both height and slope at the wheel arches.
     const flank = (y: number, z: number, stand = 0.004) => {
@@ -749,10 +804,6 @@ export function vehicleMesh(
         );
       }
     };
-    const tip = saloon ? 1.69 : wagon ? 1.84 : 1.75;
-    contour(black, 0.775, tip, 2.101, 0.103, -0.022, 10, 0.011);
-    contour(red, 0.795, tip + 0.018, 2.096, 0.061, -0.025, 10, 0.017);
-    contour(red, 0.776, tip + 0.07, 2.099, 0.012, -0.014, 9, 0.017);
     bar(black, 0.929, 0.987, -0.774, 0.266, 0.052, 0.076);
     bar(paint, 1.033, 1.017, -0.764, 0.206, 0.103, 0.188, 0, 0, 0, 0.047);
     bar(
@@ -948,6 +999,32 @@ export function vehicleMesh(
         mesh.castShadow = mesh.receiveShadow = true;
         wheel.add(mesh);
       }
+      if (!lite) {
+        // Keep the outside tyre cylinder as the reference surface. Combine
+        // all the repeated spokes, bolts and trim in rotating wheel space.
+        const first = wheel.children[0],
+          byFinish = new Map<T.Material, T.BufferGeometry[]>();
+        for (const child of wheel.children) child.updateMatrixWorld(true);
+        wheel.traverse((o) => {
+          if (!(o instanceof T.Mesh) || o === first) return;
+          const part = o.geometry.index
+            ? o.geometry.toNonIndexed()
+            : o.geometry;
+          part.deleteAttribute("uv");
+          part.applyMatrix4(o.matrixWorld);
+          const parts = byFinish.get(o.material) ?? [];
+          parts.push(part);
+          byFinish.set(o.material, parts);
+        });
+        wheel.clear();
+        wheel.add(first);
+        first.castShadow = first.receiveShadow = true;
+        for (const [finish, parts] of byFinish) {
+          const mesh = new T.Mesh(mergeGeometries(parts), finish);
+          mesh.castShadow = mesh.receiveShadow = true;
+          wheel.add(mesh);
+        }
+      }
       const arch = new T.Mesh(
         new T.TorusGeometry(archRadius, 0.018, 5, lite ? 16 : 32, Math.PI),
         black,
@@ -974,6 +1051,13 @@ export function vehicleMesh(
       liner.position.set(d * 0.68, hubHeight, pivot.position.z);
       g.add(liner);
     }
+  }
+  for (const [m, v] of ribbons) {
+    const mesh = new T.BufferGeometry();
+    mesh.setAttribute("position", new T.Float32BufferAttribute(v, 3));
+    mesh.computeVertexNormals();
+    m.side = T.DoubleSide;
+    g.add(new T.Mesh(mesh, m));
   }
   const groups = new Map<T.Material, T.BufferGeometry[]>();
   g.updateMatrixWorld();
@@ -1070,7 +1154,10 @@ export function animateCar(
           belt ? Infinity : node.userData.beltStart,
         );
       if (m.name === "brake")
-        m.emissiveIntensity = brake ? 7 : lights ? 1.32 : 0.28;
+        m.emissiveIntensity =
+          (brake ? 6.6 : lights ? 0.57 : 0) * (c?.electrical?.intensity ?? 1);
+      if (m.name === "stop" || m.name === "brakeGuide")
+        m.emissiveIntensity = brake ? 5 * (c?.electrical?.intensity ?? 1) : 0;
       if (m.name === "head")
         m.emissiveIntensity = lights
           ? 3 * (c?.electrical?.intensity ?? 1)

@@ -184,10 +184,10 @@ test("El aerosol se desprende de las ruedas, cae y no salta al rebobinar", () =>
   mist.mesh.material.dispose();
   mist.mesh.geometry.dispose();
 });
-test("Los 79 trazos, los dos óvalos y la línea del parque coinciden con las ruedas en ambos sentidos", () => {
+test("Los 106 trazos laterales, los dos óvalos y la línea del parque coinciden con las ruedas en ambos sentidos", () => {
   assert.equal(homes.marks.length, 79);
   assert.equal(homes.ovals.length, 2);
-  assert.equal(homeLines.length, 224);
+  assert.equal(homeLines.length, 251);
   const s = cars[0];
   for (const {
     a: [u, q],

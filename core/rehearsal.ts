@@ -1,3 +1,4 @@
+import { southLane } from "./home.ts";
 import { bodyCenter } from "./contact.ts";
 import {
   crossingAttempt,
@@ -55,7 +56,15 @@ export class Rehearsal {
     const point = (o: Pose, q: number) =>
       offset(o, (z - o.z - q * Math.cos(o.yaw)) / Math.sin(o.yaw), q);
     const a = point(central, 1.56),
-      b = point(this.site.origin, 1.6);
+      b = point(
+        this.site.origin,
+        southLane(
+          Math.max(
+            18,
+            (z - this.site.origin.z) / Math.sin(this.site.origin.yaw),
+          ),
+        ),
+      );
     const f = clamp((local(b, this.site.origin).along + 22) / 45, 0, 1);
     const k = f * f * (3 - 2 * f);
     return { x: a.x + (b.x - a.x) * k, z, yaw: a.yaw + (b.yaw - a.yaw) * k };

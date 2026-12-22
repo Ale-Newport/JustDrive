@@ -1,5 +1,6 @@
+import { homeSite, southCentre } from "./home.ts";
 import { angle, clamp, type Network } from "./network.ts";
-import { central, frame } from "./light-frame.ts";
+import { frame } from "./light-frame.ts";
 import { clutchSite } from "./clutch-lesson.ts";
 import { digitalClutch } from "./clutch.ts";
 import { bodyCenter } from "./contact.ts";
@@ -46,8 +47,8 @@ export class GearLesson {
     const a = this.attempt;
     if (a.done || a.error) return;
     const s = cars[c.index],
-      p = frame(bodyCenter(c, s)),
-      delta = angle(c.yaw - central.yaw);
+      p = frame(bodyCenter(c, s), homeSite),
+      delta = angle(c.yaw - homeSite.yaw);
     const half =
       0.5 *
       (s.width * Math.abs(Math.cos(delta)) +
@@ -70,7 +71,7 @@ export class GearLesson {
     else if (!c.on) a.error = "Motor parado · suelta el embrague con suavidad";
     else if (d < -0.4) a.error = "El coche retrocedió";
     else if (d > 140) a.error = "Agotaste el tramo de 140 m";
-    else if (Math.abs(p.q - 1.56) + half > 1.63)
+    else if (Math.abs(p.q - southCentre) + half > 1.63)
       a.error = "La carrocería salió del carril";
     else if (v > 36) a.error = "Superaste los 36 km/h del ejercicio";
     else if (c.gear < 0 || c.gear > 2) a.error = "Usa solo primera y segunda";

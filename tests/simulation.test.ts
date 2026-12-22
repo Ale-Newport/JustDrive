@@ -564,8 +564,9 @@ test("El rebaje admite el paso y el bordillo del parque desvía la rueda en ambo
   const { hoyaBay, offset, curbContact, constrainCurb } =
     await import("../core/parking.ts");
   const bay = hoyaBay(net)!;
+  const { westLip } = await import("../core/home.ts");
   for (const direction of [1, -1]) {
-    const c = vehicle(0, offset(bay.origin, 146, 4.59));
+    const c = vehicle(0, offset(bay.origin, 146, westLip(146) - 0.74));
     c.yaw += direction === 1 ? 0 : Math.PI;
     c.side = direction * 0.52;
     c.v = 2;

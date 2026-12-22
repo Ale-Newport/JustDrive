@@ -1,5 +1,44 @@
 # Validación de JustDrive
 
+## Hoya y Fondos con dos hileras
+
+El 22 de diciembre de 2026 pasaron 314 pruebas de Node, cuatro de Python, TypeScript y Vite con `npm test`, `.venv/bin/python -m unittest discover geo` y `npm run build`. Vite advierte del tamaño del módulo de vehículos, 603,96 kB antes de comprimir. Ambos generadores de [geometría de Hoya](ingenieria.md#banda-del-parque-contacto-lateral-y-flota) reprodujeron los JSON con el mismo SHA-256. Se comprobaron también Ruff, Prettier y las imágenes de las dos calles en Chrome.
+
+### Conducción
+
+* En 427 posiciones de la trayectoria sur se comprobó el rumbo y que los doce modelos conservaran más de 44 cm de separación de los coches próximos de ambas hileras. Se ensayaron los 251 trazos del modelo de Hoya colocando cada rueda del compacto sobre sus puntos medios en ambos sentidos. Se comprobó el área de las 27 marcas del parque con los doce modelos.
+* En [192 contactos](../tests/park-west.test.ts) de rueda girada, en ambos bordes de Hoya y Fondos, se ensayaron los dos sentidos de avance a 2 m/s, con giros de ±0,38 rad, penetración de 4 mm y deriva de 0,82 m/s. Se verificaron el brazo del impulso, la velocidad longitudinal conservada junto a una pared recta, la velocidad normal nula en el punto de contacto y la reducción de energía. También se ensayó la normal en una transición de anchura. Faltan mediciones de neumáticos reales.
+* Al volver al eje de llegada muy cerca del paso, el recorrido de dos paradas superaba el umbral de aceleración lateral de la prueba con viento. Se adelantó la transición. Con `REHEARSAL_SWEEP=1 node --import tsx --test tests/rehearsal.test.ts` pasaron las 60 combinaciones de agua, viento y semilla. Los márgenes fueron de 1,659–1,733 m y 0,705–0,815 m, con aceleración lateral máxima de 0,531 m/s². También se repitieron los [42 recorridos municipales](recorridos.md) sin recolocaciones.
+
+### Imagen y geometría
+
+Con el servidor de desarrollo en el puerto 5173, se ejecutó `node tools/structures.mjs http://127.0.0.1:5173/` con las opciones de la tabla. En los 56 casos se comprobaron los obstáculos del tráfico y el aparcamiento. Con la misma cámara a 1280 × 720, se compararon imágenes con el freno suelto y pisado. Se cuentan píxeles cuyo canal rojo aumenta más de 12 niveles y supera 1,3 veces el verde dentro de cada zona del piloto. En calidad baja las luces laterales quedaban saturadas y no se distinguía bien la frenada. Se separó la superficie de freno de la de posición y se repitió la prueba.
+
+| Opciones | Casos | Izquierda | Derecha | Central |
+|---|---:|---:|---:|---:|
+| `--frontage --low` | 12 | 278 | 276 | 228 |
+| `--frontage --hour=16` | 12 | 280 | 269 | 219 |
+| `--frontage --rain --night` | 16 | 1.882 | 1.725 | 2.288 |
+| `--fondos --rain --hour=16` | 16 | — | — | — |
+
+En el ensayo nocturno la muestra de calzada dio 31,68 con faros apagados, 60,64 en cruce, 74,91 en carretera y 77,84 con antiniebla. Son valores de imagen dependientes de la exposición. Se guardaron vistas del [freno bajo la lluvia](media/hoya-freno.jpg), del [solar](media/hoya-solar.jpg) y de [las dos filas de Hoya](media/hoya-dos-filas.jpg).
+
+![Paso de Fondos del Segura con lluvia y las nuevas carrocerías estacionadas](media/fondos-pilotos.jpg)
+
+* `node tools/bodywork.mjs` renderizó los doce modelos desde atrás y en tres cuartos con luces. En esta última vista el renderizador contabilizó 37 llamadas de dibujo por modelo. `node tools/showroom.mjs http://127.0.0.1:5173/ --wheels` comprobó 48 ruedas. Ambas ejecuciones terminaron sin errores de consola.
+* `node --import tsx tools/parking-profile.mjs` comparó en cuatro pases plantillas compartidas y modelos individuales de la misma revisión para 91 coches de Hoya y Fondos. Las geometrías distintas pasaron de 1.456 a 63, las mallas de 1.456 a 637 y los bytes de índices y atributos de 89.063.856 a 11.959.836 (−86,6 %). Ambos métodos sumaron 1.174.162 triángulos. La medición excluye texturas, sombras, descarte de objetos y costes de WebGL.
+
+### Arranque en Electron y cadencia de la cabina
+
+Después de compilar, `node tools/benchmark-desktop.mjs` abrió un perfil temporal y volvió a abrirlo en un Apple M2 Max. En ambos arranques el lienzo midió 1920 × 1080. Se seleccionaron calidad alta, tráfico alto, lluvia de 3 mm y hora inicial 17:38 con ritmo solar 60×. El coche se mantuvo parado con el freno en Hoya. Se tomaron cinco ventanas de al menos 8,5 s en cabina por arranque.
+
+| Perfil | Menú habilitado | Desde pulsar conducir hasta la calle | Intervalos | Llamadas por segundo | Mediana por ventana | Percentil 95 | Máximo |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Nuevo | 3,03 s | 15,24 s | 2.868 | 66,64–68,17 | 14,8–15,0 ms | 26,8–33,0 ms | 41,8 ms |
+| Reutilizado | 2,53 s | 3,12 s | 2.880 | 66,59–68,69 | 10,3–15,5 ms | 26,6–31,6 ms | 43,3 ms |
+
+Se esperó a que apareciera el nombre de la calle y se retirase la pantalla de entrada. Ningún intervalo de `requestAnimationFrame` durante las muestras superó 50 ms. La cadencia observada incluye la planificación del navegador. Faltan tiempos de GPU, medidas en movimiento, recorridos largos y otras máquinas. Un solo par de arranques no permite atribuir los tiempos de carga a una causa concreta.
+
 ## Hora de salida y arranque en alta
 
 Al probar la hora de salida, la X podía recibir la pulsación sobre un trazo del icono y perder el clic al renovarse el formulario. Se reprodujo dos veces en Chrome a 1920 × 1080. El botón conserva ahora el destino de ambos eventos y dispone de 44 × 44 píxeles de área activa. Con `node tools/dialogs.mjs` se alternaron la X y **Aplicar** tras modificar hora y minutos, con y sin cambiar el ritmo del reloj. Los ocho cierres en Chrome local, cuatro a 1920 × 1080 y cuatro a 390 × 844, aplicaron los minutos del 38 al 41.

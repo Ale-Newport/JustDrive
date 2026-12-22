@@ -1,3 +1,4 @@
+import { ParkedFleet } from "./fleet.ts";
 import { HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
 import type { FreeCamera } from "./free-camera.ts";
@@ -181,6 +182,7 @@ export class View {
   pedals?: Input;
   gearbox: Gearbox;
   parked = new Map<number, T.Group>();
+  private readonly fleet = new ParkedFleet();
   shade: ContactShade;
   private actorShades: ContactShade[] = [];
 
@@ -937,13 +939,7 @@ export class View {
           Math.atan(alignment.grade),
           Math.atan(alignment.bank),
         );
-        g = vehicleMesh(
-          p.index,
-          true,
-          false,
-          Math.round(p.x * 11 + p.z * 23),
-          lift,
-        );
+        g = this.fleet.create(p.index, Math.round(p.x * 11 + p.z * 23), lift);
         this.reflections?.apply(g);
         const shade = new ContactShade(cars[p.index]);
         g.add(shade);

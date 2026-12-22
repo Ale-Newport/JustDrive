@@ -1,3 +1,4 @@
+import { southLane } from "./home.ts";
 import { bodyCenter } from "./contact.ts";
 import { angle, clamp, distance, type Network, type Pose } from "./network.ts";
 import { hoyaAxis, local, offset } from "./parking.ts";
@@ -185,7 +186,7 @@ export function demonstrateCrossing(
   a: CrossingAttempt,
   at: Pose,
 ) {
-  const { right } = local(c, at);
+  const { right, along } = local(c, at);
   const target =
     a.done || a.missed || t < 0.65
       ? 0
@@ -200,7 +201,8 @@ export function demonstrateCrossing(
   // Keep the hill brake engaged while the transmission takes up torque.
   u.hand = (t < 1.6 || (a.clear && !a.done && c.v < 0.1)) && u.gas < 0.46;
   u.steer = clamp(
-    0.16 * (1.56 - right) - 1.8 * angle(c.yaw - at.yaw),
+    0.16 * (southLane(center + along + 5) - right) -
+      1.8 * angle(c.yaw - at.yaw),
     -0.15,
     0.15,
   );

@@ -1,3 +1,4 @@
+import { homeSite, southCentre } from "./home.ts";
 import { angle, clamp, distance, type Network, type Point } from "./network.ts";
 import { at, frame, central } from "./light-frame.ts";
 import { bodyCenter } from "./contact.ts";
@@ -49,15 +50,15 @@ export class WindLesson {
     const a = this.attempt;
     if (a.done || a.error) return;
     const s = cars[c.index],
-      p = frame(bodyCenter(c, s)),
-      delta = angle(c.yaw - central.yaw);
+      p = frame(bodyCenter(c, s), homeSite),
+      delta = angle(c.yaw - homeSite.yaw);
     const half =
       0.5 *
       (s.width * Math.abs(Math.cos(delta)) +
         s.length * Math.abs(Math.sin(delta)));
     const progress = clamp(frame(c).u - launch, 0, run);
     const speed = 3.6 * c.v;
-    this.side = p.q - lane / 2;
+    this.side = p.q - southCentre;
     const cross = Math.abs(relativeAir(c, wind).across + c.side);
     a.peak = Math.max(a.peak, 3.6 * cross);
     a.speed = Math.max(a.speed, speed);
@@ -101,7 +102,7 @@ export class WindLesson {
   drive(c: Vehicle, u: Input, t: number) {
     const s = cars[c.index],
       rear = offset(c, -s.base * s.staticFront, 0);
-    const target = at(frame(rear).u + 4.4, lane / 2);
+    const target = at(frame(rear, homeSite).u + 4.4, southCentre, homeSite);
     const err = angle(Math.atan2(target.z - rear.z, target.x - rear.x) - c.yaw);
     const steer =
       (Math.atan2(2 * s.base * Math.sin(err), distance(target, rear)) *
