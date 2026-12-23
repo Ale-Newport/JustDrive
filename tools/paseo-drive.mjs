@@ -6,6 +6,7 @@ import { at, frame } from "../core/light-frame.ts";
 import {
   avenues,
   avenueEdge,
+  avenue,
   crossSection,
   avenuePose,
 } from "../core/avenue.ts";
@@ -15,13 +16,21 @@ import { clamp } from "../core/network.ts";
 import { ease } from "../core/profile.ts";
 import { avenuePaths, Bus, busBody } from "../core/transit.ts";
 const service = process.argv.includes("--bus");
+const ends = process.argv.includes("--ends");
+assert.ok(!service || !ends);
+const sections = ends
+  ? [
+      { a: avenues[0], lo: -272, hi: -195 },
+      { a: avenues[0], lo: 123, hi: 187 },
+      { a: avenues[1], lo: -186, hi: -122 },
+      { a: avenues[1], lo: 190, hi: 272 },
+    ]
+  : avenues.map((a) => ({ a, lo: -130, hi: 118 }));
 const parked = avenueParking(net);
 // Use the same height source before applying the final crossfall correction.
 // No change to the live network or to other districts.
 const raw = Object.create(net);
 raw.height = net.roadSurface.bind(net);
-const surveyStart = -130,
-  surveyEnd = 118;
 const inner = (lane, u) =>
   lane === "change"
     ? ease(u, -66, -23) * ease(u, 65, 21)
@@ -29,6 +38,7 @@ const inner = (lane, u) =>
       ? 1
       : 0;
 const route = (a, lane, u) => {
+  if (ends) return avenuePose(a, u);
   const { main } = crossSection(a, u);
   const p = at(u, main - a.gap * inner(lane, u), a.site);
   p.yaw += Math.atan(a.slope);
@@ -41,13 +51,13 @@ const spans = (rows) =>
       return [k, [Math.min(...values), Math.max(...values)]];
     }),
   );
-for (const a of service ? [] : avenues)
-  for (const lane of ["inner", "main", "bus"]) {
+for (const { a, lo, hi } of service ? [] : sections)
+  for (const lane of ends ? ["main"] : ["inner", "main", "bus"]) {
     const rows = [];
-    for (let u = surveyStart; u <= surveyEnd; u += 0.25) {
+    for (let u = lo; u <= hi; u += 0.25) {
       const p = lane === "bus" ? avenuePose(a, u, true) : route(a, lane, u);
       const e = net.nearest(p, 8).edge;
-      assert.equal(net.way(e)[0], a.way);
+      assert.equal(avenue(net.way(e)[0])?.way, a.way);
       for (const spec of cars) {
         const c = offset(p, (spec.staticFront - 0.5) * spec.base, 0);
         const old = raw.contactPlane(c, e, spec),
@@ -62,7 +72,14 @@ for (const a of service ? [] : avenues)
     }
     const range = spans(rows);
     console.log(
-      JSON.stringify({ way: a.way, lane, samples: rows.length, ...range }),
+      JSON.stringify({
+        way: a.way,
+        lo,
+        hi,
+        lane,
+        samples: rows.length,
+        ...range,
+      }),
     );
     assert.ok(range.after[1] < range.before[1]);
   }
@@ -70,13 +87,13 @@ if (!process.argv.includes("--surface")) {
   // The guide moves only steering and pedals. With --bus the coach runs
   // through its real dwell cycle and checks the passing vehicle at 30 Hz.
   // Exclude the reserved bus lane from all driving runs.
-  function run(index, a, lane, film, kph) {
+  function run(index, { a, lo, hi }, lane, film, kph) {
     const path = avenuePaths(net)[avenues.indexOf(a)];
     const station = path.stops[0].station;
     const uStop = frame(path.at(station), a.site).u;
     const coach = service ? new Bus(path, station) : undefined;
-    const start = coach ? uStop - 24 : surveyStart;
-    const end = coach ? uStop + 21 : surveyEnd;
+    const start = coach ? uStop - 24 : lo;
+    const end = coach ? uStop + 21 : hi;
     const spec = cars[index],
       speed = kph / 3.6;
     const c = vehicle(
@@ -126,7 +143,11 @@ if (!process.argv.includes("--surface")) {
       const steer = clamp((rack * (1 + 0.012 * c.v * c.v)) / spec.steer, -1, 1);
       edge = net.nearest(c, 32, false, edge).edge;
       // The approach to 637 starts on 31545156 before the way split.
-      assert.equal(avenueEdge(net.way(edge)[0], c)?.way, a.way);
+      assert.equal(
+        (ends ? avenue(net.way(edge)[0]) : avenueEdge(net.way(edge)[0], c))
+          ?.way,
+        a.way,
+      );
       const command = (speed - c.v) * 1.6 + net.grade(c, edge) * 9.81;
       const pedals = {
         gas: clamp(0.05 + command / 3.5, 0, 1),
@@ -157,7 +178,9 @@ if (!process.argv.includes("--surface")) {
           2;
         margin = Math.min(
           margin,
-          (s.line - t.q) / Math.hypot(1, a.slope) - width,
+          ends
+            ? Math.min(s.right - t.q, t.q - s.left) - width
+            : (s.line - t.q) / Math.hypot(1, a.slope) - width,
         );
         for (const p of parked)
           if (Math.abs(p.z - pos.z) < 7) {
@@ -183,11 +206,11 @@ if (!process.argv.includes("--surface")) {
     }
     throw Error("Tiempo agotado " + [index, a.way, lane, film, kph]);
   }
-  for (const lane of service ? ["main"] : ["main", "inner", "change"])
-    for (const kph of service ? [20, 30] : [30, 40])
+  for (const lane of service || ends ? ["main"] : ["main", "inner", "change"])
+    for (const kph of service || ends ? [20, 30] : [30, 40])
       for (const film of [0, 3]) {
         const rows = cars.flatMap((_, i) =>
-          avenues.map((a) => run(i, a, lane, film, kph)),
+          sections.map((s) => run(i, s, lane, film, kph)),
         );
         const r = spans(rows);
         console.log(

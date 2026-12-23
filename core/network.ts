@@ -75,8 +75,9 @@ import {
 } from "./mall.ts";
 import {
   avenue,
-  avenueEdge,
   avenueMark,
+  avenues,
+  onValeriano,
   avenuePose,
   avenueArea,
   avenueContact,
@@ -105,6 +106,7 @@ import { inJunction, localPaint } from "./lazaro.ts";
 import { nearNorth, northPose } from "./norte-frame.ts";
 import { terraceMatch } from "./terrace-traffic.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
+import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
 import { paseoHeight } from "./paseo.ts";
 import { forkMatch, forkHeight, forkPose, nearFork } from "./pirez-fork.ts";
 import { nearPalm, palmWay, palmPose } from "./palm-crossing.ts";
@@ -459,7 +461,9 @@ export class Network {
     const rotunda = localFarinos(p);
     // A front tyre can reach the stop line more than a metre before the centre.
     const shopping = way && boulevard(way[0], p, 8);
-    const felo = way && avenue(way[0]);
+    const felo =
+      way &&
+      (avenue(way[0]) ?? (onValeriano(way[0], p) ? avenues[0] : undefined));
     const lights =
       way && nearbySignal(way[0] === signalAccess ? 32196776 : way[0], p);
     const hoya =
@@ -788,6 +792,7 @@ export class Network {
       const section = upperIndex(r[0], i > 0 ? a.z : b.z);
       if (section >= 0) return upperLane(section, t, Math.sign(i));
     }
+    if (lane && i > 0 && ringWays.has(r[0])) return ringLane(a, b, t);
     if (lane && i > 0 && roundWays.has(r[0])) return roundPose(a, b, t);
     if (lane && i > 0 && farinosRing.has(r[0])) return circlePosition(a, b, t);
     const mall =
@@ -800,15 +805,15 @@ export class Network {
         lightFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }, mall)
           .u,
       );
-    const track = lane && i > 0 && avenueEdge(r[0], a);
-    if (track)
-      return avenuePose(
-        track,
-        lightFrame(
-          { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t },
-          track.site,
-        ).u,
+    const track = lane && i > 0 && avenue(r[0]);
+    if (track) {
+      const { u } = lightFrame(
+        { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t },
+        track.site,
       );
+      if (u >= track.fromU - 0.01 && u <= track.toU + 0.01)
+        return avenuePose(track, u);
+    }
     if (lane && i > 0 && fondosSection(r[0], a.z)) {
       const point = rightLane({
         x: a.x + (b.x - a.x) * t,
@@ -970,12 +975,16 @@ export class Network {
     if (
       this.palmas &&
       this.heights &&
-      x > 45450 &&
-      x < 45591 &&
-      z > 11030 &&
-      z < 11449
-    )
-      return paseoHeight(this, x, z, h, this.roadSurface);
+      x > 45420 &&
+      x < 45620 &&
+      z > 10970 &&
+      z < 11533
+    ) {
+      const level = paseoHeight(this, x, z, h, this.roadSurface);
+      return z > 11435
+        ? ringHeight(this, x, z, level, this.roadSurface)
+        : level;
+    }
     return this.palmas &&
       this.heights &&
       x > 46031 &&

@@ -399,6 +399,27 @@ export const venues = [
       reverse: edge < 0,
     };
   }),
+  {
+    name: "Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela",
+    way: 820950676,
+    x: 45463.7,
+    z: 11438.19,
+    road: { x: 45470.96, z: 11406 },
+  },
+  {
+    name: "Pintor Felo Monzón · Entrada norte al paseo",
+    way: 31545156,
+    x: 45553.85,
+    z: 11033.06,
+    road: { x: 45559.78, z: 11005.69 },
+  },
+  {
+    name: "Pintor Felo Monzón · Salida norte del paseo",
+    way: 158857616,
+    x: 45574.71,
+    z: 11038.13,
+    road: { x: 45568.68, z: 11066.49 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

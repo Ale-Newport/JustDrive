@@ -168,7 +168,8 @@ async function drive(page, url, module) {
   const island = process.argv.includes("--aulaga");
   const fromNorth = bend || island || process.argv.includes("--pirez");
   const school = fromNorth || process.argv.includes("--saramago");
-  const paseo = process.argv.includes("--paseo");
+  const paseoEnd = process.argv.includes("--paseo-end");
+  const paseo = paseoEnd || process.argv.includes("--paseo");
   const avenue = paseo || process.argv.includes("--avenue");
   const mall = process.argv.includes("--mall");
   const junction = process.argv.includes("--alferez");
@@ -237,7 +238,9 @@ async function drive(page, url, module) {
                 : "Guagua 35 · Albahaca hacia La Ballena"
               : avenue
                 ? paseo
-                  ? "Siete Palmas · Paseo de Pintor Felo Monzón"
+                  ? paseoEnd
+                    ? "Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela"
+                    : "Siete Palmas · Paseo de Pintor Felo Monzón"
                   : "Semáforo · Avenida Pintor Felo Monzón"
                 : mall
                   ? "Centro Comercial Siete Palmas"

@@ -290,6 +290,16 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### Los extremos del paseo de Pintor Felo Monzón
+
+En la web activa el tráfico y abre **Punto de partida**. Las tres salidas aparecen al final de la lista.
+
+* **Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela** comienza unos 33 m antes del paso. Mira primero a la derecha y hacia la mediana. Pasado el paso verás las diagonales de la isleta, tres triángulos y la línea discontinua del ceda. En la glorieta fíjate en cómo cambia la inclinación durante una vuelta.
+* **Pintor Felo Monzón · Entrada norte al paseo** te sitúa a unos 28 m del paso en sentido sur. El peatón puede esperar en la acera, cruzar hasta la mediana y detenerse de nuevo antes de seguir.
+* **Pintor Felo Monzón · Salida norte del paseo** llega al mismo itinerario peatonal por el otro lado. Compara la pendiente al circular en sentido contrario.
+
+Prueba la primera salida a las **14:00** y repítela a las **22:38** con **Clima → Agua acumulada → 3 mm**. En la [vista nocturna](media/valeriano-noche.jpg) se aprecia la luz de cada acera sobre la pintura mojada. Los recorridos y las interacciones pertenecen a la simulación. La señalización actual de la calle sigue pendiente de comprobación sobre el terreno.
+
 ### Conducir de noche en Siete Palmas y Hoya del Enamorado
 
 Para comparar la misma calle con distintas luces, abre el reloj en el menú, elige el **12 de julio de 2026** y deja **Paso del tiempo solar → Hora fija**. Prueba las **14:00** de día, las **20:52** al atardecer y las **22:38** de noche. Para ver el encendido gradual en una sola salida, empieza a las **20:30**, selecciona **60×** y observa desde el coche detenido.

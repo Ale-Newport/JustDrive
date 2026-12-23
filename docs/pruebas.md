@@ -1,5 +1,71 @@
 # Validación de JustDrive
 
+## Pruebas del paseo y la rotonda Valeriano García Vilela
+
+El 23 de diciembre de 2026 se regeneraron los [cuatro pasos de los extremos](palmas.md#pasos-del-paseo-y-rotonda-valeriano-garcía-vilela), las luminarias y la geometría del anillo con los tres recortes de Pintor Felo Monzón. Los tres archivos JSON conservaron su huella SHA-256. Pasaron 507 pruebas de Node, cuatro de Python y la compilación web.
+
+### Conducción y apoyo de las ruedas
+
+Se comparó la torsión diagonal entre apoyos antes y después del ajuste local de la [rasante](ingenieria.md#rasante-y-tráfico-en-valeriano-garcía-vilela). La referencia es la superficie de la red sin el filtro del paseo ni el de la glorieta. Los dos cálculos usan el mismo vehículo en la misma posición. Se tomaron muestras cada 25 cm en las cuatro aproximaciones y cada medio grado en dos circunferencias, con las doce carrocerías.
+
+| Recorrido | Muestras | Máximo de referencia | Máximo ajustado |
+|---|---:|---:|---:|
+| Paso noroeste | 3.708 | 3,56 mm | 1,96 mm |
+| Paso suroeste | 3.084 | 3,17 mm | 2,41 mm |
+| Paso sureste | 3.084 | 4,43 mm | 1,89 mm |
+| Paso noreste | 3.948 | 4,79 mm | 2,15 mm |
+| Glorieta a 23 m de radio | 8.640 | 7,62 mm | 3,51 mm |
+| Glorieta a 27,429 m de radio | 8.640 | 27,20 mm | 2,47 mm |
+
+La [prueba de las aproximaciones](../tools/paseo-drive.mjs) y la [de vuelta completa](../tools/valeriano-drive.mjs) manejan dirección y pedales. La física avanza a 120 Hz con consignas de 20 y 30 km/h en seco y con 3 mm de agua. En las 192 pasadas por los extremos, la desviación lateral máxima fue de 13,1 cm y el apoyo mínimo tras los primeros 0,4 s fue del 84,6 % de la carga estática de esa rueda. En otras 96 ejecuciones de dos vueltas cada una, los resultados fueron 27,8 cm y 60,5 %. No hubo contactos con bordillos. Son ensayos de estabilidad numérica sin tráfico. Las cotas, la adherencia y las cargas siguen pendientes de contraste instrumental.
+
+### Prioridad, peatones y visibilidad
+
+El [ensayo de tráfico](../tools/valeriano-traffic.mjs) duró 90 s por combinación de observador, semilla y firme. En 48 semillas por observador, con tres intensidades, se registraron 434 entradas al anillo en seco y 439 en lluvia. Se observaron 398 y 396 salidas de esos vehículos dentro de la ventana. Se completaron 960 tramos peatonales entre las dos observaciones y los dos climas. No se detectaron solapamientos en las zonas comprobadas. El recuento de tramos incluye el recorrido por la mediana. Se repitió también la prueba de las líneas 26 y 35 en seco y lluvia, con 160 visitas a paradas en cada serie y sin contactos ni bloqueos detectados.
+
+El ensayo anterior de espera en la avenida dependía de que el coche número 11 de una secuencia aleatoria llegara parado al paso. Con el cambio de tráfico ese coche lo cruzó antes de que el peatón iniciara la marcha. Ahora la [prueba de regresión](../tests/mall-walk.test.ts) coloca un coche a 7,32 m y exige que mantenga la espera mientras el peatón cruza y vuelva a circular tras su paso.
+
+En Chrome a 1.360 × 808 se probaron 41 vistas de día en seco, de día con lluvia, de noche con lluvia y de noche en calidad baja. Cada serie verificó 15.471 puntos de marcas y rejillas sobre los triángulos. El contraste mínimo de las 118 franjas fue de 95 niveles en seco y 66 con lluvia de día. En `zebra2` hubo 25 farolas encendidas al anochecer, 24 bolardos y cuatro postes de parada en los 25 sectores. Los doce coches dieron los 636 contactos previstos. Con nueve sectores quedan fuera tres farolas y cuatro bolardos del norte, con 552 contactos comprobados. En Hoya del Enamorado se volvieron a revisar cuatro vistas de noche, con 2.862 muestras y sin huecos en la calzada.
+
+![Los pasos ante la rotonda con lluvia de noche](media/valeriano-noche.jpg)
+
+En la [salida hacia la rotonda](uso.md#los-extremos-del-paseo-de-pintor-felo-monzón) a las 22:38 y con lluvia, Edge 159, Firefox 162 y WebKit 27.2 iniciaron la conducción y generaron el informe en local.
+
+En Electron sobre Apple M2 Max, a 1.920 × 1.080 en cabina, con tráfico alto y lluvia, se cronometraron dos arranques locales. El ensayo corto acelera hasta 15 km/h y frena antes del paso. Incluye tiempo con el coche detenido.
+
+| Perfil | Carga de escena | Intervalos | Frecuencia por ventana | Mayor intervalo | Intervalos mayores de 50 ms |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 15,26 s | 804 | 72,58–77,36 Hz | 26,8 ms | 0 |
+| Reutilizado | 3,41 s | 762 | 69,36–72,93 Hz | 31,4 ms | 0 |
+
+La medición corresponde a esa escena y equipo. La compilación sigue avisando de tres módulos JavaScript por encima de 500 kB antes de la compresión de transporte.
+
+### Repetición de los ensayos de Valeriano
+
+Se emplearon los mismos tres JPEG y el servidor local de la [prueba de alumbrado](#iluminación-y-guaguas-en-siete-palmas-y-hoya-del-enamorado). Para escritorio se usa la compilación local.
+
+```sh
+python3 geo/avenue_ends.py
+python3 geo/avenue_lamps.py
+python3 geo/valeriano.py
+npm test
+python3 -m unittest discover geo
+npm run build
+node --import tsx tools/paseo-drive.mjs --ends
+node --import tsx tools/valeriano-drive.mjs
+node --import tsx tools/valeriano-traffic.mjs 48
+node --import tsx tools/valeriano-traffic.mjs 48 --rain
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/park-front.mjs --avenue
+node tools/park-front.mjs --avenue --rain
+node tools/park-front.mjs --avenue --rain --night
+node tools/park-front.mjs --avenue --low --night
+node tools/park-front.mjs --saramago --night yieldSide serviceA northPlan zebraPalm
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --paseo-end
+node tools/benchmark-desktop.mjs --paseo-end --night
+```
+
 ## Iluminación y guaguas en Siete Palmas y Hoya del Enamorado
 
 El 23 de diciembre de 2026 se volvió a generar el [registro de las luminarias](palmas.md#farolas-del-paseo-de-pintor-felo-monzón) con la misma huella SHA-256 `80eefaabb31f09410f5c8dca4e0695d4a8e78c82c8ed27625bab09489a59d494`. La [prueba del índice de luces](../tests/street-lighting.test.ts) compara los pies con todos los árboles importados y comprueba el cruce entre sectores, el apagado y la retirada del lote. Un caso artificial con 400 fuentes en una celda fuerza el crecimiento de la textura y repite la carga en orden inverso.

@@ -8,7 +8,7 @@ import type { Pose } from "./network.ts";
 
 type Body = Pose & { v?: number; bus?: number };
 const approaches = avenues.map((a) =>
-  a.crossings.map((c) => {
+  [...a.crossings, ...a.ends].map((c) => {
     const u = (c.lo + c.hi) * 0.5;
     const lane = crossSection(a, u);
     return {
@@ -23,7 +23,10 @@ const approaches = avenues.map((a) =>
     };
   }),
 );
-const pairs = approaches[0].map((w, i) => [w, approaches[1][2 - i]]);
+const pairs = approaches[0].map((w, i) => [
+  w,
+  approaches[1][i < 3 ? 2 - i : 7 - i],
+]);
 // The paired crossings face the central roundabout and the two
 // outer ends of the shopping street. Keep each walking axis independent.
 const felo = [true, false].flatMap((inner) =>
@@ -93,17 +96,18 @@ export class AvenueCrossings {
     }
     for (const [j, pair] of (mall ? commercial : pairs).entries()) {
       if (
-        mall &&
-        Math.hypot(player.x - pair[0].site.x, player.z - pair[0].site.z) > 165
+        (mall || j >= 3) &&
+        Math.hypot(player.x - pair[0].outer.x, player.z - pair[0].outer.z) >
+          (mall ? 165 : 142)
       ) {
         this.trips[j] = undefined;
         continue;
       }
       const trip = (this.trips[j] ??= {
-        start: time + j * 9,
+        start: time + (!mall && j >= 3 ? 0 : j * 9),
         leg: 0,
         travelled: 0,
-        reverse: j % 2 === 1,
+        reverse: (mall || j < 3) && j % 2 === 1,
       });
       if (time < trip.start) continue;
       const [from, to] = trip.reverse ? [pair[1], pair[0]] : pair;

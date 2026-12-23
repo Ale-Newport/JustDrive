@@ -57,9 +57,16 @@ import { alferezParking, buildAlferez, alferezShader } from "./alferez.ts";
 import { schoolLot } from "./feria-grounds.ts";
 import { feria, feriaClip, feriaZebras } from "../../core/feria.ts";
 import { buildFeria, feriaShader } from "./feria.ts";
+import {
+  ringWays,
+  ringArms,
+  radius as valerianoRadius,
+  outer as valerianoOuter,
+} from "../../core/valeriano.ts";
 import { avenuesScene, avenueFacade, avenueShader } from "./avenue.ts";
 import {
   avenueEdge,
+  avenueTrim,
   crossingAt,
   crossSection,
   splitInfill,
@@ -1752,6 +1759,7 @@ export class World {
         net.ramp.byEdge.has(i) ||
         net.bends.byEdge.has(i) ||
         net.bends.accessRoad(i) ||
+        ringWays.has(net.way(i)[0]) ||
         roundWays.has(net.way(i)[0])
       )
         continue;
@@ -1894,6 +1902,12 @@ export class World {
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
+      const trim = !avenue && avenueTrim(r[0], a, net.segment(i).b, l);
+      const ringArm = ringArms.has(r[0]);
+      const mouth = ringArm && (r[0] === 820950676 || r[0] === 158857616);
+      if (mouth && !trim && !avenue && valerianoRadius(a) < 34) continue;
+      const roadStart = trim ? trim.start : pirezCut,
+        roadEnd = trim ? trim.end : l;
       const arm = armIndex(r[0], a);
       const court = r[0] === arenaWay && localVenues(net);
       const startU = court ? arenaCoords(a).u : Infinity;
@@ -1909,7 +1923,9 @@ export class World {
       for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
         if (
           (northJoin && d === l) ||
-          d < pirezCut ||
+          d < roadStart ||
+          d > roadEnd ||
+          (trim && !trim.end) ||
           replacedArm(arm, d) ||
           (southApproach && d === l)
         )
@@ -1917,6 +1933,7 @@ export class World {
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
+          !(ringArm && valerianoRadius({ x, z }) < valerianoOuter + 1) &&
           !(upperWay(r[0]) && roundRadius({ x, z }) < 40.85) &&
           !omitService(r[0], { x, z }) &&
           !farinosClip(r[0], { x, z }) &&
@@ -1942,14 +1959,14 @@ export class World {
         }
       }
       for (
-        let d = pirezCut;
+        let d = roadStart;
         !avenue &&
         !fitted &&
         !net.diaz.has(i) &&
-        d < (northJoin ? northCut : l);
+        d < (northJoin ? northCut : roadEnd);
         d += 3
       ) {
-        const end = Math.min(d + 3, l);
+        const end = Math.min(d + 3, roadEnd);
         const mid = (end + d) / 2;
         if (replacedArm(arm, mid) || (southApproach && d >= 63)) continue;
         if (!inside(a.x + cos * mid, a.z + sin * mid)) continue;
@@ -1965,6 +1982,7 @@ export class World {
         )
           continue;
         if (feriaClip(r[0], midPoint) || alferezClip(r[0], midPoint)) continue;
+        if (ringArm && valerianoRadius(midPoint) < valerianoOuter - 2) continue;
         const survey = nearbySignal(r[0], midPoint);
         const uSurvey =
           hoya || survey ? signalFrame(midPoint, survey).u : Infinity;
@@ -1984,6 +2002,7 @@ export class World {
           if (
             j &&
             !homeSurface &&
+            !(ringArm && valerianoRadius(midPoint) < valerianoOuter + 1.6) &&
             !(hoya ? coversAxis(uSurvey) : Math.abs(uSurvey) < 6) &&
             surface < 4 &&
             !inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }, 43) &&
@@ -2002,6 +2021,8 @@ export class World {
         }
         for (const sign of [-1, 1]) {
           if (splitInfill(r[0], midPoint, sign)) continue;
+          if (ringArm && valerianoRadius(midPoint) < valerianoOuter + 1.6)
+            continue;
           if (
             r[0] === 1248256105 &&
             Math.abs(a.z - 10839.9) < 0.2 &&

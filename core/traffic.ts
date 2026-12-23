@@ -38,6 +38,8 @@ import {
   upperBarOffset,
   upperPhase,
 } from "./alferez-sur.ts";
+import { valerianoLink, valerianoGap } from "./valeriano-lanes.ts";
+import { valeriano, ringWays } from "./valeriano.ts";
 import { farinosGap, farinosLink } from "./farinos-lanes.ts";
 import { farinos, farinosRing, farinosWalk, acrossFarinos } from "./farinos.ts";
 import {
@@ -177,6 +179,9 @@ export function applies(net: Network, i: number) {
   if ((c?.[4] === "forward" && i < 0) || (c?.[4] === "backward" && i > 0))
     return;
   return c;
+}
+function circleLink(net: Network, i: number) {
+  return farinosLink(net, i) ?? valerianoLink(net, i);
 }
 export function controlled(c: Control | undefined) {
   return (
@@ -335,6 +340,7 @@ export class Traffic {
       if (
         net.diaz.has(i) ||
         distance(pos, farinos) < 52 ||
+        distance(pos, valeriano) < 39 ||
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
@@ -428,7 +434,7 @@ export class Traffic {
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
-        link = farinosLink(net, i),
+        link = circleLink(net, i),
         oval = net.diaz.get(i),
         mouth = this.ovalMerges.approach(i),
         control = applies(net, i),
@@ -538,11 +544,22 @@ export class Traffic {
       }
       if (curve) target = Math.min(target, curve.limit(a.t, this.wet));
       if (oval) target = Math.min(target, r[9] ? 5.1 : 3.65);
-      if (link) target = Math.min(target, 4.1);
-      else if (a.next && (net.diaz.has(a.next) || farinosLink(net, a.next)))
+      const nextLink =
+        !link && a.next && d < 45 ? circleLink(net, a.next) : undefined;
+      const roundLink = link && valerianoLink(net, i);
+      const approach =
+        !link && nextLink?.entry && valerianoLink(net, a.next)
+          ? { ...a, edge: a.next, t: -d / nextLink.length }
+          : undefined;
+      if (link)
         target = Math.min(
           target,
-          Math.sqrt(4.1 ** 2 + 4 * Math.max(0, d - 3.5)),
+          link.limit ?? (ringWays.has(r[0]) ? 5.5 : 4.1),
+        );
+      else if (a.next && (net.diaz.has(a.next) || nextLink))
+        target = Math.min(
+          target,
+          Math.sqrt((nextLink?.limit ?? 4.1) ** 2 + 4 * Math.max(0, d - 3.5)),
         );
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
@@ -662,7 +679,7 @@ export class Traffic {
               ? a.lane.edges[1].length
               : undefined) ??
               net.diaz.get(a.next)?.length ??
-              farinosLink(net, a.next)?.length ??
+              circleLink(net, a.next)?.length ??
               (curve ? courtGuide(net, a.next)?.length : undefined) ??
               net.len(a.next));
         const crossing = ahead?.[2] === "crossing";
@@ -884,6 +901,7 @@ export class Traffic {
             control?.[1] === northNode ||
             control?.[1] === pirezNode ||
             farinosWalk(control?.[1]) ||
+            avenueWalk ||
             refuge ||
             control?.[1] === upperRoad.node ||
             flickWalk(control?.[1])) &&
@@ -919,12 +937,43 @@ export class Traffic {
             gap = Math.min(gap, 9.78 * delta - 2.95);
         }
         if (
-          (link || farinosRing.has(r[0])) &&
+          (link || approach || farinosRing.has(r[0])) &&
           "edge" in b &&
           "t" in b &&
           "v" in b
         )
-          gap = Math.min(gap, farinosGap(net, a, b as Agent, along, across));
+          gap = Math.min(
+            gap,
+            (roundLink || approach ? valerianoGap : farinosGap)(
+              net,
+              approach ?? a,
+              b as Agent,
+              along,
+              across,
+            ),
+          );
+        if (
+          b === player &&
+          playerEdge &&
+          (roundLink || approach) &&
+          ringWays.has(net.way(playerEdge)[0])
+        ) {
+          gap = Math.min(
+            gap,
+            valerianoGap(
+              net,
+              approach ?? a,
+              {
+                ...b,
+                edge: playerEdge,
+                t: net.project(b, playerEdge).t,
+                v: "v" in player ? Number(player.v) : 0,
+              },
+              along,
+              across,
+            ),
+          );
+        }
         if (plannedCar(b) && oppositeSlip(a, b.edge)) continue;
         // A leader curving into the holding pocket leaves the straight
         // cone before the rear clears the queue. Keep its arc-length gap.
@@ -1169,7 +1218,7 @@ export class Traffic {
               : overrun /
                   (a.lane?.edges[a.lane.index].length ??
                     net.diaz.get(a.edge)?.length ??
-                    farinosLink(net, a.edge)?.length ??
+                    circleLink(net, a.edge)?.length ??
                     net.len(a.edge)),
           );
           a.wait = 0;
@@ -1182,7 +1231,7 @@ export class Traffic {
           ? passPose(a.passing, a.t * streetLength)
           : ((meeting && spec ? pullInPose(a, spec.base) : undefined) ??
             a.lane?.edges[a.lane.index].position(a.t) ??
-            farinosLink(net, a.edge)?.position(a.t) ??
+            circleLink(net, a.edge)?.position(a.t) ??
             (terraceEntry(a.edge) ||
             net.way(a.edge)[0] === terraceWay ||
             a.fromTerrace

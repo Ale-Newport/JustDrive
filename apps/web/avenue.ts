@@ -1,3 +1,4 @@
+import { buildValeriano } from "./valeriano.ts";
 import { streetPole } from "./street-pole.ts";
 import { paseoEdge } from "../../core/paseo.ts";
 import { promenade } from "./paseo.ts";
@@ -25,6 +26,8 @@ import {
   avenueSlab,
   rampEnd,
   avenueLip,
+  pastMedian,
+  gardenPoint,
   splitEdge,
   interpolate,
   crossSection,
@@ -47,12 +50,12 @@ function surface(net: Network, s: Site): PointAt {
   };
 }
 function stations(a: Avenue) {
-  const cuts = [a.lo, a.hi];
-  for (const c of a.rows) {
+  const cuts = [a.fromU, a.toU, a.toe];
+  for (const c of a.allRows) {
     const middle = (c.lo + c.hi) / 2;
     cuts.push(c.lo - 1, c.lo, middle - 0.225, middle + 0.225, c.hi, c.hi + 1);
   }
-  for (let i = Math.ceil(a.lo); i < a.hi; i += 1.25) cuts.push(i);
+  for (let i = Math.ceil(a.fromU); i < a.toU; i += 1.25) cuts.push(i);
   return cuts.sort((x, y) => x - y);
 }
 const panels = new Map(avenues.map((a) => [a, stations(a)]));
@@ -63,12 +66,14 @@ const gutters = avenues.flatMap((a) => {
     return [u, side < 0 ? lane.left : lane.right];
   };
   return [-1, 1].flatMap((side) =>
-    cuts.slice(1).map((u, i) =>
-      avenueLocal(a, {
-        a: edge(cuts[i], side),
-        b: edge(u, side),
-        width: 1.44,
-      }),
+    cuts.slice(1).flatMap((u, i) =>
+      side < 0 && pastMedian(a, (cuts[i] + u) / 2)
+        ? []
+        : avenueLocal(a, {
+            a: edge(cuts[i], side),
+            b: edge(u, side),
+            width: 1.44,
+          }),
     ),
   );
 });
@@ -79,6 +84,54 @@ const bindAvenue = streetMask(
   avenueDrains,
   alferezGrates.length + mallGrates.length,
 );
+
+// The last garden tapers inside the unpainted area. Its outline is a
+// model, constrained by the ends of the measured diagonal stripes.
+function medianTip(
+  b: Batch,
+  net: Network,
+  inside: Inside,
+  block: (data: number[]) => void,
+) {
+  const point = (angle: number, scale: number, h: number): V => {
+    const p = gardenPoint(angle, scale);
+    return [p.x, net.height(p.x, p.z) + h, p.z];
+  };
+  const centre = point(0, 0, 0.145);
+  if (!inside(centre[0], centre[2])) return;
+  const boundary = [0];
+  for (let i = 0; i <= 36; i++) {
+    const t = (i * Math.PI) / 36;
+    const [x, , z] = point(t, 1, 0);
+    boundary.push(x * 10, z * 10);
+    if (!i) continue;
+    const a = ((i - 1) * Math.PI) / 36;
+    function band(
+      outer: number,
+      inner: number,
+      h: number,
+      H: number,
+      color: number,
+    ) {
+      b.quad(
+        point(a, outer, h),
+        point(t, outer, h),
+        point(t, inner, H),
+        point(a, inner, H),
+        color,
+      );
+    }
+    band(1, 1, -0.12, 0.129, 0x948f88);
+    band(1, 0.994, 0.129, 0.145, 0xd3cabe);
+    band(0.994, 0.958, 0.145, 0.145, i % 2 ? 0xc2bcb1 : 0xd0cbbf);
+    band(0.958, 0.94, 0.145, 0.136, 0x8c8278);
+    band(0.94, 0.82, 0.136, 0.136, stone);
+    band(0.82, 0.804, 0.136, 0.15, 0x887563);
+    for (let j = 4; j > 0; j--)
+      band(0.201 * j, 0.201 * (j - 1), 0.15, 0.15, 0x6a7645);
+  }
+  block(boundary);
+}
 
 function carriageway(
   b: Batch,
@@ -115,7 +168,7 @@ function carriageway(
     const u = cuts[j - 1],
       v = cuts[j],
       mid = (u + v) * 0.5;
-    if (v - u < 0.0001 || !owner(mid)) continue;
+    if (v - u < 0.0001 || pastMedian(a, mid) || !owner(mid)) continue;
     const a0 = walk(u),
       a1 = walk(v),
       m = walk(mid);
@@ -174,7 +227,7 @@ function carriageway(
         W = width(a1, r, v);
       const guide =
         crossing &&
-        a.rows.some((c) => Math.abs(mid - (c.lo + c.hi) * 0.5) < 0.225);
+        a.allRows.some((c) => Math.abs(mid - (c.lo + c.hi) * 0.5) < 0.225);
       const garden = side < 0 && m.clear > 1;
       const ramp = (
         x: number,
@@ -228,7 +281,7 @@ function carriageway(
       }
     }
   }
-  for (const c of a.rows) {
+  for (const c of a.allRows) {
     for (const u of [c.lo - 0.69, c.hi + 0.69]) {
       const q = walk(u).left - 0.47;
       if (!owner(u, q)) continue;
@@ -359,8 +412,10 @@ export function avenuesScene(
 ) {
   if (pavement) {
     promenade(b, props, net, inside, block);
+    medianTip(b, net, inside, block);
+    buildValeriano(b, pavement, net, road, inside);
     for (const a of avenues) {
-      if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 334)
+      if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 370)
         carriageway(b, props, net, group, inside, a, road, pavement, posts);
     }
     bindAvenue(pavement);
@@ -385,7 +440,7 @@ export const avenueShader = `
   bool feloSide=abs(feloW.y)<abs(feloE.y);
   vec2 felo=feloSide?feloW:feloE;
   float feloWidth=feloSide?${avenues[0].gap}:${avenues[1].gap};
-  bool inFelo=abs(feloW.x+32.)<173.&&abs(felo.y)<13.;
+  bool inFelo=abs(feloW.x+32.)<222.&&abs(felo.y)<13.;
   bool onIsland=distance(gcPosition.xz,vec2(46758.1,10874.1))<33.;
   if((inFelo||onIsland)&&distance(vColor.rgb,vec3(.546,.371,.223))<.013){
     vec2 tile=(inFelo?felo:gcPosition.xz)*vec2(2.42,4.84);
@@ -394,7 +449,12 @@ export const avenueShader = `
     float mortar=smoothstep(.443,.493,max(m.x,m.y))*(1.-smoothstep(.15,.64,length(fwidth(tile))));
     diffuseColor.rgb*=.72+.21*hash2(floor(tile))+.17*grain-.24*mortar;
   }
-  if(abs(feloW.x+32.)<210.&&abs(felo.y)<13.4&&distance(vColor.rgb,vec3(.1441,.1812,.0595))<.009){
+  float rVal=distance(gcPosition.xz,vec2(45468.38,11483.69));
+  if(rVal<19.7&&rVal>12.2 && distance(vColor.rgb,vec3(.4793,.3564,.2462))<.011){
+     float dust=gcNoise(gcPosition.xz*.77)*.42+gcNoise(gcPosition.xz*4.4)*.36+grain*.22;
+     diffuseColor.rgb*=.49+dust*.69;
+  }
+  if((rVal<13.2||(abs(feloW.x+32.)<222.&&abs(felo.y)<13.4))&&distance(vColor.rgb,vec3(.1441,.1812,.0595))<.009){
     vec2 g=gcPosition.xz-vec2(45513.,11270.);
     float bed=gcNoise(g*1.52)*.64+gcNoise(g*7.9)*.36;
     diffuseColor.rgb*=.51+.65*bed+.29*grain;

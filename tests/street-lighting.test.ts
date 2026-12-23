@@ -116,13 +116,13 @@ test("Pintor Felo mantiene separadas las coincidencias aéreas, la estimación y
     .filter(([type]) => type === "tree");
   assert.ok(trees.length > 0);
   const sources = rows.flatMap((row) => row.heads.map((h) => h.source));
-  assert.equal(sources.filter((s) => s === "pair").length, 18);
-  assert.equal(sources.filter((s) => s === "single").length, 1);
+  assert.equal(sources.filter((s) => s === "pair").length, 22);
+  assert.equal(sources.filter((s) => s === "single").length, 2);
   assert.equal(sources.filter((s) => s === "estimated").length, 1);
   for (const [i, row] of rows.entries()) {
     const a = avenues[i];
     const bases = avenueLamps.get(a)!;
-    assert.equal(bases.length, 10);
+    assert.equal(bases.length, i ? 12 : 13);
     for (const [
       j,
       {

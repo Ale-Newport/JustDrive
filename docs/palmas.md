@@ -748,24 +748,38 @@ El [análisis del pavimento](../geo/paseo.py) utiliza las tres ortofotos de 20 c
 
 Para detectar una banda se compara su brillo con el de dos perfiles a 55 cm. Se exige que la diferencia supere cinco niveles en al menos el 60 % de la franja central de tres metros. Un máximo local debe tener ocho niveles de contraste mediano y seis de prominencia. Se conservaron las coincidencias a 21 cm o menos de la lectura de 2018 en el vuelo de 2021. La tercera imagen aporta una lectura adicional donde se cumple la misma tolerancia.
 
-Las [40 posiciones conservadas](../core/paseo.json) van desde −147,20 hasta +131,13 m. El paso típico de 3,05 m es la mediana de los intervalos entre 2,65 y 3,45 m. En los huecos y las prolongaciones se interpolaron 94 divisiones hasta completar el tramo de 414,02 m. A lo largo de tres zonas despejadas se buscaron también los dos bordes oscuros paralelos al eje. Las medianas de nueve lecturas por borde los sitúan a −2,55 y +2,00 m. Entre ambos hay 4,55 m.
+Las [40 posiciones conservadas](../core/paseo.json) van desde −147,20 hasta +131,13 m. El paso típico de 3,05 m es la mediana de los intervalos entre 2,65 y 3,45 m. En los huecos y las prolongaciones se interpolaron 107 divisiones hasta completar el tramo de 454 m. A lo largo de tres zonas despejadas se buscaron también los dos bordes oscuros paralelos al eje. Las medianas de nueve lecturas por borde los sitúan a −2,55 y +2,00 m. Entre ambos hay 4,55 m.
 
 ![Banco de madera y borde ajardinado junto a una calzada](media/paseo-banco.jpg)
 
 Las sombras de los árboles y la vegetación dificultan medir los bordes exteriores. El ancho completo de 6,24 m, los 22 cm de las franjas, las losetas, la pendiente transversal y los colores son aproximaciones. Se situaron trece bancos y cinco papeleras en espacios libres entre los setos como ambientación. No se dispone de un inventario de ese mobiliario. El [recorrido peatonal](ingenieria.md#peatones-y-rasantes-en-el-paseo-de-siete-palmas) contempla los tres cruces por etapas y el paso semaforizado.
 
+### Pasos del paseo y rotonda Valeriano García Vilela
+
+Los dos recorridos peatonales enlazan las aceras a través del paseo. Según el extracto de OpenStreetMap, el [itinerario norte](https://www.openstreetmap.org/way/820950675) conecta los nodos 4278024232 y 4278024231. El [itinerario sur](https://www.openstreetmap.org/way/820950681) conecta 4278024221 y 4278024220. Los cuatro nodos indican pasos de cebra sin semáforo. Solo la pareja sur lleva la etiqueta de pavimento táctil. Las guías y los rebajes se han modelado en ambos extremos.
+
+El [extractor de los extremos](../geo/avenue_ends.py) proyecta los tres [recortes del PNOA](#farolas-del-paseo-de-pintor-felo-monzón) sobre los ejes de las calzadas. Entre las 38 franjas del [registro](../core/avenue-ends.json), 37 aparecen en los dos vuelos históricos y 32 en la capa de máxima actualidad. En el paso noroeste solo se conservaron las ocho identificables bajo las copas. Los otros tres tienen diez cada uno. Las cuatro bandas transversales coinciden en los tres vuelos con discrepancias de hasta 11 cm respecto a 2021. Se estimó su prolongación lateral en las zonas tapadas.
+
+![Pareja sur de pasos, mediana, cebreado y acceso a la rotonda](media/valeriano-pasos.jpg)
+
+El extremo ajardinado se aproxima con una semielipse. Para las doce diagonales se conservaron los tramos visibles más largos en 2021 y se compararon sus posiciones con 2018 y la última capa. El contorno de la zona rayada, las líneas de carril, los tres triángulos y el ceda se ajustaron a los perfiles de brillo. Las formas y los grosores son aproximados.
+
+En la [rotonda](https://www.openstreetmap.org/way/1325863151), el [ajuste circular](../geo/valeriano.py) busca la línea interior en 360 direcciones por vuelo. El centro de referencia de 2021 en EPSG 4083 se sitúa aproximadamente en E 455468,38 y N 3108516,31. El radio de la línea interior queda entre 20,43 y 20,45 m, el de la divisoria entre 25,25 y 25,26 m y la señal exterior alrededor de 30 m. Se guardaron [las tres mediciones](../core/valeriano.json). Las 21 discontinuas combinan las posiciones de los dos vuelos históricos. Cuando ninguna de las dos longitudes resultó útil se representaron 2 m.
+
+El centro, los radios y los residuos describen el ajuste sobre imágenes de 20 cm por píxel. La precisión absoluta puede ser menor. La acera, el ajardinamiento, la altura del bordillo, la trayectoria de los vehículos y el alumbrado son estimaciones. En los otros tres brazos quedan por reproducir las isletas, los pasos y el detalle de las aceras. [Datos y licencias](#datos-y-licencias).
+
 ### Farolas del paseo de Pintor Felo Monzón
 
 Se estudiaron ambos lados de la mediana en las vías [820950676 hacia el sur](https://www.openstreetmap.org/way/820950676) y [158857616 hacia el norte](https://www.openstreetmap.org/way/158857616). Las [tres peticiones con sus huellas](../geo/north.json) a los [servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) cubren 210 × 560 m, entre E 455410–455620 y N 3108450–3109010 en EPSG 4083. Se pidieron 1.050 × 2.800 píxeles por imagen. Se usaron los vuelos PNOA de 2018, 2021 y la capa de máxima actualidad. [Datos y licencias](#datos-y-licencias).
 
-Se escogieron a mano veinte ventanas de búsqueda siguiendo las filas de puntos claros sobre la calzada. El [programa de medida](../geo/avenue_lamps.py) recorre cada ventana en pasos de 5 cm sobre la imagen interpolada. Busca una forma clara corta que pierda más de 75 niveles de brillo en ambos extremos y más de 30 a ambos lados. Guarda la posición local y los contrastes por vuelo. El muestreo de la imagen original es de 20 cm por píxel.
+Se escogieron a mano veinticinco ventanas de búsqueda siguiendo las filas de puntos claros sobre la calzada. El [programa de medida](../geo/avenue_lamps.py) recorre cada ventana en pasos de 5 cm sobre la imagen interpolada. Busca una forma clara corta que pierda más de 75 niveles de brillo en ambos extremos y más de 30 a ambos lados. Guarda la posición local y los contrastes por vuelo. El muestreo de la imagen original es de 20 cm por píxel.
 
 | Calzada | Coincidencias en 2018 y 2021 | De ellas, visibles también en la última capa | Solo en la última capa | Estimadas sin detección |
 |---|---:|---:|---:|---:|
-| Oeste, parada 637 | 10 | 9 | 0 | 0 |
-| Este, parada 700 | 8 | 4 | 1 | 1 |
+| Oeste, parada 637 | 13 | 11 | 0 | 0 |
+| Este, parada 700 | 9 | 5 | 2 | 1 |
 
-La separación máxima de los 18 pares en las dos imágenes históricas fue de 22,4 cm. Para ellos se tomó la abscisa de 2021. Las medianas de los desplazamientos longitudinal y transversal hasta la última capa fueron +1,65 y +0,60 m al oeste, y −1,625 y −0,725 m al este, en el sentido de cada calzada. Se aplicó la corrección longitudinal al único candidato visible solo en la última capa. La posición que falta cerca del paso oriental se estimó por continuidad frente a la fila opuesta. El [registro](../core/avenue-lamps.json) distingue las tres procedencias.
+La separación máxima de los 22 pares en las dos imágenes históricas fue de 22,4 cm. Para ellos se tomó la abscisa de 2021. Las medianas de los desplazamientos longitudinal y transversal hasta la última capa fueron +1,65 y +0,60 m al oeste, y −1,65 y −0,70 m al este, en el sentido de cada calzada. Se aplicó la corrección longitudinal a los dos candidatos visibles solo en la última capa. La posición que falta cerca del paso oriental se estimó por continuidad frente a la fila opuesta. El [registro](../core/avenue-lamps.json) distingue las tres procedencias.
 
 Los objetos sobre el nivel del suelo pueden desplazarse entre ortofotos por la perspectiva. También hay sombras, pintura y copas que dificultan la identificación. Las coincidencias sugieren luminarias y permiten estimar su separación. Quedan por confirmar su identidad y la posición de cada base en la acera. En la [escena](../apps/web/avenue.ts) se estiman 85 cm de retranqueo, 2,55 m de brazo y 7,73 m de altura. Las bases se separan al menos 1,10 m de los centros de los árboles cartografiados, 1,37 m de los extremos de los pasos y 70 cm de las entradas modeladas. El [ajuste longitudinal](../core/avenue.ts) llega a 1,90 m en las posiciones con detección y 3,20 m en la estimada.
 
@@ -783,7 +797,7 @@ En esta zona, al norte del tramo comercial, hay cuatro parejas de pasos a lo lar
 
 ![Rebaje junto al paseo con banda táctil y encaminamiento](media/avenida-vado.jpg)
 
-Los 16 rebajes miden 21 mm en el borde y vuelven a 145 mm en la acera. Las alturas y las 25 rejillas son estimaciones. Se revisó la posición de las [20 farolas del paseo](#farolas-del-paseo-de-pintor-felo-monzón). Los 40 setos de la mediana siguen 76 segmentos de OpenStreetMap. Ocho posiciones de árboles coinciden con la zona de paso modelada y se omiten de la escena, la colisión y la sombra hasta revisar la posición relativa de troncos y bordillos.
+Los 24 rebajes miden 21 mm en el borde y vuelven a 145 mm en la acera. Las alturas y las 25 rejillas son estimaciones. Se revisó la posición de las [25 farolas del paseo](#farolas-del-paseo-de-pintor-felo-monzón). Los 40 setos de la mediana siguen 76 segmentos de OpenStreetMap. Ocho posiciones de árboles coinciden con la zona de paso modelada y se omiten de la escena, la colisión y la sombra hasta revisar la posición relativa de troncos y bordillos.
 
 La [medición de copas](../geo/canopy.py) usa también el vuelo de 2018. En los 133 árboles candidatos se evalúan siete perfiles hacia la calzada y se conserva la mediana cuando hay acuerdo entre al menos dos vuelos. Hay 57 resultados en la calzada hacia el sur y 55 hacia el norte. Los [112 alcances](../core/canopy.json) van de 0,9 a 5,5 m. La especie, el diámetro total, la altura y el volumen de las ramas siguen siendo aproximaciones. Las [peticiones de imagen y sus huellas](../geo/north.json) permiten identificar las tres ediciones. Se aplican las [condiciones de los datos de partida](#datos-y-licencias).
 

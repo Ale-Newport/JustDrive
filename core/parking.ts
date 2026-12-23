@@ -1,3 +1,4 @@
+import { ringKerb, kerb, radius } from "./valeriano.ts";
 import { nearHarald, flickEdges } from "./harald.ts";
 import { nearUpper, upperEdges } from "./alferez-sur.ts";
 import { boundary, nearPad } from "./forecourt.ts";
@@ -9,6 +10,8 @@ import { feria, kerbSegments } from "./feria.ts";
 import {
   avenue,
   avenueLip,
+  pastMedian,
+  mouthEdges,
   crossSection,
   avenues,
   avenuePlan,
@@ -667,6 +670,12 @@ export function avenueParking(net: Network): Parked[] {
 // perimeter, including finite ends, before selecting the deepest wheel.
 const edges = [...avenuePlan.refuges.map((r) => [...r, r[0]]), splitEdge];
 export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
+  const r = radius(c);
+  if (Math.abs(r - kerb) < 4) return polylineCurb(c, ringKerb);
+  if (r > 25 && r < 50) {
+    const contact = polylineCurb(c, mouthEdges);
+    if (contact) return contact;
+  }
   const section = boulevard(way, c, 3);
   if (section)
     return straightCurb(
@@ -688,11 +697,11 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
         const lane = crossSection(a, u);
         return side > 0 ? lane.right : -lane.left;
       },
-      a.lo,
-      a.hi,
+      a.fromU,
+      a.toU,
       "profile",
       0.34,
-      (u) => avenueLip(a, u),
+      (u) => (pastMedian(a, u) ? 0 : avenueLip(a, u)),
       (u) => {
         const lane = crossSection(a, u);
         return (lane.left + lane.right) * 0.5;

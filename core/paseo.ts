@@ -1,14 +1,18 @@
 import survey from "./paseo.json";
-import { at, frame, feloWest } from "./light-frame.ts";
-import { avenues, crossSection, avenueSlab, type Avenue } from "./avenue.ts";
+import { at, frame } from "./light-frame.ts";
+import {
+  paseoAxis,
+  paseoEnd,
+  avenues,
+  crossSection,
+  avenueSlab,
+  type Avenue,
+} from "./avenue.ts";
 import { ease, interpolate, blend } from "./profile.ts";
 import type { Point } from "./network.ts";
 
 export { survey as paseoSurvey };
-export const paseoAxis = {
-  ...at(0, survey.offset, feloWest),
-  yaw: feloWest.yaw + Math.atan(survey.slope),
-};
+export { paseoAxis, paseoEnd };
 export const paseoPoint = (u: number, q: number) => at(u, q, paseoAxis);
 export const paseoFrame = (p: Point) => frame(p, paseoAxis);
 function median(values: number[]) {
@@ -24,8 +28,7 @@ export const paseoMeasured = survey.matches.map((row) =>
 const intervals = paseoMeasured.slice(1).map((u, i) => u - paseoMeasured[i]);
 export const paseoPitch = median(intervals.filter((v) => v > 2.65 && v < 3.45));
 export const paseoHalf = 3.12;
-export const paseoStart = -239.6,
-  paseoEnd = 174.42;
+export const paseoStart = -275.75;
 export const paseoCuts: number[] = [];
 // Retain measured bands where repeated. Subdivide only the occluded gaps.
 const anchors = [paseoStart, ...paseoMeasured, paseoEnd];
@@ -66,8 +69,8 @@ const west = 11.46,
   east = -12.36;
 function formation(key: object, surface: (x: number, z: number) => number) {
   function strip(q: number) {
-    const samples = Array.from({ length: 216 }, (_, i) => {
-      const p = paseoPoint(2 * i - 248, q);
+    const samples = Array.from({ length: 254 }, (_, i) => {
+      const p = paseoPoint(2 * i - 288, q);
       return surface.call(key, p.x, p.z);
     });
     const z = samples
@@ -83,7 +86,7 @@ function formation(key: object, surface: (x: number, z: number) => number) {
       );
     return z
       .slice(1, -1)
-      .map((_, i) => [i * 2 - 242, z[i + 1], (z[i + 2] - z[i]) / 4]);
+      .map((_, i) => [i * 2 - 282, z[i + 1], (z[i + 2] - z[i]) / 4]);
   }
   return { west: strip(west), east: strip(east) };
 }
@@ -96,14 +99,14 @@ export function paseoHeight(
   surface: (x: number, z: number) => number,
 ) {
   const { u, q } = paseoFrame({ x, z });
-  if (u <= -237 || u >= 173 || Math.abs(q) >= 22.75) return base;
+  if (u <= -275 || u >= 207 || Math.abs(q) >= 22.75) return base;
   let profile = profiles.get(key);
   if (!profile) {
     profile = formation(key, surface);
     profiles.set(key, profile);
   }
   const w =
-    ease(u, -237, -211) * ease(u, 173, 149) * ease(Math.abs(q), 22.75, 17.92);
+    ease(u, -275, -248) * ease(u, 207, 179) * ease(Math.abs(q), 22.75, 17.92);
   const fall = 0.013;
   const right = (q: number) =>
     interpolate(profile!.west, u) - fall * (q - west);

@@ -33,7 +33,7 @@ test("Siete Palmas · los ocho pasos enlazan las dos lecturas del PNOA con la pi
     marks.flatMap((s) => [s.loSource, s.hiSource]).filter((i) => i < 0).length,
     22,
   );
-  assert.equal(avenueStrokes.length, 1308);
+  assert.equal(avenueStrokes.length, 1694);
   const ovals = avenues.flatMap((a) => a.survey.ovals);
   assert.equal(ovals.length, 15);
   assert.equal(ovals.filter((o) => o.contrast > 40).length, 13);

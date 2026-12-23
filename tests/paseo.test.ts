@@ -59,7 +59,7 @@ test("Pintor Felo conserva las observaciones independientes y el eje peatonal de
       near(paseoFrame(at(u, q, a.site)).q, 0, 0.042);
   near(paseoPitch, 3.05);
   assert.deepEqual(paseoBands, [-2.55, 2]);
-  assert.equal(paseoCuts.length, 136);
+  assert.equal(paseoCuts.length, 149);
   near(paseoCuts[0], paseoStart);
   near(paseoCuts.at(-1)!, paseoEnd);
   for (let i = 1; i < paseoCuts.length; i++) {
@@ -67,7 +67,7 @@ test("Pintor Felo conserva las observaciones independientes y el eje peatonal de
     assert.ok(width > 2.42 && width < 4.13);
   }
 });
-test("Las ocho rampas empalman con el paseo sin salto vertical y siguen el sesgo de cada calzada", () => {
+test("Las doce parejas de rampas empalman con el paseo sin salto vertical y siguen el sesgo de cada calzada", () => {
   for (const a of avenues) {
     for (let u = a.lo; u < a.hi; u += 0.25) {
       const q = paseoEdge(a, u);
@@ -79,7 +79,7 @@ test("Las ocho rampas empalman con el paseo sin salto vertical y siguen el sesgo
       assert.ok(w >= rampEnd(a, true));
       near(avenueSlab(a, u, w, true), 0.145);
     }
-    for (const { lo, hi } of a.rows) {
+    for (const { lo, hi } of a.allRows) {
       const u = (lo + hi) * 0.5,
         s = crossSection(a, u);
       near(avenueFoot(at(u, s.main, a.site)), 0);
@@ -126,11 +126,11 @@ test("La interpolación entre calzadas conserva la cota externa y la pendiente e
     const { x, z } = paseoPoint(u, q);
     return paseoHeight(key, x, z, raw(x, z), raw);
   }
-  for (const u of [-237, -211, 6, 149, 173])
+  for (const u of [-275, -248, -237, -211, 6, 149, 173, 179, 191, 207])
     for (const q of [-22.75, -17.92, -6, 0, 6, 17.92, 22.75]) {
       const { x, z } = paseoPoint(u, q),
         h = level(u, q);
-      if (u === -237 || u === 173 || Math.abs(q) === 22.75) near(h, raw(x, z));
+      if (u === -275 || u === 207 || Math.abs(q) === 22.75) near(h, raw(x, z));
       near(
         (level(u + 0.001, q) - h) * 1000,
         (h - level(u - 0.001, q)) * 1000,

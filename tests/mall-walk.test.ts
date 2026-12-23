@@ -173,16 +173,47 @@ test("Pintor Felo Monzón · no se reanuda la marcha al rebasar los 7,5 m de esp
   const route = avenuePaths(net)[0];
   const p = offset(route.at(route.stops[0].station), -17, 12);
   const traffic = new Traffic(net, 3, 20);
-  let held = 0;
-  for (let n = 0; n < 2160; n++) {
-    if (n % 30 === 0) traffic.populate(p);
+  // Recreate the precise stopped position instead of relying on the
+  // random slot to arrive there after more than a minute of other trips.
+  const edge = 211667;
+  let held = 0,
+    placed = false,
+    resumed = false;
+  for (let n = 0; n < 65 * 30; n++) {
     traffic.tick(1 / 30, n / 30, p);
-    if (n < 2025) continue;
-    const c = traffic.agents.find((a) => a.slot === 11);
-    if (!c || !traffic.avenue.requested.has(4278024228)) continue;
-    assert.equal(c.edge, 211667);
-    assert.ok(c.v < 0.05 && (1 - c.t) * net.len(c.edge) > 6);
-    held++;
+    const requested = traffic.avenue.requested.has(4278024228);
+    if (requested && !placed) {
+      const t = 1 - 7.32 / net.len(edge);
+      traffic.agents.push({
+        ...net.point(edge, t, true),
+        slot: 11,
+        edge,
+        t,
+        v: 0.04,
+        wait: 0,
+        next: 211668,
+        indicator: 0,
+        braking: true,
+        done: false,
+        target: 0.8,
+      });
+      placed = true;
+    }
+    const c = traffic.agents[0];
+    if (!c) continue;
+    if (!requested) {
+      if (c.edge === 211668 && c.v > 1) {
+        resumed = true;
+        break;
+      }
+      continue;
+    }
+    assert.equal(c.edge, edge);
+    assert.ok(c.v < 0.05 && (1 - c.t) * net.len(c.edge) > 7.25);
+    if (
+      traffic.avenue.walkers.some((w) => !w.route && w.style === 1 && w.walking)
+    )
+      held++;
   }
-  assert.ok(held > 100);
+  assert.ok(held > 230 && resumed);
 });

@@ -15,8 +15,8 @@ from mall_walk import Survey, grid, rounded
 sites = json.loads(Path("core/signals.json").read_text())["sites"][1:3]
 tracks = json.loads(Path("core/avenue.json").read_text())["tracks"]
 seeds = [
-    [-206, -165, -124, -84, -44, -4, 35, 76, 117, 148],
-    [-148, -123, -76, -35, 3.5, 44, 85, 125, 165, 206.5],
+    [-265.2, -245.1, -206, -165, -124, -84, -44, -4, 35, 76, 117, 148, 178.3],
+    [-178, -148, -123, -76, -35, 3.5, 44, 85, 125, 165, 206.5, 245],
 ]
 images = [Survey("pintor" + t + ".jpg") for t in ["18", "21", ""]]
 
@@ -54,7 +54,10 @@ def measure(i, year, shift):
             images[year],
             sites[i],
             s + shift[0],
-            tr["offset"] + tr["slope"] * s + (2.39 if i else 0.99) + shift[1],
+            tr["offset"]
+            + tr["slope"] * s
+            + (2.39 if i else 1.99 if s < -260 else 0.99)
+            + shift[1],
         )
         for s in seeds[i]
     ]

@@ -89,6 +89,7 @@ try {
       const {
         avenues,
         avenueStrokes,
+        approachStrokes,
         lampReach,
         avenueDrains,
         avenueOrigin,
@@ -151,7 +152,7 @@ try {
           junction || mall || avenue || school ? undefined : approaches[arm];
         const road = mall ? roads[arm < 8 ? arm >> 1 : arm - 8] : undefined;
         const track = avenue
-          ? avenues[arm < 8 ? arm >> 2 : arm - 8]
+          ? avenues[arm < 8 ? arm >> 2 : arm < 10 ? arm - 8 : (arm - 10) >> 1]
           : undefined;
         const onBend = school && arm >= 7;
         const sideStreet = school && arm >= 4;
@@ -167,7 +168,9 @@ try {
                   : schoolRows[arm]
           : arm < 8
             ? track?.rows[arm % 4]
-            : undefined;
+            : avenue && arm >= 10
+              ? track.ends[arm % 2]
+              : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const paseo = avenue && name.startsWith("paseo");
         const yieldView = school && name.startsWith("yield");
@@ -593,10 +596,20 @@ try {
         if (paseo) {
           const { Traffic } = await import("/core/traffic.ts");
           const traffic = new Traffic(net, 3, 7, rain),
-            watch = paseoPoint(-5, 23);
+            watch = paseoPoint(
+              name === "paseoHatch" || name === "paseoSouth"
+                ? 174
+                : name === "paseoEntry"
+                  ? -240
+                  : -5,
+              23,
+            );
           clock =
             {
               paseoBand: 2,
+              paseoHatch: 6,
+              paseoSouth: 5,
+              paseoEntry: 7,
               paseoBus: 19,
               paseoTurn: 21,
               paseoFoot: 18.5,
@@ -740,6 +753,11 @@ try {
               return arm !== 4 && u > 70 === (arm === 1);
             }
             if (avenue) {
+              if (
+                avenueStrokes.indexOf(mark) >=
+                avenueStrokes.length - approachStrokes.length
+              )
+                return arm === 11;
               const { u, q } = frame(
                 {
                   x: (a[0] + b[0]) / 2 + avenueOrigin.x,
@@ -749,7 +767,7 @@ try {
               );
               return (
                 Math.abs(q) < 10 &&
-                track.rows.every(
+                track.allRows.every(
                   (r) => Math.abs(u - mid) <= Math.abs(u - (r.lo + r.hi) / 2),
                 )
               );
@@ -921,9 +939,13 @@ try {
           };
           contrast = stripes.map(([q, u, l, r], i) => {
             const gaps = [];
-            if (a || junction || school ? i > 0 : i % 10)
+            if (a || junction || school || avenue ? i > 0 : i % 10)
               gaps.push(sample((l + stripes[i - 1][3]) * 0.5, u));
-            if (a || junction || school ? i < stripes.length - 1 : i % 10 < 9)
+            if (
+              a || junction || school || avenue
+                ? i < stripes.length - 1
+                : i % 10 < 9
+            )
               gaps.push(sample((r + stripes[i + 1][2]) * 0.5, u));
             return Math.round(sample(q, u) - Math.max(...gaps));
           });
@@ -1628,6 +1650,19 @@ try {
             [0, q, 0],
             i,
           ]),
+          ...[3.98, -4.1, 0.5, 1.81].map((q, i) => [
+            "zebra" + ["NW", "SW", "SE", "NE"][i],
+            i === 2 ? -9 : -12,
+            2,
+            [0.35, q, 9.3],
+            [0, q, 0],
+            10 + i,
+          ]),
+          ["paseoRing", 160, 2, [190, 4, 43], [216, -2, 0], 8],
+          ["paseoGiveWay", 163, 2, [179, 12, 1.56], [198, 11, 0], 8],
+          ["paseoHatch", 153, 2, [169, 1, 18], [184, 0, 0], 8],
+          ["paseoSouth", 148, 2, [161, 11, 1.53], [175, 10, 1.04], 8],
+          ["paseoEntry", -262, 2, [-252, 12, 1.55], [-236, 11, 1.05], 8],
           ["paseoBand", -111, 2, [-118, 0.45, 1.52], [-98, 0.2, 1.34], 8],
           ["paseoBench", -123, 2, [-124, 0.37, 1.41], [-121, -3.03, 0.86], 8],
           ["paseoHigh", -35, 2, [-52, -3.55, 13], [-24, 0, 0.2], 8],
@@ -1826,12 +1861,16 @@ try {
           ? low && row.name === "centre"
             ? { posts: 10, lit: 7, impacts: 120, occupied: 0 }
             : { posts: 11, lit: 8, impacts: 132, occupied: 0 }
-          : {
-              posts: 40,
-              lit: 20,
-              impacts: 480,
-              occupied: 0,
-            },
+          : // The nine low-quality sectors at zebra2 end before the
+            // three northern heads and the four northern bollards.
+            low
+            ? { posts: 46, lit: 22, impacts: 552, occupied: 0 }
+            : {
+                posts: 53,
+                lit: 25,
+                impacts: 636,
+                occupied: 0,
+              },
       );
     if (row.coverage) assert.equal(row.coverage.gaps.length, 0);
     if (row.contrast) {
@@ -1853,7 +1892,9 @@ try {
               ? [11, 10, 9, 10][shot[5]]
               : central
                 ? 20
-                : 10,
+                : avenue && shot[5] === 10
+                  ? 8
+                  : 10,
       );
       assert.ok(Math.min(...row.contrast) > 15);
     }
@@ -1876,9 +1917,9 @@ try {
                   ? 1248256105
                   : 44886592
         : avenue
-          ? shot[5] === 0
+          ? shot[5] === 0 || shot[5] === 10 || row.name === "paseoEntry"
             ? 31545156
-            : shot[5] < 4 || shot[5] === 8
+            : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
               ? 820950676
               : 158857616
           : mall
