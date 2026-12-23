@@ -1,4 +1,4 @@
-// node --import tsx tools/pilar-free.mjs [seeds]
+// node --import tsx tools/pilar-free.mjs [seeds] [--drain]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
@@ -8,9 +8,12 @@ import { hullContact, trafficModel } from "../core/contact.ts";
 import { distance } from "../core/network.ts";
 const seeds = Number(process.argv[2] ?? 16),
   notes = [];
+const drain = process.argv.includes("--drain");
 const spec = (a) => cars[trafficModel(a.slot)];
 for (const wet of [false, true]) {
-  let seen = 0,
+  let pending = 0,
+    servedAt = 0,
+    seen = 0,
     passed = 0,
     checks = 0,
     bar = 0,
@@ -24,13 +27,20 @@ for (const wet of [false, true]) {
       stops = new Set();
     const view = pilarPoint(seed % 2 === 0 ? -27 : 20, -25);
     let fault;
-    for (let n = 0; n < 2700; n++) {
-      if (n % 30 === 0) t.populate(view);
+    for (let n = 0; n < (drain ? 6300 : 2700); n++) {
+      // Close admission after 90 seconds and track the same cars to the last guided edge.
+      if (n === 2700) pending += known.size - done.size;
+      if (n >= 2700 && known.size === done.size) break;
+      if (n < 2700 && n % 30 === 0) t.populate(view);
       t.tick(1 / 30, n / 30, view);
+      if (n >= 2700) {
+        servedAt = Math.max(servedAt, (n + 1 - 2700) / 30);
+        for (const a of known) if (!a.lane?.pilar) done.add(a);
+      }
       const nearby = t.agents.filter((a) => distance(a, pilarPoint(0, 7)) < 42);
       for (const [j, a] of nearby.entries()) {
         if (a.lane?.pilar) {
-          if (!known.has(a)) {
+          if (n < 2700 && !known.has(a)) {
             const key = a.lane.pilar;
             turns[key] = (turns[key] ?? 0) + 1;
             known.add(a);
@@ -62,6 +72,14 @@ for (const wet of [false, true]) {
         }
       }
     }
+    if (drain && known.size !== done.size)
+      notes.push({
+        seed,
+        wet,
+        held: [...known]
+          .filter((a) => !done.has(a))
+          .map((a) => [a.edge, a.lane?.pilar, a.t, a.v]),
+      });
     seen += known.size;
     passed += done.size;
     bar += stops.size;
@@ -73,6 +91,7 @@ for (const wet of [false, true]) {
       seeds,
       seen,
       passed,
+      ...(drain ? { pending, servedAt } : {}),
       turns,
       checks,
       bar,

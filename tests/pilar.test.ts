@@ -4,6 +4,8 @@ import { net } from "./network-fixture.ts";
 import { Traffic, applies } from "../core/traffic.ts";
 import { approach, venues } from "../core/venues.ts";
 import { angle, distance } from "../core/network.ts";
+import { trafficModel, hullDistance } from "../core/contact.ts";
+
 import { cars, vehicle } from "../core/vehicle.ts";
 import { sackCurb } from "../core/parking.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
@@ -156,5 +158,50 @@ test("Donante Altruista · parada completa y enlace con Diego antes del ceda", (
     assert.ok(stop >= 30);
     assert.deepEqual([...seen], [56669, 56670, 56608]);
     assert.equal(a.edge, 56609);
+  }
+});
+test("Diego hacia Guillermo · completa el giro con otro vehículo esperando en el sentido opuesto", () => {
+  for (const wet of [false, true]) {
+    const tr = new Traffic(net, 0, 17, wet);
+    const spawn = (
+      key: "SE" | "EW",
+      slot: number,
+      j: number,
+      d: number,
+      v: number,
+    ): Traffic["agents"][number] => {
+      const lane = pilarRoute(key);
+      lane.index = j;
+      const e = lane.edges[j],
+        t = (lane.hold - d - lane.offsets[j]) / e.length;
+      assert.ok(t >= 0 && t < 1);
+      return {
+        ...params,
+        ...e.position(t),
+        edge: e.edge,
+        slot,
+        t,
+        v,
+        next: e.next!,
+        lane,
+      };
+    };
+    const a = spawn("SE", 9, 0, 4.31, 2.4),
+      b = spawn("EW", 14, 1, 3.54, 0);
+    tr.agents.push(a);
+    let margin = Infinity;
+    for (let n = 0; n < 45 * 30; n++) {
+      if (n === 35) tr.agents.push(b);
+      tr.tick(1 / 30, n / 30, player, 0);
+      if (n >= 35 && a.lane && b.lane)
+        margin = Math.min(
+          margin,
+          hullDistance(a, cars[trafficModel(9)], b, cars[trafficModel(14)]),
+        );
+      if (n >= 35 && !a.lane && !b.lane) break;
+    }
+    assert.equal(a.lane, undefined);
+    assert.equal(b.lane, undefined);
+    assert.ok(Number.isFinite(margin) && margin > 1.7);
   }
 });

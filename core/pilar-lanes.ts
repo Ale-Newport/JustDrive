@@ -409,6 +409,21 @@ export class PilarPriority {
       }
     }
   }
+  // The tangent of the south-to-east arc briefly points at the eastern
+  // queue. Its first car is held on the far side of the painted separator.
+  // Limit this exception to the holder and the incoming guided lane.
+  passesQueue(a: Driver, b: Driver) {
+    return (
+      this.owner === a &&
+      onPilar(a.lane) &&
+      onPilar(b.lane) &&
+      a.lane.pilar === "SE" &&
+      a.lane.edges[a.lane.index].edge === 76362 &&
+      b.lane.pilar[0] === "E" &&
+      station(b, b.lane) <= b.lane.hold - 3
+    );
+  }
+
   gap(a: Driver) {
     const l = a.lane;
     if (!onPilar(l)) return;

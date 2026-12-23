@@ -1133,6 +1133,8 @@ export class Traffic {
             b.t * b.lane.edges[0].length - a.t * a.lane.edges[0].length;
           if (lead > 0) gap = Math.min(gap, lead - 3.12);
         }
+        if (plannedCar(b) && this.pilarPriority.passesQueue(a, b)) continue;
+
         // At the STOP a bending lane briefly points at the opposite queue.
         // The reservation already keeps their swept paths separated.
         if (

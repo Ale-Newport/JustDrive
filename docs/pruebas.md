@@ -2,7 +2,7 @@
 
 ## Virgen del Pilar y Donante Altruista
 
-Pasaron la compilación, 605 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción a partir del PBF y los tres recortes reprodujo el JSON con SHA-256 `ae9b7b2fdc45e18af3fb367fc1472784e3fee6f16244b446f93cf0b04a28d539`. Los [comandos de reproducción](ingenieria.md#miniglorieta-de-diego-y-donante-altruista) permiten separar medidas del mapa y resultados de la simulación.
+Pasaron la compilación, 606 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción a partir del PBF y los tres recortes reprodujo el JSON con SHA-256 `ae9b7b2fdc45e18af3fb367fc1472784e3fee6f16244b446f93cf0b04a28d539`. Los [comandos de reproducción](ingenieria.md#miniglorieta-de-diego-y-donante-altruista) permiten separar medidas del mapa y resultados de la simulación.
 
 ### Apoyos en los seis giros
 
@@ -27,7 +27,13 @@ La diferencia cambia de signo en parte de la serie. Las distancias se refieren a
 
 En [256 casos de tres llegadas](../tools/pilar-traffic.mjs), con ocho combinaciones de destinos, ocho repartos de vehículos, en seco y con lluvia, se comparó la entrada despejada con la ocupación inicial por el jugador durante doce segundos. Los 768 agentes salieron del cruce. La última salida se registró a los 45,27 s. El margen mínimo entre carrocerías fue 1,66 m y frente al jugador detenido 7,52 m.
 
-Con generación normal aparecieron alcances al oeste y conflictos en el acceso oriental y junto a coches aparcados. Se ajustaron la anticipación al frenar, los giros de salida y la ubicación de los estacionados. En la [repetición de 36 semillas por firme](../tools/pilar-free.mjs), 90 s cada una, se observaron 593 agentes en los giros y se vio terminar a 499. En 213.132 comprobaciones de proximidad dentro de la zona no se detectó contacto entre coches ni contra los estacionados. No se comprobó el desenlace de los 94 restantes. En Pacuco Penichet se repitieron 16 semillas por firme. En Valeriano se completaron 448 salidas en 56 escenarios de bloqueo y 2.880 incorporaciones.
+Con generación normal aparecieron alcances al oeste y conflictos en el acceso oriental y junto a coches aparcados. Se ajustaron la anticipación al frenar, los giros de salida y la ubicación de los estacionados. En los primeros 90 s se vieron terminar 499 de 593 giros. Al prolongar la observación sin generar más tráfico, 24 coches seguían parados tras dos minutos adicionales. En cuatro escenarios, un conductor que giraba desde Diego hacia Guillermo confundía el primero de la cola contraria con un obstáculo en su carril.
+
+El [caso de regresión](../tests/pilar.test.ts) reproduce el bloqueo en seco y mojado. Se corrigió el seguimiento durante el giro que tiene la reserva de paso, solo cuando el otro coche espera en el carril de entrada al este, a tres metros o más de su marca. En la repetición de ese caso ambas carrocerías dejaron un margen mínimo de 1,82 m.
+
+En la [serie final de 36 semillas por firme](../tools/pilar-free.mjs), 529 de los 605 coches completaron su giro en los primeros 90 s. Se dejó de generar tráfico y se siguió a los 76 restantes. Terminaron los 39 en seco y los 37 con lluvia, en un máximo de 54,34 s y 27,10 s adicionales respectivamente. En 203.548 comprobaciones de proximidad dentro de la zona no se detectó contacto entre coches ni contra los estacionados. Cambiar la circulación también afecta a la generación posterior de agentes. Por eso varía el número de giros con las mismas semillas.
+
+En Pacuco Penichet se repitieron 16 semillas por firme. En Valeriano se completaron 448 salidas en 56 escenarios de bloqueo y 2.880 incorporaciones.
 
 ### Imagen y conducción local
 
