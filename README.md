@@ -94,9 +94,9 @@ En **Academia → 23. Conducción nocturna** puedes [salir hacia La Feria por Ho
 
 ![Conducción nocturna desde el asiento del conductor en Hoya del Enamorado](docs/media/noche-hoya.jpg)
 
-En **Academia → 11. Intersecciones** puedes [girar hacia Hoya del Enamorado](docs/uso.md#giro-en-alférez-provisional). Frena antes del paso oblicuo, deja pasar al peatón y a la guagua 35 y completa el giro sin salir de tu carril.
+En **Academia → 11. Intersecciones** puedes [girar hacia Hoya del Enamorado](docs/uso.md#giro-en-alférez-provisional). Detente antes de la línea oblicua, deja pasar al peatón y a la guagua 35 y completa el giro hacia la derecha. El informe mide el margen desde la esquina delantera que más se acerca a la línea. En **Punto de partida → Alférez Provisional · Avenida de La Feria** puedes comparar la frenada en seco y con lluvia sobre las [franjas del paso](docs/palmas.md#paso-oblicuo-y-aceras-de-alférez).
 
-![Acceso sur de Alférez Provisional con lluvia en el simulador](docs/media/alferez-lluvia.jpg)
+![STOP oblicuo en el cruce de Alférez y La Feria bajo la lluvia](docs/media/alferez-stop.jpg)
 
 En **Academia → 13. Ceda el paso** puedes [tomar la primera salida hacia La Feria](docs/uso.md#ceda-el-paso-en-la-feria). Mira a la izquierda desde la cabina mientras el otro coche pasa por delante. El informe indica cuánto esperaste, a qué velocidad entraste y qué margen dejaste antes del paso de peatones.
 

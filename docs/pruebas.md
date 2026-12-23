@@ -1,5 +1,64 @@
 # Validación de JustDrive
 
+## El STOP de Alférez y La Feria
+
+El 23 de diciembre de 2026 se reprodujo dos veces el [ajuste de las ortofotos](palmas.md#paso-oblicuo-y-aceras-de-alférez) con coincidencia byte a byte. Pasaron 389 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de dos módulos. En 42 recorridos a los 21 municipios se acumularon 1.243,71 km sin recolocaciones.
+
+### Frenada en los pasos de Alférez
+
+El [ensayo](../tools/arena-braking.mjs) aplica el freno a fondo a 30 km/h en ambos sentidos con los doce modelos. Se repite en seco, con 3 mm de agua y con el mismo agua y perfil de terreno anulando la pintura. En el paso oblicuo se sigue la dirección de la calle. La última columna compara cada vehículo con su propio control. En las 96 parejas la pintura alargó la distancia en mojado. Son resultados del simulador.
+
+| Paso | Seco | Con agua | Con agua sin pintura | Diferencia en mojado |
+|---|---:|---:|---:|---:|
+| Norte oblicuo | 3,84–5,39 m | 6,16–8,13 m | 5,48–7,26 m | 0,56–0,96 m |
+| Sur | 3,81–5,47 m | 5,86–8,35 m | 5,23–7,40 m | 0,54–1,45 m |
+| Este | 3,77–5,25 m | 5,73–8,00 m | 5,49–7,10 m | 0,18–1,08 m |
+| Intermedio | 3,77–5,24 m | 5,73–8,12 m | 5,53–7,19 m | 0,15–0,97 m |
+
+### Relieve y carga por rueda
+
+La [prueba del terreno](../tests/alferez-walk.test.ts) compara dos perfiles sobre 24.125 puntos de calzada a intervalos de 25 cm dentro de un radio de 45 m. Se calcula el módulo del gradiente con diferencias centradas. Para la torsión se resta la suma de las cotas de una diagonal a la de la otra y se divide por cuatro. La prueba usa 2,60 m de batalla y 1,54 m de vía con tres orientaciones por punto.
+
+| Magnitud | Ajuste anterior | Cruce con el MDT y transición a los accesos |
+|---|---:|---:|
+| Gradiente máximo en cualquier dirección | 49,41 % | 17,38 % |
+| Puntos con gradiente mayor del 15 % | 1.633 | 1.787 |
+| Torsión máxima en valor absoluto | 92,35 mm | 20,00 mm |
+| Casos por encima del límite de 45 mm | 2.275 | 0 |
+
+El cambio elimina un pico entre dos calzadas e incrementa en 154 los puntos por encima del 15 %. El gradiente incluye el desnivel transversal. Queda por contrastar la rasante real.
+
+En el primer [ensayo de rebajes](../tools/central-ramp.mjs), al bajar por la esquina noreste una rueda se quedó sin carga y en otro vehículo se registró un pico de 4,47 veces la carga estática. Se aisló un salto al cambiar el segmento de bordillo más cercano y una torsión del propio terreno. Con ambas correcciones se repitieron 192 subidas y 192 bajadas a 13 km/h iniciales, con y sin agua, y 384 controles anulando la altura local. Se cruzaron los ocho rebajes en ambos sentidos con los doce modelos. Todas las ruedas pasaron por apoyo mixto y mantuvieron carga positiva. Los extremos de carga fueron 0,419 y 1,608 veces la estática. El recorrido relativo de suspensión llegó a 39,2 mm. Las pruebas de frenada y rebajes de la glorieta de La Feria también volvieron a pasar.
+
+![Rejilla simulada junto al bordillo de la Avenida de La Feria](media/alferez-rejilla.jpg)
+
+Se comprobó la cobertura completa en el centro y del 50 % en ambos bordes laterales de las 32 rejillas. Se verificaron la altura, la pendiente transversal y el cambio de agarre en mojado. La prueba de suspensión se hace sin obstáculos ni tráfico.
+
+### Incorporación hacia el sur y giro hacia Hoya
+
+El [ensayo de tráfico](../tools/alferez-traffic.mjs) identifica los modelos por el número estable de cada coche. Se reprodujeron dos solapamientos en seco. En la semilla 52 un seguidor alcanzaba al coche parado en la curva. En la 116 un coche que seguía de frente alcanzaba al que ya se había incorporado. La [distancia entre vehículos](../core/alferez-lanes.ts) tiene en cuenta el arco pendiente y quién ha rebasado la zona de cesión. Se corrigió también una parada ante la cola del sentido contrario que quedaba en la prolongación de la tangente de la curva.
+
+Se repitieron 144 sesiones de 90 s a 30 Hz por condición, repartidas entre tres niveles de tráfico. En seco entraron 772 vehículos y salieron 711. En mojado entraron 781 y salieron 723. Se cuenta una entrada a menos de 8 m del centro y una salida al superar los 19 m tras entrar. Se registraron 288 visitas de guaguas en cada serie. No se detectaron solapamientos de carrocerías dentro del radio de 25 m ni centros fuera del firme en las vías comprobadas. La diferencia entre entradas y salidas incluye a quienes siguen dentro al corte. No se ha descartado todo bloqueo.
+
+En Chrome se completó la demostración y se repitió la maniobra en la práctica con lluvia y mando virtual. El informe del giro de 65 m registró 12,5 s en parado, 1,6 m de margen al STOP y 9,9 km/h al entrar. Se recuperó tras recargar y se detectó una infracción intencionada al cruzar sin detenerse. En conducción libre se alcanzaron 23,8 km/h con tráfico alto y lluvia y el vehículo volvió a detenerse.
+
+![Luz de las farolas y marcas en los cuatro ramales del cruce de Alférez](media/alferez-cruce-noche.jpg)
+
+En [68 capturas de Chrome](../tools/park-front.mjs) a 1.360 × 808 se probaron 17 vistas en detalle alto, bajo, con lluvia y de noche. En cada modalidad se encontraron en la malla los 8.172 puntos de prueba, nueve por cada uno de los 876 trazos y 32 rejillas, incluidas las referencias de cada rejilla. En las 45 franjas se comparó la mediana de 15 muestras del centro con la del hueco contiguo más claro. Las diferencias mínimas fueron de 136 niveles de 255 en detalle alto, 146 en bajo y 39 con lluvia. De noche se comprobó la cobertura geométrica sin aplicar el umbral diurno.
+
+La [prueba de navegadores](../tools/browsers.mjs) se repitió desde la misma salida a 1.280 × 720 con lluvia. Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 cargaron la calle, admitieron el cambio de cámara y el limpiaparabrisas, alcanzaron 13 km/h y generaron el informe sin errores de consola. Para Firefox y WebKit se usaron las compilaciones de Playwright de la caché local del proyecto.
+
+### Fluidez en el acceso al STOP
+
+Se probó [Electron](../tools/benchmark-desktop.mjs) a 1.920 × 1.080 en el Apple M2 Max en cabina, con detalle alto, lluvia de 3 mm y tráfico alto. Se aceleró y se frenó en la aproximación corta. En cada apertura se tomaron ocho ventanas de medida. La carga se mide a partir de pulsar el botón de inicio.
+
+| Perfil | Menú | Carga | Intervalos | Mayor percentil 95 por ventana | Intervalo máximo |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 2,48 s | 14,85 s | 871 | 18,3 ms | 26,6 ms |
+| Reutilizado | 2,37 s | 2,84 s | 883 | 17,9 ms | 25,4 ms |
+
+Ningún intervalo superó los 50 ms en estas dos aproximaciones. En la primera apertura transcurrieron 9,92 s entre los registros de iluminación de la calle y vista trasera. La medición incluye el tiempo que se pasó parado tras frenar y cubre un solo equipo. Sigue pendiente aislar los tirones observados al frenar en Hoya.
+
 ## Glorieta de La Feria y Hoya norte
 
 El 22 de diciembre de 2026 se reprodujeron dos veces los datos de [La Feria](../core/feria-walk.json) y del [paso central](../core/central-walk.json). Ambos archivos coincidieron byte a byte con los del proyecto. Las [cinco pruebas nuevas](../tests/feria-walk.test.ts) cubren la procedencia de las franjas, ambos bordes de cada una, las ocho rampas, la unión de las máscaras en dos sectores y dos conflictos de tráfico. Pasaron 383 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso por tamaño de módulo. En 42 recorridos automáticos a los 21 municipios se sumaron 1.243,71 km sin recolocaciones.

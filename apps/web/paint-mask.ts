@@ -13,6 +13,7 @@ export function rasterize(
   data: Uint8Array,
   stride = 1,
   channel = 0,
+  feather = false,
 ) {
   const halfPixel = 0.5 / density;
   for (const {
@@ -47,7 +48,11 @@ export function rasterize(
           t = x * c + y * s,
           v = y * c - x * s;
         const d = Math.max(-t, t - len, Math.abs(v) - width * 0.5);
-        const ink = Math.min(1, 0.5 - d * density);
+        // The curb shadow has a radial falloff and round ends so that
+        // adjoining segments meet without visible joins at corners.
+        const ink = feather
+          ? 1 - (2 * Math.sqrt(v * v + Math.max(0, -t, t - len) ** 2)) / width
+          : Math.min(1, 0.5 - d * density);
         if (ink > 0) {
           const index = (j * W + i) * stride + channel;
           data[index] = Math.max(data[index], Math.round(ink * 255));

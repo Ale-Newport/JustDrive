@@ -40,6 +40,13 @@ for (const [app, type, opts] of [
           .locator('[data-go="' + action + '"]:visible')
           .first()
           .click();
+    } else if (process.argv.includes("--alferez")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:14"]').click();
+      assert.match(
+        await page.locator("#street").innerText(),
+        /Alférez Provisional/,
+      );
     } else if (process.argv.includes("--bus")) {
       await page.click("#place");
       await page.locator('[data-go="venue:7"]').click();

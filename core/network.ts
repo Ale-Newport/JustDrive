@@ -57,7 +57,13 @@ import {
   upperPaint,
   upperArea,
 } from "./alferez-sur.ts";
-import { nearAlferez, alferezPaint } from "./alferez.ts";
+import {
+  alferez,
+  nearAlferez,
+  alferezPaint,
+  alferezArea,
+  alferezContact,
+} from "./alferez.ts";
 import { nearFeria, feriaPaint, feriaRamp, feriaArea } from "./feria.ts";
 import { boulevard, commercialLane, mallPaint, mallArea } from "./mall.ts";
 import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
@@ -509,6 +515,7 @@ export class Network {
             bends ||
             lights ||
             oval ||
+            junction ||
             circle ||
             arena ||
             flick ||
@@ -517,39 +524,43 @@ export class Network {
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = circle
-            ? Math.min(
-                1,
-                feriaArea(point, yaw, s.tread, scale) +
-                  (hoya ? homeArea(point, yaw, s.tread, scale) : 0),
-              )
-            : arena
-              ? arenaArea(point, yaw, s.tread, scale)
-              : oval
-                ? diazArea(point, yaw, s.tread, scale)
-                : flick || hillside
-                  ? Math.min(
-                      1,
-                      (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
-                        (hillside ? upperArea(point, yaw, s.tread, scale) : 0),
-                    )
-                  : bends
-                    ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
-                    : ramp
-                      ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
-                      : shopping
-                        ? mallArea(shopping, point, yaw, s.tread, scale)
-                        : fondos
-                          ? fondosArea(
-                              point,
-                              yaw,
-                              s.tread,
-                              this.twoLaneCourse,
-                              scale,
-                            )
-                          : lights && !hoya
-                            ? signalArea(lights, point, yaw, s.tread, scale)
-                            : homeArea(point, yaw, s.tread, scale);
+          const share =
+            circle || junction
+              ? Math.min(
+                  1,
+                  (circle ? feriaArea(point, yaw, s.tread, scale) : 0) +
+                    (junction ? alferezArea(point, yaw, s.tread, scale) : 0) +
+                    (hoya ? homeArea(point, yaw, s.tread, scale) : 0),
+                )
+              : arena
+                ? arenaArea(point, yaw, s.tread, scale)
+                : oval
+                  ? diazArea(point, yaw, s.tread, scale)
+                  : flick || hillside
+                    ? Math.min(
+                        1,
+                        (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
+                          (hillside
+                            ? upperArea(point, yaw, s.tread, scale)
+                            : 0),
+                      )
+                    : bends
+                      ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
+                      : ramp
+                        ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
+                        : shopping
+                          ? mallArea(shopping, point, yaw, s.tread, scale)
+                          : fondos
+                            ? fondosArea(
+                                point,
+                                yaw,
+                                s.tread,
+                                this.twoLaneCourse,
+                                scale,
+                              )
+                            : lights && !hoya
+                              ? signalArea(lights, point, yaw, s.tread, scale)
+                              : homeArea(point, yaw, s.tread, scale);
           // The Hoya index unites both sets of markings at the shared boundary.
           if (share > 0) {
             patch.paintShare = share;
@@ -566,6 +577,8 @@ export class Network {
           );
         const steer = p.tyres?.[patches.length]?.steer;
         if (circle) feriaRamp(point, p.yaw, patch, s.tread, steer, scale);
+        if (junction)
+          alferezContact(point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);
@@ -848,6 +861,16 @@ export class Network {
   height(x: number, z: number) {
     const h = this.groundHeight(x, z);
     const surface = this.formation?.height(x, z, h) ?? h;
+    // Independent centreline crossfalls pull in opposite directions on
+    // the skew junction. Keep the MDT across the intersection, blending
+    // into the transverse road profiles once the entries separate.
+    if (Math.abs(x - alferez.x) < 45 && Math.abs(z - alferez.z) < 45) {
+      const d = Math.hypot(x - alferez.x, z - alferez.z);
+      if (d < 45) {
+        const t = Math.max(0, (d - 22) / 23);
+        return h + (surface - h) * t * t * (3 - 2 * t);
+      }
+    }
     return this.ovalGrade &&
       Math.abs(x - 46405) < 50 &&
       Math.abs(z - 11667) < 65

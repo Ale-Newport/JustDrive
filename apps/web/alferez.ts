@@ -2,6 +2,7 @@ import * as T from "three";
 import {
   alferez,
   alferezMarks,
+  alferezGrates,
   alferezWalk,
   southAxis,
   westAxis,
@@ -13,9 +14,12 @@ import { at, frame } from "../../core/light-frame.ts";
 import { distance, rng, type Network, type Point } from "../../core/network.ts";
 import { local, type Parked } from "../../core/parking.ts";
 import { cars } from "../../core/vehicle.ts";
-import { roadPaint } from "./feria.ts";
+import { rasterize, paintTexture } from "./paint-mask.ts";
+import type { Mark } from "../../core/markings.ts";
+import { paving } from "../../core/alferez-walk.json";
 import type { Batch, V } from "./world.ts";
 
+const stones = paving[0];
 export function alferezParking(net: Network) {
   const n = net.nearest(southAxis, 3);
   if (!n.edge || net.way(n.edge)[0] !== alferez.ways[2]) return [];
@@ -93,6 +97,62 @@ const lamps = [
   ...[16, 41, 66, 91, 116].map((u) => at(u, -6.47, southAxis)),
 ];
 
+// Whole-metre origins keep sample centres identical on adjoining sectors.
+// Crop each mask to the road vertices, including straddling triangles.
+const gutters: Mark[] = alferezWalk.flatMap((ps) =>
+  ps.slice(1).map((b, j) => {
+    const a = ps[j];
+    return {
+      a: [a.x - alferez.x, a.z - alferez.z],
+      b: [b.x - alferez.x, b.z - alferez.z],
+      width: 1.44,
+    } satisfies Mark;
+  }),
+);
+// A triangle can touch at most one drain. Carry its index without a
+// separate set of vertices, a draw call or a height offset.
+const inlets = alferezGrates.map(({ a, b }) => ({
+  x: (a[0] + b[0]) / 2,
+  z: (a[1] + b[1]) / 2,
+}));
+function inlet(x: number, z: number) {
+  for (let i = 0; i < inlets.length; i++) {
+    const p = inlets[i];
+    // Road triangles have a diagonal below 2 m. Include a full margin
+    // around the ends so the whole filter footprint sees one rectangle.
+    if (Math.abs(x - p.x) < 3 && Math.abs(z - p.z) < 3) return i;
+  }
+  return -1;
+}
+export function bindAlferez(b: Batch) {
+  if (!b.xyz.length) return;
+  let left = Infinity,
+    top = Infinity,
+    right = -Infinity,
+    bottom = -Infinity;
+  let id = -10;
+  for (let j = 0; j < b.xyz.length; j += 3) {
+    const x = b.xyz[j] - alferez.x,
+      z = b.xyz[j + 2] - alferez.z;
+    if (j % 9 === 0) id = -11 - inlet(x, z);
+    b.pavement.add(j, j + 3, id, x, z);
+    left = Math.min(left, x);
+    top = Math.min(top, z);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, z);
+  }
+  const density = 20,
+    x = Math.floor(left) - 1,
+    z = Math.floor(top) - 1;
+  const W = density * (Math.ceil(right) + 1 - x),
+    H = density * (Math.ceil(bottom) + 1 - z);
+  const bytes = new Uint8Array(2 * W * H);
+  rasterize(alferezMarks, density, W, H, x, z, bytes, 2);
+  rasterize(gutters, density, W, H, x, z, bytes, 2, 1, true);
+  b.paint = paintTexture(bytes, W, H, T.RGFormat);
+  b.paint.userData.bounds = new T.Vector3(x, z, density);
+}
+
 export function buildAlferez(
   b: Batch,
   props: Batch,
@@ -101,7 +161,7 @@ export function buildAlferez(
   asphalt: number,
   detail: boolean,
 ) {
-  const f = (p: Point, h = 0.008): V => [p.x, net.height(p.x, p.z) + h, p.z];
+  const f = (p: Point, h = 0): V => [p.x, net.height(p.x, p.z) + h, p.z];
   const tri = (a: Point, c: Point, d: Point) => {
     const l = distance(a, c),
       m = distance(c, d),
@@ -136,6 +196,7 @@ export function buildAlferez(
         );
     }
   }
+  bindAlferez(b);
   for (const walk of alferezWalk) {
     for (let j = 1; j < walk.length; j++) {
       const a = walk[j - 1],
@@ -143,31 +204,57 @@ export function buildAlferez(
       if (!inside(a.x, a.z)) continue;
       const pt = (p: typeof a, d: number, h: number) =>
         f({ x: p.x + d * p.nx, z: p.z + d * p.nz }, h);
-      const strip = (d: number, e: number, y: number, z: number, col: number) =>
+      const strip = (
+        d: number,
+        e: number,
+        y: number,
+        z: number,
+        col: number,
+      ) => {
         b.quad(
           pt(a, d, a.h + y),
-          pt(a, e, a.h + z),
-          pt(c, e, c.h + z),
           pt(c, d, c.h + y),
+          pt(c, e, c.h + z),
+          pt(a, e, a.h + z),
           col,
         );
+        if (d === 0.222)
+          b.pavement.panel(
+            b.xyz.length,
+            low ? -3 : -2,
+            a.station,
+            c.station,
+            d,
+            d,
+            e,
+            e,
+          );
+      };
       const low = a.h + c.h < 0.134;
       strip(0, 0, -0.4, -0.014, 0x817c71);
       strip(0, 0.026, -0.014, 0, 0xb6ac9c);
       strip(0.026, 0.193, 0, 0, j % 3 ? 0xc1baad : 0xb8b1a3);
       strip(0.193, 0.222, 0, -0.012, 0x746e64);
       strip(0.222, 0.831, -0.012, -0.012, low ? 0x9b472f : 0xaaa79f);
-      if (low && detail)
-        for (let k = 0; k < 5; k++)
-          strip(0.28 + 0.112 * k, 0.315 + 0.112 * k, -0.004, -0.004, 0xc77255);
       const wide = a.width > 2.65;
       b.quad(
         pt(a, 0.831, a.h - 0.012),
-        pt(a, a.width, 0.138),
-        pt(c, c.width, 0.138),
         pt(c, 0.831, c.h - 0.012),
+        pt(c, c.width, 0.138),
+        pt(a, a.width, 0.138),
         wide ? 0x878e98 : 0xaaa79f,
       );
+      if (!wide)
+        b.pavement.panel(
+          b.xyz.length,
+          -2,
+          a.station,
+          c.station,
+          0.831,
+          0.831,
+          a.width,
+          c.width,
+        );
       b.quad(
         pt(a, a.width, 0.138),
         pt(a, a.width, -0.6),
@@ -175,38 +262,10 @@ export function buildAlferez(
         pt(c, c.width, 0.138),
         0x897863,
       );
-      if (detail && j % 25 === 9 && !low && distance(a, c) > 0.63) {
-        const grate = (t: number, d: number, h: number) =>
-          f(
-            {
-              x: a.x + (c.x - a.x) * t + d * a.nx,
-              z: a.z + (c.z - a.z) * t + d * a.nz,
-            },
-            h,
-          );
-        b.quad(
-          grate(0.14, -0.38, 0.037),
-          grate(0.86, -0.38, 0.037),
-          grate(0.86, -0.02, 0.037),
-          grate(0.14, -0.02, 0.037),
-          0x1e2021,
-        );
-        for (let i = 0; i < 8; i++) {
-          const u = 0.18 + i * 0.086;
-          b.quad(
-            grate(u, -0.37, 0.043),
-            grate(u + 0.027, -0.37, 0.043),
-            grate(u + 0.027, -0.024, 0.043),
-            grate(u, -0.024, 0.043),
-            0x616362,
-          );
-        }
-      }
     }
   }
   if (inside(46065, 11027)) fairLot(b, props, net, detail);
   if (inside(46069, 10944)) scrub(props, net, detail);
-  roadPaint(b, net, alferez, alferezMarks, inside);
   for (const l of lamps) {
     if (!inside(l.x, l.z)) continue;
     const sign = l.yaw === eastAxis.yaw || l.yaw === northAxis.yaw ? -1 : 1;
@@ -227,14 +286,19 @@ export const alferezShader = `
   vec2 sideCross=feriaCross-vec2(-5.7,40.4);
   vec2 southCross=vec2(dot(sideCross,vec2(-.22138,.97521)),dot(sideCross,vec2(-.97521,-.22138)));
   if(distance(vColor.rgb,vec3(.2423,.2705,.314))<.003){
-   vec2 uv=southCross/2.39;
-   float light=mod(floor(uv.x)+floor(uv.y),2.);
-   vec2 block=abs(fract(uv*6.)-.5);
+   vec2 p=southCross-vec2(${stones.phase},${stones.edges[0]});
+   vec2 uv=p/vec2(${stones.pitch},${(stones.edges[1] - stones.edges[0]).toFixed(4)});
+   vec2 line=abs(fract(uv+.5)-.5);
+   vec2 aa=min(vec2(.12),fwidth(uv));
+   vec2 border=vec2(1.)-smoothstep(vec2(.068)-.5*aa,vec2(.082)+aa,line);
+   vec2 tile=uv*vec2(8.,7.);
+   vec2 block=abs(fract(tile)-.5);
    float seam=smoothstep(.435,.49,max(block.x,block.y))*(1.-smoothstep(.06,.68,length(fwidth(block))));
-   vec2 joint=abs(fract(uv)-.5);
-   float stripe=smoothstep(.448,.484,max(joint.x,joint.y));
-   float value=mix(.19,.328,light)+.098*stripe;
-   diffuseColor.rgb=vec3(value)*(.91+.14*grain+.089*hash2(floor(uv*6.))-.36*seam);
+   float value=mix(.19,.41,max(border.x,border.y));
+   diffuseColor.rgb=vec3(value)*(.77+.14*grain+.13*hash2(floor(tile))-.36*seam+.2*gcNoise(p*.63));
+   #ifdef WET_STREET
+      diffuseColor.rgb*=.72;
+   #endif
   }
   if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
    vec2 axisF=feriaCross.x<0.?vec2(.845,-.535):vec2(.91465,-.40424);

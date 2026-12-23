@@ -136,6 +136,22 @@ type Arrival = Point & {
 type Reservation = { arrival: Arrival; started: number; to: number };
 // Yield before the painted nose on the west-to-south slip. Account for
 // the through vehicle outside the driver's instantaneous heading.
+const slip = (l: Lane) =>
+  Math.abs(angle(l.edges[0].position(0).yaw - westAxis.yaw - Math.PI)) < 0.01 &&
+  Math.abs(angle(l.edges[1].position(1).yaw - south.yaw)) < 0.01;
+
+// While curving into the southbound lane the tangent cuts across the
+// opposite queue, although the two traced lanes are already separated.
+export function oppositeSlip(a: Arrival, incoming: number) {
+  return (
+    a.lane?.index === 1 &&
+    a.edge === -incoming &&
+    a.lane.edges.length === 2 &&
+    distance(a, alferez) < 27 &&
+    slip(a.lane)
+  );
+}
+
 export function mergeGap(a: Arrival, others: Arrival[]) {
   const lane = a.lane;
   if (!lane || lane.edges.length !== 2 || distance(a, alferez) > 33)
@@ -149,26 +165,36 @@ export function mergeGap(a: Arrival, others: Arrival[]) {
   };
   const d = remaining(a);
   if (
-    d < 5 ||
     d > 32 ||
-    Math.abs(angle(lane.edges[1].position(1).yaw - south.yaw)) > 0.01 ||
-    Math.abs(angle(lane.edges[0].position(0).yaw - westAxis.yaw - Math.PI)) >
-      0.01
+    Math.abs(angle(lane.edges[1].position(1).yaw - south.yaw)) > 0.01
   )
     return Infinity;
+  const turning = slip(lane);
+  const commitment = 12.5;
+  let gap = Infinity;
   for (const b of others) {
     if (
       a === b ||
       !b.lane ||
       b.lane.edges.length !== 2 ||
-      b.lane.edges[1].edge !== lane.edges[1].edge ||
-      b.lane.edges[0].edge === lane.edges[0].edge
+      b.lane.edges[1].edge !== lane.edges[1].edge
     )
       continue;
-    const delta = d - remaining(b);
-    if (delta > -3 && delta < 9 && d > 11.5) return d - 10;
+    const ahead = remaining(b);
+    const delta = d - ahead;
+    // The inside bend can hide the lead car from the straight-ahead
+    // projection. Follow it by arc length. Once past the yield line the
+    // turning car can also occupy the through lane, even when stopped.
+    if (turning && !slip(b.lane) && d > commitment) {
+      if (delta > -4 && delta < 10) gap = Math.min(gap, d - 11.4);
+    } else if (
+      delta > 0 &&
+      (turning || (ahead <= commitment && slip(b.lane)))
+    ) {
+      gap = Math.min(gap, delta - 3.55);
+    }
   }
-  return Infinity;
+  return gap;
 }
 // One conflict area for the central turns. The deflected slip lane runs
 // outside the area. Queue northbound and southbound before the priority

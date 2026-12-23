@@ -144,6 +144,7 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
+  const junction = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
   const signal = process.argv.includes("--central");
   const road = arena
@@ -152,25 +153,27 @@ async function drive(page, url, module) {
       ? /Carretera del Norte/
       : flick
         ? /Harald Flick/
-        : slope
+        : slope || junction
           ? /Alférez Provisional/
           : /Hoya del Enamorado/;
-  if (slope || flick || oval || arena || signal || feria) {
+  if (slope || flick || oval || arena || signal || feria || junction) {
     await page.click("#place");
     await page
       .locator('[data-go^="venue:"]')
       .filter({
-        hasText: feria
-          ? "Glorieta de Hoya del Enamorado y La Feria"
-          : signal
-            ? "Semáforo · Hoya del Enamorado"
-            : arena
-              ? "Carril bici · Gran Canaria Arena"
-              : oval
-                ? "Rotonda Doctor Juan"
-                : flick
-                  ? "Harald Flick"
-                  : "Ladera de Los Tarahales",
+        hasText: junction
+          ? "Alférez Provisional · Avenida de La Feria"
+          : feria
+            ? "Glorieta de Hoya del Enamorado y La Feria"
+            : signal
+              ? "Semáforo · Hoya del Enamorado"
+              : arena
+                ? "Carril bici · Gran Canaria Arena"
+                : oval
+                  ? "Rotonda Doctor Juan"
+                  : flick
+                    ? "Harald Flick"
+                    : "Ladera de Los Tarahales",
       })
       .click();
   }

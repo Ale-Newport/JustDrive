@@ -16,8 +16,9 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
+const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
-const short = oval || feria;
+const short = oval || feria || junction;
 const moving = arena || short || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
@@ -57,13 +58,15 @@ for (const launch of ["new", "reuse"]) {
       await page
         .locator('[data-go^="venue:"]')
         .filter({
-          hasText: feria
-            ? "Glorieta de Hoya del Enamorado y La Feria"
-            : arena
-              ? "Carril bici · Gran Canaria Arena"
-              : oval
-                ? "Rotonda Doctor Juan"
-                : "Ladera de Los Tarahales",
+          hasText: junction
+            ? "Alférez Provisional · Avenida de La Feria"
+            : feria
+              ? "Glorieta de Hoya del Enamorado y La Feria"
+              : arena
+                ? "Carril bici · Gran Canaria Arena"
+                : oval
+                  ? "Rotonda Doctor Juan"
+                  : "Ladera de Los Tarahales",
         })
         .click();
     }
@@ -139,7 +142,7 @@ for (const launch of ["new", "reuse"]) {
         ? /Matías Vega Guerra/
         : oval
           ? /Carretera del Norte/
-          : slope
+          : slope || junction
             ? /Alférez Provisional/
             : /Hoya del Enamorado/,
     );
@@ -272,15 +275,17 @@ for (const launch of ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (feria
-            ? ".cache/benchmark-feria-"
-            : arena
-              ? ".cache/benchmark-arena-"
-              : oval
-                ? ".cache/benchmark-diaz-"
-                : slope
-                  ? ".cache/benchmark-slope-"
-                  : ".cache/benchmark-moving-") +
+          (junction
+            ? ".cache/benchmark-alferez-"
+            : feria
+              ? ".cache/benchmark-feria-"
+              : arena
+                ? ".cache/benchmark-arena-"
+                : oval
+                  ? ".cache/benchmark-diaz-"
+                  : slope
+                    ? ".cache/benchmark-slope-"
+                    : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,

@@ -14,6 +14,7 @@ import {
   alferezLane,
   FeriaPriority,
   mergeGap,
+  oppositeSlip,
 } from "./alferez-lanes.ts";
 import { alferez, alferezZebras, acrossAlferez } from "./alferez.ts";
 import { chooseFeria } from "./feria-lanes.ts";
@@ -770,6 +771,7 @@ export class Traffic {
           "v" in b
         )
           gap = Math.min(gap, farinosGap(net, a, b as Agent, along, across));
+        if (plannedCar(b) && oppositeSlip(a, b.edge)) continue;
         // At the STOP a bending lane briefly points at the opposite queue.
         // The reservation already keeps their swept paths separated.
         if (

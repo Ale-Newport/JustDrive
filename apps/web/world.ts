@@ -374,6 +374,14 @@ export class Batch {
           `#include <color_fragment>
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
      float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
+     if(gcPaving.x< -9.5){
+       vec2 p=gcPaving.yz;
+       float closeUp=1.-smoothstep(.004,.023,length(fwidth(p)));
+       if(closeUp>.001){
+         vec2 fine=mat2(.8,.6,-.6,.8)*p;
+         grain=mix(grain,.48*gcNoise(fine*53.)+.52*gcNoise(p*161.),closeUp);
+       }
+     }
      vec2 deltaFS=gcPosition.xz-vec2(45226.2,11744.6);
      vec2 avenue=vec2(dot(deltaFS,vec2(.373898,-.92747)),dot(deltaFS,vec2(.92747,.373898)));
      avenue.y+=.006997*avenue.x-.7105;
@@ -1546,9 +1554,13 @@ export class World {
             for (let k = 2; k < poly.length; k++)
               b.tri(poly[0], poly[k - 1], poly[k], color);
       }
-    if (cx >= 287 && cx <= 288 && cz >= 67 && cz <= 69)
+    const intersection =
+      cx >= 287 && cx <= 288 && cz >= 67 && cz <= 69
+        ? new Batch(sky)
+        : undefined;
+    if (intersection)
       buildAlferez(
-        b,
+        intersection,
         props,
         net,
         inside,
@@ -2364,8 +2376,9 @@ export class World {
       ground.material.addEventListener("dispose", () => shade.map.dispose());
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
-    if (junction) {
-      const mesh = junction.mesh(
+    for (const local of [junction, intersection]) {
+      if (!local?.xyz.length) continue;
+      const mesh = local.mesh(
         this.ortho,
         this.reflection,
         false,

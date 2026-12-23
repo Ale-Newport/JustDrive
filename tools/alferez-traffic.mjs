@@ -8,6 +8,7 @@ import { busBody } from "../core/transit.ts";
 import { distance } from "../core/network.ts";
 import { hullContact, trafficModel } from "../core/contact.ts";
 import { cars } from "../core/vehicle.ts";
+const wet = process.argv.includes("--wet");
 let results = [],
   entered = 0,
   passed = 0,
@@ -15,7 +16,7 @@ let results = [],
   visits = 0;
 for (let seed = 0; seed < 144; seed++) {
   const p = { x: alferez.x + 24, z: alferez.z + 22, yaw: 0, v: 0 };
-  const t = new Traffic(net, (seed % 3) + 1, seed),
+  const t = new Traffic(net, (seed % 3) + 1, seed, wet),
     seen = new Set(),
     done = new Set(),
     pair = new Set(),
@@ -39,9 +40,9 @@ for (let seed = 0; seed < 144; seed++) {
         if (distance(o, alferez) > 25 || distance(o, a) > 11) continue;
         const h = hullContact(
           a,
-          a.bus !== undefined ? busBody : cars[trafficModel(i)],
+          a.bus !== undefined ? busBody : cars[trafficModel(a.slot ?? i)],
           o,
-          o.bus !== undefined ? busBody : cars[trafficModel(j)],
+          o.bus !== undefined ? busBody : cars[trafficModel(o.slot ?? j)],
         );
         if (h && !pair.has(a)) {
           pair.add(a);
@@ -64,7 +65,7 @@ for (let seed = 0; seed < 144; seed++) {
   visits += buses.size;
 }
 console.log(
-  { entered, passed, visits, miss, contacts: results.length },
+  { wet, entered, passed, visits, miss, contacts: results.length },
   JSON.stringify(results.slice(0, 20)),
 );
 assert.equal(miss, 0);

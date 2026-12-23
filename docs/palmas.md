@@ -565,6 +565,31 @@ Se compararon [PNOA 2021 y máxima actualidad del IGN](https://pnoa.ign.es/pnoa-
 
 En los tres pasos con nodo, las posiciones estimadas difieren menos de 0,52 m entre imágenes. En el norte se acortan los extremos junto a la acera curva. El paso intermedio tiene pintura y rebajes sin añadir un nodo a la red. El STOP pintado sirve para la práctica y el tráfico. No se ha añadido una infracción al examen. El trazado de los bordillos, los desvíos de carril, el pavimento, las luces, los horarios y la ocupación de plazas son aproximaciones. El solar vallado cambia entre las dos imágenes. Las filas de coches tras la valla son decorado y no implican acceso público.
 
+### Paso oblicuo y aceras de Alférez
+
+![Silueta de las franjas, el STOP y las dos aceras desde arriba](media/alferez-oblicuo.jpg)
+
+El [segundo análisis](../geo/alferez_walk.py) usa las orientaciones anteriores. Obtiene un perfil transversal promediando los canales de color y los 2,96 m centrales de cada paso del PNOA de máxima actualidad. En la primera franja del paso oblicuo solo usa la parte corta visible. Busca los máximos cercanos a las posiciones esperadas y mide cada anchura a media prominencia. Después sigue cada franja en sentido longitudinal para estimar dónde empieza y termina. Se recorta la pintura junto al borde de la calzada. Los intervalos de la tabla son [los del análisis de la imagen](../core/alferez-walk.json), antes de ese recorte.
+
+| Paso | Franjas | Ancho en m | Largo en m | Con máximo próximo en 2021 |
+|---|---:|---:|---:|---:|
+| Norte oblicuo | 21 | 0,48–0,55 | 0,80–4,01 | 20 |
+| Sur | 10 | 0,53–0,63 | 4,00–4,13 | 10 |
+| Este | 7 | 0,48–0,60 | 2,53–4,04 | 7 |
+| Intermedio | 7 | 0,50–0,56 | 3,99–4,12 | 1 |
+
+La coincidencia exige un máximo a menos de 38 cm de la posición transversal estimada. El recuento de 22 picos del primer análisis del norte se hizo sobre el perfil de 2021 por separado. De los 21 centros adoptados en la revisión, 20 tienen correspondencia. Un máximo aislado en el paso intermedio es insuficiente para confirmar el paso en 2021. El muestreo interpolado cada 5 cm parte de imágenes de 20 cm por píxel. Los decimales sirven para reproducir los cálculos.
+
+En las seis líneas de detención se ajusta la inclinación a los perfiles de brillo. Los extremos laterales son aproximados. La línea norte mide unos 49 cm de ancho. En la práctica, el margen llega desde la esquina más adelantada del coche hasta el borde más próximo de la línea. Los cuatro tramos de eje, los ocho óvalos y once bandas transversales proceden de perfiles de la imagen. Se tomó el 40 de los atributos de velocidad de las vías. Las letras, las flechas y los triángulos son una interpretación gráfica. Se desconoce si los grupos de triángulos del ramal sur tienen resalto y se representan a ras de suelo.
+
+![Acera oriental, vallado y bandas de aparcamiento en el ramal sur de Alférez](media/alferez-acera.jpg)
+
+En ambos lados del ramal sur se buscó la repetición longitudinal de las marcas de aparcamiento. La separación ajustada fue de 1,988 m al este y 1,992 m al oeste. En la banda este, 28 de 60 posiciones superaron el contraste mínimo de 26 niveles de brillo sobre 255. Las otras 32 se completaron por repetición. En la banda oeste lo superaron las 60. Estos valores describen trazos de pintura. Se desconoce la capacidad para estacionar y la disponibilidad real.
+
+La acera oriental presenta dos bandas claras longitudinales a unos 5,90 y 8,35 m del eje de referencia. La separación de las transversales es de 3,006 m en la ortofoto de máxima actualidad y de 2,996 m en 2021. El desajuste de fase entre imágenes ronda 37 cm. Se usa el primer ajuste. El despiece interior, el color, las baldosas de botones, las pendientes de los rebajes y las posiciones y dimensiones de las 32 rejillas son estimaciones visuales. Se conservan los nodos y controles originales.
+
+## Edificios de La Ballena junto a Alférez
+
 Se recuperaron [26 partes de edificios](../core/alferez-buildings.json) sobre cuatro volúmenes bajos del mapa en La Ballena, incluidos [el bloque occidental](https://www.openstreetmap.org/way/1309028607), [la planta curva](https://www.openstreetmap.org/way/1309028628) y dos cuerpos del [centro cívico](https://www.openstreetmap.org/way/1302946827). Ocupan en planta unos 2.953,5 m² sin solapamiento entre partes. Tras redondear a decímetros, unos 0,34 m² sobresalen de las huellas de referencia. Los niveles proceden de OSM. Se estiman 3,1 m por planta. Los balcones, acabados y ventanas son interpretaciones propias.
 
 ## Eje de Hoya e iluminación

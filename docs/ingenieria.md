@@ -51,6 +51,35 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Alférez y el cruce de La Feria
+
+El [extractor](../geo/alferez_walk.py) usa los ejes de [alferez.json](../core/alferez.json) y los ficheros locales `alferez.jpg` y `alferez21.jpg` en `.cache`. La [lectura](../geo/central_walk.py) comprueba las sumas y las dimensiones a partir de [las peticiones WMS](../geo/north.json). Con los recursos de la red, el relieve y la capa de Las Palmas preparados, se puede repetir la serie desde la raíz.
+
+```sh
+.venv/bin/python geo/alferez_walk.py
+GRADE_REPORT=1 node --import tsx --test tests/alferez.test.ts tests/alferez-walk.test.ts
+node --import tsx tools/arena-braking.mjs --alferez
+node --import tsx tools/central-ramp.mjs --alferez
+node --import tsx tools/alferez-traffic.mjs
+node --import tsx tools/alferez-traffic.mjs --wet
+```
+
+El [firme](../apps/web/alferez.ts) usa una textura RG8 por sector, recortada con un margen mínimo de un metro y origen entero a 20 muestras por metro. El rojo reúne la pintura y el verde mide la cercanía al bordillo en los últimos 72 cm. Los triángulos próximos a cada rejilla guardan su índice. El [material](../apps/web/pavement.ts) calcula el marco, los orificios y los tornillos en coordenadas métricas dentro del mismo triángulo. La textura del asfalto mantiene el grano fino cerca de la cámara. Al retirar un sector se libera su textura.
+
+Las [huellas de neumático](../core/alferez.ts) se recortan contra la unión de los trazos. La cobertura de cada rejilla controla la pérdida de agarre y una depresión simulada de hasta 8 mm. La acera baja de 147 a 24 mm en cada rebaje. Tras el borde hay una franja a 12 mm y una pendiente hasta 138 mm. La altura de apoyo suaviza los cambios de pendiente. Al converger las normales en las esquinas se mide la distancia al conjunto del borde bajo para conservar el apoyo de la rueda trasera. La altura se funde con el terreno en tres metros tras la acera.
+
+En un radio de 22 m del cruce, [la superficie](../core/network.ts) usa directamente el modelo del terreno de 5 m. Entre 22 y 45 m se recupera progresivamente el ajuste transversal de cada calle con interpolación cúbica. Esto evita que dos proyecciones opuestas sobre los ejes de las calles generen un escalón en la curva. La prueba `GRADE_REPORT` compara los dos perfiles antes de limitar la torsión en el vehículo.
+
+Las cuatro primeras órdenes siguientes necesitan Vite en el puerto 5173. La primera admite `--rain`, `--night` o `--low` y nombres de vista como `grate` o `zebra0`. La última requiere Electron y una compilación actualizada.
+
+```sh
+node tools/park-front.mjs --alferez
+node --import tsx tools/roundabout.mjs http://127.0.0.1:5173/ --alferez
+node tools/streaming.mjs http://127.0.0.1:5173/ --alferez
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --alferez
+node tools/benchmark-desktop.mjs --alferez
+```
+
 ## Cruces de La Feria y eje norte de Hoya
 
 El [extractor](../geo/feria_walk.py) parte de los cuatro marcos de [feria.json](../core/feria.json) y del sistema de referencia del semáforo de Hoya. Usa los ficheros locales `feria.jpg`, `feria21.jpg`, `hoya-feria18.jpg` y `estanques.jpg` en `.cache`. Las descargas y sumas están en [north.json](../geo/north.json). La lectura comprueba el SHA-256, la caja del WMS y el tamaño de píxel. Las observaciones se reproducen con los siguientes comandos desde la raíz.

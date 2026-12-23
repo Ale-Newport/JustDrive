@@ -1,7 +1,10 @@
+import survey from "./alferez-walk.json";
+import { coverage } from "./paint-area.ts";
+import { support, grateContact, type Patch } from "./surface.ts";
 import plan from "./alferez.json";
 import { approaches, radial, mixPoint } from "./feria.ts";
 import { frame, at } from "./light-frame.ts";
-import { indexPaint, type Mark } from "./markings.ts";
+import { forty, indexPaint, type Mark } from "./markings.ts";
 import type { Point, Pose } from "./network.ts";
 
 export const alferez = plan;
@@ -146,14 +149,16 @@ export function acrossAlferez(node: number | undefined, p: Pose, t: number) {
     yaw: s.yaw + (sign * Math.PI) / 2,
   };
 }
-function height(p: Point) {
+function flare(p: Point) {
   let distance = Infinity;
   for (const s of crossings) {
     const { u, q } = frame(p, s);
-    if (Math.abs(q) < s.count / 2 + 2)
-      distance = Math.min(distance, Math.abs(u) - s.length / 2);
+    distance = Math.min(
+      distance,
+      Math.max(Math.abs(q) - s.count / 2 - 2, Math.abs(u) - s.length / 2),
+    );
   }
-  return 0.024 + 0.123 * Math.min(1, Math.max(0, distance));
+  return distance;
 }
 const length = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.z - q.z);
 export const alferezWalk = outlines.map((path) => {
@@ -161,8 +166,28 @@ export const alferezWalk = outlines.map((path) => {
     if (!i) return [p];
     const a = path[i - 1],
       n = Math.ceil(length(a, p) / 0.94);
-    return Array.from({ length: n }, (_, j) => mixPoint(a, p, (j + 1) / n));
+    const cuts = Array.from({ length: n }, (_, j) => (j + 1) / n);
+    for (const s of crossings) {
+      const start = frame(a, s),
+        end = frame(p, s);
+      for (const sign of [-1, 1]) {
+        for (const extra of [0, 0.5, 1]) {
+          const t =
+            (sign * (s.length / 2 + extra) - start.u) / (end.u - start.u);
+          if (
+            t > 0 &&
+            t < 1 &&
+            Math.abs(start.q + (end.q - start.q) * t) < s.count / 2 + 3 &&
+            cuts.every((x) => Math.abs(x - t) * length(a, p) > 0.025) &&
+            length(a, p) * t > 0.025
+          )
+            cuts.push(t);
+        }
+      }
+    }
+    return cuts.sort((x, y) => x - y).map((t) => mixPoint(a, p, t));
   });
+  let station = 0;
   return ps.map((p, i) => {
     const a = ps[Math.max(0, i - 1)],
       b = ps[Math.min(ps.length - 1, i + 1)],
@@ -173,9 +198,13 @@ export const alferezWalk = outlines.map((path) => {
         ? 2.54 +
           Math.min(1, Math.max(0, Math.min((u - 4) / 13, (134 - u) / 12))) * 3.1
         : 2.54;
+    station += length(a, p);
+    const gap = flare(p);
     return {
       ...p,
-      h: height(p),
+      station,
+      gap,
+      h: 0.024 + 0.123 * Math.min(1, Math.max(0, gap)),
       width,
       nx: (b.z - a.z) / l,
       nz: (a.x - b.x) / l,
@@ -226,27 +255,44 @@ function line(p: Point, q: Point, width = 0.14) {
     width,
   });
 }
-for (const s of crossings) {
-  for (let j = 0; j < s.count; j++) {
-    const q = j - (s.count - 1) / 2;
-    // Taper the ends to the curved western pavement of the skew crossing.
-    let begin = -s.length / 2,
-      end = s.length / 2;
-    const inside = (u: number) =>
-      [-0.25, 0.25].every((d) => alferezPavement(north, at(u, q + d, s)));
-    while (begin < end && !inside(begin)) begin += 0.051;
-    while (end > begin && !inside(end)) end -= 0.051;
-    if (end > begin + 0.15) line(at(begin, q, s), at(end, q, s), 0.49);
-  }
+// Reduce the run at a kerb, preserving the measured width. This matters
+// where the western corner cuts diagonally through the first five stripes.
+function clipped(p: Point, q: Point, width: number) {
+  const l = length(p, q),
+    x = ((p.z - q.z) / l) * (width / 2 + 0.012),
+    z = ((q.x - p.x) / l) * (width / 2 + 0.012);
+  const inside = (t: number) => {
+    const at = mixPoint(p, q, t);
+    return (
+      alferezPavement(north, { x: at.x + x, z: at.z + z }) &&
+      alferezPavement(north, { x: at.x - x, z: at.z - z })
+    );
+  };
+  let start = 0,
+    end = 1;
+  while (start < end && !inside(start)) start += 0.025 / l;
+  while (end > start && !inside(end)) end -= 0.025 / l;
+  if ((end - start) * l > 0.12)
+    line(mixPoint(p, q, start), mixPoint(p, q, end), width);
 }
-export const stopLine = { x: 46044.8, z: 10895.16, yaw: 1.2229 };
+for (const [i, s] of crossings.entries()) {
+  for (const { start, end, q, width } of survey.walks[i].stripes)
+    clipped(at(start, q, s), at(end, q, s), width);
+}
+const stop = survey.walks[0].bars[0];
+export const stopLine = {
+  ...at(stop.b, 0, crossings[0]),
+  yaw: crossings[0].yaw + Math.PI - Math.atan(stop.m),
+};
+export const stopHalf = stop.width / 2;
+for (const [i, s] of crossings.entries()) {
+  for (const { m, b, left, right, width } of survey.walks[i].bars)
+    clipped(at(b + m * left, left, s), at(b + m * right, right, s), width);
+}
 const stripe = (a: Pair, b: Pair, w = 0.14) => line(pixel(a), pixel(b), w);
-stripe([655, 284], [691, 271], 0.38);
-stripe([691, 271], [697, 224]);
+const post = at(stop.b + stop.m * stop.right, stop.right, crossings[0]);
+line(post, pixel([697, 224]), 0.14);
 stripe([697, 224], [699, 198]);
-stripe([628, 330], [687, 306], 0.23);
-stripe([649, 293], [689, 279], 0.16);
-
 stripe([683, 464], [695, 399]);
 stripe([654, 436], [663, 376], 0.19);
 stripe([663, 376], [622, 401], 0.19);
@@ -275,28 +321,56 @@ for (let j = 422; j < 518; j += 10) {
   const i = 694 - (j - 422) * 0.16;
   stripe([i - 6, j - 5], [i, j + 3], 0.38);
 }
-stripe([635, 514], [654, 517], 0.38);
-stripe([649, 556], [675, 561], 0.38);
-stripe([568, 423], [385, 535]);
-stripe([430, 506], [349, 555]);
-for (const [site, lo, hi] of [
-  [westAxis, 2, 24],
-  [eastAxis, 1, 39],
-  [eastAxis, 50, 94],
-] as const)
-  for (let u = lo; u < hi; u += 5.2)
-    line(at(u, 0, site), at(u + 1.93, 0, site), 0.13);
-for (const side of [-1, 1]) {
-  for (let u = 6; u < 126; u += 2.4)
-    line(
-      at(u, side * 3.23, southAxis),
-      at(u + 1.08, side * 3.23, southAxis),
-      0.115,
-    );
-  for (let u = 5; u < 122; u += 30)
-    line(at(u, 3.23 * side, southAxis), at(u, 5.25 * side, southAxis), 0.17);
+for (const [i, [start, end, q, r]] of survey.axes.entries()) {
+  const s = [westAxis, eastAxis, eastAxis, southAxis][i];
+  line(at(start, q, s), at(end, r, s), 0.133);
 }
-line(at(3, 0, southAxis), at(125, 0, southAxis), 0.127);
+for (const [site, origin, step, count] of [
+  [westAxis, 1, 2.7, 5],
+  [eastAxis, 0.36, 2.39, 3],
+] as const) {
+  for (let j = 0; j < count; j++) {
+    const u = origin + j * step;
+    const point = (x: number) =>
+      at(x, site === westAxis ? -0.94 + 0.067 * x : 0.96 - 0.01 * x, site);
+    line(point(u), point(u + 1.04), 0.137);
+  }
+}
+for (const row of survey.rows) {
+  for (let i = 2; i <= 61; i++) {
+    const u = row.phase + i * row.pitch;
+    line(at(u - 0.52, row.q, southAxis), at(u + 0.52, row.q, southAxis), 0.115);
+  }
+}
+for (const [s, bands] of [
+  [southAxis, survey.bands],
+  [eastAxis, survey.east],
+] as const)
+  for (const [u, q, r, width] of bands)
+    clipped(at(u, q, s), at(u, r, s), width);
+
+// Two opposing groups of three painted triangles. There is no tagged
+// vertical deflection here. Keep this relief out of the suspension model.
+for (const side of [-1, 1]) {
+  const root = side > 0 ? 31.84 : 31.95;
+  const y = side > 0 ? 1.42 : -1.8;
+  for (let j = -1; j <= 1; j++) {
+    const q = y + 0.7 * j;
+    for (let k = 0; k < 19; k++) {
+      const u = root - side * k * 0.114;
+      line(
+        at(u, q, southAxis),
+        at(u - 0.114 * side, q, southAxis),
+        0.669 * (1 - (k + 0.5) / 19),
+      );
+    }
+  }
+}
+// Straight arrow south of the lower stop bar.
+line(at(5.62, 1.44, southAxis), at(9.54, 1.44, southAxis), 0.25);
+for (const side of [-1, 1])
+  line(at(8.9, 1.44 + side * 0.4, southAxis), at(10.21, 1.44, southAxis), 0.17);
+
 const text = (pose: Pose, glyphs: string[], scale: number, stretch: number) => {
   glyphs.forEach((g, i) => {
     const path = g.split(" ").map((p) => {
@@ -314,26 +388,157 @@ const text = (pose: Pose, glyphs: string[], scale: number, stretch: number) => {
 };
 // Stencil outlines are original. No new graph control is inferred from paint.
 text(
-  at(-14.35, 2.02, northAxis),
+  at(-14.31, 2.14, northAxis),
   ["20 00 02 22 24 04", "00 20 10 14", "00 20 24 04 00", "04 00 20 22 02"],
-  0.216,
-  0.384,
+  0.235,
+  0.373,
 );
-for (const [p, sg] of [
-  [at(21.3, -1.7, westAxis), -1],
-  [at(10, -1.67, eastAxis), -1],
-  [at(19.2, 1.66, southAxis), 1],
-  [at(48, -1.65, southAxis), -1],
-  [at(80, 1.66, southAxis), 1],
-  [at(109, -1.65, southAxis), -1],
-] as const) {
-  const pose = { ...p, yaw: p.yaw + (sg < 0 ? Math.PI : 0) };
-  const rim = (a: number) => at(1.31 * Math.cos(a), 0.83 * Math.sin(a), pose);
-  for (let j = 0; j < 28; j++)
-    line(rim((j * Math.PI) / 14), rim(((j + 1) * Math.PI) / 14), 0.116);
-  text(pose, ["00 03 23 20 24", "00 20 24 04 00"], 0.21, 0.364);
+for (const [i, [u, q, rx, ry]] of [
+  ...survey.ovals,
+  ...survey.rings,
+].entries()) {
+  const site = i === 0 ? westAxis : i === 1 ? eastAxis : southAxis;
+  const p = at(u, q, site);
+  if (q < 0) p.yaw += Math.PI;
+  forty((x, y, X, Y, w = 0.113) => {
+    const point = (x: number, y: number) =>
+      at((-y * rx) / 1.04, (x * ry) / 0.71, p);
+    line(point(x, y), point(X, Y), w);
+  });
 }
 const painted = indexPaint(alferezMarks);
 export function alferezPaint(p: Point) {
   return painted(p.x - plan.x, p.z - plan.z);
+}
+
+const covered = coverage(alferezMarks);
+export function alferezArea(p: Point, yaw: number, tread: number, scale = 1) {
+  return covered(p.x - plan.x, p.z - plan.z, yaw, tread, 0, scale);
+}
+
+type Walk = (typeof alferezWalk)[number];
+export const alferezGrates: Mark[] = [];
+const ramps = alferezWalk.flatMap((ps) =>
+  ps
+    .slice(1)
+    .map((b, i) => {
+      const a = ps[i],
+        l = b.station - a.station,
+        tx = (b.x - a.x) / l,
+        tz = (b.z - a.z) / l;
+      // Keep the decorative drain pattern of the original walk on both sides.
+      // Do not put an inlet on a painted stroke, curb return or lowered lip.
+      if ((i + 1) % 25 === 9 && l > 0.63 && a.gap > 2 && b.gap > 2) {
+        const pt = (t: number): Pair => [
+          a.x - plan.x + tx * l * t - tz * 0.21,
+          a.z - plan.z + tz * l * t + tx * 0.21,
+        ];
+        if (
+          [0.15, 0.5, 0.85].every((t) => {
+            const [x, z] = pt(t);
+            return (
+              alferezPavement(west, { x: plan.x + x, z: plan.z + z }) &&
+              !covered(x, z, Math.atan2(tz, tx), 0.38)
+            );
+          })
+        )
+          alferezGrates.push({ a: pt(0.14), b: pt(0.86), width: 0.34 });
+      }
+      return { ps, i, a, b, l, tx, tz };
+    })
+    .filter(({ a, b }) => Math.min(a.gap, b.gap) < 2.1),
+);
+const metal = coverage(alferezGrates);
+
+function section(ps: Walk, j: number, station: number) {
+  while (j > 0 && station < ps[j].station) j--;
+  while (j < ps.length - 2 && station > ps[j + 1].station) j++;
+  const a = ps[j],
+    b = ps[j + 1],
+    f = (station - a.station) / (b.station - a.station);
+  return {
+    h: a.h + f * (b.h - a.h),
+    width: a.width + f * (b.width - a.width),
+    gap: a.gap + f * (b.gap - a.gap),
+  };
+}
+const smooth = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t));
+export function alferezContact(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+  scale = 1,
+) {
+  grateContact(
+    metal,
+    p.x - plan.x,
+    p.z - plan.z,
+    yaw,
+    patch,
+    tread,
+    steer,
+    scale,
+  );
+  let nearest: (typeof ramps)[number] | undefined;
+  let station = 0,
+    low = Infinity,
+    best = 8 * 8,
+    depth = 0;
+  for (const seg of ramps) {
+    const { a, tx, tz, l } = seg,
+      dx = p.x - a.x,
+      dz = p.z - a.z;
+    if (Math.abs(dx) > 9 || Math.abs(dz) > 9) continue;
+    const t = Math.max(0, Math.min(l, dx * tx + dz * tz));
+    const squared = (dx - t * tx) ** 2 + (dz - t * tz) ** 2;
+    if (a.gap <= 0.001 && seg.b.gap <= 0.001) low = Math.min(low, squared);
+    if (squared >= best) continue;
+    best = squared;
+    nearest = seg;
+    station = a.station + t;
+    depth = Math.sign(dx * tz - dz * tx) * Math.sqrt(squared);
+  }
+  if (!nearest || depth < -0.22) return;
+  // The walks run clockwise, with road on the right. Interpolate the
+  // same longitudinal profile as the mesh, including the oblique corner.
+  const { ps, i, tx, tz } = nearest;
+  const { width, gap } = section(ps, i, station);
+  if (depth > width + 3) return;
+  // Normals converge inside the north-east return. The nearest kerb
+  // segment can change sides under a rear wheel, but the full-height
+  // pavement continues behind both ramps. Fade from the whole lowered
+  // edge there, rather than from the station of one nearest panel.
+  const blend = smooth((depth - 0.45) / 1.5);
+  const reach = smooth((width + 3 - Math.sqrt(low)) / 3);
+  const envelope = (g: number) =>
+    (1 - blend) * smooth((1.8 - g) / 0.8) + blend * reach;
+  if (!envelope(gap)) return;
+  const rise = (x: number, y: number) => {
+    const { width: w, h, gap: g } = section(ps, i, x),
+      d = -y;
+    const slab = h - 0.012 * smooth((d - 0.06) / 0.34);
+    // Round the changes in grade over the tyre's approach to each break.
+    const positive = (v: number) =>
+      v < -0.2 ? 0 : v > 0.2 ? v : (v + 0.2) ** 2 / 0.8;
+    const run = (positive(d - 0.831) - positive(d - w)) / (w - 0.831);
+    const top = slab + (0.138 - slab) * run;
+    return (
+      top * smooth((d + 0.2) / 0.4) * envelope(g) * smooth((w + 3 - d) / 3)
+    );
+  };
+  support(
+    station,
+    -depth,
+    yaw - Math.atan2(tz, tx),
+    patch,
+    tread,
+    steer,
+    scale,
+    () => 0,
+    rise,
+    envelope(gap) * smooth((width + 0.1 - depth) / 0.2),
+    -1,
+  );
 }

@@ -1,4 +1,4 @@
-import { pavingArea } from "./paint-area.ts";
+import { pavingArea, type coverage } from "./paint-area.ts";
 import crossing from "./hoya-crossing.json";
 import type { Point } from "./network.ts";
 
@@ -156,8 +156,8 @@ export function support(
   lip: (x: number) => number,
   rise: (x: number, y: number) => number,
   paved: number,
+  side = Math.sign(q),
 ) {
-  const side = Math.sign(q);
   const height = rise(u, q);
   if (!height) return;
   const du = (rise(u + 0.08, q) - rise(u - 0.08, q)) / 0.16;
@@ -172,11 +172,39 @@ export function support(
   const share =
     paved *
     pavingArea(
-      (Math.abs(q) - lip(u)) / Math.hypot(1, m),
+      (side * q - lip(u)) / Math.hypot(1, m),
       heading + steer - Math.atan(m),
       tread,
       scale,
     );
   if (share > 0) patch.pavingShare = share;
-  if (paved >= 0.5 && Math.abs(q) > lip(u)) patch.material = "paving";
+  if (paved >= 0.5 && side * q > lip(u)) patch.material = "paving";
+}
+
+export function grateContact(
+  metal: ReturnType<typeof coverage>,
+  u: number,
+  q: number,
+  heading: number,
+  patch: Patch,
+  tread: number,
+  steer: number,
+  scale: number,
+) {
+  const area = (x: number, z: number) =>
+    metal(x, z, heading + steer, tread, 0, scale);
+  const share = area(u, q);
+  if (!share) return;
+  // Shallow recess under the whole contact patch. The footprint smooths
+  // the edge and changes length when the suspension transfers load.
+  const depth = 0.008;
+  const du = ((area(u - 0.06, q) - area(u + 0.06, q)) * depth) / 0.12;
+  const dq = ((area(u, q - 0.06) - area(u, q + 0.06)) * depth) / 0.12;
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
+  patch.drainShare = share;
+  patch.rise = (patch.rise ?? 0) - depth * share;
+  patch.height -= depth * share;
+  patch.grade = (patch.grade ?? 0) + du * c + dq * s;
+  patch.bank = (patch.bank ?? 0) + dq * c - du * s;
 }

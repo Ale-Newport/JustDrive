@@ -1,3 +1,4 @@
+import { alferezGrates } from "../../core/alferez.ts";
 import { signalStart } from "../../core/home.ts";
 import { centralAxis } from "../../core/light-frame.ts";
 import { paving, axis as street } from "../../core/central-walk.json";
@@ -108,10 +109,16 @@ const shoulder = curve
   })
   .join("");
 // Conventional materials use a constant axis. Curved panels use local UVs.
+const inlets = alferezGrates.map(
+  ({ a, b }) => "vec4(" + [...a, ...b].map((n) => n.toFixed(5)).join(",") + ")",
+);
 export const pavementShader = `
  if(gcPaving.x < -8.5){
    vec2 local=gcPaving.yz;
-   float enamel=texture2D(gcWear,(local+vec2(42.,89.))/vec2(80.,136.)).r;
+   vec2 uv=(local+vec2(42.,89.))/vec2(80.,136.);
+   if(gcPaving.x< -9.5)uv=(local-gcWearBounds.xy)*gcWearBounds.z/vec2(textureSize(gcWear,0));
+   vec2 mask=texture2D(gcWear,uv).rg;
+   float enamel=mask.r;
    float chip=gcNoise(local*vec2(10.7,7.3))*.41+grain*.59;
    float rub=gcNoise(local*vec2(.73,1.31));
    float exposed=smoothstep(.57,.84,chip*.79+rub*.21);
@@ -121,6 +128,52 @@ export const pavementShader = `
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.044,.064,.089),.29*smoothstep(.36,.79,rub));
    #endif
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.78*exposed));
+   bool alferez=gcPaving.x< -9.5;
+   if(alferez){
+     // A shallow channel, accumulated grit and a dark contact shadow
+     // follow the measured outline through the curved slip road.
+     float nearEdge=mask.g;
+     float grit=gcNoise(local*vec2(8.7,12.1))*.46+grain*.54;
+     float buildup=smoothstep(.22,.91,nearEdge+.45*(rub-.5));
+     float cut=(1.-smoothstep(.007,.032+fwidth(nearEdge),abs(nearEdge-.61)))*(1.-smoothstep(.05,.4,fwidth(nearEdge)));
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.105,.093)*(.58+.64*grit),buildup*.62);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.237,.148,.063),.69*buildup*smoothstep(.58,.87,grit));
+     diffuseColor.rgb*=1.-.4*cut-.53*smoothstep(.81,1.,nearEdge);
+     #ifdef WET_STREET
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.029,.044,.061),.47*buildup);
+     #endif
+   }
+   if(gcPaving.x< -10.5){
+     const vec4 drains[${inlets.length}]=vec4[${inlets.length}](${inlets.join(",")});
+     vec4 ab=drains[clamp(int(-gcPaving.x-10.5),0,${inlets.length - 1})];
+     vec2 dir=ab.zw-ab.xy;
+     float len=length(dir);
+     dir/=len;
+     vec2 rel=local-(ab.xy+ab.zw)*.5;
+     vec2 iron=vec2(dot(rel,dir),dot(rel,vec2(-dir.y,dir.x)));
+     vec2 box=abs(iron)-vec2(.5*len,.17);
+     float d=max(box.x,box.y);
+     float aa=clamp(.52*length(fwidth(iron)),.001,.062);
+     float bars=max(3.,floor((len-.08)/.07+.5));
+     float pitch=(len-.08)/bars;
+     float bar=abs(fract((iron.x+.5*len-.04)/pitch)-.5)*pitch;
+     float opening=max(max(bar-.017,box.x+.041),max(abs(iron.y)-.131,.012-abs(iron.y)));
+     float dark=(1.-smoothstep(-aa,aa,opening))*(1.-smoothstep(.012,.036,aa));
+     float bevel=1.-smoothstep(.001,.005+aa,abs(d+.016));
+     float joint=1.-smoothstep(.001,.004+aa,abs(d+.028));
+     float bolts=length(abs(iron)-vec2(.5*len-.022,.146));
+     float bolt=1.-smoothstep(.005,.009+aa,bolts);
+     vec3 metal=mix(vec3(.073,.086,.093),vec3(.118,.065,.044),smoothstep(.47,.84,rub*.58+chip*.42));
+     metal*=.63+.61*grain+.21*chip+.62*bevel-.58*joint;
+     metal=mix(metal,vec3(.167,.174,.179),bolt);
+     metal=mix(metal,vec3(.006,.007,.008),dark);
+     metal*=.51+.49*smoothstep(0.,.01+aa,-d);
+     diffuseColor.rgb=mix(diffuseColor.rgb,metal,1.-smoothstep(-aa,aa,d));
+   }else if(!alferez && mask.g>.001){
+     vec3 metal=vec3(.11,.124,.139)*(.63+.87*chip);
+     vec3 slot=mix(vec3(.009,.011,.014),metal,smoothstep(.46,.93,mask.g));
+     diffuseColor.rgb=mix(diffuseColor.rgb,slot,smoothstep(.01,.4,mask.g));
+   }
  }else if(gcPaving.x < -7.5){
    vec2 local=gcPaving.yz-vec2(.75,1.09);
    float t=local.x*10.;

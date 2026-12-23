@@ -8,7 +8,7 @@ import { coverage } from "./paint-area.ts";
 import { axisPaint, stripeHalf } from "./hoya-axis.ts";
 import { southernJoin } from "./feria.ts";
 import { north as approach } from "./feria-walk.json";
-import { north, south, paint, support } from "./surface.ts";
+import { north, south, paint, support, grateContact } from "./surface.ts";
 import { forty, indexPaint, type Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 import survey from "./homes.json";
@@ -310,22 +310,7 @@ export function drainContact(
   )
     return;
   const heading = yaw - homeSite.yaw;
-  const area = (x: number, z: number) =>
-    metal(x, z, heading + steer, tread, 0, scale);
-  const share = area(u, q);
-  if (!share) return;
-  // Shallow recess under the whole contact patch. The footprint smooths
-  // the edge and changes length when the suspension transfers load.
-  const depth = 0.008;
-  const du = ((area(u - 0.06, q) - area(u + 0.06, q)) * depth) / 0.12;
-  const dq = ((area(u, q - 0.06) - area(u, q + 0.06)) * depth) / 0.12;
-  const c = Math.cos(heading),
-    s = Math.sin(heading);
-  patch.drainShare = share;
-  patch.rise = (patch.rise ?? 0) - depth * share;
-  patch.height -= depth * share;
-  patch.grade = (patch.grade ?? 0) + du * c + dq * s;
-  patch.bank = (patch.bank ?? 0) + dq * c - du * s;
+  grateContact(metal, u, q, heading, patch, tread, steer, scale);
 }
 
 export function homeKerb(u: number, side: number) {

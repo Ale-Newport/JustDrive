@@ -4,6 +4,7 @@ import {
   northAxis,
   westAxis,
   stopLine,
+  stopHalf,
   alferezPavement,
 } from "./alferez.ts";
 import { at, frame } from "./light-frame.ts";
@@ -38,6 +39,7 @@ export function stopGap(c: Vehicle) {
     h = c.yaw - stopLine.yaw;
   return (
     -frame(p, stopLine).u -
+    stopHalf -
     (s.length * Math.abs(Math.cos(h)) + s.width * Math.abs(Math.sin(h))) / 2
   );
 }
