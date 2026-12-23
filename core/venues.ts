@@ -1,3 +1,4 @@
+import { doblePoint } from "./diego-norte.ts";
 import { diegoPoint, diegoWay } from "./diego.ts";
 import { sackPoint, sackWay } from "./fondo-saco.ts";
 import { at } from "./light-frame.ts";
@@ -486,6 +487,13 @@ export const venues: (Point & {
     ...diegoPoint(128, 1.7),
     road: diegoPoint(reverse ? 160 : 105, 1),
     reverse,
+  })),
+  ...["norte", "sur", "aparcamiento"].map((arm, i) => ({
+    name: "Diego Betancor Suárez · Doble paso desde el " + arm,
+    way: i === 2 ? 158895487 : diegoWay,
+    ...doblePoint(256.5, i === 2 ? -13.55 : 2.55),
+    road: doblePoint(i === 1 ? 222 : 289, i === 2 ? -14.13 : 4.47),
+    reverse: i === 0,
   })),
 ];
 export function approach(net: Network, name: string) {

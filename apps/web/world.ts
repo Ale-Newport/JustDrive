@@ -1,3 +1,10 @@
+import { dobleScene, dobleFinish } from "./diego-norte.ts";
+import {
+  dobleTrim,
+  dobleCars,
+  doblePoint,
+  lip,
+} from "../../core/diego-norte.ts";
 import {
   StreetLighting,
   streetUniforms,
@@ -547,6 +554,7 @@ export class Batch {
      ${patioFinish}
      ${diegoFinish}
      ${miniFinish}
+     ${dobleFinish}
      ${feriaShader}
      ${southShader}
      ${plotShader}
@@ -1154,6 +1162,7 @@ export class World {
       ...diegoCars,
       ...paradaCars,
       ...miniCars,
+      ...dobleCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1823,6 +1832,11 @@ export class World {
       Math.abs(originZ + 80 - 10554) < 126
     )
       miniScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
+    if (
+      Math.abs(originX + 80 - 46267) < 130 &&
+      Math.abs(originZ + 80 - 10457) < 159
+    )
+      dobleScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
     avenuesScene(
       b,
       props,
@@ -1987,6 +2001,7 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
+        dobleTrim(i, l) ??
         miniTrim(i, l) ??
         (paradaSection(r[0], a.z) ||
         diegoSection(r[0], a.z) ||
@@ -2489,7 +2504,14 @@ export class World {
             : 0.66) *
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
-        const pole = net.diaz.has(i) ? diazPost(control[1]) : undefined;
+        const pole =
+          signed === 56717
+            ? doblePoint(170.78, lip(170.78, 0) - 0.46)
+            : net.diaz.has(i)
+              ? diazPost(control[1])
+              : undefined;
+        if (signed === 56717 && pole)
+          trees.push({ x: pole.x, z: pole.z, radius: 0.05, fixture: "sign" });
         const tip = (h: number): V =>
           pole ? [pole.x, H(pole.x, pole.z) + h, pole.z] : f(signD, post, h);
         const base = tip(-0.4),
@@ -2568,12 +2590,19 @@ export class World {
               side: T.DoubleSide,
             }),
           );
+          // From behind a sign the driver sees the metal backplate.
+          sign.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <map_fragment>",
+              "#include <map_fragment>\nif(!gl_FrontFacing) diffuseColor.rgb=vec3(.23,.25,.255);",
+            );
+          };
           sign.position.set(...top);
           sign.rotation.y = -yaw - (sg * Math.PI) / 2;
           // Place the front face on the near side of its mounting pole.
           sign.translateZ(0.064);
           group.add(sign);
-          if (net.diaz.has(i)) continue;
+          if (net.diaz.has(i) || signed === 56717) continue;
           panel(
             d - 1.7 * sg,
             d - 1.38 * sg,
@@ -2611,6 +2640,7 @@ export class World {
     );
     if (shade)
       ground.material.addEventListener("dispose", () => shade.map.dispose());
+    ground.name = "street-ground";
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
     for (const local of [

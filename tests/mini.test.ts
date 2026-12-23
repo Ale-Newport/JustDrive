@@ -183,10 +183,11 @@ test("Miniglorieta · las dos salidas y la guagua caben en la calle con los coch
     assert.ok(distance(bus, pos) >= 14);
   }
   const path = paradaPaths(net)[0];
-  assert.equal(path.crossings[0].edge, -56595);
+  const junction = path.crossings.findIndex((c) => c.edge === -56595);
+  assert.ok(junction >= 0);
   for (
-    let d = path.crossings[0].station - 16;
-    d < path.crossings[1].station;
+    let d = path.crossings[junction].station - 16;
+    d < path.crossings[junction + 1].station;
     d += 0.125
   ) {
     const p = path.at(d);

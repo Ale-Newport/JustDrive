@@ -1,3 +1,4 @@
+import { doblePavement } from "../../core/diego-norte.ts";
 import { FreeCamera } from "./free-camera.ts";
 import {
   Preparation,
@@ -1288,6 +1289,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      doblePavement(c) ||
       miniPavement(r[0], c) ||
       paradaPavement(r[0], c) ||
       diegoPavement(r[0], c) ||
@@ -1721,9 +1723,13 @@ export async function drive(
                 ? "Contacto con farola simulada"
                 : tree.fixture === "bollard"
                   ? "Contacto con bolardo simulado"
-                  : tree.fixture === "stop"
-                    ? "Contacto con poste de parada simulado"
-                    : "Contacto con árbol simulado",
+                  : tree.fixture === "bin"
+                    ? "Contacto con contenedor simulado"
+                    : tree.fixture === "sign" || tree.fixture === "yield"
+                      ? "Contacto con señal simulada"
+                      : tree.fixture === "stop"
+                        ? "Contacto con poste de parada simulado"
+                        : "Contacto con árbol simulado",
             );
         }
     if (

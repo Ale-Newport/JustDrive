@@ -1,0 +1,120 @@
+import { path, type Lane } from "./ring-lanes.ts";
+import { dobleFrame, doblePoint } from "./diego-norte.ts";
+import type { Pose } from "./network.ts";
+
+type Body = Pose & { v?: number; edge?: number; bus?: number };
+const turns = new Map<number, Lane>();
+// The narrow access to the east cannot accommodate two cars abreast.
+// Route ambient vehicles out to the north, leaving the full graph for the driver.
+export function parkingChoice(i: number, j: number) {
+  if (i === -224699) return j === 56597;
+  if (i === 56718) return j === -56595;
+  if (i === 56714) return j === 56715;
+  if (i === 56599) return j !== 56712;
+  return j !== 224699;
+}
+export function parkingLane(i: number, next: number): Lane | undefined {
+  if (!(
+    (i === -224699 && next === 56597) ||
+    (i === 56715 && next === 56716) ||
+    (i === 56717 && next === 56718)
+  ))
+    return;
+  let plan = turns.get(i);
+  if (plan) return { ...plan };
+  const east = i === -224699,
+    upper = i === 56715;
+  const parts: [number, number][][] = east
+    ? [
+        [
+          [242.75, 40.18],
+          [241.88, 32.24],
+          [240.66, 21.2],
+          [239.84, 13.7],
+        ],
+        [
+          [239.84, 13.7],
+          [239.32, 8.96],
+          [241.85, 6.014],
+          [246.28, 6.014],
+        ],
+        [
+          [246.28, 6.014],
+          [250, 6.014],
+          [254, 6.018],
+          [257.47, 6.018],
+        ],
+      ]
+    : upper
+      ? [
+          [
+            [245.47, -14.54],
+            [228, -14.54],
+            [213, -14.54],
+            [201, -14.54],
+          ],
+          [
+            [201, -14.54],
+            [196, -14.54],
+            [194.5, -13.51],
+            [190, -11.01],
+          ],
+          [
+            [190, -11.01],
+            [184.6, -8.01],
+            [177.4, -4.8],
+            [174.26, -2.4],
+          ],
+        ]
+      : [
+          [
+            [174.26, -2.4],
+            [172.9, -1.36],
+            [172.81, -1.08],
+            [172.19, -0.55],
+          ],
+          [
+            [172.19, -0.55],
+            [169.81, 1.49],
+            [168.96, 2.9],
+            [166.47, 2.92],
+          ],
+        ];
+  const p = path(parts, doblePoint),
+    split = east ? 31.4 : upper ? 49.3 : 2.78;
+  plan = {
+    index: 0,
+    edges: [
+      { edge: i, next, length: split, position: (t) => p(t * split) },
+      {
+        edge: next,
+        next: 0,
+        length: p.lengthMetres - split,
+        position: (t) => p(split + t * (p.lengthMetres - split)),
+      },
+    ],
+  };
+  turns.set(i, plan);
+  return { ...plan };
+}
+// Keep the right-turning car behind the kerb line while a through vehicle
+// could enter the merge before the turning car has cleared it.
+export function parkingGap(i: number, a: Body, vehicles: Body[]) {
+  if (i !== -224699 && i !== 56716) return;
+  const east = i === -224699;
+  const { q } = dobleFrame(a);
+  if (east && q < 12.5) return Infinity;
+  for (const b of vehicles) {
+    if (b === a) continue;
+    const p = dobleFrame(b);
+    if (east ? p.q < 4.2 || p.q > 8.5 : p.q < 1.38 || p.q > 4.5) continue;
+    const dist = east ? 242 - p.u : p.u - 168;
+    if (
+      dist > -(b.bus !== undefined ? 12 : 9) &&
+      dist < Math.max(b.bus !== undefined ? 14 : 10, (b.v ?? 0) * 4.3 + 6)
+    ) {
+      return east ? q - 14.4 + 3.1 : (dobleFrame(a).u - 174.9) / 0.84 + 3.1;
+    }
+  }
+  return Infinity;
+}

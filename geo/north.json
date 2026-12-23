@@ -1,4 +1,16 @@
 {
+  "diego-norte.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456190,3109440,456350,3109620&WIDTH=1600&HEIGHT=1800&FORMAT=image/jpeg",
+    "e342550aaeb3c8d80f866ae1bcab159c618e587722fb342f44674769f2addd2e"
+  ],
+  "diego-norte18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=456190,3109440,456350,3109620&WIDTH=1600&HEIGHT=1800&FORMAT=image/jpeg",
+    "c883919005eea8995c7d27b2ee120a1a7d9f4328e8313070b57a39a87a626f6b"
+  ],
+  "diego-norte21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456190,3109440,456350,3109620&WIDTH=1600&HEIGHT=1800&FORMAT=image/jpeg",
+    "4fd1fb9a9401765140897767e6c550e349eb1dd98e695b299373c5c5cffced93"
+  ],
   "parada.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456155,3109330,456315,3109510&WIDTH=1600&HEIGHT=1800&FORMAT=image/jpeg",
     "6e68c8fd7a29315f3a8075a4e4d24b8cbbc8589ab0c62ffaf0db1e51847920a9"

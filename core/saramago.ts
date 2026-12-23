@@ -1,3 +1,4 @@
+import { dobleNode, dobleSetback } from "./diego-norte.ts";
 import { miniNode, miniSetback } from "./mini.ts";
 import { paradaNode, paradaSetback } from "./parada.ts";
 import { diegoNode, diegoSetback } from "./diego.ts";
@@ -55,6 +56,7 @@ export const corridor = (r: Way, z: number) =>
   r[0] === 44886592 && z > 10660 && z < 10810;
 export const busBays = (r: Way, z: number) => corridor(r, z) && z > 10790;
 export const schoolCrossing = (id?: number) =>
+  dobleNode(id) ||
   id === miniNode ||
   id === paradaNode ||
   id === diegoNode ||
@@ -86,6 +88,7 @@ export const schoolRows = walk.crossings.map(({ node, stripes }, i) => {
   };
 });
 export function schoolSetback(node: number, edge: number) {
+  if (dobleNode(node)) return dobleSetback(node, edge);
   if (node === miniNode) return miniSetback(edge);
   if (node === paradaNode) return paradaSetback(edge);
   if (node === diegoNode) return diegoSetback(edge);

@@ -1,3 +1,4 @@
+import { blocks as northBlocks } from "../../core/diego-norte.json";
 import type { Network } from "../../core/network.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { diegoPoint } from "../../core/diego.ts";
@@ -243,8 +244,9 @@ export function miniScene(
   }
 }
 
+const streetBlocks = [...blocks, ...northBlocks];
 // Preserve each footprint and the OSM floor count. The openings, finishes
-// and sun protection are a visual interpretation shared by the four blocks.
+// and sun protection are a visual interpretation shared by the blocks along this street.
 export function miniFront(
   b: Batch,
   raw: number[],
@@ -255,12 +257,12 @@ export function miniFront(
   f: (t: number, y: number, d?: number) => V,
   near: boolean,
 ) {
-  if (raw[0] !== 372) return false;
-  const block = blocks.find(
+  if (raw[0] !== 372 && raw[0] !== 310) return false;
+  const block = streetBlocks.find(
     (r) => r.origin[0] === raw[1] && r.origin[1] === raw[2],
   );
   if (!block) return false;
-  const west = block.number === 21;
+  const west = block.number % 2 === 1;
   const a = f(0, 0),
     c = f(w, 0),
     dx = (c[0] - a[0]) / w,
@@ -285,9 +287,19 @@ export function miniFront(
   ) => member(b, p(l, y, d), p(r, y, d), D, h, col);
   const ivory = 0xf2e5ce,
     slate = 0x465359,
-    brick = west ? 0xa6694d : 0xc5855f;
+    brick =
+      block.number > 22 && block.number % 4 < 2
+        ? 0xa66951
+        : west
+          ? 0xa6694d
+          : 0xc5855f;
   const stone = west ? 0x8e8070 : 0xb09272,
-    light = west ? 0xe1d0bc : 0xf0dfbb;
+    light =
+      block.number > 22
+        ? [0xd1bb9d, 0xf2e5ce, 0xecd4b4, 0xe3cec5][block.number % 4]
+        : west
+          ? 0xe1d0bc
+          : 0xf0dfbb;
   const height = raw[0] / 10,
     foot = top - height,
     step = height / block.storeys;

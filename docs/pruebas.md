@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## Paso doble de Diego Betancor Suárez
+
+En [Hoya del Enamorado](uso.md#doble-paso-en-diego-betancor-suárez) se comprobaron las dos calzadas por separado y la transición a pie entre ellas. El criterio geométrico se aplica al modelo. El [contraste cartográfico](palmas.md#dos-pasos-al-norte-de-sargento-provisional) sigue pendiente de comprobación en la calle.
+
+### Conducción y adherencia
+
+El [ensayo a 120 Hz](../tools/diego-drive.mjs) usa las doce carrocerías, consignas de 24 y 34 km/h, calzada seca y 3 mm de agua. Son condiciones de ensayo del simulador. Se recorrieron 126 m en cada sentido en la calle y 92 m en el sentido de circulación de la vía lateral. Se corrigió la asignación al último tramo oblicuo cuando el vehículo seguía por la calle hacia el sur. Se conservó la comprobación de vía durante todo el recorrido.
+
+| Magnitud | Calle | Vía del aparcamiento |
+|---|---|---|
+| Recorridos completados | 96 | 48 |
+| Error lateral máximo del centro de la carrocería | 2,65 cm | 2,01 cm |
+| Holgura mínima con coches estacionados | 1,946 m | 0,757 m |
+| Carga mínima por rueda | 1.626 N | 1.793 N |
+| Muestras del plano de apoyo | 12.120 | 4.428 |
+| Residuo diagonal máximo antes y después del ajuste | 6,46 y 2,40 mm | 4,57 y 4,03 mm |
+
+Se compararon 144 pares de frenadas, repitiendo el mismo estado inicial con y sin el efecto de la pintura. Con agua, la distancia creció entre 0,11 y 1,45 m en la calle y entre 0,36 y 1,51 m en la lateral. En esta última se tomó como referencia el comienzo de las franjas, pues no se identificó una línea transversal equivalente. El apoyo puede ser parcial incluso en el máximo de la maniobra. [La prueba por rueda](../tests/diego-norte.test.ts) compara por separado 432 posiciones sin pintura, con media huella y con la huella cubierta.
+
+### Tráfico y línea 24
+
+En las primeras 64 semillas se detectaron tres contactos entre coches junto a la entrada este con lluvia. Se corrigieron las trayectorias y la espera en el enlace. Una prueba independiente detectó que la guagua soltaba el freno antes de que el peatón alcanzara el refugio. El umbral de 9,7 m descartaba la petición pese a que la guagua todavía estaba detrás de la línea. Se corrigió ese caso y se comprobó la espera, la salida y la apertura de puertas en la 74 a 30, 60 y 120 Hz en ambos firmes.
+
+En la [prueba de tráfico](../tools/diego-traffic.mjs) se alternó el lado de partida del peatón. Con 128 semillas por firme, tres densidades y 90 s por sesión a 30 Hz, se completaron 256 cruces dobles en seco y 256 en mojado. Se hicieron 535.758 comparaciones de envolventes de vehículos con el peatón, de ellas 159.797 de la línea 24. No se detectaron solapamientos con el peatón, los coches estacionados ni entre vehículos en la ventana examinada. Se repitieron 16 semillas por firme en la miniglorieta y en la parada 74. La guagua abrió y salió en las 64 sesiones.
+
+### Escena y navegadores
+
+En Chrome se generaron doce vistas en cada condición. Se probó de día en seco y con lluvia, de noche con lluvia y de noche en calidad baja. El primer sondeo confundió tapas de contenedores con elevaciones del pavimento. El [sondeo actual](../tools/check-doble.mjs) inspecciona el lote de suelo de los sectores. Los volúmenes de los contenedores y farolas se prueban aparte. Por configuración se verificaron 17.793 posiciones de calzada, 1.812 de aceras y refugio y 194 de pintura. Desviaciones máximas frente al modelo de 16,88, 11,38 y 0,72 mm respectivamente. No hubo huecos en estas muestras ni desbordamientos del presupuesto de luces. Se repitieron nueve vistas de Valeriano con lluvia nocturna en Siete Palmas. Edge, Firefox y WebKit cargaron el acceso desde el aparcamiento, alcanzaron 15, 15 y 16 km/h con agua y generaron el informe.
+
+![Un turismo espera ante el paso lateral de noche y con lluvia en el simulador](media/diego-doble-lateral.jpg)
+
+En Electron sobre Apple M2 Max, a 1.920 × 1.080 y de noche con lluvia, la carga desde el sur tardó 16,07 s con perfil nuevo y 3,18 s al repetir. El intervalo más largo de las 1.332 muestras de ambos arranques fue de 34,9 ms. Es una prueba corta en un único equipo. Faltan rutas largas y comparaciones con otras GPU.
+
+### Repetición del ensayo en Hoya
+
+Con los datos preparados y el servidor local de Vite en el puerto 5173 para las vistas, desde la raíz del proyecto se usaron estos comandos. Para las otras tres series de Chrome se añadieron `--rain`, `--rain --night` y `--low --night` por separado.
+
+```sh
+node --import tsx --test tests/diego-norte.test.ts
+node --import tsx tools/diego-drive.mjs --doble
+node --import tsx tools/diego-drive.mjs --aisle
+node --import tsx tools/diego-traffic.mjs 128 --doble
+node --import tsx tools/diego-traffic.mjs 16 --mini
+node --import tsx tools/diego-traffic.mjs 16 --parada
+node tools/park-front.mjs --saramago diegoDoblePlan diegoDobleRefuge diegoDobleWait diegoDobleAisle diegoDobleNorth diegoDobleSouth diegoDobleWest diegoDobleNose diegoDobleDeck diegoDobleEast diegoDobleBus diegoDobleBusHigh
+node tools/park-front.mjs --avenue --night --rain paseoOrbit paseoOrbitBack paseoArm0 paseoArm1 paseoArm2 paseoRing paseoSouth paseoBus paseoFoot
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --doble-west
+node tools/benchmark-desktop.mjs --doble-south --night
+```
+
 ## Dos carriles en Valeriano García Vilela
 
 Ensayos del 23 de diciembre de 2026 con map-261220 y gc-mdt-1. Pasaron 565 pruebas de Node, cuatro de Python, la compilación, Prettier y Ruff. Vite avisó del tamaño de los módulos de JavaScript. Al regenerar las [lecturas de los márgenes](../core/valeriano-border.json) y el [registro de vegetación](../core/canopy.json) se obtuvieron archivos idénticos byte a byte. Se conservan las 239 lecturas anteriores y se agregan 18 de la glorieta.

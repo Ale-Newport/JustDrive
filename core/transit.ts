@@ -1,3 +1,4 @@
+import { main as dobleMain } from "./diego-norte.ts";
 import { feriaLane } from "./feria-lanes.ts";
 import { feriaRing } from "./feria.ts";
 import { avenues, avenueEdge, avenuePose, crossingAt } from "./avenue.ts";
@@ -192,7 +193,7 @@ export class BusPath {
         const r = Math.min(
           i,
           src.length - 1 - i,
-          direction === line24 && v.edge === edges[4]
+          direction === line24 && v.edge === edges[edges.length - 7]
             ? Math.ceil(radius * 0.59)
             : radius,
         );
@@ -357,7 +358,7 @@ export function paradaPaths(net: Network) {
   }
   // Include the approach to the upstream crossing. Leave enough distance
   // to come to rest even if pedestrians are already on the carriageway.
-  for (let j = 0; j < 3; j++) {
+  for (let j = 0; j < 6; j++) {
     const p = net.node(net.from(edges[0]));
     const upstream = [...net.near(p.x, p.z, 85)].filter(
       (i) =>
@@ -367,7 +368,9 @@ export function paradaPaths(net: Network) {
     );
     if (
       upstream.length !== 1 ||
-      (j === 0 && net.controls.get(net.from(-upstream[0]))?.[1] !== miniNode)
+      (j === 0 && net.controls.get(net.from(-upstream[0]))?.[1] !== miniNode) ||
+      (j === 3 &&
+        net.controls.get(net.from(-upstream[0]))?.[1] !== dobleMain.node)
     )
       return paths;
     edges.unshift(-upstream[0]);
@@ -496,7 +499,14 @@ export class Bus {
       if (d > busBody.length / 2 + 2.2 && d < 60 && walk(crossing.edge)) {
         const node = net.controls.get(net.to(crossing.edge))?.[1];
         const lights = signalPlan(node);
-        if ((schoolCrossing(node) || crossingAt(node)) && d < 9.7) continue;
+        // The new bar lies closer to the OSM node than the other school crossings.
+        // Keep the hold until the refuge is reached, even inside 9.7 metres.
+        if (
+          (schoolCrossing(node) || crossingAt(node)) &&
+          node !== dobleMain.node &&
+          d < 9.7
+        )
+          continue;
         const reserve = lights
           ? -lights.stop + 0.43
           : schoolCrossing(node)
@@ -684,11 +694,11 @@ export class Service {
       paths.push(...busPaths(this.net));
     if (distance(player, avenues[0].site) < 335)
       paths.push(...avenuePaths(this.net));
-    if (distance(player, paradaStop) < 205) {
+    if (distance(player, paradaStop) < 244) {
       const { u, q } = diegoFrame(player);
       if (
         Math.abs(q) < 32 &&
-        (this.time === 0 ? u >= 40 && u < 180 : u < 0 || u > 240)
+        (this.time === 0 ? u >= 40 && u < 301 : u < 0 || (u > 240 && u < 274))
       )
         paths.push(...paradaPaths(this.net));
     }
@@ -701,14 +711,17 @@ export class Service {
       const near = path.stops.reduce((a, b) =>
         distance(a, player) < distance(b, player) ? a : b,
       );
-      if (distance(near, player) > 224) continue;
+      if (distance(near, player) > (path.direction === line24 ? 244 : 224))
+        continue;
       const lead = near === path.stops[1] ? (path.direction ? 46 : 17) : 30;
       const first = this.time === 0;
       const starts =
         path.direction === line24
-          ? first && diegoFrame(player).u > 118
-            ? [108, 40, 8, 0]
-            : [40, 8, 0]
+          ? first && diegoFrame(player).u >= 180
+            ? [near.station - 12, near.station - 31, 108]
+            : first && diegoFrame(player).u > 118
+              ? [108, 40, 8, 0]
+              : [40, 8, 0]
           : first
             ? [lead, 8, 0, 85, 155]
             : [175, 225, 270];

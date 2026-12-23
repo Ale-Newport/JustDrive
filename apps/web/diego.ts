@@ -161,6 +161,14 @@ export function paintDiego(
         );
       }
   }
+  paintStrokes(b, pos, own, marks);
+}
+export function paintStrokes(
+  b: Batch,
+  pos: Position,
+  own: (u: number, q: number) => boolean,
+  marks: (Mark & { yellow?: boolean })[],
+) {
   // Project all four corners of each short paint segment onto the crown.
   for (const {
     a: [x, z],

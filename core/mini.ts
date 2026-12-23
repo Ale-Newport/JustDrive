@@ -1,3 +1,4 @@
+import { terrainGrid } from "./terrain-grid.ts";
 import survey from "./mini.json";
 import { diegoFrame, diegoPoint, diegoSlab, stripContact } from "./diego.ts";
 import { paradaEnd, paradaLip } from "./parada.ts";
@@ -295,16 +296,7 @@ export function miniPavement(way: number, p: Point) {
 }
 // Use tensor-product cubic B-splines on the five-metre MDT. The two
 // lateral tie-ins approach the old surface normal to their cut planes.
-const heights = new WeakMap<Network, Float64Array>();
-function weights(t: number) {
-  const h = 1 - t;
-  return [
-    (h * h * h) / 6,
-    (4 - 6 * t * t + 3 * t ** 3) / 6,
-    (4 - 6 * h * h + 3 * h ** 3) / 6,
-    (t * t * t) / 6,
-  ];
-}
+const terrain = terrainGrid(diegoPoint, 85, -40, 19, 17);
 export function miniHeight(net: Network, x: number, z: number, h: number) {
   const { u, q } = diegoFrame({ x, z });
   if (u <= 99 || u >= 163 || Math.abs(q) >= 27) return h;
@@ -318,27 +310,7 @@ export function miniHeight(net: Network, x: number, z: number, h: number) {
     blend(q > 0 ? east : west, ease(u, 99, 118), centre) *
     ease(u, 99, 102);
   if (!weight) return h;
-  let grid = heights.get(net);
-  if (!grid) {
-    grid = new Float64Array(19 * 17);
-    for (let j = 0; j < 17; j++)
-      for (let i = 0; i < 19; i++) {
-        const p = diegoPoint(85 + 5 * i, -40 + 5 * j);
-        grid[j * 19 + i] = net.groundHeight(p.x, p.z);
-      }
-    heights.set(net, grid);
-  }
-  const a = (u - 85) / 5,
-    b = (q + 40) / 5,
-    i = Math.floor(a),
-    j = Math.floor(b);
-  const U = weights(a - i),
-    Q = weights(b - j);
-  let y = 0;
-  for (let k = 0; k < 4; k++)
-    for (let m = 0; m < 4; m++)
-      y += grid[(j + k - 1) * 19 + i + m - 1] * Q[k] * U[m];
-  return blend(h, y, weight);
+  return blend(h, terrain(net, u, q), weight);
 }
 export function miniTrim(i: number, l: number) {
   if (i === 56594 || i === 56700 || i === 188671) return { start: 0, end: 0 };

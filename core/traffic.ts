@@ -1,3 +1,5 @@
+import { parkingChoice, parkingLane, parkingGap } from "./diego-lanes.ts";
+import { dobleNode } from "./diego-norte.ts";
 import {
   oppositeAtSplit,
   terraceEntry,
@@ -318,7 +320,9 @@ export class Traffic {
     let slot = 0;
     const edges = [...net.near(p.x, p.z, 150)].filter(
       (i) =>
-        net.len(i) > 14 && net.way(i)[3] !== 8 && net.way(i)[0] !== sharedWay,
+        net.len(i) > 14 &&
+        (net.way(i)[3] !== 8 || i === 56713) &&
+        net.way(i)[0] !== sharedWay,
     );
     const attempts = distance(p, harald) < 190 ? 64 : 40;
     for (
@@ -464,6 +468,7 @@ export class Traffic {
           (j) =>
             // Keep ambient drivers on Alférez instead of crossing the
             // painted island to enter the side street.
+            parkingChoice(i, j) &&
             !(i === -56418 && j === -56663) &&
             net.way(j)[0] !== sharedWay &&
             // The two flares share the eastern crossing node. A U-turn here
@@ -522,6 +527,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          parkingLane(i, a.next) ??
           miniLane(i, a.next) ??
           haraldLane(net, i, a.next) ??
           pirezLane(net, i, a.next) ??
@@ -648,6 +654,9 @@ export class Traffic {
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
       const reserve =
+        (i === 56716 || i === -224699
+          ? parkingGap(i, a, [...this.agents, player, ...buses])
+          : undefined) ??
         this.miniPriority.gap(a) ??
         this.pirezPriority.gap(a) ??
         this.aulagaPriority.gap(a) ??
@@ -724,6 +733,7 @@ export class Traffic {
       let riseDistance =
         hillsideNode === riseNode ||
         hillsideNode === palmNode ||
+        dobleNode(hillsideNode) ||
         hillsideNode === miniNode ||
         hillsideNode === paradaNode ||
         hillsideNode === diegoNode ||
@@ -750,6 +760,7 @@ export class Traffic {
         if (
           ahead?.[1] === riseNode ||
           ahead?.[1] === palmNode ||
+          (ahead && dobleNode(ahead[1])) ||
           ahead?.[1] === miniNode ||
           ahead?.[1] === paradaNode ||
           ahead?.[1] === diegoNode ||
@@ -760,7 +771,7 @@ export class Traffic {
         } else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
           gap = Math.min(gap, upperGap(a.next, distance));
         else if (
-          ahead?.[2] === "stop" ||
+          (ahead?.[2] === "stop" && i !== 56716) ||
           phase === "red" ||
           (phase === "amber" && distance > 4.8 + (a.v * a.v) / 8) ||
           (crossing &&
@@ -810,10 +821,14 @@ export class Traffic {
       else if (
         (light === "red" && (!refuge || d > 5.4)) ||
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
-        (kind === "stop" && !a.done && control?.[1] !== northSurvey.stop) ||
+        (kind === "stop" &&
+          !a.done &&
+          control?.[1] !== northSurvey.stop &&
+          i !== 56717) ||
         (kind === "crossing" &&
           control?.[1] !== riseNode &&
           control?.[1] !== palmNode &&
+          !dobleNode(control?.[1]) &&
           control?.[1] !== miniNode &&
           control?.[1] !== paradaNode &&
           control?.[1] !== diegoNode &&
@@ -982,6 +997,7 @@ export class Traffic {
         if (
           (control?.[1] === riseNode ||
             control?.[1] === palmNode ||
+            dobleNode(control?.[1]) ||
             control?.[1] === miniNode ||
             control?.[1] === paradaNode ||
             control?.[1] === diegoNode ||
@@ -1000,7 +1016,8 @@ export class Traffic {
         )
           gap = Math.min(
             gap,
-            control?.[1] === miniNode ||
+            (control && dobleNode(control[1])) ||
+              control?.[1] === miniNode ||
               control?.[1] === paradaNode ||
               control?.[1] === diegoNode ||
               control?.[1] === northNode
@@ -1257,6 +1274,16 @@ export class Traffic {
         // normal clearance into travel before applying the braking law.
         if (!a.done) gap = Math.min(gap, 3.1 + (clearance - 0.66) / 0.55);
       }
+      // The stop bar lies on a link shorter than the bonnet clearance.
+      // Complete the dwell with the centre still on the previous edge.
+      if (i === 56716 && !a.done) {
+        const clearance = d + 2.78 - 1.7 - (spec?.length ?? 4.6) * 0.5;
+        if (clearance < 1.24 && a.v < 0.07) {
+          a.wait += dt;
+          if (a.wait >= 1.5) a.done = true;
+        }
+        if (!a.done) gap = Math.min(gap, clearance - 0.82 + 3.1);
+      }
       if (i === 56663 && !a.done) {
         const clearance =
           forkStop -
@@ -1299,15 +1326,17 @@ export class Traffic {
             !a.clearingRise ||
             (hillsideNode === riseNode
               ? this.school.riseOccupied
-              : hillsideNode === miniNode
-                ? this.school.miniOccupied
-                : hillsideNode === paradaNode
-                  ? this.school.paradaOccupied
-                  : hillsideNode === diegoNode
-                    ? this.school.diegoOccupied
-                    : hillsideNode === northNode
-                      ? this.school.northOccupied
-                      : this.school.palmOccupied)
+              : dobleNode(hillsideNode)
+                ? this.school.dobleOccupied === hillsideNode
+                : hillsideNode === miniNode
+                  ? this.school.miniOccupied
+                  : hillsideNode === paradaNode
+                    ? this.school.paradaOccupied
+                    : hillsideNode === diegoNode
+                      ? this.school.diegoOccupied
+                      : hillsideNode === northNode
+                        ? this.school.northOccupied
+                        : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

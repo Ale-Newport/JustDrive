@@ -1,3 +1,5 @@
+import { waste as diegoBins } from "../../core/diego-norte.json";
+import { doblePavement } from "../../core/diego-norte.ts";
 import { diegoWalls } from "./diego.ts";
 import { garden as ringBeds } from "../../core/radiales.json";
 import { ringPoint, valeriano, outer as ringR } from "../../core/valeriano.ts";
@@ -167,7 +169,7 @@ export function leafTexture() {
 // A point conflicting with the modelled drivable lane needs review. Hide
 // conflicting scenery rather than moving its georeferenced coordinates.
 export function intrudes(net: Network, x: number, z: number) {
-  if (avenueAccess({ x, z })) return true;
+  if (doblePavement({ x, z }) || avenueAccess({ x, z })) return true;
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
@@ -596,6 +598,8 @@ export function streets(
     )
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
+      continue;
+    if (kind === "waste_disposal" && diegoBins.some((b) => b.node === id))
       continue;
     if (kind === "football" && (id === plan.red.id || id === plan.turf.id))
       continue;

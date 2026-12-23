@@ -1,3 +1,4 @@
+import { dobleWay, nearDoble, dobleKerbs } from "./diego-norte.ts";
 import {
   radialArms,
   outerLip,
@@ -855,6 +856,10 @@ export function alferezCurb(c: Vehicle) {
   if (nearAlferez(alferez.ways[0], c)) return polylineCurb(c, alferezSegments);
 }
 export function sackCurb(c: Vehicle, way: number) {
+  if (nearDoble(c) && dobleWay(way)) {
+    const hit = polylineCurb(c, dobleKerbs);
+    if (hit) return hit;
+  }
   if (miniWay(way) && nearMini(c)) {
     const hit = polylineCurb(c, miniKerbs);
     if (hit) return hit;

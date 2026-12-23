@@ -1,4 +1,10 @@
 import {
+  dobleHeight,
+  dobleContact,
+  nearDoble,
+  dobleWay,
+} from "./diego-norte.ts";
+import {
   diazGrade,
   diazLanes,
   diazUpper,
@@ -200,11 +206,13 @@ export const nameOf = (r: Way) =>
       ? r[0] === 824199614
         ? "Siete Palmas · Aparcamiento"
         : "Siete Palmas · Estación de servicio"
-      : r[0] === sackWay
-        ? "Hoya del Enamorado · Vía de servicio"
-        : r[9]
-          ? "Glorieta"
-          : "Vía sin nombre");
+      : r[0] === 158895487
+        ? "Diego Betancor Suárez · Aparcamiento"
+        : r[0] === sackWay
+          ? "Hoya del Enamorado · Vía de servicio"
+          : r[9]
+            ? "Glorieta"
+            : "Vía sin nombre");
 // Only the mapped single shared approach, preserving the raw centreline
 // for graph and edition matching. Both directions use the same path.
 export const sharedWay = patios.lugo.way;
@@ -498,10 +506,12 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const doble = way && dobleWay(way[0]) && nearDoble(p);
     const mini = way && miniWay(way[0]) && nearMini(p);
     const parada = way?.[0] === diegoWay && p.z < 10648 && p.z > 10564;
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const patches: Patch[] | undefined =
+      doble ||
       mini ||
       parada ||
       diego ||
@@ -674,6 +684,7 @@ export class Network {
         if (shopping)
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
         if (mini) miniContact(point, p.yaw, patch, s.tread, steer, scale);
         if (parada) paradaContact(point, p.yaw, patch, s.tread, steer, scale);
         if (diego) diegoContact(point, p.yaw, patch, s.tread, steer, scale);
@@ -1013,7 +1024,9 @@ export class Network {
       // graph axis at the east parking aisle. Keep the perpendicular
       // aisle from stealing a through car. A turn still aligns with it.
       const aisle =
-        w[0] === 1304250006 && prev && this.way(prev)[0] === diegoWay;
+        (w[0] === 1304250006 || i === 56718) &&
+        prev &&
+        this.way(prev)[0] === diegoWay;
       const score =
         (match?.score ?? h.d + (aisle ? 4.6 : 2.85) * misalignment) +
         (joiningSchool ? 2.45 : 0) +
@@ -1055,6 +1068,8 @@ export class Network {
       z < 10596
     )
       h = miniHeight(this, x, z, h);
+    if (this.palmas && this.heights && nearDoble({ x, z }))
+      h = dobleHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

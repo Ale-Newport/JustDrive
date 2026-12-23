@@ -342,6 +342,18 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### Doble paso en Diego Betancor Suárez
+
+En la web elige **Conducción libre → Punto de partida** y busca **Doble paso**. Activa el tráfico y, para ver cómo se mueve el peatón, mantén el coche frenado con **S** al principio.
+
+* **Desde el sur** se ve la entrada a la derecha y el paso corto sobre la calle. La guagua 24 llega de frente desde el norte y continúa hacia la miniglorieta y la parada 74.
+* **Desde el norte** se llega por el carril de la guagua. Mira hacia la izquierda y hacia el refugio entre las dos hileras de plazas. El peatón puede esperar en el centro antes de seguir.
+* **Desde el aparcamiento** se circula hacia el sur por la vía lateral. El paso es más largo. Tras la zona de plazas, el vial se inclina hacia la calle y desemboca en un STOP antes de Sargento Provisional.
+
+![La vía lateral desde el puesto de conducción de JustDrive](media/diego-doble-cabina.jpg)
+
+Hay un solo peatón para ambas calzadas. Con las salidas desde la calle comienza en la acera este y con la salida desde el aparcamiento comienza en la oeste. El tráfico de cada calzada espera por separado. El peatón ya en marcha puede quedar oculto tras un coche o un contenedor. Al repetir, la congestión y la posición del vehículo pueden cambiar la duración de la espera. Los recorridos y tiempos son simulados. Consulta [qué se midió en la ortofoto](palmas.md#dos-pasos-al-norte-de-sargento-provisional).
+
 ### La miniglorieta de Sargento Provisional
 
 En la web, abre **Conducción libre → Punto de partida**. Busca **Diego Betancor Suárez** y elige una de las dos salidas de la miniglorieta.

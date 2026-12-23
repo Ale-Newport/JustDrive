@@ -28,10 +28,11 @@ import { at } from "../core/light-frame.ts";
 
 // Intersect the actual sector geometry in world coordinates before
 // the camera offset. Bin triangles to keep the sweep cheap on WebGL.
-export function meshProbe(world, west, east, north, south) {
+export function meshProbe(world, west, east, north, south, groundOnly = false) {
   const grid = new Map();
   for (const sector of world.sectors.values()) {
     sector.traverse((o) => {
+      if (groundOnly && o.name !== "street-ground") return;
       const p = o.geometry?.getAttribute("position");
       if (!p || o.geometry.index || o.isInstancedMesh) return;
       for (let i = 0; i < p.count; i += 3) {
@@ -322,9 +323,11 @@ export function checkMini(world, net) {
       );
   }
   const bus = paradaPaths(net)[0];
+  const junction = bus.crossings.findIndex((c) => c.edge === -56595);
+  if (junction < 0) throw Error("La línea 24 no pasa por la miniglorieta");
   for (
-    let s = bus.crossings[0].station - 13;
-    s < bus.crossings[1].station;
+    let s = bus.crossings[junction].station - 13;
+    s < bus.crossings[junction + 1].station;
     s += 0.2
   )
     road(bus.at(s), 1.02, "bus");

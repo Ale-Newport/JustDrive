@@ -150,6 +150,10 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En Hoya del Enamorado, busca **Doble paso** en **Punto de partida** y activa el tráfico. Puedes [acercarte desde la calle o el aparcamiento](docs/uso.md#doble-paso-en-diego-betancor-suárez). Fíjate en cómo el peatón espera en el refugio y la línea 24 reanuda la marcha hacia la parada 74.
+
+![La guagua 24 espera junto al paso de Diego Betancor Suárez en JustDrive](docs/media/diego-doble-guagua.jpg)
+
 En la web puedes llegar a Valeriano García Vilela desde [las cuatro entradas](docs/uso.md#las-cuatro-entradas-a-valeriano-garcía-vilela). Elige **Punto de partida → Lomo San Lázaro · Entrada este a Valeriano García Vilela** y activa el tráfico. Entre las dos filas de coches verás el paso de peatones y, a la izquierda, el refugio para cruzar en dos tiempos. Puedes comparar [la glorieta de día](docs/media/valeriano-anillo.jpg) con la vista desde el coche cuando llueve.
 
 Con tráfico alto, observa cómo los turismos se colocan para salir. En [siete de los dieciséis recorridos](docs/ingenieria.md#cambios-de-carril-y-vuelta-adicional) pueden usar el carril interior. Si no consiguen volver al exterior a tiempo, dan otra vuelta. Los [siete tramos de pintura del margen y las copas del arbolado](docs/palmas.md#márgenes-y-copas-en-valeriano-garcía-vilela) se ajustaron con tres ortofotos.

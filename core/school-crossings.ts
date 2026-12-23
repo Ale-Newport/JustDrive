@@ -1,4 +1,15 @@
 import {
+  doblePoint,
+  dobleFrame,
+  dobleAxis,
+  slab,
+  sign,
+  lip,
+  midQ,
+  aisle,
+  main,
+} from "./diego-norte.ts";
+import {
   diegoAxis,
   diegoCentre,
   diegoHalf,
@@ -102,10 +113,84 @@ export class SchoolCrossings {
   diegoOccupied = false;
   miniOccupied = false;
   paradaOccupied = false;
+  dobleOccupied?: number;
+  private trip?: { start: number; dir: number; leg: number; depart?: number };
+  private refuge(time: number, player: Body, cars: Body[], buses: Body[]) {
+    this.dobleOccupied = undefined;
+    const here = dobleFrame(player);
+    if (Math.hypot(here.u - 256.5, here.q) > 88) {
+      this.trip = undefined;
+      return;
+    }
+    const trip = (this.trip ??= {
+      start: time + 3,
+      dir: here.q < -6 ? 1 : -1,
+      leg: 0,
+    });
+    const { dir, leg } = trip;
+    if (!leg && time < trip.start) return;
+    const row = (dir === 1) === (leg === 0) ? aisle : main;
+    const mid = midQ(row.u);
+    const outside = row === aisle ? lip(row.u, 0) - 0.81 : lip(row.u, 3) + 0.81;
+    const start = leg ? mid : outside,
+      end = leg ? outside : mid;
+    const span = Math.abs(end - start);
+    if (time >= trip.start) this.requested.add(row.node);
+    // Each half has its own queue. A car already committed to the zebra
+    // must clear it before the walker is allowed to leave the kerb.
+    const unsafe = (p: Body) => {
+      const { u, q } = dobleFrame(p);
+      if (q < Math.min(start, end) - 0.32 || q > Math.max(start, end) + 0.32)
+        return false;
+      const v = (p.v ?? 0) * Math.cos(p.yaw - dobleAxis.yaw);
+      const d = row.u - u;
+      const margin =
+        (p.bus !== undefined ? 6.85 : 2.99) + (row.hi - row.lo) / 2;
+      return (
+        Math.abs(d) < margin ||
+        (v * d > 0 && Math.abs(d) < margin + 0.76 * Math.abs(v) + (v * v) / 6)
+      );
+    };
+    if (
+      trip.depart === undefined &&
+      time >= trip.start + 0.95 &&
+      !unsafe(player) &&
+      !cars.some(unsafe) &&
+      !buses.some(unsafe)
+    )
+      trip.depart = time;
+    const walking = trip.depart !== undefined;
+    if (walking) this.dobleOccupied = row.node;
+    const t =
+      trip.depart === undefined
+        ? 0
+        : Math.min(1, ((time - trip.depart) * 1.31) / span);
+    const q = start + t * (end - start);
+    // Move diagonally across the narrow refuge to join the offset stripes.
+    const k = Math.max(0, Math.min(1, (q - mid + 0.81) / 1.62));
+    const u = aisle.u + (main.u - aisle.u) * k;
+    const j = q < mid ? (q < lip(u, 0) ? 0 : 1) : q > lip(u, 3) ? 3 : 2;
+    const depth = sign(j) * (q - lip(u, j));
+    this.walkers.push({
+      ...doblePoint(u, q),
+      yaw:
+        dobleAxis.yaw +
+        (dir * Math.PI) / 2 +
+        (k > 0 && k < 1 ? Math.atan((aisle.u - main.u) / 1.62) : 0),
+      walking,
+      progress: (leg + t) / 2,
+      elevation: depth > 0 ? slab(u, depth, j) : 0,
+    });
+    if (t === 1)
+      this.trip = leg
+        ? { start: time + 13, dir: -dir, leg: 0 }
+        : { start: time + 0.55, dir, leg: 1 };
+  }
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
+    this.refuge(time, player, cars, buses);
     this.riseOccupied =
       this.palmOccupied =
       this.northOccupied =

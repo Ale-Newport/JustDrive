@@ -451,6 +451,24 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Dos pasos al norte de Sargento Provisional
+
+Se prolongó el tramo detallado de Diego Betancor Suárez unos 134 m hacia el norte. En [la calle de doble sentido](https://www.openstreetmap.org/way/158895455) se conserva el nodo [739408535](https://www.openstreetmap.org/node/739408535). Al oeste, el [vial del aparcamiento](https://www.openstreetmap.org/way/158895487) discurre en sentido sur y pasa por [4281947772](https://www.openstreetmap.org/node/4281947772). Los dos nodos llevan paso sin semáforo. El principal indica ausencia de pavimento táctil. En el lateral no consta ese dato. Se mantienen los huecos de los accesos [este](https://www.openstreetmap.org/way/1303574540) y [oeste](https://www.openstreetmap.org/way/1303736855) y el [STOP de la salida oblicua](https://www.openstreetmap.org/node/12078341703).
+
+![Vista en planta de ambas calzadas y sus estacionamientos en el simulador](media/diego-doble-planta.jpg)
+
+Se compararon [dos vuelos históricos del PNOA](https://pnoa.ign.es/web/portal/pnoa-imagen/visualizadores-y-servicios-web) con la [ortofoto de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad). El [registro de peticiones](../geo/north.json) identifica la ventana E 456190–456350, N 3109440–3109620 en EPSG 4083. Los 1.600 × 1.800 píxeles dan un muestreo de 10 cm en la respuesta del servicio. La precisión de la posición y la resolución original pueden ser menores. Ortofotos © Instituto Geográfico Nacional de España y cartografía © colaboradores de OpenStreetMap. [Datos y licencias](#datos-y-licencias).
+
+| Capa | Bandas detectadas en el lateral y la calle | Longitud lateral | Longitud en la calle |
+|---|---|---|---|
+| 2018 | 12 y 14 | 6,55 m | 6,46 m |
+| 2021 | 15 y 15 | 6,68 m | 6,48 m |
+| Máxima actualidad | 15 y 15 | 6,91 m | 3,93 m |
+
+El [análisis de perfiles](../geo/diego_norte.py) separa las franjas transversales de la longitud visible en el sentido de marcha. Las sombras y los coches afectan a la medida. Se eligió la longitud de la última capa para cada paso, sin promediar el cambio que se observa en el principal. En este último se detectaron dos líneas transversales de unos 41 y 50 cm de ancho. Los centros de los dos pasos están desfasados unos 44 cm en el sentido longitudinal. Las cifras de esta tabla describen contrastes de imagen. Se desconoce la fecha exacta de repintado.
+
+Las [huellas y plantas de los edificios](../core/diego-norte.json) se identifican por el primer vértice y la altura del volumen importado. Se modelaron las fincas impares 23 a 31 y pares 24 a 32, ocho de doce plantas y dos de diez. Diez nodos de recogida de residuos sitúan los contenedores. El dibujo de las galerías, los acabados, el color y las dimensiones de los contenedores, los nueve puntos de luz, las flechas, la línea del STOP, los límites del aparcamiento y la ocupación de 33 plazas son aproximaciones. El refugio de unos 1,09 m y los cuatro rebajes requieren medición de campo.
+
 ### Diego Betancor Suárez y Sargento Provisional
 
 El tramo detallado de [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) se prolonga 48,53 m hacia el norte, desde la posición 113,97 hasta la 162,50 del eje del colegio. El [nodo 1710195287](https://www.openstreetmap.org/node/1710195287) une cuatro brazos. Los dos laterales llevan el nombre Sargento Provisional. En el extracto empleado, [el oeste](https://www.openstreetmap.org/way/158895478) tiene sentido único hacia la miniglorieta y [el este](https://www.openstreetmap.org/way/429074819) admite ambos sentidos.
