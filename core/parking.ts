@@ -5,6 +5,7 @@ import {
   lipHeight,
   radialEnd,
 } from "./radiales.ts";
+import { diegoKerbs, diegoWay } from "./diego.ts";
 import { sackKerbs, sackWay } from "./fondo-saco.ts";
 import { outer as ringRadius, ringKerb, kerb, radius } from "./valeriano.ts";
 import { nearHarald, flickEdges } from "./harald.ts";
@@ -848,10 +849,16 @@ export function alferezCurb(c: Vehicle) {
 }
 export function sackCurb(c: Vehicle, way: number) {
   if (
+    (way === diegoWay || way === sackWay || way === 1304250006) &&
+    Math.abs(c.x - 46230) < 25 &&
+    Math.abs(c.z - 10686) < 56
+  ) {
+    const hit = polylineCurb(c, diegoKerbs);
+    if (hit) return hit;
+  }
+  if (
     way === sackWay ||
-    (way === 158895455 &&
-      Math.abs(c.x - 46225) < 6 &&
-      Math.abs(c.z - 10707) < 9)
+    (way === diegoWay && Math.abs(c.x - 46225) < 6 && Math.abs(c.z - 10707) < 9)
   )
     return polylineCurb(c, sackKerbs);
 }

@@ -155,10 +155,37 @@ for (const launch of ["new", "reuse"]) {
         window.programTrace = { entries, driving: false };
         proto.linkProgram = function (program) {
           const shaders = this.getAttachedShaders(program) ?? [];
-          const spray = shaders.some((s) =>
-            this.getShaderSource(s)?.includes("attribute vec2 mist;"),
-          );
-          entries.push({ spray, driving: window.programTrace.driving });
+          const source = shaders
+            .map((s) => this.getShaderSource(s) ?? "")
+            .join("\n");
+          const spray = source.includes("attribute vec2 mist;");
+          // Identify the first use of a material after the loading screen
+          // without storing shader source or session data.
+          const { driving, start } = window.programTrace;
+
+          const flags = [
+            ...new Set(
+              Array.from(
+                source.matchAll(
+                  /^#define (USE_\w+|DOUBLE_SIDED|FLIP_SIDED|SHADER_\w+ [^\n]*)/gm,
+                ),
+                (m) => m[1],
+              ),
+            ),
+          ];
+          entries.push({
+            spray,
+            driving,
+            ...(driving ||
+            source.includes("#define SHADER_TYPE MeshDepthMaterial")
+              ? {
+                  ms: Math.round(performance.now() - (start ?? 0)),
+                  flags,
+                  world: source.includes("gcPosition"),
+                  vehicle: source.includes("streetEnvironment"),
+                }
+              : {}),
+          });
           return link.call(this, program);
         };
       });
@@ -230,6 +257,7 @@ for (const launch of ["new", "reuse"]) {
     );
     if (tracePrograms)
       await page.evaluate(() => {
+        window.programTrace.start = performance.now();
         window.programTrace.driving = true;
       });
     if (traceFrames)
@@ -434,7 +462,11 @@ for (const launch of ["new", "reuse"]) {
         JSON.stringify({
           launch,
           linked: programs.length,
+          depths: programs.filter((p) =>
+            p.flags?.includes("SHADER_TYPE MeshDepthMaterial"),
+          ),
           afterStart: during.length,
+          during,
           spray,
         }),
       );

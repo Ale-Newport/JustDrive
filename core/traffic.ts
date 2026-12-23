@@ -15,6 +15,7 @@ import {
 } from "./terrace-meeting.ts";
 import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
+import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
 import { palmNode } from "./palm-crossing.ts";
 import { riseNode } from "./pirez-rise.ts";
@@ -667,6 +668,7 @@ export class Traffic {
       let riseDistance =
         hillsideNode === riseNode ||
         hillsideNode === palmNode ||
+        hillsideNode === diegoNode ||
         hillsideNode === northNode
           ? d
           : Infinity;
@@ -690,6 +692,7 @@ export class Traffic {
         if (
           ahead?.[1] === riseNode ||
           ahead?.[1] === palmNode ||
+          ahead?.[1] === diegoNode ||
           ahead?.[1] === northNode
         ) {
           riseDistance = distance;
@@ -751,6 +754,7 @@ export class Traffic {
         (kind === "crossing" &&
           control?.[1] !== riseNode &&
           control?.[1] !== palmNode &&
+          control?.[1] !== diegoNode &&
           control?.[1] !== northNode &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
@@ -899,6 +903,7 @@ export class Traffic {
         if (
           (control?.[1] === riseNode ||
             control?.[1] === palmNode ||
+            control?.[1] === diegoNode ||
             control?.[1] === northNode ||
             control?.[1] === pirezNode ||
             farinosWalk(control?.[1]) ||
@@ -914,9 +919,9 @@ export class Traffic {
         )
           gap = Math.min(
             gap,
-            control?.[1] === northNode
+            control?.[1] === diegoNode || control?.[1] === northNode
               ? d -
-                  schoolSetback(northNode, i) -
+                  schoolSetback(control[1], i) -
                   (spec?.length ?? 4.6) * 0.5 -
                   0.93 +
                   3.1
@@ -1194,9 +1199,11 @@ export class Traffic {
             !a.clearingRise ||
             (hillsideNode === riseNode
               ? this.school.riseOccupied
-              : hillsideNode === northNode
-                ? this.school.northOccupied
-                : this.school.palmOccupied)
+              : hillsideNode === diegoNode
+                ? this.school.diegoOccupied
+                : hillsideNode === northNode
+                  ? this.school.northOccupied
+                  : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

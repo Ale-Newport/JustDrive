@@ -28,6 +28,7 @@ import {
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
 import { diazPavement } from "../../core/diaz.ts";
+import { diegoPavement } from "../../core/diego.ts";
 import { sackPavement } from "../../core/fondo-saco.ts";
 import { escaleritasKerb, wallContact } from "../../core/gc23-contact.ts";
 import {
@@ -1285,6 +1286,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      diegoPavement(r[0], c) ||
       sackPavement(r[0], c) ||
       terracePavement(r[0], c) ||
       palmPavement(r[0], c) ||

@@ -689,7 +689,7 @@ export class View {
       people.push(pedestrian);
       this.world.root.add(pedestrian.mesh);
     }
-    pedestrian.mesh.frustumCulled = false;
+    pedestrian.prepare(true);
     try {
       for (const [i, [name, camera, lever]] of stages.entries()) {
         progress(name, (i + 1) / (stages.length + 1));
@@ -703,8 +703,7 @@ export class View {
         this.render(car, actors, 0, lights);
       }
     } finally {
-      pedestrian.mesh.frustumCulled = true;
-      pedestrian.mesh.visible = pedestrian.mesh.count > 0;
+      pedestrian.prepare(false);
       this.mode = mode;
       this.look = look;
       this.tilt = tilt;

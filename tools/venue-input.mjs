@@ -1,13 +1,17 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  ["--diego-north", "Diego Betancor Suárez · Desde el norte"],
+  ["--diego-south", "Diego Betancor Suárez · Desde el sur"],
   ["--fondo-saco", "Hoya del Enamorado · Vía de servicio del colegio"],
   ["--fondo-salida", "Hoya del Enamorado · Salida hacia Diego Betancor Suárez"],
   ["--valeriano-west", "Lomo San Lázaro · Entrada oeste"],
   ["--valeriano-south", "Pintor Felo Monzón · Entrada sur"],
   ["--valeriano-east", "Lomo San Lázaro · Entrada este"],
 ].find(([flag]) => process.argv.includes(flag))?.[1];
-export const startStreet = startName?.startsWith("Hoya")
-  ? /Vía de servicio/
-  : startName?.startsWith("Lomo")
-    ? /Lomo San Lázaro/
-    : /Pintor Felo Monzón/;
+export const startStreet = startName?.startsWith("Diego")
+  ? /Diego Betancor Suárez/
+  : startName?.startsWith("Hoya")
+    ? /Vía de servicio/
+    : startName?.startsWith("Lomo")
+      ? /Lomo San Lázaro/
+      : /Pintor Felo Monzón/;

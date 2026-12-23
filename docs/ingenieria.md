@@ -51,6 +51,24 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Rasante y neumáticos en Diego Betancor Suárez
+
+Los cuatro segmentos de la [calle](../core/diego.ts) mantienen su eje de navegación. Las dos trayectorias se separan hasta los centros estimados a partir de los trazos de las flechas. Al pasar junto a la entrada oriental, el eje del aparcamiento llega a estar más cerca que el eje de la propia calle. Si el seguimiento ya está en Diego Betancor Suárez, [la orientación pesa más al valorar ese ramal](../core/network.ts). Al girar y alinearse con el ramal, el término angular desaparece.
+
+La calzada y la vía del patio comparten el [filtro del terreno](../core/profile.ts). Se toman cotas cada 5 m y se suavizan con los pesos 1, 4, 6, 4 y 1 normalizados. Se enlazan las cotas con una curva de Hermite. En la calle se rebaja la superficie a los lados del eje de pintura con una pendiente transversal de diseño del 0,9 % y una coronación redondeada. La corrección se desvanece en los extremos y antes de invadir el perfil de la vía del patio.
+
+El [dibujo del firme](../apps/web/diego.ts) y la [integración del área bajo cada rueda](../core/paint-area.ts) comparten 55 rectángulos. Incluyen las 15 franjas, las dos líneas de detención, el eje continuo y discontinuo y los trazos de ambas flechas. En los solapes se calcula la unión. El rectángulo de contacto gira con la rueda y cambia de longitud según su carga. Se interpola la adherencia entre asfalto y pintura según la fracción cubierta. La cota física añade hasta 1 mm de pintura. La malla visual se eleva 16 mm para evitar el parpadeo al dibujar dos caras próximas.
+
+Los [dos rebajes](media/diego-rebaje.jpg) comparten un perfil entre el pavimento, los apoyos del coche y el peatón. En el centro del paso se ha simulado un resalto de 18 mm que alcanza 139 mm a 1,52 m del borde, con transición continua en el modelo de la rueda. El bordillo convencional conserva la colisión independiente por rueda. Las alturas y los coeficientes de rozamiento se han elegido para el simulador.
+
+En el [paso escolar](../core/school-crossings.ts) se evalúan las dos aproximaciones antes de iniciar la marcha. El [tráfico](../core/traffic.ts) anticipa la detención desde el tramo anterior. La distancia disponible descuenta la posición del borde próximo de la línea y la mitad de la longitud de cada coche. La solicitud y la ocupación se registran por separado para que un vehículo demasiado próximo pueda salir mientras el peatón espera en la acera.
+
+## Sombras al aparecer el primer peatón
+
+En la preparación de cámaras se usaban instancias vacías para las extremidades. La prenda del torso usa una malla independiente que puede quedar fuera del volumen visible de los faros, aunque el peatón ya esté activo. En la salida norte, al entrar esa malla por primera vez en la proyección, WebGL enlazaba una variante de profundidad con las caras invertidas.
+
+La [preparación de cámaras](../apps/web/view.ts) conserva en el primer peatón las dos mallas para los pases de luz y sombra. Si la calle está vacía, el [modelo](../apps/web/pedestrian.ts) envía cero instancias y un intervalo de dibujo vacío para el torso. Al activarse recupera los índices de la prenda. Después de preparar las cámaras vuelve a aplicarse el descarte de objetos fuera de la vista. El [ensayo de escritorio](../tools/benchmark-desktop.mjs) puede registrar los tipos de programa, las opciones del material y los enlaces posteriores a la carga sin guardar el código del programa gráfico.
+
 ## Rasante y contacto con las tapas de Hoya
 
 El [perfil de la vía de servicio](../core/fondo-saco.ts) toma como origen el segundo nodo de la vía 158895456. La estación crece hacia Diego Betancor Suárez. El eje del pasillo usa el punto medio de los dos bordes ajustados. Entre las estaciones 63 y 72 m el ancho converge al de la sección genérica. Dos curvas enlazan el último bordillo con las aceras de la calle transversal. La malla de [la calle](../apps/web/fondo-saco.ts) y la detección de contactos usan los mismos vértices. La línea original sigue disponible para enrutamiento y para cotejar el extracto.

@@ -107,6 +107,14 @@ import { nearNorth, northPose } from "./norte-frame.ts";
 import { terraceMatch } from "./terrace-traffic.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
 import { hillHeight } from "./graderio.ts";
+import {
+  diegoContact,
+  diegoFrame,
+  diegoHeight,
+  diegoLane,
+  diegoSection,
+  diegoWay,
+} from "./diego.ts";
 import { sackWay, sackLane, sackHeight, coverContact } from "./fondo-saco.ts";
 import { radialLane } from "./radiales.ts";
 import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
@@ -481,7 +489,9 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const patches: Patch[] | undefined =
+      diego ||
       service ||
       (way && way[8] < 0) ||
       upper ||
@@ -651,6 +661,7 @@ export class Network {
         if (shopping)
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (diego) diegoContact(point, p.yaw, patch, s.tread, steer, scale);
         if (service) coverContact(point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
@@ -773,6 +784,11 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && diegoSection(r[0], i > 0 ? a.z : b.z))
+      return diegoLane(
+        diegoFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }).u,
+        Math.sign(i),
+      );
     if (lane && r[0] === sackWay && this.len(i) > 70)
       return sackLane((i > 0 ? 1 - t : t) * this.len(i), Math.sign(i));
     if (lane && (r[0] === 158895468 || r[0] === 158805039)) {
@@ -967,8 +983,13 @@ export class Network {
         !spawn && h.d < 7 && (nearFork(p) || nearNorth(p))
           ? (forkMatch(p, i, prev) ?? terraceMatch(this, p, i, prev, h.t))
           : undefined;
+      // The northbound track on Diego lies more than 3 m from the
+      // graph axis at the east parking aisle. Keep the perpendicular
+      // aisle from stealing a through car. A turn still aligns with it.
+      const aisle =
+        w[0] === 1304250006 && prev && this.way(prev)[0] === diegoWay;
       const score =
-        (match?.score ?? h.d + 2.85 * misalignment) +
+        (match?.score ?? h.d + (aisle ? 4.6 : 2.85) * misalignment) +
         (joiningSchool ? 2.45 : 0) +
         (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
         (prev && this.way(prev)[8] !== w[8] ? 5 : 0);
@@ -989,7 +1010,7 @@ export class Network {
     h = this.groundHeight(x, z),
   ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
-    const h = this.roadSurface(x, z);
+    let h = this.roadSurface(x, z);
     if (
       this.palmas &&
       this.heights &&
@@ -998,7 +1019,16 @@ export class Network {
       z >= 10688 &&
       z <= 10722
     )
-      return sackHeight(this, x, z, h);
+      h = sackHeight(this, x, z, h);
+    if (
+      this.palmas &&
+      this.heights &&
+      x > 46208 &&
+      x < 46254 &&
+      z > 10637 &&
+      z < 10740
+    )
+      return diegoHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

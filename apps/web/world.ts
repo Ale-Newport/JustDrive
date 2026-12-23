@@ -123,6 +123,8 @@ import { stepElevation } from "../../core/palm-steps.ts";
 import { exitCut } from "../../core/mouth-frame.ts";
 import { northCars } from "../../core/alferez-norte.ts";
 import { northCut, northSurvey } from "../../core/norte-frame.ts";
+import { diegoScene, diegoFinish, diegoFront, diegoRoof } from "./diego.ts";
+import { diegoCars, diegoSection } from "../../core/diego.ts";
 import { serviceScene, serviceTerrain } from "./fondo-saco.ts";
 import { sackWay, sackCars, sackEnd } from "../../core/fondo-saco.ts";
 import { patioFinish, sportsHall } from "./patio-alto.ts";
@@ -539,6 +541,7 @@ export class Batch {
      ${boulevardMaterial}
      ${avenueShader}
      ${patioFinish}
+     ${diegoFinish}
      ${feriaShader}
      ${southShader}
      ${plotShader}
@@ -832,8 +835,10 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
   if (hoya) roofDetails(b, raw, top + upperStep, near);
   else if (!seguraRoof(b, raw, corners, ground, top, near)) {
     const roof = corners.map((p) => [p.x, top, p.y] as V);
-    for (const [a, d, c] of T.ShapeUtils.triangulateShape(corners.slice(), []))
-      b.tri(roof[a], roof[d], roof[c], 0xcebead);
+    const triangles = T.ShapeUtils.triangulateShape(corners.slice(), []);
+    if (!diegoRoof(b, raw, triangles, top, near))
+      for (const [a, d, c] of triangles)
+        b.tri(roof[a], roof[d], roof[c], 0xcebead);
   }
   const base = podium(raw);
   if (base) upperFloors(b, base, top, near);
@@ -859,6 +864,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, small ? 0xd8cbb8 : wall);
     if (small) continue;
+    if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (palmFrontage(b, raw, net, w, top, ground, exterior, f, near)) continue;
     if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
     if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
@@ -1138,6 +1144,7 @@ export class World {
       ...upperParking(net),
       ...radialCars,
       ...sackCars,
+      ...diegoCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1782,6 +1789,11 @@ export class World {
       Math.abs(originZ + 80 - 10703) < 110
     )
       serviceScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
+    if (
+      Math.abs(originX + 80 - 46231) < 110 &&
+      Math.abs(originZ + 80 - 10688) < 144
+    )
+      diegoScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
     avenuesScene(
       b,
       props,
@@ -1946,11 +1958,14 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
-        r[0] === sackWay
-          ? { start: 0, end: Math.max(0, l - sackEnd) }
-          : !avenue &&
-            (avenueTrim(r[0], a, net.segment(i).b, l) ??
-              radialTrim(r[0], a, net.segment(i).b, l));
+        diegoSection(r[0], a.z) ||
+        (r[0] === 1304250006 && a.x === 46235.5 && a.z === 10660.1)
+          ? { start: 0, end: 0 }
+          : r[0] === sackWay
+            ? { start: 0, end: Math.max(0, l - sackEnd) }
+            : !avenue &&
+              (avenueTrim(r[0], a, net.segment(i).b, l) ??
+                radialTrim(r[0], a, net.segment(i).b, l));
       const ringArm = ringArms.has(r[0]);
       const mouth = ringArm && (r[0] === 820950676 || r[0] === 158857616);
       if (mouth && !trim && !avenue && valerianoRadius(a) < 34) continue;
@@ -2642,11 +2657,7 @@ export class World {
       );
     }
     this.people.forEach((g, i) => {
-      if (i >= active.length) {
-        g.mesh.count = 0;
-        for (const child of g.mesh.children) child.visible = false;
-      }
-      g.mesh.visible = i < active.length || !g.mesh.frustumCulled;
+      if (i >= active.length) g.standby();
     });
   }
   // Sample the crossing at simulation time, even when several physics

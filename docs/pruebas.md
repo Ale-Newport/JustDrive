@@ -1,5 +1,63 @@
 # Validación de JustDrive
 
+## El paso del colegio en Diego Betancor Suárez
+
+El 23 de diciembre de 2026 se volvió a generar [diego.json](../core/diego.json) con las mismas tres ortofotos del IGN. Se reprodujo el SHA-256 `7b584b8d29062df9c46ae44c3139b11714d46b9dbfe961836028bf96aa0f2d2a`. Pasaron la compilación, 543 pruebas de Node, cuatro de Python y Ruff sobre el extractor. Vite avisó del tamaño de los tres módulos principales.
+
+### Apoyos y frenada
+
+Con las [mismas trayectorias](../tools/diego-drive.mjs) se compararon 7.704 posiciones por perfil. Se tomaron muestras cada 25 cm en 80 m, para doce carrocerías y los dos sentidos. El residuo diagonal máximo entre las ruedas bajó de 5,36 a 3,99 mm. La inclinación transversal máxima pasó del 1,95 al 1,47 %. La mayor variación de pendiente por metro bajó de 1,49 a 0,39 puntos porcentuales. Estas medidas describen el suavizado interno del modelo.
+
+Se completaron 96 recorridos con dirección y pedales automáticos a 120 Hz, con objetivos de 24 y 34 km/h, en seco y con 3 mm de agua. La desviación lateral máxima fue de 10,7 cm, la carga mínima de rueda superó 1.609 N y se mantuvo una distancia mínima de 1,24 m entre las cajas de colisión y los coches estacionados. En la primera prueba el seguimiento de la vía saltó al acceso oriental a unos 23,2 m del paso. Se corrigió el peso de la orientación y se comprobó también que se reconoce el giro hacia esa entrada. Se repitió el [ensayo de la calle del patio](../tools/fondo-saco-drive.mjs) tras compartir el cálculo de las rasantes.
+
+En las 96 parejas de frenadas, el eje delantero comenzó a 44 cm de la primera línea de detención. Se pisó el freno a fondo con el embrague desacoplado. En el control se conservaron el relieve y la película de agua y se usó la adherencia del asfalto en los trazos. Hay 24 pares por fila, repartidos entre subida y bajada.
+
+| Velocidad inicial | Firme simulado | Distancia con pintura | Diferencia frente al control | Pares con aumento |
+|---|---|---:|---:|---:|
+| 24 km/h | Seco | 2,40–3,31 m | −0,08 a 50,61 mm | 21 de 24 |
+| 24 km/h | 3 mm de agua | 3,63–4,88 m | 13,5 a 49,8 cm | 24 de 24 |
+| 34 km/h | Seco | 4,72–6,58 m | 1,8 a 24,3 cm | 24 de 24 |
+| 34 km/h | 3 mm de agua | 7,54–10,48 m | 39,2 a 136,8 cm | 24 de 24 |
+
+Las [pruebas por rueda](../tests/diego.test.ts) comprueban las fracciones de cobertura 0, 0,5 y 1 con el neumático girado. En seco a 24 km/h no hubo un aumento sistemático en todos los modelos. Las distancias son resultados del simulador y excluyen el tiempo de reacción.
+
+### Cesión, tráfico y representación
+
+El [barrido de tráfico](../tools/diego-traffic.mjs) duró 90 s simulados por sesión, con 64 semillas y tres densidades alternadas, primero en seco y luego en lluvia. Completaron el paso 128 peatones por condición. En las 19.001 comparaciones coche–peatón no se detectó solapamiento. Tampoco lo hubo entre los turismos activos observados ni con los 36 estacionados. En una prueba dirigida aparte se formaron dos colas de dos turismos. Los cuatro se detuvieron, respetaron las líneas y reanudaron la marcha tras el cruce en las dos condiciones. No se midieron aforos reales.
+
+![Peatón y vehículos en espera en el simulador durante la noche](media/diego-noche.jpg)
+
+En Chrome se generaron 16 vistas de Hoya en cuatro configuraciones. Cada [barrido de la malla](../tools/check-hill.mjs) verificó 2.952 puntos en los carriles, 495 en la pintura y 1.204 en los rebajes. Hay una comprobación adicional de 9.195 puntos en las pistas, la escalera y la calle del patio. Se repitieron once vistas de Hoya y cinco de Siete Palmas con lluvia nocturna y se añadieron cinco al atardecer en el colegio. En la primera captura con lluvia el segundo coche de una fila aún avanzaba a 0,44 m/s. Se retrasó el instante de captura dos segundos sin cambiar el criterio de detención.
+
+En el servidor local, Edge 159, Firefox 162 y WebKit 27.2 iniciaron la bajada desde el sur con lluvia a las 22:38. Los tres llegaron a 22 km/h y generaron el informe.
+
+### Cadencia y primera aparición de un peatón
+
+En Electron, con Apple M2 Max, 1.920 × 1.080, cabina, lluvia, tráfico alto y salida norte a las 22:38, la primera ejecución tardó 15,32 s en cargar con perfil nuevo y 3,50 s al reutilizarlo. Se detectó un intervalo de 483,3 ms durante la frenada. Al repetir la prueba con trazas se observó un enlace de programa de profundidad unos 2,7 s después de entrar en conducción. El pico inicial no se reprodujo en las trazas y su causa queda abierta.
+
+Al [preparar las sombras de las dos mallas del peatón](ingenieria.md#sombras-al-aparecer-el-primer-peatón), los enlaces posteriores a la carga pasaron de uno por arranque a cero, tanto con un perfil nuevo como al reutilizarlo. La media de las 16 ventanas con trazas fue de 40,75 Hz antes y 40,59 Hz después. El cambio adelanta el trabajo de enlace. Las cifras no demuestran un aumento de FPS sostenidos.
+
+En la última repetición sin trazas las cargas fueron de 3,60 y 3,51 s. La caché gráfica ya se había utilizado en las pruebas anteriores. Las 16 ventanas registraron de 37,57 a 43,80 Hz. El intervalo más largo fue de 43,3 ms. Sigue pendiente alcanzar los 60 FPS sostenidos y reproducir las mediciones con otras GPU.
+
+### Repetición del ensayo de Diego Betancor Suárez
+
+Con el mapa preparado, coloca `diego.jpg`, `diego21.jpg` y `diego18.jpg` del [manifiesto](../geo/north.json) en `.cache`. Las pruebas de navegador requieren el servidor local en el puerto 5173. Para repetir las otras tres configuraciones de Hoya añade `--rain`, `--night --rain` o `--night --low` al primer comando de capturas.
+
+```sh
+.venv/bin/python geo/diego.py
+node --import tsx --test tests/diego.test.ts
+node --import tsx tools/diego-drive.mjs
+node --import tsx tools/diego-traffic.mjs 64
+node --import tsx tools/fondo-saco-drive.mjs
+node tools/park-front.mjs --saramago hillPlan sackMouth sackDrive diegoPlan diegoSchool diegoFront diegoWest diegoRamp diegoEast diegoNorth diegoSouth diegoMouth diegoAisle diegoLong diegoWait diegoWaitHigh
+node tools/park-front.mjs --saramago --night --rain diegoWait diegoWaitHigh diegoPlan diegoWest diegoSouth diegoNorth sackMouth hillPlan northWait northPlan zebraPalm
+node tools/park-front.mjs --avenue --night --rain paseoRing paseoArm0 paseoArm1 paseoArm2 paseoSouth
+node tools/park-front.mjs --saramago --dusk diegoFront diegoEast diegoWest diegoWait diegoLong
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --diego-south
+node tools/benchmark-desktop.mjs --diego-north --night
+node tools/benchmark-desktop.mjs --diego-north --night --trace-frames --trace-programs
+```
+
 ## La vía de servicio de Hoya
 
 El 23 de diciembre de 2026 se regeneró [patio-alto.json](../core/patio-alto.json) con las seis ortofotos del colegio y el aparcamiento. Se reprodujo el SHA-256 `7bfdb52f366c610bde3bdf22ceed7b1c88c26d9b0897baedec18ccf1c9aa8a8e`. Pasaron 534 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de los tres módulos JavaScript.

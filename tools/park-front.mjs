@@ -52,6 +52,7 @@ try {
       const { View } = await import("/apps/web/view.ts");
       const { settings } = await import("/apps/web/state.ts");
       const { FreeCamera } = await import("/apps/web/free-camera.ts");
+      const { diegoPoint, diegoLane } = await import("/core/diego.ts");
       const { sackPoint, sackLane } = await import("/core/fondo-saco.ts");
       const { hillPoint, courtPoint } = await import("/core/graderio.ts");
       const {
@@ -216,85 +217,96 @@ try {
                           eastAxis,
                         ][arm]
                       : null;
+        const diego = school && name.startsWith("diego");
         const pointAt = (u, q) =>
-          school && name.startsWith("sack")
-            ? sackPoint(u, q)
-            : school && name.startsWith("hill")
-              ? hillPoint(u, q)
-              : school && name.startsWith("pitch")
-                ? courtPoint(u, q)
-                : local
-                  ? at(u, q, local)
-                  : a
-                    ? radial(a, u, q)
-                    : at(u, q, central || feria ? signal : homeSite);
+          diego
+            ? diegoPoint(u, q)
+            : school && name.startsWith("sack")
+              ? sackPoint(u, q)
+              : school && name.startsWith("hill")
+                ? hillPoint(u, q)
+                : school && name.startsWith("pitch")
+                  ? courtPoint(u, q)
+                  : local
+                    ? at(u, q, local)
+                    : a
+                      ? radial(a, u, q)
+                      : at(u, q, central || feria ? signal : homeSite);
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
-            : school && name.startsWith("sack")
-              ? sackLane(u, name.startsWith("sackOut") ? -1 : 1)
-              : school && arm >= 21
-                ? arm === 23
-                  ? terraceLane(u, -1)
-                  : u >= 0
-                    ? net.point(
-                        arm === 22 ? -56416 : 56416,
-                        arm === 22
-                          ? 1 - u / net.len(56416)
-                          : u / net.len(56416),
-                        true,
-                      )
-                    : net.point(56414, 0.78, true)
-                : school && arm >= 17
-                  ? arm === 20
-                    ? terraceLane(u, 1)
-                    : arm === 19
-                      ? spurLane(u, 1)
-                      : forkLane(u, arm === 18 ? -1 : 1)
-                  : school && arm >= 15
-                    ? terraceLane(u, arm === 15 ? 1 : -1)
-                    : school && arm >= 12
-                      ? palmLane(u, arm === 14 ? -1 : 1)
-                      : school && arm >= 9
-                        ? riseLane(u, arm === 11 ? -1 : 1)
-                        : onBend
-                          ? courtLane(u, arm === 7 ? 1 : -1)
-                          : school && name === "approach"
-                            ? net.point(222418, 0.1, true)
-                            : school
-                              ? sideStreet
-                                ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
-                                : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
-                              : avenue
-                                ? at(
-                                    mid + u,
-                                    crossSection(track, mid + u).main,
-                                    track.site,
-                                  )
-                                : mall
-                                  ? at(
-                                      arm < 8 && arm % 2 ? road.length - u : u,
-                                      1.56,
-                                      road,
+            : diego
+              ? diegoLane(u, name.startsWith("diegoNorth") ? -1 : 1)
+              : school && name.startsWith("sack")
+                ? sackLane(u, name.startsWith("sackOut") ? -1 : 1)
+                : school && arm >= 21
+                  ? arm === 23
+                    ? terraceLane(u, -1)
+                    : u >= 0
+                      ? net.point(
+                          arm === 22 ? -56416 : 56416,
+                          arm === 22
+                            ? 1 - u / net.len(56416)
+                            : u / net.len(56416),
+                          true,
+                        )
+                      : net.point(56414, 0.78, true)
+                  : school && arm >= 17
+                    ? arm === 20
+                      ? terraceLane(u, 1)
+                      : arm === 19
+                        ? spurLane(u, 1)
+                        : forkLane(u, arm === 18 ? -1 : 1)
+                    : school && arm >= 15
+                      ? terraceLane(u, arm === 15 ? 1 : -1)
+                      : school && arm >= 12
+                        ? palmLane(u, arm === 14 ? -1 : 1)
+                        : school && arm >= 9
+                          ? riseLane(u, arm === 11 ? -1 : 1)
+                          : onBend
+                            ? courtLane(u, arm === 7 ? 1 : -1)
+                            : school && name === "approach"
+                              ? net.point(222418, 0.1, true)
+                              : school
+                                ? sideStreet
+                                  ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
+                                  : at(
+                                      mid + u,
+                                      arm === 3 ? -1.7 : 2.3,
+                                      albahaca,
                                     )
-                                  : local
+                                : avenue
+                                  ? at(
+                                      mid + u,
+                                      crossSection(track, mid + u).main,
+                                      track.site,
+                                    )
+                                  : mall
                                     ? at(
-                                        u,
+                                        arm < 8 && arm % 2
+                                          ? road.length - u
+                                          : u,
                                         1.56,
-                                        [northAxis, southAxis][arm] ?? local,
+                                        road,
                                       )
-                                    : pointAt(
-                                        u,
-                                        a
-                                          ? a.axis - 1.56
-                                          : central || feria
-                                            ? 1.56
-                                            : southLane(u),
-                                      ),
+                                    : local
+                                      ? at(
+                                          u,
+                                          1.56,
+                                          [northAxis, southAxis][arm] ?? local,
+                                        )
+                                      : pointAt(
+                                          u,
+                                          a
+                                            ? a.axis - 1.56
+                                            : central || feria
+                                              ? 1.56
+                                              : southLane(u),
+                                        ),
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
           yaw:
-            school && name.startsWith("sack")
+            diego || (school && name.startsWith("sack"))
               ? site.yaw
               : branch
                 ? branch.site.yaw + Math.PI
@@ -452,6 +464,47 @@ try {
             reversing: other.reversing,
             indicator: other.indicator,
             speed: other.v,
+          };
+        }
+        if (diego && name.startsWith("diegoWait")) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const tr = new Traffic(net, 1, 1, rain);
+          const observer = diegoPoint(0, -16);
+          tr.school.tick(-4, observer, [], []);
+          for (const dir of [-1, 1]) {
+            const edge = dir > 0 ? 56588 : -56591,
+              next = dir > 0 ? 56589 : -56590;
+            for (const station of [32, 41]) {
+              const t = 1 - (station - net.len(next)) / net.len(edge);
+              tr.agents.push({
+                ...net.point(edge, t, true),
+                edge,
+                t,
+                next,
+                slot: tr.agents.length,
+                v: 7,
+                target: 0.91,
+                indicator: 0,
+                braking: false,
+                wait: 0,
+                done: false,
+              });
+            }
+          }
+          for (let j = 0; j <= 286; j++) tr.tick(1 / 30, j / 30, observer);
+          if (
+            !tr.school.diegoOccupied ||
+            tr.agents.length !== 4 ||
+            tr.agents.some((a) => a.v > 0.12)
+          )
+            throw Error(
+              "Falta la cola del colegio " + tr.agents.map((a) => a.v),
+            );
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            velocity: tr.agents.map((a) => a.v),
+            progress: tr.school.walkers[0].progress,
           };
         }
         if (school && name.startsWith("meeting")) {
@@ -715,6 +768,10 @@ try {
             throw Error("Piloto de marcha atrás incorrecto");
         }
         let coverage;
+        if (diego && name === "diegoPlan") {
+          const { checkDiego } = await import("/tools/check-hill.mjs");
+          coverage = checkDiego(view.world, net);
+        }
         if (school && name === "hillPlan") {
           const { checkHill } = await import("/tools/check-hill.mjs");
           coverage = checkHill(view.world, net);
@@ -1582,6 +1639,19 @@ try {
         ["pitchBasket", 9, 2, [12.4, -26.2, 2.4], [7.3, -39.15, 3.8], 23],
         ["pitchHall", 9, 2, [14, -32, 4.2], [32, -31, 1.45], 23],
         ["pitchGround", 9, 2, [20, -21, 47], [20, -21.03, 0], 23],
+        ["diegoWait", -31, 2, [-5, 4.96, 2.38], [0.3, -1.9, 1.16], 23],
+        ["diegoWaitHigh", -31, 2, [10, 7.99, 13.4], [0, -1.9, 0.2], 23],
+        ["diegoPlan", -17, 2, [-4, 0, 49], [-4, -0.01, 0], 23],
+        ["diegoSchool", -13, 2, [0, -32, 45], [0, -32.02, 0], 23],
+        ["diegoFront", -23, 2, [-13, 4, 3.8], [0.8, -13.7, 1.53], 23],
+        ["diegoWest", -14, 2, [6, -3.3, 1.65], [-1, -13.6, 1.53], 23],
+        ["diegoRamp", -18, 2, [-5, 4.67, 1.4], [0.88, 5.7, 0.18], 23],
+        ["diegoEast", 13, 2, [11, 1.2, 3.85], [-3, 11.4, 6], 23],
+        ["diegoNorth", 16, 1, null, null, 23],
+        ["diegoSouth", -15, 1, null, null, 23],
+        ["diegoMouth", 7, 2, [-27.8, 1.55, 11.3], [-24, -6, 0], 23],
+        ["diegoAisle", 14, 2, [23, -0.52, 12.85], [23, 6, 0], 23],
+        ["diegoLong", -37, 2, [-41, 1.71, 2.4], [6, 2.8, 0.89], 23],
         ["sackPlan", 63, 2, [7, 3, 33], [7, 2.96, 0], 23],
         ["sackDrive", 63, 1, null, null, 23],
         ["sackOut", 7, 1, null, null, 23],
@@ -2018,43 +2088,45 @@ try {
     }
     assert.equal(
       row.way,
-      school && row.name.startsWith("sack")
-        ? 158895456
-        : school
-          ? shot[5] >= 17
-            ? shot[5] === 20 || shot[5] === 23
-              ? 429074817
-              : shot[5] === 19
-                ? 158895468
-                : 158805039
-            : shot[5] >= 15
-              ? 429074817
-              : shot[5] >= 12
-                ? 158805039
-                : shot[5] >= 4
+      school && row.name.startsWith("diego")
+        ? 158895455
+        : school && row.name.startsWith("sack")
+          ? 158895456
+          : school
+            ? shot[5] >= 17
+              ? shot[5] === 20 || shot[5] === 23
+                ? 429074817
+                : shot[5] === 19
                   ? 158895468
-                  : row.name === "approach"
-                    ? 1248256105
-                    : 44886592
-          : avenue
-            ? row.name.startsWith("paseoArm")
-              ? [158806405, 31545102, 40890543][Number(row.name.at(-1))]
-              : shot[5] === 0 || shot[5] === 10 || row.name === "paseoEntry"
-                ? 31545156
-                : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
-                  ? 820950676
-                  : 158857616
-            : mall
-              ? [31545092, 31545102, 1332411819, 197021776][
-                  shot[5] < 8 ? shot[5] >> 1 : shot[5] - 8
-                ]
-              : junction
-                ? [
-                    158805039, 158805039, 158895473, 158895473, 158805039,
-                    158805039, 32196767, 158895473,
-                  ][shot[5]]
-                : ([32196767, 32196776, 44886892, 1248256105][shot[5]] ??
-                  32196776),
+                  : 158805039
+              : shot[5] >= 15
+                ? 429074817
+                : shot[5] >= 12
+                  ? 158805039
+                  : shot[5] >= 4
+                    ? 158895468
+                    : row.name === "approach"
+                      ? 1248256105
+                      : 44886592
+            : avenue
+              ? row.name.startsWith("paseoArm")
+                ? [158806405, 31545102, 40890543][Number(row.name.at(-1))]
+                : shot[5] === 0 || shot[5] === 10 || row.name === "paseoEntry"
+                  ? 31545156
+                  : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
+                    ? 820950676
+                    : 158857616
+              : mall
+                ? [31545092, 31545102, 1332411819, 197021776][
+                    shot[5] < 8 ? shot[5] >> 1 : shot[5] - 8
+                  ]
+                : junction
+                  ? [
+                      158805039, 158805039, 158895473, 158895473, 158805039,
+                      158805039, 32196767, 158895473,
+                    ][shot[5]]
+                  : ([32196767, 32196776, 44886892, 1248256105][shot[5]] ??
+                    32196776),
     );
     assert.equal(row.sectors, low ? 9 : 25);
     assert.equal(row.blocked, false);

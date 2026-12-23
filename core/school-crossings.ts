@@ -1,3 +1,10 @@
+import {
+  diegoAxis,
+  diegoCentre,
+  diegoHalf,
+  diegoRow,
+  diegoSlab,
+} from "./diego.ts";
 import { northRow, northCentre, northHalf, northSite } from "./norte-frame.ts";
 import { northSlab } from "./alferez-norte.ts";
 import { riseRow, riseAxis, halfRise, riseSlab } from "./pirez-rise.ts";
@@ -23,7 +30,50 @@ type Trip = {
   high?: boolean;
   stairs?: number;
 };
-const rows = [...schoolRows, pirezRow, riseRow, northRow];
+// Each frame is shared by the activation radius, yielding tests and
+// walk animation. The linked route switches to the second site at the stair.
+const rows = [
+  ...schoolRows.map((row, j) => ({
+    row,
+    axis: albahaca,
+    half: curb,
+    centre: laneCentre,
+    delay: 3 + j * 8,
+    range: 195,
+  })),
+  {
+    row: pirezRow,
+    axis: pirez,
+    half: branchHalf,
+    centre: 0,
+    delay: 5,
+    range: 195,
+  },
+  {
+    row: riseRow,
+    axis: riseAxis,
+    half: halfRise,
+    centre: 0,
+    delay: 4,
+    range: 195,
+  },
+  {
+    row: northRow,
+    axis: northSite,
+    half: northHalf,
+    centre: northCentre,
+    delay: 4,
+    range: 85,
+  },
+  {
+    row: diegoRow,
+    axis: diegoAxis,
+    half: diegoHalf,
+    centre: diegoCentre,
+    delay: 4,
+    range: 85,
+  },
+];
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
@@ -31,26 +81,29 @@ export class SchoolCrossings {
   riseOccupied = false;
   palmOccupied = false;
   northOccupied = false;
+  diegoOccupied = false;
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
-    this.riseOccupied = this.palmOccupied = this.northOccupied = false;
-    for (const [j, initial] of rows.entries()) {
-      const branch = initial === pirezRow;
+    this.riseOccupied =
+      this.palmOccupied =
+      this.northOccupied =
+      this.diegoOccupied =
+        false;
+    for (const [j, site] of rows.entries()) {
+      const { row: initial, centre } = site;
       const linked = initial === riseRow;
-      const north = initial === northRow;
-      const here = frame(
-        player,
-        north ? northSite : linked ? riseAxis : branch ? pirez : albahaca,
-      );
-      if (Math.hypot(here.u - initial.u, here.q) > (north ? 85 : 195)) {
+      const north = initial === northRow,
+        diego = initial === diegoRow;
+      const here = frame(player, site.axis);
+      if (Math.hypot(here.u - initial.u, here.q) > site.range) {
         this.trips[j] = undefined;
         continue;
       }
       const fromEast = linked && nearPalm(player);
       const trip = (this.trips[j] ??= {
-        start: time + (linked || north ? 4 : branch ? 5 : 3 + j * 8),
+        start: time + site.delay,
         direction: fromEast || !j ? 1 : -1,
         high: fromEast,
       });
@@ -62,26 +115,8 @@ export class SchoolCrossings {
       }
       const high = trip.high === true;
       const row = high ? palmRow : initial;
-      const axis = north
-        ? northSite
-        : high
-          ? palmAxis
-          : linked
-            ? riseAxis
-            : branch
-              ? pirez
-              : albahaca;
-      const span =
-        (north
-          ? northHalf
-          : high
-            ? palmHalf
-            : linked
-              ? halfRise
-              : branch
-                ? branchHalf
-                : curb) + 0.82;
-      const centre = north ? northCentre : linked || branch ? 0 : laneCentre;
+      const axis = high ? palmAxis : site.axis;
+      const span = (high ? palmHalf : site.half) + 0.82;
       if (time < trip.start && !linked) continue;
       if (time >= trip.start) this.requested.add(row.node);
       // Both lanes share the same zebra. A bus leaving either platform or a
@@ -108,6 +143,7 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
+      if (diego && trip.depart !== undefined) this.diegoOccupied = true;
       if (north && trip.depart !== undefined) this.northOccupied = true;
       if (linked && trip.depart !== undefined) {
         if (high) this.palmOccupied = true;
@@ -130,9 +166,9 @@ export class SchoolCrossings {
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
       }
-      if (north) {
-        const d = Math.abs(q - centre) - northHalf;
-        if (d > 0) person.elevation = northSlab(row.u, d);
+      if (north || diego) {
+        const d = Math.abs(q - centre) - site.half;
+        if (d > 0) person.elevation = (diego ? diegoSlab : northSlab)(row.u, d);
       }
       this.walkers.push(person);
       if (progress === 1) {

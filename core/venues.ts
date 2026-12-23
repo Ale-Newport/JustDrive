@@ -1,3 +1,4 @@
+import { diegoPoint, diegoWay } from "./diego.ts";
 import { sackPoint, sackWay } from "./fondo-saco.ts";
 import { at } from "./light-frame.ts";
 import { radialArms } from "./radiales.ts";
@@ -457,6 +458,15 @@ export const venues: (Point & {
     way: sackWay,
     ...sackPoint(reverse ? 65 : 0, 0),
     road: sackPoint(reverse ? 6.7 : 63, 0),
+    reverse,
+  })),
+  ...[false, true].map((reverse) => ({
+    name:
+      "Diego Betancor Suárez · " +
+      (reverse ? "Desde el norte" : "Desde el sur"),
+    way: diegoWay,
+    ...diegoPoint(reverse ? -6 : 6, 0),
+    road: diegoPoint(reverse ? 34 : -35, 0),
     reverse,
   })),
 ];

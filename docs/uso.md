@@ -336,6 +336,16 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### El paso de Diego Betancor Suárez
+
+En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Desde el sur**. Activa el tráfico y mantén el freno unos segundos. Verás los bloques de viviendas a la derecha y el colegio tras la fila de árboles a la izquierda. Un peatón espera en el rebaje de la derecha. Si tiene espacio para cruzar, avanza hacia la verja del colegio. Su llegada depende de los vehículos que se acercan por ambos lados.
+
+![Paso desde la cabina en la bajada de Diego Betancor Suárez](media/diego-sur.jpg)
+
+Para probar la subida, elige **Diego Betancor Suárez · Desde el norte**. La calle lateral del aparcamiento queda a la izquierda antes del paso. Mantén la trayectoria del carril y frena con **S** antes de la línea transversal. Comprueba en el retrovisor que has dejado libre la entrada. Repite con lluvia para comparar el [efecto de la pintura en la frenada simulada](pruebas.md#el-paso-del-colegio-en-diego-betancor-suárez).
+
+Con el tráfico desactivado se puede practicar el trazado sin el peatón. Los vehículos estacionados siguen en la escena. La ocupación de los aparcamientos, los recorridos peatonales y los tiempos de llegada son simulados.
+
 ### Entre dos filas de coches en Hoya del Enamorado
 
 En **Conducción libre → Punto de partida** busca **Hoya del Enamorado · Vía de servicio del colegio**. La calle baja hacia la plaza. Empieza con el compacto automático y pulsa **C** hasta ver el volante. Avanza con toques cortos de **W**. Observa el espacio a cada lado en los retrovisores. Al pasar junto a los huecos de la fila, mantén la vista en la siguiente pareja de coches.

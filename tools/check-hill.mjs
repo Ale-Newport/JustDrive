@@ -5,6 +5,16 @@ import {
   sackKerbHeight,
   covers,
 } from "../core/fondo-saco.ts";
+import {
+  diegoPoint,
+  diegoFrame,
+  diegoLane,
+  diegoLip,
+  diegoMarks,
+  diegoSlab,
+  diegoCars,
+} from "../core/diego.ts";
+import { cars } from "../core/vehicle.ts";
 import { stairFit, bands } from "../core/patio-alto.json";
 import { hillWalker } from "../core/hill-walker.ts";
 import {
@@ -18,7 +28,7 @@ import { at } from "../core/light-frame.ts";
 
 // Intersect the actual sector geometry in world coordinates before
 // the camera offset. Bin triangles to keep the sweep cheap on WebGL.
-export function checkHill(world, net) {
+function meshProbe(world, west, east, north, south) {
   const grid = new Map();
   for (const sector of world.sectors.values()) {
     sector.traverse((o) => {
@@ -27,7 +37,8 @@ export function checkHill(world, net) {
       for (let i = 0; i < p.count; i += 3) {
         const a = p.getX(i),
           b = p.getZ(i);
-        if (a < 46052 || a > 46232 || b < 10617 || b > 10728) continue;
+        if (a < west - 28 || a > east + 12 || b < north - 12 || b > south + 12)
+          continue;
         const u = p.getX(i + 1) - a,
           v = p.getZ(i + 1) - b,
           x = p.getX(i + 2) - a,
@@ -57,7 +68,7 @@ export function checkHill(world, net) {
             k <= b + Math.max(0, z, v);
             k++
           ) {
-            if (j < 46080 || j > 46230 || k < 10626 || k > 10724) continue;
+            if (j < west || j > east || k < north || k > south) continue;
             const key = j * 20000 + k;
             if (!grid.has(key)) grid.set(key, []);
             grid.get(key).push(tri);
@@ -88,6 +99,61 @@ export function checkHill(world, net) {
       gaps.push([tag, samples[tag], x, z, h, top, hit]);
     errors[tag] = Math.max(errors[tag] ?? 0, Math.abs(error));
   }
+  return { check, samples, gaps, errors };
+}
+export function checkDiego(world, net) {
+  const { check, samples, gaps, errors } = meshProbe(
+    world,
+    46208,
+    46255,
+    10636,
+    10740,
+  );
+  const ground = (p) => net.height(p.x, p.z);
+  for (let i = 0; i < 369; i++) {
+    const u = -51.36 + i * 0.25;
+    for (let side of [-1, 1]) {
+      const p = diegoLane(u, side);
+      if (world.blocked(p, 2, 5))
+        throw Error("Fachada en carril de Diego " + u);
+      for (let d of [-1, -0.38, 0.21, 0.97]) {
+        const x = at(0, d, p);
+        check(x, ground(x), "lane", 0.021);
+      }
+    }
+  }
+  for (const {
+    a: [x, z],
+    b: [X, Z],
+  } of diegoMarks)
+    for (let j = 1; j < 10; j++) {
+      const c = j / 10;
+      const p = diegoPoint(x + c * (X - x), z + c * (Z - z));
+      check(p, ground(p) + 0.016, "ink", 0.0035);
+    }
+  for (let side of [-1, 1])
+    for (let i = 0; i <= 42; i++)
+      for (let j = 0; j < 14; j++) {
+        const u = -2.1 + 0.1 * i,
+          d = 0.047 + j * 0.108;
+        const p = diegoPoint(u, diegoLip(u, side) + side * d);
+        check(p, ground(p) + diegoSlab(u, d), "drop", 0.018);
+      }
+  for (let p of diegoCars) {
+    const spec = cars[p.index];
+    if (world.blocked(p, spec.width, spec.length))
+      throw Error("Coche dentro del edificio en Diego " + diegoFrame(p).u);
+  }
+  return { samples, errors, gaps };
+}
+export function checkHill(world, net) {
+  const { check, samples, gaps, errors } = meshProbe(
+    world,
+    46080,
+    46230,
+    10626,
+    10724,
+  );
   const { low, rise, pitch } = hillProfile(net);
   for (const f of flights)
     for (let i = 0; i < f.count; i++) {

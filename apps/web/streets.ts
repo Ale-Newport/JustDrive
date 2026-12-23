@@ -1,3 +1,4 @@
+import { diegoWalls } from "./diego.ts";
 import { garden as ringBeds } from "../../core/radiales.json";
 import { ringPoint, valeriano } from "../../core/valeriano.ts";
 import { streetLens } from "./street-lighting.ts";
@@ -544,6 +545,18 @@ export function streets(
     )
       continue;
     if (customProps.has(id) && (kind === "bus_stop" || kind === "pitch"))
+      continue;
+    if (
+      kind === "wall" &&
+      id === 1302953189 &&
+      diegoWalls.some(
+        ([x, z], i) =>
+          coords[0] === x &&
+          coords[1] === z &&
+          coords[2] === diegoWalls[i + 1]?.[0] &&
+          coords[3] === diegoWalls[i + 1]?.[1],
+      )
+    )
       continue;
     if (
       kind === "wall" &&

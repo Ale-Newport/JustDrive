@@ -3,7 +3,7 @@ import { hillFrame, promenadeLevel } from "./graderio.ts";
 import { at, frame } from "./light-frame.ts";
 import type { Network, Point } from "./network.ts";
 import type { Parked } from "./parking.ts";
-import { ease, interpolate, blend } from "./profile.ts";
+import { groundProfile, ease, interpolate, blend } from "./profile.ts";
 import { grateContact, type Patch } from "./surface.ts";
 
 export const sackWay = survey.way;
@@ -68,27 +68,7 @@ export function sackLane(u: number, dir: number) {
   return p;
 }
 
-const levels = new WeakMap<Network, number[][]>();
-function profile(net: Network) {
-  let knots = levels.get(net);
-  if (knots) return knots;
-  const sample = (u: number) => {
-    const p = sackPoint(u, 0.3);
-    return net.groundHeight(p.x, p.z);
-  };
-  const smooth = (u: number) =>
-    (sample(u - 10) +
-      4 * sample(u - 5) +
-      6 * sample(u) +
-      4 * sample(u + 5) +
-      sample(u + 10)) /
-    16;
-  knots = [];
-  for (let u = -15; u <= 75; u += 5)
-    knots.push([u, smooth(u), (smooth(u + 5) - smooth(u - 5)) / 10]);
-  levels.set(net, knots);
-  return knots;
-}
+const profile = groundProfile<Network>(-15, 75, (u) => sackPoint(u, 0.3));
 export function sackHeight(net: Network, x: number, z: number, h: number) {
   const { u, q } = sackFrame({ x, z });
   if (u < -14 || u > 74 || q < -6 || q > 17) return h;

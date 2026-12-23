@@ -451,6 +451,30 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### El paso y la cubierta del colegio en Diego Betancor Suárez
+
+La reconstrucción sigue unos 95 m de la [calle Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) en Hoya del Enamorado. El [nodo 4281947739](https://www.openstreetmap.org/node/4281947739) sitúa el paso sin semáforo. El siguiente vértice al norte fija la dirección de la medida. Se conservan las dos entradas de aparcamiento y el STOP de salida del [ramal oriental](https://www.openstreetmap.org/way/1304250006).
+
+El [extractor](../geo/diego.py) compara tres recortes de 200 × 190 m del PNOA, de 2018, 2021 y de máxima actualidad. Se solicitaron a 10 cm por píxel en EPSG 4083. El [manifiesto](../geo/north.json) conserva las direcciones y huellas SHA-256. Los [perfiles de brillo y sus posiciones](../core/diego.json) son estimaciones derivadas de las imágenes. El tamaño del píxel solicitado y los decimales retenidos para los cálculos no establecen la precisión en la calle.
+
+| En el paso | 2018 | 2021 | Máxima actualidad |
+|---|---:|---:|---:|
+| Franjas detectadas entre 15 posiciones | 13 | 15 | 14 |
+| Longitud en la mitad oeste | 6,07 m | 6,08 m | 4,06 m |
+| Longitud en la mitad este | 6,08 m | 6,08 m | 4,02 m |
+| Centro de la línea al llegar desde el sur, respecto al nodo | −4,49 m | −4,51 m | −4,24 m |
+| Centro de la línea al llegar desde el norte, respecto al nodo | 4,33 m | 4,32 m | 4,29 m |
+
+Se usaron las longitudes cortas de la imagen más reciente. Solo la franja del extremo oeste toma su anchura y posición transversal de 2021. Se desplazó 7,3 cm al oeste según la diferencia media de las otras catorce. La mayor separación observada en ellas antes del ajuste fue de 12,3 cm. Se tomaron perfiles transversales de las dos flechas y del eje. Las puntas, las interrupciones del eje y los extremos laterales de las líneas de detención son aproximaciones.
+
+![Cubierta y acceso desde la calle en el simulador](media/diego-colegio.jpg)
+
+En la cubierta más próxima al paso se identificaron seis cambios interiores de color. Cinco aparecen en las tres imágenes. El recorte de la zona clara junto a la roja se distingue en dos. Se mantuvo la huella importada, incluida la esquina entrante, y se usó la lectura más reciente de cada borde. Las diferencias entre vuelos llegan a 45,3 cm. La inclinación de las chapas y los nervios son estimados.
+
+Se siguieron cuatro segmentos del [muro 1302953189](https://www.openstreetmap.org/way/1302953189) y se mantuvieron los siete árboles cartografiados frente a él. El portón, el pavimento táctil, las cinco farolas, la disposición de los huecos en las [tres fachadas opuestas](media/diego-fachadas.jpg), los bordillos y las 36 posiciones ocupadas son interpretaciones visuales. Faltan vistas a pie de calle para contrastar estos detalles y los accesos del centro.
+
+Datos de [© colaboradores de OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright) y del [PNOA de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y vuelos históricos © Instituto Geográfico Nacional de España. Las capturas son de JustDrive.
+
 ### Las dos pistas de baloncesto y el pabellón
 
 El [extracto de OpenStreetMap](https://www.openstreetmap.org/copyright) identifica dos pistas de baloncesto, [1303693448](https://www.openstreetmap.org/way/1303693448) y [1303693449](https://www.openstreetmap.org/way/1303693449), y el [pabellón deportivo de una planta](https://www.openstreetmap.org/way/1303693450). En el simulador se conservan las cinco aristas compartidas entre esos tres recintos y la pista al sur. Se sustituyeron las superficies verdes genéricas y las ventanas residenciales del pabellón. Las tres pistas se apoyan a la misma altura de proyecto, unos 167,23 m, para evitar que el terreno atraviese el campo.

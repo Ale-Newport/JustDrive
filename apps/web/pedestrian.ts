@@ -141,7 +141,24 @@ export class Pedestrian {
       Math.atan2(Z - z, Y - y),
     );
   }
+  // Arms and legs are instanced. The garment also needs an ordinary,
+  // single-sided depth pass in the headlight shadow map. Submit both
+  // with zero primitives during camera preparation, even on an empty road.
+  prepare(on: boolean) {
+    this.mesh.frustumCulled = this.torso.frustumCulled = !on;
+    if (!on && !this.mesh.count) this.standby();
+  }
+  standby() {
+    const prepare = !this.mesh.frustumCulled;
+    this.mesh.count = 0;
+    this.mesh.visible = prepare;
+    this.torso.visible = prepare;
+    this.torso.geometry.setDrawRange(0, prepare ? 0 : Infinity);
+  }
   move(p: Pose | Walker, y: number, t: number, stepHeight = 0, detail = true) {
+    this.mesh.visible = true;
+    if (this.torso.geometry.drawRange.count === 0)
+      this.torso.geometry.setDrawRange(0, Infinity);
     this.mesh.position.set(p.x, y, p.z);
     this.mesh.rotation.y = -p.yaw - Math.PI / 2;
     this.count = 0;
