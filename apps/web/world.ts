@@ -63,6 +63,7 @@ import {
   radius as valerianoRadius,
   outer as valerianoOuter,
 } from "../../core/valeriano.ts";
+import { radialTrim, radialNodes } from "../../core/radiales.ts";
 import { avenuesScene, avenueFacade, avenueShader } from "./avenue.ts";
 import {
   avenueEdge,
@@ -85,6 +86,7 @@ import {
 import {
   centralParking,
   avenueParking,
+  radialCars,
   shoppingParking,
 } from "../../core/parking.ts";
 import { seguraRoof, smallPart } from "./segura.ts";
@@ -1111,6 +1113,7 @@ export class World {
       ...schoolLot(),
       ...alferezParking(net),
       ...upperParking(net),
+      ...radialCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1909,7 +1912,10 @@ export class World {
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
-      const trim = !avenue && avenueTrim(r[0], a, net.segment(i).b, l);
+      const trim =
+        !avenue &&
+        (avenueTrim(r[0], a, net.segment(i).b, l) ??
+          radialTrim(r[0], a, net.segment(i).b, l));
       const ringArm = ringArms.has(r[0]);
       const mouth = ringArm && (r[0] === 820950676 || r[0] === 158857616);
       if (mouth && !trim && !avenue && valerianoRadius(a) < 34) continue;
@@ -2372,6 +2378,7 @@ export class World {
             this.crossings.get(control[0]) === signed &&
             !site &&
             !crossingAt(control[1]) &&
+            !radialNodes.has(control[1]) &&
             !feriaZebras.has(control[1]) &&
             !alferezZebras.has(control[1]) &&
             control[1] !== upperRoad.node &&

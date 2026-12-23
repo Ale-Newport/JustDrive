@@ -1,3 +1,4 @@
+import { radialArms, radialFoot, radialNodes } from "./radiales.ts";
 import { avenueFoot } from "./paseo.ts";
 import { PromenadeWalkers } from "./paseo-walk.ts";
 import { boulevards } from "./mall.ts";
@@ -12,7 +13,7 @@ const approaches = avenues.map((a) =>
     const u = (c.lo + c.hi) * 0.5;
     const lane = crossSection(a, u);
     return {
-      site: a.site,
+      site: a.site as Pose,
       u,
       left: lane.left,
       right: lane.right,
@@ -27,6 +28,25 @@ const pairs = approaches[0].map((w, i) => [
   w,
   approaches[1][i < 3 ? 2 - i : 7 - i],
 ]);
+const radialStart = pairs.length;
+for (const a of radialArms) {
+  pairs.push(
+    a.legs.map((l) => {
+      const site = { ...a.site, yaw: a.site.yaw + (l.sign < 0 ? Math.PI : 0) };
+      const u = l.sign * l.u;
+      return {
+        site,
+        u,
+        left: l.inner,
+        right: l.outerEdge,
+        signalled: false,
+        node: l.node,
+        outer: at(u, l.outerEdge + 0.76, site),
+        inner: at(u, l.inner - 0.53, site),
+      };
+    }),
+  );
+}
 // The paired crossings face the central roundabout and the two
 // outer ends of the shopping street. Keep each walking axis independent.
 const felo = [true, false].flatMap((inner) =>
@@ -57,7 +77,10 @@ const commercial = [
   [felo[4], felo[5]],
   [felo[6], felo[7]],
 ];
-export const refugeNodes = new Set(felo.map((c) => c.node));
+export const refugeNodes = new Set([
+  ...felo.map((c) => c.node),
+  ...radialNodes,
+]);
 const speed = 1.28;
 type Trip = {
   start: number;
@@ -104,7 +127,13 @@ export class AvenueCrossings {
         continue;
       }
       const trip = (this.trips[j] ??= {
-        start: time + (!mall && j >= 3 ? 0 : j * 9),
+        start:
+          time +
+          (j >= radialStart
+            ? 1 + (j - radialStart) * 3
+            : !mall && j >= 3
+              ? 0
+              : j * 9),
         leg: 0,
         travelled: 0,
         reverse: (mall || j < 3) && j % 2 === 1,
@@ -165,7 +194,10 @@ export class AvenueCrossings {
               ...person,
               style: j,
               distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
-              elevation: avenueFoot(person),
+              elevation:
+                j >= radialStart
+                  ? radialFoot(radialArms[j - radialStart], person)
+                  : avenueFoot(person),
             },
       );
       if (progress >= 1) {

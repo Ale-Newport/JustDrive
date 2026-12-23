@@ -7,6 +7,12 @@ import {
   radius,
   kerb,
 } from "./valeriano.ts";
+import {
+  radialContact,
+  radialPaint,
+  radialRoad,
+  radialEnd,
+} from "./radiales.ts";
 import ends from "./avenue-ends.json";
 import promenade from "./paseo.json";
 import walks from "./avenue-walk.json";
@@ -377,12 +383,13 @@ export function avenueAccess(p: Point) {
   });
 }
 export function onValeriano(id: number, p: Point) {
-  return ringWays.has(id) || (ringArms.has(id) && radius(p) < outer + 3);
+  return ringWays.has(id) || (ringArms.has(id) && radius(p) < radialEnd + 6);
 }
 export function avenuePavement(id: number, p: Point) {
   const a = avenue(id);
   if (onValeriano(id, p) && radius(p) >= kerb && radius(p) <= outer + 0.05)
     return true;
+  if ((ringArms.has(id) || ringWays.has(id)) && radialRoad(p)) return true;
   if (a || ringWays.has(id)) {
     const { u, q } = frame(p, paseoAxis);
     if (u >= paseoEnd && u <= 196 && Math.abs(q) < 16.25)
@@ -489,7 +496,10 @@ for (let j = 0; j < 7; j++) {
 const ringSite = { x: valeriano.x, z: valeriano.z, yaw: 0 };
 export const approachStrokes = [...hatch, ...entryInk]
   .map((m) => avenueLocal({ site: paseoAxis }, m))
-  .concat(ringInk.map((m) => avenueLocal({ site: ringSite }, m)));
+  .concat(
+    ringInk.map((m) => avenueLocal({ site: ringSite }, m)),
+    radialPaint.flatMap((r) => r.marks.map((m) => avenueLocal(r, m))),
+  );
 export const avenueStrokes = avenues
   .flatMap((a) => paint.get(a)!.map((m) => avenueLocal(a, m)))
   .concat(approachStrokes);
@@ -562,7 +572,8 @@ export function avenueContact(
   scale = 1,
 ) {
   const { u, q } = frame(p, a.site);
-  if (u < a.fromU || u > a.toU) return;
+  if (u < a.fromU || u > a.toU)
+    return radialContact(p, yaw, patch, tread, steer, scale);
   const lane = crossSection(a, u);
   const heading = yaw - a.site.yaw;
   if (Math.abs(lane.right - q) < 0.62)

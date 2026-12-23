@@ -87,27 +87,30 @@ export const dividers = valeriano.dashes.map((dash, i) => {
 // Smooth around the closed loop. A periodic cubic B-spline keeps both
 // slope and curvature continuous through the angular seam.
 type Surface = (x: number, z: number) => number;
-const profiles = new WeakMap<object, number[]>();
+const profiles = new WeakMap<object, number[][]>();
 function profile(key: object, surface: Surface) {
   const heights = profiles.get(key);
   if (heights) return heights;
   const n = 96;
-  let h = Array.from({ length: n }, (_, i) => {
-    const p = ringPoint((2 * Math.PI * i) / n, valeriano.middle);
-    return surface.call(key, p.x, p.z);
+  const levels = [valeriano.middle, 55, 63, 71].map((r, j) => {
+    let h = Array.from({ length: n }, (_, i) => {
+      const p = ringPoint((2 * Math.PI * i) / n, r);
+      return surface.call(key, p.x, p.z);
+    });
+    for (let pass = 0; pass < (j === 0 ? 3 : 1); pass++)
+      h = h.map(
+        (x, i) =>
+          (h[(i + n - 2) % n] +
+            4 * h[(i + n - 1) % n] +
+            6 * x +
+            4 * h[(i + 1) % n] +
+            h[(i + 2) % n]) /
+          16,
+      );
+    return h;
   });
-  for (let pass = 0; pass < 3; pass++)
-    h = h.map(
-      (x, i) =>
-        (h[(i + n - 2) % n] +
-          4 * h[(i + n - 1) % n] +
-          6 * x +
-          4 * h[(i + 1) % n] +
-          h[(i + 2) % n]) /
-        16,
-    );
-  profiles.set(key, h);
-  return h;
+  profiles.set(key, levels);
+  return levels;
 }
 
 export function ringHeight(
@@ -120,19 +123,35 @@ export function ringHeight(
   const dx = x - valeriano.x,
     dz = z - valeriano.z;
   const r = Math.hypot(dx, dz);
-  if (r >= 48 || r <= 9) return base;
-  const values = profile(key, surface);
-  const n = values.length;
+  if (r >= 71 || r <= 9) return base;
+  const levels = profile(key, surface);
+  const n = levels[0].length;
   const a = n * (1 + Math.atan2(dz, dx) / (2 * Math.PI));
   const i = Math.floor(a),
     t = a - i,
     s = 1 - t;
-  const centre =
+  const sample = (values: number[]) =>
     (s ** 3 * values[(i - 1) % n] +
       (4 - 6 * t * t + 3 * t ** 3) * values[i % n] +
       (4 - 6 * s * s + 3 * s ** 3) * values[(i + 1) % n] +
       t ** 3 * values[(i + 2) % n]) /
     6;
-  const level = centre - 0.013 * (r - valeriano.middle);
-  return blend(base, level, ease(r, 9, 19.5) * ease(r, 48, 31));
+  const level = sample(levels[0]) - 0.013 * (r - valeriano.middle);
+  if (r <= 31) return blend(base, level, ease(r, 9, 19.5));
+  // Preserve the independently surveyed northern profile. On the other
+  // approaches, a 32 m vertical curve meets the filtered slope at r=63.
+  // A short fade from flat to raw terrain compressed the full difference
+  // into the crossing and exaggerated the grade there.
+  const north = blend(base, level, ease(r, 48, 31));
+  const weight = ease(dz / r, -0.84, -0.58) * ease(r, 71, 55);
+  if (!weight) return north;
+  const slope = (sample(levels[3]) - sample(levels[1])) / 16;
+  const end = sample(levels[2]);
+  const k = (r - 31) / 32;
+  const formation =
+    r > 63
+      ? end + slope * (r - 63)
+      : blend(level + 0.013 * (r - 31), end, k * k * (3 - 2 * k)) +
+        32 * k * (k - 1) * (0.013 * (1 - k) + slope * k);
+  return blend(north, formation, weight);
 }

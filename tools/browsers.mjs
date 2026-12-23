@@ -2,6 +2,7 @@ import { chromium, firefox, webkit } from "playwright-core";
 import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
+import { radialName, radialStreet } from "./valeriano-input.mjs";
 const water = process.argv.includes("--water");
 const reverse = process.argv.includes("--reverse");
 const url =
@@ -45,6 +46,7 @@ for (const [app, type, opts] of [
           .first()
           .click();
     } else if (
+      radialName ||
       process.argv.includes("--mall") ||
       process.argv.includes("--paseo-end") ||
       process.argv.includes("--paseo") ||
@@ -52,23 +54,26 @@ for (const [app, type, opts] of [
       process.argv.includes("--avenue")
     ) {
       await page.click("#place");
-      await page
-        .locator(
-          process.argv.includes("--paseo-end")
-            ? '[data-go="venue:54"]'
-            : process.argv.includes("--paseo")
-              ? '[data-go="venue:44"]'
-              : process.argv.includes("--paseo-north")
-                ? '[data-go="venue:45"]'
-                : process.argv.includes("--avenue")
-                  ? '[data-go="venue:11"]'
-                  : '[data-go="venue:15"]',
-        )
-        .click();
-      assert.match(
-        await page.locator("#street").innerText(),
-        /Pintor Felo Monzón/,
-      );
+      if (radialName)
+        await page
+          .locator('[data-go^="venue:"]')
+          .filter({ hasText: radialName })
+          .click();
+      else
+        await page
+          .locator(
+            process.argv.includes("--paseo-end")
+              ? '[data-go="venue:54"]'
+              : process.argv.includes("--paseo")
+                ? '[data-go="venue:44"]'
+                : process.argv.includes("--paseo-north")
+                  ? '[data-go="venue:45"]'
+                  : process.argv.includes("--avenue")
+                    ? '[data-go="venue:11"]'
+                    : '[data-go="venue:15"]',
+          )
+          .click();
+      assert.match(await page.locator("#street").innerText(), radialStreet);
     } else if (meetingName) {
       await page.click("#place");
       await page

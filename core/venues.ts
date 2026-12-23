@@ -1,3 +1,5 @@
+import { at } from "./light-frame.ts";
+import { radialArms } from "./radiales.ts";
 import { approaches, feria, radial } from "./feria.ts";
 import type { Network, Point } from "./network.ts";
 import { meetings, retreats } from "./terrace-meeting.ts";
@@ -429,6 +431,22 @@ export const venues: (Point & {
     road: { x: 45568.68, z: 11066.49 },
   },
   ...retreats.map(meetingSite),
+  ...radialArms.map(({ site, index, legs }) => {
+    const leg = legs[0];
+    const { x, z } = at(leg.u, -leg.lane, site);
+    const name = [
+      "Lomo San Lázaro · Entrada oeste",
+      "Pintor Felo Monzón · Entrada sur",
+      "Lomo San Lázaro · Entrada este",
+    ][index];
+    return {
+      name: name + " a Valeriano García Vilela",
+      way: leg.way,
+      x,
+      z,
+      road: at(69, -leg.axis, site),
+    };
+  }),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

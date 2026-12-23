@@ -413,7 +413,7 @@ export function avenuesScene(
   if (pavement) {
     promenade(b, props, net, inside, block);
     medianTip(b, net, inside, block);
-    buildValeriano(b, pavement, net, road, inside);
+    buildValeriano(b, props, posts, pavement, net, road, inside);
     for (const a of avenues) {
       if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 370)
         carriageway(b, props, net, group, inside, a, road, pavement, posts);
@@ -450,6 +450,15 @@ export const avenueShader = `
     diffuseColor.rgb*=.72+.21*hash2(floor(tile))+.17*grain-.24*mortar;
   }
   float rVal=distance(gcPosition.xz,vec2(45468.38,11483.69));
+  if(rVal<31.6&&rVal>19.83&&
+     (distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009)){
+    float variation=gcNoise(gcPosition.xz*.34);
+    float tyre=abs(abs(rVal-(rVal<25.26?22.91:27.43)+.16*(variation-.5))-.784);
+    float channel=1.-smoothstep(.0,.56,rVal-19.84);
+    float rubber=1.-smoothstep(.06,.53,tyre);
+    float wear=1.-smoothstep(27.4,31.6,rVal);
+    diffuseColor.rgb*=1.+wear*(.109-.32*channel-(.17+.12*variation)*rubber-.07*variation);
+  }
   if(rVal<19.7&&rVal>12.2 && distance(vColor.rgb,vec3(.4793,.3564,.2462))<.011){
      float dust=gcNoise(gcPosition.xz*.77)*.42+gcNoise(gcPosition.xz*4.4)*.36+grain*.22;
      diffuseColor.rgb*=.49+dust*.69;

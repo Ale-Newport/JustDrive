@@ -1,4 +1,11 @@
-import { ringKerb, kerb, radius } from "./valeriano.ts";
+import {
+  radialArms,
+  outerLip,
+  innerLip,
+  lipHeight,
+  radialEnd,
+} from "./radiales.ts";
+import { outer as ringRadius, ringKerb, kerb, radius } from "./valeriano.ts";
 import { nearHarald, flickEdges } from "./harald.ts";
 import { nearUpper, upperEdges } from "./alferez-sur.ts";
 import { boundary, nearPad } from "./forecourt.ts";
@@ -631,6 +638,29 @@ export function shoppingParking(net: Network): Parked[] {
   return result;
 }
 
+// Indicative occupancy on the four visible rows of Lomo San Lázaro
+// and the median on Pintor Felo. Positive q faces away from the ring.
+export const radialCars: Parked[] = [
+  [0, 50.9, -2.16, 2],
+  [0, 55.8, -10.43, 5],
+  [0, 49.19, 3.21, 2, -1.1],
+  [0, 52.48, 3.32, 1, -1.1],
+  [0, 52.96, 10.36, 8],
+  [1, 54.1, -9.41, 4],
+  [1, 60.09, -9.38, 1],
+  [1, 56.9, 5.08, 0],
+  [2, 55.08, -10.53, 3],
+  [2, 60.75, -10.49, 1],
+  [2, 58.4, -2.35, 8],
+  [2, 53.79, 1.97, 2],
+  [2, 59.45, 1.96, 5],
+  [2, 55.08, 10.28, 0],
+  [2, 60.98, 10.23, 7],
+].map(([j, u, q, index, angle]) => {
+  const p = at(u, q, radialArms[j].site);
+  return { ...p, yaw: p.yaw + (angle ?? (q < 0 ? Math.PI : 0)), index };
+});
+
 export function avenueParking(net: Network): Parked[] {
   const trees: Point[] = [];
   for (let x = 283; x <= 285; x++)
@@ -672,6 +702,25 @@ const edges = [...avenuePlan.refuges.map((r) => [...r, r[0]]), splitEdge];
 export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
   const r = radius(c);
   if (Math.abs(r - kerb) < 4) return polylineCurb(c, ringKerb);
+  if (r > ringRadius - 3 && r < radialEnd + 7) {
+    for (const a of radialArms) {
+      const { along, right } = local(c, a.site);
+      if (along < 17 || along > radialEnd + 3 || Math.abs(right) > 25) continue;
+      const l = a.legs[Number(right > a.middle)];
+      const hit = straightCurb(
+        c,
+        a.site,
+        (u, side) => (side === l.sign ? outerLip(l, u) : -innerLip(a, l, u)),
+        Math.sqrt(ringRadius ** 2 - l.flare ** 2),
+        radialEnd,
+        "profile",
+        0.34,
+        (u, side) => (side !== l.sign && u < a.nose ? 0 : lipHeight(a, u)),
+        (u) => l.sign * (innerLip(a, l, u) + outerLip(l, u)) * 0.5,
+      );
+      if (hit) return hit;
+    }
+  }
   if (r > 25 && r < 50) {
     const contact = polylineCurb(c, mouthEdges);
     if (contact) return contact;

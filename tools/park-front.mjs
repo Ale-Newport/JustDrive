@@ -138,6 +138,7 @@ try {
         await import("/core/alferez-norte.ts");
       const { mouthMarks, mouthGrates, mouthCars, mouthEdge } =
         await import("/core/alferez-mouth.ts");
+      const { radialArms } = await import("/core/radiales.ts");
       await net.loadSurface();
       const view = new View(net, {
         ...settings,
@@ -175,39 +176,45 @@ try {
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const paseo = avenue && name.startsWith("paseo");
         const yieldView = school && name.startsWith("yield");
-        const local = yieldView
-          ? terraceAxis
-          : paseo
-            ? paseoAxis
-            : school
-              ? arm >= 21
-                ? at(mid, 0, northSite)
-                : arm >= 17
-                  ? forkSite
-                  : arm >= 12
-                    ? at(mid, 0, palmAxis)
-                    : arm === 9
-                      ? at(mid, 0, riseAxis)
-                      : arm >= 10
-                        ? { x: 46000, z: 10700, yaw: 0 }
-                        : onBend
-                          ? court
-                          : at(mid, 0, sideStreet ? pirez : albahaca)
-              : avenue
-                ? at(mid, 0, track.site)
-                : mall
-                  ? arm < 8
-                    ? road.crossings[arm % 2]
-                    : road
-                  : junction
-                    ? [
-                        ...alferez.stripes,
-                        northAxis,
-                        southAxis,
-                        westAxis,
-                        eastAxis,
-                      ][arm]
-                    : null;
+        const branch =
+          avenue && name.startsWith("paseoArm")
+            ? radialArms[Number(name.at(-1))]
+            : undefined;
+        const local = branch
+          ? branch.site
+          : yieldView
+            ? terraceAxis
+            : paseo
+              ? paseoAxis
+              : school
+                ? arm >= 21
+                  ? at(mid, 0, northSite)
+                  : arm >= 17
+                    ? forkSite
+                    : arm >= 12
+                      ? at(mid, 0, palmAxis)
+                      : arm === 9
+                        ? at(mid, 0, riseAxis)
+                        : arm >= 10
+                          ? { x: 46000, z: 10700, yaw: 0 }
+                          : onBend
+                            ? court
+                            : at(mid, 0, sideStreet ? pirez : albahaca)
+                : avenue
+                  ? at(mid, 0, track.site)
+                  : mall
+                    ? arm < 8
+                      ? road.crossings[arm % 2]
+                      : road
+                    : junction
+                      ? [
+                          ...alferez.stripes,
+                          northAxis,
+                          southAxis,
+                          westAxis,
+                          eastAxis,
+                        ][arm]
+                      : null;
         const pointAt = (u, q) =>
           school && name.startsWith("hill")
             ? hillPoint(u, q)
@@ -218,8 +225,9 @@ try {
                 : a
                   ? radial(a, u, q)
                   : at(u, q, central || feria ? signal : homeSite);
-        const site =
-            school && arm >= 21
+        const site = branch
+            ? at(u, -branch.legs[0].lane, branch.site)
+            : school && arm >= 21
               ? arm === 23
                 ? terraceLane(u, -1)
                 : u >= 0
@@ -278,19 +286,21 @@ try {
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
-          yaw: onBend
-            ? site.yaw
-            : school
-              ? sideStreet
-                ? pirez.yaw + (arm === 5 ? Math.PI : 0)
-                : albahaca.yaw + (arm === 3 ? Math.PI : 0)
-              : avenue
-                ? track.site.yaw + Math.atan(track.slope)
-                : mall
-                  ? road.yaw
-                  : a
-                    ? a.yaw + Math.PI
-                    : net.segment(edge).yaw,
+          yaw: branch
+            ? branch.site.yaw + Math.PI
+            : onBend
+              ? site.yaw
+              : school
+                ? sideStreet
+                  ? pirez.yaw + (arm === 5 ? Math.PI : 0)
+                  : albahaca.yaw + (arm === 3 ? Math.PI : 0)
+                : avenue
+                  ? track.site.yaw + Math.atan(track.slope)
+                  : mall
+                    ? road.yaw
+                    : a
+                      ? a.yaw + Math.PI
+                      : net.segment(edge).yaw,
         });
         view.mode = mode;
         view.edge = edge;
@@ -635,16 +645,21 @@ try {
         if (paseo) {
           const { Traffic } = await import("/core/traffic.ts");
           const traffic = new Traffic(net, 3, 7, rain),
-            watch = paseoPoint(
-              name === "paseoHatch" || name === "paseoSouth"
-                ? 174
-                : name === "paseoEntry"
-                  ? -240
-                  : -5,
-              23,
-            );
+            watch = branch
+              ? at(0, 0, branch.site)
+              : paseoPoint(
+                  name === "paseoHatch" || name === "paseoSouth"
+                    ? 174
+                    : name === "paseoEntry"
+                      ? -240
+                      : -5,
+                  23,
+                );
           clock =
             {
+              paseoArmDrive0: 4.7,
+              paseoArmDrive1: 7.8,
+              paseoArmDrive2: 12.3,
               paseoBand: 2,
               paseoHatch: 6,
               paseoSouth: 5,
@@ -1727,6 +1742,15 @@ try {
             [0, q, 0],
             10 + i,
           ]),
+          ["paseoArmBays0", 74, 2, [62, 1, 15.6], [48, 0, 0], 8],
+          ["paseoArmBays1", 74, 2, [63, -16, 20], [51, -10, 0], 8],
+          ["paseoArmBays2", 74, 2, [73, -9, 13.8], [53, -4, 0], 8],
+          ["paseoArm0", 60, 2, [52, 1, 29], [38, 0, 0], 8],
+          ["paseoArm1", 60, 2, [55, 3, 33], [37, -3, 0], 8],
+          ["paseoArm2", 60, 2, [55, 3, 29], [38, 0, 0], 8],
+          ["paseoArmDrive0", 66, 2, [53, -8, 1.56], [28, -7, 1], 8],
+          ["paseoArmDrive1", 66, 2, [53, -12.1, 1.63], [33, -15.3, 1.26], 8],
+          ["paseoArmDrive2", 66, 2, [55, -8, 1.56], [29, -8, 1.04], 8],
           ["paseoRing", 160, 2, [190, 4, 43], [216, -2, 0], 8],
           ["paseoGiveWay", 163, 2, [179, 12, 1.56], [198, 11, 0], 8],
           ["paseoHatch", 153, 2, [169, 1, 18], [184, 0, 0], 8],
@@ -1986,11 +2010,13 @@ try {
                   ? 1248256105
                   : 44886592
         : avenue
-          ? shot[5] === 0 || shot[5] === 10 || row.name === "paseoEntry"
-            ? 31545156
-            : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
-              ? 820950676
-              : 158857616
+          ? row.name.startsWith("paseoArm")
+            ? [158806405, 31545102, 40890543][Number(row.name.at(-1))]
+            : shot[5] === 0 || shot[5] === 10 || row.name === "paseoEntry"
+              ? 31545156
+              : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
+                ? 820950676
+                : 158857616
           : mall
             ? [31545092, 31545102, 1332411819, 197021776][
                 shot[5] < 8 ? shot[5] >> 1 : shot[5] - 8

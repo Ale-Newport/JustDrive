@@ -1,3 +1,5 @@
+import { garden as ringBeds } from "../../core/radiales.json";
+import { ringPoint, valeriano } from "../../core/valeriano.ts";
 import { streetLens } from "./street-lighting.ts";
 import { avenueBed } from "./paseo.ts";
 import { paseoFrame } from "../../core/paseo.ts";
@@ -23,7 +25,6 @@ import { feria, approaches, armFrame, kerb } from "../../core/feria.ts";
 import { schoolWall } from "./feria-grounds.ts";
 import { feriaPavement } from "../../core/feria.ts";
 import {
-  avenue,
   avenuePlan,
   avenuePavement,
   avenueAccess,
@@ -174,7 +175,7 @@ export function intrudes(net: Network, x: number, z: number) {
     feriaPavement(r[0], { x, z })
   )
     return true;
-  if (avenue(r[0]) && avenuePavement(r[0], { x, z })) return true;
+  if (avenuePavement(r[0], { x, z })) return true;
   if (r[0] === sharedWay)
     return (
       distance({ x, z }, net.point(n.edge, n.t, true)) < width(r) / 2 + 0.15
@@ -409,6 +410,12 @@ const register = (x: number, z: number, fraction: number) => {
   tiles.push([x, z, fraction]);
   pirezBeds.set(key, tiles);
 };
+for (const [x, z, , old, recent] of ringBeds.cells)
+  register(valeriano.x + x, valeriano.z + z, Math.min(old, recent) * 0.83);
+for (const [j, , , cover] of ringBeds.arcs) {
+  const p = ringPoint(((j + 0.5) * Math.PI) / 36 - Math.PI, 18.42);
+  register(p.x, p.z, 0.12 + cover * 0.11);
+}
 for (const [u, q, ...values] of northBeds) {
   const p = schoolAt(u, q, northSite);
   register(p.x, p.z, values.sort((a, b) => a - b)[1]);
@@ -1120,7 +1127,8 @@ export function streets(
           }
         }
       }
-      if (kind === "garden" && id === 203236856) continue;
+      if (kind === "garden" && (id === 203236856 || id === 1192734821))
+        continue;
       if (kind === "garden" && id === patios.east.garden) continue;
       const points: T.Vector2[] = [];
       for (let i = 0; i < coords.length; i += 2)

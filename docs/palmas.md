@@ -789,7 +789,25 @@ El extremo ajardinado se aproxima con una semielipse. Para las doce diagonales s
 
 En la [rotonda](https://www.openstreetmap.org/way/1325863151), el [ajuste circular](../geo/valeriano.py) busca la línea interior en 360 direcciones por vuelo. El centro de referencia de 2021 en EPSG 4083 se sitúa aproximadamente en E 455468,38 y N 3108516,31. El radio de la línea interior queda entre 20,43 y 20,45 m, el de la divisoria entre 25,25 y 25,26 m y la señal exterior alrededor de 30 m. Se guardaron [las tres mediciones](../core/valeriano.json). Las 21 discontinuas combinan las posiciones de los dos vuelos históricos. Cuando ninguna de las dos longitudes resultó útil se representaron 2 m.
 
-El centro, los radios y los residuos describen el ajuste sobre imágenes de 20 cm por píxel. La precisión absoluta puede ser menor. La acera, el ajardinamiento, la altura del bordillo, la trayectoria de los vehículos y el alumbrado son estimaciones. En los otros tres brazos quedan por reproducir las isletas, los pasos y el detalle de las aceras. [Datos y licencias](#datos-y-licencias).
+El centro, los radios y los residuos describen el ajuste sobre imágenes de 20 cm por píxel. La precisión absoluta puede ser menor. La acera, el ajardinamiento, la altura del bordillo, la trayectoria de los vehículos y el alumbrado son estimaciones. [Datos y licencias](#datos-y-licencias).
+
+### Pasos de Lomo San Lázaro y del acceso sur a Valeriano
+
+La [medición de los tres accesos](../geo/radiales.py) parte del centro ajustado del anillo y de los [tres recortes de Pintor Felo Monzón](#farolas-del-paseo-de-pintor-felo-monzón) del PNOA, © Instituto Geográfico Nacional de España. Los nodos de cruce proceden de © colaboradores de OpenStreetMap. Véanse [fuentes y licencias](#datos-y-licencias). El [registro](../core/radiales.json) conserva las lecturas por vuelo. Las distancias de la tabla son proyecciones sobre el eje local desde el centro de la rotonda hasta el centro del paso, redondeadas al decímetro.
+
+| Acceso | Paso de entrada | Distancia | Paso de salida | Distancia | Diagonales |
+|---|---|---:|---|---:|---:|
+| Lomo San Lázaro, oeste | [4275735090](https://www.openstreetmap.org/node/4275735090) | 42,3 m | [4275735092](https://www.openstreetmap.org/node/4275735092) | 42,5 m | 7 |
+| Pintor Felo Monzón, sur | [4278024209](https://www.openstreetmap.org/node/4278024209) | 45,3 m | [4278024211](https://www.openstreetmap.org/node/4278024211) | 45,0 m | 13 |
+| Lomo San Lázaro, este | [4278024214](https://www.openstreetmap.org/node/4278024214) | 46,3 m | [4278024212](https://www.openstreetmap.org/node/4278024212) | 46,1 m | 6 |
+
+Se buscaron diez máximos de contraste por calzada cerca de las posiciones estimadas. Coincidieron 58 franjas en 2018, 60 en 2021 y 57 en máxima actualidad. En los dos vuelos históricos se pudieron emparejar cinco bandas transversales. En la salida sur se ven trazos oblicuos y no se resolvió una banda continua. Se dejó ese espacio sin banda. En cada diagonal se dibuja el tramo continuo detectado en 2021. Las interrupciones pueden deberse a oclusiones.
+
+![Las filas de estacionamiento, las flechas y los pasos en el brazo este de Lomo San Lázaro en el simulador](media/valeriano-este.jpg)
+
+Las cuatro flechas de entrada de Lomo San Lázaro usan la alineación de 2021. El extremo posterior de las dos del oeste alcanza el límite de la ventana estudiada. En máxima actualidad los dos extremos delanteros del este aparecen unos dos metros más cerca del anillo. La punta y el desvío lateral se han aproximado. También se estimaron los triángulos, las discontinuas, las anchuras de carril y los bordillos. Los estacionamientos se inspiran en las filas visibles. La ocupación de quince plazas y las veinte farolas son decisiones de ambientación. Queda por comprobar qué plazas están autorizadas y qué marcas siguen en uso.
+
+Dentro del jardín [1192734821](https://www.openstreetmap.org/way/1192734821) se mantienen los ocho árboles del extracto. Para el estrato bajo se seleccionaron 70 celdas de dos metros con señal verde en 2021 y en máxima actualidad. En la banda de 18 a 19,52 m de radio se identificaron cuatro arcos con 17 sectores de cinco grados en la capa más reciente. Estas proporciones orientan la distribución de follaje. Las sombras y las copas impiden deducir las especies, la altura o el número de plantas.
 
 ### Farolas del paseo de Pintor Felo Monzón
 

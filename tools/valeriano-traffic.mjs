@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
+import { radialCars } from "../core/parking.ts";
 import { busBody } from "../core/transit.ts";
 import { hullContact, trafficModel } from "../core/contact.ts";
 import { cars } from "../core/vehicle.ts";
@@ -31,10 +32,12 @@ for (const north of [true, false]) {
       t.tick(1 / 30, n / 30, observer, 0);
       const nearby = t.participants.filter(
         (p) =>
-          Math.hypot(p.x - observer.x, p.z - observer.z) < (north ? 28 : 58),
+          Math.hypot(p.x - observer.x, p.z - observer.z) < (north ? 28 : 68),
       );
       const people = t.avenue.walkers.filter(
-        (w) => !w.route && Math.abs(paseoFrame(w).u - (north ? -240 : 175)) < 4,
+        (w) =>
+          !w.route &&
+          (north ? Math.abs(paseoFrame(w).u + 240) < 4 : radius(w) < 54),
       );
       for (const p of people) if (p.progress === 1) legs++;
       function fault(a, b) {
@@ -48,12 +51,16 @@ for (const north of [true, false]) {
         if (ringWays.has(net.way(a.edge)[0])) seen.add(a);
         else if (seen.has(a)) done.add(a);
         if (radius(a) < kerb + body(a).width / 2) fault(a);
+        if (!north && radius(a) > 43)
+          for (const p of radialCars)
+            if (hullContact(a, body(a), p, cars[p.index]))
+              fault(a, { ...p, edge: "parked" });
         for (const p of people) {
           checks++;
           if (hullContact(a, body(a), p, { width: 0.54, length: 0.54 }))
             fault(a, p);
         }
-        if (!north && radius(a) > 45) continue;
+        if (!north && radius(a) > 55) continue;
         for (let i = 0; i < j; i++) {
           const b = nearby[i];
           if (hullContact(a, body(a), b, body(b))) fault(a, b);

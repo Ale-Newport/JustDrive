@@ -107,6 +107,9 @@ def crossing(site, node, centre, first, count, stop):
             if key not in row or abs(row[key] - m) > 0.32:
                 row[key] = m
                 row[key + "Source"] = -1
+    if stop is None:
+        return dict(node=node, stripes=rows, bars=[])
+
     bars = [bar(v, u, q, stop) for v in views]
     a, b, _ = bars
     assert a and b and min(a["n"], b["n"]) > 30 and abs(a["u"] - b["u"]) < 0.15

@@ -2,6 +2,7 @@ import { chromium } from "playwright-core";
 import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
+import { radialName, radialStreet } from "./valeriano-input.mjs";
 // Test the real sector builder and data cache while tracking when groups
 // become available. Time intervals here are not a GPU benchmark.
 const browser = await chromium.launch({
@@ -168,7 +169,7 @@ async function drive(page, url, module) {
   const island = process.argv.includes("--aulaga");
   const fromNorth = bend || island || process.argv.includes("--pirez");
   const school = fromNorth || process.argv.includes("--saramago");
-  const paseoEnd = process.argv.includes("--paseo-end");
+  const paseoEnd = !!radialName || process.argv.includes("--paseo-end");
   const paseo = paseoEnd || process.argv.includes("--paseo");
   const avenue = paseo || process.argv.includes("--avenue");
   const mall = process.argv.includes("--mall");
@@ -188,7 +189,7 @@ async function drive(page, url, module) {
               : /Germán Pirez/
             : /Albahaca/
           : avenue || mall
-            ? /Pintor Felo Monzón/
+            ? radialStreet
             : slope || junction
               ? /Alférez Provisional/
               : /Hoya del Enamorado/;
@@ -239,7 +240,8 @@ async function drive(page, url, module) {
               : avenue
                 ? paseo
                   ? paseoEnd
-                    ? "Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela"
+                    ? (radialName ??
+                      "Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela")
                     : "Siete Palmas · Paseo de Pintor Felo Monzón"
                   : "Semáforo · Avenida Pintor Felo Monzón"
                 : mall
@@ -280,12 +282,12 @@ async function drive(page, url, module) {
     await page.keyboard.down("w");
     await page.waitForFunction(
       (target) => Number(document.querySelector("#speed").textContent) > target,
-      lateral ? 14 : 21,
+      lateral || radialName ? 14 : 21,
     );
     await page.keyboard.up("w");
     // Brake on the tangent before the lateral curves past the parking row.
     // Both main-road approaches have enough room for the longer test.
-    if (!flick && !oval && !lateral)
+    if (!flick && !oval && !lateral && !radialName)
       await page.waitForFunction(
         (slope) =>
           (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
@@ -311,6 +313,8 @@ async function drive(page, url, module) {
   console.log(report.slice(0, 480));
   assert.match(report, road);
   if (meetingName) checkMeeting(report);
+  if (radialName)
+    assert.doesNotMatch(report, /Contacto con |Colisión con |Atropello/);
   if (mouth) {
     assert.match(report, /1 frenada/);
     assert.doesNotMatch(report, /Contacto con |Colisión con /);

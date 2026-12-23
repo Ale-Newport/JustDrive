@@ -107,6 +107,7 @@ import { nearNorth, northPose } from "./norte-frame.ts";
 import { terraceMatch } from "./terrace-traffic.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
 import { hillHeight } from "./graderio.ts";
+import { radialLane } from "./radiales.ts";
 import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
 import { paseoHeight } from "./paseo.ts";
 import { forkMatch, forkHeight, forkPose, nearFork } from "./pirez-fork.ts";
@@ -794,6 +795,14 @@ export class Network {
       if (section >= 0) return upperLane(section, t, Math.sign(i));
     }
     if (lane && i > 0 && ringWays.has(r[0])) return ringLane(a, b, t);
+    if (lane && i > 0) {
+      const fitted = radialLane(r[0], {
+        x: a.x + (b.x - a.x) * t,
+        z: a.z + (b.z - a.z) * t,
+        yaw,
+      });
+      if (fitted) return fitted;
+    }
     if (lane && i > 0 && roundWays.has(r[0])) return roundPose(a, b, t);
     if (lane && i > 0 && farinosRing.has(r[0])) return circlePosition(a, b, t);
     const mall =
@@ -976,13 +985,13 @@ export class Network {
     if (
       this.palmas &&
       this.heights &&
-      x > 45420 &&
+      x > 45396 &&
       x < 45620 &&
       z > 10970 &&
-      z < 11533
+      z < 11556
     ) {
       const level = paseoHeight(this, x, z, h, this.roadSurface);
-      return z > 11435
+      return z > 11412
         ? ringHeight(this, x, z, level, this.roadSurface)
         : level;
     }

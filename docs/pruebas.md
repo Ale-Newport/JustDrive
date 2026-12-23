@@ -1,5 +1,72 @@
 # Validación de JustDrive
 
+## Frenada en los seis pasos de Valeriano
+
+Pruebas del 23 de diciembre de 2026 con la red map-261220 y el terreno gc-mdt-1. Pasaron 527 pruebas de Node, cuatro de Python y la compilación. Vite señaló el tamaño de tres módulos JavaScript. Al regenerar [las mediciones](../core/radiales.json) se obtuvo el mismo SHA-256, `79c86dcce59ed63fac9cb5f3d0235f80b57dab41ceb3d796bf3318d9bccc4775`.
+
+### Rasante y frenado
+
+Se comparó la [curva de enlace](ingenieria.md#ajuste-de-los-accesos-oeste-sur-y-este) con la transición radial anterior, que recuperaba el terreno entre 31 y 48 m de radio. El [ensayo](../tools/radiales-drive.mjs) mantuvo las mismas posiciones de las cuatro ruedas, con 121 secciones por calzada separadas 25 cm y las doce carrocerías. En las 8.712 muestras se midieron la pendiente longitudinal en valor absoluto y el residuo diagonal de los cuatro apoyos. La tabla muestra los máximos por calzada.
+
+| Calzada | Pendiente anterior | Pendiente actual | Residuo anterior | Residuo actual |
+|---|---:|---:|---:|---:|
+| Oeste, entrada | 7,64 % | 7,10 % | 4,10 mm | 1,78 mm |
+| Oeste, salida | 5,80 % | 6,23 % | 6,61 mm | 1,79 mm |
+| Sur, entrada | 10,45 % | 6,75 % | 7,24 mm | 3,38 mm |
+| Sur, salida | 10,90 % | 6,59 % | 7,66 mm | 5,24 mm |
+| Este, entrada | 10,86 % | 9,18 % | 4,68 mm | 1,38 mm |
+| Este, salida | 13,08 % | 10,07 % | 8,67 mm | 2,83 mm |
+
+En la salida oeste subió la pendiente máxima. En las seis calzadas se redujo la variación máxima de pendiente por metro y el residuo diagonal. Son comparaciones de continuidad numérica. Falta comparar la rasante con perfiles medidos en la calle.
+
+Se iniciaron 576 frenadas a 120 Hz desde 5,25 m antes del centro del paso con el volante recto y el freno a fondo. Por velocidad y vehículo se recorrieron las seis calzadas en seco, con 3 mm de agua y en dos controles con la misma agua. Un control anula la pendiente longitudinal y el otro elimina el efecto de la pintura sobre el agarre. Las diferencias se calculan respecto al control correspondiente, caso por caso.
+
+| Velocidad inicial | Distancia en seco | Distancia con agua | Diferencia por pendiente | Diferencia por pintura en mojado |
+|---|---:|---:|---:|---:|
+| 25 km/h | 2,52–3,85 m | 3,77–5,58 m | −0,69 a +1,00 m | +0,08 a +0,72 m |
+| 30 km/h | 3,66–5,48 m | 5,55–8,52 m | −1,02 a +1,45 m | +0,24 a +1,01 m |
+
+En las 144 combinaciones el coche recorrió más distancia antes de detenerse con pintura que en el control mojado sin pintura. El giro máximo fue de 0,80° redondeando hacia arriba. El ensayo aísla las fuerzas tras pisar el pedal. Excluye la reacción del conductor, el tráfico y la incertidumbre del pavimento real.
+
+### Circulación, peatones y visibilidad
+
+Con [64 semillas](../tools/valeriano-traffic.mjs) por zona y clima se simularon 90 segundos a 30 Hz por caso. En Valeriano entraron 567 vehículos en seco y 568 en lluvia. Salieron 520 y 518 dentro del intervalo, respectivamente. Se registraron 1.266 tramos peatonales completados en seco y 1.271 en lluvia. La prueba compara las envolventes de los coches con los peatones, con las quince carrocerías aparcadas y entre vehículos próximos al anillo. No se detectaron solapamientos en esos casos. En el extremo norte del paseo se repitieron 128 sesiones de control. Sigue pendiente analizar las colas restantes y los cambios al carril interior.
+
+Los [ensayos del anillo](../tools/valeriano-drive.mjs) completaron 96 recorridos de dos vueltas a 20 y 30 km/h por ambos carriles en seco y con agua. Las [pruebas locales](../tests/radiales.test.ts) cubren la unión con el grafo, las cuatro flechas, el despeje de las quince carrocerías, los dos bordes de cada cruce, las solicitudes peatonales y el reparto de la huella entre materiales.
+
+En Chrome se generaron trece vistas en cuatro condiciones, con 25 sectores de día en seco, de día con lluvia y de noche con lluvia, y nueve sectores de noche en calidad baja. En cada condición se comprobaron 6.903 puntos de la pintura de la glorieta y los accesos sobre los triángulos de asfalto cargados en la vista `zebraSW`. Todos tenían soporte. La prueba detecta huecos en la malla, aunque un árbol o una carrocería pueden ocultar el pavimento en pantalla.
+
+### Cabina junto al paso este
+
+En un Apple M2 Max, Electron arm64, 1.920 × 1.080, calidad alta, tráfico alto y lluvia con salida a las 22:38, se probó la [entrada este en cabina](media/valeriano-cabina.jpg). El coche alcanzó 13 km/h en las muestras y se detuvo antes del paso. Se registraron ocho ventanas por apertura. El perfil nuevo puede reutilizar cachés del sistema.
+
+| Perfil | Entrada en escena | Intervalos | Frecuencia por ventana | Mayor intervalo | Más de 50 ms |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 3,37 s | 641 | 57,79–61,24 Hz | 27,0 ms | 0 |
+| Reutilizado | 3,24 s | 647 | 58,93–61,81 Hz | 27,1 ms | 0 |
+
+El resultado corresponde a este recorrido corto. No se mantienen 60 Hz en todas las ventanas. En la salida oeste se comprobó el arranque con agua, la aceleración hasta 15 km/h y el informe en Edge, Firefox y WebKit. En Hoya del Enamorado se volvieron a generar las cuatro vistas nocturnas `hillSteps`, `hillPlan`, `pitchCourt` y `pitchPlan` con lluvia.
+
+### Repetición de las pruebas de los accesos
+
+Usa los [tres recortes de Pintor Felo](palmas.md#farolas-del-paseo-de-pintor-felo-monzón) y prepara los datos del juego. Para las vistas y los navegadores se necesita el servidor local de Vite en el puerto 5173. Para Electron se usa la compilación de producción.
+
+```sh
+python3 geo/radiales.py
+npm run build
+npm test
+python3 -m unittest discover geo
+node --import tsx tools/radiales-drive.mjs
+node --import tsx tools/valeriano-traffic.mjs 64
+node --import tsx tools/valeriano-traffic.mjs 64 --rain
+node --import tsx tools/valeriano-drive.mjs
+node tools/park-front.mjs --avenue --rain --night paseoArm0 paseoArm1 paseoArm2 paseoArmDrive0 paseoArmDrive1 paseoArmDrive2 paseoRing zebraSW paseoHatch paseoSouth paseoArmBays0 paseoArmBays1 paseoArmBays2
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --valeriano-west
+node tools/benchmark-desktop.mjs --valeriano-east --night
+```
+
+Para las demás vistas quita las dos opciones meteorológicas, deja solo `--rain` o usa `--low --night`. Los selectores de conducción admiten también `--valeriano-south` y `--valeriano-east`.
+
 ## Retirada en Alférez y acceso a la plaza
 
 El 23 de diciembre de 2026 se regeneró [graderio.json](../core/graderio.json) con las tres ortofotos indicadas en el [registro de fuentes](../geo/north.json). Se obtuvo de nuevo la huella SHA-256 `e09475db1160daed43aa97abe66b867b671206e5da82d42ac44b7184e90848e9`. Se comprobaron la compilación, 519 pruebas de Node, cuatro de Python, Prettier y Ruff. Vite avisa del tamaño de los tres módulos JavaScript antes de la compresión de transporte.

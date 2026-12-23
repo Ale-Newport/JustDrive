@@ -150,6 +150,10 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En la web puedes llegar a Valeriano García Vilela desde [las cuatro entradas](docs/uso.md#las-cuatro-entradas-a-valeriano-garcía-vilela). Elige **Punto de partida → Lomo San Lázaro · Entrada este a Valeriano García Vilela** y activa el tráfico. Entre las dos filas de coches verás el paso de peatones y, a la izquierda, el refugio para cruzar en dos tiempos. Puedes comparar [la glorieta de día](docs/media/valeriano-anillo.jpg) con la vista desde el coche cuando llueve.
+
+![Entrada desde Lomo San Lázaro con un peatón en el paso de cebra. Captura de JustDrive](docs/media/valeriano-cabina.jpg)
+
 En la web elige **Punto de partida → Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela**. Desde la cabina verás el paso de peatones, la isleta y la entrada al anillo. También puedes probar [las dos salidas al norte del paseo](docs/uso.md#los-extremos-del-paseo-de-pintor-felo-monzón). Consulta [qué se midió en las ortofotos](docs/palmas.md#pasos-del-paseo-y-rotonda-valeriano-garcía-vilela) y [cómo se comprobaron las dos vueltas en seco y con lluvia](docs/pruebas.md#pruebas-del-paseo-y-la-rotonda-valeriano-garcía-vilela).
 
 Para conducir de noche abre el reloj y elige las **22:38**. En **Punto de partida → Siete Palmas · Paseo de Pintor Felo Monzón** puedes ver [cómo cambia la iluminación en los pasos](docs/media/felo-alumbrado.jpg). En lluvia se reflejan en la calzada [las luces de la guagua](docs/media/guagua-lluvia.jpg). Las líneas 26 y 35 anticipan la frenada en mojado y sueltan el freno progresivamente al llegar a la parada. [Cómo probarlo en las dos zonas](docs/uso.md#conducir-de-noche-en-siete-palmas-y-hoya-del-enamorado).

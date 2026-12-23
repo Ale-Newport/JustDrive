@@ -290,9 +290,24 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### Las cuatro entradas a Valeriano García Vilela
+
+En la web elige **Conducción libre → Punto de partida**. Las tres salidas nuevas empiezan entre 23 y 27 m antes del centro del paso. Para ver a los peatones, activa el tráfico y espera unos segundos con el freno pisado.
+
+| Punto de partida | Qué observar |
+|---|---|
+| Lomo San Lázaro · Entrada oeste a Valeriano García Vilela | El aparcamiento en ángulo al otro lado de la mediana y la segunda espera del peatón en la isleta estrecha. |
+| Pintor Felo Monzón · Entrada sur a Valeriano García Vilela | La bajada, el ancho de la mediana y los tres triángulos antes del anillo. |
+| Lomo San Lázaro · Entrada este a Valeriano García Vilela | La subida entre las dos filas de vehículos y la visibilidad del paso desde el asiento del conductor. |
+| Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela | La llegada desde el norte junto al paseo y la salida hacia la calle lateral. |
+
+![Vista desde la cabina en Lomo San Lázaro con lluvia y alumbrado nocturno](media/valeriano-cabina.jpg)
+
+Prueba la misma salida con tiempo seco y con lluvia. La pintura modifica el agarre de cada rueda según la superficie de contacto. Si abandonas el anillo, comprueba el paso de salida aunque ya hayas dejado atrás al primer peatón. Los [resultados de frenado](pruebas.md#frenada-en-los-seis-pasos-de-valeriano) corresponden al simulador.
+
 ### Los extremos del paseo de Pintor Felo Monzón
 
-En la web activa el tráfico y abre **Punto de partida**. Las tres salidas aparecen al final de la lista.
+En la web activa el tráfico y abre **Punto de partida**. Busca las salidas de Pintor Felo Monzón.
 
 * **Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela** comienza unos 33 m antes del paso. Mira primero a la derecha y hacia la mediana. Pasado el paso verás las diagonales de la isleta, tres triángulos y la línea discontinua del ceda. En la glorieta fíjate en cómo cambia la inclinación durante una vuelta.
 * **Pintor Felo Monzón · Entrada norte al paseo** te sitúa a unos 28 m del paso en sentido sur. El peatón puede esperar en la acera, cruzar hasta la mediana y detenerse de nuevo antes de seguir.
