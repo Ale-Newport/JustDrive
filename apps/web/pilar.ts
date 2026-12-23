@@ -142,6 +142,27 @@ export const pilarFinish =
  }
 `;
 const plazaBeds = planting.map(pave);
+// The two narrow aprons continue behind the kerb ribbons on the outer
+// sides of the short crossings. Leave clearance for their sloping lips.
+const letterBoxApron = pave([
+  [-276.28, -21.04],
+  [-272.79, -28.76],
+  [-272.21, -25.83],
+  [-270.39, -20.71],
+  [-269.49, -16.31],
+  [-272.2, -13.47],
+  [-273.47, -15.58],
+  [-275.37, -19.72],
+]);
+const playApron = pave([
+  [-249.27, 4.07],
+  [-245.23, 0.52],
+  [-242.79, -2.14],
+  [-239.69, -5.24],
+  [-235.91, -3.02],
+  [-234.8, -1.15],
+  [-245.33, 4.81],
+]);
 const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
@@ -346,6 +367,8 @@ export function pilarScene(
   }
   surface(deck, road);
   surface(cornerPaving, 0xb2a898, 0.098);
+  surface(letterBoxApron, 0xada698, 0.132);
+  surface(playApron, 0xada698, 0.115);
   surface(play, 0x503d46, 0.154);
   surface(garden, 0x76693d, 0.149);
   surface(slope, 0x85684e, 0.022);
@@ -526,7 +549,9 @@ export function pilarScene(
               props.tri(ring[j], ring[(j + 1) % 4], top, 0xd39876);
           }
       }
-      b.quad(a(d), c(D), c(D, -0.51), a(d, -0.51), 0x847966);
+      // The stop is one closed platform. Its ramp ribbons meet the
+      // infill, so their inner edge cannot have an exposed vertical face.
+      if (k !== 11) b.quad(a(d), c(D), c(D, -0.51), a(d, -0.51), 0x847966);
       // Asphalt-coloured drainage channel. Keep it within the kerb.
       if (k !== 2 || z < 9) {
         b.quad(

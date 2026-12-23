@@ -76,7 +76,7 @@ export const hillside: Pair[] = [
 ];
 
 export const reinaFinish = `
- if(abs(gcPosition.x-46160.)<53.&&abs(gcPosition.z-10148.)<52.){
+ if(abs(gcPosition.x-46134.)<79.&&abs(gcPosition.z-10167.)<91.){
    vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
    bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
    bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
@@ -84,7 +84,7 @@ export const reinaFinish = `
    float diagonal=dot(p-vec2(-223.18,30.1),vec2(.5696,.8219));
    float t=p.y+8.68+.01*(p.x+228.);
    if(road||paint){
-     float k=1.-smoothstep(-173.,-161.,p.x);
+     float k=smoothstep(-258.,-246.,p.x)*(1.-smoothstep(-173.,-161.,p.x))*smoothstep(-32.,-21.,p.y)*(1.-smoothstep(59.,71.,p.y));
      float bend=length((p-vec2(-209.11,1.48))*vec2(1.,.96))-8.95;
      float path=min(abs(abs(t)-1.74),abs(abs(diagonal)-1.72));
      if(p.x> -214.&&p.x< -198.&&p.y<10.&&p.y> -8.1)path=min(abs(bend),path);
@@ -100,11 +100,12 @@ export const reinaFinish = `
      }
    }
    if(distance(vColor.rgb,vec3(.41788,.38133,.30947))<.008||distance(vColor.rgb,vec3(0.445201,0.391572,0.313989))<.006){
-     vec2 local=p.y>5.?vec2(dot(p,vec2(.8219,-.5696)),diagonal):p;
+     vec2 local=p.x> -246.&&p.y>5.?vec2(dot(p,vec2(.8219,-.5696)),diagonal):p;
      vec2 g=local*2.52;
      vec2 cut=abs(fract(g)-.5);
      float seam=(1.-smoothstep(.017,.068,min(cut.x,cut.y)))*(1.-smoothstep(.036,.58,length(fwidth(g))));
-     diffuseColor.rgb*=.79+.18*hash2(floor(g+.5))+.31*stains-.28*seam;
+     float apron=smoothstep(-310.,-300.,p.x)*(1.-smoothstep(-165.,-154.,p.x))*smoothstep(-52.,-38.,p.y)*(1.-smoothstep(116.,129.,p.y));
+     diffuseColor.rgb*=1.+apron*(-.21+.18*hash2(floor(g+.5))+.31*stains-.28*seam);
    }
    if(distance(vColor.rgb,vec3(0.080220,0.046665,0.061246))<.004){
      vec2 g=(p-vec2(-240.,10.4))*2.;
@@ -113,7 +114,7 @@ export const reinaFinish = `
      diffuseColor.rgb*=.51+.41*stains+.19*hash2(floor(g+.5))+.24*grain-.19*joint;
    }
    if(distance(vColor.rgb,vec3(0.181164,0.141263,0.046665))<.005)diffuseColor.rgb=mix(vec3(.065,.057,.032),vec3(.178,.152,.079),smoothstep(.33,.6,stains))*(.74+.44*grain);
-   if(distance(vColor.rgb,vec3(0.234551,0.138432,0.076185))<.005){
+   if(p.x> -258.&&distance(vColor.rgb,vec3(0.234551,0.138432,0.076185))<.005){
      float path=abs(diagonal-14.4-.92*gcNoise(p*.14));
      float dust=smoothstep(.17,.79,stains)+.21*(1.-smoothstep(.73,2.2,path));
      diffuseColor.rgb=mix(vec3(.062,.047,.035),vec3(.315,.245,.178),dust)*(.74+.52*grain);

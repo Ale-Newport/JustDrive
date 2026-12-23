@@ -1,5 +1,7 @@
 import { plazaRoute } from "../core/barranco-lanes.ts";
-import { plazaCars } from "../core/barranco.ts";
+import { plazaCars, plazaWalks } from "../core/barranco.ts";
+import { crossingLevel } from "../apps/web/street-gait.ts";
+import { gardenWalk, reinaWalk } from "../core/reina.ts";
 import { cars } from "../core/vehicle.ts";
 import { meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarBoundary, pilarMarks } from "../core/pilar.ts";
@@ -185,6 +187,32 @@ export function checkPilar(world, net, west = true) {
             for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "plaza");
           }
     }
+  if (west) {
+    // Match the projected contact of each sole to the triangles submitted
+    // to the renderer. The reference profile is independent of the mesh.
+    for (const portal of [gardenWalk, reinaWalk, ...plazaWalks]) {
+      for (let j = -140; j <= 140; j++) {
+        const q = ((portal.half + 0.82) * j) / 140;
+        for (const side of [-0.098, 0, 0.098]) {
+          const p = at(portal.u + side, q, portal.axis);
+          test(p, crossingLevel(p, portal), "soles", 0.02);
+        }
+      }
+    }
+    for (const [x, z, u, v] of [
+      [-271.3, -15.4, -272.13, -20.71],
+      [-247.24, 2.77, -239.27, -2.36],
+    ])
+      for (let j = 0; j <= 60; j++) {
+        const t = j / 60;
+        test(
+          pilarPoint(x + t * (u - x), z + t * (v - z)),
+          0.137,
+          "apron",
+          0.042,
+        );
+      }
+  }
   for (const turn of pilarTurns) {
     const route = pilarRoute(turn);
     for (let s = 0.17; s < route.length; s += 0.24) {
