@@ -11,15 +11,17 @@ import { venueId } from "../apps/web/venues.ts";
 
 if (net.meta.stamp !== atlas.stamp)
   throw Error("Revisar el ajuste de la malla de luz con la nueva cartografía");
-const { extent, pitch } = atlas;
+const { width, depth, pitch } = atlas;
 const pad = 48,
-  n = extent / pitch,
-  side = n + 2 * pad;
+  n = width / pitch,
+  rows = depth / pitch,
+  side = n + 2 * pad,
+  count = side * (rows + 2 * pad);
 const x0 = atlas.x + (0.5 - pad) * pitch,
   z0 = atlas.z + (0.5 - pad) * pitch;
-const ground = new Float32Array(side * side),
-  top = new Float32Array(side * side);
-for (let z = 0; z < side; z++)
+const ground = new Float32Array(count),
+  top = new Float32Array(count);
+for (let z = 0; z < rows + pad * 2; z++)
   for (let x = 0; x < side; x++) {
     const k = z * side + x;
     top[k] = ground[k] = net.residentHeight(x0 + x * pitch, z0 + z * pitch);
@@ -35,12 +37,12 @@ function raster(row, override) {
     row[1] < 10 * (x0 - 260) ||
     row[1] > 10 * (x0 + side * pitch + 260) ||
     row[2] < 10 * (z0 - 260) ||
-    row[2] > 10 * (z0 + side * pitch + 260)
+    row[2] > 10 * (z0 + (rows + pad * 2) * pitch + 260)
   )
     return;
   const points = [];
   let floor = 0,
-    lo = side,
+    lo = rows + pad * 2,
     hi = 0;
   for (let i = 1; i < row.length; i += 2) {
     const x = row[i] / 10,
@@ -53,7 +55,11 @@ function raster(row, override) {
   }
   const roof = override ?? floor + buildingHeight(row, net);
   let used = false;
-  for (let j = Math.max(0, Math.ceil(lo)); j < Math.min(side, hi); j++) {
+  for (
+    let j = Math.max(0, Math.ceil(lo));
+    j < Math.min(rows + pad * 2, hi);
+    j++
+  ) {
     const cuts = [];
     for (let i = 0, k = points.length - 1; i < points.length; k = i++) {
       const [x, z] = points[k],
@@ -74,8 +80,16 @@ function raster(row, override) {
   }
   if (used) buildings++;
 }
-for (let x = 44; x <= 46; x++)
-  for (let z = 10; z <= 12; z++) {
+for (
+  let x = Math.floor((x0 - 260) / 1000);
+  x <= Math.floor((atlas.x + width + pad * pitch + 260) / 1000);
+  x++
+)
+  for (
+    let z = Math.floor((z0 - 260) / 1000);
+    z <= Math.floor((atlas.z + depth + pad * pitch + 260) / 1000);
+    z++
+  ) {
     const rows = JSON.parse(
       gunzipSync(readFileSync("public/world/tiles/" + x + "_" + z + ".bin")),
     );
@@ -94,8 +108,8 @@ const rays = Array.from({ length: 32 }, (_, i) => {
   }
   return ray;
 });
-const occlusion = new Float32Array(side * side);
-for (let j = pad - 2; j < pad + n + 2; j++)
+const occlusion = new Float32Array(count);
+for (let j = pad - 2; j < pad + rows + 2; j++)
   for (let i = pad - 2; i < pad + n + 2; i++) {
     const k = j * side + i,
       eye = ground[k] + 0.55;
@@ -108,12 +122,12 @@ for (let j = pad - 2; j < pad + n + 2; j++)
     }
     occlusion[k] = Math.min(0.73, sum / rays.length);
   }
-const data = new Uint8Array(n * n * 2),
+const data = new Uint8Array(n * rows * 2),
   sectors = new Map();
 let low = Infinity,
   high = -Infinity,
   total = 0;
-for (let j = 0; j < n; j++)
+for (let j = 0; j < rows; j++)
   for (let i = 0; i < n; i++) {
     const k = (j + pad) * side + i + pad,
       out = (j * n + i) * 2;
@@ -148,7 +162,14 @@ console.log({
   buildings,
   low,
   high,
-  mean: total / n / n,
+  mean: total / n / rows,
+  columns: n,
+  rows,
   bytes: packed.length,
 });
-writeFileSync("apps/web/street-sky.bin", packed);
+const file = "apps/web/street-sky.bin";
+if (process.argv.includes("--check")) {
+  // Compare decoded channels across Node versions and gzip encoders.
+  if (!gunzipSync(readFileSync(file)).equals(data))
+    throw Error("La malla de luz está desactualizada");
+} else writeFileSync(file, packed);

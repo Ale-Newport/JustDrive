@@ -20,7 +20,14 @@ import {
   upperHeight,
   upperJoin,
 } from "../../core/alferez-sur.ts";
-import { buildPalms, palmSurvey } from "./palms.ts";
+import {
+  buildPalms,
+  palmSurvey,
+  pilarPalm,
+  parkPalms,
+  palmShadow,
+} from "./palms.ts";
+import { pilarPoint } from "../../core/pilar.ts";
 import transects from "../../core/canopy.json";
 import south from "../../core/hoya-sur.json";
 import { farinosPavement } from "../../core/farinos.ts";
@@ -192,6 +199,52 @@ export function intrudes(net: Network, x: number, z: number) {
   );
 }
 
+// Approximate crown centres read from the park cutout. Keep them apart
+// from PBF node IDs and the survey of measured radii in crownEdge.
+const parkEdges = new Map<number, number>();
+type PointFeature = [string, number, number, number];
+const parkClumps = new Map<number, PointFeature[]>();
+for (const [i, [u, v, r]] of [
+  [-0.52, -18.95, 2.4],
+  [7.95, -21.65, 2.69],
+  [14.58, -16.48, 2.89],
+  [26.3, -9.41, 2.64],
+  [31.03, -12.1, 1.71],
+  [37.98, -10.51, 2.42],
+  [48.72, -22.79, 1.72],
+  [56.21, -25.03, 1.55],
+  [58.95, -12.77, 1.37],
+  [63.11, -19.35, 1.62],
+  [70.17, -16.85, 1.44],
+  [36.33, -39.62, 1.85],
+  [28.85, -36.49, 1.44],
+  [9.09, -40.15, 1.91],
+  [48.17, -31.58, 1.12],
+  [-7.36, -26.44, 1.48],
+  [-11.46, -30.7, 1.61],
+  [13.93, -33.95, 1.54],
+  [58.1, 8.32, 1.98],
+  [62.33, 13.3, 1.21],
+  [69.57, 15.46, 2.14],
+  [74.73, 3.8, 1.48],
+  [76.15, 8.88, 1.43],
+  [46.74, -3.11, 1.4],
+  [54.37, -7.2, 1.64],
+  [80.2, 10.32, 1.3],
+].entries()) {
+  const { x, z } = pilarPoint(u, v);
+  const key = Math.floor(x / 160) * 512 + Math.floor(z / 160);
+  const id = -8300 - i;
+  parkEdges.set(id, r * 1.29);
+  const points = parkClumps.get(key) ?? [];
+  points.push(["tree", id, x * 10, z * 10]);
+  parkClumps.set(key, points);
+}
+function withPark<T>(key: number, rows: T[] | undefined) {
+  const clumps = parkClumps.get(key);
+  return clumps ? [...(rows ?? []), ...clumps] : rows;
+}
+
 // One metre per texel, 48 m overlap. Neighbouring road meshes and
 // triangle edges outside their home tile query the same absolute positions.
 // This is the diffuse sky reduction only, independent of solar azimuth.
@@ -203,7 +256,8 @@ export function canopyShade(net: Network, cx: number, cz: number) {
   let pixels: Uint8Array | undefined;
   for (let x = cx - 1; x <= cx + 1; x++)
     for (let z = cz - 1; z <= cz + 1; z++) {
-      const features = layers[x * 512 + z];
+      const key = x * 512 + z;
+      const features = withPark(key, layers[key]);
       if (!features) continue;
       for (const [kind, id, ex, ez] of features) {
         if (kind !== "tree" && kind !== "palm") continue;
@@ -217,36 +271,43 @@ export function canopyShade(net: Network, cx: number, cz: number) {
           intrudes(net, ex / 10, ez / 10)
         )
           continue;
-        pixels ??= new Uint8Array(256 * 256);
-        const edge = crownEdge.get(id);
+        const edge = crownEdge.get(id) ?? parkEdges.get(id);
         const shape =
           palmSurvey.get(id) ??
+          pilarPalm(id) ??
           (edge && kind === "tree" ? crownShape(edge) : undefined);
         const r =
           shape?.reach ?? (kind === "palm" ? 4.4 : 6.7) + rng(id)() * 1.8;
         const strength = shape?.shade ?? (kind === "palm" ? 0.128 : 0.298);
-        for (
-          let i = Math.max(0, Math.ceil(u - r));
-          i <= Math.min(255, u + r);
-          i++
-        )
-          for (
-            let j = Math.max(0, Math.ceil(v - r));
-            j <= Math.min(255, v + r);
-            j++
-          ) {
-            const q = ((i - u) ** 2 + (j - v) ** 2) / (r * r);
-            if (q >= 1) continue;
-            const k = j * 256 + i;
-            pixels[k] = Math.min(
-              123,
-              Math.round(
-                pixels[k] + (255 - pixels[k]) * strength * (1 - q) ** 3,
-              ),
-            );
-          }
+        cast(u, v, r, strength);
       }
     }
+  function cast(u: number, v: number, r: number, strength: number) {
+    pixels ??= new Uint8Array(256 * 256);
+    for (let i = Math.max(0, Math.ceil(u - r)); i <= Math.min(255, u + r); i++)
+      for (
+        let j = Math.max(0, Math.ceil(v - r));
+        j <= Math.min(255, v + r);
+        j++
+      ) {
+        const q = ((i - u) ** 2 + (j - v) ** 2) / (r * r);
+        if (q >= 1) continue;
+        const k = j * 256 + i;
+        pixels[k] = Math.min(
+          123,
+          Math.round(pixels[k] + (255 - pixels[k]) * strength * (1 - q) ** 3),
+        );
+      }
+  }
+  for (const [a, b, , radius] of parkPalms) {
+    const { x, z } = pilarPoint(a, b),
+      u = x - x0 - 0.5,
+      v = z - z0 - 0.5;
+    if (u >= -12 && v >= -12 && u <= 267 && v <= 267) {
+      const { reach, shade } = palmShadow(radius);
+      cast(u, v, reach, shade);
+    }
+  }
   if (!pixels) return;
   const map = new T.DataTexture(pixels, 256, 256, T.RedFormat);
   map.magFilter = map.minFilter = T.LinearFilter;
@@ -468,12 +529,21 @@ export function streets(
   trunks: Trunk[] = [],
   sway = new T.Uniform(new T.Vector3()),
 ) {
-  const features = net.palmas?.layers[key] ?? [];
+  const features = withPark(key, net.palmas?.layers[key]) ?? [];
   const palms: Parameters<typeof buildPalms>[2] = [];
   const northPalms: Parameters<typeof buildPalms>[2] = [];
   const beds = pirezBeds.get(key);
   if (!features.length && !beds) return;
   const H = (x: number, z: number) => net.height(x, z);
+  // Shrubs and hedges do not share the broadleaf crown envelope.
+  const groups: {
+    start: number;
+    end: number;
+    x: number;
+    y: number;
+    z: number;
+    radius: number;
+  }[] = [];
   const crowns: T.Matrix4[] = [],
     colors: T.Color[] = [];
   const m = new T.Object3D();
@@ -610,24 +680,12 @@ export function streets(
       continue;
     // Radial silhouettes at the edge of the park. Keep the PBF position
     // and do not count these estimates as measured crown radii.
-    if (
-      kind === "tree" &&
-      ((id >= 11188997305 && id <= 11188997308) ||
-        id === 11188997293 ||
-        id === 11188997294 ||
-        id === 11188997284)
-    ) {
+    const estimate = kind === "tree" ? pilarPalm(id) : undefined;
+    if (estimate) {
       const x = coords[0] / 10,
         z = coords[1] / 10;
-      const radius = id === 11188997284 ? 2.16 : 2.64 + 0.16 * (id % 6);
-      northPalms.push({
-        node: id,
-        x,
-        y: H(x, z) - 0.1,
-        z,
-        estimate: { height: 4.85 + 0.36 * (id % 6), radius },
-      });
-      trunks.push({ x, z, radius: 0.14 + radius * 0.029 });
+      northPalms.push({ node: id, x, y: H(x, z) - 0.1, z, estimate });
+      trunks.push({ x, z, radius: 0.14 + estimate.radius * 0.029 });
       continue;
     }
     const planted = kind === "tree" ? palmSurvey.get(id) : undefined;
@@ -903,7 +961,7 @@ export function streets(
         quality > 0
       )
         treeWell(b, net, x, z, park);
-      const extent = crownEdge.get(id);
+      const extent = crownEdge.get(id) ?? parkEdges.get(id);
       const envelope = extent ? crownShape(extent) : undefined;
       const fallbackRadius = felo
         ? median
@@ -925,6 +983,7 @@ export function streets(
           (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
           rand() * 1.5;
       const localTree = !!(
+        parkEdges.has(id) ||
         (x > 46208 && x < 46432 && z > 11710 && z < 12240) ||
         circle ||
         onRing ||
@@ -954,6 +1013,7 @@ export function streets(
         felo ||
         fondos ||
         (hoya && station > -113 && station < 208) ||
+        parkEdges.has(id) ||
         patios.lugo.trees.some((row) => row[0] === id)
       )
         trunks.push({ x, z, radius: w });
@@ -995,6 +1055,15 @@ export function streets(
         // Stronger self-occlusion and cooler shadows in dense crowns.
         tint.lerp(new T.Color(0x697f63), 0.28 + 0.28 * envelope.mature);
       }
+      if (quality > 0)
+        groups.push({
+          start: crowns.length,
+          end: crowns.length + count,
+          x,
+          y: y + h - 0.07 * radius,
+          z,
+          radius,
+        });
       for (let j = 0; j < count; j++) {
         const a = j * 2.399 + (id % 7),
           spread = radius * (j < 3 ? 0.2 : 0.41 + rand() * 0.39);
@@ -1453,6 +1522,19 @@ export function streets(
       for (let j = 0; j < p.count; j++)
         p.setZ(j, 0.115 - 0.47 * (p.getX(j) ** 2 + p.getY(j) ** 2));
       geometry.computeVertexNormals();
+      const sites = new Float32Array(4 * crowns.length);
+      for (const { start, end, x, y, z, radius } of groups)
+        for (let j = start; j < end; j++) {
+          const t = crowns[j].elements;
+          sites[4 * j] = (t[12] - x) / radius;
+          sites[4 * j + 1] = (t[13] - y) / radius;
+          sites[4 * j + 2] = (t[14] - z) / radius;
+          sites[4 * j + 3] = 1 / radius;
+        }
+      geometry.setAttribute(
+        "gcCrown",
+        new T.InstancedBufferAttribute(sites, 4),
+      );
     }
     const canopy = new T.InstancedMesh(
       geometry,
@@ -1500,7 +1582,47 @@ export function streets(
       canopy.addEventListener("dispose", () => depth.dispose());
       canopy.material.onBeforeCompile = (shader, renderer) => {
         bend(shader, renderer);
+        // Use the surface of a single crown for the large-scale lighting.
+        // Each group of leaves still has its own tilt and wind displacement.
+        shader.vertexShader =
+          "attribute vec4 gcCrown; varying vec4 gcTwig;\n" +
+          shader.vertexShader.replace(
+            "#include <project_vertex>",
+            `
+          vec3 fromCentre=gcCrown.xyz + (basis*transformed)*gcCrown.w;
+          gcTwig=vec4(fromCentre, gcCrown.w);
+          #include <project_vertex>
+          `,
+          );
+        shader.fragmentShader =
+          "varying vec4 gcTwig;\n" + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader
+          .replace(
+            "#include <normal_fragment_begin>",
+            `
+            #include <normal_fragment_begin>
+            if(gcTwig.w>0.){
+              // A flattened ellipsoid is a closer envelope than a sphere.
+              // Near the core, retain local orientation. Never renormalize
+              // a zero length vector at the centre or on a grazing face.
+              vec3 radial=gcTwig.xyz*vec3(1.,1.34,1.);
+              float offsetGC=length(radial);
+              float wrapGC=.78*smoothstep(.04,.77,offsetGC);
+              vec3 outGC=mat3(viewMatrix)*radial/max(offsetGC,.001);
+              vec3 perturbed=mix(normal,outGC,wrapGC);
+              normal=length(perturbed)>.012?normalize(perturbed):normal;
+              float upperGC=smoothstep(-.8,1.07,radial.y);
+              float shellGC=smoothstep(.12,1.38,offsetGC);
+              // Cooler, more diffuse bounce among the interior branches.
+              float occludedGC=(1.-upperGC)*(.88-.38*shellGC);
+              vec3 albedoGC=diffuseColor.rgb;
+              float neutralGC=dot(albedoGC,vec3(.22,.71,.07));
+              albedoGC=mix(albedoGC,vec3(neutralGC),.19+.23*occludedGC);
+              diffuseColor.rgb=albedoGC*mix(vec3(.64,.83,1.02),vec3(1.11,1.06,.92),upperGC);
+              diffuseColor.rgb*=.92+.11*shellGC-.30*occludedGC;
+            }
+            `,
+          )
           .replace(
             "#include <alphatest_fragment>",
             `

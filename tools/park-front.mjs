@@ -1020,6 +1020,16 @@ try {
           const { checkDoble } = await import("/tools/check-doble.mjs");
           coverage = checkDoble(view.world, net, giro);
         }
+        if (name.endsWith("Mirador") || name.endsWith("Panorama")) {
+          const { checkStreetLight } =
+            await import("/tools/check-street-light.mjs");
+          coverage = checkStreetLight(view.world, low);
+        }
+        if (name === "diegoPilarParkPlan") {
+          const { checkPark } = await import("/tools/check-pilar.mjs");
+          coverage = checkPark(view.world, net);
+        }
+
         if (name === "diegoPilarPlan") {
           const { checkPilar } = await import("/tools/check-pilar.mjs");
           coverage = checkPilar(view.world, net);
@@ -1919,6 +1929,23 @@ try {
         ["diegoRetailLow", 85, 2, [96, 3.8, 3.6], [83, -14, 2], 23],
         ["diegoParque", 51, 2, [59, -0.84, 2], [70, -11.8, 1.37], 23],
         ["diegoSteps", 62, 2, [90, 3.16, 1.81], [98, 1.7, 0.73], 23],
+        [
+          "diegoPilarShade",
+          -76363,
+          2,
+          [25.1, 9.1, 2.14],
+          [50, 15.14, 2.36],
+          23,
+        ],
+        ["diegoPilarRow", -76363, 2, [32, -4.2, 5.6], [64, 21.42, 1.49], 23],
+        ["diegoPilarBank", 56609, 2, [28, -36, 3.3], [6, -22, 0.61], 23],
+
+        ["diegoPilarPark", 56609, 2, [-3, -4.26, 3.8], [13, -24.12, 1], 23],
+        ["diegoPilarTrail", 56609, 2, [19, -14.5, 2.04], [48, -25.1, 0.95], 23],
+        ["diegoPilarParkPlan", 56609, 2, [25, -19, 54], [25, -19.01, 0], 23],
+
+        ["diegoPilarMirador", 56609, 2, [10, 18, 29], [-301, -94, 8], 23],
+        ["diegoPilarPanorama", 56609, 2, [-15, -4, 36], [23, 312, 9], 23],
         ["diegoPilarStop", 56668, 1, null, null, 23],
         ["diegoPilarTurn", 56668, 2, [7, 47, 3], [0.33, 41, 0.2], 23],
         ["diegoPilarWalk", 56609, 2, [10, -2.5, 2.1], [-1, -19, 1.9], 23],
@@ -2205,6 +2232,8 @@ try {
           ["paseoArmDrive0", 66, 2, [53, -8, 1.56], [28, -7, 1], 8],
           ["paseoArmDrive1", 66, 2, [53, -12.1, 1.63], [33, -15.3, 1.26], 8],
           ["paseoArmDrive2", 66, 2, [55, -8, 1.56], [29, -8, 1.04], 8],
+          ["paseoFrontMirador", 160, 2, [18, 26, 34], [231, -261, 7], 8],
+          ["paseoFrontPanorama", 160, 2, [-11, -20, 31], [-238, 173, 10], 8],
           ["paseoFrontPalms", 160, 2, [18, 26, 2.1], [-1.8, 1, 6], 8],
           ["paseoFrontIsland", 160, 2, [0, 0, 66], [0, -0.01, 0], 8],
           ["paseoFrontStems", 160, 2, [15.51, 2, 2.92], [9, -1, 7.44], 8],

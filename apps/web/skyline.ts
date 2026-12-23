@@ -1,3 +1,4 @@
+import { distantWalls } from "./distant-walls.ts";
 import { expandUpperBlock } from "./hoya-alta.ts";
 import { wells } from "./segura.ts";
 import { mallIndex } from "./mall.ts";
@@ -64,8 +65,7 @@ export function skylineGeometry(
       return;
     const faces = T.ShapeUtils.triangulateShape(ring, holes);
     if (!faces.length) return;
-    const offset = vertices.length / 3,
-      seed = (row[1] + row[2]) % 8;
+    const seed = (Math.imul(row[1], 31) + Math.imul(row[2], 71)) & 4095;
     let low = Infinity,
       high = -Infinity;
     for (const v of ring) {
@@ -74,18 +74,61 @@ export function skylineGeometry(
       high = Math.max(high, elevation);
     }
     const top = (roof ?? high + h) - 0.13;
+    const drop = top - low + 12;
+    const roofCorners: number[] = [];
     for (const contour of [ring, ...holes]) {
-      const first = vertices.length / 3;
       for (const [j, v] of contour.entries()) {
-        vertices.push(v.x, top, v.y, v.x, low - 12, v.y);
-        attributes.push(seed, 0, seed, top - low + 12);
-        const a = first + 2 * j,
-          c = first + 2 * ((j + 1) % contour.length);
-        indices.push(a, a + 1, c, c, a + 1, c + 1);
+        const next = contour[(j + 1) % contour.length];
+        const span = v.distanceTo(next),
+          first = vertices.length / 3;
+        // Split the two uprights at each corner. Both triangles of a
+        // facade have the same span, including the last edge of a patio.
+        vertices.push(
+          v.x,
+          top,
+          v.y,
+          v.x,
+          low - 12,
+          v.y,
+          next.x,
+          top,
+          next.y,
+          next.x,
+          low - 12,
+          next.y,
+        );
+        attributes.push(
+          seed,
+          0,
+          0,
+          span,
+          seed,
+          drop,
+          0,
+          span,
+          seed,
+          0,
+          span,
+          span,
+          seed,
+          drop,
+          span,
+          span,
+        );
+        roofCorners.push(first);
+        if (span > 0.001)
+          indices.push(
+            first,
+            first + 1,
+            first + 2,
+            first + 2,
+            first + 1,
+            first + 3,
+          );
       }
     }
     for (const [a, b, c] of faces)
-      indices.push(offset + 2 * a, offset + 2 * b, offset + 2 * c);
+      indices.push(roofCorners[a], roofCorners[b], roofCorners[c]);
     buildings++;
   };
   for (const row of rows) append(row);
@@ -102,7 +145,7 @@ export function skylineGeometry(
   }
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-  geo.setAttribute("building", new T.Float32BufferAttribute(attributes, 2));
+  geo.setAttribute("building", new T.Float32BufferAttribute(attributes, 4));
   geo.setIndex(indices);
   geo.userData.buildings = buildings;
   return geo;
@@ -136,13 +179,13 @@ export class Skyline {
         start: { value: quality === 2 ? 220 : 109 },
       },
       vertexShader: `
-        attribute vec2 building;
-        varying vec2 info;
+        attribute vec4 building;
+        varying vec4 info;
         varying vec3 pos;
         varying float dist;
         void main(){
           info=building;
-          pos=position;
+          pos=position-vec3(45500.,0.,11000.);
           vec4 mv=modelViewMatrix*vec4(position,1.);
           dist=length(mv.xyz);
           gl_Position=projectionMatrix*mv;
@@ -153,30 +196,13 @@ export class Skyline {
         uniform vec3 sky,sun;
         varying vec3 pos;
         varying float dist;
-        varying vec2 info;
-        float random(vec2 v){vec3 a=fract(vec3(v.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+        varying vec4 info;
+        ${distantWalls}
         void main(){
           vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
           float alpha=smoothstep(.72*start,start,dist)*(1.-smoothstep(.92*distanceLimit,distanceLimit,dist));
           float coverage=gcCoverage(alpha);
-          vec3 base=mix(vec3(.69,.61,.49),vec3(.77,.74,.71),step(.5,mod(info.x,2.)));
-          if(info.x>6.5)base=vec3(.65,.37,.21);
-          float lit=.44+.45*max(0.,dot(n,normalize(sun)));
-          if(n.y>.9)base=vec3(.54,.44,.38);
-          vec3 rgb=base*lit*day;
-          if(abs(n.y)<.2){
-            vec2 uv=vec2(dot(pos.xz,vec2(-n.z,n.x)),info.y)/3.12;
-            vec2 pane=abs(fract(uv)-.5);
-            // Integrate undersampled windows towards their floor-average
-            // area. This also suppresses flashing lights on grazing walls.
-            vec2 footprint=fwidth(uv);
-            float unresolved=smoothstep(.22,.85,max(footprint.x,footprint.y));
-            float window=mix(1.-smoothstep(.205,.325,max(pane.x,pane.y)),.281,unresolved)*(1.-smoothstep(430.,1050.,dist));
-            float band=mix(1.-smoothstep(.0,.09,abs(pane.y-.42)),.18,smoothstep(.07,.38,footprint.y));
-            rgb*=1.-.117*band*(1.-smoothstep(355.,750.,dist));
-            float lamp=mix(step(.73,random(floor(uv))),.27,unresolved)*(1.-smoothstep(.026,.38,day));
-            rgb=mix(rgb,vec3(.04,.08,.105)*day+vec3(1.,.72,.35)*lamp,window*.8);
-          }
+          vec3 rgb=blockColour(info,n,dist,sky,normalize(sun),day);
           gl_FragColor=vec4(mix(rgb,sky,.1+.7*pow(dist/distanceLimit,1.3)),coverage);
           #include <colorspace_fragment>
         }`,

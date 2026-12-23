@@ -1,5 +1,7 @@
 import type * as T from "three";
-import { buildPalms } from "./palms.ts";
+import { treeWell } from "./hoya.ts";
+import { frameScene, parkDetail, bankOutline, bankZ } from "./pilar-park.ts";
+import { buildPalms, parkPalms } from "./palms.ts";
 import type { Network } from "../../core/network.ts";
 import type { Trunk } from "../../core/contact.ts";
 import {
@@ -15,11 +17,18 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish = `
- if(abs(gcPosition.x-46365.48)<46.&&abs(gcPosition.z-10150.)<46.){
+ if(abs(gcPosition.x-46390.)<64.&&abs(gcPosition.z-10120.)<42.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
+  vec2 bed=gcPosition.xz-vec2(46365.48,10128.6);
+  float patches=.36*gcNoise(bed*.21)+.41*gcNoise(bed*.71)+.23*gcNoise(bed*4.);
+  vec3 soil=mix(vec3(.114,.095,.074),vec3(.278,.227,.152),smoothstep(.17,.65,patches));
+  vec3 tufts=mix(vec3(.09,.124,.048),vec3(.192,.184,.073),gcNoise(bed*.46));
+  diffuseColor.rgb=mix(soil,tufts,smoothstep(.55,.74,patches))*(.76+.48*grain+.31*(gcNoise(bed*7.)-.5));
+ }
+ if(abs(gcPosition.x-46388.48)<62.&&abs(gcPosition.z-10144.)<47.){
   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
   bool roadSurface=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
   bool mark=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
-  if(roadSurface||mark){
+  if((roadSurface||mark)&&p.x<30.){
     float lane=p.y>8.&&p.x<4.?p.x+3.26+.269*(p.y-20.)+.0024*pow(max(p.y-44.,0.),2.):p.x<0.?p.y+9.87-.0125*pow(max(p.x+26.,0.),2.):.819*(p.y-.716*p.x+6.5);
     float jitter=.34*gcNoise(p*.59)+.47*gcNoise(p*.16)+.19*grain;
     float sweep=mix(abs(length(p)-6.19),abs(abs(lane)-1.81),smoothstep(7.5,12.,length(p)));
@@ -51,17 +60,38 @@ function pave(points: Pair[]) {
   return penichetDeck(points, start, (end - start) * 2 + 1);
 }
 const plaza = pave([
-  [-13.3, -13.19],
-  [-6.93, -19.14],
-  [0.86, -23.82],
-  [12.68, -17.29],
-  [14.5, -13.6],
-  [30.15, -3],
-  [26, 1.3],
+  [-4.25, -14.86],
+  [-3.04, -20.56],
+  [7.54, -25.87],
+  [8.65, -26.04],
+  [24.52, -15.08],
+  [20.33, -13.31],
+  [29.87, -6.22],
+  [35.54, -2.04],
+  [37.05, -2.53],
+  [40.8, 1.3],
+  [46, 4.35],
+  [51.4, 8.48],
+  [60.13, 15.43],
+  [64.37, 16.93],
+  [67.42, 20.47],
+  [72.61, 24.7],
+  [78.9, 28.72],
+  [75, 36.16],
+  [41.39, 12.28],
+  [27.21, 1.15],
   [10.61, -8.22],
   [5.01, -11.22],
   [-4.67, -14.5],
 ]);
+const promenade = pave([
+  [24, -1.7],
+  [77.4, 35.81],
+  [73.25, 42.28],
+  [30.25, 11.06],
+  [24.57, 6.85],
+]);
+const earth = penichetDeck(bankOutline, -37, 239);
 const patch = pave([
   [-43.51, 2.38],
   [-21.45, 1.75],
@@ -132,6 +162,58 @@ export function pilarScene(
   surface(deck, road);
   surface(lots, 0x59595a, -0.012);
   surface(plaza, 0xbf9079, 0.116);
+  surface(promenade, 0xada698, 0.129);
+  parkDetail(b, own, pos);
+  frameScene(
+    props,
+    own,
+    pos,
+    ([x, , z]) => posts.push({ x, z, radius: 0.16 }),
+    quality,
+  );
+  if (quality > 0)
+    for (const [x, z] of [
+      [-0.52, -18.95],
+      [7.95, -21.65],
+      [14.58, -16.48],
+      [26.3, -9.41],
+      [11.76, -7.31],
+      [15.91, -4.76],
+      [19.62, -1.6],
+      [25.42, 2.1],
+      [44.62, 17],
+      [50.62, 21.3],
+      [57.72, 25.8],
+      [65.22, 31.5],
+      [70.22, 35.6],
+    ]) {
+      if (own(x, z))
+        treeWell(
+          b,
+          net,
+          46365.48 + x,
+          10128.6 + z,
+          false,
+          0.812,
+          0.584,
+          0.64,
+          () => 0.017,
+        );
+    }
+  for (const row of earth) {
+    const { a, b: end, l, L, r, R } = row;
+    if (!own((a + end) * 0.5, (l + L + r + R) * 0.25)) continue;
+    const count = Math.ceil(Math.max(r - l, R - L) / 1.6);
+    let x = pos(a, l, -0.035),
+      y = pos(end, L, -0.035);
+    for (let i = 1; i <= count; i++) {
+      const X = pos(a, l + ((r - l) * i) / count, -0.035),
+        Y = pos(end, L + ((R - L) * i) / count, -0.035);
+      b.quad(x, y, Y, X, 0x7e725b);
+      x = X;
+      y = Y;
+    }
+  }
   surface(patch, 0x877761, 0.006);
   paintStrokes(b, pos, own, pilarMarks);
   paintStrokes(b, pos, own, bays);
@@ -225,17 +307,7 @@ export function pilarScene(
     posts.push({ x, z, radius: 0.1, fixture: "lamp" });
   }
   const palms: Parameters<typeof buildPalms>[2] = [];
-  for (const [i, [u, v, h, radius]] of [
-    [11.76, -7.31, 5.69, 3.8],
-    [15.91, -4.76, 6.11, 3.3],
-    [7.54, 12.21, 4.36, 2.4],
-    [1.34, 48.95, 4.52, 2.6],
-    [5.06, -26.44, 6.36, 3.79],
-    [-22.4, -24.83, 6.44, 3.34],
-    [-3.4, -34.2, 5.67, 3.08],
-    [19.43, -30.31, 6.13, 3.91],
-    [-32, -32, 6.14, 3.28],
-  ].entries()) {
+  for (const [i, [u, v, h, radius]] of parkPalms.entries()) {
     if (!own(u, v)) continue;
     const [x, y, z] = pos(u, v);
     palms.push({
@@ -248,73 +320,26 @@ export function pilarScene(
     posts.push({ x, z, radius: 0.14 + radius * 0.029 });
   }
   buildPalms(group, props, palms, quality, sway);
-  // The north side follows the angled apron visible in the orthophoto.
-  // Heights and planting on the bank are illustrative.
-  const corners: Pair[] = [
-    [-4.8, -15.21],
-    [1.89, -21.49],
-    [8.95, -23.9],
-    [16.02, -17.88],
-    [22.6, -14.13],
-  ];
-  for (let i = 1; i < corners.length; i++) {
-    const [x, z] = corners[i - 1],
-      [u, v] = corners[i],
-      l = Math.hypot(u - x, v - z);
-    const c = (u - x) / l,
-      s = (v - z) / l;
-    const n = Math.ceil(l / 0.65);
-    for (let j = 0; j < n; j++) {
-      const A = (j * l) / n,
-        B = ((j + 1) * l) / n;
-      if (!own(x + c * A, z + s * A)) continue;
-      const g = (a: number, d: number, h: number) =>
-        pos(x + a * c + d * s, z + a * s - d * c, h);
-      for (let k = 0; k < 4; k++) {
-        const d = k * 0.62,
-          h = 0.14 + 0.174 * k;
-        b.quad(
-          g(A, d, h - 0.31),
-          g(B, d, h - 0.31),
-          g(B, d, h),
-          g(A, d, h),
-          0x897666,
-        );
-        b.quad(
-          g(A, d, h),
-          g(B, d, h),
-          g(B, d + 0.075, h),
-          g(A, d + 0.075, h),
-          0xdec7ae,
-        );
-        b.quad(
-          g(A, d + 0.075, h),
-          g(B, d + 0.075, h),
-          g(B, d + 0.62, h),
-          g(A, d + 0.62, h),
-          j % 3 ? 0xab9d8e : 0x9d8b7c,
-        );
-      }
-      b.quad(
-        g(A, 2.48, 0.662),
-        g(B, 2.48, 0.662),
-        g(B, 2.48, -0.41),
-        g(A, 2.48, -0.41),
-        0x726658,
-      );
-    }
-  }
   // Small clumps leave clear sight lines over the descending park.
   let seed = 2179;
   const rand = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  for (let j = 0; j < 147; j++) {
-    const u = rand() * 82 - 43,
-      v = -16.1 - rand() * 25;
+  for (let j = 0; j < 398; j++) {
+    const u = rand() * 113 - 33,
+      v =
+        -6.1 -
+        rand() * 38 +
+        (u > 44 ? rand() * Math.min(28, 0.72 * u - 28) : 0);
     const h = 0.29 + rand() * 0.84;
-    if (!own(u, v) || (u > -8 && u < 29 && v > -27) || (u < -17 && v > -19.5))
+    if (
+      !own(u, v) ||
+      (u > 16 && Math.abs(v - bankZ(u)) < 2.1) ||
+      (u > -8 && u < 25 && v > -32.5) ||
+      (u <= -8 && v > -20.2) ||
+      (u >= 25 && v > 0.72 * u - 30.8)
+    )
       continue;
     const [x, y, z] = pos(u, v);
     const count = quality > 0 ? 18 : 8;

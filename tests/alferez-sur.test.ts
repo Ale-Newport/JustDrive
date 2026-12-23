@@ -355,12 +355,20 @@ test("Hoya alta · las nueve partes conservan su área y su coronación en calle
   assert.equal(far.userData.buildings - empty.userData.buildings, parts.length);
   let idx = 0;
   for (const { outline, top } of parts)
-    for (const v of outline) {
+    for (const [j, v] of outline.entries()) {
       const positions = far.getAttribute("position");
       eq(positions.getX(idx), v.x, 0.003);
       eq(positions.getY(idx), top - 0.13, 0.00003);
       eq(positions.getZ(idx), v.y, 0.001);
-      idx += 2;
+      const next = outline[(j + 1) % outline.length];
+      eq(positions.getX(idx + 2), next.x, 0.003);
+      eq(positions.getY(idx + 2), top - 0.13, 0.00003);
+      eq(positions.getZ(idx + 2), next.y, 0.001);
+      const wall = far.getAttribute("building");
+      eq(wall.getZ(idx), 0, 0.00001);
+      eq(wall.getZ(idx + 2), Math.hypot(next.x - v.x, next.y - v.y), 0.00001);
+      eq(wall.getW(idx), wall.getZ(idx + 2), 0.00001);
+      idx += 4;
     }
   far.dispose();
   empty.dispose();

@@ -6,25 +6,27 @@ import type { Network, Point } from "../../core/network.ts";
 // Red = estimated loss of diffuse skylight, green = height reference.
 export const atlas = {
   x: 44800,
-  z: 10880,
-  extent: 1440,
+  z: 9920,
+  width: 2112,
+  depth: 2400,
   pitch: 1.5,
   stamp: "2026-12-20T21:21:20Z",
 };
-const side = atlas.extent / atlas.pitch;
+const columns = atlas.width / atlas.pitch,
+  rows = atlas.depth / atlas.pitch;
 export function nearAtlas(p: Point, margin = 0) {
   return (
     p.x >= atlas.x - margin &&
-    p.x <= atlas.x + atlas.extent + margin &&
+    p.x <= atlas.x + atlas.width + margin &&
     p.z >= atlas.z - margin &&
-    p.z <= atlas.z + atlas.extent + margin
+    p.z <= atlas.z + atlas.depth + margin
   );
 }
 export function unpack(data: Uint8Array) {
   const bytes = gunzipSync(data);
-  if (bytes.length !== 2 * side * side)
+  if (bytes.length !== 2 * columns * rows)
     throw Error("Tamaño incorrecto de la malla de luz");
-  const map = new T.DataTexture(bytes, side, side, T.RGFormat);
+  const map = new T.DataTexture(bytes, columns, rows, T.RGFormat);
   map.minFilter = map.magFilter = T.LinearFilter;
   map.needsUpdate = true;
   return map;
@@ -58,10 +60,12 @@ export class Skylight {
   }
 }
 export const skyShade = `
-  vec2 skyUV=(gcPosition.xz-vec2(${atlas.x}.,${atlas.z}.))/${atlas.extent}.;
+  vec2 spanGC=vec2(${atlas.width}.,${atlas.depth}.);
+  vec2 localSkyGC=gcPosition.xz-vec2(${atlas.x}.,${atlas.z}.);
+  vec2 skyUV=localSkyGC/spanGC;
   vec2 skyData=texture2D(gcStreetSky,skyUV).rg;
-  float skyEdge=max(abs(skyUV.x-.5),abs(skyUV.y-.5));
-  float skyBlend=1.-smoothstep(.451,.5,skyEdge);
+  vec2 edgeSkyGC=min(localSkyGC,spanGC-localSkyGC);
+  float skyBlend=smoothstep(0.,70.56,min(edgeSkyGC.x,edgeSkyGC.y));
   float above=gcPosition.y-(64.+255.*skyData.g);
   // Only the street-level receiver has a baked value. Reduce it with
   // elevation, leaving roofs, the direct sun and headlights unchanged.

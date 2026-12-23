@@ -2,6 +2,55 @@ import { meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarBoundary, pilarMarks } from "../core/pilar.ts";
 import { pilarTurns, pilarRoute } from "../core/pilar-lanes.ts";
 import { at } from "../core/light-frame.ts";
+import {
+  bank,
+  bankZ,
+  bandPosition,
+  pathWidth,
+  frames,
+} from "../apps/web/pilar-park.ts";
+export function checkPark(world, net) {
+  const { check, samples, gaps, errors } = meshProbe(
+    world,
+    46358,
+    46450,
+    10082,
+    10168,
+    true,
+  );
+  function probe(x, z, h, tag) {
+    const p = pilarPoint(x, z);
+    check(p, net.height(p.x, p.z) + h, tag, 0.012, 0.22);
+  }
+  for (let i = 0; i < 221; i++) {
+    const x = 25.46 + i * 0.25;
+    for (const t of [-0.47, 0, 0.47])
+      probe(x, bankZ(x) + pathWidth * t, 0.096, "path");
+  }
+  for (const [x, z] of bank.path) probe(x, z, 0.096, "axis");
+  for (const [i, [q]] of bank.bands.entries()) {
+    const end = bank.bands[i + 1]?.[0] ?? 6.39;
+    for (let j = 0; j < 14; j++) {
+      const t = (j + 0.5) / 14;
+      const p = pilarPoint(...bandPosition(t, (q + end) * 0.5));
+      const a = pilarPoint(...bandPosition(t, q));
+      check(p, net.height(a.x, a.z) + 0.087, "steps", 0.012, 0.22);
+    }
+  }
+  for (const [x, z] of frames)
+    for (const t of [-5.8, 0, 5.8])
+      for (const q of [-1.21, 1.21])
+        probe(
+          x + t * Math.cos(0.624) - q * Math.sin(0.624),
+          z + t * Math.sin(0.624) + q * Math.cos(0.624),
+          0.116,
+          "frames",
+        );
+  if (gaps.length)
+    throw Error(JSON.stringify({ gaps: gaps.slice(0, 3), samples, errors }));
+  return { samples, errors, gaps };
+}
+
 export function checkPilar(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,

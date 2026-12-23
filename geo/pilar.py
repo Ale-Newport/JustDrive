@@ -167,12 +167,64 @@ def axis(s):
     return pieces
 
 
+def bank(sample):
+    """Transverse profiles in metres. Reject obscured or ambiguous edges."""
+    path = []
+    bearing = (1 - 0.375j) / abs(1 - 0.375j)
+    q = np.arange(-0.65, 2.35, 0.025)
+    d = np.arange(-0.18, 0.2, 0.06)
+    for x in range(25, 82):
+        p = x + 1j * (-16.95 - 0.375 * (x - 24))
+        grid = p + bearing * (d[:, None] + 1j * q)
+        v = np.median(sample(grid.real, grid.imag), axis=0)
+        # 20 cm derivative across a bright, continuous strip
+        slope = np.roll(v, -4) - np.roll(v, 4)
+        left = np.argmax(np.where((q > -0.25) & (q < 0.6), slope, -np.inf))
+        right = np.argmin(np.where((q > 1.05) & (q < 2.07), slope, np.inf))
+        w = q[right] - q[left]
+        if min(slope[left], -slope[right]) < 22 or not 1.06 < w < 1.75:
+            continue
+        if (
+            np.percentile(v[left + 4 : right - 4], 15)
+            < max(v[left - 4], v[right + 4]) + 13
+        ):
+            continue
+        c = p + 1j * bearing * (q[left] + q[right]) / 2
+        path.append([c.real, c.imag, w])
+    X, Z, W = np.array(path).T
+    m, b = np.polyfit(X, Z, 1)
+    residual = (Z - m * X - b) / np.hypot(1, m)
+    keep = abs(residual) < 0.22
+    m, b = np.polyfit(X[keep], Z[keep], 1)
+    scatter = np.std((Z[keep] - m * X[keep] - b) / np.hypot(1, m))
+    u = np.arange(2.42, 5.31, 0.08)
+    q = np.arange(-0.4, 6.1, 0.025)
+    grid = 8 - 25.8j + np.exp(0.61j) * (u[:, None] - 1j * q)
+    v = np.median(sample(grid.real, grid.imag), axis=0)
+    steps = []
+    for mid in np.arange(0.35, 5.5, 1.24):
+        i = np.argmin(np.where(abs(q - mid) < 0.39, v, np.inf))
+        contrast = min(v[i - 18], v[i + 18]) - v[i]
+        if contrast > 6:
+            steps.append([q[i], contrast])
+    return dict(
+        path=np.array(path)[keep].tolist(),
+        slope=m,
+        offset=b,
+        scatter=scatter,
+        width=np.median(W[keep]),
+        bands=steps,
+    )
+
+
 def extract():
     data = survey()
     imgs = [sampler(Survey("diego-palmas" + n + ".jpg", 0.1)) for n in ("", "21", "18")]
     flights = [centre(s) for s in imgs]
     assert [len(f["rays"]) for f in flights] == [8, 16, 16]
-    data.update(flights=flights, lines=axis(imgs[0]))
+    banks = [bank(s) for s in imgs]
+    assert all(len(b["path"]) >= 12 for b in banks) and len(banks[0]["bands"]) == 5
+    data.update(flights=flights, lines=axis(imgs[0]), banks=banks)
     assert list(map(len, data["lines"].values())) == [19, 8, 7]
     return rounded(data)
 

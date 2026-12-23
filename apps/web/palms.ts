@@ -31,6 +31,33 @@ export const palmSurvey = new Map(
   }),
 );
 
+// Estimated canopy dimensions in Hoya. Use the same dimensions for the
+// fronds, trunk collisions and the diffuse light received at street level.
+export const parkPalms = [
+  [11.76, -7.31, 5.69, 3.8],
+  [15.91, -4.76, 6.11, 3.3],
+  [7.54, 12.21, 4.36, 2.4],
+  [1.34, 48.95, 4.52, 2.6],
+];
+export function pilarPalm(id: number) {
+  if (
+    (id >= 11188997305 && id <= 11188997309) ||
+    id === 11188997311 ||
+    id === 11188997312 ||
+    id === 11188997325 ||
+    id === 11188997346 ||
+    (id >= 11188997287 && id <= 11188997293) ||
+    id === 11188997294 ||
+    id === 11188997284
+  ) {
+    const radius = id === 11188997284 ? 2.16 : 2.64 + 0.16 * (id % 6);
+    return { height: 4.85 + 0.36 * (id % 6), radius, ...palmShadow(radius) };
+  }
+}
+export function palmShadow(radius: number) {
+  return { reach: radius * 1.52, shade: 0.12 + 0.026 * radius };
+}
+
 function random(seed: number) {
   let state = seed >>> 0;
   return () => {
