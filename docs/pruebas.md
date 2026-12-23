@@ -1,25 +1,77 @@
 # Validación de JustDrive
 
+## Giros y arranque en Pablo Rada
+
+El 23 de diciembre de 2026 se reprodujeron el [levantamiento de las marcas](palmas.md#pablo-rada-y-el-aparcamiento-oeste) y las comprobaciones del [cruce de tres brazos](../tests/rada.test.ts). Se ensayaron los dos sentidos de incorporación desde Pablo Rada y los dos de entrada desde Virgen del Pilar.
+
+En 26.280 muestras de los cuatro giros con doce coches, la torsión máxima del apoyo pasó de 26,48 a 9,27 mm con la interpolación local. La magnitud se calcula como la diferencia entre las sumas de altura de las dos diagonales del coche dividida entre cuatro. El cambio máximo de pendiente por metro entre muestras a 25 cm pasó de 0,04089 a 0,01236. El máximo absoluto de la inclinación transversal se mantuvo en 0,06955. El control previo a esta modificación usaba la misma malla peatonal y las mismas curvas. El control que imprime el guion en cada ejecución usa el terreno de carretera sin los ajustes locales.
+
+En [192 recorridos a 120 Hz](../tools/pilar-drive.mjs) se usaron los doce coches, velocidades iniciales de 14 y 21 km/h, firme seco y 3 mm de agua. El conductor de prueba actualiza la dirección y los pedales a 30 Hz. Modera la velocidad antes de girar. En las 96 aproximaciones desde el norte frena hasta detenerse, espera al menos 1,5 s y arranca en pendiente. Es un ensayo en circuito despejado.
+
+| Giro | Desviación máxima del centro | Carga mínima de una rueda | Separación mínima de aparcados | Margen mínimo al detenerse |
+|---|---:|---:|---:|---:|
+| Norte a oeste | 0,447 m | 1.088 N | 0,934 m | 1,179 m |
+| Norte a este | 0,347 m | 1.180 N | 4,719 m | 1,190 m |
+| Oeste a norte | 0,346 m | 1.340 N | 1,323 m | Sin STOP |
+| Este a norte | 0,475 m | 1.228 N | 5,070 m | Sin STOP |
+
+No se detectaron bordillazos ni ruedas sin apoyo. El margen se mide desde el centro de la carrocería adelantado en media longitud hasta el borde norte de la franja. El valor depende del modelo de conducción y del freno automatizado de la prueba.
+
+En [768 encuentros de tres coches](../tools/rada-flow.mjs), con ocho modelos de tráfico, se fijaron los destinos, tres distancias de aproximación y dos condiciones de la calzada. En la mitad hubo un peatón. Los 2.304 coches despejaron el enlace. El vehículo de Pablo Rada esperó al menos 1,53 s por debajo de 0,07 m/s. La menor separación durante la espera fue de 85,7 cm con la barra. Se detectaron y corrigieron dos problemas durante el desarrollo.
+
+* Un coche que giraba desde el este se detenía frente a un vehículo parado en el sentido opuesto. La [comprobación de la trayectoria curva](ingenieria.md#rasante-y-prioridad-en-pablo-rada) también se probó con el jugador invadiendo la salida. En 384 encuentros con el jugador detenido en su carril y ocho modelos girando desde ambos lados, el menor margen fue de 95,3 cm.
+* Cuando dos conductores querían girar a la izquierda, uno podía arrancar al mismo tiempo que el que esperaba en la vía preferente. Al reservar también el hueco del coche detenido, el mínimo entre vehículos de los 384 casos secos aumentó de 29,0 a 80,3 cm. Con agua pasó de 55,4 a 76,3 cm. La distancia mínima al peatón en marcha fue 4,15 m y la de los aparcados 76,5 cm.
+
+En Chrome local, en cabina, con tráfico alto y lluvia nocturna, los dos ensayos de teclado desde Pablo Rada terminaron después de 29 y 31 m, a máximas de 27,6 y 28,6 km/h. Los informes recogieron una frenada en cada sentido, sin contactos ni calados. Estas dos pruebas terminan en la recta. Los giros de la tabla se comprueban con el motor de física.
+
+```sh
+.venv/bin/python geo/pablo_rada.py --check
+node --import tsx --test tests/rada.test.ts
+node --import tsx tools/pilar-drive.mjs --rada
+node --import tsx tools/rada-flow.mjs --full
+node tools/park-front.mjs --saramago diegoPilarRadaPlan diegoPilarRadaHill diegoPilarRadaPark diegoPilarRadaLine
+node tools/streaming.mjs http://127.0.0.1:5173/ --rada-stop --night
+node tools/streaming.mjs http://127.0.0.1:5173/ --rada-north --night
+```
+
+### Cabina de noche en Pablo Rada
+
+![Cabina en la prueba de Electron al aproximarse a Virgen del Pilar](media/rada-cabina.jpg)
+
+Se hicieron dos arranques locales de Electron en el Apple M2 Max, a 1.920 × 1.080, con tráfico alto y lluvia. El primer arranque usó un perfil temporal vacío y el segundo reutilizó el mismo perfil. El tiempo de carga abarca desde la pulsación de inicio hasta que se retira la pantalla de preparación. La prueba incluye un arranque, una frenada y varios segundos con el coche detenido.
+
+| Perfil | Menú | Carga | Intervalos de animación | Frecuencia por muestra | Intervalo máximo |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 2,70 s | 10,52 s | 637 | 53,20–62,11 Hz | 42,2 ms |
+| Reutilizado | 2,63 s | 3,01 s | 644 | 53,15–64,71 Hz | 34,7 ms |
+
+Cada fila reúne ocho ventanas de `requestAnimationFrame`. Los 1.281 intervalos muestreados incluyen el trabajo del compositor. El observador independiente de fotogramas largos detectó uno de 51 ms y otro de 53 ms. El coste de la primera preparación sigue pendiente de optimización. Las cifras no extrapolan a una sesión larga ni a otros equipos.
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --rada-stop --night --trace-startup --trace-frames
+```
+
 ## Frenada y cesión en Virgen del Pilar
 
 En el [paso junto a la pista](palmas.md#paso-oeste-de-virgen-del-pilar) se probaron los doce coches en los dos sentidos, con tres posiciones transversales, tres velocidades y dos estados del firme. Cada una de las 432 frenadas de [la prueba a 120 Hz](../tools/pilar-west-brake.mjs) se repite con adherencia de asfalto sobre la pintura. Se conserva el mismo relieve y se recalcula la trayectoria. El ensayo empieza a 4,31 m del centro de las bandas y se hace sin peatón. Las distancias se miden desde la orden de frenar hasta bajar de 0,03 m/s. Son resultados del modelo, sin tiempo de reacción ni calibración en la calle.
 
 | Velocidad inicial | Agua | Distancia de frenado | Diferencia media con el control | Frenadas más largas con pintura |
 |---|---:|---:|---:|---:|
-| 25,2 km/h | 0 mm | 2,80–3,59 m | +0,09 m | 72 de 72 |
-| 36 km/h | 0 mm | 5,61–7,04 m | +0,14 m | 68 de 72 |
-| 40 km/h | 0 mm | 6,89–8,92 m | +0,16 m | 64 de 72 |
-| 25,2 km/h | 3 mm | 4,33–5,27 m | +0,47 m | 72 de 72 |
-| 36 km/h | 3 mm | 8,82–10,33 m | +0,81 m | 72 de 72 |
-| 40 km/h | 3 mm | 10,85–12,59 m | +0,85 m | 72 de 72 |
+| 25,2 km/h | 0 mm | 2,79–3,59 m | +0,08 m | 72 de 72 |
+| 36 km/h | 0 mm | 5,61–7,04 m | +0,14 m | 67 de 72 |
+| 40 km/h | 0 mm | 6,89–8,92 m | +0,16 m | 62 de 72 |
+| 25,2 km/h | 3 mm | 4,35–5,27 m | +0,47 m | 72 de 72 |
+| 36 km/h | 3 mm | 8,84–10,37 m | +0,82 m | 72 de 72 |
+| 40 km/h | 3 mm | 10,85–12,66 m | +0,87 m | 72 de 72 |
 
-En todas las frenadas sobre las bandas actuó el ABS. La desviación máxima fue de 15,6 cm sin mover el volante. En el segundo siguiente a la detención la velocidad no superó 0,015 m/s. Doce pares en seco terminaron antes con la pintura, hasta 26,1 cm de diferencia. Se conserva el resultado de cada comparación sin forzar que la pintura alargue la distancia.
+En todas las frenadas sobre las bandas actuó el ABS. La desviación máxima fue de 15,7 cm sin mover el volante. En el segundo siguiente a la detención la velocidad no superó 0,015 m/s. Quince pares en seco terminaron antes con la pintura, hasta 25,3 cm de diferencia. Se conserva el resultado de cada comparación sin forzar que la pintura alargue la distancia.
 
-En [432 encuentros con dos vehículos y un peatón](../tools/pilar-west-flow.mjs), se cambiaron el momento de la solicitud, la velocidad, la separación inicial, los modelos y el estado del firme. Los dos coches llegaron a detenerse simultáneamente en 131 de 216 casos en seco y 136 de 216 con lluvia. También hubo coches que ya estaban encima del paso al llegar la solicitud. El peatón tardó hasta 4,4 s en empezar a cruzar. Las separaciones mínimas fueron 4,02 m con la persona en marcha, 1,20 m entre vehículos en circulación y 0,76 m con los estacionados. En los 432 casos los dos vehículos superaron el centro del cruce en más de 7 m.
+En [432 encuentros con dos vehículos y un peatón](../tools/pilar-west-flow.mjs), se cambiaron el momento de la solicitud, la velocidad, la separación inicial, los modelos y el estado del firme. Los dos coches llegaron a detenerse simultáneamente en 96 de 216 casos en seco y 136 de 216 con lluvia. También hubo coches que ya estaban encima del paso al llegar la solicitud. El peatón tardó hasta 4,4 s en empezar a cruzar. Las separaciones mínimas fueron 4,02 m con la persona en marcha, 0,81 m entre vehículos en circulación y 0,77 m con los estacionados. En los 432 casos los dos vehículos superaron el centro del cruce en más de 7 m.
 
 ![Escena nocturna con el peatón en marcha y las dos aproximaciones retenidas](media/pilar-lluvia.jpg)
 
-Una primera prueba de teclado desde la miniglorieta registró un golpe de bordillo y un contacto con otro usuario. A los 21,58 s, la rueda alcanzaba el extremo de un bordillo que cortaba la zona rayada de la esquina de Pablo Rada. Se contrastó la curva en los tres vuelos y se prolongó la acera hacia el norte. El [ensayo de regresión](../tests/pilar-west.test.ts) reproduce la trayectoria afectada con los doce coches. El [guion de teclado](../tools/streaming.mjs) detiene el vehículo antes de las bandas, espera hasta el segundo 17 del simulador, arranca de nuevo y comprueba el informe entero. El marcador de distancia redondea a decenas de metros.
+Una primera prueba de teclado desde la miniglorieta registró un golpe de bordillo y un contacto con otro usuario. A los 21,58 s, la rueda alcanzaba el extremo de un bordillo que cortaba la zona rayada de la esquina de Pablo Rada. Se contrastó la curva en los tres vuelos y se prolongó la acera hacia el norte. El [ensayo de regresión](../tests/pilar-west.test.ts) reproduce la trayectoria afectada con los doce coches. El [guion de teclado](../tools/streaming.mjs) detiene el vehículo antes de las bandas, espera hasta el segundo 17 del simulador, arranca de nuevo y comprueba el informe entero. El marcador de distancia redondea a decenas de metros. Tras ajustar la pendiente de Pablo Rada, se repitieron ambos sentidos con lluvia y tráfico alto en Chrome. Los informes recogieron 52 m desde el oeste y 54 m desde la miniglorieta, con dos frenadas, dos aceleraciones, ningún calado y ninguna incidencia en cada uno.
 
 ```sh
 .venv/bin/python geo/pilar_west.py --check
@@ -31,26 +83,37 @@ node tools/streaming.mjs http://127.0.0.1:5173/ --pilar-cross --night --pilar-dr
 node tools/streaming.mjs http://127.0.0.1:5173/ --pilar-return --night --pilar-drive
 ```
 
-En las vistas de planta del [muestreo de la malla](../tools/check-pilar.mjs) se comprobaron 17.589 puntos de calzada, 699 de pintura, 2.020 de ruedas en ambos sentidos, 324 sobre la unión cerca de Pablo Rada y 2.562 en los giros de la miniglorieta. Las mayores diferencias verticales respecto a las superficies de referencia fueron 17,01 mm en la calzada, 0,52 mm en las marcas, 16,13 mm bajo las ruedas del tramo oeste, 4,76 mm en la unión y 16,16 mm bajo las ruedas de la miniglorieta. Se reprodujo el cruce en Chrome con tráfico alto y lluvia a las 22:38 en ambos sentidos. Tras corregir el bordillo se cubrieron 54 y 52 m, con dos frenadas, dos aceleraciones y sin avisos de contacto. El guion de Edge, Firefox y WebKit cubre el arranque, la aceleración y el informe de cada salida.
+En el [muestreo de la malla](../tools/check-pilar.mjs) se comprobaron 35.583 puntos de calzada, 813 de pintura, 2.020 de ruedas en ambos sentidos por Virgen del Pilar, 324 sobre las uniones, 2.104 de ruedas por Pablo Rada y 2.562 en los giros de la miniglorieta. El máximo error vertical respecto al suelo del juego fue de 16,69 mm en calzada, 16,08 mm en las rodadas de Pablo Rada y 0,48 mm en pintura. No hubo huecos en estos sondeos. Son errores de interpolación sobre la malla del juego. La precisión de las cotas reales queda por medir.
 
 ## Salida de la cola en Valeriano
 
 El [ensayo](../tools/valeriano-walk-stop.mjs) sigue los dos coches detenidos y también a los dos seguidores si comparten salida. Los del carril interior tienen otro destino. Para contar una salida, el parachoques trasero debe superar en 3 m el nodo del paso, medido sobre el enlace siguiente. El guion continúa al menos hasta que el jugador alcanza la referencia de 64 m y admite hasta 144 m para vaciar la cola. Se usaron doce modelos, dos sentidos del cambio de carril, tres momentos de frenada, dos carriles de seguimiento y dos distancias en cada una de las cuatro salidas.
 
-| Ensayo | Casos | Vehículos despejados | Última salida tras liberarse el paso | Vehículos que volvieron a detenerse antes de despejarlo |
-|---|---:|---:|---:|---:|
-| Ida en seco | 1.152 | 3.456 | 18,93 s | 104 |
-| Ida con 3 mm | 1.152 | 3.456 | 19,80 s | 84 |
-| Vuelta en seco | 1.152 | 3.456 | 18,90 s | 100 |
-| Vuelta con 3 mm | 1.152 | 3.456 | 19,77 s | 82 |
+| Ensayo | Casos | Vehículos despejados | Última salida tras liberarse el paso | Primera parada tras liberarse | Segunda parada |
+|---|---:|---:|---:|---:|---:|
+| Ida en seco | 1.152 | 3.456 | 18,93 s | 130 | 0 |
+| Ida con 3 mm | 1.152 | 3.456 | 19,80 s | 124 | 0 |
+| Vuelta en seco | 1.152 | 3.456 | 18,90 s | 129 | 0 |
+| Vuelta con 3 mm | 1.152 | 3.456 | 19,77 s | 124 | 0 |
 
-Se registró una segunda parada al bajar de 0,07 m/s después de haber superado 1 m/s tras liberarse el paso. En la comparación de dos modelos por firme, con 576 vehículos asignados en cada grupo, las segundas paradas en el enlace inmediato de aproximación sin petición peatonal bajaron de 264 a cero en seco y de 177 a cero con agua. En el conjunto completo también fueron cero. En los cuatro grupos quedaron paradas más atrás. Ningún vehículo iba a 1 m/s o menos en la referencia de 64 m. La separación mínima del jugador con los coches fue de 1,110 m, entre ellos de 1,849 m y respecto al peatón en marcha de 4,210 m.
+**Corrección del recuento anterior.** El detector inicial registró 370 descensos de más de 1 m/s a menos de 0,07 m/s tras liberarse el paso. Un coche aún en su primera frenada también cumplía la condición. Al volver a ejecutar la prueba se exigió una primera detención, un nuevo avance por encima de 1 m/s tras liberarse el paso y una segunda detención. Ninguno de los 13.824 vehículos completó la secuencia antes de salir. Se midieron 507 primeras paradas tardías, incluidas las de quienes ya iban a 1 m/s o menos al liberarse el paso.
 
-En `--return` el reloj de los peatones avanza desde el inicio hasta la segunda solicitud del mismo personaje en el mismo nodo, con orientación opuesta. En ese momento se reproduce la maniobra con otra cola. En ninguna serie llegó una tercera solicitud antes de que terminara de salir el grupo. Falta retener una misma cola entre dos solicitudes consecutivas con tráfico que bloquee el tramo posterior.
+La comparación anterior de dos modelos por firme, con 576 vehículos asignados en cada grupo, contó descensos de velocidad en el enlace inmediato sin petición peatonal. Pasaron de 264 a cero en seco y de 177 a cero con agua. En las nuevas series ningún vehículo iba a 1 m/s o menos en la referencia de 64 m. La separación mínima del jugador con los coches fue de 1,110 m, entre ellos de 1,849 m y respecto al peatón en marcha de 4,210 m.
+
+En `--return` el reloj de los peatones avanza desde el inicio hasta la segunda solicitud del mismo personaje en el mismo nodo, con orientación opuesta. En ese momento se reproduce la maniobra con otra cola. En ninguna serie llegó una tercera solicitud antes de que terminara de salir el grupo. En el [ensayo con la misma cola](../tools/valeriano-spillback.mjs) el jugador se queda a 6,25, 8 o 10 m después del nodo peatonal mientras llegan dos tandas de cuatro coches. Se conserva el estado de cada vehículo hasta la vuelta del peatón. Se verifica el nodo, el aspecto y el rumbo opuesto del personaje. El jugador reanuda la marcha 1,5 s después de iniciarse el segundo cruce. Para el vehículo que comparte salida, se exige que su parte trasera supere la posición inicial del jugador en al menos 3 m.
+
+| Firme | Escenarios | Cruces peatonales | Coches parados entre ambas solicitudes en la salida bloqueada | Vehículos que terminaron | Último en salir tras el arranque |
+|---|---:|---:|---:|---:|---:|
+| Seco | 288 | 576 | 1.728 | 2.304 | 55,90 s |
+| 3 mm | 288 | 576 | 1.692 | 2.304 | 63,53 s |
+
+En cada escenario se retuvo al menos un vehículo entre las dos solicitudes. La última vuelta comenzó a los 79,97 s. Durante los cruces la distancia mínima al peatón fue de 2,66 m. En el conjunto de la prueba los vehículos mantuvieron al menos 1,44 m entre sí y 7,27 m con el jugador. El movimiento del jugador en este ensayo de tráfico sigue una trayectoria prescrita.
 
 ```sh
 node --import tsx tools/valeriano-walk-stop.mjs --clear --full
 node --import tsx tools/valeriano-walk-stop.mjs --return --full
+node --import tsx tools/valeriano-spillback.mjs --walk --full
+node --import tsx tools/valeriano-spillback.mjs --walk --rain --full
 node --import tsx tools/valeriano-merge.mjs
 node --import tsx tools/valeriano-spillback.mjs
 node --import tsx tools/valeriano-spillback.mjs --rain

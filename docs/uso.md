@@ -4,6 +4,14 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Salir desde Pablo Rada
+
+En **Conducción libre → Punto de partida**, selecciona **Pablo Rada · STOP de Virgen del Pilar** y activa el tráfico. El aparcamiento queda a la derecha y la pista a la izquierda. Al llegar al final de la calle, detén el coche antes de la línea blanca. Mira a ambos lados. Si giras a la izquierda hacia la miniglorieta, el paso de peatones queda muy cerca de la salida del giro.
+
+![Vista del STOP y la ladera del otro lado de Virgen del Pilar](media/rada-stop.jpg)
+
+Para recorrer la calle en el otro sentido elige **Pablo Rada · Hacia el norte**. Puedes [comparar los reflejos con lluvia](media/rada-lluvia.jpg). El [aparcamiento](media/rada-plazas.jpg) tiene dos entradas abiertas y las plazas ocupadas varían a lo largo de las filas. Los coches aparcados permanecen quietos. La espera en el STOP del tráfico simulado es un ajuste del juego. Las [pruebas](pruebas.md#giros-y-arranque-en-pablo-rada) no certifican los tiempos ni el estado de la vía real.
+
 ### Cruzar Virgen del Pilar junto a la pista
 
 En **Conducción libre → Punto de partida**, elige **Virgen del Pilar · Paso desde el oeste**. Con tráfico activado, avanza hasta distinguir las doce bandas y observa las dos aceras. El personaje espera en el rebaje hasta que puede iniciar el cruce. Una vez despejado el paso, la calle continúa junto a las palmeras hasta la miniglorieta.

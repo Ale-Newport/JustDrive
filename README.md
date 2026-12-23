@@ -4,6 +4,8 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, prueba [las dos salidas de Pablo Rada](docs/uso.md#salir-desde-pablo-rada) en Hoya del Enamorado. Elige el STOP para subir hasta Virgen del Pilar o conduce [hacia el norte con lluvia](docs/media/rada-lluvia.jpg). La [reconstrucción del cruce](docs/palmas.md#pablo-rada-y-el-aparcamiento-oeste) incluye el aparcamiento, la ladera y la línea eléctrica.
+
 En la web puedes recorrer [el paso de Virgen del Pilar en ambos sentidos](docs/uso.md#cruzar-virgen-del-pilar-junto-a-la-pista). Prueba el acceso desde el oeste de día y [con lluvia de noche](docs/media/pilar-lluvia.jpg). En Siete Palmas, los vehículos que salen de la rotonda de Valeriano ajustan la velocidad al espacio que deja libre el coche de delante tras el paso peatonal.
 
 Desde **Diego Betancor Suárez · Hacia Virgen del Pilar**, el [edificio triangular](docs/media/pilar-triangulo.jpg) queda a la izquierda al llegar a la miniglorieta. Puedes ver [las cubiertas de Diego](docs/media/diego-cubiertas.jpg) y consultar [cómo se compararon los tres vuelos](docs/palmas.md#cubiertas-de-diego-y-edificio-triangular-de-virgen-del-pilar).

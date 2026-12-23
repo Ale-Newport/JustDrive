@@ -451,6 +451,26 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Pablo Rada y el aparcamiento oeste
+
+En el extremo occidental de la pista, [Pablo Rada](https://www.openstreetmap.org/way/394228320) desemboca en [Virgen del Pilar](https://www.openstreetmap.org/way/1300774484). El [extractor](../geo/pablo_rada.py) verifica en el PBF del proyecto el límite etiquetado de 40 km/h, el [STOP en sentido de avance](https://www.openstreetmap.org/node/13591443816) y el polígono del [aparcamiento](https://www.openstreetmap.org/way/552402436). Se mantuvo la conectividad del grafo. En el modelo detallado se cubren los últimos 91,8 m del enlace 160790, el 160791 y la calzada hasta el extremo oeste de 224660.
+
+![Bordes, paso de peatones y las dos bocas de aparcamiento en el simulador](media/rada-planta.jpg)
+
+Se usaron los [servicios del PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) de máxima actualidad y de los vuelos de 2021 y 2018. Las [peticiones y sumas SHA-256](../geo/north.json) corresponden a tres imágenes de 2.000 × 2.600 píxeles en EPSG 4083. Los 10 cm por píxel corresponden a la cuadrícula solicitada. La resolución efectiva del vuelo y el error de posición pueden ser distintos. Las medidas siguientes son metros sobre el eje local positivo hacia el sur, con origen en E 456.365,48 y N 3.109.871,40.
+
+| Capa | Franja clara en Pablo Rada | Franja en la salida del aparcamiento | Perfiles de acera oeste | Residuo horizontal máximo del ajuste |
+|---|---:|---:|---:|---:|
+| Máxima actualidad | −13,40 a −13,00 | −16,40 a −16,00 | 8 | 0,218 m |
+| 2021 | −13,60 a −13,00 | −16,40 a −15,80 | 8 | 0,182 m |
+| 2018 | −13,60 a −12,80 | −16,40 a −15,80 | 6 | 0,202 m |
+
+Los dos intervalos se obtienen a partir de la mediana del brillo en sendas tiras longitudinales. Para la acera se toma la mediana en franjas de 90 cm y se evita la boca norte. El residuo describe la dispersión de los perfiles respecto de una recta en la misma imagen. La barra del juego usa el centro de la primera franja de máxima actualidad, a −13,20 m. El nodo del grafo queda a −14,232 m. La inscripción, las puntas del rayado, los vados y las curvas que enlazan aceras se dibujaron interpretando las imágenes. El acceso al aparcamiento no tiene ruta de tráfico propia.
+
+La [línea eléctrica 246155242](https://www.openstreetmap.org/way/246155242) aporta seis posiciones consecutivas de apoyos. Se reconoce la [base más cercana](https://www.openstreetmap.org/node/2532314734) al sur de la calzada, a unos 162 m al oeste y 17 m al sur del origen. El reticulado, el número de cables, la altura y la flecha son estimaciones visuales. También son aproximados la senda en la ladera, las especies de los árboles, la ocupación de las plazas, la iluminación y los alzados. El cambio entre el terreno detallado y el fondo de isla sigue siendo visible desde arriba.
+
+![Acceso y luz nocturna en una captura del simulador bajo lluvia](media/rada-noche.jpg)
+
 ### Paso oeste de Virgen del Pilar
 
 La [calle Virgen del Pilar](https://www.openstreetmap.org/way/1300774484) llega desde el oeste al cruce con Diego Betancor Suárez. El tramo entre el ramal norte y la entrada de la miniglorieta suma unos 87,5 m de eje sobre los segmentos 224661 a 224665. En la copia local de OpenStreetMap figuran dos sentidos, dos carriles y 40 km/h. El [paso sin semáforo](https://www.openstreetmap.org/node/12047756771) y el [ceda en sentido de avance de la vía](https://www.openstreetmap.org/node/13591443817) conservan sus identificadores.
