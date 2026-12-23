@@ -51,6 +51,27 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Visibilidad de sectores y coste de los materiales
+
+El [recorte de las calles](../apps/web/street-bounds.ts) conserva la esfera de las mallas fijas y añade una caja del volumen real. En las copas instanciadas agrupa por cuadrados de 40 m, incluye las escalas y giros de cada ejemplar y reserva 1,5 m para el viento. La cámara comprueba estas cajas en las coordenadas del fotograma tras mover el origen. Si se ve un grupo, se envía la malla entera. Se aplica también a los espejos, reflejos y sombras. Este cálculo presupone vértices e instancias fijos tras construir la malla, salvo la flexión del viento.
+
+En las calles, el asfalto y las aceras se dibujan antes de la malla de terreno que queda debajo. Los [materiales ordinarios](../apps/web/pavement.ts) conservan las coordenadas curvas de las franjas y omiten el cálculo de las rejillas y las máscaras de desgaste específicas de otras calles. Si algún código de pavimento es inferior a −3,5 o hay textura de desgaste, se escoge el programa completo para el lote pavimentado. Se ha conservado la iluminación de las farolas. Sustituir su código GLSL por un bucle de longitud variable bajó la cadencia a 35,17–49,05 Hz en una prueba nocturna desde Diego y se descartó.
+
+El [estudio de escena](../tools/scene-study.mjs) crea una copia temporal con Vite en `.cache` y la abre con Electron. Activa una sola variante cada vez y repite en orden inverso. Los tiempos incluyen la simulación, el compositor y el resto de la escena. El tráfico se mueve entre las muestras. La opción `--study` es independiente de los dos arranques habituales de [benchmark-desktop](../tools/benchmark-desktop.mjs). No se expone el acceso de diagnóstico en la web distribuida.
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --study --pilar-south --night
+node tools/benchmark-desktop.mjs --study --valeriano-west --night
+node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames
+```
+
+Antes de optimizar, la vista fija desde Diego dio 63,03 y 62,44 Hz. Sin los elementos del paseo y las matas del parque se obtuvieron 61,81 y 59,06 Hz. Sin las copas de árboles se midieron 62,71 y 64,24 Hz. Sin el horizonte urbano fueron 63,80 y 62,15 Hz. Al ocultar los lotes principales del suelo se alcanzaron 89,25 y 92,07 Hz. Esto llevó a revisar el material de la calzada y las superficies ocultas. En Valeriano también pesaron las fachadas cercanas, con 88,04 y 85,61 Hz al ocultarlas frente a 75,75 y 73,33 Hz con la escena completa.
+
+Tras los cambios, la misma vista de Diego dio 68,75 y 66,75 Hz completa, 67,87 y 66,39 Hz sin el paseo, 69,66 y 67,49 Hz sin copas y 68,12 y 64,21 Hz sin horizonte. Ocultar los lotes principales del suelo dio 77,73 y 71,82 Hz. La variación entre pasadas desaconseja interpretar diferencias pequeñas como una mejora asegurada.
+
+En el recorrido aparte, con lluvia, tráfico alto y salida a las 22:38 en un M2 Max a 1.920 × 1.080, las ocho ventanas del primer arranque dieron 62,93–70,30 Hz y las ocho del segundo, 64,68–70,03 Hz. Se observaron 1.444 intervalos, con un máximo de 27,9 ms en esas ventanas. La revisión anterior dio 59,57–66,90 Hz en conjunto. La preparación del recorrido pasó de 8,570 a 9,291 s al abrir con un perfil nuevo y de 2,668 a 2,845 s al repetir. Los tiempos de preparación excluyen el menú. Las pruebas breves incluyen el coche detenido y no miden una ruta continua entre barrios.
+
 ## Miniglorieta de Diego y Donante Altruista
 
 La [extracción de Pilar](../geo/pilar.py) verifica los extremos y las etiquetas del PBF del proyecto, ajusta las tres circunferencias del PNOA y contrasta el resultado con [pilar.json](../core/pilar.json). Desde la raíz, con el entorno geográfico, el PBF y los tres recortes de [north.json](../geo/north.json) en la caché, se puede repetir la serie.

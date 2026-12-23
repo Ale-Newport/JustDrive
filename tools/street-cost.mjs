@@ -146,6 +146,11 @@ try {
     }
     for (const g of view.parked.values()) registered(g, "parked");
     for (const g of view.actors) registered(g, "actors");
+    view.world.root.traverse((o) => {
+      if (o.name.startsWith("Horizonte ")) categories.set(o, "horizon");
+      else if (o.name.endsWith("-palms")) categories.set(o, "palms");
+      else if (o.geometry?.getAttribute("gcCrown")) categories.set(o, "crowns");
+    });
     const cost = measure();
     for (let i = 6; i < 12; i++) draw(i);
     return {

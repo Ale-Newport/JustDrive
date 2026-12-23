@@ -46,12 +46,16 @@ const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
 const short = oval || feria || school || avenue || mall || junction;
 const moving = arena || short || slope || process.argv.includes("--moving");
-for (const launch of ["new", "reuse"]) {
+const study = process.argv.includes("--study")
+  ? await import("./scene-study.mjs")
+  : null;
+const directory = study ? await study.studyBuild() : resolve(".");
+for (const launch of study ? ["study"] : ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
     executablePath,
     args: [
-      resolve("."),
+      directory,
       "--disable-background-networking",
       "--user-data-dir=" + profile,
     ],
@@ -265,6 +269,10 @@ for (const launch of ["new", "reuse"]) {
     console.log(
       JSON.stringify(await page.evaluate(() => window.sessionStages)),
     );
+    if (study) {
+      await study.measureScene(page);
+      continue;
+    }
     if (tracePrograms)
       await page.evaluate(() => {
         window.programTrace.start = performance.now();

@@ -1,5 +1,26 @@
 # Validación de JustDrive
 
+## Geometría enviada en Diego y Valeriano
+
+La [medición de Chrome](../tools/street-cost.mjs) compara la misma secuencia en `191fa17` y la revisión que incorpora el [recorte de sectores](ingenieria.md#visibilidad-de-sectores-y-coste-de-los-materiales) y las [cubiertas de Diego](palmas.md#cubiertas-de-diego-y-edificio-triangular-de-virgen-del-pilar). Se sumaron seis fotogramas después de otros seis de preparación. La cámara está en cabina, con 1.360 × 808 píxeles, calidad alta y semilla 42. Se incluyen espejos, sombras, reflejos y la escena principal. Se cuenta el envío a WebGL, de modo que un triángulo puede aparecer en varios pases.
+
+| Acceso y condición | Triángulos antes | Triángulos después | Reducción | Envíos antes y después |
+|---|---:|---:|---:|---:|
+| Diego 56607 de día | 17.495.269 | 16.585.755 | 5,20 % | 4.741 → 4.674 |
+| Diego 56607 de noche con lluvia | 21.302.133 | 20.182.787 | 5,25 % | 5.601 → 5.497 |
+| Valeriano 56489 de día | 20.097.877 | 17.832.092 | 11,27 % | 3.580 → 3.480 |
+| Valeriano 56489 de noche con lluvia | 28.990.377 | 24.989.061 | 13,80 % | 4.677 → 4.502 |
+
+En Chrome se examinaron doce encuadres de Hoya y seis de Siete Palmas con sol, lluvia de día, lluvia de noche y calidad baja de noche. Las 72 capturas terminaron sin bloqueos de cámara registrados ni exceso de haces de farola. Los sondeos de la senda, los marcos, el firme y la pintura que incluyen esas vistas no detectaron huecos. En los arranques locales de noche con lluvia por las dos salidas se comprobó el informe final en Edge 159, Firefox 162 y WebKit 27.2. Son recorridos cortos.
+
+```sh
+node tools/street-cost.mjs --pilar-south
+node tools/street-cost.mjs --pilar-south --night --rain
+node tools/street-cost.mjs --valeriano-west
+node tools/street-cost.mjs --valeriano-west --night --rain
+node --import tsx --test tests/street-bounds.test.ts tests/diego-roofs.test.ts
+```
+
 ## Frenada con peatón y cola en las cuatro salidas de Valeriano
 
 El [ensayo combinado](../tools/valeriano-walk-stop.mjs) coloca dos vehículos antes del paso de cada salida y dos seguidores en la rotonda. Sin añadir tráfico aleatorio, se ejecutan las solicitudes y el movimiento de los peatones a 30 Hz, con la posición de cada coche. La salida del jugador se sincroniza 64 ciclos después de que se pida el paso. Se identifica al peatón por el nodo concreto de su cruce y se descarta el recorrido por el refugio. El ensayo usa la [misma dirección y frenada](../tools/valeriano-trajectory.mjs) de la prueba de dos seguidores, ahora hasta la estación de referencia de 64 m y con distancias iniciales de 9 o 16 m.
