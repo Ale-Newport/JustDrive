@@ -451,6 +451,32 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Cubiertas de Diego y edificio triangular de Virgen del Pilar
+
+Al oeste de la miniglorieta, el [contorno de OpenStreetMap](https://www.openstreetmap.org/way/1482038866) tiene catorce vértices. En la copia local figura como `building=ruins`. La capa de alturas le atribuye una planta. En los tres vuelos del PNOA se distingue una superficie gris triangular con tres lados claros y salientes más bajos. En la simulación se han retirado los balcones, puertas y ventanas de viviendas que se repetían antes en esta pieza. Su uso y estado actual siguen sin comprobar.
+
+![El edificio triangular y el murete en una vista elevada de la simulación](media/pilar-triangulo.jpg)
+
+El [extractor](../geo/diego_roofs.py) busca la banda clara entre 1,20 m a cada lado de las tres rectas que unen los vértices 0, 1 y 9. En cada recta descarta un metro por extremo y toma perfiles cada 25 cm. El ancho aparente corresponde a la zona que supera la mitad del contraste entre el máximo de la mediana y la cubierta interior.
+
+| Lado | Longitud del segmento | Ancho en máxima actualidad | 2021 | 2018 |
+|---|---:|---:|---:|---:|
+| Norte | 26,30 m | 40,0 cm | 42,5 cm | 52,5 cm |
+| Este | 32,14 m | 42,5 cm | 45,0 cm | 40,0 cm |
+| Oeste | 35,66 m | 37,5 cm | 112,5 cm | Sin cierre |
+
+En el lado oeste la pared clara ensancha el perfil de 2021 y lo deja abierto en 2018. El [modelo](../apps/web/diego-roofs.ts) usa los tres perfiles de máxima actualidad. Son anchos en planta afectados por la perspectiva del vuelo y por el muestreo. La altura del remate, el acabado de los muros, los tres pequeños resaltes y la distribución de los matorrales son interpretaciones.
+
+![Cubiertas escalonadas de los bloques de Diego en el simulador](media/diego-cubiertas.jpg)
+
+En total se identificaron [30 cubiertas](../core/diego-roofs.json) por coincidencia del contorno completo, 21 de la red OSM y 9 de la capa catastral. Se usaron nueve recortes de [diego-palmas, diego-giro y diego-norte](../geo/north.json) de máxima actualidad, 2021 y 2018. Cada vuelo aporta 33.387 muestras sobre una rejilla de 40 cm, con un retranqueo interior de 1,35 m. Se exigieron al menos 60 posiciones útiles y cobertura del 80 % de la rejilla interior. Se descartaron medianas muy oscuras. El tono combina el 70 % de la mediana RGB reciente y el 15 % de cada vuelo histórico. La exposición, los cambios de material y las sombras siguen influyendo en el resultado. Se mantienen los volúmenes de la red y se conservan las cubiertas genéricas si cambia un vértice.
+
+```sh
+.venv/bin/python geo/diego_roofs.py --check
+node --import tsx --test tests/diego-roofs.test.ts
+node tools/park-front.mjs --saramago diegoPilarTriangle diegoPilarCopings diegoPilarRoofs
+```
+
 ### Miniglorieta de Virgen del Pilar
 
 En el extracto de © colaboradores de OpenStreetMap, el [nodo 480987700](https://www.openstreetmap.org/node/480987700) une [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455), [Virgen del Pilar](https://www.openstreetmap.org/way/1300774484) y [Guillermo Santana Rivero](https://www.openstreetmap.org/way/190433498). Los tres ejes constan como bidireccionales, asfaltados y limitados a 40 km/h. Al sur confluyen dos accesos distintos. [Donante Altruista](https://www.openstreetmap.org/way/158895469) es de sentido único y tiene [STOP antes de Diego](https://www.openstreetmap.org/node/12047756777). Más al norte, el [pasillo del aparcamiento](https://www.openstreetmap.org/way/429074824) admite ambos sentidos en el extracto.

@@ -31,8 +31,13 @@ export const pavementCode: Record<Material, number> = {
 };
 export class Pavement {
   runs: number[] = [];
+  // IDs -1 through -3 are ordinary curved roads and footways. Only
+  // specialised panels need the drain table and local wear samplers.
+  detailed = false;
   add(start: number, end: number, id: number, cos: number, sin: number) {
-    if (end > start) this.runs.push(start, end, id, cos, sin);
+    if (end <= start) return;
+    if (id < -3.5) this.detailed = true;
+    this.runs.push(start, end, id, cos, sin);
   }
   // Negative codes carry interpolated station and cross-section distance
   // on a curved strip. Use the same two triangles as Batch.quad.
@@ -120,7 +125,7 @@ const inlets = [
 ].map(
   ({ a, b }) => "vec4(" + [...a, ...b].map((n) => n.toFixed(5)).join(",") + ")",
 );
-export const pavementShader = `
+export const panelShader = `
  if(gcPaving.x < -8.5){
    vec2 local=gcPaving.yz;
    vec2 uv=(local+vec2(42.,89.))/vec2(80.,136.);
@@ -310,7 +315,9 @@ export const pavementShader = `
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.043,.061,.084),smoothstep(.46,.79,dust)*(.31+.33*edge));
    #endif
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.73*abrasion));
- }else if(gcPaving.x<-.5){
+ }else `;
+export const pavementShader = `
+ if(gcPaving.x<-.5){
    vec2 uv=gcPaving.yz;
    float mottling=gcNoise(uv*vec2(.41,2.1))*.62+gcNoise(uv*2.7)*.38;
    if(gcPaving.x> -1.5){

@@ -1,4 +1,5 @@
 import { islandFinish } from "./valeriano.ts";
+import { roofPart, diegoDeck } from "./diego-roofs.ts";
 import { pilarScene, pilarFinish } from "./pilar.ts";
 import {
   pilarCars,
@@ -167,7 +168,12 @@ import { gardenBuilding, Ponds } from "./ponds.ts";
 import { raisedRoad, kerbParking } from "./calming.ts";
 import { centre, inJunction } from "../../core/lazaro.ts";
 import { buildJunction, lotOccupancy, surroundings } from "./lazaro.ts";
-import { Pavement, pavementCode, pavementShader } from "./pavement.ts";
+import {
+  Pavement,
+  pavementCode,
+  pavementShader,
+  panelShader,
+} from "./pavement.ts";
 import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 import { roadMaterial } from "../../core/surface.ts";
 import { Pedestrian } from "./pedestrian.ts";
@@ -219,6 +225,7 @@ import { streets, leafTexture } from "./streets.ts";
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
+import { streetBounds } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
 import {
   Network,
@@ -362,6 +369,7 @@ export class Batch {
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     const wear = this.wear ?? this.paint;
+    const panels = paved && (this.pavement.detailed || !!wear);
     if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
       (road ? "" : "facade-") +
@@ -372,7 +380,7 @@ export class Batch {
       (sky ? "skylight-" : "") +
       (shade && !sky ? "canopy-" : "") +
       (glazed ? "glazed-" : "") +
-      (paved ? "paving-" : "") +
+      (panels ? "panels-" : paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
     const coverage =
@@ -389,7 +397,7 @@ export class Batch {
       }
       // Share the program across adjacent paved sectors. The optional
       // wear mask belongs to the material and can unload independently.
-      if (paved) {
+      if (panels) {
         shader.uniforms.gcWear = { value: wear ?? null };
         shader.uniforms.gcWearBounds = {
           value: wear?.userData.bounds ?? new T.Vector3(0, 0, 1),
@@ -617,8 +625,9 @@ export class Batch {
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.47,.54),sky*(.67+.12*grain));
        }
      }
+     ${panels ? panelShader : ""}
      ${paved ? pavementShader : ""}
-     ${paved ? flickShader : ""}
+     ${panels ? flickShader : ""}
      if(distance(vColor.rgb,vec3(.863,.815,.694))<.008||distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
         float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
         diffuseColor.rgb*=.92-.61*wear;
@@ -822,6 +831,7 @@ export class Batch {
           );
       }
     };
+    streetBounds(m);
     m.receiveShadow = true;
     return m;
   }
@@ -877,13 +887,15 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ],
     wall = niches ? 0xb9aa95 : hoya ? 0xe7cfac : walls[seed % walls.length];
   const small = smallPart(raw),
-    vilela = vilelaPart(raw);
+    vilela = vilelaPart(raw),
+    deck = roofPart(raw);
   const exterior = T.ShapeUtils.isClockWise(corners) ? -1 : 1;
   if (hoya) roofDetails(b, raw, top + upperStep, near);
   else if (!seguraRoof(b, raw, corners, ground, top, near)) {
     const roof = corners.map((p) => [p.x, top, p.y] as V);
     const triangles = T.ShapeUtils.triangulateShape(corners.slice(), []);
     if (vilela) vilelaRoof(b, vilela, roof, triangles, top, near);
+    else if (deck) diegoDeck(b, deck, roof, triangles, near);
     else if (!diegoRoof(b, raw, triangles, top, near))
       for (const [a, d, c] of triangles)
         b.tri(roof[a], roof[d], roof[c], 0xcebead);
@@ -910,6 +922,46 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       o: number,
       c: number,
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
+    // The triangular structure has no verified residential frontage.
+    if (deck?.src === "triangle") {
+      panel(0, w, ground, top, 0, 0x928676);
+      if (near) {
+        const n = Math.ceil(w / 2.82);
+        for (let i = 0; i < n; i++) {
+          const left = (w * i) / n,
+            right = (w * (i + 1)) / n;
+          const pigment = [0xbab5a8, 0xb6b0a5, 0xbdb7a9, 0xb9b4a7][
+            (j + 3 * i) % 4
+          ];
+          panel(
+            left + 0.02,
+            right - 0.02,
+            top - 2.52,
+            top - 0.21,
+            0.018 * exterior,
+            pigment,
+          );
+          panel(
+            left + 0.01,
+            right - 0.01,
+            top - 2.61,
+            top - 2.52,
+            0.045 * exterior,
+            0x73695d,
+          );
+          panel(
+            left,
+            right,
+            top - 0.245,
+            top - 0.173,
+            0.064 * exterior,
+            0x726f66,
+          );
+        }
+        panel(0, w, top - 0.173, top, 0.048 * exterior, 0xd7d3c7);
+      }
+      continue;
+    }
     panel(
       0,
       w,
@@ -1735,36 +1787,6 @@ export class World {
         z,
       ];
     };
-    for (let x = originX; x < originX + size; x += 5)
-      for (let z = originZ; z < originZ + size; z += 5) {
-        const a = terrain(x, z),
-          u = terrain(x + 5, z),
-          v = terrain(x + 5, z + 5),
-          w = terrain(x, z + 5);
-        const color =
-          a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x747842 : 0x9a8b65;
-        let pieces: V[][] | undefined;
-        for (const cut of earthCuts) {
-          if (
-            x > cut.maxX ||
-            x + 5 < cut.minX ||
-            z > cut.maxZ ||
-            z + 5 < cut.minZ
-          )
-            continue;
-          pieces = (
-            pieces ?? [
-              [a, u, v],
-              [v, w, a],
-            ]
-          ).flatMap((poly) => outside(poly, cut));
-        }
-        if (!pieces) b.quad(a, u, v, w, color);
-        else
-          for (const poly of pieces)
-            for (let k = 2; k < poly.length; k++)
-              b.tri(poly[0], poly[k - 1], poly[k], color);
-      }
     const intersection =
       cx >= 287 && cx <= 288 && cz >= 67 && cz <= 69
         ? new Batch(sky, this.lamps)
@@ -2736,6 +2758,39 @@ export class World {
         }
       }
     }
+    // Draw the coarse terrain after the streets that cover it. Terrain
+    // has its own excavation masks, independent of the last road.
+    b.cuts = undefined;
+    for (let x = originX; x < originX + size; x += 5)
+      for (let z = originZ; z < originZ + size; z += 5) {
+        const a = terrain(x, z),
+          u = terrain(x + 5, z),
+          v = terrain(x + 5, z + 5),
+          w = terrain(x, z + 5);
+        const color =
+          a[1] <= -0.3 ? 0x367688 : a[1] > 450 ? 0x747842 : 0x9a8b65;
+        let pieces: V[][] | undefined;
+        for (const cut of earthCuts) {
+          if (
+            x > cut.maxX ||
+            x + 5 < cut.minX ||
+            z > cut.maxZ ||
+            z + 5 < cut.minZ
+          )
+            continue;
+          pieces = (
+            pieces ?? [
+              [a, u, v],
+              [v, w, a],
+            ]
+          ).flatMap((poly) => outside(poly, cut));
+        }
+        if (!pieces) b.quad(a, u, v, w, color);
+        else
+          for (const poly of pieces)
+            for (let k = 2; k < poly.length; k++)
+              b.tri(poly[0], poly[k - 1], poly[k], color);
+      }
     this.footprints.set(sector, footprints);
     if (trees.length) this.trunks.set(sector, trees);
     if (props.lamps.length) this.lamps.set(sector, props.lamps);
@@ -2764,6 +2819,7 @@ export class World {
     if (shade)
       ground.material.addEventListener("dispose", () => shade.map.dispose());
     ground.name = "street-ground";
+    ground.renderOrder = 3;
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
     for (const local of [

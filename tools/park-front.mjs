@@ -1944,6 +1944,9 @@ try {
         ["diegoPilarTrail", 56609, 2, [19, -14.5, 2.04], [48, -25.1, 0.95], 23],
         ["diegoPilarParkPlan", 56609, 2, [25, -19, 54], [25, -19.01, 0], 23],
 
+        ["diegoPilarTriangle", 56609, 2, [-14, 4, 23], [-32, 22, 2.1], 23],
+        ["diegoPilarCopings", 56609, 2, [-8, 2, 2.36], [-32, 15, 2.4], 23],
+        ["diegoPilarRoofs", 56609, 2, [-11, 82, 72], [-62, 209, 29], 23],
         ["diegoPilarMirador", 56609, 2, [10, 18, 29], [-301, -94, 8], 23],
         ["diegoPilarPanorama", 56609, 2, [-15, -4, 36], [23, 312, 9], 23],
         ["diegoPilarStop", 56668, 1, null, null, 23],

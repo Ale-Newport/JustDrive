@@ -57,6 +57,7 @@ import { customProps } from "./albahaca.ts";
 import { localPavement } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import * as T from "three";
+import { streetBounds } from "./street-bounds.ts";
 import {
   rng,
   sharedWay,
@@ -1678,6 +1679,7 @@ export function streets(
       )
     )
       canopy.layers.set(2);
+    streetBounds(canopy, 1.5);
     group.add(canopy);
   }
 }

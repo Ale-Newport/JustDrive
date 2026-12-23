@@ -1,4 +1,5 @@
 import * as T from "three";
+import { streetBounds } from "./street-bounds.ts";
 import survey from "../../core/palms.json";
 import type { Batch, V } from "./world.ts";
 
@@ -313,5 +314,6 @@ export function buildPalms(
   mesh.userData.nodes = palms.map((p) => p.node);
   mesh.castShadow = quality > 0;
   mesh.receiveShadow = true;
+  streetBounds(mesh, 1.5);
   group.add(mesh);
 }

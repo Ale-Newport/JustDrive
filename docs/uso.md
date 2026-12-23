@@ -12,6 +12,8 @@ En la web, abre **Conducción libre → Punto de partida**. Para practicar la in
 
 Puedes empezar más cerca del disco con **Diego Betancor Suárez · Hacia Virgen del Pilar**. Para llegar desde el oeste elige **Virgen del Pilar · Hacia Guillermo Santana Rivero** y desde el este **Guillermo Santana Rivero · Hacia Diego Betancor Suárez**. Activa tráfico y lluvia para comparar la visibilidad de las líneas de cesión en los tres accesos.
 
+Si sales desde **Diego Betancor Suárez · Hacia Virgen del Pilar**, busca el [edificio triangular](palmas.md#cubiertas-de-diego-y-edificio-triangular-de-virgen-del-pilar) a tu izquierda, justo antes del disco. Desde la cabina se ve el murete de piedra entre la acera y la parcela. En la vista exterior se distingue el borde claro de la cubierta.
+
 Al entrar desde Guillermo Santana Rivero, mira hacia la derecha. La fila de palmeras bordea el paseo junto al parque. Si llegas desde Virgen del Pilar, el paseo queda a la izquierda tras pasar el disco central. Con calidad media o alta, prueba a cambiar la hora de salida para comparar la luz en los árboles y las fachadas lejanas.
 
 ![Paseo de Guillermo Santana Rivero en el simulador con lluvia](media/pilar-paseo.jpg)

@@ -17,7 +17,7 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish = `
- if(abs(gcPosition.x-46390.)<64.&&abs(gcPosition.z-10120.)<42.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
+ if(abs(gcPosition.x-46390.)<85.&&abs(gcPosition.z-10120.)<69.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
   vec2 bed=gcPosition.xz-vec2(46365.48,10128.6);
   float patches=.36*gcNoise(bed*.21)+.41*gcNoise(bed*.71)+.23*gcNoise(bed*4.);
   vec3 soil=mix(vec3(.114,.095,.074),vec3(.278,.227,.152),smoothstep(.17,.65,patches));
@@ -93,14 +93,17 @@ const promenade = pave([
 ]);
 const earth = penichetDeck(bankOutline, -37, 239);
 const patch = pave([
-  [-43.51, 2.38],
-  [-21.45, 1.75],
-  [-13.52, 4.14],
-  [-10.6, 10.43],
-  [-11.53, 18.42],
-  [-14.28, 30.23],
-  [-22.54, 57.18],
-  [-35, 44.4],
+  [-55, 4.1],
+  [-44, -0.81],
+  [-21, -0.45],
+  [-14.45, 1.41],
+  [-10.14, 5.2],
+  [-9.47, 10.46],
+  [-9.88, 18.42],
+  [-12.54, 30.23],
+  [-19.74, 58.2],
+  [-38, 45.62],
+  [-55, 14.15],
 ]);
 const lots = pave([
   [10.15, 10.27],
@@ -214,7 +217,7 @@ export function pilarScene(
       y = Y;
     }
   }
-  surface(patch, 0x877761, 0.006);
+  surface(patch, 0x7e725b, 0.006);
   paintStrokes(b, pos, own, pilarMarks);
   paintStrokes(b, pos, own, bays);
   for (const [k, line] of pilarRims.entries()) {
@@ -401,6 +404,54 @@ export function pilarScene(
         pt(left, 0.307, 0.61),
         0xb6a38c,
       );
+    }
+  }
+
+  // Low scrub along the inside of the stone enclosure. Keep the service
+  // projections of the triangular building clear. The individual clumps
+  // are procedural and can be dropped on the lowest setting.
+  if (quality > 0) {
+    for (let i = 0; i < 226; i++) {
+      const u = -44 + rand() * 28,
+        v = 4.7 + rand() * 34;
+      if (
+        !own(u, v) ||
+        u > -19 + 0.41 * (v - 4) ||
+        u > -15.48 - 0.264 * (v - 11)
+      )
+        continue;
+      if (v > 7.93 && u > -47.5 + 0.56 * (v - 9) && u < -18.4 - 0.27 * (v - 9))
+        continue;
+      if (v > 23 && u > -27.8 && u < -21.6) continue;
+      if (v > 28 && u > -38.6 && u < -29.8) continue;
+      const [x, y, z] = pos(u, v);
+      const h = 0.29 + rand() ** 2 * 0.91;
+      for (let j = 0; j < 21; j++) {
+        const a = 2.4 * j + v,
+          c = Math.cos(a),
+          s = Math.sin(a);
+        const w = 0.074 + 0.082 * h,
+          radius = h * (0.26 + (0.65 * j) / 21);
+        const height = h * (1.12 - (0.72 * j) / 21);
+        const tip: V = [x + c * radius, y + height, z + s * radius];
+        const p: V = [
+          x + 0.55 * c * radius - w * s,
+          y + height * 0.83,
+          z + 0.55 * s * radius + w * c,
+        ];
+        const q: V = [
+          x + 0.55 * c * radius + w * s,
+          y + height * 0.8,
+          z + 0.55 * s * radius - w * c,
+        ];
+        props.tri([x, y - 0.08, z], p, q, 0x444725);
+        props.tri(
+          p,
+          q,
+          tip,
+          [0x868343, 0x787732, 0x50602c, 0x928052, 0x777043][(j + i) % 5],
+        );
+      }
     }
   }
 
