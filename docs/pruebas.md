@@ -1,5 +1,81 @@
 # Validación de JustDrive
 
+## Guagua detrás del jugador en Doctor Julio Barry
+
+El 23 de diciembre de 2026 se ejecutó el [ensayo combinado](../tools/barry-convoy.mjs) con la transmisión y las ruedas del jugador a 120 Hz, una guagua que sigue su trayectoria, tres coches en la cola del STOP y los peatones de ambos pasos a 30 Hz. La guía de la guagua solo se usa para la prueba. Se ensayaron los doce coches, dos sentidos, cinco demoras de salida, dos puntos de frenada y cuatro combinaciones de giro. El conductor automático frena a fondo, permanece doce segundos parado y vuelve a arrancar.
+
+El primer barrido produjo una caída de velocidad equivalente a 29,00 m/s² en un intervalo. Se refinó la distancia de contacto y se dejó espacio para terminar de frenar dentro de la separación objetivo. En una segunda prueba fallaron ocho de 64 encuentros con lluvia. Un coche que giraba dejó solo 13,94 cm junto a la guagua. La [reserva ampliada de la curva](ingenieria.md#guaguas-en-cola-y-visibilidad-en-los-pasos) cubre ahora la aproximación anterior a −228912.
+
+| Ensayo final | Seco | Agua de 3 mm |
+| --- | ---: | ---: |
+| Viajes terminados por ambos vehículos | 960 | 960 |
+| Salidas de la cola tras respetar el STOP | 2.880 | 2.880 |
+| Intervenciones del ABS del jugador, una por frenada | 864 | 960 |
+| Distancia máxima de frenado del jugador en planta | 2,472 m | 3,099 m |
+| Separación mínima entre guagua y jugador | 1,906 m | 1,906 m |
+| Separación mínima entre guagua y otro turismo en circulación | 0,817 m | 0,728 m |
+| Deceleración máxima de la guagua entre muestras | 2,370 m/s² | 1,654 m/s² |
+| Mayor tiempo con ambos vehículos parados a la vez | 10,20 s | 9,93 s |
+
+Las guaguas volvieron a arrancar en los 1.920 casos. En [Albahaca](../tests/bus-ride.test.ts) se repitió la llegada a una cola inmóvil con cinco posiciones intermedias, en ambos sentidos, con dos estados del firme y a 30 y 120 Hz. En las 40 pruebas la separación final entre carrocerías quedó entre 2,0995 y 2,1027 m. El máximo de deceleración fue 1,844 m/s². En los recorridos de tráfico habitual se registraron 160 visitas en seco y 160 con lluvia, sin contactos ni bloqueos. Terminaron 718 y 717 cruces peatonales, respectivamente.
+
+### Dos guaguas y un giro en el refugio de Felo
+
+En los [cuatro cruces de prueba](../tests/refuge.test.ts) se cambiaron el lado de llegada, el orden de las dos guaguas y la frecuencia de simulación. En 32 casos el peatón comprobó las dos visuales. La separación mínima de las guaguas fue de 3,11 m respecto a la persona. En otros 32, una bicicleta pasó por la mediana y un turismo giró al reanudarse la marcha. Las separaciones mínimas fueron de 1,076 y 0,520 m. Son trayectorias de ensayo. No se ha añadido un carril ciclista en el refugio.
+
+![Espera detrás de una guagua durante el ensayo en Siete Palmas](media/felo-zaga.jpg)
+
+Entre Siete Palmas y Hoya se repitieron 192 interrupciones simples y 240 dobles, 48 de ellas en la mediana. En el ensayo del [agua en las ruedas](../tests/water.test.ts) sobrevivieron 38 partículas con posiciones idénticas tras integrar 80 ms en un intervalo o en ocho. En Chrome, a 8,9 m/s, las dos vistas con lluvia terminaron con 112 y 118 partículas después de 19 imágenes. En seco terminaron con cero.
+
+![Guagua de prueba bajo la lluvia con la rejilla y el letrero traseros](media/felo-estela.jpg)
+
+### El paso sur y el mapa de Hoya
+
+El [paso 480987896](palmas.md#paso-sur-de-profesor-reina) eleva a dieciséis el número de rebajes de este conjunto. En 48 encuentros con dos vehículos a velocidades iniciales de 3,2, 4,2 y 5,1 m/s, en seco y con lluvia, ambos sentidos se detuvieron y volvieron a salir. Los mínimos fueron 3,716 m de separación al peatón y 0,656 m de margen antes de la línea.
+
+En la curva se detectaron una torsión de 20,49 mm con la superficie de referencia y, en un primer ajuste, un hueco de 43,46 cm junto a un coche estacionado. Se revisó la geometría y se movió ese coche. En las 32.808 muestras de apoyo de la plaza, la torsión máxima con el perfil local fue de 2,86 mm. De los 240 recorridos, 96 cubrieron los tramos 25535 a 25543 en ambos sentidos con consignas de 14 y 21 km/h. El mínimo junto a los coches aparcados en esos 96 recorridos fue de 57 cm. También se completaron 288 recorridos en Barry con los doce coches.
+
+En cada vista de control de la malla se compararon 86.176 puntos de calzada, 1.058 trazos, 3.648 muestras de rueda y 6.744 de suela. Los máximos de diferencia de altura fueron 17,95, 0,49, 17,18 y 17,98 mm, respectivamente. Chrome completó 152 vistas sin bloqueo de cámara, con luz diurna, lluvia diurna, noche seca en baja y lluvia nocturna. Las nueve pruebas cortas de Felo y las dos salidas de Profesor Reina en Edge, Firefox y WebKit generaron informe. Se completaron además 42 trayectos insulares a los 21 destinos sin recolocaciones.
+
+En el primer [ensayo del mapa ampliado](../tools/check-menu-map.mjs) el rótulo de la salida ocultaba parte de la pintura. Se reservó espacio para los ocho pasos. En 390, 760, 761 y 1.360 píxeles de ancho y densidades de uno y dos píxeles físicos por píxel CSS, se detectaron las catorce franjas y los dos fragmentos, con el hueco libre. Las muestras se tomaron fuera del punto que marca el control. El dibujo de la isla completa necesitó seis o siete lecturas de las dimensiones del lienzo. El error al mantener el punto de zoom por debajo del cursor fue inferior a 0,000001 m.
+
+### Apertura del mapa y uso de programas en Electron
+
+En un Apple M2 Max se instrumentó temporalmente el menú para separar la construcción de la red, el mapa y la vista del coche. Desde la creación de la red hasta que quedó listo el mapa, el tiempo pasó de 711 y 722 ms a 43 y 41 ms al [reutilizar las coordenadas del centro](ingenieria.md#mediciones-del-menú-y-de-webgl). En esas dos parejas de aperturas de Diego, los tiempos completos hasta habilitar el inicio pasaron de 2,875 y 2,509 s a 0,896 y 0,815 s.
+
+Se probó después la compilación local ordinaria a 1.920 × 1.080 con lluvia nocturna. Cada pareja usa primero un perfil nuevo y luego el mismo perfil.
+
+| Medición | Diego Betancor Suárez | Profesor Reina, bandas |
+| --- | ---: | ---: |
+| Menú | 0,852 y 0,834 s | 0,832 y 0,820 s |
+| Preparación de la calle | 3,149 y 3,165 s | 4,719 y 3,658 s |
+| Programas enlazados y usados por inicio | 52 y 50 | 53 y 51 |
+| Enlaces durante la marcha | 0 | 0 |
+| Intervalos de presentación en ambos inicios | 1.650 | 1.399 |
+| Intervalo máximo | 33,3 ms | 35,3 ms |
+
+Se comprobó la continuidad del registro antes y después de conducir. En las dos calles quedaron sin usar un programa de material básico con mapa y niebla y otro de material personalizado, ambos de doble cara. Se mantuvieron para otras cámaras y condiciones. La medición abarca recorridos cortos, con los observadores activos y sin aislar la caché del controlador.
+
+### Cómo repetir la revisión
+
+Con los datos locales de [ingeniería](ingenieria.md), las ortofotos de [Profesor Reina](../geo/north.json) en la caché y el servidor de desarrollo abierto en 127.0.0.1, ejecutar desde la raíz.
+
+```sh
+.venv/bin/python geo/reina_sur.py --check
+npm run build
+npm test
+node --import tsx tools/barry-flow.mjs --convoy --full
+node --import tsx tools/pilar-drive.mjs --plaza
+node --import tsx tools/pilar-drive.mjs --barry
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --rain diegoPilarSurPlan diegoPilarSurHigh diegoPilarSurNear diegoPilarSurWalk diegoPilarSurBands diegoPilarSurCab
+node tools/park-front.mjs --mall --rain coachTail coachLook sprayPass sprayWheel
+node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames --trace-programs --trace-menu
+node tools/benchmark-desktop.mjs --reina-bands --night --trace-startup --trace-frames --trace-programs
+```
+
 ## Frenada a la salida de Doctor Julio Barry
 
 El 23 de diciembre de 2026 se reprodujeron dos maniobras entre Virgen del Pilar y la plaza con doce coches, dos direcciones, cinco momentos de salida, dos puntos de frenada y cuatro combinaciones de giro en una cola de tres coches. Los peatones estaban activos. El conductor automático del [ensayo](../tools/barry-brake.mjs) frena a fondo a 2,4 o 6,2 m del inicio del tramo de salida, espera tres segundos detenido y vuelve a arrancar. La consigna es de 4,65 o 5,7 m/s según la posición de frenada. Se utiliza el [coche con transmisión, suspensión y neumáticos a 120 Hz](ingenieria.md#segunda-llegada-al-paso-y-vehículos-largos).
@@ -43,8 +119,10 @@ En un Apple M2 Max a 1.920 × 1.080 se comparó la misma salida de noche con llu
 | Preparación de la calle con perfil nuevo | 10,393 s | 3,723 s |
 | Preparación de la calle en la segunda apertura | 3,688 s | 3,412 s |
 | Enlaces de programas por arranque | 50 | 52 |
-| Enlaces adicionales durante la conducción | 0 | 0 |
+| Enlaces adicionales durante la conducción | Sin verificar | Sin verificar |
 | Mayor intervalo de presentación en las dos aperturas | 26,0 ms | 34,9 ms |
+
+En esta comparación inicial, al terminar el registro del arranque también se desconectaba el observador de enlaces. Se retiran los dos ceros de la fila de conducción. La [medición posterior](#apertura-del-mapa-y-uso-de-programas-en-electron) comprueba que el observador permanece instalado.
 
 Se observaron 1.542 intervalos antes y 1.493 después, con una velocidad máxima de 23 km/h. Ninguno superó 50 ms. El menú tardó más en el primer inicio de la segunda serie. Las cachés de controladores pueden reutilizar programas entre perfiles y la duración de cada serie es breve. Estas cifras no permiten atribuir al cambio toda la reducción observada ni predecir la fluidez en equipos modestos. Se reproduce con `node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames --trace-programs` tras compilar.
 

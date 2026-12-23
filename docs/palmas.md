@@ -451,6 +451,26 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Paso sur de Profesor Reina
+
+El [paso 480987896](https://www.openstreetmap.org/node/480987896) de la [vía 40014592](https://www.openstreetmap.org/way/40014592) conserva el nodo de OpenStreetMap. Los tres recortes del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) cubren desde E 455990 y N 3109620 hasta E 456150 y N 3109800 en REGCAN95, huso 28. Se solicitaron 1.600 × 1.800 píxeles. La cuadrícula de 10 cm describe el servicio solicitado y no acredita una precisión de 10 cm. [Peticiones y huellas SHA-256](../geo/north.json) · [Medición](../geo/reina_sur.py) · [Resultados](../core/reina-sur.json). Ortofotos modificadas © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La fecha del vuelo de máxima actualidad queda sin determinar.
+
+La medición recorre 16 posiciones transversales. Sobre los 4,2 m centrales busca el intervalo más largo con mediana de brillo superior a 160 y anchura entre 25 y 82 cm. Para la longitud usa un umbral de 155. Los intervalos de las dos barras están en metros respecto al nodo, en el sentido de avance hacia la plaza.
+
+| Capa | Ventanas con respuesta | Barra sur | Barra norte | Bandas transversales detectadas |
+| --- | ---: | --- | --- | ---: |
+| Máxima actualidad | 15 | −3,37 a −2,77 | 2,83 a 3,35 | 8 |
+| 2021 | 14 | −3,33 a −2,79 | 2,83 a 3,33 | 0 |
+| 2018 | 13 | −3,39 a −2,73 | 2,79 a 3,39 | 0 |
+
+De las quince respuestas recientes, catorce miden entre 4,65 y 4,90 m de largo y entre 0,425 y 0,625 m de ancho. Cada una tiene una correspondencia transversal a menos de 20 cm en al menos un vuelo histórico. En el extremo oriental, el perfil a 4,14 m del eje solo resuelve dos trozos de alto contraste de 0,55 y 0,90 m. Se conservó el hueco entre ellos. Las imágenes no permiten atribuirlo a desgaste.
+
+![Planta de la curva, el paso y las dos líneas en JustDrive](media/reina-sur-planta.jpg)
+
+En el lado de la plaza se representan las cuatro bandas de 3,376 a 4,256 m de longitud. Las otras cuatro quedan documentadas en los datos para el siguiente cruce. Las bandas se tratan como pintura, sin inferir un resalto. Los [bordes y el eje](../core/reina-sur.ts) enlazan con los tramos 25535 a 25538. En el paso, los bordes estimados quedan a −10,30 y +4,60 m del eje de tráfico. La trayectoria a pie pasa por el centro de esa anchura y enlaza dos rebajes.
+
+En los dos solares, 2.083 celdas de un metro tienen al menos un 24 % de muestras de brillo inferior a 87. Esa distribución guía el reparto de piedra y matorral en el simulador. La sombra puede producir la misma respuesta. La posición de cada planta, los vehículos aparcados, las farolas y el perfil transversal son aproximaciones pendientes de comprobación en calle.
+
 ### La zona de juegos y las aceras de Barranco La Ballena
 
 El [parque infantil 1300774477](https://www.openstreetmap.org/way/1300774477) conserva su perímetro. Se revisó la posición de las cubiertas con los tres [recortes del IGN que incluyen la plaza](../geo/north.json). El [cálculo reproducible](../geo/plaza_play.py) utiliza píxeles de 10 cm en un disco de 6,4 m de radio. Selecciona regiones contiguas de 75 píxeles o más donde el azul supera 73 y aventaja al rojo en más de 18 unidades. Las cifras de la tabla son los centros de las regiones en metros respecto a E 456365,48 y N 3109871,40 de REGCAN95, huso 28. El primer valor crece hacia el este y el segundo hacia el sur.

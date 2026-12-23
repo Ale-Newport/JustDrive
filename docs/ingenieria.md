@@ -51,6 +51,28 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Guaguas en cola y visibilidad en los pasos
+
+El [conductor de la guagua](../core/transit.ts) comprueba la carrocería sobre la trayectoria futura cada 70 cm. Si detecta solape, divide nueve veces el intervalo entre la última muestra libre y la ocupada. El intervalo final mide como máximo 1,37 mm a lo largo de la guía. Esto reduce los saltos de la distancia de frenado. La búsqueda discreta aún puede omitir un roce breve entre dos muestras.
+
+Se planifica una separación de 2,10 m con la cola. Si hace falta terminar la frenada dentro de ese margen, quedan 70 cm de recorrido hasta el contacto previsto. Se mantienen los límites más restrictivos de líneas de detención, andenes y fin de recorrido. La [reserva del giro en Barry](../core/barry-lanes.ts) incluye la aproximación por −228915, −228914 y −228913 cuando la guagua avanza hacia la curva o espera detrás de otro vehículo. Una guagua detenida sola fuera de la curva puede dejar libre la salida.
+
+La [comprobación peatonal](../core/walk-motion.ts) invierte el sentido de la visual al pasar por detrás de la guagua. Cada obstáculo puede provocar una pausa distinta. Al girar un vehículo se comprueba también el barrido de la carrocería durante un máximo de 1,65 s. Se utiliza la velocidad de guiñada o una estimación a partir de dirección, batalla y velocidad, limitada a 1,1 rad/s. Se muestrea el arco cada 80 ms como máximo y se amplía la envolvente para cubrir el desplazamiento del peatón y de las esquinas en medio intervalo. Es una extrapolación local con velocidad y giro constantes.
+
+### Agua en las ruedas
+
+El [modelo de agua](../core/water.ts) calcula la lámina de cada rueda según el material, la pendiente, el peralte, el drenaje y la exposición a la lluvia. El [efecto visual](../apps/web/spray.ts) usa la lámina del neumático del jugador o muestrea el firme en los cuatro apoyos de cada vehículo próximo. La posición del tráfico es el centro entre ejes. Se corrige el desplazamiento respecto al centro de masas usado por el cálculo del coche.
+
+La orientación de la rueda y su radio de giro determinan el punto de salida y la velocidad de las gotas. Después se integra el arrastre horizontal hacia la velocidad del viento y la caída vertical bajo gravedad. No se emiten gotas en túneles, sin lámina o por debajo de 2,6 m/s. La [rueda de la guagua](../apps/web/coach-wheel.ts) incluye flanco curvo, cuatro canales, llanta perforada y tuercas. La forma y densidad de la nube son una elección visual.
+
+![Vista del ensayo de salpicaduras a la altura de la rueda trasera](media/felo-rueda.jpg)
+
+### Mediciones del menú y de WebGL
+
+Al presentar toda la isla, [el mapa](../apps/web/map.ts) resuelve el centro en pantalla una vez por dibujo. Antes consultaba las dimensiones del lienzo para cada coordenada proyectada de los 240.946 segmentos. Al ampliar Hoya se reutilizan el contorno del firme y los 1.058 trazos de [Virgen del Pilar y su entorno](../core/pilar.ts), agrupados por anchura. Se reservan los ocho pasos y las líneas de detención para evitar que los nombres de las salidas los tapen.
+
+La opción `--trace-menu` del [ensayo de escritorio](../tools/benchmark-desktop.mjs) añade marcas de tiempo a una [compilación temporal](../tools/scene-study.mjs). Esta opción requiere `--trace-startup`. La espera hasta que se habilita el botón se mide en el proceso de prueba y las fases del mapa en el navegador. Sus relojes tienen orígenes diferentes. Para medir el uso efectivo de los programas se observan `linkProgram` y la primera llamada a `useProgram`. El observador de arranque se desmonta antes de conducir y el ensayo comprueba que sigue activo el registro de la marcha.
+
 ## Preparación de materiales de la cabina y del firme
 
 Cuando está activa la iluminación HDR, la [primera preparación de cámaras](../apps/web/view.ts) solicita el enlace de los materiales de cabina y de una malla visible por cada variante de pavimento cargada. [El renderizador](../apps/web/lighting.ts) usa el destino HDR y la iluminación real de la escena. El controlador puede así trabajar en los enlaces mientras se calculan los reflejos. El resto de cámaras y la comprobación de programas conservan sus pasadas. Se restaura el destino anterior, incluida la cara y el nivel de mipmap, incluso si falla la compilación.
@@ -61,7 +83,7 @@ La [prueba de restauración](../tests/lighting-queue.test.ts) utiliza un renderi
 
 La [marcha](../core/walk-motion.ts) conserva la distancia recorrida cuando llega otro vehículo durante el arranque. Un segundo frenado a velocidad muy baja podía prolongar la marcha más de veinte segundos en una sola zancada. Ahora se calcula la velocidad máxima que deja espacio para frenar dentro del paso. El perfil integra la aceleración, el tramo a velocidad constante y la deceleración dentro de cada intervalo. Si no cabe el paso, el [pie en vuelo](../apps/web/street-gait.ts) aterriza antes y parte de ese apoyo al reanudar. Tras 0,66 s detenido puede recogerse el pie atrasado durante 0,43 s. Los tiempos se han elegido para la animación.
 
-En Siete Palmas el mismo cálculo se aplica a la conexión por la mediana. Solo se pide paso en las calzadas. Junto a una guagua que cede el paso, se proyecta una visual hacia un punto del carril contiguo situado 18 m aguas arriba. El modelo calcula dónde se despeja la esquina frontal de la guagua y busca un apoyo próximo desde el que mirar. La predicción de conflictos sigue recibiendo los vehículos del entorno, incluidos los que todavía no se ven. El cálculo de visibilidad se limita al plano horizontal y a guaguas casi paradas.
+En Siete Palmas el mismo cálculo se aplica a la conexión por la mediana. Solo se pide paso en las calzadas. Junto a una guagua que cede el paso, se proyecta una visual hacia un punto del carril contiguo situado 18 m aguas arriba. El modelo calcula dónde se despeja la esquina delantera o trasera de la guagua y busca un apoyo próximo desde el que mirar. La predicción de conflictos sigue recibiendo los vehículos del entorno, incluidos los que todavía no se ven. El cálculo de visibilidad se limita al plano horizontal y a guaguas casi paradas.
 
 El [parabrisas de la guagua](../apps/web/coach-glass.ts) tiene dos escobillas verticales. Cada una se mueve con dos brazos de igual longitud. La película de agua calcula el tiempo desde el último barrido a partir del ángulo y del sentido de giro de la escobilla. Los focos nocturnos no activan por sí solos el movimiento. La frecuencia y la densidad de gotas son aproximaciones visuales.
 

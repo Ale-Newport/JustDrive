@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Paso sur de Profesor Reina
+
+Busca **Profesor Reina · Bandas antes del paso sur** en el mapa y activa el tráfico en **Conducción libre**. En la curva, sigue las cuatro bandas blancas hasta el paso. La línea de detención queda antes de las franjas. Fíjate en el hueco entre los vehículos aparcados y el rebaje de la acera. Si hay una persona cruzando, espera a que termine. Las bandas están pintadas a ras de suelo en el simulador.
+
+![Las cuatro bandas de la curva con lluvia](media/reina-sur-bandas.jpg)
+
+Para volver en dirección a Barranco La Ballena, elige **Profesor Reina · Paso sur hacia la plaza**. Acerca el mapa con la rueda o con dos dedos para ver las franjas y la posición de las dos líneas. En la [vista desde arriba](media/reina-sur-planta.jpg) se ve que las aceras están a distinta distancia del eje de circulación.
+
+En Siete Palmas, una guagua detenida puede ocultar un coche en el carril contiguo. El peatón puede asomarse junto al frontal o detrás de la guagua. Esta [escena de prueba en Pintor Felo Monzón](media/felo-zaga.jpg) muestra la espera junto a la parte trasera. El vehículo con el letrero «En pruebas» solo aparece en el ensayo.
+
 ### Del buzón al parque
 
 En **Conducción libre**, activa el tráfico y elige **Plaza Barranco La Ballena · Salida**. Al llegar al paso de salida, mira a la derecha hacia el jardín y a la izquierda hacia la marquesina. La persona que viene por el paseo puede girar hacia el paso de salida. La acera junto a los juegos tiene un recorrido de unos 9,5 m antes del rebaje. En el otro extremo del aparcamiento, el acceso junto al buzón amarillo mide unos 5,1 m en el modelo.

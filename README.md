@@ -4,11 +4,15 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, busca **Profesor Reina · Bandas antes del paso sur** para [conducir por la curva de Hoya del Enamorado](docs/uso.md#paso-sur-de-profesor-reina). También puedes salir hacia la plaza desde el otro lado del paso. Acerca el mapa para ver las franjas y las líneas de detención.
+
+![Los dos sentidos se detienen en el paso sur de Profesor Reina](docs/media/reina-sur-paso.jpg)
+
 En la web puedes seguir [los accesos a la plaza](docs/uso.md#del-buzón-al-parque) junto al buzón y al jardín. En Siete Palmas, el peatón comprueba el carril que queda oculto tras una guagua y puede acortar un paso si llega otro coche. También puedes consultar las [pruebas de frenada con tráfico en Doctor Julio Barry](docs/pruebas.md#frenada-a-la-salida-de-doctor-julio-barry).
 
 ![Prueba de visibilidad bajo la lluvia frente al Centro Comercial Siete Palmas](docs/media/felo-guagua.jpg)
 
-En los [pasos de Hoya y Siete Palmas](docs/uso.md#esperas-en-pleno-cruce), un peatón puede detenerse entre carriles y seguir cuando quede espacio. El tráfico tiene en cuenta esa espera. En Virgen del Pilar, Profesor Reina, la plaza y Doctor Julio Barry, los neumáticos responden por separado a los [catorce rebajes](docs/pruebas.md#ruedas-sobre-los-rebajes-de-hoya).
+En los [pasos de Hoya y Siete Palmas](docs/uso.md#esperas-en-pleno-cruce), un peatón puede detenerse entre carriles y seguir cuando quede espacio. El tráfico tiene en cuenta esa espera. En Virgen del Pilar, Profesor Reina, la plaza y Doctor Julio Barry, los neumáticos responden por separado a los [dieciséis rebajes](docs/pruebas.md#el-paso-sur-y-el-mapa-de-hoya).
 
 ![Peatón detenido en Pintor Felo Monzón junto al centro comercial](docs/media/felo-espera.jpg)
 
