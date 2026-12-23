@@ -43,6 +43,7 @@ import { terraceWay, terracePavement } from "../../core/alferez-terrace.ts";
 import { meetingDriver } from "../../core/terrace-meeting.ts";
 import { hillWalker } from "../../core/hill-walker.ts";
 import { northPavement } from "../../core/alferez-norte.ts";
+import { barryStop, BarryStop } from "../../core/barry.ts";
 import { nearNorth, northSurvey, NorthStop } from "../../core/norte-frame.ts";
 import { mouthPavement } from "../../core/alferez-mouth.ts";
 import { forkPavement, nearFork } from "../../core/pirez-fork.ts";
@@ -1252,7 +1253,8 @@ export async function drive(
     ctx.stroke();
     ctx.fill();
   }
-  const northStop = new NorthStop();
+  const northStop = new NorthStop(),
+    barryCheck = new BarryStop();
   let lastBar: { edge: number; gap: number } | undefined;
   function roadCheck() {
     const closest = net.nearest(
@@ -1349,9 +1351,10 @@ export async function drive(
     if (d > 12) stopped = false;
     if (d < 9 && v < 0.5) stopped = true;
     const measured = signalPlan(control?.[1]);
-    if (
-      northStop.check(directed, bodyCenter(c, spec), spec.length, spec.width, v)
-    )
+    const body = bodyCenter(c, spec);
+    if (northStop.check(directed, body, spec.length, spec.width, v))
+      log("stop");
+    if (barryCheck.check(directed, body, spec.length, spec.width, v))
       log("stop");
     if (measured) {
       const gap = lightPosition(c, measured, directed).gap;
@@ -1370,7 +1373,8 @@ export async function drive(
       !stopped &&
       control &&
       !measured &&
-      control[1] !== northSurvey.stop
+      control[1] !== northSurvey.stop &&
+      control[1] !== barryStop
     ) {
       if (control[2] === "stop") log("stop");
       if (

@@ -1,4 +1,5 @@
 import { plazaHeight, plazaMarks, stopIsland } from "./barranco.ts";
+import { barryMarks, barryNorth } from "./barry.ts";
 import survey from "./pilar.json";
 import {
   reinaWay,
@@ -45,19 +46,23 @@ export const pilarWay = (id: number) =>
 export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
-  (p.x > 46046 && p.x < 46209 && p.z > 10070 && p.z < 10290);
+  (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10290);
 export function pilarTrim(i: number, l: number) {
   if (
     (i >= 56607 && i <= 56609) ||
     (i >= 224653 && i <= 224673) ||
     (i >= 25538 && i <= 25543) ||
-    (i >= 228909 && i <= 228915) ||
+    (i >= 228908 && i <= 228915) ||
+    (i >= 89703 && i <= 89706) ||
+    i === 57013 ||
+    i === 57014 ||
     (i >= 188731 && i <= 188738) ||
     i === 76361 ||
     i === 76362 ||
     i === 188712
   )
     return { start: 0, end: 0 };
+  if (i === 57015) return { start: 24, end: l };
   if (i === 160790) return { start: 0, end: 9 };
   if (i === 160791) return { start: 0, end: 0 };
   if (i === 56669 || i === 56670) return { start: 0, end: 0 };
@@ -199,11 +204,13 @@ export const banks: Pair[][] = [
   reinaNorth,
   reinaIsland,
   stopIsland,
+  barryNorth,
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
   ...reinaSouth,
   ...reinaCorner,
+  ...barryNorth,
   ...reinaNorth,
   ...reinaIsland,
   ...reinaNorth.slice(-1),
@@ -309,6 +316,7 @@ export const pilarMarks: Mark[] = [
   ...radaPaint,
   ...reinaPaint,
   ...plazaMarks,
+  ...barryMarks,
 ];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)

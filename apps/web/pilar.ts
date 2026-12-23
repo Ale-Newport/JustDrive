@@ -22,6 +22,13 @@ import { treeWell } from "./hoya.ts";
 import { frameScene, parkDetail, bankOutline, bankZ } from "./pilar-park.ts";
 import { buildPalms, parkPalms } from "./palms.ts";
 import type { Network } from "../../core/network.ts";
+import {
+  barryFinish,
+  ridgeFoot,
+  courtFoot,
+  cornerFoot,
+  ridgeWall,
+} from "./barry.ts";
 import type { Trunk } from "../../core/contact.ts";
 import {
   pilarPoint,
@@ -36,6 +43,7 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish =
+  barryFinish +
   plazaFinish +
   reinaFinish +
   `
@@ -163,6 +171,7 @@ const playApron = pave([
   [-234.8, -1.15],
   [-245.33, 4.81],
 ]);
+const barryPaving = [ridgeFoot, courtFoot, cornerFoot].map(pave);
 const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
@@ -367,6 +376,8 @@ export function pilarScene(
   }
   surface(deck, road);
   surface(cornerPaving, 0xb2a898, 0.098);
+  for (const paving of barryPaving) surface(paving, 0xada698, 0.123);
+  ridgeWall(props, own, pos, posts, quality);
   surface(letterBoxApron, 0xada698, 0.132);
   surface(playApron, 0xada698, 0.115);
   surface(play, 0x503d46, 0.154);
@@ -462,7 +473,8 @@ export function pilarScene(
       if (k === 7) depth = 2.58;
       if (k === 8) depth = 2.19;
       if (k === 9) depth = 2.86;
-      if (k === 8 && x < -244 && z < -6) depth = 1.3;
+      if (k === 8 && x < -244 && z < -6 && z > -38) depth = 1.3;
+      if (k === 12) depth = 2.85;
       if (k === 10) depth = 0.22;
       if (k === 11) depth = reinaLand(x, z) < 2.13 ? 1.26 : 0.26;
       if (k === 5) depth = z < -73 ? 2.16 : 1.75;
@@ -577,6 +589,8 @@ export function pilarScene(
     }
   }
   for (const [u, v, a] of [
+    [-282.81, -59.77, 2.11],
+    [-249.21, -65.13, 0.87],
     [-232.64, -15.58, 1.58],
     [-204.98, -15.7, 1.58],
     [-256.47, -23.16, 2.43],

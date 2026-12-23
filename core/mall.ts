@@ -231,6 +231,19 @@ export const mallSlab = (r: Boulevard, u: number, d: number) => {
   const tile = h - 0.009 * smooth((d - 0.18) / 0.12);
   return tile + (0.14 - tile) * clamp((d - 0.89) / 1.88);
 };
+// The crossing pair shares a 14 cm promenade. The shallow strip on
+// either side follows the nearer carriageway, including at the taper.
+export function mallFoot(p: Point, index: number) {
+  let h = 0.14;
+  for (let i = index; i < index + 2; i++) {
+    const r = boulevards[i];
+    const { u, q } = frame(p, r);
+    const depth = Math.abs(q) - kerbWidth(r, u, Math.sign(q));
+    if (depth <= 0) return 0.002;
+    h = Math.min(h, mallSlab(r, u, depth));
+  }
+  return h;
+}
 export function mallContact(
   r: Boulevard,
   p: Point,

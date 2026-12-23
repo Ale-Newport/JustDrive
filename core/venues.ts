@@ -598,6 +598,24 @@ export const venues: (Point & {
   },
   ...[
     {
+      name: "Doctor Julio Barry Rodríguez · Paso y STOP",
+      way: 159554250,
+      road: pilarPoint(-298.34, -64.32),
+      reverse: true,
+    },
+    {
+      name: "Virgen del Pilar · Paso de los portales",
+      way: 231532686,
+      road: pilarPoint(-241.9, -65.38),
+      reverse: false,
+    },
+  ].map((v) => ({
+    ...v,
+    area: "Hoya del Enamorado",
+    ...pilarPoint(-263.84, -43.34),
+  })),
+  ...[
+    {
       name: "Profesor Reina · Curva de la plaza",
       way: 40014592,
       road: pilarPoint(-265.9, 110.7),

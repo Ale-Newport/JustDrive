@@ -1,9 +1,4 @@
-import {
-  streetGait,
-  cycleLength,
-  legLength,
-  type Support,
-} from "./street-gait.ts";
+import { streetGait, legLength, type Support } from "./street-gait.ts";
 import { Trousers } from "./trousers.ts";
 import { stepGait } from "../../core/palm-steps.ts";
 import * as T from "three";
@@ -194,16 +189,24 @@ export class Pedestrian {
         ? p.distanceWalked
         : t * 1.31,
     );
+    const street =
+      steps || stride
+        ? undefined
+        : streetGait(
+            distance,
+            walking,
+            width,
+            height,
+            ground,
+            "leg" in p ? p.leg : undefined,
+          );
+    if (street) this.mesh.rotation.y -= street.turn;
     const cycles = stride
       ? stride.cycle
       : steps
         ? stepGait(steps.fraction, steps.up, -1).phase
-        : distance / cycleLength;
+        : street!.cycles;
     const phase = cycles % 1;
-    const street =
-      steps || stride
-        ? undefined
-        : streetGait(distance, walking, width, height, ground);
     const hip =
       street?.hip ??
       (stride
@@ -216,7 +219,7 @@ export class Pedestrian {
     this.torso.rotation.y = walking
       ? 0.066 *
         (street
-          ? -Math.sin(2 * Math.PI * phase)
+          ? -street.swing * Math.sin(2 * Math.PI * phase)
           : Math.cos(2 * Math.PI * phase))
       : 0;
     this.torso.material.color.setHex(shirt);
@@ -309,7 +312,7 @@ export class Pedestrian {
         Math.sqrt(Math.max(0, length ** 2 - (norm * 0.5) ** 2)) / norm;
       const kneeY = (hip + ankleY) / 2 - bend * ankleZ,
         kneeZ = ankleZ / 2 - bend * (hip - ankleY);
-      const x = sole ? sole.q / width : s * (foot ? 0.092 : 0.102);
+      const x = foot?.ankleX ?? (sole ? sole.q / width : s * 0.102);
       if (detail) this.trousers!.leg(s, x, hip, kneeY, kneeZ, ankleY, ankleZ);
       else {
         this.bone(jeans, x, hip, 0, kneeY, kneeZ, 0.096);
@@ -318,29 +321,32 @@ export class Pedestrian {
       }
       this.draw(
         0x302d28,
-        x,
+        foot?.upperX ?? x,
         foot?.upperY ?? ankleY - 0.022,
         foot?.upperZ ?? ankleZ - 0.046,
         0.067,
         0.064,
         0.144,
         foot?.pitch,
+        foot?.turn,
       );
       this.draw(
         0xe4ddca,
-        x,
+        foot?.soleX ?? x,
         foot?.soleY ?? ankleY - (sole ? 0.072 : 0.07),
         foot?.soleZ ?? ankleZ - 0.046,
         0.068,
         0.023,
         0.15,
         foot?.pitch,
+        foot?.turn,
       );
       // Opposite arm swing with fixed upper arm and forearm lengths.
       const shoulder = s * 0.216;
       const angle = walking
         ? street
-          ? -0.43 * Math.sin(f * 2 * Math.PI)
+          ? 0.074 * (1 - street.swing) -
+            street.swing * 0.43 * Math.sin(f * 2 * Math.PI)
           : 0.42 * Math.cos(f * 2 * Math.PI)
         : 0.074;
       const flex = angle - 0.26 + 0.13 * angle;

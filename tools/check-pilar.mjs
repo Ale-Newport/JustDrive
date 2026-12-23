@@ -1,3 +1,5 @@
+import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
+import { barryWalks, barryCars } from "../core/barry.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
 import { plazaCars, plazaWalks } from "../core/barranco.ts";
 import { crossingLevel } from "../apps/web/street-gait.ts";
@@ -59,7 +61,7 @@ export function checkPark(world, net) {
 export function checkPlaza(world, net) {
   const obstacles = [...world.trunks.values()]
     .flat()
-    .filter((p) => p.x > 46050 && p.x < 46165 && p.z > 10084 && p.z < 10270);
+    .filter((p) => p.x > 46050 && p.x < 46165 && p.z > 10045 && p.z < 10270);
   let nearest = Infinity,
     count = 0,
     where = [];
@@ -89,7 +91,11 @@ export function checkPlaza(world, net) {
       }
     }
   }
-  for (const p of plazaCars)
+  for (const turn of barryTurns) {
+    const route = barryRoute(net, turn);
+    for (let s = 0; s < route.length; s += 0.2) check(route.position(s));
+  }
+  for (const p of [...plazaCars, ...barryCars])
     check(p, cars[p.index].width, cars[p.index].length);
   const lane = plazaRoute();
   for (let s = 0; s < lane.length; s += 0.2) check(lane.position(s));
@@ -121,7 +127,7 @@ export function checkPilar(world, net, west = true) {
     check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
   for (let x = west ? -302.71 : -244.71; x < 26; x += 0.37)
     for (
-      let z = x < -107 && x > -166 ? -105.91 : x < -235 ? -38.99 : -27.19;
+      let z = x < -107 && x > -166 ? -105.91 : x < -235 ? -78.99 : -27.19;
       z < (x < -235 ? 122 : 62.2);
       z += 0.41
     ) {
@@ -176,7 +182,9 @@ export function checkPilar(world, net, west = true) {
     }
   if (west)
     for (const [first, last] of [
-      [228909, 228915],
+      [228908, 228915],
+      [57013, 57014],
+      [89703, 89706],
       [188731, 188738],
       [25538, 25542],
     ]) {
@@ -188,9 +196,20 @@ export function checkPilar(world, net, west = true) {
           }
     }
   if (west) {
+    for (const turn of barryTurns) {
+      const route = barryRoute(net, turn);
+      for (let s = 0; s < route.length; s += 0.2)
+        for (const side of [-0.85, 0.85])
+          test(at(0, side, route.position(s)), 0, "barry");
+    }
     // Match the projected contact of each sole to the triangles submitted
     // to the renderer. The reference profile is independent of the mesh.
-    for (const portal of [gardenWalk, reinaWalk, ...plazaWalks]) {
+    for (const portal of [
+      gardenWalk,
+      reinaWalk,
+      ...plazaWalks,
+      ...barryWalks,
+    ]) {
       for (let j = -140; j <= 140; j++) {
         const q = ((portal.half + 0.82) * j) / 140;
         for (const side of [-0.098, 0, 0.098]) {

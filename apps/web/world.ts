@@ -1,5 +1,6 @@
 import { islandFinish } from "./valeriano.ts";
 import { plazaRoof } from "./barranco.ts";
+import { barryCars } from "../../core/barry.ts";
 import { plazaCars } from "../../core/barranco.ts";
 import { reinaFacade } from "./reina.ts";
 import { reinaCars, reinaPoles } from "../../core/reina.ts";
@@ -1278,6 +1279,7 @@ export class World {
       ...radaCars,
       ...reinaCars,
       ...plazaCars,
+      ...barryCars,
       ...westCars,
     ];
   }
@@ -2432,6 +2434,7 @@ export class World {
                 Math.abs(a.z - diaz.z) < 61 &&
                 net.choices(-i).some((e) => net.diaz.has(-e)))) &&
             (i === 56595 ||
+              i === 89702 ||
               end < l - 3 ||
               (pirezCut > 0 && d === pirezCut) ||
               net.devices.nodes.has(net.to(i)) ||
@@ -2871,6 +2874,7 @@ export class World {
         !!this.skyline,
         shade,
       );
+      if (local === commercial) mesh.name = "mall-ground";
       if (this.reflection) mesh.layers.set(1);
       group.add(mesh);
     }
@@ -2931,7 +2935,7 @@ export class World {
         t,
         stair?.pitch,
         distance(pos, p) < 26,
-        "crossingNode" in pos
+        "crossingNode" in pos || "leg" in pos
           ? crossingGround(pos, this.height, originY)
           : undefined,
       );

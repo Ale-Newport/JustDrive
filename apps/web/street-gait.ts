@@ -1,6 +1,8 @@
+import { mallFoot } from "../../core/mall.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { indexPaint } from "../../core/markings.ts";
 import type { Point } from "../../core/network.ts";
+import { barryWalks, barryMarks } from "../../core/barry.ts";
 import { plazaWalks, plazaMarks } from "../../core/barranco.ts";
 import {
   gardenWalk,
@@ -13,10 +15,9 @@ import { at, frame } from "../../core/light-frame.ts";
 // Local metres. A complete cycle has two advances of 64 cm. The
 // overlapping support intervals leave 6.4 cm of double support.
 export const cycleLength = 1.28;
-const reach = 0.352;
 const half = cycleLength / 2;
-const landings = [gardenWalk, reinaWalk, ...plazaWalks];
-const stripes = indexPaint([...reinaPaint, ...plazaMarks]);
+const landings = [gardenWalk, reinaWalk, ...plazaWalks, ...barryWalks];
+const stripes = indexPaint([...reinaPaint, ...plazaMarks, ...barryMarks]);
 // The renderer raises the marking mesh by 16 mm to keep it clear of
 // the underlying triangles. This offset never changes tyre physics.
 export function crossingLevel(point: Point, crossing: typeof gardenWalk) {
@@ -32,6 +33,12 @@ export function crossingGround(
   height: (x: number, z: number) => number,
   origin: number,
 ): Support | undefined {
+  const boulevard = p.leg?.boulevard;
+  if (boulevard !== undefined)
+    return (forward, lateral) => {
+      const point = at(forward, lateral, p);
+      return height(point.x, point.z) + mallFoot(point, boulevard) - origin;
+    };
   const crossing = landings.find((w) => w.node === p.crossingNode);
   if (!crossing) return;
   return (forward, lateral) => {
@@ -40,6 +47,17 @@ export function crossingGround(
   };
 }
 
+type Leg = Walker["leg"];
+const unit = (t: number) => Math.max(0, Math.min(1, t));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+function heading(leg: Leg, s: number) {
+  return leg?.turn ? leg.turn * smooth(unit(1 - (leg.length - s) / 1.28)) : 0;
+}
+// Spread the last partial step over the whole leg. The trailing shoe
+// then closes beside the leading one, even when the next light is red.
+function advance(leg: Leg) {
+  return leg ? leg.length / Math.max(1, Math.round(leg.length / half)) : half;
+}
 // A stance is attached to a world station, even if the render pool was
 // recycled or simulation time advanced by several ticks. The swing foot
 // leaves and reaches the ground with zero world velocity.
@@ -50,36 +68,56 @@ export function shoe(
   width: number,
   height: number,
   ground?: Support,
+  leg?: Leg,
 ) {
-  const offset = side > 0 ? half : 0;
+  const step = advance(leg),
+    period = 2 * step,
+    reach = step * 0.55;
+  const offset = side > 0 ? step : 0;
+  const limit = leg?.length ?? Infinity;
   const last =
-    Math.floor((distance - offset + reach) / cycleLength) * cycleLength +
-    offset;
+    Math.floor((distance - offset + reach) / period) * period + offset;
   const release = Math.max(0, last + reach);
-  const land = last + cycleLength - reach;
-  const t = walking
-    ? Math.max(0, Math.min(1, (distance - release) / (land - release)))
-    : 0;
-  const ease = t * t * (3 - 2 * t);
-  const travel = walking
-    ? Math.max(0, last) * (1 - ease) + (last + cycleLength) * ease - distance
-    : 0;
+  const land = Math.min(limit, last + period - reach);
+  const t =
+    walking && land > release
+      ? unit((distance - release) / (land - release))
+      : 0;
+  const ease = smooth(t);
+  const from = walking ? Math.max(0, last) : distance;
+  const to = walking ? Math.min(limit, last + period) : distance;
+  const travel = from + (to - from) * ease - distance;
+  const lateral = side * 0.092 * width;
+  const h0 = heading(leg, from),
+    h1 = heading(leg, to);
+  const body = heading(leg, distance),
+    foot = h0 + (h1 - h0) * ease;
+  const relative = foot - body;
+  // Resolve the fixed footprint in the rotating pelvis frame. The
+  // renderer scales the local X axis by the person's shoulder width.
+  const forward = travel * Math.cos(body) - lateral * Math.sin(relative);
+  const ankleX =
+    (-travel * Math.sin(body) + lateral * Math.cos(relative)) / width;
   const wave = Math.sin(Math.PI * t) ** 2;
   const pitch = wave * (-0.13 - 0.34 * Math.cos(Math.PI * t));
   const sin = Math.sin(pitch),
     cos = Math.cos(pitch);
   // Rotate both components of the ankle-to-sole offset about local X.
-  const soleZ = -travel - 0.046 * cos - 0.072 * sin;
-  // Interpolate the two fixed supports during swing. Sampling under
-  // a moving foot would make it bob as it passes above every stripe.
+  const soleOffset = 0.046 * cos + 0.072 * sin;
+  const soleZ = -forward - soleOffset * Math.cos(relative);
+  const soleX = ankleX + (soleOffset * Math.sin(relative)) / width;
+  // Sample both fixed supports in the original street frame. The
+  // elevation must not follow the swinging foot across a kerb.
   let surface = 0;
   if (ground) {
-    const lateral = side * 0.092 * width;
-    if (t > 0 && t < 1) {
-      const start = ground(Math.max(0, last) - distance + 0.046, lateral);
-      const end = ground(last + cycleLength - distance + 0.046, lateral);
-      surface = (start + (end - start) * ease) / height;
-    } else surface = ground(-soleZ, lateral) / height;
+    const support = (s: number, angle: number) =>
+      ground(
+        s - distance + 0.046 * Math.cos(angle) - lateral * Math.sin(angle),
+        lateral * Math.cos(angle) + 0.046 * Math.sin(angle),
+      );
+    const start = support(from, h0);
+    surface =
+      (t === 0 ? start : start + (support(to, h1) - start) * ease) / height;
   }
   const clearance = wave * (0.069 + 0.026 * Math.cos(Math.PI * t));
   // Distance from the centre of an inclined ellipsoid to the road.
@@ -90,9 +128,13 @@ export function shoe(
     soleY,
     surface,
     ankleY: soleY + 0.072 * cos - 0.046 * sin,
-    ankleZ: -travel,
+    ankleX,
+    ankleZ: -forward,
+    soleX,
+    turn: -Math.atan2(Math.sin(relative) / width, Math.cos(relative)),
+    upperX: soleX - (0.052 * sin * Math.sin(relative)) / width,
     upperY: soleY + 0.052 * cos,
-    upperZ: soleZ + 0.052 * sin,
+    upperZ: soleZ + 0.052 * sin * Math.cos(relative),
   };
 }
 
@@ -103,14 +145,27 @@ export function streetGait(
   width: number,
   height: number,
   ground?: Support,
+  leg?: Leg,
 ) {
-  const left = shoe(distance, -1, walking, width, height, ground);
-  const right = shoe(distance, 1, walking, width, height, ground);
-  const wave = walking ? Math.sin((2 * Math.PI * distance) / cycleLength) : 0;
+  distance = leg?.distance ?? distance;
+  const left = shoe(distance, -1, walking, width, height, ground, leg);
+  const right = shoe(distance, 1, walking, width, height, ground, leg);
+  const cycles = distance / (2 * advance(leg));
+  const wave = walking ? Math.sin(2 * Math.PI * cycles) : 0;
   const free = 0.94 + (left.surface + right.surface) / 2 - 0.059 * wave * wave;
   // Limit pelvis travel before solving either knee. Leave a small bend
   // with both feet in contact to avoid hyperextension at heel strike.
   const limit = (s: typeof left) =>
     s.ankleY + Math.sqrt((legLength - 0.002) ** 2 - s.ankleZ ** 2);
-  return { left, right, hip: Math.min(free, limit(left), limit(right)) };
+  const swing = leg
+    ? smooth(unit(Math.min(distance, leg.length - distance) / 0.48))
+    : 1;
+  return {
+    left,
+    right,
+    cycles,
+    swing,
+    turn: heading(leg, distance),
+    hip: Math.min(free, limit(left), limit(right)),
+  };
 }

@@ -264,6 +264,24 @@ for (const [x, z, yaw, index] of [
 }
 const grid = terrainGrid(
   (x, z) => {
+    // At the T the 5 m grid also samples the verge above Barry and
+    // the court below Pilar. Keep the longitudinal component of the
+    // measured slope and damp the transverse one on each approach.
+    if (z < -35) {
+      const west = x < -265;
+      const yaw = west ? 0.538 : 2.455;
+      const c = Math.cos(yaw),
+        s = Math.sin(yaw);
+      const dx = x + (west ? 280.155 : 254.142),
+        dz = z + (west ? 53.676 : 54.555);
+      const u = c * dx + s * dz,
+        q = c * dz - s * dx;
+      const k =
+        ease(Math.abs(q), 18, 6) *
+        ease(u, west ? 14 : 12, west ? 0 : 1) *
+        ease(z, -35, -49);
+      return plazaPoint(x + 0.78 * q * k * s, z - 0.78 * q * k * c);
+    }
     // Compress the terrain under the hill-facing shoulder along the
     // southern arc without changing longitudinal drainage in the lot.
     if (z > 35 && x > -285) {
@@ -280,16 +298,16 @@ const grid = terrainGrid(
     return plazaPoint(x, z);
   },
   -330,
-  -65,
+  -110,
   28,
-  49,
+  58,
 );
 export function plazaHeight(net: Network, u: number, v: number, h: number) {
-  if (u <= -316 || u >= -230 || v <= -50 || v >= 157) return h;
+  if (u <= -316 || u >= -230 || v <= -91 || v >= 157) return h;
   const w =
     ease(u, -316, -301) *
     ease(u, -230, -248) *
-    ease(v, -50, -34) *
+    ease(v, -91, -71) *
     ease(v, 157, 127);
   return blend(h, grid(net, u, v), w);
 }

@@ -180,7 +180,7 @@ export class AvenueCrossings {
         trip.depart === undefined
           ? 0
           : Math.min(1, ((time - trip.depart) * speed) / Math.hypot(dx, dz));
-      const person = {
+      const person: Walker = {
         x: first.x + dx * progress,
         z: first.z + dz * progress,
         yaw: Math.atan2(dz, dx),
@@ -188,6 +188,22 @@ export class AvenueCrossings {
         distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
         progress,
       };
+      if (mall) {
+        const next = path[trip.leg + 2],
+          length = Math.hypot(dx, dz);
+        // Keep the reservation, heading and accumulated world distance.
+        // Only the rendered body leads the turn across the refuge.
+        const turn = next
+          ? Math.atan2(next.z - last.z, next.x - last.x) - person.yaw
+          : 0;
+        person.leg = {
+          length,
+          distance: progress * length,
+          turn: Math.atan2(Math.sin(turn), Math.cos(turn)),
+          boulevard: 2 * (j % 2),
+        };
+        person.style = 3 + j;
+      }
       this.walkers.push(
         mall
           ? person

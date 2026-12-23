@@ -7,6 +7,16 @@ import {
   courtEdge,
   plazaLanding,
 } from "./barranco.ts";
+import {
+  barryLanding,
+  barrySetback,
+  barryStop,
+  barryPole,
+  barryWalks,
+  barryWays,
+  barrySouth,
+  barryCourt,
+} from "./barry.ts";
 import survey from "./profesor-reina.json";
 import type { Pair } from "./pilar.ts";
 import type { Parked } from "./parking.ts";
@@ -22,14 +32,18 @@ export const reinaWay = (id: number) =>
   id === 1300774486 ||
   id === 40014592 ||
   id === aisleWay ||
-  id === bendWay;
+  id === bendWay ||
+  barryWays.includes(id);
 export const reinaControl = {
   slip: survey.slip,
   merge: survey.merge,
   give: survey.give,
 };
 export const reinaNode = (id?: number) =>
-  id === survey.north || id === survey.south;
+  id === survey.north ||
+  id === survey.south ||
+  id === barryWalks[0].node ||
+  id === barryWalks[1].node;
 const pos = (x: number, z: number, yaw = 0) => ({
   x: 46365.48 + x,
   z: 10128.6 + z,
@@ -59,6 +73,7 @@ export const diagonal = (s: number, q: number): Pair => [
 export const reinaStation = (x: number, z: number) =>
   cs * (x + 223.18) + sn * (z - 30.1);
 export function reinaLand(x: number, z: number) {
+  if (z < -38 && x < -238) return barryLanding(x, z);
   if (x < -239) return plazaLanding(x, z);
   if (x > -217 || x < -237) return Infinity;
   if (z > 18 && z < 41) return Math.abs(reinaStation(x, z) - reinaWalk.u);
@@ -70,6 +85,8 @@ export function reinaSlab(d: number, depth: number) {
   return blend(0.134 + 0.018 * Math.min(depth, 1), 0.019 + 0.077 * depth, ramp);
 }
 export function reinaSetback(node: number, edge: number) {
+  const offset = barrySetback(node, edge);
+  if (offset !== undefined) return offset;
   if (node === survey.north) {
     const centre = survey.points["480987686"][0];
     return edge > 0 ? centre - ma.west[0] : ma.east[1] - centre;
@@ -79,6 +96,7 @@ export function reinaSetback(node: number, edge: number) {
   return 1.28 + (edge > 0 ? -south.extent[0] : south.extent[1]);
 }
 export const reinaPoles = new Map([
+  [barryStop, barryPole],
   [survey.slip, pos(-204.86, 8.48)],
   [survey.give, pos(-182.84, -2.16)],
   [survey.merge, pos(-168.82, -0.91)],
@@ -126,8 +144,10 @@ export const reinaCorner: Pair[] = [
   [-237.46, -5.11],
   [-239.74346, -6.09114],
   ...lotEdge,
+  ...barrySouth,
 ];
 export const reinaNorth: Pair[] = [
+  ...barryCourt,
   ...courtEdge,
   [-239.21654, -14.67],
   [-236.64, -13.6],

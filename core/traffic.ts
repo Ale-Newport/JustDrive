@@ -52,6 +52,14 @@ import {
   onReina,
 } from "./reina-lanes.ts";
 import { onPlaza, plazaLane, plazaReserve } from "./barranco-lanes.ts";
+import { barryStop } from "./barry.ts";
+import {
+  barryEntry,
+  barryLane,
+  barryReserve,
+  onBarry,
+  inBarry,
+} from "./barry-lanes.ts";
 import { reinaNode } from "./reina.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
@@ -428,6 +436,7 @@ export class Traffic {
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
         distance(pos, pirez) < 24 ||
+        inBarry(i) ||
         inPilar(pos) ||
         inMini(pos) ||
         distance(pos, aulagaNode) < 24 ||
@@ -605,6 +614,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          barryLane(net, i, a.next, this.random) ??
           plazaLane(i, a.next) ??
           parkingLane(i, a.next) ??
           reinaLane(i) ??
@@ -659,6 +669,15 @@ export class Traffic {
         (i === -56604 && a.next === 188647 && d < 18)
       )
         a.indicator = 1;
+      if (onBarry(a.lane)) {
+        const turn = a.lane.barry;
+        a.indicator =
+          turn === "EW" || turn === "WS"
+            ? 1
+            : turn === "SW" || turn === "WE"
+              ? -1
+              : 0;
+      }
       if (onPlaza(a.lane))
         a.indicator = Number(i === 228912 || i === 188731 || i === 188738);
       if (onReina(a.lane))
@@ -703,6 +722,7 @@ export class Traffic {
       }
       if (
         (i === 224673 && a.next === 224653) ||
+        barryEntry(a.next) ||
         miniEntry(a.next) ||
         pilarEntry(a.next) ||
         a.next === 224666 ||
@@ -788,6 +808,9 @@ export class Traffic {
       if (i === -224660 && a.next === -224670)
         target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
+        (onBarry(a.lane) || i === -57015 || i === -57014 || i === -57013
+          ? barryReserve(a, a.lane, [...this.agents, player, ...buses], dt)
+          : undefined) ??
         (onPlaza(a.lane)
           ? plazaReserve(
               a,
@@ -910,7 +933,7 @@ export class Traffic {
         } else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
           gap = Math.min(gap, upperGap(a.next, distance));
         else if (
-          (ahead?.[2] === "stop" && i !== 56716) ||
+          (ahead?.[2] === "stop" && i !== 56716 && ahead[1] !== barryStop) ||
           phase === "red" ||
           (phase === "amber" && distance > 4.8 + (a.v * a.v) / 8) ||
           (crossing &&
@@ -963,6 +986,7 @@ export class Traffic {
         (kind === "stop" &&
           !a.done &&
           control?.[1] !== northSurvey.stop &&
+          control?.[1] !== barryStop &&
           !onRada(a.lane) &&
           !reinaStop(i) &&
           i !== 56717) ||
@@ -1300,6 +1324,9 @@ export class Traffic {
             (i >= -76364 && i <= -76361) ||
             i === 56669 ||
             i === 56668 ||
+            i === -57015 ||
+            i === -57014 ||
+            i === 89703 ||
             i === 56631) &&
           along > 0 &&
           Math.abs(across) < 1.86 &&

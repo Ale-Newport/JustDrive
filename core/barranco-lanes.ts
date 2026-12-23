@@ -96,6 +96,43 @@ function road(
 // The first lane diverges before the OSM turn node to make space for the
 // island. The bend remains a through lane for all other journeys.
 function build() {
+  const west = Math.atan2(-42.7, -73);
+  road(
+    57013,
+    [
+      [-263.88, -43.3],
+      [-272.68, -49],
+      [-280.18, -53.7],
+      [-353.18, -96.4],
+    ],
+    Math.atan2(-5.7, -8.8),
+    west,
+    [10.485, 8.851, 84.571],
+  );
+  const turn = Math.atan2(7.5, -4.6);
+  road(
+    89703,
+    [
+      [-239.48, -67.5],
+      [-254.18, -54.6],
+      [-258.48, -50.2],
+      [-261.38, -46.9],
+      [-263.88, -43.3],
+    ],
+    Math.atan2(19.4, -18.2),
+    turn,
+    [19.558, 6.152, 4.393, 4.383],
+  );
+  road(
+    228908,
+    [
+      [-263.88, -43.3],
+      [-265.98, -37.3],
+    ],
+    turn,
+    Math.atan2(6, -2.1),
+    [6.357],
+  );
   road(
     228909,
     bendGuide,
@@ -195,7 +232,11 @@ function build() {
 }
 export const inAisle = (e: number) => e >= 188731 && e <= 188738;
 const fitted = (e: number) =>
-  (e >= 228909 && e <= 228915) || (e >= 25538 && e <= 25542) || inAisle(e);
+  (e >= 57013 && e <= 57015) ||
+  (e >= 89703 && e <= 89706) ||
+  (e >= 228908 && e <= 228915) ||
+  (e >= 25538 && e <= 25542) ||
+  inAisle(e);
 export function plazaPose(e: number, t: number) {
   if (!fitted(Math.abs(e))) return;
   if (!route) build();

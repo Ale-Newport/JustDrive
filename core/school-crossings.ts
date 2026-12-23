@@ -24,6 +24,7 @@ import {
   diegoRow,
   diegoSlab,
 } from "./diego.ts";
+import { barryWalks } from "./barry.ts";
 import { plazaWalks } from "./barranco.ts";
 import { gardenWalk, reinaWalk, reinaSlab } from "./reina.ts";
 import { westAxis, westWalk, westSlab } from "./pilar-west.ts";
@@ -137,13 +138,13 @@ const rows = [
     range: 105,
     delay: 3,
   },
-  ...[gardenWalk, reinaWalk, ...plazaWalks].map((row, i) => ({
+  ...[gardenWalk, reinaWalk, ...plazaWalks, ...barryWalks].map((row, i) => ({
     row,
     axis: row.axis,
     centre: 0,
     half: row.half,
     range: 74,
-    delay: 3 + 5 * i,
+    delay: i >= 4 ? 4 + 5 * (i - 4) : 3 + 5 * i,
   })),
 ];
 
@@ -340,10 +341,16 @@ export class SchoolCrossings {
       if (
         initial === gardenWalk ||
         initial === reinaWalk ||
-        plazaWalks.some((w) => w === initial)
+        plazaWalks.some((w) => w === initial) ||
+        barryWalks.some((w) => w === initial)
       ) {
         if (person.walking) this.reinaOccupied.add(initial.node);
         person.crossingNode = initial.node;
+        person.leg = {
+          length: 2 * span,
+          distance: progress * 2 * span,
+          turn: 0,
+        };
         const d = Math.abs(q) - site.half;
         if (d > 0) person.elevation = reinaSlab(0, d);
       }

@@ -32,7 +32,8 @@ export function meshProbe(world, west, east, north, south, groundOnly = false) {
   const grid = new Map();
   for (const sector of world.sectors.values()) {
     sector.traverse((o) => {
-      if (groundOnly && o.name !== "street-ground") return;
+      if (groundOnly && o.name !== "street-ground" && o.name !== "mall-ground")
+        return;
       const p = o.geometry?.getAttribute("position");
       if (!p || o.geometry.index || o.isInstancedMesh) return;
       for (let i = 0; i < p.count; i += 3) {

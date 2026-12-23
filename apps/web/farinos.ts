@@ -74,10 +74,18 @@ export function buildFarinos(
     }
   }
   for (const [index, path] of returns.entries()) {
+    const end = path[index % 2 ? path.length - 1 : 0];
     const edge =
       (p: (typeof path)[number]) =>
-      (d: number, h = 0) =>
-        surface(p.x + p.nx * d, p.z + p.nz * d, p.height + h);
+      (d: number, h = 0) => {
+        // Meet the dropped kerb of Felo Monzón at the seam. The taller
+        // rounded coping belongs to the arc away from the zebra.
+        const rise =
+          h > 0
+            ? h * Math.min(1, Math.hypot(p.x - end.x, p.z - end.z) / 1.52)
+            : h;
+        return surface(p.x + p.nx * d, p.z + p.nz * d, p.height + rise);
+      };
     for (let j = 1; j < path.length; j++) {
       const a = path[j - 1],
         e = path[j],

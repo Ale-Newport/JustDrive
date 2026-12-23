@@ -1,4 +1,4 @@
-// node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza]
+// node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza | --barry]
 import assert from "node:assert/strict";
 import { frame, at } from "../core/light-frame.ts";
 import { angle, clamp, distance } from "../core/network.ts";
@@ -14,10 +14,19 @@ import { reinaRoute, reinaTurns } from "../core/reina-lanes.ts";
 import { reinaCars } from "../core/reina.ts";
 import { plazaCars } from "../core/barranco.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
+import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
+import { barryGap, barryCars } from "../core/barry.ts";
+const barry = process.argv.includes("--barry");
 const plaza = process.argv.includes("--plaza");
 const reina = process.argv.includes("--reina");
 const rada = process.argv.includes("--rada");
-const parked = [...pilarCars, ...radaCars, ...reinaCars, ...plazaCars];
+const parked = [
+  ...pilarCars,
+  ...radaCars,
+  ...reinaCars,
+  ...plazaCars,
+  ...barryCars,
+];
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
 const segment = (edge) => ({
@@ -65,29 +74,71 @@ function plazaRoutes() {
     ),
   ];
 }
-const routes = plaza
-  ? plazaRoutes()
-  : reina
-    ? reinaTurns.map((key) =>
-        extend(
-          { ...reinaRoute(key), pilar: key },
-          key === "SE" ? [25542, 25543] : key === "WS" ? [224673] : [-224660],
-          key === "SE" ? [224660] : [-25543, -25542],
-        ),
-      )
-    : rada
-      ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
-      : process.argv.includes("--south")
-        ? pilarTurns
-            .filter((k) => k.includes("S"))
-            .map((key) =>
-              extend(
-                pilarRoute(key),
-                key[0] === "S" ? [56607, 56608] : [],
-                key[1] === "S" ? [-56608, -56607] : [],
+function barryRoutes() {
+  const legs = {
+    W: [57014, 57015],
+    S: [228909, 228910, 228911, 228912],
+    E: [-89703],
+  };
+  return barryTurns.map((key) => {
+    const route = barryRoute(net, key);
+    const before = legs[key[0]].map((n) => -n).reverse();
+    const after = legs[key[1]];
+    const approach = (edge) =>
+      Math.abs(edge) === 57015
+        ? {
+            edge,
+            length: 21,
+            position: (t) =>
+              net.point(
+                edge,
+                edge > 0
+                  ? (t * 21) / net.len(edge)
+                  : 1 - ((1 - t) * 21) / net.len(edge),
+                true,
               ),
-            )
-        : pilarTurns.map(pilarRoute);
+          }
+        : segment(edge);
+    return extend(
+      {
+        ...route,
+        pilar: key,
+        edges: [
+          ...before.map(approach),
+          ...route.edges,
+          ...after.map(approach),
+        ],
+      },
+      [],
+      [],
+    );
+  });
+}
+const routes = barry
+  ? barryRoutes()
+  : plaza
+    ? plazaRoutes()
+    : reina
+      ? reinaTurns.map((key) =>
+          extend(
+            { ...reinaRoute(key), pilar: key },
+            key === "SE" ? [25542, 25543] : key === "WS" ? [224673] : [-224660],
+            key === "SE" ? [224660] : [-25543, -25542],
+          ),
+        )
+      : rada
+        ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
+        : process.argv.includes("--south")
+          ? pilarTurns
+              .filter((k) => k.includes("S"))
+              .map((key) =>
+                extend(
+                  pilarRoute(key),
+                  key[0] === "S" ? [56607, 56608] : [],
+                  key[1] === "S" ? [-56608, -56607] : [],
+                ),
+              )
+          : pilarTurns.map(pilarRoute);
 function surface(model) {
   let count = 0,
     grade = 0,
@@ -115,7 +166,16 @@ function surface(model) {
 const old = surface(prior),
   current = surface(net);
 console.log({ old, current });
-if (plaza)
+if (barry)
+  assert.ok(
+    current.twist < 0.005 &&
+      current.change < 0.011 &&
+      current.bank < 0.04 &&
+      current.grade < 0.095 &&
+      current.twist < old.twist &&
+      current.change < old.change,
+  );
+else if (plaza)
   assert.ok(
     current.twist < 0.005 &&
       current.bank < old.bank &&
@@ -158,8 +218,11 @@ function drive(route, index, speed, film) {
   c.gear = 1;
   for (const w of c.tyres) w.omega = c.v / spec.wheel;
   c.rpm = gearRPM(c, 1);
-  const stop =
-    reina || plaza ? route.stop !== undefined : rada && route.pilar[0] === "N";
+  const stop = barry
+    ? route.barry[0] === "W"
+    : reina || plaza
+      ? route.stop !== undefined
+      : rada && route.pilar[0] === "N";
   let dwell = 0,
     margin = Infinity;
   let edge = a.edge,
@@ -210,8 +273,9 @@ function drive(route, index, speed, film) {
     }
     // Brake to a standstill before the measured stripe, then drive
     // through the turn from rest with the same tyres and driveline.
-    const delta =
-      reina || plaza
+    const delta = barry
+      ? barryGap(body, spec.length, spec.width)
+      : reina || plaza
         ? route.stop - travel - spec.length * 0.5
         : radaBar - pilarLocal(body)[1] - spec.length * 0.5;
     const braking = stop && dwell < 45;
@@ -295,7 +359,7 @@ function drive(route, index, speed, film) {
 for (const high of [false, true]) {
   for (const route of routes) {
     const speed =
-      rada || reina || (plaza && route.pilar !== "lot")
+      barry || rada || reina || (plaza && route.pilar !== "lot")
         ? high
           ? 21
           : 14
@@ -306,7 +370,28 @@ for (const high of [false, true]) {
       [0, 3].map((w) => drive(route, i, speed, w)),
     );
 
-    if (plaza)
+    if (barry)
+      assert.ok(
+        results.every(
+          (r) =>
+            r.error < 0.7 &&
+            r.gap > 0.28 &&
+            r.minimum > 1100 &&
+            r.margin > 1.17,
+        ),
+        JSON.stringify(
+          results
+            .filter(
+              (r) =>
+                r.error >= 0.7 ||
+                r.gap <= 0.28 ||
+                r.minimum <= 1100 ||
+                r.margin <= 1.17,
+            )
+            .slice(0, 2),
+        ),
+      );
+    else if (plaza)
       assert.ok(
         results.every(
           (r) =>
@@ -358,14 +443,16 @@ for (const high of [false, true]) {
       route.pilar,
       speed,
       results.length,
-      ...(plaza || rada || reina
+      ...(barry || plaza || rada || reina
         ? [
             "error",
             "peak",
             "minimum",
             "gap",
             ...(reina || plaza ? ["junctionGap"] : []),
-            ...(route.stop !== undefined || route.pilar[0] === "N"
+            ...(route.stop !== undefined ||
+            route.pilar[0] === "N" ||
+            (barry && route.pilar[0] === "W")
               ? ["margin"]
               : []),
           ]

@@ -70,6 +70,72 @@ const bindShopping = streetMask(
   alferezGrates.length,
 );
 
+// The last millimetres of the axes do not line up across Felo Monzón.
+// Bridge their end sections in world coordinates, leaving the measured
+// kerb lines in place. The side towards Fariñós falls away to the island.
+function closeMedian(
+  b: Batch,
+  net: Network,
+  inside: (x: number, z: number) => boolean,
+  west: (typeof boulevards)[number],
+  east: typeof west,
+) {
+  for (const ring of [true, false]) {
+    const end = (west.index === 0) === ring;
+    const u = end ? west.length : 0,
+      v = end ? 0 : east.length;
+    const l = at(u, -kerbWidth(west, u, -1), west),
+      r = at(v, -kerbWidth(east, v, -1), east);
+    const span = Math.hypot(l.x - r.x, l.z - r.z);
+    const dir = end ? 1 : -1;
+    const depth = ring ? 0.52 : 5.54;
+    const point = (d: number, q: number): V => {
+      const a = at(d * dir, 0, l),
+        c = at(-d * dir, 0, r);
+      const x = a.x + ((c.x - a.x) * q) / span,
+        z = a.z + ((c.z - a.z) * q) / span;
+      const h = ring
+        ? mallSlab(west, u, Math.min(q, span - q)) - (d < 0 ? 0.009 : 0)
+        : 0.127;
+      const fade = ring ? Math.min(1, Math.max(0, (d - 0.64) / 1.55)) : 0;
+      return [x, net.height(x, z) + h + (0.021 - h) * fade, z];
+    };
+    const bands = ring
+      ? [
+          depth,
+          0.89,
+          1.83,
+          2.77,
+          span / 2,
+          span - 2.77,
+          span - 1.83,
+          span - 0.89,
+          span - depth,
+        ]
+      : [depth, span / 2, span - depth];
+    const offsets = ring
+      ? [-0.23, 0.14, 0.64, 1.41, 2.19]
+      : [-0.08, 0.72, 1.6, 2.61, 3.8, 5.3, 6.45];
+    for (let i = 1; i < offsets.length; i++) {
+      const d = offsets[i - 1],
+        s = offsets[i];
+      for (let j = 1; j < bands.length; j++) {
+        const a = bands[j - 1],
+          c = bands[j],
+          mid = point((d + s) / 2, (a + c) / 2);
+        if (inside(mid[0], mid[2]))
+          b.quad(
+            point(d, a),
+            point(s, a),
+            point(s, c),
+            point(d, c),
+            ring ? 0xb7a694 : 0xbfb8ab,
+          );
+      }
+    }
+  }
+}
+
 // Both sides meet at the same interpolation of the two axes. Subdivide
 // at the dark joints visible in both flights, including irregular bays.
 function promenade(
@@ -80,6 +146,7 @@ function promenade(
 ) {
   const west = boulevards[index],
     east = boulevards[index + 1];
+  closeMedian(b, net, inside, west, east);
   const { edges, joints } = mallMedians[index / 2];
   const bands = joints.map(([u]) => u);
   const stations = divisions(0, west.length, [

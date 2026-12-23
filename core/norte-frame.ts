@@ -1,3 +1,4 @@
+import { MarkedStop } from "./marked-stop.ts";
 import survey from "./alferez-norte.json";
 import { at, frame } from "./light-frame.ts";
 import type { Point, Pose } from "./network.ts";
@@ -156,29 +157,9 @@ export function northStopGap(p: Pose, length: number, width: number) {
   );
 }
 
-// Free-drive STOP assessment is local to this approach. A halt on an
-// upstream link (for a parked car or a queue) does not count at the bar.
-// Called with the body centre, not the centre of mass, at 10 Hz.
-export class NorthStop {
-  private before = false;
-  private held = false;
-  private crossed = false;
-  check(edge: number, p: Pose, length: number, width: number, kph: number) {
-    if (edge !== 188669 && edge !== 188668 && edge !== 188670) {
-      this.before = this.held = this.crossed = false;
-      return false;
-    }
-    const gap = northStopGap(p, length, width);
-    if (gap > 2.15) this.held = this.crossed = false;
-    if (gap >= 0) {
-      this.before = true;
-      if (gap <= 1.66 && kph < 0.5) this.held = true;
-      return false;
-    }
-    const missed = this.before && !this.held && !this.crossed && kph > 3;
-    this.before = false;
-    this.crossed = true;
-    return missed;
+export class NorthStop extends MarkedStop {
+  constructor() {
+    super([188668, 188669, 188670], northStopGap);
   }
 }
 
