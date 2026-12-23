@@ -4,6 +4,14 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Cruzar Virgen del Pilar junto a la pista
+
+En **Conducción libre → Punto de partida**, elige **Virgen del Pilar · Paso desde el oeste**. Con tráfico activado, avanza hasta distinguir las doce bandas y observa las dos aceras. El personaje espera en el rebaje hasta que puede iniciar el cruce. Una vez despejado el paso, la calle continúa junto a las palmeras hasta la miniglorieta.
+
+![Paso de Virgen del Pilar en el juego, con los dos sentidos detenidos](media/pilar-paso.jpg)
+
+Para ver el otro sentido, selecciona **Virgen del Pilar · Paso desde la miniglorieta**. La pista queda a la derecha y el solar a la izquierda. Prueba el mismo trayecto con lluvia y compara la frenada entre el asfalto y [las bandas pintadas](pruebas.md#frenada-y-cesión-en-virgen-del-pilar). El comportamiento del juego depende del coche, del agua y de dónde pisa cada rueda.
+
 ### De Donante Altruista a la miniglorieta de Diego
 
 En la web, abre **Conducción libre → Punto de partida**. Para practicar la incorporación, elige **Donante Altruista · STOP hacia Diego Betancor Suárez**. Desde la cabina verás la señal junto a la palmera. Al girar a la derecha tras la parada, queda otra entrada al aparcamiento antes de la miniglorieta. El círculo del centro está pintado sobre el asfalto.

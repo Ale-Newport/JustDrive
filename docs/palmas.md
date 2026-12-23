@@ -451,6 +451,26 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Paso oeste de Virgen del Pilar
+
+La [calle Virgen del Pilar](https://www.openstreetmap.org/way/1300774484) llega desde el oeste al cruce con Diego Betancor Suárez. El tramo entre el ramal norte y la entrada de la miniglorieta suma unos 87,5 m de eje sobre los segmentos 224661 a 224665. En la copia local de OpenStreetMap figuran dos sentidos, dos carriles y 40 km/h. El [paso sin semáforo](https://www.openstreetmap.org/node/12047756771) y el [ceda en sentido de avance de la vía](https://www.openstreetmap.org/node/13591443817) conservan sus identificadores.
+
+![Planta de la simulación con el paso, la pista y el aparcamiento de Virgen del Pilar](media/pilar-oeste.jpg)
+
+Las [tres ortofotos del PNOA](../geo/north.json) comparten una cuadrícula de 0,10 m por píxel. El [extractor](../geo/pilar_west.py) busca franjas claras en la mediana de una tira de 2,90 m y mide después la extensión de cada banda. La tabla usa las medianas de los bordes en [las doce bandas de cada vuelo](../core/pilar-west.json). Las abscisas crecen hacia el este desde E 456.365,48 m y N 3.109.871,40 m, en EPSG 4083.
+
+| Capa | Borde oeste | Borde este | Anchura aparente |
+|---|---:|---:|---:|
+| Máxima actualidad | −100,08 m | −96,08 m | 4,00 m |
+| 2021 | −101,48 m | −96,43 m | 5,05 m |
+| 2018 | −101,68 m | −96,28 m | 5,40 m |
+
+El juego usa las bandas de máxima actualidad. Diez miden 4,00 m y las dos del extremo norte miden 4,20 m. El centro de las medianas queda 46 cm al este del nodo del grafo. El peatón sigue ese centro y los vehículos descuentan la posición de la línea desde el nodo de su sentido. La línea oeste ocupa de −102,48 a −102,08 m. Un coche tapa la otra y se estima un retranqueo de 1,60 m desde la pintura. La variación entre vuelos incluye las diferencias de toma, oclusión y detección. La resolución de muestreo limita la precisión.
+
+![Vista del modelo desde la calzada hacia las palmeras y la pista](media/pilar-pista.jpg)
+
+Se detectaron diez separadores al norte y seis al sur. Se interpolaron otros tres entre los del norte donde hay coches. La flecha, el triángulo, la bicicleta, los chevrones y el contorno ovalado siguen el dibujo visible. La cifra del óvalo queda sin reproducir por falta de lectura fiable. Los nodos de arbolado 11188997303 y 11188997304 completan la fila de palmeras. El cerramiento sigue la esquina del [muro 1302934271](https://www.openstreetmap.org/way/1302934271). La cubierta pequeña se trazó a vista desde arriba. Alturas, red, acabados, vados, iluminación, matorral y ocupación del aparcamiento son interpretaciones para la escena. En la esquina de [Pablo Rada](https://www.openstreetmap.org/way/394228320) se distingue la cabecera rayada de la acera que se curva hacia el norte. La línea de detención corresponde al [STOP](https://www.openstreetmap.org/node/13591443816) del ramal entrante. El encaje de los últimos metros de esta calle y del extremo oeste con la vía genérica es aproximado. Falta contrastar los giros y el acerado fuera del recorte.
+
 ### Cubiertas de Diego y edificio triangular de Virgen del Pilar
 
 Al oeste de la miniglorieta, el [contorno de OpenStreetMap](https://www.openstreetmap.org/way/1482038866) tiene catorce vértices. En la copia local figura como `building=ruins`. La capa de alturas le atribuye una planta. En los tres vuelos del PNOA se distingue una superficie gris triangular con tres lados claros y salientes más bajos. En la simulación se han retirado los balcones, puertas y ventanas de viviendas que se repetían antes en esta pieza. Su uso y estado actual siguen sin comprobar.
