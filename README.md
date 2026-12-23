@@ -146,6 +146,8 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En **Alférez Provisional · Paso de las palmeras** puedes seguir a un peatón entre [dos pasos a distinta altura](docs/media/palmeras-enlace.jpg). Prueba también **Lateral junto a las viviendas** para conducir entre los garajes y la barandilla. Consulta las [cuatro salidas de Alférez](docs/uso.md#el-paso-de-las-palmeras-y-la-lateral) y [qué se pudo contrastar en las ortofotos](docs/palmas.md#el-paso-de-las-palmeras-y-la-vía-lateral-de-alférez).
+
 Prueba **Germán Pirez · Subida a Alférez** con lluvia y tráfico alto. Al pasar las tres pistas encontrarás un [paso de seis franjas](docs/media/subida-encuentro.jpg) en pendiente. Los turismos comprueban si aún pueden frenar antes de la línea y el peatón espera a que se despejen ambos sentidos. [Recorrido desde la cabina](docs/uso.md#la-subida-a-alférez-y-las-tres-pistas).
 
 En **Punto de partida → Germán Pirez · Aparcamiento en batería** encontrarás una [entrada a la derecha](docs/media/german-cabina.jpg) entre el instituto y los bloques de viviendas. Puedes entrar despacio y buscar un hueco libre. Para recorrer el mismo tramo en el otro sentido, elige **Germán Pirez · Curva del instituto**. [Guía de las dos salidas](docs/uso.md#la-curva-y-el-aparcamiento-de-germán-pirez).

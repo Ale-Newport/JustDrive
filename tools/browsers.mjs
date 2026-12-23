@@ -65,6 +65,13 @@ for (const [app, type, opts] of [
         await page.locator("#street").innerText(),
         /Alférez Provisional/,
       );
+    } else if (process.argv.includes("--palms")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:37"]').click();
+      assert.match(
+        await page.locator("#street").innerText(),
+        /Alférez Provisional/,
+      );
     } else if (process.argv.includes("--rise")) {
       await page.click("#place");
       await page.locator('[data-go="venue:35"]').click();

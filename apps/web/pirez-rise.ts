@@ -1,3 +1,5 @@
+import { stairSide, stepCount, landingHeight } from "../../core/palm-steps.ts";
+import { palmPoint, palmHalfWidth } from "../../core/palm-crossing.ts";
 import { at } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/pirez.ts";
 import {
@@ -94,12 +96,16 @@ export function riseGround(
   }
   // The poles and lanterns are illustrative. Store a solid base and the
   // light source together so that either is removed on a sector change.
-  for (const s of [28, 56, 82, 104]) {
-    const site = riseLane(s, 0),
-      p = at(0, 3.87, site);
+  for (const [site, lateral] of [
+    ...[28, 56, 82, 104].map((s) => [riseLane(s, 0), 3.87] as const),
+    ...[-88, -61, -34, -6.8].map(
+      (s) => [palmPoint(s, 0), -(palmHalfWidth(s) + 0.71)] as const,
+    ),
+  ]) {
+    const p = at(0, lateral, site);
     if (!inside(p.x, p.z)) continue;
     const peg = (d: number, h: number): V => {
-      const a = at(0, -d, p);
+      const a = at(0, -Math.sign(lateral) * d, p);
       return [a.x, net.height(p.x, p.z) + h, a.z];
     };
     const bar = (a: V, c: V, d: number, thick: number, col = 0x5d6768) =>
@@ -322,11 +328,10 @@ function palm(
 function linkSteps(b: Batch, props: Batch, net: Network) {
   // Span the difference between the two road profiles. Interpolate each
   // flank from its own landing to avoid a vertical slit on the lower side.
-  const steps = 17;
-  const side = (s: number, high: boolean) => {
-    const x = high ? 46055.86 - s * 0.26 : 46048.32 + s * 0.42;
-    const z = high ? 10797.8 + s * 2.68 : 10795.2 + s * 2.04;
-    return [x, net.height(x, z) + (high ? 0.133 : 0.152), z] as V;
+  const steps = stepCount;
+  const side = (s: number, high: boolean): V => {
+    const p = stairSide(s, high);
+    return [p.x, landingHeight(net, p, high), p.z];
   };
   const span = (i: number, j: number, s: number): V => {
     const a = side(s, false),

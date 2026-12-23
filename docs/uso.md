@@ -392,6 +392,21 @@ En **Punto de partida**, elige **Albahaca · Isleta de Aulaga** para avanzar hac
 
 Para entrar desde la bocacalle, elige **Aulaga · Entrada en Albahaca**. El asfalto se ensancha después de la curva. En la cámara libre puedes examinar el límite de la grava, la [isleta a ras del suelo](media/aulaga-lluvia.jpg) y la [rejilla junto al bordillo](media/aulaga-rejilla.jpg). La pintura, el metal y la grava modifican el agarre de cada rueda por separado. [Consulta las pruebas y sus límites](pruebas.md#de-aulaga-a-germán-pirez).
 
+### El paso de las palmeras y la lateral
+
+En **Punto de partida** busca **Alférez Provisional**. Hay cuatro salidas nuevas en Hoya del Enamorado.
+
+| Salida | Qué puedes observar |
+|---|---|
+| **Paso de las palmeras** | La calzada se abre entre coches estacionados. Tras las flechas aparece el [paso de nueve franjas](media/palmeras-paso.jpg). Con tráfico activado, una persona puede bajar por la escalera después de cruzar. |
+| **Desde Germán Pirez** | Llegas al mismo paso en descenso. La escalera queda a tu izquierda. Prueba el [recorrido nocturno](media/palmeras-noche.jpg) y observa el momento en que los faros iluminan al peatón. |
+| **Lateral junto a las viviendas** | Al bajar, tienes los portales a la derecha y las palmeras al otro lado de la barandilla, a tu izquierda. La lateral solo tiene espacio para una fila en movimiento. |
+| **Subida por la lateral** | Empiezas por el extremo opuesto. Desde la [cabina](media/palmeras-cabina.jpg) puedes seguir la barandilla a la derecha y el frente de garajes a la izquierda. |
+
+![El peatón sube por la escalera entre los pasos](media/palmeras-escalera.jpg)
+
+Para ver el trayecto completo, activa el tráfico y deja el coche fuera del paso. En cámara libre sigue al peatón al llegar a la escalera. Vuelve a esperar en la otra acera antes de cruzar. El itinerario, la escalera y la distribución de los aparcamientos son estimaciones. Las dos bocas de la lateral conservan geometría provisional.
+
 ### La subida a Alférez y las tres pistas
 
 En **Punto de partida → Germán Pirez · Subida a Alférez**, sal en cabina con tráfico. Deja las pistas deportivas a la derecha. Tras la flecha pintada, la pendiente aumenta y el muro da paso a una acera ancha. Antes del paso de seis franjas puedes ver la escalera entre las palmeras a la izquierda.

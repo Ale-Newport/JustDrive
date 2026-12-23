@@ -8,7 +8,14 @@ import { cars, step, type Input, type Vehicle } from "./vehicle.ts";
 import { stopBar } from "./surface.ts";
 const center = (stripes.fromU + stripes.toU) / 2;
 type Moving = Pose & { v?: number };
-export type Walker = Pose & { walking: boolean; progress: number };
+export type Walker = Pose & {
+  walking: boolean;
+  progress: number;
+  elevation?: number;
+  distanceWalked?: number;
+  route?: "palmeras";
+  steps?: { fraction: number; stride: number; up: boolean };
+};
 export type CrossingAttempt = {
   margin: number;
   held: number;

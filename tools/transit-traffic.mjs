@@ -11,7 +11,9 @@ const rain = process.argv.includes("--rain");
 import { frame } from "../core/light-frame.ts";
 import { pirez, pirezRow } from "../core/pirez.ts";
 import { riseAxis, riseRow } from "../core/pirez-rise.ts";
-let uphill = 0;
+import { palmRow, palmAxis } from "../core/palm-crossing.ts";
+let uphill = 0,
+  upper = 0;
 let walks = 0,
   sideWalks = 0;
 let results = [],
@@ -39,6 +41,8 @@ for (const roadSet of [busPaths(net), avenuePaths(net)])
             if (person.progress === 1) {
               if (Math.abs(frame(person, riseAxis).u - riseRow.u) < 0.01)
                 uphill++;
+              if (Math.abs(frame(person, palmAxis).u - palmRow.u) < 0.01)
+                upper++;
               walks++;
               if (Math.abs(frame(person, pirez).u - pirezRow.u) < 0.01)
                 sideWalks++;
@@ -90,13 +94,15 @@ console.log("contacts", results.length, JSON.stringify(results));
 console.log("stalls", stalls.length, JSON.stringify(stalls));
 
 console.log("Visitas observadas", completed);
-console.log("Cruces completos en Albahaca y Germán Pirez", walks);
+console.log("Cruces completos en Albahaca, Germán Pirez y Alférez", walks);
 assert.ok(walks >= 160);
 console.log(
   "De ellos junto al aparcamiento",
   sideWalks,
   "y en la subida",
   uphill,
+  "y en Alférez",
+  upper,
 );
 assert.ok(sideWalks > 0);
 assert.deepEqual(results, []);

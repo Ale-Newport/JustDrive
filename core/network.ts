@@ -102,6 +102,8 @@ import {
 } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
+import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
+import { nearPalm, palmWay, palmPose } from "./palm-crossing.ts";
 import { risePose, riseHeight } from "./pirez-rise.ts";
 import { courtPose, lotHeight } from "./pirez-court.ts";
 import { aulagaPoint, sideLane } from "./aulaga.ts";
@@ -429,7 +431,12 @@ export class Network {
       (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
         distance(this.node(this.to(Math.abs(i))), south) < 0.3);
     const school =
-      way && schoolWay(way[0]) && p.z >= 10539 && p.z <= 10814 && p.x < 46056;
+      way &&
+      (way[0] === terraceWay
+        ? true
+        : way[0] === palmWay
+          ? nearPalm(p)
+          : schoolWay(way[0]) && p.z >= 10539 && p.z <= 10814 && p.x < 46056);
     const fondos =
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
@@ -750,6 +757,10 @@ export class Network {
       if (Math.abs(z - 10645.6) < 0.1 || Math.abs(z - 10611.9) < 0.1)
         return aulagaPoint(a, b, t, Math.sign(i));
     }
+    if (lane && r[0] === terraceWay) {
+      const road = terracePose(i > 0 ? a.z : b.z, t, Math.sign(i));
+      if (road) return road;
+    }
     if (lane && r[0] === 158895468) {
       const start = i > 0 ? a : b;
       const curve =
@@ -759,6 +770,8 @@ export class Network {
     const oval = lane && this.diaz?.get(i);
     if (oval) return oval.position(t);
     if (lane && r[0] === 158805039) {
+      const palm = palmPose(i > 0 ? a.z : b.z, t, Math.sign(i));
+      if (palm) return palm;
       const section = upperIndex(r[0], i > 0 ? a.z : b.z);
       if (section >= 0) return upperLane(section, t, Math.sign(i));
     }
@@ -937,10 +950,11 @@ export class Network {
   height(x: number, z: number) {
     const h = this.groundHeight(x, z);
     const base = this.approachHeight(x, z, h);
-    const surface =
+    const decks =
       x > 46024 && x < 46072 && z > 10712 && z < 10849
         ? riseHeight(this, x, z, base, this.approachHeight)
         : base;
+    let surface = decks;
     // Independent centreline crossfalls pull in opposite directions on
     // the skew junction. Keep the MDT across the intersection, blending
     // into the transverse road profiles once the entries separate.
@@ -948,9 +962,11 @@ export class Network {
       const d = Math.hypot(x - alferez.x, z - alferez.z);
       if (d < 45) {
         const t = Math.max(0, (d - 22) / 23);
-        return h + (surface - h) * t * t * (3 - 2 * t);
+        surface = h + (surface - h) * t * t * (3 - 2 * t);
       }
     }
+    if (x > 46032 && x < 46107 && z > 10638 && z < 10898)
+      surface = terraceHeight(this, x, z, surface);
     return this.ovalGrade &&
       Math.abs(x - 46405) < 50 &&
       Math.abs(z - 11667) < 65

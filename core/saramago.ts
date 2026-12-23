@@ -1,3 +1,12 @@
+import { terraceGrates } from "./alferez-terrace.ts";
+import {
+  palmMarks,
+  palmGrates,
+  palmNode,
+  palmSetback,
+  palmRamp,
+  nearPalm,
+} from "./palm-crossing.ts";
 import {
   aulagaMarks,
   aulagaGrates,
@@ -35,7 +44,11 @@ export const corridor = (r: Way, z: number) =>
   r[0] === 44886592 && z > 10660 && z < 10810;
 export const busBays = (r: Way, z: number) => corridor(r, z) && z > 10790;
 export const schoolCrossing = (id?: number) =>
-  id === riseNode || id === pirezNode || id === 569077103 || id === 4278326020;
+  id === palmNode ||
+  id === riseNode ||
+  id === pirezNode ||
+  id === 569077103 ||
+  id === 4278326020;
 export const schoolWay = (way: number) =>
   way === pirezWay ||
   way === aulagaWay ||
@@ -58,6 +71,7 @@ export const schoolRows = walk.crossings.map(({ node, stripes }, i) => {
   };
 });
 export function schoolSetback(node: number, edge: number) {
+  if (node === palmNode) return palmSetback(edge);
   if (node === riseNode) return riseSetback(edge);
   if (node === pirezNode) return pirezSetback(edge);
   const index = node === schoolRows[0].node ? 0 : 1;
@@ -94,12 +108,20 @@ for (const side of [-1, 1]) {
   for (let u = side === 1 ? 6.24 : 14.25; u < 132; u += 24)
     schoolGrates.push({ a: [u - 0.39, q], b: [u + 0.39, q], width: 0.34 });
 }
-schoolMarks.push(...pirezMarks, ...aulagaMarks, ...courtMarks, ...riseMarks);
+schoolMarks.push(
+  ...pirezMarks,
+  ...aulagaMarks,
+  ...courtMarks,
+  ...riseMarks,
+  ...palmMarks,
+);
 schoolGrates.push(
   ...pirezGrates,
   ...aulagaGrates,
   ...courtGrates,
   ...riseGrates,
+  ...palmGrates,
+  ...terraceGrates,
 );
 export function schoolLocal(m: Mark): Mark {
   const point = ([u, q]: number[]): [number, number] => {
@@ -144,6 +166,11 @@ export function schoolContact(
     k = q - laneCentre,
     d = Math.abs(k) - curb;
   const heading = yaw - albahaca.yaw;
+  if (nearPalm(p)) {
+    grateContact(metal, u, q, heading, patch, tread, steer, scale);
+    palmRamp(p, yaw, patch, tread, steer, scale);
+    return;
+  }
   if (u > 148 || q > 30) {
     grateContact(metal, u, q, heading, patch, tread, steer, scale);
     if (p.x > 46028 && p.z > 10780)

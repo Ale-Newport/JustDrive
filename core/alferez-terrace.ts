@@ -1,0 +1,182 @@
+import type { Network, Point } from "./network.ts";
+import { at, frame } from "./light-frame.ts";
+import { palmAxis } from "./palm-crossing.ts";
+import { blend, interpolate, ease } from "./profile.ts";
+import { albahaca, curbSegments, type Rim } from "./pirez.ts";
+import type { Parked } from "./parking.ts";
+import type { Mark } from "./markings.ts";
+
+export const terraceWay = 429074817;
+export const terraceAxis = {
+  x: 46086.6,
+  z: 10675.8,
+  yaw: Math.atan2(174.4, -24),
+};
+export const terraceEnd = Math.hypot(174.4, 24);
+export const terracePoint = (u: number, q: number) => at(u, q, terraceAxis);
+// The service street has a single running lane. The lateral coordinate
+// follows the original six links, including the two curved entries. Keep
+// the measured endpoints and carry the same tangent across every seam.
+const knots = [
+  [46079.7, 10651.7, -0.785],
+  [46083, 10658.1, -0.675],
+  [46086.4, 10664.6, -0.46],
+  [46086.6, 10675.8, 0],
+  [46062.6, 10850.2, 0],
+  [46057.2, 10864.1, 0.419],
+  [46050.3, 10873.1, 0.684],
+].map(([x, z, m]) => {
+  const { u, q } = frame({ x, z }, terraceAxis);
+  return [u, q + (z === 10664.6 ? 0.46 : z === 10658.1 ? -0.14 : 0), m, z];
+});
+export const terraceMin = knots[0][0],
+  terraceMax = knots.at(-1)![0];
+function along(s: number) {
+  return (
+    interpolate(knots, s) +
+    0.196 * ease(s, 0, 10) * ease(s, terraceEnd, terraceEnd - 10)
+  );
+}
+export function terraceLane(s: number, dir: number) {
+  const p = terracePoint(s, along(s));
+  p.yaw +=
+    Math.atan2(along(s + 0.002) - along(s - 0.002), 0.004) +
+    (dir < 0 ? Math.PI : 0);
+  return p;
+}
+export function terracePose(startZ: number, t: number, dir: number) {
+  const j = knots.findIndex((a) => Math.abs(a[3] - startZ) < 0.04);
+  if (j > 0)
+    return terraceLane(
+      blend(knots[j - 1][0], knots[j][0], dir > 0 ? 1 - t : t),
+      -dir,
+    );
+}
+
+export function terraceLink(way: number, z: number) {
+  return way === terraceWay && Math.abs(z - 10850.2) < 0.05;
+}
+const lower = (u: number) => -Math.max(0, u) * 0.0258;
+const east = (u: number) => -10.71 - 0.00399 * u;
+// The DTM is wider than the two parallel streets. A single transverse
+// slope put the parked vehicles into a bank and drew terrain through the
+// pavement. Sample two profiles, joining them before each access lane.
+function sample(net: Network) {
+  const line = (q: (s: number) => number) => {
+    const raw = Array.from({ length: 132 }, (_, i) => {
+      const u = i * 2 - 164;
+      const p = at(u, q(u), palmAxis);
+      return net.groundHeight(p.x, p.z);
+    });
+    const smooth = raw
+      .slice(2, -2)
+      .map(
+        (_, i) =>
+          (raw[i] +
+            4 * raw[i + 1] +
+            6 * raw[i + 2] +
+            4 * raw[i + 3] +
+            raw[i + 4]) /
+          16,
+      );
+    return smooth
+      .slice(1, -1)
+      .map((h, i) => [2 * i - 158, h, (smooth[i + 2] - smooth[i]) / 4]);
+  };
+  const main = line(lower),
+    service = line(east);
+  const top = service.filter(([u]) => u >= -90 && u <= 22);
+  for (const u of [-144, 62]) {
+    const anchor = main.find(([x]) => x === u)!;
+    const join = [u, anchor[1] - 0.016 * (east(u) - lower(u)), anchor[2]];
+    if (u < 0) top.unshift(join);
+    else top.push(join);
+  }
+  return { main, top };
+}
+const profiles = new WeakMap<Network, ReturnType<typeof sample>>();
+export function terraceHeight(net: Network, x: number, z: number, h: number) {
+  if (!net.heights || !net.palmas) return h;
+  const { u, q } = frame({ x, z }, palmAxis);
+  if (q > 7 || q < -26 || u < -154 || u > 94) return h;
+  let curves = profiles.get(net);
+  if (!curves) {
+    curves = sample(net);
+    profiles.set(net, curves);
+  }
+  const d = lower(u) - q;
+  const outer = ease(u, -154, -142) * ease(u, 86.72, 71);
+  const top = interpolate(curves.top, u) - 0.016 * (q - east(u));
+  const base = interpolate(curves.main, u) + 0.016 * d;
+  const long = ease(u, -120, -97) * ease(u, 32, 12);
+  const deck = blend(
+    base,
+    top,
+    ease(-q, 4.2 + long * 3.48, 6.12 + long * 2.15) *
+      ease(u, -144, -132) *
+      ease(u, 63, 51),
+  );
+  return blend(
+    h,
+    deck,
+    outer *
+      Math.max(ease(d, 2.51, 4.9), ease(u, 50, 68) * ease(q, 7, 2)) *
+      ease(-q, 25.8, 20.25),
+  );
+}
+// Keep the coarse ground below the retaining wall, where a five-metre
+// terrain cell spans both the pavement below and the higher service road.
+export function terraceTerrain(x: number, z: number, h: number, net: Network) {
+  const { u, q } = frame({ x, z }, palmAxis);
+  if (q > -2 || q < -16 || u < -130 || u > 56) return h;
+  const p = at(u, -3, palmAxis);
+  const low = net.height(p.x, p.z);
+  return Math.min(h, low - 0.46);
+}
+export function terracePavement(way: number, p: Point) {
+  if (way !== terraceWay) return false;
+  const { u, q } = frame(p, terraceAxis);
+  return u > 0 && u < terraceEnd && q >= -terraceWidth(u) - 0.1 && q <= 2.1;
+}
+export function terraceWidth(u: number) {
+  return 1.95 + 1.23 * ease(u, 0, 9) * ease(u, terraceEnd, terraceEnd - 9);
+}
+type UV = [number, number];
+export const terraceXY = (u: number, q: number): UV => {
+  const a = frame(terracePoint(u, q), albahaca);
+  return [a.u, a.q];
+};
+export const terraceRims = [-1, 1].map((side) =>
+  Array.from({ length: 321 }, (_, i): Rim => {
+    const u = (i * terraceEnd) / 320;
+    const q = side < 0 ? -terraceWidth(u) : 1.95;
+    const depth = side < 0 ? 1.64 : 0.73;
+    return {
+      edge: terraceXY(u, q),
+      back: terraceXY(u, q + side * depth),
+      depth,
+      station: u,
+      height: 0.144,
+      dark: false,
+      branch: false,
+    };
+  }),
+);
+export const terraceSegments = curbSegments(terraceRims);
+export const terraceCars: Parked[] = [];
+export const terraceGrates: Mark[] = [];
+for (let i = 0; i < 27; i++) {
+  if ([2, 7, 9, 14, 21, 24].includes(i)) continue;
+  const p = terracePoint(11.62 + 5.88 * i, -2.16);
+  terraceCars.push({ ...p, index: [2, 1, 8, 2, 3, 5, 0, 8][i % 8] });
+}
+for (const side of [-1, 1]) {
+  for (let u = side < 0 ? 14 : 22; u < terraceEnd - 7; u += 26) {
+    const q = side < 0 ? -terraceWidth(u) + 0.22 : 1.73;
+    terraceGrates.push({
+      a: terraceXY(u - 0.39, q),
+      b: terraceXY(u + 0.39, q),
+      width: 0.34,
+    });
+  }
+}

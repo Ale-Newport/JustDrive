@@ -1,3 +1,13 @@
+import {
+  oppositeAtSplit,
+  terraceEntry,
+  terraceExit,
+  terraceTurn,
+  terraceGap,
+  chooseTerrace,
+} from "./terrace-traffic.ts";
+import { terraceWay } from "./alferez-terrace.ts";
+import { palmNode } from "./palm-crossing.ts";
 import { riseNode } from "./pirez-rise.ts";
 import { courtGuide } from "./court-speed.ts";
 import { aulagaNode } from "./aulaga.ts";
@@ -127,6 +137,7 @@ type Agent = Participant & {
   edge: number;
   through?: boolean;
   clearingRise?: boolean;
+  fromTerrace?: number;
   next: number;
   indicator: number;
   braking: boolean;
@@ -413,6 +424,7 @@ export class Traffic {
             : options;
         const choices = direct.length ? direct : options;
         a.next = choices[Math.floor(this.random() * choices.length)];
+        if (terraceEntry(i)) chooseTerrace(net, a, this.agents, playerEdge);
       }
       const turn = a.next
         ? angle(net.segment(a.next).yaw - net.segment(i).yaw)
@@ -503,6 +515,14 @@ export class Traffic {
         );
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
+      const lateral = r[0] === terraceWay;
+      if (lateral)
+        target = Math.min(target, Math.abs(i) === 188667 ? 6.6 : 3.85);
+      if (terraceEntry(i) && a.next && net.way(a.next)[0] === terraceWay)
+        target = Math.min(
+          target,
+          Math.sqrt(3.85 ** 2 + 4 * Math.max(0, d - 8)),
+        );
       if (a.lane) {
         if (
           flickRoute(a.lane) ||
@@ -533,6 +553,9 @@ export class Traffic {
         });
       let gap = Math.min(
         mergeGap(a, this.agents),
+        lateral || terraceEntry(i)
+          ? terraceGap(net, a, this.agents, player, playerEdge)
+          : Infinity,
         reserve ?? (options.length ? Infinity : d),
       );
       if (reserve !== undefined && distance(alferez, a) < 25)
@@ -583,7 +606,9 @@ export class Traffic {
         const bar = walk ? flickSetback(walk.node, edge) : upperBarOffset(edge);
         return remaining - bar - overhang - 0.85 + 3.1;
       };
-      let riseDistance = control?.[1] === riseNode ? d : Infinity;
+      let hillsideNode = control?.[1];
+      let riseDistance =
+        hillsideNode === riseNode || hillsideNode === palmNode ? d : Infinity;
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
@@ -601,8 +626,10 @@ export class Traffic {
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
           : undefined;
-        if (ahead?.[1] === riseNode) riseDistance = distance;
-        else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
+        if (ahead?.[1] === riseNode || ahead?.[1] === palmNode) {
+          riseDistance = distance;
+          hillsideNode = ahead[1];
+        } else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
           gap = Math.min(gap, upperGap(a.next, distance));
         else if (
           ahead?.[2] === "stop" ||
@@ -655,6 +682,7 @@ export class Traffic {
         (kind === "stop" && !a.done) ||
         (kind === "crossing" &&
           control?.[1] !== riseNode &&
+          control?.[1] !== palmNode &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
@@ -801,6 +829,7 @@ export class Traffic {
         // than one vehicle plus a safe following gap on its far side.
         if (
           (control?.[1] === riseNode ||
+            control?.[1] === palmNode ||
             control?.[1] === pirezNode ||
             farinosWalk(control?.[1]) ||
             refuge ||
@@ -950,6 +979,7 @@ export class Traffic {
           !entering &&
           d < 14 &&
           (kind === "give_way" || options.length > 1) &&
+          !("edge" in b && oppositeAtSplit(i, Number(b.edge))) &&
           distance(b, net.node(net.to(i))) < 7 &&
           distance(b, a) > 4
         )
@@ -970,13 +1000,13 @@ export class Traffic {
         support && spec
           ? trafficLimits(spec, support, this.wet, a.ride?.lateral ?? 0)
           : { brake: 5, plan: 2.5, power: 1.9 };
-      if (riseDistance < 72) {
+      if (hillsideNode !== undefined && riseDistance < 72) {
         // Anticipate both approaches, including the short link just before
         // the zebra. Measure the margin at the front bumper. A late arrival
         // may clear only while the walker is still waiting on the pavement.
         const bar = schoolSetback(
-          riseNode,
-          control?.[1] === riseNode ? i : a.next,
+          hillsideNode,
+          control?.[1] === hillsideNode ? i : a.next,
         );
         const remaining = riseDistance - bar - (spec?.length ?? 4.6) * 0.5;
         target = Math.min(
@@ -986,12 +1016,17 @@ export class Traffic {
               2 * Math.max(0.9, limit.plan) * Math.max(0, remaining - 2),
           ),
         );
-        if (requested(riseNode)) {
+        if (requested(hillsideNode)) {
           if (a.clearingRise === undefined)
             a.clearingRise =
               remaining <
               0.28 + a.v * dt + (a.v * a.v) / (2 * Math.max(0.1, limit.brake));
-          if (!a.clearingRise || this.school.riseOccupied)
+          if (
+            !a.clearingRise ||
+            (hillsideNode === riseNode
+              ? this.school.riseOccupied
+              : this.school.palmOccupied)
+          )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;
       } else a.clearingRise = undefined;
@@ -1028,6 +1063,7 @@ export class Traffic {
             (net.ramp.byEdge.get(a.next)?.branch === "four" ||
               (net.way(a.next)[2] === "GC-23" && net.way(a.next)[5] === 4)) &&
             (a.through || path?.branch === "through");
+          a.fromTerrace = terraceExit(i) ? i : undefined;
           a.edge = a.next;
           a.next = 0;
           const enter = courtGuide(net, a.edge);
@@ -1051,6 +1087,11 @@ export class Traffic {
           ? passPose(a.passing, a.t * streetLength)
           : (a.lane?.edges[a.lane.index].position(a.t) ??
             farinosLink(net, a.edge)?.position(a.t) ??
+            (terraceEntry(a.edge) ||
+            net.way(a.edge)[0] === terraceWay ||
+            a.fromTerrace
+              ? terraceTurn(net, a)
+              : undefined) ??
             approachLane(net, a.edge, a.t));
       if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
         const d = local(next, albahaca).along;

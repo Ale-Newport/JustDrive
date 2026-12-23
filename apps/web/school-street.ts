@@ -1,4 +1,7 @@
 import { aulagaRims, aulagaSurvey } from "../../core/aulaga.ts";
+import { terraceRims } from "../../core/alferez-terrace.ts";
+import { terraceStreet } from "./alferez-terrace.ts";
+import { palmRims } from "../../core/palm-crossing.ts";
 import { riseRims } from "../../core/pirez-rise.ts";
 import { courtRims } from "../../core/pirez-court.ts";
 import { pirezStreet } from "./pirez-street.ts";
@@ -87,7 +90,14 @@ const gutters = [-1, 1].flatMap((side) =>
     }),
   ),
 );
-for (const rim of [...pirezRims, ...aulagaRims, ...courtRims, ...riseRims])
+for (const rim of [
+  ...pirezRims,
+  ...aulagaRims,
+  ...courtRims,
+  ...riseRims,
+  ...palmRims,
+  ...terraceRims,
+])
   for (let i = 1; i < rim.length; i++)
     gutters.push(
       schoolLocal({ a: rim[i - 1].edge, b: rim[i].edge, width: 1.49 }),
@@ -108,7 +118,9 @@ export function schoolStreet(
   inside: (x: number, z: number) => boolean,
   road: number,
   posts: Trunk[],
+  block: (data: number[]) => void,
 ) {
+  terraceStreet(b, props, net, inside, posts, block);
   const f = (u: number, q: number, h = 0): V => {
     const { x, z } = at(u, q, albahaca);
     return [x, net.height(x, z) + h, z];

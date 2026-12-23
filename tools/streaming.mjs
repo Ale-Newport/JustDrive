@@ -144,7 +144,8 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const rise = process.argv.includes("--rise");
+  const palms = process.argv.includes("--palms");
+  const rise = palms || process.argv.includes("--rise");
   const bend = rise || process.argv.includes("--court");
   const island = process.argv.includes("--aulaga");
   const fromNorth = bend || island || process.argv.includes("--pirez");
@@ -162,7 +163,9 @@ async function drive(page, url, module) {
         ? /Harald Flick/
         : school
           ? bend
-            ? /Germán Pirez/
+            ? palms
+              ? /Alférez Provisional/
+              : /Germán Pirez/
             : /Albahaca/
           : avenue || mall
             ? /Pintor Felo Monzón/
@@ -191,7 +194,9 @@ async function drive(page, url, module) {
               ? "Albahaca · Isleta de Aulaga"
               : bend
                 ? rise
-                  ? "Germán Pirez · Subida a Alférez"
+                  ? palms
+                    ? "Alférez Provisional · Paso de las palmeras"
+                    : "Germán Pirez · Subida a Alférez"
                   : "Germán Pirez · Aparcamiento en batería"
                 : "Albahaca · Hacia Hoya del Enamorado"
             : "Guagua 35 · Albahaca hacia La Ballena"

@@ -1,5 +1,79 @@
 # Validación de JustDrive
 
+## Alférez a dos alturas
+
+El 23 de diciembre de 2026 se ejecutó dos veces la [extracción de Saramago](palmas.md#el-paso-de-las-palmeras-y-la-vía-lateral-de-alférez). Ambas salidas coincidieron byte por byte con [palm-crossing.json](../core/palm-crossing.json). Pasaron 452 pruebas de Node, cuatro de Python y la compilación web. Vite avisó del tamaño de los tres módulos JavaScript, superiores a 500 kB. Los resultados siguientes proceden del simulador.
+
+### Apoyo de las ruedas y dirección
+
+Se midieron 24.024 posiciones en los carriles de Alférez y 43.344 en los seis enlaces de la lateral. Se probaron [los doce modelos en ambos sentidos](../tests/palm-crossing.test.ts). No se detectaron invasiones de bordillo ni contactos con coches estacionados. La separación mínima entre carrocerías fue de 46,7 cm en la principal y de 44,6 cm en la lateral. En la primera, los máximos absolutos de pendiente, inclinación transversal y alabeo fueron 6,35 %, 2,63 % y 1,59 mm. En la lateral y sus accesos fueron 10,01 %, 8,14 % y 5,93 mm. En 1.001 muestras de la trayectoria positiva, la diferencia máxima respecto al terreno original fue de 0,62 m en la principal y de 1,81 m en la lateral con sus accesos.
+
+En los [recorridos dinámicos](../tools/pirez-court-drive.mjs) se actualizaron los mandos a 30 Hz y las fuerzas a 120 Hz. Cada fila combina los dos sentidos en seco y con 3 mm de agua. Se descartaron los primeros 0,4 s al medir las cargas y aceleraciones. La lateral incluye las dos curvas salvo los 3,90 m finales en cada extremo. Tras una desviación inicial de 33,6 cm en la curva norte a 30 km/h se reajustaron dos puntos de la trayectoria en 14 y 46 cm.
+
+| Recorrido | Velocidad de entrada | Completados | Desviación máxima | Carga mínima respecto al reposo | Aceleración lateral máxima |
+|---|---:|---:|---:|---:|---:|
+| Principal | 19,8 km/h | 48/48 | 5,41 cm | 85,03 % | 0,39 m/s² |
+| Principal | 30 km/h | 48/48 | 5,80 cm | 88,13 % | 0,97 m/s² |
+| Lateral | 19,8 km/h | 48/48 | 16,10 cm | 84,11 % | 1,44 m/s² |
+| Lateral | 30 km/h | 48/48 | 20,74 cm | 68,64 % | 3,47 m/s² |
+
+![Vista desde el puesto de conducción de la vía lateral](media/palmeras-cabina.jpg)
+
+### Frenada en el paso de nueve franjas
+
+En las [192 frenadas](../tools/pirez-rise-braking.mjs) se aplicó el freno a fondo cinco metros antes del centro del paso con embrague pisado y dirección recta. Por cada modelo, velocidad y sentido hubo cuatro ensayos. A la frenada en seco y con 3 mm de agua se añadieron dos controles en mojado. En uno se anuló la pendiente y en el otro se reemplazó el agarre de la pintura por el del asfalto. La última columna compara distancias con y sin pintura para cada coche.
+
+| Entrada | Sentido | Seco | Con agua | Distancia añadida por la pintura en mojado |
+|---|---|---:|---:|---:|
+| 25 km/h | Subida | 2,63–3,28 m | 4,02–4,35 m | 0,11–0,23 m |
+| 25 km/h | Bajada | 2,91–3,62 m | 4,56–5,25 m | 0,06–0,57 m |
+| 30 km/h | Subida | 3,79–4,69 m | 5,93–6,60 m | 0,33–0,46 m |
+| 30 km/h | Bajada | 4,16–5,08 m | 6,57–7,38 m | 0,15–0,77 m |
+
+La pendiente inicial modelada es del 3,8 % en subida y del 5,6 % en bajada. En descenso a 30 km/h con agua la pendiente añadió entre 0,55 y 0,64 m de frenada respecto al control horizontal. Se repitieron también las 192 frenadas de Germán Pirez. No se incluyen tiempos de reacción ni se dispone de frenadas medidas en la calle.
+
+### Peatones y tráfico de la vía lateral
+
+En cada uno de los dos puntos de observación, durante 90 s a 30 Hz, un peatón completó cuatro cruces y recorrió dos veces la escalera. Nunca mantuvo solicitados ambos pasos a la vez. Se comprobó que puede detenerse al llegar a la segunda calle si se aproxima un coche. También se ensayó la posición del pie de apoyo en los quince escalones en ambos sentidos.
+
+Se completaron [512 encuentros en cada paso](../tools/pirez-rise-traffic.mjs) con dos o cuatro coches. En la calzada de Alférez se registraron 700 paradas, un mínimo de 53,5 cm entre frontal y línea virtual y 2,28 m de separación mínima respecto al peatón. En Germán Pirez las mismas medidas fueron 740 paradas, 44,2 cm y 1,09 m. La espera máxima tras la petición fue de 4,53 y 7,25 s respectivamente.
+
+La primera prueba libre con la semilla 9 produjo una colisión al girar a la izquierda hacia la lateral. También se encontraron dos coches en sentidos opuestos dentro del tramo estrecho. Tras reservar la entrada, 20 de los primeros 480 encuentros dirigidos seguían parados al terminar la prueba. Se eliminó una doble cesión entre carriles separados y se incorporaron dos casos de paso recto. Terminaron [672 de 672 encuentros](../tools/terrace-traffic.mjs) en los dos accesos con ocho repartos de coches, seis distancias de aproximación y dos estados del firme. En otros veinte ensayos libres de 80 s con tráfico alto se registraron 16 entradas al tramo estrecho sin solapamientos con otros coches en la zona comprobada. En los 672 ensayos dirigidos la menor separación entre carrocerías fue de 1,19 m. El observador permaneció fuera de la calzada.
+
+En las líneas 35 y 26 se observaron 160 visitas por condición, sin contactos ni paradas omitidas. Se completaron 715 cruces peatonales en seco y 716 en lluvia, incluidos 160 en cada uno de los dos pasos enlazados en cada condición. Para la captura de la línea 35 al girar hacia Aulaga se usaron las semillas 47 y 34, respectivamente, con el mismo instante y margen de posición para ambos vehículos. Finalizaron también los 42 recorridos a los municipios, 1.243,71 km en conjunto sin reinicios.
+
+### Comprobación visual y reproducción
+
+Se comprobaron en Chrome 99 vistas en cada una de cuatro configuraciones de día, con lluvia, de noche y en calidad baja. En cada configuración se proyectaron 5.022 puntos sobre la calzada, sin huecos. De ellos, 1.656 corresponden a los 164 trazos y 20 rejillas nuevos. Se comprobó la colisión del muro en 320 posiciones, el registro de diez luces con sus bases, los 39 aparcamientos y el paso de una carrocería de 2 × 5 m en 1.604 posiciones. En el segundo paso de Pintor Felo Monzón se repitieron con lluvia 2.151 apoyos y 540 comprobaciones contra postes. En Edge, Firefox y WebKit se salió en Alférez con 2,6 mm de agua, se alcanzaron 19 km/h y se generó el informe.
+
+En Electron sobre Apple M2 Max, a 1.920 × 1.080 en cabina, con calidad y tráfico altos y lluvia, los dos arranques locales tardaron 9,67 s y 3,57 s tras elegir el recorrido. Entre las fases de iluminación de la calle y vista trasera transcurrieron 6,32 s y 1,26 s respectivamente. En ocho ventanas por arranque, las medias variaron entre 55,37 y 63,51 imágenes por segundo. En los 1.289 intervalos registrados durante la conducción el máximo fue 41,7 ms. La muestra es corta y la causa del retraso inicial sigue sin aislar.
+
+Con las tres ortofotos de Saramago en caché, las capas locales preparadas y la web en el puerto 5173, se puede repetir la revisión con estos comandos.
+
+```sh
+.venv/bin/python geo/palm_crossing.py
+node --import tsx --test tests/palm-crossing.test.ts
+for road in --palms --terrace
+do
+  node --import tsx tools/pirez-court-drive.mjs "$road"
+  node --import tsx tools/pirez-court-drive.mjs "$road" --thirty
+done
+node --import tsx tools/pirez-rise-braking.mjs --palms
+node --import tsx tools/pirez-rise-traffic.mjs --palms
+node --import tsx tools/terrace-traffic.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/municipalities.mjs
+node tools/park-front.mjs --saramago
+for mode in --rain --night --low
+do
+  node tools/park-front.mjs --saramago "$mode"
+done
+node tools/park-front.mjs --avenue grate zebra2 --rain
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --palms
+node tools/benchmark-desktop.mjs --palms
+```
+
 ## Subida de Germán Pirez hacia Alférez
 
 El 23 de diciembre de 2026 se ejecutó dos veces la [extracción de los tres vuelos de Saramago](palmas.md#las-tres-pistas-y-el-paso-de-germán-pirez-hacia-alférez). Ambas salidas coincidieron byte por byte con [pirez-rise.json](../core/pirez-rise.json). Pasaron 441 pruebas de Node, cuatro de Python y la compilación web. Vite avisó de tres módulos de más de 500 kB.

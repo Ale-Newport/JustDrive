@@ -10,7 +10,22 @@ import {
   courtPavement,
 } from "../core/pirez-court.ts";
 import { riseLane, riseStart, riseEnd } from "../core/pirez-rise.ts";
-const uphill = process.argv.includes("--rise");
+import {
+  palmCars,
+  palmLane,
+  palmStart,
+  palmEnd,
+} from "../core/palm-crossing.ts";
+import {
+  terraceLane,
+  terraceMin,
+  terraceMax,
+  terraceWay,
+  terraceCars,
+} from "../core/alferez-terrace.ts";
+const terrace = process.argv.includes("--terrace");
+const palms = terrace || process.argv.includes("--palms");
+const uphill = palms || process.argv.includes("--rise");
 import { path } from "../core/ring-lanes.ts";
 import { clamp, distance } from "../core/network.ts";
 import { offset, schoolCurb } from "../core/parking.ts";
@@ -21,6 +36,19 @@ import { frame } from "../core/light-frame.ts";
 // The guides only command the pedals and steering. The chassis advances
 // at 120 Hz on the loaded terrain, without snapping it to the guide.
 function route(dir, enter) {
+  if (terrace) {
+    const from = terraceMin + 3.9,
+      to = terraceMax - 3.9;
+    return {
+      length: to - from,
+      at: (d) => terraceLane(dir > 0 ? from + d : to - d, dir),
+    };
+  }
+  if (palms)
+    return {
+      length: palmEnd - palmStart,
+      at: (d) => palmLane(dir > 0 ? palmStart + d : palmEnd - d, dir),
+    };
   if (uphill) {
     const end = 96.3 + riseEnd;
     return {
@@ -126,7 +154,12 @@ const run = (index, dir, film, enter) => {
     const request = clamp((rack * (1 + 0.012 * c.v * c.v)) / spec.steer, -1, 1);
     const n = net.nearest(c, 46, false, edge);
     edge = n.edge;
-    if (!edge || net.way(edge)[0] !== 158895468) return fail("way");
+    if (
+      !edge ||
+      net.way(edge)[0] !==
+        (terrace ? terraceWay : palms ? 158805039 : 158895468)
+    )
+      return fail("way");
     if (n.d > 3.92 && !courtPavement(net.way(edge)[0], c)) return fail("off");
     const grade = net.contactPlane(c, edge, spec).grade;
     const command = (speed - c.v) * 1.6 + grade * 9.81;
@@ -149,7 +182,11 @@ const run = (index, dir, film, enter) => {
         film,
       );
       if (schoolCurb(c)) return fail("curb");
-      if (courtCars.some((p) => vehicleContact(c, p, cars[p.index])))
+      if (
+        (terrace ? terraceCars : palms ? palmCars : courtCars).some((p) =>
+          vehicleContact(c, p, cars[p.index]),
+        )
+      )
         return fail("car");
       maxSpeed = Math.max(maxSpeed, c.v * 3.6);
       if (j > 48) {
@@ -193,9 +230,12 @@ for (const enter of brisk || uphill ? [false] : [false, true])
     if (passed.length)
       assert.ok(
         passed.every((r) => r.minimum > 0.6 && r.err < (enter ? 0.32 : 0.22)),
+        JSON.stringify(spans),
       );
     console.log(
       JSON.stringify({
+        terrace,
+        palms,
         uphill,
         enter,
         film,

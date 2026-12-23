@@ -8,6 +8,8 @@ import {
   verges,
 } from "../../core/aulaga.ts";
 import { courtStreet } from "./pirez-court.ts";
+import { terraceRims } from "../../core/alferez-terrace.ts";
+import { palmRims, palmRow, palmSlab } from "../../core/palm-crossing.ts";
 import { riseRims, riseRow, riseSlab } from "../../core/pirez-rise.ts";
 import { courtRims } from "../../core/pirez-court.ts";
 import type { Batch, V } from "./world.ts";
@@ -128,23 +130,33 @@ export function pirezStreet(
     }
   }
   courtStreet(pavement, inside, road, f);
-  const [left, right] = riseRims;
-  const slice = (j: number, t: number) => lerp(left[j].edge, right[j].edge, t);
-  for (let j = 1; j < left.length; j++) {
-    if (!owns(lerp(slice(j - 1, 0.5), slice(j, 0.5), 0.5))) continue;
-    const point = (k: number, i: number) => f(...slice(k, i / 18));
-    for (let i = 0; i < 18; i++)
-      pavement.quad(
-        point(j - 1, i),
-        point(j, i),
-        point(j, i + 1),
-        point(j - 1, i + 1),
-        road,
-      );
+  for (const [left, right] of [riseRims, palmRims, terraceRims]) {
+    const slice = (j: number, t: number) =>
+      lerp(left[j].edge, right[j].edge, t);
+    for (let j = 1; j < left.length; j++) {
+      if (!owns(lerp(slice(j - 1, 0.5), slice(j, 0.5), 0.5))) continue;
+      const point = (k: number, i: number) => f(...slice(k, i / 18));
+      for (let i = 0; i < 18; i++)
+        pavement.quad(
+          point(j - 1, i),
+          point(j, i),
+          point(j, i + 1),
+          point(j - 1, i + 1),
+          road,
+        );
+    }
   }
-  for (const path of [...pirezRims, ...aulagaRims, ...courtRims, ...riseRims]) {
+  for (const path of [
+    ...pirezRims,
+    ...aulagaRims,
+    ...courtRims,
+    ...riseRims,
+    ...palmRims,
+    terraceRims[0],
+  ]) {
+    const palm = palmRims.includes(path);
     const upper = riseRims.includes(path);
-    const row = upper ? riseRow : pirezRow;
+    const row = palm ? palmRow : upper ? riseRow : pirezRow;
     for (let j = 1; j < path.length; j++) {
       const a = path[j - 1],
         r = path[j],
@@ -171,17 +183,19 @@ export function pirezStreet(
       face(0.026, 0.18, 0, 0, j % 8 ? 0xbdb9ae : 0xcac6bc);
       face(0.18, 0.24, 0, -0.008, 0x897f74);
       const x = (a.station + r.station) * 0.5;
-      const step = (upper || a.branch) && x > row.lo && x < row.hi;
+      const step = (palm || upper || a.branch) && x > row.lo && x < row.hi;
       const guide = step && Math.abs(x - row.u) < 0.22;
       const tile = (s: Rim, d: number) =>
         pt(
           s,
           d,
-          upper
-            ? riseSlab(s.station, d)
-            : s.branch
-              ? pirezPaving(s.station, d)
-              : 0.136 + 0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
+          palm
+            ? palmSlab(s.station, d)
+            : upper
+              ? riseSlab(s.station, d)
+              : s.branch
+                ? pirezPaving(s.station, d)
+                : 0.136 + 0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
         );
       const shade = a.dark ? 0x8e8d87 : 0xc5c1b6;
       for (const [lo, hi, c, id] of [

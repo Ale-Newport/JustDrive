@@ -1,3 +1,4 @@
+import { stepGait } from "../../core/palm-steps.ts";
 import * as T from "three";
 import type { Pose } from "../../core/network.ts";
 import type { Walker } from "../../core/crossing.ts";
@@ -57,21 +58,28 @@ export class Pedestrian {
       Math.atan2(Z - z, Y - y),
     );
   }
-  move(p: Pose | Walker, y: number, t: number) {
+  move(p: Pose | Walker, y: number, t: number, stepHeight = 0) {
     this.mesh.position.set(p.x, y, p.z);
     this.mesh.rotation.y = -p.yaw - Math.PI / 2;
     this.count = 0;
-    const skin = [0xb47854, 0xd39872, 0x89553a][this.index % 3],
+    const steps = "steps" in p ? p.steps : undefined;
+    const style = "route" in p && p.route === "palmeras" ? 0 : this.index % 3;
+    const skin = [0xb47854, 0xd39872, 0x89553a][style],
       hair = 0x34251e,
-      shirt = [0xaf4926, 0x2a7082, 0xdfa33c][this.index % 3],
+      shirt = [0xaf4926, 0x2a7082, 0xdfa33c][style],
       jeans = 0x293848,
       walking = !("walking" in p) || p.walking;
-    const cycles =
-      "progress" in p && p.progress > 0 && p.progress < 1
-        ? (p.progress * 12.6) / 1.36
-        : t * 0.97;
+    const cycles = steps
+      ? stepGait(steps.fraction, steps.up, -1).phase
+      : "distanceWalked" in p && p.distanceWalked !== undefined
+        ? p.distanceWalked / 1.36
+        : "progress" in p && p.progress > 0 && p.progress < 1
+          ? (p.progress * 12.6) / 1.36
+          : t * 0.97;
     const phase = cycles % 1;
-    const hip = 0.921 + (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
+    const hip =
+      (steps ? 0.846 : 0.921) +
+      (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
     this.draw(jeans, 0, hip, 0.01, 0.183, 0.141, 0.137);
     this.draw(shirt, 0, hip + 0.265, -0.025, 0.203, 0.355, 0.143, -0.06);
     this.draw(shirt, 0, hip + 0.419, -0.045, 0.24, 0.14, 0.132);
@@ -83,13 +91,21 @@ export class Pedestrian {
     for (const s of [-1, 1]) {
       const f = (phase + (s > 0 ? 0.5 : 0)) % 1;
       const swing = 2 * f - 1;
-      const ankleZ = walking
-        ? f < 0.5
-          ? 1.36 * f - 0.34
-          : 0.34 * Math.cos(Math.PI * swing)
-        : 0.036 * s;
+      const gait = steps ? stepGait(steps.fraction, steps.up, s) : undefined;
+      const ankleZ = gait
+        ? -gait.forward
+        : walking
+          ? f < 0.5
+            ? 1.36 * f - 0.34
+            : 0.34 * Math.cos(Math.PI * swing)
+          : 0.036 * s;
       const ankleY =
-        0.095 + (walking && swing > 0 ? 0.138 * Math.sin(swing * Math.PI) : 0);
+        0.095 +
+        (gait
+          ? gait.offset * stepHeight + gait.lift
+          : walking && swing > 0
+            ? 0.138 * Math.sin(swing * Math.PI)
+            : 0);
       const norm = Math.hypot(ankleZ, hip - ankleY);
       const bend =
         Math.sqrt(Math.max(0, 0.446 ** 2 - (norm * 0.5) ** 2)) / norm;

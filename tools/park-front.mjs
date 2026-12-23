@@ -96,8 +96,26 @@ try {
       const { court, courtLane, courtCars, fenceLine } =
         await import("/core/pirez-court.ts");
       const { pirez, pirezRow } = await import("/core/pirez.ts");
+      const {
+        palmCars,
+        palmRow,
+        palmAxis,
+        palmLane,
+        palmPoint,
+        palmHalfWidth,
+        palmRims,
+        palmStart,
+        palmEnd,
+      } = await import("/core/palm-crossing.ts");
       const { albahaca, schoolStrokes, schoolDrains, schoolRows } =
         await import("/core/saramago.ts");
+      const {
+        terracePoint,
+        terraceCars,
+        terraceLane,
+        terraceEnd,
+        terraceRims,
+      } = await import("/core/alferez-terrace.ts");
       await net.loadSurface();
       const view = new View(net, {
         ...settings,
@@ -117,23 +135,27 @@ try {
         const onBend = school && arm >= 7;
         const sideStreet = school && arm >= 4;
         const row = school
-          ? arm === 9
-            ? riseRow
-            : arm === 4
-              ? pirezRow
-              : schoolRows[arm]
+          ? arm === 12
+            ? palmRow
+            : arm === 9
+              ? riseRow
+              : arm === 4
+                ? pirezRow
+                : schoolRows[arm]
           : arm < 8
             ? track?.rows[arm % 4]
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const local = school
-          ? arm === 9
-            ? at(mid, 0, riseAxis)
-            : arm >= 10
-              ? { x: 46000, z: 10700, yaw: 0 }
-              : onBend
-                ? court
-                : at(mid, 0, sideStreet ? pirez : albahaca)
+          ? arm >= 12
+            ? at(mid, 0, palmAxis)
+            : arm === 9
+              ? at(mid, 0, riseAxis)
+              : arm >= 10
+                ? { x: 46000, z: 10700, yaw: 0 }
+                : onBend
+                  ? court
+                  : at(mid, 0, sideStreet ? pirez : albahaca)
           : avenue
             ? at(mid, 0, track.site)
             : mall
@@ -156,38 +178,46 @@ try {
               ? radial(a, u, q)
               : at(u, q, central || feria ? signal : homeSite);
         const site =
-            school && arm >= 9
-              ? riseLane(u, arm === 11 ? -1 : 1)
-              : onBend
-                ? courtLane(u, arm === 7 ? 1 : -1)
-                : school && name === "approach"
-                  ? net.point(222418, 0.1, true)
-                  : school
-                    ? sideStreet
-                      ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
-                      : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
-                    : avenue
-                      ? at(
-                          mid + u,
-                          crossSection(track, mid + u).main,
-                          track.site,
-                        )
-                      : mall
-                        ? at(
-                            arm < 8 && arm % 2 ? road.length - u : u,
-                            1.56,
-                            road,
-                          )
-                        : local
-                          ? at(u, 1.56, [northAxis, southAxis][arm] ?? local)
-                          : pointAt(
-                              u,
-                              a
-                                ? a.axis - 1.56
-                                : central || feria
-                                  ? 1.56
-                                  : southLane(u),
-                            ),
+            school && arm >= 15
+              ? terraceLane(u, arm === 15 ? 1 : -1)
+              : school && arm >= 12
+                ? palmLane(u, arm === 14 ? -1 : 1)
+                : school && arm >= 9
+                  ? riseLane(u, arm === 11 ? -1 : 1)
+                  : onBend
+                    ? courtLane(u, arm === 7 ? 1 : -1)
+                    : school && name === "approach"
+                      ? net.point(222418, 0.1, true)
+                      : school
+                        ? sideStreet
+                          ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
+                          : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
+                        : avenue
+                          ? at(
+                              mid + u,
+                              crossSection(track, mid + u).main,
+                              track.site,
+                            )
+                          : mall
+                            ? at(
+                                arm < 8 && arm % 2 ? road.length - u : u,
+                                1.56,
+                                road,
+                              )
+                            : local
+                              ? at(
+                                  u,
+                                  1.56,
+                                  [northAxis, southAxis][arm] ?? local,
+                                )
+                              : pointAt(
+                                  u,
+                                  a
+                                    ? a.axis - 1.56
+                                    : central || feria
+                                      ? 1.56
+                                      : southLane(u),
+                                ),
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
@@ -233,6 +263,26 @@ try {
         }
         if (school) {
           view.world.avenueWalkers = [];
+          if (name.startsWith("link")) {
+            const { SchoolCrossings } =
+              await import("/core/school-crossings.ts");
+            const steps = new SchoolCrossings();
+            const down = name.endsWith("Down");
+            const observer = down ? palmLane(-34, 1) : riseLane(74, 1);
+            // Follow one walker from the pavement to the middle of the flight.
+            for (let j = 0; j <= 32 * 30; j++) {
+              steps.tick(j / 30, observer, [], []);
+              if (
+                steps.walkers.some(
+                  (p) => p.steps && Math.abs(p.steps.fraction - 0.51) < 0.004,
+                )
+              )
+                break;
+            }
+            if (!steps.walkers.some((p) => p.steps && p.steps.up !== down))
+              throw Error("Falta peatón en la escalera");
+            view.world.avenueWalkers = steps.walkers;
+          }
           if (name === "walkUp") {
             const { SchoolCrossings } =
               await import("/core/school-crossings.ts");
@@ -262,12 +312,18 @@ try {
         if (school && name.startsWith("meeting")) {
           const { Traffic } = await import("/core/traffic.ts");
           const tr = new Traffic(net, 1, 527, rain);
-          const w = at(-3, 19, riseAxis);
+          const high = name.startsWith("meetingPalm");
+          const w = high ? palmPoint(-53, -8) : at(-3, 19, riseAxis);
           tr.school.tick(-4, w, [], []);
-          for (const [edge, t, v] of [
-            [56661, 0.646, 6.6],
-            [-56663, 0.338, 6.6],
-          ]) {
+          for (const [edge, t, v] of high
+            ? [
+                [56416, 1 - 26 / net.len(56416), 6.6],
+                [-56417, 1 - 18 / net.len(56417), 6.6],
+              ]
+            : [
+                [56661, 0.646, 6.6],
+                [-56663, 0.338, 6.6],
+              ]) {
             tr.agents.push({
               ...net.point(edge, t, true),
               edge,
@@ -282,9 +338,12 @@ try {
               done: false,
             });
           }
-          for (let n = 0; n <= 150; n++) tr.tick(1 / 30, n / 30, w);
-          const person = tr.school.walkers.find(
-            (p) => Math.abs(frame(p, riseAxis).u - 1) < 0.01,
+          for (let n = 0; n <= (high ? 247 : 150); n++)
+            tr.tick(1 / 30, n / 30, w);
+          const person = tr.school.walkers.find((p) =>
+            high
+              ? Math.abs(frame(p, palmAxis).u - palmRow.u) < 0.01
+              : Math.abs(frame(p, riseAxis).u - 1) < 0.01,
           );
           if (
             !person?.walking ||
@@ -303,7 +362,9 @@ try {
           const { Traffic } = await import("/core/traffic.ts");
           // Fixed observer off the road. Render the actors produced by
           // 39 1/6 seconds of the same traffic and bus simulation as free drive.
-          const traffic = new Traffic(net, 3, 25, rain),
+          // The wet and dry trajectories diverge before this corner. Pick
+          // two reproducible streams that reach the same camera together.
+          const traffic = new Traffic(net, 3, rain ? 34 : 47, rain),
             watch = at(188, 12, albahaca);
           for (let n = 0; n <= 39 * 30 + 5; n++) {
             if (n % 30 === 0) traffic.populate(watch);
@@ -378,6 +439,12 @@ try {
                 },
                 albahaca,
               );
+              if (
+                (a[0] + b[0]) / 2 + albahaca.x > 46050 &&
+                (a[1] + b[1]) / 2 + albahaca.z > 10671
+              )
+                return name === "zebraPalm";
+              if (name === "zebraPalm") return false;
               if (
                 (a[1] + b[1]) / 2 + albahaca.z > 10716 &&
                 (a[0] + b[0]) / 2 + albahaca.x > 46028
@@ -672,6 +739,56 @@ try {
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
         let barriers;
+        if (school && name === "zebraPalm") {
+          const lights = [...view.world.lamps.values()].flat();
+          const posts = [...view.world.trunks.values()].flat();
+          const { trunkContact } = await import("/core/contact.ts");
+          for (const [site, lamp] of [
+            ...[-88, -61, -34, -6.8].map((t) => [
+              palmPoint(t, -palmHalfWidth(t) - 0.71),
+              palmPoint(t, -palmHalfWidth(t) + 1.57),
+            ]),
+            ...Array.from({ length: 6 }, (_, i) => [
+              terracePoint(10 + i * 30, 2.34),
+              terracePoint(10 + i * 30, 0.92),
+            ]),
+          ]) {
+            if (
+              !lights.some(
+                ([x, , z]) => Math.hypot(x - lamp.x, z - lamp.z) < 0.001,
+              )
+            )
+              throw Error("Falta luz en " + JSON.stringify(lamp));
+            const post = posts.find(
+              (p) =>
+                p.fixture === "lamp" &&
+                Math.hypot(p.x - site.x, p.z - site.z) < 0.001,
+            );
+            if (
+              !post ||
+              !cars.every((_, i) => trunkContact(vehicle(i, site), post))
+            )
+              throw Error("Poste sin colisión en " + JSON.stringify(site));
+          }
+          const pts = terraceRims[1]
+            .slice(0, -1)
+            .map((r) => terracePoint(r.station, 2.32));
+          const hits = pts.filter((p) => view.world.blocked(p, 1.82, 4.35));
+          barriers = { count: pts.length, hits: hits.length };
+          for (const p of [...palmCars, ...terraceCars])
+            if (
+              view.world.blocked(p, cars[p.index].width, cars[p.index].length)
+            )
+              throw Error("Aparcamiento sobre edificio " + JSON.stringify(p));
+          for (let j = 0; j <= 400; j++)
+            for (const dir of [-1, 1])
+              for (const p of [
+                palmLane(palmStart + ((palmEnd - palmStart) * j) / 400, dir),
+                terraceLane((terraceEnd * j) / 400, dir),
+              ])
+                if (view.world.blocked(p, 2, 5))
+                  throw Error("Carril cortado " + JSON.stringify(p));
+        }
         if (school && name === "zebraUp") {
           const { trunkContact } = await import("/core/contact.ts");
           const lights = [...view.world.lamps.values()].flat();
@@ -781,6 +898,37 @@ try {
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
         ["zebraUp", 80, 2, [0.24, 0, 6.35], [0, 0.04, 0], 9],
+        ["zebraPalm", -28, 2, [0.24, 0, 9.96], [0, 0.04, 0], 12],
+        ["deckDoor", 53, 2, [-72, -8.84, 1.6], [-76, -15, 1.75], 15],
+        ["deckGate", 58, 2, [-55, -9.41, 1.65], [-50, -15, 1.74], 15],
+        ["deckNight", 91, 2, [-33, -8.92, 1.66], [-39, -13.75, 2.38], 15],
+        ["deckView", -27, 2, [-60, -10.65, 1.57], [-22, -10.6, 0.95], 13],
+        ["deckLane", -20, 2, [-48, -10.57, 2.52], [-28, -11.27, 0.87], 13],
+        ["deckEntry", -13, 2, [28, -10.36, 2.91], [-24, -10.78, 1.96], 13],
+        ["deckWide", -51, 2, [-60, 7.76, 16], [-26, -9.6, 2.1], 13],
+        ["deckTop", -51, 2, [-40, -6, 39], [-40.1, -6, 0], 13],
+        ["deckCab", 25, 1, null, null, 15],
+        ["deckReturn", 145, 1, null, null, 16],
+        ["deckAccess", 60, 2, [-113, -10, 2.4], [-139, -5, 0.5], 16],
+        ["deckMouth", 92, 2, [47, -10, 2.4], [67, -7, 0.6], 15],
+        ["linkUp", 83, 2, [43.45, 99.48, 1.67], [50.42, 95.68, 1.4], 10],
+        ["linkDown", -19, 2, [3.49, 4.82, 1.7], [-0.26, 9.01, 0.71], 13],
+        ["linkFace", 74, 2, [45.06, 96.56, 1.52], [50.5, 95.74, 1.13], 10],
+        ["meetingPalm", -34, 2, [-3, 7.36, 2.3], [0, -1, 0.88], 13],
+        ["meetingPalmNorth", -33, 2, [-19, 1.92, 2.4], [-1, 1.15, 0.85], 13],
+        ["meetingPalmSouth", 20, 2, [13, -1.7, 2.11], [-1, -1, 0.87], 14],
+        ["palmCab", -65, 1, null, null, 13],
+        ["palmReverse", 9, 1, null, null, 14],
+        ["palmRow", -68, 2, [-60, 1.56, 1.67], [-28, 1.5, 0.87], 13],
+        ["palmFront", -37, 2, [-25, 1.55, 1.7], [1, 1.4, 0.57], 13],
+        ["palmHatch", -23, 2, [-14, 1.85, 1.58], [0, 0.4, 0.27], 13],
+        ["palmSign", -48, 2, [-42, 1.56, 3.98], [-31, 1.5, 0.2], 13],
+        ["palmStripe", -35, 2, [-34.9, 0.05, 12], [-34.99, 0.05, 0], 13],
+        ["palmLot", -46, 2, [-48, 8.5, 26], [-46, 0.5, 0], 13],
+        ["palmGrate", -35, 2, [-10, -2.36, 1.22], [-7, -4.7, 0], 13],
+        ["palmMedian", -56, 2, [-64, 1.6, 2.4], [-44, 5, 1.4], 13],
+        ["palmPair", 10, 2, [0, 8.2, 24], [-0.4, 8.7, 0], 14],
+        ["palmDown", 11, 2, [8, -2, 1.6], [-8, -1.72, 0.47], 14],
         ["pass", 78, 2, [47, 98, 27], [47, 97.9, 0], 10],
         ["stair", 84, 2, [39.56, 99, 1.56], [51, 96, 1.4], 10],
         ["verge", 72, 2, [44, 79, 1.75], [49, 99, 1.94], 10],
@@ -994,7 +1142,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school56-"
+          ? ".cache/school57-"
           : avenue
             ? ".cache/avenue51-"
             : mall
@@ -1046,11 +1194,13 @@ try {
       assert.equal(
         row.contrast.length,
         school
-          ? shot[5] === 9
-            ? 6
-            : shot[5] === 4
-              ? 7
-              : 12
+          ? shot[5] === 12
+            ? 9
+            : shot[5] === 9
+              ? 6
+              : shot[5] === 4
+                ? 7
+                : 12
           : junction
             ? [21, 10, 7, 7][shot[5]]
             : feria
@@ -1064,11 +1214,15 @@ try {
     assert.equal(
       row.way,
       school
-        ? shot[5] >= 4
-          ? 158895468
-          : row.name === "approach"
-            ? 1248256105
-            : 44886592
+        ? shot[5] >= 15
+          ? 429074817
+          : shot[5] >= 12
+            ? 158805039
+            : shot[5] >= 4
+              ? 158895468
+              : row.name === "approach"
+                ? 1248256105
+                : 44886592
         : avenue
           ? shot[5] === 0
             ? 31545156

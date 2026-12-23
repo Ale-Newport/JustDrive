@@ -1,0 +1,322 @@
+import {
+  terracePoint,
+  terraceEnd,
+  terraceRims,
+  terraceWidth,
+  terraceAxis,
+} from "../../core/alferez-terrace.ts";
+import { at, frame } from "../../core/light-frame.ts";
+import {
+  palmAxis,
+  palmDepth,
+  palmHalfWidth,
+  palmPoint,
+  palmStart,
+  palmEnd,
+} from "../../core/palm-crossing.ts";
+import type { Network } from "../../core/network.ts";
+import type { Batch, V } from "./world.ts";
+import { member } from "./matias.ts";
+import type { Trunk } from "../../core/contact.ts";
+
+// A concrete coping and a steel guardrail above the old retaining wall.
+// Sample the upper formation on the road side of the wall, never halfway
+// through the near-vertical transition to the pavement below.
+export function terraceStreet(
+  b: Batch,
+  props: Batch,
+  net: Network,
+  inside: (x: number, z: number) => boolean,
+  posts: Trunk[],
+  block: (data: number[]) => void,
+) {
+  const side = terraceRims[1];
+  function pair(t: number, q: number) {
+    const p = terracePoint(t, q);
+    return [p.x * 10, p.z * 10];
+  }
+  function section(u: number) {
+    const edge = terracePoint(u, 1.95),
+      cap = net.height(edge.x, edge.z);
+    const p = terracePoint(u, 2.52);
+    const s = frame(p, palmAxis).u;
+    const near = s >= palmStart && s <= palmEnd;
+    const foot = near
+      ? palmPoint(s, -palmHalfWidth(s) - palmDepth(s, -1) + 0.027)
+      : at(s, -5.19, palmAxis);
+    const h = net.height(foot.x, foot.z) + 0.139;
+    const top = (q: number, v: number): V => {
+      const x = terracePoint(u, q);
+      return [x.x, cap + v, x.z];
+    };
+    return {
+      top,
+      base: [foot.x, h, foot.z] as V,
+      low: [p.x, h - 0.025, p.z] as V,
+    };
+  }
+  for (let i = 1; i < side.length; i++) {
+    const u = side[i - 1].station,
+      v = side[i].station,
+      m = terracePoint((u + v) * 0.5, 2.21);
+    if (!inside(m.x, m.z)) continue;
+    const a = section(u),
+      c = section(v);
+    block([
+      0,
+      ...pair(u - 0.01, 2.14),
+      ...pair(v + 0.01, 2.14),
+      ...pair(v + 0.01, 2.54),
+      ...pair(u - 0.01, 2.54),
+    ]);
+    function face(q: number, h: number, Q: number, H: number, color: number) {
+      b.quad(a.top(q, h), c.top(q, h), c.top(Q, H), a.top(Q, H), color);
+    }
+    face(1.95, -0.31, 1.95, 0.139, 0x867d6e);
+    face(1.95, 0.139, 2.15, 0.139, 0xcfc6b2);
+    face(2.15, 0.139, 2.17, 0.54, 0x9e998c);
+    face(2.17, 0.54, 2.52, 0.54, 0xb7af9f);
+    const start = b.xyz.length;
+    b.quad(a.top(2.52, 0.51), c.top(2.52, 0.51), c.low, a.low, 0x9f907c);
+    b.pavement.add(
+      start,
+      b.xyz.length,
+      10,
+      Math.cos(terraceAxis.yaw),
+      Math.sin(terraceAxis.yaw),
+    );
+    face(2.54, 0.21, 2.54, 0.51, 0xa0927e);
+    face(2.54, 0.44, 2.54, 0.55, 0xd4c9b8);
+    b.quad(a.base, c.base, c.low, a.low, 0xc0baac);
+    b.pavement.panel(b.xyz.length, -2, u, v, 0, 0, 0.7, 0.7);
+    const foot = (p: V, d: number): V => [p[0], p[1] - d, p[2]];
+    b.quad(a.base, c.base, foot(c.base, 1.42), foot(a.base, 1.42), 0x897d6a);
+    b.quad(a.low, c.low, foot(c.low, 1.42), foot(a.low, 1.42), 0x958369);
+    const dark = 0x384849;
+    for (const height of [0.62, 0.86, 1.14, 1.45])
+      member(
+        props,
+        a.top(2.316, height),
+        c.top(2.316, height),
+        0.039,
+        0.044,
+        dark,
+      );
+    if (i % 4 === 0) {
+      member(props, a.top(2.316, 0.53), a.top(2.316, 1.47), 0.067, 0.073, dark);
+      member(
+        props,
+        a.top(2.316, 0.53),
+        a.top(2.316, 0.61),
+        0.159,
+        0.163,
+        0x686b67,
+      );
+    }
+    if (i % 10 === 0) {
+      const seam: V = [a.low[0] - 0.028, a.low[1], a.low[2]];
+      member(props, seam, a.top(2.55, 0.21), 0.056, 0.047, 0x7d7061);
+    }
+    if (i % 35 === 3) {
+      const drain = a.top(2.603, 0.15),
+        bottom: V = [drain[0], a.low[1] + 0.12, drain[2]];
+      props.beam(drain, bottom, 0.067, 0x595b56);
+      props.beam(
+        bottom,
+        [bottom[0] - 0.156, bottom[1] - 0.035, bottom[2]],
+        0.071,
+        0x494945,
+      );
+    }
+  }
+  // The longitudinal upper pavement follows the door line. The narrow
+  // strip at the front of the buildings closes the recesses of the podium.
+  for (let i = 1; i < side.length; i++) {
+    const u = side[i - 1].station,
+      v = side[i].station,
+      pt = terracePoint((u + v) * 0.5, -4);
+    if (!inside(pt.x, pt.z)) continue;
+    const panel = (t: number, d: number): V => {
+      const p = terracePoint(t, -terraceWidth(t) - d);
+      return [p.x, net.height(p.x, p.z) + 0.14, p.z];
+    };
+    const depth = (s: number) => (s > 27 && s < terraceEnd - 2 ? 6.35 : 3.8);
+    b.quad(
+      panel(u, 1.61),
+      panel(v, 1.61),
+      panel(v, depth(v)),
+      panel(u, depth(u)),
+      0xbeb9ac,
+    );
+    b.pavement.panel(b.xyz.length, -2, u, v, 1.61, 1.61, depth(u), depth(v));
+  }
+  for (let i = 0; i < 6; i++) {
+    const u = 10 + 30 * i;
+    const p = terracePoint(u, 2.34);
+    if (!inside(p.x, p.z)) continue;
+    const edge = terracePoint(u, 1.95);
+    const f = (t: number, h: number): V => {
+      const a = terracePoint(u, 2.34 - t);
+      return [a.x, net.height(edge.x, edge.z) + h, a.z];
+    };
+    member(props, f(0, 0.22), f(0, 5.67), 0.097, 0.097, 0x455356);
+    member(props, f(0, 5.62), f(1.09, 5.94), 0.082, 0.071, 0x455356);
+    member(props, f(0.97, 5.95), f(1.78, 5.95), 0.39, 0.113, 0x495456);
+    member(props, f(1.02, 5.88), f(1.73, 5.88), 0.275, 0.033, 0xffefcd);
+    props.lamps.push(f(1.42, 5.85));
+    posts.push({ x: p.x, z: p.z, radius: 0.083, fixture: "lamp" });
+  }
+}
+
+// The footprint has returns up to four metres deep. Recess each gate in
+// its own panel and step the plinth with the street, keeping the roof of
+// the podium shared with the existing homes. Door use and finish are estimates.
+export function palmFrontage(
+  b: Batch,
+  raw: number[],
+  net: Network,
+  w: number,
+  top: number,
+  base: number,
+  side: number,
+  f: (t: number, y: number, d?: number) => V,
+  near: boolean,
+) {
+  if (!(
+    (raw[1] === 460624 && raw[2] === 108887) ||
+    (raw[1] === 461127 && raw[2] === 108034)
+  ))
+    return false;
+  const [x, , z] = f(w / 2, 0),
+    site = frame({ x, z }, palmAxis);
+  if (site.u < -106 || site.u > 65 || site.q < -22.4) return false;
+  const a = f(0, 0),
+    c = f(w, 0),
+    dx = (c[0] - a[0]) / w,
+    dz = (c[2] - a[2]) / w;
+  const front = dz > 0.8 && w > 4;
+  const p = (u: number, y: number, d: number) => f(u, y, side * d);
+  const face = (
+    l: number,
+    r: number,
+    y: number,
+    Y: number,
+    d: number,
+    col: number,
+  ) => b.quad(p(l, y, d), p(r, y, d), p(r, Y, d), p(l, Y, d), col);
+  const bar = (
+    l: number,
+    r: number,
+    y: number,
+    d: number,
+    D: number,
+    h: number,
+    col: number,
+  ) => member(b, p(l, y, d), p(r, y, d), D, h, col);
+  const post = (
+    u: number,
+    y: number,
+    Y: number,
+    d: number,
+    thick: number,
+    col: number,
+  ) => member(b, p(u, y, d), p(u, Y, d), thick, thick, col);
+  const seed = Math.floor(site.u + 124);
+  const white = 0xefe2cb,
+    bronze = 0x594a40,
+    shadow = 0x332f2c,
+    iron = 0x354549;
+  const stone = site.q < -17.45 ? 0xa58067 : 0xc59372;
+  face(0, w, base, top, 0.021, stone);
+  face(0, w, top - 0.86, top - 0.23, 0.036, 0xbb6f52);
+  face(0, w, top - 0.22, top, 0.05, white);
+  if (!near || w < 0.73) return true;
+  const h = net.height(x, z) + 0.12;
+  const y = Math.min(h, top - 2.95);
+  const start = b.xyz.length;
+  face(0, w, base, y + 0.46, 0.041, 0x897364);
+  b.pavement.add(start, b.xyz.length, 10, dx, dz);
+  bar(0, w, y + 0.47, 0.064, 0.11, 0.087, white);
+  if (!front) return true;
+  const n = w >= 9 ? 2 : 1,
+    span = w / n;
+  for (let j = 0; j < n; j++) {
+    const k = span * (j + 0.5);
+    const garage = site.q > -16.7 && (seed + j) % 3 !== 1;
+    const half = garage ? 1.64 : 1.04;
+    const l = k - half,
+      r = k + half;
+    const head = y + 2.38;
+    face(l - 0.18, r + 0.18, y - 0.44, head + 0.13, 0.088, shadow);
+    for (const u of [l - 0.09, r + 0.09])
+      post(u, y - 0.31, head + 0.115, 0.154, 0.174, 0xd7c8b3);
+    bar(l - 0.34, r + 0.34, head + 0.155, 0.27, 0.54, 0.149, white);
+    bar(l - 0.26, r + 0.26, head - 0.016, 0.2, 0.26, 0.061, bronze);
+    if (garage) {
+      face(
+        l,
+        r,
+        y - 0.25,
+        head - 0.026,
+        0.11,
+        [0x59666c, 0x615e55, 0x54605a][seed % 3],
+      );
+      for (let i = 0; i < 20; i++)
+        face(l, r, y + 0.113 * i, y + 0.113 * i + 0.016, 0.118, 0x353c3f);
+      for (const u of [l + 0.11, r - 0.11])
+        post(u, y - 0.09, head, 0.135, 0.041, iron);
+      face(k - 0.143, k + 0.143, y + 0.88, y + 0.96, 0.142, shadow);
+      bar(k - 0.11, k + 0.11, y + 0.95, 0.166, 0.051, 0.041, 0xc0b89f);
+      for (let i = 0; i < 5; i++) {
+        const t = l + 0.28 + i * 0.571;
+        face(t, t + 0.42, y + 1.79, y + 2.02, 0.133, 0x1d2b2e);
+        face(t, t + 0.42, y + 1.97, y + 2.01, 0.137, 0x95a3a2);
+      }
+    } else {
+      const glass = b.xyz.length;
+      face(l + 0.037, r - 0.037, y + 0.095, head - 0.06, 0.108, 0x304347);
+      if (b.xyz.length - glass === 18) b.glazing.pane(glass, dx, dz);
+      for (const u of [l, k, r]) post(u, y - 0.09, head, 0.14, 0.059, iron);
+      for (const h of [0.11, 0.72, 1.98])
+        bar(l, r, y + h, 0.136, 0.07, 0.07, iron);
+      for (const u of [k - 0.09, k + 0.09])
+        post(u, y + 0.88, y + 1.42, 0.206, 0.041, 0xc4b49b);
+      face(l - 0.68, l - 0.39, y + 1, y + 1.39, 0.074, bronze);
+      for (let i = 0; i < 3; i++)
+        face(
+          l - 0.64,
+          l - 0.45,
+          y + 1.05 + i * 0.095,
+          y + 1.08 + i * 0.095,
+          0.081,
+          white,
+        );
+      bar(l - 0.08, r + 0.08, head + 0.064, 0.41, 0.154, 0.04, 0xffdb9c);
+    }
+    for (const u of [k - span * 0.42, k + span * 0.42]) {
+      face(u - 0.11, u + 0.11, y + 1.76, y + 2.13, 0.061, shadow);
+      face(u - 0.069, u + 0.069, y + 1.8, y + 2.07, 0.075, 0xf5dfb1);
+    }
+    // High recessed grilles and a cap along the stepped basement.
+    for (let h = y + 3.16; h < top - 1.42; h += 2.68) {
+      const shade = seed % 2 ? 0x99715b : 0xae8265;
+      face(k - 1.61, k + 1.61, h - 0.12, h + 0.55, 0.038, shade);
+      face(k - 1.47, k + 1.47, h, h + 0.52, 0.052, 0x3c3935);
+      for (let i = 0; i < 7; i++)
+        bar(
+          k - 1.46,
+          k + 1.46,
+          h + 0.041 + i * 0.071,
+          0.081,
+          0.11,
+          0.03,
+          0x877b6b,
+        );
+      for (const u of [k - 0.78, k, k + 0.78])
+        post(u, h, h + 0.52, 0.14, 0.033, iron);
+    }
+    bar(k - span * 0.49, k + span * 0.49, y + 2.97, 0.087, 0.17, 0.12, white);
+  }
+  if (top > y + 3.36) post(0.16, y - 0.06, top - 0.22, 0.123, 0.106, 0x846f60);
+  return true;
+}

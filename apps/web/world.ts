@@ -106,6 +106,14 @@ import {
 import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
+import {
+  terraceCars,
+  terraceLink,
+  terraceTerrain,
+} from "../../core/alferez-terrace.ts";
+import { palmFrontage } from "./alferez-terrace.ts";
+import { stepElevation } from "../../core/palm-steps.ts";
+import { palmWay, palmEnd, palmCars } from "../../core/palm-crossing.ts";
 import { riseLink, riseEnd } from "../../core/pirez-rise.ts";
 import { riseGround } from "./pirez-rise.ts";
 import { courtGround, courtResidence } from "./pirez-court.ts";
@@ -813,6 +821,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, small ? 0xd8cbb8 : wall);
     if (small) continue;
+    if (palmFrontage(b, raw, net, w, top, ground, exterior, f, near)) continue;
     if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
     if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
     if (fondosFacade(b, a, d, w, top, ground, f, near, net)) continue;
@@ -1081,6 +1090,8 @@ export class World {
       ...kerbParking(net),
       ...schoolParking(net),
       ...courtCars,
+      ...palmCars,
+      ...terraceCars,
       ...schoolLot(),
       ...alferezParking(net),
       ...upperParking(net),
@@ -1556,13 +1567,15 @@ export class World {
         : 0;
     const terrain = (x: number, z: number): V => [
       x,
-      (western
-        ? net.bends.terrain(net, x, z, H(x, z))
-        : arenaBase
-          ? arenaTerrain(x, z, H(x, z), arenaBase)
-          : this.bay
-            ? parkTerrain(x, z, H(x, z))
-            : H(x, z)) -
+      (x > 46040 && x < 46110 && z > 10660 && z < 10864
+        ? terraceTerrain(x, z, H(x, z), net)
+        : western
+          ? net.bends.terrain(net, x, z, H(x, z))
+          : arenaBase
+            ? arenaTerrain(x, z, H(x, z), arenaBase)
+            : this.bay
+              ? parkTerrain(x, z, H(x, z))
+              : H(x, z)) -
         0.48 -
         // Clear the coarse terrain triangles beneath the staircase only.
         (x === 46050 && (z === 10795 || z === 10800) ? 1.45 : 0),
@@ -1702,6 +1715,7 @@ export class World {
         inside,
         this.wet ? 0x343b40 : asphalt,
         trees,
+        (data) => footprints.push(footprint(data)),
       );
     const promenade =
       Math.abs(originX + 80 - 45512) < 219 &&
@@ -1829,8 +1843,11 @@ export class World {
       const pirezEntry = r[0] === 158895468 && Math.abs(a.x - 45948.2) < 0.1;
       const bendLink = r[0] === 158895468 ? courtLink(a) : -1;
       const upperLink = r[0] === 158895468 ? riseLink(a.z) : -1;
-      const pirezCut =
-        r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
+      const northPalm = r[0] === palmWay && Math.abs(a.z - 10651.7) < 0.05;
+      const southPalm = r[0] === palmWay && Math.abs(a.z - 10797.8) < 0.05;
+      const pirezCut = southPalm
+        ? palmEnd
+        : r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
           ? 66
           : upperLink === 3
             ? riseEnd
@@ -1870,11 +1887,17 @@ export class World {
         startU < arenaStart &&
         Math.abs(arenaCoords(net.segment(i).b).u) < 0.01;
       const fitted =
+        terraceLink(r[0], a.z) ||
         schoolSection ||
         upperIndex(r[0], a.z) >= 0 ||
         (startU >= arenaStart && startU < arenaEnd - 0.01);
       for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
-        if (d < pirezCut || replacedArm(arm, d) || (southApproach && d === l))
+        if (
+          (northPalm && d === l) ||
+          d < pirezCut ||
+          replacedArm(arm, d) ||
+          (southApproach && d === l)
+        )
           continue;
         const [x, y, z] = f(d, 0);
         if (
@@ -1905,7 +1928,7 @@ export class World {
       }
       for (
         let d = pirezCut;
-        !avenue && !fitted && !net.diaz.has(i) && d < l;
+        !avenue && !fitted && !net.diaz.has(i) && d < (northPalm ? 51 : l);
         d += 3
       ) {
         const end = Math.min(d + 3, l);
@@ -2507,10 +2530,15 @@ export class World {
         "elevation" in pos && typeof pos.elevation === "number"
           ? pos.elevation
           : 0;
+      const stair =
+        "steps" in pos && pos.steps
+          ? stepElevation(this.net, pos.steps.fraction)
+          : undefined;
       this.people[index].move(
         pos,
-        this.height(pos.x, pos.z) + elevation + 0.018,
+        stair ? stair.y + 0.012 : this.height(pos.x, pos.z) + elevation + 0.018,
         t,
+        stair?.pitch,
       );
     }
     this.people.forEach((g, i) => {

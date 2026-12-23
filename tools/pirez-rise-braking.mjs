@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { advance, vehicle, cars, gearRPM } from "../core/vehicle.ts";
+import { palmRow, palmLane, palmWay } from "../core/palm-crossing.ts";
+const palms = process.argv.includes("--palms");
 import { riseLane } from "../core/pirez-rise.ts";
 import { angle } from "../core/network.ts";
 import { schoolCurb } from "../core/parking.ts";
@@ -10,7 +12,9 @@ import { schoolCurb } from "../core/parking.ts";
 const pedal = { gas: 0, brake: 1, clutch: 1, steer: 0, hand: false };
 function stop(index, speed, dir, film, control) {
   const spec = cars[index];
-  const p = riseLane(97.3 - dir * 6.5, dir);
+  const p = palms
+    ? palmLane(palmRow.u - 5 * dir, dir)
+    : riseLane(97.3 - dir * 6.5, dir);
   const c = vehicle(index, p);
   c.v = speed / 3.6;
   c.gear = spec.ev ? 1 : 2;
@@ -22,7 +26,7 @@ function stop(index, speed, dir, film, control) {
     edge = net.nearest(c, 8).edge;
   for (let j = 0; j < 120 * 7; j++) {
     if (j % 8 === 0) edge = net.nearest(c, 8, false, edge).edge;
-    assert.equal(net.way(edge)[0], 158895468);
+    assert.equal(net.way(edge)[0], palms ? palmWay : 158895468);
     const ground = net.contactPlane(c, edge, spec);
     if (!j) grade = ground.grade;
     if (control === "grade") ground.grade = 0;

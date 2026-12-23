@@ -1,4 +1,12 @@
-import { riseRow, riseAxis, halfRise } from "./pirez-rise.ts";
+import { riseRow, riseAxis, halfRise, riseSlab } from "./pirez-rise.ts";
+import {
+  palmRow,
+  palmAxis,
+  palmHalf,
+  palmSlab,
+  nearPalm,
+} from "./palm-crossing.ts";
+import { linkWalker, transferTime } from "./palm-steps.ts";
 import { pirez, branchHalf, pirezRow } from "./pirez.ts";
 import type { Walker } from "./crossing.ts";
 import type { Pose } from "./network.ts";
@@ -6,35 +14,60 @@ import { at, frame } from "./light-frame.ts";
 import { albahaca, curb, laneCentre, schoolRows } from "./saramago.ts";
 
 type Body = Pose & { v?: number; bus?: number };
-type Trip = { start: number; direction: number; depart?: number };
+type Trip = {
+  start: number;
+  direction: number;
+  depart?: number;
+  high?: boolean;
+  stairs?: number;
+};
 const rows = [...schoolRows, pirezRow, riseRow];
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
   riseOccupied = false;
+  palmOccupied = false;
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
-    this.riseOccupied = false;
-    for (const [j, row] of rows.entries()) {
-      const branch = row === pirezRow;
-      const upper = row === riseRow;
-      const axis = upper ? riseAxis : branch ? pirez : albahaca;
-      const span = (upper ? halfRise : branch ? branchHalf : curb) + 0.82,
-        centre = upper || branch ? 0 : laneCentre;
-      const here = frame(player, axis);
-      if (Math.hypot(here.u - row.u, here.q) > 195) {
+    this.riseOccupied = this.palmOccupied = false;
+    for (const [j, initial] of rows.entries()) {
+      const branch = initial === pirezRow;
+      const linked = initial === riseRow;
+      const here = frame(player, linked ? riseAxis : branch ? pirez : albahaca);
+      if (Math.hypot(here.u - initial.u, here.q) > 195) {
         this.trips[j] = undefined;
         continue;
       }
+      const fromEast = linked && nearPalm(player);
       const trip = (this.trips[j] ??= {
-        start: time + (upper ? 4 : branch ? 5 : 3 + j * 8),
-        direction: j ? -1 : 1,
+        start: time + (linked ? 4 : branch ? 5 : 3 + j * 8),
+        direction: fromEast || !j ? 1 : -1,
+        high: fromEast,
       });
-      if (time < trip.start) continue;
-      this.requested.add(row.node);
+      // One walker follows both zebra crossings. Neither carriageway
+      // is claimed during the transfer between the two landings.
+      if (trip.stairs !== undefined && time < trip.start) {
+        this.walkers.push(linkWalker(time - trip.stairs, !!trip.high));
+        continue;
+      }
+      const high = trip.high === true;
+      const row = high ? palmRow : initial;
+      const axis = high
+        ? palmAxis
+        : linked
+          ? riseAxis
+          : branch
+            ? pirez
+            : albahaca;
+      const span =
+        (high ? palmHalf : linked ? halfRise : branch ? branchHalf : curb) +
+        0.82;
+      const centre = linked || branch ? 0 : laneCentre;
+      if (time < trip.start && !linked) continue;
+      if (time >= trip.start) this.requested.add(row.node);
       // Both lanes share the same zebra. A bus leaving either platform or a
       // vehicle committed to the bend into Hoya can still be in the crossing.
       const unsafe = (p: Body) => {
@@ -59,22 +92,43 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
-      if (upper && trip.depart !== undefined) this.riseOccupied = true;
+      if (linked && trip.depart !== undefined) {
+        if (high) this.palmOccupied = true;
+        else this.riseOccupied = true;
+      }
       const progress =
         trip.depart === undefined
           ? 0
           : Math.min(1, ((time - trip.depart) * 1.31) / (2 * span));
-      this.walkers.push({
-        ...at(row.u, centre + trip.direction * span * (2 * progress - 1), axis),
+      const q = centre + trip.direction * span * (2 * progress - 1);
+      const person: Walker = {
+        ...at(row.u, q, axis),
         yaw: axis.yaw + (trip.direction * Math.PI) / 2,
         walking: trip.depart !== undefined,
         progress,
-      });
-      if (progress === 1)
-        this.trips[j] = {
-          start: time + 22 + 6 * j,
-          direction: -trip.direction,
-        };
+      };
+      if (linked) {
+        person.route = "palmeras";
+        person.distanceWalked = 2 * span * progress;
+        const d = Math.abs(q) - (high ? palmHalf : halfRise);
+        if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
+      }
+      this.walkers.push(person);
+      if (progress === 1) {
+        if (linked && high === (trip.direction === 1))
+          this.trips[j] = {
+            high: !high,
+            direction: trip.direction,
+            stairs: time,
+            start: time + transferTime,
+          };
+        else
+          this.trips[j] = {
+            high,
+            start: time + (linked ? 18 : 22 + 6 * j),
+            direction: -trip.direction,
+          };
+      }
     }
   }
 }
