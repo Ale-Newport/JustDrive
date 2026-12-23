@@ -348,6 +348,18 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### La parada 76 y el acceso norte
+
+En la web entra en **Conducción libre → Punto de partida**. Busca **Diego Betancor Suárez** y activa el tráfico.
+
+* **Parada 76 desde el sur**. Mantén el freno con **S** unos segundos. Mira hacia el paso de peatones y, a la izquierda, hacia la marquesina. La guagua 24 llega de frente, se aparta y abre las puertas. Pulsa **C** para cambiar de vista.
+* **Parada 76 desde el norte**. Empiezas delante de la guagua. Si mantienes el coche quieto, la guagua se queda detrás. Al dejar libre el apartadero puedes observar por el espejo cómo se acerca a la acera. Al seguir hacia el sur, pasarás por el refugio, la miniglorieta y la [parada 74](#la-guagua-de-la-parada-74).
+* **Giro al aparcamiento norte**. Busca el hueco a la derecha al final de las plazas en línea. Prueba a entrar a unos 10 km/h, dejando los contenedores a tu izquierda. La vía de sentido único lleva al [paso doble](#doble-paso-en-diego-betancor-suárez). Mantente atento al paso entre las filas de coches.
+
+![Vista desde el sur hacia el paso en JustDrive](media/diego-76-cabina.jpg)
+
+Las tres salidas pertenecen a conducción libre. El orden de las paradas se ha contrastado con [Guaguas Municipales](https://www.guaguas.com/lineas/24/1000). La espera, los demás conductores y el horario de aparición son simulados. Al empezar cerca de la 74 solo se recorre la parte final del trayecto.
+
 ### Doble paso en Diego Betancor Suárez
 
 En la web elige **Conducción libre → Punto de partida** y busca **Doble paso**. Activa el tráfico y, para ver cómo se mueve el peatón, mantén el coche frenado con **S** al principio.

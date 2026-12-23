@@ -1,4 +1,6 @@
 import * as T from "three";
+import { doblePoint, stop76 as northStop } from "../../core/diego-norte.ts";
+import { flights as northFlights } from "../../core/diego-giro.json";
 import { diegoPoint, diegoFrame } from "../../core/diego.ts";
 import { paradaLip, paradaRoof, paradaStop } from "../../core/parada.ts";
 import type { Network } from "../../core/network.ts";
@@ -15,19 +17,58 @@ export function stop74(
   inside: (x: number, z: number) => boolean,
   posts: Trunk[],
 ) {
-  const [[u, length], [q, width]] = paradaRoof;
-  const p = diegoPoint(u, q);
+  shelter(
+    group,
+    props,
+    net,
+    inside,
+    posts,
+    paradaRoof,
+    paradaStop.ref,
+    diegoPoint,
+  );
+}
+export function stop76(
+  group: T.Group,
+  props: Batch,
+  net: Network,
+  inside: (x: number, z: number) => boolean,
+  posts: Trunk[],
+) {
+  shelter(
+    group,
+    props,
+    net,
+    inside,
+    posts,
+    northFlights[0].roof.map((v) => v!),
+    northStop.ref,
+    doblePoint,
+  );
+}
+function shelter(
+  group: T.Group,
+  props: Batch,
+  net: Network,
+  inside: (x: number, z: number) => boolean,
+  posts: Trunk[],
+  roof: number[][],
+  ref: number,
+  point: typeof diegoPoint,
+) {
+  const [[u, length], [q, width]] = roof;
+  const p = point(u, q);
   if (!inside(p.x, p.z)) return;
-  forecourt(props, net, posts, group);
+  if (ref === 74) forecourt(props, net, posts, group);
   // Fit the turquoise canopy to the MA footprint. OSM identifies the
   // platform, not the physical pole. Keep the pole outside the door zone.
-  const pole = diegoPoint(u - length / 2 - 0.49, q + 0.82);
+  const pole = point(u - length / 2 - 0.49, q + 0.82);
   platform(
     group,
     props,
     net,
     { ...pole, yaw: p.yaw + Math.PI },
-    paradaStop.ref,
+    ref,
     false,
     "24",
     true,
@@ -35,7 +76,7 @@ export function stop74(
   );
   const y = net.height(p.x, p.z) + 0.139;
   const f = (t: number, d: number, h: number): V => {
-    const pos = diegoPoint(u + t, q + d);
+    const pos = point(u + t, q + d);
     return [pos.x, y + h, pos.z];
   };
   const metal = 0x41555b,

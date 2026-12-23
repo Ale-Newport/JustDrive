@@ -1,5 +1,8 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  ["--giro-north", "Diego Betancor Suárez · Parada 76 desde el norte"],
+  ["--giro-south", "Diego Betancor Suárez · Parada 76 desde el sur"],
+  ["--giro-inlet", "Diego Betancor Suárez · Giro al aparcamiento norte"],
   ["--doble-north", "Diego Betancor Suárez · Doble paso desde el norte"],
   ["--doble-south", "Diego Betancor Suárez · Doble paso desde el sur"],
   ["--doble-west", "Diego Betancor Suárez · Doble paso desde el aparcamiento"],

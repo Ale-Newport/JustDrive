@@ -1,5 +1,5 @@
 import { parkingChoice, parkingLane, parkingGap } from "./diego-lanes.ts";
-import { dobleNode } from "./diego-norte.ts";
+import { dobleNode, paso76 } from "./diego-norte.ts";
 import {
   oppositeAtSplit,
   terraceEntry,
@@ -1319,7 +1319,9 @@ export class Traffic {
             (hillsideNode === riseNode
               ? this.school.riseOccupied
               : dobleNode(hillsideNode)
-                ? this.school.dobleOccupied === hillsideNode
+                ? hillsideNode === paso76.node
+                  ? this.school.giroOccupied
+                  : this.school.dobleOccupied === hillsideNode
                 : hillsideNode === miniNode
                   ? this.school.miniOccupied
                   : hillsideNode === paradaNode

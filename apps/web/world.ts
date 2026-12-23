@@ -135,7 +135,7 @@ import { diegoScene, diegoFinish, diegoFront, diegoRoof } from "./diego.ts";
 import { miniScene, miniFinish, miniFront } from "./mini.ts";
 import { miniTrim, miniCars } from "../../core/mini.ts";
 import { paradaSection, paradaCars } from "../../core/parada.ts";
-import { stop74, retailBuilding } from "./parada.ts";
+import { stop74, stop76, retailBuilding } from "./parada.ts";
 import { diegoCars, diegoSection } from "../../core/diego.ts";
 import { serviceScene, serviceTerrain } from "./fondo-saco.ts";
 import { sackWay, sackCars, sackEnd } from "../../core/fondo-saco.ts";
@@ -1847,10 +1847,12 @@ export class World {
     )
       miniScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
     if (
-      Math.abs(originX + 80 - 46267) < 130 &&
-      Math.abs(originZ + 80 - 10457) < 159
-    )
+      Math.abs(originX + 80 - 46280) < 148 &&
+      Math.abs(originZ + 80 - 10394) < 225
+    ) {
       dobleScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
+      stop76(group, props, net, inside, trees);
+    }
     avenuesScene(
       b,
       props,

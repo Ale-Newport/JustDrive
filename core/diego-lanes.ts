@@ -1,5 +1,5 @@
 import { path, type Lane } from "./ring-lanes.ts";
-import { dobleFrame, doblePoint } from "./diego-norte.ts";
+import { dobleFrame, doblePoint, giroLane } from "./diego-norte.ts";
 import type { Pose } from "./network.ts";
 
 type Body = Pose & { v?: number; edge?: number; bus?: number };
@@ -10,10 +10,63 @@ export function parkingChoice(i: number, j: number) {
   if (i === -224699) return j === 56597;
   if (i === 56718) return j === -56595;
   if (i === 56714) return j === 56715;
+  // Keep the guided access on the same side as the parking aisle.
   if (i === 56599) return j !== 56712;
   return j !== 224699;
 }
+// Enter from the southbound lane after the crossing. The graph has a
+// sharp bend in the middle of the diagonal. Join the aisle on a tangent.
+export function giroGuide() {
+  const lane = (u: number): [number, number] => [
+    u,
+    dobleFrame(giroLane(u, -1)).q,
+  ];
+  return path(
+    [
+      [lane(359.27), lane(349), lane(341), lane(333)],
+      [lane(333), [327, 3.98], [324.04, 3.33], [320.99, -2.16]],
+      [
+        [320.99, -2.16],
+        [319.8, -4.301],
+        [318.35, -6.8],
+        [316.88, -9.41],
+      ],
+      [
+        [316.88, -9.41],
+        [314.9, -12.93],
+        [312.9, -13.787],
+        [309, -13.84],
+      ],
+      [
+        [309, -13.84],
+        [292, -14.068],
+        [273, -14.343],
+        [257.61, -14.55],
+      ],
+    ],
+    doblePoint,
+  );
+}
+function inlet(): Lane {
+  const p = giroGuide();
+  const cut = [0, 34.9, 55.25, p.lengthMetres];
+  const edges = [-56600, 56712, 56713];
+  return {
+    index: 0,
+    edges: edges.map((edge, j) => ({
+      edge,
+      next: edges[j + 1] ?? 0,
+      length: cut[j + 1] - cut[j],
+      position: (t: number) => p(cut[j] + t * (cut[j + 1] - cut[j])),
+    })),
+  };
+}
 export function parkingLane(i: number, next: number): Lane | undefined {
+  if (i === -56600 && next === 56712) {
+    const plan = turns.get(i) ?? inlet();
+    turns.set(i, plan);
+    return { ...plan };
+  }
   if (!(
     (i === -224699 && next === 56597) ||
     (i === 56715 && next === 56716) ||

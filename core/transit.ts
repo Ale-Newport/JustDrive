@@ -1,4 +1,10 @@
-import { main as dobleMain } from "./diego-norte.ts";
+import {
+  main as dobleMain,
+  paso76,
+  stop76,
+  giroLane,
+  dobleFrame,
+} from "./diego-norte.ts";
 import { feriaLane } from "./feria-lanes.ts";
 import { feriaRing } from "./feria.ts";
 import { avenues, avenueEdge, avenuePose, crossingAt } from "./avenue.ts";
@@ -16,7 +22,7 @@ import {
 } from "./parada.ts";
 
 export const line24 = plan.routes.length + avenues.length;
-const street24 = { destination: "Puerto", stops: [paradaStop] };
+const street24 = { destination: "Puerto", stops: [stop76, paradaStop] };
 const avenueRoute = (index: number) =>
   index >= plan.routes.length && index < line24;
 import {
@@ -164,6 +170,8 @@ export class BusPath {
           : origin;
         if (direction === line24) {
           const { u } = diegoFrame(origin);
+          const north = dobleFrame(origin);
+          if (north.u >= 357) Object.assign(p, giroLane(north.u, -1, true));
           if (u >= paradaStart && u <= paradaEnd)
             Object.assign(p, paradaLane(u, -1, true));
         }
@@ -228,7 +236,9 @@ export class BusPath {
       );
       if (distance(nearest, stop) > 9) return;
       // Centre both doors on the level length of the bay.
-      let station = nearest.station - (stop.ref === 74 ? 1.12 : 4.1);
+      let station =
+        nearest.station -
+        (stop.ref === 74 ? 1.12 : stop.ref === 76 ? 0.48 : 4.1);
       if (stop.ref === 663 || stop.ref === 670) {
         const along = stop.ref === 663 ? 10 : 14.8;
         station =
@@ -358,7 +368,7 @@ export function paradaPaths(net: Network) {
   }
   // Include the approach to the upstream crossing. Leave enough distance
   // to come to rest even if pedestrians are already on the carriageway.
-  for (let j = 0; j < 6; j++) {
+  for (let j = 0; j < 8; j++) {
     const p = net.node(net.from(edges[0]));
     const upstream = [...net.near(p.x, p.z, 85)].filter(
       (i) =>
@@ -370,13 +380,19 @@ export function paradaPaths(net: Network) {
       upstream.length !== 1 ||
       (j === 0 && net.controls.get(net.from(-upstream[0]))?.[1] !== miniNode) ||
       (j === 3 &&
-        net.controls.get(net.from(-upstream[0]))?.[1] !== dobleMain.node)
+        net.controls.get(net.from(-upstream[0]))?.[1] !== dobleMain.node) ||
+      (j === 6 && net.controls.get(net.from(-upstream[0]))?.[1] !== paso76.node)
     )
       return paths;
     edges.unshift(-upstream[0]);
   }
   const run = new BusPath(net, line24, edges);
-  if (run.stops.length === 1 && run.stops[0].station > 50 && run.terminus > 215)
+  if (
+    run.stops.length === 2 &&
+    run.stops[0].station > 25 &&
+    run.stops[1].station > run.stops[0].station + 280 &&
+    run.terminus > 315
+  )
     paths.push(run);
   return paths;
 }
@@ -504,6 +520,7 @@ export class Bus {
         if (
           (schoolCrossing(node) || crossingAt(node)) &&
           node !== dobleMain.node &&
+          node !== paso76.node &&
           d < 9.7
         )
           continue;
@@ -694,11 +711,14 @@ export class Service {
       paths.push(...busPaths(this.net));
     if (distance(player, avenues[0].site) < 335)
       paths.push(...avenuePaths(this.net));
-    if (distance(player, paradaStop) < 244) {
+    const north24 = dobleFrame(player).u >= 301;
+    if (distance(player, north24 ? stop76 : paradaStop) < 244) {
       const { u, q } = diegoFrame(player);
       if (
         Math.abs(q) < 32 &&
-        (this.time === 0 ? u >= 40 && u < 301 : u < 0 || (u > 240 && u < 274))
+        (this.time === 0
+          ? u >= 40 && u < 414
+          : u < 0 || (u > 240 && u < 274) || (u > 301 && u < 340))
       )
         paths.push(...paradaPaths(this.net));
     }
@@ -708,26 +728,41 @@ export class Service {
         this.runs.some((run) => run.path === path)
       )
         continue;
-      const near = path.stops.reduce((a, b) =>
-        distance(a, player) < distance(b, player) ? a : b,
-      );
+      const near =
+        path.direction === line24
+          ? path.stops[north24 ? 0 : 1]
+          : path.stops.reduce((a, b) =>
+              distance(a, player) < distance(b, player) ? a : b,
+            );
       if (distance(near, player) > (path.direction === line24 ? 244 : 224))
         continue;
       const lead = near === path.stops[1] ? (path.direction ? 46 : 17) : 30;
       const first = this.time === 0;
       const starts =
         path.direction === line24
-          ? first && diegoFrame(player).u >= 180
-            ? [near.station - 12, near.station - 31, 108]
-            : first && diegoFrame(player).u > 118
-              ? [108, 40, 8, 0]
-              : [40, 8, 0]
+          ? north24
+            ? [near.station - 12, near.station, 0]
+            : first && diegoFrame(player).u >= 180
+              ? [
+                  near.station - (path.crossings[1].station - 55.6),
+                  near.station - (path.crossings[1].station - 36.6),
+                  108,
+                ]
+              : first && diegoFrame(player).u > 118
+                ? [108, 40, 8, 0]
+                : [40, 8, 0]
           : first
             ? [lead, 8, 0, 85, 155]
             : [175, 225, 270];
       for (const ahead of starts) {
         const start = Math.max(
-          avenueRoute(path.direction) ? 43 : path.direction === line24 ? 12 : 8,
+          avenueRoute(path.direction)
+            ? 43
+            : path.direction === line24
+              ? north24
+                ? 1
+                : 12
+              : 8,
           near.station - ahead,
         );
         const p = path.at(start);

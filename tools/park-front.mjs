@@ -221,7 +221,8 @@ try {
                         ][arm]
                       : null;
         const diego = school && name.startsWith("diego");
-        const doble = diego && name.startsWith("diegoDoble");
+        const giro = diego && name.startsWith("diegoGiro");
+        const doble = giro || (diego && name.startsWith("diegoDoble"));
         const { valeriano } = await import("/core/valeriano.ts");
         const pointAt = (u, q) =>
           name.startsWith("paseoFront")
@@ -243,90 +244,100 @@ try {
                           : at(u, q, central || feria ? signal : homeSite);
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
-            : doble
-              ? name === "diegoDobleWest"
-                ? net.point(56713, 0.46, true)
-                : u > 250
-                  ? net.point(-56598, 0.19, true)
-                  : net.point(56596, 0.77, true)
-              : diego
-                ? u > 148.5
-                  ? net.point(-56595, 1 - (u - 148.502) / net.len(56595), true)
-                  : (u > 42.5 ? paradaLane : diegoLane)(
-                      u,
-                      name.startsWith("diegoNorth") ? -1 : 1,
-                    )
-                : school && name.startsWith("sack")
-                  ? sackLane(u, name.startsWith("sackOut") ? -1 : 1)
-                  : school && arm >= 21
-                    ? arm === 23
-                      ? terraceLane(u, -1)
-                      : u >= 0
-                        ? net.point(
-                            arm === 22 ? -56416 : 56416,
-                            arm === 22
-                              ? 1 - u / net.len(56416)
-                              : u / net.len(56416),
-                            true,
-                          )
-                        : net.point(56414, 0.78, true)
-                    : school && arm >= 17
-                      ? arm === 20
-                        ? terraceLane(u, 1)
-                        : arm === 19
-                          ? spurLane(u, 1)
-                          : forkLane(u, arm === 18 ? -1 : 1)
-                      : school && arm >= 15
-                        ? terraceLane(u, arm === 15 ? 1 : -1)
-                        : school && arm >= 12
-                          ? palmLane(u, arm === 14 ? -1 : 1)
-                          : school && arm >= 9
-                            ? riseLane(u, arm === 11 ? -1 : 1)
-                            : onBend
-                              ? courtLane(u, arm === 7 ? 1 : -1)
-                              : school && name === "approach"
-                                ? net.point(222418, 0.1, true)
-                                : school
-                                  ? sideStreet
-                                    ? at(
-                                        mid + u,
-                                        arm === 5 ? -1.56 : 1.56,
-                                        pirez,
-                                      )
-                                    : at(
-                                        mid + u,
-                                        arm === 3 ? -1.7 : 2.3,
-                                        albahaca,
-                                      )
-                                  : avenue
-                                    ? at(
-                                        mid + u,
-                                        crossSection(track, mid + u).main,
-                                        track.site,
-                                      )
-                                    : mall
+            : giro
+              ? u > 380
+                ? net.point(-56601, 0.4, true)
+                : u < 338
+                  ? net.point(56600, 0.15, true)
+                  : net.point(-56600, 0.5, true)
+              : doble
+                ? name === "diegoDobleWest"
+                  ? net.point(56713, 0.46, true)
+                  : u > 250
+                    ? net.point(-56598, 0.19, true)
+                    : net.point(56596, 0.77, true)
+                : diego
+                  ? u > 148.5
+                    ? net.point(
+                        -56595,
+                        1 - (u - 148.502) / net.len(56595),
+                        true,
+                      )
+                    : (u > 42.5 ? paradaLane : diegoLane)(
+                        u,
+                        name.startsWith("diegoNorth") ? -1 : 1,
+                      )
+                  : school && name.startsWith("sack")
+                    ? sackLane(u, name.startsWith("sackOut") ? -1 : 1)
+                    : school && arm >= 21
+                      ? arm === 23
+                        ? terraceLane(u, -1)
+                        : u >= 0
+                          ? net.point(
+                              arm === 22 ? -56416 : 56416,
+                              arm === 22
+                                ? 1 - u / net.len(56416)
+                                : u / net.len(56416),
+                              true,
+                            )
+                          : net.point(56414, 0.78, true)
+                      : school && arm >= 17
+                        ? arm === 20
+                          ? terraceLane(u, 1)
+                          : arm === 19
+                            ? spurLane(u, 1)
+                            : forkLane(u, arm === 18 ? -1 : 1)
+                        : school && arm >= 15
+                          ? terraceLane(u, arm === 15 ? 1 : -1)
+                          : school && arm >= 12
+                            ? palmLane(u, arm === 14 ? -1 : 1)
+                            : school && arm >= 9
+                              ? riseLane(u, arm === 11 ? -1 : 1)
+                              : onBend
+                                ? courtLane(u, arm === 7 ? 1 : -1)
+                                : school && name === "approach"
+                                  ? net.point(222418, 0.1, true)
+                                  : school
+                                    ? sideStreet
                                       ? at(
-                                          arm < 8 && arm % 2
-                                            ? road.length - u
-                                            : u,
-                                          1.56,
-                                          road,
+                                          mid + u,
+                                          arm === 5 ? -1.56 : 1.56,
+                                          pirez,
                                         )
-                                      : local
+                                      : at(
+                                          mid + u,
+                                          arm === 3 ? -1.7 : 2.3,
+                                          albahaca,
+                                        )
+                                    : avenue
+                                      ? at(
+                                          mid + u,
+                                          crossSection(track, mid + u).main,
+                                          track.site,
+                                        )
+                                      : mall
                                         ? at(
-                                            u,
+                                            arm < 8 && arm % 2
+                                              ? road.length - u
+                                              : u,
                                             1.56,
-                                            [northAxis, southAxis][arm] ??
-                                              local,
+                                            road,
                                           )
-                                        : pointAt(
-                                            u,
-                                            a
-                                              ? a.axis - 1.56
-                                              : central || feria
-                                                ? 1.56
-                                                : southLane(u),
-                                          ),
+                                        : local
+                                          ? at(
+                                              u,
+                                              1.56,
+                                              [northAxis, southAxis][arm] ??
+                                                local,
+                                            )
+                                          : pointAt(
+                                              u,
+                                              a
+                                                ? a.axis - 1.56
+                                                : central || feria
+                                                  ? 1.56
+                                                  : southLane(u),
+                                            ),
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
@@ -591,6 +602,56 @@ try {
             throw Error(
               "Falta la espera en el paso doble " + JSON.stringify(service),
             );
+        }
+        if (
+          giro &&
+          [
+            "diegoGiroBus",
+            "diegoGiroStop",
+            "diegoGiroTurn",
+            "diegoGiroDeck",
+            "diegoGiroWait",
+          ].includes(name)
+        ) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { line24 } = await import("/core/transit.ts");
+          const tr = new Traffic(net, 1, 1, rain);
+          const observer = doblePoint(351, 17);
+          tr.service.populate(observer, []);
+          const edge = -56600,
+            t = 0.18;
+          tr.agents.push({
+            ...net.point(edge, t, true),
+            edge,
+            t,
+            next: 56712,
+            slot: 1,
+            v: 4,
+            target: 0.89,
+            done: false,
+            braking: false,
+            wait: 0,
+            indicator: 0,
+          });
+          for (let j = 0; j <= 277; j++) tr.tick(1 / 30, j / 30, observer);
+          const bus = tr.service.actors.find((a) => a.bus === line24);
+          if (
+            !tr.school.giroOccupied ||
+            bus?.platform !== 76 ||
+            bus.doors !== 1 ||
+            tr.agents[0].edge !== 56712
+          )
+            throw Error(
+              "Falta el servicio de la 76 o la entrada al aparcamiento",
+            );
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            line: 24,
+            stop: bus.platform,
+            speed: bus.v,
+            progress: tr.school.walkers[0].progress,
+          };
         }
         if (name.startsWith("diegoDobleBus")) {
           const { Traffic } = await import("/core/traffic.ts");
@@ -928,9 +989,9 @@ try {
           const { checkRoofs } = await import("/tools/check-orbit.mjs");
           coverage = checkRoofs(view.world, net, low);
         }
-        if (name === "diegoDoblePlan") {
+        if (name === "diegoDoblePlan" || name === "diegoGiroPlan") {
           const { checkDoble } = await import("/tools/check-doble.mjs");
-          coverage = checkDoble(view.world, net);
+          coverage = checkDoble(view.world, net, giro);
         }
         if (name === "diegoMiniPlan") {
           const { checkMini } = await import("/tools/check-hill.mjs");
@@ -1813,6 +1874,18 @@ try {
         ["diegoRetailLow", 85, 2, [96, 3.8, 3.6], [83, -14, 2], 23],
         ["diegoParque", 51, 2, [59, -0.84, 2], [70, -11.8, 1.37], 23],
         ["diegoSteps", 62, 2, [90, 3.16, 1.81], [98, 1.7, 0.73], 23],
+        ["diegoGiroMark", 392, 2, [415.1, 4.24, 8.7], [402.4, 4.3, 0.5], 23],
+        ["diegoGiroPlan", 351, 2, [355, 0, 96], [355, -0.01, 0], 23],
+        ["diegoGiroStop", 392, 2, [375, -1.28, 1.76], [383, 1, 1.46], 23],
+        ["diegoGiroBus", 392, 2, [370, 8.52, 2.77], [383, 1, 1.48], 23],
+        ["diegoGiroWait", 351, 2, [349.4, 8.88, 2.34], [360, 5.5, 1.15], 23],
+        ["diegoGiroTurn", 331, 2, [304, -15, 6.42], [322, -5, 1.05], 23],
+        ["diegoGiroDeck", 331, 2, [299, -24, 36], [321, -3.3, 1.4], 23],
+        ["diegoGiroBlocks", 392, 2, [389, 6.5, 6.3], [359, 11, 5.03], 23],
+        ["diegoGiroShelter", 392, 2, [389, 5.91, 2.1], [382, -1.19, 1.1], 23],
+        ["diegoGiroNorth", 392, 1, null, null, 23],
+        ["diegoGiroSouth", 331, 1, null, null, 23],
+        ["diegoGiroInlet", 343, 1, null, null, 23],
         ["diegoDoblePlan", 222, 2, [230, -3, 103], [230, -3.01, 0], 23],
         ["diegoDobleRefuge", 222, 2, [246, 12, 6.8], [257, -5.5, 0.9], 23],
         ["diegoDobleWait", 222, 2, [246.5, 9.12, 3.8], [257, 4.1, 0.81], 23],

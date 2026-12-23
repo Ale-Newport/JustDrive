@@ -451,6 +451,34 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Acceso norte y parada 76
+
+Desde el tramo del doble paso se han detallado otros **119,16 m** de [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455). La [vía del aparcamiento](https://www.openstreetmap.org/way/158895487) arranca en la calle y baja hacia el sur. La punta de la [isleta](https://www.openstreetmap.org/way/1304250005) se trazó a partir del contorno peatonal. Los siete puntos de recogida próximos figuran en el extracto de OSM. La forma de los contenedores es propia.
+
+![Enlace entre la calle y el aparcamiento en el simulador](media/diego-giro.jpg)
+
+El [análisis](../geo/diego_giro.py) compara tres recortes de 160 × 240 m en REGCAN95, UTM 28N. Se pidieron a 10 cm por píxel. Ese paso de muestreo no determina la precisión de las posiciones. Las distancias siguen el eje local del [paso doble](#dos-pasos-al-norte-de-sargento-provisional).
+
+| Medida en los [perfiles](../core/diego-giro.json) | 2018 | 2021 | Máxima actualidad |
+|---|---:|---:|---:|
+| Franjas detectadas | 12 | 12 | 14 |
+| Centro longitudinal del paso | 359,11 m | 359,13 m | 358,51 m |
+| Longitud sobre las seis franjas centrales | 6,06 m | 6,09 m | 4,03 m |
+| Línea de detención norte | 363,64 m | 363,63 m | 362,77 m |
+| Línea de detención sur | 354,92 m | 354,94 m | 354,28 m |
+| Longitud aparente de la marquesina | Sin resolver | 4,43 m | 3,43 m |
+| Anchura aparente de la marquesina | 1,29 m | 1,62 m | 1,54 m |
+
+La escena toma del último recorte el paso corto y las anchuras individuales. El centro medido queda unos 76 cm al sur del [nodo del cruce](https://www.openstreetmap.org/node/4281947782). En las cuatro bandas orientales hay sombra y oclusión parcial, de modo que se prolongó la medida central. Los doce primeros centros transversales coinciden dentro de 24 cm en los tres vuelos. Catorce perfiles del eje pintado siguen un desplazamiento lateral de 1,14 m a lo largo de 101 m. Las vistas históricas no muestran el mismo desplazamiento.
+
+La [ficha de la línea 24](https://www.guaguas.com/lineas/24/1000) y la [relación 7908208](https://www.openstreetmap.org/relation/7908208) sitúan la [parada 76](https://www.openstreetmap.org/node/4281948289), frente al número 39, antes de la [74](https://www.openstreetmap.org/node/12066970159), en el 19, hacia el Puerto. El juego reproduce parte del itinerario. El techo sigue el contorno de color observado en la imagen de máxima actualidad. La diferencia entre vuelos puede deberse al encuadre del perfil o a la sombra.
+
+![Apartadero y marquesina frente al número 39 en JustDrive](media/diego-76.jpg)
+
+Los seis bloques del 34 al 39 conservan las huellas y las diez o doce plantas indicadas en el extracto. Fachadas, portales, farolas, jardines, peralte, alturas de bordillo y ocupación de las plazas son aproximaciones. Se interpretaron a mano el zigzag, las letras, los chevrones, la bicicleta y el óvalo. No se asignó una cifra al óvalo por falta de lectura fiable.
+
+Datos de [© colaboradores de OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright) y del [PNOA de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y [vuelos históricos](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) © Instituto Geográfico Nacional de España. Las [peticiones y huellas](../geo/north.json) identifican los recortes. Las capturas son del simulador.
+
 ### Dos pasos al norte de Sargento Provisional
 
 Se prolongó el tramo detallado de Diego Betancor Suárez unos 134 m hacia el norte. En [la calle de doble sentido](https://www.openstreetmap.org/way/158895455) se conserva el nodo [739408535](https://www.openstreetmap.org/node/739408535). Al oeste, el [vial del aparcamiento](https://www.openstreetmap.org/way/158895487) discurre en sentido sur y pasa por [4281947772](https://www.openstreetmap.org/node/4281947772). Los dos nodos llevan paso sin semáforo. El principal indica ausencia de pavimento táctil. En el lateral no consta ese dato. Se mantienen los huecos de los accesos [este](https://www.openstreetmap.org/way/1303574540) y [oeste](https://www.openstreetmap.org/way/1303736855) y el [STOP de la salida oblicua](https://www.openstreetmap.org/node/12078341703).
@@ -510,7 +538,7 @@ Se reconstruyó la versión corta. Se aplicó la longitud oeste a las diez franj
 
 ![Marquesina, guagua y aparcamiento al otro lado de la calle en el simulador](media/parada-calle.jpg)
 
-La [parada 74](https://www.openstreetmap.org/node/12066970159) y la vía figuran en la [relación 7908208](https://www.openstreetmap.org/relation/7908208). El [plano de Guaguas Municipales](https://www.guaguas.com/pdf/lineas/linea24.pdf?950860760=#page=1) identifica Diego Betancor Suárez, 19 entre las paradas 72 y 76. La [línea 24](https://www.guaguas.com/lineas/24/1000) termina en el Puerto. Se reproduce una sola parada en ese sentido. Las horas, el tiempo de espera, el modelo de guagua y los paneles son propios del simulador. El contorno de color de la cubierta mide unos 3,98 × 1,58 m en la ortofoto más reciente. El banco, el poste y el tamaño y ubicación de las pantallas son interpretaciones.
+La [parada 74](https://www.openstreetmap.org/node/12066970159) y la vía figuran en la [relación 7908208](https://www.openstreetmap.org/relation/7908208). El [plano de Guaguas Municipales](https://www.guaguas.com/pdf/lineas/linea24.pdf?950860760=#page=1) identifica Diego Betancor Suárez, 19 entre las paradas 72 y 76. La [línea 24](https://www.guaguas.com/lineas/24/1000) termina en el Puerto. El tramo simulado en ese sentido incluye la [parada 76](#acceso-norte-y-parada-76) y la 74. Las horas, el tiempo de espera, el modelo de guagua y los paneles son propios del simulador. El contorno de color de la cubierta mide unos 3,98 × 1,58 m en la ortofoto más reciente. El banco, el poste y el tamaño y ubicación de las pantallas son interpretaciones.
 
 En el [Centro Comercial Parque Atlántico](https://www.openstreetmap.org/way/1302949176) se mantuvieron las dos huellas de una planta y se recuperó la [parte de dos niveles](https://www.openstreetmap.org/way/1302949179) en el edificio grande. En la cubierta oscura se interpretaron tres zonas claras como lucernarios. Sus centros se desplazaron menos de 30 cm entre las mediciones de 2021 y de máxima actualidad. En 2018 solo se resolvieron los dos perfiles completos de los extremos. Se estimaron la altura entre plantas, el cierre bajo de la parcela, las [fachadas](media/parada-locales.jpg), los escaparates, el rótulo, los acabados, cinco farolas y la ocupación de 14 plazas. Faltan la inspección de campo y el ajuste de las entradas y la miniglorieta del extremo norte.
 

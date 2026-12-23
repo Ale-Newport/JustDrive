@@ -1,4 +1,4 @@
-// node --import tsx tools/diego-drive.mjs [--parada | --doble | --aisle]
+// node --import tsx tools/diego-drive.mjs [--parada | --doble | --aisle | --giro]
 import assert from "node:assert/strict";
 import { frame, at } from "../core/light-frame.ts";
 import { clamp } from "../core/network.ts";
@@ -24,11 +24,14 @@ import {
   dobleFrame,
   dobleCars,
   dobleSetback,
+  giroLane,
+  paso76,
   main,
   aisle,
 } from "../core/diego-norte.ts";
 const service = process.argv.includes("--aisle");
-const doble = service || process.argv.includes("--doble");
+const giro = process.argv.includes("--giro");
+const doble = giro || service || process.argv.includes("--doble");
 const dirs = service ? [-1] : [-1, 1];
 const coords = doble ? dobleFrame : diegoFrame;
 const siteWay = service ? 158895487 : diegoWay;
@@ -45,10 +48,16 @@ function northLane(u, dir) {
   return net.point(edge, (u - a.u) / (b.u - a.u), true);
 }
 const parada = process.argv.includes("--parada");
-const lane = doble ? northLane : parada ? paradaLane : diegoLane;
+const lane = giro
+  ? giroLane
+  : doble
+    ? northLane
+    : parada
+      ? paradaLane
+      : diegoLane;
 const parked = doble ? dobleCars : parada ? paradaCars : diegoCars;
-const from = doble ? (service ? 202 : 168) : parada ? 43 : -45,
-  to = doble ? 294 : parada ? 113 : 35;
+const from = giro ? 296.6 : doble ? (service ? 202 : 168) : parada ? 43 : -45,
+  to = giro ? 397 : doble ? 294 : parada ? 113 : 35;
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
 function surface(model) {
@@ -66,11 +75,13 @@ function surface(model) {
           p = lane(u, dir);
         const r = model.contactPlane(
           p,
-          doble
-            ? service
-              ? 56713
-              : dir * 56597
-            : dir *
+          giro
+            ? dir * (u < 325.58 ? 56599 : u < 359.271 ? 56600 : 56601)
+            : doble
+              ? service
+                ? 56713
+                : dir * 56597
+              : dir *
                 (parada
                   ? u < paradaRow.u
                     ? 56592
@@ -117,12 +128,20 @@ const input = { gas: 0, brake: 1, hand: false, clutch: 1, steer: 0 };
 function stop(index, speed, dir, water, control) {
   const spec = cars[index];
   const x =
-    (doble ? (service ? 257.591 : 257.474) : parada ? paradaRow.u : 0) -
+    (giro
+      ? 359.271
+      : doble
+        ? service
+          ? 257.591
+          : 257.474
+        : parada
+          ? paradaRow.u
+          : 0) -
     dir *
       ((service
         ? aisle.hi - 257.591
         : doble
-          ? dobleSetback(main.node, dir)
+          ? dobleSetback(giro ? paso76.node : main.node, dir)
           : (parada ? paradaSetback : diegoSetback)(dir)) +
         0.44 +
         spec.base * (1 - spec.staticFront));
@@ -135,17 +154,21 @@ function stop(index, speed, dir, water, control) {
     mixed = 0,
     gap = Infinity,
     height = 0;
-  let edge = doble
-    ? service
-      ? 56713
-      : dir * 56597
-    : parada
-      ? dir > 0
-        ? 56592
-        : -56593
-      : dir > 0
-        ? 56589
-        : 56590;
+  let edge = giro
+    ? dir > 0
+      ? 56600
+      : -56601
+    : doble
+      ? service
+        ? 56713
+        : dir * 56597
+      : parada
+        ? dir > 0
+          ? 56592
+          : -56593
+        : dir > 0
+          ? 56589
+          : 56590;
   for (let j = 0; j < 600; j++) {
     if (j % 6 === 0) edge = net.nearest(c, 10, false, edge).edge;
     assert.equal(net.way(edge)[0], siteWay);
@@ -212,17 +235,21 @@ function drive(index, dir, speed, film) {
   c.gear = 1;
   c.rpm = gearRPM(c, 1);
   for (const w of c.tyres) w.omega = c.v / spec.wheel;
-  let edge = doble
-      ? service
-        ? 56713
-        : dir * 56597
-      : parada
-        ? dir > 0
-          ? 56592
-          : -56593
-        : dir > 0
-          ? 56588
-          : 56591,
+  let edge = giro
+      ? dir > 0
+        ? 56599
+        : -56601
+      : doble
+        ? service
+          ? 56713
+          : dir * 56597
+        : parada
+          ? dir > 0
+            ? 56592
+            : -56593
+          : dir > 0
+            ? 56588
+            : 56591,
     gap = Infinity,
     error = 0,
     minimum = Infinity,
@@ -298,7 +325,9 @@ for (const speed of [24, 34]) {
   assert.ok(
     runs.every(
       (r) =>
-        r.error < 0.14 && r.gap > (service ? 0.6 : 1.18) && r.minimum > 1200,
+        r.error < 0.14 &&
+        r.gap > (service ? 0.6 : giro ? 0.75 : 1.18) &&
+        r.minimum > 1200,
     ),
   );
 }

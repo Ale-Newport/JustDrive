@@ -150,6 +150,10 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Parada 76 desde el sur**. Con tráfico activado, verás a la 24 apartarse frente al número 39 y al peatón cruzar la calle. Desde el norte puedes seguir hacia la parada 74 o practicar el [giro de entrada al aparcamiento](docs/uso.md#la-parada-76-y-el-acceso-norte).
+
+![La guagua 24 en la parada 76 de Hoya del Enamorado bajo la lluvia en JustDrive](docs/media/diego-76-noche.jpg)
+
 En Hoya del Enamorado, busca **Doble paso** en **Punto de partida** y activa el tráfico. Puedes [acercarte desde la calle o el aparcamiento](docs/uso.md#doble-paso-en-diego-betancor-suárez). Fíjate en cómo el peatón espera en el refugio y la línea 24 reanuda la marcha hacia la parada 74.
 
 ![La guagua 24 espera junto al paso de Diego Betancor Suárez en JustDrive](docs/media/diego-doble-guagua.jpg)

@@ -1,5 +1,6 @@
 import {
   doblePoint,
+  paso76,
   dobleFrame,
   dobleAxis,
   slab,
@@ -102,6 +103,14 @@ const rows = [
     delay: 5,
     range: 65,
   },
+  {
+    row: paso76,
+    axis: dobleAxis,
+    half: (lip(paso76.u, 3) - lip(paso76.u, 0)) / 2,
+    centre: (lip(paso76.u, 3) + lip(paso76.u, 0)) / 2,
+    delay: 4,
+    range: 81,
+  },
 ];
 
 export class SchoolCrossings {
@@ -114,6 +123,7 @@ export class SchoolCrossings {
   miniOccupied = false;
   paradaOccupied = false;
   dobleOccupied?: number;
+  giroOccupied = false;
   private trip?: { start: number; dir: number; leg: number; depart?: number };
   private refuge(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.dobleOccupied = undefined;
@@ -191,7 +201,8 @@ export class SchoolCrossings {
     this.walkers = [];
     this.requested.clear();
     this.refuge(time, player, cars, buses);
-    this.riseOccupied =
+    this.giroOccupied =
+      this.riseOccupied =
       this.palmOccupied =
       this.northOccupied =
       this.miniOccupied =
@@ -251,6 +262,8 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
+      if (initial === paso76 && trip.depart !== undefined)
+        this.giroOccupied = true;
       if (initial === miniRow && trip.depart !== undefined)
         this.miniOccupied = true;
       if (parada && trip.depart !== undefined) this.paradaOccupied = true;
@@ -276,6 +289,10 @@ export class SchoolCrossings {
         person.distanceWalked = 2 * span * progress;
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
+      }
+      if (initial === paso76) {
+        const d = Math.abs(q - centre) - site.half;
+        if (d > 0) person.elevation = slab(row.u, d, q < centre ? 0 : 3);
       }
       if (north || diego || parada || initial === miniRow) {
         const d = Math.abs(q - centre) - site.half;

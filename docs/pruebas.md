@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## Parada 76 y giro al aparcamiento
+
+Las pruebas cubren tres salidas de [Diego Betancor Suárez](uso.md#la-parada-76-y-el-acceso-norte) en el mapa actual. Los valores proceden del simulador. Faltan mediciones de frenada, aceleración lateral, geometría y tiempos del servicio en la calle.
+
+### Conducción del acceso norte
+
+El [ensayo de calle](../tools/diego-drive.mjs) usa 100,4 m de vía con una consigna fija por recorrido. El [ensayo de giro](../tools/diego-giro.mjs) parte del paso, atraviesa el acceso oblicuo y alcanza los últimos 1,6 m de una guía de 110,09 m en la vía de servicio. Un regulador controla acelerador y freno. El volante sigue un punto adelantado desde el eje trasero. El coche se integra a 120 Hz con la dirección, los neumáticos y la suspensión del juego. En ambas pruebas se usaron las doce carrocerías, en seco y con 3 mm de agua.
+
+| Medida | Calle en ambos sentidos | Giro a la derecha |
+|---|---:|---:|
+| Consignas | 24 y 34 km/h | 10 y 14 km/h |
+| Recorridos completos | 96 | 48 |
+| Error lateral máximo del centro de la carrocería | 5,80 cm | 39,19 cm |
+| Distancia mínima a un turismo aparcado | 85,29 cm | 44,44 cm |
+| Carga mínima por rueda | 1.575 N | 1.551 N |
+| Contactos detectados con bordillos | 0 | 0 |
+
+Al revisar los 9.648 planos de apoyo apareció un margen de solo 4,26 cm con uno de los coches al este de la parada. Tras centrar el carril en la zona estrecha y acercar los dos coches en línea al bordillo, el barrido geométrico dio 82,96 cm como mínimo. El ajuste transversal local sobre el MDT bajó el máximo de pendiente lateral de 2,91 % a 1,93 % y el máximo de residuo diagonal de 6,61 a 1,99 mm frente a la superficie de referencia.
+
+Se hicieron 96 pares de frenadas desde las dos líneas de detención, con y sin el efecto de la pintura. Con 3 mm de agua la distancia adicional fue de 0,13 a 0,65 m a 24 km/h y de 0,54 a 1,46 m a 34 km/h. En seco a 24 km/h solo 21 de los 24 pares dieron una diferencia positiva. Los resultados dependen de la trayectoria de cada rueda sobre la pintura.
+
+### Servicio entre las paradas 76 y 74
+
+El [ensayo de la guagua](../tests/diego-giro.test.ts) recorre las dos paradas en el orden de la [línea 24](https://www.guaguas.com/lineas/24/1000). Los puntos de apertura distan 316,02 m a lo largo de la trayectoria de 16 aristas. Se repitió a 30, 60 y 120 Hz en seco y en mojado. Se comprobó que las puertas se abren en parado, que el autobús respeta al peatón y que recupera la parada cuando el jugador despeja el carril.
+
+Con [tráfico](../tools/diego-traffic.mjs) se probaron 128 semillas por firme, alternando tres densidades y los dos lados de observación. En 256 ejecuciones de 90 s a 30 Hz se completaron 256 cruces peatonales y otras tantas aperturas y salidas de la 76. Hubo 170.602 comprobaciones de solapamiento entre vehículo y peatón, incluidas 103.234 con la guagua. No se detectaron contactos entre vehículos, con los coches aparcados ni con el peatón en la ventana examinada. Se repitieron 256 ejecuciones en el paso doble y 32 en cada una de las zonas de Sargento y de la 74.
+
+### Vistas del acceso norte
+
+En Chrome se generaron 16 vistas por configuración, de día en seco y con lluvia, de noche con lluvia y de noche en calidad baja. El [análisis de malla](../tools/check-doble.mjs) encontró firme en 9.395 puntos nuevos, acera en 1.046 y pintura en 235, sin huecos en la muestra. El residuo vertical máximo del firme fue de 16,2 mm, incluida la pintura elevada. Se revisó la separación entre el zigzag y las letras tras detectar un trazo que cruzaba la palabra BUS. Se repitieron nueve vistas de Valeriano García Vilela en Siete Palmas. Edge, Firefox y WebKit abrieron la salida desde el sur, circularon y generaron el informe de noche con lluvia.
+
+En Electron, sobre Apple M2 Max a 1.920 × 1.080, la salida norte con lluvia nocturna y tráfico alto tardó 10,270 s con perfil nuevo y 3,020 s al reutilizarlo. De 965 intervalos de imagen, tres superaron 50 ms y el máximo fue 58,6 ms. Las ocho muestras de cada sesión dieron entre 43,1 y 49,3 imágenes por segundo. Queda por reducir el coste de esta vista y repetir la medida en otras GPU y durante recorridos largos.
+
+### Repetición de la prueba de la 76
+
+Con el servidor en el puerto 5173, los navegadores instalados y la aplicación compilada, desde la raíz se usaron los siguientes comandos. El de capturas se repite con `--rain`, con `--night --rain` y con `--low --night`.
+
+```sh
+node --import tsx --test tests/diego-giro.test.ts tests/diego-norte.test.ts
+node --import tsx tools/diego-drive.mjs --giro
+node --import tsx tools/diego-giro.mjs
+node --import tsx tools/diego-traffic.mjs 128 --giro
+node --import tsx tools/diego-traffic.mjs 128 --doble
+node --import tsx tools/diego-traffic.mjs 16 --mini
+node --import tsx tools/diego-traffic.mjs 16 --parada
+node tools/park-front.mjs --saramago diegoGiroMark diegoGiroPlan diegoGiroStop diegoGiroBus diegoGiroWait diegoGiroTurn diegoGiroDeck diegoGiroBlocks diegoGiroShelter diegoGiroNorth diegoGiroSouth diegoGiroInlet diegoDoblePlan diegoDobleBus diegoDobleWait diegoDobleRefuge
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --giro-south
+node tools/benchmark-desktop.mjs --giro-north --night
+```
+
 ## Incorporaciones y fachadas de Valeriano
 
 El 23 de diciembre de 2026 se reprodujo una incorporación prematura en la arista 26540. Con el jugador pasando al interior a 18 km/h de consigna, el coche de la entrada avanzaba más allá de la espera mientras el jugador seguía a unos 22 m de la unión. En el caso más ajustado, con 1 mm de agua seleccionado, quedaron 2,4 cm entre carrocerías. Se cambió [el cálculo de la espera](ingenieria.md#encuentro-del-jugador-con-una-incorporación) y se repitió la prueba.

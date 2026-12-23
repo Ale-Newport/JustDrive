@@ -1,3 +1,4 @@
+import { blocks as upperBlocks } from "../../core/diego-giro.json";
 import { blocks as northBlocks } from "../../core/diego-norte.json";
 import type { Network } from "../../core/network.ts";
 import type { Trunk } from "../../core/contact.ts";
@@ -244,7 +245,7 @@ export function miniScene(
   }
 }
 
-const streetBlocks = [...blocks, ...northBlocks];
+const streetBlocks = [...blocks, ...northBlocks, ...upperBlocks];
 // Preserve each footprint and the OSM floor count. The openings, finishes
 // and sun protection are a visual interpretation shared by the blocks along this street.
 export function miniFront(

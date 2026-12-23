@@ -1,5 +1,7 @@
 import {
   dobleHeight,
+  dobleFrame,
+  giroLane,
   dobleContact,
   nearDoble,
   dobleWay,
@@ -810,6 +812,16 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (
+      lane &&
+      r[0] === diegoWay &&
+      Math.abs(i) >= 56599 &&
+      Math.abs(i) <= 56601
+    )
+      return giroLane(
+        dobleFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }).u,
+        Math.sign(i),
+      );
     if (lane && miniWay(r[0])) {
       const p = miniPose(this, i, t);
       if (p) return p;
@@ -1024,7 +1036,7 @@ export class Network {
       // graph axis at the east parking aisle. Keep the perpendicular
       // aisle from stealing a through car. A turn still aligns with it.
       const aisle =
-        (w[0] === 1304250006 || i === 56718) &&
+        (w[0] === 1304250006 || i === 56718 || i === 56712) &&
         prev &&
         this.way(prev)[0] === diegoWay;
       const score =

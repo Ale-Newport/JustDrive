@@ -30,6 +30,7 @@ import {
   aisle,
   lip,
   midQ,
+  opening,
   sign,
   slab,
   stations,
@@ -134,7 +135,12 @@ test("Diego norte · cuatro rebajes y dos accesos sin bordillo transversal", () 
       assert.equal(sackCurb(vehicle(0, p), net.way(edge)[0]), undefined);
     }
   }
-  for (const u of stations) if (u > 178) assert.ok(lip(u, 1) < lip(u, 2));
+  for (const u of stations)
+    if (!opening(u, 1)) {
+      if (opening(u - 0.001, 1) || opening(u + 0.001, 1))
+        near(lip(u, 1), lip(u, 2));
+      else assert.ok(lip(u, 1) < lip(u, 2));
+    }
   for (let d = 0; d <= 8; d += 0.05) {
     const p = net.point(-56596, 1 - d / net.len(56596), true);
     assert.equal(net.way(net.nearest(p, 12, false, 56596).edge)[0], 158895455);
@@ -176,8 +182,11 @@ test("Refugio de Diego · el peatón espera a la segunda calzada y libera la pri
 });
 test("Línea 24 · mantiene la detención hasta el refugio, atraviesa Sargento y abre en la 74", () => {
   const path = paradaPaths(net)[0];
-  assert.equal(path.crossings[0].edge, -56598);
-  for (let d = 11; d < 145; d += 0.11) {
+  assert.deepEqual(
+    path.crossings.slice(0, 2).map((c) => c.edge),
+    [-56601, -56598],
+  );
+  for (let d = 1; d < path.crossings[1].station + 78; d += 0.11) {
     const bus = path.at(d);
     for (const a of dobleCars)
       if (Math.abs(bus.z - a.z) < 10)
@@ -287,9 +296,9 @@ test("Diego norte · plantas de diez fincas, contenedores, luminarias y estacion
     posts: Parameters<typeof dobleScene>[4] = [];
   dobleScene(b, props, net, () => true, posts, 0x47494c);
   assert.ok(b.xyz.every(Number.isFinite) && props.xyz.every(Number.isFinite));
-  assert.equal(posts.filter((p) => p.fixture === "bin").length, 20);
-  assert.equal(posts.filter((p) => p.fixture === "lamp").length, 9);
-  assert.equal(dobleCars.length, 33);
+  assert.equal(posts.filter((p) => p.fixture === "bin").length, 34);
+  assert.equal(posts.filter((p) => p.fixture === "lamp").length, 18);
+  assert.equal(dobleCars.length, 73);
   for (const [i, a] of dobleCars.entries()) {
     for (const p of posts) assert.ok(!trunkContact(vehicle(a.index, a), p));
     for (const b of dobleCars.slice(i + 1))

@@ -1,3 +1,4 @@
+import { waste as upperWaste } from "../../core/diego-giro.json";
 import { waste } from "../../core/diego-norte.json";
 import { member } from "./matias.ts";
 import type { Network } from "../../core/network.ts";
@@ -23,17 +24,22 @@ import type { Batch, V } from "./world.ts";
 const cos = Math.cos(dobleAxis.yaw),
   sin = Math.sin(dobleAxis.yaw);
 export const dobleFinish = `
-    if(gcPosition.x>46219.&&gcPosition.x<46315.&&gcPosition.z>10379.&&gcPosition.z<10535.){
+    if(gcPosition.x>46219.&&gcPosition.x<46347.&&gcPosition.z>10248.&&gcPosition.z<10535.){
       vec2 m=gcPosition.xz-vec2(${dobleAxis.x},${dobleAxis.z});
       vec2 p=vec2(dot(m,vec2(${cos},${sin})),dot(m,vec2(${-sin},${cos})));
       bool pavement=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
       bool stripe=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
       if(pavement||stripe){
-        float drive=smoothstep(165.,193.,p.x)*(1.-smoothstep(289.,297.,p.x))*(1.-smoothstep(18.,22.,abs(p.y+3.)));
+        float drive=smoothstep(165.,193.,p.x)*(1.-smoothstep(398.,415.,p.x))*(1.-smoothstep(18.,22.,abs(p.y+3.)));
         float dust=gcNoise(p*vec2(.27,2.4))*.35+grain*.32+gcNoise(p*1.1)*.33;
         float meander=gcNoise(vec2(p.x*.095,1.))*.28-.14;
-        float wheel=abs(abs(p.y-4.45)-1.77);
+        float centre=mix(4.45,5.22+(p.x-299.)*.0115,smoothstep(290.,302.,p.x));
+        float wheel=abs(abs(p.y-centre)-1.77);
+        float bay=smoothstep(362.,378.,p.x)*(1.-smoothstep(389.,405.,p.x));
+        wheel=min(wheel,abs(p.y-mix(centre-1.66,1.66,bay))+.12*(1.-bay));
         float lane=mix(abs(p.y+14.25),wheel,step(-6.,p.y));
+        float inlet=abs((p.x-322.22-.55*p.y)*.876);
+        lane=mix(lane,inlet,smoothstep(312.,318.,p.x)*(1.-smoothstep(-2.,1.4,p.y)));
         float ruts=1.-smoothstep(.05,.49,abs(lane-.78+meander)+.082*(dust-.5));
         if(stripe){
           float chip=gcNoise(p*19.)*.32+grain*.41+.27*dust;
@@ -43,7 +49,12 @@ export const dobleFinish = `
           float oil=gcNoise(p*1.52)*.36+gcNoise(p*.47)*.34+.3*dust;
           float parked=1.-smoothstep(1.,2.46,abs(abs(p.y+5.51)-3.05));
           float edge=1.-smoothstep(.08,.51,abs(abs(p.y+5.51)-.63));
-          float dark=.135*ruts+.31*parked*smoothstep(.55,.78,oil)+.22*edge;
+          float upper=smoothstep(291.,301.,p.x);
+          edge*=1.-smoothstep(309.,319.,p.x);
+          parked=max(parked*(1.-smoothstep(311.,320.,p.x)),upper*smoothstep(9.7,11.1,p.y)*(1.-smoothstep(370.,380.,p.x)));
+          float kerb=smoothstep(325.,331.,p.x)*(1.-smoothstep(.0,.56,p.y));
+          float settle=bay*(1.-smoothstep(.08,.57,abs(abs(p.y-1.66)-.96)));
+          float dark=.16*ruts+.31*parked*smoothstep(.55,.78,oil)+.22*edge+.3*kerb+.18*settle*(.48+oil);
           diffuseColor.rgb*=1.+drive*(.25*(dust-.5)-dark);
         }
       }
@@ -100,7 +111,12 @@ export function dobleScene(
       if (opening(mid, j) || !own(mid, lip(mid, j))) continue;
       const out = outside(j),
         s = sign(j);
-      const depth = (u: number) => (out ? 1.95 : Math.abs(midQ(u) - lip(u, j)));
+      const depth = (u: number) =>
+        out
+          ? j === 0 && u >= 372 && u <= 394
+            ? 3.12
+            : 1.95
+          : Math.abs(midQ(u) - lip(u, j));
       const rim = (u: number, d: number, h = 0) => {
         const t = Math.min(d, depth(u));
         return pos(u, lip(u, j) + s * t, slab(u, t, j) + h);
@@ -133,7 +149,15 @@ export function dobleScene(
       band(0.183, 0.207, 0, 0, 0x877b69);
       band(0.207, 1.56, 0, 0, 0xcac1ab, true);
       band(1.56, 8, 0, 0, 0xbfb5a4, true);
-      if (out) band(1.95, 1.95, 0, -1.23, 0x968471);
+      if (out) {
+        b.quad(
+          rim(a, depth(a)),
+          rim(c, depth(c)),
+          rim(c, depth(c), -1.23),
+          rim(a, depth(a), -1.23),
+          0x968471,
+        );
+      }
       if (
         c === end ||
         (out && opening(c + 0.01, j)) ||
@@ -151,9 +175,9 @@ export function dobleScene(
     }
   }
   paintStrokes(b, pos, own, dobleMarks);
-  // Match the ten mapped collection points. The casings, rollers, lid
+  // Match the mapped collection points. The casings, rollers, lid
   // hinges and reflective corners are a generic municipal design.
-  for (const { u, q, node } of waste) {
+  for (const { u, q, node } of [...waste, ...upperWaste]) {
     if (!own(u, q)) continue;
     const [, base] = pos(u, q);
     const f = (t: number, d: number, h: number): V => {
@@ -218,6 +242,15 @@ export function dobleScene(
     [3, 231],
     [3, 263],
     [3, 285],
+    [0, 306],
+    [0, 338],
+    [0, 355],
+    [0, 373],
+    [0, 399],
+    [3, 310],
+    [3, 336],
+    [3, 363],
+    [3, 390],
   ]) {
     const q = lip(u, j) + sign(j) * 0.56;
     if (!own(u, q)) continue;

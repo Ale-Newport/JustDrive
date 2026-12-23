@@ -495,6 +495,17 @@ export const venues: (Point & {
     road: doblePoint(i === 1 ? 222 : 289, i === 2 ? -14.13 : 4.47),
     reverse: i === 0,
   })),
+  ...[392, 331, 343].map((u, i) => ({
+    name:
+      "Diego Betancor Suárez · " +
+      (i === 2
+        ? "Giro al aparcamiento norte"
+        : "Parada 76 desde el " + (i ? "sur" : "norte")),
+    way: diegoWay,
+    ...doblePoint(383.24, -2.26),
+    road: doblePoint(u, 5.08),
+    reverse: i !== 1,
+  })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);
