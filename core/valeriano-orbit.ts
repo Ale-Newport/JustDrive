@@ -86,10 +86,20 @@ function approaching(a: Actor, target: number) {
   if (a.side === undefined) return false;
   const r = radius(a),
     delta = a.yaw - angle(a) + Math.PI / 2;
-  const radial = (a.v ?? 0) * Math.sin(delta) + a.side * Math.cos(delta);
+  const direction = Math.sin(delta);
+  const radial = (a.v ?? 0) * direction + a.side * Math.cos(delta);
+  const remaining = Math.abs(r - target) - 3.15;
+  if (radial * (target - r) > 0 && remaining <= 1.65 * Math.abs(radial))
+    return true;
+  // A stopped car can still have its bonnet across the divider. Retain
+  // its swept strip until the body straightens or moves clear. Steering
+  // input alone never reserves the neighbouring lane.
   return (
-    radial * (target - r) > 0 &&
-    Math.abs(r - target) - 1.65 * Math.abs(radial) <= 3.15
+    r > innerLane &&
+    r < laneRadius &&
+    direction * (target - r) > 0 &&
+    remaining <= 2.4 * Math.abs(direction) &&
+    Math.cos(delta) > 0.7
   );
 }
 

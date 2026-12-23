@@ -54,6 +54,32 @@ const picks = [0.15, 0.42, 0.8, 0.96];
 const near = (x: number, y: number, d = 1e-6) =>
   assert.ok(Math.abs(x - y) < d, `${x} frente a ${y}`);
 
+test("Al frenar entre carriles cuenta la proyección del morro hacia el carril contiguo en los cuatro accesos", () => {
+  assert.equal(approaches.length, 4);
+  for (const [, l] of approaches)
+    for (const out of [false, true]) {
+      const current = out ? innerLane : laneRadius,
+        other = out ? laneRadius : innerLane;
+      const start = ringPoint(l.merge, current + (out ? 1.2 : -1.2));
+      const turn = out ? 0.252 : -0.252;
+      const following = { ...ringPoint(l.merge + 0.5, other), v: 5 };
+      const merging = { ...ringPoint(l.merge + 0.5, current), v: 5 };
+      for (const [heading, overlap] of [
+        [turn, true],
+        [0, false],
+        [-turn, false],
+        [turn * 0.04, false],
+      ] as const) {
+        const stopped = { ...start, yaw: start.yaw + heading, v: 0, side: 0 };
+        assert.equal(independent(following, stopped), !overlap);
+        assert.equal(independent(stopped, following), !overlap);
+        assert.equal(canCross(merging, [stopped], out), !overlap);
+      }
+      const tangent = { ...ringPoint(l.merge, current), v: 0, side: 0 };
+      assert.ok(independent(following, tangent));
+    }
+});
+
 test("Siete arcos de margen emparejados en dos o más vuelos comparten la pintura con la huella", () => {
   assert.equal(marginArcs.length, 7);
   assert.equal(
