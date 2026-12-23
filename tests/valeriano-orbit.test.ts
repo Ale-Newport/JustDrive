@@ -349,3 +349,35 @@ test("Al perder la salida se busca hueco antes, manteniendo el destino y la rese
     assert.equal(o.missed, 1);
   }
 });
+
+test("Al repetir dos veces la vuelta se mantiene el destino y se espera un hueco incluso a 87 m", () => {
+  for (const [entry, link] of approaches) {
+    const o = planOrbit(net, net.choices(entry)[0], 0.93)!;
+    const exit = o.exit;
+    o.phase = "inside";
+    const pose = (s: number, r: number) => ({
+      ...ringPoint(link.merge - s / laneRadius, r),
+      v: 5,
+    });
+    const car = { ...pose(0, innerLane), orbit: o };
+    for (let i = 0; i < 2; i++) {
+      const early = o.station - 85;
+      Object.assign(car, pose(early, innerLane));
+      steerOrbit(car, o, early, []);
+      assert.equal(o.phase, "inside");
+      const late = o.station - 41;
+      Object.assign(car, pose(late, innerLane));
+      steerOrbit(car, o, late, []);
+      assert.equal(o.missed, i + 1);
+    }
+    const s = o.station - 87;
+    Object.assign(car, pose(s, innerLane));
+    assert.equal(steerOrbit(car, o, s, [pose(s, laneRadius)]), 1);
+    assert.equal(o.phase, "inside");
+    Object.assign(car, pose(s + 0.2, innerLane));
+    assert.equal(steerOrbit(car, o, s + 0.2, []), 1);
+    assert.equal(o.phase, "out");
+    assert.equal(o.begin, s + 0.2);
+    assert.equal(o.exit, exit);
+  }
+});

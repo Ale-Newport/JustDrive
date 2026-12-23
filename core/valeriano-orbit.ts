@@ -155,7 +155,9 @@ export function steerOrbit(a: Driver, o: Orbit, s: number, others: Actor[]) {
   // After missing an exit, look for a safe opening farther upstream.
   // An entry queue can occupy the same narrow search interval on every
   // lap. Keep the swept-area test and the latest safe start unchanged.
-  const search = look + (o.missed ? 16 : 0);
+  // A second pass against the same queue can repeat the blockage.
+  // Search up to half a lap ahead then, without moving the deadline.
+  const search = look + (o.missed ? 16 : 0) + (o.missed > 1 ? 18 : 0);
   if (o.phase === "inside" && o.station - s <= search) {
     if (o.station - s < last) {
       // Stay inside past the missed branch, keeping the same destination.

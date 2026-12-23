@@ -1,4 +1,4 @@
-// node --import tsx tools/valeriano-spillback.mjs [--rain] [--full] [--walk | --multi]
+// node --import tsx tools/valeriano-spillback.mjs [--rain] [--full] [--walk | --multi | --irregular]
 // A stationary driver blocks one outbound branch while all four arms feed
 // it. Release along the same curve and check that all followers restart.
 import assert from "node:assert/strict";
@@ -22,7 +22,8 @@ const wet = process.argv.includes("--rain"),
 // --walk keeps the driver just beyond the same zebra through two actual
 // requests, including the return walk. Never reset a trip or respawn a car.
 // --multi admits another four drivers after the return crossing.
-const multi = process.argv.includes("--multi");
+const irregular = process.argv.includes("--irregular");
+const multi = irregular || process.argv.includes("--multi");
 const walk = multi || process.argv.includes("--walk");
 const pedestrian = { length: 0.58, width: 0.58 };
 const choices = [0.125, 0.5, 0.75, 0.9375];
@@ -30,6 +31,8 @@ const result = {
   wet,
   walk,
   multi,
+  irregular,
+  latestAdmission: 0,
   braked: 0,
   late: 0,
   concurrent: 0,
@@ -71,6 +74,10 @@ function run(exit, link, s0, index, hz, through) {
         t: 0,
         v: Math.min(3, Math.sqrt(l.hold * 2)),
         wave,
+        // A reproducible phase for each arm, vehicle and destination.
+        lag: irregular
+          ? [0.4, 1.9, 4.6, 7.25][(seed + j + Number(through) + wave) % 4]
+          : 0,
         slot: ((j + index + wave * 4) % 8) + 8 * Math.floor(wave / 2),
         target: 0.89,
         done: false,
@@ -145,6 +152,8 @@ function run(exit, link, s0, index, hz, through) {
     if (t >= 8)
       for (const a of pending.slice()) {
         if (a.wave === 2 && passed < 2) continue;
+        const origin = a.wave === 2 ? release : 8;
+        if (t < origin + a.lag) continue;
         // The injection station is on the crossing at the beginning
         // of the entry arm. Wait upstream until its entire zebra clears.
         if (
@@ -158,6 +167,7 @@ function run(exit, link, s0, index, hz, through) {
         if (tr.agents.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 9))
           continue;
         if (a.wave === 2) result.late++;
+        result.latestAdmission = Math.max(result.latestAdmission, t - origin);
         tr.agents.push(a);
         pending.splice(pending.indexOf(a), 1);
       }
@@ -305,12 +315,13 @@ if (walk) {
   assert.equal(result.returns, result.runs);
   assert.equal(result.walks, result.runs * 2);
 }
+if (irregular) assert.ok(result.latestAdmission >= 7.25);
 if (multi) {
   assert.equal(result.concurrent, result.runs);
   assert.equal(result.braked, result.runs);
   assert.equal(result.late, result.runs * 4);
   // A queue used to force up to eight extra laps in this scenario.
-  assert.ok(result.maxMissed <= 4 && result.wait < 90);
+  assert.ok(result.maxMissed <= (irregular ? 3 : 2) && result.wait < 90);
 }
 assert.equal(result.arrivals, result.finished);
 assert.ok(result.peakBrake <= 5.001);
