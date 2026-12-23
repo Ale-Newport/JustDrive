@@ -17,6 +17,7 @@ import {
   barrySouth,
   barryCourt,
 } from "./barry.ts";
+import { southLanding, southWalk, southSetback } from "./reina-sur.ts";
 import survey from "./profesor-reina.json";
 import type { Pair } from "./pilar.ts";
 import type { Parked } from "./parking.ts";
@@ -42,6 +43,7 @@ export const reinaControl = {
 export const reinaNode = (id?: number) =>
   id === survey.north ||
   id === survey.south ||
+  id === southWalk.node ||
   id === barryWalks[0].node ||
   id === barryWalks[1].node;
 const pos = (x: number, z: number, yaw = 0) => ({
@@ -73,6 +75,7 @@ export const diagonal = (s: number, q: number): Pair => [
 export const reinaStation = (x: number, z: number) =>
   cs * (x + 223.18) + sn * (z - 30.1);
 export function reinaLand(x: number, z: number) {
+  if (z > 116 && x < -254) return southLanding(x, z);
   if (z < -38 && x < -238) return barryLanding(x, z);
   if (x < -239) return plazaLanding(x, z);
   if (x > -217 || x < -237) return Infinity;
@@ -85,6 +88,7 @@ export function reinaSlab(d: number, depth: number) {
   return blend(0.134 + 0.018 * Math.min(depth, 1), 0.019 + 0.077 * depth, ramp);
 }
 export function reinaSetback(node: number, edge: number) {
+  if (node === southWalk.node) return southSetback(edge);
   const offset = barrySetback(node, edge);
   if (offset !== undefined) return offset;
   if (node === survey.north) {

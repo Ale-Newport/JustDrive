@@ -13,6 +13,7 @@ import {
   planting,
   plazaFinish,
 } from "./barranco.ts";
+import { southPoint } from "../../core/reina-sur.ts";
 import { stopIsland, plazaWalks } from "../../core/barranco.ts";
 import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
 import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
@@ -613,6 +614,9 @@ export function pilarScene(
     [-302.1, 50.2, 0],
     [-280.82, 78.64, -2.61],
     [-271.6, 107.32, 0.08],
+    [...southPoint(18.9, -11.55), 0.38],
+    [...southPoint(-5.4, -11.6), 0.65],
+    [...southPoint(6.7, 6.78), -2.49],
     [-269.93, 66.94, 0.37],
     [-242.53, 49.12, -2.16],
     [-178.26, -15.72, 1.56],

@@ -224,6 +224,7 @@ import { diaz, diazPost } from "../../core/diaz.ts";
 import { buildDiaz, diazLights } from "./diaz.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
 import rada from "../../core/pablo-rada.json";
+import reinaSouthSurvey from "../../core/reina-sur.json";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
 import { hillside } from "../../core/tamaraceite.ts";
 import { approach } from "./ramal.ts";
@@ -2003,6 +2004,8 @@ export class World {
       );
     if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
       lotCover(props, inside, terrain, this.quality);
+    if ((cx === 287 || cx === 288) && (cz === 63 || cz === 64))
+      lotCover(props, inside, terrain, this.quality, reinaSouthSurvey.scrub);
     avenuesScene(
       b,
       props,

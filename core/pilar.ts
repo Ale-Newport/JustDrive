@@ -1,3 +1,4 @@
+import { southWalk } from "./reina-sur.ts";
 import { plazaHeight, plazaMarks, stopIsland, plazaWalks } from "./barranco.ts";
 import { barryMarks, barryNorth, barryWalks } from "./barry.ts";
 import survey from "./pilar.json";
@@ -49,12 +50,12 @@ export const pilarWay = (id: number) =>
 export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
-  (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10290);
+  (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312);
 export function pilarTrim(i: number, l: number) {
   if (
     (i >= 56607 && i <= 56609) ||
     (i >= 224653 && i <= 224673) ||
-    (i >= 25538 && i <= 25543) ||
+    (i >= 25535 && i <= 25543) ||
     (i >= 228908 && i <= 228915) ||
     (i >= 89703 && i <= 89706) ||
     i === 57013 ||
@@ -267,6 +268,7 @@ export const pilarWalks = [
   ...plazaWalks,
   ...barryWalks,
   oldCrossing,
+  southWalk,
 ];
 export const pilarRamps = pilarWalks.flatMap((walk) =>
   [-1, 1].map((side) => {

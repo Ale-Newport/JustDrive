@@ -167,10 +167,11 @@ export function lotCover(
   inside: (x: number, z: number) => boolean,
   terrain: (x: number, z: number) => V,
   quality: number,
+  cells = survey.scrub,
 ) {
   // A darker cell is only a cue for density. The individual stones,
   // dry stems and leaves are procedural, with stable sector boundaries.
-  for (const [i, [u, v, dark]] of survey.scrub.entries()) {
+  for (const [i, [u, v, dark]] of cells.entries()) {
     if (!quality && i % 4) continue;
     let seed = (i + 1) * 337;
     const random = () => {

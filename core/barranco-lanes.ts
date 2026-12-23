@@ -1,3 +1,4 @@
+import { southGuide, southHeading } from "./reina-sur.ts";
 import { trafficModel } from "./contact.ts";
 import { cars } from "./vehicle.ts";
 import { gardenWalk } from "./reina.ts";
@@ -141,6 +142,13 @@ function build() {
     [4.63, 4.6, 4.08, 8.49, 6.11, 6.94, 9.85],
   );
   road(
+    25535,
+    southGuide,
+    southHeading,
+    Math.atan2(-15.3, 4.9),
+    [16.88, 19.59, 16.07],
+  );
+  road(
     25538,
     reinaGuide,
     Math.atan2(-15.3, 4.9),
@@ -235,7 +243,7 @@ const fitted = (e: number) =>
   (e >= 57013 && e <= 57015) ||
   (e >= 89703 && e <= 89706) ||
   (e >= 228908 && e <= 228915) ||
-  (e >= 25538 && e <= 25542) ||
+  (e >= 25535 && e <= 25542) ||
   inAisle(e);
 export function plazaPose(e: number, t: number) {
   if (!fitted(Math.abs(e))) return;

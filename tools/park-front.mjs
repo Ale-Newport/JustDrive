@@ -471,6 +471,26 @@ try {
           service;
         if (mall) {
           view.world.avenueWalkers = [];
+          if (name.startsWith("spray")) {
+            actors = [
+              {
+                ...at(-6, 1.56, local),
+                edge,
+                bus: -1,
+                v: 8.9,
+                travel: 0,
+                indicator: 0,
+                braking: false,
+                doors: 0,
+                kneel: 0,
+                steer: 0,
+                roll: 0,
+                pitch: 0,
+                dwell: 0,
+              },
+            ];
+            service = { drops: [] };
+          }
           if (name.startsWith("coach")) {
             const { AvenueCrossings } =
               await import("/core/avenue-crossings.ts");
@@ -484,7 +504,7 @@ try {
               station = frame(row, axis).u;
             const observer = at(24, 0, row);
             const bus = {
-              ...at(station - 8.6, 2.06, axis),
+              ...at(station + (name === "coachTail" ? 8.6 : -8.6), 2.06, axis),
               edge,
               bus: -1,
               v: 0,
@@ -504,7 +524,7 @@ try {
               closest = Infinity;
             const end =
               name === "coachClear" ? 267 : name === "coachBlind" ? 124 : 186;
-            const passing = name !== "coachLook";
+            const passing = name !== "coachLook" && name !== "coachTail";
             for (let n = 0; n <= end; n++) {
               const t = n / 30;
               car = {
@@ -519,7 +539,7 @@ try {
               sim.tick(t, observer, passing ? [car] : [], [bus], () => true);
               person = sim.walkers.find((p) => p.style === 3);
               if (!person) continue;
-              hidden ||= !!coachSight(person, bus);
+              hidden ||= !!coachSight(person, bus, name === "coachTail");
               const size = { length: 0.58, width: 0.58 };
               closest = Math.min(
                 closest,
@@ -1105,6 +1125,52 @@ try {
             velocity: tr.agents.map((q) => q.v),
           };
         }
+        if (school && /^diegoPilarSur(Walk|Near|High)$/.test(name)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { southWalk } = await import("/core/reina-sur.ts");
+          const tr = new Traffic(net, 0, 527, rain);
+          const observer = { ...pilarPoint(-267, 157), index: 10, v: 0 };
+          tr.school.tick(-3, observer, [], []);
+          for (const [edge, d] of [
+            [25535, 15],
+            [-25536, 18],
+          ]) {
+            const t = 1 - d / net.len(edge);
+            tr.agents.push({
+              ...net.point(edge, t, true),
+              edge,
+              t,
+              next: edge + 1,
+              v: 4.2,
+              slot: tr.agents.length,
+              target: 0.91,
+              indicator: 0,
+              braking: false,
+              wait: 0,
+              done: false,
+            });
+          }
+          for (let n = 0; n <= 232; n++) {
+            tr.school.tick(n / 30, observer, tr.agents, []);
+            tr.tick(1 / 30, n / 30, observer);
+          }
+          const who = tr.school.walkers.find(
+            (p) => p.crossingNode === southWalk.node,
+          );
+          service = {
+            progress: who?.progress,
+            v: tr.agents.map((a) => a.v),
+            edges: tr.agents.map((a) => a.edge),
+          };
+          if (
+            !who?.walking ||
+            tr.agents.length !== 2 ||
+            tr.agents.some((a) => a.v > 0.03)
+          )
+            throw Error(JSON.stringify(service));
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+        }
         if (school && /^diegoPilarReina(Walk|Palm)$/.test(name)) {
           const { Traffic } = await import("/core/traffic.ts");
           const { gardenWalk, reinaWalk } = await import("/core/reina.ts");
@@ -1407,8 +1473,16 @@ try {
           };
         } else if (avenue) view.world.avenueWalkers = [];
         const sweeps = [];
-        for (let i = 0; i < 6; i++) {
+        const sprayShot = name.startsWith("spray");
+        for (let i = 0; i < (sprayShot ? 19 : 6); i++) {
+          if (sprayShot) {
+            const bus = actors[0];
+            bus.travel = (i * bus.v) / 30;
+            Object.assign(bus, at(-6 + bus.travel, 1.56, local));
+          }
           view.render(c, actors, clock + i / 30, night || rain);
+          if (sprayShot)
+            service.drops.push(view.spray?.mesh.geometry.drawRange.count ?? 0);
           if (name.startsWith("coach")) {
             const screen = view.buses.get(-1)?.screen;
             if (!screen || screen.film.visible !== rain)
@@ -1416,6 +1490,11 @@ try {
             sweeps.push(screen.rubbers[0].position.x);
           }
           await new Promise((r) => requestAnimationFrame(r));
+        }
+        if (sprayShot) {
+          const n = service.drops.at(-1);
+          if (rain && !low ? n < 30 : n !== 0)
+            throw Error(JSON.stringify(service));
         }
         if (sweeps.length) {
           service.stroke = Math.max(...sweeps) - Math.min(...sweeps);
@@ -2448,6 +2527,33 @@ try {
         ],
         // The probe covers the southern end of Profesor Reina too. Load
         // from the junction so row 64 is resident even with a 3×3 window.
+        ["diegoPilarSurPlan", 25535, 2, [-281, 145, 49], [-281, 145.04, 0], 23],
+        ["diegoPilarSurHigh", 25535, 2, [-278, 157, 25], [-283, 151, 0], 23],
+        [
+          "diegoPilarSurNear",
+          25535,
+          2,
+          [-278.1, 155.28, 1.57],
+          [-284, 150.51, 1.04],
+          23,
+        ],
+        [
+          "diegoPilarSurWalk",
+          25537,
+          2,
+          [-272.84, 142.35, 1.68],
+          [-281.15, 152.5, 1.08],
+          23,
+        ],
+        [
+          "diegoPilarSurBands",
+          -25538,
+          2,
+          [-268.08, 115.91, 1.56],
+          [-272.17, 133.7, 0.53],
+          23,
+        ],
+        ["diegoPilarSurCab", 25535, 1, null, null, 23],
         [
           "diegoPilarBarryPlan",
           89706,
@@ -3262,6 +3368,9 @@ try {
               i,
             ]),
             ["cab", 20, 1, null, null, 8],
+            ["sprayPass", 23, 2, [-9.7, -2.62, 1.19], [-2.7, 1.3, 1.03], 1],
+            ["sprayWheel", 23, 2, [-6.19, -1.34, 0.61], [-3.35, 0.31, 0.43], 1],
+            ["coachTail", 23, 2, [4.1, 3.04, 1.45], [-3.08, -1.08, 1.21], 1],
             ["coachBlind", 23, 2, [-4.8, -1.34, 1.58], [3.72, -1.29, 1.4], 1],
             ["coachLook", 23, 2, [-3.4, -3.18, 1.42], [1.93, 0.16, 1.21], 1],
             ["coachWait", 23, 2, [-2.25, 4.52, 1.52], [2.25, -1.42, 1.17], 1],
@@ -3486,7 +3595,7 @@ try {
                   ? 429074833
                   : Math.abs(shot[1]) >= 228909 && Math.abs(shot[1]) <= 228915
                     ? 1327124568
-                    : Math.abs(shot[1]) >= 25538 && Math.abs(shot[1]) <= 25543
+                    : Math.abs(shot[1]) >= 25535 && Math.abs(shot[1]) <= 25543
                       ? 40014592
                       : [224669, 224670].includes(Math.abs(shot[1]))
                         ? 1300774485

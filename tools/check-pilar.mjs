@@ -109,7 +109,7 @@ export function checkPlaza(world, net) {
   for (let s = 0; s < lane.length; s += 0.2) check(lane.position(s));
   for (const [lo, hi] of [
     [228909, 228915],
-    [25538, 25542],
+    [25535, 25542],
   ]) {
     for (let i = lo; i <= hi; i++)
       for (const e of [i, -i])
@@ -128,7 +128,7 @@ export function checkPilar(world, net, west = true) {
     46051,
     46398,
     10015,
-    10256,
+    10308,
     true,
   );
   const test = (p, h, tag, limit = 0.026) =>
@@ -136,7 +136,7 @@ export function checkPilar(world, net, west = true) {
   for (let x = west ? -302.71 : -244.71; x < 26; x += 0.37)
     for (
       let z = x < -107 && x > -166 ? -105.91 : x < -235 ? -78.99 : -27.19;
-      z < (x < -235 ? 122 : 62.2);
+      z < (x < -235 ? 170 : 62.2);
       z += 0.41
     ) {
       let inside = false;
@@ -194,7 +194,7 @@ export function checkPilar(world, net, west = true) {
       [57013, 57014],
       [89703, 89706],
       [188731, 188738],
-      [25538, 25542],
+      [25535, 25542],
     ]) {
       for (let i = first; i <= last; i++)
         for (const e of first === 188731 ? [i] : [i, -i])

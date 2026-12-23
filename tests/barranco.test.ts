@@ -92,7 +92,7 @@ test("Dos arcos continuos, sin cambiar el sentido del aparcamiento", () => {
   assert.ok(distance(lane.position(lane.entry), plazaWalks[0].axis) < 0.01);
   for (const [a, b, last] of [
     [228908, 228915, 224671],
-    [25537, 25542, 25543],
+    [25534, 25542, 25543],
   ]) {
     for (let i = a; i <= b; i++) {
       const j = i === b ? last : i + 1;
@@ -134,7 +134,7 @@ test("Tres inicios de práctica entre filas de coches y fuera de los bordillos",
   }
 });
 test("Las filas del aparcamiento y la curva dejan libres los rebajes y el paso", () => {
-  assert.equal(plazaCars.length, 73);
+  assert.equal(plazaCars.length, 77);
   for (const [i, p] of plazaCars.entries()) {
     const spec = cars[p.index];
     for (const a of [...plazaCars.slice(0, i), ...reinaCars])

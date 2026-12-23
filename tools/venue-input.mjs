@@ -2,6 +2,8 @@
 export const startName = [
   ["--barry-stop", "Doctor Julio Barry Rodríguez · Paso y STOP"],
   ["--barry-east", "Virgen del Pilar · Paso de los portales"],
+  ["--reina-zebra", "Profesor Reina · Paso sur hacia la plaza"],
+  ["--reina-bands", "Profesor Reina · Bandas antes del paso sur"],
   ["--plaza-south", "Profesor Reina · Curva de la plaza"],
   ["--plaza-lot", "Plaza Barranco La Ballena · Aparcamiento"],
   ["--plaza-out", "Plaza Barranco La Ballena · Salida"],

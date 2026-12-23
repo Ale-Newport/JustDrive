@@ -1,3 +1,11 @@
+import {
+  eastKerb,
+  westKerb,
+  southMarks,
+  southGuide,
+  southPoint,
+  southWalk,
+} from "./reina-sur.ts";
 import survey from "./reina-oeste.json";
 import type { Pair } from "./pilar.ts";
 import type { Parked } from "./parking.ts";
@@ -69,10 +77,10 @@ export const outerBend: Pair[] = [
   [-259.9, 109.06],
   [-260.58, 112.49],
   [-261.65, 115.76],
-  beside(-266.38, 120.3, south, -0.09, 3.12),
+  ...eastKerb,
 ];
 export const innerBend: Pair[] = [
-  beside(-266.38, 120.3, south, -0.09, -3.12),
+  ...westKerb,
   [-270.04, 115.88],
   [-270.99, 109.47],
   [-271.56, 101.13],
@@ -147,7 +155,7 @@ export const stopIsland: Pair[] = [
   [-264.89, -12.97],
   entry(-2.07, -2.16),
 ];
-export const plazaMarks: Mark[] = [];
+export const plazaMarks: Mark[] = [...southMarks];
 const line = (a: Pair, b: Pair, width = 0.146) =>
   plazaMarks.push({ a, b, width });
 for (const [i, row] of survey.flights[0].zebra.entries()) {
@@ -263,6 +271,20 @@ for (const [x, z, yaw, index] of [
 ]) {
   add(x, z, yaw, index);
 }
+// Illustrative occupancy along the west shoulder. Keep the two
+// ramp landings and the first transverse band free of parked vehicles.
+for (const [u, q, index] of [
+  [-8.3, -8.51, 0],
+  [8.24, -8.76, 1],
+  [14.68, -8.67, 4],
+  [9.86, 3.81, 0],
+]) {
+  add(
+    ...southPoint(u, q),
+    southWalk.axis.yaw + (q < 0 ? Math.PI : -0.08),
+    index,
+  );
+}
 const grid = terrainGrid(
   (x, z) => {
     // At the T the 5 m grid also samples the verge above Barry and
@@ -285,6 +307,40 @@ const grid = terrainGrid(
     }
     // Compress the terrain under the hill-facing shoulder along the
     // southern arc without changing longitudinal drainage in the lot.
+    if (z > 120 && x > -319 && x < -240) {
+      // Project each sample onto the nearest part of the bend. Retain
+      // some transverse slope and fade out before the sidewalks end.
+      let best = Infinity,
+        dx = 0,
+        dz = 0;
+      for (let j = 1; j < southGuide.length; j++) {
+        const [u, v] = southGuide[j - 1],
+          [X, Z] = southGuide[j];
+        const a = X - u,
+          b = Z - v;
+        const t = Math.max(
+          j === 1 ? -2 : 0,
+          Math.min(
+            j === southGuide.length - 1 ? 3 : 1,
+            ((x - u) * a + (z - v) * b) / (a * a + b * b),
+          ),
+        );
+        const rx = x - u - a * t,
+          rz = z - v - b * t;
+        const gap = Math.hypot(rx, rz);
+        if (gap < best) {
+          best = gap;
+          dx = rx;
+          dz = rz;
+        }
+      }
+      const k = 0.82 * ease(best, 22, 10);
+      const share = ease(z, 120, 139);
+      const oldAxis =
+        -266.38 + ((z - 120.3) * Math.cos(south)) / Math.sin(south);
+      const old = 0.77 * (x - oldAxis) * ease(Math.abs(x - oldAxis), 19, 9);
+      return plazaPoint(x - blend(old, k * dx, share), z - share * k * dz);
+    }
     if (z > 35 && x > -285) {
       const j = reinaGuide.findIndex((p) => p[1] <= z);
       const [X, Z] = reinaGuide[Math.max(j, 0)];
@@ -301,14 +357,14 @@ const grid = terrainGrid(
   -330,
   -110,
   28,
-  58,
+  64,
 );
 export function plazaHeight(net: Network, u: number, v: number, h: number) {
-  if (u <= -316 || u >= -230 || v <= -91 || v >= 157) return h;
+  if (u <= -316 || u >= -230 || v <= -91 || v >= 183) return h;
   const w =
     ease(u, -316, -301) *
     ease(u, -230, -248) *
     ease(v, -91, -71) *
-    ease(v, 157, 127);
+    ease(v, 183, 170);
   return blend(h, grid(net, u, v), w);
 }

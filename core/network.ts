@@ -1065,7 +1065,7 @@ export class Network {
         (!spawn && h.d < 7
           ? nearFork(p) || nearNorth(p)
             ? (forkMatch(p, i, prev) ?? terraceMatch(this, p, i, prev, h.t))
-            : p.x > 46050 && p.x < 46216 && p.z > 10037 && p.z < 10266
+            : p.x > 46050 && p.x < 46216 && p.z > 10037 && p.z < 10305
               ? (plazaMatch(this, p, i, h.t) ?? reinaMatch(this, p, i, h.t))
               : undefined
           : undefined);

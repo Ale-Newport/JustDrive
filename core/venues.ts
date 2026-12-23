@@ -634,6 +634,23 @@ export const venues: (Point & {
       reverse: false,
     },
   ].map((v) => ({ ...v, area: "Hoya del Enamorado", ...pilarPoint(-254, -5) })),
+  ...[
+    {
+      name: "Profesor Reina · Paso sur hacia la plaza",
+      road: pilarPoint(-286.99, 159.95),
+      reverse: false,
+    },
+    {
+      name: "Profesor Reina · Bandas antes del paso sur",
+      road: pilarPoint(-268.83, 128.81),
+      reverse: true,
+    },
+  ].map((v) => ({
+    ...v,
+    area: "Hoya del Enamorado",
+    way: 40014592,
+    ...pilarPoint(-281.18, 152.5),
+  })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

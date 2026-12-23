@@ -28,6 +28,7 @@ import { barryWalks } from "./barry.ts";
 import { plazaPaths, plazaApproach } from "./plaza-foot.ts";
 import { plazaWalks } from "./barranco.ts";
 import { rampLevel } from "./pilar.ts";
+import { southWalk } from "./reina-sur.ts";
 import { gardenWalk, reinaWalk } from "./reina.ts";
 import { westAxis, westWalk } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
@@ -150,6 +151,14 @@ const rows = [
     range: 74,
     delay: i >= 4 ? 4 + 5 * (i - 4) : 3 + 5 * i,
   })),
+  {
+    row: southWalk,
+    axis: southWalk.axis,
+    centre: 0,
+    half: southWalk.half,
+    range: 74,
+    delay: 3,
+  },
 ];
 
 export class SchoolCrossings {
@@ -339,6 +348,7 @@ export class SchoolCrossings {
         initial === westWalk ||
         initial === gardenWalk ||
         initial === reinaWalk ||
+        initial === southWalk ||
         plazaWalks.some((w) => w === initial) ||
         barryWalks.some((w) => w === initial);
       const yaw = axis.yaw + (trip.direction * Math.PI) / 2;
