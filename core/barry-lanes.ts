@@ -166,6 +166,28 @@ function conflict(
       const curve = frame(p, centre);
       if (curve.q > 2 && curve.q < 27 && Math.abs(curve.u) < 6.5) return true;
     }
+    // A coach can reach the narrow arc while a vehicle is pulling out
+    // of the STOP. Its bearing on the approach still points west. A
+    // stationary coach queued behind a car can restart at the same time.
+    if (
+      !left &&
+      p.bus !== undefined &&
+      p.edge !== undefined &&
+      p.edge >= -228915 &&
+      p.edge <= -228913 &&
+      Math.cos(p.yaw) < -0.65
+    ) {
+      if ((p.v ?? 0) > 0.15) return true;
+      if (
+        others.some((lead) => {
+          if (lead === p || lead === a || Math.cos(lead.yaw - p.yaw) < 0.6)
+            return false;
+          const { u, q } = frame(lead, p);
+          return u > busBody.length / 2 && u < 15 && Math.abs(q) < 2.6;
+        })
+      )
+        return true;
+    }
     const west = frame(p, barryAxis);
     if (west.u < 4.6 && Math.abs(west.q) < 3.15) return false;
     // The driver turning left must wait until the rear of a westbound

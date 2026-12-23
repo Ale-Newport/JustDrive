@@ -9,7 +9,7 @@ import { barryRoutes, drivePedals } from "./pilar-path.mjs";
 
 const routes = new Map(barryRoutes().map((r) => [r.barry, r]));
 export function physicalDriver(
-  { pass, delay, speed, offset },
+  { pass, delay, speed, offset, wait = 3 },
   index,
   wet,
   stats,
@@ -51,7 +51,7 @@ export function physicalDriver(
       travel += 0.025;
     if (travel >= L) {
       assert.ok(
-        hold >= 90 && car.v > 1 && car.on,
+        hold >= wait * 30 && car.v > 1 && car.on,
         JSON.stringify({
           time,
           index,
@@ -80,7 +80,7 @@ export function physicalDriver(
       ? Math.min(speed, Math.sqrt(3.2 * Math.max(0, left)))
       : speed;
     const pedals = drivePedals(point, travel, spec, car, edge, limit);
-    const emergency = travel >= brakeAt && hold < 90;
+    const emergency = travel >= brakeAt && hold < wait * 30;
     if (emergency && !start) {
       start = { ...body, v: car.v };
       stats.brakes++;

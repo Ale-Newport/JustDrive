@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
+import { bodyCenter, hullDistance } from "../core/contact.ts";
+import { cars, vehicle } from "../core/vehicle.ts";
 import { angle } from "../core/network.ts";
 import { avenuePaths, busPaths, Bus, busBody } from "../core/transit.ts";
 
@@ -75,6 +77,42 @@ test("Las guaguas sueltan el freno progresivamente y mantienen las ruedas quieta
   }
 });
 
+test("Albahaca · margen continuo al alcanzar una cola parada en puntos intermedios del barrido", (t) => {
+  let min = Infinity,
+    max = 0,
+    brake = 0,
+    runs = 0;
+  for (const path of busPaths(net))
+    for (const wet of [false, true])
+      for (const hz of [30, 120])
+        for (const delta of [0, 0.14, 0.28, 0.42, 0.56]) {
+          const target = path.stops[1].station - 32 + delta;
+          const stop = path.at(target);
+          const lead = vehicle(0, stop);
+          const run = new Bus(path, target - 38 - delta, 7.5);
+          for (let i = 0; i < 16 * hz; i++) {
+            const before = run.actor.v;
+            run.tick(1 / hz, net, lead, stop.edge, [], [], () => false, wet);
+            brake = Math.max(brake, (before - run.actor.v) * hz);
+          }
+          assert.equal(run.actor.v, 0);
+          const gap = hullDistance(
+            run.actor,
+            busBody,
+            bodyCenter(lead, cars[0]),
+            cars[0],
+          );
+          min = Math.min(min, gap);
+          max = Math.max(max, gap);
+          assert.ok(run.actor.braking);
+          for (let j = 0; j < hz * 2; j++)
+            run.tick(1 / hz, net, remote, 0, [], [], () => false, wet);
+          assert.ok(run.actor.v > 1);
+          runs++;
+        }
+  t.diagnostic(JSON.stringify({ runs, min, max, brake }));
+  assert.ok(min > 1.92 && max < 2.22 && max - min < 0.08 && brake < 4.751);
+});
 test("En 637 y 700 la lluvia adelanta la frenada final sin mover el punto de embarque", (t) => {
   for (const path of avenuePaths(net)) {
     const station = path.stops[0].station;

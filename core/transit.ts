@@ -527,6 +527,7 @@ export class Bus {
     }
     // Sweep the bus envelope along the future curve. A car that is alongside
     // the platform must be allowed to pass before we rejoin the driving lane.
+    let hardStop = remaining;
     const scan = Math.min(48, Math.max(15, 9 + a.v * 1.1 + (a.v * a.v) / 5));
     const check = (p: Body, index: number, isBus = false) => {
       if (
@@ -549,7 +550,7 @@ export class Bus {
         along + 1.8 * (p.v ?? 0) > -6 &&
         Math.abs(right) > 2.0
       )
-        remaining = 0;
+        remaining = hardStop = 0;
       if (along < 0) return;
       // Oncoming traffic in the other lane must not be mistaken for a
       // queue, especially on the tighter arcs at either end of the street.
@@ -565,10 +566,21 @@ export class Bus {
         Math.abs(right) > halfAcross + busBody.width / 2 + 0.12
       )
         return;
-      for (let d = 0; d < scan && d < remaining + 2.1; d += 0.7) {
+      for (let d = 0; d < scan && d < remaining + 2.8; d += 0.7) {
         const here = path.at(a.travel + d);
         if (hullContact(here, busBody, centre, size)) {
-          remaining = Math.min(remaining, d - 2.1);
+          // The last 70 cm interval can otherwise consume the entire
+          // stopping margin in a single frame, even behind a stationary
+          // queue. Refine the time of first overlap along the actual bend.
+          let lo = Math.max(0, d - 0.7),
+            hi = d;
+          for (let j = 0; j < 9 && hi > lo; j++) {
+            const mid = (lo + hi) / 2;
+            if (hullContact(path.at(a.travel + mid), busBody, centre, size))
+              hi = mid;
+            else lo = mid;
+          }
+          remaining = Math.min(remaining, lo - 2.1);
           break;
         }
       }
@@ -635,9 +647,13 @@ export class Bus {
         this.accel = Math.min(this.accel, wanted);
       this.accel = clamp(this.accel, -brake, limits.power);
       const v = Math.max(0, a.v + this.accel * dt);
-      const advance = Math.max(0, Math.min(remaining, (a.v + v) * 0.5 * dt));
+      // A moving queue's 2.1 m following gap is a target, not a wall.
+      // Let the brakes finish the stop inside that margin, retaining
+      // 70 cm before contact and every stricter line or platform limit.
+      const available = Math.min(hardStop, remaining + 1.4);
+      const advance = Math.max(0, Math.min(available, (a.v + v) * 0.5 * dt));
       a.travel += advance;
-      a.v = advance >= remaining ? 0 : v;
+      a.v = advance >= available ? 0 : v;
       a.braking = this.accel < -0.15 || a.v < 0.1;
     }
     Object.assign(a, path.at(a.travel));
