@@ -59,6 +59,10 @@
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456610,3108800,456860,3109260&WIDTH=1250&HEIGHT=2300&FORMAT=image/jpeg",
     "84f3cb1239e4c188fceafaef630b2a77ec92cb7dfff2bee7d0aa4b2c187f982a"
   ],
+  "felo18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455385,3108595,455625,3108895&WIDTH=1200&HEIGHT=1500&FORMAT=image/jpeg",
+    "e274e3a1bec1d952f5349ef0b76d35dafca7f411ef6ed77cccc68419fc2a9baf"
+  ],
   "felo21.jpg": [
     "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=455385,3108595,455625,3108895&WIDTH=1200&HEIGHT=1500&FORMAT=image/jpeg",
     "0c342fc1b161d695ba0302b0dcdac4d082217e45d75ca4c89ee5df46dd3c6ee7"

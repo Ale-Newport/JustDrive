@@ -73,16 +73,20 @@ def layer(trees, start, direction, lo, hi, years):
         local = (p - start) / direction
         if lo < local.real < hi and 4 < abs(local.imag) < 9:
             points.append((key, p, int(np.sign(local.imag))))
+    return consensus(points, direction, years)
+
+
+def consensus(points, direction, years):
     measurements = [tranches(points, direction, frames) for frames in years]
     rows = []
     for (key, _, sign), values in zip(points, zip(*measurements)):
         valid = [x for x in values if x is not None]
         if len(valid) < 2:
             continue
-        consensus = [v for v in valid if abs(v - np.median(valid)) <= 1.05]
-        if len(consensus) < 2 or max(consensus) - min(consensus) > 1.65:
+        agreed = [v for v in valid if abs(v - np.median(valid)) <= 1.05]
+        if len(agreed) < 2 or max(agreed) - min(agreed) > 1.65:
             continue
-        rows.append([key, sign, round(float(np.median(consensus)), 2), *values])
+        rows.append([key, sign, round(float(np.median(agreed)), 2), *values])
     print(
         "Candidatos",
         len(points),
@@ -132,7 +136,34 @@ def derive():
         325,
         [[("fondos" + year, 45110, 11380)] for year in ["2018", "2021", ""]],
     )
-    return dict(hoya=hoya, segura=segura)
+    # Each carriageway has its own direction. Use its fitted bus
+    # separator to distinguish the two planted rows, excluding the
+    # central path, the crossings and the ends of the aerial images.
+    tracks = json.loads(Path("core/avenue.json").read_text())["tracks"]
+    sites = json.loads(Path("core/signals.json").read_text())["sites"][1:3]
+    surveys = json.loads(Path("core/avenue-walk.json").read_text())
+    years = [[("felo" + y, 45385, 11105)] for y in ("18", "21", "")]
+    avenida = []
+    for track, site, survey in zip(tracks, sites, surveys):
+        direction = np.exp(1j * site["yaw"])
+        points = []
+        steps = [
+            (min(s["lo"] for s in w["stripes"]), max(s["hi"] for s in w["stripes"]))
+            for w in survey["walks"]
+        ]
+        for key, p in trees.items():
+            local = (p - complex(site["x"], site["z"])) / direction
+            u = local.real
+            if not (-144 < u < 144 and 11117 < p.imag < 11393):
+                continue
+            if any(lo - 0.32 < u < hi + 0.32 for lo, hi in steps):
+                continue
+            q = local.imag - track["offset"] - u * track["slope"]
+            if 3.44 < q < 6.25 or -10.8 < q < -2 * track["gap"] - 2.04:
+                points.append((key, p, int(np.sign(q))))
+        avenida.extend(consensus(points, direction, years))
+    assert len({key for key, *_ in avenida}) == len(avenida)
+    return dict(hoya=hoya, segura=segura, avenida=sorted(avenida))
 
 
 if __name__ == "__main__":

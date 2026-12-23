@@ -1,5 +1,48 @@
 # Validación de JustDrive
 
+## Las paradas 637 y 700 en Siete Palmas
+
+El 23 de diciembre de 2026 se reprodujeron dos veces los [datos de pintura](../core/avenue-walk.json) y los [alcances de vegetación](../core/canopy.json) con coincidencia byte a byte. Al recalcular la [luz ambiental](ingenieria.md#luz-ambiental-en-siete-palmas-y-hoya) también coincidieron las dos generaciones. Respecto a la versión anterior cambiaron 5.060 muestras de iluminación al norte y 71 en el frente comercial. Las 921.600 cotas de referencia se mantuvieron. Pasaron 402 pruebas de Node, cuatro de Python, la compilación y los [42 recorridos automáticos](recorridos.md) con 1.243,71 km y cero recolocaciones. Vite señala tres módulos de más de 500 kB.
+
+### Frenada y rebajes del tramo norte
+
+Se simularon [576 frenadas](../tools/arena-braking.mjs) a 30 km/h en los ocho pasos, por los dos carriles generales, con los 12 vehículos. El origen se fijó 3,65 m antes del centro del paso y se aplicó el freno a fondo. El control mojado conserva la pendiente y los 3 mm de agua y elimina el efecto de la pintura.
+
+| Serie | Ensayos | Distancia hasta detenerse |
+|---|---:|---:|
+| Seco | 192 | 3,83–5,30 m |
+| Mojado | 192 | 5,99–8,62 m |
+| Control mojado | 192 | 5,37–7,25 m |
+
+En las 192 parejas, el incremento con pintura fue de 0,29 a 1,46 m. La [prueba de huella](../tests/avenue-walk.test.ts) mide la fracción de contacto en los dos bordes de cada una de las 17 bandas con las ruedas giradas, las 80 franjas y las 25 rejillas. Comprueba también el caso de un turismo largo cuyo eje delantero ya está en el rebaje mientras el trasero todavía toca el bordillo alto.
+
+El [banco de suspensión](../tools/central-ramp.mjs) cruza perpendicularmente los 16 rebajes a 13 km/h en punto muerto. Hubo 384 subidas, 384 bajadas y otros tantos controles sin relieve. Todas las ruedas pasaron por apoyo mixto y conservaron carga positiva. La carga instantánea sobre la estática quedó entre 0,52 y 1,33 en subida y entre 0,42 y 1,48 en bajada. El recorrido relativo máximo de suspensión fue de 28,4 mm. Son resultados de simulación pendientes de contraste instrumental.
+
+![Óvalos y líneas transversales junto a la línea 26](media/avenida-marcas.jpg)
+
+### Visibilidad y circulación junto a la línea 26
+
+En [Chrome](../tools/park-front.mjs) se comprobaron 18 encuadres de 1.360 × 808 en cada modalidad, con 25 sectores activos en alta, lluvia y noche y nueve en baja. En cada modalidad se localizaron sobre los triángulos las 11.997 muestras de los 1.308 trazos y las 25 rejillas, cada una con su índice correcto. La diferencia mínima de intensidad media RGB entre franja y hueco contiguo fue de 118 en alta, 145 en baja y 62 con lluvia, en la escala de 0 a 255. De noche se comprobó la geometría y la secuencia de luces sin exigir contraste diurno.
+
+En la vista del cruce central se comprobaron 25 focos registrados y 45 obstáculos cilíndricos, incluidas las farolas, 16 bolardos y cuatro postes de parada y marquesina. Se hicieron 540 pruebas por modalidad con cada morro a un centímetro antes y después del contacto. En los tres carriles se descartaron interferencias en 1.620 posiciones por modalidad. Falta ensayar choques oblicuos y aproximaciones por detrás de la marquesina.
+
+En el [ensayo de colas](../tools/signal-queues.mjs) los diez grupos por sentido dejaron libres las dos aproximaciones al semáforo, sin invasión de la barra ni solapamientos detectados. El [ensayo de guaguas](../tools/transit-traffic.mjs) registró 160 visitas en seco y 160 con tráfico configurado para mojado, entre las líneas 26 y 35. Cada sesión duró 90 s a 30 Hz. No se detectaron contactos de guaguas con otros vehículos ni de los peatones observados con vehículos en el tramo norte de Pintor Felo Monzón.
+
+![Paso central iluminado junto a la parada 700](media/avenida-noche.jpg)
+
+En la salida del semáforo, Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 iniciaron la conducción con lluvia a 1.280 × 720 y generaron el informe. En la última ejecución alcanzaron respectivamente 22, 21 y 22 km/h. También se comprobó el primer paso y una rejilla del frente comercial con lluvia.
+
+### Fluidez en el semáforo de Pintor Felo Monzón
+
+La prueba de [Electron](../tools/benchmark-desktop.mjs) usó un Mac M2 Max en arm64, 1.920 × 1.080 en cabina, detalle alto, tráfico alto y lluvia configurada a 3 mm. El agua local varía durante la marcha. Se aceleró y frenó durante un recorrido corto de unos 20 m en cada arranque. Las frecuencias son medias por ventana de observación y los intervalos incluyen la planificación de pantalla.
+
+| Perfil | Menú | Entrada a la práctica | Intervalos | Frecuencia por ventana | Mayor intervalo |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 2,57 s | 9,73 s | 614 | 52,88–58,82 Hz | 41,7 ms |
+| Reutilizado | 2,47 s | 3,04 s | 573 | 50,18–56,41 Hz | 67,9 ms |
+
+Un intervalo de la segunda apertura superó 50 ms. El mayor percentil 95 por ventana fue de 35 ms. El ensayo no mide tiempos de GPU ni permite extrapolar a sesiones prolongadas.
+
 ## Ocho pasos en Siete Palmas
 
 El 23 de diciembre de 2026 se reprodujo dos veces el [ajuste de las ortofotos](palmas.md#ocho-pasos-en-pintor-felo-monzón). Ambos resultados coincidieron byte a byte con [mall-walk.json](../core/mall-walk.json). Se comprobó la procedencia de las 80 franjas, las ocho líneas de detención, los cuatro empalmes con la red y los 57 pares de juntas de la mediana. Se conservan las incertidumbres de la toma aérea.

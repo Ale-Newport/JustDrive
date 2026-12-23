@@ -1,8 +1,15 @@
 import { axis as street, incoming } from "./central-walk.json";
 import data from "./signals.json";
+import walks from "./avenue-walk.json";
 import type { Point, Pose } from "./network.ts";
 
-export const { sites, plan } = data;
+export const { plan } = data;
+// Retain the identity of each signal site for the timing and road indices.
+export const sites = data.sites.map((s, i) => {
+  if (i !== 1 && i !== 2) return s;
+  const survey = walks[i - 1];
+  return { ...s, stop: survey.bars[survey.stop].u };
+});
 export const [central, feloWest, feloEast, escaleritasWest, escaleritasEast] =
   sites;
 export type Site = (typeof sites)[number];

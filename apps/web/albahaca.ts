@@ -1,3 +1,4 @@
+import type { Trunk } from "../../core/contact.ts";
 import { allotments } from "./feria-grounds.ts";
 import * as T from "three";
 import { busPaths } from "../../core/transit.ts";
@@ -127,6 +128,7 @@ export function platform(
   shelter: boolean,
   line = "35",
   bench = line === "35",
+  posts?: Trunk[],
 ) {
   const y = net.height(p.x, p.z) + 0.135;
   const f = (d: number, q: number, h: number): V => {
@@ -134,6 +136,7 @@ export function platform(
     return [pt.x, y + h, pt.z];
   };
   const metal = 0x505b5e;
+  posts?.push({ x: p.x, z: p.z, radius: 0.047, fixture: "stop" });
   props.beam(f(0, 0, -0.7), f(0, 0, 2.77), 0.047, metal);
   const sign = new T.Group();
   sign.name = "Parada " + ref;
@@ -191,6 +194,8 @@ export function platform(
   group.add(sign);
   if (!shelter) return;
   for (const d of [-4.3, -1.15]) {
+    const [x, , z] = f(d, 1.4, 0);
+    posts?.push({ x, z, radius: 0.07, fixture: "stop" });
     props.beam(f(d, 1.4, -0.54), f(d, 1.4, 2.48), 0.07, metal);
     props.beam(f(d, 1.49, 2.45), f(d, -0.08, 2.51), 0.056, metal);
     if (bench) props.beam(f(d, 1.05, -0.38), f(d, 1.05, 0.51), 0.048, metal);

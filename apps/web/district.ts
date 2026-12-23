@@ -17,6 +17,7 @@ import {
   northStrokes,
 } from "../../core/home.ts";
 import { padMarks, apron, pad } from "../../core/forecourt.ts";
+import { avenueStrokes, avenueOrigin } from "../../core/avenue.ts";
 import { farinos, shoppingMarks } from "../../core/farinos.ts";
 import {
   upperOrigin,
@@ -205,6 +206,16 @@ export function district(net: Network) {
         ctx.lineTo(b[0], b[1]);
         ctx.stroke();
       }
+      ctx.save();
+      ctx.translate(avenueOrigin.x, avenueOrigin.z);
+      for (const { a, b, width } of avenueStrokes) {
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+        ctx.stroke();
+      }
+      ctx.restore();
       ctx.save();
       ctx.beginPath();
       for (const sign of [-1, 1])

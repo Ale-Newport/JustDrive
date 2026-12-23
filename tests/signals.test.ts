@@ -115,6 +115,16 @@ test("Seis aproximaciones verifican líneas, marcas, dirección y material en lo
       a.patches!.map((t) => t.material),
       ["paint", "paint", "asphalt", "asphalt"],
     );
+    if (s === sites[1] || s === sites[2]) {
+      const marks = signalMarks(s);
+      assert.equal(marks.length, 11);
+      for (const { lo, hi, left, right } of marks.slice(0, 10)) {
+        assert.ok(hi - lo > 3.5 && hi - lo < 4.4);
+        assert.ok(marked(s, at(0, (left + right) / 2, s)));
+        assert.equal(marked(s, at(0, right + 0.1, s)), false);
+      }
+      continue;
+    }
     for (const k of s.rows) {
       const row = signalMarks(s).filter(
         (m) => Math.abs((m.lo + m.hi) / 2 - k) < 0.32,

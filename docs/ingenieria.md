@@ -51,6 +51,35 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Pintor Felo Monzón junto a las paradas 637 y 700
+
+El [extractor](../geo/avenue_walk.py) proyecta dos vuelos sobre cada eje local. Los máximos de intensidad de las franjas se comparan con los huecos a 50 cm. Para cada extremo se busca una transición a menos de 49 cm de la posición inicial. Un origen de −1 indica que se ha usado la mediana del grupo. En las bandas se estima el centro y el ancho mediante medianas de los perfiles aceptados. La búsqueda de los óvalos usa 80 puntos por elipse y dos controles a escalas 0,75 y 1,25. Las letras, el significado de las marcas y las cotas de los vados no se deducen de estas medidas.
+
+La [calzada](../apps/web/avenue.ts) se divide en ocho partes a lo ancho. A lo largo se incorporan los dos extremos de cada paso, los cambios de pendiente y los dos bordes de la guía táctil. Los ejes de ambas calzadas comparten un origen para rasterizar la pintura sobre el asfalto a 20 texeles por metro. El [modelo de contacto](../core/avenue.ts) utiliza los segmentos originales en metros, el ángulo de la rueda y el área de apoyo según la carga. Los dos semáforos toman de la misma fuente la barra, su anchura y el eje peatonal. Se evita superponer las antiguas filas de puntos.
+
+Los volúmenes de colisión se registran en el sector que construye cada poste. Se aproximan mediante cilindros verticales. Cada farola aporta un punto de luz al conjunto del que se eligen los focos próximos. La comprobación de Chrome recorre los sectores cargados para verificar los postes, los focos, la posición de las rejillas y la cobertura real de los triángulos. La [calibración de las copas](../geo/canopy.py) requiere las ortofotos y el paquete de detalle. Genera primero los pasos para excluir los accesos del muestreo de árboles. Tras regenerar las copas, actualiza el atlas de luz.
+
+```sh
+.venv/bin/python geo/avenue_walk.py
+.venv/bin/python geo/canopy.py
+node --import tsx tools/skylight.mjs
+node --import tsx --test tests/{avenue,avenue-walk,footprint,signals}.test.ts
+node --import tsx tools/arena-braking.mjs --avenue
+node --import tsx tools/central-ramp.mjs --avenue
+node --import tsx tools/signal-queues.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/park-front.mjs --avenue
+node tools/park-front.mjs --avenue --low
+node tools/park-front.mjs --avenue --rain
+node tools/park-front.mjs --avenue --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --avenue
+npm run build
+node tools/benchmark-desktop.mjs --avenue
+```
+
+La [serie de pruebas](pruebas.md#las-paradas-637-y-700-en-siete-palmas) requiere el servidor local de Vite en el puerto 5173 para las capturas y navegadores. La prueba de Electron carga la compilación local.
+
 ## Pintor Felo Monzón y la glorieta de Siete Palmas
 
 El [extractor](../geo/mall_walk.py) parte de los ocho centros de [mall.json](../core/mall.json). Compara las ortofotos de máxima actualidad y de 2021, conserva los extremos medidos o estimados y registra la procedencia de cada franja. El [modelo](../core/mall.ts) centra cada trayectoria peatonal entre la primera y la última franja y conserva la orientación de la fila. El paso, las líneas de detención, la ocupación de los coches y el perfil de la acera se proyectan sobre los cuatro ejes dirigidos.
@@ -294,7 +323,7 @@ El [contacto de la rueda](../core/parking.ts) proyecta una sección rectangular 
 
 ## Luz ambiental en Siete Palmas y Hoya
 
-El [generador de luz ambiental](../tools/skylight.mjs) usa los nueve sectores de map-261220 entre 44_10 y 46_12, las partes de edificios, el arbolado y las alturas de terreno de lp-1. Tras preparar esos paquetes y las ortofotos, ejecuta `.venv/bin/python geo/canopy.py` y luego `node --import tsx tools/skylight.mjs`. Las [medidas de las copas](palmas.md#arbolado-de-hoya-y-fondos-del-segura) alimentan tanto la malla de luz como la geometría de las ramas. Se rasterizan 1.810 contornos en una cuadrícula con 72 m de margen por lado. Para cada techo se toma la mayor cota del perímetro y la altura del renderizador, que admite plantas catastrales y estimaciones. En el bloque alto de Hoya se usan las nueve cotas de cubierta que comparte la escena con el horizonte. Se excluyen los contornos deportivos para evitar cubrir el campo abierto del estadio.
+El [generador de luz ambiental](../tools/skylight.mjs) usa los nueve sectores de map-261220 entre 44_10 y 46_12, las partes de edificios, el arbolado y las alturas de terreno de lp-1. Tras preparar esos paquetes y las ortofotos, ejecuta `.venv/bin/python geo/canopy.py` y luego `node --import tsx tools/skylight.mjs`. Las [medidas de las copas](palmas.md#arbolado-de-hoya-y-fondos-del-segura) alimentan tanto la malla de luz como la geometría de las ramas. Se rasterizan 1.822 contornos en una cuadrícula con 72 m de margen por lado. Para cada techo se toma la mayor cota del perímetro y la altura del renderizador, que admite plantas catastrales y estimaciones. En el bloque alto de Hoya se usan las nueve cotas de cubierta que comparte la escena con el horizonte. Se excluyen los contornos deportivos para evitar cubrir el campo abierto del estadio.
 
 Para cada celda se toma un punto a 55 cm del terreno. Se calcula la tangente de la mayor elevación en 32 direcciones hasta unos 65 m. Para una superficie horizontal y un cielo uniforme, la proporción obstruida de cada sector es el cuadrado del seno de ese ángulo. Se suaviza la media con pesos 1, 2, 1 por eje. Se conserva un 23 % como aproximación al rebote de luz y se combina el resultado con la proyección suavizada de las copas. Es una aproximación visual. No predice iluminancia ni modela la reflexión entre fachadas.
 

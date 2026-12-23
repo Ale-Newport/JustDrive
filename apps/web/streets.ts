@@ -17,6 +17,7 @@ import {
   avenue,
   avenuePlan,
   avenuePavement,
+  avenueAccess,
   avenues,
   crossSection,
 } from "../../core/avenue.ts";
@@ -50,7 +51,9 @@ import { treeWell } from "./hoya.ts";
 // Fit the envelope of the existing clusters rather than scaling the
 // trunk, roots or their collision cylinders.
 export const crownEdge = new Map<number, number>(
-  [...transects.hoya, ...transects.segura].map(([id, , edge]) => [id!, edge!]),
+  [...transects.hoya, ...transects.segura, ...transects.avenida].map(
+    ([id, , edge]) => [id!, edge!],
+  ),
 );
 export function crownShape(edge: number) {
   const radius = Math.min(5.85, Math.max(1.16, edge / 1.29));
@@ -136,6 +139,7 @@ export function leafTexture() {
 // A point conflicting with the modelled drivable lane needs review. Hide
 // conflicting scenery rather than moving its georeferenced coordinates.
 export function intrudes(net: Network, x: number, z: number) {
+  if (avenueAccess({ x, z })) return true;
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
@@ -958,11 +962,12 @@ export function streets(
         c = z + t * dz + (dx * d) / length;
       return [a, H(a, c) + h, c];
     };
-    // The median beds follow 34 mapped hedge ways. Reuse the crown
+    // The median beds follow 34 commercial and 40 northern hedge ways. Reuse the crown
     // material for the shoots so the strips add no new render passes.
     if (
       kind === "hedge" &&
-      ((id >= 1193197456 && id <= 1193197475) ||
+      ((id >= 1193224762 && id <= 1193224801) ||
+        (id >= 1193197456 && id <= 1193197475) ||
         (id >= 1192940561 && id <= 1192940574))
     ) {
       const n = Math.ceil(length / (quality ? 0.58 : 1.04));

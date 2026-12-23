@@ -1,3 +1,7 @@
+import type { Trunk } from "../../core/contact.ts";
+import { streetMask } from "./street-mask.ts";
+import { mallGrates } from "../../core/mall.ts";
+import { alferezGrates } from "../../core/alferez.ts";
 import * as T from "three";
 import {
   at,
@@ -8,8 +12,13 @@ import {
 import {
   avenues,
   avenuePlan,
-  paint,
-  symbols,
+  avenueOrigin,
+  avenueLocal,
+  avenueDrains,
+  avenueStrokes,
+  avenueLamps,
+  avenueSlab,
+  avenueLip,
   splitEdge,
   interpolate,
   crossSection,
@@ -33,6 +42,7 @@ function surface(net: Network, s: Site): PointAt {
   };
 }
 function lamp(b: Batch, f: PointAt, u: number, q: number) {
+  b.lamps.push(f(u, q - 1.945, 7.73));
   member(b, f(u, q, -0.18), f(u, q, 0.78), 0.22, 0.22, 0x596062);
   member(b, f(u, q, 0.78), f(u, q, 7.37), 0.117, 0.117, steel);
   member(b, f(u, q, 7.32), f(u, q - 1.42, 7.83), 0.086, 0.092, steel);
@@ -47,45 +57,40 @@ function lamp(b: Batch, f: PointAt, u: number, q: number) {
     0xffedb5,
   );
 }
-function crossing(b: Batch, f: PointAt, a: Avenue, u: number, span: number) {
-  const lane = crossSection(a, u);
-  const x = lane.median;
-  const tile = (
-    lo: number,
-    hi: number,
-    q: number,
-    r: number,
-    h: number,
-    color: number,
-  ) => {
-    b.quad(f(lo, q, h), f(hi, q, h), f(hi, r, h), f(lo, r, h), color);
-  };
-  for (const side of [-1, 1]) {
-    const q = side < 0 ? lane.left : lane.right;
-    tile(u - span, u + span, q + side * 0.24, q + side * 0.82, 0.039, 0xb36a4c);
-    for (let i = -1; i <= 1; i++)
-      for (let d = -span + 0.13; d < span; d += 0.153) {
-        const [x, y, z] = f(u + d, q + side * (0.54 + i * 0.154), 0.046);
-        b.circle(x, y, z, 0.034, 0xdd8a59, undefined, 6);
-      }
-    const end = side < 0 ? x + 1.43 : lane.line + a.front - 0.14;
-    for (let i = -2; i <= 2; i++)
-      member(
-        b,
-        f(u + i * 0.097, q + side * 0.84, 0.046),
-        f(u + i * 0.097, end, 0.046),
-        0.042,
-        0.016,
-        0xb96e50,
-      );
+function stations(a: Avenue) {
+  const cuts = [a.lo, a.hi];
+  for (const c of a.rows) {
+    const middle = (c.lo + c.hi) / 2;
+    cuts.push(c.lo - 1, c.lo, middle - 0.225, middle + 0.225, c.hi, c.hi + 1);
   }
-  for (const side of [-1, 1]) {
-    const v = u + side * (span + 0.78);
-    const q = lane.left - 0.47;
-    member(b, f(v, q, 0.06), f(v, q, 0.98), 0.116, 0.116, 0x343e41);
-    member(b, f(v, q, 0.83), f(v, q, 0.93), 0.123, 0.123, 0xe3e4cf);
-  }
+  for (let i = Math.ceil(a.lo); i < a.hi; i += 1.25) cuts.push(i);
+  return cuts.sort((x, y) => x - y);
 }
+const panels = new Map(avenues.map((a) => [a, stations(a)]));
+const gutters = avenues.flatMap((a) => {
+  const cuts = panels.get(a)!;
+  const edge = (u: number, side: number): [number, number] => {
+    const lane = crossSection(a, u);
+    return [u, side < 0 ? lane.left : lane.right];
+  };
+  return [-1, 1].flatMap((side) =>
+    cuts.slice(1).map((u, i) =>
+      avenueLocal(a, {
+        a: edge(cuts[i], side),
+        b: edge(u, side),
+        width: 1.44,
+      }),
+    ),
+  );
+});
+const bindAvenue = streetMask(
+  avenueOrigin,
+  avenueStrokes,
+  gutters,
+  avenueDrains,
+  alferezGrates.length + mallGrates.length,
+);
+
 function carriageway(
   b: Batch,
   props: Batch,
@@ -94,6 +99,8 @@ function carriageway(
   inside: Inside,
   a: Avenue,
   road: number,
+  pavement: Batch,
+  posts: Trunk[],
 ) {
   const f = surface(net, a.site);
   const stop = a.route.stops[0];
@@ -106,25 +113,15 @@ function carriageway(
       stop.ref,
       stop.shelter === "yes",
       "26",
+      false,
+      posts,
     );
   const owner = (u: number, q = 0) => {
     const p = at(u, q, a.site);
     return inside(p.x, p.z);
   };
   const walk = (u: number) => crossSection(a, u);
-  const height = (c: ReturnType<typeof walk>) =>
-    0.021 + 0.124 * Math.max(0, Math.min(1, c.clear));
-  const cuts = [
-    a.lo,
-    a.hi,
-    -3.15,
-    -2.15,
-    2.15,
-    3.15,
-    ...a.crossings.flatMap((c) => [c.lo - 1, c.lo, c.hi, c.hi + 1]),
-  ];
-  for (let i = Math.ceil(a.lo); i < a.hi; i += 1.25) cuts.push(i);
-  cuts.sort((x, y) => x - y);
+  const cuts = panels.get(a)!;
   for (let j = 1; j < cuts.length; j++) {
     const u = cuts[j - 1],
       v = cuts[j],
@@ -133,138 +130,148 @@ function carriageway(
     const a0 = walk(u),
       a1 = walk(v),
       m = walk(mid);
-    const strip = (
-      q: number,
-      r: number,
-      s: number,
-      t: number,
-      y: number,
-      Y: number,
-      color: number,
-    ) => {
-      b.quad(f(u, q, y), f(v, s, Y), f(v, t, Y), f(u, r, y), color);
-    };
-    // Small transverse panels follow both the MDT and its crossfall.
-    for (let i = 0; i < 6; i++) {
-      const left = a0.left + ((a0.right - a0.left) * i) / 6;
-      const right = a1.left + ((a1.right - a1.left) * i) / 6;
-      strip(
-        left,
-        left + (a0.right - a0.left) / 6,
-        right,
-        right + (a1.right - a1.left) / 6,
-        0,
-        0,
+    // Use the physical lip, tactile strip and ramp profile at both
+    // edges of each panel, even across streamed sector boundaries.
+    for (let i = 0; i < 8; i++) {
+      const left = a0.left + ((a0.right - a0.left) * i) / 8;
+      const right = a1.left + ((a1.right - a1.left) * i) / 8;
+      pavement.quad(
+        f(u, left),
+        f(v, right),
+        f(v, right + (a1.right - a1.left) / 8),
+        f(u, left + (a0.right - a0.left) / 8),
         road,
       );
     }
-    const h = height(a0),
-      H = height(a1);
+    const h = avenueLip(a, u),
+      H = avenueLip(a, v);
     for (const side of [-1, 1]) {
       const l = side > 0 ? a0.right : a0.left,
         r = side > 0 ? a1.right : a1.left;
-      strip(l - side * 0.211, l, r - side * 0.211, r, 0.012, 0.012, 0x666666);
-      b.quad(f(u, l, -0.06), f(v, r, -0.06), f(v, r, H), f(u, l, h), 0xaba9a4);
-      strip(
-        l,
-        l + 0.206 * side,
-        r,
-        r + 0.206 * side,
-        h,
-        H,
-        j % 5 === 0 ? 0xc2bcb1 : 0xd0cbbf,
+      const start = (d: number, y: number) => f(u, l + side * d, y);
+      const end = (d: number, y: number) => f(v, r + side * d, y);
+      const strip = (
+        x: number,
+        y: number,
+        color: number,
+        h0 = h,
+        H0 = H,
+        h1 = h0,
+        H1 = H0,
+      ) => {
+        b.quad(start(x, h0), end(x, H0), end(y, H1), start(y, h1), color);
+      };
+      strip(0, 0, 0x948f88, -0.28, -0.28, h - 0.016, H - 0.016);
+      strip(0, 0.026, 0xd3cabe, h - 0.016, H - 0.016, h, H);
+      strip(0.026, 0.18, j % 5 === 0 ? 0xc2bcb1 : 0xd0cbbf);
+      strip(0.18, 0.24, 0x8c8278, h, H, h - 0.009, H - 0.009);
+      const crossing = m.clear <= 0;
+      strip(0.24, 0.84, crossing ? 0xb85c41 : stone, h - 0.009, H - 0.009);
+      b.pavement.panel(
+        b.xyz.length,
+        crossing ? -3 : -2,
+        u,
+        v,
+        0.24,
+        0.24,
+        0.84,
+        0.84,
       );
-      const q =
+      const width = (c: typeof a0, x: number) =>
         side > 0
-          ? Math.max(l + 1.84, a0.line + a.front + 0.58)
-          : a0.median + 1.62;
-      const k =
-        side > 0
-          ? Math.max(r + 1.84, a1.line + a.front + 0.58)
-          : a1.median + 1.62;
-      const garden = side < 0 && m.clear > 0;
-      strip(
-        l + 0.206 * side,
-        q,
-        r + 0.206 * side,
-        k,
-        h - 0.009,
-        H - 0.009,
-        garden ? 0x688446 : stone,
+          ? Math.max(3.35, c.line + a.front + 1.79 - x)
+          : x - c.median - 1.62;
+      const w = width(a0, l),
+        W = width(a1, r);
+      const guide =
+        crossing &&
+        a.rows.some((c) => Math.abs(mid - (c.lo + c.hi) * 0.5) < 0.225);
+      const garden = side < 0 && m.clear > 1;
+      const ramp = (
+        x: number,
+        X: number,
+        y: number,
+        Y: number,
+        color: number,
+        code: -2 | -8 = -2,
+      ) => {
+        b.quad(
+          start(x, avenueSlab(a, u, x)),
+          end(X, avenueSlab(a, v, X)),
+          end(Y, avenueSlab(a, v, Y)),
+          start(y, avenueSlab(a, u, y)),
+          color,
+        );
+        if (!garden) b.pavement.panel(b.xyz.length, code, u, v, x, X, y, Y);
+      };
+      for (let d = 0; d < 2; d++) {
+        const s = 0.84 + 0.91 * d;
+        ramp(
+          s,
+          s,
+          s + 0.91,
+          s + 0.91,
+          garden ? 0x688446 : guide ? 0xc27c5b : stone,
+          guide ? -8 : -2,
+        );
+      }
+      ramp(
+        2.66,
+        2.66,
+        w,
+        W,
+        garden ? 0x688446 : guide ? 0xc27c5b : stone,
+        guide ? -8 : -2,
       );
       if (side < 0) {
-        strip(q, q - 0.16, k, k - 0.16, 0.141, 0.141, 0x967964);
-        strip(
-          q - 0.16,
-          a0.median - 0.009,
-          k - 0.16,
-          a1.median - 0.009,
-          0.128,
-          0.128,
+        b.quad(
+          start(w, 0.145),
+          end(W, 0.145),
+          end(W + 0.16, 0.145),
+          start(w + 0.16, 0.145),
+          0x967964,
+        );
+        b.quad(
+          start(w + 0.16, 0.145),
+          end(W + 0.16, 0.145),
+          end(W + 1.629, 0.145),
+          start(w + 1.629, 0.145),
           0xc3a482,
         );
       } else {
-        strip(q, q + 0.156, k, k + 0.156, h, H, 0x92755f);
-        strip(
-          q + 0.156,
-          q + 1.21,
-          k + 0.156,
-          k + 1.21,
-          h - 0.013,
-          H - 0.013,
-          stone,
+        b.quad(
+          start(w, 0.145),
+          end(W, 0.145),
+          end(W + 0.156, 0.145),
+          start(w + 0.156, 0.145),
+          0x92755f,
+        );
+        b.quad(
+          start(w + 0.156, 0.145),
+          end(W + 0.156, 0.145),
+          end(W + 0.156, -0.32),
+          start(w + 0.156, -0.32),
+          0x887563,
         );
       }
     }
   }
-  for (const m of paint.get(a)!) {
-    if (!owner((m.lo + m.hi) / 2, m.q)) continue;
-    for (let u = m.lo; u < m.hi - 0.0001; u += 1.25) {
-      const v = Math.min(m.hi, u + 1.25);
-      const q = m.q + (u - m.lo) * m.slope,
-        r = m.q + (v - m.lo) * m.slope;
-      b.quad(
-        f(u, q - m.half, 0.027),
-        f(v, r - m.half, 0.027),
-        f(v, r + m.half, 0.027),
-        f(u, q + m.half, 0.027),
-        white,
-      );
+  for (const c of a.rows) {
+    for (const u of [c.lo - 0.69, c.hi + 0.69]) {
+      const q = walk(u).left - 0.47;
+      if (!owner(u, q)) continue;
+      const p = at(u, q, a.site);
+      posts.push({ x: p.x, z: p.z, radius: 0.058, fixture: "bollard" });
+      member(b, f(u, q, 0.06), f(u, q, 0.98), 0.116, 0.116, 0x343e41);
+      member(b, f(u, q, 0.83), f(u, q, 0.93), 0.123, 0.123, 0xe3e4cf);
     }
   }
-  for (const [u, q, v, r, width] of symbols.get(a)!) {
+  for (const u of avenueLamps.get(a)!) {
+    const q = walk(u).right + 1.24;
     if (!owner(u, q)) continue;
-    member(b, f(u, q, 0.032), f(v, r, 0.032), width, 0.004, white);
-  }
-  for (const c of [{ lo: -2.15, hi: 2.15 }, ...a.crossings]) {
-    const mid = (c.lo + c.hi) / 2;
-    if (owner(mid)) crossing(b, f, a, mid, (c.hi - c.lo) / 2 - 0.09);
-  }
-  for (let u = -194; u < 212; u += 26) {
-    const l = walk(u);
-    if (l.reach < 31 || !owner(u)) continue;
-    lamp(props, f, u, l.right + 1.24);
-    if (l.clear < 1) continue;
-    const q = l.right - 0.206;
-    member(
-      b,
-      f(u - 0.382, q, 0.021),
-      f(u + 0.382, q, 0.021),
-      0.34,
-      0.011,
-      0x292d2f,
-    );
-    for (let j = 0; j < 12; j++) {
-      const d = u - 0.328 + j * 0.06;
-      member(
-        b,
-        f(d, q - 0.155, 0.033),
-        f(d, q + 0.155, 0.033),
-        0.031,
-        0.014,
-        steel,
-      );
-    }
+    const p = at(u, q, a.site);
+    posts.push({ x: p.x, z: p.z, radius: 0.11, fixture: "lamp" });
+    lamp(props, f, u, q);
   }
   for (let u = -115; u < 126; u += 39) {
     const l = walk(u);
@@ -296,17 +303,6 @@ function carriageway(
         0.097,
         steel,
       );
-    }
-  }
-  // Estimate the platform paint without placing a bus-bay recess.
-  if (owner(a.stop)) {
-    for (let i = 0; i < 9; i++) {
-      const u = a.stop - 11 + i * 1.74,
-        v = u + 0.87;
-      const q = walk(u).line + 0.35,
-        r = walk(v).right - 0.14;
-      member(b, f(u, q, 0.034), f(v, r, 0.034), 0.115, 0.007, 0xf5c54c);
-      member(b, f(v, r, 0.034), f(v + 0.87, q, 0.034), 0.115, 0.007, 0xf5c54c);
     }
   }
 }
@@ -407,10 +403,15 @@ export function avenuesScene(
   x: number,
   z: number,
   road: number,
+  pavement: Batch | undefined,
+  posts: Trunk[],
 ) {
-  for (const a of avenues) {
-    if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 334)
-      carriageway(b, props, net, group, inside, a, road);
+  if (pavement) {
+    for (const a of avenues) {
+      if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 334)
+        carriageway(b, props, net, group, inside, a, road, pavement, posts);
+    }
+    bindAvenue(pavement);
   }
   if (inside(escaleritasEast.x, escaleritasEast.z)) divergence(b, net, road);
 }

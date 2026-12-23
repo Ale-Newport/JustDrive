@@ -16,13 +16,16 @@ import { station, changeSite, frame } from "../core/fondos.ts";
 import { offset } from "../core/parking.ts";
 import { vehicle, cars, advance, step } from "../core/vehicle.ts";
 import survey from "../core/hoya-axis.json";
+import treeData from "../core/canopy.json";
 import { crownEdge, crownShape } from "../apps/web/streets.ts";
 
 function close(a: number, b: number, tol = 1e-7) {
   assert.ok(Math.abs(a - b) < tol, a + " / " + b);
 }
 test("Hoya y Siete Palmas · el arbolado comparte las medidas de las copas con la sombra ambiental", () => {
-  assert.equal(crownEdge.size, 127);
+  assert.equal(treeData.hoya.length + treeData.segura.length, 127);
+  assert.equal(treeData.avenida.length, 112);
+  assert.equal(crownEdge.size, 239);
   const mapped = new Set(
     Object.values(net.palmas!.layers)
       .flat()
@@ -31,7 +34,10 @@ test("Hoya y Siete Palmas · el arbolado comparte las medidas de las copas con l
   );
   for (const [id, edge] of crownEdge) {
     assert.ok(mapped.has(id));
-    assert.ok(edge >= 1 && edge <= 7.8);
+    assert.ok(
+      edge >= (treeData.avenida.some(([key]) => key === id) ? 0.9 : 1) &&
+        edge <= 7.8,
+    );
     const a = crownShape(edge);
     assert.ok(
       a.reach <= 12 && a.radius < a.reach && a.shade > 0 && a.shade <= 0.42,

@@ -73,7 +73,14 @@ import {
   mallArea,
   mallContact,
 } from "./mall.ts";
-import { avenue, avenueEdge, avenueMark, avenuePose } from "./avenue.ts";
+import {
+  avenue,
+  avenueEdge,
+  avenueMark,
+  avenuePose,
+  avenueArea,
+  avenueContact,
+} from "./avenue.ts";
 import { frame as lightFrame } from "./light-frame.ts";
 import { footprintScale } from "./paint-area.ts";
 import { nearbySignal, signalArea, marked as signalPaint } from "./lights.ts";
@@ -519,6 +526,7 @@ export class Network {
             hoya ||
             park ||
             shopping ||
+            felo ||
             rotunda ||
             ramp ||
             bends ||
@@ -533,8 +541,9 @@ export class Network {
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share =
-            rotunda && (!shopping || !boulevard(shopping.way, point, -5.7))
+          const share = felo
+            ? avenueArea(felo, point, yaw, s.tread, scale)
+            : rotunda && (!shopping || !boulevard(shopping.way, point, -5.7))
               ? farinosArea(point, yaw, s.tread, scale)
               : circle || junction
                 ? Math.min(
@@ -590,6 +599,8 @@ export class Network {
         if (circle) feriaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (junction)
           alferezContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (felo)
+          avenueContact(felo, point, p.yaw, patch, s.tread, steer, scale);
         if (shopping)
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);

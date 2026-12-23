@@ -1,3 +1,7 @@
+import walks from "./avenue-walk.json";
+import { indexPaint, type Mark } from "./markings.ts";
+import { coverage } from "./paint-area.ts";
+import { grateContact, support, type Patch } from "./surface.ts";
 import plan from "./avenue.json";
 import {
   at,
@@ -21,17 +25,12 @@ export function interpolate(line: number[][], u: number) {
 export const avenues = plan.tracks.map((axis, i) => {
   const site = i ? feloEast : feloWest;
   const route = plan.routes[i];
-  const spans = i
-    ? [
-        [-82.3, -75.8],
-        [77.5, 83.9],
-        [143, 147],
-      ]
-    : [
-        [-146.6, -142.5],
-        [-83.7, -77.1],
-        [76.4, 82.9],
-      ];
+  const survey = walks[i];
+  const rows = survey.walks.map(({ node, stripes }) => {
+    const lo = Math.min(...stripes.map((p) => p.lo));
+    const hi = Math.max(...stripes.map((p) => p.hi));
+    return { lo, hi, node, stripes, peaks: stripes.map((p) => p.q) };
+  });
   return {
     ...axis,
     site,
@@ -39,12 +38,10 @@ export const avenues = plan.tracks.map((axis, i) => {
     lo: axis.axis[0][0],
     hi: axis.axis.at(-1)![0],
     stop: frame(route.stops[0], site).u,
-    crossings: spans.map(([lo, hi], k) => ({
-      lo,
-      hi,
-      node: axis.zebras[k],
-      peaks: axis.peaks[k],
-    })),
+    survey,
+    rows,
+    crossings: rows.filter((c) => c.node !== site.node),
+    signal: rows.find((c) => c.node === site.node)!,
     openings: i
       ? [
           [-118.9, -109.7],
@@ -55,7 +52,6 @@ export const avenues = plan.tracks.map((axis, i) => {
           [-63.8, -54.4],
           [98.6, 105.6],
         ],
-    speeds: i ? [-97.9, -26] : [-52.4, -25.2],
     front: i ? 5.1 : 6.04,
   };
 });
@@ -91,10 +87,7 @@ export function crossSection(a: Avenue, u: number) {
   const left = (1 - k) * (axis - 3.12) + k * (line - 2 * a.gap - 2.04);
   const main = (1 - k) * (axis + 1.56) + k * (line - a.gap * 0.5);
   const median = interpolate(a.median, u);
-  const clear = Math.min(
-    Math.abs(u) - 2.15,
-    ...a.crossings.map((c) => Math.max(c.lo - u, u - c.hi)),
-  );
+  const clear = Math.min(...a.rows.map((c) => Math.max(c.lo - u, u - c.hi)));
   return { axis, k, line, bus, right, left, main, median, clear, reach };
 }
 export function avenuePose(a: Avenue, u: number, bus = false) {
@@ -110,20 +103,21 @@ export function avenuePose(a: Avenue, u: number, bus = false) {
   };
 }
 
-// Paint both longitudinal edges with the same slope as the measured
-// separator. Bucket the rectangles for four independent contact points.
-export type Strip = {
-  lo: number;
-  hi: number;
-  q: number;
-  half: number;
-  slope: number;
-};
-const buckets = new Map<Avenue, Map<number, Strip[]>>();
-export const paint = new Map<Avenue, Strip[]>();
+// Local coordinates are always station first, signed cross-track distance
+// second. Keep signal paint and the remaining strokes in the same index.
+export const paint = new Map<Avenue, Mark[]>();
+export const avenueGrates = new Map<Avenue, Mark[]>();
+export const avenueLamps = new Map<Avenue, number[]>();
+export const avenueOrigin = { x: 45512, z: 11254 };
+export function avenueLocal(a: Avenue, m: Mark): Mark {
+  const point = ([u, q]: number[]): [number, number] => {
+    const { x, z } = at(u, q, a.site);
+    return [x - avenueOrigin.x, z - avenueOrigin.z];
+  };
+  return { a: point(m.a), b: point(m.b), width: m.width };
+}
 for (const a of avenues) {
-  const marks: Strip[] = [];
-  const byMetre = new Map<number, Strip[]>();
+  const marks: Mark[] = [];
   function line(
     lo: number,
     hi: number,
@@ -131,21 +125,20 @@ for (const a of avenues) {
     width: number,
     slope = a.slope,
   ) {
-    const m = { lo, hi, q, half: width * 0.5, slope };
-    marks.push(m);
-    for (let i = Math.floor(lo); i <= hi; i++) {
-      if (!byMetre.has(i)) byMetre.set(i, []);
-      byMetre.get(i)!.push(m);
-    }
+    marks.push({ a: [lo, q], b: [hi, q + slope * (hi - lo)], width });
   }
-  for (const c of a.crossings)
-    for (const q of c.peaks) line(c.lo, c.hi, q, 0.49, 0);
+  for (const c of a.rows)
+    for (const s of c.stripes) line(s.lo, s.hi, s.q, s.width, 0);
+  for (const { u, start, end, width } of a.survey.bars)
+    marks.push({ a: [u, start], b: [u, end], width });
   const start = Math.ceil(a.lo + 35),
     end = Math.floor(a.hi - 35);
-  const blocked = [
-    ...a.crossings.map((c) => [c.lo - 0.9, c.hi + 0.35]),
-    [a.site.stop - 0.3, 2.4],
-  ];
+  const blocked = a.rows.map((c) => {
+    // End the separator before the nearest transverse stripe, keeping
+    // the other upstream bands continuous across all three lanes.
+    const bar = a.survey.bars.find((b) => b.u < c.lo && b.u > c.lo - 3)!;
+    return [bar.u - bar.width * 0.5 - 0.16, c.hi + 0.35];
+  });
   function segment(lo: number, hi: number, offset: number, width: number) {
     for (let x = Math.max(start, lo); x < Math.min(end, hi) - 0.001;) {
       const stop = blocked.find(([a, b]) => x >= a && x < b);
@@ -178,23 +171,24 @@ for (const a of avenues) {
     segment(u, u + 1.93, -a.gap, 0.139);
     segment(u, u + 1.16, -2 * a.gap, 0.113);
   }
-  buckets.set(a, byMetre);
   paint.set(a, marks);
-}
-export function avenueMark(a: Avenue, p: Point) {
-  const { u, q } = frame(p, a.site);
-  return (
-    symbolMark(a, u, q) ||
-    !!buckets
-      .get(a)
-      ?.get(Math.floor(u))
-      ?.some(
-        (m) =>
-          u >= m.lo &&
-          u <= m.hi &&
-          Math.abs(q - m.q - (u - m.lo) * m.slope) < m.half,
-      )
-  );
+  const lamps: number[] = [],
+    grates: Mark[] = [];
+  for (let u = -194; u < 212; u += 26) {
+    const l = crossSection(a, u);
+    if (l.reach < 31 || l.clear < 1) continue;
+    // Avoid placing synthetic shafts against the trunks of
+    // OSM 11076005152 and 11076005157. Keep the inlet in the gutter.
+    const tree = a === avenues[0] ? -116 : 118;
+    lamps.push(u === tree ? u + 1.35 : u);
+    const edge = (x: number): [number, number] => [
+      x,
+      crossSection(a, x).right - 0.206,
+    ];
+    grates.push({ a: edge(u - 0.382), b: edge(u + 0.382), width: 0.34 });
+  }
+  avenueLamps.set(a, lamps);
+  avenueGrates.set(a, grates);
 }
 
 export const splitEdge = [
@@ -222,6 +216,20 @@ export function splitInfill(id: number, p: Point, side: number) {
   if (id === 32004980) return true;
   return side > 0 && u >= -69 && u < 7;
 }
+// The painted crossing is wider than its walking axis. Clear the
+// waiting area on the pavement and the whole path through the median.
+export function avenueAccess(p: Point) {
+  if (
+    Math.abs(p.x - avenueOrigin.x) > 102 ||
+    Math.abs(p.z - avenueOrigin.z) > 186
+  )
+    return false;
+  return avenues.some((a) => {
+    const { u, q } = frame(p, a.site);
+    const c = crossSection(a, u);
+    return c.clear < 0.32 && q > c.median - 0.3 && q < c.right + 2.9;
+  });
+}
 export function avenuePavement(id: number, p: Point) {
   const a = avenue(id);
   if (a) {
@@ -248,47 +256,128 @@ export type Stroke = [number, number, number, number, number];
 export const symbols = new Map<Avenue, Stroke[]>();
 for (const a of avenues) {
   const strokes: Stroke[] = [];
-  for (const u of a.speeds) {
-    const c = crossSection(a, u);
-    for (const q of [c.line - a.gap * 1.5, c.main, c.bus]) {
-      const oval = (
-        centre: number,
-        w: number,
-        h: number,
-        thickness: number,
-      ) => {
-        for (let i = 0; i < 32; i++) {
-          const x = (Math.PI * i) / 16,
-            y = x + Math.PI / 16;
-          strokes.push([
-            u + Math.cos(x) * h,
-            q + centre + Math.sin(x) * w,
-            u + Math.cos(y) * h,
-            q + centre + Math.sin(y) * w,
-            thickness,
-          ]);
-        }
-      };
-      oval(0, 0.914, 1.6, 0.139);
-      oval(0.311, 0.191, 0.69, 0.113);
-      strokes.push(
-        [u - 0.73, q - 0.213, u + 0.73, q - 0.213, 0.116],
-        [u + 0.71, q - 0.22, u - 0.23, q - 0.54, 0.108],
-        [u - 0.213, q - 0.59, u - 0.213, q - 0.052, 0.116],
-      );
-    }
+  for (const { u, q } of a.survey.ovals) {
+    const oval = (centre: number, w: number, h: number, thickness: number) => {
+      for (let i = 0; i < 32; i++) {
+        const x = (Math.PI * i) / 16,
+          y = x + Math.PI / 16;
+        strokes.push([
+          u + Math.cos(x) * h,
+          q + centre + Math.sin(x) * w,
+          u + Math.cos(y) * h,
+          q + centre + Math.sin(y) * w,
+          thickness,
+        ]);
+      }
+    };
+    oval(0, 0.889, 1.13, 0.139);
+    oval(0.311, 0.191, 0.69, 0.113);
+    strokes.push(
+      [u - 0.73, q - 0.213, u + 0.73, q - 0.213, 0.116],
+      [u + 0.71, q - 0.22, u - 0.23, q - 0.54, 0.108],
+      [u - 0.213, q - 0.59, u - 0.213, q - 0.052, 0.116],
+    );
   }
   symbols.set(a, strokes);
+  for (const [u, q, v, r, width] of strokes)
+    paint.get(a)!.push({ a: [u, q], b: [v, r], width });
 }
-function symbolMark(a: Avenue, u: number, q: number) {
-  if (!a.speeds.some((x) => Math.abs(u - x) < 1.7)) return false;
-  return symbols.get(a)!.some(([x, z, y, w, r]) => {
-    const dx = y - x,
-      dz = w - z;
-    const t = Math.max(
-      0,
-      Math.min(1, ((u - x) * dx + (q - z) * dz) / (dx * dx + dz * dz)),
+
+export const avenueStrokes = avenues.flatMap((a) =>
+  paint.get(a)!.map((m) => avenueLocal(a, m)),
+);
+export const avenueDrains = avenues.flatMap((a) =>
+  avenueGrates.get(a)!.map((m) => avenueLocal(a, m)),
+);
+const contact = new Map(
+  avenues.map((a) => {
+    const marks = paint.get(a)!;
+    return [
+      a,
+      {
+        point: indexPaint(marks),
+        paint: coverage(marks),
+        metal: coverage(avenueGrates.get(a)!),
+      },
+    ] as const;
+  }),
+);
+export function avenueMark(a: Avenue, p: Point) {
+  const { u, q } = frame(p, a.site);
+  return contact.get(a)!.point(u, q);
+}
+export function avenueArea(
+  a: Avenue,
+  p: Point,
+  yaw: number,
+  tread: number,
+  scale = 1,
+) {
+  const { u, q } = frame(p, a.site);
+  return contact.get(a)!.paint(u, q, yaw - a.site.yaw, tread, 0, scale);
+}
+
+export const avenueLip = (a: Avenue, u: number) =>
+  0.021 + 0.124 * Math.max(0, Math.min(1, crossSection(a, u).clear));
+export function avenueSlab(a: Avenue, u: number, d: number) {
+  const h = avenueLip(a, u);
+  const tile = h - 0.009 * smooth((d - 0.18) / 0.12);
+  return tile + (0.145 - tile) * Math.max(0, Math.min(1, (d - 0.84) / 1.82));
+}
+export function avenueContact(
+  a: Avenue,
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+  scale = 1,
+) {
+  const { u, q } = frame(p, a.site);
+  if (u < a.lo || u > a.hi) return;
+  const lane = crossSection(a, u);
+  const heading = yaw - a.site.yaw;
+  if (Math.abs(lane.right - q) < 0.62)
+    grateContact(
+      contact.get(a)!.metal,
+      u,
+      q,
+      heading,
+      patch,
+      tread,
+      steer,
+      scale,
     );
-    return (u - x - dx * t) ** 2 + (q - z - dz * t) ** 2 < r * r * 0.25;
-  });
+  if (lane.clear > 2.9) return;
+  // The projected axis can be off centre by several metres.
+  const side = q > (lane.left + lane.right) * 0.5 ? 1 : -1;
+  const lip = (x: number) => {
+    const l = crossSection(a, x);
+    return side === 1 ? l.right : -l.left;
+  };
+  const d = q * side - lip(u);
+  if (d < -0.24 || d > 5) return;
+  const fade = (x: number) => smooth((2.9 - crossSection(a, x).clear) / 1.9);
+  const rise = (x: number, y: number) => {
+    const depth = y * side - lip(x);
+    return (
+      avenueSlab(a, x, depth) *
+      smooth((depth + 0.2) / 0.4) *
+      fade(x) *
+      smooth((5 - depth) / 2)
+    );
+  };
+  support(
+    u,
+    q,
+    heading,
+    patch,
+    tread,
+    steer,
+    scale,
+    lip,
+    rise,
+    fade(u) * smooth((5 - d) / 2),
+    side,
+  );
 }

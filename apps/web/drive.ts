@@ -1643,7 +1643,16 @@ export async function drive(
           contact = true;
           const speed = resolveContact(c, hit, c);
           if (!colliding && speed > 0.15)
-            log("off", "Contacto con árbol simulado");
+            log(
+              "off",
+              tree.fixture === "lamp"
+                ? "Contacto con farola simulada"
+                : tree.fixture === "bollard"
+                  ? "Contacto con bolardo simulado"
+                  : tree.fixture === "stop"
+                    ? "Contacto con poste de parada simulado"
+                    : "Contacto con árbol simulado",
+            );
         }
     if (
       net.ramp.byEdge.size &&

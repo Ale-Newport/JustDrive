@@ -8,6 +8,7 @@ import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
 import { feria, kerbSegments } from "./feria.ts";
 import {
   avenue,
+  avenueLip,
   crossSection,
   avenues,
   avenuePlan,
@@ -653,11 +654,17 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
       a.site,
       (u, side) => {
         const lane = crossSection(a, u);
-        return lane.clear < 0.1 ? Infinity : side > 0 ? lane.right : -lane.left;
+        return side > 0 ? lane.right : -lane.left;
       },
       a.lo,
       a.hi,
-      Math.atan(a.slope),
+      "profile",
+      0.34,
+      (u) => avenueLip(a, u),
+      (u) => {
+        const lane = crossSection(a, u);
+        return (lane.left + lane.right) * 0.5;
+      },
     );
   if (!splitWay(way)) return;
   const s = escaleritasEast,

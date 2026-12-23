@@ -16,10 +16,11 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
+const avenue = process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
-const short = oval || feria || mall || junction;
+const short = oval || feria || avenue || mall || junction;
 const moving = arena || short || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
@@ -59,17 +60,19 @@ for (const launch of ["new", "reuse"]) {
       await page
         .locator('[data-go^="venue:"]')
         .filter({
-          hasText: mall
-            ? "Centro Comercial Siete Palmas"
-            : junction
-              ? "Alférez Provisional · Avenida de La Feria"
-              : feria
-                ? "Glorieta de Hoya del Enamorado y La Feria"
-                : arena
-                  ? "Carril bici · Gran Canaria Arena"
-                  : oval
-                    ? "Rotonda Doctor Juan"
-                    : "Ladera de Los Tarahales",
+          hasText: avenue
+            ? "Semáforo · Avenida Pintor Felo Monzón"
+            : mall
+              ? "Centro Comercial Siete Palmas"
+              : junction
+                ? "Alférez Provisional · Avenida de La Feria"
+                : feria
+                  ? "Glorieta de Hoya del Enamorado y La Feria"
+                  : arena
+                    ? "Carril bici · Gran Canaria Arena"
+                    : oval
+                      ? "Rotonda Doctor Juan"
+                      : "Ladera de Los Tarahales",
         })
         .click();
     }
@@ -145,7 +148,7 @@ for (const launch of ["new", "reuse"]) {
         ? /Matías Vega Guerra/
         : oval
           ? /Carretera del Norte/
-          : mall
+          : avenue || mall
             ? /Pintor Felo Monzón/
             : slope || junction
               ? /Alférez Provisional/
@@ -280,19 +283,21 @@ for (const launch of ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (mall
-            ? ".cache/benchmark-mall-"
-            : junction
-              ? ".cache/benchmark-alferez-"
-              : feria
-                ? ".cache/benchmark-feria-"
-                : arena
-                  ? ".cache/benchmark-arena-"
-                  : oval
-                    ? ".cache/benchmark-diaz-"
-                    : slope
-                      ? ".cache/benchmark-slope-"
-                      : ".cache/benchmark-moving-") +
+          (avenue
+            ? ".cache/benchmark-avenue-"
+            : mall
+              ? ".cache/benchmark-mall-"
+              : junction
+                ? ".cache/benchmark-alferez-"
+                : feria
+                  ? ".cache/benchmark-feria-"
+                  : arena
+                    ? ".cache/benchmark-arena-"
+                    : oval
+                      ? ".cache/benchmark-diaz-"
+                      : slope
+                        ? ".cache/benchmark-slope-"
+                        : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,

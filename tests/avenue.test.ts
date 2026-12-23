@@ -88,7 +88,7 @@ test("Pintor Felo Monzón mantiene diez segmentos conectados con dos carriles ge
     for (const [u, q, v, r] of symbols.get(a)!)
       assert.ok(avenueMark(a, at((u + v) / 2, (q + r) / 2, a.site)));
   }
-  assert.equal(stripes, 58);
+  assert.equal(stripes, 60);
 });
 test("Las ruedas alcanzan los bordillos y dejan libres las entradas de seis pasos de cebra", () => {
   const parked = avenueParking(net);

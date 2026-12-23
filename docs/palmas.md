@@ -447,7 +447,7 @@ En cada caso se proyecta la ortofoto en EPSG 4083 a 0,20 m por píxel. Se interp
 | [Escaleritas](https://www.openstreetmap.org/node/1868115745) | Sur | 3,2 m | 2021 |
 | [Escaleritas](https://www.openstreetmap.org/node/1868115706) | Norte | 3,2 m | 2021 |
 
-En las dos avenidas se eligió el par histórico por las sombras. Allí las posiciones de las filas, su separación y los anchos son aproximados. Las dimensiones de los rebajes son estimaciones en todas las calles.
+La tabla conserva las lecturas iniciales. En Escaleritas las posiciones de las filas, su separación y los anchos son aproximados. La [segunda medición en Pintor Felo Monzón](#las-paradas-637-y-700) ajustó la distancia de los dos semáforos a 3,95 y 4,13 m desde sus nodos y sustituyó los puntos de pintura por franjas continuas. Las dimensiones de los rebajes son estimaciones en todas las calles.
 
 ### Plaza y semáforo de Hoya del Enamorado
 
@@ -490,13 +490,30 @@ El [extractor de la avenida](../geo/avenue.py) proyecta la [ortofoto PNOA de 202
 | Longitud longitudinal del modelo, incluidas las transiciones | 414,35 m | 414,72 m |
 | Perfiles de 10 m retenidos tras excluir pasos y sombras | 20 | 20 |
 | Distancia ajustada entre el separador continuo y la línea discontinua | 2,78 m | 2,66 m |
-| Centros de franjas recuperados | 28 | 30 |
+| Centros en los seis pasos sin semáforo, primera lectura | 28 | 30 |
+| Centros en los ocho pasos, segunda lectura | 40 | 40 |
 | Ancho exterior supuesto desde el separador | 3,44 m | 3,44 m |
 | Ancho supuesto de la banda de estacionamiento | 2,04 m | 2,04 m |
 
-Los ejes de las vías [31545156](https://www.openstreetmap.org/way/31545156), [820950676](https://www.openstreetmap.org/way/820950676) y [158857616](https://www.openstreetmap.org/way/158857616) siguen en el grafo. En el tramo central, la línea continua se ajusta mediante regresión. Las posiciones de los dos carriles generales, la vía lateral y el estacionamiento se derivan de esa línea. El ajuste se prolonga fuera de la franja observada y se enlaza con la geometría genérica en los últimos 35 m de cada extremo. El modelo representa 34 coches estacionados, 17 por lado, con ocupación simulada. Las seis cebras y los distintivos de 40 están en la escena y en el contacto de los neumáticos. Los cortes de las líneas y las dimensiones de los distintivos son aproximaciones visuales.
+Los ejes de las vías [31545156](https://www.openstreetmap.org/way/31545156), [820950676](https://www.openstreetmap.org/way/820950676) y [158857616](https://www.openstreetmap.org/way/158857616) siguen en el grafo. En el tramo central, la línea continua se ajusta mediante regresión. Las posiciones de los dos carriles generales, la vía lateral y el estacionamiento se derivan de esa línea. El ajuste se prolonga fuera de la franja observada y se enlaza con la geometría genérica en los últimos 35 m de cada extremo. El modelo representa 34 coches estacionados, 17 por lado, con ocupación simulada. Los cortes de las líneas longitudinales y el ancho exterior de la calzada son aproximaciones visuales.
 
 La mediana sigue el [paseo 820950665](https://www.openstreetmap.org/way/820950665). Se comprueba que los pasos pertenecen a los caminos transversales. Los peatones se desplazan en dos etapas con espera independiente cuando hay vehículos próximos. En el cruce central se ha ampliado el rojo de los vehículos a 33 s para que la persona pueda recorrer todo el ancho. Las fachadas de siete edificios mantienen los quiebros de sus huellas. Los colores, balcones, entradas, toldos, alcorques y farolas son una interpretación. Las cotas del terreno y los rebajes siguen siendo estimaciones.
+
+### Las paradas 637 y 700
+
+![Pintor Felo Monzón hacia la parada 700 con lluvia](media/avenida-700.jpg)
+
+En esta zona, al norte del tramo comercial, hay cuatro parejas de pasos a lo largo del paseo. El [segundo análisis](../geo/avenue_walk.py) parte de los nodos y de ventanas elegidas sobre las ortofotos del PNOA de 2021 y de máxima actualidad. Usa los dos ejes anteriores y conserva el origen de cada medida en [avenue-walk.json](../core/avenue-walk.json). Se ha corregido de ocho a diez el recuento en el [paso 4278024223](https://www.openstreetmap.org/node/4278024223). A las 60 franjas de los seis pasos sin semáforo se suman 20 en los dos centrales.
+
+* Se busca un máximo claro a menos de 22 cm de cada posición prevista en una serie de diez, separadas alrededor de un metro. Los dos vuelos aportan candidatos para 63 centros. Por contraste se eligen 74 de 2021 y seis de máxima actualidad. En cada extremo se compara el brillo de la franja con el de sus dos huecos. En 22 de 160 extremos se usa la mediana de la fila por falta de contraste o por discrepancia con las demás franjas.
+* En las 17 bandas transversales se compara la posición obtenida por perfiles separados 10 cm en los dos vuelos. La discrepancia máxima entre medianas es de 13,3 cm. Se usa la sección de 2021, completando los extremos ocultos hasta una anchura estimada de circulación. Ocho bandas preceden a los pasos. Las otras nueve se representan como pintura sin asignarles una obligación de detenerse.
+* De seis grupos candidatos de óvalos se conservan cinco. En 2021 se compara el brillo de una elipse con dos anillos de control. Se exige contraste superior a 40 en dos carriles de cada grupo. De los 15 óvalos, 13 cumplen el umbral individual. Los otros dos se infieren de la alineación. Las cifras de 40 son una interpretación gráfica. Se retiraron los zigzags amarillos genéricos que no se distinguían en las paradas. Queda por contrastar la señalización vigente.
+
+![Rebaje junto al paseo con banda táctil y encaminamiento](media/avenida-vado.jpg)
+
+Los 16 rebajes miden 21 mm en el borde y vuelven a 145 mm en la acera. Las alturas, las 25 rejillas y las 25 farolas son estimaciones. Se alejaron dos farolas de los árboles [11076005152](https://www.openstreetmap.org/node/11076005152) y [11076005157](https://www.openstreetmap.org/node/11076005157). Los 40 setos de la mediana siguen 76 segmentos de OpenStreetMap. Ocho posiciones de árboles coinciden con la zona de paso modelada y se omiten de la escena, la colisión y la sombra hasta revisar la posición relativa de troncos y bordillos.
+
+La [medición de copas](../geo/canopy.py) usa también el vuelo de 2018. En los 133 árboles candidatos se evalúan siete perfiles hacia la calzada y se conserva la mediana cuando hay acuerdo entre al menos dos vuelos. Hay 57 resultados en la calzada hacia el sur y 55 hacia el norte. Los [112 alcances](../core/canopy.json) van de 0,9 a 5,5 m. La especie, el diámetro total, la altura y el volumen de las ramas siguen siendo aproximaciones. Las [peticiones de imagen y sus huellas](../geo/north.json) permiten identificar las tres ediciones. Se aplican las [condiciones de los datos de partida](#datos-y-licencias).
 
 ![La línea 26 junto a la parada 700](media/felo.jpg)
 

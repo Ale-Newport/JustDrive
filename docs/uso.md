@@ -294,7 +294,9 @@ Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio
 
 Abre la calle de salida en la web, elige **Semáforo · Avenida Pintor Felo Monzón** y activa tráfico medio o alto. El coche sale en la calzada que mira al norte, en el carril contiguo a la vía de servicio. A la derecha está la parada 700. Al otro lado del paseo central se encuentra la 637. La presencia y posición de la guagua al arrancar dependen del espacio disponible y de la simulación.
 
-![Paso central y retrovisores en Pintor Felo Monzón](media/felo-cabina.jpg)
+![Cabina y retrovisores durante la lluvia en Pintor Felo Monzón](media/avenida-cabina.jpg)
+
+Para comparar el agarre, repite el mismo recorrido con tiempo despejado y después con **Lluvia**. En el simulador, al cruzar el borde de una franja cada neumático reparte su apoyo entre pintura y asfalto. Puedes pasar a la cámara exterior para localizar los rebajes y las rejillas junto a la acera. Los postes de parada, los bolardos y las farolas de este tramo responden al contacto del vehículo.
 
 Mira hacia la izquierda con **1** y hacia la derecha con **3**. En los pasos laterales puedes ver a una persona detenerse en la mediana para comprobar la segunda calzada. En el central se ha programado una fase peatonal común. El reloj, los desplazamientos y el servicio de la línea 26 son simulados. Las condiciones vigentes de acceso a los carriles y los cortes temporales requieren comprobación local.
 

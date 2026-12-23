@@ -3,6 +3,8 @@ import {
   plan,
   central,
   escaleritasEast,
+  feloEast,
+  feloWest,
   escaleritasWest,
   signalMarks,
   type Site,
@@ -29,6 +31,7 @@ export function signalPlaza(b: Batch, props: Batch, net: Network, s: Site) {
       b.quad(f(u, q, h), f(u, r, h), f(v, r, h), f(v, q, h), color);
     }
   }
+  if (s === feloWest || s === feloEast) return; // Baked into the avenue pavement.
   if (s !== central) {
     for (const m of signalMarks(s))
       tile(m.lo, m.hi, m.left, m.right, 0.046, 0xf2f0de);

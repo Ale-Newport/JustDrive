@@ -7,6 +7,7 @@ import { hullContact, trafficModel } from "../core/contact.ts";
 import { local, offset } from "../core/parking.ts";
 import assert from "node:assert/strict";
 import { cars } from "../core/vehicle.ts";
+const rain = process.argv.includes("--rain");
 let results = [],
   stalls = [],
   completed = 0;
@@ -16,7 +17,7 @@ for (const roadSet of [busPaths(net), avenuePaths(net)])
       const road = roadSet[seed % 2],
         s = road.stops[stopIndex];
       const p = offset(road.at(s.station), -17, 12);
-      const traffic = new Traffic(net, (seed % 3) + 1, seed);
+      const traffic = new Traffic(net, (seed % 3) + 1, seed, rain);
       let hit = false,
         arr = new Set();
       for (let n = 0; n < 30 * 90; n++) {

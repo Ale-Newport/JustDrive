@@ -106,7 +106,7 @@ En **Punto de partida → Glorieta de Hoya del Enamorado y La Feria**, prueba el
 
 ![Glorieta de Hoya del Enamorado y La Feria con el huerto a la izquierda y la guagua 35 al norte](docs/media/feria-norte.jpg)
 
-En **Semáforo · Avenida Pintor Felo Monzón** puedes [conducir junto a la línea 26](docs/uso.md#pintor-felo-monzón). Activa el tráfico para ver las guaguas y a los peatones que esperan en la mediana. Con lluvia se reflejan en la calzada.
+En **Semáforo · Avenida Pintor Felo Monzón** puedes [conducir junto a la línea 26](docs/uso.md#pintor-felo-monzón). Activa el tráfico para ver las guaguas y a los peatones que esperan en la mediana. Con lluvia se reflejan en la calzada. En el [tramo de las paradas 637 y 700](docs/palmas.md#las-paradas-637-y-700) se han ajustado ocho pasos de peatones y las copas de 112 árboles. El agarre de cada rueda cambia según la parte del neumático que pisa la pintura.
 
 ![Guagua de la línea 26 en la avenida Pintor Felo Monzón bajo la lluvia](docs/media/felo.jpg)
 

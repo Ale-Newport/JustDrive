@@ -47,6 +47,8 @@ export function setback(s: Site | undefined, i: number) {
   return s ? (i < 0 && s.opposite ? s.opposite : -s.stop) : 1.96;
 }
 export function barHalf(s: Site, dir: number) {
+  const track = avenues.find((a) => a.site === s);
+  if (track) return track.survey.bars[track.survey.stop].width * 0.5;
   return s === central
     ? walk.bars[dir < 0 ? 1 : 0] / 2
     : s === slipSignal
@@ -83,12 +85,15 @@ for (const s of crossings) {
     continue;
   }
   const track = avenues.find((a) => a.site === s);
-  const section = track && crossSection(track, s.stop);
-  const dots = s.dots.slice();
-  if (track && section) {
-    for (let q = -3.5; q > section.left + 0.28; q--) dots.push(q);
-    for (let q = 3.5; q < section.right - 0.27; q++) dots.push(q);
+  if (track) {
+    for (const { lo, hi, q, width } of track.signal.stripes)
+      rect(lo, hi, q - width / 2, q + width / 2);
+    const { u, width, start, end } = track.survey.bars[track.survey.stop];
+    rect(u - width / 2, u + width / 2, start, end);
+    markings.set(s, lines);
+    continue;
   }
+  const dots = s.dots;
   if (s === central) {
     for (const row of walk.dots)
       for (const { lo, hi, left, right } of row) rect(lo, hi, left, right);
@@ -98,8 +103,8 @@ for (const s of crossings) {
   rect(
     s.stop - barHalf(s, 1),
     s.stop + barHalf(s, 1),
-    s.opposite ? 0 : section && track ? section.line - 2 * track.gap : -3.12,
-    section?.right ?? 3.12,
+    s.opposite ? 0 : -3.12,
+    3.12,
   );
   if (s.opposite) {
     rect(s.opposite - barHalf(s, -1), s.opposite + barHalf(s, -1), -3.12, 0);
@@ -174,7 +179,10 @@ export function lightTime(s: Site, time: number) {
           : ("amber" as const),
   };
 }
-const centre = (s: Site) => (s.rows[0] + s.rows[1]) / 2;
+const centre = (s: Site) => {
+  const row = avenues.find((a) => a.site === s)?.signal;
+  return row ? (row.lo + row.hi) / 2 : (s.rows[0] + s.rows[1]) / 2;
+};
 const paths = new Map<
   Site,
   { a: Point; b: Point; duration: number; owner: boolean }

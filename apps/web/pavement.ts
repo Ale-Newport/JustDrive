@@ -1,3 +1,4 @@
+import { avenueDrains } from "../../core/avenue.ts";
 import { mallGrates, mallLocal } from "../../core/mall.ts";
 import { alferezGrates } from "../../core/alferez.ts";
 import { signalStart } from "../../core/home.ts";
@@ -110,7 +111,11 @@ const shoulder = curve
   })
   .join("");
 // Conventional materials use a constant axis. Curved panels use local UVs.
-const inlets = [...alferezGrates, ...mallGrates.map(mallLocal)].map(
+const inlets = [
+  ...alferezGrates,
+  ...mallGrates.map(mallLocal),
+  ...avenueDrains,
+].map(
   ({ a, b }) => "vec4(" + [...a, ...b].map((n) => n.toFixed(5)).join(",") + ")",
 );
 export const pavementShader = `
@@ -152,7 +157,7 @@ export const pavementShader = `
      dir/=len;
      vec2 rel=local-(ab.xy+ab.zw)*.5;
      vec2 iron=vec2(dot(rel,dir),dot(rel,vec2(-dir.y,dir.x)));
-     vec2 box=abs(iron)-vec2(.5*len,gcPaving.x< -${(10.5 + alferezGrates.length).toFixed(1)} ? .179 : .17);
+     vec2 box=abs(iron)-vec2(.5*len,gcPaving.x< -${(10.5 + alferezGrates.length).toFixed(1)} && gcPaving.x> -${(10.5 + alferezGrates.length + mallGrates.length).toFixed(1)} ? .179 : .17);
      float d=max(box.x,box.y);
      float aa=clamp(.52*length(fwidth(iron)),.001,.062);
      float bars=max(3.,floor((len-.08)/.07+.5));
@@ -325,7 +330,7 @@ export const pavementShader = `
      }else{
        vec2 edging=abs(fract(uv*vec2(.36,.5)+.5)-.5);
        float border=1.-smoothstep(.052,.073+length(fwidth(uv)),min(edging.x,edging.y));
-       if(gcPosition.x>45400. && uv.x>25. && uv.x<147. && uv.y>0.)diffuseColor.rgb*=.82+.57*border;
+       if(gcPosition.x>45700. && uv.x>25. && uv.x<147. && uv.y>0.)diffuseColor.rgb*=.82+.57*border;
        diffuseColor.rgb*=.76+.24*smoothstep(.23,1.3,abs(uv.y));
      }
      #ifdef WET_STREET

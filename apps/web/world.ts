@@ -1654,6 +1654,11 @@ export class World {
         commercial,
         this.wet ? 0x343b40 : asphalt,
       );
+    const promenade =
+      Math.abs(originX + 80 - 45512) < 219 &&
+      Math.abs(originZ + 80 - 11254) < 365
+        ? new Batch(sky)
+        : undefined;
     avenuesScene(
       b,
       props,
@@ -1663,6 +1668,8 @@ export class World {
       originX + 80,
       originZ + 80,
       this.wet ? 0x343b40 : asphalt,
+      promenade,
+      trees,
     );
     if (budget && (await cancelled())) return;
     for (const i of nearby) {
@@ -2393,7 +2400,7 @@ export class World {
       ground.material.addEventListener("dispose", () => shade.map.dispose());
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
-    for (const local of [junction, intersection, commercial]) {
+    for (const local of [junction, intersection, commercial, promenade]) {
       if (!local?.xyz.length) continue;
       const mesh = local.mesh(
         this.ortho,
