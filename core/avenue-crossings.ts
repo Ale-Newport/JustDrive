@@ -178,19 +178,18 @@ export class AvenueCrossings {
       } else trip.depart ??= time;
       const length = Math.hypot(dx, dz),
         yaw = Math.atan2(dz, dx);
-      const motion =
-        mall && crossing
-          ? walkMotion(
-              trip,
-              time,
-              { ...first, yaw },
-              length,
-              speed,
-              player,
-              cars,
-              buses,
-            )
-          : undefined;
+      const motion = mall
+        ? walkMotion(
+            trip,
+            time,
+            { ...first, yaw },
+            length,
+            speed,
+            player,
+            cars,
+            buses,
+          )
+        : undefined;
       const progress =
         trip.depart === undefined
           ? 0
@@ -219,6 +218,8 @@ export class AvenueCrossings {
           turn: Math.atan2(Math.sin(turn), Math.cos(turn)),
           boulevard: 2 * (j % 2),
           pace: motion && motion.velocity / speed,
+          check: motion?.check,
+          stance: motion?.stance,
           gaze: motion?.gaze,
         };
         person.style = 3 + j;

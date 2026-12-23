@@ -31,7 +31,8 @@ export function crossingGround(
       const point = at(forward, lateral, p);
       return height(point.x, point.z) + mallFoot(point, boulevard) - origin;
     };
-  const crossing = pilarWalks.find((w) => w.node === p.crossingNode);
+  const node = p.crossingNode ?? p.leg?.footway;
+  const crossing = pilarWalks.find((w) => w.node === node);
   if (!crossing) return;
   return (forward, lateral) => {
     const point = at(forward, lateral, p);
@@ -71,13 +72,41 @@ export function shoe(
     Math.floor((distance - offset + reach) / period) * period + offset;
   const release = Math.max(0, last + reach);
   const land = Math.min(limit, last + period - reach);
-  const t =
+  let t =
     walking && land > release
       ? unit((distance - release) / (land - release))
       : 0;
+  let from = walking ? Math.max(0, last) : distance;
+  let to = walking ? Math.min(limit, last + period) : distance;
+  // The rear shoe moves in a short arc to the resting position. From
+  // there the same shoe takes the first step, keeping the other fixed.
+  const stance = leg?.stance;
+  if (stance && from < stance.station && stance.station - from <= reach) {
+    const rest = stance.station - 0.034;
+    if (stance.phase < 1) {
+      t = stance.phase;
+      to = rest;
+    } else from = rest;
+  }
+  // When the lane closes again during the first swing, plant the
+  // moving foot beneath the body. Blend from its actual position,
+  // then take a shorter step to the original landing station.
+  const check = leg?.check;
+  let landing = 1;
+  if (check && check.start > release && check.start < land) {
+    if (check.phase < 1) {
+      t = unit((check.start - release) / (land - release));
+      landing = 1 - smooth(check.phase);
+    } else {
+      from = check.end;
+      t = unit((distance - check.end) / (land - check.end));
+    }
+  }
   const ease = smooth(t);
-  const from = walking ? Math.max(0, last) : distance;
-  const to = walking ? Math.min(limit, last + period) : distance;
+  if (landing < 1 && check) {
+    from = check.end + (from - check.end) * landing;
+    to = check.end + (to - check.end) * landing;
+  }
   const travel = from + (to - from) * ease - distance;
   const lateral = side * 0.092 * width;
   const h0 = heading(leg, from),
@@ -90,8 +119,9 @@ export function shoe(
   const forward = travel * Math.cos(body) - lateral * Math.sin(relative);
   const ankleX =
     (-travel * Math.sin(body) + lateral * Math.cos(relative)) / width;
-  const wave = Math.sin(Math.PI * t) ** 2;
-  const pitch = wave * (-0.13 - 0.34 * Math.cos(Math.PI * t));
+  const wave = landing * Math.sin(Math.PI * t) ** 2;
+  const lift = stance && stance.phase < 1 ? 0.56 : 1;
+  const pitch = lift * wave * (-0.13 - 0.34 * Math.cos(Math.PI * t));
   const sin = Math.sin(pitch),
     cos = Math.cos(pitch);
   // Rotate both components of the ankle-to-sole offset about local X.
@@ -111,7 +141,7 @@ export function shoe(
     surface =
       (t === 0 ? start : start + (support(to, h1) - start) * ease) / height;
   }
-  const clearance = wave * (0.069 + 0.026 * Math.cos(Math.PI * t));
+  const clearance = lift * wave * (0.069 + 0.026 * Math.cos(Math.PI * t));
   // Distance from the centre of an inclined ellipsoid to the road.
   const soleY = surface + clearance + Math.hypot(0.023 * cos, 0.15 * sin);
   return {
@@ -147,7 +177,14 @@ export function streetGait(
   const right = shoe(distance, 1, planted, width, height, ground, leg);
   const cycles = distance / (2 * advance(leg));
   const wave = planted ? Math.sin(2 * Math.PI * cycles) : 0;
-  const free = 0.94 + (left.surface + right.surface) / 2 - 0.059 * wave * wave;
+  const settle = leg?.stance
+    ? smooth(leg.stance.phase) *
+      (1 - smooth(unit((distance - leg.stance.station) / (advance(leg) * 0.5))))
+    : 0;
+  const free =
+    0.94 +
+    (left.surface + right.surface) / 2 -
+    (0.059 - 0.032 * settle) * wave * wave;
   // Limit pelvis travel before solving either knee. Leave a small bend
   // with both feet in contact to avoid hyperextension at heel strike.
   const limit = (s: typeof left) =>

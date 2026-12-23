@@ -19,7 +19,10 @@ export type Walker = Pose & {
     distance: number;
     turn: number;
     boulevard?: number;
+    footway?: number;
     pace?: number;
+    check?: import("./walk-motion.ts").CheckStep;
+    stance?: import("./walk-motion.ts").Stance;
     gaze?: number;
   };
   route?: "palmeras" | "paseo" | "alferez";

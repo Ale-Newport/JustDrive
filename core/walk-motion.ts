@@ -16,7 +16,15 @@ type Body = Pose & {
   bus?: number;
   clearingRise?: boolean;
 };
+export type CheckStep = { start: number; end: number; phase: number };
+export type Stance = { station: number; phase: number };
+const acceleration = 1.85;
 type Motion = {
+  rested: number;
+  checked?: number;
+  glance?: number;
+  stance?: Stance;
+  check?: CheckStep;
   time: number;
   distance: number;
   velocity: number;
@@ -91,6 +99,38 @@ function threat(person: Pose, speed: number, remaining: number, p: Body) {
   };
 }
 
+// A yielding coach can hide a second lane. Cast a sight line from
+// the walker to a point 18 m upstream in the adjacent lane. Solve
+// for the station where that ray just clears the front corner.
+// All distances are estimates in the road plane.
+export function coachSight(person: Pose, bus: Body) {
+  if (bus.bus === undefined || Math.abs(bus.v ?? 0) > 0.22) return;
+  const { u, q } = frame(person, bus);
+  const nose = u - busBody.length / 2;
+  const sine = Math.sin(person.yaw - bus.yaw);
+  if (nose < 1 || nose > 6.2 || Math.abs(sine) < 0.92) return;
+  const sign = Math.sign(sine);
+  const edge = busBody.width / 2;
+  const side = q * sign;
+  if (side < -edge - 1 || side > edge) return;
+  // At the bus nose the sight line must be outside its full width.
+  // Account for the change in nose distance on oblique crossings.
+  const along = Math.cos(person.yaw - bus.yaw);
+  const clear = (s: number) => {
+    const t = (nose + s * along) / 18;
+    return (side + s * Math.abs(sine)) * (1 - t) + (edge + 1.63) * t >= edge;
+  };
+  if (clear(0)) return;
+  let lo = 0,
+    hi = 4;
+  for (let i = 0; i < 10; i++) {
+    const mid = (lo + hi) * 0.5;
+    if (clear(mid)) hi = mid;
+    else lo = mid;
+  }
+  return { distance: hi, gaze: sign * -1.05 };
+}
+
 // Reserve the zebra until the walker's actual progress reaches the far
 // pavement. A halt is timed for double support, with both shoes still
 // planted at their own stations. Starting again never rewinds the trip.
@@ -111,6 +151,7 @@ export function walkMotion(
     velocity: speed,
     until: 0,
     decel: 0,
+    rested: 0,
     gaze: 0,
   });
   const dt = Math.max(0, time - m.time);
@@ -126,6 +167,23 @@ export function walkMotion(
     }
   }
   const stride = stepLength(length);
+  if (!risk && m.target === undefined && m.velocity === speed) {
+    for (const bus of buses) {
+      if (bus.bus === m.checked) continue;
+      const sight = coachSight(person, bus);
+      if (!sight || sight.distance > 1.3 || remaining - sight.distance < 2.1)
+        continue;
+      const station = m.distance + sight.distance;
+      const target = (Math.ceil(station / stride - 0.5) + 0.5) * stride;
+      if (target - m.distance > 1.03 || target - m.distance < 0.26) continue;
+      m.checked = bus.bus;
+      m.glance = sight.gaze;
+      m.target = target;
+      m.decel = speed ** 2 / (2 * (target - m.distance));
+      m.until = time + (2 * (target - m.distance)) / speed + 0.68;
+      break;
+    }
+  }
   if (risk && m.target === undefined) {
     const first = (Math.ceil(m.distance / stride - 0.5) + 0.5) * stride;
     const second = first + stride;
@@ -139,26 +197,84 @@ export function walkMotion(
     // Each double support spans ±5% of the step. With little space,
     // use its leading edge or hold the current stance if both feet
     // are still down. Never move a planted foot backwards.
-    const dest =
-      next - m.distance <= risk.limit
-        ? next
-        : first - m.distance > stride * 0.951
-          ? m.distance
-          : Math.max(m.distance, first - stride * 0.049);
+    const planted =
+      first - m.distance > stride * 0.951 ||
+      first - m.distance < stride * 0.049;
+    const shorten =
+      !planted &&
+      m.velocity < speed &&
+      !m.check &&
+      first - m.distance - stride * 0.05 > risk.limit;
+    const dest = shorten
+      ? m.distance +
+        Math.max(0, Math.min(risk.limit, speed * risk.enter, m.velocity * 0.21))
+      : planted && m.velocity < 0.42
+        ? m.distance
+        : next - m.distance <= risk.limit
+          ? next
+          : first - m.distance > stride * 0.951
+            ? m.distance
+            : Math.max(m.distance, first - stride * 0.049);
     if (dest < length && dest - m.distance <= speed * risk.enter + 0.025) {
+      if (shorten) m.check = { start: m.distance, end: dest, phase: 0 };
       m.target = dest;
-      m.decel =
-        (m.velocity * m.velocity) / (2 * Math.max(0.001, dest - m.distance));
+      m.decel = Math.max(
+        1.42,
+        (m.velocity * m.velocity) / (2 * Math.max(0.001, dest - m.distance)),
+      );
     }
   }
   if (m.target !== undefined && risk) m.until = time + 0.36;
-  if (m.target !== undefined && m.velocity === 0 && time >= m.until)
-    m.target = undefined;
-  const gaze = m.target !== undefined && risk ? risk.gaze : 0;
+  if (m.target !== undefined && m.check && m.check.phase < 1)
+    m.check = { ...m.check, phase: Math.min(1, m.check.phase + dt / 0.32) };
+  if (m.target !== undefined && m.velocity === 0) {
+    m.rested += dt;
+    // Finish a step already in the air before leaving again. Only the
+    // rear shoe moves, so the front of the stance never enters the lane.
+    if (m.rested >= 0.66 && time < m.until && !m.stance && !m.check)
+      m.stance = { station: m.distance, phase: 0 };
+    if (m.stance && m.stance.phase < 1)
+      m.stance = {
+        station: m.stance.station,
+        phase: Math.min(1, m.stance.phase + dt / 0.43),
+      };
+    if (
+      time >= m.until &&
+      (!m.stance || m.stance.phase === 1) &&
+      (!m.check || m.check.phase === 1)
+    ) {
+      m.target = undefined;
+      m.glance = undefined;
+      m.rested = 0;
+    }
+  }
+  const gaze = m.target !== undefined && risk ? risk.gaze : (m.glance ?? 0);
   m.gaze += (gaze - m.gaze) * (1 - Math.exp(-dt * 6.2));
   if (m.target !== undefined) {
-    const v = Math.max(0, m.velocity - m.decel * dt);
-    const d = m.distance + (v + m.velocity) * 0.5 * dt;
+    // A second arrival can catch the walker mid-swing just after
+    // restarting. Complete that swing instead of crawling to a stop
+    // for several seconds at a fraction of normal walking speed.
+    const d0 = m.target - m.distance;
+    const peak = Math.min(
+      speed,
+      Math.sqrt(
+        ((2 * d0 * acceleration + m.velocity ** 2) * m.decel) /
+          (acceleration + m.decel),
+      ),
+    );
+    const up = Math.min(dt, Math.max(0, (peak - m.velocity) / acceleration));
+    const top = m.velocity + acceleration * up;
+    const first = ((m.velocity + top) * up) / 2;
+    const coast = Math.min(
+      dt - up,
+      Math.max(
+        0,
+        (d0 - first - top ** 2 / (2 * m.decel)) / Math.max(top, 1e-8),
+      ),
+    );
+    const down = dt - up - coast;
+    const v = Math.max(0, top - m.decel * down);
+    const d = m.distance + first + coast * top + (v + top) * 0.5 * down;
     if (v <= 1e-8 || d >= m.target - 1e-8) {
       m.distance = m.target;
       m.velocity = 0;
@@ -167,11 +283,14 @@ export function walkMotion(
       m.velocity = v;
     }
   } else {
-    const v = Math.min(speed, m.velocity + 1.85 * dt);
+    const v = Math.min(speed, m.velocity + acceleration * dt);
     m.distance +=
-      speed * dt - ((speed - m.velocity) ** 2 - (speed - v) ** 2) / (2 * 1.85);
+      speed * dt -
+      ((speed - m.velocity) ** 2 - (speed - v) ** 2) / (2 * acceleration);
     m.velocity = v;
   }
+  if (m.stance && m.distance > m.stance.station + stride) m.stance = undefined;
+  if (m.check && m.distance > m.check.start + stride) m.check = undefined;
   m.distance = Math.min(length, m.distance);
   return m;
 }

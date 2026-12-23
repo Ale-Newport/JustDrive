@@ -25,6 +25,7 @@ import {
   diegoSlab,
 } from "./diego.ts";
 import { barryWalks } from "./barry.ts";
+import { plazaPaths, plazaApproach } from "./plaza-foot.ts";
 import { plazaWalks } from "./barranco.ts";
 import { rampLevel } from "./pilar.ts";
 import { gardenWalk, reinaWalk } from "./reina.ts";
@@ -55,6 +56,8 @@ type Trip = WalkTrip & {
   direction: number;
   high?: boolean;
   stairs?: number;
+  out?: WalkTrip;
+  back?: WalkTrip;
 };
 // Each frame is shared by the activation radius, yielding tests and
 // walk animation. The linked route switches to the second site at the stair.
@@ -283,6 +286,16 @@ export class SchoolCrossings {
       const row = high ? palmRow : initial;
       const axis = high ? palmAxis : site.axis;
       const span = (high ? palmHalf : site.half) + 0.82;
+      const path = plazaPaths.find((p) => p.node === initial.node);
+      if (path && trip.direction === -1) {
+        const person = plazaApproach(path, trip, time, player, cars, buses);
+        if (person) {
+          this.walkers.push(person);
+          // No reservation on the pavement, including a delayed approach.
+          if (time >= trip.start) trip.start = time;
+          continue;
+        }
+      }
       if (time < trip.start && !linked) continue;
       if (time >= trip.start) this.requested.add(row.node);
       // Both lanes share the same zebra. A bus leaving either platform or a
@@ -369,8 +382,10 @@ export class SchoolCrossings {
         person.leg = {
           length: 2 * span,
           distance: progress * 2 * span,
-          turn: 0,
+          turn: path && trip.direction === 1 ? -path.turn : 0,
           pace: motion && motion.velocity / 1.31,
+          check: motion?.check,
+          stance: motion?.stance,
           gaze: motion?.gaze,
         };
         const height = rampLevel(initial.node, person);
@@ -402,6 +417,7 @@ export class SchoolCrossings {
           this.trips[j] = {
             high,
             start: time + (linked ? 18 : 22 + 6 * j),
+            out: path && trip.direction === 1 ? { depart: time } : undefined,
             direction: -trip.direction,
           };
       }

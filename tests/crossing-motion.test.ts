@@ -15,6 +15,7 @@ test("Hoya y Siete Palmas · espera entre dos apoyos, reserva y reanudación ant
   const footprint = { length: 0.58, width: 0.58 };
   let runs = 0,
     poses = 0,
+    resting = 0,
     minGap = Infinity,
     maxPause = 0,
     immediate = 0;
@@ -129,12 +130,26 @@ test("Hoya y Siete Palmas · espera entre dos apoyos, reserva y reanudación ant
                   person.leg,
                 );
                 assert.equal(pace, 0);
-                assert.ok(
-                  !g.left.pitch &&
-                    !g.right.pitch &&
-                    Math.abs(g.left.soleZ - g.right.soleZ) > 0.53,
-                  label,
-                );
+                const stance = person.leg!.stance;
+                const span = Math.abs(g.left.soleZ - g.right.soleZ);
+                if (!stance) {
+                  assert.ok(
+                    !g.left.pitch && !g.right.pitch && span > 0.53,
+                    label,
+                  );
+                } else if (stance.phase === 1) {
+                  assert.ok(
+                    !g.left.pitch &&
+                      !g.right.pitch &&
+                      span > 0.26 &&
+                      span < 0.49,
+                    label,
+                  );
+                  resting++;
+                } else {
+                  assert.ok(!g.left.pitch || !g.right.pitch, label);
+                  assert.ok(span > 0.26 && span < 0.83, label);
+                }
                 if (paused) assert.equal(person.progress, last);
                 else if (!slowed) {
                   // A narrow island may leave only the current double support.
@@ -183,5 +198,6 @@ test("Hoya y Siete Palmas · espera entre dos apoyos, reserva y reanudación ant
   }
   assert.equal(runs, 180);
   assert.ok(immediate < 12);
-  console.log({ runs, poses, immediate, minGap, maxPause });
+  assert.ok(resting > 0);
+  console.log({ runs, resting, poses, immediate, minGap, maxPause });
 });
