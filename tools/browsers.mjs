@@ -2,7 +2,9 @@ import { chromium, firefox, webkit } from "playwright-core";
 import assert from "node:assert/strict";
 const water = process.argv.includes("--water");
 const reverse = process.argv.includes("--reverse");
-const url = process.argv[2] || "https://ale-newport.github.io/JustDrive/";
+const url =
+  process.argv.slice(2).find((a) => !a.startsWith("--")) ||
+  "https://ale-newport.github.io/JustDrive/";
 for (const [app, type, opts] of [
   ["Edge", chromium, { channel: "msedge" }],
   ["Firefox", firefox, {}],
@@ -63,6 +65,10 @@ for (const [app, type, opts] of [
         await page.locator("#street").innerText(),
         /Alférez Provisional/,
       );
+    } else if (process.argv.includes("--rise")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:35"]').click();
+      assert.match(await page.locator("#street").innerText(), /Germán Pirez/);
     } else if (process.argv.includes("--court")) {
       await page.click("#place");
       await page.locator('[data-go="venue:33"]').click();

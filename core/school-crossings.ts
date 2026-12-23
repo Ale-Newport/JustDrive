@@ -1,3 +1,4 @@
+import { riseRow, riseAxis, halfRise } from "./pirez-rise.ts";
 import { pirez, branchHalf, pirezRow } from "./pirez.ts";
 import type { Walker } from "./crossing.ts";
 import type { Pose } from "./network.ts";
@@ -6,27 +7,30 @@ import { albahaca, curb, laneCentre, schoolRows } from "./saramago.ts";
 
 type Body = Pose & { v?: number; bus?: number };
 type Trip = { start: number; direction: number; depart?: number };
-const rows = [...schoolRows, pirezRow];
+const rows = [...schoolRows, pirezRow, riseRow];
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
+  riseOccupied = false;
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
+    this.riseOccupied = false;
     for (const [j, row] of rows.entries()) {
       const branch = row === pirezRow;
-      const axis = branch ? pirez : albahaca;
-      const span = (branch ? branchHalf : curb) + 0.82,
-        centre = branch ? 0 : laneCentre;
+      const upper = row === riseRow;
+      const axis = upper ? riseAxis : branch ? pirez : albahaca;
+      const span = (upper ? halfRise : branch ? branchHalf : curb) + 0.82,
+        centre = upper || branch ? 0 : laneCentre;
       const here = frame(player, axis);
       if (Math.hypot(here.u - row.u, here.q) > 195) {
         this.trips[j] = undefined;
         continue;
       }
       const trip = (this.trips[j] ??= {
-        start: time + (branch ? 5 : 3 + j * 8),
+        start: time + (upper ? 4 : branch ? 5 : 3 + j * 8),
         direction: j ? -1 : 1,
       });
       if (time < trip.start) continue;
@@ -55,6 +59,7 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
+      if (upper && trip.depart !== undefined) this.riseOccupied = true;
       const progress =
         trip.depart === undefined
           ? 0

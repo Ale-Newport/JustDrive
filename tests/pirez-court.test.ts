@@ -7,7 +7,12 @@ import { offset, schoolCurb } from "../core/parking.ts";
 import { vehicle, cars } from "../core/vehicle.ts";
 import { hullDistance } from "../core/contact.ts";
 import { albahaca, pirezWay, sideRoad, branchEnd } from "../core/pirez.ts";
-import { schoolContact, schoolArea, schoolDrains } from "../core/saramago.ts";
+import {
+  schoolContact,
+  schoolArea,
+  schoolDrains,
+  schoolGrates,
+} from "../core/saramago.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
 import { venues, approach } from "../core/venues.ts";
 import { courtGuide } from "../core/court-speed.ts";
@@ -158,7 +163,7 @@ test("Germán Pirez · las seis rejillas se hunden y pierden agarre en proporci�
   for (const [j, { a, b, width }] of courtGrates.entries()) {
     const p = world([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
     p.yaw += Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const m = schoolDrains.at(j - courtGrates.length)!;
+    const m = schoolDrains[schoolGrates.indexOf(courtGrates[j])];
     near(p.x - albahaca.x, (m.a[0] + m.b[0]) / 2);
     near(p.z - albahaca.z, (m.a[1] + m.b[1]) / 2);
     for (const sign of [-1, 0, 1]) {
@@ -211,7 +216,16 @@ test("Germán Pirez · el tráfico conserva la distancia en los cambios de segme
     assert.ok(count > 230);
   }
   assert.equal(courtGuide(net, 56654), undefined);
-  assert.ok(
-    courtGuide(net, -56660)!.length > courtGuide(net, 56660)!.length + 0.9,
-  );
+  // The final 3.7 m now turn back into the ascent. Compare each lane
+  // with a finer independent integration, including the change of radius.
+  for (const i of [56660, -56660]) {
+    let length = 0;
+    for (let k = 0; k < 1200; k++)
+      length += distance(
+        net.point(i, k / 1200, true),
+        net.point(i, (k + 1) / 1200, true),
+      );
+    near(courtGuide(net, i)!.length, length, 0.002);
+  }
+  assert.ok(courtGuide(net, -56660)!.length > courtGuide(net, 56660)!.length);
 });

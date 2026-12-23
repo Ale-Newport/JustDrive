@@ -1,3 +1,4 @@
+import { riseNode } from "./pirez-rise.ts";
 import { courtGuide } from "./court-speed.ts";
 import { aulagaNode } from "./aulaga.ts";
 import {
@@ -125,6 +126,7 @@ type Agent = Participant & {
   passing?: Pass;
   edge: number;
   through?: boolean;
+  clearingRise?: boolean;
   next: number;
   indicator: number;
   braking: boolean;
@@ -581,6 +583,7 @@ export class Traffic {
         const bar = walk ? flickSetback(walk.node, edge) : upperBarOffset(edge);
         return remaining - bar - overhang - 0.85 + 3.1;
       };
+      let riseDistance = control?.[1] === riseNode ? d : Infinity;
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
@@ -592,12 +595,14 @@ export class Traffic {
               : undefined) ??
               net.diaz.get(a.next)?.length ??
               farinosLink(net, a.next)?.length ??
+              (curve ? courtGuide(net, a.next)?.length : undefined) ??
               net.len(a.next));
         const crossing = ahead?.[2] === "crossing";
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
           : undefined;
-        if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
+        if (ahead?.[1] === riseNode) riseDistance = distance;
+        else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
           gap = Math.min(gap, upperGap(a.next, distance));
         else if (
           ahead?.[2] === "stop" ||
@@ -649,6 +654,7 @@ export class Traffic {
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
         (kind === "stop" && !a.done) ||
         (kind === "crossing" &&
+          control?.[1] !== riseNode &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
@@ -794,7 +800,8 @@ export class Traffic {
         // Leave the entire pedestrian crossing free if there is less
         // than one vehicle plus a safe following gap on its far side.
         if (
-          (control?.[1] === pirezNode ||
+          (control?.[1] === riseNode ||
+            control?.[1] === pirezNode ||
             farinosWalk(control?.[1]) ||
             refuge ||
             control?.[1] === upperRoad.node ||
@@ -963,6 +970,31 @@ export class Traffic {
         support && spec
           ? trafficLimits(spec, support, this.wet, a.ride?.lateral ?? 0)
           : { brake: 5, plan: 2.5, power: 1.9 };
+      if (riseDistance < 72) {
+        // Anticipate both approaches, including the short link just before
+        // the zebra. Measure the margin at the front bumper. A late arrival
+        // may clear only while the walker is still waiting on the pavement.
+        const bar = schoolSetback(
+          riseNode,
+          control?.[1] === riseNode ? i : a.next,
+        );
+        const remaining = riseDistance - bar - (spec?.length ?? 4.6) * 0.5;
+        target = Math.min(
+          target,
+          Math.sqrt(
+            (this.wet ? 5 : 6.25) ** 2 +
+              2 * Math.max(0.9, limit.plan) * Math.max(0, remaining - 2),
+          ),
+        );
+        if (requested(riseNode)) {
+          if (a.clearingRise === undefined)
+            a.clearingRise =
+              remaining <
+              0.28 + a.v * dt + (a.v * a.v) / (2 * Math.max(0.1, limit.brake));
+          if (!a.clearingRise || this.school.riseOccupied)
+            gap = Math.min(gap, remaining - 0.93 + 3.1);
+        } else a.clearingRise = undefined;
+      } else a.clearingRise = undefined;
       const previous = support
         ? { x: a.x, z: a.z, yaw: a.yaw, v: a.v }
         : undefined;

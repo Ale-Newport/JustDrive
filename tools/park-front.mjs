@@ -91,6 +91,8 @@ try {
         avenueOrigin,
         crossSection,
       } = await import("/core/avenue.ts");
+      const { riseLane, riseAxis, riseRow, riseRims } =
+        await import("/core/pirez-rise.ts");
       const { court, courtLane, courtCars, fenceLine } =
         await import("/core/pirez-court.ts");
       const { pirez, pirezRow } = await import("/core/pirez.ts");
@@ -115,17 +117,23 @@ try {
         const onBend = school && arm >= 7;
         const sideStreet = school && arm >= 4;
         const row = school
-          ? arm === 4
-            ? pirezRow
-            : schoolRows[arm]
+          ? arm === 9
+            ? riseRow
+            : arm === 4
+              ? pirezRow
+              : schoolRows[arm]
           : arm < 8
             ? track?.rows[arm % 4]
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const local = school
-          ? onBend
-            ? court
-            : at(mid, 0, sideStreet ? pirez : albahaca)
+          ? arm === 9
+            ? at(mid, 0, riseAxis)
+            : arm >= 10
+              ? { x: 46000, z: 10700, yaw: 0 }
+              : onBend
+                ? court
+                : at(mid, 0, sideStreet ? pirez : albahaca)
           : avenue
             ? at(mid, 0, track.site)
             : mall
@@ -147,28 +155,39 @@ try {
             : a
               ? radial(a, u, q)
               : at(u, q, central || feria ? signal : homeSite);
-        const site = onBend
-            ? courtLane(u, arm === 7 ? 1 : -1)
-            : school && name === "approach"
-              ? net.point(222418, 0.1, true)
-              : school
-                ? sideStreet
-                  ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
-                  : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
-                : avenue
-                  ? at(mid + u, crossSection(track, mid + u).main, track.site)
-                  : mall
-                    ? at(arm < 8 && arm % 2 ? road.length - u : u, 1.56, road)
-                    : local
-                      ? at(u, 1.56, [northAxis, southAxis][arm] ?? local)
-                      : pointAt(
-                          u,
-                          a
-                            ? a.axis - 1.56
-                            : central || feria
-                              ? 1.56
-                              : southLane(u),
-                        ),
+        const site =
+            school && arm >= 9
+              ? riseLane(u, arm === 11 ? -1 : 1)
+              : onBend
+                ? courtLane(u, arm === 7 ? 1 : -1)
+                : school && name === "approach"
+                  ? net.point(222418, 0.1, true)
+                  : school
+                    ? sideStreet
+                      ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
+                      : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
+                    : avenue
+                      ? at(
+                          mid + u,
+                          crossSection(track, mid + u).main,
+                          track.site,
+                        )
+                      : mall
+                        ? at(
+                            arm < 8 && arm % 2 ? road.length - u : u,
+                            1.56,
+                            road,
+                          )
+                        : local
+                          ? at(u, 1.56, [northAxis, southAxis][arm] ?? local)
+                          : pointAt(
+                              u,
+                              a
+                                ? a.axis - 1.56
+                                : central || feria
+                                  ? 1.56
+                                  : southLane(u),
+                            ),
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
@@ -214,6 +233,19 @@ try {
         }
         if (school) {
           view.world.avenueWalkers = [];
+          if (name === "walkUp") {
+            const { SchoolCrossings } =
+              await import("/core/school-crossings.ts");
+            const people = new SchoolCrossings();
+            for (const t of [0, 4, 5, 8.35]) people.tick(t, c, [], []);
+            if (
+              !people.walkers.some(
+                (p) => p.walking && Math.abs(frame(p, riseAxis).u - 1) < 0.01,
+              )
+            )
+              throw Error("Sin peatón en la subida");
+            view.world.avenueWalkers = people.walkers;
+          }
           if (name === "walk" || name === "walkG") {
             const { SchoolCrossings } =
               await import("/core/school-crossings.ts");
@@ -227,13 +259,53 @@ try {
         }
         let actors = [],
           service;
+        if (school && name.startsWith("meeting")) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const tr = new Traffic(net, 1, 527, rain);
+          const w = at(-3, 19, riseAxis);
+          tr.school.tick(-4, w, [], []);
+          for (const [edge, t, v] of [
+            [56661, 0.646, 6.6],
+            [-56663, 0.338, 6.6],
+          ]) {
+            tr.agents.push({
+              ...net.point(edge, t, true),
+              edge,
+              t,
+              v,
+              slot: tr.agents.length,
+              next: net.choices(edge)[0],
+              target: 0.89,
+              indicator: 0,
+              braking: false,
+              wait: 0,
+              done: false,
+            });
+          }
+          for (let n = 0; n <= 150; n++) tr.tick(1 / 30, n / 30, w);
+          const person = tr.school.walkers.find(
+            (p) => Math.abs(frame(p, riseAxis).u - 1) < 0.01,
+          );
+          if (
+            !person?.walking ||
+            tr.agents.length !== 2 ||
+            tr.agents.some((a) => a.v > 1.2)
+          )
+            throw Error("Falta la cesión al peatón de la subida");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            progress: person.progress,
+            velocity: tr.agents.map((a) => a.v),
+          };
+        }
         if (school && name === "serviceA") {
           const { Traffic } = await import("/core/traffic.ts");
           // Fixed observer off the road. Render the actors produced by
-          // 39 seconds of the same traffic and bus simulation as free drive.
-          const traffic = new Traffic(net, 3, rain ? 25 : 27, rain),
+          // 39 1/6 seconds of the same traffic and bus simulation as free drive.
+          const traffic = new Traffic(net, 3, 25, rain),
             watch = at(188, 12, albahaca);
-          for (let n = 0; n <= 39 * 30; n++) {
+          for (let n = 0; n <= 39 * 30 + 5; n++) {
             if (n % 30 === 0) traffic.populate(watch);
             traffic.tick(1 / 30, n / 30, watch, 0);
           }
@@ -306,6 +378,12 @@ try {
                 },
                 albahaca,
               );
+              if (
+                (a[1] + b[1]) / 2 + albahaca.z > 10716 &&
+                (a[0] + b[0]) / 2 + albahaca.x > 46028
+              )
+                return name === "zebraUp";
+              if (name === "zebraUp") return false;
               if (q > 30) return name === "courtLot";
               if (name === "courtLot") return false;
               if (u >= 177.6) return name === "northLink";
@@ -594,6 +672,46 @@ try {
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
         let barriers;
+        if (school && name === "zebraUp") {
+          const { trunkContact } = await import("/core/contact.ts");
+          const lights = [...view.world.lamps.values()].flat();
+          const posts = [...view.world.trunks.values()].flat();
+          for (const t of [28, 56, 82, 104]) {
+            const site = riseLane(t, 0),
+              light = at(0, 1.59, site),
+              stub = at(0, 3.87, site);
+            if (
+              !lights.some(
+                ([x, , z]) => Math.hypot(x - light.x, z - light.z) < 0.001,
+              )
+            )
+              throw Error("Falta luz en " + t);
+            const p = posts.find(
+              (p) =>
+                p.fixture === "lamp" &&
+                Math.hypot(p.x - stub.x, p.z - stub.z) < 0.001,
+            );
+            if (!p) throw Error("Falta poste en " + t);
+            for (const i of cars.keys()) {
+              if (!trunkContact(vehicle(i, stub), p))
+                throw Error("Poste sin colisión en " + t);
+              for (const dir of [-1, 1])
+                if (trunkContact(vehicle(i, riseLane(t, dir)), p))
+                  throw Error("Poste invade calzada en " + t);
+            }
+          }
+          const points = riseRims[1]
+            .filter((r) => r.station < -13)
+            .map((r) => at(...r.back, albahaca));
+          const hits = points.filter((p) => view.world.blocked(p, 1.82, 4.35));
+          barriers = { count: points.length, hits: hits.length };
+          for (let t = 16; t < 112; t += 0.25)
+            for (const dir of [-1, 1]) {
+              const p = riseLane(t, dir);
+              if (view.world.blocked(p, 2, 5))
+                throw Error("Obstáculo en la subida " + t + " / " + dir);
+            }
+        }
         if (school && name === "courtLot") {
           const points = fenceLine.map((r) => at(r.x, r.y, court));
           const hits = points.filter((p) => view.world.blocked(p, 1.82, 4.35));
@@ -662,6 +780,24 @@ try {
         ["zebra0", 12, 2, [0.32, 0.1, 10.48], [0, 0.1, 0], 0],
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
+        ["zebraUp", 80, 2, [0.24, 0, 6.35], [0, 0.04, 0], 9],
+        ["pass", 78, 2, [47, 98, 27], [47, 97.9, 0], 10],
+        ["stair", 84, 2, [39.56, 99, 1.56], [51, 96, 1.4], 10],
+        ["verge", 72, 2, [44, 79, 1.75], [49, 99, 1.94], 10],
+        ["riseCab", 48, 1, null, null, 10],
+        ["dropCab", 68, 1, null, null, 11],
+        ["rise", 49, 2, [41.55, 49, 1.61], [41, 75, 0.94], 10],
+        ["turnUp", 86, 2, [39.58, 85, 1.82], [43, 102, 0.63], 10],
+        ["meeting", 78, 2, [36.9, 100.27, 2.52], [45, 96.4, 1.3], 10],
+        ["meetingClimb", 78, 2, [39.92, 84, 2.2], [42.96, 100, 0.9], 10],
+        ["meetingDown", 109, 2, [46.15, 112, 3.54], [41.45, 93, 0.7], 11],
+        ["walkUp", 79, 2, [40.8, 88, 1.58], [42.46, 97.04, 0.84], 10],
+        ["stopUp", 110, 2, [47.4, 109, 1.59], [42.18, 96, 0.58], 11],
+        ["grateUp", 71, 2, [40.3, 69, 1.16], [39.34, 72, 0.034], 10],
+        ["fromRise", 78, 2, [38, 79, 3.8], [9, 53, 1.34], 11],
+        ["pitches", 55, 2, [-7.6, 45, 46], [-7.7, 45.1, 0], 10],
+        ["sideUp", 77, 2, [12, 56, 1.71], [34, 67, 2.1], 10],
+        ["pitchLow", 58, 2, [14, 68, 1.8], [19, 27, 1.54], 10],
         ["courtLot", 38, 2, [8.6, -2, 36], [8.6, -2.15, 0.1], 7],
         ["aisle", 35, 2, [8.6, 6.1, 1.68], [8.6, -13.1, 0.99], 7],
         ["blocks", 33, 2, [4.3, 1.7, 1.83], [26.8, -1.7, 5.55], 7],
@@ -858,7 +994,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school55-"
+          ? ".cache/school56-"
           : avenue
             ? ".cache/avenue51-"
             : mall
@@ -910,9 +1046,11 @@ try {
       assert.equal(
         row.contrast.length,
         school
-          ? shot[5] === 4
-            ? 7
-            : 12
+          ? shot[5] === 9
+            ? 6
+            : shot[5] === 4
+              ? 7
+              : 12
           : junction
             ? [21, 10, 7, 7][shot[5]]
             : feria

@@ -1,3 +1,4 @@
+import { oldPitches } from "./pirez-rise.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { allotments } from "./feria-grounds.ts";
 import * as T from "three";
@@ -244,52 +245,6 @@ function grounds(b: Batch, props: Batch, net: Network) {
 }
 
 function schoolGround(b: Batch, props: Batch, net: Network) {
-  // Interpolate the four corners, retaining the nonparallel sides of each pitch.
-  for (const field of [survey.west, survey.centre, survey.east]) {
-    const [a, c, d, e] = field.points;
-    const at = (u: number, v: number, h = 0): V => {
-      const xy = (j: number) =>
-        (a[j] * (1 - u) + c[j] * u) * (1 - v) + (e[j] * (1 - u) + d[j] * u) * v;
-      const x = xy(0),
-        z = xy(1);
-      return [x, net.height(x, z) + 0.035 + h, z];
-    };
-    for (let i = 0; i < 8; i++)
-      for (let j = 0; j < 16; j++)
-        b.quad(
-          at(i / 8, j / 16),
-          at((i + 1) / 8, j / 16),
-          at((i + 1) / 8, (j + 1) / 16),
-          at(i / 8, (j + 1) / 16),
-          i === 0 || i === 7 || j === 0 || j === 15 ? 0x9b6551 : 0x7d8e68,
-        );
-    for (let i = 0; i <= 32; i++) {
-      const line = (u: number, v: number, u2: number, v2: number) =>
-        props.beam(at(u, v, 0.032), at(u2, v2, 0.032), 0.043, 0xe8dfce);
-      const arc = (Math.PI * i) / 16,
-        arc2 = (Math.PI * (i + 1)) / 16;
-      if (i < 32)
-        line(
-          0.5 + Math.cos(arc) * 0.149,
-          0.5 + Math.sin(arc) * 0.075,
-          0.5 + Math.cos(arc2) * 0.149,
-          0.5 + Math.sin(arc2) * 0.075,
-        );
-      if (i % 4 || i === 32) continue;
-      const start = 0.071 + (i * 0.858) / 32,
-        end = start + 0.858 / 8;
-      for (const t of [0.071, 0.929]) {
-        line(start, t, end, t);
-        line(t, start, t, end);
-      }
-      line(start, 0.5, end, 0.5);
-    }
-    for (const t of [0.071, 0.929]) {
-      for (const u of [0.424, 0.576])
-        props.beam(at(u, t), at(u, t, 2.08), 0.051, 0xefe9d8);
-      props.beam(at(0.424, t, 2.08), at(0.576, t, 2.08), 0.05, 0xf2e5d7);
-    }
-  }
   // Chain-link fence between the road and the three courts.
   const f = (d: number, q: number, h: number): V => {
     const p = offset(albahaca, d, q);
@@ -338,6 +293,7 @@ export function schoolArea(
   inside: (x: number, z: number) => boolean,
   posts: Trunk[],
 ) {
+  oldPitches(b, props, net, inside);
   if (inside(albahaca.x, albahaca.z)) {
     grounds(b, props, net);
     schoolGround(b, props, net);

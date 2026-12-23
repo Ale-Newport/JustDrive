@@ -392,6 +392,16 @@ En **Punto de partida**, elige **Albahaca · Isleta de Aulaga** para avanzar hac
 
 Para entrar desde la bocacalle, elige **Aulaga · Entrada en Albahaca**. El asfalto se ensancha después de la curva. En la cámara libre puedes examinar el límite de la grava, la [isleta a ras del suelo](media/aulaga-lluvia.jpg) y la [rejilla junto al bordillo](media/aulaga-rejilla.jpg). La pintura, el metal y la grava modifican el agarre de cada rueda por separado. [Consulta las pruebas y sus límites](pruebas.md#de-aulaga-a-germán-pirez).
 
+### La subida a Alférez y las tres pistas
+
+En **Punto de partida → Germán Pirez · Subida a Alférez**, sal en cabina con tráfico. Deja las pistas deportivas a la derecha. Tras la flecha pintada, la pendiente aumenta y el muro da paso a una acera ancha. Antes del paso de seis franjas puedes ver la escalera entre las palmeras a la izquierda.
+
+![Subida hacia las dos aceras del paso en el simulador](media/subida-paso.jpg)
+
+Activa la lluvia y observa la [frenada ante el paso](media/subida-frenada.jpg) y la línea de detención de tu carril. Fíjate también en los coches que bajan. El peatón puede esperar en la acera mientras pasa un coche que ya está demasiado cerca para detenerse. La posición del tráfico y el momento del cruce cambian entre sesiones.
+
+Para recorrer el tramo hacia el aparcamiento elige **Germán Pirez · Bajada junto a las pistas**. Las pistas quedan a la izquierda tras la valla. Al fondo aparecen los portales del aparcamiento. La pendiente se ha suavizado con las cotas del modelo de terreno y aún necesita mediciones en la calle.
+
 ### La curva y el aparcamiento de Germán Pirez
 
 Elige **Germán Pirez · Aparcamiento en batería** en **Punto de partida**. Verás el cerramiento del instituto a la izquierda. Reduce la velocidad antes de llegar al extremo del bloque de viviendas. Mira a la derecha, pon el intermitente y entra por el hueco ancho del bordillo. En el pasillo hay dos filas de turismos estacionados. Los espejos y la vista exterior te permiten comprobar la distancia a los coches de al lado. Hay once huecos libres en esta escena de conducción libre.

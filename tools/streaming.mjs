@@ -144,7 +144,8 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const bend = process.argv.includes("--court");
+  const rise = process.argv.includes("--rise");
+  const bend = rise || process.argv.includes("--court");
   const island = process.argv.includes("--aulaga");
   const fromNorth = bend || island || process.argv.includes("--pirez");
   const school = fromNorth || process.argv.includes("--saramago");
@@ -189,7 +190,9 @@ async function drive(page, url, module) {
             ? island
               ? "Albahaca · Isleta de Aulaga"
               : bend
-                ? "Germán Pirez · Aparcamiento en batería"
+                ? rise
+                  ? "Germán Pirez · Subida a Alférez"
+                  : "Germán Pirez · Aparcamiento en batería"
                 : "Albahaca · Hacia Hoya del Enamorado"
             : "Guagua 35 · Albahaca hacia La Ballena"
           : avenue

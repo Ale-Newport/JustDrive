@@ -9,6 +9,8 @@ import {
   courtCars,
   courtPavement,
 } from "../core/pirez-court.ts";
+import { riseLane, riseStart, riseEnd } from "../core/pirez-rise.ts";
+const uphill = process.argv.includes("--rise");
 import { path } from "../core/ring-lanes.ts";
 import { clamp, distance } from "../core/network.ts";
 import { offset, schoolCurb } from "../core/parking.ts";
@@ -19,6 +21,18 @@ import { frame } from "../core/light-frame.ts";
 // The guides only command the pedals and steering. The chassis advances
 // at 120 Hz on the loaded terrain, without snapping it to the guide.
 function route(dir, enter) {
+  if (uphill) {
+    const end = 96.3 + riseEnd;
+    return {
+      length: end - riseStart,
+      at: (d) => {
+        const s = dir > 0 ? riseStart + d : end - d;
+        return s < riseStart
+          ? courtLane(courtLength + s - riseStart, dir)
+          : riseLane(s, dir);
+      },
+    };
+  }
   const lane = (d) => courtLane(dir > 0 ? d : courtLength - d, dir);
   if (!enter) return { at: lane, length: courtLength };
   const entry = dir < 0 ? courtLength - 43 : 19;
@@ -156,7 +170,7 @@ const run = (index, dir, film, enter) => {
   return fail("timeout");
 };
 let failures = 0;
-for (const enter of brisk ? [false] : [false, true])
+for (const enter of brisk || uphill ? [false] : [false, true])
   for (const film of [0, 3]) {
     const rows = cars.flatMap((_, i) =>
       [-1, 1].map((d) => run(i, d, film, enter)),
@@ -182,6 +196,7 @@ for (const enter of brisk ? [false] : [false, true])
       );
     console.log(
       JSON.stringify({
+        uphill,
         enter,
         film,
         passed: passed.length,

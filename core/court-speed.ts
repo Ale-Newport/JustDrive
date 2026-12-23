@@ -1,11 +1,16 @@
 import type { Network } from "./network.ts";
-import { courtLink } from "./pirez-court.ts";
+import { riseLink } from "./pirez-rise.ts";
+import { courtLink as bend } from "./pirez-court.ts";
 import { pirezWay } from "./pirez.ts";
 import { blend } from "./profile.ts";
 
 // The map t parameter must remain available to controls and route tracking.
 // Measure distance on each displaced lane independently. On the outside of
 // the turn a given increment of map t represents a longer actual journey.
+function courtLink(p: { x: number; z: number }) {
+  const up = riseLink(p.z);
+  return up < 0 ? bend(p) : 5 + up;
+}
 type Sample = { s: number; yaw: number; dry: number; rain: number };
 type Guide = ReturnType<typeof profile>;
 const cache = new WeakMap<Network, Map<number, Guide>>();
@@ -40,7 +45,7 @@ function profile(nodes: Sample[]) {
 }
 function build(net: Network, first: number, result: Map<number, Guide>) {
   const edges = [first];
-  for (let j = 1; j < 6; j++) {
+  for (let j = 1; j < 9; j++) {
     const from = edges[j - 1],
       prev = courtLink(net.segment(Math.abs(from)).a);
     const next = net
@@ -108,7 +113,7 @@ export function courtGuide(net: Network, i: number) {
   const sign = Math.sign(i);
   let prev = courtLink(net.segment(Math.abs(i)).a);
   if (prev < 0) return;
-  while (prev !== (sign > 0 ? 0 : 5)) {
+  while (prev !== (sign > 0 ? 0 : 8)) {
     const back = net
       .choices(-first)
       .find(

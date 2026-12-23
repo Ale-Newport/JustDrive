@@ -381,6 +381,35 @@ Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 
 
 Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
 
+### Las tres pistas y el paso de Germán Pirez hacia Alférez
+
+Al subir desde la curva del aparcamiento se ven tres pistas bajo la calzada y un [paso en Germán Pirez](https://www.openstreetmap.org/node/1710195266) a la altura de otro [paso en Alférez](https://www.openstreetmap.org/node/1710195274). El tramo ajustado termina 16 m después del primer nodo. La conexión final de los carriles en la intersección y la pintura de la segunda calzada siguen pendientes.
+
+El [análisis](../geo/pirez_rise.py) usa las tres [ortofotos PNOA de Saramago](../geo/north.json) a 20 cm por píxel. Los resultados incluyen [las ausencias y los perfiles por vuelo](../core/pirez-rise.json). El muestreo interpolado cada 5 cm permite comparar perfiles en el mismo eje. La resolución de origen limita la interpretación de las medidas.
+
+| Evidencia | Máxima actualidad | 2021 | 2018 |
+|---|---:|---:|---:|
+| Franjas emparejadas en el paso de Germán Pirez | 6/6 | 6/6 | 5/6 |
+| Barras transversales | 2/2 | 0/2 | 0/2 |
+| Perfiles sobre el eje de la flecha | 16/17 | 0/17 | 0/17 |
+| Perfiles válidos del bordillo oeste | 77/77 | 77/77 | 58/77 |
+| Líneas largas de las tres pistas | 5/6 | 6/6 | 5/6 |
+| Líneas de fondo y centrales | 5/9 | 8/9 | 7/9 |
+
+![Franjas, dos barras, aceras y rebajes vistos desde arriba](media/subida-cenital.jpg)
+
+En el eje del nodo, girado 1,29 rad desde el este hacia el sur, se buscaron seis picos separados aproximadamente un metro. Para cada uno se comparó la parte central con dos flancos a medio metro. En máxima actualidad los anchos aparentes van de 0,512 a 0,561 m y las longitudes de 4,10 a 4,35 m. El centro de las dos franjas extremas está desplazado 0,778 m hacia el este del eje de referencia. Los centros de las barras se sitúan a −3,10 y +5,11 m del nodo. En los vuelos históricos no se supera el umbral de 48 niveles de prominencia para esas dos marcas. El trazo de la flecha se distingue en máxima actualidad y se ha estimado la punta.
+
+Se examinó un perfil transversal por metro durante 77 m, buscando una caída de más de 44 niveles en 40 cm cerca del supuesto borde del asfalto. Al comparar con el bordillo modelado, las medianas de la discrepancia lateral son de 9,0 cm en máxima actualidad, 8,8 cm en 2021 y 21,3 cm en 2018. La diferencia máxima llega a 68 cm. El borde se suaviza antes del paso para mantener el giro continuo. Las sombras y el uso de la misma imagen para ajustar y evaluar el trazado impiden tomar estas diferencias por un error topográfico independiente.
+
+![Pistas de Saramago y desgaste del pavimento en el simulador](media/subida-pistas.jpg)
+
+Las tres huellas de OSM corresponden a [la pista oeste](https://www.openstreetmap.org/way/1482039264), [la central](https://www.openstreetmap.org/way/1482039265) y [la este](https://www.openstreetmap.org/way/1482039266). El eje de las pistas parte de E 455963,55 y N 3109279,44 en EPSG 4083 y gira 0,139 rad respecto al este. El vuelo de 2021 permite ajustar 14 de las 15 líneas principales. El fondo sur de la pista central se completa con máxima actualidad. Las áreas curvas, las líneas interiores, el desgaste y las porterías se interpretan visualmente. El uso actual de las pistas queda por verificar.
+
+Se usan 32 de 124 celdas oscuras de 2 × 2 m en las pistas para simular matorrales. Solo se conservan las que repiten la respuesta en al menos un vuelo histórico. En la franja entre calzadas se toman 111 celdas con más del 22 % de píxeles de tono verde en 2021. Otras fechas corroboran 96. La vegetación, las sombras y los vehículos pueden producir respuestas parecidas.
+
+Las cotas del terreno sugieren un desnivel entre los dos pasos. Se ha representado el [enlace entre las palmeras](media/subida-palmeras.jpg) como una escalera de 17 peldaños con dos pasamanos. El tipo de enlace, las dos palmeras y sus bases, los ocho sumideros, las cuatro farolas, la caída transversal y los alzados de los muros son interpretaciones del entorno. Quedan por contrastar a pie de calle.
+
 ### El aparcamiento en batería de Germán Pirez
 
 Al este del paso de peatones se abre un [aparcamiento](https://www.openstreetmap.org/way/1482038869) entre el arbolado y las viviendas. El [análisis](../geo/pirez_court.py) reutiliza los tres recortes de Saramago del [inventario de ortofotos](../geo/north.json) del PNOA, con 20 cm por píxel. El origen es E 456000, N 3109350 en EPSG 4083. El eje local de las abscisas apunta al este con un giro de 0,165 rad hacia el sur. La malla de lectura de 5 cm interpola los píxeles de la fuente y conserva la incertidumbre original.

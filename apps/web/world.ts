@@ -106,6 +106,8 @@ import {
 import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
+import { riseLink, riseEnd } from "../../core/pirez-rise.ts";
+import { riseGround } from "./pirez-rise.ts";
 import { courtGround, courtResidence } from "./pirez-court.ts";
 import { courtLink, courtCars } from "../../core/pirez-court.ts";
 import { schoolStreet } from "./school-street.ts";
@@ -1513,6 +1515,13 @@ export class World {
       courtGround(b, props, net, inside, (data) =>
         footprints.push(footprint(data)),
       );
+    if (
+      Math.abs(originX + 80 - 46043) < 114 &&
+      Math.abs(originZ + 80 - 10762) < 144
+    )
+      riseGround(b, props, net, inside, trees, this.quality > 0, (data) =>
+        footprints.push(footprint(data)),
+      );
     pirezLot(b, props, net, inside, (data) => footprints.push(footprint(data)));
     if (
       Math.abs(originX + 80 - 45952) < 168 &&
@@ -1553,7 +1562,10 @@ export class World {
           ? arenaTerrain(x, z, H(x, z), arenaBase)
           : this.bay
             ? parkTerrain(x, z, H(x, z))
-            : H(x, z)) - 0.48,
+            : H(x, z)) -
+        0.48 -
+        // Clear the coarse terrain triangles beneath the staircase only.
+        (x === 46050 && (z === 10795 || z === 10800) ? 1.45 : 0),
       z,
     ];
     for (let x = originX; x < originX + size; x += 5)
@@ -1816,15 +1828,18 @@ export class World {
       const southExit = r[0] === 1248256105 && Math.abs(a.z - 10818.1) < 0.2;
       const pirezEntry = r[0] === 158895468 && Math.abs(a.x - 45948.2) < 0.1;
       const bendLink = r[0] === 158895468 ? courtLink(a) : -1;
+      const upperLink = r[0] === 158895468 ? riseLink(a.z) : -1;
       const pirezCut =
         r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
           ? 66
-          : bendLink === 5
-            ? 8
+          : upperLink === 3
+            ? riseEnd
             : 0;
       const schoolSection =
         pirezEntry ||
-        (bendLink >= 0 && bendLink < 5) ||
+        bendLink >= 0 ||
+        upperLink === 1 ||
+        upperLink === 2 ||
         (r[0] === 44886592 && Math.abs(a.z - 10645.6) < 0.1) ||
         (r[0] === 159554256 &&
           (Math.abs(a.x - 45920.2) < 0.1 || Math.abs(a.x - 45936.8) < 0.1)) ||

@@ -1,5 +1,68 @@
 # Validación de JustDrive
 
+## Subida de Germán Pirez hacia Alférez
+
+El 23 de diciembre de 2026 se ejecutó dos veces la [extracción de los tres vuelos de Saramago](palmas.md#las-tres-pistas-y-el-paso-de-germán-pirez-hacia-alférez). Ambas salidas coincidieron byte por byte con [pirez-rise.json](../core/pirez-rise.json). Pasaron 441 pruebas de Node, cuatro de Python y la compilación web. Vite avisó de tres módulos de más de 500 kB.
+
+### Apoyo y dirección en la ladera
+
+Se muestrearon [1.001 posiciones por sentido con doce vehículos](../tests/pirez-rise.test.ts). No se detectaron contactos con los 344 segmentos de bordillo. Los máximos absolutos fueron 8,04 mm de alabeo en los apoyos, 1,98 % de inclinación transversal y 17,13 % de pendiente. Para comprobar que [la transición de cotas](ingenieria.md#rasante-compartida-junto-a-alférez) también respeta la calle superior se tomaron otras 301 posiciones por sentido y vehículo en cada segmento. El alabeo máximo fue de 1,40 mm en el 56417 de Alférez y 2,96 mm en el 56663 de Germán Pirez.
+
+En el [recorrido dinámico](../tools/pirez-court-drive.mjs) los mandos se actualizan a 30 Hz y las fuerzas a 120 Hz. Cada fila incluye los dos sentidos en seco y con 3 mm de agua. Para calcular la carga y la aceleración lateral se excluyeron los primeros 0,4 s de asentamiento de la suspensión. Con el primer trazado, a 30 km/h la desviación alcanzaba 0,280 m y una rueda llegaba a soportar solo el 56,73 % de su carga estática. Se suavizó la curva que precede al paso y se repitió el recorrido completo.
+
+| Entrada | Completados | Máxima desviación lateral | Menor carga por rueda | Aceleración lateral máxima |
+|---|---:|---:|---:|---:|
+| 19,8 km/h | 48/48 | 0,124 m | 76,28 % | 1,29 m/s² |
+| 30 km/h | 48/48 | 0,178 m | 66,65 % | 2,95 m/s² |
+
+![Subida desde la cabina con las pistas junto al carril derecho](media/subida-cabina.jpg)
+
+### Frenada sobre el paso
+
+En las [192 frenadas](../tools/pirez-rise-braking.mjs) se aplicó el freno a fondo a 6,5 m del centro del paso con embrague pisado y dirección recta. Se comparó cada vehículo en seco, con 3 mm de agua, con agua anulando la pendiente en el cálculo de fuerzas y con agua sustituyendo la pintura por asfalto. Las dos últimas columnas restan a la distancia en mojado la del ensayo de control correspondiente para el mismo vehículo.
+
+| Sentido y entrada | Seco | Agua | Diferencia por pendiente | Diferencia por pintura |
+|---|---:|---:|---:|---:|
+| Subida a 25 km/h | 2,43–2,95 m | 3,40–3,74 m | −1,01 a −0,88 m | +0,06 a +0,15 m |
+| Bajada a 25 km/h | 3,38–4,12 m | 6,37–6,96 m | +1,96 a +2,30 m | +0,69 a +1,06 m |
+| Subida a 30 km/h | 3,46–4,15 m | 5,01–5,48 m | −1,48 a −1,33 m | +0,12 a +0,35 m |
+| Bajada a 30 km/h | 4,90–6,17 m | 9,43–10,02 m | +2,82 a +3,28 m | +0,92 a +1,44 m |
+
+Estas distancias empiezan al accionar el freno. Excluyen el tiempo de reacción. Las pendientes, la acumulación de agua y los coeficientes del neumático son valores del simulador pendientes de validación en calle.
+
+### Cruce de peatones con tráfico en pendiente
+
+El [ensayo a 30 Hz](../tools/pirez-rise-traffic.mjs) combina dos o cuatro coches, ocho repartos de vehículos, cuatro pares de velocidades de entrada, cuatro instantes de llegada del peatón y firme seco o mojado. Se calculó en cada instante la separación entre los contornos orientados de las carrocerías y un rectángulo de 0,60 × 0,65 m centrado en el peatón.
+
+El primer cálculo permitía rebasar la barra hasta 0,225 m en seco y 2,26 m en mojado. Ocho de los 128 casos de dos coches con lluvia quedaron bloqueados. Al anticipar la frenada desde el segmento anterior y conservar la decisión de despejar el paso mientras el peatón espera, terminaron los 512 encuentros sin contactos y el peatón completó los 512 cruces. La espera máxima fue de 7,25 s. Se observaron separaciones mínimas de 1,095 m entre coches y 1,092 m respecto al peatón. En 740 paradas con velocidad inferior a 0,08 m/s en los últimos once metros, los márgenes mínimos a la barra fueron 0,670 m en seco y 0,443 m con lluvia.
+
+![Luces de freno y paso ocupado durante el ascenso nocturno](media/subida-noche.jpg)
+
+También finalizaron los 512 encuentros enlazados en Aulaga y Germán Pirez, los 144 recorridos físicos y los 128 encuentros de tráfico de la curva anterior. En las líneas 35 y 26 se observaron 160 visitas por condición sin contactos ni bloqueos. De los 556 cruces a pie en seco y 554 con lluvia, 160 por condición ocurrieron en la subida y 80 junto al aparcamiento. En las 42 rutas municipales se recorrieron 1.243,71 km simulados sin reposiciones.
+
+### Calzada, cerramientos y rendimiento
+
+En Chrome se revisaron 68 vistas en cada configuración de día en alta y baja, lluvia y noche. No hubo huecos en las 3.366 muestras por configuración, incluidas 198 en la subida. Se corrigió el extremo del muro que atravesaba la acera junto a la [rejilla](media/subida-rejilla.jpg). Se detectó el cerramiento en los 126 puntos probados y no se detectaron obstáculos al situar una carrocería de 5 × 2 m en 384 puntos de cada carril. Se comprobaron los impactos de las doce carrocerías con los cuatro postes y la separación en ambos sentidos. En el segundo paso de Pintor Felo Monzón se comprobaron 2.151 muestras de superficie y 540 impactos con lluvia.
+
+En Edge 159, Firefox 162 y WebKit 27.2 se alcanzaron 17, 17 y 16 km/h con lluvia desde la salida de subida y se generó el informe. En dos arranques locales de Electron con el mismo perfil en M2 Max, a 1.920 × 1.080 en cabina con tráfico alto y lluvia, la carga después de elegir el recorrido duró 3,34 y 3,54 s. En ocho ventanas por arranque, las medias variaron entre 80,28 y 91,13 imágenes por segundo. El mayor de los 1.837 intervalos duró 27 ms. La muestra cubre el arranque, una aceleración breve, la frenada y la espera.
+
+Para repetir las comprobaciones con los datos locales de Las Palmas y el relieve, inicia el servidor de desarrollo para las pruebas de navegador y compila antes de la prueba de Electron.
+
+```sh
+.venv/bin/python geo/pirez_rise.py
+node --import tsx --test tests/pirez-rise.test.ts
+node --import tsx tools/pirez-court-drive.mjs --rise
+node --import tsx tools/pirez-court-drive.mjs --rise --thirty
+node --import tsx tools/pirez-rise-braking.mjs
+node --import tsx tools/pirez-rise-traffic.mjs
+node tools/park-front.mjs --saramago
+node tools/park-front.mjs --saramago --rain
+node tools/park-front.mjs --saramago --low
+node tools/park-front.mjs --saramago --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --rise
+node tools/benchmark-desktop.mjs --rise
+```
+
 ## Curva y aparcamiento de Germán Pirez
 
 El 23 de diciembre de 2026 se reprodujo dos veces el [análisis del aparcamiento](palmas.md#el-aparcamiento-en-batería-de-germán-pirez) con las tres ortofotos de Saramago. Ambos ficheros coincidieron byte por byte con el versionado. Pasaron 434 pruebas de Node, cuatro de Python, Ruff para el nuevo análisis y la compilación web. Vite mantiene el aviso por módulos de más de 500 kB.
@@ -43,7 +106,7 @@ node --import tsx tools/pirez-court-drive.mjs
 node --import tsx tools/pirez-court-drive.mjs --thirty
 node --import tsx tools/pirez-court-traffic.mjs
 node tools/park-front.mjs --saramago --rain
-node tools/browsers.mjs --court
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --court
 node tools/benchmark-desktop.mjs --court
 ```
 

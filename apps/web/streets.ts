@@ -1,5 +1,6 @@
 import { at as schoolAt } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/saramago.ts";
+import { pathCorner, riseSurvey } from "../../core/pirez-rise.ts";
 import { courtSurvey, courtPoint } from "../../core/pirez-court.ts";
 import { pirezSurvey } from "../../core/pirez.ts";
 import { haraldPavement, flickEdges, nearHarald } from "../../core/harald.ts";
@@ -398,6 +399,16 @@ for (const [u, q, fraction] of courtSurvey.garden.cells) {
   register(x, z, fraction);
 }
 
+for (const [x, z, , density] of riseSurvey.cells)
+  register(46000 + x, 10700 + z, density);
+// Avoid populating the small dark patches that might be vehicles. Use
+// only clusters found on at least two of the three flights.
+for (const [u, q, modern, old, first] of riseSurvey.scrub) {
+  if (Math.max(old, first) <= 0.24) continue;
+  const pt = schoolAt(u, q, riseSurvey.pitch);
+  register(pt.x, pt.z, modern * 0.79);
+}
+
 export function streets(
   group: T.Group,
   b: Batch,
@@ -489,6 +500,24 @@ export function streets(
     )
       continue;
     if (customProps.has(id) && (kind === "bus_stop" || kind === "pitch"))
+      continue;
+    // Join the wall beside the pitches to the back of the new sidewalk.
+    if (
+      kind === "wall" &&
+      id === 1302523916 &&
+      coords[0] === 460124 &&
+      coords[2] === 460313
+    ) {
+      coords[2] = pathCorner.x * 10;
+      coords[3] = pathCorner.z * 10;
+    }
+    // Along the ascent this short arm is integrated into the stepped wall.
+    if (
+      kind === "wall" &&
+      id === 1298176820 &&
+      coords[0] > 460300 &&
+      coords[1] < 108056
+    )
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
       continue;

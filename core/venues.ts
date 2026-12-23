@@ -260,6 +260,21 @@ export const venues = [
     z: 10686.168,
     road: { x: 46019.256, z: 10686.168 },
   },
+  {
+    name: "Germán Pirez · Subida a Alférez",
+    way: 158895468,
+    x: 46042.5,
+    z: 10797.04,
+    road: { x: 46042.84, z: 10746.3 },
+  },
+  {
+    name: "Germán Pirez · Bajada junto a las pistas",
+    way: 158895468,
+    x: 46002,
+    z: 10749,
+    road: { x: 46041.77, z: 10776.4 },
+    reverse: true,
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

@@ -11,6 +11,7 @@ import {
   schoolArea,
   albahaca,
   schoolDrains,
+  schoolGrates,
 } from "../core/saramago.ts";
 import { approach, venues } from "../core/venues.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
@@ -136,7 +137,7 @@ test("Aulaga · el descenso, el agarre y las cinco rejillas coinciden", () => {
   assert.equal(aulagaGrates.length, 5);
   for (const [i, { a, b, width }] of aulagaGrates.entries()) {
     const p = road((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-    const m = schoolDrains.at(i - 11)!;
+    const m = schoolDrains[schoolGrates.indexOf(aulagaGrates[i])];
     near(p.x, albahaca.x + (m.a[0] + m.b[0]) / 2);
     near(p.z, albahaca.z + (m.a[1] + m.b[1]) / 2);
     for (const s of [-1, 0, 1]) {

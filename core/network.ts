@@ -102,6 +102,7 @@ import {
 } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
+import { risePose, riseHeight } from "./pirez-rise.ts";
 import { courtPose, lotHeight } from "./pirez-court.ts";
 import { aulagaPoint, sideLane } from "./aulaga.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
@@ -750,7 +751,9 @@ export class Network {
         return aulagaPoint(a, b, t, Math.sign(i));
     }
     if (lane && r[0] === 158895468) {
-      const curve = courtPose(i > 0 ? a : b, t, Math.sign(i));
+      const start = i > 0 ? a : b;
+      const curve =
+        courtPose(start, t, Math.sign(i)) ?? risePose(start, t, Math.sign(i));
       if (curve) return curve;
     }
     const oval = lane && this.diaz?.get(i);
@@ -926,9 +929,18 @@ export class Network {
     }
     return { edge, t, d };
   }
+  private approachHeight = (
+    x: number,
+    z: number,
+    h = this.groundHeight(x, z),
+  ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
     const h = this.groundHeight(x, z);
-    const surface = lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
+    const base = this.approachHeight(x, z, h);
+    const surface =
+      x > 46024 && x < 46072 && z > 10712 && z < 10849
+        ? riseHeight(this, x, z, base, this.approachHeight)
+        : base;
     // Independent centreline crossfalls pull in opposite directions on
     // the skew junction. Keep the MDT across the intersection, blending
     // into the transverse road profiles once the entries separate.

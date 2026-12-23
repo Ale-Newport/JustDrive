@@ -339,6 +339,30 @@ export const pavementShader = `
        diffuseColor.rgb*=.67;
      #endif
    }
+ }else if(gcPaving.x>9.5){
+   vec2 wall=vec2(dot(gcPosition.xz-vec2(46000.,10700.),gcPaving.yz),gcPosition.y);
+   vec2 blocks=wall*vec2(1.63,3.7);
+   blocks.x+=.5*mod(floor(blocks.y),2.);
+   vec2 distEdge=abs(fract(blocks)-.5);
+   float joints=smoothstep(.454,.493,max(distEdge.x,distEdge.y))*(1.-smoothstep(.096,.74,length(fwidth(blocks))));
+   float dirt=.52*gcNoise(wall*vec2(6.6,.6))+.48*gcNoise(wall*vec2(.8,.3));
+   diffuseColor.rgb*=.62+.23*hash2(floor(blocks))+.31*dirt+.17*grain-.31*joints;
+   #ifdef WET_STREET
+     diffuseColor.rgb*=.74+.19*dirt;
+   #endif
+ }else if(gcPaving.x>8.5){
+   vec2 apron=gcPosition.xz-vec2(45963.55,10720.56);
+   vec2 uv=vec2(dot(apron,gcPaving.yz),dot(apron,vec2(-gcPaving.z,gcPaving.y)));
+   float wear=.48*gcNoise(uv*.38)+.27*gcNoise(uv*2.7)+.25*grain;
+   float fade=smoothstep(.44,.67,wear);
+   float bareSpot=gcNoise(uv*vec2(.21,.6));
+   vec2 seam=abs(fract(uv/vec2(4.5,5.)+.5+(wear-.5)*.021)-.5);
+   float split=(1.-smoothstep(0.,.004+length(fwidth(uv))*.014,min(seam.x,seam.y)))*(1.-smoothstep(.08,.47,length(fwidth(uv))));
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.08,.076,.073),smoothstep(.58,.8,bareSpot)*fade*.81);
+   diffuseColor.rgb*=.65+.37*wear+.15*grain-.27*split;
+   #ifdef WET_STREET
+     diffuseColor.rgb*=.62;
+   #endif
  }else if(gcPaving.x>.5){
    vec2 axis=gcPaving.yz;
    vec2 uv=vec2(dot(localXZ,axis),dot(localXZ,vec2(-axis.y,axis.x)));
