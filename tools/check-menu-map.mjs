@@ -1,0 +1,99 @@
+// Run alongside the Vite development server. Test a real browser canvas,
+// including the two map layout modes and both sides of their breakpoint.
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({ channel: "chrome", headless: true });
+const errors = [];
+try {
+  const url = "http://127.0.0.1:5173/";
+  for (const ratio of [1, 2]) {
+    const page = await browser.newPage({
+      viewport: { width: 1360, height: 808 },
+      deviceScaleFactor: ratio,
+    });
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route(url, (r) =>
+      r.fulfill({
+        contentType: "text/html",
+        body: '<link rel="icon" href="data:,"><body style="margin:0"><canvas style="height:760px;width:1360px"></canvas><div id="pin"></div><div id="scale"></div></body>',
+      }),
+    );
+    await page.goto(url);
+    const rows = await page.evaluate(async () => {
+      const { Island } = await import("/apps/web/map.ts");
+      const { load } = await import("/core/network.ts");
+      const { pilarPoint } = await import("/core/pilar.ts");
+      const { southMarks, southPoint } = await import("/core/reina-sur.ts");
+      const net = await load();
+      const canvas = document.querySelector("canvas");
+      let reads = 0;
+      for (const key of ["clientWidth", "clientHeight"]) {
+        const get = Object.getOwnPropertyDescriptor(Element.prototype, key).get;
+        Object.defineProperty(canvas, key, {
+          get() {
+            reads++;
+            return get.call(this);
+          },
+        });
+      }
+      const map = new Island(canvas, net);
+      const starts = [
+        "Paso sur hacia la plaza",
+        "Bandas antes del paso sur",
+      ].map((q) => map.search(q)[0]?.edge);
+      const rows = [];
+      for (const width of [1360, 761, 760, 390]) {
+        canvas.style.width = width + "px";
+        map.fit();
+        reads = 0;
+        const t = performance.now();
+        map.draw();
+        const elapsed = performance.now() - t,
+          layout = reads;
+        const pixel = [width * 0.41, 258],
+          before = map.world(...pixel);
+        map.zoom(2.4, ...pixel);
+        const after = map.world(...pixel);
+        const drift = Math.hypot(after.x - before.x, after.z - before.z);
+        map.start = { edge: 25535, t: 0.54 };
+        map.focus(pilarPoint(...southPoint(0, -2.85)), 12);
+        const ctx = canvas.getContext("2d");
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const ink = ([u, v]) => {
+          const { x, z } = pilarPoint(u, v);
+          const i = Math.floor(
+            (map.cx + (x - map.center.x) * map.scale) * devicePixelRatio,
+          );
+          const j = Math.floor(
+            (map.cy + (z - map.center.z) * map.scale) * devicePixelRatio,
+          );
+          const k = (i + j * canvas.width) * 4;
+          return data[k] > 235 && data[k + 1] > 229 && data[k + 2] > 202;
+        };
+        // A control and a venue share the road node. Sample away
+        // from their dots on the long strokes and centrally on fragments.
+        const count = southMarks.slice(0, 16).filter(({ a, b }, index) => {
+          const fraction = index < 14 ? 0.31 : 0.5;
+          return ink([
+            a[0] + (b[0] - a[0]) * fraction,
+            a[1] + (b[1] - a[1]) * fraction,
+          ]);
+        }).length;
+        const gap = ink(southPoint(0, 4.14));
+        rows.push({ width, starts, layout, drift, count, gap, elapsed });
+      }
+      return rows;
+    });
+    for (const r of rows) {
+      console.log(JSON.stringify({ ratio, ...r }));
+      assert.deepEqual(r.starts, [25535, -25537]);
+      assert.ok(r.layout <= 8 && r.drift < 1e-8);
+      assert.equal(r.count, 16);
+      assert.equal(r.gap, false);
+    }
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

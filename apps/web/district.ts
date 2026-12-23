@@ -29,6 +29,7 @@ import {
 } from "../../core/alferez-sur.ts";
 import { alferez, alferezMarks } from "../../core/alferez.ts";
 import { feria, feriaMarks } from "../../core/feria.ts";
+import { pilarBoundary, pilarMarks, pilarPoint } from "../../core/pilar.ts";
 import { centre, divider, island, markings } from "../../core/lazaro.ts";
 import plan from "../../core/parque.json";
 import { hoyaAxis, offset } from "../../core/parking.ts";
@@ -70,6 +71,19 @@ export function district(net: Network) {
       }))
     : [];
   const origin = hoyaAxis(net)?.origin;
+  // Share the footprint, islands and individual stripe widths with the
+  // tyre contact model. The doubled bridges belong to an even-odd ring.
+  const pilar = new Path2D(),
+    paint = new Map<number, Path2D>();
+  const anchor = pilarPoint(0, 0);
+  for (const p of pilarBoundary) pilar.lineTo(...p);
+  pilar.closePath();
+  for (const { a, b, width } of pilarMarks) {
+    const stripe = paint.get(width) ?? new Path2D();
+    stripe.moveTo(...a);
+    stripe.lineTo(...b);
+    paint.set(width, stripe);
+  }
   // Paths are cached by width. The high-zoom map shares the world stencil.
   const court = new Path2D(),
     track = new Path2D(),
@@ -186,6 +200,17 @@ export function district(net: Network) {
         ctx.stroke(path);
       }
     else if (origin && scale > 1.3) {
+      ctx.save();
+      ctx.translate(anchor.x, anchor.z);
+      ctx.fillStyle = "#717276";
+      ctx.fill(pilar, "evenodd");
+      ctx.lineCap = "butt";
+      ctx.strokeStyle = "#fcf5dd";
+      for (const [width, stripe] of paint) {
+        ctx.lineWidth = width;
+        ctx.stroke(stripe);
+      }
+      ctx.restore();
       ctx.save();
       ctx.beginPath();
       ctx.arc(farinos.x, farinos.z, farinos.kerb, 0, Math.PI * 2);

@@ -1,5 +1,7 @@
 import busLine from "../../core/transit.json";
 import { district } from "./district.ts";
+import { pilarWalks } from "../../core/pilar.ts";
+import { at } from "../../core/light-frame.ts";
 import { venues, approach } from "../../core/venues.ts";
 import { controlled } from "../../core/traffic.ts";
 import {
@@ -244,8 +246,11 @@ export class Island {
       canvas.height = Math.round(h * ratio);
     }
     const c = canvas.getContext("2d")!;
-    const X = (x: number) => this.cx + (x - this.center.x) * s,
-      Y = (z: number) => this.cy + (z - this.center.z) * s;
+    // Resolve the canvas layout once per draw. At island scale each
+    // getter would otherwise query the DOM for every projected endpoint.
+    const { cx, cy } = this;
+    const X = (x: number) => cx + (x - this.center.x) * s,
+      Y = (z: number) => cy + (z - this.center.z) * s;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
     c.fillStyle = "#0a1a27";
     c.fillRect(0, 0, w, h);
@@ -268,10 +273,12 @@ export class Island {
       !overlay &&
       !this.quality &&
       s > 0.18 &&
-      X(45900) > 0 &&
-      X(44950) < w &&
-      Y(11800) > 0 &&
-      Y(10800) < h;
+      ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
+        (s > 1.3 &&
+          X(46400) > 0 &&
+          X(46050) < w &&
+          Y(10310) > 0 &&
+          Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),
@@ -401,6 +408,21 @@ export class Island {
       px = X(pt.x),
       py = Y(pt.z);
     const reserved = [[px - 25, py - 55, px + 25, py + 20]];
+    const crossings: number[][] = [];
+    if (local && s > 1.3) {
+      // Keep street and venue names off the stripes and stopping lines.
+      for (const { axis, u, half } of pilarWalks) {
+        const p = at(u, 0, axis),
+          x = X(p.x),
+          y = Y(p.z);
+        const a = Math.abs(Math.sin(axis.yaw)),
+          b = Math.abs(Math.cos(axis.yaw));
+        const dx = (half * a + 3.6 * b) * s,
+          dy = (half * b + 3.6 * a) * s;
+        crossings.push([x - dx, y - dy, x + dx, y + dy]);
+      }
+      reserved.push(...crossings);
+    }
     function space(x: number, y: number, len: number, high: number) {
       if (
         reserved.some(
@@ -471,15 +493,30 @@ export class Island {
               ? y - 44
               : y - 7
             : y - 13;
-      if (!space(lx, ly, l + 5, sz * words.length * 0.57 + 4) && i !== 0)
-        continue;
+      const extent = sz * words.length * 0.57 + 4;
+      let baseline = ly;
+      if (!space(lx, ly, l + 5, extent) && i !== 0) {
+        if (kind !== "venue" || !local || s <= 1.3) continue;
+        const above = Math.min(
+          ly,
+          ...crossings
+            .filter(
+              ([left, top, right, bottom]) =>
+                x >= left && x <= right && y >= top && y <= bottom,
+            )
+            .map(([, top]) => top - extent - 3),
+        );
+        if (above === ly || above < extent || !space(lx, above, l + 5, extent))
+          continue;
+        baseline = above;
+      }
       c.fillStyle = kind === "venue" ? "#ffd478" : "#fafcfc";
       c.shadowColor = "#081621";
       c.shadowBlur = 5;
       c.strokeStyle = "#0b1c25b0";
       c.lineWidth = 3;
       words.forEach((v, j) => {
-        const a = ly + (j - (words.length - 1) / 2) * (sz + 2);
+        const a = baseline + (j - (words.length - 1) / 2) * (sz + 2);
         c.strokeText(v, lx, a);
         c.fillText(v, lx, a);
       });
