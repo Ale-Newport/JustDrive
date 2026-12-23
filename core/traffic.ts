@@ -1,4 +1,12 @@
-import { pirezLane, PirezPriority, isPirez } from "./pirez-lanes.ts";
+import { aulagaNode } from "./aulaga.ts";
+import {
+  pirezLane,
+  PirezPriority,
+  isPirez,
+  aulagaLane,
+  changeJunction,
+  laneProgress,
+} from "./pirez-lanes.ts";
 import { pirez, pirezNode } from "./pirez.ts";
 import { DiazMerges } from "./diaz-traffic.ts";
 import { harald, flickWalk, flickPerson, flickSetback } from "./harald.ts";
@@ -216,6 +224,7 @@ export class Traffic {
   net: Network;
   density: number;
   private pirezPriority = new PirezPriority();
+  private aulagaPriority = new PirezPriority(aulagaNode);
   private priority: FeriaPriority;
   private ovalMerges: DiazMerges;
   private harald = new HaraldPriority();
@@ -289,6 +298,7 @@ export class Traffic {
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
         distance(pos, pirez) < 24 ||
+        distance(pos, aulagaNode) < 24 ||
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
@@ -370,7 +380,9 @@ export class Traffic {
     );
     const buses = this.service.actors;
     this.harald.update(this.agents, dt, player);
+    for (const a of this.agents) changeJunction(net, a);
     this.pirezPriority.update(this.agents, player, buses);
+    this.aulagaPriority.update(this.agents, player, buses);
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
@@ -420,9 +432,14 @@ export class Traffic {
         }
       }
       if (!a.lane && a.next) {
-        const lane = haraldLane(net, i, a.next) ?? pirezLane(net, i, a.next);
+        const lane =
+          haraldLane(net, i, a.next) ??
+          pirezLane(net, i, a.next) ??
+          aulagaLane(net, i, a.next);
         if (lane) {
-          a.t = Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
+          a.t = isPirez(lane)
+            ? laneProgress(a, lane, net)
+            : Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
           a.lane = lane;
         }
       }
@@ -501,6 +518,7 @@ export class Traffic {
       }
       const reserve =
         this.pirezPriority.gap(a) ??
+        this.aulagaPriority.gap(a) ??
         this.harald.gap(a) ??
         this.priority.gap(a, time, dt, this.agents, player, buses, (k) => {
           const node = alferez.stripes[k].node;
@@ -807,6 +825,21 @@ export class Traffic {
         )
           gap = Math.min(gap, farinosGap(net, a, b as Agent, along, across));
         if (plannedCar(b) && oppositeSlip(a, b.edge)) continue;
+        // A leader curving into the holding pocket leaves the straight
+        // cone before the rear clears the queue. Keep its arc-length gap.
+        if (
+          plannedCar(b) &&
+          isPirez(a.lane) &&
+          isPirez(b.lane) &&
+          !a.lane.index &&
+          !b.lane.index &&
+          a.lane.site === aulagaNode &&
+          a.lane.edges[0].edge === b.lane.edges[0].edge
+        ) {
+          const lead =
+            b.t * b.lane.edges[0].length - a.t * a.lane.edges[0].length;
+          if (lead > 0) gap = Math.min(gap, lead - 3.12);
+        }
         // At the STOP a bending lane briefly points at the opposite queue.
         // The reservation already keeps their swept paths separated.
         if (

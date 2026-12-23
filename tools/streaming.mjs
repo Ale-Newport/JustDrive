@@ -144,7 +144,8 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const fromNorth = process.argv.includes("--pirez");
+  const island = process.argv.includes("--aulaga");
+  const fromNorth = island || process.argv.includes("--pirez");
   const school = fromNorth || process.argv.includes("--saramago");
   const avenue = process.argv.includes("--avenue");
   const mall = process.argv.includes("--mall");
@@ -182,7 +183,9 @@ async function drive(page, url, module) {
       .filter({
         hasText: school
           ? fromNorth
-            ? "Albahaca · Hacia Hoya del Enamorado"
+            ? island
+              ? "Albahaca · Isleta de Aulaga"
+              : "Albahaca · Hacia Hoya del Enamorado"
             : "Guagua 35 · Albahaca hacia La Ballena"
           : avenue
             ? "Semáforo · Avenida Pintor Felo Monzón"

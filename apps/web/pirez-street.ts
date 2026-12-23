@@ -1,3 +1,12 @@
+import {
+  aulagaRims,
+  armSpans,
+  armPoint,
+  armCuts,
+  section,
+  northStations,
+  verges,
+} from "../../core/aulaga.ts";
 import type { Batch, V } from "./world.ts";
 import { at } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/saramago.ts";
@@ -37,10 +46,11 @@ export function pirezStreet(
   };
   // The two transverse grids and the fans meet at q=6.35. Only one
   // sector emits each slab, even on the cell boundary through the bend.
-  for (const branch of [false, true]) {
-    const cuts = branch ? arm : spine,
-      profile = branch ? sideRoad : outer,
-      n = branch ? 8 : 10;
+  for (const [cuts, profile, n] of [
+    [spine, outer, 10],
+    [arm, sideRoad, 8],
+    [northStations, section, 10],
+  ] as const) {
     const lane = (u: number, i: number) =>
       f(...lerp(profile(u, -1), profile(u, 1), i / n));
     for (let j = 1; j < cuts.length; j++) {
@@ -74,7 +84,47 @@ export function pirezStreet(
         );
     }
   }
-  for (const path of pirezRims) {
+  // Stretch the same station grid across the flare. Every slab owns
+  // its sector independently, including the 10560 m tile boundary.
+  for (let i = 1; i < armSpans.length; i++) {
+    const p = (j: number, k: number) => armPoint(j, armCuts[k][1]);
+    for (let k = 1; k < armCuts.length; k++) {
+      const a = p(i - 1, k - 1),
+        d = p(i, k);
+      if (owns(lerp(a, d, 0.5)))
+        pavement.quad(
+          f(...a),
+          f(...p(i - 1, k)),
+          f(...d),
+          f(...p(i, k - 1)),
+          road,
+        );
+    }
+    for (const verge of verges) {
+      const a = verge[i - 1],
+        d = verge[i];
+      if (!owns([(a.u + d.u) / 2, (a.q + d.q) / 2])) continue;
+      const start = b.xyz.length;
+      const gravel = (pt: typeof a, w: number) =>
+        f(pt.u + pt.nx * w, pt.q + pt.nz * w, w === 0 ? 0 : 0.018);
+      for (const w of [0, 0.8, 1.6])
+        b.quad(
+          gravel(a, w),
+          gravel(d, w),
+          gravel(d, w + 0.8),
+          gravel(a, w + 0.8),
+          0x89765b,
+        );
+      b.pavement.add(
+        start,
+        b.xyz.length,
+        5,
+        Math.cos(albahaca.yaw),
+        Math.sin(albahaca.yaw),
+      );
+    }
+  }
+  for (const path of [...pirezRims, ...aulagaRims]) {
     for (let j = 1; j < path.length; j++) {
       const a = path[j - 1],
         r = path[j],

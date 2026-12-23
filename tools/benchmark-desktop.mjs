@@ -16,7 +16,8 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
-const fromNorth = process.argv.includes("--pirez");
+const island = process.argv.includes("--aulaga");
+const fromNorth = island || process.argv.includes("--pirez");
 const school = fromNorth || process.argv.includes("--saramago");
 const avenue = process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
@@ -64,7 +65,9 @@ for (const launch of ["new", "reuse"]) {
         .filter({
           hasText: school
             ? fromNorth
-              ? "Albahaca · Hacia Hoya del Enamorado"
+              ? island
+                ? "Albahaca · Isleta de Aulaga"
+                : "Albahaca · Hacia Hoya del Enamorado"
               : "Guagua 35 · Albahaca hacia La Ballena"
             : avenue
               ? "Semáforo · Avenida Pintor Felo Monzón"
@@ -293,7 +296,9 @@ for (const launch of ["new", "reuse"]) {
         path:
           (school
             ? fromNorth
-              ? ".cache/benchmark-pirez-"
+              ? island
+                ? ".cache/benchmark-aulaga-"
+                : ".cache/benchmark-pirez-"
               : ".cache/benchmark-saramago-"
             : avenue
               ? ".cache/benchmark-avenue-"

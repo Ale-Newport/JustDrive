@@ -230,6 +230,21 @@ export const venues = [
     road: { x: 45950.51, z: 10623.358 },
     reverse: true,
   },
+  {
+    name: "Aulaga · Entrada en Albahaca",
+    way: 159554256,
+    x: 45936.8,
+    z: 10603.7,
+    road: { x: 45929.662, z: 10599.744 },
+  },
+  {
+    name: "Albahaca · Isleta de Aulaga",
+    way: 44886592,
+    x: 45951.7,
+    z: 10611.9,
+    road: { x: 45956.07, z: 10579.194 },
+    reverse: true,
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

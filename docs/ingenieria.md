@@ -51,11 +51,47 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Aulaga y el ensanchamiento de Albahaca
+
+En [el perfil de Aulaga](../core/aulaga.ts) el tramo nuevo va de 177,60 a 257,06 m sobre el eje del instituto. El [visor](../apps/web/pirez-street.ts) comparte 51 cortes con la embocadura de la vía lateral. Los dos perfiles exteriores se estrechan hasta una sección estimada de 3,90 m en la curva. Las tres polilíneas de acera aportan 276 tramos sólidos. El [talud oriental](../apps/web/aulaga-bank.ts) tiene 38 secciones de dos metros con colisión de carrocería. La explanación del [terreno](../core/formation.ts) se amplía hasta 9,78 m del eje cartográfico para evitar que la pendiente atraviese la acera.
+
+En los márgenes de Aulaga se calcula la distancia firmada al segmento más próximo. La normal cambia con la curva. Su proyección sobre la huella, orientada según la dirección de la rueda, da la fracción de apoyo sobre grava. Esa fracción mezcla la adherencia y el desnivel local. En Albahaca se usa la misma geometría para pintar el cebreado y calcular su intersección con el neumático.
+
+Los seis [movimientos de Aulaga](../core/pirez-lanes.ts) tienen una reserva de paso independiente de la de Germán Pirez. Los vehículos que ya han cruzado y pasan a la segunda intersección cambian de reserva a 173 m del origen del instituto. Se conserva la distancia longitudinal en ese marco, con búsqueda en la curva de destino. Proyectar el centro del vehículo sobre el segmento de la red introducía un salto de hasta cuatro centímetros. En la cola se sigue midiendo la separación por distancia sobre la trayectoria al empezar a divergir los coches.
+
+Con los recortes del [instituto](palmas.md#la-isleta-pintada-de-aulaga) en la caché y el mapa preparado se puede reproducir el análisis. Las capturas y la prueba de navegadores requieren el servidor de desarrollo en el puerto 5173. La prueba de Electron usa la compilación local.
+
+```sh
+.venv/bin/python geo/aulaga.py
+node --import tsx --test tests/aulaga.test.ts
+node --import tsx tools/aulaga-braking.mjs
+for site in --aulaga --pirez
+do
+  for group in --single --queue
+  do
+    for weather in --dry --rain
+    do
+      node --import tsx tools/pirez-traffic.mjs "$site" "$group" "$weather"
+      node --import tsx tools/pirez-traffic.mjs "$site" "$group" "$weather" --linked
+    done
+  done
+done
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/park-front.mjs --saramago
+node tools/park-front.mjs --saramago --low
+node tools/park-front.mjs --saramago --rain
+node tools/park-front.mjs --saramago --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --aulaga
+npm run build
+node tools/benchmark-desktop.mjs --aulaga
+```
+
 ## Germán Pirez y las dos esquinas de Albahaca
 
-La [sección del cruce](../core/pirez.ts) prolonga Albahaca desde los 148 hasta los 187,19 m en el eje del instituto. La rama hacia el este ocupa otros 23,38 m a partir del borde de la calzada. Los dos perfiles terminan en la sección genérica de la red. Cada esquina une el asfalto mediante un abanico y redondea el bordillo con sus propios radios. Las siete polilíneas del [visor](../apps/web/pirez-street.ts) también definen los 176 tramos de contacto alto de los neumáticos. Los cerramientos del [recinto](../apps/web/pirez-lot.ts) se comprueban contra la carrocería.
+La [sección del cruce](../core/pirez.ts) prolonga Albahaca desde los 148 hasta los 177,60 m en el eje del instituto. La rama hacia el este ocupa otros 23,38 m a partir del borde de la calzada. El perfil norte continúa hacia Aulaga y el este empalma con la sección genérica de la red. Cada esquina une el asfalto mediante un abanico y redondea el bordillo con sus propios radios. Las siete polilíneas del [visor](../apps/web/pirez-street.ts) también definen los 146 tramos de contacto alto de los neumáticos. Los cerramientos del [recinto](../apps/web/pirez-lot.ts) se comprueban contra la carrocería.
 
-Se proyecta la huella de cada rueda sobre 200 trazos y 16 rejillas en el conjunto de Albahaca y Germán Pirez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
+Se proyecta la huella de cada rueda sobre 289 trazos y 21 rejillas en el conjunto de Albahaca, Aulaga y Germán Pirez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
 
 Las [seis trayectorias](../core/pirez-lanes.ts) se recorren por distancia sobre curvas cúbicas. Se ordenan los conflictos por aproximación, maniobra y distancia a la espera. Se anticipa el tráfico prioritario que alcanzaría esa posición en menos de 3,6 s y se proyecta el movimiento del jugador y de las guaguas durante cinco segundos. Una segunda entrada hacia el este espera si hay un coche entre la esquina y el paso. La petición del peatón sigue activa hasta que recorre los 8,74 m entre ambas aceras. Las velocidades, separaciones y los tiempos de decisión son parámetros del simulador.
 

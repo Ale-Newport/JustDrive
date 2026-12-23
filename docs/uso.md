@@ -386,6 +386,12 @@ En **Punto de partida → Germán Pirez · Ceda el paso en Albahaca**, activa el
 
 Para llegar desde el norte, elige **Albahaca · Hacia Hoya del Enamorado**. Busca las cuatro bandas antes del cruce y la calle que entra por la izquierda. Prueba el mismo recorrido con lluvia. Los neumáticos pierden agarre de forma progresiva al pisar las marcas blancas. Puedes consultar [las distancias simuladas y los controles sin pintura](pruebas.md#germán-pirez-y-las-colas-de-albahaca).
 
+### El giro de Aulaga y la isleta de Albahaca
+
+En **Punto de partida**, elige **Albahaca · Isleta de Aulaga** para avanzar hacia Hoya del Enamorado. Verás dos filas de marcas de aparcamiento. Cuando se abre la calzada, el ramal de Aulaga queda a la derecha y el cebreado a la izquierda. Con tráfico alto puede pasar una [guagua de la línea 35](media/aulaga-35.jpg) en sentido contrario.
+
+Para entrar desde la bocacalle, elige **Aulaga · Entrada en Albahaca**. El asfalto se ensancha después de la curva. En la cámara libre puedes examinar el límite de la grava, la [isleta a ras del suelo](media/aulaga-lluvia.jpg) y la [rejilla junto al bordillo](media/aulaga-rejilla.jpg). La pintura, el metal y la grava modifican el agarre de cada rueda por separado. [Consulta las pruebas y sus límites](pruebas.md#de-aulaga-a-germán-pirez).
+
 ### Frenada en Manuel de Falla
 
 Entra en **Academia → 8. Frenada progresiva**. La demostración usa el compacto automático y no guarda una sesión. Elige **Preparar salida** y luego **Iniciar conducción** para practicar con tu coche y tus ajustes. Si buscas el paso sin el ejercicio, elige **Paso elevado de Manuel de Falla** como punto de partida en conducción libre.

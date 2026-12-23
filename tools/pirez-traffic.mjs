@@ -2,21 +2,23 @@ import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
 import { albahaca } from "../core/saramago.ts";
-import { pirezLane } from "../core/pirez-lanes.ts";
+import { pirezLane, aulagaLane } from "../core/pirez-lanes.ts";
 import { pirez, pirezRow } from "../core/pirez.ts";
 import { at, frame } from "../core/light-frame.ts";
 import { trafficModel, hullContact } from "../core/contact.ts";
 import { cars } from "../core/vehicle.ts";
 
-const observer = at(173, 21, albahaca);
-const sides = [30836, -30837, -56654];
+const west = process.argv.includes("--aulaga");
+const observer = at(west ? 193 : 173, 21, albahaca);
+const sides = west ? [30837, -30838, 57038] : [30836, -30837, -56654];
 const variants = sides.map((edge) =>
   net.choices(edge).map((next) => ({
     edge,
     next,
-    turn: pirezLane(net, edge, next).pirezTurn,
+    turn: (west ? aulagaLane : pirezLane)(net, edge, next).pirezTurn,
   })),
 );
+const linked = process.argv.includes("--linked");
 const queue = process.argv.includes("--queue");
 const wet = process.argv.includes("--rain");
 const issues = [],
@@ -38,13 +40,19 @@ for (const south of variants[0])
         const traffic = new Traffic(net, 1, 123, wet);
         traffic.agents = routes.map(({ edge, next }, i) => {
           const slot = (i + index) % 8;
-          const t = queue
-            ? i < 3
-              ? [0.41, 0.335, 0.37][i]
-              : 0
-            : i === 1
-              ? (index % 4) * 0.068
-              : 0;
+          const t = west
+            ? queue
+              ? i < 3
+                ? [0.445, 0.69, 0.377][i]
+                : [0.16, 0.52, 0][i - 3]
+              : [0.34, 0.4 + (index % 4) * 0.078, 0][i]
+            : queue
+              ? i < 3
+                ? [0.41, 0.335, 0.37][i]
+                : 0
+              : i === 1
+                ? (index % 4) * 0.068
+                : 0;
           return {
             ...net.point(edge, t, true),
             edge,
@@ -88,9 +96,22 @@ for (const south of variants[0])
                 fail(a, person);
             }
           }
-          traffic.agents = traffic.agents.filter(
-            (a) => a.edge !== routes[carsHere.indexOf(a)].next || a.t < 0.98,
-          );
+          traffic.agents = traffic.agents.filter((a) => {
+            const goal = routes[carsHere.indexOf(a)].next;
+            if (linked && Math.abs(goal) === 30837) {
+              // Keep the car while it negotiates the second junction,
+              // whichever of its two exits the seeded driver chooses.
+              return !net.choices(goal).includes(a.edge) || a.t < 0.98;
+            }
+            if (a.edge !== goal) return true;
+            // The next reservation starts in the middle of the link
+            // between the two junctions. Stop tracking at the handoff.
+            if (Math.abs(goal) === 30837) {
+              const u = frame(a, albahaca).u;
+              return goal > 0 ? u < 172.35 : u > 173.65;
+            }
+            return a.t < 0.98;
+          });
           if (!traffic.agents.length) {
             times.push(n / 30);
             break;
@@ -102,6 +123,8 @@ for (const south of variants[0])
 console.log(
   JSON.stringify({
     wet,
+    linked,
+    west,
     queue,
     completed: times.length,
     shortest: Math.min(...times),

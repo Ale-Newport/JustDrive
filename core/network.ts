@@ -102,6 +102,7 @@ import {
 } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
+import { aulagaPoint, sideLane } from "./aulaga.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
 import { Palmas } from "./palmas.ts";
@@ -426,7 +427,7 @@ export class Network {
       (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
         distance(this.node(this.to(Math.abs(i))), south) < 0.3);
     const school =
-      way && schoolWay(way[0]) && p.z >= 10610 && p.z <= 10814 && p.x < 45990;
+      way && schoolWay(way[0]) && p.z >= 10539 && p.z <= 10814 && p.x < 45990;
     const fondos =
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
@@ -742,6 +743,11 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && r[0] === 44886592) {
+      const z = i > 0 ? a.z : b.z;
+      if (Math.abs(z - 10645.6) < 0.1 || Math.abs(z - 10611.9) < 0.1)
+        return aulagaPoint(a, b, t, Math.sign(i));
+    }
     const oval = lane && this.diaz?.get(i);
     if (oval) return oval.position(t);
     if (lane && r[0] === 158805039) {
@@ -811,6 +817,11 @@ export class Network {
         ),
       };
     }
+    const west =
+      r[0] === 159554256 &&
+      (Math.abs((i > 0 ? a.x : b.x) - 45936.8) < 0.1 ||
+        Math.abs((i > 0 ? a.x : b.x) - 45920.2) < 0.1);
+    if (lane && west) return sideLane(a, b, yaw, t, Math.sign(i));
     const off = lane
       ? r[0] === sharedWay
         ? Math.sign(i) * patios.lugo.offset

@@ -1,3 +1,4 @@
+import { section } from "../core/aulaga.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
@@ -73,9 +74,9 @@ test("Germán Pirez · las tres ortofotos conservan la evidencia y las ausencias
     survey.cover.filter(([, , , b, c]) => b > 0.24 || c > 0.24).length,
     9,
   );
-  assert.equal(pirezMarks.length, 34);
-  assert.equal(schoolMarks.length, 200);
-  assert.equal(pirezSegments.length, 176);
+  assert.equal(pirezMarks.length, 33);
+  assert.equal(schoolMarks.length, 289);
+  assert.equal(pirezSegments.length, 146);
 });
 
 test("Albahaca · el cruce enlaza las tres secciones sin saltos ni bordillo en la embocadura", () => {
@@ -86,10 +87,9 @@ test("Albahaca · el cruce enlaza las tres secciones sin saltos ni bordillo en l
       near(old[0], start[0]);
       near(old[1], start[1]);
     }
-    const last = net.segment(30837),
-      east = net.segment(56655);
+    const east = net.segment(56655);
     for (const d of [0, 2.1]) {
-      const target = offset({ ...last.a, yaw: last.yaw }, 30, s * (3.12 + d));
+      const target = road(...section(mainEnd, s, d));
       near(distance(road(...outer(mainEnd, s, d)), target), 0);
       const side = offset({ ...east.a, yaw: east.yaw }, 9, -s * (3.12 + d));
       near(distance(road(...sideRoad(branchEnd, s, d)), side), 0);
@@ -149,7 +149,7 @@ test("Germán Pirez · las cinco rejillas comparten orientación y pérdida parc
   for (const [j, { a, b, width }] of pirezGrates.entries()) {
     const p = road((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     p.yaw += Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const m = schoolDrains.at(j - 5)!;
+    const m = schoolDrains.at(j - 10)!;
     near(p.x, albahaca.x + (m.a[0] + m.b[0]) / 2);
     near(p.z, albahaca.z + (m.a[1] + m.b[1]) / 2);
     const patch = (d: number) => {

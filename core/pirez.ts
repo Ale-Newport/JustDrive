@@ -65,8 +65,7 @@ for (const [, m] of survey.dashes)
   line(m.x - m.width / 2, 0.397, m.x + m.width / 2, 0.397, 0.138);
 line(144.72, 0.306, 153.18, 0.397, 0.144);
 line(161.32, 0.397, 173.3, 0.46, 0.144);
-line(173.3, 0.46, 178, 0.32, 0.144);
-line(178, 0.32, 183.65, -0.29, 0.144);
+line(173.3, 0.46, 177.6, 0.32, 0.144);
 line(148.38, -4.39, 150.55, -5.42, 0.12);
 line(144.8, 5.99, 157.5, 5.99, 0.105);
 line(157.5, 5.99, 171.6, 6.055, 0.105);
@@ -106,23 +105,13 @@ export function pirezPaving(q: number, d: number) {
   return lip + (0.144 - lip) * clamp((d - 0.84) / 1.7);
 }
 
-export const mainEnd = 187.18954066343528,
+export const mainEnd = 177.6,
   branchEnd = 29.73446471213272;
 export const mouth = 6.35;
 const west = -5.75;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const outer = (u: number, side: number, depth = 0): UV => {
-  const bend = -0.0137889180342;
-  const t = clamp((u - 177.6) / (mainEnd - 177.6)),
-    off = side * (3.12 + depth);
-  return [
-    u - t * off * Math.sin(bend),
-    mix(
-      (side < 0 ? west : mouth) + side * depth,
-      -0.30549446378 + off * Math.cos(bend),
-      t,
-    ),
-  ];
+  return [u, (side < 0 ? west : mouth) + side * depth];
 };
 export const sideRoad = (q: number, side: number, depth = 0): UV => {
   const bend = 1.591871830166,
@@ -164,7 +153,7 @@ function round(side: number) {
   });
 }
 export const corners = [round(-1), round(1)];
-function grid(a: number, b: number, breaks: number[]) {
+export function grid(a: number, b: number, breaks: number[]) {
   const cuts = [a, b, ...breaks.filter((p) => p > a && p < b)];
   for (let t = a + 0.73; t < b; t += 0.73)
     if (cuts.every((q) => Math.abs(t - q) > 0.07)) cuts.push(t);
@@ -199,9 +188,7 @@ function kerb(t: number, s: number, branch: boolean): Rim {
   if (s < 0) depth = branch ? mix(1.35, 2.58, clamp((t - 8.09) / 6)) : depth;
   else if (!branch && t < 154)
     depth = mix(2.58, 1.35, clamp((t - 148) / (south - 1.75 - 148)));
-  const taper = branch
-    ? clamp((t - 26.9) / (branchEnd - 26.9))
-    : clamp((t - 177.6) / (mainEnd - 177.6));
+  const taper = branch ? clamp((t - 26.9) / (branchEnd - 26.9)) : 0;
   depth = mix(depth, 2.1, taper);
   return {
     edge: profile(t, s),
@@ -223,30 +210,33 @@ export const pirezRims = [
     arm.filter((t) => t >= mouth + shape(s).rq).map((t) => kerb(t, s, true)),
   ),
 ];
-export const pirezSegments = pirezRims
-  .flatMap((row) =>
-    row.slice(1).map((next, j) => {
-      const rim = row[j],
-        p = at(...rim.edge, albahaca),
-        q = at(...next.edge, albahaca),
-        r = at(...rim.back, albahaca);
-      const dx = q.x - p.x,
-        dz = q.z - p.z,
-        length = Math.hypot(dx, dz);
-      const side = Math.sign((r.x - p.x) * dz - (r.z - p.z) * dx);
-      return {
-        x: p.x,
-        z: p.z,
-        nx: (-side * dz) / length,
-        nz: (side * dx) / length,
-        tx: dx / length,
-        tz: dz / length,
-        length,
-        height: (rim.height + next.height) / 2,
-      };
-    }),
-  )
-  .filter((s) => s.height > 0.072);
+export function curbSegments(rows: Rim[][]) {
+  return rows
+    .flatMap((row) =>
+      row.slice(1).map((next, j) => {
+        const rim = row[j],
+          p = at(...rim.edge, albahaca),
+          q = at(...next.edge, albahaca),
+          r = at(...rim.back, albahaca);
+        const dx = q.x - p.x,
+          dz = q.z - p.z,
+          length = Math.hypot(dx, dz);
+        const side = Math.sign((r.x - p.x) * dz - (r.z - p.z) * dx);
+        return {
+          x: p.x,
+          z: p.z,
+          nx: (-side * dz) / length,
+          nz: (side * dx) / length,
+          tx: dx / length,
+          tz: dz / length,
+          length,
+          height: (rim.height + next.height) / 2,
+        };
+      }),
+    )
+    .filter((s) => s.height > 0.072);
+}
+export const pirezSegments = curbSegments(pirezRims);
 
 export function pirezRamp(
   u: number,

@@ -217,8 +217,37 @@ try {
             view.world.avenueWalkers = people.walkers;
           }
         }
+        let actors = [],
+          service;
+        if (school && name === "serviceA") {
+          const { Traffic } = await import("/core/traffic.ts");
+          // Fixed observer off the road. Render the actors produced by
+          // 39 seconds of the same traffic and bus simulation as free drive.
+          const traffic = new Traffic(net, 3, 5, rain),
+            watch = at(188, 12, albahaca);
+          for (let n = 0; n <= 39 * 30; n++) {
+            if (n % 30 === 0) traffic.populate(watch);
+            traffic.tick(1 / 30, n / 30, watch, 0);
+          }
+          actors = traffic.participants;
+          view.world.avenueWalkers = traffic.school.walkers;
+          const bus = actors.find((a) => a.bus === 0);
+          const turning = traffic.agents.find(
+            (a) =>
+              a.lane?.pirezTurn === "NW" &&
+              Math.abs(frame(a, albahaca).u - 198) < 3,
+          );
+          if (!bus || !turning || Math.abs(frame(bus, albahaca).u - 190) > 2)
+            throw Error(
+              "Falta el encuentro con la línea 35 al girar hacia Aulaga",
+            );
+          service = {
+            bus: frame(bus, albahaca),
+            turn: frame(turning, albahaca),
+          };
+        }
         for (let i = 0; i < 6; i++) {
-          view.render(c, [], 2 + i / 30, night || rain);
+          view.render(c, actors, 2 + i / 30, night || rain);
           await new Promise((r) => requestAnimationFrame(r));
         }
         let coverage;
@@ -268,6 +297,8 @@ try {
                 },
                 albahaca,
               );
+              if (u >= 177.6) return name === "northLink";
+              if (name === "northLink") return false;
               if (q > 6.36 && u > 151) return arm === 4;
               return arm !== 4 && u > 70 === (arm === 1);
             }
@@ -492,7 +523,10 @@ try {
           });
         }
         let fixtures;
-        if ((avenue && name === "zebra2") || (school && name === "centre")) {
+        if (
+          (avenue && name === "zebra2") ||
+          (school && (name === "centre" || name === "island"))
+        ) {
           const { trunkContact } = await import("/core/contact.ts");
           const { offset } = await import("/core/parking.ts");
           const posts = [...view.world.trunks.values()]
@@ -515,7 +549,11 @@ try {
             if (!road) throw Error("Poste fuera de la avenida");
             const pose = { ...p, yaw: road.site.yaw };
             if (p.fixture === "lamp") {
-              const light = offset(pose, 0, school ? -2.28 : -1.945);
+              const light = offset(
+                pose,
+                0,
+                school ? -2.28 * Math.sign(frame(p, albahaca).q) : -1.945,
+              );
               if (
                 lamps.some(
                   ([x, , z]) => Math.hypot(x - light.x, z - light.z) < 0.001,
@@ -545,6 +583,21 @@ try {
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
         let barriers;
+        if (school && name === "endA") {
+          const { aulagaSurvey } = await import("/core/aulaga.ts");
+          const q = aulagaSurvey.bank[0].q;
+          const points = Array.from({ length: 38 }, (_, i) => 178 + 2 * i);
+          const hits = points.filter((u) =>
+            view.world.blocked(at(u, q, albahaca), 1.82, 4.35),
+          );
+          if (
+            points.some((u) =>
+              view.world.blocked(at(u, 5.1, albahaca), 1.82, 4.35),
+            )
+          )
+            throw Error("El talud invade la calzada este");
+          barriers = { hits: hits.length, count: points.length };
+        }
         if (school && name === "yardG") {
           const { yardFence } = await import("/apps/web/albahaca.ts");
           const { pirezRims, pirezSurvey } = await import("/core/pirez.ts");
@@ -563,6 +616,7 @@ try {
         const path = view.world.park;
         return {
           fixtures,
+          service,
           barriers,
           coverage,
           optics,
@@ -585,6 +639,14 @@ try {
         ["zebra0", 12, 2, [0.32, 0.1, 10.48], [0, 0.1, 0], 0],
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
+        ["northLink", 196, 2, [190, 0.36, 20], [190.05, 0.36, 0.1], 2],
+        ["serviceA", 205, 2, [208, -2.36, 1.68], [190.2, -2.26, 1.31], 3],
+        ["island", 180, 2, [181, 3.54, 1.75], [192, 0.47, 0.23], 2],
+        ["aulaga", 193, 2, [193, 2.4, 1.7], [198, -12, 1.02], 2],
+        ["drainA", 219, 2, [221.8, -3.3, 1.05], [219, -5, 0.09], 3],
+        ["return", 197, 2, [202.6, -2.61, 1.65], [186, -3.6, 0.57], 3],
+        ["boulevard", 228, 2, [232.5, -1.34, 1.64], [208, -2.36, 0.98], 3],
+        ["endA", 246, 2, [258.5, 1.4, 9], [233, 1, 0.05], 3],
         ["yardG", 28, 2, [34, -8, 9], [3, 0.7, 0.5], 5],
         ["depot", 128, 2, [150, 0.5, 2.1], [167, -19, 2], 2],
         ["walkG", 30, 2, [27, -1.7, 1.34], [17, -1, 1.16], 5],
@@ -761,7 +823,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school53-"
+          ? ".cache/school54-"
           : avenue
             ? ".cache/avenue51-"
             : mall
@@ -798,7 +860,9 @@ try {
       assert.deepEqual(
         row.fixtures,
         school
-          ? { posts: 9, lit: 6, impacts: 108, occupied: 0 }
+          ? low && row.name === "centre"
+            ? { posts: 10, lit: 7, impacts: 120, occupied: 0 }
+            : { posts: 11, lit: 8, impacts: 132, occupied: 0 }
           : {
               posts: 45,
               lit: 25,

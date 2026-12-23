@@ -363,6 +363,24 @@ Al este se han distribuido matas en 64 celdas de 2 × 2 m con más del 24 % de p
 
 Se estimaron los radios de las esquinas, la transición hacia el tramo de calle más estrecho, la señal vertical, las dos rampas táctiles y cinco rejillas. Falta medir sus cotas y contrastar sobre el terreno la prioridad señalizada, los accesos y la continuidad de las aceras hacia el este.
 
+### La isleta pintada de Aulaga
+
+En la unión de [Aulaga](https://www.openstreetmap.org/way/159554256) con [Albahaca](https://www.openstreetmap.org/way/44886592) se distinguen un ensanchamiento, marcas oblicuas y dos aceras de losetas claras y oscuras. El [análisis](../geo/aulaga.py) reutiliza los tres recortes del instituto del PNOA a 20 cm por píxel. Las distancias longitudinales aumentan hacia el norte y las transversales hacia el este.
+
+![Pintura de la isleta y enlace con la bocacalle en el simulador](media/aulaga-cenital.jpg)
+
+| Elemento | Evidencia y decisión |
+|---|---|
+| Isleta y líneas continuas | Se dibujaron 23 guías en la zona rayada y sus símbolos y otras once para el eje y los márgenes. En cada vuelo se busca el desplazamiento perpendicular que maximiza el contraste mediano respecto de los dos lados. Se exige una mediana de 13 niveles, al menos el 53 % de muestras por encima de 11 y un máximo de 20 cm de corrección aceptada. Hay respuesta en los tres vuelos para 30 guías, en dos para una y en uno para tres. Se usa la mediana de los desplazamientos válidos. |
+| Intermitentes | En 2021 hay dos grupos de ocho y seis trazos junto al ensanchamiento y otros dos de 18 y 24 junto a las aceras. Se localizan 55 de los 56 máximos tanto en máxima actualidad como en 2018. Se conservan las posiciones de máxima actualidad y una de 2021 al oeste. |
+| Bordes | Entre 206 y 250 m, el contraste supera 34 niveles en 440 de 440 perfiles al este y 271 al oeste en máxima actualidad. Las medianas de posición quedan a 6,60 y −5,25 m del eje de referencia. En 2021 y 2018 resultan 6,65 y −5,15 m. |
+| Aceras | Se repiten 18 paños oscuros al este y once al oeste en 2021. Hay coincidencia para 27 en máxima actualidad y 26 en 2018. Dos salientes claros al oeste, a 211,24 y 249,20 m, coinciden con 2021 y el primero también con 2018. Se interpretan como luminarias. |
+| Ladera | Una línea clara tras la acera este coincide en 353 de 355 perfiles en máxima actualidad. Su posición mediana es 9,40 m, frente a 10,00 y 10,20 m en los vuelos anteriores. Se interpreta como coronación de un muro. El relieve condiciona la altura que se representa. |
+
+Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 2 × 2 m. Con una desviación típica superior a 21 niveles aparecen 82 celdas al este y 24 al oeste. De las 106, 58 también superan el umbral en algún vuelo anterior. Esta medida recoge también sombras y suelo revuelto.
+
+Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
+
 ## Manuel de Falla y reductores
 
 Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 142 posiciones insulares y quedan 16 por revisar. El inventario depende de las etiquetas y de la cobertura del mapa.

@@ -146,6 +146,8 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En **Punto de partida → Albahaca · Isleta de Aulaga** conduces hacia Hoya del Enamorado junto a la [zona rayada](docs/media/aulaga-lluvia.jpg). Puedes cruzarte con la [línea 35](docs/media/aulaga-35.jpg). Para probar la incorporación desde el oeste hay una [segunda salida en Aulaga](docs/uso.md#el-giro-de-aulaga-y-la-isleta-de-albahaca).
+
 Desde **Germán Pirez · Ceda el paso en Albahaca** puedes [incorporarte a Albahaca](docs/uso.md#el-ceda-de-germán-pirez) entre el paso del instituto y las cuatro bandas de la entrada norte. La segunda salida, **Albahaca · Hacia Hoya del Enamorado**, permite recorrer el cruce en sentido sur.
 
 ![Cabina en la práctica de la línea 35 al dejar salir a la guagua de la parada 670](docs/media/albahaca-guagua.jpg)

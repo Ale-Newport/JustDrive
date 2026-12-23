@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## De Aulaga a Germán Pirez
+
+El 23 de diciembre de 2026 se reprodujo dos veces el [contraste de los tres vuelos](palmas.md#la-isleta-pintada-de-aulaga). Ambos resultados coincidieron byte por byte con [aulaga.json](../core/aulaga.json). Pasaron 428 pruebas de Node, cuatro de Python y la compilación. Vite avisó de tres módulos de más de 500 kB. Las 42 rutas de regresión sumaron 1.243,71 km en los 21 municipios, con 42 llegadas y cero reinicios.
+
+### Continuidad de los dos cruces
+
+En la primera versión de Aulaga se detectaron contactos en 32 de 64 encuentros con tres turismos y en los 64 con seis en seco. Al entrar y salir a la vez se solapaban las carrocerías. Además, el coche de detrás podía acelerar en cuanto el primero empezaba a girar. Se separaron los arcos de entrada y salida y se conservó la distancia al vehículo precedente durante la apertura de los carriles.
+
+El [ensayo](../tools/pirez-traffic.mjs) combina las ocho elecciones de salida de los tres brazos con ocho distribuciones de vehículos y velocidades. Con seis coches, el segundo de cada fila elige la otra maniobra. Se comprueban contactos entre vehículos y con peatones a 30 Hz. Para aislar cada cruce se termina el seguimiento al llegar al extremo del movimiento o al aproximarse a la transición del tramo compartido. En modo `--linked` el seguimiento continúa hasta que los turismos que usan ese tramo salen del segundo cruce.
+
+| Origen | Coches | Casos aislados en seco y lluvia | Casos enlazados en seco y lluvia | Tiempo máximo enlazado |
+|---|---:|---:|---:|---:|
+| Aulaga | 3 | 128 | 128 | 37,2 s |
+| Aulaga | 6 | 128 | 128 | 49,2 s |
+| Germán Pirez | 3 | 128 | 128 | 39,9 s |
+| Germán Pirez | 6 | 128 | 128 | 63,4 s |
+
+Se completaron los 512 escenarios aislados y sus 512 repeticiones enlazadas sin contactos detectados ni bloqueos. Los tiempos se redondean hacia arriba a una décima. Los [barridos geométricos](../tests/aulaga.test.ts) de los seis movimientos de Aulaga cubren 17.424 posiciones de las doce carrocerías. En ninguna se detectó invasión de bordillo ni contacto de las ruedas con la grava. El cambio entre trayectorias, en cuatro salidas a la altura de 173 m, introdujo menos de 1 mm de salto de posición en la muestra.
+
+Se muestreó cada sentido de la línea 35 a intervalos de 10 cm en los 23 m centrales. En 230 posiciones por sentido se comprobaron seis puntos del contorno. Quedaron al menos 50 cm hasta los márgenes de referencia y ningún punto coincidió con pintura. En las pruebas de servicio de las líneas 35 y 26 se observaron 160 visitas por configuración y 395 cruces peatonales en Albahaca en seco y 396 con lluvia, de los que 80 por configuración fueron en Germán Pirez. No se detectaron contactos con las guaguas ni bloqueos en esas series.
+
+![La línea 35 y un turismo que gira hacia Aulaga tras 39 segundos de simulación](media/aulaga-35.jpg)
+
+### Frenadas en la zona rayada y en la grava
+
+El [ensayo a 120 Hz](../tools/aulaga-braking.mjs) fuerza el paso sobre el cebreado o coloca una pareja de ruedas en el borde de la calzada. Se frena a fondo con el embrague pisado y sin corregir la dirección. Para cada modelo y sentido se repite la detención en seco, con 3 mm de agua y con 3 mm sustituyendo la contribución local de la pintura o la grava por asfalto. Son 24 comparaciones por fila y 216 frenadas en total.
+
+| Zona y velocidad | Seco | Con agua | Control mojado | Aumento frente al control de cada coche |
+|---|---:|---:|---:|---:|
+| Pintura a 30 km/h | 3,75–4,82 m | 5,89–6,88 m | 5,58–6,72 m | 0,16–0,48 m |
+| Pintura a 40 km/h | 6,70–8,41 m | 11,02–12,30 m | 10,14–11,72 m | 0,58–1,11 m |
+| Grava lateral a 25 km/h | 2,95–3,55 m | 4,25–4,73 m | 4,12–4,59 m | 0,10–0,19 m |
+
+Las 72 diferencias por parejas fueron positivas. En la grava el cambio absoluto de rumbo al parar bajo lluvia osciló entre 0,18 y 0,50°. Las cifras describen la respuesta del simulador ante maniobras deliberadas. Falta medir materiales, pendientes y vehículos reales.
+
+### Capturas y rendimiento en Albahaca
+
+En Chrome se comprobaron 38 vistas por configuración de día en alta y baja calidad, de noche y con lluvia. Las 2.790 muestras de marcas y rejillas por configuración cayeron sobre la calzada, incluidas las 846 del tramo norte. El contraste mínimo de las franjas de los pasos fue de 139 niveles de día en alta, 136 en baja y 51 con lluvia. Desde la isleta se comprobaron once postes, ocho luces alineadas y 132 contactos de prueba, sin intersecciones con las posiciones de circulación. La prueba de colisión detectó las 38 secciones del muro este y dejó libre la calzada. El control de Siete Palmas con lluvia cubrió otras 2.151 muestras sin huecos en Pintor Felo Monzón.
+
+Edge 159, Firefox 162 y WebKit 27.2 arrancaron en Calle Aulaga con agua configurada a 2,5 mm, alcanzaron 19, 18 y 19 km/h respectivamente y generaron el informe.
+
+En Electron se hicieron dos arranques locales en un Apple M2 Max arm64 a 1.920 × 1.080 desde **Albahaca · Isleta de Aulaga**, con tráfico alto, calidad alta y lluvia configurada a 3 mm. La [captura de cabina](media/aulaga-cabina.jpg) corresponde al segundo. Se midieron ocho ventanas de aceleración, frenada y espera por arranque.
+
+| Perfil | Menú | Carga | Intervalos | Presentaciones por segundo por ventana | Mayor percentil 95 | Máximo |
+|---|---:|---:|---:|---:|---:|---:|
+| Nuevo | 3,05 s | 7,69 s | 989 | 87,80–102,03 | 18,2 ms | 41,5 ms |
+| Reutilizado | 2,95 s | 3,06 s | 997 | 89,93–98,07 | 18,0 ms | 40,9 ms |
+
+No se midieron intervalos de más de 50 ms en estas dos sesiones cortas. Entre los avisos de iluminación y vista trasera transcurrieron 4,78 s y 1,07 s. Sigue pendiente aislar ese coste inicial y repetir en sesiones largas y otras GPU. [Comandos para reproducir los ensayos](ingenieria.md#aulaga-y-el-ensanchamiento-de-albahaca).
+
 ## Germán Pirez y las colas de Albahaca
 
 El 23 de diciembre de 2026 se reprodujo dos veces el [análisis de tres vuelos](palmas.md#germán-pirez-y-el-ceda-de-albahaca). Los dos resultados coincidieron byte por byte con [pirez.json](../core/pirez.json). Pasaron 421 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso de módulos de más de 500 kB. Las 42 rutas de regresión sumaron 1.243,71 km simulados, con 42 llegadas y cero reinicios.

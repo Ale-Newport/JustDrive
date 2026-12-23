@@ -63,6 +63,10 @@ for (const [app, type, opts] of [
         await page.locator("#street").innerText(),
         /Alférez Provisional/,
       );
+    } else if (process.argv.includes("--aulaga")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:31"]').click();
+      assert.match(await page.locator("#street").innerText(), /Aulaga/);
     } else if (process.argv.includes("--pirez")) {
       await page.click("#place");
       await page.locator('[data-go="venue:29"]').click();

@@ -50,9 +50,16 @@ export class Formation {
       if (r[8] || length < 0.1 || r[3] === 8) continue;
       const { a, b } = net.segment(i);
       const verge = r[0] === 32196776 ? 4.85 : r[3] >= 4 ? 2.1 : 0.6;
-      const radius = avenueEdge(r[0], a)
-        ? 8.4
-        : width(r) / 2 + lateralSpace(r, length, a.z) + verge;
+      // Include both pavements through the Aulaga flare. With the generic
+      // 6.24 m carriageway the hillside continued up through the east walk.
+      const northSchool =
+        r[0] === 44886592 &&
+        (Math.abs(a.z - 10645.6) < 0.1 || Math.abs(a.z - 10611.9) < 0.1);
+      const radius = northSchool
+        ? 9.78
+        : avenueEdge(r[0], a)
+          ? 8.4
+          : width(r) / 2 + lateralSpace(r, length, a.z) + verge;
       const axis = {
         x: a.x,
         z: a.z,

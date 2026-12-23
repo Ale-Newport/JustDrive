@@ -1,4 +1,10 @@
 import {
+  aulagaMarks,
+  aulagaGrates,
+  aulagaShoulder,
+  aulagaWay,
+} from "./aulaga.ts";
+import {
   albahaca,
   pirezMarks,
   pirezGrates,
@@ -24,6 +30,7 @@ export const schoolCrossing = (id?: number) =>
   id === pirezNode || id === 569077103 || id === 4278326020;
 export const schoolWay = (way: number) =>
   way === pirezWay ||
+  way === aulagaWay ||
   way === 44886592 ||
   way === 1248256105 ||
   way === 158895484;
@@ -78,8 +85,8 @@ for (const side of [-1, 1]) {
   for (let u = side === 1 ? 6.24 : 14.25; u < 132; u += 24)
     schoolGrates.push({ a: [u - 0.39, q], b: [u + 0.39, q], width: 0.34 });
 }
-schoolMarks.push(...pirezMarks);
-schoolGrates.push(...pirezGrates);
+schoolMarks.push(...pirezMarks, ...aulagaMarks);
+schoolGrates.push(...pirezGrates, ...aulagaGrates);
 export function schoolLocal(m: Mark): Mark {
   const point = ([u, q]: number[]): [number, number] => {
     const p = at(u, q, albahaca);
@@ -125,7 +132,8 @@ export function schoolContact(
   const heading = yaw - albahaca.yaw;
   if (u > 148) {
     grateContact(metal, u, q, heading, patch, tread, steer, scale);
-    pirezRamp(u, q, heading, patch, tread, steer, scale);
+    if (u > 177) aulagaShoulder(p, u, q, heading + steer, patch, tread, scale);
+    else pirezRamp(u, q, heading, patch, tread, steer, scale);
     return;
   }
   if (d < -0.56 || d > 4.9) return;

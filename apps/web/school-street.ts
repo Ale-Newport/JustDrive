@@ -1,3 +1,4 @@
+import { aulagaRims, aulagaSurvey } from "../../core/aulaga.ts";
 import { pirezStreet } from "./pirez-street.ts";
 import { pirezRims, pirezSurvey } from "../../core/pirez.ts";
 import type { Trunk } from "../../core/contact.ts";
@@ -84,7 +85,7 @@ const gutters = [-1, 1].flatMap((side) =>
     }),
   ),
 );
-for (const rim of pirezRims)
+for (const rim of [...pirezRims, ...aulagaRims])
   for (let i = 1; i < rim.length; i++)
     gutters.push(
       schoolLocal({ a: rim[i - 1].edge, b: rim[i].edge, width: 1.49 }),
@@ -258,39 +259,52 @@ export function schoolStreet(
   }
   pirezStreet(b, props, pavement, inside, road, f, posts);
   bindSchool(pavement);
-  for (const { u } of [...schoolSurvey.lamps, pirezSurvey.lamp]) {
-    const q = 6.96;
+  for (const { u, side } of [
+    ...[...schoolSurvey.lamps, pirezSurvey.lamp].map(({ u }) => ({
+      u,
+      side: 1,
+    })),
+    ...aulagaSurvey.lamps.map(([m]) => ({ u: m!.x, side: -1 })),
+  ]) {
+    const q = side > 0 ? 6.96 : -5.85;
     const p = at(u, q, albahaca);
     if (!inside(p.x, p.z)) continue;
     posts.push({ x: p.x, z: p.z, radius: 0.119, fixture: "lamp" });
     const steel = 0x626963;
     member(props, f(u, q, -0.18), f(u, q, 0.48), 0.238, 0.238, 0x4b5354);
     member(props, f(u, q, 0.48), f(u, q, 7.61), 0.138, 0.138, steel);
-    member(props, f(u, q, 7.55), f(u, q - 0.68, 8.04), 0.115, 0.115, steel);
     member(
       props,
-      f(u, q - 0.68, 8.04),
-      f(u, q - 1.85, 8.19),
+      f(u, q, 7.55),
+      f(u, q - side * 0.68, 8.04),
+      0.115,
+      0.115,
+      steel,
+    );
+    member(
+      props,
+      f(u, q - side * 0.68, 8.04),
+      f(u, q - side * 1.85, 8.19),
       0.089,
       0.089,
       steel,
     );
     member(
       props,
-      f(u, q - 1.7, 8.2),
-      f(u, q - 2.85, 8.22),
+      f(u, q - side * 1.7, 8.2),
+      f(u, q - side * 2.85, 8.22),
       0.43,
       0.134,
       0x596165,
     );
     member(
       props,
-      f(u, q - 1.82, 8.12),
-      f(u, q - 2.74, 8.14),
+      f(u, q - side * 1.82, 8.12),
+      f(u, q - side * 2.74, 8.14),
       0.36,
       0.043,
       0xffedb5,
     );
-    props.lamps.push(f(u, q - 2.28, 8.08));
+    props.lamps.push(f(u, q - side * 2.28, 8.08));
   }
 }
