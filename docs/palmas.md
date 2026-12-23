@@ -451,6 +451,24 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Plaza Barranco La Ballena
+
+En el extremo occidental de Virgen del Pilar, el [pasillo de sentido único](https://www.openstreetmap.org/way/429074833) recorre el [aparcamiento](https://www.openstreetmap.org/way/623585855) frente al [bloque de once plantas](https://www.openstreetmap.org/way/1300774471). En la isleta entre los accesos, la [parada 558](https://www.openstreetmap.org/node/4281948325) tiene marquesina y pavimento táctil según la copia de OpenStreetMap usada en el proyecto. El [buzón](https://www.openstreetmap.org/node/13591443828) está junto al acceso occidental y la [torre de la línea eléctrica](https://www.openstreetmap.org/node/2532314737) queda en la curva de Profesor Reina.
+
+![El bloque, los cuerpos de cubierta y las filas de vehículos en el simulador](media/plaza-bloque.jpg)
+
+El [extractor](../geo/reina_oeste.py) compara tres recortes del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web). Las [peticiones WMS y huellas SHA-256](../geo/north.json) corresponden al rectángulo E 456000 a 456180 y N 3109720 a 3109960 en EPSG 4083. La cuadrícula solicitada tiene 1.800 × 2.400 píxeles. La separación de 10 cm entre muestras no mide la precisión de la cartografía. Máxima actualidad identifica una capa del servicio, sin asignarle una fecha de vuelo.
+
+| Capa | Franjas de entrada y salida | Extremos de la barra de salida, en metros respecto al paso | Perfiles con contraste en Virgen del Pilar | En Profesor Reina |
+|---|---|---|---|---|
+| Máxima actualidad | 4 y 4 | −3,55 a −2,95 | 10 de 14 | 17 de 19 |
+| 2021 | 4 y 4 | −3,55 a −2,95 | 10 de 14 | 13 de 19 |
+| 2018 | 3 y 3 | −3,55 a −2,75 | 9 de 14 | 17 de 19 |
+
+La [medición](../core/reina-oeste.json) separa los dos pasos del aparcamiento del paso más ancho situado junto a los juegos. En máxima actualidad, las franjas de entrada miden 4,10 m a lo largo de la marcha y las de salida entre 4,00 y 4,20 m. En 2018 el detector pierde franjas y extremos. No se puede deducir un repintado a partir de esas ausencias. El eje se ha suavizado entre muestras, también donde la pintura no se distingue.
+
+Las cuatro zonas de cubierta usan medianas de color del vuelo de máxima actualidad. Los cinco cuerpos de acceso siguen las plantas de los elementos 1300774472 a 1300774476. Se han estimado 3,10 m por planta, la carpintería, la posición de las ventanas, los bancos, las farolas y el diseño de la parada. Los cuatro recintos de parque y jardines siguen las vías 552400949 y 1300774478 a 1300774480. Las especies, las alturas, los huecos de aparcamiento y la ocupación de los coches son aproximaciones. El giro interior del simulador se adelanta respecto al eje del mapa para dejar sitio a las carrocerías largas. Queda por comprobar en la calle el radio útil, el borde bajo los coches y el significado actual de la barra de salida.
+
 ### El parque entre Profesor Reina y Virgen del Pilar
 
 La [vista del conjunto](media/reina-parque.jpg) mira desde Pablo Rada hacia el oeste. La calle que se separa a la izquierda es [Profesor Reina](https://www.openstreetmap.org/way/40014592). El [ramal de sentido único](https://www.openstreetmap.org/way/1300774483) rodea la punta del jardín y desemboca en ella.

@@ -51,6 +51,40 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Pasos y giro de la plaza Barranco La Ballena
+
+El [extractor](../geo/reina_oeste.py) lee la copia local de Canarias en `.cache/canarias.pbf` y los tres recortes `reina-oeste*.jpg` de [north.json](../geo/north.json). Compara las etiquetas del aparcamiento, sentido, niveles y equipamiento. Mide los extremos de cada franja mediante cortes longitudinales. Los huecos en los [perfiles de las curvas](../core/reina-oeste.json) indican muestras sin contraste suficiente.
+
+La [geometría física](../core/barranco.ts) prolonga el perímetro de Virgen del Pilar e incluye el hueco de la isleta. El mismo conjunto de marcas alimenta el dibujo y los contactos de los neumáticos. Se suaviza la elevación transversal cerca del eje de Profesor Reina. Se conserva la pendiente longitudinal del modelo digital. Las rampas ajustan la altura de la plataforma, con el pavimento de advertencia apoyado en la misma superficie.
+
+El [recorrido](../core/barranco-lanes.ts) usa cúbicas parametrizadas por distancia. En la curva del extremo sur el centro de la trayectoria transitable se separa más de ocho metros del eje cartográfico. La búsqueda de calle proyecta el coche sobre los ocho tramos del pasillo al conducir. Las consultas de inicio de sesión siguen usando las coordenadas del grafo. Las [pruebas](../tests/barranco.test.ts) recorren el pasillo a intervalos de 20 cm con radio de búsqueda de ocho metros y comprueban los empalmes en ambos sentidos.
+
+La entrada se separa del carril antes del nodo de giro. El vehículo de tráfico simulado frena ante el primer paso si su distancia de parada lo permite. Si ya está comprometido, el peatón espera a que el vehículo pase. La barra de salida se localiza por bisección sobre la trayectoria curva. El tráfico espera al menos 1,5 s y mantiene la espera si hay un peatón, una cola en la salida o una aproximación desde la izquierda. Los dos identificadores negativos son internos de la simulación peatonal. No se crean controles en el mapa ni se califican faltas por esa barra.
+
+Con el mapa preparado, ejecuta desde la raíz las comprobaciones siguientes. Las de navegador necesitan el servidor de desarrollo en 127.0.0.1 y los motores de Playwright de la máquina de prueba.
+
+```sh
+.venv/bin/python geo/reina_oeste.py --check
+node --import tsx --test tests/barranco.test.ts tests/reina.test.ts
+node --import tsx tools/skylight.mjs --check
+node --import tsx tools/pilar-drive.mjs --plaza
+node --import tsx tools/plaza-flow.mjs --full
+node --import tsx tools/plaza-flow.mjs --full --queue
+node tools/park-front.mjs --saramago diegoPilarPlazaPlan diegoPilarPlazaRoof diegoPilarPlazaFirst diegoPilarPlazaLast diegoPilarPlazaSign
+node tools/park-front.mjs --saramago --night --rain diegoPilarPlazaAisle diegoPilarPlazaSouth
+node tools/park-front.mjs --saramago --night --low diegoPilarPlazaPlan diegoPilarRadaPlan diegoPilarPlan
+node tools/streaming.mjs http://127.0.0.1:5173/ --plaza-lot --night
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --plaza-out
+node tools/benchmark-desktop.mjs --plaza-south --night --trace-startup --trace-frames
+```
+
+En Siete Palmas, la opción `--irregular` del [ensayo de tres grupos](../tools/valeriano-spillback.mjs) retrasa las incorporaciones por brazo en 0,40, 1,90, 4,60 y 7,25 s. Se alterna el orden según la salida, el tipo de coche y el reparto de destinos. Son solicitudes de incorporación. La entrada efectiva puede tardar más si quedan vehículos o peatones en el paso.
+
+```sh
+node --import tsx tools/valeriano-spillback.mjs --irregular --full
+node --import tsx tools/valeriano-spillback.mjs --irregular --full --rain
+```
+
 ## Isleta de Profesor Reina y salidas de Valeriano
 
 La [extracción de Profesor Reina](../geo/profesor_reina.py) parte de `.cache/canarias.pbf` y de los tres recortes `pablo-rada*.jpg` de [north.json](../geo/north.json). Usa la misma proyección que [Pablo Rada](#rasante-y-prioridad-en-pablo-rada). El perfil oblicuo se remuestrea con interpolación bilineal. Se descartan los extremos de franja que no abarcan el centro o que dan longitudes fuera de 3,5 a 4,7 m. Se publican las medidas derivadas y [sus limitaciones](palmas.md#el-parque-entre-profesor-reina-y-virgen-del-pilar).
@@ -59,7 +93,7 @@ La malla del [firme local](../core/reina.ts) mezcla el perfil del terreno al apr
 
 En el [ramal](../core/reina-lanes.ts), una búsqueda por bisección localiza la intersección de la trayectoria con la barra inclinada. La reserva del ceda usa la distancia a la pintura durante dos segmentos consecutivos. En la incorporación se comprueba la carrocería cada 18 cm por delante sobre la curva cuando la tangente apunta hacia el tráfico opuesto. La comprobación evita que dos coches en carriles separados se detengan indefinidamente uno frente al otro. La normal en la bisectriz corrige un retroceso de unos 5 cm entre los segmentos 25542 y 25543. Al identificar la calle, se proyecta la posición sobre las curvas de cada carril junto a la isleta. Es especialmente importante en 224653, cuyo eje importado atraviesa el carril de quienes siguen por 224658.
 
-En [Valeriano](../core/valeriano-orbit.ts), un conductor que ha pasado su salida busca un hueco desde 69 m antes de la bifurcación en la vuelta siguiente. En el primer intento empieza a 53 m. En ambos casos el último punto de inicio queda a 42 m de la salida y el cambio necesita 32 m de arco exterior. Se mantienen el destino y los márgenes de los dos carriles. El [ensayo con tres grupos](../tools/valeriano-spillback.mjs) añade cuatro coches después del regreso del peatón. Algunos orígenes están encima de una cebra y esperan a que se despeje antes de insertar un coche. En circulación libre también se evita generar un turismo a menos de 9 m de un peatón que cruza en estos barrios.
+En [Valeriano](../core/valeriano-orbit.ts), un conductor que ha pasado su salida busca un hueco desde 69 m antes de la bifurcación en la vuelta siguiente. En el primer intento empieza a 53 m. Si vuelve a perder la salida, busca desde 87 m. En todos los casos el último punto de inicio queda a 42 m de la salida y el cambio necesita 32 m de arco exterior. Se mantienen el destino y los márgenes de los dos carriles. El [ensayo con tres grupos](../tools/valeriano-spillback.mjs) añade cuatro coches después del regreso del peatón. Algunos orígenes están encima de una cebra y esperan a que se despeje antes de insertar un coche. En circulación libre también se evita generar un turismo a menos de 9 m de un peatón que cruza en estos barrios.
 
 Para reproducir las comprobaciones desde la raíz con el mapa preparado, ejecuta las pruebas de núcleo y, con el servidor local en el puerto 5173, las capturas en Chrome.
 

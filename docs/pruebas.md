@@ -1,5 +1,59 @@
 # Validación de JustDrive
 
+## Conducción en la plaza Barranco La Ballena
+
+El 23 de diciembre de 2026 se reprodujeron las [mediciones de las dos cebras y las dos curvas](palmas.md#plaza-barranco-la-ballena). Los comandos de [reproducción](ingenieria.md#pasos-y-giro-de-la-plaza-barranco-la-ballena) incluyen los ensayos del aparcamiento y de la cola de salida.
+
+El primer recorrido del aparcamiento falló con una carrocería larga al girar junto a la última fila. Se abrió la curva, se retiraron cuatro plazas simuladas en la zona de barrido y se corrigió el seguimiento de calle. En el giro, el eje del grafo queda a más de ocho metros. Ahora se comprueban consecutivamente los ocho segmentos de la vía de servicio.
+
+En 27.684 posiciones, el [ensayo de los cuatro apoyos](../tools/pilar-drive.mjs) compara la misma trayectoria sobre el perfil anterior de referencia y el perfil suavizado.
+
+| Máximo absoluto | Superficie de referencia | Ajuste local |
+|---|---:|---:|
+| Torsión | 13,73 mm | 2,86 mm |
+| Pendiente longitudinal | 7,63 % | 6,89 % |
+| Pendiente transversal | 6,12 % | 5,37 % |
+| Variación de pendiente por metro | 0,02342 | 0,00821 |
+
+Los doce modelos completaron 240 recorridos a 120 Hz con firme seco y con 3 mm de agua. Se programaron 14 y 21 km/h en las dos curvas y 10 y 14 km/h en el aparcamiento. El conductor automático modula los pedales y el giro. Los máximos de velocidad registrados superan en algunos tramos las consignas. Se comprueba cada paso de integración, incluidos el arranque tras frenar y la carga vertical por rueda.
+
+| Tramo en ambos sentidos, salvo el pasillo | Recorridos | Desviación máxima del centro | Carga mínima por rueda | Distancia mínima a un aparcado |
+|---|---:|---:|---:|---:|
+| Virgen del Pilar | 96 | 0,291 m | 1.569 N | 9,952 m |
+| Profesor Reina | 96 | 0,291 m | 1.643 N | 0,581 m |
+| Pasillo de sentido único | 48 | 0,403 m | 1.236 N | 0,490 m |
+
+En los 48 recorridos del pasillo, el conductor se mantuvo parado al menos 1,5 s con un margen mínimo de 1,222 m hasta el centro de la barra. Pasaron además las 144 maniobras de la isleta de Profesor Reina y los 192 recorridos de Pablo Rada. Las cifras describen el simulador, sin calibración de campo.
+
+En 192 encuentros a 30 Hz, el [tráfico de la plaza](../tools/plaza-flow.mjs) recorrió el circuito, cedió en los dos pasos y se incorporó a Virgen del Pilar. Se variaron ocho turismos, cuatro instantes de llegada de la pareja que circula por la calle y tres fases de solicitud peatonal por estado del firme. El ensayo activa por separado las dos solicitudes. Mínimos registrados de 1,460 m entre el coche del circuito y el tráfico, 0,528 m con los estacionados y 2,399 m con peatones en marcha en esas cebras.
+
+En otra prueba de 216 casos se mantuvo el coche del jugador parado en Virgen del Pilar durante 30 s. Tres turismos llegaron a la salida separados inicialmente por 9, 13 o 16 m. Se programaron tres instantes de llegada de peatones y las doce carrocerías del jugador. Tras la espera se hizo avanzar al jugador por una trayectoria prescrita. Los 648 turismos llegaron a detenerse y salieron en un máximo de 24,57 s tras la liberación. La separación mínima entre turismos fue de 1,978 m. La prueba termina al entrar en el segmento 224673.
+
+Se revisaron 21 cámaras de Hoya y ocho de Siete Palmas con sol, lluvia de día, lluvia de noche y noche con calidad baja. En 116 vistas se comprobaron las cargas de sectores y la iluminación. Las dos escenas de paso muestran un turismo parado con el peatón a mitad de camino. En la vista cenital de la plaza, por condición, se verificaron 77.267 puntos de firme, 1.000 trazos y 9.664 apoyos laterales de las nuevas trayectorias. La diferencia vertical máxima bajo esas huellas fue de 16,2 mm, con pintura incluida. Una superficie genérica de aparcamiento sobresalía por encima de la calzada y se eliminó de ese polígono. Para calidad baja, la comprobación completa se hace desde el plano occidental, ya que el sector más lejano queda fuera de las nueve celdas que carga la cámara de Diego. Las vistas orientales conservan el control de su tramo y las mismas tolerancias.
+
+En 2.432 posiciones de la prueba de obstáculos se verificó la separación de las fachadas y de 55 troncos o postes. La distancia mínima a esos obstáculos cilíndricos fue de 1,668 m. El [recorrido nocturno](media/plaza-noche.jpg) muestra los reflejos en el pasillo. La prueba no mide la precisión fotométrica de esos reflejos.
+
+El primer intento de seleccionar el aparcamiento en Chrome devolvió dos botones porque el subtítulo de la salida repetía el nombre de la otra opción. Se simplificó el nombre de la vía a «Plaza Barranco La Ballena» y se corrigió la zona de las tres nuevas salidas en el menú. Se probaron las tres en Chrome, Edge, Firefox y WebKit con lluvia a las 22:38. Las doce sesiones generaron informe. La prueba de Chrome cubrió 6 m por salida a máximas de 16,2 a 16,6 km/h. La comprobación de las curvas completas corresponde a los ensayos del núcleo.
+
+En el [ensayo de Electron](../tools/benchmark-desktop.mjs) local en el M2 Max, 1.920 × 1.080, desde Profesor Reina a las 22:38, se midieron 10,795 s de carga con un perfil nuevo y 3,450 s al reutilizarlo. Dos preparaciones de iluminación de la primera carga duraron 2,321 y 2,395 s. El máximo de los 1.050 intervalos entre imágenes registrados en las dos sesiones fue de 41,7 ms. La muestra breve incluye periodos con el coche detenido y no permite concluir que se sostengan 60 imágenes por segundo en una ruta completa.
+
+Pasaron la compilación, 649 pruebas de Node, cuatro de Python, seis comprobaciones geográficas, la reproducción del mapa de luz, Ruff para los extractores revisados y Prettier para el código modificado. Vite mantiene el aviso de módulos de más de 500 kB. Los [42 recorridos municipales](recorridos.md) se completaron sin recolocaciones antes del ajuste final de proyección dentro del aparcamiento. No se recompilaron los instaladores de distribución.
+
+## Llegadas escalonadas a Valeriano
+
+La [prueba de tres grupos](../tools/valeriano-spillback.mjs) se repitió en Siete Palmas con entradas simultáneas y con las solicitudes de los grupos segundo y tercero desplazadas por brazo. En ambos casos el conductor bloquea una salida, espera a que vuelva el peatón, avanza y frena de nuevo. Los cuatro accesos aportan doce turismos en total por caso. Los coches pendientes esperan fuera del paso si todavía está ocupado.
+
+Con el ajuste anterior, el caso más lento de la tanda simultánea en seco tardó 82,30 s a partir del inicio de la liberación y hubo coches que perdieron cuatro veces su salida. El [nuevo ajuste](../core/valeriano-orbit.ts) anticipa 18 m más la búsqueda de hueco cuando el coche ha perdido dos veces la salida. El punto límite para iniciar el cambio, la separación exigida y la salida elegida se conservan.
+
+| Llegadas y superficie | Casos | Turismos que salieron | Vueltas adicionales acumuladas | Máximo por coche | Último en salir tras la liberación | Separación mínima entre turismos |
+|---|---:|---:|---:|---:|---:|---:|
+| Simultáneas en seco | 288 | 3.456 | 576 | 2 | 75,37 s | 1,832 m |
+| Simultáneas con lluvia | 288 | 3.456 | 438 | 2 | 67,43 s | 1,791 m |
+| Escalonadas en seco | 288 | 3.456 | 612 | 3 | 75,37 s | 1,580 m |
+| Escalonadas con lluvia | 288 | 3.456 | 522 | 2 | 71,70 s | 0,972 m |
+
+En los 1.152 casos se completaron dos cruces del peatón observado, hubo solicitudes simultáneas en dos salidas y se midió una distancia mínima de 2,663 m a los peatones que caminaban. Se completaron 13.824 trayectos de tráfico. En la tanda escalonada en seco quedaron 612 vueltas adicionales frente a 789 con la búsqueda anterior. En la misma tanda bajo lluvia se mantuvieron las 522 vueltas. Las llegadas son sintéticas. Queda por probar el bloqueo simultáneo de dos salidas por vehículos y por contrastar el comportamiento con tráfico real.
+
 ## Isleta y pasos de Profesor Reina
 
 El 23 de diciembre de 2026 se reprodujeron el [levantamiento con tres vuelos](palmas.md#el-parque-entre-profesor-reina-y-virgen-del-pilar) y las [pruebas de los dos pasos](../tests/reina.test.ts). Estas últimas comprueban los sentidos de los controles, el contacto total y parcial de la rueda con las franjas, las rampas de acera, las tres salidas con los doce coches, los once estacionados y la espera hasta el paso del peatón en seco y con lluvia.

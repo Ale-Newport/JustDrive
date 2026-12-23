@@ -4,6 +4,8 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, elige **Plaza Barranco La Ballena · Aparcamiento** para conducir entre las filas de coches junto al [bloque de once plantas](docs/media/plaza-bloque.jpg). Al salir, busca el paso a la derecha de la marquesina 558. Puedes [empezar justo antes del paso o en la curva de Profesor Reina](docs/uso.md#recorrer-la-plaza-barranco-la-ballena).
+
 En Hoya del Enamorado, elige **Profesor Reina · Paso junto al parque**. Hay [tres puntos de partida](docs/uso.md#conducir-junto-al-parque-de-profesor-reina) para recorrer [la bifurcación de Virgen del Pilar](docs/media/reina-parque.jpg), sus dos pasos de peatones y el ramal de la isleta. En Siete Palmas, los turismos que pierden la salida en Valeriano empiezan antes a buscar hueco en la vuelta siguiente.
 
 En la web, prueba [las dos salidas de Pablo Rada](docs/uso.md#salir-desde-pablo-rada) en Hoya del Enamorado. Elige el STOP para subir hasta Virgen del Pilar o conduce [hacia el norte con lluvia](docs/media/rada-lluvia.jpg). La [reconstrucción del cruce](docs/palmas.md#pablo-rada-y-el-aparcamiento-oeste) incluye el aparcamiento, la ladera y la línea eléctrica.

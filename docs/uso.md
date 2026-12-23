@@ -4,6 +4,18 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Recorrer la plaza Barranco La Ballena
+
+Abre **Conducción libre → Punto de partida**. Con tráfico activado puedes ver a los peatones que cruzan los dos accesos junto a la [parada 558](media/plaza-558.jpg).
+
+* **Plaza Barranco La Ballena · Aparcamiento** te deja en el pasillo con el bloque a tu derecha. Avanza despacio, gira a la izquierda alrededor de la fila central y regresa hacia la parada. Para recorrer el circuito desde la entrada, llega por la curva de Virgen del Pilar y gira a la derecha antes de la marquesina.
+* **Plaza Barranco La Ballena · Salida** acorta el recorrido. Detente ante la barra transversal. Comprueba el paso y mira a la izquierda antes de incorporarte a Virgen del Pilar. Al otro lado de la parada hay un segundo acceso con su propia cebra.
+* **Profesor Reina · Curva de la plaza** comienza en [la calle del lado de la ladera](media/plaza-curva.jpg). Al seguir la curva a la derecha se ve la torre eléctrica y, después, el paso en diagonal junto al parque.
+
+![Un peatón cruza delante del turismo que espera para salir del aparcamiento con lluvia en el simulador](media/plaza-salida.jpg)
+
+La pausa del tráfico en la barra es una decisión del simulador. La práctica no acredita la señalización vigente ni el recorrido de un examen.
+
 ### Conducir junto al parque de Profesor Reina
 
 En **Conducción libre → Punto de partida**, activa el tráfico y elige una de estas tres salidas de Hoya del Enamorado.
