@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
-import { barryRoute, barryTurns, barryLane } from "../core/barry-lanes.ts";
+import {
+  barryReserve,
+  barryRoute,
+  barryTurns,
+  barryLane,
+} from "../core/barry-lanes.ts";
 import {
   barryAxis,
   barryCars,
@@ -214,6 +219,29 @@ test("Barry · los doce modelos caben en cada inicio con los estacionados presen
     }
   }
 });
+test("Barry · al girar desde el STOP se espera a quien acelera desde los portales o se acerca por la curva", () => {
+  const lane = barryRoute(net, "WE");
+  const driver = {
+    ...lane.position(0.33),
+    v: 0,
+    slot: 6,
+    edge: -57013,
+    t: 0,
+    wait: 2,
+    done: true,
+  };
+  const gap = (p: ReturnType<typeof net.point>, v: number) =>
+    barryReserve(driver, lane, [driver, { ...p, v }], 1 / 30);
+  const east = net.point(89703, 0.1, true),
+    south = net.point(-228912, 0.4, true);
+  for (const p of [east, south]) {
+    assert.equal(gap(p, 0), Infinity);
+    assert.ok((gap(p, 1.8) ?? Infinity) < 4);
+    assert.equal(gap({ ...p, yaw: p.yaw + Math.PI }, 4), Infinity);
+  }
+  assert.ok((gap(net.point(89703, 0.65, true), 3.2) ?? Infinity) < 4);
+});
+
 test("Barry · la parada del tráfico se produce ante la barra en seco y con agua", () => {
   for (const wet of [false, true])
     for (const slot of [0, 5]) {

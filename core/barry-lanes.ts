@@ -138,7 +138,12 @@ type Body = Pose & { v?: number; bus?: number; edge?: number; lane?: Lane };
 const centre = plazaPoint(-263.84, -43.34);
 // Prefer vehicles already traversing the bend. Do not hold the queue
 // for vehicles stationary at the other zebra or receding up the side road.
-function conflict(a: Driver, others: Body[], left: boolean) {
+function conflict(
+  a: Driver,
+  others: Body[],
+  left: boolean,
+  crossesEast = false,
+) {
   return others.some((p) => {
     if (p === a) return false;
     const { u, q } = frame(centre, p);
@@ -154,7 +159,31 @@ function conflict(a: Driver, others: Body[], left: boolean) {
       Math.hypot(u, q) < 11
     )
       return true;
-    if (left && Math.cos(p.yaw - barryWalks[0].axis.yaw) < 0.48) return false;
+    const fromEast = Math.cos(p.yaw - barryWalks[0].axis.yaw) >= 0.48;
+    if (left && !fromEast) return false;
+    // A left turn from rest crosses the through lane well before its
+    // centre reaches the junction. Allow the rear overhang to clear that
+    // lane, including the slow turn out of the STOP on a wet grade.
+    const speed = p.v ?? 0;
+    if (crossesEast && u > 0 && speed > 0.22) {
+      // Bound the distance reachable in six seconds, including a
+      // restart after yielding at the portals. Assume 1.6 m/s² until
+      // 6 m/s, retaining the actual speed if already higher.
+      const rise = Math.max(0, 6 - speed);
+      const travel = 6 * (speed + rise) - (rise * rise) / 3.2;
+      if (fromEast && Math.abs(q) < 5.35) return u < reach + 5.2 + travel;
+      // The approach from the plaza bends through almost 70 degrees.
+      // Its initial tangent points past the junction, even when the
+      // approaching driver will merge into the same outgoing lane.
+      const south = frame(p, centre);
+      if (
+        south.q > 4 &&
+        south.q < 28 &&
+        Math.abs(south.u) < 7.1 &&
+        Math.sin(p.yaw) < -0.5
+      )
+        return south.q < reach + travel;
+    }
     return (
       Math.hypot(u, q) < reach ||
       (u > 0 && u < reach + Math.max(0, p.v ?? 0) * 4.3 && Math.abs(q) < 5.35)
@@ -176,7 +205,11 @@ export function barryReserve(
       a.wait += dt;
       if (a.wait >= 1.5) a.done = true;
     }
-    if (!a.done || (gap > 0 && conflict(a, others, false)))
+    if (
+      !a.done ||
+      (gap > 0 &&
+        conflict(a, others, false, onBarry(lane) && lane.barry === "WE"))
+    )
       return 3.1 + gap - 0.62;
   } else if (onBarry(lane) && lane.barry === "SW" && lane.index === 0) {
     const remaining = 1.73 - lane.edges[0].length * a.t;

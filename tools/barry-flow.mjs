@@ -1,4 +1,4 @@
-// node --import tsx tools/barry-flow.mjs [--full]
+// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
@@ -8,6 +8,39 @@ import { plazaPoint } from "../core/barranco.ts";
 import { cars } from "../core/vehicle.ts";
 import { trafficModel, hullDistance } from "../core/contact.ts";
 const watch = { ...plazaPoint(-274, -27), index: 10, v: 0 };
+const moving = process.argv.includes("--moving");
+const queue = moving || process.argv.includes("--queue");
+// Prescribe a through movement for the player's body centre. The
+// opposing trip includes the whole curve before entering the junction.
+function crossingDriver({ pass, delay, speed }, index) {
+  const approach =
+    pass === "ES" ? [89703] : [-228912, -228911, -228910, -228909];
+  const exit = pass === "ES" ? [228909, 228910, 228911, 228912] : [-89703];
+  const leg = (edge) => ({
+    edge,
+    length: net.len(edge),
+    position: (t) => net.point(edge, t, true),
+  });
+  const legs = [
+    ...approach.map(leg),
+    ...barryRoute(net, pass).edges,
+    ...exit.map(leg),
+  ];
+  const player = { ...legs[0].position(0), v: 0, index };
+  let l = 0,
+    s = 0;
+  return (time) => {
+    if (l === legs.length) return;
+    if (time >= delay) {
+      player.v = Math.min(speed, player.v + 1.6 / 30);
+      s += player.v / 30;
+      while (l < legs.length && s >= legs[l].length) s -= legs[l++].length;
+      if (l === legs.length) return;
+      Object.assign(player, legs[l].position(s / legs[l].length));
+    }
+    return { player, edge: legs[l].edge };
+  };
+}
 const full = process.argv.includes("--full"),
   trace = process.argv.includes("--trace");
 const actor = (turn, edge, d, slot) => {
@@ -50,27 +83,35 @@ for (const wet of [false, true]) {
     foot: 100,
     traffic: 100,
     maxTime: 0,
+    ...(moving ? { player: 100 } : {}),
   };
   const failed = [];
-  function run(i, turns, offset, walk) {
+  function run(i, turns, offset, walk, lag, crossing) {
     const tr = new Traffic(net, 0, 527, wet);
     const a = actor(turns[0], -57015, offset, i);
-    const b = actor(turns[1], 89703, 18, i + 1);
-    const c = actor(turns[2], -228912, 7, i + 2);
+    const b = queue
+      ? actor(turns[1], -57015, offset + lag, i + 1)
+      : actor(turns[1], 89703, 18, i + 1);
+    const c = queue
+      ? actor(turns[2], -57015, offset + 2 * lag, i + 2)
+      : actor(turns[2], -228912, 7, i + 2);
+    const drive = crossing && crossingDriver(crossing, i);
     const people = new Set();
     tr.agents.push(a, b, c);
     if (walk) tr.school.tick(-3, watch, [], []);
     stats.cases++;
-    let dwell = 0,
-      stopped = false;
-    for (let n = 0; n < 1500; n++) {
+    const stopped = new Set(),
+      dwell = new Map();
+    const timeout = (queue ? 70 : 50) * 30;
+    for (let n = 0; n < timeout; n++) {
       const time = n / 30;
       for (const agent of tr.agents) {
         const lane = barryRoute(net, agent.turn);
         if (agent.edge === lane.edges[0].edge && !agent.lane) agent.lane = lane;
       }
       if (walk) tr.school.tick(time, watch, tr.agents, []);
-      tr.tick(1 / 30, time, watch, 0);
+      const through = drive?.(time);
+      tr.tick(1 / 30, time, through?.player ?? watch, through?.edge ?? 0);
       if (trace && n % 15 === 0)
         console.log(n, tr.agents.map(state), [...tr.school.requested]);
       const fail = (why, value) => {
@@ -79,6 +120,8 @@ for (const wet of [false, true]) {
           i,
           turns,
           offset,
+          lag,
+          crossing,
           walk,
           n,
           why,
@@ -90,15 +133,26 @@ for (const wet of [false, true]) {
         if (w.walking) people.add(w.crossingNode);
       for (const agent of [...tr.agents]) {
         const spec = model(agent);
-        if (agent === a && a.edge === -57013 && !stopped) {
-          const gap = barryGap(a, spec.length, spec.width);
+        if (agent.edge === -57013 && !stopped.has(agent)) {
+          const gap = barryGap(agent, spec.length, spec.width);
           stats.margin = Math.min(stats.margin, gap);
-          if (a.v < 0.06 && gap <= 1.17) dwell++;
-          if (a.done) {
-            stopped = true;
+          if (agent.v < 0.06 && gap <= 1.17)
+            dwell.set(agent, (dwell.get(agent) ?? 0) + 1);
+          if (agent.done) {
+            stopped.add(agent);
             stats.stops++;
-            stats.dwell = Math.min(stats.dwell, dwell / 30);
+            stats.dwell = Math.min(stats.dwell, (dwell.get(agent) ?? 0) / 30);
           }
+        }
+        if (through) {
+          const gap = hullDistance(
+            agent,
+            spec,
+            through.player,
+            cars[through.player.index],
+          );
+          stats.player = Math.min(stats.player, gap);
+          if (gap < 0.15) return fail("player", gap);
         }
         for (const other of tr.agents)
           if (agent !== other) {
@@ -125,7 +179,8 @@ for (const wet of [false, true]) {
           (agent.edge === -89703 && agent.t > 0.8) ||
           agent.edge === 228911
         ) {
-          if (agent === a && !stopped) return fail("stop", dwell);
+          if ((queue || agent === a) && !stopped.has(agent))
+            return fail("stop", dwell.get(agent));
           tr.agents.splice(tr.agents.indexOf(agent), 1);
           stats.departures++;
         }
@@ -136,15 +191,51 @@ for (const wet of [false, true]) {
           if (people.has(w.node)) stats.walks[j]++;
         return;
       }
-      if (n === 1499) return fail("timeout", time);
+      if (n === timeout - 1) return fail("timeout", time);
     }
   }
-  for (const i of full ? [0, 1, 2, 3, 4, 5, 6, 7] : [0])
-    for (const w of ["WS", "WE"])
-      for (const e of ["ES", "EW"])
-        for (const s of ["SW", "SE"])
-          for (const d of [16, 25, 32])
-            for (const walk of [false, true]) run(i, [w, e, s], d, walk);
+  if (queue) {
+    const paths = [
+      ["WE", "WE", "WE"],
+      ["WS", "WS", "WS"],
+      ["WS", "WE", "WS"],
+      ["WE", "WS", "WE"],
+    ];
+    if (moving) {
+      const sweep = (models, delays, speeds) => {
+        for (const i of models)
+          for (const pass of ["ES", "SE"])
+            for (const delay of delays)
+              for (const speed of speeds)
+                for (const turns of paths)
+                  run(i, turns, 16, false, 10, { pass, delay, speed });
+      };
+      if (full) {
+        sweep([0, 6, 9, 10], [0, 2, 4, 6, 9, 12, 15, 18], [3.2, 4.35]);
+        sweep(
+          [0, 1, 6, 9],
+          [1, 3, 4.5, 5, 5.5, 6.5, 7, 8, 11, 14, 16, 20],
+          [2.6, 4.65, 5.7],
+        );
+      } else {
+        sweep([6], [2, 4], [3.2, 4.35]);
+        sweep([1], [5.5, 6.5], [5.7]);
+      }
+    } else {
+      for (let i = 0; i < (full ? 8 : 1); i++)
+        for (const d of [16, 25])
+          for (const lag of [9, 13, 16])
+            for (const walk of [false, true])
+              for (const turns of paths) run(i, turns, d, walk, lag);
+    }
+  } else {
+    for (let i = 0; i < (full ? 8 : 1); i++)
+      for (const w of ["WS", "WE"])
+        for (const e of ["ES", "EW"])
+          for (const s of ["SW", "SE"])
+            for (const d of [16, 25, 32])
+              for (const walk of [false, true]) run(i, [w, e, s], d, walk);
+  }
   console.log(
     JSON.stringify({
       stats,
@@ -154,10 +245,8 @@ for (const wet of [false, true]) {
   );
   assert.equal(failed.length, 0);
   assert.equal(stats.departures, stats.cases * 3);
-  assert.equal(stats.stops, stats.cases);
-  assert.ok(
-    stats.margin > 0.13 &&
-      stats.dwell >= 1.46 &&
-      stats.walks.every((n) => n > 0),
-  );
+  assert.equal(stats.stops, stats.cases * (queue ? 3 : 1));
+  assert.ok(stats.margin > 0.13 && stats.dwell >= 1.46);
+  if (moving) assert.ok(stats.player < 100 && stats.player > 0.15);
+  else assert.ok(stats.walks.every((n) => n > 0));
 }

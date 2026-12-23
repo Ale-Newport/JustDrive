@@ -57,6 +57,8 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 
 El [evaluador de STOP](../core/marked-stop.ts) comprueba a 10 Hz la esquina delantera más próxima a la línea. En la bajada solo se arma sobre −57014 y −57013. Para dar por hecha la parada exige menos de 0,5 km/h en los 1,66 m previos al borde. Al atravesarlo por encima de 3 km/h sin detenerse registra un aviso. Son umbrales de práctica. Las [seis curvas del tráfico](../core/barry-lanes.ts) enlazan las tangentes de entrada y salida. El coche que baja espera al menos 1,5 s ante el STOP y comprueba el tráfico. El giro a la izquierda desde la plaza espera a que pase la parte trasera del vehículo que sale hacia la cuesta.
 
+Para salir a la izquierda hacia los portales, el tráfico calcula hasta dónde podría llegar en seis segundos un vehículo que ya ha empezado a moverse. Se supone una aceleración de 1,6 m/s² hasta 6 m/s. Si ya supera esa velocidad se conserva la actual. Se reserva espacio para que la parte trasera del vehículo salga del carril que atraviesa. El acceso desde el sur tiene en cuenta la curva junto a la pista porque su tangente inicial pasa lejos del centro del cruce. Las constantes proceden del ensayo local y siguen pendientes de validación con tráfico real.
+
 La [corrección de altura](../core/barranco.ts) acerca el punto de consulta del MDT al eje de cada acceso hasta un 78 % de la distancia transversal. La mezcla se desvanece en los extremos y al alejarse del eje. Conserva la rasante longitudinal como referencia. Las [marcas de la pista](../apps/web/barry.ts) se proyectan sobre su propia losa. Para el solar y la franja del bloque, el extractor selecciona celdas de 1 m con al menos un 24 % de muestras de brillo inferior a 90 sobre 255. Las piedras y matas se apoyan en el triángulo correspondiente de la malla de terreno de 5 m, según su diagonal. La calidad baja dibuja una celda de cada cuatro.
 
 El [modelo de marcha](../apps/web/street-gait.ts) reparte el resto del paso entre las zancadas de cada tramo. En los últimos 1,28 m de un tramo con giro, la pelvis empieza a orientarse hacia el siguiente. Cada pie conserva el punto de apoyo en la calle hasta que se levanta. Los dos llegan juntos al final antes de reanudar la marcha. El [recorrido comercial](../core/mall.ts) proporciona la altura de cada calzada y del refugio. El giro visual conserva el instante de solicitud del segundo cruce.
@@ -68,6 +70,8 @@ Con la caché geográfica preparada y el servidor de desarrollo abierto en el pu
 node --import tsx --test tests/barry.test.ts tests/street-gait.test.ts
 node --import tsx tools/pilar-drive.mjs --barry
 node --import tsx tools/barry-flow.mjs --full
+node --import tsx tools/barry-flow.mjs --full --queue
+node --import tsx tools/barry-flow.mjs --full --moving
 node tools/park-front.mjs --saramago diegoPilarBarryPlan diegoPilarBarryHill diegoPilarBarryStop diegoPilarBarryWest diegoPilarBarryEast diegoPilarBarryCourt diegoPilarBarrySolar diegoPilarBarryPlaza diegoPilarPlazaPlan
 node tools/park-front.mjs --mall zebra0 zebra1 zebra4 zebra5
 node tools/browsers.mjs http://127.0.0.1:5173/ --barry-stop --night --water
