@@ -202,6 +202,52 @@ export const northWalk = survey.walk.path.map(([a, b], j, points) => {
   return { x, z, yaw, s: lengthWalk, stretch: 1 / Math.cos(yaw - before) };
 });
 export const walkLength = lengthWalk;
+
+// The mitres on the switchback are skewed. A point on the centre
+// line and the two edges need not have the same triangle weights.
+export function walkSpan(i: number) {
+  const a = northWalk[i - 1],
+    c = northWalk[i];
+  const count = Math.ceil((c.s - a.s) / 1.94);
+  const left = at(0, a.stretch, a),
+    right = at(0, c.stretch, c);
+  function point(t: number, d: number) {
+    const x = blend(a.x, c.x, t),
+      z = blend(a.z, c.z, t);
+    return {
+      x: x + d * (blend(left.x, right.x, t) - x),
+      z: z + d * (blend(left.z, right.z, t) - z),
+    };
+  }
+  function station(p: Point) {
+    const cross = (o: Point, v: Point, w: Point) =>
+      (v.x - o.x) * (w.z - o.z) - (v.z - o.z) * (w.x - o.x);
+    // Each slab splits from the low outside corner to the high
+    // inside corner, in the same order used by Batch.quad.
+    for (let k = 0; k < count; k++) {
+      const t = k / count,
+        next = (k + 1) / count;
+      const A = point(t, -0.86),
+        B = point(next, -0.86),
+        C = point(next, 0.86),
+        D = point(t, 0.86);
+      if (
+        cross(A, B, p) >= -1e-7 &&
+        cross(B, C, p) >= -1e-7 &&
+        cross(C, D, p) >= -1e-7 &&
+        cross(D, A, p) >= -1e-7
+      ) {
+        const f =
+          cross(C, A, p) >= 0
+            ? 1 - cross(B, C, p) / cross(B, C, A)
+            : cross(D, A, p) / cross(D, A, C);
+        return (k + f) / count;
+      }
+    }
+  }
+  return { point, count, station };
+}
+
 export function closestWalk(x: number, z: number) {
   let offset = Infinity,
     along = 0;

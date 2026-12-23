@@ -321,6 +321,16 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### Retirada en la lateral de Alférez
+
+En **Conducción libre**, activa el tráfico y el cambio automático. Elige **Punto de partida → Alférez Provisional · Retirada hacia el norte** o **Retirada hacia el sur**. En estas salidas empieza el encuentro más cerca del otro coche. Prueba también las **22:38** con lluvia para ver el reflejo de los pilotos sobre el asfalto.
+
+1. Mantén **S** desde el inicio. Pulsa **C** para observar desde la cabina. El otro coche frena de frente, señaliza y retrocede en curva hasta el hueco junto al muro. En las pruebas dejamos pasar 22 segundos del reloj de la simulación.
+2. Espera a que se detenga fuera de tu trayectoria. Comprueba el espacio junto a los garajes y avanza con toques cortos de **W**. La marcha atrás la hace el otro coche.
+3. Observa en el espejo cuándo vuelve a la calzada. Frena con **S** al llegar a unos 0,05 km para terminar la prueba. Si sigues hacia el norte, verás a la derecha la escalera que sube a la plaza junto al colegio.
+
+La maniobra requiere un hueco libre y ambos vehículos casi detenidos en la recta. Si otro coche entra en la zona de retirada, el que retrocede frena y espera. El informe registra contactos. Estos encuentros no evalúan la prioridad ni confirman los sentidos de circulación o las plazas disponibles en la calle real.
+
 ### STOP norte de la lateral de Alférez
 
 En **Punto de partida** busca **Alférez Provisional**. Estas tres posiciones están en el extremo de la lateral más próximo a las pistas deportivas de Hoya del Enamorado.

@@ -57,8 +57,10 @@ export function trafficLimits(
   plane: RoadPlane,
   wet: boolean,
   lateral: number,
+  reverse = false,
 ) {
-  const { grade, bank, patches } = plane;
+  const { bank, patches } = plane;
+  const grade = reverse ? -plane.grade : plane.grade;
   const normal = 9.81 / Math.hypot(1, grade, bank);
   let grip = 0;
   for (let i = 0; i < 4; i++) {

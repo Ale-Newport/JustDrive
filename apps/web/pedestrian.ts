@@ -146,25 +146,32 @@ export class Pedestrian {
     this.mesh.rotation.y = -p.yaw - Math.PI / 2;
     this.count = 0;
     const steps = "steps" in p ? p.steps : undefined;
+    const stride = "stride" in p ? p.stride : undefined;
     const style =
       "route" in p && p.route === "palmeras"
         ? 0
         : (("style" in p ? p.style : undefined) ?? this.index % 3);
     const [skin, hair, shirt, jeans, width, height, accessory] =
       wardrobe[style % wardrobe.length];
-    this.mesh.scale.set(width, steps ? 1 : height, 1);
+    this.mesh.scale.set(width, steps || stride ? 1 : height, 1);
     const walking = !("walking" in p) || p.walking;
-    const cycles = steps
-      ? stepGait(steps.fraction, steps.up, -1).phase
-      : "distanceWalked" in p && p.distanceWalked !== undefined
-        ? p.distanceWalked / 1.36
-        : "progress" in p && p.progress > 0 && p.progress < 1
-          ? (p.progress * 12.6) / 1.36
-          : t * 0.97;
+    const cycles = stride
+      ? stride.cycle
+      : steps
+        ? stepGait(steps.fraction, steps.up, -1).phase
+        : "distanceWalked" in p && p.distanceWalked !== undefined
+          ? p.distanceWalked / 1.36
+          : "progress" in p && p.progress > 0 && p.progress < 1
+            ? (p.progress * 12.6) / 1.36
+            : t * 0.97;
     const phase = cycles % 1;
     const hip =
-      (steps ? 0.846 : 0.921) +
-      (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
+      (stride
+        ? 0.894 -
+          0.058 * Math.min(1, Math.abs(stride.left.h - stride.right.h) * 3.2)
+        : steps
+          ? 0.846
+          : 0.921) + (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
     this.draw(jeans, 0, hip, 0.01, 0.171, 0.141, 0.125);
     this.torso.visible = true;
     this.torso.position.y = hip;
@@ -237,26 +244,31 @@ export class Pedestrian {
       const f = (phase + (s > 0 ? 0.5 : 0)) % 1;
       const swing = 2 * f - 1;
       const gait = steps ? stepGait(steps.fraction, steps.up, s) : undefined;
-      const ankleZ = gait
-        ? -gait.forward
-        : walking
-          ? f < 0.5
-            ? 1.36 * f - 0.34
-            : 0.34 * Math.cos(Math.PI * swing)
-          : 0.036 * s;
+      const sole = stride && (s < 0 ? stride.left : stride.right);
+      const ankleZ = sole
+        ? 0.046 - sole.u
+        : gait
+          ? -gait.forward
+          : walking
+            ? f < 0.5
+              ? 1.36 * f - 0.34
+              : 0.34 * Math.cos(Math.PI * swing)
+            : 0.036 * s;
       const ankleY =
         0.095 +
-        (gait
-          ? gait.offset * stepHeight + gait.lift
-          : walking && swing > 0
-            ? 0.105 * Math.sin(swing * Math.PI)
-            : 0);
+        (sole
+          ? sole.h
+          : gait
+            ? gait.offset * stepHeight + gait.lift
+            : walking && swing > 0
+              ? 0.105 * Math.sin(swing * Math.PI)
+              : 0);
       const norm = Math.hypot(ankleZ, hip - ankleY);
       const bend =
         Math.sqrt(Math.max(0, 0.446 ** 2 - (norm * 0.5) ** 2)) / norm;
       const kneeY = (hip + ankleY) / 2 - bend * ankleZ,
         kneeZ = ankleZ / 2 - bend * (hip - ankleY);
-      const x = s * 0.102;
+      const x = sole ? sole.q / width : s * 0.102;
       this.bone(jeans, x, hip, 0, kneeY, kneeZ, 0.096);
       this.bone(jeans, x, kneeY, kneeZ, ankleY, ankleZ, 0.075);
       this.draw(jeans, x, kneeY, kneeZ, 0.079, 0.081, 0.082);
@@ -269,7 +281,15 @@ export class Pedestrian {
         0.064,
         0.148,
       );
-      this.draw(0xe4ddca, x, ankleY - 0.07, ankleZ - 0.046, 0.073, 0.023, 0.15);
+      this.draw(
+        0xe4ddca,
+        x,
+        ankleY - (sole ? 0.072 : 0.07),
+        ankleZ - 0.046,
+        0.073,
+        0.023,
+        0.15,
+      );
       const shoulder = s * 0.211,
         arm = walking ? 0.198 * Math.cos(f * 2 * Math.PI) : 0;
       const elbowY = hip + 0.138 + arm * arm,

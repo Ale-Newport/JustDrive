@@ -1,6 +1,7 @@
 import * as T from "three";
 import {
   aperture,
+  mirrors,
   eyeRay,
   type Glass,
   type Position,
@@ -69,4 +70,50 @@ export function inspectGlass(
   cam.updateProjectionMatrix();
   cam.lookAt(cam.position.clone().add(target));
   cam.quaternion.slerp(before, 1 - mix);
+}
+
+// The three pieces of glass are rigid in cabin space. Transform their
+// bounds once, including the angled mounts. Each frame only the cabin
+// pose relative to the camera and its projection need to change.
+export class MirrorRefresh {
+  private clip = new T.Matrix4();
+  private frustum = new T.Frustum();
+  private scheduled: Glass[] = [];
+  private panes: { side: Glass; bounds: T.Box3; next: number }[];
+
+  constructor(private cabin: T.Group) {
+    this.panes = mirrors.map((side) => {
+      const pane = cabin.getObjectByName("mirror-" + side) as T.Mesh;
+      const bounds = new T.Box3().setFromBufferAttribute(
+        pane.geometry.getAttribute("position") as T.BufferAttribute,
+      );
+      for (let part: T.Object3D = pane; part !== cabin; part = part.parent!) {
+        part.updateMatrix();
+        bounds.applyMatrix4(part.matrix);
+      }
+      return { side, bounds: bounds.expandByScalar(0.001), next: -1 };
+    });
+  }
+
+  due(projection: T.Matrix4, t: number, previous: number, period: number) {
+    this.cabin.updateMatrix();
+    this.clip.multiplyMatrices(projection, this.cabin.matrix);
+    this.frustum.setFromProjectionMatrix(this.clip);
+    const list = this.scheduled;
+    list.length = 0;
+    for (const pane of this.panes) {
+      // Warm all three targets during camera preparation. Refresh a
+      // returning pane immediately, including a glance while paused.
+      if (t !== 0 && !this.frustum.intersectsBox(pane.bounds)) pane.next = -1;
+      else if (t < previous || previous < 0 || t >= pane.next)
+        list.push(pane.side);
+    }
+    // If two panes just entered together, bring one deadline forward
+    // to separate the draws. Never defer a frame beyond its old period.
+    for (let i = 0; i < list.length; i++) {
+      const pane = this.panes.find((p) => p.side === list[i])!;
+      pane.next = t + (period * (i + 1)) / list.length;
+    }
+    return list;
+  }
 }

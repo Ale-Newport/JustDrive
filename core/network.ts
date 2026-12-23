@@ -106,6 +106,7 @@ import { inJunction, localPaint } from "./lazaro.ts";
 import { nearNorth, northPose } from "./norte-frame.ts";
 import { terraceMatch } from "./terrace-traffic.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
+import { hillHeight } from "./graderio.ts";
 import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
 import { paseoHeight } from "./paseo.ts";
 import { forkMatch, forkHeight, forkPose, nearFork } from "./pirez-fork.ts";
@@ -1014,6 +1015,8 @@ export class Network {
     }
     if (x > 46032 && x < 46111 && z > 10608 && z < 10898)
       surface = terraceHeight(this, x, z, surface);
+    if (x > 46087 && x < 46147 && z > 10681 && z < 10714)
+      surface = hillHeight(this, x, z, surface);
     return this.ovalGrade &&
       Math.abs(x - 46405) < 50 &&
       Math.abs(z - 11667) < 65

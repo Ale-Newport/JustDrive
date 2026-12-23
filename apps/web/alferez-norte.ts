@@ -12,11 +12,13 @@ import {
   northInner,
   northDivider,
   northWalk,
+  walkSpan,
   northSurvey,
 } from "../../core/norte-frame.ts";
 import { northIsland, northPin } from "../../core/alferez-norte.ts";
 import { stopSign } from "./pirez-fork.ts";
 import { member } from "./matias.ts";
+import { schoolHill } from "./graderio.ts";
 
 export function northStreet(
   b: Batch,
@@ -26,22 +28,18 @@ export function northStreet(
   posts: Trunk[],
   block: (data: number[]) => void,
 ) {
+  schoolHill(b, props, net, inside, block);
   // A continuous surface, narrow gutter and handrail for the return
   // leading uphill. Join adjacent links at the angle bisector.
   for (let i = 1; i < northWalk.length; i++) {
     const a = northWalk[i - 1],
       c = northWalk[i];
-    const count = Math.ceil((c.s - a.s) / 1.94);
-    const left = at(0, a.stretch, a),
-      right = at(0, c.stretch, c);
+    const { point, count } = walkSpan(i);
+    const y0 = net.height(a.x, a.z),
+      y1 = net.height(c.x, c.z);
     function pose(t: number, d: number, h: number): V {
-      const x = blend(a.x, c.x, t),
-        z = blend(a.z, c.z, t);
-      return [
-        x + d * (blend(left.x, right.x, t) - x),
-        blend(net.height(a.x, a.z), net.height(c.x, c.z), t) + h,
-        z + d * (blend(left.z, right.z, t) - z),
-      ];
+      const { x, z } = point(t, d);
+      return [x, blend(y0, y1, t) + h, z];
     }
     for (let j = 0; j < count; j++) {
       const lo = j / count,
@@ -83,27 +81,47 @@ export function northStreet(
       }
       const peg = (t: number, h: number) => pose(t, -0.945, h);
       if (i === 1 && j === 0) continue;
-      member(props, peg(lo, 0.21), peg(lo, 1.253), 0.053, 0.066, 0x435357);
-      if (i === northWalk.length - 1 && j === count - 1)
+      // Use the existing fence where its coping reaches the path.
+      // Continue the rail from the last corner into the plaza.
+      const last = i === northWalk.length - 1;
+      if (last && j >= count - 4 && j < count - 1) continue;
+      const start =
+        last && j === count - 1
+          ? (northSurvey.wall.path.at(-1)![1] / 10 - a.z) / (c.z - a.z)
+          : lo;
+      member(
+        props,
+        peg(start, 0.21),
+        peg(start, 1.253),
+        0.053,
+        0.066,
+        0x435357,
+      );
+      if (last && (j === count - 5 || j === count - 1))
         member(props, peg(hi, 0.21), peg(hi, 1.253), 0.053, 0.066, 0x435357);
       for (const y of [0.48, 0.91, 1.24])
-        member(props, peg(lo, y), peg(hi, y), 0.051, 0.045, 0x3e555a);
+        member(props, peg(start, y), peg(hi, y), 0.051, 0.045, 0x3e555a);
       const xy = (t: number, d: number) => {
         // Include the radius of the two end posts in the collider.
-        const extra = (t === lo ? -0.035 : 0.035) / (c.s - a.s);
+        const extra = (t === start ? -0.035 : 0.035) / (c.s - a.s);
         const [x, , z] = pose(t + extra, d, 0);
         return [x * 10, z * 10];
       };
       block([
         0,
-        ...xy(lo, -0.88),
-        ...xy(lo, -1.035),
+        ...xy(start, -0.88),
+        ...xy(start, -1.035),
         ...xy(hi, -1.035),
         ...xy(hi, -0.88),
       ]);
     }
   }
-  const path = northSurvey.wall.path;
+  // The mapped school corner lies 55 cm from the centre of the
+  // footway. Set it back just enough to clear the rail and coping.
+  // Leave the surveyed line intact for matching the source features.
+  const path = northSurvey.wall.path.map(([x, z]) =>
+    x === 461002 && z === 106668 ? [x + 7.3, z] : [x, z],
+  );
   for (let i = 1; i < path.length; i++) {
     const [x, z] = path[i - 1],
       [X, Z] = path[i];

@@ -36,6 +36,7 @@ import {
 } from "../../core/reverse-bay.ts";
 import { terraceWay, terracePavement } from "../../core/alferez-terrace.ts";
 import { meetingDriver } from "../../core/terrace-meeting.ts";
+import { hillWalker } from "../../core/hill-walker.ts";
 import { northPavement } from "../../core/alferez-norte.ts";
 import { nearNorth, northSurvey, NorthStop } from "../../core/norte-frame.ts";
 import { mouthPavement } from "../../core/alferez-mouth.ts";
@@ -879,9 +880,32 @@ export async function drive(
       : undefined,
     actors: traffic.participants.map((a) => {
       if (a.bus !== undefined) return { ...a };
-      const { x, z, yaw, edge, v, braking, indicator, wheel, chassis, slot } =
-        a;
-      return { x, z, yaw, edge, v, braking, indicator, wheel, chassis, slot };
+      const {
+        x,
+        z,
+        yaw,
+        edge,
+        v,
+        braking,
+        indicator,
+        reversing,
+        wheel,
+        chassis,
+        slot,
+      } = a;
+      return {
+        x,
+        z,
+        yaw,
+        edge,
+        v,
+        braking,
+        indicator,
+        reversing,
+        wheel,
+        chassis,
+        slot,
+      };
     }),
     controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
@@ -1748,6 +1772,16 @@ export async function drive(
       view.world.avenueWalkers = [
         ...view.world.avenueWalkers,
         ...traffic.school.walkers,
+      ];
+    if (
+      traffic.density &&
+      net.palmas &&
+      Math.abs(c.x - 46094) < 115 &&
+      Math.abs(c.z - 10670) < 154
+    )
+      view.world.avenueWalkers = [
+        ...view.world.avenueWalkers,
+        hillWalker(net, t),
       ];
     if (traffic.cycles.outer.person)
       view.world.avenueWalkers = [

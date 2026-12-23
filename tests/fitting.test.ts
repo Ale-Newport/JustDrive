@@ -19,7 +19,11 @@ import {
   projectReference,
 } from "../core/mirrors.ts";
 import { duration, Fitting, walkthrough } from "../core/fitting.ts";
-import { inspectGlass, mirrorCamera } from "../apps/web/mirror.ts";
+import {
+  inspectGlass,
+  mirrorCamera,
+  MirrorRefresh,
+} from "../apps/web/mirror.ts";
 import { pillars, door, upholstery } from "../apps/web/cockpit.ts";
 const bay = hoyaBay(net)!;
 const site = fittingSite(net, bay, 0);
@@ -287,4 +291,87 @@ test("Cabeceo y balanceo · el sistema de referencia gira con la carrocería y e
           close(p.y, 0);
         }
       }
+});
+
+function mirrorRig() {
+  const cabin = new T.Group();
+  const trim = new T.MeshBasicMaterial();
+  for (const sign of [-1, 1])
+    door(cabin, sign, new T.Texture(), trim, trim, trim);
+  const centre = new T.Mesh(new T.PlaneGeometry(0.239, 0.062), trim);
+  centre.name = "mirror-0";
+  centre.position.copy(scenePoint(paneCenter(0)));
+  centre.scale.x = -1;
+  cabin.add(centre);
+  const cam = new T.PerspectiveCamera(66, 16 / 9, 0.04, 7500);
+  return { cabin, cam, updates: new MirrorRefresh(cabin) };
+}
+
+test("Retrovisores · la cabina actualiza los cristales visibles al entrar, mirar al lado y rebobinar", () => {
+  const { cabin, cam, updates } = mirrorRig();
+  const due = (time: number, last: number) =>
+    updates.due(cam.projectionMatrix, time, last, 0.06);
+  assert.deepEqual(due(0, -1), mirrors);
+  assert.deepEqual(due(1, -1), [0, -1]);
+  assert.deepEqual(due(1.01, 1), []);
+  for (const d of [1, -1, 0] as const) {
+    inspectGlass(cam, new T.Quaternion(), d, initial);
+    cabin.quaternion.copy(cam.quaternion).invert();
+    assert.deepEqual(due(1.1, 1.01), [d]);
+    assert.deepEqual(due(1.1, 1.1), []);
+    assert.deepEqual(due(0.9, 1.1), [d]);
+  }
+  // In a narrow viewport the two doors are out of frame.
+  cam.fov = 66;
+  cam.aspect = 0.8;
+  cam.updateProjectionMatrix();
+  cabin.quaternion.identity();
+  assert.deepEqual(due(2, 1.1), [0]);
+});
+
+test("Retrovisores · alterna las pasadas manteniendo el período máximo y cubre los bordes al girar la cabeza", () => {
+  const { cabin, cam, updates } = mirrorRig();
+  for (const period of [0.06, 0.125]) {
+    const times = new Map<number, number>();
+    for (let i = 0; i < 240; i++) {
+      const t = 1 + i / 60;
+      const drawn = updates.due(
+        cam.projectionMatrix,
+        t,
+        i ? t - 1 / 60 : -1,
+        period,
+      );
+      if (i) assert.ok(drawn.length < 2);
+      for (const d of drawn) times.set(d, t);
+      for (const d of [0, -1]) assert.ok(t - times.get(d)! <= period + 1e-8);
+      assert.ok(!times.has(1));
+    }
+  }
+  const corner = new T.Vector3();
+  for (const col of [0, -0.705, -0.345]) {
+    for (let i = -85; i <= 85; i++) {
+      cabin.rotation.set(0, (i * Math.PI) / 180, 0);
+      cabin.position.set(col, -0.03, 0.04).applyQuaternion(cabin.quaternion);
+      cabin.updateMatrixWorld(true);
+      const drawn = updates.due(cam.projectionMatrix, 1, -1, 0.06);
+      for (const d of mirrors) {
+        const pane = cabin.getObjectByName("mirror-" + d)! as T.Mesh;
+        const pos = pane.geometry.getAttribute("position");
+        for (let j = 0; j < pos.count; j++) {
+          corner
+            .fromBufferAttribute(pos, j)
+            .applyMatrix4(pane.matrixWorld)
+            .applyMatrix4(cam.projectionMatrix);
+          if (
+            Math.max(
+              Math.abs(corner.x),
+              Math.abs(corner.y),
+              Math.abs(corner.z),
+            ) <= 1
+          )
+            assert.ok(drawn.includes(d));
+        }
+      }
+    }
+  }
 });

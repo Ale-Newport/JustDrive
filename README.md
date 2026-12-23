@@ -154,6 +154,10 @@ En la web elige **Punto de partida → Pintor Felo Monzón · Hacia la rotonda V
 
 Para conducir de noche abre el reloj y elige las **22:38**. En **Punto de partida → Siete Palmas · Paseo de Pintor Felo Monzón** puedes ver [cómo cambia la iluminación en los pasos](docs/media/felo-alumbrado.jpg). En lluvia se reflejan en la calzada [las luces de la guagua](docs/media/guagua-lluvia.jpg). Las líneas 26 y 35 anticipan la frenada en mojado y sueltan el freno progresivamente al llegar a la parada. [Cómo probarlo en las dos zonas](docs/uso.md#conducir-de-noche-en-siete-palmas-y-hoya-del-enamorado).
 
+En Hoya del Enamorado, elige **Punto de partida → Alférez Provisional · Retirada hacia el norte** con tráfico. Mantén el freno mientras el coche de frente se aparta marcha atrás. Puedes [probar los dos sentidos](docs/uso.md#retirada-en-la-lateral-de-alférez) y continuar hacia [la escalera y la pista del colegio](docs/palmas.md#la-escalera-y-la-pista-del-ceip-josé-pérez-y-pérez).
+
+![Maniobra nocturna en la lateral de Alférez Provisional con lluvia](docs/media/alferez-retirada.jpg)
+
 En **Punto de partida → Alférez Provisional · Encuentro hacia el norte**, activa el tráfico y espera junto a los garajes de Hoya del Enamorado. El coche que viene de frente busca un hueco junto al muro, se detiene y espera a que pases. Puedes [repetir el encuentro hacia el sur](docs/uso.md#encuentro-en-la-lateral-de-alférez) para ver cómo cambia el espacio que necesitas a cada lado.
 
 ![Dos coches se cruzan en la lateral de Alférez en Hoya del Enamorado](docs/media/lateral-encuentro.jpg)

@@ -52,6 +52,7 @@ try {
       const { View } = await import("/apps/web/view.ts");
       const { settings } = await import("/apps/web/state.ts");
       const { FreeCamera } = await import("/apps/web/free-camera.ts");
+      const { hillPoint, courtPoint } = await import("/core/graderio.ts");
       const {
         homeSite,
         northStrokes,
@@ -208,11 +209,15 @@ try {
                       ][arm]
                     : null;
         const pointAt = (u, q) =>
-          local
-            ? at(u, q, local)
-            : a
-              ? radial(a, u, q)
-              : at(u, q, central || feria ? signal : homeSite);
+          school && name.startsWith("hill")
+            ? hillPoint(u, q)
+            : school && name.startsWith("pitch")
+              ? courtPoint(u, q)
+              : local
+                ? at(u, q, local)
+                : a
+                  ? radial(a, u, q)
+                  : at(u, q, central || feria ? signal : homeSite);
         const site =
             school && arm >= 21
               ? arm === 23
@@ -378,14 +383,29 @@ try {
           const tr = new Traffic(net, 1, 37, rain);
           const dir = arm === 15 ? 1 : -1;
           const road = -dir * serviceStraight;
-          const start = dir === 1 ? 74 : 102;
+          const retreat = name.includes("Back");
+          const start = retreat
+            ? dir === 1
+              ? 85.5
+              : 90.5
+            : dir === 1
+              ? 74
+              : 102;
           const other = meetingDriver(net, {
             edge: road,
             t: (dir === 1 ? start : terraceEnd - start) / terraceEnd,
           });
           tr.agents.push(other);
           const size = cars[trafficModel(other.slot)];
-          const seconds = name.includes("Approach") ? 3.5 : 9;
+          const seconds = retreat
+            ? name.includes("Held")
+              ? 22
+              : rain
+                ? 14
+                : 12
+            : name.includes("Approach")
+              ? 3.5
+              : 9;
           for (let n = 0; n < 30 * seconds; n++) {
             tr.tick(1 / 30, n / 30, terraceLane(start, dir), road);
             if (view.world.blocked(other, size.width, size.length))
@@ -400,9 +420,16 @@ try {
           if (!other.pullIn || gap < 0.24 || (seconds === 9 && other.v > 0.01))
             throw Error("Encuentro sin espacio");
           actors = tr.participants;
+          if (
+            retreat &&
+            ((seconds === 22 && !other.pullIn.retreat.parked) ||
+              (seconds < 22 && (!other.reversing || other.v >= 0)))
+          )
+            throw Error("Falta retirada");
           service = {
             gap,
             braking: other.braking,
+            reversing: other.reversing,
             indicator: other.indicator,
             speed: other.v,
           };
@@ -593,6 +620,18 @@ try {
           };
         }
         let clock = 2;
+        if (school && name.startsWith("hill")) {
+          const { hillWalker } = await import("/core/hill-walker.ts");
+          clock =
+            {
+              hillSteps: 13.9,
+              hillApron: 6.25,
+              hillTop: 17.2,
+              hillRoad: 10.4,
+              hillPath: 25.89,
+            }[name] ?? 8;
+          view.world.avenueWalkers = [hillWalker(net, clock)];
+        }
         if (paseo) {
           const { Traffic } = await import("/core/traffic.ts");
           const traffic = new Traffic(net, 3, 7, rain),
@@ -640,7 +679,21 @@ try {
           view.render(c, actors, clock + i / 30, night || rain);
           await new Promise((r) => requestAnimationFrame(r));
         }
+        if (yieldView && name.includes("Back")) {
+          const light = view.actors[0].children.find(
+            (o) => o.material?.name === "reverse",
+          );
+          if (
+            !light ||
+            Boolean(light.material.emissiveIntensity) !== service.reversing
+          )
+            throw Error("Piloto de marcha atrás incorrecto");
+        }
         let coverage;
+        if (school && name === "hillPlan") {
+          const { checkHill } = await import("/tools/check-hill.mjs");
+          coverage = checkHill(view.world, net);
+        }
         const crossing =
           name === "crossing" || name === "dots" || name.startsWith("zebra");
         if (
@@ -1151,6 +1204,9 @@ try {
               yaw: Math.atan2(Z - z, X - x),
             });
           }
+          // Check both the inset wall corner and the newly freed strip
+          // 75 cm east of the mapped path at the former overlap.
+          rail.push({ x: 46100.93, z: 10666.8, yaw: Math.PI / 2 });
           for (let i = 1; i < northWalk.length; i++) {
             const a = northWalk[i - 1],
               b = northWalk[i];
@@ -1166,6 +1222,8 @@ try {
             for (let j = 1; j <= 16; j++) {
               if (view.world.blocked(pt(j / 16, 0), 0.45, 0.42))
                 throw Error("Senda bloqueada " + i + " " + j);
+              if (i === 6 && view.world.blocked(pt(j / 16, -0.75), 0.1, 0.1))
+                throw Error("El muro invade la senda " + j);
               if (i !== 1 || j > 4) rail.push(pt(j / 16, -0.945));
             }
           }
@@ -1486,6 +1544,17 @@ try {
         ["yieldMirror", 68.95, 1, null, null, 16],
         ["yieldPass", 107.5, 0, [114, -2.36, 2.29], [105, -0.38, 0.77], 15],
         ["yieldSide", 68.5, 0, [61, 1.62, 1.74], [69, -0.35, 0.9], 16],
+        ["yieldBack", 90.5, 1, null, null, 16],
+        ["yieldBackRear", 90.5, 0, [65, -1.7, 1.66], [76, -0.8, 0.87], 16],
+        ["yieldBackHeld", 85.5, 0, [96, -1.13, 2.1], [107, 0.25, 1.13], 15],
+        ["hillApron", 9, 2, [-11.6, 2.6, 2.12], [-2, 1.4, 1.23], 23],
+        ["hillRoad", 9, 2, [-10, 16, 2.4], [-3, 6, 2.16], 23],
+        ["hillSteps", 9, 2, [-4.8, 14, 9.3], [-1.3, 3, 1.4], 23],
+        ["hillPath", 9, 2, [12, 15, 2.1], [-1, 15, 1.4], 23],
+        ["hillTop", 9, 2, [-1, 8.98, 1.81], [-1, 1.4, 1.3], 23],
+        ["hillPlan", 9, 2, [0.1, 10, 26], [0, 10, 0], 23],
+        ["pitchCourt", 9, 2, [2, 6, 14], [22, -10, 0], 23],
+        ["pitchPlan", 9, 2, [20, -10, 33], [20, -10.01, 0], 23],
         ["yieldPlan", 68.5, 0, [68.35, -0.52, 10.56], [68.5, -0.52, 0], 16],
         ["yieldWall", 101, 2, [95, -0.3, 2.64], [80.5, 0.75, 0.72], 16],
         ["yieldGate", 99, 2, [84, 0.39, 1.63], [77.5, -4.78, 1.84], 16],

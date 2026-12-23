@@ -1,17 +1,30 @@
 import assert from "node:assert/strict";
 
-export const meetingName = process.argv.includes("--meeting-north")
-  ? "Alférez Provisional · Encuentro hacia el norte"
-  : process.argv.includes("--meeting-south")
-    ? "Alférez Provisional · Encuentro hacia el sur"
-    : undefined;
+const backing =
+  process.argv.includes("--retreat-north") ||
+  process.argv.includes("--retreat-south");
+export const meetingName = backing
+  ? "Alférez Provisional · Retirada hacia el " +
+    (process.argv.includes("--retreat-north") ? "norte" : "sur")
+  : process.argv.includes("--meeting-north")
+    ? "Alférez Provisional · Encuentro hacia el norte"
+    : process.argv.includes("--meeting-south")
+      ? "Alférez Provisional · Encuentro hacia el sur"
+      : undefined;
 
 // Use the actual clock and odometer. In software WebGL several frames
 // of simulation can take much longer than their wall-clock duration.
 export async function passMeeting(page) {
   await page.keyboard.down("s");
-  await page.waitForFunction(() =>
-    /00:(?:0[89]|[1-5]\d)/.test(document.querySelector("#modeNow").textContent),
+  await page.waitForFunction(
+    (hold) => {
+      const time = document
+        .querySelector("#modeNow")
+        .textContent.match(/00:(\d\d)/);
+      return time && Number(time[1]) >= hold;
+    },
+    backing ? 22 : 8,
+    { timeout: 100000 },
   );
   await page.keyboard.up("s");
   let gas = false;

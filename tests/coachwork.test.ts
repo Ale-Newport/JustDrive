@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { Headlights } from "../apps/web/headlights.ts";
-import { NightStreet } from "../apps/web/night.ts";
+import { NightStreet, tailBeam } from "../apps/web/night.ts";
 import { vehicleMesh, dispose, trafficWheels } from "../apps/web/car.ts";
 import { upperParking } from "../apps/web/alferez-sur.ts";
 import type { World } from "../apps/web/world.ts";
@@ -441,4 +441,65 @@ test("Alférez · dos furgonetas atraviesan las cinco aristas en sentidos opuest
     }
   near(closest, 1.304, 0.002);
   near(kerb, 0.71, 0.002);
+});
+test("Pilotos · posición real de las doce parejas traseras y relevo del foco entre frenada, retirada y día", () => {
+  const scene = new T.Scene(),
+    pair = new Headlights(scene, 2),
+    street = new NightStreet(scene, 2, -10, pair.pattern("dipped"));
+  const origin = new T.Vector3(-46091, -163, -10749);
+  const modelList: T.Group[] = [];
+  const spot = street.tail!;
+  const local = (model: T.Group) =>
+    spot.position
+      .clone()
+      .sub(origin)
+      .sub(model.position)
+      .applyQuaternion(model.quaternion.clone().invert());
+  for (const [index, s] of cars.entries()) {
+    const m = vehicleMesh(index, true, true);
+    m.position
+      .copy(origin)
+      .negate()
+      .add(new T.Vector3(index, 0.04, 2));
+    m.rotation.set(-0.073, -1.7, 0.064, "YXZ");
+    const height = m.userData.tail.y;
+    assert.ok(height > 0.38 * s.height && height < 0.68 * s.height);
+    tailBeam(spot, m, origin, s.length, true, true, true, 0.8);
+    const pos = local(m);
+    near(pos.z, s.length / 2 + 0.045);
+    near(pos.x, 0);
+    near(pos.y, height);
+    near(spot.intensity, 4.7 * 0.8);
+    const aim = spot.target.position
+      .clone()
+      .sub(spot.position)
+      .applyQuaternion(m.quaternion.clone().invert());
+    near(aim.z, 3);
+    near(aim.y, -height - 0.18);
+    const slot = Array.from({ length: 8 }, (_, i) => trafficModel(i)).indexOf(
+      index,
+    );
+    if (slot >= 0) modelList[slot] = m;
+    else dispose(m);
+  }
+  const world = { net, lamps: new Map() } as unknown as World;
+  const parked = { x: 46092, z: 10749, yaw: 0, braking: true, slot: 0 };
+  const moving = { x: 46100, z: 10749, yaw: 0, reversing: true, slot: 3 };
+  street.update(world, origin, [parked, moving], modelList);
+  near(spot.intensity, 4.7);
+  near(spot.color.getHex(), 0xf3f7ff);
+  near(local(modelList[3]).y, modelList[3].userData.tail.y);
+  street.update(world, origin, [parked], modelList);
+  near(spot.intensity, 1.7);
+  near(spot.color.getHex(), 0xff2212);
+  near(local(modelList[0]).z, cars[trafficModel(0)].length / 2 + 0.045);
+  street.update(world, origin, [{ ...moving, x: 46122 }], modelList);
+  near(spot.intensity, 0);
+  street.update(world, origin, [moving], modelList);
+  street.setAltitude(6);
+  near(spot.intensity, 0);
+  street.dispose();
+  assert.ok(!spot.parent && !spot.target.parent);
+  pair.dispose();
+  modelList.forEach(dispose);
 });

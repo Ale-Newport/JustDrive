@@ -133,7 +133,11 @@ export function registration(index: number, lite: boolean, variant: number) {
 // Find the light centre of the paired projector faces in body space.
 // The centre strip linking the EV lamps is a position light. Exclude it
 // from the pair. Weight triangles by area rather than tessellation.
-function projectorOrigin(geo: T.BufferGeometry, scale: T.Vector3) {
+function projectorOrigin(
+  geo: T.BufferGeometry,
+  scale: T.Vector3,
+  minimumX = 0.493,
+) {
   const pos = geo.getAttribute("position");
   const a = new T.Vector3(),
     b = new T.Vector3(),
@@ -147,7 +151,7 @@ function projectorOrigin(geo: T.BufferGeometry, scale: T.Vector3) {
     c.fromBufferAttribute(pos, i + 2);
     const u = (a.x + b.x + c.x) / 3,
       h = (a.y + b.y + c.y) / 3;
-    if (u < 0.493) continue;
+    if (u < minimumX) continue;
     const weight = b.sub(a).cross(c.sub(a)).length();
     area += weight;
     x += u * weight;
@@ -1124,6 +1128,8 @@ export function vehicleMesh(
     const mesh = new T.Mesh(mergeGeometries(parts), m);
     if (m === white)
       car.userData.projector = projectorOrigin(mesh.geometry, scale);
+    if (m === reversing)
+      car.userData.tail = projectorOrigin(mesh.geometry, scale, 0);
     mesh.castShadow = m !== glass;
     mesh.receiveShadow = true;
     car.add(mesh);
@@ -1179,6 +1185,7 @@ export function animateCar(
   suspension?: number[],
   belt = true,
   fog = false,
+  reversing = c?.gear === -1 && c.on,
 ) {
   for (const node of model.children) {
     if (node.name.startsWith("tyre")) {
@@ -1213,8 +1220,7 @@ export function animateCar(
       if (m.name === "fog")
         m.emissiveIntensity =
           lights && fog ? 4.5 * (c?.electrical?.intensity ?? 1) : 0;
-      if (m.name === "reverse")
-        m.emissiveIntensity = c?.gear === -1 && c.on ? 3.6 : 0;
+      if (m.name === "reverse") m.emissiveIntensity = reversing ? 3.6 : 0;
       if (m.name === "left" || m.name === "right")
         m.emissiveIntensity =
           turn === 2 || turn === (m.name === "left" ? -1 : 1) ? 4 : 0;

@@ -430,6 +430,29 @@ El tramo de la [senda 429074825](https://www.openstreetmap.org/way/429074825) si
 
 Son estimaciones las cotas intermedias, los bordes bajo los coches, la señal vertical, el tipo de vallado y vegetación, las baldosas, las farolas, los desagües y la ocupación de las plazas. El cartel, la presencia en el mapa y las imágenes de archivo no acreditan las condiciones actuales de circulación.
 
+### La escalera y la pista del CEIP José Pérez y Pérez
+
+La [escalera 1308916962](https://www.openstreetmap.org/way/1308916962) arranca en la misma acera que la [senda 429074825](https://www.openstreetmap.org/way/429074825). Tras el giro junto al edificio, enlaza con el [camino 1308916963](https://www.openstreetmap.org/way/1308916963). Ambas ramas llegan al mismo punto de la plaza junto al [colegio](https://www.openstreetmap.org/way/1303693441). La escalera, los recorridos y el contorno de siete vértices de la [pista](https://www.openstreetmap.org/way/1303693447) se recuperan del extracto ya distribuido. La fachada de referencia procede de la tesela 46_10.
+
+![Peatón subiendo desde la lateral de Alférez hacia la plaza de Hoya del Enamorado](media/alferez-escalera.jpg)
+
+El antiguo corte del terreno para la calle dejaba el final de la escalera a 162,18 m y el siguiente vértice a 168,37 m, separados por unos 8,5 m en planta. El [nuevo perfil](../core/graderio.ts) enlaza la acera inferior a 162,31 m con la cota de la senda a 167,34 m. El vértice siguiente queda a 167,46 m. Son cotas del modelo previas a sumar los 14,8 cm de pavimento.
+
+Se estimaron tres tramos de 10, 9 y 9 peldaños, con huellas de unos 31,8 cm, contrahuellas de 18 cm y un ancho de 1,96 m. En el vuelo de 2018 se detectaron dos bordes oscuros a 2,85 y 0,45 m de la línea de fachada. Las otras dos vistas no permiten confirmar que correspondan a los bordes de la escalera. El pasamanos figura en la cartografía. La forma de los descansillos, las barandillas, las dos luces de pared, los acabados y las plantas son interpretaciones. Se quitó una puerta genérica que abría sobre la barandilla.
+
+La esquina cartografiada del muro del colegio dista solo 55 cm del eje de la senda. Para dejar libres los 1,72 m de pavimento, la [malla y su colisión](../apps/web/alferez-norte.ts) desplazan ese vértice 73 cm hacia el este. Se conserva la geometría fuente. Donde ambos cierres coincidían, la valla del colegio sustituye a la barandilla hasta el último tramo de la rampa.
+
+![Pista de fútbol sala, plaza y cerramiento en el simulador](media/alferez-pista.jpg)
+
+El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas de la pista. Se usaron [tres recortes](../geo/north.json) de 100 × 70 m en EPSG 4083, solicitados a 10 cm por píxel. La separación de las muestras no determina la precisión real de las medidas. Para aceptar una coincidencia se exigieron dos o más detecciones separadas menos de 39 cm entre sí. Las [medidas por vuelo](../core/graderio.json) conservan los valores ausentes.
+
+* Seis de las siete posiciones buscadas en la pista se repiten entre vuelos. La línea occidental solo se detecta en la capa de máxima actualidad. Incluyéndola se obtiene un rectángulo de juego de 37,95 × 17,65 m. Los colores, porterías, redes, arcos y líneas secundarias son aproximaciones.
+* Al sur de la pista se distinguen dos tramos de una marca oscura. En 15 de 19 secciones hay coincidencias. Se representaron por separado, sin atribuirles una función.
+
+Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno. Las dos pistas contiguas, los volúmenes del colegio y el aparcamiento al este conservan geometría genérica.
+
+Fuentes de la reconstrucción · [© colaboradores de OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright) y [PNOA de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y vuelos históricos de 2018 y 2021 © Instituto Geográfico Nacional de España. Las capturas muestran el simulador.
+
 ### Salida sur de la lateral de Alférez
 
 En Hoya del Enamorado se unen [la lateral de las viviendas](https://www.openstreetmap.org/way/429074817) y [la calzada de Alférez Provisional](https://www.openstreetmap.org/way/158805039) poco antes del cruce con La Feria. El grafo conserva las dos vías. La escena enlaza el tramo 188666, el 188665 y los tramos 56418 y 56419 entre las dos intersecciones. La unión con la geometría de La Feria se encuentra a 6,38 m del comienzo del 56419.

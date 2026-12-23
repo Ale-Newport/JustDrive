@@ -121,6 +121,7 @@ import { stepElevation } from "../../core/palm-steps.ts";
 import { exitCut } from "../../core/mouth-frame.ts";
 import { northCars } from "../../core/alferez-norte.ts";
 import { northCut, northSurvey } from "../../core/norte-frame.ts";
+import { hillTerrain } from "../../core/graderio.ts";
 import { mouthCars } from "../../core/alferez-mouth.ts";
 import { forkCars } from "../../core/pirez-fork.ts";
 import { palmWay, palmCars } from "../../core/palm-crossing.ts";
@@ -1580,22 +1581,28 @@ export class World {
       Math.abs(originZ - 11300) < 455
         ? net.groundHeight(45034, 11302.5)
         : 0;
-    const terrain = (x: number, z: number): V => [
-      x,
-      (x > 46040 && x < 46110 && z > 10608 && z < 10898
-        ? terraceTerrain(x, z, H(x, z), net)
-        : western
-          ? net.bends.terrain(net, x, z, H(x, z))
-          : arenaBase
-            ? arenaTerrain(x, z, H(x, z), arenaBase)
-            : this.bay
-              ? parkTerrain(x, z, H(x, z))
-              : H(x, z)) -
-        0.48 -
-        // Clear the coarse terrain triangles beneath the staircase only.
-        (x === 46050 && (z === 10795 || z === 10800) ? 1.45 : 0),
-      z,
-    ];
+    const terrain = (x: number, z: number): V => {
+      const h =
+        x >= 46085 && x <= 46150 && z >= 10655 && z <= 10710
+          ? hillTerrain(net, x, z, H(x, z))
+          : H(x, z);
+      return [
+        x,
+        (x > 46040 && x < 46110 && z > 10608 && z < 10898
+          ? terraceTerrain(x, z, h, net)
+          : western
+            ? net.bends.terrain(net, x, z, h)
+            : arenaBase
+              ? arenaTerrain(x, z, h, arenaBase)
+              : this.bay
+                ? parkTerrain(x, z, h)
+                : h) -
+          0.48 -
+          // Clear the coarse terrain triangles beneath the staircase only.
+          (x === 46050 && (z === 10795 || z === 10800) ? 1.45 : 0),
+        z,
+      ];
+    };
     for (let x = originX; x < originX + size; x += 5)
       for (let z = originZ; z < originZ + size; z += 5) {
         const a = terrain(x, z),
@@ -2582,7 +2589,11 @@ export class World {
           : undefined;
       this.people[index].move(
         pos,
-        stair ? stair.y + 0.012 : this.height(pos.x, pos.z) + elevation + 0.018,
+        stair
+          ? stair.y + 0.012
+          : this.height(pos.x, pos.z) +
+              elevation +
+              ("stride" in pos && pos.stride ? 0 : 0.018),
         t,
         stair?.pitch,
         distance(pos, p) < 26,

@@ -137,6 +137,7 @@ export type Participant =
       chassis?: Chassis;
       edge?: number;
       braking?: boolean;
+      reversing?: boolean;
       indicator?: number;
       v?: number;
     });
@@ -633,7 +634,7 @@ export class Traffic {
         a.slot !== undefined ? cars[trafficModel(a.slot)] : undefined;
       const meeting =
         spec && Math.abs(i) === serviceStraight
-          ? planMeeting(a, player, playerEdge, this.wet, dt)
+          ? planMeeting(a, player, playerEdge, this.wet, dt, this.agents)
           : undefined;
       if (meeting) {
         gap = Math.min(gap, meeting.gap);
@@ -1034,6 +1035,26 @@ export class Traffic {
             gap = Math.min(gap, them.u - us.u - allowance);
         } else if (along > 0 && Math.abs(across) < 1.86)
           gap = Math.min(gap, along - allowance);
+        if (
+          b === player &&
+          Math.abs(i) === serviceStraight &&
+          (!playerEdge || Math.abs(playerEdge) === serviceStraight) &&
+          !meeting &&
+          along > 0 &&
+          Math.abs(across) < 1.86 &&
+          Math.cos(a.yaw - player.yaw) < -0.91 &&
+          "v" in player
+        ) {
+          // Reserve travel for the driver still approaching head-on,
+          // even if we will already be stationary when they brake.
+          const closing = Math.max(0, Number(player.v) || 0);
+          gap = Math.min(
+            gap,
+            along -
+              allowance -
+              Math.min(13, 1.8 * closing + 0.15 * closing ** 2),
+          );
+        }
         // A vehicle can already be committed to the preceding arm while
         // its centre still belongs to the entry edge. Include its approach
         // when reserving this merge. Never make two waiting cars yield
@@ -1109,7 +1130,13 @@ export class Traffic {
           : undefined;
       const limit =
         support && spec
-          ? trafficLimits(spec, support, this.wet, a.ride?.lateral ?? 0)
+          ? trafficLimits(
+              spec,
+              support,
+              this.wet,
+              a.ride?.lateral ?? 0,
+              meeting?.reverse !== undefined,
+            )
           : { brake: 5, plan: 2.5, power: 1.9 };
       if (control?.[1] === northSurvey.stop && !a.done) {
         const clearance = northStopGap(
@@ -1182,8 +1209,24 @@ export class Traffic {
           target,
           Math.sqrt(Math.max(0, 2 * limit.plan * (gap - 3.1))),
         );
-      a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
-      a.v += clamp(target - a.v, -limit.brake * dt, limit.power * dt);
+      if (meeting?.reverse !== undefined) {
+        // The conventional following gap applies to the car's nose.
+        // While backing use the reserved distance behind the car.
+        const remaining = meeting.reverse;
+        const speed = Math.min(
+          this.wet ? 1.24 : 1.45,
+          Math.sqrt(2 * Math.min(limit.plan, 1.08) * remaining),
+        );
+        a.braking = speed < -a.v - 0.02 || !remaining;
+        a.v += clamp(
+          -speed - a.v,
+          -Math.min(0.94, limit.power) * dt,
+          limit.brake * dt,
+        );
+      } else {
+        a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
+        a.v += clamp(target - a.v, -limit.brake * dt, limit.power * dt);
+      }
       const length =
         a.lane?.edges[a.lane.index].length ??
         link?.length ??

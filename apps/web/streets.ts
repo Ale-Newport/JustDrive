@@ -68,6 +68,7 @@ import {
   northRow,
 } from "../../core/norte-frame.ts";
 import { treeWell } from "./hoya.ts";
+import { hillSurvey } from "../../core/graderio.ts";
 
 // Green extent measured towards the road, not trunk or crown height.
 // Fit the envelope of the existing clusters rather than scaling the
@@ -517,6 +518,17 @@ export function streets(
     }
   }
   for (const [kind, id, ...coords] of features) {
+    if (
+      (kind === "steps" && id === hillSurvey.stairs.id) ||
+      (kind === "pitch" && id === hillSurvey.court.id) ||
+      (kind === "footway" &&
+        (id === hillSurvey.route.id ||
+          (id === hillSurvey.walk.id &&
+            hillSurvey.walk.path
+              .slice(0, -1)
+              .some(([x, z]) => coords[0] === x && coords[1] === z))))
+    )
+      continue;
     if (
       (kind === "bus_stop" &&
         (mallStops.has(id) ||

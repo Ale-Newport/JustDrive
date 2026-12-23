@@ -8,7 +8,7 @@ import { Pedestrian } from "./pedestrian.ts";
 import { seatWheels } from "./tyre.ts";
 import { axleOffsets, ContactShade } from "./contact-shade.ts";
 import { Gearbox } from "./gearbox.ts";
-import { NightStreet } from "./night.ts";
+import { NightStreet, tailBeam } from "./night.ts";
 import {
   solarAt,
   solarTimestamp,
@@ -16,8 +16,13 @@ import {
   timeLabel,
 } from "../../core/daylight.ts";
 import { Headlights } from "./headlights.ts";
-import { mirrors, sight, type Glass } from "../../core/mirrors.ts";
-import { glassMaterial, mirrorCamera, inspectGlass } from "./mirror.ts";
+import { sight, type Glass } from "../../core/mirrors.ts";
+import {
+  glassMaterial,
+  mirrorCamera,
+  inspectGlass,
+  MirrorRefresh,
+} from "./mirror.ts";
 import {
   cluster,
   door,
@@ -137,6 +142,7 @@ export class View {
   ];
   sideCamera = mirrorCamera(1);
   lastMirror = -1;
+  private mirrorRefresh: MirrorRefresh;
   focus?: Glass;
   private focusStrength = 1;
   get viewedMirror() {
@@ -431,6 +437,7 @@ export class View {
       new T.PlaneGeometry(0.239, 0.062),
       glassMaterial(this.mirror.texture, false),
     );
+    mirror.name = "mirror-0";
     mirror.position.set(0.252, 0.167, -0.53);
     mirror.scale.x = -1;
     this.guides.set(0, mirror.material.userData.focus);
@@ -492,6 +499,7 @@ export class View {
           inlay,
         ),
       );
+    this.mirrorRefresh = new MirrorRefresh(this.cabin);
     this.shade = new ContactShade(cars[s.car], true);
     this.model.add(this.shade);
 
@@ -905,6 +913,10 @@ export class View {
         !!p.braking,
         autoLights,
         t % 1 < 0.52 ? p.indicator || 0 : 0,
+        undefined,
+        true,
+        false,
+        p.reversing,
       );
     });
     // Camera preparation draws at t=0, before the first wet tyre moves.
@@ -1085,9 +1097,6 @@ export class View {
     this.sky.position.copy(cam.position);
     this.lightSwitch = lights;
     this.night?.update(world, root.position, actors, this.actors);
-    const along = (0.5 - spec.staticFront) * spec.base,
-      lampHeight = spec.height * 0.427 + rise;
-    const rear = along - spec.length * 0.5 - 0.045;
     this.headlights.place(
       model,
       root.position,
@@ -1105,23 +1114,15 @@ export class View {
     );
     const reversing = car.gear === -1 && car.on;
     // Keep the projector in the lighting layout even between brake inputs.
-    this.reverseLamp.intensity = reversing
-      ? 4.7
-      : this.braking
-        ? 1.7
-        : lights
-          ? 0.34
-          : 0;
-    this.reverseLamp.color.setHex(reversing ? 0xf3f7ff : 0xff2212);
-    this.reverseLamp.position.set(
-      rear * dx,
-      lampHeight + rear * (grade + nose - car.pitch),
-      rear * dz,
-    );
-    this.reverseLamp.target.position.set(
-      (rear - 3) * dx,
-      (rear - 3) * grade - 0.18,
-      (rear - 3) * dz,
+    tailBeam(
+      this.reverseLamp,
+      model,
+      root.position,
+      spec.length,
+      reversing,
+      this.braking,
+      lights,
+      car.electrical?.intensity ?? 1,
     );
     const sweep = this.sweep;
     // A wide overpass can shelter the glass without hiding rain outside
@@ -1211,11 +1212,25 @@ export class View {
         t,
         this.scan,
       );
-      if (
-        t < this.lastMirror ||
-        t - this.lastMirror > (s.quality === 0 ? 0.125 : 0.06)
-      ) {
-        this.lastMirror = t;
+      // Cancel the head transform only. Seat offsets move the eye relative
+      // to the dashboard and the passenger looks through the same cabin.
+      this.cabin.quaternion.copy(cam.quaternion).invert().multiply(reference!);
+      this.cabin.position
+        .set(
+          (mode === 4 ? -0.705 : instructor ? -0.345 : 0) - shift,
+          -s.seat / 100 - (instructor ? 0.05 : 0),
+          -(s.seatBack || 0) / 100 + fore - (instructor ? 0.49 : 0),
+        )
+        .applyQuaternion(this.cabin.quaternion);
+
+      const due = this.mirrorRefresh.due(
+        cam.projectionMatrix,
+        t,
+        this.lastMirror,
+        s.quality === 0 ? 0.125 : 0.06,
+      );
+      this.lastMirror = t;
+      if (due.length) {
         const shadow = renderer.shadowMap.autoUpdate,
           target = renderer.getRenderTarget();
         const body = {
@@ -1227,7 +1242,7 @@ export class View {
         };
         renderer.shadowMap.autoUpdate = false;
         try {
-          for (const d of mirrors) {
+          for (const d of due) {
             const camera = d === 0 ? this.rear : this.sideCamera;
             const {
               origin: o,
@@ -1255,17 +1270,6 @@ export class View {
         this.instruments(car);
         this.time = t;
       }
-      // Cancel the head transform only. Seat offsets move the eye relative
-      // to the dashboard and the passenger looks through the same cabin.
-      this.cabin.quaternion.copy(cam.quaternion).invert().multiply(reference!);
-      this.cabin.position
-        .set(
-          (mode === 4 ? -0.705 : instructor ? -0.345 : 0) - shift,
-          -s.seat / 100 - (instructor ? 0.05 : 0),
-          -(s.seatBack || 0) / 100 + fore - (instructor ? 0.49 : 0),
-        )
-        .applyQuaternion(this.cabin.quaternion);
-
       this.wheel.rotation.z =
         (-wheelDegrees(car, s.steeringDegrees || 900) * Math.PI) / 180;
       this.occupant(
@@ -1274,7 +1278,7 @@ export class View {
         this.belt,
       );
       this.gearbox.update(car, this.pedals);
-    }
+    } else this.lastMirror = -1;
     if (this.lighting)
       this.lighting.render(
         renderer,

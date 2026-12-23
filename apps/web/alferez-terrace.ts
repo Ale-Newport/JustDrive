@@ -1,4 +1,5 @@
 import { streetPole } from "./street-pole.ts";
+import { hillFrame, hillProfile } from "../../core/graderio.ts";
 import { northInner, northEnd } from "../../core/norte-frame.ts";
 import {
   terracePoint,
@@ -163,7 +164,7 @@ export function terraceStreet(
       return [p.x, net.height(p.x, p.z) + 0.14, p.z];
     };
     const depth = (s: number) =>
-      s < 25 ? 1.64 : s > 27 && s < terraceEnd - 2 ? 6.35 : 3.8;
+      s < 29.1 ? 1.64 : s > 29.5 && s < terraceEnd - 2 ? 6.35 : 3.8;
     b.quad(
       panel(u, 1.61),
       panel(v, 1.61),
@@ -252,10 +253,37 @@ export function palmFrontage(
     shadow = 0x332f2c,
     iron = 0x354549;
   const stone = site.q < -17.45 ? 0xa58067 : 0xc59372;
+  const hill = hillFrame({ x, z });
+  const besideSteps = Math.abs(hill.u) < 0.12 && hill.v > 0 && hill.v < 8.3;
   face(0, w, base, top, 0.021, stone);
   face(0, w, top - 0.86, top - 0.23, 0.036, 0xbb6f52);
   face(0, w, top - 0.22, top, 0.05, white);
   if (!near || w < 0.73) return true;
+  if (besideSteps) {
+    // The projected facade abuts a flight. A generic doorway here
+    // opened into the railing, partway up the steps.
+    const level = hillProfile(net).high + 0.36;
+    const first = b.xyz.length;
+    face(0, w, base, level, 0.029, 0x897364);
+    b.pavement.add(first, b.xyz.length, 10, dx, dz);
+    bar(0, w, level, 0.049, 0.097, 0.097, white);
+    for (let i = 1; i < 4; i++) {
+      const u = (i * w) / 4;
+      face(u - 0.53, u + 0.53, level + 0.54, level + 1.02, 0.04, shadow);
+      for (let j = 0; j < 6; j++)
+        bar(
+          u - 0.53,
+          u + 0.53,
+          level + 0.59 + j * 0.076,
+          0.067,
+          0.07,
+          0.026,
+          iron,
+        );
+      bar(u - 0.59, u + 0.59, level + 1.07, 0.06, 0.113, 0.07, white);
+    }
+    return true;
+  }
   const h = net.height(x, z) + 0.12;
   const y = Math.min(h, top - 2.95);
   const start = b.xyz.length;

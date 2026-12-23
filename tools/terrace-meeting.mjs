@@ -1,4 +1,4 @@
-// node --import tsx tools/terrace-meeting.mjs
+// node --import tsx tools/terrace-meeting.mjs [--reverse] [--early]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { frame } from "../core/light-frame.ts";
@@ -19,6 +19,8 @@ import { Traffic } from "../core/traffic.ts";
 // Use the selectable starts and the normal control inputs. The player
 // accelerates from rest, holds the straight, passes the waiting car and
 // stops beyond it. Keep simulating until the other car resumes its route.
+const reverse = process.argv.includes("--reverse");
+const early = process.argv.includes("--early");
 function drive(start, index, slot, film) {
   const edge = start.edge;
   const dir = -Math.sign(edge);
@@ -39,7 +41,11 @@ function drive(start, index, slot, film) {
     wait = 0,
     error = 0,
     lock = 0,
-    jump = 0;
+    jump = 0,
+    backed = 0,
+    backing = 0,
+    parkedAt = 0,
+    warning = 0;
   let entered = false,
     passed = false,
     merged = false;
@@ -56,10 +62,15 @@ function drive(start, index, slot, film) {
       wall,
       parked,
       wait,
+      parkedAt,
+      backed,
+      warning,
+      backing,
       car: frame(c, terraceAxis),
       other: frame(a, terraceAxis),
     });
-  for (let j = 0; j < 30 * 36; j++) {
+  const ticks = 30 * (reverse ? 46 : 36);
+  for (let j = 0; j < ticks; j++) {
     const s = frame(c, terraceAxis).u;
     const traveled = (s - origin) * dir;
     const rear = offset(c, -spec.staticFront * spec.base, 0);
@@ -72,8 +83,10 @@ function drive(start, index, slot, film) {
       -1,
       1,
     );
-    const required = (4.25 - c.v) * 1.6 + net.grade(c, edge) * 9.81;
-    const braking = traveled >= 49;
+    const hold = reverse && (!parkedAt || j / 30 < parkedAt + 1.6);
+    const required =
+      ((hold ? 2.45 : 4.25) - c.v) * 1.6 + net.grade(c, edge) * 9.81;
+    const braking = traveled >= 49 || (hold && (!early || traveled >= 4));
     const pedals = {
       gas: braking ? 0 : clamp(0.05 + required / 3.5, 0, 1),
       brake: braking ? 0.68 : clamp(-required / 6, 0, 1),
@@ -83,6 +96,17 @@ function drive(start, index, slot, film) {
     };
     const last = { ...a };
     tr.tick(1 / 30, j / 30, c, edge);
+    if (reverse) {
+      if (a.v < 0) {
+        assert.ok(a.reversing && a.indicator === -dir, detail(j));
+        backed += distance(a, last);
+        backing = Math.max(backing, -a.v);
+      } else if (a.reversing && !backing) warning += 1 / 30;
+      if (a.pullIn?.retreat?.parked && !parkedAt) {
+        assert.ok(!a.v && !a.reversing && a.braking, detail(j));
+        parkedAt = j / 30;
+      }
+    }
     jump = Math.max(jump, distance(last, a));
     const local = frame(a, terraceAxis),
       heading = a.yaw - terraceAxis.yaw;
@@ -136,10 +160,20 @@ function drive(start, index, slot, film) {
           mirrors > 0.01 &&
           parked > 0.25 &&
           wait > 0.8 &&
-          lock < 0.6 &&
-          jump < 0.15,
+          lock < (reverse ? 0.85 : 0.6) &&
+          jump < (reverse ? 0.225 : 0.15),
         detail(j),
       );
+      if (reverse)
+        assert.ok(
+          parkedAt > 10 &&
+            parkedAt < 25 &&
+            warning >= 0.9 &&
+            backed > 14.65 &&
+            backed < 15 &&
+            backing <= (film ? 1.24 : 1.45),
+          detail(j),
+        );
       return {
         elapsed: (j + 1) / 30,
         min,
@@ -152,12 +186,13 @@ function drive(start, index, slot, film) {
         roll,
         lock,
         jump,
+        ...(reverse ? { backed, backing, parkedAt, warning } : {}),
       };
     }
   }
-  throw Error("No completado " + detail(1080));
+  throw Error("No completado " + detail(ticks));
 }
-for (const venue of venues.slice(52, 54)) {
+for (const venue of reverse ? venues.slice(57, 59) : venues.slice(52, 54)) {
   const start = approach(net, venue.name);
   for (const film of [0, 3]) {
     const rows = [];

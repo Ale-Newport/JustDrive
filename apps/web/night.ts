@@ -7,11 +7,39 @@ import type { Participant } from "../../core/traffic.ts";
 import type { World, V } from "./world.ts";
 import { halfAngle } from "./headlights.ts";
 
+// Project a short pool from the midpoint of the two rear lenses.
+// The housing follows the full sprung body transform, including roll.
+export function tailBeam(
+  lamp: T.SpotLight,
+  model: T.Group,
+  origin: T.Vector3,
+  length: number,
+  reversing: boolean,
+  braking: boolean,
+  lights: boolean,
+  power = 1,
+) {
+  const y = model.userData.tail.y;
+  lamp.intensity =
+    power * (reversing ? 4.7 : braking ? 1.7 : lights ? 0.34 : 0);
+  lamp.color.setHex(reversing ? 0xf3f7ff : 0xff2212);
+  lamp.position
+    .set(0, y, length * 0.5 + 0.045)
+    .applyQuaternion(model.quaternion)
+    .add(model.position)
+    .add(origin);
+  lamp.target.position
+    .set(0, -y - 0.18, 3)
+    .applyQuaternion(model.quaternion)
+    .add(lamp.position);
+}
+
 // Fixed light count for the lifetime of a scene. Fade the most distant
 // source at the boundary of the budget before handing it to the next pole.
 export class NightStreet {
   readonly street: T.SpotLight[] = [];
   private cars: T.SpotLight[] = [];
+  readonly tail?: T.SpotLight;
   private dusk: number;
   constructor(
     scene: T.Scene,
@@ -31,12 +59,17 @@ export class NightStreet {
       this.cars.push(light);
       scene.add(light, light.target);
     }
+    if (quality > 0) {
+      this.tail = new T.SpotLight(0xff2212, 0, 8, 1.02, 0.54, 1.62);
+      scene.add(this.tail, this.tail.target);
+    }
   }
   setAltitude(altitude: number) {
     const next = streetPower(altitude);
     if (this.dusk > 0 && next === 0)
       for (const light of [...this.street, ...this.cars]) light.intensity = 0;
     this.dusk = next;
+    if (this.tail && !next) this.tail.intensity = 0;
   }
   update(
     world: World,
@@ -73,6 +106,31 @@ export class NightStreet {
       .filter((a) => a.d < 58)
       .sort((a, b) => a.d - b.d);
     const limit = visible[this.cars.length]?.d ?? 58;
+    if (this.tail) {
+      this.tail.intensity = 0;
+      const candidates = visible.filter(
+        ({ p, d }) =>
+          p.bus === undefined && d < 29 && (p.braking || p.reversing),
+      );
+      const active =
+        candidates.find(({ p }) => p.bus === undefined && p.reversing) ??
+        candidates[0];
+      if (active && active.p.bus === undefined) {
+        const slot = active.p.slot ?? active.i,
+          model = models?.[slot];
+        if (model)
+          tailBeam(
+            this.tail,
+            model,
+            origin,
+            cars[trafficModel(slot)].length,
+            !!active.p.reversing,
+            !!active.p.braking,
+            true,
+            this.dusk * clamp((29 - active.d) / 9, 0, 1),
+          );
+      }
+    }
     for (const [i, lamp] of this.cars.entries()) {
       const car = visible[i];
       if (!car) {
@@ -117,6 +175,11 @@ export class NightStreet {
     }
   }
   dispose() {
+    if (this.tail) {
+      this.tail.target.removeFromParent();
+      this.tail.removeFromParent();
+      this.tail.dispose();
+    }
     for (const light of [...this.street, ...this.cars]) {
       light.target.removeFromParent();
       light.removeFromParent();

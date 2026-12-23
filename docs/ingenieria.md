@@ -88,7 +88,23 @@ El [control del encuentro](../core/terrace-meeting.ts) comprueba el tramo, el la
 * Los dos huecos quedan entre los centros de los aparcados en los metros 50 y 81, y 95 y 126. El vehículo busca un punto de espera a 3 m del centro del hueco en su sentido de marcha. Necesita entre 18,5 y 37 m de aproximación y 6 m adicionales hasta el jugador.
 * El eje trasero describe un desplazamiento lateral de 2,50 m durante 18,5 m de entrada. La salida ocupa 19 m. Para una fracción de recorrido `t` la curva de entrada es `1 − (1 − t)⁴ (1 + 4t + 10t²)`. Su derivada determina el rumbo. Se proyecta media batalla para obtener la posición central y se usa la componente longitudinal de la velocidad para avanzar por la recta del grafo.
 * El tráfico limita la entrada a 3,35 m/s en seco y 2,95 m/s en mojado. Se integra la orden de detenerse con el frenado habitual. El intermitente indica el desplazamiento y se apaga durante la espera. Si el jugador permanece a su altura, el coche sigue detenido. En el cruce normal, cuando el jugador ha pasado más de 7,5 m, el otro coche señaliza durante un segundo antes de reincorporarse. También se comprueba si el jugador abandona la lateral o se aleja.
-* Si el coche descubre al jugador demasiado tarde para tomar un hueco, se conserva la frenada habitual. Queda pendiente la retirada marcha atrás cuando el paso ya está bloqueado. La prueba usa huecos predefinidos y vehículos con dimensiones conocidas.
+### Cómo se aparta el coche marcha atrás
+
+Si el hueco de delante ya queda demasiado cerca, el [tráfico](../core/traffic.ts) reserva espacio adicional para el jugador que aún avanza. En la recta se puede iniciar la retirada una vez parado el coche, con el jugador de frente a entre 4 y 8 m entre centros, a menos de 0,25 m/s y a menos de 95 cm del eje de paso. El punto de espera tiene que quedar entre 10 m antes y 6 m después del centro de uno de los dos huecos, según el sentido de marcha.
+
+El coche reserva la franja por la que va a pasar, con margen para los voladizos. Si el jugador se retira antes de que el coche empiece a retroceder, el plan puede cancelarse. Si la franja vuelve a ocuparse, el coche frena y reinicia la cuenta. Con la franja libre se encienden los pilotos blancos al cabo de medio segundo y el coche empieza a retroceder un segundo después.
+
+El [eje trasero](../core/terrace-meeting.ts) se desplaza 2,50 m de lado en 14,50 m longitudinales. Si `t` crece de 0 en el hueco a 1 en la recta, la ordenada es `−1,87 + 2,50 (1 − t)³ (1 + 3t − 10t³ + 16t⁴)` en metros. Su derivada fija el rumbo. La curva limita el barrido del morro hacia la acera de los garajes. Al retroceder se invierte la contribución de la pendiente al [frenado](../core/traffic-ride.ts) y se conserva el signo de la velocidad en la rotación de las ruedas. El límite es de 1,45 m/s en seco y de 1,24 m/s en mojado. Una vez que el jugador ha pasado y hay espacio, el vehículo vuelve por la misma curva de frente a un máximo de 2,40 y 2,10 m/s respectivamente.
+
+Los [pilotos](../apps/web/car.ts) se orientan con la carrocería. Un [foco trasero](../apps/web/night.ts) del coche propio proyecta luz roja o blanca en función de la maniobra. En calidad media y alta, el tráfico comparte otro foco nocturno entre los coches situados a menos de 29 m. Se da preferencia al que retrocede y, en su defecto, al más cercano que frena. Se guarda la marcha atrás de los agentes en la repetición.
+
+El cálculo sirve para esta recta y los dos huecos modelados. Si el giro hacia delante ya ha comenzado o falta espacio detrás, aún puede quedar bloqueado el paso.
+
+## Actualización de los retrovisores
+
+Cada pasada de un espejo vuelve a dibujar el entorno. En cabina se llegaron a enviar tres vistas adicionales en un mismo fotograma aunque el cristal derecho quedara fuera de la pantalla. El [planificador de los espejos](../apps/web/mirror.ts) toma los límites de las tres mallas en coordenadas de la cabina, incluidos los soportes inclinados de las puertas. Los contrasta con los seis planos de la cámara después de colocar el asiento, mover la cabeza y aplicar el aumento de la mirada lateral.
+
+Al preparar las cámaras se dibujan las tres vistas. Al conducir se omiten los cristales completamente fuera del encuadre. Cuando uno vuelve a entrar, se actualiza en ese fotograma. Si coinciden varios, se adelanta parte de las siguientes actualizaciones para repartirlas entre fotogramas. Los plazos siguen siendo de 60 ms en calidad media y alta y de 125 ms en baja, con la espera adicional hasta el primer fotograma disponible. Se mantienen las resoluciones de las tres texturas y la geometría del reflejo.
 
 ## Ventanas y siluetas a distancia
 

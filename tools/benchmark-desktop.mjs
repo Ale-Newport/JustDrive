@@ -267,10 +267,13 @@ for (const launch of ["new", "reuse"]) {
       await page.keyboard.down("w");
     }
     let reached = 0;
+    // At a late encounter the driver may still be stationary after
+    // thirteen windows. Include the drive past and final stop as well.
+    let passing = !!meetingName;
     const record = async () => {
       for (
         let sample = 0;
-        sample < (meetingName ? 13 : moving ? 8 : 5);
+        passing || sample < (meetingName ? 13 : moving ? 8 : 5);
         sample++
       ) {
         const speed = Number(await page.textContent("#speed"));
@@ -347,7 +350,13 @@ for (const launch of ["new", "reuse"]) {
         );
       }
     };
-    await Promise.all([record(), meetingName ? passMeeting(page) : undefined]);
+    await Promise.all([
+      record(),
+      meetingName &&
+        passMeeting(page).finally(() => {
+          passing = false;
+        }),
+    ]);
     if (meetingName) {
       assert.ok(reached > 10);
       console.log(launch, await page.innerText("#modeNow"));

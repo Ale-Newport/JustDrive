@@ -1,5 +1,76 @@
 # Validación de JustDrive
 
+## Retirada en Alférez y acceso a la plaza
+
+El 23 de diciembre de 2026 se regeneró [graderio.json](../core/graderio.json) con las tres ortofotos indicadas en el [registro de fuentes](../geo/north.json). Se obtuvo de nuevo la huella SHA-256 `e09475db1160daed43aa97abe66b867b671206e5da82d42ac44b7184e90848e9`. Se comprobaron la compilación, 519 pruebas de Node, cuatro de Python, Prettier y Ruff. Vite avisa del tamaño de los tres módulos JavaScript antes de la compresión de transporte.
+
+### Distancias y reacción ante obstáculos
+
+En [cada serie](../tools/terrace-meeting.mjs) se cruzaron los doce coches del jugador con ocho posiciones del tráfico en ambos sentidos, en seco y con 3 mm de agua. El tráfico avanzó a 30 Hz y el coche del jugador a 120 Hz. El controlador de prueba maneja volante y pedales. Tras la retirada espera 1,6 s y luego pasa junto al otro coche. Se comprueba que el coche se reincorpora y que el jugador termina parado.
+
+| Inicio del encuentro | Casos | Tiempo hasta que el otro coche queda apartado | Mínimo entre carrocerías | Mínimo con espejos estimados |
+|---|---:|---:|---:|---:|
+| Jugador parado, retirada del contrario | 384 | 16,73–18,90 s | 54,16 cm | 5,19 cm |
+| Jugador avanza y frena a partir de 4 m | 384 | 17,57–19,73 s | 54,19 cm | 5,23 cm |
+| Encuentro anterior con entrada de frente | 384 | Sin medición | 54,16 cm | 5,19 cm |
+
+En las 768 retiradas, el coche que retrocede mantuvo al menos 14,01 cm respecto a los límites laterales. El menor margen de cualquiera de los dos coches frente a los estacionados fue de 61,31 cm. El giro máximo alcanzó el 73,43 % del tope. Para estimar el espacio de los espejos se amplía todo el rectángulo de cada carrocería hasta la anchura de las carcasas. Los resultados dependen del trazado, la alineación del controlador y las dimensiones simuladas.
+
+La [prueba del arco](../tests/terrace-retreat.test.ts) recorre 291 posiciones en cada una de 160 combinaciones de dos huecos, dos sentidos, cinco desplazamientos y ocho vehículos. En ambos sentidos y con ambos firmes también se añadió un obstáculo antes de salir y durante el retroceso. Se comprobó que el coche se detiene, espera de nuevo tras despejarse el hueco, cruza con las ruedas girando en el sentido correspondiente y se reincorpora. Se ensayó la cancelación y el efecto de invertir la pendiente al frenar. La [prueba de las luces](../tests/coachwork.test.ts) incluye las doce carrocerías.
+
+### Suelo y animación del peatón
+
+En los dos caminos de la plaza se midieron 1.536 intervalos con una pendiente máxima del 10,92 %. El [peatón](../core/hill-walker.ts) tarda 131,32 s en completar un recorrido de 268 pasos. En [8.576 muestras](../tests/graderio.test.ts) se comprobó que el apoyo se mantiene fijo durante cada fase de carga. En la curva de la rampa, el centro y los bordes de cada losa tienen distinta pendiente. Ahora se calcula la altura de cada apoyo sobre el triángulo correspondiente y se conserva la escala vertical de la figura. La separación máxima entre el apoyo previsto y la malla pasó de 23,19 a 4,57 mm. Se contrastaron además 1.340 posiciones del extremo inferior de las suelas dibujadas con los puntos de apoyo, alternando los dos niveles de detalle.
+
+Con Chrome a 1.360 × 808 se probaron 17 vistas de Hoya de día, con lluvia de día, con lluvia de noche y de noche en calidad baja. También se probaron cuatro vistas nocturnas de Siete Palmas con lluvia. La [comprobación sobre triángulos cargados](../tools/check-hill.mjs) reveló que el suelo atravesaba seis apoyos junto a la plaza y que la albardilla del muro invadía la senda. Se corrigieron el corte de terreno, la esquina del muro y el empalme de la barandilla. Tras la corrección se obtuvieron estos máximos en las cuatro series.
+
+| Superficie | Muestras por serie | Diferencia máxima de altura |
+|---|---:|---:|
+| Peldaños | 252 | 3,01 mm |
+| Senda de vuelta, centro y bordes | 2.160 | 15,43 mm |
+| Apoyo de los pies | 268 | 4,57 mm |
+| Pista con líneas pintadas | 2.625 | 12,01 mm |
+
+Las diferencias indican la separación entre la superficie dibujada y el perfil usado en la simulación. La precisión de la reconstrucción en calle queda por comprobar. En el acceso norte hubo contacto en las 171 posiciones de control de los cierres y se mantuvo libre el eje de la senda.
+
+### Navegadores y escritorio
+
+En Edge 159, Firefox 162 y WebKit 27.2 se completó el encuentro hacia el norte a las 22:38 con lluvia. En los tres casos el contador llegó a 0,05 km en 33 s de simulación. Se generaron los informes sin contactos ni faltas.
+
+En Electron local sobre Apple M2 Max se comparó la misma salida hacia el sur antes y después de [repartir el dibujo de los retrovisores](ingenieria.md#actualización-de-los-retrovisores). Las dos versiones incluyen el nuevo foco trasero del tráfico. Esta comparación se hizo antes del ajuste final de las suelas del peatón. Se usó calidad alta a 1.920 × 1.080 en cabina, tráfico alto y lluvia a las 22:38. Se midieron 18 ventanas de al menos 1,7 s por recorrido. El registro abarca la espera inicial, el paso junto al otro coche y la frenada final.
+
+| Actualización | Perfil | Intervalos entre fotogramas | Frecuencia por ventana | Mayor intervalo | Intervalos mayores de 50 ms |
+|---|---|---:|---:|---:|---:|
+| Tres vistas juntas | Nuevo | 1.386 | 40,59–48,81 Hz | 66,7 ms | 34 |
+| Tres vistas juntas | Reutilizado | 1.349 | 39,99–47,41 Hz | 67,0 ms | 38 |
+| Vistas visibles repartidas | Nuevo | 1.505 | 43,79–53,26 Hz | 50,0 ms | 0 |
+| Vistas visibles repartidas | Reutilizado | 1.515 | 45,08–53,01 Hz | 50,0 ms | 0 |
+
+Los dos recorridos finales duraron 34 s y cubrieron 48 m, con máximos de 20,8 y 21,5 km/h. Los informes terminaron sin faltas ni calados. La carga de escena tardó 3,78 y 3,65 s. El perfil nuevo puede beneficiarse de cachés del sistema. En este ensayo bajaron los intervalos largos, pero no se alcanzaron 60 FPS sostenidos. Los intervalos de `requestAnimationFrame` incluyen la programación del navegador y del compositor.
+
+Las [pruebas de los cristales](../tests/fitting.test.ts) cubren la reaparición de un espejo, la mirada individual, el rebobinado, el campo estrecho y 171 orientaciones en cada una de tres posiciones de la cabina. En el ensayo a 60 Hz se comprobó la actualización alterna de los dos cristales visibles con ambos períodos. En Chrome se centraron los tres espejos en la práctica de Hoya del Enamorado, se cambió al formato de 390 × 844 y se comprobaron el informe, la cancelación, la demostración y los nueve ajustes tras recargar.
+
+### Repetición de las pruebas de la plaza y la retirada
+
+Con los tres recortes de la plaza en `.cache`, la red y el relieve del proyecto, el servidor de desarrollo en el puerto 5173 y los navegadores instalados, se pueden repetir los ensayos desde la raíz.
+
+```sh
+python3 geo/graderio.py
+npm run build
+npm test
+python3 -m unittest discover geo
+node --import tsx tools/terrace-meeting.mjs --reverse
+node --import tsx tools/terrace-meeting.mjs --reverse --early
+node --import tsx tools/terrace-meeting.mjs
+node tools/park-front.mjs --saramago hillApron hillRoad hillSteps hillPath hillTop hillPlan pitchCourt pitchPlan yieldBack yieldBackRear yieldBackHeld northPlan northRamp northLeft yieldSide serviceA zebraPalm
+node tools/park-front.mjs --avenue --night --rain paseoRing paseoHatch paseoSouth zebra2
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --retreat-north
+node tools/fitting.mjs
+node tools/benchmark-desktop.mjs --retreat-south --night
+```
+
+Se repitió la prueba de navegadores sobre la compilación local con `python3 -m http.server 5265 --bind 127.0.0.1 --directory dist` y la URL `http://127.0.0.1:5265/` para evitar que una recarga automática del servidor de desarrollo interrumpiera la conducción. Para las otras tres series de Hoya, repetir el comando con `--saramago` añadiendo por separado `--rain`, `--rain --night` y `--low --night`.
+
 ## Pruebas del paseo y la rotonda Valeriano García Vilela
 
 El 23 de diciembre de 2026 se regeneraron los [cuatro pasos de los extremos](palmas.md#pasos-del-paseo-y-rotonda-valeriano-garcía-vilela), las luminarias y la geometría del anillo con los tres recortes de Pintor Felo Monzón. Los tres archivos JSON conservaron su huella SHA-256. Pasaron 507 pruebas de Node, cuatro de Python y la compilación web.
