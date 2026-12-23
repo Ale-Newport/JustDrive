@@ -40,9 +40,10 @@ export function plazaLanding(x: number, z: number) {
   for (const walk of plazaWalks) {
     const u = x - (walk.axis.x - 46365.48),
       v = z - (walk.axis.z - 10128.6);
-    if (
-      Math.abs(v * Math.cos(walk.axis.yaw) - u * Math.sin(walk.axis.yaw)) < 4.2
-    )
+    // The back of the island folds towards the zebra. Only lower
+    // the two fronts of the ramp, never the kerb on the return.
+    const q = v * Math.cos(walk.axis.yaw) - u * Math.sin(walk.axis.yaw);
+    if (Math.abs(Math.abs(q) - walk.half) < (q < 0 ? 0.035 : 0.1))
       return Math.abs(
         u * Math.cos(walk.axis.yaw) + v * Math.sin(walk.axis.yaw),
       );

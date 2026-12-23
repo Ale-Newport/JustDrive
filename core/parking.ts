@@ -856,10 +856,10 @@ export function alferezCurb(c: Vehicle) {
   if (nearAlferez(alferez.ways[0], c)) return polylineCurb(c, alferezSegments);
 }
 import { penichetKerbs, nearPenichet } from "./penichet.ts";
-import { pilarWay, nearPilar, pilarKerbs } from "./pilar.ts";
+import { pilarWay, nearPilar, pilarWalls } from "./pilar.ts";
 export function sackCurb(c: Vehicle, way: number) {
   if (nearPilar(c) && pilarWay(way)) {
-    const hit = polylineCurb(c, pilarKerbs);
+    const hit = polylineCurb(c, pilarWalls);
     if (hit) return hit;
   }
   if (nearDoble(c) && dobleWay(way)) {

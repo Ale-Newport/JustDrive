@@ -1,8 +1,10 @@
-import { plazaHeight, plazaMarks, stopIsland } from "./barranco.ts";
-import { barryMarks, barryNorth } from "./barry.ts";
+import { plazaHeight, plazaMarks, stopIsland, plazaWalks } from "./barranco.ts";
+import { barryMarks, barryNorth, barryWalks } from "./barry.ts";
 import survey from "./pilar.json";
 import {
   reinaWay,
+  gardenWalk,
+  reinaWalk,
   reinaSouth,
   reinaNorth,
   reinaCorner,
@@ -21,13 +23,14 @@ import {
   radaWest,
   radaPaint,
 } from "./pablo-rada.ts";
-import { westPaint, westSlab } from "./pilar-west.ts";
+import { at, frame } from "./light-frame.ts";
+import { westPaint, westSlab, westWalk, westAxis } from "./pilar-west.ts";
 import { coverage } from "./paint-area.ts";
 import { blend, ease } from "./profile.ts";
 import { terrainGrid } from "./terrain-grid.ts";
 import type { Mark } from "./markings.ts";
 import type { Network, Point } from "./network.ts";
-import type { Patch } from "./surface.ts";
+import { support, type Patch } from "./surface.ts";
 import type { Parked } from "./parking.ts";
 
 export type Pair = [number, number];
@@ -254,6 +257,138 @@ export const pilarKerbs = pilarRims.flatMap((line) =>
     };
   }),
 );
+// The crossing centres are surveyed separately from the edges. Project
+// each local kerb line into the crossing frame instead of assuming that
+// the two pavement edges are symmetric about the graph node.
+const oldCrossing = { ...westWalk, axis: at(0, westWalk.q, westAxis) };
+export const pilarWalks = [
+  gardenWalk,
+  reinaWalk,
+  ...plazaWalks,
+  ...barryWalks,
+  oldCrossing,
+];
+export const pilarRamps = pilarWalks.flatMap((walk) =>
+  [-1, 1].map((side) => {
+    const centre = at(walk.u, 0, walk.axis);
+    const edge = pilarKerbs
+      .flatMap((k) => {
+        if (Math.abs(k.x - centre.x) > 10 || Math.abs(k.z - centre.z) > 10)
+          return [];
+        const { u, q } = frame(k, centre);
+        return Math.abs(u) < 3.54 && Math.abs(side * q - walk.half) < 0.14
+          ? [{ u, width: side * q }]
+          : [];
+      })
+      .sort((a, b) => a.u - b.u);
+    function lip(u: number) {
+      const j = edge.findIndex((e) => e.u >= u);
+      if (j < 0) return edge[edge.length - 1].width;
+      if (!j) return edge[0].width;
+      const a = edge[j - 1],
+        b = edge[j];
+      return blend(a.width, b.width, (u - a.u) / (b.u - a.u));
+    }
+    const slab = (u: number, d: number) =>
+      walk === oldCrossing
+        ? westSlab(walk.u + u, d)
+        : reinaSlab(Math.abs(u), d);
+    // Clip the two short crossings to the opposite kerb. At the tip of
+    // the triangular island it is much nearer than at the centre.
+    const rear =
+      walk.node >= 0
+        ? []
+        : pilarKerbs.flatMap((k) => {
+            if (Math.abs(k.x - centre.x) > 9 || Math.abs(k.z - centre.z) > 9)
+              return [];
+            const a = frame(k, centre),
+              b = frame(
+                { x: k.x + k.tx * k.length, z: k.z + k.tz * k.length },
+                centre,
+              );
+            return Math.max(a.q * side, b.q * side) > walk.half + 0.14 &&
+              Math.abs(a.u) < 3.7 &&
+              Math.abs(a.u - b.u) > 0.00001
+              ? [{ a, b }]
+              : [];
+          });
+    function depth(u: number) {
+      let end = 3.8;
+      for (const { a, b } of rear) {
+        if ((u - a.u) * (u - b.u) > 0) continue;
+        const d =
+          (a.q + ((u - a.u) * (b.q - a.q)) / (b.u - a.u)) * side - lip(u);
+        if (d > 0.14) end = Math.min(end, d);
+      }
+      return end;
+    }
+    const island = walk.node < 0 && side < 0;
+    const apron = walk === plazaWalks[0] && side > 0;
+    const fade = (u: number, d: number) => {
+      const end = depth(u);
+      return (
+        ease(Math.abs(u), 3.18, 2.1) * ease(d, end, Math.min(end * 0.7, 1.67))
+      );
+    };
+    const rise = (u: number, q: number) => {
+      const d = q * side - lip(u);
+      // Meet the 129 mm platform and the 132 mm outer apron at the
+      // rear of their ramps. Smooth both joins under the rolling tyre.
+      const level = slab(u, Math.max(0, d));
+      const height = island
+        ? blend(level, 0.129, ease(d, 1.1, 1.42))
+        : apron
+          ? blend(level, 0.132, ease(d, 1.14, 1.46))
+          : level;
+      return height * ease(d, -0.185, 0.185) * fade(u, d);
+    };
+    return { walk, side, centre, lip, slab, rise, fade };
+  }),
+);
+// Keep the full set of kerbs for drawing and surveying. Only the raised
+// sections produce a rigid impact. The tyre solver handles the ramps.
+export const pilarWalls = pilarKerbs.filter((k) => k.height >= 0.072);
+export function rampLevel(node: number, p: Point) {
+  const r = pilarRamps.find(
+    (r) => r.walk.node === node && frame(p, r.centre).q * r.side >= 0,
+  );
+  if (!r) return;
+  const { u, q } = frame(p, r.centre);
+  const d = q * r.side - r.lip(u);
+  if (d >= 0) return r.slab(u, d);
+  if (d > -0.065) return 0.018;
+}
+function rampContact(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread: number,
+  steer: number,
+  scale: number,
+) {
+  for (const r of pilarRamps) {
+    if (Math.abs(r.centre.x - p.x) > 11 || Math.abs(r.centre.z - p.z) > 11)
+      continue;
+    const { u, q } = frame(p, r.centre);
+    if (Math.abs(u) >= 3.18 || q * r.side < r.walk.half - 0.54) continue;
+    const d = q * r.side - r.lip(u);
+    if (d <= -0.185 || d >= 3.8) continue;
+    support(
+      u,
+      q,
+      yaw - r.centre.yaw,
+      patch,
+      tread,
+      steer,
+      scale,
+      r.lip,
+      r.rise,
+      r.fade(u, d),
+      r.side,
+    );
+    return;
+  }
+}
 // The DEM also sees the steep land immediately south of the west arm.
 // Narrow the transverse sampling window around the painted centreline.
 const grid = terrainGrid(
@@ -596,10 +731,12 @@ export function pilarContact(
 ) {
   const [u, v] = pilarLocal(p);
   const share = ink(u, v, yaw + steer, tread, 0, scale);
-  if (!share) return;
-  patch.paintShare = Math.max(patch.paintShare ?? 0, share);
-  patch.height = 0.001 * patch.paintShare;
-  if (patch.paintShare >= 0.5) patch.material = "paint";
+  if (share) {
+    patch.paintShare = Math.max(patch.paintShare ?? 0, share);
+    patch.height = 0.001 * patch.paintShare;
+    if (patch.paintShare >= 0.5) patch.material = "paint";
+  }
+  rampContact(p, yaw, patch, tread, steer, scale);
 }
 
 export const pilarCars: Parked[] = [];
