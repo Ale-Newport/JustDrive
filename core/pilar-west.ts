@@ -32,9 +32,7 @@ function line(x: number, z: number, X: number, Z: number, width = 0.156) {
 for (const [lo, hi, q, width] of current.bands) line(lo, q, hi, q, width);
 const bar = (survey.bar[0] + survey.bar[1]) / 2;
 line(bar, -9.64, bar, -3.56, survey.bar[1] - survey.bar[0]);
-line(-108.55, -9.55, -102.3, -9.65);
-line(-112.97, -27.13, -112.59, -13.32, 0.132);
-line(-115.75, -13.19, -112.59, -13.32, 0.32);
+line(-106.38, -9.6, -102.3, -9.65);
 line(-109.92, -21.65, -109.09, -18.81, 0.131);
 line(-109.09, -18.81, -107.62, -16.41, 0.131);
 line(-107.62, -16.41, -105.55, -14.45, 0.131);

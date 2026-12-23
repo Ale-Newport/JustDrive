@@ -1,4 +1,5 @@
 import type * as T from "three";
+import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
 import { westWalk, westSlab } from "../../core/pilar-west.ts";
 import { treeWell } from "./hoya.ts";
@@ -19,12 +20,54 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish = `
- if(abs(gcPosition.x-46390.)<138.&&abs(gcPosition.z-10120.)<69.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
+ if(abs(gcPosition.x-46233.)<37.&&abs(gcPosition.z-10073.)<56.){
+  vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
+  bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+  bool stripe=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+  float zone=smoothstep(-167.,-161.,p.x)*(1.-smoothstep(-110.,-102.,p.x))*smoothstep(-106.,-97.,p.y);
+  if(road||stripe){
+    float longitudinal=p.x+112.38-.047*(p.y+13.);
+    float aisle=p.x+132.43-.048*(p.y+41.);
+    float park=(1.-smoothstep(-5.4,-3.8,longitudinal))*(1.-smoothstep(-21.,-15.,p.y));
+    float channel=p.y> -14.?p.y+9.47:mix(longitudinal,abs(aisle)-5.9,park);
+    float tar=.38*gcNoise(p*.249)+.29*gcNoise(p*.76)+.19*gcNoise(p*2.7)+.14*grain;
+    float tracks=1.-smoothstep(.055,.49,abs(abs(abs(channel)-1.75)-.78+(tar-.5)*.24));
+    float wheelMarks=smoothstep(.57,.74,tar)*smoothstep(2.4,3.,abs(channel));
+    if(road){
+      diffuseColor.rgb*=1.+zone*(.56*(tar-.5)-.174*tracks+.13*park-.26*wheelMarks);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.12,.106,.091),zone*park*smoothstep(2.6,4.3,abs(channel))*(.21+.34*grain));
+    }else{
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.058,.065,.067),zone*(.104+.13*tracks+.56*smoothstep(.56,.85,.39*tar+.26*grain+.35*gcNoise(p*12.))));
+    }
+  }
+  if(distance(vColor.rgb,vec3(.41788,.38133,.30947))<.008){
+    vec2 g=mat2(.9989,.047,-.047,.9989)*p*vec2(2.56,2.52);
+    float cut=min(abs(fract(g.x)-.5),abs(fract(g.y)-.5));
+    float line=(1.-smoothstep(.014,.047,cut))*(1.-smoothstep(.027,.42,length(fwidth(g))));
+    diffuseColor.rgb*=1.+zone*(.146*(hash2(floor(g+.5))-.6)+.25*(gcNoise(p*.54)-.54)-.3*line);
+  }
+ }
+ if(abs(gcPosition.x-46390.)<200.&&abs(gcPosition.z-10120.)<69.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
   vec2 bed=gcPosition.xz-vec2(46365.48,10128.6);
   float patches=.36*gcNoise(bed*.21)+.41*gcNoise(bed*.71)+.23*gcNoise(bed*4.);
   vec3 soil=mix(vec3(.114,.095,.074),vec3(.278,.227,.152),smoothstep(.17,.65,patches));
   vec3 tufts=mix(vec3(.09,.124,.048),vec3(.192,.184,.073),gcNoise(bed*.46));
   diffuseColor.rgb=mix(soil,tufts,smoothstep(.55,.74,patches))*(.76+.48*grain+.31*(gcNoise(bed*7.)-.5));
+  if(bed.x< -85.&&bed.y> -2.6){
+    float grainB=gcNoise(bed*.86);
+    float pathZ=1.14+.005*pow(max(0.,-bed.x-132.),2.)+.012*pow(max(0.,bed.x+120.),2.);
+    float fork=11.2-.45*(bed.x+106.);
+    float trail=min(abs(bed.y-pathZ),abs(bed.y-fork)+max(0.,-bed.x-122.));
+    float pathMix=(1.-smoothstep(.75,2.52,trail+.72*(grainB-.5)))*smoothstep(-2.,.32,bed.y);
+    float stain=.42*gcNoise(bed*.15)+.36*grainB+.22*gcNoise(bed*3.1);
+    vec3 scree=mix(vec3(.073,.057,.044),vec3(.236,.176,.125),smoothstep(.24,.62,stain));
+    vec3 dust=mix(scree,vec3(.357,.278,.193),.92*pathMix);
+    float fade=smoothstep(0.,7.,min(min(bed.x+164.,-85.-bed.x),43.-bed.y));
+    float rim=max(max(bed.y-18.,-bed.x-152.),bed.x+114.+.49*(bed.y-29.));
+    float border=smoothstep(0.,10.,rim+6.*(grainB-.5))*smoothstep(7.,13.,bed.y);
+    dust=mix(dust,vec3(.309,.248,.197)*(.74+.68*gcNoise(bed*.32)),border);
+    diffuseColor.rgb=mix(diffuseColor.rgb,dust*(.69+.38*grain+.21*stain),fade);
+  }
  }
  if(abs(gcPosition.x-46388.48)<137.&&abs(gcPosition.z-10144.)<47.){
   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
@@ -79,12 +122,13 @@ export const pilarFinish = `
   }
  }
 `;
-const deck = penichetDeck(pilarBoundary, -121.5, 297);
+const deck = penichetDeck(pilarBoundary, -167, 388);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
   return penichetDeck(points, start, (end - start) * 2 + 1);
 }
+const divider = pave(radaDivider);
 const plaza = pave([
   [-4.25, -14.86],
   [-3.04, -20.56],
@@ -119,6 +163,8 @@ const promenade = pave([
 ]);
 const earth = penichetDeck(bankOutline, -37, 239);
 const patch = pave([
+  [-158.71, -1.69],
+  [-115, -2.36],
   [-105.2, -2.43],
   [-74, -2.71],
   [-53, -1.92],
@@ -132,15 +178,35 @@ const patch = pave([
   [-19.74, 58.2],
   [-38, 45.62],
   [-65, 26.15],
-  [-103, 13.42],
+  [-93.6, 21.5],
+  [-99.2, 22.86],
+  [-102.6, 27.28],
+  [-109.1, 29.03],
+  [-112.51, 37.7],
+  [-129.8, 36.64],
+  [-132.45, 39.16],
+  [-146.52, 32.09],
+  [-155.7, 31.43],
+  [-157.3, 25.9],
+  [-163.9, 22.86],
+  [-164.8, 12.95],
 ]);
 const apron = pave([
-  [-107.6, -40.86],
+  [-109.84, -82.47],
+  [-107.63, -82.49],
   [-81.4, -46.61],
   [-66.13, -26.2],
   [-61.03, -19.05],
   [-105.1, -19.05],
   [-107.71, -21.2],
+]);
+const approach = pave([
+  [-107.47, -35.23],
+  [-93.21, -39.73],
+  [-82.19, -45.31],
+  [-80.09, -42.14],
+  [-91.63, -36.81],
+  [-107.41, -32.22],
 ]);
 const lots = pave([
   [10.15, 10.27],
@@ -184,6 +250,41 @@ export function pilarScene(
   function surface(rows: typeof deck, color: number, h = 0) {
     for (const { a, b: end, l, L, r, R } of rows) {
       if (!own((a + end) * 0.5, (l + L + r + R) * 0.25)) continue;
+      // A nearly north-south edge can change station by more than ten
+      // metres within one 50 cm strip. Slice it at the exact intersections
+      // with the transverse grid, instead of building long, steep triangles.
+      if (a < -106 && Math.max(Math.abs(L - l), Math.abs(R - r)) > 1.2) {
+        const rows = [l, L, r, R];
+        for (
+          let q = Math.floor(Math.min(l, L) * 2) * 0.5 + 0.5;
+          q < Math.max(r, R);
+          q += 0.5
+        )
+          rows.push(q);
+        rows.sort((a, b) => a - b);
+        let left: V | undefined,
+          right: V | undefined,
+          prev = -Infinity;
+        for (const z of rows) {
+          if (z === prev) continue;
+          const t0 = Math.max(
+            l > z ? (l - z) / (l - L) : 0,
+            r < z ? (z - r) / (R - r) : 0,
+          );
+          const t1 = Math.min(
+            L > z ? (z - l) / (L - l) : 1,
+            R < z ? (r - z) / (r - R) : 1,
+          );
+          const A = pos(a + (end - a) * t0, z, h),
+            B = pos(a + (end - a) * t1, z, h);
+          if (left && right) b.quad(left, right, B, A, color);
+          left = A;
+          right = B;
+          prev = z;
+        }
+        continue;
+      }
+
       let x = pos(a, l, h),
         y = pos(end, L, h);
       for (
@@ -200,6 +301,7 @@ export function pilarScene(
     }
   }
   surface(deck, road);
+  surface(divider, 0xada698, 0.129);
   surface(lots, 0x59595a, -0.012);
   surface(plaza, 0xbf9079, 0.116);
   surface(promenade, 0xada698, 0.129);
@@ -256,6 +358,7 @@ export function pilarScene(
   }
   pilarCourt(props, own, pos, quality);
   surface(apron, 0x73706c, 0.018);
+  surface(approach, 0xa69b85, 0.049);
   surface(patch, 0x7e725b, 0.006);
   paintStrokes(b, pos, own, pilarMarks);
   paintStrokes(b, pos, own, bays);
@@ -274,6 +377,10 @@ export function pilarScene(
         );
       const d = Math.max(1.09, 1 + u * U + v * V);
       let depth = k === 0 ? 2.79 : k === 1 ? 3.62 : k === 3 ? 1.86 : 1.75;
+      if (k === 6) depth = 0.42;
+      if (k === 5) depth = z < -73 ? 2.16 : 1.75;
+      if (k === 1 && z < -26) depth = 1.27;
+      if (k === 0 && x < -109) depth = 1.82;
       if (k === 2 && x < 7.6 && z > 10.23) depth = 1.36;
       const corner = (s: number, h = 0) =>
         pos(
@@ -291,8 +398,14 @@ export function pilarScene(
       if (!own((x + u) / 2, (z + v) / 2)) continue;
       const { corner: a, depth: d } = corners[j - 1],
         { corner: c, depth: D } = corners[j];
-      b.quad(a(0, -0.32), c(0, -0.32), c(0, -0.018), a(0, -0.018), 0x72685b);
-      b.quad(a(0, -0.018), c(0, -0.018), c(0.033), a(0.033), 0xd6cdbd);
+      b.quad(
+        a(0.004, -0.32),
+        c(0.004, -0.32),
+        c(0.004, -0.018),
+        a(0.004, -0.018),
+        0x72685b,
+      );
+      b.quad(a(0.004, -0.018), c(0.004, -0.018), c(0.033), a(0.033), 0xd6cdbd);
       b.quad(
         a(0.033),
         c(0.033),
@@ -349,14 +462,20 @@ export function pilarScene(
         b.quad(
           a(-0.23, 0.014 - westSlab(x, 0)),
           c(-0.23, 0.014 - westSlab(u, 0)),
-          c(-0.008, 0.01 - westSlab(u, 0)),
-          a(-0.008, 0.01 - westSlab(x, 0)),
+          c(0.012, 0.01 - westSlab(u, 0)),
+          a(0.012, 0.01 - westSlab(x, 0)),
           0x555351,
         );
       }
     }
   }
   for (const [u, v, a] of [
+    [-146.79, -15.58, 1.56],
+    [-109.19, -24.28, 3.09],
+    [-110.19, -48.12, 3.09],
+    [-111.37, -80.41, 3.09],
+    [...radaIslands[0], 1.53],
+    [...radaIslands[1], -1.62],
     [-59.14, -16.31, 1.58],
     [-41.96, -2.54, -1.63],
     [-1.11, -10.04, 1.86],
@@ -483,10 +602,31 @@ export function pilarScene(
   // projections of the triangular building clear. The individual clumps
   // are procedural and can be dropped on the lowest setting.
   if (quality > 0) {
-    for (let i = 0; i < 336; i++) {
+    for (let i = 0; i < 690; i++) {
       const field = i >= 226;
-      const u = field ? -102 + rand() * 53 : -44 + rand() * 28,
-        v = field ? 1.64 + rand() * 11.36 : 4.7 + rand() * 34;
+      const west = i >= 336;
+      const u = west
+          ? -157 + rand() * 67
+          : field
+            ? -102 + rand() * 53
+            : -44 + rand() * 28,
+        v = west
+          ? 0.72 + rand() * 27
+          : field
+            ? 1.64 + rand() * 11.36
+            : 4.7 + rand() * 34;
+      if (u < -85) {
+        const trail =
+          1.14 +
+          0.005 * Math.max(0, -u - 132) ** 2 +
+          0.012 * Math.max(0, u + 120) ** 2;
+        if (
+          Math.abs(v - trail) < 2 ||
+          (u > -122 && Math.abs(v - 11.2 + 0.45 * (u + 106)) < 1.6) ||
+          (v > 19 && u > -107)
+        )
+          continue;
+      }
       if (
         !own(u, v) ||
         u > -19 + 0.41 * (v - 4) ||

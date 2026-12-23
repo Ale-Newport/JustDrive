@@ -376,6 +376,7 @@ async function drive(page, url, module) {
   assert.match(await page.innerText("#streetNow"), road);
   if (!(await page.innerText("#cycle")).includes("Conductor"))
     await page.keyboard.press("c");
+  const rada = !!startName?.startsWith("Pablo Rada");
   if (process.argv.includes("--pilar-drive")) await pilarDrive(page);
   else if (meetingName) await passMeeting(page);
   else if (process.argv.includes("--neutral")) await handOnGrade(page);
@@ -383,12 +384,16 @@ async function drive(page, url, module) {
     await page.keyboard.down("w");
     await page.waitForFunction(
       (target) => Number(document.querySelector("#speed").textContent) > target,
-      lateral || startName ? 14 : 21,
+      rada ? 24 : lateral || startName ? 14 : 21,
     );
     await page.keyboard.up("w");
     // Brake on the tangent before the lateral curves past the parking row.
     // Both main-road approaches have enough room for the longer test.
-    if (!flick && !oval && !lateral && !startName)
+    if (rada)
+      await page.waitForFunction(() =>
+        /0[.,]03 km/.test(document.querySelector("#modeNow").textContent),
+      );
+    else if (!flick && !oval && !lateral && !startName)
       await page.waitForFunction(
         (slope) =>
           (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
@@ -415,6 +420,11 @@ async function drive(page, url, module) {
   console.log(report.slice(0, 480));
   assert.match(report, road);
   if (meetingName) checkMeeting(report);
+  if (rada) {
+    assert.match(report, /0 calados/);
+    assert.match(report, /min · [23]\d m/);
+    assert.match(report, /1 frenada/);
+  }
   if (process.argv.includes("--pilar-drive")) {
     assert.match(report, /2 frenadas/);
     assert.match(report, /0 calados/);

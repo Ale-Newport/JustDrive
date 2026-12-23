@@ -36,6 +36,13 @@ import {
 import { miniNode } from "./mini.ts";
 import { miniLane, inMini, MiniPriority, miniEntry } from "./mini-lanes.ts";
 import { paradaNode } from "./parada.ts";
+import {
+  onRada,
+  radaLane,
+  radaReserve,
+  radaIndicator,
+  radaDriverGap,
+} from "./rada-lanes.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
@@ -575,6 +582,7 @@ export class Traffic {
       if (!a.lane && a.next) {
         const lane =
           parkingLane(i, a.next) ??
+          radaLane(net, i, a.next, this.random) ??
           pilarAccess(i, a.next) ??
           pilarLane(i, a.next, this.random) ??
           miniLane(i, a.next) ??
@@ -596,20 +604,22 @@ export class Traffic {
             oval?.length ??
             net.len(i)) *
           (1 - a.t);
-      a.indicator = onPilar(a.lane)
-        ? pilarSignal(a, a.lane)
-        : a.orbit
-          ? orbitSignal
-          : r[9]
-            ? Number(
-                !!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3),
-              )
-            : !entering &&
-                d < Math.max(14, a.v * 3) &&
-                Math.abs(turn) > 0.43 &&
-                options.length > 1
-              ? Math.sign(turn)
-              : 0;
+      a.indicator = onRada(a.lane)
+        ? radaIndicator(a, a.lane)
+        : onPilar(a.lane)
+          ? pilarSignal(a, a.lane)
+          : a.orbit
+            ? orbitSignal
+            : r[9]
+              ? Number(
+                  !!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3),
+                )
+              : !entering &&
+                  d < Math.max(14, a.v * 3) &&
+                  Math.abs(turn) > 0.43 &&
+                  options.length > 1
+                ? Math.sign(turn)
+                : 0;
       if (
         (i === 56637 && d < 19) ||
         i === 56638 ||
@@ -704,12 +714,25 @@ export class Traffic {
         );
       if (a.lane) {
         if (
-          flickRoute(a.lane) ||
-          !alferez.ways.includes(r[0]) ||
-          distance(alferez, a) < 25 ||
-          feriaRing.has(net.way(a.lane.edges[1].edge)[0])
+          !onRada(a.lane) &&
+          (flickRoute(a.lane) ||
+            !alferez.ways.includes(r[0]) ||
+            distance(alferez, a) < 25 ||
+            feriaRing.has(net.way(a.lane.edges[1].edge)[0]))
         )
           target = Math.min(target, 4.35);
+        if (onRada(a.lane)) {
+          const l = a.lane;
+          const to =
+            l.stop - l.station[l.index] - a.t * l.edges[l.index].length;
+          if (to > -12)
+            target = Math.min(
+              target,
+              Math.sqrt(
+                (this.wet ? 2.75 : 3.24) ** 2 + 3.1 * Math.max(0, to - 4),
+              ),
+            );
+        }
         const segment = a.lane.edges[a.lane.index];
         const radius =
           1.6 /
@@ -724,6 +747,14 @@ export class Traffic {
       const reserve =
         (i === 56716 || i === -224699
           ? parkingGap(i, a, [...this.agents, player, ...buses])
+          : undefined) ??
+        (onRada(a.lane) || i === 224660 || i === -224661
+          ? radaReserve(
+              a,
+              [...this.agents, player, ...buses],
+              this.school.requested.has(westNode),
+              dt,
+            )
           : undefined) ??
         this.pilarPriority.gap(a) ??
         this.miniPriority.gap(a) ??
@@ -876,6 +907,7 @@ export class Traffic {
         (kind === "stop" &&
           !a.done &&
           control?.[1] !== northSurvey.stop &&
+          !onRada(a.lane) &&
           i !== 56717) ||
         (kind === "crossing" &&
           !anticipateWalk(control?.[1]) &&
@@ -1130,6 +1162,30 @@ export class Traffic {
           if (lead > 0) gap = Math.min(gap, lead - 3.12);
         }
         if (plannedCar(b) && this.pilarPriority.passesQueue(a, b)) continue;
+        if (
+          b === player &&
+          onRada(a.lane) &&
+          Math.abs(across) < 8 &&
+          along > 0 &&
+          along < 13
+        ) {
+          const clearance = radaDriverGap(a, a.lane, player);
+          if (clearance !== undefined) {
+            gap = Math.min(gap, clearance);
+            continue;
+          }
+        }
+        // The turning driver's tangent swings across the opposite queue
+        // before it lines up with the northbound lane on Pablo Rada.
+        if (
+          onRada(a.lane) &&
+          a.lane.rada[1] === "N" &&
+          plannedCar(b) &&
+          b.edge === 160790 &&
+          onRada(b.lane) &&
+          !b.done
+        )
+          continue;
 
         // At the STOP a bending lane briefly points at the opposite queue.
         // The reservation already keeps their swept paths separated.

@@ -1,4 +1,4 @@
-// node --import tsx tools/pilar-drive.mjs [--south]
+// node --import tsx tools/pilar-drive.mjs [--south | --rada]
 import assert from "node:assert/strict";
 import { frame, at } from "../core/light-frame.ts";
 import { angle, clamp, distance } from "../core/network.ts";
@@ -8,6 +8,10 @@ import { hullDistance, bodyCenter } from "../core/contact.ts";
 import { sackCurb } from "../core/parking.ts";
 import { pilarCars, pilarCentre, pilarWay, pilarLocal } from "../core/pilar.ts";
 import { pilarRoute, pilarTurns } from "../core/pilar-lanes.ts";
+import { radaRoute, radaTurns } from "../core/rada-lanes.ts";
+import { radaBar, radaCars } from "../core/pablo-rada.ts";
+const rada = process.argv.includes("--rada");
+const parked = rada ? [...pilarCars, ...radaCars] : pilarCars;
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
 const segment = (edge) => ({
@@ -15,27 +19,29 @@ const segment = (edge) => ({
   length: net.len(edge),
   position: (t) => net.point(edge, t, true),
 });
-const routes = process.argv.includes("--south")
-  ? pilarTurns
-      .filter((k) => k.includes("S"))
-      .map((key) => {
-        const route = pilarRoute(key);
-        const edges = [
-          ...(key[0] === "S" ? [56607, 56608].map(segment) : []),
-          ...route.edges,
-          ...(key[1] === "S" ? [-56608, -56607].map(segment) : []),
-        ];
-        const length = edges.reduce((s, e) => s + e.length, 0);
-        const position = (s) => {
-          for (let e of edges) {
-            if (s <= e.length) return e.position(s / e.length);
-            s -= e.length;
-          }
-          return edges.at(-1).position(1);
-        };
-        return { ...route, position, length, edges };
-      })
-  : pilarTurns.map(pilarRoute);
+const routes = rada
+  ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
+  : process.argv.includes("--south")
+    ? pilarTurns
+        .filter((k) => k.includes("S"))
+        .map((key) => {
+          const route = pilarRoute(key);
+          const edges = [
+            ...(key[0] === "S" ? [56607, 56608].map(segment) : []),
+            ...route.edges,
+            ...(key[1] === "S" ? [-56608, -56607].map(segment) : []),
+          ];
+          const length = edges.reduce((s, e) => s + e.length, 0);
+          const position = (s) => {
+            for (let e of edges) {
+              if (s <= e.length) return e.position(s / e.length);
+              s -= e.length;
+            }
+            return edges.at(-1).position(1);
+          };
+          return { ...route, position, length, edges };
+        })
+    : pilarTurns.map(pilarRoute);
 function surface(model) {
   let count = 0,
     grade = 0,
@@ -63,7 +69,14 @@ function surface(model) {
 const old = surface(prior),
   current = surface(net);
 console.log({ old, current });
-assert.ok(current.twist < old.twist && current.change < old.change);
+if (rada)
+  assert.ok(
+    current.twist < 0.011 &&
+      current.change < 0.015 &&
+      current.grade < 0.09 &&
+      current.bank < 0.08,
+  );
+else assert.ok(current.twist < old.twist && current.change < old.change);
 function drive(route, index, speed, film) {
   const [a] = route.edges,
     b = route.edges.at(-1),
@@ -80,6 +93,9 @@ function drive(route, index, speed, film) {
   c.gear = 1;
   for (const w of c.tyres) w.omega = c.v / spec.wheel;
   c.rpm = gearRPM(c, 1);
+  const stop = rada && route.pilar[0] === "N";
+  let dwell = 0,
+    margin = Infinity;
   let edge = a.edge,
     travel = 0,
     gap = Infinity,
@@ -96,7 +112,14 @@ function drive(route, index, speed, film) {
     )
       travel += 0.025;
     error = Math.max(error, distance(point(travel), body));
-    if (travel >= L) return { error, gap, junctionGap, minimum, peak, rim };
+    if (travel >= L) {
+      if (stop)
+        assert.ok(
+          dwell >= 45 && margin > 0.1,
+          JSON.stringify({ dwell, margin, index, speed, film }),
+        );
+      return { error, gap, junctionGap, minimum, peak, rim, margin };
+    }
     const rear = at(-spec.staticFront * spec.base, 0, c);
     const target = point(travel + 3.1);
     const local = frame(target, rear);
@@ -119,6 +142,15 @@ function drive(route, index, speed, film) {
         Math.sqrt(3.2 / Math.max(0.001, change) + 2 * Math.max(s - 3, 0)),
       );
     }
+    // Brake to a standstill before the measured stripe, then drive
+    // through the turn from rest with the same tyres and driveline.
+    const delta = radaBar - pilarLocal(body)[1] - spec.length * 0.5;
+    const braking = stop && dwell < 45;
+    if (braking) {
+      margin = Math.min(margin, delta);
+      if (delta < 2.1 && Math.abs(c.v) < 0.03) dwell++;
+      limit = Math.min(limit, Math.sqrt(3.1 * Math.max(0, delta - 1.6)));
+    }
     const command = (limit - c.v) * 1.6 + net.grade(c, edge) * 9.81;
     const pedals = {
       gas: clamp(0.05 + command / 3.5, 0, 1),
@@ -127,6 +159,10 @@ function drive(route, index, speed, film) {
       clutch: 0,
       hand: false,
     };
+    if (braking && (delta <= 1.65 || dwell)) {
+      pedals.gas = 0;
+      pedals.brake = 0.52;
+    }
     for (let k = 0; k < 4; k++) {
       advance(
         c,
@@ -152,7 +188,9 @@ function drive(route, index, speed, film) {
       );
       const p = bodyCenter(c, spec);
       const f = pilarLocal(p);
-      for (const q of pilarCars) {
+      for (const q of parked) {
+        if (rada && (Math.abs(q.x - p.x) > 12 || Math.abs(q.z - p.z) > 12))
+          continue;
         const clearance = hullDistance(p, spec, q, cars[q.index]);
         // The extended route also passes the occupied parallel bay on
         // Diego. Retain the original clearance test at the junction.
@@ -186,28 +224,42 @@ function drive(route, index, speed, film) {
     "Recorrido incompleto " + [route.pilar, index, speed, film, travel],
   );
 }
-for (const speed of [10, 14]) {
+for (const speed of rada ? [14, 21] : [10, 14]) {
   for (const route of routes) {
     const results = cars.flatMap((_, i) =>
       [0, 3].map((w) => drive(route, i, speed, w)),
     );
 
-    assert.ok(
-      results.every(
-        (r) =>
-          r.error < 0.68 &&
-          r.minimum > 1200 &&
-          r.junctionGap > 1.3 &&
-          r.gap > (process.argv.includes("--south") ? 0.45 : 1.3) &&
-          r.rim > 0.32,
-      ),
-    );
+    if (rada)
+      assert.ok(
+        results.every((r) => r.error < 0.62 && r.minimum > 800 && r.gap > 0.8),
+      );
+    else
+      assert.ok(
+        results.every(
+          (r) =>
+            r.error < 0.68 &&
+            r.minimum > 1200 &&
+            r.junctionGap > 1.3 &&
+            r.gap > (process.argv.includes("--south") ? 0.45 : 1.3) &&
+            r.rim > 0.32,
+        ),
+      );
     const metric = (k) => results.map((r) => r[k]);
     console.log(
       route.pilar,
       speed,
       results.length,
-      ...["error", "peak", "minimum", "rim", "gap", "junctionGap"].map(
+      ...(rada
+        ? [
+            "error",
+            "peak",
+            "minimum",
+            "gap",
+            ...(route.pilar[0] === "N" ? ["margin"] : []),
+          ]
+        : ["error", "peak", "minimum", "rim", "gap", "junctionGap"]
+      ).map(
         (k, j) =>
           k + "=" + (j < 2 ? Math.max : Math.min)(...metric(k)).toFixed(3),
       ),

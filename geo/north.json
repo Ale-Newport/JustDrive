@@ -1,4 +1,16 @@
 {
+  "pablo-rada.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456100,3109800,456300,3110060&WIDTH=2000&HEIGHT=2600&FORMAT=image/jpeg",
+    "3840b61788e93d19ade85f46be37089152ba6168e7fd02f9e5bae3fcf551492d"
+  ],
+  "pablo-rada18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=456100,3109800,456300,3110060&WIDTH=2000&HEIGHT=2600&FORMAT=image/jpeg",
+    "c120aefcce5d2c7479ad2e0b3eb9529f2766cc41cfa2d889f9c60d897e74288b"
+  ],
+  "pablo-rada21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456100,3109800,456300,3110060&WIDTH=2000&HEIGHT=2600&FORMAT=image/jpeg",
+    "5d57bad3a631685bca673ef92c3447a6c31e1ce66bb7b63e9021ed0e2ec29109"
+  ],
   "diego-palmas.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456250,3109720,456450,3109940&WIDTH=2000&HEIGHT=2200&FORMAT=image/jpeg",
     "ab6ccd36adba0ac026312a3754e13c4576b72a92e381453f982a32f99f494772"

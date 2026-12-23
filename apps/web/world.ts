@@ -1,4 +1,5 @@
 import { islandFinish } from "./valeriano.ts";
+import { radaCars, radaStop } from "../../core/pablo-rada.ts";
 import { westYield } from "../../core/pilar-west.ts";
 import { roofPart, diegoDeck } from "./diego-roofs.ts";
 import { pilarScene, pilarFinish } from "./pilar.ts";
@@ -215,6 +216,7 @@ import {
 import { diaz, diazPost } from "../../core/diaz.ts";
 import { buildDiaz, diazLights } from "./diaz.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
+import rada from "../../core/pablo-rada.json";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
 import { hillside } from "../../core/tamaraceite.ts";
 import { approach } from "./ramal.ts";
@@ -1264,6 +1266,7 @@ export class World {
       ...dobleCars,
       ...penichetCars,
       ...pilarCars,
+      ...radaCars,
       ...westCars,
     ];
   }
@@ -1611,6 +1614,14 @@ export class World {
       originZ + size > 11430
     )
       pylons(props, net, inside, this.quality === 0);
+    if (
+      net.palmas &&
+      originX < 46703 &&
+      originX + size > 45968 &&
+      originZ < 10455 &&
+      originZ + size > 9890
+    )
+      pylons(props, net, inside, this.quality === 0, rada.towers);
     if (western) {
       const road = countryRoad(
         new Batch(undefined, this.lamps),
@@ -1952,8 +1963,8 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
       );
     if (
-      Math.abs(originX + 80 - 46361) < 135 &&
-      Math.abs(originZ + 80 - 10151) < 142
+      Math.abs(originX + 80 - 46361) < 213 &&
+      Math.abs(originZ + 80 - 10151) < 163
     )
       pilarScene(
         b,
@@ -2635,21 +2646,24 @@ export class World {
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
         const pole =
-          control[1] === westYield
-            ? pilarPoint(-86.55, -2.62)
-            : control[1] === donanteStop.node
-              ? pilarPoint(-0.88, 32.42)
-              : control[1] === penichetStop
-                ? doblePoint(440.59, 14.21)
-                : signed === 56717
-                  ? doblePoint(170.78, lip(170.78, 0) - 0.46)
-                  : net.diaz.has(i)
-                    ? diazPost(control[1])
-                    : undefined;
+          control[1] === radaStop
+            ? pilarPoint(-119.73, -17.74)
+            : control[1] === westYield
+              ? pilarPoint(-86.55, -2.62)
+              : control[1] === donanteStop.node
+                ? pilarPoint(-0.88, 32.42)
+                : control[1] === penichetStop
+                  ? doblePoint(440.59, 14.21)
+                  : signed === 56717
+                    ? doblePoint(170.78, lip(170.78, 0) - 0.46)
+                    : net.diaz.has(i)
+                      ? diazPost(control[1])
+                      : undefined;
         if (
           (signed === 56717 ||
             control[1] === penichetStop ||
             control[1] === westYield ||
+            control[1] === radaStop ||
             control[1] === donanteStop.node) &&
           pole
         )

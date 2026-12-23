@@ -1072,7 +1072,11 @@ try {
           coverage = checkPark(view.world, net);
         }
 
-        if (name === "diegoPilarPlan" || name === "diegoPilarWestPlan") {
+        if (
+          name === "diegoPilarPlan" ||
+          name === "diegoPilarWestPlan" ||
+          name === "diegoPilarRadaPlan"
+        ) {
           const { checkPilar } = await import("/tools/check-pilar.mjs");
           coverage = checkPilar(view.world, net);
         }
@@ -2071,6 +2075,103 @@ try {
         ["diegoPilarPanorama", 56609, 2, [-15, -4, 36], [23, 312, 9], 23],
         ["diegoPilarStop", 56668, 1, null, null, 23],
         ["diegoPilarTurn", 56668, 2, [7, 47, 3], [0.33, 41, 0.2], 23],
+        [
+          "diegoPilarRadaHill",
+          160790,
+          2,
+          [-115.21, -33.16, 1.66],
+          [-135, 3.8, 5.4],
+          23,
+        ],
+        [
+          "diegoPilarRadaLine",
+          224660,
+          2,
+          [-90.33, -64.23, 47.73],
+          [-124, -12.52, 6.52],
+          23,
+        ],
+        [
+          "diegoPilarRadaStop",
+          160790,
+          2,
+          [-114.41, -27.13, 1.58],
+          [-113.77, -9.6, 1.36],
+          23,
+        ],
+        [
+          "diegoPilarRadaNorth",
+          -160790,
+          2,
+          [-111.6, -23.8, 1.48],
+          [-112.8, -60.9, 1.49],
+          23,
+        ],
+        [
+          "diegoPilarRadaSouth",
+          160790,
+          2,
+          [-117.5, -89, 1.66],
+          [-114.56, -46, 1.51],
+          23,
+        ],
+        [
+          "diegoPilarRadaCourt",
+          160790,
+          2,
+          [-118.11, -25.99, 2.38],
+          [-135.8, -37.4, 1.57],
+          23,
+        ],
+        [
+          "diegoPilarRadaPark",
+          160790,
+          2,
+          [-138.72, -21.7, 2.12],
+          [-138.55, -49, 1.54],
+          23,
+        ],
+        [
+          "diegoPilarRadaEntry",
+          224660,
+          2,
+          [-158, -7.64, 1.71],
+          [-127.19, -9.39, 1.5],
+          23,
+        ],
+        [
+          "diegoPilarRadaTurn",
+          -224661,
+          2,
+          [-99.58, -10.73, 1.58],
+          [-116.83, -17.38, 1.46],
+          23,
+        ],
+        [
+          "diegoPilarRadaPlan",
+          160790,
+          2,
+          [-128.2, -46.8, 81.1],
+          [-128.2, -46.81, 0],
+          23,
+        ],
+        [
+          "diegoPilarRadaGate",
+          160791,
+          2,
+          [-131.12, -6.59, 29],
+          [-131.12, -6.6, 0],
+          23,
+        ],
+        [
+          "diegoPilarRadaAerial",
+          160790,
+          2,
+          [-88.8, -10.71, 23],
+          [-135.4, -42.55, 0],
+          23,
+        ],
+
         ["diegoPilarWalk", 56609, 2, [10, -2.5, 2.1], [-1, -19, 1.9], 23],
         ["diegoPilarPlan", 56608, 2, [0, 13, 70], [0, 12.99, 0], 23],
         ["diegoPilarRing", 56609, 2, [2, 14, 2.1], [-1, -3, 0.65], 23],
@@ -2623,13 +2724,15 @@ try {
     assert.equal(
       row.way,
       row.name.startsWith("diegoPilar")
-        ? shot[1] === 56668
-          ? 158895469
-          : shot[1] === -76363
-            ? 190433498
-            : Math.abs(shot[1]) >= 224660 && Math.abs(shot[1]) <= 224668
-              ? 1300774484
-              : 158895455
+        ? Math.abs(shot[1]) === 160790 || Math.abs(shot[1]) === 160791
+          ? 394228320
+          : shot[1] === 56668
+            ? 158895469
+            : shot[1] === -76363
+              ? 190433498
+              : Math.abs(shot[1]) >= 224660 && Math.abs(shot[1]) <= 224668
+                ? 1300774484
+                : 158895455
         : row.name === "diegoPenStop"
           ? 158895460
           : row.name === "diegoDobleWest"

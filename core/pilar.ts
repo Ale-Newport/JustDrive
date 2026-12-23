@@ -1,4 +1,12 @@
 import survey from "./pilar.json";
+import {
+  radaWay,
+  radaBar,
+  radaDivider,
+  radaEast,
+  radaWest,
+  radaPaint,
+} from "./pablo-rada.ts";
 import { westPaint, westSlab } from "./pilar-west.ts";
 import { coverage } from "./paint-area.ts";
 import { blend, ease } from "./profile.ts";
@@ -20,10 +28,10 @@ export const pilarLocal = (p: Point): Pair => [p.x - 46365.48, p.z - 10128.6];
 export const pilarCentre = survey.flights[0],
   donanteStop = survey.stop;
 export const pilarWay = (id: number) =>
-  id === 394228320 || survey.ways.includes(id);
+  id === radaWay || survey.ways.includes(id);
 export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
-  (p.x > 46242 && p.x <= 46312 && Math.abs(p.z - 10115) < 17);
+  (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60);
 export function pilarTrim(i: number, l: number) {
   if (
     (i >= 56607 && i <= 56609) ||
@@ -33,8 +41,8 @@ export function pilarTrim(i: number, l: number) {
     i === 188712
   )
     return { start: 0, end: 0 };
-  if (i === 224660) return { start: 0, end: l - 9 };
-  if (i === 160790) return { start: 0, end: l - 13 };
+  if (i === 224660) return { start: 0, end: 0 };
+  if (i === 160790) return { start: 0, end: 9 };
   if (i === 160791) return { start: 0, end: 0 };
   if (i === 56669 || i === 56670) return { start: 0, end: 0 };
   if (i === 56668) return { start: 0, end: l - 16 };
@@ -75,13 +83,17 @@ export const banks: Pair[][] = [
     [-102.3, -3.23],
     [-110.1, -3.11],
     [-115.34, -3.08],
-    [-118.06, -4.18],
-    [-121.26263, -6.33032],
+    [-139.13, -2.91],
+    [-150.49, -2.78],
+    [-157.62, -2.29],
+    [-160.85, -2.17],
+    [-163.57, -3.56],
+    [-166.56276, -6.08005],
   ],
   [
     // The head of the hatched zone is paint. The kerb sweeps north
     // around the corner onto Pablo Rada, clear of the westbound lane.
-    [-109.96949, -27.33133],
+    ...radaEast,
     [-109.59, -23.5],
     [-109.49, -21.5],
     [-109.12, -19.5],
@@ -164,20 +176,17 @@ export const banks: Pair[][] = [
     [-10.6, 59.18],
     [-12.404, 62.237],
   ],
-  // Outside the west edge of MA, blend to the unmodified lane widths.
-  [
-    [-121.2971, -12.57023],
-    [-118.25, -12.67],
-    [-116.82, -13.21],
-    [-115.99, -14.57],
-    [-115.77, -16.19],
-    [-116.2027, -27.0404],
-  ],
+  radaWest,
+  radaDivider,
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
-  ...banks[banks.length - 1],
-  ...banks.slice(1, -1).flat(),
+  ...radaWest.slice(0, 15),
+  // A doubled bridge has zero area under even-odd filling. The
+  // separate kerb loops never build a wall across either entrance.
+  ...radaDivider,
+  ...radaWest.slice(14),
+  ...banks.slice(1, 5).flat(),
 ];
 export const pilarRims = banks.map((line) => {
   const section: Pair[] = [line[0]];
@@ -221,18 +230,50 @@ const grid = terrainGrid(
   37,
   26,
 );
+// The north approach crosses the 5 m DEM cells obliquely. Use one
+// continuous surface for both routes across the T, retaining the slope
+// along the street but reducing the effect of the hillside and the court.
+const radaGrid = terrainGrid(
+  (x, z) => {
+    const mid = -112.51 + 0.0467 * (z + 14.2);
+    const amount = ease(z, -11, -29) * ease(Math.abs(x - mid), 19, 6);
+    const q = -9.66 - 0.007 * (x + 102);
+    return pilarPoint(
+      blend(x, mid + 0.34 * (x - mid), amount),
+      blend(
+        z,
+        q + 0.34 * (z - q),
+        ease(x, -105, -131) * ease(Math.abs(z - q), 17, 6),
+      ),
+    );
+  },
+  -180,
+  -135,
+  20,
+  32,
+);
+
 export function pilarHeight(net: Network, x: number, z: number, base: number) {
   const [u, q] = pilarLocal({ x, z });
-  if (q <= -25 || q >= 70 || u <= -110 || u >= 40) return base;
-  const weight =
-    ease(u, -110, -98) *
-    ease(u, 40, 22) *
-    ease(q, -23.2, -15) *
-    ease(q, 4 + 66 * ease(u, -52, -32), -1 + 57 * ease(u, -52, -32));
-  return blend(base, grid(net, u, q), weight);
+  let prior = base;
+  if (u > -110 && u < 40 && q > -25 && q < 70) {
+    const weight =
+      ease(u, -110, -98) *
+      ease(u, 40, 22) *
+      ease(q, -23.2, -15) *
+      ease(q, 4 + 66 * ease(u, -52, -32), -1 + 57 * ease(u, -52, -32));
+    prior = blend(base, grid(net, u, q), weight);
+  }
+  if (u <= -169 || u >= -100.5 || q <= -110 || q >= 4) return prior;
+  const west =
+    ease(u, -169, -155) *
+    ease(u, -100.5, -109) *
+    ease(q, -110, -95) *
+    ease(q, 4, -4);
+  return blend(prior, radaGrid(net, u, q), west);
 }
 
-export const pilarMarks: Mark[] = [...westPaint];
+export const pilarMarks: Mark[] = [...westPaint, ...radaPaint];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)
     pilarMarks.push({ a, b, width });
@@ -430,7 +471,11 @@ for (const [x, z, yaw] of [
 }
 // The white bar follows the eastern kerb alignment on Donante Altruista.
 // Letter shapes are an interpretation of the worn marking.
-const stop = marking(0.91, 41.97, -2.208);
+const stops = [
+  marking(0.91, 41.97, -2.208),
+  marking(-114.58, radaBar - 2.67, 1.52),
+  marking(-135.62, -19.16, 1.54),
+];
 const lettering: Pair[][] = [
   [
     [0.38, -0.29],
@@ -474,15 +519,16 @@ const lettering: Pair[][] = [
     [0, -0.27],
   ],
 ];
-for (const [j, glyph] of lettering.entries()) {
-  const index = j < 2 ? j : j - 1;
-  chain(
-    glyph.map(([x, z]) =>
-      stop(x * 1.41, (j === 0 ? -z : z) + (index - 1.5) * 0.69),
-    ),
-    0.138,
-  );
-}
+for (const stop of stops)
+  for (const [j, glyph] of lettering.entries()) {
+    const index = j < 2 ? j : j - 1;
+    chain(
+      glyph.map(([x, z]) =>
+        stop(x * 1.41, (j === 0 ? -z : z) + (index - 1.5) * 0.69),
+      ),
+      0.138,
+    );
+  }
 // Lane arrows south of the aisle.
 for (const [x, z, yaw] of [
   [-7.85, 29.42, 1.841],

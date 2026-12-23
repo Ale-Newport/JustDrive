@@ -65,24 +65,33 @@ export function pylons(
   net: Network,
   inside: Contains,
   simple: boolean,
+  line = towers,
 ) {
   const steel = 0x6c7675,
     shadow = 0x3e494b;
   const at = (i: number, u: number, v: number, h: number): V => {
-    const [x, z] = towers[i];
-    return [
-      x + 0.973 * u - 0.23 * v,
-      net.height(x, z) + h,
-      z + 0.23 * u + 0.973 * v,
-    ];
+    const [x, z] = line[i];
+    if (line === towers)
+      return [
+        x + 0.973 * u - 0.23 * v,
+        net.height(x, z) + h,
+        z + 0.23 * u + 0.973 * v,
+      ];
+    // Orient the crossarms across the local line at changes of bearing.
+    const a = line[Math.max(0, i - 1)],
+      d = line[Math.min(line.length - 1, i + 1)];
+    const yaw = Math.atan2(d[1] - a[1], d[0] - a[0]),
+      c = Math.cos(yaw),
+      s = Math.sin(yaw);
+    return [x + c * u - s * v, net.height(x, z) + 1.28 * h, z + s * u + c * v];
   };
   const arms = [
     [-3.4, 18.3],
     [3.4, 18.3],
     [2.65, 21.5],
   ];
-  for (let i = 0; i < towers.length; i++) {
-    const [x, z] = towers[i];
+  for (let i = 0; i < line.length; i++) {
+    const [x, z] = line[i];
     const p = (u: number, v: number, h: number) => at(i, u, v, h);
     if (inside(x, z)) {
       const sections = [

@@ -1232,7 +1232,7 @@ export function streets(
       square: 0xc2aa8b,
     };
     // Germán Pirez has a surveyed, driveable surface and painted stalls.
-    if (kind === "parking" && id === 1482038869) continue;
+    if (kind === "parking" && (id === 1482038869 || id === 552402436)) continue;
     if (id === feria.lot.id || (kind === "pitch" && id === south.court.id))
       continue;
     if (colorsByUse[kind]) {

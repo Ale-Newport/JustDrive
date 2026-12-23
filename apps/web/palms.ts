@@ -42,6 +42,8 @@ export const parkPalms = [
 ];
 export function pilarPalm(id: number) {
   if (
+    (id >= 12048178673 && id <= 12048178676) ||
+    (id >= 12048178680 && id <= 12048178683) ||
     (id >= 11188997303 && id <= 11188997309) ||
     id === 11188997311 ||
     id === 11188997312 ||

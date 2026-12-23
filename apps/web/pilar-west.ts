@@ -1,4 +1,5 @@
 import type { Batch, V } from "./world.ts";
+import { radaIslands } from "../../core/pablo-rada.ts";
 import { member } from "./matias.ts";
 
 // Local metres in the MA frame. Follow the corner of OSM wall 1302934271.
@@ -10,6 +11,53 @@ export function pilarCourt(
   pos: (x: number, z: number, h?: number) => V,
   quality: number,
 ) {
+  // Pads beneath the two lamps in the middle aisle.
+  for (const [x, z] of radaIslands) {
+    if (!own(x, z)) continue;
+    member(
+      props,
+      pos(x, z - 0.74, 0.021),
+      pos(x, z + 0.74, 0.021),
+      1.04,
+      0.245,
+      0xa49a87,
+    );
+    for (const s of [-1, 1])
+      member(
+        props,
+        pos(x + 0.45 * s, z - 0.74, 0.071),
+        pos(x + 0.45 * s, z + 0.74, 0.071),
+        0.14,
+        0.214,
+        0xc3b9a2,
+      );
+    member(
+      props,
+      pos(x, z - 0.19, 0.18),
+      pos(x, z + 0.19, 0.18),
+      0.38,
+      0.092,
+      0x64625b,
+    );
+  }
+  // Narrow dark border behind the south pavement. Follow the slope
+  // separately for every stone so that joints do not float above the earth.
+  for (let i = 0; i < 78; i++) {
+    const u = -158.22 + i * 0.736;
+    const z = (v: number) =>
+      -1.15 - 0.0071 * (v + 132) + 0.06 * Math.max(0, -v - 150);
+    if (!own(u + 0.368, z(u))) continue;
+    const p = (s: number, h: number) => pos(u + s, z(u + s), h);
+    member(props, p(0, -0.076), p(0.736, -0.076), 0.31, 0.64, 0x514b42);
+    member(
+      props,
+      p(0.006, 0.252),
+      p(0.731, 0.252),
+      0.331,
+      0.084,
+      [0x948775, 0x8c8276, 0x827565, 0x8d7e74][i % 4],
+    );
+  }
   for (const [x, z, n] of [
     [-37.4, -47.1, 10],
     [-108.2, -84, 20],

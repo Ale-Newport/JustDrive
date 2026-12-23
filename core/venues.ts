@@ -508,6 +508,15 @@ export const venues: (Point & {
     road: doblePoint(u, 5.08),
     reverse: i !== 1,
   })),
+  ...[-67.1, -48.3].map((q, i) => ({
+    name: i
+      ? "Pablo Rada · Hacia el norte"
+      : "Pablo Rada · STOP de Virgen del Pilar",
+    way: 394228320,
+    ...pilarPoint(-114, -13.2),
+    road: pilarPoint(-112.48 + 0.04667 * (q + 14.2), q),
+    reverse: i === 1,
+  })),
   ...[
     {
       name: "Virgen del Pilar · Paso desde el oeste",
