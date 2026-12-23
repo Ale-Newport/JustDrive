@@ -1,5 +1,57 @@
 # Validación de JustDrive
 
+## Frenada entre los dos carriles de Valeriano
+
+La [prueba de frenada](../tools/valeriano-stop.mjs) hace circular al jugador con cuatro contactos de neumático, ABS y dirección a 120 Hz. El tráfico recibe la posición y la velocidad a 30 Hz. A una velocidad inicial de 5,5 m/s, el conductor inicia un cambio de 32 m de longitud de referencia. Se pisa el freno a fondo a los 9, 15 o 22 m, se mantiene tres segundos tras bajar de 0,03 m/s y se vuelve a acelerar.
+
+Se probaron cuatro accesos, los dos sentidos de cambio entre carriles y los doce modelos. Se repitió cada trayectoria con dos seguidores en el carril interior o en el exterior y el primero a 9, 12 o 16 m. El segundo partió 11 m detrás del primero. Cada firme reúne 288 trayectorias únicas y 1.728 encuentros. Se controló la distancia entre las carrocerías y la reanudación de la marcha por ambos seguidores.
+
+| Medida en la simulación | Seco | Agua de 3 mm |
+|---|---:|---:|
+| Trayectorias que tocan pintura durante la frenada | 53 | 70 |
+| Recorrido hasta la parada | 1,598 a 2,412 m | 2,276 a 3,153 m |
+| Separación mínima del jugador | 0,862 m | 1,513 m |
+| Separación mínima entre seguidores | 1,994 m | 1,999 m |
+| Primer seguidor por debajo de 0,07 m/s durante la maniobra | 1.352 | 1.180 |
+| Tiempo máximo tras soltar el freno hasta que el primero supera 1 m/s | 1,10 s | 0,87 s |
+
+En la prueba inicial con dos modelos, 16 de 576 encuentros quedaron por debajo del umbral de 40 cm. La distancia mínima llegó a cero en ambos firmes. Al detenerse el jugador, el tráfico consideraba libre el carril que el coche aún invadía en diagonal. Con la [proyección del morro](../core/valeriano-orbit.ts), los 3.456 encuentros de la prueba ampliada superaron el mismo umbral. El error radial del jugador fue inferior a 21 cm y la deceleración máxima de los seguidores fue de 5 m/s². En mojado, estos últimos arrancan a 4,7 m/s, frente a los 5,5 m/s en seco. Las diferencias entre los márgenes de los dos grupos también reflejan esa elección.
+
+Por separado se completaron 2.880 incorporaciones y 4.096 salidas en cola, con veinte salidas perdidas y recuperadas en seco. Otros 448 vehículos terminaron las pruebas de salida obstruida. Falta combinar esa retención con la frenada del jugador y peatones en el paso. Son pruebas virtuales y los márgenes no están validados para circulación real.
+
+```sh
+node --import tsx tools/valeriano-stop.mjs --full
+node --import tsx tools/valeriano-merge.mjs
+node --import tsx tools/valeriano-queues.mjs
+node --import tsx tools/valeriano-queues.mjs --rain
+node --import tsx tools/valeriano-spillback.mjs
+node --import tsx tools/valeriano-spillback.mjs --rain
+```
+
+## Parque de Hoya y luz urbana
+
+Pasaron la compilación, 614 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción de los [perfiles del parque](palmas.md#el-parque-de-guillermo-santana-rivero) reprodujo `core/pilar.json` con SHA-256 `a6c8c9bd64845cc2665c13c118420269db5058aa627a2d527a5fe3196adc7c49`. El cálculo de la malla de luz reprodujo los dos canales de `street-sky.bin`. La copia local comprimida ocupa 1.683.141 bytes frente a los 676.962 anteriores. Su SHA-256 es `de0bff3020e8ed76f143c083b06a25f29a4c3136edc7335217c64e86e976ea77`. En el rectángulo común se conservaron las 921.600 cotas y cambiaron 6.630 valores del canal de luz.
+
+El último centro detectado de la senda quedaba fuera del pavimento al redondear las coordenadas de la malla a precisión simple. El [sondeo de la escena](../tools/check-pilar.mjs) encontró un salto de 13,1 cm hasta el suelo inferior. Se extendió la última losa medio metro dentro del recorte. Después se comprobaron 663 puntos del paso, los 40 centros detectados en máxima actualidad, 70 puntos del rellano y los 18 apoyos de las pérgolas. La mayor diferencia con la altura prevista fue de 3,1 mm. Esta comprobación mide la continuidad de las mallas del simulador.
+
+En el mirador diurno de Hoya se comprobaron 90.839 lados de 8.924 volúmenes y 14.628 grupos de hojas con envolvente de copa. En Valeriano fueron 50.811 lados de 5.088 volúmenes y 32.148 grupos de hojas. Las matrices de posiciones, atributos de fachada e índices del horizonte ocupaban 12.040.748 y 6.544.434 bytes respectivamente. Las cifras dependen de las teselas cargadas cuando se realiza la captura.
+
+![Luz sobre el arbolado y las fachadas de la curva de Valeriano](media/valeriano-copas.jpg)
+
+Se ejecutaron 25 vistas de Hoya y 12 de Siete Palmas con sol, con lluvia diurna, de noche con lluvia y de noche en calidad baja. En las 148 capturas de Chrome terminaron las verificaciones automáticas sin huecos en los sondeos ni errores de consola. En baja se confirmó que no se cargan la textura ampliada, los bloques del horizonte ni el atributo adicional de las copas. Edge, Firefox y WebKit completaron el arranque, la conducción y el informe en Lomo San Lázaro y Guillermo Santana Rivero con lluvia nocturna.
+
+En Electron sobre Apple M2 Max, a 1.920 × 1.080, la preparación de la calle en Diego duró 8,57 s con un perfil nuevo y 2,67 s en el segundo arranque. Las dieciséis ventanas cortas sumaron 1.377 intervalos entre solicitudes de animación, con tasas de 59,57 a 66,90 Hz y un máximo de 27,0 ms por intervalo. En la revisión anterior, con el mismo ensayo, se observaron 72,09 a 83,52 Hz y cargas de 8,03 y 2,61 s. La bajada de frecuencia merece seguimiento. Hace falta repetir los recorridos y aislar el coste de las copas, los materiales y la geometría. Estas muestras no equivalen a tiempos de GPU.
+
+Para reproducir el sondeo se puede usar esta selección de cámaras con el servidor local de desarrollo en el puerto 5173. Se repiten los dos comandos de Chrome con `--rain`, `--rain --night` y `--low --night`. La prueba de escritorio requiere compilar la web primero.
+
+```sh
+.venv/bin/python geo/pilar.py --check
+node --import tsx tools/skylight.mjs --check
+node tools/park-front.mjs --saramago diegoPilarPlan diegoPilarParkPlan diegoPilarTrail diegoPilarShade diegoPilarRow diegoPilarMirador diegoPilarPanorama
+node tools/park-front.mjs --avenue paseoFrontDrive paseoFrontMirador paseoFrontPanorama paseoOrbit
+node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames
+```
+
 ## Virgen del Pilar y Donante Altruista
 
 Pasaron la compilación, 609 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción a partir del PBF y los tres recortes reprodujo el JSON con SHA-256 `ae9b7b2fdc45e18af3fb367fc1472784e3fee6f16244b446f93cf0b04a28d539`. Los [comandos de reproducción](ingenieria.md#miniglorieta-de-diego-y-donante-altruista) permiten separar medidas del mapa y resultados de la simulación.

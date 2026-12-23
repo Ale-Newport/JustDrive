@@ -467,7 +467,23 @@ Se usaron los [tres recortes diego-palmas](../geo/north.json) del [PNOA del IGN 
 
 La dispersión describe el ajuste dentro de cada imagen. La resolución de los recortes es de 10 cm por píxel y la exactitud absoluta de las marcas queda sin comprobar. El modelo conserva la conexión del grafo y coloca el disco a 78 cm del nodo, en el centro obtenido de máxima actualidad. Usa los ocho radios de esa capa. En los ejes se detectaron 19 máximos al sur, ocho al oeste y siete al este. El trazado detallado termina antes que algunos de esos puntos.
 
-Los bordes de acera, las flechas, las bicicletas, los separadores, las letras y las líneas de cesión se interpretaron a mano. La fila discontinua sur usa también la referencia de 2021 por la sombra y un coche en la otra toma. Se dejaron vacíos los dos óvalos porque la cifra no se distingue con seguridad. El poste del STOP se apoya en el extremo de la isleta para que el tronco no tape la señal al salir. Esta posición, las otras señales, las luces, los coches aparcados y las alturas son aproximaciones. Siete árboles conservan la posición del extracto y otras nueve palmeras se situaron a partir del entorno visible. Faltan especie, dimensiones, portales y perfil del parque comprobados sobre el terreno.
+Los bordes de acera, las flechas, las bicicletas, los separadores, las letras y las líneas de cesión se interpretaron a mano. La fila discontinua sur usa también la referencia de 2021 por la sombra y un coche en la otra toma. Se dejaron vacíos los dos óvalos porque la cifra no se distingue con seguridad. El poste del STOP se apoya en el extremo de la isleta para que el tronco no tape la señal al salir. Esta posición, las otras señales, las luces, los coches aparcados y las alturas son aproximaciones. La posición de las copas del parque se revisó al ampliar el paseo. Queda por contrastar el perfil del parque y la situación de los portales sobre el terreno.
+
+### El parque de Guillermo Santana Rivero
+
+![Paseo, pérgolas y arbolado reconstruidos en el borde del parque](media/pilar-pergolas.jpg)
+
+Se usó la misma referencia local de la [miniglorieta](#miniglorieta-de-virgen-del-pilar). El [extractor](../geo/pilar.py) toma 57 perfiles transversales por imagen, a intervalos de un metro de este entre 25 y 81 m. Busca dos cambios opuestos de luminosidad separados entre 1,06 y 1,75 m, descarta cortes con poca separación tonal y vuelve a ajustar una recta sin los centros alejados más de 22 cm. Las medidas son del tramo claro que cruza el jardín.
+
+| Capa del PNOA | Perfiles retenidos | Ancho mediano | Dispersión transversal | Bandas del rellano detectadas |
+|---|---:|---:|---:|---:|
+| Máxima actualidad | 40 | 1,275 m | 4,4 cm | 5 |
+| 2021 | 41 | 1,250 m | 4,8 cm | 3 |
+| 2018 | 14 | 1,325 m | 6,5 cm | 3 |
+
+En el [modelo](../apps/web/pilar-park.ts) el centro sigue la recta sur = −7,439 − 0,366 × este en metros. Se prolonga hasta el pavimento rojizo y termina medio metro después del último perfil. Los cinco mínimos de luminosidad de la superficie triangular se encuentran a 0,350, 1,625, 2,825, 4,100 y 5,325 m desde la referencia del extractor. Se interpretan como juntas de gradas descendentes. El patrón se buscó en cinco ventanas con una separación inicial de 1,24 m. La dispersión de la tabla mide el ajuste de cada ortofoto. Los recortes son de 10 cm por píxel y no se han medido alturas en campo.
+
+El paseo incluye tres rectángulos repetidos que se aprecian en las tres tomas. Se interpretan como pérgolas de cuatro vanos. Se trazaron a mano los centros, el contorno del pavimento y 26 copas adicionales. Dieciocho árboles se representan como palmeras en su posición del extracto de OpenStreetMap y otras cuatro palmeras se situaron a mano en el entorno de la miniglorieta. El número de lamas, los bancos, los materiales, las alturas, las especies y la distribución de arbustos son aproximaciones. El tratamiento detallado del parque termina dentro del barrio y no cubre toda la avenida.
 
 ### El jardín de Valeriano y la fila de Diego
 

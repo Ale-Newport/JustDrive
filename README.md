@@ -4,6 +4,8 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la versión web, elige **Virgen del Pilar · Hacia Guillermo Santana Rivero** y continúa por la avenida tras la miniglorieta para ver a la izquierda el [paseo del parque](docs/media/pilar-paseo.jpg). En Siete Palmas, el tráfico tiene en cuenta la posición del morro si frenas a mitad de un cambio de carril en Valeriano. [Consulta cómo se probó la maniobra](docs/pruebas.md#frenada-entre-los-dos-carriles-de-valeriano).
+
 En Hoya del Enamorado ya puedes salir desde [el STOP de Donante Altruista](docs/uso.md#de-donante-altruista-a-la-miniglorieta-de-diego) y llegar a la [miniglorieta de Virgen del Pilar](docs/palmas.md#miniglorieta-de-virgen-del-pilar). Prueba el acceso desde Guillermo Santana Rivero [de día](docs/media/pilar-este.jpg) y observa [el disco bajo la lluvia](docs/media/pilar-noche.jpg).
 
 En la web puedes recorrer [la rotonda de Valeriano y el paso de las palmeras](docs/uso.md#la-isla-de-valeriano-y-las-palmeras-de-hoya). El tráfico anticipa las colas en los cuatro ramales. Para ver cómo se reconstruyó el arbolado de ambas zonas, consulta la [ficha de las copas y del jardín](docs/palmas.md#el-jardín-de-valeriano-y-la-fila-de-diego).

@@ -12,11 +12,17 @@ En la web, abre **Conducción libre → Punto de partida**. Para practicar la in
 
 Puedes empezar más cerca del disco con **Diego Betancor Suárez · Hacia Virgen del Pilar**. Para llegar desde el oeste elige **Virgen del Pilar · Hacia Guillermo Santana Rivero** y desde el este **Guillermo Santana Rivero · Hacia Diego Betancor Suárez**. Activa tráfico y lluvia para comparar la visibilidad de las líneas de cesión en los tres accesos.
 
+Al entrar desde Guillermo Santana Rivero, mira hacia la derecha. La fila de palmeras bordea el paseo junto al parque. Si llegas desde Virgen del Pilar, el paseo queda a la izquierda tras pasar el disco central. Con calidad media o alta, prueba a cambiar la hora de salida para comparar la luz en los árboles y las fachadas lejanas.
+
+![Paseo de Guillermo Santana Rivero en el simulador con lluvia](media/pilar-paseo.jpg)
+
 [Consultar las medidas y las aproximaciones del cruce](palmas.md#miniglorieta-de-virgen-del-pilar).
 
 ### La isla de Valeriano y las palmeras de Hoya
 
 En **Conducción libre → Punto de partida**, elige **Lomo San Lázaro · Entrada oeste a Valeriano García Vilela**. Desde la cabina, sigue el anillo con el jardín a la izquierda. Con tráfico activado, una cola en la salida puede detener al coche que te precede mientras aún circula por la curva.
+
+Si detienes el coche en diagonal mientras cambias de carril, el tráfico puede esperar en el carril contiguo aunque hayas soltado el volante. El simulador calcula cuánto sobresale el morro hacia ese lado. La respuesta depende de la distancia y la velocidad de cada coche.
 
 Para ver la otra fila de palmeras, elige **Diego Betancor Suárez · Paso de las palmeras desde el norte**. De noche, la iluminación del paso permite distinguir la fila de troncos junto al solar.
 
