@@ -64,13 +64,13 @@ export function palmHalfWidth(u: number) {
       [-19, 5.29, 0],
       [-9, palmHalf, 0],
       [4.5, palmHalf, 0],
-      [palmEnd, 3.12, 0],
+      [palmEnd, 4.81, 0],
     ],
     u,
   );
 }
 const halfTrack = (u: number) =>
-  1.56 + 0.58 * ease(u, -27, -10) * ease(u, 17, 0);
+  1.56 + 0.58 * ease(u, -27, -10) + 0.69 * ease(u, 0, palmEnd);
 export function palmLane(u: number, side: number) {
   const pt = (s: number) => palmPoint(s, side * halfTrack(s));
   const p = pt(u),

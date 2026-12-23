@@ -103,6 +103,7 @@ import {
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
+import { forkMatch, forkHeight, forkPose, nearFork } from "./pirez-fork.ts";
 import { nearPalm, palmWay, palmPose } from "./palm-crossing.ts";
 import { risePose, riseHeight } from "./pirez-rise.ts";
 import { courtPose, lotHeight } from "./pirez-court.ts";
@@ -435,8 +436,9 @@ export class Network {
       (way[0] === terraceWay
         ? true
         : way[0] === palmWay
-          ? nearPalm(p)
-          : schoolWay(way[0]) && p.z >= 10539 && p.z <= 10814 && p.x < 46056);
+          ? nearPalm(p) || nearFork(p)
+          : schoolWay(way[0]) &&
+            ((p.z >= 10539 && p.z <= 10814 && p.x < 46056) || nearFork(p)));
     const fondos =
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
@@ -752,6 +754,10 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && (r[0] === 158895468 || r[0] === 158805039)) {
+      const fork = forkPose(i, t);
+      if (fork) return fork;
+    }
     if (lane && r[0] === 44886592) {
       const z = i > 0 ? a.z : b.z;
       if (Math.abs(z - 10645.6) < 0.1 || Math.abs(z - 10611.9) < 0.1)
@@ -927,17 +933,30 @@ export class Network {
         !spawn &&
         schoolWay(this.way(prev)[0]) &&
         this.way(prev)[0] !== w[0];
+      const match =
+        !spawn &&
+        h.d < 7 &&
+        (nearFork(p) ||
+          (prev === 56418 &&
+            i === prev &&
+            p.z >= 10869 &&
+            p.z < 10873.6 &&
+            p.x > 46043 &&
+            p.x < 46059))
+          ? forkMatch(p, i, prev)
+          : undefined;
       const score =
-        h.d +
+        (match?.score ?? h.d + 2.85 * misalignment) +
         (joiningSchool ? 2.45 : 0) +
-        2.85 * misalignment +
         (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
         (prev && this.way(prev)[8] !== w[8] ? 5 : 0);
       if (score < best) {
         best = score;
         edge = i;
         d = h.d;
-        t = spawn ? clamp(h.t, 5 / this.len(i), 1 - 5 / this.len(i)) : h.t;
+        t = spawn
+          ? clamp(h.t, 5 / this.len(i), 1 - 5 / this.len(i))
+          : (match?.t ?? h.t);
       }
     }
     return { edge, t, d };
@@ -948,6 +967,17 @@ export class Network {
     h = this.groundHeight(x, z),
   ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
+    const h = this.roadSurface(x, z);
+    return this.palmas &&
+      this.heights &&
+      x > 46032 &&
+      x < 46075 &&
+      z > 10785 &&
+      z < 10880
+      ? forkHeight(this, x, z, h, this.roadSurface)
+      : h;
+  }
+  private roadSurface(x: number, z: number) {
     const h = this.groundHeight(x, z);
     const base = this.approachHeight(x, z, h);
     const decks =

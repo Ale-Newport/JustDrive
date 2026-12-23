@@ -7,6 +7,8 @@ import {
   chooseTerrace,
 } from "./terrace-traffic.ts";
 import { terraceWay } from "./alferez-terrace.ts";
+import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
+import { frame } from "./light-frame.ts";
 import { palmNode } from "./palm-crossing.ts";
 import { riseNode } from "./pirez-rise.ts";
 import { courtGuide } from "./court-speed.ts";
@@ -147,6 +149,18 @@ type Agent = Participant & {
   target: number;
   done: boolean;
 };
+// Leave time to restart on the climb, and room beyond the merge for
+// the whole car. Player edge IDs can change near the lane boundary.
+export function forkConflict(b: Pose & { v?: number }) {
+  const { u, q } = frame(b, forkSite);
+  return (
+    u >= -Math.max(14, 6 + Math.max(0, b.v ?? 0) * 5.5) &&
+    u <= 11 &&
+    q > 0.3 &&
+    q < 4.96 &&
+    Math.cos(b.yaw - forkSite.yaw) > 0.76
+  );
+}
 function plannedCar(p: Pose): p is Agent {
   return "lane" in p && "t" in p;
 }
@@ -306,6 +320,11 @@ export class Traffic {
         continue;
       const pos = approachLane(net, i, t);
       if (
+        Math.abs(i) === 56663 ||
+        ((i === 56417 || i === 56418) && distance(pos, forkSite) < 16)
+      )
+        continue;
+      if (
         net.diaz.has(i) ||
         distance(pos, farinos) < 52 ||
         distance(pos, feria) < 36 ||
@@ -406,6 +425,9 @@ export class Traffic {
         control = applies(net, i),
         options = net.choices(i).filter(
           (j) =>
+            // Keep ambient drivers on Alférez instead of crossing the
+            // painted island to enter the side street.
+            !(i === -56418 && j === -56663) &&
             net.way(j)[0] !== sharedWay &&
             // The two flares share the eastern crossing node. A U-turn here
             // cuts across the hatched nose and the approaching traffic.
@@ -979,6 +1001,7 @@ export class Traffic {
           !entering &&
           d < 14 &&
           (kind === "give_way" || options.length > 1) &&
+          !(i === 56417 && "edge" in b && b.edge === 56663) &&
           !("edge" in b && oppositeAtSplit(i, Number(b.edge))) &&
           distance(b, net.node(net.to(i))) < 7 &&
           distance(b, a) > 4
@@ -1000,6 +1023,23 @@ export class Traffic {
         support && spec
           ? trafficLimits(spec, support, this.wet, a.ride?.lateral ?? 0)
           : { brake: 5, plan: 2.5, power: 1.9 };
+      if (i === 56663 && !a.done) {
+        const clearance =
+          forkStop -
+          stopWidth / 2 -
+          frame(a, forkArm).u -
+          (spec?.length ?? 4.6) * 0.5;
+        if (a.v < 0.06 && clearance <= 1.36) {
+          a.wait += dt;
+          if (
+            a.wait >= 1.45 &&
+            !this.agents.some((b) => a !== b && forkConflict(b)) &&
+            !forkConflict(player)
+          )
+            a.done = true;
+        }
+        if (!a.done) gap = Math.min(gap, clearance - 0.82 + 3.1);
+      }
       if (hillsideNode !== undefined && riseDistance < 72) {
         // Anticipate both approaches, including the short link just before
         // the zebra. Measure the margin at the front bumper. A late arrival

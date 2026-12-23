@@ -392,6 +392,16 @@ En **Punto de partida**, elige **Albahaca · Isleta de Aulaga** para avanzar hac
 
 Para entrar desde la bocacalle, elige **Aulaga · Entrada en Albahaca**. El asfalto se ensancha después de la curva. En la cámara libre puedes examinar el límite de la grava, la [isleta a ras del suelo](media/aulaga-lluvia.jpg) y la [rejilla junto al bordillo](media/aulaga-rejilla.jpg). La pintura, el metal y la grava modifican el agarre de cada rueda por separado. [Consulta las pruebas y sus límites](pruebas.md#de-aulaga-a-germán-pirez).
 
+### Parada en pendiente junto a la isleta
+
+En **Punto de partida** busca **Germán Pirez · STOP en la confluencia**. Al subir verás primero el paso de peatones. Después, con las pistas a la derecha, aparece la [barra de parada](media/confluencia-barra.jpg). Prueba a detener el coche antes de la línea, esperar a que quede libre el carril de la izquierda y reanudar la marcha sin retroceder. En la web, **C** cambia de cámara y **V** activa el limpiaparabrisas.
+
+![Vista desde el puesto de conducción al subir con lluvia](media/confluencia-cabina.jpg)
+
+Para ver el mismo encuentro desde la otra calle, busca **Alférez Provisional · Paso junto a la isleta**. La incorporación queda a tu derecha después del paso. Con tráfico activado puedes ver a otro conductor [esperando para incorporarse](media/confluencia-espera.jpg). Si eliges **Alférez Provisional · Descenso junto al cebreado**, llegarás en sentido contrario con la vía de servicio a la derecha. Prueba también la [escena nocturna](media/confluencia-noche.jpg).
+
+Los [vuelos del PNOA](palmas.md#la-confluencia-de-germán-pirez-y-alférez) muestran distintas posiciones del STOP. En el juego se utiliza la de 2021. Es una práctica libre, sin puntuación específica para esa parada.
+
 ### El paso de las palmeras y la lateral
 
 En **Punto de partida** busca **Alférez Provisional**. Hay cuatro salidas nuevas en Hoya del Enamorado.

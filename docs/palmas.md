@@ -381,6 +381,32 @@ Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 
 
 Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
 
+### La confluencia de Germán Pirez y Alférez
+
+Al sur de los pasos de peatones, [Germán Pirez](https://www.openstreetmap.org/way/158895468) sube por el lado de las pistas hasta [Alférez Provisional](https://www.openstreetmap.org/way/158805039). La reconstrucción prolonga la primera calle 21,83 m desde el borde del tramo previo y la segunda 56,02 m. Los dos recorridos comparten el asfalto al pasar la punta de la isleta.
+
+![Vista de la confluencia hacia las pistas, con la vía de servicio junto a los bloques](media/confluencia-vista.jpg)
+
+El [extractor](../geo/pirez_fork.py) utiliza las [tres ortofotos de Saramago](../geo/north.json) del PNOA del IGN. Toma como origen de Alférez el nodo común en E 456055,1 y N 3109168,4, en EPSG 4083. La distancia aumenta hacia el sur. En Germán Pirez se mide desde el [paso inferior](https://www.openstreetmap.org/node/1710195266) hacia el cruce. Las imágenes tienen 20 cm por píxel. Los perfiles se interpolan cada 5 cm para facilitar la comparación. La precisión sigue limitada por el vuelo, las sombras y el ajuste de los ejes.
+
+| Señal medida | Máxima actualidad | 2021 | 2018 |
+|---|---:|---:|---:|
+| Diagonales con al menos tres perfiles y pendiente compatible | 18/19 | 19/19 | 19/19 |
+| Trazos de la banda de aparcamiento | 8/14 | 12/14 | 14/14 |
+| Secciones con borde oriental visible | 0/49 | 49/49 | 49/49 |
+| Perfiles claros en la flecha de Germán Pirez | 8/9 | 9/9 | 9/9 |
+| Perfiles claros en la flecha de Alférez | 0/9 | 9/9 | 9/9 |
+| Lecturas de la barra en la posición histórica | 0/7 | 6/7 | 6/7 |
+| Máximo de luminosidad en la banda del rótulo | 27,10 m | 24,15 m | 24,20 m |
+
+Los [resultados](../core/pirez-fork.json) conservan los huecos. Para el cebreado y el aparcamiento se utiliza la primera lectura disponible en el orden de la tabla. Para el borde oriental y las flechas se toma 2021. El ancho de cada flecha se estima a partir de cortes de brillo. El dibujo lateral se aproxima a mano.
+
+**La posición del STOP difiere entre vuelos.** El rótulo de la capa de máxima actualidad aparece unos tres metros más adelante. La barra histórica coincide en 2018 y 2021. Se eligió el conjunto de 2021 para mantener juntas las letras y la barra. El centro de la barra queda a 25,39 m del paso inferior y el ancho medio es de 44 cm. La [marca y la señal vertical](media/confluencia-stop.jpg) representan una práctica del simulador. Faltan una comprobación reciente de la pintura, la señalización vertical y los movimientos permitidos.
+
+![Cebreado, dos pasos y separación de las calles alrededor de la isleta](media/confluencia-planta.jpg)
+
+Se sigue el trazado del [cerramiento occidental](https://www.openstreetmap.org/way/1298176820). La altura y la reja son aproximadas, al igual que los perfiles del terreno, la plantación de la [isleta](media/confluencia-jardin.jpg), las tres farolas, las ocho rejillas y las posiciones de los dos coches aparcados. Quedan por ajustar el acceso por el oeste y el encuentro con el extremo sur de la lateral.
+
 ### El paso de las palmeras y la vía lateral de Alférez
 
 Frente a la escalera hay un [paso en Alférez Provisional](https://www.openstreetmap.org/node/1710195274) y, más arriba, una [vía de servicio](https://www.openstreetmap.org/way/429074817) junto a las viviendas. La [calzada principal](https://www.openstreetmap.org/way/158805039) tiene dos carriles y un límite de 40 en el extracto local. La lateral se representa con un único carril de circulación compartido y espacio para aparcar. No se ha confirmado su régimen actual de circulación.
@@ -401,11 +427,11 @@ El [análisis de Saramago](../geo/palm_crossing.py) usa las tres [ortofotos PNOA
 
 En la [octava franja desde el lado de las viviendas](media/palmeras-cenital.jpg) se usan el centro y el ancho de 2021. Su longitud estimada de 3,71 m es la media de las dos contiguas del vuelo de máxima actualidad. En las otras ocho se conserva el contorno medido en ese vuelo. Las longitudes oscilan entre 3,40 y 4,04 m. Se usa el eje histórico al norte y se cambia al reciente antes de la bifurcación del cebreado. Dos diagonales del lado sur se prolongan por semejanza. Los óvalos se distinguen parcialmente. Los dígitos se deducen del atributo vial. Al faltar evidencia de una barra independiente de detención se usa una distancia virtual de 1,62 m respecto al límite del paso.
 
-La [fachada escalonada](media/palmeras-garajes.jpg) sigue los retranqueos de dos huellas. Los portales, persianas, rejillas de ventilación y revestimientos son interpretaciones. También se estiman la anchura del carril lateral, el muro, las barandillas, las diez luminarias, las veinte rejillas y la distribución de los 39 coches estacionados. Quedan pendientes los dos extremos de la lateral, la isleta junto a Germán Pirez y la comprobación en calle de pendientes, sentidos y prioridades.
+La [fachada escalonada](media/palmeras-garajes.jpg) sigue los retranqueos de dos huellas. Los portales, persianas, rejillas de ventilación y revestimientos son interpretaciones. También se estiman la anchura del carril lateral, el muro, las barandillas, las diez luminarias, las veinte rejillas y la distribución de los 39 coches estacionados. Quedan pendientes los dos extremos de la lateral y la comprobación en calle de pendientes, sentidos y prioridades.
 
 ### Las tres pistas y el paso de Germán Pirez hacia Alférez
 
-Al subir desde la curva del aparcamiento se ven tres pistas bajo la calzada y un [paso en Germán Pirez](https://www.openstreetmap.org/node/1710195266) a la altura de otro [paso en Alférez](https://www.openstreetmap.org/node/1710195274). El tramo ajustado termina 16 m después del primer nodo. El paso de la segunda calzada se describe en el apartado anterior. Queda por ajustar la conexión de los carriles en la intersección.
+Al subir desde la curva del aparcamiento se ven tres pistas bajo la calzada y un [paso en Germán Pirez](https://www.openstreetmap.org/node/1710195266) a la altura de otro [paso en Alférez](https://www.openstreetmap.org/node/1710195274). El tramo ajustado termina 16 m después del primer nodo. El paso de la segunda calzada se describe en el apartado anterior. Desde ahí los carriles continúan por [la confluencia](#la-confluencia-de-germán-pirez-y-alférez).
 
 El [análisis](../geo/pirez_rise.py) usa las tres [ortofotos PNOA de Saramago](../geo/north.json) a 20 cm por píxel. Los resultados incluyen [las ausencias y los perfiles por vuelo](../core/pirez-rise.json). El muestreo interpolado cada 5 cm permite comparar perfiles en el mismo eje. La resolución de origen limita la interpretación de las medidas.
 

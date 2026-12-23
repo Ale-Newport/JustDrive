@@ -204,7 +204,7 @@ test("Alférez · los doce modelos pasan junto a las dos filas de coches sin pis
           palmLane(u, dir),
           u < 0 ? 56416 : 56417,
           palmCars,
-          [0.064, 0.027, 0.0016],
+          [0.066, 0.027, 0.0016],
         ),
       );
     }

@@ -51,6 +51,20 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Unión de los carriles de Germán Pirez y Alférez
+
+En la confluencia, un coche que seguía por Alférez aparecía momentáneamente en Germán Pirez. El eje más próximo pasaba a ser el del ramal, aunque el coche no hubiera cambiado de carril. El [seguimiento](../core/network.ts) compara ahora la distancia y la orientación respecto a cada [trayectoria](../core/pirez-fork.ts). Conserva la aproximación anterior mientras ambas tangentes coinciden y sigue el carril de salida en cuanto se separan. La búsqueda inicial de un punto de partida mantiene el criterio general.
+
+Las dos curvas de Germán Pirez enlazan con los carriles desplazados de Alférez. Se integra la distancia recorrida en cada curva para que la velocidad no dependa de la separación entre nodos. En el otro extremo se interpola la unión con el enlace siguiente para corregir un salto de 24,8 mm y 0,91 grados. El [firme](../apps/web/pirez-street.ts) comparte vértices con las aceras de los dos brazos. Las dos caras de la punta comparten borde y trasdós, y la zona ajardinada queda fuera de la calzada.
+
+![La punta de la isleta entre los dos pasos](media/confluencia-jardin.jpg)
+
+En la rasante se muestrean cuatro perfiles longitudinales cada dos metros. El central mantiene una caída transversal del 1,3 %. Los otros tres, a 7,15, 8,15 y 9,15 m hacia el oeste, fijan la cota y la inclinación junto a la incorporación. Una interpolación de Hermite enlaza los perfiles mientras la vía inferior sube. Se atenúa la corrección antes de la lateral y de las calzadas contiguas. Los parámetros se ajustaron sobre el terreno digital. Faltan cotas de campo.
+
+El [tráfico](../core/traffic.ts) calcula el hueco disponible hasta el borde próximo de la barra con la longitud de cada vehículo. El tiempo de espera empieza al bajar de 0,06 m/s cerca de la marca. Se exigen 1,45 s y espacio libre para arrancar. Se consideran el jugador y los vehículos que llegan por el carril de Alférez, con un mínimo de 14 m de anticipación y un margen de 11 m después de la incorporación. Los conductores automáticos evitan cruzar el cebreado en sentido contrario. El enrutador conserva las conexiones originales.
+
+En La Feria, el [control de prioridad](../core/alferez-lanes.ts) amplía la anticipación al girar desde el oeste hacia el paso norte. La [guagua](../core/transit.ts) proyecta la longitud y la anchura del vehículo oblicuo sobre su eje transversal antes de descartar un posible obstáculo. Así tiene en cuenta el extremo trasero de un coche que aún ocupa su trayectoria.
+
 ## Dos niveles de circulación en Alférez
 
 La calzada de [las palmeras](../core/palm-crossing.ts) y la [lateral de las viviendas](../core/alferez-terrace.ts) discurren a unos once metros entre ejes. Una pendiente única cruzaba la acera y levantaba las ruedas de la calle superior. En el enlace 188669 se alcanzaban los tres topes del plano de contacto, un 32 % de pendiente, un 10 % de inclinación transversal y 45 mm de alabeo. Esto también impedía estimar el efecto de los neumáticos al girar.
@@ -127,7 +141,7 @@ node tools/benchmark-desktop.mjs --aulaga
 
 La [sección del cruce](../core/pirez.ts) prolonga Albahaca desde los 148 hasta los 177,60 m en el eje del instituto. La rama hacia el este ocupa otros 23,38 m a partir del borde de la calzada. El perfil norte continúa hacia Aulaga y el este continúa por la curva del aparcamiento. Cada esquina une el asfalto mediante un abanico y redondea el bordillo con sus propios radios. Las siete polilíneas del [visor](../apps/web/pirez-street.ts) también definen los 146 tramos de contacto alto de los neumáticos. Los cerramientos del [recinto](../apps/web/pirez-lot.ts) se comprueban contra la carrocería.
 
-Se proyecta la huella de cada rueda sobre 503 trazos y 55 rejillas en el conjunto de Albahaca, Aulaga, Germán Pirez y el acceso norte de Alférez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
+Se proyecta la huella de cada rueda sobre 584 trazos y 63 rejillas en el conjunto de Albahaca, Aulaga, Germán Pirez y el acceso norte de Alférez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
 
 Las [seis trayectorias](../core/pirez-lanes.ts) se recorren por distancia sobre curvas cúbicas. Se ordenan los conflictos por aproximación, maniobra y distancia a la espera. Se anticipa el tráfico prioritario que alcanzaría esa posición en menos de 3,6 s y se proyecta el movimiento del jugador y de las guaguas durante cinco segundos. Una segunda entrada hacia el este espera si hay un coche entre la esquina y el paso. La petición del peatón sigue activa hasta que recorre los 8,74 m entre ambas aceras. Las velocidades, separaciones y los tiempos de decisión son parámetros del simulador.
 

@@ -116,6 +116,8 @@ try {
         terraceEnd,
         terraceRims,
       } = await import("/core/alferez-terrace.ts");
+      const { forkPoint, forkSite, forkLane, spurLane, forkMarks, forkGrates } =
+        await import("/core/pirez-fork.ts");
       await net.loadSurface();
       const view = new View(net, {
         ...settings,
@@ -147,15 +149,17 @@ try {
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const local = school
-          ? arm >= 12
-            ? at(mid, 0, palmAxis)
-            : arm === 9
-              ? at(mid, 0, riseAxis)
-              : arm >= 10
-                ? { x: 46000, z: 10700, yaw: 0 }
-                : onBend
-                  ? court
-                  : at(mid, 0, sideStreet ? pirez : albahaca)
+          ? arm >= 17
+            ? forkSite
+            : arm >= 12
+              ? at(mid, 0, palmAxis)
+              : arm === 9
+                ? at(mid, 0, riseAxis)
+                : arm >= 10
+                  ? { x: 46000, z: 10700, yaw: 0 }
+                  : onBend
+                    ? court
+                    : at(mid, 0, sideStreet ? pirez : albahaca)
           : avenue
             ? at(mid, 0, track.site)
             : mall
@@ -178,46 +182,50 @@ try {
               ? radial(a, u, q)
               : at(u, q, central || feria ? signal : homeSite);
         const site =
-            school && arm >= 15
-              ? terraceLane(u, arm === 15 ? 1 : -1)
-              : school && arm >= 12
-                ? palmLane(u, arm === 14 ? -1 : 1)
-                : school && arm >= 9
-                  ? riseLane(u, arm === 11 ? -1 : 1)
-                  : onBend
-                    ? courtLane(u, arm === 7 ? 1 : -1)
-                    : school && name === "approach"
-                      ? net.point(222418, 0.1, true)
-                      : school
-                        ? sideStreet
-                          ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
-                          : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
-                        : avenue
-                          ? at(
-                              mid + u,
-                              crossSection(track, mid + u).main,
-                              track.site,
-                            )
-                          : mall
+            school && arm >= 17
+              ? arm === 19
+                ? spurLane(u, 1)
+                : forkLane(u, arm === 18 ? -1 : 1)
+              : school && arm >= 15
+                ? terraceLane(u, arm === 15 ? 1 : -1)
+                : school && arm >= 12
+                  ? palmLane(u, arm === 14 ? -1 : 1)
+                  : school && arm >= 9
+                    ? riseLane(u, arm === 11 ? -1 : 1)
+                    : onBend
+                      ? courtLane(u, arm === 7 ? 1 : -1)
+                      : school && name === "approach"
+                        ? net.point(222418, 0.1, true)
+                        : school
+                          ? sideStreet
+                            ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
+                            : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
+                          : avenue
                             ? at(
-                                arm < 8 && arm % 2 ? road.length - u : u,
-                                1.56,
-                                road,
+                                mid + u,
+                                crossSection(track, mid + u).main,
+                                track.site,
                               )
-                            : local
+                            : mall
                               ? at(
-                                  u,
+                                  arm < 8 && arm % 2 ? road.length - u : u,
                                   1.56,
-                                  [northAxis, southAxis][arm] ?? local,
+                                  road,
                                 )
-                              : pointAt(
-                                  u,
-                                  a
-                                    ? a.axis - 1.56
-                                    : central || feria
-                                      ? 1.56
-                                      : southLane(u),
-                                ),
+                              : local
+                                ? at(
+                                    u,
+                                    1.56,
+                                    [northAxis, southAxis][arm] ?? local,
+                                  )
+                                : pointAt(
+                                    u,
+                                    a
+                                      ? a.axis - 1.56
+                                      : central || feria
+                                        ? 1.56
+                                        : southLane(u),
+                                  ),
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
@@ -358,13 +366,45 @@ try {
             velocity: tr.agents.map((a) => a.v),
           };
         }
+        if (school && name === "forkWait") {
+          const { Traffic } = await import("/core/traffic.ts");
+          const tr = new Traffic(net, 1, 37, rain);
+          for (const [edge, t, v, slot] of [
+            [56663, 0.32, 5, 0],
+            [56417, 1 - 21 / net.len(56417), 5.25, 3],
+          ]) {
+            tr.agents.push({
+              ...net.point(edge, t, true),
+              edge,
+              t,
+              next: 56418,
+              slot,
+              v,
+              target: 0.81,
+              indicator: 0,
+              braking: false,
+              wait: 0,
+              done: false,
+            });
+          }
+          const watch = forkPoint(2, 17);
+          for (let n = 0; n < 118; n++) tr.tick(1 / 30, n / 30, watch);
+          const [side, main] = tr.agents;
+          if (side.v > 0.06 || side.done || main.v < 1)
+            throw Error(
+              "La parada en pendiente no ha coincidido con el paso por Alférez " +
+                JSON.stringify([side.v, side.done, main.v]),
+            );
+          service = { wait: side.wait, main: frame(main, forkSite).u };
+          actors = tr.participants;
+        }
         if (school && name === "serviceA") {
           const { Traffic } = await import("/core/traffic.ts");
           // Fixed observer off the road. Render the actors produced by
           // 39 1/6 seconds of the same traffic and bus simulation as free drive.
           // The wet and dry trajectories diverge before this corner. Pick
           // two reproducible streams that reach the same camera together.
-          const traffic = new Traffic(net, 3, rain ? 34 : 47, rain),
+          const traffic = new Traffic(net, 3, rain ? 15 : 25, rain),
             watch = at(188, 12, albahaca);
           for (let n = 0; n <= 39 * 30 + 5; n++) {
             if (n % 30 === 0) traffic.populate(watch);
@@ -396,6 +436,7 @@ try {
           name === "crossing" || name === "dots" || name.startsWith("zebra");
         if (
           name === "zebra0" ||
+          name === "forkPlan" ||
           name === "courtLot" ||
           name === "northLink" ||
           (!feria && !junction && crossing)
@@ -430,8 +471,14 @@ try {
           };
           let samples = 0,
             index = -1;
-          const belongs = ({ a, b }) => {
+          const belongs = (mark) => {
+            const { a, b } = mark;
             if (school) {
+              const fork =
+                schoolStrokes.slice(-forkMarks.length).includes(mark) ||
+                schoolDrains.slice(-forkGrates.length).includes(mark);
+              if (fork || name === "forkPlan")
+                return fork && name === "forkPlan";
               const { u, q } = frame(
                 {
                   x: (a[0] + b[0]) / 2 + albahaca.x,
@@ -739,6 +786,69 @@ try {
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
         let barriers;
+        if (school && name === "forkPlan") {
+          const {
+            forkRims,
+            forkStop,
+            spurPoint,
+            eastEdge,
+            westEdge,
+            forkCars,
+          } = await import("/core/pirez-fork.ts");
+          const lights = [...view.world.lamps.values()].flat(),
+            posts = [...view.world.trunks.values()].flat();
+          const { trunkContact } = await import("/core/contact.ts");
+          for (const [s, k] of [
+            [-13, -1],
+            [9, 1],
+            [18, -1],
+            [0, 0],
+          ]) {
+            const site = k
+              ? forkPoint(s, (k === 1 ? westEdge : eastEdge)(s) + k * 0.66)
+              : spurPoint(forkStop - 0.43, 5.19);
+            const fixture = k ? "lamp" : "stop";
+            const post = posts.find(
+              (p) =>
+                p.fixture === fixture &&
+                Math.hypot(p.x - site.x, p.z - site.z) < 0.001,
+            );
+            if (
+              !post ||
+              !cars.every((_, i) => trunkContact(vehicle(i, site), post))
+            )
+              throw Error("Falta poste con colisión " + JSON.stringify(site));
+            const lamp = at(0, -k * 2.37, site);
+            if (
+              k &&
+              !lights.some(
+                ([x, , z]) => Math.hypot(x - lamp.x, z - lamp.z) < 0.001,
+              )
+            )
+              throw Error("Falta luz en " + JSON.stringify(lamp));
+          }
+          const pts = forkRims[1]
+            .slice(0, -1)
+            .filter((r, i) => !i || r.station < 25.35)
+            .map((r) => at(...r.back, albahaca));
+          barriers = {
+            count: pts.length,
+            hits: pts.filter((p) => view.world.blocked(p, 1.82, 4.35)).length,
+          };
+          for (const p of forkCars)
+            if (
+              view.world.blocked(p, cars[p.index].width, cars[p.index].length)
+            )
+              throw Error("Aparcamiento sobre edificio " + JSON.stringify(p));
+          for (let j = 0; j <= 400; j++)
+            for (const dir of [-1, 1])
+              for (const p of [
+                forkLane(-22 + (j * 56) / 400, dir),
+                spurLane(16 + (j * 22) / 400, dir),
+              ])
+                if (view.world.blocked(p, 2, 5))
+                  throw Error("Carril cortado " + JSON.stringify(p));
+        }
         if (school && name === "zebraPalm") {
           const lights = [...view.world.lamps.values()].flat();
           const posts = [...view.world.trunks.values()].flat();
@@ -898,6 +1008,22 @@ try {
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
         ["zebraUp", 80, 2, [0.24, 0, 6.35], [0, 0.04, 0], 9],
+        ["forkPlan", -7, 2, [-1, 4, 42], [-1, 4.1, 0], 17],
+        ["forkUp", -32, 1, null, null, 17],
+        ["forkDown", 24, 1, null, null, 18],
+        ["forkWest", 7, 1, null, null, 19],
+        ["forkWait", -17, 2, [-22, 6.42, 4.86], [-10, 5.85, 0.94], 17],
+        ["forkStop", 13, 2, [-21, 12.21, 1.78], [-9, 7.89, 0.65], 19],
+        ["forkBar", 13, 2, [-10.12, 8.67, 7], [-10.12, 8.75, 0.1], 19],
+        ["forkGarden", -14, 2, [-10.5, 6, 1.63], [-24, 6.52, 1.23], 17],
+        ["forkEdge", -8, 2, [-16.44, -1.68, 1.7], [5, -1.23, 1.27], 17],
+        ["forkSouth", 13, 2, [17, -2.16, 1.51], [-17, 3.8, 1.24], 18],
+        ["forkRow", 5, 2, [8, 2.67, 1.66], [24, 4.11, 1.38], 17],
+        ["forkView", 20, 2, [26, 11.6, 12], [-14, 3, 0.7], 18],
+        ["forkNorth", -9, 2, [-26, 6.5, 12], [11, 1.5, 1.45], 17],
+        ["forkHatch", -17, 2, [-19, 1.97, 1.42], [-12, 0.28, 0.37], 17],
+        ["forkDrain", 10, 2, [17, -2.88, 1.06], [16, -3.93, 0.02], 18],
+        ["forkParking", -8, 2, [-12.6, 7.11, 1.48], [15.27, 5.91, 1.28], 17],
         ["zebraPalm", -28, 2, [0.24, 0, 9.96], [0, 0.04, 0], 12],
         ["deckDoor", 53, 2, [-72, -8.84, 1.6], [-76, -15, 1.75], 15],
         ["deckGate", 58, 2, [-55, -9.41, 1.65], [-50, -15, 1.74], 15],
@@ -1142,7 +1268,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school57-"
+          ? ".cache/school58-"
           : avenue
             ? ".cache/avenue51-"
             : mall
@@ -1214,15 +1340,19 @@ try {
     assert.equal(
       row.way,
       school
-        ? shot[5] >= 15
-          ? 429074817
-          : shot[5] >= 12
-            ? 158805039
-            : shot[5] >= 4
-              ? 158895468
-              : row.name === "approach"
-                ? 1248256105
-                : 44886592
+        ? shot[5] >= 17
+          ? shot[5] === 19
+            ? 158895468
+            : 158805039
+          : shot[5] >= 15
+            ? 429074817
+            : shot[5] >= 12
+              ? 158805039
+              : shot[5] >= 4
+                ? 158895468
+                : row.name === "approach"
+                  ? 1248256105
+                  : 44886592
         : avenue
           ? shot[5] === 0
             ? 31545156

@@ -305,6 +305,28 @@ export const venues = [
     road: { x: 46084.15, z: 10693.63 },
     reverse: true,
   },
+  {
+    name: "Germán Pirez · STOP en la confluencia",
+    way: 158895468,
+    x: 46048.2,
+    z: 10821.1,
+    road: { x: 46041.45, z: 10788.05 },
+  },
+  {
+    name: "Alférez Provisional · Paso junto a la isleta",
+    way: 158805039,
+    x: 46055.1,
+    z: 10831.6,
+    road: { x: 46063.58, z: 10765.23 },
+  },
+  {
+    name: "Alférez Provisional · Descenso junto al cebreado",
+    way: 158805039,
+    x: 46055.1,
+    z: 10831.6,
+    road: { x: 46051.33, z: 10864.15 },
+    reverse: true,
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

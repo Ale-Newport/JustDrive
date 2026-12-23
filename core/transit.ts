@@ -441,9 +441,16 @@ export class Bus {
       if (along < 0) return;
       // Oncoming traffic in the other lane must not be mistaken for a
       // queue, especially on the tighter arcs at either end of the street.
+      // Project both corners. A car turning across La Feria may have
+      // its centre in the far lane and its tail still in the bus path.
+      const relative = p.yaw - a.yaw;
+      const halfAcross =
+        (size.width * Math.abs(Math.cos(relative)) +
+          size.length * Math.abs(Math.sin(relative))) *
+        0.5;
       if (
-        Math.cos(p.yaw - a.yaw) < -0.55 &&
-        Math.abs(right) > (size.width + busBody.width) / 2 + 0.12
+        Math.cos(relative) < -0.55 &&
+        Math.abs(right) > halfAcross + busBody.width / 2 + 0.12
       )
         return;
       for (let d = 0; d < scan && d < remaining + 2.1; d += 0.7) {

@@ -8,6 +8,7 @@ import {
   verges,
 } from "../../core/aulaga.ts";
 import { courtStreet } from "./pirez-court.ts";
+import { forkRims, forkGrid } from "../../core/pirez-fork.ts";
 import { terraceRims } from "../../core/alferez-terrace.ts";
 import { palmRims, palmRow, palmSlab } from "../../core/palm-crossing.ts";
 import { riseRims, riseRow, riseSlab } from "../../core/pirez-rise.ts";
@@ -130,7 +131,7 @@ export function pirezStreet(
     }
   }
   courtStreet(pavement, inside, road, f);
-  for (const [left, right] of [riseRims, palmRims, terraceRims]) {
+  for (const [left, right] of [riseRims, palmRims, terraceRims, ...forkGrid]) {
     const slice = (j: number, t: number) =>
       lerp(left[j].edge, right[j].edge, t);
     for (let j = 1; j < left.length; j++) {
@@ -152,6 +153,7 @@ export function pirezStreet(
     ...courtRims,
     ...riseRims,
     ...palmRims,
+    ...forkRims,
     terraceRims[0],
   ]) {
     const palm = palmRims.includes(path);
@@ -162,8 +164,19 @@ export function pirezStreet(
         r = path[j],
         mid = lerp(a.edge, r.edge, 0.5);
       if (!owns(mid)) continue;
-      const pt = (s: Rim, d: number, h: number) =>
-        f(...lerp(s.edge, s.back, d / s.depth), h);
+      const pt = (s: Rim, d: number, h: number): V => {
+        const p = f(...lerp(s.edge, s.back, d / s.depth), h);
+        // Keep the walk flat next to the retaining wall. Sampling its
+        // back from the terrain would draw a ramp up the vertical face.
+        if (
+          forkRims.includes(path) ||
+          (palm && s.station > 4 && path === palmRims[0])
+        ) {
+          const weight = palm ? Math.min(1, (s.station - 4) / 6) : 1;
+          p[1] += (f(...s.edge, h)[1] - p[1]) * weight;
+        }
+        return p;
+      };
       const face = (
         d: number,
         e: number,
@@ -217,10 +230,10 @@ export function pirezStreet(
         );
       }
       b.quad(
-        f(...a.back, 0.144),
-        f(...r.back, 0.144),
-        f(...r.back, -0.36),
-        f(...a.back, -0.36),
+        pt(a, a.depth, 0.144),
+        pt(r, r.depth, 0.144),
+        pt(r, r.depth, -0.36),
+        pt(a, a.depth, -0.36),
         0x897d6a,
       );
       if (a.branch && mid[0] < branchAxis) {

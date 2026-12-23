@@ -5,6 +5,13 @@ import {
   terraceWidth,
   terraceAxis,
 } from "../../core/alferez-terrace.ts";
+import {
+  forkPoint,
+  forkSite,
+  forkStart,
+  eastEdge,
+  forkDepth,
+} from "../../core/pirez-fork.ts";
 import { at, frame } from "../../core/light-frame.ts";
 import {
   palmAxis,
@@ -41,10 +48,22 @@ export function terraceStreet(
     const p = terracePoint(u, 2.52);
     const s = frame(p, palmAxis).u;
     const near = s >= palmStart && s <= palmEnd;
-    const foot = near
-      ? palmPoint(s, -palmHalfWidth(s) - palmDepth(s, -1) + 0.027)
-      : at(s, -5.19, palmAxis);
-    const h = net.height(foot.x, foot.z) + 0.139;
+    const t = frame(p, forkSite).u;
+    const foot =
+      t >= forkStart
+        ? forkPoint(t, eastEdge(t) - forkDepth(t) + 0.027)
+        : near
+          ? palmPoint(s, -palmHalfWidth(s) - palmDepth(s, -1) + 0.027)
+          : at(s, -5.19, palmAxis);
+    const rim =
+      t >= forkStart
+        ? forkPoint(t, eastEdge(t))
+        : palmPoint(s, -palmHalfWidth(s));
+    const k = Math.max(0, Math.min(1, (s - 4) / 6));
+    const h =
+      (1 - k) * net.height(foot.x, foot.z) +
+      k * net.height(rim.x, rim.z) +
+      0.139;
     const top = (q: number, v: number): V => {
       const x = terracePoint(u, q);
       return [x.x, cap + v, x.z];

@@ -516,7 +516,7 @@ export function streets(
       kind === "wall" &&
       id === 1298176820 &&
       coords[0] > 460300 &&
-      coords[1] < 108056
+      (coords[1] < 108056 || coords[0] === 460466 || coords[0] === 460443)
     )
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))

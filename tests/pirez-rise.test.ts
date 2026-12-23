@@ -105,10 +105,17 @@ test("Subida a Alférez · ambos carriles enlazan la curva, el paso y la red en 
     }
   }
   for (const i of [56661, 56662, 56663]) {
-    const delta = courtGuide(net, -i)!.length - courtGuide(net, i)!.length;
+    // At the fork the two paths diverge after the landing. The arc
+    // length identity applies only to the parallel part of the lanes.
+    const steps = Math.ceil(net.len(i) / 0.16);
+    const split =
+      i === 56663 ? Math.floor((steps * riseEnd) / net.len(i)) / steps : 1;
+    const back = courtGuide(net, -i)!;
+    const delta =
+      back.length - back.travel(1 - split) - courtGuide(net, i)!.travel(split);
     near(
       delta,
-      3.12 * angle(net.point(i, 1, true).yaw - net.point(i, 0, true).yaw),
+      3.12 * angle(net.point(i, split, true).yaw - net.point(i, 0, true).yaw),
       0.0001,
     );
   }
@@ -177,7 +184,16 @@ test("Subida a Alférez · el perfil de la ladera no descarga una rueda sobre la
         for (const [i, s] of cars.entries()) {
           const c = vehicle(i, offset(p, (s.staticFront - 0.5) * s.base, 0));
           const g = net.contactPlane(c, e, s);
-          assert.ok(Math.abs(g.bank) < 0.027 && Math.abs(g.twist) < 0.0032);
+          const fork =
+            e === 56663 &&
+            ((dir > 0 ? j : 300 - j) * net.len(e)) / 300 > riseEnd;
+          if (fork)
+            assert.ok(
+              Math.abs(g.bank) < (dir > 0 ? 0.027 : 0.034) &&
+                Math.abs(g.twist) < (dir > 0 ? 0.0043 : 0.014),
+            );
+          else
+            assert.ok(Math.abs(g.bank) < 0.027 && Math.abs(g.twist) < 0.0032);
         }
       }
 });

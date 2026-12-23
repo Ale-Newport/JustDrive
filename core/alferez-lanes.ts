@@ -252,8 +252,10 @@ export class FeriaPriority {
     if (to === 0 && walk(0)) return wait();
     for (const bus of buses) {
       const rel = frame(alferez, bus);
-      if (rel.u > -15 && rel.u < 13 + bus.v * 4.8 && Math.abs(rel.q) < 9)
-        return wait();
+      // The left turn from La Feria reaches the north crossing after
+      // about seven seconds. Account for a bus accelerating out of the bay.
+      const reach = arm === 3 && to === 0 ? 15 + bus.v * 6.8 : 13 + bus.v * 4.8;
+      if (rel.u > -15 && rel.u < reach && Math.abs(rel.q) < 9) return wait();
     }
     for (const b of others) {
       if (a === b || distance(b, alferez) > 29) continue;

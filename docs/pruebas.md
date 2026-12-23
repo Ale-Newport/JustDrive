@@ -1,5 +1,89 @@
 # Validación de JustDrive
 
+## Parada y arranque entre Germán Pirez y Alférez
+
+El 23 de diciembre de 2026 se volvió a ejecutar el [análisis de las tres ortofotos](palmas.md#la-confluencia-de-germán-pirez-y-alférez). Las dos extracciones dieron el mismo fichero, con SHA-256 `7451af9bd63410e2c48f5821bcf8732cae5ffaa4d4aebf1c9e9701ec38e3cc89`. Los resultados siguientes corresponden a la simulación.
+
+### Carriles y ruedas
+
+Se comprobaron [diez empalmes y cuatro uniones de acera](../tests/pirez-fork.test.ts), el reconocimiento de la barra y las ocho rejillas, la superficie de la isleta y la continuidad del nombre de la calle al pasar por el nodo. En el primer descenso, ocho carrocerías en mojado cambiaban erróneamente a Germán Pirez al pasar por la tangente común. Se corrigió el seguimiento y se repitió también con la trayectoria desplazada 11 cm a cada lado.
+
+En 36.072 posiciones de los doce coches sobre tres enlaces en dos sentidos, ninguna carrocería tocó el bordillo. El hueco mínimo hasta los dos coches aparcados fue de 97,5 cm. Al ajustar la unión entre rasantes se midió un alabeo máximo del apoyo de 4,18 mm en subida por el ramal y 13,80 mm en sentido inverso. En la prueba de los carriles paralelos de la subida anterior se conserva la comparación de longitudes de arco hasta que los ejes se separan. Los límites de inclinación transversal y alabeo se comprueban por separado en la parte que converge.
+
+En [conducción con el modelo completo](../tools/pirez-court-drive.mjs), la guía aplica volante y pedales a 30 Hz y el coche se integra a 120 Hz. Se combinaron firme seco y 3 mm de agua. En Alférez se recorrieron 66 m en ambos sentidos. Desde Germán Pirez se frenó hasta parar y se mantuvo el freno 1,5 s antes de subir al carril de Alférez.
+
+| Trayecto | Entrada | Completados | Desviación máxima | Carga mínima sobre la estática | Aceleración lateral máxima |
+|---|---:|---:|---:|---:|---:|
+| Alférez | 19,8 km/h | 48/48 | 5,22 cm | 82,96 % | 0,51 m/s² |
+| Alférez | 30 km/h | 48/48 | 5,74 cm | 83,22 % | 1,36 m/s² |
+| Parada y salida | 19,8 km/h | 24/24 | 18,87 cm | 62,80 % | 1,31 m/s² |
+| Parada y salida | 30 km/h | 24/24 | 18,87 cm | 64,26 % | 1,32 m/s² |
+
+El primer regulador pedía demasiado freno al final de la parada y dejó una rueda al 47,8 % de su carga estática. Se adelantó la reducción de velocidad en el ensayo. En los 48 intentos finales la esquina delantera quedó entre 1,16 y 1,39 m antes de la pintura. El retroceso máximo durante la salida fue de 1,31 cm. Se completaron además 96 pasadas por las palmeras y 96 por la lateral.
+
+![El coche que llega por Germán Pirez permanece detenido mientras pasa otro por Alférez](media/confluencia-espera.jpg)
+
+### Frenada sobre el rótulo y la barra
+
+En una [prueba aparte](../tools/pirez-rise-braking.mjs) se aplicó el freno a fondo tres metros antes del centro de la barra, con embrague pisado y sin girar. Se midió hasta la detención, aunque el coche rebasara la línea. La pendiente inicial modelada varió del 11,62 al 11,80 %. Se realizaron 96 frenadas con los doce coches. Las dos últimas columnas comparan cada frenada sobre agua con controles sin pendiente y sin efecto de la pintura, respectivamente.
+
+| Entrada | Seco | Con 3 mm de agua | Reducción por la subida | Aumento por la pintura |
+|---|---:|---:|---:|---:|
+| 25 km/h | 2,51–3,06 m | 3,68–4,02 m | 0,57–0,76 m | 0,19–0,34 m |
+| 30 km/h | 3,56–4,34 m | 5,37–6,03 m | 0,92–0,98 m | 0,28–0,36 m |
+
+Se repitieron 192 frenadas en cada uno de los dos pasos anteriores. Las distancias excluyen el tiempo de reacción. Queda pendiente la validación con instrumentación en vehículos reales.
+
+### Incorporación y encuentro con la guagua
+
+En [512 encuentros dirigidos](../tools/pirez-fork-traffic.mjs), con ocho repartos de vehículos, cuatro condiciones de llegada al ramal, cuatro distancias del coche prioritario, con y sin un segundo coche en cola y en seco y mojado, todos los coches del ramal pararon y salieron. El menor margen a la línea fue de 68,2 cm y la espera máxima de 5,67 s. La menor separación entre vehículos móviles fue de 3,65 m. En tráfico libre se probaron veinte semillas por estado del firme durante 90 s a 30 Hz. Entre las dos series se contabilizaron 101 paradas y 94 incorporaciones completadas antes del corte. Siete seguían pendientes al finalizar su ventana. En 59.179 observaciones de coches dentro del tramo se midió una separación mínima de 1,18 m entre vehículos del tráfico y de 1,01 m hasta los estacionados.
+
+Se completaron los 512 encuentros en cada paso y los 672 ensayos de las bocas de la lateral. Los 42 recorridos a los municipios terminaron sin reinicios.
+
+Al repetir el servicio se encontró una colisión en La Feria en la semilla 5, a los 28,73 s de la observación de la parada 608. La guagua arrancaba mientras un coche detenido en diagonal seguía ocupando parte de su carril. Se extendió la anticipación al girar y se incluyó la proyección de la carrocería oblicua en la detección. Se añadió una [prueba con el coche inmovilizado](../tests/transit.test.ts). Al repetir la serie se observaron 160 visitas de las líneas 35 y 26 por condición, en seco y en lluvia, sin contactos ni paradas omitidas. En cada serie se completaron 718 cruces peatonales en la zona escolar, 160 en cada uno de los dos pasos de Alférez y Germán Pirez. Para la captura del encuentro con la 35 en Albahaca se usaron las semillas 25 y 15 en seco y con lluvia. Se mantuvieron el instante y los márgenes de posición.
+
+![El descenso por Alférez con lluvia y las pistas junto a la isleta](media/confluencia-descenso.jpg)
+
+### Revisión visual y reproducción
+
+Se superaron 459 pruebas de Node, cuatro de Python y la compilación web. Vite avisó del tamaño de tres módulos JavaScript de más de 500 kB. En Chrome se comprobaron 115 vistas en cada configuración de día, con lluvia, de noche y en calidad baja. En cada una de las cuatro series, los 5.823 puntos de prueba de pintura y rejillas coincidieron con el asfalto. De ellos, 801 pertenecen a la confluencia. Se activó la colisión del cerramiento en 113 posiciones, se comprobaron las tres luces, los cuatro postes con los doce coches, las dos plazas ocupadas y el paso de un vehículo de 2 × 5 m en 1.604 posiciones. En Siete Palmas se repitieron bajo lluvia 2.151 apoyos de pintura y rejillas y 540 comprobaciones contra postes en Pintor Felo Monzón.
+
+Edge 159, Firefox 162 y WebKit 27.2 iniciaron los tres puntos de partida con lluvia, cambiaron de cámara, usaron el limpiaparabrisas y generaron el informe. Al acelerar durante 2,1 s se registraron 11 km/h desde Germán Pirez, 19 km/h desde la subida de Alférez y 26 km/h en el descenso. Estas nueve sesiones breves verifican los accesos y los mandos. Los ensayos de trayectoria se hicieron por separado en Node.
+
+En dos arranques locales de Electron en Apple M2 Max, a 1.920 × 1.080 en cabina, con tráfico alto, calidad alta y lluvia, la carga después de elegir la salida duró 9,42 y 3,46 s. Entre iluminación de la calle y vista trasera transcurrieron 6,15 y 1,20 s. En ocho ventanas por arranque, las medias variaron entre 55,40 y 65,81 imágenes por segundo. De los 1.307 intervalos, uno superó los 50 ms y llegó a 50,2 ms. Son dos recorridos breves de unos diez metros, con parte de las muestras en reposo. Queda por aislar la espera en el primer arranque y medir sesiones prolongadas.
+
+Con las tres ortofotos de Saramago en caché, las capas locales preparadas y la web en el puerto 5173, se puede repetir la serie principal con estos comandos.
+
+```sh
+.venv/bin/python geo/pirez_fork.py
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+for route in --fork --merge --palms --terrace
+do
+  node --import tsx tools/pirez-court-drive.mjs "$route"
+  node --import tsx tools/pirez-court-drive.mjs "$route" --thirty
+done
+node --import tsx tools/pirez-rise-braking.mjs --fork
+node --import tsx tools/pirez-fork-traffic.mjs
+node --import tsx tools/pirez-rise-traffic.mjs
+node --import tsx tools/pirez-rise-traffic.mjs --palms
+node --import tsx tools/terrace-traffic.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/municipalities.mjs
+node tools/park-front.mjs --saramago
+node tools/park-front.mjs --saramago --rain
+node tools/park-front.mjs --saramago --night
+node tools/park-front.mjs --saramago --low
+node tools/park-front.mjs --avenue grate zebra2 --rain
+for route in --fork-stop --fork --fork-down
+do
+  PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water "$route"
+done
+node tools/benchmark-desktop.mjs --fork
+```
+
 ## Alférez a dos alturas
 
 El 23 de diciembre de 2026 se ejecutó dos veces la [extracción de Saramago](palmas.md#el-paso-de-las-palmeras-y-la-vía-lateral-de-alférez). Ambas salidas coincidieron byte por byte con [palm-crossing.json](../core/palm-crossing.json). Pasaron 452 pruebas de Node, cuatro de Python y la compilación web. Vite avisó del tamaño de los tres módulos JavaScript, superiores a 500 kB. Los resultados siguientes proceden del simulador.

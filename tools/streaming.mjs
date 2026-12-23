@@ -144,7 +144,8 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const palms = process.argv.includes("--palms");
+  const fork = process.argv.includes("--fork");
+  const palms = fork || process.argv.includes("--palms");
   const rise = palms || process.argv.includes("--rise");
   const bend = rise || process.argv.includes("--court");
   const island = process.argv.includes("--aulaga");
@@ -195,7 +196,9 @@ async function drive(page, url, module) {
               : bend
                 ? rise
                   ? palms
-                    ? "Alférez Provisional · Paso de las palmeras"
+                    ? fork
+                      ? "Alférez Provisional · Paso junto a la isleta"
+                      : "Alférez Provisional · Paso de las palmeras"
                     : "Germán Pirez · Subida a Alférez"
                   : "Germán Pirez · Aparcamiento en batería"
                 : "Albahaca · Hacia Hoya del Enamorado"

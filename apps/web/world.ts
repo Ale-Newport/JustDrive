@@ -113,8 +113,9 @@ import {
 } from "../../core/alferez-terrace.ts";
 import { palmFrontage } from "./alferez-terrace.ts";
 import { stepElevation } from "../../core/palm-steps.ts";
-import { palmWay, palmEnd, palmCars } from "../../core/palm-crossing.ts";
-import { riseLink, riseEnd } from "../../core/pirez-rise.ts";
+import { forkEnd, forkCars } from "../../core/pirez-fork.ts";
+import { palmWay, palmCars } from "../../core/palm-crossing.ts";
+import { riseLink } from "../../core/pirez-rise.ts";
 import { riseGround } from "./pirez-rise.ts";
 import { courtGround, courtResidence } from "./pirez-court.ts";
 import { courtLink, courtCars } from "../../core/pirez-court.ts";
@@ -1091,6 +1092,7 @@ export class World {
       ...schoolParking(net),
       ...courtCars,
       ...palmCars,
+      ...forkCars,
       ...terraceCars,
       ...schoolLot(),
       ...alferezParking(net),
@@ -1845,15 +1847,16 @@ export class World {
       const upperLink = r[0] === 158895468 ? riseLink(a.z) : -1;
       const northPalm = r[0] === palmWay && Math.abs(a.z - 10651.7) < 0.05;
       const southPalm = r[0] === palmWay && Math.abs(a.z - 10797.8) < 0.05;
-      const pirezCut = southPalm
-        ? palmEnd
-        : r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
-          ? 66
-          : upperLink === 3
-            ? riseEnd
+      const pirezCut =
+        r[0] === palmWay && Math.abs(a.z - 10831.6) < 0.05
+          ? forkEnd
+          : r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
+            ? 66
             : 0;
       const schoolSection =
         pirezEntry ||
+        southPalm ||
+        upperLink === 3 ||
         bendLink >= 0 ||
         upperLink === 1 ||
         upperLink === 2 ||

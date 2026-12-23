@@ -1,3 +1,4 @@
+import { forkMarks, forkGrates, nearFork } from "./pirez-fork.ts";
 import { terraceGrates } from "./alferez-terrace.ts";
 import {
   palmMarks,
@@ -114,6 +115,7 @@ schoolMarks.push(
   ...courtMarks,
   ...riseMarks,
   ...palmMarks,
+  ...forkMarks,
 );
 schoolGrates.push(
   ...pirezGrates,
@@ -122,6 +124,7 @@ schoolGrates.push(
   ...riseGrates,
   ...palmGrates,
   ...terraceGrates,
+  ...forkGrates,
 );
 export function schoolLocal(m: Mark): Mark {
   const point = ([u, q]: number[]): [number, number] => {
@@ -166,7 +169,7 @@ export function schoolContact(
     k = q - laneCentre,
     d = Math.abs(k) - curb;
   const heading = yaw - albahaca.yaw;
-  if (nearPalm(p)) {
+  if (nearPalm(p) || nearFork(p)) {
     grateContact(metal, u, q, heading, patch, tread, steer, scale);
     palmRamp(p, yaw, patch, tread, steer, scale);
     return;

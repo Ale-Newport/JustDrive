@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { advance, vehicle, cars, gearRPM } from "../core/vehicle.ts";
 import { palmRow, palmLane, palmWay } from "../core/palm-crossing.ts";
+import { spurLane, forkStop } from "../core/pirez-fork.ts";
+const fork = process.argv.includes("--fork");
 const palms = process.argv.includes("--palms");
 import { riseLane } from "../core/pirez-rise.ts";
 import { angle } from "../core/network.ts";
@@ -12,9 +14,11 @@ import { schoolCurb } from "../core/parking.ts";
 const pedal = { gas: 0, brake: 1, clutch: 1, steer: 0, hand: false };
 function stop(index, speed, dir, film, control) {
   const spec = cars[index];
-  const p = palms
-    ? palmLane(palmRow.u - 5 * dir, dir)
-    : riseLane(97.3 - dir * 6.5, dir);
+  const p = fork
+    ? spurLane(forkStop - 3, 1)
+    : palms
+      ? palmLane(palmRow.u - 5 * dir, dir)
+      : riseLane(97.3 - dir * 6.5, dir);
   const c = vehicle(index, p);
   c.v = speed / 3.6;
   c.gear = spec.ev ? 1 : 2;
@@ -53,7 +57,7 @@ function stop(index, speed, dir, film, control) {
   };
 }
 for (const speed of [25, 30])
-  for (const dir of [1, -1]) {
+  for (const dir of fork ? [1] : [1, -1]) {
     const rows = cars.map((_, i) => {
       const dry = stop(i, speed, dir, 0),
         wet = stop(i, speed, dir, 3);

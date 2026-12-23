@@ -16,7 +16,8 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
-const palms = process.argv.includes("--palms");
+const fork = process.argv.includes("--fork");
+const palms = fork || process.argv.includes("--palms");
 const rise = palms || process.argv.includes("--rise");
 const bend = rise || process.argv.includes("--court");
 const island = process.argv.includes("--aulaga");
@@ -73,7 +74,9 @@ for (const launch of ["new", "reuse"]) {
                 : bend
                   ? rise
                     ? palms
-                      ? "Alférez Provisional · Paso de las palmeras"
+                      ? fork
+                        ? "Alférez Provisional · Paso junto a la isleta"
+                        : "Alférez Provisional · Paso de las palmeras"
                       : "Germán Pirez · Subida a Alférez"
                     : "Germán Pirez · Aparcamiento en batería"
                   : "Albahaca · Hacia Hoya del Enamorado"
@@ -314,7 +317,9 @@ for (const launch of ["new", "reuse"]) {
                 : bend
                   ? rise
                     ? palms
-                      ? ".cache/benchmark-palms-"
+                      ? fork
+                        ? ".cache/benchmark-fork-"
+                        : ".cache/benchmark-palms-"
                       : ".cache/benchmark-rise-"
                     : ".cache/benchmark-court-"
                   : ".cache/benchmark-pirez-"

@@ -23,8 +23,20 @@ import {
   terraceWay,
   terraceCars,
 } from "../core/alferez-terrace.ts";
+import {
+  forkArm,
+  forkCars,
+  forkLane,
+  forkStop,
+  stopWidth,
+  spurLane,
+  spurLength,
+  forkPavement,
+} from "../core/pirez-fork.ts";
+const merge = process.argv.includes("--merge");
+const fork = merge || process.argv.includes("--fork");
 const terrace = process.argv.includes("--terrace");
-const palms = terrace || process.argv.includes("--palms");
+const palms = fork || terrace || process.argv.includes("--palms");
 const uphill = palms || process.argv.includes("--rise");
 import { path } from "../core/ring-lanes.ts";
 import { clamp, distance } from "../core/network.ts";
@@ -36,6 +48,10 @@ import { frame } from "../core/light-frame.ts";
 // The guides only command the pedals and steering. The chassis advances
 // at 120 Hz on the loaded terrain, without snapping it to the guide.
 function route(dir, enter) {
+  if (merge)
+    return { length: spurLength + 22 - 3, at: (d) => spurLane(d + 3, 1) };
+  if (fork)
+    return { length: 66, at: (d) => forkLane(dir > 0 ? -34 + d : 32 - d, dir) };
   if (terrace) {
     const from = terraceMin + 3.9,
       to = terraceMax - 3.9;
@@ -104,6 +120,10 @@ const run = (index, dir, film, enter) => {
   c.gear = brisk && !spec.ev ? 2 : 1;
   for (const w of c.tyres) w.omega = speed / spec.wheel;
   c.rpm = gearRPM(c, c.gear);
+  let margin = Infinity,
+    hold = 0,
+    rollback = 0,
+    rest;
   let s = 0,
     edge = net.nearest(c, 8).edge,
     err = 0,
@@ -118,7 +138,10 @@ const run = (index, dir, film, enter) => {
     enter,
     reason,
     s,
-    pos: frame(c, court),
+    pos: frame(c, merge ? forkArm : court),
+    margin,
+    hold,
+    rollback,
     v: c.v,
     err,
     lateral,
@@ -132,8 +155,17 @@ const run = (index, dir, film, enter) => {
     const near = r.at(s);
     const shift = frame(b, near).q;
     err = Math.max(err, Math.abs(shift));
+    if (
+      s >= r.length - 0.08 &&
+      merge &&
+      (hold < 45 || margin <= 0 || rollback > 0.22)
+    )
+      return fail("stop");
     if (s >= r.length - 0.08)
       return {
+        margin,
+        hold,
+        rollback,
         index,
         dir,
         film,
@@ -147,7 +179,9 @@ const run = (index, dir, film, enter) => {
         dist: c.dist,
       };
     const rear = offset(c, -spec.staticFront * spec.base, 0);
-    const ahead = Math.min(3.2, (enter ? 1.95 : 2.55) + 0.35 * c.v);
+    const ahead = merge
+      ? Math.min(3.1, 2.1 + 0.2 * c.v)
+      : Math.min(3.2, (enter ? 1.95 : 2.55) + 0.35 * c.v);
     const target = r.at(s + ahead);
     const { u, q } = frame(target, rear);
     const rack = Math.atan((2 * spec.base * q) / (u * u + q * q));
@@ -156,13 +190,57 @@ const run = (index, dir, film, enter) => {
     edge = n.edge;
     if (
       !edge ||
-      net.way(edge)[0] !==
-        (terrace ? terraceWay : palms ? 158805039 : 158895468)
+      (merge
+        ? ![56663, 56418].includes(edge)
+        : net.way(edge)[0] !==
+          (terrace ? terraceWay : palms ? 158805039 : 158895468))
     )
       return fail("way");
-    if (n.d > 3.92 && !courtPavement(net.way(edge)[0], c)) return fail("off");
+    if (
+      n.d > 3.92 &&
+      !courtPavement(net.way(edge)[0], c) &&
+      !forkPavement(net.way(edge)[0], c)
+    )
+      return fail("off");
     const grade = net.contactPlane(c, edge, spec).grade;
-    const command = (speed - c.v) * 1.6 + grade * 9.81;
+    let desired = speed;
+    let braking = false;
+    if (merge) {
+      const angle = b.yaw - forkArm.yaw;
+      const front =
+        frame(b, forkArm).u +
+        (spec.length * Math.abs(Math.cos(angle)) +
+          spec.width * Math.abs(Math.sin(angle))) *
+          0.5;
+      const clearance = forkStop - stopWidth * 0.5 - front;
+      if (hold < 45) {
+        margin = Math.min(margin, clearance);
+        desired = Math.min(
+          speed,
+          Math.sqrt(Math.max(0, 3.85 * (clearance - 1.21))),
+        );
+        braking = clearance < 1.45;
+        if (braking && Math.abs(c.v) < 0.02) {
+          hold++;
+          rest ??= front;
+        }
+      } else
+        desired = Math.min(
+          speed,
+          3.15 + Math.max(0, s - spurLength - 1) * 0.92,
+        );
+      if (rest !== undefined) rollback = Math.max(rollback, rest - front);
+    }
+    // Start braking before the ramp tapers. Add feed-forward to the
+    // speed control so brake pressure does not spike at the last metre.
+    const servo = (desired - c.v) * 1.6 + grade * 9.81;
+    const command = braking
+      ? hold
+        ? -2.45
+        : -1.02
+      : merge && hold < 45
+        ? Math.max(-1.16, servo - (desired < speed ? 1.63 : 0))
+        : servo;
     const controls = {
       gas: clamp(0.05 + command / 3.5, 0, 1),
       brake: clamp(-command / 6, 0, 1),
@@ -183,9 +261,14 @@ const run = (index, dir, film, enter) => {
       );
       if (schoolCurb(c)) return fail("curb");
       if (
-        (terrace ? terraceCars : palms ? palmCars : courtCars).some((p) =>
-          vehicleContact(c, p, cars[p.index]),
-        )
+        (fork
+          ? forkCars
+          : terrace
+            ? terraceCars
+            : palms
+              ? palmCars
+              : courtCars
+        ).some((p) => vehicleContact(c, p, cars[p.index]))
       )
         return fail("car");
       maxSpeed = Math.max(maxSpeed, c.v * 3.6);
@@ -210,11 +293,12 @@ let failures = 0;
 for (const enter of brisk || uphill ? [false] : [false, true])
   for (const film of [0, 3]) {
     const rows = cars.flatMap((_, i) =>
-      [-1, 1].map((d) => run(i, d, film, enter)),
+      (merge ? [1] : [-1, 1]).map((d) => run(i, d, film, enter)),
     );
     const passed = rows.filter((r) => !r.reason);
     const spans = {};
     for (const k of [
+      ...(merge ? ["margin", "rollback", "hold"] : []),
       "time",
       "maxSpeed",
       "err",
@@ -234,6 +318,8 @@ for (const enter of brisk || uphill ? [false] : [false, true])
       );
     console.log(
       JSON.stringify({
+        merge,
+        fork,
         terrace,
         palms,
         uphill,

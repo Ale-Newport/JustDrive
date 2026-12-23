@@ -65,6 +65,22 @@ for (const [app, type, opts] of [
         await page.locator("#street").innerText(),
         /Alférez Provisional/,
       );
+    } else if (
+      ["--fork", "--fork-stop", "--fork-down"].some((s) =>
+        process.argv.includes(s),
+      )
+    ) {
+      const entry = process.argv.includes("--fork-stop")
+        ? 41
+        : process.argv.includes("--fork-down")
+          ? 43
+          : 42;
+      await page.click("#place");
+      await page.locator('[data-go="venue:' + entry + '"]').click();
+      assert.match(
+        await page.locator("#street").innerText(),
+        entry === 41 ? /Germán Pirez/ : /Alférez Provisional/,
+      );
     } else if (process.argv.includes("--palms")) {
       await page.click("#place");
       await page.locator('[data-go="venue:37"]').click();

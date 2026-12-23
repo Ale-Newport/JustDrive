@@ -142,6 +142,31 @@ test("La guagua guarda distancia y espera si alguien está pasando junto a las p
     assert.ok(wait.actor.travel > stop + 24);
   }
 });
+test("La 35 espera hasta que la esquina trasera de un coche oblicuo deja libre su carril en La Feria", () => {
+  // The tail of this west-to-north turn still overlaps the swept area
+  // even when the centre is over 2.9 m from the bus lane.
+  const car = {
+    x: 46048.84,
+    z: 10900.23,
+    yaw: -1.21,
+    slot: 10,
+    edge: -56420,
+    v: 0,
+  };
+  const run = new Bus(paths[0], 103.9, 0);
+  for (let n = 0; n < 240; n++) {
+    run.tick(dt, net, remote, 0, [car], [], () => false);
+    assert.equal(
+      hullContact(run.actor, busBody, car, cars[trafficModel(car.slot)]),
+      undefined,
+    );
+  }
+  assert.equal(run.actor.v, 0);
+  assert.ok(run.actor.travel < 105);
+  for (let n = 0; n < 240; n++)
+    run.tick(dt, net, remote, 0, [], [], () => false);
+  assert.ok(run.actor.travel > 120);
+});
 test("El agente deja el paso ocupado libre y arranca cuando termina el cruce", () => {
   for (const path of paths) {
     const zebra = path.crossings.find(

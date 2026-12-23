@@ -35,6 +35,7 @@ import {
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
 import { terraceWay, terracePavement } from "../../core/alferez-terrace.ts";
+import { forkPavement, nearFork } from "../../core/pirez-fork.ts";
 import { palmWay, palmPavement, nearPalm } from "../../core/palm-crossing.ts";
 import { schoolWay } from "../../core/saramago.ts";
 import { fixtures, nearPad, padPavement, slot } from "../../core/forecourt.ts";
@@ -1252,6 +1253,7 @@ export async function drive(
     const flare =
       terracePavement(r[0], c) ||
       palmPavement(r[0], c) ||
+      forkPavement(r[0], c) ||
       courtPavement(r[0], c) ||
       haraldPavement(c) ||
       (net.diaz.size > 0 && diazPavement(r[0], c)) ||
@@ -1626,7 +1628,7 @@ export async function drive(
           ? fondosCurb(c, net.twoLaneCourse)
           : way === terraceWay ||
               schoolWay(way) ||
-              (way === palmWay && nearPalm(c))
+              (way === palmWay && (nearPalm(c) || nearFork(c)))
             ? schoolCurb(c)
             : way === arenaWay
               ? arenaCurb(c)
