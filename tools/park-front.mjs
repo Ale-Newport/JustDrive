@@ -222,22 +222,25 @@ try {
                       : null;
         const diego = school && name.startsWith("diego");
         const doble = diego && name.startsWith("diegoDoble");
+        const { valeriano } = await import("/core/valeriano.ts");
         const pointAt = (u, q) =>
-          doble
-            ? doblePoint(u, q)
-            : diego
-              ? diegoPoint(u, q)
-              : school && name.startsWith("sack")
-                ? sackPoint(u, q)
-                : school && name.startsWith("hill")
-                  ? hillPoint(u, q)
-                  : school && name.startsWith("pitch")
-                    ? courtPoint(u, q)
-                    : local
-                      ? at(u, q, local)
-                      : a
-                        ? radial(a, u, q)
-                        : at(u, q, central || feria ? signal : homeSite);
+          name.startsWith("paseoFront")
+            ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+            : doble
+              ? doblePoint(u, q)
+              : diego
+                ? diegoPoint(u, q)
+                : school && name.startsWith("sack")
+                  ? sackPoint(u, q)
+                  : school && name.startsWith("hill")
+                    ? hillPoint(u, q)
+                    : school && name.startsWith("pitch")
+                      ? courtPoint(u, q)
+                      : local
+                        ? at(u, q, local)
+                        : a
+                          ? radial(a, u, q)
+                          : at(u, q, central || feria ? signal : homeSite);
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : doble
@@ -848,7 +851,6 @@ try {
         }
         if (paseo) {
           const { Traffic } = await import("/core/traffic.ts");
-          const { valeriano } = await import("/core/valeriano.ts");
           const traffic = new Traffic(net, 3, orbit ? 17 : 7, rain),
             watch = orbit
               ? { x: valeriano.x, z: valeriano.z, yaw: 0 }
@@ -921,6 +923,10 @@ try {
             await import("/tools/check-orbit.mjs");
           service.turn = checkLamps(view, actors, name, rain);
           if (name === "paseoOrbit") coverage = checkOrbit(view.world, net);
+        }
+        if (name === "paseoFrontSky") {
+          const { checkRoofs } = await import("/tools/check-orbit.mjs");
+          coverage = checkRoofs(view.world, net, low);
         }
         if (name === "diegoDoblePlan") {
           const { checkDoble } = await import("/tools/check-doble.mjs");
@@ -2057,6 +2063,13 @@ try {
           ["paseoArmDrive0", 66, 2, [53, -8, 1.56], [28, -7, 1], 8],
           ["paseoArmDrive1", 66, 2, [53, -12.1, 1.63], [33, -15.3, 1.26], 8],
           ["paseoArmDrive2", 66, 2, [55, -8, 1.56], [29, -8, 1.04], 8],
+          ["paseoFrontWest", 160, 2, [-25, 3, 7], [-52, 11, 8], 8],
+          ["paseoFrontNorth", 160, 2, [-16, -19, 8], [-34, -53, 8], 8],
+          ["paseoFrontEast", 160, 2, [22, 3, 6], [51, -11, 7], 8],
+          ["paseoFrontSouth", 160, 2, [9, 20, 7], [20, 49, 10], 8],
+          ["paseoFrontSky", 160, 2, [0, 0, 124], [0, -0.01, 0], 8],
+          ["paseoFrontDrive", 160, 2, [19, 18, 1.58], [41, -10, 2.4], 8],
+          ["paseoFrontCourt", 160, 2, [26, 28, 34], [-28, -35, 7], 8],
           ["paseoOrbit", 160, 2, [228, -42, 14], [217, -24, 0], 8],
           [
             "paseoOrbitDriver",

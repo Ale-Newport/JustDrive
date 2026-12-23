@@ -301,6 +301,12 @@ En la web elige **Conducción libre → Punto de partida**. Las tres salidas nue
 | Lomo San Lázaro · Entrada este a Valeriano García Vilela | La subida entre las dos filas de vehículos y la visibilidad del paso desde el asiento del conductor. |
 | Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela | La llegada desde el norte junto al paseo y la salida hacia la calle lateral. |
 
+Para reconocer la plaza, sal por la entrada este y mira al fondo, al otro lado de la isleta. A la derecha de la salida oeste verás la fachada curva de seis plantas. A las **22:38** destacan los huecos iluminados y las persianas de las galerías. Puedes [comparar los cuatro frentes desde arriba](palmas.md#edificios-y-patios-de-valeriano-garcía-vilela).
+
+En una vuelta con tráfico, observa los coches que esperan en cada entrada. Ahora tienen en cuenta la posición del jugador entre los dos carriles, incluso si el mapa sitúa el coche momentáneamente en el acceso. La reacción del tráfico es una estimación del simulador.
+
+![La fachada noroeste de noche con lluvia en el simulador](media/vilela-noche.jpg)
+
 Con **Tráfico estimado → Alto** puedes encontrarte un coche que busca el carril interior tras entrar. Sigue su intermitente izquierdo y después el derecho. Si el exterior sigue ocupado, el coche apaga el intermitente, pasa de largo y busca otro hueco en la vuelta siguiente. La maniobra depende del destino y de los demás vehículos.
 
 ![Un turismo blanco señaliza hacia el interior mientras otro espera a la derecha](media/valeriano-cambio.jpg)

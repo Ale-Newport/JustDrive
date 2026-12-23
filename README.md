@@ -154,11 +154,13 @@ En Hoya del Enamorado, busca **Doble paso** en **Punto de partida** y activa el 
 
 ![La guagua 24 espera junto al paso de Diego Betancor Suárez en JustDrive](docs/media/diego-doble-guagua.jpg)
 
-En la web puedes llegar a Valeriano García Vilela desde [las cuatro entradas](docs/uso.md#las-cuatro-entradas-a-valeriano-garcía-vilela). Elige **Punto de partida → Lomo San Lázaro · Entrada este a Valeriano García Vilela** y activa el tráfico. Entre las dos filas de coches verás el paso de peatones y, a la izquierda, el refugio para cruzar en dos tiempos. Puedes comparar [la glorieta de día](docs/media/valeriano-anillo.jpg) con la vista desde el coche cuando llueve.
+En la web puedes llegar a Valeriano García Vilela desde [las cuatro entradas](docs/uso.md#las-cuatro-entradas-a-valeriano-garcía-vilela). Elige **Punto de partida → Lomo San Lázaro · Entrada este a Valeriano García Vilela** y activa el tráfico. Entre las dos filas de coches verás el paso de peatones y, a la izquierda, el refugio para cruzar en dos tiempos. Al otro lado del anillo se ve el ala curva de seis plantas. Puedes comparar [las fachadas de día](docs/media/vilela-fachadas.jpg) con [la vista nocturna](docs/media/vilela-noche.jpg) y consultar [cómo se reconstruyeron los patios](docs/palmas.md#edificios-y-patios-de-valeriano-garcía-vilela).
 
 Con tráfico alto, observa cómo los turismos se colocan para salir. En [siete de los dieciséis recorridos](docs/ingenieria.md#cambios-de-carril-y-vuelta-adicional) pueden usar el carril interior. Si no consiguen volver al exterior a tiempo, dan otra vuelta. Los [siete tramos de pintura del margen y las copas del arbolado](docs/palmas.md#márgenes-y-copas-en-valeriano-garcía-vilela) se ajustaron con tres ortofotos.
 
-![Un coche cruza la divisoria de Valeriano con el intermitente izquierdo encendido en JustDrive](docs/media/valeriano-cambio.jpg)
+En [las pruebas de incorporación](docs/pruebas.md#incorporaciones-y-fachadas-de-valeriano) los coches que se acercan a la plaza calculan el espacio disponible mientras cambias de carril. El cálculo tiene en cuenta la velocidad, el radio del giro y la lluvia.
+
+![Un coche cruza la divisoria de Valeriano en JustDrive mientras otro se aproxima por la derecha](docs/media/vilela-cesion.jpg)
 
 ![Entrada desde Lomo San Lázaro con un peatón en el paso de cebra. Captura de JustDrive](docs/media/valeriano-cabina.jpg)
 

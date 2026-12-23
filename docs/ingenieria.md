@@ -119,6 +119,18 @@ El [perfil de la glorieta](../core/valeriano.ts) toma 96 cotas del terreno vial 
 
 Los [ocho enlaces del tráfico](../core/valeriano-lanes.ts) usan curvas cúbicas tangentes a los carriles de acceso y al exterior de la glorieta. El avance se calcula por distancia recorrida. Para elegir la velocidad se estima la curvatura en 48 intervalos. El [cálculo de prioridad](../core/circle-gap.ts), compartido con la glorieta del Doctor Manuel Paradas Fariñós, mide la separación sobre el arco y reserva espacio antes de que el coche entre en el carril exterior. En los accesos cortos a Valeriano, el conductor consulta esa reserva desde el tramo anterior.
 
+### Encuentro del jugador con una incorporación
+
+En [Valeriano](../core/valeriano-lanes.ts), una entrada muy corta deja poco margen de frenada. Al cambiar de carril, el segmento que el mapa asigna al conductor puede alternar entre el acceso y el anillo. La cesión al jugador ahora usa directamente la posición sobre el anillo entre 20,4 m y el borde exterior. La comprobación de nivel sigue activa. La cola consulta la misma reserva desde la arista anterior.
+
+Se expresa la distancia angular y la velocidad del conductor sobre el radio de 27,429 m. Se toma como horizonte la longitud del tramo común dividida por la velocidad de referencia del ramal, más 2,25 s en seco o 2,70 s en mojado. La reserva suma la longitud común, 8 m y el avance estimado en ese tiempo, con un mínimo de 21 m. La reserva termina cuando el jugador rebasa la unión en 8 m. Un turismo que ya ha rebasado la espera en más de 1,7 m continúa con el seguimiento del vehículo precedente.
+
+Para los coches que ya circulan se proyectan sobre el radio las velocidades longitudinal y transversal reales del jugador. Si el desplazamiento radial sostenido durante 1,65 s reduce la separación entre carriles a 3,15 m o menos, el [planificador](../core/valeriano-orbit.ts) considera al jugador al buscar hueco y al seguir al coche que le precede. Así distingue un giro hacia el otro carril de una corrección compensada por deriva lateral. Todos estos umbrales son hipótesis de conducción simulada.
+
+### Medianeras en la curva de la plaza
+
+El [levantamiento de los bloques](palmas.md#edificios-y-patios-de-valeriano-garcía-vilela) divide 843 lados en 1.485 tramos. En cada tramo se proyectan cinco puntos a 32 cm hacia el exterior. Se toma la segunda mayor altura vecina en plantas para descartar un contacto aislado. Las aperturas empiezan por encima de esa cota. Se conservan las fachadas específicas de Pintor Felo Monzón y Fondos del Segura en sus alineaciones. El detalle alto incorpora antepechos, vuelos, cristales con profundidad aparente y remates en las azoteas. El bajo conserva la silueta, las divisiones de planta, las ventanas y los patios.
+
 ### Cambios de carril y vuelta adicional
 
 El [planificador de Valeriano](../core/valeriano-orbit.ts) recorre las veinte aristas del anillo desde la entrada y ordena las cuatro salidas del grafo. Cada coche sortea su destino una sola vez. Los pesos del 27, 40, 24 y 9 % son hipótesis de simulación. Se mantienen por fuera los recorridos cortos. Para la tercera y la cuarta salida se admite usar el interior si hay al menos 97 m de arco disponible. Siete de los dieciséis movimientos cumplen ese criterio.

@@ -1,5 +1,51 @@
 # Validación de JustDrive
 
+## Incorporaciones y fachadas de Valeriano
+
+El 23 de diciembre de 2026 se reprodujo una incorporación prematura en la arista 26540. Con el jugador pasando al interior a 18 km/h de consigna, el coche de la entrada avanzaba más allá de la espera mientras el jugador seguía a unos 22 m de la unión. En el caso más ajustado, con 1 mm de agua seleccionado, quedaron 2,4 cm entre carrocerías. Se cambió [el cálculo de la espera](ingenieria.md#encuentro-del-jugador-con-una-incorporación) y se repitió la prueba.
+
+### Cruce de la divisoria
+
+El [ensayo](../tools/valeriano-merge.mjs) aplica volante y pedales a 30 Hz con cuatro pasos de física de 120 Hz por orden. Para cada firme hay 192 trayectorias del jugador, con las doce carrocerías, cuatro entradas, los dos sentidos del cambio y consignas de 18 y 26 km/h. El cambio hacia el exterior comienza 39 m antes de la unión y el paso al interior comienza 18 m antes. El conductor sigue una referencia sobre el anillo y no reacciona al otro coche. Se repite cada trayectoria haciendo llegar al otro vehículo cuando faltan 14, 22, 30, 36 o 39 m de arco exterior. La separación se mide entre rectángulos orientados cada 1/30 s.
+
+| Agua seleccionada | Incorporaciones completadas | Bajaron de 0,1 m/s antes de entrar | Separación mínima | Error radial máximo del jugador |
+|---|---:|---:|---:|---:|
+| 0 mm | 960 de 960 | 868 | 1,554 m | 0,289 m |
+| 1 mm | 960 de 960 | 848 | 1,545 m | 0,298 m |
+| 3 mm | 960 de 960 | 848 | 1,545 m | 0,299 m |
+
+En los 2.880 encuentros el otro vehículo se incorporó después de pasar el jugador. Los resultados incluyen instantes de llegada nuevos respecto al ensayo inicial, que usaba cuatro distancias y dos firmes. La columna de agua indica el ajuste del jugador. La película local depende de la rasante y del material. Los vehículos ambientales usan la variante seca o mojada del controlador. La [regresión de colas](../tools/valeriano-queues.mjs) mantuvo las 2.048 salidas por firme y los márgenes de la [prueba anterior](#tráfico-y-retorno-al-exterior). Quedan por contrastar las reacciones con tráfico real.
+
+### Geometría y rendimiento
+
+Las [pruebas de los edificios](../tests/vilela.test.ts) exigen una sola instancia de cada parte, el número de plantas del registro, la superficie de los siete patios y la ausencia de huecos de ventana en medianeras completamente tapadas. Se corrigieron dos defectos durante la inspección. La fachada curva se quedaba sin ventanas al tratar cada segmento corto como un frente. Además, la ruta de dibujo de los patios de Fondos del Segura omitía los nuevos remates.
+
+En Chrome se generaron 19 vistas por configuración, en seco de día, con lluvia de día y de noche y en calidad baja de noche. Se comprobaron 16.945 puntos del anillo y 90 de las cubiertas por configuración. El [sondeo de la malla](../tools/check-orbit.mjs) comprobó los 45 remates y un punto contiguo en cada azotea. En calidad baja comprobó la cubierta en ambas posiciones. No se detectaron huecos. En las ocho vistas de Hoya del Enamorado se repitió el sondeo de 19.799 puntos del paso doble y 9.990 de la miniglorieta, de noche y con lluvia. Los 96 recorridos por Diego Betancor Suárez y 48 por el aparcamiento conservaron como mínimo 1,946 y 0,757 m de distancia a los coches aparcados.
+
+![Los dos carriles de la glorieta y la esquina noroeste en el simulador](media/vilela-fachadas.jpg)
+
+Desde la entrada sur de Valeriano se completaron arranque, conducción y generación de informe con 1,9 mm de agua a las 22:38 en Edge, Firefox y WebKit. Pasaron 576 pruebas de Node, cuatro de Python, la compilación, Ruff, Prettier y la reproducción del registro geográfico. Vite avisó del tamaño de los módulos.
+
+En Electron sobre Apple M2 Max, a 1.920 × 1.080 y con lluvia nocturna, la escena de la entrada este tardó 12,91 s desde la selección con un perfil nuevo y 3,49 s al repetir. El intervalo más largo entre fotogramas de las 1.195 muestras fue de 33,1 ms. Son dos ensayos breves de una sola máquina. El intervalo entre llamadas de dibujo incluye la planificación del navegador y no mide directamente el tiempo de GPU.
+
+### Repetición de los encuentros
+
+Para la medición se necesitan los archivos de [Catastro](../geo/palmas.json) y del [PNOA](../geo/north.json) en `.cache`. El generador comprueba las sumas de los originales. Las pruebas gráficas usan el servidor de desarrollo local en el puerto 5173. La de Electron requiere una compilación previa.
+
+```sh
+.venv/bin/python geo/vilela.py --check
+node --import tsx --test tests/vilela.test.ts tests/valeriano-orbit.test.ts
+node --import tsx tools/valeriano-merge.mjs
+node --import tsx tools/valeriano-queues.mjs
+node --import tsx tools/valeriano-queues.mjs --rain
+node --import tsx tools/diego-drive.mjs --doble
+node --import tsx tools/diego-drive.mjs --aisle
+node tools/park-front.mjs --avenue --night --rain paseoFrontNorth paseoFrontEast paseoFrontDrive paseoFrontWest paseoFrontSouth paseoFrontCourt paseoOrbitDriver paseoOrbit paseoFrontSky paseoOrbitWait paseoOrbitBack paseoRing paseoArm0 paseoArm1 paseoArm2 paseoSouth paseoGiveWay paseoBus paseoFoot
+node tools/park-front.mjs --saramago --night --rain diegoDoblePlan diegoDobleBus diegoDobleAisle diegoDobleNose diegoDobleNorth diegoDobleWait diegoMiniWait diegoMiniPlan
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --valeriano-south
+node tools/benchmark-desktop.mjs --valeriano-east --night
+```
+
 ## Paso doble de Diego Betancor Suárez
 
 En [Hoya del Enamorado](uso.md#doble-paso-en-diego-betancor-suárez) se comprobaron las dos calzadas por separado y la transición a pie entre ellas. El criterio geométrico se aplica al modelo. El [contraste cartográfico](palmas.md#dos-pasos-al-norte-de-sargento-provisional) sigue pendiente de comprobación en la calle.

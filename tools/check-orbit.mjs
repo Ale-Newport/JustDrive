@@ -4,6 +4,37 @@ import { meshProbe } from "./check-hill.mjs";
 import { outerWalks } from "../core/avenue.ts";
 import { valeriano, ringPoint, marginArcs } from "../core/valeriano.ts";
 
+import { vilelaPart } from "../apps/web/vilela.ts";
+export function checkRoofs(world, net, low) {
+  const { x, z } = valeriano;
+  const { check, samples, gaps, errors } = meshProbe(
+    world,
+    x - 135,
+    x + 135,
+    z - 135,
+    z + 135,
+  );
+  for (const rows of Object.values(net.palmas.city.additions))
+    for (const raw of rows) {
+      const part = vilelaPart(raw);
+      if (!part?.spots.length) continue;
+      let top = -Infinity;
+      for (let j = 1; j < raw.length; j += 2)
+        top = Math.max(
+          top,
+          net.height(raw[j] / 10, raw[j + 1] / 10) + raw[0] / 10,
+        );
+      for (const [u, v] of part.spots) {
+        const p = { x: x + u, z: z + v };
+        check(p, top + (low ? 0 : 1.2375), low ? "azoteas" : "remates");
+        check({ ...p, x: p.x + 0.83 }, top, "cubiertas");
+      }
+    }
+  if (gaps.length || samples.cubiertas !== 45)
+    throw Error(JSON.stringify({ gaps: gaps.slice(0, 3), samples }));
+  return { samples, gaps, errors };
+}
+
 export function checkOrbit(world, net) {
   const x = Math.floor(valeriano.x),
     z = Math.floor(valeriano.z);

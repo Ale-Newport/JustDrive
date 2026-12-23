@@ -96,6 +96,7 @@ import {
   radialCars,
   shoppingParking,
 } from "../../core/parking.ts";
+import { vilelaRender, vilelaPart, vilelaRoof, vilelaFront } from "./vilela.ts";
 import { seguraRoof, smallPart } from "./segura.ts";
 import { fondosStreet, fondosFacade } from "./fondos.ts";
 import { section as fondosSection } from "../../core/fondos.ts";
@@ -844,13 +845,15 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       0xd5c4aa,
     ],
     wall = niches ? 0xb9aa95 : hoya ? 0xe7cfac : walls[seed % walls.length];
-  const small = smallPart(raw);
+  const small = smallPart(raw),
+    vilela = vilelaPart(raw);
   const exterior = T.ShapeUtils.isClockWise(corners) ? -1 : 1;
   if (hoya) roofDetails(b, raw, top + upperStep, near);
   else if (!seguraRoof(b, raw, corners, ground, top, near)) {
     const roof = corners.map((p) => [p.x, top, p.y] as V);
     const triangles = T.ShapeUtils.triangulateShape(corners.slice(), []);
-    if (!diegoRoof(b, raw, triangles, top, near))
+    if (vilela) vilelaRoof(b, vilela, roof, triangles, top, near);
+    else if (!diegoRoof(b, raw, triangles, top, near))
       for (const [a, d, c] of triangles)
         b.tri(roof[a], roof[d], roof[c], 0xcebead);
   }
@@ -876,7 +879,14 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       o: number,
       c: number,
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
-    panel(0, w, ground, top, 0, small ? 0xd8cbb8 : wall);
+    panel(
+      0,
+      w,
+      ground,
+      top,
+      0,
+      small ? 0xd8cbb8 : vilela ? vilelaRender[vilela.zone] : wall,
+    );
     if (small) continue;
     if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
@@ -884,6 +894,10 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
     if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
     if (fondosFacade(b, a, d, w, top, ground, f, near, net)) continue;
+    if (vilela) {
+      vilelaFront(b, vilela, j, w, top, ground, f, near);
+      continue;
+    }
     if (niches) {
       panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
       panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);

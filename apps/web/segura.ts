@@ -2,6 +2,7 @@ import * as T from "three";
 import data from "../../core/segura.json";
 import type { Batch, V } from "./world.ts";
 import { member } from "./matias.ts";
+import { vilelaPart, vilelaRoof } from "./vilela.ts";
 
 // These cadastral parts are one storey below a light well, or have too
 // little frontage for the repeated full-size balconies in the city renderer.
@@ -27,8 +28,12 @@ export function smallPart(row: number[]) {
 }
 
 export function wells(row: number[]) {
-  if (row[1] !== data.high[1] || !same(row, data.high)) return [];
-  return data.wells.map((coords) => {
+  const cuts =
+    row[1] === data.high[1] && same(row, data.high)
+      ? data.wells
+      : vilelaPart(row)?.wells;
+  if (!cuts?.length) return [];
+  return cuts.map((coords) => {
     const ring: T.Vector2[] = [];
     for (let i = 0; i < coords.length; i += 2)
       ring.push(new T.Vector2(coords[i] / 10, coords[i + 1] / 10));
@@ -50,7 +55,9 @@ export function seguraRoof(
   if (!holes.length) return false;
   const faces = T.ShapeUtils.triangulateShape(outer.slice(), holes);
   const pts = outer.concat(...holes).map(({ x, y }) => [x, top, y] as V);
-  for (const [a, d, c] of faces) b.tri(pts[a], pts[d], pts[c], 0xcbb5a1);
+  const part = vilelaPart(row);
+  if (part) vilelaRoof(b, part, pts, faces, top, near);
+  else for (const [a, d, c] of faces) b.tri(pts[a], pts[d], pts[c], 0xcbb5a1);
   for (const ring of holes) {
     const sign = T.ShapeUtils.isClockWise(ring) ? -1 : 1;
     for (const [i, a] of ring.entries()) {

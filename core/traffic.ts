@@ -44,7 +44,7 @@ import {
   upperBarOffset,
   upperPhase,
 } from "./alferez-sur.ts";
-import { valerianoLink, valerianoGap } from "./valeriano-lanes.ts";
+import { driverYield, valerianoLink, valerianoGap } from "./valeriano-lanes.ts";
 import {
   valeriano,
   ringWays,
@@ -1059,27 +1059,19 @@ export class Traffic {
               across,
             ),
           );
-        if (
-          b === player &&
-          playerEdge &&
-          (roundLink || approach) &&
-          ringWays.has(net.way(playerEdge)[0])
-        ) {
-          gap = Math.min(
-            gap,
-            valerianoGap(
-              net,
-              approach ?? a,
-              {
-                ...b,
-                edge: playerEdge,
-                t: net.project(b, playerEdge).t,
-                v: "v" in player ? Number(player.v) : 0,
-              },
-              along,
-              across,
-            ),
-          );
+        if (b === player && (roundLink?.entry || approach)) {
+          const entry = approach ? nextLink : roundLink;
+          if (entry)
+            gap = Math.min(
+              gap,
+              driverYield(
+                entry,
+                approach?.t ?? a.t,
+                player,
+                "v" in player ? Number(player.v) : 0,
+                this.wet,
+              ),
+            );
         }
         if (plannedCar(b) && oppositeSlip(a, b.edge)) continue;
         // A leader curving into the holding pocket leaves the straight

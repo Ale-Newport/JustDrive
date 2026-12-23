@@ -76,8 +76,22 @@ export function planOrbit(
   };
 }
 
-type Actor = Pose & { v?: number; orbit?: Orbit; bus?: number };
+type Actor = Pose & { v?: number; side?: number; orbit?: Orbit; bus?: number };
 type Driver = Actor & { v: number };
+
+// Only the driven vehicle has a measured body-frame lateral velocity.
+// Project the motion towards the other lane, not the steering command.
+// A tangent at the current bearing has zero instantaneous radial speed.
+function approaching(a: Actor, target: number) {
+  if (a.side === undefined) return false;
+  const r = radius(a),
+    delta = a.yaw - angle(a) + Math.PI / 2;
+  const radial = (a.v ?? 0) * Math.sin(delta) + a.side * Math.cos(delta);
+  return (
+    radial * (target - r) > 0 &&
+    Math.abs(r - target) - 1.65 * Math.abs(radial) <= 3.15
+  );
+}
 
 // Reject the whole swept interval, including a fast rear approach, a
 // neighbouring change and the rear of a bus just leaving the roundabout.
@@ -88,7 +102,12 @@ export function canCross(a: Driver, others: Actor[], out: boolean) {
     if (b === a) continue;
     const r = radius(b);
     if (r < innerLane - 2.6 || r > laneRadius + (out ? 6 : 2.6)) continue;
-    if (!changing(b) && Math.abs(r - centre) > 3.15 && (!out || r < centre))
+    if (
+      !changing(b) &&
+      Math.abs(r - centre) > 3.15 &&
+      (!out || r < centre) &&
+      !approaching(b, centre)
+    )
       continue;
     const delta = bearing - angle(b);
     const gap = centre * Math.atan2(Math.sin(delta), Math.cos(delta));
@@ -108,7 +127,10 @@ export function canCross(a: Driver, others: Actor[], out: boolean) {
 const changing = (a: Actor) =>
   a.orbit?.phase === "in" || a.orbit?.phase === "out";
 export function independent(a: Actor, b: Actor) {
-  return !changing(a) && !changing(b) && Math.abs(radius(a) - radius(b)) > 3.1;
+  if (changing(a) || changing(b)) return false;
+  const r = radius(a),
+    s = radius(b);
+  return Math.abs(r - s) > 3.1 && !approaching(a, s) && !approaching(b, r);
 }
 
 export function steerOrbit(a: Driver, o: Orbit, s: number, others: Actor[]) {

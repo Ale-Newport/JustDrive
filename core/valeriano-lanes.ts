@@ -104,6 +104,29 @@ export function valerianoLink(net: Network, i: number) {
   const id = net.way(i)[0];
   if (ringWays.has(id) || ringArms.has(id)) return valerianoLinks(net).get(i);
 }
+// A driver's closest graph edge can flicker between a tangent and the
+// ring during a lane change. Test the occupied annulus instead. Estimate the
+// time until our tail clears the shared arc: branch speed, launch and a
+// margin for the rear overhang. Speeds are expressed on the outer circle.
+export function driverYield(
+  link: Link,
+  t: number,
+  player: Pose,
+  speed: number,
+  wet: boolean,
+) {
+  const remaining = link.hold - t * link.length;
+  if (!link.entry || remaining <= -1.7) return Infinity;
+  const r = radius(player);
+  if (r < 20.4 || r > outer) return Infinity;
+  const delta = bearing(player) - link.merge;
+  const lead = laneRadius * Math.atan2(Math.sin(delta), Math.cos(delta));
+  const travel = (Math.max(0, speed) * laneRadius) / r;
+  const horizon = link.back / (link.limit ?? 4.1) + (wet ? 2.7 : 2.25);
+  const reserve = Math.max(21, link.back + 8 + travel * horizon);
+  return lead > -8 && lead < reserve ? remaining + 3.1 : Infinity;
+}
+
 export const valerianoGap = circleGap(
   ringWays,
   valerianoLink,

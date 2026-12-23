@@ -901,6 +901,22 @@ En la [rotonda](https://www.openstreetmap.org/way/1325863151), el [ajuste circul
 
 El centro, los radios y los residuos describen el ajuste sobre imágenes de 20 cm por píxel. La precisión absoluta puede ser menor. La acera, el ajardinamiento, la altura del bordillo, la trayectoria de los vehículos y el alumbrado son estimaciones. [Datos y licencias](#datos-y-licencias).
 
+### Edificios y patios de Valeriano García Vilela
+
+La esquina noroeste de la glorieta recupera un ala de seis plantas y unos 1.510 m² de huella. El filtro general omitía su contorno por el número de vértices. También se recuperaron ocho partes menores que quedaban bajo el mínimo de 24 m² del filtro. Las nueve se incorporan a las colisiones, a la escena y al horizonte según su tamaño. Se conserva el viario de map-261220.
+
+![Vista superior de las cuatro manzanas y sus patios en JustDrive](media/vilela-patios.jpg)
+
+El [extractor](../geo/vilela.py) parte de la geometría y del número de plantas sobre rasante del [modelo de partes de edificio del Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/documentos/Conjuntos%20de%20datos.pdf#page=19). Se reproyectó el [archivo de Las Palmas](../geo/palmas.json) de EPSG 32628 a 4083 y se redondeó al decímetro. Se tomaron los contornos de más de 11 m² a 76 m o menos del centro del anillo que cumplen los controles de geometría. Se compararon 37 partes de lp-1 y las nueve añadidas con las superficies originales redondeadas. El área de la diferencia simétrica dividida por la huella simulada quedó por debajo del 1,87 % en los 46 casos. Esta comparación mide la simplificación del contorno, no la precisión de la fuente.
+
+Se comprobaron los cuatro patios de Fondos del Segura y se abrieron otros tres, uno al noroeste y dos al sureste. En total descuentan unos 503 m² de cubierta alta. Cada hueco coincide con una parte de una planta que cubre más del 98 % del patio en proyección. Los [siete contornos interiores](../core/vilela.json) se aplican también a la malla del horizonte. Para las incorporaciones se comprobó la distancia a las huellas OSM y a la calzada estimada con los anchos de la red. Quedaron más de 4 m libres respecto a la envolvente vial calculada.
+
+Se usaron [tres recortes](../geo/north.json) del PNOA de 2018, 2021 y [máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad). Cubren 240 × 240 m desde E 455348 y N 3108396 hasta E 455588 y N 3108636. Las respuestas de 1.920 × 1.920 píxeles dan un paso de muestreo de 12,5 cm. La fecha de la capa más reciente y su resolución nativa no se deducen de la petición.
+
+* En 37 partes se obtuvieron al menos 32 muestras interiores a más de 1,35 m del límite. La mediana de la última capa orienta el tono de la azotea. Las sombras de los patios se descartan al asignar materiales.
+* En las cubiertas de cuatro o más plantas se buscaron manchas oscuras pequeñas respecto a su entorno. Se conservaron 45 posiciones en 16 partes tras exigir otra detección a menos de 1,8 m en al menos una imagen histórica, separar las posiciones y excluir el borde. Se muestran como remates de ventilación. No se conoce su tipo real ni su altura.
+* Se mantienen 3,10 m por planta como estimación. Los colores, huecos, barandillas, portales y persianas de las [fachadas](../apps/web/vilela.ts) son una interpretación. Las ortofotos no bastan para verificar alzados. Consulta las [fuentes y licencias](#datos-y-licencias) del IGN, la Dirección General del Catastro y OpenStreetMap.
+
 ### Márgenes y copas en Valeriano García Vilela
 
 La línea blanca exterior se distingue mejor junto a los árboles del nordeste y del suroeste. El [extractor](../geo/valeriano_border.py) examina los cuatro espacios entre las bocas de la glorieta. Usa los [tres recortes de Pintor Felo Monzón](#farolas-del-paseo-de-pintor-felo-monzón) del PNOA de 2018, 2021 y máxima actualidad, © Instituto Geográfico Nacional de España, con los centros ajustados por separado en [cada vuelo](../core/valeriano.json). Los árboles proceden de © colaboradores de OpenStreetMap. Véanse [fuentes y licencias](#datos-y-licencias).

@@ -1,5 +1,6 @@
 import { plan } from "./lights.ts";
 import segura from "./segura.json";
+import vilela from "./vilela.json";
 import patios from "./patios.json";
 import { strFromU8 } from "fflate";
 import { clamp } from "./network.ts";
@@ -22,7 +23,25 @@ export class Palmas {
     const ok = this.city.additions[keyOf(high)]?.some(
       (r) => r.length === high.length && high.every((v, i) => r[i] === v),
     );
+    // Require all the neighbouring lp-1 volumes. If the city layer
+    // starts to supply any restored footprint, re-survey before merging.
+    const sameRing = vilela.blocks.every(({ key, edges }) => {
+      const restored = vilela.infill.some((r) =>
+        key.every((x, j) => r[j] === x),
+      );
+      const local = this.city.additions[keyOf(key)] ?? [];
+      return restored
+        ? !local.some(
+            (r) => r[1] === key[1] && r[2] === key[2] && r[0] === key[0],
+          )
+        : local.some(
+            (r) =>
+              r.length === 1 + 2 * edges.length &&
+              key.every((x, j) => r[j] === x),
+          );
+    });
     for (const part of [
+      ...(sameRing ? vilela.infill : []),
       ...patios.lugo.parts,
       ...plan.residence.parts,
       ...(ok ? segura.infill : []),

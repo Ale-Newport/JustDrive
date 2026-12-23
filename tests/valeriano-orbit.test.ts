@@ -8,7 +8,7 @@ import { vehicle, cars } from "../core/vehicle.ts";
 import { offset, avenueCurb } from "../core/parking.ts";
 import { patchGrip } from "../core/surface.ts";
 import { ringTracks } from "../apps/web/valeriano.ts";
-import { valerianoLinks } from "../core/valeriano-lanes.ts";
+import { driverYield, valerianoLinks } from "../core/valeriano-lanes.ts";
 import {
   canCross,
   planOrbit,
@@ -32,6 +32,24 @@ import {
 const links = valerianoLinks(net);
 const approaches = [...links].filter(([, l]) => l.entry);
 const observer = { x: valeriano.x, z: valeriano.z, yaw: 0 };
+test("La cesión al conductor cubre ambos carriles incluso cuando el grafo elige la tangente", () => {
+  for (const [, l] of approaches) {
+    const p = (s: number, r = laneRadius) =>
+      ringPoint(l.merge + s / laneRadius, r);
+    for (const r of [innerLane, laneRadius]) {
+      near(driverYield(l, 0, p(36, r), 5, true), l.hold + 3.1);
+      near(driverYield(l, l.hold / l.length, p(0, r), 0, false), 3.1);
+      assert.equal(driverYield(l, 0, p(-9, r), 7, true), Infinity);
+      assert.equal(driverYield(l, 0, p(72, r), 5, true), Infinity);
+      assert.equal(driverYield(l, 1, p(0, r), 4, true), Infinity);
+    }
+    for (const r of [17, 34])
+      assert.equal(driverYield(l, 0, p(0, r), 5, true), Infinity);
+    const margin = l.back + 8 + 5 * (l.back / l.limit! + 2.55);
+    assert.equal(driverYield(l, 0, p(margin), 5, false), Infinity);
+    near(driverYield(l, 0, p(margin), 5, true), l.hold + 3.1);
+  }
+});
 const picks = [0.15, 0.42, 0.8, 0.96];
 const near = (x: number, y: number, d = 1e-6) =>
   assert.ok(Math.abs(x - y) < d, `${x} frente a ${y}`);
@@ -158,6 +176,27 @@ test("El cambio reserva ambos carriles y respeta el alcance por detrás, objetos
   assert.equal(o.phase, "outside");
 });
 
+test("La deriva del conductor puede ocupar el otro carril antes que el centro de la carrocería", () => {
+  for (const sign of [-1, 1]) {
+    const from = sign > 0 ? innerLane : laneRadius,
+      to = sign > 0 ? laneRadius : innerLane;
+    for (const t of [-Math.PI + 0.002, -1.3, 1.81, Math.PI - 0.002]) {
+      const driver = { ...ringPoint(t, from), v: 6, side: 0 };
+      const neighbour = { ...ringPoint(t, to), v: 5 };
+      assert.ok(independent(driver, neighbour));
+      driver.side = 1.1 * sign;
+      assert.ok(!independent(neighbour, driver));
+      assert.ok(!independent(driver, neighbour));
+      assert.ok(!canCross({ ...driver }, [{ ...driver }], sign > 0));
+      driver.side = -1.1 * sign;
+      assert.ok(independent(neighbour, driver));
+      driver.yaw += sign * 0.18;
+      assert.ok(independent(neighbour, driver));
+      driver.side = 0;
+      assert.ok(!independent(neighbour, driver));
+    }
+  }
+});
 function simulate(entry: number, pick: number, wet: boolean, blocked = false) {
   const tr = new Traffic(net, 0, 9, wet);
   const l = links.get(entry)!;
