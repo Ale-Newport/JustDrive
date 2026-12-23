@@ -2,13 +2,15 @@
 
 ## Virgen del Pilar y Donante Altruista
 
-Pasaron la compilación, 606 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción a partir del PBF y los tres recortes reprodujo el JSON con SHA-256 `ae9b7b2fdc45e18af3fb367fc1472784e3fee6f16244b446f93cf0b04a28d539`. Los [comandos de reproducción](ingenieria.md#miniglorieta-de-diego-y-donante-altruista) permiten separar medidas del mapa y resultados de la simulación.
+Pasaron la compilación, 609 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción a partir del PBF y los tres recortes reprodujo el JSON con SHA-256 `ae9b7b2fdc45e18af3fb367fc1472784e3fee6f16244b446f93cf0b04a28d539`. Los [comandos de reproducción](ingenieria.md#miniglorieta-de-diego-y-donante-altruista) permiten separar medidas del mapa y resultados de la simulación.
 
 ### Apoyos en los seis giros
 
 Se compararon 14.904 posiciones de los doce coches por modelo de altura. En la referencia se usó la superficie de carretera general y en la comparación se activaron los perfiles locales. El máximo absoluto de la diferencia entre diagonales dividida entre cuatro bajó de 16,20 a 6,68 mm. La máxima pendiente longitudinal pasó de 8,23 a 6,91 % y la transversal de 5,17 a 5,02 %. Es una comprobación de continuidad dentro del simulador. Faltan perfiles de calzada medidos en la calle.
 
 El [ensayo a 120 Hz](../tools/pilar-drive.mjs) completó 288 recorridos con dirección automática, objetivos de 10 y 14 km/h, en seco y con 3 mm de agua. Ningún neumático perdió la carga por completo. La mínima fue 1.556 N. El error máximo del centro de la carrocería respecto a la trayectoria de referencia fue 49 cm. El margen mínimo a los aparcados fue 4,81 m y se comprobó el contacto con los bordillos en cada paso.
+
+Se añadieron 192 recorridos que incluyen el tramo entre el paso de las palmeras y el cruce, con los mismos coches, firmes y velocidades. La distancia mínima a un vehículo estacionado en la plaza en línea de Diego fue 53,7 cm, inferior a los 1,30 m que se exigen en la zona de la miniglorieta. El ensayo conserva ese umbral en el cruce y comprueba por separado un margen de 45 cm en el tramo con aparcamiento. Ambos valores son criterios de prueba del simulador. Los siete coches aparcados dejaron más de 25 cm respecto al contorno de los bordillos modelados después de ajustar el inicio de la bahía oeste.
 
 ### Frenada al llegar al ceda
 
@@ -31,7 +33,11 @@ Con generación normal aparecieron alcances al oeste y conflictos en el acceso o
 
 El [caso de regresión](../tests/pilar.test.ts) reproduce el bloqueo en seco y mojado. Se corrigió el seguimiento durante el giro que tiene la reserva de paso, solo cuando el otro coche espera en el carril de entrada al este, a tres metros o más de su marca. En la repetición de ese caso ambas carrocerías dejaron un margen mínimo de 1,82 m.
 
-En la [serie final de 36 semillas por firme](../tools/pilar-free.mjs), 529 de los 605 coches completaron su giro en los primeros 90 s. Se dejó de generar tráfico y se siguió a los 76 restantes. Terminaron los 39 en seco y los 37 con lluvia, en un máximo de 54,34 s y 27,10 s adicionales respectivamente. En 203.548 comprobaciones de proximidad dentro de la zona no se detectó contacto entre coches ni contra los estacionados. Cambiar la circulación también afecta a la generación posterior de agentes. Por eso varía el número de giros con las mismas semillas.
+En la [repetición de 36 semillas por firme](../tools/pilar-free.mjs), 529 de los 605 coches completaron su giro en los primeros 90 s. Se dejó de generar tráfico y se siguió a los 76 restantes. Terminaron los 39 en seco y los 37 con lluvia, en un máximo de 54,34 s y 27,10 s adicionales respectivamente. En 203.548 comprobaciones de proximidad dentro de la zona no se detectó contacto entre coches ni contra los estacionados. Cambiar la circulación también afecta a la generación posterior de agentes. Por eso varía el número de giros con las mismas semillas.
+
+Al duplicar las semillas de tráfico se detectaron dos contactos, uno en la salida lateral de Guillermo y otro en la boca del aparcamiento. El primer ajuste hizo que algunos coches se detuvieran demasiado tarde e invadieran la trayectoria del tráfico principal. Se adelantó la decisión de ceder y se mantuvo el giro cuando el vehículo ya no podía parar antes del cruce. Si hay coches saliendo por el pasillo estrecho, el tráfico que viene por Diego elige seguir hacia la miniglorieta antes de iniciar la maniobra.
+
+En la serie final de 72 semillas por firme, 597 vehículos en seco y 595 con lluvia completaron los giros. Terminaron 1.044 en los primeros 90 s y los otros 148 en un máximo de 54,34 s adicionales sin generar nuevos agentes. Las 406.236 comprobaciones de proximidad no detectaron contacto en la zona de observación de 42 m de radio. No se ensayó la totalidad del pasillo ni la llegada de nuevos coches durante el vaciado de la cola.
 
 En Pacuco Penichet se repitieron 16 semillas por firme. En Valeriano se completaron 448 salidas en 56 escenarios de bloqueo y 2.880 incorporaciones.
 
@@ -39,7 +45,7 @@ En Pacuco Penichet se repitieron 16 semillas por firme. En Valeriano se completa
 
 ![El disco con ocho radios en una captura nocturna del simulador con lluvia](media/pilar-noche.jpg)
 
-Se probaron 14 vistas de la miniglorieta y tres de Pacuco Penichet en Chrome en cuatro condiciones, día seco, día con lluvia, noche con lluvia y noche en calidad baja. En cada planta se revisaron 10.205 puntos de calzada, 533 trazos y 2.562 posiciones de rueda. Las máximas diferencias de altura con la malla fueron de 16,36, 0,30 y 16,15 mm, respectivamente. Se corrigió la ocultación de la señal de STOP tras una palmera y se revisaron de nuevo las vistas desde la calle y la cabina. En Siete Palmas se comprobaron once vistas nocturnas de Valeriano bajo la lluvia. Desde Virgen del Pilar, Edge, Firefox y WebKit alcanzaron 17 km/h de noche en mojado y generaron el informe de sesión.
+Se probaron 14 vistas de la miniglorieta y tres de Pacuco Penichet en Chrome en cuatro condiciones, día seco, día con lluvia, noche con lluvia y noche en calidad baja. En cada planta se revisaron 10.227 puntos de calzada, 533 trazos y 2.562 posiciones de rueda. Las máximas diferencias de altura con la malla fueron de 16,36, 0,30 y 16,15 mm, respectivamente. Se corrigió la ocultación de la señal de STOP tras una palmera y se revisaron de nuevo las vistas desde la calle y la cabina. En Siete Palmas se comprobaron once vistas nocturnas de Valeriano bajo la lluvia. Desde Virgen del Pilar, Edge, Firefox y WebKit alcanzaron 17 km/h de noche en mojado y generaron el informe de sesión.
 
 En Electron a 1920 × 1080 en un M2 Max, desde Diego de noche con lluvia, `node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames` midió 8,03 s de carga de la calle en un perfil nuevo y 2,61 s al repetir. En ocho muestras por arranque, la frecuencia por muestra varió de 72,09 a 76,69 y de 77,21 a 83,52 imágenes por segundo. El intervalo más largo fue 26,4 ms entre los 1.650 registrados durante las muestras. La espera de preparación queda fuera de estos intervalos. Es una prueba corta en un solo equipo.
 

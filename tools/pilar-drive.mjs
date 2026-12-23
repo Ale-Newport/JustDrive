@@ -1,4 +1,4 @@
-// node --import tsx tools/pilar-drive.mjs
+// node --import tsx tools/pilar-drive.mjs [--south]
 import assert from "node:assert/strict";
 import { frame, at } from "../core/light-frame.ts";
 import { angle, clamp, distance } from "../core/network.ts";
@@ -10,7 +10,32 @@ import { pilarCars, pilarCentre, pilarWay, pilarLocal } from "../core/pilar.ts";
 import { pilarRoute, pilarTurns } from "../core/pilar-lanes.ts";
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
-const routes = pilarTurns.map(pilarRoute);
+const segment = (edge) => ({
+  edge,
+  length: net.len(edge),
+  position: (t) => net.point(edge, t, true),
+});
+const routes = process.argv.includes("--south")
+  ? pilarTurns
+      .filter((k) => k.includes("S"))
+      .map((key) => {
+        const route = pilarRoute(key);
+        const edges = [
+          ...(key[0] === "S" ? [56607, 56608].map(segment) : []),
+          ...route.edges,
+          ...(key[1] === "S" ? [-56608, -56607].map(segment) : []),
+        ];
+        const length = edges.reduce((s, e) => s + e.length, 0);
+        const position = (s) => {
+          for (let e of edges) {
+            if (s <= e.length) return e.position(s / e.length);
+            s -= e.length;
+          }
+          return edges.at(-1).position(1);
+        };
+        return { ...route, position, length, edges };
+      })
+  : pilarTurns.map(pilarRoute);
 function surface(model) {
   let count = 0,
     grade = 0,
@@ -58,6 +83,7 @@ function drive(route, index, speed, film) {
   let edge = a.edge,
     travel = 0,
     gap = Infinity,
+    junctionGap = Infinity,
     error = 0,
     minimum = Infinity,
     peak = 0,
@@ -70,7 +96,7 @@ function drive(route, index, speed, film) {
     )
       travel += 0.025;
     error = Math.max(error, distance(point(travel), body));
-    if (travel >= L) return { error, gap, minimum, peak, rim };
+    if (travel >= L) return { error, gap, junctionGap, minimum, peak, rim };
     const rear = at(-spec.staticFront * spec.base, 0, c);
     const target = point(travel + 3.1);
     const local = frame(target, rear);
@@ -125,9 +151,14 @@ function drive(route, index, speed, film) {
         }),
       );
       const p = bodyCenter(c, spec);
-      for (const q of pilarCars)
-        gap = Math.min(gap, hullDistance(p, spec, q, cars[q.index]));
       const f = pilarLocal(p);
+      for (const q of pilarCars) {
+        const clearance = hullDistance(p, spec, q, cars[q.index]);
+        // The extended route also passes the occupied parallel bay on
+        // Diego. Retain the original clearance test at the junction.
+        if (f[1] < 35) junctionGap = Math.min(junctionGap, clearance);
+        gap = Math.min(gap, clearance);
+      }
       rim = Math.min(
         rim,
         Math.hypot(f[0] - pilarCentre.x, f[1] - pilarCentre.z) -
@@ -164,7 +195,11 @@ for (const speed of [10, 14]) {
     assert.ok(
       results.every(
         (r) =>
-          r.error < 0.68 && r.minimum > 1200 && r.gap > 1.3 && r.rim > 0.32,
+          r.error < 0.68 &&
+          r.minimum > 1200 &&
+          r.junctionGap > 1.3 &&
+          r.gap > (process.argv.includes("--south") ? 0.45 : 1.3) &&
+          r.rim > 0.32,
       ),
     );
     const metric = (k) => results.map((r) => r[k]);
@@ -172,7 +207,7 @@ for (const speed of [10, 14]) {
       route.pilar,
       speed,
       results.length,
-      ...["error", "peak", "minimum", "rim", "gap"].map(
+      ...["error", "peak", "minimum", "rim", "gap", "junctionGap"].map(
         (k, j) =>
           k + "=" + (j < 2 ? Math.max : Math.min)(...metric(k)).toFixed(3),
       ),

@@ -59,9 +59,10 @@ La [extracción de Pilar](../geo/pilar.py) verifica los extremos y las etiquetas
 .venv/bin/python geo/pilar.py --check
 node --import tsx --test tests/pilar.test.ts
 node --import tsx tools/pilar-drive.mjs
+node --import tsx tools/pilar-drive.mjs --south
 node --import tsx tools/pilar-brake.mjs
 node --import tsx tools/pilar-traffic.mjs --full
-node --import tsx tools/pilar-free.mjs 36 --drain
+node --import tsx tools/pilar-free.mjs 72 --drain
 ```
 
 [El perfil local](../core/pilar.ts) interpola una malla de 24 × 26 muestras del MDT de 5 m. Bajo la parte occidental se estrecha la ventana transversal hacia el eje para limitar la influencia de la ladera vecina. En los bordes se mezcla progresivamente con el relieve existente. La [malla visible](../apps/web/pilar.ts) se corta por los vértices del perímetro y por secciones de medio metro. La pintura procede de los mismos trazos que consulta cada rueda. La huella usa el ángulo de dirección y el ancho de la banda de rodadura. La contribución del relieve pintado varía de cero a un milímetro.

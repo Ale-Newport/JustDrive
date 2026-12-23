@@ -525,6 +525,17 @@ export class Traffic {
         a.next = choices[Math.floor(this.random() * choices.length)];
         if (terraceEntry(i)) chooseTerrace(net, a, this.agents, playerEdge);
       }
+      // The short throat on Diego and the long parking aisle are shared
+      // by both directions. Pick the through route before starting a turn
+      // into a queue coming out of the aisle.
+      if (
+        i === 56608 &&
+        !a.lane &&
+        a.next === -188712 &&
+        (this.agents.some((b) => b.edge >= 188708 && b.edge <= 188712) ||
+          (playerEdge >= 188708 && playerEdge <= 188712))
+      )
+        a.next = 56609;
       const turn = a.next
         ? angle(net.segment(a.next).yaw - net.segment(i).yaw)
         : 0;
@@ -1345,11 +1356,24 @@ export class Traffic {
         });
         if (yielding) gap = Math.min(gap, d + 0.35);
       }
-      if (i === 56631 || (i === 56632 && d > 4.5)) {
+      // Keep the entire front overhang behind the swept path on Guillermo.
+      // Once committed, finish the turn instead of stopping across that lane
+      // when another distant car starts to leave the roundabout.
+      if (i === 56631 && d > 0.18 + (a.v * a.v) / (1.6 * limit.brake)) {
         const yielding = [...this.agents, player, ...buses].some((b) => {
           if (b === a) return false;
           const x = b.x - 46365.48,
             z = b.z - 10128.6;
+          // A right turn from Diego is still on the tight part of its
+          // arc when we need to brake. Its tangent misses the avenue.
+          if (
+            plannedCar(b) &&
+            onPilar(b.lane) &&
+            b.lane.pilar[1] === "E" &&
+            x > 0 &&
+            z < 10
+          )
+            return true;
           return (
             x < 38 &&
             x > 29 - Math.max(24, 5.1 * ("v" in b ? Number(b.v) || 0 : 0)) &&
@@ -1357,7 +1381,7 @@ export class Traffic {
             Math.cos(b.yaw) > 0.45
           );
         });
-        if (yielding) gap = Math.min(gap, i === 56631 ? d + 2.76 : 0);
+        if (yielding) gap = Math.min(gap, d + 2);
       }
       if (
         i === 56669 &&

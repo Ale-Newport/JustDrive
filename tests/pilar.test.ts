@@ -5,7 +5,6 @@ import { Traffic, applies } from "../core/traffic.ts";
 import { approach, venues } from "../core/venues.ts";
 import { angle, distance } from "../core/network.ts";
 import { trafficModel, hullDistance } from "../core/contact.ts";
-
 import { cars, vehicle } from "../core/vehicle.ts";
 import { sackCurb } from "../core/parking.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
@@ -15,6 +14,8 @@ import {
   pilarPoint,
   pilarContact,
   donanteStop,
+  pilarCars,
+  pilarKerbs,
 } from "../core/pilar.ts";
 import { pilarRoute, pilarTurns } from "../core/pilar-lanes.ts";
 test("Virgen del Pilar · tres vuelos, tres ramales y cuatro puntos de partida", () => {
@@ -203,5 +204,86 @@ test("Diego hacia Guillermo · completa el giro con otro vehículo esperando en 
     assert.equal(a.lane, undefined);
     assert.equal(b.lane, undefined);
     assert.ok(Number.isFinite(margin) && margin > 1.7);
+  }
+});
+test("Las siete carrocerías aparcadas quedan fuera de los bordillos modelados", () => {
+  for (const a of pilarCars)
+    for (const k of pilarKerbs) {
+      const center = {
+        x: k.x + k.tx * k.length * 0.5,
+        z: k.z + k.tz * k.length * 0.5,
+        yaw: Math.atan2(k.tz, k.tx),
+      };
+      assert.ok(
+        hullDistance(a, cars[a.index], center, {
+          length: k.length,
+          width: 0.01,
+        }) > 0.25,
+      );
+    }
+});
+test("Diego · si ya salen coches del pasillo se conserva la vía principal", () => {
+  for (const edge of [0, 188710, 188711, 188712]) {
+    const tr = new Traffic(net, 0, 45, true);
+    const a = {
+      ...params,
+      ...net.point(56608, 0, true),
+      edge: 56608,
+      next: -188712,
+    };
+    tr.agents.push(a);
+    if (edge)
+      tr.agents.push({
+        ...params,
+        slot: 1,
+        ...net.point(edge, 0.5, true),
+        t: 0.5,
+        edge,
+        next: net.choices(edge)[0],
+      });
+    tr.tick(1 / 30, 0, player, 0);
+    assert.equal(a.next, edge ? 56609 : -188712);
+    assert.ok(net.choices(a.edge).includes(a.next));
+  }
+});
+test("Guillermo · la salida lateral espera antes de invadir el giro desde Diego", () => {
+  for (const wet of [false, true]) {
+    const tr = new Traffic(net, 0, 71, wet);
+    const lane = pilarRoute("SE"),
+      e = lane.edges[0];
+    const a: Traffic["agents"][number] = {
+      ...params,
+      ...e.position(0.71),
+      edge: e.edge,
+      slot: 6,
+      t: 0.71,
+      v: 3.02,
+      next: e.next!,
+      lane,
+    };
+    const b = {
+      ...params,
+      ...net.point(56631, 0, true),
+      edge: 56631,
+      slot: 5,
+      v: 2.15,
+      next: 56632,
+    };
+    tr.agents.push(a, b);
+    let stopped = false,
+      margin = Infinity;
+    for (let n = 0; n < 40 * 30; n++) {
+      tr.tick(1 / 30, n / 30, player, 0);
+      if (b.v < 0.05 && b.edge === 56631) stopped = true;
+      margin = Math.min(
+        margin,
+        hullDistance(a, cars[trafficModel(6)], b, cars[trafficModel(5)]),
+      );
+      if (a.edge === 76364 && b.edge === 76364) break;
+    }
+    assert.ok(stopped);
+    assert.equal(a.edge, 76364);
+    assert.equal(b.edge, 76364);
+    assert.ok(margin > 0.4, String(margin));
   }
 });
