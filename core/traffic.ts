@@ -15,6 +15,7 @@ import {
 } from "./terrace-meeting.ts";
 import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
+import { paradaNode } from "./parada.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
 import { palmNode } from "./palm-crossing.ts";
@@ -668,6 +669,7 @@ export class Traffic {
       let riseDistance =
         hillsideNode === riseNode ||
         hillsideNode === palmNode ||
+        hillsideNode === paradaNode ||
         hillsideNode === diegoNode ||
         hillsideNode === northNode
           ? d
@@ -692,6 +694,7 @@ export class Traffic {
         if (
           ahead?.[1] === riseNode ||
           ahead?.[1] === palmNode ||
+          ahead?.[1] === paradaNode ||
           ahead?.[1] === diegoNode ||
           ahead?.[1] === northNode
         ) {
@@ -754,6 +757,7 @@ export class Traffic {
         (kind === "crossing" &&
           control?.[1] !== riseNode &&
           control?.[1] !== palmNode &&
+          control?.[1] !== paradaNode &&
           control?.[1] !== diegoNode &&
           control?.[1] !== northNode &&
           ((requested(control?.[1]) &&
@@ -903,6 +907,7 @@ export class Traffic {
         if (
           (control?.[1] === riseNode ||
             control?.[1] === palmNode ||
+            control?.[1] === paradaNode ||
             control?.[1] === diegoNode ||
             control?.[1] === northNode ||
             control?.[1] === pirezNode ||
@@ -919,7 +924,9 @@ export class Traffic {
         )
           gap = Math.min(
             gap,
-            control?.[1] === diegoNode || control?.[1] === northNode
+            control?.[1] === paradaNode ||
+              control?.[1] === diegoNode ||
+              control?.[1] === northNode
               ? d -
                   schoolSetback(control[1], i) -
                   (spec?.length ?? 4.6) * 0.5 -
@@ -1116,6 +1123,14 @@ export class Traffic {
           d < 14 &&
           (kind === "give_way" || options.length > 1) &&
           !(i === 56417 && "edge" in b && b.edge === 56663) &&
+          // The northbound through lane bypasses the right turn to the
+          // retail access. A left turn from this lane still yields.
+          !(
+            i === 56591 &&
+            a.next === 56592 &&
+            "edge" in b &&
+            b.edge === -56592
+          ) &&
           !("edge" in b && oppositeAtSplit(i, Number(b.edge))) &&
           distance(b, net.node(net.to(i))) < 7 &&
           distance(b, a) > 4
@@ -1199,11 +1214,13 @@ export class Traffic {
             !a.clearingRise ||
             (hillsideNode === riseNode
               ? this.school.riseOccupied
-              : hillsideNode === diegoNode
-                ? this.school.diegoOccupied
-                : hillsideNode === northNode
-                  ? this.school.northOccupied
-                  : this.school.palmOccupied)
+              : hillsideNode === paradaNode
+                ? this.school.paradaOccupied
+                : hillsideNode === diegoNode
+                  ? this.school.diegoOccupied
+                  : hillsideNode === northNode
+                    ? this.school.northOccupied
+                    : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

@@ -1,4 +1,4 @@
-// node --import tsx tools/diego-drive.mjs
+// node --import tsx tools/diego-drive.mjs [--parada]
 import assert from "node:assert/strict";
 import { frame, at } from "../core/light-frame.ts";
 import { clamp } from "../core/network.ts";
@@ -14,6 +14,17 @@ import {
   diegoWay,
 } from "../core/diego.ts";
 
+import {
+  paradaCars,
+  paradaLane,
+  paradaRow,
+  paradaSetback,
+} from "../core/parada.ts";
+const parada = process.argv.includes("--parada");
+const lane = parada ? paradaLane : diegoLane;
+const parked = parada ? paradaCars : diegoCars;
+const from = parada ? 43 : -45,
+  to = parada ? 113 : 35;
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
 function surface(model) {
@@ -26,13 +37,23 @@ function surface(model) {
   for (const spec of cars)
     for (const dir of [1, -1]) {
       let last;
-      for (let j = 0; j <= 320; j++) {
-        const u = j / 4 - 45,
-          p = diegoLane(u, dir);
+      for (let j = 0; j <= (to - from) * 4; j++) {
+        const u = j / 4 + from,
+          p = lane(u, dir);
         const r = model.contactPlane(
           p,
           dir *
-            (u < -24.69 ? 56588 : u < 0 ? 56589 : u < 23.62 ? 56590 : 56591),
+            (parada
+              ? u < paradaRow.u
+                ? 56592
+                : 56593
+              : u < -24.69
+                ? 56588
+                : u < 0
+                  ? 56589
+                  : u < 23.62
+                    ? 56590
+                    : 56591),
           spec,
         );
         grade = Math.max(grade, Math.abs(r.grade));
@@ -42,7 +63,7 @@ function surface(model) {
         last = r;
         count++;
         if (model === net)
-          for (const a of diegoCars)
+          for (const a of parked)
             gap = Math.min(
               gap,
               hullDistance(bodyCenter(p, spec), spec, a, cars[a.index]),
@@ -68,8 +89,12 @@ const input = { gas: 0, brake: 1, hand: false, clutch: 1, steer: 0 };
 function stop(index, speed, dir, water, control) {
   const spec = cars[index];
   const x =
-    -dir * (diegoSetback(dir) + 0.44 + spec.base * (1 - spec.staticFront));
-  const c = vehicle(index, diegoLane(x, dir));
+    (parada ? paradaRow.u : 0) -
+    dir *
+      ((parada ? paradaSetback : diegoSetback)(dir) +
+        0.44 +
+        spec.base * (1 - spec.staticFront));
+  const c = vehicle(index, lane(x, dir));
   c.v = speed / 3.6;
   c.gear = spec.ev ? 1 : 2;
   c.rpm = gearRPM(c, c.gear);
@@ -78,7 +103,7 @@ function stop(index, speed, dir, water, control) {
     mixed = 0,
     gap = Infinity,
     height = 0;
-  let edge = dir > 0 ? 56589 : 56590;
+  let edge = parada ? (dir > 0 ? 56592 : -56593) : dir > 0 ? 56589 : 56590;
   for (let j = 0; j < 600; j++) {
     if (j % 6 === 0) edge = net.nearest(c, 10, false, edge).edge;
     assert.equal(net.way(edge)[0], diegoWay);
@@ -94,7 +119,7 @@ function stop(index, speed, dir, water, control) {
       }
     }
     assert.equal(sackCurb(c, diegoWay), undefined);
-    for (const a of diegoCars)
+    for (const a of parked)
       gap = Math.min(
         gap,
         hullDistance(bodyCenter(c, spec), spec, a, cars[a.index]),
@@ -135,12 +160,12 @@ for (const speed of [24, 34])
 
 function drive(index, dir, speed, film) {
   const spec = cars[index],
-    c = vehicle(index, diegoLane(dir > 0 ? -45 : 35, dir));
+    c = vehicle(index, lane(dir > 0 ? from : to, dir));
   c.v = speed / 3.6;
   c.gear = 1;
   c.rpm = gearRPM(c, 1);
   for (const w of c.tyres) w.omega = c.v / spec.wheel;
-  let edge = dir > 0 ? 56588 : 56591,
+  let edge = parada ? (dir > 0 ? 56592 : -56593) : dir > 0 ? 56588 : 56591,
     gap = Infinity,
     error = 0,
     minimum = Infinity,
@@ -148,10 +173,10 @@ function drive(index, dir, speed, film) {
   for (let j = 0; j < 120 * 50; j += 4) {
     const b = bodyCenter(c, spec);
     const { u, q } = diegoFrame(b);
-    error = Math.max(error, Math.abs(q - diegoFrame(diegoLane(u, dir)).q));
-    if (dir > 0 ? u >= 35 : u <= -45) return { gap, error, minimum, peak };
+    error = Math.max(error, Math.abs(q - diegoFrame(lane(u, dir)).q));
+    if (dir > 0 ? u >= to : u <= from) return { gap, error, minimum, peak };
     const local = frame(
-      diegoLane(u + 5.2 * dir, dir),
+      lane(u + 5.2 * dir, dir),
       at(-spec.staticFront * spec.base, 0, c),
     );
     const rack = Math.atan(
@@ -184,7 +209,7 @@ function drive(index, dir, speed, film) {
       );
       assert.ok(!sackCurb(c, diegoWay));
       const p = bodyCenter(c, spec);
-      for (const a of diegoCars) {
+      for (const a of parked) {
         if (Math.abs(p.z - a.z) > 12) continue;
         gap = Math.min(gap, hullDistance(p, spec, a, cars[a.index]));
       }
@@ -204,9 +229,6 @@ for (const speed of [24, 34]) {
   for (let i = 0; i < cars.length; i++)
     for (const dir of [-1, 1])
       for (const water of [0, 3]) runs.push(drive(i, dir, speed, water));
-  assert.ok(
-    runs.every((r) => r.error < 0.14 && r.gap > 1.18 && r.minimum > 1200),
-  );
   const metric = (k) => range(runs.map((r) => r[k]));
   console.log({
     runs: runs.length,
@@ -216,4 +238,7 @@ for (const speed of [24, 34]) {
     error: metric("error"),
     load: metric("minimum"),
   });
+  assert.ok(
+    runs.every((r) => r.error < 0.14 && r.gap > 1.18 && r.minimum > 1200),
+  );
 }

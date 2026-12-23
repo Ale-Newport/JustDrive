@@ -51,6 +51,18 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## El apartadero de Diego Betancor Suárez
+
+La [sección del apartadero](../core/parada.ts) empieza a 42,50 m del paso del colegio y termina 15 m después del siguiente nodo de cruce. Las posiciones longitudinales y transversales comparten el eje del colegio. El centro de calzada se estimó con seis cortes de la línea blanca. Los carriles se ajustan a los trazos de flecha a 72 m y convergen suavemente con la red al principio y al final. Para la altura se aplica el mismo filtro a intervalos de 5 m que en el tramo anterior. El bombeo nominal es del 0,9 %.
+
+El [contacto](../core/diego.ts) y el dibujo comparten 129 trazos que incluyen la línea en zigzag, las letras, los dos óvalos, las flechas y el paso. La huella girada de cada neumático aporta una sola vez el área de los trazos que se solapan. En los dos rebajes el bordillo baja de 122 a 18 mm y se calcula el apoyo gradual desde la calzada. Los resaltos decorativos de las baldosas quedan fuera del cálculo.
+
+La [trayectoria de la línea 24](../core/transit.ts) se construye a partir del nodo de paso y ocho aristas consecutivas de la misma vía. Se remuestrea cada 42 cm como máximo y se suaviza antes de medir la distancia. Se reduce el radio del filtro al pasar por el apartadero para conservar la alineación con el bordillo. Los 10,4 m de carrocería se tuvieron en cuenta al modelar la entrada y la salida. El centro avanza hasta quedar a 1,12 m antes de la proyección de la parada sobre la guía. Se reserva espacio para las puertas delantera y central.
+
+La guagua avisa a la derecha, frena en función de las ruedas y la pendiente, baja la suspensión y abre durante parte de una parada simulada de nueve segundos. Antes de salir señala la reincorporación y comprueba la trayectoria que ocupará. El [peatón](../core/school-crossings.ts) distingue el aviso de paso del inicio de la marcha. Si la guagua ya está demasiado cerca, espera a que pase la parte trasera. Una guagua que aún puede frenar deja su frontal detrás de la línea.
+
+La simulación cubre unos 257 m de recorrido posible en dirección sur. La distancia visible depende del punto de aparición y de la posición del jugador. Cerca del final el vehículo se detiene y se retira cuando el conductor se ha alejado. La continuación hasta la siguiente parada y el resto de la línea quedan pendientes. El modelo no representa horarios ni aforos.
+
 ## Rasante y neumáticos en Diego Betancor Suárez
 
 Los cuatro segmentos de la [calle](../core/diego.ts) mantienen su eje de navegación. Las dos trayectorias se separan hasta los centros estimados a partir de los trazos de las flechas. Al pasar junto a la entrada oriental, el eje del aparcamiento llega a estar más cerca que el eje de la propia calle. Si el seguimiento ya está en Diego Betancor Suárez, [la orientación pesa más al valorar ese ramal](../core/network.ts). Al girar y alinearse con el ramal, el término angular desaparece.

@@ -5,6 +5,7 @@ import {
   diegoRow,
   diegoSlab,
 } from "./diego.ts";
+import { paradaRow, paradaHalf, paradaMid } from "./parada.ts";
 import { northRow, northCentre, northHalf, northSite } from "./norte-frame.ts";
 import { northSlab } from "./alferez-norte.ts";
 import { riseRow, riseAxis, halfRise, riseSlab } from "./pirez-rise.ts";
@@ -73,6 +74,14 @@ const rows = [
     delay: 4,
     range: 85,
   },
+  {
+    row: paradaRow,
+    axis: diegoAxis,
+    half: paradaHalf,
+    centre: paradaMid,
+    delay: 4,
+    range: 70,
+  },
 ];
 
 export class SchoolCrossings {
@@ -82,6 +91,7 @@ export class SchoolCrossings {
   palmOccupied = false;
   northOccupied = false;
   diegoOccupied = false;
+  paradaOccupied = false;
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
@@ -89,13 +99,15 @@ export class SchoolCrossings {
     this.riseOccupied =
       this.palmOccupied =
       this.northOccupied =
+      this.paradaOccupied =
       this.diegoOccupied =
         false;
     for (const [j, site] of rows.entries()) {
       const { row: initial, centre } = site;
       const linked = initial === riseRow;
       const north = initial === northRow,
-        diego = initial === diegoRow;
+        diego = initial === diegoRow,
+        parada = initial === paradaRow;
       const here = frame(player, site.axis);
       if (Math.hypot(here.u - initial.u, here.q) > site.range) {
         this.trips[j] = undefined;
@@ -143,6 +155,7 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
+      if (parada && trip.depart !== undefined) this.paradaOccupied = true;
       if (diego && trip.depart !== undefined) this.diegoOccupied = true;
       if (north && trip.depart !== undefined) this.northOccupied = true;
       if (linked && trip.depart !== undefined) {
@@ -166,9 +179,10 @@ export class SchoolCrossings {
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
       }
-      if (north || diego) {
+      if (north || diego || parada) {
         const d = Math.abs(q - centre) - site.half;
-        if (d > 0) person.elevation = (diego ? diegoSlab : northSlab)(row.u, d);
+        if (d > 0)
+          person.elevation = north ? northSlab(row.u, d) : diegoSlab(0, d);
       }
       this.walkers.push(person);
       if (progress === 1) {

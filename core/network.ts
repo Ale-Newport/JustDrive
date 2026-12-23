@@ -115,6 +115,13 @@ import {
   diegoSection,
   diegoWay,
 } from "./diego.ts";
+import {
+  paradaSection,
+  paradaEnd,
+  paradaLane,
+  paradaContact,
+  paradaHeight,
+} from "./parada.ts";
 import { sackWay, sackLane, sackHeight, coverContact } from "./fondo-saco.ts";
 import { radialLane } from "./radiales.ts";
 import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
@@ -489,8 +496,10 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const parada = way?.[0] === diegoWay && p.z < 10648 && p.z > 10564;
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const patches: Patch[] | undefined =
+      parada ||
       diego ||
       service ||
       (way && way[8] < 0) ||
@@ -661,6 +670,7 @@ export class Network {
         if (shopping)
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (parada) paradaContact(point, p.yaw, patch, s.tread, steer, scale);
         if (diego) diegoContact(point, p.yaw, patch, s.tread, steer, scale);
         if (service) coverContact(point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
@@ -784,6 +794,13 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && paradaSection(r[0], i > 0 ? a.z : b.z)) {
+      const u = diegoFrame({
+        x: a.x + (b.x - a.x) * t,
+        z: a.z + (b.z - a.z) * t,
+      }).u;
+      if (u <= paradaEnd) return paradaLane(u, Math.sign(i));
+    }
     if (lane && diegoSection(r[0], i > 0 ? a.z : b.z))
       return diegoLane(
         diegoFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }).u,
@@ -1011,6 +1028,15 @@ export class Network {
   ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
     let h = this.roadSurface(x, z);
+    if (
+      this.palmas &&
+      this.heights &&
+      x > 46221 &&
+      x < 46267 &&
+      z > 10566 &&
+      z < 10647
+    )
+      h = paradaHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

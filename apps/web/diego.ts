@@ -9,6 +9,15 @@ import {
   diegoOpening,
   diegoSlab,
 } from "../../core/diego.ts";
+import {
+  paradaLip,
+  paradaStations,
+  paradaCentre,
+  paradaMarks,
+  paradaOpening,
+  paradaRow,
+} from "../../core/parada.ts";
+import type { Mark } from "../../core/markings.ts";
 import { blend, ease } from "../../core/profile.ts";
 import { flights } from "../../core/diego.json";
 import type { Batch, V } from "./world.ts";
@@ -16,17 +25,19 @@ import { member } from "./matias.ts";
 import { streetPole } from "./street-pole.ts";
 
 export const diegoFinish = `
-    if(gcPosition.x>46208. && gcPosition.x<46253. && gcPosition.z>10638. && gcPosition.z<10739.){
+    if(gcPosition.x>46208. && gcPosition.x<46265. && gcPosition.z>10568. && gcPosition.z<10739.){
       vec2 m=gcPosition.xz-vec2(46231.6,10683.4);
       vec2 p=vec2(dot(m,vec2(.165085,-.98628)),dot(m,vec2(.98628,.165085)));
       bool asphalt=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
       bool stripe=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
       if(abs(p.y)<10.5 && (asphalt||stripe)){
-        float bands=abs(p.y-.3675-.00304*p.x);
+        float bands=abs(p.y-(p.x>42.5?.319+.004*p.x:.3675+.00304*p.x));
         float tread=abs(abs(bands-2.59)-.78);
         float stain=gcNoise(p*vec2(.5,.91));
         float rubber=1.-smoothstep(.068,.46,tread+.09*(stain-.55));
-        float activity=smoothstep(-52.,-38.,p.x)*(1.-smoothstep(27.,42.,p.x));
+        float activity=smoothstep(-52.,-38.,p.x)*(1.-smoothstep(103.,114.,p.x));
+        float pullIn=smoothstep(49.,64.,p.x)*(1.-smoothstep(77.,96.,p.x));
+        rubber=max(rubber,pullIn*(1.-smoothstep(.07,.53,abs(abs(p.y+5.25)-1.02))));
         if(asphalt){
           float parking=smoothstep(5.3,6.6,bands);
           float runoff=gcNoise(p*vec2(.17,4.2))*.52+grain*.19+stain*.29;
@@ -129,7 +140,16 @@ export function diegoScene(
   inside: (x: number, z: number) => boolean,
   posts: Trunk[],
   road: number,
+  parada = false,
 ) {
+  const diegoStationsHere = parada ? paradaStations : diegoStations;
+  const lipAt = parada ? paradaLip : diegoLip;
+  const opening = parada ? paradaOpening : diegoOpening;
+  const marks: (Mark & { yellow?: boolean })[] = parada
+    ? paradaMarks
+    : diegoMarks;
+  const cross = parada ? paradaRow.u : 0;
+  const centre = parada ? paradaCentre : (x: number) => 0.3675 + 0.00304 * x;
   const own = (u: number, q: number) => {
     const p = diegoPoint(u, q);
     return inside(p.x, p.z);
@@ -138,23 +158,34 @@ export function diegoScene(
     const { x, z } = diegoPoint(u, q);
     return [x, net.height(x, z) + h, z];
   };
-  if (own(0, -13.6)) schoolFence(b, props, pos);
+  if (!parada && own(0, -13.6)) schoolFence(b, props, pos);
   // The two sides of the crown are meshed independently. At each
   // junction only the pavement stops, keeping the driving surface intact.
-  for (let j = 1; j < diegoStations.length; j++) {
-    const u = diegoStations[j - 1],
-      v = diegoStations[j],
+  for (let j = 1; j < diegoStationsHere.length; j++) {
+    const u = diegoStationsHere[j - 1],
+      v = diegoStationsHere[j],
       mid = (u + v) / 2;
     if (!own(mid, 0)) continue;
     for (const s of [-1, 1]) {
-      const edge = (x: number) => diegoLip(x, s);
-      const centre = (x: number) => 0.3675 + 0.00304 * x;
+      const edge = (x: number) => lipAt(x, s);
       const band = (x: number, k: number) =>
         pos(x, blend(centre(x), edge(x), k / 9));
       for (let k = 0; k < 9; k++)
         b.quad(band(u, k), band(v, k), band(v, k + 1), band(u, k + 1), road);
-      if (diegoOpening(mid, s)) continue;
+      if (opening(mid, s)) continue;
       const breadth = (x: number) => {
+        if (parada) {
+          const back =
+            s > 0
+              ? blend(11.84, 10.48, ease(x, 83, 91))
+              : blend(9.64, 11.67, ease(x, 78, 87));
+          const w = blend(
+            2.1,
+            back - s * edge(x),
+            ease(x, 46, 53) * ease(x, 114, 106),
+          );
+          return Math.max(0.96, w);
+        }
         const baseline = s > 0 ? 11.51 + 0.0029 * x : -wallLine(x);
         const back = blend(
           s * edge(x) + 2.1,
@@ -167,7 +198,7 @@ export function diegoScene(
       };
       const at = (x: number, d: number, h: number) => {
         const depth = d < 0 ? breadth(x) : d;
-        return pos(x, edge(x) + s * depth, diegoSlab(x, depth) + h);
+        return pos(x, edge(x) + s * depth, diegoSlab(x - cross, depth) + h);
       };
       const course = (
         a: number,
@@ -200,7 +231,7 @@ export function diegoScene(
         Math.floor(mid * 1.6) % 2 ? 0xb9ac9d : 0xc9bdab,
       );
       course(0.178, 0.208, 0, 0, 0x857867);
-      const tactile = Math.abs(mid) < 1.76;
+      const tactile = Math.abs(mid - cross) < 1.76;
       if (tactile) course(0.208, 0.808, 0, 0, 0xad6c50, true);
       const left = tactile ? 0.808 : 0.208;
       if (breadth(mid) > 2) {
@@ -213,14 +244,14 @@ export function diegoScene(
   // Kerb warning tiles have a small, raised stud pattern and a drop
   // under each entrance. Only the continuous wedge affects the tyre.
   for (const side of [-1, 1]) {
-    const lip = diegoLip(0, side);
-    if (!own(0, lip)) continue;
+    const lip = lipAt(cross, side);
+    if (!own(cross, lip)) continue;
     for (let k = 0; k < 44; k++)
       for (let j = 0; j < 7; j++) {
         const x = (k - 21.5) * 0.0785,
           q = 0.27 + j * 0.078;
         const stud = (u: number, d: number, h: number) =>
-          pos(x + u, lip + side * (q + d), diegoSlab(x, q + d) + h);
+          pos(cross + x + u, lip + side * (q + d), diegoSlab(x, q + d) + h);
         b.quad(
           stud(-0.017, 0, 0.009),
           stud(0, -0.017, 0.009),
@@ -235,7 +266,8 @@ export function diegoScene(
     a: [x, z],
     b: [X, Z],
     width,
-  } of diegoMarks) {
+    yellow,
+  } of marks) {
     if (!own((x + X) / 2, (z + Z) / 2)) continue;
     const l = Math.hypot(X - x, Z - z),
       n = Math.ceil(l / 0.56);
@@ -251,19 +283,27 @@ export function diegoScene(
         mark(j + 1, -1),
         mark(j + 1, 1),
         mark(j, 1),
-        0xede8d6,
+        yellow ? 0xdeac40 : 0xede8d6,
       );
   }
-  for (const [u, s] of [
-    [-36, -1],
-    [-12.32, 1],
-    [2.65, 1],
-    [21, -1],
-    [32, 1],
-  ]) {
-    const q = diegoLip(u, s) + s * 0.49;
+  for (const [u, s] of parada
+    ? [
+        [53, -1],
+        [64.89, 1],
+        [84, -1],
+        [90.13, 1],
+        [104, -1],
+      ]
+    : [
+        [-36, -1],
+        [-12.32, 1],
+        [2.65, 1],
+        [21, -1],
+        [32, 1],
+      ]) {
+    const q = lipAt(u, s) + s * 0.49;
     if (!own(u, q)) continue;
-    const [x, y, z] = pos(u, q, diegoSlab(u, 0.49));
+    const [x, y, z] = pos(u, q, diegoSlab(u - cross, 0.49));
     posts.push({ x, z, radius: 0.1, fixture: "lamp" });
     streetPole(
       props,
@@ -407,11 +447,12 @@ export function diegoFront(
   f: Position,
   near: boolean,
 ) {
-  const index = [462459, 462423, 462387].indexOf(raw[1]);
+  const index = [462459, 462423, 462387, 462568].indexOf(raw[1]);
   if (index < 0 || w < 20 || w > 22) return false;
   const at = (u: number, y: number, d = 0) => f(u, y, sign * d);
   const [x, , z] = at(w / 2, top);
-  if (Math.abs(diegoFrame({ x, z }).q - 11.45) > 0.13) return false;
+  if (Math.abs(diegoFrame({ x, z }).q - (index === 3 ? 11.82 : 11.45)) > 0.13)
+    return false;
   const panel = (
     a: number,
     c: number,
@@ -437,8 +478,8 @@ export function diegoFront(
     col: number,
   ) => b.quad(at(u, y, d), at(u, y, D), at(u, h, D), at(u, h, d), col);
   const base = top - 27.9;
-  const plaster = [0xdac6a0, 0xdbc0aa, 0xdfc396][index],
-    facing = [0xa85d4d, 0xc78766, 0xb55a45][index];
+  const plaster = [0xdac6a0, 0xdbc0aa, 0xdfc396, 0xd4bea1][index],
+    facing = [0xa85d4d, 0xc78766, 0xb55a45, 0xa86049][index];
   const ledge = 0xefe3d0,
     iron = 0x3e4947;
   panel(0, w, ground, top, 0.023, plaster);

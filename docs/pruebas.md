@@ -1,5 +1,57 @@
 # Validación de JustDrive
 
+## Línea 24 y paso de Parque Atlántico
+
+El 23 de diciembre de 2026 se reprodujo [parada.json](../core/parada.json) con el PBF de Canarias y tres recortes del IGN. Su SHA-256 fue `7dca8dab2645eb6d37b9153d32765a933381763bf28eb784bf80a69720ca7b35`. Pasaron Ruff, Prettier, la compilación, 550 pruebas de Node y cuatro de Python. Vite avisó del tamaño de los tres módulos principales.
+
+### Entrada al apartadero y cesión
+
+La primera guía de la guagua situaba algunas ruedas sobre la acera. Al intersectar la malla se encontró una diferencia de hasta 13,82 cm con la cota de la calzada. Se corrigieron la entrada y la salida, el punto de detención y el suavizado de la [guía](ingenieria.md#el-apartadero-de-diego-betancor-suárez). El [barrido por la carrocería](../tests/parada.test.ts) probó ambos laterales en 27 posiciones, avanzando de 10 en 10 cm en la ruta. La separación del bordillo superó 4 cm en el tramo nuevo y el costado junto a la puerta delantera quedó a unos 37 cm en la parada. La caja de la guagua excluye los espejos.
+
+Con el peatón esperando antes de la llegada, la guagua frenó antes de la raya, dejó libre el paso, abrió las puertas con las ruedas paradas y retomó la marcha. Se probaron las dos condiciones de firme. En la primera serie de 64 semillas se bloqueó la salida en la semilla 41 tanto en seco como en lluvia. Un coche que iba recto y otro que giraba a la derecha hacia el aparcamiento se cedían mutuamente el paso. Se separó ese caso del giro a la izquierda.
+
+En la [prueba final](../tools/diego-traffic.mjs) se alternaron tres densidades en 128 semillas por firme, con 90 s simulados por sesión. Hubo 256 llegadas con apertura completa y 256 salidas de la guagua más allá de la calle lateral. Los peatones completaron 512 cruces. Hubo 54.606 comprobaciones de vehículo frente a peatón en seco y 56.513 en lluvia. De las 111.119 comprobaciones, 76.694 correspondieron a la guagua. En la zona observada no se detectó solapamiento con peatones, con otros vehículos activos ni con los 14 estacionados. Son escenarios simulados con un observador al oeste del paso.
+
+![Peatón en las diez franjas del paso junto a Parque Atlántico](media/parada-paso.jpg)
+
+### Apoyos, dirección y frenada
+
+Con 6.744 posiciones por perfil y las mismas trayectorias, el máximo residuo diagonal entre ruedas bajó de 6,33 a 5,92 mm y la inclinación transversal máxima pasó del 2,94 al 1,94 %. En la primera prueba el conductor automático se desvió hasta 19,9 cm a 24 km/h. Tras alargar las transiciones de ambos carriles, el [ensayo](../tools/diego-drive.mjs) completó 96 recorridos de 70 m a 120 Hz con objetivos de 24 y 34 km/h, las doce carrocerías, ambos sentidos y dos condiciones de firme. La desviación máxima fue de 9,52 cm, la carga mínima de rueda superó 1.590 N y la distancia mínima al estacionamiento fue de 1,32 m. Se repitieron también los 96 recorridos en los 80 m del colegio.
+
+En cada par de frenadas se usó la misma geometría y se sustituyó el agarre de la pintura por el del asfalto en el control. El eje delantero empezó unos 44 cm antes de la primera línea de detención. Las distancias describen el simulador con el embrague desacoplado y sin tiempo de reacción.
+
+| Inicio | Firme simulado | Pares | Distancia con pintura | Diferencia frente al control |
+|---|---|---:|---:|---:|
+| 24 km/h | Seco | 24 | 2,38–3,34 m | 0–5,3 cm |
+| 24 km/h | 3 mm de agua | 24 | 3,63–4,96 m | 12,8–50,2 cm |
+| 34 km/h | Seco | 24 | 4,76–6,69 m | 2,7–25,5 cm |
+| 34 km/h | 3 mm de agua | 24 | 7,60–10,75 m | 74,7–145,7 cm |
+
+### Vistas y rendimiento
+
+Se comprobaron en Chrome 20 vistas de Hoya con cuatro configuraciones de detalle, lluvia y luz. El [barrido de la geometría](../tools/check-hill.mjs) evaluó 2.232 puntos en ambos carriles, 837 en el recorrido del apartadero, 1.161 en las marcas y 1.204 en los rebajes. Se repitieron diez vistas al atardecer tras subdividir el remate de las plazas. El máximo error vertical en el recorrido de la guagua fue de 16,21 mm, incluida la elevación visual de 16 mm de la pintura. También se probaron siete vistas en Siete Palmas con lluvia nocturna, tráfico y peatones.
+
+Edge agotó la espera en el primer intento durante una recarga del servidor de desarrollo. Al repetir la serie con el servidor estable, Edge 159, Firefox 162 y WebKit 27.2 llegaron a 22 km/h y generaron el informe desde la parada 74 con lluvia nocturna.
+
+En Electron a 1.920 × 1.080 en Apple M2 Max, con cabina, tráfico alto y lluvia a las 22:38, el arranque con perfil nuevo tardó 16,93 s en cargar la escena. Al reutilizar el perfil tardó 3,25 s. Las 16 ventanas registraron entre 47,18 y 52,64 Hz, con una media de 50,02 Hz. Hubo un intervalo de más de 50 ms, de 50,4 ms. Faltan 60 FPS sostenidos y mediciones en otras GPU.
+
+### Repetición en local
+
+Usa el mapa preparado y coloca en `.cache` el [extracto canario](../geo/sources.json) y los tres JPEG `parada`, `parada21` y `parada18` del [manifiesto](../geo/north.json). Para las capturas inicia el servidor local en el puerto 5173. Repite el primer grupo de vistas con `--rain`, `--night --rain` y `--low --night`.
+
+```sh
+.venv/bin/python geo/parada.py
+node --import tsx --test tests/parada.test.ts
+node --import tsx tools/diego-drive.mjs --parada
+node --import tsx tools/diego-traffic.mjs 128 --parada
+node tools/park-front.mjs --saramago diegoParadaPlan diegoBus diegoBusHigh diegoBusRamp diegoBusWalk diegoBusLeaving diegoCanopy diegoCross diegoTransition diegoNewFront diegoRide diegoNorthRide diegoRetail diegoRetailLow diegoParque diegoSteps diegoPlan diegoWait hillPlan diegoLong
+node tools/park-front.mjs --saramago --dusk diegoParque diegoCanopy diegoBus diegoBusHigh diegoBusWalk diegoBusLeaving diegoParadaPlan diegoRetailLow diegoRide diegoNorthRide
+node tools/park-front.mjs --avenue --night --rain paseoArm0 paseoArm1 paseoArm2 paseoRing paseoSouth paseoBus paseoFoot
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --parada-74
+npm run build
+node tools/benchmark-desktop.mjs --parada-74 --night
+```
+
 ## El paso del colegio en Diego Betancor Suárez
 
 El 23 de diciembre de 2026 se volvió a generar [diego.json](../core/diego.json) con las mismas tres ortofotos del IGN. Se reprodujo el SHA-256 `7b584b8d29062df9c46ae44c3139b11714d46b9dbfe961836028bf96aa0f2d2a`. Pasaron la compilación, 543 pruebas de Node, cuatro de Python y Ruff sobre el extractor. Vite avisó del tamaño de los tres módulos principales.

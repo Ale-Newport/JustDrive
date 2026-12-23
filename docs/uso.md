@@ -336,6 +336,16 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### La guagua de la parada 74
+
+En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Parada 74** con tráfico activado. Mantén el freno con **S**. La guagua amarilla de la línea 24 viene de frente, se aparta junto a [la marquesina](media/parada-marquesina.jpg) y abre las puertas. Cuando enciende el intermitente izquierdo, mira cómo vuelve a su carril.
+
+![La 24 vuelve al carril con lluvia de noche en JustDrive](media/parada-salida.jpg)
+
+Para ir en el mismo sentido que la guagua, elige **Diego Betancor Suárez · Desde Sargento Provisional**. Pulsa **C** hasta ver [la cabina](media/parada-cabina.jpg). El paso está a unos 14 m de la salida. Espera al peatón antes de la línea transversal. La parada queda más adelante, a la derecha.
+
+La [ruta simulada](palmas.md#la-parada-74-y-parque-atlántico) termina en la misma calle. Con el tráfico desactivado se conservan los turismos estacionados, los locales y las marcas de la calzada.
+
 ### El paso de Diego Betancor Suárez
 
 En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Desde el sur**. Activa el tráfico y mantén el freno unos segundos. Verás los bloques de viviendas a la derecha y el colegio tras la fila de árboles a la izquierda. Un peatón espera en el rebaje de la derecha. Si tiene espacio para cruzar, avanza hacia la verja del colegio. Su llegada depende de los vehículos que se acercan por ambos lados.

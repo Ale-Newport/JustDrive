@@ -52,6 +52,7 @@ try {
       const { View } = await import("/apps/web/view.ts");
       const { settings } = await import("/apps/web/state.ts");
       const { FreeCamera } = await import("/apps/web/free-camera.ts");
+      const { paradaLane } = await import("/core/parada.ts");
       const { diegoPoint, diegoLane } = await import("/core/diego.ts");
       const { sackPoint, sackLane } = await import("/core/fondo-saco.ts");
       const { hillPoint, courtPoint } = await import("/core/graderio.ts");
@@ -235,7 +236,10 @@ try {
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : diego
-              ? diegoLane(u, name.startsWith("diegoNorth") ? -1 : 1)
+              ? (u > 42.5 ? paradaLane : diegoLane)(
+                  u,
+                  name.startsWith("diegoNorth") ? -1 : 1,
+                )
               : school && name.startsWith("sack")
                 ? sackLane(u, name.startsWith("sackOut") ? -1 : 1)
                 : school && arm >= 21
@@ -464,6 +468,40 @@ try {
             reversing: other.reversing,
             indicator: other.indicator,
             speed: other.v,
+          };
+        }
+        if (diego && name.startsWith("diegoBus")) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { line24 } = await import("/core/transit.ts");
+          const tr = new Traffic(net, 1, 1, rain);
+          const observer = diegoPoint(76, 15);
+          tr.service.populate(observer, []);
+          const leave = name === "diegoBusLeaving";
+          for (
+            let j = 0;
+            j <= (leave ? 726 : name === "diegoBusWalk" ? 284 : 371);
+            j++
+          )
+            tr.tick(1 / 30, j / 30, observer);
+          const a = tr.service.actors.find((p) => p.bus === line24);
+          if (
+            !a ||
+            (leave
+              ? a.indicator !== -1
+              : name === "diegoBusWalk"
+                ? !tr.school.paradaOccupied
+                : a.platform !== 74 || a.doors !== 1)
+          )
+            throw Error("Falta servicio de la 24");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            line: 24,
+            indicator: a.indicator,
+            speed: a.v,
+            doors: a.doors,
+            kneel: a.kneel,
+            platform: a.platform,
           };
         }
         if (diego && name.startsWith("diegoWait")) {
@@ -768,9 +806,9 @@ try {
             throw Error("Piloto de marcha atrás incorrecto");
         }
         let coverage;
-        if (diego && name === "diegoPlan") {
+        if (diego && (name === "diegoPlan" || name === "diegoParadaPlan")) {
           const { checkDiego } = await import("/tools/check-hill.mjs");
-          coverage = checkDiego(view.world, net);
+          coverage = checkDiego(view.world, net, name === "diegoParadaPlan");
         }
         if (school && name === "hillPlan") {
           const { checkHill } = await import("/tools/check-hill.mjs");
@@ -1639,6 +1677,23 @@ try {
         ["pitchBasket", 9, 2, [12.4, -26.2, 2.4], [7.3, -39.15, 3.8], 23],
         ["pitchHall", 9, 2, [14, -32, 4.2], [32, -31, 1.45], 23],
         ["pitchGround", 9, 2, [20, -21, 47], [20, -21.03, 0], 23],
+
+        ["diegoRetail", 65, 2, [77, -28, 61], [77, -28.01, 0], 23],
+        ["diegoRetailLow", 85, 2, [96, 3.8, 3.6], [83, -14, 2], 23],
+        ["diegoParque", 51, 2, [59, -0.84, 2], [70, -11.8, 1.37], 23],
+        ["diegoSteps", 62, 2, [90, 3.16, 1.81], [98, 1.7, 0.73], 23],
+        ["diegoParadaPlan", 65, 2, [78, 0, 45], [78, -0.01, 0], 23],
+        ["diegoBus", 46, 2, [55, 1.8, 2.4], [69, -5.85, 1.55], 23],
+        ["diegoBusHigh", 48, 2, [54, 6.42, 11.31], [71, -4.1, 0.64], 23],
+        ["diegoBusRamp", 51, 2, [63, -7.2, 1.73], [71, -6.54, 1.67], 23],
+        ["diegoBusWalk", 49, 2, [92, 4.35, 2.8], [99, 0.22, 1.12], 23],
+        ["diegoBusLeaving", 46, 2, [47, 1.2, 3.8], [61, -4.2, 1.3], 23],
+        ["diegoCanopy", 51, 2, [62.2, -2.16, 1.75], [66.1, -8.4, 1.51], 23],
+        ["diegoCross", 68, 2, [98.9, 0, 18], [98.9, -0.01, 0], 23],
+        ["diegoTransition", 72, 2, [47, 0, 21], [47, -0.01, 0], 23],
+        ["diegoNewFront", 71, 2, [55, -3, 3.24], [70, 11.3, 7.63], 23],
+        ["diegoRide", 51, 1, null, null, 23],
+        ["diegoNorthRide", 112.8, 1, null, null, 23],
         ["diegoWait", -31, 2, [-5, 4.96, 2.38], [0.3, -1.9, 1.16], 23],
         ["diegoWaitHigh", -31, 2, [10, 7.99, 13.4], [0, -1.9, 0.2], 23],
         ["diegoPlan", -17, 2, [-4, 0, 49], [-4, -0.01, 0], 23],

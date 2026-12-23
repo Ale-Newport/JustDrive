@@ -1,4 +1,4 @@
-// node --import tsx tools/diego-traffic.mjs [seeds]
+// node --import tsx tools/diego-traffic.mjs [seeds] [--parada]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
@@ -12,7 +12,16 @@ import {
   diegoWay,
 } from "../core/diego.ts";
 
-const seeds = Number(process.argv[2] ?? 16);
+import { paradaNode, paradaRow, paradaCars } from "../core/parada.ts";
+import { line24, busBody } from "../core/transit.ts";
+const parada = process.argv.includes("--parada");
+const origin = parada ? paradaRow.u : 0;
+const shape = (a) =>
+  a.bus === undefined ? cars[trafficModel(a.slot)] : busBody;
+const seeds = Number(
+  process.argv.slice(2).find((arg) => arg !== "--parada") ?? 16,
+);
+assert.ok(Number.isInteger(seeds) && seeds > 0);
 const issues = [];
 for (const wet of [false, true]) {
   let walkers = 0,
@@ -20,9 +29,14 @@ for (const wet of [false, true]) {
     seen = 0,
     passed = 0,
     checks = 0;
-  const watch = diegoPoint(0, -18);
+  let board = 0,
+    left = 0,
+    busChecks = 0;
+  const watch = diegoPoint(origin, -18);
   for (let seed = 0; seed < seeds; seed++) {
     const t = new Traffic(net, (seed % 3) + 1, seed, wet);
+    let served = false,
+      departed = false;
     const known = new Set(),
       waiting = new Set(),
       done = new Set(),
@@ -30,12 +44,19 @@ for (const wet of [false, true]) {
     for (let n = 0; n < 2700; n++) {
       if (n % 30 === 0) t.populate(watch);
       t.tick(1 / 30, n / 30, watch, 0);
-      const nearby = t.agents.filter((a) => {
+      const guagua = t.service.actors.find((a) => a.bus === line24);
+      if (parada && guagua) {
+        if (guagua.doors === 1 && guagua.platform === 74) served = true;
+        if (served && diegoFrame(guagua).u < 39) departed = true;
+      }
+      const nearby = t.participants.filter((a) => {
         const { u, q } = diegoFrame(a);
-        return u > -50 && u < 40 && Math.abs(q) < 12.5;
+        return (
+          (parada ? u > 39 && u < 114 : u > -50 && u < 40) && Math.abs(q) < 12.5
+        );
       });
       const people = t.school.walkers.filter(
-        (w) => Math.abs(diegoFrame(w).u) < 0.1,
+        (w) => Math.abs(diegoFrame(w).u - origin) < 0.1,
       );
       for (const p of people) if (p.progress === 1) walkers++;
       const issue = (a, b, kind) => {
@@ -51,38 +72,54 @@ for (const wet of [false, true]) {
         issues.push({ wet, seed, n, kind, a: info(a), b: info(b) });
       };
       for (const [i, a] of nearby.entries()) {
-        const s = cars[trafficModel(a.slot)],
+        const s = shape(a),
           { u } = diegoFrame(a);
         if (net.way(a.edge)[0] === diegoWay) {
           known.add(a);
-          if (Math.sign(a.edge) * u >= 6) done.add(a);
+          if (Math.sign(a.edge) * (u - origin) >= 6) done.add(a);
           if (
-            t.school.requested.has(diegoNode) &&
+            t.school.requested.has(parada ? paradaNode : diegoNode) &&
             a.v < 0.1 &&
-            Math.abs(u) < 16
+            Math.abs(u - origin) < 16
           )
             waiting.add(a);
         }
         for (const b of people) {
           checks++;
+          if (a === guagua) busChecks++;
           if (hullContact(a, s, b, { length: 0.54, width: 0.54 }))
             issue(a, b, "walker");
         }
-        for (const b of diegoCars)
+        for (const b of parada ? paradaCars : diegoCars)
           if (Math.abs(b.z - a.z) < 7 && hullContact(a, s, b, cars[b.index]))
             issue(a, b, "parked");
         for (let k = 0; k < i; k++) {
           const b = nearby[k];
-          if (hullContact(a, s, b, cars[trafficModel(b.slot)]))
-            issue(a, b, "vehicle");
+          if (hullContact(a, s, b, shape(b))) issue(a, b, "vehicle");
         }
       }
     }
+    if (served) board++;
+    if (departed) left++;
     seen += known.size;
     stops += waiting.size;
     passed += done.size;
   }
-  console.log({ wet, seeds, walkers, stops, seen, passed, checks });
+  if (parada) {
+    assert.equal(board, seeds);
+    assert.equal(left, seeds);
+    assert.ok(busChecks > 0);
+  }
+  console.log({
+    wet,
+    seeds,
+    walkers,
+    stops,
+    seen,
+    passed,
+    checks,
+    ...(parada ? { board, left, busChecks } : {}),
+  });
 }
 console.log(issues.length, JSON.stringify(issues.slice(0, 12)));
 assert.equal(issues.length, 0);

@@ -121,31 +121,39 @@ export const diegoStations = [
     ...Array.from({ length: 89 }, (_, j) => -5.5 + j * 0.125),
   ]),
 ].sort((a, b) => a - b);
-export const diegoKerbs = diegoStations.slice(1).flatMap((v, i) => {
-  const u = diegoStations[i],
-    mid = (u + v) / 2;
-  const height = diegoSlab(mid, 0);
-  if (height < 0.072) return [];
-  return [-1, 1]
-    .filter((s) => !diegoOpening(mid, s))
-    .map((side) => {
-      const a = diegoPoint(u, diegoLip(u, side)),
-        b = diegoPoint(v, diegoLip(v, side));
-      const length = Math.hypot(b.x - a.x, b.z - a.z),
-        tx = (b.x - a.x) / length,
-        tz = (b.z - a.z) / length;
-      return {
-        x: a.x,
-        z: a.z,
-        tx,
-        tz,
-        nx: side * tz,
-        nz: -side * tx,
-        height,
-        length,
-      };
-    });
-});
+export function stripKerbs(
+  stations: number[],
+  lip: typeof diegoLip,
+  opening: typeof diegoOpening,
+  crossing: number,
+) {
+  return stations.slice(1).flatMap((v, i) => {
+    const u = stations[i],
+      mid = (u + v) / 2;
+    const height = diegoSlab(mid - crossing, 0);
+    if (height < 0.072) return [];
+    return [-1, 1]
+      .filter((s) => !opening(mid, s))
+      .map((side) => {
+        const a = diegoPoint(u, lip(u, side)),
+          b = diegoPoint(v, lip(v, side));
+        const length = Math.hypot(b.x - a.x, b.z - a.z),
+          tx = (b.x - a.x) / length,
+          tz = (b.z - a.z) / length;
+        return {
+          x: a.x,
+          z: a.z,
+          tx,
+          tz,
+          nx: side * tz,
+          nz: -side * tx,
+          height,
+          length,
+        };
+      });
+  });
+}
+export const diegoKerbs = stripKerbs(diegoStations, diegoLip, diegoOpening, 0);
 
 export const diegoMarks: Mark[] = stripes.map(({ lo, hi, q, width }) => ({
   a: [lo, q],
@@ -186,47 +194,56 @@ for (const [dir, stem] of [
     });
   }
 }
-const ink = coverage(diegoMarks);
-export function diegoContact(
-  p: Point,
-  yaw: number,
-  patch: Patch,
-  tread = 0.2,
-  steer = 0,
-  scale = 1,
+export function stripContact(
+  marks: Mark[],
+  crossing: number,
+  west: number,
+  east: number,
 ) {
-  const { u, q } = diegoFrame(p),
-    heading = yaw - diegoAxis.yaw;
-  const share = ink(u, q, heading + steer, tread, 0, scale);
-  if (share > 0) {
-    patch.paintShare = share;
-    patch.height = 0.001 * share;
-    if (share >= 0.5) patch.material = "paint";
-  }
-  const side = q > 0 ? 1 : -1;
-  const lip = side > 0 ? east : west;
-  const d = Math.abs(q) - lip;
-  if (Math.abs(u) >= 3 || d < -0.25 || d > 2.65) return;
-  const fade = (x: number, h: number) =>
-    ease(Math.abs(x), 3, 2.52) * ease(h, 2.65, 2.05);
-  const rise = (x: number, y: number) => {
-    const depth = side * y - lip;
-    return diegoSlab(x, depth) * ease(depth, -0.2, 0.2) * fade(x, depth);
+  const ink = coverage(marks);
+  return function (
+    p: Point,
+    yaw: number,
+    patch: Patch,
+    tread = 0.2,
+    steer = 0,
+    scale = 1,
+  ) {
+    const { u: station, q } = diegoFrame(p),
+      heading = yaw - diegoAxis.yaw;
+    const share = ink(station, q, heading + steer, tread, 0, scale);
+    if (share > 0) {
+      patch.paintShare = share;
+      patch.height = 0.001 * share;
+      if (share >= 0.5) patch.material = "paint";
+    }
+    const u = station - crossing;
+    const side = q > 0 ? 1 : -1;
+    const lip = side > 0 ? east : west;
+    const d = Math.abs(q) - lip;
+    if (Math.abs(u) >= 3 || d < -0.25 || d > 2.65) return;
+    const fade = (x: number, h: number) =>
+      ease(Math.abs(x), 3, 2.52) * ease(h, 2.65, 2.05);
+    const rise = (x: number, y: number) => {
+      const depth = side * y - lip;
+      return diegoSlab(x, depth) * ease(depth, -0.2, 0.2) * fade(x, depth);
+    };
+    support(
+      u,
+      q,
+      heading,
+      patch,
+      tread,
+      steer,
+      scale,
+      () => lip,
+      rise,
+      fade(u, d),
+      side,
+    );
   };
-  support(
-    u,
-    q,
-    heading,
-    patch,
-    tread,
-    steer,
-    scale,
-    () => lip,
-    rise,
-    fade(u, d),
-    side,
-  );
 }
+export const diegoContact = stripContact(diegoMarks, 0, west, east);
 
 const profile = groundProfile<Network>(-55, 45, (u) =>
   diegoPoint(u, centre(u)),

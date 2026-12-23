@@ -1,5 +1,7 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  ["--parada-74", "Diego Betancor Suárez · Parada 74"],
+  ["--parada-norte", "Diego Betancor Suárez · Desde Sargento Provisional"],
   ["--diego-north", "Diego Betancor Suárez · Desde el norte"],
   ["--diego-south", "Diego Betancor Suárez · Desde el sur"],
   ["--fondo-saco", "Hoya del Enamorado · Vía de servicio del colegio"],

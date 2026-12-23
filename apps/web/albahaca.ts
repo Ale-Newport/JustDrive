@@ -9,6 +9,7 @@ import {
   laneCentre,
   schoolSurvey,
 } from "../../core/saramago.ts";
+import { paradaStop } from "../../core/parada.ts";
 import survey from "../../core/transit.json";
 import { offset, type Parked } from "../../core/parking.ts";
 import { clamp, rng, type Network, type Pose } from "../../core/network.ts";
@@ -18,6 +19,7 @@ import { box } from "./car.ts";
 export const yardWalk = 2.58;
 export const yardFence = laneCentre - curb - yardWalk - 0.09;
 export const customProps = new Set([
+  paradaStop.id,
   survey.west.id,
   survey.centre.id,
   survey.east.id,

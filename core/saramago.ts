@@ -1,3 +1,4 @@
+import { paradaNode, paradaSetback } from "./parada.ts";
 import { diegoNode, diegoSetback } from "./diego.ts";
 import { northMarks, northGrates, northRamp } from "./alferez-norte.ts";
 import { nearNorth, northNode, northSetback } from "./norte-frame.ts";
@@ -53,6 +54,7 @@ export const corridor = (r: Way, z: number) =>
   r[0] === 44886592 && z > 10660 && z < 10810;
 export const busBays = (r: Way, z: number) => corridor(r, z) && z > 10790;
 export const schoolCrossing = (id?: number) =>
+  id === paradaNode ||
   id === diegoNode ||
   id === northNode ||
   id === palmNode ||
@@ -82,6 +84,7 @@ export const schoolRows = walk.crossings.map(({ node, stripes }, i) => {
   };
 });
 export function schoolSetback(node: number, edge: number) {
+  if (node === paradaNode) return paradaSetback(edge);
   if (node === diegoNode) return diegoSetback(edge);
   if (node === northNode) return northSetback(edge);
   if (node === palmNode) return palmSetback(edge);

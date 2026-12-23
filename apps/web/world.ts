@@ -124,6 +124,8 @@ import { exitCut } from "../../core/mouth-frame.ts";
 import { northCars } from "../../core/alferez-norte.ts";
 import { northCut, northSurvey } from "../../core/norte-frame.ts";
 import { diegoScene, diegoFinish, diegoFront, diegoRoof } from "./diego.ts";
+import { paradaSection, paradaCars, paradaTrim } from "../../core/parada.ts";
+import { stop74, retailBuilding } from "./parada.ts";
 import { diegoCars, diegoSection } from "../../core/diego.ts";
 import { serviceScene, serviceTerrain } from "./fondo-saco.ts";
 import { sackWay, sackCars, sackEnd } from "../../core/fondo-saco.ts";
@@ -825,6 +827,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     hoya = hoyaBlock(raw),
     h = buildingHeight(raw, net) - (hoya ? upperStep : 0),
     top = Math.max(...levels) + h;
+  if (retailBuilding(b, raw, top, ground, near)) return;
   const walls = [
       0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
       0xd5c4aa,
@@ -1145,6 +1148,7 @@ export class World {
       ...radialCars,
       ...sackCars,
       ...diegoCars,
+      ...paradaCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1794,6 +1798,21 @@ export class World {
       Math.abs(originZ + 80 - 10688) < 144
     )
       diegoScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
+    if (
+      Math.abs(originX + 80 - 46245) < 112 &&
+      Math.abs(originZ + 80 - 10607) < 133
+    ) {
+      diegoScene(
+        b,
+        props,
+        net,
+        inside,
+        trees,
+        this.wet ? 0x343b40 : asphalt,
+        true,
+      );
+      stop74(group, props, net, inside, trees);
+    }
     avenuesScene(
       b,
       props,
@@ -1957,9 +1976,12 @@ export class World {
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
-      const trim =
-        diegoSection(r[0], a.z) ||
-        (r[0] === 1304250006 && a.x === 46235.5 && a.z === 10660.1)
+      const trim = paradaSection(r[0], a.z)
+        ? a.z === 10641.5
+          ? { start: 0, end: 0 }
+          : { start: paradaTrim, end: l }
+        : diegoSection(r[0], a.z) ||
+            (r[0] === 1304250006 && a.x === 46235.5 && a.z === 10660.1)
           ? { start: 0, end: 0 }
           : r[0] === sackWay
             ? { start: 0, end: Math.max(0, l - sackEnd) }

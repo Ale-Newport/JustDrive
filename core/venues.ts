@@ -469,6 +469,15 @@ export const venues: (Point & {
     road: diegoPoint(reverse ? 34 : -35, 0),
     reverse,
   })),
+  ...[false, true].map((reverse) => ({
+    name:
+      "Diego Betancor Suárez · " +
+      (reverse ? "Desde Sargento Provisional" : "Parada 74"),
+    way: diegoWay,
+    ...diegoPoint(reverse ? 99 : 67, 0),
+    road: diegoPoint(reverse ? 112.8 : 51, 0.5),
+    reverse,
+  })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

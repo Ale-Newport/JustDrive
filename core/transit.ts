@@ -4,6 +4,19 @@ import { avenues, avenueEdge, avenuePose, crossingAt } from "./avenue.ts";
 import { at, frame, signalPlan } from "./lights.ts";
 import { approachingEntry } from "./ring-lanes.ts";
 import plan from "./transit.json";
+import { diegoFrame, diegoWay } from "./diego.ts";
+import {
+  paradaNode,
+  paradaLane,
+  paradaStart,
+  paradaEnd,
+  paradaStop,
+} from "./parada.ts";
+
+export const line24 = plan.routes.length + avenues.length;
+const street24 = { destination: "Puerto", stops: [paradaStop] };
+const avenueRoute = (index: number) =>
+  index >= plan.routes.length && index < line24;
 import {
   angle,
   clamp,
@@ -118,7 +131,7 @@ export class BusPath {
   readonly curves: { station: number; speed: number }[] = [];
   length = 0;
   get terminus() {
-    return this.length - (this.direction >= plan.routes.length ? 43 : 28);
+    return this.length - (avenueRoute(this.direction) ? 43 : 28);
   }
   constructor(
     net: Network,
@@ -126,7 +139,10 @@ export class BusPath {
     readonly edges: number[],
   ) {
     const track = avenues[direction - plan.routes.length];
-    const route = track?.route ?? plan.routes[direction];
+    const route =
+      direction === line24
+        ? street24
+        : (track?.route ?? plan.routes[direction]);
     const joins: number[] = [];
     const controls: number[] = [];
     const first = edges.findIndex((i) => feriaRing.has(net.way(i)[0]));
@@ -144,6 +160,11 @@ export class BusPath {
         const p = track
           ? avenuePose(track, frame(origin, track.site).u, true)
           : origin;
+        if (direction === line24) {
+          const { u } = diegoFrame(origin);
+          if (u >= paradaStart && u <= paradaEnd)
+            Object.assign(p, paradaLane(u, -1, true));
+        }
         if (net.way(edge)[0] === 44886592 || net.way(edge)[0] === 1248256105) {
           const { along } = local(p, albahaca),
             sign = direction === 0 ? 1 : -1;
@@ -166,7 +187,14 @@ export class BusPath {
     for (const radius of [13, 10, 8]) {
       const src = this.samples.map(({ x, z }) => ({ x, z }));
       this.samples.forEach((v, i) => {
-        const r = Math.min(i, src.length - 1 - i, radius);
+        // Preserve the parallel section between the two transitions into the lay-by.
+        const r = Math.min(
+          i,
+          src.length - 1 - i,
+          direction === line24 && v.edge === edges[1]
+            ? Math.ceil(radius * 0.59)
+            : radius,
+        );
         let x = 0,
           z = 0;
         for (let j = i - r; j <= i + r; j++) {
@@ -197,7 +225,8 @@ export class BusPath {
         distance(a, stop) < distance(b, stop) ? a : b,
       );
       if (distance(nearest, stop) > 9) return;
-      let station = nearest.station - 4.1;
+      // Centre both doors on the level length of the bay.
+      let station = nearest.station - (stop.ref === 74 ? 1.12 : 4.1);
       if (stop.ref === 663 || stop.ref === 670) {
         const along = stop.ref === 663 ? 10 : 14.8;
         station =
@@ -303,7 +332,36 @@ export function avenuePaths(net: Network) {
   extensions.set(net, result);
   return result;
 }
+// Resolve the southbound portion of OSM relation 7908208 on the imported
+// street itself. Reject a changed connection rather than crossing a gap.
+const local24 = new WeakMap<Network, BusPath[]>();
+export function paradaPaths(net: Network) {
+  const hit = local24.get(net);
+  if (hit) return hit;
+  const paths: BusPath[] = [];
+  local24.set(net, paths);
+  const first = [...net.near(paradaStop.x, paradaStop.z, 100)].find(
+    (i) =>
+      net.way(i)[0] === diegoWay &&
+      net.controls.get(net.from(i))?.[1] === paradaNode,
+  );
+  if (!first) return paths;
+  const edges = [-first];
+  while (edges.length < 8) {
+    const next = net
+      .choices(edges.at(-1)!)
+      .filter((i) => i < 0 && net.way(i)[0] === diegoWay);
+    if (next.length !== 1) return paths;
+    edges.push(next[0]);
+  }
+  const run = new BusPath(net, line24, edges);
+  if (run.stops.length === 1 && run.stops[0].station > 50 && run.terminus > 215)
+    paths.push(run);
+  return paths;
+}
 export function lineDisplay(direction: number) {
+  if (direction === line24)
+    return { line: "24", destination: street24.destination };
   const service = plan.routes[direction];
   return {
     line: service ? "35" : "26",
@@ -357,9 +415,7 @@ export class Bus {
     const limits = trafficLimits(busBody, plane, wet, this.ride.lateral);
     const last = path.stops[this.next - 1];
     const leaving =
-      path.direction < plan.routes.length &&
-      last &&
-      a.travel - last.station < 18;
+      !avenueRoute(path.direction) && last && a.travel - last.station < 18;
     const roadLimit = net.way(a.edge)[7] || 30;
     let limit = Math.min(9.3, roadLimit / 3.6);
     for (const curve of path.curves) {
@@ -371,20 +427,19 @@ export class Bus {
         );
     }
     const bend = angle(path.at(a.travel + 13).yaw - a.yaw);
-    a.indicator =
-      path.direction >= plan.routes.length
-        ? to < 25
-          ? 1
-          : 0
-        : leaving
-          ? -1
-          : to < 29
-            ? a.dwell > duration - 1.6
-              ? -1
-              : 1
-            : Math.abs(bend) > 0.42
-              ? Math.sign(bend)
-              : 0;
+    a.indicator = avenueRoute(path.direction)
+      ? to < 25
+        ? 1
+        : 0
+      : leaving
+        ? -1
+        : to < 29
+          ? a.dwell > duration - 1.6
+            ? -1
+            : 1
+          : Math.abs(bend) > 0.42
+            ? Math.sign(bend)
+            : 0;
     if (to < 65)
       limit = Math.min(
         limit,
@@ -574,7 +629,7 @@ export class Bus {
 // independent of real timetables. Never recycle a vehicle beside the driver.
 export class Service {
   runs: Bus[] = [];
-  private nextSpawn = [0, 0, 0, 0];
+  private nextSpawn = new Array<number>(line24 + 1).fill(0);
   private time = 0;
   constructor(private net: Network) {}
   get actors() {
@@ -603,6 +658,14 @@ export class Service {
       paths.push(...busPaths(this.net));
     if (distance(player, avenues[0].site) < 335)
       paths.push(...avenuePaths(this.net));
+    if (distance(player, paradaStop) < 205) {
+      const { u, q } = diegoFrame(player);
+      if (
+        Math.abs(q) < 32 &&
+        (this.time === 0 ? u >= 40 && u < 180 : u < 0 || u > 240)
+      )
+        paths.push(...paradaPaths(this.net));
+    }
     for (const path of paths) {
       if (
         this.nextSpawn[path.direction] > this.time ||
@@ -615,18 +678,22 @@ export class Service {
       if (distance(near, player) > 224) continue;
       const lead = near === path.stops[1] ? (path.direction ? 46 : 17) : 30;
       const first = this.time === 0;
-      const starts = first ? [lead, 8, 0, 85, 155] : [175, 225, 270];
+      const starts =
+        path.direction === line24
+          ? [40, 8, 0]
+          : first
+            ? [lead, 8, 0, 85, 155]
+            : [175, 225, 270];
       for (const ahead of starts) {
         const start = Math.max(
-          path.direction >= plan.routes.length ? 43 : 8,
+          avenueRoute(path.direction) ? 43 : path.direction === line24 ? 12 : 8,
           near.station - ahead,
         );
         const p = path.at(start);
         if (
           distance(player, p) < (first ? 14 : 125) ||
           cars.some(
-            (q) =>
-              distance(q, p) < (path.direction >= plan.routes.length ? 9 : 20),
+            (q) => distance(q, p) < (avenueRoute(path.direction) ? 9 : 20),
           ) ||
           this.runs.some((r) => distance(r.actor, p) < 12)
         )

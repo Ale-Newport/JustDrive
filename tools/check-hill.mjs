@@ -101,19 +101,35 @@ function meshProbe(world, west, east, north, south) {
   }
   return { check, samples, gaps, errors };
 }
-export function checkDiego(world, net) {
+import {
+  paradaRow,
+  paradaLane,
+  paradaLip,
+  paradaMarks,
+  paradaCars,
+} from "../core/parada.ts";
+export function checkDiego(world, net, parada = false) {
+  const station = parada ? paradaRow.u : 0;
+  const lane = parada ? paradaLane : diegoLane;
   const { check, samples, gaps, errors } = meshProbe(
     world,
     46208,
-    46255,
-    10636,
+    46268,
+    parada ? 10560 : 10636,
     10740,
   );
   const ground = (p) => net.height(p.x, p.z);
-  for (let i = 0; i < 369; i++) {
-    const u = -51.36 + i * 0.25;
+  for (let i = 0; i < (parada ? 279 : 369); i++) {
+    const u = (parada ? 43.4 : -51.36) + i * 0.25;
     for (let side of [-1, 1]) {
-      const p = diegoLane(u, side);
+      const p = lane(u, side);
+      if (parada && side < 0) {
+        const bus = paradaLane(u, side, true);
+        for (const d of [-1.02, 0, 1.02]) {
+          const x = at(0, d, bus);
+          check(x, ground(x), "bus", 0.021);
+        }
+      }
       if (world.blocked(p, 2, 5))
         throw Error("Fachada en carril de Diego " + u);
       for (let d of [-1, -0.38, 0.21, 0.97]) {
@@ -125,7 +141,7 @@ export function checkDiego(world, net) {
   for (const {
     a: [x, z],
     b: [X, Z],
-  } of diegoMarks)
+  } of parada ? paradaMarks : diegoMarks)
     for (let j = 1; j < 10; j++) {
       const c = j / 10;
       const p = diegoPoint(x + c * (X - x), z + c * (Z - z));
@@ -136,10 +152,13 @@ export function checkDiego(world, net) {
       for (let j = 0; j < 14; j++) {
         const u = -2.1 + 0.1 * i,
           d = 0.047 + j * 0.108;
-        const p = diegoPoint(u, diegoLip(u, side) + side * d);
+        const p = diegoPoint(
+          station + u,
+          (parada ? paradaLip : diegoLip)(station + u, side) + side * d,
+        );
         check(p, ground(p) + diegoSlab(u, d), "drop", 0.018);
       }
-  for (let p of diegoCars) {
+  for (let p of parada ? paradaCars : diegoCars) {
     const spec = cars[p.index];
     if (world.blocked(p, spec.width, spec.length))
       throw Error("Coche dentro del edificio en Diego " + diegoFrame(p).u);

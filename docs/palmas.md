@@ -451,6 +451,30 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### La parada 74 y Parque Atlántico
+
+Desde la calle lateral del colegio se reconstruyeron otros 71,47 m de [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) hacia la calle Sargento Provisional. Se usó el mismo eje de medida que en el tramo del colegio. El [paso 4281947759](https://www.openstreetmap.org/node/4281947759) está etiquetado con pavimento táctil. El centro medido queda a 98,96 m del paso anterior.
+
+El [extractor](../geo/parada.py) consulta el PBF de Canarias y tres recortes de 160 × 180 m del PNOA, solicitados en EPSG 4083 a 10 cm por píxel. Las [direcciones y huellas](../geo/north.json) permiten identificar cada recorte. La [tabla de perfiles](../core/parada.json) incluye las detecciones en los tres vuelos. El muestreo interpolado cada 2 cm facilita la comparación entre perfiles. La precisión sobre el terreno depende de la resolución de origen, la proyección y las oclusiones.
+
+| Medida desde el paso del colegio | 2018 | 2021 | Máxima actualidad |
+|---|---:|---:|---:|
+| Franjas detectadas | 10 | 10 | 10 |
+| Longitud de franja en la mitad oeste | 7,42 m | 7,66 m | 3,86 m |
+| Centro de la línea para quien viene del sur | 94,03 m | 94,04 m | 94,75 m |
+| Centro de la línea para quien viene del norte | 104,19 m | 104,28 m | 103,13 m |
+| Centro de la cubierta de la marquesina | 66,19 m | 65,91 m | 66,19 m |
+
+Se reconstruyó la versión corta. Se aplicó la longitud oeste a las diez franjas porque en la mitad este hay sombras y coches. Las anchuras de las franjas se midieron individualmente. Se estimaron los extremos de las líneas de detención, las puntas de las flechas y los trazos del apartadero. En las dos marcas ovaladas se conservó el contorno sin atribuirles una cifra ilegible.
+
+![Marquesina, guagua y aparcamiento al otro lado de la calle en el simulador](media/parada-calle.jpg)
+
+La [parada 74](https://www.openstreetmap.org/node/12066970159) y la vía figuran en la [relación 7908208](https://www.openstreetmap.org/relation/7908208). El [plano de Guaguas Municipales](https://www.guaguas.com/pdf/lineas/linea24.pdf?950860760=#page=1) identifica Diego Betancor Suárez, 19 entre las paradas 72 y 76. La [línea 24](https://www.guaguas.com/lineas/24/1000) termina en el Puerto. Se reproduce una sola parada en ese sentido. Las horas, el tiempo de espera, el modelo de guagua y los paneles son propios del simulador. El contorno de color de la cubierta mide unos 3,98 × 1,58 m en la ortofoto más reciente. El banco, el poste y el tamaño y ubicación de las pantallas son interpretaciones.
+
+En el [Centro Comercial Parque Atlántico](https://www.openstreetmap.org/way/1302949176) se mantuvieron las dos huellas de una planta y se recuperó la [parte de dos niveles](https://www.openstreetmap.org/way/1302949179) en el edificio grande. En la cubierta oscura se interpretaron tres zonas claras como lucernarios. Sus centros se desplazaron menos de 30 cm entre las mediciones de 2021 y de máxima actualidad. En 2018 solo se resolvieron los dos perfiles completos de los extremos. Se estimaron la altura entre plantas, el cierre bajo de la parcela, las [fachadas](media/parada-locales.jpg), los escaparates, el rótulo, los acabados, cinco farolas y la ocupación de 14 plazas. Faltan la inspección de campo y el ajuste de las entradas y la miniglorieta del extremo norte.
+
+Datos de [© colaboradores de OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright) y del [PNOA de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y vuelos históricos © Instituto Geográfico Nacional de España. Las imágenes de esta sección son capturas de JustDrive.
+
 ### El paso y la cubierta del colegio en Diego Betancor Suárez
 
 La reconstrucción sigue unos 95 m de la [calle Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) en Hoya del Enamorado. El [nodo 4281947739](https://www.openstreetmap.org/node/4281947739) sitúa el paso sin semáforo. El siguiente vértice al norte fija la dirección de la medida. Se conservan las dos entradas de aparcamiento y el STOP de salida del [ramal oriental](https://www.openstreetmap.org/way/1304250006).
