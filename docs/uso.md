@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Freno de mano en pendiente
+
+En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Parada 76 desde el sur**. Usa el **Compacto escuela** y quita el tráfico para aislar la maniobra. En esta salida la calle baja hacia la parada.
+
+1. Al iniciar la conducción, mantén pulsado **Espacio** y pulsa **N**. Comprueba que se ven **FRENO** y **N** y que el velocímetro sigue en cero.
+2. Suelta **Espacio** sin tocar el acelerador. El coche empieza a avanzar por la pendiente. Pulsa **S** hasta detenerte.
+3. Mantén de nuevo **Espacio** antes de soltar **S**. Repite desde **Parada 76 desde el norte** o **Lomo San Lázaro · Entrada este a Valeriano García Vilela**. En esas dos salidas el coche retrocede al soltarlo. El velocímetro indica la magnitud de la velocidad. Mira las marcas de la calle para distinguir el sentido.
+
+En punto muerto, con el volante recto y sin pisar el pedal, son las ruedas traseras las que retienen el coche. La pendiente, la carga y la superficie que pisa cada una afectan al resultado. Las [pruebas en 21 salidas](pruebas.md#retención-y-frenada-en-pendiente) incluyen rampas artificiales adicionales para explorar la pérdida de agarre. Las pendientes del mapa y las respuestas del coche son aproximaciones para practicar en el simulador.
+
 ### Dos paradas en Hoya del Enamorado
 
 Elige **Academia → 25. Preparación del examen**. Con **Ver demostración en 3D** verás al compacto automático recorrer unos 300 m desde el semáforo hasta el paso del parque Juan Pablo II. La demostración y la práctica guiada mantienen la vista del conductor, los tres espejos y las consignas. El recorrido abreviado no da una nota oficial ni reproduce un itinerario de examen verificado.

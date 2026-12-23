@@ -1,4 +1,5 @@
 import { streetPower } from "./street-lighting.ts";
+import { RowModels, loadDetail } from "./row-models.ts";
 import { ParkedFleet } from "./fleet.ts";
 import { HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
@@ -191,6 +192,8 @@ export class View {
   gearbox: Gearbox;
   parked = new Map<number, T.Group>();
   private readonly fleet = new ParkedFleet();
+  private rows?: RowModels;
+  private closed = false;
   shade: ContactShade;
   private actorShades: ContactShade[] = [];
 
@@ -229,6 +232,13 @@ export class View {
       camera.layers.enable(1);
     this.world = new World(net, s.quality, s.weather === 2);
     this.root.add(this.world.root);
+    // Always retain the full cars while fetching the optional indices.
+    void loadDetail().then((detail) => {
+      if (!detail || this.closed) return;
+      this.rows = new RowModels(detail);
+      for (const [i, car] of this.parked)
+        this.rows.attach(car, this.world.parked[i].index);
+    });
     this.scene.environment = studio();
     this.headlights = new Headlights(this.scene, s.quality);
     const top = new T.Color(),
@@ -574,7 +584,6 @@ export class View {
       clamp((y + 0.026) * 12, 0, 1) *
       (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
     sun.castShadow = !!s.solarRate || altitude > -0.27;
-    sun.shadow.autoUpdate = sun.intensity > 0 || !sun.shadow.map;
     this.sunRight.crossVectors(sun.up, sun.position).normalize();
     this.sunUp.crossVectors(sun.position, this.sunRight).normalize();
   }
@@ -763,7 +772,12 @@ export class View {
       });
     }
     root.position.set(-x, -h, -z);
-    if (s.quality > 0) this.alignSun(x, h, z, dx, dz);
+    // The first allocation happens during render, between solar updates.
+    // Recheck the map every frame so a stationary night scene does not
+    // redraw a 3072² depth texture until the sun or the car moves.
+    const shadow = this.light.shadow;
+    shadow.autoUpdate = this.light.intensity > 0 || !shadow.map;
+    if (s.quality > 0 && shadow.autoUpdate) this.alignSun(x, h, z, dx, dz);
     this.horizon?.update(car);
     const plane = world.net.contactPlane(car, this.edge, cars[car.index]);
     const { grade, bank } = plane;
@@ -943,6 +957,7 @@ export class View {
         );
         g = this.fleet.create(p.index, Math.round(p.x * 11 + p.z * 23), lift);
         this.reflections?.apply(g);
+        this.rows?.attach(g, p.index);
         const shade = new ContactShade(cars[p.index]);
         g.add(shade);
         this.parked.set(i, g);
@@ -1090,6 +1105,7 @@ export class View {
         trench || tunnel ? 0 : H(x + this.free.x, z + this.free.z) - h;
       this.free.apply(cam, floor);
     }
+    this.rows?.update(x, z, cam.position);
     this.sky.material.uniforms.clockTime.value = t;
     const ambient = tunnel ? windAt(s.wind, s.seed, t, car) : wind;
     world.sway.value.set(ambient.x, ambient.z, t);
@@ -1291,6 +1307,7 @@ export class View {
     else renderer.render(this.scene, cam);
   }
   destroy() {
+    this.closed = true;
     this.root.remove(this.world.root);
     this.world.destroy();
     this.street?.dispose();

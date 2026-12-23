@@ -682,6 +682,101 @@ function suspension(
   settle(left, a, loadL + sumL / 4);
   settle(right, b, loadR + sumR / 4);
 }
+const stopSpeed = 0.028;
+// Solve the static contact reactions before locking the body. The hand
+// lever acts on the back axle. A free wheel can carry lateral load, but
+// has no longitudinal reaction along its own heading in neutral.
+function handEquilibrium(
+  c: Vehicle,
+  patches: RoadPlane["patches"],
+  target: number,
+  side: number,
+  airMoment: number,
+  drive: number,
+  brakeBias: number,
+  regen: number,
+) {
+  const s = cars[c.index],
+    m = s.mass;
+  const contacts = c.tyres.map((tyre, j) => {
+    const front = j < 2;
+    const axle = s.drive === "4" ? 0.5 : Number(front === (s.drive === "F"));
+    const service =
+      m * c.pressure * s.brake * (front ? brakeBias : 1 - brakeBias) * 0.5;
+    const brake =
+      service * brakeFactor(tyre.brakeTemp) +
+      regen * m * axle * 0.5 +
+      (front ? 0 : 3 * m);
+    const patch = patches?.[j];
+    const ramp = tyre.load * (patch?.grade ?? 0);
+    target += ramp;
+    return {
+      tyre,
+      front,
+      ramp,
+      bank: tyre.load * (patch?.bank ?? 0),
+      cos: Math.cos(tyre.steer),
+      sin: Math.sin(tyre.steer),
+      cap: tyre.load * tyre.grip,
+      drive: drive * axle * 0.5,
+      brake,
+      arm: (j % 2 ? 0.5 : -0.5) * s.track,
+      low: 0,
+      high: 0,
+      x: 0,
+      y: 0,
+    };
+  });
+  const frontLoad = c.tyres[0].load + c.tyres[1].load,
+    rearLoad = c.tyres[2].load + c.tyres[3].load;
+  // Split longitudinal grip can create a yaw couple. Correct it by
+  // transferring lateral support between axles. Fail back to sliding
+  // dynamics if the force and moment constraints cannot be satisfied.
+  let frontSide = side * s.staticFront - airMoment / s.base;
+  for (let pass = 0; pass < 12; pass++) {
+    let lower = 0,
+      upper = 0,
+      base = 0;
+    for (const p of contacts) {
+      const y = p.front ? frontSide : side - frontSide;
+      const load = p.front ? frontLoad : rearLoad;
+      if (!load && Math.abs(y) > 1e-6) return false;
+      p.y = p.bank + (load ? (y * p.tyre.load) / load : 0);
+      if (Math.abs(p.y) > p.cap) return false;
+      // Intersect the friction circle with the range of torques
+      // available about the wheel spindle in the turned frame.
+      const limit = Math.sqrt(Math.max(0, p.cap * p.cap - p.y * p.y));
+      const demand = p.drive - p.sin * p.y;
+      p.low = Math.max(-limit, (demand - p.brake) / p.cos);
+      p.high = Math.min(limit, (demand + p.brake) / p.cos);
+      if (p.low > p.high) return false;
+      p.x = clamp(0, p.low, p.high);
+      base += p.x;
+      lower += p.low;
+      upper += p.high;
+    }
+    if (target < lower || target > upper) return false;
+    const bound = target > base ? upper : lower;
+    const share = bound === base ? 0 : (target - base) / (bound - base);
+    let moment = airMoment;
+    for (const p of contacts) {
+      p.x += share * ((target > base ? p.high : p.low) - p.x);
+      moment -= p.arm * (p.x - p.ramp);
+    }
+    const next = side * s.staticFront - moment / s.base;
+    if (Math.abs(next - frontSide) < 0.001) {
+      for (const p of contacts) {
+        p.tyre.force = p.cos * p.x + p.sin * p.y;
+        p.tyre.lateral = p.cos * p.y - p.sin * p.x;
+        p.tyre.driveTorque = p.drive * s.wheel;
+      }
+      return true;
+    }
+    frontSide = next;
+  }
+  return false;
+}
+
 export function advance(
   c: Vehicle,
   u: Input,
@@ -938,13 +1033,16 @@ export function advance(
         0,
       )
     : 0;
-  const atRest =
+  let atRest =
     c.park ||
-    (speed < 0.028 &&
+    (speed < stopSpeed &&
       Math.abs(c.side) < 0.06 &&
-      (brakeDemand + (u.hand ? 4 : 0) + 0.13 >=
-        Math.abs(drive / m - gravity - rampGravity) ||
-        (auto && !c.selected && c.dist === 0 && u.gas === 0 && ratio > 0)));
+      // During breakaway the rear axle briefly gains load. Do not
+      // recapture a car that is still accelerating away from rest.
+      (u.hand
+        ? c.v * c.ax <= 0
+        : brakeDemand + 0.13 >= Math.abs(drive / m - gravity - rampGravity) ||
+          (auto && !c.selected && c.dist === 0 && u.gas === 0 && ratio > 0)));
   // Zero contact force also occurs during lift-off. Seed the static
   // position only once, while every corner is still uninitialised.
   const initialRest =
@@ -1086,14 +1184,39 @@ export function advance(
     tyre.driveTorque = tyre.tractionBrake = tyre.brakePower = 0;
     tyre.brakeTemp =
       20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
+  }
+  const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
+  const testHand = atRest && !c.park && u.hand;
+  if (testHand)
+    atRest = handEquilibrium(
+      c,
+      patches,
+      m * gravity - aero,
+      m * gravityRight - lateralAir,
+      lateralAir * 0.074 * s.length,
+      drive,
+      brakeBias,
+      regen,
+    );
+  for (let j = 0; j < 4; j++) {
+    const tyre = c.tyres[j],
+      steering = j < 2;
+    const load = tyre.load;
     if (atRest) {
       tyre.valve = tyre.appliedBrake = tyre.brakeLimit = tyre.brakeSlip = 0;
       tyre.yawRelief = 0;
       tyre.omega = tyre.slip = 0;
-      tyre.lateral = (gravityRight * load) / normal;
-      tyre.force = (gravity * load) / normal;
+      if (!testHand) {
+        tyre.lateral = (gravityRight * load) / normal;
+        tyre.force = (gravity * load) / normal;
+      }
       continue;
     }
+    const dx = steering ? lf : -lr,
+      dy = (j % 2 ? 0.5 : -0.5) * track;
+    const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
+    const mu = tyre.grip,
+      steer = tyre.steer;
     const a = Math.cos(steer),
       b = Math.sin(steer);
     const vx = c.v - c.spin * dy,
@@ -1176,7 +1299,6 @@ export function advance(
       const axle =
         s.drive === "4" ? 0.5 : Number(steering === (s.drive === "F"));
       const rearLocked = u.hand && !steering;
-      const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
       const service =
         ((brakeDemand - regen) * m * (steering ? brakeBias : 1 - brakeBias)) /
         2;
@@ -1258,8 +1380,11 @@ export function advance(
               -reserve,
               reserve,
             );
+      // Keep the sliding resistance up to the static capture speed.
+      // Fading it earlier can leave the car creeping forever on a ramp
+      // even with enough pedal force to stop and hold all four wheels.
       const contact = rearLocked
-        ? -Math.tanh(longitudinal / 0.115) * cap * 0.8
+        ? -clamp(longitudinal / stopSpeed, -1, 1) * cap * 0.8
         : force;
       const available = Math.sqrt(Math.max(0, cap * cap - contact * contact));
       const lateral =
@@ -1306,8 +1431,8 @@ export function advance(
     c.v = Math.sign(next) * Math.max(0, Math.abs(next) - dt * coast);
     if (
       previous * c.v < 0 &&
-      (u.brake > 0.03 || u.hand) &&
-      Math.abs(gravity + rampGravity) < brakeDemand + (u.hand ? 4 : 0)
+      u.brake > 0.03 &&
+      Math.abs(gravity + rampGravity) < brakeDemand
     )
       c.v = 0;
     c.pitchCorrection = c.spin * c.side + airCorrection;

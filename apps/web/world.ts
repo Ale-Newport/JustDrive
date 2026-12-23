@@ -1492,7 +1492,7 @@ export class World {
       ? this.sky?.map
       : undefined;
     const b = new Batch(sky, this.lamps),
-      houses = new Batch(sky, this.lamps),
+      houses = new Map<number, Batch>(),
       props = new Batch(sky, this.lamps),
       rand = rng(cx * 573 + cz);
     const nearby = net.near(originX + 80, originZ + 80, 110);
@@ -1567,7 +1567,7 @@ export class World {
     if (budget && (await cancelled())) return;
     const overlay = new Batch(undefined, this.lamps);
     if (tunnels.length)
-      for (const parts of [b, props, houses]) {
+      for (const parts of [b, props]) {
         parts.cuts = tunnels;
         parts.overlay = overlay;
       }
@@ -1582,8 +1582,33 @@ export class World {
           if (station === 0 || station === 3) continue;
           footprints.push(footprint(pts));
           if (station >= 0 || southBuilding(pts) || sportsHall(pts)) continue;
-          if (!gardenBuilding(pts))
-            building(houses, pts, net, this.quality > 0);
+          if (gardenBuilding(pts)) continue;
+          // Split the detailed frontages around the sector centre. Each
+          // mirror, sun and reflection camera can then reject a whole
+          // block, without changing the triangles or cutting a building.
+          let section = 0;
+          if (this.quality > 0) {
+            let x = 0,
+              z = 0;
+            const n = (pts.length - 1) / 2;
+            for (let j = 1; j < pts.length; j += 2) {
+              x += pts[j];
+              z += pts[j + 1];
+            }
+            section =
+              Number(x >= 10 * n * (originX + size / 2)) +
+              2 * Number(z >= 10 * n * (originZ + size / 2));
+          }
+          let batch = houses.get(section);
+          if (!batch) {
+            batch = new Batch(sky, this.lamps);
+            if (tunnels.length) {
+              batch.cuts = tunnels;
+              batch.overlay = overlay;
+            }
+            houses.set(section, batch);
+          }
+          building(batch, pts, net, this.quality > 0);
         }
       }
     if (budget && (await cancelled())) return;
@@ -1627,8 +1652,9 @@ export class World {
       hoyaAxis(props, net, inside);
       privateFrontage(b, net, inside, this.wet ? 0x343b40 : asphalt);
     }
-    if (houses.xyz.length) {
-      const mesh = houses.mesh(
+    for (const batch of houses.values()) {
+      if (!batch.xyz.length) continue;
+      const mesh = batch.mesh(
         undefined,
         undefined,
         false,

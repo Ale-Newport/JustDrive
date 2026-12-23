@@ -150,6 +150,8 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En la web puedes [probar el freno de mano en pendiente](docs/uso.md#freno-de-mano-en-pendiente) junto a la parada 76 o en la entrada este a Valeriano García Vilela. Al soltarlo en punto muerto se aprecia hacia dónde cae la calle. Desde la cabina puedes comparar la [fila de aparcamiento de día](docs/media/diego-76-fila.jpg) con la [aproximación desde el norte de noche](docs/media/diego-76-retencion.jpg).
+
 En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Parada 76 desde el sur**. Con tráfico activado, verás a la 24 apartarse frente al número 39 y al peatón cruzar la calle. Desde el norte puedes seguir hacia la parada 74 o practicar el [giro de entrada al aparcamiento](docs/uso.md#la-parada-76-y-el-acceso-norte).
 
 ![La guagua 24 en la parada 76 de Hoya del Enamorado bajo la lluvia en JustDrive](docs/media/diego-76-noche.jpg)

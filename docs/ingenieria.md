@@ -51,6 +51,22 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Aparcamiento y freno de mano
+
+[RowModels](../apps/web/row-models.ts) recibe los índices de [parked-detail.bin](../apps/web/parked-detail.bin). Se generan fuera del juego con el simplificador de mallas de Three.js sobre las doce carrocerías originales. Para una modificación de geometría regenera el archivo y comprueba su contenido con las dos primeras órdenes. La última ejecuta la prueba dinámica de las salidas.
+
+```sh
+node --import tsx tools/parking-detail.mjs
+node --import tsx tools/parking-detail.mjs --check
+node --import tsx tools/parking-hold.mjs
+```
+
+El binario comprimido de 113.664 bytes guarda la versión, el número de modelos y seis selecciones de índices por coche. Cada selección conserva el número original de vértices para descartar una malla incompatible. El coche completo ya está disponible durante la descarga y se conserva si falla. La pintura mantiene el material de cada ejemplar. Los acabados fijos se unen a las ruedas después de aplicar el recorrido de cada suspensión. Cristales, placas y sombra de contacto permanecen en ambas distancias. El cambio afecta solo a vehículos aparcados. Se activa al superar 38 m tanto del conductor como de la cámara y se desactiva a 32 m de cualquiera de ellos.
+
+[World](../apps/web/world.ts) agrupa los edificios por el centro de sus vértices en cuatro cuadrantes de cada sector de 160 m en calidad media y alta. Cada cámara puede descartar grupos completos sin partir ningún edificio. Las huellas de colisión, los cortes de los túneles y la publicación de sectores siguen compartiendo el mismo límite. [View](../apps/web/view.ts) revisa en cada fotograma si la luz solar tiene intensidad o si aún falta reservar el mapa de sombras. Así deja de actualizarlo desde la segunda imagen sin luz, incluso si el reloj está parado.
+
+En [la física](../core/vehicle.ts), con freno de mano y velocidad inferior a 0,028 m/s se busca una solución estática para los cuatro contactos. El intervalo longitudinal de cada neumático cruza el límite de adherencia con el par del semieje y la frenada disponible. La fuerza lateral descuenta el efecto del viento y considera los peraltes locales. El cálculo itera hasta doce veces para compensar el momento de guiñada entre ambos ejes. Cuando falta margen o el coche se está acelerando al deslizar, continúa la integración dinámica. El selector P mantiene su bloqueo independiente. La distribución es aproximada y puede rechazar equilibrios que exijan otro reparto. Faltan contrastes de par, cargas y adherencia con vehículos instrumentados.
+
 ## Acceso norte de Diego Betancor Suárez
 
 Para reproducir el [registro del tramo](../core/diego-giro.json), usa el entorno de `geo/requirements.txt`, el PBF de [sources.json](../geo/sources.json) y los tres recortes `diego-giro*.jpg` de [north.json](../geo/north.json). Ejecuta `python geo/diego_giro.py` desde la raíz. El [extractor](../geo/diego_giro.py) comprueba el sentido del ramal, el orden de las paradas en la relación, las referencias de los edificios, los puntos de residuos y la concordancia transversal de las doce franjas que aparecen en los tres vuelos. [Medidas y límites](palmas.md#acceso-norte-y-parada-76).

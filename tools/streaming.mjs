@@ -29,6 +29,63 @@ try {
   console.log(issues);
   await browser.close();
 }
+// Exercise the real key bindings, dashboard and neutral gear in free
+// driving. Pick an approach with a sustained grade, e.g. --giro-south.
+async function handOnGrade(page) {
+  const wait = (moving) =>
+    page.waitForFunction((moving) => {
+      const v = Number(document.querySelector("#speed").textContent);
+      return moving ? v >= 2 : v === 0;
+    }, moving);
+  const hold = async () => {
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#gear").textContent === "N" &&
+        document.querySelector("#status").textContent.includes("FRENO"),
+    );
+    await wait(false);
+    return page.evaluate(async () => {
+      const label = () =>
+        document.querySelector("#modeNow").textContent.match(/\d+:\d+/)?.[0];
+      const start = label();
+      let frames = 0;
+      for (;;) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        if (
+          document.querySelector("#gear").textContent !== "N" ||
+          !document.querySelector("#status").textContent.includes("FRENO") ||
+          Number(document.querySelector("#speed").textContent) !== 0
+        )
+          throw Error("El coche no quedó retenido en N");
+        frames++;
+        if (start && label() !== start && frames >= 12) return frames;
+        if (frames > 400) throw Error("Reloj parado");
+      }
+    });
+  };
+  await page.keyboard.down("Space");
+  await page.keyboard.press("n");
+  const first = await hold();
+  await page.keyboard.up("Space");
+  await wait(true);
+  const speed = Number(await page.innerText("#speed"));
+  assert.doesNotMatch(await page.innerText("#status"), /FRENO/);
+  await page.keyboard.down("s");
+  await wait(false);
+  await page.keyboard.down("Space");
+  await page.keyboard.up("s");
+  const second = await hold();
+  console.log(
+    "N",
+    first,
+    "fotogramas, libre",
+    speed,
+    "km/h, retenido",
+    second,
+    "fotogramas",
+  );
+}
+
 async function sectors(page) {
   const url = "http://127.0.0.1:5173/";
   await page.route(url, (r) =>
@@ -278,6 +335,7 @@ async function drive(page, url, module) {
   if (!(await page.innerText("#cycle")).includes("Conductor"))
     await page.keyboard.press("c");
   if (meetingName) await passMeeting(page);
+  else if (process.argv.includes("--neutral")) await handOnGrade(page);
   else {
     await page.keyboard.down("w");
     await page.waitForFunction(
@@ -307,6 +365,7 @@ async function drive(page, url, module) {
   );
   await page.keyboard.press("Escape");
   await page.keyboard.up("s");
+  if (process.argv.includes("--neutral")) await page.keyboard.up("Space");
   await page.click("#finish");
   await page.waitForSelector("dialog[open]");
   const report = await page.innerText("dialog");

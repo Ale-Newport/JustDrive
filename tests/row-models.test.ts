@@ -1,0 +1,142 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gzipSync, gunzipSync } from "fflate";
+import * as T from "three";
+import { ParkedFleet } from "../apps/web/fleet.ts";
+import { decodeDetail, RowModels, surfacesOf } from "../apps/web/row-models.ts";
+import { cars } from "../core/vehicle.ts";
+import { dispose } from "../apps/web/car.ts";
+
+const bytes = readFileSync("apps/web/parked-detail.bin");
+const name = "Fila de aparcamiento";
+const travel = [0.06, -0.032, 0.023, 0.012];
+test("cada carrocería conserva su pintura y las cuatro huellas en pendiente con dos recorridos distintos", () => {
+  const detail = decodeDetail(bytes),
+    rows = new RowModels(detail),
+    fleet = new ParkedFleet();
+  const world = new T.Group();
+  world.position.set(271, -36, 1800);
+  for (const index of cars.keys()) {
+    let last: T.Mesh[] | undefined;
+    for (const serial of [1, 2]) {
+      const g = fleet.create(
+        index,
+        serial,
+        serial === 1 ? travel : travel.map((n) => -n),
+      );
+      g.position.set(-283, 31, -1720);
+      g.rotation.set(0.122 * serial, -1.23 * serial, -0.043, "YXZ");
+      world.add(g);
+      world.updateMatrixWorld(true);
+      const full = surfacesOf(g);
+      rows.attach(g, index);
+      rows.attach(g, index);
+      world.updateMatrixWorld(true);
+      const low = g.getObjectByName(name)!;
+      assert.equal(g.children.filter((o) => o.name === name).length, 1);
+      const models = low.children as T.Mesh[];
+      if (last) {
+        assert.equal(last[0].geometry, models[0].geometry);
+        assert.notEqual(last[0].material, models[0].material);
+        assert.equal(last[1].geometry.index, models[1].geometry.index);
+        assert.equal(
+          last[1].geometry.attributes.normal,
+          models[1].geometry.attributes.normal,
+        );
+        assert.notEqual(
+          last[1].geometry.attributes.position,
+          models[1].geometry.attributes.position,
+        );
+      }
+      last = models;
+      const a = new T.Vector3(),
+        b = new T.Vector3();
+      let offset = 0,
+        count = 0,
+        source = 0,
+        error = 0;
+      for (const [j, mesh] of full.entries()) {
+        if (j === 1) offset = 0;
+        const target = models[j === 0 ? 0 : 1];
+        if (j < 2) assert.equal(target.material, mesh.material);
+        const selection = detail[index][j];
+        assert.equal(selection.count, mesh.geometry.attributes.position.count);
+        count += selection.indices.length;
+        source += selection.count;
+        for (const id of selection.indices) {
+          const k = target.geometry.index!.getX(offset++);
+          a.fromBufferAttribute(
+            mesh.geometry.attributes.position,
+            id,
+          ).applyMatrix4(mesh.matrixWorld);
+          b.fromBufferAttribute(
+            target.geometry.attributes.position,
+            k,
+          ).applyMatrix4(target.matrixWorld);
+          error = Math.max(error, a.distanceTo(b));
+        }
+        if (j === 0 || j === 5)
+          assert.equal(offset, target.geometry.index!.count);
+      }
+      assert.ok(error < 0.00001, `modelo ${index}, desviación ${error}`);
+      assert.ok(count < source * 0.4);
+    }
+  }
+  dispose(world);
+});
+test("distancia al conductor y al ojo de la cámara con histéresis y cristal continuo", () => {
+  const rows = new RowModels(decodeDetail(bytes)),
+    g = new ParkedFleet().create(3, 202, travel);
+  const eye = new T.Vector3(0, 8, 0);
+  rows.attach(g, 3);
+  const full = surfacesOf(g),
+    low = g.getObjectByName(name)!;
+  const glass = g.children.find(
+    (o) => o instanceof T.Mesh && o.material.name === "glazing",
+  )!;
+  g.position.set(580, 4, 311);
+  function at(driver: number, cam: number, reduced: boolean) {
+    eye.x = driver - cam;
+    rows.update(580 - driver, 311, eye);
+    assert.equal(low.visible, reduced);
+    for (const obj of [
+      full[0],
+      full[1],
+      ...Array.from({ length: 4 }, (_, j) => g.getObjectByName("tyre" + j)!),
+    ]) {
+      assert.equal(obj.visible, !reduced);
+    }
+    assert.equal(glass.visible, true);
+  }
+  at(37, 49, false);
+  at(43, 38, false);
+  at(39, 44, true);
+  at(34, 36, true);
+  at(77, 32, false);
+  at(35, 51, false);
+  at(70, 98, true);
+  at(29, 91, false);
+  dispose(g);
+});
+test("rechaza datos truncados o fuera de rango y conserva el modelo completo si cambia la malla", () => {
+  const blob = gunzipSync(bytes);
+  for (const length of [0, 5, blob.length - 2])
+    assert.throws(() => decodeDetail(gzipSync(blob.slice(0, length))));
+  const words = new Uint16Array(
+    blob.buffer,
+    blob.byteOffset,
+    blob.byteLength / 2,
+  );
+  words[4] = words[2];
+  assert.throws(() => decodeDetail(gzipSync(blob)));
+  const detail = decodeDetail(bytes);
+  detail[0][1].count++;
+  const g = new ParkedFleet().create(0, 0, travel),
+    rows = new RowModels(detail);
+  rows.attach(g, 0);
+  rows.update(0, 200, new T.Vector3());
+  assert.equal(g.getObjectByName(name), undefined);
+  assert.ok(surfacesOf(g).every((o) => o.visible));
+  dispose(g);
+});

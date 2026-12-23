@@ -1,0 +1,180 @@
+// Count actual draw calls and triangles submitted to WebGL for a fixed pose.
+// Use the same sequence of cameras for every run. No GPU timing via readback.
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+import { startName } from "./venue-input.mjs";
+const url = "http://127.0.0.1:5173/";
+const browser = await chromium.launch({
+  channel: "chrome",
+  headless: true,
+  args: ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+});
+const errors = [];
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1360, height: 808 },
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text().slice(0, 200));
+  });
+  await page.route(url, (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<link rel="icon" href="data:,"><style>body{margin:0}#view{display:block;width:100vw;height:100vh}</style><body><div id="sim"></div><div hidden><canvas id="mini"></canvas><div id="streetNow"></div><div id="nav"></div></div></body>',
+    }),
+  );
+  await page.goto(url);
+  const opts = {
+    name: startName,
+    night: process.argv.includes("--night"),
+    rain: process.argv.includes("--rain"),
+    low: process.argv.includes("--low"),
+  };
+  const data = await page.evaluate(async ({ name, night, rain, low }) => {
+    const { load } = await import("/core/network.ts");
+    const { vehicle, cars, advance } = await import("/core/vehicle.ts");
+    const { View } = await import("/apps/web/view.ts");
+    const { settings } = await import("/apps/web/state.ts");
+    const { approach, venues } = await import("/core/venues.ts");
+    const { Traffic } = await import("/core/traffic.ts");
+    const net = await load();
+    await net.loadSurface();
+    const venue = venues.find((v) => v.name.includes(name));
+    const { edge, t } = approach(net, venue.name);
+    const start = net.point(edge, t, true);
+    const c = vehicle(0, start);
+    const view = new View(net, {
+      ...settings,
+      quality: low ? 0 : 2,
+      weather: rain ? 2 : 0,
+      water: rain ? 3 : 0,
+      solarDate: "2026-07-12",
+      hour: night ? 22 : 14,
+      minute: 38,
+      seed: 42,
+    });
+    view.mode = 1;
+    view.edge = edge;
+    await view.world.update(c);
+    if (!view.rows) {
+      const { loadDetail } = await import("/apps/web/row-models.ts");
+      if (!(await loadDetail()))
+        throw Error("Faltan los índices del aparcamiento");
+    }
+    advance(
+      c,
+      { gas: 0, brake: 1, hand: false, clutch: 1, steer: 0 },
+      net.contactPlane(c, edge, cars[0]),
+      rain,
+    );
+    const tr = new Traffic(net, 3, 42, rain);
+    tr.populate(c);
+    c.v = 3.6;
+    const gl = view.renderer;
+    const categories = new Map();
+    const measure = () => {
+      const total = {},
+        parts = {},
+        passes = {};
+      function add(o, k, n) {
+        const p = (o[k] ??= { calls: 0, triangles: 0 });
+        p.calls++;
+        p.triangles += n;
+      }
+      const render = gl.renderBufferDirect;
+      gl.renderBufferDirect = function (
+        camera,
+        scene,
+        geometry,
+        mat,
+        object,
+        ...tail
+      ) {
+        const n = gl.info.render.triangles,
+          d = gl.info.render.calls;
+        render.call(gl, camera, scene, geometry, mat, object, ...tail);
+        const count = gl.info.render.triangles - n;
+        if (gl.info.render.calls === d) return;
+        if (gl.info.render.calls !== d + 1)
+          throw Error("Envío múltiple no contabilizado");
+        const k = categories.get(object) ?? "other";
+        const pass = mat.isMeshDepthMaterial
+          ? view.headlights.lamps.some(
+              (light) => light.shadow.camera === camera,
+            )
+            ? "headlight"
+            : camera === view.light.shadow.camera
+              ? "sun"
+              : "shadow"
+          : gl.getRenderTarget() === view.world.reflection?.target
+            ? "roadReflection"
+            : camera === view.cam
+              ? "main"
+              : camera === view.rear || camera === view.sideCamera
+                ? "mirror"
+                : gl.getRenderTarget()?.isWebGLCubeRenderTarget
+                  ? "cube"
+                  : "other";
+        add(total, k, count);
+        add(passes, pass, count);
+        if (k === "parked")
+          add(parts, object.material.name || object.name || "axles", count);
+      };
+      return { total, parts, passes };
+    };
+    const draw = (i) =>
+      view.render(c, tr.participants, 1 + i / 30, night || rain);
+    for (let i = 0; i < 6; i++) draw(i);
+    const registered = (group, tag) =>
+      group.traverse((o) => categories.set(o, tag));
+    for (const sector of view.world.sectors.values()) {
+      sector.traverse((o) => {
+        if (!o.geometry) return;
+        const key = o.material.customProgramCacheKey?.() || "";
+        categories.set(
+          o,
+          o.name === "street-ground"
+            ? "road"
+            : o.geometry.getAttribute("pane")
+              ? "facade"
+              : key.includes("walls")
+                ? "walls"
+                : "props",
+        );
+      });
+    }
+    for (const g of view.parked.values()) registered(g, "parked");
+    for (const g of view.actors) registered(g, "actors");
+    const cost = measure();
+    for (let i = 6; i < 12; i++) draw(i);
+    return {
+      name: venue.name,
+      edge,
+      parked: view.parked.size,
+      reduced: [...view.parked.values()].filter(
+        (g) => g.getObjectByName("Fila de aparcamiento")?.visible,
+      ).length,
+      frames: 6,
+      sun: view.light.intensity,
+      ...cost,
+    };
+  }, opts);
+  console.log(JSON.stringify(data));
+  assert.deepEqual(errors, []);
+  if (!data.sun) assert.equal(data.passes.sun, undefined);
+  if (data.sun > 0 && !opts.low) assert.ok(data.passes.sun?.calls > 0);
+  assert.ok(data.passes.main.calls > 0);
+  if (data.parked) assert.ok(data.total.parked.calls > 0);
+  await page.screenshot({
+    path:
+      ".cache/cost-" +
+      data.edge +
+      (opts.night ? "-night" : "") +
+      (opts.rain ? "-rain" : "") +
+      (opts.low ? "-low" : "") +
+      ".png",
+  });
+} finally {
+  await browser.close();
+}

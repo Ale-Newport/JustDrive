@@ -1,5 +1,63 @@
 # Validación de JustDrive
 
+## Retención y frenada en pendiente
+
+El [ensayo de estacionamiento](../tools/parking-hold.mjs) combina los doce modelos con suelo seco o mojado y 21 salidas. Se usaron doce de Diego Betancor Suárez, las dos de la vía de servicio del colegio, dos de Alférez Provisional, las cuatro entradas a Valeriano García Vilela y el paseo de Pintor Felo Monzón.
+
+- En los 504 casos el coche permaneció dos segundos en punto muerto con el freno de mano. Ninguna rueda delantera aportó fuerza longitudinal. La rueda más exigida utilizó el 42,81 % de su adherencia calculada.
+- Las pendientes del plano de las cuatro ruedas estuvieron entre −9,88 % y +9,64 %. En las 480 salidas con más de un 3 % en valor absoluto, al soltar el freno sin dar gas el coche rodó cuesta abajo al menos 11,6 cm durante el primer segundo.
+- En otros 504 intentos se partió a 2 m/s en el sentido de bajada y se aplicaron ambos frenos. Todos terminaron parados. La distancia máxima en este ensayo sin tiempo de reacción fue de 46,51 cm.
+
+Se probaron aparte 288 combinaciones con rampas artificiales del 19 %, fuera de las 21 salidas. El ensayo dura tres segundos y mantiene el mismo material bajo cada rueda. La tabla muestra cuántos coches se desplazaron en mojado solo con el freno de mano.
+
+| Sentido | Traseras en asfalto | Una trasera en pintura | Dos traseras en pintura |
+|---|---:|---:|---:|
+| Bajada | 0 de 12 | 5 de 12 | 9 de 12 |
+| Subida | 0 de 12 | 0 de 12 | 0 de 12 |
+
+En seco o con el pedal a fondo además de la palanca, los doce modelos permanecieron inmóviles. Antes del cambio el compacto asignaba unos 780 N de retención a cada rueda delantera libre en la bajada mojada. Con las dos ruedas traseras sobre pintura, la adherencia disponible en ese eje resulta insuficiente. Se comprobó también que el coche vuelve a detenerse al aplicar el pedal y que el rebote de carga al empezar a deslizar no bloquea la carrocería en fotogramas alternos. Los ensayos son del [modelo físico](ingenieria.md#aparcamiento-y-freno-de-mano) y no representan distancias ni garantías de sujeción de un coche real.
+
+## Coste gráfico en Hoya y Siete Palmas
+
+Se comparó la revisión anterior `f836a86` con los cambios de aparcamiento, fachadas y sombras. [El contador](../tools/street-cost.mjs) usa Chrome local a 1.360 × 808, calidad alta, cámara del conductor y tráfico de semilla 42. Se mantiene la misma posición y se dibujan seis fotogramas previos y seis medidos. Las cifras acumulan todas las cámaras y las pasadas de sombra. Miden geometría enviada a WebGL, sin estimar el tiempo que ocupa cada objeto en la GPU.
+
+| Salida | Envíos antes → ahora | Triángulos antes → ahora | Reducción de triángulos |
+|---|---:|---:|---:|
+| Parada 76 norte, lluvia nocturna | 12.696 → 8.738 | 32.605.651 → 21.098.547 | 35,3 % |
+| Parada 76 sur, día seco | 9.365 → 8.407 | 23.279.828 → 19.560.400 | 16,0 % |
+| Paso doble sur, lluvia nocturna | 14.543 → 9.417 | 40.361.678 → 24.013.089 | 40,5 % |
+| Valeriano este, lluvia nocturna | 5.942 → 5.284 | 38.480.910 → 30.553.179 | 20,6 % |
+
+![Vista diurna fija desde el sur de la parada 76 con la fila de estacionamiento a la derecha](media/diego-76-fila.jpg)
+
+En la 76 norte se conservaron los 47 coches. De ellos, 43 se dibujaron con la malla de distancia. Al cambiar únicamente los coches, la escena pasó de 32,61 a 24,34 millones de triángulos. La agrupación de fachadas la redujo a 23,00 millones a cambio de 342 envíos adicionales. Suspender el mapa de sombras solar a oscuras evitó otros 1,91 millones en los seis fotogramas. Esta última diferencia afecta sobre todo al arranque y al reloj detenido. En el resultado quedan 5,51 millones para el reflejo del firme, 3,38 para las sombras de los faros, 2,40 para la captura cúbica, 2,13 para los espejos y 7,68 para la cámara principal.
+
+En las cuatro capturas, como máximo 233 de 1.098.880 píxeles cambiaron más de 40 niveles en algún canal RGB de ocho bits. Una segunda ejecución de la referencia no dio ningún cambio sobre ese umbral. Esta comparación fija no evalúa los cambios de silueta durante la marcha. Las [pruebas geométricas](../tests/row-models.test.ts) cotejan cada vértice seleccionado en las doce carrocerías inclinadas con dos ajustes de suspensión.
+
+Con `npm run dev` en el puerto 5173 se puede repetir la comparación de las cuatro vistas y el [ejercicio de teclado](uso.md#freno-de-mano-en-pendiente).
+
+```sh
+node --import tsx tools/parking-hold.mjs
+node tools/street-cost.mjs --giro-north --night --rain
+node tools/street-cost.mjs --giro-south
+node tools/street-cost.mjs --doble-south --night --rain
+node tools/street-cost.mjs --valeriano-east --night --rain
+node tools/streaming.mjs http://127.0.0.1:5173/ --giro-south --night --neutral
+```
+
+### Pruebas a 1080p y conducción en navegador
+
+Se ejecutó [la prueba de Electron](../tools/benchmark-desktop.mjs) en Apple M2 Max a 1.920 × 1.080, calidad alta, lluvia a las 22:38 y tráfico alto. Se ensayó la salida desde cabina, una aceleración breve y una frenada. Cada fila contiene dos sesiones de ocho muestras cada una. El primer arranque usa perfil nuevo, sin limpiar la caché del sistema operativo.
+
+| Punto de partida | Carga inicial y repetida | Imágenes por segundo de las muestras | Intervalos de más de 50 ms | Máximo |
+|---|---:|---:|---:|---:|
+| Parada 76 norte | 3,013 s y 2,935 s | 48,35 a 56,24 | 1 de 1.090 | 51,6 ms |
+| Valeriano este | 15,575 s y 3,400 s | 54,38 a 60,53 | 0 de 1.245 | 27,0 ms |
+
+En el primer arranque de Valeriano transcurrieron 10,015 s entre los rótulos de iluminación de la calle y vista trasera. Hay que separar el tiempo de compilación de materiales y de preparación de las cámaras para localizar la causa. Estas sesiones cortas no establecen una tasa sostenida.
+
+En Chrome se revisaron 19 vistas de Hoya de día, con lluvia, con lluvia nocturna y de noche en calidad baja. También se ensayaron nueve vistas nocturnas de Valeriano con lluvia. En las dos salidas de la 76 y en la entrada este de Valeriano se comprobaron las teclas de freno de mano, punto muerto, rodadura sin acelerar y detención con el pedal. Edge, Firefox y WebKit llegaron a 23, 24 y 23 km/h respectivamente y generaron informe en la prueba de conducción desde el sur del paso doble.
+
 ## Parada 76 y giro al aparcamiento
 
 Las pruebas cubren tres salidas de [Diego Betancor Suárez](uso.md#la-parada-76-y-el-acceso-norte) en el mapa actual. Los valores proceden del simulador. Faltan mediciones de frenada, aceleración lateral, geometría y tiempos del servicio en la calle.
