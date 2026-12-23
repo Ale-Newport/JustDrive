@@ -1,4 +1,4 @@
-import type { Material } from "./surface.ts";
+import type { Material, Patch } from "./surface.ts";
 
 // Optional training scenario in millimetres. Scattered shallow depressions
 // stay in map coordinates, independent of the current render origin.
@@ -53,6 +53,29 @@ export function filmDepth(
       (0.51 + 0.49 * pond(x, z))) /
     (1 + 6 * slope)
   );
+}
+
+// The physical tyre and traffic spray must sample the same patch.
+export function wheelFilm(
+  mm: number,
+  patch: Patch | undefined,
+  grade: number,
+  bank: number,
+  x: number,
+  z: number,
+) {
+  const level = filmDepth(
+    mm,
+    patch?.rain ?? 1,
+    patch?.material ?? "asphalt",
+    grade + (patch?.grade ?? 0),
+    bank + (patch?.bank ?? 0),
+    x,
+    z,
+    patch?.gravelShare,
+    patch?.pavingShare,
+  );
+  return level * (1 - 0.65 * (patch?.drainShare ?? 0));
 }
 
 // Lift and drag are independent of wheel spin. Use translational speed,

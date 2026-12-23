@@ -1,3 +1,4 @@
+import { coachWheel } from "./coach-wheel.ts";
 import { CoachGlass } from "./coach-glass.ts";
 import { ContactShade } from "./contact-shade.ts";
 import * as T from "three";
@@ -71,58 +72,6 @@ function led(text: string) {
 }
 const enamel = (color: number, metalness = 0.16, roughness = 0.46) =>
   new T.MeshStandardMaterial({ color, roughness, metalness });
-function tyre() {
-  const g = new T.Group();
-  const ring = (
-    radius: number,
-    len: number,
-    center: number,
-    color: number,
-    metal = 0.08,
-  ) => {
-    const m = new T.Mesh(
-      new T.CylinderGeometry(radius, radius, len, 32),
-      enamel(color, metal, metal > 0.1 ? 0.31 : 0.86),
-    );
-    m.position.x = center;
-    m.rotation.z = Math.PI / 2;
-    g.add(m);
-    return m.material;
-  };
-  ring(busBody.wheel, 0.294, 0, 0x151819);
-  ring(0.421, 0.316, 0, 0x1d1e20);
-  ring(0.337, 0.322, 0, 0x0d1010);
-  const rim = ring(0.298, 0.352, 0, 0xabb3b1, 0.51);
-  const inner = ring(0.263, 0.365, 0, 0x606468, 0.47);
-  ring(0.136, 0.403, 0, 0xc0c6c6, 0.48);
-  for (let j = 0; j < 10; j++) {
-    const a = (j * Math.PI) / 5;
-    const bolt = box(
-      g,
-      rim,
-      0,
-      0.178 * Math.cos(a),
-      0.178 * Math.sin(a),
-      0.394,
-      0.034,
-      0.038,
-    );
-    bolt.rotation.x = a;
-    const dark = box(
-      g,
-      inner,
-      0,
-      0.274 * Math.cos(a),
-      0.274 * Math.sin(a),
-      0.358,
-      0.026,
-      0.061,
-    );
-    dark.rotation.x = a;
-  }
-  combine(g);
-  return g;
-}
 export class Guagua {
   model = new T.Group();
   body = new T.Group();
@@ -131,6 +80,7 @@ export class Guagua {
   boarding = new Pedestrian(2);
   brake = enamel(0xa21812);
   front = enamel(0xe4f3fc);
+  marker = enamel(0xe68c1c);
   blink = [enamel(0xa75810), enamel(0xa75810)];
   readonly screen: CoachGlass;
   private readonly shade = new ContactShade(busBody);
@@ -151,6 +101,7 @@ export class Guagua {
     glass.depthWrite = false;
     this.brake.emissive.setHex(0xf4140c);
     this.front.emissive.setHex(0xd3f4ff);
+    this.marker.emissive.setHex(0xff9a28);
     for (const light of this.blink) light.emissive.setHex(0xff8500);
     const panel = (
       m: T.Material,
@@ -163,7 +114,7 @@ export class Guagua {
       r = 0,
     ) => box(g, m, x, y, z, w, h, l, r);
     const display = led(line + " " + destination.toUpperCase());
-    const code = led(line);
+    const code = led(line || destination.toUpperCase());
     const plate = fleetPlate(351 + direction);
     const sign = (
       mat: T.Material,
@@ -209,7 +160,10 @@ export class Guagua {
         panel(silver, s * 0.818, 1.36 + h, z + 0.32, 0.53, 0.056, 0.055);
       }
       for (const z of [-2.6, 2.6]) {
-        panel(trim, s * 0.992, 0.668, z, 0.41, 0.81, 1.32, 0.19);
+        // Keep the wheel well behind the inboard sidewall. A solid
+        // housing through the axle used to mask the rotating rim.
+        panel(trim, s * 0.763, 0.668, z, 0.148, 0.81, 1.32, 0.056);
+        panel(trim, s * 0.99, 1.037, z, 0.426, 0.082, 1.27, 0.035);
         for (let i = 0; i < 15; i++) {
           const a = ((i + 0.5) * Math.PI) / 15;
           const u = z + Math.cos(a) * 0.533;
@@ -293,8 +247,10 @@ export class Guagua {
         panel(this.brake, s * 0.973, h, 5.2, 0.182, 0.094, 0.026);
       panel(light, s * 0.973, 0.792, 5.2, 0.182, 0.081, 0.026);
       panel(this.brake, s * 0.999, 2.741, 5.18, 0.175, 0.064, 0.043);
-      for (const z of [-3.34, -1.69, 1.69, 3.36])
-        panel(light, s * 1.229, 0.412, z, 0.018, 0.061, 0.126);
+      for (const z of [-3.34, -1.69, 1.69, 3.36]) {
+        panel(trim, s * 1.229, 0.412, z, 0.016, 0.071, 0.139, 0.006);
+        panel(this.marker, s * 1.237, 0.412, z, 0.009, 0.047, 0.116, 0.004);
+      }
     }
     // Driver, steering wheel, swept windscreen and two wiper arms.
     panel(seat, -0.69, 1.338, -4.09, 0.49, 0.59, 0.382, 0.14);
@@ -319,8 +275,12 @@ export class Guagua {
     panel(glass, 0, 2.212, 5.193, 1.965, 0.929, 0.012);
     sign(code, 0, 2.34, 5.208, 1.576, 0.365, 0);
     panel(this.brake, 0, 2.81, 5.135, 0.65, 0.046, 0.025);
+    panel(trim, 0, 1.346, 5.163, 1.698, 0.472, 0.014);
+    for (const x of [-0.56, -0.28, 0, 0.28, 0.56])
+      panel(silver, x, 1.34, 5.171, 0.011, 0.448, 0.012);
     for (let j = 0; j < 11; j++)
-      panel(trim, 0, 1.55 - j * 0.041, 5.17, 1.635, 0.021, 0.028);
+      panel(paint, 0, 1.55 - j * 0.041, 5.181, 1.661, 0.015, 0.025).rotation.x =
+        0.32;
     panel(trim, 0, 0.325, 5.127, 2.32, 0.193, 0.115, 0.054);
     panel(trim, 0, 0.87, 5.163, 1.706, 0.031, 0.023);
     for (const s of [-1, 1]) {
@@ -333,8 +293,17 @@ export class Guagua {
         if (z > 3)
           panel(silver, s * 1.236, 0.923, z + 0.115, 0.019, 0.05, 0.141);
       }
-      for (let i = 0; i < 6; i++)
-        panel(trim, s * 1.23, 0.69 + i * 0.044, 4.071, 0.014, 0.026, 0.827);
+      panel(trim, s * 1.227, 0.8, 4.071, 0.009, 0.279, 0.842);
+      for (let j = 0; j < 6; j++)
+        panel(
+          paint,
+          s * 1.235,
+          0.69 + j * 0.044,
+          4.071,
+          0.014,
+          0.016,
+          0.82,
+        ).rotation.z = -s * 0.32;
       panel(silver, s * 1.222, 1.099, 3.94, 0.014, 0.021, 1.512);
       panel(trim, s * 0.687, 0.71, 5.174, 0.021, 0.252, 0.017);
       panel(silver, s * 0.511, 0.898, 5.179, 0.191, 0.042, 0.022);
@@ -373,7 +342,8 @@ export class Guagua {
       panel(trim, 1.174, 2.643, center, 0.112, 0.329, w * 2);
     }
     this.model.add(this.shade, g, this.boarding.mesh);
-    const template = tyre();
+    const template = coachWheel();
+    combine(template);
     for (let i = 0; i < 4; i++) {
       const w = i ? template.clone() : template;
       w.position.set(
@@ -447,6 +417,7 @@ export class Guagua {
     }
     this.brake.emissiveIntensity = a.braking ? 3.5 : lights ? 0.85 : 0.06;
     this.front.emissiveIntensity = lights ? 3 : 0.18;
+    this.marker.emissiveIntensity = lights ? 1.8 : 0.04;
     this.blink.forEach(
       (m, i) =>
         (m.emissiveIntensity =

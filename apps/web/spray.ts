@@ -5,9 +5,13 @@ import {
   type Network,
   type Point,
   type Pose,
+  type RoadPlane,
 } from "../../core/network.ts";
 import { cars, type Vehicle } from "../../core/vehicle.ts";
-import { pond } from "../../core/water.ts";
+import { filmSetting, wheelFilm } from "../../core/water.ts";
+import { busBody } from "../../core/bus-body.ts";
+import { tyrePath } from "../../core/traffic-ride.ts";
+import type { Coach } from "../../core/transit.ts";
 
 // The tyres release droplets into the world. Once emitted they drift in
 // the air independently of steering, camera movement and actor recycling.
@@ -97,12 +101,13 @@ export class Spray {
       this.buckets = 0;
       return;
     }
-    const drag = 1 - Math.exp(-dt * 2.35);
+    // Integrate linear drag exactly, even when frames are irregular.
+    const drag = -Math.expm1(-dt * 2.35);
     for (const d of this.buffer) {
       if (d.life <= d.age) continue;
       d.age += dt;
-      d.x += d.vx * dt;
-      d.z += d.vz * dt;
+      d.x += wind.x * dt + ((d.vx - wind.x) * drag) / 2.35;
+      d.z += wind.z * dt + ((d.vz - wind.z) * drag) / 2.35;
       d.y += dt * (d.vy - 4.905 * dt);
       d.vy -= 9.81 * dt;
       d.vx += drag * (wind.x - d.vx);
@@ -117,43 +122,103 @@ export class Spray {
     speed: number,
     mm: number,
     tyres?: Vehicle["tyres"],
+    steer = 0,
+    plane?: RoadPlane,
+  ) {
+    this.release(
+      net,
+      center,
+      edge,
+      cars[index],
+      speed,
+      mm,
+      steer,
+      tyres,
+      plane,
+    );
+  }
+  emitCoach(net: Network, actor: Coach, mm: number) {
+    this.release(net, actor, actor.edge, busBody, actor.v, mm, actor.steer);
+  }
+  private release(
+    net: Network,
+    center: Pose,
+    edge: number,
+    spec: typeof busBody,
+    speed: number,
+    mm: number,
+    steer: number,
+    tyres?: Vehicle["tyres"],
+    plane?: RoadPlane,
   ) {
     if (
       !this.buckets ||
       Math.abs(speed) < 2.6 ||
+      !filmSetting(mm) ||
       (edge && net.way(edge)[8] < 0)
     )
       return;
     const c = Math.cos(center.yaw),
       s = Math.sin(center.yaw),
-      spec = cars[index],
-      rand = this.random,
-      speedScale = clamp((Math.abs(speed) - 2.6) / 16, 0, 1);
+      rand = this.random;
+    // The actor transform is midway between axles. contactPlane normally
+    // receives a car's centre of mass, so centre the axle offsets too.
+    const curvature = Math.tan(steer) / spec.base;
+    const wheels = Array.from({ length: 4 }, (_, j) =>
+      tyrePath(spec, j, curvature),
+    );
+    const road =
+      plane ??
+      net.contactPlane({ ...center, tyres: wheels }, edge, {
+        ...spec,
+        staticFront: 0.5,
+      });
     for (let i = 0; i < 4; i++) {
+      const tyre = tyres?.[i];
+      if (tyre && (tyre.hub - tyre.roadRise > 0.025 || tyre.load <= 0))
+        continue;
       const side = i % 2 ? 1 : -1;
       const along = (i < 2 ? 0.5 : -0.5) * spec.base,
-        across = side * (spec.track / 2 + 0.065);
+        across = (side * spec.track) / 2;
       const x = center.x + c * along - s * across,
         z = center.z + s * along + c * across;
-      const h = net.roadHeight({ x, z }, edge);
-      const level = tyres?.[i].film ?? mm * (0.51 + 0.49 * pond(x, z));
-      if (tyres && tyres[i].hub - tyres[i].roadRise > 0.025) continue;
+      const patch = road.patches?.[i];
+      const level =
+        tyre?.film ?? wheelFilm(mm, patch, road.grade, road.bank, x, z);
+      if (!(level > 0)) continue;
+      const h = net.roadHeight({ x, z }, edge) + (patch?.rise ?? 0);
+      const yaw = center.yaw + (tyre?.steer ?? wheels[i].steer);
+      const dx = Math.cos(yaw),
+        dz = Math.sin(yaw);
+      const rolling =
+        (speed * wheels[i].scale) / Math.hypot(1, (curvature * spec.base) / 2);
+      const speedScale = clamp((Math.abs(rolling) - 2.6) / 16, 0, 1);
       const weight = (0.42 + 0.71 * level) * speedScale;
-      const n = this.buckets * (2 + 3 * weight) * (tyres ? 1 : 0.4);
+      const n =
+        this.buckets *
+        (2 + 3 * weight) *
+        (tyres ? 1 : spec === busBody ? 0.78 : 0.4);
       const total = Math.floor(n + rand());
       for (let j = 0; j < total; j++) {
         const d = this.buffer[this.free++ % count];
         const fine = rand() < 0.52;
         const lag = rand() * 0.025 * this.buckets;
-        const u = speed * (rand() * 0.52 - 0.11),
+        const u = rolling * (rand() * 0.52 - 0.11),
           v = side * (0.4 + rand() * (0.65 + speedScale * 1.53));
         const vy = 0.45 + rand() * (0.73 + speedScale * 1.76);
-        d.vy = vy - lag * 9.81;
-        d.vx = c * u - s * v;
-        d.vz = s * u + c * v;
-        d.x = x + lag * (d.vx - speed * c) + 0.07 * (rand() - 0.5);
-        d.z = z + lag * (d.vz - speed * s) + 0.07 * (rand() - 0.5);
-        d.y = h + 0.051 + lag * (vy - lag * 4.905);
+        // Release at the outer shoulder behind the rotating contact patch.
+        const lateral = side * spec.tread * (0.27 + rand() * 0.23);
+        const back = Math.sign(rolling) * spec.wheel * 0.34;
+        d.vx = dx * u - dz * v;
+        d.vz = dz * u + dx * v;
+        const ox = lag * (d.vx - rolling * dx) - dz * lateral - dx * back;
+        const oz = lag * (d.vz - rolling * dz) + dx * lateral - dz * back;
+        const gx = c * road.grade - s * road.bank,
+          gz = s * road.grade + c * road.bank;
+        d.vy = vy + gx * d.vx + gz * d.vz - lag * 9.81;
+        d.x = x + ox;
+        d.z = z + oz;
+        d.y = h + 0.051 + ox * gx + oz * gz + lag * (vy - lag * 4.905);
         d.age = lag;
         d.life = (2 * vy) / 9.81;
         d.scale = fine ? 0.012 + rand() * 0.029 : 0.12 + rand() * 0.28;

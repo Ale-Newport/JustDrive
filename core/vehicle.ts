@@ -14,7 +14,7 @@ import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir } from "./wind.ts";
-import { filmDepth, waterContact } from "./water.ts";
+import { wheelFilm, waterContact } from "./water.ts";
 import { surfaces, patchGrip } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
 export const step = 1 / 120;
@@ -1096,18 +1096,14 @@ export function advance(
     let mu = patchGrip(patch, wet, rough);
     tyre.film = tyre.waterLoad = tyre.waterDrag = 0;
     if (water) {
-      tyre.film = filmDepth(
+      tyre.film = wheelFilm(
         filmMM,
-        patch?.rain ?? 1,
-        patch?.material ?? "asphalt",
-        grade + (patch?.grade ?? 0),
-        bank + (patch?.bank ?? 0),
+        patch,
+        grade,
+        bank,
         c.x + cos * dx - sin * dy,
         c.z + sin * dx + cos * dy,
-        patch?.gravelShare,
-        patch?.pavingShare,
       );
-      if (patch?.drainShare) tyre.film *= 1 - 0.65 * patch.drainShare;
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
           vy = c.side + c.spin * dx;

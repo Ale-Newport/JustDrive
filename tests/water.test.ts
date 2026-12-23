@@ -4,11 +4,14 @@ import { advance, cars, vehicle, restoreVehicle } from "../core/vehicle.ts";
 import { Wipers, cycle, sweepLimit, sweepBase } from "../core/wipers.ts";
 import { filmDepth, waterContact, pond } from "../core/water.ts";
 import { net } from "./network-fixture.ts";
-import { at } from "../core/light-frame.ts";
+import { frame, at } from "../core/light-frame.ts";
 import { homeSite, homeLines, homePaint } from "../core/home.ts";
 import homes from "../core/homes.json";
 import { Batch } from "../apps/web/world.ts";
 import { roofDetails, setback, hoyaBlock } from "../apps/web/hoya.ts";
+import { Bus, avenuePaths, busBody } from "../core/transit.ts";
+import { coachWheel } from "../apps/web/coach-wheel.ts";
+import * as T from "three";
 import { Spray } from "../apps/web/spray.ts";
 
 const brake = { steer: 0, hand: false, gas: 0, clutch: 1, brake: 1 };
@@ -188,6 +191,69 @@ test("El aerosol se desprende de las ruedas, cae y no salta al rebobinar", () =>
   mist.mesh.material.dispose();
   mist.mesh.geometry.dispose();
 });
+test("La rueda de la guagua conserva radio y gálibo, con flanco curvo y cuatro canales", () => {
+  const wheel = coachWheel();
+  const bounds = new T.Box3().setFromObject(wheel);
+  assert.ok(
+    Math.abs(bounds.max.y - busBody.wheel) < 0.0001 &&
+      Math.abs(bounds.min.z + busBody.wheel) < 0.0001,
+  );
+  assert.ok(bounds.max.x + busBody.track / 2 < busBody.width / 2);
+  const tread = (wheel.children[0] as T.Mesh<T.LatheGeometry>).geometry;
+  const section = tread.parameters.points;
+  const channels = section.filter(
+    (p, i) =>
+      i &&
+      p.x < busBody.wheel - 0.007 &&
+      section[i - 1].x === busBody.wheel &&
+      Math.abs(p.y) < 0.1,
+  );
+  assert.equal(channels.length, 4);
+  for (const piece of wheel.children)
+    if (piece instanceof T.Mesh) {
+      piece.geometry.dispose();
+      piece.material.dispose();
+    }
+});
+
+test("La guagua desprende agua por cuatro ruedas con deriva independiente del ritmo de dibujo", (t) => {
+  const path = avenuePaths(net)[0];
+  const coach = new Bus(path, 18, 8.9).actor;
+  const wind = { x: 3, z: -2 };
+  function trail(steps: number) {
+    const cloud = new Spray();
+    cloud.begin(0, wind, 720, 1);
+    cloud.begin(0.1, wind, 720, 1);
+    cloud.emitCoach(net, coach, 0);
+    cloud.emitCoach(net, { ...coach, v: 0 }, 3);
+    assert.equal(cloud.end(), 0);
+    cloud.emitCoach(net, { ...coach, steer: 0.14 }, 3);
+    const n = cloud.end();
+    assert.ok(n > 24);
+    const pos = cloud.mesh.geometry.getAttribute("position");
+    const quadrants = new Set();
+    for (let j = 0; j < n; j++) {
+      const { u, q } = frame({ x: pos.getX(j), z: pos.getZ(j) }, coach);
+      quadrants.add(Math.sign(u) * 2 + Math.sign(q));
+      assert.ok(Math.abs(q) > 0.88 && Math.abs(q) < 1.86 && Math.abs(u) > 1);
+    }
+    assert.equal(quadrants.size, 4);
+    for (let i = 1; i <= steps; i++)
+      cloud.begin(0.1 + (0.08 * i) / steps, wind, 720, 1);
+    const live = cloud.end();
+    const data = Array.from(pos.array.slice(0, live * 3));
+    cloud.begin(0.89, wind, 720, 1);
+    assert.equal(cloud.end(), 0);
+    cloud.mesh.geometry.dispose();
+    cloud.mesh.material.dispose();
+    return data;
+  }
+  const whole = trail(1);
+  t.diagnostic(JSON.stringify({ live: whole.length / 3 }));
+  assert.ok(whole.length > 12);
+  assert.deepEqual(trail(8), whole);
+});
+
 test("Los 106 trazos laterales, los dos óvalos y la línea del parque coinciden con las ruedas en ambos sentidos", () => {
   assert.equal(homes.marks.length, 79);
   assert.equal(homes.ovals.length, 2);

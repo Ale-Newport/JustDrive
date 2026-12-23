@@ -845,6 +845,8 @@ export class View {
         car.v,
         s.water,
         car.tyres,
+        car.wheel,
+        plane,
       );
     }
     // Live actors keep their mesh when a different car leaves the area.
@@ -866,6 +868,8 @@ export class View {
           this.buses.set(p.bus, bus);
         }
         bus.model.visible = true;
+        if (spray && Math.hypot(p.x - x, p.z - z) < 48)
+          spray.emitCoach(world.net, p, s.water);
         bus.animate(
           p,
           world.net,
@@ -905,7 +909,9 @@ export class View {
           edge,
           trafficModel(i),
           p.v ?? 0,
-          filmSetting(s.water),
+          s.water,
+          undefined,
+          p.wheel,
         );
       if (p.chassis) {
         actor.rotation.x = p.chassis.pitch;
