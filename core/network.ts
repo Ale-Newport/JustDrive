@@ -1,3 +1,4 @@
+import { inAisle, plazaMatch, plazaPose } from "./barranco-lanes.ts";
 import { reinaMatch, reinaPose } from "./reina-lanes.ts";
 import { pilarPose } from "./pilar-lanes.ts";
 import { nearPilar, pilarContact, pilarHeight, pilarWay } from "./pilar.ts";
@@ -213,13 +214,15 @@ export const nameOf = (r: Way) =>
       ? r[0] === 824199614
         ? "Siete Palmas · Aparcamiento"
         : "Siete Palmas · Estación de servicio"
-      : r[0] === 158895487
-        ? "Diego Betancor Suárez · Aparcamiento"
-        : r[0] === sackWay
-          ? "Hoya del Enamorado · Vía de servicio"
-          : r[9]
-            ? "Glorieta"
-            : "Vía sin nombre");
+      : r[0] === 429074833
+        ? "Plaza Barranco La Ballena"
+        : r[0] === 158895487
+          ? "Diego Betancor Suárez · Aparcamiento"
+          : r[0] === sackWay
+            ? "Hoya del Enamorado · Vía de servicio"
+            : r[9]
+              ? "Glorieta"
+              : "Vía sin nombre");
 // Only the mapped single shared approach, preserving the raw centreline
 // for graph and edition matching. Both directions use the same path.
 export const sharedWay = patios.lugo.way;
@@ -841,7 +844,7 @@ export class Network {
         Math.sign(i),
       );
     if (lane && pilarWay(r[0])) {
-      const p = reinaPose(i, t) ?? pilarPose(i, t);
+      const p = plazaPose(i, t) ?? reinaPose(i, t) ?? pilarPose(i, t);
       if (p) return p;
     }
     if (lane && miniWay(r[0])) {
@@ -1025,6 +1028,13 @@ export class Network {
           continue;
       }
       let h = this.project(p, i);
+      // The usable turning circle at the end of the lot is north of
+      // the OSM centreline. Track the physical aisle even at short radii.
+      const lot =
+        !spawn && inAisle(i) && p.yaw !== undefined && h.d < 14
+          ? plazaMatch(this, p, i, h.t)
+          : undefined;
+      if (lot) h = { t: lot.t, d: lot.d };
       if (h.d > r) continue;
       const w = this.way(i);
       if (
@@ -1051,13 +1061,14 @@ export class Network {
         schoolWay(this.way(prev)[0]) &&
         this.way(prev)[0] !== w[0];
       const match =
-        !spawn && h.d < 7
+        lot ??
+        (!spawn && h.d < 7
           ? nearFork(p) || nearNorth(p)
             ? (forkMatch(p, i, prev) ?? terraceMatch(this, p, i, prev, h.t))
-            : p.x > 46118 && p.x < 46216 && Math.abs(p.z - 10132) < 39
-              ? reinaMatch(this, p, i, h.t)
+            : p.x > 46050 && p.x < 46216 && Math.abs(p.z - 10168) < 98
+              ? (plazaMatch(this, p, i, h.t) ?? reinaMatch(this, p, i, h.t))
               : undefined
-          : undefined;
+          : undefined);
       // The northbound track on Diego lies more than 3 m from the
       // graph axis at the east parking aisle. Keep the perpendicular
       // aisle from stealing a through car. A turn still aligns with it.

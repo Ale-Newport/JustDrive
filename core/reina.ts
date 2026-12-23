@@ -1,3 +1,12 @@
+import {
+  aisleWay,
+  bendWay,
+  outerBend,
+  innerBend,
+  lotEdge,
+  courtEdge,
+  plazaLanding,
+} from "./barranco.ts";
 import survey from "./profesor-reina.json";
 import type { Pair } from "./pilar.ts";
 import type { Parked } from "./parking.ts";
@@ -11,7 +20,9 @@ export const reinaWay = (id: number) =>
   id === 1300774483 ||
   id === 1300774485 ||
   id === 1300774486 ||
-  id === 40014592;
+  id === 40014592 ||
+  id === aisleWay ||
+  id === bendWay;
 export const reinaControl = {
   slip: survey.slip,
   merge: survey.merge,
@@ -48,6 +59,7 @@ export const diagonal = (s: number, q: number): Pair => [
 export const reinaStation = (x: number, z: number) =>
   cs * (x + 223.18) + sn * (z - 30.1);
 export function reinaLand(x: number, z: number) {
+  if (x < -239) return plazaLanding(x, z);
   if (x > -217 || x < -237) return Infinity;
   if (z > 18 && z < 41) return Math.abs(reinaStation(x, z) - reinaWalk.u);
   if (z < 0 && z > -18) return Math.abs(x + 227.88 - gardenWalk.u);
@@ -87,9 +99,10 @@ export const reinaSouth: Pair[] = [
   diagonal(-12.4, 5.83),
   diagonal(-17, 4.58),
   [-240.95466, 47.02116],
+  ...outerBend,
 ];
 export const reinaCorner: Pair[] = [
-  [-244.64767, 41.99132],
+  ...innerBend,
   diagonal(-18, -5.27),
   diagonal(-12, -5.94),
   diagonal(-4, -6.12),
@@ -112,9 +125,11 @@ export const reinaCorner: Pair[] = [
   [-235.4, -3.71],
   [-237.46, -5.11],
   [-239.74346, -6.09114],
+  ...lotEdge,
 ];
 export const reinaNorth: Pair[] = [
-  [-239.21654, -12.30886],
+  ...courtEdge,
+  [-239.21654, -14.67],
   [-236.64, -13.6],
   [-233.84, -14.53],
   [-231.67, -14.78],

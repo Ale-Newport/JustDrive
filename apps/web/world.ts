@@ -1,4 +1,6 @@
 import { islandFinish } from "./valeriano.ts";
+import { plazaRoof } from "./barranco.ts";
+import { plazaCars } from "../../core/barranco.ts";
 import { reinaFacade } from "./reina.ts";
 import { reinaCars, reinaPoles } from "../../core/reina.ts";
 import { radaCars, radaStop } from "../../core/pablo-rada.ts";
@@ -901,7 +903,10 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     const triangles = T.ShapeUtils.triangulateShape(corners.slice(), []);
     if (vilela) vilelaRoof(b, vilela, roof, triangles, top, near);
     else if (deck) diegoDeck(b, deck, roof, triangles, near);
-    else if (!diegoRoof(b, raw, triangles, top, near))
+    else if (
+      !plazaRoof(b, raw, top, near) &&
+      !diegoRoof(b, raw, triangles, top, near)
+    )
       for (const [a, d, c] of triangles)
         b.tri(roof[a], roof[d], roof[c], 0xcebead);
   }
@@ -1271,6 +1276,7 @@ export class World {
       ...pilarCars,
       ...radaCars,
       ...reinaCars,
+      ...plazaCars,
       ...westCars,
     ];
   }
@@ -1967,8 +1973,8 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
       );
     if (
-      Math.abs(originX + 80 - 46322) < 291 &&
-      Math.abs(originZ + 80 - 10151) < 163
+      Math.abs(originX + 80 - 46322) < 354 &&
+      Math.abs(originZ + 80 - 10151) < 189
     )
       pilarScene(
         b,

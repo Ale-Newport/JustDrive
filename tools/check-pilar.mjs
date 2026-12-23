@@ -1,3 +1,6 @@
+import { plazaRoute } from "../core/barranco-lanes.ts";
+import { plazaCars } from "../core/barranco.ts";
+import { cars } from "../core/vehicle.ts";
 import { meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarBoundary, pilarMarks } from "../core/pilar.ts";
 import { pilarTurns, pilarRoute } from "../core/pilar-lanes.ts";
@@ -51,19 +54,75 @@ export function checkPark(world, net) {
   return { samples, errors, gaps };
 }
 
-export function checkPilar(world, net) {
+export function checkPlaza(world, net) {
+  const obstacles = [...world.trunks.values()]
+    .flat()
+    .filter((p) => p.x > 46050 && p.x < 46165 && p.z > 10084 && p.z < 10270);
+  let nearest = Infinity,
+    count = 0,
+    where = [];
+  function check(p, width = 2.04, length = 5.1) {
+    count++;
+    if (world.blocked(p, width, length))
+      throw Error("La trayectoria entra en una fachada " + JSON.stringify(p));
+    const c = Math.cos(p.yaw),
+      s = Math.sin(p.yaw);
+    for (const q of obstacles) {
+      const x = q.x - p.x,
+        z = q.z - p.z;
+      const d =
+        Math.hypot(
+          Math.max(0, Math.abs(x * c + z * s) - length / 2),
+          Math.max(0, Math.abs(z * c - x * s) - width / 2),
+        ) - q.radius;
+      if (d < nearest) {
+        nearest = d;
+        where = [
+          p.x - 46365.48,
+          p.z - 10128.6,
+          q.x - 46365.48,
+          q.z - 10128.6,
+          q.fixture,
+        ];
+      }
+    }
+  }
+  for (const p of plazaCars)
+    check(p, cars[p.index].width, cars[p.index].length);
+  const lane = plazaRoute();
+  for (let s = 0; s < lane.length; s += 0.2) check(lane.position(s));
+  for (const [lo, hi] of [
+    [228909, 228915],
+    [25538, 25542],
+  ]) {
+    for (let i = lo; i <= hi; i++)
+      for (const e of [i, -i])
+        for (let j = 0; j <= 60; j++) check(net.point(e, j / 60, true));
+  }
+  if (nearest < 0.1 || !Number.isFinite(nearest))
+    throw Error(JSON.stringify({ nearest, where }));
+  return { count, nearest, obstacles: obstacles.length };
+}
+// The 3×3 low-quality window at Diego or Rada ends at E 46080.
+// Probe the entire extension from the western plan and the prior
+// footprint from those eastern cameras, with identical error limits.
+export function checkPilar(world, net, west = true) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
-    46116,
+    46051,
     46398,
     10015,
-    10198,
+    10256,
     true,
   );
   const test = (p, h, tag, limit = 0.026) =>
     check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
-  for (let x = -244.71; x < 26; x += 0.37)
-    for (let z = x < -107 && x > -166 ? -105.91 : -27.19; z < 62.2; z += 0.41) {
+  for (let x = west ? -302.71 : -244.71; x < 26; x += 0.37)
+    for (
+      let z = x < -107 && x > -166 ? -105.91 : x < -235 ? -38.99 : -27.19;
+      z < (x < -235 ? 122 : 62.2);
+      z += 0.41
+    ) {
       let inside = false;
       for (
         let i = 0, k = pilarBoundary.length - 1;
@@ -81,7 +140,8 @@ export function checkPilar(world, net) {
     a: [x, z],
     b: [u, v],
   } of pilarMarks)
-    test(pilarPoint((x + u) / 2, (z + v) / 2), 0.016, "paint", 0.01);
+    if (west || (x + u) * 0.5 >= -244.71)
+      test(pilarPoint((x + u) / 2, (z + v) / 2), 0.016, "paint", 0.01);
   for (let i = 224661; i <= 224665; i++) {
     for (const edge of [i, -i])
       for (let j = 0; j <= 100; j++) {
@@ -107,10 +167,23 @@ export function checkPilar(world, net) {
     for (const e of i < 224653 || i > 224657 ? [i, -i] : [i]) {
       for (let j = 0; j <= 120; j++) {
         const t = j / 120;
-        if (i === 25542 && (e > 0 ? t : 1 - t) * net.len(e) < 13.2) continue;
+
         const p = net.point(e, t, true);
         for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "reina");
       }
+    }
+  if (west)
+    for (const [first, last] of [
+      [228909, 228915],
+      [188731, 188738],
+      [25538, 25542],
+    ]) {
+      for (let i = first; i <= last; i++)
+        for (const e of first === 188731 ? [i] : [i, -i])
+          for (let j = 0; j <= 150; j++) {
+            const p = net.point(e, j / 150, true);
+            for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "plaza");
+          }
     }
   for (const turn of pilarTurns) {
     const route = pilarRoute(turn);

@@ -596,6 +596,26 @@ export const venues: (Point & {
     ...doblePoint(432.064, 12.349),
     road: doblePoint(418.61, 29.41),
   },
+  ...[
+    {
+      name: "Profesor Reina · Curva de la plaza",
+      way: 40014592,
+      road: pilarPoint(-265.9, 110.7),
+      reverse: false,
+    },
+    {
+      name: "Plaza Barranco La Ballena · Aparcamiento",
+      way: 429074833,
+      road: pilarPoint(-293.99, 46),
+      reverse: false,
+    },
+    {
+      name: "Plaza Barranco La Ballena · Salida",
+      way: 429074833,
+      road: pilarPoint(-261, 17),
+      reverse: false,
+    },
+  ].map((v) => ({ ...v, area: "Hoya del Enamorado", ...pilarPoint(-254, -5) })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

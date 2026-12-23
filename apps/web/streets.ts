@@ -623,7 +623,8 @@ export function streets(
       continue;
     if (
       (kind === "bus_stop" &&
-        (mallStops.has(id) ||
+        (id === 4281948325 ||
+          mallStops.has(id) ||
           avenuePlan.routes.some((a) => a.stops[0].id === id))) ||
       (kind === "square" && avenuePlan.islands.slice(0, 2).includes(id)) ||
       avenuePlan.walks.includes(id)
@@ -1279,6 +1280,15 @@ export function streets(
       if (kind === "garden" && (id === 203236856 || id === 1192734821))
         continue;
       if (kind === "garden" && id === patios.east.garden) continue;
+      // The parking surface is now triangulated against both kerbs in pilarScene.
+      if (
+        id === 623585855 ||
+        id === 552400949 ||
+        id === 1300774478 ||
+        id === 1300774479 ||
+        id === 1300774480
+      )
+        continue;
       const points: T.Vector2[] = [];
       for (let i = 0; i < coords.length; i += 2)
         points.push(new T.Vector2(coords[i] / 10, coords[i + 1] / 10));

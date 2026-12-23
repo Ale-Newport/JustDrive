@@ -51,6 +51,7 @@ import {
   reinaLane,
   onReina,
 } from "./reina-lanes.ts";
+import { onPlaza, plazaLane, plazaReserve } from "./barranco-lanes.ts";
 import { reinaNode } from "./reina.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
@@ -529,6 +530,8 @@ export class Traffic {
             // Keep ambient drivers on Alférez instead of crossing the
             // painted island to enter the side street.
             parkingChoice(i, j) &&
+            !(i === -228913 && j === 188731) &&
+            !(i === 188738 && j !== 224671) &&
             !(i === -56418 && j === -56663) &&
             net.way(j)[0] !== sharedWay &&
             // The two flares share the eastern crossing node. A U-turn here
@@ -602,6 +605,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          plazaLane(i, a.next) ??
           parkingLane(i, a.next) ??
           reinaLane(i) ??
           radaLane(net, i, a.next, this.random) ??
@@ -612,11 +616,12 @@ export class Traffic {
           pirezLane(net, i, a.next) ??
           aulagaLane(net, i, a.next);
         if (lane) {
-          a.t = onReina(lane)
-            ? a.t
-            : isPirez(lane)
-              ? laneProgress(a, lane, net)
-              : Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
+          a.t =
+            onPlaza(lane) || onReina(lane)
+              ? a.t
+              : isPirez(lane)
+                ? laneProgress(a, lane, net)
+                : Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
           a.lane = lane;
         }
       }
@@ -654,6 +659,8 @@ export class Traffic {
         (i === -56604 && a.next === 188647 && d < 18)
       )
         a.indicator = 1;
+      if (onPlaza(a.lane))
+        a.indicator = Number(i === 228912 || i === 188731 || i === 188738);
       if (onReina(a.lane))
         a.indicator =
           a.lane.reina === "WS" || i === 224670 || (i === 224669 && d < 14)
@@ -781,6 +788,16 @@ export class Traffic {
       if (i === -224660 && a.next === -224670)
         target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
+        (onPlaza(a.lane)
+          ? plazaReserve(
+              a,
+              a.lane,
+              [...this.agents, player, ...buses],
+              this.school.requested,
+              this.school.reinaOccupied,
+              dt,
+            )
+          : undefined) ??
         (reinaApproach(i)
           ? reinaReserve(a, [...this.agents, player, ...buses], d, dt)
           : undefined) ??

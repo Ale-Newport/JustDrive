@@ -192,28 +192,25 @@ export function reinaMatch(
   };
 }
 export function reinaPose(edge: number, t: number) {
-  // Share the lane offset on the bisector where the two OSM
-  // segments meet. Independent offsets leave a 5 cm backstep.
-  if (Math.abs(edge) === 25542 || Math.abs(edge) === 25543) {
-    const before = Math.abs(edge) === 25542;
-    const side = Math.sign(edge);
-    const u = side > 0 ? t : 1 - t;
-    const end = before ? [-253.28, 52.2] : [-202.38, 15.8];
-    const corner = [-223.18, 30.1];
-    const dir = Math.atan2(-22.1, 30.1);
+  // Match the last bend on the bisector and taper its heading over
+  // the first few metres without moving the next graph junction.
+  if (Math.abs(edge) === 25543) {
+    const side = Math.sign(edge),
+      u = edge > 0 ? t : 1 - t;
     const out = Math.atan2(-14.3, 20.8);
-    const offset = (pt: number[], yaw: number) => ({
-      x: 46365.48 + pt[0] - 1.56 * side * Math.sin(yaw),
-      z: 10128.6 + pt[1] + 1.56 * side * Math.cos(yaw),
-    });
-    const theta = before ? dir : out;
-    const p = offset(end, theta);
-    const mid = offset(corner, (dir + out) / 2),
-      v = before ? 1 - u : u;
+    const start = (Math.atan2(-22.1, 30.1) + out) / 2;
+    const dx = 20.8 - 1.56 * side * (Math.sin(out) - Math.sin(start));
+    const dz = -14.3 + 1.56 * side * (Math.cos(out) - Math.cos(start));
+    const l = Math.hypot(dx, dz);
+    const f = Math.max(0, 1 - 5 * u);
+    const shift = u * f * f,
+      d = f * (1 - 15 * u);
+    const x = l * Math.cos(start) - dx,
+      z = l * Math.sin(start) - dz;
     return {
-      x: mid.x + (p.x - mid.x) * v,
-      z: mid.z + (p.z - mid.z) * v,
-      yaw: theta + (side > 0 ? 0 : Math.PI),
+      x: 46365.48 - 223.18 - 1.56 * side * Math.sin(start) + dx * u + x * shift,
+      z: 10128.6 + 30.1 + 1.56 * side * Math.cos(start) + dz * u + z * shift,
+      yaw: Math.atan2(dz + z * d, dx + x * d) + (side < 0 ? Math.PI : 0),
     };
   }
   const l = reinaLane(edge);

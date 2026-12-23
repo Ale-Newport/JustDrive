@@ -781,6 +781,56 @@ try {
           };
         }
 
+        if (school && /^diegoPilarPlaza(First|Last)$/.test(name)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { plazaRoute } = await import("/core/barranco-lanes.ts");
+          const { plazaWalks } = await import("/core/barranco.ts");
+          const tr = new Traffic(net, 1, 527, rain),
+            p = { ...pilarPoint(-267, 15), index: 10, v: 0 };
+          const last = name.endsWith("Last"),
+            edge = last ? 188738 : 228912;
+          const lane = plazaRoute(),
+            e = last ? lane.edges.at(-1) : lane.edges[0];
+          tr.school.tick(last ? -18 : -13, p, [], []);
+          tr.agents.push({
+            ...e.position(0),
+            edge,
+            t: 0,
+            next: e.next,
+            v: 3,
+            slot: 2,
+            target: 0.89,
+            done: false,
+            wait: 0,
+            indicator: 0,
+            braking: false,
+          });
+          let walker;
+          for (let j = 0; j < 320; j++) {
+            tr.tick(1 / 30, j / 30, p, 0);
+            walker = tr.school.walkers.find(
+              (w) => w.crossingNode === plazaWalks[+last].node,
+            );
+            if (
+              walker?.walking &&
+              walker.progress > 0.5 &&
+              tr.agents[0].v < 0.04
+            )
+              break;
+          }
+          if (
+            !walker?.walking ||
+            walker.progress < 0.5 ||
+            tr.agents[0].v >= 0.04
+          )
+            throw Error("Falta la cesión ante la parada 558");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            progress: walker.progress,
+            velocity: tr.agents.map((q) => q.v),
+          };
+        }
         if (school && /^diegoPilarReina(Walk|Palm)$/.test(name)) {
           const { Traffic } = await import("/core/traffic.ts");
           const { gardenWalk, reinaWalk } = await import("/core/reina.ts");
@@ -1125,10 +1175,18 @@ try {
           name === "diegoPilarPlan" ||
           name === "diegoPilarWestPlan" ||
           name === "diegoPilarRadaPlan" ||
-          name === "diegoPilarReinaPlan"
+          name === "diegoPilarReinaPlan" ||
+          name === "diegoPilarPlazaPlan"
         ) {
-          const { checkPilar } = await import("/tools/check-pilar.mjs");
-          coverage = checkPilar(view.world, net);
+          const { checkPilar, checkPlaza } =
+            await import("/tools/check-pilar.mjs");
+          coverage = checkPilar(
+            view.world,
+            net,
+            !low || Math.floor(c.x / 160) === 288,
+          );
+          if (name === "diegoPilarPlazaPlan")
+            coverage.clearance = checkPlaza(view.world, net);
         }
 
         if (name === "diegoPenPlan") {
@@ -2098,6 +2156,119 @@ try {
           23,
         ],
         [
+          "diegoPilarPlazaFirst",
+          188731,
+          2,
+          [-276.09, -7.12, 2.13],
+          [-266.74, -14.8, 1.18],
+          23,
+        ],
+        [
+          "diegoPilarPlazaLast",
+          188738,
+          2,
+          [-245.14, -5.19, 2.05],
+          [-251.77, 1.84, 1.01],
+          23,
+        ],
+        [
+          "diegoPilarPlazaSign",
+          228913,
+          2,
+          [-262.61, -9.41, 1.62],
+          [-254, -4.58, 1.94],
+          23,
+        ],
+        [
+          "diegoPilarPlazaPlan",
+          188732,
+          2,
+          [-268, 34, 112],
+          [-268, 33.96, 0],
+          23,
+        ],
+        [
+          "diegoPilarPlazaStop",
+          188738,
+          2,
+          [-256.82, 8.35, 1.56],
+          [-245, -4.13, 1.23],
+          23,
+        ],
+        [
+          "diegoPilarPlazaAisle",
+          188732,
+          2,
+          [-278, 3.8, 1.5],
+          [-291.9, 28.22, 1.29],
+          23,
+        ],
+        [
+          "diegoPilarPlazaBus",
+          228913,
+          2,
+          [-266, -19.8, 1.65],
+          [-252, -4.28, 1.21],
+          23,
+        ],
+        [
+          "diegoPilarPlazaBend",
+          228911,
+          2,
+          [-267.86, -31.51, 1.55],
+          [-264.6, -18.54, 1.31],
+          23,
+        ],
+        [
+          "diegoPilarPlazaSouth",
+          25539,
+          2,
+          [-264.49, 92.27, 1.59],
+          [-260.48, 62.93, 1.29],
+          23,
+        ],
+        [
+          "diegoPilarPlazaCourt",
+          -228915,
+          2,
+          [-240.84, -10.88, 1.59],
+          [-261.3, -17, 1.44],
+          23,
+        ],
+        ["diegoPilarPlazaAerial", 188732, 2, [-224, 34, 38], [-268, 5, 4], 23],
+        [
+          "diegoPilarPlazaRoof",
+          188734,
+          2,
+          [-240.85, 98.18, 65],
+          [-297, 44, 21],
+          23,
+        ],
+        [
+          "diegoPilarPlazaLoop",
+          188735,
+          2,
+          [-292.14, 56.15, 1.59],
+          [-288, 69, 1.11],
+          23,
+        ],
+        [
+          "diegoPilarPlazaPlatform",
+          188731,
+          2,
+          [-267, -10, 13],
+          [-257, -7.42, 0.5],
+          23,
+        ],
+        [
+          "diegoPilarPlazaMerge",
+          224671,
+          2,
+          [-231, -10.68, 1.48],
+          [-250, -9.6, 1.39],
+          23,
+        ],
+        [
           "diegoPilarReinaPlan",
           224658,
           2,
@@ -2885,18 +3056,24 @@ try {
             ? 158895469
             : shot[1] === -76363
               ? 190433498
-              : [25542, 25543].includes(Math.abs(shot[1]))
-                ? 40014592
-                : [224669, 224670].includes(Math.abs(shot[1]))
-                  ? 1300774485
-                  : Math.abs(shot[1]) >= 224671 && Math.abs(shot[1]) <= 224673
-                    ? 1300774486
-                    : Math.abs(shot[1]) >= 224653 && Math.abs(shot[1]) <= 224657
-                      ? 1300774483
-                      : Math.abs(shot[1]) >= 224658 &&
-                          Math.abs(shot[1]) <= 224668
-                        ? 1300774484
-                        : 158895455
+              : shot[1] >= 188731 && shot[1] <= 188738
+                ? 429074833
+                : Math.abs(shot[1]) >= 228909 && Math.abs(shot[1]) <= 228915
+                  ? 1327124568
+                  : Math.abs(shot[1]) >= 25538 && Math.abs(shot[1]) <= 25543
+                    ? 40014592
+                    : [224669, 224670].includes(Math.abs(shot[1]))
+                      ? 1300774485
+                      : Math.abs(shot[1]) >= 224671 &&
+                          Math.abs(shot[1]) <= 224673
+                        ? 1300774486
+                        : Math.abs(shot[1]) >= 224653 &&
+                            Math.abs(shot[1]) <= 224657
+                          ? 1300774483
+                          : Math.abs(shot[1]) >= 224658 &&
+                              Math.abs(shot[1]) <= 224668
+                            ? 1300774484
+                            : 158895455
         : row.name === "diegoPenStop"
           ? 158895460
           : row.name === "diegoDobleWest"

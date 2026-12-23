@@ -1,4 +1,16 @@
 {
+  "reina-oeste.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456000,3109720,456180,3109960&WIDTH=1800&HEIGHT=2400&FORMAT=image/jpeg",
+    "714491d40b1a8009d3817de786c00aaca738289b81fe252932328b146641810e"
+  ],
+  "reina-oeste18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=456000,3109720,456180,3109960&WIDTH=1800&HEIGHT=2400&FORMAT=image/jpeg",
+    "721aea8f9b9c3c5ae0c5f24ed01fccbbfd395a039e460dde88671d7339792478"
+  ],
+  "reina-oeste21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456000,3109720,456180,3109960&WIDTH=1800&HEIGHT=2400&FORMAT=image/jpeg",
+    "a9271195e38a00fb5586c1c87fdec3d315010891ecb7cec5d9850fbf696f5e8a"
+  ],
   "pablo-rada.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456100,3109800,456300,3110060&WIDTH=2000&HEIGHT=2600&FORMAT=image/jpeg",
     "3840b61788e93d19ade85f46be37089152ba6168e7fd02f9e5bae3fcf551492d"

@@ -24,6 +24,7 @@ import {
   diegoRow,
   diegoSlab,
 } from "./diego.ts";
+import { plazaWalks } from "./barranco.ts";
 import { gardenWalk, reinaWalk, reinaSlab } from "./reina.ts";
 import { westAxis, westWalk, westSlab } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
@@ -136,7 +137,7 @@ const rows = [
     range: 105,
     delay: 3,
   },
-  ...[gardenWalk, reinaWalk].map((row, i) => ({
+  ...[gardenWalk, reinaWalk, ...plazaWalks].map((row, i) => ({
     row,
     axis: row.axis,
     centre: 0,
@@ -331,7 +332,11 @@ export class SchoolCrossings {
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
       }
-      if (initial === gardenWalk || initial === reinaWalk) {
+      if (
+        initial === gardenWalk ||
+        initial === reinaWalk ||
+        plazaWalks.some((w) => w === initial)
+      ) {
         if (person.walking) this.reinaOccupied.add(initial.node);
         person.crossingNode = initial.node;
         const d = Math.abs(q) - site.half;

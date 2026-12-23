@@ -89,7 +89,9 @@ test("Las dos cebras combinan franjas, huecos, rebajes y contacto parcial del ne
 });
 test("Las tres salidas arrancan sin solapar los once aparcados, bordillos ni coches de Pablo Rada", () => {
   const stops = venues.filter((x) =>
-    /Profesor Reina|Ceda de la isleta/.test(x.name),
+    /Profesor Reina · Paso junto al parque|Hacia Profesor Reina|Ceda de la isleta/.test(
+      x.name,
+    ),
   );
   assert.deepEqual(
     stops.map((v) => approach(net, v.name)?.edge),

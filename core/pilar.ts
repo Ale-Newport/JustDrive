@@ -1,3 +1,4 @@
+import { plazaHeight, plazaMarks, stopIsland } from "./barranco.ts";
 import survey from "./pilar.json";
 import {
   reinaWay,
@@ -44,18 +45,19 @@ export const pilarWay = (id: number) =>
 export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
-  (p.x > 46112 && p.x < 46209 && Math.abs(p.z - 10143) < 45);
+  (p.x > 46046 && p.x < 46209 && p.z > 10070 && p.z < 10290);
 export function pilarTrim(i: number, l: number) {
   if (
     (i >= 56607 && i <= 56609) ||
     (i >= 224653 && i <= 224673) ||
-    i === 25543 ||
+    (i >= 25538 && i <= 25543) ||
+    (i >= 228909 && i <= 228915) ||
+    (i >= 188731 && i <= 188738) ||
     i === 76361 ||
     i === 76362 ||
     i === 188712
   )
     return { start: 0, end: 0 };
-  if (i === 25542) return { start: 0, end: 13 };
   if (i === 160790) return { start: 0, end: 9 };
   if (i === 160791) return { start: 0, end: 0 };
   if (i === 56669 || i === 56670) return { start: 0, end: 0 };
@@ -196,6 +198,7 @@ export const banks: Pair[][] = [
   reinaCorner,
   reinaNorth,
   reinaIsland,
+  stopIsland,
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
@@ -203,6 +206,8 @@ export const pilarBoundary: Pair[] = [
   ...reinaCorner,
   ...reinaNorth,
   ...reinaIsland,
+  ...reinaNorth.slice(-1),
+  ...stopIsland,
   ...reinaNorth.slice(-1),
   ...radaWest.slice(0, 15),
   // A doubled bridge has zero area under even-odd filling. The
@@ -281,7 +286,7 @@ const radaGrid = terrainGrid(
 
 export function pilarHeight(net: Network, x: number, z: number, base: number) {
   const [u, q] = pilarLocal({ x, z });
-  let prior = reinaHeight(net, u, q, base);
+  let prior = plazaHeight(net, u, q, reinaHeight(net, u, q, base));
   if (u > -110 && u < 40 && q > -25 && q < 70) {
     const weight =
       ease(u, -110, -98) *
@@ -299,7 +304,12 @@ export function pilarHeight(net: Network, x: number, z: number, base: number) {
   return blend(prior, radaGrid(net, u, q), west);
 }
 
-export const pilarMarks: Mark[] = [...westPaint, ...radaPaint, ...reinaPaint];
+export const pilarMarks: Mark[] = [
+  ...westPaint,
+  ...radaPaint,
+  ...reinaPaint,
+  ...plazaMarks,
+];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)
     pilarMarks.push({ a, b, width });

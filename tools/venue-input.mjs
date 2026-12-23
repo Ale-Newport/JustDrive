@@ -1,5 +1,8 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  ["--plaza-south", "Profesor Reina · Curva de la plaza"],
+  ["--plaza-lot", "Plaza Barranco La Ballena · Aparcamiento"],
+  ["--plaza-out", "Plaza Barranco La Ballena · Salida"],
   ["--donante", "Donante Altruista · STOP hacia Diego Betancor Suárez"],
   ["--reina-south", "Profesor Reina · Paso junto al parque"],
   ["--reina-west", "Virgen del Pilar · Hacia Profesor Reina"],
@@ -40,22 +43,24 @@ export const startName = [
   ["--valeriano-south", "Pintor Felo Monzón · Entrada sur"],
   ["--valeriano-east", "Lomo San Lázaro · Entrada este"],
 ].find(([flag]) => process.argv.includes(flag))?.[1];
-export const startStreet = startName?.startsWith("Profesor Reina")
-  ? /Profesor Reina/
-  : startName?.startsWith("Pablo Rada")
-    ? /Pablo Rada/
-    : startName?.startsWith("Donante")
-      ? /Donante Altruista/
-      : startName?.startsWith("Virgen")
-        ? /Virgen del Pilar/
-        : startName?.startsWith("Guillermo")
-          ? /Guillermo Santana Rivero/
-          : startName?.startsWith("Pacuco")
-            ? /Pacuco Penichet/
-            : startName?.startsWith("Diego")
-              ? /Diego Betancor Suárez/
-              : startName?.startsWith("Hoya")
-                ? /Vía de servicio/
-                : startName?.startsWith("Lomo")
-                  ? /Lomo San Lázaro/
-                  : /Pintor Felo Monzón/;
+export const startStreet = startName?.startsWith("Plaza Barranco")
+  ? /Barranco La Ballena/
+  : startName?.startsWith("Profesor Reina")
+    ? /Profesor Reina/
+    : startName?.startsWith("Pablo Rada")
+      ? /Pablo Rada/
+      : startName?.startsWith("Donante")
+        ? /Donante Altruista/
+        : startName?.startsWith("Virgen")
+          ? /Virgen del Pilar/
+          : startName?.startsWith("Guillermo")
+            ? /Guillermo Santana Rivero/
+            : startName?.startsWith("Pacuco")
+              ? /Pacuco Penichet/
+              : startName?.startsWith("Diego")
+                ? /Diego Betancor Suárez/
+                : startName?.startsWith("Hoya")
+                  ? /Vía de servicio/
+                  : startName?.startsWith("Lomo")
+                    ? /Lomo San Lázaro/
+                    : /Pintor Felo Monzón/;

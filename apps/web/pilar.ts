@@ -7,6 +7,13 @@ import {
   apron as reinaApron,
   hillside,
 } from "./reina.ts";
+import {
+  plazaFurniture,
+  platformLevel,
+  planting,
+  plazaFinish,
+} from "./barranco.ts";
+import { stopIsland } from "../../core/barranco.ts";
 import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
 import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
@@ -29,6 +36,7 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish =
+  plazaFinish +
   reinaFinish +
   `
  if(abs(gcPosition.x-46233.)<37.&&abs(gcPosition.z-10073.)<56.){
@@ -133,11 +141,12 @@ export const pilarFinish =
   }
  }
 `;
+const plazaBeds = planting.map(pave);
 const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
   slope = pave(hillside);
-const deck = penichetDeck(pilarBoundary, -245, 544);
+const deck = penichetDeck(pilarBoundary, -310, 674);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -158,7 +167,8 @@ function raised(loop: Pair[]) {
   return pave(inner);
 }
 const divider = raised(radaDivider),
-  refuge = raised(reinaIsland);
+  refuge = raised(reinaIsland),
+  platform = raised(stopIsland);
 const plaza = pave([
   [-4.25, -14.86],
   [-3.04, -20.56],
@@ -278,6 +288,10 @@ export function pilarScene(
   };
   // Limit interpolation error over the change in slope at the three throats.
   function surface(rows: typeof deck, color: number, h = 0) {
+    const point =
+      rows === platform
+        ? (x: number, z: number) => pos(x, z, platformLevel(x, z))
+        : pos;
     for (const { a, b: end, l, L, r, R } of rows) {
       if (!own((a + end) * 0.5, (l + L + r + R) * 0.25)) continue;
       // A nearly north-south edge can change station by more than ten
@@ -305,8 +319,8 @@ export function pilarScene(
             L > z ? (z - l) / (L - l) : 1,
             R < z ? (r - z) / (r - R) : 1,
           );
-          const A = pos(a + (end - a) * t0, z, h),
-            B = pos(a + (end - a) * t1, z, h);
+          const A = point(a + (end - a) * t0, z, h),
+            B = point(a + (end - a) * t1, z, h);
           if (left && right) b.quad(left, right, B, A, color);
           left = A;
           right = B;
@@ -315,15 +329,15 @@ export function pilarScene(
         continue;
       }
 
-      let x = pos(a, l, h),
-        y = pos(end, L, h);
+      let x = point(a, l, h),
+        y = point(end, L, h);
       for (
         let j = Math.floor(Math.min(l, L) * 2) + 1;
         j <= Math.ceil(Math.max(r, R) * 2);
         j++
       ) {
-        const X = pos(a, Math.max(l, Math.min(j * 0.5, r)), h),
-          Y = pos(end, Math.max(L, Math.min(j * 0.5, R)), h);
+        const X = point(a, Math.max(l, Math.min(j * 0.5, r)), h),
+          Y = point(end, Math.max(L, Math.min(j * 0.5, R)), h);
         b.quad(x, y, Y, X, color);
         x = X;
         y = Y;
@@ -336,8 +350,16 @@ export function pilarScene(
   surface(garden, 0x76693d, 0.149);
   surface(slope, 0x85684e, 0.022);
   reinaPark(props, own, pos, quality);
+  plazaFurniture(props, own, pos, posts, quality);
+  for (const [i, bed] of plazaBeds.entries())
+    surface(
+      bed,
+      [0xc7baa7, 0x77633e, 0x7d7548, 0x6a6541][i],
+      i ? 0.122 : 0.103,
+    );
   surface(divider, 0xada698, 0.129);
   surface(refuge, 0xada698, 0.129);
+  surface(platform, 0xada698, 0.129);
   surface(lots, 0x59595a, -0.012);
   surface(plaza, 0xbf9079, 0.116);
   surface(promenade, 0xada698, 0.129);
@@ -417,7 +439,9 @@ export function pilarScene(
       if (k === 7) depth = 2.58;
       if (k === 8) depth = 2.19;
       if (k === 9) depth = 2.86;
+      if (k === 8 && x < -244 && z < -6) depth = 1.3;
       if (k === 10) depth = 0.22;
+      if (k === 11) depth = reinaLand(x, z) < 2.13 ? 1.26 : 0.26;
       if (k === 5) depth = z < -73 ? 2.16 : 1.75;
       if (k === 1 && z < -26) depth = 1.27;
       if (k === 0 && x < -109) depth = 1.82;
@@ -530,6 +554,15 @@ export function pilarScene(
   for (const [u, v, a] of [
     [-232.64, -15.58, 1.58],
     [-204.98, -15.7, 1.58],
+    [-256.47, -23.16, 2.43],
+    [-242.6, -16.73, 1.56],
+    [-260.72, -6.11, -1.23],
+    [-297.82, 17.45, 0.42],
+    [-302.1, 50.2, 0],
+    [-280.82, 78.64, -2.61],
+    [-271.6, 107.32, 0.08],
+    [-269.93, 66.94, 0.37],
+    [-242.53, 49.12, -2.16],
     [-178.26, -15.72, 1.56],
     [-236.32, 31.42, 0.97],
     [-213.05, 15.1, 0.95],
