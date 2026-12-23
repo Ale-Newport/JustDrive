@@ -1,5 +1,51 @@
 # Validación de JustDrive
 
+## La vía de servicio de Hoya
+
+El 23 de diciembre de 2026 se regeneró [patio-alto.json](../core/patio-alto.json) con las seis ortofotos del colegio y el aparcamiento. Se reprodujo el SHA-256 `7bfdb52f366c610bde3bdf22ceed7b1c88c26d9b0897baedec18ccf1c9aa8a8e`. Pasaron 534 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de los tres módulos JavaScript.
+
+### Pendiente y separación entre carrocerías
+
+El [ensayo](../tools/fondo-saco-drive.mjs) compara la misma trayectoria sobre la superficie anterior y la actual. Se tomaron 6.936 posiciones por perfil con las doce carrocerías, ambos sentidos y un intervalo de 25 cm. El máximo residuo diagonal entre ruedas bajó de 15,34 a 5,96 mm y la pendiente longitudinal máxima del 7,46 al 6,89 %. La inclinación transversal anterior alcanzaba el tope de cálculo del 10 %. Ahora el máximo es del 4,35 % en la transición a la calle transversal. La primera versión del ajuste superó el 11 % al final de las dos sendas peatonales. Se corrigió el empalme y se repitió la prueba de continuidad original sin cambiar su tolerancia.
+
+Se completaron 96 recorridos de unos 65 m con dirección y pedales automáticos, en los dos sentidos, en seco y con 3 mm de agua. Las velocidades objetivo fueron 8 y 14 km/h. Ninguna rueda perdió apoyo ni tocó un bordillo. El centro de las carrocerías se desvió hasta 3,8 cm de la trayectoria de referencia. La separación mínima de las cajas de colisión respecto a los coches aparcados fue de 9,5 cm. La holgura geométrica sin error de seguimiento fue de 13,2 cm. Las cajas no incluyen el saliente de los espejos.
+
+### Frenada con una rueda sobre una tapa
+
+En cada pareja se colocó la rueda delantera izquierda a 39 cm del centro de la tapa en el sentido de la marcha. Se frenó a fondo con el embrague pisado y el volante recto. En el control se mantuvieron el rebaje, la suspensión y el terreno y se anuló únicamente el cambio de adherencia. Cada fila resume 24 pares, uno por modelo y tapa. En las 96 parejas la distancia aumentó al aplicar el coeficiente del metal.
+
+| Velocidad | Firme simulado | Distancia con tapa | Aumento frente al control |
+|---|---|---:|---:|
+| 8 km/h | Seco | 0,355–0,396 m | 0,7–1,7 cm |
+| 8 km/h | 3 mm de agua | 0,533–0,651 m | 4,1–7,1 cm |
+| 14 km/h | Seco | 1,007–1,379 m | 1,7–10,1 cm |
+| 14 km/h | 3 mm de agua | 1,564–1,938 m | 1,8–15,2 cm |
+
+Las [pruebas de contacto](../tests/patio-alto.test.ts) comparan el [área calculada](ingenieria.md#rasante-y-contacto-con-las-tapas-de-hoya) con un muestreo independiente de 320 × 320 puntos por huella y comprueban las cuatro ruedas por separado. Estas distancias solo describen el modelo del juego.
+
+### Comprobación de las mallas y del rendimiento
+
+En Chrome local se comprobaron 17 vistas de Hoya en cuatro configuraciones y cuatro de Siete Palmas con lluvia nocturna. Se corrigió un triángulo de terreno que atravesaba la acera junto a la curva del jardín. En cada configuración de Hoya se cruzaron [9.195 puntos](../tools/check-hill.mjs) con las mallas cargadas, todos dentro de tolerancia. En los 1.944 de baloncesto la diferencia máxima respecto al suelo fue de 17,01 mm, incluida la pintura elevada. En 864 puntos del pasillo fue de 2,91 mm. En 32 sobre las tapas fue de 4,07 mm, incluido el relieve de la pieza. En 888 sobre la acera sur y 162 sobre los peldaños del jardín fue inferior a 1 mm. Estas comparaciones miden el ajuste entre dos representaciones dentro del simulador.
+
+En el servidor local se eligió **Vía de servicio del colegio** a las 22:38 con lluvia. Edge 159, Firefox 162 y WebKit 27.2 llegaron a 20, 19 y 19 km/h respectivamente y generaron el informe. En Electron con M2 Max, imagen de 1.920 × 1.080, cabina, tráfico alto y lluvia, los tiempos de carga fueron 15,27 s con perfil nuevo y 3,42 s al reutilizarlo. Las 16 ventanas de muestreo dieron entre 47,98 y 57,06 Hz. Cuatro intervalos superaron 50 ms, con máximo de 91,7 ms. Queda por alcanzar el objetivo sostenido de 60 FPS y medir otras GPU.
+
+### Repetición del ensayo de Hoya
+
+Con el mapa preparado y las seis imágenes `patioalto*.jpg` y `fondosaco*.jpg` del [manifiesto](../geo/north.json) en `.cache`, desde la raíz del proyecto y con el servidor de desarrollo en el puerto 5173 para las capturas y los navegadores, ejecuta los siguientes comandos.
+
+```sh
+python3 geo/patio_alto.py
+node --import tsx --test tests/patio-alto.test.ts tests/graderio.test.ts
+node --import tsx tools/fondo-saco-drive.mjs
+node tools/park-front.mjs --saramago pitchRed pitchBasket pitchHall pitchGround sackPlan sackDrive sackOut sackEnd sackIron sackMouth sackRows sackPlaza hillTop hillPlan pitchCourt sackStairs sackGarden
+node tools/park-front.mjs --avenue --night --rain paseoRing paseoArm0 paseoArm1 paseoArm2
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --fondo-saco
+npm run build
+node tools/benchmark-desktop.mjs --fondo-saco --night
+```
+
+Para las demás capturas de Hoya añade `--rain`, `--rain --night` o `--low --night` al comando de `park-front.mjs`. El selector `--fondo-salida` permite probar la subida en lugar de la bajada en los ensayos de navegador y escritorio.
+
 ## Frenada en los seis pasos de Valeriano
 
 Pruebas del 23 de diciembre de 2026 con la red map-261220 y el terreno gc-mdt-1. Pasaron 527 pruebas de Node, cuatro de Python y la compilación. Vite señaló el tamaño de tres módulos JavaScript. Al regenerar [las mediciones](../core/radiales.json) se obtuvo el mismo SHA-256, `79c86dcce59ed63fac9cb5f3d0235f80b57dab41ceb3d796bf3318d9bccc4775`.

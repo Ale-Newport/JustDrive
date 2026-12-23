@@ -123,6 +123,9 @@ import { stepElevation } from "../../core/palm-steps.ts";
 import { exitCut } from "../../core/mouth-frame.ts";
 import { northCars } from "../../core/alferez-norte.ts";
 import { northCut, northSurvey } from "../../core/norte-frame.ts";
+import { serviceScene, serviceTerrain } from "./fondo-saco.ts";
+import { sackWay, sackCars, sackEnd } from "../../core/fondo-saco.ts";
+import { patioFinish, sportsHall } from "./patio-alto.ts";
 import { hillTerrain } from "../../core/graderio.ts";
 import { mouthCars } from "../../core/alferez-mouth.ts";
 import { forkCars } from "../../core/pirez-fork.ts";
@@ -439,6 +442,25 @@ export class Batch {
      vec2 localXZ=gcPosition.xz-vec2(45831.3,11304.9);
      vec2 street=vec2(dot(localXZ,vec2(.98167,.19061)),dot(localXZ,vec2(-.19061,.98167)));
      if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
+       if(gcPosition.x>46135. && gcPosition.x<46224. && gcPosition.z>10690. && gcPosition.z<10715.){
+         vec2 delta=gcPosition.xz-vec2(46149.8,10697.7);
+         vec2 uv=vec2(dot(delta,vec2(.991757,.128133)),dot(delta,vec2(-.128133,.991757)));
+         float t=uv.x;
+         float lateral=uv.y-.2295-.006*t;
+         float grit=gcNoise(uv*vec2(.97,2.1))*.51+grain*.49;
+         float stain=gcNoise(uv*vec2(.81,.55));
+         float gutter=smoothstep(2.58,3.13,abs(lateral));
+         float tires=abs(abs(lateral+.17*(stain-.5))-.78);
+         float track=1.-smoothstep(.07,.38,tires);
+         float fade=smoothstep(2.8,7.3,t)*(1.-smoothstep(62.,70.,t));
+         float park=smoothstep(1.23,1.64,abs(lateral));
+         float oil=smoothstep(.57,.77,.67*stain+.33*grit);
+         diffuseColor.rgb*=1.-fade*(.135*track+.31*gutter+.29*park*oil);
+         vec2 seam=abs(fract(uv*vec2(.135,.61)+.21*stain)-.5);
+         float joint=1.-smoothstep(.003,.007+length(fwidth(seam)),min(seam.x,seam.y));
+         diffuseColor.rgb*=1.-joint*.28*smoothstep(.51,.68,grit);
+         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.15,.077),fade*gutter*.42*oil);
+       }
        float base=gcNoise(surface*.33)*.41+gcNoise(surface*2.7)*.34+grain*.25;
        diffuseColor.rgb*=.72+.57*base;
        diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
@@ -516,6 +538,7 @@ export class Batch {
      }
      ${boulevardMaterial}
      ${avenueShader}
+     ${patioFinish}
      ${feriaShader}
      ${southShader}
      ${plotShader}
@@ -1114,6 +1137,7 @@ export class World {
       ...alferezParking(net),
       ...upperParking(net),
       ...radialCars,
+      ...sackCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1518,7 +1542,7 @@ export class World {
           const station = forecourtBuilding(pts);
           if (station === 0 || station === 3) continue;
           footprints.push(footprint(pts));
-          if (station >= 0 || southBuilding(pts)) continue;
+          if (station >= 0 || southBuilding(pts) || sportsHall(pts)) continue;
           if (!gardenBuilding(pts))
             building(houses, pts, net, this.quality > 0);
         }
@@ -1586,9 +1610,13 @@ export class World {
         : 0;
     const terrain = (x: number, z: number): V => {
       const h =
-        x >= 46085 && x <= 46150 && z >= 10655 && z <= 10710
+        x >= 46085 && x <= 46155 && z >= 10635 && z <= 10710
           ? hillTerrain(net, x, z, H(x, z))
           : H(x, z);
+      const ground =
+        x > 46129 && x < 46225 && z > 10690 && z < 10735
+          ? serviceTerrain(net, x, z, h)
+          : h;
       return [
         x,
         (x > 46040 && x < 46110 && z > 10608 && z < 10898
@@ -1598,8 +1626,8 @@ export class World {
             : arenaBase
               ? arenaTerrain(x, z, h, arenaBase)
               : this.bay
-                ? parkTerrain(x, z, h)
-                : h) -
+                ? parkTerrain(x, z, ground)
+                : ground) -
           0.48 -
           // Clear the coarse terrain triangles beneath the staircase only.
           (x === 46050 && (z === 10795 || z === 10800) ? 1.45 : 0),
@@ -1749,6 +1777,11 @@ export class World {
       Math.abs(originZ + 80 - 11254) < 365
         ? new Batch(sky, this.lamps)
         : undefined;
+    if (
+      Math.abs(originX + 80 - 46181) < 140 &&
+      Math.abs(originZ + 80 - 10703) < 110
+    )
+      serviceScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
     avenuesScene(
       b,
       props,
@@ -1913,9 +1946,11 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
-        !avenue &&
-        (avenueTrim(r[0], a, net.segment(i).b, l) ??
-          radialTrim(r[0], a, net.segment(i).b, l));
+        r[0] === sackWay
+          ? { start: 0, end: Math.max(0, l - sackEnd) }
+          : !avenue &&
+            (avenueTrim(r[0], a, net.segment(i).b, l) ??
+              radialTrim(r[0], a, net.segment(i).b, l));
       const ringArm = ringArms.has(r[0]);
       const mouth = ringArm && (r[0] === 820950676 || r[0] === 158857616);
       if (mouth && !trim && !avenue && valerianoRadius(a) < 34) continue;

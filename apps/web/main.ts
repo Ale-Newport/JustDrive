@@ -1030,7 +1030,9 @@ async function menu(key: string) {
                     ? item(
                         "venue:" + j,
                         v.name,
-                        nameOf(net.way(site.edge)).startsWith("Siete Palmas")
+                        /^(Siete Palmas|Hoya del Enamorado) · /.test(
+                          nameOf(net.way(site.edge)),
+                        )
                           ? nameOf(net.way(site.edge))
                           : (v.area ?? "Siete Palmas") +
                               " · " +

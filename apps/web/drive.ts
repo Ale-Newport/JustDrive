@@ -28,6 +28,7 @@ import {
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
 import { diazPavement } from "../../core/diaz.ts";
+import { sackPavement } from "../../core/fondo-saco.ts";
 import { escaleritasKerb, wallContact } from "../../core/gc23-contact.ts";
 import {
   reverseSite,
@@ -78,7 +79,7 @@ import {
 } from "../../core/parking.ts";
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
-import { fondosCurb } from "../../core/parking.ts";
+import { fondosCurb, sackCurb } from "../../core/parking.ts";
 import { RainLesson, riderSize } from "../../core/cycling.ts";
 import { arenaSite, arenaWay } from "../../core/matias.ts";
 import { sharedWay } from "../../core/network.ts";
@@ -1284,6 +1285,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      sackPavement(r[0], c) ||
       terracePavement(r[0], c) ||
       palmPavement(r[0], c) ||
       forkPavement(r[0], c) ||
@@ -1662,6 +1664,7 @@ export async function drive(
     const wall = wallContact(net, c, edge);
     const kerbHit =
       wall ??
+      sackCurb(c, way) ??
       escaleritasKerb(c, way) ??
       (net.diaz.size ? diazCurb(c, way) : undefined) ??
       padCurb(c) ??

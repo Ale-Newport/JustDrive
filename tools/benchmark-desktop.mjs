@@ -7,7 +7,7 @@ import { _electron as electron } from "playwright-core";
 import { resolve } from "node:path";
 import { mkdirSync, mkdtempSync } from "node:fs";
 import assert from "node:assert/strict";
-import { radialName, radialStreet } from "./valeriano-input.mjs";
+import { startName, startStreet } from "./venue-input.mjs";
 import { cpus } from "node:os";
 
 mkdirSync(".cache", { recursive: true });
@@ -36,7 +36,7 @@ const bend = rise || process.argv.includes("--court");
 const island = process.argv.includes("--aulaga");
 const fromNorth = bend || island || process.argv.includes("--pirez");
 const school = fromNorth || process.argv.includes("--saramago");
-const paseoEnd = !!radialName || process.argv.includes("--paseo-end");
+const paseoEnd = !!startName || process.argv.includes("--paseo-end");
 const paseo = paseoEnd || process.argv.includes("--paseo");
 const avenue = paseo || process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
@@ -117,7 +117,7 @@ for (const launch of ["new", "reuse"]) {
               : avenue
                 ? paseo
                   ? paseoEnd
-                    ? (radialName ??
+                    ? (startName ??
                       "Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela")
                     : "Siete Palmas · Paseo de Pintor Felo Monzón"
                   : "Semáforo · Avenida Pintor Felo Monzón"
@@ -204,7 +204,7 @@ for (const launch of ["new", "reuse"]) {
                 : /Germán Pirez/
               : /Albahaca/
             : avenue || mall
-              ? radialStreet
+              ? startStreet
               : slope || junction
                 ? /Alférez Provisional/
                 : /Hoya del Enamorado/,
@@ -283,7 +283,7 @@ for (const launch of ["new", "reuse"]) {
           if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
           // Brake before the yield line on the short approaches.
           // The tangent of the service lane hits a parked car after ten metres.
-          if (short && sample === (lateral || radialName ? 2 : 3))
+          if (short && sample === (lateral || startName ? 2 : 3))
             await page.keyboard.down("s");
           if (!short && sample > 1 && sample < 7) {
             if (speed < 18) await page.keyboard.down("w");
@@ -396,8 +396,8 @@ for (const launch of ["new", "reuse"]) {
             : avenue
               ? paseo
                 ? paseoEnd
-                  ? radialName
-                    ? ".cache/benchmark-valeriano-"
+                  ? startName
+                    ? ".cache/benchmark-venue-"
                     : ".cache/benchmark-paseo-end-"
                   : ".cache/benchmark-paseo-"
                 : ".cache/benchmark-avenue-"

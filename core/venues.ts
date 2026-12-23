@@ -1,3 +1,4 @@
+import { sackPoint, sackWay } from "./fondo-saco.ts";
 import { at } from "./light-frame.ts";
 import { radialArms } from "./radiales.ts";
 import { approaches, feria, radial } from "./feria.ts";
@@ -447,6 +448,17 @@ export const venues: (Point & {
       road: at(69, -leg.axis, site),
     };
   }),
+  ...[false, true].map((reverse) => ({
+    name:
+      "Hoya del Enamorado · " +
+      (reverse
+        ? "Salida hacia Diego Betancor Suárez"
+        : "Vía de servicio del colegio"),
+    way: sackWay,
+    ...sackPoint(reverse ? 65 : 0, 0),
+    road: sackPoint(reverse ? 6.7 : 63, 0),
+    reverse,
+  })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

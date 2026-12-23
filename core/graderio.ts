@@ -119,7 +119,7 @@ export function hillTerrain(net: Network, x: number, z: number, h: number) {
   if (u >= -8 && u < 2.8 && v >= -1.6 && v < (u < 0 ? 24 : 15))
     h = Math.min(h, low - 0.18);
   const p = frame({ x, z }, courtFrame);
-  if (p.u > -4.5 && p.u < 44.6 && p.q > -24.6 && p.q < 4.6)
+  if (p.u > -4.5 && p.u < 44.6 && p.q > -44.9 && p.q < 4.6)
     h = Math.min(h, pitch - 0.34);
   return h;
 }

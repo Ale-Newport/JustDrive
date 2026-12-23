@@ -158,6 +158,10 @@ En la web elige **Punto de partida → Pintor Felo Monzón · Hacia la rotonda V
 
 Para conducir de noche abre el reloj y elige las **22:38**. En **Punto de partida → Siete Palmas · Paseo de Pintor Felo Monzón** puedes ver [cómo cambia la iluminación en los pasos](docs/media/felo-alumbrado.jpg). En lluvia se reflejan en la calzada [las luces de la guagua](docs/media/guagua-lluvia.jpg). Las líneas 26 y 35 anticipan la frenada en mojado y sueltan el freno progresivamente al llegar a la parada. [Cómo probarlo en las dos zonas](docs/uso.md#conducir-de-noche-en-siete-palmas-y-hoya-del-enamorado).
 
+En **Conducción libre → Punto de partida → Hoya del Enamorado · Vía de servicio del colegio** puedes practicar el paso entre dos filas de coches. Al fondo está la plaza del CEIP José Pérez y Pérez, con [tres pistas y el pabellón](docs/palmas.md#las-dos-pistas-de-baloncesto-y-el-pabellón). Para volver por el mismo pasillo, prueba [la salida hacia Diego Betancor Suárez](docs/uso.md#entre-dos-filas-de-coches-en-hoya-del-enamorado).
+
+![Vista desde el volante entre los coches estacionados junto al colegio](docs/media/hoya-pasillo.jpg)
+
 En Hoya del Enamorado, elige **Punto de partida → Alférez Provisional · Retirada hacia el norte** con tráfico. Mantén el freno mientras el coche de frente se aparta marcha atrás. Puedes [probar los dos sentidos](docs/uso.md#retirada-en-la-lateral-de-alférez) y continuar hacia [la escalera y la pista del colegio](docs/palmas.md#la-escalera-y-la-pista-del-ceip-josé-pérez-y-pérez).
 
 ![Maniobra nocturna en la lateral de Alférez Provisional con lluvia](docs/media/alferez-retirada.jpg)

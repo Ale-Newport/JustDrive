@@ -449,7 +449,28 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 * Seis de las siete posiciones buscadas en la pista se repiten entre vuelos. La línea occidental solo se detecta en la capa de máxima actualidad. Incluyéndola se obtiene un rectángulo de juego de 37,95 × 17,65 m. Los colores, porterías, redes, arcos y líneas secundarias son aproximaciones.
 * Al sur de la pista se distinguen dos tramos de una marca oscura. En 15 de 19 secciones hay coincidencias. Se representaron por separado, sin atribuirles una función.
 
-Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno. Las dos pistas contiguas, los volúmenes del colegio y el aparcamiento al este conservan geometría genérica.
+Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
+
+### Las dos pistas de baloncesto y el pabellón
+
+El [extracto de OpenStreetMap](https://www.openstreetmap.org/copyright) identifica dos pistas de baloncesto, [1303693448](https://www.openstreetmap.org/way/1303693448) y [1303693449](https://www.openstreetmap.org/way/1303693449), y el [pabellón deportivo de una planta](https://www.openstreetmap.org/way/1303693450). En el simulador se conservan las cinco aristas compartidas entre esos tres recintos y la pista al sur. Se sustituyeron las superficies verdes genéricas y las ventanas residenciales del pabellón. Las tres pistas se apoyan a la misma altura de proyecto, unos 167,23 m, para evitar que el terreno atraviese el campo.
+
+![Canastas, líneas y pabellón deportivo del colegio en el simulador](media/hoya-canastas.jpg)
+
+El [análisis de las imágenes](../geo/patio_alto.py) usa tres recortes de 120 × 100 m para el colegio y otros tres de 140 × 80 m para la vía de servicio. Se solicitaron a 10 cm por píxel en EPSG 4083. Las [direcciones de descarga y huellas SHA-256](../geo/north.json) corresponden a los vuelos de 2018, 2021 y a la capa de máxima actualidad. Esta resolución de consulta no equivale a la exactitud del levantamiento.
+
+* De las 22 posiciones de pintura buscadas, 17 se localizaron en las tres imágenes y cinco en dos. Se usó la mediana de las lecturas presentes. La mayor separación entre lecturas de una misma línea fue de 25,1 cm. Los rectángulos blancos miden en el modelo 11,95 × 17,25 m y 11,99 × 17,33 m. Se estimaron las líneas de fondo amarillas, el espesor de las marcas y la geometría de tableros, aros, redes, focos y vallado.
+* La banda clara del techo comienza a 28,72 m en el eje largo de la pista sur. El extremo opuesto aparece a 40,32 m en 2018, 40,20 m en 2021 y 38,08 m en máxima actualidad. Se mantuvo la huella completa del pabellón y se sombreó la franja exterior. Esa diferencia por sí sola no demuestra un cambio de cubierta. La inclinación, los nervios y los huecos de la fachada son aproximaciones.
+
+### El aparcamiento junto al colegio
+
+La [vía de servicio 158895456](https://www.openstreetmap.org/way/158895456) parte de la calle Diego Betancor Suárez y termina junto a la plaza. En el extracto empleado carece de nombre, límite de velocidad, número de carriles y etiqueta de acceso. **Vía de servicio del colegio** es la descripción del punto de partida. Quedan por verificar el régimen de acceso, la señalización y las maniobras permitidas.
+
+![Filas de coches y transición entre el asfalto y la plaza en JustDrive](media/hoya-plaza.jpg)
+
+* En once intervalos de cinco metros se localizaron 27 transiciones de contraste al norte y 28 al sur entre los tres vuelos. El [ajuste](../core/patio-alto.json) da 6,205 m entre bordes en el tramo recto. El arco del fondo, la conexión con Diego Betancor Suárez, las tres farolas y la colocación de 26 vehículos son decisiones de modelado.
+* En las imágenes de 2018 y 2021 hay dos centros claros con un anillo oscuro. Los radios aparentes de las zonas centrales son de 24,7 y 23,9 cm. En máxima actualidad un vehículo tapa la primera posición y la segunda carece de contraste concluyente. Se representaron como tapas de registro. Su función, material, desnivel y permanencia están por confirmar.
+* Los jardines 1302946823 y 1302946822 delimitan el paso hacia la zona de juegos. Se buscaron 18 bandas de sombra en el hueco. Se localizaron ocho, 16 y 13 respectivamente. Catorce posiciones se repiten en dos o más imágenes. La separación ajustada es de 42,5 cm. Se modelaron [18 peldaños](media/hoya-gradas.jpg) con pasamanos. El número, la altura y el remate superior requieren inspección. Se mantienen los volúmenes generales de los edificios docentes al norte.
 
 Fuentes de la reconstrucción · [© colaboradores de OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright) y [PNOA de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y vuelos históricos de 2018 y 2021 © Instituto Geográfico Nacional de España. Las capturas muestran el simulador.
 

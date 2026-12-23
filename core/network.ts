@@ -107,6 +107,7 @@ import { nearNorth, northPose } from "./norte-frame.ts";
 import { terraceMatch } from "./terrace-traffic.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
 import { hillHeight } from "./graderio.ts";
+import { sackWay, sackLane, sackHeight, coverContact } from "./fondo-saco.ts";
 import { radialLane } from "./radiales.ts";
 import { ringHeight, ringLane, ringWays } from "./valeriano.ts";
 import { paseoHeight } from "./paseo.ts";
@@ -182,9 +183,11 @@ export const nameOf = (r: Way) =>
       ? r[0] === 824199614
         ? "Siete Palmas · Aparcamiento"
         : "Siete Palmas · Estación de servicio"
-      : r[9]
-        ? "Glorieta"
-        : "Vía sin nombre");
+      : r[0] === sackWay
+        ? "Hoya del Enamorado · Vía de servicio"
+        : r[9]
+          ? "Glorieta"
+          : "Vía sin nombre");
 // Only the mapped single shared approach, preserving the raw centreline
 // for graph and edition matching. Both directions use the same path.
 export const sharedWay = patios.lugo.way;
@@ -477,7 +480,9 @@ export class Network {
     const ramp = this.ramp.byEdge.has(Math.abs(i));
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
+    const service = way?.[0] === sackWay;
     const patches: Patch[] | undefined =
+      service ||
       (way && way[8] < 0) ||
       upper ||
       oval ||
@@ -646,6 +651,7 @@ export class Network {
         if (shopping)
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (service) coverContact(point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);
@@ -767,6 +773,8 @@ export class Network {
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
+    if (lane && r[0] === sackWay && this.len(i) > 70)
+      return sackLane((i > 0 ? 1 - t : t) * this.len(i), Math.sign(i));
     if (lane && (r[0] === 158895468 || r[0] === 158805039)) {
       const fork = northPose(i, t) ?? forkPose(i, t);
       if (fork) return fork;
@@ -982,6 +990,15 @@ export class Network {
   ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
     const h = this.roadSurface(x, z);
+    if (
+      this.palmas &&
+      this.heights &&
+      x >= 46133 &&
+      x <= 46227 &&
+      z >= 10688 &&
+      z <= 10722
+    )
+      return sackHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

@@ -527,13 +527,12 @@ export function streets(
   for (const [kind, id, ...coords] of features) {
     if (
       (kind === "steps" && id === hillSurvey.stairs.id) ||
-      (kind === "pitch" && id === hillSurvey.court.id) ||
+      (kind === "pitch" &&
+        (id === hillSurvey.court.id ||
+          id === 1303693448 ||
+          id === 1303693449)) ||
       (kind === "footway" &&
-        (id === hillSurvey.route.id ||
-          (id === hillSurvey.walk.id &&
-            hillSurvey.walk.path
-              .slice(0, -1)
-              .some(([x, z]) => coords[0] === x && coords[1] === z))))
+        (id === hillSurvey.route.id || id === hillSurvey.walk.id))
     )
       continue;
     if (
@@ -1137,7 +1136,10 @@ export function streets(
       // used to poke through the sidewalk and then drop below it.
       const mouth = kind === "garden" && id === mouthSurvey.garden.id;
       const north =
-        kind === "garden" && northSurvey.gardens.some((g) => g.id === id);
+        kind === "garden" &&
+        (id === 1302946823 ||
+          id === 1302946822 ||
+          northSurvey.gardens.some((g) => g.id === id));
       const level = (x: number, z: number) =>
         H(x, z) + (north ? 0.01 : mouth ? 0.208 : -0.23);
       const verts = points.map((p) => [p.x, level(p.x, p.y), p.y] as V);

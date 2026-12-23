@@ -336,6 +336,16 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### Entre dos filas de coches en Hoya del Enamorado
+
+En **Conducción libre → Punto de partida** busca **Hoya del Enamorado · Vía de servicio del colegio**. La calle baja hacia la plaza. Empieza con el compacto automático y pulsa **C** hasta ver el volante. Avanza con toques cortos de **W**. Observa el espacio a cada lado en los retrovisores. Al pasar junto a los huecos de la fila, mantén la vista en la siguiente pareja de coches.
+
+Al final se abre el espacio de maniobra a la izquierda. Frena con **S** antes de alcanzar los coches en batería. En el asfalto hay [dos tapas circulares](media/hoya-tapas.jpg) que modifican el apoyo de cada rueda. La respuesta se aprecia más en las [pruebas con agua](pruebas.md#la-vía-de-servicio-de-hoya) que en seco.
+
+![El fondo de saco junto a la plaza del colegio en JustDrive](media/hoya-fondo.jpg)
+
+Para probar la subida, elige **Hoya del Enamorado · Salida hacia Diego Betancor Suárez**. Verás a la derecha la [escalera entre jardines](media/hoya-gradas.jpg). Al llegar a la calle transversal, comprueba los dos sentidos antes de salir. Ambas posiciones son de práctica en el simulador. La ocupación de los aparcamientos es virtual y el acceso real está pendiente de comprobación.
+
 ### Retirada en la lateral de Alférez
 
 En **Conducción libre**, activa el tráfico y el cambio automático. Elige **Punto de partida → Alférez Provisional · Retirada hacia el norte** o **Retirada hacia el sur**. En estas salidas empieza el encuentro más cerca del otro coche. Prueba también las **22:38** con lluvia para ver el reflejo de los pilotos sobre el asfalto.

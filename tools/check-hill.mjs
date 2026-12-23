@@ -1,3 +1,11 @@
+import {
+  sackPoint,
+  sackLip,
+  sackLane,
+  sackKerbHeight,
+  covers,
+} from "../core/fondo-saco.ts";
+import { stairFit, bands } from "../core/patio-alto.json";
 import { hillWalker } from "../core/hill-walker.ts";
 import {
   courtPoint,
@@ -19,7 +27,7 @@ export function checkHill(world, net) {
       for (let i = 0; i < p.count; i += 3) {
         const a = p.getX(i),
           b = p.getZ(i);
-        if (a < 46052 || a > 46165 || b < 10617 || b > 10728) continue;
+        if (a < 46052 || a > 46232 || b < 10617 || b > 10728) continue;
         const u = p.getX(i + 1) - a,
           v = p.getZ(i + 1) - b,
           x = p.getX(i + 2) - a,
@@ -49,7 +57,7 @@ export function checkHill(world, net) {
             k <= b + Math.max(0, z, v);
             k++
           ) {
-            if (j < 46080 || j > 46150 || k < 10626 || k > 10710) continue;
+            if (j < 46080 || j > 46230 || k < 10626 || k > 10724) continue;
             const key = j * 20000 + k;
             if (!grid.has(key)) grid.set(key, []);
             grid.get(key).push(tri);
@@ -132,5 +140,49 @@ export function checkHill(world, net) {
   for (let u = 1.5; u < 39; u += 0.5)
     for (let q = -19; q < -1.6; q += 0.5)
       check(courtPoint(u, q), pitch, "pitch", 0.026);
+  for (let u = 1.1; u < 28; u += 0.5)
+    for (let q = -39.32; q < -21.76; q += 0.5)
+      check(courtPoint(u, q), pitch, "basket", 0.023);
+  const elevation = (p) => net.height(p.x, p.z);
+  for (let u = 0.11; u < 72; u += 0.25)
+    for (const d of [-0.87, 0, 0.87]) {
+      const p = at(0, d, sackLane(u, -1));
+      check(p, elevation(p), "aisle", 0.01);
+    }
+  for (const [x, z, r] of covers)
+    for (let i = 0; i < 16; i++) {
+      const p = sackPoint(
+        x + 0.79 * r * Math.cos((i * Math.PI) / 8),
+        z + 0.79 * r * Math.sin((i * Math.PI) / 8),
+      );
+      check(p, elevation(p) - 0.008, "cover", 0.006);
+    }
+  const curb = (u) => elevation(sackPoint(u, sackLip(u, 1))) + sackKerbHeight;
+  for (let u = -11.89; u < 62; u += 0.25) {
+    for (const d of [0.35, 1.14, 1.59])
+      check(
+        sackPoint(u, sackLip(u, 1) + d),
+        curb(u) + 0.016 * d,
+        "sidewalk",
+        0.017,
+      );
+  }
+  const base = curb(45) + 0.016 * (7.13 - sackLip(45, 1));
+  const top = elevation(sackPoint(44.7, 15.1)) + 0.095;
+  for (let j = 0; j < bands.length; j++)
+    for (const d of [-1, 0, 1])
+      for (const fraction of [0.19, 0.5, 0.81]) {
+        const p = sackPoint(
+          44.87 + d,
+          stairFit[0] + (j - 1 + fraction) * stairFit[1],
+        );
+        check(
+          p,
+          base + ((top - base) * (j + 1)) / bands.length,
+          "gardenSteps",
+          0.006,
+        );
+      }
+
   return { samples, errors, gaps };
 }

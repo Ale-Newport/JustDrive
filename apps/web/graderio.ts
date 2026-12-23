@@ -16,6 +16,7 @@ import {
   upperLine,
 } from "../../core/graderio.ts";
 import type { Batch, V } from "./world.ts";
+import { upperCourts } from "./patio-alto.ts";
 import { member } from "./matias.ts";
 import { streetLens } from "./street-lighting.ts";
 
@@ -321,9 +322,7 @@ export function schoolHill(
     [29, 10.25, 21.65],
     [32.5, 9.07, 21.51],
     [40, 8.56, 21.28],
-    [40.6, 9, 21.25],
-    [42.75, 16.5, 21.2],
-    [45.44, 18.05, 21.14],
+    // The parking apron continues from this cross-section.
   ];
   for (let i = 1; i < rim.length; i++) {
     const [l, y, v] = rim[i - 1],
@@ -375,6 +374,7 @@ export function schoolHill(
 
 function pitch(b: Batch, props: Batch, net: Network) {
   const { pitch: y } = hillProfile(net);
+  upperCourts(b, props, y);
   const { west, east, north, south, left, right, centre } = courtLayout;
   const mid = (north + south) / 2;
   const p: XYZ = (u, q, h = 0) => {

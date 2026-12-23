@@ -2,7 +2,7 @@ import { chromium, firefox, webkit } from "playwright-core";
 import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
-import { radialName, radialStreet } from "./valeriano-input.mjs";
+import { startName, startStreet } from "./venue-input.mjs";
 const water = process.argv.includes("--water");
 const reverse = process.argv.includes("--reverse");
 const url =
@@ -46,7 +46,7 @@ for (const [app, type, opts] of [
           .first()
           .click();
     } else if (
-      radialName ||
+      startName ||
       process.argv.includes("--mall") ||
       process.argv.includes("--paseo-end") ||
       process.argv.includes("--paseo") ||
@@ -54,10 +54,10 @@ for (const [app, type, opts] of [
       process.argv.includes("--avenue")
     ) {
       await page.click("#place");
-      if (radialName)
+      if (startName)
         await page
           .locator('[data-go^="venue:"]')
-          .filter({ hasText: radialName })
+          .filter({ hasText: startName })
           .click();
       else
         await page
@@ -73,7 +73,7 @@ for (const [app, type, opts] of [
                     : '[data-go="venue:15"]',
           )
           .click();
-      assert.match(await page.locator("#street").innerText(), radialStreet);
+      assert.match(await page.locator("#street").innerText(), startStreet);
     } else if (meetingName) {
       await page.click("#place");
       await page
