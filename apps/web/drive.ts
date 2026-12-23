@@ -35,6 +35,7 @@ import {
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
 import { terraceWay, terracePavement } from "../../core/alferez-terrace.ts";
+import { meetingDriver } from "../../core/terrace-meeting.ts";
 import { northPavement } from "../../core/alferez-norte.ts";
 import { nearNorth, northSurvey, NorthStop } from "../../core/norte-frame.ts";
 import { mouthPavement } from "../../core/alferez-mouth.ts";
@@ -596,7 +597,11 @@ export async function drive(
   else if (shift) traffic.agents = shift.actors;
   else if (ring instanceof JunctionLesson) traffic.service.runs = [ring.lead];
   else if (ring) traffic.agents = [ring.actor];
-  else traffic.populate(c);
+  else {
+    const oncoming = !incident && traffic.density && meetingDriver(net, start);
+    if (oncoming) traffic.agents.push(oncoming);
+    traffic.populate(c);
+  }
   const report: Report = {
     id: Date.now(),
     time: 0,

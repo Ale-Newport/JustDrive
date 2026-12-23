@@ -7,6 +7,7 @@ import { gardenBuilding } from "./ponds.ts";
 import * as T from "three";
 import type { Network, Point } from "../../core/network.ts";
 import { venueId } from "./venues.ts";
+import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 
 // Share the same floor count and pseudo-random fallback as the street facade.
 export function buildingHeight(raw: number[], net: Network) {
@@ -147,6 +148,7 @@ export class Skyline {
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader: `
+        ${distanceShader}
         uniform float day,distanceLimit,start;
         uniform vec3 sky,sun;
         varying vec3 pos;
@@ -156,7 +158,7 @@ export class Skyline {
         void main(){
           vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
           float alpha=smoothstep(.72*start,start,dist)*(1.-smoothstep(.92*distanceLimit,distanceLimit,dist));
-          if(alpha<=random(floor(gl_FragCoord.xy)))discard;
+          float coverage=gcCoverage(alpha);
           vec3 base=mix(vec3(.69,.61,.49),vec3(.77,.74,.71),step(.5,mod(info.x,2.)));
           if(info.x>6.5)base=vec3(.65,.37,.21);
           float lit=.44+.45*max(0.,dot(n,normalize(sun)));
@@ -165,13 +167,17 @@ export class Skyline {
           if(abs(n.y)<.2){
             vec2 uv=vec2(dot(pos.xz,vec2(-n.z,n.x)),info.y)/3.12;
             vec2 pane=abs(fract(uv)-.5);
-            float window=(1.-smoothstep(.205,.325,max(pane.x,pane.y)))*(1.-smoothstep(430.,1050.,dist));
-            float band=1.-smoothstep(.0,.09,pane.y<.37?.1:abs(pane.y-.42));
+            // Integrate undersampled windows towards their floor-average
+            // area. This also suppresses flashing lights on grazing walls.
+            vec2 footprint=fwidth(uv);
+            float unresolved=smoothstep(.22,.85,max(footprint.x,footprint.y));
+            float window=mix(1.-smoothstep(.205,.325,max(pane.x,pane.y)),.281,unresolved)*(1.-smoothstep(430.,1050.,dist));
+            float band=mix(1.-smoothstep(.0,.09,abs(pane.y-.42)),.18,smoothstep(.07,.38,footprint.y));
             rgb*=1.-.117*band*(1.-smoothstep(355.,750.,dist));
-            float lamp=step(.73,random(floor(uv)))*(1.-smoothstep(.026,.38,day));
+            float lamp=mix(step(.73,random(floor(uv))),.27,unresolved)*(1.-smoothstep(.026,.38,day));
             rgb=mix(rgb,vec3(.04,.08,.105)*day+vec3(1.,.72,.35)*lamp,window*.8);
           }
-          gl_FragColor=vec4(mix(rgb,sky,.1+.7*pow(dist/distanceLimit,1.3)),1.);
+          gl_FragColor=vec4(mix(rgb,sky,.1+.7*pow(dist/distanceLimit,1.3)),coverage);
           #include <colorspace_fragment>
         }`,
       side: T.DoubleSide,
@@ -179,6 +185,7 @@ export class Skyline {
       polygonOffsetFactor: 2,
       polygonOffsetUnits: 3,
     });
+    this.material.uniforms.gcMultisample = distanceCoverage(this.material);
   }
   update(p: Point, load: (key: string) => Promise<number[][]>) {
     const limit = this.material.uniforms.distanceLimit.value + 155;

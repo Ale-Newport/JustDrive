@@ -51,6 +51,25 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Apartarse en la lateral de Alférez
+
+En la [recta](../core/alferez-terrace.ts) la coordenada longitudinal crece hacia el sur y la transversal hacia el muro. Dos desplazamientos de 17 m con pendiente y curvatura nulas en los extremos enlazan el carril de los accesos con el del centro. La trayectoria pasa de +0,196 m a −1,87 m respecto al eje del mapa y vuelve al terminar la fila larga. Los 86 trazos de [aparcamiento](palmas.md#aparcamiento-en-la-lateral-de-alférez) se comparten entre el dibujo y el cálculo de adherencia de los neumáticos.
+
+Los seis rebajes de garaje bajan el bordillo de 144 a 27 mm en un frente de 3,44 m. A cada lado hay una transición de 81 cm. A 84 cm del borde se recupera la altura ordinaria de la acera. La malla y la superficie bajo la huella de cada neumático se calculan con el mismo perfil. Se apartó una rejilla que quedaba sobre la rampa. Los portones permanecen cerrados.
+
+El [control del encuentro](../core/terrace-meeting.ts) comprueba el tramo, el lado, la distancia y la orientación del jugador. También se aplica al tráfico normal que ya se encuentra en la lateral. Se conservan las reservas de acceso en las dos bocas.
+
+* Los dos huecos quedan entre los centros de los aparcados en los metros 50 y 81, y 95 y 126. El vehículo busca un punto de espera a 3 m del centro del hueco en su sentido de marcha. Necesita entre 18,5 y 37 m de aproximación y 6 m adicionales hasta el jugador.
+* El eje trasero describe un desplazamiento lateral de 2,50 m durante 18,5 m de entrada. La salida ocupa 19 m. Para una fracción de recorrido `t` la curva de entrada es `1 − (1 − t)⁴ (1 + 4t + 10t²)`. Su derivada determina el rumbo. Se proyecta media batalla para obtener la posición central y se usa la componente longitudinal de la velocidad para avanzar por la recta del grafo.
+* El tráfico limita la entrada a 3,35 m/s en seco y 2,95 m/s en mojado. Se integra la orden de detenerse con el frenado habitual. El intermitente indica el desplazamiento y se apaga durante la espera. Si el jugador permanece a su altura, el coche sigue detenido. En el cruce normal, cuando el jugador ha pasado más de 7,5 m, el otro coche señaliza durante un segundo antes de reincorporarse. También se comprueba si el jugador abandona la lateral o se aleja.
+* Si el coche descubre al jugador demasiado tarde para tomar un hueco, se conserva la frenada habitual. Queda pendiente la retirada marcha atrás cuando el paso ya está bloqueado. La prueba usa huecos predefinidos y vehículos con dimensiones conocidas.
+
+## Ventanas y siluetas a distancia
+
+Las [fachadas](../apps/web/world.ts) y el [horizonte](../apps/web/skyline.ts) consultan la [cobertura por muestra](../apps/web/distance-coverage.ts) al dibujar cada vista. En un búfer con varias muestras por píxel, la transición entre distancias utiliza `alphaToCoverage`. En retrovisores, reflejos y demás destinos con una sola muestra se descartan píxeles completos y se conserva la opacidad de los restantes. Así, una pasada por el espejo no altera la siguiente vista de cabina.
+
+En el horizonte se estima con `fwidth` el tamaño del píxel en la cuadrícula de la fachada. Cuando ya no se distingue una ventana, su color se acerca al promedio de la planta, con 28,1 % de acristalamiento y una fracción nocturna de luces del 27 %. Son parámetros gráficos comunes a la isla. No miden las ventanas ni la ocupación de los edificios reales.
+
 ## Frenada en el extremo norte de Alférez
 
 La [geometría](../core/alferez-norte.ts), el detector de la práctica y el tráfico utilizan la misma [recta ajustada](../core/norte-frame.ts). El STOP se orienta hacia el conductor que sale por el enlace 188669. La normal a la raya queda oblicua al avance. Se parte del centro de la carrocería, que puede estar desplazado respecto al centro de masas. A su distancia perpendicular se le restan media anchura de la raya y las proyecciones de la semilongitud y la semianchura del coche. El resultado mide el espacio libre de la primera esquina que cruza.
@@ -153,7 +172,7 @@ La [malla del muro](../apps/web/alferez-terrace.ts) sigue el borde alto y alcanz
 
 ![La vía de servicio sobre la calzada y las viviendas junto al muro](media/palmeras-lateral.jpg)
 
-El [tráfico de la lateral](../core/terrace-traffic.ts) usa los seis enlaces del grafo. En las dos bocas se interpolan las posiciones y tangentes de los carriles desde siete metros antes hasta siete metros después de la unión. Si un vehículo ya ha elegido la vía estrecha, el siguiente coche generado sigue por la principal. También lo hace si el conductor ocupa la lateral. Para girar a la izquierda se comprueba la llegada de vehículos por el carril opuesto. Al salir se anticipan hasta dos segmentos para dejar libre la confluencia. Son decisiones de la simulación. El mapa mantiene accesibles ambos sentidos. Falta resolver encuentros si el jugador entra de frente con otro coche ya dentro.
+El [tráfico de la lateral](../core/terrace-traffic.ts) usa los seis enlaces del grafo. En las dos bocas se interpolan las posiciones y tangentes de los carriles desde siete metros antes hasta siete metros después de la unión. Si un vehículo ya ha elegido la vía estrecha, el siguiente coche generado sigue por la principal. También lo hace si el conductor ocupa la lateral. Para girar a la izquierda se comprueba la llegada de vehículos por el carril opuesto. Al salir se anticipan hasta dos segmentos para dejar libre la confluencia. Son decisiones de la simulación. El mapa mantiene accesibles ambos sentidos. Si el jugador entra en sentido contrario, el tráfico puede [apartarse en un hueco libre](#apartarse-en-la-lateral-de-alférez) si dispone de espacio para iniciar la maniobra.
 
 Un [único peatón](../core/school-crossings.ts) pasa de Germán Pirez a Alférez o vuelve por el mismo camino. Tras la primera acera libera la calzada y tarda 9,76 s en recorrer el [enlace a pie](../core/palm-steps.ts). El desnivel simulado de 1,98 m se divide en quince contrahuellas de 13,2 cm con una huella central de unos 28 cm. El pie de apoyo se fija al escalón mientras el otro avanza. Al llegar a la segunda acera se comprueba de nuevo el tráfico antes de cruzar.
 

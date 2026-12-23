@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
 // Test the real sector builder and data cache while tracking when groups
 // become available. Time intervals here are not a GPU benchmark.
@@ -10,6 +11,10 @@ const browser = await chromium.launch({
 const issues = [];
 try {
   const page = await browser.newPage();
+  page.on("response", (response) => {
+    if (response.status() >= 400)
+      console.log(response.status(), response.url().split("?")[0]);
+  });
   page.on("pageerror", (e) => issues.push(e.message));
   page.on("console", (m) => {
     if (m.type() === "error") issues.push(m.text().slice(0, 200));
@@ -155,7 +160,7 @@ async function drive(page, url, module) {
       process.argv.includes("--mouth-down");
   const mouth = north || uphill || downhill || process.argv.includes("--mouth");
   const lateral = mouth && !uphill && !downhill;
-  const fork = mouth || process.argv.includes("--fork");
+  const fork = !!meetingName || mouth || process.argv.includes("--fork");
   const palms = fork || process.argv.includes("--palms");
   const rise = palms || process.argv.includes("--rise");
   const bend = rise || process.argv.includes("--court");
@@ -201,51 +206,53 @@ async function drive(page, url, module) {
     await page
       .locator('[data-go^="venue:"]')
       .filter({
-        hasText: north
-          ? uphill
-            ? "Alférez Provisional · Paso del extremo norte"
-            : downhill
-              ? "Alférez Provisional · Bajada hacia el paso norte"
-              : "Alférez Provisional · STOP norte de la lateral"
-          : school
-            ? fromNorth
-              ? island
-                ? "Albahaca · Isleta de Aulaga"
-                : bend
-                  ? rise
-                    ? palms
-                      ? fork
-                        ? mouth
-                          ? uphill
-                            ? "Alférez Provisional · Subida hacia La Feria"
-                            : downhill
-                              ? "Alférez Provisional · Bajada hacia la lateral"
-                              : "Alférez Provisional · Salida sur de la lateral"
-                          : "Alférez Provisional · Paso junto a la isleta"
-                        : "Alférez Provisional · Paso de las palmeras"
-                      : "Germán Pirez · Subida a Alférez"
-                    : "Germán Pirez · Aparcamiento en batería"
-                  : "Albahaca · Hacia Hoya del Enamorado"
-              : "Guagua 35 · Albahaca hacia La Ballena"
-            : avenue
-              ? paseo
-                ? "Siete Palmas · Paseo de Pintor Felo Monzón"
-                : "Semáforo · Avenida Pintor Felo Monzón"
-              : mall
-                ? "Centro Comercial Siete Palmas"
-                : junction
-                  ? "Alférez Provisional · Avenida de La Feria"
-                  : feria
-                    ? "Glorieta de Hoya del Enamorado y La Feria"
-                    : signal
-                      ? "Semáforo · Hoya del Enamorado"
-                      : arena
-                        ? "Carril bici · Gran Canaria Arena"
-                        : oval
-                          ? "Rotonda Doctor Juan"
-                          : flick
-                            ? "Harald Flick"
-                            : "Ladera de Los Tarahales",
+        hasText:
+          meetingName ??
+          (north
+            ? uphill
+              ? "Alférez Provisional · Paso del extremo norte"
+              : downhill
+                ? "Alférez Provisional · Bajada hacia el paso norte"
+                : "Alférez Provisional · STOP norte de la lateral"
+            : school
+              ? fromNorth
+                ? island
+                  ? "Albahaca · Isleta de Aulaga"
+                  : bend
+                    ? rise
+                      ? palms
+                        ? fork
+                          ? mouth
+                            ? uphill
+                              ? "Alférez Provisional · Subida hacia La Feria"
+                              : downhill
+                                ? "Alférez Provisional · Bajada hacia la lateral"
+                                : "Alférez Provisional · Salida sur de la lateral"
+                            : "Alférez Provisional · Paso junto a la isleta"
+                          : "Alférez Provisional · Paso de las palmeras"
+                        : "Germán Pirez · Subida a Alférez"
+                      : "Germán Pirez · Aparcamiento en batería"
+                    : "Albahaca · Hacia Hoya del Enamorado"
+                : "Guagua 35 · Albahaca hacia La Ballena"
+              : avenue
+                ? paseo
+                  ? "Siete Palmas · Paseo de Pintor Felo Monzón"
+                  : "Semáforo · Avenida Pintor Felo Monzón"
+                : mall
+                  ? "Centro Comercial Siete Palmas"
+                  : junction
+                    ? "Alférez Provisional · Avenida de La Feria"
+                    : feria
+                      ? "Glorieta de Hoya del Enamorado y La Feria"
+                      : signal
+                        ? "Semáforo · Hoya del Enamorado"
+                        : arena
+                          ? "Carril bici · Gran Canaria Arena"
+                          : oval
+                            ? "Rotonda Doctor Juan"
+                            : flick
+                              ? "Harald Flick"
+                              : "Ladera de Los Tarahales"),
       })
       .click();
   }
@@ -263,26 +270,29 @@ async function drive(page, url, module) {
   assert.match(await page.innerText("#streetNow"), road);
   if (!(await page.innerText("#cycle")).includes("Conductor"))
     await page.keyboard.press("c");
-  await page.keyboard.down("w");
-  await page.waitForFunction(
-    (target) => Number(document.querySelector("#speed").textContent) > target,
-    lateral ? 14 : 21,
-  );
-  await page.keyboard.up("w");
-  // Brake on the tangent before the lateral curves past the parking row.
-  // Both main-road approaches have enough room for the longer test.
-  if (!flick && !oval && !lateral)
+  if (meetingName) await passMeeting(page);
+  else {
+    await page.keyboard.down("w");
     await page.waitForFunction(
-      (slope) =>
-        (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
-          document.querySelector("#modeNow").textContent,
-        ),
-      slope,
+      (target) => Number(document.querySelector("#speed").textContent) > target,
+      lateral ? 14 : 21,
     );
-  await page.keyboard.down("s");
-  await page.waitForFunction(
-    () => Number(document.querySelector("#speed").textContent) === 0,
-  );
+    await page.keyboard.up("w");
+    // Brake on the tangent before the lateral curves past the parking row.
+    // Both main-road approaches have enough room for the longer test.
+    if (!flick && !oval && !lateral)
+      await page.waitForFunction(
+        (slope) =>
+          (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
+            document.querySelector("#modeNow").textContent,
+          ),
+        slope,
+      );
+    await page.keyboard.down("s");
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").textContent) === 0,
+    );
+  }
   assert.match(await page.innerText("#cycle"), /Conductor/);
   console.log(
     await page.innerText("#streetNow"),
@@ -295,6 +305,7 @@ async function drive(page, url, module) {
   const report = await page.innerText("dialog");
   console.log(report.slice(0, 480));
   assert.match(report, road);
+  if (meetingName) checkMeeting(report);
   if (mouth) {
     assert.match(report, /1 frenada/);
     assert.doesNotMatch(report, /Contacto con |Colisión con /);

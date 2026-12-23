@@ -133,6 +133,7 @@ import { raisedRoad, kerbParking } from "./calming.ts";
 import { centre, inJunction } from "../../core/lazaro.ts";
 import { buildJunction, lotOccupancy, surroundings } from "./lazaro.ts";
 import { Pavement, pavementCode, pavementShader } from "./pavement.ts";
+import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 import { roadMaterial } from "../../core/surface.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import type { Walker } from "../../core/crossing.ts";
@@ -328,7 +329,13 @@ export class Batch {
       (paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
       (wet ? "rain" : ortho ? "ortho" : landmark ? "venues" : "walls");
+    const coverage =
+      extended || landmark ? distanceCoverage(m.material) : undefined;
     m.material.onBeforeCompile = (shader) => {
+      if (coverage) {
+        shader.uniforms.gcMultisample = coverage;
+        shader.fragmentShader = distanceShader + shader.fragmentShader;
+      }
       // Share the program across adjacent paved sectors. The optional
       // wear mask belongs to the material and can unload independently.
       if (paved) {
@@ -706,7 +713,7 @@ export class Batch {
           #ifdef USE_FOG
             float d=length(vViewPosition);
             float fade=smoothstep(fogFar*.77,fogFar,d);
-            if(fade>hash2(floor(gl_FragCoord.xy)))discard;
+            gl_FragColor.a=gcCoverage(1.-fade);
             float amount=mix(.02,.31,smoothstep(.15*fogNear,fogFar,d));
             gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,amount);
           #endif
@@ -722,7 +729,7 @@ export class Batch {
           #ifdef USE_FOG
             float endDist=fogFar<100.?fogFar:fogFar*2.15;
             float amount=smoothstep(fogNear,endDist,vFogDepth);
-            if(amount>.88 && hash2(floor(gl_FragCoord.xy))<(amount-.88)/.12)discard;
+            gl_FragColor.a=gcCoverage((1.-amount)/.12);
             gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,amount);
           #endif
         `,

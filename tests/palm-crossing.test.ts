@@ -211,7 +211,7 @@ test("Alférez · los doce modelos pasan junto a las dos filas de coches sin pis
   assert.ok(min > 0.46 && min < 0.48);
 });
 test("Alférez · la rasante de la lateral sigue sus dos accesos sin saturar el plano de contacto", () => {
-  assert.equal(terraceCars.length, 21);
+  assert.equal(terraceCars.length, 13);
   let min = Infinity;
   for (let e = 188665; e <= 188670; e++)
     for (const dir of [-1, 1])
@@ -222,7 +222,7 @@ test("Alférez · la rasante de la lateral sigue sus dos accesos sin saturar el 
           checkLane(p, e, terraceCars, [0.102, 0.083, 0.006]),
         );
       }
-  assert.ok(min > 0.44 && min < 0.46);
+  assert.ok(min > 0.46 && min < 0.47);
 });
 
 test("Alférez · un único peatón encadena las dos calzadas y deja libre la primera al usar la escalera", () => {

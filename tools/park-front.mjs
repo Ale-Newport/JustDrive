@@ -113,6 +113,7 @@ try {
         await import("/core/saramago.ts");
       const {
         terracePoint,
+        terraceAxis,
         terraceCars,
         terraceLane,
         terraceEnd,
@@ -165,37 +166,40 @@ try {
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const paseo = avenue && name.startsWith("paseo");
-        const local = paseo
-          ? paseoAxis
-          : school
-            ? arm >= 21
-              ? at(mid, 0, northSite)
-              : arm >= 17
-                ? forkSite
-                : arm >= 12
-                  ? at(mid, 0, palmAxis)
-                  : arm === 9
-                    ? at(mid, 0, riseAxis)
-                    : arm >= 10
-                      ? { x: 46000, z: 10700, yaw: 0 }
-                      : onBend
-                        ? court
-                        : at(mid, 0, sideStreet ? pirez : albahaca)
-            : avenue
-              ? at(mid, 0, track.site)
-              : mall
-                ? arm < 8
-                  ? road.crossings[arm % 2]
-                  : road
-                : junction
-                  ? [
-                      ...alferez.stripes,
-                      northAxis,
-                      southAxis,
-                      westAxis,
-                      eastAxis,
-                    ][arm]
-                  : null;
+        const yieldView = school && name.startsWith("yield");
+        const local = yieldView
+          ? terraceAxis
+          : paseo
+            ? paseoAxis
+            : school
+              ? arm >= 21
+                ? at(mid, 0, northSite)
+                : arm >= 17
+                  ? forkSite
+                  : arm >= 12
+                    ? at(mid, 0, palmAxis)
+                    : arm === 9
+                      ? at(mid, 0, riseAxis)
+                      : arm >= 10
+                        ? { x: 46000, z: 10700, yaw: 0 }
+                        : onBend
+                          ? court
+                          : at(mid, 0, sideStreet ? pirez : albahaca)
+              : avenue
+                ? at(mid, 0, track.site)
+                : mall
+                  ? arm < 8
+                    ? road.crossings[arm % 2]
+                    : road
+                  : junction
+                    ? [
+                        ...alferez.stripes,
+                        northAxis,
+                        southAxis,
+                        westAxis,
+                        eastAxis,
+                      ][arm]
+                    : null;
         const pointAt = (u, q) =>
           local
             ? at(u, q, local)
@@ -358,6 +362,44 @@ try {
         }
         let actors = [],
           service;
+        if (yieldView) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { meetingDriver, serviceStraight } =
+            await import("/core/terrace-meeting.ts");
+          const { bodyCenter, hullDistance, trafficModel } =
+            await import("/core/contact.ts");
+          const tr = new Traffic(net, 1, 37, rain);
+          const dir = arm === 15 ? 1 : -1;
+          const road = -dir * serviceStraight;
+          const start = dir === 1 ? 74 : 102;
+          const other = meetingDriver(net, {
+            edge: road,
+            t: (dir === 1 ? start : terraceEnd - start) / terraceEnd,
+          });
+          tr.agents.push(other);
+          const size = cars[trafficModel(other.slot)];
+          const seconds = name.includes("Approach") ? 3.5 : 9;
+          for (let n = 0; n < 30 * seconds; n++) {
+            tr.tick(1 / 30, n / 30, terraceLane(start, dir), road);
+            if (view.world.blocked(other, size.width, size.length))
+              throw Error("Vehículo dentro del muro");
+          }
+          const gap = hullDistance(
+            bodyCenter(c, cars[0]),
+            cars[0],
+            other,
+            size,
+          );
+          if (!other.pullIn || gap < 0.24 || (seconds === 9 && other.v > 0.01))
+            throw Error("Encuentro sin espacio");
+          actors = tr.participants;
+          service = {
+            gap,
+            braking: other.braking,
+            indicator: other.indicator,
+            speed: other.v,
+          };
+        }
         if (school && name.startsWith("meeting")) {
           const { Traffic } = await import("/core/traffic.ts");
           const tr = new Traffic(net, 1, 527, rain);
@@ -1395,6 +1437,25 @@ try {
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
         ["zebraUp", 80, 2, [0.24, 0, 6.35], [0, 0.04, 0], 9],
+        ["yieldNorth", 78, 1, null, null, 16],
+        ["yieldSouth", 98, 1, null, null, 15],
+        ["yieldApproach", 100, 2, [69, -1.69, 1.66], [57, 0.12, 0.75], 16],
+        [
+          "yieldApproachSouth",
+          77,
+          2,
+          [107, 1.41, 2.52],
+          [119, -0.75, 0.88],
+          15,
+        ],
+        ["yieldMirror", 68.95, 1, null, null, 16],
+        ["yieldPass", 107.5, 0, [114, -2.36, 2.29], [105, -0.38, 0.77], 15],
+        ["yieldSide", 68.5, 0, [61, 1.62, 1.74], [69, -0.35, 0.9], 16],
+        ["yieldPlan", 68.5, 0, [68.35, -0.52, 10.56], [68.5, -0.52, 0], 16],
+        ["yieldWall", 101, 2, [95, -0.3, 2.64], [80.5, 0.75, 0.72], 16],
+        ["yieldGate", 99, 2, [84, 0.39, 1.63], [77.5, -4.78, 1.84], 16],
+        ["yieldShift", 86, 2, [11, -0.9, 3.98], [29, -0.9, 0.78], 15],
+        ["yieldBend", 96, 2, [166, 1.4, 2.95], [150, -0.93, 0.15], 16],
         ["northBeds", 20, 2, [7, -2.58, 4.87], [-16, -12.43, 2.4], 21],
         ["northBank", 12, 2, [-30, -1.87, 8.92], [-3, -15.96, 1.42], 21],
         ["northRamp", 15, 2, [10, -14.5, 6.32], [-16, -14.48, 2.1], 21],
@@ -1706,7 +1767,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school61-"
+          ? ".cache/school62-"
           : avenue
             ? ".cache/avenue59-"
             : mall

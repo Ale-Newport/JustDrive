@@ -1,5 +1,7 @@
 import { approaches, feria, radial } from "./feria.ts";
 import type { Network } from "./network.ts";
+import { meetings } from "./terrace-meeting.ts";
+import { terracePoint, terraceWay } from "./alferez-terrace.ts";
 
 // Point of interest and driving approach are distinct. OSM place coordinates
 // in the base extract fall on the first corner of each building.
@@ -386,6 +388,17 @@ export const venues = [
     road: { x: 46073.49, z: 10695.53 },
     reverse: true,
   },
+  ...meetings.map(({ start, edge, name }) => {
+    const { x, z } = terracePoint(start, 0);
+    return {
+      name: "Alférez Provisional · " + name,
+      way: terraceWay,
+      x,
+      z,
+      road: { x, z },
+      reverse: edge < 0,
+    };
+  }),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

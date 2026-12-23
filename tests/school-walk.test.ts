@@ -61,7 +61,7 @@ test("Albahaca · comparación de las franjas, las dársenas y el dibujo de la a
   assert.ok(
     survey.fence.q > 8.5 && survey.fence.q < 9 && survey.cells.length === 34,
   );
-  assert.equal(schoolMarks.length, 658);
+  assert.equal(schoolMarks.length, 744);
   for (const { q, width, lo, hi } of stripes) {
     const u = (lo + hi) / 2;
     near(schoolArea(point(u, q), albahaca.yaw, 0.21), 1);

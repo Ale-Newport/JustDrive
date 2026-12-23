@@ -12,11 +12,13 @@ import { blend, interpolate, ease } from "./profile.ts";
 import { albahaca, curbSegments, type Rim } from "./pirez.ts";
 import type { Parked } from "./parking.ts";
 import type { Mark } from "./markings.ts";
+import survey from "./terrace-parking.json";
+import { support, type Patch } from "./surface.ts";
 
 export const terraceWay = 429074817;
 export const terraceAxis = {
-  x: 46086.6,
-  z: 10675.8,
+  x: survey.site.x,
+  z: survey.site.z,
   yaw: Math.atan2(174.4, -24),
 };
 export const terraceEnd = Math.hypot(174.4, 24);
@@ -38,6 +40,13 @@ const knots = [
 });
 export const terraceMin = knots[0][0],
   terraceMax = knots.at(-1)![0];
+// Parking changes sides twice. Keep the two slow shifts clear of the
+// last and first bumpers, with zero curvature where the straight resumes.
+function shift(u: number, start: number) {
+  const t = Math.max(0, Math.min(1, (u - start) / 17));
+  return t ** 3 * (10 + t * (-15 + t * 6));
+}
+export const terraceCentre = -1.87;
 function along(s: number) {
   return (
     interpolate(knots, s) +
@@ -46,7 +55,8 @@ function along(s: number) {
       ease(s, terraceEnd, terraceEnd + 6.6) *
       ease(s, terraceEnd + 14.43, terraceEnd + 7.82) +
     0.286 * ease(s, -11.1, -3.2) * ease(s, 8.6, 0.5) +
-    0.196 * ease(s, 0, 10) * ease(s, terraceEnd, terraceEnd - 10)
+    0.196 * ease(s, 0, 10) * ease(s, terraceEnd, terraceEnd - 10) +
+    (terraceCentre - 0.196) * shift(s, 19.5) * shift(terraceEnd - s, 19.5)
   );
 }
 export function terraceLane(s: number, dir: number) {
@@ -205,9 +215,67 @@ export const terraceXY = (u: number, q: number): UV => {
   const a = frame(terracePoint(u, q), albahaca);
   return [a.u, a.q];
 };
+// Link each assumed opening to one dropped kerb using the centre of
+// the corresponding OSM facade. Only the east pavement has driveways.
+export const terraceGates = survey.gates;
+const threshold = 1.72,
+  shoulder = 2.53;
+const gateDistance = (u: number) => {
+  let d = Infinity;
+  for (const gate of terraceGates) d = Math.min(d, Math.abs(u - gate.u));
+  return d;
+};
+export const driveway = (u: number) =>
+  Math.max(
+    0,
+    Math.min(1, (shoulder - gateDistance(u)) / (shoulder - threshold)),
+  );
+const lip = (u: number) => 0.144 - 0.117 * driveway(u);
+export function terraceSlab(u: number, d: number) {
+  const toe = lip(u) - 0.008 * Math.max(0, Math.min(1, (d - 0.18) / 0.06));
+  return blend(toe, 0.144, Math.max(0, Math.min(1, (d - 0.24) / 0.6)));
+}
+export function drivewayContact(
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread: number,
+  steer: number,
+  scale: number,
+) {
+  if (p.x < 46067 || p.x > 46089 || p.z < 10718 || p.z > 10824) return;
+  const { u, q } = frame(p, terraceAxis);
+  const d = -q - terraceWidth(u);
+  if (d < -0.24 || d > 2.1 || gateDistance(u) > 3.6) return;
+  const fade = (u: number, d: number) =>
+    ease(gateDistance(u), 3.6, shoulder) * ease(d, 2.1, 1.52);
+  support(
+    u,
+    q,
+    yaw - terraceAxis.yaw,
+    patch,
+    tread,
+    steer,
+    scale,
+    terraceWidth,
+    (s, t) => {
+      const depth = -t - terraceWidth(s);
+      return terraceSlab(s, depth) * ease(depth, -0.2, 0.2) * fade(s, depth);
+    },
+    fade(u, d),
+    -1,
+  );
+}
+// Both margins must share a station for the road triangles. Snap a
+// sample to each change in slope, retaining the two junction endpoints.
+const stations = Array.from({ length: 321 }, (_, i) => (i * terraceEnd) / 320);
+for (const gate of terraceGates)
+  for (const offset of [-shoulder, -threshold, threshold, shoulder]) {
+    const u = gate.u + offset;
+    stations[Math.round((u * 320) / terraceEnd)] = u;
+  }
 export const terraceRims = [-1, 1].map((side) =>
-  Array.from({ length: 321 }, (_, i): Rim => {
-    const u = (i * terraceEnd) / 320;
+  stations.map((u): Rim => {
     const q = side < 0 ? -terraceWidth(u) : 1.95;
     const depth = side < 0 ? 1.64 : 0.73;
     return {
@@ -215,22 +283,44 @@ export const terraceRims = [-1, 1].map((side) =>
       back: terraceXY(u, q + side * depth),
       depth,
       station: u,
-      height: 0.144,
+      height: side < 0 ? lip(u) : 0.144,
       dark: false,
       branch: false,
     };
   }),
 );
 export const terraceSegments = curbSegments(terraceRims);
+// The paint follows three rows in all three flights. The occupancy is
+// simulated. Leave two long intervals free along the retaining wall.
 export const terraceCars: Parked[] = [];
+export const terraceMarks: Mark[] = survey.paint.flatMap((run) =>
+  run.map((dash) => {
+    const [u, q, length] = dash.map(Number);
+    return {
+      a: terraceXY(u - length / 2, q),
+      b: terraceXY(u + length / 2, q),
+      width: 0.139,
+    };
+  }),
+);
 export const terraceGrates: Mark[] = [];
-for (let i = 0; i < 27; i++) {
-  if ([2, 7, 9, 14, 21, 24].includes(i)) continue;
-  const p = terracePoint(11.62 + 5.88 * i, -2.16);
+for (const [i, u] of [
+  11.62, 17.5, 38, 44, 50, 81, 88, 95, 126, 132, 138, 158.62, 164.5,
+].entries()) {
+  const wall = u > 30 && u < 150;
+  const p = terracePoint(u, wall ? 0.91 : -2.16);
+  if (!wall) p.yaw += Math.PI;
   terraceCars.push({ ...p, index: [2, 1, 8, 2, 3, 5, 0, 8][i % 8] });
 }
 for (const side of [-1, 1]) {
-  for (let u = side < 0 ? 14 : 22; u < terraceEnd - 7; u += 26) {
+  for (
+    let station = side < 0 ? 14 : 22;
+    station < terraceEnd - 7;
+    station += 26
+  ) {
+    // Keep the simulated grates out of the driveway slopes.
+    const u =
+      side < 0 && gateDistance(station) < 3.6 ? station + 4.25 : station;
     const q = side < 0 ? -terraceWidth(u) + 0.22 : 1.73;
     terraceGrates.push({
       a: terraceXY(u - 0.39, q),

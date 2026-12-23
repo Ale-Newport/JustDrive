@@ -381,6 +381,26 @@ Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 
 
 Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
 
+### Aparcamiento en la lateral de Alférez
+
+La pintura de [la calle de servicio](https://www.openstreetmap.org/way/429074817) cambia de lado dos veces. A ambos extremos hay una fila corta junto a las viviendas. En el centro las marcas siguen el muro sobre la calzada principal. Se corrigió la fila continua de vehículos que antes ocupaba el lado de las viviendas.
+
+El [análisis de las tres ortofotos de Saramago](../geo/terrace_parking.py) recorre la recta de 176,04 m desde el extremo norte hacia el sur. Toma como origen E 456.086,6 y N 3.109.324,2 m en EPSG 4083. Los perfiles se muestrean cada 5 cm sobre píxeles de 20 cm. Se exige un máximo de intensidad a lo largo de la serie y otro a través de la marca, a menos de 27 cm de la guía dibujada a mano. En el vuelo de máxima actualidad buena parte del lado de las viviendas queda en sombra. Se redujo el umbral de prominencia de 11 a 4 niveles en esa imagen.
+
+| Fila | Máximos en máxima actualidad | En 2021 | En 2018 | Marcas usadas de máxima actualidad | Interpoladas |
+|---|---:|---:|---:|---:|---:|
+| Norte junto a las viviendas | 9 | 6 | 8 | 9 | 0 |
+| Centro junto al muro | 54 | 41 | 43 | 53 | 15 |
+| Sur junto a las viviendas | 6 | 3 | 7 | 6 | 3 |
+
+Se ajustó una pauta de separación por fila a la imagen reciente. De sus 69 máximos, 68 quedaron a menos de 39 cm de la posición prevista. Se descartó el máximo situado a 148,08 m del origen. En los huecos se usó la recta de ajuste de la fila y la mediana de las longitudes observadas. Se conservan las [observaciones y las interpolaciones por separado](../core/terrace-parking.json). La separación de las marcas centrales cambia entre vuelos, por lo que las posiciones antiguas solo sirven de contraste. Se estima un ancho de pintura de 13,9 cm.
+
+Los dos huecos largos se reservaron para el [encuentro entre coches](uso.md#encuentro-en-la-lateral-de-alférez). Se distribuyeron nueve vehículos junto al muro y dos en cada extremo junto a las viviendas. La ocupación de las plazas es simulada.
+
+![Persiana, ventilación, bajante y rebaje frente a las viviendas de la lateral](media/lateral-rebaje.jpg)
+
+Las seis persianas se sitúan en paños de [una huella](https://www.openstreetmap.org/way/1308915841) y [la contigua](https://www.openstreetmap.org/way/1308915838). Cada una tiene guías laterales, lamas, tirador y una fila de ventanas. Se alineó un rebaje con cada puerta. Las huellas proceden del mapa. Falta comprobar en calle el uso y la posición de las puertas, los rebajes, las alturas, los materiales y los servicios de fachada.
+
 ### Extremo norte de la lateral de Alférez
 
 La calzada de [Alférez Provisional](https://www.openstreetmap.org/way/158805039) comparte un nodo con [la lateral de las viviendas](https://www.openstreetmap.org/way/429074817) al sur del [paso 1710195357](https://www.openstreetmap.org/node/1710195357). La calle de servicio trae un [STOP en sentido de avance](https://www.openstreetmap.org/node/12047756781). El [análisis de las imágenes](../geo/alferez_norte.py) toma como origen del cruce E 456079,7 y N 3109348,3 en EPSG 4083. La distancia longitudinal crece hacia el sur y la transversal hacia el oeste. El tramo ajustado de la calzada principal mide unos 84,3 m.
@@ -480,7 +500,7 @@ El [análisis de Saramago](../geo/palm_crossing.py) usa las tres [ortofotos PNOA
 
 En la [octava franja desde el lado de las viviendas](media/palmeras-cenital.jpg) se usan el centro y el ancho de 2021. Su longitud estimada de 3,71 m es la media de las dos contiguas del vuelo de máxima actualidad. En las otras ocho se conserva el contorno medido en ese vuelo. Las longitudes oscilan entre 3,40 y 4,04 m. Se usa el eje histórico al norte y se cambia al reciente antes de la bifurcación del cebreado. Dos diagonales del lado sur se prolongan por semejanza. Los óvalos se distinguen parcialmente. Los dígitos se deducen del atributo vial. Al faltar evidencia de una barra independiente de detención se usa una distancia virtual de 1,62 m respecto al límite del paso.
 
-La [fachada escalonada](media/palmeras-garajes.jpg) sigue los retranqueos de dos huellas. Los portales, persianas, rejillas de ventilación y revestimientos son interpretaciones. También se estiman la anchura del carril lateral, el muro, las barandillas, las diez luminarias, las veinte rejillas y la distribución de los 39 coches estacionados. Quedan pendientes los dos extremos de la lateral y la comprobación en calle de pendientes, sentidos y prioridades.
+La [fachada escalonada](media/palmeras-garajes.jpg) sigue los retranqueos de dos huellas. Los portales, persianas, rejillas de ventilación y revestimientos son interpretaciones. También se estiman la anchura del carril lateral, el muro, las barandillas, las diez luminarias, las veinte rejillas y la distribución de los 18 coches estacionados en la principal y [13 en la lateral](#aparcamiento-en-la-lateral-de-alférez). Sigue pendiente la comprobación en calle de pendientes, sentidos y prioridades.
 
 ### Las tres pistas y el paso de Germán Pirez hacia Alférez
 

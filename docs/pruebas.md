@@ -1,5 +1,73 @@
 # Validación de JustDrive
 
+## Encuentro en la lateral de Alférez
+
+El 23 de diciembre de 2026 se generaron dos veces las [medidas de aparcamiento](palmas.md#aparcamiento-en-la-lateral-de-alférez) a partir de las tres ortofotos y la tesela 46_10. Ambas salidas dieron el SHA-256 `d6315ea46e740805be059676a50ea7dec44c4b11103bec00b0d6fac0db85bc4c`. Las [ocho pruebas de la lateral](../tests/terrace-meeting.test.ts) cubren la pintura, las fachadas, el apoyo de las ruedas, la detección del encuentro y la maniobra. [Otra prueba](../tests/distance-coverage.test.ts) cambia el destino de dibujo entre vista principal y reflejos. Pasaron 494 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de los módulos de JavaScript.
+
+### Espacio al pasar y al reincorporarse
+
+El [conductor automático](../tools/terrace-meeting.mjs) usa dirección, acelerador y freno. Sale en primera, apunta a 15,3 km/h y empieza a frenar a los 49 m. La física del jugador avanza a 120 Hz y el tráfico a 30 Hz. Se ejecutaron 12 modelos de jugador frente a ocho carrocerías del tráfico en cada caso. El ensayo exige que el otro coche se aparte, espere y vuelva al carril y que el jugador termine parado tras el encuentro.
+
+| Sentido del jugador | Agua | Cruces completados | Menor distancia entre carrocerías | Menor margen con anchura ampliada | Espera del otro coche |
+|---|---:|---:|---:|---:|---:|
+| Norte | 0 mm | 96 | 54,16 cm | 5,19 cm | 4,97–5,67 s |
+| Norte | 3 mm | 96 | 54,16 cm | 5,19 cm | 4,23–4,97 s |
+| Sur | 0 mm | 96 | 54,19 cm | 5,22 cm | 4,57–5,60 s |
+| Sur | 3 mm | 96 | 54,19 cm | 5,22 cm | 3,37–4,43 s |
+
+Para estimar el espacio de los retrovisores se amplía todo el rectángulo de cada coche multiplicando su ancho por `2 × 1,126 / 1,8`. El ensayo no calcula el contacto de cada espejo por separado. El coche que se apartó quedó al menos a 9,72 cm del borde de la calzada. La separación mínima a los aparcados fue de 45,9 cm. La dirección del tráfico alcanzó un 31,1 % de su recorrido y el mayor avance en un paso de 1/30 s fue de 11,24 cm. El jugador llegó a 15,94 km/h. Su desviación respecto a la recta fue inferior a 6 mm con el controlador automático. Los márgenes son propios de estas trayectorias.
+
+Se repitieron 48 recorridos de unos 219 m a través de los cambios de lado, 240 pasadas por la boca norte, 192 por la sur y 672 encuentros de tráfico en ambas bocas. Las 42 rutas a las cabeceras municipales en seco y con lluvia terminaron sin recolocaciones.
+
+### Imagen de la lateral y del horizonte
+
+En Chrome se capturaron 164 vistas de día y se repitieron con lluvia, de noche y en calidad baja. En cada serie tuvieron soporte 7.398 puntos de pintura y rejillas y respondieron las 1.005 comprobaciones de barreras. Se incluyen 12 encuadres nuevos que cubren la aproximación, el paso, los garajes y los cambios de lado. En el paseo de Pintor Felo Monzón se repitieron cuatro vistas con once peatones, dos guaguas, 39 posiciones de barrera y 3.202 posiciones de paso libres.
+
+Se comparó el mismo encuadre diurno `yieldPass` a 1.360 × 808 antes y después de cambiar el [dibujo a distancia](ingenieria.md#ventanas-y-siluetas-a-distancia). Se promediaron los canales RGB de cada píxel en la escala de 0 a 255 y se calculó la media del valor absoluto de las segundas diferencias, dando el mismo peso al eje horizontal y al vertical. En los edificios del fondo, desde (0, 211) en una región de 141 × 50, el valor bajó de 15,73 a 4,78 y el nivel medio pasó de 172,56 a 173,03. En los coches próximos, desde (405, 401) en una región de 369 × 187, se mantuvo en 10,08 con dos decimales. La comparación cuantifica el punteado de esa vista. Quedan por medir el parpadeo en movimiento y el resultado en otras GPU.
+
+### Conducción con teclado
+
+Edge 159, Firefox 162 y WebKit 27.2 completaron en local las dos salidas con lluvia y tráfico alto. En los seis informes se recorrieron al menos 45 m sin contacto ni faltas. La primera ejecución hacia el sur encontró Edge y buscó los otros dos navegadores en una caché distinta. Se repitió la serie con la ruta del proyecto. En Chrome local se perdió el indicador de velocidad en el primer intento hacia el norte mientras se actualizaban los datos. Al repetir con los archivos estables, se recorrieron 50 m a un máximo de 22,2 km/h.
+
+En Electron local en un Apple M2 Max se usó la salida hacia el norte con cabina a 1.920 × 1.080, lluvia, tráfico y calidad altos. Se registraron 13 ventanas de 1,7 s por arranque, desde la espera inicial hasta después de la frenada. Los intervalos se midieron entre fotogramas consecutivos dentro de cada ventana.
+
+| Perfil | Carga de escena | Intervalos | Frecuencia por ventana | Mayor intervalo | Intervalos mayores de 50 ms |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 16,83 s | 1.379 | 59,09–65,28 FPS | 51,7 ms | 1 |
+| Reutilizado | 3,47 s | 1.349 | 58,23–62,71 FPS | 49,1 ms | 0 |
+
+En ambas sesiones se recorrieron 50 m sin contacto, faltas ni calados. La velocidad máxima fue de 22,7 y 22 km/h, respectivamente. Son dos sesiones breves en una sola máquina. El perfil nuevo tardó 16,83 s en cargar la escena, frente a los 10,27 s medidos en la revisión anterior en el STOP norte. Las posiciones de inicio son distintas. Queda por aislar el coste del primer arranque.
+
+### Repetir las pruebas de la lateral
+
+Con las tres [ortofotos de Saramago](../geo/north.json) en `.cache`, el mapa preparado, el servidor local en 5173 y los navegadores instalados, se puede repetir la serie. Ajusta la ruta de Playwright si están en otra carpeta.
+
+```sh
+.venv/bin/python geo/terrace_parking.py
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node --import tsx tools/terrace-meeting.mjs
+node --import tsx tools/terrace-traffic.mjs
+node --import tsx tools/pirez-court-drive.mjs --terrace
+node --import tsx tools/alferez-mouth-drive.mjs --north
+node --import tsx tools/alferez-mouth-drive.mjs
+node --import tsx tools/autodrive.mjs --island
+node --import tsx tools/autodrive.mjs --island --wet
+node tools/park-front.mjs --avenue paseoHigh paseoBus paseoNorth paseoFoot
+node tools/park-front.mjs --saramago
+for mode in --rain --night --low
+do
+  node tools/park-front.mjs --saramago "$mode"
+done
+for route in --meeting-north --meeting-south
+do
+  PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water "$route"
+done
+node tools/streaming.mjs http://127.0.0.1:5173/ --meeting-north
+node tools/benchmark-desktop.mjs --meeting-north
+```
+
 ## STOP norte de Alférez en Hoya del Enamorado
 
 El 23 de diciembre de 2026 se volvió a ejecutar el [análisis del paso y de la bifurcación](palmas.md#extremo-norte-de-la-lateral-de-alférez) con las tres ortofotos y el mapa local. El SHA-256 de las medidas se mantuvo en `eef4e82aea5d6bb559c9310aedc880c164a1477cef0c0d4e989750833136c86e`. Las [diez pruebas específicas](../tests/alferez-norte.test.ts) cubren la correspondencia con los datos, los empalmes, los rebajes, el contacto, el giro, el STOP y el cruce a pie.
@@ -22,7 +90,7 @@ En las 48 detenciones se mantuvo la posición durante 1,5 s. La esquina delanter
 
 * En los [512 ensayos peatonales](../tools/pirez-rise-traffic.mjs) hubo dos o cuatro coches por escena, ocho combinaciones de carrocerías, cuatro de velocidad, cuatro instantes de solicitud y dos estados del firme. Completaron el paso los 512 peatones. Se observaron 657 paradas, una separación mínima de 1,85 m entre peatón y coche y de 91 cm entre coches. La espera máxima del peatón fue de 3,57 s.
 * En la primera prueba con cola y lluvia una frenada rebasó en 47 cm el margen virtual del paso. El cálculo de la cola ahora incluye el extremo de la franja, la posición del nodo y el largo del vehículo. Al repetir la serie, el menor margen observado al parar fue de 38 cm.
-* Se completaron 672 [encuentros por parejas](../tools/terrace-traffic.mjs), 288 en el extremo norte. En estos últimos la separación mínima fue de 1,19 m entre coches en movimiento y 50,5 cm respecto al aparcamiento. Los 96 vehículos que llegaron desde la lateral esperaron al menos 1,5 s y dejaron entre 63 y 65 cm antes de la raya. Se mantuvo una sola reserva de la calle estrecha en las veinte sesiones de tráfico con diez semillas y dos estados del firme. Falta resolver un encuentro de frente con el jugador si entra cuando ya circula otro coche.
+* Se completaron 672 [encuentros por parejas](../tools/terrace-traffic.mjs), 288 en el extremo norte. En estos últimos la separación mínima fue de 1,19 m entre coches en movimiento y 50,5 cm respecto al aparcamiento. Los 96 vehículos que llegaron desde la lateral esperaron al menos 1,5 s y dejaron entre 63 y 65 cm antes de la raya. Se mantuvo una sola reserva de la calle estrecha en las veinte sesiones de tráfico con diez semillas y dos estados del firme. El [encuentro en la recta](#encuentro-en-la-lateral-de-alférez) se ensayó por separado en la revisión siguiente.
 * Se repitió el [servicio de guaguas](../tools/transit-traffic.mjs) en seco y con lluvia. Hubo 160 visitas y 718 cruces del entorno escolar en cada serie, sin contactos ni bloqueos detectados. Las [42 rutas municipales](recorridos.md) se completaron sin recolocaciones.
 
 ### Escena del paso norte

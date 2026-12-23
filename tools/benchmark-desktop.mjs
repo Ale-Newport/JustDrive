@@ -1,6 +1,7 @@
 // Build dist first. Exercise two launches of one profile, then retire it.
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
+import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import { _electron as electron } from "playwright-core";
 import { resolve } from "node:path";
 import { mkdirSync, mkdtempSync } from "node:fs";
@@ -26,7 +27,7 @@ const uphill =
     process.argv.includes("--mouth-down");
 const mouth = north || uphill || downhill || process.argv.includes("--mouth");
 const lateral = mouth && !uphill && !downhill;
-const fork = mouth || process.argv.includes("--fork");
+const fork = !!meetingName || mouth || process.argv.includes("--fork");
 const palms = fork || process.argv.includes("--palms");
 const rise = palms || process.argv.includes("--rise");
 const bend = rise || process.argv.includes("--court");
@@ -73,7 +74,13 @@ for (const launch of ["new", "reuse"]) {
       );
     await page.waitForSelector("#go:enabled");
     const menuMs = Math.round(performance.now() - begin);
-    if (slope || short || arena) {
+    if (meetingName) {
+      await page.click("#place");
+      await page
+        .locator('[data-go^="venue:"]')
+        .filter({ hasText: meetingName })
+        .click();
+    } else if (slope || short || arena) {
       await page.click("#place");
       await page
         .locator('[data-go^="venue:"]')
@@ -261,84 +268,96 @@ for (const launch of ["new", "reuse"]) {
         observer.observe({ type: "long-animation-frame" });
         window.longFrames = { entries, observer };
       });
-    if (moving) {
+    if (moving && !meetingName) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
     }
     let reached = 0;
-    for (let sample = 0; sample < (moving ? 8 : 5); sample++) {
-      const speed = Number(await page.textContent("#speed"));
-      if (moving) {
-        if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
-        // Brake before the yield line on the short approaches.
-        // The tangent of the service lane hits a parked car after ten metres.
-        if (short && sample === (lateral ? 2 : 3))
-          await page.keyboard.down("s");
-        if (!short && sample > 1 && sample < 7) {
-          if (speed < 18) await page.keyboard.down("w");
-          else await page.keyboard.up("w");
+    const record = async () => {
+      for (
+        let sample = 0;
+        sample < (meetingName ? 13 : moving ? 8 : 5);
+        sample++
+      ) {
+        const speed = Number(await page.textContent("#speed"));
+        if (moving && !meetingName) {
+          if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
+          // Brake before the yield line on the short approaches.
+          // The tangent of the service lane hits a parked car after ten metres.
+          if (short && sample === (lateral ? 2 : 3))
+            await page.keyboard.down("s");
+          if (!short && sample > 1 && sample < 7) {
+            if (speed < 18) await page.keyboard.down("w");
+            else await page.keyboard.up("w");
+          }
+          if (sample === 7) {
+            await page.keyboard.up("w");
+            await page.keyboard.down("s");
+          }
         }
-        if (sample === 7) {
-          await page.keyboard.up("w");
-          await page.keyboard.down("s");
-        }
-      }
-      const result = await page.evaluate(
-        (duration) =>
-          new Promise((r) => {
-            const frames = [];
-            const tick = (t) => {
-              frames.push(t);
-              if (t - frames[0] < duration) {
-                requestAnimationFrame(tick);
-                return;
-              }
-              const d = frames
-                .slice(1)
-                .map((t, j) => t - frames[j])
-                .sort((a, b) => a - b);
-              const p = (q) => +d[Math.ceil(q * d.length) - 1].toFixed(2);
-              r({
-                intervals: d.length,
-                rate: +((1000 * d.length) / (t - frames[0])).toFixed(2),
-                median: p(0.5),
-                p95: p(0.95),
-                p99: p(0.99),
-                max: p(1),
-                over50: d.filter((t) => t > 50).length,
-                heapBytes: performance.memory?.usedJSHeapSize,
-              });
-            };
-            requestAnimationFrame(tick);
+        const result = await page.evaluate(
+          (duration) =>
+            new Promise((r) => {
+              const frames = [];
+              const tick = (t) => {
+                frames.push(t);
+                if (t - frames[0] < duration) {
+                  requestAnimationFrame(tick);
+                  return;
+                }
+                const d = frames
+                  .slice(1)
+                  .map((t, j) => t - frames[j])
+                  .sort((a, b) => a - b);
+                const p = (q) => +d[Math.ceil(q * d.length) - 1].toFixed(2);
+                r({
+                  intervals: d.length,
+                  rate: +((1000 * d.length) / (t - frames[0])).toFixed(2),
+                  median: p(0.5),
+                  p95: p(0.95),
+                  p99: p(0.99),
+                  max: p(1),
+                  over50: d.filter((t) => t > 50).length,
+                  heapBytes: performance.memory?.usedJSHeapSize,
+                });
+              };
+              requestAnimationFrame(tick);
+            }),
+          meetingName
+            ? 1700
+            : lateral && sample === 1
+              ? 600
+              : short && sample < 4
+                ? 950
+                : moving
+                  ? 1700
+                  : 8500,
+        );
+        assert.ok(result.intervals > 1);
+        assert.match(await page.innerText("#cycle"), /Conductor/);
+        const kmh = Number(await page.textContent("#speed"));
+        reached = Math.max(reached, kmh);
+        if (!moving) assert.equal(kmh, 0);
+        console.log(
+          JSON.stringify({
+            launch,
+            sample,
+            ...result,
+            startSpeed: speed,
+            kmh,
+            location: await page.textContent("#streetNow"),
+            trip: await page.textContent("#modeNow"),
+            status: await page.textContent("#warning"),
+            workingSetKiB: await memory(),
           }),
-        lateral && sample === 1
-          ? 600
-          : short && sample < 4
-            ? 950
-            : moving
-              ? 1700
-              : 8500,
-      );
-      assert.ok(result.intervals > 1);
-      assert.match(await page.innerText("#cycle"), /Conductor/);
-      const kmh = Number(await page.textContent("#speed"));
-      reached = Math.max(reached, kmh);
-      if (!moving) assert.equal(kmh, 0);
-      console.log(
-        JSON.stringify({
-          launch,
-          sample,
-          ...result,
-          startSpeed: speed,
-          kmh,
-          location: await page.textContent("#streetNow"),
-          trip: await page.textContent("#modeNow"),
-          status: await page.textContent("#warning"),
-          workingSetKiB: await memory(),
-        }),
-      );
-    }
-    if (moving) {
+        );
+      }
+    };
+    await Promise.all([record(), meetingName ? passMeeting(page) : undefined]);
+    if (meetingName) {
+      assert.ok(reached > 10);
+      console.log(launch, await page.innerText("#modeNow"));
+    } else if (moving) {
       assert.ok(reached > 10);
       await page.waitForTimeout(1000);
       await page.screenshot({
@@ -417,8 +436,9 @@ for (const launch of ["new", "reuse"]) {
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
-    if (mouth) {
+    if (mouth || meetingName) {
       const report = await page.innerText("dialog");
+      if (meetingName) checkMeeting(report);
       // Holding S during setup also counts as a brake application.
       assert.match(report, /\b(?:1 frenada|2 frenadas) · /);
       assert.doesNotMatch(report, /Contacto con |Colisión con /);

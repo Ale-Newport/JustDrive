@@ -1,6 +1,7 @@
 import { northInner, northEnd } from "../../core/norte-frame.ts";
 import {
   terracePoint,
+  terraceGates,
   terraceEnd,
   terraceRims,
   terraceWidth,
@@ -258,12 +259,72 @@ export function palmFrontage(
   face(0, w, base, y + 0.46, 0.041, 0x897364);
   b.pavement.add(start, b.xyz.length, 10, dx, dz);
   bar(0, w, y + 0.47, 0.064, 0.11, 0.087, white);
+  // Shade the inside of a metal fold or the foot of the wall in the
+  // same mesh. Quad corners are bottom, bottom, top, top, top, bottom.
+  const recess = (
+    l: number,
+    r: number,
+    bottom: number,
+    head: number,
+    d: number,
+    colour: number,
+    low: number,
+    high: number,
+  ) => {
+    const begin = b.rgb.length;
+    face(l, r, bottom, head, d, colour);
+    if (b.rgb.length - begin !== 18) return;
+    for (let i = 0; i < 18; i++)
+      b.rgb[begin + i] *= i >= 6 && i < 15 ? high : low;
+  };
+  recess(0, w, y + 0.507, y + 0.78, 0.03, stone, 0.63, 1);
+  if (!front && w > 2.7 && site.q > -19 && site.u < 55) {
+    // Utility doors set in the returns, with a folded rim and air slots.
+    const k = w * (seed % 2 ? 0.34 : 0.64);
+    const high = y + (seed % 3 === 0 ? 1.26 : 1.55);
+    face(k - 0.39, k + 0.39, y + 0.54, high, 0.049, shadow);
+    for (const sign of [-1, 1]) {
+      const centre = k + sign * 0.185;
+      recess(
+        centre - 0.175,
+        centre + 0.175,
+        y + 0.557,
+        high - 0.017,
+        0.075,
+        0xb7af9c,
+        0.72,
+        1,
+      );
+      for (let j = 0; j < 4; j++)
+        face(
+          centre - 0.128,
+          centre + 0.128,
+          high - 0.089 - 0.032 * j,
+          high - 0.077 - 0.032 * j,
+          0.085,
+          0x645f52,
+        );
+      face(
+        centre - sign * 0.151 - 0.013,
+        centre - sign * 0.151 + 0.013,
+        y + 0.83,
+        y + 0.87,
+        0.093,
+        iron,
+      );
+    }
+    bar(k - 0.43, k + 0.43, high + 0.022, 0.075, 0.19, 0.04, 0xcac0ad);
+  }
   if (!front) return true;
   const n = w >= 9 ? 2 : 1,
     span = w / n;
   for (let j = 0; j < n; j++) {
     const k = span * (j + 0.5);
-    const garage = site.u < 65 && site.q > -16.7 && (seed + j) % 3 !== 1;
+    const center = p(k, 0, 0);
+    const s = frame({ x: center[0], z: center[2] }, terraceAxis);
+    const garage = terraceGates.some(
+      (g) => Math.hypot(s.u - g.u, s.q - g.q) < 0.01,
+    );
     const half = garage ? 1.64 : 1.04;
     const l = k - half,
       r = k + half;
@@ -274,25 +335,66 @@ export function palmFrontage(
     bar(l - 0.34, r + 0.34, head + 0.155, 0.27, 0.54, 0.149, white);
     bar(l - 0.26, r + 0.26, head - 0.016, 0.2, 0.26, 0.061, bronze);
     if (garage) {
-      face(
-        l,
-        r,
-        y - 0.25,
-        head - 0.026,
-        0.11,
-        [0x59666c, 0x615e55, 0x54605a][seed % 3],
-      );
-      for (let i = 0; i < 20; i++)
-        face(l, r, y + 0.113 * i, y + 0.113 * i + 0.016, 0.118, 0x353c3f);
-      for (const u of [l + 0.11, r - 0.11])
-        post(u, y - 0.09, head, 0.135, 0.041, iron);
+      const finish = [0x586776, 0x756d60, 0x49635e, 0x716966][(seed + j) % 4];
+      // Folded metal sections below the transom. Leave narrow shadow
+      // gaps and give the kick plate and guides their own depth.
+      face(l, r, y - 0.25, head - 0.026, 0.11, 0x292f33);
+      for (let i = 0; i < 20; i++) {
+        const bottom = y + 0.113 * i;
+        recess(l, r, bottom, bottom + 0.105, 0.121, finish, 0.97, 0.72);
+        b.quad(
+          p(l, bottom + 0.105, 0.121),
+          p(r, bottom + 0.105, 0.121),
+          p(r, bottom + 0.113, 0.11),
+          p(l, bottom + 0.113, 0.11),
+          0x9b9e9a,
+        );
+      }
+      for (const u of [l + 0.085, r - 0.085]) {
+        post(u, y - 0.09, head, 0.14, 0.064, iron);
+        post(u - 0.016, y - 0.04, head, 0.174, 0.015, 0x878b84);
+        for (let i = 0; i < 4; i++)
+          face(
+            u - 0.012,
+            u + 0.012,
+            y + 0.24 + i * 0.55,
+            y + 0.269 + i * 0.55,
+            0.184,
+            0xbdb6a8,
+          );
+      }
+      recess(l + 0.12, r - 0.12, y - 0.23, y + 0.14, 0.147, 0x727674, 0.42, 1);
+      bar(l + 0.12, r - 0.12, y + 0.14, 0.163, 0.027, 0.02, 0xb4b3ad);
       face(k - 0.143, k + 0.143, y + 0.88, y + 0.96, 0.142, shadow);
       bar(k - 0.11, k + 0.11, y + 0.95, 0.166, 0.051, 0.041, 0xc0b89f);
+      const glassY = y + 1.754;
       for (let i = 0; i < 5; i++) {
-        const t = l + 0.28 + i * 0.571;
-        face(t, t + 0.42, y + 1.79, y + 2.02, 0.133, 0x1d2b2e);
-        face(t, t + 0.42, y + 1.97, y + 2.01, 0.137, 0x95a3a2);
+        const t = k - 0.218 + (i - 2) * 0.564;
+        face(
+          t - 0.031,
+          t + 0.467,
+          glassY - 0.031,
+          glassY + 0.274,
+          0.137,
+          0x232e32,
+        );
+        const pane = b.xyz.length;
+        face(t, t + 0.436, glassY, glassY + 0.243, 0.144, 0x1d2b2e);
+        b.glazing.lobby(b.xyz, pane);
+        bar(t - 0.02, t + 0.456, glassY - 0.02, 0.151, 0.044, 0.023, 0x8e9290);
       }
+      // Key switch and small grille on the jamb.
+      face(l - 0.162, l - 0.038, y + 1.08, y + 1.39, 0.254, 0x404844);
+      face(l - 0.139, l - 0.061, y + 1.116, y + 1.183, 0.262, 0xaea490);
+      for (let i = 0; i < 4; i++)
+        face(
+          l - 0.139,
+          l - 0.061,
+          y + 1.245 + i * 0.028,
+          y + 1.257 + i * 0.028,
+          0.263,
+          0x1e2725,
+        );
     } else if (site.u >= 65) {
       // The planted wedge has no direct driveway to the street.
       // Set basement windows above the soil instead of opening a garage.
@@ -315,12 +417,16 @@ export function palmFrontage(
     } else {
       const glass = b.xyz.length;
       face(l + 0.037, r - 0.037, y + 0.095, head - 0.06, 0.108, 0x304347);
-      if (b.xyz.length - glass === 18) b.glazing.pane(glass, dx, dz);
+      b.glazing.lobby(b.xyz, glass);
       for (const u of [l, k, r]) post(u, y - 0.09, head, 0.14, 0.059, iron);
       for (const h of [0.11, 0.72, 1.98])
         bar(l, r, y + h, 0.136, 0.07, 0.07, iron);
-      for (const u of [k - 0.09, k + 0.09])
-        post(u, y + 0.88, y + 1.42, 0.206, 0.041, 0xc4b49b);
+      for (const sign of [-1, 1]) {
+        const u = k + sign * 0.106;
+        post(u, y + 0.82, y + 1.38, 0.246, 0.034, 0xa39c88);
+        for (const z of [0.85, 1.35])
+          bar(u - 0.02, u + 0.02, y + z, 0.205, 0.117, 0.037, bronze);
+      }
       face(l - 0.68, l - 0.39, y + 1, y + 1.39, 0.074, bronze);
       for (let i = 0; i < 3; i++)
         face(
@@ -357,6 +463,14 @@ export function palmFrontage(
     }
     bar(k - span * 0.49, k + span * 0.49, y + 2.97, 0.087, 0.17, 0.12, white);
   }
-  if (top > y + 3.36) post(0.16, y - 0.06, top - 0.22, 0.123, 0.106, 0x846f60);
+  if (top > y + 3.36) {
+    post(0.16, y - 0.51, top - 0.22, 0.123, 0.106, 0x846f60);
+    for (let h = y + 0.25; h < top - 0.55; h += 2.68) {
+      post(0.16, h, h + 0.085, 0.124, 0.139, 0x62584d);
+      bar(0.046, 0.27, h + 0.035, 0.079, 0.098, 0.052, 0x595248);
+    }
+    post(0.16, y - 0.29, y + 0.61, 0.13, 0.143, 0x5e5950);
+    post(0.16, y + 0.56, y + 0.626, 0.13, 0.169, 0x454644);
+  }
   return true;
 }

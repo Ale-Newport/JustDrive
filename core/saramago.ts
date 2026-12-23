@@ -2,7 +2,11 @@ import { northMarks, northGrates, northRamp } from "./alferez-norte.ts";
 import { nearNorth, northNode, northSetback } from "./norte-frame.ts";
 import { mouthMarks, mouthGrates } from "./alferez-mouth.ts";
 import { forkMarks, forkGrates, nearFork } from "./pirez-fork.ts";
-import { terraceGrates } from "./alferez-terrace.ts";
+import {
+  drivewayContact,
+  terraceGrates,
+  terraceMarks,
+} from "./alferez-terrace.ts";
 import {
   palmMarks,
   palmGrates,
@@ -120,6 +124,7 @@ schoolMarks.push(
   ...courtMarks,
   ...riseMarks,
   ...palmMarks,
+  ...terraceMarks,
   ...northMarks,
   ...mouthMarks,
   ...forkMarks,
@@ -178,6 +183,7 @@ export function schoolContact(
     k = q - laneCentre,
     d = Math.abs(k) - curb;
   const heading = yaw - albahaca.yaw;
+  drivewayContact(p, yaw, patch, tread, steer, scale);
   if (nearPalm(p) || nearFork(p) || nearNorth(p)) {
     grateContact(metal, u, q, heading, patch, tread, steer, scale);
     if (nearNorth(p)) northRamp(p, yaw, patch, tread, steer, scale);

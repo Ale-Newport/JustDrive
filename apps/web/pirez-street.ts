@@ -12,7 +12,11 @@ import { northGrid, northRims, northSlab } from "../../core/alferez-norte.ts";
 import { northRow } from "../../core/norte-frame.ts";
 import { mouthGrid, mouthRims } from "../../core/alferez-mouth.ts";
 import { forkRims, forkGrid } from "../../core/pirez-fork.ts";
-import { terraceRims } from "../../core/alferez-terrace.ts";
+import {
+  driveway,
+  terraceRims,
+  terraceSlab,
+} from "../../core/alferez-terrace.ts";
 import { palmRims, palmRow, palmSlab } from "../../core/palm-crossing.ts";
 import { riseRims, riseRow, riseSlab } from "../../core/pirez-rise.ts";
 import { courtRims } from "../../core/pirez-court.ts";
@@ -168,6 +172,7 @@ export function pirezStreet(
     ...northRims,
     terraceRims[0],
   ]) {
+    const terrace = path === terraceRims[0];
     const palm = palmRims.includes(path),
       north = northRims.includes(path);
     const upper = riseRims.includes(path);
@@ -216,17 +221,21 @@ export function pirezStreet(
         pt(
           s,
           d,
-          north
-            ? northSlab(s.station, d)
-            : palm
-              ? palmSlab(s.station, d)
-              : upper
-                ? riseSlab(s.station, d)
-                : s.branch
-                  ? pirezPaving(s.station, d)
-                  : 0.136 + 0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
+          terrace
+            ? terraceSlab(s.station, d)
+            : north
+              ? northSlab(s.station, d)
+              : palm
+                ? palmSlab(s.station, d)
+                : upper
+                  ? riseSlab(s.station, d)
+                  : s.branch
+                    ? pirezPaving(s.station, d)
+                    : 0.136 +
+                      0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
         );
-      const shade = a.dark ? 0x8e8d87 : 0xc5c1b6;
+      const shade =
+        terrace && driveway(x) ? 0x9e9789 : a.dark ? 0x8e8d87 : 0xc5c1b6;
       for (const [lo, hi, c, id] of [
         [0.24, 0.84, step ? 0xbd6243 : shade, step ? -3 : -2],
         [0.84, Infinity, guide ? 0xc4775c : shade, guide ? -8 : -2],

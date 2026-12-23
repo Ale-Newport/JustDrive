@@ -1,4 +1,5 @@
 import { chromium, firefox, webkit } from "playwright-core";
+import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
 const water = process.argv.includes("--water");
 const reverse = process.argv.includes("--reverse");
@@ -64,6 +65,14 @@ for (const [app, type, opts] of [
         await page.locator("#street").innerText(),
         /Pintor Felo Monzón/,
       );
+    } else if (meetingName) {
+      await page.click("#place");
+      await page
+        .locator('[data-go^="venue:"]')
+        .filter({ hasText: meetingName })
+        .click();
+      await page.click("#traffic");
+      await page.locator('[data-go="trafficSet:3"]:visible').first().click();
     } else if (process.argv.includes("--alferez")) {
       await page.click("#place");
       await page.locator('[data-go="venue:14"]').click();
@@ -156,7 +165,13 @@ for (const [app, type, opts] of [
       await page.locator("#status").filter({ hasText: "Limpia" }).waitFor();
       console.log(app, await page.innerText("#modeNow"));
     }
-    if (reverse) {
+    if (meetingName) {
+      await page.locator("#entry").waitFor({ state: "detached" });
+      if (!(await page.innerText("#cycle")).includes("Conductor"))
+        await page.keyboard.press("c");
+      await passMeeting(page);
+      console.log(app, await page.innerText("#modeNow"));
+    } else if (reverse) {
       await page.keyboard.press("c");
       await page.keyboard.down("s");
       await page.waitForTimeout(500);
@@ -184,8 +199,10 @@ for (const [app, type, opts] of [
       assert.ok(speed > 4);
     }
     await page.keyboard.press("Escape");
+    if (meetingName) await page.keyboard.up("s");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
+    if (meetingName) checkMeeting(await page.innerText("dialog"));
     if (water)
       assert.match(
         await page.locator("dialog").innerText(),

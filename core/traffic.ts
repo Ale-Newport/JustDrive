@@ -7,6 +7,12 @@ import {
   chooseTerrace,
 } from "./terrace-traffic.ts";
 import { terraceWay } from "./alferez-terrace.ts";
+import {
+  serviceStraight,
+  planMeeting,
+  pullInPose,
+  type PullIn,
+} from "./terrace-meeting.ts";
 import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
@@ -141,6 +147,7 @@ type Agent = Participant & {
   through?: boolean;
   clearingRise?: boolean;
   fromTerrace?: number;
+  pullIn?: PullIn;
   next: number;
   indicator: number;
   braking: boolean;
@@ -540,7 +547,7 @@ export class Traffic {
         target = Math.min(target, 5.5);
       const lateral = r[0] === terraceWay;
       if (lateral)
-        target = Math.min(target, Math.abs(i) === 188667 ? 6.6 : 3.85);
+        target = Math.min(target, Math.abs(i) === serviceStraight ? 6.6 : 3.85);
       if (terraceEntry(i) && a.next && net.way(a.next)[0] === terraceWay)
         target = Math.min(
           target,
@@ -606,6 +613,14 @@ export class Traffic {
       }
       const spec =
         a.slot !== undefined ? cars[trafficModel(a.slot)] : undefined;
+      const meeting =
+        spec && Math.abs(i) === serviceStraight
+          ? planMeeting(a, player, playerEdge, this.wet, dt)
+          : undefined;
+      if (meeting) {
+        gap = Math.min(gap, meeting.gap);
+        target = Math.min(target, meeting.speed);
+      }
       // The waiting pedestrian is visible before stepping off the kerb.
       // Let an approach clear only if its rear can pass the entire crossing
       // before the first step. Otherwise stop before the surveyed bar.
@@ -1126,7 +1141,7 @@ export class Traffic {
         net.len(i);
       a.t = curve
         ? curve.fraction(curve.travel(a.t) + a.v * dt)
-        : a.t + (a.v * dt) / length;
+        : a.t + (a.v * dt * (meeting?.scale ?? 1)) / length;
       if (a.t >= 1) {
         if (!options.length) {
           a.v = 0;
@@ -1164,7 +1179,8 @@ export class Traffic {
         ? net.point(a.edge, a.t, true, true)
         : a.passing
           ? passPose(a.passing, a.t * streetLength)
-          : (a.lane?.edges[a.lane.index].position(a.t) ??
+          : ((meeting && spec ? pullInPose(a, spec.base) : undefined) ??
+            a.lane?.edges[a.lane.index].position(a.t) ??
             farinosLink(net, a.edge)?.position(a.t) ??
             (terraceEntry(a.edge) ||
             net.way(a.edge)[0] === terraceWay ||

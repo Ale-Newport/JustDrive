@@ -290,6 +290,18 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### Encuentro en la lateral de Alférez
+
+En **Conducción libre**, activa el tráfico y selecciona **Punto de partida → Alférez Provisional · Encuentro hacia el norte** o **Encuentro hacia el sur**. En ambas salidas empiezas en la recta, cerca de las viviendas. Con el tráfico desactivado puedes recorrerla a solas.
+
+1. Con el cambio automático, mantén **S** unos ocho segundos. Pulsa **C** para ver la calle desde el asiento. Espera a que el coche que se acerca indique la maniobra, se aparte junto al muro y se detenga. Si todavía está en movimiento, sigue esperando.
+2. Avanza con pulsaciones cortas de **W**. Intenta mantener entre 12 y 17 km/h y el volante centrado. Sigue junto a los garajes, a tu derecha si vas al norte y a tu izquierda si vas al sur. Al pasar fíjate en el espacio entre los retrovisores.
+3. Comprueba en el espejo cómo el otro conductor señaliza la salida del hueco. Frena con **S** cuando el contador ronde 0,05 km. Si continúas, mira dónde acaba la fila de aparcamiento. Antes de la curva tendrás que cambiar de lado.
+
+![Un conductor espera junto al muro visto desde la cabina con lluvia](media/lateral-cabina.jpg)
+
+Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
+
 ### STOP norte de la lateral de Alférez
 
 En **Punto de partida** busca **Alférez Provisional**. Estas tres posiciones están en el extremo de la lateral más próximo a las pistas deportivas de Hoya del Enamorado.
