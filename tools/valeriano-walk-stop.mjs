@@ -99,6 +99,8 @@ function run(
   const crossing = applies(net, edge) ? edge : net.choices(edge)[0];
   const down = net.choices(crossing)[0];
   const done = new Set(),
+    stoppedOnce = new Set(),
+    lateFirst = new Set(),
     rolling = new Set(),
     slow = new Set(),
     halted = new Set();
@@ -137,6 +139,11 @@ function run(
       at64 = true;
       if (tr.agents.some((a) => a.v <= 1)) result.slowEnd++;
     }
+    // A follower on the orbit can still be braking to its *first*
+    // stop when the pedestrian leaves. Require a real stop and restart
+    // before counting another halt, including in the approach to the exit.
+    if (clear && !left)
+      for (const a of expected) if (a.v < 0.07) stoppedOnce.add(a);
     if (left && clear && drained === undefined) {
       for (const a of expected) {
         if (done.has(a)) continue;
@@ -144,7 +151,11 @@ function run(
           done.add(a);
           continue;
         }
-        if (a.v > 1) rolling.add(a);
+        if (a.v > 1 && stoppedOnce.has(a)) rolling.add(a);
+        if (a.v < 0.07 && !stoppedOnce.has(a)) {
+          lateFirst.add(a);
+          stoppedOnce.add(a);
+        }
         if (rolling.has(a) && a.v < 0.07) {
           halted.add(a);
           if (a.edge === crossing && !pending) slow.add(a);
@@ -196,6 +207,7 @@ function run(
   }
   if (clear) {
     result.cleared += done.size;
+    result.lateFirst += lateFirst.size;
     result.secondStop += halted.size;
     result.noRequest += slow.size;
     result.returns += Number(returning);
@@ -266,6 +278,7 @@ for (const film of [0, 3]) {
     returningPass,
     expected: 0,
     cleared: 0,
+    lateFirst: 0,
     secondStop: 0,
     noRequest: 0,
     returns: 0,
@@ -308,6 +321,7 @@ for (const film of [0, 3]) {
   if (clear) {
     assert.equal(result.expected, 3 * result.runs);
     assert.equal(result.noRequest, 0);
+    assert.equal(result.secondStop, 0);
     assert.equal(
       result.cleared,
       result.expected,

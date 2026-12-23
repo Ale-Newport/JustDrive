@@ -1,9 +1,9 @@
-// node --import tsx tools/valeriano-spillback.mjs [--rain] [--full]
+// node --import tsx tools/valeriano-spillback.mjs [--rain] [--full] [--walk]
 // A stationary driver blocks one outbound branch while all four arms feed
 // it. Release along the same curve and check that all followers restart.
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
-import { Traffic } from "../core/traffic.ts";
+import { Traffic, applies } from "../core/traffic.ts";
 import { cars } from "../core/vehicle.ts";
 import { trafficModel, hullDistance, bodyCenter } from "../core/contact.ts";
 import { ringWays } from "../core/valeriano.ts";
@@ -16,9 +16,19 @@ const exits = Array.from(links).filter(([, l]) => l.limit && !l.entry);
 const spec = (a) => cars[trafficModel(a.slot)];
 const wet = process.argv.includes("--rain"),
   full = process.argv.includes("--full");
+// --walk keeps the driver just beyond the same zebra through two actual
+// requests, including the return walk. Never reset a trip or respawn a car.
+const walk = process.argv.includes("--walk");
+const pedestrian = { length: 0.58, width: 0.58 };
 const choices = [0.125, 0.5, 0.75, 0.9375];
 const result = {
   wet,
+  walk,
+  returns: 0,
+  walks: 0,
+  foot: Infinity,
+  latest: 0,
+  held: 0,
   runs: 0,
   arrivals: 0,
   stopped: 0,
@@ -68,7 +78,18 @@ function run(exit, link, s0, index, hz, through) {
       result.arrivals++;
     }
   const down = net.choices(exit)[0];
-  const release = 39;
+  const zebra = applies(net, exit) ? exit : down,
+    clearEdge = net.choices(zebra)[0],
+    node = applies(net, zebra)[1];
+  const station = link.length + (zebra === exit ? 0 : net.len(zebra));
+  let release = walk ? Infinity : 39,
+    previous = false,
+    requests = 0,
+    passed = 0,
+    returning = false;
+  const retained = new Set();
+  let firstWalker;
+  if (walk) s0 += station;
   let speed = 0,
     s = s0,
     clear = Infinity,
@@ -76,7 +97,7 @@ function run(exit, link, s0, index, hz, through) {
   let contact = null;
   for (
     let tick = 0;
-    tick < 135 * hz && (tr.agents.length || pending.length);
+    tick < (walk ? 200 : 135) * hz && (tr.agents.length || pending.length);
     tick++
   ) {
     const t = tick / hz;
@@ -86,13 +107,14 @@ function run(exit, link, s0, index, hz, through) {
     }
     let extra = s - link.length;
     let edge = extra < 0 ? exit : down;
-    while (extra > net.len(edge) && extra < 38) {
+    const reach = walk ? station + 36 : link.length + 37;
+    while (extra > net.len(edge) && s <= reach) {
       extra -= net.len(edge);
       edge = net.choices(edge)[0];
       assert.ok(edge);
     }
     const site =
-      s > link.length + 37
+      s > reach
         ? { x: 0, z: 0, yaw: 0 }
         : extra < 0
           ? link.position(s / link.length)
@@ -108,13 +130,42 @@ function run(exit, link, s0, index, hz, through) {
       }
     for (const a of tr.agents)
       if (ringWays.has(net.way(a.edge)[0]) && !a.orbit) a.orbit = plans.get(a);
+    if (walk && passed < 2) {
+      tr.avenue.tick(t, player, tr.agents, []);
+      const on = tr.avenue.requested.has(node);
+      if (on && !previous) requests++;
+      if (!on && previous) passed++;
+      previous = on;
+      const w = tr.avenue.walkers.find((p) => p.crossingNode === node);
+      if (w?.walking) {
+        if (!firstWalker) firstWalker = w;
+        if (requests === 2 && !returning) {
+          assert.ok(
+            firstWalker.style === w.style &&
+              Math.cos(w.yaw - firstWalker.yaw) < -0.99,
+          );
+          result.returns++;
+          result.latest = Math.max(result.latest, t);
+          release = t + 1.5;
+          returning = true;
+        }
+        let foot = hullDistance(centre, cars[index], w, pedestrian);
+        for (const a of tr.agents)
+          foot = Math.min(foot, hullDistance(a, spec(a), w, pedestrian));
+        result.foot = Math.min(result.foot, foot);
+        if (foot < 0.4 && !contact) contact = { t, foot };
+      }
+      if (passed === 1 && !on)
+        for (const a of tr.agents)
+          if (a.v < 0.07 && plans.get(a).exit === exit) retained.add(a);
+    } else if (walk) tr.avenue.tick(t, player, tr.agents, []);
     const prior = tr.agents.map((a) => a.v);
     tr.tick(1 / hz, t, player, edge);
     for (const [j, a] of tr.agents.entries()) {
       result.peakBrake = Math.max(result.peakBrake, (prior[j] - a.v) * hz);
       if (t < release && a.v < 0.05 && plans.get(a).exit === exit)
         stopped.add(a);
-      if (Math.hypot(a.x - centre.x, a.z - centre.z) < 12) {
+      if (Math.hypot(a.x - centre.x, a.z - centre.z) < (walk ? 60 : 12)) {
         clear = Math.min(clear, hullDistance(centre, cars[index], a, spec(a)));
         if (clear < 0.4 && !contact) contact = { t, a: describe(a), s, clear };
       }
@@ -132,19 +183,36 @@ function run(exit, link, s0, index, hz, through) {
         assert.equal(a.edge, plans.get(a).exit);
         if (a.t < 0.96) return true;
       } else {
-        assert.ok(a.edge === exit || a.edge === down);
-        const at =
-          a.edge === exit
-            ? a.t * link.length
-            : link.length + a.t * net.len(down);
-        if (at < Math.min(s0 + 2.5, link.length + net.len(down) - 1))
-          return true;
+        assert.ok(
+          a.edge === exit || a.edge === down || (walk && a.edge === clearEdge),
+        );
+        if (walk) {
+          if (
+            a.edge !== clearEdge ||
+            a.t * net.len(clearEdge) < s0 - station + spec(a).length / 2 + 3
+          )
+            return true;
+          if (passed < 2 && !contact) contact = { t, early: describe(a) };
+        } else {
+          const at =
+            a.edge === exit
+              ? a.t * link.length
+              : link.length + a.t * net.len(down);
+          if (at < Math.min(s0 + 2.5, link.length + net.len(down) - 1))
+            return true;
+        }
         if (t < release && !contact) contact = { t, pass: describe(a) };
       }
       result.finished++;
       result.wait = Math.max(result.wait, t - release);
       return false;
     });
+  }
+  if (walk) {
+    result.held += retained.size;
+    result.walks += passed;
+    if ((!returning || !retained.size || passed !== 2) && !contact)
+      contact = { requests, passed, held: retained.size, returning };
   }
   result.stopped += stopped.size;
   result.player = Math.min(result.player, clear);
@@ -166,9 +234,9 @@ function run(exit, link, s0, index, hz, through) {
 }
 for (const [exit, link] of exits) {
   for (const index of full ? cars.map((_, j) => j) : [10])
-    for (const s0 of [1, 3.8, 6, 9, 12, 16, 19]) {
+    for (const s0 of walk ? [6.25, 8, 10] : [1, 3.8, 6, 9, 12, 16, 19]) {
       run(exit, link, s0, index, 30, false);
-      if (full) run(exit, link, s0, index, 30, true);
+      if (full || walk) run(exit, link, s0, index, 30, true);
     }
 }
 console.log(
@@ -177,5 +245,11 @@ console.log(
   JSON.stringify(problems.slice(0, 6)),
 );
 assert.equal(problems.length, 0);
+if (walk) {
+  assert.ok(result.foot > 0.4 && Number.isFinite(result.foot));
+  assert.ok(result.player > 0.4 && Number.isFinite(result.player));
+  assert.equal(result.returns, result.runs);
+  assert.equal(result.walks, result.runs * 2);
+}
 assert.equal(result.arrivals, result.finished);
 assert.ok(result.peakBrake <= 5.001);
