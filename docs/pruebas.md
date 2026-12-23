@@ -1,5 +1,49 @@
 # Validación de JustDrive
 
+## STOP norte de Alférez en Hoya del Enamorado
+
+El 23 de diciembre de 2026 se volvió a ejecutar el [análisis del paso y de la bifurcación](palmas.md#extremo-norte-de-la-lateral-de-alférez) con las tres ortofotos y el mapa local. El SHA-256 de las medidas se mantuvo en `eef4e82aea5d6bb559c9310aedc880c164a1477cef0c0d4e989750833136c86e`. Las [diez pruebas específicas](../tests/alferez-norte.test.ts) cubren la correspondencia con los datos, los empalmes, los rebajes, el contacto, el giro, el STOP y el cruce a pie.
+
+### Frenada y reincorporación desde la lateral
+
+El [ensayo físico](../tools/alferez-mouth-drive.mjs) recorrió 48 m de guía con las doce carrocerías, en seco y con 3 mm de agua. La simulación avanzó a 120 Hz con órdenes de volante y pedales a 30 Hz. Las velocidades son consignas iniciales. La carga se expresa respecto al apoyo estático de la rueda, sin los primeros 0,4 s de asentamiento. La guía incluye el giro que realiza el tráfico. Se comprobó el contorno del coche junto a los vehículos aparcados y el de cada rueda junto al bordillo.
+
+| Maniobra | Objetivos | Pasadas | Error lateral máximo | Menor carga relativa | Separación mínima al aparcamiento |
+|---|---|---:|---:|---:|---:|
+| Entrada y salida continuas | 12 y 18 km/h | 96 | 20,7 cm | 74,1 % | 37,9 cm |
+| Calzada principal en ambos sentidos | 20 y 30 km/h | 96 | 6,2 cm | 85,5 % | 45,9 cm |
+| Salida con parada y arranque | 12 y 18 km/h | 48 | 17,8 cm | 50,3 % | 43,3 cm |
+
+En las 48 detenciones se mantuvo la posición durante 1,5 s. La esquina delantera quedó entre 87 y 127 cm antes de la pintura. El [detector de la práctica](ingenieria.md#frenada-en-el-extremo-norte-de-alférez) registró una sola omisión en cada una de las 48 salidas deliberadamente sin detención. No la registró en las demás pasadas. Esta prueba usa un controlador automático y el motor de física, sin tráfico simultáneo. En el primer montaje un coche aparcado invadía la trayectoria del giro. Se liberó la curva y se ajustó el recorrido al comenzar la fila. El barrido del modelo más ancho volvió a pasar sin contacto.
+
+![Raya de detención junto a la isleta de noche](media/lateral-norte-noche.jpg)
+
+### Cruce a pie y tráfico de la lateral
+
+* En los [512 ensayos peatonales](../tools/pirez-rise-traffic.mjs) hubo dos o cuatro coches por escena, ocho combinaciones de carrocerías, cuatro de velocidad, cuatro instantes de solicitud y dos estados del firme. Completaron el paso los 512 peatones. Se observaron 657 paradas, una separación mínima de 1,85 m entre peatón y coche y de 91 cm entre coches. La espera máxima del peatón fue de 3,57 s.
+* En la primera prueba con cola y lluvia una frenada rebasó en 47 cm el margen virtual del paso. El cálculo de la cola ahora incluye el extremo de la franja, la posición del nodo y el largo del vehículo. Al repetir la serie, el menor margen observado al parar fue de 38 cm.
+* Se completaron 672 [encuentros por parejas](../tools/terrace-traffic.mjs), 288 en el extremo norte. En estos últimos la separación mínima fue de 1,19 m entre coches en movimiento y 50,5 cm respecto al aparcamiento. Los 96 vehículos que llegaron desde la lateral esperaron al menos 1,5 s y dejaron entre 63 y 65 cm antes de la raya. Se mantuvo una sola reserva de la calle estrecha en las veinte sesiones de tráfico con diez semillas y dos estados del firme. Falta resolver un encuentro de frente con el jugador si entra cuando ya circula otro coche.
+* Se repitió el [servicio de guaguas](../tools/transit-traffic.mjs) en seco y con lluvia. Hubo 160 visitas y 718 cruces del entorno escolar en cada serie, sin contactos ni bloqueos detectados. Las [42 rutas municipales](recorridos.md) se completaron sin recolocaciones.
+
+### Escena del paso norte
+
+Pasaron 485 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de los módulos de JavaScript. En Chrome se comprobó el encuentro entre el coche que gira hacia Aulaga y la guagua 35 con las semillas 27 en seco y 15 en lluvia. Tras cambiar los recorridos del tráfico, la semilla 25 ya no situaba a los dos vehículos juntos en la toma. Para la captura del STOP se esperó a que el coche llevara 0,43 s detenido, también con lluvia. Se corrigieron un extremo de la barandilla sin cobertura de colisión, la altura de la senda y la vegetación sobre la acera.
+
+En Siete Palmas se repitieron cuatro vistas de Pintor Felo Monzón con lluvia. La prueba detectó once peatones y dos guaguas, comprobó 39 posiciones de barrera y dejó libres 3.202 posiciones de paso.
+
+Chrome completó 152 vistas en cada configuración de día, con lluvia, de noche y con calidad baja. En cada serie 6.624 puntos de pintura y rejillas tenían soporte sobre los triángulos de la calzada. En el extremo norte se comprobaron 495 de esos puntos, 170 posiciones de colisión, 128 posiciones libres en la senda, 3.208 posiciones en las calzadas y seis luminarias y una señal con los doce coches. El menor contraste entre una franja y su hueco vecino fue de 101 niveles de día, 71 con lluvia y 152 en calidad baja. Se omitió la medida de contraste nocturna.
+
+Las tres posiciones de salida permitieron acelerar con lluvia y generar informes locales en Edge 159, Firefox 162 y WebKit 27.2. En la primera ejecución de WebKit desde la lateral se agotó el tiempo de consulta del velocímetro. La repetición completa de esa salida en los tres motores finalizó sin errores. En Chrome local se avanzó desde el paso norte 29 m, con una frenada y una máxima de 25,6 km/h.
+
+En Electron local en un Apple M2 Max, con cabina a 1.920 × 1.080, tráfico y calidad altos y lluvia, los dos arranques desde la lateral terminaron con informe y sin contacto. El coche recorrió 8 m en cada uno y alcanzó 19,2 km/h. La medición abarca el arranque en el tramo recto y la espera tras frenar. El giro completo se comprobó en la prueba de física.
+
+| Perfil de Electron | Carga de escena | Intervalos de fotograma | Frecuencia por ventana | Mayor intervalo |
+|---|---:|---:|---:|---:|
+| Nuevo | 10,27 s | 674 | 62,07–68,47 FPS | 41,7 ms |
+| Reutilizado | 3,40 s | 661 | 61,98–66,99 FPS | 43,1 ms |
+
+Cada serie contiene ocho ventanas de medición. La variación de carga se concentró en la preparación de la iluminación, la vista trasera y la cabina. Falta aislar la causa con más repeticiones. Son medidas breves del navegador integrado en un único equipo.
+
 ## Salida sur de la lateral de Alférez
 
 El 23 de diciembre de 2026 se reprodujo el [análisis de tres vuelos y del jardín](palmas.md#salida-sur-de-la-lateral-de-alférez) con SHA-256 `021e5a61178b883d775d5458b62e1d0a6e1c76f8716ad29f59d6e19b46de3846`. Las [ocho pruebas de la zona](../tests/alferez-mouth.test.ts) verifican los perfiles, las uniones y las reacciones en ambas caras de la isleta. Comprueban las cinco rejillas con huella completa y parcial y las tres salidas con los doce coches.

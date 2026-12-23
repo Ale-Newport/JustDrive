@@ -35,6 +35,8 @@ import {
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
 import { terraceWay, terracePavement } from "../../core/alferez-terrace.ts";
+import { northPavement } from "../../core/alferez-norte.ts";
+import { nearNorth, northSurvey, NorthStop } from "../../core/norte-frame.ts";
 import { mouthPavement } from "../../core/alferez-mouth.ts";
 import { forkPavement, nearFork } from "../../core/pirez-fork.ts";
 import { palmWay, palmPavement, nearPalm } from "../../core/palm-crossing.ts";
@@ -1216,6 +1218,7 @@ export async function drive(
     ctx.stroke();
     ctx.fill();
   }
+  const northStop = new NorthStop();
   let lastBar: { edge: number; gap: number } | undefined;
   function roadCheck() {
     const closest = net.nearest(
@@ -1256,6 +1259,7 @@ export async function drive(
       palmPavement(r[0], c) ||
       forkPavement(r[0], c) ||
       mouthPavement(r[0], c) ||
+      northPavement(r[0], c) ||
       courtPavement(r[0], c) ||
       haraldPavement(c) ||
       (net.diaz.size > 0 && diazPavement(r[0], c)) ||
@@ -1306,6 +1310,10 @@ export async function drive(
     if (d > 12) stopped = false;
     if (d < 9 && v < 0.5) stopped = true;
     const measured = signalPlan(control?.[1]);
+    if (
+      northStop.check(directed, bodyCenter(c, spec), spec.length, spec.width, v)
+    )
+      log("stop");
     if (measured) {
       const gap = lightPosition(c, measured, directed).gap;
       if (
@@ -1317,7 +1325,14 @@ export async function drive(
         log("red");
       lastBar = { edge: directed, gap };
     } else lastBar = undefined;
-    if (d < 2.1 && v > 3 && !stopped && control && !measured) {
+    if (
+      d < 2.1 &&
+      v > 3 &&
+      !stopped &&
+      control &&
+      !measured &&
+      control[1] !== northSurvey.stop
+    ) {
       if (control[2] === "stop") log("stop");
       if (
         controlled(control) &&
@@ -1630,7 +1645,7 @@ export async function drive(
           ? fondosCurb(c, net.twoLaneCourse)
           : way === terraceWay ||
               schoolWay(way) ||
-              (way === palmWay && (nearPalm(c) || nearFork(c)))
+              (way === palmWay && (nearPalm(c) || nearFork(c) || nearNorth(c)))
             ? schoolCurb(c)
             : way === arenaWay
               ? arenaCurb(c)

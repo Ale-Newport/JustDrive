@@ -9,6 +9,7 @@ import {
 import { terraceWay } from "./alferez-terrace.ts";
 import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
+import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
 import { palmNode } from "./palm-crossing.ts";
 import { riseNode } from "./pirez-rise.ts";
 import { courtGuide } from "./court-speed.ts";
@@ -630,7 +631,11 @@ export class Traffic {
       };
       let hillsideNode = control?.[1];
       let riseDistance =
-        hillsideNode === riseNode || hillsideNode === palmNode ? d : Infinity;
+        hillsideNode === riseNode ||
+        hillsideNode === palmNode ||
+        hillsideNode === northNode
+          ? d
+          : Infinity;
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
@@ -648,7 +653,11 @@ export class Traffic {
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
           : undefined;
-        if (ahead?.[1] === riseNode || ahead?.[1] === palmNode) {
+        if (
+          ahead?.[1] === riseNode ||
+          ahead?.[1] === palmNode ||
+          ahead?.[1] === northNode
+        ) {
           riseDistance = distance;
           hillsideNode = ahead[1];
         } else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
@@ -667,7 +676,10 @@ export class Traffic {
           gap = Math.min(
             gap,
             ahead?.[2] === "stop"
-              ? Math.max(3.3 + d, distance - 0.83)
+              ? Math.max(
+                  3.3 + d,
+                  distance - (ahead[1] === northSurvey.stop ? 2.45 : 0.83),
+                )
               : distance -
                   (crossing
                     ? refugeNodes.has(ahead?.[1] ?? 0)
@@ -701,10 +713,11 @@ export class Traffic {
       else if (
         (light === "red" && (!refuge || d > 5.4)) ||
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
-        (kind === "stop" && !a.done) ||
+        (kind === "stop" && !a.done && control?.[1] !== northSurvey.stop) ||
         (kind === "crossing" &&
           control?.[1] !== riseNode &&
           control?.[1] !== palmNode &&
+          control?.[1] !== northNode &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
@@ -852,6 +865,7 @@ export class Traffic {
         if (
           (control?.[1] === riseNode ||
             control?.[1] === palmNode ||
+            control?.[1] === northNode ||
             control?.[1] === pirezNode ||
             farinosWalk(control?.[1]) ||
             refuge ||
@@ -863,7 +877,16 @@ export class Traffic {
           Math.abs(across) < 3.05 &&
           Math.cos(a.yaw - b.yaw) > 0.42
         )
-          gap = Math.min(gap, d - 3.1);
+          gap = Math.min(
+            gap,
+            control?.[1] === northNode
+              ? d -
+                  schoolSetback(northNode, i) -
+                  (spec?.length ?? 4.6) * 0.5 -
+                  0.93 +
+                  3.1
+              : d - 3.1,
+          );
         // Measure the spacing through a bend along the island, where
         // the bumper ahead is already outside the straight lane cone.
         if (
@@ -1023,6 +1046,20 @@ export class Traffic {
         support && spec
           ? trafficLimits(spec, support, this.wet, a.ride?.lateral ?? 0)
           : { brake: 5, plan: 2.5, power: 1.9 };
+      if (control?.[1] === northSurvey.stop && !a.done) {
+        const clearance = northStopGap(
+          a,
+          spec?.length ?? 4.6,
+          spec?.width ?? 1.85,
+        );
+        if (a.v < 0.06 && clearance <= 1.26) {
+          a.wait += dt;
+          if (a.wait >= 1.5) a.done = true;
+        }
+        // The turning lane crosses the bar at an oblique angle. Convert
+        // normal clearance into travel before applying the braking law.
+        if (!a.done) gap = Math.min(gap, 3.1 + (clearance - 0.66) / 0.55);
+      }
       if (i === 56663 && !a.done) {
         const clearance =
           forkStop -
@@ -1065,7 +1102,9 @@ export class Traffic {
             !a.clearingRise ||
             (hillsideNode === riseNode
               ? this.school.riseOccupied
-              : this.school.palmOccupied)
+              : hillsideNode === northNode
+                ? this.school.northOccupied
+                : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

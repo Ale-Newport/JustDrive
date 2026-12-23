@@ -260,6 +260,7 @@ export function treeWell(
   cos = 0.98157,
   sin = 0.1906,
   limit = Infinity,
+  ramp?: (d: number) => number,
 ) {
   const { u, q } = frame({ x, z }, homeSite);
   const half = Number.isFinite(limit)
@@ -272,7 +273,7 @@ export function treeWell(
   const pt = (u: number, v: number, h: number): V => {
     const a = x + cos * u - sin * v,
       d = z + sin * u + cos * v;
-    return [a, net.height(a, d) + h, d];
+    return [a, net.height(a, d) + h + (ramp?.(u) ?? 0), d];
   };
   const rect = (
     l: number,

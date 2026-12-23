@@ -53,6 +53,19 @@ import {
 } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { boulevards, kerbWidth, mallStops } from "../../core/mall.ts";
+import { northPavement, northSlab } from "../../core/alferez-norte.ts";
+import {
+  northBeds,
+  northSurvey,
+  nearNorth,
+  northSite,
+  northEdge,
+  northInner,
+  northRoot,
+  northStart,
+  northEnd,
+  northRow,
+} from "../../core/norte-frame.ts";
 import { treeWell } from "./hoya.ts";
 
 // Green extent measured towards the road, not trunk or crown height.
@@ -152,6 +165,7 @@ export function intrudes(net: Network, x: number, z: number) {
   if (!n.edge) return false;
   const r = net.way(n.edge);
   if (
+    northPavement(r[0], { x, z }) ||
     haraldPavement({ x, z }) ||
     farinosPavement({ x, z }) ||
     alferezPavement(r[0], { x, z }) ||
@@ -393,6 +407,10 @@ const register = (x: number, z: number, fraction: number) => {
   tiles.push([x, z, fraction]);
   pirezBeds.set(key, tiles);
 };
+for (const [u, q, ...values] of northBeds) {
+  const p = schoolAt(u, q, northSite);
+  register(p.x, p.z, values.sort((a, b) => a - b)[1]);
+}
 for (const [u, q, ...values] of mouthBeds) {
   const p = schoolAt(u, q, mouthAxis);
   register(p.x, p.z, values.sort((a, b) => a - b)[1]);
@@ -507,6 +525,22 @@ export function streets(
     )
       continue;
     if (customProps.has(id) && (kind === "bus_stop" || kind === "pitch"))
+      continue;
+    if (
+      kind === "wall" &&
+      id === northSurvey.wall.id &&
+      northSurvey.wall.path
+        .slice(0, -1)
+        .some(([x, z]) => coords[0] === x && coords[1] === z)
+    )
+      continue;
+    if (
+      kind === "footway" &&
+      id === northSurvey.walk.id &&
+      northSurvey.walk.path
+        .slice(0, -1)
+        .some(([x, z]) => coords[0] === x && coords[1] === z)
+    )
       continue;
     // Join the wall beside the pitches to the back of the new sidewalk.
     if (
@@ -643,6 +677,42 @@ export function streets(
           e.height > 0.14
         )
           treeWell(b, net, x, z, false, e.nx, e.nz, limit);
+      }
+      if (quality > 0 && nearNorth({ x, z })) {
+        const { u, q } = centralFrame({ x, z }, northSite);
+        const limit =
+          q > 0
+            ? q - northEdge(u, 1)
+            : (u < northRoot ? northEdge(u, -1) : northInner(u)) - q;
+        if (id === 12124329475) {
+          treeWell(
+            b,
+            net,
+            x,
+            z,
+            false,
+            -Math.sin(northSite.yaw),
+            Math.cos(northSite.yaw),
+            0.445,
+            (d) => northSlab(u, limit + d) - 0.144,
+          );
+        } else if (
+          u >= northStart &&
+          u <= northEnd &&
+          limit > 0.38 &&
+          limit < 2.1 &&
+          (u < northRow.lo - 1 || u > northRow.hi + 1)
+        )
+          treeWell(
+            b,
+            net,
+            x,
+            z,
+            false,
+            -Math.sin(northSite.yaw),
+            Math.cos(northSite.yaw),
+            limit,
+          );
       }
       if (quality > 0 && nearUpper({ x, z })) {
         const { u, q, yaw } = upperFrame({ x, z });
@@ -1040,7 +1110,10 @@ export function streets(
       // A single triangle from one end of the garden to the other
       // used to poke through the sidewalk and then drop below it.
       const mouth = kind === "garden" && id === mouthSurvey.garden.id;
-      const level = (x: number, z: number) => H(x, z) + (mouth ? 0.208 : -0.23);
+      const north =
+        kind === "garden" && northSurvey.gardens.some((g) => g.id === id);
+      const level = (x: number, z: number) =>
+        H(x, z) + (north ? 0.01 : mouth ? 0.208 : -0.23);
       const verts = points.map((p) => [p.x, level(p.x, p.y), p.y] as V);
       if (verts.length < 3) continue;
       // The gardens flanking the GC-23 viaduct have long, thin triangles.
@@ -1051,7 +1124,7 @@ export function streets(
         const l = length(a, d),
           m = length(d, c),
           n = length(c, a);
-        if (Math.max(l, m, n) < (mouth ? 2.56 : 64))
+        if (Math.max(l, m, n) < (north ? 1.44 : mouth ? 2.56 : 64))
           return b.tri(a, d, c, mouth ? 0x82734f : colorsByUse[kind]);
         if (m > l && m >= n) [a, d, c] = [d, c, a];
         else if (n > l) [a, d, c] = [c, a, d];
@@ -1070,7 +1143,7 @@ export function streets(
         b.overlay = undefined;
       }
       for (const [a, d, c] of T.ShapeUtils.triangulateShape(points, [])) {
-        if (hillside || mouth) drape(verts[a], verts[d], verts[c]);
+        if (hillside || mouth || north) drape(verts[a], verts[d], verts[c]);
         else b.tri(verts[a], verts[d], verts[c], colorsByUse[kind]);
       }
       b.cuts = oldCuts;

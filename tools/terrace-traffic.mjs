@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
+import { northCars } from "../core/alferez-norte.ts";
+import { nearNorth, northStopGap } from "../core/norte-frame.ts";
 import { mouthCars } from "../core/alferez-mouth.ts";
 import { terraceCars, terraceWay } from "../core/alferez-terrace.ts";
 import {
@@ -27,6 +29,9 @@ for (const wet of [false, true])
     [-188666, -188665, -56419, -56418],
   ]) {
     const junction = net.node(net.to(main));
+    let holds = 0,
+      minBar = Infinity,
+      maxBar = 0;
     let passed = 0,
       stops = 0,
       gap = Infinity,
@@ -64,10 +69,25 @@ for (const wet of [false, true])
           k % 2 ? 5.5 : 3.75,
         );
         const watch = palmPoint(-45, 18);
-        let stopped = false;
+        let stopped = false,
+          waited = false;
         for (let n = 0; n < 750; n++) {
           const before = { ...a };
           traffic.tick(1 / 30, n / 30, watch);
+          if (start === 188668 && a.edge === 188669) {
+            const s = cars[trafficModel(a.slot)],
+              margin = northStopGap(a, s.length, s.width);
+            if (!a.done) {
+              minBar = Math.min(minBar, margin);
+              assert.ok(margin > 0.19);
+            }
+            if (a.done && !waited) {
+              assert.ok(a.wait >= 1.5);
+              holds++;
+              maxBar = Math.max(maxBar, margin);
+              waited = true;
+            }
+          }
           drift = Math.max(drift, distance(before, a));
           heading = Math.max(heading, Math.abs(angle(before.yaw - a.yaw)));
           const sep = hullDistance(
@@ -78,7 +98,9 @@ for (const wet of [false, true])
           );
           gap = Math.min(gap, sep);
           for (const actor of [a, b])
-            for (const parked of mouthCars) {
+            for (const parked of start === 188668 || start === 56415
+              ? northCars
+              : mouthCars) {
               if (Math.abs(actor.z - parked.z) > 8) continue;
               const clearanceAt = hullDistance(
                 actor,
@@ -121,6 +143,7 @@ for (const wet of [false, true])
         start,
         main,
         passed,
+        ...(start === 188668 ? { minBar, maxBar, holds } : {}),
         stops,
         gap,
         drift,
@@ -131,7 +154,14 @@ for (const wet of [false, true])
         first: errors[0],
       }),
     );
-    if (start === -188666 || start === -56419)
+    if (start === 188668)
+      assert.ok(holds === 48 && minBar > 0.19 && maxBar < 1.3);
+    if (
+      start === -188666 ||
+      start === -56419 ||
+      start === 188668 ||
+      start === 56415
+    )
       assert.ok(Number.isFinite(clearance) && clearance > 0.35);
     assert.equal(passed, 48);
     assert.ok(drift < 0.3 && heading < 0.035 && gap > 0.35);
@@ -139,7 +169,8 @@ for (const wet of [false, true])
 
 // Preserve seed 9. Two vehicles used to meet nose to nose at the north
 // fork after the second entered the same lane from an oncoming queue.
-const lateralCars = [...terraceCars, ...mouthCars];
+const lateralCars = [...terraceCars, ...mouthCars, ...northCars],
+  mainCars = [...palmCars, ...northCars];
 for (const wet of [false, true]) {
   let entries = 0,
     frames = 0;
@@ -158,7 +189,10 @@ for (const wet of [false, true]) {
       assert.ok(branches.length <= 1);
       for (const a of traffic.agents) {
         const lateral = branches.includes(a);
-        if (!lateral && !(net.way(a.edge)[0] === palmWay && nearPalm(a)))
+        if (
+          !lateral &&
+          !(net.way(a.edge)[0] === palmWay && (nearPalm(a) || nearNorth(a)))
+        )
           continue;
         if (lateral && !seen.has(a)) {
           entries++;
@@ -166,7 +200,7 @@ for (const wet of [false, true]) {
         }
         frames++;
         const s = cars[trafficModel(a.slot)];
-        for (const b of lateral ? lateralCars : palmCars) {
+        for (const b of lateral ? lateralCars : mainCars) {
           if (Math.abs(a.z - b.z) > 7) continue;
           parked = Math.min(parked, hullDistance(a, s, b, cars[b.index]));
         }

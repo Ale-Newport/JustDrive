@@ -102,6 +102,7 @@ import {
 } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
+import { nearNorth, northPose } from "./norte-frame.ts";
 import { terraceMatch } from "./terrace-traffic.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
 import { paseoHeight } from "./paseo.ts";
@@ -438,7 +439,7 @@ export class Network {
       (way[0] === terraceWay
         ? true
         : way[0] === palmWay
-          ? nearPalm(p) || nearFork(p)
+          ? nearPalm(p) || nearFork(p) || nearNorth(p)
           : schoolWay(way[0]) &&
             ((p.z >= 10539 && p.z <= 10814 && p.x < 46056) || nearFork(p)));
     const fondos =
@@ -761,7 +762,7 @@ export class Network {
     const { a, b, yaw } = this.segment(i),
       r = this.way(i);
     if (lane && (r[0] === 158895468 || r[0] === 158805039)) {
-      const fork = forkPose(i, t);
+      const fork = northPose(i, t) ?? forkPose(i, t);
       if (fork) return fork;
     }
     if (lane && r[0] === 44886592) {
@@ -940,7 +941,7 @@ export class Network {
         schoolWay(this.way(prev)[0]) &&
         this.way(prev)[0] !== w[0];
       const match =
-        !spawn && h.d < 7 && nearFork(p)
+        !spawn && h.d < 7 && (nearFork(p) || nearNorth(p))
           ? (forkMatch(p, i, prev) ?? terraceMatch(this, p, i, prev, h.t))
           : undefined;
       const score =
@@ -1002,7 +1003,7 @@ export class Network {
         surface = h + (surface - h) * t * t * (3 - 2 * t);
       }
     }
-    if (x > 46032 && x < 46107 && z > 10638 && z < 10898)
+    if (x > 46032 && x < 46111 && z > 10608 && z < 10898)
       surface = terraceHeight(this, x, z, surface);
     return this.ovalGrade &&
       Math.abs(x - 46405) < 50 &&

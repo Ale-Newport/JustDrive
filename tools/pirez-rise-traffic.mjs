@@ -14,9 +14,16 @@ import {
   palmSetback,
   palmCars,
 } from "../core/palm-crossing.ts";
+import { northSite, northRow, northSetback } from "../core/norte-frame.ts";
+import { northCars } from "../core/alferez-norte.ts";
+const north = process.argv.includes("--north");
 const palms = process.argv.includes("--palms");
-const axis = palms ? palmAxis : riseAxis;
-const watch = palms ? at(-53, -8, axis) : at(-3, 19, axis);
+const axis = north ? northSite : palms ? palmAxis : riseAxis;
+const watch = north
+  ? at(-14, 12, axis)
+  : palms
+    ? at(-53, -8, axis)
+    : at(-3, 19, axis);
 const body = (a) => cars[trafficModel(a.slot)];
 let failures = 0;
 for (const wet of [false, true])
@@ -50,7 +57,14 @@ for (const wet of [false, true])
               done: false,
             });
           }
-          if (palms) {
+          if (north) {
+            add(56414, 1 - 20 / net.len(56414), [5, 6.6, 8.3, 9.3][j]);
+            add(-56415, 1 - 18 / net.len(56415), [7, 6.6, 5.5, 4][j]);
+            if (queue) {
+              add(56414, 1 - 10 / net.len(56414), 4);
+              add(-56415, 1 - 8 / net.len(56415), 3);
+            }
+          } else if (palms) {
             add(56416, 1 - 26 / net.len(56416), [5, 6.6, 8.3, 9.3][j]);
             add(-56417, 1 - 18 / net.len(56417), [7, 6.6, 5.5, 4][j]);
             if (queue) {
@@ -72,8 +86,10 @@ for (const wet of [false, true])
             traffic.tick(1 / 30, n / 30, watch);
             const person = traffic.school.walkers.find(
               (p) =>
-                Math.abs(frame(p, axis).u - (palms ? palmRow : riseRow).u) <
-                  0.001 &&
+                Math.abs(
+                  frame(p, axis).u -
+                    (north ? northRow : palms ? palmRow : riseRow).u,
+                ) < 0.001 &&
                 Math.abs(frame(p, axis).q) < 6.01 &&
                 !p.steps,
             );
@@ -110,8 +126,8 @@ for (const wet of [false, true])
                 separation = Math.min(gap, separation);
                 if (gap <= 0) fail("contact", a, b);
               }
-              if (palms)
-                for (const b of palmCars)
+              if (palms || north)
+                for (const b of north ? northCars : palmCars)
                   if (
                     Math.abs(b.z - a.z) < 7 &&
                     hullDistance(a, s, b, cars[b.index]) <= 0
@@ -125,7 +141,10 @@ for (const wet of [false, true])
               distance = Math.min(distance, d);
               if (d <= 0) fail("walker", a, person);
               const dir = Math.sign(a.edge),
-                p = -dir * frame(a, axis).u;
+                p =
+                  -dir *
+                  (frame(a, axis).u -
+                    (north ? frame(net.point(56415, 0), axis).u : 0));
               if (p > 0 && p < 11 && a.v < 0.08) {
                 const yaw = a.yaw - axis.yaw;
                 const tip =
@@ -133,7 +152,11 @@ for (const wet of [false, true])
                     s.width * Math.abs(Math.sin(yaw))) /
                   2;
                 const clearance =
-                  p - tip - (palms ? palmSetback : riseSetback)(dir);
+                  p -
+                  tip -
+                  (north ? northSetback : palms ? palmSetback : riseSetback)(
+                    dir,
+                  );
                 margin = Math.min(margin, clearance);
                 if (!stopped.has(a)) {
                   stops++;
@@ -143,13 +166,17 @@ for (const wet of [false, true])
               }
             }
             traffic.agents = traffic.agents.filter((a) =>
-              palms
+              north
                 ? a.edge > 0
-                  ? a.z < 10819
-                  : a.z > 10740
-                : a.edge > 0
-                  ? a.z < 10819
-                  : a.z > 10754,
+                  ? frame(a, axis).u < -9
+                  : frame(a, axis).u > -36
+                : palms
+                  ? a.edge > 0
+                    ? a.z < 10819
+                    : a.z > 10740
+                  : a.edge > 0
+                    ? a.z < 10819
+                    : a.z > 10754,
             );
             if (!traffic.agents.length && walked) {
               completed++;

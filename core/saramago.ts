@@ -1,3 +1,5 @@
+import { northMarks, northGrates, northRamp } from "./alferez-norte.ts";
+import { nearNorth, northNode, northSetback } from "./norte-frame.ts";
 import { mouthMarks, mouthGrates } from "./alferez-mouth.ts";
 import { forkMarks, forkGrates, nearFork } from "./pirez-fork.ts";
 import { terraceGrates } from "./alferez-terrace.ts";
@@ -46,6 +48,7 @@ export const corridor = (r: Way, z: number) =>
   r[0] === 44886592 && z > 10660 && z < 10810;
 export const busBays = (r: Way, z: number) => corridor(r, z) && z > 10790;
 export const schoolCrossing = (id?: number) =>
+  id === northNode ||
   id === palmNode ||
   id === riseNode ||
   id === pirezNode ||
@@ -73,6 +76,7 @@ export const schoolRows = walk.crossings.map(({ node, stripes }, i) => {
   };
 });
 export function schoolSetback(node: number, edge: number) {
+  if (node === northNode) return northSetback(edge);
   if (node === palmNode) return palmSetback(edge);
   if (node === riseNode) return riseSetback(edge);
   if (node === pirezNode) return pirezSetback(edge);
@@ -116,6 +120,7 @@ schoolMarks.push(
   ...courtMarks,
   ...riseMarks,
   ...palmMarks,
+  ...northMarks,
   ...mouthMarks,
   ...forkMarks,
 );
@@ -126,6 +131,7 @@ schoolGrates.push(
   ...riseGrates,
   ...palmGrates,
   ...terraceGrates,
+  ...northGrates,
   ...mouthGrates,
   ...forkGrates,
 );
@@ -172,8 +178,9 @@ export function schoolContact(
     k = q - laneCentre,
     d = Math.abs(k) - curb;
   const heading = yaw - albahaca.yaw;
-  if (nearPalm(p) || nearFork(p)) {
+  if (nearPalm(p) || nearFork(p) || nearNorth(p)) {
     grateContact(metal, u, q, heading, patch, tread, steer, scale);
+    if (nearNorth(p)) northRamp(p, yaw, patch, tread, steer, scale);
     palmRamp(p, yaw, patch, tread, steer, scale);
     return;
   }

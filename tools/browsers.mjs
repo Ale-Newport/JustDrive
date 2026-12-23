@@ -73,6 +73,9 @@ for (const [app, type, opts] of [
       );
     } else if (
       [
+        "--north",
+        "--north-up",
+        "--north-down",
         "--mouth",
         "--mouth-down",
         "--mouth-up",
@@ -81,17 +84,23 @@ for (const [app, type, opts] of [
         "--fork-down",
       ].some((s) => process.argv.includes(s))
     ) {
-      const entry = process.argv.includes("--mouth")
-        ? 46
-        : process.argv.includes("--mouth-down")
-          ? 47
-          : process.argv.includes("--mouth-up")
-            ? 48
-            : process.argv.includes("--fork-stop")
-              ? 41
-              : process.argv.includes("--fork-down")
-                ? 43
-                : 42;
+      const entry = process.argv.includes("--north")
+        ? 49
+        : process.argv.includes("--north-up")
+          ? 50
+          : process.argv.includes("--north-down")
+            ? 51
+            : process.argv.includes("--mouth")
+              ? 46
+              : process.argv.includes("--mouth-down")
+                ? 47
+                : process.argv.includes("--mouth-up")
+                  ? 48
+                  : process.argv.includes("--fork-stop")
+                    ? 41
+                    : process.argv.includes("--fork-down")
+                      ? 43
+                      : 42;
       await page.click("#place");
       await page.locator('[data-go="venue:' + entry + '"]').click();
       assert.match(

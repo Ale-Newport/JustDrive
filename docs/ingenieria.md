@@ -51,6 +51,36 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Frenada en el extremo norte de Alférez
+
+La [geometría](../core/alferez-norte.ts), el detector de la práctica y el tráfico utilizan la misma [recta ajustada](../core/norte-frame.ts). El STOP se orienta hacia el conductor que sale por el enlace 188669. La normal a la raya queda oblicua al avance. Se parte del centro de la carrocería, que puede estar desplazado respecto al centro de masas. A su distancia perpendicular se le restan media anchura de la raya y las proyecciones de la semilongitud y la semianchura del coche. El resultado mide el espacio libre de la primera esquina que cruza.
+
+* En [conducción libre](../apps/web/drive.ts) se evalúa el paso a 10 Hz. Se reconoce la detención por debajo de 0,5 km/h en los últimos 1,66 m antes de la pintura. Cruzar a más de 3 km/h sin esa detención genera una sola incidencia. Volver a alejarse más de 2,15 m o salir de la aproximación reinicia la evaluación.
+* El [tráfico](../core/traffic.ts) anticipa la frenada desde el enlace anterior. Su objetivo es dejar unos 66 cm hasta la pintura. El margen normal se convierte en distancia de frenada con una proyección estimada de 0,55 en la curva. El tiempo de espera del modelo es de 1,5 s. La aceptación de hueco depende del tráfico de la vía principal.
+* El paso utiliza las franjas extremas y el desplazamiento del nodo para calcular una espera distinta por sentido. El [peatón](../core/school-crossings.ts) comprueba las dos direcciones y espera si el vehículo ya está demasiado cerca para parar. Para evitar bloquear el paso en cola se reserva espacio para el frontal completo.
+* En las tres mallas de asfalto se reutilizan los vértices de las costuras con el tramo de las palmeras y la calle lateral. Los rebajes se aplican al apoyo de las ruedas. El [paseo superior](../apps/web/alferez-norte.ts) utiliza la distancia sobre la polilínea y la bisectriz de los giros. Se interpolan las cotas entre la entrada, el cambio de sentido y la salida con ayuda del [modelo del terreno](../core/alferez-terrace.ts). La calzada queda fuera de esa corrección.
+
+Para repetir las comprobaciones prepara el mapa y las tres imágenes `saramago.jpg`, `saramago21.jpg` y `saramago18.jpg` en `.cache` según [el manifiesto](../geo/north.json). Las pruebas de navegador requieren el servidor de desarrollo en el puerto 5173.
+
+```sh
+.venv/bin/python geo/alferez_norte.py
+node --import tsx --test tests/alferez-norte.test.ts
+node --import tsx tools/alferez-mouth-drive.mjs --north
+node --import tsx tools/pirez-rise-traffic.mjs --north
+node --import tsx tools/terrace-traffic.mjs
+for mode in "" "--rain" "--night" "--low"
+do
+  node tools/park-front.mjs --saramago $mode
+done
+for start in --north --north-up --north-down
+do
+  node tools/browsers.mjs http://127.0.0.1:5173/ --water "$start"
+  node tools/streaming.mjs http://127.0.0.1:5173/ "" "$start"
+done
+npm run build
+node tools/benchmark-desktop.mjs --north
+```
+
 ## Unión de la lateral de Alférez con La Feria
 
 La [sección compartida](../core/mouth-frame.ts) une tres mallas. En los primeros metros las dos calles tienen bordes independientes. Las dos caras de la isleta convergen en un único vértice. Al sur se reutiliza el primer corte oblicuo de la intersección con La Feria. Así se evita que la acera de una calle atraviese el aparcamiento de la otra. Se reparten los 33 trazos de aparcamiento entre los dos materiales y se suma la huella parcial de las dos zonas al cruzar el límite. El [jardín](../apps/web/streets.ts) se subdivide hasta que cada lado mide menos de 1,6 m. Sus vértices intermedios siguen la rasante bajo la vegetación.

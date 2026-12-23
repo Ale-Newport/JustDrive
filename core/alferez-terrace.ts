@@ -1,5 +1,12 @@
 import type { Network, Point } from "./network.ts";
 import { at, frame } from "./light-frame.ts";
+import {
+  northEdge,
+  northRoot,
+  closestWalk,
+  northWalk,
+  walkLength,
+} from "./norte-frame.ts";
 import { palmAxis } from "./palm-crossing.ts";
 import { blend, interpolate, ease } from "./profile.ts";
 import { albahaca, curbSegments, type Rim } from "./pirez.ts";
@@ -38,6 +45,7 @@ function along(s: number) {
     0.36 *
       ease(s, terraceEnd, terraceEnd + 6.6) *
       ease(s, terraceEnd + 14.43, terraceEnd + 7.82) +
+    0.286 * ease(s, -11.1, -3.2) * ease(s, 8.6, 0.5) +
     0.196 * ease(s, 0, 10) * ease(s, terraceEnd, terraceEnd - 10)
   );
 }
@@ -60,7 +68,9 @@ export function terracePose(startZ: number, t: number, dir: number) {
 export function terraceLink(way: number, z: number) {
   return (
     way === terraceWay &&
-    [10850.2, 10864.1, 10873.1].some((t) => Math.abs(z - t) < 0.05)
+    [10675.8, 10664.6, 10658.1, 10850.2, 10864.1, 10873.1].some(
+      (t) => Math.abs(z - t) < 0.05,
+    )
   );
 }
 const lower = (u: number) => -Math.max(0, u) * 0.0258;
@@ -70,8 +80,8 @@ const east = (u: number) => -10.71 - 0.00399 * u;
 // pavement. Sample two profiles, joining them before each access lane.
 function sample(net: Network) {
   const line = (q: (s: number) => number) => {
-    const raw = Array.from({ length: 132 }, (_, i) => {
-      const u = i * 2 - 164;
+    const raw = Array.from({ length: 148 }, (_, i) => {
+      const u = i * 2 - 196;
       const p = at(u, q(u), palmAxis);
       return net.groundHeight(p.x, p.z);
     });
@@ -88,7 +98,7 @@ function sample(net: Network) {
       );
     return smooth
       .slice(1, -1)
-      .map((h, i) => [2 * i - 158, h, (smooth[i + 2] - smooth[i]) / 4]);
+      .map((h, i) => [2 * i - 190, h, (smooth[i + 2] - smooth[i]) / 4]);
   };
   const main = line(lower),
     service = line(east);
@@ -99,20 +109,30 @@ function sample(net: Network) {
     if (u < 0) top.unshift(join);
     else top.push(join);
   }
-  return { main, top };
+  const start = frame(northWalk[0], palmAxis),
+    end = northWalk.at(-1)!;
+  const bottom = interpolate(top, start.u) - 0.016 * (start.q - east(start.u));
+  const crest = net.groundHeight(end.x, end.z);
+  const landing = net.groundHeight(northWalk[3].x, northWalk[3].z);
+  return { main, top, bottom, landing, crest };
 }
 const profiles = new WeakMap<Network, ReturnType<typeof sample>>();
 export function terraceHeight(net: Network, x: number, z: number, h: number) {
   if (!net.heights || !net.palmas) return h;
   const { u, q } = frame({ x, z }, palmAxis);
-  if (q > 7 || q < -26 || u < -154 || u > 94) return h;
+  if (q > 7 || q < -26 || u < -188 || u > 94) return h;
   let curves = profiles.get(net);
   if (!curves) {
     curves = sample(net);
     profiles.set(net, curves);
   }
   const d = lower(u) - q;
-  const outer = ease(u, -154, -142) * ease(u, 86.72, 71);
+  // The eastern walk runs below the sports enclosure. Fade the
+  // road profile into the original slope across the two gardens.
+  const north = ease(u, -100, -124);
+  const lip = 9.18 + 8.36 * ease(u, -166, -124);
+  const bank = blend(ease(-q, 25.8, 20.25), ease(-q, lip + 9.4, lip), north);
+  const outer = ease(u, -188, -178) * ease(u, 86.72, 71);
   const top = interpolate(curves.top, u) - 0.016 * (q - east(u));
   const base = interpolate(curves.main, u) + 0.016 * d;
   const long = ease(u, -120, -97) * ease(u, 32, 12);
@@ -123,13 +143,43 @@ export function terraceHeight(net: Network, x: number, z: number, h: number) {
       ease(u, -144, -132) *
       ease(u, 63, 51),
   );
-  return blend(
+  const road = blend(
     h,
     deck,
     outer *
-      Math.max(ease(d, 2.51, 4.9), ease(u, 50, 68) * ease(q, 7, 2)) *
-      ease(-q, 25.8, 20.25),
+      Math.max(
+        ease(d, 2.51, 4.9),
+        ease(u, -140, -152) * ease(d, 1.8, 3.8),
+        ease(u, 50, 68) * ease(q, 7, 2),
+      ) *
+      bank,
   );
+  if (q < -10.1 && u > -172 && u < -94) {
+    const { along, distance } = closestWalk(x, z);
+    const mid = northWalk[3].s;
+    const floor =
+      along < mid
+        ? blend(curves.bottom, curves.landing, along / mid)
+        : blend(
+            curves.landing,
+            curves.crest,
+            (along - mid) / (walkLength - mid),
+          );
+    const s = u + Math.hypot(146.1, 20.7);
+    const limit = Math.max(
+      10.1,
+      -northEdge(Math.min(s, northRoot), -1) +
+        2.68 -
+        0.98 * ease(s, 0, northRoot),
+    );
+    const weight =
+      ease(distance, 3.8, 0.93) *
+      ease(-q, limit, Math.min(15.34, limit + 1.25)) *
+      ease(-q, 26, 25.19) *
+      ease(u, -94, -99.2);
+    return blend(road, floor, weight);
+  }
+  return road;
 }
 // Keep the coarse ground below the retaining wall, where a five-metre
 // terrain cell spans both the pavement below and the higher service road.
@@ -137,7 +187,7 @@ export function terraceTerrain(x: number, z: number, h: number, net: Network) {
   const { u, q } = frame({ x, z }, palmAxis);
   if (u > 56 && u < 92 && q < -6 && q > -20)
     return Math.min(h, net.height(x, z) - 0.48);
-  if (q > -2 || q < -16 || u < -130 || u > 56) return h;
+  if (q > -2 || q < -18 || u < -185 || u > 56) return h;
   const p = at(u, -3, palmAxis);
   const low = net.height(p.x, p.z);
   return Math.min(h, low - 0.46);
@@ -148,7 +198,7 @@ export function terracePavement(way: number, p: Point) {
   return u > 0 && u < terraceEnd && q >= -terraceWidth(u) - 0.1 && q <= 2.1;
 }
 export function terraceWidth(u: number) {
-  return 1.95 + 1.23 * ease(u, 0, 9) * ease(u, terraceEnd, terraceEnd - 9);
+  return 1.95 + 1.23 * ease(u, terraceEnd, terraceEnd - 9);
 }
 type UV = [number, number];
 export const terraceXY = (u: number, q: number): UV => {

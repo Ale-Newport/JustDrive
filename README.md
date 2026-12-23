@@ -150,6 +150,10 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En **Punto de partida → Alférez Provisional · STOP norte de la lateral** puedes frenar antes de la raya oblicua, incorporarte y continuar hasta el paso junto a las pistas de Hoya del Enamorado. Las [tres posiciones de salida](docs/uso.md#stop-norte-de-la-lateral-de-alférez) permiten recorrer el cruce en ambos sentidos.
+
+![Espera en la lateral de Alférez mientras otro coche pasa por la calzada principal](docs/media/lateral-norte-espera.jpg)
+
 En **Punto de partida → Alférez Provisional · Salida sur de la lateral** puedes practicar la incorporación en pendiente junto a las viviendas de Hoya del Enamorado. Elige [Bajada hacia la lateral o Subida hacia La Feria](docs/uso.md#salida-sur-de-la-lateral-de-alférez) para repetir el encuentro desde la calzada principal.
 
 ![La salida de la lateral de Alférez vista desde la esquina de La Feria](docs/media/lateral-sur-vista.jpg)

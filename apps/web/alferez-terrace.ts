@@ -1,3 +1,4 @@
+import { northInner, northEnd } from "../../core/norte-frame.ts";
 import {
   terracePoint,
   terraceEnd,
@@ -54,7 +55,7 @@ export function terraceStreet(
         ? forkPoint(t, eastEdge(t) - forkDepth(t) + 0.027)
         : near
           ? palmPoint(s, -palmHalfWidth(s) - palmDepth(s, -1) + 0.027)
-          : at(s, -5.19, palmAxis);
+          : at(s, northInner(s - palmStart + northEnd) - 2.1 + 0.027, palmAxis);
     const rim =
       t >= forkStart
         ? forkPoint(t, eastEdge(t))
@@ -159,7 +160,8 @@ export function terraceStreet(
       const p = terracePoint(t, -terraceWidth(t) - d);
       return [p.x, net.height(p.x, p.z) + 0.14, p.z];
     };
-    const depth = (s: number) => (s > 27 && s < terraceEnd - 2 ? 6.35 : 3.8);
+    const depth = (s: number) =>
+      s < 25 ? 1.64 : s > 27 && s < terraceEnd - 2 ? 6.35 : 3.8;
     b.quad(
       panel(u, 1.61),
       panel(v, 1.61),

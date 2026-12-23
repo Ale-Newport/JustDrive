@@ -1,4 +1,6 @@
 import { aulagaRims, aulagaSurvey } from "../../core/aulaga.ts";
+import { northStreet } from "./alferez-norte.ts";
+import { northRims, northIsland } from "../../core/alferez-norte.ts";
 import { mouthStreet } from "./alferez-mouth.ts";
 import { forkStreet } from "./pirez-fork.ts";
 import { mouthRims, mouthIsland } from "../../core/alferez-mouth.ts";
@@ -103,6 +105,8 @@ for (const rim of [
   ...forkRims,
   ...mouthRims,
   ...mouthIsland,
+  ...northRims,
+  ...northIsland,
   ...terraceRims,
 ])
   for (let i = 1; i < rim.length; i++)
@@ -129,6 +133,7 @@ export function schoolStreet(
 ) {
   terraceStreet(b, props, net, inside, posts, block);
   forkStreet(b, props, net, inside, posts, block);
+  northStreet(b, props, net, inside, posts, block);
   mouthStreet(b, props, net, inside, posts, block);
   const f = (u: number, q: number, h = 0): V => {
     const { x, z } = at(u, q, albahaca);

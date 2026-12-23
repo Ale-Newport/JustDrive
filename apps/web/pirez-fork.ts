@@ -29,53 +29,7 @@ export function forkStreet(
   if (inside(tip.x, tip.z)) garden(b, props, net);
 
   const pin = spurPoint(forkStop - 0.43, 5.19);
-  if (inside(pin.x, pin.z)) {
-    const here = net.height(pin.x, pin.z);
-    const peg = (d: number, q: number, h: number): V => {
-      const p = at(d, q, pin);
-      return [p.x, here + h, p.z];
-    };
-    posts.push({ ...pin, radius: 0.051, fixture: "stop" });
-    props.beam(peg(0, 0, -0.28), peg(0, 0, 2.95), 0.046, 0x737e83);
-    props.beam(peg(0, 0, 0.115), peg(0, 0, 0.285), 0.082, 0x444949);
-    for (const height of [2.41, 2.81])
-      member(
-        props,
-        peg(-0.045, -0.32, height),
-        peg(-0.045, 0.32, height),
-        0.052,
-        0.049,
-        0x99988a,
-      );
-    // A solid octagonal back prevents the word showing through from behind.
-    for (const [d, r, col] of [
-      [-0.071, 0.497, 0x686f6f],
-      [-0.086, 0.487, 0xfffcf4],
-      [-0.091, 0.452, 0xb4271b],
-    ]) {
-      const point = (i: number) =>
-        peg(
-          d,
-          r * Math.sin((i * Math.PI) / 4 + Math.PI / 8),
-          2.61 + r * Math.cos((i * Math.PI) / 4 + Math.PI / 8),
-        );
-      for (let i = 0; i < 8; i++)
-        props.tri(peg(d, 0, 2.61), point(i), point(i + 1), col);
-    }
-    for (const [i, letter] of forkLetters.entries()) {
-      const path = letter
-        .split(" ")
-        .map((p) =>
-          peg(
-            -0.101,
-            (i - 1.5) * 0.177 + (Number(p[0]) - 1) * 0.056,
-            2.61 + (2 - Number(p[1])) * 0.059,
-          ),
-        );
-      for (let j = 1; j < path.length; j++)
-        member(props, path[j - 1], path[j], 0.014, 0.028, 0xfff9eb);
-    }
-  }
+  if (inside(pin.x, pin.z)) stopSign(props, net, posts, pin);
 
   // Follow the surveyed west wall to its short return. The base follows
   // the paving in steps. The cap and fence heights remain estimates.
@@ -249,5 +203,58 @@ function garden(b: Batch, props: Batch, net: Network) {
         props.tri(mid, side, tip, foliage[(k + j + dir + 5) % 5]);
       }
     }
+  }
+}
+
+export function stopSign(
+  props: Batch,
+  net: Network,
+  posts: Trunk[],
+  pin: import("../../core/network.ts").Pose,
+) {
+  const here = net.height(pin.x, pin.z);
+  const peg = (d: number, q: number, h: number): V => {
+    const p = at(d, q, pin);
+    return [p.x, here + h, p.z];
+  };
+  posts.push({ ...pin, radius: 0.051, fixture: "stop" });
+  props.beam(peg(0, 0, -0.28), peg(0, 0, 2.95), 0.046, 0x737e83);
+  props.beam(peg(0, 0, 0.115), peg(0, 0, 0.285), 0.082, 0x444949);
+  for (const height of [2.41, 2.81])
+    member(
+      props,
+      peg(-0.045, -0.32, height),
+      peg(-0.045, 0.32, height),
+      0.052,
+      0.049,
+      0x99988a,
+    );
+  // A solid octagonal back prevents the word showing through from behind.
+  for (const [d, r, col] of [
+    [-0.071, 0.497, 0x686f6f],
+    [-0.086, 0.487, 0xfffcf4],
+    [-0.091, 0.452, 0xb4271b],
+  ]) {
+    const point = (i: number) =>
+      peg(
+        d,
+        r * Math.sin((i * Math.PI) / 4 + Math.PI / 8),
+        2.61 + r * Math.cos((i * Math.PI) / 4 + Math.PI / 8),
+      );
+    for (let i = 0; i < 8; i++)
+      props.tri(peg(d, 0, 2.61), point(i), point(i + 1), col);
+  }
+  for (const [i, letter] of forkLetters.entries()) {
+    const path = letter
+      .split(" ")
+      .map((p) =>
+        peg(
+          -0.101,
+          (i - 1.5) * 0.177 + (Number(p[0]) - 1) * 0.056,
+          2.61 + (2 - Number(p[1])) * 0.059,
+        ),
+      );
+    for (let j = 1; j < path.length; j++)
+      member(props, path[j - 1], path[j], 0.014, 0.028, 0xfff9eb);
   }
 }

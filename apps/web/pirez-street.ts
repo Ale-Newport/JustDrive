@@ -8,6 +8,8 @@ import {
   verges,
 } from "../../core/aulaga.ts";
 import { courtStreet } from "./pirez-court.ts";
+import { northGrid, northRims, northSlab } from "../../core/alferez-norte.ts";
+import { northRow } from "../../core/norte-frame.ts";
 import { mouthGrid, mouthRims } from "../../core/alferez-mouth.ts";
 import { forkRims, forkGrid } from "../../core/pirez-fork.ts";
 import { terraceRims } from "../../core/alferez-terrace.ts";
@@ -138,6 +140,7 @@ export function pirezStreet(
     terraceRims,
     ...forkGrid,
     ...mouthGrid,
+    ...northGrid,
   ]) {
     const slice = (j: number, t: number) =>
       lerp(left[j].edge, right[j].edge, t);
@@ -162,11 +165,13 @@ export function pirezStreet(
     ...palmRims,
     ...forkRims,
     ...mouthRims,
+    ...northRims,
     terraceRims[0],
   ]) {
-    const palm = palmRims.includes(path);
+    const palm = palmRims.includes(path),
+      north = northRims.includes(path);
     const upper = riseRims.includes(path);
-    const row = palm ? palmRow : upper ? riseRow : pirezRow;
+    const row = north ? northRow : palm ? palmRow : upper ? riseRow : pirezRow;
     for (let j = 1; j < path.length; j++) {
       const a = path[j - 1],
         r = path[j],
@@ -204,19 +209,22 @@ export function pirezStreet(
       face(0.026, 0.18, 0, 0, j % 8 ? 0xbdb9ae : 0xcac6bc);
       face(0.18, 0.24, 0, -0.008, 0x897f74);
       const x = (a.station + r.station) * 0.5;
-      const step = (palm || upper || a.branch) && x > row.lo && x < row.hi;
+      const step =
+        (north || palm || upper || a.branch) && x > row.lo && x < row.hi;
       const guide = step && Math.abs(x - row.u) < 0.22;
       const tile = (s: Rim, d: number) =>
         pt(
           s,
           d,
-          palm
-            ? palmSlab(s.station, d)
-            : upper
-              ? riseSlab(s.station, d)
-              : s.branch
-                ? pirezPaving(s.station, d)
-                : 0.136 + 0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
+          north
+            ? northSlab(s.station, d)
+            : palm
+              ? palmSlab(s.station, d)
+              : upper
+                ? riseSlab(s.station, d)
+                : s.branch
+                  ? pirezPaving(s.station, d)
+                  : 0.136 + 0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
         );
       const shade = a.dark ? 0x8e8d87 : 0xc5c1b6;
       for (const [lo, hi, c, id] of [

@@ -59,7 +59,7 @@ export function palmPoint(u: number, q: number): Pose {
 export function palmHalfWidth(u: number) {
   return interpolate(
     [
-      [palmStart, 3.12, 0],
+      [palmStart, 5.29, 0],
       [-86, 5.29, 0],
       [-19, 5.29, 0],
       [-9, palmHalf, 0],

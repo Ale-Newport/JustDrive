@@ -139,8 +139,12 @@ export function terraceMatch(
   prev: number,
   t: number,
 ) {
-  if (p.yaw === undefined || (edge !== 188665 && edge !== 56419)) return;
-  const side = edge === 188665;
+  if (
+    p.yaw === undefined ||
+    ![188665, 56419, 56414, 56415, 56416, 188670, 188669].includes(edge)
+  )
+    return;
+  const side = edge === 188665 || edge === northOut;
   const length = net.len(edge);
   const entry = Math.cos(p.yaw - net.segment(edge).yaw) >= 0;
   const arc = (v: number) => {
@@ -150,7 +154,14 @@ export function terraceMatch(
       const turn = terraceTurn(net, {
         edge: i,
         t: s,
-        next: entry ? 188666 : 56419,
+        next:
+          edge === northOut
+            ? entry
+              ? -northIn
+              : -188669
+            : entry
+              ? 188666
+              : 56419,
       });
       if (turn) return turn;
     }

@@ -144,9 +144,16 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const uphill = process.argv.includes("--mouth-up"),
-    downhill = process.argv.includes("--mouth-down");
-  const mouth = uphill || downhill || process.argv.includes("--mouth");
+  const north = ["--north", "--north-up", "--north-down"].some((s) =>
+    process.argv.includes(s),
+  );
+  const uphill =
+      process.argv.includes("--north-up") ||
+      process.argv.includes("--mouth-up"),
+    downhill =
+      process.argv.includes("--north-down") ||
+      process.argv.includes("--mouth-down");
+  const mouth = north || uphill || downhill || process.argv.includes("--mouth");
   const lateral = mouth && !uphill && !downhill;
   const fork = mouth || process.argv.includes("--fork");
   const palms = fork || process.argv.includes("--palms");
@@ -194,45 +201,51 @@ async function drive(page, url, module) {
     await page
       .locator('[data-go^="venue:"]')
       .filter({
-        hasText: school
-          ? fromNorth
-            ? island
-              ? "Albahaca · Isleta de Aulaga"
-              : bend
-                ? rise
-                  ? palms
-                    ? fork
-                      ? mouth
-                        ? uphill
-                          ? "Alférez Provisional · Subida hacia La Feria"
-                          : downhill
-                            ? "Alférez Provisional · Bajada hacia la lateral"
-                            : "Alférez Provisional · Salida sur de la lateral"
-                        : "Alférez Provisional · Paso junto a la isleta"
-                      : "Alférez Provisional · Paso de las palmeras"
-                    : "Germán Pirez · Subida a Alférez"
-                  : "Germán Pirez · Aparcamiento en batería"
-                : "Albahaca · Hacia Hoya del Enamorado"
-            : "Guagua 35 · Albahaca hacia La Ballena"
-          : avenue
-            ? paseo
-              ? "Siete Palmas · Paseo de Pintor Felo Monzón"
-              : "Semáforo · Avenida Pintor Felo Monzón"
-            : mall
-              ? "Centro Comercial Siete Palmas"
-              : junction
-                ? "Alférez Provisional · Avenida de La Feria"
-                : feria
-                  ? "Glorieta de Hoya del Enamorado y La Feria"
-                  : signal
-                    ? "Semáforo · Hoya del Enamorado"
-                    : arena
-                      ? "Carril bici · Gran Canaria Arena"
-                      : oval
-                        ? "Rotonda Doctor Juan"
-                        : flick
-                          ? "Harald Flick"
-                          : "Ladera de Los Tarahales",
+        hasText: north
+          ? uphill
+            ? "Alférez Provisional · Paso del extremo norte"
+            : downhill
+              ? "Alférez Provisional · Bajada hacia el paso norte"
+              : "Alférez Provisional · STOP norte de la lateral"
+          : school
+            ? fromNorth
+              ? island
+                ? "Albahaca · Isleta de Aulaga"
+                : bend
+                  ? rise
+                    ? palms
+                      ? fork
+                        ? mouth
+                          ? uphill
+                            ? "Alférez Provisional · Subida hacia La Feria"
+                            : downhill
+                              ? "Alférez Provisional · Bajada hacia la lateral"
+                              : "Alférez Provisional · Salida sur de la lateral"
+                          : "Alférez Provisional · Paso junto a la isleta"
+                        : "Alférez Provisional · Paso de las palmeras"
+                      : "Germán Pirez · Subida a Alférez"
+                    : "Germán Pirez · Aparcamiento en batería"
+                  : "Albahaca · Hacia Hoya del Enamorado"
+              : "Guagua 35 · Albahaca hacia La Ballena"
+            : avenue
+              ? paseo
+                ? "Siete Palmas · Paseo de Pintor Felo Monzón"
+                : "Semáforo · Avenida Pintor Felo Monzón"
+              : mall
+                ? "Centro Comercial Siete Palmas"
+                : junction
+                  ? "Alférez Provisional · Avenida de La Feria"
+                  : feria
+                    ? "Glorieta de Hoya del Enamorado y La Feria"
+                    : signal
+                      ? "Semáforo · Hoya del Enamorado"
+                      : arena
+                        ? "Carril bici · Gran Canaria Arena"
+                        : oval
+                          ? "Rotonda Doctor Juan"
+                          : flick
+                            ? "Harald Flick"
+                            : "Ladera de Los Tarahales",
       })
       .click();
   }

@@ -381,6 +381,35 @@ Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 
 
 Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
 
+### Extremo norte de la lateral de Alférez
+
+La calzada de [Alférez Provisional](https://www.openstreetmap.org/way/158805039) comparte un nodo con [la lateral de las viviendas](https://www.openstreetmap.org/way/429074817) al sur del [paso 1710195357](https://www.openstreetmap.org/node/1710195357). La calle de servicio trae un [STOP en sentido de avance](https://www.openstreetmap.org/node/12047756781). El [análisis de las imágenes](../geo/alferez_norte.py) toma como origen del cruce E 456079,7 y N 3109348,3 en EPSG 4083. La distancia longitudinal crece hacia el sur y la transversal hacia el oeste. El tramo ajustado de la calzada principal mide unos 84,3 m.
+
+![Calzada principal, lateral e isleta desde el lado de las pistas](media/lateral-norte-vista.jpg)
+
+Se leyeron las [ortofotos del PNOA del IGN](../geo/north.json) a 20 cm por píxel. Las muestras a 5 cm interpolan esos píxeles. La [tabla de perfiles](../core/alferez-norte.json) mantiene las ausencias y distingue el brillo detectado de la interpretación del dibujo.
+
+| Lecturas que superaron el filtro | Máxima actualidad | 2021 | 2018 |
+|---|---:|---:|---:|
+| Franjas del paso | 6/7 | 6/7 | 7/7 |
+| Franjas con los dos extremos visibles según el filtro | 2/7 | 4/7 | 4/7 |
+| Secciones de la raya del STOP | 35/38 | 32/38 | 24/38 |
+| Secciones con los dos bordes de la isleta | 17/17 | 16/17 | 15/17 |
+| Perfiles próximos a la punta | 8 | 8 | 3 |
+| Candidatos a guiones junto a las plazas | 5/21 | 11/21 | 11/21 |
+
+El paso se centra a unos 22 m al norte del cruce, unos 93 cm al sur del nodo. Se utilizaron seis centros y anchos transversales de la capa de máxima actualidad. La última franja se recuperó de 2018. Las dos longitudes actuales de 4,06 y 3,86 m permitieron estimar las cinco restantes. Se conservaron las dos mediciones individuales. Las dos líneas de espera del simulador son virtuales.
+
+![Paso de peatones y aceras a ambos lados de la calzada](media/lateral-norte-paso.jpg)
+
+El ajuste de la raya de detención utiliza los 32 cortes consecutivos desde −5 hasta 10,5 m. Su anchura media es de unos 56 cm. La punta de la isleta se sitúa a unos 11 m al sur del origen según las lecturas de máxima actualidad y de 2021. La posición del rótulo se estimó con el centro de los píxeles claros en la primera imagen. Las letras son de construcción propia. Los vehículos y las sombras alteran la detección. En los guiones se conservaron candidatos para 16 posiciones en el orden de la tabla y se estimaron las otras cinco por repetición.
+
+El tramo de la [senda 429074825](https://www.openstreetmap.org/way/429074825) sigue ocho enlaces que suman 121,41 m. Se modelaron once tramos del [muro de las pistas](https://www.openstreetmap.org/way/1303693441), unos 77,47 m. En los [dos](https://www.openstreetmap.org/way/1309330389) [jardines](https://www.openstreetmap.org/way/1309330390) se examinaron 34 y 62 celdas de 2 m de lado. Se exigió que la celda completa quedara dentro de la imagen y que el centro estuviera dentro del polígono. Para colocar vegetación en 16 de ellas se exigió una cuarta parte de verde en dos vuelos como mínimo y espacio respecto a la senda y la calle.
+
+![Senda con pasamanos entre los dos jardines](media/lateral-norte-senda.jpg)
+
+Son estimaciones las cotas intermedias, los bordes bajo los coches, la señal vertical, el tipo de vallado y vegetación, las baldosas, las farolas, los desagües y la ocupación de las plazas. El cartel, la presencia en el mapa y las imágenes de archivo no acreditan las condiciones actuales de circulación.
+
 ### Salida sur de la lateral de Alférez
 
 En Hoya del Enamorado se unen [la lateral de las viviendas](https://www.openstreetmap.org/way/429074817) y [la calzada de Alférez Provisional](https://www.openstreetmap.org/way/158805039) poco antes del cruce con La Feria. El grafo conserva las dos vías. La escena enlaza el tramo 188666, el 188665 y los tramos 56418 y 56419 entre las dos intersecciones. La unión con la geometría de La Feria se encuentra a 6,38 m del comienzo del 56419.

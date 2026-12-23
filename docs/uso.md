@@ -290,6 +290,20 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### STOP norte de la lateral de Alférez
+
+En **Punto de partida** busca **Alférez Provisional**. Estas tres posiciones están en el extremo de la lateral más próximo a las pistas deportivas de Hoya del Enamorado.
+
+| Salida | Recorrido de práctica |
+|---|---|
+| STOP norte de la lateral | Avanza entre la barandilla y los coches aparcados. Al terminar el muro, frena antes de que la esquina delantera izquierda alcance la raya blanca. Comprueba el tráfico, sal por la derecha y observa el paso que queda a continuación. |
+| Paso del extremo norte | Empiezas antes del paso en sentido contrario. Observa las dos aceras y comprueba si hay espacio al otro lado. Tras el paso puedes seguir por la calzada principal o girar hacia la lateral cuando esté libre. |
+| Bajada hacia el paso norte | Deja la isleta a tu derecha y vigila la salida de la calle estrecha. Al rebasarla, busca el paso a la sombra de los árboles. |
+
+![Vista desde la lateral con lluvia](media/lateral-norte-cabina.jpg)
+
+Con **Tráfico alto** puedes encontrar a un peatón esperando junto a las baldosas rojas. Su salida depende de los vehículos que se acercan. En el [informe](ingenieria.md#frenada-en-el-extremo-norte-de-alférez) se tiene en cuenta dónde se detiene el frontal. Parar al fondo de la cola y luego pasar de largo puede registrar una omisión del STOP. Estos criterios son propios del simulador. Los sentidos, las prioridades y las marcas actuales quedan pendientes de [contraste en la calle](palmas.md#extremo-norte-de-la-lateral-de-alférez).
+
 ### Salida sur de la lateral de Alférez
 
 En **Punto de partida**, escribe **Alférez Provisional**. Hay tres posiciones para repetir la incorporación en Hoya del Enamorado.

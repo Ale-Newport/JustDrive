@@ -114,6 +114,8 @@ import {
 import { palmFrontage } from "./alferez-terrace.ts";
 import { stepElevation } from "../../core/palm-steps.ts";
 import { exitCut } from "../../core/mouth-frame.ts";
+import { northCars } from "../../core/alferez-norte.ts";
+import { northCut, northSurvey } from "../../core/norte-frame.ts";
 import { mouthCars } from "../../core/alferez-mouth.ts";
 import { forkCars } from "../../core/pirez-fork.ts";
 import { palmWay, palmCars } from "../../core/palm-crossing.ts";
@@ -1096,6 +1098,7 @@ export class World {
       ...palmCars,
       ...forkCars,
       ...mouthCars,
+      ...northCars,
       ...terraceCars,
       ...schoolLot(),
       ...alferezParking(net),
@@ -1572,7 +1575,7 @@ export class World {
         : 0;
     const terrain = (x: number, z: number): V => [
       x,
-      (x > 46040 && x < 46110 && z > 10660 && z < 10898
+      (x > 46040 && x < 46110 && z > 10608 && z < 10898
         ? terraceTerrain(x, z, H(x, z), net)
         : western
           ? net.bends.terrain(net, x, z, H(x, z))
@@ -1849,7 +1852,7 @@ export class World {
       const pirezEntry = r[0] === 158895468 && Math.abs(a.x - 45948.2) < 0.1;
       const bendLink = r[0] === 158895468 ? courtLink(a) : -1;
       const upperLink = r[0] === 158895468 ? riseLink(a.z) : -1;
-      const northPalm = r[0] === palmWay && Math.abs(a.z - 10651.7) < 0.05;
+      const northJoin = r[0] === palmWay && Math.abs(a.z - 10607) < 0.05;
       const southPalm = r[0] === palmWay && Math.abs(a.z - 10797.8) < 0.05;
       const pirezCut =
         r[0] === palmWay && Math.abs(a.z - 10873.1) < 0.05
@@ -1859,6 +1862,8 @@ export class World {
             : 0;
       const schoolSection =
         pirezEntry ||
+        (r[0] === palmWay &&
+          (Math.abs(a.z - 10651.7) < 0.05 || Math.abs(a.z - 10629) < 0.05)) ||
         southPalm ||
         (r[0] === palmWay && Math.abs(a.z - 10831.6) < 0.05) ||
         upperLink === 3 ||
@@ -1901,7 +1906,7 @@ export class World {
         (startU >= arenaStart && startU < arenaEnd - 0.01);
       for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
         if (
-          (northPalm && d === l) ||
+          (northJoin && d === l) ||
           d < pirezCut ||
           replacedArm(arm, d) ||
           (southApproach && d === l)
@@ -1936,7 +1941,10 @@ export class World {
       }
       for (
         let d = pirezCut;
-        !avenue && !fitted && !net.diaz.has(i) && d < (northPalm ? 51 : l);
+        !avenue &&
+        !fitted &&
+        !net.diaz.has(i) &&
+        d < (northJoin ? northCut : l);
         d += 3
       ) {
         const end = Math.min(d + 3, l);
@@ -2308,6 +2316,7 @@ export class World {
       for (const signed of r[4] ? [i] : [i, -i]) {
         const control = applies(net, signed);
         if (!control || l < 1) continue;
+        if (control[1] === northSurvey.stop) continue;
         const kind = control[2],
           d = signed > 0 ? l : 0,
           sg = Math.sign(signed),
