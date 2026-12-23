@@ -1,4 +1,5 @@
 import { chromium, firefox, webkit } from "playwright-core";
+import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
 const water = process.argv.includes("--water");
@@ -156,6 +157,7 @@ for (const [app, type, opts] of [
       ))
     )
       throw Error("WebGL2 no disponible");
+    if (process.argv.includes("--night")) await setTime(page, "22");
     await page.click("#go");
     await page.waitForSelector("#streetNow:not(:empty)", { timeout: 60000 });
     if (water) {

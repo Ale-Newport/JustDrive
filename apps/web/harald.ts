@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import * as T from "three";
 import {
   harald,
@@ -192,7 +193,14 @@ export function buildHarald(
     member(props, p(0.84, 6.83), p(0.42, 7.36), 0.112, 0.12, 0x606465);
     member(props, p(0.42, 7.36), p(-1.28, 7.61), 0.086, 0.1, 0x606465);
     member(props, p(-1.28, 7.61), p(-2.04, 7.61), 0.33, 0.16, 0x4b504f);
-    member(props, p(-1.34, 7.51), p(-1.97, 7.51), 0.302, 0.046, 0xe6e1d2);
+    member(
+      props,
+      p(-1.34, 7.51),
+      p(-1.97, 7.51),
+      0.302,
+      0.046,
+      streetLens(0xe6e1d2),
+    );
     props.lamps.push(p(-1.66, 7.47));
   }
   roadPaint(b, net, harald, haraldMarks);

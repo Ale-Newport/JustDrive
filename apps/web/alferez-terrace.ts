@@ -1,3 +1,4 @@
+import { streetPole } from "./street-pole.ts";
 import { northInner, northEnd } from "../../core/norte-frame.ts";
 import {
   terracePoint,
@@ -177,15 +178,17 @@ export function terraceStreet(
     const p = terracePoint(u, 2.34);
     if (!inside(p.x, p.z)) continue;
     const edge = terracePoint(u, 1.95);
-    const f = (t: number, h: number): V => {
-      const a = terracePoint(u, 2.34 - t);
-      return [a.x, net.height(edge.x, edge.z) + h, a.z];
-    };
-    member(props, f(0, 0.22), f(0, 5.67), 0.097, 0.097, 0x455356);
-    member(props, f(0, 5.62), f(1.09, 5.94), 0.082, 0.071, 0x455356);
-    member(props, f(0.97, 5.95), f(1.78, 5.95), 0.39, 0.113, 0x495456);
-    member(props, f(1.02, 5.88), f(1.73, 5.88), 0.275, 0.033, 0xffefcd);
-    props.lamps.push(f(1.42, 5.85));
+    const y = net.height(edge.x, edge.z);
+    streetPole(
+      props,
+      (d, h, along = 0) => {
+        const a = terracePoint(u + along, 2.34 - d);
+        return [a.x, y + h, a.z];
+      },
+      1.42,
+      5.85,
+      0.083,
+    );
     posts.push({ x: p.x, z: p.z, radius: 0.083, fixture: "lamp" });
   }
 }

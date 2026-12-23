@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { escaleritas as site, outerLine } from "../../core/escaleritas.ts";
 import { rng, type Network } from "../../core/network.ts";
 import { member } from "./matias.ts";
@@ -91,7 +92,7 @@ export function buildEscaleritas(
         [p[0], p[1] + 0.3, p[2]],
         0.35,
         0.39,
-        0xffefd1,
+        streetLens(0xffefd1),
       );
     }
   }

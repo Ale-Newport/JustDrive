@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import * as T from "three";
 import {
   forecourt,
@@ -19,7 +20,7 @@ const amber = 0xe58226,
   tile = 0xe6e1d7,
   charcoal = 0x323d43,
   zinc = 0x828d8c,
-  lum = 0xffefd1;
+  lum = streetLens(0xffefd1);
 const outline = apron.map(([u, v]) => pad(u, v));
 const faces = T.ShapeUtils.triangulateShape(
   outline.map((p) => new T.Vector2(p.x, p.z)),

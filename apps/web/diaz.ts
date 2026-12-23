@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import * as T from "three";
 import {
   diaz,
@@ -363,7 +364,7 @@ export function buildDiaz(
       at(0.18, 0.48, s * 4.04),
       0.28,
       0.022,
-      0xffefd1,
+      streetLens(0xffefd1),
     );
   }
   // Estimate the gravel shoulder and rail behind the south chevrons,
@@ -408,35 +409,24 @@ export function buildDiaz(
     member(props, head(-1.3, 0.88), head(-1.3, 8.35), 0.143, 0.143, 0x68706d);
     member(props, head(-1.3, 8.14), head(0.59, 8.91), 0.104, 0.104, 0x73817d);
     member(props, head(0.48, 8.87), head(1.62, 8.87), 0.43, 0.17, 0x47535c);
-    member(props, head(0.59, 8.77), head(1.54, 8.77), 0.36, 0.06, 0xffefd1);
+    member(
+      props,
+      head(0.59, 8.77),
+      head(1.54, 8.77),
+      0.36,
+      0.06,
+      streetLens(0xffefd1),
+    );
     props.lamps.push(head(1.04, 8.68));
   }
 }
 
-// A soft contribution from the distant poles keeps their pools visible
-// beyond the moving budget of real-time spotlights. The landmark receives
-// two warm uplights. Mask by height to keep the lower bores independent.
-const lampOffsets = Array.from({ length: 12 }, (_, i) => {
-  const e = diazKerbs[4 + 15 * i];
-  return (
-    "vec2(" +
-    (e.x + e.nx * 1.04 - diaz.x).toFixed(3) +
-    "," +
-    (e.z + e.nz * 1.04 - diaz.z).toFixed(3) +
-    ")"
-  );
-});
+// The landmark retains its two uplights above the lower bores.
 export const diazLights = `
  #if NUM_HEMI_LIGHTS > 0
  if(abs(gcPosition.x-46405.)<50. && abs(gcPosition.z-11667.)<59. && gcPosition.y>146.){
-   vec2 localDR=gcPosition.xz-vec2(46405.,11667.);
-   float darkDR=1.-smoothstep(.26,.76,hemisphereLights[0].skyColor.b);
+   float darkDR=gcDusk;
    if(darkDR>.003){
-    if(gcPosition.y<151.4){
-     float lightDR=0.;
-     ${lampOffsets.map((p) => `{vec2 d=localDR-${p};lightDR+=exp(-dot(d,d)*.017);}`).join("\n")}
-     outgoingLight+=darkDR*lightDR*diffuseColor.rgb*vec3(.69,.54,.39);
-    }
     vec3 dp=gcPosition-vec3(46406.4,150.38,11668.1);
     if(dot(dp.xz,dp.xz)<55. && dp.y>-.22){
       vec3 n=transformDirectionByInverseViewMatrix(normal,viewMatrix);

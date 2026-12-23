@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import type { Batch, V } from "./world.ts";
 import { at, frame } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/pirez.ts";
@@ -140,7 +141,14 @@ export function forkStreet(
     member(props, v(0, 7.3), v(0.96, 7.94), 0.109, 0.114, 0x455356);
     member(props, v(0.96, 7.94), v(2.07, 8.06), 0.093, 0.082, 0x455356);
     member(props, v(1.88, 8.05), v(2.85, 8.05), 0.437, 0.16, 0x525d5f);
-    member(props, v(1.96, 7.97), v(2.78, 7.97), 0.34, 0.04, 0xfff1cf);
+    member(
+      props,
+      v(1.96, 7.97),
+      v(2.78, 7.97),
+      0.34,
+      0.04,
+      streetLens(0xfff1cf),
+    );
     props.lamps.push(v(2.37, 7.94));
   }
 }

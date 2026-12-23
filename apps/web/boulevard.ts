@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { platform } from "./albahaca.ts";
 import type { Group } from "three";
 import {
@@ -280,7 +281,14 @@ export function commercialStreet(
       member(props, pole(0, 0), pole(0, 8.35), 0.121, 0.121, 0x57616a);
       member(props, pole(0, 8.25), pole(2.4, 8.8), 0.085, 0.085, 0x56606a);
       member(props, pole(2, 8.74), pole(3.2, 8.74), 0.38, 0.14, 0x525b60);
-      member(props, pole(2.21, 8.66), pole(3.16, 8.66), 0.32, 0.032, 0xffedc4);
+      member(
+        props,
+        pole(2.21, 8.66),
+        pole(3.16, 8.66),
+        0.32,
+        0.032,
+        streetLens(0xffedc4),
+      );
       props.lamps.push(pole(2.7, 8.53));
     }
     for (const s of r.stops) {

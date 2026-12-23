@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import * as T from "three";
 import {
   alferez,
@@ -240,7 +241,8 @@ export function buildAlferez(
     props.beam(top(0, 0.07), top(0, 0.78), 0.128, 0x44484a);
     props.beam(top(0, 7.35), top(1.46, 7.77), 0.053, 0x687074);
     props.beam(top(1.42, 7.77), top(2.33, 7.77), 0.144, 0x53595b);
-    props.beam(top(1.48, 7.67), top(2.28, 7.67), 0.097, 0xffefd1);
+    props.beam(top(1.48, 7.67), top(2.28, 7.67), 0.097, streetLens(0xffefd1));
+    props.lamps.push(top(1.88, 7.56));
   }
 }
 export const alferezShader = `
@@ -276,20 +278,6 @@ export const alferezShader = `
    diffuseColor.rgb*=1.067-rubbed*(.092+.18*stain)-shoulder*(.18+.19*stain);
   }
  }`;
-export const alferezLights = `
- if(abs(feriaCross.x)<110. && feriaCross.y> -55. && feriaCross.y<180.){
- float nightCross=0.;
- #if NUM_HEMI_LIGHTS > 0
- nightCross=1.-smoothstep(.26,.76,hemisphereLights[0].skyColor.b);
- #endif
- if(nightCross>.004){
- float pools=0.;
- ${lamps.map((p) => `{vec2 d=feriaCross-vec2(${(p.x - alferez.x).toFixed(2)},${(p.z - alferez.z).toFixed(2)});pools+=exp(-dot(d,d)*.012);}`).join("\n")}
- outgoingLight+=nightCross*pools*diffuseColor.rgb*vec3(.69,.55,.37);
- if(distance(vColor.rgb,vec3(1.,.863,.638))<.007)outgoingLight+=nightCross*vec3(1.,.86,.61);
- }
- }`;
-
 // The newer orthophoto shows a cleared patch within the fenced plot.
 // Occupancy behind the fence is scenery, independent of the playable bays.
 function fairLot(b: Batch, props: Batch, net: Network, detail: boolean) {

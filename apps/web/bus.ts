@@ -389,7 +389,9 @@ export class Guagua {
   }
   animate(a: Coach, net: Network, t: number, lights: boolean) {
     const h = (d: number, q: number) => net.roadHeight(offset(a, d, q), a.edge);
-    const heights = this.wheels.map((w) => h(-w.position.z, w.position.x));
+    const heights = this.wheels.map(
+      (w, i) => h(-w.position.z, w.position.x) + (a.lifts?.[i] ?? 0),
+    );
     const y = heights.reduce((s, n) => s + n, 0) / 4;
     const grade =
       (heights[0] + heights[1] - heights[2] - heights[3]) / (busBody.base * 2);
@@ -421,7 +423,12 @@ export class Guagua {
               busBody.base - w.position.x * Math.tan(a.steer),
             )
           : 0;
-      w.rotation.set(-a.travel / busBody.wheel, -steer, 0, "YXZ");
+      w.rotation.set(
+        -(a.chassis?.rotation[i] ?? a.travel / busBody.wheel),
+        -steer,
+        0,
+        "YXZ",
+      );
     });
     for (const d of this.doors) {
       const { w, center, dir } = d.userData;

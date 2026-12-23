@@ -20,6 +20,8 @@ import {
 } from "./contact.ts";
 import { local, offset } from "./parking.ts";
 import { cars } from "./vehicle.ts";
+import { restingRide, trafficLimits, trafficRide } from "./traffic-ride.ts";
+import type { Chassis } from "./traffic.ts";
 import {
   schoolCrossing,
   schoolSetback,
@@ -36,6 +38,10 @@ export const busBody = {
   track: 2.04,
   staticFront: 0.5,
   wheel: 0.466,
+  // Estimated effective contact width and laden centre of gravity.
+  tread: 0.275,
+  cg: 1.18,
+  steer: 0.81,
 };
 export type Coach = Pose & {
   edge: number;
@@ -49,6 +55,8 @@ export type Coach = Pose & {
   steer: number;
   roll: number;
   pitch: number;
+  chassis?: Chassis;
+  lifts?: number[];
   platform?: number;
   dwell: number;
 };
@@ -308,6 +316,7 @@ export class Bus {
   actor: Coach;
   next: number;
   accel = 0;
+  private ride = restingRide();
   constructor(
     public path: BusPath,
     start = 8,
@@ -337,11 +346,15 @@ export class Bus {
     actors: Body[],
     other: Coach[],
     walk: (edge: number) => boolean,
+    wet = false,
   ) {
     const a = this.actor,
       path = this.path,
       stop = path.stops[this.next];
     const to = stop ? stop.station - a.travel : Infinity;
+    const before = { x: a.x, z: a.z, yaw: a.yaw, v: a.v };
+    const plane = net.contactPlane(a, a.edge, busBody);
+    const limits = trafficLimits(busBody, plane, wet, this.ride.lateral);
     const last = path.stops[this.next - 1];
     const leaving =
       path.direction < plan.routes.length &&
@@ -464,7 +477,7 @@ export class Bus {
     check(player, player.index ?? 0);
     actors.forEach((p, i) => check(p, trafficModel(p.slot ?? i)));
     other.forEach((p) => check(p, 0, true));
-    if (stop && to <= 0.015 && a.v < 0.08) {
+    if (stop && to <= 0.0001 && a.v < 1.8 * dt * dt) {
       a.travel = stop.station;
       a.dwell += dt;
       a.v = 0;
@@ -480,19 +493,48 @@ export class Bus {
         a.platform = undefined;
       }
     } else {
-      const target = Math.min(limit, Math.sqrt(3.1 * Math.max(0, remaining)));
-      const wanted =
-        remaining <= (a.v * a.v) / 3.1 + 0.12 && a.v > 0.08
-          ? -Math.min(4.75, (a.v * a.v) / (2 * Math.max(0.01, remaining)))
-          : clamp((target - a.v) * 3.1, -4.75, 1.22);
-      const hard = remaining < (a.v * a.v) / 4.7 + 0.6;
+      // Allow more approach distance on wet paint and descents. The
+      // reserve is available for a sudden queue or pedestrian request.
+      const plan = Math.min(wet ? 1.29 : 1.55, limits.plan);
+      const brake = Math.min(4.75, limits.brake);
+      // For a planned stop, taper deceleration in the last 42 cm.
+      // With distance x remaining, v proportional to x^(2/3) gives a
+      // constant rate of brake release. Its integral joins the constant
+      // deceleration branch at x=L with the same acceleration.
+      const planned =
+        remaining === to || remaining === path.terminus - a.travel;
+      const distance = planned
+        ? Math.max(0.75 * remaining, remaining - 0.42 / 4)
+        : remaining;
+      const target = Math.min(
+        limit,
+        Math.sqrt(2 * plan * Math.max(0, distance)),
+      );
+      const braking = planned
+        ? a.v > 0 &&
+          ((remaining < 0.42 && this.accel < 0) ||
+            2 * plan * (distance - 0.24 * a.v) <= a.v * a.v)
+        : a.v > 0.08 && 2 * plan * (distance - 0.12) <= a.v * a.v;
+      const wanted = braking
+        ? -Math.min(
+            brake,
+            (a.v * a.v) / (2 * Math.max(planned ? 1e-8 : 0.01, distance)),
+          )
+        : clamp((target - a.v) * 3.1, -brake, Math.min(1.22, limits.power));
+      const hard = remaining < (a.v * a.v) / 4.7 + (planned ? 0 : 0.6);
       this.accel += clamp(
         wanted - this.accel,
         -(hard ? 15 : 3.2) * dt,
         2.6 * dt,
       );
-      if (remaining > 0 && a.v > 0 && a.v * a.v > 3.5 * remaining)
+      if (
+        (!planned || hard) &&
+        remaining > 0 &&
+        a.v > 0 &&
+        a.v * a.v > (2 * plan + 0.4) * remaining
+      )
         this.accel = Math.min(this.accel, wanted);
+      this.accel = clamp(this.accel, -brake, limits.power);
       const v = Math.max(0, a.v + this.accel * dt);
       const advance = Math.max(0, Math.min(remaining, (a.v + v) * 0.5 * dt));
       a.travel += advance;
@@ -500,10 +542,31 @@ export class Bus {
       a.braking = this.accel < -0.15 || a.v < 0.1;
     }
     Object.assign(a, path.at(a.travel));
-    const k = angle(path.at(a.travel + 1).yaw - path.at(a.travel - 1).yaw) / 2;
-    a.steer = Math.atan(busBody.base * k);
-    a.roll += (clamp(-0.022 * k * a.v * a.v, -0.05, 0.05) - a.roll) * dt * 4;
-    a.pitch += (this.accel * 0.006 - a.pitch) * dt * 5;
+    const pose = trafficRide(
+      busBody,
+      plane,
+      this.ride,
+      before,
+      a,
+      dt,
+      a.chassis,
+    );
+    a.chassis = pose.chassis;
+    a.lifts = plane.patches?.map((p) => p.rise ?? 0);
+    if (before.v + a.v > 0) {
+      // Read a chord ahead of and behind the axle to filter the joins
+      // in the guide. Rate-limit the rack, keeping its lock at a halt.
+      const span = Math.max(1, a.v * 0.2);
+      const yaw = angle(
+        path.at(a.travel + span).yaw - path.at(a.travel - span).yaw,
+      );
+      const lock = Math.atan((busBody.base * yaw) / (2 * span));
+      a.steer += clamp(lock - a.steer, -0.9 * dt, 0.9 * dt);
+    }
+    // Bank and grade are already applied at the wheels by the bus
+    // model. Kneeling adds its own displacement only while stopped.
+    a.roll = this.ride.roll;
+    a.pitch = this.ride.pitch;
   }
 }
 
@@ -582,11 +645,12 @@ export class Service {
     playerEdge: number,
     cars: Body[],
     walk: (edge: number) => boolean,
+    wet = false,
   ) {
     this.time = time;
     if (!this.runs.length) return;
     const actors = this.actors;
     for (const run of this.runs)
-      run.tick(dt, this.net, player, playerEdge, cars, actors, walk);
+      run.tick(dt, this.net, player, playerEdge, cars, actors, walk, wet);
   }
 }

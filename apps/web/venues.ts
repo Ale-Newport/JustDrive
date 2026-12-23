@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { member } from "./matias.ts";
 import parts from "./venues.json";
 import * as T from "three";
@@ -92,7 +93,7 @@ function arena(b: Batch, raw: number[], net: Network, detail: boolean) {
             pane(mid + 0.9, 3.98, 2.8),
             0.19,
             0.052,
-            0xffefd7,
+            streetLens(0xffefd7),
           );
           if (Math.abs(mid) < 14) b.lamps.push(pane(mid, 3.87, 2.8));
         }

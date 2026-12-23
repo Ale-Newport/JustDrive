@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { poleSites } from "../../core/hoya-axis.ts";
 import { at } from "../../core/light-frame.ts";
 import type { Network } from "../../core/network.ts";
@@ -70,7 +71,7 @@ export function hoyaAxis(
         p(reach + 0.4, 7.55, 0.085 * sign),
         0.148,
         0.073,
-        0xffefd1,
+        streetLens(0xffefd1),
       );
       member(
         props,

@@ -1,4 +1,12 @@
 import {
+  StreetLighting,
+  streetUniforms,
+  streetContribution,
+  lensChannel,
+  streetLens,
+  tunnelLens,
+} from "./street-lighting.ts";
+import {
   forecourt,
   forecourtBuilding,
   omitService,
@@ -45,21 +53,11 @@ import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
 import { alferezZebras, alferezClip } from "../../core/alferez.ts";
-import {
-  alferezParking,
-  buildAlferez,
-  alferezShader,
-  alferezLights,
-} from "./alferez.ts";
+import { alferezParking, buildAlferez, alferezShader } from "./alferez.ts";
 import { schoolLot } from "./feria-grounds.ts";
 import { feria, feriaClip, feriaZebras } from "../../core/feria.ts";
-import { buildFeria, feriaShader, feriaLights } from "./feria.ts";
-import {
-  avenuesScene,
-  avenueFacade,
-  avenueShader,
-  avenueLights,
-} from "./avenue.ts";
+import { buildFeria, feriaShader } from "./feria.ts";
+import { avenuesScene, avenueFacade, avenueShader } from "./avenue.ts";
 import {
   avenueEdge,
   crossingAt,
@@ -208,7 +206,10 @@ import {
 import { dispose } from "./car.ts";
 export type V = [number, number, number];
 export class Batch {
-  constructor(private sky?: T.DataTexture) {}
+  constructor(
+    private sky?: T.DataTexture,
+    private field?: StreetLighting,
+  ) {}
   angledParking = false;
   ovalLights = false;
   wear?: T.DataTexture;
@@ -258,7 +259,8 @@ export class Batch {
   }
   private face(a: V, b: V, c: V, col: number) {
     this.xyz.push(...a, ...b, ...c);
-    const { r, g, b: blue } = this.color.setHex(col);
+    const { r: red, g, b: blue } = this.color.setHex(col & 0xffffff);
+    const r = lensChannel(col, red);
     this.rgb.push(r, g, blue, r, g, blue, r, g, blue);
   }
   quad(a: V, b: V, c: V, d: V, col: number) {
@@ -305,6 +307,7 @@ export class Batch {
     g.computeVertexNormals();
     const angled = this.angledParking,
       oval = this.ovalLights,
+      field = this.field,
       sky = this.sky;
     const paved = this.pavement.bind(g);
     const glazed = this.glazing.bind(g);
@@ -320,6 +323,7 @@ export class Batch {
     const wear = this.wear ?? this.paint;
     if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
+      (field ? "streets-" : "") +
       (angled ? "angled-" : "") +
       (oval ? "oval-" : "") +
       (probe ? "store-" : "") +
@@ -332,6 +336,11 @@ export class Batch {
     const coverage =
       extended || landmark ? distanceCoverage(m.material) : undefined;
     m.material.onBeforeCompile = (shader) => {
+      if (field) {
+        shader.uniforms.gcDusk = field.power;
+        shader.uniforms.gcLightOrigin = field.origin;
+        shader.uniforms.gcLightGrid = field.grid;
+      } else shader.uniforms.gcDusk = { value: 0 };
       if (coverage) {
         shader.uniforms.gcMultisample = coverage;
         shader.fragmentShader = distanceShader + shader.fragmentShader;
@@ -380,10 +389,10 @@ export class Batch {
       shader.vertexShader =
         (glazed ? "attribute vec3 pane; varying vec3 gcPane;\n" : "") +
         (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
-        "varying vec3 gcPosition;\n" +
+        "varying vec3 gcPosition; varying float gcLuminaire;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\n gcPosition=position;" +
+          "#include <begin_vertex>\n gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
             (glazed ? "gcPane=pane;" : "") +
             (paved ? "gcPaving=pavingType;" : ""),
         );
@@ -392,7 +401,8 @@ export class Batch {
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
         (wet ? "#define WET_STREET\n" : "") +
         (ortho ? "uniform sampler2D gcTerrain;\n#define LOCAL_TERRAIN\n" : "") +
-        `varying vec3 gcPosition;
+        (field ? streetUniforms : "uniform float gcDusk;\n") +
+        `varying float gcLuminaire; varying vec3 gcPosition;
      float hash2(vec2 p) {vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
      float gcNoise(vec2 p){
        vec2 q=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);
@@ -679,31 +689,14 @@ export class Batch {
         "#include <opaque_fragment>",
         `
         ${glazed ? (landmark ? shopWindow + arenaGlass : windowLight) : ""}
-        ${avenueLights}
-        ${feriaLights}
         ${oval ? diazLights : ""}
         ${farinosLights}
         ${padLight}
-        ${alferezLights}
-        #if NUM_HEMI_LIGHTS > 0
-         if(distance(vColor.rgb,vec3(1.,.863,.638))<.006){
-           float dark=1.-smoothstep(.26,.76,hemisphereLights[0].skyColor.b);
-           outgoingLight+=dark*vec3(6.,4.7,3.1);
-         }
-        #endif
-        if(onFondos){
-          // Simulated staggered lamp pools. Use the same spacing and
-          // position as the luminaires. Fade out in strong daylight.
-          float eveningFS=0.;
-          #if NUM_HEMI_LIGHTS > 0
-            eveningFS=1.-smoothstep(.27,.82,hemisphereLights[0].skyColor.b);
-          #endif
-          vec2 lightE=vec2(mod(avenue.x+5.,26.)-13.,avenue.y-5.86);
-          vec2 lightW=vec2(mod(avenue.x-7.,26.)-13.,avenue.y+5.54);
-          float lampFS=exp(-dot(lightE,lightE)*.017)+exp(-dot(lightW,lightW)*.017);
-          outgoingLight+=diffuseColor.rgb*vec3(.39,.316,.232)*lampFS*eveningFS;
+        ${field ? streetContribution : ""}
+        if(gcLuminaire>.5){
+          if(gcLuminaire<1.5) outgoingLight+=gcDusk*vec3(6.,4.7,3.1);
+          else outgoingLight+=vec3(.93,.75,.49);
         }
-        if(distance(vColor.rgb,vec3(1.,.847,.462))<.014)outgoingLight+=vec3(.93,.75,.49);
         #include <opaque_fragment>`,
       );
       if (extended && !landmark) {
@@ -1061,7 +1054,7 @@ export class World {
   shopReflection?: StreetReflections;
   footprints = new Map<string, Footprint[]>();
   trunks = new Map<string, Trunk[]>();
-  lamps = new Map<string, V[]>();
+  readonly lamps = new StreetLighting();
   blocked(p: Pose, w: number, l: number) {
     const c = Math.cos(p.yaw),
       s = Math.sin(p.yaw);
@@ -1113,7 +1106,7 @@ export class World {
     ];
   }
   markBay(bay: Bay) {
-    const b = new Batch();
+    const b = new Batch(undefined, this.lamps);
     const point = (along: number, right: number): V => {
       const { x, z } = offset(bay.center, along, right);
       return [x, this.height(x, z) + 0.051, z];
@@ -1218,7 +1211,7 @@ export class World {
     }
     const atRing = distance(p, centre) < (this.junction ? 680 : 620);
     if (atRing && !this.junction) {
-      const model = new Batch(this.sky?.map);
+      const model = new Batch(this.sky?.map, this.lamps);
       buildJunction(model, this.net, this.wet, this.quality > 0);
       this.junction = model.mesh(
         this.ortho,
@@ -1229,7 +1222,7 @@ export class World {
       if (this.reflection) this.junction.layers.set(1);
       this.junction.name = "Hoya · Lomo San Lázaro";
       this.root.add(this.junction);
-      const props = new Batch(this.sky?.map);
+      const props = new Batch(this.sky?.map, this.lamps);
       surroundings(props, this.net, this.quality > 0);
       this.plaza = props.mesh();
       this.plaza.castShadow = this.quality > 0;
@@ -1249,7 +1242,7 @@ export class World {
       Math.hypot(p.x - 45829, p.z - 11122) < (this.ponds ? 715 : 650);
     if (this.bay && north && !this.ponds) {
       this.ponds = new Ponds(
-        new Batch(this.sky?.map),
+        new Batch(this.sky?.map, this.lamps),
         this.net,
         this.bay.origin,
         this.quality,
@@ -1265,7 +1258,7 @@ export class World {
       !!this.net.palmas &&
       Math.hypot(p.x - 45765, p.z - 11440) < (this.park ? 570 : 510);
     if (this.bay && parkLocal && !this.park) {
-      const model = new Batch(this.sky?.map);
+      const model = new Batch(this.sky?.map, this.lamps);
       buildPark(model, this.net, this.bay.origin, this.quality > 0);
       eastPatios(model, this.net, this.bay.origin, this.quality > 0);
       const shade =
@@ -1291,7 +1284,7 @@ export class World {
         Promise.all([this.tile("45_11"), this.tile("45_12")]).then((tiles) => {
           if (this.closed || this.shops || generation !== this.generation)
             return;
-          const model = new Batch(this.sky?.map),
+          const model = new Batch(this.sky?.map, this.lamps),
             group = new T.Group(),
             colliders: Footprint[] = [],
             posts: Trunk[] = [];
@@ -1338,7 +1331,7 @@ export class World {
         this.tile("45_11").then((rows) => {
           if (this.closed || this.venues || generation !== this.generation)
             return;
-          const model = new Batch(this.sky?.map),
+          const model = new Batch(this.sky?.map, this.lamps),
             colliders: Footprint[] = [];
           buildVenues(rows, model, this.net, this.quality > 0);
           if (!model.xyz.length) return;
@@ -1347,7 +1340,7 @@ export class World {
             if ((id && id !== 838660717) || westBuilding(model, row, this.net))
               colliders.push(footprint(row));
           }
-          const track = new Batch(this.sky?.map);
+          const track = new Batch(this.sky?.map, this.lamps);
           trackFrontage(track, this.net, this.wet);
           fondosStreet(track, model, this.net, this.wet, this.quality);
           this.bikePath = track.mesh(undefined, this.reflection);
@@ -1360,7 +1353,7 @@ export class World {
           this.venues = model.mesh(undefined, undefined, true);
           this.venues.name = "Ciudad Deportiva de Siete Palmas";
           this.venues.castShadow = true;
-          this.lamps.set("venues", model.lamps);
+          this.lamps.set("venues", [...model.lamps, ...track.lamps]);
           this.root.add(this.venues);
         }),
       );
@@ -1424,9 +1417,9 @@ export class World {
     const sky = nearAtlas({ x: originX + 80, z: originZ + 80 }, 80)
       ? this.sky?.map
       : undefined;
-    const b = new Batch(sky),
-      houses = new Batch(sky),
-      props = new Batch(sky),
+    const b = new Batch(sky, this.lamps),
+      houses = new Batch(sky, this.lamps),
+      props = new Batch(sky, this.lamps),
       rand = rng(cx * 573 + cz);
     const nearby = net.near(originX + 80, originZ + 80, 110);
     const bores = Array.from(nearby)
@@ -1458,7 +1451,7 @@ export class World {
       pylons(props, net, inside, this.quality === 0);
     if (western) {
       const road = countryRoad(
-        new Batch(),
+        new Batch(undefined, this.lamps),
         props,
         net,
         inside,
@@ -1476,7 +1469,7 @@ export class World {
     ) {
       earthCuts = [...earthCuts, ...net.ramp.cuts(originZ, originZ + size)];
       const road = approach(
-        new Batch(),
+        new Batch(undefined, this.lamps),
         props,
         net,
         inside,
@@ -1488,7 +1481,7 @@ export class World {
     if (budget && (await cancelled())) return;
     if (local) {
       const road = gallery(
-        new Batch(),
+        new Batch(undefined, this.lamps),
         net,
         nearby,
         inside,
@@ -1498,7 +1491,7 @@ export class World {
       if (road) group.add(road);
     }
     if (budget && (await cancelled())) return;
-    const overlay = new Batch();
+    const overlay = new Batch(undefined, this.lamps);
     if (tunnels.length)
       for (const parts of [b, props, houses]) {
         parts.cuts = tunnels;
@@ -1628,7 +1621,7 @@ export class World {
       }
     const intersection =
       cx >= 287 && cx <= 288 && cz >= 67 && cz <= 69
-        ? new Batch(sky)
+        ? new Batch(sky, this.lamps)
         : undefined;
     if (intersection)
       buildAlferez(
@@ -1640,7 +1633,7 @@ export class World {
         this.quality > 0,
       );
     if (inside(forecourt.x, forecourt.z)) {
-      const shop = new Batch();
+      const shop = new Batch(undefined, this.lamps);
       buildForecourt(b, props, group, net, this.wet, this.quality > 0, shop);
       const mesh = shop.mesh(
         undefined,
@@ -1670,7 +1663,7 @@ export class World {
       buildUpperPlot(props, net, this.quality > 0);
     }
     if (inside(southSite.x, southSite.z)) {
-      const school = new Batch();
+      const school = new Batch(undefined, this.lamps);
       buildSouth(school, net, this.quality > 0);
       const mesh = school.mesh(undefined, undefined, false, !!this.skyline);
       mesh.name = "Hoya · Los Tarahales";
@@ -1684,7 +1677,7 @@ export class World {
     const commercial =
       Math.abs(originX + 80 - 45250) <= 300 &&
       Math.abs(originZ + 80 - 12010) <= 330
-        ? new Batch(sky)
+        ? new Batch(sky, this.lamps)
         : undefined;
     if (commercial && inside(farinos.x, farinos.z))
       buildFarinos(
@@ -1697,7 +1690,9 @@ export class World {
       );
     // This sector also carries the longitudinal map for Hoya. Use a
     // separate material for the four arms without recompiling the shader.
-    const junction = inside(feria.x, feria.z) ? new Batch(sky) : undefined;
+    const junction = inside(feria.x, feria.z)
+      ? new Batch(sky, this.lamps)
+      : undefined;
     if (junction)
       buildFeria(
         junction,
@@ -1719,7 +1714,7 @@ export class World {
     const schoolRoad =
       Math.abs(originX + 80 - 45993) < 175 &&
       Math.abs(originZ + 80 - 10716) < 248
-        ? new Batch(sky)
+        ? new Batch(sky, this.lamps)
         : undefined;
     if (schoolRoad)
       schoolStreet(
@@ -1735,7 +1730,7 @@ export class World {
     const promenade =
       Math.abs(originX + 80 - 45512) < 219 &&
       Math.abs(originZ + 80 - 11254) < 365
-        ? new Batch(sky)
+        ? new Batch(sky, this.lamps)
         : undefined;
     avenuesScene(
       b,
@@ -2076,7 +2071,12 @@ export class World {
             if (net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5) {
               b.beam(pos, f(d, q + 1.24, 6.4), 0.065, 0x494e4a);
               b.beam(f(d, q + 1.24, 6.4), f(d, q - 0.67, 6.8), 0.07, 0x41494e);
-              b.beam(f(d, q - 0.66, 6.8), f(d, q - 1.42, 6.8), 0.14, 0xffefd1);
+              b.beam(
+                f(d, q - 0.66, 6.8),
+                f(d, q - 1.42, 6.8),
+                0.14,
+                streetLens(0xffefd1),
+              );
               props.lamps.push(f(d, q - 1.04, 6.6));
             }
           }
@@ -2287,7 +2287,7 @@ export class World {
                 q * 0.61,
                 q * 0.61 + sign * 0.25,
                 4.94,
-                0xffedb5,
+                tunnelLens(0xffedb5),
               );
               b.quad(
                 f(d, inner - sign * 0.02, 0.64),
@@ -2516,6 +2516,7 @@ export class World {
     return group;
   }
   animate(t: number, p: Point) {
+    this.lamps.update(p.x, p.z, this.height);
     if (this.ponds) this.ponds.time.value = t;
     const clock = t + this.signalOffset;
     for (const [i, head] of this.signals) {
@@ -2624,6 +2625,7 @@ export class World {
   destroy() {
     this.closed = true;
     this.queue.focus(0, 0, 0);
+    this.lamps.dispose();
     this.sky?.dispose();
     this.skyline?.dispose();
     this.leaves.dispose();

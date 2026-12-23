@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { stairSide, stepCount, landingHeight } from "../../core/palm-steps.ts";
 import { palmPoint, palmHalfWidth } from "../../core/palm-crossing.ts";
 import { at } from "../../core/light-frame.ts";
@@ -115,7 +116,7 @@ export function riseGround(
     bar(peg(0, 7.37), peg(0.72, 7.95), 0.109, 0.109);
     bar(peg(0.72, 7.95), peg(1.96, 8.07), 0.077, 0.077);
     bar(peg(1.71, 8.07), peg(2.85, 8.07), 0.412, 0.147);
-    bar(peg(1.81, 7.99), peg(2.75, 7.99), 0.324, 0.049, 0xffe7ac);
+    bar(peg(1.81, 7.99), peg(2.75, 7.99), 0.324, 0.049, streetLens(0xffe7ac));
     props.lamps.push(peg(2.28, 7.96));
     posts.push({ x: p.x, z: p.z, radius: 0.106, fixture: "lamp" });
   }

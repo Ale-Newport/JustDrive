@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { avenueBed } from "./paseo.ts";
 import { paseoFrame } from "../../core/paseo.ts";
 import { at as schoolAt } from "../../core/light-frame.ts";
@@ -1008,7 +1009,12 @@ export function streets(
           h = light ? 6.7 : 2.55;
         pole(h, 0.07, 0x616664);
         if (light) {
-          props.beam([x, y + h, z], [x + 0.67, y + h, z], 0.17, 0xffefd1);
+          props.beam(
+            [x, y + h, z],
+            [x + 0.67, y + h, z],
+            0.17,
+            streetLens(0xffefd1),
+          );
           props.lamps.push([x + 0.335, y + h - 0.23, z]);
         } else {
           props.beam([x, y + 1.88, z], [x, y + 2.62, z], 0.27, 0xebba2e);

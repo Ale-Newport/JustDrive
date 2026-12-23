@@ -1,5 +1,82 @@
 # Validación de JustDrive
 
+## Iluminación y guaguas en Siete Palmas y Hoya del Enamorado
+
+El 23 de diciembre de 2026 se volvió a generar el [registro de las luminarias](palmas.md#farolas-del-paseo-de-pintor-felo-monzón) con la misma huella SHA-256 `80eefaabb31f09410f5c8dca4e0695d4a8e78c82c8ed27625bab09489a59d494`. La [prueba del índice de luces](../tests/street-lighting.test.ts) compara los pies con todos los árboles importados y comprueba el cruce entre sectores, el apagado y la retirada del lote. Un caso artificial con 400 fuentes en una celda fuerza el crecimiento de la textura y repite la carga en orden inverso.
+
+### Lecturas de la imagen
+
+En Chrome se compararon las capturas nocturnas de la revisión `9ee1553` y de esta revisión a 1.360 × 808. Se promediaron los tres canales de 8 bits sin ponderar sobre los rectángulos indicados, desde la esquina superior izquierda de las capturas PNG originales. Son valores de pantalla tras el tratamiento de la imagen. Se desconoce la iluminancia de la calle real.
+
+| Vista y región | Origen y tamaño en píxeles | Anterior | Actual |
+|---|---|---:|---:|
+| [Lateral, óptica encima de los coches](media/alferez-luces.jpg) | 766, 39 · 42 × 7 | 31,86 | 215,67 |
+| Lateral, asfalto | 570, 575 · 105 × 24 | 46,92 | 64,53 |
+| Lateral, control sobre el cielo | 930, 100 · 100 × 50 | 28,59 | 28,59 |
+| [Pintor Felo, paso de peatones](media/felo-alumbrado.jpg) | 450, 292 · 46 × 8 | 52,13 | 130,51 |
+| Pintor Felo, fachada por encima del foco | 930, 100 · 100 × 50 | 100,44 | 40,40 |
+
+En Hoya se comprobaron 164 vistas de noche, con 7.398 puntos de marcas y rejillas apoyados sobre la calzada y 1.005 contactos de prueba contra barreras. Diez vistas se repitieron de día y otras diez de noche con lluvia en calidad baja. En la escena `serviceA` la línea 35 tardó más en alcanzar la curva de Aulaga tras cambiar la frenada. La prueba espera a que el vehículo llegue al punto de comparación y sigue exigiendo que coincida con el coche que gira, tanto en seco como en lluvia.
+
+En Pintor Felo se revisaron las 32 vistas de día y de noche en seco y de noche con lluvia. En cada serie se comprobaron 11.997 puntos del pavimento y 39 contactos con barreras. En `zebra2` se registraron 20 farolas con luz, 16 bolardos y cuatro postes de parada. Se ensayaron 480 aproximaciones de los doce coches al límite de contacto. En catorce vistas del paseo había dos guaguas y once peatones. En `paseoHigh` se comprobaron además 3.202 posiciones libres de obstáculos.
+
+En las vistas de noche se encontraron como máximo cinco haces por celda en Hoya y cuatro en el paseo. En seis vistas de cada zona el 12 de julio a las 20:52 la potencia del alumbrado varió entre 49,31 y 50,51 % según la posición. Se comprobó el [ciclo solar](../tools/twilight.mjs) en veinte instantes en seco y otros veinte con lluvia, incluidos el paso por medianoche, el amanecer y el salto atrás al día anterior. Al volver al momento inicial se recuperaron los mismos valores de iluminación y los focos de la calle quedaron apagados.
+
+### Frenada al llegar a la parada
+
+La [prueba con las líneas 26 y 35](../tests/bus-ride.test.ts) recorre las cuatro trayectorias en ambos estados del firme a 30 Hz, sin interferencia de otros agentes. En esas ocho pasadas la mayor variación de aceleración por segundo fue de 3,20 m/s³ y la deceleración máxima fue de 2,12 m/s². Las ruedas dejaron de girar durante el embarque. Se comprobaron recorridos distintos entre las ruedas interiores y exteriores de la 35. Los [ensayos con tráfico](../tools/transit-traffic.mjs) registraron 160 visitas a paradas y 718 cruces peatonales completos en cada estado del firme, sin contactos ni bloqueos detectados.
+
+En la aproximación corta desde 20 m a 4,35 m/s se tomó la primera muestra por debajo de −0,15 m/s². Cada par de distancias indica la separación hasta el objetivo a 30 y 120 Hz, respectivamente.
+
+| Parada | Firme seco | Lluvia |
+|---|---:|---:|
+| 637 | 6,95 y 7,02 m | 8,11 y 8,26 m |
+| 700 | 6,95 y 7,02 m | 8,26 y 8,33 m |
+
+En el [ensayo de paso junto a la línea 26](../tools/paseo-drive.mjs) se recorren 45 m desde 24 m antes del centro del autobús. El coche se controla con pedales y dirección a 30 Hz y se integra a 120 Hz. La guagua lleva dos segundos en la parada al comenzar. En los 96 recorridos con doce coches, dos sentidos, objetivos de 20 y 30 km/h y 0 o 3 mm de agua, el margen mínimo entre carrocerías fue de 1,016 m. Quedaron al menos 33 cm hasta la línea del carril reservado. Cada coche coincidió con las puertas abiertas al menos 0,72 s mientras su centro pasaba a menos de cinco metros longitudinales del centro de la guagua. Es una prueba aislada, sin espejos en el cálculo de distancia ni vehículos interpuestos. Se repitieron además 288 recorridos por los carriles generales, incluidos los cambios de carril.
+
+### Conducción nocturna y rendimiento
+
+A las 22:38, con lluvia, Edge 159, Firefox 162 y WebKit 27.2 generaron los informes de las dos salidas en local. En la lateral hacia el norte, con tráfico alto, los tres alcanzaron 0,05 km en el contador sin contactos ni faltas. En el paseo alcanzaron 17, 16 y 17 km/h, respectivamente, después de 2,1 s de acelerador con teclado.
+
+La [prueba de Electron](../tools/benchmark-desktop.mjs) se ejecutó en un M2 Max a 1.920 × 1.080 en cabina, con tráfico alto, lluvia y calidad alta en el encuentro hacia el norte. En cada arranque se midieron trece ventanas de 1,7 s del reloj de presentación. Para comparar se compiló la versión `9ee1553` y se utilizó el mismo control del reloj. La primera implementación del índice nocturno recorría las luces con un bucle de longitud variable por píxel. Las dos ejecuciones sumaron 172 intervalos mayores de 50 ms de 1.516 medidos. Se sustituyó por [ocho evaluaciones condicionales](ingenieria.md#alumbrado-de-las-calles).
+
+| Revisión y perfil | Carga de escena | Intervalos | Frecuencia por ventana | Mayor intervalo | Intervalos mayores de 50 ms |
+|---|---:|---:|---:|---:|---:|
+| Anterior, nuevo | 3,51 s | 1.313 | 55,88–62,35 FPS | 51,4 ms | 1 |
+| Anterior, reutilizado | 3,52 s | 1.317 | 56,76–61,71 FPS | 50,0 ms | 0 |
+| Actual, nuevo | 3,67 s | 1.264 | 53,47–62,85 FPS | 58,4 ms | 5 |
+| Actual, reutilizado | 3,41 s | 1.297 | 54,76–62,03 FPS | 51,7 ms | 1 |
+
+La revisión actual completó 49 y 50 m sin contactos, faltas ni calados. La máxima fue de 21,9 y 21,1 km/h. Con las luces nuevas se superaron los 50 ms en seis intervalos de 2.561. En la versión anterior ocurrió una vez de 2.630. El perfil nuevo no garantiza que el sistema haya descartado su caché de sombreadores. Son dos ensayos breves en este equipo. Queda por comprobar la estabilidad en recorridos largos y con otras GPU.
+
+### Repetición local
+
+Se parte de los datos preparados y de los tres JPEG `pintor18.jpg`, `pintor21.jpg` y `pintor.jpg` identificados en [north.json](../geo/north.json). La descarga solo se necesita para repetir la extracción. Se usa el servidor de desarrollo en 127.0.0.1, puerto 5173, para las pruebas de Chrome. El ensayo de escritorio usa la compilación local.
+
+```sh
+python3 geo/avenue_lamps.py
+npm test
+python3 -m unittest discover geo
+npm run build
+node --import tsx tools/paseo-drive.mjs --bus
+node --import tsx tools/paseo-drive.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node tools/park-front.mjs --saramago --night
+node tools/park-front.mjs --saramago --dusk yieldSide yieldWall northPlan yardG zebraPalm serviceA
+node tools/park-front.mjs --saramago --low --rain --night yieldSide yieldPass yieldPlan yieldGate yieldNorth yieldSouth northPlan northBeds zebraPalm serviceA
+node tools/park-front.mjs --avenue
+node tools/park-front.mjs --avenue --night
+node tools/park-front.mjs --avenue --rain --night
+node tools/park-front.mjs --avenue --dusk zebra2 paseoHigh paseoBus paseoTurn stop700 stop637
+node tools/twilight.mjs
+node tools/twilight.mjs http://127.0.0.1:5173/ --rain
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --meeting-north --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --paseo --night
+node tools/benchmark-desktop.mjs --meeting-north --night
+```
+
 ## Encuentro en la lateral de Alférez
 
 El 23 de diciembre de 2026 se generaron dos veces las [medidas de aparcamiento](palmas.md#aparcamiento-en-la-lateral-de-alférez) a partir de las tres ortofotos y la tesela 46_10. Ambas salidas dieron el SHA-256 `d6315ea46e740805be059676a50ea7dec44c4b11103bec00b0d6fac0db85bc4c`. Las [ocho pruebas de la lateral](../tests/terrace-meeting.test.ts) cubren la pintura, las fachadas, el apoyo de las ruedas, la detección del encuentro y la maniobra. [Otra prueba](../tests/distance-coverage.test.ts) cambia el destino de dibujo entre vista principal y reflejos. Pasaron 494 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de los módulos de JavaScript.
@@ -676,7 +753,7 @@ El [banco de suspensión](../tools/central-ramp.mjs) cruza perpendicularmente lo
 
 En [Chrome](../tools/park-front.mjs) se comprobaron 18 encuadres de 1.360 × 808 en cada modalidad, con 25 sectores activos en alta, lluvia y noche y nueve en baja. En cada modalidad se localizaron sobre los triángulos las 11.997 muestras de los 1.308 trazos y las 25 rejillas, cada una con su índice correcto. La diferencia mínima de intensidad media RGB entre franja y hueco contiguo fue de 118 en alta, 145 en baja y 62 con lluvia, en la escala de 0 a 255. De noche se comprobó la geometría y la secuencia de luces sin exigir contraste diurno.
 
-En la vista del cruce central se comprobaron 25 focos registrados y 45 obstáculos cilíndricos, incluidas las farolas, 16 bolardos y cuatro postes de parada y marquesina. Se hicieron 540 pruebas por modalidad con cada morro a un centímetro antes y después del contacto. En los tres carriles se descartaron interferencias en 1.620 posiciones por modalidad. Falta ensayar choques oblicuos y aproximaciones por detrás de la marquesina.
+En la primera distribución, anterior a la [revisión del alumbrado](#iluminación-y-guaguas-en-siete-palmas-y-hoya-del-enamorado), se comprobaron 25 focos registrados y 45 obstáculos cilíndricos, incluidas las farolas, 16 bolardos y cuatro postes de parada y marquesina. Se hicieron 540 pruebas por modalidad con cada morro a un centímetro antes y después del contacto. En los tres carriles se descartaron interferencias en 1.620 posiciones por modalidad. Falta ensayar choques oblicuos y aproximaciones por detrás de la marquesina.
 
 En el [ensayo de colas](../tools/signal-queues.mjs) los diez grupos por sentido dejaron libres las dos aproximaciones al semáforo, sin invasión de la barra ni solapamientos detectados. El [ensayo de guaguas](../tools/transit-traffic.mjs) registró 160 visitas en seco y 160 con tráfico configurado para mojado, entre las líneas 26 y 35. Cada sesión duró 90 s a 30 Hz. No se detectaron contactos de guaguas con otros vehículos ni de los peatones observados con vehículos en el tramo norte de Pintor Felo Monzón.
 

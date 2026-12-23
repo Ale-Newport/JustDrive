@@ -1,3 +1,4 @@
+import { streetLens, tunnelLens } from "./street-lighting.ts";
 import { Float32BufferAttribute } from "three";
 import type { Network } from "../../core/network.ts";
 import {
@@ -158,7 +159,7 @@ export function gallery(
               v(a + 1.45, 1.85, 4.913),
               0.32,
               0.044,
-              0xffefd1,
+              tunnelLens(0xffefd1),
             );
             // Wall-mounted marker below the service conduit.
             member(
@@ -388,7 +389,7 @@ export function gallery(
             pole(-0.35 + k * 3.96, 10.45),
             0.33,
             0.038,
-            0xffefd1,
+            streetLens(0xffefd1),
           );
         }
       }
@@ -501,7 +502,7 @@ export function gallery(
           `
     if(vRoad.z<0. && station<11248.){
       #if NUM_HEMI_LIGHTS > 0
-        float nightGC=1.-smoothstep(.26,.77,hemisphereLights[0].skyColor.b);
+        float nightGC=gcDusk;
         vec2 deltaGC=vec2(mod(station+16.,32.)-16.,(vRoad.x-2.32)*3.56);
         outgoingLight+=nightGC*diffuseColor.rgb*exp(-dot(deltaGC,deltaGC)/100.)*vec3(.76,.57,.37);
       #endif
@@ -514,7 +515,7 @@ export function gallery(
       vec3 tunnelLight=diffuseColor.rgb*powerGC*vec3(1.,.81,.59);
       float strengthGC=.91*smoothstep(0.,16.,vRoad.z);
       outgoingLight=mix(outgoingLight,tunnelLight+.27*reflectedLight.directDiffuse,strengthGC);
-      if(distance(vColor.rgb,vec3(1.,.863,.638))<.007)outgoingLight+=vec3(4.,3.45,2.84);
+      if(gcLuminaire>1.5)outgoingLight+=vec3(4.,3.45,2.84);
     }
     #include <opaque_fragment>
     `,

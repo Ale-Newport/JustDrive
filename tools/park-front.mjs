@@ -32,11 +32,13 @@ try {
   const central = process.argv.includes("--central");
   const low = process.argv.includes("--low"),
     rain = process.argv.includes("--rain"),
+    dusk = process.argv.includes("--dusk"),
     night = process.argv.includes("--night");
   const draw = await page.evaluateHandle(
     async ({
       low,
       rain,
+      dusk,
       night,
       central,
       feria,
@@ -87,6 +89,7 @@ try {
       const {
         avenues,
         avenueStrokes,
+        lampReach,
         avenueDrains,
         avenueOrigin,
         crossSection,
@@ -140,7 +143,8 @@ try {
         weather: rain ? 2 : 0,
         water: rain ? 3 : 0,
         solarDate: "2026-07-12",
-        hour: night ? 22 : 14,
+        hour: dusk ? 20 : night ? 22 : 14,
+        minute: dusk ? 52 : settings.minute,
       });
       return async ([name, u, mode, eye, target, arm]) => {
         const a =
@@ -558,15 +562,15 @@ try {
         }
         if (school && name === "serviceA") {
           const { Traffic } = await import("/core/traffic.ts");
-          // Fixed observer off the road. Render the actors produced by
-          // 39 1/6 seconds of the same traffic and bus simulation as free drive.
-          // The wet and dry trajectories diverge before this corner. Pick
-          // two reproducible streams that reach the same camera together.
+          // With the fixed observer off the road, wait for the front
+          // of the same line to reach the corner in each weather condition.
           const traffic = new Traffic(net, 3, rain ? 15 : 27, rain),
             watch = at(188, 12, albahaca);
-          for (let n = 0; n <= 39 * 30 + 5; n++) {
+          for (let n = 0; n <= 50 * 30; n++) {
             if (n % 30 === 0) traffic.populate(watch);
             traffic.tick(1 / 30, n / 30, watch, 0);
+            const bus = traffic.participants.find((a) => a.bus === 0);
+            if (bus && frame(bus, albahaca).u >= 189.85) break;
           }
           actors = traffic.participants;
           view.world.avenueWalkers = traffic.school.walkers;
@@ -985,7 +989,7 @@ try {
               const light = offset(
                 pose,
                 0,
-                school ? -2.28 * Math.sign(frame(p, albahaca).q) : -1.945,
+                school ? -2.28 * Math.sign(frame(p, albahaca).q) : -lampReach,
               );
               if (
                 lamps.some(
@@ -1411,7 +1415,16 @@ try {
           barriers = { hits: hits.length, count: points.length };
         }
         const path = view.world.park;
+        const lamps = view.world.lamps;
         return {
+          light: {
+            altitude: view.solar.altitude,
+            power: lamps.power.value,
+            heads: [...lamps.values()].flat().length,
+            maxBeams: lamps.peak,
+            overBudget: lamps.overBudget,
+            spots: view.night?.street.map((p) => p.intensity) ?? [],
+          },
           fixtures,
           service,
           barriers,
@@ -1429,7 +1442,7 @@ try {
         };
       };
     },
-    { low, rain, night, central, feria, junction, mall, avenue, school },
+    { low, rain, dusk, night, central, feria, junction, mall, avenue, school },
   );
   for (const shot of school
     ? [
@@ -1764,6 +1777,12 @@ try {
     if (select.length && !select.includes(shot[0])) continue;
     const row = await draw.evaluate((fn, params) => fn(params), shot);
     console.log(JSON.stringify(row));
+    assert.equal(row.light.overBudget, 0);
+    if (dusk) assert.ok(row.light.power > 0.4 && row.light.power < 0.6);
+    else assert.equal(row.light.power, night ? 1 : 0);
+    assert.equal(row.light.spots.length, dusk || night ? (low ? 1 : 5) : 0);
+    for (const power of row.light.spots)
+      assert.ok(power >= 0 && power <= 33 * row.light.power);
     await page.screenshot({
       path:
         (school
@@ -1781,7 +1800,7 @@ try {
                     : ".cache/park46-") +
         (low ? "low-" : "") +
         (rain ? "rain-" : "") +
-        (night ? "night-" : "") +
+        (dusk ? "dusk-" : night ? "night-" : "") +
         row.name +
         ".png",
     });
@@ -1808,9 +1827,9 @@ try {
             ? { posts: 10, lit: 7, impacts: 120, occupied: 0 }
             : { posts: 11, lit: 8, impacts: 132, occupied: 0 }
           : {
-              posts: 45,
-              lit: 25,
-              impacts: 540,
+              posts: 40,
+              lit: 20,
+              impacts: 480,
               occupied: 0,
             },
       );

@@ -1,3 +1,4 @@
+import { streetPower } from "./street-lighting.ts";
 import * as T from "three";
 import { cars } from "../../core/vehicle.ts";
 import { trafficModel } from "../../core/contact.ts";
@@ -18,7 +19,7 @@ export class NightStreet {
     altitude: number,
     dipped: T.DataTexture,
   ) {
-    this.dusk = 1 - T.MathUtils.smoothstep(altitude, -3, 5);
+    this.dusk = streetPower(altitude);
     for (let i = 0; i < [1, 3, 5][quality]; i++) {
       const light = new T.SpotLight(0xffdaae, 0, 24, 1.22, 0.72, 1.27);
       this.street.push(light);
@@ -32,7 +33,7 @@ export class NightStreet {
     }
   }
   setAltitude(altitude: number) {
-    const next = 1 - T.MathUtils.smoothstep(altitude, -3, 5);
+    const next = streetPower(altitude);
     if (this.dusk > 0 && next === 0)
       for (const light of [...this.street, ...this.cars]) light.intensity = 0;
     this.dusk = next;

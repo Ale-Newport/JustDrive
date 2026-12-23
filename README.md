@@ -150,6 +150,8 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+Para conducir de noche abre el reloj y elige las **22:38**. En **Punto de partida → Siete Palmas · Paseo de Pintor Felo Monzón** puedes ver [cómo cambia la iluminación en los pasos](docs/media/felo-alumbrado.jpg). En lluvia se reflejan en la calzada [las luces de la guagua](docs/media/guagua-lluvia.jpg). Las líneas 26 y 35 anticipan la frenada en mojado y sueltan el freno progresivamente al llegar a la parada. [Cómo probarlo en las dos zonas](docs/uso.md#conducir-de-noche-en-siete-palmas-y-hoya-del-enamorado).
+
 En **Punto de partida → Alférez Provisional · Encuentro hacia el norte**, activa el tráfico y espera junto a los garajes de Hoya del Enamorado. El coche que viene de frente busca un hueco junto al muro, se detiene y espera a que pases. Puedes [repetir el encuentro hacia el sur](docs/uso.md#encuentro-en-la-lateral-de-alférez) para ver cómo cambia el espacio que necesitas a cada lado.
 
 ![Dos coches se cruzan en la lateral de Alférez en Hoya del Enamorado](docs/media/lateral-encuentro.jpg)

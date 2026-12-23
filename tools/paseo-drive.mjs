@@ -3,18 +3,25 @@ import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { advance, vehicle, cars, gearRPM } from "../core/vehicle.ts";
 import { at, frame } from "../core/light-frame.ts";
-import { avenues, crossSection, avenuePose } from "../core/avenue.ts";
+import {
+  avenues,
+  avenueEdge,
+  crossSection,
+  avenuePose,
+} from "../core/avenue.ts";
 import { offset, avenueCurb, avenueParking } from "../core/parking.ts";
 import { bodyCenter, hullDistance, vehicleContact } from "../core/contact.ts";
 import { clamp } from "../core/network.ts";
 import { ease } from "../core/profile.ts";
+import { avenuePaths, Bus, busBody } from "../core/transit.ts";
+const service = process.argv.includes("--bus");
 const parked = avenueParking(net);
 // Use the same height source before applying the final crossfall correction.
 // No change to the live network or to other districts.
 const raw = Object.create(net);
 raw.height = net.roadSurface.bind(net);
-const start = -130,
-  end = 118;
+const surveyStart = -130,
+  surveyEnd = 118;
 const inner = (lane, u) =>
   lane === "change"
     ? ease(u, -66, -23) * ease(u, 65, 21)
@@ -34,10 +41,10 @@ const spans = (rows) =>
       return [k, [Math.min(...values), Math.max(...values)]];
     }),
   );
-for (const a of avenues)
+for (const a of service ? [] : avenues)
   for (const lane of ["inner", "main", "bus"]) {
     const rows = [];
-    for (let u = start; u <= end; u += 0.25) {
+    for (let u = surveyStart; u <= surveyEnd; u += 0.25) {
       const p = lane === "bus" ? avenuePose(a, u, true) : route(a, lane, u);
       const e = net.nearest(p, 8).edge;
       assert.equal(net.way(e)[0], a.way);
@@ -60,9 +67,16 @@ for (const a of avenues)
     assert.ok(range.after[1] < range.before[1]);
   }
 if (!process.argv.includes("--surface")) {
-  // Synthetic unobstructed course. The guide moves only steering and pedals.
+  // The guide moves only steering and pedals. With --bus the coach runs
+  // through its real dwell cycle and checks the passing vehicle at 30 Hz.
   // Exclude the reserved bus lane from all driving runs.
   function run(index, a, lane, film, kph) {
+    const path = avenuePaths(net)[avenues.indexOf(a)];
+    const station = path.stops[0].station;
+    const uStop = frame(path.at(station), a.site).u;
+    const coach = service ? new Bus(path, station) : undefined;
+    const start = coach ? uStop - 24 : surveyStart;
+    const end = coach ? uStop + 21 : surveyEnd;
     const spec = cars[index],
       speed = kph / 3.6;
     const c = vehicle(
@@ -74,6 +88,11 @@ if (!process.argv.includes("--surface")) {
     c.rpm = gearRPM(c, c.gear);
     for (const w of c.tyres) w.omega = speed / spec.wheel;
     let edge = net.nearest(c, 8).edge;
+    const tickBus = () =>
+      coach?.tick(1 / 30, net, c, edge, [], [], () => false, !!film);
+    if (coach) for (let j = 0; j < 60; j++) tickBus();
+    let gap = Infinity,
+      alongside = 0;
     let load = Infinity,
       clear = Infinity,
       err = 0,
@@ -96,6 +115,7 @@ if (!process.argv.includes("--surface")) {
           twist,
           peak,
           margin,
+          ...(coach ? { gap, alongside } : {}),
         };
       const rear = offset(c, -spec.staticFront * spec.base, 0);
       const target = route(a, lane, u + Math.min(7, 2.4 + 0.34 * c.v));
@@ -105,7 +125,8 @@ if (!process.argv.includes("--surface")) {
       );
       const steer = clamp((rack * (1 + 0.012 * c.v * c.v)) / spec.steer, -1, 1);
       edge = net.nearest(c, 32, false, edge).edge;
-      assert.equal(net.way(edge)[0], a.way);
+      // The approach to 637 starts on 31545156 before the way split.
+      assert.equal(avenueEdge(net.way(edge)[0], c)?.way, a.way);
       const command = (speed - c.v) * 1.6 + net.grade(c, edge) * 9.81;
       const pedals = {
         gas: clamp(0.05 + command / 3.5, 0, 1),
@@ -114,6 +135,7 @@ if (!process.argv.includes("--surface")) {
         steer,
         hand: false,
       };
+      if (coach) tickBus();
       for (let h = 0; h < 4; h++) {
         const plane = net.contactPlane(c, edge, spec);
         advance(c, pedals, plane, !!film, true, false, undefined, film);
@@ -122,6 +144,13 @@ if (!process.argv.includes("--surface")) {
           t = frame(pos, a.site),
           s = crossSection(a, t.u);
         const angle = pos.yaw - a.site.yaw - Math.atan(a.slope);
+        if (coach) {
+          gap = Math.min(gap, hullDistance(pos, spec, coach.actor, busBody));
+          if (coach.actor.doors > 0.99 && Math.abs(t.u - uStop) < 5) {
+            assert.equal(coach.actor.v, 0);
+            alongside += 1 / 120;
+          }
+        }
         const width =
           (Math.abs(Math.cos(angle)) * spec.width +
             Math.abs(Math.sin(angle)) * spec.length) /
@@ -154,8 +183,8 @@ if (!process.argv.includes("--surface")) {
     }
     throw Error("Tiempo agotado " + [index, a.way, lane, film, kph]);
   }
-  for (const lane of ["main", "inner", "change"])
-    for (const kph of [30, 40])
+  for (const lane of service ? ["main"] : ["main", "inner", "change"])
+    for (const kph of service ? [20, 30] : [30, 40])
       for (const film of [0, 3]) {
         const rows = cars.flatMap((_, i) =>
           avenues.map((a) => run(i, a, lane, film, kph)),
@@ -164,6 +193,10 @@ if (!process.argv.includes("--surface")) {
         console.log(
           JSON.stringify({ lane, kph, film, runs: rows.length, ...r }),
         );
+        if (service) {
+          assert.ok(r.gap[0] > 0 && r.gap[1] < 2);
+          assert.ok(r.alongside[0] > 0.5);
+        }
         assert.ok(
           r.err[1] < 0.5 &&
             r.load[0] > 0.4 &&

@@ -9,7 +9,10 @@ import { patchGrip } from "./surface.ts";
 import { cars, step } from "./vehicle.ts";
 import type { Chassis } from "./traffic.ts";
 
-type Spec = (typeof cars)[number];
+type Spec = Pick<
+  (typeof cars)[number],
+  "base" | "track" | "steer" | "wheel" | "staticFront" | "cg"
+>;
 export type Ride = {
   pitch: number;
   roll: number;

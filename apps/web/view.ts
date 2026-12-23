@@ -1,3 +1,4 @@
+import { streetPower } from "./street-lighting.ts";
 import { ParkedFleet } from "./fleet.ts";
 import { HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
@@ -525,6 +526,7 @@ export class View {
       );
     }
     this.street?.setAltitude(altitude);
+    this.world.lamps.power.value = streetPower(altitude);
     this.lighting?.setBloom(night);
     this.glare =
       this.ridge.visible *

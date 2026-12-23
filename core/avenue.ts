@@ -1,4 +1,5 @@
 import walks from "./avenue-walk.json";
+import lights from "./avenue-lamps.json";
 import { indexPaint, type Mark } from "./markings.ts";
 import { coverage } from "./paint-area.ts";
 import { grateContact, support, type Patch } from "./surface.ts";
@@ -107,7 +108,38 @@ export function avenuePose(a: Avenue, u: number, bus = false) {
 // second. Keep signal paint and the remaining strokes in the same index.
 export const paint = new Map<Avenue, Mark[]>();
 export const avenueGrates = new Map<Avenue, Mark[]>();
-export const avenueLamps = new Map<Avenue, number[]>();
+// The bright parts in the orthophotos are above the pavement. Head
+// parallax acts in opposite directions in the two local frames. Estimate
+// the arm from a common overhang rather than equating a head with a foot.
+export const lampSetback = 0.85;
+export const lampReach = lampSetback + 1.7;
+export const avenueLamps = new Map(
+  avenues.map((a, i) => {
+    const row = lights[i];
+    if (row.way !== a.way) throw Error("Eje de iluminación incorrecto");
+    return [
+      a,
+      row.heads.map(({ u, trees }) => {
+        // Keep the intended line of poles, but do not plant a base in a
+        // ramp, a driveway or a mapped tree. Minimise the station correction.
+        for (let n = 0; n <= 66; n++)
+          for (const sign of [-1, 1]) {
+            const t = u + sign * n * 0.05;
+            const lane = crossSection(a, t);
+            if (
+              lane.clear < 1.37 ||
+              a.openings.some(([lo, hi]) => t > lo - 0.7 && t < hi + 0.7)
+            )
+              continue;
+            const q = lane.right + lampSetback;
+            if (trees.every(([, x, y]) => Math.hypot(t - x, q - y) >= 1.1))
+              return t;
+          }
+        throw Error("Farola sin espacio en Pintor Felo Monzón");
+      }),
+    ] as const;
+  }),
+);
 export const avenueOrigin = { x: 45512, z: 11254 };
 export function avenueLocal(a: Avenue, m: Mark): Mark {
   const point = ([u, q]: number[]): [number, number] => {
@@ -172,22 +204,16 @@ for (const a of avenues) {
     segment(u, u + 1.16, -2 * a.gap, 0.113);
   }
   paint.set(a, marks);
-  const lamps: number[] = [],
-    grates: Mark[] = [];
+  const grates: Mark[] = [];
   for (let u = -194; u < 212; u += 26) {
     const l = crossSection(a, u);
     if (l.reach < 31 || l.clear < 1) continue;
-    // Avoid placing synthetic shafts against the trunks of
-    // OSM 11076005152 and 11076005157. Keep the inlet in the gutter.
-    const tree = a === avenues[0] ? -116 : 118;
-    lamps.push(u === tree ? u + 1.35 : u);
     const edge = (x: number): [number, number] => [
       x,
       crossSection(a, x).right - 0.206,
     ];
     grates.push({ a: edge(u - 0.382), b: edge(u + 0.382), width: 0.34 });
   }
-  avenueLamps.set(a, lamps);
   avenueGrates.set(a, grates);
 }
 

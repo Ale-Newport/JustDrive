@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { inlay } from "../../core/feria-walk.json";
 import { rasterize, paintTexture } from "./paint-mask.ts";
 import type { Mark } from "../../core/markings.ts";
@@ -163,7 +164,13 @@ export function buildFeria(
       props.beam(top(0.94, 0.09), top(0.94, 0.77), 0.112, 0x535955);
       props.beam(top(0.94, 6.69), top(-0.42, 7.01), 0.059, 0x667070);
       props.beam(top(-0.42, 7.01), top(-1.28, 7.01), 0.128, 0x555a59);
-      props.beam(top(-0.44, 6.91), top(-1.25, 6.91), 0.082, 0xffefd1);
+      props.beam(
+        top(-0.44, 6.91),
+        top(-1.25, 6.91),
+        0.082,
+        streetLens(0xffefd1),
+      );
+      props.lamps.push(top(-0.845, 6.81));
     }
   }
   // Low stone kerb, dark apron, white aggregate and a four-point inlay.
@@ -271,29 +278,6 @@ export function buildFeria(
 function lightStations(i: number) {
   return i === 3 ? [18, 44, 71] : [19.8];
 }
-const lampPools = approaches.flatMap((a) =>
-  lightStations(a.i).map((u) => {
-    const sign = a.i === 3 ? 1 : -1;
-    const { x, z } = radial(a, u, kerb(a, u, sign) - sign * 0.85);
-    return `vec2(${(x - feria.x).toFixed(3)},${(z - feria.z).toFixed(3)})`;
-  }),
-);
-// Lighting calculations use the same local origin as road paint. Restrict
-// the added work to the approaches and avoid large world-space noise inputs.
-export const feriaLights = `
- if (abs(hoyaNorth.x)<48. && hoyaNorth.y> -91. && hoyaNorth.y<48.) {
-  float nightRing=0.;
-  #if NUM_HEMI_LIGHTS > 0
-   nightRing=1.-smoothstep(.26,.76,hemisphereLights[0].skyColor.b);
-  #endif
-  if(nightRing>.004) {
-    float pools=0.;
-    ${lampPools.map((p) => `{vec2 d=hoyaNorth-${p};pools+=exp(-dot(d,d)*.012);}`).join("\n")}
-    outgoingLight+=nightRing*pools*diffuseColor.rgb*vec3(.69,.545,.37);
-    if(distance(vColor.rgb,vec3(1.,.863,.638))<.007)
-      outgoingLight+=nightRing*vec3(1.,.86,.61);
-  }
- }`;
 export const feriaShader = `
  vec2 hoyaNorth=gcPosition.xz-vec2(${feria.x},${feria.z});
  float rFeria=length(hoyaNorth);

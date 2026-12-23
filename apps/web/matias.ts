@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { clamp, rng, type Network } from "../../core/network.ts";
 import plan from "../../core/matias.json";
 import {
@@ -800,7 +801,7 @@ export function courts(b: Batch, net: Network, detail: boolean) {
       P(u, q - 3.38, 7.86),
       0.19,
       0.047,
-      0xffefd7,
+      streetLens(0xffefd7),
     );
   }
 }

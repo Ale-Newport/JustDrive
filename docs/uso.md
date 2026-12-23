@@ -290,6 +290,15 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### Conducir de noche en Siete Palmas y Hoya del Enamorado
+
+Para comparar la misma calle con distintas luces, abre el reloj en el menú, elige el **12 de julio de 2026** y deja **Paso del tiempo solar → Hora fija**. Prueba las **14:00** de día, las **20:52** al atardecer y las **22:38** de noche. Para ver el encendido gradual en una sola salida, empieza a las **20:30**, selecciona **60×** y observa desde el coche detenido.
+
+* En **Siete Palmas · Paseo de Pintor Felo Monzón**, activa tráfico medio o alto. Fíjate en las zonas iluminadas junto a los pasos y en cómo se oscurecen las plantas altas. Con **Clima → Agua acumulada** puedes ver los reflejos de los pilotos de la línea 26 al desplazarte junto al carril reservado. Si la guagua está en la parada, observa el descenso de la carrocería al abrir las puertas y la recuperación de altura antes de arrancar.
+* En **Alférez Provisional · Encuentro hacia el norte**, mantén el freno al principio. Desde el asiento, localiza la puerta del garaje iluminada y el borde del muro. En la [vista exterior](media/alferez-luces.jpg) se aprecia el brazo curvo de la farola y la separación de las dos calles en altura. La luz de la lateral cae sobre el muro y la acera. La calle inferior tiene su propio alumbrado.
+
+Las condiciones de luz, las posiciones de los postes y la respuesta de las guaguas son aproximaciones para practicar en el simulador.
+
 ### Encuentro en la lateral de Alférez
 
 En **Conducción libre**, activa el tráfico y selecciona **Punto de partida → Alférez Provisional · Encuentro hacia el norte** o **Encuentro hacia el sur**. En ambas salidas empiezas en la recta, cerca de las viviendas. Con el tráfico desactivado puedes recorrerla a solas.

@@ -1,6 +1,7 @@
 // Build dist first. Exercise two launches of one profile, then retire it.
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
+import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import { _electron as electron } from "playwright-core";
 import { resolve } from "node:path";
@@ -137,17 +138,7 @@ for (const launch of ["new", "reuse"]) {
     await click("waterSet:3");
     await click("traffic");
     await click("trafficSet:3");
-    await click("time");
-    const field = (k) => page.locator('[data-key="' + k + '"]');
-    await field("hour").fill("17");
-    await field("minute").fill("38");
-    await field("solarRate").selectOption("3");
-    await page
-      .locator("dialog[open]")
-      .getByRole("button", { name: "Cerrar", exact: true })
-      .click();
-    await page.waitForSelector("dialog[open]", { state: "detached" });
-    assert.match(await page.innerText("#hour"), /17:38/);
+    await setTime(page, process.argv.includes("--night") ? "22" : "17", "3");
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
     if (tracePrograms) {

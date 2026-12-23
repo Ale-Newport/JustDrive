@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import type { Batch, V } from "./world.ts";
 import type { Network } from "../../core/network.ts";
 import type { Trunk } from "../../core/contact.ts";
@@ -264,7 +265,14 @@ export function northStreet(
     props.beam(pos(0, 0.13), pos(0, 0.51), 0.112, 0x495053);
     member(props, pos(0, 6.4), pos(1.71, 6.87), 0.086, 0.092, 0x596366);
     member(props, pos(1.68, 6.87), pos(2.64, 6.87), 0.38, 0.118, 0x404c50);
-    member(props, pos(1.73, 6.798), pos(2.59, 6.798), 0.285, 0.033, 0xffefd1);
+    member(
+      props,
+      pos(1.73, 6.798),
+      pos(2.59, 6.798),
+      0.285,
+      0.033,
+      streetLens(0xffefd1),
+    );
     props.lamps.push(pos(2.16, 6.76));
     posts.push({ ...foot, radius: 0.085, fixture: "lamp" });
   }

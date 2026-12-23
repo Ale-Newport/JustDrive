@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import assert from "node:assert/strict";
 // Test the real sector builder and data cache while tracking when groups
@@ -264,6 +265,7 @@ async function drive(page, url, module) {
   await click("waterSet:3");
   await click("traffic");
   await click("trafficSet:3");
+  if (process.argv.includes("--night")) await setTime(page, "22");
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   await page.waitForSelector("#entry", { state: "detached" });

@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { station, centre } from "../../core/fondos.ts";
 import survey from "../../core/tribuna.json";
 import type { Network } from "../../core/network.ts";
@@ -196,7 +197,7 @@ export function eastStand(b: Batch, net: Network, detail: boolean) {
         member(b, f(x - 0.5, h, -0.8), f(x + 0.5, h, -0.8), 0.044, 0.042, zinc);
         member(b, f(x, h, -1.31), f(x, h, -0.29), 0.044, 0.042, zinc);
       }
-      panel(x - 0.36, x + 0.36, 2.82, 2.92, 0.1, 0xffedb5);
+      panel(x - 0.36, x + 0.36, 2.82, 2.92, 0.1, streetLens(0xffedb5));
     }
   }
 }

@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { roofDeck } from "./roof-deck.ts";
 import type { Trunk } from "../../core/contact.ts";
 import * as T from "three";
@@ -479,7 +480,7 @@ export function shoppingCenter(
                   f(m + 0.62, plinth + 2.67, 0.38),
                   0.21,
                   0.08,
-                  0xffefd1,
+                  streetLens(0xffefd1),
                 );
               }
             }

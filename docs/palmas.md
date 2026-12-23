@@ -754,6 +754,23 @@ Las [40 posiciones conservadas](../core/paseo.json) van desde −147,20 hasta +1
 
 Las sombras de los árboles y la vegetación dificultan medir los bordes exteriores. El ancho completo de 6,24 m, los 22 cm de las franjas, las losetas, la pendiente transversal y los colores son aproximaciones. Se situaron trece bancos y cinco papeleras en espacios libres entre los setos como ambientación. No se dispone de un inventario de ese mobiliario. El [recorrido peatonal](ingenieria.md#peatones-y-rasantes-en-el-paseo-de-siete-palmas) contempla los tres cruces por etapas y el paso semaforizado.
 
+### Farolas del paseo de Pintor Felo Monzón
+
+Se estudiaron ambos lados de la mediana en las vías [820950676 hacia el sur](https://www.openstreetmap.org/way/820950676) y [158857616 hacia el norte](https://www.openstreetmap.org/way/158857616). Las [tres peticiones con sus huellas](../geo/north.json) a los [servicios del IGN](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) cubren 210 × 560 m, entre E 455410–455620 y N 3108450–3109010 en EPSG 4083. Se pidieron 1.050 × 2.800 píxeles por imagen. Se usaron los vuelos PNOA de 2018, 2021 y la capa de máxima actualidad. [Datos y licencias](#datos-y-licencias).
+
+Se escogieron a mano veinte ventanas de búsqueda siguiendo las filas de puntos claros sobre la calzada. El [programa de medida](../geo/avenue_lamps.py) recorre cada ventana en pasos de 5 cm sobre la imagen interpolada. Busca una forma clara corta que pierda más de 75 niveles de brillo en ambos extremos y más de 30 a ambos lados. Guarda la posición local y los contrastes por vuelo. El muestreo de la imagen original es de 20 cm por píxel.
+
+| Calzada | Coincidencias en 2018 y 2021 | De ellas, visibles también en la última capa | Solo en la última capa | Estimadas sin detección |
+|---|---:|---:|---:|---:|
+| Oeste, parada 637 | 10 | 9 | 0 | 0 |
+| Este, parada 700 | 8 | 4 | 1 | 1 |
+
+La separación máxima de los 18 pares en las dos imágenes históricas fue de 22,4 cm. Para ellos se tomó la abscisa de 2021. Las medianas de los desplazamientos longitudinal y transversal hasta la última capa fueron +1,65 y +0,60 m al oeste, y −1,625 y −0,725 m al este, en el sentido de cada calzada. Se aplicó la corrección longitudinal al único candidato visible solo en la última capa. La posición que falta cerca del paso oriental se estimó por continuidad frente a la fila opuesta. El [registro](../core/avenue-lamps.json) distingue las tres procedencias.
+
+Los objetos sobre el nivel del suelo pueden desplazarse entre ortofotos por la perspectiva. También hay sombras, pintura y copas que dificultan la identificación. Las coincidencias sugieren luminarias y permiten estimar su separación. Quedan por confirmar su identidad y la posición de cada base en la acera. En la [escena](../apps/web/avenue.ts) se estiman 85 cm de retranqueo, 2,55 m de brazo y 7,73 m de altura. Las bases se separan al menos 1,10 m de los centros de los árboles cartografiados, 1,37 m de los extremos de los pasos y 70 cm de las entradas modeladas. El [ajuste longitudinal](../core/avenue.ts) llega a 1,90 m en las posiciones con detección y 3,20 m en la estimada.
+
+![Luz sobre el paso de peatones y las aceras de Pintor Felo Monzón](media/felo-alumbrado.jpg)
+
 ### Las paradas 637 y 700
 
 ![Pintor Felo Monzón hacia la parada 700 con lluvia](media/avenida-700.jpg)
@@ -766,7 +783,7 @@ En esta zona, al norte del tramo comercial, hay cuatro parejas de pasos a lo lar
 
 ![Rebaje junto al paseo con banda táctil y encaminamiento](media/avenida-vado.jpg)
 
-Los 16 rebajes miden 21 mm en el borde y vuelven a 145 mm en la acera. Las alturas, las 25 rejillas y las 25 farolas son estimaciones. Se alejaron dos farolas de los árboles [11076005152](https://www.openstreetmap.org/node/11076005152) y [11076005157](https://www.openstreetmap.org/node/11076005157). Los 40 setos de la mediana siguen 76 segmentos de OpenStreetMap. Ocho posiciones de árboles coinciden con la zona de paso modelada y se omiten de la escena, la colisión y la sombra hasta revisar la posición relativa de troncos y bordillos.
+Los 16 rebajes miden 21 mm en el borde y vuelven a 145 mm en la acera. Las alturas y las 25 rejillas son estimaciones. Se revisó la posición de las [20 farolas del paseo](#farolas-del-paseo-de-pintor-felo-monzón). Los 40 setos de la mediana siguen 76 segmentos de OpenStreetMap. Ocho posiciones de árboles coinciden con la zona de paso modelada y se omiten de la escena, la colisión y la sombra hasta revisar la posición relativa de troncos y bordillos.
 
 La [medición de copas](../geo/canopy.py) usa también el vuelo de 2018. En los 133 árboles candidatos se evalúan siete perfiles hacia la calzada y se conserva la mediana cuando hay acuerdo entre al menos dos vuelos. Hay 57 resultados en la calzada hacia el sur y 55 hacia el norte. Los [112 alcances](../core/canopy.json) van de 0,9 a 5,5 m. La especie, el diámetro total, la altura y el volumen de las ramas siguen siendo aproximaciones. Las [peticiones de imagen y sus huellas](../geo/north.json) permiten identificar las tres ediciones. Se aplican las [condiciones de los datos de partida](#datos-y-licencias).
 

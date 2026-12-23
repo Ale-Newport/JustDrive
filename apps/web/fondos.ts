@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import {
   bays,
   entrance,
@@ -195,7 +196,14 @@ export function fondosStreet(
       member(props, S(0.83), S(7.21), 0.117, 0.117, 0x7a827e);
       member(props, S(7.18), S(7.89, 1.51), 0.089, 0.089, metal);
       member(props, S(7.89, 1.51), S(7.89, 2.38), 0.34, 0.16, metal);
-      member(props, S(7.81, 1.61), S(7.81, 2.31), 0.288, 0.057, 0xffedb5);
+      member(
+        props,
+        S(7.81, 1.61),
+        S(7.81, 2.31),
+        0.288,
+        0.057,
+        streetLens(0xffedb5),
+      );
       props.lamps.push(S(7.74, 1.96));
       if (quality) member(props, S(6.6), S(7.65, 1.03), 0.05, 0.05, metal);
     }

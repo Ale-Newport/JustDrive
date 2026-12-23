@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import {
   upperOrigin,
   upperRoad,
@@ -246,7 +247,14 @@ export function buildUpperRoad(
     member(props, head, mid, 0.107, 0.116, 0x646665);
     member(props, mid, tip, 0.091, 0.092, 0x646665);
     member(props, tip, v(u, 4.52, 8), 0.32, 0.154, 0x575958);
-    member(props, v(u, 5.18, 7.908), v(u, 4.58, 7.908), 0.28, 0.046, 0xe6e1d2);
+    member(
+      props,
+      v(u, 5.18, 7.908),
+      v(u, 4.58, 7.908),
+      0.28,
+      0.046,
+      streetLens(0xe6e1d2),
+    );
     props.lamps.push(v(u, 4.89, 7.87));
   }
 }

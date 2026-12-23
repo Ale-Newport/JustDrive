@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { aulagaRims, aulagaSurvey } from "../../core/aulaga.ts";
 import { northStreet } from "./alferez-norte.ts";
 import { northRims, northIsland } from "../../core/alferez-norte.ts";
@@ -331,7 +332,7 @@ export function schoolStreet(
       f(u, q - side * 2.74, 8.14),
       0.36,
       0.043,
-      0xffedb5,
+      streetLens(0xffedb5),
     );
     props.lamps.push(f(u, q - side * 2.28, 8.08));
   }

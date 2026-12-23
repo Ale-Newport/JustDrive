@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { at } from "../../core/light-frame.ts";
 import { boulevards, kerbWidth } from "../../core/mall.ts";
 import { farinos, returns, refuges, ringPoint } from "../../core/farinos.ts";
@@ -101,7 +102,14 @@ export function buildFarinos(
         member(props, u(0.88, 0), u(0.88, 7.86), 0.134, 0.134, 0x556064);
         member(props, u(0.88, 7.79), u(-0.98, 8.35), 0.095, 0.095, 0x647177);
         member(props, u(-0.81, 8.28), u(-1.95, 8.28), 0.41, 0.18, 0x43525b);
-        member(props, u(-0.88, 8.18), u(-1.91, 8.18), 0.36, 0.046, 0xffe6bc);
+        member(
+          props,
+          u(-0.88, 8.18),
+          u(-1.91, 8.18),
+          0.36,
+          0.046,
+          streetLens(0xffe6bc),
+        );
         props.lamps.push(u(-1.4, 8.05));
       }
     }
@@ -381,8 +389,6 @@ export const farinosLights = `
     float lobe=.944+.056*cos(8.*atan(fd.y,fd.x+.0001));
     float uphill=smoothstep(.04,.77,abs((normal*mat3(viewMatrix)).y));
     outgoingLight+=night*beam*lobe*diffuseColor.rgb*mix(.082,.68,uphill)*vec3(1.,.833,.62);
-    if(distance(vColor.rgb,vec3(1.,.863,.638))<.007)
-      outgoingLight+=night*vec3(2.2,1.87,1.49);
   }
  }
 #endif`;

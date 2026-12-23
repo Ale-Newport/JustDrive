@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { depot } from "./depot.ts";
 import { Float32BufferAttribute } from "three";
 import {
@@ -235,7 +236,7 @@ export function approach(
       P(z, -2.81, Y + 9.58),
       0.36,
       0.055,
-      0xffefd1,
+      streetLens(0xffefd1),
     );
     props.lamps.push(P(z, -2.41, Y + 9.48));
   }

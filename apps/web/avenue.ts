@@ -1,3 +1,4 @@
+import { streetPole } from "./street-pole.ts";
 import { paseoEdge } from "../../core/paseo.ts";
 import { promenade } from "./paseo.ts";
 import type { Trunk } from "../../core/contact.ts";
@@ -19,6 +20,8 @@ import {
   avenueDrains,
   avenueStrokes,
   avenueLamps,
+  lampReach,
+  lampSetback,
   avenueSlab,
   rampEnd,
   avenueLip,
@@ -35,30 +38,13 @@ import type { Batch, V } from "./world.ts";
 type Inside = (x: number, z: number) => boolean;
 type PointAt = (u: number, q: number, h?: number) => V;
 const stone = 0xaaa79f,
-  white = 0xf0edde,
-  steel = 0x535f64;
+  white = 0xf0edde;
 
 function surface(net: Network, s: Site): PointAt {
   return (u, q, h = 0) => {
     const { x, z } = at(u, q, s);
     return [x, net.height(x, z) + h, z];
   };
-}
-function lamp(b: Batch, f: PointAt, u: number, q: number) {
-  b.lamps.push(f(u, q - 1.945, 7.73));
-  member(b, f(u, q, -0.18), f(u, q, 0.78), 0.22, 0.22, 0x596062);
-  member(b, f(u, q, 0.78), f(u, q, 7.37), 0.117, 0.117, steel);
-  member(b, f(u, q, 7.32), f(u, q - 1.42, 7.83), 0.086, 0.092, steel);
-  member(b, f(u, q, 6.99), f(u, q - 0.96, 7.65), 0.038, 0.052, steel);
-  member(b, f(u, q - 1.38, 7.83), f(u, q - 2.42, 7.83), 0.398, 0.128, 0x707a7b);
-  member(
-    b,
-    f(u, q - 1.52, 7.754),
-    f(u, q - 2.37, 7.754),
-    0.324,
-    0.034,
-    0xffedb5,
-  );
 }
 function stations(a: Avenue) {
   const cuts = [a.lo, a.hi];
@@ -253,11 +239,21 @@ function carriageway(
     }
   }
   for (const u of avenueLamps.get(a)!) {
-    const q = walk(u).right + 1.24;
+    const q = walk(u).right + lampSetback;
     if (!owner(u, q)) continue;
     const p = at(u, q, a.site);
     posts.push({ x: p.x, z: p.z, radius: 0.11, fixture: "lamp" });
-    lamp(props, f, u, q);
+    const y = net.height(p.x, p.z);
+    streetPole(
+      props,
+      (d, h, along = 0) => {
+        const v = at(u + along, q - d, a.site);
+        return [v.x, y + h, v.z];
+      },
+      lampReach,
+      7.73,
+      0.11,
+    );
   }
 }
 
@@ -426,16 +422,6 @@ export const avenueShader = `
       diffuseColor.rgb*=.98-.59*smoothstep(.61,.86,tireWear);
     }
   }`;
-export const avenueLights = `
-  if(inFelo){
-    #if NUM_HEMI_LIGHTS > 0
-      float dusk=1.-smoothstep(.28,.92,hemisphereLights[0].skyColor.b);
-      vec2 lamp=vec2(mod(felo.x+207.,26.)-13.,felo.y-2.74);
-      float falloff=exp(-dot(lamp,lamp)*.0145);
-      outgoingLight+=diffuseColor.rgb*vec3(.53,.435,.291)*dusk*falloff;
-    #endif
-  }`;
-
 // Street elevations on the existing stepped footprints. Depth and finishes
 // are interpretive. The longer bays have four apertures, the returns keep
 // their recess and accommodate the entrances.

@@ -108,6 +108,11 @@ try {
           date: s.date,
           altitude: +s.altitude.toFixed(2),
           night: !!view.night,
+          streetPower: view.world.lamps.power.value,
+          streetPeak: Math.max(
+            0,
+            ...view.street.street.map((p) => p.intensity),
+          ),
           crest: +view.ridge.angle.toFixed(3),
           distance: Math.round(view.ridge.distance),
           visible: +view.ridge.visible.toFixed(3),
@@ -144,11 +149,17 @@ try {
     assert.equal(data.date, time >= 450 ? "2026-12-22" : "2026-12-21");
     assert.equal(data.horizon, data.sky);
     assert.equal(data.night, data.altitude < 5);
+    if (data.altitude >= 5) assert.equal(data.streetPower, 0);
+    else if (data.altitude <= -3) assert.equal(data.streetPower, 1);
+    else assert.ok(data.streetPower > 0 && data.streetPower < 1);
+    assert.ok(data.streetPeak <= 33 * data.streetPower);
+    if (data.night) assert.ok(data.streetPeak > 0);
     if (data.glow !== null) assert.equal(data.glow, data.night);
     if (wet) assert.equal(data.wet, 0.15 + 0.85 * data.sky);
     assert.equal(data.blocked, false);
   }
   assert.deepEqual(rows[0], rows.at(-1));
+  assert.ok(rows.some((r) => r.streetPower > 0 && r.streetPower < 1));
   assert.deepEqual(rows[3], rows.at(-2));
   const [before, first, last, rim, after] = rows.slice(13, 18);
   assert.equal(before.visible, 1);

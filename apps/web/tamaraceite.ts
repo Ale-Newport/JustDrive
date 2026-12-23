@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import { Float32BufferAttribute } from "three";
 import {
   towers,
@@ -461,7 +462,14 @@ export function countryRoad(
     member(props, p(0.06, 6.27), p(-0.36, 6.88), 0.096, 0.096, metal);
     member(props, p(-0.36, 6.88), p(-1.68, 7.08), 0.082, 0.082, metal);
     member(props, p(-1.57, 7.06), p(-2.39, 7.05), 0.34, 0.15, 0x697377);
-    member(props, p(-1.62, 6.97), p(-2.32, 6.96), 0.285, 0.051, 0xffefd1);
+    member(
+      props,
+      p(-1.62, 6.97),
+      p(-2.32, 6.96),
+      0.285,
+      0.051,
+      streetLens(0xffefd1),
+    );
     props.lamps.push(p(-1.98, 6.89));
   }
   returningLane(props, net, inside, simple);

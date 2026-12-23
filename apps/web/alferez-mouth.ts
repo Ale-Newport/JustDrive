@@ -1,3 +1,4 @@
+import { streetLens } from "./street-lighting.ts";
 import type { Network } from "../../core/network.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { forkPoint, forkSite } from "../../core/pirez-fork.ts";
@@ -250,7 +251,14 @@ export function mouthStreet(
     member(props, f(0, 7.28), f(0.91, 7.91), 0.11, 0.12, 0x455356);
     member(props, f(0.91, 7.91), f(2, 8.06), 0.099, 0.089, 0x455356);
     member(props, f(1.86, 8.04), f(2.84, 8.04), 0.43, 0.156, 0x525d5f);
-    member(props, f(1.93, 7.957), f(2.79, 7.957), 0.339, 0.034, 0xfff1cf);
+    member(
+      props,
+      f(1.93, 7.957),
+      f(2.79, 7.957),
+      0.339,
+      0.034,
+      streetLens(0xfff1cf),
+    );
     props.lamps.push(f(2.36, 7.95));
   }
 }
