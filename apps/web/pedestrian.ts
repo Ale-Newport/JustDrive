@@ -1,3 +1,10 @@
+import {
+  streetGait,
+  cycleLength,
+  legLength,
+  type Support,
+} from "./street-gait.ts";
+import { Trousers } from "./trousers.ts";
 import { stepGait } from "../../core/palm-steps.ts";
 import * as T from "three";
 import type { Pose } from "../../core/network.ts";
@@ -91,6 +98,7 @@ export class Pedestrian {
     56,
   );
   private torso = garment();
+  private trousers?: Trousers;
   private part = new T.Object3D();
   private color = new T.Color();
   private count = 0;
@@ -153,9 +161,17 @@ export class Pedestrian {
     this.mesh.count = 0;
     this.mesh.visible = prepare;
     this.torso.visible = prepare;
+    if (this.trousers) this.trousers.mesh.visible = false;
     this.torso.geometry.setDrawRange(0, prepare ? 0 : Infinity);
   }
-  move(p: Pose | Walker, y: number, t: number, stepHeight = 0, detail = true) {
+  move(
+    p: Pose | Walker,
+    y: number,
+    t: number,
+    stepHeight = 0,
+    detail = true,
+    ground?: Support,
+  ) {
     this.mesh.visible = true;
     if (this.torso.geometry.drawRange.count === 0)
       this.torso.geometry.setDrawRange(0, Infinity);
@@ -172,28 +188,49 @@ export class Pedestrian {
       wardrobe[style % wardrobe.length];
     this.mesh.scale.set(width, steps || stride ? 1 : height, 1);
     const walking = !("walking" in p) || p.walking;
+    const distance = Math.max(
+      0,
+      "distanceWalked" in p && p.distanceWalked !== undefined
+        ? p.distanceWalked
+        : t * 1.31,
+    );
     const cycles = stride
       ? stride.cycle
       : steps
         ? stepGait(steps.fraction, steps.up, -1).phase
-        : "distanceWalked" in p && p.distanceWalked !== undefined
-          ? p.distanceWalked / 1.36
-          : "progress" in p && p.progress > 0 && p.progress < 1
-            ? (p.progress * 12.6) / 1.36
-            : t * 0.97;
+        : distance / cycleLength;
     const phase = cycles % 1;
+    const street =
+      steps || stride
+        ? undefined
+        : streetGait(distance, walking, width, height, ground);
     const hip =
+      street?.hip ??
       (stride
         ? 0.894 -
           0.058 * Math.min(1, Math.abs(stride.left.h - stride.right.h) * 3.2)
-        : steps
-          ? 0.846
-          : 0.921) + (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
+        : 0.846) + (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
     this.draw(jeans, 0, hip, 0.01, 0.171, 0.141, 0.125);
     this.torso.visible = true;
     this.torso.position.y = hip;
-    this.torso.rotation.y = walking ? 0.066 * Math.cos(2 * Math.PI * phase) : 0;
+    this.torso.rotation.y = walking
+      ? 0.066 *
+        (street
+          ? -Math.sin(2 * Math.PI * phase)
+          : Math.cos(2 * Math.PI * phase))
+      : 0;
     this.torso.material.color.setHex(shirt);
+    if (detail && !this.trousers) {
+      this.trousers = new Trousers();
+      this.torso.add(this.trousers.mesh);
+    }
+    if (this.trousers) {
+      const cloth = this.trousers.mesh;
+      cloth.visible = detail;
+      cloth.material.color.setHex(jeans);
+      // The torso carries the hip position but twists independently.
+      cloth.rotation.y = -this.torso.rotation.y;
+    }
     // Head ornaments and facial details share the same local gaze.
     const gaze =
       (walking ? 0.066 : 0.55) *
@@ -259,94 +296,90 @@ export class Pedestrian {
     }
     for (const s of [-1, 1]) {
       const f = (phase + (s > 0 ? 0.5 : 0)) % 1;
-      const swing = 2 * f - 1;
       const gait = steps ? stepGait(steps.fraction, steps.up, s) : undefined;
       const sole = stride && (s < 0 ? stride.left : stride.right);
-      const ankleZ = sole
-        ? 0.046 - sole.u
-        : gait
-          ? -gait.forward
-          : walking
-            ? f < 0.5
-              ? 1.36 * f - 0.34
-              : 0.34 * Math.cos(Math.PI * swing)
-            : 0.036 * s;
+      const foot = s < 0 ? street?.left : street?.right;
+      const ankleZ = foot?.ankleZ ?? (sole ? 0.046 - sole.u : -gait!.forward);
       const ankleY =
-        0.095 +
-        (sole
-          ? sole.h
-          : gait
-            ? gait.offset * stepHeight + gait.lift
-            : walking && swing > 0
-              ? 0.105 * Math.sin(swing * Math.PI)
-              : 0);
+        foot?.ankleY ??
+        0.095 + (sole ? sole.h : gait!.offset * stepHeight + gait!.lift);
       const norm = Math.hypot(ankleZ, hip - ankleY);
+      const length = foot ? legLength / 2 : 0.446;
       const bend =
-        Math.sqrt(Math.max(0, 0.446 ** 2 - (norm * 0.5) ** 2)) / norm;
+        Math.sqrt(Math.max(0, length ** 2 - (norm * 0.5) ** 2)) / norm;
       const kneeY = (hip + ankleY) / 2 - bend * ankleZ,
         kneeZ = ankleZ / 2 - bend * (hip - ankleY);
-      const x = sole ? sole.q / width : s * 0.102;
-      this.bone(jeans, x, hip, 0, kneeY, kneeZ, 0.096);
-      this.bone(jeans, x, kneeY, kneeZ, ankleY, ankleZ, 0.075);
-      this.draw(jeans, x, kneeY, kneeZ, 0.079, 0.081, 0.082);
+      const x = sole ? sole.q / width : s * (foot ? 0.092 : 0.102);
+      if (detail) this.trousers!.leg(s, x, hip, kneeY, kneeZ, ankleY, ankleZ);
+      else {
+        this.bone(jeans, x, hip, 0, kneeY, kneeZ, 0.096);
+        this.bone(jeans, x, kneeY, kneeZ, ankleY, ankleZ, 0.075);
+        this.draw(jeans, x, kneeY, kneeZ, 0.079, 0.081, 0.082);
+      }
       this.draw(
         0x302d28,
         x,
-        ankleY - 0.022,
-        ankleZ - 0.046,
-        0.073,
+        foot?.upperY ?? ankleY - 0.022,
+        foot?.upperZ ?? ankleZ - 0.046,
+        0.067,
         0.064,
-        0.148,
+        0.144,
+        foot?.pitch,
       );
       this.draw(
         0xe4ddca,
         x,
-        ankleY - (sole ? 0.072 : 0.07),
-        ankleZ - 0.046,
-        0.073,
+        foot?.soleY ?? ankleY - (sole ? 0.072 : 0.07),
+        foot?.soleZ ?? ankleZ - 0.046,
+        0.068,
         0.023,
         0.15,
+        foot?.pitch,
       );
-      const shoulder = s * 0.211,
-        arm = walking ? 0.198 * Math.cos(f * 2 * Math.PI) : 0;
-      const elbowY = hip + 0.138 + arm * arm,
-        elbowZ = arm - 0.016;
+      // Opposite arm swing with fixed upper arm and forearm lengths.
+      const shoulder = s * 0.216;
+      const angle = walking
+        ? street
+          ? -0.43 * Math.sin(f * 2 * Math.PI)
+          : 0.42 * Math.cos(f * 2 * Math.PI)
+        : 0.074;
+      const flex = angle - 0.26 + 0.13 * angle;
+      const drop = Math.cos(angle),
+        back = Math.sin(angle);
+      const shoulderY = hip + 0.423,
+        shoulderZ = -0.042;
+      const elbowY = shoulderY - 0.302 * drop,
+        elbowZ = shoulderZ + 0.302 * back;
+      const wristY = elbowY - 0.253 * Math.cos(flex),
+        wristZ = elbowZ + 0.253 * Math.sin(flex);
       this.bone(
         shirt,
         shoulder,
-        hip + 0.415,
-        -0.04,
-        elbowY + 0.068,
-        elbowZ * 0.79,
-        0.076,
+        shoulderY,
+        shoulderZ,
+        shoulderY - 0.201 * drop,
+        shoulderZ + 0.201 * back,
+        0.075,
       );
       this.bone(
         skin,
         shoulder,
-        elbowY + 0.12,
-        elbowZ * 0.6,
+        shoulderY - 0.143 * drop,
+        shoulderZ + 0.143 * back,
         elbowY,
         elbowZ,
-        0.057,
+        0.052,
       );
-      this.bone(
-        skin,
-        shoulder,
-        elbowY,
-        elbowZ,
-        elbowY - 0.247,
-        arm * 1.6 - 0.104,
-        0.046,
-      );
+      this.bone(skin, shoulder, elbowY, elbowZ, wristY, wristZ, 0.044);
       this.draw(
         skin,
         shoulder,
-        elbowY - 0.281,
-        arm * 1.6 - 0.119,
-        0.041,
-        0.08,
-        0.048,
-        -0.1,
+        wristY - 0.058 * Math.cos(flex),
+        wristZ + 0.058 * Math.sin(flex),
+        0.035,
+        0.083,
+        0.047,
+        -flex,
       );
     }
     this.mesh.count = this.count;

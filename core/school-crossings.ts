@@ -226,6 +226,11 @@ export class SchoolCrossings {
         (k > 0 && k < 1 ? Math.atan((aisle.u - main.u) / 1.62) : 0),
       walking,
       progress: (leg + t) / 2,
+      // Replace the length projected on q by the diagonal across the refuge.
+      distanceWalked:
+        Math.abs(q - start) +
+        Math.abs(k - (leg ? 0.5 : dir > 0 ? 0 : 1)) *
+          (Math.hypot(1.62, main.u - aisle.u) - 1.62),
       elevation: depth > 0 ? slab(u, depth, j) : 0,
     });
     if (t === 1)
@@ -324,11 +329,11 @@ export class SchoolCrossings {
         ...at(row.u, q, axis),
         yaw: axis.yaw + (trip.direction * Math.PI) / 2,
         walking: trip.depart !== undefined,
+        distanceWalked: 2 * span * progress,
         progress,
       };
       if (linked) {
         person.route = "palmeras";
-        person.distanceWalked = 2 * span * progress;
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
       }

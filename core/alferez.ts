@@ -148,6 +148,7 @@ export function acrossAlferez(node: number | undefined, p: Pose, t: number) {
   const sign = Math.cos(p.yaw - s.yaw) > 0 ? 1 : -1;
   return {
     ...at(0, (t - 0.5) * (s.count + 2.25) * sign, s),
+    distanceWalked: t * (s.count + 2.25),
     yaw: s.yaw + (sign * Math.PI) / 2,
   };
 }

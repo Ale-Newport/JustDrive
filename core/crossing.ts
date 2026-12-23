@@ -105,6 +105,8 @@ export class ParkCrossing {
       ...offset(this.at, 0, q),
       yaw: this.at.yaw + (direction * Math.PI) / 2,
       walking: approach > 0 || this.entered !== undefined,
+      distanceWalked:
+        2.4 - approach + 12.6 * progress + Math.max(0, rest) * 1.1,
       progress,
     };
     if (progress >= 1 && a) a.clear = true;

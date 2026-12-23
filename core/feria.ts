@@ -135,6 +135,7 @@ export function acrossFeria(node: number | undefined, p: Pose, t: number) {
       (a.first + a.last) / 2 + sign * (t - 0.5) * (a.last - a.first + 3.1),
     ),
     yaw: a.yaw + (sign * Math.PI) / 2,
+    distanceWalked: t * (a.last - a.first + 3.1),
   };
 }
 type Pair = [number, number];

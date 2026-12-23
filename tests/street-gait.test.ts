@@ -1,0 +1,206 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import {
+  streetGait,
+  cycleLength,
+  legLength,
+  crossingGround,
+} from "../apps/web/street-gait.ts";
+import { Pedestrian } from "../apps/web/pedestrian.ts";
+import { net } from "./network-fixture.ts";
+import { pilarContact } from "../core/pilar.ts";
+import type { Patch } from "../core/surface.ts";
+import { plazaWalks } from "../core/barranco.ts";
+import { gardenWalk, reinaWalk, reinaSlab } from "../core/reina.ts";
+import { SchoolCrossings } from "../core/school-crossings.ts";
+import { at, frame } from "../core/light-frame.ts";
+import { distance } from "../core/network.ts";
+import { AvenueCrossings } from "../core/avenue-crossings.ts";
+
+test("Marcha · doble apoyo, contacto sin arrastre y rodilla sin hiperextensión", () => {
+  let doubles = 0;
+  let previous = streetGait(0, false, 1, 1);
+  for (let n = 0; n < 12800; n++) {
+    const d = n / 1000;
+    const g = streetGait(d, true, 1, 1);
+    let touches = 0;
+    for (const side of ["left", "right"] as const) {
+      const shoe = g[side],
+        last = previous[side];
+      const reach = Math.hypot(g.hip - shoe.ankleY, shoe.ankleZ);
+      assert.ok(reach <= legLength - 0.0019 && reach > 0.61);
+      const boot = Math.hypot(
+        shoe.ankleZ - shoe.soleZ,
+        shoe.ankleY - shoe.soleY,
+      );
+      assert.ok(Math.abs(boot - Math.hypot(0.046, 0.072)) < 1e-10);
+      const air =
+        shoe.soleY -
+        Math.hypot(0.023 * Math.cos(shoe.pitch), 0.15 * Math.sin(shoe.pitch));
+      assert.ok(air >= -1e-10 && air < 0.085);
+      if (air < 1e-10) {
+        touches++;
+        if (n && Math.abs(last.soleY - 0.023) < 1e-10)
+          assert.ok(Math.abs(shoe.soleZ - last.soleZ - 0.001) < 1e-8);
+      }
+      assert.ok(
+        Math.abs(shoe.soleZ - last.soleZ) < 0.004 &&
+          Math.abs(shoe.soleY - last.soleY) < 0.002,
+      );
+    }
+    assert.ok(touches >= 1);
+    if (touches === 2) doubles++;
+    previous = g;
+  }
+  assert.ok(doubles > 1190 && doubles < 1330);
+  assert.equal(cycleLength, 1.28);
+});
+
+test("Hoya · la suela conserva su posición en dos sentidos, cuatro pasos y los rebajes, incluso al cambiar de detalle", () => {
+  const rig = new Pedestrian(0),
+    mat = new T.Matrix4(),
+    color = new T.Color();
+  const height = (x: number, z: number) => net.height(x, z);
+  let samples = 0,
+    contacts = 0,
+    onRamp = 0,
+    maxDrift = 0,
+    maxHeight = 0;
+  for (const [j, w] of [gardenWalk, reinaWalk, ...plazaWalks].entries()) {
+    const sim = new SchoolCrossings();
+    const watch = at(24, 0, w.axis);
+    const prev: (T.Vector3 | undefined)[] = [];
+    const directions = new Set<number>();
+    let crossings = 0;
+    for (let n = 0; n < 190 * 60 && crossings < 2; n++) {
+      const time = n / 60;
+      sim.tick(time, watch, [], []);
+      const p = sim.walkers.find((p) => p.crossingNode === w.node);
+      if (!p?.walking) continue;
+      directions.add(Math.sign(Math.sin(p.yaw - w.axis.yaw)));
+      const d = p.distanceWalked!;
+      assert.ok(Math.abs(d - p.progress * 2 * (w.half + 0.82)) < 1e-9);
+      const y = height(p.x, p.z) + (p.elevation ?? 0) + 0.018;
+      const footing = crossingGround(p, height, y);
+      assert.ok(footing);
+      p.style = [5, 9, 1, 0][j];
+      rig.move(p, y, time, 0, n % 2 === 0, footing);
+      rig.mesh.updateMatrixWorld(true);
+      samples++;
+      let soles = 0,
+        touch = 0;
+      for (let i = 0; i < rig.mesh.count; i++) {
+        rig.mesh.getColorAt(i, color);
+        if (color.getHex() !== 0xe4ddca) continue;
+        rig.mesh.getMatrixAt(i, mat);
+        const side = soles++;
+        if (Math.abs(mat.elements[6]) > 1e-10) {
+          prev[side] = undefined;
+          continue;
+        }
+        const foot = new T.Vector3(0, -1, 0)
+          .applyMatrix4(mat)
+          .applyMatrix4(rig.mesh.matrixWorld);
+        const depth = Math.abs(frame(foot, w.axis).q) - w.half;
+        const patch: Patch = { material: "asphalt", height: 0 };
+        pilarContact(foot, p.yaw, patch, 0.001);
+        const paint = depth > -0.065 || (patch.paintShare ?? 0) > 0.5;
+        const expected =
+          height(foot.x, foot.z) +
+          (depth > 0 ? reinaSlab(0, depth) : paint ? 0.018 : 0.002);
+        maxHeight = Math.max(maxHeight, Math.abs(foot.y - expected));
+        if (depth > 0) onRamp++;
+        if (prev[side]) {
+          maxDrift = Math.max(maxDrift, foot.distanceTo(prev[side]!));
+          contacts++;
+        }
+        prev[side] = foot;
+        touch++;
+      }
+      assert.equal(soles, 2);
+      assert.ok(touch > 0);
+      if (p.progress === 1) {
+        crossings++;
+        prev.length = 0;
+      }
+    }
+    assert.equal(directions.size, 2);
+    assert.equal(crossings, 2);
+  }
+  console.log({ samples, contacts, onRamp, maxDrift, maxHeight });
+  assert.ok(samples > 3400 && contacts > 3500 && onRamp > 300);
+  assert.ok(maxDrift < 1e-5 && maxHeight < 1e-5);
+});
+
+test("Ropa y brazos · giro opuesto a la pierna, malla continua y retirada al alejarse", () => {
+  const actor = new Pedestrian(0);
+  for (let style = 0; style < 15; style++) {
+    const p = {
+      x: 0,
+      z: 0,
+      yaw: 0,
+      walking: true,
+      progress: 0.4,
+      style,
+      distanceWalked: 0.32,
+    };
+    actor.move(p, 0, 0.4);
+    const cloth = actor.mesh.children[0].children[0] as T.Mesh;
+    assert.ok(cloth.visible && cloth.castShadow);
+    const xyz = cloth.geometry.getAttribute("position");
+    assert.ok(xyz.array.every(Number.isFinite));
+    const normals = cloth.geometry.getAttribute("normal");
+    const v = new T.Vector3();
+    for (let i = 0; i < normals.count; i++) {
+      assert.ok(
+        Math.abs(v.fromBufferAttribute(normals, i).length() - 1) < 1e-5,
+      );
+    }
+    const a = new T.Matrix4(),
+      color = new T.Color();
+    let hands = 0;
+    for (let i = 0; i < actor.mesh.count; i++) {
+      actor.mesh.getMatrixAt(i, a);
+      actor.mesh.getColorAt(i, color);
+      const [x, , z] = new T.Vector3().setFromMatrixPosition(a).toArray();
+      if (color.getHex() === 0xe4ddca) assert.ok(x * z < 0);
+      if (Math.abs(a.elements[0] - 0.035) < 1e-6 && Math.abs(x) > 0.2) {
+        assert.ok(x * z > 0);
+        hands++;
+      }
+    }
+    assert.equal(hands, 2);
+    actor.move(p, 0, 0.4, 0, false);
+    assert.ok(!cloth.visible);
+    actor.move(p, 0, 0.4);
+    actor.prepare(true);
+    actor.standby();
+    assert.ok(!cloth.visible);
+    actor.prepare(false);
+  }
+});
+
+test("Siete Palmas · el peatón del frente comercial conserva los metros acumulados al cruzar el refugio", () => {
+  const sim = new AvenueCrossings("mall");
+  const watch = { x: 45249, z: 12045, yaw: 0 };
+  let frames = 0,
+    legs = 0,
+    length = 0;
+  let prev: (typeof sim.walkers)[number] | undefined;
+  for (let i = 0; i < 1800; i++) {
+    sim.tick(i / 60, watch, [], [], () => true);
+    const p = sim.walkers[0];
+    assert.ok(p);
+    if (prev) {
+      const step = p.distanceWalked! - prev.distanceWalked!;
+      assert.ok(Math.abs(step - distance(p, prev)) < 1e-7);
+      length += step;
+      frames++;
+    }
+    prev = p;
+    if (p.progress === 1 && ++legs === 3) break;
+  }
+  assert.equal(legs, 3);
+  assert.ok(frames > 1700 && Math.abs(length - 34.26046) < 0.00001);
+});

@@ -226,7 +226,11 @@ export function acrossFarinos(node: number | undefined, t: number) {
   const crossing = farinosWalk(node);
   if (!crossing) return;
   const q = (t - 0.5) * (crossing.count + 2.4);
-  return { ...at(0, q, crossing), yaw: crossing.yaw + Math.PI / 2 };
+  return {
+    ...at(0, q, crossing),
+    yaw: crossing.yaw + Math.PI / 2,
+    distanceWalked: t * (crossing.count + 2.4),
+  };
 }
 // Keep the posts on the verge or the island, outside both running lanes.
 export function signalMount(node: number, edge: number, p: Point) {

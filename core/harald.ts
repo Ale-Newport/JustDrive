@@ -100,6 +100,7 @@ export function flickPerson(w: Pose, node: number, time: number) {
     yaw: w.yaw + Math.PI / 2,
     progress,
     walking: !phase.waiting,
+    distanceWalked: progress * 12.8,
     elevation: haraldPavement(p) ? 0 : 0.02,
   };
 }

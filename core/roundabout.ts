@@ -310,6 +310,7 @@ export function onStripes(p: Pose, id: number, t: number) {
   return {
     ...(lateral ? uv(stripe.station, station) : uv(station, stripe.station)),
     yaw: rot + (dir < 0 ? Math.PI : 0),
+    distanceWalked: t * (stripe.last - stripe.first + 3.1),
   };
 }
 

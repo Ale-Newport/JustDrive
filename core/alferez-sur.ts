@@ -214,7 +214,7 @@ for (const { u, half, stripes } of upperCrossings) {
 }
 export function acrossUpper(fraction: number) {
   const p = upperPoint(upperZebra, (fraction - 0.5) * 12.8);
-  return { ...p, yaw: p.yaw + Math.PI / 2 };
+  return { ...p, yaw: p.yaw + Math.PI / 2, distanceWalked: fraction * 12.8 };
 }
 const marked = indexPaint(upperStrokes),
   cover = coverage(upperStrokes);

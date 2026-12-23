@@ -134,6 +134,7 @@ export class OuterWalks {
     this.person = {
       ...courtPoint(s, (s.lo + s.hi) * 0.5, q),
       yaw: this.yaw + (this.direction * Math.PI) / 2,
+      distanceWalked: (this.right + 4.22) * progress,
       walking: this.entered !== undefined && progress < 1,
       progress,
     };
@@ -248,6 +249,7 @@ export class CycleTraffic {
       this.person = {
         ...atCourt(crossingU, side),
         yaw: matias.yaw - (this.side * Math.PI) / 2,
+        distanceWalked: 13.39 * progress,
         walking: this.entered !== undefined && progress < 1,
         progress,
       };

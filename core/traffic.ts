@@ -1730,14 +1730,15 @@ export function walker(net: Network, i: number, t: number) {
   if (s) return traverse(s, u);
   const platform = net.devices.nodes.get(net.to(i));
   const a = platform ?? net.point(i, 1),
-    k =
-      (u - 0.5) * ((platform ? platform.halfWidth * 2 : width(net.way(i))) + 3);
+    span = (platform ? platform.halfWidth * 2 : width(net.way(i))) + 3,
+    k = (u - 0.5) * span;
   return (
     acrossFarinos(net.controls.get(net.to(i))?.[1], u) ??
     acrossAlferez(net.controls.get(net.to(i))?.[1], a, u) ??
     acrossFeria(net.controls.get(net.to(i))?.[1], a, u) ??
     onStripes(a, net.way(i)[0], u) ?? {
       x: a.x - Math.sin(a.yaw) * k,
+      distanceWalked: u * span,
       z: a.z + Math.cos(a.yaw) * k,
       yaw: a.yaw + Math.PI / 2,
     }

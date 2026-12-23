@@ -185,6 +185,7 @@ export class AvenueCrossings {
         z: first.z + dz * progress,
         yaw: Math.atan2(dz, dx),
         walking: trip.depart !== undefined,
+        distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
         progress,
       };
       this.walkers.push(
@@ -194,7 +195,6 @@ export class AvenueCrossings {
               ...person,
               style: j,
               crossingNode: crossing?.node,
-              distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
               elevation:
                 j >= radialStart
                   ? radialFoot(radialArms[j - radialStart], person)

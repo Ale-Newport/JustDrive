@@ -182,6 +182,7 @@ import {
 } from "./pavement.ts";
 import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 import { roadMaterial } from "../../core/surface.ts";
+import { crossingGround } from "./street-gait.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { Skyline, buildingHeight } from "./skyline.ts";
@@ -2919,16 +2920,20 @@ export class World {
         "steps" in pos && pos.steps
           ? stepElevation(this.net, pos.steps.fraction)
           : undefined;
+      const originY = stair
+        ? stair.y + 0.012
+        : this.height(pos.x, pos.z) +
+          elevation +
+          ("stride" in pos && pos.stride ? 0 : 0.018);
       this.people[index].move(
         pos,
-        stair
-          ? stair.y + 0.012
-          : this.height(pos.x, pos.z) +
-              elevation +
-              ("stride" in pos && pos.stride ? 0 : 0.018),
+        originY,
         t,
         stair?.pitch,
         distance(pos, p) < 26,
+        "crossingNode" in pos
+          ? crossingGround(pos, this.height, originY)
+          : undefined,
       );
     }
     this.people.forEach((g, i) => {

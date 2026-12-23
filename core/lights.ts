@@ -225,6 +225,7 @@ export function traverse(s: Site, k: number) {
   if (!owner) return;
   const p = {
     x: a.x + k * (b.x - a.x),
+    distanceWalked: k * Math.hypot(b.x - a.x, b.z - a.z),
     z: a.z + k * (b.z - a.z),
     yaw: Math.atan2(b.z - a.z, b.x - a.x),
   };
@@ -235,7 +236,6 @@ export function traverse(s: Site, k: number) {
         walking: true,
         progress: k,
         elevation: avenueFoot(p),
-        distanceWalked: k * Math.hypot(b.x - a.x, b.z - a.z),
       }
     : p;
 }
