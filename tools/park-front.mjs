@@ -24,6 +24,7 @@ try {
     }),
   );
   await page.goto(url);
+  const mall = process.argv.includes("--mall");
   const junction = process.argv.includes("--alferez");
   const feria = process.argv.includes("--feria");
   const central = process.argv.includes("--central");
@@ -31,7 +32,7 @@ try {
     rain = process.argv.includes("--rain"),
     night = process.argv.includes("--night");
   const draw = await page.evaluateHandle(
-    async ({ low, rain, night, central, feria, junction }) => {
+    async ({ low, rain, night, central, feria, junction, mall }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance } = await import("/core/vehicle.ts");
       const { View } = await import("/apps/web/view.ts");
@@ -65,6 +66,12 @@ try {
       } = await import("/core/alferez.ts");
       const { frame } = await import("/core/light-frame.ts");
       const net = await load();
+      const {
+        boulevards: roads,
+        mallLocal,
+        mallMarks,
+        mallGrates,
+      } = await import("/core/mall.ts");
       await net.loadSurface();
       const view = new View(net, {
         ...settings,
@@ -75,26 +82,35 @@ try {
         hour: night ? 22 : 14,
       });
       return async ([name, u, mode, eye, target, arm]) => {
-        const a = junction ? undefined : approaches[arm];
-        const local = junction
-          ? [...alferez.stripes, northAxis, southAxis, westAxis, eastAxis][arm]
-          : null;
+        const a = junction || mall ? undefined : approaches[arm];
+        const road = mall ? roads[arm < 8 ? arm >> 1 : arm - 8] : undefined;
+        const local = mall
+          ? arm < 8
+            ? road.crossings[arm % 2]
+            : road
+          : junction
+            ? [...alferez.stripes, northAxis, southAxis, westAxis, eastAxis][
+                arm
+              ]
+            : null;
         const pointAt = (u, q) =>
           local
             ? at(u, q, local)
             : a
               ? radial(a, u, q)
               : at(u, q, central || feria ? signal : homeSite);
-        const site = local
-            ? at(u, 1.56, [northAxis, southAxis][arm] ?? local)
-            : pointAt(
-                u,
-                a ? a.axis - 1.56 : central || feria ? 1.56 : southLane(u),
-              ),
+        const site = mall
+            ? at(arm < 8 && arm % 2 ? road.length - u : u, 1.56, road)
+            : local
+              ? at(u, 1.56, [northAxis, southAxis][arm] ?? local)
+              : pointAt(
+                  u,
+                  a ? a.axis - 1.56 : central || feria ? 1.56 : southLane(u),
+                ),
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
-          yaw: a ? a.yaw + Math.PI : net.segment(edge).yaw,
+          yaw: mall ? road.yaw : a ? a.yaw + Math.PI : net.segment(edge).yaw,
         });
         view.mode = mode;
         view.edge = edge;
@@ -142,7 +158,9 @@ try {
               const p = (i) => [uv.getY(i), uv.getZ(i)];
               for (let i = 0; i < uv.count; i += 3)
                 if (
-                  junction ? uv.getX(i) <= -10 : uv.getX(i) === (a ? -9 : -5)
+                  junction || mall
+                    ? uv.getX(i) <= -10
+                    : uv.getX(i) === (a ? -9 : -5)
                 ) {
                   panels.push([p(i), p(i + 1), p(i + 2), uv.getX(i)]);
                 }
@@ -157,23 +175,40 @@ try {
             const l = cross(a, b),
               m = cross(b, c),
               r = cross(c, a);
+            if (Math.abs(l + m + r) < 1e-8) return false;
             return Math.min(l, m, r) >= -1e-5 || Math.max(l, m, r) <= 1e-5;
           };
           let samples = 0,
             index = -1;
+          const belongs = ({ a, b }) => {
+            const { u, q } = frame(
+              { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2 },
+              road,
+            );
+            return (
+              Math.abs(q) < 7 &&
+              u >= -7 &&
+              u <= road.length + 7 &&
+              Number(u > road.length * 0.5) === arm % 2
+            );
+          };
+          const ink = mall ? mallMarks.filter(belongs) : [];
+          const grates = mall ? mallGrates.filter(belongs) : [];
           for (const {
             a: [u, q],
             b: [v, r],
             width,
-          } of junction
-            ? [...alferezMarks, ...alferezGrates]
-            : feria
-              ? a
-                ? feriaMarks
-                : northStrokes
-              : central
-                ? [...centralStrokes, ...centralBlue, ...centralDrains]
-                : [...homeStrokes, ...homeDrains]) {
+          } of mall
+            ? [...ink, ...grates].map(mallLocal)
+            : junction
+              ? [...alferezMarks, ...alferezGrates]
+              : feria
+                ? a
+                  ? feriaMarks
+                  : northStrokes
+                : central
+                  ? [...centralStrokes, ...centralBlue, ...centralDrains]
+                  : [...homeStrokes, ...homeDrains]) {
             index++;
             const length = Math.hypot(v - u, r - q);
             for (const t of [0.01, 0.5, 0.99])
@@ -187,6 +222,12 @@ try {
                       (!junction ||
                         index < alferezMarks.length ||
                         panel[3] === -11 - (index - alferezMarks.length)) &&
+                      (!mall ||
+                        index < ink.length ||
+                        panel[3] ===
+                          -11 -
+                            alferezGrates.length -
+                            mallGrates.indexOf(grates[index - ink.length])) &&
                       contains(panel, x, z),
                   )
                 )
@@ -199,39 +240,46 @@ try {
         if (crossing && !night) {
           view.renderer.render(view.scene, view.cam);
           const starts = [0, 21, 31, 38, 45];
-          const stripes = local
-            ? alferezMarks
-                .slice(starts[arm], starts[arm + 1])
-                .map(({ a, b, width }) => {
-                  const relative = ([x, z]) =>
-                    frame({ x: x + alferez.x, z: z + alferez.z }, local);
-                  const { u, q } = relative(a);
-                  return [
+          const stripes = mall
+            ? local.stripes.map(({ q, start, end, width }) => [
+                q,
+                (start + end) / 2,
+                q - width / 2,
+                q + width / 2,
+              ])
+            : local
+              ? alferezMarks
+                  .slice(starts[arm], starts[arm + 1])
+                  .map(({ a, b, width }) => {
+                    const relative = ([x, z]) =>
+                      frame({ x: x + alferez.x, z: z + alferez.z }, local);
+                    const { u, q } = relative(a);
+                    return [
+                      q,
+                      (u + relative(b).u) * 0.5,
+                      q - width / 2,
+                      q + width / 2,
+                    ];
+                  })
+              : a
+                ? a.stripes.map(({ q, start, end, width }) => [
                     q,
-                    (u + relative(b).u) * 0.5,
+                    (start + end) / 2,
                     q - width / 2,
                     q + width / 2,
-                  ];
-                })
-            : a
-              ? a.stripes.map(({ q, start, end, width }) => [
-                  q,
-                  (start + end) / 2,
-                  q - width / 2,
-                  q + width / 2,
-                ])
-              : central
-                ? signalMarks(signal)
-                    .slice(0, 20)
-                    .map(({ left, right, lo, hi }) => [
-                      (left + right) / 2,
-                      (lo + hi) / 2,
-                      left,
-                      right,
-                    ])
-                : paint
-                    .slice(2)
-                    .map(([a, b, l, r]) => [(l + r) / 2, 208.74, l, r]);
+                  ])
+                : central
+                  ? signalMarks(signal)
+                      .slice(0, 20)
+                      .map(({ left, right, lo, hi }) => [
+                        (left + right) / 2,
+                        (lo + hi) / 2,
+                        left,
+                        right,
+                      ])
+                  : paint
+                      .slice(2)
+                      .map(([a, b, l, r]) => [(l + r) / 2, 208.74, l, r]);
           const source = view.renderer.domElement;
           const { width, height } = source;
           const ctx = new OffscreenCanvas(width, height).getContext("2d");
@@ -317,119 +365,143 @@ try {
         };
       };
     },
-    { low, rain, night, central, feria, junction },
+    { low, rain, night, central, feria, junction, mall },
   );
-  for (const shot of junction
+  for (const shot of mall
     ? [
-        ...[-20, 13, -12, -12].map((u, i) => [
+        ...Array.from({ length: 8 }, (_, i) => [
           "zebra" + i,
-          u,
+          14,
           2,
-          [0.4, 0, i === 0 ? 14.4 : 7.3],
+          [0.38, 0, 8.85],
           [0, 0, 0],
           i,
         ]),
-        ["stop", -24, 2, [-19, 2.1, 1.4], [-8, 2, 0.28], 4],
-        ["cab", -20, 1, null, null, 4],
-        ["overview", -15, 2, [-26, 6, 16], [2, 1, 0], 4],
-        ["ramp", -20, 2, [-0.3, 9, 0.72], [1.5, 11, 0.05], 0],
-        ["south", 26, 2, [21, 1.7, 1.6], [-4, 1.8, 0], 5],
-        ["tile", 52, 2, [52, -9, 1.48], [30, -8, 0.14], 5],
-        ["parking", 68, 2, [64, 1.5, 2.6], [43, 2, 0.16], 5],
-        ["west", 34, 2, [27, -1.7, 1.38], [5, -1.54, 0.56], 6],
-        ["east", 32, 2, [19, 1.54, 1.58], [41, 1.55, 0.56], 7],
-        ["avenue", 35, 2, [15, -1.5, 1.5], [-5, -1.5, 0.75], 7],
-        ["yield", 14, 2, [8, -1.36, 1.51], [-12, -1.4, 0.51], 5],
-        ["grate", 32, 2, [22.85, 3.04, 0.82], [24.12, 3.72, 0.03], 7],
-        ["corner", 21, 2, [13, 6, 2.3], [0, 0, 0.7], 6],
+        ["cab", 20, 1, null, null, 8],
+        ["facade", 38, 2, [23, 1.4, 1.65], [63, 6, 2.1], 8],
+        ["parade", 45, 2, [28, -11, 1.6], [52, -11, 0.4], 8],
+        ["mall", 75, 2, [57, -3.3, 4], [119, 12, 1], 8],
+        ["island", 168, 2, [179, -10, 2], [218, -8, 2], 8],
+        ["north", 109, 2, [115, 1, 1.55], [152, 1, 1.1], 9],
+        ["grate", 59, 2, [58.64, 4.52, 0.83], [59.8, 5.55, 0.09], 8],
+        ["approach", 117, 2, [118, 1.62, 1.79], [148, -0.1, 0.22], 10],
+        ["ramp", 11, 2, [-1, 3.8, 0.89], [1.5, 6.51, 0.02], 11],
+        ["south", 68, 2, [65, -28, 16], [12, 7, 3], 10],
+        ["lane", 126, 2, [123, 1.22, 1.55], [152, 1.37, 1.1], 11],
       ]
-    : feria
+    : junction
       ? [
-          ...[29.05, 31.55, 32.62, 25.75].map((u, i) => [
+          ...[-20, 13, -12, -12].map((u, i) => [
             "zebra" + i,
-            u + 11,
+            u,
             2,
-            [u + 0.35, i === 1 ? -1 : 0, 7.24],
-            [u, i === 1 ? -1 : 0, 0],
+            [0.4, 0, i === 0 ? 14.4 : 7.3],
+            [0, 0, 0],
             i,
           ]),
-          ["overview", 43, 2, [29, 9, 24], [4, 0, 0], 1],
-          ["island", 40, 2, [14, -4, 3.8], [0, 0, 1.26], 0],
-          ["inlay", 40, 2, [7, -2.3, 1.31], [0.6, 0, 0.42], 0],
-          ["crown", 41, 2, [13, -2, 2.1], [0, 0, 4], 1],
-          ["entry", 44, 2, [38, -2.81, 1.5], [21, -2.8, 0.47], 1],
-          ["cab", 39, 1, null, null, 1],
-          ["palm", 43, 2, [23, -3.3, 1.47], [4, 0, 1.38], 3],
-          ["exit", 41, 2, [11, 5.9, 1.54], [28, 4.21, 0.2], 3],
-          ["lip", 44, 2, [34.87, -5.7, 0.74], [30.7, -6.53, 0.1], 1],
-          ["avenue", 41, 2, [36, -3, 1.4], [14, -3, 0.65], 0],
-          ["borreras", 43, 2, [36, -1.47, 1.39], [14, -1.4, 0.53], 2],
-          ["northLink", -246, 2, [-286, -1.3, 1.64], [-309, -1.6, 0.72]],
-          ["school", -247, 2, [-256, 0.95, 1.6], [-219, 0.84, 0.35]],
-          ["junction", -202, 2, [-208, 1.6, 2.1], [-189, 0.21, 0.56]],
-          ["dashes", -181, 2, [-170, -1.7, 1.5], [-194, -1, 0.3]],
+          ["stop", -24, 2, [-19, 2.1, 1.4], [-8, 2, 0.28], 4],
+          ["cab", -20, 1, null, null, 4],
+          ["overview", -15, 2, [-26, 6, 16], [2, 1, 0], 4],
+          ["ramp", -20, 2, [-0.3, 9, 0.72], [1.5, 11, 0.05], 0],
+          ["south", 26, 2, [21, 1.7, 1.6], [-4, 1.8, 0], 5],
+          ["tile", 52, 2, [52, -9, 1.48], [30, -8, 0.14], 5],
+          ["parking", 68, 2, [64, 1.5, 2.6], [43, 2, 0.16], 5],
+          ["west", 34, 2, [27, -1.7, 1.38], [5, -1.54, 0.56], 6],
+          ["east", 32, 2, [19, 1.54, 1.58], [41, 1.55, 0.56], 7],
+          ["avenue", 35, 2, [15, -1.5, 1.5], [-5, -1.5, 0.75], 7],
+          ["yield", 14, 2, [8, -1.36, 1.51], [-12, -1.4, 0.51], 5],
+          ["grate", 32, 2, [22.85, 3.04, 0.82], [24.12, 3.72, 0.03], 7],
+          ["corner", 21, 2, [13, 6, 2.3], [0, 0, 0.7], 6],
         ]
-      : central
+      : feria
         ? [
-            ["exit", -202, 2, [-214, -3.18, 2.1], [-201, -9, 0.45]],
-            ["north", -146, 2, [-149, 1.3, 1.6], [-118, 1.5, 0.4]],
-            ["avenue", -95, 1],
-            ["inbound", -75, 2, [-75, 1.46, 1.35], [-39, 0.8, 0.86]],
-            ["private", -52, 2, [-53, -3.3, 2.4], [-46, -9, 0.45]],
-            ["hill", -47, 2, [-46, -1.1, 7.34], [-47, -28, 3.8]],
-            ["watch", -48, 2, [-53, 9.3, 1.47], [-23, 13.2, 1.26]],
-            ["entry", -44, 2, [-45, 11.3, 1.67], [-41.8, 20.8, 1.43]],
-            ["garden", -42, 2, [-35, 23.8, 6.42], [-43, 14, 0.32]],
-            ["diagonal", -39, 2, [-43, 14.6, 13], [-42.86, 14.6, 0]],
-            ["square", -37, 2, [-65, 16, 14], [-29, 11, 0.33]],
-            ["walk", -24, 2, [-31, 16, 1.53], [-54, 12, 1.37]],
-            ["corner", -22, 2, [-21, 1.73, 1.4], [2, 1.2, 1.4]],
-            ["blue", -16, 2, [-17, 2.8, 3.8], [-11, 4.2, 0]],
-            ["bay", -16, 2, [-15.3, 7.15, 1.52], [-5, 4.8, 0.4]],
-            ["cab", -12, 1],
-            ["approach", -12, 2, [-9, 1.7, 1.31], [5, 0.14, 0.53]],
-            ["dots", -11, 2, [0.81, 0, 10.2], [1, 0, 0]],
-            ["lamp", -8, 2, [-5, 4.55, 1.51], [-0.41, 5.83, 2.31]],
-            ["lens", -8, 2, [-2.15, 5.61, 2.95], [-0.65, 5.81, 2.87]],
-            ["lip", -7, 2, [-2.8, 4.72, 0.66], [1.3, 5.8, 0.09]],
-            ["pedestrian", 10, 2, [1.3, 8.35, 1.66], [0.68, -7.3, 1.1]],
-            ["reverse", 17, 2, [12, -1.62, 1.44], [-2, -1.03, 0.72]],
-            ["portal", 20, 2, [10, 3.4, 2.6], [-4, -13, 4]],
-            ["link", 29, 2, [34, -2.36, 1.36], [19, -2, 0.15]],
+            ...[29.05, 31.55, 32.62, 25.75].map((u, i) => [
+              "zebra" + i,
+              u + 11,
+              2,
+              [u + 0.35, i === 1 ? -1 : 0, 7.24],
+              [u, i === 1 ? -1 : 0, 0],
+              i,
+            ]),
+            ["overview", 43, 2, [29, 9, 24], [4, 0, 0], 1],
+            ["island", 40, 2, [14, -4, 3.8], [0, 0, 1.26], 0],
+            ["inlay", 40, 2, [7, -2.3, 1.31], [0.6, 0, 0.42], 0],
+            ["crown", 41, 2, [13, -2, 2.1], [0, 0, 4], 1],
+            ["entry", 44, 2, [38, -2.81, 1.5], [21, -2.8, 0.47], 1],
+            ["cab", 39, 1, null, null, 1],
+            ["palm", 43, 2, [23, -3.3, 1.47], [4, 0, 1.38], 3],
+            ["exit", 41, 2, [11, 5.9, 1.54], [28, 4.21, 0.2], 3],
+            ["lip", 44, 2, [34.87, -5.7, 0.74], [30.7, -6.53, 0.1], 1],
+            ["avenue", 41, 2, [36, -3, 1.4], [14, -3, 0.65], 0],
+            ["borreras", 43, 2, [36, -1.47, 1.39], [14, -1.4, 0.53], 2],
+            ["northLink", -246, 2, [-286, -1.3, 1.64], [-309, -1.6, 0.72]],
+            ["school", -247, 2, [-256, 0.95, 1.6], [-219, 0.84, 0.35]],
+            ["junction", -202, 2, [-208, 1.6, 2.1], [-189, 0.21, 0.56]],
+            ["dashes", -181, 2, [-170, -1.7, 1.5], [-194, -1, 0.3]],
           ]
-        : [
-            ["start", 42, 1],
-            ["bay", 44, 2, [34, 1, 1.48], [60, 1.44, 0.84]],
-            ["inlay", 66, 2, [62, -1.47, 2], [68, -1.1, 0.1]],
-            ["gutter", 70, 2, [58.7, -4.65, 0.83], [60.4, -5.43, 0]],
-            ["houses", 100, 2, [87, 0.38, 1.67], [116, -6.8, 2.1]],
-            ["palm", 137, 2, [116, 31, 5], [150, 31, 1.6]],
-            ["stairs", 149, 2, [144, 30.6, 2.25], [164, 30.6, 0]],
-            ["steps", 148, 2, [151, 21.5, 6.1], [167, 31, 0.1]],
-            ["landing", 157, 2, [187, 32, 12], [162, 32, 0]],
-            ["treads", 156, 2, [158, 30.6, 1.36], [166, 30.6, 0.32]],
-            ["venue", 174, 1],
-            ["approach", 180, 2, [190, 1.3, 1.32], [212, 1.12, 0.55]],
-            ["signal", 190, 2, [200, 1.42, 1.32], [211, -0.36, 0]],
-            ["crossing", 192, 2, [208.5, 0, 10.22], [208.74, 0, 0]],
-            ["access", 202, 2, [218, -4.43, 2.4], [211, -6.5, 0]],
-            ["return", 201, 2, [217, -1.95, 1.38], [200, -0.55, 0.5]],
-            ["sport", 224, 2, [201, 30, 9.5], [226, 34, 0]],
-            ["south", 235, 2, [257, 29, 17], [223, 35, 0]],
-          ]) {
+        : central
+          ? [
+              ["exit", -202, 2, [-214, -3.18, 2.1], [-201, -9, 0.45]],
+              ["north", -146, 2, [-149, 1.3, 1.6], [-118, 1.5, 0.4]],
+              ["avenue", -95, 1],
+              ["inbound", -75, 2, [-75, 1.46, 1.35], [-39, 0.8, 0.86]],
+              ["private", -52, 2, [-53, -3.3, 2.4], [-46, -9, 0.45]],
+              ["hill", -47, 2, [-46, -1.1, 7.34], [-47, -28, 3.8]],
+              ["watch", -48, 2, [-53, 9.3, 1.47], [-23, 13.2, 1.26]],
+              ["entry", -44, 2, [-45, 11.3, 1.67], [-41.8, 20.8, 1.43]],
+              ["garden", -42, 2, [-35, 23.8, 6.42], [-43, 14, 0.32]],
+              ["diagonal", -39, 2, [-43, 14.6, 13], [-42.86, 14.6, 0]],
+              ["square", -37, 2, [-65, 16, 14], [-29, 11, 0.33]],
+              ["walk", -24, 2, [-31, 16, 1.53], [-54, 12, 1.37]],
+              ["corner", -22, 2, [-21, 1.73, 1.4], [2, 1.2, 1.4]],
+              ["blue", -16, 2, [-17, 2.8, 3.8], [-11, 4.2, 0]],
+              ["bay", -16, 2, [-15.3, 7.15, 1.52], [-5, 4.8, 0.4]],
+              ["cab", -12, 1],
+              ["approach", -12, 2, [-9, 1.7, 1.31], [5, 0.14, 0.53]],
+              ["dots", -11, 2, [0.81, 0, 10.2], [1, 0, 0]],
+              ["lamp", -8, 2, [-5, 4.55, 1.51], [-0.41, 5.83, 2.31]],
+              ["lens", -8, 2, [-2.15, 5.61, 2.95], [-0.65, 5.81, 2.87]],
+              ["lip", -7, 2, [-2.8, 4.72, 0.66], [1.3, 5.8, 0.09]],
+              ["pedestrian", 10, 2, [1.3, 8.35, 1.66], [0.68, -7.3, 1.1]],
+              ["reverse", 17, 2, [12, -1.62, 1.44], [-2, -1.03, 0.72]],
+              ["portal", 20, 2, [10, 3.4, 2.6], [-4, -13, 4]],
+              ["link", 29, 2, [34, -2.36, 1.36], [19, -2, 0.15]],
+            ]
+          : [
+              ["start", 42, 1],
+              ["bay", 44, 2, [34, 1, 1.48], [60, 1.44, 0.84]],
+              ["inlay", 66, 2, [62, -1.47, 2], [68, -1.1, 0.1]],
+              ["gutter", 70, 2, [58.7, -4.65, 0.83], [60.4, -5.43, 0]],
+              ["houses", 100, 2, [87, 0.38, 1.67], [116, -6.8, 2.1]],
+              ["palm", 137, 2, [116, 31, 5], [150, 31, 1.6]],
+              ["stairs", 149, 2, [144, 30.6, 2.25], [164, 30.6, 0]],
+              ["steps", 148, 2, [151, 21.5, 6.1], [167, 31, 0.1]],
+              ["landing", 157, 2, [187, 32, 12], [162, 32, 0]],
+              ["treads", 156, 2, [158, 30.6, 1.36], [166, 30.6, 0.32]],
+              ["venue", 174, 1],
+              ["approach", 180, 2, [190, 1.3, 1.32], [212, 1.12, 0.55]],
+              ["signal", 190, 2, [200, 1.42, 1.32], [211, -0.36, 0]],
+              ["crossing", 192, 2, [208.5, 0, 10.22], [208.74, 0, 0]],
+              ["access", 202, 2, [218, -4.43, 2.4], [211, -6.5, 0]],
+              ["return", 201, 2, [217, -1.95, 1.38], [200, -0.55, 0.5]],
+              ["sport", 224, 2, [201, 30, 9.5], [226, 34, 0]],
+              ["south", 235, 2, [257, 29, 17], [223, 35, 0]],
+            ]) {
     const select = process.argv.slice(2).filter((s) => !s.startsWith("--"));
     if (select.length && !select.includes(shot[0])) continue;
     const row = await draw.evaluate((fn, params) => fn(params), shot);
     console.log(JSON.stringify(row));
     await page.screenshot({
       path:
-        (junction
-          ? ".cache/alferez49-"
-          : feria
-            ? ".cache/feria48-"
-            : central
-              ? ".cache/central47-"
-              : ".cache/park46-") +
+        (mall
+          ? ".cache/mall50-"
+          : junction
+            ? ".cache/alferez49-"
+            : feria
+              ? ".cache/feria48-"
+              : central
+                ? ".cache/central47-"
+                : ".cache/park46-") +
         (low ? "low-" : "") +
         (rain ? "rain-" : "") +
         (night ? "night-" : "") +
@@ -464,12 +536,16 @@ try {
     }
     assert.equal(
       row.way,
-      junction
-        ? [
-            158805039, 158805039, 158895473, 158895473, 158805039, 158805039,
-            32196767, 158895473,
-          ][shot[5]]
-        : ([32196767, 32196776, 44886892, 1248256105][shot[5]] ?? 32196776),
+      mall
+        ? [31545092, 31545102, 1332411819, 197021776][
+            shot[5] < 8 ? shot[5] >> 1 : shot[5] - 8
+          ]
+        : junction
+          ? [
+              158805039, 158805039, 158895473, 158895473, 158805039, 158805039,
+              32196767, 158895473,
+            ][shot[5]]
+          : ([32196767, 32196776, 44886892, 1248256105][shot[5]] ?? 32196776),
     );
     assert.equal(row.sectors, low ? 9 : 25);
     assert.equal(row.blocked, false);

@@ -647,14 +647,26 @@ El segundo edificio conserva la altura base de 18 m y añade los cuerpos de 20 m
 
 Se estudian las calzadas a ambos lados de la mediana en dos tramos de unos 195 y 136 m. La suma de los cuatro ejes es de 662,3 m. La [glorieta intermedia](#rotonda-doctor-manuel-paradas-fariñós) tiene un modelo propio. Las [peticiones de ortofoto y sus huellas](../geo/north.json) fijan una ventana de 480 × 580 m a 20 cm por píxel en EPSG:4083. Se comparan PNOA de máxima actualidad y PNOA 2021 del [IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web), © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-| Nodos OSM según el sentido de marcha | Calzada | Franjas | Largo estimado por franja | Fuente elegida en cada paso |
-|---|---|---|---|---|
-| 4278024201 y 2536323717 | Norte del cruce, hacia el sur | 10 y 10 | 4,7 y 5,0 m | Actual y 2021 |
-| 2536323723 y 4278024200 | Norte del cruce, hacia el parque | 10 y 9 | 5,0 y 4,9 m | Actual y actual |
-| 352988331 y 4275734738 | Sur del cruce, hacia el sur | 10 y 9 | 4,0 y 4,0 m | Actual y actual |
-| 4275734737 y 1942791751 | Sur del cruce, hacia el parque | 9 y 10 | 4,0 y 4,1 m | 2021 y 2021 |
+Se corrigió el recuento inicial de 77 a 80 franjas. El [segundo análisis](../geo/mall_walk.py) amplía la búsqueda hasta 7 m a ambos lados, toma la mediana en los 2,5 m centrales y mide el ancho a media prominencia de cada máximo. El muestreo interpolado cada 5 cm sirve para ajustar perfiles dentro de la imagen de 20 cm. Las medidas siguientes describen el modelo.
 
-Se conserva el perfil con más picos de pintura de separación regular a menos de un metro del nodo. A igualdad se prefiere el vuelo de máxima actualidad. Se representa medio metro de pintura por metro de paso. El [contacto](../core/mall.ts) y la [escena](../apps/web/boulevard.ts) comparten el centro, orientación y número de franjas. La sombra o el desgaste pueden ocultar otras marcas. La sección de 9,86 m entre bordillos, las luminarias y las zonas de rebaje son estimaciones. El ancho entre marcas se calcula por calzada. Falta comprobar la situación actual en calle.
+| Nodo OSM | Tramo y sentido | Longitud por franja | Franjas de máxima actualidad / 2021 | Detectadas en ambos vuelos |
+|---|---|---:|---:|---:|
+| 4278024201 | Centro, sur | 4,20–4,76 m | 10 / 0 | 9 |
+| 2536323717 | Centro, sur | 4,93–5,06 m | 0 / 10 | 4 |
+| 2536323723 | Centro, parque | 4,87–5,44 m | 10 / 0 | 10 |
+| 4278024200 | Centro, parque | 4,72–5,17 m | 0 / 10 | 6 |
+| 352988331 | Hipercor, sur | 3,59–4,21 m | 10 / 0 | 10 |
+| 4275734738 | Hipercor, sur | 3,68–4,04 m | 8 / 2 | 8 |
+| 4275734737 | Hipercor, parque | 4,03–4,11 m | 0 / 10 | 8 |
+| 1942791751 | Hipercor, parque | 4,05–4,16 m | 0 / 10 | 4 |
+
+Los [resultados por franja](../core/mall-walk.json) identifican el vuelo utilizado y las 59 coincidencias. Se da preferencia a máxima actualidad cuando al menos ocho franjas completas superan el umbral de contraste. Una sombra interrumpe dos perfiles de 2536323717. Sus centros y anchos proceden de 2021 y se estiman sus extremos con las otras ocho franjas del mismo paso. En las ocho líneas de detención se delimitaron a mano los intervalos visibles, se descartaron desviaciones superiores a 16 cm y se ajustó una recta por vuelo. En el origen de cada paso las rectas difieren entre 5 y 148 mm. Las oclusiones y la resolución limitan la precisión.
+
+![Paso de peatones con lluvia frente a El Corte Inglés en el simulador](media/felo-paso-lluvia.jpg)
+
+Las dos bandas longitudinales del paseo y 57 juntas oscuras transversales se distinguen en ambas imágenes. Hay 29 coincidencias junto al Centro Comercial Siete Palmas y 28 frente a Hipercor, a menos de 26 cm entre vuelos. Se modelan los 34 setos de OpenStreetMap, con 49 tramos que suman aproximadamente 405 m. La especie, la poda, los acabados y el despiece fino de las losas son aproximaciones visuales.
+
+![Paseo de la mediana, alineaciones de árboles y setos](media/felo-paseo.jpg)
 
 ### Carriles y cubierta frente al centro comercial
 
@@ -676,11 +688,11 @@ El [análisis lateral](../geo/mall_edge.py) compara en ambos vuelos el máximo g
 | Tramo en el sentido de circulación | Pares aceptados | Distancia lateral del borde derecho al eje OSM en el modelo |
 |---|---:|---:|
 | Centro hacia el sur | 8 | 5,50 m |
-| Centro hacia el parque | 1 | Se conserva la estimación de 4,93 m |
-| Hipercor hacia el sur | 3 | Se conserva la estimación de 4,93 m |
+| Centro hacia el parque | 7 en ventanas de 3 m | De 5,70 a 5,91 m |
+| Hipercor hacia el sur | 10 en ventanas de 3 m | De 5,04 a 4,47 m |
 | Hipercor hacia el parque | 5 | 5,825 m |
 
-En los extremos de cada tramo se mantiene la anchura derivada de las franjas peatonales. La transición ocupa 9 m. La malla de la acera, los alcorques, el desgaste del firme, la ocupación simulada, el contacto de las ruedas y la detección de salidas de la calzada comparten esa sección. Las rejillas y las juntas son aproximaciones gráficas.
+En las dos calzadas centrales de la tabla solo hubo una y tres coincidencias con ventanas de 12 m. Para aprovechar los huecos entre coches, el segundo análisis usa ventanas disjuntas de 3 m, el mismo umbral de gradiente y el mismo requisito de concordancia entre vuelos. Se ajusta una recta a los centros con residuos inferiores a 13 cm y se extrapola hasta ambos extremos. La anchura se adapta a la pintura de cada paso durante los primeros 4 m y enlaza con la sección estimada en los 10 m siguientes. La malla de la acera, los alcorques, el desgaste del firme, la ocupación simulada, el contacto de las ruedas y la detección de salidas de la calzada comparten esa sección. La posición de las 26 rejillas, el desnivel de los 16 rebajes y las luminarias son estimaciones.
 
 ![Acera, rigola y aparcamiento en el frente comercial de Siete Palmas](media/calzada-siete-palmas.jpg)
 
@@ -712,6 +724,8 @@ En las [ortofotos del IGN](../geo/north.json) de máxima actualidad y de 2021 se
 | Paso oriental | 10 franjas de unos 3,9 m | Imagen de 2021. Nodo 447597840, con oclusión parcial en la otra toma |
 
 Los bordillos exteriores y cuatro cebreados se trazaron sobre la imagen. Se interpolaron las partes bajo el arbolado y se ajustaron las uniones con la red vial. La separación de las líneas y las dimensiones de aceras, refugios, zonas verdes, báculo central, luminarias y plaza oriental son interpretaciones. Las [marcas](../core/farinos.ts) alimentan el mapa, el dibujo 3D y el contacto de los neumáticos. Los bordillos de la isleta y los cuatro encuentros exteriores reaccionan al paso de las ruedas. Los [dos refugios de la mediana](../core/farinos.ts) comparten el contorno entre malla y contacto. La altura asumida pasa de 2,3 a 16,3 cm en 1,44 m de transición. Se dejan libres los rebajes y solo se comprueba contacto lateral con tramos de altura media superior a 7,2 cm. Los vehículos de tráfico siguen el carril exterior y los [ocho enlaces](../core/farinos-lanes.ts). Quedan por contrastar el carril interior, los movimientos permitidos, los giros y la posición actual de las líneas de detención.
+
+La revisión de ambos vuelos corrigió el contorno noreste junto a la última franja oriental. Se ajustaron los extremos de dos líneas de detención de Hoya de la Gallina y el comienzo de las discontinuas al sur, parcialmente oculto por árboles. El resto del trazado y los radios se conservan. Se comprueba que la pintura quede dentro de la calzada triangulada.
 
 Los cuatro pasos de Pintor Felo Monzón contiguos al anillo se agrupan de dos en dos. Se emplean los centros y direcciones medidos de los nodos 2536323717 y 2536323723 en el norte, 352988331 y 1942791751 en el sur. La [simulación peatonal](../core/avenue-crossings.ts) enlaza una acera, la mediana y la segunda acera. Comprueba los vehículos antes de cada cruce, incluidos el jugador y quienes salen del anillo. En los dos semaforizados del sur se reserva tiempo de verde peatonal. En el norte se modela la cesión sin semáforo. La velocidad a pie de 1,28 m/s, las esperas, la afluencia y la coordinación semafórica son supuestos.
 

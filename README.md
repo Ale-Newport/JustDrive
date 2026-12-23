@@ -86,7 +86,7 @@ En **Academia → 6. Dirección** puedes [compensar las rachas de viento en Hoya
 
 Para recorrer la [zona comercial de Siete Palmas](docs/palmas.md#zona-comercial-de-siete-palmas), pulsa la calle de salida y elige **Centro Comercial Siete Palmas** o **El Corte Inglés · Siete Palmas**. Hay una tercera salida hacia el parque por la otra calzada de Pintor Felo Monzón.
 
-La [avenida frente a los centros comerciales](docs/palmas.md#carriles-y-cubierta-frente-al-centro-comercial) incorpora marcas ajustadas a ortofotos, siete paradas y coches estacionados. Los escaparates reflejan el entorno en calidad media y alta.
+La [avenida frente a los centros comerciales](docs/palmas.md#carriles-y-cubierta-frente-al-centro-comercial) incluye [ocho pasos de peatones](docs/palmas.md#ocho-pasos-en-pintor-felo-monzón), siete paradas y coches estacionados. Con tráfico activo, los peatones vuelven a mirar si pueden cruzar al llegar a la mediana. En mojado, la distancia de frenado varía con la parte del neumático que pisa la pintura. Los escaparates reflejan el entorno en calidad media y alta.
 
 ![Escaparates de Siete Palmas y reflejos en el asfalto con lluvia de noche](docs/media/centro-noche.jpg)
 

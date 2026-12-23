@@ -574,7 +574,9 @@ export class Traffic {
                   (crossing
                     ? refugeNodes.has(ahead?.[1] ?? 0)
                       ? 4
-                      : stopEdge(signalPlan(ahead?.[1]), a.next)
+                      : crossingAt(ahead?.[1])
+                        ? 4.65
+                        : stopEdge(signalPlan(ahead?.[1]), a.next)
                     : 0.83),
           );
         if (Math.abs(turn) > 0.45)
@@ -589,6 +591,10 @@ export class Traffic {
         signal = controlled(control);
       const light = signal ? signalPhase(net, i, time) : undefined;
       const refuge = refugeNodes.has(control?.[1] ?? 0);
+      // The target centre stops 7.75 m before an avenue crossing. A car
+      // settling under braking can pass 7.5 m while still in front of the
+      // stripes. Keep its yield until the walker clears the carriageway.
+      const avenueWalk = kind === "crossing" && crossingAt(control?.[1]);
       if (control?.[1] === upperRoad.node || flickWalk(control?.[1]))
         gap = Math.min(gap, upperGap(i, d));
       else if (
@@ -596,7 +602,8 @@ export class Traffic {
         (light === "amber" && d > 4.8 + (a.v * a.v) / 8) ||
         (kind === "stop" && !a.done) ||
         (kind === "crossing" &&
-          ((requested(control?.[1]) && d > (refuge ? 5.4 : 7.5)) ||
+          ((requested(control?.[1]) &&
+            d > (refuge || avenueWalk ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
       ) {
         gap = Math.min(
@@ -605,7 +612,7 @@ export class Traffic {
             (kind === "crossing"
               ? refuge
                 ? 4
-                : crossingAt(control?.[1])
+                : avenueWalk
                   ? 4.65
                   : stopEdge(signalPlan(control?.[1]), i)
               : 0.83),

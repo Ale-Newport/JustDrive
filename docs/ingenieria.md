@@ -51,6 +51,39 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Pintor Felo Monzón y la glorieta de Siete Palmas
+
+El [extractor](../geo/mall_walk.py) parte de los ocho centros de [mall.json](../core/mall.json). Compara las ortofotos de máxima actualidad y de 2021, conserva los extremos medidos o estimados y registra la procedencia de cada franja. El [modelo](../core/mall.ts) centra cada trayectoria peatonal entre la primera y la última franja y conserva la orientación de la fila. El paso, las líneas de detención, la ocupación de los coches y el perfil de la acera se proyectan sobre los cuatro ejes dirigidos.
+
+La [glorieta](../apps/web/farinos.ts) comparte el corte transversal de cada calzada. En el primer ensayo faltaba asfalto bajo el centro de una franja. Una recta entre esquinas opuestas dejaba fuera parte de la fila al cambiar de rumbo. Cada acceso termina ahora en sus propias secciones de cinco paneles por semicalzada. Entre los dos bordes interiores se tiende una superficie continua bajo el refugio. En los cuatro extremos exteriores del conjunto la malla se enlaza con una sección completa del firme genérico.
+
+El [material de la calle](../apps/web/street-mask.ts) rasteriza los trazos y el canal de desagüe sobre los propios triángulos del asfalto. Conserva una cuadrícula común de 20 texeles por metro y recorta la textura de cada sector a su geometría. La pintura de la glorieta y la avenida se combina una sola vez. Las 32 rejillas de Alférez y las 26 del frente comercial usan el mismo programa gráfico y dos intervalos de índices. Las alturas y los porcentajes de la huella se calculan en metros con la orientación de cada neumático, independientemente de la textura.
+
+Para reproducir el análisis se necesitan las dos imágenes y el extracto fijados en los manifiestos del proyecto. Los comandos de generación actualizan los JSON derivados. Los demás comprueban frenada, suspensión, circulación, geometría y tiempos de fotograma.
+
+```sh
+.venv/bin/python geo/mall_walk.py
+.venv/bin/python geo/farinos.py
+node --import tsx --test tests/{mall,mall-walk,farinos,avenue}.test.ts
+node --import tsx tools/arena-braking.mjs --mall
+node --import tsx tools/central-ramp.mjs --mall
+node --import tsx tools/mall-traffic.mjs
+node --import tsx tools/farinos-traffic.mjs
+node --import tsx tools/transit-traffic.mjs
+node tools/park-front.mjs --mall
+node tools/park-front.mjs --mall --low
+node tools/park-front.mjs --mall --rain
+node tools/park-front.mjs --mall --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --mall
+npm run build
+node tools/benchmark-desktop.mjs --mall
+node tools/benchmark-desktop.mjs --mall --trace-programs --trace-frames
+```
+
+En el límite sur del atlas de luz urbana hay sectores con sombra de arbolado calculada aparte. Para evitar dos enlaces de programas al iniciar la marcha, el material del suelo usa el mismo código dentro del atlas y en esa transición. Una variable uniforme indica si debe muestrear la sombra de las copas. La [prueba de programas](../tests/horizon.test.ts) compara ambas fuentes y sus claves de caché en suelo normal y pavimento con marcas, y comprueba la selección de textura.
+
+Las vistas en Chrome y las pruebas de navegadores requieren el servidor de desarrollo. Consulta las [mediciones y limitaciones](pruebas.md#ocho-pasos-en-siete-palmas).
+
 ## Alférez y el cruce de La Feria
 
 El [extractor](../geo/alferez_walk.py) usa los ejes de [alferez.json](../core/alferez.json) y los ficheros locales `alferez.jpg` y `alferez21.jpg` en `.cache`. La [lectura](../geo/central_walk.py) comprueba las sumas y las dimensiones a partir de [las peticiones WMS](../geo/north.json). Con los recursos de la red, el relieve y la capa de Las Palmas preparados, se puede repetir la serie desde la raíz.

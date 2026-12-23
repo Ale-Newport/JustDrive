@@ -1,6 +1,13 @@
 import data from "./farinos.json";
 import { at } from "./light-frame.ts";
-import { stripeCenters } from "./mall.ts";
+import { coverage } from "./paint-area.ts";
+import {
+  boulevards,
+  kerbWidth,
+  mallBars,
+  mallMarks,
+  stripeCenters,
+} from "./mall.ts";
 import { indexPaint, type Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 
@@ -66,6 +73,10 @@ const marks: Mark[] = data.paint.map((m) => ({
   b: [m.b[0], m.b[1]],
   width: m.width,
 }));
+// The former two schematic stop lines on the south arm belong to
+// the measured Felo Monzón crossings on either side of the median.
+marks[63] = mallBars[4];
+marks[64] = mallBars[7];
 for (const c of data.crossings)
   for (const q of stripeCenters(c.count))
     marks.push({
@@ -86,6 +97,14 @@ for (let i = 0; i < 32; i++) {
   });
 }
 export const farinosMarks = marks;
+export const shoppingMarks = [
+  ...marks.filter((m) => !mallBars.includes(m)),
+  ...mallMarks,
+];
+const contact = coverage(shoppingMarks);
+export function farinosArea(p: Point, yaw: number, tread: number, scale = 1) {
+  return contact(p.x, p.z, yaw, tread, 0, scale);
+}
 const painted = indexPaint(marks);
 export const farinosPaint = (p: Point) => painted(p.x, p.z);
 
@@ -102,16 +121,23 @@ const island = Array.from({ length: 192 }, (_, i) =>
   segment(ringPoint(i), ringPoint(i + 1), 0.16),
 );
 export const returns = data.corners.map((path, k) => {
-  const points = path.flatMap(([x, z], i) => {
+  // Close the exact cross-section at the joint with the commercial
+  // avenue before generating either the wall or its collision segments.
+  const r = boulevards[[1, 3, 2, 0][k]];
+  const u = k % 2 ? r.length : 0;
+  const joint = at(u, kerbWidth(r, u, 1), r);
+  const pts = path.slice();
+  pts[k % 2 ? pts.length - 1 : 0] = pair(joint);
+  const points = pts.flatMap(([x, z], i) => {
     if (!i) return [];
-    const [a, b] = path[i - 1],
+    const [a, b] = pts[i - 1],
       n = Math.ceil(Math.hypot(x - a, z - b) / 0.89);
     return Array.from({ length: n }, (_, j): Pair => [
       a + ((x - a) * j) / n,
       b + ((z - b) * j) / n,
     ]);
   });
-  points.push(path.at(-1)! as Pair);
+  points.push(pts.at(-1)! as Pair);
   const n = points.length - 1;
   return points.map(([x, z], i) => {
     const [u, v] = points[Math.max(0, i - 1)],

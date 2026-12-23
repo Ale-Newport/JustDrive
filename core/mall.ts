@@ -1,3 +1,6 @@
+import details from "./mall-walk.json";
+import { grateContact, support, type Patch } from "./surface.ts";
+import { indexPaint } from "./markings.ts";
 import edges from "./mall-edge.json";
 import { coverage } from "./paint-area.ts";
 import type { Mark } from "./markings.ts";
@@ -6,14 +9,54 @@ import survey from "./commercial.json";
 import { frame, at } from "./light-frame.ts";
 import type { Point } from "./network.ts";
 
-export const boulevards = data.map((r) => {
+const point = (p: Point): [number, number] => [p.x, p.z];
+export const mallOrigin = { x: 45249, z: 12045 };
+export const mallMedians = details.medians;
+export const boulevards = data.map((r, index) => {
   const [x, z] = r.end;
   const measurements = survey.find((m) => m.way === r.way)!;
+  const yaw = Math.atan2(z - r.z, x - r.x);
+  const profile = details.kerbs.find((k) => k.way === r.way);
+  const outer = profile
+    ? (profile.first + profile.last) / 2
+    : edges.find((e) => e.way === r.way)!.curb!;
+  const crossings = r.crossings.map((s) => {
+    const scan = details.walks.find((w) => w.node === s.node)!;
+    const { slope, u, width } = scan.bars[scan.source];
+    const end = (q: number) => point(at(u + q * slope, q, s));
+    const bar: Mark = { a: end(scan.ends[0]), b: end(scan.ends[1]), width };
+    // Re-centre the pedestrian trajectory on the measured row. Retain
+    // individual widths and the offset of every stripe in the new frame.
+    const centre = (scan.stripes[0].q + scan.stripes.at(-1)!.q) * 0.5;
+    const stripes = scan.stripes.map((p) => ({ ...p, q: p.q - centre }));
+    const pose = at(0, centre, s);
+    const reach = (side: number) => {
+      let reach = 5;
+      for (const row of stripes)
+        for (const d of [row.start, row.end]) {
+          const v = frame(at(d, row.q, pose), { ...r, yaw });
+          reach = Math.max(reach, v.q * side + row.width * 0.5 + 0.11);
+        }
+      return Math.ceil(reach * 100) / 100;
+    };
+    return {
+      ...s,
+      ...pose,
+      count: stripes.length,
+      bar,
+      stripes,
+      left: reach(-1),
+      right: reach(1),
+    };
+  });
   return {
     ...measurements,
-    outer: edges.find((e) => e.way === r.way)?.curb ?? 4.93,
     ...r,
-    yaw: Math.atan2(z - r.z, x - r.x),
+    index,
+    profile,
+    outer,
+    crossings,
+    yaw,
     length: Math.hypot(x - r.x, z - r.z),
   };
 });
@@ -23,7 +66,8 @@ export const mallZebras = new Set(
   data.flatMap((r) => r.crossings.map((c) => c.node)),
 );
 export function boulevard(way: number, p: Point, pad = 0) {
-  const road = roads.get(way);
+  // The southern crossing continues onto the next OSM way.
+  const road = way === 183863634 ? boulevards[2] : roads.get(way);
   if (!road) return;
   const { u, q } = frame(p, road);
   return u >= -pad && u <= road.length + pad && Math.abs(q) < 15
@@ -32,10 +76,21 @@ export function boulevard(way: number, p: Point, pad = 0) {
 }
 export function kerbWidth(road: Boulevard, u: number, side: number) {
   const [a, b] = road.crossings;
-  const start = 0.5 * a.count,
-    end = 0.5 * b.count;
-  const blend = (v: number) => Math.max(0, Math.min(1, 1 - v / 9));
-  const reach = side > 0 ? road.outer : 4.93;
+  const start = side > 0 ? a.right : a.left,
+    end = side > 0 ? b.right : b.left;
+  const outside = Math.max(-u, u - road.length);
+  if (outside > 6) {
+    const lip = u < 0 ? start : end;
+    return lip + (3.12 - lip) * Math.min(1, (outside - 6) / 6);
+  }
+  const blend = (v: number) => Math.max(0, Math.min(1, (14 - v) / 10));
+  const { profile } = road;
+  const reach =
+    side < 0
+      ? 4.93
+      : profile
+        ? profile.first + ((profile.last - profile.first) * u) / road.length
+        : road.outer;
   return (
     reach + (start - reach) * blend(u) + (end - reach) * blend(road.length - u)
   );
@@ -79,60 +134,82 @@ export function commercialLane(road: Boulevard, u: number) {
   p.yaw += Math.atan((path(u + 0.05) - path(u - 0.05)) / 0.1);
   return p;
 }
-export function mallPaint(road: Boulevard, p: Point) {
-  const { u, q } = frame(p, road);
-  if (u < 4 || u > road.length - 4) {
-    const zebra = road.crossings[+(u > 4)],
-      v = frame(p, zebra),
-      l = v.q + (zebra.count - 1) * 0.5;
-    return (
-      Math.abs(v.u) <= zebra.length * 0.5 &&
-      l >= -0.25 &&
-      l <= zebra.count - 0.75 &&
-      Math.abs(l - Math.round(l)) <= 0.25
-    );
-  }
-  if (u < 6 || u > road.length - 6) return false;
-  const {
-    left,
-    middle,
-    right,
-    pattern: { first, step, size },
-  } = road;
-  if (
-    Math.abs(q - stripeQ(right, u)) < 0.054 ||
-    (left && Math.abs(q - stripeQ(left, u)) < 0.054)
-  )
-    return true;
-  const phase = u - first;
-  return (
-    Math.abs(q - stripeQ(middle, u)) < 0.069 &&
-    Math.abs(phase - Math.round(phase / step) * step) <= size * 0.5
-  );
+export function mallLocal(m: Mark): Mark {
+  const move = ([x, z]: number[]): [number, number] => [
+    x - mallOrigin.x,
+    z - mallOrigin.z,
+  ];
+  return { a: move(m.a), b: move(m.b), width: m.width };
 }
-
-// Work in the road frame. A zebra has its own measured yaw, independently
-// of the longitudinal stripes. Clip the tyre against the union of both.
-const painted = new Map(
+export const mallBars = boulevards.flatMap((r) =>
+  r.crossings.map((z) => z.bar),
+);
+export const mallMarks: Mark[] = [];
+export const mallGrates: Mark[] = [];
+const ink = new Map(
   boulevards.map((r) => {
-    const marks: (Mark & { cutAtStations?: boolean })[] = [];
+    const local: (Mark & { cutAtStations?: boolean })[] = [];
+    const toLocal = ([x, z]: number[]): [number, number] => {
+      const { u, q } = frame({ x, z }, r);
+      return [u, q];
+    };
+    const add = (m: Mark) => {
+      mallMarks.push(m);
+      local.push({ a: toLocal(m.a), b: toLocal(m.b), width: m.width });
+    };
+    for (const z of r.crossings) {
+      for (const p of z.stripes)
+        add({
+          a: point(at(p.start, p.q, z)),
+          b: point(at(p.end, p.q, z)),
+          width: p.width,
+        });
+      add(z.bar);
+    }
     for (const { line, start, end, half } of paintBands(r)) {
-      marks.push({
-        a: [start, stripeQ(line, start)],
-        b: [end, stripeQ(line, end)],
+      const a = stripeQ(line, start),
+        b = stripeQ(line, end);
+      local.push({
+        a: [start, a],
+        b: [end, b],
         width: 2 * half,
         cutAtStations: true,
       });
+      mallMarks.push({
+        a: point(at(start, a, r)),
+        b: point(at(end, b, r)),
+        width: 2 * half,
+      });
     }
-    for (const z of r.crossings)
-      for (const q of stripeCenters(z.count)) {
-        const a = frame(at(-z.length * 0.5, q, z), r),
-          b = frame(at(z.length * 0.5, q, z), r);
-        marks.push({ a: [a.u, a.q], b: [b.u, b.q], width: 0.5 });
-      }
-    return [r.way, coverage(marks)] as const;
+    // Keep the original synthetic spacing of the inlets. The mesh and
+    // footprint now use one rectangle along the sloping outside edge.
+    const drains: Mark[] = [];
+    for (let u = 11.5; u < r.length - 6; u += 24) {
+      const lip = (x: number) => kerbWidth(r, x, 1) - 0.201;
+      const a = u - 0.34,
+        b = u + 0.34;
+      const width = 0.358;
+      drains.push({ a: [a, lip(a)], b: [b, lip(b)], width });
+      mallGrates.push({
+        a: point(at(a, lip(a), r)),
+        b: point(at(b, lip(b), r)),
+        width,
+      });
+    }
+    return [
+      r.way,
+      {
+        paint: indexPaint(local),
+        area: coverage(local),
+        metal: coverage(drains),
+      },
+    ] as const;
   }),
 );
+export function mallPaint(r: Boulevard, p: Point) {
+  const { u, q } = frame(p, r);
+  return ink.get(r.way)!.paint(u, q);
+}
 export function mallArea(
   r: Boulevard,
   p: Point,
@@ -141,5 +218,78 @@ export function mallArea(
   scale = 1,
 ) {
   const { u, q } = frame(p, r);
-  return painted.get(r.way)!(u, q, yaw - r.yaw, tread, 0, scale);
+  return ink.get(r.way)!.area(u, q, yaw - r.yaw, tread, 0, scale);
+}
+const clamp = (t: number) => Math.max(0, Math.min(1, t));
+const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
+export const mallGap = (r: Boulevard, u: number) =>
+  Math.min(Math.abs(u), Math.abs(r.length - u)) - 3.25;
+export const mallLip = (r: Boulevard, u: number) =>
+  0.023 + 0.117 * clamp(mallGap(r, u) / 1.44);
+export const mallSlab = (r: Boulevard, u: number, d: number) => {
+  const h = mallLip(r, u);
+  const tile = h - 0.009 * smooth((d - 0.18) / 0.12);
+  return tile + (0.14 - tile) * clamp((d - 0.89) / 1.88);
+};
+export function mallContact(
+  r: Boulevard,
+  p: Point,
+  yaw: number,
+  patch: Patch,
+  tread = 0.2,
+  steer = 0,
+  scale = 1,
+) {
+  const { u, q } = frame(p, r),
+    side = Math.sign(q);
+  const heading = yaw - r.yaw;
+  if (q > 3)
+    grateContact(
+      ink.get(r.way)!.metal,
+      u,
+      q,
+      heading,
+      patch,
+      tread,
+      steer,
+      scale,
+    );
+  if (!side || mallGap(r, u) > 3.2) return;
+  const lip = (x: number) => kerbWidth(r, x, side);
+  const d = Math.abs(q) - lip(u);
+  if (d < -0.24 || d > 6.05) return;
+  const fade = (x: number) => smooth((3.2 - mallGap(r, x)) / 1.76);
+  const height = (x: number, y: number) => {
+    const depth = y * side - lip(x);
+    return (
+      mallSlab(r, x, depth) *
+      smooth((depth + 0.2) / 0.4) *
+      fade(x) *
+      smooth((6 - depth) / 3)
+    );
+  };
+  support(
+    u,
+    q,
+    heading,
+    patch,
+    tread,
+    steer,
+    scale,
+    lip,
+    height,
+    fade(u) * smooth((6 - d) / 3),
+  );
+}
+
+// Extend the outer ends to the nearest complete generic three-metre
+// panel so the painted crossing straddles the node without a seam.
+export const approachEdges = [19415, 19423, 72334, 79975];
+export const joinsAtEnd = (i: number) => i === 1 || i === 2;
+export function extension(i: number, length: number) {
+  return joinsAtEnd(i) ? 12 : length - Math.floor((length - 12) / 3) * 3;
+}
+export function replacedMall(i: number, mid: number, length: number) {
+  const k = approachEdges.indexOf(i);
+  return k >= 0 && (joinsAtEnd(k) ? mid : length - mid) < extension(k, length);
 }

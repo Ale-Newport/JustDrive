@@ -3,7 +3,7 @@ import { nearUpper, upperEdges } from "./alferez-sur.ts";
 import { boundary, nearPad } from "./forecourt.ts";
 import { pedalAtPressure } from "./clutch.ts";
 import { localFarinos, farinosSegments } from "./farinos.ts";
-import { boulevard, boulevards, kerbWidth } from "./mall.ts";
+import { boulevard, boulevards, kerbWidth, mallLip } from "./mall.ts";
 import { nearAlferez, alferezSegments, alferez } from "./alferez.ts";
 import { feria, kerbSegments } from "./feria.ts";
 import {
@@ -587,7 +587,9 @@ export function shoppingParking(net: Network): Parked[] {
       if (random() < 0.28) continue;
       const index = [0, 1, 2, 4, 7][Math.floor(random() * 5)];
       const drift = q > 0 ? (kerbWidth(r, u, 1) - 4.93) * 0.5 : 0;
-      result.push({ ...at(u, q + drift + random() * 0.08 - 0.04, r), index });
+      const center = q + drift + random() * 0.08 - 0.04;
+      const limit = kerbWidth(r, u, q) - cars[index].width / 2 - 0.12;
+      result.push({ ...at(u, clamp(center, -limit, limit), r), index });
     }
   }
   return result;
@@ -638,8 +640,11 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
       c,
       section,
       (u, side) => kerbWidth(section, u, side),
-      4.6,
-      section.length - 4.6,
+      0,
+      section.length,
+      "profile",
+      0.34,
+      (u) => mallLip(section, u),
     );
   const a = avenue(way);
   if (a)

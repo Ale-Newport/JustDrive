@@ -135,7 +135,11 @@ import {
   roofDetails,
   setback as upperStep,
 } from "./hoya.ts";
-import { boulevard as shoppingRoad, mallZebras } from "../../core/mall.ts";
+import {
+  boulevard as shoppingRoad,
+  mallZebras,
+  replacedMall,
+} from "../../core/mall.ts";
 import { arcade, shopWindow, shoppingCenter, mallIndex } from "./mall.ts";
 import { boulevardMaterial, commercialStreet } from "./boulevard.ts";
 import { buildVenues, venueId, arenaGlass } from "./venues.ts";
@@ -299,7 +303,7 @@ export class Batch {
       (oval ? "oval-" : "") +
       (probe ? "store-" : "") +
       (sky ? "skylight-" : "") +
-      (shade ? "canopy-" : "") +
+      (shade && !sky ? "canopy-" : "") +
       (glazed ? "glazed-" : "") +
       (paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
@@ -319,27 +323,26 @@ export class Batch {
       }
       if (glazed) probe?.bindShop(shader);
       if (shade || sky) {
-        if (shade) {
-          shader.uniforms.gcCanopy = { value: shade.map };
-          shader.uniforms.gcOrigin = { value: shade.origin };
-        }
+        // The first southern row of sectors blends the local sky atlas
+        // with tree shadows. Use the same programs as the inner rows,
+        // avoiding two synchronous links just as the car starts moving.
+        // A missing tree map never samples its fallback texture.
+        shader.uniforms.gcCanopy = { value: shade?.map ?? sky };
+        shader.uniforms.gcOrigin = { value: shade?.origin ?? new T.Vector2() };
+        shader.uniforms.gcHasCanopy = { value: !!shade };
         if (sky) shader.uniforms.gcStreetSky = { value: sky };
         shader.fragmentShader =
           (sky ? "uniform sampler2D gcStreetSky;\n" : "") +
-          (shade
-            ? "uniform sampler2D gcCanopy; uniform vec2 gcOrigin;\n"
-            : "") +
+          "uniform sampler2D gcCanopy; uniform vec2 gcOrigin; uniform bool gcHasCanopy;\n" +
           shader.fragmentShader.replace(
             "#include <lights_fragment_end>",
             `
         #include <lights_fragment_end>
-        ${
-          shade
-            ? `vec2 locGC=(gcPosition.xz-gcOrigin)/256.;
-        float edgeGC=max(abs(locGC.x-.5),abs(locGC.y-.5));
-        float shaded=texture2D(gcCanopy,locGC).r*(1.-smoothstep(.45,.5,edgeGC));
-        `
-            : "float shaded=0.;"
+        float shaded=0.;
+        if(gcHasCanopy){
+          vec2 locGC=(gcPosition.xz-gcOrigin)/256.;
+          float edgeGC=max(abs(locGC.x-.5),abs(locGC.y-.5));
+          shaded=texture2D(gcCanopy,locGC).r*(1.-smoothstep(.45,.5,edgeGC));
         }
         ${sky ? skyShade : ""}
         reflectedLight.indirectDiffuse*=1.-shaded;
@@ -510,6 +513,13 @@ export class Batch {
      if(distance(vColor.rgb,vec3(.863,.815,.694))<.008||distance(vColor.rgb,vec3(.913,.888,.738))<.007 || distance(vColor.rgb,vec3(.738,.73,.665))<.007){
         float wear=smoothstep(.49,.81,grain*.54+gcNoise(gcPosition.xz*4.85)*.46);
         diffuseColor.rgb*=.92-.61*wear;
+     }
+     if(gcPosition.x>45145. && gcPosition.x<45371. && gcPosition.z>11808. && gcPosition.z<12227. &&
+       (distance(vColor.rgb,vec3(.033,.054,.0185))<.003 || distance(vColor.rgb,vec3(.0513,.0908,.0203))<.003 ||distance(vColor.rgb,vec3(.125,.175,.038))<.004)){
+        vec2 face=vec2(dot(gcPosition.xz-vec2(45249.,12045.),vec2(-.37,.929)),gcPosition.y);
+        float speck=gcNoise(face*23.)*.53+grain*.47;
+        float patchGC=gcNoise(face*5.1);
+        diffuseColor.rgb*=.42+.59*patchGC+.64*smoothstep(.33,.72,speck);
      }
      if(distance(vColor.rgb,vec3(.138,.1,.06))<.007 || distance(vColor.rgb,vec3(.1,.061,.038))<.011){
        vec2 bark=vec2(dot(localXZ,vec2(.81,.52))+gcNoise(surface*.43)*.13,gcPosition.y);
@@ -1609,13 +1619,19 @@ export class World {
       buildDiaz(b, props, net, this.wet, this.quality > 0);
     if (inside(escaleritas.x, escaleritas.z))
       buildEscaleritas(b, props, net, this.wet, this.quality > 0);
-    if (inside(farinos.x, farinos.z))
+    const commercial =
+      Math.abs(originX + 80 - 45250) <= 300 &&
+      Math.abs(originZ + 80 - 12010) <= 330
+        ? new Batch(sky)
+        : undefined;
+    if (commercial && inside(farinos.x, farinos.z))
       buildFarinos(
         b,
         props,
         net,
         this.wet ? 0x343b40 : asphalt,
         this.quality > 0,
+        commercial,
       );
     // This sector also carries the longitudinal map for Hoya. Use a
     // separate material for the four arms without recompiling the shader.
@@ -1628,16 +1644,16 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality > 0,
       );
-    commercialStreet(
-      group,
-      b,
-      props,
-      net,
-      inside,
-      originX + 80,
-      originZ + 80,
-      this.wet ? 0x343b40 : asphalt,
-    );
+    if (commercial)
+      commercialStreet(
+        group,
+        b,
+        props,
+        net,
+        inside,
+        commercial,
+        this.wet ? 0x343b40 : asphalt,
+      );
     avenuesScene(
       b,
       props,
@@ -1819,6 +1835,7 @@ export class World {
         if (upperWay(r[0]) && roundRadius(midPoint) < 39.6) continue;
         if (
           omitService(r[0], midPoint) ||
+          replacedMall(i, mid, l) ||
           farinosClip(r[0], midPoint) ||
           shoppingRoad(r[0], midPoint)
         )
@@ -2376,7 +2393,7 @@ export class World {
       ground.material.addEventListener("dispose", () => shade.map.dispose());
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
-    for (const local of [junction, intersection]) {
+    for (const local of [junction, intersection, commercial]) {
       if (!local?.xyz.length) continue;
       const mesh = local.mesh(
         this.ortho,

@@ -3,178 +3,294 @@ import type { Group } from "three";
 import {
   boulevards,
   kerbWidth,
-  stripeCenters,
   stripeQ,
-  paintBands,
+  approachEdges,
+  joinsAtEnd,
+  extension,
+  mallOrigin,
+  mallGrates,
+  mallMedians,
+  mallLocal,
+  mallLip,
+  mallSlab,
 } from "../../core/mall.ts";
+import { shoppingMarks } from "../../core/farinos.ts";
+import { alferezGrates } from "../../core/alferez.ts";
 import { at } from "../../core/light-frame.ts";
-import type { Network, Pose } from "../../core/network.ts";
+import type { Network, Point } from "../../core/network.ts";
+import type { Mark } from "../../core/markings.ts";
 import type { Batch, V } from "./world.ts";
 import { member } from "./matias.ts";
+import { streetMask } from "./street-mask.ts";
 
-// One joint frame per carriageway, including the node at the bus stop.
+function divisions(start: number, end: number, cuts: number[]) {
+  const points = [
+    start,
+    ...cuts.filter((x) => x > start && x < end).sort((a, b) => a - b),
+    end,
+  ];
+  const out = [start];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1],
+      length = points[i] - a;
+    const steps = Math.ceil(length);
+    for (let j = 1; j <= steps; j++) out.push(a + (length * j) / steps);
+  }
+  return out;
+}
+
+const gutters: Mark[] = [];
+const stations = boulevards.map((r) => {
+  const cuts = [0, 3.25, 4, 4.69, 14];
+  const end = joinsAtEnd(r.index);
+  const u = divisions(end ? 0 : -12, end ? r.length + 12 : r.length, [
+    ...cuts,
+    ...cuts.map((x) => r.length - x),
+    -3.25,
+    -4.69,
+    r.length + 3.25,
+    r.length + 4.69,
+  ]);
+  for (const side of [-1, 1]) {
+    const edge = (x: number): [number, number] => {
+      const p = at(x, side * kerbWidth(r, x, side), r);
+      return [p.x - mallOrigin.x, p.z - mallOrigin.z];
+    };
+    for (let i = 1; i < u.length; i++)
+      gutters.push({ a: edge(u[i - 1]), b: edge(u[i]), width: 1.44 });
+  }
+  return u;
+});
+const bindShopping = streetMask(
+  mallOrigin,
+  shoppingMarks.map(mallLocal),
+  gutters,
+  mallGrates.map(mallLocal),
+  alferezGrates.length,
+);
+
+// Both sides meet at the same interpolation of the two axes. Subdivide
+// at the dark joints visible in both flights, including irregular bays.
+function promenade(
+  b: Batch,
+  net: Network,
+  inside: (x: number, z: number) => boolean,
+  index: number,
+) {
+  const west = boulevards[index],
+    east = boulevards[index + 1];
+  const { edges, joints } = mallMedians[index / 2];
+  const bands = joints.map(([u]) => u);
+  const stations = divisions(0, west.length, [
+    3.25,
+    4.69,
+    west.length - 3.25,
+    west.length - 4.69,
+    ...bands.flatMap((x) => [x - 0.13, x + 0.13]),
+  ]);
+  const across = (u: number) => {
+    const v = east.length * (1 - u / west.length);
+    const a = at(u, -kerbWidth(west, u, -1) - 2.77, west),
+      c = at(v, -kerbWidth(east, v, -1) - 2.77, east);
+    const l = at(u, edges[0][1], west),
+      r = at(u, edges[0][0], west);
+    const pt = (p: Point): V => [p.x, net.height(p.x, p.z) + 0.14, p.z];
+    const marks = (p: typeof a) => [-0.12, 0.12].map((q) => pt(at(0, q, p)));
+    return [pt(a), ...marks(l).reverse(), ...marks(r).reverse(), pt(c)];
+  };
+  for (let i = 1; i < stations.length; i++) {
+    const u = stations[i - 1],
+      v = stations[i],
+      mid = (u + v) * 0.5;
+    const p = at(mid, -11, west);
+    if (!inside(p.x, p.z)) continue;
+    const a = across(u),
+      c = across(v);
+    const band = bands.some((x) => Math.abs(mid - x) < 0.13);
+    for (let j = 0; j < 5; j++) {
+      const n = j === 2 ? 5 : 1;
+      const pt = (ps: V[], k: number): V =>
+        ps[j].map((x, i) => x + ((ps[j + 1][i] - x) * k) / n) as V;
+      for (let k = 0; k < n; k++) {
+        b.quad(
+          pt(a, k),
+          pt(c, k),
+          pt(c, k + 1),
+          pt(a, k + 1),
+          band || j % 2 ? 0x827972 : 0xbfb8ab,
+        );
+        b.pavement.panel(
+          b.xyz.length,
+          -2,
+          u,
+          v,
+          j + k / n,
+          j + k / n,
+          j + (k + 1) / n,
+          j + (k + 1) / n,
+        );
+      }
+    }
+  }
+}
+
 export function commercialStreet(
   group: Group,
   b: Batch,
   props: Batch,
   net: Network,
   inside: (x: number, z: number) => boolean,
-  x: number,
-  z: number,
+  road: Batch,
   asphalt: number,
 ) {
-  if (Math.abs(x - 45250) > 300 || Math.abs(z - 12010) > 330) return;
-  const white = 0xecebdd;
   for (const [index, r] of boulevards.entries()) {
-    const pos = (u: number, q: number, h = 0, base: Pose = r): V => {
-      const p = at(u, q, base);
+    const towards = joinsAtEnd(index);
+    const link = approachEdges[index];
+    const joined =
+      net.way(link)[0] === r.way ||
+      (index === 2 && net.way(link)[0] === 183863634);
+    if (!joined) continue;
+    const distance = extension(index, net.len(link));
+    const joint = net.point(
+      link,
+      towards ? distance / net.len(link) : 1 - distance / net.len(link),
+    );
+    const pos = (u: number, q: number, h = 0): V => {
+      const p = at(u, q, r);
+      const blend = Math.max(0, (Math.max(-u, u - r.length) - 6) / 6);
+      if (blend > 0) {
+        const edge = at(0, q, joint),
+          tip = at(towards ? r.length + 12 : -12, q, r);
+        p.x += (edge.x - tip.x) * blend;
+        p.z += (edge.z - tip.z) * blend;
+      }
       return [p.x, net.height(p.x, p.z) + h, p.z];
     };
     const owns = (u: number) => {
       const p = at(u, 0, r);
       return inside(p.x, p.z);
     };
-    const grade = (u: number) =>
-      0.023 +
-      0.117 *
-        Math.max(0, Math.min(1, (Math.min(u, r.length - u) - 3.25) / 1.44));
-    for (let u = 0; u < r.length; u++) {
-      if (!owns(u + 0.5)) continue;
-      const d = Math.min(u + 1, r.length);
-      const panel = (a: number, c: number, h: number, color: number) =>
-        b.quad(pos(u, a, h), pos(d, a, h), pos(d, c, h), pos(u, c, h), color);
+    const us = stations[index];
+    for (let i = 1; i < us.length; i++) {
+      const u = us[i - 1],
+        d = us[i],
+        mid = (u + d) * 0.5;
+      if (!owns(mid)) continue;
       for (const side of [-1, 1]) {
-        const q = kerbWidth(r, u, side),
-          w = kerbWidth(r, d, side);
-        const a = side * q,
-          c = side * w,
-          edge = side * 3.2;
-        panel(0, edge, 0, asphalt);
-        b.quad(pos(u, edge), pos(d, edge), pos(d, c), pos(u, a), asphalt);
-        const y = grade(u),
-          Y = grade(d);
-        const strip = (
-          left: number,
-          right: number,
-          col: number,
-          l = 0,
-          k = 0,
-        ) =>
-          b.quad(
-            pos(u, a + left * side, y + l),
-            pos(d, c + left * side, Y + l),
-            pos(d, c + right * side, Y + k),
-            pos(u, a + right * side, y + k),
-            col,
+        const a = side * kerbWidth(r, u, side),
+          c = side * kerbWidth(r, d, side);
+        for (let j = 0; j < 5; j++) {
+          road.quad(
+            pos(u, (a * j) / 5),
+            pos(d, (c * j) / 5),
+            pos(d, (c * (j + 1)) / 5),
+            pos(u, (a * (j + 1)) / 5),
+            asphalt,
           );
-        strip(0, 0, 0x948f88, -0.45, -0.018);
-        strip(0, 0.026, 0xbab5ac, -0.018, 0);
-        strip(0.026, 0.18, u % 4 === 0 ? 0xc2bdb2 : 0xb6b0a7);
-        // Modelled channel and expansion joints stay parallel to the
-        // variable pavement edge. Keep the dropped kerbs clear.
-        if (Math.min(y, Y) > 0.128) {
-          const tile = (
-            x: number,
-            end: number,
-            l: number,
-            v: number,
-            h: number,
-            color: number,
-          ) => {
-            const at = (t: number, dq: number) =>
-              pos(u + t, a + (c - a) * t + dq * side, h);
-            b.quad(at(x, l), at(end, l), at(end, v), at(x, v), color);
-          };
-          tile(0, d - u, -0.224, -0.025, 0.009, 0x73716d);
-          tile(0, d - u, -0.025, 0, 0.012, 0x464441);
-          tile(0, 0.014, 0.026, 0.18, 0.142, 0x8d8982);
-          tile(0, 0.014, -0.224, -0.025, 0.011, 0x57534c);
-          if (u % 24 === 11 && side === 1) {
-            tile(0.16, 0.84, -0.38, -0.022, 0.018, 0x544e46);
-            tile(0.19, 0.81, -0.345, -0.048, 0.022, 0x26282a);
-            for (let j = 0; j < 8; j++) {
-              const x = 0.21 + j * 0.075;
-              tile(x, x + 0.029, -0.345, -0.048, 0.025, 0x626264);
-            }
-            tile(0.19, 0.81, -0.21, -0.19, 0.027, 0x656765);
-          }
         }
-        strip(0.18, 0.24, 0x837d77);
-        const ramp = y < 0.04 && Y < 0.04;
-        strip(0.24, 0.89, ramp ? 0xc47356 : 0xb6aa9d);
-        if (side < 0) {
-          const reach = index < 2 ? 10.88 : 11.21;
-          const median = reach - (q + w) * 0.5;
-          const bed = !ramp && y > 0.1 && Math.abs((u % 9) - 4) < 2.6;
-          strip(0.89, 2.77, bed ? 0x757340 : 0xc2b1a1);
-          strip(2.77, 2.92, 0x837a6c);
-          strip(2.92, median + 0.04, 0xb7a694);
-        } else {
-          const width = (index % 2 === 0 ? 11.2 : 7.7) - (r.outer - 4.93);
-          for (let j = 0; j < 4; j++) {
-            const s = 0.89 + (j * (width - 0.89)) / 4,
-              e = 0.89 + ((j + 1) * (width - 0.89)) / 4;
-            strip(s, e - 0.056, u % 5 ? 0xbfb8ab : 0xb4aca0);
-            strip(e - 0.056, e, 0x9c948b);
-          }
-          strip(width, width + 0.38, 0x918975, 0, -0.52);
-        }
-      }
-      if (u % 30 === 16 && u < r.length - 6) {
-        const pole = (d: number, h: number) =>
-          pos(u, -kerbWidth(r, u, -1) - 0.66 + d, h);
-        member(props, pole(0, 0), pole(0, 8.35), 0.121, 0.121, 0x57616a);
-        member(props, pole(0, 8.25), pole(2.4, 8.8), 0.085, 0.085, 0x56606a);
-        member(props, pole(2, 8.74), pole(3.2, 8.74), 0.38, 0.14, 0x525b60);
-        member(
-          props,
-          pole(2.21, 8.66),
-          pole(3.16, 8.66),
-          0.32,
-          0.032,
-          0xffedc4,
+        const y = mallLip(r, u),
+          Y = mallLip(r, d);
+        const point = (v: number, edge: number, gap: number, h: number) =>
+          pos(v, edge + side * gap, h);
+        const strip = (
+          lo: number,
+          hi: number,
+          color: number,
+          h = y,
+          H = Y,
+          k = h,
+          K = H,
+        ) => {
+          b.quad(
+            point(u, a, lo, h),
+            point(d, c, lo, H),
+            point(d, c, hi, K),
+            point(u, a, hi, k),
+            color,
+          );
+        };
+        strip(0, 0, 0x948f88, -0.36, -0.36, y - 0.018, Y - 0.018);
+        strip(0, 0.026, 0xbab5ac, y - 0.018, Y - 0.018, y, Y);
+        strip(0.026, 0.18, i % 4 === 0 ? 0xc2bdb2 : 0xb6b0a7);
+        strip(0.18, 0.24, 0x837d77, y, Y, y - 0.009, Y - 0.009);
+        const dropped = (y + Y) / 2 < 0.072;
+        strip(0.24, 0.89, dropped ? 0xb95137 : 0xb6aa9d, y - 0.009, Y - 0.009);
+        b.pavement.panel(
+          b.xyz.length,
+          dropped ? -3 : -2,
+          u,
+          d,
+          0.24,
+          0.24,
+          0.89,
+          0.89,
         );
-        props.lamps.push(pole(2.7, 8.53));
+        for (let j = 0; j < 2; j++) {
+          const l = 0.89 + 0.94 * j,
+            t = l + 0.94;
+          strip(
+            l,
+            t,
+            0xb6aa9d,
+            mallSlab(r, u, l),
+            mallSlab(r, d, l),
+            mallSlab(r, u, t),
+            mallSlab(r, d, t),
+          );
+          b.pavement.panel(b.xyz.length, -2, u, d, l, l, t, t);
+        }
+        if (side < 0 && mid >= 0 && mid <= r.length) continue;
+        // The back of the pavement follows the frontage, independently
+        // of the varying distance of the kerb from the road axis.
+        const width = (v: number, q: number) => {
+          const w = side < 0 ? 5.8 : (index % 2 === 0 ? 16.13 : 12.63) - q;
+          return w + (4.85 - w) * Math.max(0, Math.max(-v, v - r.length) / 12);
+        };
+        const left = width(u, a),
+          right = width(d, c);
+        let x = 2.77,
+          X = x;
+        for (let j = 1; j <= 4; j++) {
+          const s = 2.77 + ((left - 2.77) * j) / 4,
+            e = 2.77 + ((right - 2.77) * j) / 4;
+          b.quad(
+            point(u, a, x, 0.14),
+            point(d, c, X, 0.14),
+            point(d, c, e, 0.14),
+            point(u, a, s, 0.14),
+            0xbfb8ab,
+          );
+          b.pavement.panel(b.xyz.length, -2, u, d, x, X, s, e);
+          x = s;
+          X = e;
+        }
+        b.quad(
+          point(u, a, x, 0.14),
+          point(d, c, X, 0.14),
+          point(d, c, X + 0.38, -0.4),
+          point(u, a, x + 0.38, -0.4),
+          0x918975,
+        );
       }
     }
-    for (const { start, end, half, line } of paintBands(r)) {
-      for (let u = start; u < end; u += 1) {
-        const d = Math.min(u + 1, end);
-        if (!owns((u + d) * 0.5)) continue;
-        const a = stripeQ(line, u),
-          c = stripeQ(line, d);
-        b.quad(
-          pos(u, a - half, 0.032),
-          pos(d, c - half, 0.032),
-          pos(d, c + half, 0.032),
-          pos(u, a + half, 0.032),
-          white,
-        );
-      }
+    for (let u = 16; u < r.length - 6; u += 30) {
+      if (!owns(u)) continue;
+      const pole = (d: number, h: number) =>
+        pos(u, -kerbWidth(r, u, -1) - 0.66 + d, h);
+      member(props, pole(0, 0), pole(0, 8.35), 0.121, 0.121, 0x57616a);
+      member(props, pole(0, 8.25), pole(2.4, 8.8), 0.085, 0.085, 0x56606a);
+      member(props, pole(2, 8.74), pole(3.2, 8.74), 0.38, 0.14, 0x525b60);
+      member(props, pole(2.21, 8.66), pole(3.16, 8.66), 0.32, 0.032, 0xffedc4);
+      props.lamps.push(pole(2.7, 8.53));
     }
     for (const s of r.stops) {
       if (!owns(s.u)) continue;
       const p = at(s.u, Math.max(s.q, kerbWidth(r, s.u, 1) + 0.69), r);
       platform(group, props, net, p, s.ref, s.shelter, "BUS", s.bench);
     }
-    for (const z of r.crossings) {
-      if (!inside(z.x, z.z)) continue;
-      for (const q of stripeCenters(z.count)) {
-        const n = Math.ceil(z.length);
-        for (let i = 0; i < n; i++) {
-          const a = z.length * (i / n - 0.5),
-            d = z.length * ((i + 1) / n - 0.5);
-          b.quad(
-            pos(a, q - 0.25, 0.048, z),
-            pos(d, q - 0.25, 0.048, z),
-            pos(d, q + 0.25, 0.048, z),
-            pos(a, q + 0.25, 0.048, z),
-            white,
-          );
-        }
-      }
-    }
+    if (index % 2 === 0) promenade(b, net, inside, index);
   }
+  bindShopping(road);
 }
 
 // Return signed distances to the two lane centres and edge lines.
@@ -199,9 +315,9 @@ function wearFrame(index: number) {
  vec2 axis=vec2(${c.toFixed(7)},${s.toFixed(7)});
  float q=dot(delta,vec2(-axis.y,axis.x));
  float u=dot(delta,axis);
- float reach=q>0.?${r.outer.toFixed(3)}:4.93;
- float lip=mix(reach,${(r.crossings[0].count * 0.5).toFixed(2)},clamp(1.-u/9.,0.,1.))+
-  (${(r.crossings[1].count * 0.5).toFixed(2)}-reach)*clamp(1.-(${r.length.toFixed(3)}-u)/9.,0.,1.);
+ float reach=q>0.?mix(${(r.profile?.first ?? r.outer).toFixed(3)},${(r.profile?.last ?? r.outer).toFixed(3)},u/${r.length.toFixed(5)}):4.93;
+ float lip=reach+((q>0.?${r.crossings[0].right.toFixed(2)}:${r.crossings[0].left.toFixed(2)})-reach)*clamp((14.-u)/10.,0.,1.)+
+ ((q>0.?${r.crossings[1].right.toFixed(2)}:${r.crossings[1].left.toFixed(2)})-reach)*clamp((14.-(${r.length.toFixed(4)}-u))/10.,0.,1.);
  gutterMall=lip-abs(q);
  lanesMall=vec4(q)-mix(${params(0)},${params(r.length)},dot(delta,axis)/${r.length.toFixed(3)});
  }`;
@@ -241,7 +357,7 @@ export const boulevardMaterial = `
         diffuseColor.rgb*=.59+.41*smoothstep(0.,.43,gutterMall);
         float grit=gcNoise(uv*vec2(2.5,17.))*.57+grain*.43;
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.115,.063),.51*(1.-smoothstep(.2,.62,gutterMall))*smoothstep(.43,.88,grit));
-      }else if(distance(vColor.rgb,vec3(.521,.479,.407))<.02 || distance(vColor.rgb,vec3(.456,.418,.352))<.021 || distance(vColor.rgb,vec3(.474,.392,.304))<.021){
+      }else if(gcPaving.x>-.5 && (distance(vColor.rgb,vec3(.521,.479,.407))<.02 || distance(vColor.rgb,vec3(.456,.418,.352))<.021 || distance(vColor.rgb,vec3(.474,.392,.304))<.021)){
         vec2 tiles=uv*vec2(2.06,2.1);
         vec2 edgeMall=abs(fract(tiles)-.5);
         float joint=(1.-smoothstep(.0,.034,min(edgeMall.x,edgeMall.y)))*(1.-smoothstep(.02,.4,length(fwidth(tiles))));

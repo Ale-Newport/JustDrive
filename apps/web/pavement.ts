@@ -1,3 +1,4 @@
+import { mallGrates, mallLocal } from "../../core/mall.ts";
 import { alferezGrates } from "../../core/alferez.ts";
 import { signalStart } from "../../core/home.ts";
 import { centralAxis } from "../../core/light-frame.ts";
@@ -109,7 +110,7 @@ const shoulder = curve
   })
   .join("");
 // Conventional materials use a constant axis. Curved panels use local UVs.
-const inlets = alferezGrates.map(
+const inlets = [...alferezGrates, ...mallGrates.map(mallLocal)].map(
   ({ a, b }) => "vec4(" + [...a, ...b].map((n) => n.toFixed(5)).join(",") + ")",
 );
 export const pavementShader = `
@@ -128,8 +129,8 @@ export const pavementShader = `
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.044,.064,.089),.29*smoothstep(.36,.79,rub));
    #endif
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.78*exposed));
-   bool alferez=gcPaving.x< -9.5;
-   if(alferez){
+   bool hasGutter=gcPaving.x< -9.5;
+   if(hasGutter){
      // A shallow channel, accumulated grit and a dark contact shadow
      // follow the measured outline through the curved slip road.
      float nearEdge=mask.g;
@@ -151,7 +152,7 @@ export const pavementShader = `
      dir/=len;
      vec2 rel=local-(ab.xy+ab.zw)*.5;
      vec2 iron=vec2(dot(rel,dir),dot(rel,vec2(-dir.y,dir.x)));
-     vec2 box=abs(iron)-vec2(.5*len,.17);
+     vec2 box=abs(iron)-vec2(.5*len,gcPaving.x< -${(10.5 + alferezGrates.length).toFixed(1)} ? .179 : .17);
      float d=max(box.x,box.y);
      float aa=clamp(.52*length(fwidth(iron)),.001,.062);
      float bars=max(3.,floor((len-.08)/.07+.5));
@@ -169,7 +170,7 @@ export const pavementShader = `
      metal=mix(metal,vec3(.006,.007,.008),dark);
      metal*=.51+.49*smoothstep(0.,.01+aa,-d);
      diffuseColor.rgb=mix(diffuseColor.rgb,metal,1.-smoothstep(-aa,aa,d));
-   }else if(!alferez && mask.g>.001){
+   }else if(!hasGutter && mask.g>.001){
      vec3 metal=vec3(.11,.124,.139)*(.63+.87*chip);
      vec3 slot=mix(vec3(.009,.011,.014),metal,smoothstep(.46,.93,mask.g));
      diffuseColor.rgb=mix(diffuseColor.rgb,slot,smoothstep(.01,.4,mask.g));
@@ -324,7 +325,7 @@ export const pavementShader = `
      }else{
        vec2 edging=abs(fract(uv*vec2(.36,.5)+.5)-.5);
        float border=1.-smoothstep(.052,.073+length(fwidth(uv)),min(edging.x,edging.y));
-       if(uv.x>25. && uv.x<147. && uv.y>0.)diffuseColor.rgb*=.82+.57*border;
+       if(gcPosition.x>45400. && uv.x>25. && uv.x<147. && uv.y>0.)diffuseColor.rgb*=.82+.57*border;
        diffuseColor.rgb*=.76+.24*smoothstep(.23,1.3,abs(uv.y));
      }
      #ifdef WET_STREET

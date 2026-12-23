@@ -1,9 +1,11 @@
+import { boulevards, kerbWidth } from "../core/mall.ts";
 import { alferez, alferezWalk } from "../core/alferez.ts";
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { at, centralLip, frame } from "../core/light-frame.ts";
 import { approaches, radial, kerb, armFrame } from "../core/feria.ts";
 import {
+  avenueCurb,
   alferezCurb,
   feriaCurb,
   centralCurb,
@@ -11,6 +13,7 @@ import {
 } from "../core/parking.ts";
 import { vehicle, cars, advance, step } from "../core/vehicle.ts";
 
+const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
 // Isolated rig, perpendicular to the kerb. No actors, furniture or route.
 // Start with the suspension settled on the actual terrain. Reverse the
@@ -33,21 +36,31 @@ function perpendicular(arm, side) {
 function run(index, side, direction, film, flat, arm) {
   const curb = junction ? perpendicular(arm, side) : null;
   const spec = cars[index],
-    u = curb ? 0 : arm ? arm.station : 1.15;
-  const edge = curb
-    ? net.nearest(arm, 8).edge
-    : arm
-      ? [-20013, 20014, -30857, 222415][arm.i]
-      : 20019;
+    u = mall ? arm.u : curb ? 0 : arm ? arm.station : 1.15;
+  const edge = mall
+    ? net.nearest(at(u ? u - 3 : 3, 0, arm.road), 8).edge
+    : curb
+      ? net.nearest(arm, 8).edge
+      : arm
+        ? [-20013, 20014, -30857, 222415][arm.i]
+        : 20019;
   const lip = (x) =>
-    curb ? 0 : arm ? side * kerb(arm, x, side) : centralLip(x, side);
+    mall
+      ? kerbWidth(arm.road, x, side)
+      : curb
+        ? 0
+        : arm
+          ? side * kerb(arm, x, side)
+          : centralLip(x, side);
   const front = (1 - spec.staticFront) * spec.base;
   const q = side * (lip(u) - direction * 0.74);
-  const contact = curb
-    ? at(u, q, curb)
-    : arm
-      ? { ...radial(arm, u, q), yaw: arm.yaw }
-      : at(u, q);
+  const contact = mall
+    ? at(u, q, arm.road)
+    : curb
+      ? at(u, q, curb)
+      : arm
+        ? { ...radial(arm, u, q), yaw: arm.yaw }
+        : at(u, q);
   contact.yaw += (side * direction * Math.PI) / 2;
   const c = vehicle(index, offset(contact, -front, 0));
   const plane = () => {
@@ -85,14 +98,26 @@ function run(index, side, direction, film, flat, arm) {
     hit = false;
   for (let n = 0; n < 4 / step; n++) {
     const hub = offset(c, front, 0);
-    const p = curb ? frame(hub, curb) : arm ? armFrame(arm, hub) : frame(hub);
+    const p = mall
+      ? frame(hub, arm.road)
+      : curb
+        ? frame(hub, curb)
+        : arm
+          ? armFrame(arm, hub)
+          : frame(hub);
     const dist = (side * p.q - lip(p.u)) * direction;
     if (dist > spec.base + 0.33) {
       hit = true;
       break;
     }
     assert.equal(
-      curb ? alferezCurb(c) : arm ? feriaCurb(c) : centralCurb(c),
+      mall
+        ? avenueCurb(c, arm.road.way)
+        : curb
+          ? alferezCurb(c)
+          : arm
+            ? feriaCurb(c)
+            : centralCurb(c),
       undefined,
     );
     const ground = plane();
@@ -149,11 +174,19 @@ function run(index, side, direction, film, flat, arm) {
   }
   return { min, peak, move, travel, drift };
 }
-const locations = junction
-  ? alferez.stripes
-  : process.argv.includes("--feria")
-    ? approaches
-    : [undefined];
+const locations = mall
+  ? boulevards.flatMap((road) =>
+      road.crossings.map((z, i) => ({
+        road,
+        node: z.node,
+        u: i ? road.length : 0,
+      })),
+    )
+  : junction
+    ? alferez.stripes
+    : process.argv.includes("--feria")
+      ? approaches
+      : [undefined];
 for (const direction of [1, -1]) {
   const rows = [];
   for (const arm of locations)

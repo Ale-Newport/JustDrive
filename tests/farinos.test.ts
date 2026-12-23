@@ -18,6 +18,7 @@ import { approach, venues } from "../core/venues.ts";
 import { vehicle, cars } from "../core/vehicle.ts";
 import { farinosCurb } from "../core/parking.ts";
 import { signalPhase, pedestrianPhase, walker } from "../core/traffic.ts";
+import { mallBars } from "../core/mall.ts";
 import { buildFarinos } from "../apps/web/farinos.ts";
 import { Batch } from "../apps/web/world.ts";
 
@@ -238,4 +239,44 @@ test("Una persona deja pasar al coche comprometido y vuelve a comprobar al llega
   assert.ok(north.requested.has(last.node) && !north.walkers[0].walking);
   north.tick(30, observer, [], []);
   assert.ok(north.walkers[0].walking);
+});
+
+test("Fariñós · las franjas, las líneas de detención y los trazos del anillo descansan sobre el asfalto triangulado", () => {
+  const road = new Batch();
+  buildFarinos(new Batch(), new Batch(), net, 0x444444, true, road);
+  const pts = road.xyz;
+  const inside = (x: number, z: number) => {
+    for (let i = 0; i < pts.length; i += 9) {
+      const side = (a: number, b: number) =>
+        (pts[i + b] - pts[i + a]) * (z - pts[i + a + 2]) -
+        (pts[i + b + 2] - pts[i + a + 2]) * (x - pts[i + a]);
+      const u = side(0, 3),
+        v = side(3, 6),
+        w = side(6, 0);
+      if (Math.abs(u + v + w) < 1e-8) continue;
+      if (Math.max(u, v, w) < 1e-7 || Math.min(u, v, w) > -1e-7) return true;
+    }
+    return false;
+  };
+  let samples = 0;
+  for (const [i, m] of farinosMarks.entries()) {
+    if (mallBars.includes(m)) continue; // Tested across the shared mesh in park-front.mjs.
+    const {
+      a: [x, z],
+      b: [X, Z],
+      width,
+    } = m;
+    for (const t of [0.01, 0.5, 0.99])
+      for (const q of [-0.47, 0, 0.47]) {
+        const a = X - x,
+          b = Z - z,
+          d = (q * width) / Math.hypot(a, b);
+        assert.ok(
+          inside(x + a * t - d * b, z + b * t + d * a),
+          JSON.stringify({ i, t, q }),
+        );
+        samples++;
+      }
+  }
+  assert.equal(samples, 1494);
 });

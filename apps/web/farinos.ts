@@ -1,14 +1,9 @@
-import {
-  farinos,
-  farinosMarks,
-  returns,
-  refuges,
-  ringPoint,
-} from "../../core/farinos.ts";
+import { at } from "../../core/light-frame.ts";
+import { boulevards, kerbWidth } from "../../core/mall.ts";
+import { farinos, returns, refuges, ringPoint } from "../../core/farinos.ts";
 import { rng, type Network, type Point } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { member } from "./matias.ts";
-import { roadPaint } from "./feria.ts";
 
 export function buildFarinos(
   b: Batch,
@@ -16,6 +11,7 @@ export function buildFarinos(
   net: Network,
   asphalt: number,
   detail: boolean,
+  pavement: Batch = b,
 ) {
   const { x, z, kerb } = farinos;
   const surface = (x: number, z: number, y = 0): V => [
@@ -31,12 +27,34 @@ export function buildFarinos(
       l = Math.hypot(dx, dz);
     return (k: number) => {
       const f = ((kerb - 0.08) * (1 - k)) / l + k;
-      return surface(x + f * dx, z + f * dz, 0.006);
+      return surface(x + f * dx, z + f * dz, 0.006 * Math.min(1, (1 - k) * 20));
     };
   };
   const outline = returns.flatMap((path, i) => {
     const a = path.at(-1)!,
       e = returns[(i + 1) % 4][0];
+    // A single straight chord between opposite street corners cuts
+    // through the zebra if the two axes have different bearings. Meet
+    // each carriageway on its own cross-section and bridge the median.
+    if (i === 1 || i === 3) {
+      const cross = (index: number, enter: boolean) => {
+        const r = boulevards[index],
+          u = enter ? r.length : 0;
+        return Array.from({ length: 11 }, (_, j) => {
+          const n = (5 - j) * (enter ? 1 : -1);
+          return at(u, (n * kerbWidth(r, u, n)) / 5, r);
+        });
+      };
+      const left = cross(i === 1 ? 3 : 0, true),
+        right = cross(i === 1 ? 2 : 1, false);
+      const start = left.at(-1)!,
+        end = right[0];
+      const bridge = Array.from({ length: 14 }, (_, j) => ({
+        x: start.x + ((end.x - start.x) * (j + 1)) / 15,
+        z: start.z + ((end.z - start.z) * (j + 1)) / 15,
+      }));
+      return [...path, ...left.slice(1), ...bridge, ...right.slice(0, -1)];
+    }
     const n = Math.ceil(Math.hypot(a.x - e.x, a.z - e.z) / 0.87);
     const cut = Array.from({ length: n - 1 }, (_, j) => ({
       x: a.x + ((e.x - a.x) * (j + 1)) / n,
@@ -51,10 +69,9 @@ export function buildFarinos(
     for (let j = 0; j < 20; j++) {
       const k = j / 20,
         h = (j + 1) / 20;
-      b.quad(a(k), c(k), c(h), a(h), asphalt);
+      pavement.quad(a(k), c(k), c(h), a(h), asphalt);
     }
   }
-  roadPaint(b, net, { x: 0, z: 0 }, farinosMarks);
   for (const [index, path] of returns.entries()) {
     const edge =
       (p: (typeof path)[number]) =>

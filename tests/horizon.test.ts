@@ -87,3 +87,35 @@ test("Las copas de Hoya atenúan la luz ambiental sin costura entre sectores y l
     Math.abs(Math.max(...stem.filter((_, k) => k % 3 === 1)) - 3.8) < 1e-10,
   );
 });
+test("Siete Palmas · la sombra de las copas usa el mismo programa al entrar en el borde del atlas", async () => {
+  const { Batch } = await import("../apps/web/world.ts");
+  const { DataTexture, Vector2, ShaderLib, WebGLRenderer } =
+    await import("three");
+  const atlas = new DataTexture();
+  const shade = { map: new DataTexture(), origin: new Vector2(45200, 12160) };
+  for (const road of [true, false]) {
+    const stages = [undefined, shade].map((trees) => {
+      const batch = new Batch(atlas);
+      batch.tri([0, 0, 0], [1, 0, 0], [1, 0, 1], 0x47494c);
+      if (road) batch.pavement.add(0, 9, -10, 0, 0);
+      const mesh = batch.mesh(atlas, undefined, false, false, trees);
+      const src = {
+        ...ShaderLib.lambert,
+        uniforms: {},
+      } as unknown as Parameters<typeof mesh.material.onBeforeCompile>[0];
+      mesh.material.onBeforeCompile(
+        src,
+        {} as InstanceType<typeof WebGLRenderer>,
+      );
+      const key = mesh.material.customProgramCacheKey();
+      assert.equal(src.uniforms.gcHasCanopy.value, !!trees);
+      assert.equal(src.uniforms.gcCanopy.value, trees?.map ?? atlas);
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+      return [key, src.vertexShader, src.fragmentShader];
+    });
+    assert.deepEqual(stages[0], stages[1]);
+  }
+  atlas.dispose();
+  shade.map.dispose();
+});

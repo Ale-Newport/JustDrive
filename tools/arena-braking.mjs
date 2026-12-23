@@ -1,3 +1,4 @@
+import { boulevards, boulevard } from "../core/mall.ts";
 import { alferez, northAxis } from "../core/alferez.ts";
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
@@ -10,6 +11,7 @@ import {
 } from "../core/matias.ts";
 import {
   arenaCurb,
+  avenueCurb,
   alferezCurb,
   feriaCurb,
   curbContact,
@@ -21,28 +23,31 @@ import { homeSite } from "../core/home.ts";
 import { at, central } from "../core/light-frame.ts";
 import park from "../core/hoya-crossing.json" with { type: "json" };
 
+const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
 const signal = process.argv.includes("--central");
 const site = signal ? central : homeSite;
 const hoya = signal || process.argv.includes("--hoya");
 const bay = hoya ? hoyaBay(net) : null;
-const crossings = junction
-  ? alferez.stripes
-  : feria
-    ? approaches
-    : signal
-      ? [
-          {
-            node: central.node,
-            lo: central.rows[0],
-            hi: central.rows[1],
-            turn: 0,
-          },
-        ]
-      : hoya
-        ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
-        : arenaCrossings;
+const crossings = mall
+  ? boulevards.flatMap((r) => r.crossings.map((c) => ({ ...c, road: r })))
+  : junction
+    ? alferez.stripes
+    : feria
+      ? approaches
+      : signal
+        ? [
+            {
+              node: central.node,
+              lo: central.rows[0],
+              hi: central.rows[1],
+              turn: 0,
+            },
+          ]
+        : hoya
+          ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
+          : arenaCrossings;
 const way = hoya ? 32196776 : arenaWay;
 
 // Same initial velocity and full pedal at every crossing. A control
@@ -51,30 +56,38 @@ const input = { gas: 0, brake: 1, clutch: 1, steer: 0, hand: false };
 function stop(crossing, index, dir, film, control = false) {
   // Drive along the road across the oblique crossing, not along its paint.
   const skew = junction && crossing === alferez.stripes[0];
-  const axis = skew ? { ...crossing, yaw: northAxis.yaw } : crossing;
-  const u = junction
-    ? -dir * 3.65
-    : feria
-      ? crossing.station - dir * 3.65
-      : (crossing.lo + crossing.hi) / 2 - dir * 5.7;
-  const origin = junction
-    ? at(u, dir * 1.56, axis)
-    : feria
-      ? radial(crossing, u, crossing.axis + dir * 1.56)
-      : hoya
-        ? at(u, dir * 1.56, site)
-        : courtPoint(crossing, u, dir * 1.65);
+  const axis = mall
+    ? { ...crossing, yaw: crossing.road.yaw }
+    : skew
+      ? { ...crossing, yaw: northAxis.yaw }
+      : crossing;
+  const u = mall
+    ? -3.65
+    : junction
+      ? -dir * 3.65
+      : feria
+        ? crossing.station - dir * 3.65
+        : (crossing.lo + crossing.hi) / 2 - dir * 5.7;
+  // In Siete Palmas dir selects a lane on a one-way carriageway.
+  const origin =
+    mall || junction
+      ? at(u, dir * 1.56, axis)
+      : feria
+        ? radial(crossing, u, crossing.axis + dir * 1.56)
+        : hoya
+          ? at(u, dir * 1.56, site)
+          : courtPoint(crossing, u, dir * 1.65);
   const c = vehicle(index, {
     ...origin,
     yaw:
-      (junction
+      (mall || junction
         ? axis.yaw
         : feria
           ? crossing.yaw
           : (hoya ? site : matias).yaw + crossing.turn) +
-      (dir < 0 ? Math.PI : 0),
+      (!mall && dir < 0 ? Math.PI : 0),
   });
-  c.v = (junction || feria ? 30 : 40) / 3.6;
+  c.v = (mall || junction || feria ? 30 : 40) / 3.6;
   c.gear = cars[index].ev ? 1 : 2;
   for (const w of c.tyres) w.omega = c.v / cars[index].wheel;
   c.rpm = gearRPM(c, c.gear);
@@ -82,15 +95,23 @@ function stop(crossing, index, dir, film, control = false) {
     mixed = 0,
     // Approach from the preceding lane, as in drive.ts. An untracked
     // nearest-centre query at the T junction favours the driveway.
-    edge = junction
-      ? net.nearest(at(u - dir * 5, dir * 1.56, axis), 8).edge
-      : hoya
-        ? net.nearest(at(u - dir * 5, dir * 1.56, site), 8).edge
-        : 0;
+    edge = mall
+      ? net.nearest(at(u - 5, dir * 1.56, axis), 8).edge
+      : junction
+        ? net.nearest(at(u - dir * 5, dir * 1.56, axis), 8).edge
+        : hoya
+          ? net.nearest(at(u - dir * 5, dir * 1.56, site), 8).edge
+          : 0;
   for (let n = 0; n < 120 * 6; n++) {
     if (n % 8 === 0) {
       edge = net.nearest(c, 8, false, edge).edge;
-      if (junction) assert.ok(alferez.ways.includes(net.way(edge)[0]));
+      if (mall)
+        assert.equal(
+          boulevard(net.way(edge)[0], c, 8)?.way,
+          crossing.road.way,
+          JSON.stringify([crossing.node, dir, index, edge]),
+        );
+      else if (junction) assert.ok(alferez.ways.includes(net.way(edge)[0]));
       else assert.equal(net.way(edge)[0], feria ? crossing.way : way);
     }
     const ground = net.contactPlane(c, edge, cars[index]);
@@ -105,15 +126,17 @@ function stop(crossing, index, dir, film, control = false) {
       if (share > 0.01 && share < 0.99) mixed++;
     }
     assert.equal(
-      junction
-        ? alferezCurb(c)
-        : feria
-          ? feriaCurb(c)
-          : signal
-            ? centralCurb(c)
-            : hoya
-              ? curbContact(c, bay)
-              : arenaCurb(c),
+      mall
+        ? avenueCurb(c, crossing.road.way)
+        : junction
+          ? alferezCurb(c)
+          : feria
+            ? feriaCurb(c)
+            : signal
+              ? centralCurb(c)
+              : hoya
+                ? curbContact(c, bay)
+                : arenaCurb(c),
       undefined,
     );
     advance(
@@ -130,8 +153,8 @@ function stop(crossing, index, dir, film, control = false) {
   }
   assert.equal(c.v, 0);
   assert.ok(
-    c.dist > (junction || feria ? 2.9 : 4) &&
-      c.dist < (junction || feria ? 12 : 18),
+    c.dist > (mall || junction || feria ? 2.9 : 4) &&
+      c.dist < (mall || junction || feria ? 12 : 18),
   );
   if (!control) assert.ok(paint > 0 && mixed > 0);
   return c.dist;

@@ -32,7 +32,9 @@ for (const roadSet of [busPaths(net), avenuePaths(net)])
             if (person)
               for (const [j, o] of traffic.participants.entries()) {
                 const body =
-                  o.bus !== undefined ? busBody : cars[trafficModel(j)];
+                  o.bus !== undefined
+                    ? busBody
+                    : cars[trafficModel(o.slot ?? j)];
                 assert.equal(
                   hullContact(o, body, person, { length: 0.6, width: 0.65 }),
                   undefined,
@@ -48,7 +50,7 @@ for (const roadSet of [busPaths(net), avenuePaths(net)])
               a,
               busBody,
               o,
-              o.bus !== undefined ? busBody : cars[trafficModel(j)],
+              o.bus !== undefined ? busBody : cars[trafficModel(o.slot ?? j)],
             );
             if (h && !hit) {
               hit = true;

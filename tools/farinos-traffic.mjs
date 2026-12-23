@@ -37,7 +37,7 @@ for (let seed = 0; seed < Number(process.argv[2] ?? 72); seed++) {
         if (
           hullContact(
             a,
-            a.bus !== undefined ? busBody : cars[trafficModel(i)],
+            a.bus !== undefined ? busBody : cars[trafficModel(a.slot ?? i)],
             b,
             { width: 0.54, length: 0.54 },
           ) &&
@@ -58,10 +58,15 @@ for (let seed = 0; seed < Number(process.argv[2] ?? 72); seed++) {
       }
       for (const b of walking)
         if (
-          hullContact(a, cars[trafficModel(i)], b, {
-            width: 0.54,
-            length: 0.54,
-          })
+          hullContact(
+            a,
+            a.bus !== undefined ? busBody : cars[trafficModel(a.slot ?? i)],
+            b,
+            {
+              width: 0.54,
+              length: 0.54,
+            },
+          )
         )
           onFoot++;
       if (distance(a, farinos) > 45) continue;
@@ -74,9 +79,9 @@ for (let seed = 0; seed < Number(process.argv[2] ?? 72); seed++) {
         if (distance(o, farinos) > 45 || distance(o, a) > 11) continue;
         const h = hullContact(
           a,
-          a.bus !== undefined ? busBody : cars[trafficModel(i)],
+          a.bus !== undefined ? busBody : cars[trafficModel(a.slot ?? i)],
           o,
-          o.bus !== undefined ? busBody : cars[trafficModel(j)],
+          o.bus !== undefined ? busBody : cars[trafficModel(o.slot ?? j)],
         );
         if (h && !pair.has(a)) {
           pair.add(a);

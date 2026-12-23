@@ -13,13 +13,12 @@ import {
   mallArea,
   mallZebras,
   kerbWidth,
-  stripeCenters,
 } from "../core/mall.ts";
 import { arcade, mallIndex } from "../apps/web/mall.ts";
 import { Batch } from "../apps/web/world.ts";
 import { approach, venues } from "../core/venues.ts";
 import { vehicle, cars, advance } from "../core/vehicle.ts";
-import { avenueCurb, shoppingParking } from "../core/parking.ts";
+import { wheelExtent, avenueCurb, shoppingParking } from "../core/parking.ts";
 import { vehicleContact, type Trunk } from "../core/contact.ts";
 import { roofDeck } from "../apps/web/roof-deck.ts";
 import { Group } from "three";
@@ -73,7 +72,7 @@ test("Las salidas comerciales corresponden a su calzada de Pintor Felo Monzón y
     }
   }
 });
-test("Ocho pasos y 77 franjas comparten el contacto del neumático con la geometría", () => {
+test("Ocho pasos y 80 franjas comparten el contacto del neumático con la geometría", () => {
   assert.equal(mallZebras.size, 8);
   let count = 0;
   for (const r of boulevards)
@@ -86,7 +85,7 @@ test("Ocho pasos y 77 franjas comparten el contacto del neumático con la geomet
           Math.abs(frame(net.point(i, 0.5), r).q) < 0.5,
       )!;
       assert.ok(edge);
-      for (const q of stripeCenters(zebra.count)) {
+      for (const { q } of zebra.stripes) {
         const p = at(0, q, zebra);
         assert.equal(mallPaint(r, p), true);
         assert.equal(mallPaint(r, at(0, q + 0.4, zebra)), false);
@@ -101,7 +100,7 @@ test("Ocho pasos y 77 franjas comparten el contacto del neumático con la geomet
         count++;
       }
     }
-  assert.equal(count, 77);
+  assert.equal(count, 80);
 });
 
 test("Felo Monzón mantiene la cadencia y comparte los once ajustes con los neumáticos", () => {
@@ -194,11 +193,13 @@ test("Seis pistas de la cubierta comercial, una transversal, sin solapes en ambo
   }
 });
 
-test("Siete Palmas · el bordillo exterior cambia solo en los dos tramos con cinco o más coincidencias distribuidas en dos ortofotos", async () => {
+test("Siete Palmas · el bordillo exterior se estima en los cuatro tramos con cinco o más coincidencias distribuidas en dos ortofotos", async () => {
   const survey = (await import("../core/mall-edge.json")).default;
   assert.deepEqual(
-    boulevards.map((r) => r.outer),
-    [5.5, 4.93, 4.93, 5.825],
+    boulevards.map((r) =>
+      r.profile ? [r.profile.first, r.profile.last] : r.outer,
+    ),
+    [5.5, [5.701, 5.905], [5.041, 4.467], 5.825],
   );
   for (const r of boulevards) {
     const data = survey.find((d) => d.way === r.way)!;
@@ -219,36 +220,64 @@ test("Siete Palmas · el bordillo exterior cambia solo en los dos tramos con cin
           0.5 * (sorted[mid] + sorted[sorted.length - mid - 1]) - r.outer,
         ) < 1e-6,
       );
-    } else assert.ok(data.samples.length < 5);
+    } else {
+      assert.ok(data.samples.length < 5);
+      const samples = r.profile!.samples;
+      assert.ok(
+        samples.length >= 5 && samples.at(-1)![0] - samples[0][0] >= 60,
+      );
+      for (const [, a, b] of samples) assert.ok(Math.abs(a - b) <= 0.18);
+    }
     for (const side of [-1, 1]) {
-      assert.equal(kerbWidth(r, 0, side), r.crossings[0].count * 0.5);
-      assert.equal(kerbWidth(r, r.length, side), r.crossings[1].count * 0.5);
+      assert.equal(
+        kerbWidth(r, 0, side),
+        side > 0 ? r.crossings[0].right : r.crossings[0].left,
+      );
+      assert.equal(
+        kerbWidth(r, r.length, side),
+        side > 0 ? r.crossings[1].right : r.crossings[1].left,
+      );
       const lip = kerbWidth(r, 24, side);
-      assert.equal(lip, side > 0 ? r.outer : 4.93);
+      const rate =
+        r.profile && side > 0
+          ? (r.profile.last - r.profile.first) / r.length
+          : 0;
+      assert.equal(
+        lip,
+        side > 0 ? (r.profile?.first ?? r.outer) + rate * 24 : 4.93,
+      );
       for (const [index, s] of cars.entries()) {
-        const room = lip - s.track / 2 - s.width * 0.067;
+        const tangent = Math.atan(rate);
+        const first =
+          rate > 0 ? -s.staticFront * s.base : (1 - s.staticFront) * s.base;
+        const room =
+          lip +
+          rate * first -
+          s.track / 2 -
+          wheelExtent(s, tangent, 0.14) / Math.cos(tangent);
         const test = (offset: number) =>
           avenueCurb(vehicle(index, at(24, side * (room + offset), r)), r.way);
         assert.equal(test(-0.001), undefined);
-        assert.ok(Math.abs(test(0.001)!.depth - 0.001) < 1e-6);
+        assert.ok(
+          Math.abs(test(0.001)!.depth - 0.001 * Math.cos(tangent)) < 1e-6,
+        );
       }
     }
   }
 });
-test("Siete Palmas · la fracción de pintura cambia al pasar los lados, los extremos y las esquinas de las 77 franjas", () => {
+test("Siete Palmas · la fracción de pintura cambia al pasar los lados, los extremos y las esquinas de las 80 franjas", () => {
   for (const r of boulevards)
     for (const z of r.crossings)
-      for (const q of stripeCenters(z.count))
+      for (const { q, width, start, end } of z.stripes)
         for (const yaw of [0, 0.28, -1.08, Math.PI]) {
           const area = (x: number, d: number) =>
             mallArea(r, at(x, q + d, z), z.yaw + yaw, 0.22);
           assert.ok(Math.abs(area(0, 0) - 1) < 1e-6);
-          assert.ok(Math.abs(area(0, 0.25) - 0.5) < 1e-6);
-          assert.ok(Math.abs(area(z.length / 2, 0) - 0.5) < 1e-6);
+          assert.ok(Math.abs(area(0, width / 2) - 0.5) < 1e-6);
+          assert.ok(Math.abs(area(end, 0) - 0.5) < 1e-6);
           assert.ok(
-            Math.abs(
-              area(z.length / 2, 0.25) + area(-z.length / 2, 0.25) - 0.5,
-            ) < 1e-6,
+            Math.abs(area(end, width / 2) + area(start, width / 2) - 0.5) <
+              1e-6,
           );
           assert.equal(area(0, 0.5), 0);
         }

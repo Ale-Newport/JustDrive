@@ -212,6 +212,10 @@ En Pintor Felo Monzón, con tráfico activado, los peatones pueden esperar en la
 
 ### Centros comerciales de Siete Palmas
 
+![Vista desde el puesto de conducción en Pintor Felo Monzón con lluvia](media/felo-volante.jpg)
+
+Con el tráfico activado, observa los dos lados de la mediana. Cada peatón espera un hueco para la primera calzada y vuelve a comprobar el tráfico antes de la segunda. En el simulador, las [80 franjas de los ocho pasos](palmas.md#ocho-pasos-en-pintor-felo-monzón) y las líneas de detención afectan al agarre de cada rueda. La ubicación de las rejillas es simulada.
+
 En el selector de salida, **Centro Comercial Siete Palmas** te sitúa antes de la fachada curva. **El Corte Inglés · Siete Palmas** empieza después de la glorieta, junto a la galería. **Siete Palmas · Pintor Felo Monzón hacia el parque** recorre la calzada de regreso. Puedes girar la cámara arrastrando el ratón. Consulta [qué partes se han medido](palmas.md#zona-comercial-de-siete-palmas) antes de utilizar las referencias del simulador.
 
 ### Túneles de la GC-23

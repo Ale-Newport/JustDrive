@@ -40,6 +40,13 @@ for (const [app, type, opts] of [
           .locator('[data-go="' + action + '"]:visible')
           .first()
           .click();
+    } else if (process.argv.includes("--mall")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:15"]').click();
+      assert.match(
+        await page.locator("#street").innerText(),
+        /Pintor Felo Monzón/,
+      );
     } else if (process.argv.includes("--alferez")) {
       await page.click("#place");
       await page.locator('[data-go="venue:14"]').click();

@@ -22,27 +22,35 @@ const approaches = avenues.map((a) =>
   }),
 );
 const pairs = approaches[0].map((w, i) => [w, approaches[1][2 - i]]);
-// Pair the four stripes facing the commercial roundabout. Each crossing
-// was fitted in a common west-to-east frame, opposite the first road.
-const felo = boulevards.map((road, j) => {
-  const c = road.crossings[j === 0 || j === 3 ? 1 : 0];
-  const site = { ...c, yaw: c.yaw + (j % 2 === 0 ? Math.PI : 0) };
-  const right = c.count / 2,
-    left = -right;
-  return {
-    node: c.node,
-    site,
-    u: 0,
-    left,
-    right,
-    signalled: j >= 2,
-    outer: at(0, right + 1, site),
-    inner: at(0, left - 1, site),
-  };
-});
+// The paired crossings face the central roundabout and the two
+// outer ends of the shopping street. Keep each walking axis independent.
+const felo = [true, false].flatMap((inner) =>
+  boulevards.map((road, j) => {
+    const c = road.crossings[(j === 0 || j === 3) === inner ? 1 : 0];
+    const site = { ...c, yaw: c.yaw + (j % 2 === 0 ? Math.PI : 0) };
+    // Walk to the actual edge on each side, even where the crossing
+    // extends off the former symmetrical ten-metre section.
+    const { q } = frame(site, road);
+    const cosine = Math.cos(site.yaw - road.yaw);
+    const right = (c.right - q) / cosine,
+      left = (-c.left - q) / cosine;
+    return {
+      node: c.node,
+      site,
+      u: 0,
+      left,
+      right,
+      signalled: inner && j >= 2,
+      outer: at(0, right + 1, site),
+      inner: at(0, left - 1, site),
+    };
+  }),
+);
 const commercial = [
   [felo[0], felo[1]],
   [felo[2], felo[3]],
+  [felo[4], felo[5]],
+  [felo[6], felo[7]],
 ];
 export const refugeNodes = new Set(felo.map((c) => c.node));
 const speed = 1.28;
@@ -53,7 +61,7 @@ type Trip = { start: number; leg: number; reverse: boolean; depart?: number };
 export class AvenueCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
-  private trips: Trip[] = [];
+  private trips: (Trip | undefined)[] = [];
   constructor(private area: "north" | "mall" = "north") {}
   tick(
     time: number,
@@ -67,17 +75,24 @@ export class AvenueCrossings {
     const mall = this.area === "mall";
     if (
       mall
-        ? Math.hypot(player.x - 45249, player.z - 12045) > 190
+        ? Math.hypot(player.x - 45249, player.z - 12045) > 440
         : Math.abs(player.x - 45512) > 218 || Math.abs(player.z - 11270) > 335
     ) {
       this.trips = [];
       return;
     }
     for (const [j, pair] of (mall ? commercial : pairs).entries()) {
+      if (
+        mall &&
+        Math.hypot(player.x - pair[0].site.x, player.z - pair[0].site.z) > 165
+      ) {
+        this.trips[j] = undefined;
+        continue;
+      }
       const trip = (this.trips[j] ??= {
         start: time + j * 9,
         leg: 0,
-        reverse: j === 1,
+        reverse: j % 2 === 1,
       });
       if (time < trip.start) continue;
       const [from, to] = trip.reverse ? [pair[1], pair[0]] : pair;

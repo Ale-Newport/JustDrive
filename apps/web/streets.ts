@@ -536,7 +536,12 @@ export function streets(
       if (quality > 0 && z > 11813 && z < 12225 && x > 45150 && x < 45365) {
         for (const road of boulevards) {
           const { u, q } = centralFrame({ x, z }, road);
-          if (u > 6 && u < road.length - 6 && q > 5.9 && q < 11.6)
+          if (
+            u > 6 &&
+            u < road.length - 6 &&
+            Math.abs(q) > 5.9 &&
+            Math.abs(q) < (q > 0 ? 11.6 : 8)
+          )
             treeWell(
               b,
               net,
@@ -545,7 +550,7 @@ export function streets(
               false,
               -Math.sin(road.yaw),
               Math.cos(road.yaw),
-              q - kerbWidth(road, u, 1),
+              Math.abs(q) - kerbWidth(road, u, q),
             );
         }
       }
@@ -953,6 +958,89 @@ export function streets(
         c = z + t * dz + (dx * d) / length;
       return [a, H(a, c) + h, c];
     };
+    // The median beds follow 34 mapped hedge ways. Reuse the crown
+    // material for the shoots so the strips add no new render passes.
+    if (
+      kind === "hedge" &&
+      ((id >= 1193197456 && id <= 1193197475) ||
+        (id >= 1192940561 && id <= 1192940574))
+    ) {
+      const n = Math.ceil(length / (quality ? 0.58 : 1.04));
+      const yaw = Math.atan2(-dz, dx);
+      const shoots = rng(id + coords[0] * 7 + coords[1]);
+      let prev = 1.04;
+      for (let j = 0; j < n; j++) {
+        const a = j / n,
+          c = (j + 1) / n;
+        const h = j + 1 === n ? 1.04 : 1.04 + shoots() * 0.108 - 0.054;
+        const strip = (
+          lo: number,
+          hi: number,
+          y: number,
+          Y: number,
+          color: number,
+        ) =>
+          props.quad(
+            pt(a, lo, y * prev),
+            pt(c, lo, y * h),
+            pt(c, hi, Y * h),
+            pt(a, hi, Y * prev),
+            color,
+          );
+        for (const sign of [-1, 1]) {
+          strip(0.38 * sign, 0.38 * sign, 0.07, 0.155, 0x897d6b);
+          strip(0.38 * sign, 0.31 * sign, 0.155, 0.16, 0x958975);
+          strip(0.31 * sign, 0.18 * sign, 0.16, 0.16, 0x554539);
+          strip(0.18 * sign, 0.256 * sign, 0.16, 0.69, 0x334225);
+          strip(0.256 * sign, 0.19 * sign, 0.69, 0.94, 0x405527);
+          strip(0.19 * sign, 0, 0.94, 1, 0x637437);
+        }
+        for (const end of j === 0 && n === 1
+          ? [a, c]
+          : j === 0
+            ? [a]
+            : j === n - 1
+              ? [c]
+              : []) {
+          props.quad(
+            pt(end, -0.19, 0.16),
+            pt(end, 0.19, 0.16),
+            pt(end, 0.19, 0.96),
+            pt(end, -0.19, 0.96),
+            0x405527,
+          );
+        }
+        const sign = j % 2 ? 1 : -1;
+        for (const side of quality ? [sign, -sign, 0] : [sign, 0]) {
+          const [u, v, w] = pt(
+            (j + shoots() * 0.42 + 0.29) / n,
+            side * 0.243,
+            side ? 0.61 : h,
+          );
+          m.position.set(u, v, w);
+          m.scale.set(
+            (quality ? 1.03 : 1.6) + shoots() * 0.31,
+            side ? 1.12 : 0.87,
+            1,
+          );
+          m.rotation.set(
+            side ? side * 0.12 : -1.55,
+            yaw + shoots() * 0.24 - 0.12,
+            shoots() * 0.21 - 0.1,
+            "YXZ",
+          );
+          m.updateMatrix();
+          crowns.push(m.matrix.clone());
+          colors.push(
+            new T.Color(side ? 0x9ca767 : 0xbfc57d).multiplyScalar(
+              0.85 + 0.42 * shoots(),
+            ),
+          );
+        }
+        prev = h;
+      }
+      continue;
+    }
     const fence = kind === "fence" || kind === "handrail";
     const wall =
       kind === "wall" || kind === "retaining_wall" || kind === "hedge";

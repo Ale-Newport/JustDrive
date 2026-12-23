@@ -17,7 +17,7 @@ import {
   northStrokes,
 } from "../../core/home.ts";
 import { padMarks, apron, pad } from "../../core/forecourt.ts";
-import { farinos, farinosMarks } from "../../core/farinos.ts";
+import { farinos, shoppingMarks } from "../../core/farinos.ts";
 import {
   upperOrigin,
   upperStrokes,
@@ -198,7 +198,7 @@ export function district(net: Network) {
       }
       ctx.fillStyle = "#717276";
       ctx.fill();
-      for (const { a, b, width } of [...farinosMarks, ...padMarks]) {
+      for (const { a, b, width } of [...shoppingMarks, ...padMarks]) {
         ctx.beginPath();
         ctx.lineWidth = width;
         ctx.moveTo(a[0], a[1]);

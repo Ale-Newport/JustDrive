@@ -1,5 +1,56 @@
 # Validación de JustDrive
 
+## Ocho pasos en Siete Palmas
+
+El 23 de diciembre de 2026 se reprodujo dos veces el [ajuste de las ortofotos](palmas.md#ocho-pasos-en-pintor-felo-monzón). Ambos resultados coincidieron byte a byte con [mall-walk.json](../core/mall-walk.json). Se comprobó la procedencia de las 80 franjas, las ocho líneas de detención, los cuatro empalmes con la red y los 57 pares de juntas de la mediana. Se conservan las incertidumbres de la toma aérea.
+
+### Frenada y apoyo de cada rueda
+
+En el [ensayo de frenada](../tools/arena-braking.mjs) se aplicó el freno a fondo a 30 km/h en los dos carriles de cada calzada de sentido único. Los doce coches pasaron por los ocho pasos, con firme seco, con 3 mm de agua y en un control con la misma lluvia y pendiente sin efecto de la pintura. Son 576 frenadas simuladas, sin tiempo de reacción ni vehículos delante.
+
+| Condición | Distancia mínima | Distancia máxima |
+|---|---:|---:|
+| Seco | 3,82 m | 5,29 m |
+| Lluvia | 5,81 m | 8,09 m |
+| Lluvia sin efecto de la pintura | 5,38 m | 7,28 m |
+
+En las 192 parejas de ensayos con lluvia, la pintura alargó la frenada entre 0,38 y 1,38 m. Se verificó la transición de agarre también en los extremos y las esquinas de las franjas, con cuatro orientaciones. El resultado depende del modelo de rozamiento y necesita contraste con vehículos instrumentados.
+
+El [banco de suspensión](../tools/central-ramp.mjs) atravesó perpendicularmente los 16 rebajes a 13 km/h en seco y con 3 mm de agua. Se hicieron 384 subidas, 384 bajadas y otros tantos controles sin relieve del vado. Ninguna rueda perdió toda la carga. El pico por rueda fue de 1,23–1,31 veces su carga estática al subir y de 1,32–1,46 al bajar. El recorrido relativo máximo de suspensión fue de 17,7 y 23,7 mm respectivamente. No se simularon peatones ni mobiliario en este ensayo aislado.
+
+![Detalle de la rejilla y de la rigola en Siete Palmas](media/felo-rejilla.jpg)
+
+Se verificó en las [26 rejillas](../tests/mall-walk.test.ts) la cobertura completa en el centro y del 50 % en cada borde con dirección girada, el signo de la pendiente transversal y el cambio de agarre en mojado. Se modela una profundidad de 8 mm. La posición, la profundidad y la adherencia del metal están pendientes de medición.
+
+### Peatones y circulación en Pintor Felo Monzón
+
+* En [96 sesiones](../tools/mall-traffic.mjs) de 90 s a 30 Hz, con 24 semillas por pareja de pasos y tres densidades, se observó actividad en los ocho cruces. No se detectaron solapamientos entre las carrocerías y los peatones observados al pasar por las franjas.
+* En las [72 sesiones de la glorieta](../tools/farinos-traffic.mjs) se contaron 595 vehículos distintos dentro de las ventanas de cada ensayo y 448 salidas. Se completaron 648 tramos peatonales incluyendo los enlaces por la mediana. No hubo contactos detectados entre vehículos o con peatones, ni centros de vehículos fuera de la calzada en el radio de control. No pasó ninguna guagua por el anillo en estas sesiones.
+* En el tramo norte de la avenida se reprodujo un solapamiento en el nodo 4278024228. Con la semilla 20, un turismo volvía a acelerar al acercarse a menos de 7,5 m del nodo mientras una persona cruzaba. Se corrigió el uso del índice de lista en los dos ensayos de tráfico para seguir las dimensiones reales del modelo asignado a cada coche. El fallo persistía con la identidad correcta. Ahora se anticipa la frenada desde el tramo anterior y se mantiene la espera al llegar a la línea. Una [prueba de regresión](../tests/mall-walk.test.ts) comprueba la detención. El [ensayo de las guaguas](../tools/transit-traffic.mjs) registró las 160 visitas previstas sin solapamientos detectados.
+
+### Malla y visibilidad
+
+El primer barrido detectó tres muestras sin asfalto en una franja al sur de la glorieta. Al comprobar la glorieta por separado se detectaron otras 17 muestras fuera de la malla en cuatro trazos. Se ajustaron los empalmes y se revisaron el contorno noreste y la pintura con las ortofotos. Las [1.494 muestras](../tests/farinos.test.ts) de los 166 trazos propios de la glorieta quedaron sobre el asfalto triangulado.
+
+En [76 vistas de Chrome](../tools/park-front.mjs) a 1.360 × 808 se probaron 19 encuadres con detalle alto, bajo, lluvia y noche. En cada modalidad se localizaron sobre los triángulos 1.845 muestras de 179 trazos y 26 rejillas. Se comprobó el índice de cada rejilla. La diferencia mínima de intensidad media RGB entre franja y hueco adyacente en las vistas cenitales fue de 140 niveles en alta, 151 en baja y 55 con lluvia, sobre 255. Las vistas nocturnas se revisaron sin aplicar ese umbral.
+
+![Iluminación del paseo y la calzada de Siete Palmas por la noche](media/felo-calzada-noche.jpg)
+
+Con lluvia a 1.280 × 720, Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 cargaron la salida del centro comercial y generaron el informe de conducción. En la última repetición se alcanzaron 19 km/h en los tres navegadores. También se revisaron el paso oblicuo y la rejilla de Alférez con lluvia tras compartir el material de firme.
+
+### Primer cambio de sector en Siete Palmas
+
+En Electron local en un Mac con M2 Max, a 1.920 × 1.080 en cabina, con detalle alto, tráfico alto y lluvia de 3 mm, el primer arranque registró una pausa de 716,9 ms al avanzar. Se reprodujo otra de 781,7 ms al inspeccionar los programas de WebGL. Se enlazaban dos variantes del material de suelo al entrar en la fila de sectores con mezcla de sombras de copas y atlas. Se unificaron los programas y se selecciona la textura mediante una variable uniforme.
+
+Con el [registro de programas y fotogramas](../tools/benchmark-desktop.mjs) activado, cada apertura enlazó 50 programas antes de ponerse en marcha y ninguno después. Los intervalos máximos de animación fueron de 42,0 y 41,6 ms. En la segunda apertura el observador del navegador registró también dos fotogramas largos de 50 y 53 ms con su propio método de medida. Sin instrumentar los programas se obtuvieron estos resultados en ocho ventanas por apertura.
+
+| Perfil | Menú | Carga | Intervalos | Frecuencia por ventana | Mayor percentil 95 | Intervalo máximo |
+|---|---:|---:|---:|---:|---:|---:|
+| Nuevo | 2,40 s | 2,95 s | 692 | 60,00–68,98 Hz | 33,3 ms | 41,6 ms |
+| Reutilizado | 2,47 s | 2,81 s | 720 | 64,68–72,34 Hz | 33,3 ms | 41,9 ms |
+
+La primera carga instrumentada tardó 10,94 s. Un perfil nuevo de Electron puede reutilizar la caché gráfica del sistema. Estas cifras corresponden a aceleraciones y frenadas cortas en una sola máquina. Quedan por medir trayectos largos, cruces diagonales de sectores y otras GPU.
+
 ## El STOP de Alférez y La Feria
 
 El 23 de diciembre de 2026 se reprodujo dos veces el [ajuste de las ortofotos](palmas.md#paso-oblicuo-y-aceras-de-alférez) con coincidencia byte a byte. Pasaron 389 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de dos módulos. En 42 recorridos a los 21 municipios se acumularon 1.243,71 km sin recolocaciones.
@@ -705,7 +756,7 @@ En [Hoya](../tests/merge.test.ts) se integraron ambos turismos a 120 Hz durante 
 | Acumulación de 1 a 3 mm | 23,29 s | 12,94 a 12,95 m | 30,8 cm | 16,1 cm | 7,27 km/h |
 
 * Se probaron salidas anticipadas, señal tardía, cancelación prematura, contacto, velocidad excesiva, distancia insuficiente e invasión del carril contrario. También se comprobó el giro independiente de las ruedas en la reproducción y el apoyo en la pendiente.
-* En [Siete Palmas](../tests/mall.test.ts) se muestrearon los límites de los 91 trazos longitudinales para las doce carrocerías, con dirección girada sobre firme mojado. Se comprobó el recorte sobre las 77 franjas de los ocho pasos con cuatro rumbos. En los cuatro tramos se probaron ambos bordillos a un milímetro de cada lado del umbral calculado.
+* En [Siete Palmas](../tests/mall.test.ts) se muestrearon los límites de los 91 trazos longitudinales para las doce carrocerías, con dirección girada sobre firme mojado. Se comprobó el recorte sobre las 77 franjas del ajuste inicial de los ocho pasos con cuatro rumbos. En los cuatro tramos se probaron ambos bordillos a un milímetro de cada lado del umbral calculado.
 * En la [prueba de dirección](../tests/steering.test.ts) en parado se aplicó de golpe el 30 % del recorrido en modo directo. La estimación inicial del compacto antes de asistencia fue de −36,29 N·m en seco y −22,82 N·m en mojado. Son resultados del modelo, sin medición física. Se verificaron la inversión, la relajación, el límite de adherencia y la inmovilidad en los doce coches.
 
 ### Escenas y rendimiento
@@ -1188,7 +1239,7 @@ En [Web Audio](../tools/acoustics.mjs), con coche e impulsor parados y viento tr
 
 ### Avenida y estanques
 
-Los [ensayos de cartografía](../tests/mall.test.ts) comprueban las cuatro huellas, la correspondencia de las tres salidas con su sentido y el contacto del neumático delantero izquierdo en el centro de las 77 franjas. Se corrigió una cubierta representada como muro ante El Corte Inglés. Las [vistas de control](../tools/structures.mjs) incluyeron 16 capturas con sol, 16 nocturnas con lluvia y 12 en el entorno de los estanques con lluvia. Se comprobó la descarga y recarga de las dos parcelas, la ausencia de contacto inicial y la compilación de los sombreadores de las copas, las sombras, los escaparates y el agua.
+Los [ensayos de cartografía](../tests/mall.test.ts) comprueban las cuatro huellas, la correspondencia de las tres salidas con su sentido y el contacto del neumático delantero izquierdo en el centro de las 77 franjas del primer recuento. El [ajuste posterior](#ocho-pasos-en-siete-palmas) contiene 80. Se corrigió una cubierta representada como muro ante El Corte Inglés. Las [vistas de control](../tools/structures.mjs) incluyeron 16 capturas con sol, 16 nocturnas con lluvia y 12 en el entorno de los estanques con lluvia. Se comprobó la descarga y recarga de las dos parcelas, la ausencia de contacto inicial y la compilación de los sombreadores de las copas, las sombras, los escaparates y el agua.
 
 Con Electron en el Mac de desarrollo, a 1920 × 1080 en calidad alta y tráfico alto, el coche alcanzó 39 km/h antes de frenar. Ya detenido junto al centro comercial, en muestras de seis segundos por vista, se registraron 120,1 y 118,0 llamadas de animación por segundo en exterior y cabina y un percentil 95 de intervalo de 9,3 ms en ambas. La medición es local y breve. Queda por medir conducción sostenida con carga de sectores.
 

@@ -16,9 +16,10 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
+const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
-const short = oval || feria || junction;
+const short = oval || feria || mall || junction;
 const moving = arena || short || slope || process.argv.includes("--moving");
 for (const launch of ["new", "reuse"]) {
   const begin = performance.now();
@@ -58,15 +59,17 @@ for (const launch of ["new", "reuse"]) {
       await page
         .locator('[data-go^="venue:"]')
         .filter({
-          hasText: junction
-            ? "Alférez Provisional · Avenida de La Feria"
-            : feria
-              ? "Glorieta de Hoya del Enamorado y La Feria"
-              : arena
-                ? "Carril bici · Gran Canaria Arena"
-                : oval
-                  ? "Rotonda Doctor Juan"
-                  : "Ladera de Los Tarahales",
+          hasText: mall
+            ? "Centro Comercial Siete Palmas"
+            : junction
+              ? "Alférez Provisional · Avenida de La Feria"
+              : feria
+                ? "Glorieta de Hoya del Enamorado y La Feria"
+                : arena
+                  ? "Carril bici · Gran Canaria Arena"
+                  : oval
+                    ? "Rotonda Doctor Juan"
+                    : "Ladera de Los Tarahales",
         })
         .click();
     }
@@ -142,9 +145,11 @@ for (const launch of ["new", "reuse"]) {
         ? /Matías Vega Guerra/
         : oval
           ? /Carretera del Norte/
-          : slope || junction
-            ? /Alférez Provisional/
-            : /Hoya del Enamorado/,
+          : mall
+            ? /Pintor Felo Monzón/
+            : slope || junction
+              ? /Alférez Provisional/
+              : /Hoya del Enamorado/,
     );
     await page.keyboard.down("s");
     if (!(await page.innerText("#cycle")).includes("Conductor"))
@@ -275,17 +280,19 @@ for (const launch of ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (junction
-            ? ".cache/benchmark-alferez-"
-            : feria
-              ? ".cache/benchmark-feria-"
-              : arena
-                ? ".cache/benchmark-arena-"
-                : oval
-                  ? ".cache/benchmark-diaz-"
-                  : slope
-                    ? ".cache/benchmark-slope-"
-                    : ".cache/benchmark-moving-") +
+          (mall
+            ? ".cache/benchmark-mall-"
+            : junction
+              ? ".cache/benchmark-alferez-"
+              : feria
+                ? ".cache/benchmark-feria-"
+                : arena
+                  ? ".cache/benchmark-arena-"
+                  : oval
+                    ? ".cache/benchmark-diaz-"
+                    : slope
+                      ? ".cache/benchmark-slope-"
+                      : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,
