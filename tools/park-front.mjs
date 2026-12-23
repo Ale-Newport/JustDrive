@@ -1006,6 +1006,15 @@ try {
           const { checkPenichet } = await import("/tools/check-doble.mjs");
           coverage = checkPenichet(view.world, net);
         }
+        if (name === "paseoFrontIsland" || name === "diegoPenPlan") {
+          const { checkPalms } = await import("/tools/check-orbit.mjs");
+          const palms = checkPalms(
+            view.world,
+            name === "paseoFrontIsland",
+            low,
+          );
+          coverage = { gaps: [], ...coverage, palms };
+        }
         if (name === "diegoMiniPlan") {
           const { checkMini } = await import("/tools/check-hill.mjs");
           coverage = checkMini(view.world, net);
@@ -2159,6 +2168,11 @@ try {
           ["paseoArmDrive0", 66, 2, [53, -8, 1.56], [28, -7, 1], 8],
           ["paseoArmDrive1", 66, 2, [53, -12.1, 1.63], [33, -15.3, 1.26], 8],
           ["paseoArmDrive2", 66, 2, [55, -8, 1.56], [29, -8, 1.04], 8],
+          ["paseoFrontPalms", 160, 2, [18, 26, 2.1], [-1.8, 1, 6], 8],
+          ["paseoFrontIsland", 160, 2, [0, 0, 66], [0, -0.01, 0], 8],
+          ["paseoFrontStems", 160, 2, [15.51, 2, 2.92], [9, -1, 7.44], 8],
+          ["paseoFrontBed", 160, 2, [-15, 18, 1.66], [0.4, 17.4, 0.84], 8],
+          ["paseoFrontLeaf", 160, 2, [22, -10, 7.36], [5, 4, 8.4], 8],
           ["paseoFrontWest", 160, 2, [-25, 3, 7], [-52, 11, 8], 8],
           ["paseoFrontNorth", 160, 2, [-16, -19, 8], [-34, -53, 8], 8],
           ["paseoFrontEast", 160, 2, [22, 3, 6], [51, -11, 7], 8],

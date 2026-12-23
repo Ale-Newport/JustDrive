@@ -1,4 +1,16 @@
 {
+  "diego-palmas.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456250,3109720,456450,3109940&WIDTH=2000&HEIGHT=2200&FORMAT=image/jpeg",
+    "ab6ccd36adba0ac026312a3754e13c4576b72a92e381453f982a32f99f494772"
+  ],
+  "diego-palmas18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=456250,3109720,456450,3109940&WIDTH=2000&HEIGHT=2200&FORMAT=image/jpeg",
+    "fdb4efa479794f0d9ee6f3cb349f701660c754a3feafc982c9bf23ea67ecbe32"
+  ],
+  "diego-palmas21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456250,3109720,456450,3109940&WIDTH=2000&HEIGHT=2200&FORMAT=image/jpeg",
+    "6b94eab3caca5a7aacfe2fd577e847073c0e685c53cf020e9a5753d0cbfae921"
+  ],
   "diego-giro.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456220,3109560,456380,3109800&WIDTH=1600&HEIGHT=2400&FORMAT=image/jpeg",
     "2d86558d508643508c27feaec453af7a6521e595d0e4b956d1144bd72fb67f0c"

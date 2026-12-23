@@ -1,5 +1,36 @@
 # Validación de JustDrive
 
+## Jardín y salidas de Valeriano
+
+Pasaron la compilación, 600 pruebas de Node, cuatro de Python, Ruff y Prettier en los archivos revisados. El [extractor](../geo/palms.py) reprodujo la ficha de las dieciséis copas byte a byte. Los [ensayos de geometría](../tests/palms.test.ts) comprueban que cada nodo aparece una vez, que la junta de las 192 divisiones cierra y que los tres niveles mantienen las dimensiones. También verifican que la variante de fachada tenga clave propia y el firme conserve su programa cuando hay geometría mixta.
+
+### Salida ocupada
+
+La primera serie de 28 maniobras en seco dejó ocho escenarios por debajo del umbral de 40 cm, incluido un alcance en el enlace 56491 con el jugador detenido a 6 m. Tras la corrección se repitió el [ensayo](../tools/valeriano-spillback.mjs) con cuatro salidas, doce coches del jugador, siete posiciones de parada entre 1 y 19 m y dos destinos para la segunda tanda. El tráfico se integra a 30 Hz. A los 39 s el jugador inicia una aceleración programada de 1,6 m/s² hasta 6 m/s. La referencia se retira 37 m después del final de la curva.
+
+| Firme | Casos | Coches que completaron la maniobra | Margen mínimo al jugador | Margen mínimo entre coches del tráfico | Último en salir tras liberar la vía |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Seco | 672 | 5.376 de 5.376 | 99,45 cm | 165,08 cm | 56,67 s |
+| Lluvia | 672 | 5.376 de 5.376 | 99,39 cm | 46,75 cm | 59,63 s |
+
+En cada serie, 3.912 coches destinados a la salida bloqueada bajaron de 0,05 m/s durante la espera. Ninguno atravesó el punto de control antes de la liberación. La desaceleración máxima fue de 5 m/s². La [regresión breve](../tests/valeriano-spillback.test.ts) incluye 32 casos con una referencia de mapa que sigue apuntando al anillo. La prueba larga usa un obstáculo con trayectoria programada. Quedan por comprobar las detenciones imprevistas del jugador mientras cambia de carril y las colas con peatones en los cuatro pasos a la vez.
+
+Se repitieron también los [256 repartos de destinos](../tools/valeriano-queues.mjs) con ocho coches por escenario en cada firme. Salieron los 4.096, con márgenes mínimos de 91,25 cm en seco y 171,83 cm bajo la lluvia. En [2.880 incorporaciones](../tools/valeriano-merge.mjs) con 0, 1 y 3 mm de agua, la separación mínima fue de 1,84 m. El [banco de conducción](../tools/valeriano-drive.mjs) completó 96 recorridos por los dos carriles y 192 cambios de carril con error lateral máximo de 29,86 cm. En Diego se repitieron los 96 recorridos y 192 frenadas de la sección siguiente. El margen mínimo al aparcamiento fue de 54,38 cm.
+
+### Gráficos y tiempo de entrada
+
+En Chrome local se comprobaron 18 vistas de Valeriano en cuatro condiciones, día seco, día lluvioso, noche lluviosa y noche seca en baja. Otras diez vistas cubrieron Pacuco y el paso de las palmeras con lluvia nocturna. La [inspección de los sectores cargados](../tools/check-orbit.mjs) encontró las ocho copas de cada zona una sola vez, con escala y sombras acordes con el modo elegido. Edge, Firefox y WebKit generaron el informe de conducción desde la entrada oeste de Valeriano de noche y con lluvia.
+
+Con la [traza de inicio](ingenieria.md#primer-uso-de-los-materiales) en Electron, M2 Max, 1920 × 1080 y calidad alta en la entrada este de noche, se midió el lapso entre los rótulos «Iluminación de la calle» y «Vista trasera». Cada fila usa un perfil temporal nuevo y lo vuelve a abrir una vez.
+
+| Serie | Lapso inicial | Carga inicial completa | Lapso al repetir | Carga completa al repetir |
+| --- | ---: | ---: | ---: | ---: |
+| Antes de separar las fachadas | 16,486 s | 24,357 s | 1,178 s | 3,400 s |
+| Variante de fachadas | 2,609 s | 4,846 s | 1,146 s | 3,378 s |
+| Segunda serie con la variante | 1,219 s | 3,481 s | 1,129 s | 3,372 s |
+
+En el primer intervalo de 16,486 s, 15,942 s transcurrieron dentro de llamadas de WebGL de más de 2 ms. La espera se concentró al consultar el estado de los programas con `getProgramInfoLog`. El fragmento de una fachada con iluminación de cielo pasó de 114.261 a 83.266 caracteres. En el arranque completo de las tres series, las llamadas lentas a esa función sumaron 20,629 s, 2,139 s y 0,742 s. El perfil nuevo puede reutilizar cachés del sistema. Con estos ensayos no se puede atribuir toda la diferencia al cambio del material ni deducir tiempos puros de GPU.
+
 ## Pacuco Penichet y el paso de las palmeras
 
 La [extracción](../geo/penichet.py) reprodujo byte a byte la [ficha](../core/penichet.json). Pasaron Ruff, Prettier, la compilación, 594 pruebas de Node y cuatro de Python. Las [cinco pruebas del cruce](../tests/penichet.test.ts) incluyen los sentidos de los ramales, el contacto de cada rueda sobre asfalto, media franja y franja entera, las dos trayectorias de giro, la espera del peatón y una incorporación bloqueada por el conductor en seco y en mojado.

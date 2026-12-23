@@ -1,6 +1,8 @@
 // Build dist first. Exercise two launches of one profile, then retire it.
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
+import { beginStartupTrace, endStartupTrace } from "./startup-trace.mjs";
+const traceStartup = process.argv.includes("--trace-startup");
 import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import { _electron as electron } from "playwright-core";
@@ -146,6 +148,7 @@ for (const launch of ["new", "reuse"]) {
     await setTime(page, process.argv.includes("--night") ? "22" : "17", "3");
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
+    if (traceStartup) await page.evaluate(beginStartupTrace);
     if (tracePrograms) {
       // Opt in only. Reading shader sources can change timings.
       await page.evaluate(() => {
@@ -218,6 +221,13 @@ for (const launch of ["new", "reuse"]) {
     await page.waitForSelector("#streetNow:not(:empty)");
     await page.waitForSelector("#entry", { state: "detached" });
     const loadMs = Math.round(performance.now() - start);
+    if (traceStartup)
+      console.log(
+        JSON.stringify({
+          launch,
+          startup: await page.evaluate(endStartupTrace),
+        }),
+      );
     assert.match(
       await page.innerText("#streetNow"),
       arena

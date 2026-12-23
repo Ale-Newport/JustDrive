@@ -5,6 +5,40 @@ import { outerWalks } from "../core/avenue.ts";
 import { valeriano, ringPoint, marginArcs } from "../core/valeriano.ts";
 
 import { vilelaPart } from "../apps/web/vilela.ts";
+import { palmSurvey } from "../apps/web/palms.ts";
+// Check the objects attached to live sectors, including the low setting.
+export function checkPalms(world, island, low) {
+  const expected = new Map(
+    [...palmSurvey].filter(([, p]) => p.island === island),
+  );
+  const found = [];
+  for (const sector of world.sectors.values())
+    sector.traverse((mesh) => {
+      if (mesh.name !== "survey-palms") return;
+      if (
+        mesh.count !== mesh.userData.nodes.length ||
+        mesh.castShadow === low ||
+        !mesh.receiveShadow ||
+        !!mesh.customDepthMaterial === low
+      )
+        throw Error("Instancias o sombras incompletas");
+      for (const [j, id] of mesh.userData.nodes.entries()) {
+        const spec = palmSurvey.get(id);
+        if (!spec) throw Error("Copa sin ficha " + id);
+        if (spec.island !== island) continue;
+        const m = mesh.instanceMatrix.array,
+          i = 16 * j;
+        const r = Math.hypot(m[i], m[i + 1], m[i + 2]);
+        if (!expected.delete(id) || Math.abs(r - spec.radius) > 0.001)
+          throw Error("Copa duplicada o de radio incorrecto " + id);
+        found.push(id);
+      }
+    });
+  if (expected.size || found.length !== 8)
+    throw Error("Faltan copas " + JSON.stringify([...expected.keys()]));
+  return found;
+}
+
 export function checkRoofs(world, net, low) {
   const { x, z } = valeriano;
   const { check, samples, gaps, errors } = meshProbe(

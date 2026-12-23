@@ -1,3 +1,4 @@
+import { islandFinish } from "./valeriano.ts";
 import { penichetScene, penichetFinish, penichetFront } from "./penichet.ts";
 import { penichetCars, penichetStop, westCars } from "../../core/penichet.ts";
 import { dobleScene, dobleFinish } from "./diego-norte.ts";
@@ -239,6 +240,8 @@ export class Batch {
     private sky?: T.DataTexture,
     private field?: StreetLighting,
   ) {}
+  // Wall and street-furniture batches never carry the road or terrain layers.
+  architecture = false;
   angledParking = false;
   ovalLights = false;
   wear?: T.DataTexture;
@@ -339,6 +342,8 @@ export class Batch {
       field = this.field,
       sky = this.sky;
     const paved = this.pavement.bind(g);
+    const road =
+      !this.architecture || !!(ortho || wet || paved || angled || oval);
     const glazed = this.glazing.bind(g);
     const m = new T.Mesh(
       g,
@@ -352,6 +357,7 @@ export class Batch {
     const wear = this.wear ?? this.paint;
     if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
+      (road ? "" : "facade-") +
       (field ? "streets-" : "") +
       (angled ? "angled-" : "") +
       (oval ? "oval-" : "") +
@@ -457,7 +463,9 @@ export class Batch {
      bool onFondos=avenue.x>0. && avenue.x<275. && abs(avenue.y)<13.;
      vec2 localXZ=gcPosition.xz-vec2(45831.3,11304.9);
      vec2 street=vec2(dot(localXZ,vec2(.98167,.19061)),dot(localXZ,vec2(-.19061,.98167)));
-     if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
+     ${
+       road
+         ? `if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
        if(gcPosition.x>46135. && gcPosition.x<46224. && gcPosition.z>10690. && gcPosition.z<10715.){
          vec2 delta=gcPosition.xz-vec2(46149.8,10697.7);
          vec2 uv=vec2(dot(delta,vec2(.991757,.128133)),dot(delta,vec2(-.128133,.991757)));
@@ -558,8 +566,11 @@ export class Batch {
      ${diegoFinish}
      ${miniFinish}
      ${dobleFinish}
+     ${islandFinish}
      ${penichetFinish}
-     ${feriaShader}
+     ${feriaShader}`
+         : ""
+     }
      ${southShader}
      ${plotShader}
      ${upperFinish}
@@ -659,7 +670,9 @@ export class Batch {
        float sky=clamp(normalize(vViewPosition).y*-.93+.18,0.,1.);
        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.418,.51),sky*(.52+.19*grain));
      }
-     if(distance(vColor.rgb,vec3(.402,.386,.347))<.014){
+     ${
+       road
+         ? `if(distance(vColor.rgb,vec3(.402,.386,.347))<.014){
        bool onHoya=abs(street.x)<11. && street.y> -31. && street.y<270.;
        vec2 v=gcPosition.xz-vec2(45929.7,10801.7);
        vec2 walk=vec2(dot(v,vec2(.99313,.117)),dot(v,vec2(.117,-.99313)));
@@ -678,6 +691,9 @@ export class Batch {
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.224,.152,.093),.31*smoothstep(.64,.89,stain));
        }
      }
+     `
+         : ""
+     }
      if(distance(vColor.rgb,vec3(.130,.231,.063))<.006 || distance(vColor.rgb,vec3(.141,.231,.080))<.006 || distance(vColor.rgb,vec3(.138,.191,.063))<.006){
        float blades=gcNoise(surface*23.);
        float clump=gcNoise(surface*3.1)*.43+blades*.33+grain*.24;
@@ -686,7 +702,9 @@ export class Batch {
        diffuseColor.rgb=gcTurf*(.49+1.07*clump);
      }
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
-     if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
+     ${
+       road
+         ? `if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
       vec3 slope=normalize(cross(dFdx(gcPosition),dFdy(gcPosition)));
       float upright=abs(slope.y);
       vec2 uv=gcPosition.xz+gcPosition.yy*vec2(.52,-.72);
@@ -735,6 +753,8 @@ export class Batch {
        aerial=mix(aerial,ground,local);
        diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92*smoothstep(.54,.87,upright));
        #endif
+     }`
+         : ""
      }
      `,
         );
@@ -1608,6 +1628,7 @@ export class World {
           let batch = houses.get(section);
           if (!batch) {
             batch = new Batch(sky, this.lamps);
+            batch.architecture = true;
             if (tunnels.length) {
               batch.cuts = tunnels;
               batch.overlay = overlay;
@@ -1750,6 +1771,7 @@ export class World {
       );
     if (inside(forecourt.x, forecourt.z)) {
       const shop = new Batch(undefined, this.lamps);
+      shop.architecture = true;
       buildForecourt(b, props, group, net, this.wet, this.quality > 0, shop);
       const mesh = shop.mesh(
         undefined,
@@ -1896,7 +1918,6 @@ export class World {
         inside,
         trees,
         this.wet ? 0x343b40 : asphalt,
-        this.quality === 2,
       );
     avenuesScene(
       b,
@@ -2686,6 +2707,7 @@ export class World {
     if (trees.length) this.trunks.set(sector, trees);
     if (props.lamps.length) this.lamps.set(sector, props.lamps);
     if (props.xyz.length) {
+      props.architecture = true;
       const mesh = props.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
       group.add(mesh);

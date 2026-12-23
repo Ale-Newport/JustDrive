@@ -20,6 +20,7 @@ import {
   upperHeight,
   upperJoin,
 } from "../../core/alferez-sur.ts";
+import { buildPalms, palmSurvey } from "./palms.ts";
 import transects from "../../core/canopy.json";
 import south from "../../core/hoya-sur.json";
 import { farinosPavement } from "../../core/farinos.ts";
@@ -218,7 +219,9 @@ export function canopyShade(net: Network, cx: number, cz: number) {
           continue;
         pixels ??= new Uint8Array(256 * 256);
         const edge = crownEdge.get(id);
-        const shape = edge && kind === "tree" ? crownShape(edge) : undefined;
+        const shape =
+          palmSurvey.get(id) ??
+          (edge && kind === "tree" ? crownShape(edge) : undefined);
         const r =
           shape?.reach ?? (kind === "palm" ? 4.4 : 6.7) + rng(id)() * 1.8;
         const strength = shape?.shade ?? (kind === "palm" ? 0.128 : 0.298);
@@ -417,7 +420,11 @@ const register = (x: number, z: number, fraction: number) => {
   pirezBeds.set(key, tiles);
 };
 for (const [x, z, , old, recent] of ringBeds.cells)
-  register(valeriano.x + x, valeriano.z + z, Math.min(old, recent) * 0.83);
+  register(
+    valeriano.x + x,
+    valeriano.z + z,
+    Math.min(old, recent) * (Math.hypot(x, z) < 4.5 ? 0.71 : 0.21),
+  );
 for (const [j, , , cover] of ringBeds.arcs) {
   const p = ringPoint(((j + 0.5) * Math.PI) / 36 - Math.PI, 18.42);
   register(p.x, p.z, 0.12 + cover * 0.11);
@@ -462,6 +469,7 @@ export function streets(
   sway = new T.Uniform(new T.Vector3()),
 ) {
   const features = net.palmas?.layers[key] ?? [];
+  const palms: Parameters<typeof buildPalms>[2] = [];
   const beds = pirezBeds.get(key);
   if (!features.length && !beds) return;
   const H = (x: number, z: number) => net.height(x, z);
@@ -599,7 +607,17 @@ export function streets(
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
       continue;
-    if (id >= 11188997299 && id <= 11188997302) continue;
+    const planted = kind === "tree" ? palmSurvey.get(id) : undefined;
+    if (planted) {
+      const x = coords[0] / 10,
+        z = coords[1] / 10;
+      palms.push({ node: id, x, y: H(x, z) - 0.1, z });
+      // The four trees at the crossing retain the precise PBF bases
+      // and the collision posts that belong to their paving cut-outs.
+      if (id < 11188997299 || id > 11188997302)
+        trunks.push({ x, z, radius: 0.14 + planted.radius * 0.029 });
+      continue;
+    }
     if (kind === "waste_disposal" && diegoBins.some((b) => b.node === id))
       continue;
     if (kind === "football" && (id === plan.red.id || id === plan.turf.id))
@@ -1403,6 +1421,7 @@ export function streets(
       }
     }
   }
+  buildPalms(group, props, palms, quality, sway);
   if (crowns.length) {
     const geometry = new T.PlaneGeometry(1, 1, quality + 1, quality + 1);
     if (quality > 0) {

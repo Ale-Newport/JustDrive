@@ -51,6 +51,31 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Jardinería y salidas bloqueadas en Valeriano
+
+La [ficha geográfica](palmas.md#el-jardín-de-valeriano-y-la-fila-de-diego) describe los seis recortes necesarios en `.cache`. Con el entorno de geografía y el modelo local disponibles, `.venv/bin/python geo/palms.py --check` comprueba la reproducción exacta de `core/palms.json`. Sin la opción de comprobación se regenera la ficha. La huella SHA-256 de referencia es `c8aeb520d5153d62381b0bec14b60f2ad865d5983a0285e81b56c208d22a2e7e`.
+
+El [jardín](../apps/web/valeriano.ts) interpola 96 direcciones sobre las 192 divisiones del anillo y conserva 34 filas desde el centro hasta 16,5 m. La última muestra se extiende hasta el inicio del pavimento. El color de vértice reserva dos componentes para identificar la tierra y una para la fracción de verde. Las [copas](../apps/web/palms.ts) se agrupan por sector. Cada instancia representa 22, 31 o 44 hojas según la calidad. El viento actúa sobre las puntas y se aplica también al mapa de profundidad en media y alta. Los cuatro árboles del paso mantienen los obstáculos del cruce en sus alcorques.
+
+El [seguidor de la salida](../core/valeriano-queue.ts) aproxima la curva por segmentos de hasta 80 cm y abarca hasta 21 m del enlace siguiente. Los vehículos a menos de 32 m de su salida comprueban si el espacio hasta la trasera del que les precede permite avanzar. Se proyecta el largo y el ancho según la orientación de la carrocería. Para el coche del jugador se corrige la posición desde el centro de masas hasta el centro de la carrocería, incluso si el mapa todavía señala el anillo. La separación objetivo añade a 1,60 m el avance relativo en 0,49 s en seco o 0,68 s con lluvia. El regulador limita la desaceleración de estos coches a 5 m/s². Son parámetros de simulación. También se adelantó la espera en los accesos para dejar libre la trayectoria de giro. El centro del coche queda a unos 3,09 m por fuera del radio exterior.
+
+Para repetir la prueba completa con el jugador detenido durante 39 s y dos tandas de cuatro conductores, ejecuta desde la raíz del proyecto los siguientes comandos.
+
+```sh
+node --import tsx tools/valeriano-spillback.mjs --full
+node --import tsx tools/valeriano-spillback.mjs --full --rain
+node --import tsx tools/valeriano-queues.mjs
+node --import tsx tools/valeriano-queues.mjs --rain
+node --import tsx tools/valeriano-merge.mjs
+node --import tsx tools/valeriano-drive.mjs
+```
+
+### Primer uso de los materiales
+
+Tras `npm run build`, ejecuta `node tools/benchmark-desktop.mjs --valeriano-east --night --trace-startup --trace-frames`. El [instrumento de arranque](../tools/startup-trace.mjs) clasifica cada programa al enviarlo a WebGL, cronometra las llamadas síncronas de más de 2 ms y separa los reflejos, el asfalto, los retrovisores y la composición final de cada cámara. Al terminar la preparación restaura las funciones de WebGL. El informe conserva tiempos, rasgos del material y longitudes de código. La espera del hilo principal puede incluir trabajo previo que el controlador tenía en cola.
+
+Los lotes exclusivos de fachadas, tienda y mobiliario omiten las funciones de asfalto, isla y terreno en [el material de la ciudad](../apps/web/world.ts). La clave de caché distingue esta variante. Los lotes que incluyen firme conservan el programa completo.
+
 ## Cruce de Pacuco Penichet
 
 Con las fuentes de la [ficha geográfica](palmas.md#pacuco-penichet-y-el-paso-de-las-palmeras) en la caché, ejecuta `python geo/penichet.py` en el entorno de geografía. El proceso comprueba los sentidos, la posición del STOP en la secuencia de nodos, tres enlaces consecutivos y seis árboles. El resultado de referencia tiene SHA-256 `c76b57969176f681fbf5dcad90e418734a168e4931a1b01555a52c0decbbb442`.

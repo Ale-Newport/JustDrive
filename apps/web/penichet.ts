@@ -15,7 +15,6 @@ import {
 } from "../../core/penichet.ts";
 import survey from "../../core/penichet.json";
 import { paintStrokes } from "./diego.ts";
-import { datePalm } from "./streets.ts";
 import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
@@ -106,7 +105,6 @@ export function penichetScene(
   inside: (x: number, z: number) => boolean,
   posts: Trunk[],
   road: number,
-  detail: boolean,
 ) {
   const own = (u: number, q: number) => {
     const p = doblePoint(u, q);
@@ -258,12 +256,11 @@ export function penichetScene(
     }
   }
   paintStrokes(b, pos, own, penichetMarks);
-  for (const { u, q, node } of survey.trees.slice(0, 4)) {
+  for (const { u, q } of survey.trees.slice(0, 4)) {
     if (!own(u, q)) continue;
     const [x, y, z] = pos(u, q, 0.16);
     b.circle(x, y, z, 0.91, 0x927c62, undefined, 16);
     b.circle(x, y + 0.008, z, 0.74, 0x5b4836, undefined, 16);
-    datePalm(props, x, y - 0.22, z, 5.2 + (node % 4) * 0.63, node, detail);
     posts.push({ x, z, radius: 0.24 });
   }
   for (const [u, q, a] of [

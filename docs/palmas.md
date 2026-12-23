@@ -451,6 +451,23 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### El jardín de Valeriano y la fila de Diego
+
+El [inventario de espacios libres de Las Palmas de Gran Canaria](https://www.laspalmasgc.es/export/sites/laspalmasgc/es/transparencia/.galleries/Patrimonio/ESPACIOS-LIBRES.pdf#page=58) identifica en la ficha 2 312 la rotonda ajardinada donde se cruzan Pintor Felo Monzón y Lomo de San Lázaro. En el extracto de OpenStreetMap aparecen ocho árboles en la isla, del [11023361332](https://www.openstreetmap.org/node/11023361332) al 11023361339. En la acera occidental de Diego Betancor Suárez hay otros ocho, del [11188997295](https://www.openstreetmap.org/node/11188997295) al 11188997302. El modelo interpreta las siluetas radiales como palmeras. Quedan por contrastar la especie, la altura, la inclinación y el estado de cada ejemplar a pie de calle.
+
+Se comparan las imágenes del PNOA de 2018, 2021 y [máxima actualidad del IGN](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad). Las [seis peticiones y sus huellas](../geo/north.json) corresponden a las series `pintor` y `diego-palmas`. La segunda cubre 200 × 220 m, entre E 456250 y 456450 y N 3109720 y 3109940 en EPSG 4083. El muestreo solicitado es de 10 cm en Diego y 20 cm en Valeriano. La precisión de los elementos reconstruidos depende también del desplazamiento entre vuelos, las sombras y la oclusión.
+
+| Zona | Señal que usa el [extractor](../geo/palms.py) | Lecturas aceptadas | Radio adoptado |
+| --- | --- | ---: | ---: |
+| Valeriano | Alcance del verde en las direcciones libres de copas vecinas | 22 de 24 | 1,90 a 5,10 m |
+| Diego | Caída del contraste entre foliolos al alejarse del tronco | 17 de 24 | 3,25 a 4,90 m |
+
+Cada [ficha de copa](../core/palms.json) conserva las lecturas rechazadas como `null`. Se usa la mediana de las restantes. Para los nodos 11188997296 y 11188997297 solo se pudo aprovechar 2021.
+
+La vegetación visible en planta dentro de los primeros 16,5 m de radio de la isla ocupa unos 338, 442 y 350 m² en cada imagen. La mediana por posición da unos 378 m². Esa máscara incluye las copas. Se usa para matizar la transición entre tierra y vegetación bajo los árboles y carece de precisión para medir césped o localizar cada arbusto. El despiece y el color del pavimento son aproximados.
+
+![Vista superior de la rotonda con la isla y sus cuatro ramales en el simulador](media/paseoFrontIsland.jpg)
+
 ### Pacuco Penichet y el paso de las palmeras
 
 La reconstrucción continúa **91,49 m sobre el eje local** más allá del tramo de la parada 76. En sentido norte, [Pacuco Penichet](https://www.openstreetmap.org/way/158895460) desemboca en [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) antes del desvío de [Alférez Provisional](https://www.openstreetmap.org/way/429074814). Los dos enlaces están separados por 9,71 m sobre el grafo. En el extracto ambos ramales son de sentido único. A continuación están el [acceso lateral](https://www.openstreetmap.org/way/158895494) y el [paso sin semáforo](https://www.openstreetmap.org/node/4281948312), etiquetado sin pavimento táctil.

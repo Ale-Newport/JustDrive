@@ -4,6 +4,14 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### La isla de Valeriano y las palmeras de Hoya
+
+En **Conducción libre → Punto de partida**, elige **Lomo San Lázaro · Entrada oeste a Valeriano García Vilela**. Desde la cabina, sigue el anillo con el jardín a la izquierda. Con tráfico activado, una cola en la salida puede detener al coche que te precede mientras aún circula por la curva.
+
+Para ver la otra fila de palmeras, elige **Diego Betancor Suárez · Paso de las palmeras desde el norte**. De noche, la iluminación del paso permite distinguir la fila de troncos junto al solar.
+
+![El paso de Diego Betancor Suárez con lluvia y las palmeras del lado del solar](media/palmeras-diego-noche.jpg)
+
 ### Cruce de Pacuco Penichet
 
 En la web elige **Conducción libre → Punto de partida**. Las cuatro salidas permiten practicar el mismo cruce desde distintos ángulos. Activa el tráfico para ver al peatón.

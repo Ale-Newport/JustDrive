@@ -25,6 +25,47 @@ import {
 } from "../../core/valeriano-orbit.ts";
 import type { Mark } from "../../core/markings.ts";
 
+import palms from "../../core/palms.json";
+
+// Store interpolated cover in the green channel of the island alone.
+// Surface variation is generated locally. No orthophoto pixels are shipped.
+export const islandFinish = `
+ if (abs(gcPosition.x-${valeriano.x})<20.&&abs(gcPosition.z-${valeriano.z})<20.) {
+   vec2 bed=gcPosition.xz-vec2(${valeriano.x},${valeriano.z});
+   float radius=length(bed);
+   float fleck=.47*gcNoise(bed*9.7)+.53*grain;
+   if(radius<17.05&&abs(vColor.r-.3126)<.0006&&abs(vColor.b-.1432)<.0006) {
+     float turf=smoothstep(.22,.74,vColor.g+.31*(fleck-.5));
+     float mulch=gcNoise(bed*1.72)*.32+gcNoise(bed*.34)*.33+fleck*.35;
+     vec3 grass=mix(vec3(.061,.084,.026),vec3(.195,.238,.084),mulch);
+     vec3 earth=mix(vec3(.247,.163,.104),vec3(.538,.452,.316),mulch);
+     diffuseColor.rgb=mix(earth,grass,turf)*(.67+.66*fleck);
+     diffuseColor.rgb+=.04*smoothstep(.69,.86,fleck);
+   }
+   if(radius>=17.04&&radius<19.52&&gcPosition.y>0.){
+    float angle=atan(bed.y,bed.x)*.15915494309;
+    float course=floor((radius-17.04)*5.);
+    float blocks=floor((17.14+course*.2)*18.48);
+    vec2 uv=vec2(angle*blocks+.5*mod(course,2.),(radius-17.04)*5.);
+    vec2 seam=abs(fract(uv)-.5);
+    float joint=smoothstep(.455,.495,max(seam.x,seam.y));
+    float nearTile=1.-smoothstep(.028,.127,length(fwidth(bed)));
+    float color=hash2(floor(uv));
+    diffuseColor.rgb*=(.73+.55*fleck)*mix(1.,.86+.25*color-.37*joint,nearTile);
+   }
+ }
+`;
+const cover = palms.beds.rows.map((row) =>
+  Array.from(row, (c) => parseInt(c, 16) / 15),
+);
+export function groundCover(j: number, i: number) {
+  const a = cover[Math.min(cover.length - 1, i)],
+    n = a.length;
+  const t = ((j % sectors) * n) / sectors;
+  const k = Math.floor(t);
+  return a[k] + (a[(k + 1) % n] - a[k]) * (t - k);
+}
+
 // The avenue's gutter channel is unused inside the ring. Project pairs of
 // tyre paths there at the same texel density as the paint. Only these eight
 // links and eight lane changes contribute, independent of the current seed.
@@ -180,9 +221,21 @@ export function buildValeriano(
       band(kerb, kerb - 0.025, 0xd7d1c6, 0.13, 0.148);
       band(kerb - 0.025, kerb - 0.265, j % 2 ? 0xc2bcb1 : 0xd0cbbf, 0.148);
       band(kerb - 0.265, kerb - 0.32, 0x897e70, 0.148, 0.128);
-      for (let i = 0; i < 13; i++) {
-        const r = 17.04 / 13;
-        band(i * r, (i + 1) * r, i < 9 ? 0x6a7645 : 0xb8a188, 0.128);
+      for (let i = 0; i < 34; i++) {
+        const l = i * 0.5,
+          r = i === 33 ? 17.04 : l + 0.5;
+        const before = b.rgb.length;
+        band(l, r, 0xb8a188, 0.128);
+        const A = groundCover(j, i),
+          B = groundCover(j + 1, i),
+          C = groundCover(j + 1, i + 1),
+          D = groundCover(j, i + 1);
+        let offset = before;
+        for (const v of [A, B, C, C, D, A]) {
+          b.rgb[offset++] = 0.3126;
+          b.rgb[offset++] = v;
+          b.rgb[offset++] = 0.1432;
+        }
       }
       band(17.04, 17.13, 0x948275, 0.128, 0.145);
       band(17.13, 17.38, j % 5 === 0 ? 0xc0ad98 : 0xad9d8b, 0.145);

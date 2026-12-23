@@ -670,6 +670,7 @@ export class View {
   // The mirrors, HDR buffer and default framebuffer do not necessarily use
   // the same shader variants. Exercise their real render paths at t=0 before
   // accepting input. Compiling scene materials alone misses the mirror pass.
+  private stage?: (name: string) => void;
   async prepareCameras(
     car: Vehicle,
     actors: Participant[],
@@ -699,6 +700,9 @@ export class View {
       this.world.root.add(pedestrian.mesh);
     }
     pedestrian.prepare(true);
+    const trace = (
+      window as Window & { startupTrace?: { start: (name: string) => void } }
+    ).startupTrace;
     try {
       for (const [i, [name, camera, lever]] of stages.entries()) {
         progress(name, (i + 1) / (stages.length + 1));
@@ -709,9 +713,16 @@ export class View {
         this.mode = camera;
         this.look = lever ? 0.91 : 0;
         this.tilt = lever ? -0.65 : 0;
+        if (trace) {
+          this.stage = (phase) => trace.start(camera + " " + phase);
+          this.stage("scene");
+        }
         this.render(car, actors, 0, lights);
+        this.stage?.("present");
       }
     } finally {
+      trace?.start("ready");
+      this.stage = undefined;
       pedestrian.prepare(false);
       this.mode = mode;
       this.look = look;
@@ -1183,6 +1194,7 @@ export class View {
       uniforms.across.value = sweep.side;
     }
     this.cabin.visible = false;
+    this.stage?.("environment");
     this.reflections?.render(
       renderer,
       this.scene,
@@ -1201,6 +1213,7 @@ export class View {
       );
       world.ponds.reflect(renderer, this.scene, root, cam, t);
     }
+    this.stage?.("asphalt");
     world.reflection?.render(
       renderer,
       this.scene,
@@ -1213,6 +1226,7 @@ export class View {
       undefined,
       bank,
     );
+    this.stage?.("mirrors");
     this.scan =
       car.gear === -1 && s.parkingAid !== false && car.on
         ? scanBumper(car, world.net, this.edge, world.parked, actors)
@@ -1294,6 +1308,7 @@ export class View {
       );
       this.gearbox.update(car, this.pedals);
     } else this.lastMirror = -1;
+    this.stage?.("lighting");
     if (this.lighting)
       this.lighting.render(
         renderer,
