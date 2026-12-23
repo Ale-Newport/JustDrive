@@ -199,6 +199,48 @@ export class Lighting {
     });
     this.finish.needsUpdate = true;
   }
+  // Submit the cabin and one mesh per pavement shader before issuing
+  // the first draw. The driver can link them while the environment
+  // cube is being filled. Use the actual HDR target and light counts,
+  // and leave all link checks and camera passes in place.
+  queueMaterials(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    camera: T.PerspectiveCamera,
+    cabin: T.Group,
+    ground: T.Object3D,
+  ) {
+    const target = renderer.getRenderTarget();
+    const face = renderer.getActiveCubeFace();
+    const mip = renderer.getActiveMipmapLevel();
+    const { x: w, y: h } = renderer.getDrawingBufferSize(this.size);
+    if (w < 2 || h < 2) return;
+    const queued = new Set<string>();
+    this.image.setSize(w, h);
+    try {
+      renderer.setRenderTarget(this.image);
+      renderer.compile(cabin, camera, scene);
+      ground.traverseVisible((mesh) => {
+        if (
+          !(mesh instanceof T.Mesh) ||
+          !(mesh.material instanceof T.MeshLambertMaterial)
+        )
+          return;
+        if (
+          mesh.name !== "street-ground" &&
+          !mesh.geometry.hasAttribute("pavingType")
+        )
+          return;
+        const key = mesh.material.customProgramCacheKey();
+        if (queued.has(key)) return;
+        queued.add(key);
+        renderer.compile(mesh, camera, scene);
+      });
+    } finally {
+      renderer.setRenderTarget(target, face, mip);
+    }
+  }
+
   get bloom() {
     return !!this.halo && !!this.finish.uniforms.showBloom.value;
   }

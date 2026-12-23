@@ -671,6 +671,7 @@ export class View {
   // the same shader variants. Exercise their real render paths at t=0 before
   // accepting input. Compiling scene materials alone misses the mirror pass.
   private stage?: (name: string) => void;
+  private queueMaterials = false;
   async prepareCameras(
     car: Vehicle,
     actors: Participant[],
@@ -717,6 +718,7 @@ export class View {
           this.stage = (phase) => trace.start(camera + " " + phase);
           this.stage("scene");
         }
+        this.queueMaterials = i === 0;
         this.render(car, actors, 0, lights);
         this.stage?.("present");
       }
@@ -1201,6 +1203,17 @@ export class View {
       uniforms.across.value = sweep.side;
     }
     this.cabin.visible = false;
+    if (this.queueMaterials && this.lighting) {
+      this.queueMaterials = false;
+      this.stage?.("link");
+      this.lighting.queueMaterials(
+        renderer,
+        this.scene,
+        cam,
+        this.cabin,
+        world.root,
+      );
+    }
     this.stage?.("environment");
     this.reflections?.render(
       renderer,
