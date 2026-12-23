@@ -118,3 +118,33 @@ export function exitGap(net: Network, a: Driver, b: Body, wet: boolean) {
     3.1
   );
 }
+
+// Distance to the downstream edge of the keep-clear area, in the lane
+// rather than along a tangent. Only these four short exit approaches
+// have been checked. The crossing and braking constraints remain active.
+export function exitPace(
+  net: Network,
+  edge: number,
+  remaining: number,
+  leader: { edge: number; t: number; v: number },
+) {
+  if (
+    remaining <= 6.2 ||
+    remaining > 25 ||
+    (edge !== 56491 && edge !== 19412 && edge !== 26572 && edge !== 56554)
+  )
+    return Infinity;
+  let past: number;
+  if (leader.edge === edge) {
+    past =
+      -(1 - leader.t) * (valerianoLink(net, edge)?.length ?? net.len(edge));
+    if (past <= -remaining) return Infinity;
+  } else if (leader.edge === edge + 1) past = leader.t * net.len(leader.edge);
+  else return Infinity;
+  if (past >= 11.5) return Infinity;
+  // Approach the waiting position as the leader frees the far side.
+  // Limit the forecast at walking pace for a stationary queue. The floor
+  // never authorises crossing a reserved bar or passing another car.
+  const seconds = (11.5 - past) / Math.min(6, Math.max(1.45, leader.v + 0.75));
+  return Math.max(0.68, (remaining - 6.2) / seconds);
+}

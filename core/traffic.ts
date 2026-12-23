@@ -36,6 +36,7 @@ import {
 import { miniNode } from "./mini.ts";
 import { miniLane, inMini, MiniPriority, miniEntry } from "./mini-lanes.ts";
 import { paradaNode } from "./parada.ts";
+import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
 import { palmNode } from "./palm-crossing.ts";
@@ -60,7 +61,7 @@ import {
   upperBarOffset,
   upperPhase,
 } from "./alferez-sur.ts";
-import { exitGap } from "./valeriano-queue.ts";
+import { exitGap, exitPace } from "./valeriano-queue.ts";
 import { driverYield, valerianoLink, valerianoGap } from "./valeriano-lanes.ts";
 import {
   valeriano,
@@ -208,6 +209,21 @@ export function forkConflict(b: Pose & { v?: number }) {
     q < 4.96 &&
     Math.cos(b.yaw - forkSite.yaw) > 0.76
   );
+}
+// These crossings reserve room for the entire bonnet even behind a queue.
+function reserveNose(id?: number) {
+  return (
+    dobleNode(id) ||
+    id === miniNode ||
+    id === paradaNode ||
+    id === diegoNode ||
+    id === northNode ||
+    id === westNode
+  );
+}
+// Both directions may have a link shorter than the braking distance.
+function anticipateWalk(id?: number) {
+  return id === riseNode || id === palmNode || reserveNose(id);
 }
 function plannedCar(p: Pose): p is Agent {
   return "lane" in p && "t" in p;
@@ -783,16 +799,7 @@ export class Traffic {
         return remaining - bar - overhang - 0.85 + 3.1;
       };
       let hillsideNode = control?.[1];
-      let riseDistance =
-        hillsideNode === riseNode ||
-        hillsideNode === palmNode ||
-        dobleNode(hillsideNode) ||
-        hillsideNode === miniNode ||
-        hillsideNode === paradaNode ||
-        hillsideNode === diegoNode ||
-        hillsideNode === northNode
-          ? d
-          : Infinity;
+      let riseDistance = anticipateWalk(hillsideNode) ? d : Infinity;
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
       if (a.next && d < 70) {
@@ -810,15 +817,7 @@ export class Traffic {
         const phase = controlled(ahead)
           ? signalPhase(net, a.next, time)
           : undefined;
-        if (
-          ahead?.[1] === riseNode ||
-          ahead?.[1] === palmNode ||
-          (ahead && dobleNode(ahead[1])) ||
-          ahead?.[1] === miniNode ||
-          ahead?.[1] === paradaNode ||
-          ahead?.[1] === diegoNode ||
-          ahead?.[1] === northNode
-        ) {
+        if (ahead && anticipateWalk(ahead[1])) {
           riseDistance = distance;
           hillsideNode = ahead[1];
         } else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
@@ -879,13 +878,7 @@ export class Traffic {
           control?.[1] !== northSurvey.stop &&
           i !== 56717) ||
         (kind === "crossing" &&
-          control?.[1] !== riseNode &&
-          control?.[1] !== palmNode &&
-          !dobleNode(control?.[1]) &&
-          control?.[1] !== miniNode &&
-          control?.[1] !== paradaNode &&
-          control?.[1] !== diegoNode &&
-          control?.[1] !== northNode &&
+          !anticipateWalk(control?.[1]) &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
@@ -1047,16 +1040,12 @@ export class Traffic {
           ("v" in b ? Number(b.v) : 0) < 2.6
         )
           gap = Math.min(gap, bar - 0.34 - stadium);
+        if ((refuge || avenueWalk) && b !== player)
+          target = Math.min(target, exitPace(net, i, d, b as Agent));
         // Leave the entire pedestrian crossing free if there is less
         // than one vehicle plus a safe following gap on its far side.
         if (
-          (control?.[1] === riseNode ||
-            control?.[1] === palmNode ||
-            dobleNode(control?.[1]) ||
-            control?.[1] === miniNode ||
-            control?.[1] === paradaNode ||
-            control?.[1] === diegoNode ||
-            control?.[1] === northNode ||
+          (anticipateWalk(control?.[1]) ||
             control?.[1] === pirezNode ||
             farinosWalk(control?.[1]) ||
             avenueWalk ||
@@ -1071,11 +1060,7 @@ export class Traffic {
         )
           gap = Math.min(
             gap,
-            (control && dobleNode(control[1])) ||
-              control?.[1] === miniNode ||
-              control?.[1] === paradaNode ||
-              control?.[1] === diegoNode ||
-              control?.[1] === northNode
+            control && reserveNose(control[1])
               ? d -
                   schoolSetback(control[1], i) -
                   (spec?.length ?? 4.6) * 0.5 -
@@ -1454,23 +1439,25 @@ export class Traffic {
               0.28 + a.v * dt + (a.v * a.v) / (2 * Math.max(0.1, limit.brake));
           if (
             !a.clearingRise ||
-            (hillsideNode === riseNode
-              ? this.school.riseOccupied
-              : dobleNode(hillsideNode)
-                ? hillsideNode === paso76.node
-                  ? this.school.giroOccupied
-                  : hillsideNode === penichetRow.node
-                    ? this.school.penichetOccupied
-                    : this.school.dobleOccupied === hillsideNode
-                : hillsideNode === miniNode
-                  ? this.school.miniOccupied
-                  : hillsideNode === paradaNode
-                    ? this.school.paradaOccupied
-                    : hillsideNode === diegoNode
-                      ? this.school.diegoOccupied
-                      : hillsideNode === northNode
-                        ? this.school.northOccupied
-                        : this.school.palmOccupied)
+            (hillsideNode === westNode
+              ? this.school.westOccupied
+              : hillsideNode === riseNode
+                ? this.school.riseOccupied
+                : dobleNode(hillsideNode)
+                  ? hillsideNode === paso76.node
+                    ? this.school.giroOccupied
+                    : hillsideNode === penichetRow.node
+                      ? this.school.penichetOccupied
+                      : this.school.dobleOccupied === hillsideNode
+                  : hillsideNode === miniNode
+                    ? this.school.miniOccupied
+                    : hillsideNode === paradaNode
+                      ? this.school.paradaOccupied
+                      : hillsideNode === diegoNode
+                        ? this.school.diegoOccupied
+                        : hillsideNode === northNode
+                          ? this.school.northOccupied
+                          : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

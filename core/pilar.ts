@@ -1,4 +1,5 @@
 import survey from "./pilar.json";
+import { westPaint, westSlab } from "./pilar-west.ts";
 import { coverage } from "./paint-area.ts";
 import { blend, ease } from "./profile.ts";
 import { terrainGrid } from "./terrain-grid.ts";
@@ -18,24 +19,28 @@ export const pilarPoint = (x: number, z: number) => ({
 export const pilarLocal = (p: Point): Pair => [p.x - 46365.48, p.z - 10128.6];
 export const pilarCentre = survey.flights[0],
   donanteStop = survey.stop;
-export const pilarWay = (id: number) => survey.ways.includes(id);
+export const pilarWay = (id: number) =>
+  id === 394228320 || survey.ways.includes(id);
 export const nearPilar = (p: Point) =>
-  Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51;
+  (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
+  (p.x > 46242 && p.x <= 46312 && Math.abs(p.z - 10115) < 17);
 export function pilarTrim(i: number, l: number) {
   if (
     (i >= 56607 && i <= 56609) ||
-    (i >= 224666 && i <= 224668) ||
+    (i >= 224661 && i <= 224668) ||
     i === 76361 ||
     i === 76362 ||
     i === 188712
   )
     return { start: 0, end: 0 };
+  if (i === 224660) return { start: 0, end: l - 9 };
+  if (i === 160790) return { start: 0, end: l - 13 };
+  if (i === 160791) return { start: 0, end: 0 };
   if (i === 56669 || i === 56670) return { start: 0, end: 0 };
   if (i === 56668) return { start: 0, end: l - 16 };
-  if (i === 224665) return { start: 0, end: l - 10.3 };
   if (i === 76363) return { start: 15.7, end: l };
 }
-// At the three open ends meet the exact direction and width of the
+// At the open ends meet the exact direction and width of the
 // unmodified street. The two southern corners coincide with Penichet.
 export const banks: Pair[][] = [
   [
@@ -59,11 +64,36 @@ export const banks: Pair[][] = [
     [-24.7, -3.22],
     [-27.8, -3.22],
     [-31, -3.4],
-    [-33.32, -5.47],
-    [-35.11, -6.88],
+    [-54.84, -3.22],
+    [-55.73, -3.31],
+    [-56.67, -3.69],
+    [-57.46, -3.79],
+    [-66.73, -3.77],
+    [-72.69, -3.55],
+    [-89.87, -3.35],
+    [-96.12, -3.23],
+    [-102.3, -3.23],
+    [-110.1, -3.11],
+    [-115.34, -3.08],
+    [-118.06, -4.18],
+    [-121.26263, -6.33032],
   ],
   [
-    [-35.05, -13.12],
+    // The head of the hatched zone is paint. The kerb sweeps north
+    // around the corner onto Pablo Rada, clear of the westbound lane.
+    [-109.96949, -27.33133],
+    [-109.59, -23.5],
+    [-109.49, -21.5],
+    [-109.12, -19.5],
+    [-108.78, -18.5],
+    [-108.13, -17.5],
+    [-107.48, -16.7],
+    [-106.68, -15.99],
+    [-105.36, -15.58],
+    [-102.13, -15.29],
+    [-100.12, -15.35],
+    [-83.76, -15.39],
+    [-56.67, -15.43],
     [-34.33, -15.62],
     [-31.5, -15.58],
     [-23.8, -15.52],
@@ -134,8 +164,21 @@ export const banks: Pair[][] = [
     [-10.6, 59.18],
     [-12.404, 62.237],
   ],
+  // Outside the west edge of MA, blend to the unmodified lane widths.
+  [
+    [-121.2971, -12.57023],
+    [-118.25, -12.67],
+    [-116.82, -13.21],
+    [-115.99, -14.57],
+    [-115.77, -16.19],
+    [-116.2027, -27.0404],
+  ],
 ];
-export const pilarBoundary = banks.flat();
+export const pilarBoundary: Pair[] = [
+  ...banks[0],
+  ...banks[banks.length - 1],
+  ...banks.slice(1, -1).flat(),
+];
 export const pilarRims = banks.map((line) => {
   const section: Pair[] = [line[0]];
   for (let j = 1; j < line.length; j++) {
@@ -160,7 +203,7 @@ export const pilarKerbs = pilarRims.flatMap((line) =>
       nx: -tz,
       nz: tx,
       length,
-      height: 0.134,
+      height: westSlab((x + X) / 2, 0),
     };
   }),
 );
@@ -173,20 +216,23 @@ const grid = terrainGrid(
       ease(x, -42, -26) * ease(x, -4, -15) * ease(Math.abs(z - mid), 19, 6);
     return pilarPoint(x, blend(z, mid + 0.32 * (z - mid), amount));
   },
-  -55,
+  -120,
   -40,
-  24,
+  37,
   26,
 );
 export function pilarHeight(net: Network, x: number, z: number, base: number) {
   const [u, q] = pilarLocal({ x, z });
-  if (q <= -25 || q >= 70 || u <= -45 || u >= 40) return base;
+  if (q <= -25 || q >= 70 || u <= -110 || u >= 40) return base;
   const weight =
-    ease(u, -45, -30) * ease(u, 40, 22) * ease(q, -25, -14) * ease(q, 70, 56);
+    ease(u, -110, -98) *
+    ease(u, 40, 22) *
+    ease(q, -23.2, -15) *
+    ease(q, 4 + 66 * ease(u, -52, -32), -1 + 57 * ease(u, -52, -32));
   return blend(base, grid(net, u, q), weight);
 }
 
-export const pilarMarks: Mark[] = [];
+export const pilarMarks: Mark[] = [...westPaint];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)
     pilarMarks.push({ a, b, width });
@@ -224,7 +270,7 @@ for (const [deg, span] of pilarCentre.rays) {
 const { south, west, east } = survey.lines;
 chain(south.map(([z, x]) => [x, z] as Pair).filter((p) => p[1] <= 60));
 line([-14.582, 60], [-15.38, 61.3]);
-chain([[-35.08, -10], ...west.slice(0, 6).map(([x, z]): Pair => [x, z])]);
+chain([[-28.45, -9.95], ...west.slice(0, 6).map(([x, z]): Pair => [x, z])]);
 chain(east.slice(0, 4).map(([x, z]): Pair => [x, z]));
 // Separators, local hatching, and triangular road markings. The southern
 // yield line is partly covered in MA and uses the historic alignment.
@@ -333,6 +379,7 @@ function marking(x: number, z: number, yaw: number) {
 }
 // Shared cycling pictograms facing away from the roundabout.
 for (const [x, z, a] of [
+  [-82.64, -8.04, 0],
   [-14.56, -10.56, Math.PI + 0.24],
   [16.41, 7.31, 0.61],
   [-5.21, 17.89, 1.82],
@@ -366,6 +413,7 @@ for (const [x, z, a] of [
   line(p(-0.52, -0.53), p(0.42, -0.33), 0.13);
 }
 for (const [x, z, yaw] of [
+  [-86.8, -8.03, 0],
   [-9.85, -9.63, 0.213],
   [13.16, 5.48, 0.426],
 ]) {
@@ -465,6 +513,10 @@ export function pilarContact(
 
 export const pilarCars: Parked[] = [];
 for (const [x, z, a, index] of [
+  [-88.86, -14.09, Math.PI, 0],
+  [-78.81, -14.12, Math.PI, 3],
+  [-48.92, -14.21, Math.PI, 0],
+  [-37.24, -4.46, 0, 2],
   [-31, -14.33, 0.02, 0],
   [-7.99, 51.58, 1.85, 0],
   [13.12, 14.4, 2.49, 0],

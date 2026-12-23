@@ -1,4 +1,5 @@
 import { islandFinish } from "./valeriano.ts";
+import { westYield } from "../../core/pilar-west.ts";
 import { roofPart, diegoDeck } from "./diego-roofs.ts";
 import { pilarScene, pilarFinish } from "./pilar.ts";
 import {
@@ -2634,18 +2635,21 @@ export class World {
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
         const pole =
-          control[1] === donanteStop.node
-            ? pilarPoint(-0.88, 32.42)
-            : control[1] === penichetStop
-              ? doblePoint(440.59, 14.21)
-              : signed === 56717
-                ? doblePoint(170.78, lip(170.78, 0) - 0.46)
-                : net.diaz.has(i)
-                  ? diazPost(control[1])
-                  : undefined;
+          control[1] === westYield
+            ? pilarPoint(-86.55, -2.62)
+            : control[1] === donanteStop.node
+              ? pilarPoint(-0.88, 32.42)
+              : control[1] === penichetStop
+                ? doblePoint(440.59, 14.21)
+                : signed === 56717
+                  ? doblePoint(170.78, lip(170.78, 0) - 0.46)
+                  : net.diaz.has(i)
+                    ? diazPost(control[1])
+                    : undefined;
         if (
           (signed === 56717 ||
             control[1] === penichetStop ||
+            control[1] === westYield ||
             control[1] === donanteStop.node) &&
           pole
         )
@@ -2743,7 +2747,9 @@ export class World {
           if (
             net.diaz.has(i) ||
             signed === 56717 ||
+            signed === 160790 ||
             control[1] === penichetStop ||
+            control[1] === westYield ||
             control[1] === donanteStop.node
           )
             continue;

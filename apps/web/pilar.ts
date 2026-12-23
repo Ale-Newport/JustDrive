@@ -1,4 +1,6 @@
 import type * as T from "three";
+import { pilarCourt } from "./pilar-west.ts";
+import { westWalk, westSlab } from "../../core/pilar-west.ts";
 import { treeWell } from "./hoya.ts";
 import { frameScene, parkDetail, bankOutline, bankZ } from "./pilar-park.ts";
 import { buildPalms, parkPalms } from "./palms.ts";
@@ -17,18 +19,42 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish = `
- if(abs(gcPosition.x-46390.)<85.&&abs(gcPosition.z-10120.)<69.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
+ if(abs(gcPosition.x-46390.)<138.&&abs(gcPosition.z-10120.)<69.&&distance(vColor.rgb,vec3(.20864,.16827,.10462))<.003){
   vec2 bed=gcPosition.xz-vec2(46365.48,10128.6);
   float patches=.36*gcNoise(bed*.21)+.41*gcNoise(bed*.71)+.23*gcNoise(bed*4.);
   vec3 soil=mix(vec3(.114,.095,.074),vec3(.278,.227,.152),smoothstep(.17,.65,patches));
   vec3 tufts=mix(vec3(.09,.124,.048),vec3(.192,.184,.073),gcNoise(bed*.46));
   diffuseColor.rgb=mix(soil,tufts,smoothstep(.55,.74,patches))*(.76+.48*grain+.31*(gcNoise(bed*7.)-.5));
  }
- if(abs(gcPosition.x-46388.48)<62.&&abs(gcPosition.z-10144.)<47.){
+ if(abs(gcPosition.x-46388.48)<137.&&abs(gcPosition.z-10144.)<47.){
   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
   bool roadSurface=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
   bool mark=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
-  if((roadSurface||mark)&&p.x<30.){
+  if(p.x< -26.&&p.y> -20.&&p.y<1.){
+    float fade=smoothstep(-112.,-104.,p.x)*(1.-smoothstep(-36.,-26.,p.x));
+    if((roadSurface||mark)&&p.y< -3.1&&p.y> -15.7){
+      float lane=abs(p.y+9.84+.004*(p.x+76.));
+      float textureA=.39*gcNoise(p*.41)+.42*gcNoise(p*1.6)+.19*grain;
+      float wear=abs(abs(lane-1.79)-.78+(textureA-.5)*.24);
+      float streak=1.-smoothstep(.043,.49,wear);
+      float edge=smoothstep(3.13,5.82,lane+.37*textureA);
+      if(roadSurface){
+        float sealNoise=gcNoise(p*vec2(.217,.61));
+        diffuseColor.rgb*=1.+fade*(.51*(textureA-.5)-.184*streak+.132*(sealNoise-.5)-.13*smoothstep(.72,.76,sealNoise));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.132,.115,.094),edge*fade*(.17+.28*textureA));
+      }else{
+        float chips=smoothstep(.59,.83,.26*textureA+.31*grain+.43*gcNoise(p*16.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.059,.062,.066),fade*(.07+.156*streak+.66*chips));
+      }
+    }
+    if(distance(vColor.rgb,vec3(.41788,.38133,.30947))<.008){
+      vec2 grid=p*vec2(2.5,2.5);
+      float joint=min(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
+      float seam=(1.-smoothstep(.009,.027,joint))*(1.-smoothstep(.04,.44,length(fwidth(grid))));
+      diffuseColor.rgb*=1.+fade*(.11*(hash2(floor(grid+.5))-.62)+.15*(grain-.5)-.29*seam);
+    }
+  }
+  if((roadSurface||mark)&&p.x> -39.&&p.x<30.){
     float lane=p.y>8.&&p.x<4.?p.x+3.26+.269*(p.y-20.)+.0024*pow(max(p.y-44.,0.),2.):p.x<0.?p.y+9.87-.0125*pow(max(p.x+26.,0.),2.):.819*(p.y-.716*p.x+6.5);
     float jitter=.34*gcNoise(p*.59)+.47*gcNoise(p*.16)+.19*grain;
     float sweep=mix(abs(length(p)-6.19),abs(abs(lane)-1.81),smoothstep(7.5,12.,length(p)));
@@ -53,7 +79,7 @@ export const pilarFinish = `
   }
  }
 `;
-const deck = penichetDeck(pilarBoundary, -35, 124);
+const deck = penichetDeck(pilarBoundary, -121.5, 297);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -89,11 +115,13 @@ const promenade = pave([
   [77.4, 35.81],
   [73.25, 42.28],
   [30.25, 11.06],
-  [24.57, 6.85],
+  [24.57, 5.84],
 ]);
 const earth = penichetDeck(bankOutline, -37, 239);
 const patch = pave([
-  [-55, 4.1],
+  [-105.2, -2.43],
+  [-74, -2.71],
+  [-53, -1.92],
   [-44, -0.81],
   [-21, -0.45],
   [-14.45, 1.41],
@@ -103,7 +131,16 @@ const patch = pave([
   [-12.54, 30.23],
   [-19.74, 58.2],
   [-38, 45.62],
-  [-55, 14.15],
+  [-65, 26.15],
+  [-103, 13.42],
+]);
+const apron = pave([
+  [-107.6, -40.86],
+  [-81.4, -46.61],
+  [-66.13, -26.2],
+  [-61.03, -19.05],
+  [-105.1, -19.05],
+  [-107.71, -21.2],
 ]);
 const lots = pave([
   [10.15, 10.27],
@@ -121,7 +158,7 @@ for (let j = 0; j <= 9; j++) {
   bays.push({ a: [x, z], b: [x - 3.57, z + 2.812], width: 0.108 });
   bays.push({ a: [x - 3.7, z + 2.67], b: [x - 3.43, z + 3.04], width: 0.151 });
 }
-for (const x of [-32.91, -27.86, -22.79]) {
+for (const x of [-22.79]) {
   bays.push(
     { a: [x, -15.39], b: [x, -13.43], width: 0.143 },
     { a: [x - 0.27, -13.43], b: [x + 0.27, -13.43], width: 0.127 },
@@ -217,6 +254,8 @@ export function pilarScene(
       y = Y;
     }
   }
+  pilarCourt(props, own, pos, quality);
+  surface(apron, 0x73706c, 0.018);
   surface(patch, 0x7e725b, 0.006);
   paintStrokes(b, pos, own, pilarMarks);
   paintStrokes(b, pos, own, bays);
@@ -240,7 +279,7 @@ export function pilarScene(
         pos(
           x + ((u + U) * s) / d,
           z + ((v + V) * s) / d,
-          0.134 + 0.018 * Math.min(s, 1) + h,
+          westSlab(x, Math.max(0, s)) + h,
         );
       return { corner, depth };
     });
@@ -270,23 +309,56 @@ export function pilarScene(
           c(L),
           c(L + (D - 0.23) / 5),
           a(l + (d - 0.23) / 5),
-          k === 1 && x > 12 ? 0xaaa79f : 0xada698,
+          Math.abs((x + u) / 2 - westWalk.u) < 1.86 && i === 0
+            ? 0xb47c63
+            : k === 1 && x > 12
+              ? 0xaaa79f
+              : 0xada698,
         );
+      }
+      // Keep warning studs on the same ruled surface as the sloped landing.
+      if (quality > 0 && Math.abs((x + u) / 2 - westWalk.u) < 1.86) {
+        const f = (t: number, s: number, h = 0): V => {
+          const edge = (g: typeof a, w: number) => {
+            const r = g(0.23),
+              q = g(0.23 + (w - 0.23) / 5);
+            return r.map((v, j) => v + (q[j] - v) * s + h * (j === 1 ? 1 : 0));
+          };
+          const A = edge(a, d),
+            B = edge(c, D);
+          return A.map((v, j) => v + (B[j] - v) * t) as V;
+        };
+        for (let l = 0; l < 4; l++)
+          for (let m = 0; m < 3; m++) {
+            const t = (l + 0.5) / 4,
+              s = (m + 0.5) / 3,
+              top = f(t, s, 0.012);
+            const ring = [
+              f(t - 0.068, s),
+              f(t, s - 0.07),
+              f(t + 0.068, s),
+              f(t, s + 0.07),
+            ];
+            for (let j = 0; j < 4; j++)
+              props.tri(ring[j], ring[(j + 1) % 4], top, 0xd39876);
+          }
       }
       b.quad(a(d), c(D), c(D, -0.51), a(d, -0.51), 0x847966);
       // Asphalt-coloured drainage channel. Keep it within the kerb.
       if (k !== 2 || z < 9) {
         b.quad(
-          a(-0.23, -0.12),
-          c(-0.23, -0.12),
-          c(-0.008, -0.124),
-          a(-0.008, -0.124),
+          a(-0.23, 0.014 - westSlab(x, 0)),
+          c(-0.23, 0.014 - westSlab(u, 0)),
+          c(-0.008, 0.01 - westSlab(u, 0)),
+          a(-0.008, 0.01 - westSlab(x, 0)),
           0x555351,
         );
       }
     }
   }
   for (const [u, v, a] of [
+    [-59.14, -16.31, 1.58],
+    [-41.96, -2.54, -1.63],
     [-1.11, -10.04, 1.86],
     [-9.26, 23.44, -0.24],
     [4.63, 12.12, 3.14],
@@ -411,9 +483,10 @@ export function pilarScene(
   // projections of the triangular building clear. The individual clumps
   // are procedural and can be dropped on the lowest setting.
   if (quality > 0) {
-    for (let i = 0; i < 226; i++) {
-      const u = -44 + rand() * 28,
-        v = 4.7 + rand() * 34;
+    for (let i = 0; i < 336; i++) {
+      const field = i >= 226;
+      const u = field ? -102 + rand() * 53 : -44 + rand() * 28,
+        v = field ? 1.64 + rand() * 11.36 : 4.7 + rand() * 34;
       if (
         !own(u, v) ||
         u > -19 + 0.41 * (v - 4) ||
@@ -425,7 +498,7 @@ export function pilarScene(
       if (v > 23 && u > -27.8 && u < -21.6) continue;
       if (v > 28 && u > -38.6 && u < -29.8) continue;
       const [x, y, z] = pos(u, v);
-      const h = 0.29 + rand() ** 2 * 0.91;
+      const h = field ? 0.18 + rand() ** 2 * 0.63 : 0.29 + rand() ** 2 * 0.91;
       for (let j = 0; j < 21; j++) {
         const a = 2.4 * j + v,
           c = Math.cos(a),

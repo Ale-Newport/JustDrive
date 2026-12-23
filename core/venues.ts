@@ -510,6 +510,20 @@ export const venues: (Point & {
   })),
   ...[
     {
+      name: "Virgen del Pilar · Paso desde el oeste",
+      way: 1300774484,
+      road: pilarPoint(-132.4, -9.41),
+      reverse: false,
+    },
+    {
+      name: "Virgen del Pilar · Paso desde la miniglorieta",
+      way: 1300774484,
+      road: pilarPoint(-60.5, -9.95),
+      reverse: true,
+    },
+  ].map((v) => ({ ...v, ...pilarPoint(-98.08, -9.29) })),
+  ...[
+    {
       name: "Diego Betancor Suárez · Hacia Virgen del Pilar",
       way: 158895455,
       road: pilarPoint(-12.15, 51.3),

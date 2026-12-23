@@ -24,6 +24,7 @@ import {
   diegoRow,
   diegoSlab,
 } from "./diego.ts";
+import { westAxis, westWalk, westSlab } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
 import { paradaRow, paradaHalf, paradaMid } from "./parada.ts";
 import { northRow, northCentre, northHalf, northSite } from "./norte-frame.ts";
@@ -126,11 +127,20 @@ const rows = [
     delay: 4,
     range: 62,
   },
+  {
+    row: westWalk,
+    axis: westAxis,
+    centre: westWalk.q,
+    half: westWalk.half,
+    range: 105,
+    delay: 3,
+  },
 ];
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
+  westOccupied = false;
   riseOccupied = false;
   palmOccupied = false;
   northOccupied = false;
@@ -217,7 +227,8 @@ export class SchoolCrossings {
     this.walkers = [];
     this.requested.clear();
     this.refuge(time, player, cars, buses);
-    this.penichetOccupied =
+    this.westOccupied =
+      this.penichetOccupied =
       this.giroOccupied =
       this.riseOccupied =
       this.palmOccupied =
@@ -308,6 +319,12 @@ export class SchoolCrossings {
         person.distanceWalked = 2 * span * progress;
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
+      }
+      if (initial === westWalk) {
+        this.westOccupied = person.walking;
+        person.crossingNode = westWalk.node;
+        const d = Math.abs(q - centre) - site.half;
+        if (d > 0) person.elevation = westSlab(row.u, d);
       }
       if (initial === penichetRow) {
         const d = Math.abs(q - centre) - site.half;
