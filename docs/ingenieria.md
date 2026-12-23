@@ -51,6 +51,31 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## De la cuesta de Doctor Julio Barry a los refugios de Siete Palmas
+
+[Barry](../geo/barry.py) reutiliza los tres recortes de la plaza y el PBF de Canarias. Comprueba el orden de los nodos, la dirección del STOP y los atributos de los pasos. Busca el ángulo de repetición de las franjas y guarda en [barry.json](../core/barry.json) la posición transversal, la anchura y el intervalo de cada trazo legible. Si falta un intervalo, [el modelo](../core/barry.ts) consulta la franja homóloga de 2021. El control de prioridad y la huella de cada neumático usan el mismo borde de la línea.
+
+El [evaluador de STOP](../core/marked-stop.ts) comprueba a 10 Hz la esquina delantera más próxima a la línea. En la bajada solo se arma sobre −57014 y −57013. Para dar por hecha la parada exige menos de 0,5 km/h en los 1,66 m previos al borde. Al atravesarlo por encima de 3 km/h sin detenerse registra un aviso. Son umbrales de práctica. Las [seis curvas del tráfico](../core/barry-lanes.ts) enlazan las tangentes de entrada y salida. El coche que baja espera al menos 1,5 s ante el STOP y comprueba el tráfico. El giro a la izquierda desde la plaza espera a que pase la parte trasera del vehículo que sale hacia la cuesta.
+
+La [corrección de altura](../core/barranco.ts) acerca el punto de consulta del MDT al eje de cada acceso hasta un 78 % de la distancia transversal. La mezcla se desvanece en los extremos y al alejarse del eje. Conserva la rasante longitudinal como referencia. Las [marcas de la pista](../apps/web/barry.ts) se proyectan sobre su propia losa. Para el solar y la franja del bloque, el extractor selecciona celdas de 1 m con al menos un 24 % de muestras de brillo inferior a 90 sobre 255. Las piedras y matas se apoyan en el triángulo correspondiente de la malla de terreno de 5 m, según su diagonal. La calidad baja dibuja una celda de cada cuatro.
+
+El [modelo de marcha](../apps/web/street-gait.ts) reparte el resto del paso entre las zancadas de cada tramo. En los últimos 1,28 m de un tramo con giro, la pelvis empieza a orientarse hacia el siguiente. Cada pie conserva el punto de apoyo en la calle hasta que se levanta. Los dos llegan juntos al final antes de reanudar la marcha. El [recorrido comercial](../core/mall.ts) proporciona la altura de cada calzada y del refugio. El giro visual conserva el instante de solicitud del segundo cruce.
+
+Con la caché geográfica preparada y el servidor de desarrollo abierto en el puerto 5173, reproduce los [ensayos](pruebas.md#cruce-de-doctor-julio-barry-y-refugios-de-siete-palmas) con los siguientes comandos.
+
+```sh
+.venv/bin/python geo/barry.py --check
+node --import tsx --test tests/barry.test.ts tests/street-gait.test.ts
+node --import tsx tools/pilar-drive.mjs --barry
+node --import tsx tools/barry-flow.mjs --full
+node tools/park-front.mjs --saramago diegoPilarBarryPlan diegoPilarBarryHill diegoPilarBarryStop diegoPilarBarryWest diegoPilarBarryEast diegoPilarBarryCourt diegoPilarBarrySolar diegoPilarBarryPlaza diegoPilarPlazaPlan
+node tools/park-front.mjs --mall zebra0 zebra1 zebra4 zebra5
+node tools/browsers.mjs http://127.0.0.1:5173/ --barry-stop --night --water
+node tools/browsers.mjs http://127.0.0.1:5173/ --barry-east --night --water
+```
+
+Repite las dos órdenes de captura con `--rain`, `--night --rain` y `--night --low`. Si Playwright se instaló en la caché local del proyecto, usa `export PLAYWRIGHT_BROWSERS_PATH="$PWD/.cache/pw"` antes de las pruebas multinavegador.
+
 ## Pasos y giro de la plaza Barranco La Ballena
 
 El [extractor](../geo/reina_oeste.py) lee la copia local de Canarias en `.cache/canarias.pbf` y los tres recortes `reina-oeste*.jpg` de [north.json](../geo/north.json). Compara las etiquetas del aparcamiento, sentido, niveles y equipamiento. Mide los extremos de cada franja mediante cortes longitudinales. Los huecos en los [perfiles de las curvas](../core/reina-oeste.json) indican muestras sin contraste suficiente.

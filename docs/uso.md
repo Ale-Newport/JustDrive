@@ -4,6 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### De Doctor Julio Barry a Virgen del Pilar
+
+En la web, abre **Conducción libre → Punto de partida**. Las dos salidas están en Hoya del Enamorado. Activa el tráfico para practicar con los peatones y los otros vehículos.
+
+* **Doctor Julio Barry Rodríguez · Paso y STOP**. Empiezas en la bajada entre coches aparcados. Primero encontrarás [el paso de seis franjas](media/barry-paso.jpg). Después viene la línea del STOP, justo antes del cruce. Una parada detrás de otro coche, lejos de la línea, no cuenta como detención en el cruce. Al girar a la derecha sigues hacia la parada 558.
+* **Virgen del Pilar · Paso de los portales**. Llegas por el otro lado, con la pista junto a la acera izquierda. Tras el paso de nueve franjas puedes seguir la curva hacia la plaza o subir por Doctor Julio Barry. El STOP corresponde a quienes bajan por esa calle.
+
+![La línea de detención y la plaza desde la bajada de Doctor Julio Barry en JustDrive](media/barry-stop.jpg)
+
+Para comparar la respuesta del coche, repite el descenso en seco y con agua sobre la calzada. En el informe puedes revisar si el simulador registró un STOP omitido. Sus umbrales son orientativos.
+
 ### Recorrer la plaza Barranco La Ballena
 
 Abre **Conducción libre → Punto de partida**. Con tráfico activado puedes ver a los peatones que cruzan los dos accesos junto a la [parada 558](media/plaza-558.jpg). En la [entrada junto al buzón amarillo](media/plaza-entrada.jpg), el peatón puede llegar desde el bloque o desde la isleta de la parada.

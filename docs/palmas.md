@@ -451,6 +451,24 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Cruce de Doctor Julio Barry Rodríguez
+
+La [calle Doctor Julio Barry Rodríguez](https://www.openstreetmap.org/way/159554250) conecta [Virgen del Pilar](https://www.openstreetmap.org/way/231532686) y el [tramo que baja hacia la plaza](https://www.openstreetmap.org/way/1327124568). Los tres figuran con dos carriles y doble sentido en el extracto de © colaboradores de OpenStreetMap. Los pasos [junto a los portales](https://www.openstreetmap.org/node/1716712127) y [en la cuesta](https://www.openstreetmap.org/node/4281948329) figuran sin semáforo y con pavimento táctil. El [STOP 13591443813](https://www.openstreetmap.org/node/13591443813) lleva `direction=backward`. En el orden del camino 159554250 corresponde al descenso hacia el encuentro de las tres vías.
+
+El [extractor](../geo/barry.py) contrasta el PBF con los [tres recortes WMS](../geo/north.json) del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) utilizados en la plaza. Los perfiles se muestrean cada 10 cm. La tabla cuenta las franjas para las que se pudieron medir ambos extremos y los perfiles con una banda clara a la altura de la línea del STOP. Las distancias se miden desde el nodo del STOP, en el sentido de descenso.
+
+| Capa | Portales | Cuesta | Banda en el descenso | Perfiles de bajada | Perfiles opuestos |
+|---|---:|---:|---|---:|---:|
+| Máxima actualidad | 5 de 9 | 4 de 6 | 3,45 a 3,85 m | 23 de 23 | 0 de 23 |
+| 2021 | 9 de 9 | 6 de 6 | 3,45 a 3,95 m | 23 de 23 | 0 de 23 |
+| 2018 | 7 de 9 | 6 de 6 | 3,45 a 4,05 m | 23 de 23 | 1 de 23 |
+
+En los dos pasos se usan centro y anchura de las quince franjas en máxima actualidad. Las seis longitudes incompletas se toman de 2021. Junto al paso de la cuesta se distinguen otras dos marcas cortas, a ambos lados de la cebra. En máxima actualidad solo se detectan en 11 y 7 de los 23 perfiles respectivos. Se representan esos fragmentos sin asignarles nuevas obligaciones. El poste, el mobiliario, el desgaste, el desnivel de las aceras y los coches aparcados son aproximaciones.
+
+![La pista y la curva hacia la parada 558 vistas desde arriba en el simulador](media/barry-pista.jpg)
+
+La pista de la plaza conserva once trazos claros. Las separaciones estimadas entre los bordes son 22,3 y 14,8 m. El centro se detecta a 11,1 m. Las posiciones de los once perfiles difieren como máximo en 20 cm entre la capa de máxima actualidad y 2021. Se prolongan las rectas en las zonas tapadas por sombras. La imagen de 2018 apenas ofrece contraste en esa superficie. El muestreo de los solares usa 407 celdas de un metro con manchas oscuras para distribuir roca y matorral. La ortofoto no permite identificar la naturaleza de cada mancha. Quedan por medir en calle la rasante, los portales, la señalización y el estado del pavimento.
+
 ### Plaza Barranco La Ballena
 
 En el extremo occidental de Virgen del Pilar, el [pasillo de sentido único](https://www.openstreetmap.org/way/429074833) recorre el [aparcamiento](https://www.openstreetmap.org/way/623585855) frente al [bloque de once plantas](https://www.openstreetmap.org/way/1300774471). En la isleta entre los accesos, la [parada 558](https://www.openstreetmap.org/node/4281948325) tiene marquesina y pavimento táctil según la copia de OpenStreetMap usada en el proyecto. El [buzón](https://www.openstreetmap.org/node/13591443828) está junto al acceso occidental y la [torre de la línea eléctrica](https://www.openstreetmap.org/node/2532314737) queda en la curva de Profesor Reina.

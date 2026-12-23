@@ -1,5 +1,38 @@
 # Validación de JustDrive
 
+## Cruce de Doctor Julio Barry y refugios de Siete Palmas
+
+El 23 de diciembre de 2026 se reprodujeron las [mediciones de los pasos, el STOP y la pista](palmas.md#cruce-de-doctor-julio-barry-rodríguez). El primer ensayo en la bajada de Doctor Julio Barry perdió el seguimiento tras 21 m y registró 5,64 m de error. Se unificó la guía de los tramos −57015 y −57014 y se ajustó el muestreo del terreno en las dos entradas.
+
+### Conducción y encuentros
+
+El [ensayo de conducción](../tools/pilar-drive.mjs) compara 19.488 posiciones por superficie con los doce modelos. Se usa el mismo trazado para el perfil estándar y el nuevo perfil local. La pendiente transversal máxima aumentó. Queda por contrastar el peralte en la calle.
+
+| Máximo absoluto | Referencia | Perfil local |
+|---|---:|---:|
+| Torsión en los cuatro apoyos | 12,82 mm | 4,50 mm |
+| Pendiente longitudinal | 10,32 % | 9,11 % |
+| Pendiente transversal | 3,06 % | 3,80 % |
+| Cambio de pendiente por metro, estimado cada 25 cm | 0,02618 | 0,01012 |
+
+Se completaron 288 recorridos a 120 Hz, con seis giros, doce vehículos, consignas de 14 y 21 km/h en la aproximación y 0 o 3 mm de agua. El conductor automático se desvía como máximo 0,541 m de la guía. Se midieron un mínimo de 1.200 N por rueda, redondeado al newton, y 0,460 m hasta los coches estacionados. En las 96 aproximaciones desde la cuesta se detuvo con al menos 1,312 m de margen a la línea. No se detectaron contactos con el bordillo.
+
+En la primera serie de [encuentros de tres vehículos](../tools/barry-flow.mjs) fallaron 12 de 48 casos en seco. La separación mínima entre carrocerías fue de 6,3 cm y hubo esperas que agotaron los 50 s del ensayo. El giro a la izquierda desde la plaza ahora espera a que se despeje la salida hacia la cuesta. Al repetir la prueba a 30 Hz con ocho combinaciones de giros, ocho asignaciones de vehículo, tres distancias iniciales, con y sin peatones y en dos estados del firme, se completaron 768 casos y salieron los 2.304 coches. Los 768 que bajaban se detuvieron al menos 1,5 s. El margen mínimo al STOP fue de 0,577 m. Las separaciones mínimas fueron de 0,781 m entre coches en marcha, 0,487 m a los aparcados y 1,210 m a los peatones. El último grupo tardó como máximo 23,97 s en despejar la zona. Se fijaron los movimientos de cada grupo y la posición del observador.
+
+### Apoyo de los pies y geometría visible
+
+En las [pruebas de animación](../tests/street-gait.test.ts) de Siete Palmas se siguieron los cuatro itinerarios comerciales en ambos sentidos, con tres tramos por viaje. Se registraron 13.896 posturas a 60 Hz, 416 muestras de espera en refugio y 15.612 comparaciones consecutivas de la misma suela en apoyo. El cambio máximo de orientación por muestra fue de 0,332° redondeando hacia arriba. En seis pasos de Hoya se comprobaron 5.384 posturas, 5.734 comparaciones de apoyo y 1.218 apoyos en rampas. El desplazamiento entre muestras de una suela fija fue inferior a 0,01 mm en el modelo de animación.
+
+La primera [comparación con los triángulos del frente comercial](../tools/check-refuge.mjs) detectó hasta 23,75 cm de diferencia en el refugio. Se cerraron juntas entre las calzadas y se ajustó la transición de Fariñós. En cada condición se midieron 13.992 posiciones en las cebras y 5.646 en el refugio a 30 Hz, con una muestra central y dos laterales. El error máximo de altura respecto a la superficie dibujada fue de 22,8 y 13,1 mm respectivamente.
+
+En Hoya, la primera cámara de planta de Barry en calidad baja dejaba dos marcas al sur fuera de los nueve sectores cargados. Se centró la carga en 89706. Se mantuvieron los mismos límites de error. El [sondeo de la malla](../tools/check-pilar.mjs) cubrió 81.717 puntos de calzada, 1.025 centros de marcas, 1.164 posiciones de rueda en los seis giros y 5.058 alturas de los seis pasos. La diferencia máxima en los pasos fue de 17,9 mm. En 546 puntos de líneas de la pista fue de 2,1 mm o menos. Se verificó la interpolación del terreno en 407 celdas. La separación mínima con los obstáculos registrados fue de 1,517 m en 3.017 posiciones de la plaza y del cruce.
+
+Se completaron 52 vistas en Chrome, nueve de Hoya y cuatro comerciales por condición, con sol, lluvia diurna, lluvia nocturna y noche seca en baja. Sin huecos en los sondeos ni bloqueos de cámara registrados. Se probaron las dos salidas en Edge 159, Firefox 162.0.1 y WebKit 27.2 con lluvia a las 22:38. Las seis sesiones cortas generaron informe. Los giros completos se comprobaron en el núcleo.
+
+Pasaron la compilación, 661 pruebas de Node, cuatro de Python, la comprobación geográfica de Barry y las de formato. Vite mantiene el aviso de módulos mayores de 500 kB. Se repitieron 240 recorridos, 192 incorporaciones y 216 colas en la plaza, además de los [42 recorridos municipales](recorridos.md) sin recolocación. Los [comandos](ingenieria.md#de-la-cuesta-de-doctor-julio-barry-a-los-refugios-de-siete-palmas) permiten repetir las pruebas locales.
+
+En el [ensayo de Electron](../tools/benchmark-desktop.mjs) con `--barry-stop --night --trace-startup --trace-frames` a 1.920 × 1.080 en un M2 Max, la preparación de la conducción con lluvia llevó 11,378 s en el primer arranque y 3,234 s al reutilizar el perfil. El mayor de los 1.339 intervalos de imagen registrados fue de 34,2 ms. El coche se detuvo durante buena parte de cada prueba de 12 s. Estas muestras no acreditan el rendimiento sostenido de una ruta larga ni el de otros equipos.
+
 ## Apoyo de los peatones en Hoya y Siete Palmas
 
 El 23 de diciembre de 2026 se reprodujo el deslizamiento de las suelas en los dos pasos del aparcamiento. La animación utilizaba un avance de 12,60 m por cruce. Las trayectorias de estos dos peatones miden 5,96 m cada una, con las dos zonas de espera. Se cambió el cálculo para usar los metros recorridos por cada persona.
