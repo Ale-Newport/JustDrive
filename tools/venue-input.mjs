@@ -1,6 +1,8 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
   ["--donante", "Donante Altruista · STOP hacia Diego Betancor Suárez"],
+  ["--pilar-cross", "Virgen del Pilar · Paso desde el oeste"],
+  ["--pilar-return", "Virgen del Pilar · Paso desde la miniglorieta"],
   ["--pilar-south", "Diego Betancor Suárez · Hacia Virgen del Pilar"],
   ["--pilar-west", "Virgen del Pilar · Hacia Guillermo Santana Rivero"],
   ["--pilar-east", "Guillermo Santana Rivero · Hacia Diego Betancor Suárez"],

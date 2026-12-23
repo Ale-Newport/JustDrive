@@ -46,8 +46,12 @@ export function lead(i, merge, phase, film, at, end = 54) {
     error = 0;
   let stopShare = 0,
     holdSpeed = 0;
-  const station = (p) => laneRadius * angle(merge - theta(p)) + 16;
-  for (let n = 0; n < 960; n++) {
+  // Keep the same station through the angular wrap on the far side.
+  const station = (p) => {
+    const s = laneRadius * angle(merge - theta(p)) + 16;
+    return s < -15 ? s + 2 * Math.PI * laneRadius : s;
+  };
+  for (let n = 0; n < 1200; n++) {
     const pose = bodyCenter(c, model),
       rear = offset(c, -model.staticFront * model.base, 0);
     const s = station(pose);

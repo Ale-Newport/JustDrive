@@ -190,6 +190,48 @@ async function sectors(page) {
 }
 // In the published build use only the displayed controls. From the
 // default start the next 160 m sector begins after about seven metres.
+// Start on the alignment before the crossing and wait for both directions
+// of the simulated traffic to yield. HUD distances round to ten metres.
+async function pilarDrive(page) {
+  assert.ok(
+    process.argv.includes("--pilar-cross") ||
+      process.argv.includes("--pilar-return"),
+  );
+  const stop = async () => {
+    await page.keyboard.down("s");
+    await page.waitForFunction(
+      () => Number(document.querySelector("#speed").textContent) === 0,
+    );
+  };
+  await page.keyboard.down("w");
+  await page.waitForFunction(
+    () => Number(document.querySelector("#speed").textContent) >= 22,
+  );
+  await page.keyboard.up("w");
+  await page.waitForFunction(() =>
+    /0[.,]02 km/.test(document.querySelector("#modeNow").textContent),
+  );
+  await stop();
+  const hold = await page.innerText("#modeNow");
+  console.log("Espera", hold);
+  assert.match(hold, /0[.,]02 km/);
+  await page.waitForFunction(() =>
+    /00:1[789]/.test(document.querySelector("#modeNow").textContent),
+  );
+  assert.equal(await page.innerText("#speed"), "0");
+  assert.match(await page.innerText("#modeNow"), /0[.,]02 km/);
+  await page.keyboard.up("s");
+  await page.keyboard.down("w");
+  await page.waitForFunction(
+    () => Number(document.querySelector("#speed").textContent) >= 29,
+  );
+  await page.keyboard.up("w");
+  await page.waitForFunction(() =>
+    /0[.,]05 km/.test(document.querySelector("#modeNow").textContent),
+  );
+  await stop();
+}
+
 async function drive(page, url, module) {
   page.setDefaultTimeout(120000);
   const click = (k) =>
@@ -334,7 +376,8 @@ async function drive(page, url, module) {
   assert.match(await page.innerText("#streetNow"), road);
   if (!(await page.innerText("#cycle")).includes("Conductor"))
     await page.keyboard.press("c");
-  if (meetingName) await passMeeting(page);
+  if (process.argv.includes("--pilar-drive")) await pilarDrive(page);
+  else if (meetingName) await passMeeting(page);
   else if (process.argv.includes("--neutral")) await handOnGrade(page);
   else {
     await page.keyboard.down("w");
@@ -372,6 +415,11 @@ async function drive(page, url, module) {
   console.log(report.slice(0, 480));
   assert.match(report, road);
   if (meetingName) checkMeeting(report);
+  if (process.argv.includes("--pilar-drive")) {
+    assert.match(report, /2 frenadas/);
+    assert.match(report, /0 calados/);
+    assert.match(report, /min · [45]\d m/);
+  }
   if (startName)
     assert.doesNotMatch(report, /Contacto con |Colisión con |Atropello/);
   if (mouth) {

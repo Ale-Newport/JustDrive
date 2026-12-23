@@ -1,4 +1,4 @@
-// node --import tsx tools/valeriano-walk-stop.mjs [--full]
+// node --import tsx tools/valeriano-walk-stop.mjs [--full] [--clear] [--return]
 // A real pedestrian request retains the two cars at the exit while our driver
 // brakes during a lane change. The two followers see both the driver and queue.
 import assert from "node:assert/strict";
@@ -12,6 +12,8 @@ import { AvenueCrossings } from "../core/avenue-crossings.ts";
 import { theta, spec, lead, follower, links } from "./valeriano-trajectory.mjs";
 
 const full = process.argv.includes("--full");
+const returningPass = process.argv.includes("--return");
+const clear = returningPass || process.argv.includes("--clear");
 const exits = [...links].filter(([, l]) => l.limit && !l.entry);
 assert.equal(exits.length, 4);
 const failures = [];
@@ -19,9 +21,24 @@ const step = 1 / 30;
 const ped = { length: 0.58, width: 0.58 };
 function request(node) {
   const people = new AvenueCrossings();
-  for (let n = 0; n < 40 * 30; n++) {
+  let first,
+    prior = false;
+  for (let n = 0; n < (returningPass ? 150 : 40) * 30; n++) {
     people.tick(n * step, valeriano, [], []);
-    if (people.requested.has(node)) return n;
+    const pending = people.requested.has(node);
+    if (pending && !prior) {
+      if (!returningPass) return n;
+      const w = people.walkers.find((p) => p.crossingNode === node);
+      assert.ok(w);
+      if (first) {
+        assert.ok(
+          first.style === w.style && Math.cos(w.yaw - first.yaw) < -0.99,
+        );
+        return n;
+      }
+      first = w;
+    }
+    prior = pending;
   }
   throw Error("No se pidió el paso " + node);
 }
@@ -76,6 +93,20 @@ function run(
   const one = stopped(edge, link, station - 7.9, (i + 3) % 8);
   const two = stopped(edge, link, station - 15.15, (i + 4) % 8);
   tr.agents.push(one, two, first, next);
+  // Only the two followers on the outer lane have this assigned exit.
+  // Wait for each rear bumper to clear the area 3 m past the node.
+  const expected = r === laneRadius ? [one, two, first, next] : [one, two];
+  const crossing = applies(net, edge) ? edge : net.choices(edge)[0];
+  const down = net.choices(crossing)[0];
+  const done = new Set(),
+    rolling = new Set(),
+    slow = new Set(),
+    halted = new Set();
+  let firstFree,
+    drained,
+    returning = false,
+    at64 = false;
+  if (clear) result.expected += expected.length;
   // Initialise paired crossings at the same clock as the live street.
   for (let n = 0; n < start; n++) tr.avenue.tick(n * step, valeriano, [], []);
   let prior = false,
@@ -94,10 +125,33 @@ function run(
     const t = (start + j) * step;
     tr.avenue.tick(t, f.player, tr.agents, []);
     const pending = tr.avenue.requested.has(node);
-    if (prior && !pending) left = true;
+    if (prior && !pending) {
+      left = true;
+      firstFree ??= j;
+    }
+    if (left && pending && drained === undefined) returning = true;
     prior = pending;
     const before = tr.agents.map((a) => a.v);
     tr.tick(step, t, f.player, f.edge);
+    if (!at64 && f.s >= 64) {
+      at64 = true;
+      if (tr.agents.some((a) => a.v <= 1)) result.slowEnd++;
+    }
+    if (left && clear && drained === undefined) {
+      for (const a of expected) {
+        if (done.has(a)) continue;
+        if (a.edge === down && a.t * net.len(down) > spec(a).length / 2 + 3) {
+          done.add(a);
+          continue;
+        }
+        if (a.v > 1) rolling.add(a);
+        if (rolling.has(a) && a.v < 0.07) {
+          halted.add(a);
+          if (a.edge === crossing && !pending) slow.add(a);
+        }
+      }
+      if (done.size === expected.length) drained = (j - firstFree) * step;
+    }
     const queueStopped =
       j >= seq.stopped &&
       j < release &&
@@ -138,13 +192,28 @@ function run(
         foot = Math.min(foot, hullDistance(a, spec(a), w, ped));
       if (foot < 0.4) contact ??= { j, foot };
     }
+    if (clear && at64 && drained !== undefined) break;
+  }
+  if (clear) {
+    result.cleared += done.size;
+    result.secondStop += halted.size;
+    result.noRequest += slow.size;
+    result.returns += Number(returning);
+    result.drain = Math.max(result.drain, drained ?? 0);
   }
   const walk = crossingFrames >= 15;
   result.simultaneous = Math.min(result.simultaneous, crossingFrames * step);
   const moving = longest >= 15;
   result.together = Math.min(result.together, longest * step);
-  if (tr.agents.some((a) => a.v <= 1)) result.slowEnd++;
-  if (contact || !left || !both || !moving || !walk || !Number.isFinite(foot))
+  if (
+    (clear && (drained === undefined || !at64)) ||
+    contact ||
+    !left ||
+    !both ||
+    !moving ||
+    !walk ||
+    !Number.isFinite(foot)
+  )
     failures.push({
       edge,
       i,
@@ -160,6 +229,9 @@ function run(
       after,
       moving,
       longest,
+      drained,
+      needed: expected.length,
+      passed: done.size,
       player,
       traffic,
       foot,
@@ -191,6 +263,13 @@ for (const film of [0, 3]) {
     simultaneous: Infinity,
     together: Infinity,
     slowEnd: 0,
+    returningPass,
+    expected: 0,
+    cleared: 0,
+    secondStop: 0,
+    noRequest: 0,
+    returns: 0,
+    drain: 0,
   };
   for (const [edge, link] of exits) {
     const crossing = applies(net, edge) ? edge : net.choices(edge)[0];
@@ -205,7 +284,7 @@ for (const film of [0, 3]) {
         for (const at of [9, 15, 22]) {
           // Follow the tail of the queue for another 10 m beyond the
           // ordinary two-follower scenario, including at the short exit.
-          const seq = lead(i, merge, phase, film, at, 64);
+          const seq = lead(i, merge, phase, film, at, clear ? 144 : 64);
           for (const r of [innerLane, laneRadius])
             for (const dist of [9, 16])
               run(
@@ -226,6 +305,15 @@ for (const film of [0, 3]) {
         }
   }
   console.log(JSON.stringify(result));
+  if (clear) {
+    assert.equal(result.expected, 3 * result.runs);
+    assert.equal(result.noRequest, 0);
+    assert.equal(
+      result.cleared,
+      result.expected,
+      JSON.stringify(failures.slice(0, 2)),
+    );
+  }
   assert.ok(result.peak < 5.001);
   assert.equal(
     result.runs,

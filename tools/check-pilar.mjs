@@ -54,16 +54,16 @@ export function checkPark(world, net) {
 export function checkPilar(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
-    46325,
+    46240,
     46398,
-    10110,
+    10096,
     10198,
     true,
   );
   const test = (p, h, tag, limit = 0.026) =>
     check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
-  for (let x = -35; x < 26; x += 0.37)
-    for (let z = -15.3; z < 62.2; z += 0.41) {
+  for (let x = -121.21; x < 26; x += 0.37)
+    for (let z = -27.19; z < 62.2; z += 0.41) {
       let inside = false;
       for (
         let i = 0, k = pilarBoundary.length - 1;
@@ -82,6 +82,16 @@ export function checkPilar(world, net) {
     b: [u, v],
   } of pilarMarks)
     test(pilarPoint((x + u) / 2, (z + v) / 2), 0.016, "paint", 0.01);
+  for (let i = 224661; i <= 224665; i++) {
+    for (const edge of [i, -i])
+      for (let j = 0; j <= 100; j++) {
+        const p = net.point(edge, j / 100, true);
+        for (const side of [-0.85, 0.85]) test(at(0, side, p), 0, "westTracks");
+      }
+  }
+  for (const z of [-8.22, -7.3, -10.65, -11.05])
+    for (let k = 0; k < 81; k++)
+      test(pilarPoint(-112.24 + 0.055 * k, z), 0, "seam");
   for (const turn of pilarTurns) {
     const route = pilarRoute(turn);
     for (let s = 0.17; s < route.length; s += 0.24) {
