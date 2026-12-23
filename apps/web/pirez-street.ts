@@ -8,6 +8,7 @@ import {
   verges,
 } from "../../core/aulaga.ts";
 import { courtStreet } from "./pirez-court.ts";
+import { mouthGrid, mouthRims } from "../../core/alferez-mouth.ts";
 import { forkRims, forkGrid } from "../../core/pirez-fork.ts";
 import { terraceRims } from "../../core/alferez-terrace.ts";
 import { palmRims, palmRow, palmSlab } from "../../core/palm-crossing.ts";
@@ -131,7 +132,13 @@ export function pirezStreet(
     }
   }
   courtStreet(pavement, inside, road, f);
-  for (const [left, right] of [riseRims, palmRims, terraceRims, ...forkGrid]) {
+  for (const [left, right] of [
+    riseRims,
+    palmRims,
+    terraceRims,
+    ...forkGrid,
+    ...mouthGrid,
+  ]) {
     const slice = (j: number, t: number) =>
       lerp(left[j].edge, right[j].edge, t);
     for (let j = 1; j < left.length; j++) {
@@ -154,6 +161,7 @@ export function pirezStreet(
     ...riseRims,
     ...palmRims,
     ...forkRims,
+    ...mouthRims,
     terraceRims[0],
   ]) {
     const palm = palmRims.includes(path);

@@ -208,7 +208,7 @@ export function palmFrontage(
     return false;
   const [x, , z] = f(w / 2, 0),
     site = frame({ x, z }, palmAxis);
-  if (site.u < -106 || site.u > 65 || site.q < -22.4) return false;
+  if (site.u < -106 || site.u > 90 || site.q < -24.8) return false;
   const a = f(0, 0),
     c = f(w, 0),
     dx = (c[0] - a[0]) / w,
@@ -261,7 +261,7 @@ export function palmFrontage(
     span = w / n;
   for (let j = 0; j < n; j++) {
     const k = span * (j + 0.5);
-    const garage = site.q > -16.7 && (seed + j) % 3 !== 1;
+    const garage = site.u < 65 && site.q > -16.7 && (seed + j) % 3 !== 1;
     const half = garage ? 1.64 : 1.04;
     const l = k - half,
       r = k + half;
@@ -291,6 +291,25 @@ export function palmFrontage(
         face(t, t + 0.42, y + 1.79, y + 2.02, 0.133, 0x1d2b2e);
         face(t, t + 0.42, y + 1.97, y + 2.01, 0.137, 0x95a3a2);
       }
+    } else if (site.u >= 65) {
+      // The planted wedge has no direct driveway to the street.
+      // Set basement windows above the soil instead of opening a garage.
+      face(l - 0.24, r + 0.24, y - 0.45, y + 1.01, 0.108, stone);
+      const glass = b.xyz.length;
+      face(l + 0.045, r - 0.045, y + 0.98, head - 0.07, 0.109, 0x354753);
+      b.glazing.pane(glass, dx, dz);
+      bar(l - 0.26, r + 0.26, y + 0.95, 0.19, 0.38, 0.12, white);
+      post(k, y + 1, head, 0.124, 0.076, bronze);
+      for (let i = 0; i < 11; i++)
+        post(
+          l + 0.06 + (i * (r - l - 0.12)) / 10,
+          y + 0.98,
+          head,
+          0.173,
+          0.027,
+          iron,
+        );
+      for (const h of [1.32, 2.1]) bar(l, r, y + h, 0.176, 0.039, 0.037, iron);
     } else {
       const glass = b.xyz.length;
       face(l + 0.037, r - 0.037, y + 0.095, head - 0.06, 0.108, 0x304347);

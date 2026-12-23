@@ -1,3 +1,12 @@
+import {
+  mouthAxis,
+  mouthRoot,
+  mouthNose,
+  mouthWestStart,
+  mouthCuts,
+  islandWest,
+  centreOffset,
+} from "./mouth-frame.ts";
 import survey from "./pirez-fork.json";
 import { at, frame } from "./light-frame.ts";
 import { albahaca, curbSegments, type Rim } from "./pirez.ts";
@@ -9,7 +18,7 @@ import type { Parked } from "./parking.ts";
 import type { Point, Pose } from "./network.ts";
 
 export { survey as forkSurvey };
-export const forkSite = { ...survey.site, yaw: Math.atan2(33.8, -3.9) },
+export const forkSite = mouthAxis,
   forkArm = { ...survey.branch, yaw: Math.atan2(35.3, 13.6) };
 const [ma, old, prior] = survey.flights;
 export const forkLength = Math.hypot(33.8, 3.9);
@@ -27,7 +36,7 @@ const xy = (p: Point): UV => {
   return [u, q];
 };
 export function nearFork(p: Point) {
-  return p.z > 10806 && p.z < 10869 && p.x > 46037 && p.x < 46065;
+  return p.z > 10806 && p.z < 10896 && p.x > 46035 && p.x < 46069;
 }
 
 // Surveyed edge samples are jagged at the pixel scale. Smooth separately
@@ -50,9 +59,10 @@ const western = [
   [-2, 7.44, -0.23],
   [2, 6.78, -0.056],
   [25, 5.91, -0.038],
-  [forkEnd, 3.12 + southDrift * forkEnd, southDrift],
+  [mouthNose, mouthWestStart, -0.038],
 ];
-export const eastEdge = (s: number) => interpolate(eastern, s);
+export const eastEdge = (s: number) =>
+  s >= mouthRoot ? islandWest(s) : interpolate(eastern, s);
 export const westEdge = (s: number) => interpolate(western, s);
 const main = [
   [
@@ -157,7 +167,7 @@ export function forkPavement(way: number, p: Point) {
   const { u, q } = forkFrame(p);
   if (
     u < forkStart ||
-    u > forkEnd ||
+    u > mouthNose ||
     q < eastEdge(u) - 0.12 ||
     q > westEdge(u) + 0.12
   )
@@ -195,7 +205,7 @@ function rim(u: number, q: number, side: number, depth: number): Rim {
 }
 const points = (a: number, b: number, n: number) =>
   Array.from({ length: n }, (_, i) => blend(a, b, (i + 1) / n));
-const join = points(tip, forkEnd, 124);
+const join = [...points(tip, mouthRoot, 85), ...mouthCuts.slice(1)];
 const lower = riseRims[1].at(-1)!,
   upper = palmRims[0].at(-1)!;
 const lo = forkFrame(at(...lower.edge, albahaca));
@@ -240,7 +250,7 @@ export const forkGrid = [
   ],
 ];
 export const forkRims = [
-  [...east, ...full[0]],
+  [...east, ...full[0].filter((r) => r.station <= mouthRoot + 0.00001)],
   [...west, ...full[1]],
   lipA,
   lipB,
@@ -269,7 +279,7 @@ for (const d of [-1, 1]) {
   mainLine(forkStart, border(forkStart), 11.35, border(11.35), 0.184);
   mainLine(11.35, border(11.35), 25.37, 0.237, 0.166);
 }
-mainLine(25.37, 0.237, 33.96, 0, 0.145);
+mainLine(25.37, 0.237, 33.96, centreOffset(33.96), 0.145);
 for (const [i, p] of ma.hatch.entries()) {
   const [u, m, w] = p.fit ?? old.hatch[i].fit!;
   const lo = Math.max(separator(u, -1), (forkStart + 0.19 - u) / m);
@@ -368,7 +378,7 @@ for (const x of [-14, -1, 16, 24]) {
 const formations = new WeakMap<object, ReturnType<typeof sections>>();
 function sections(key: object, ground: (x: number, z: number) => number) {
   const strip = (q: number) => {
-    const values = Array.from({ length: 49 }, (_, i) => {
+    const values = Array.from({ length: 56 }, (_, i) => {
       const a = forkPoint(2 * i - 48, q);
       return ground.call(key, a.x, a.z);
     });
@@ -396,6 +406,7 @@ function sections(key: object, ground: (x: number, z: number) => number) {
   };
   return {
     centre: strip(0),
+    parking: strip(-6),
     branch: strip(8.15),
     inner: strip(7.15),
     outer: strip(9.15),
@@ -409,15 +420,15 @@ export function forkHeight(
   ground: (x: number, z: number) => number,
 ) {
   const { u, q } = forkFrame({ x, z });
-  if (u <= -42 || u >= 43 || q < -7.3 || q > 13) return h;
+  if (u <= -42 || u >= 52.95 || q < -16.3 || q > 13) return h;
   const merge = ease(u, -26, -16);
   const shoulder = blend(5.08, 6.6, merge);
   const w =
     (1 - ease(q, 4.27, 5.72) * ease(u, -25, -33)) *
     ease(q, shoulder + 3.1, shoulder) *
-    ease(-q, 7.23, 4.78) *
+    blend(ease(-q, 7.23, 4.78), ease(-q, 16.23, 13.38), ease(u, 18, 30)) *
     ease(u, -42, -32) *
-    ease(u, 43, 29);
+    ease(u, 52.95, 37);
   if (!w) return h;
   let p = formations.get(key);
   if (!p) {
@@ -425,7 +436,31 @@ export function forkHeight(
     formations.set(key, p);
   }
   const top = interpolate(p.centre, u);
-  const base = top - 0.013 * q;
+  // Start turning the crossfall before the road meets the bare DTM.
+  // Limit peak diagonal loading at the bottom of the parking bays.
+  const base =
+    top - (0.013 + 0.011 * ease(u, 39, 47) * ease(Math.abs(q), 5, 2.4)) * q;
+  // Run the two crossfalls into one another before the steep eastern
+  // gutter of La Feria. Match both the height and slope at the ends.
+  if (u > 33 && q < 0) {
+    const strip = p.parking;
+    const target = interpolate(
+      [
+        [33, interpolate(p.centre, 33) + 0.078, 0.098],
+        [53, interpolate(strip, 53), 0.099],
+      ],
+      u,
+    );
+    const shape = base + (target - top - 0.078) * (-q / 6);
+    return blend(
+      blend(h, base, w),
+      shape,
+      ease(-q, 2.08, 5.63) *
+        ease(-q, 11, 7) *
+        ease(u, 36, 44) *
+        ease(u, 52.95, 48),
+    );
+  }
   const impact = ease(u, -3, -12);
   if (q <= 3.56 || !impact) return blend(h, base, w);
   const low = interpolate(p.branch, u);

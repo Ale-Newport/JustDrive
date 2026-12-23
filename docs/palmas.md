@@ -381,6 +381,30 @@ Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 
 
 Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
 
+### Salida sur de la lateral de Alférez
+
+En Hoya del Enamorado se unen [la lateral de las viviendas](https://www.openstreetmap.org/way/429074817) y [la calzada de Alférez Provisional](https://www.openstreetmap.org/way/158805039) poco antes del cruce con La Feria. El grafo conserva las dos vías. La escena enlaza el tramo 188666, el 188665 y los tramos 56418 y 56419 entre las dos intersecciones. La unión con la geometría de La Feria se encuentra a 6,38 m del comienzo del 56419.
+
+![Calzada e isleta desde la esquina del jardín](media/lateral-sur-vista.jpg)
+
+El [análisis de la isleta](../geo/alferez_mouth.py) conserva el sistema de referencia del cruce de Germán Pirez. El origen se sitúa en E 456055,1 y N 3109168,4 de EPSG 4083. La distancia longitudinal crece hacia el sur y la transversal hacia el oeste. Se compararon las tres [ortofotos del PNOA del IGN](../geo/north.json) con 20 cm por píxel. El remuestreo cada 5 cm sirve para localizar cambios de brillo. La resolución efectiva sigue limitada por el vuelo.
+
+| Lecturas que superaron el filtro | 2021 | 2018 | Máxima actualidad |
+|---|---:|---:|---:|
+| Secciones con ambos bordes de la isleta | 18/18 | 18/18 | 0/18 |
+| Perfiles longitudinales de la punta | 10/10 | 10/10 | 0/10 |
+| Perfiles de la línea central | 104/120 | 103/120 | 77/120 |
+| Trazos junto a las viviendas | 11/19 | 12/19 | 5/19 |
+| Trazos del lado opuesto | 14/14 | 13/14 | 10/14 |
+
+Se promediaron los dos vuelos históricos para los bordes. El extremo se situó a unos 27,0 m del origen y 5,0 m al este del eje. La sombra en la capa de máxima actualidad impide repetir allí la lectura. Los [resultados](../core/alferez-mouth.json) conservan los huecos. Para las marcas de aparcamiento se tomó la primera detección disponible en el orden de la tabla. Quince de las diecinueve posiciones orientales tienen algún candidato. Las otras cuatro se interpolaron según la cadencia de la fila. El borde exterior, oculto por vehículos en varios puntos, sigue siendo aproximado.
+
+![Pavimento y vegetación delante de las viviendas](media/lateral-sur-jardin.jpg)
+
+En el [jardín 1309330388](https://www.openstreetmap.org/way/1309330388) se recuperaron los quince vértices del mapa y se midió la fracción de verde en 42 celdas de 2 m de lado con centro dentro del contorno. Se usaron veinte celdas interiores con al menos un 25 % de cobertura en dos vuelos. Cada grupo de hojas representa vegetación estimada. Se desconoce la especie y la altura real.
+
+La malla de la isleta, la barandilla, la coronación del jardín, los huecos de los bajos, las farolas, las rejillas y la ocupación de las plazas son interpretaciones gráficas. Queda por comprobar en la calle la geometría vertical, la prioridad, la señalización y el régimen actual de circulación de la lateral.
+
 ### La confluencia de Germán Pirez y Alférez
 
 Al sur de los pasos de peatones, [Germán Pirez](https://www.openstreetmap.org/way/158895468) sube por el lado de las pistas hasta [Alférez Provisional](https://www.openstreetmap.org/way/158805039). La reconstrucción prolonga la primera calle 21,83 m desde el borde del tramo previo y la segunda 56,02 m. Los dos recorridos comparten el asfalto al pasar la punta de la isleta.
@@ -785,7 +809,7 @@ En las seis líneas de detención se ajusta la inclinación a los perfiles de br
 
 En ambos lados del ramal sur se buscó la repetición longitudinal de las marcas de aparcamiento. La separación ajustada fue de 1,988 m al este y 1,992 m al oeste. En la banda este, 28 de 60 posiciones superaron el contraste mínimo de 26 niveles de brillo sobre 255. Las otras 32 se completaron por repetición. En la banda oeste lo superaron las 60. Estos valores describen trazos de pintura. Se desconoce la capacidad para estacionar y la disponibilidad real.
 
-La acera oriental presenta dos bandas claras longitudinales a unos 5,90 y 8,35 m del eje de referencia. La separación de las transversales es de 3,006 m en la ortofoto de máxima actualidad y de 2,996 m en 2021. El desajuste de fase entre imágenes ronda 37 cm. Se usa el primer ajuste. El despiece interior, el color, las baldosas de botones, las pendientes de los rebajes y las posiciones y dimensiones de las 32 rejillas son estimaciones visuales. Se conservan los nodos y controles originales.
+La acera oriental presenta dos bandas claras longitudinales a unos 5,90 y 8,35 m del eje de referencia. La separación de las transversales es de 3,006 m en la ortofoto de máxima actualidad y de 2,996 m en 2021. El desajuste de fase entre imágenes ronda 37 cm. Se usa el primer ajuste. El despiece interior, el color, las baldosas de botones, las pendientes de los rebajes y las posiciones y dimensiones de las 31 rejillas del cruce son estimaciones visuales. La revisión de la lateral sur desplazó el límite entre las mallas y el reparto de las rejillas. Se conservan los nodos y controles originales.
 
 ## Edificios de La Ballena junto a Alférez
 

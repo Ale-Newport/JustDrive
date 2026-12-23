@@ -1,3 +1,4 @@
+import { mouthSeam, feriaDashes, mouthAxis } from "./mouth-frame.ts";
 import survey from "./alferez-walk.json";
 import { coverage } from "./paint-area.ts";
 import { support, grateContact, type Patch } from "./surface.ts";
@@ -16,7 +17,7 @@ export const southAxis = { x: 46040.9, z: 10946.5, yaw: 1.79402451 };
 const a = approaches[0];
 const joinW = { ...radial(a, a.end, a.axis), yaw: a.yaw };
 const joinS = at(135, 0, southAxis);
-const joinN = at(6, 0, { x: 46050.3, z: 10873.1, yaw: 1.6700705 });
+const joinN = mouthSeam;
 const joinE = at(-6, 0, { x: 46150.9, z: 10859.6, yaw: -0.4388593 });
 export function nearAlferez(id: number, p: Point) {
   return (
@@ -70,12 +71,13 @@ const nw = bend(
     [642, 301],
     [653, 281],
     [660, 260],
-    [660, 231],
+    [663, 246],
+    [670, 223],
   ],
-  at(0, 3.12, joinN),
+  at(0, joinN.west, joinN),
 );
 const ne = bend(
-  at(0, -3.12, joinN),
+  at(0, -joinN.east, joinN),
   [
     [724, 217],
     [719, 251],
@@ -206,8 +208,18 @@ export const alferezWalk = outlines.map((path) => {
       gap,
       h: 0.024 + 0.123 * Math.min(1, Math.max(0, gap)),
       width,
-      nx: (b.z - a.z) / l,
-      nz: (a.x - b.x) / l,
+      nx:
+        path === nw && i === ps.length - 1
+          ? -Math.sin(joinN.yaw)
+          : path === ne && i === 0
+            ? Math.sin(joinN.yaw)
+            : (b.z - a.z) / l,
+      nz:
+        path === nw && i === ps.length - 1
+          ? Math.cos(joinN.yaw)
+          : path === ne && i === 0
+            ? -Math.cos(joinN.yaw)
+            : (a.x - b.x) / l,
     };
   });
 });
@@ -291,8 +303,11 @@ for (const [i, s] of crossings.entries()) {
 }
 const stripe = (a: Pair, b: Pair, w = 0.14) => line(pixel(a), pixel(b), w);
 const post = at(stop.b + stop.m * stop.right, stop.right, crossings[0]);
-line(post, pixel([697, 224]), 0.14);
-stripe([697, 224], [699, 198]);
+const midNorth = at(7.5, 0.32, joinN);
+line(post, midNorth, 0.14);
+line(midNorth, at(0, joinN.line, joinN), 0.14);
+for (const [u, q, v, r] of feriaDashes)
+  line(at(u, q, mouthAxis), at(v, r, mouthAxis), 0.148);
 stripe([683, 464], [695, 399]);
 stripe([654, 436], [663, 376], 0.19);
 stripe([663, 376], [622, 401], 0.19);

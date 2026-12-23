@@ -37,7 +37,7 @@ test("Alférez · medidas independientes, recorte del paso y cobertura de pintur
       [1, 0],
     ],
   );
-  assert.equal(alferezMarks.length, 876);
+  assert.equal(alferezMarks.length, 884);
   let j = 0;
   for (const [i, s] of alferez.stripes.entries()) {
     for (const stripe of survey.walks[i].stripes) {
@@ -98,8 +98,8 @@ test("Alférez · el STOP usa la esquina más adelantada y el borde próximo en 
     }
 });
 
-test("Alférez · apoyo centrado y mixto en las dos orillas de las 32 rejillas", () => {
-  assert.equal(alferezGrates.length, 32);
+test("Alférez · apoyo centrado y mixto en las dos orillas de las 31 rejillas", () => {
+  assert.equal(alferezGrates.length, 31);
   for (const { a, b, width } of alferezGrates) {
     const origin = {
       x: alferez.x + (a[0] + b[0]) / 2,

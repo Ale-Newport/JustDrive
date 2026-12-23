@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
+import { mouthCars } from "../core/alferez-mouth.ts";
 import { terraceCars, terraceWay } from "../core/alferez-terrace.ts";
 import {
   palmCars,
@@ -32,7 +33,8 @@ for (const wet of [false, true])
       drift = 0,
       heading = 0,
       elapsed = 0;
-    let errors = [];
+    let errors = [],
+      clearance = Infinity;
     for (let k = 0; k < 8; k++)
       for (const d of [5, 10, 14, 18, 21, 24]) {
         const traffic = new Traffic(net, 1, 37, wet);
@@ -75,6 +77,21 @@ for (const wet of [false, true])
             cars[trafficModel(b.slot)],
           );
           gap = Math.min(gap, sep);
+          for (const actor of [a, b])
+            for (const parked of mouthCars) {
+              if (Math.abs(actor.z - parked.z) > 8) continue;
+              const clearanceAt = hullDistance(
+                actor,
+                cars[trafficModel(actor.slot)],
+                parked,
+                cars[parked.index],
+              );
+              clearance = Math.min(clearanceAt, clearance);
+              assert.ok(
+                clearanceAt > 0,
+                JSON.stringify({ k, d, n, turn, main, actor, parked }),
+              );
+            }
           if (!stopped && a.v < 0.07) {
             stops++;
             stopped = true;
@@ -108,17 +125,21 @@ for (const wet of [false, true])
         gap,
         drift,
         heading,
+        clearance,
         elapsed,
         errors: errors.length,
         first: errors[0],
       }),
     );
+    if (start === -188666 || start === -56419)
+      assert.ok(Number.isFinite(clearance) && clearance > 0.35);
     assert.equal(passed, 48);
     assert.ok(drift < 0.3 && heading < 0.035 && gap > 0.35);
   }
 
 // Preserve seed 9. Two vehicles used to meet nose to nose at the north
 // fork after the second entered the same lane from an oncoming queue.
+const lateralCars = [...terraceCars, ...mouthCars];
 for (const wet of [false, true]) {
   let entries = 0,
     frames = 0;
@@ -145,7 +166,7 @@ for (const wet of [false, true]) {
         }
         frames++;
         const s = cars[trafficModel(a.slot)];
-        for (const b of lateral ? terraceCars : palmCars) {
+        for (const b of lateral ? lateralCars : palmCars) {
           if (Math.abs(a.z - b.z) > 7) continue;
           parked = Math.min(parked, hullDistance(a, s, b, cars[b.index]));
         }

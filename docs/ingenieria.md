@@ -51,6 +51,34 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Unión de la lateral de Alférez con La Feria
+
+La [sección compartida](../core/mouth-frame.ts) une tres mallas. En los primeros metros las dos calles tienen bordes independientes. Las dos caras de la isleta convergen en un único vértice. Al sur se reutiliza el primer corte oblicuo de la intersección con La Feria. Así se evita que la acera de una calle atraviese el aparcamiento de la otra. Se reparten los 33 trazos de aparcamiento entre los dos materiales y se suma la huella parcial de las dos zonas al cruzar el límite. El [jardín](../apps/web/streets.ts) se subdivide hasta que cada lado mide menos de 1,6 m. Sus vértices intermedios siguen la rasante bajo la vegetación.
+
+La [formación de la calzada](../core/pirez-fork.ts) adelanta el cambio de peralte y suaviza la banda oriental mediante un perfil cúbico entre las estaciones 33 y 53 m. La aportación se reduce hasta desaparecer antes del área central de La Feria. El desplazamiento del carril lateral se ajustó en un máximo de 36 cm para mantener la separación con las plazas sin tocar la isleta.
+
+El eje recto de la lateral cruza el carril de bajada. La búsqueda anterior podía cambiar de calle durante unos centímetros al circular de frente. El [seguimiento del giro](../core/terrace-traffic.ts) compara el rumbo y la distancia al arco de los agentes de tráfico. Proyecta dos veces la posición sobre su tangente y conserva el segmento previo en caso de empate dentro del arco. No se modifican los identificadores del grafo.
+
+Con el mapa preparado y las ortofotos `saramago21.jpg`, `saramago18.jpg` y `saramago.jpg` en `.cache`, se puede reconstruir el análisis. Las comprobaciones del navegador usan el servidor de desarrollo en el puerto 5173.
+
+```sh
+.venv/bin/python geo/alferez_mouth.py
+node --import tsx --test tests/alferez-mouth.test.ts
+node --import tsx tools/alferez-mouth-drive.mjs
+node --import tsx tools/terrace-traffic.mjs
+for mode in "" "--rain" "--night" "--low"
+do
+  node tools/park-front.mjs --saramago $mode
+  node tools/park-front.mjs --alferez $mode
+done
+for start in --mouth --mouth-up --mouth-down
+do
+  node tools/browsers.mjs http://127.0.0.1:5173/ --water "$start"
+done
+npm run build
+node tools/benchmark-desktop.mjs --mouth
+```
+
 ## Peatones y rasantes en el paseo de Siete Palmas
 
 La [superficie de Pintor Felo Monzón](../core/paseo.ts) parte de dos perfiles de la red, a 11,46 m al oeste y 12,36 m al este del eje del paseo. Cada perfil toma una muestra cada dos metros. El filtro simétrico de pesos 1, 4, 6, 4, 1 conserva las rampas de pendiente constante y amortigua los cambios de plano del terreno. Se calcula una derivada centrada para cada muestra interior y se interpola con curvas cúbicas de Hermite.
@@ -155,7 +183,7 @@ node tools/benchmark-desktop.mjs --aulaga
 
 La [sección del cruce](../core/pirez.ts) prolonga Albahaca desde los 148 hasta los 177,60 m en el eje del instituto. La rama hacia el este ocupa otros 23,38 m a partir del borde de la calzada. El perfil norte continúa hacia Aulaga y el este continúa por la curva del aparcamiento. Cada esquina une el asfalto mediante un abanico y redondea el bordillo con sus propios radios. Las siete polilíneas del [visor](../apps/web/pirez-street.ts) también definen los 146 tramos de contacto alto de los neumáticos. Los cerramientos del [recinto](../apps/web/pirez-lot.ts) se comprueban contra la carrocería.
 
-Se proyecta la huella de cada rueda sobre 584 trazos y 63 rejillas en el conjunto de Albahaca, Aulaga, Germán Pirez y el acceso norte de Alférez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
+Se proyecta la huella de cada rueda sobre 613 trazos y 68 rejillas en el conjunto de Albahaca, Aulaga, Germán Pirez y los accesos a Alférez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
 
 Las [seis trayectorias](../core/pirez-lanes.ts) se recorren por distancia sobre curvas cúbicas. Se ordenan los conflictos por aproximación, maniobra y distancia a la espera. Se anticipa el tráfico prioritario que alcanzaría esa posición en menos de 3,6 s y se proyecta el movimiento del jugador y de las guaguas durante cinco segundos. Una segunda entrada hacia el este espera si hay un coche entre la esquina y el paso. La petición del peatón sigue activa hasta que recorre los 8,74 m entre ambas aceras. Las velocidades, separaciones y los tiempos de decisión son parámetros del simulador.
 
@@ -250,7 +278,7 @@ El [extractor](../geo/mall_walk.py) parte de los ocho centros de [mall.json](../
 
 La [glorieta](../apps/web/farinos.ts) comparte el corte transversal de cada calzada. En el primer ensayo faltaba asfalto bajo el centro de una franja. Una recta entre esquinas opuestas dejaba fuera parte de la fila al cambiar de rumbo. Cada acceso termina ahora en sus propias secciones de cinco paneles por semicalzada. Entre los dos bordes interiores se tiende una superficie continua bajo el refugio. En los cuatro extremos exteriores del conjunto la malla se enlaza con una sección completa del firme genérico.
 
-El [material de la calle](../apps/web/street-mask.ts) rasteriza los trazos y el canal de desagüe sobre los propios triángulos del asfalto. Conserva una cuadrícula común de 20 texeles por metro y recorta la textura de cada sector a su geometría. La pintura de la glorieta y la avenida se combina una sola vez. Las 32 rejillas de Alférez y las 26 del frente comercial usan el mismo programa gráfico y dos intervalos de índices. Las alturas y los porcentajes de la huella se calculan en metros con la orientación de cada neumático, independientemente de la textura.
+El [material de la calle](../apps/web/street-mask.ts) rasteriza los trazos y el canal de desagüe sobre los propios triángulos del asfalto. Conserva una cuadrícula común de 20 texeles por metro y recorta la textura de cada sector a su geometría. La pintura de la glorieta y la avenida se combina una sola vez. Las 31 rejillas del cruce de Alférez y las 26 del frente comercial usan el mismo programa gráfico y dos intervalos de índices. Las alturas y los porcentajes de la huella se calculan en metros con la orientación de cada neumático, independientemente de la textura.
 
 Para reproducir el análisis se necesitan las dos imágenes y el extracto fijados en los manifiestos del proyecto. Los comandos de generación actualizan los JSON derivados. Los demás comprueban frenada, suspensión, circulación, geometría y tiempos de fotograma.
 

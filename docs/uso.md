@@ -290,6 +290,20 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### Salida sur de la lateral de Alférez
+
+En **Punto de partida**, escribe **Alférez Provisional**. Hay tres posiciones para repetir la incorporación en Hoya del Enamorado.
+
+| Salida | Qué puedes practicar |
+|---|---|
+| Salida sur de la lateral | Empiezas junto a las viviendas. Avanza por la calle estrecha. Al terminar la barandilla, comprueba el espejo izquierdo y espera a tener hueco para incorporarte hacia La Feria. |
+| Bajada hacia la lateral | Llegas desde La Feria. Mantén la derecha para entrar junto a los coches aparcados o sigue por la calzada principal dejando la isleta a tu derecha. |
+| Subida hacia La Feria | Circulas por la calzada principal desde Germán Pirez. Vigila los vehículos que pueden salir por la izquierda entre el jardín y la isleta. |
+
+![Aproximación a la bifurcación desde La Feria con lluvia](media/lateral-sur-lluvia.jpg)
+
+Con **Tráfico alto** puedes encontrarte con otros coches en la incorporación. La circulación cambia según la sesión. Para comparar, repite el tramo en seco y con lluvia y mira en la repetición el volante, el freno y la trayectoria. Los [sentidos y prioridades del simulador](palmas.md#salida-sur-de-la-lateral-de-alférez) siguen pendientes de comprobación en la calle.
+
 ### Subida y bajada por el paseo de Siete Palmas
 
 En **Punto de partida** busca **Siete Palmas · Paseo de Pintor Felo Monzón**. Con tráfico medio o alto saldrás en subida, con la mediana a la izquierda. En el primer paso puedes ver cómo una persona espera en la acera, cruza una calzada y vuelve a comprobar la siguiente. A lo largo del paseo caminan otras personas en ambos sentidos.

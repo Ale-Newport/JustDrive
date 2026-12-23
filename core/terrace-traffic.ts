@@ -95,7 +95,10 @@ export function terraceGap(
     : Infinity;
 }
 
-export function terraceTurn(net: Network, a: Driver) {
+export function terraceTurn(
+  net: Network,
+  a: Pick<Driver, "edge" | "next" | "t" | "fromTerrace">,
+) {
   let i = a.edge,
     j = a.next;
   let u = (a.t - 1) * net.len(i);
@@ -123,4 +126,46 @@ export function terraceTurn(net: Network, a: Driver) {
   const [x, dx] = point(A.x, B.x, Math.cos(A.yaw), Math.cos(B.yaw));
   const [z, dz] = point(A.z, B.z, Math.sin(A.yaw), Math.sin(B.yaw));
   return { x, z, yaw: Math.atan2(dz, dx) };
+}
+
+// The centreline of 188665 cuts straight across the northbound through
+// lane. Score the actual turning arc against both main lanes. Reproject
+// along the tangent so a driver tracking the bend does not switch back
+// to the main street before clearing the junction.
+export function terraceMatch(
+  net: Network,
+  p: Pick<Pose, "x" | "z"> & { yaw?: number },
+  edge: number,
+  prev: number,
+  t: number,
+) {
+  if (p.yaw === undefined || (edge !== 188665 && edge !== 56419)) return;
+  const side = edge === 188665;
+  const length = net.len(edge);
+  const entry = Math.cos(p.yaw - net.segment(edge).yaw) >= 0;
+  const arc = (v: number) => {
+    const i = entry ? edge : -edge;
+    const s = entry ? v : 1 - v;
+    if (side) {
+      const turn = terraceTurn(net, {
+        edge: i,
+        t: s,
+        next: entry ? 188666 : 56419,
+      });
+      if (turn) return turn;
+    }
+    return net.point(i, s, true);
+  };
+  let a = arc(t);
+  for (let k = 0; k < 2; k++) {
+    const step = (p.x - a.x) * Math.cos(a.yaw) + (p.z - a.z) * Math.sin(a.yaw);
+    t = Math.max(0, Math.min(1, t + (entry ? step : -step) / length));
+    a = arc(t);
+  }
+  const score =
+    Math.hypot(p.x - a.x, p.z - a.z) + 1.4 * Math.sin(p.yaw - a.yaw) ** 2;
+  return {
+    t,
+    score: score - (Math.abs(prev) === edge && t > 0 && t < 1 ? 0.16 : 0),
+  };
 }

@@ -36,6 +36,7 @@ import {
   westCurb,
   kerbHeight,
 } from "./matias.ts";
+import { mouthSegments } from "./alferez-mouth.ts";
 import { terraceSegments } from "./alferez-terrace.ts";
 import { forkSegments, nearFork } from "./pirez-fork.ts";
 import { nearPalm, palmSegments } from "./palm-crossing.ts";
@@ -234,6 +235,9 @@ export function schoolCurb(c: Vehicle) {
     ) ??
     (c.x > 46055 && c.x < 46094 && c.z > 10670 && c.z < 10856
       ? polylineCurb(c, terraceSegments)
+      : undefined) ??
+    (c.x > 46034 && c.x < 46072 && c.z > 10845 && c.z < 10898
+      ? polylineCurb(c, mouthSegments)
       : undefined) ??
     (nearFork(c) ? polylineCurb(c, forkSegments) : undefined) ??
     (nearPalm(c) ? polylineCurb(c, palmSegments) : undefined) ??

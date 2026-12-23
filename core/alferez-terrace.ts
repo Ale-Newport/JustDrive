@@ -34,6 +34,10 @@ export const terraceMin = knots[0][0],
 function along(s: number) {
   return (
     interpolate(knots, s) +
+    // Shift gently towards the island once the parking row begins.
+    0.36 *
+      ease(s, terraceEnd, terraceEnd + 6.6) *
+      ease(s, terraceEnd + 14.43, terraceEnd + 7.82) +
     0.196 * ease(s, 0, 10) * ease(s, terraceEnd, terraceEnd - 10)
   );
 }
@@ -54,7 +58,10 @@ export function terracePose(startZ: number, t: number, dir: number) {
 }
 
 export function terraceLink(way: number, z: number) {
-  return way === terraceWay && Math.abs(z - 10850.2) < 0.05;
+  return (
+    way === terraceWay &&
+    [10850.2, 10864.1, 10873.1].some((t) => Math.abs(z - t) < 0.05)
+  );
 }
 const lower = (u: number) => -Math.max(0, u) * 0.0258;
 const east = (u: number) => -10.71 - 0.00399 * u;
@@ -128,6 +135,8 @@ export function terraceHeight(net: Network, x: number, z: number, h: number) {
 // terrain cell spans both the pavement below and the higher service road.
 export function terraceTerrain(x: number, z: number, h: number, net: Network) {
   const { u, q } = frame({ x, z }, palmAxis);
+  if (u > 56 && u < 92 && q < -6 && q > -20)
+    return Math.min(h, net.height(x, z) - 0.48);
   if (q > -2 || q < -16 || u < -130 || u > 56) return h;
   const p = at(u, -3, palmAxis);
   const low = net.height(p.x, p.z);

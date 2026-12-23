@@ -61,7 +61,7 @@ test("Albahaca · comparación de las franjas, las dársenas y el dibujo de la a
   assert.ok(
     survey.fence.q > 8.5 && survey.fence.q < 9 && survey.cells.length === 34,
   );
-  assert.equal(schoolMarks.length, 584);
+  assert.equal(schoolMarks.length, 613);
   for (const { q, width, lo, hi } of stripes) {
     const u = (lo + hi) / 2;
     near(schoolArea(point(u, q), albahaca.yaw, 0.21), 1);
@@ -102,7 +102,7 @@ test("Albahaca · las doce carrocerías reparten el apoyo de la rueda girada en 
 });
 
 test("Albahaca · la huella parcial de las once rejillas comparte posición con el material del visor", () => {
-  assert.equal(schoolGrates.length, 63);
+  assert.equal(schoolGrates.length, 68);
   for (const [i, { a, b, width }] of schoolGrates.slice(0, 11).entries()) {
     const p = point((a[0] + b[0]) / 2, a[1]),
       m = schoolDrains[i];

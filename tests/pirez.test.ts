@@ -76,7 +76,7 @@ test("Germán Pirez · las tres ortofotos conservan la evidencia y las ausencias
     9,
   );
   assert.equal(pirezMarks.length, 33);
-  assert.equal(schoolMarks.length, 584);
+  assert.equal(schoolMarks.length, 613);
   assert.equal(pirezSegments.length, 146);
 });
 

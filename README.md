@@ -150,6 +150,10 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
 
+En **Punto de partida → Alférez Provisional · Salida sur de la lateral** puedes practicar la incorporación en pendiente junto a las viviendas de Hoya del Enamorado. Elige [Bajada hacia la lateral o Subida hacia La Feria](docs/uso.md#salida-sur-de-la-lateral-de-alférez) para repetir el encuentro desde la calzada principal.
+
+![La salida de la lateral de Alférez vista desde la esquina de La Feria](docs/media/lateral-sur-vista.jpg)
+
 En **Germán Pirez · STOP en la confluencia** puedes practicar el arranque en pendiente junto a las pistas de Hoya del Enamorado. Elige [una de las tres salidas](docs/uso.md#parada-en-pendiente-junto-a-la-isleta) para acercarte por cualquiera de los dos lados de la [isleta](docs/media/confluencia-vista.jpg). La marca sigue la [posición documentada en 2021](docs/palmas.md#la-confluencia-de-germán-pirez-y-alférez).
 
 En **Alférez Provisional · Paso de las palmeras** puedes seguir a un peatón entre [dos pasos a distinta altura](docs/media/palmeras-enlace.jpg). Prueba también **Lateral junto a las viviendas** para conducir entre los garajes y la barandilla. Consulta las [cuatro salidas de Alférez](docs/uso.md#el-paso-de-las-palmeras-y-la-lateral) y [qué se pudo contrastar en las ortofotos](docs/palmas.md#el-paso-de-las-palmeras-y-la-vía-lateral-de-alférez).

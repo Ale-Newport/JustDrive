@@ -120,6 +120,8 @@ try {
       } = await import("/core/alferez-terrace.ts");
       const { forkPoint, forkSite, forkLane, spurLane, forkMarks, forkGrates } =
         await import("/core/pirez-fork.ts");
+      const { mouthMarks, mouthGrates, mouthCars, mouthEdge } =
+        await import("/core/alferez-mouth.ts");
       await net.loadSurface();
       const view = new View(net, {
         ...settings,
@@ -188,9 +190,11 @@ try {
               : at(u, q, central || feria ? signal : homeSite);
         const site =
             school && arm >= 17
-              ? arm === 19
-                ? spurLane(u, 1)
-                : forkLane(u, arm === 18 ? -1 : 1)
+              ? arm === 20
+                ? terraceLane(u, 1)
+                : arm === 19
+                  ? spurLane(u, 1)
+                  : forkLane(u, arm === 18 ? -1 : 1)
               : school && arm >= 15
                 ? terraceLane(u, arm === 15 ? 1 : -1)
                 : school && arm >= 12
@@ -371,6 +375,38 @@ try {
             velocity: tr.agents.map((a) => a.v),
           };
         }
+        if (school && name === "mouthWait") {
+          const { Traffic } = await import("/core/traffic.ts");
+          const tr = new Traffic(net, 1, 37, rain);
+          for (const [edge, t, next, slot, v] of [
+            [-188666, 0.05, -188665, 0, 4.85],
+            [56418, 1 - 24 / net.len(56418), 56419, 3, 3.75],
+          ])
+            tr.agents.push({
+              ...net.point(edge, t, true),
+              edge,
+              t,
+              next,
+              slot,
+              v,
+              target: 0.81,
+              indicator: 0,
+              braking: false,
+              wait: 0,
+              done: false,
+            });
+          const watch = forkPoint(35, 21);
+          for (let n = 0; n < 139; n++) tr.tick(1 / 30, n / 30, watch);
+          const [side, main] = tr.agents;
+          service = {
+            side: side.v,
+            main: main.v,
+            station: frame(main, forkSite).u,
+          };
+          if (side.v > 0.07 || main.v < 1)
+            throw Error("No cede el paso " + JSON.stringify(service));
+          actors = tr.participants;
+        }
         if (school && name === "forkWait") {
           const { Traffic } = await import("/core/traffic.ts");
           const tr = new Traffic(net, 1, 37, rain);
@@ -476,6 +512,7 @@ try {
         if (
           name === "zebra0" ||
           name === "forkPlan" ||
+          name === "mouthPlan" ||
           name === "courtLot" ||
           name === "northLink" ||
           (!feria && !junction && crossing)
@@ -513,6 +550,21 @@ try {
           const belongs = (mark) => {
             const { a, b } = mark;
             if (school) {
+              const mouth =
+                schoolStrokes
+                  .slice(
+                    -forkMarks.length - mouthMarks.length,
+                    -forkMarks.length,
+                  )
+                  .includes(mark) ||
+                schoolDrains
+                  .slice(
+                    -forkGrates.length - mouthGrates.length,
+                    -forkGrates.length,
+                  )
+                  .includes(mark);
+              if (mouth || name === "mouthPlan")
+                return mouth && name === "mouthPlan";
               const fork =
                 schoolStrokes.slice(-forkMarks.length).includes(mark) ||
                 schoolDrains.slice(-forkGrates.length).includes(mark);
@@ -856,6 +908,62 @@ try {
           }
           service.clear = clear;
         }
+        if (school && name === "mouthPlan") {
+          const { islandEast } = await import("/core/mouth-frame.ts");
+          const { ease } = await import("/core/profile.ts");
+          const { trunkContact } = await import("/core/contact.ts");
+          const lights = [...view.world.lamps.values()].flat(),
+            posts = [...view.world.trunks.values()].flat();
+          const rail = Array.from({ length: 36 }, (_, i) => {
+            const u = 17.65 + 0.21 * i;
+            return forkPoint(
+              u,
+              islandEast(u) + 0.37 + 0.54 * ease(u, 17.58, 24.5),
+            );
+          });
+          barriers = {
+            count: rail.length,
+            hits: rail.filter((p) => view.world.blocked(p, 0.32, 0.45)).length,
+          };
+          for (const [u, k] of [
+            [29, -1],
+            [34, 1],
+            [44, -1],
+            [46, 1],
+          ]) {
+            const site = forkPoint(u, mouthEdge(u, k) + 0.65 * k),
+              lamp = at(0, -k * 2.36, site);
+            const post = posts.find(
+              (p) =>
+                p.fixture === "lamp" &&
+                Math.hypot(p.x - site.x, p.z - site.z) < 0.001,
+            );
+            if (
+              !post ||
+              !cars.every((_, i) => trunkContact(vehicle(i, site), post)) ||
+              !lights.some(
+                ([x, , z]) => Math.hypot(x - lamp.x, z - lamp.z) < 0.001,
+              )
+            )
+              throw Error("Falta farola " + u);
+          }
+          for (const p of mouthCars)
+            if (
+              view.world.blocked(p, cars[p.index].width, cars[p.index].length)
+            )
+              throw Error("Plaza sobre edificio " + JSON.stringify(p));
+          for (let j = 0; j <= 400; j++) {
+            const t = j / 400;
+            for (const p of [
+              forkLane(10 + 45 * t, 1),
+              forkLane(10 + 45 * t, -1),
+              terraceLane(171 + t * 23.2, 1),
+              terraceLane(171 + t * 23.2, -1),
+            ])
+              if (view.world.blocked(p, 2, 5))
+                throw Error("Calzada cortada " + JSON.stringify(p));
+          }
+        }
         if (school && name === "forkPlan") {
           const {
             forkRims,
@@ -1078,6 +1186,22 @@ try {
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
         ["zebraUp", 80, 2, [0.24, 0, 6.35], [0, 0.04, 0], 9],
+        ["mouthPlan", 31, 2, [34, -3, 31.12], [33.5, -3, 0.05], 17],
+        ["mouthWait", 15, 2, [26, -6.75, 3.28], [38, -2.14, 0.91], 17],
+        ["mouthToe", 31, 2, [31.95, -5.24, 1.35], [25.5, -4.76, 0.81], 17],
+        ["mouthRail", 28, 2, [21, -5, 1.76], [27, -5.6, 1.29], 17],
+        ["mouthStrip", 37, 2, [28, -7.95, 1.8], [36, -5.88, 0.97], 17],
+        ["mouthGutter", 30, 2, [29.65, -9.6, 1.29], [28.5, -10.65, 0.133], 17],
+        ["mouthWest", 32, 2, [26, 5.97, 1.93], [44, 2.1, 1.27], 17],
+        ["mouthBacking", 36, 2, [53, -6.78, 1.9], [34, -3.84, 0.93], 17],
+        ["mouthUpper", 174, 1, null, null, 20],
+        ["mouthEntry", 51, 1, null, null, 18],
+        ["mouthRamp", 26, 2, [14, -9.5, 2.1], [31, -6, 0.43], 17],
+        ["mouthLong", 12, 1, null, null, 17],
+        ["mouthKerb", 24, 2, [27.94, -4.4, 0.48], [26.5, -4.48, 0.19], 17],
+        ["mouthRow", 41, 2, [36, 7.88, 2.12], [48, 4.2, 1.16], 17],
+        ["mouthTop", 168, 2, [56, 2, 15], [34, -6, 0.73], 20],
+        ["mouthDrive", 185, 1, null, null, 20],
         ["forkPlan", -7, 2, [-1, 4, 42], [-1, 4.1, 0], 17],
         ["forkUp", -32, 1, null, null, 17],
         ["forkDown", 24, 1, null, null, 18],
@@ -1352,7 +1476,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school58-"
+          ? ".cache/school60-"
           : avenue
             ? ".cache/avenue59-"
             : mall
@@ -1425,9 +1549,11 @@ try {
       row.way,
       school
         ? shot[5] >= 17
-          ? shot[5] === 19
-            ? 158895468
-            : 158805039
+          ? shot[5] === 20
+            ? 429074817
+            : shot[5] === 19
+              ? 158895468
+              : 158805039
           : shot[5] >= 15
             ? 429074817
             : shot[5] >= 12

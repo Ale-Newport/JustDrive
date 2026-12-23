@@ -59,7 +59,7 @@ test("Cuatro pasos de La Feria y Alférez conservan las barras, huecos y tres no
   for (const ps of alferezWalk)
     for (const p of ps) assert.ok(Number.isFinite(p.nx + p.nz));
   for (const [i, d] of [
-    [56419, 6],
+    [56419, 6.38],
     [56423, 135],
     [56679, 6],
     [20012, 6],

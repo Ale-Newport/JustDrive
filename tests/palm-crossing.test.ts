@@ -334,7 +334,6 @@ test("Alférez · los cuatro giros de acceso enlazan con la trayectoria sin salt
           edge,
           next: u < 0 ? j : 0,
           t,
-          v: 4,
           fromTerrace: u >= 0 && Math.abs(i) > 180000 ? i : undefined,
         }) ?? p
       );

@@ -1,3 +1,4 @@
+import { mouthMarks, mouthGrates } from "./alferez-mouth.ts";
 import { forkMarks, forkGrates, nearFork } from "./pirez-fork.ts";
 import { terraceGrates } from "./alferez-terrace.ts";
 import {
@@ -115,6 +116,7 @@ schoolMarks.push(
   ...courtMarks,
   ...riseMarks,
   ...palmMarks,
+  ...mouthMarks,
   ...forkMarks,
 );
 schoolGrates.push(
@@ -124,6 +126,7 @@ schoolGrates.push(
   ...riseGrates,
   ...palmGrates,
   ...terraceGrates,
+  ...mouthGrates,
   ...forkGrates,
 );
 export function schoolLocal(m: Mark): Mark {

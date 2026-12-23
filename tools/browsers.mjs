@@ -72,15 +72,26 @@ for (const [app, type, opts] of [
         /Alférez Provisional/,
       );
     } else if (
-      ["--fork", "--fork-stop", "--fork-down"].some((s) =>
-        process.argv.includes(s),
-      )
+      [
+        "--mouth",
+        "--mouth-down",
+        "--mouth-up",
+        "--fork",
+        "--fork-stop",
+        "--fork-down",
+      ].some((s) => process.argv.includes(s))
     ) {
-      const entry = process.argv.includes("--fork-stop")
-        ? 41
-        : process.argv.includes("--fork-down")
-          ? 43
-          : 42;
+      const entry = process.argv.includes("--mouth")
+        ? 46
+        : process.argv.includes("--mouth-down")
+          ? 47
+          : process.argv.includes("--mouth-up")
+            ? 48
+            : process.argv.includes("--fork-stop")
+              ? 41
+              : process.argv.includes("--fork-down")
+                ? 43
+                : 42;
       await page.click("#place");
       await page.locator('[data-go="venue:' + entry + '"]').click();
       assert.match(

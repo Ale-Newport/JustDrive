@@ -113,7 +113,9 @@ import {
 } from "../../core/alferez-terrace.ts";
 import { palmFrontage } from "./alferez-terrace.ts";
 import { stepElevation } from "../../core/palm-steps.ts";
-import { forkEnd, forkCars } from "../../core/pirez-fork.ts";
+import { exitCut } from "../../core/mouth-frame.ts";
+import { mouthCars } from "../../core/alferez-mouth.ts";
+import { forkCars } from "../../core/pirez-fork.ts";
 import { palmWay, palmCars } from "../../core/palm-crossing.ts";
 import { riseLink } from "../../core/pirez-rise.ts";
 import { riseGround } from "./pirez-rise.ts";
@@ -1093,6 +1095,7 @@ export class World {
       ...courtCars,
       ...palmCars,
       ...forkCars,
+      ...mouthCars,
       ...terraceCars,
       ...schoolLot(),
       ...alferezParking(net),
@@ -1569,7 +1572,7 @@ export class World {
         : 0;
     const terrain = (x: number, z: number): V => [
       x,
-      (x > 46040 && x < 46110 && z > 10660 && z < 10864
+      (x > 46040 && x < 46110 && z > 10660 && z < 10898
         ? terraceTerrain(x, z, H(x, z), net)
         : western
           ? net.bends.terrain(net, x, z, H(x, z))
@@ -1705,7 +1708,7 @@ export class World {
       );
     const schoolRoad =
       Math.abs(originX + 80 - 45993) < 175 &&
-      Math.abs(originZ + 80 - 10670) < 213
+      Math.abs(originZ + 80 - 10716) < 248
         ? new Batch(sky)
         : undefined;
     if (schoolRoad)
@@ -1849,14 +1852,15 @@ export class World {
       const northPalm = r[0] === palmWay && Math.abs(a.z - 10651.7) < 0.05;
       const southPalm = r[0] === palmWay && Math.abs(a.z - 10797.8) < 0.05;
       const pirezCut =
-        r[0] === palmWay && Math.abs(a.z - 10831.6) < 0.05
-          ? forkEnd
+        r[0] === palmWay && Math.abs(a.z - 10873.1) < 0.05
+          ? exitCut
           : r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
             ? 66
             : 0;
       const schoolSection =
         pirezEntry ||
         southPalm ||
+        (r[0] === palmWay && Math.abs(a.z - 10831.6) < 0.05) ||
         upperLink === 3 ||
         bendLink >= 0 ||
         upperLink === 1 ||

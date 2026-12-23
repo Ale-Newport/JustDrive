@@ -35,6 +35,7 @@ import {
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
 import { terraceWay, terracePavement } from "../../core/alferez-terrace.ts";
+import { mouthPavement } from "../../core/alferez-mouth.ts";
 import { forkPavement, nearFork } from "../../core/pirez-fork.ts";
 import { palmWay, palmPavement, nearPalm } from "../../core/palm-crossing.ts";
 import { schoolWay } from "../../core/saramago.ts";
@@ -1254,6 +1255,7 @@ export async function drive(
       terracePavement(r[0], c) ||
       palmPavement(r[0], c) ||
       forkPavement(r[0], c) ||
+      mouthPavement(r[0], c) ||
       courtPavement(r[0], c) ||
       haraldPavement(c) ||
       (net.diaz.size > 0 && diazPavement(r[0], c)) ||

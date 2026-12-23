@@ -1,5 +1,38 @@
 # Validación de JustDrive
 
+## Salida sur de la lateral de Alférez
+
+El 23 de diciembre de 2026 se reprodujo el [análisis de tres vuelos y del jardín](palmas.md#salida-sur-de-la-lateral-de-alférez) con SHA-256 `021e5a61178b883d775d5458b62e1d0a6e1c76f8716ad29f59d6e19b46de3846`. Las [ocho pruebas de la zona](../tests/alferez-mouth.test.ts) verifican los perfiles, las uniones y las reacciones en ambas caras de la isleta. Comprueban las cinco rejillas con huella completa y parcial y las tres salidas con los doce coches.
+
+### Incorporación y descenso
+
+El [ensayo de conducción](../tools/alferez-mouth-drive.mjs) usa una guía de 48 m sobre los segmentos del grafo. Hubo cuatro trayectorias, doce modelos, dos velocidades objetivo por trayectoria y dos condiciones de agua, 0 y 3 mm. El ensayo arranca en marcha y solo modifica volante y pedales a 30 Hz. A 120 Hz se comprueban el contacto con el bordillo y las carrocerías aparcadas. El tráfico en movimiento se ensaya aparte.
+
+| Trayecto | Objetivos | Pasadas completas | Error lateral máximo | Menor carga relativa por rueda | Hueco mínimo al aparcamiento |
+|---|---|---:|---:|---:|---:|
+| Entrada y salida de la lateral | 12 y 18 km/h | 96 | 22,8 cm | 64,3 % | 31,6 cm |
+| Calzada principal en ambos sentidos | 20 y 30 km/h | 96 | 4,0 cm | 70,2 % | 62,5 cm |
+
+El primer montaje dejó solo 8,1 cm al salir de la lateral. Se ajustó el tamaño y la posición del coche aparcado al oeste. Durante el giro también se detectó una asignación errónea de calle al seguir recto. Después del ajuste, con desviaciones de 0 y ±11 cm, cada recorrido cambia de segmento una sola vez. El máximo residuo diagonal entre ruedas fue de 10,84 mm con el ajuste final del peralte. Las cargas se compararon con la carga estática a partir de los primeros 0,43 s. Los resultados son del modelo y quedan pendientes de contraste en carretera.
+
+Se completaron los 672 [encuentros por parejas](../tools/terrace-traffic.mjs) en los dos extremos de la lateral. En los 384 del extremo sur, 96 requirieron parar. Se midió un mínimo de 1,194 m entre coches en movimiento y 0,636 m a los aparcados. Los seis casos con el jugador ocupando la incorporación durante ocho segundos, en seco y con agua, reanudaron la marcha al despejarse el paso. La prueba no incluye dos vehículos que ya estén frente a frente en el estrechamiento.
+
+![Espera en la lateral mientras otro coche continúa hacia La Feria](media/lateral-sur-espera.jpg)
+
+En la revisión de las zonas vecinas se completaron 48 incorporaciones desde Germán Pirez y 42 recorridos a municipios sin reinicios. En cada condición de agua se contabilizaron 160 visitas de las líneas 26 y 35 y 718 travesías a pie en el entorno de Hoya, sin contactos ni bloqueos detectados.
+
+### Comprobación visual y rendimiento
+
+Pasaron 475 pruebas de Node, cuatro de Python y la compilación. Vite avisó del tamaño de tres módulos de JavaScript superiores a 500 kB. En Chrome se comprobaron de día, con lluvia, de noche y en calidad baja 131 vistas del entorno escolar y 17 de La Feria por configuración. Se cubrieron 6.129 y 8.235 muestras de marcas y rejillas por serie, respectivamente. La prueba de la boca sur detectó el pretil en 36 puntos y dejó libres las nueve plazas y 1.604 posiciones de circulación. Se comprobaron cuatro farolas con luz y colisión en los doce modelos.
+
+Una inspección desde el lado de La Feria descubrió un triángulo de vegetación que sobresalía por las baldosas. Se ajustó el jardín a la pendiente y se sustituyeron las puertas que daban al parterre por ventanas. Se repitieron 18 vistas de la zona en las cuatro configuraciones. Las 2.763 muestras de cada repetición tuvieron soporte de calzada.
+
+![La calle de noche vista desde el jardín](media/lateral-sur-noche.jpg)
+
+Se repitieron cuatro vistas de Siete Palmas con lluvia, incluida la presencia de once paseantes y dos guaguas en la avenida. Edge 159, Firefox 162 y WebKit 27.2 iniciaron las tres salidas de Alférez con lluvia, cambiaron de cámara, activaron el limpiaparabrisas y generaron los nueve informes. Un intento anterior en Firefox agotó los 30 s de espera al elegir el agua. La repetición completa terminó sin errores.
+
+En dos arranques locales de Electron en M2 Max, a 1.920 × 1.080 en cabina, con calidad y tráfico altos y lluvia, el tramo desde iniciar la conducción hasta cargar la escena duró 14,57 s en el primer perfil y 3,70 s al reutilizarlo. Las dieciséis ventanas registraron entre 55,78 y 64,40 fotogramas por segundo. De 1.282 intervalos, uno superó los 50 ms y el máximo fue 50,5 ms. Son dos recorridos breves por la lateral. Quedan pendientes las sesiones largas y otras GPU.
+
 ## Pruebas del paseo de Siete Palmas
 
 El 23 de diciembre de 2026 se volvió a ejecutar el [análisis de las bandas de la mediana](palmas.md#el-paseo-entre-las-dos-calzadas). Se obtuvo el mismo archivo de medidas con SHA-256 `01e917d883bf0f55ebce2516f18ba918294cae8b9fb703450c8de5cd107fc454`. Las [pruebas de geometría](../tests/paseo.test.ts) verifican las lecturas, los empalmes de los ocho rebajes, el sentido de las dos salidas y la separación respecto a los coches aparcados.

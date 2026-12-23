@@ -4,6 +4,7 @@ import { at as schoolAt } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/saramago.ts";
 import { pathCorner, riseSurvey } from "../../core/pirez-rise.ts";
 import { courtSurvey, courtPoint } from "../../core/pirez-court.ts";
+import { mouthAxis, mouthSurvey, mouthBeds } from "../../core/mouth-frame.ts";
 import { pirezSurvey } from "../../core/pirez.ts";
 import { haraldPavement, flickEdges, nearHarald } from "../../core/harald.ts";
 import {
@@ -392,6 +393,10 @@ const register = (x: number, z: number, fraction: number) => {
   tiles.push([x, z, fraction]);
   pirezBeds.set(key, tiles);
 };
+for (const [u, q, ...values] of mouthBeds) {
+  const p = schoolAt(u, q, mouthAxis);
+  register(p.x, p.z, values.sort((a, b) => a - b)[1]);
+}
 for (const [u, q, fraction] of pirezSurvey.cover) {
   const { x, z } = schoolAt(u, q, albahaca);
   register(x, z, fraction);
@@ -1032,7 +1037,11 @@ export function streets(
       const points: T.Vector2[] = [];
       for (let i = 0; i < coords.length; i += 2)
         points.push(new T.Vector2(coords[i] / 10, coords[i + 1] / 10));
-      const verts = points.map((p) => [p.x, H(p.x, p.y) - 0.23, p.y] as V);
+      // A single triangle from one end of the garden to the other
+      // used to poke through the sidewalk and then drop below it.
+      const mouth = kind === "garden" && id === mouthSurvey.garden.id;
+      const level = (x: number, z: number) => H(x, z) + (mouth ? 0.208 : -0.23);
+      const verts = points.map((p) => [p.x, level(p.x, p.y), p.y] as V);
       if (verts.length < 3) continue;
       // The gardens flanking the GC-23 viaduct have long, thin triangles.
       // Drape their interiors as well as their boundaries, or hanging sheets
@@ -1042,12 +1051,13 @@ export function streets(
         const l = length(a, d),
           m = length(d, c),
           n = length(c, a);
-        if (Math.max(l, m, n) < 64) return b.tri(a, d, c, colorsByUse[kind]);
+        if (Math.max(l, m, n) < (mouth ? 2.56 : 64))
+          return b.tri(a, d, c, mouth ? 0x82734f : colorsByUse[kind]);
         if (m > l && m >= n) [a, d, c] = [d, c, a];
         else if (n > l) [a, d, c] = [c, a, d];
         const x = (a[0] + d[0]) * 0.5,
           z = (a[2] + d[2]) * 0.5;
-        const mid: V = [x, H(x, z) - 0.23, z];
+        const mid: V = [x, level(x, z), z];
         drape(a, mid, c);
         drape(mid, d, c);
       };
@@ -1060,7 +1070,7 @@ export function streets(
         b.overlay = undefined;
       }
       for (const [a, d, c] of T.ShapeUtils.triangulateShape(points, [])) {
-        if (hillside) drape(verts[a], verts[d], verts[c]);
+        if (hillside || mouth) drape(verts[a], verts[d], verts[c]);
         else b.tri(verts[a], verts[d], verts[c], colorsByUse[kind]);
       }
       b.cuts = oldCuts;
