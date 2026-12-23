@@ -36,8 +36,7 @@ import {
   westCurb,
   kerbHeight,
 } from "./matias.ts";
-import { albahaca, curb, laneCentre } from "./saramago.ts";
-import stopPlan from "./transit.json";
+import { albahaca, curb, laneCentre, schoolLip } from "./saramago.ts";
 import {
   homeLength,
   signalStart,
@@ -215,13 +214,15 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
 }
 
 export function schoolCurb(c: Vehicle) {
-  const [south, north] = stopPlan.crossings;
   return straightCurb(
     c,
     offset(albahaca, 0, laneCentre),
     curb,
-    south.hi + 1,
-    north.lo - 1,
+    -7.5,
+    148,
+    0,
+    0.34,
+    schoolLip,
   );
 }
 

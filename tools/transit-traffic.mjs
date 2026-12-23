@@ -8,6 +8,7 @@ import { local, offset } from "../core/parking.ts";
 import assert from "node:assert/strict";
 import { cars } from "../core/vehicle.ts";
 const rain = process.argv.includes("--rain");
+let walks = 0;
 let results = [],
   stalls = [],
   completed = 0;
@@ -24,11 +25,13 @@ for (const roadSet of [busPaths(net), avenuePaths(net)])
         if (n % 30 === 0) traffic.populate(p);
         traffic.tick(1 / 30, n / 30, p, 0);
         const buses = traffic.service.actors;
-        if (roadSet === avenuePaths(net)) {
-          const people = [
-            ...traffic.avenue.walkers,
-            walker(net, 211668, n / 30),
-          ];
+        {
+          const people =
+            roadSet === avenuePaths(net)
+              ? [...traffic.avenue.walkers, walker(net, 211668, n / 30)]
+              : traffic.school.walkers;
+          for (const person of traffic.school.walkers)
+            if (person.progress === 1) walks++;
           for (const person of people)
             if (person)
               for (const [j, o] of traffic.participants.entries()) {
@@ -76,6 +79,8 @@ console.log("contacts", results.length, JSON.stringify(results));
 console.log("stalls", stalls.length, JSON.stringify(stalls));
 
 console.log("Visitas observadas", completed);
+console.log("Cruces completos en Albahaca", walks);
+assert.ok(walks >= 160);
 assert.deepEqual(results, []);
 assert.deepEqual(stalls, []);
 assert.equal(completed, 160);

@@ -51,6 +51,40 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Albahaca junto al IES José Saramago
+
+El [análisis de tres vuelos](../geo/school_walk.py) usa el eje local de [la línea 35](../core/transit.json). La coordenada longitudinal aumenta desde Hoya hacia el norte y la transversal hacia el este. La anchura de las marcas se estima a media prominencia y sus extremos por el gradiente de brillo entre la franja y las dos zonas de asfalto vecinas. Los códigos de origen 0, 1, 2 y −1 corresponden a máxima actualidad, 2021, 2018 y estimación. Los campos de contraste histórico del paso siguen el orden 2021, 2018. Para los paños de la acera se toma 2021 de referencia y se compara con máxima actualidad y 2018.
+
+La [malla](../apps/web/school-street.ts) comparte [166 trazos](../core/saramago.ts) con la vista de distrito y la cobertura de pintura bajo las ruedas. Las rejillas llevan índices posteriores a los de Alférez y Siete Palmas. La calzada reparte el ancho en diez partes. Al sur, seis llegan al vial de Hoya y cuatro enlazan con el acceso lateral. Los sectores recortan la superficie por tramos longitudinales. Para evitar saltos al acceso cuando su eje se acerca al carril general, el seguimiento de la vía ya recorrida penaliza 2,45 m la candidatura lateral durante la confluencia.
+
+El borde baja de 144 a 22 mm a lo largo de 1,07 m. El paso a la baldosa resta 8 mm y la pendiente recupera la cota superior entre 0,84 y 2,54 m de profundidad. La huella efectiva sobre el metal de cada rejilla reduce el agarre y baja el apoyo hasta 8 mm. Son parámetros de simulación. El contacto continuo con el bordillo alto se limita al tramo recto entre −7,50 y 148 m.
+
+En el arranque desde la parada 670 hacia La Ballena, el coche está a 78 cm de cambiar de sector. La [ventana inicial](../apps/web/sector-queue.ts) toma el sector situado 12 m por delante como centro. Se mantiene la cuadrícula de 3 × 3 o 5 × 5 y, por tanto, se conservan los obstáculos del sector inicial. Se descarta la previsión al cambiar de sector o alejarse 12 m, incluso si se retrocede. Se han añadido [pruebas](../tests/sector-queue.test.ts) de salida diagonal, marcha atrás y salto de posición.
+
+Cada [peatón](../core/school-crossings.ts) espera al menos un segundo y comprueba la velocidad proyectada en ambos sentidos, la distancia de frenada y la ocupación del paso. Recorre 13,74 m a 1,31 m/s. La petición permanece hasta alcanzar la acera opuesta. Los turismos y las guaguas calculan la distancia de espera desde la barra del sentido correspondiente. La [práctica de la línea 35](../core/bus-lesson.ts) usa circulación preparada y mide el margen hasta el extremo de la primera franja que intersectaría la proyección longitudinal del paragolpes, incluyendo el giro del coche.
+
+```sh
+.venv/bin/python geo/school_walk.py
+node --import tsx --test tests/{school-walk,transit,traffic,footprint}.test.ts
+node --import tsx tools/arena-braking.mjs --saramago
+node --import tsx tools/arena-braking.mjs --saramago --forty
+node --import tsx tools/arena-braking.mjs --saramago --bands
+node --import tsx tools/central-ramp.mjs --saramago
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node --import tsx tools/transit.mjs
+node tools/park-front.mjs --saramago
+node tools/park-front.mjs --saramago --low
+node tools/park-front.mjs --saramago --rain
+node tools/park-front.mjs --saramago --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --bus
+npm run build
+node tools/benchmark-desktop.mjs --saramago
+node tools/benchmark-desktop.mjs --saramago --trace-frames --trace-programs
+```
+
+Las pruebas de navegador requieren el servidor local de desarrollo en el puerto 5173. [Resultados y límites](pruebas.md#albahaca-y-las-paradas-663-y-670).
+
 ## Pintor Felo Monzón junto a las paradas 637 y 700
 
 El [extractor](../geo/avenue_walk.py) proyecta dos vuelos sobre cada eje local. Los máximos de intensidad de las franjas se comparan con los huecos a 50 cm. Para cada extremo se busca una transición a menos de 49 cm de la posición inicial. Un origen de −1 indica que se ha usado la mediana del grupo. En las bandas se estima el centro y el ancho mediante medianas de los perfiles aceptados. La búsqueda de los óvalos usa 80 puntos por elipse y dos controles a escalas 0,75 y 1,25. Las letras, el significado de las marcas y las cotas de los vados no se deducen de estas medidas.

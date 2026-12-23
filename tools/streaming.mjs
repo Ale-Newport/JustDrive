@@ -144,6 +144,7 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
+  const school = process.argv.includes("--saramago");
   const avenue = process.argv.includes("--avenue");
   const mall = process.argv.includes("--mall");
   const junction = process.argv.includes("--alferez");
@@ -155,11 +156,13 @@ async function drive(page, url, module) {
       ? /Carretera del Norte/
       : flick
         ? /Harald Flick/
-        : avenue || mall
-          ? /Pintor Felo Monzón/
-          : slope || junction
-            ? /Alférez Provisional/
-            : /Hoya del Enamorado/;
+        : school
+          ? /Albahaca/
+          : avenue || mall
+            ? /Pintor Felo Monzón/
+            : slope || junction
+              ? /Alférez Provisional/
+              : /Hoya del Enamorado/;
   if (
     slope ||
     flick ||
@@ -167,6 +170,7 @@ async function drive(page, url, module) {
     arena ||
     signal ||
     feria ||
+    school ||
     avenue ||
     mall ||
     junction
@@ -175,23 +179,25 @@ async function drive(page, url, module) {
     await page
       .locator('[data-go^="venue:"]')
       .filter({
-        hasText: avenue
-          ? "Semáforo · Avenida Pintor Felo Monzón"
-          : mall
-            ? "Centro Comercial Siete Palmas"
-            : junction
-              ? "Alférez Provisional · Avenida de La Feria"
-              : feria
-                ? "Glorieta de Hoya del Enamorado y La Feria"
-                : signal
-                  ? "Semáforo · Hoya del Enamorado"
-                  : arena
-                    ? "Carril bici · Gran Canaria Arena"
-                    : oval
-                      ? "Rotonda Doctor Juan"
-                      : flick
-                        ? "Harald Flick"
-                        : "Ladera de Los Tarahales",
+        hasText: school
+          ? "Guagua 35 · Albahaca hacia La Ballena"
+          : avenue
+            ? "Semáforo · Avenida Pintor Felo Monzón"
+            : mall
+              ? "Centro Comercial Siete Palmas"
+              : junction
+                ? "Alférez Provisional · Avenida de La Feria"
+                : feria
+                  ? "Glorieta de Hoya del Enamorado y La Feria"
+                  : signal
+                    ? "Semáforo · Hoya del Enamorado"
+                    : arena
+                      ? "Carril bici · Gran Canaria Arena"
+                      : oval
+                        ? "Rotonda Doctor Juan"
+                        : flick
+                          ? "Harald Flick"
+                          : "Ladera de Los Tarahales",
       })
       .click();
   }

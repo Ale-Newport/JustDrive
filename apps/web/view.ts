@@ -744,7 +744,8 @@ export class View {
       this.ridge = solarHorizon(world.net, car, eye, this.solar);
       this.applySun();
     }
-    const cell = Math.floor(x / 160) + "_" + Math.floor(z / 160);
+    const focus = world.departure.focus(car);
+    const cell = focus.x + "_" + focus.z;
     if (cell !== this.lastCell) {
       this.lastCell = cell;
       world.update(car, true).catch((e) => {

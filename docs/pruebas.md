@@ -1,5 +1,50 @@
 # Validación de JustDrive
 
+## Albahaca y las paradas 663 y 670
+
+El 23 de diciembre de 2026 se reprodujo dos veces el [levantamiento de Albahaca](../core/school-walk.json) con idéntico contenido byte a byte. Se contrastaron los centros de las 24 franjas en tres ortofotos y se documentó la [procedencia de los extremos y las bandas](palmas.md#los-pasos-del-ies-josé-saramago). Pasaron 412 pruebas de Node, cuatro de Python y la compilación. Vite avisó de tres módulos JavaScript de más de 500 kB antes de la compresión gzip. En los [42 recorridos a los 21 municipios](recorridos.md) se sumaron 1.243,71 km sin recolocaciones.
+
+### Frenada y suspensión en Albahaca
+
+En [360 frenadas simuladas](../tools/arena-braking.mjs) se aplicó el freno a fondo con los doce coches. Las series de los pasos cubren ambos sentidos y arrancan a 3,65 o 5,70 m del centro de la pintura. Para las bandas se parte a 2,45 m de la primera de cada grupo en el carril correspondiente. El control mantiene el relieve y los 3 mm de agua y retira el efecto de la pintura. Las diferencias se calcularon emparejando cada caso con su propio control.
+
+| Zona y velocidad | Ensayos | Seco | Con lluvia | Control mojado | Aumento con pintura |
+|---|---:|---:|---:|---:|---:|
+| Dos pasos a 30 km/h | 144 | 3,91–4,98 m | 6,19–7,76 m | 5,80–6,72 m | 0,17–1,12 m |
+| Dos pasos a 40 km/h | 144 | 6,86–8,43 m | 10,96–12,61 m | 10,44–11,56 m | 0,26–1,31 m |
+| Dos grupos de bandas a 30 km/h | 72 | 3,80–4,99 m | 5,96–7,34 m | 5,60–7,14 m | 0,20–0,48 m |
+
+Se [ensayaron los cuatro rebajes](../tools/central-ramp.mjs) a 13 km/h en punto muerto en seco y con 3 mm de agua. Hubo 96 subidas y 96 bajadas, más 192 controles sin relieve. Todas las ruedas pasaron por apoyo mixto sin perder la carga. Los extremos de carga por rueda fueron 0,586–1,257 veces la estática en subida y 0,471–1,412 en bajada. El recorrido relativo máximo de suspensión fue 35,3 mm. La desviación máxima en el eje de la calle fue 5,54 mm. Estos resultados describen el modelo y dependen de los parámetros elegidos.
+
+![Rejilla junto a la acera del instituto](media/albahaca-rejilla.jpg)
+
+### Visibilidad y paso de las guaguas
+
+En [Chrome](../tools/park-front.mjs) se comprobaron 18 encuadres de 1.360 × 808 en cada una de cuatro modalidades. En cada modalidad se localizaron 1.593 muestras de 166 trazos y once rejillas sobre los triángulos cargados. El contraste mínimo entre franja y hueco contiguo fue 139 en alta, 136 en baja y 51 con lluvia en escala de 0 a 255. De noche se comprobó la cobertura geométrica sin medir contraste. Se registraron cinco focos y siete postes por modalidad. Pasaron 84 pruebas de contacto con el morro a un centímetro a cada lado del umbral y 336 posiciones de comprobación en carriles y dársenas sin colisión. Se repitieron también las vistas de una rejilla y un paso de Pintor Felo Monzón con lluvia.
+
+La [prueba de tráfico](../tools/transit-traffic.mjs) completó 160 visitas por condición en las líneas 35 y 26. Se probaron 40 semillas, ventanas de 90 segundos y tres densidades. En Albahaca se observaron 314 cruces peatonales completos en seco y 315 con lluvia. No se detectaron intersecciones entre los peatones comprobados y los vehículos del tráfico ni contactos de las guaguas con otros vehículos. Son observaciones de escenarios acotados, sin aforos locales.
+
+La [práctica de la línea 35](../tools/transit.mjs) completó la demostración y el recorrido con lluvia mediante entradas de mando reproducidas en Chrome. El informe registró 4,9 m hasta la trasera de la guagua, 10,8 s de espera tras el primer segundo, 2 m de margen en el paso y cero incidencias. Se recuperó el mismo informe tras recargar. En la repetición sin esperar se detectó el error. Los [ensayos de geometría](../tests/school-walk.test.ts) compararon el margen con 1.001 muestras del paragolpes en cuatro orientaciones por coche.
+
+Desde Albahaca, Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 generaron el informe tras iniciar la conducción con lluvia. Los tres registraron 19 km/h en la primera serie de movimiento.
+
+### Rendimiento en cabina desde Albahaca
+
+Se midieron dos arranques locales de [Electron](../tools/benchmark-desktop.mjs) en Apple M2 Max arm64, a 1.920 × 1.080, con tráfico alto y lluvia configurada a 3 mm. La prueba incluye aceleración, frenada y espera en el mismo tramo corto. Las frecuencias son de presentación por ventana y dependen también del compositor.
+
+Se detectó una pausa de 332,2 ms en el primer perfil al avanzar. La salida queda a 78 cm del límite de un sector. En dos arranques adicionales con trazas se enlazó un programa WebGL por arranque después de comenzar la conducción. Los intervalos máximos en esas dos pruebas fueron 58,3 y 59,8 ms. No se pudo atribuir toda la pausa inicial al enlace.
+
+La [selección de sectores](../apps/web/sector-queue.ts) ahora anticipa los primeros 12 m según el rumbo al preparar la salida. Se mantuvo la cantidad de sectores. Al llegar al nuevo sector o alejarse del origen se vuelve a usar la posición real. Tras el cambio, dos arranques con trazas enlazaron 54 programas cada uno antes de iniciar la marcha y ninguno después. En los 1.605 intervalos registrados, el máximo fue 27,1 ms.
+
+En la repetición sin trazas se midieron los siguientes valores.
+
+| Perfil | Menú | Entrada a la conducción | Intervalos | Frecuencia por ventana | Mayor intervalo |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 2,66 s | 3,19 s | 778 | 68,38–76,47 Hz | 26,6 ms |
+| Reutilizado | 2,94 s | 3,02 s | 801 | 68,75–78,64 Hz | 26,8 ms |
+
+No hubo intervalos superiores a 50 ms en esta repetición. Un perfil nuevo puede reutilizar la caché gráfica del sistema. Queda por repetir con caché fría, más trayectos y otras GPU.
+
 ## Las paradas 637 y 700 en Siete Palmas
 
 El 23 de diciembre de 2026 se reprodujeron dos veces los [datos de pintura](../core/avenue-walk.json) y los [alcances de vegetación](../core/canopy.json) con coincidencia byte a byte. Al recalcular la [luz ambiental](ingenieria.md#luz-ambiental-en-siete-palmas-y-hoya) también coincidieron las dos generaciones. Respecto a la versión anterior cambiaron 5.060 muestras de iluminación al norte y 71 en el frente comercial. Las 921.600 cotas de referencia se mantuvieron. Pasaron 402 pruebas de Node, cuatro de Python, la compilación y los [42 recorridos automáticos](recorridos.md) con 1.243,71 km y cero recolocaciones. Vite señala tres módulos de más de 500 kB.

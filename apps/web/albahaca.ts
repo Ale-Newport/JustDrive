@@ -2,17 +2,20 @@ import type { Trunk } from "../../core/contact.ts";
 import { allotments } from "./feria-grounds.ts";
 import * as T from "three";
 import { busPaths } from "../../core/transit.ts";
-import { albahaca, curb, laneCentre } from "../../core/saramago.ts";
+import {
+  albahaca,
+  curb,
+  laneCentre,
+  schoolSurvey,
+} from "../../core/saramago.ts";
 import survey from "../../core/transit.json";
 import { offset, type Parked } from "../../core/parking.ts";
 import { clamp, rng, type Network, type Pose } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
-import { sidewalk } from "./hoya.ts";
 import { box } from "./car.ts";
 
 export const yardWalk = 2.58;
 export const yardFence = laneCentre - curb - yardWalk - 0.09;
-const paint = 0xefe9d8;
 export const customProps = new Set([
   survey.west.id,
   survey.centre.id,
@@ -35,88 +38,6 @@ export function schoolParking(net: Network) {
     }
   }
   return parked;
-}
-
-type F = (d: number, q: number, h?: number) => V;
-// The base importer assumes 3.12 m lanes here. Use the measured separation
-// of paint and kerb estimates only along the two anchor segments.
-export function bays(
-  b: Batch,
-  props: Batch,
-  f: F,
-  from: number,
-  to: number,
-  start: number,
-  road: number,
-) {
-  const u = from + start,
-    v = to + start;
-  const strip = (
-    a: number,
-    z: number,
-    q: number,
-    r: number,
-    h: number,
-    color: number,
-  ) => {
-    a = Math.max(a, u) - start;
-    z = Math.min(z, v) - start;
-    if (z - a > 0.0001)
-      b.quad(f(a, q, h), f(z, q, h), f(z, r, h), f(a, r, h), color);
-  };
-  for (const s of [-1, 1]) {
-    const outer = laneCentre + s * curb;
-    strip(u, v, 0, outer, 0, road);
-    const edge = laneCentre + 4 * s;
-    for (let d = 5; d < 134; d += 3.5)
-      strip(d, d + 1.1, edge - 0.054, edge + 0.054, 0.029, paint);
-    for (const d of s < 0 ? [24, 27.5, 31, 34.5] : [111, 114.5, 118, 121.5])
-      strip(d - 0.12, d + 0.12, laneCentre + s * 2.08, edge, 0.035, paint);
-    const ints = [
-      from,
-      ...survey.crossings
-        .flatMap((c) => [c.lo - 1, c.lo, c.hi, c.hi + 1])
-        .filter((d) => d > u && d < v)
-        .map((d) => d - start),
-      to,
-    ];
-    const low = (d: number) =>
-      survey.crossings.some(
-        (c) => d + start >= c.lo - 0.001 && d + start <= c.hi + 0.001,
-      );
-    for (let j = 1; j < ints.length; j++)
-      sidewalk(
-        b,
-        f,
-        ints[j - 1],
-        ints[j],
-        outer,
-        low(ints[j - 1]),
-        low(ints[j]),
-        s < 0 ? yardWalk : 4.85,
-      );
-    for (const cross of survey.crossings) {
-      const line = s > 0 ? cross.lo - 1.6 : cross.hi + 1.6;
-      if ((s === 1 && cross.lo < 0) || (s === -1 && cross.lo > 100)) continue;
-      strip(line - 0.17, line + 0.17, laneCentre, edge, 0.037, paint);
-    }
-    if (s < 0 && u >= 7 && u % 30 === 0) {
-      const q = outer - 0.69;
-      props.beam(f(from, q, 0), f(from, q, 7.2), 0.079, 0x646e6a);
-      props.beam(f(from, q, 7.15), f(from, q + 1.4, 7.44), 0.052, 0x5f6761);
-      props.beam(
-        f(from, q + 1.4, 7.44),
-        f(from, q + 2.2, 7.44),
-        0.128,
-        0xcacbc3,
-      );
-    }
-  }
-  for (const cross of survey.crossings) {
-    for (const q of cross.stripes)
-      strip(cross.lo, cross.hi, q - 0.25, q + 0.25, 0.047, paint);
-  }
-  strip(4.5, 134.82, laneCentre - 0.072, laneCentre + 0.072, 0.028, paint);
 }
 
 export function platform(
@@ -225,6 +146,103 @@ export function platform(
   box(sign, panel, 1.44, 1.35, 2.743, 0.038, 2, 3.2);
 }
 
+// The terrain sheet contains roof and vehicle colours. Cover the two hard
+// standing areas before placing the separate shells and sports courts.
+function grounds(b: Batch, props: Batch, net: Network) {
+  const pos = (u: number, q: number, h: number): V => {
+    const p = offset(albahaca, u, q);
+    return [p.x, net.height(p.x, p.z) + h, p.z];
+  };
+  const tile = (
+    u: number,
+    v: number,
+    q: number,
+    r: number,
+    c: number,
+    material: number,
+  ) => {
+    const start = b.xyz.length;
+    b.quad(
+      pos(u, q, 0.029),
+      pos(v, q, 0.029),
+      pos(v, r, 0.029),
+      pos(u, r, 0.029),
+      c,
+    );
+    if (material)
+      b.pavement.add(
+        start,
+        b.xyz.length,
+        material,
+        Math.cos(albahaca.yaw),
+        Math.sin(albahaca.yaw),
+      );
+  };
+  for (let i = 0; i < 67; i++) {
+    const u = 6 + i * 2;
+    for (let j = 0; j < 15; j++) {
+      const q = yardFence - j * 2;
+      tile(u, u + 2, q, q - 2, 0x676463, 5);
+    }
+    for (let j = 0; j < 7; j++) {
+      const q = schoolSurvey.fence.q + j * 2;
+      const dry = u < 88 && j > 0;
+      tile(u, u + 2, q, q + 2, dry ? 0x877862 : 0x585a5c, dry ? 6 : 0);
+    }
+  }
+  // The footprints of these clumps follow patches of high local contrast.
+  // Their dry leaves, stalks and size are artistic approximations.
+  const random = rng(569077103);
+  for (const [u, q, contrast] of schoolSurvey.cells) {
+    for (let i = 0; i < 5; i++) {
+      const x = u + (random() - 0.5) * 3.3,
+        y = q + (random() - 0.5) * 3.25;
+      const height = Math.min(1.86, 0.19 + random() * contrast * 0.084);
+      const g = pos(x, y, 0.026);
+      const r = height * 0.55 + 0.21;
+      const top: V = [g[0] + 0.11, g[1] + height * 0.72, g[2] - 0.07];
+      const tone = [0x666034, 0x55542c, 0x9a8147, 0x747339][
+        Math.floor(random() * 4)
+      ];
+      const ring = Array.from({ length: 8 }, (_, k): V => {
+        const a = (Math.PI * k) / 4,
+          l = r * (0.63 + 0.45 * random());
+        return [
+          g[0] + Math.cos(a) * l,
+          g[1] + height * (0.35 + random() * 0.38),
+          g[2] + Math.sin(a) * l,
+        ];
+      });
+      for (const [k, v] of ring.entries()) {
+        const next = ring[(k + 1) % ring.length];
+        props.tri(v, next, top, k % 3 ? tone : 0x626337);
+        const tip: V = [
+          g[0] + (v[0] - g[0]) * 0.65,
+          v[1] + height * 0.34,
+          g[2] + (v[2] - g[2]) * 0.64,
+        ];
+        props.tri(v, tip, top, k % 2 ? 0x656733 : 0x807044);
+        props.tri(tip, next, top, tone);
+        props.tri(
+          [tip[0] - 0.12, tip[1] - 0.12, tip[2]],
+          [tip[0] + 0.24, tip[1] + 0.17, tip[2] - 0.21],
+          v,
+          0x94854f,
+        );
+        props.tri(v, next, g, 0x47472c);
+        const dx = v[0] - g[0],
+          dz = v[2] - g[2];
+        props.tri(
+          [v[0] + dz * 0.15, v[1], v[2] - dx * 0.15],
+          [v[0] + dx * 0.3, v[1] + 0.27, v[2] + dz * 0.3],
+          g,
+          k % 2 ? tone : 0x967b43,
+        );
+      }
+    }
+  }
+}
+
 function schoolGround(b: Batch, props: Batch, net: Network) {
   // Interpolate the four corners, retaining the nonparallel sides of each pitch.
   for (const field of [survey.west, survey.centre, survey.east]) {
@@ -278,8 +296,8 @@ function schoolGround(b: Batch, props: Batch, net: Network) {
     return [p.x, net.height(p.x, p.z) + h, p.z];
   };
   for (const side of [-1, 1]) {
-    const q = side > 0 ? 10.73 : yardFence;
-    for (let d = 5; d < 128; d += 3) {
+    const q = side > 0 ? schoolSurvey.fence.q : yardFence;
+    for (let d = 5; d < 149; d += 3) {
       const wall = side > 0 ? 0.66 : 1.04;
       const col = side > 0 ? 0xc2b59b : 0x8e8072;
       props.quad(
@@ -289,6 +307,15 @@ function schoolGround(b: Batch, props: Batch, net: Network) {
         f(d + 3, q, -0.64),
         col,
       );
+      const front = q - side * 0.025;
+      props.quad(
+        f(d, front, 0.145),
+        f(d, front, 0.29),
+        f(d + 3, front, 0.29),
+        f(d + 3, front, 0.145),
+        side > 0 ? 0x9f907b : 0x6a6457,
+      );
+      props.beam(f(d, front, 0.14), f(d, front, wall), 0.038, 0x736e60);
       props.beam(f(d, q, wall), f(d + 3, q, wall), 0.081, 0xcebfac);
       const h = side > 0 ? 3.2 : 2.17;
       props.beam(f(d, q, wall), f(d, q, h), 0.045, 0x394b48);
@@ -309,8 +336,10 @@ export function schoolArea(
   props: Batch,
   net: Network,
   inside: (x: number, z: number) => boolean,
+  posts: Trunk[],
 ) {
   if (inside(albahaca.x, albahaca.z)) {
+    grounds(b, props, net);
     schoolGround(b, props, net);
     depot(b, props, net);
   }
@@ -338,6 +367,9 @@ export function schoolArea(
         p,
         stop.ref,
         !!stop.shelter && stop.shelter === "yes",
+        "35",
+        true,
+        stop.ref === 663 || stop.ref === 670 ? posts : undefined,
       );
     }
   }
@@ -378,6 +410,13 @@ function depot(b: Batch, props: Batch, net: Network) {
     for (const sign of [-1, 1]) {
       const q = 1.215 * sign;
       panel(-m, m, q, q, 0.44, 1.53, tone);
+      panel(-m + 0.02, m - 0.02, q * 0.88, q * 0.88, 0.245, 0.47, 0x232627);
+      for (let j = 0; j < 5; j++) {
+        const l = -m + 0.18 + ((roof.length - 0.36) * j) / 5;
+        panel(l, l + 0.021, q * 1.009, q * 1.009, 0.47, 1.08, 0x63686a);
+        panel(l + 0.32, l + 0.61, q * 1.009, q * 1.009, 0.91, 0.968, 0x4b5051);
+        panel(l, l + 0.065, q * 1.009, q * 1.009, 0.58, 0.635, 0xd99031);
+      }
       panel(-m, m, q, q, 1.53, 2.96, 0x21333c);
       panel(-m, m, q, q, 2.96, 3.18, tone);
       panel(-m, m, q * 1.005, q * 1.005, 1.12, 1.36, band);
@@ -406,6 +445,31 @@ function depot(b: Batch, props: Batch, net: Network) {
       const end = sign * m;
       panel(end, end, -1.215, 1.215, 0.41, sign > 0 ? 1.12 : 2.08, tone);
       panel(end, end, -1.215, 1.215, sign > 0 ? 1.12 : 2.08, 3.18, 0x26373e);
+      for (let i = 0; i < 6; i++)
+        panel(
+          end + sign * 0.009,
+          end + sign * 0.009,
+          -0.61,
+          0.61,
+          0.654 + i * 0.051,
+          0.675 + i * 0.051,
+          0x3f454b,
+        );
+      if (sign > 0)
+        for (const v of [-1, 1]) {
+          props.beam(
+            shell(end - 0.07, v * 1.19, 2.77),
+            shell(end + 0.34, v * 1.43, 2.7),
+            0.033,
+            0x323532,
+          );
+          props.beam(
+            shell(end + 0.34, v * 1.43, 2.7),
+            shell(end + 0.34, v * 1.43, 2.12),
+            0.112,
+            0x303337,
+          );
+        }
       for (const v of [-1, 1])
         panel(
           end + 0.014 * sign,
@@ -434,11 +498,15 @@ function depot(b: Batch, props: Batch, net: Network) {
     for (let i = 0; i < 5; i++) {
       const u = -m + (roof.length * i) / 5,
         v = u + roof.length / 5;
+      const shade = (u: number, q: number): V => {
+        const p = offset(roof, u, q);
+        return [p.x, net.height(p.x, p.z) + 0.055, p.z];
+      };
       b.quad(
-        shell(u, -1.32, -0.21),
-        shell(v, -1.32, -0.21),
-        shell(v, 1.32, -0.21),
-        shell(u, 1.32, -0.21),
+        shade(u, -1.32),
+        shade(v, -1.32),
+        shade(v, 1.32),
+        shade(u, 1.32),
         0x24252a,
       );
     }

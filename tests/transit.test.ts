@@ -62,7 +62,10 @@ test("Los 24 centros de pintura y sus huecos son distintos para los neumáticos"
       );
       const contact = net.contactPlane(car, 30835, spec);
       assert.equal(contact.patches![0].material, "paint");
-      assert.equal(contact.patches![1].material, "asphalt");
+      assert.equal(
+        contact.patches![1].material,
+        q + spec.track > laneCentre + curb ? "paving" : "asphalt",
+      );
     }
   }
 });

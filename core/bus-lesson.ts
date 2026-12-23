@@ -1,8 +1,7 @@
 import { Bus, busBody, busPaths } from "./transit.ts";
 import { angle, clamp, type Network } from "./network.ts";
 import { approach, venues } from "./venues.ts";
-import { albahaca } from "./saramago.ts";
-import survey from "./transit.json";
+import { albahaca, schoolRows } from "./saramago.ts";
 import { bodyCenter } from "./contact.ts";
 import { local } from "./parking.ts";
 import { cars, step, type Input, type Vehicle } from "./vehicle.ts";
@@ -64,7 +63,29 @@ export class BusLesson {
         (Math.abs(Math.cos(yaw)) * spec.length +
           Math.abs(Math.sin(yaw)) * spec.width);
     this.attempt.gap = front - this.tail;
-    this.attempt.margin = front - survey.crossings[0].hi;
+    // A diagonal bumper can overhang two stripes with different ends.
+    // Clip the front edge to each stripe before measuring along the road.
+    const row = schoolRows[0],
+      cos = Math.cos(yaw),
+      sin = Math.sin(yaw);
+    let margin = Infinity;
+    if (cos > 0.9) {
+      const u = along - (cos * spec.length) / 2,
+        q = right - (sin * spec.length) / 2;
+      for (const stripe of row.stripes) {
+        const lo = Math.max(
+          -spec.width / 2,
+          (q - stripe.q - stripe.width / 2) / cos,
+        );
+        const hi = Math.min(
+          spec.width / 2,
+          (q - stripe.q + stripe.width / 2) / cos,
+        );
+        if (lo <= hi)
+          margin = Math.min(margin, u + sin * (sin > 0 ? lo : hi) - stripe.hi);
+      }
+    }
+    this.attempt.margin = Number.isFinite(margin) ? margin : front - row.hi;
     return { right, yaw };
   }
   check(c: Vehicle, contact: boolean) {

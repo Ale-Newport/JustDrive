@@ -27,7 +27,7 @@ import {
   parkEnd,
   approachEnd,
 } from "../../core/home.ts";
-import { SectorQueue } from "./sector-queue.ts";
+import { SectorQueue, DepartureWindow } from "./sector-queue.ts";
 import { upperRoad, upperIndex, upperWalk } from "../../core/alferez-sur.ts";
 import {
   harald,
@@ -106,7 +106,8 @@ import {
 import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
-import { bays, schoolArea, schoolParking, yardWalk } from "./albahaca.ts";
+import { schoolStreet } from "./school-street.ts";
+import { schoolArea, schoolParking } from "./albahaca.ts";
 import { busBays, schoolCrossing } from "../../core/saramago.ts";
 import { gardenBuilding, Ponds } from "./ponds.ts";
 import { raisedRoad, kerbParking } from "./calming.ts";
@@ -1121,13 +1122,13 @@ export class World {
   }
   private sky?: Skylight;
   private generation = 0;
+  readonly departure = new DepartureWindow();
   private readonly queue = new SectorQueue();
   async update(p: Point, travelling = false) {
     const generation = ++this.generation;
     await Promise.all([this.net.prepareTerrain(p), this.sky?.prepare(p)]);
     if (this.closed || generation !== this.generation) return;
-    const x = Math.floor(p.x / size),
-      z = Math.floor(p.z / size),
+    const { x, z } = this.departure.focus(p),
       radius = this.quality === 2 ? 2 : 1,
       keys = new Set<string>(),
       jobs: Promise<void>[] = [];
@@ -1498,7 +1499,7 @@ export class World {
       trees,
       this.sway,
     );
-    schoolArea(group, b, props, net, inside);
+    schoolArea(group, b, props, net, inside, trees);
     if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495) {
       hoyaAxis(props, net, inside);
       privateFrontage(b, net, inside, this.wet ? 0x343b40 : asphalt);
@@ -1654,6 +1655,21 @@ export class World {
         commercial,
         this.wet ? 0x343b40 : asphalt,
       );
+    const schoolRoad =
+      Math.abs(originX + 80 - 45938) < 125 &&
+      Math.abs(originZ + 80 - 10732) < 190
+        ? new Batch(sky)
+        : undefined;
+    if (schoolRoad)
+      schoolStreet(
+        b,
+        props,
+        schoolRoad,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        trees,
+      );
     const promenade =
       Math.abs(originX + 80 - 45512) < 219 &&
       Math.abs(originZ + 80 - 11254) < 365
@@ -1777,6 +1793,11 @@ export class World {
       const platform = busBays(r, a.z),
         northExit = r[0] === 44886592 && Math.abs(a.z - 10662.5) < 0.2;
       const southExit = r[0] === 1248256105 && Math.abs(a.z - 10818.1) < 0.2;
+      const schoolSection =
+        platform ||
+        northExit ||
+        southExit ||
+        (r[0] === 158895484 && Math.abs(a.z - 10824.7) < 0.2);
       const hoya = r[0] === 32196776,
         crossing = byPark;
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
@@ -1800,6 +1821,7 @@ export class World {
         startU < arenaStart &&
         Math.abs(arenaCoords(net.segment(i).b).u) < 0.01;
       const fitted =
+        schoolSection ||
         upperIndex(r[0], a.z) >= 0 ||
         (startU >= arenaStart && startU < arenaEnd - 0.01);
       for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
@@ -1855,42 +1877,6 @@ export class World {
           sharedStreet(b, f, d, end, cos, sin);
           continue;
         }
-        if (platform || (northExit && d < 3)) {
-          bays(
-            b,
-            props,
-            f,
-            d,
-            end,
-            northExit ? 140.163 : a.z > 10804 ? -l : 0,
-            roadColor,
-          );
-          continue;
-        }
-        if (southExit || northExit) {
-          const taper = (x: number, s: number) =>
-            (s * w) / 2 +
-            clamp(northExit ? (l - x) / (l - 3) : x / l, 0, 1) *
-              (0.3 + s * 2.93);
-          for (const s of [-1, 1]) {
-            const u = taper(d, s),
-              v = taper(end, s);
-            b.quad(f(d, 0), f(end, 0), f(end, v), f(d, u), roadColor);
-            const panel = (start: number, q: number, h: number): V =>
-              f(start, q + taper(start, s) - (s * w) / 2, h);
-            sidewalk(
-              b,
-              panel,
-              d,
-              end,
-              (s * w) / 2,
-              false,
-              false,
-              s < 0 ? yardWalk : 4.85,
-            );
-          }
-          continue;
-        }
         // Cover the outer stop bars on both adjoining segments as well.
         homeSurface =
           hoya && !!this.bay && midPoint.z >= 10965 && midPoint.z <= 11517;
@@ -1921,6 +1907,13 @@ export class World {
         }
         for (const sign of [-1, 1]) {
           if (splitInfill(r[0], midPoint, sign)) continue;
+          if (
+            r[0] === 1248256105 &&
+            Math.abs(a.z - 10839.9) < 0.2 &&
+            sign > 0 &&
+            d >= 18
+          )
+            continue;
           if (r[0] === arenaWay && a.z <= 11725.6 && a.z > 11190) continue;
           const extra = lateralSpace(r, l, a.z);
           const q = sign * (w / 2 + extra);
@@ -2400,7 +2393,13 @@ export class World {
       ground.material.addEventListener("dispose", () => shade.map.dispose());
     if (this.reflection) ground.layers.set(1);
     group.add(ground);
-    for (const local of [junction, intersection, commercial, promenade]) {
+    for (const local of [
+      junction,
+      intersection,
+      commercial,
+      promenade,
+      schoolRoad,
+    ]) {
       if (!local?.xyz.length) continue;
       const mesh = local.mesh(
         this.ortho,

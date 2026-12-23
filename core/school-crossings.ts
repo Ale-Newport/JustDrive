@@ -1,0 +1,75 @@
+import type { Walker } from "./crossing.ts";
+import type { Pose } from "./network.ts";
+import { at, frame } from "./light-frame.ts";
+import { albahaca, curb, laneCentre, schoolRows } from "./saramago.ts";
+
+type Body = Pose & { v?: number; bus?: number };
+type Trip = { start: number; direction: number; depart?: number };
+const span = curb + 0.82;
+
+export class SchoolCrossings {
+  walkers: Walker[] = [];
+  requested = new Set<number>();
+  private trips: (Trip | undefined)[] = [];
+  tick(time: number, player: Body, cars: Body[], buses: Body[]) {
+    this.walkers = [];
+    this.requested.clear();
+    const here = frame(player, albahaca);
+    for (const [j, row] of schoolRows.entries()) {
+      if (Math.hypot(here.u - row.u, here.q) > 195) {
+        this.trips[j] = undefined;
+        continue;
+      }
+      const trip = (this.trips[j] ??= {
+        start: time + 3 + j * 8,
+        direction: j ? -1 : 1,
+      });
+      if (time < trip.start) continue;
+      this.requested.add(row.node);
+      // Both lanes share the same zebra. A bus leaving either platform or a
+      // vehicle committed to the bend into Hoya can still be in the crossing.
+      const unsafe = (p: Body) => {
+        const { u, q } = frame(p, albahaca);
+        const d = row.u - u;
+        if (Math.abs(q - laneCentre) > span + 0.6 || Math.abs(d) > 96)
+          return false;
+        const v = (p.v ?? 0) * Math.cos(p.yaw - albahaca.yaw);
+        const bus = p.bus !== undefined;
+        const margin = bus ? 7.3 : 4.7;
+        return (
+          Math.abs(d) < margin ||
+          (d * v > 0 &&
+            ((Math.abs(v) > 0.22 && Math.abs(d) < (bus ? 12 : 9)) ||
+              Math.abs(d) < margin + 0.72 * Math.abs(v) + (v * v) / 6))
+        );
+      };
+      if (
+        trip.depart === undefined &&
+        time >= trip.start + 1 &&
+        !unsafe(player) &&
+        !cars.some(unsafe) &&
+        !buses.some(unsafe)
+      )
+        trip.depart = time;
+      const progress =
+        trip.depart === undefined
+          ? 0
+          : Math.min(1, ((time - trip.depart) * 1.31) / (2 * span));
+      this.walkers.push({
+        ...at(
+          row.u,
+          laneCentre + trip.direction * span * (2 * progress - 1),
+          albahaca,
+        ),
+        yaw: albahaca.yaw + (trip.direction * Math.PI) / 2,
+        walking: trip.depart !== undefined,
+        progress,
+      });
+      if (progress === 1)
+        this.trips[j] = {
+          start: time + 22 + 6 * j,
+          direction: -trip.direction,
+        };
+    }
+  }
+}

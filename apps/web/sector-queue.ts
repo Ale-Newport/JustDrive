@@ -1,3 +1,39 @@
+type Point = { x: number; z: number };
+const cell = (p: Point) => ({
+  x: Math.floor(p.x / 160),
+  z: Math.floor(p.z / 160),
+});
+
+// On a start just short of a boundary, prepare the window we are about to
+// enter. Even the smallest window still includes the player's own cell.
+// Drop the prediction after crossing or backing away, never on a timer.
+export class DepartureWindow {
+  private initial?: Point;
+  private next?: Point;
+  prepare(p: Point & { yaw: number }) {
+    this.initial = { x: p.x, z: p.z };
+    this.next = cell({
+      x: p.x + 12 * Math.cos(p.yaw),
+      z: p.z + 12 * Math.sin(p.yaw),
+    });
+  }
+  focus(p: Point) {
+    const current = cell(p);
+    if (this.next && this.initial) {
+      const close = Math.hypot(p.x - this.initial.x, p.z - this.initial.z) < 12;
+      if (
+        close &&
+        (current.x !== this.next.x || current.z !== this.next.z) &&
+        current.x === Math.floor(this.initial.x / 160) &&
+        current.z === Math.floor(this.initial.z / 160)
+      )
+        return this.next;
+      this.initial = this.next = undefined;
+    }
+    return current;
+  }
+}
+
 // Networking can proceed in parallel. Once the source tiles arrive, let
 // only one distant sector start its CPU mesh construction in each frame.
 // The vehicle's own sector always bypasses this queue.

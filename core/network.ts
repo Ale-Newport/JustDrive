@@ -94,7 +94,12 @@ import {
 } from "./fondos.ts";
 import { arenaWay, arenaPaint, arenaArea, arenaRamp } from "./matias.ts";
 import patios from "./patios.json";
-import { schoolPaint } from "./saramago.ts";
+import {
+  schoolPaint,
+  schoolContact,
+  schoolWay,
+  schoolArea,
+} from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
@@ -420,9 +425,7 @@ export class Network {
       Math.abs(p.z - 11510) < 9 &&
       (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
         distance(this.node(this.to(Math.abs(i))), south) < 0.3);
-    const school =
-      way?.[0] === 44886592 &&
-      (Math.abs(p.z - 10801.7) < 8 || Math.abs(p.z - 10662.5) < 8);
+    const school = way && schoolWay(way[0]) && p.z >= 10648 && p.z <= 10814;
     const fondos =
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
@@ -526,6 +529,7 @@ export class Network {
             hoya ||
             park ||
             shopping ||
+            school ||
             felo ||
             rotunda ||
             ramp ||
@@ -541,46 +545,58 @@ export class Network {
           (patch.material === "asphalt" || patch.material === "paint")
         ) {
           const yaw = p.yaw + (p.tyres?.[patches.length]?.steer ?? 0);
-          const share = felo
-            ? avenueArea(felo, point, yaw, s.tread, scale)
-            : rotunda && (!shopping || !boulevard(shopping.way, point, -5.7))
-              ? farinosArea(point, yaw, s.tread, scale)
-              : circle || junction
-                ? Math.min(
-                    1,
-                    (circle ? feriaArea(point, yaw, s.tread, scale) : 0) +
-                      (junction ? alferezArea(point, yaw, s.tread, scale) : 0) +
-                      (hoya ? homeArea(point, yaw, s.tread, scale) : 0),
-                  )
-                : arena
-                  ? arenaArea(point, yaw, s.tread, scale)
-                  : oval
-                    ? diazArea(point, yaw, s.tread, scale)
-                    : flick || hillside
-                      ? Math.min(
-                          1,
-                          (flick ? flickArea(point, yaw, s.tread, scale) : 0) +
-                            (hillside
-                              ? upperArea(point, yaw, s.tread, scale)
-                              : 0),
-                        )
-                      : bends
-                        ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
-                        : ramp
-                          ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
-                          : shopping
-                            ? mallArea(shopping, point, yaw, s.tread, scale)
-                            : fondos
-                              ? fondosArea(
-                                  point,
-                                  yaw,
-                                  s.tread,
-                                  this.twoLaneCourse,
-                                  scale,
-                                )
-                              : lights && !hoya
-                                ? signalArea(lights, point, yaw, s.tread, scale)
-                                : homeArea(point, yaw, s.tread, scale);
+          const share = school
+            ? schoolArea(point, yaw, s.tread, scale)
+            : felo
+              ? avenueArea(felo, point, yaw, s.tread, scale)
+              : rotunda && (!shopping || !boulevard(shopping.way, point, -5.7))
+                ? farinosArea(point, yaw, s.tread, scale)
+                : circle || junction
+                  ? Math.min(
+                      1,
+                      (circle ? feriaArea(point, yaw, s.tread, scale) : 0) +
+                        (junction
+                          ? alferezArea(point, yaw, s.tread, scale)
+                          : 0) +
+                        (hoya ? homeArea(point, yaw, s.tread, scale) : 0),
+                    )
+                  : arena
+                    ? arenaArea(point, yaw, s.tread, scale)
+                    : oval
+                      ? diazArea(point, yaw, s.tread, scale)
+                      : flick || hillside
+                        ? Math.min(
+                            1,
+                            (flick
+                              ? flickArea(point, yaw, s.tread, scale)
+                              : 0) +
+                              (hillside
+                                ? upperArea(point, yaw, s.tread, scale)
+                                : 0),
+                          )
+                        : bends
+                          ? paintArea(point.x, point.z, yaw, s.tread, 0, scale)
+                          : ramp
+                            ? rampArea(point.x, point.z, yaw, s.tread, 0, scale)
+                            : shopping
+                              ? mallArea(shopping, point, yaw, s.tread, scale)
+                              : fondos
+                                ? fondosArea(
+                                    point,
+                                    yaw,
+                                    s.tread,
+                                    this.twoLaneCourse,
+                                    scale,
+                                  )
+                                : lights && !hoya
+                                  ? signalArea(
+                                      lights,
+                                      point,
+                                      yaw,
+                                      s.tread,
+                                      scale,
+                                    )
+                                  : homeArea(point, yaw, s.tread, scale);
           // The Hoya index unites both sets of markings at the shared boundary.
           if (share > 0) {
             patch.paintShare = share;
@@ -603,6 +619,7 @@ export class Network {
           avenueContact(felo, point, p.yaw, patch, s.tread, steer, scale);
         if (shopping)
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
+        if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (arena) arenaRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (hillside) upperRamp(point, p.yaw, patch, s.tread, steer, scale);
         if (flick) flickRamp(point, p.yaw, patch, s.tread, steer, scale);
@@ -868,8 +885,18 @@ export class Network {
         prev && p.yaw !== undefined && !spawn
           ? Math.sin(p.yaw - this.segment(i).yaw) ** 2
           : 0;
+      // Near the end of the island the service road joins Hoya at a
+      // shallow angle. Keep a tracked through lane until the paths split.
+      const joiningSchool =
+        w[0] === 158895484 &&
+        p.z < 10825 &&
+        prev &&
+        !spawn &&
+        schoolWay(this.way(prev)[0]) &&
+        this.way(prev)[0] !== w[0];
       const score =
         h.d +
+        (joiningSchool ? 2.45 : 0) +
         2.85 * misalignment +
         (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
         (prev && this.way(prev)[8] !== w[8] ? 5 : 0);

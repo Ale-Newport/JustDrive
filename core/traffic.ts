@@ -47,7 +47,15 @@ import {
 import { CycleTraffic } from "./cycling.ts";
 import { arenaCrossings, arenaWay } from "./matias.ts";
 import { Service, type Coach, busBody } from "./transit.ts";
-import { albahaca, halfLane, laneCentre, busBays } from "./saramago.ts";
+import { SchoolCrossings } from "./school-crossings.ts";
+import {
+  schoolCrossing,
+  schoolSetback,
+  albahaca,
+  halfLane,
+  laneCentre,
+  busBays,
+} from "./saramago.ts";
 import { local, offset } from "./parking.ts";
 import { passageSpeed } from "./calming.ts";
 import { approachingEntry, ringLane, type Lane } from "./ring-lanes.ts";
@@ -162,6 +170,7 @@ function passage(net: Network, i: number, time: number) {
     return upperPhase(id, time).progress;
   }
   if (
+    schoolCrossing(node) ||
     crossingAt(net.controls.get(id)?.[1]) ||
     refugeNodes.has(net.controls.get(id)?.[1] ?? 0)
   )
@@ -199,6 +208,7 @@ export class Traffic {
   stadium?: ParkCrossing;
   cycles = new CycleTraffic();
   avenue = new AvenueCrossings();
+  school = new SchoolCrossings();
   commercial = new AvenueCrossings("mall");
   random: () => number;
   net: Network;
@@ -252,7 +262,8 @@ export class Traffic {
       if (light && (1 - t) * net.len(i) < stopEdge(light, i) + 3.1 + 4 / 5)
         continue;
       if (
-        (crossingAt(applies(net, i)?.[1]) ||
+        (schoolCrossing(applies(net, i)?.[1]) ||
+          crossingAt(applies(net, i)?.[1]) ||
           refugeNodes.has(applies(net, i)?.[1] ?? 0) ||
           applies(net, i)?.[1] === upperRoad.node ||
           flickWalk(applies(net, i)?.[1])) &&
@@ -321,6 +332,7 @@ export class Traffic {
     if (this.density)
       this.avenue.tick(time, player, this.agents, this.service.actors);
     if (this.density) {
+      this.school.tick(time, player, this.agents, this.service.actors);
       this.commercial.tick(
         time,
         player,
@@ -335,7 +347,9 @@ export class Traffic {
     }
     const requested = (node?: number) =>
       !!node &&
-      (this.avenue.requested.has(node) || this.commercial.requested.has(node));
+      (this.school.requested.has(node) ||
+        this.avenue.requested.has(node) ||
+        this.commercial.requested.has(node));
     this.service.tick(
       dt,
       time,
@@ -562,7 +576,9 @@ export class Traffic {
           phase === "red" ||
           (phase === "amber" && distance > 4.8 + (a.v * a.v) / 8) ||
           (crossing &&
-            (requested(ahead?.[1]) || passage(net, a.next, time) !== null))
+            ((requested(ahead?.[1]) &&
+              (!schoolCrossing(ahead?.[1]) || distance > 5.4)) ||
+              passage(net, a.next, time) !== null))
         )
           // A very short STOP approach must still be entered for the dwell
           // timer on that edge to run. Limit entry to a walking pace.
@@ -574,9 +590,11 @@ export class Traffic {
                   (crossing
                     ? refugeNodes.has(ahead?.[1] ?? 0)
                       ? 4
-                      : crossingAt(ahead?.[1])
-                        ? 4.65
-                        : stopEdge(signalPlan(ahead?.[1]), a.next)
+                      : schoolCrossing(ahead?.[1])
+                        ? schoolSetback(ahead![1], a.next)
+                        : crossingAt(ahead?.[1])
+                          ? 4.65
+                          : stopEdge(signalPlan(ahead?.[1]), a.next)
                     : 0.83),
           );
         if (Math.abs(turn) > 0.45)
@@ -594,6 +612,7 @@ export class Traffic {
       // The target centre stops 7.75 m before an avenue crossing. A car
       // settling under braking can pass 7.5 m while still in front of the
       // stripes. Keep its yield until the walker clears the carriageway.
+      const schoolWalk = kind === "crossing" && schoolCrossing(control?.[1]);
       const avenueWalk = kind === "crossing" && crossingAt(control?.[1]);
       if (control?.[1] === upperRoad.node || flickWalk(control?.[1]))
         gap = Math.min(gap, upperGap(i, d));
@@ -603,7 +622,7 @@ export class Traffic {
         (kind === "stop" && !a.done) ||
         (kind === "crossing" &&
           ((requested(control?.[1]) &&
-            d > (refuge || avenueWalk ? 5.4 : 7.5)) ||
+            d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
             passage(net, i, time) !== null))
       ) {
         gap = Math.min(
@@ -612,9 +631,11 @@ export class Traffic {
             (kind === "crossing"
               ? refuge
                 ? 4
-                : avenueWalk
-                  ? 4.65
-                  : stopEdge(signalPlan(control?.[1]), i)
+                : schoolWalk
+                  ? schoolSetback(control![1], i)
+                  : avenueWalk
+                    ? 4.65
+                    : stopEdge(signalPlan(control?.[1]), i)
               : 0.83),
         );
         if (kind === "stop" && d < 5.2 && a.v < 0.4) {

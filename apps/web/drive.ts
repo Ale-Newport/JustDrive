@@ -34,6 +34,7 @@ import {
   reversePose,
   ReverseBayLesson,
 } from "../../core/reverse-bay.ts";
+import { schoolWay } from "../../core/saramago.ts";
 import { fixtures, nearPad, padPavement, slot } from "../../core/forecourt.ts";
 import { StartLesson } from "../../core/start-lesson.ts";
 import { StartPlot } from "./start-plot.ts";
@@ -426,6 +427,7 @@ export async function drive(
     start = { edge: incident.edge, t: net.project(c, incident.edge).t };
   }
   try {
+    view.world.departure.prepare(c);
     await view.world.update(c);
   } catch (e) {
     engine.close();
@@ -1611,7 +1613,7 @@ export async function drive(
         ? centralCurb(c)
         : way === fondosWay
           ? fondosCurb(c, net.twoLaneCourse)
-          : way === 44886592
+          : schoolWay(way)
             ? schoolCurb(c)
             : way === arenaWay
               ? arenaCurb(c)
@@ -1705,6 +1707,11 @@ export async function drive(
     view.world.avenueWalkers = traffic.commercial.walkers.length
       ? [...traffic.avenue.walkers, ...traffic.commercial.walkers]
       : traffic.avenue.walkers;
+    if (traffic.school.walkers.length)
+      view.world.avenueWalkers = [
+        ...view.world.avenueWalkers,
+        ...traffic.school.walkers,
+      ];
     if (traffic.cycles.outer.person)
       view.world.avenueWalkers = [
         ...view.world.avenueWalkers,

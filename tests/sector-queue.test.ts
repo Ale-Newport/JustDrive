@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SectorQueue } from "../apps/web/sector-queue.ts";
+import { SectorQueue, DepartureWindow } from "../apps/web/sector-queue.ts";
 function scheduler() {
   const callbacks = new Map<number, () => void>();
   let id = 0;
@@ -82,4 +82,43 @@ test("Alférez · un sector pesado vuelve a la cola entre fases y deja de espera
   assert.equal(callbacks.size, 0);
   time = 87;
   assert.equal(pause(), undefined);
+});
+
+test("Albahaca · el primer sector al avanzar ya está cargado y un retroceso vuelve al sector de Hoya", () => {
+  const start = { x: 45937.847, z: 10719.217, yaw: 1.68807 };
+  const w = new DepartureWindow();
+  const first = { x: 287, z: 66 },
+    next = { x: 287, z: 67 };
+  assert.deepEqual(w.focus(start), first);
+  w.prepare(start);
+  assert.deepEqual(w.focus(start), next);
+  assert.deepEqual(w.focus({ ...start, z: 10719.95 }), next);
+  assert.deepEqual(w.focus({ ...start, z: 10721 }), next);
+  assert.deepEqual(w.focus(start), first);
+  w.prepare(start);
+  assert.deepEqual(w.focus({ ...start, z: start.z - 13 }), first);
+  assert.deepEqual(w.focus(start), first);
+});
+test("La ventana de salida conserva el centro real incluso en los dos sentidos de una diagonal y al saltar de ubicación", () => {
+  for (const yaw of [
+    Math.PI / 4,
+    Math.PI * 1.25,
+    Math.PI * 0.75,
+    -Math.PI / 4,
+  ]) {
+    const w = new DepartureWindow();
+    const x = 160 - Math.sign(Math.cos(yaw)),
+      z = 160 - Math.sign(Math.sin(yaw));
+    w.prepare({ x, z, yaw });
+    const target = w.focus({ x, z });
+    assert.deepEqual(target, { x: +(x < 160), z: +(z < 160) });
+    assert.ok(
+      Math.max(
+        Math.abs(Math.floor(x / 160) - target.x),
+        Math.abs(Math.floor(z / 160) - target.z),
+      ) <= 1,
+    );
+    assert.deepEqual(w.focus({ x: 1600, z: 1600 }), { x: 10, z: 10 });
+    assert.deepEqual(w.focus({ x, z }), { x: +(x > 160), z: +(z > 160) });
+  }
 });

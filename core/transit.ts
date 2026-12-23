@@ -20,7 +20,14 @@ import {
 } from "./contact.ts";
 import { local, offset } from "./parking.ts";
 import { cars } from "./vehicle.ts";
-import { albahaca, halfLane, curb, laneCentre } from "./saramago.ts";
+import {
+  schoolCrossing,
+  schoolSetback,
+  albahaca,
+  halfLane,
+  curb,
+  laneCentre,
+} from "./saramago.ts";
 
 export const busBody = {
   length: 10.4,
@@ -395,12 +402,14 @@ export class Bus {
       if (d > busBody.length / 2 + 2.2 && d < 60 && walk(crossing.edge)) {
         const node = net.controls.get(net.to(crossing.edge))?.[1];
         const lights = signalPlan(node);
-        if (crossingAt(node) && d < 9.7) continue;
+        if ((schoolCrossing(node) || crossingAt(node)) && d < 9.7) continue;
         const reserve = lights
           ? -lights.stop + 0.43
-          : crossingAt(node)
-            ? 4.85
-            : 3.85;
+          : schoolCrossing(node)
+            ? schoolSetback(node!, crossing.edge) + 0.35
+            : crossingAt(node)
+              ? 4.85
+              : 3.85;
         remaining = Math.min(remaining, d - busBody.length / 2 - reserve);
       }
     }

@@ -370,6 +370,14 @@ En la web elige **Academia → 10. Tráfico urbano → Otra práctica · Salida 
 
 En conducción libre, busca **Guagua 35** o selecciona uno de los dos inicios de **Punto de partida**. Con tráfico bajo, medio o alto puedes encontrar una guagua por sentido. El mapa de detalle muestra números de parada. Se simula [una sección de la línea](palmas.md#línea-35-y-calle-albahaca) con tiempos propios, sin información en directo.
 
+### Los dos pasos de Albahaca
+
+En **Punto de partida → Guagua 35 · Albahaca hacia La Ballena**, activa el tráfico y sigue recto. Al pasar las cuatro bandas verás la parada **670** a tu derecha. La **663** queda enfrente. Si la guagua te tapa el paso de peatones, espera a recuperar la visibilidad. Los peatones pueden venir de cualquiera de las dos aceras.
+
+Para recorrerlo en sentido contrario, elige **Guagua 35 · Hoya del Enamorado (IES José Saramago)**. La entrada a Albahaca comparte asfalto con un acceso lateral. Después del primer paso quedan la parada 663 y los estacionamientos. El segundo grupo de bandas anuncia la aproximación al paso norte. Con lluvia, compara el agarre sobre las líneas blancas y sobre el asfalto. Los recorridos y las distancias simuladas se detallan en [las pruebas de Albahaca](pruebas.md#albahaca-y-las-paradas-663-y-670).
+
+![Paso de peatones con lluvia entre Hoya y las dos paradas](media/albahaca-paso.jpg)
+
 ### Frenada en Manuel de Falla
 
 Entra en **Academia → 8. Frenada progresiva**. La demostración usa el compacto automático y no guarda una sesión. Elige **Preparar salida** y luego **Iniciar conducción** para practicar con tu coche y tus ajustes. Si buscas el paso sin el ejercicio, elige **Paso elevado de Manuel de Falla** como punto de partida en conducción libre.

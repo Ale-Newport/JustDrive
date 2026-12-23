@@ -144,7 +144,9 @@ En **Academia** los 25 temas tienen demostración y hay 27 recorridos o ejercici
 
 ![Práctica del tema 25 con un peatón ante el semáforo de Hoya del Enamorado](docs/media/hoya-tema25.jpg)
 
-Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca.
+Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para [facilitar la incorporación de la línea 35](docs/uso.md#salida-de-una-guagua) y practicar la parada antes del paso de peatones de Albahaca. Para ver a los peatones y las dos guaguas en conducción libre, selecciona [una de las dos salidas](docs/uso.md#los-dos-pasos-de-albahaca) y activa el tráfico.
+
+![Cabina en la práctica de la línea 35 al dejar salir a la guagua de la parada 670](docs/media/albahaca-guagua.jpg)
 
 ![Vista del simulador desde la acera junto a la parada 663 hacia Auditorio](docs/media/guagua-35.png)
 

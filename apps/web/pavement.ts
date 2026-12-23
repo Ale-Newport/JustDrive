@@ -1,3 +1,4 @@
+import { schoolDrains } from "../../core/saramago.ts";
 import { avenueDrains } from "../../core/avenue.ts";
 import { mallGrates, mallLocal } from "../../core/mall.ts";
 import { alferezGrates } from "../../core/alferez.ts";
@@ -115,6 +116,7 @@ const inlets = [
   ...alferezGrates,
   ...mallGrates.map(mallLocal),
   ...avenueDrains,
+  ...schoolDrains,
 ].map(
   ({ a, b }) => "vec4(" + [...a, ...b].map((n) => n.toFixed(5)).join(",") + ")",
 );
