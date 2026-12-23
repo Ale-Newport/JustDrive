@@ -451,6 +451,24 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### La zona de juegos y las aceras de Barranco La Ballena
+
+El [parque infantil 1300774477](https://www.openstreetmap.org/way/1300774477) conserva su perímetro. Se revisó la posición de las cubiertas con los tres [recortes del IGN que incluyen la plaza](../geo/north.json). El [cálculo reproducible](../geo/plaza_play.py) utiliza píxeles de 10 cm en un disco de 6,4 m de radio. Selecciona regiones contiguas de 75 píxeles o más donde el azul supera 73 y aventaja al rojo en más de 18 unidades. Las cifras de la tabla son los centros de las regiones en metros respecto a E 456365,48 y N 3109871,40 de REGCAN95, huso 28. El primer valor crece hacia el este y el segundo hacia el sur.
+
+| Ortofoto | Grupo occidental | Grupo oriental |
+| --- | --- | --- |
+| Máxima actualidad | −237,190 · 9,967 | −235,406 · 9,894 |
+| 2021 | −237,016 · 10,045 | −235,472 · 9,967 |
+| 2018 | −237,091 · 9,962 | Sin grupo separado |
+
+El modelo sitúa cada cubierta en el promedio de los dos vuelos en los que se distinguen ambas. La distancia entre los centros pasa de 2,30 a 1,67 m. La precisión numérica del [registro](../core/plaza-play.json) permite repetir el ajuste. Los colores por sí solos no identifican un equipo ni prueban que hubiese un único juego en 2018. La altura, los escalones, la pasarela y el tobogán son interpretaciones.
+
+![Cubiertas azul y turquesa y vista hacia el aparcamiento, con lluvia](media/plaza-juegos.jpg)
+
+Los dos recorridos a pie se apoyan en los extremos exteriores de los pasos cortos. El primero termina a 94 cm del centro del [buzón 13591443828](https://www.openstreetmap.org/node/13591443828). El segundo sigue la acera por fuera del [jardín 1300774478](https://www.openstreetmap.org/way/1300774478). El buzón, los dieciséis grupos de plantas, los puntos de giro de las personas y las rasantes transversales son aproximaciones visuales. Los arbustos no añaden colisiones.
+
+![Vista del buzón y de la acera hacia el paso de entrada](media/plaza-buzon.jpg)
+
 ### Dos fachadas en la pendiente de Virgen del Pilar
 
 Los dos frentes que miran hacia el solar proceden de las huellas de **lp-1** que empiezan en las coordenadas locales (46.136,4 m, 10.089,1 m) y (46.172,7 m, 10.032,6 m). Cada polígono tiene 36 vértices. Se conserva la altura de 31 m registrada en la capa, el perímetro y el volumen de colisión.

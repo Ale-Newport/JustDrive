@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Del buzón al parque
+
+En **Conducción libre**, activa el tráfico y elige **Plaza Barranco La Ballena · Salida**. Al llegar al paso de salida, mira a la derecha hacia el jardín y a la izquierda hacia la marquesina. La persona que viene por el paseo puede girar hacia el paso de salida. La acera junto a los juegos tiene un recorrido de unos 9,5 m antes del rebaje. En el otro extremo del aparcamiento, el acceso junto al buzón amarillo mide unos 5,1 m en el modelo.
+
+![Paso por la acera junto al jardín de la plaza](media/plaza-jardin.jpg)
+
+En **Centro Comercial Siete Palmas**, observa las dos calzadas por separado. Tras una espera larga, el peatón acerca el pie atrasado. Si llega otro vehículo cuando la persona reanuda el paso, puede volver a apoyar el pie antes de completar la zancada. En el refugio, la persona puede parar y comprobar el siguiente cruce. Una vez en la segunda calzada, su velocidad puede volver a cambiar.
+
+La [imagen de la guagua](media/felo-guagua.jpg) procede de un ensayo con dos vehículos en Pintor Felo Monzón. El rótulo «En pruebas» distingue esa escena del servicio de líneas del simulador. Los coches y las guaguas de las pruebas siguen trayectorias programadas. La posición de los actores y la llegada de una guagua concreta no están garantizadas en conducción libre.
+
 ### Esperas en pleno cruce
 
 Activa el tráfico en **Conducción libre** y elige **Virgen del Pilar · Paso de los portales** o **Centro Comercial Siete Palmas**. Fíjate en las dos aceras y, en Pintor Felo Monzón, en la mediana. Un peatón puede detenerse en la calzada, mirar hacia un vehículo y seguir desde el mismo lugar. En la simulación el paso permanece ocupado aunque la persona deje de andar. Al llegar al refugio espera por separado para entrar en la otra calzada.

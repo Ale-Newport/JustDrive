@@ -1,5 +1,70 @@
 # Validación de JustDrive
 
+## Frenada a la salida de Doctor Julio Barry
+
+El 23 de diciembre de 2026 se reprodujeron dos maniobras entre Virgen del Pilar y la plaza con doce coches, dos direcciones, cinco momentos de salida, dos puntos de frenada y cuatro combinaciones de giro en una cola de tres coches. Los peatones estaban activos. El conductor automático del [ensayo](../tools/barry-brake.mjs) frena a fondo a 2,4 o 6,2 m del inicio del tramo de salida, espera tres segundos detenido y vuelve a arrancar. La consigna es de 4,65 o 5,7 m/s según la posición de frenada. Se utiliza el [coche con transmisión, suspensión y neumáticos a 120 Hz](ingenieria.md#segunda-llegada-al-paso-y-vehículos-largos).
+
+| Medición del simulador | Seco | Agua de 3 mm |
+| --- | ---: | ---: |
+| Frenadas con posterior arranque y recorrido completo | 960 | 960 |
+| Paradas ante la barra y salidas de la cola | 2.880 | 2.880 |
+| Frenadas en las que intervino el ABS | 864 | 960 |
+| Distancia máxima en planta desde la orden hasta bajar de 0,03 m/s | 2,472 m | 3,099 m |
+| Carga delantera máxima durante la frenada | 84,0 % | 75,5 % |
+| Cabeceo absoluto máximo | 0,01894 rad | 0,01278 rad |
+| Hueco mínimo entre el jugador y un coche de la cola | 0,348 m | 0,460 m |
+| Hueco mínimo entre el jugador y un peatón | 4,391 m | 4,392 m |
+
+Las separaciones se midieron a 30 Hz. Los máximos de cada fila pueden proceder de coches distintos. Son resultados de un controlador en dos curvas y con velocidades bajas. La medición no incluye el tiempo de reacción de un conductor real.
+
+### Guagua en la curva y en el paso de Siete Palmas
+
+En la primera serie seca de 768 encuentros con una guagua fallaron 50. En la aproximación desde la plaza, el giro hacia el sur dejaba menos de 15 cm entre vehículos. Se observó un hueco de 2,2 cm. Tras cambiar la espera en el STOP se completaron 768 casos en seco y 768 con lluvia, con un mínimo de 66,7 cm entre guagua y coche en ambos grupos. Hubo 4.608 paradas ante la barra y otras tantas salidas. Se usó un vehículo largo con recorrido prescrito en lugar del coche del jugador. La circulación simultánea de los dos queda pendiente. El [ensayo](../tools/barry-flow.mjs) no da de alta una línea en el barrio.
+
+En Pintor Felo Monzón se reprodujeron una aproximación, una comprobación con el carril de al lado libre, una espera con un coche que pasa y la reanudación. La persona y el turismo mantuvieron al menos 1,46 m en el recorrido hasta la última captura. La [prueba del parabrisas](../tests/coach-glass.test.ts) comprueba las dos articulaciones de cada escobilla y su posición durante 600 muestras. En las vistas lluviosas se midió un desplazamiento horizontal de 16 cm entre los extremos observados en seis fotogramas. En las dos condiciones secas las escobillas permanecieron aparcadas.
+
+![Visibilidad desde el paso de Felo Monzón con una guagua de ensayo bajo la lluvia](media/felo-escobillas.jpg)
+
+### Dos interrupciones y el acceso al parque
+
+* En un primer ensayo una persona tardó más de 20 s en completar un solo paso después de volver a arrancar. Al corregir el ritmo todavía quedaban 23,2 cm de separación en la peor segunda llegada. Con la pisada acortada, se completaron las [228 secuencias de doble interrupción](../tests/crossing-restart.test.ts), 114 con cambio de sentido del segundo vehículo y 48 en la mediana. Se obtuvieron 55,1 y 55,0 cm de separación mínima para la primera y la segunda llegada. El desplazamiento entre muestras de una misma suela apoyada fue inferior a 0,001 mm sobre el plano inclinado del ensayo.
+* Las 180 pruebas con una sola llegada se repitieron con el nuevo movimiento de descanso. De 29.288 muestras de espera, en 20.558 ya se había recogido el pie atrasado. El hueco mínimo entre las envolventes siguió siendo de 51,5 cm.
+* En las [dos aceras de la plaza](palmas.md#la-zona-de-juegos-y-las-aceras-de-barranco-la-ballena) se probaron 181 estaciones por camino y cinco posiciones transversales en cada estación. La discrepancia máxima respecto a la malla pasó de 37,02 a 9,02 mm tras ajustar el relleno a la pendiente de cada rebaje. La comparación se hace con los triángulos del simulador. Faltan cotas de campo.
+* Al repetir las pruebas anteriores se completaron 768 llegadas triples, 768 colas, 3.328 secuencias con el jugador siguiendo una trayectoria prescrita y 3.328 más con peatones. Se repitieron también los seis grupos de `pilar-drive.mjs`, con 1.344 recorridos en total.
+* Se inspeccionaron 116 vistas en Chrome, 18 en Hoya y 11 en Siete Palmas para cada condición. Se utilizaron día seco, día con lluvia, noche seca en calidad baja y noche con lluvia. Hubo nueve informes de conducción libre en Edge, WebKit y Firefox, desde la plaza, Barry y Felo Monzón. Tras incorporar el ensayo de restauración del destino HDR, pasaron 673 pruebas de Node y cuatro de Python. La compilación muestra el aviso de Vite por tamaño de los módulos.
+
+### Preparación de la calle en Diego Betancor Suárez
+
+En un Apple M2 Max a 1.920 × 1.080 se comparó la misma salida de noche con lluvia, con un perfil temporal de Electron por versión. En la primera ejecución se acumularon 7,426 s en llamadas lentas a `getProgramInfoLog`. Una sola de ellas coincidió con 2,885 s de espera al abrir la cabina. Tras [adelantar el enlace de los materiales](ingenieria.md#preparación-de-materiales-de-la-cabina-y-del-firme), el envío inicial de los programas ocupó 28 y 29 ms.
+
+| Medición | Antes | Con envío anticipado |
+| --- | ---: | ---: |
+| Apertura del menú con perfil nuevo | 2,721 s | 6,562 s |
+| Preparación de la calle con perfil nuevo | 10,393 s | 3,723 s |
+| Preparación de la calle en la segunda apertura | 3,688 s | 3,412 s |
+| Enlaces de programas por arranque | 50 | 52 |
+| Enlaces adicionales durante la conducción | 0 | 0 |
+| Mayor intervalo de presentación en las dos aperturas | 26,0 ms | 34,9 ms |
+
+Se observaron 1.542 intervalos antes y 1.493 después, con una velocidad máxima de 23 km/h. Ninguno superó 50 ms. El menú tardó más en el primer inicio de la segunda serie. Las cachés de controladores pueden reutilizar programas entre perfiles y la duración de cada serie es breve. Estas cifras no permiten atribuir al cambio toda la reducción observada ni predecir la fluidez en equipos modestos. Se reproduce con `node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames --trace-programs` tras compilar.
+
+### Repetición de los ensayos de la plaza
+
+Con los datos locales de [ingeniería](ingenieria.md), ejecutar desde la raíz. Las vistas requieren el servidor de desarrollo abierto en 127.0.0.1 y los recortes geográficos requieren los tres vuelos registrados en `geo/north.json`.
+
+```sh
+npm run build
+npm test
+.venv/bin/python -m unittest discover geo
+.venv/bin/python geo/plaza_play.py --check
+.venv/bin/python geo/barry.py --check
+node --import tsx tools/barry-flow.mjs --brake --full
+node --import tsx tools/barry-flow.mjs --coach --full
+node --import tsx tools/pilar-drive.mjs --barry
+node tools/park-front.mjs --mall --rain coachBlind coachLook coachWait coachClear
+node tools/park-front.mjs --saramago diegoPilarPlazaPlan diegoPilarPlazaPost diegoPilarPlazaPostBox diegoPilarPlazaPlay diegoPilarPlazaPlayHigh
+```
+
 ## Espera peatonal en Hoya y Siete Palmas
 
 El 23 de diciembre de 2026 se introdujo un turismo a 13 m del eje de marcha del peatón, a 7 m/s, cuando la persona ya había recorrido el 21 % de la primera calzada. Antes del cambio se solapaban los rectángulos del peatón y el coche tanto en Virgen del Pilar como en Pintor Felo Monzón.
