@@ -11,35 +11,82 @@ import {
 import { resolve } from "node:path";
 import assert from "node:assert/strict";
 
-export async function studyBuild() {
+// Electron's custom protocol can omit the graph files from resource
+// timing. Add marks to a disposable build without changing the app.
+const menuMarkers = {
+  "web/main.ts": [
+    [
+      'preview = mod.preview($("vehicle"));',
+      'performance.mark("jd-menu-preview-start");',
+    ],
+    [
+      'update();\n  })\n  .catch(() => toast("La vista 3D requiere WebGL 2"));',
+      'performance.mark("jd-menu-preview-end");',
+    ],
+    [
+      'map = new Island($("island"), net);',
+      'performance.mark("jd-menu-map-network");',
+    ],
+    [
+      "map.onSelect = (e, t) => select(e, t, false);",
+      'performance.mark("jd-menu-map-ui");',
+    ],
+    [
+      "document.fonts.ready.then(() => map.draw());",
+      'performance.mark("jd-menu-map-ready");',
+    ],
+  ],
+  "network.ts": [
+    [
+      "const meta: Manifest = JSON.parse(",
+      'performance.mark("jd-menu-map-start");',
+    ],
+    [
+      "const [p, e, n] = await Promise.all(",
+      'performance.mark("jd-menu-map-manifest");',
+    ],
+    [
+      "return new Network(\n    meta,",
+      'performance.mark("jd-menu-map-binary");',
+    ],
+    ["this.meta = meta;", 'performance.mark("jd-menu-map-parsed");'],
+  ],
+};
+export async function studyBuild(profile = "scene") {
   const app = mkdtempSync(resolve(".cache/study-"));
   const outDir = resolve(app, "dist");
-  const markers = {
-    "view.ts": [
-      [
-        "this.mirrorRefresh = new MirrorRefresh(this.cabin);",
-        "window.studyView=this;",
-      ],
-    ],
-    "world.ts": [
-      ["m.receiveShadow = true;\n    return m;", "g.userData.park=this.park;"],
-    ],
-    "pilar.ts": [
-      [
-        "surface(promenade,",
-        "const startLot=b.xyz.length/3, startFrames=props.xyz.length/3;",
-      ],
-      [
-        "surface(patch,",
-        "b.park=[[startLot,b.xyz.length/3]];props.park=[[startFrames,props.xyz.length/3]];",
-      ],
-      ["let seed = 2179;", "const startPlants=props.xyz.length/3;"],
-      [
-        "// Low dark stone border",
-        "props.park.push([startPlants,props.xyz.length/3]);",
-      ],
-    ],
-  };
+  const markers =
+    profile === "menu"
+      ? menuMarkers
+      : {
+          "view.ts": [
+            [
+              "this.mirrorRefresh = new MirrorRefresh(this.cabin);",
+              "window.studyView=this;",
+            ],
+          ],
+          "world.ts": [
+            [
+              "m.receiveShadow = true;\n    return m;",
+              "g.userData.park=this.park;",
+            ],
+          ],
+          "pilar.ts": [
+            [
+              "surface(promenade,",
+              "const startLot=b.xyz.length/3, startFrames=props.xyz.length/3;",
+            ],
+            [
+              "surface(patch,",
+              "b.park=[[startLot,b.xyz.length/3]];props.park=[[startFrames,props.xyz.length/3]];",
+            ],
+            ["let seed = 2179;", "const startPlants=props.xyz.length/3;"],
+            [
+              "// Low dark stone border",
+              "props.park.push([startPlants,props.xyz.length/3]);",
+            ],
+          ],
+        };
   const done = [];
   await build({
     base: "./",
@@ -53,7 +100,13 @@ export async function studyBuild() {
         enforce: "pre",
         transform(source, id) {
           for (const [key, pairs] of Object.entries(markers)) {
-            if (!id.endsWith("/apps/web/" + key)) continue;
+            const file =
+              profile === "menu"
+                ? key === "network.ts"
+                  ? "/core/"
+                  : "/apps/"
+                : "/apps/web/";
+            if (!id.endsWith(file + key)) continue;
             done.push(key);
             for (const [anchor, insert] of pairs) {
               assert.equal(source.split(anchor).length, 2, anchor);

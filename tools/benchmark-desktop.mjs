@@ -49,7 +49,16 @@ const moving = arena || short || slope || process.argv.includes("--moving");
 const study = process.argv.includes("--study")
   ? await import("./scene-study.mjs")
   : null;
-const directory = study ? await study.studyBuild() : resolve(".");
+const menuStudy = process.argv.includes("--trace-menu");
+assert.ok(
+  !menuStudy || (traceStartup && !study),
+  "Usa --trace-menu junto con --trace-startup y sin --study",
+);
+const directory = study
+  ? await study.studyBuild()
+  : menuStudy
+    ? await (await import("./scene-study.mjs")).studyBuild("menu")
+    : resolve(".");
 for (const launch of study ? ["study"] : ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -83,6 +92,44 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
       );
     await page.waitForSelector("#go:enabled");
     const menuMs = Math.round(performance.now() - begin);
+    if (traceStartup) {
+      // Capture the renderer timeline separately from process startup.
+      // Keep relative times only. Nothing here records profile paths.
+      const menu = await page.evaluate(() => {
+        const nav = performance.getEntriesByType("navigation")[0];
+        const stamp = (n) => (n > 0 ? Math.round(n) : null);
+        const steps = performance
+          .getEntriesByType("mark")
+          .filter((r) => r.name.startsWith("jd-menu-"))
+          .map((r) => [r.name.slice(8), Math.round(r.startTime)]);
+        return {
+          response: stamp(nav?.responseEnd),
+          dom: stamp(nav?.domContentLoadedEventEnd),
+          paint: stamp(
+            performance.getEntriesByName("first-contentful-paint")[0]
+              ?.startTime,
+          ),
+          steps,
+          sampled: Math.round(performance.now()),
+        };
+      });
+      console.log(JSON.stringify({ launch, menu, menuMs }));
+      if (menuStudy)
+        assert.deepEqual(
+          menu.steps
+            .map(([name]) => name)
+            .filter((name) => name.startsWith("map-")),
+          [
+            "map-start",
+            "map-manifest",
+            "map-binary",
+            "map-parsed",
+            "map-network",
+            "map-ui",
+            "map-ready",
+          ],
+        );
+    }
     if (meetingName) {
       await page.click("#place");
       await page
@@ -152,14 +199,25 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
     await setTime(page, process.argv.includes("--night") ? "22" : "17", "3");
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
-    if (traceStartup) await page.evaluate(beginStartupTrace);
     if (tracePrograms) {
       // Opt in only. Reading shader sources can change timings.
       await page.evaluate(() => {
         const proto = WebGL2RenderingContext.prototype;
         const link = proto.linkProgram;
         const entries = [];
+        const records = new WeakMap(),
+          use = proto.useProgram;
         window.programTrace = { entries, driving: false };
+        proto.useProgram = function (program) {
+          const entry = records.get(program);
+          if (entry && !entry.firstUse) {
+            entry.firstUse =
+              window.startupTrace?.phases.at(-1)?.[0] ??
+              (window.programTrace.driving ? "driving" : "other");
+          }
+          return use.call(this, program);
+        };
+        window.programTrace.useHook = proto.useProgram;
         proto.linkProgram = function (program) {
           const shaders = this.getAttachedShaders(program) ?? [];
           const source = shaders
@@ -180,10 +238,13 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
               ),
             ),
           ];
+          const phase = window.startupTrace?.phases.at(-1)?.[0];
           entries.push({
+            phase,
             spray,
             driving,
             ...(driving ||
+            phase?.endsWith(" link") ||
             source.includes("#define SHADER_TYPE MeshDepthMaterial")
               ? {
                   ms: Math.round(performance.now() - (start ?? 0)),
@@ -193,10 +254,15 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
                 }
               : {}),
           });
+          records.set(program, entries.at(-1));
           return link.call(this, program);
         };
+        window.programTrace.hook = proto.linkProgram;
       });
     }
+    // Install the shorter-lived wrapper last, so startup cleanup
+    // restores the observer that should remain through the drive.
+    if (traceStartup) await page.evaluate(beginStartupTrace);
     await page.evaluate(() => {
       const stats = { stages: [] };
       window.sessionStages = stats;
@@ -275,6 +341,13 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
     }
     if (tracePrograms)
       await page.evaluate(() => {
+        if (
+          WebGL2RenderingContext.prototype.linkProgram !==
+          window.programTrace.hook
+        )
+          throw Error(
+            "El registro de enlaces se ha desconectado antes de conducir",
+          );
         window.programTrace.start = performance.now();
         window.programTrace.driving = true;
       });
@@ -473,13 +546,34 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
       console.log(JSON.stringify({ launch, frames }));
     }
     if (tracePrograms) {
-      const programs = await page.evaluate(() => window.programTrace.entries);
+      const programs = await page.evaluate(() => {
+        if (
+          WebGL2RenderingContext.prototype.linkProgram !==
+          window.programTrace.hook
+        )
+          throw Error(
+            "El registro de enlaces se ha desconectado durante la conducción",
+          );
+        if (
+          WebGL2RenderingContext.prototype.useProgram !==
+          window.programTrace.useHook
+        )
+          throw Error("Falta el observador de uso de programas");
+        return window.programTrace.entries;
+      });
       const during = programs.filter((p) => p.driving);
       const spray = programs.filter((p) => p.spray);
       console.log(
         JSON.stringify({
           launch,
           linked: programs.length,
+          used: programs.filter((p) => p.firstUse).length,
+          queued: programs.filter((p) => p.phase?.endsWith(" link")),
+          stages: programs.reduce((counts, p) => {
+            const key = p.phase ?? (p.driving ? "driving" : "other");
+            counts[key] = (counts[key] ?? 0) + 1;
+            return counts;
+          }, {}),
           depths: programs.filter((p) =>
             p.flags?.includes("SHADER_TYPE MeshDepthMaterial"),
           ),
