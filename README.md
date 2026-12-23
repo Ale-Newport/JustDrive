@@ -158,6 +158,10 @@ En la web elige **Punto de partida → Pintor Felo Monzón · Hacia la rotonda V
 
 Para conducir de noche abre el reloj y elige las **22:38**. En **Punto de partida → Siete Palmas · Paseo de Pintor Felo Monzón** puedes ver [cómo cambia la iluminación en los pasos](docs/media/felo-alumbrado.jpg). En lluvia se reflejan en la calzada [las luces de la guagua](docs/media/guagua-lluvia.jpg). Las líneas 26 y 35 anticipan la frenada en mojado y sueltan el freno progresivamente al llegar a la parada. [Cómo probarlo en las dos zonas](docs/uso.md#conducir-de-noche-en-siete-palmas-y-hoya-del-enamorado).
 
+En Hoya del Enamorado, prueba **Diego Betancor Suárez · Miniglorieta desde el norte**. Al salir verás el paso de diez franjas. Al otro lado, la calle se cruza con Sargento Provisional. Con tráfico activado, la línea 24 llega por detrás y continúa hacia Parque Atlántico. También puedes [acercarte desde el sur](docs/uso.md#la-miniglorieta-de-sargento-provisional).
+
+![La línea 24 junto al círculo pintado de Sargento Provisional en JustDrive](docs/media/miniglorieta-24.jpg)
+
 En **Punto de partida → Diego Betancor Suárez · Parada 74**, activa el tráfico y espera junto a [Parque Atlántico](docs/palmas.md#la-parada-74-y-parque-atlántico). Verás a la guagua de la línea 24 abrir las puertas y volver al carril. También puedes [aproximarte al paso desde Sargento Provisional](docs/uso.md#la-guagua-de-la-parada-74).
 
 ![Guagua de la línea 24 al atardecer en JustDrive](docs/media/parada-74.jpg)

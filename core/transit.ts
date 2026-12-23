@@ -4,6 +4,7 @@ import { avenues, avenueEdge, avenuePose, crossingAt } from "./avenue.ts";
 import { at, frame, signalPlan } from "./lights.ts";
 import { approachingEntry } from "./ring-lanes.ts";
 import plan from "./transit.json";
+import { miniNode } from "./mini.ts";
 import { diegoFrame, diegoWay } from "./diego.ts";
 import {
   paradaNode,
@@ -191,7 +192,7 @@ export class BusPath {
         const r = Math.min(
           i,
           src.length - 1 - i,
-          direction === line24 && v.edge === edges[1]
+          direction === line24 && v.edge === edges[4]
             ? Math.ceil(radius * 0.59)
             : radius,
         );
@@ -354,6 +355,23 @@ export function paradaPaths(net: Network) {
     if (next.length !== 1) return paths;
     edges.push(next[0]);
   }
+  // Include the approach to the upstream crossing. Leave enough distance
+  // to come to rest even if pedestrians are already on the carriageway.
+  for (let j = 0; j < 3; j++) {
+    const p = net.node(net.from(edges[0]));
+    const upstream = [...net.near(p.x, p.z, 85)].filter(
+      (i) =>
+        net.way(i)[0] === diegoWay &&
+        net.to(-i) === net.from(edges[0]) &&
+        net.choices(-i).includes(edges[0]),
+    );
+    if (
+      upstream.length !== 1 ||
+      (j === 0 && net.controls.get(net.from(-upstream[0]))?.[1] !== miniNode)
+    )
+      return paths;
+    edges.unshift(-upstream[0]);
+  }
   const run = new BusPath(net, line24, edges);
   if (run.stops.length === 1 && run.stops[0].station > 50 && run.terminus > 215)
     paths.push(run);
@@ -418,6 +436,14 @@ export class Bus {
       !avenueRoute(path.direction) && last && a.travel - last.station < 18;
     const roadLimit = net.way(a.edge)[7] || 30;
     let limit = Math.min(9.3, roadLimit / 3.6);
+    if (path.direction === line24) {
+      const { u } = diegoFrame(a);
+      if (u >= 112)
+        limit = Math.min(
+          limit,
+          Math.sqrt(4.35 ** 2 + 2.6 * Math.max(0, u - 144)),
+        );
+    }
     for (const curve of path.curves) {
       const d = curve.station - a.travel;
       if (d > -3 && d < 44)
@@ -680,7 +706,9 @@ export class Service {
       const first = this.time === 0;
       const starts =
         path.direction === line24
-          ? [40, 8, 0]
+          ? first && diegoFrame(player).u > 118
+            ? [108, 40, 8, 0]
+            : [40, 8, 0]
           : first
             ? [lead, 8, 0, 85, 155]
             : [175, 225, 270];

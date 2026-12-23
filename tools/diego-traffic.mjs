@@ -1,4 +1,4 @@
-// node --import tsx tools/diego-traffic.mjs [seeds] [--parada]
+// node --import tsx tools/diego-traffic.mjs [seeds] [--parada | --mini]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
@@ -14,12 +14,14 @@ import {
 
 import { paradaNode, paradaRow, paradaCars } from "../core/parada.ts";
 import { line24, busBody } from "../core/transit.ts";
-const parada = process.argv.includes("--parada");
-const origin = parada ? paradaRow.u : 0;
+import { miniRow, miniNode, miniCars } from "../core/mini.ts";
+const mini = process.argv.includes("--mini");
+const parada = mini || process.argv.includes("--parada");
+const origin = mini ? miniRow.u : parada ? paradaRow.u : 0;
 const shape = (a) =>
   a.bus === undefined ? cars[trafficModel(a.slot)] : busBody;
 const seeds = Number(
-  process.argv.slice(2).find((arg) => arg !== "--parada") ?? 16,
+  process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? 16,
 );
 assert.ok(Number.isInteger(seeds) && seeds > 0);
 const issues = [];
@@ -32,7 +34,7 @@ for (const wet of [false, true]) {
   let board = 0,
     left = 0,
     busChecks = 0;
-  const watch = diegoPoint(origin, -18);
+  const watch = diegoPoint(mini ? 130 : origin, mini ? -27 : -18);
   for (let seed = 0; seed < seeds; seed++) {
     const t = new Traffic(net, (seed % 3) + 1, seed, wet);
     let served = false,
@@ -51,9 +53,10 @@ for (const wet of [false, true]) {
       }
       const nearby = t.participants.filter((a) => {
         const { u, q } = diegoFrame(a);
-        return (
-          (parada ? u > 39 && u < 114 : u > -50 && u < 40) && Math.abs(q) < 12.5
-        );
+        return mini
+          ? u > 109 && u < 164 && Math.abs(q) < 22
+          : (parada ? u > 39 && u < 114 : u > -50 && u < 40) &&
+              Math.abs(q) < 12.5;
       });
       const people = t.school.walkers.filter(
         (w) => Math.abs(diegoFrame(w).u - origin) < 0.1,
@@ -78,7 +81,9 @@ for (const wet of [false, true]) {
           known.add(a);
           if (Math.sign(a.edge) * (u - origin) >= 6) done.add(a);
           if (
-            t.school.requested.has(parada ? paradaNode : diegoNode) &&
+            t.school.requested.has(
+              mini ? miniNode : parada ? paradaNode : diegoNode,
+            ) &&
             a.v < 0.1 &&
             Math.abs(u - origin) < 16
           )
@@ -90,7 +95,7 @@ for (const wet of [false, true]) {
           if (hullContact(a, s, b, { length: 0.54, width: 0.54 }))
             issue(a, b, "walker");
         }
-        for (const b of parada ? paradaCars : diegoCars)
+        for (const b of mini ? miniCars : parada ? paradaCars : diegoCars)
           if (Math.abs(b.z - a.z) < 7 && hullContact(a, s, b, cars[b.index]))
             issue(a, b, "parked");
         for (let k = 0; k < i; k++) {

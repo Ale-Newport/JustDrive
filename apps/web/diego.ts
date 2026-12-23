@@ -133,6 +133,61 @@ function schoolFence(b: Batch, props: Batch, pos: Position) {
     );
 }
 
+export function paintDiego(
+  b: Batch,
+  pos: Position,
+  own: (u: number, q: number) => boolean,
+  cross: number,
+  lipAt: (u: number, side: number) => number,
+  marks: (Mark & { yellow?: boolean })[],
+) {
+  // Kerb warning tiles have a small, raised stud pattern and a drop
+  // under each entrance. Only the continuous wedge affects the tyre.
+  for (const side of [-1, 1]) {
+    const lip = lipAt(cross, side);
+    if (!own(cross, lip)) continue;
+    for (let k = 0; k < 44; k++)
+      for (let j = 0; j < 7; j++) {
+        const x = (k - 21.5) * 0.0785,
+          q = 0.27 + j * 0.078;
+        const stud = (u: number, d: number, h: number) =>
+          pos(cross + x + u, lip + side * (q + d), diegoSlab(x, q + d) + h);
+        b.quad(
+          stud(-0.017, 0, 0.009),
+          stud(0, -0.017, 0.009),
+          stud(0.017, 0, 0.009),
+          stud(0, 0.017, 0.009),
+          0xe2a273,
+        );
+      }
+  }
+  // Project all four corners of each short paint segment onto the crown.
+  for (const {
+    a: [x, z],
+    b: [X, Z],
+    width,
+    yellow,
+  } of marks) {
+    if (!own((x + X) / 2, (z + Z) / 2)) continue;
+    const l = Math.hypot(X - x, Z - z),
+      n = Math.ceil(l / 0.56);
+    const mark = (j: number, s: number) =>
+      pos(
+        blend(x, X, j / n) - (s * width * (Z - z)) / (2 * l),
+        blend(z, Z, j / n) + (s * width * (X - x)) / (2 * l),
+        0.016,
+      );
+    for (let j = 0; j < n; j++)
+      b.quad(
+        mark(j, -1),
+        mark(j + 1, -1),
+        mark(j + 1, 1),
+        mark(j, 1),
+        yellow ? 0xdeac40 : 0xede8d6,
+      );
+  }
+}
+
 export function diegoScene(
   b: Batch,
   props: Batch,
@@ -241,51 +296,7 @@ export function diegoScene(
       course(-1, -1, 0, -1.27, 0x968471);
     }
   }
-  // Kerb warning tiles have a small, raised stud pattern and a drop
-  // under each entrance. Only the continuous wedge affects the tyre.
-  for (const side of [-1, 1]) {
-    const lip = lipAt(cross, side);
-    if (!own(cross, lip)) continue;
-    for (let k = 0; k < 44; k++)
-      for (let j = 0; j < 7; j++) {
-        const x = (k - 21.5) * 0.0785,
-          q = 0.27 + j * 0.078;
-        const stud = (u: number, d: number, h: number) =>
-          pos(cross + x + u, lip + side * (q + d), diegoSlab(x, q + d) + h);
-        b.quad(
-          stud(-0.017, 0, 0.009),
-          stud(0, -0.017, 0.009),
-          stud(0.017, 0, 0.009),
-          stud(0, 0.017, 0.009),
-          0xe2a273,
-        );
-      }
-  }
-  // Project all four corners of each short paint segment onto the crown.
-  for (const {
-    a: [x, z],
-    b: [X, Z],
-    width,
-    yellow,
-  } of marks) {
-    if (!own((x + X) / 2, (z + Z) / 2)) continue;
-    const l = Math.hypot(X - x, Z - z),
-      n = Math.ceil(l / 0.56);
-    const mark = (j: number, s: number) =>
-      pos(
-        blend(x, X, j / n) - (s * width * (Z - z)) / (2 * l),
-        blend(z, Z, j / n) + (s * width * (X - x)) / (2 * l),
-        0.016,
-      );
-    for (let j = 0; j < n; j++)
-      b.quad(
-        mark(j, -1),
-        mark(j + 1, -1),
-        mark(j + 1, 1),
-        mark(j, 1),
-        yellow ? 0xdeac40 : 0xede8d6,
-      );
-  }
+  paintDiego(b, pos, own, cross, lipAt, marks);
   for (const [u, s] of parada
     ? [
         [53, -1],

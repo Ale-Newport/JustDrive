@@ -15,6 +15,8 @@ import {
 } from "./terrace-meeting.ts";
 import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
+import { miniNode } from "./mini.ts";
+import { miniLane, inMini, MiniPriority, miniEntry } from "./mini-lanes.ts";
 import { paradaNode } from "./parada.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
@@ -267,6 +269,7 @@ export class Traffic {
   random: () => number;
   net: Network;
   density: number;
+  private miniPriority = new MiniPriority();
   private pirezPriority = new PirezPriority();
   private aulagaPriority = new PirezPriority(aulagaNode);
   private priority: FeriaPriority;
@@ -348,6 +351,7 @@ export class Traffic {
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
         distance(pos, pirez) < 24 ||
+        inMini(pos) ||
         distance(pos, aulagaNode) < 24 ||
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
@@ -432,6 +436,7 @@ export class Traffic {
     const buses = this.service.actors;
     this.harald.update(this.agents, dt, player);
     for (const a of this.agents) changeJunction(net, a);
+    this.miniPriority.update(this.agents, player, buses);
     this.pirezPriority.update(this.agents, player, buses);
     this.aulagaPriority.update(this.agents, player, buses);
     for (const a of this.agents) {
@@ -488,6 +493,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          miniLane(i, a.next) ??
           haraldLane(net, i, a.next) ??
           pirezLane(net, i, a.next) ??
           aulagaLane(net, i, a.next);
@@ -545,6 +551,11 @@ export class Traffic {
           Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3)),
         );
       }
+      if (miniEntry(a.next))
+        target = Math.min(
+          target,
+          Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
+        );
       if (curve) target = Math.min(target, curve.limit(a.t, this.wet));
       if (oval) target = Math.min(target, r[9] ? 5.1 : 3.65);
       const nextLink =
@@ -594,6 +605,7 @@ export class Traffic {
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
       const reserve =
+        this.miniPriority.gap(a) ??
         this.pirezPriority.gap(a) ??
         this.aulagaPriority.gap(a) ??
         this.harald.gap(a) ??
@@ -669,6 +681,7 @@ export class Traffic {
       let riseDistance =
         hillsideNode === riseNode ||
         hillsideNode === palmNode ||
+        hillsideNode === miniNode ||
         hillsideNode === paradaNode ||
         hillsideNode === diegoNode ||
         hillsideNode === northNode
@@ -694,6 +707,7 @@ export class Traffic {
         if (
           ahead?.[1] === riseNode ||
           ahead?.[1] === palmNode ||
+          ahead?.[1] === miniNode ||
           ahead?.[1] === paradaNode ||
           ahead?.[1] === diegoNode ||
           ahead?.[1] === northNode
@@ -757,6 +771,7 @@ export class Traffic {
         (kind === "crossing" &&
           control?.[1] !== riseNode &&
           control?.[1] !== palmNode &&
+          control?.[1] !== miniNode &&
           control?.[1] !== paradaNode &&
           control?.[1] !== diegoNode &&
           control?.[1] !== northNode &&
@@ -907,6 +922,7 @@ export class Traffic {
         if (
           (control?.[1] === riseNode ||
             control?.[1] === palmNode ||
+            control?.[1] === miniNode ||
             control?.[1] === paradaNode ||
             control?.[1] === diegoNode ||
             control?.[1] === northNode ||
@@ -924,7 +940,8 @@ export class Traffic {
         )
           gap = Math.min(
             gap,
-            control?.[1] === paradaNode ||
+            control?.[1] === miniNode ||
+              control?.[1] === paradaNode ||
               control?.[1] === diegoNode ||
               control?.[1] === northNode
               ? d -
@@ -1122,6 +1139,14 @@ export class Traffic {
           !entering &&
           d < 14 &&
           (kind === "give_way" || options.length > 1) &&
+          // Southbound vehicles have priority over a left turn into
+          // the retail access on the other side of the centre line.
+          !(
+            i === -56592 &&
+            a.next === -56591 &&
+            "edge" in b &&
+            b.edge === 56591
+          ) &&
           !(i === 56417 && "edge" in b && b.edge === 56663) &&
           // The northbound through lane bypasses the right turn to the
           // retail access. A left turn from this lane still yields.
@@ -1214,13 +1239,15 @@ export class Traffic {
             !a.clearingRise ||
             (hillsideNode === riseNode
               ? this.school.riseOccupied
-              : hillsideNode === paradaNode
-                ? this.school.paradaOccupied
-                : hillsideNode === diegoNode
-                  ? this.school.diegoOccupied
-                  : hillsideNode === northNode
-                    ? this.school.northOccupied
-                    : this.school.palmOccupied)
+              : hillsideNode === miniNode
+                ? this.school.miniOccupied
+                : hillsideNode === paradaNode
+                  ? this.school.paradaOccupied
+                  : hillsideNode === diegoNode
+                    ? this.school.diegoOccupied
+                    : hillsideNode === northNode
+                      ? this.school.northOccupied
+                      : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

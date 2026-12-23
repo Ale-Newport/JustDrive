@@ -236,10 +236,12 @@ try {
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : diego
-              ? (u > 42.5 ? paradaLane : diegoLane)(
-                  u,
-                  name.startsWith("diegoNorth") ? -1 : 1,
-                )
+              ? u > 148.5
+                ? net.point(-56595, 1 - (u - 148.502) / net.len(56595), true)
+                : (u > 42.5 ? paradaLane : diegoLane)(
+                    u,
+                    name.startsWith("diegoNorth") ? -1 : 1,
+                  )
               : school && name.startsWith("sack")
                 ? sackLane(u, name.startsWith("sackOut") ? -1 : 1)
                 : school && arm >= 21
@@ -469,6 +471,30 @@ try {
             indicator: other.indicator,
             speed: other.v,
           };
+        }
+        if (
+          name.startsWith("diegoMiniBus") ||
+          name.startsWith("diegoMiniWait")
+        ) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { line24 } = await import("/core/transit.ts");
+          const tr = new Traffic(net, 1, 1, rain);
+          const observer = diegoPoint(130, -27);
+          tr.service.populate(observer, []);
+          const wait = name.startsWith("diegoMiniWait");
+          if (wait) tr.school.tick(-5, observer, [], []);
+          for (let j = 0; j <= (wait ? 176 : 246); j++)
+            tr.tick(1 / 30, j / 30, observer);
+          const a = tr.service.actors.find((p) => p.bus === line24);
+          if (
+            !a ||
+            (wait && (!tr.school.miniOccupied || a.v !== 0)) ||
+            (!wait && a.v < 2)
+          )
+            throw Error("Falta la 24 en la miniglorieta");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = { line: 24, speed: a.v, braking: a.braking };
         }
         if (diego && name.startsWith("diegoBus")) {
           const { Traffic } = await import("/core/traffic.ts");
@@ -806,6 +832,11 @@ try {
             throw Error("Piloto de marcha atrás incorrecto");
         }
         let coverage;
+        if (name === "diegoMiniPlan") {
+          const { checkMini } = await import("/tools/check-hill.mjs");
+          coverage = checkMini(view.world, net);
+        }
+
         if (diego && (name === "diegoPlan" || name === "diegoParadaPlan")) {
           const { checkDiego } = await import("/tools/check-hill.mjs");
           coverage = checkDiego(view.world, net, name === "diegoParadaPlan");
@@ -1682,6 +1713,25 @@ try {
         ["diegoRetailLow", 85, 2, [96, 3.8, 3.6], [83, -14, 2], 23],
         ["diegoParque", 51, 2, [59, -0.84, 2], [70, -11.8, 1.37], 23],
         ["diegoSteps", 62, 2, [90, 3.16, 1.81], [98, 1.7, 0.73], 23],
+        ["diegoMiniPlan", 105, 2, [132, 0, 47], [132, -0.01, 0], 23],
+        ["diegoMiniBus", 105, 2, [115, 10.1, 5.55], [129, 0.7, 0.8], 23],
+        ["diegoMiniBusHigh", 105, 2, [138, 12, 12], [127, 0.5, 1], 23],
+        ["diegoMiniWait", 105, 2, [141, 4.7, 2.76], [153, 0.88, 1.15], 23],
+        ["diegoMiniWaitHigh", 105, 2, [151, 9.2, 9], [153, 0, 0.2], 23],
+        [
+          "diegoMiniWest",
+          105,
+          2,
+          [127.44, -15.36, 1.95],
+          [128.74, 1.1, 1.2],
+          23,
+        ],
+        ["diegoMiniEast", 105, 2, [118.9, 18.3, 1.8], [129, 1.45, 1.1], 23],
+        ["diegoMiniFront", 105, 2, [124, -7.2, 2.77], [141, 16, 8.35], 23],
+        ["diegoMiniBays", 105, 2, [128.7, -2.36, 2.12], [143, -13, 4.35], 23],
+        ["diegoMiniRise", 105, 2, [109, 3.54, 1.73], [128, 2, 1.05], 23],
+        ["diegoMiniNorth", 160, 1, null, null, 23],
+        ["diegoMiniSouth", 105, 1, null, null, 23],
         ["diegoParadaPlan", 65, 2, [78, 0, 45], [78, -0.01, 0], 23],
         ["diegoBus", 46, 2, [55, 1.8, 2.4], [69, -5.85, 1.55], 23],
         ["diegoBusHigh", 48, 2, [54, 6.42, 11.31], [71, -4.1, 0.64], 23],

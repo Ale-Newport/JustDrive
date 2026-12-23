@@ -5,6 +5,7 @@ import {
   lipHeight,
   radialEnd,
 } from "./radiales.ts";
+import { miniKerbs, miniWay, nearMini } from "./mini.ts";
 import { paradaKerbs } from "./parada.ts";
 import { diegoKerbs, diegoWay } from "./diego.ts";
 import { sackKerbs, sackWay } from "./fondo-saco.ts";
@@ -849,6 +850,10 @@ export function alferezCurb(c: Vehicle) {
   if (nearAlferez(alferez.ways[0], c)) return polylineCurb(c, alferezSegments);
 }
 export function sackCurb(c: Vehicle, way: number) {
+  if (miniWay(way) && nearMini(c)) {
+    const hit = polylineCurb(c, miniKerbs);
+    if (hit) return hit;
+  }
   if (
     (way === diegoWay || way === sackWay || way === 1304250006) &&
     Math.abs(c.x - 46230) < 25 &&

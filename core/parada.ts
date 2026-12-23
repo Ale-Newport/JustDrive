@@ -31,21 +31,26 @@ export const paradaSetback = (edge: number) => {
 export const paradaStart = diegoEnd,
   paradaTrim = 15;
 const end = diegoFrame(at(paradaTrim, 0, junction));
-export const paradaEnd = end.u;
+export const paradaEnd = end.u,
+  paradaSpan = end.u - node.u;
 export const paradaSection = (way: number, z: number) =>
   way === diegoWay && (z === 10641.5 || z === junction.z);
 const [origin, rate, axisWidth] = ma.axis!;
 export const paradaCentre = (x: number) => origin + rate * x;
-const delta = (end.q - node.q) / (end.u - node.u);
+
 const approach = (x: number, dir: number, bus: boolean) => {
   const far = x > 80;
-  const raw = (far ? end.q + delta * (x - end.u) : 0.09) + 1.56 * dir;
+  const raw = far
+    ? dir > 0
+      ? 3.98 + 0.145 * (x - end.u)
+      : -2.16 - 0.088 * (x - end.u)
+    : 0.09 + 1.56 * dir;
   const lane =
     paradaCentre(x) + ma.shafts![dir > 0 ? 1 : 0][0] - paradaCentre(72);
   const alignment = blend(
     raw,
     lane,
-    far ? ease(x, end.u, 95) : ease(x, paradaStart, 63),
+    far ? ease(x, end.u, 101) : ease(x, paradaStart, 63),
   );
   // Keep the 10.4 m body nearly parallel to the kerb during boarding.
   return bus && dir < 0
@@ -71,7 +76,7 @@ const eastEdge = [
   [85.8, 10.62, 0],
   [88, east, 0],
   [105, east, 0],
-  [end.u, end.q + 3.12, delta],
+  [end.u, 6.17, 0.23],
 ];
 const westEdge = [
   [paradaStart, -3.03, 0],
@@ -81,7 +86,7 @@ const westEdge = [
   [77.7, -6.82, 0],
   [84, -west, 0],
   [106, -west, 0],
-  [end.u, end.q - 3.12, delta],
+  [end.u, -4.18, 0],
 ];
 export const paradaLip = (x: number, side: number) =>
   interpolate(side > 0 ? eastEdge : westEdge, x);
@@ -126,7 +131,7 @@ for (const [x, width] of ma.bars)
   });
 for (const [a, b] of [
   [43.4, ma.bars[1][0]],
-  [ma.bars[0][0], 113.55],
+  [ma.bars[0][0], 108.2],
 ])
   paradaMarks.push({
     a: [a, paradaCentre(a)],

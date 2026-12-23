@@ -28,6 +28,7 @@ import {
   radius as roundRadius,
 } from "../../core/escaleritas.ts";
 import { diazPavement } from "../../core/diaz.ts";
+import { miniPavement } from "../../core/mini.ts";
 import { paradaPavement } from "../../core/parada.ts";
 import { diegoPavement } from "../../core/diego.ts";
 import { sackPavement } from "../../core/fondo-saco.ts";
@@ -1287,6 +1288,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      miniPavement(r[0], c) ||
       paradaPavement(r[0], c) ||
       diegoPavement(r[0], c) ||
       sackPavement(r[0], c) ||

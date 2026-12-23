@@ -1,5 +1,69 @@
 # Validación de JustDrive
 
+## Miniglorieta de Sargento Provisional
+
+El 23 de diciembre de 2026 se reprodujo [mini.json](../core/mini.json) con el PBF de Canarias y los tres recortes de Parque Atlántico. La comparación fue idéntica byte a byte. El SHA-256 fue `a128f55e5f32cec577386a802f463df056dfa5fe319faee5405a9ad0bb991093`. Los [nueve casos del núcleo](../tests/mini.test.ts) incluyen una comprobación de la proporción de pintura a tres distancias del borde, con cada rueda girada, doce vehículos y dos sentidos.
+
+### Conducción y contacto
+
+El [ensayo](../tools/mini-drive.mjs) compara la misma trayectoria sobre el perfil anterior y el nuevo. En 16.908 muestras por perfil, el residuo diagonal máximo entre ruedas pasó de 20,13 a 4,92 mm y la pendiente longitudinal máxima del 9,37 al 7,88 %. En el tramo contiguo de la parada, la inclinación transversal máxima quedó en el 2,69 % frente al 1,94 % medido en la revisión anterior. Queda por contrastar el peralte en campo.
+
+El primer giro desde el sur hacia el este era demasiado cerrado. En el giro desde el este hacia el sur, un vehículo alcanzó el bordillo a 14 km/h. Se amplió el primer arco y se ajustó el conductor de prueba para anticipar la curva y reducir la velocidad. Los 432 recorridos finales combinaron nueve movimientos, doce vehículos, dos firmes y consignas de 10 y 14 km/h. Se completaron sin tocar el bordillo ni los coches detenidos. El mayor error respecto a la guía fue de 75,3 cm y la menor carga de rueda fue de 1.275 N. El controlador de la prueba actúa sobre los pedales y la dirección. Las velocidades de consigna no son velocidades constantes en el giro.
+
+Las 192 frenadas forman 96 pares. Se repite la maniobra cambiando solo la adherencia de la pintura por la del asfalto. En cada pareja se parte del mismo lugar, con el eje delantero cerca del comienzo del paso oblicuo. Se mide el recorrido desde la aplicación del freno, sin tiempo de reacción.
+
+| Velocidad inicial | Agua simulada | Pares | Recorrido adicional con pintura |
+|---|---:|---:|---:|
+| 24 km/h | 0 mm | 24 | 0,9–14,8 cm |
+| 34 km/h | 0 mm | 24 | 6,0–32,6 cm |
+| 24 km/h | 3 mm | 24 | 19,2–85,2 cm |
+| 34 km/h | 3 mm | 24 | 56,9–120,6 cm |
+
+También se repitieron 96 recorridos y 192 frenadas en cada uno de los dos tramos anteriores de Diego Betancor Suárez. Son magnitudes internas del simulador, pendientes de contraste con vehículos físicos.
+
+### Prioridades, línea 24 y peatones
+
+En la semilla 44 se bloqueaban dos vehículos de sentidos opuestos junto a Parque Atlántico. Al dar paso a todo el tráfico que se dirigía al sur apareció un contacto en la semilla 41. Se limitó la corrección al vehículo que sigue recto hacia el sur frente al que gira a la izquierda hacia el acceso comercial. Ambos casos se volvieron a ensayar. En la miniglorieta, las 24 combinaciones simultáneas de destinos desde los cuatro brazos se resolvieron en seco y en mojado. Se ensayó además una entrada desde el oeste con el jugador ya dentro del anillo.
+
+En el [barrido de tráfico](../tools/diego-traffic.mjs) se alternaron tres densidades, 128 semillas por firme y 90 s por sesión a 30 Hz. Las 256 guaguas de cada zona abrieron las puertas en la parada 74 y reanudaron el trayecto. Se comprobaron los voladizos de la guagua en el paso norte y el giro. Los 501 cruces completos en el paso norte corresponden a 251 en seco y 250 con lluvia.
+
+| Zona observada | Cruces peatonales completos | Comprobaciones vehículo y peatón | Solapamientos detectados con peatones, coches detenidos u otros vehículos |
+|---|---:|---:|---:|
+| Miniglorieta y paso al norte | 501 | 165.358 | 0 |
+| Parada 74 | 512 | 110.311 | 0 |
+
+![La 24 espera a que el peatón termine de cruzar el paso norte en JustDrive](media/miniglorieta-paso.jpg)
+
+### Pruebas gráficas y rendimiento local
+
+En la primera revisión de la malla, la baldosa cubría varios trazos junto al cebreado. Se corrigieron los bordes de la calzada. Se probaron en Chrome 16 vistas de Hoya de día, con lluvia, con lluvia nocturna y de noche con detalle reducido. En cada configuración, [la prueba de malla](../tools/check-hill.mjs) cubrió 9.990 puntos de la miniglorieta. La diferencia máxima respecto a la altura de referencia fue de 16,17 mm en las rodadas, incluyendo las marcas, y de 0,42 mm sobre la pintura respecto a la altura de dibujo. Se añadieron siete vistas de regresión en Siete Palmas con lluvia nocturna. Edge 159, Firefox 162 y WebKit 27.2 generaron el informe de la salida norte en local.
+
+En Electron con Apple M2 Max, 1.920 × 1.080, vista de cabina, tráfico alto y lluvia a las 22:38 se observaron ocho ventanas de animación por arranque. Las frecuencias corresponden a las llamadas de animación del navegador. La prueba incluye una aceleración breve, el frenado y la espera en parado.
+
+| Perfil | Carga de la escena | Intervalos | Frecuencia por ventana | Mayor intervalo |
+|---|---:|---:|---:|---:|
+| Nuevo | 14,28 s | 524 | 46,96–52,76 Hz | 41,5 ms |
+| Reutilizado | 3,26 s | 529 | 48,09–53,34 Hz | 41,7 ms |
+
+### Reproducir la prueba de Sargento Provisional
+
+Con el mapa preparado, coloca en `.cache` el [PBF](../geo/sources.json) y los tres JPEG `parada`, `parada21` y `parada18` del [manifiesto](../geo/north.json). Para las capturas usa el servidor de desarrollo en el puerto 5173. Repite el primer comando de capturas añadiendo por separado `--rain`, `--rain --night` y `--low --night`.
+
+```sh
+.venv/bin/python geo/mini.py
+node --import tsx --test tests/mini.test.ts tests/parada.test.ts
+node --import tsx tools/mini-drive.mjs
+node --import tsx tools/diego-drive.mjs --parada
+node --import tsx tools/diego-drive.mjs
+node --import tsx tools/diego-traffic.mjs 128 --mini
+node --import tsx tools/diego-traffic.mjs 128 --parada
+node tools/park-front.mjs --saramago diegoMiniPlan diegoMiniBus diegoMiniBusHigh diegoMiniWait diegoMiniWaitHigh diegoMiniWest diegoMiniEast diegoMiniRise diegoMiniNorth diegoMiniSouth diegoMiniFront diegoMiniBays diegoParadaPlan diegoBusWalk diegoBus diegoPlan
+node tools/park-front.mjs --avenue --night --rain paseoArm0 paseoArm1 paseoArm2 paseoRing paseoSouth paseoBus paseoFoot
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --mini-north
+npm run build
+node tools/benchmark-desktop.mjs --mini-north --night
+```
+
 ## Línea 24 y paso de Parque Atlántico
 
 El 23 de diciembre de 2026 se reprodujo [parada.json](../core/parada.json) con el PBF de Canarias y tres recortes del IGN. Su SHA-256 fue `7dca8dab2645eb6d37b9153d32765a933381763bf28eb784bf80a69720ca7b35`. Pasaron Ruff, Prettier, la compilación, 550 pruebas de Node y cuatro de Python. Vite avisó del tamaño de los tres módulos principales.

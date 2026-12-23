@@ -124,7 +124,9 @@ import { exitCut } from "../../core/mouth-frame.ts";
 import { northCars } from "../../core/alferez-norte.ts";
 import { northCut, northSurvey } from "../../core/norte-frame.ts";
 import { diegoScene, diegoFinish, diegoFront, diegoRoof } from "./diego.ts";
-import { paradaSection, paradaCars, paradaTrim } from "../../core/parada.ts";
+import { miniScene, miniFinish, miniFront } from "./mini.ts";
+import { miniTrim, miniCars } from "../../core/mini.ts";
+import { paradaSection, paradaCars } from "../../core/parada.ts";
 import { stop74, retailBuilding } from "./parada.ts";
 import { diegoCars, diegoSection } from "../../core/diego.ts";
 import { serviceScene, serviceTerrain } from "./fondo-saco.ts";
@@ -544,6 +546,7 @@ export class Batch {
      ${avenueShader}
      ${patioFinish}
      ${diegoFinish}
+     ${miniFinish}
      ${feriaShader}
      ${southShader}
      ${plotShader}
@@ -867,6 +870,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, small ? 0xd8cbb8 : wall);
     if (small) continue;
+    if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (palmFrontage(b, raw, net, w, top, ground, exterior, f, near)) continue;
     if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
@@ -1149,6 +1153,7 @@ export class World {
       ...sackCars,
       ...diegoCars,
       ...paradaCars,
+      ...miniCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1813,6 +1818,11 @@ export class World {
       );
       stop74(group, props, net, inside, trees);
     }
+    if (
+      Math.abs(originX + 80 - 46253) < 122 &&
+      Math.abs(originZ + 80 - 10554) < 126
+    )
+      miniScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
     avenuesScene(
       b,
       props,
@@ -1976,18 +1986,17 @@ export class World {
           if (d.owner === i && inside(d.x, d.z))
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
-      const trim = paradaSection(r[0], a.z)
-        ? a.z === 10641.5
-          ? { start: 0, end: 0 }
-          : { start: paradaTrim, end: l }
-        : diegoSection(r[0], a.z) ||
-            (r[0] === 1304250006 && a.x === 46235.5 && a.z === 10660.1)
+      const trim =
+        miniTrim(i, l) ??
+        (paradaSection(r[0], a.z) ||
+        diegoSection(r[0], a.z) ||
+        (r[0] === 1304250006 && a.x === 46235.5 && a.z === 10660.1)
           ? { start: 0, end: 0 }
           : r[0] === sackWay
             ? { start: 0, end: Math.max(0, l - sackEnd) }
             : !avenue &&
               (avenueTrim(r[0], a, net.segment(i).b, l) ??
-                radialTrim(r[0], a, net.segment(i).b, l));
+                radialTrim(r[0], a, net.segment(i).b, l)));
       const ringArm = ringArms.has(r[0]);
       const mouth = ringArm && (r[0] === 820950676 || r[0] === 158857616);
       if (mouth && !trim && !avenue && valerianoRadius(a) < 34) continue;
@@ -2249,12 +2258,14 @@ export class World {
           } else if (
             urban &&
             !(upperWay(r[0]) && roundRadius(midPoint) < 43) &&
-            (d >= 3 ||
+            (i === 56596 ||
+              d >= 3 ||
               net.devices.nodes.has(net.from(i)) ||
               (Math.abs(a.x - diaz.x) < 52 &&
                 Math.abs(a.z - diaz.z) < 61 &&
                 net.choices(-i).some((e) => net.diaz.has(-e)))) &&
-            (end < l - 3 ||
+            (i === 56595 ||
+              end < l - 3 ||
               (pirezCut > 0 && d === pirezCut) ||
               net.devices.nodes.has(net.to(i)) ||
               (Math.abs(midPoint.x - diaz.x) < 52 &&

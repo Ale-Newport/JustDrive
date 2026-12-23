@@ -5,6 +5,7 @@ import {
   diegoRow,
   diegoSlab,
 } from "./diego.ts";
+import { miniRow, miniEast, miniWest } from "./mini.ts";
 import { paradaRow, paradaHalf, paradaMid } from "./parada.ts";
 import { northRow, northCentre, northHalf, northSite } from "./norte-frame.ts";
 import { northSlab } from "./alferez-norte.ts";
@@ -82,6 +83,14 @@ const rows = [
     delay: 4,
     range: 70,
   },
+  {
+    row: miniRow,
+    axis: diegoAxis,
+    half: (miniEast + miniWest) / 2,
+    centre: (miniEast - miniWest) / 2,
+    delay: 5,
+    range: 65,
+  },
 ];
 
 export class SchoolCrossings {
@@ -91,6 +100,7 @@ export class SchoolCrossings {
   palmOccupied = false;
   northOccupied = false;
   diegoOccupied = false;
+  miniOccupied = false;
   paradaOccupied = false;
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
@@ -99,6 +109,7 @@ export class SchoolCrossings {
     this.riseOccupied =
       this.palmOccupied =
       this.northOccupied =
+      this.miniOccupied =
       this.paradaOccupied =
       this.diegoOccupied =
         false;
@@ -155,6 +166,8 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
+      if (initial === miniRow && trip.depart !== undefined)
+        this.miniOccupied = true;
       if (parada && trip.depart !== undefined) this.paradaOccupied = true;
       if (diego && trip.depart !== undefined) this.diegoOccupied = true;
       if (north && trip.depart !== undefined) this.northOccupied = true;
@@ -179,7 +192,7 @@ export class SchoolCrossings {
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
       }
-      if (north || diego || parada) {
+      if (north || diego || parada || initial === miniRow) {
         const d = Math.abs(q - centre) - site.half;
         if (d > 0)
           person.elevation = north ? northSlab(row.u, d) : diegoSlab(0, d);

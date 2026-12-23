@@ -200,7 +200,7 @@ test("Línea 24 · los voladizos libran los bordillos, la parada y los coches en
     for (const b of paradaCars.slice(i + 1))
       assert.ok(hullDistance(p, spec, b, cars[b.index]) > 0.5);
   }
-  for (let d = 15; d < 165; d += 0.1) {
+  for (let d = 15; d < path.stops[0].station + 90; d += 0.1) {
     const p = path.at(d);
     for (const side of [-1, 1])
       for (let j = 0; j <= 26; j++) {
@@ -224,7 +224,7 @@ test("Línea 24 · da paso al peatón antes de la línea, abre en parado, se inc
   for (const wet of [false, true]) {
     const observer = diegoPoint(98, 12);
     const t = new Traffic(net, 1, 1, wet);
-    const run = new Bus(path, 0, 6);
+    const run = new Bus(path, path.stops[0].station - 60, 6);
     t.service.runs.push(run);
     t.school.tick(-3, observer, [], []);
     let hold = 0,

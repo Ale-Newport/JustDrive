@@ -271,3 +271,74 @@ export function checkHill(world, net) {
 
   return { samples, errors, gaps };
 }
+import { miniMarks, miniEast, miniWest, crossU } from "../core/mini.ts";
+import { miniLane } from "../core/mini-lanes.ts";
+import { paradaPaths } from "../core/transit.ts";
+export function checkMini(world, net) {
+  const { check, samples, gaps, errors } = meshProbe(
+    world,
+    46211,
+    46293,
+    10510,
+    10595,
+  );
+  const ground = (p) => net.height(p.x, p.z);
+  const road = (p, w, tag) => {
+    if (world.blocked(p, 2 * w, 4.6))
+      throw Error("Fachada en calzada " + JSON.stringify(diegoFrame(p)));
+    for (const q of [-w, 0, w]) {
+      const x = at(0, q, p);
+      check(x, ground(x), tag, 0.021);
+    }
+  };
+  for (const i of [56593, -56594, 56700, -188671])
+    for (const next of net.choices(i)) {
+      const lane = miniLane(i, next);
+      for (const e of lane.edges)
+        for (let s = 0.07; s < e.length; s += 0.225)
+          road(e.position(s / e.length), 1, "lane");
+    }
+  for (const [i, l] of [
+    [56595, 15],
+    [-56595, 15],
+    [56699, 15],
+    [188672, 17],
+    [-188672, 17],
+  ]) {
+    for (let d = 0.05; d < l; d += 0.215)
+      road(
+        net.point(
+          i,
+          i === 56595 || i === 188672 ? d / net.len(i) : 1 - d / net.len(i),
+          true,
+        ),
+        0.97,
+        "arm",
+      );
+  }
+  const bus = paradaPaths(net)[0];
+  for (
+    let s = bus.crossings[0].station - 13;
+    s < bus.crossings[1].station;
+    s += 0.2
+  )
+    road(bus.at(s), 1.02, "bus");
+  for (const {
+    a: [u, q],
+    b: [U, Q],
+  } of miniMarks)
+    for (let k = 1; k < 10; k++) {
+      const p = diegoPoint(u + ((U - u) * k) / 10, q + ((Q - q) * k) / 10);
+      check(p, ground(p) + 0.016, "ink", 0.004);
+    }
+  for (const s of [-1, 1])
+    for (let u = -2.95; u <= 2.96; u += 0.05)
+      for (const d of [0.08, 0.32, 0.6, 0.81, 1.52, 1.92]) {
+        const p = diegoPoint(
+          crossU + u,
+          s * ((s < 0 ? miniWest : miniEast) + d),
+        );
+        check(p, ground(p) + diegoSlab(u, d), "drop", 0.018);
+      }
+  return { samples, gaps, errors };
+}

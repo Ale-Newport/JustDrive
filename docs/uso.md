@@ -336,6 +336,17 @@ En **Conducción libre**, activa el tráfico y selecciona **Punto de partida →
 
 Las dos salidas permiten practicar el cálculo de distancias. El informe habitual recoge los contactos. La simulación no puntúa la elección de prioridad en este encuentro. Los huecos se han dejado libres para la maniobra y los sentidos autorizados en la calle real siguen pendientes de comprobación.
 
+### La miniglorieta de Sargento Provisional
+
+En la web, abre **Conducción libre → Punto de partida**. Busca **Diego Betancor Suárez** y elige una de las dos salidas de la miniglorieta.
+
+* **Miniglorieta desde el norte** empieza unos 10 m antes del paso. Con tráfico activado, mantén el freno con **S** y mira por el retrovisor. La guagua de la línea 24 se aproxima por detrás. Al avanzar, hay un peatón que puede solicitar el paso. La calle continúa por la miniglorieta hasta [la parada 74](#la-guagua-de-la-parada-74).
+* **Miniglorieta desde el sur** empieza entre el paso de Parque Atlántico y el ceda el paso. Entra por el lado derecho del círculo pintado. Si sigues recto hacia el norte, la siguiente línea transversal está a unos 18 m del centro de la miniglorieta. El brazo oeste de Sargento Provisional solo admite tráfico de entrada en la red simulada.
+
+![Vista del ceda el paso desde el sur en la cabina de JustDrive](media/miniglorieta-cabina.jpg)
+
+Con lluvia puedes comparar el reflejo de las líneas desde la cabina y desde el exterior con **C**. Los coches sobre el cebreado son obstáculos del escenario. Las [medidas y los elementos interpretados](palmas.md#diego-betancor-suárez-y-sargento-provisional) se documentan por separado.
+
 ### La guagua de la parada 74
 
 En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Parada 74** con tráfico activado. Mantén el freno con **S**. La guagua amarilla de la línea 24 viene de frente, se aparta junto a [la marquesina](media/parada-marquesina.jpg) y abre las puertas. Cuando enciende el intermitente izquierdo, mira cómo vuelve a su carril.

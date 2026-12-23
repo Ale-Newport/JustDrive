@@ -451,6 +451,29 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Diego Betancor Suárez y Sargento Provisional
+
+El tramo detallado de [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) se prolonga 48,53 m hacia el norte, desde la posición 113,97 hasta la 162,50 del eje del colegio. El [nodo 1710195287](https://www.openstreetmap.org/node/1710195287) une cuatro brazos. Los dos laterales llevan el nombre Sargento Provisional. En el extracto empleado, [el oeste](https://www.openstreetmap.org/way/158895478) tiene sentido único hacia la miniglorieta y [el este](https://www.openstreetmap.org/way/429074819) admite ambos sentidos.
+
+![Vista vertical de la miniglorieta y del paso al norte en el simulador](media/miniglorieta-planta.jpg)
+
+En la ortofoto de 2021 aparece un óvalo. El vuelo de máxima actualidad muestra un círculo con ocho radios. El [extractor](../geo/mini.py) mide perfiles de brillo sobre los [tres recortes](../geo/north.json) del PNOA usados en Parque Atlántico. Tras excluir la parte oculta por un coche y descartar perfiles sin bordes claros, el ajuste usa 258 puntos. Sitúa el centro a 127,90 m del paso del colegio y a 1,75 m al este del eje local. El radio estimado al centro de la franja blanca es de 3,21 m y su anchura mediana de 32 cm. La dispersión radial de 4,2 cm describe el ajuste en imagen. La resolución de los recortes es de 10 cm por píxel y no se ha verificado la posición en campo.
+
+El [paso 4281947762](https://www.openstreetmap.org/node/4281947762) queda en sombra. Un muestreo oblicuo sigue las dos mitades de las franjas. El centro medido en el último vuelo queda 1,64 m al norte del nodo. El peatón y los rebajes siguen la marca medida, conservando el nodo para la navegación.
+
+| Perfil sobre el eje del colegio | 2018 | 2021 | Máxima actualidad |
+|---|---:|---:|---:|
+| Franjas detectadas | 9 | 8 | 10 |
+| Longitud en la mitad oeste | 6,27 m | 6,11 m | 3,89 m |
+| Longitud en la mitad este | 6,31 m | 6,30 m | 3,93 m |
+| Centro de la línea transversal al sur | 144,34 m | 144,37 m | 145,96 m |
+
+Se midieron catorce trazos de cesión, cuatro en cada entrada sur y oeste y tres en cada entrada norte y este. Se delinearon a mano los triángulos, las diagonales y los bordillos sobre la vista remuestreada. En el lado norte del paso una oclusión impide resolver la línea de detención. La simulación reserva espacio para frenar y omite esa raya.
+
+Los cuatro bloques de doce plantas conservan las huellas y el número de plantas del extracto. Corresponden a los números [20](https://www.openstreetmap.org/way/1303573526), [21](https://www.openstreetmap.org/way/672906866) y [22](https://www.openstreetmap.org/way/1303573525) de Diego Betancor Suárez y al [6 de Sargento Provisional](https://www.openstreetmap.org/way/1303573527). Los acabados, galerías, ventanas, accesos, luminarias y postes de señal son interpretaciones. Los tres coches aproximan la ocupación que se ve junto al cebreado en el vuelo. No se asignan plazas de práctica en esa zona.
+
+Los [perfiles y referencias](../core/mini.json) proceden de [© colaboradores de OpenStreetMap, ODbL](https://www.openstreetmap.org/copyright) y de las ortofotos del [PNOA de máxima actualidad](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y vuelos históricos © Instituto Geográfico Nacional de España. La imagen es una captura del juego.
+
 ### La parada 74 y Parque Atlántico
 
 Desde la calle lateral del colegio se reconstruyeron otros 71,47 m de [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) hacia la calle Sargento Provisional. Se usó el mismo eje de medida que en el tramo del colegio. El [paso 4281947759](https://www.openstreetmap.org/node/4281947759) está etiquetado con pavimento táctil. El centro medido queda a 98,96 m del paso anterior.
