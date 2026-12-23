@@ -311,6 +311,38 @@ const westSlabs = new Map([
   [461727, 100326],
   [462214, 99835],
 ]);
+// Two 36-corner lp-1 volumes face the zebra near the bend. Project
+// the eight rear projections onto each long street elevation and use
+// their paired spacing as an estimate for four vertical service bays.
+// Their actual use, fenestration and entrances have not been surveyed.
+export function pilarFront(raw: number[]) {
+  if (
+    raw.length !== 73 ||
+    raw[0] !== 310 ||
+    (raw[1] !== 461364 && raw[1] !== 461727) ||
+    westSlabs.get(raw[1]) !== raw[2]
+  )
+    return;
+  const x = raw[3],
+    z = raw[4],
+    dx = raw[5] - x,
+    dz = raw[6] - z;
+  const w = Math.hypot(dx, dz);
+  const ledges: number[] = [];
+  for (let i = 1; i < raw.length; i += 2) {
+    const u = raw[i] - x,
+      q = raw[i + 1] - z;
+    if ((dx * q - dz * u) / w > 90) ledges.push((dx * u + dz * q) / (10 * w));
+  }
+  if (ledges.length !== 16) return;
+  ledges.sort((a, b) => a - b);
+  const centres = Array.from(
+    { length: 4 },
+    (_, j) => ledges.slice(4 * j, 4 * j + 4).reduce((a, b) => a + b) / 4,
+  );
+  return { centres, width: w / 10 };
+}
+
 export function reinaFacade(
   b: Batch,
   raw: number[],
@@ -320,6 +352,7 @@ export function reinaFacade(
   sign: number,
   f: (t: number, y: number, d?: number) => V,
   near: boolean,
+  net: { height: (x: number, z: number) => number },
 ) {
   if (westSlabs.get(raw[1]) !== raw[2]) return false;
   const long = raw[1] === 460777;
@@ -380,6 +413,161 @@ export function reinaFacade(
   }
   panel(0, w, y0 + 2.88, y0 + 3.09, 0.28, 0xd4c7b2);
   lip(0, w, y0 + 2.89, 0.28, 0x746a60);
+  const frontage = w > 60 && pilarFront(raw);
+  if (frontage && Math.abs(w - frontage.width) < 0.01) {
+    const { centres } = frontage;
+    const slate = raw[1] === 461364 ? 0x476467 : 0x786355;
+    const bright = 0xefe9d9;
+    const shadow = 0x373f41;
+    const threshold = (u: number) => {
+      const [x, , z] = face(u, 0, 0.33);
+      return net.height(x, z) + 0.13;
+    };
+    const reveal = (
+      l: number,
+      r: number,
+      y: number,
+      Y: number,
+      d: number,
+      col: number,
+    ) => {
+      panel(l, r, y, Y, d, col);
+      if (!near) return;
+      side(l, y, Y, d, 0x72695e);
+      side(r, y, Y, d, 0x968a77);
+      lip(l, r, y, d, 0x514d47);
+      lip(l, r, Y, d, bright);
+    };
+    // Tie sills and thresholds to the terrain at each bay, retaining
+    // level floor slabs and the height from the original footprint.
+    for (const [j, m] of centres.entries()) {
+      const sill = threshold(m);
+      const left = j ? (centres[j - 1] + m) / 2 : 0;
+      const right = j + 1 < centres.length ? (m + centres[j + 1]) / 2 : w;
+      panel(left, right, ground, y0 + 2.86, 0.03, 0xb4a995);
+      panel(left, right, ground, sill + 0.37, 0.043, 0x645f56);
+      reveal(m - 1.42, m + 1.42, y0 + 3.1, top - 0.54, 0.127, slate);
+      panel(m - 1.28, m + 1.28, sill - 0.28, sill + 2.66, 0.08, shadow);
+      const glass = b.xyz.length;
+      panel(m - 0.95, m + 0.95, sill, sill + 2.33, 0.1, 0x2d464c);
+      b.glazing.lobby(b.xyz, glass);
+      for (const x of [m - 0.94, m, m + 0.94])
+        panel(x - 0.042, x + 0.042, sill, sill + 2.38, 0.136, 0x96a099);
+      panel(m - 1, m + 1, sill + 2.02, sill + 2.1, 0.139, 0xcac2ad);
+      reveal(m - 1.66, m + 1.66, sill + 2.44, sill + 2.61, 1.05, slate);
+      if (near) {
+        reveal(m - 1.1, m + 1.1, sill - 0.29, sill, 0.45, 0x7d7368);
+        for (const x of [m - 0.14, m + 0.14])
+          panel(
+            x - 0.021,
+            x + 0.021,
+            sill + 0.72,
+            sill + 1.31,
+            0.173,
+            0xe2d7b8,
+          );
+        panel(m + 1.04, m + 1.22, sill + 1.1, sill + 1.54, 0.12, 0xd4cfc3);
+        for (let i = 0; i < 5; i++)
+          panel(
+            m + 1.07,
+            m + 1.19,
+            sill + 1.14 + 0.068 * i,
+            sill + 1.17 + 0.068 * i,
+            0.14,
+            0x475354,
+          );
+      }
+      for (let row = 1; row < levels; row++) {
+        const y = y0 + row * 3.1;
+        panel(m - 0.87, m + 0.87, y + 0.12, y + 2.71, 0.155, shadow);
+        if (near) {
+          panel(
+            m - 0.76,
+            m + 0.76,
+            y + 0.2,
+            y + 2.6,
+            0.18,
+            row % 3 ? 0x61777b : 0x4b6168,
+          );
+          panel(m - 0.032, m + 0.032, y + 0.2, y + 2.6, 0.205, 0xcdcbc2);
+          for (const h of [0.9, 1.84])
+            panel(m - 0.76, m + 0.76, y + h, y + h + 0.053, 0.205, 0xbbbdb3);
+          reveal(m - 1.16, m + 1.16, y - 0.11, y + 0.08, 0.28, bright);
+        }
+      }
+      for (const dir of [-1, 1]) {
+        const l = dir < 0 ? left + 0.19 : m + 1.62,
+          r = dir < 0 ? m - 1.62 : right - 0.19;
+        const base = threshold((l + r) * 0.5);
+        // Louvred shutters and a lintel above each ground-floor bay.
+        panel(l, r, base - 0.17, base + 2.56, 0.056, shadow);
+        panel(
+          l + 0.16,
+          r - 0.16,
+          base,
+          base + 2.42,
+          0.081,
+          j % 2 ? 0x8c9792 : 0xa99f8c,
+        );
+        if (near) {
+          for (let k = 1; k < 16; k++) {
+            const y = base + 0.147 * k;
+            panel(l + 0.17, r - 0.17, y, y + 0.024, 0.106, 0x64645b);
+          }
+          reveal(l - 0.04, r + 0.04, base + 2.42, base + 2.63, 0.24, 0xe2d8be);
+          panel(r - 0.11, r - 0.025, base, base + 2.42, 0.099, 0xcfcbbd);
+        }
+        const count = Math.max(1, Math.round((r - l) / 3.2));
+        for (let row = 1; row < levels; row++)
+          for (let k = 0; k < count; k++) {
+            const mid = l + ((k + 0.5) * (r - l)) / count;
+            const radius = Math.min(0.99, ((r - l) / count) * 0.366);
+            const L = mid - radius,
+              R = mid + radius,
+              y = y0 + 3.1 * row;
+            const n =
+              (raw[1] + 13 * j + 7 * k + row * (9 + j * 3 + k) + dir * 5) % 37;
+            const shade = n < 9 ? 0x677c83 : n < 20 ? 0x33474e : 0x455959;
+            if (!near) {
+              panel(L, R, y + 0.78, y + 2.4, 0.077, shade);
+              continue;
+            }
+            pane(L, R, y + 0.8, 1.57, shade);
+            const drop = n < 10 ? 0.2 + n * 0.149 : 0.11;
+            panel(
+              L - 0.05,
+              R + 0.05,
+              y + 2.44 - drop,
+              y + 2.45,
+              0.142,
+              n % 3 ? bright : 0xc2b7a3,
+            );
+            panel(L - 0.09, R + 0.09, y + 0.678, y + 0.773, 0.203, 0xe9e3ce);
+            if (n % 7 === 1) {
+              const cloth = n < 19 ? 0x548987 : 0xb67651;
+              b.quad(
+                face(L - 0.12, y + 2.52, 0.13),
+                face(R + 0.12, y + 2.52, 0.13),
+                face(R + 0.12, y + 2.02, 0.91),
+                face(L - 0.12, y + 2.02, 0.91),
+                cloth,
+              );
+              panel(L - 0.12, R + 0.12, y + 1.88, y + 2.02, 0.91, cloth);
+              for (const x of [L + 0.05, R - 0.05])
+                b.quad(
+                  face(x, y + 1.37, 0.1),
+                  face(x + 0.04, y + 1.37, 0.1),
+                  face(x + 0.04, y + 2.02, 0.9),
+                  face(x, y + 2.02, 0.9),
+                  0xdcd6c8,
+                );
+            }
+          }
+      }
+    }
+    return true;
+  }
+
   const detailed = near && front;
   for (let k = 0; k < bays; k++) {
     const l = 0.325 + pitch * k,

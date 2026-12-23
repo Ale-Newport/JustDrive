@@ -994,7 +994,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       small ? 0xd8cbb8 : vilela ? vilelaRender[vilela.zone] : wall,
     );
     if (small) continue;
-    if (reinaFacade(b, raw, w, top, ground, exterior, f, near)) continue;
+    if (reinaFacade(b, raw, w, top, ground, exterior, f, near, net)) continue;
     if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (penichetFront(b, raw, w, top, ground, exterior, f, near)) continue;

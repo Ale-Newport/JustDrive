@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { Batch, type V } from "../apps/web/world.ts";
+import { pilarFront, reinaFacade } from "../apps/web/reina.ts";
+
 import { net } from "./network-fixture.ts";
 import { Traffic, applies } from "../core/traffic.ts";
 import { distance, angle } from "../core/network.ts";
@@ -269,5 +272,63 @@ test("El eje del ramal no cambia el nombre de la vía al seguir recto por Virgen
   for (const [index] of cars.entries()) {
     const c = vehicle(index, net.point(edge, t, true));
     assert.equal(net.nearest(c, 35, false, edge).edge, 224658);
+  }
+});
+
+test("Virgen del Pilar · ocho portales sobre dos huellas de lp-1 en la pendiente frente al solar", () => {
+  const slabs = Object.values(net.palmas!.city.additions)
+    .flat()
+    .filter((a) => pilarFront(a));
+  assert.equal(slabs.length, 2);
+  for (const raw of slabs) {
+    const { centres, width } = pilarFront(raw)!;
+    assert.ok(Math.abs(width - (raw[1] === 461364 ? 64.05 : 67.68)) < 0.01);
+    assert.equal(centres.length, 4);
+    const x = raw[3] / 10,
+      z = raw[4] / 10,
+      dx = (raw[5] / 10 - x) / width,
+      dz = (raw[6] / 10 - z) / width;
+    const f = (t: number, h: number, d = 0): V => [
+      x + t * dx + d * dz,
+      h,
+      z + t * dz - d * dx,
+    ];
+    const levels = raw
+      .slice(1)
+      .flatMap((q, i, a) => (i % 2 ? [] : [net.height(q / 10, a[i + 1] / 10)]));
+    const top = Math.max(...levels) + 31,
+      ground = Math.min(...levels) - 1;
+    for (const near of [true, false]) {
+      const b = new Batch();
+      assert.ok(reinaFacade(b, raw, width, top, ground, 1, f, near, net));
+      assert.ok(b.xyz.every(Number.isFinite));
+      const doors: number[] = [];
+      for (let j = 0; j < b.xyz.length; j += 18) {
+        const u = b.xyz[j] - x,
+          q = b.xyz[j + 2] - z;
+        // Both the glazing and the inner ends of the awning struts
+        // start 10 cm out. Identify a portal by its complete opening.
+        if (
+          Math.abs(u * dz - q * dx - 0.1) > 1e-6 ||
+          Math.abs(b.xyz[j + 7] - b.xyz[j + 1] - 2.33) > 1e-6 ||
+          Math.abs(
+            Math.hypot(b.xyz[j + 3] - b.xyz[j], b.xyz[j + 5] - b.xyz[j + 2]) -
+              1.9,
+          ) > 1e-6
+        )
+          continue;
+        const m = u * dx + q * dz + 0.95;
+        const [X, , Z] = f(m, 0, 0.33);
+        assert.ok(Math.abs(b.xyz[j + 1] - net.height(X, Z) - 0.13) < 1e-6);
+        assert.ok(Math.abs(m - centres[doors.length]) < 1e-6);
+        doors.push(b.xyz[j + 1]);
+      }
+      assert.equal(doors.length, 4);
+      // Height differences in the pinned terrain at the four stations
+      // along each street elevation. The two slopes differ considerably.
+      const drop = doors[0] - doors[3];
+      assert.ok(Math.abs(drop - (raw[1] === 461364 ? 1.866 : 0.532)) < 0.001);
+      assert.ok(doors.slice(1).every((h, j) => h < doors[j]));
+    }
   }
 });
