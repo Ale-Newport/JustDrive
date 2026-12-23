@@ -75,7 +75,7 @@ test("Germán Pirez · las tres ortofotos conservan la evidencia y las ausencias
     9,
   );
   assert.equal(pirezMarks.length, 33);
-  assert.equal(schoolMarks.length, 289);
+  assert.equal(schoolMarks.length, 325);
   assert.equal(pirezSegments.length, 146);
 });
 
@@ -149,7 +149,7 @@ test("Germán Pirez · las cinco rejillas comparten orientación y pérdida parc
   for (const [j, { a, b, width }] of pirezGrates.entries()) {
     const p = road((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
     p.yaw += Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const m = schoolDrains.at(j - 10)!;
+    const m = schoolDrains.at(j - 16)!;
     near(p.x, albahaca.x + (m.a[0] + m.b[0]) / 2);
     near(p.z, albahaca.z + (m.a[1] + m.b[1]) / 2);
     const patch = (d: number) => {

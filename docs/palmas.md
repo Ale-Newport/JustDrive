@@ -381,6 +381,38 @@ Para distribuir piedras y matas se buscaron cambios de luminosidad en celdas de 
 
 Los pasos de muestreo inferiores a 20 cm son interpolaciones. Los extremos de las guías, sus anchos, los radios del acceso, la continuidad de la zahorra, el aparejo del muro y las cinco rejillas son aproximaciones. Sigue pendiente contrastar las prioridades y las marcas actuales a pie de calle. La isleta se modela como pintura al nivel del firme.
 
+### El aparcamiento en batería de Germán Pirez
+
+Al este del paso de peatones se abre un [aparcamiento](https://www.openstreetmap.org/way/1482038869) entre el arbolado y las viviendas. El [análisis](../geo/pirez_court.py) reutiliza los tres recortes de Saramago del [inventario de ortofotos](../geo/north.json) del PNOA, con 20 cm por píxel. El origen es E 456000, N 3109350 en EPSG 4083. El eje local de las abscisas apunta al este con un giro de 0,165 rad hacia el sur. La malla de lectura de 5 cm interpola los píxeles de la fuente y conserva la incertidumbre original.
+
+![Acceso al aparcamiento y límites de las plazas en la simulación](media/german-cenital.jpg)
+
+En cada fila se buscaron separaciones próximas a 2,50 m, con una tolerancia de 24 cm. Se comparó la luminosidad de cada raya con la de sus dos flancos a 35 cm. Se exigió contraste en al menos el 54 % de los perfiles y una mediana de 17 niveles al oeste o cinco al este, donde la fachada proyecta sombra. Estos son los [resultados por vuelo](../core/pirez-court.json). Los denominadores son los candidatos evaluados.
+
+| Rasgo | Máxima actualidad | 2021 | 2018 |
+|---|---:|---:|---:|
+| Divisiones de la fila oeste | 10/12 | 5/12 | 5/12 |
+| Divisiones de la fila este | 10/18 | 12/18 | 12/18 |
+| Transición entre asfalto y plaza peatonal | 10/225 | 224/225 | 225/225 |
+| Juntas transversales del pavimento | 0/10 | 10/10 | 9/10 |
+| Perfiles sobre la junta longitudinal | 0/7 | 7/7 | 7/7 |
+| Coronación del muro del instituto | 186/190 | 183/190 | 172/190 |
+| Trazo oblicuo en el carril de subida | 22/22 | 0/22 | 0/22 |
+
+Con las detecciones de máxima actualidad se ajustó una recta por fila. Los intervalos estimados son 2,498 y 2,501 m. Se usaron directamente 19 rayas a menos de 14 cm del ajuste y se completaron las otras once por regularidad. La distribución de 11 plazas al oeste y 17 al este es una hipótesis. También se estimaron el ancho de pintura de 10,9 cm, la profundidad de 4,92 m y la ocupación. Los 17 turismos son modelos del juego.
+
+En el vuelo de 2021 el límite de la plaza elevada se sitúa en 16,05 m y la junta longitudinal en 20,70 m. En 2018 se sitúan en 16,10 y 20,85 m. Se tomó el trazado de 2021 por la visibilidad de las diez juntas. Las dos fachadas siguen las huellas de la capa de Las Palmas. Los colores, las rejas, los portales, los balcones y el reparto en cinco y nueve plantas son aproximaciones visuales.
+
+![Despiece de la plaza y accesos a las viviendas](media/german-plaza.jpg)
+
+En el lado del instituto se ajustó el borde superior claro del muro entre los metros 4 y 42. Se usó el ajuste de 2021, con ordenada 20,623 m y pendiente en planta de 0,620. La mediana del residuo absoluto es de 3,8 cm en ese vuelo, 4,6 cm en 2018 y 34,1 cm en máxima actualidad. Es una medida de dispersión interna. La posición absoluta, el retranqueo al pie del muro y la altura de la valla requieren mediciones de campo.
+
+En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en máxima actualidad. Once repiten el criterio en algún vuelo anterior. Una mancha roja de 217 muestras solo aparece en máxima actualidad. Se representa como una pequeña cubierta. El tipo de vegetación y el uso de esa construcción quedan abiertos.
+
+![Flecha interpretada en el carril de subida y cerramiento del instituto](media/german-flecha.jpg)
+
+La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
+
 ## Manuel de Falla y reductores
 
 Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 142 posiciones insulares y quedan 16 por revisar. El inventario depende de las etiquetas y de la cobertura del mapa.

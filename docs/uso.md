@@ -392,6 +392,14 @@ En **Punto de partida**, elige **Albahaca · Isleta de Aulaga** para avanzar hac
 
 Para entrar desde la bocacalle, elige **Aulaga · Entrada en Albahaca**. El asfalto se ensancha después de la curva. En la cámara libre puedes examinar el límite de la grava, la [isleta a ras del suelo](media/aulaga-lluvia.jpg) y la [rejilla junto al bordillo](media/aulaga-rejilla.jpg). La pintura, el metal y la grava modifican el agarre de cada rueda por separado. [Consulta las pruebas y sus límites](pruebas.md#de-aulaga-a-germán-pirez).
 
+### La curva y el aparcamiento de Germán Pirez
+
+Elige **Germán Pirez · Aparcamiento en batería** en **Punto de partida**. Verás el cerramiento del instituto a la izquierda. Reduce la velocidad antes de llegar al extremo del bloque de viviendas. Mira a la derecha, pon el intermitente y entra por el hueco ancho del bordillo. En el pasillo hay dos filas de turismos estacionados. Los espejos y la vista exterior te permiten comprobar la distancia a los coches de al lado. Hay once huecos libres en esta escena de conducción libre.
+
+![Pasillo entre las dos hileras de coches con lluvia](media/german-lluvia.jpg)
+
+En **Germán Pirez · Curva del instituto** vas hacia la subida con el muro a la derecha. Si activas el tráfico, fíjate en cómo frenan antes de la curva los coches que bajan. Prueba el mismo recorrido con lluvia. La flecha pintada se ha interpretado a partir de una sola ortofoto. El simulador mantiene el doble sentido de la red importada. La ordenación actual de la calle está pendiente de comprobación.
+
 ### Frenada en Manuel de Falla
 
 Entra en **Academia → 8. Frenada progresiva**. La demostración usa el compacto automático y no guarda una sesión. Elige **Preparar salida** y luego **Iniciar conducción** para practicar con tu coche y tus ajustes. Si buscas el paso sin el ejercicio, elige **Paso elevado de Manuel de Falla** como punto de partida en conducción libre.

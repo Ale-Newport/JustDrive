@@ -36,6 +36,7 @@ import {
   westCurb,
   kerbHeight,
 } from "./matias.ts";
+import { courtSegments, nearCourt } from "./pirez-court.ts";
 import { aulagaSegments } from "./aulaga.ts";
 import { pirezSegments } from "./pirez.ts";
 import { albahaca, curb, laneCentre, schoolLip } from "./saramago.ts";
@@ -227,6 +228,7 @@ export function schoolCurb(c: Vehicle) {
       0.34,
       schoolLip,
     ) ??
+    (nearCourt(c) ? polylineCurb(c, courtSegments) : undefined) ??
     (c.z < 10664 && c.z > 10610 && c.x < 45990
       ? polylineCurb(c, pirezSegments)
       : undefined) ??

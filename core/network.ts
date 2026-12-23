@@ -102,6 +102,7 @@ import {
 } from "./saramago.ts";
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
+import { courtPose, lotHeight } from "./pirez-court.ts";
 import { aulagaPoint, sideLane } from "./aulaga.ts";
 import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
@@ -427,7 +428,7 @@ export class Network {
       (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
         distance(this.node(this.to(Math.abs(i))), south) < 0.3);
     const school =
-      way && schoolWay(way[0]) && p.z >= 10539 && p.z <= 10814 && p.x < 45990;
+      way && schoolWay(way[0]) && p.z >= 10539 && p.z <= 10814 && p.x < 46056;
     const fondos =
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);
@@ -748,6 +749,10 @@ export class Network {
       if (Math.abs(z - 10645.6) < 0.1 || Math.abs(z - 10611.9) < 0.1)
         return aulagaPoint(a, b, t, Math.sign(i));
     }
+    if (lane && r[0] === 158895468) {
+      const curve = courtPose(i > 0 ? a : b, t, Math.sign(i));
+      if (curve) return curve;
+    }
     const oval = lane && this.diaz?.get(i);
     if (oval) return oval.position(t);
     if (lane && r[0] === 158805039) {
@@ -923,7 +928,7 @@ export class Network {
   }
   height(x: number, z: number) {
     const h = this.groundHeight(x, z);
-    const surface = this.formation?.height(x, z, h) ?? h;
+    const surface = lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
     // Independent centreline crossfalls pull in opposite directions on
     // the skew junction. Keep the MDT across the intersection, blending
     // into the transverse road profiles once the entries separate.

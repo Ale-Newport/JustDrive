@@ -1,3 +1,4 @@
+import { courtGuide } from "./court-speed.ts";
 import { aulagaNode } from "./aulaga.ts";
 import {
   pirezLane,
@@ -443,12 +444,14 @@ export class Traffic {
           a.lane = lane;
         }
       }
-      const d =
-        (a.lane?.edges[a.lane.index].length ??
-          link?.length ??
-          oval?.length ??
-          net.len(i)) *
-        (1 - a.t);
+      const curve = courtGuide(net, i);
+      const d = curve
+        ? curve.length - curve.travel(a.t)
+        : (a.lane?.edges[a.lane.index].length ??
+            link?.length ??
+            oval?.length ??
+            net.len(i)) *
+          (1 - a.t);
       a.indicator = r[9]
         ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
         : !entering &&
@@ -488,6 +491,7 @@ export class Traffic {
           Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3)),
         );
       }
+      if (curve) target = Math.min(target, curve.limit(a.t, this.wet));
       if (oval) target = Math.min(target, r[9] ? 5.1 : 3.65);
       if (link) target = Math.min(target, 4.1);
       else if (a.next && (net.diaz.has(a.next) || farinosLink(net, a.next)))
@@ -974,14 +978,16 @@ export class Traffic {
         link?.length ??
         oval?.length ??
         net.len(i);
-      a.t += (a.v * dt) / length;
+      a.t = curve
+        ? curve.fraction(curve.travel(a.t) + a.v * dt)
+        : a.t + (a.v * dt) / length;
       if (a.t >= 1) {
         if (!options.length) {
           a.v = 0;
           a.t = 1;
           a.braking = true;
         } else {
-          const overrun = (a.t - 1) * length;
+          const overrun = (a.t - 1) * (curve?.length ?? length);
           if (a.lane && ++a.lane.index === a.lane.edges.length)
             a.lane = undefined;
           a.passing = undefined;
@@ -992,13 +998,16 @@ export class Traffic {
             (a.through || path?.branch === "through");
           a.edge = a.next;
           a.next = 0;
+          const enter = courtGuide(net, a.edge);
           a.t = Math.min(
             0.99,
-            overrun /
-              (a.lane?.edges[a.lane.index].length ??
-                net.diaz.get(a.edge)?.length ??
-                farinosLink(net, a.edge)?.length ??
-                net.len(a.edge)),
+            enter
+              ? enter.fraction(overrun)
+              : overrun /
+                  (a.lane?.edges[a.lane.index].length ??
+                    net.diaz.get(a.edge)?.length ??
+                    farinosLink(net, a.edge)?.length ??
+                    net.len(a.edge)),
           );
           a.wait = 0;
           a.done = false;

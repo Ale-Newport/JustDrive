@@ -1,5 +1,6 @@
 import { at as schoolAt } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/saramago.ts";
+import { courtSurvey, courtPoint } from "../../core/pirez-court.ts";
 import { pirezSurvey } from "../../core/pirez.ts";
 import { haraldPavement, flickEdges, nearHarald } from "../../core/harald.ts";
 import {
@@ -382,12 +383,19 @@ function branch(b: Batch, a: V, d: V, r: number, tip: number) {
 // Sample the measured green patches once, then use the same instanced
 // foliage material, lighting and wind as the other gardens in the sector.
 const pirezBeds = new Map<number, [number, number, number][]>();
-for (const [u, q, fraction] of pirezSurvey.cover) {
-  const { x, z } = schoolAt(u, q, albahaca);
+const register = (x: number, z: number, fraction: number) => {
   const key = Math.floor(x / 160) * 512 + Math.floor(z / 160);
   const tiles = pirezBeds.get(key) ?? [];
   tiles.push([x, z, fraction]);
   pirezBeds.set(key, tiles);
+};
+for (const [u, q, fraction] of pirezSurvey.cover) {
+  const { x, z } = schoolAt(u, q, albahaca);
+  register(x, z, fraction);
+}
+for (const [u, q, fraction] of courtSurvey.garden.cells) {
+  const { x, z } = courtPoint(u, q);
+  register(x, z, fraction);
 }
 
 export function streets(
@@ -934,6 +942,8 @@ export function streets(
       playground: 0xb5774a,
       square: 0xc2aa8b,
     };
+    // Germán Pirez has a surveyed, driveable surface and painted stalls.
+    if (kind === "parking" && id === 1482038869) continue;
     if (id === feria.lot.id || (kind === "pitch" && id === south.court.id))
       continue;
     if (colorsByUse[kind]) {

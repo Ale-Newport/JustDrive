@@ -91,6 +91,8 @@ try {
         avenueOrigin,
         crossSection,
       } = await import("/core/avenue.ts");
+      const { court, courtLane, courtCars, fenceLine } =
+        await import("/core/pirez-court.ts");
       const { pirez, pirezRow } = await import("/core/pirez.ts");
       const { albahaca, schoolStrokes, schoolDrains, schoolRows } =
         await import("/core/saramago.ts");
@@ -110,6 +112,7 @@ try {
         const track = avenue
           ? avenues[arm < 8 ? arm >> 2 : arm - 8]
           : undefined;
+        const onBend = school && arm >= 7;
         const sideStreet = school && arm >= 4;
         const row = school
           ? arm === 4
@@ -120,7 +123,9 @@ try {
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const local = school
-          ? at(mid, 0, sideStreet ? pirez : albahaca)
+          ? onBend
+            ? court
+            : at(mid, 0, sideStreet ? pirez : albahaca)
           : avenue
             ? at(mid, 0, track.site)
             : mall
@@ -142,8 +147,9 @@ try {
             : a
               ? radial(a, u, q)
               : at(u, q, central || feria ? signal : homeSite);
-        const site =
-            school && name === "approach"
+        const site = onBend
+            ? courtLane(u, arm === 7 ? 1 : -1)
+            : school && name === "approach"
               ? net.point(222418, 0.1, true)
               : school
                 ? sideStreet
@@ -166,17 +172,19 @@ try {
           edge = net.nearest(site, 8).edge;
         const c = vehicle(0, {
           ...site,
-          yaw: school
-            ? sideStreet
-              ? pirez.yaw + (arm === 5 ? Math.PI : 0)
-              : albahaca.yaw + (arm === 3 ? Math.PI : 0)
-            : avenue
-              ? track.site.yaw + Math.atan(track.slope)
-              : mall
-                ? road.yaw
-                : a
-                  ? a.yaw + Math.PI
-                  : net.segment(edge).yaw,
+          yaw: onBend
+            ? site.yaw
+            : school
+              ? sideStreet
+                ? pirez.yaw + (arm === 5 ? Math.PI : 0)
+                : albahaca.yaw + (arm === 3 ? Math.PI : 0)
+              : avenue
+                ? track.site.yaw + Math.atan(track.slope)
+                : mall
+                  ? road.yaw
+                  : a
+                    ? a.yaw + Math.PI
+                    : net.segment(edge).yaw,
         });
         view.mode = mode;
         view.edge = edge;
@@ -223,7 +231,7 @@ try {
           const { Traffic } = await import("/core/traffic.ts");
           // Fixed observer off the road. Render the actors produced by
           // 39 seconds of the same traffic and bus simulation as free drive.
-          const traffic = new Traffic(net, 3, 5, rain),
+          const traffic = new Traffic(net, 3, rain ? 25 : 27, rain),
             watch = at(188, 12, albahaca);
           for (let n = 0; n <= 39 * 30; n++) {
             if (n % 30 === 0) traffic.populate(watch);
@@ -255,6 +263,7 @@ try {
           name === "crossing" || name === "dots" || name.startsWith("zebra");
         if (
           name === "zebra0" ||
+          name === "courtLot" ||
           name === "northLink" ||
           (!feria && !junction && crossing)
         ) {
@@ -297,6 +306,8 @@ try {
                 },
                 albahaca,
               );
+              if (q > 30) return name === "courtLot";
+              if (name === "courtLot") return false;
               if (u >= 177.6) return name === "northLink";
               if (name === "northLink") return false;
               if (q > 6.36 && u > 151) return arm === 4;
@@ -583,6 +594,18 @@ try {
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
         let barriers;
+        if (school && name === "courtLot") {
+          const points = fenceLine.map((r) => at(r.x, r.y, court));
+          const hits = points.filter((p) => view.world.blocked(p, 1.82, 4.35));
+          const obstructed = courtCars.filter((c) =>
+            view.world.blocked(c, cars[c.index].width, cars[c.index].length),
+          );
+          if (obstructed.length)
+            throw Error(
+              "Plazas ocupadas por cerramientos " + JSON.stringify(obstructed),
+            );
+          barriers = { count: points.length, hits: hits.length };
+        }
         if (school && name === "endA") {
           const { aulagaSurvey } = await import("/core/aulaga.ts");
           const q = aulagaSurvey.bank[0].q;
@@ -639,6 +662,18 @@ try {
         ["zebra0", 12, 2, [0.32, 0.1, 10.48], [0, 0.1, 0], 0],
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
         ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
+        ["courtLot", 38, 2, [8.6, -2, 36], [8.6, -2.15, 0.1], 7],
+        ["aisle", 35, 2, [8.6, 6.1, 1.68], [8.6, -13.1, 0.99], 7],
+        ["blocks", 33, 2, [4.3, 1.7, 1.83], [26.8, -1.7, 5.55], 7],
+        ["garden", 39, 2, [9, -17, 1.6], [8.6, 3, 0.54], 7],
+        ["flats", 35, 2, [9, 8.6, 6.7], [24.6, -4, 4.15], 7],
+        ["bend", 25, 2, [-11.8, 6.55, 1.68], [8.9, 17.1, 1.1], 7],
+        ["bendCab", 16, 1, null, null, 7],
+        ["reverseCab", 68, 1, null, null, 8],
+        ["arrow", 66, 2, [26, 33, 1.65], [36.3, 38.85, 0.54], 7],
+        ["schoolWall", 84, 2, [46.8, 41.9, 1.67], [29.5, 31.2, 0.8], 8],
+        ["outlet", 91, 2, [43.4, 42, 2], [54.8, 60.1, 0.62], 7],
+        ["lotDrain", 31, 2, [12.2, 1.4, 0.95], [15.9, 0.65, 0.085], 7],
         ["northLink", 196, 2, [190, 0.36, 20], [190.05, 0.36, 0.1], 2],
         ["serviceA", 205, 2, [208, -2.36, 1.68], [190.2, -2.26, 1.31], 3],
         ["island", 180, 2, [181, 3.54, 1.75], [192, 0.47, 0.23], 2],
@@ -823,7 +858,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school54-"
+          ? ".cache/school55-"
           : avenue
             ? ".cache/avenue51-"
             : mall

@@ -13,6 +13,7 @@ import {
   pirezWay,
   pirezNode,
 } from "./pirez.ts";
+import { courtMarks, courtGrates } from "./pirez-court.ts";
 import plan from "./transit.json";
 import walk from "./school-walk.json";
 import type { Point, Way } from "./network.ts";
@@ -85,8 +86,8 @@ for (const side of [-1, 1]) {
   for (let u = side === 1 ? 6.24 : 14.25; u < 132; u += 24)
     schoolGrates.push({ a: [u - 0.39, q], b: [u + 0.39, q], width: 0.34 });
 }
-schoolMarks.push(...pirezMarks, ...aulagaMarks);
-schoolGrates.push(...pirezGrates, ...aulagaGrates);
+schoolMarks.push(...pirezMarks, ...aulagaMarks, ...courtMarks);
+schoolGrates.push(...pirezGrates, ...aulagaGrates, ...courtGrates);
 export function schoolLocal(m: Mark): Mark {
   const point = ([u, q]: number[]): [number, number] => {
     const p = at(u, q, albahaca);
@@ -130,7 +131,7 @@ export function schoolContact(
     k = q - laneCentre,
     d = Math.abs(k) - curb;
   const heading = yaw - albahaca.yaw;
-  if (u > 148) {
+  if (u > 148 || q > 30) {
     grateContact(metal, u, q, heading, patch, tread, steer, scale);
     if (u > 177) aulagaShoulder(p, u, q, heading + steer, patch, tread, scale);
     else pirezRamp(u, q, heading, patch, tread, steer, scale);

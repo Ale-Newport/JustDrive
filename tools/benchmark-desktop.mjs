@@ -16,8 +16,9 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
+const bend = process.argv.includes("--court");
 const island = process.argv.includes("--aulaga");
-const fromNorth = island || process.argv.includes("--pirez");
+const fromNorth = bend || island || process.argv.includes("--pirez");
 const school = fromNorth || process.argv.includes("--saramago");
 const avenue = process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
@@ -67,7 +68,9 @@ for (const launch of ["new", "reuse"]) {
             ? fromNorth
               ? island
                 ? "Albahaca · Isleta de Aulaga"
-                : "Albahaca · Hacia Hoya del Enamorado"
+                : bend
+                  ? "Germán Pirez · Aparcamiento en batería"
+                  : "Albahaca · Hacia Hoya del Enamorado"
               : "Guagua 35 · Albahaca hacia La Ballena"
             : avenue
               ? "Semáforo · Avenida Pintor Felo Monzón"
@@ -158,7 +161,9 @@ for (const launch of ["new", "reuse"]) {
         : oval
           ? /Carretera del Norte/
           : school
-            ? /Albahaca/
+            ? bend
+              ? /Germán Pirez/
+              : /Albahaca/
             : avenue || mall
               ? /Pintor Felo Monzón/
               : slope || junction
@@ -298,7 +303,9 @@ for (const launch of ["new", "reuse"]) {
             ? fromNorth
               ? island
                 ? ".cache/benchmark-aulaga-"
-                : ".cache/benchmark-pirez-"
+                : bend
+                  ? ".cache/benchmark-court-"
+                  : ".cache/benchmark-pirez-"
               : ".cache/benchmark-saramago-"
             : avenue
               ? ".cache/benchmark-avenue-"

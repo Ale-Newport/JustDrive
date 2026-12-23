@@ -51,6 +51,7 @@ import { alferezPavement } from "../../core/alferez.ts";
 import { feriaSite } from "../../core/feria-lanes.ts";
 import { YieldLesson } from "../../core/yield-lesson.ts";
 import { feriaPavement } from "../../core/feria.ts";
+import { courtPavement } from "../../core/pirez-court.ts";
 import { avenuePavement } from "../../core/avenue.ts";
 import {
   SignalLesson,
@@ -1213,7 +1214,12 @@ export async function drive(
   }
   let lastBar: { edge: number; gap: number } | undefined;
   function roadCheck() {
-    const closest = net.nearest(c, 35, false, edge);
+    const closest = net.nearest(
+      c,
+      courtPavement(net.way(edge)[0], c) ? 46 : 35,
+      false,
+      edge,
+    );
     if (closest.edge) edge = closest.edge;
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
@@ -1242,6 +1248,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      courtPavement(r[0], c) ||
       haraldPavement(c) ||
       (net.diaz.size > 0 && diazPavement(r[0], c)) ||
       (upperWay(r[0]) && roundRadius(c) < escaleritas.outer + 0.28) ||

@@ -1,5 +1,52 @@
 # Validación de JustDrive
 
+## Curva y aparcamiento de Germán Pirez
+
+El 23 de diciembre de 2026 se reprodujo dos veces el [análisis del aparcamiento](palmas.md#el-aparcamiento-en-batería-de-germán-pirez) con las tres ortofotos de Saramago. Ambos ficheros coincidieron byte por byte con el versionado. Pasaron 434 pruebas de Node, cuatro de Python, Ruff para el nuevo análisis y la compilación web. Vite mantiene el aviso por módulos de más de 500 kB.
+
+### Conducción con cuatro apoyos
+
+Las [pruebas geométricas](../tests/pirez-court.test.ts) recorren 1.001 posiciones por sentido con doce vehículos. En las 24.024 posiciones el alabeo del plano de apoyo se mantuvo por debajo de 7 mm en valor absoluto y ninguna carrocería invadió un bordillo. El eje del pasillo se comprobó cada 20 cm con los doce coches. También se ensayaron los dos extremos del enlace, las divisiones, las seis rejillas y las separaciones entre los 17 coches estacionados.
+
+El [ensayo dinámico](../tools/pirez-court-drive.mjs) calcula los mandos a 30 Hz y avanza el coche con cuatro pasos físicos de 1/120 s entre decisiones. Se repitió cada maniobra en ambos sentidos con los doce vehículos en seco y con 3 mm de agua. Se comprobó el contacto con los bordillos y con cada coche aparcado en cada paso físico. Se mide el error lateral del centro de la carrocería frente a la trayectoria de prueba. La carga mínima se expresa respecto a la carga estática de esa rueda tras descartar los primeros 0,4 s.
+
+| Maniobra y velocidad inicial | Completadas | Máximo error lateral | Menor carga por rueda | Máxima aceleración lateral |
+|---|---:|---:|---:|---:|
+| Curva a 19,8 km/h | 48/48 | 0,115 m | 80,70 % | 1,51 m/s² |
+| Curva a 30 km/h | 48/48 | 0,201 m | 61,57 % | 3,67 m/s² |
+| Entrada a 8,82 km/h | 48/48 | 0,272 m | 63,22 % | 0,64 m/s² |
+
+Antes del ajuste de la [rasante](ingenieria.md#rasante-y-frenada-en-la-curva-de-germán-pirez), a 19,8 km/h se llegó al 5,85 % de carga con agua. En el primer ensayo a 30 km/h, tres modelos tocaron el bordillo al bajar en ambas condiciones. El controlador de la prueba miraba demasiado lejos y recortaba la curva. Se limitó su anticipación a 3,2 m. Los 144 recorridos finales terminaron sin tocar bordillos ni coches. La maniobra de entrada acaba en el pasillo antes del cierre del fondo. La prueba deja fuera la maniobra de colocar el coche en una plaza y el tráfico que viene de frente.
+
+![Curva del instituto desde la cabina con lluvia](media/german-parabrisas.jpg)
+
+### Encuentros en la curva
+
+El [ensayo de tráfico](../tools/pirez-court-traffic.mjs) combina dos o cuatro coches, ocho repartos de carrocerías, cuatro pares de velocidades y dos estados del firme. Cada 1/30 s se comprueban las separaciones. Se estima la aceleración lateral a partir del desplazamiento y del giro entre fotogramas tras omitir los primeros 25 pasos. Los picos pasaron de 4,78 m/s² en ambos firmes a 2,40 en seco y 2,11 con lluvia. Los 128 casos concluyeron en menos de 19 s sin bloqueo ni contactos detectados. La separación mínima entre carrocerías en movimiento fue de 0,648 m.
+
+En los cruces de Albahaca pasaron los 512 escenarios enlazados de Aulaga y Germán Pirez. En la prueba de guaguas se registraron 160 visitas por condición, con 396 cruces a pie en seco y 395 con lluvia, incluidos 80 en Germán Pirez en cada caso. No hubo bloqueos ni contactos detectados. También se repitieron las 216 frenadas de Aulaga y las 42 rutas municipales, con 1.243,71 km simulados y cero reposiciones.
+
+### Escena y rendimiento
+
+En Chrome se revisaron 50 vistas por configuración en alta, baja, lluvia y noche. No hubo huecos en las 3.168 muestras de superficie de cada configuración, incluidas 378 del aparcamiento. El cerramiento bloqueó los 141 puntos ensayados sin invadir ninguno de los 17 vehículos aparcados. En Siete Palmas se repitió la prueba del segundo paso y la rejilla con lluvia. Edge 159, Firefox 162 y WebKit 27.2 cargaron Germán Pirez, alcanzaron 20 km/h y generaron el informe.
+
+![Iluminación de portales y ventanas desde la hilera de coches](media/german-portales.jpg)
+
+En Electron local en un Mac con M2 Max, a 1.920 × 1.080 en cabina, con tráfico alto y lluvia de 3 mm, se midieron ocho ventanas por arranque, con aceleración, frenada y espera. La carga tras seleccionar el recorrido duró 6,46 y 2,99 s. En los 1.980 intervalos se observaron medias por ventana de 81,74 a 99,53 imágenes/s, con un máximo de 18,3 ms para el percentil 95 y un intervalo máximo de 25,3 ms. Son dos arranques cortos en el mismo equipo.
+
+Con los datos locales de Las Palmas y el relieve instalados, los ensayos nuevos se pueden repetir desde la raíz. La prueba de Chrome usa el servidor de desarrollo.
+
+```sh
+.venv/bin/python geo/pirez_court.py
+node --import tsx --test tests/pirez-court.test.ts
+node --import tsx tools/pirez-court-drive.mjs
+node --import tsx tools/pirez-court-drive.mjs --thirty
+node --import tsx tools/pirez-court-traffic.mjs
+node tools/park-front.mjs --saramago --rain
+node tools/browsers.mjs --court
+node tools/benchmark-desktop.mjs --court
+```
+
 ## De Aulaga a Germán Pirez
 
 El 23 de diciembre de 2026 se reprodujo dos veces el [contraste de los tres vuelos](palmas.md#la-isleta-pintada-de-aulaga). Ambos resultados coincidieron byte por byte con [aulaga.json](../core/aulaga.json). Pasaron 428 pruebas de Node, cuatro de Python y la compilación. Vite avisó de tres módulos de más de 500 kB. Las 42 rutas de regresión sumaron 1.243,71 km en los 21 municipios, con 42 llegadas y cero reinicios.

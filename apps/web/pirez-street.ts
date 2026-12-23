@@ -7,6 +7,8 @@ import {
   northStations,
   verges,
 } from "../../core/aulaga.ts";
+import { courtStreet } from "./pirez-court.ts";
+import { courtRims } from "../../core/pirez-court.ts";
 import type { Batch, V } from "./world.ts";
 import { at } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/saramago.ts";
@@ -124,7 +126,8 @@ export function pirezStreet(
       );
     }
   }
-  for (const path of [...pirezRims, ...aulagaRims]) {
+  courtStreet(pavement, inside, road, f);
+  for (const path of [...pirezRims, ...aulagaRims, ...courtRims]) {
     for (let j = 1; j < path.length; j++) {
       const a = path[j - 1],
         r = path[j],

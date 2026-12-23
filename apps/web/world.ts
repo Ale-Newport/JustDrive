@@ -106,6 +106,8 @@ import {
 import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
+import { courtGround, courtResidence } from "./pirez-court.ts";
+import { courtLink, courtCars } from "../../core/pirez-court.ts";
 import { schoolStreet } from "./school-street.ts";
 import { aulagaBank } from "./aulaga-bank.ts";
 import { pirezLot } from "./pirez-lot.ts";
@@ -809,6 +811,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
     panel(0, w, ground, top, 0, small ? 0xd8cbb8 : wall);
     if (small) continue;
+    if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
     if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
     if (fondosFacade(b, a, d, w, top, ground, f, near, net)) continue;
     if (niches) {
@@ -1075,6 +1078,7 @@ export class World {
       ...padCars,
       ...kerbParking(net),
       ...schoolParking(net),
+      ...courtCars,
       ...schoolLot(),
       ...alferezParking(net),
       ...upperParking(net),
@@ -1502,6 +1506,13 @@ export class World {
       this.sway,
     );
     schoolArea(group, b, props, net, inside, trees);
+    if (
+      Math.abs(originX + 80 - 46011) < 160 &&
+      Math.abs(originZ + 80 - 10668) < 166
+    )
+      courtGround(b, props, net, inside, (data) =>
+        footprints.push(footprint(data)),
+      );
     pirezLot(b, props, net, inside, (data) => footprints.push(footprint(data)));
     if (
       Math.abs(originX + 80 - 45952) < 168 &&
@@ -1666,7 +1677,7 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
       );
     const schoolRoad =
-      Math.abs(originX + 80 - 45938) < 125 &&
+      Math.abs(originX + 80 - 45993) < 175 &&
       Math.abs(originZ + 80 - 10670) < 213
         ? new Batch(sky)
         : undefined;
@@ -1804,14 +1815,16 @@ export class World {
         northExit = r[0] === 44886592 && Math.abs(a.z - 10662.5) < 0.2;
       const southExit = r[0] === 1248256105 && Math.abs(a.z - 10818.1) < 0.2;
       const pirezEntry = r[0] === 158895468 && Math.abs(a.x - 45948.2) < 0.1;
+      const bendLink = r[0] === 158895468 ? courtLink(a) : -1;
       const pirezCut =
         r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
           ? 66
-          : r[0] === 158895468 && Math.abs(a.x - 45968.7) < 0.1
-            ? 9
+          : bendLink === 5
+            ? 8
             : 0;
       const schoolSection =
         pirezEntry ||
+        (bendLink >= 0 && bendLink < 5) ||
         (r[0] === 44886592 && Math.abs(a.z - 10645.6) < 0.1) ||
         (r[0] === 159554256 &&
           (Math.abs(a.x - 45920.2) < 0.1 || Math.abs(a.x - 45936.8) < 0.1)) ||
@@ -2075,7 +2088,7 @@ export class World {
                 Math.abs(a.z - diaz.z) < 61 &&
                 net.choices(-i).some((e) => net.diaz.has(-e)))) &&
             (end < l - 3 ||
-              (pirezCut === 66 && d === 66) ||
+              (pirezCut > 0 && d === pirezCut) ||
               net.devices.nodes.has(net.to(i)) ||
               (Math.abs(midPoint.x - diaz.x) < 52 &&
                 Math.abs(midPoint.z - diaz.z) < 61 &&

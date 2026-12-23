@@ -1,4 +1,5 @@
 import { aulagaRims, aulagaSurvey } from "../../core/aulaga.ts";
+import { courtRims } from "../../core/pirez-court.ts";
 import { pirezStreet } from "./pirez-street.ts";
 import { pirezRims, pirezSurvey } from "../../core/pirez.ts";
 import type { Trunk } from "../../core/contact.ts";
@@ -85,7 +86,7 @@ const gutters = [-1, 1].flatMap((side) =>
     }),
   ),
 );
-for (const rim of [...pirezRims, ...aulagaRims])
+for (const rim of [...pirezRims, ...aulagaRims, ...courtRims])
   for (let i = 1; i < rim.length; i++)
     gutters.push(
       schoolLocal({ a: rim[i - 1].edge, b: rim[i].edge, width: 1.49 }),
