@@ -1,3 +1,6 @@
+import { pilarPose } from "./pilar-lanes.ts";
+import { nearPilar, pilarContact, pilarHeight, pilarWay } from "./pilar.ts";
+
 import { penichetLane } from "./penichet.ts";
 import {
   dobleHeight,
@@ -509,11 +512,13 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const pilar = way && pilarWay(way[0]) && nearPilar(p);
     const doble = way && dobleWay(way[0]) && nearDoble(p);
     const mini = way && miniWay(way[0]) && nearMini(p);
     const parada = way?.[0] === diegoWay && p.z < 10648 && p.z > 10564;
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const patches: Patch[] | undefined =
+      pilar ||
       doble ||
       mini ||
       parada ||
@@ -688,6 +693,7 @@ export class Network {
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (pilar) pilarContact(point, p.yaw, patch, s.tread, steer, scale);
         if (mini) miniContact(point, p.yaw, patch, s.tread, steer, scale);
         if (parada) paradaContact(point, p.yaw, patch, s.tread, steer, scale);
         if (diego) diegoContact(point, p.yaw, patch, s.tread, steer, scale);
@@ -833,6 +839,10 @@ export class Network {
         dobleFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }).u,
         Math.sign(i),
       );
+    if (lane && pilarWay(r[0])) {
+      const p = pilarPose(i, t);
+      if (p) return p;
+    }
     if (lane && miniWay(r[0])) {
       const p = miniPose(this, i, t);
       if (p) return p;
@@ -1116,6 +1126,8 @@ export class Network {
       h = miniHeight(this, x, z, h);
     if (this.palmas && this.heights && nearDoble({ x, z }))
       h = dobleHeight(this, x, z, h);
+    if (this.palmas && this.heights && nearPilar({ x, z }))
+      h = pilarHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

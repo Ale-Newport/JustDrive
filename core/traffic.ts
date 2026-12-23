@@ -23,6 +23,16 @@ import {
 } from "./terrace-meeting.ts";
 import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
+import {
+  pilarEntry,
+  pilarLane,
+  pilarSignal,
+  pilarAccess,
+  donanteConflict,
+  inPilar,
+  PilarPriority,
+  onPilar,
+} from "./pilar-lanes.ts";
 import { miniNode } from "./mini.ts";
 import { miniLane, inMini, MiniPriority, miniEntry } from "./mini-lanes.ts";
 import { paradaNode } from "./parada.ts";
@@ -292,6 +302,7 @@ export class Traffic {
   random: () => number;
   net: Network;
   density: number;
+  private pilarPriority = new PilarPriority();
   private miniPriority = new MiniPriority();
   private pirezPriority = new PirezPriority();
   private aulagaPriority = new PirezPriority(aulagaNode);
@@ -376,6 +387,7 @@ export class Traffic {
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
         distance(pos, pirez) < 24 ||
+        inPilar(pos) ||
         inMini(pos) ||
         distance(pos, aulagaNode) < 24 ||
         inJunction(net.way(i)[0], pos, 36) ||
@@ -461,6 +473,7 @@ export class Traffic {
     const buses = this.service.actors;
     this.harald.update(this.agents, dt, player);
     for (const a of this.agents) changeJunction(net, a);
+    this.pilarPriority.update(this.agents, player, buses);
     this.miniPriority.update(this.agents, player, buses);
     this.pirezPriority.update(this.agents, player, buses);
     this.aulagaPriority.update(this.agents, player, buses);
@@ -535,6 +548,8 @@ export class Traffic {
       if (!a.lane && a.next) {
         const lane =
           parkingLane(i, a.next) ??
+          pilarAccess(i, a.next) ??
+          pilarLane(i, a.next, this.random) ??
           miniLane(i, a.next) ??
           haraldLane(net, i, a.next) ??
           pirezLane(net, i, a.next) ??
@@ -554,20 +569,27 @@ export class Traffic {
             oval?.length ??
             net.len(i)) *
           (1 - a.t);
-      a.indicator = a.orbit
-        ? orbitSignal
-        : r[9]
-          ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
-          : !entering &&
-              d < Math.max(14, a.v * 3) &&
-              Math.abs(turn) > 0.43 &&
-              options.length > 1
-            ? Math.sign(turn)
-            : 0;
+      a.indicator = onPilar(a.lane)
+        ? pilarSignal(a, a.lane)
+        : a.orbit
+          ? orbitSignal
+          : r[9]
+            ? Number(
+                !!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3),
+              )
+            : !entering &&
+                d < Math.max(14, a.v * 3) &&
+                Math.abs(turn) > 0.43 &&
+                options.length > 1
+              ? Math.sign(turn)
+              : 0;
       if (
         (i === 56637 && d < 19) ||
         i === 56638 ||
         i === 56639 ||
+        i === 56669 ||
+        i === 56670 ||
+        (i === 56608 && a.next === -188712) ||
         (i === -56604 && a.next === 188647 && d < 18)
       )
         a.indicator = 1;
@@ -602,7 +624,12 @@ export class Traffic {
           Math.sqrt(4.35 ** 2 + 4 * Math.max(0, d - 3)),
         );
       }
-      if (miniEntry(a.next))
+      if (
+        miniEntry(a.next) ||
+        pilarEntry(a.next) ||
+        a.next === 224666 ||
+        a.next === 56631
+      )
         target = Math.min(
           target,
           Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
@@ -671,6 +698,7 @@ export class Traffic {
         (i === 56716 || i === -224699
           ? parkingGap(i, a, [...this.agents, player, ...buses])
           : undefined) ??
+        this.pilarPriority.gap(a) ??
         this.miniPriority.gap(a) ??
         this.pirezPriority.gap(a) ??
         this.aulagaPriority.gap(a) ??
@@ -1109,7 +1137,8 @@ export class Traffic {
         // The reservation already keeps their swept paths separated.
         if (
           plannedCar(b) &&
-          ((flickRoute(a.lane) && flickRoute(b.lane)) ||
+          ((onPilar(a.lane) && onPilar(b.lane)) ||
+            (flickRoute(a.lane) && flickRoute(b.lane)) ||
             (isPirez(a.lane) && isPirez(b.lane))) &&
           a.lane.edges[0].edge !== b.lane.edges[0].edge &&
           Math.cos(a.yaw - b.yaw) < -0.65
@@ -1143,14 +1172,26 @@ export class Traffic {
         // Reserve reaction distance on the steep descent when the lead
         // vehicle is joining the queue at the unsignalled crossing.
         if (
-          Math.abs(i) >= 56602 &&
-          Math.abs(i) <= 56607 &&
+          ((Math.abs(i) >= 56602 && Math.abs(i) <= 56609) ||
+            (i >= 224665 && i <= 224668) ||
+            (i >= -76364 && i <= -76361) ||
+            i === 56669 ||
+            i === 56668 ||
+            i === 56631) &&
           along > 0 &&
           Math.abs(across) < 1.86 &&
           Math.cos(a.yaw - b.yaw) > 0.75
         ) {
           const closing = Math.max(0, a.v - ("v" in b ? Number(b.v) : 0));
-          allowance += closing * (this.wet ? 0.86 : 0.55);
+          allowance +=
+            closing *
+            (i >= 224665 && i <= 224668
+              ? this.wet
+                ? 1.24
+                : 1.04
+              : this.wet
+                ? 0.86
+                : 0.55);
         }
         if (straight) {
           // Project spacing onto the road even when a car is steering
@@ -1285,6 +1326,42 @@ export class Traffic {
         a.done &&
         d > 2.95 &&
         penichetConflict(a, [...this.agents, player, ...buses])
+      )
+        gap = Math.min(gap, d - 0.83);
+      if (i === 188711 && d > 1.85) {
+        const yielding = [...this.agents, player, ...buses].some((b) => {
+          if (b === a) return false;
+          const x = b.x - 46365.48,
+            z = b.z - 10128.6;
+          return (
+            z > 14 &&
+            z < 26 + Math.max(12, 4 * ("v" in b ? Number(b.v) || 0 : 0)) &&
+            x > -3.1 - (z - 19) * 0.29 &&
+            x < 4 &&
+            Math.sin(b.yaw) < -0.4
+          );
+        });
+        if (yielding) gap = Math.min(gap, d + 0.35);
+      }
+      if (i === 56631 || (i === 56632 && d > 4.5)) {
+        const yielding = [...this.agents, player, ...buses].some((b) => {
+          if (b === a) return false;
+          const x = b.x - 46365.48,
+            z = b.z - 10128.6;
+          return (
+            x < 38 &&
+            x > 29 - Math.max(24, 5.1 * ("v" in b ? Number(b.v) || 0 : 0)) &&
+            Math.abs(z - 0.72 * x + 4.6) < 3.54 &&
+            Math.cos(b.yaw) > 0.45
+          );
+        });
+        if (yielding) gap = Math.min(gap, i === 56631 ? d + 2.76 : 0);
+      }
+      if (
+        i === 56669 &&
+        a.done &&
+        d > 3 &&
+        donanteConflict(a, [...this.agents, player, ...buses])
       )
         gap = Math.min(gap, d - 0.83);
       if (control?.[1] === northSurvey.stop && !a.done) {

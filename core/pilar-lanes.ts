@@ -1,0 +1,418 @@
+import { path, type Lane } from "./ring-lanes.ts";
+import type { Pose, Point } from "./network.ts";
+import { pilarPoint, pilarLocal, yieldBars, type Pair } from "./pilar.ts";
+
+type Arm = "S" | "W" | "E";
+type Turn = "SW" | "SE" | "WE" | "WS" | "EW" | "ES";
+type Parts = Pair[][];
+const inbound: Record<Arm, number[]> = {
+  S: [56609],
+  W: [224667, 224668],
+  E: [-76363, -76362, -76361],
+};
+const starts: Record<number, Turn[]> = {
+  56609: ["SW", "SE"],
+  224667: ["WE", "WS"],
+  [-76363]: ["EW", "ES"],
+};
+export const pilarEntry = (e: number) => !!starts[e];
+export const pilarTurns = Object.values(starts).flat();
+const south: Pair = [-1.42, 19.86],
+  back: Pair = [-5.31, 18.96];
+const west: Pair = [-19.64, -6.8],
+  returnWest: Pair = [-19.09, -11.08];
+const east: Pair = [31.25, 13.947],
+  returnEast: Pair = [29.397, 16.458];
+const arms: Record<Arm, Parts> = {
+  S: [[south, [-0.54, 16.52], [0.79, 13.34], [1.68, 10.36]]],
+  W: [[west, [-15.46, -5.84], [-12.52, -3.45], [-9.51, -0.82]]],
+  E: [[east, [23.83, 8.48], [17.71, 3.54], [9.78, -1.79]]],
+};
+const outbound: Record<Arm, Parts> = {
+  S: [[[-5.74, 10.5], [-5.63, 13.73], [-4.69, 16.42], back]],
+  W: [[[-8.3, -8.07], [-11.47, -9.41], [-15.69, -10.65], returnWest]],
+  E: [[[10.9, 3.98], [16.36, 6.42], [22.24, 11.2], returnEast]],
+};
+// Keep both the short right turns and longer left turns off the painted
+// disc. Common control directions on the adjoining arcs avoid a yaw step.
+const middle: Record<Turn, Parts> = {
+  SW: [
+    [
+      [1.68, 10.36],
+      [2.65, 7.11],
+      [5.53, 4.52],
+      [5.53, 0.61],
+    ],
+    [
+      [5.53, 0.61],
+      [5.53, -2.36],
+      [3.3, -4.88],
+      [0.26, -5.45],
+    ],
+    [
+      [0.26, -5.45],
+      [-3.04, -6.07],
+      [-5.22, -6.77],
+      [-8.3, -8.07],
+    ],
+  ],
+  SE: [
+    [
+      [1.68, 10.36],
+      [3.22, 5.19],
+      [5.82, 1.71],
+      [10.9, 3.98],
+    ],
+  ],
+  WE: [
+    [
+      [-9.51, -0.82],
+      [-6.85, 1.5],
+      [-5.36, 3.99],
+      [-2.32, 5.26],
+    ],
+    [
+      [-2.32, 5.26],
+      [1.27, 6.76],
+      [6.58, 2.05],
+      [10.9, 3.98],
+    ],
+  ],
+  WS: [
+    [
+      [-9.51, -0.82],
+      [-6.55, 1.76],
+      [-5.9, 5.76],
+      [-5.74, 10.5],
+    ],
+  ],
+  EW: [
+    [
+      [9.78, -1.79],
+      [2.81, -6.47],
+      [-1.52, -5.2],
+      [-8.3, -8.07],
+    ],
+  ],
+  ES: [
+    [
+      [9.78, -1.79],
+      [6.05, -4.3],
+      [2.8, -5.6],
+      [-0.37, -5.52],
+    ],
+    [
+      [-0.37, -5.52],
+      [-3.58, -5.44],
+      [-5.8, -2.89],
+      [-5.81, 0.08],
+    ],
+    [
+      [-5.81, 0.08],
+      [-5.82, 4.57],
+      [-5.89, 6.1],
+      [-5.74, 10.5],
+    ],
+  ],
+};
+
+export type PilarRoute = Lane & {
+  pilar: Turn;
+  hold: number;
+  release: number;
+  length: number;
+  position: (s: number) => Pose;
+  offsets: number[];
+};
+const routes = new Map<Turn, PilarRoute>();
+export function pilarRoute(turn: Turn): PilarRoute {
+  const cached = routes.get(turn);
+  if (cached) return { ...cached };
+  const from = turn[0] as Arm,
+    to = turn[1] as Arm;
+  const curve = path(
+    [...arms[from], ...middle[turn], ...outbound[to]],
+    pilarPoint,
+  );
+  const length = curve.lengthMetres;
+  const position = (s: number) => {
+    const v = Math.min(length, Math.max(0, s));
+    const a = curve(v - 0.11),
+      b = curve(v + 0.11);
+    return { ...curve(s), yaw: Math.atan2(b.z - a.z, b.x - a.x) };
+  };
+  const origin = inbound[from],
+    dest = inbound[to].map((e) => -e).reverse();
+  const edges = [...origin, ...dest];
+  const [a, b] = yieldBars[["S", "W", "E"].indexOf(from)];
+  const bar = pilarPoint((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+  let hold = 0,
+    best = Infinity;
+  for (let s = 0; s < length * 0.79; s += 0.04) {
+    const p = curve(s),
+      d = Math.hypot(p.x - bar.x, p.z - bar.z);
+    if (d < best) {
+      best = d;
+      hold = s;
+    }
+  }
+  const lead: Record<Arm, number[]> = { S: [], W: [8.62], E: [22.46, 27.15] };
+  const tail: Record<Arm, number[]> = { S: [], W: [8.1], E: [26.9, 22.58] };
+  const before = lead[from],
+    after = tail[to].map((s) => length - s);
+  const split = Math.max(
+    hold + 2.7,
+    ((before.at(-1) ?? 0) + (after[0] ?? length)) / 2,
+  );
+  const offsets = [0, ...before, split, ...after, length];
+  const plan = {
+    pilar: turn,
+    index: 0,
+    position,
+    hold,
+    length,
+    release: length - (to === "S" ? 8 : to === "E" ? 23 : 9),
+    offsets,
+    edges: edges.map((edge, j) => {
+      const begin = offsets[j],
+        len = offsets[j + 1] - begin;
+      return {
+        edge,
+        next: edges[j + 1],
+        length: len,
+        position: (t: number) => position(begin + t * len),
+      };
+    }),
+  };
+  routes.set(turn, plan);
+  return { ...plan };
+}
+export function pilarLane(edge: number, next: number, random: () => number) {
+  if (edge === 56609) return pilarRoute(next === 76361 ? "SE" : "SW");
+  const opts = starts[edge];
+  if (opts) return pilarRoute(opts[Number(random() >= 0.5)]);
+}
+const access = new Map<number, Lane>();
+// An arriving car at the one-way STOP turns north. The second throat
+// serves the parking aisle. AI uses the near-side turns to avoid cutting
+// through the centre line while a driver can choose either legal branch.
+export function pilarAccess(i: number, next: number) {
+  const known = access.get(i);
+  if (i === 56608 && next !== -188712) return;
+  if (known) return { ...known };
+  let curve: Parts, edges: number[], cuts: number[];
+  if (i === 56631) {
+    curve = [
+      [
+        [31.52, 28],
+        [30.78, 27.04],
+        [29.24, 23.1],
+        [30.71, 21.08],
+      ],
+      [
+        [30.71, 21.08],
+        [31.68, 19.75],
+        [33.43, 19.45],
+        [35.96, 21.31],
+      ],
+      [
+        [35.96, 21.31],
+        [52, 33.08],
+        [82.2, 55.2],
+        [105.7, 72.46],
+      ],
+    ];
+    edges = [56631, 56632, 76364];
+    cuts = [0, 5.98, 12.76];
+  } else if (i === 56669) {
+    curve = [
+      [
+        [4.52, 45.7],
+        [3.23, 44.02],
+        [1.68, 43.57],
+        [-1.11, 41.73],
+      ],
+      [
+        [-1.11, 41.73],
+        [-5.43, 38.88],
+        [-6.03, 37.41],
+        [-4.71, 32.72],
+      ],
+      [[-4.71, 32.72], [-3.63, 28.87], [-2.63, 24.52], south],
+    ];
+    edges = [56669, 56670, 56608];
+    cuts = [0, 9.1, 14.01];
+  } else if (i === 56608) {
+    curve = [
+      [
+        [-6.17, 38.26],
+        [-4.84, 33.85],
+        [-4.47, 30.47],
+        [-3.03, 26.83],
+      ],
+      [
+        [-3.03, 26.83],
+        [-1.45, 22.86],
+        [0.17, 20.87],
+        [4.29, 20.77],
+      ],
+      [
+        [4.29, 20.77],
+        [7.95, 20.68],
+        [10.27, 20.85],
+        [12.33, 23.54],
+      ],
+      [
+        [12.33, 23.54],
+        [29.02, 45.33],
+        [48.9, 68.05],
+        [66.72, 91.2],
+      ],
+    ];
+    edges = [56608, -188712, -188711, -188710];
+    cuts = [0, 17.6, 21.32, 27.82];
+  } else if (i === 188711) {
+    curve = [
+      [
+        [12.42, 20.7],
+        [9.6, 20.73],
+        [6.62, 20.75],
+        [3.32, 20.8],
+      ],
+      [[3.32, 20.8], [0.97, 20.82], [-1.94, 21.89], south],
+    ];
+    edges = [188711, 188712];
+    cuts = [0, 9.1];
+  } else return;
+  const motion = path(curve, pilarPoint);
+  cuts.push(motion.lengthMetres);
+  const lane = {
+    index: 0,
+    edges: edges.map((edge, j) => {
+      const length = cuts[j + 1] - cuts[j];
+      return {
+        edge,
+        next: edges[j + 1] ?? (i === 56669 || i === 188711 ? 56609 : 0),
+        length,
+        position: (t: number) => motion(cuts[j] + length * t),
+      };
+    }),
+  };
+  access.set(i, lane);
+  return { ...lane };
+}
+type Arrival = Pose & { v?: number };
+export function donanteConflict(a: Arrival, others: Arrival[]) {
+  for (const b of others) {
+    if (b === a) continue;
+    const [x, z] = pilarLocal(b);
+    if (z < 31 || z > 38 + Math.max(14, 6 + 4.3 * (b.v ?? 0))) continue;
+    const q = x + 8.05 + (z - 38) * 0.282;
+    if (q > -0.26 && q < 3.86 && Math.sin(b.yaw) < -0.68) return true;
+  }
+  return false;
+}
+
+// Join the previous surveyed crossing to the inbound and outbound guides.
+const approach: Record<number, Parts> = {
+  56607: [
+    [
+      [-13.85, 61.61],
+      [-11.16, 53.01],
+      [-8.54, 45.21],
+      [-6.17, 38.26],
+    ],
+  ],
+  56608: [[[-6.17, 38.26], [-4.48, 33.29], [-3.41, 27.39], south]],
+  [-56608]: [[back, [-6.97, 25.79], [-8, 30.77], [-9.68, 37.4]]],
+  [-56607]: [
+    [
+      [-9.68, 37.4],
+      [-11.77, 45.64],
+      [-14.16, 52.26],
+      [-16.909, 60.991],
+    ],
+  ],
+  224666: [[[-24.765, -8.34], [-22.8, -8.32], [-21.08, -7.13], west]],
+  [-224666]: [
+    [returnWest, [-20.86, -11.31], [-22.95, -11.45], [-24.765, -11.46]],
+  ],
+};
+const shoulders = new Map<number, ReturnType<typeof path>>();
+const defaults: Record<number, Turn> = {
+  56609: "SW",
+  [-56609]: "ES",
+  224667: "WE",
+  224668: "WE",
+  [-224668]: "SW",
+  [-224667]: "SW",
+  [-76363]: "ES",
+  [-76362]: "ES",
+  [-76361]: "ES",
+  76361: "WE",
+  76362: "WE",
+  76363: "WE",
+};
+export function pilarPose(edge: number, t: number) {
+  if (edge === 56669 || edge === 56670)
+    return pilarAccess(56669, 56670)!.edges[edge === 56669 ? 0 : 1].position(t);
+  const parts = approach[edge];
+  if (parts) {
+    let lane = shoulders.get(edge);
+    if (!lane) shoulders.set(edge, (lane = path(parts, pilarPoint)));
+    return lane(t * lane.lengthMetres);
+  }
+  const route = defaults[edge];
+  if (route)
+    return pilarRoute(route)
+      .edges.find((a) => a.edge === edge)!
+      .position(t);
+}
+
+export const inPilar = (p: Point) =>
+  Math.hypot(p.x - 46365.48, p.z - 10128.6) < 35;
+type Driver = Pose & { lane?: Lane; t: number };
+export const onPilar = (l?: Lane): l is PilarRoute => !!l && "pilar" in l;
+const station = (a: Driver, l: PilarRoute) =>
+  l.offsets[l.index] + a.t * l.edges[l.index].length;
+const range = (p: Point) => Math.hypot(...pilarLocal(p));
+export function pilarSignal(a: Driver, l: PilarRoute) {
+  const s = station(a, l),
+    direct = ["SE", "WS", "EW"].includes(l.pilar);
+  // Approach with the right indicator only for the first exit.
+  const lead = direct ? l.hold - 10 : l.release - 8;
+  return Number(s > lead && s < l.release + 2.6);
+}
+// One short conflict zone shared by three approaches. Hold relative to
+// the measured yield markings even on multi-edge legs.
+export class PilarPriority {
+  private owner?: Driver;
+  update(agents: Driver[], player: Pose, buses: Pose[]) {
+    const owner = this.owner;
+    if (
+      owner &&
+      agents.includes(owner) &&
+      onPilar(owner.lane) &&
+      station(owner, owner.lane) < owner.lane.release + 2.55
+    )
+      return;
+    this.owner = undefined;
+    if (range(player) < 9.55 || buses.some((b) => range(b) < 18)) return;
+    let nearest = 7;
+    for (const a of agents) {
+      const lane = a.lane;
+      if (!onPilar(lane)) continue;
+      const gap = lane.hold - station(a, lane);
+      if (gap > -1 && gap < nearest) {
+        this.owner = a;
+        nearest = gap;
+      }
+    }
+  }
+  gap(a: Driver) {
+    const l = a.lane;
+    if (!onPilar(l)) return;
+    const d = l.hold - station(a, l);
+    return this.owner === a || d < -1 ? Infinity : d - 3.54 + 3.1;
+  }
+}

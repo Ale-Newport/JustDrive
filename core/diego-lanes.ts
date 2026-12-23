@@ -8,6 +8,13 @@ const turns = new Map<number, Lane>();
 // The narrow access to the east cannot accommodate two cars abreast.
 // Route ambient vehicles out to the north, leaving the full graph for the driver.
 export function parkingChoice(i: number, j: number) {
+  // Use the narrow eastern aisle toward Guillermo. Keep through traffic
+  // on the avenue rather than entering against exiting vehicles.
+  if (i === -76364 || i === 76363) return j !== -56632;
+  if (i === 56632) return j === 76364;
+  if (i === 56670) return j === 56608;
+  if (i === 188712) return j === 56609;
+  if (i === -56609) return j === -56608;
   if (i === 56639) return j === 56603;
   if ((i === 56603 && j === 188647) || j === -56745) return false;
   if (i === -224699) return j === 56597;

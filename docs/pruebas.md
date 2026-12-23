@@ -1,5 +1,42 @@
 # Validación de JustDrive
 
+## Virgen del Pilar y Donante Altruista
+
+Pasaron la compilación, 605 pruebas de Node, cuatro de Python, Ruff y Prettier para los archivos revisados. La extracción a partir del PBF y los tres recortes reprodujo el JSON con SHA-256 `ae9b7b2fdc45e18af3fb367fc1472784e3fee6f16244b446f93cf0b04a28d539`. Los [comandos de reproducción](ingenieria.md#miniglorieta-de-diego-y-donante-altruista) permiten separar medidas del mapa y resultados de la simulación.
+
+### Apoyos en los seis giros
+
+Se compararon 14.904 posiciones de los doce coches por modelo de altura. En la referencia se usó la superficie de carretera general y en la comparación se activaron los perfiles locales. El máximo absoluto de la diferencia entre diagonales dividida entre cuatro bajó de 16,20 a 6,68 mm. La máxima pendiente longitudinal pasó de 8,23 a 6,91 % y la transversal de 5,17 a 5,02 %. Es una comprobación de continuidad dentro del simulador. Faltan perfiles de calzada medidos en la calle.
+
+El [ensayo a 120 Hz](../tools/pilar-drive.mjs) completó 288 recorridos con dirección automática, objetivos de 10 y 14 km/h, en seco y con 3 mm de agua. Ningún neumático perdió la carga por completo. La mínima fue 1.556 N. El error máximo del centro de la carrocería respecto a la trayectoria de referencia fue 49 cm. El margen mínimo a los aparcados fue 4,81 m y se comprobó el contacto con los bordillos en cada paso.
+
+### Frenada al llegar al ceda
+
+Se hicieron [144 pares de frenadas](../tools/pilar-brake.mjs) en los tres accesos. El eje delantero empieza 43 cm antes de la fila de marcas. El control mantiene el relieve y sustituye la adherencia de la pintura por asfalto. En cada pareja hubo contacto parcial de al menos una huella con la pintura.
+
+| Agua | Velocidad inicial | Distancia con pintura | Diferencia frente al control | Casos con mayor recorrido |
+| --- | ---: | ---: | ---: | ---: |
+| 0 mm | 20 km/h | 1,665 a 2,365 m | −17 a +37 mm | 26 de 36 |
+| 0 mm | 28 km/h | 3,186 a 4,382 m | −8 a +30 mm | 32 de 36 |
+| 3 mm | 20 km/h | 2,387 a 3,309 m | −1 a +213 mm | 35 de 36 |
+| 3 mm | 28 km/h | 4,709 a 6,099 m | +20 a +220 mm | 36 de 36 |
+
+La diferencia cambia de signo en parte de la serie. Las distancias se refieren a esta entrada con velocidad impuesta y frenada inmediata, sin tiempo de reacción. No son recomendaciones de frenado.
+
+### Llegadas simultáneas y circulación libre
+
+En [256 casos de tres llegadas](../tools/pilar-traffic.mjs), con ocho combinaciones de destinos, ocho repartos de vehículos, en seco y con lluvia, se comparó la entrada despejada con la ocupación inicial por el jugador durante doce segundos. Los 768 agentes salieron del cruce. La última salida se registró a los 45,27 s. El margen mínimo entre carrocerías fue 1,66 m y frente al jugador detenido 7,52 m.
+
+Con generación normal aparecieron alcances al oeste y conflictos en el acceso oriental y junto a coches aparcados. Se ajustaron la anticipación al frenar, los giros de salida y la ubicación de los estacionados. En la [repetición de 36 semillas por firme](../tools/pilar-free.mjs), 90 s cada una, se observaron 593 agentes en los giros y se vio terminar a 499. En 213.132 comprobaciones de proximidad dentro de la zona no se detectó contacto entre coches ni contra los estacionados. No se comprobó el desenlace de los 94 restantes. En Pacuco Penichet se repitieron 16 semillas por firme. En Valeriano se completaron 448 salidas en 56 escenarios de bloqueo y 2.880 incorporaciones.
+
+### Imagen y conducción local
+
+![El disco con ocho radios en una captura nocturna del simulador con lluvia](media/pilar-noche.jpg)
+
+Se probaron 14 vistas de la miniglorieta y tres de Pacuco Penichet en Chrome en cuatro condiciones, día seco, día con lluvia, noche con lluvia y noche en calidad baja. En cada planta se revisaron 10.205 puntos de calzada, 533 trazos y 2.562 posiciones de rueda. Las máximas diferencias de altura con la malla fueron de 16,36, 0,30 y 16,15 mm, respectivamente. Se corrigió la ocultación de la señal de STOP tras una palmera y se revisaron de nuevo las vistas desde la calle y la cabina. En Siete Palmas se comprobaron once vistas nocturnas de Valeriano bajo la lluvia. Desde Virgen del Pilar, Edge, Firefox y WebKit alcanzaron 17 km/h de noche en mojado y generaron el informe de sesión.
+
+En Electron a 1920 × 1080 en un M2 Max, desde Diego de noche con lluvia, `node tools/benchmark-desktop.mjs --pilar-south --night --trace-startup --trace-frames` midió 8,03 s de carga de la calle en un perfil nuevo y 2,61 s al repetir. En ocho muestras por arranque, la frecuencia por muestra varió de 72,09 a 76,69 y de 77,21 a 83,52 imágenes por segundo. El intervalo más largo fue 26,4 ms entre los 1.650 registrados durante las muestras. La espera de preparación queda fuera de estos intervalos. Es una prueba corta en un solo equipo.
+
 ## Jardín y salidas de Valeriano
 
 Pasaron la compilación, 600 pruebas de Node, cuatro de Python, Ruff y Prettier en los archivos revisados. El [extractor](../geo/palms.py) reprodujo la ficha de las dieciséis copas byte a byte. Los [ensayos de geometría](../tests/palms.test.ts) comprueban que cada nodo aparece una vez, que la junta de las 192 divisiones cierra y que los tres niveles mantienen las dimensiones. También verifican que la variante de fachada tenga clave propia y el firme conserve su programa cuando hay geometría mixta.

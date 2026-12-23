@@ -1,3 +1,5 @@
+import { pilarPoint } from "./pilar.ts";
+
 import { doblePoint } from "./diego-norte.ts";
 import { diegoPoint, diegoWay } from "./diego.ts";
 import { sackPoint, sackWay } from "./fondo-saco.ts";
@@ -506,6 +508,32 @@ export const venues: (Point & {
     road: doblePoint(u, 5.08),
     reverse: i !== 1,
   })),
+  ...[
+    {
+      name: "Diego Betancor Suárez · Hacia Virgen del Pilar",
+      way: 158895455,
+      road: pilarPoint(-12.15, 51.3),
+      reverse: false,
+    },
+    {
+      name: "Virgen del Pilar · Hacia Guillermo Santana Rivero",
+      way: 1300774484,
+      road: pilarPoint(-33.7, -10),
+      reverse: false,
+    },
+    {
+      name: "Guillermo Santana Rivero · Hacia Diego Betancor Suárez",
+      way: 190433498,
+      road: pilarPoint(24.8, 11.06),
+      reverse: true,
+    },
+  ].map((v) => ({ ...v, ...pilarPoint(0, 0) })),
+  {
+    name: "Donante Altruista · STOP hacia Diego Betancor Suárez",
+    way: 158895469,
+    ...pilarPoint(-3.17, 40.85),
+    road: pilarPoint(13.23, 57.16),
+  },
   ...[501, 450, 420].map((u, i) => ({
     name:
       "Diego Betancor Suárez · " +

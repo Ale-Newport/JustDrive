@@ -470,6 +470,7 @@ export function streets(
 ) {
   const features = net.palmas?.layers[key] ?? [];
   const palms: Parameters<typeof buildPalms>[2] = [];
+  const northPalms: Parameters<typeof buildPalms>[2] = [];
   const beds = pirezBeds.get(key);
   if (!features.length && !beds) return;
   const H = (x: number, z: number) => net.height(x, z);
@@ -607,6 +608,28 @@ export function streets(
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
       continue;
+    // Radial silhouettes at the edge of the park. Keep the PBF position
+    // and do not count these estimates as measured crown radii.
+    if (
+      kind === "tree" &&
+      ((id >= 11188997305 && id <= 11188997308) ||
+        id === 11188997293 ||
+        id === 11188997294 ||
+        id === 11188997284)
+    ) {
+      const x = coords[0] / 10,
+        z = coords[1] / 10;
+      const radius = id === 11188997284 ? 2.16 : 2.64 + 0.16 * (id % 6);
+      northPalms.push({
+        node: id,
+        x,
+        y: H(x, z) - 0.1,
+        z,
+        estimate: { height: 4.85 + 0.36 * (id % 6), radius },
+      });
+      trunks.push({ x, z, radius: 0.14 + radius * 0.029 });
+      continue;
+    }
     const planted = kind === "tree" ? palmSurvey.get(id) : undefined;
     if (planted) {
       const x = coords[0] / 10,
@@ -1422,6 +1445,7 @@ export function streets(
     }
   }
   buildPalms(group, props, palms, quality, sway);
+  buildPalms(group, props, northPalms, quality, sway);
   if (crowns.length) {
     const geometry = new T.PlaneGeometry(1, 1, quality + 1, quality + 1);
     if (quality > 0) {

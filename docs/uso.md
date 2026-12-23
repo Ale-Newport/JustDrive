@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### De Donante Altruista a la miniglorieta de Diego
+
+En la web, abre **Conducción libre → Punto de partida**. Para practicar la incorporación, elige **Donante Altruista · STOP hacia Diego Betancor Suárez**. Desde la cabina verás la señal junto a la palmera. Al girar a la derecha tras la parada, queda otra entrada al aparcamiento antes de la miniglorieta. El círculo del centro está pintado sobre el asfalto.
+
+![Vista del STOP en la salida de Donante Altruista del simulador](media/pilar-donante.jpg)
+
+Puedes empezar más cerca del disco con **Diego Betancor Suárez · Hacia Virgen del Pilar**. Para llegar desde el oeste elige **Virgen del Pilar · Hacia Guillermo Santana Rivero** y desde el este **Guillermo Santana Rivero · Hacia Diego Betancor Suárez**. Activa tráfico y lluvia para comparar la visibilidad de las líneas de cesión en los tres accesos.
+
+[Consultar las medidas y las aproximaciones del cruce](palmas.md#miniglorieta-de-virgen-del-pilar).
+
 ### La isla de Valeriano y las palmeras de Hoya
 
 En **Conducción libre → Punto de partida**, elige **Lomo San Lázaro · Entrada oeste a Valeriano García Vilela**. Desde la cabina, sigue el anillo con el jardín a la izquierda. Con tráfico activado, una cola en la salida puede detener al coche que te precede mientras aún circula por la curva.

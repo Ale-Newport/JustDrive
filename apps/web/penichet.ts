@@ -61,11 +61,11 @@ export const penichetFinish = `
 // Slice the entire junction once, including both one-way arms. Each
 // station pairs consecutive boundary intersections from west to east.
 // This leaves the gap open between the service aisle and the zebra.
-export function penichetDeck() {
+export function penichetDeck(outline = boundary, from = 415.5, count = 185) {
   const cuts = Array.from(
     new Set([
-      ...boundary.map((p) => p[0]),
-      ...Array.from({ length: 185 }, (_, j) => 415.5 + j * 0.5),
+      ...outline.map((p) => p[0]),
+      ...Array.from({ length: count }, (_, j) => from + j * 0.5),
     ]),
   ).sort((a, b) => a - b);
   const strips: {
@@ -81,9 +81,9 @@ export function penichetDeck() {
       b = cuts[j],
       m = (a + b) * 0.5;
     const span: Pair[] = [];
-    for (let i = 0; i < boundary.length; i++) {
-      const [u, q] = boundary[i],
-        [x, y] = boundary[(i + 1) % boundary.length];
+    for (let i = 0; i < outline.length; i++) {
+      const [u, q] = outline[i],
+        [x, y] = outline[(i + 1) % outline.length];
       if (u > m === x > m) continue;
       const at = (d: number) => q + ((y - q) * (d - u)) / (x - u);
       span.push([at(a), at(b)]);

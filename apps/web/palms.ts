@@ -38,10 +38,16 @@ function random(seed: number) {
     return state / 4294967296;
   };
 }
-type Palm = { node: number; x: number; y: number; z: number };
+type Palm = {
+  node: number;
+  x: number;
+  y: number;
+  z: number;
+  estimate?: { height: number; radius: number };
+};
 export function palmStem(b: Batch, p: Palm, quality: number) {
   const { node, x, y, z } = p;
-  const { height, radius } = palmSurvey.get(node)!;
+  const { height, radius } = p.estimate ?? palmSurvey.get(node)!;
   const rand = random(node);
   const dx = (rand() - 0.5) * 0.62,
     dz = (rand() - 0.5) * 0.62;
@@ -268,7 +274,7 @@ export function buildPalms(
   }
   const m = new T.Object3D();
   for (const [i, p] of palms.entries()) {
-    const { radius } = palmSurvey.get(p.node)!;
+    const { radius } = p.estimate ?? palmSurvey.get(p.node)!;
     const top = palmStem(props, p, quality);
     m.position.set(...top);
     m.rotation.y = p.node % 197;
@@ -276,7 +282,7 @@ export function buildPalms(
     m.updateMatrix();
     mesh.setMatrixAt(i, m.matrix);
   }
-  mesh.name = "survey-palms";
+  mesh.name = palms[0].estimate ? "pilar-palms" : "survey-palms";
   mesh.userData.nodes = palms.map((p) => p.node);
   mesh.castShadow = quality > 0;
   mesh.receiveShadow = true;

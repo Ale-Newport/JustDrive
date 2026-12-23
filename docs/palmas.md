@@ -451,6 +451,24 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Miniglorieta de Virgen del Pilar
+
+En el extracto de © colaboradores de OpenStreetMap, el [nodo 480987700](https://www.openstreetmap.org/node/480987700) une [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455), [Virgen del Pilar](https://www.openstreetmap.org/way/1300774484) y [Guillermo Santana Rivero](https://www.openstreetmap.org/way/190433498). Los tres ejes constan como bidireccionales, asfaltados y limitados a 40 km/h. Al sur confluyen dos accesos distintos. [Donante Altruista](https://www.openstreetmap.org/way/158895469) es de sentido único y tiene [STOP antes de Diego](https://www.openstreetmap.org/node/12047756777). Más al norte, el [pasillo del aparcamiento](https://www.openstreetmap.org/way/429074824) admite ambos sentidos en el extracto.
+
+![Planta de la miniglorieta simulada con el parque al norte y la calle de Donante Altruista al sur](media/pilar-planta.jpg)
+
+Se usaron los [tres recortes diego-palmas](../geo/north.json) del [PNOA del IGN y el CNIG](https://pnoa.ign.es/web/portal/pnoa-imagen/ortofotos-pnoa-maxima-actualidad). En cada uno, el [extractor](../geo/pilar.py) busca la banda clara cada grado y ajusta una circunferencia. Conserva los puntos que se apartan menos de 9 cm del ajuste final. Los centros se expresan al este y al sur de E 456365,48 y N 3109871,40 m, EPSG 4083.
+
+| Capa | Este y sur en m | Radio al centro de la banda | Ancho aparente | Puntos | Dispersión radial | Radios blancos |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Máxima actualidad | 0,001 y 0,111 | 3,420 m | 30,3 cm | 264 | 3,5 cm | 8 |
+| 2021 | 0,155 y 0,200 | 3,377 m | 28,2 cm | 222 | 4,7 cm | 16 |
+| 2018 | 0,154 y 0,177 | 3,389 m | 29,3 cm | 257 | 4,3 cm | 16 |
+
+La dispersión describe el ajuste dentro de cada imagen. La resolución de los recortes es de 10 cm por píxel y la exactitud absoluta de las marcas queda sin comprobar. El modelo conserva la conexión del grafo y coloca el disco a 78 cm del nodo, en el centro obtenido de máxima actualidad. Usa los ocho radios de esa capa. En los ejes se detectaron 19 máximos al sur, ocho al oeste y siete al este. El trazado detallado termina antes que algunos de esos puntos.
+
+Los bordes de acera, las flechas, las bicicletas, los separadores, las letras y las líneas de cesión se interpretaron a mano. La fila discontinua sur usa también la referencia de 2021 por la sombra y un coche en la otra toma. Se dejaron vacíos los dos óvalos porque la cifra no se distingue con seguridad. El poste del STOP se apoya en el extremo de la isleta para que el tronco no tape la señal al salir. Esta posición, las otras señales, las luces, los coches aparcados y las alturas son aproximaciones. Siete árboles conservan la posición del extracto y otras nueve palmeras se situaron a partir del entorno visible. Faltan especie, dimensiones, portales y perfil del parque comprobados sobre el terreno.
+
 ### El jardín de Valeriano y la fila de Diego
 
 El [inventario de espacios libres de Las Palmas de Gran Canaria](https://www.laspalmasgc.es/export/sites/laspalmasgc/es/transparencia/.galleries/Patrimonio/ESPACIOS-LIBRES.pdf#page=58) identifica en la ficha 2 312 la rotonda ajardinada donde se cruzan Pintor Felo Monzón y Lomo de San Lázaro. En el extracto de OpenStreetMap aparecen ocho árboles en la isla, del [11023361332](https://www.openstreetmap.org/node/11023361332) al 11023361339. En la acera occidental de Diego Betancor Suárez hay otros ocho, del [11188997295](https://www.openstreetmap.org/node/11188997295) al 11188997302. El modelo interpreta las siluetas radiales como palmeras. Quedan por contrastar la especie, la altura, la inclinación y el estado de cada ejemplar a pie de calle.

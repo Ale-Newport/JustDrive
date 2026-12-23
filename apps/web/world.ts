@@ -1,4 +1,11 @@
 import { islandFinish } from "./valeriano.ts";
+import { pilarScene, pilarFinish } from "./pilar.ts";
+import {
+  pilarCars,
+  pilarTrim,
+  pilarPoint,
+  donanteStop,
+} from "../../core/pilar.ts";
 import { penichetScene, penichetFinish, penichetFront } from "./penichet.ts";
 import { penichetCars, penichetStop, westCars } from "../../core/penichet.ts";
 import { dobleScene, dobleFinish } from "./diego-norte.ts";
@@ -568,6 +575,7 @@ export class Batch {
      ${dobleFinish}
      ${islandFinish}
      ${penichetFinish}
+     ${pilarFinish}
      ${feriaShader}`
          : ""
      }
@@ -1202,6 +1210,7 @@ export class World {
       ...miniCars,
       ...dobleCars,
       ...penichetCars,
+      ...pilarCars,
       ...westCars,
     ];
   }
@@ -1919,6 +1928,21 @@ export class World {
         trees,
         this.wet ? 0x343b40 : asphalt,
       );
+    if (
+      Math.abs(originX + 80 - 46361) < 135 &&
+      Math.abs(originZ + 80 - 10151) < 142
+    )
+      pilarScene(
+        b,
+        props,
+        net,
+        inside,
+        trees,
+        this.wet ? 0x343b40 : asphalt,
+        group,
+        this.quality,
+        this.sway,
+      );
     avenuesScene(
       b,
       props,
@@ -2083,6 +2107,7 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
+        pilarTrim(i, l) ??
         dobleTrim(i, l) ??
         miniTrim(i, l) ??
         (paradaSection(r[0], a.z) ||
@@ -2587,14 +2612,21 @@ export class World {
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
         const pole =
-          control[1] === penichetStop
-            ? doblePoint(440.59, 14.21)
-            : signed === 56717
-              ? doblePoint(170.78, lip(170.78, 0) - 0.46)
-              : net.diaz.has(i)
-                ? diazPost(control[1])
-                : undefined;
-        if ((signed === 56717 || control[1] === penichetStop) && pole)
+          control[1] === donanteStop.node
+            ? pilarPoint(-0.88, 32.42)
+            : control[1] === penichetStop
+              ? doblePoint(440.59, 14.21)
+              : signed === 56717
+                ? doblePoint(170.78, lip(170.78, 0) - 0.46)
+                : net.diaz.has(i)
+                  ? diazPost(control[1])
+                  : undefined;
+        if (
+          (signed === 56717 ||
+            control[1] === penichetStop ||
+            control[1] === donanteStop.node) &&
+          pole
+        )
           trees.push({ x: pole.x, z: pole.z, radius: 0.05, fixture: "sign" });
         const tip = (h: number): V =>
           pole ? [pole.x, H(pole.x, pole.z) + h, pole.z] : f(signD, post, h);
@@ -2689,7 +2721,8 @@ export class World {
           if (
             net.diaz.has(i) ||
             signed === 56717 ||
-            control[1] === penichetStop
+            control[1] === penichetStop ||
+            control[1] === donanteStop.node
           )
             continue;
           panel(

@@ -51,6 +51,25 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Miniglorieta de Diego y Donante Altruista
+
+La [extracción de Pilar](../geo/pilar.py) verifica los extremos y las etiquetas del PBF del proyecto, ajusta las tres circunferencias del PNOA y contrasta el resultado con [pilar.json](../core/pilar.json). Desde la raíz, con el entorno geográfico, el PBF y los tres recortes de [north.json](../geo/north.json) en la caché, se puede repetir la serie.
+
+```sh
+.venv/bin/python geo/pilar.py --check
+node --import tsx --test tests/pilar.test.ts
+node --import tsx tools/pilar-drive.mjs
+node --import tsx tools/pilar-brake.mjs
+node --import tsx tools/pilar-traffic.mjs --full
+node --import tsx tools/pilar-free.mjs 36
+```
+
+[El perfil local](../core/pilar.ts) interpola una malla de 24 × 26 muestras del MDT de 5 m. Bajo la parte occidental se estrecha la ventana transversal hacia el eje para limitar la influencia de la ladera vecina. En los bordes se mezcla progresivamente con el relieve existente. La [malla visible](../apps/web/pilar.ts) se corta por los vértices del perímetro y por secciones de medio metro. La pintura procede de los mismos trazos que consulta cada rueda. La huella usa el ángulo de dirección y el ancho de la banda de rodadura. La contribución del relieve pintado varía de cero a un milímetro.
+
+Los [seis giros](../core/pilar-lanes.ts) usan curvas cúbicas parametrizadas por distancia. Se conservan las aristas de navegación y se proyecta la línea de cesión sobre la curva. Mientras un coche atraviesa la zona común, los demás esperan antes de su propia línea. Para conceder el siguiente turno se comprueban también la posición del jugador y las guaguas. Es una regla conservadora de simulación. El tráfico toma la salida norte al incorporarse desde Donante y usa giros cortos en el aparcamiento. Estas preferencias de los agentes no recortan las opciones del jugador.
+
+Para repetir las vistas con el servidor local de desarrollo, usar `node tools/park-front.mjs --saramago diegoPilarPlan diegoPilarTop diegoPilarTurn diegoPilarPlant diegoPilarStop`. Se pueden añadir `--night --rain` o `--low --night`. La vista de planta activa la [comprobación de alturas](../tools/check-pilar.mjs). En las herramientas que usan el selector de salidas se admiten `--pilar-south`, `--pilar-east`, `--pilar-west` y `--donante`.
+
 ## Jardinería y salidas bloqueadas en Valeriano
 
 La [ficha geográfica](palmas.md#el-jardín-de-valeriano-y-la-fila-de-diego) describe los seis recortes necesarios en `.cache`. Con el entorno de geografía y el modelo local disponibles, `.venv/bin/python geo/palms.py --check` comprueba la reproducción exacta de `core/palms.json`. Sin la opción de comprobación se regenera la ficha. La huella SHA-256 de referencia es `c8aeb520d5153d62381b0bec14b60f2ad865d5983a0285e81b56c208d22a2e7e`.
