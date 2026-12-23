@@ -469,6 +469,69 @@ try {
         }
         let actors = [],
           service;
+        if (mall) {
+          view.world.avenueWalkers = [];
+          if (name.startsWith("pause")) {
+            const { AvenueCrossings } =
+              await import("/core/avenue-crossings.ts");
+            const { hullDistance, trafficModel } =
+              await import("/core/contact.ts");
+            const sim = new AvenueCrossings("mall");
+            const axis = roads[0],
+              row = axis.crossings[1],
+              station = frame(row, axis).u;
+            const observer = at(24, 0, row);
+            const slot = 2;
+            let start, person, driver;
+            let closest = Infinity;
+            for (let n = 0; n < 330; n++) {
+              const t = n / 30;
+              const elapsed = start === undefined ? 0 : t - start;
+              if (start !== undefined)
+                driver = {
+                  ...at(station - 13 + 7 * elapsed, 1.52, axis),
+                  slot,
+                  v: 7,
+                  edge,
+                  t: 0,
+                  indicator: 0,
+                  braking: false,
+                };
+              sim.tick(t, observer, driver ? [driver] : [], [], () => true);
+              person = sim.walkers.find((p) => p.style === 3);
+              if (!person) continue;
+              if (person.progress > 0.143 && start === undefined) start = t;
+              if (!driver) continue;
+              closest = Math.min(
+                closest,
+                hullDistance(
+                  person,
+                  { length: 0.58, width: 0.58 },
+                  driver,
+                  cars[trafficModel(slot)],
+                ),
+              );
+              if (elapsed >= (name === "pauseClear" ? 3.44 : 1.41)) break;
+            }
+            if (
+              !driver ||
+              !person?.leg ||
+              person.walking !== (name === "pauseClear") ||
+              !sim.requested.has(row.node) ||
+              closest < 0.48
+            )
+              throw Error(JSON.stringify({ driver, person, closest }));
+            actors = [driver];
+            view.world.avenueWalkers = sim.walkers;
+            service = {
+              progress: person.progress,
+              pace: person.leg.pace,
+              gaze: person.leg.gaze,
+              closest,
+            };
+          }
+        }
+
         if (yieldView) {
           const { Traffic } = await import("/core/traffic.ts");
           const { meetingDriver, serviceStraight } =
@@ -778,6 +841,66 @@ try {
           service = {
             progress: person.progress,
             velocity: tr.agents.map((a) => a.v),
+          };
+        }
+
+        if (school && /^diegoPilarBarry(Wait|Clear|Watch)$/.test(name)) {
+          const { SchoolCrossings } = await import("/core/school-crossings.ts");
+          const { barryWalks } = await import("/core/barry.ts");
+          const { hullDistance, trafficModel } =
+            await import("/core/contact.ts");
+          const row = barryWalks[0],
+            observer = pilarPoint(-274, -27);
+          const school = new SchoolCrossings();
+          const slot = 1;
+          let start, person, driver;
+          let closest = Infinity;
+          // Introduce a non-yielding vehicle after the walker has left
+          // the kerb. Reproduce the same moment from two viewpoints.
+          for (let n = 0; n < 550; n++) {
+            const t = n / 30;
+            const elapsed = start === undefined ? 0 : t - start;
+            if (start !== undefined)
+              driver = {
+                ...at(row.u - 13 + 7 * elapsed, 1.56, row.axis),
+                slot,
+                v: 7,
+                edge: 89703,
+                t: 0,
+                indicator: 0,
+                braking: false,
+              };
+            school.tick(t, observer, driver ? [driver] : [], []);
+            person = school.walkers.find((p) => p.crossingNode === row.node);
+            if (!person) continue;
+            if (person.progress > 0.139 && start === undefined) start = t;
+            if (!driver) continue;
+            closest = Math.min(
+              closest,
+              hullDistance(
+                person,
+                { length: 0.58, width: 0.58 },
+                driver,
+                cars[trafficModel(slot)],
+              ),
+            );
+            if (elapsed >= (name.endsWith("Clear") ? 3.5 : 1.39)) break;
+          }
+          if (
+            !driver ||
+            !person?.leg ||
+            person.walking !== name.endsWith("Clear") ||
+            !school.requested.has(row.node) ||
+            closest < 0.48
+          )
+            throw Error(JSON.stringify({ driver, person, closest }));
+          actors = [driver];
+          view.world.avenueWalkers = school.walkers;
+          service = {
+            progress: person.progress,
+            pace: person.leg.pace,
+            gaze: person.leg.gaze,
+            closest,
           };
         }
 
@@ -2219,6 +2342,31 @@ try {
           23,
         ],
         [
+          "diegoPilarBarryWait",
+          89704,
+          2,
+          [-258.93, -55.47, 1.34],
+          [-254.44, -57.81, 1.03],
+          23,
+        ],
+        [
+          "diegoPilarBarryWatch",
+          89704,
+          2,
+          [-256.25, -52.38, 1.66],
+          [-254.17, -57.45, 0.95],
+          23,
+        ],
+        [
+          "diegoPilarBarryClear",
+          89704,
+          2,
+          [-258.93, -55.47, 1.34],
+          [-254.44, -57.81, 1.03],
+          23,
+        ],
+
+        [
           "diegoPilarBarryEast",
           89704,
           2,
@@ -2959,6 +3107,10 @@ try {
               i,
             ]),
             ["cab", 20, 1, null, null, 8],
+            ["pause", 14, 2, [-4.5, -4.18, 1.63], [1.23, -2.87, 0.97], 1],
+            ["pauseWalk", 14, 2, [-3.31, 0.86, 1.34], [0.48, -3.42, 1.02], 1],
+            ["pauseClear", 14, 2, [-4.5, -4.18, 1.63], [1.23, -2.87, 0.97], 1],
+
             ["facade", 38, 2, [23, 1.4, 1.65], [63, 6, 2.1], 8],
             ["parade", 45, 2, [28, -11, 1.6], [52, -11, 0.4], 8],
             ["mall", 75, 2, [57, -3.3, 4], [119, 12, 1], 8],

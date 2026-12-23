@@ -14,7 +14,14 @@ export type Walker = Pose & {
   progress: number;
   elevation?: number;
   distanceWalked?: number;
-  leg?: { length: number; distance: number; turn: number; boulevard?: number };
+  leg?: {
+    length: number;
+    distance: number;
+    turn: number;
+    boulevard?: number;
+    pace?: number;
+    gaze?: number;
+  };
   route?: "palmeras" | "paseo" | "alferez";
   stride?: { cycle: number; left: Sole; right: Sole };
   style?: number;

@@ -1,14 +1,19 @@
 import { courtLines, lotHeight } from "../apps/web/barry.ts";
 import survey from "../core/barry.json";
 import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
-import { barryWalks, barryCars } from "../core/barry.ts";
+import { barryCars } from "../core/barry.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
-import { plazaCars, plazaWalks } from "../core/barranco.ts";
+import { plazaCars } from "../core/barranco.ts";
 import { crossingLevel } from "../apps/web/street-gait.ts";
-import { gardenWalk, reinaWalk } from "../core/reina.ts";
 import { cars } from "../core/vehicle.ts";
 import { meshProbe } from "./check-hill.mjs";
-import { pilarPoint, pilarBoundary, pilarMarks } from "../core/pilar.ts";
+import {
+  pilarPoint,
+  pilarBoundary,
+  pilarMarks,
+  pilarWalks,
+  pilarRamps,
+} from "../core/pilar.ts";
 import { pilarTurns, pilarRoute } from "../core/pilar-lanes.ts";
 import { at } from "../core/light-frame.ts";
 import {
@@ -227,12 +232,17 @@ export function checkPilar(world, net, west = true) {
     }
     // Match the projected contact of each sole to the triangles submitted
     // to the renderer. The reference profile is independent of the mesh.
-    for (const portal of [
-      gardenWalk,
-      reinaWalk,
-      ...plazaWalks,
-      ...barryWalks,
-    ]) {
+    for (const r of pilarRamps) {
+      // The physical contact patch smooths the lip on the first 185 mm.
+      // Compare the fully supported tread against the drawn ramp.
+      for (const u of [-1, -0.74, 0.74, 1])
+        for (let j = 0; j <= 56; j++) {
+          const d = 0.19 + j * 0.025;
+          const q = r.side * (r.lip(u) + d);
+          test(at(u, q, r.centre), r.rise(u, q), "tyres", 0.02);
+        }
+    }
+    for (const portal of pilarWalks) {
       for (let j = -140; j <= 140; j++) {
         const q = ((portal.half + 0.82) * j) / 140;
         for (const side of [-0.098, 0, 0.098]) {

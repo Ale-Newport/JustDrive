@@ -60,7 +60,7 @@ import {
   onBarry,
   inBarry,
 } from "./barry-lanes.ts";
-import { reinaNode } from "./reina.ts";
+import { gardenWalk, reinaNode } from "./reina.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
@@ -419,7 +419,12 @@ export class Traffic {
       // A short exit can begin right on a zebra. Even when the next
       // control is far away, do not insert a car over someone crossing.
       if (
-        this.school.walkers.some((w) => w.walking && distance(w, pos) < 9) ||
+        this.school.walkers.some(
+          (w) => (w.walking || w.progress > 0) && distance(w, pos) < 9,
+        ) ||
+        this.commercial.walkers.some(
+          (w) => (w.walking || w.progress > 0) && distance(w, pos) < 9,
+        ) ||
         this.avenue.walkers.some((w) => w.walking && distance(w, pos) < 9)
       )
         continue;
@@ -809,7 +814,13 @@ export class Traffic {
         target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
         (onBarry(a.lane) || i === -57015 || i === -57014 || i === -57013
-          ? barryReserve(a, a.lane, [...this.agents, player, ...buses], dt)
+          ? barryReserve(
+              a,
+              a.lane,
+              [...this.agents, player, ...buses],
+              dt,
+              this.school.requested,
+            )
           : undefined) ??
         (onPlaza(a.lane)
           ? plazaReserve(
@@ -908,7 +919,8 @@ export class Traffic {
         const bar = walk ? flickSetback(walk.node, edge) : upperBarOffset(edge);
         return remaining - bar - overhang - 0.85 + 3.1;
       };
-      let hillsideNode = control?.[1];
+      let hillsideNode = control?.[1],
+        riseEdge = i;
       let riseDistance = anticipateWalk(hillsideNode) ? d : Infinity;
       // Short approach segments can be much shorter than the stopping distance.
       // Anticipate the next stop before passing its upstream junction.
@@ -930,6 +942,22 @@ export class Traffic {
         if (ahead && anticipateWalk(ahead[1])) {
           riseDistance = distance;
           hillsideNode = ahead[1];
+          riseEdge = a.next;
+        } else if (
+          (a.next >= 228913 && a.next <= 228915) ||
+          a.next === 224671
+        ) {
+          // No turn is possible between the parking entrance and the
+          // garden. The last two links only give 11.22 m of notice,
+          // shorter than the braking distance on the wet bend.
+          riseDistance = distance + net.len(224672);
+          if (a.next !== 224671) {
+            riseDistance += net.len(224671);
+            for (let e = a.next + 1; e <= 228915; e++)
+              riseDistance += net.len(e);
+          }
+          hillsideNode = gardenWalk.node;
+          riseEdge = 224672;
         } else if (ahead?.[1] === upperRoad.node || flickWalk(ahead?.[1]))
           gap = Math.min(gap, upperGap(a.next, distance));
         else if (
@@ -1572,10 +1600,7 @@ export class Traffic {
         // Anticipate both approaches, including the short link just before
         // the zebra. Measure the margin at the front bumper. A late arrival
         // may clear only while the walker is still waiting on the pavement.
-        const bar = schoolSetback(
-          hillsideNode,
-          control?.[1] === hillsideNode ? i : a.next,
-        );
+        const bar = schoolSetback(hillsideNode, riseEdge);
         const remaining = riseDistance - bar - (spec?.length ?? 4.6) * 0.5;
         target = Math.min(
           target,

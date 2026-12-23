@@ -4,6 +4,7 @@ import { PromenadeWalkers } from "./paseo-walk.ts";
 import { boulevards } from "./mall.ts";
 import { avenues, crossSection } from "./avenue.ts";
 import { at, frame } from "./light-frame.ts";
+import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 import type { Walker } from "./crossing.ts";
 import type { Pose } from "./network.ts";
 
@@ -82,12 +83,11 @@ export const refugeNodes = new Set([
   ...radialNodes,
 ]);
 const speed = 1.28;
-type Trip = {
+type Trip = WalkTrip & {
   start: number;
   leg: number;
   reverse: boolean;
   travelled: number;
-  depart?: number;
 };
 
 // A person first crosses one carriageway, walks along the connecting
@@ -176,21 +176,38 @@ export class AvenueCrossings {
         )
           trip.depart = time;
       } else trip.depart ??= time;
+      const length = Math.hypot(dx, dz),
+        yaw = Math.atan2(dz, dx);
+      const motion =
+        mall && crossing
+          ? walkMotion(
+              trip,
+              time,
+              { ...first, yaw },
+              length,
+              speed,
+              player,
+              cars,
+              buses,
+            )
+          : undefined;
       const progress =
         trip.depart === undefined
           ? 0
-          : Math.min(1, ((time - trip.depart) * speed) / Math.hypot(dx, dz));
+          : Math.min(
+              1,
+              (motion?.distance ?? (time - trip.depart) * speed) / length,
+            );
       const person: Walker = {
         x: first.x + dx * progress,
         z: first.z + dz * progress,
-        yaw: Math.atan2(dz, dx),
-        walking: trip.depart !== undefined,
-        distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
+        yaw,
+        walking: trip.depart !== undefined && motion?.velocity !== 0,
+        distanceWalked: trip.travelled + progress * length,
         progress,
       };
       if (mall) {
-        const next = path[trip.leg + 2],
-          length = Math.hypot(dx, dz);
+        const next = path[trip.leg + 2];
         // Keep the reservation, heading and accumulated world distance.
         // Only the rendered body leads the turn across the refuge.
         const turn = next
@@ -201,6 +218,8 @@ export class AvenueCrossings {
           distance: progress * length,
           turn: Math.atan2(Math.sin(turn), Math.cos(turn)),
           boulevard: 2 * (j % 2),
+          pace: motion && motion.velocity / speed,
+          gaze: motion?.gaze,
         };
         person.style = 3 + j;
       }
@@ -218,7 +237,8 @@ export class AvenueCrossings {
             },
       );
       if (progress >= 1) {
-        trip.travelled += Math.hypot(dx, dz);
+        trip.travelled += length;
+        trip.motion = undefined;
         trip.depart = undefined;
         trip.start = time;
         if (++trip.leg === 3) {

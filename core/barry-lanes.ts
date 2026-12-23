@@ -130,6 +130,7 @@ type Driver = Pose & {
   slot?: number;
   v: number;
   wait: number;
+  eastRestart?: number;
   done: boolean;
   edge: number;
   t: number;
@@ -137,7 +138,7 @@ type Driver = Pose & {
 type Body = Pose & { v?: number; bus?: number; edge?: number; lane?: Lane };
 const centre = plazaPoint(-263.84, -43.34);
 // Prefer vehicles already traversing the bend. Do not hold the queue
-// for vehicles stationary at the other zebra or receding up the side road.
+// for parked vehicles or for drivers receding up the side road.
 function conflict(
   a: Driver,
   others: Body[],
@@ -165,6 +166,19 @@ function conflict(
     // centre reaches the junction. Allow the rear overhang to clear that
     // lane, including the slow turn out of the STOP on a wet grade.
     const speed = p.v ?? 0;
+    if (
+      crossesEast &&
+      fromEast &&
+      u > 0 &&
+      Math.abs(q) < 5.35 &&
+      a.eastRestart
+    ) {
+      // A stopped car just short of the east zebra can restart as
+      // soon as the walker reaches the pavement. Watch that lane
+      // through the first instant of the restart.
+      const here = frame(p, barryWalks[0].axis);
+      if (here.u > -12 && here.q > 0 && here.q < 4.65) return true;
+    }
     if (crossesEast && u > 0 && speed > 0.22) {
       // Bound the distance reachable in six seconds, including a
       // restart after yielding at the portals. Assume 1.6 m/s² until
@@ -195,11 +209,15 @@ export function barryReserve(
   lane: Lane | undefined,
   others: Body[],
   dt: number,
+  crossings?: Set<number>,
 ) {
   const approach = a.edge === -57015 || a.edge === -57014 || a.edge === -57013;
   if (!approach && !onBarry(lane)) return;
   const spec = cars[trafficModel(a.slot ?? 0)];
   if (approach) {
+    a.eastRestart = crossings?.has(barryWalks[0].node)
+      ? 0.75
+      : Math.max(0, (a.eastRestart ?? 0) - dt);
     const gap = barryGap(a, spec.length, spec.width);
     if (a.edge === -57013 && gap < 1.17 && a.v < 0.06) {
       a.wait += dt;

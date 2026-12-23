@@ -9,11 +9,10 @@ import {
 } from "../apps/web/street-gait.ts";
 import { Pedestrian } from "../apps/web/pedestrian.ts";
 import { net } from "./network-fixture.ts";
-import { pilarContact } from "../core/pilar.ts";
+import { pilarContact, pilarKerbs, pilarWalks } from "../core/pilar.ts";
 import type { Patch } from "../core/surface.ts";
-import { barryWalks } from "../core/barry.ts";
-import { plazaWalks } from "../core/barranco.ts";
-import { gardenWalk, reinaWalk, reinaSlab } from "../core/reina.ts";
+import { westSlab, westNode } from "../core/pilar-west.ts";
+import { reinaSlab } from "../core/reina.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
 import { at, frame } from "../core/light-frame.ts";
 import { distance } from "../core/network.ts";
@@ -58,7 +57,7 @@ test("Marcha · doble apoyo, contacto sin arrastre y rodilla sin hiperextensión
   assert.equal(cycleLength, 1.28);
 });
 
-test("Hoya · la suela conserva su posición en dos sentidos, seis pasos y los rebajes, incluso al cambiar de detalle", () => {
+test("Hoya · la suela conserva su posición en dos sentidos, siete pasos y los rebajes, incluso al cambiar de detalle", () => {
   const rig = new Pedestrian(0),
     mat = new T.Matrix4(),
     color = new T.Color();
@@ -68,14 +67,23 @@ test("Hoya · la suela conserva su posición en dos sentidos, seis pasos y los r
     onRamp = 0,
     maxDrift = 0,
     maxHeight = 0;
-  for (const [j, w] of [
-    gardenWalk,
-    reinaWalk,
-    ...plazaWalks,
-    ...barryWalks,
-  ].entries()) {
+  for (const [j, w] of pilarWalks.entries()) {
+    // Independent intersection with the actual kerb segment under the shoe.
+    const line = pilarKerbs
+      .map((k) => {
+        const a = frame(k, w.axis);
+        const b = frame(
+          { x: k.x + k.tx * k.length, z: k.z + k.tz * k.length },
+          w.axis,
+        );
+        return { a, b };
+      })
+      .filter(
+        ({ a }) =>
+          Math.abs(a.u - w.u) < 1 && Math.abs(Math.abs(a.q) - w.half) < 0.2,
+      );
     const sim = new SchoolCrossings();
-    const watch = at(24, 0, w.axis);
+    const watch = at(w.u + 24, 0, w.axis);
     const prev: (T.Vector3 | undefined)[] = [];
     const directions = new Set<number>();
     let crossings = 0;
@@ -90,7 +98,7 @@ test("Hoya · la suela conserva su posición en dos sentidos, seis pasos y los r
       const y = height(p.x, p.z) + (p.elevation ?? 0) + 0.018;
       const footing = crossingGround(p, height, y);
       assert.ok(footing);
-      p.style = [5, 9, 1, 0, 7, 13][j];
+      p.style = [5, 9, 1, 0, 7, 13, 2][j];
       rig.move(p, y, time, 0, n % 2 === 0, footing);
       rig.mesh.updateMatrixWorld(true);
       samples++;
@@ -108,13 +116,26 @@ test("Hoya · la suela conserva su posición en dos sentidos, seis pasos y los r
         const foot = new T.Vector3(0, -1, 0)
           .applyMatrix4(mat)
           .applyMatrix4(rig.mesh.matrixWorld);
-        const depth = Math.abs(frame(foot, w.axis).q) - w.half;
+        const { u, q } = frame(foot, w.axis);
+        const segment = line.find(
+          ({ a, b }) => a.q * q > 0 && (u - a.u) * (u - b.u) <= 0,
+        );
+        assert.ok(segment);
+        const { a, b } = segment;
+        const lip = a.q + ((b.q - a.q) * (u - a.u)) / (b.u - a.u);
+        const depth = Math.abs(q) - Math.abs(lip);
         const patch: Patch = { material: "asphalt", height: 0 };
         pilarContact(foot, p.yaw, patch, 0.001);
         const paint = depth > -0.065 || (patch.paintShare ?? 0) > 0.5;
         const expected =
           height(foot.x, foot.z) +
-          (depth > 0 ? reinaSlab(0, depth) : paint ? 0.018 : 0.002);
+          (depth >= 0
+            ? w.node === westNode
+              ? westSlab(u, depth)
+              : reinaSlab(Math.abs(u - w.u), depth)
+            : paint
+              ? 0.018
+              : 0.002);
         maxHeight = Math.max(maxHeight, Math.abs(foot.y - expected));
         if (depth > 0) onRamp++;
         if (prev[side]) {
@@ -135,7 +156,7 @@ test("Hoya · la suela conserva su posición en dos sentidos, seis pasos y los r
     assert.equal(crossings, 2);
   }
   console.log({ samples, contacts, onRamp, maxDrift, maxHeight });
-  assert.ok(samples > 5200 && contacts > 5400 && onRamp > 950);
+  assert.ok(samples > 6400 && contacts > 6700 && onRamp > 1100);
   assert.ok(maxDrift < 1e-5 && maxHeight < 1e-5);
 });
 

@@ -2,30 +2,22 @@ import { mallFoot } from "../../core/mall.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { indexPaint } from "../../core/markings.ts";
 import type { Point } from "../../core/network.ts";
-import { barryWalks, barryMarks } from "../../core/barry.ts";
-import { plazaWalks, plazaMarks } from "../../core/barranco.ts";
-import {
-  gardenWalk,
-  reinaWalk,
-  reinaSlab,
-  reinaPaint,
-} from "../../core/reina.ts";
-import { at, frame } from "../../core/light-frame.ts";
+import { pilarMarks, pilarWalks, rampLevel } from "../../core/pilar.ts";
+import { at } from "../../core/light-frame.ts";
+import { stepLength, walkCycle } from "../../core/walk-motion.ts";
 
 // Local metres. A complete cycle has two advances of 64 cm. The
 // overlapping support intervals leave 6.4 cm of double support.
-export const cycleLength = 1.28;
+export const cycleLength = walkCycle;
 const half = cycleLength / 2;
-const landings = [gardenWalk, reinaWalk, ...plazaWalks, ...barryWalks];
-const stripes = indexPaint([...reinaPaint, ...plazaMarks, ...barryMarks]);
+const stripes = indexPaint(pilarMarks);
 // The renderer raises the marking mesh by 16 mm to keep it clear of
 // the underlying triangles. This offset never changes tyre physics.
-export function crossingLevel(point: Point, crossing: typeof gardenWalk) {
-  const depth = Math.abs(frame(point, crossing.axis).q) - crossing.half;
-  if (depth > 0) return reinaSlab(0, depth);
-  return depth > -0.065 || stripes(point.x - 46365.48, point.z - 10128.6)
-    ? 0.018
-    : 0.002;
+export function crossingLevel(point: Point, crossing: { node: number }) {
+  return (
+    rampLevel(crossing.node, point) ??
+    (stripes(point.x - 46365.48, point.z - 10128.6) ? 0.018 : 0.002)
+  );
 }
 export type Support = (forward: number, lateral: number) => number;
 export function crossingGround(
@@ -39,7 +31,7 @@ export function crossingGround(
       const point = at(forward, lateral, p);
       return height(point.x, point.z) + mallFoot(point, boulevard) - origin;
     };
-  const crossing = landings.find((w) => w.node === p.crossingNode);
+  const crossing = pilarWalks.find((w) => w.node === p.crossingNode);
   if (!crossing) return;
   return (forward, lateral) => {
     const point = at(forward, lateral, p);
@@ -56,7 +48,7 @@ function heading(leg: Leg, s: number) {
 // Spread the last partial step over the whole leg. The trailing shoe
 // then closes beside the leading one, even when the next light is red.
 function advance(leg: Leg) {
-  return leg ? leg.length / Math.max(1, Math.round(leg.length / half)) : half;
+  return leg ? stepLength(leg.length) : half;
 }
 // A stance is attached to a world station, even if the render pool was
 // recycled or simulation time advanced by several ticks. The swing foot
@@ -148,17 +140,21 @@ export function streetGait(
   leg?: Leg,
 ) {
   distance = leg?.distance ?? distance;
-  const left = shoe(distance, -1, walking, width, height, ground, leg);
-  const right = shoe(distance, 1, walking, width, height, ground, leg);
+  // A pause in the street preserves the staggered stance, including
+  // the exact elevations of both supports, even on a sloping crossing.
+  const planted = walking || leg?.pace === 0;
+  const left = shoe(distance, -1, planted, width, height, ground, leg);
+  const right = shoe(distance, 1, planted, width, height, ground, leg);
   const cycles = distance / (2 * advance(leg));
-  const wave = walking ? Math.sin(2 * Math.PI * cycles) : 0;
+  const wave = planted ? Math.sin(2 * Math.PI * cycles) : 0;
   const free = 0.94 + (left.surface + right.surface) / 2 - 0.059 * wave * wave;
   // Limit pelvis travel before solving either knee. Leave a small bend
   // with both feet in contact to avoid hyperextension at heel strike.
   const limit = (s: typeof left) =>
     s.ankleY + Math.sqrt((legLength - 0.002) ** 2 - s.ankleZ ** 2);
   const swing = leg
-    ? smooth(unit(Math.min(distance, leg.length - distance) / 0.48))
+    ? (leg.pace ?? 1) *
+      smooth(unit(Math.min(distance, leg.length - distance) / 0.48))
     : 1;
   return {
     left,

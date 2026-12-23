@@ -216,12 +216,18 @@ export class Pedestrian {
     this.draw(jeans, 0, hip, 0.01, 0.171, 0.141, 0.125);
     this.torso.visible = true;
     this.torso.position.y = hip;
-    this.torso.rotation.y = walking
-      ? 0.066 *
-        (street
-          ? -street.swing * Math.sin(2 * Math.PI * phase)
-          : Math.cos(2 * Math.PI * phase))
-      : 0;
+    const response = "leg" in p ? p.leg?.gaze : undefined;
+    // Turn the shoulders slightly into the look, keeping the hips and
+    // both shoes fixed. The forearms follow the rotating shoulder line.
+    const attention = (response ?? 0) * 0.19;
+    this.torso.rotation.y =
+      attention +
+      (walking
+        ? 0.066 *
+          (street
+            ? -street.swing * Math.sin(2 * Math.PI * phase)
+            : Math.cos(2 * Math.PI * phase))
+        : 0);
     this.torso.material.color.setHex(shirt);
     if (detail && !this.trousers) {
       this.trousers = new Trousers();
@@ -236,8 +242,10 @@ export class Pedestrian {
     }
     // Head ornaments and facial details share the same local gaze.
     const gaze =
-      (walking ? 0.066 : 0.55) *
-      Math.sin(t * (walking ? 2.16 : 3.18) + style * 1.67);
+      response !== undefined
+        ? response + 0.066 * Math.sin(t * 2.16 + style * 1.67)
+        : (walking ? 0.066 : 0.55) *
+          Math.sin(t * (walking ? 2.16 : 3.18) + style * 1.67);
     const c = Math.cos(gaze),
       d = Math.sin(gaze);
     const head = (
@@ -342,7 +350,7 @@ export class Pedestrian {
         foot?.turn,
       );
       // Opposite arm swing with fixed upper arm and forearm lengths.
-      const shoulder = s * 0.216;
+      const shoulder = s * 0.216 * Math.cos(attention);
       const angle = walking
         ? street
           ? 0.074 * (1 - street.swing) -
@@ -353,7 +361,7 @@ export class Pedestrian {
       const drop = Math.cos(angle),
         back = Math.sin(angle);
       const shoulderY = hip + 0.423,
-        shoulderZ = -0.042;
+        shoulderZ = -0.042 - s * 0.216 * Math.sin(attention);
       const elbowY = shoulderY - 0.302 * drop,
         elbowZ = shoulderZ + 0.302 * back;
       const wristY = elbowY - 0.253 * Math.cos(flex),
@@ -383,10 +391,40 @@ export class Pedestrian {
         wristY - 0.058 * Math.cos(flex),
         wristZ + 0.058 * Math.sin(flex),
         0.035,
-        0.083,
+        detail ? 0.055 : 0.083,
         0.047,
         -flex,
       );
+      if (detail) {
+        const c = Math.cos(flex),
+          d = Math.sin(flex);
+        // Keep the thumb forward. Stagger the relaxed fingertips around
+        // the palm and curl the ends inwards towards the trousers.
+        const finger = (
+          out: number,
+          length: number,
+          depth: number,
+          r: number,
+          h: number,
+          twist: number,
+        ) => {
+          this.draw(
+            skin,
+            shoulder + s * out,
+            wristY - length * c + depth * d,
+            wristZ + length * d + depth * c,
+            r,
+            h,
+            r * 1.04,
+            -flex + twist,
+          );
+        };
+        finger(-0.016, 0.067, -0.042, 0.016, 0.036, 0.47);
+        for (let k = 0; k < 4; k++) {
+          const h = [0.033, 0.036, 0.032, 0.026][k];
+          finger(-0.009, 0.082 + h, 0.02 * k - 0.031, 0.011, h + 0.008, -0.15);
+        }
+      }
     }
     this.mesh.count = this.count;
     this.mesh.instanceMatrix.needsUpdate = true;

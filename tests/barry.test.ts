@@ -240,6 +240,16 @@ test("Barry · al girar desde el STOP se espera a quien acelera desde los portal
     assert.equal(gap({ ...p, yaw: p.yaw + Math.PI }, 4), Infinity);
   }
   assert.ok((gap(net.point(89703, 0.65, true), 3.2) ?? Infinity) < 4);
+  const queued = net.point(89703, 0.6, true);
+  const hold = new Set([barryWalks[0].node]);
+  assert.ok(
+    (barryReserve(driver, lane, [{ ...queued, v: 0 }], 1 / 30, hold) ??
+      Infinity) < 4,
+  );
+  for (let n = 0; n < 6; n++)
+    assert.ok((gap(queued, 0.03 * n) ?? Infinity) < 4);
+  for (let n = 0; n < 24; n++) gap(queued, 0);
+  assert.equal(gap(queued, 0), Infinity);
 });
 
 test("Barry · la parada del tráfico se produce ante la barra en seco y con agua", () => {

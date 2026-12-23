@@ -26,8 +26,9 @@ import {
 } from "./diego.ts";
 import { barryWalks } from "./barry.ts";
 import { plazaWalks } from "./barranco.ts";
-import { gardenWalk, reinaWalk, reinaSlab } from "./reina.ts";
-import { westAxis, westWalk, westSlab } from "./pilar-west.ts";
+import { rampLevel } from "./pilar.ts";
+import { gardenWalk, reinaWalk } from "./reina.ts";
+import { westAxis, westWalk } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
 import { paradaRow, paradaHalf, paradaMid } from "./parada.ts";
 import { northRow, northCentre, northHalf, northSite } from "./norte-frame.ts";
@@ -42,16 +43,16 @@ import {
 } from "./palm-crossing.ts";
 import { linkWalker, transferTime } from "./palm-steps.ts";
 import { pirez, branchHalf, pirezRow } from "./pirez.ts";
+import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 import type { Walker } from "./crossing.ts";
 import type { Pose } from "./network.ts";
 import { at, frame } from "./light-frame.ts";
 import { albahaca, curb, laneCentre, schoolRows } from "./saramago.ts";
 
 type Body = Pose & { v?: number; bus?: number };
-type Trip = {
+type Trip = WalkTrip & {
   start: number;
   direction: number;
-  depart?: number;
   high?: boolean;
   stairs?: number;
 };
@@ -321,15 +322,37 @@ export class SchoolCrossings {
         if (high) this.palmOccupied = true;
         else this.riseOccupied = true;
       }
+      const detailed =
+        initial === westWalk ||
+        initial === gardenWalk ||
+        initial === reinaWalk ||
+        plazaWalks.some((w) => w === initial) ||
+        barryWalks.some((w) => w === initial);
+      const yaw = axis.yaw + (trip.direction * Math.PI) / 2;
+      const motion = detailed
+        ? walkMotion(
+            trip,
+            time,
+            { ...at(row.u, centre - trip.direction * span, axis), yaw },
+            2 * span,
+            1.31,
+            player,
+            cars,
+            buses,
+          )
+        : undefined;
       const progress =
         trip.depart === undefined
           ? 0
-          : Math.min(1, ((time - trip.depart) * 1.31) / (2 * span));
+          : Math.min(
+              1,
+              (motion?.distance ?? (time - trip.depart) * 1.31) / (2 * span),
+            );
       const q = centre + trip.direction * span * (2 * progress - 1);
       const person: Walker = {
         ...at(row.u, q, axis),
-        yaw: axis.yaw + (trip.direction * Math.PI) / 2,
-        walking: trip.depart !== undefined,
+        yaw,
+        walking: trip.depart !== undefined && motion?.velocity !== 0,
         distanceWalked: 2 * span * progress,
         progress,
       };
@@ -338,27 +361,20 @@ export class SchoolCrossings {
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
       }
-      if (
-        initial === gardenWalk ||
-        initial === reinaWalk ||
-        plazaWalks.some((w) => w === initial) ||
-        barryWalks.some((w) => w === initial)
-      ) {
-        if (person.walking) this.reinaOccupied.add(initial.node);
+      if (detailed) {
+        if (initial === westWalk) this.westOccupied = trip.depart !== undefined;
+        else if (trip.depart !== undefined)
+          this.reinaOccupied.add(initial.node);
         person.crossingNode = initial.node;
         person.leg = {
           length: 2 * span,
           distance: progress * 2 * span,
           turn: 0,
+          pace: motion && motion.velocity / 1.31,
+          gaze: motion?.gaze,
         };
-        const d = Math.abs(q) - site.half;
-        if (d > 0) person.elevation = reinaSlab(0, d);
-      }
-      if (initial === westWalk) {
-        this.westOccupied = person.walking;
-        person.crossingNode = westWalk.node;
-        const d = Math.abs(q - centre) - site.half;
-        if (d > 0) person.elevation = westSlab(row.u, d);
+        const height = rampLevel(initial.node, person);
+        if (height !== undefined) person.elevation = height;
       }
       if (initial === penichetRow) {
         const d = Math.abs(q - centre) - site.half;
