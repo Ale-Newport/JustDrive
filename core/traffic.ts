@@ -50,6 +50,7 @@ import {
   upperBarOffset,
   upperPhase,
 } from "./alferez-sur.ts";
+import { exitGap } from "./valeriano-queue.ts";
 import { driverYield, valerianoLink, valerianoGap } from "./valeriano-lanes.ts";
 import {
   valeriano,
@@ -961,6 +962,8 @@ export class Traffic {
           )
         )
           continue;
+        if (roundLink && !roundLink.entry)
+          gap = Math.min(gap, exitGap(net, a, b, this.wet));
         if (
           circulating &&
           (b === player

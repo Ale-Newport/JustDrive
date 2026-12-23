@@ -85,7 +85,7 @@ export function valerianoLinks(net: Network) {
       );
     }
     if (enter)
-      while (hold > 0 && radius(curve(hold)) < outer + 2.6) hold -= 0.05;
+      while (hold > 0 && radius(curve(hold)) < outer + 3.09) hold -= 0.05;
     links.set(i, {
       position: (t) => curve(length * t),
       length,
