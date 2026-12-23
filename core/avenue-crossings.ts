@@ -1,3 +1,5 @@
+import { avenueFoot } from "./paseo.ts";
+import { PromenadeWalkers } from "./paseo-walk.ts";
 import { boulevards } from "./mall.ts";
 import { avenues, crossSection } from "./avenue.ts";
 import { at, frame } from "./light-frame.ts";
@@ -54,13 +56,20 @@ const commercial = [
 ];
 export const refugeNodes = new Set(felo.map((c) => c.node));
 const speed = 1.28;
-type Trip = { start: number; leg: number; reverse: boolean; depart?: number };
+type Trip = {
+  start: number;
+  leg: number;
+  reverse: boolean;
+  travelled: number;
+  depart?: number;
+};
 
 // A person first crosses one carriageway, walks along the connecting
 // footway, then independently requests the other crossing from the refuge.
 export class AvenueCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
+  private promenade?: PromenadeWalkers;
   private trips: (Trip | undefined)[] = [];
   constructor(private area: "north" | "mall" = "north") {}
   tick(
@@ -79,6 +88,7 @@ export class AvenueCrossings {
         : Math.abs(player.x - 45512) > 218 || Math.abs(player.z - 11270) > 335
     ) {
       this.trips = [];
+      this.promenade = undefined;
       return;
     }
     for (const [j, pair] of (mall ? commercial : pairs).entries()) {
@@ -92,6 +102,7 @@ export class AvenueCrossings {
       const trip = (this.trips[j] ??= {
         start: time + j * 9,
         leg: 0,
+        travelled: 0,
         reverse: j % 2 === 1,
       });
       if (time < trip.start) continue;
@@ -136,14 +147,25 @@ export class AvenueCrossings {
         trip.depart === undefined
           ? 0
           : Math.min(1, ((time - trip.depart) * speed) / Math.hypot(dx, dz));
-      this.walkers.push({
+      const person = {
         x: first.x + dx * progress,
         z: first.z + dz * progress,
         yaw: Math.atan2(dz, dx),
         walking: trip.depart !== undefined,
         progress,
-      });
+      };
+      this.walkers.push(
+        mall
+          ? person
+          : {
+              ...person,
+              style: j,
+              distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
+              elevation: avenueFoot(person),
+            },
+      );
       if (progress >= 1) {
+        trip.travelled += Math.hypot(dx, dz);
         trip.depart = undefined;
         trip.start = time;
         if (++trip.leg === 3) {
@@ -152,6 +174,10 @@ export class AvenueCrossings {
           trip.start = time + 22 + j * 4;
         }
       }
+    }
+    if (!mall) {
+      this.promenade ??= new PromenadeWalkers();
+      this.walkers.push(...this.promenade.tick(time, this.walkers));
     }
   }
 }

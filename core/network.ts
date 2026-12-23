@@ -103,6 +103,7 @@ import {
 import { indexDevices, devicePatch } from "./calming.ts";
 import { inJunction, localPaint } from "./lazaro.ts";
 import { terracePose, terraceHeight, terraceWay } from "./alferez-terrace.ts";
+import { paseoHeight } from "./paseo.ts";
 import { forkMatch, forkHeight, forkPose, nearFork } from "./pirez-fork.ts";
 import { nearPalm, palmWay, palmPose } from "./palm-crossing.ts";
 import { risePose, riseHeight } from "./pirez-rise.ts";
@@ -968,6 +969,15 @@ export class Network {
   ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
     const h = this.roadSurface(x, z);
+    if (
+      this.palmas &&
+      this.heights &&
+      x > 45450 &&
+      x < 45591 &&
+      z > 11030 &&
+      z < 11449
+    )
+      return paseoHeight(this, x, z, h, this.roadSurface);
     return this.palmas &&
       this.heights &&
       x > 46032 &&

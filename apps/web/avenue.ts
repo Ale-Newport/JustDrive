@@ -1,3 +1,5 @@
+import { paseoEdge } from "../../core/paseo.ts";
+import { promenade } from "./paseo.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { streetMask } from "./street-mask.ts";
 import { mallGrates } from "../../core/mall.ts";
@@ -18,6 +20,7 @@ import {
   avenueStrokes,
   avenueLamps,
   avenueSlab,
+  rampEnd,
   avenueLip,
   splitEdge,
   interpolate,
@@ -177,12 +180,12 @@ function carriageway(
         0.84,
         0.84,
       );
-      const width = (c: typeof a0, x: number) =>
+      const width = (c: typeof a0, x: number, t: number) =>
         side > 0
           ? Math.max(3.35, c.line + a.front + 1.79 - x)
-          : x - c.median - 1.62;
-      const w = width(a0, l),
-        W = width(a1, r);
+          : x - paseoEdge(a, t);
+      const w = width(a0, l, u),
+        W = width(a1, r, v);
       const guide =
         crossing &&
         a.rows.some((c) => Math.abs(mid - (c.lo + c.hi) * 0.5) < 0.225);
@@ -196,49 +199,32 @@ function carriageway(
         code: -2 | -8 = -2,
       ) => {
         b.quad(
-          start(x, avenueSlab(a, u, x)),
-          end(X, avenueSlab(a, v, X)),
-          end(Y, avenueSlab(a, v, Y)),
-          start(y, avenueSlab(a, u, y)),
+          start(x, avenueSlab(a, u, x, side < 0)),
+          end(X, avenueSlab(a, v, X, side < 0)),
+          end(Y, avenueSlab(a, v, Y, side < 0)),
+          start(y, avenueSlab(a, u, y, side < 0)),
           color,
         );
         if (!garden) b.pavement.panel(b.xyz.length, code, u, v, x, X, y, Y);
       };
-      for (let d = 0; d < 2; d++) {
-        const s = 0.84 + 0.91 * d;
-        ramp(
-          s,
-          s,
-          s + 0.91,
-          s + 0.91,
-          garden ? 0x688446 : guide ? 0xc27c5b : stone,
-          guide ? -8 : -2,
-        );
-      }
+      const top = rampEnd(a, side < 0);
       ramp(
-        2.66,
-        2.66,
-        w,
-        W,
-        garden ? 0x688446 : guide ? 0xc27c5b : stone,
+        0.84,
+        0.84,
+        top,
+        top,
+        garden ? 0x6a7645 : guide ? 0xc27c5b : stone,
         guide ? -8 : -2,
       );
-      if (side < 0) {
-        b.quad(
-          start(w, 0.145),
-          end(W, 0.145),
-          end(W + 0.16, 0.145),
-          start(w + 0.16, 0.145),
-          0x967964,
-        );
-        b.quad(
-          start(w + 0.16, 0.145),
-          end(W + 0.16, 0.145),
-          end(W + 1.629, 0.145),
-          start(w + 1.629, 0.145),
-          0xc3a482,
-        );
-      } else {
+      ramp(
+        top,
+        top,
+        w,
+        W,
+        garden ? 0x6a7645 : guide ? 0xc27c5b : stone,
+        guide ? -8 : -2,
+      );
+      if (side > 0) {
         b.quad(
           start(w, 0.145),
           end(W, 0.145),
@@ -272,38 +258,6 @@ function carriageway(
     const p = at(u, q, a.site);
     posts.push({ x: p.x, z: p.z, radius: 0.11, fixture: "lamp" });
     lamp(props, f, u, q);
-  }
-  for (let u = -115; u < 126; u += 39) {
-    const l = walk(u);
-    if (l.clear < 7 || !owner(u)) continue;
-    const q = l.median + 1.965;
-    for (let j = 0; j < 5; j++)
-      member(
-        props,
-        f(u - 0.92, q + j * 0.093, 0.586),
-        f(u + 0.92, q + j * 0.093, 0.586),
-        0.079,
-        0.054,
-        0x987458,
-      );
-    for (const d of [u - 0.68, u + 0.68]) {
-      member(
-        props,
-        f(d, q + 0.23, 0.04),
-        f(d, q + 0.23, 0.566),
-        0.134,
-        0.15,
-        steel,
-      );
-      member(
-        props,
-        f(d, q - 0.02, 0.53),
-        f(d, q + 0.46, 0.53),
-        0.134,
-        0.097,
-        steel,
-      );
-    }
   }
 }
 
@@ -405,8 +359,10 @@ export function avenuesScene(
   road: number,
   pavement: Batch | undefined,
   posts: Trunk[],
+  block: (data: number[]) => void,
 ) {
   if (pavement) {
+    promenade(b, props, net, inside, block);
     for (const a of avenues) {
       if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 334)
         carriageway(b, props, net, group, inside, a, road, pavement, posts);
@@ -441,6 +397,12 @@ export const avenueShader = `
     vec2 m=abs(fract(tile)-.5);
     float mortar=smoothstep(.443,.493,max(m.x,m.y))*(1.-smoothstep(.15,.64,length(fwidth(tile))));
     diffuseColor.rgb*=.72+.21*hash2(floor(tile))+.17*grain-.24*mortar;
+  }
+  if(abs(feloW.x+32.)<210.&&abs(felo.y)<13.4&&distance(vColor.rgb,vec3(.1441,.1812,.0595))<.009){
+    vec2 g=gcPosition.xz-vec2(45513.,11270.);
+    float bed=gcNoise(g*1.52)*.64+gcNoise(g*7.9)*.36;
+    diffuseColor.rgb*=.51+.65*bed+.29*grain;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.146,.097,.051),.65*smoothstep(.43,.79,bed));
   }
   if(inFelo){
     if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){

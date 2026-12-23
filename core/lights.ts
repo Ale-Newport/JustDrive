@@ -11,6 +11,7 @@ import {
   type Site,
 } from "./light-frame.ts";
 export * from "./light-frame.ts";
+import { avenueFoot } from "./paseo.ts";
 import walk from "./central-walk.json";
 import { coverage } from "./paint-area.ts";
 import type { Mark as Stroke } from "./markings.ts";
@@ -222,9 +223,19 @@ export function progress(s: Site, time: number) {
 export function traverse(s: Site, k: number) {
   const { a, b, owner } = paths.get(s)!;
   if (!owner) return;
-  return {
+  const p = {
     x: a.x + k * (b.x - a.x),
     z: a.z + k * (b.z - a.z),
     yaw: Math.atan2(b.z - a.z, b.x - a.x),
   };
+  return s === feloWest
+    ? {
+        ...p,
+        style: 14,
+        walking: true,
+        progress: k,
+        elevation: avenueFoot(p),
+        distanceWalked: k * Math.hypot(b.x - a.x, b.z - a.z),
+      }
+    : p;
 }

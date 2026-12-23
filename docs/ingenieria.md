@@ -51,6 +51,20 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Peatones y rasantes en el paseo de Siete Palmas
+
+La [superficie de Pintor Felo Monzón](../core/paseo.ts) parte de dos perfiles de la red, a 11,46 m al oeste y 12,36 m al este del eje del paseo. Cada perfil toma una muestra cada dos metros. El filtro simétrico de pesos 1, 4, 6, 4, 1 conserva las rampas de pendiente constante y amortigua los cambios de plano del terreno. Se calcula una derivada centrada para cada muestra interior y se interpola con curvas cúbicas de Hermite.
+
+Ambas calzadas tienen una caída estimada del 1,3 % hacia el exterior. Entre los seis metros a cada lado del eje se unen alturas y pendientes bajo la mediana. En los extremos se recupera progresivamente el relieve anterior. El perfil se conserva en memoria para cada red. La malla de la calle, los cuatro neumáticos y el apoyo de los coches estacionados consultan la misma función de altura. La rugosidad de las rejillas y el contacto parcial con la pintura se siguen evaluando por separado.
+
+![Dos calzadas y el tramo central de la avenida con tráfico](media/paseo-vista.jpg)
+
+Cada calzada proyecta su borde interior sobre la [misma retícula de pavimento](../apps/web/paseo.ts). En el lado oeste, la anchura disponible en los pasos es de unos 2,14 a 2,25 m. La rampa termina a 2,10 m del bordillo. En el lado este y las aceras exteriores termina a 2,66 m. La animación de los pies usa la altura de ese perfil y la distancia recorrida, incluida la travesía entre las dos calzadas.
+
+Con tráfico activo, [once peatones](../core/paseo-walk.ts) circulan por la derecha a un máximo de 1,24 m/s. Dos rectas de 303 m y dos medias vueltas de 92 cm de radio forman un recorrido cerrado. Cada peatón estima la distancia libre al que le precede y comprueba la trayectoria de quien atraviesa el paseo. Si los dos van a coincidir, frena y después recupera el paso. La densidad y los tiempos son parámetros de simulación. La población se vuelve a crear al regresar a la zona.
+
+El [modelo de peatón](../apps/web/pedestrian.ts) combina una malla de ropa con piezas articuladas. El torso gira con la zancada y la mirada cambia durante la espera. Cada caminante del paseo conserva su vestuario aunque cambie la lista de personas visibles. Los detalles de la cara y de las correas se dibujan a menos de 26 m de la posición del jugador. La [comprobación de apoyos y cruces](pruebas.md#pruebas-del-paseo-de-siete-palmas) incluye cambios de carril y frenadas.
+
 ## Unión de los carriles de Germán Pirez y Alférez
 
 En la confluencia, un coche que seguía por Alférez aparecía momentáneamente en Germán Pirez. El eje más próximo pasaba a ser el del ramal, aunque el coche no hubiera cambiado de carril. El [seguimiento](../core/network.ts) compara ahora la distancia y la orientación respecto a cada [trayectoria](../core/pirez-fork.ts). Conserva la aproximación anterior mientras ambas tangentes coinciden y sigue el carril de salida en cuanto se separan. La búsqueda inicial de un punto de partida mantiene el criterio general.

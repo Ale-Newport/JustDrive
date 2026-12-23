@@ -3,20 +3,102 @@ import * as T from "three";
 import type { Pose } from "../../core/network.ts";
 import type { Walker } from "../../core/crossing.ts";
 
-// One instanced draw per person. Local forward is -Z. The stance foot travels
+// Skin, hair, shirt, trousers, build, height and accessory.
+// Keep style with the simulated walker when the render pool is reordered.
+const wardrobe = [
+  [0xb47854, 0x34251e, 0xaf4926, 0x293848, 1, 1, 0],
+  [0xd39872, 0x34251e, 0x2a7082, 0x293848, 0.95, 1.04, 1],
+  [0x89553a, 0x251d1a, 0xdfa33c, 0x303239, 1.03, 0.96, 2],
+  [0xcb8a61, 0x39302c, 0xe0d4c2, 0x2c363e, 0.96, 0.96, 3],
+  [0xe3aa86, 0x785038, 0x4f5973, 0x9c8b73, 0.98, 1.04, 0],
+  [0xd89e7a, 0x393333, 0x846176, 0x303e55, 0.92, 0.89, 1],
+  [0xaf7650, 0x292325, 0x3c453d, 0x4a5861, 0.97, 0.99, 3],
+  [0xd19872, 0x9c968a, 0x973b40, 0x34363e, 1.06, 1.03, 0],
+  [0x9a6141, 0x292327, 0xd3dadf, 0x2f343d, 1.04, 1, 2],
+  [0xd99c75, 0x583a26, 0x426b78, 0x57432e, 1.05, 1.05, 0],
+  [0xeaaf88, 0x482e24, 0xbe6951, 0x333e50, 0.95, 0.94, 1],
+  [0xbd815c, 0x48322a, 0x233d61, 0x7f8581, 1, 1.03, 3],
+  [0xd3a483, 0x706860, 0x4b6055, 0xa49981, 1.03, 0.98, 2],
+  [0xce8d68, 0x46342d, 0x863934, 0x374850, 0.97, 1.01, 1],
+  [0x956346, 0x27201f, 0xcac0a6, 0x2c3643, 1, 0.97, 0],
+];
+
+// Shape each ring from the bottom hem to the ribbed collar. The front
+// sits further forward at the chest. Vertex light gives the folds depth.
+function garment() {
+  const rings = [
+    // y, half width, depth, centre z, shading, fold amplitude
+    [-0.031, 0.163, 0.126, 0.008, 0.52, 0.003],
+    [-0.027, 0.192, 0.15, 0.006, 0.78, 0.004],
+    [-0.019, 0.194, 0.151, 0.006, 1, 0.005],
+    [-0.009, 0.193, 0.151, 0.005, 0.93, 0.005],
+    [0.038, 0.184, 0.146, 0.002, 1, 0.009],
+    [0.098, 0.174, 0.139, -0.004, 0.86, 0.009],
+    [0.124, 0.179, 0.139, -0.006, 0.98, 0.009],
+    [0.149, 0.174, 0.131, -0.009, 0.91, 0.008],
+    [0.204, 0.177, 0.135, -0.016, 1, 0.006],
+    [0.315, 0.199, 0.145, -0.03, 1, 0.002],
+    [0.393, 0.215, 0.132, -0.037, 0.98, 0.002],
+    [0.451, 0.215, 0.109, -0.041, 0.96, 0.002],
+    [0.481, 0.185, 0.092, -0.041, 1, 0.001],
+    [0.501, 0.103, 0.08, -0.044, 0.85, 0],
+    [0.511, 0.097, 0.079, -0.044, 0.65, 0],
+    [0.518, 0.086, 0.074, -0.044, 0.8, 0],
+    [0.514, 0.058, 0.061, -0.044, 0.43, 0],
+  ];
+  const xyz: number[] = [],
+    colour: number[] = [],
+    indices: number[] = [];
+  const sides = 32;
+  for (const [
+    j,
+    [height, width, depth, centre, light, fold],
+  ] of rings.entries()) {
+    for (let i = 0; i < sides; i++) {
+      const a = (2 * Math.PI * i) / sides;
+      const crease =
+        fold *
+        (Math.sin(7 * a + 4 * height) + 0.51 * Math.sin(12 * a - 7 * height));
+      const y = height + fold * Math.sin(3 * a + 9 * height);
+      xyz.push(
+        Math.cos(a) * (width + crease),
+        y,
+        centre + Math.sin(a) * (depth + crease),
+      );
+      const shade = light * (1 + crease * 5);
+      colour.push(shade, shade, shade);
+      if (!j) continue;
+      const l = (j - 1) * sides + i,
+        r = (j - 1) * sides + ((i + 1) % sides);
+      indices.push(l, l + sides, r, r, l + sides, r + sides);
+    }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(xyz, 3));
+  g.setAttribute("color", new T.Float32BufferAttribute(colour, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true }));
+}
+
+// Local forward is -Z. The stance foot travels
 // backwards at ground speed while the other clears the road. Solve the knee
 // between hip and ankle, then counter-rotate the shoulders and upper arms.
 export class Pedestrian {
   mesh = new T.InstancedMesh(
     new T.SphereGeometry(1, 12, 10),
     new T.MeshLambertMaterial(),
-    36,
+    56,
   );
+  private torso = garment();
   private part = new T.Object3D();
   private color = new T.Color();
   private count = 0;
   constructor(private index: number) {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.torso.castShadow = this.torso.receiveShadow = true;
+    this.torso.visible = false;
+    this.mesh.add(this.torso);
     this.mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
     this.mesh.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 1.2);
   }
@@ -29,10 +111,11 @@ export class Pedestrian {
     h: number,
     l: number,
     rot = 0,
+    turn = 0,
   ) {
     const p = this.part;
     p.position.set(x, y, z);
-    p.rotation.x = rot;
+    p.rotation.set(rot, turn, 0, "YXZ");
     p.scale.set(w, h, l);
     p.updateMatrix();
     this.mesh.setMatrixAt(this.count, p.matrix);
@@ -58,17 +141,19 @@ export class Pedestrian {
       Math.atan2(Z - z, Y - y),
     );
   }
-  move(p: Pose | Walker, y: number, t: number, stepHeight = 0) {
+  move(p: Pose | Walker, y: number, t: number, stepHeight = 0, detail = true) {
     this.mesh.position.set(p.x, y, p.z);
     this.mesh.rotation.y = -p.yaw - Math.PI / 2;
     this.count = 0;
     const steps = "steps" in p ? p.steps : undefined;
-    const style = "route" in p && p.route === "palmeras" ? 0 : this.index % 3;
-    const skin = [0xb47854, 0xd39872, 0x89553a][style],
-      hair = 0x34251e,
-      shirt = [0xaf4926, 0x2a7082, 0xdfa33c][style],
-      jeans = 0x293848,
-      walking = !("walking" in p) || p.walking;
+    const style =
+      "route" in p && p.route === "palmeras"
+        ? 0
+        : (("style" in p ? p.style : undefined) ?? this.index % 3);
+    const [skin, hair, shirt, jeans, width, height, accessory] =
+      wardrobe[style % wardrobe.length];
+    this.mesh.scale.set(width, steps ? 1 : height, 1);
+    const walking = !("walking" in p) || p.walking;
     const cycles = steps
       ? stepGait(steps.fraction, steps.up, -1).phase
       : "distanceWalked" in p && p.distanceWalked !== undefined
@@ -80,14 +165,74 @@ export class Pedestrian {
     const hip =
       (steps ? 0.846 : 0.921) +
       (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
-    this.draw(jeans, 0, hip, 0.01, 0.183, 0.141, 0.137);
-    this.draw(shirt, 0, hip + 0.265, -0.025, 0.203, 0.355, 0.143, -0.06);
-    this.draw(shirt, 0, hip + 0.419, -0.045, 0.24, 0.14, 0.132);
-    this.draw(skin, 0, hip + 0.54, -0.055, 0.071, 0.121, 0.072);
-    this.draw(skin, 0, hip + 0.703, -0.071, 0.107, 0.144, 0.123);
-    this.draw(skin, 0, hip + 0.688, -0.183, 0.024, 0.029, 0.03);
-    this.draw(hair, 0, hip + 0.776, -0.043, 0.114, 0.095, 0.134);
-    this.draw(hair, 0, hip + 0.703, 0.009, 0.1, 0.115, 0.072);
+    this.draw(jeans, 0, hip, 0.01, 0.171, 0.141, 0.125);
+    this.torso.visible = true;
+    this.torso.position.y = hip;
+    this.torso.rotation.y = walking ? 0.066 * Math.cos(2 * Math.PI * phase) : 0;
+    this.torso.material.color.setHex(shirt);
+    // Head ornaments and facial details share the same local gaze.
+    const gaze =
+      (walking ? 0.066 : 0.55) *
+      Math.sin(t * (walking ? 2.16 : 3.18) + style * 1.67);
+    const c = Math.cos(gaze),
+      d = Math.sin(gaze);
+    const head = (
+      color: number,
+      x: number,
+      h: number,
+      z: number,
+      w: number,
+      r: number,
+      l: number,
+      rot = 0,
+    ) => {
+      this.draw(
+        color,
+        x * c + z * d,
+        hip + h,
+        -0.063 + z * c - x * d,
+        w,
+        r,
+        l,
+        rot,
+        gaze,
+      );
+    };
+    this.draw(skin, 0, hip + 0.536, -0.052, 0.065, 0.114, 0.066);
+    head(skin, 0, 0.68, 0, 0.098, 0.133, 0.119);
+    head(skin, 0, 0.615, -0.046, 0.078, 0.073, 0.072);
+    head(hair, 0, 0.76, 0.018, 0.105, 0.083, 0.125);
+    head(hair, 0, 0.699, 0.066, 0.094, 0.111, 0.066);
+    if (accessory === 1) {
+      head(hair, 0, 0.704, 0.124, 0.065, 0.061, 0.071);
+      head(hair, 0, 0.585, 0.147, 0.05, 0.143, 0.05, -0.19);
+    } else if (accessory === 2) {
+      head(jeans, 0, 0.785, 0, 0.113, 0.067, 0.135);
+      head(jeans, 0, 0.756, -0.121, 0.101, 0.012, 0.097, -0.09);
+    } else if (accessory === 3) {
+      this.draw(0x263344, 0, hip + 0.268, 0.142, 0.162, 0.232, 0.111, -0.1);
+      if (detail) this.draw(0x344459, 0, hip + 0.22, 0.22, 0.134, 0.112, 0.053);
+    }
+    if (detail) {
+      head(skin, 0, 0.664, -0.113, 0.016, 0.034, 0.023, 0.24);
+      head(0x75463d, 0, 0.621, -0.116, 0.029, 0.005, 0.005);
+      for (const side of [-1, 1]) {
+        head(skin, 0.096 * side, 0.671, 0.002, 0.013, 0.028, 0.021);
+        head(hair, 0.039 * side, 0.714, -0.107, 0.023, 0.005, 0.006);
+        head(0x382820, 0.039 * side, 0.692, -0.109, 0.013, 0.007, 0.006);
+        if (accessory === 3)
+          this.draw(
+            0x263344,
+            0.142 * side,
+            hip + 0.317,
+            -0.137,
+            0.023,
+            0.21,
+            0.019,
+            0.08,
+          );
+      }
+    }
     for (const s of [-1, 1]) {
       const f = (phase + (s > 0 ? 0.5 : 0)) % 1;
       const swing = 2 * f - 1;
@@ -104,7 +249,7 @@ export class Pedestrian {
         (gait
           ? gait.offset * stepHeight + gait.lift
           : walking && swing > 0
-            ? 0.138 * Math.sin(swing * Math.PI)
+            ? 0.105 * Math.sin(swing * Math.PI)
             : 0);
       const norm = Math.hypot(ankleZ, hip - ankleY);
       const bend =
@@ -125,7 +270,7 @@ export class Pedestrian {
         0.148,
       );
       this.draw(0xe4ddca, x, ankleY - 0.07, ankleZ - 0.046, 0.073, 0.023, 0.15);
-      const shoulder = s * 0.213,
+      const shoulder = s * 0.211,
         arm = walking ? 0.198 * Math.cos(f * 2 * Math.PI) : 0;
       const elbowY = hip + 0.138 + arm * arm,
         elbowZ = arm - 0.016;

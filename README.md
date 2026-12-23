@@ -106,6 +106,10 @@ En **Punto de partida → Glorieta de Hoya del Enamorado y La Feria**, prueba el
 
 ![Glorieta de Hoya del Enamorado y La Feria con el huerto a la izquierda y la guagua 35 al norte](docs/media/feria-norte.jpg)
 
+En **Punto de partida**, busca **Siete Palmas · Paseo de Pintor Felo Monzón** para subir o **Siete Palmas · Bajada junto al paseo** para regresar por la otra calzada. Activa el tráfico para ver cómo se cruzan los peatones entre los setos. Puedes [probar ambas pendientes](docs/uso.md#subida-y-bajada-por-el-paseo-de-siete-palmas) y consultar [qué bandas del pavimento se identificaron en las ortofotos](docs/palmas.md#el-paseo-entre-las-dos-calzadas).
+
+![Paso de peatones y guagua en el norte de Siete Palmas con lluvia](docs/media/paseo-guagua.jpg)
+
 En **Semáforo · Avenida Pintor Felo Monzón** puedes [conducir junto a la línea 26](docs/uso.md#pintor-felo-monzón). Activa el tráfico para ver las guaguas y a los peatones que esperan en la mediana. Con lluvia se reflejan en la calzada. En el [tramo de las paradas 637 y 700](docs/palmas.md#las-paradas-637-y-700) se han ajustado ocho pasos de peatones y las copas de 112 árboles. El agarre de cada rueda cambia según la parte del neumático que pisa la pintura.
 
 ![Guagua de la línea 26 en la avenida Pintor Felo Monzón bajo la lluvia](docs/media/felo.jpg)

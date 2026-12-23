@@ -13,7 +13,8 @@ export type Walker = Pose & {
   progress: number;
   elevation?: number;
   distanceWalked?: number;
-  route?: "palmeras";
+  route?: "palmeras" | "paseo";
+  style?: number;
   steps?: { fraction: number; stride: number; up: boolean };
 };
 export type CrossingAttempt = {

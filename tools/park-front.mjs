@@ -91,6 +91,8 @@ try {
         avenueOrigin,
         crossSection,
       } = await import("/core/avenue.ts");
+      const { paseoAxis, paseoPoint, paseoBenches } =
+        await import("/core/paseo.ts");
       const { riseLane, riseAxis, riseRow, riseRims } =
         await import("/core/pirez-rise.ts");
       const { court, courtLane, courtCars, fenceLine } =
@@ -148,33 +150,36 @@ try {
             ? track?.rows[arm % 4]
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
-        const local = school
-          ? arm >= 17
-            ? forkSite
-            : arm >= 12
-              ? at(mid, 0, palmAxis)
-              : arm === 9
-                ? at(mid, 0, riseAxis)
-                : arm >= 10
-                  ? { x: 46000, z: 10700, yaw: 0 }
-                  : onBend
-                    ? court
-                    : at(mid, 0, sideStreet ? pirez : albahaca)
-          : avenue
-            ? at(mid, 0, track.site)
-            : mall
-              ? arm < 8
-                ? road.crossings[arm % 2]
-                : road
-              : junction
-                ? [
-                    ...alferez.stripes,
-                    northAxis,
-                    southAxis,
-                    westAxis,
-                    eastAxis,
-                  ][arm]
-                : null;
+        const paseo = avenue && name.startsWith("paseo");
+        const local = paseo
+          ? paseoAxis
+          : school
+            ? arm >= 17
+              ? forkSite
+              : arm >= 12
+                ? at(mid, 0, palmAxis)
+                : arm === 9
+                  ? at(mid, 0, riseAxis)
+                  : arm >= 10
+                    ? { x: 46000, z: 10700, yaw: 0 }
+                    : onBend
+                      ? court
+                      : at(mid, 0, sideStreet ? pirez : albahaca)
+            : avenue
+              ? at(mid, 0, track.site)
+              : mall
+                ? arm < 8
+                  ? road.crossings[arm % 2]
+                  : road
+                : junction
+                  ? [
+                      ...alferez.stripes,
+                      northAxis,
+                      southAxis,
+                      westAxis,
+                      eastAxis,
+                    ][arm]
+                  : null;
         const pointAt = (u, q) =>
           local
             ? at(u, q, local)
@@ -427,8 +432,42 @@ try {
             turn: frame(turning, albahaca),
           };
         }
+        let clock = 2;
+        if (paseo) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const traffic = new Traffic(net, 3, 7, rain),
+            watch = paseoPoint(-5, 23);
+          clock =
+            {
+              paseoBand: 2,
+              paseoBus: 19,
+              paseoTurn: 21,
+              paseoFoot: 18.5,
+              paseoLine: 25,
+              paseoNorth: 25,
+              paseoHigh: 19,
+              paseoCorner: 19,
+              paseoRamp: 28,
+              paseoShade: 12.5,
+            }[name] ?? 12.5;
+          for (let n = 0; n <= clock * 30; n++) {
+            if (n % 30 === 0) traffic.populate(watch);
+            traffic.tick(1 / 30, n / 30, watch, 0);
+          }
+          actors = traffic.participants;
+          view.world.avenueWalkers = traffic.avenue.walkers;
+          const walkers = traffic.avenue.walkers.filter(
+            (w) => w.route === "paseo",
+          );
+          if (walkers.length !== 11) throw Error("Faltan peatones del paseo");
+          service = {
+            walkers: walkers.length,
+            actors: actors.length,
+            buses: traffic.service.actors.length,
+          };
+        } else if (avenue) view.world.avenueWalkers = [];
         for (let i = 0; i < 6; i++) {
-          view.render(c, actors, 2 + i / 30, night || rain);
+          view.render(c, actors, clock + i / 30, night || rain);
           await new Promise((r) => requestAnimationFrame(r));
         }
         let coverage;
@@ -786,6 +825,37 @@ try {
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
         let barriers;
+        if (name === "paseoHigh") {
+          const points = paseoBenches.flatMap((p) =>
+            [-0.65, 0, 0.65].map((x) => paseoPoint(p.u + x, p.q)),
+          );
+          barriers = {
+            hits: points.filter((p) => view.world.blocked(p, 0.32, 0.45))
+              .length,
+            count: points.length,
+          };
+          let clear = 0;
+          for (let u = -171; u <= 132; u += 0.5) {
+            for (const q of [-0.92, 0.92]) {
+              if (view.world.blocked(paseoPoint(u, q), 0.5, 0.52))
+                throw Error("Obstáculo en el paseo " + u + " " + q);
+              clear++;
+            }
+          }
+          for (const a of avenues) {
+            for (let u = -130; u <= 118; u += 0.5) {
+              const lane = crossSection(a, u);
+              for (const q of [lane.main, lane.main - a.gap]) {
+                const p = at(u, q, a.site);
+                p.yaw += Math.atan(a.slope);
+                if (view.world.blocked(p, 1.82, 4.35))
+                  throw Error("Obstáculo en la avenida " + u + " " + q);
+                clear++;
+              }
+            }
+          }
+          service.clear = clear;
+        }
         if (school && name === "forkPlan") {
           const {
             forkRims,
@@ -1130,6 +1200,20 @@ try {
             [0, q, 0],
             i,
           ]),
+          ["paseoBand", -111, 2, [-118, 0.45, 1.52], [-98, 0.2, 1.34], 8],
+          ["paseoBench", -123, 2, [-124, 0.37, 1.41], [-121, -3.03, 0.86], 8],
+          ["paseoHigh", -35, 2, [-52, -3.55, 13], [-24, 0, 0.2], 8],
+          ["paseoFoot", -1, 2, [-6.34, 2, 1.67], [0, -1, 0.87], 8],
+          ["paseoLine", -80, 2, [-79.2, -4.25, 1.52], [-81, 1.8, 1.1], 8],
+          ["paseoTiles", -132, 2, [-132, 1.4, 1.33], [-129, -0.14, 0.11], 8],
+          ["paseoNorth", 79, 2, [-74, 1.6, 1.83], [-87, 1.25, 1.22], 9],
+          ["paseoBus", -140, 2, [-145.6, 2.7, 1.65], [-133.5, 15, 1.36], 8],
+          ["paseoWest", -124, 1, null, null, 8],
+          ["paseoEast", -124, 1, null, null, 9],
+          ["paseoShade", 34, 2, [28, -0.85, 1.55], [40, 2.35, 0.96], 8],
+          ["paseoCorner", -125, 2, [126.5, -1.23, 1.54], [132, 1, 1.0], 9],
+          ["paseoTurn", -129, 2, [136, -0.6, 1.55], [123, 1.27, 1.1], 9],
+          ["paseoRamp", -80, 2, [-81.32, 2.36, 0.8], [-80.25, 5.55, 0.14], 8],
           ["cab", -36, 1, null, null, 9],
           ["glass", -45, 2, [-46, 1.4, 1.65], [-17, 6, 2.1], 9],
           ["parade", -80, 2, [-96, -10, 1.6], [-58, -10, 0.4], 8],
@@ -1270,7 +1354,7 @@ try {
         (school
           ? ".cache/school58-"
           : avenue
-            ? ".cache/avenue51-"
+            ? ".cache/avenue59-"
             : mall
               ? ".cache/mall50-"
               : junction

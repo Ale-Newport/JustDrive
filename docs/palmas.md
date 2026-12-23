@@ -660,6 +660,27 @@ Los ejes de las vías [31545156](https://www.openstreetmap.org/way/31545156), [8
 
 La mediana sigue el [paseo 820950665](https://www.openstreetmap.org/way/820950665). Se comprueba que los pasos pertenecen a los caminos transversales. Los peatones se desplazan en dos etapas con espera independiente cuando hay vehículos próximos. En el cruce central se ha ampliado el rojo de los vehículos a 33 s para que la persona pueda recorrer todo el ancho. Las fachadas de siete edificios mantienen los quiebros de sus huellas. Los colores, balcones, entradas, toldos, alcorques y farolas son una interpretación. Las cotas del terreno y los rebajes siguen siendo estimaciones.
 
+### El paseo entre las dos calzadas
+
+Al norte del tramo comercial, el [eje peatonal 820950665 de OpenStreetMap](https://www.openstreetmap.org/way/820950665) discurre entre las dos calzadas de Pintor Felo Monzón. La recta ajustada a seis vértices del eje local pasa por E 455.513,28 y N 3.108.729,90 en EPSG 4083. La mayor separación transversal de esos vértices respecto a la recta es de 4,1 cm. Esa cifra describe el ajuste interno de los datos importados. La precisión sobre el terreno depende también de la posición del eje en el mapa.
+
+![Pavimento central y arbolado vistos en la dirección del paseo](media/paseo-bandas.jpg)
+
+El [análisis del pavimento](../geo/paseo.py) utiliza las tres ortofotos de 20 cm por píxel del IGN archivadas como `felo18.jpg`, `felo21.jpg` y `felo.jpg`. Las consultas, las capas y las sumas de comprobación están en el [manifiesto de las ortofotos](../geo/north.json). El muestreo cada 5 cm interpola la imagen original. Se examinaron 287 m en sentido longitudinal y 13 m en sentido transversal.
+
+| Lectura | PNOA 2018 | PNOA 2021 | PNOA de máxima actualidad de la descarga |
+|---|---:|---:|---:|
+| Bandas oscuras candidatas | 75 | 62 | 59 |
+| Coincidencias de la serie conservada | 40 | 40 | 14 |
+
+Para detectar una banda se compara su brillo con el de dos perfiles a 55 cm. Se exige que la diferencia supere cinco niveles en al menos el 60 % de la franja central de tres metros. Un máximo local debe tener ocho niveles de contraste mediano y seis de prominencia. Se conservaron las coincidencias a 21 cm o menos de la lectura de 2018 en el vuelo de 2021. La tercera imagen aporta una lectura adicional donde se cumple la misma tolerancia.
+
+Las [40 posiciones conservadas](../core/paseo.json) van desde −147,20 hasta +131,13 m. El paso típico de 3,05 m es la mediana de los intervalos entre 2,65 y 3,45 m. En los huecos y las prolongaciones se interpolaron 94 divisiones hasta completar el tramo de 414,02 m. A lo largo de tres zonas despejadas se buscaron también los dos bordes oscuros paralelos al eje. Las medianas de nueve lecturas por borde los sitúan a −2,55 y +2,00 m. Entre ambos hay 4,55 m.
+
+![Banco de madera y borde ajardinado junto a una calzada](media/paseo-banco.jpg)
+
+Las sombras de los árboles y la vegetación dificultan medir los bordes exteriores. El ancho completo de 6,24 m, los 22 cm de las franjas, las losetas, la pendiente transversal y los colores son aproximaciones. Se situaron trece bancos y cinco papeleras en espacios libres entre los setos como ambientación. No se dispone de un inventario de ese mobiliario. El [recorrido peatonal](ingenieria.md#peatones-y-rasantes-en-el-paseo-de-siete-palmas) contempla los tres cruces por etapas y el paso semaforizado.
+
 ### Las paradas 637 y 700
 
 ![Pintor Felo Monzón hacia la parada 700 con lluvia](media/avenida-700.jpg)

@@ -23,7 +23,8 @@ const bend = rise || process.argv.includes("--court");
 const island = process.argv.includes("--aulaga");
 const fromNorth = bend || island || process.argv.includes("--pirez");
 const school = fromNorth || process.argv.includes("--saramago");
-const avenue = process.argv.includes("--avenue");
+const paseo = process.argv.includes("--paseo");
+const avenue = paseo || process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
@@ -82,7 +83,9 @@ for (const launch of ["new", "reuse"]) {
                   : "Albahaca · Hacia Hoya del Enamorado"
               : "Guagua 35 · Albahaca hacia La Ballena"
             : avenue
-              ? "Semáforo · Avenida Pintor Felo Monzón"
+              ? paseo
+                ? "Siete Palmas · Paseo de Pintor Felo Monzón"
+                : "Semáforo · Avenida Pintor Felo Monzón"
               : mall
                 ? "Centro Comercial Siete Palmas"
                 : junction
@@ -325,7 +328,9 @@ for (const launch of ["new", "reuse"]) {
                   : ".cache/benchmark-pirez-"
               : ".cache/benchmark-saramago-"
             : avenue
-              ? ".cache/benchmark-avenue-"
+              ? paseo
+                ? ".cache/benchmark-paseo-"
+                : ".cache/benchmark-avenue-"
               : mall
                 ? ".cache/benchmark-mall-"
                 : junction

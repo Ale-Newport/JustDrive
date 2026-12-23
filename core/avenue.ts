@@ -319,10 +319,18 @@ export function avenueArea(
 
 export const avenueLip = (a: Avenue, u: number) =>
   0.021 + 0.124 * Math.max(0, Math.min(1, crossSection(a, u).clear));
-export function avenueSlab(a: Avenue, u: number, d: number) {
+// The west side of the promenade meets the kerb 2.11–2.25 m
+// beyond the crossing. Finish the ramp before the paving grid begins.
+export const rampEnd = (a: Avenue, inner: boolean) =>
+  inner && a === avenues[0] ? 2.1 : 2.66;
+export function avenueSlab(a: Avenue, u: number, d: number, inner = false) {
   const h = avenueLip(a, u);
   const tile = h - 0.009 * smooth((d - 0.18) / 0.12);
-  return tile + (0.145 - tile) * Math.max(0, Math.min(1, (d - 0.84) / 1.82));
+  return (
+    tile +
+    (0.145 - tile) *
+      Math.max(0, Math.min(1, (d - 0.84) / (rampEnd(a, inner) - 0.84)))
+  );
 }
 export function avenueContact(
   a: Avenue,
@@ -361,7 +369,7 @@ export function avenueContact(
   const rise = (x: number, y: number) => {
     const depth = y * side - lip(x);
     return (
-      avenueSlab(a, x, depth) *
+      avenueSlab(a, x, depth, side < 0) *
       smooth((depth + 0.2) / 0.4) *
       fade(x) *
       smooth((5 - depth) / 2)

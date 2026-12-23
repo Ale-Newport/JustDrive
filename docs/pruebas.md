@@ -1,5 +1,93 @@
 # Validación de JustDrive
 
+## Pruebas del paseo de Siete Palmas
+
+El 23 de diciembre de 2026 se volvió a ejecutar el [análisis de las bandas de la mediana](palmas.md#el-paseo-entre-las-dos-calzadas). Se obtuvo el mismo archivo de medidas con SHA-256 `01e917d883bf0f55ebce2516f18ba918294cae8b9fb703450c8de5cd107fc454`. Las [pruebas de geometría](../tests/paseo.test.ts) verifican las lecturas, los empalmes de los ocho rebajes, el sentido de las dos salidas y la separación respecto a los coches aparcados.
+
+### Apoyo y cambios de carril
+
+Se evaluaron las cuatro huellas de cada uno de los doce coches cada 25 cm en 248 m por sentido. Se usaron dos carriles generales y el trazado de la línea 26 en cada calzada. En total fueron 71.496 posiciones, comparadas sobre la misma red antes y después de ajustar la rasante. El residuo diagonal es la cuarta parte de la diferencia entre las sumas de altura de las parejas de ruedas opuestas.
+
+| Máximo del residuo diagonal | Relieve previo | Perfil ajustado |
+|---|---:|---:|
+| Dos carriles de subida | 4,728 mm | 0,0034 mm |
+| Dos carriles de bajada | 4,470 mm | 0,0056 mm |
+| Trayectoria exterior de subida | 7,402 mm | 0,099 mm |
+| Trayectoria exterior de bajada | 6,497 mm | 0,115 mm |
+
+El resultado cuantifica el alisado de la base geométrica. No incluye el efecto individual de rejillas y pintura, ni mide la rugosidad de la calle real.
+
+En los [ensayos de conducción](../tools/paseo-drive.mjs), un regulador aplicó volante y pedales a 30 Hz, con la dinámica del vehículo a 120 Hz. Se combinaron los doce coches, los dos sentidos, objetivos de 30 y 40 km/h, calzada seca y 3 mm de agua. El tercer trayecto pasa al carril interior y regresa al de origen. Se mantuvieron los 34 coches estacionados. Se excluyeron los peatones, las fases del semáforo y el resto de la circulación en estas pasadas.
+
+| Trayecto de 248 m | Completados | Desviación máxima | Carga mínima sobre la estática | Hueco mínimo al aparcamiento |
+|---|---:|---:|---:|---:|
+| Junto al carril exterior | 96/96 | 1,02 cm | 91,69 % | 3,017 m |
+| Junto al estacionamiento | 96/96 | 1,01 cm | 91,73 % | 0,356 m |
+| Doble cambio de carril | 96/96 | 8,30 cm | 89,08 % | 0,401 m |
+
+La carga mínima y la aceleración lateral se cuentan a partir del primer medio segundo. La aceleración lateral máxima fue de 0,872 m/s², redondeada al alza. Ningún vehículo alcanzó un bordillo o un coche aparcado. El margen mínimo de la carrocería hasta el eje de la línea que separa el carril exterior fue de 25 cm.
+
+![Rebaje y banda de encaminamiento en uno de los pasos de la avenida](media/paseo-rebaje.jpg)
+
+### Frenada sobre los ocho pasos
+
+La [serie de frenadas](../tools/paseo-stop.mjs) empieza con el eje delantero a 40 cm del inicio de cada paso. Se aplicó el freno a fondo con el embrague pisado y sin tiempo de reacción. Se repitió cada entrada en seco, con 3 mm de agua y en dos controles mojados que anulan por separado la pendiente longitudinal o el efecto de la pintura. Son 1.536 frenadas en total.
+
+| Sentido y entrada | Distancia en seco | Con 3 mm de agua | Efecto de la pendiente en mojado | Aumento por la pintura en mojado |
+|---|---:|---:|---:|---:|
+| Subida a 30 km/h | 3,83–4,68 m | 5,98–7,21 m | −0,68 a −0,45 m | 0,57–1,32 m |
+| Subida a 40 km/h | 6,71–8,04 m | 10,44–12,42 m | −1,08 a −0,64 m | 0,70–1,75 m |
+| Bajada a 30 km/h | 4,15–5,24 m | 6,77–8,64 m | +0,44 a +0,80 m | 0,25–1,54 m |
+| Bajada a 40 km/h | 7,27–8,86 m | 12,01–14,10 m | +0,81 a +1,13 m | 0,30–2,04 m |
+
+En las 384 entradas mojadas de referencia se registró contacto parcial y completo con la pintura. El giro máximo del coche durante la frenada fue inferior a 0,97°. Las distancias son resultados del simulador y falta contrastarlas con vehículos instrumentados.
+
+### Encuentros peatonales y guaguas
+
+En la primera versión, una persona que ya podía pasar se detenía en el eje del cruce. Su centro llegó a 11,5 cm de quien atravesaba el paso con semáforo. Se corrigió la decisión de frenar considerando la distancia que les falta a los dos para coincidir.
+
+En la [prueba corregida](../tools/paseo-people.mjs) se simularon diez instantes iniciales del ciclo, 620 s por serie a 30 Hz. Los once paseantes completaron más de una vuelta en cada serie. En 2.046.000 posiciones hubo 114 detenciones. La separación mínima entre centros fue de 1,106 m en el paso con semáforo, 1,138 m en los otros tres cruces y 1,840 m entre paseantes. La prueba aísla el tráfico peatonal.
+
+![Paso central y semáforos en el paseo de noche](media/paseo-noche.jpg)
+
+Con la circulación activa, las líneas 26 y 35 completaron en conjunto 160 visitas en seco y otras 160 en lluvia, sin contactos ni bloqueos detectados. En las calles del entorno de Hoya del Enamorado se contabilizaron 718 travesías completas por condición. Se repitieron 48 incorporaciones desde Germán Pirez y cuatro vistas de la confluencia, el paso de las palmeras y el giro ante la línea 35 con lluvia. Los 42 recorridos a municipios terminaron sin recolocaciones.
+
+### Imagen y rendimiento del paseo
+
+Pasaron 467 pruebas de Node, cuatro de Python y la compilación web. Vite avisó de tres módulos JavaScript mayores de 500 kB. Chrome completó 32 vistas en cada configuración de día, con lluvia, de noche y en calidad baja. En cada serie se verificaron 11.997 muestras de las marcas y rejillas sobre los triángulos de calzada, sin huecos. El detector de obstáculos reconoció los 39 puntos de los trece bancos y dejó libres 1.214 posiciones a pie y 1.988 en los carriles generales.
+
+En Edge 159, Firefox 162 y WebKit 27.2 se abrieron las dos salidas con lluvia, se probaron las cámaras y el limpiaparabrisas y se generó el informe. Tras 2,1 s de acelerador, el indicador marcaba entre 16 y 17 km/h en subida y 20 km/h en bajada.
+
+En Electron sobre Apple M2 Max, a 1.920 × 1.080 en cabina, con tráfico alto, calidad alta y lluvia, la carga después de elegir la subida duró 13,55 s con perfil nuevo y 3,17 s al repetir. Entre las fases de iluminación de la calle y vista trasera transcurrieron 10,29 y 1,08 s. En ocho ventanas de observación por arranque se midieron 53,20–57,88 y 51,49–59,77 fotogramas por segundo. De 1.198 intervalos registrados, uno duró más de 50 ms y llegó a 51,6 ms. Esta muestra corta no acredita 60 fotogramas por segundo sostenidos.
+
+Para reproducir la serie principal se necesitan las tres ortofotos en caché, la red y el relieve preparados. Las pruebas de navegador local usan el servidor de desarrollo en el puerto 5173.
+
+```sh
+.venv/bin/python geo/paseo.py
+npm test
+.venv/bin/python -m unittest discover geo
+npm run build
+node --import tsx tools/paseo-drive.mjs
+node --import tsx tools/paseo-stop.mjs
+node --import tsx tools/paseo-people.mjs
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+node --import tsx tools/pirez-court-drive.mjs --merge
+node --import tsx tools/pirez-court-drive.mjs --merge --thirty
+node tools/municipalities.mjs
+node tools/park-front.mjs --avenue
+for mode in --rain --night --low
+do
+  node tools/park-front.mjs --avenue "$mode"
+done
+node tools/park-front.mjs --saramago forkPlan forkWait zebraPalm serviceA --rain
+for start in --paseo --paseo-north
+do
+  node tools/browsers.mjs http://127.0.0.1:5173/ --water "$start"
+done
+node tools/benchmark-desktop.mjs --paseo
+```
+
 ## Parada y arranque entre Germán Pirez y Alférez
 
 El 23 de diciembre de 2026 se volvió a ejecutar el [análisis de las tres ortofotos](palmas.md#la-confluencia-de-germán-pirez-y-alférez). Las dos extracciones dieron el mismo fichero, con SHA-256 `7451af9bd63410e2c48f5821bcf8732cae5ffaa4d4aebf1c9e9701ec38e3cc89`. Los resultados siguientes corresponden a la simulación.

@@ -44,14 +44,20 @@ for (const [app, type, opts] of [
           .click();
     } else if (
       process.argv.includes("--mall") ||
+      process.argv.includes("--paseo") ||
+      process.argv.includes("--paseo-north") ||
       process.argv.includes("--avenue")
     ) {
       await page.click("#place");
       await page
         .locator(
-          process.argv.includes("--avenue")
-            ? '[data-go="venue:11"]'
-            : '[data-go="venue:15"]',
+          process.argv.includes("--paseo")
+            ? '[data-go="venue:44"]'
+            : process.argv.includes("--paseo-north")
+              ? '[data-go="venue:45"]'
+              : process.argv.includes("--avenue")
+                ? '[data-go="venue:11"]'
+                : '[data-go="venue:15"]',
         )
         .click();
       assert.match(

@@ -290,6 +290,16 @@ Para conducir tú, pulsa **Preparar salida**, elige el vehículo y el clima y pu
 
 Las teclas son las predeterminadas. La parada final es un objetivo del ejercicio. La simulación no comprueba la mirada. Para conducir con tráfico variable, elige el modo libre y selecciona **Glorieta de Hoya del Enamorado y La Feria** en la lista de salidas. La [segunda salida en Lomo San Lázaro](#segunda-salida-en-siete-palmas) se practica en otra glorieta, al sur.
 
+### Subida y bajada por el paseo de Siete Palmas
+
+En **Punto de partida** busca **Siete Palmas · Paseo de Pintor Felo Monzón**. Con tráfico medio o alto saldrás en subida, con la mediana a la izquierda. En el primer paso puedes ver cómo una persona espera en la acera, cruza una calzada y vuelve a comprobar la siguiente. A lo largo del paseo caminan otras personas en ambos sentidos.
+
+![Tránsito peatonal junto al rebaje de la mediana](media/paseo-cruce.jpg)
+
+Para probar el sentido contrario, elige **Siete Palmas · Bajada junto al paseo**. En la vista interior, usa **1** para mirar hacia la mediana y **3** para comprobar el lado de la guagua. Puedes repetir la bajada en seco y con lluvia. En el simulador, el descenso y las bandas mojadas aumentan la distancia de frenado. Las [mediciones de prueba](pruebas.md#pruebas-del-paseo-de-siete-palmas) corresponden a vehículos simulados en una calzada libre.
+
+![Bajada por Pintor Felo Monzón desde la cabina con lluvia](media/paseo-bajada.jpg)
+
 ### Pintor Felo Monzón
 
 Abre la calle de salida en la web, elige **Semáforo · Avenida Pintor Felo Monzón** y activa tráfico medio o alto. El coche sale en la calzada que mira al norte, en el carril contiguo a la vía de servicio. A la derecha está la parada 700. Al otro lado del paseo central se encuentra la 637. La presencia y posición de la guagua al arrancar dependen del espacio disponible y de la simulación.

@@ -327,6 +327,20 @@ export const venues = [
     road: { x: 46051.33, z: 10864.15 },
     reverse: true,
   },
+  {
+    name: "Siete Palmas · Paseo de Pintor Felo Monzón",
+    way: 820950676,
+    x: 45513.28,
+    z: 11270.1,
+    road: { x: 45528.71, z: 11146.31 },
+  },
+  {
+    name: "Siete Palmas · Bajada junto al paseo",
+    way: 158857616,
+    x: 45513.28,
+    z: 11270.1,
+    road: { x: 45498.72, z: 11394.11 },
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

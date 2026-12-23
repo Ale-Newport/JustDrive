@@ -1,3 +1,5 @@
+import { avenueBed } from "./paseo.ts";
+import { paseoFrame } from "../../core/paseo.ts";
 import { at as schoolAt } from "../../core/light-frame.ts";
 import { albahaca } from "../../core/saramago.ts";
 import { pathCorner, riseSurvey } from "../../core/pirez-rise.ts";
@@ -685,6 +687,16 @@ export function streets(
         );
       });
       const median = felo && centralFrame({ x, z }, felo.site).q < 0;
+      if (felo && median && quality > 0) {
+        const { u, q } = centralFrame({ x, z }, felo.site);
+        const lane = crossSection(felo, u);
+        if (
+          q < lane.left - 0.62 &&
+          lane.clear > 1.92 &&
+          Math.abs(paseoFrame({ x, z }).q) > 3.76
+        )
+          avenueBed(b, net, x, z);
+      }
       if (felo && !median && quality > 0) {
         const { u, q } = centralFrame({ x, z }, felo.site);
         const lane = crossSection(felo, u);

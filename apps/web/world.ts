@@ -1735,6 +1735,7 @@ export class World {
       this.wet ? 0x343b40 : asphalt,
       promenade,
       trees,
+      (data) => footprints.push(footprint(data)),
     );
     if (budget && (await cancelled())) return;
     for (const i of nearby) {
@@ -2542,10 +2543,14 @@ export class World {
         stair ? stair.y + 0.012 : this.height(pos.x, pos.z) + elevation + 0.018,
         t,
         stair?.pitch,
+        distance(pos, p) < 26,
       );
     }
     this.people.forEach((g, i) => {
-      if (i >= active.length) g.mesh.count = 0;
+      if (i >= active.length) {
+        g.mesh.count = 0;
+        for (const child of g.mesh.children) child.visible = false;
+      }
       g.mesh.visible = i < active.length || !g.mesh.frustumCulled;
     });
   }
@@ -2588,7 +2593,11 @@ export class World {
         t + (controlled(this.net.controls.get(n)) ? this.signalOffset : 0),
       );
       if (pos && distance(pos, p) < 110)
-        active.push(Object.assign(pos, { elevation: this.net.liftAt(pos, i) }));
+        active.push(
+          "elevation" in pos
+            ? pos
+            : Object.assign(pos, { elevation: this.net.liftAt(pos, i) }),
+        );
     }
     return active;
   }
