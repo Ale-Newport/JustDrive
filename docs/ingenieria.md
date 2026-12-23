@@ -51,6 +51,36 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Isleta de Profesor Reina y salidas de Valeriano
+
+La [extracción de Profesor Reina](../geo/profesor_reina.py) parte de `.cache/canarias.pbf` y de los tres recortes `pablo-rada*.jpg` de [north.json](../geo/north.json). Usa la misma proyección que [Pablo Rada](#rasante-y-prioridad-en-pablo-rada). El perfil oblicuo se remuestrea con interpolación bilineal. Se descartan los extremos de franja que no abarcan el centro o que dan longitudes fuera de 3,5 a 4,7 m. Se publican las medidas derivadas y [sus limitaciones](palmas.md#el-parque-entre-profesor-reina-y-virgen-del-pilar).
+
+La malla del [firme local](../core/reina.ts) mezcla el perfil del terreno al aproximarse a los dos ejes y recupera la superficie original en los bordes. Las pruebas comparan la torsión de los cuatro apoyos y los cambios de pendiente al avanzar 25 cm. El conductor automático aplica los mandos a cada vehículo y mantiene activo el cálculo de las cargas y el deslizamiento de las ruedas. El eje discontinuo de la incorporación, las barras y los huecos de los pasos entran en la misma lista de trazos para dibujar y para calcular el porcentaje de pintura bajo la rueda.
+
+En el [ramal](../core/reina-lanes.ts), una búsqueda por bisección localiza la intersección de la trayectoria con la barra inclinada. La reserva del ceda usa la distancia a la pintura durante dos segmentos consecutivos. En la incorporación se comprueba la carrocería cada 18 cm por delante sobre la curva cuando la tangente apunta hacia el tráfico opuesto. La comprobación evita que dos coches en carriles separados se detengan indefinidamente uno frente al otro. La normal en la bisectriz corrige un retroceso de unos 5 cm entre los segmentos 25542 y 25543. Al identificar la calle, se proyecta la posición sobre las curvas de cada carril junto a la isleta. Es especialmente importante en 224653, cuyo eje importado atraviesa el carril de quienes siguen por 224658.
+
+En [Valeriano](../core/valeriano-orbit.ts), un conductor que ha pasado su salida busca un hueco desde 69 m antes de la bifurcación en la vuelta siguiente. En el primer intento empieza a 53 m. En ambos casos el último punto de inicio queda a 42 m de la salida y el cambio necesita 32 m de arco exterior. Se mantienen el destino y los márgenes de los dos carriles. El [ensayo con tres grupos](../tools/valeriano-spillback.mjs) añade cuatro coches después del regreso del peatón. Algunos orígenes están encima de una cebra y esperan a que se despeje antes de insertar un coche. En circulación libre también se evita generar un turismo a menos de 9 m de un peatón que cruza en estos barrios.
+
+Para reproducir las comprobaciones desde la raíz con el mapa preparado, ejecuta las pruebas de núcleo y, con el servidor local en el puerto 5173, las capturas en Chrome.
+
+```sh
+.venv/bin/python geo/profesor_reina.py --check
+node --import tsx --test tests/reina.test.ts tests/valeriano-orbit.test.ts
+node --import tsx tools/pilar-drive.mjs --reina
+node --import tsx tools/reina-flow.mjs --full
+node --import tsx tools/valeriano-spillback.mjs --multi --full
+node --import tsx tools/valeriano-spillback.mjs --multi --full --rain
+node --import tsx tools/valeriano-queues.mjs
+node --import tsx tools/valeriano-queues.mjs --rain
+node tools/park-front.mjs --saramago diegoPilarReinaPlan diegoPilarReinaWest diegoPilarReinaPalm diegoPilarReinaAerial
+node tools/park-front.mjs --saramago --night --rain diegoPilarReinaWalk diegoPilarReinaStop
+node tools/park-front.mjs --avenue --night --rain paseoOrbitDriver paseoOrbitWait paseoOrbitBack
+node tools/streaming.mjs http://127.0.0.1:5173/ --reina-south --night
+node tools/streaming.mjs http://127.0.0.1:5173/ --reina-west --night
+node tools/streaming.mjs http://127.0.0.1:5173/ --reina-give --night
+node tools/benchmark-desktop.mjs --reina-south --night --trace-startup --trace-frames
+```
+
 ## Rasante y prioridad en Pablo Rada
 
 Los dos sentidos de [Pablo Rada](palmas.md#pablo-rada-y-el-aparcamiento-oeste) y la calle transversal comparten [una misma superficie de apoyo](../core/pilar.ts). Se interpolan las muestras de terreno en una retícula de 5 m con funciones cúbicas. En la parte recta se reduce hasta el 34 % la distancia transversal a la que se consulta el modelo de elevación para limitar la influencia de la pista y el talud. El ajuste pierde peso al enlazar con el relieve original. La pendiente longitudinal conserva las variaciones del terreno suavizado. Harían falta cotas de calzada independientes para comprobar el peralte.

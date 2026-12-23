@@ -4,6 +4,18 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Conducir junto al parque de Profesor Reina
+
+En **Conducción libre → Punto de partida**, activa el tráfico y elige una de estas tres salidas de Hoya del Enamorado.
+
+* **Profesor Reina · Paso junto al parque** te sitúa antes de la [cebra en diagonal](media/reina-paso.jpg). El jardín queda a la izquierda. Tras el paso llega el ramal de la isleta y después el STOP de la incorporación a Virgen del Pilar.
+* **Virgen del Pilar · Hacia Profesor Reina** sale desde el lado de Pablo Rada. Para rodear el parque por el sur, señala a la izquierda y espera a que se despeje la incorporación. Si sigues recto, llegarás al [paso junto a los juegos](media/reina-noche.jpg).
+* **Virgen del Pilar · Ceda de la isleta** empieza en sentido contrario. Sigue la calzada junto al triángulo pintado hacia Pablo Rada. Observa los coches que suben por la derecha desde Profesor Reina.
+
+![Llegada a la bifurcación desde Pablo Rada con lluvia en el simulador](media/reina-lluvia.jpg)
+
+En la [vista desde arriba](media/reina-parque.jpg) se distinguen los dos pasos y el ramal corto. Para recorrerlo, entra desde el oeste por Virgen del Pilar, cruza el paso y gira a la derecha antes del cebreado. Detente ante el [STOP del ramal](media/reina-stop.jpg) y revisa el tráfico que viene por la izquierda.
+
 ### Salir desde Pablo Rada
 
 En **Conducción libre → Punto de partida**, selecciona **Pablo Rada · STOP de Virgen del Pilar** y activa el tráfico. El aparcamiento queda a la derecha y la pista a la izquierda. Al llegar al final de la calle, detén el coche antes de la línea blanca. Mira a ambos lados. Si giras a la izquierda hacia la miniglorieta, el paso de peatones queda muy cerca de la salida del giro.

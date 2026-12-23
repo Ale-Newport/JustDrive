@@ -1,5 +1,49 @@
 # Validación de JustDrive
 
+## Isleta y pasos de Profesor Reina
+
+El 23 de diciembre de 2026 se reprodujeron el [levantamiento con tres vuelos](palmas.md#el-parque-entre-profesor-reina-y-virgen-del-pilar) y las [pruebas de los dos pasos](../tests/reina.test.ts). Estas últimas comprueban los sentidos de los controles, el contacto total y parcial de la rueda con las franjas, las rampas de acera, las tres salidas con los doce coches, los once estacionados y la espera hasta el paso del peatón en seco y con lluvia.
+
+En 20.736 muestras del plano de las cuatro ruedas, el máximo de torsión bajó de 18,14 a 7,10 mm al aplicar el perfil local a la superficie base. El valor absoluto máximo de la variación de pendiente longitudinal por metro bajó de 0,02033 a 0,00709. La pendiente longitudinal máxima resultante fue del 5,00 % y la transversal del 6,45 %. Son cálculos del simulador. Faltan perfiles topográficos de las dos calles para evaluar la precisión real.
+
+El [conductor de prueba](../tools/pilar-drive.mjs) completó 144 recorridos con doce coches, dos velocidades iniciales de 14 y 21 km/h y dos condiciones de calzada, seca y con 3 mm de agua. Ejecutó los mandos a 30 Hz y la física a 120 Hz. En 96 recorridos frenó ante el STOP y volvió a arrancar. La tabla reúne los casos más desfavorables de cada giro.
+
+| Recorrido | Desviación del centro | Carga mínima de una rueda | Separación de estacionados | Margen al STOP |
+|---|---:|---:|---:|---:|
+| Ramal del parque hacia el sur | 0,313 m | 1.126 N | 1,365 m | 1,244 m |
+| Profesor Reina hacia Pablo Rada | 0,296 m | 1.239 N | 0,593 m | 1,250 m |
+| Desde Pablo Rada hacia el sur | 0,366 m | 1.272 N | 0,936 m | Sin STOP |
+
+No se detectó pérdida de apoyo ni contacto con bordillos. El margen se mide a lo largo de la trayectoria desde el centro de la caja del coche, adelantado en media longitud. En el ramal se usa la intersección con la barra y en la incorporación el final del segmento de STOP. Se repitieron 192 recorridos de Pablo Rada y 192 por el sur de la miniglorieta.
+
+En [384 encuentros de tres coches](../tools/reina-flow.mjs), con ocho modelos de tráfico, se completaron 1.152 salidas. Se observaron 576 detenciones en STOP de al menos 1,53 s. La separación mínima entre los coches en circulación fue de 0,747 m y con los estacionados de 0,974 m. En la mitad de los casos se activaron los dos pasos. El mínimo respecto a un peatón en marcha fue de 5,64 m. En otros 576 casos, el tráfico esperó al conductor y completó su giro con al menos 1,16 m de margen. En esta última prueba el conductor se desplazó sobre una trayectoria prescrita a 2,7 m/s, con la envolvente de cada uno de los doce coches.
+
+En Chrome se examinaron 20 vistas de Hoya y ocho de Siete Palmas con sol, lluvia, lluvia de noche y calidad baja de noche. Las 112 vistas terminaron sin bloqueo ni exceso de luces. En el sector de Virgen del Pilar se comprobaron 47.241 puntos de calzada y 958 de pintura. La separación vertical absoluta máxima fue de 16,69 y 0,49 mm respectivamente. En las 5.394 muestras nuevas bajo las huellas de Profesor Reina y los ramales de la isleta el máximo fue de 16,21 mm. En las dos vistas de cruce el peatón caminaba y ambos conductores estaban a 0 m/s.
+
+La primera prueba desde **Ceda de la isleta** en Chrome mostró «Vía sin nombre». El eje del ramal quedaba más cerca del coche que el eje de Virgen del Pilar. Se corrigió el seguimiento de carril sin mover el punto de partida. En 1.881 muestras de los 19 tramos dirigidos se recuperó el segmento original, con error de posición inferior a una milésima de la longitud del tramo. Se comprobó el punto de partida con las doce carrocerías.
+
+Tras la corrección, Chrome identificó la calle en las tres salidas con lluvia a las 22:38 y tráfico alto. Las pruebas breves de arranque y frenada cubrieron 5 m desde el ceda, 6 m desde Profesor Reina y 6 m hacia Profesor Reina desde el este. Las velocidades máximas fueron de 15,5, 16,4 y 15,7 km/h respectivamente. Cada informe recogió una aceleración, una frenada y cero calados o faltas. Edge 159, Firefox 162 y WebKit 27.2 generaron los nueve informes de lluvia y registraron entre 19 y 23 km/h tras acelerar durante 2,1 s. Estas pruebas de teclado cubren el inicio de la práctica. Los giros completos se comprobaron por separado con el conductor automático.
+
+El [ensayo local de Electron](../tools/benchmark-desktop.mjs) partió de Profesor Reina en un Apple M2 Max a 1.920 × 1.080 con tráfico alto y lluvia nocturna. Con perfil nuevo tardó 2,77 s en abrir el menú y 9,18 s en cargar la conducción. Al reutilizar el perfil tardó 2,66 y 3,16 s. Dos etapas de iluminación ocuparon 2,10 y 2,40 s en la primera preparación. Las ocho muestras de cada sesión registraron de 57,45 a 63,81 y de 60,10 a 63,52 fotogramas por segundo. En los 1.325 intervalos medidos el máximo fue de 35,1 ms. Son dos arranques breves en el mismo equipo y parte de la medida transcurrió con el coche detenido.
+
+## Tres grupos de coches y dos cruces en Valeriano
+
+El [ensayo de colas](../tools/valeriano-spillback.mjs) combina las cuatro salidas, los doce vehículos del conductor, tres distancias después de la cebra, dos repartos de destinos y dos estados del suelo. En cada caso se incorporan tres grupos de cuatro turismos a la glorieta. Los cuatro últimos entran tras el segundo cruce del peatón. El coche que bloquea la salida empieza a avanzar, frena de nuevo y arranca otra vez. Se verifica la distancia a todos los peatones que caminan y se exige que coincidan solicitudes de paso en dos salidas distintas. Los grupos esperan fuera cuando su punto de entrada está ocupado.
+
+Con el intervalo de búsqueda anterior, dos coches hicieron ocho vueltas adicionales en el ensayo en seco de la salida 26571 con el coche 10, un bloqueo a 6,25 m y destinos repartidos. El último salió 186,9 s después de iniciarse la liberación. Al [ampliar la búsqueda de hueco tras perder una salida](ingenieria.md#isleta-de-profesor-reina-y-salidas-de-valeriano) el mismo ensayo necesitó como máximo tres vueltas adicionales y 82,27 s. El destino y la separación exigida al cambiar de carril se mantuvieron.
+
+| Medida en los 288 casos por condición | Seco | Lluvia |
+|---|---:|---:|
+| Salidas completadas | 3.456 | 3.456 |
+| Incorporaciones tras el retorno del peatón | 1.152 | 1.152 |
+| Cruces completos en la salida observada | 576 | 576 |
+| Separación mínima entre turismos del tráfico | 0,992 m | 1,791 m |
+| Separación mínima con un peatón en marcha | 2,663 m | 2,663 m |
+| Máximo de vueltas adicionales por turismo | 4 | 2 |
+| Tiempo máximo desde la liberación hasta la última salida | 82,30 s | 67,43 s |
+
+En el [ensayo de los 256 repartos de destinos](../tools/valeriano-queues.mjs) por condición se completaron las 4.096 salidas. Las separaciones mínimas fueron de 0,912 m en seco y de 1,718 m con lluvia. Los tiempos dependen de la demanda simulada, las velocidades y el instante de las incorporaciones. Queda por contrastar la frecuencia de pérdidas de salida con observaciones reales.
+
 ## Giros y arranque en Pablo Rada
 
 El 23 de diciembre de 2026 se reprodujeron el [levantamiento de las marcas](palmas.md#pablo-rada-y-el-aparcamiento-oeste) y las comprobaciones del [cruce de tres brazos](../tests/rada.test.ts). Se ensayaron los dos sentidos de incorporación desde Pablo Rada y los dos de entrada desde Virgen del Pilar.

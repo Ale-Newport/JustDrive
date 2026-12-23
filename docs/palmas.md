@@ -451,6 +451,28 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### El parque entre Profesor Reina y Virgen del Pilar
+
+La [vista del conjunto](media/reina-parque.jpg) mira desde Pablo Rada hacia el oeste. La calle que se separa a la izquierda es [Profesor Reina](https://www.openstreetmap.org/way/40014592). El [ramal de sentido único](https://www.openstreetmap.org/way/1300774483) rodea la punta del jardín y desemboca en ella.
+
+El [extractor](../geo/profesor_reina.py) compara cinco vías y cinco controles con el PBF del proyecto. Corrige una referencia anterior a un paso en el segmento 224658. Su extremo es el [ceda 13591443814](https://www.openstreetmap.org/node/13591443814). El [paso junto al parque](https://www.openstreetmap.org/node/480987686) enlaza 224672 y 224673. El [paso oblicuo](https://www.openstreetmap.org/node/12048176780) enlaza 25542 y 25543.
+
+Se han reutilizado los tres recortes de [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) de Pablo Rada. Las [peticiones y sumas de comprobación](../geo/north.json) y los [perfiles obtenidos](../core/profesor-reina.json) permiten repetir la lectura. Cada píxel ocupa 10 cm en la cuadrícula EPSG 4083. Las distancias locales parten de E 456365,48 m y N 3109871,40 m, con x positiva al este y z positiva al sur. Las longitudes de los pasos se miden en el sentido de marcha.
+
+| Ortofoto | Paso en Virgen del Pilar | Paso en Profesor Reina | Barra del STOP del ramal, z | Discontinua del ceda, x |
+|---|---|---|---|---|
+| Máxima actualidad | 12 franjas, 4,00 m | 12 franjas, 4,15 m | 9,00 a 9,40 m | −177,08 a −176,68 m |
+| 2021 | 12 franjas, 4,20 m | Sin lectura | 8,40 a 9,00 m | −183,48 a −183,08 m |
+| 2018 | 12 franjas, 4,20 m | Sin lectura | Sin lectura | −183,48 a −182,88 m |
+
+Los centros de la discontinua de 2021 y de máxima actualidad difieren en 6,40 m. Se conserva el nodo del grafo y se sitúa la línea según la imagen más reciente. Faltan una comprobación en calle y una fecha para el cambio. En la calzada oblicua se interrumpe el eje al llegar a la cebra. En Virgen del Pilar, tres franjas del último vuelo usan la mediana de las otras nueve por falta de extremos fiables. Una lectura fallida en las imágenes antiguas deja abierta la existencia de la marca en esa fecha.
+
+![Dos turismos esperan en el paso de Profesor Reina en el simulador](media/reina-paso.jpg)
+
+El [STOP del ramal](https://www.openstreetmap.org/node/12048176783) tiene barra reconocible. Para el [STOP de la incorporación](https://www.openstreetmap.org/node/480987929) se emplea el control del grafo sin dibujar una barra sin respaldo. La señal vertical, las trayectorias y los bordillos se han ajustado visualmente.
+
+El [parque infantil](https://www.openstreetmap.org/way/1300774477) y el [jardín](https://www.openstreetmap.org/way/552401411) conservan sus contornos. Se mantienen los volúmenes del mapa para cinco bloques altos. La distribución de ventanas, toldos, persianas y balcones es una interpretación para el simulador. También son aproximaciones los juegos, bancos, seis farolas, la selección de palmeras para 21 árboles, los once coches aparcados, los acabados del suelo y los desniveles de los rebajes. No se ha hecho una inspección presencial.
+
 ### Pablo Rada y el aparcamiento oeste
 
 En el extremo occidental de la pista, [Pablo Rada](https://www.openstreetmap.org/way/394228320) desemboca en [Virgen del Pilar](https://www.openstreetmap.org/way/1300774484). El [extractor](../geo/pablo_rada.py) verifica en el PBF del proyecto el límite etiquetado de 40 km/h, el [STOP en sentido de avance](https://www.openstreetmap.org/node/13591443816) y el polígono del [aparcamiento](https://www.openstreetmap.org/way/552402436). Se mantuvo la conectividad del grafo. En el modelo detallado se cubren los últimos 91,8 m del enlace 160790, el 160791 y la calzada hasta el extremo oeste de 224660.
