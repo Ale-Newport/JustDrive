@@ -503,6 +503,7 @@ export class Traffic {
           const n = stage(time, yaw);
           return n >= 29 && n <= 42;
         },
+        this.cycles.riders,
       );
     }
     const requested = (node?: number) =>

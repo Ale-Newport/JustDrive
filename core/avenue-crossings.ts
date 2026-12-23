@@ -104,6 +104,7 @@ export class AvenueCrossings {
     cars: Body[],
     buses: Body[],
     canStart?: (yaw: number) => boolean,
+    riders?: Body[],
   ) {
     this.walkers = [];
     this.requested.clear();
@@ -172,7 +173,8 @@ export class AvenueCrossings {
           time >= trip.start + 0.88 &&
           !unsafe(player) &&
           !cars.some(unsafe) &&
-          !buses.some(unsafe)
+          !buses.some(unsafe) &&
+          !riders?.some(unsafe)
         )
           trip.depart = time;
       } else trip.depart ??= time;
@@ -188,6 +190,7 @@ export class AvenueCrossings {
             player,
             cars,
             buses,
+            riders,
           )
         : undefined;
       const progress =
