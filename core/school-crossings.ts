@@ -24,6 +24,7 @@ import {
   diegoRow,
   diegoSlab,
 } from "./diego.ts";
+import { gardenWalk, reinaWalk, reinaSlab } from "./reina.ts";
 import { westAxis, westWalk, westSlab } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
 import { paradaRow, paradaHalf, paradaMid } from "./parada.ts";
@@ -135,12 +136,21 @@ const rows = [
     range: 105,
     delay: 3,
   },
+  ...[gardenWalk, reinaWalk].map((row, i) => ({
+    row,
+    axis: row.axis,
+    centre: 0,
+    half: row.half,
+    range: 74,
+    delay: 3 + 5 * i,
+  })),
 ];
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
   requested = new Set<number>();
   westOccupied = false;
+  reinaOccupied = new Set<number>();
   riseOccupied = false;
   palmOccupied = false;
   northOccupied = false;
@@ -226,6 +236,7 @@ export class SchoolCrossings {
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
+    this.reinaOccupied.clear();
     this.refuge(time, player, cars, buses);
     this.westOccupied =
       this.penichetOccupied =
@@ -319,6 +330,12 @@ export class SchoolCrossings {
         person.distanceWalked = 2 * span * progress;
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
+      }
+      if (initial === gardenWalk || initial === reinaWalk) {
+        if (person.walking) this.reinaOccupied.add(initial.node);
+        person.crossingNode = initial.node;
+        const d = Math.abs(q) - site.half;
+        if (d > 0) person.elevation = reinaSlab(0, d);
       }
       if (initial === westWalk) {
         this.westOccupied = person.walking;

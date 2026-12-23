@@ -43,6 +43,15 @@ import {
   radaIndicator,
   radaDriverGap,
 } from "./rada-lanes.ts";
+import {
+  reinaGap,
+  reinaApproach,
+  reinaReserve,
+  reinaStop,
+  reinaLane,
+  onReina,
+} from "./reina-lanes.ts";
+import { reinaNode } from "./reina.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
@@ -225,7 +234,8 @@ function reserveNose(id?: number) {
     id === paradaNode ||
     id === diegoNode ||
     id === northNode ||
-    id === westNode
+    id === westNode ||
+    reinaNode(id)
   );
 }
 // Both directions may have a link shorter than the braking distance.
@@ -397,6 +407,13 @@ export class Traffic {
       )
         continue;
       const pos = approachLane(net, i, t);
+      // A short exit can begin right on a zebra. Even when the next
+      // control is far away, do not insert a car over someone crossing.
+      if (
+        this.school.walkers.some((w) => w.walking && distance(w, pos) < 9) ||
+        this.avenue.walkers.some((w) => w.walking && distance(w, pos) < 9)
+      )
+        continue;
       if (
         Math.abs(i) === 56663 ||
         ((i === 56417 || i === 56418) && distance(pos, forkSite) < 16)
@@ -534,6 +551,10 @@ export class Traffic {
         }
       }
       if (a.lane) a.next = a.lane.edges[a.lane.index].next ?? 0;
+      // The southeast corner of the island cannot carry a hairpin.
+      // Southwest traffic from the west turns off upstream on 224653.
+      if (i === 224659 || i === 224670) a.next = 224660;
+
       if (!a.next && options.length) {
         // A near reversal from a through lane into a parallel access
         // road would require a multi-point manoeuvre.
@@ -582,6 +603,7 @@ export class Traffic {
       if (!a.lane && a.next) {
         const lane =
           parkingLane(i, a.next) ??
+          reinaLane(i) ??
           radaLane(net, i, a.next, this.random) ??
           pilarAccess(i, a.next) ??
           pilarLane(i, a.next, this.random) ??
@@ -590,9 +612,11 @@ export class Traffic {
           pirezLane(net, i, a.next) ??
           aulagaLane(net, i, a.next);
         if (lane) {
-          a.t = isPirez(lane)
-            ? laneProgress(a, lane, net)
-            : Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
+          a.t = onReina(lane)
+            ? a.t
+            : isPirez(lane)
+              ? laneProgress(a, lane, net)
+              : Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
           a.lane = lane;
         }
       }
@@ -630,6 +654,15 @@ export class Traffic {
         (i === -56604 && a.next === 188647 && d < 18)
       )
         a.indicator = 1;
+      if (onReina(a.lane))
+        a.indicator =
+          a.lane.reina === "WS" || i === 224670 || (i === 224669 && d < 14)
+            ? 1
+            : i === -224670
+              ? -1
+              : 0;
+      if (i === 224673 && a.next === 224653) a.indicator = 1;
+      if (i === -224660 && a.next === -224670 && d < 16) a.indicator = -1;
       let target =
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
       if (
@@ -662,6 +695,7 @@ export class Traffic {
         );
       }
       if (
+        (i === 224673 && a.next === 224653) ||
         miniEntry(a.next) ||
         pilarEntry(a.next) ||
         a.next === 224666 ||
@@ -744,7 +778,12 @@ export class Traffic {
           );
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
+      if (i === -224660 && a.next === -224670)
+        target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
+        (reinaApproach(i)
+          ? reinaReserve(a, [...this.agents, player, ...buses], d, dt)
+          : undefined) ??
         (i === 56716 || i === -224699
           ? parkingGap(i, a, [...this.agents, player, ...buses])
           : undefined) ??
@@ -908,6 +947,7 @@ export class Traffic {
           !a.done &&
           control?.[1] !== northSurvey.stop &&
           !onRada(a.lane) &&
+          !reinaStop(i) &&
           i !== 56717) ||
         (kind === "crossing" &&
           !anticipateWalk(control?.[1]) &&
@@ -1162,6 +1202,18 @@ export class Traffic {
           if (lead > 0) gap = Math.min(gap, lead - 3.12);
         }
         if (plannedCar(b) && this.pilarPriority.passesQueue(a, b)) continue;
+        if (
+          onReina(a.lane) &&
+          along > 0 &&
+          along < 14 &&
+          Math.abs(across) < 3
+        ) {
+          const clearance = reinaGap(a, a.lane, b);
+          if (clearance !== undefined) {
+            gap = Math.min(gap, clearance);
+            continue;
+          }
+        }
         if (
           b === player &&
           onRada(a.lane) &&
@@ -1495,25 +1547,27 @@ export class Traffic {
               0.28 + a.v * dt + (a.v * a.v) / (2 * Math.max(0.1, limit.brake));
           if (
             !a.clearingRise ||
-            (hillsideNode === westNode
-              ? this.school.westOccupied
-              : hillsideNode === riseNode
-                ? this.school.riseOccupied
-                : dobleNode(hillsideNode)
-                  ? hillsideNode === paso76.node
-                    ? this.school.giroOccupied
-                    : hillsideNode === penichetRow.node
-                      ? this.school.penichetOccupied
-                      : this.school.dobleOccupied === hillsideNode
-                  : hillsideNode === miniNode
-                    ? this.school.miniOccupied
-                    : hillsideNode === paradaNode
-                      ? this.school.paradaOccupied
-                      : hillsideNode === diegoNode
-                        ? this.school.diegoOccupied
-                        : hillsideNode === northNode
-                          ? this.school.northOccupied
-                          : this.school.palmOccupied)
+            (reinaNode(hillsideNode)
+              ? this.school.reinaOccupied.has(hillsideNode)
+              : hillsideNode === westNode
+                ? this.school.westOccupied
+                : hillsideNode === riseNode
+                  ? this.school.riseOccupied
+                  : dobleNode(hillsideNode)
+                    ? hillsideNode === paso76.node
+                      ? this.school.giroOccupied
+                      : hillsideNode === penichetRow.node
+                        ? this.school.penichetOccupied
+                        : this.school.dobleOccupied === hillsideNode
+                    : hillsideNode === miniNode
+                      ? this.school.miniOccupied
+                      : hillsideNode === paradaNode
+                        ? this.school.paradaOccupied
+                        : hillsideNode === diegoNode
+                          ? this.school.diegoOccupied
+                          : hillsideNode === northNode
+                            ? this.school.northOccupied
+                            : this.school.palmOccupied)
           )
             gap = Math.min(gap, remaining - 0.93 + 3.1);
         } else a.clearingRise = undefined;

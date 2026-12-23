@@ -1,3 +1,4 @@
+import { reinaNode, reinaSetback } from "./reina.ts";
 import { westNode, westSetback } from "./pilar-west.ts";
 import { dobleNode, dobleSetback } from "./diego-norte.ts";
 import { miniNode, miniSetback } from "./mini.ts";
@@ -58,6 +59,7 @@ export const corridor = (r: Way, z: number) =>
 export const busBays = (r: Way, z: number) => corridor(r, z) && z > 10790;
 export const schoolCrossing = (id?: number) =>
   id === westNode ||
+  reinaNode(id) ||
   dobleNode(id) ||
   id === miniNode ||
   id === paradaNode ||
@@ -90,6 +92,7 @@ export const schoolRows = walk.crossings.map(({ node, stripes }, i) => {
   };
 });
 export function schoolSetback(node: number, edge: number) {
+  if (reinaNode(node)) return reinaSetback(node, edge);
   if (node === westNode) return westSetback(edge);
   if (dobleNode(node)) return dobleSetback(node, edge);
   if (node === miniNode) return miniSetback(edge);

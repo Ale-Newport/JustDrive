@@ -508,6 +508,26 @@ export const venues: (Point & {
     road: doblePoint(u, 5.08),
     reverse: i !== 1,
   })),
+  ...[
+    {
+      name: "Profesor Reina · Paso junto al parque",
+      way: 40014592,
+      road: pilarPoint(-241.26, 43.35),
+      reverse: false,
+    },
+    {
+      name: "Virgen del Pilar · Hacia Profesor Reina",
+      way: 1300774484,
+      road: pilarPoint(-137.2, -9.36),
+      reverse: true,
+    },
+    {
+      name: "Virgen del Pilar · Ceda de la isleta",
+      way: 1300774484,
+      road: pilarPoint(-208.4, -8.8),
+      reverse: false,
+    },
+  ].map((v) => ({ ...v, ...pilarPoint(-200.56, 9.2) })),
   ...[-67.1, -48.3].map((q, i) => ({
     name: i
       ? "Pablo Rada · Hacia el norte"

@@ -1,5 +1,17 @@
 import survey from "./pilar.json";
 import {
+  reinaWay,
+  reinaSouth,
+  reinaNorth,
+  reinaCorner,
+  reinaIsland,
+  reinaPaint,
+  reinaHeight,
+  reinaSlab,
+  reinaLand,
+  slipBar,
+} from "./reina.ts";
+import {
   radaWay,
   radaBar,
   radaDivider,
@@ -28,20 +40,22 @@ export const pilarLocal = (p: Point): Pair => [p.x - 46365.48, p.z - 10128.6];
 export const pilarCentre = survey.flights[0],
   donanteStop = survey.stop;
 export const pilarWay = (id: number) =>
-  id === radaWay || survey.ways.includes(id);
+  id === radaWay || reinaWay(id) || survey.ways.includes(id);
 export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
-  (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60);
+  (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
+  (p.x > 46112 && p.x < 46209 && Math.abs(p.z - 10143) < 45);
 export function pilarTrim(i: number, l: number) {
   if (
     (i >= 56607 && i <= 56609) ||
-    (i >= 224661 && i <= 224668) ||
+    (i >= 224653 && i <= 224673) ||
+    i === 25543 ||
     i === 76361 ||
     i === 76362 ||
     i === 188712
   )
     return { start: 0, end: 0 };
-  if (i === 224660) return { start: 0, end: 0 };
+  if (i === 25542) return { start: 0, end: 13 };
   if (i === 160790) return { start: 0, end: 9 };
   if (i === 160791) return { start: 0, end: 0 };
   if (i === 56669 || i === 56670) return { start: 0, end: 0 };
@@ -87,8 +101,8 @@ export const banks: Pair[][] = [
     [-150.49, -2.78],
     [-157.62, -2.29],
     [-160.85, -2.17],
-    [-163.57, -3.56],
-    [-166.56276, -6.08005],
+    [-163.57, -2.29],
+    [-166.56276, -2.89],
   ],
   [
     // The head of the hatched zone is paint. The kerb sweeps north
@@ -178,9 +192,18 @@ export const banks: Pair[][] = [
   ],
   radaWest,
   radaDivider,
+  reinaSouth,
+  reinaCorner,
+  reinaNorth,
+  reinaIsland,
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
+  ...reinaSouth,
+  ...reinaCorner,
+  ...reinaNorth,
+  ...reinaIsland,
+  ...reinaNorth.slice(-1),
   ...radaWest.slice(0, 15),
   // A doubled bridge has zero area under even-odd filling. The
   // separate kerb loops never build a wall across either entrance.
@@ -212,7 +235,10 @@ export const pilarKerbs = pilarRims.flatMap((line) =>
       nx: -tz,
       nz: tx,
       length,
-      height: westSlab((x + X) / 2, 0),
+      height:
+        x < -165
+          ? reinaSlab(reinaLand((x + X) / 2, (z + Z) / 2), 0)
+          : westSlab((x + X) / 2, 0),
     };
   }),
 );
@@ -255,7 +281,7 @@ const radaGrid = terrainGrid(
 
 export function pilarHeight(net: Network, x: number, z: number, base: number) {
   const [u, q] = pilarLocal({ x, z });
-  let prior = base;
+  let prior = reinaHeight(net, u, q, base);
   if (u > -110 && u < 40 && q > -25 && q < 70) {
     const weight =
       ease(u, -110, -98) *
@@ -273,7 +299,7 @@ export function pilarHeight(net: Network, x: number, z: number, base: number) {
   return blend(prior, radaGrid(net, u, q), west);
 }
 
-export const pilarMarks: Mark[] = [...westPaint, ...radaPaint];
+export const pilarMarks: Mark[] = [...westPaint, ...radaPaint, ...reinaPaint];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)
     pilarMarks.push({ a, b, width });
@@ -475,6 +501,7 @@ const stops = [
   marking(0.91, 41.97, -2.208),
   marking(-114.58, radaBar - 2.67, 1.52),
   marking(-135.62, -19.16, 1.54),
+  marking(-200.56, slipBar - 3.13, 1.53),
 ];
 const lettering: Pair[][] = [
   [

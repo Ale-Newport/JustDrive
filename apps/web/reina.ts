@@ -1,0 +1,469 @@
+import type { Batch, V } from "./world.ts";
+import type { Pair } from "../../core/pilar.ts";
+import { member } from "./matias.ts";
+import { diagonal } from "../../core/reina.ts";
+
+// OSM garden 552401411 and playground 1300774477 in the local grid.
+// The degraded asphalt and the small equipment are artistic estimates.
+export const palmBed: Pair[] = [
+  [-228.78, 0.2],
+  [-218.08, 15.8],
+  [-206.68, 7.6],
+  [-206.08, 6.7],
+  [-205.88, 5.8],
+  [-205.68, 4.6],
+  [-205.88, 3.2],
+  [-206.38, 1.9],
+  [-207.08, 1.1],
+  [-207.78, 0.6],
+  [-208.68, 0],
+  [-209.68, -0.3],
+  [-210.88, -0.4],
+];
+export const playGround: Pair[] = [
+  [-244.78, 16.1],
+  [-242.58, 17.4],
+  [-240.08, 17.9],
+  [-237.58, 17.5],
+  [-235.38, 16.3],
+  [-233.68, 14.5],
+  [-232.68, 12.2],
+  [-232.48, 9.6],
+  [-233.08, 7.2],
+  [-234.58, 5.1],
+  [-235.98, 4],
+  [-236.58, 3.6],
+  [-238.88, 2.9],
+  [-241.28, 3],
+  [-243.58, 3.7],
+  [-245.48, 5.2],
+  [-246.78, 7.2],
+  [-247.48, 9.4],
+  [-247.38, 11.8],
+  [-247.18, 12.3],
+  [-246.48, 14.2],
+];
+export const apron: Pair[] = [
+  [-246.3, 1.26],
+  [-236.3, -1.62],
+  [-227.85, -0.56],
+  [-212.1, -0.46],
+  [-207.69, 1.01],
+  [-206.25, 4.4],
+  [-207.01, 7.49],
+  [-213.45, 12.38],
+  [-222.4, 19.65],
+  [-237.52, 30.52],
+  [-244.87, 36.03],
+  [-250.83, 33.85],
+  [-249.71, 20.07],
+  [-251.14, 6.19],
+];
+export const hillside: Pair[] = [
+  [-164.43, 0.57],
+  [-157.69, 0.67],
+  [-161.85, 17.01],
+  [-146.72, 53.35],
+  [-153.23, 63.74],
+  [-187.66, 68.32],
+  [-226.17, 58.4],
+  [-240.86, 49.81],
+  diagonal(-11, 8.35),
+  diagonal(10, 8.25),
+  diagonal(20, 6.04),
+  [-188.11, 12.29],
+  [-173.12, 2.7],
+];
+
+export const reinaFinish = `
+ if(abs(gcPosition.x-46160.)<53.&&abs(gcPosition.z-10148.)<52.){
+   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
+   bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+   bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+   float stains=gcNoise(p*.21)*.43+gcNoise(p*.92)*.27+gcNoise(p*3.1)*.19+grain*.11;
+   float diagonal=dot(p-vec2(-223.18,30.1),vec2(.5696,.8219));
+   float t=p.y+8.68+.01*(p.x+228.);
+   if(road||paint){
+     float k=1.-smoothstep(-173.,-161.,p.x);
+     float bend=length((p-vec2(-209.11,1.48))*vec2(1.,.96))-8.95;
+     float path=min(abs(abs(t)-1.74),abs(abs(diagonal)-1.72));
+     if(p.x> -214.&&p.x< -198.&&p.y<10.&&p.y> -8.1)path=min(abs(bend),path);
+     float marks=1.-smoothstep(.056,.51,abs(path-.79+.14*(stains-.5)));
+     float edge=smoothstep(3.2,5.7,min(abs(t),abs(diagonal))+.35*grain);
+     float seal=smoothstep(.71,.81,gcNoise(p*.64)*.7+stains*.3);
+     if(road){
+       diffuseColor.rgb*=1.+k*(.61*(stains-.5)-.167*marks-.25*seal+.17*edge);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.124,.107,.084),edge*k*(.19+.23*stains));
+     }else{
+       float wear=smoothstep(.57,.81,.32*grain+.34*stains+.34*gcNoise(p*9.));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.056,.062,.072),k*(.08+.123*marks+.69*wear));
+     }
+   }
+   if(distance(vColor.rgb,vec3(.41788,.38133,.30947))<.008||distance(vColor.rgb,vec3(0.445201,0.391572,0.313989))<.006){
+     vec2 local=p.y>5.?vec2(dot(p,vec2(.8219,-.5696)),diagonal):p;
+     vec2 g=local*2.52;
+     vec2 cut=abs(fract(g)-.5);
+     float seam=(1.-smoothstep(.017,.068,min(cut.x,cut.y)))*(1.-smoothstep(.036,.58,length(fwidth(g))));
+     diffuseColor.rgb*=.79+.18*hash2(floor(g+.5))+.31*stains-.28*seam;
+   }
+   if(distance(vColor.rgb,vec3(0.080220,0.046665,0.061246))<.004){
+     vec2 g=(p-vec2(-240.,10.4))*2.;
+     vec2 t0=abs(fract(g)-.5);
+     float joint=(1.-smoothstep(.007,.05,min(t0.x,t0.y)))*(1.-smoothstep(.03,.46,length(fwidth(g))));
+     diffuseColor.rgb*=.51+.41*stains+.19*hash2(floor(g+.5))+.24*grain-.19*joint;
+   }
+   if(distance(vColor.rgb,vec3(0.181164,0.141263,0.046665))<.005)diffuseColor.rgb=mix(vec3(.065,.057,.032),vec3(.178,.152,.079),smoothstep(.33,.6,stains))*(.74+.44*grain);
+   if(distance(vColor.rgb,vec3(0.234551,0.138432,0.076185))<.005){
+     float path=abs(diagonal-14.4-.92*gcNoise(p*.14));
+     float dust=smoothstep(.17,.79,stains)+.21*(1.-smoothstep(.73,2.2,path));
+     diffuseColor.rgb=mix(vec3(.062,.047,.035),vec3(.315,.245,.178),dust)*(.74+.52*grain);
+   }
+ }
+`;
+
+export function reinaPark(
+  b: Batch,
+  own: (x: number, z: number) => boolean,
+  pos: (x: number, z: number, h?: number) => V,
+  quality: number,
+) {
+  for (const ring of [playGround, palmBed]) {
+    for (let i = 0; i < ring.length; i++) {
+      const [x, z] = ring[i],
+        [X, Z] = ring[(i + 1) % ring.length];
+      const n = Math.ceil(Math.hypot(X - x, Z - z) / 1.14);
+      for (let k = 0; k < n; k++) {
+        const pt = (t: number) =>
+          pos(x + ((X - x) * t) / n, z + ((Z - z) * t) / n, 0.162);
+        if (!own(x + ((X - x) * (k + 0.5)) / n, z + ((Z - z) * (k + 0.5)) / n))
+          continue;
+        member(
+          b,
+          pt(k),
+          pt(k + 1),
+          0.163,
+          0.118,
+          ring === playGround ? 0x887b6c : 0x9e9180,
+        );
+      }
+    }
+  }
+  // Small twin platforms, a sloping slide, rungs and a slat bench.
+  if (own(-236.19, 9.65)) {
+    const [x, y, z] = pos(-236.19, 9.65, 0.18);
+    const p = (u: number, v: number, h: number): V => [
+      x + u * 0.88 - v * 0.475,
+      y + h,
+      z + u * 0.475 + v * 0.88,
+    ];
+    const rail = (a: V, d: V, width: number, c: number) =>
+      member(b, a, d, width, width, c);
+    for (let j = 0; j < 2; j++) {
+      const u = j * -2.3,
+        color = j ? 0x335e91 : 0x369283;
+      for (const s of [-1, 1])
+        for (const t of [-1, 1]) {
+          rail(
+            p(u + 0.56 * s, 0.55 * t, -0.33),
+            p(u + 0.56 * s, 0.55 * t, 2.02),
+            0.085,
+            0x844d30,
+          );
+          const A = p(u + 0.73 * s, 0.73 * t, 2),
+            B = p(u - 0.73 * s, 0.73 * t, 2),
+            C = p(u, 0.0, 2.48);
+          if (s === 1) b.tri(A, B, C, color);
+          if (t === 1) b.tri(A, p(u + 0.73 * s, -0.73 * t, 2), C, color);
+        }
+      member(b, p(u, -0.58, 1.04), p(u, 0.58, 1.04), 1.25, 0.12, 0xba7936);
+      for (const s of [-1, 1])
+        for (const h of [1.32, 1.68])
+          rail(
+            p(u - 0.58, s * 0.55, h),
+            p(u + 0.58, s * 0.55, h),
+            0.055,
+            color,
+          );
+    }
+    member(b, p(-1.72, 0, 1.04), p(-0.58, 0, 1.04), 0.89, 0.12, 0xbb8443);
+    for (const s of [-1, 1]) {
+      rail(p(-1.72, s * 0.41, 1.64), p(-0.58, s * 0.41, 1.64), 0.058, 0xc1ac61);
+      rail(p(-2.31, s * 0.41, 1.04), p(-4.69, s * 0.41, 0.24), 0.108, 0x2d83ad);
+      rail(p(0.5, s * 0.4, 1.24), p(1.33, s * 0.4, -0.23), 0.071, 0x466459);
+    }
+    member(b, p(-2.31, 0.0, 1), p(-4.67, 0, 0.18), 0.76, 0.083, 0x92a9ad);
+    for (let j = 0; j < 5; j++)
+      rail(
+        p(0.54 + 0.14 * j, -0.4, 1 - 0.19 * j),
+        p(0.54 + 0.14 * j, 0.4, 1 - 0.19 * j),
+        0.055,
+        0xc49847,
+      );
+  }
+  for (const [x, z, a] of [
+    [-226.77, 17.34, -0.61],
+    [-235.13, 25.27, -0.63],
+    [-245.7, 18.19, 0.33],
+    [-193.56, -16.31, 0],
+  ]) {
+    if (!own(x, z)) continue;
+    const pt = (u: number, v: number, h: number) =>
+      pos(
+        x + u * Math.cos(a) - v * Math.sin(a),
+        z + v * Math.cos(a) + u * Math.sin(a),
+        h,
+      );
+    for (const s of [-0.73, 0.73]) {
+      member(b, pt(s, 0.18, 0.09), pt(s, -0.18, 0.61), 0.065, 0.104, 0x37423d);
+      member(b, pt(s, -0.19, 0.11), pt(s, -0.31, 1.04), 0.065, 0.071, 0x37423d);
+    }
+    for (let k = 0; k < 4; k++) {
+      member(
+        b,
+        pt(-0.94, -0.17 + k * 0.123, 0.584),
+        pt(0.94, -0.17 + k * 0.123, 0.584),
+        0.112,
+        0.05,
+        0x985e37,
+      );
+      member(
+        b,
+        pt(-0.94, -0.219 - k * 0.025, 0.72 + k * 0.094),
+        pt(0.94, -0.219 - k * 0.025, 0.72 + k * 0.094),
+        0.046,
+        0.078,
+        0x845431,
+      );
+    }
+  }
+  if (!quality) return;
+  // Irregular low plantings inside the garden, clear of the pavement.
+  for (let j = 0; j < 134; j++) {
+    const k = j % (palmBed.length - 1);
+    const [a, c] = palmBed[k],
+      [d, e] = palmBed[k + 1],
+      t = (j * 0.754878) % 1;
+    const r = 0.68 + 0.207 * Math.sin(j * 51.41);
+    const u = -216 + (a + (d - a) * t + 216) * r,
+      v = 5 + (c + (e - c) * t - 5) * r;
+    if (!own(u, v)) continue;
+    const [x, y, z] = pos(u, v, 0.151);
+    const h = 0.126 + 0.23 * Math.pow(Math.sin(j * 34.7), 2);
+    for (let i = 0; i < 9; i++) {
+      const a = j + i * 2.39,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      const l = h * (0.41 + 0.09 * i);
+      const tip: V = [x + c * l, y + h * (1.17 - 0.092 * i), z + s * l];
+      const root = (k: number): V => [
+        x + s * 0.058 * k,
+        y - 0.016,
+        z - c * 0.058 * k,
+      ];
+      const leaf = (k: number): V => [
+        x + 0.36 * c * l + 0.067 * s * k,
+        y + 0.59 * h,
+        z + 0.36 * s * l - 0.067 * c * k,
+      ];
+      b.quad(root(-1), root(1), leaf(1), leaf(-1), 0x434429);
+      b.tri(
+        leaf(-1),
+        leaf(1),
+        tip,
+        [0x868641, 0x59702f, 0x5c5a26, 0x717333][(j + i) % 4],
+      );
+    }
+  }
+  for (let j = 0; j < 321; j++) {
+    const t = (j * 0.61803398875) % 1,
+      s = (j * 0.39711) % 1;
+    const [u, v] = diagonal(-17 + 73 * t, 9 + 22 * s);
+    if (!own(u, v) || (s > 0.14 && s < 0.32) || v > 55 || u > -165) continue;
+    const [x, y, z] = pos(u, v);
+    const h = 0.19 + 0.63 * Math.pow((j * 0.863) % 1, 2);
+    for (let k = 0; k < 13; k++) {
+      const a = j + k * 2.39,
+        c = Math.cos(a),
+        d = Math.sin(a),
+        l = h * (0.26 + 0.066 * k);
+      const tip: V = [x + c * l, y + h * (1.12 - 0.046 * k), z + d * l];
+      const P = (s: number): V => [
+        x + l * c * 0.42 + s * d * 0.091,
+        y + h * 0.63,
+        z + l * d * 0.42 - s * c * 0.091,
+      ];
+      const col = [0x675a3e, 0x646431, 0x7d793d, 0x61612f, 0x41402e][
+        (j + k) % 5
+      ];
+      b.tri([x, y - 0.08, z], P(-1), P(1), 0x484629);
+      b.tri(P(-1), P(1), tip, col);
+    }
+  }
+}
+
+// Preserve the exact footprint and height of the five tall slabs around
+// the garden. Bay spacing, blinds, railings and pigments are interpretive.
+const westSlabs = new Map([
+  [460777, 100944],
+  [461832, 100430],
+  [461364, 100891],
+  [461727, 100326],
+  [462214, 99835],
+]);
+export function reinaFacade(
+  b: Batch,
+  raw: number[],
+  w: number,
+  top: number,
+  ground: number,
+  sign: number,
+  f: (t: number, y: number, d?: number) => V,
+  near: boolean,
+) {
+  if (westSlabs.get(raw[1]) !== raw[2]) return false;
+  const long = raw[1] === 460777;
+  const body = long ? 0xd4c7b1 : 0xd9d3c5;
+  const trim = long ? 0x9b6b53 : 0x738a89;
+  const stone = long ? 0x8c8074 : 0x7f7f78;
+  const y0 = top - raw[0] * 0.1;
+  const face = (x: number, y: number, d: number) => f(x, y, d * sign);
+  const panel = (
+    a: number,
+    c: number,
+    y: number,
+    Y: number,
+    d: number,
+    col: number,
+  ) => b.quad(face(a, y, d), face(c, y, d), face(c, Y, d), face(a, Y, d), col);
+  const lip = (a: number, c: number, y: number, d: number, col: number) =>
+    b.quad(face(a, y, 0), face(c, y, 0), face(c, y, d), face(a, y, d), col);
+  const side = (a: number, y: number, Y: number, d: number, col: number) =>
+    b.quad(face(a, y, 0), face(a, y, d), face(a, Y, d), face(a, Y, 0), col);
+  panel(0, w, ground, y0 + 2.9, 0.012, stone);
+  panel(0, w, y0 + 2.9, top, 0.012, body);
+  panel(0, w, top - 0.4, top, 0.073, 0xf3ebd7);
+  panel(0, w, top - 0.52, top - 0.4, 0.073, 0x806f60);
+  if (w < 2.8) {
+    panel(0.06, w - 0.06, y0 + 2.92, top - 0.52, 0.044, trim);
+    return true;
+  }
+  const a = f(0, 0),
+    c = f(w, 0);
+  const dx = (c[0] - a[0]) / w,
+    dz = (c[2] - a[2]) / w;
+  const front = sign * (dz * (46157 - a[0]) - dx * (10127 - a[2])) > 0;
+  const bays = Math.max(1, Math.round((w - 0.65) / 6.43)),
+    pitch = (w - 0.65) / bays;
+  const pane = (l: number, r: number, y: number, H: number, shade: number) => {
+    panel(l - 0.08, r + 0.08, y - 0.09, y + H + 0.08, 0.047, 0x524e48);
+    const start = b.xyz.length;
+    panel(l, r, y, y + H, 0.068, shade);
+    if (b.xyz.length - start === 18) b.glazing.pane(start, dx, dz);
+    const mid = (r + l) / 2;
+    panel(mid - 0.033, mid + 0.033, y, y + H, 0.104, 0xd3cfc3);
+  };
+  const levels = Math.round(raw[0] / 31);
+  if (w < 6.9) {
+    // Narrow stair faces follow the projections in the footprint.
+    panel(w * 0.34, w * 0.66, y0 + 1, top - 0.52, 0.028, 0x837b70);
+    for (let j = 1; j < levels; j++)
+      panel(
+        w * 0.38,
+        w * 0.62,
+        y0 + j * 3.1 - 0.67,
+        y0 + j * 3.1 + 0.63,
+        0.061,
+        0x536669,
+      );
+    return true;
+  }
+  panel(0, w, y0 + 2.88, y0 + 3.09, 0.28, 0xd4c7b2);
+  lip(0, w, y0 + 2.89, 0.28, 0x746a60);
+  const detailed = near && front;
+  for (let k = 0; k < bays; k++) {
+    const l = 0.325 + pitch * k,
+      r = l + pitch,
+      mid = (l + r) / 2;
+    const balcony = front && w > 15 && (k % 3 !== 2 || !long);
+    const door = k % 4 === Math.min(1, bays - 1);
+    if (door) {
+      panel(mid - 1.11, mid + 1.11, y0 - 0.7, y0 + 2.78, 0.061, 0x615448);
+      const start = b.xyz.length;
+      panel(mid - 0.86, mid + 0.86, y0 + 0.11, y0 + 2.43, 0.088, 0x26373e);
+      b.glazing.lobby(b.xyz, start);
+      panel(mid - 0.055, mid + 0.055, y0 + 0.04, y0 + 2.47, 0.128, 0xbead93);
+      lip(mid - 1.55, mid + 1.55, y0 + 2.63, 1.3, 0x876b56);
+      panel(mid - 1.55, mid + 1.55, y0 + 2.62, y0 + 2.81, 1.3, trim);
+    } else {
+      panel(l + 0.31, r - 0.31, y0 + 0.25, y0 + 2.51, 0.045, 0x555453);
+      panel(l + 0.39, r - 0.39, y0 + 0.25, y0 + 2.41, 0.054, 0x928e84);
+      if (detailed)
+        for (let y = 0.4; y < 2.4; y += 0.31)
+          panel(l + 0.41, r - 0.41, y0 + y, y0 + y + 0.055, 0.072, 0x6a6b63);
+    }
+    if (k % 3 === 0) panel(l, l + 0.37, y0 + 3.09, top - 0.52, 0.089, trim);
+    if (balcony) {
+      panel(l + 0.48, mid + 0.42, y0 + 3.09, top - 0.52, 0.04, 0x736b60);
+      side(l + 0.47, y0 + 3.09, top - 0.52, 0.74, 0xa59987);
+      panel(l + 0.42, l + 0.58, y0 + 3.09, top - 0.52, 0.75, 0xeee7d7);
+    }
+    for (let row = 1; row < levels; row++) {
+      const y = y0 + row * 3.1;
+      const n = (raw[1] + 13 * k + 23 * row + 11 * k * row) % 31;
+      const tone = n < 6 ? 0x788782 : n > 21 ? 0x40525c : 0x293d43;
+      const L = mid + 0.62,
+        R = r - 0.41;
+      if (!near) {
+        panel(l + 0.73, r - 0.45, y + 0.81, y + 2.39, 0.082, tone);
+        continue;
+      }
+      if (R - L > 1.08) {
+        pane(L, R, y + 0.84, 1.55, tone);
+        const drop = n < 10 ? 0.14 + 0.129 * n : 0.11;
+        panel(
+          L - 0.05,
+          R + 0.05,
+          y + 2.42 - drop,
+          y + 2.44,
+          0.132,
+          n < 5 ? 0xc6bbaa : 0xe9e5d7,
+        );
+        if (detailed)
+          panel(L - 0.11, R + 0.11, y + 0.73, y + 0.84, 0.165, 0xf3eadc);
+      }
+      if (balcony) {
+        pane(l + 0.71, mid + 0.26, y + 0.24, 2.1, n % 4 ? 0x304550 : 0x657980);
+        lip(l + 0.5, mid + 0.43, y + 0.034, 0.84, 0x756754);
+        panel(l + 0.5, mid + 0.43, y - 0.076, y + 0.13, 0.85, 0xdfd7c6);
+        panel(
+          l + 0.53,
+          mid + 0.4,
+          y + 0.13,
+          y + 0.69,
+          0.777,
+          n % 9 ? trim : 0xc9beae,
+        );
+        panel(l + 0.53, mid + 0.4, y + 1.025, y + 1.1, 0.795, 0x454947);
+        if (detailed) {
+          for (let j = 0; j <= 4; j++) {
+            const x = l + 0.57 + (mid - l - 0.21) * j * 0.25;
+            panel(x - 0.025, x + 0.025, y + 0.69, y + 1.05, 0.786, 0x686b66);
+          }
+          if (n % 7 === 1) {
+            const fabric = n < 14 ? 0xc1996c : 0x5a827a;
+            b.quad(
+              face(l + 0.58, y + 2.46, 0.12),
+              face(mid + 0.43, y + 2.46, 0.12),
+              face(mid + 0.43, y + 2.03, 1.06),
+              face(l + 0.58, y + 2.03, 1.06),
+              fabric,
+            );
+            panel(l + 0.58, mid + 0.43, y + 1.86, y + 2.03, 1.06, fabric);
+          }
+        }
+      } else
+        pane(l + 0.64, mid - 0.17, y + 0.83, 1.58, n % 3 ? tone : 0x7e8d8a);
+    }
+  }
+  return true;
+}

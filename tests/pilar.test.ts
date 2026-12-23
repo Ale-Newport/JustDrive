@@ -18,7 +18,7 @@ import {
   pilarKerbs,
 } from "../core/pilar.ts";
 import { pilarRoute, pilarTurns } from "../core/pilar-lanes.ts";
-test("Virgen del Pilar · tres vuelos, tres ramales y cuatro puntos de partida", () => {
+test("Virgen del Pilar · tres vuelos, tres ramales y cinco puntos de partida", () => {
   assert.deepEqual(
     survey.flights.map((f) => f.rays.length),
     [8, 16, 16],
@@ -45,7 +45,7 @@ test("Virgen del Pilar · tres vuelos, tres ramales y cuatro puntos de partida",
   );
   assert.deepEqual(
     origin.map((v) => approach(net, v.name)?.edge),
-    [56607, 224665, -76363, 56668],
+    [-224660, 56607, 224665, -76363, 56668],
   );
   for (const v of origin) {
     const { edge, t } = approach(net, v.name)!;

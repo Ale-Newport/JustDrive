@@ -781,6 +781,55 @@ try {
           };
         }
 
+        if (school && /^diegoPilarReina(Walk|Palm)$/.test(name)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { gardenWalk, reinaWalk } = await import("/core/reina.ts");
+          const south = name.endsWith("Palm");
+          const tr = new Traffic(net, 1, 527, rain),
+            p = { ...pilarPoint(-209, 27), index: 10, v: 0 };
+          tr.school.tick(south ? -8 : -3, p, [], []);
+          for (const [edge, d, next] of south
+            ? [
+                [25542, 21, 25543],
+                [-25543, 20, -25542],
+              ]
+            : [
+                [224671, 5, 224672],
+                [-224673, 13, -224672],
+              ]) {
+            const t = 1 - d / net.len(edge);
+            tr.agents.push({
+              ...net.point(edge, t, true),
+              edge,
+              t,
+              next,
+              v: south ? 5.4 : 2.55,
+              slot: tr.agents.length,
+              target: 0.91,
+              indicator: 0,
+              braking: false,
+              wait: 0,
+              done: false,
+            });
+          }
+          for (let n = 0; n <= 225; n++) tr.tick(1 / 30, n / 30, p, 0);
+          const person = tr.school.walkers.find(
+            (p) => p.crossingNode === (south ? reinaWalk : gardenWalk).node,
+          );
+          if (
+            !person?.walking ||
+            tr.agents.length !== 2 ||
+            tr.agents.some((a) => a.v > 0.03)
+          )
+            throw Error("Falta la doble cesión junto al parque");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            progress: person.progress,
+            velocity: tr.agents.map((a) => a.v),
+          };
+        }
+
         if (school && name.startsWith("meeting")) {
           const { Traffic } = await import("/core/traffic.ts");
           const tr = new Traffic(net, 1, 527, rain);
@@ -1075,7 +1124,8 @@ try {
         if (
           name === "diegoPilarPlan" ||
           name === "diegoPilarWestPlan" ||
-          name === "diegoPilarRadaPlan"
+          name === "diegoPilarRadaPlan" ||
+          name === "diegoPilarReinaPlan"
         ) {
           const { checkPilar } = await import("/tools/check-pilar.mjs");
           coverage = checkPilar(view.world, net);
@@ -2031,6 +2081,111 @@ try {
           23,
         ],
 
+        [
+          "diegoPilarReinaWalk",
+          224672,
+          2,
+          [-239.8, -20.51, 12.8],
+          [-227.88, -8.72, 0.1],
+          23,
+        ],
+        [
+          "diegoPilarReinaPalm",
+          25542,
+          2,
+          [-213.5, 39.38, 14.63],
+          [-223.18, 30.1, 0.2],
+          23,
+        ],
+        [
+          "diegoPilarReinaPlan",
+          224658,
+          2,
+          [-207.94, 8, 66],
+          [-207.94, 7.99, 0],
+          23,
+        ],
+        ["diegoPilarReinaIsland", 224659, 2, [-192, 2.1, 28], [-192, 2, 0], 23],
+        [
+          "diegoPilarReinaWest",
+          224673,
+          2,
+          [-236.55, -7.11, 1.58],
+          [-204.2, -7.44, 1.48],
+          23,
+        ],
+        [
+          "diegoPilarReinaEast",
+          -224660,
+          2,
+          [-153.8, -11.15, 1.61],
+          [-188.63, -10.51, 1.5],
+          23,
+        ],
+        [
+          "diegoPilarReinaGive",
+          224658,
+          2,
+          [-198.3, -7.52, 1.65],
+          [-169.62, -7.89, 1.57],
+          23,
+        ],
+        [
+          "diegoPilarReinaSlip",
+          224655,
+          2,
+          [-204.84, -2.62, 1.75],
+          [-199.72, 10.22, 1.57],
+          23,
+        ],
+        [
+          "diegoPilarReinaStop",
+          224656,
+          2,
+          [-200.49, 2.81, 1.56],
+          [-201.42, 14.61, 1.29],
+          23,
+        ],
+        [
+          "diegoPilarReinaSouth",
+          25542,
+          2,
+          [-237.46, 42.82, 1.63],
+          [-210.73, 24.13, 1.58],
+          23,
+        ],
+        [
+          "diegoPilarReinaMerge",
+          224669,
+          2,
+          [-189.33, 8, 1.77],
+          [-164.82, -8.2, 1.51],
+          23,
+        ],
+        [
+          "diegoPilarReinaPark",
+          -25543,
+          2,
+          [-203.81, 13.43, 2.43],
+          [-236.23, 11.44, 1.73],
+          23,
+        ],
+        [
+          "diegoPilarReinaAerial",
+          224659,
+          2,
+          [-167.8, 24.04, 23.61],
+          [-205.7, 1.24, 2.5],
+          23,
+        ],
+        [
+          "diegoPilarReinaReturn",
+          -224669,
+          2,
+          [-185.07, 1.94, 1.56],
+          [-216.06, 22.94, 1.33],
+          23,
+        ],
         ["diegoPilarWestPlan", 224663, 2, [-66, -9.6, 50], [-66, -9.61, 0], 23],
         ["diegoPilarCross", 224662, 2, [-98, -9.6, 21], [-98, -9.61, 0], 23],
         [
@@ -2730,9 +2885,18 @@ try {
             ? 158895469
             : shot[1] === -76363
               ? 190433498
-              : Math.abs(shot[1]) >= 224660 && Math.abs(shot[1]) <= 224668
-                ? 1300774484
-                : 158895455
+              : [25542, 25543].includes(Math.abs(shot[1]))
+                ? 40014592
+                : [224669, 224670].includes(Math.abs(shot[1]))
+                  ? 1300774485
+                  : Math.abs(shot[1]) >= 224671 && Math.abs(shot[1]) <= 224673
+                    ? 1300774486
+                    : Math.abs(shot[1]) >= 224653 && Math.abs(shot[1]) <= 224657
+                      ? 1300774483
+                      : Math.abs(shot[1]) >= 224658 &&
+                          Math.abs(shot[1]) <= 224668
+                        ? 1300774484
+                        : 158895455
         : row.name === "diegoPenStop"
           ? 158895460
           : row.name === "diegoDobleWest"

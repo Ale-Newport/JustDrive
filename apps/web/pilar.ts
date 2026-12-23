@@ -1,4 +1,13 @@
 import type * as T from "three";
+import {
+  reinaFinish,
+  reinaPark,
+  playGround,
+  palmBed,
+  apron as reinaApron,
+  hillside,
+} from "./reina.ts";
+import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
 import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
 import { westWalk, westSlab } from "../../core/pilar-west.ts";
@@ -19,7 +28,9 @@ import { paintStrokes } from "./diego.ts";
 import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
-export const pilarFinish = `
+export const pilarFinish =
+  reinaFinish +
+  `
  if(abs(gcPosition.x-46233.)<37.&&abs(gcPosition.z-10073.)<56.){
   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
   bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
@@ -122,13 +133,32 @@ export const pilarFinish = `
   }
  }
 `;
-const deck = penichetDeck(pilarBoundary, -167, 388);
+const cornerPaving = pave(reinaApron),
+  play = pave(playGround),
+  garden = pave(palmBed),
+  slope = pave(hillside);
+const deck = penichetDeck(pilarBoundary, -245, 544);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
   return penichetDeck(points, start, (end - start) * 2 + 1);
 }
-const divider = pave(radaDivider);
+// Seat the raised fill within the kerb cap. At this easting the
+// float32 deck vertices can otherwise cross the tyre boundary by mm.
+function raised(loop: Pair[]) {
+  const n = loop.length - 1;
+  const inner = loop.slice(0, n).map(([x, z], i): Pair => {
+    const a = loop[(i + n - 1) % n],
+      b = loop[i + 1],
+      u = b[1] - a[1],
+      v = a[0] - b[0],
+      scale = 0.056 / Math.hypot(u, v);
+    return [x + scale * u, z + scale * v];
+  });
+  return pave(inner);
+}
+const divider = raised(radaDivider),
+  refuge = raised(reinaIsland);
 const plaza = pave([
   [-4.25, -14.86],
   [-3.04, -20.56],
@@ -301,7 +331,13 @@ export function pilarScene(
     }
   }
   surface(deck, road);
+  surface(cornerPaving, 0xb2a898, 0.098);
+  surface(play, 0x503d46, 0.154);
+  surface(garden, 0x76693d, 0.149);
+  surface(slope, 0x85684e, 0.022);
+  reinaPark(props, own, pos, quality);
   surface(divider, 0xada698, 0.129);
+  surface(refuge, 0xada698, 0.129);
   surface(lots, 0x59595a, -0.012);
   surface(plaza, 0xbf9079, 0.116);
   surface(promenade, 0xada698, 0.129);
@@ -378,6 +414,10 @@ export function pilarScene(
       const d = Math.max(1.09, 1 + u * U + v * V);
       let depth = k === 0 ? 2.79 : k === 1 ? 3.62 : k === 3 ? 1.86 : 1.75;
       if (k === 6) depth = 0.42;
+      if (k === 7) depth = 2.58;
+      if (k === 8) depth = 2.19;
+      if (k === 9) depth = 2.86;
+      if (k === 10) depth = 0.22;
       if (k === 5) depth = z < -73 ? 2.16 : 1.75;
       if (k === 1 && z < -26) depth = 1.27;
       if (k === 0 && x < -109) depth = 1.82;
@@ -386,7 +426,9 @@ export function pilarScene(
         pos(
           x + ((u + U) * s) / d,
           z + ((v + V) * s) / d,
-          westSlab(x, Math.max(0, s)) + h,
+          (k >= 7
+            ? reinaSlab(reinaLand(x, z), Math.max(0, s))
+            : westSlab(x, Math.max(0, s))) + h,
         );
       return { corner, depth };
     });
@@ -396,6 +438,10 @@ export function pilarScene(
         [u, v] = line[j];
       running += Math.hypot(x - u, z - v);
       if (!own((x + u) / 2, (z + v) / 2)) continue;
+      const landing =
+        k >= 7
+          ? reinaLand((x + u) / 2, (z + v) / 2) < 1.9
+          : Math.abs((x + u) / 2 - westWalk.u) < 1.86;
       const { corner: a, depth: d } = corners[j - 1],
         { corner: c, depth: D } = corners[j];
       b.quad(
@@ -422,7 +468,7 @@ export function pilarScene(
           c(L),
           c(L + (D - 0.23) / 5),
           a(l + (d - 0.23) / 5),
-          Math.abs((x + u) / 2 - westWalk.u) < 1.86 && i === 0
+          landing && i === 0
             ? 0xb47c63
             : k === 1 && x > 12
               ? 0xaaa79f
@@ -430,7 +476,7 @@ export function pilarScene(
         );
       }
       // Keep warning studs on the same ruled surface as the sloped landing.
-      if (quality > 0 && Math.abs((x + u) / 2 - westWalk.u) < 1.86) {
+      if (quality > 0 && landing) {
         const f = (t: number, s: number, h = 0): V => {
           const edge = (g: typeof a, w: number) => {
             const r = g(0.23),
@@ -460,16 +506,34 @@ export function pilarScene(
       // Asphalt-coloured drainage channel. Keep it within the kerb.
       if (k !== 2 || z < 9) {
         b.quad(
-          a(-0.23, 0.014 - westSlab(x, 0)),
-          c(-0.23, 0.014 - westSlab(u, 0)),
-          c(0.012, 0.01 - westSlab(u, 0)),
-          a(0.012, 0.01 - westSlab(x, 0)),
+          a(
+            -0.23,
+            0.014 - (k >= 7 ? reinaSlab(reinaLand(x, z), 0) : westSlab(x, 0)),
+          ),
+          c(
+            -0.23,
+            0.014 - (k >= 7 ? reinaSlab(reinaLand(u, v), 0) : westSlab(u, 0)),
+          ),
+          c(
+            0.012,
+            0.01 - (k >= 7 ? reinaSlab(reinaLand(u, v), 0) : westSlab(u, 0)),
+          ),
+          a(
+            0.012,
+            0.01 - (k >= 7 ? reinaSlab(reinaLand(x, z), 0) : westSlab(x, 0)),
+          ),
           0x555351,
         );
       }
     }
   }
   for (const [u, v, a] of [
+    [-232.64, -15.58, 1.58],
+    [-204.98, -15.7, 1.58],
+    [-178.26, -15.72, 1.56],
+    [-236.32, 31.42, 0.97],
+    [-213.05, 15.1, 0.95],
+    [-194.42, 16.62, -2.16],
     [-146.79, -15.58, 1.56],
     [-109.19, -24.28, 3.09],
     [-110.19, -48.12, 3.09],

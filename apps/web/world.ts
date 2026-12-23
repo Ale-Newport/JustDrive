@@ -1,4 +1,6 @@
 import { islandFinish } from "./valeriano.ts";
+import { reinaFacade } from "./reina.ts";
+import { reinaCars, reinaPoles } from "../../core/reina.ts";
 import { radaCars, radaStop } from "../../core/pablo-rada.ts";
 import { westYield } from "../../core/pilar-west.ts";
 import { roofPart, diegoDeck } from "./diego-roofs.ts";
@@ -974,6 +976,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       small ? 0xd8cbb8 : vilela ? vilelaRender[vilela.zone] : wall,
     );
     if (small) continue;
+    if (reinaFacade(b, raw, w, top, ground, exterior, f, near)) continue;
     if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (penichetFront(b, raw, w, top, ground, exterior, f, near)) continue;
@@ -1267,6 +1270,7 @@ export class World {
       ...penichetCars,
       ...pilarCars,
       ...radaCars,
+      ...reinaCars,
       ...westCars,
     ];
   }
@@ -1963,7 +1967,7 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
       );
     if (
-      Math.abs(originX + 80 - 46361) < 213 &&
+      Math.abs(originX + 80 - 46322) < 291 &&
       Math.abs(originZ + 80 - 10151) < 163
     )
       pilarScene(
@@ -2646,7 +2650,8 @@ export class World {
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
         const pole =
-          control[1] === radaStop
+          reinaPoles.get(control[1]) ??
+          (control[1] === radaStop
             ? pilarPoint(-119.73, -17.74)
             : control[1] === westYield
               ? pilarPoint(-86.55, -2.62)
@@ -2658,12 +2663,13 @@ export class World {
                     ? doblePoint(170.78, lip(170.78, 0) - 0.46)
                     : net.diaz.has(i)
                       ? diazPost(control[1])
-                      : undefined;
+                      : undefined);
         if (
           (signed === 56717 ||
             control[1] === penichetStop ||
             control[1] === westYield ||
             control[1] === radaStop ||
+            reinaPoles.has(control[1]) ||
             control[1] === donanteStop.node) &&
           pole
         )
@@ -2762,6 +2768,7 @@ export class World {
             net.diaz.has(i) ||
             signed === 56717 ||
             signed === 160790 ||
+            reinaPoles.has(control[1]) ||
             control[1] === penichetStop ||
             control[1] === westYield ||
             control[1] === donanteStop.node

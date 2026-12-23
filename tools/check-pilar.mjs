@@ -54,7 +54,7 @@ export function checkPark(world, net) {
 export function checkPilar(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
-    46195,
+    46116,
     46398,
     10015,
     10198,
@@ -62,8 +62,8 @@ export function checkPilar(world, net) {
   );
   const test = (p, h, tag, limit = 0.026) =>
     check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
-  for (let x = -166.35; x < 26; x += 0.37)
-    for (let z = x < -107 ? -105.91 : -27.19; z < 62.2; z += 0.41) {
+  for (let x = -244.71; x < 26; x += 0.37)
+    for (let z = x < -107 && x > -166 ? -105.91 : -27.19; z < 62.2; z += 0.41) {
       let inside = false;
       for (
         let i = 0, k = pilarBoundary.length - 1;
@@ -100,6 +100,18 @@ export function checkPilar(world, net) {
         const p = net.point(e, t, true);
         for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "rada");
       }
+  for (const i of [
+    224653, 224654, 224655, 224656, 224657, 224658, 224659, 224669, 224670,
+    224671, 224672, 224673, 25542, 25543,
+  ])
+    for (const e of i < 224653 || i > 224657 ? [i, -i] : [i]) {
+      for (let j = 0; j <= 120; j++) {
+        const t = j / 120;
+        if (i === 25542 && (e > 0 ? t : 1 - t) * net.len(e) < 13.2) continue;
+        const p = net.point(e, t, true);
+        for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "reina");
+      }
+    }
   for (const turn of pilarTurns) {
     const route = pilarRoute(turn);
     for (let s = 0.17; s < route.length; s += 0.24) {
@@ -108,6 +120,14 @@ export function checkPilar(world, net) {
     }
   }
   if (gaps.length)
-    throw Error(JSON.stringify({ gaps: gaps.slice(0, 3), samples, errors }));
+    throw Error(
+      JSON.stringify({
+        locations: gaps
+          .slice(0, 14)
+          .map(([k, , x, z, h, H]) => [k, x - 46365.48, z - 10128.6, H - h]),
+        samples,
+        errors,
+      }),
+    );
   return { samples, errors, gaps };
 }

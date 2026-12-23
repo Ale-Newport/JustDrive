@@ -8,8 +8,8 @@ export const radaStop = survey.node,
 const latest = survey.flights[0];
 export const radaBar = latest.stopBar[0];
 export const radaWest: Pair[] = [
-  [-166.59724, -12.31995],
-  [-162.7, -14.53],
+  [-166.59724, -14.87],
+  [-162.7, -14.89],
   [-160.65, -14.93],
   [-141.65, -14.97],
   [-140.3, -15.08],

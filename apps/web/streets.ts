@@ -1231,7 +1231,8 @@ export function streets(
       playground: 0xb5774a,
       square: 0xc2aa8b,
     };
-    // Germán Pirez has a surveyed, driveable surface and painted stalls.
+    if (id === 1300774477 || id === 552401411) continue;
+    // The local meshes already include the surveyed parking surfaces.
     if (kind === "parking" && (id === 1482038869 || id === 552402436)) continue;
     if (id === feria.lot.id || (kind === "pitch" && id === south.court.id))
       continue;
