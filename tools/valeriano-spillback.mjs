@@ -1,4 +1,4 @@
-// node --import tsx tools/valeriano-spillback.mjs [--rain] [--full] [--walk]
+// node --import tsx tools/valeriano-spillback.mjs [--rain] [--full] [--walk | --multi]
 // A stationary driver blocks one outbound branch while all four arms feed
 // it. Release along the same curve and check that all followers restart.
 import assert from "node:assert/strict";
@@ -13,17 +13,28 @@ import { planOrbit, destinations } from "../core/valeriano-orbit.ts";
 const links = valerianoLinks(net);
 const arms = Array.from(links).filter(([, l]) => l.entry);
 const exits = Array.from(links).filter(([, l]) => l.limit && !l.entry);
+const outgoing = exits.map(
+  ([i]) => applies(net, i)?.[1] ?? applies(net, net.choices(i)[0])[1],
+);
 const spec = (a) => cars[trafficModel(a.slot)];
 const wet = process.argv.includes("--rain"),
   full = process.argv.includes("--full");
 // --walk keeps the driver just beyond the same zebra through two actual
 // requests, including the return walk. Never reset a trip or respawn a car.
-const walk = process.argv.includes("--walk");
+// --multi admits another four drivers after the return crossing.
+const multi = process.argv.includes("--multi");
+const walk = multi || process.argv.includes("--walk");
 const pedestrian = { length: 0.58, width: 0.58 };
 const choices = [0.125, 0.5, 0.75, 0.9375];
 const result = {
   wet,
   walk,
+  multi,
+  braked: 0,
+  late: 0,
+  concurrent: 0,
+  missed: 0,
+  maxMissed: 0,
   returns: 0,
   walks: 0,
   foot: Infinity,
@@ -52,14 +63,15 @@ function run(exit, link, s0, index, hz, through) {
     stopped = new Set(),
     pending = [];
   result.runs++;
-  for (const wave of [0, 1])
+  for (const wave of multi ? [0, 1, 2] : [0, 1])
     for (const [j, [edge, l]] of arms.entries()) {
       const a = {
         ...l.position(0),
         edge,
         t: 0,
         v: Math.min(3, Math.sqrt(l.hold * 2)),
-        slot: (j + index + wave * 4) % 8,
+        wave,
+        slot: ((j + index + wave * 4) % 8) + 8 * Math.floor(wave / 2),
         target: 0.89,
         done: false,
         braking: false,
@@ -86,7 +98,9 @@ function run(exit, link, s0, index, hz, through) {
     previous = false,
     requests = 0,
     passed = 0,
-    returning = false;
+    returning = false,
+    braked = false,
+    concurrent = false;
   const retained = new Set();
   let firstWalker;
   if (walk) s0 += station;
@@ -97,12 +111,19 @@ function run(exit, link, s0, index, hz, through) {
   let contact = null;
   for (
     let tick = 0;
-    tick < (walk ? 200 : 135) * hz && (tr.agents.length || pending.length);
+    tick < (multi ? 340 : walk ? 200 : 135) * hz &&
+    (tr.agents.length || pending.length);
     tick++
   ) {
     const t = tick / hz;
     if (t > release) {
-      speed = Math.min(6, speed + 1.6 / hz);
+      if (multi && t - release > 2.65 && t - release < 9) {
+        speed = Math.max(0, speed - 3.6 / hz);
+        if (!speed && !braked) {
+          braked = true;
+          result.braked++;
+        }
+      } else speed = Math.min(6, speed + 1.6 / hz);
       s += speed / hz;
     }
     let extra = s - link.length;
@@ -123,8 +144,20 @@ function run(exit, link, s0, index, hz, through) {
     const centre = bodyCenter(player, cars[index]);
     if (t >= 8)
       for (const a of pending.slice()) {
+        if (a.wave === 2 && passed < 2) continue;
+        // The injection station is on the crossing at the beginning
+        // of the entry arm. Wait upstream until its entire zebra clears.
+        if (
+          multi &&
+          (tr.avenue.requested.has(net.controls.get(net.from(a.edge))?.[1]) ||
+            tr.avenue.walkers.some(
+              (w) => w.walking && Math.hypot(w.x - a.x, w.z - a.z) < 9,
+            ))
+        )
+          continue;
         if (tr.agents.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 9))
           continue;
+        if (a.wave === 2) result.late++;
         tr.agents.push(a);
         pending.splice(pending.indexOf(a), 1);
       }
@@ -159,6 +192,24 @@ function run(exit, link, s0, index, hz, through) {
         for (const a of tr.agents)
           if (a.v < 0.07 && plans.get(a).exit === exit) retained.add(a);
     } else if (walk) tr.avenue.tick(t, player, tr.agents, []);
+    if (multi) {
+      if (
+        tr.avenue.requested.has(node) &&
+        outgoing.some((id) => id !== node && tr.avenue.requested.has(id)) &&
+        !concurrent
+      ) {
+        concurrent = true;
+        result.concurrent++;
+      }
+      for (const w of tr.avenue.walkers) {
+        if (!w.walking) continue;
+        let foot = hullDistance(centre, cars[index], w, pedestrian);
+        for (const a of tr.agents)
+          foot = Math.min(foot, hullDistance(a, spec(a), w, pedestrian));
+        result.foot = Math.min(result.foot, foot);
+        if (foot < 0.4 && !contact) contact = { t, node: w.crossingNode, foot };
+      }
+    }
     const prior = tr.agents.map((a) => a.v);
     tr.tick(1 / hz, t, player, edge);
     for (const [j, a] of tr.agents.entries()) {
@@ -189,7 +240,8 @@ function run(exit, link, s0, index, hz, through) {
         if (walk) {
           if (
             a.edge !== clearEdge ||
-            a.t * net.len(clearEdge) < s0 - station + spec(a).length / 2 + 3
+            a.t * net.len(clearEdge) <
+              (multi ? 28 : s0 - station + spec(a).length / 2 + 3)
           )
             return true;
           if (passed < 2 && !contact) contact = { t, early: describe(a) };
@@ -203,6 +255,8 @@ function run(exit, link, s0, index, hz, through) {
         }
         if (t < release && !contact) contact = { t, pass: describe(a) };
       }
+      result.missed += plans.get(a).missed;
+      result.maxMissed = Math.max(result.maxMissed, plans.get(a).missed);
       result.finished++;
       result.wait = Math.max(result.wait, t - release);
       return false;
@@ -250,6 +304,13 @@ if (walk) {
   assert.ok(result.player > 0.4 && Number.isFinite(result.player));
   assert.equal(result.returns, result.runs);
   assert.equal(result.walks, result.runs * 2);
+}
+if (multi) {
+  assert.equal(result.concurrent, result.runs);
+  assert.equal(result.braked, result.runs);
+  assert.equal(result.late, result.runs * 4);
+  // A queue used to force up to eight extra laps in this scenario.
+  assert.ok(result.maxMissed <= 4 && result.wait < 90);
 }
 assert.equal(result.arrivals, result.finished);
 assert.ok(result.peakBrake <= 5.001);

@@ -152,7 +152,11 @@ export function steerOrbit(a: Driver, o: Orbit, s: number, others: Actor[]) {
   }
   if (changing(a) && s - o.begin >= change)
     o.phase = o.phase === "in" ? "inside" : "outside";
-  if (o.phase === "inside" && o.station - s <= look) {
+  // After missing an exit, look for a safe opening farther upstream.
+  // An entry queue can occupy the same narrow search interval on every
+  // lap. Keep the swept-area test and the latest safe start unchanged.
+  const search = look + (o.missed ? 16 : 0);
+  if (o.phase === "inside" && o.station - s <= search) {
     if (o.station - s < last) {
       // Stay inside past the missed branch, keeping the same destination.
       o.station += lap;
@@ -167,7 +171,7 @@ export function steerOrbit(a: Driver, o: Orbit, s: number, others: Actor[]) {
     o.phase === "out" ||
       (o.phase === "outside" && o.begin > 0) ||
       o.station - s <=
-        (o.phase === "inside" ? look + 7 : Math.max(14, a.v * 3)),
+        (o.phase === "inside" ? search + 7 : Math.max(14, a.v * 3)),
   );
 }
 

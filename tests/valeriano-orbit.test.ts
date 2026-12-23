@@ -319,3 +319,33 @@ test("El jugador en paralelo impide cortar la salida, el turismo completa otra v
     }
   near(lap, 2 * Math.PI * laneRadius);
 });
+test("Al perder la salida se busca hueco antes, manteniendo el destino y la reserva del carril exterior", () => {
+  for (const [entry, link] of approaches) {
+    const o = planOrbit(net, net.choices(entry)[0], 0.93)!;
+    const exit = o.exit,
+      station = o.station;
+    o.phase = "inside";
+    const pose = (s: number, r: number) => ({
+      ...ringPoint(link.merge - s / laneRadius, r),
+      v: 5,
+    });
+    const a = { ...pose(station - 64, innerLane), orbit: o };
+    assert.equal(steerOrbit(a, o, station - 64, []), 0);
+    assert.equal(o.phase, "inside");
+    const late = station - 41;
+    Object.assign(a, pose(late, innerLane));
+    steerOrbit(a, o, late, []);
+    assert.equal(o.station, station + lap);
+    assert.equal(o.missed, 1);
+    const early = o.station - 64;
+    Object.assign(a, pose(early, innerLane));
+    assert.equal(steerOrbit(a, o, early, [pose(early, laneRadius)]), 1);
+    assert.equal(o.phase, "inside");
+    Object.assign(a, pose(early + 0.25, innerLane));
+    assert.equal(steerOrbit(a, o, early + 0.25, []), 1);
+    assert.equal(o.phase, "out");
+    assert.equal(o.begin, early + 0.25);
+    assert.equal(o.exit, exit);
+    assert.equal(o.missed, 1);
+  }
+});
