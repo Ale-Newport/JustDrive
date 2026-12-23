@@ -451,6 +451,27 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Pacuco Penichet y el paso de las palmeras
+
+La reconstrucción continúa **91,49 m sobre el eje local** más allá del tramo de la parada 76. En sentido norte, [Pacuco Penichet](https://www.openstreetmap.org/way/158895460) desemboca en [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455) antes del desvío de [Alférez Provisional](https://www.openstreetmap.org/way/429074814). Los dos enlaces están separados por 9,71 m sobre el grafo. En el extracto ambos ramales son de sentido único. A continuación están el [acceso lateral](https://www.openstreetmap.org/way/158895494) y el [paso sin semáforo](https://www.openstreetmap.org/node/4281948312), etiquetado sin pavimento táctil.
+
+![Entrada desde Pacuco por la derecha y salida hacia Alférez por la izquierda en JustDrive](media/diegoPenTurn.jpg)
+
+El [extractor](../geo/penichet.py) usa el [PBF](../geo/sources.json) y los [tres recortes de la parada 76](../geo/north.json) del PNOA, entre 456220 y 456380 E y entre 3109560 y 3109800 N en EPSG 4083. Estima la orientación de las franjas a partir de la mediana de sus pendientes. El origen para las barras es el nodo del paso, el sentido positivo apunta hacia el norte de la calle. Las coordenadas longitudinales están en metros.
+
+| [Perfiles extraídos](../core/penichet.json) | 2018 | 2021 | Máxima actualidad |
+|---|---:|---:|---:|
+| Franjas detectadas de diez posibles | 8 | 9 | 10 |
+| Ángulo respecto al eje del doble paso, radianes | 0,295 | 0,294 | 0,291 |
+| Centro del paso | −0,210 | −0,198 | +0,623 |
+| Longitud visible | 4,048 | 3,950 | 4,035 |
+| Centro de la barra sur | −3,661 | −3,643 | −3,580 |
+| Centro de la barra norte | +3,151 | +3,153 | +4,838 |
+
+Se usan las diez franjas y las dos barras de máxima actualidad. Los huecos en la detección histórica pueden deberse a oclusiones o contraste insuficiente. La diferencia de posición entre vuelos puede incluir desplazamiento de la imagen. El muestreo solicitado de 10 cm por píxel tampoco garantiza esa precisión sobre el terreno.
+
+El [STOP](https://www.openstreetmap.org/node/12047756778) corresponde a la aproximación de Pacuco. El poste se ha desplazado al borde de la acera en la escena. El óvalo de la calzada queda vacío porque su cifra es ilegible. El trazado de bordillos, accesos, aparcamientos y flechas es una interpretación de las imágenes. Cuatro puntos de arbolado se representan como palmeras por la forma de sus copas. En las cuatro huellas residenciales se mantienen la planta y la altura del modelo. El acabado, los huecos, las persianas y los balcones son aproximaciones. Quedan por contrastar sobre el terreno las especies, las cotas, los portales, la señalización actual y la superficie del solar.
+
 ### Acceso norte y parada 76
 
 Desde el tramo del doble paso se han detallado otros **119,16 m** de [Diego Betancor Suárez](https://www.openstreetmap.org/way/158895455). La [vía del aparcamiento](https://www.openstreetmap.org/way/158895487) arranca en la calle y baja hacia el sur. La punta de la [isleta](https://www.openstreetmap.org/way/1304250005) se trazó a partir del contorno peatonal. Los siete puntos de recogida próximos figuran en el extracto de OSM. La forma de los contenedores es propia.

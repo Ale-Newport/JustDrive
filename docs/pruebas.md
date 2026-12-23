@@ -1,5 +1,49 @@
 # Validación de JustDrive
 
+## Pacuco Penichet y el paso de las palmeras
+
+La [extracción](../geo/penichet.py) reprodujo byte a byte la [ficha](../core/penichet.json). Pasaron Ruff, Prettier, la compilación, 594 pruebas de Node y cuatro de Python. Las [cinco pruebas del cruce](../tests/penichet.test.ts) incluyen los sentidos de los ramales, el contacto de cada rueda sobre asfalto, media franja y franja entera, las dos trayectorias de giro, la espera del peatón y una incorporación bloqueada por el conductor en seco y en mojado.
+
+### Firme y frenada
+
+En [el banco de conducción](../tools/diego-drive.mjs) se recorren 102 m, incluido el enlace con la parada 76. Los doce coches, dos sentidos y 409 posiciones cada 25 cm producen 9.816 planos de apoyo por superficie. Con respecto al terreno previo a la corrección del perfil, la máxima torsión entre apoyos pasa de 20,75 a 4,82 mm y el cambio máximo de pendiente entre estaciones de 2,14 a 0,76 puntos porcentuales. La pendiente máxima resultante es del 8,85 %. Estas cifras miden la continuidad del modelo.
+
+Los 96 recorridos con corrección de dirección a 24 y 34 km/h de consigna, en seco y con 3 mm de agua, terminaron con carga positiva en todas las ruedas. El error lateral máximo fue de 13,63 cm y la separación mínima de los coches aparcados, de 54,38 cm. En bajada se llegó a 36,59 km/h.
+
+En las 192 frenadas se comparó cada combinación con otra idéntica donde se asignó a las marcas el agarre del asfalto. Se conservó su relieve. Se empieza con el eje delantero cerca de la barra y el freno a fondo. La distancia excluye la reacción del conductor.
+
+| Velocidad inicial | Agua | Distancia hasta detenerse | Diferencia frente al control | Casos con más distancia |
+|---|---:|---:|---:|---:|
+| 24 km/h | 0 mm | 2,39 a 3,37 m | −0,13 a +55,21 mm | 20 de 24 |
+| 24 km/h | 3 mm | 3,62 a 4,98 m | +0,12 a +0,58 m | 24 de 24 |
+| 34 km/h | 0 mm | 4,73 a 6,68 m | +0,06 a +0,24 m | 24 de 24 |
+| 34 km/h | 3 mm | 7,61 a 10,68 m | +0,60 a +1,38 m | 24 de 24 |
+
+Se repitieron los 96 recorridos y 192 frenadas de la parada 76, además de los 48 giros a su aparcamiento. Quedan pendientes las mediciones de agarre y escorrentía en la calle.
+
+### Tráfico y geometría visible
+
+El primer barrido en mojado detectó un alcance al final de la cola en la semilla 20. Se añadió una reserva en función de la velocidad relativa. En el [barrido final](../tools/diego-traffic.mjs), con 128 semillas por estado, tres densidades alternas y 90 s a 30 Hz por sesión, se completaron 256 cruces peatonales. Hubo 45.902 comparaciones coche-peatón en seco y 43.862 en mojado. Ningún contacto detectado con peatones, otros coches o vehículos aparcados en el área de observación. En este tramo no se ensayó la guagua.
+
+Se corrigieron dos invasiones de la calzada y las alturas de los rebajes de la isleta. En cada uno de los cuatro modos, [el sondeo de los triángulos](../tools/check-doble.mjs) cubrió 8.863 puntos de calzada, 208 centros de trazos y 400 puntos de acera. Las discrepancias máximas frente al modelo fueron de 16,17 mm, 0,38 mm y 4,75 mm, respectivamente. Ningún punto faltante ni fuera de tolerancia. Se verificaron 14 vistas en Chrome en cada modo, de día, con lluvia, de noche con lluvia y de noche en calidad baja. También pasaron nueve vistas nocturnas con lluvia de Valeriano en Siete Palmas. Edge, Firefox y WebKit generaron el informe saliendo desde el sur del paso a las 22:38.
+
+![Paso de Diego Betancor Suárez desde el acceso oriental con lluvia y alumbrado](media/rain-night-diegoPenPaso.jpg)
+
+### Rendimiento local desde el norte
+
+Dos arranques de Electron con el mismo perfil temporal en Apple M2 Max, a 1.920 × 1.080, calidad alta, lluvia nocturna y tráfico alto. La carga de la conducción tardó 8,649 s y 2,583 s, aparte del menú. Las 16 muestras cortas registraron entre 57,94 y 62,64 imágenes por segundo. De 1.298 intervalos entre fotogramas, el mayor fue de 33,4 ms. Faltan pruebas sostenidas en equipos de menor potencia.
+
+```sh
+node --import tsx --test tests/penichet.test.ts
+node --import tsx tools/diego-drive.mjs --penichet
+node --import tsx tools/diego-traffic.mjs 128 --penichet
+node --import tsx tools/diego-drive.mjs --giro
+node --import tsx tools/diego-giro.mjs
+node tools/park-front.mjs --saramago --night --rain diegoPenNorth diegoPenSouth diegoPenStop diegoPenMain diegoPenBar diegoPenPlan diegoPenPaso diegoPenPalm diegoPenBlocks diegoPenTurn diegoGiroMark diegoGiroPlan diegoGiroNorth diegoGiroSouth
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --palmeral-south
+node tools/benchmark-desktop.mjs --palmeral-north --night --trace-frames
+```
+
 ## Retención y frenada en pendiente
 
 El [ensayo de estacionamiento](../tools/parking-hold.mjs) combina los doce modelos con suelo seco o mojado y 21 salidas. Se usaron doce de Diego Betancor Suárez, las dos de la vía de servicio del colegio, dos de Alférez Provisional, las cuatro entradas a Valeriano García Vilela y el paseo de Pintor Felo Monzón.

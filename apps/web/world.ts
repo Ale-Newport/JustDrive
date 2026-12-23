@@ -1,3 +1,5 @@
+import { penichetScene, penichetFinish, penichetFront } from "./penichet.ts";
+import { penichetCars, penichetStop, westCars } from "../../core/penichet.ts";
 import { dobleScene, dobleFinish } from "./diego-norte.ts";
 import {
   dobleTrim,
@@ -556,6 +558,7 @@ export class Batch {
      ${diegoFinish}
      ${miniFinish}
      ${dobleFinish}
+     ${penichetFinish}
      ${feriaShader}
      ${southShader}
      ${plotShader}
@@ -890,6 +893,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     if (small) continue;
     if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
+    if (penichetFront(b, raw, w, top, ground, exterior, f, near)) continue;
     if (palmFrontage(b, raw, net, w, top, ground, exterior, f, near)) continue;
     if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
     if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
@@ -1177,6 +1181,8 @@ export class World {
       ...paradaCars,
       ...miniCars,
       ...dobleCars,
+      ...penichetCars,
+      ...westCars,
     ];
   }
   markBay(bay: Bay) {
@@ -1879,6 +1885,19 @@ export class World {
       dobleScene(b, props, net, inside, trees, this.wet ? 0x343b40 : asphalt);
       stop76(group, props, net, inside, trees);
     }
+    if (
+      Math.abs(originX + 80 - 46328) < 148 &&
+      Math.abs(originZ + 80 - 10230) < 161
+    )
+      penichetScene(
+        b,
+        props,
+        net,
+        inside,
+        trees,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality === 2,
+      );
     avenuesScene(
       b,
       props,
@@ -2547,12 +2566,14 @@ export class World {
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
         const pole =
-          signed === 56717
-            ? doblePoint(170.78, lip(170.78, 0) - 0.46)
-            : net.diaz.has(i)
-              ? diazPost(control[1])
-              : undefined;
-        if (signed === 56717 && pole)
+          control[1] === penichetStop
+            ? doblePoint(440.59, 14.21)
+            : signed === 56717
+              ? doblePoint(170.78, lip(170.78, 0) - 0.46)
+              : net.diaz.has(i)
+                ? diazPost(control[1])
+                : undefined;
+        if ((signed === 56717 || control[1] === penichetStop) && pole)
           trees.push({ x: pole.x, z: pole.z, radius: 0.05, fixture: "sign" });
         const tip = (h: number): V =>
           pole ? [pole.x, H(pole.x, pole.z) + h, pole.z] : f(signD, post, h);
@@ -2644,7 +2665,12 @@ export class World {
           // Place the front face on the near side of its mounting pole.
           sign.translateZ(0.064);
           group.add(sign);
-          if (net.diaz.has(i) || signed === 56717) continue;
+          if (
+            net.diaz.has(i) ||
+            signed === 56717 ||
+            control[1] === penichetStop
+          )
+            continue;
           panel(
             d - 1.7 * sg,
             d - 1.38 * sg,

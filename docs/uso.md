@@ -4,6 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Cruce de Pacuco Penichet
+
+En la web elige **Conducción libre → Punto de partida**. Las cuatro salidas permiten practicar el mismo cruce desde distintos ángulos. Activa el tráfico para ver al peatón.
+
+- **Pacuco Penichet · STOP hacia Diego Betancor Suárez** empieza en la calle lateral. Detente antes de la línea, comprueba el tráfico y gira a la derecha para bajar al paso.
+- **Diego Betancor Suárez · Cruce con Pacuco Penichet** empieza en la vía principal. Pacuco queda a la derecha y el desvío hacia Alférez algo más adelante, a la izquierda.
+- **Diego Betancor Suárez · Paso de las palmeras desde el sur** te acerca al paso con el solar a la izquierda. Observa las dos aceras antes de llegar a la barra.
+- **Diego Betancor Suárez · Paso de las palmeras desde el norte** sube hacia el paso y continúa hacia la parada 76. Prueba también de noche con lluvia para comparar la visibilidad desde la cabina.
+
+![Paso de las palmeras desde la cabina con lluvia nocturna en el simulador](media/rain-night-diegoPenNorth.jpg)
+
 ### Freno de mano en pendiente
 
 En la web elige **Conducción libre → Punto de partida → Diego Betancor Suárez · Parada 76 desde el sur**. Usa el **Compacto escuela** y quita el tráfico para aislar la maniobra. En esta salida la calle baja hacia la parada.

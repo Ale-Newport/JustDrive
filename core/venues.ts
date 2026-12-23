@@ -506,6 +506,25 @@ export const venues: (Point & {
     road: doblePoint(u, 5.08),
     reverse: i !== 1,
   })),
+  ...[501, 450, 420].map((u, i) => ({
+    name:
+      "Diego Betancor Suárez · " +
+      [
+        "Paso de las palmeras desde el norte",
+        "Paso de las palmeras desde el sur",
+        "Cruce con Pacuco Penichet",
+      ][i],
+    way: diegoWay,
+    ...doblePoint(i === 2 ? 434.47 : 480.02, i === 2 ? 6.38 : 19.03),
+    road: doblePoint(u, [25.23, 10.26, 5.25][i]),
+    reverse: i === 0,
+  })),
+  {
+    name: "Pacuco Penichet · STOP hacia Diego Betancor Suárez",
+    way: 158895460,
+    ...doblePoint(432.064, 12.349),
+    road: doblePoint(418.61, 29.41),
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

@@ -1,5 +1,15 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  [
+    "--palmeral-north",
+    "Diego Betancor Suárez · Paso de las palmeras desde el norte",
+  ],
+  [
+    "--palmeral-south",
+    "Diego Betancor Suárez · Paso de las palmeras desde el sur",
+  ],
+  ["--penichet-main", "Diego Betancor Suárez · Cruce con Pacuco Penichet"],
+  ["--penichet-stop", "Pacuco Penichet · STOP hacia Diego Betancor Suárez"],
   ["--giro-north", "Diego Betancor Suárez · Parada 76 desde el norte"],
   ["--giro-south", "Diego Betancor Suárez · Parada 76 desde el sur"],
   ["--giro-inlet", "Diego Betancor Suárez · Giro al aparcamiento norte"],
@@ -19,10 +29,12 @@ export const startName = [
   ["--valeriano-south", "Pintor Felo Monzón · Entrada sur"],
   ["--valeriano-east", "Lomo San Lázaro · Entrada este"],
 ].find(([flag]) => process.argv.includes(flag))?.[1];
-export const startStreet = startName?.startsWith("Diego")
-  ? /Diego Betancor Suárez/
-  : startName?.startsWith("Hoya")
-    ? /Vía de servicio/
-    : startName?.startsWith("Lomo")
-      ? /Lomo San Lázaro/
-      : /Pintor Felo Monzón/;
+export const startStreet = startName?.startsWith("Pacuco")
+  ? /Pacuco Penichet/
+  : startName?.startsWith("Diego")
+    ? /Diego Betancor Suárez/
+    : startName?.startsWith("Hoya")
+      ? /Vía de servicio/
+      : startName?.startsWith("Lomo")
+        ? /Lomo San Lázaro/
+        : /Pintor Felo Monzón/;

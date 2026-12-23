@@ -1,3 +1,4 @@
+import { penichetLane } from "./penichet.ts";
 import {
   dobleHeight,
   dobleFrame,
@@ -822,6 +823,16 @@ export class Network {
         dobleFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }).u,
         Math.sign(i),
       );
+    if (
+      lane &&
+      r[0] === diegoWay &&
+      Math.abs(i) >= 56602 &&
+      Math.abs(i) <= 56606
+    )
+      return penichetLane(
+        dobleFrame({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }).u,
+        Math.sign(i),
+      );
     if (lane && miniWay(r[0])) {
       const p = miniPose(this, i, t);
       if (p) return p;
@@ -1039,8 +1050,31 @@ export class Network {
         (w[0] === 1304250006 || i === 56718 || i === 56712) &&
         prev &&
         this.way(prev)[0] === diegoWay;
+      // Alférez leaves Diego on a diagonal and Pacuco joins just
+      // before it. Project the driven lane as well as the old centreline
+      // while following Diego. Turning away releases the through lane.
+      const following =
+        prev &&
+        Math.abs(prev) >= 56601 &&
+        Math.abs(prev) <= 56607 &&
+        !spawn &&
+        p.yaw !== undefined &&
+        h.d < 6 &&
+        i >= 56602 &&
+        i <= 56606 &&
+        w[0] === diegoWay &&
+        misalignment < 0.18;
+      let laneError = Infinity;
+      if (following) {
+        const ahead = Math.cos(p.yaw! - this.segment(i).yaw) > 0;
+        laneError = distance(
+          p,
+          this.point(ahead ? i : -i, ahead ? h.t : 1 - h.t, true),
+        );
+      }
       const score =
-        (match?.score ?? h.d + (aisle ? 4.6 : 2.85) * misalignment) +
+        (match?.score ??
+          Math.min(h.d, laneError) + (aisle ? 4.6 : 2.85) * misalignment) +
         (joiningSchool ? 2.45 : 0) +
         (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
         (prev && this.way(prev)[8] !== w[8] ? 5 : 0);

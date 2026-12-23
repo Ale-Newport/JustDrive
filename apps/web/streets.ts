@@ -599,6 +599,7 @@ export function streets(
       continue;
     if (kind === "water" && (id === plan.lake.id || id === plan.pond.id))
       continue;
+    if (id >= 11188997299 && id <= 11188997302) continue;
     if (kind === "waste_disposal" && diegoBins.some((b) => b.node === id))
       continue;
     if (kind === "football" && (id === plan.red.id || id === plan.turf.id))

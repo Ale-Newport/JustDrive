@@ -8,6 +8,44 @@ import {
   opening,
   midQ,
 } from "../core/diego-norte.ts";
+import {
+  onPenichet,
+  penichetMarks,
+  penichetPoint,
+  penichetSlab,
+  westLip,
+  eastLip,
+} from "../core/penichet.ts";
+export function checkPenichet(world, net) {
+  const { check, samples, gaps, errors } = meshProbe(
+    world,
+    46260,
+    46398,
+    10160,
+    10315,
+    true,
+  );
+  const probe = (p, h, tag, limit = 0.026) =>
+    check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
+  for (let u = 415.12; u < 507.52; u += 0.32)
+    for (let q = -11.4; q < 34.75; q += 0.56)
+      if (onPenichet(u, q)) probe(doblePoint(u, q), 0, "road");
+  for (const {
+    a: [u, q],
+    b: [U, Q],
+  } of penichetMarks)
+    probe(doblePoint((u + U) / 2, (q + Q) / 2), 0.016, "paint", 0.01);
+  for (let u = -2.9; u < 3.41; u += 0.16)
+    for (const edge of [westLip, eastLip])
+      for (const d of [0.14, 0.27, 0.54, 0.83, 1.41])
+        probe(
+          penichetPoint(u, edge + Math.sign(edge) * d),
+          penichetSlab(u, d),
+          "slab",
+        );
+  return { samples, gaps, errors };
+}
+
 export function checkDoble(world, net, giro = false) {
   const { check, samples, gaps, errors } = meshProbe(
     world,

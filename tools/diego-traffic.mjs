@@ -1,4 +1,4 @@
-// node --import tsx tools/diego-traffic.mjs [seeds] [--parada | --mini | --doble | --giro]
+// node --import tsx tools/diego-traffic.mjs [seeds] [--parada | --mini | --doble | --giro | --penichet]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
@@ -23,8 +23,21 @@ import {
   main,
   aisle,
 } from "../core/diego-norte.ts";
+import {
+  penichetRow,
+  penichetCars,
+  westCars,
+  penichetFrame,
+  penichetPoint,
+} from "../core/penichet.ts";
+const penichet = process.argv.includes("--penichet");
+const junctionCars = [...penichetCars, ...westCars];
+const junctionRow = {
+  ...penichetRow,
+  u: dobleFrame(penichetPoint(penichetRow.u, 0)).u,
+};
 const giro = process.argv.includes("--giro");
-const doble = giro || process.argv.includes("--doble");
+const doble = penichet || giro || process.argv.includes("--doble");
 const local = doble ? dobleFrame : diegoFrame;
 const mini = process.argv.includes("--mini");
 const parada = mini || process.argv.includes("--parada");
@@ -49,7 +62,8 @@ for (const wet of [false, true]) {
     ? doblePoint(256, -24)
     : diegoPoint(mini ? 130 : origin, mini ? -27 : -18);
   for (let seed = 0; seed < seeds; seed++) {
-    if (giro) watch = doblePoint(351, seed % 2 === 0 ? -17 : 17);
+    if (penichet) watch = doblePoint(462, seed % 2 === 0 ? -8 : 36);
+    else if (giro) watch = doblePoint(351, seed % 2 === 0 ? -17 : 17);
     else if (doble) watch = doblePoint(256, seed % 2 === 0 ? -24 : 16);
     const t = new Traffic(net, (seed % 3) + 1, seed, wet);
     let served = false,
@@ -72,6 +86,7 @@ for (const wet of [false, true]) {
       }
       const nearby = t.participants.filter((a) => {
         const { u, q } = local(a);
+        if (penichet) return u > 415.7 && u < 507.2 && q > -11 && q < 34;
         if (giro) return u > 284 && u < 408 && q > -23 && q < 18;
         if (doble) return u > 162 && u < 296 && q > -22 && q < 18;
         return mini
@@ -80,9 +95,11 @@ for (const wet of [false, true]) {
               Math.abs(q) < 12.5;
       });
       const people = t.school.walkers.filter((w) =>
-        doble
-          ? Math.abs(local(w).u - (giro ? paso76.u : 256.5)) < 1
-          : Math.abs(diegoFrame(w).u - origin) < 0.1,
+        penichet
+          ? Math.abs(penichetFrame(w).u - penichetRow.u) < 0.2
+          : doble
+            ? Math.abs(local(w).u - (giro ? paso76.u : 256.5)) < 1
+            : Math.abs(diegoFrame(w).u - origin) < 0.1,
       );
       for (const p of people) if (p.progress === 1) walkers++;
       const issue = (a, b, kind) => {
@@ -100,7 +117,13 @@ for (const wet of [false, true]) {
       for (const [i, a] of nearby.entries()) {
         const s = shape(a),
           { u, q } = local(a);
-        const row = giro ? paso76 : q < -5.5 ? aisle : main;
+        const row = penichet
+          ? junctionRow
+          : giro
+            ? paso76
+            : q < -5.5
+              ? aisle
+              : main;
         if (
           net.way(a.edge)[0] === diegoWay ||
           (doble && net.way(a.edge)[0] === 158895487)
@@ -133,13 +156,15 @@ for (const wet of [false, true]) {
           if (hullContact(a, s, b, { length: 0.54, width: 0.54 }))
             issue(a, b, "walker");
         }
-        for (const b of doble
-          ? dobleCars
-          : mini
-            ? miniCars
-            : parada
-              ? paradaCars
-              : diegoCars)
+        for (const b of penichet
+          ? junctionCars
+          : doble
+            ? dobleCars
+            : mini
+              ? miniCars
+              : parada
+                ? paradaCars
+                : diegoCars)
           if (Math.abs(b.z - a.z) < 7 && hullContact(a, s, b, cars[b.index]))
             issue(a, b, "parked");
         for (let k = 0; k < i; k++) {

@@ -1,4 +1,10 @@
-import { parkingChoice, parkingLane, parkingGap } from "./diego-lanes.ts";
+import {
+  parkingChoice,
+  parkingLane,
+  parkingGap,
+  penichetConflict,
+} from "./diego-lanes.ts";
+import { penichetRow } from "./penichet.ts";
 import { dobleNode, paso76 } from "./diego-norte.ts";
 import {
   oppositeAtSplit,
@@ -557,6 +563,13 @@ export class Traffic {
               options.length > 1
             ? Math.sign(turn)
             : 0;
+      if (
+        (i === 56637 && d < 19) ||
+        i === 56638 ||
+        i === 56639 ||
+        (i === -56604 && a.next === 188647 && d < 18)
+      )
+        a.indicator = 1;
       let target =
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
       if (
@@ -1124,6 +1137,18 @@ export class Traffic {
             );
           }
         }
+        // Reserve reaction distance on the steep descent when the lead
+        // vehicle is joining the queue at the unsignalled crossing.
+        if (
+          Math.abs(i) >= 56602 &&
+          Math.abs(i) <= 56607 &&
+          along > 0 &&
+          Math.abs(across) < 1.86 &&
+          Math.cos(a.yaw - b.yaw) > 0.75
+        ) {
+          const closing = Math.max(0, a.v - ("v" in b ? Number(b.v) : 0));
+          allowance += closing * (this.wet ? 0.86 : 0.55);
+        }
         if (straight) {
           // Project spacing onto the road even when a car is steering
           // across the dividing stripe. The car still occupies its old lane.
@@ -1252,6 +1277,13 @@ export class Traffic {
               meeting?.reverse !== undefined,
             )
           : { brake: 5, plan: 2.5, power: 1.9 };
+      if (
+        i === 56638 &&
+        a.done &&
+        d > 2.95 &&
+        penichetConflict(a, [...this.agents, player, ...buses])
+      )
+        gap = Math.min(gap, d - 0.83);
       if (control?.[1] === northSurvey.stop && !a.done) {
         const clearance = northStopGap(
           a,
@@ -1321,7 +1353,9 @@ export class Traffic {
               : dobleNode(hillsideNode)
                 ? hillsideNode === paso76.node
                   ? this.school.giroOccupied
-                  : this.school.dobleOccupied === hillsideNode
+                  : hillsideNode === penichetRow.node
+                    ? this.school.penichetOccupied
+                    : this.school.dobleOccupied === hillsideNode
                 : hillsideNode === miniNode
                   ? this.school.miniOccupied
                   : hillsideNode === paradaNode

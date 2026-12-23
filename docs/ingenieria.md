@@ -51,6 +51,16 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Cruce de Pacuco Penichet
+
+Con las fuentes de la [ficha geográfica](palmas.md#pacuco-penichet-y-el-paso-de-las-palmeras) en la caché, ejecuta `python geo/penichet.py` en el entorno de geografía. El proceso comprueba los sentidos, la posición del STOP en la secuencia de nodos, tres enlaces consecutivos y seis árboles. El resultado de referencia tiene SHA-256 `c76b57969176f681fbf5dcad90e418734a168e4931a1b01555a52c0decbbb442`.
+
+En [el modelo](../core/penichet.ts) el eje de la pintura pasa por 16 máximos de brillo. Se interpola con cúbicas de Hermite hasta la transición norte. El paso usa su propio eje, girado 0,293 radianes. La malla y la integración del contacto emplean los mismos trazos. Las franjas tienen un milímetro de relieve en la simulación. El firme parte de la cuadrícula del MDT de 5 m, suavizada en dos direcciones y mezclada con el perfil contiguo en los bordes. El peralte y la irregularidad de la grava son estimaciones.
+
+El [renderizador](../apps/web/penichet.ts) corta el contorno completo de la intersección a intervalos máximos de medio metro y en cada vértice. Empareja las intersecciones de cada corte para conservar el entrante del acceso oriental. La acera se estrecha en la punta. La textura del asfalto distingue las rodadas, las zonas de giro y la pintura desgastada. El decorado añade 9 vehículos en la calle y 20 en la explanada, todos con colisión.
+
+El [tráfico](../core/diego-lanes.ts) recorre las curvas según la distancia acumulada. En la incorporación de Pacuco hace la parada, conserva el intermitente y espera a que se despeje el carril. Al salir hacia Alférez toma la diagonal en sentido hacia la parada 76. Los itinerarios escogidos para los coches simulados evitan cruzar la vía principal por la izquierda. El grafo conserva las alternativas para el conductor. Los tiempos de espera y las distancias de seguridad del modelo aún requieren calibración con observaciones.
+
 ## Aparcamiento y freno de mano
 
 [RowModels](../apps/web/row-models.ts) recibe los índices de [parked-detail.bin](../apps/web/parked-detail.bin). Se generan fuera del juego con el simplificador de mallas de Three.js sobre las doce carrocerías originales. Para una modificación de geometría regenera el archivo y comprueba su contenido con las dos primeras órdenes. La última ejecuta la prueba dinámica de las salidas.

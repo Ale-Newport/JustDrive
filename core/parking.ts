@@ -855,9 +855,12 @@ export function alferezCurb(c: Vehicle) {
   }
   if (nearAlferez(alferez.ways[0], c)) return polylineCurb(c, alferezSegments);
 }
+import { penichetKerbs, nearPenichet } from "./penichet.ts";
 export function sackCurb(c: Vehicle, way: number) {
   if (nearDoble(c) && dobleWay(way)) {
-    const hit = polylineCurb(c, dobleKerbs);
+    const hit =
+      (nearPenichet(c) && polylineCurb(c, penichetKerbs)) ||
+      polylineCurb(c, dobleKerbs);
     if (hit) return hit;
   }
   if (miniWay(way) && nearMini(c)) {

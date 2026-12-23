@@ -1,7 +1,19 @@
+import {
+  penichetMarks,
+  nearPenichet,
+  penichetWay,
+  penichetRow,
+  penichetLine,
+  penichetSetback,
+  penichetTrim,
+  onPenichet,
+  penichetHeight,
+  penichetContact,
+} from "./penichet.ts";
 import survey from "./diego-norte.json";
 import giro from "./diego-giro.json";
-import { diegoPoint, diegoAxis } from "./diego.ts";
-import { frame, at } from "./light-frame.ts";
+import { dobleAxis, doblePoint, dobleFrame } from "./doble-axis.ts";
+export { dobleAxis, doblePoint, dobleFrame };
 import { ease, blend, interpolate } from "./profile.ts";
 import type { Network, Point } from "./network.ts";
 import type { Parked } from "./parking.ts";
@@ -10,17 +22,11 @@ import { coverage } from "./paint-area.ts";
 import { support, type Patch } from "./surface.ts";
 import { terrainGrid } from "./terrain-grid.ts";
 
-// Rotate around the road crossing. Keep the chainage of the school and
-// the miniroundabout to within a metre without shearing either zebra.
-export const dobleAxis = at(-257.47, -4.46, {
-  ...diegoPoint(257.47, 4.46),
-  yaw: diegoAxis.yaw + survey.milliradians / 1000,
-});
-export const doblePoint = (u: number, q: number) => at(u, q, dobleAxis);
-export const dobleFrame = (p: Point) => frame(p, dobleAxis);
 export const nearDoble = (p: Point) =>
-  Math.abs(p.x - 46280) < 65 && Math.abs(p.z - 10394) < 142;
-export const dobleWay = (way: number) => survey.ways.includes(way);
+  (Math.abs(p.x - 46280) < 65 && Math.abs(p.z - 10394) < 142) ||
+  nearPenichet(p);
+export const dobleWay = (way: number) =>
+  survey.ways.includes(way) || penichetWay(way);
 const ma = survey.flights[0];
 export const dobleRows = ma.rows.map(({ bands, run: [u, width] }, j) => ({
   node: survey.nodes[j].node,
@@ -50,7 +56,12 @@ export function giroLane(u: number, dir: number, bus = false) {
     const centre =
       line76(s) + dir * (dir > 0 ? 1.83 - 0.49 * ease(s, 352, 381) : 1.59);
     const bay = bus ? ease(s, 362, 378) * ease(s, 405, 389) : 0;
-    return blend(lane, blend(centre, 1.66, bay), k);
+    const right = dir > 0 ? 1.86 : 1.88;
+    return blend(
+      blend(lane, blend(centre, 1.66, bay), k),
+      penichetLine(s) + dir * right,
+      ease(s, 392, 411),
+    );
   };
   const p = doblePoint(u, offset(u));
   p.yaw +=
@@ -59,8 +70,12 @@ export function giroLane(u: number, dir: number, bus = false) {
   return p;
 }
 export const dobleNode = (id?: number) =>
-  id === aisle.node || id === main.node || id === paso76.node;
+  id === aisle.node ||
+  id === main.node ||
+  id === paso76.node ||
+  id === penichetRow.node;
 export function dobleSetback(node: number, edge: number) {
+  if (node === penichetRow.node) return penichetSetback(edge);
   if (node === paso76.node) {
     const [u, w] = recent.bars[edge > 0 ? 1 : 0]!;
     return Math.abs(giro.cross.u - u) + w / 2;
@@ -73,6 +88,7 @@ export function dobleTrim(i: number, length: number) {
   if ((i >= 56595 && i <= 56601) || (i >= 56712 && i <= 56718) || i === 224763)
     return { start: 0, end: 0 };
   if (i === 224699) return { start: 15.5, end: length };
+  return penichetTrim(i, length);
 }
 export const start = 162.39,
   end = 415.7;
@@ -116,7 +132,7 @@ const east = [
   [377, 14.38, 0],
   [381, 11.44, 0],
   [398, 11.44, 0],
-  [end, 8.05, 0],
+  [end, 10.12, 0.065],
 ];
 // The parking aisle and the through road share a slip at the south end.
 // Sample both faces of the splitter in the same sections as the outer kerbs.
@@ -154,6 +170,8 @@ export const opening = (u: number, j: number) =>
 export function doblePavement(p: Point) {
   if (!nearDoble(p)) return false;
   const { u, q } = dobleFrame(p);
+  if (u > 415)
+    return onPenichet(u, q) || (u <= end && q >= lip(u, 0) && q <= lip(u, 3));
   return (
     u >= start &&
     u <= end &&
@@ -426,7 +444,8 @@ for (let j = 0; j <= 6; j++) {
     parked(u - 2.04, q + 2.38, Math.PI - Math.atan(0.53), 0);
 }
 
-const ink = coverage(dobleMarks);
+// One coverage calculation at the seam, including the last oval and the new axis.
+const ink = coverage([...dobleMarks, ...penichetMarks]);
 export function dobleContact(
   p: Point,
   yaw: number,
@@ -437,7 +456,8 @@ export function dobleContact(
 ) {
   const { u, q } = dobleFrame(p),
     heading = yaw - dobleAxis.yaw;
-  if (u < start || u > end) return;
+  if (u > end) return penichetContact(p, yaw, patch, tread, steer, scale);
+  if (u < start) return;
   const share = ink(u, q, heading + steer, tread, 0, scale);
   if (share > 0) {
     patch.paintShare = share;
@@ -491,6 +511,7 @@ const terrain = terrainGrid(
 );
 export function dobleHeight(net: Network, x: number, z: number, h: number) {
   const { u, q } = dobleFrame({ x, z });
+  if (u > 406) h = penichetHeight(net, u, q, h);
   if (u <= start || u >= end || Math.abs(q) >= 27) return h;
   const lateral = blend(27, 20, ease(Math.abs(u - 242), 12, 5));
   const weight =

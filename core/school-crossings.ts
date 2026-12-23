@@ -1,4 +1,11 @@
 import {
+  penichetRow,
+  penichetAxis,
+  penichetMid,
+  penichetHalf,
+  penichetSlab,
+} from "./penichet.ts";
+import {
   doblePoint,
   paso76,
   dobleFrame,
@@ -111,6 +118,14 @@ const rows = [
     delay: 4,
     range: 81,
   },
+  {
+    row: penichetRow,
+    axis: penichetAxis,
+    centre: penichetMid,
+    half: penichetHalf,
+    delay: 4,
+    range: 62,
+  },
 ];
 
 export class SchoolCrossings {
@@ -124,6 +139,7 @@ export class SchoolCrossings {
   paradaOccupied = false;
   dobleOccupied?: number;
   giroOccupied = false;
+  penichetOccupied = false;
   private trip?: { start: number; dir: number; leg: number; depart?: number };
   private refuge(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.dobleOccupied = undefined;
@@ -201,7 +217,8 @@ export class SchoolCrossings {
     this.walkers = [];
     this.requested.clear();
     this.refuge(time, player, cars, buses);
-    this.giroOccupied =
+    this.penichetOccupied =
+      this.giroOccupied =
       this.riseOccupied =
       this.palmOccupied =
       this.northOccupied =
@@ -262,6 +279,8 @@ export class SchoolCrossings {
         !buses.some(unsafe)
       )
         trip.depart = time;
+      if (initial === penichetRow && trip.depart !== undefined)
+        this.penichetOccupied = true;
       if (initial === paso76 && trip.depart !== undefined)
         this.giroOccupied = true;
       if (initial === miniRow && trip.depart !== undefined)
@@ -289,6 +308,10 @@ export class SchoolCrossings {
         person.distanceWalked = 2 * span * progress;
         const d = Math.abs(q) - (high ? palmHalf : halfRise);
         if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
+      }
+      if (initial === penichetRow) {
+        const d = Math.abs(q - centre) - site.half;
+        if (d > 0) person.elevation = penichetSlab(row.u, d);
       }
       if (initial === paso76) {
         const d = Math.abs(q - centre) - site.half;

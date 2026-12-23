@@ -1,3 +1,4 @@
+import { penichetLine } from "./penichet.ts";
 import { path, type Lane } from "./ring-lanes.ts";
 import { dobleFrame, doblePoint, giroLane } from "./diego-norte.ts";
 import type { Pose } from "./network.ts";
@@ -7,6 +8,8 @@ const turns = new Map<number, Lane>();
 // The narrow access to the east cannot accommodate two cars abreast.
 // Route ambient vehicles out to the north, leaving the full graph for the driver.
 export function parkingChoice(i: number, j: number) {
+  if (i === 56639) return j === 56603;
+  if ((i === 56603 && j === 188647) || j === -56745) return false;
   if (i === -224699) return j === 56597;
   if (i === 56718) return j === -56595;
   if (i === 56714) return j === 56715;
@@ -61,7 +64,77 @@ function inlet(): Lane {
     })),
   };
 }
+// Guide background cars into the aligned lane at the offset junction.
+// Preserve each graph edge, including the stop node and its waiting timer.
+function penichetTurn(incoming: boolean): Lane {
+  const p = path(
+    incoming
+      ? [
+          [
+            [430.447, 16.338],
+            [432.25, 11.9],
+            [433.35, 9.24],
+            [437.45, 9.93],
+          ],
+          [
+            [437.45, 9.93],
+            [439.45, 10.26],
+            [442, 10.638],
+            [443.885, 11.045],
+          ],
+        ]
+      : [
+          [
+            [464.076, 12.99],
+            [458.2, 11.25],
+            [450.4, 9.44],
+            [446, 7.76],
+          ],
+          [
+            [446, 7.76],
+            [440.5, 5.66],
+            [439.5, 3.98],
+            [436.35, 1.18],
+          ],
+          [
+            [436.35, 1.18],
+            [432.8, -1.98],
+            [428, -7.2],
+            [424.94, -10.374],
+          ],
+        ],
+    doblePoint,
+  );
+  const cut = incoming
+    ? [0, 4.32, 7.8, p.lengthMetres]
+    : [0, 20.5, p.lengthMetres];
+  const edges = incoming ? [56638, 56639, 56603] : [-56604, 188647];
+  return {
+    index: 0,
+    edges: edges.map((edge, j) => ({
+      edge,
+      next: edges[j + 1] ?? 0,
+      length: cut[j + 1] - cut[j],
+      position: (t: number) => p(cut[j] + t * (cut[j + 1] - cut[j])),
+    })),
+  };
+}
+export function penichetConflict(a: Body, vehicles: Body[]) {
+  for (const b of vehicles) {
+    if (b === a) continue;
+    const { u, q } = dobleFrame(b);
+    if (u > 446 || u < 435 - Math.max(10, 4.3 * (b.v ?? 0) + 7)) continue;
+    const across = q - penichetLine(u);
+    if (across > 0.14 && across < 3.6) return true;
+  }
+  return false;
+}
 export function parkingLane(i: number, next: number): Lane | undefined {
+  if ((i === 56638 && next === 56639) || (i === -56604 && next === 188647)) {
+    const plan = turns.get(i) ?? penichetTurn(i === 56638);
+    turns.set(i, plan);
+    return { ...plan };
+  }
   if (i === -56600 && next === 56712) {
     const plan = turns.get(i) ?? inlet();
     turns.set(i, plan);

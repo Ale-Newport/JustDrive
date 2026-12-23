@@ -1,4 +1,4 @@
-// node --import tsx tools/diego-drive.mjs [--parada | --doble | --aisle | --giro]
+// node --import tsx tools/diego-drive.mjs [--parada | --doble | --aisle | --giro | --penichet]
 import assert from "node:assert/strict";
 import { frame, at } from "../core/light-frame.ts";
 import { clamp } from "../core/network.ts";
@@ -30,8 +30,17 @@ import {
   aisle,
 } from "../core/diego-norte.ts";
 const service = process.argv.includes("--aisle");
+import {
+  westCars,
+  penichetCars,
+  penichetLane,
+  penichetRow,
+  penichetFrame,
+  penichetSetback,
+} from "../core/penichet.ts";
+const penichet = process.argv.includes("--penichet");
 const giro = process.argv.includes("--giro");
-const doble = giro || service || process.argv.includes("--doble");
+const doble = penichet || giro || service || process.argv.includes("--doble");
 const dirs = service ? [-1] : [-1, 1];
 const coords = doble ? dobleFrame : diegoFrame;
 const siteWay = service ? 158895487 : diegoWay;
@@ -48,16 +57,34 @@ function northLane(u, dir) {
   return net.point(edge, (u - a.u) / (b.u - a.u), true);
 }
 const parada = process.argv.includes("--parada");
-const lane = giro
-  ? giroLane
+const lane = penichet
+  ? (u, dir) => (u < 415.696 ? giroLane(u, dir) : penichetLane(u, dir))
+  : giro
+    ? giroLane
+    : doble
+      ? northLane
+      : parada
+        ? paradaLane
+        : diegoLane;
+const parked = penichet
+  ? [...penichetCars, ...westCars, ...dobleCars]
   : doble
-    ? northLane
+    ? dobleCars
     : parada
-      ? paradaLane
-      : diegoLane;
-const parked = doble ? dobleCars : parada ? paradaCars : diegoCars;
-const from = giro ? 296.6 : doble ? (service ? 202 : 168) : parada ? 43 : -45,
-  to = giro ? 397 : doble ? 294 : parada ? 113 : 35;
+      ? paradaCars
+      : diegoCars;
+const from = penichet
+    ? 402
+    : giro
+      ? 296.6
+      : doble
+        ? service
+          ? 202
+          : 168
+        : parada
+          ? 43
+          : -45,
+  to = penichet ? 504 : giro ? 397 : doble ? 294 : parada ? 113 : 35;
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
 function surface(model) {
@@ -75,24 +102,37 @@ function surface(model) {
           p = lane(u, dir);
         const r = model.contactPlane(
           p,
-          giro
-            ? dir * (u < 325.58 ? 56599 : u < 359.271 ? 56600 : 56601)
-            : doble
-              ? service
-                ? 56713
-                : dir * 56597
-              : dir *
-                (parada
-                  ? u < paradaRow.u
-                    ? 56592
-                    : 56593
-                  : u < -24.69
-                    ? 56588
-                    : u < 0
-                      ? 56589
-                      : u < 23.62
-                        ? 56590
-                        : 56591),
+          penichet
+            ? dir *
+                (u < 415.696
+                  ? 56601
+                  : u < 434.448
+                    ? 56602
+                    : u < 443.885
+                      ? 56603
+                      : u < 464.076
+                        ? 56604
+                        : u < 480.069
+                          ? 56605
+                          : 56606)
+            : giro
+              ? dir * (u < 325.58 ? 56599 : u < 359.271 ? 56600 : 56601)
+              : doble
+                ? service
+                  ? 56713
+                  : dir * 56597
+                : dir *
+                  (parada
+                    ? u < paradaRow.u
+                      ? 56592
+                      : 56593
+                    : u < -24.69
+                      ? 56588
+                      : u < 0
+                        ? 56589
+                        : u < 23.62
+                          ? 56590
+                          : 56591),
           spec,
         );
         grade = Math.max(grade, Math.abs(r.grade));
@@ -103,10 +143,11 @@ function surface(model) {
         count++;
         if (model === net)
           for (const a of parked)
-            gap = Math.min(
-              gap,
-              hullDistance(bodyCenter(p, spec), spec, a, cars[a.index]),
-            );
+            if (Math.abs(p.z - a.z) < 14)
+              gap = Math.min(
+                gap,
+                hullDistance(bodyCenter(p, spec), spec, a, cars[a.index]),
+              );
       }
     }
   return {
@@ -125,26 +166,40 @@ assert.ok(
   current.gap > 0.45 && current.twist < old.twist && current.bank < old.bank,
 );
 const input = { gas: 0, brake: 1, hand: false, clutch: 1, steer: 0 };
+function penichetStart(dir, spec) {
+  // Locate the front axle just upstream of the bar in the crossing's own frame.
+  let lo = 467,
+    hi = 493;
+  const target =
+    -dir * (penichetSetback(dir) + 0.44 + spec.base * (1 - spec.staticFront));
+  for (let k = 0; k < 24; k++) {
+    const u = (lo + hi) / 2;
+    if (penichetFrame(lane(u, dir)).u < target) lo = u;
+    else hi = u;
+  }
+  return (lo + hi) / 2;
+}
 function stop(index, speed, dir, water, control) {
   const spec = cars[index];
-  const x =
-    (giro
-      ? 359.271
-      : doble
-        ? service
-          ? 257.591
-          : 257.474
-        : parada
-          ? paradaRow.u
-          : 0) -
-    dir *
-      ((service
-        ? aisle.hi - 257.591
+  const x = penichet
+    ? penichetStart(dir, spec)
+    : (giro
+        ? 359.271
         : doble
-          ? dobleSetback(giro ? paso76.node : main.node, dir)
-          : (parada ? paradaSetback : diegoSetback)(dir)) +
-        0.44 +
-        spec.base * (1 - spec.staticFront));
+          ? service
+            ? 257.591
+            : 257.474
+          : parada
+            ? paradaRow.u
+            : 0) -
+      dir *
+        ((service
+          ? aisle.hi - 257.591
+          : doble
+            ? dobleSetback(giro ? paso76.node : main.node, dir)
+            : (parada ? paradaSetback : diegoSetback)(dir)) +
+          0.44 +
+          spec.base * (1 - spec.staticFront));
   const c = vehicle(index, lane(x, dir));
   c.v = speed / 3.6;
   c.gear = spec.ev ? 1 : 2;
@@ -154,21 +209,25 @@ function stop(index, speed, dir, water, control) {
     mixed = 0,
     gap = Infinity,
     height = 0;
-  let edge = giro
+  let edge = penichet
     ? dir > 0
-      ? 56600
-      : -56601
-    : doble
-      ? service
-        ? 56713
-        : dir * 56597
-      : parada
-        ? dir > 0
-          ? 56592
-          : -56593
-        : dir > 0
-          ? 56589
-          : 56590;
+      ? 56605
+      : -56606
+    : giro
+      ? dir > 0
+        ? 56600
+        : -56601
+      : doble
+        ? service
+          ? 56713
+          : dir * 56597
+        : parada
+          ? dir > 0
+            ? 56592
+            : -56593
+          : dir > 0
+            ? 56589
+            : 56590;
   for (let j = 0; j < 600; j++) {
     if (j % 6 === 0) edge = net.nearest(c, 10, false, edge).edge;
     assert.equal(net.way(edge)[0], siteWay);
@@ -185,10 +244,11 @@ function stop(index, speed, dir, water, control) {
     }
     assert.equal(sackCurb(c, siteWay), undefined);
     for (const a of parked)
-      gap = Math.min(
-        gap,
-        hullDistance(bodyCenter(c, spec), spec, a, cars[a.index]),
-      );
+      if (Math.abs(c.z - a.z) < 14)
+        gap = Math.min(
+          gap,
+          hullDistance(bodyCenter(c, spec), spec, a, cars[a.index]),
+        );
     advance(c, input, plane, !!water, false, false, undefined, water);
     if (c.v === 0) break;
   }
@@ -235,21 +295,25 @@ function drive(index, dir, speed, film) {
   c.gear = 1;
   c.rpm = gearRPM(c, 1);
   for (const w of c.tyres) w.omega = c.v / spec.wheel;
-  let edge = giro
+  let edge = penichet
       ? dir > 0
-        ? 56599
-        : -56601
-      : doble
-        ? service
-          ? 56713
-          : dir * 56597
-        : parada
-          ? dir > 0
-            ? 56592
-            : -56593
-          : dir > 0
-            ? 56588
-            : 56591,
+        ? 56601
+        : -56606
+      : giro
+        ? dir > 0
+          ? 56599
+          : -56601
+        : doble
+          ? service
+            ? 56713
+            : dir * 56597
+          : parada
+            ? dir > 0
+              ? 56592
+              : -56593
+            : dir > 0
+              ? 56588
+              : 56591,
     gap = Infinity,
     error = 0,
     minimum = Infinity,
@@ -326,7 +390,7 @@ for (const speed of [24, 34]) {
     runs.every(
       (r) =>
         r.error < 0.14 &&
-        r.gap > (service ? 0.6 : giro ? 0.75 : 1.18) &&
+        r.gap > (penichet ? 0.45 : service ? 0.6 : giro ? 0.75 : 1.18) &&
         r.minimum > 1200,
     ),
   );
