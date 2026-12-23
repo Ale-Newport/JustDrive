@@ -1,5 +1,32 @@
 # Validación de JustDrive
 
+## Frenada con peatón y cola en las cuatro salidas de Valeriano
+
+El [ensayo combinado](../tools/valeriano-walk-stop.mjs) coloca dos vehículos antes del paso de cada salida y dos seguidores en la rotonda. Sin añadir tráfico aleatorio, se ejecutan las solicitudes y el movimiento de los peatones a 30 Hz, con la posición de cada coche. La salida del jugador se sincroniza 64 ciclos después de que se pida el paso. Se identifica al peatón por el nodo concreto de su cruce y se descarta el recorrido por el refugio. El ensayo usa la [misma dirección y frenada](../tools/valeriano-trajectory.mjs) de la prueba de dos seguidores, ahora hasta la estación de referencia de 64 m y con distancias iniciales de 9 o 16 m.
+
+Se compararon las carrocerías entre sí y con un rectángulo de 58 cm de lado alrededor del peatón en marcha. El umbral de separación de 40 cm, el tamaño del peatón y la velocidad de partida son parámetros del ensayo. Los mínimos corresponden a instantes muestreados, sin interpolación entre ciclos.
+
+| Observación | Seco | Agua de 3 mm |
+|---|---:|---:|
+| Encuentros con los doce coches | 1.152 | 1.152 |
+| Paso aún solicitado al soltar el freno | 628 | 560 |
+| Tiempo mínimo con el peatón en marcha, el jugador frenado y los dos coches de delante por debajo de 0,07 m/s | 1,40 s | 1,17 s |
+| Separación mínima del jugador con el tráfico | 1,110 m | 1,513 m |
+| Separación mínima entre los otros coches | 1,821 m | 1,846 m |
+| Separación mínima de un vehículo con el peatón | 4,210 m | 4,210 m |
+| Menor intervalo continuo de avance conjunto por encima de 1 m/s tras soltar el freno y quedar libre el paso | 1,97 s | 2,27 s |
+| Encuentros con algún coche del tráfico a 1 m/s o menos al terminar | 45 | 20 |
+
+La primera versión miraba sólo la velocidad del último instante. A 54 m, doce casos en seco tenían algún coche a 1 m/s o menos. A 64 m fueron 65 entre ambos firmes. En una traza del ramal 19412 se observó una nueva detención cuando el coche anterior aún dejaba poco espacio al otro lado del paso. Por eso se conserva el recuento final y se exige también que, en cada encuentro, los cuatro hayan avanzado juntos al menos medio segundo después de despejar el cruce. Las 2.304 combinaciones cumplieron ese criterio, el margen de 40 cm y el límite de frenada del tráfico de 5 m/s². Queda por seguir cada cola hasta que la abandone el último vehículo.
+
+```sh
+node --import tsx tools/valeriano-walk-stop.mjs --full
+node --import tsx tools/valeriano-stop.mjs --full
+node --import tsx tools/valeriano-merge.mjs
+node --import tsx tools/valeriano-spillback.mjs
+node --import tsx tools/valeriano-spillback.mjs --rain
+```
+
 ## Frenada entre los dos carriles de Valeriano
 
 La [prueba de frenada](../tools/valeriano-stop.mjs) hace circular al jugador con cuatro contactos de neumático, ABS y dirección a 120 Hz. El tráfico recibe la posición y la velocidad a 30 Hz. A una velocidad inicial de 5,5 m/s, el conductor inicia un cambio de 32 m de longitud de referencia. Se pisa el freno a fondo a los 9, 15 o 22 m, se mantiene tres segundos tras bajar de 0,03 m/s y se vuelve a acelerar.

@@ -17,6 +17,7 @@ export type Walker = Pose & {
   route?: "palmeras" | "paseo" | "alferez";
   stride?: { cycle: number; left: Sole; right: Sole };
   style?: number;
+  crossingNode?: number;
   steps?: { fraction: number; stride: number; up: boolean };
 };
 export type CrossingAttempt = {

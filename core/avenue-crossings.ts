@@ -193,6 +193,7 @@ export class AvenueCrossings {
           : {
               ...person,
               style: j,
+              crossingNode: crossing?.node,
               distanceWalked: trip.travelled + progress * Math.hypot(dx, dz),
               elevation:
                 j >= radialStart
