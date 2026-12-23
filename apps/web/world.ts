@@ -107,6 +107,7 @@ import { Glazing, windowLight } from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
 import { schoolStreet } from "./school-street.ts";
+import { pirezLot } from "./pirez-lot.ts";
 import { schoolArea, schoolParking } from "./albahaca.ts";
 import { busBays, schoolCrossing } from "../../core/saramago.ts";
 import { gardenBuilding, Ponds } from "./ponds.ts";
@@ -1500,6 +1501,7 @@ export class World {
       this.sway,
     );
     schoolArea(group, b, props, net, inside, trees);
+    pirezLot(b, props, net, inside, (data) => footprints.push(footprint(data)));
     if (Math.abs(originX - 45837) < 255 && Math.abs(originZ - 11273) < 495) {
       hoyaAxis(props, net, inside);
       privateFrontage(b, net, inside, this.wet ? 0x343b40 : asphalt);
@@ -1793,7 +1795,15 @@ export class World {
       const platform = busBays(r, a.z),
         northExit = r[0] === 44886592 && Math.abs(a.z - 10662.5) < 0.2;
       const southExit = r[0] === 1248256105 && Math.abs(a.z - 10818.1) < 0.2;
+      const pirezEntry = r[0] === 158895468 && Math.abs(a.x - 45948.2) < 0.1;
+      const pirezCut =
+        r[0] === 44886592 && Math.abs(a.z - 10645.6) < 0.1
+          ? 30
+          : r[0] === 158895468 && Math.abs(a.x - 45968.7) < 0.1
+            ? 9
+            : 0;
       const schoolSection =
+        pirezEntry ||
         platform ||
         northExit ||
         southExit ||
@@ -1825,7 +1835,8 @@ export class World {
         upperIndex(r[0], a.z) >= 0 ||
         (startU >= arenaStart && startU < arenaEnd - 0.01);
       for (const d of avenue || fitted || net.diaz.has(i) ? [] : [0, l]) {
-        if (replacedArm(arm, d) || (southApproach && d === l)) continue;
+        if (d < pirezCut || replacedArm(arm, d) || (southApproach && d === l))
+          continue;
         const [x, y, z] = f(d, 0);
         if (
           inside(x, z) &&
@@ -1853,7 +1864,11 @@ export class World {
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
       }
-      for (let d = 0; !avenue && !fitted && !net.diaz.has(i) && d < l; d += 3) {
+      for (
+        let d = pirezCut;
+        !avenue && !fitted && !net.diaz.has(i) && d < l;
+        d += 3
+      ) {
         const end = Math.min(d + 3, l);
         const mid = (end + d) / 2;
         if (replacedArm(arm, mid) || (southApproach && d >= 63)) continue;

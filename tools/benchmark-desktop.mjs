@@ -16,7 +16,8 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
-const school = process.argv.includes("--saramago");
+const fromNorth = process.argv.includes("--pirez");
+const school = fromNorth || process.argv.includes("--saramago");
 const avenue = process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
@@ -62,7 +63,9 @@ for (const launch of ["new", "reuse"]) {
         .locator('[data-go^="venue:"]')
         .filter({
           hasText: school
-            ? "Guagua 35 · Albahaca hacia La Ballena"
+            ? fromNorth
+              ? "Albahaca · Hacia Hoya del Enamorado"
+              : "Guagua 35 · Albahaca hacia La Ballena"
             : avenue
               ? "Semáforo · Avenida Pintor Felo Monzón"
               : mall
@@ -289,7 +292,9 @@ for (const launch of ["new", "reuse"]) {
       await page.screenshot({
         path:
           (school
-            ? ".cache/benchmark-saramago-"
+            ? fromNorth
+              ? ".cache/benchmark-pirez-"
+              : ".cache/benchmark-saramago-"
             : avenue
               ? ".cache/benchmark-avenue-"
               : mall

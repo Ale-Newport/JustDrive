@@ -1,3 +1,5 @@
+import { pirezLane, PirezPriority, isPirez } from "./pirez-lanes.ts";
+import { pirez, pirezNode } from "./pirez.ts";
 import { DiazMerges } from "./diaz-traffic.ts";
 import { harald, flickWalk, flickPerson, flickSetback } from "./harald.ts";
 import { haraldLane, HaraldPriority, flickRoute } from "./harald-lanes.ts";
@@ -213,6 +215,7 @@ export class Traffic {
   random: () => number;
   net: Network;
   density: number;
+  private pirezPriority = new PirezPriority();
   private priority: FeriaPriority;
   private ovalMerges: DiazMerges;
   private harald = new HaraldPriority();
@@ -285,6 +288,7 @@ export class Traffic {
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
+        distance(pos, pirez) < 24 ||
         inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
@@ -366,6 +370,7 @@ export class Traffic {
     );
     const buses = this.service.actors;
     this.harald.update(this.agents, dt, player);
+    this.pirezPriority.update(this.agents, player, buses);
     for (const a of this.agents) {
       const i = a.edge,
         r = net.way(i),
@@ -415,7 +420,7 @@ export class Traffic {
         }
       }
       if (!a.lane && a.next) {
-        const lane = haraldLane(net, i, a.next);
+        const lane = haraldLane(net, i, a.next) ?? pirezLane(net, i, a.next);
         if (lane) {
           a.t = Math.min(0.99, (a.t * net.len(i)) / lane.edges[0].length);
           a.lane = lane;
@@ -495,6 +500,7 @@ export class Traffic {
         target = Math.min(target, Math.sqrt(Math.max(4.5, 2.4 * radius)));
       }
       const reserve =
+        this.pirezPriority.gap(a) ??
         this.harald.gap(a) ??
         this.priority.gap(a, time, dt, this.agents, player, buses, (k) => {
           const node = alferez.stripes[k].node;
@@ -766,7 +772,8 @@ export class Traffic {
         // Leave the entire pedestrian crossing free if there is less
         // than one vehicle plus a safe following gap on its far side.
         if (
-          (farinosWalk(control?.[1]) ||
+          (control?.[1] === pirezNode ||
+            farinosWalk(control?.[1]) ||
             refuge ||
             control?.[1] === upperRoad.node ||
             flickWalk(control?.[1])) &&
@@ -803,9 +810,9 @@ export class Traffic {
         // At the STOP a bending lane briefly points at the opposite queue.
         // The reservation already keeps their swept paths separated.
         if (
-          flickRoute(a.lane) &&
           plannedCar(b) &&
-          flickRoute(b.lane) &&
+          ((flickRoute(a.lane) && flickRoute(b.lane)) ||
+            (isPirez(a.lane) && isPirez(b.lane))) &&
           a.lane.edges[0].edge !== b.lane.edges[0].edge &&
           Math.cos(a.yaw - b.yaw) < -0.65
         )

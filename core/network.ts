@@ -425,7 +425,8 @@ export class Network {
       Math.abs(p.z - 11510) < 9 &&
       (distance(this.node(this.from(Math.abs(i))), south) < 0.3 ||
         distance(this.node(this.to(Math.abs(i))), south) < 0.3);
-    const school = way && schoolWay(way[0]) && p.z >= 10648 && p.z <= 10814;
+    const school =
+      way && schoolWay(way[0]) && p.z >= 10610 && p.z <= 10814 && p.x < 45990;
     const fondos =
       way?.[0] === fondosWay &&
       fondosSection(way[0], this.node(this.from(Math.abs(i))).z);

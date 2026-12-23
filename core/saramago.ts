@@ -1,3 +1,12 @@
+import {
+  albahaca,
+  pirezMarks,
+  pirezGrates,
+  pirezRamp,
+  pirezSetback,
+  pirezWay,
+  pirezNode,
+} from "./pirez.ts";
 import plan from "./transit.json";
 import walk from "./school-walk.json";
 import type { Point, Way } from "./network.ts";
@@ -7,14 +16,17 @@ import { coverage } from "./paint-area.ts";
 import { grateContact, support, type Patch } from "./surface.ts";
 export { walk as schoolSurvey };
 const [[x, z], [endX, endZ]] = plan.axis;
-export const albahaca = { x, z, yaw: Math.atan2(endZ - z, endX - x) };
+export { albahaca };
 export const corridor = (r: Way, z: number) =>
   r[0] === 44886592 && z > 10660 && z < 10810;
 export const busBays = (r: Way, z: number) => corridor(r, z) && z > 10790;
 export const schoolCrossing = (id?: number) =>
-  id === 569077103 || id === 4278326020;
+  id === pirezNode || id === 569077103 || id === 4278326020;
 export const schoolWay = (way: number) =>
-  way === 44886592 || way === 1248256105 || way === 158895484;
+  way === pirezWay ||
+  way === 44886592 ||
+  way === 1248256105 ||
+  way === 158895484;
 export const laneCentre = plan.lines[1];
 export const halfLane = (plan.lines[2] - laneCentre) / 2;
 export const curb = 6.05;
@@ -31,6 +43,7 @@ export const schoolRows = walk.crossings.map(({ node, stripes }, i) => {
   };
 });
 export function schoolSetback(node: number, edge: number) {
+  if (node === pirezNode) return pirezSetback(edge);
   const index = node === schoolRows[0].node ? 0 : 1;
   const bar = walk.bars[2 * index + (edge > 0 ? 0 : 1)];
   return Math.abs(schoolRows[index].station - bar.u) + bar.width / 2;
@@ -65,6 +78,8 @@ for (const side of [-1, 1]) {
   for (let u = side === 1 ? 6.24 : 14.25; u < 132; u += 24)
     schoolGrates.push({ a: [u - 0.39, q], b: [u + 0.39, q], width: 0.34 });
 }
+schoolMarks.push(...pirezMarks);
+schoolGrates.push(...pirezGrates);
 export function schoolLocal(m: Mark): Mark {
   const point = ([u, q]: number[]): [number, number] => {
     const p = at(u, q, albahaca);
@@ -107,8 +122,13 @@ export function schoolContact(
   const { u, q } = frame(p, albahaca),
     k = q - laneCentre,
     d = Math.abs(k) - curb;
-  if (d < -0.56 || d > 4.9) return;
   const heading = yaw - albahaca.yaw;
+  if (u > 148) {
+    grateContact(metal, u, q, heading, patch, tread, steer, scale);
+    pirezRamp(u, q, heading, patch, tread, steer, scale);
+    return;
+  }
+  if (d < -0.56 || d > 4.9) return;
   if (d < 0.05) grateContact(metal, u, q, heading, patch, tread, steer, scale);
   if (d < -0.24 || schoolClear(u) >= 3.1) return;
   const side = Math.sign(k);

@@ -33,7 +33,10 @@ import { homeSite } from "../core/home.ts";
 import { at, central } from "../core/light-frame.ts";
 import park from "../core/hoya-crossing.json" with { type: "json" };
 
-const school = process.argv.includes("--saramago");
+import { pirez, pirezRow, pirezWay, pirezSurvey } from "../core/pirez.ts";
+const branch = process.argv.includes("--pirez");
+const school = branch || process.argv.includes("--saramago");
+const schoolAxis = branch ? pirez : albahaca;
 const avenue = process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
@@ -49,34 +52,46 @@ const slow =
   mall ||
   junction ||
   feria;
-const crossings = bands
-  ? [schoolSurvey.bands[3], schoolSurvey.bands[4]].map((b) => ({
-      node: b.u,
-      u: b.u,
-      dir: b.side,
-    }))
-  : school
-    ? schoolRows
-    : avenue
-      ? avenues.flatMap((road) => road.rows.map((c) => ({ ...c, road })))
-      : mall
-        ? boulevards.flatMap((r) => r.crossings.map((c) => ({ ...c, road: r })))
-        : junction
-          ? alferez.stripes
-          : feria
-            ? approaches
-            : signal
-              ? [
-                  {
-                    node: central.node,
-                    lo: central.rows[0],
-                    hi: central.rows[1],
-                    turn: 0,
-                  },
-                ]
-              : hoya
-                ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
-                : arenaCrossings;
+const crossings = branch
+  ? bands
+    ? [
+        {
+          node: pirezSurvey.bands[3][0].x,
+          u: pirezSurvey.bands[3][0].x,
+          dir: -1,
+        },
+      ]
+    : [pirezRow]
+  : bands
+    ? [schoolSurvey.bands[3], schoolSurvey.bands[4]].map((b) => ({
+        node: b.u,
+        u: b.u,
+        dir: b.side,
+      }))
+    : school
+      ? schoolRows
+      : avenue
+        ? avenues.flatMap((road) => road.rows.map((c) => ({ ...c, road })))
+        : mall
+          ? boulevards.flatMap((r) =>
+              r.crossings.map((c) => ({ ...c, road: r })),
+            )
+          : junction
+            ? alferez.stripes
+            : feria
+              ? approaches
+              : signal
+                ? [
+                    {
+                      node: central.node,
+                      lo: central.rows[0],
+                      hi: central.rows[1],
+                      turn: 0,
+                    },
+                  ]
+                : hoya
+                  ? [{ node: "Hoya", lo: park.fromU, hi: park.toU, turn: 0 }]
+                  : arenaCrossings;
 const way = hoya ? 32196776 : arenaWay;
 
 // Same initial velocity and full pedal at every crossing. A control
@@ -103,22 +118,31 @@ function stop(crossing, index, dir, film, control = false) {
             ? crossing.station - dir * 3.65
             : (crossing.lo + crossing.hi) / 2 - dir * 5.7;
   // In Siete Palmas dir selects a lane on a one-way carriageway.
-  const origin = school
-    ? at(u, laneCentre + dir * halfLane, albahaca)
-    : avenue
-      ? at(u, crossSection(road, u).main + (dir < 0 ? -road.gap : 0), road.site)
-      : mall || junction
-        ? at(u, dir * 1.56, axis)
-        : feria
-          ? radial(crossing, u, crossing.axis + dir * 1.56)
-          : hoya
-            ? at(u, dir * 1.56, site)
-            : courtPoint(crossing, u, dir * 1.65);
+  const origin =
+    branch && !bands
+      ? at(u, dir * 1.7, schoolAxis)
+      : school
+        ? at(u, laneCentre + dir * halfLane, albahaca)
+        : avenue
+          ? at(
+              u,
+              crossSection(road, u).main + (dir < 0 ? -road.gap : 0),
+              road.site,
+            )
+          : mall || junction
+            ? at(u, dir * 1.56, axis)
+            : feria
+              ? radial(crossing, u, crossing.axis + dir * 1.56)
+              : hoya
+                ? at(u, dir * 1.56, site)
+                : courtPoint(crossing, u, dir * 1.65);
   const c = vehicle(index, {
     ...origin,
     yaw:
       (school
-        ? albahaca.yaw
+        ? bands
+          ? albahaca.yaw
+          : schoolAxis.yaw
         : avenue
           ? road.site.yaw + Math.atan(road.slope)
           : mall || junction
@@ -136,21 +160,25 @@ function stop(crossing, index, dir, film, control = false) {
     mixed = 0,
     // Approach from the preceding lane, as in drive.ts. An untracked
     // nearest-centre query at the T junction favours the driveway.
-    edge = school
-      ? net.nearest(at(u - dir * 15, u < 0 ? -3.8 : 0, albahaca), 8).edge
-      : avenue
-        ? net.nearest(at(u - 5, 0, road.site), 8).edge
-        : mall
-          ? net.nearest(at(u - 5, dir * 1.56, axis), 8).edge
-          : junction
-            ? net.nearest(at(u - dir * 5, dir * 1.56, axis), 8).edge
-            : hoya
-              ? net.nearest(at(u - dir * 5, dir * 1.56, site), 8).edge
-              : 0;
+    edge =
+      branch && !bands
+        ? net.nearest(origin, 8).edge
+        : school
+          ? net.nearest(at(u - dir * 15, u < 0 ? -3.8 : 0, albahaca), 8).edge
+          : avenue
+            ? net.nearest(at(u - 5, 0, road.site), 8).edge
+            : mall
+              ? net.nearest(at(u - 5, dir * 1.56, axis), 8).edge
+              : junction
+                ? net.nearest(at(u - dir * 5, dir * 1.56, axis), 8).edge
+                : hoya
+                  ? net.nearest(at(u - dir * 5, dir * 1.56, site), 8).edge
+                  : 0;
   for (let n = 0; n < 120 * 6; n++) {
     if (n % 8 === 0) {
       edge = net.nearest(c, 8, false, edge).edge;
-      if (school)
+      if (branch && !bands) assert.equal(net.way(edge)[0], pirezWay);
+      else if (school)
         assert.ok(
           schoolWay(net.way(edge)[0]) && net.way(edge)[0] !== 158895484,
         );

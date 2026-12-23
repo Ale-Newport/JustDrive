@@ -1,5 +1,57 @@
 # Validación de JustDrive
 
+## Germán Pirez y las colas de Albahaca
+
+El 23 de diciembre de 2026 se reprodujo dos veces el [análisis de tres vuelos](palmas.md#germán-pirez-y-el-ceda-de-albahaca). Los dos resultados coincidieron byte por byte con [pirez.json](../core/pirez.json). Pasaron 421 pruebas de Node, cuatro de Python y la compilación. Vite mantiene el aviso de módulos de más de 500 kB. Las 42 rutas de regresión sumaron 1.243,71 km simulados, con 42 llegadas y cero reinicios.
+
+### La entrada al paso de peatones
+
+La [prueba de tráfico](../tools/pirez-traffic.mjs) combina las dos opciones de salida de cada brazo con ocho configuraciones de coches y velocidad inicial. A 30 Hz se comprueba la intersección de las carrocerías entre sí y con los peatones hasta que los coches alcanzan el final de su movimiento. Hay una serie de tres vehículos y otra de seis con dos por acceso.
+
+En la primera serie de colas en seco, 10 de los 64 escenarios seguían bloqueados tras 90 s. Dos coches giraban hacia el mismo paso y ocupaban la intersección mientras un tercero esperaba en el ceda. Se limitó la entrada al espacio libre ante la primera barra y se anticipó la decisión de prioridad. En la repetición final se obtuvieron estos resultados.
+
+| Coches | Firme | Escenarios completados | Tiempo hasta la última salida | Cruces peatonales en Germán Pirez | Contactos detectados |
+|---|---|---:|---:|---:|---:|
+| 3 | Seco | 64 de 64 | 19,07–32,57 s | 64 | 0 |
+| 3 | Mojado | 64 de 64 | 19,07–32,57 s | 64 | 0 |
+| 6 | Seco | 64 de 64 | 25,27–47,13 s | 64 | 0 |
+| 6 | Mojado | 64 de 64 | 25,27–47,13 s | 64 | 0 |
+
+Las [pruebas de trayectoria](../tests/pirez.test.ts) comprobaron los seis movimientos a 61 posiciones por tramo, dos tramos por movimiento y doce carrocerías. Ninguna de las 8.784 poses activó el contacto de neumático con el bordillo. Es un barrido geométrico. Las maniobras con dirección, deriva y suspensión pueden ocupar más espacio.
+
+En la [prueba de servicio de las líneas 35 y 26](../tools/transit-traffic.mjs) se observaron 160 visitas en seco y 160 con lluvia. Hubo 391 y 393 cruces peatonales completos en el conjunto de Albahaca, incluidos 80 en Germán Pirez en cada condición. No se detectaron bloqueos ni contactos en las comprobaciones del ensayo.
+
+### Frenada y rebajes de Germán Pirez
+
+Se [simularon 180 frenadas](../tools/arena-braking.mjs) a 120 Hz con doce vehículos. En el paso se parte a 3,65 y 5,70 m del centro, respectivamente, en ambos sentidos. Para las cuatro bandas se parte a 2,45 m de la primera en sentido Hoya. El control de cada pareja conserva el relieve y los 3 mm de agua y retira el efecto de la pintura. El aumento se calcula por pareja antes de obtener los extremos.
+
+| Lugar | Ensayos | Seco | Con lluvia | Control mojado | Aumento con pintura |
+|---|---:|---:|---:|---:|---:|
+| Paso a 30 km/h | 72 | 4,02–5,01 m | 6,53–7,76 m | 5,77–6,81 m | 0,65–1,02 m |
+| Paso a 40 km/h | 72 | 7,03–8,50 m | 11,28–12,97 m | 10,35–11,63 m | 0,80–1,40 m |
+| Bandas a 30 km/h | 36 | 3,95–4,82 m | 6,25–6,85 m | 5,92–6,66 m | 0,20–0,49 m |
+
+Al [cruzar los rebajes](../tools/central-ramp.mjs) a 13 km/h en punto muerto se observó pérdida de carga al retirar demasiado pronto el apoyo tras la acera. Se prolongó la transición posterior. En 48 subidas y 48 bajadas, con otros 96 controles sin relieve, las cuatro ruedas pasaron por apoyo mixto y mantuvieron carga positiva. Los extremos de carga por rueda fueron 0,605–1,288 veces la estática en subida y 0,555–1,457 en bajada. El recorrido relativo máximo de suspensión fue de 30,1 mm. Estas magnitudes describen el simulador y requieren comparación con vehículos instrumentados.
+
+![Salida hacia el este con lluvia y rejilla en el margen sur](media/pirez-rejilla.jpg)
+
+### Visibilidad y rendimiento en el cruce
+
+Se generaron [30 vistas](../tools/park-front.mjs) en cada modalidad de Chrome local. En alta, baja, lluvia y noche se localizaron sobre la calzada las 1.944 muestras de 200 trazos y 16 rejillas. Se comprobaron nueve postes, seis luminarias, 108 contactos de paragolpes y 42 puntos de los cerramientos por modalidad. Las siete franjas del nuevo paso registraron contrastes mínimos de 153, 153 y 74 en alta, baja y lluvia en escala de 0 a 255. De noche se comprobó la cobertura geométrica. En la regresión de Pintor Felo Monzón con lluvia se localizaron 2.151 muestras y pasaron los 540 contactos de poste.
+
+Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 iniciaron la conducción con lluvia desde Germán Pirez, alcanzaron 21 km/h en la prueba de movimiento y generaron el informe.
+
+En [Electron local](../tools/benchmark-desktop.mjs), desde **Albahaca · Hacia Hoya del Enamorado**, se midió un tramo corto en cabina con lluvia configurada a 3 mm, tráfico alto y calidad alta en un Apple M2 Max arm64 a 1.920 × 1.080. Se midieron ocho ventanas de presentación por arranque, con aceleración, frenada y espera.
+
+| Perfil | Menú | Entrada a la conducción | Intervalos | Frecuencia por ventana | Mayor intervalo |
+|---|---:|---:|---:|---:|---:|
+| Nuevo | 2,60 s | 7,73 s | 804 | 72,63–78,95 Hz | 26,7 ms |
+| Reutilizado | 2,62 s | 3,06 s | 821 | 70,96–81,28 Hz | 26,6 ms |
+
+Entre los avisos de iluminación y vista trasera transcurrieron 4,90 s en el primer perfil y 1,12 s en el segundo. Queda por aislar la causa de la diferencia durante la preparación. Tras comenzar a conducir, ninguno de los 1.625 intervalos observados superó 50 ms. Los resultados incluyen el compositor y no describen el rendimiento sostenido de una ruta larga.
+
+![Bandas de la entrada norte a Albahaca bajo la luz de los faros](media/pirez-bandas.jpg)
+
 ## Albahaca y las paradas 663 y 670
 
 El 23 de diciembre de 2026 se reprodujo dos veces el [levantamiento de Albahaca](../core/school-walk.json) con idéntico contenido byte a byte. Se contrastaron los centros de las 24 franjas en tres ortofotos y se documentó la [procedencia de los extremos y las bandas](palmas.md#los-pasos-del-ies-josé-saramago). Pasaron 412 pruebas de Node, cuatro de Python y la compilación. Vite avisó de tres módulos JavaScript de más de 500 kB antes de la compresión gzip. En los [42 recorridos a los 21 municipios](recorridos.md) se sumaron 1.243,71 km sin recolocaciones.

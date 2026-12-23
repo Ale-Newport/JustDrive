@@ -91,6 +91,7 @@ try {
         avenueOrigin,
         crossSection,
       } = await import("/core/avenue.ts");
+      const { pirez, pirezRow } = await import("/core/pirez.ts");
       const { albahaca, schoolStrokes, schoolDrains, schoolRows } =
         await import("/core/saramago.ts");
       await net.loadSurface();
@@ -109,14 +110,17 @@ try {
         const track = avenue
           ? avenues[arm < 8 ? arm >> 2 : arm - 8]
           : undefined;
+        const sideStreet = school && arm >= 4;
         const row = school
-          ? schoolRows[arm]
+          ? arm === 4
+            ? pirezRow
+            : schoolRows[arm]
           : arm < 8
             ? track?.rows[arm % 4]
             : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const local = school
-          ? at(mid, 0, albahaca)
+          ? at(mid, 0, sideStreet ? pirez : albahaca)
           : avenue
             ? at(mid, 0, track.site)
             : mall
@@ -142,7 +146,9 @@ try {
             school && name === "approach"
               ? net.point(222418, 0.1, true)
               : school
-                ? at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
+                ? sideStreet
+                  ? at(mid + u, arm === 5 ? -1.56 : 1.56, pirez)
+                  : at(mid + u, arm === 3 ? -1.7 : 2.3, albahaca)
                 : avenue
                   ? at(mid + u, crossSection(track, mid + u).main, track.site)
                   : mall
@@ -161,7 +167,9 @@ try {
         const c = vehicle(0, {
           ...site,
           yaw: school
-            ? albahaca.yaw + (arm === 3 ? Math.PI : 0)
+            ? sideStreet
+              ? pirez.yaw + (arm === 5 ? Math.PI : 0)
+              : albahaca.yaw + (arm === 3 ? Math.PI : 0)
             : avenue
               ? track.site.yaw + Math.atan(track.slope)
               : mall
@@ -198,12 +206,13 @@ try {
         }
         if (school) {
           view.world.avenueWalkers = [];
-          if (name === "walk") {
+          if (name === "walk" || name === "walkG") {
             const { SchoolCrossings } =
               await import("/core/school-crossings.ts");
             const people = new SchoolCrossings();
-            for (const t of [0, 3, 4, 9.76]) people.tick(t, c, [], []);
-            if (!people.walkers[0]?.walking)
+            for (const t of name === "walkG" ? [0, 5, 6, 9.5] : [0, 3, 4, 9.76])
+              people.tick(t, c, [], []);
+            if (!people.walkers[name === "walkG" ? 1 : 0]?.walking)
               throw Error("Sin peatón en Albahaca");
             view.world.avenueWalkers = people.walkers;
           }
@@ -252,14 +261,15 @@ try {
             index = -1;
           const belongs = ({ a, b }) => {
             if (school) {
-              const { u } = frame(
+              const { u, q } = frame(
                 {
                   x: (a[0] + b[0]) / 2 + albahaca.x,
                   z: (a[1] + b[1]) / 2 + albahaca.z,
                 },
                 albahaca,
               );
-              return u > 70 === (arm === 1);
+              if (q > 6.36 && u > 151) return arm === 4;
+              return arm !== 4 && u > 70 === (arm === 1);
             }
             if (avenue) {
               const { u, q } = frame(
@@ -534,9 +544,26 @@ try {
           }
           fixtures = { posts: posts.length, lit, impacts, occupied };
         }
+        let barriers;
+        if (school && name === "yardG") {
+          const { yardFence } = await import("/apps/web/albahaca.ts");
+          const { pirezRims, pirezSurvey } = await import("/core/pirez.ts");
+          const west = pirezSurvey.wall[0];
+          const points = [
+            [159, yardFence],
+            [west.intercept - 18 * west.slope, -18],
+            [172, -24],
+            ...pirezRims[5].map(({ back: [u, q] }) => [u - 0.12, q]),
+          ];
+          const hits = points.filter(([u, q]) =>
+            view.world.blocked(at(u, q, albahaca), 1.82, 4.35),
+          );
+          barriers = { hits: hits.length, count: points.length };
+        }
         const path = view.world.park;
         return {
           fixtures,
+          barriers,
           coverage,
           optics,
           contrast,
@@ -557,6 +584,18 @@ try {
     ? [
         ["zebra0", 12, 2, [0.32, 0.1, 10.48], [0, 0.1, 0], 0],
         ["zebra1", -12, 2, [0.32, 0.35, 10.48], [0, 0.35, 0], 1],
+        ["zebraG", 8.6, 2, [0.24, 0, 6.52], [0, 0.04, 0], 4],
+        ["yardG", 28, 2, [34, -8, 9], [3, 0.7, 0.5], 5],
+        ["depot", 128, 2, [150, 0.5, 2.1], [167, -19, 2], 2],
+        ["walkG", 30, 2, [27, -1.7, 1.34], [17, -1, 1.16], 5],
+        ["pirez", 29, 2, [26.15, -1.7, 1.58], [11, -1.85, 0.94], 5],
+        ["pirez-cab", 31, 1, null, null, 5],
+        ["yield", 26, 2, [15.8, -1.67, 1.57], [5, -2.61, 0.14], 5],
+        ["mouth", 29, 2, [21, -6.5, 12], [11, -0.1, 0], 5],
+        ["curve", 11, 2, [12, 1.74, 1.36], [22, 1.1, 0.58], 6],
+        ["drainG", 8, 2, [13.06, 2.38, 0.93], [14.5, 3.8, 0.14], 6],
+        ["entry", 174, 2, [155, 0.1, 17], [158, 4.4, 0], 3],
+        ["main", 180, 2, [177, -1.42, 1.64], [157, -1, 0.86], 3],
         ["centre", 65, 2, [68, 2.4, 1.66], [92, 2.4, 0.74], 2],
         ["cab", 47, 1, null, null, 3],
         ["north", 104, 2, [106, 2.38, 1.72], [131, 1.5, 0.4], 2],
@@ -722,7 +761,7 @@ try {
     await page.screenshot({
       path:
         (school
-          ? ".cache/school52-"
+          ? ".cache/school53-"
           : avenue
             ? ".cache/avenue51-"
             : mall
@@ -751,11 +790,15 @@ try {
             : ["10001", "01010", "00110", "10001", "10000"],
         );
       }
+    if (row.barriers) {
+      assert.ok(row.barriers.count > 30);
+      assert.equal(row.barriers.hits, row.barriers.count);
+    }
     if (row.fixtures)
       assert.deepEqual(
         row.fixtures,
         school
-          ? { posts: 7, lit: 5, impacts: 84, occupied: 0 }
+          ? { posts: 9, lit: 6, impacts: 108, occupied: 0 }
           : {
               posts: 45,
               lit: 25,
@@ -768,7 +811,9 @@ try {
       assert.equal(
         row.contrast.length,
         school
-          ? 12
+          ? shot[5] === 4
+            ? 7
+            : 12
           : junction
             ? [21, 10, 7, 7][shot[5]]
             : feria
@@ -782,9 +827,11 @@ try {
     assert.equal(
       row.way,
       school
-        ? row.name === "approach"
-          ? 1248256105
-          : 44886592
+        ? shot[5] >= 4
+          ? 158895468
+          : row.name === "approach"
+            ? 1248256105
+            : 44886592
         : avenue
           ? shot[5] === 0
             ? 31545156

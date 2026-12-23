@@ -23,11 +23,7 @@ import {
 import { patchGrip, type Patch } from "../core/surface.ts";
 import { vehicle, cars } from "../core/vehicle.ts";
 import { offset, schoolCurb } from "../core/parking.ts";
-import {
-  schoolSection,
-  southTie,
-  northTie,
-} from "../apps/web/school-street.ts";
+import { schoolSection, southTie } from "../apps/web/school-street.ts";
 
 const near = (a: number, b: number) =>
   assert.ok(Math.abs(a - b) < 1e-6, `${a} frente a ${b}`);
@@ -65,7 +61,7 @@ test("Albahaca · comparación de las franjas, las dársenas y el dibujo de la a
   assert.ok(
     survey.fence.q > 8.5 && survey.fence.q < 9 && survey.cells.length === 34,
   );
-  assert.equal(schoolMarks.length, 166);
+  assert.equal(schoolMarks.length, 200);
   for (const { q, width, lo, hi } of stripes) {
     const u = (lo + hi) / 2;
     near(schoolArea(point(u, q), albahaca.yaw, 0.21), 1);
@@ -106,8 +102,8 @@ test("Albahaca · las doce carrocerías reparten el apoyo de la rueda girada en 
 });
 
 test("Albahaca · la huella parcial de las once rejillas comparte posición con el material del visor", () => {
-  assert.equal(schoolGrates.length, 11);
-  for (const [i, { a, b, width }] of schoolGrates.entries()) {
+  assert.equal(schoolGrates.length, 16);
+  for (const [i, { a, b, width }] of schoolGrates.slice(0, 11).entries()) {
     const p = point((a[0] + b[0]) / 2, a[1]),
       m = schoolDrains[i];
     near(p.x, albahaca.x + (m.a[0] + m.b[0]) / 2);
@@ -158,11 +154,8 @@ test("Albahaca · la cota, el peralte y la colisión dejan pasar las ruedas en l
     }
 });
 
-test("El eje de Hoya conserva la vía de paso junto al acceso lateral y alcanza ambos extremos de Albahaca", () => {
-  for (const [u, i, t] of [
-    [southTie, 222417, 1],
-    [northTie, 30837, 0],
-  ]) {
+test("El eje de Hoya conserva la vía de paso junto al acceso lateral y alcanza el extremo sur de Albahaca", () => {
+  for (const [u, i, t] of [[southTie, 222417, 1]]) {
     for (const sign of [-1, 1]) {
       const p = point(...schoolSection(u, sign)),
         o = offset(net.point(i, t), 0, sign * 3.12);

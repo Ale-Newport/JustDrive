@@ -21,7 +21,10 @@ import {
 } from "../core/parking.ts";
 import { vehicle, cars, advance, step } from "../core/vehicle.ts";
 
-const school = process.argv.includes("--saramago");
+import { pirez, pirezRow, branchHalf } from "../core/pirez.ts";
+const branch = process.argv.includes("--pirez");
+const school = branch || process.argv.includes("--saramago");
+const schoolAxis = branch ? pirez : albahaca;
 const avenue = process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
 const junction = process.argv.includes("--alferez");
@@ -48,7 +51,7 @@ function run(index, side, direction, film, flat, arm) {
   const spec = cars[index],
     u = school || avenue || mall ? arm.u : curb ? 0 : arm ? arm.station : 1.15;
   const edge = school
-    ? net.nearest(at(u - 3, 0, albahaca), 8).edge
+    ? net.nearest(at(u - 3, 0, schoolAxis), 8).edge
     : avenue
       ? net.nearest(at(u - 3, 0, arm.road.site), 8).edge
       : mall
@@ -60,7 +63,9 @@ function run(index, side, direction, film, flat, arm) {
             : 20019;
   const lip = (x) =>
     school
-      ? schoolWidth + side * laneCentre
+      ? branch
+        ? branchHalf
+        : schoolWidth + side * laneCentre
       : avenue
         ? side > 0
           ? crossSection(arm.road, x).right
@@ -75,7 +80,7 @@ function run(index, side, direction, film, flat, arm) {
   const front = (1 - spec.staticFront) * spec.base;
   const q = side * (lip(u) - direction * 0.74);
   const contact = school
-    ? at(u, q, albahaca)
+    ? at(u, q, schoolAxis)
     : avenue
       ? at(u, q, arm.road.site)
       : mall
@@ -123,7 +128,7 @@ function run(index, side, direction, film, flat, arm) {
   for (let n = 0; n < 4 / step; n++) {
     const hub = offset(c, front, 0);
     const p = school
-      ? frame(hub, albahaca)
+      ? frame(hub, schoolAxis)
       : avenue
         ? frame(hub, arm.road.site)
         : mall
@@ -206,25 +211,27 @@ function run(index, side, direction, film, flat, arm) {
   }
   return { min, peak, move, travel, drift };
 }
-const locations = school
-  ? schoolRows
-  : avenue
-    ? avenues.flatMap((road) =>
-        road.rows.map((z) => ({ road, node: z.node, u: (z.lo + z.hi) / 2 })),
-      )
-    : mall
-      ? boulevards.flatMap((road) =>
-          road.crossings.map((z, i) => ({
-            road,
-            node: z.node,
-            u: i ? road.length : 0,
-          })),
+const locations = branch
+  ? [pirezRow]
+  : school
+    ? schoolRows
+    : avenue
+      ? avenues.flatMap((road) =>
+          road.rows.map((z) => ({ road, node: z.node, u: (z.lo + z.hi) / 2 })),
         )
-      : junction
-        ? alferez.stripes
-        : process.argv.includes("--feria")
-          ? approaches
-          : [undefined];
+      : mall
+        ? boulevards.flatMap((road) =>
+            road.crossings.map((z, i) => ({
+              road,
+              node: z.node,
+              u: i ? road.length : 0,
+            })),
+          )
+        : junction
+          ? alferez.stripes
+          : process.argv.includes("--feria")
+            ? approaches
+            : [undefined];
 for (const direction of [1, -1]) {
   const rows = [];
   for (const arm of locations)

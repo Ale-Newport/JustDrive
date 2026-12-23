@@ -63,6 +63,10 @@ for (const [app, type, opts] of [
         await page.locator("#street").innerText(),
         /Alférez Provisional/,
       );
+    } else if (process.argv.includes("--pirez")) {
+      await page.click("#place");
+      await page.locator('[data-go="venue:29"]').click();
+      assert.match(await page.locator("#street").innerText(), /Germán Pirez/);
     } else if (process.argv.includes("--bus")) {
       await page.click("#place");
       await page.locator('[data-go="venue:7"]').click();

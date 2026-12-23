@@ -378,6 +378,14 @@ Para recorrerlo en sentido contrario, elige **Guagua 35 · Hoya del Enamorado (I
 
 ![Paso de peatones con lluvia entre Hoya y las dos paradas](media/albahaca-paso.jpg)
 
+### El ceda de Germán Pirez
+
+En **Punto de partida → Germán Pirez · Ceda el paso en Albahaca**, activa el tráfico y entra en cabina. El primer paso tiene siete franjas. Observa las dos aceras y deja libre el paso si hay cola. Tras el paso aparece el triángulo del ceda. Mira a ambos lados de Albahaca antes de girar. A la izquierda quedan el instituto y la salida hacia Hoya del Enamorado.
+
+![Vista desde el compacto al acercarse con lluvia al cruce de Albahaca](media/pirez-cabina.jpg)
+
+Para llegar desde el norte, elige **Albahaca · Hacia Hoya del Enamorado**. Busca las cuatro bandas antes del cruce y la calle que entra por la izquierda. Prueba el mismo recorrido con lluvia. Los neumáticos pierden agarre de forma progresiva al pisar las marcas blancas. Puedes consultar [las distancias simuladas y los controles sin pintura](pruebas.md#germán-pirez-y-las-colas-de-albahaca).
+
 ### Frenada en Manuel de Falla
 
 Entra en **Academia → 8. Frenada progresiva**. La demostración usa el compacto automático y no guarda una sesión. Elige **Preparar salida** y luego **Iniciar conducción** para practicar con tu coche y tus ajustes. Si buscas el paso sin el ejercicio, elige **Paso elevado de Manuel de Falla** como punto de partida en conducción libre.

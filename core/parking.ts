@@ -36,6 +36,7 @@ import {
   westCurb,
   kerbHeight,
 } from "./matias.ts";
+import { pirezSegments } from "./pirez.ts";
 import { albahaca, curb, laneCentre, schoolLip } from "./saramago.ts";
 import {
   homeLength,
@@ -214,15 +215,20 @@ export function curbContact(c: Vehicle, bay: Bay): Contact | undefined {
 }
 
 export function schoolCurb(c: Vehicle) {
-  return straightCurb(
-    c,
-    offset(albahaca, 0, laneCentre),
-    curb,
-    -7.5,
-    148,
-    0,
-    0.34,
-    schoolLip,
+  return (
+    straightCurb(
+      c,
+      offset(albahaca, 0, laneCentre),
+      curb,
+      -7.5,
+      148,
+      0,
+      0.34,
+      schoolLip,
+    ) ??
+    (c.z < 10664 && c.z > 10610 && c.x < 45990
+      ? polylineCurb(c, pirezSegments)
+      : undefined)
   );
 }
 

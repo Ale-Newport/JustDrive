@@ -144,7 +144,8 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const school = process.argv.includes("--saramago");
+  const fromNorth = process.argv.includes("--pirez");
+  const school = fromNorth || process.argv.includes("--saramago");
   const avenue = process.argv.includes("--avenue");
   const mall = process.argv.includes("--mall");
   const junction = process.argv.includes("--alferez");
@@ -180,7 +181,9 @@ async function drive(page, url, module) {
       .locator('[data-go^="venue:"]')
       .filter({
         hasText: school
-          ? "Guagua 35 · Albahaca hacia La Ballena"
+          ? fromNorth
+            ? "Albahaca · Hacia Hoya del Enamorado"
+            : "Guagua 35 · Albahaca hacia La Ballena"
           : avenue
             ? "Semáforo · Avenida Pintor Felo Monzón"
             : mall

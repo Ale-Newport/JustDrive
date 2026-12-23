@@ -1,3 +1,4 @@
+import { pirez, branchHalf, pirezRow } from "./pirez.ts";
 import type { Walker } from "./crossing.ts";
 import type { Pose } from "./network.ts";
 import { at, frame } from "./light-frame.ts";
@@ -5,7 +6,7 @@ import { albahaca, curb, laneCentre, schoolRows } from "./saramago.ts";
 
 type Body = Pose & { v?: number; bus?: number };
 type Trip = { start: number; direction: number; depart?: number };
-const span = curb + 0.82;
+const rows = [...schoolRows, pirezRow];
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
@@ -14,14 +15,18 @@ export class SchoolCrossings {
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
-    const here = frame(player, albahaca);
-    for (const [j, row] of schoolRows.entries()) {
+    for (const [j, row] of rows.entries()) {
+      const branch = row === pirezRow;
+      const axis = branch ? pirez : albahaca;
+      const span = (branch ? branchHalf : curb) + 0.82,
+        centre = branch ? 0 : laneCentre;
+      const here = frame(player, axis);
       if (Math.hypot(here.u - row.u, here.q) > 195) {
         this.trips[j] = undefined;
         continue;
       }
       const trip = (this.trips[j] ??= {
-        start: time + 3 + j * 8,
+        start: time + (branch ? 5 : 3 + j * 8),
         direction: j ? -1 : 1,
       });
       if (time < trip.start) continue;
@@ -29,11 +34,10 @@ export class SchoolCrossings {
       // Both lanes share the same zebra. A bus leaving either platform or a
       // vehicle committed to the bend into Hoya can still be in the crossing.
       const unsafe = (p: Body) => {
-        const { u, q } = frame(p, albahaca);
+        const { u, q } = frame(p, axis);
         const d = row.u - u;
-        if (Math.abs(q - laneCentre) > span + 0.6 || Math.abs(d) > 96)
-          return false;
-        const v = (p.v ?? 0) * Math.cos(p.yaw - albahaca.yaw);
+        if (Math.abs(q - centre) > span + 0.6 || Math.abs(d) > 96) return false;
+        const v = (p.v ?? 0) * Math.cos(p.yaw - axis.yaw);
         const bus = p.bus !== undefined;
         const margin = bus ? 7.3 : 4.7;
         return (
@@ -56,12 +60,8 @@ export class SchoolCrossings {
           ? 0
           : Math.min(1, ((time - trip.depart) * 1.31) / (2 * span));
       this.walkers.push({
-        ...at(
-          row.u,
-          laneCentre + trip.direction * span * (2 * progress - 1),
-          albahaca,
-        ),
-        yaw: albahaca.yaw + (trip.direction * Math.PI) / 2,
+        ...at(row.u, centre + trip.direction * span * (2 * progress - 1), axis),
+        yaw: axis.yaw + (trip.direction * Math.PI) / 2,
         walking: trip.depart !== undefined,
         progress,
       });

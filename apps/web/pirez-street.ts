@@ -1,0 +1,189 @@
+import type { Batch, V } from "./world.ts";
+import { at } from "../../core/light-frame.ts";
+import { albahaca } from "../../core/saramago.ts";
+import {
+  branchAxis,
+  branchHalf,
+  pirezRims,
+  spine,
+  arm,
+  outer,
+  sideRoad,
+  corners,
+  mouth,
+  pirezPaving,
+  pirezRow,
+  type Rim,
+} from "../../core/pirez.ts";
+import { member } from "./matias.ts";
+import type { Trunk } from "../../core/contact.ts";
+type UV = [number, number];
+type Project = (u: number, q: number, h?: number) => V;
+function lerp(a: UV, b: UV, t: number): UV {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+export function pirezStreet(
+  b: Batch,
+  props: Batch,
+  pavement: Batch,
+  inside: (x: number, z: number) => boolean,
+  road: number,
+  f: Project,
+  posts: Trunk[],
+) {
+  const owns = (p: UV) => {
+    const { x, z } = at(...p, albahaca);
+    return inside(x, z);
+  };
+  // The two transverse grids and the fans meet at q=6.35. Only one
+  // sector emits each slab, even on the cell boundary through the bend.
+  for (const branch of [false, true]) {
+    const cuts = branch ? arm : spine,
+      profile = branch ? sideRoad : outer,
+      n = branch ? 8 : 10;
+    const lane = (u: number, i: number) =>
+      f(...lerp(profile(u, -1), profile(u, 1), i / n));
+    for (let j = 1; j < cuts.length; j++) {
+      const a = cuts[j - 1],
+        r = cuts[j];
+      if (!owns(lerp(profile(a, -1), profile(r, 1), 0.5))) continue;
+      for (let i = 0; i < n; i++)
+        pavement.quad(
+          lane(a, i),
+          lane(r, i),
+          lane(r, i + 1),
+          lane(a, i + 1),
+          road,
+        );
+    }
+  }
+  for (const rim of corners) {
+    const centre: UV = [rim.at(-1)!.edge[0], mouth];
+    if (!owns(centre)) continue;
+    const point = (j: number, t: number) =>
+      f(...lerp(centre, rim[j].edge, t / 8));
+    for (let i = 1; i < rim.length; i++) {
+      pavement.tri(f(...centre), point(i - 1, 1), point(i, 1), road);
+      for (let k = 1; k < 8; k++)
+        pavement.quad(
+          point(i - 1, k),
+          point(i - 1, k + 1),
+          point(i, k + 1),
+          point(i, k),
+          road,
+        );
+    }
+  }
+  for (const path of pirezRims) {
+    for (let j = 1; j < path.length; j++) {
+      const a = path[j - 1],
+        r = path[j],
+        mid = lerp(a.edge, r.edge, 0.5);
+      if (!owns(mid)) continue;
+      const pt = (s: Rim, d: number, h: number) =>
+        f(...lerp(s.edge, s.back, d / s.depth), h);
+      const face = (
+        d: number,
+        e: number,
+        y: number,
+        Y: number,
+        color: number,
+      ) =>
+        b.quad(
+          pt(a, d, a.height + y),
+          pt(r, d, r.height + y),
+          pt(r, e, r.height + Y),
+          pt(a, e, a.height + Y),
+          color,
+        );
+      face(0, 0, -0.31, -0.019, 0x897e70);
+      face(0, 0.026, -0.019, 0, 0xd4cfc5);
+      face(0.026, 0.18, 0, 0, j % 8 ? 0xbdb9ae : 0xcac6bc);
+      face(0.18, 0.24, 0, -0.008, 0x897f74);
+      const x = (a.station + r.station) * 0.5;
+      const step = a.branch && x > pirezRow.lo && x < pirezRow.hi;
+      const guide = step && Math.abs(x - pirezRow.u) < 0.22;
+      const tile = (s: Rim, d: number) =>
+        pt(
+          s,
+          d,
+          s.branch
+            ? pirezPaving(s.station, d)
+            : 0.136 + 0.008 * Math.max(0, Math.min(1, (d - 0.84) / 1.7)),
+        );
+      const shade = a.dark ? 0x8e8d87 : 0xc5c1b6;
+      for (const [lo, hi, c, id] of [
+        [0.24, 0.84, step ? 0xbd6243 : shade, step ? -3 : -2],
+        [0.84, Infinity, guide ? 0xc4775c : shade, guide ? -8 : -2],
+      ] as const) {
+        const left = Math.min(hi, a.depth),
+          right = Math.min(hi, r.depth);
+        b.quad(tile(a, lo), tile(r, lo), tile(r, right), tile(a, left), c);
+        b.pavement.panel(
+          b.xyz.length,
+          id,
+          a.station,
+          r.station,
+          lo,
+          lo,
+          right,
+          left,
+        );
+      }
+      b.quad(
+        f(...a.back, 0.144),
+        f(...r.back, 0.144),
+        f(...r.back, -0.36),
+        f(...a.back, -0.36),
+        0x897d6a,
+      );
+      if (a.branch && mid[0] < branchAxis) {
+        const wall = (s: Rim, h: number) => f(s.back[0] - 0.12, s.back[1], h);
+        b.quad(
+          wall(a, -0.42),
+          wall(r, -0.42),
+          wall(r, 1.02),
+          wall(a, 1.02),
+          0xa7947f,
+        );
+        member(props, wall(a, 1.05), wall(r, 1.05), 0.28, 0.11, 0xd6cbb7);
+        member(props, wall(a, 2.4), wall(r, 2.4), 0.036, 0.035, 0x404f4c);
+        if (j % 3 === 1)
+          member(props, wall(a, 1), wall(a, 2.44), 0.059, 0.063, 0x384849);
+        for (let i = 0; i < 4; i++) {
+          const [u, q] = lerp(a.back, r.back, i / 4);
+          props.beam(
+            f(u - 0.11, q, 1.07),
+            f(u - 0.11, q, 2.39),
+            0.012,
+            0x6a7165,
+          );
+        }
+      }
+    }
+  }
+  // The yield marking is visible in all three flights. The vertical
+  // support is an interpretation, outside the turning envelope.
+  const u = 162.62,
+    q = 11.46;
+  if (owns([u, q])) {
+    const p = at(u, q, albahaca);
+    posts.push({ x: p.x, z: p.z, radius: 0.052, fixture: "yield" });
+    props.beam(f(u, q, -0.3), f(u, q, 2.85), 0.052, 0x69757a);
+    props.beam(f(u, q, 0.16), f(u, q, 0.33), 0.087, 0x4e5658);
+    const y = f(u, q, 2.61)[1];
+    const tri = (w: number, t: number, c: number) => {
+      const pt = (a: number, h: number): V => {
+        const [x, , z] = f(u + a, q + t);
+        return [x, y + h, z];
+      };
+      props.tri(pt(-w, 0.58 * w), pt(w, 0.58 * w), pt(0, -1.15 * w), c);
+    };
+    tri(0.493, 0.052, 0x4c5051);
+    tri(0.48, 0.068, 0xf4eee1);
+    tri(0.452, 0.075, 0xb32c20);
+    tri(0.322, 0.082, 0xfffcf4);
+    for (const h of [2.41, 2.73])
+      props.beam(f(u - 0.13, q, h), f(u + 0.13, q, h), 0.025, 0x9b9d96);
+  }
+}

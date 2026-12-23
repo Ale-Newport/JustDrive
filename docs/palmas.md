@@ -343,6 +343,26 @@ Al oeste se localizaron catorce regiones alargadas y brillantes en la ortofoto m
 
 En [los datos reproducibles](../core/transit.json), los campos de medidas de la ortofoto son `crossings`, `lines` y `yard` del SCNE. Los ejes de referencia, rutas, paradas, pistas y huerto proceden de OpenStreetMap. Las licencias y atribuciones se detallan [más abajo](#datos-y-licencias).
 
+### Germán Pirez y el ceda de Albahaca
+
+En la [calle Germán Pirez «Ajedrecista»](https://www.openstreetmap.org/way/158895468), el [paso 1716711833](https://www.openstreetmap.org/node/1716711833) queda a unos 21 m del eje de Albahaca. El [análisis](../geo/pirez.py) prolonga el sistema de referencia del instituto. La distancia longitudinal crece hacia el norte y la transversal hacia el este. Los [resultados](../core/pirez.json) conservan por separado las lecturas de máxima actualidad, 2021 y 2018 sobre los mismos tres [recortes PNOA del SCNE](../geo/north.json) de 20 cm por píxel.
+
+| Elemento | Evidencia y decisión |
+|---|---|
+| Paso de peatones | En 2021 y 2018 se detectan las siete franjas tanto en sección transversal como a lo largo de cada trazo. Un vehículo oculta parte del paso en máxima actualidad y solo tres superan ambos filtros. Se usan las siete de 2021, de 53 a 58 cm de ancho aparente y unos 4 m de largo. |
+| Bordes de calzada | Las medianas de 31 perfiles por lado dan una anchura de 7,35 m en máxima actualidad, 7,10 m en 2021 y 7,05 m en 2018. Se usa el mismo vuelo que para las franjas. |
+| Barras del paso | Los centros están a 16,64 y 25,16 m al este del eje en máxima actualidad. Ambas se identifican en 29 perfiles por línea en cada vuelo. Se ha completado su longitud en los márgenes. |
+| Ceda el paso | Aparecen seis trazos discontinuos en los tres vuelos. El triángulo se extiende aproximadamente desde 8,70 hasta 12,05 m del eje en máxima actualidad. Se estima el grosor de sus lados. En Albahaca se interrumpe la línea central con tres trazos a la altura de la bocacalle. |
+| Aproximación desde el norte | Se distinguen cuatro bandas de 56 a 60 cm en máxima actualidad. Entre 52 y 53 perfiles por banda superan el filtro. El mismo criterio no las detecta en 2018 ni en 2021. Se añaden tres paños oscuros en la acera y un punto de luz estimado a partir de una sombra visible en 42 de 51 perfiles. |
+
+![Cruce visto desde arriba con el triángulo, la línea discontinua y las bandas de Albahaca](media/pirez-ceda.jpg)
+
+Al oeste se ajustó un límite oblicuo de la parcela mediante contraste con dos líneas paralelas a 90 cm. Entre 230 y 231 de los 231 perfiles por vuelo superan el umbral. La cubierta rojiza sigue un rectángulo de área mínima de 37,5 m² detectado solo en máxima actualidad. Su elevación, los cerramientos y los contenedores son interpretaciones. Se desconoce el uso actual de la parcela.
+
+Al este se han distribuido matas en 64 celdas de 2 × 2 m con más del 24 % de píxeles de tono verde en máxima actualidad. Solo nueve cumplen el mismo criterio en al menos un vuelo histórico. Las fechas, las sombras y la estacionalidad limitan la comparación. El método no determina especies ni alturas.
+
+Se estimaron los radios de las esquinas, la transición hacia el tramo de calle más estrecho, la señal vertical, las dos rampas táctiles y cinco rejillas. Falta medir sus cotas y contrastar sobre el terreno la prioridad señalizada, los accesos y la continuidad de las aceras hacia el este.
+
 ## Manuel de Falla y reductores
 
 Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 142 posiciones insulares y quedan 16 por revisar. El inventario depende de las etiquetas y de la cobertura del mapa.

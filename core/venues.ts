@@ -214,6 +214,22 @@ export const venues = [
     z: 11667,
     road: { x: 46350, z: 11704.6 },
   },
+  {
+    name: "Germán Pirez · Ceda el paso en Albahaca",
+    way: 158895468,
+    x: 45968.7,
+    z: 10647.9,
+    road: { x: 45978.812, z: 10649.308 },
+    reverse: true,
+  },
+  {
+    name: "Albahaca · Hacia Hoya del Enamorado",
+    way: 44886592,
+    x: 45948.2,
+    z: 10645.6,
+    road: { x: 45950.51, z: 10623.358 },
+    reverse: true,
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

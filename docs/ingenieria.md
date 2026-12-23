@@ -51,6 +51,36 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Germán Pirez y las dos esquinas de Albahaca
+
+La [sección del cruce](../core/pirez.ts) prolonga Albahaca desde los 148 hasta los 187,19 m en el eje del instituto. La rama hacia el este ocupa otros 23,38 m a partir del borde de la calzada. Los dos perfiles terminan en la sección genérica de la red. Cada esquina une el asfalto mediante un abanico y redondea el bordillo con sus propios radios. Las siete polilíneas del [visor](../apps/web/pirez-street.ts) también definen los 176 tramos de contacto alto de los neumáticos. Los cerramientos del [recinto](../apps/web/pirez-lot.ts) se comprueban contra la carrocería.
+
+Se proyecta la huella de cada rueda sobre 200 trazos y 16 rejillas en el conjunto de Albahaca y Germán Pirez. El paso transversal usa el mismo perfil de baldosa y rebaje que el del instituto. La contribución del rebaje al apoyo se atenúa entre los 2,54 y 5,60 m de profundidad para que el final de la acera no introduzca un escalón artificial bajo el eje trasero.
+
+Las [seis trayectorias](../core/pirez-lanes.ts) se recorren por distancia sobre curvas cúbicas. Se ordenan los conflictos por aproximación, maniobra y distancia a la espera. Se anticipa el tráfico prioritario que alcanzaría esa posición en menos de 3,6 s y se proyecta el movimiento del jugador y de las guaguas durante cinco segundos. Una segunda entrada hacia el este espera si hay un coche entre la esquina y el paso. La petición del peatón sigue activa hasta que recorre los 8,74 m entre ambas aceras. Las velocidades, separaciones y los tiempos de decisión son parámetros del simulador.
+
+Para reproducir el levantamiento se usan las tres imágenes del IES descritas en [las fuentes de Las Palmas](palmas.md#germán-pirez-y-el-ceda-de-albahaca). Las pruebas de navegador local usan el servidor de desarrollo.
+
+```sh
+.venv/bin/python geo/pirez.py
+node --import tsx --test tests/{pirez,school-walk}.test.ts
+node --import tsx tools/arena-braking.mjs --pirez
+node --import tsx tools/arena-braking.mjs --pirez --forty
+node --import tsx tools/arena-braking.mjs --pirez --bands
+node --import tsx tools/central-ramp.mjs --pirez
+node --import tsx tools/pirez-traffic.mjs
+node --import tsx tools/pirez-traffic.mjs --rain
+node --import tsx tools/pirez-traffic.mjs --queue
+node --import tsx tools/pirez-traffic.mjs --queue --rain
+node tools/park-front.mjs --saramago
+node tools/park-front.mjs --saramago --low
+node tools/park-front.mjs --saramago --rain
+node tools/park-front.mjs --saramago --night
+node tools/browsers.mjs http://127.0.0.1:5173/ --water --pirez
+npm run build
+node tools/benchmark-desktop.mjs --pirez
+```
+
 ## Albahaca junto al IES José Saramago
 
 El [análisis de tres vuelos](../geo/school_walk.py) usa el eje local de [la línea 35](../core/transit.json). La coordenada longitudinal aumenta desde Hoya hacia el norte y la transversal hacia el este. La anchura de las marcas se estima a media prominencia y sus extremos por el gradiente de brillo entre la franja y las dos zonas de asfalto vecinas. Los códigos de origen 0, 1, 2 y −1 corresponden a máxima actualidad, 2021, 2018 y estimación. Los campos de contraste histórico del paso siguen el orden 2021, 2018. Para los paños de la acera se toma 2021 de referencia y se compara con máxima actualidad y 2018.

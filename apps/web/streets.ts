@@ -1,3 +1,6 @@
+import { at as schoolAt } from "../../core/light-frame.ts";
+import { albahaca } from "../../core/saramago.ts";
+import { pirezSurvey } from "../../core/pirez.ts";
 import { haraldPavement, flickEdges, nearHarald } from "../../core/harald.ts";
 import {
   nearUpper,
@@ -376,6 +379,17 @@ function branch(b: Batch, a: V, d: V, r: number, tip: number) {
     );
 }
 
+// Sample the measured green patches once, then use the same instanced
+// foliage material, lighting and wind as the other gardens in the sector.
+const pirezBeds = new Map<number, [number, number, number][]>();
+for (const [u, q, fraction] of pirezSurvey.cover) {
+  const { x, z } = schoolAt(u, q, albahaca);
+  const key = Math.floor(x / 160) * 512 + Math.floor(z / 160);
+  const tiles = pirezBeds.get(key) ?? [];
+  tiles.push([x, z, fraction]);
+  pirezBeds.set(key, tiles);
+}
+
 export function streets(
   group: T.Group,
   b: Batch,
@@ -388,12 +402,75 @@ export function streets(
   trunks: Trunk[] = [],
   sway = new T.Uniform(new T.Vector3()),
 ) {
-  const features = net.palmas?.layers[key];
-  if (!features) return;
+  const features = net.palmas?.layers[key] ?? [];
+  const beds = pirezBeds.get(key);
+  if (!features.length && !beds) return;
   const H = (x: number, z: number) => net.height(x, z);
   const crowns: T.Matrix4[] = [],
     colors: T.Color[] = [];
   const m = new T.Object3D();
+  for (const [x, z, fraction] of beds ?? []) {
+    const random = rng(Math.round(x * 13 + z * 411));
+    const size = 1.12 + fraction * 1.72,
+      base = H(x, z) - 0.23;
+    const hue = random() > 0.5 ? 0x899355 : 0x71804d;
+    // Root each clump in the local slope. Dry leaves and stems break up
+    // the silhouette at eye level, below the translucent canopy.
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4 + random(),
+        radius = 0.38 + 0.73 * random();
+      const cx = x + Math.cos(a) * radius,
+        cz = z + Math.sin(a) * radius;
+      const y = H(cx, cz) - 0.054;
+      const length = (0.16 + 0.42 * random()) * size;
+      const root: V = [cx, y, cz];
+      if (i < 2) props.beam(root, [x, base + 0.52 * size, z], 0.05, 0x645237);
+      for (let j = 0; j < 14; j++) {
+        const angle = j * 2.399 + random() * 0.44,
+          r = length * (0.23 + random() * 0.46);
+        const dx = r * Math.cos(angle),
+          dz = r * Math.sin(angle);
+        const h = length * (0.18 + random() * 0.58);
+        const color = [0x74713c, 0x5c592c, 0x868145, 0xae9052][
+          Math.floor(random() * 4)
+        ];
+        const left: V = [
+          cx + dx * 0.49 - dz * 0.15,
+          y + 0.77 * h,
+          cz + dz * 0.49 + dx * 0.15,
+        ];
+        const right: V = [
+          cx + dx * 0.49 + dz * 0.15,
+          y + 0.71 * h,
+          cz + dz * 0.49 - dx * 0.15,
+        ];
+        props.tri(root, left, right, 0x57512e);
+        props.tri(left, right, [cx + dx, y + h, cz + dz], color);
+      }
+    }
+    for (let i = 0; i < (quality === 0 ? 4 : 8); i++) {
+      const a = i * 2.399 + random() * 0.45;
+      m.position.set(
+        x + Math.cos(a) * 0.58,
+        base + size * (0.22 + 0.24 * random()),
+        z + Math.sin(a) * 0.58,
+      );
+      m.scale.set(
+        size * (0.88 + 0.34 * random()),
+        size * (0.74 + 0.46 * random()),
+        1,
+      );
+      m.rotation.set(
+        i % 4 === 2 ? -1.27 : random() * 0.7 - 0.29,
+        a,
+        random() * 0.54 - 0.27,
+        "YXZ",
+      );
+      m.updateMatrix();
+      crowns.push(m.matrix.clone());
+      colors.push(new T.Color(hue).multiplyScalar(0.69 + 0.55 * random()));
+    }
+  }
   for (const [kind, id, ...coords] of features) {
     if (
       (kind === "bus_stop" &&

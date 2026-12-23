@@ -1,3 +1,5 @@
+import { pirezStreet } from "./pirez-street.ts";
+import { pirezRims, pirezSurvey } from "../../core/pirez.ts";
 import type { Trunk } from "../../core/contact.ts";
 import {
   albahaca,
@@ -23,8 +25,7 @@ import type { Batch, V } from "./world.ts";
 
 // Both outer sections meet the offset cross-sections of the next
 // unsurveyed graph segments. Keep the landings level through both zebras.
-export const southTie = -16.8021802474,
-  northTie = 157.1923926322;
+export const southTie = -16.8021802474;
 // The east slip lane terminates at the same node as Hoya del Enamorado.
 // Keep the two incoming mouths separate up to the end of the island.
 const slip = (side: number): [number, number] => [
@@ -36,7 +37,7 @@ const paving = schoolSurvey.paving.map((p) => [
   p.u + p.length * 0.5,
 ]);
 function stations() {
-  const cuts = [southTie, -7.5, 148, 153.95, northTie, ...paving.flat()];
+  const cuts = [southTie, -7.5, 148, ...paving.flat()];
   for (const row of schoolRows)
     cuts.push(
       row.lo - 1.07,
@@ -46,7 +47,7 @@ function stations() {
       row.hi,
       row.hi + 1.07,
     );
-  for (let i = -16; i <= 157; i += 1.02)
+  for (let i = -16; i < 148; i += 1.02)
     if (!cuts.some((d) => Math.abs(i - d) < 0.035)) cuts.push(i);
   return cuts.sort((x, y) => x - y);
 }
@@ -56,16 +57,13 @@ export function schoolSection(
   side: number,
   d = 0,
 ): [number, number] {
-  const south = u < 0;
-  const t = south
-    ? Math.max(0, (-7.5 - u) / (-7.5 - southTie))
-    : Math.max(0, (u - 148) / (northTie - 148));
+  const t = Math.max(0, (-7.5 - u) / (-7.5 - southTie));
   const offset = side * (3.12 + d);
-  const bend = south ? 0.3203557087345341 : -0.01378891803420168;
+  const bend = 0.3203557087345341;
   return [
     u - t * offset * Math.sin(bend),
     (1 - t) * (laneCentre + side * (curb + d)) +
-      t * ((south ? -2.450865 : 0.10816) + offset * Math.cos(bend)),
+      t * (-2.450865 + offset * Math.cos(bend)),
   ];
 }
 function outside(u: number, s: number, d = 0): [number, number] {
@@ -86,6 +84,11 @@ const gutters = [-1, 1].flatMap((side) =>
     }),
   ),
 );
+for (const rim of pirezRims)
+  for (let i = 1; i < rim.length; i++)
+    gutters.push(
+      schoolLocal({ a: rim[i - 1].edge, b: rim[i].edge, width: 1.49 }),
+    );
 const bindSchool = streetMask(
   albahaca,
   schoolStrokes,
@@ -146,16 +149,6 @@ export function schoolStreet(
       2.1,
     );
   }
-  const north = at(158, 0, albahaca);
-  if (inside(north.x, north.z))
-    link(
-      schoolSection(northTie, -1),
-      [160.149087, -3.052909],
-      [160.120132, -5.152709],
-      schoolSection(northTie, -1, 2.58),
-      0.144,
-      0.122,
-    );
   const join = at(-20, 3, albahaca);
   if (inside(join.x, join.z)) {
     const [u, q] = slip(-1),
@@ -213,8 +206,6 @@ export function schoolStreet(
     const guide = step && Math.abs(mid - step.u) < 0.22;
     const band = paving.some(([lo, hi]) => lo < mid && hi > mid);
     for (const s of [-1, 1]) {
-      // Clear the start of Germán Pirez to the north-east.
-      if (s > 0 && mid > 153.95) continue;
       const pt = (x: number, d: number, h: number) => f(...outside(x, s, d), h);
       function edge(
         start: number,
@@ -265,8 +256,9 @@ export function schoolStreet(
       );
     }
   }
+  pirezStreet(b, props, pavement, inside, road, f, posts);
   bindSchool(pavement);
-  for (const { u } of schoolSurvey.lamps) {
+  for (const { u } of [...schoolSurvey.lamps, pirezSurvey.lamp]) {
     const q = 6.96;
     const p = at(u, q, albahaca);
     if (!inside(p.x, p.z)) continue;
