@@ -32,7 +32,7 @@ Se añadieron [tres salidas](docs/uso.md#salida-sur-de-la-lateral-de-alférez) p
 
 Se corrigieron la invasión de la acera sobre el aparcamiento, el cambio de calle espurio durante el descenso y el peralte antes del cruce. Los doce coches completaron [192 recorridos en seco y con agua](docs/pruebas.md#salida-sur-de-la-lateral-de-alférez) sin tocar bordillos ni aparcados. Los 384 encuentros de tráfico en la boca sur mantuvieron una separación mínima de 1,19 m entre coches en circulación.
 
-Pasaron 475 pruebas de Node, cuatro de Python y la compilación. Se verificaron las tres salidas en Edge, Firefox y WebKit. En dos arranques locales de Electron a 1080p en M2 Max, la [prueba con lluvia y tráfico alto](docs/pruebas.md#comprobación-visual-y-rendimiento) registró entre 55,78 y 64,40 fotogramas por segundo en ventanas cortas. El primer arranque tardó 14,57 s en cargar la escena. La versión distribuida de escritorio sigue en 0.3.0.
+Pasaron 475 pruebas de Node, cuatro de Python y la compilación. Se verificaron las tres salidas en Edge, Firefox y WebKit y en Chrome en la web pública. En dos arranques locales de Electron a 1080p en M2 Max, la [prueba con lluvia y tráfico alto](docs/pruebas.md#comprobación-visual-y-rendimiento) registró entre 59,47 y 69,07 fotogramas por segundo en la serie con frenada antes de la curva. La carga de la escena varió de 3,41 a 14,57 s entre las series. La versión distribuida de escritorio sigue en 0.3.0.
 
 Queda por reconstruir el extremo norte, resolver un encuentro de frente con el jugador dentro del tramo estrecho y contrastar sobre el terreno la señalización, la circulación permitida, los desniveles, los bajos y el mobiliario.
 

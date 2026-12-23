@@ -16,7 +16,10 @@ const oval = process.argv.includes("--diaz");
 const traceFrames = process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
-const mouth = process.argv.includes("--mouth");
+const uphill = process.argv.includes("--mouth-up"),
+  downhill = process.argv.includes("--mouth-down");
+const mouth = uphill || downhill || process.argv.includes("--mouth");
+const lateral = mouth && !uphill && !downhill;
 const fork = mouth || process.argv.includes("--fork");
 const palms = fork || process.argv.includes("--palms");
 const rise = palms || process.argv.includes("--rise");
@@ -78,7 +81,11 @@ for (const launch of ["new", "reuse"]) {
                     ? palms
                       ? fork
                         ? mouth
-                          ? "Alférez Provisional · Salida sur de la lateral"
+                          ? uphill
+                            ? "Alférez Provisional · Subida hacia La Feria"
+                            : downhill
+                              ? "Alférez Provisional · Bajada hacia la lateral"
+                              : "Alférez Provisional · Salida sur de la lateral"
                           : "Alférez Provisional · Paso junto a la isleta"
                         : "Alférez Provisional · Paso de las palmeras"
                       : "Germán Pirez · Subida a Alférez"
@@ -252,7 +259,9 @@ for (const launch of ["new", "reuse"]) {
       if (moving) {
         if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
         // Brake before the yield line on the short approaches.
-        if (short && sample === 3) await page.keyboard.down("s");
+        // The tangent of the service lane hits a parked car after ten metres.
+        if (short && sample === (lateral ? 2 : 3))
+          await page.keyboard.down("s");
         if (!short && sample > 1 && sample < 7) {
           if (speed < 18) await page.keyboard.down("w");
           else await page.keyboard.up("w");
@@ -290,7 +299,13 @@ for (const launch of ["new", "reuse"]) {
             };
             requestAnimationFrame(tick);
           }),
-        short && sample < 4 ? 950 : moving ? 1700 : 8500,
+        lateral && sample === 1
+          ? 600
+          : short && sample < 4
+            ? 950
+            : moving
+              ? 1700
+              : 8500,
       );
       assert.ok(result.intervals > 1);
       assert.match(await page.innerText("#cycle"), /Conductor/);
@@ -325,7 +340,11 @@ for (const launch of ["new", "reuse"]) {
                     ? palms
                       ? fork
                         ? mouth
-                          ? ".cache/benchmark-mouth-"
+                          ? uphill
+                            ? ".cache/benchmark-mouth-up-"
+                            : downhill
+                              ? ".cache/benchmark-mouth-down-"
+                              : ".cache/benchmark-mouth-"
                           : ".cache/benchmark-fork-"
                         : ".cache/benchmark-palms-"
                       : ".cache/benchmark-rise-"
@@ -380,6 +399,18 @@ for (const launch of ["new", "reuse"]) {
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
+    if (mouth) {
+      const report = await page.innerText("dialog");
+      // Holding S during setup also counts as a brake application.
+      assert.match(report, /\b(?:1 frenada|2 frenadas) · /);
+      assert.doesNotMatch(report, /Contacto con |Colisión con /);
+      console.log(
+        JSON.stringify({
+          launch,
+          braking: report.split("\n").filter((l) => /Máx\.|frenada/.test(l)),
+        }),
+      );
+    }
     await page.waitForTimeout(2000);
     console.log(JSON.stringify({ launch, after: await memory() }));
   } finally {

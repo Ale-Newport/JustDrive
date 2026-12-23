@@ -144,7 +144,10 @@ async function drive(page, url, module) {
   const flick = process.argv.includes("--harald");
   const oval = process.argv.includes("--diaz");
   const arena = process.argv.includes("--arena");
-  const mouth = process.argv.includes("--mouth");
+  const uphill = process.argv.includes("--mouth-up"),
+    downhill = process.argv.includes("--mouth-down");
+  const mouth = uphill || downhill || process.argv.includes("--mouth");
+  const lateral = mouth && !uphill && !downhill;
   const fork = mouth || process.argv.includes("--fork");
   const palms = fork || process.argv.includes("--palms");
   const rise = palms || process.argv.includes("--rise");
@@ -200,7 +203,11 @@ async function drive(page, url, module) {
                   ? palms
                     ? fork
                       ? mouth
-                        ? "Alférez Provisional · Salida sur de la lateral"
+                        ? uphill
+                          ? "Alférez Provisional · Subida hacia La Feria"
+                          : downhill
+                            ? "Alférez Provisional · Bajada hacia la lateral"
+                            : "Alférez Provisional · Salida sur de la lateral"
                         : "Alférez Provisional · Paso junto a la isleta"
                       : "Alférez Provisional · Paso de las palmeras"
                     : "Germán Pirez · Subida a Alférez"
@@ -245,10 +252,13 @@ async function drive(page, url, module) {
     await page.keyboard.press("c");
   await page.keyboard.down("w");
   await page.waitForFunction(
-    () => Number(document.querySelector("#speed").textContent) > 21,
+    (target) => Number(document.querySelector("#speed").textContent) > target,
+    lateral ? 14 : 21,
   );
   await page.keyboard.up("w");
-  if (!flick && !oval)
+  // Brake on the tangent before the lateral curves past the parking row.
+  // Both main-road approaches have enough room for the longer test.
+  if (!flick && !oval && !lateral)
     await page.waitForFunction(
       (slope) =>
         (slope ? /0[.,]0[4-9] km/ : /0[.,]0[3-9] km/).test(
@@ -272,4 +282,8 @@ async function drive(page, url, module) {
   const report = await page.innerText("dialog");
   console.log(report.slice(0, 480));
   assert.match(report, road);
+  if (mouth) {
+    assert.match(report, /1 frenada/);
+    assert.doesNotMatch(report, /Contacto con |Colisión con /);
+  }
 }

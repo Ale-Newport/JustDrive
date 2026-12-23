@@ -59,6 +59,8 @@ La [formación de la calzada](../core/pirez-fork.ts) adelanta el cambio de peral
 
 El eje recto de la lateral cruza el carril de bajada. La búsqueda anterior podía cambiar de calle durante unos centímetros al circular de frente. El [seguimiento del giro](../core/terrace-traffic.ts) compara el rumbo y la distancia al arco de los agentes de tráfico. Proyecta dos veces la posición sobre su tangente y conserva el segmento previo en caso de empate dentro del arco. No se modifican los identificadores del grafo.
 
+El recorrido automático en cabina acelera y frena en línea recta. En la lateral frena antes de llegar al primer vehículo aparcado. El ensayo del giro completo aplica también la dirección. La prueba contra la web pública requiere que la compilación local y la desplegada coincidan.
+
 Con el mapa preparado y las ortofotos `saramago21.jpg`, `saramago18.jpg` y `saramago.jpg` en `.cache`, se puede reconstruir el análisis. Las comprobaciones del navegador usan el servidor de desarrollo en el puerto 5173.
 
 ```sh
@@ -77,6 +79,10 @@ do
 done
 npm run build
 node tools/benchmark-desktop.mjs --mouth
+for start in --mouth --mouth-up --mouth-down
+do
+  node tools/streaming.mjs https://ale-newport.github.io/JustDrive/ "$(basename dist/assets/index-*.js .js)" "$start"
+done
 ```
 
 ## Peatones y rasantes en el paseo de Siete Palmas
