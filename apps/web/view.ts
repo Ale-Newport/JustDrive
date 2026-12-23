@@ -864,7 +864,14 @@ export class View {
           this.buses.set(p.bus, bus);
         }
         bus.model.visible = true;
-        bus.animate(p, world.net, t, autoLights);
+        bus.animate(
+          p,
+          world.net,
+          t,
+          autoLights,
+          s.weather === 2,
+          this.rain?.material.uniforms.light.value ?? 1,
+        );
         return;
       }
       const i = p.slot ?? visibleCars;

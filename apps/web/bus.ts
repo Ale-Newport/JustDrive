@@ -1,3 +1,4 @@
+import { CoachGlass } from "./coach-glass.ts";
 import { ContactShade } from "./contact-shade.ts";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -131,6 +132,7 @@ export class Guagua {
   brake = enamel(0xa21812);
   front = enamel(0xe4f3fc);
   blink = [enamel(0xa75810), enamel(0xa75810)];
+  readonly screen: CoachGlass;
   private readonly shade = new ContactShade(busBody);
   constructor(direction: number) {
     const { line, destination } = lineDisplay(direction);
@@ -307,11 +309,8 @@ export class Guagua {
     panel(glass, 0, 1.822, -5.092, 2.095, 1.433, 0.034).rotation.x = 0.072;
     panel(trim, 0, 2.691, -5.068, 2.191, 0.451, 0.16, 0.073);
     sign(display, 0, 2.693, -5.157, 1.991, 0.299, Math.PI);
-    for (const x of [-0.51, 0.49]) {
-      panel(trim, x, 1.372, -5.173, 0.029, 0.691, 0.024).rotation.z = -0.66;
-      panel(trim, x + 0.191, 1.614, -5.178, 0.046, 0.882, 0.031).rotation.z =
-        -0.176;
-    }
+    this.screen = new CoachGlass(trim, combine);
+    g.add(this.screen.root);
     panel(trim, 0, 0.65, -5.182, 1.229, 0.15, 0.025);
     panel(silver, 0, 0.661, -5.196, 0.915, 0.025, 0.024);
     // Tailgate, cooling intake, high stop light and route repeater.
@@ -387,7 +386,15 @@ export class Guagua {
     }
     this.model.name = "Guagua " + line + " · " + destination;
   }
-  animate(a: Coach, net: Network, t: number, lights: boolean) {
+  animate(
+    a: Coach,
+    net: Network,
+    t: number,
+    lights: boolean,
+    rain = false,
+    illumination = 1,
+  ) {
+    this.screen.update(t, a.bus, rain, illumination);
     const h = (d: number, q: number) => net.roadHeight(offset(a, d, q), a.edge);
     const heights = this.wheels.map(
       (w, i) => h(-w.position.z, w.position.x) + (a.lifts?.[i] ?? 0),
