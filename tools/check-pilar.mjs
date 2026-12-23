@@ -3,6 +3,7 @@ import survey from "../core/barry.json";
 import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
 import { barryCars } from "../core/barry.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
+import { plazaPaths } from "../core/plaza-foot.ts";
 import { plazaCars } from "../core/barranco.ts";
 import { crossingLevel } from "../apps/web/street-gait.ts";
 import { cars } from "../core/vehicle.ts";
@@ -250,6 +251,13 @@ export function checkPilar(world, net, west = true) {
           test(p, crossingLevel(p, portal), "soles", 0.02);
         }
       }
+    }
+    for (const path of plazaPaths) {
+      for (let j = 0; j <= 180; j++)
+        for (const side of [-0.118, -0.098, 0, 0.098, 0.118]) {
+          const p = at((j / 180) * path.length, side, path.outward);
+          test(p, crossingLevel(p, path), "footways", 0.018);
+        }
     }
     for (const [x, z, u, v] of [
       [-271.3, -15.4, -272.13, -20.71],

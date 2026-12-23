@@ -52,12 +52,84 @@ export const plazaFinish = `
       diffuseColor.rgb*=1.-k*(.17+.54*smoothstep(.54,.77,aggregate*.59+.41*gcNoise(p*9.)));
     }
   }
+  if(distance(vColor.rgb,vec3(.1845,.1248,.0482))<.009){
+    float mulch=gcNoise(p*10.4);
+    diffuseColor.rgb=mix(vec3(.086,.062,.032),vec3(.203,.149,.079),smoothstep(.24,.76,.58*aggregate+.42*mulch));
+    diffuseColor.rgb*=.78+.49*grain;
+  }
   if(distance(vColor.rgb,vec3(.571,.492,.386))<.019){
     vec2 grid=abs(fract(mat2(.86,-.51,.51,.86)*p/.68)-.5);
     float seam=smoothstep(.453,.5,max(grid.x,grid.y));
     diffuseColor.rgb*=1.+.27*(aggregate-.55)-.26*seam;
   }
  }`;
+
+// Small clusters within garden 1300774478. These are illustrative
+// details under the canopy. No trunks or new collision geometry.
+export const plazaPlants = [
+  [-249.18, 7.44],
+  [-249.6, 8.48],
+  [-249.2, 9.36],
+  [-248.08, 10.19],
+  [-248.37, 11.43],
+  [-247.84, 5.62],
+  [-247.1, 4.92],
+  [-245.2, 3.98],
+  [-242.72, 2.24],
+  [-241.76, 2.06],
+  [-240.97, 1.42],
+  [-239.12, 1.57],
+  [-237.72, 0.69],
+  [-237.03, 1.29],
+  [-236.02, 1.68],
+  [-235.91, 2.7],
+];
+function undergrowth(
+  b: Batch,
+  own: (x: number, z: number) => boolean,
+  pos: (x: number, z: number, h?: number) => V,
+  quality: number,
+) {
+  for (const [i, [x, z]] of plazaPlants.entries()) {
+    if (!own(x, z)) continue;
+    const [X, Y, Z] = pos(x, z, 0.12);
+    const count = quality ? 19 : 8;
+    for (let j = 0; j < count; j++) {
+      const a = i * 8.46 + j * 2.39996;
+      const t = (j + 0.5) / count;
+      const size = 0.68 + 0.25 * Math.sin(a * 7.12) + 0.12 * Math.cos(x * 7);
+      const c = Math.cos(a),
+        s = Math.sin(a);
+      const w = (0.027 + 0.024 * t) * size;
+      const reach = (0.46 - 0.31 * t) * size;
+      const high = (0.18 + 0.41 * t) * size;
+      const point = (d: number, q: number, h: number): V => [
+        X + c * d * reach - s * q * w,
+        Y + h * high,
+        Z + s * d * reach + c * q * w,
+      ];
+      const root = point(0.03, 0, -0.11);
+      const tip = point(1, 0.1, 0.54 + 0.66 * t);
+      const mid = point(0.57, 0, 0.81);
+      for (const dir of [-1, 1]) {
+        const edge = point(0.56, dir, 0.69);
+        const outer = j % 6 === 0 && t < 0.41;
+        b.tri(
+          root,
+          edge,
+          mid,
+          outer ? 0x796842 : dir === 1 ? 0x414f33 : 0x53673e,
+        );
+        b.tri(
+          mid,
+          edge,
+          tip,
+          outer ? 0xa38a54 : dir === 1 ? 0x758749 : 0x85995a,
+        );
+      }
+    }
+  }
+}
 
 export function plazaFurniture(
   b: Batch,
@@ -66,6 +138,7 @@ export function plazaFurniture(
   posts: Trunk[],
   quality: number,
 ) {
+  undergrowth(b, own, pos, quality);
   const pole = (p: V, radius: number) =>
     posts.push({ x: p[0], z: p[2], radius });
   const frame = (u: number, v: number, dir: number, h: number) => {
@@ -224,19 +297,25 @@ export function plazaFurniture(
   }
   const [x, z] = survey.post;
   if (own(x, z)) {
-    const f = frame(x, z, 1.17, 0.112);
+    const f = frame(x, z, 1.17, 0.143);
     pole(f(0, 0, 0), 0.245);
     for (const [h, H, w, color] of [
-      [-0.16, 0.16, 0.51, 0x4f5656],
-      [0.16, 1.32, 0.48, 0xe4aa22],
-      [1.32, 1.37, 0.5, 0xbf8514],
-      [1.37, 1.47, 0.42, 0xf7ba27],
+      [-0.16, 0.061, 0.543, 0x444846],
+      [0.061, 0.19, 0.507, 0x363c3d],
+      [0.19, 0.237, 0.505, 0xb48422],
+      [0.237, 1.31, 0.48, 0xe4aa22],
+      [1.31, 1.352, 0.492, 0xb27b17],
+      [1.352, 1.392, 0.527, 0xf6b826],
+      [1.392, 1.427, 0.492, 0xd19315],
+      [1.427, 1.46, 0.44, 0xf7ba27],
+      [1.46, 1.481, 0.336, 0xf1ba34],
     ]) {
-      for (let j = 0; j < 12; j++) {
+      const count = quality ? 32 : 12;
+      for (let j = 0; j < count; j++) {
         const side = (k: number, t: number) =>
           f(
-            Math.cos((k * Math.PI) / 6) * w * 0.5,
-            Math.sin((k * Math.PI) / 6) * w * 0.5,
+            Math.cos((k * 2 * Math.PI) / count) * w * 0.5,
+            Math.sin((k * 2 * Math.PI) / count) * w * 0.5,
             t,
           );
         b.quad(side(j, h), side(j + 1, h), side(j + 1, H), side(j, H), color);
@@ -245,8 +324,8 @@ export function plazaFurniture(
     }
     member(
       b,
-      f(-0.15, -0.229, 1.2),
-      f(0.15, -0.229, 1.2),
+      f(-0.15, -0.244, 1.2),
+      f(0.15, -0.244, 1.2),
       0.046,
       0.072,
       0x1f292f,
@@ -259,6 +338,43 @@ export function plazaFurniture(
       0.04,
       0x335875,
     );
+    if (quality) {
+      const strip = (
+        a: number,
+        h: number,
+        c: number,
+        H: number,
+        q: number,
+        w: number,
+        color: number,
+      ) => member(b, f(a, q, h), f(c, q, H), w, w, color);
+      // Recessed collection panel, hinge, lock, post slot and envelope.
+      for (const [w, h, q, col] of [
+        [0.28, 0.39, -0.224, 0x8e611b],
+        [0.254, 0.362, -0.233, 0xdda223],
+        [0.17, 0.145, -0.243, 0x294257],
+        [0.149, 0.128, -0.253, 0xf0e3c9],
+      ])
+        member(b, f(-w / 2, q, 0.733), f(w / 2, q, 0.733), 0.023, h, col);
+      strip(-0.11, 0.6, -0.11, 0.84, -0.254, 0.012, 0xaa7118);
+      strip(0.101, 0.684, 0.101, 0.72, -0.251, 0.024, 0x494e4e);
+      for (const s of [-1, 1]) {
+        strip(s * 0.091, 1.077, 0, 1.002, -0.239, 0.011, 0x253c53);
+        strip(s * 0.091, 1.077, s * 0.091, 0.969, -0.23, 0.011, 0x253c53);
+        strip(0, 0.969, s * 0.091, 0.969, -0.238, 0.012, 0x253c53);
+      }
+      for (let j = 0; j < 4; j++)
+        strip(
+          -0.052,
+          0.776 - j * 0.025,
+          0.053,
+          0.776 - j * 0.025,
+          -0.269,
+          0.006,
+          0x47535b,
+        );
+      strip(-0.166, 1.254, 0.166, 1.254, -0.273, 0.024, 0xfed065);
+    }
   }
   // Low rims stay outside the carriageway and follow the ground at
   // metre intervals instead of spanning the full length of the garden.

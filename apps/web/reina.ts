@@ -1,6 +1,7 @@
 import type { Batch, V } from "./world.ts";
 import type { Pair } from "../../core/pilar.ts";
 import { member } from "./matias.ts";
+import patches from "../../core/plaza-play.json";
 import { diagonal } from "../../core/reina.ts";
 
 // OSM garden 552401411 and playground 1300774477 in the local grid.
@@ -122,6 +123,17 @@ export const reinaFinish = `
  }
 `;
 
+// Use both resolved pairs. The older image has just one separable
+// cluster, so it cannot establish an angle between the two structures.
+export const playCentres = patches["reina-oeste.jpg"].map((p, i) => {
+  const old = patches["reina-oeste21.jpg"][i];
+  return p.centre.map((v, k) => (v + old.centre[k]) * 0.5);
+});
+const [[westX, westZ], [eastX, eastZ]] = playCentres;
+const playSpan = Math.hypot(eastX - westX, eastZ - westZ);
+const c = (eastX - westX) / playSpan,
+  s = (eastZ - westZ) / playSpan;
+
 export function reinaPark(
   b: Batch,
   own: (x: number, z: number) => boolean,
@@ -149,56 +161,127 @@ export function reinaPark(
       }
     }
   }
-  // Small twin platforms, a sloping slide, rungs and a slat bench.
-  if (own(-236.19, 9.65)) {
-    const [x, y, z] = pos(-236.19, 9.65, 0.18);
+  // The posts, railings, bridge and chute are interpretations. The
+  // roof peaks use the centres of the two recurring coloured patches.
+  if (own(eastX, eastZ)) {
+    const [x, y, z] = pos(eastX, eastZ, 0.18);
     const p = (u: number, v: number, h: number): V => [
-      x + u * 0.88 - v * 0.475,
+      x + u * c - v * s,
       y + h,
-      z + u * 0.475 + v * 0.88,
+      z + u * s + v * c,
     ];
-    const rail = (a: V, d: V, width: number, c: number) =>
-      member(b, a, d, width, width, c);
-    for (let j = 0; j < 2; j++) {
-      const u = j * -2.3,
-        color = j ? 0x335e91 : 0x369283;
-      for (const s of [-1, 1])
+    const rail = (a: V, d: V, width: number, color: number) =>
+      member(b, a, d, width, width, color);
+    const deck = 1.04;
+    const west = -playSpan;
+    for (const [j, u] of [0, west].entries()) {
+      const color = j ? 0x335e91 : 0x369283;
+      const light = j ? 0x537cad : 0x55af9c;
+      for (const dir of [-1, 1]) {
         for (const t of [-1, 1]) {
-          rail(
-            p(u + 0.56 * s, 0.55 * t, -0.33),
-            p(u + 0.56 * s, 0.55 * t, 2.02),
-            0.085,
-            0x844d30,
-          );
-          const A = p(u + 0.73 * s, 0.73 * t, 2),
-            B = p(u - 0.73 * s, 0.73 * t, 2),
-            C = p(u, 0.0, 2.48);
-          if (s === 1) b.tri(A, B, C, color);
-          if (t === 1) b.tri(A, p(u + 0.73 * s, -0.73 * t, 2), C, color);
+          const a = u + dir * 0.55,
+            d = t * 0.54;
+          rail(p(a, d, -0.24), p(a, d, 2.1), 0.093, 0x985e34);
+          rail(p(a, d, -0.12), p(a, d, 0.18), 0.117, 0x46525b);
+          if (quality) rail(p(a, d, 1.94), p(a, d, 2.12), 0.116, light);
         }
-      member(b, p(u, -0.58, 1.04), p(u, 0.58, 1.04), 1.25, 0.12, 0xba7936);
-      for (const s of [-1, 1])
-        for (const h of [1.32, 1.68])
+        rail(
+          p(u - 0.54, dir * 0.54, 1.76),
+          p(u + 0.54, dir * 0.54, 1.76),
+          0.062,
+          color,
+        );
+        for (let i = 0; i < 6; i++) {
+          const a = u - 0.416 + i * 0.166;
           rail(
-            p(u - 0.58, s * 0.55, h),
-            p(u + 0.58, s * 0.55, h),
-            0.055,
-            color,
+            p(a, dir * 0.54, deck),
+            p(a, dir * 0.54, 1.72),
+            0.064,
+            i % 2 ? light : color,
           );
+        }
+      }
+      const top = p(u, 0, 2.53);
+      for (let i = 0; i < 4; i++) {
+        const end = (k: number) =>
+          p(
+            u + (k % 4 < 2 ? -0.72 : 0.72),
+            k % 4 === 0 || k % 4 === 3 ? -0.73 : 0.73,
+            2.09,
+          );
+        const a = end(i),
+          d = end(i + 1);
+        b.tri(a, d, top, i % 2 ? color : light);
+        member(b, a, d, 0.053, 0.08, color);
+        if (quality) rail(a, top, 0.046, light);
+      }
     }
-    member(b, p(-1.72, 0, 1.04), p(-0.58, 0, 1.04), 0.89, 0.12, 0xbb8443);
-    for (const s of [-1, 1]) {
-      rail(p(-1.72, s * 0.41, 1.64), p(-0.58, s * 0.41, 1.64), 0.058, 0xc1ac61);
-      rail(p(-2.31, s * 0.41, 1.04), p(-4.69, s * 0.41, 0.24), 0.108, 0x2d83ad);
-      rail(p(0.5, s * 0.4, 1.24), p(1.33, s * 0.4, -0.23), 0.071, 0x466459);
+    const panels = Math.ceil((playSpan + 1.17) / 0.147);
+    const size = (playSpan + 1.17) / panels;
+    for (let i = 0; i < panels; i++) {
+      const u = west - 0.585 + (i + 0.5) * size;
+      member(
+        b,
+        p(u, -0.585, deck - 0.065),
+        p(u, 0.585, deck - 0.065),
+        size - 0.006,
+        0.13,
+        i % 2 ? 0xa16434 : 0xb6773b,
+      );
     }
-    member(b, p(-2.31, 0.0, 1), p(-4.67, 0, 0.18), 0.76, 0.083, 0x92a9ad);
-    for (let j = 0; j < 5; j++)
+    for (const dir of [-1, 1]) {
+      const v = dir * 0.51;
+      rail(p(west + 0.5, v, 1.7), p(-0.5, v, 1.7), 0.059, 0xe29d3f);
+      rail(p(west + 0.5, v, 1.28), p(-0.5, v, 1.28), 0.045, 0xe29d3f);
+      rail(p(0.47, v, 1.46), p(0.83, v, 1.46), 0.055, 0xe1b44d);
+      rail(p(0.83, v, 1.46), p(1.43, v, 0.29), 0.055, 0xe1b44d);
       rail(
-        p(0.54 + 0.14 * j, -0.4, 1 - 0.19 * j),
-        p(0.54 + 0.14 * j, 0.4, 1 - 0.19 * j),
-        0.055,
-        0xc49847,
+        p(0.51, dir * 0.37, deck),
+        p(1.29, dir * 0.37, -0.13),
+        0.082,
+        0x45645a,
+      );
+    }
+    for (let j = 0; j < 5; j++) {
+      const h = 0.16 + j * 0.176;
+      member(
+        b,
+        p(1.13 - 0.118 * j, -0.37, h),
+        p(1.13 - 0.118 * j, 0.37, h),
+        0.14,
+        0.073,
+        0xc29255,
+      );
+    }
+    // A flat entry and an up-curving runout avoid abrupt ends.
+    const slide = [
+      [0.51, 1.025],
+      [0.84, 1.025],
+      [1.14, 0.927],
+      [2.12, 0.421],
+      [2.44, 0.329],
+      [2.81, 0.302],
+    ];
+    for (let i = 1; i < slide.length; i++) {
+      const [a, h] = slide[i - 1],
+        [d, H] = slide[i];
+      member(b, p(west - a, 0, h), p(west - d, 0, H), 0.71, 0.075, 0xb6ccd1);
+      for (const dir of [-1, 1])
+        member(
+          b,
+          p(west - a, dir * 0.363, h + 0.079),
+          p(west - d, dir * 0.363, H + 0.079),
+          0.071,
+          0.223,
+          0x387ca0,
+        );
+    }
+    for (const dir of [-1, 1])
+      rail(
+        p(west - 2.42, dir * 0.246, -0.135),
+        p(west - 2.42, dir * 0.246, 0.307),
+        0.059,
+        0x43575c,
       );
   }
   for (const [x, z, a] of [

@@ -13,7 +13,7 @@ import {
   planting,
   plazaFinish,
 } from "./barranco.ts";
-import { stopIsland } from "../../core/barranco.ts";
+import { stopIsland, plazaWalks } from "../../core/barranco.ts";
 import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
 import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
@@ -158,7 +158,7 @@ const letterBoxApron = pave([
   [-272.79, -28.76],
   [-272.21, -25.83],
   [-270.39, -20.71],
-  // Keep the 132 mm infill behind the sloping kerb on both tracks.
+  // Keep the infill behind the sloping kerb on both tracks.
   [-269.75, -16.55],
   [-272.42, -13.68],
   [-273.47, -15.58],
@@ -323,7 +323,17 @@ export function pilarScene(
     const point =
       rows === platform
         ? (x: number, z: number) => pos(x, z, platformLevel(x, z))
-        : pos;
+        : rows === letterBoxApron || rows === playApron
+          ? (x: number, z: number) => {
+              const w = plazaWalks[rows === letterBoxApron ? 0 : 1];
+              const dx = x + 46365.48 - w.axis.x,
+                dz = z + 10128.6 - w.axis.z;
+              const c = Math.cos(w.axis.yaw),
+                s = Math.sin(w.axis.yaw);
+              const d = Math.max(0, dz * c - dx * s - w.half);
+              return pos(x, z, reinaSlab(Math.abs(dx * c + dz * s), d) - 0.008);
+            }
+          : pos;
     for (const { a, b: end, l, L, r, R } of rows) {
       if (!own((a + end) * 0.5, (l + L + r + R) * 0.25)) continue;
       // A nearly north-south edge can change station by more than ten
@@ -380,8 +390,8 @@ export function pilarScene(
   surface(cornerPaving, 0xb2a898, 0.098);
   for (const paving of barryPaving) surface(paving, 0xada698, 0.123);
   ridgeWall(props, own, pos, posts, quality);
-  surface(letterBoxApron, 0xada698, 0.132);
-  surface(playApron, 0xada698, 0.115);
+  surface(letterBoxApron, 0xada698);
+  surface(playApron, 0xada698);
   surface(play, 0x503d46, 0.154);
   surface(garden, 0x76693d, 0.149);
   surface(slope, 0x85684e, 0.022);

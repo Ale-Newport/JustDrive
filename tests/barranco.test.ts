@@ -199,3 +199,110 @@ test("La salida conserva la espera por peatones, guagua y tráfico de Virgen del
   assert.equal(reserve(), Infinity);
   assert.equal(p.done, true);
 });
+
+test("Plaza · acceso desde el buzón y el parque en ambos sentidos, fuera de la reserva", async () => {
+  const { SchoolCrossings } = await import("../core/school-crossings.ts");
+  const { plazaPaths } = await import("../core/plaza-foot.ts");
+  const { crossingGround, streetGait } =
+    await import("../apps/web/street-gait.ts");
+  const { at } = await import("../core/light-frame.ts");
+  const people = new SchoolCrossings(),
+    watch = plazaPoint(-267, 15);
+  const stats = plazaPaths.map(() => ({
+    before: 0,
+    after: 0,
+    joins: 0,
+    complete: 0,
+    previous: undefined as undefined | import("../core/crossing.ts").Walker,
+  }));
+  for (let i = 0; i < 190 * 30; i++) {
+    people.tick(i / 30, watch, [], []);
+    for (const [j, path] of plazaPaths.entries()) {
+      const stat = stats[j],
+        node = path.node;
+      const person = people.walkers.find(
+        (w) => w.leg?.footway === node || w.crossingNode === node,
+      );
+      if (!person) {
+        stat.previous = undefined;
+        continue;
+      }
+      const leg = person.leg!;
+      if (leg.footway) {
+        assert.ok(
+          !people.requested.has(node) && !people.reinaOccupied.has(node),
+        );
+        if (stat.complete > 0) stat.after++;
+        else stat.before++;
+        const base = net.height(person.x, person.z);
+        const ground = crossingGround(
+          person,
+          (x, z) => net.height(x, z),
+          base,
+        )!;
+        const stance = streetGait(
+          leg.distance,
+          person.walking,
+          1,
+          1,
+          ground,
+          leg,
+        );
+        for (const shoe of [stance.left, stance.right])
+          assert.ok(shoe.soleY > 0.015 && shoe.soleY < 0.32);
+        const box = plazaPoint(survey.post[0], survey.post[1]);
+        assert.ok(distance(person, box) > 0.9);
+      } else {
+        assert.ok(people.requested.has(node));
+        if (person.progress === 1) stat.complete++;
+      }
+      if (stat.previous) {
+        assert.ok(distance(person, stat.previous) < 0.046);
+        if (leg.footway !== stat.previous.leg!.footway) {
+          stat.joins++;
+          const old = stat.previous;
+          const look = (w: typeof old) =>
+            w.yaw +
+            streetGait(w.leg!.distance, w.walking, 1, 1, undefined, w.leg).turn;
+          assert.ok(Math.abs(angle(look(old) - look(person))) < 0.009);
+          assert.ok(distance(at(0, 0, path.outward), person) < 0.05);
+        }
+      }
+      stat.previous = person;
+    }
+  }
+  for (const s of stats)
+    assert.ok(
+      s.before > 100 && s.after > 100 && s.joins >= 2 && s.complete === 2,
+      JSON.stringify(s),
+    );
+});
+
+test("Plaza · los centros de las cubiertas conservan el par visible en dos vuelos y las plantas quedan en el jardín", async () => {
+  const { playCentres, playGround } = await import("../apps/web/reina.ts");
+  const { plazaPlants } = await import("../apps/web/barranco.ts");
+  const { default: windows } = await import("../core/plaza-play.json");
+  const inside = ([x, z]: number[], ring: number[][]) => {
+    let hit = false;
+    for (const [i, [u, q]] of ring.entries()) {
+      const [v, r] = ring[(i + 1) % ring.length];
+      if (q > z !== r > z && x < u + ((z - q) * (v - u)) / (r - q)) hit = !hit;
+    }
+    return hit;
+  };
+  for (const point of plazaPlants) assert.ok(inside(point, survey.gardens[1]));
+  assert.deepEqual(
+    Object.values(windows).map((a) => a.length),
+    [2, 2, 1],
+  );
+  for (const [i, p] of playCentres.entries()) {
+    assert.ok(inside(p, playGround));
+    for (const row of [
+      windows["reina-oeste.jpg"],
+      windows["reina-oeste21.jpg"],
+    ]) {
+      const [x, z] = row[i].centre;
+      assert.ok(Math.hypot(p[0] - x, p[1] - z) < 0.1);
+    }
+  }
+});

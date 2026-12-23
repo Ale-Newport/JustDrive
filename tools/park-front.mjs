@@ -471,6 +471,88 @@ try {
           service;
         if (mall) {
           view.world.avenueWalkers = [];
+          if (name.startsWith("coach")) {
+            const { AvenueCrossings } =
+              await import("/core/avenue-crossings.ts");
+            const { hullDistance, trafficModel } =
+              await import("/core/contact.ts");
+            const { busBody } = await import("/core/bus-body.ts");
+            const { coachSight } = await import("/core/walk-motion.ts");
+            const sim = new AvenueCrossings("mall");
+            const axis = roads[0],
+              row = axis.crossings[1],
+              station = frame(row, axis).u;
+            const observer = at(24, 0, row);
+            const bus = {
+              ...at(station - 8.6, 2.06, axis),
+              edge,
+              bus: -1,
+              v: 0,
+              indicator: 0,
+              braking: true,
+              doors: 0,
+              kneel: 0,
+              travel: 0,
+              steer: 0,
+              roll: 0,
+              pitch: 0,
+              dwell: 0,
+            };
+            let person,
+              car,
+              hidden = false,
+              closest = Infinity;
+            const end =
+              name === "coachClear" ? 267 : name === "coachBlind" ? 124 : 186;
+            const passing = name !== "coachLook";
+            for (let n = 0; n <= end; n++) {
+              const t = n / 30;
+              car = {
+                ...at(station + 6.6 * (t - 6.92), -1.6, axis),
+                slot: 4,
+                v: 6.6,
+                edge,
+                t: 0,
+                indicator: 0,
+                braking: false,
+              };
+              sim.tick(t, observer, passing ? [car] : [], [bus], () => true);
+              person = sim.walkers.find((p) => p.style === 3);
+              if (!person) continue;
+              hidden ||= !!coachSight(person, bus);
+              const size = { length: 0.58, width: 0.58 };
+              closest = Math.min(
+                closest,
+                hullDistance(person, size, bus, busBody),
+                passing
+                  ? hullDistance(
+                      person,
+                      size,
+                      car,
+                      cars[trafficModel(car.slot)],
+                    )
+                  : Infinity,
+              );
+            }
+            if (
+              !hidden ||
+              !person?.leg ||
+              !sim.requested.has(row.node) ||
+              closest < 0.48 ||
+              person.walking !==
+                (name === "coachClear" || name === "coachBlind")
+            )
+              throw Error(JSON.stringify({ name, hidden, person, closest }));
+            actors = passing ? [bus, car] : [bus];
+            view.world.avenueWalkers = sim.walkers;
+            service = {
+              hidden,
+              progress: person.progress,
+              gaze: person.leg.gaze,
+              pace: person.leg.pace,
+              closest,
+            };
+          }
           if (name.startsWith("pause")) {
             const { AvenueCrossings } =
               await import("/core/avenue-crossings.ts");
@@ -944,6 +1026,35 @@ try {
             velocity: tr.agents.map((q) => q.v),
           };
         }
+        if (
+          school &&
+          /^diegoPilarPlaza(Post|Play|PlayHigh|PostBox)$/.test(name)
+        ) {
+          const { SchoolCrossings } = await import("/core/school-crossings.ts");
+          const { plazaPaths } = await import("/core/plaza-foot.ts");
+          const sim = new SchoolCrossings();
+          const watch = pilarPoint(-267, 15);
+          const play = name.includes("Play");
+          const path = plazaPaths[+play];
+          let person;
+          for (let n = 0; n < 18 * 30; n++) {
+            sim.tick(n / 30, watch, [], []);
+            person = sim.walkers.find((p) => p.leg?.footway === path.node);
+            if (person?.progress > (play ? 0.49 : 0.27)) break;
+          }
+          if (
+            !person?.walking ||
+            sim.requested.has(path.node) ||
+            sim.reinaOccupied.has(path.node)
+          )
+            throw Error("Falta el recorrido de acera");
+          view.world.avenueWalkers = sim.walkers;
+          service = {
+            node: path.node,
+            progress: person.progress,
+            length: path.length,
+          };
+        }
         if (school && /^diegoPilarPlaza(First|Last)$/.test(name)) {
           const { Traffic } = await import("/core/traffic.ts");
           const { plazaRoute } = await import("/core/barranco-lanes.ts");
@@ -1295,9 +1406,21 @@ try {
             buses: traffic.service.actors.length,
           };
         } else if (avenue) view.world.avenueWalkers = [];
+        const sweeps = [];
         for (let i = 0; i < 6; i++) {
           view.render(c, actors, clock + i / 30, night || rain);
+          if (name.startsWith("coach")) {
+            const screen = view.buses.get(-1)?.screen;
+            if (!screen || screen.film.visible !== rain)
+              throw Error("Falta la película del parabrisas");
+            sweeps.push(screen.rubbers[0].position.x);
+          }
           await new Promise((r) => requestAnimationFrame(r));
+        }
+        if (sweeps.length) {
+          service.stroke = Math.max(...sweeps) - Math.min(...sweeps);
+          if (service.stroke > 0.001 !== rain)
+            throw Error("Movimiento de escobilla");
         }
         if (yieldView && name.includes("Back")) {
           const light = view.actors[0].children.find(
@@ -2415,6 +2538,38 @@ try {
           23,
         ],
         [
+          "diegoPilarPlazaPost",
+          188731,
+          2,
+          [-267.35, -14.5, 1.74],
+          [-271.56, -18.54, 1.04],
+          23,
+        ],
+        [
+          "diegoPilarPlazaPostBox",
+          188731,
+          2,
+          [-269.57, -20.4, 1.51],
+          [-272.21, -19.67, 1.12],
+          23,
+        ],
+        [
+          "diegoPilarPlazaPlay",
+          188738,
+          2,
+          [-246.36, -4.21, 1.71],
+          [-241.76, 1.36, 1.09],
+          23,
+        ],
+        [
+          "diegoPilarPlazaPlayHigh",
+          188738,
+          2,
+          [-233.06, 2.95, 2.95],
+          [-238.21, 10.22, 1.07],
+          23,
+        ],
+        [
           "diegoPilarPlazaFirst",
           188731,
           2,
@@ -3107,6 +3262,10 @@ try {
               i,
             ]),
             ["cab", 20, 1, null, null, 8],
+            ["coachBlind", 23, 2, [-4.8, -1.34, 1.58], [3.72, -1.29, 1.4], 1],
+            ["coachLook", 23, 2, [-3.4, -3.18, 1.42], [1.93, 0.16, 1.21], 1],
+            ["coachWait", 23, 2, [-2.25, 4.52, 1.52], [2.25, -1.42, 1.17], 1],
+            ["coachClear", 23, 2, [-3.42, -3.6, 1.58], [2.53, 0.81, 1.21], 1],
             ["pause", 14, 2, [-4.5, -4.18, 1.63], [1.23, -2.87, 0.97], 1],
             ["pauseWalk", 14, 2, [-3.31, 0.86, 1.34], [0.48, -3.42, 1.02], 1],
             ["pauseClear", 14, 2, [-4.5, -4.18, 1.63], [1.23, -2.87, 0.97], 1],
