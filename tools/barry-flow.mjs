@@ -1,5 +1,7 @@
-// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving | --shared]
+// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving | --shared | --brake | --coach]
 import assert from "node:assert/strict";
+import { busBody } from "../core/bus-body.ts";
+import { physicalDriver } from "./barry-brake.mjs";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
 import { barryCars, barryGap, barryWalks } from "../core/barry.ts";
@@ -8,7 +10,9 @@ import { plazaPoint } from "../core/barranco.ts";
 import { cars } from "../core/vehicle.ts";
 import { trafficModel, hullDistance } from "../core/contact.ts";
 const watch = { ...plazaPoint(-274, -27), index: 10, v: 0 };
-const shared = process.argv.includes("--shared");
+const brake = process.argv.includes("--brake");
+const coach = process.argv.includes("--coach");
+const shared = brake || coach || process.argv.includes("--shared");
 const moving = shared || process.argv.includes("--moving");
 const queue = moving || process.argv.includes("--queue");
 // Prescribe a through movement for the player's body centre. The
@@ -27,7 +31,11 @@ function crossingDriver({ pass, delay, speed }, index) {
     ...barryRoute(net, pass).edges,
     ...exit.map(leg),
   ];
-  const player = { ...legs[0].position(0), v: 0, index };
+  const player = {
+    ...legs[0].position(0),
+    v: 0,
+    ...(coach ? { bus: -1, indicator: 0 } : { index }),
+  };
   // Eastbound and westbound paths meet the same zebra at opposite
   // ends of the route. Stop with the body clear of both the crossing
   // and the waiting person's safety envelope.
@@ -41,7 +49,8 @@ function crossingDriver({ pass, delay, speed }, index) {
   return (time, requested) => {
     if (l === legs.length) return;
     if (time >= delay) {
-      const remaining = stripe - travelled - cars[index].length / 2 - 4.85;
+      const remaining =
+        stripe - travelled - (coach ? busBody : cars[index]).length / 2 - 4.85;
       const limit =
         requested && remaining > -0.5
           ? Math.sqrt(4.5 * Math.max(0, remaining))
@@ -56,6 +65,7 @@ function crossingDriver({ pass, delay, speed }, index) {
       if (l === legs.length) return;
       Object.assign(player, legs[l].position(s / legs[l].length));
     }
+    if (coach) player.edge = legs[l].edge;
     return { player, edge: legs[l].edge };
   };
 }
@@ -101,6 +111,18 @@ for (const wet of [false, true]) {
     foot: 100,
     traffic: 100,
     maxTime: 0,
+    ...(brake
+      ? {
+          brakes: 0,
+          restarts: 0,
+          abs: 0,
+          entry: 100,
+          pitch: 0,
+          distance: 0,
+          front: 0,
+          pathError: 0,
+        }
+      : {}),
     ...(moving ? { player: 100 } : {}),
     ...(shared ? { playerFoot: 100, concurrent: 0, yielded: 0 } : {}),
   };
@@ -114,7 +136,11 @@ for (const wet of [false, true]) {
     const c = queue
       ? actor(turns[2], -57015, offset + 2 * lag, i + 2)
       : actor(turns[2], -228912, 7, i + 2);
-    const drive = crossing && crossingDriver(crossing, i);
+    const drive =
+      crossing &&
+      (brake
+        ? physicalDriver(crossing, i, wet, stats)
+        : crossingDriver(crossing, i));
     const people = new Set();
     let concurrent = false,
       yielded = false;
@@ -134,8 +160,21 @@ for (const wet of [false, true]) {
         time,
         shared && tr.school.requested.has(barryWalks[0].node),
       );
-      if (walk) tr.school.tick(time, through?.player ?? watch, tr.agents, []);
-      tr.tick(1 / 30, time, through?.player ?? watch, through?.edge ?? 0);
+      // Prescribed coach on the same road, independent of the regular
+      // bus service. Supply the real envelope to traffic and walkers.
+      const vehicle = coach ? watch : (through?.player ?? watch);
+      if (coach)
+        tr.service.runs = through
+          ? [
+              {
+                actor: through.player,
+                tick() {},
+                path: { junctions: new Map() },
+              },
+            ]
+          : [];
+      if (walk) tr.school.tick(time, vehicle, tr.agents, tr.service.actors);
+      tr.tick(1 / 30, time, vehicle, coach ? 0 : (through?.edge ?? 0));
       if (trace && n % 15 === 0)
         console.log(n, tr.agents.map(state), [...tr.school.requested]);
       const fail = (why, value) => {
@@ -157,10 +196,15 @@ for (const wet of [false, true]) {
         if (w.walking) people.add(w.crossingNode);
         if (!shared || !through) continue;
         const p = through.player;
-        const gap = hullDistance(p, cars[p.index], w, {
-          length: 0.58,
-          width: 0.58,
-        });
+        const gap = hullDistance(
+          through.centre ?? p,
+          coach ? busBody : cars[p.index],
+          w,
+          {
+            length: 0.58,
+            width: 0.58,
+          },
+        );
         stats.playerFoot = Math.min(stats.playerFoot, gap);
         if (gap < 0.48) return fail("playerFoot", gap);
         if (w.walking && tr.agents.length && p.v > 0.22) concurrent = true;
@@ -190,8 +234,8 @@ for (const wet of [false, true]) {
           const gap = hullDistance(
             agent,
             spec,
-            through.player,
-            cars[through.player.index],
+            through.centre ?? through.player,
+            coach ? busBody : cars[through.player.index],
           );
           stats.player = Math.min(stats.player, gap);
           if (gap < 0.15) return fail("player", gap);
@@ -245,7 +289,28 @@ for (const wet of [false, true]) {
       ["WS", "WE", "WS"],
       ["WE", "WS", "WE"],
     ];
-    if (moving) {
+    if (coach) {
+      for (const i of full ? [0, 2, 4, 6] : [1])
+        for (const pass of ["ES", "SE"])
+          for (const delay of full
+            ? [0, 1.5, 3, 4.5, 6, 7.5, 9, 10.5, 12, 15, 18, 21]
+            : [0, 3, 6, 10, 15])
+            for (const speed of [3.2, 4.65])
+              for (const turns of paths)
+                run(i, turns, 16, true, 10, { pass, delay, speed });
+    } else if (brake) {
+      for (const i of full ? cars.keys() : [0, 6, 9])
+        for (const pass of ["ES", "SE"])
+          for (const delay of full ? [0, 3.5, 6.5, 9, 13] : [0, 6.5])
+            for (const offset of [2.4, 6.2])
+              for (const turns of paths)
+                run(i, turns, 16, true, 10, {
+                  pass,
+                  delay,
+                  speed: offset === 2.4 ? 4.65 : 5.7,
+                  offset,
+                });
+    } else if (moving) {
       const sweep = (models, delays, speeds) => {
         for (const i of models)
           for (const pass of ["ES", "SE"])
@@ -291,6 +356,19 @@ for (const wet of [false, true]) {
   assert.equal(stats.departures, stats.cases * 3);
   assert.equal(stats.stops, stats.cases * (queue ? 3 : 1));
   assert.ok(stats.margin > 0.13 && stats.dwell >= 1.46);
+  if (coach) assert.ok(stats.player > 0.45);
+  if (brake) {
+    assert.equal(stats.restarts, stats.cases);
+    assert.equal(stats.brakes, stats.cases);
+    assert.ok(
+      stats.entry > 4 &&
+        stats.distance > 0 &&
+        stats.distance < 3.6 &&
+        stats.front < 1 &&
+        stats.abs > 0 &&
+        stats.player > 0.29,
+    );
+  }
   if (moving) assert.ok(stats.player < 100 && stats.player > 0.15);
   else assert.ok(stats.walks.every((n) => n > 0));
   if (shared) {

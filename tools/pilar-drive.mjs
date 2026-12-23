@@ -1,7 +1,7 @@
 // node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza | --barry]
 import assert from "node:assert/strict";
-import { frame, at } from "../core/light-frame.ts";
-import { angle, clamp, distance } from "../core/network.ts";
+import { at } from "../core/light-frame.ts";
+import { distance } from "../core/network.ts";
 import { net } from "./load-network.mjs";
 import { cars, vehicle, advance, gearRPM } from "../core/vehicle.ts";
 import { hullDistance, bodyCenter } from "../core/contact.ts";
@@ -14,7 +14,7 @@ import { reinaRoute, reinaTurns } from "../core/reina-lanes.ts";
 import { reinaCars } from "../core/reina.ts";
 import { plazaCars } from "../core/barranco.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
-import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
+import { barryRoutes, drivePedals, extend, segment } from "./pilar-path.mjs";
 import { barryGap, barryCars } from "../core/barry.ts";
 const barry = process.argv.includes("--barry");
 const plaza = process.argv.includes("--plaza");
@@ -29,32 +29,6 @@ const parked = [
 ];
 const prior = Object.create(net);
 prior.height = (x, z) => net.roadSurface(x, z);
-const segment = (edge) => ({
-  edge,
-  length: net.len(edge),
-  position: (t) => net.point(edge, t, true),
-});
-function extend(route, before, after) {
-  const edges = [...before.map(segment), ...route.edges, ...after.map(segment)];
-  const length = edges.reduce((s, e) => s + e.length, 0);
-  const position = (s) => {
-    for (const e of edges) {
-      if (s <= e.length) return e.position(s / e.length);
-      s -= e.length;
-    }
-    return edges.at(-1).position(1);
-  };
-  return {
-    ...route,
-    position,
-    length,
-    edges,
-    stop:
-      route.stop === undefined
-        ? undefined
-        : route.stop + before.reduce((s, id) => s + net.len(id), 0),
-  };
-}
 function plazaRoutes() {
   const loop = plazaRoute();
   const bends = [
@@ -73,46 +47,6 @@ function plazaRoutes() {
       [224671, 224672],
     ),
   ];
-}
-function barryRoutes() {
-  const legs = {
-    W: [57014, 57015],
-    S: [228909, 228910, 228911, 228912],
-    E: [-89703],
-  };
-  return barryTurns.map((key) => {
-    const route = barryRoute(net, key);
-    const before = legs[key[0]].map((n) => -n).reverse();
-    const after = legs[key[1]];
-    const approach = (edge) =>
-      Math.abs(edge) === 57015
-        ? {
-            edge,
-            length: 21,
-            position: (t) =>
-              net.point(
-                edge,
-                edge > 0
-                  ? (t * 21) / net.len(edge)
-                  : 1 - ((1 - t) * 21) / net.len(edge),
-                true,
-              ),
-          }
-        : segment(edge);
-    return extend(
-      {
-        ...route,
-        pilar: key,
-        edges: [
-          ...before.map(approach),
-          ...route.edges,
-          ...after.map(approach),
-        ],
-      },
-      [],
-      [],
-    );
-  });
 }
 const routes = barry
   ? barryRoutes()
@@ -249,28 +183,12 @@ function drive(route, index, speed, film) {
         );
       return { error, gap, junctionGap, minimum, peak, rim, margin };
     }
-    const rear = at(-spec.staticFront * spec.base, 0, c);
-    const target = point(travel + 3.1);
-    const local = frame(target, rear);
-    const rack = Math.atan(
-      (2 * spec.base * local.q) / (local.u ** 2 + local.q ** 2),
-    );
     edge = net.nearest(c, 14, false, edge).edge;
     assert.ok(
       pilarWay(net.way(edge)[0]),
       JSON.stringify({ edge, travel, route: route.pilar, index }),
     );
     let limit = speed / 3.6;
-    // A driver who can see the turn can slow before the steering reaches its stop.
-    for (let s = 0; s < 8; s += 1.2) {
-      const change = Math.abs(
-        angle(point(travel + s + 1).yaw - point(travel + s - 1).yaw),
-      );
-      limit = Math.min(
-        limit,
-        Math.sqrt(3.2 / Math.max(0.001, change) + 2 * Math.max(s - 3, 0)),
-      );
-    }
     // Brake to a standstill before the measured stripe, then drive
     // through the turn from rest with the same tyres and driveline.
     const delta = barry
@@ -284,14 +202,7 @@ function drive(route, index, speed, film) {
       if (delta < 2.1 && Math.abs(c.v) < 0.03) dwell++;
       limit = Math.min(limit, Math.sqrt(3.1 * Math.max(0, delta - 1.6)));
     }
-    const command = (limit - c.v) * 1.6 + net.grade(c, edge) * 9.81;
-    const pedals = {
-      gas: clamp(0.05 + command / 3.5, 0, 1),
-      brake: clamp(-command / 6, 0, 1),
-      steer: clamp((rack * (1 + 0.012 * c.v * c.v)) / spec.steer, -1, 1),
-      clutch: 0,
-      hand: false,
-    };
+    const pedals = drivePedals(point, travel, spec, c, edge, limit);
     if (braking && (delta <= 1.65 || dwell)) {
       pedals.gas = 0;
       pedals.brake = 0.52;

@@ -4,6 +4,7 @@ import { barryGap, barryAxis, barryWalks } from "./barry.ts";
 import { path, type Lane } from "./ring-lanes.ts";
 import { frame } from "./light-frame.ts";
 import { cars } from "./vehicle.ts";
+import { busBody } from "./bus-body.ts";
 import { trafficModel } from "./contact.ts";
 
 // E and S are the two legs of the bend, W is the side street.
@@ -148,7 +149,23 @@ function conflict(
   return others.some((p) => {
     if (p === a) return false;
     const { u, q } = frame(centre, p);
-    const reach = p.bus !== undefined ? 9 : 5.7;
+    const reach = p.bus !== undefined ? busBody.length / 2 + 3.8 : 5.7;
+    // The rear inside corner of a long vehicle on the south bend
+    // sweeps into the outbound lane before the cab reaches the STOP.
+    // Wait at the bar even for the right turn, until the tail clears.
+    // Include a coach stationary in the running lane on the curve,
+    // where it can pull away before the car reaches the narrowest part.
+    if (
+      !left &&
+      p.bus !== undefined &&
+      p.edge !== undefined &&
+      p.edge >= -228912 &&
+      p.edge <= -228909 &&
+      Math.sin(p.yaw) < -0.5
+    ) {
+      const curve = frame(p, centre);
+      if (curve.q > 2 && curve.q < 27 && Math.abs(curve.u) < 6.5) return true;
+    }
     const west = frame(p, barryAxis);
     if (west.u < 4.6 && Math.abs(west.q) < 3.15) return false;
     // The driver turning left must wait until the rear of a westbound

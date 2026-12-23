@@ -240,6 +240,20 @@ test("Barry · al girar desde el STOP se espera a quien acelera desde los portal
     assert.equal(gap({ ...p, yaw: p.yaw + Math.PI }, 4), Infinity);
   }
   assert.ok((gap(net.point(89703, 0.65, true), 3.2) ?? Infinity) < 4);
+  for (const turn of ["WS", "WE"] as const) {
+    const route = barryRoute(net, turn);
+    for (const v of [0, 0.16, 3.8]) {
+      const coach = { ...south, v, edge: -228912, bus: -1 };
+      const reserve = (a: typeof coach) =>
+        barryReserve(driver, route, [a], 1 / 30);
+      assert.ok((reserve(coach) ?? Infinity) < 4);
+      assert.equal(reserve({ ...coach, yaw: coach.yaw + Math.PI }), Infinity);
+      assert.equal(
+        reserve({ ...net.point(-89703, 0.97, true), v, edge: -89703, bus: -1 }),
+        Infinity,
+      );
+    }
+  }
   const queued = net.point(89703, 0.6, true);
   const hold = new Set([barryWalks[0].node]);
   assert.ok(
