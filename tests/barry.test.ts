@@ -23,6 +23,64 @@ import { applies, Traffic } from "../core/traffic.ts";
 import { sackCurb } from "../core/parking.ts";
 import type { Patch } from "../core/surface.ts";
 import survey from "../core/barry.json";
+import { courtLines, lotCover, lotHeight } from "../apps/web/barry.ts";
+import type { V } from "../apps/web/world.ts";
+
+test("Barry · las once líneas de la pista siguen los dos vuelos recientes sin afectar a los neumáticos", () => {
+  const marks = survey.flights.map(({ court }) => [
+    ...court.along,
+    ...court.across,
+    ...court.boxes.flat(),
+  ]);
+  assert.equal(courtLines.length, 11);
+  for (const [i, [pos, score]] of marks[0].entries()) {
+    assert.ok(score > 8 && marks[1][i][1] > 4);
+    assert.ok(Math.abs(pos - marks[1][i][0]) < 0.21);
+  }
+  for (const [[x, z], [u, v]] of courtLines) {
+    const patch: Patch = { material: "asphalt", height: 0 };
+    pilarContact(pilarPoint((u + x) / 2, (v + z) / 2), 0, patch, 0.1);
+    assert.equal(patch.paintShare ?? 0, 0);
+  }
+});
+
+test("Barry · los sectores dividen las matas sin duplicarlas y conservan la diagonal del terreno", () => {
+  const terrain = (x: number, z: number): V => [x, (x * z) / 25, z];
+  assert.equal(lotHeight(1, 3, terrain), 0.2);
+  assert.equal(lotHeight(3, 1, terrain), 0.2);
+  assert.equal(lotHeight(5, 5, terrain), 1);
+  function pieces(q: number, filter: (x: number, z: number) => boolean) {
+    let count = 0;
+    lotCover(
+      {
+        tri: () => {
+          count++;
+        },
+      },
+      filter,
+      (x, z) => [x, net.height(x, z) - 0.48, z],
+      q,
+    );
+    return count;
+  }
+  const counts = [0, 1].map((q) => {
+    let grouped = 0;
+    for (const i of [287, 288])
+      for (const j of [62, 63]) {
+        const n = pieces(
+          q,
+          (x, z) => Math.floor(x / 160) === i && Math.floor(z / 160) === j,
+        );
+        grouped += n;
+      }
+    assert.equal(
+      grouped,
+      pieces(q, () => true),
+    );
+    return grouped;
+  });
+  assert.ok(counts[0] > 0 && counts[0] < counts[1] / 4 && counts[1] < 15000);
+});
 
 test("Barry · dos pasos, perfiles parciales y STOP con dirección independiente de la pintura", () => {
   assert.equal(applies(net, -57014)?.[1], barryStop);

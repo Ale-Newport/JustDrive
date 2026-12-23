@@ -2,6 +2,7 @@ import type { Batch, V } from "./world.ts";
 import type { Pair } from "../../core/pilar.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { member } from "./matias.ts";
+import survey from "../../core/barry.json";
 
 // Approximate the light edge of the lot on the current flight. Its height,
 // joints and finish are estimates. Leave the walking strip in front of it.
@@ -44,6 +45,8 @@ export const courtFoot: Pair[] = [
   [-259.4, -39.42],
 ];
 export const cornerFoot: Pair[] = [
+  [-288.67, -51.64],
+  [-286.4, -52.32],
   [-284.76, -50.62],
   [-273.74, -43.65],
   [-271.08, -41.46],
@@ -52,8 +55,9 @@ export const cornerFoot: Pair[] = [
   [-273.28, -30.37],
   [-275.36, -30.64],
   [-274.31, -38.63],
-  [-277.31, -41.64],
-  [-286.47, -47.29],
+  [-277.31, -43.09],
+  [-285.22, -48.87],
+  [-289.18, -51.24],
 ];
 
 export const barryFinish = `
@@ -87,6 +91,144 @@ export const barryFinish = `
      diffuseColor.rgb*=1.+fade*(.21*hash2(floor(grid+.5))-.31+.52*(aggregate-.5)-.38*joint);
    }
  }`;
+
+// The playground sits on a separate slab. Its worn paint must never
+// participate in tyre grip, roadway marking probes or traffic priorities.
+const { along, across, boxes } = survey.flights[0].court;
+const [[left], [half], [right]] = along,
+  [[far], [near]] = across;
+const c = Math.cos(0.536),
+  s = Math.sin(0.536);
+function onCourt(u: number, v: number): Pair {
+  return [-244.48 + u * c - v * s, -43.8 + u * s + v * c];
+}
+export const courtLines: [Pair, Pair][] = [];
+for (const u of [left, half, right])
+  courtLines.push([onCourt(u, far), onCourt(u, near)]);
+for (const v of [far, near])
+  courtLines.push([onCourt(left, v), onCourt(right, v)]);
+for (const [i, [[u], [v], [w]]] of boxes.entries()) {
+  const end = i ? right : left;
+  courtLines.push(
+    [onCourt(u, v), onCourt(u, w)],
+    [onCourt(end, v), onCourt(u, v)],
+    [onCourt(end, w), onCourt(u, w)],
+  );
+}
+export function paintCourt(
+  b: Batch,
+  own: (x: number, z: number) => boolean,
+  pos: (x: number, z: number, h: number) => V,
+) {
+  for (const [[x, z], [X, Z]] of courtLines) {
+    const d = Math.hypot(X - x, Z - z),
+      n = Math.ceil(d / 0.4);
+    const pt = (t: number, q: number) =>
+      pos(
+        x + ((X - x) * t) / n - ((Z - z) * q) / d,
+        z + ((Z - z) * t) / n + ((X - x) * q) / d,
+        0.116,
+      );
+    for (let i = 0; i < n; i++) {
+      if (!own(x + ((X - x) * (i + 0.5)) / n, z + ((Z - z) * (i + 0.5)) / n))
+        continue;
+      const age = Math.sin(5.1 * x + 1.5 * z + 1.4 * i) + Math.sin(4.35 * i);
+      b.quad(
+        pt(i, -0.058),
+        pt(i + 1, -0.058),
+        pt(i + 1, 0.058),
+        pt(i, 0.058),
+        age > 1.3 ? 0xd4c9b9 : age < -0.7 ? 0xe1dacd : 0xeee9dc,
+      );
+    }
+  }
+}
+
+// The earth is rendered as pairs of 5 m triangles 48 cm below the road
+// surface. Follow their actual diagonal, not an interpolated driving plane.
+export function lotHeight(
+  x: number,
+  z: number,
+  terrain: (x: number, z: number) => V,
+) {
+  const u = Math.floor(x / 5) * 5,
+    v = Math.floor(z / 5) * 5;
+  const a = (x - u) / 5,
+    b = (z - v) / 5;
+  const side = a > b ? terrain(u + 5, v) : terrain(u, v + 5);
+  return (
+    terrain(u, v)[1] * (1 - Math.max(a, b)) +
+    terrain(u + 5, v + 5)[1] * Math.min(a, b) +
+    side[1] * Math.abs(a - b)
+  );
+}
+export function lotCover(
+  b: Pick<Batch, "tri">,
+  inside: (x: number, z: number) => boolean,
+  terrain: (x: number, z: number) => V,
+  quality: number,
+) {
+  // A darker cell is only a cue for density. The individual stones,
+  // dry stems and leaves are procedural, with stable sector boundaries.
+  for (const [i, [u, v, dark]] of survey.scrub.entries()) {
+    if (!quality && i % 4) continue;
+    let seed = (i + 1) * 337;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const x = 46365.48 + u + 0.14 + 0.72 * random(),
+      z = 10128.6 + v + 0.14 + 0.72 * random();
+    if (!inside(x, z)) continue;
+    const y = lotHeight(x, z, terrain);
+    const h = (0.14 + dark * 0.0068 * (0.36 + random())) * (v > -59 ? 1.09 : 1);
+    const phase = random() * Math.PI * 2;
+    const stone = random() < 0.22;
+    const n = quality ? (stone ? 6 : 18) : 5;
+    const t: V = [x + 0.04, y + h * 0.54, z - 0.04];
+    const radius = h * (stone ? 0.85 : 0.64) + 0.07;
+    for (let j = 0; j < n; j++) {
+      const a = phase + (j * 2 * Math.PI) / n;
+      if (stone) {
+        const edge = (angle: number): V => [
+          x + radius * Math.cos(angle),
+          y - 0.07,
+          z + 0.73 * radius * Math.sin(angle),
+        ];
+        b.tri(
+          edge(a),
+          edge(a + (2 * Math.PI) / n),
+          t,
+          [0x796c61, 0x897866, 0x61594e][j % 3],
+        );
+      } else {
+        const r = radius * (0.22 + random()),
+          tip = h * (1.18 - (0.54 * r) / radius) * (0.6 + 0.62 * random());
+        const X = x + r * Math.cos(a),
+          Z = z + r * Math.sin(a);
+        const w = 0.035 + 0.093 * h;
+        const l: V = [X - w * Math.sin(a), y + tip * 0.61, Z + w * Math.cos(a)];
+        const p: V = [X + w * Math.sin(a), y + tip * 0.66, Z - w * Math.cos(a)];
+        b.tri(
+          [x, y - 0.08, z],
+          l,
+          p,
+          [0x66542e, 0x423e24, 0x484128][(i + j) % 3],
+        );
+        b.tri(
+          l,
+          p,
+          [
+            X + 0.32 * r * Math.cos(a) + 0.045,
+            y + tip,
+            Z + 0.32 * r * Math.sin(a),
+          ],
+          [0x857a3c, 0x988051, 0x645f36, 0x656132, 0x8c7049][(i + j) % 5],
+        );
+      }
+    }
+  }
+}
 
 export function ridgeWall(
   b: Batch,

@@ -24,6 +24,7 @@ import { buildPalms, parkPalms } from "./palms.ts";
 import type { Network } from "../../core/network.ts";
 import {
   barryFinish,
+  paintCourt,
   ridgeFoot,
   courtFoot,
   cornerFoot,
@@ -391,6 +392,7 @@ export function pilarScene(
       [0xc7baa7, 0x77633e, 0x7d7548, 0x6a6541][i],
       i ? 0.122 : 0.103,
     );
+  paintCourt(b, own, pos);
   surface(divider, 0xada698, 0.129);
   surface(refuge, 0xada698, 0.129);
   surface(platform, 0xada698, 0.129);

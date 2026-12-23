@@ -1,3 +1,5 @@
+import { courtLines, lotHeight } from "../apps/web/barry.ts";
+import survey from "../core/barry.json";
 import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
 import { barryWalks, barryCars } from "../core/barry.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
@@ -196,6 +198,27 @@ export function checkPilar(world, net, west = true) {
           }
     }
   if (west) {
+    for (const [[x, z], [u, v]] of courtLines) {
+      const n = Math.ceil(Math.hypot(u - x, v - z) * 5);
+      for (let j = 0; j < n; j++) {
+        const s = (j + 0.5) / n;
+        test(
+          pilarPoint(x + s * (u - x), z + s * (v - z)),
+          0.116,
+          "court",
+          0.006,
+        );
+      }
+    }
+    for (const [u, v] of survey.scrub) {
+      const p = pilarPoint(u + 0.5, v + 0.5);
+      check(
+        p,
+        lotHeight(p.x, p.z, (x, z) => [x, net.height(x, z) - 0.48, z]),
+        "lot",
+        0.003,
+      );
+    }
     for (const turn of barryTurns) {
       const route = barryRoute(net, turn);
       for (let s = 0; s < route.length; s += 0.2)

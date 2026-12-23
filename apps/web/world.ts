@@ -7,6 +7,7 @@ import { reinaCars, reinaPoles } from "../../core/reina.ts";
 import { radaCars, radaStop } from "../../core/pablo-rada.ts";
 import { westYield } from "../../core/pilar-west.ts";
 import { roofPart, diegoDeck } from "./diego-roofs.ts";
+import { lotCover } from "./barry.ts";
 import { pilarScene, pilarFinish } from "./pilar.ts";
 import {
   pilarCars,
@@ -751,6 +752,16 @@ export class Batch {
        float local=1.-smoothstep(42.,124.,length(vViewPosition));
        vec3 soil=mix(vec3(.12,.088,.061),vec3(.32,.259,.183),blocks);
        vec3 ground=mix(soil,aerial*clamp(.24/max(lum,.012),.22,1.),.61);
+       if(gcPosition.x>46046.&&gcPosition.x<46141.&&gcPosition.z<10101.){
+          vec2 lot=gcPosition.xz-vec2(46092.,10065.);
+          float edge=(1.-smoothstep(27.,43.,abs(lot.x)))*(1.-smoothstep(16.,32.,abs(lot.y)));
+          float shale=.53*gcNoise(surface*.43)+.24*gcNoise(surface*2.7)+.23*blocks;
+          float stone=smoothstep(.57,.74,.43*grain+.57*gcNoise(surface*13.));
+          vec3 bank=mix(vec3(.073,.057,.046),vec3(.244,.209,.167),smoothstep(.21,.76,shale));
+          bank*=.56+.61*blocks+.32*grain+.42*stone;
+          ground=mix(ground,bank,edge*.93);
+          local=max(local,edge);
+       }
        if(street.y< -5. && street.y> -371. && street.x< -11. && street.x> -87.){
           ground=mix(vec3(.046,.089,.023),vec3(.234,.187,.085),smoothstep(.26,.77,cover))*(.4+blocks*1.24);
           local=max(local,.91);
@@ -1990,6 +2001,8 @@ export class World {
         this.quality,
         this.sway,
       );
+    if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
+      lotCover(props, inside, terrain, this.quality);
     avenuesScene(
       b,
       props,

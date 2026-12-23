@@ -123,6 +123,79 @@ def line(img, point):
     )
 
 
+def play_lines(img):
+    # The long sides face the strip of palms and the neighbouring block.
+    # Measure each bright peak relative to a pair of flanking profiles.
+    start = anchor + complex(-244.48, -43.8)
+    yaw = 0.536
+    u, q = np.arange(-12, 236) * 0.1, np.arange(-12, 161) * 0.1
+    field = img.grid(u, q, start, np.exp(yaw * 1j)).mean(0)
+
+    def peak(values, axis, runs, guess):
+        samples = np.concatenate([values[:, a:b] for a, b in runs], axis=1)
+        ids = np.where(abs(axis - guess) < 0.44)[0]
+        contrast = samples[ids] - (samples[ids + 3] + samples[ids - 3]) / 2
+        scores = np.median(contrast, axis=1)
+        j = scores.argmax()
+        return [round(float(axis[ids[j]]), 2), round(float(scores[j]), 1)]
+
+    return dict(
+        along=[peak(field, u, [(16, 59), (113, 144)], g) for g in (0, 11, 22)],
+        across=[peak(field.T, q, [(22, 111)], g) for g in (0, 15)],
+        boxes=[
+            [
+                peak(field, u, [(69, 103)], x),
+                *(peak(field.T, q, [(lo, hi)], g) for g in (5, 9.5)),
+            ]
+            for x, lo, hi in [(2.6, 15, 36), (19.6, 211, 231)]
+        ],
+    )
+
+
+def scrub(img):
+    # Dark patches in loose ground. Within the lot, separated from
+    # the retaining wall and the shadow of the residential block.
+    import shapely as sh
+
+    lot = sh.Polygon(
+        [
+            (-300, -85),
+            (-248, -85),
+            (-265, -60),
+            (-269, -60),
+            (-280, -66),
+            (-295, -74),
+            (-300, -77),
+        ]
+    )
+    bank = sh.Polygon(
+        [
+            (-306, -58),
+            (-300, -54),
+            (-292, -48.9),
+            (-287, -45.9),
+            (-280, -41.8),
+            (-282, -39.4),
+            (-291, -44.3),
+            (-298, -48.6),
+            (-307, -53.7),
+        ]
+    )
+    xx, zz = np.arange(-307, -248), np.arange(-85, -39)
+    values = img.grid(
+        xx[0] + np.arange(xx.size * 10) / 10 + 0.05,
+        zz[0] + np.arange(zz.size * 10) / 10 + 0.05,
+        anchor,
+        1,
+    ).mean(0)
+    fraction = (values < 90).reshape(xx.size, 10, zz.size, 10).mean((1, 3))
+    inside = sh.contains_xy(lot.union(bank), xx[:, None] + 0.5, zz[None, :] + 0.5)
+    return [
+        [int(xx[i]), int(zz[j]), round(100 * float(fraction[i, j]))]
+        for i, j in np.argwhere(inside & (fraction >= 0.24))
+    ]
+
+
 def measure():
     coords = controls()
     flights = []
@@ -137,13 +210,17 @@ def measure():
             assert all(e for c in crossings for _, _, e in c["stripes"])
         bar = line(img, anchor + complex(*coords[stop]))
         assert tag == "18" or bar["lateral"]
-        flights.append(dict(crossings=crossings, bar=bar))
+        court = play_lines(img)
+        if not tag:
+            patches = scrub(img)
+        flights.append(dict(crossings=crossings, bar=bar, court=court))
     return dict(
         ways=[pilar, barry],
         nodes=[east, west],
         stop=stop,
         points=[coords[n] for n in (east, west, stop, junction)],
         flights=flights,
+        scrub=patches,
     )
 
 
@@ -163,4 +240,5 @@ if __name__ == "__main__":
             ],
             f["crossings"][1]["bars"],
             f["bar"],
+            f["court"],
         )
