@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En los [pasos de Hoya y Siete Palmas](docs/uso.md#esperas-en-pleno-cruce), un peatón puede detenerse entre carriles y seguir cuando quede espacio. El tráfico tiene en cuenta esa espera. En Virgen del Pilar, Profesor Reina, la plaza y Doctor Julio Barry, los neumáticos responden por separado a los [catorce rebajes](docs/pruebas.md#ruedas-sobre-los-rebajes-de-hoya).
+
+![Peatón detenido en Pintor Felo Monzón junto al centro comercial](docs/media/felo-espera.jpg)
+
 Desde **Doctor Julio Barry Rodríguez · Paso y STOP** puedes practicar [la bajada hacia Virgen del Pilar](docs/uso.md#de-doctor-julio-barry-a-virgen-del-pilar) en Hoya del Enamorado. En el [descenso con lluvia](docs/media/barry-bajada.jpg) hay un paso de peatones antes de la línea de detención. También puedes salir desde **Virgen del Pilar · Paso de los portales** y recorrer la curva junto a la pista.
 
 En la web, elige **Plaza Barranco La Ballena · Aparcamiento** para conducir entre las filas de coches junto al [bloque de once plantas](docs/media/plaza-bloque.jpg). Al salir, busca el paso a la derecha de la marquesina 558. Puedes [empezar justo antes del paso o en la curva de Profesor Reina](docs/uso.md#recorrer-la-plaza-barranco-la-ballena).

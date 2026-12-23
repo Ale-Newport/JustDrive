@@ -51,6 +51,28 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Interrupción de un cruce y contacto en los rebajes
+
+[El peatón](../core/walk-motion.ts) acumula distancia y velocidad durante cada tramo. Para estimar una invasión se proyectan los movimientos relativos sobre los dos ejes de cada vehículo. Se intersectan los intervalos de ocupación hasta 2,35 s o hasta el final de la cebra. Se emplean las dimensiones del modelo del jugador y su centro entre ejes, las de cada turismo y las de la [guagua](../core/bus-body.ts). Se añaden 84 cm por lado para hombros, adelanto del pie y holgura. Si el coche ya está cediendo se comprueba si aún puede detenerse con una desaceleración de 2,5 m/s². Son parámetros de simulación. El predictor extrapola el rumbo actual y puede fallar ante una maniobra tardía o un cambio brusco de dirección.
+
+La detención busca el siguiente intervalo de doble apoyo. Si ambos pies siguen apoyados y otra zancada invadiría la trayectoria, la persona puede quedarse donde está. [La marcha](../apps/web/street-gait.ts) mantiene las dos suelas en sus estaciones y reduce el balanceo de los brazos. El torso acompaña el giro de la cabeza. Hay 0,36 s de espera desde la última previsión de conflicto y la velocidad se recupera a 1,85 m/s². La reserva de la calzada termina al alcanzar la acera. Un cambio de luz puede retrasar la entrada en la calzada siguiente.
+
+En la curva entre el aparcamiento y el paso del jardín, [el tráfico](../core/traffic.ts) anticipa la frenada desde la cadena de tramos sin bifurcación que empieza en 228913. Los dos últimos suman solo 11,22 m. Para [salir del STOP hacia los portales](../core/barry-lanes.ts), se conserva durante 0,75 s la vigilancia de la fila detenida ante el paso. Así se cubre el arranque desde velocidad nula.
+
+[El contacto de cada rueda](../core/pilar.ts) interpola el borde por separado a ambos lados de los siete pasos. La fracción de goma sobre baldosa usa la anchura, la dirección y la longitud de la huella bajo carga. Se suaviza la entrada al desnivel en los 18,5 cm a cada lado del labio y se calculan las pendientes en los ejes del coche. Los tramos de bordillo de al menos 72 mm siguen actuando como obstáculos rígidos. En el aparcamiento se recorta el apoyo al encontrar el contorno opuesto de la isla. El perfil enlaza con la plataforma a 129 mm y con la acera del buzón a 132 mm.
+
+Para reproducir los [ensayos](pruebas.md#espera-peatonal-en-hoya-y-siete-palmas) con las capas preparadas, ejecuta en la raíz del proyecto los comandos siguientes. Las dos últimas órdenes necesitan el servidor local del puerto 5173 y Chrome.
+
+```sh
+node --import tsx --test tests/crossing-motion.test.ts tests/street-gait.test.ts tests/reina.test.ts tests/pilar-ramps.test.ts tests/barry.test.ts
+node --import tsx tools/pilar-ramps.mjs
+node --import tsx tools/barry-flow.mjs --shared --full
+node --import tsx tools/plaza-flow.mjs --full
+node --import tsx tools/plaza-flow.mjs --queue --full
+node tools/park-front.mjs --saramago diegoPilarBarryPlan diegoPilarBarryWait diegoPilarBarryWatch diegoPilarBarryClear
+node tools/park-front.mjs --mall pause pauseWalk pauseClear zebra0 zebra1 zebra4 zebra5
+```
+
 ## De la cuesta de Doctor Julio Barry a los refugios de Siete Palmas
 
 [Barry](../geo/barry.py) reutiliza los tres recortes de la plaza y el PBF de Canarias. Comprueba el orden de los nodos, la dirección del STOP y los atributos de los pasos. Busca el ángulo de repetición de las franjas y guarda en [barry.json](../core/barry.json) la posición transversal, la anchura y el intervalo de cada trazo legible. Si falta un intervalo, [el modelo](../core/barry.ts) consulta la franja homóloga de 2021. El control de prioridad y la huella de cada neumático usan el mismo borde de la línea.

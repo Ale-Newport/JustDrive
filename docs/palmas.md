@@ -451,6 +451,16 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Dos fachadas en la pendiente de Virgen del Pilar
+
+Los dos frentes que miran hacia el solar proceden de las huellas de **lp-1** que empiezan en las coordenadas locales (46.136,4 m, 10.089,1 m) y (46.172,7 m, 10.032,6 m). Cada polígono tiene 36 vértices. Se conserva la altura de 31 m registrada en la capa, el perímetro y el volumen de colisión.
+
+El [generador](../apps/web/reina.ts) proyecta sobre los lados de 64,05 y 67,68 m los ocho salientes posteriores de cada huella. Los agrupa por parejas para distribuir cuatro ejes de fachada en cada edificio. Las ocho entradas resultantes se escalonan según la altura local del simulador. Entre los umbrales extremos hay 1,866 m de desnivel en un bloque y 0,532 m en el otro. Se comprueban las posiciones del cristal de entrada [en ambos niveles de detalle](../tests/reina.test.ts).
+
+![Fachadas escalonadas y paso de los portales en el modelo de Hoya](media/pilar-portales.jpg)
+
+La posición y el número de accesos son hipótesis visuales. Los huecos, persianas, toldos, soportes, telefonillos y colores son una interpretación. Tampoco se han medido en calle las cotas de los catorce rebajes de este entorno. Su perfil transversal se ajusta al borde de la acera dibujada en cada lado del paso. El acceso corto al aparcamiento tiene 7 cm de diferencia entre las dos semianchuras y la salida, 8 cm. Los [ensayos de contacto](pruebas.md#ruedas-sobre-los-rebajes-de-hoya) comparan con la malla del simulador.
+
 ### Cruce de Doctor Julio Barry Rodríguez
 
 La [calle Doctor Julio Barry Rodríguez](https://www.openstreetmap.org/way/159554250) conecta [Virgen del Pilar](https://www.openstreetmap.org/way/231532686) y el [tramo que baja hacia la plaza](https://www.openstreetmap.org/way/1327124568). Los tres figuran con dos carriles y doble sentido en el extracto de © colaboradores de OpenStreetMap. Los pasos [junto a los portales](https://www.openstreetmap.org/node/1716712127) y [en la cuesta](https://www.openstreetmap.org/node/4281948329) figuran sin semáforo y con pavimento táctil. El [STOP 13591443813](https://www.openstreetmap.org/node/13591443813) lleva `direction=backward`. En el orden del camino 159554250 corresponde al descenso hacia el encuentro de las tres vías.

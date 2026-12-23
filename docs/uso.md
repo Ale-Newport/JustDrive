@@ -4,6 +4,14 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Esperas en pleno cruce
+
+Activa el tráfico en **Conducción libre** y elige **Virgen del Pilar · Paso de los portales** o **Centro Comercial Siete Palmas**. Fíjate en las dos aceras y, en Pintor Felo Monzón, en la mediana. Un peatón puede detenerse en la calzada, mirar hacia un vehículo y seguir desde el mismo lugar. En la simulación el paso permanece ocupado aunque la persona deje de andar. Al llegar al refugio espera por separado para entrar en la otra calzada.
+
+![La misma persona reanuda el cruce en Siete Palmas cuando pasa el coche](media/felo-reanuda.jpg)
+
+La [secuencia con un vehículo que entra tarde](pruebas.md#espera-peatonal-en-hoya-y-siete-palmas) se preparó para comprobar la animación. Las llegadas varían en conducción libre. En la bajada de Doctor Julio Barry, los coches que salen del STOP hacia los portales pueden esperar también al turismo que vuelve a arrancar junto al paso.
+
 ### De Doctor Julio Barry a Virgen del Pilar
 
 En la web, abre **Conducción libre → Punto de partida**. Las dos salidas están en Hoya del Enamorado. Activa el tráfico para practicar con los peatones y los otros vehículos.

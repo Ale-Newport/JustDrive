@@ -1,5 +1,62 @@
 # Validación de JustDrive
 
+## Espera peatonal en Hoya y Siete Palmas
+
+El 23 de diciembre de 2026 se introdujo un turismo a 13 m del eje de marcha del peatón, a 7 m/s, cuando la persona ya había recorrido el 21 % de la primera calzada. Antes del cambio se solapaban los rectángulos del peatón y el coche tanto en Virgen del Pilar como en Pintor Felo Monzón.
+
+El [ensayo de interrupciones](../tests/crossing-motion.test.ts) cubre los siete pasos de Hoya y las dos calzadas de los cuatro pares de pasos del frente comercial. En cada uno se prueban dos sentidos de llegada del obstáculo, tres tipos de vehículo y dos secuencias. Una pasa de largo a 7 m/s a 30 Hz. La otra llega a 5,8 m/s, se queda sobre el paso durante 2,1 s y vuelve a moverse, a 60 Hz. Se impide que comience un nuevo cruce con luz favorable durante la interrupción. Las guaguas se introducen como obstáculos de prueba y no representan recorridos de una línea.
+
+* Las 180 secuencias terminaron sin retroceso del peatón ni pérdida de la reserva. Se comprobaron 29.102 posiciones de espera con ambos pies apoyados. En dos casos se conservó el doble apoyo que ya existía. La mayor pausa fue de 5,32 s.
+* El menor hueco entre el cuadrado de 58 cm del peatón y la carrocería fue de 51,5 cm. La prueba no representa el volumen barrido por cada dedo o zapato. No garantiza una reacción suficiente si el coche aparece encima de la persona.
+* En las [dos direcciones de los siete pasos de Hoya](../tests/street-gait.test.ts) se inspeccionaron 6.648 posiciones, 7.078 pares de apoyos consecutivos y 1.416 contactos en los rebajes. La máxima deriva de la suela apoyada fue inferior a 0,001 mm respecto a su estación en la escena. La diferencia respecto a los triángulos visibles se mide por separado.
+
+![Interrupción de la marcha en la prueba de lluvia de Virgen del Pilar](media/pilar-espera.jpg)
+
+### Colas con el jugador y peatones
+
+En [Doctor Julio Barry](../tools/barry-flow.mjs), la primera prueba conjunta falló en 16 de los 1.664 casos secos. En un giro desde el STOP la separación con el jugador bajó a 10,2 cm. El primer coche de la cola trataba al jugador como estacionado justo antes de que este reanudara la marcha al terminar el cruce peatonal.
+
+Tras [corregir la anticipación](ingenieria.md#interrupción-de-un-cruce-y-contacto-en-los-rebajes), con `--shared --full` se completaron 3.328 encuentros de tres coches en la bajada, el jugador y peatones de ambos pasos. El jugador sigue un recorrido prescrito y frena en función de la solicitud del paso. El ensayo usa velocidades y cajas orientadas a 30 Hz. La dinámica de neumáticos se comprueba por separado.
+
+| Resultado | Seco | Con agua |
+|---|---:|---:|
+| Casos con peatón andando, jugador en marcha y cola presente | 1.664 | 1.664 |
+| Casos con el jugador detenido a menos de 8 m del peatón en marcha | 312 | 312 |
+| Paradas en el STOP y salidas completadas | 4.992 | 4.992 |
+| Hueco mínimo entre jugador y tráfico | 0,664 m | 0,666 m |
+| Hueco mínimo entre jugador y peatón | 4,629 m | 4,629 m |
+| Hueco mínimo entre los tres coches de la cola | 2,017 m | 2,018 m |
+| Duración máxima | 54,60 s | 55,03 s |
+
+También se completaron 768 llegadas triples, 768 colas con y sin peatones y las 3.328 colas con jugador sin peatones del ensayo anterior. En la [salida del aparcamiento](../tools/plaza-flow.mjs) apareció un bloqueo al detenerse un vehículo a mitad del paso del jardín. Tras adelantar la frenada en la curva pasaron 192 incorporaciones y 216 colas sin agotar el tiempo.
+
+### Ruedas sobre los rebajes de Hoya
+
+El [ensayo de eje delantero](../tools/pilar-ramps.mjs) usa punto muerto, sin tráfico ni personas. Para cada recorrido se repite el cálculo anulando la altura, las pendientes y la baldosa del rebaje, con la misma rasante general. Se ensayan los doce modelos, dos ángulos de aproximación de ±0,16 rad, catorce rebajes y 0 o 3 mm de agua. La profundidad se refiere al desplazamiento del centro del eje en la dirección de entrada desde el labio.
+
+| Entrada y profundidad | Pares a 120 Hz | Pérdida de velocidad frente al control | Carga mínima por rueda | Cambio máximo de cota en un paso de cálculo |
+|---|---:|---:|---:|---:|
+| 2,30 m/s hasta 0,88 m | 672 | 0,272–0,662 m/s | 1.677 N | 3,31 mm |
+| 2,86 m/s hasta 1,50 m | 672 | 0,270–0,584 m/s | 1.575 N | 4,07 mm |
+
+En cada par hubo al menos siete muestras de apoyo parcial en cada rueda delantera y una fase con una ya sobre baldosa y la otra todavía sobre calzada. El máximo absoluto de cabeceo de suspensión fue 0,0745 rad y el de balanceo, 0,0173 rad. Un ensayo adicional en el paso oeste, con el primer coche a 2,30 m/s y objetivo de 1,50 m, detectó retroceso. En el modelo con rebaje, al cabo de 2 s el coche se movía a −0,52 m/s. En el control alcanzó el objetivo a 0,99 m/s. Se conserva este caso en la prueba.
+
+De los 4.563 segmentos de bordillo originales, 183 quedaban por debajo de 72 mm y algunos seguían por el dorso de la isleta. Tras acotar los frentes se verifican [169 segmentos rebajados](../tests/pilar-ramps.test.ts), cada uno en una sola rampa. Los demás conservan la colisión rígida. Se completaron además 864 recorridos por Barry, Profesor Reina, la plaza y Pablo Rada, 432 pares de frenadas en el paso oeste y 42 viajes a destinos de los 21 municipios sin recolocar el coche.
+
+### Verificación visual de los pasos
+
+En la primera comprobación del apoyo de las ruedas, la superficie de la acera junto al buzón sobresalía hasta 20,75 mm por encima de la rampa. Se retrasó el borde del relleno y se enlazó el perfil de las ruedas con la superficie superior. Se mantuvo la tolerancia de 20 mm. Sobre [3.192 posiciones entre 19 y 159 cm de profundidad](../tools/check-pilar.mjs), el máximo final fue de 17,18 mm. En las 5.901 posiciones de las suelas se midieron hasta 17,88 mm.
+
+Se completaron 76 vistas en Chrome, doce de Hoya y siete de Siete Palmas en cada condición. Se probó de día, con lluvia diurna, de noche en calidad baja y con lluvia nocturna. En cada grupo se comprobó la pausa desde dos cámaras y la continuación de la marcha en ambos barrios. En Siete Palmas se repitieron 13.992 comprobaciones de cota en los pasos y 5.646 en los refugios por condición. Las diferencias máximas fueron de 22,79 mm y 13,03 mm. No se detectaron huecos en las zonas inspeccionadas.
+
+![Prueba nocturna de una espera en Pintor Felo Monzón con lluvia](media/felo-espera-noche.jpg)
+
+### Navegadores y aplicación local
+
+Las dos salidas de Barry y Virgen del Pilar con lluvia nocturna generaron seis informes entre Edge, Firefox y WebKit. En Electron local, con un Apple M2 Max, imagen de 1.920 × 1.080 y hora simulada de las 22:38, preparar la conducción en los portales llevó 3,812 s con perfil nuevo y 3,668 s al reutilizarlo. Se midieron 605 y 606 intervalos de presentación, con máximos de 43,3 y 43,2 ms. El coche llegó a 18 y 17 km/h respectivamente y pasó buena parte de la prueba parado. Son dos sesiones breves. Las cifras no predicen el rendimiento con otra GPU ni el de una conducción larga.
+
+La compilación local generó el módulo principal de 926,01 kB, 354,37 kB con gzip. Vite mantiene el aviso por tamaño. Pasaron 667 pruebas de Node, cuatro de Python, la comprobación geográfica de Barry, formato, Ruff y `git diff --check`. Los instaladores se mantienen en la versión publicada 0.3.0.
+
 ## Cruce de Doctor Julio Barry y refugios de Siete Palmas
 
 El 23 de diciembre de 2026 se reprodujeron las [mediciones de los pasos, el STOP y la pista](palmas.md#cruce-de-doctor-julio-barry-rodríguez). El primer ensayo en la bajada de Doctor Julio Barry perdió el seguimiento tras 21 m y registró 5,64 m de error. Se unificó la guía de los tramos −57015 y −57014 y se ajustó el muestreo del terreno en las dos entradas.
