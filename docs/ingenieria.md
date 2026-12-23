@@ -61,11 +61,15 @@ El [recorrido](../core/barranco-lanes.ts) usa cúbicas parametrizadas por distan
 
 La entrada se separa del carril antes del nodo de giro. El vehículo de tráfico simulado frena ante el primer paso si su distancia de parada lo permite. Si ya está comprometido, el peatón espera a que el vehículo pase. La barra de salida se localiza por bisección sobre la trayectoria curva. El tráfico espera al menos 1,5 s y mantiene la espera si hay un peatón, una cola en la salida o una aproximación desde la izquierda. Los dos identificadores negativos son internos de la simulación peatonal. No se crean controles en el mapa ni se califican faltas por esa barra.
 
+El [ciclo de marcha en calle](../apps/web/street-gait.ts) depende de la distancia acumulada. Cada paso avanza 64 cm y durante 6,4 cm de avance hay apoyo doble. Son parámetros de animación. El pie en contacto conserva una estación fija en la trayectoria recta. La fase de vuelo interpola entre los dos apoyos con velocidad nula en los extremos y gira el zapato alrededor del tobillo. La altura de la pelvis se limita según el alcance de las dos piernas. Las escaleras conservan sus propios apoyos. A menos de 26 m, una [malla de ropa](../apps/web/trousers.ts) enlaza los dos lados de cada rodilla y sustituye los volúmenes separados de las piernas.
+
+En los dos pasos del aparcamiento y los dos de Profesor Reina y Virgen del Pilar se consulta la altura bajo cada pie, incluido el desnivel del rebaje. La elevación de 16 mm de la pintura es una separación de dibujo entre superficies. El contacto de los neumáticos mantiene el espesor de simulación de 1 mm con cobertura total. El [control de geometría](../tools/check-pilar.mjs) compara el perfil usado por los peatones con los triángulos del suelo en tres líneas por paso. También recorre dos trayectos desde los rebajes hacia el buzón y el parque. Las dos ampliaciones del pavimento son aproximaciones visuales.
+
 Con el mapa preparado, ejecuta desde la raíz las comprobaciones siguientes. Las de navegador necesitan el servidor de desarrollo en 127.0.0.1 y los motores de Playwright de la máquina de prueba.
 
 ```sh
 .venv/bin/python geo/reina_oeste.py --check
-node --import tsx --test tests/barranco.test.ts tests/reina.test.ts
+node --import tsx --test tests/barranco.test.ts tests/reina.test.ts tests/street-gait.test.ts
 node --import tsx tools/skylight.mjs --check
 node --import tsx tools/pilar-drive.mjs --plaza
 node --import tsx tools/plaza-flow.mjs --full

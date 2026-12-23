@@ -6,7 +6,7 @@ Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacen
 
 ### Recorrer la plaza Barranco La Ballena
 
-Abre **Conducción libre → Punto de partida**. Con tráfico activado puedes ver a los peatones que cruzan los dos accesos junto a la [parada 558](media/plaza-558.jpg).
+Abre **Conducción libre → Punto de partida**. Con tráfico activado puedes ver a los peatones que cruzan los dos accesos junto a la [parada 558](media/plaza-558.jpg). En la [entrada junto al buzón amarillo](media/plaza-entrada.jpg), el peatón puede llegar desde el bloque o desde la isleta de la parada.
 
 * **Plaza Barranco La Ballena · Aparcamiento** te deja en el pasillo con el bloque a tu derecha. Avanza despacio, gira a la izquierda alrededor de la fila central y regresa hacia la parada. Para recorrer el circuito desde la entrada, llega por la curva de Virgen del Pilar y gira a la derecha antes de la marquesina.
 * **Plaza Barranco La Ballena · Salida** acorta el recorrido. Detente ante la barra transversal. Comprueba el paso y mira a la izquierda antes de incorporarte a Virgen del Pilar. Al otro lado de la parada hay un segundo acceso con su propia cebra.

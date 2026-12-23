@@ -1,12 +1,30 @@
 # Validación de JustDrive
 
+## Apoyo de los peatones en Hoya y Siete Palmas
+
+El 23 de diciembre de 2026 se reprodujo el deslizamiento de las suelas en los dos pasos del aparcamiento. La animación utilizaba un avance de 12,60 m por cruce. Las trayectorias de estos dos peatones miden 5,96 m cada una, con las dos zonas de espera. Se cambió el cálculo para usar los metros recorridos por cada persona.
+
+La [prueba de marcha](../tests/street-gait.test.ts) recorre 12.800 posiciones en llano separadas un milímetro. Comprueba el apoyo de al menos un pie, las fases de apoyo doble, el alcance de las piernas y la distancia entre el tobillo y el centro de la suela al girar el zapato. En los quince vestuarios se revisan las normales de la ropa, el movimiento opuesto de brazos y piernas y la retirada del detalle próximo.
+
+En Hoya se simularon ambos sentidos de los pasos de la plaza, Profesor Reina y Virgen del Pilar a 60 Hz. Se alternó la distancia de detalle en cada muestra. En 3.650 posturas se compararon 3.886 pares consecutivos de apoyos del mismo pie. Hubo 798 muestras de apoyo en los rebajes. La deriva entre posiciones de apoyo fue inferior a 0,01 mm en las matrices de dibujo. Es una comprobación numérica del modelo. La altura de la superficie dibujada se comprueba por separado.
+
+En Siete Palmas se siguieron las tres partes del recorrido de un peatón del frente comercial, incluidas la espera y la reanudación tras el refugio. El total de 34,26 m coincide con la suma de los desplazamientos en el plano. Falta medir cómo se mueven los pies al detenerse a mitad de zancada o cambiar de dirección.
+
+En la [prueba de la geometría visible](../tools/check-pilar.mjs) faltaba pavimento entre la cebra y el buzón. En el primer punto la superficie bajo la acera quedaba 61 cm por debajo de lo previsto. Se completaron las dos conexiones hacia el buzón y los juegos y se retiraron las caras interiores que sobresalían junto a la marquesina. La cuadrícula de baldosas continúa por la isleta y el desgaste del asfalto cambia progresivamente al llegar a la curva.
+
+Se repitieron 116 vistas en Chrome. Para cada una de las cuatro condiciones de iluminación, lluvia y detalle, la vista de planta comprobó 3.372 posiciones en los pasos y 122 en las conexiones con las aceras. Las diferencias máximas entre el perfil y los triángulos fueron de 17,9 mm en los pasos y 22,0 mm en los dos itinerarios hacia el [buzón](media/plaza-entrada.jpg) y el parque. Son medidas relativas dentro del simulador. Faltan cotas de campo y una evaluación con captura de movimiento.
+
+Pasaron la compilación, 653 pruebas de Node, cuatro de Python y la comprobación de formato del código. Se repitieron los 240 recorridos del aparcamiento y las dos curvas, las 192 incorporaciones y las 216 colas. La tabla de apoyos se corrigió con el recuento final de 27.720 posiciones y el mínimo de carga de ambos sentidos de Virgen del Pilar. Las [42 rutas municipales](recorridos.md) terminaron sin recolocaciones. Vite mantiene el aviso por el tamaño de los módulos.
+
+En el M2 Max, el [ensayo de Electron](../tools/benchmark-desktop.mjs) con `--plaza-out --night --trace-startup --trace-frames` a 1.920 × 1.080 midió 9,455 s para preparar la conducción con perfil nuevo y 3,448 s al reutilizarlo. De 1.315 intervalos medidos, 437 pertenecían a muestras que arrancaron o terminaron con el vehículo en marcha. El máximo fue de 41,7 ms. Ambas sesiones duraron unos doce segundos de conducción libre. Las fases de iluminación de la calle y de la cabina consumieron 2,149 y 2,370 s en el primer arranque.
+
 ## Conducción en la plaza Barranco La Ballena
 
 El 23 de diciembre de 2026 se reprodujeron las [mediciones de las dos cebras y las dos curvas](palmas.md#plaza-barranco-la-ballena). Los comandos de [reproducción](ingenieria.md#pasos-y-giro-de-la-plaza-barranco-la-ballena) incluyen los ensayos del aparcamiento y de la cola de salida.
 
 El primer recorrido del aparcamiento falló con una carrocería larga al girar junto a la última fila. Se abrió la curva, se retiraron cuatro plazas simuladas en la zona de barrido y se corrigió el seguimiento de calle. En el giro, el eje del grafo queda a más de ocho metros. Ahora se comprueban consecutivamente los ocho segmentos de la vía de servicio.
 
-En 27.684 posiciones, el [ensayo de los cuatro apoyos](../tools/pilar-drive.mjs) compara la misma trayectoria sobre el perfil anterior de referencia y el perfil suavizado.
+En 27.720 posiciones, el [ensayo de los cuatro apoyos](../tools/pilar-drive.mjs) compara la misma trayectoria sobre el perfil anterior de referencia y el perfil suavizado.
 
 | Máximo absoluto | Superficie de referencia | Ajuste local |
 |---|---:|---:|
@@ -19,13 +37,13 @@ Los doce modelos completaron 240 recorridos a 120 Hz con firme seco y con 3 mm d
 
 | Tramo en ambos sentidos, salvo el pasillo | Recorridos | Desviación máxima del centro | Carga mínima por rueda | Distancia mínima a un aparcado |
 |---|---:|---:|---:|---:|
-| Virgen del Pilar | 96 | 0,291 m | 1.569 N | 9,952 m |
+| Virgen del Pilar | 96 | 0,291 m | 1.454 N | 9,952 m |
 | Profesor Reina | 96 | 0,291 m | 1.643 N | 0,581 m |
 | Pasillo de sentido único | 48 | 0,403 m | 1.236 N | 0,490 m |
 
 En los 48 recorridos del pasillo, el conductor se mantuvo parado al menos 1,5 s con un margen mínimo de 1,222 m hasta el centro de la barra. Pasaron además las 144 maniobras de la isleta de Profesor Reina y los 192 recorridos de Pablo Rada. Las cifras describen el simulador, sin calibración de campo.
 
-En 192 encuentros a 30 Hz, el [tráfico de la plaza](../tools/plaza-flow.mjs) recorrió el circuito, cedió en los dos pasos y se incorporó a Virgen del Pilar. Se variaron ocho turismos, cuatro instantes de llegada de la pareja que circula por la calle y tres fases de solicitud peatonal por estado del firme. El ensayo activa por separado las dos solicitudes. Mínimos registrados de 1,460 m entre el coche del circuito y el tráfico, 0,528 m con los estacionados y 2,399 m con peatones en marcha en esas cebras.
+En 192 encuentros a 30 Hz, el [tráfico de la plaza](../tools/plaza-flow.mjs) recorrió el circuito, cedió en los dos pasos y se incorporó a Virgen del Pilar. Se variaron ocho turismos, cuatro instantes de llegada de la pareja que circula por la calle y tres fases de solicitud peatonal por estado del firme. El ensayo activa por separado las dos solicitudes. Las distancias mínimas fueron de 1,461 m entre el coche del circuito y el tráfico, 0,529 m con los estacionados y 2,400 m con peatones en marcha en esas cebras.
 
 En otra prueba de 216 casos se mantuvo el coche del jugador parado en Virgen del Pilar durante 30 s. Tres turismos llegaron a la salida separados inicialmente por 9, 13 o 16 m. Se programaron tres instantes de llegada de peatones y las doce carrocerías del jugador. Tras la espera se hizo avanzar al jugador por una trayectoria prescrita. Los 648 turismos llegaron a detenerse y salieron en un máximo de 24,57 s tras la liberación. La separación mínima entre turismos fue de 1,978 m. La prueba termina al entrar en el segmento 224673.
 
@@ -37,7 +55,7 @@ El primer intento de seleccionar el aparcamiento en Chrome devolvió dos botones
 
 En el [ensayo de Electron](../tools/benchmark-desktop.mjs) local en el M2 Max, 1.920 × 1.080, desde Profesor Reina a las 22:38, se midieron 10,795 s de carga con un perfil nuevo y 3,450 s al reutilizarlo. Dos preparaciones de iluminación de la primera carga duraron 2,321 y 2,395 s. El máximo de los 1.050 intervalos entre imágenes registrados en las dos sesiones fue de 41,7 ms. La muestra breve incluye periodos con el coche detenido y no permite concluir que se sostengan 60 imágenes por segundo en una ruta completa.
 
-Pasaron la compilación, 649 pruebas de Node, cuatro de Python, seis comprobaciones geográficas, la reproducción del mapa de luz, Ruff para los extractores revisados y Prettier para el código modificado. Vite mantiene el aviso de módulos de más de 500 kB. Los [42 recorridos municipales](recorridos.md) se completaron sin recolocaciones antes del ajuste final de proyección dentro del aparcamiento. No se recompilaron los instaladores de distribución.
+Pasaron la compilación, 649 pruebas de Node, cuatro de Python, seis comprobaciones geográficas, la reproducción del mapa de luz, Ruff para los extractores revisados y Prettier para el código modificado. Vite mantiene el aviso de módulos de más de 500 kB. Los [42 recorridos municipales](recorridos.md) se completaron sin recolocaciones tras el ajuste final de proyección dentro del aparcamiento. No se recompilaron los instaladores de distribución.
 
 ## Llegadas escalonadas a Valeriano
 
