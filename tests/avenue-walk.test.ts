@@ -33,7 +33,8 @@ test("Siete Palmas · los ocho pasos enlazan las dos lecturas del PNOA con la pi
     marks.flatMap((s) => [s.loSource, s.hiSource]).filter((i) => i < 0).length,
     22,
   );
-  assert.equal(avenueStrokes.length, 2134);
+  // The seven measured outer arcs add 29 chords to the original mask.
+  assert.equal(avenueStrokes.length, 2134 + 29);
   const ovals = avenues.flatMap((a) => a.survey.ovals);
   assert.equal(ovals.length, 15);
   assert.equal(ovals.filter((o) => o.contrast > 40).length, 13);

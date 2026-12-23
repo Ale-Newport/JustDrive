@@ -8,6 +8,7 @@ export const startName = [
   ["--diego-south", "Diego Betancor Suárez · Desde el sur"],
   ["--fondo-saco", "Hoya del Enamorado · Vía de servicio del colegio"],
   ["--fondo-salida", "Hoya del Enamorado · Salida hacia Diego Betancor Suárez"],
+  ["--valeriano-north", "Pintor Felo Monzón · Hacia la rotonda Valeriano"],
   ["--valeriano-west", "Lomo San Lázaro · Entrada oeste"],
   ["--valeriano-south", "Pintor Felo Monzón · Entrada sur"],
   ["--valeriano-east", "Lomo San Lázaro · Entrada este"],

@@ -135,9 +135,21 @@ export const pavementShader = `
      tint*=.66;
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.044,.064,.089),.29*smoothstep(.36,.79,rub));
    #endif
+   // Valeriano uses the second channel for the tyre paths on the
+   // central plaza. The nearest promenade gutters lie beyond the flares.
+   bool onRing=rVal<34. && gcPaving.x< -9.5;
+   if(onRing){
+     float sweep=mask.g*(1.-smoothstep(30.,33.84,rVal));
+     float abrasion=sweep*(.49+.51*rub);
+     diffuseColor.rgb*=1.-abrasion*(.12+.09*grain);
+     exposed=min(1.,exposed+.27*abrasion);
+     #ifdef WET_STREET
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.039,.052,.061),.31*abrasion);
+     #endif
+   }
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.78*exposed));
    bool hasGutter=gcPaving.x< -9.5;
-   if(hasGutter){
+   if(hasGutter&&!onRing){
      // A shallow channel, accumulated grit and a dark contact shadow
      // follow the measured outline through the curved slip road.
      float nearEdge=mask.g;

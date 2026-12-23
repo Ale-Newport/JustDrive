@@ -883,6 +883,25 @@ En la [rotonda](https://www.openstreetmap.org/way/1325863151), el [ajuste circul
 
 El centro, los radios y los residuos describen el ajuste sobre imágenes de 20 cm por píxel. La precisión absoluta puede ser menor. La acera, el ajardinamiento, la altura del bordillo, la trayectoria de los vehículos y el alumbrado son estimaciones. [Datos y licencias](#datos-y-licencias).
 
+### Márgenes y copas en Valeriano García Vilela
+
+La línea blanca exterior se distingue mejor junto a los árboles del nordeste y del suroeste. El [extractor](../geo/valeriano_border.py) examina los cuatro espacios entre las bocas de la glorieta. Usa los [tres recortes de Pintor Felo Monzón](#farolas-del-paseo-de-pintor-felo-monzón) del PNOA de 2018, 2021 y máxima actualidad, © Instituto Geográfico Nacional de España, con los centros ajustados por separado en [cada vuelo](../core/valeriano.json). Los árboles proceden de © colaboradores de OpenStreetMap. Véanse [fuentes y licencias](#datos-y-licencias).
+
+Se trazaron perfiles cada cuarto de grado desde 29 hasta 31 m de radio con interpolación cada 5 cm sobre píxeles de 20 cm. Se buscaron máximos de brillo a menos de 27 cm del radio de 30 m. Se exigieron dos vuelos o más con una dispersión total inferior a 14 cm. Se admitió un hueco de una muestra entre máximos y se descartaron los grupos de menos de cinco direcciones.
+
+| Espacio entre brazos | Direcciones conservadas | Tramos | Radios estimados |
+|---|---:|---:|---:|
+| Noroeste | 0 | 0 | Sin coincidencia suficiente |
+| Nordeste | 76 | 4 | 29,96 a 30,19 m |
+| Sureste | 0 | 0 | Sin coincidencia suficiente |
+| Suroeste | 67 | 3 | 29,93 a 29,99 m |
+
+Los [siete arcos](../core/valeriano-border.json) suman 18,31 m. Los ángulos crecen desde el este hacia el sur. La anchura se estima en 19 cm. Un tramo sin pintar en la simulación puede representar una zona oculta por sombras o ramas. El contorno de las cuatro aceras se interpola entre las calzadas y suma 40,95 m. La piedra, el pavimento de la isleta y los alcorques son interpretaciones.
+
+![Rodadas, alcorques y franjas visibles frente a los árboles de la glorieta en JustDrive](media/valeriano-margen.jpg)
+
+Se compararon [siete perfiles paralelos por árbol](../geo/canopy.py) orientados desde el tronco hacia la calzada. Los diámetros completos y las alturas quedan sin medir. De 19 candidatos hubo [acuerdo en 18](../core/canopy.json). En la isleta se estimó un alcance de vegetación de 1,3 a 6,5 m para ocho troncos. En las aceras, diez de once dieron valores de 1,5 a 2,9 m. El solape entre ramas y arbustos influye en la medida. Se conservan las 19 posiciones del mapa en los [ensayos de contacto y cobertura](pruebas.md#dos-carriles-en-valeriano-garcía-vilela).
+
 ### Pasos de Lomo San Lázaro y del acceso sur a Valeriano
 
 La [medición de los tres accesos](../geo/radiales.py) parte del centro ajustado del anillo y de los [tres recortes de Pintor Felo Monzón](#farolas-del-paseo-de-pintor-felo-monzón) del PNOA, © Instituto Geográfico Nacional de España. Los nodos de cruce proceden de © colaboradores de OpenStreetMap. Véanse [fuentes y licencias](#datos-y-licencias). El [registro](../core/radiales.json) conserva las lecturas por vuelo. Las distancias de la tabla son proyecciones sobre el eje local desde el centro de la rotonda hasta el centro del paso, redondeadas al decímetro.

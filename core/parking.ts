@@ -23,6 +23,7 @@ import {
   avenueLip,
   pastMedian,
   mouthEdges,
+  cornerEdges,
   crossSection,
   avenues,
   avenuePlan,
@@ -703,6 +704,7 @@ export function avenueParking(net: Network): Parked[] {
 // rounded corners from either side. Use the closest point of the whole
 // perimeter, including finite ends, before selecting the deepest wheel.
 const edges = [...avenuePlan.refuges.map((r) => [...r, r[0]]), splitEdge];
+const roundEdges = [...mouthEdges, ...cornerEdges];
 export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
   const r = radius(c);
   if (Math.abs(r - kerb) < 4) return polylineCurb(c, ringKerb);
@@ -726,7 +728,10 @@ export function avenueCurb(c: Vehicle, way: number): Contact | undefined {
     }
   }
   if (r > 25 && r < 50) {
-    const contact = polylineCurb(c, mouthEdges);
+    const contact = polylineCurb(
+      c,
+      r < ringRadius + 4 ? roundEdges : mouthEdges,
+    );
     if (contact) return contact;
   }
   const section = boulevard(way, c, 3);

@@ -1,4 +1,4 @@
-import { buildValeriano } from "./valeriano.ts";
+import { buildValeriano, ringTracks } from "./valeriano.ts";
 import { streetPole } from "./street-pole.ts";
 import { paseoEdge } from "../../core/paseo.ts";
 import { promenade } from "./paseo.ts";
@@ -418,7 +418,7 @@ export function avenuesScene(
       if (Math.abs(x - a.site.x) < 177 && Math.abs(z - a.site.z) < 370)
         carriageway(b, props, net, group, inside, a, road, pavement, posts);
     }
-    bindAvenue(pavement);
+    bindAvenue(pavement, ringTracks(net));
   }
   if (inside(escaleritasEast.x, escaleritasEast.z)) divergence(b, net, road);
 }
@@ -453,11 +453,21 @@ export const avenueShader = `
   if(rVal<31.6&&rVal>19.83&&
      (distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009)){
     float variation=gcNoise(gcPosition.xz*.34);
-    float tyre=abs(abs(rVal-(rVal<25.26?22.91:27.43)+.16*(variation-.5))-.784);
+    float tyre=abs(abs(rVal-(rVal<25.26?23.:27.44)+.16*(variation-.5))-.776);
     float channel=1.-smoothstep(.0,.56,rVal-19.84);
     float rubber=1.-smoothstep(.06,.53,tyre);
     float wear=1.-smoothstep(27.4,31.6,rVal);
     diffuseColor.rgb*=1.+wear*(.109-.32*channel-(.17+.12*variation)*rubber-.07*variation);
+  }
+  if(rVal>17.4 && rVal<19.59 && distance(vColor.rgb,vec3(.347,.231,.156))<.018){
+    vec2 p=gcPosition.xz-vec2(45468.382,11483.694);
+    float ring=(rVal-17.48)*1.96;
+    float phase=atan(p.y,p.x)*.15915494;
+    vec2 brick=vec2(phase*(143.+floor(ring)*4.)+.5*mod(floor(ring),2.),ring);
+    vec2 edge=abs(fract(brick)-.5);
+    float joint=smoothstep(.453,.498,max(edge.x,edge.y))*(1.-smoothstep(.2,.82,fwidth(ring)));
+    float clay=.5*gcNoise(p*2.14)+.32*grain+.18*hash2(floor(brick));
+    diffuseColor.rgb*=.49+.76*clay-.31*joint;
   }
   if(rVal<19.7&&rVal>12.2 && distance(vColor.rgb,vec3(.4793,.3564,.2462))<.011){
      float dust=gcNoise(gcPosition.xz*.77)*.42+gcNoise(gcPosition.xz*4.4)*.36+grain*.22;

@@ -27,7 +27,7 @@ export function streetMask(
     }
     return -1;
   }
-  return (b: Batch) => {
+  return (b: Batch, tracks?: Mark[]) => {
     if (!b.xyz.length) return;
     let left = Infinity,
       top = Infinity,
@@ -55,6 +55,7 @@ export function streetMask(
     const bytes = new Uint8Array(2 * W * H);
     rasterize(marks, density, W, H, x, z, bytes, 2);
     rasterize(gutters, density, W, H, x, z, bytes, 2, 1, true);
+    if (tracks) rasterize(tracks, density, W, H, x, z, bytes, 2, 1, true);
     b.paint = paintTexture(bytes, W, H, T.RGFormat);
     b.paint.userData.bounds = new T.Vector3(x, z, density);
   };

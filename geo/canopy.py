@@ -163,7 +163,21 @@ def derive():
                 points.append((key, p, int(np.sign(q))))
         avenida.extend(consensus(points, direction, years))
     assert len({key for key, *_ in avenida}) == len(avenida)
-    return dict(hoya=hoya, segura=segura, avenida=sorted(avenida))
+    # Each transect points radially towards the ring from the island
+    # or the opposite pavement. Keep the 2021 registered centre.
+    f = json.loads(Path("core/valeriano.json").read_text())[1]
+    centre = complex(f["x"], f["z"])
+    points = [
+        (k, p, -1 if abs(p - centre) < 20 else 1)
+        for k, p in trees.items()
+        if abs(p - centre) < 34.3
+    ]
+    direction = np.array([-1j * (p - centre) / abs(p - centre) for _, p, _ in points])[
+        :, None, None
+    ]
+    years = [[("pintor" + t, 45410, 10990)] for t in ("18", "21", "")]
+    ring = consensus(points, direction, years)
+    return dict(hoya=hoya, segura=segura, avenida=sorted(avenida), valeriano=ring)
 
 
 if __name__ == "__main__":

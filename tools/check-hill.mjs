@@ -28,7 +28,7 @@ import { at } from "../core/light-frame.ts";
 
 // Intersect the actual sector geometry in world coordinates before
 // the camera offset. Bin triangles to keep the sweep cheap on WebGL.
-function meshProbe(world, west, east, north, south) {
+export function meshProbe(world, west, east, north, south) {
   const grid = new Map();
   for (const sector of world.sectors.values()) {
     sector.traverse((o) => {
@@ -79,10 +79,15 @@ function meshProbe(world, west, east, north, south) {
   const samples = {},
     gaps = [],
     errors = {};
-  function check({ x, z }, h, tag, limit = 0.026) {
+  function check({ x, z }, h, tag, limit = 0.026, maxRise = Infinity) {
     let top = -Infinity,
       hit;
     for (const t of grid.get(Math.floor(x) * 20000 + Math.floor(z)) ?? []) {
+      if (
+        Math.max(Math.abs(t.du), Math.abs(t.dx), Math.abs(t.du - t.dx)) >
+        maxRise
+      )
+        continue;
       const l = ((x - t.a) * t.z - (z - t.b) * t.x) / t.det;
       const m = ((z - t.b) * t.u - (x - t.a) * t.v) / t.det;
       if (l >= -1e-5 && m >= -1e-5 && l + m <= 1.00001) {

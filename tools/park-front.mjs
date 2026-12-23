@@ -178,6 +178,7 @@ try {
               : undefined;
         const mid = row ? (row.lo + row.hi) / 2 : 0;
         const paseo = avenue && name.startsWith("paseo");
+        const orbit = paseo && name.startsWith("paseoOrbit");
         const yieldView = school && name.startsWith("yield");
         const branch =
           avenue && name.startsWith("paseoArm")
@@ -771,19 +772,26 @@ try {
         }
         if (paseo) {
           const { Traffic } = await import("/core/traffic.ts");
-          const traffic = new Traffic(net, 3, 7, rain),
-            watch = branch
-              ? at(0, 0, branch.site)
-              : paseoPoint(
-                  name === "paseoHatch" || name === "paseoSouth"
-                    ? 174
-                    : name === "paseoEntry"
-                      ? -240
-                      : -5,
-                  23,
-                );
+          const { valeriano } = await import("/core/valeriano.ts");
+          const traffic = new Traffic(net, 3, orbit ? 17 : 7, rain),
+            watch = orbit
+              ? { x: valeriano.x, z: valeriano.z, yaw: 0 }
+              : branch
+                ? at(0, 0, branch.site)
+                : paseoPoint(
+                    name === "paseoHatch" || name === "paseoSouth"
+                      ? 174
+                      : name === "paseoEntry"
+                        ? -240
+                        : -5,
+                    23,
+                  );
           clock =
             {
+              paseoOrbit: 28.1,
+              paseoOrbitDriver: 28.1,
+              paseoOrbitWait: 32.1,
+              paseoOrbitBack: 36.1,
               paseoArmDrive0: 4.7,
               paseoArmDrive1: 7.8,
               paseoArmDrive2: 12.3,
@@ -832,6 +840,12 @@ try {
             throw Error("Piloto de marcha atrás incorrecto");
         }
         let coverage;
+        if (orbit) {
+          const { checkOrbit, checkLamps } =
+            await import("/tools/check-orbit.mjs");
+          service.turn = checkLamps(view, actors, name, rain);
+          if (name === "paseoOrbit") coverage = checkOrbit(view.world, net);
+        }
         if (name === "diegoMiniPlan") {
           const { checkMini } = await import("/tools/check-hill.mjs");
           coverage = checkMini(view.world, net);
@@ -1951,6 +1965,17 @@ try {
           ["paseoArmDrive0", 66, 2, [53, -8, 1.56], [28, -7, 1], 8],
           ["paseoArmDrive1", 66, 2, [53, -12.1, 1.63], [33, -15.3, 1.26], 8],
           ["paseoArmDrive2", 66, 2, [55, -8, 1.56], [29, -8, 1.04], 8],
+          ["paseoOrbit", 160, 2, [228, -42, 14], [217, -24, 0], 8],
+          [
+            "paseoOrbitDriver",
+            160,
+            2,
+            [234.5, -24.4, 1.58],
+            [216, -26.6, 1.2],
+            8,
+          ],
+          ["paseoOrbitWait", 160, 2, [213, -32, 4.35], [203, -20.3, 1.1], 8],
+          ["paseoOrbitBack", 160, 2, [202, -19, 2.45], [193, -5, 1.1], 8],
           ["paseoRing", 160, 2, [190, 4, 43], [216, -2, 0], 8],
           ["paseoGiveWay", 163, 2, [179, 12, 1.56], [198, 11, 0], 8],
           ["paseoHatch", 153, 2, [169, 1, 18], [184, 0, 0], 8],

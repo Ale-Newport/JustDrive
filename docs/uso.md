@@ -301,6 +301,12 @@ En la web elige **Conducción libre → Punto de partida**. Las tres salidas nue
 | Lomo San Lázaro · Entrada este a Valeriano García Vilela | La subida entre las dos filas de vehículos y la visibilidad del paso desde el asiento del conductor. |
 | Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela | La llegada desde el norte junto al paseo y la salida hacia la calle lateral. |
 
+Con **Tráfico estimado → Alto** puedes encontrarte un coche que busca el carril interior tras entrar. Sigue su intermitente izquierdo y después el derecho. Si el exterior sigue ocupado, el coche apaga el intermitente, pasa de largo y busca otro hueco en la vuelta siguiente. La maniobra depende del destino y de los demás vehículos.
+
+![Un turismo blanco señaliza hacia el interior mientras otro espera a la derecha](media/valeriano-cambio.jpg)
+
+Prueba **Lluvia** y ajusta la hora a las **22:38** para ver el reflejo del intermitente sobre la calzada. En los [recorridos de prueba](pruebas.md#dos-carriles-en-valeriano-garcía-vilela) puedes comparar el mismo giro con y sin espacio para volver al carril exterior.
+
 ![Vista desde la cabina en Lomo San Lázaro con lluvia y alumbrado nocturno](media/valeriano-cabina.jpg)
 
 Prueba la misma salida con tiempo seco y con lluvia. La pintura modifica el agarre de cada rueda según la superficie de contacto. Si abandonas el anillo, comprueba el paso de salida aunque ya hayas dejado atrás al primer peatón. Los [resultados de frenado](pruebas.md#frenada-en-los-seis-pasos-de-valeriano) corresponden al simulador.

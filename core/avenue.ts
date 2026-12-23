@@ -1,5 +1,6 @@
 import {
   ringInk,
+  ringPoint,
   ringArms,
   ringWays,
   valeriano,
@@ -9,6 +10,7 @@ import {
 } from "./valeriano.ts";
 import {
   radialContact,
+  radialArms,
   radialPaint,
   radialRoad,
   radialEnd,
@@ -199,6 +201,58 @@ function walls(n: number, point: (t: number) => Point, normal: number) {
     };
   });
 }
+// Close each gap between the eight flares with a bevelled, curved footway.
+// End sections align with the radial pavement (or the promenade's own normal).
+// Trim the taper where adjacent footways meet before reaching full depth.
+const endsOfArms = radialArms
+  .flatMap(({ site, legs }) =>
+    legs.map(({ sign, flare }) => ({
+      point: at(Math.sqrt(outer ** 2 - flare ** 2), sign * flare, site),
+      normal: site.yaw + (sign * Math.PI) / 2,
+    })),
+  )
+  .concat(
+    flares.map(({ section, sign }) => ({
+      point: section(1, 1),
+      normal: paseoAxis.yaw + (sign * Math.PI) / 2,
+    })),
+  );
+function polar(p: Point) {
+  return Math.atan2(p.z - valeriano.z, p.x - valeriano.x);
+}
+endsOfArms.sort((a, b) => polar(a.point) - polar(b.point));
+export const outerWalks = Array.from({ length: 4 }, (_, j) => {
+  const left = endsOfArms[2 * j],
+    right = endsOfArms[2 * j + 1];
+  const move = (end: typeof left, d: number) => ({
+    x: end.point.x + d * Math.cos(end.normal),
+    z: end.point.z + d * Math.sin(end.normal),
+  });
+  const angle = polar(right.point) - polar(left.point);
+  const length = angle * outer;
+  const count = Math.ceil(length / 0.64);
+  let width = 3.19;
+  while (polar(move(right, width)) - polar(move(left, width)) < angle * 0.02)
+    width -= 0.025;
+  function section(t: number, d: number) {
+    const l = move(left, d),
+      r = move(right, d);
+    const alpha = polar(l) * (1 - t) + polar(r) * t;
+    const h = radius(l) * (1 - t) + radius(r) * t;
+    // The wide corners recover the full width away from the adjacent
+    // kerbs. Keep the two narrow corners inside their converging normals.
+    const blend = Math.min(1, length / 16) * Math.sin(t * Math.PI);
+    return ringPoint(alpha, h + (outer + d - h) * blend);
+  }
+  return {
+    section,
+    length,
+    count,
+    width,
+    edges: walls(count, (t) => section(t, 0), 1),
+  };
+});
+export const cornerEdges = outerWalks.flatMap((w) => w.edges);
 export const mouthEdges = [
   ...walls(36, (t) => gardenPoint(t * Math.PI), 1),
   ...flares.flatMap(({ section, sign }) =>

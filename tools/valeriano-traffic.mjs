@@ -20,12 +20,18 @@ for (const north of [true, false]) {
     : { x: valeriano.x, z: valeriano.z, yaw: 0 };
   let entered = 0,
     left = 0,
+    inside = 0,
+    merged = 0,
+    missed = 0,
     legs = 0,
     checks = 0;
   for (let seed = 0; seed < seeds; seed++) {
     const t = new Traffic(net, (seed % 3) + 1, seed, rain);
     const seen = new Set(),
       done = new Set(),
+      inner = new Set(),
+      returning = new Set(),
+      repeated = new Map(),
       errors = new Set();
     for (let n = 0; n < 2700; n++) {
       if (n % 30 === 0) t.populate(observer);
@@ -50,6 +56,9 @@ for (const north of [true, false]) {
       for (const [j, a] of nearby.entries()) {
         if (ringWays.has(net.way(a.edge)[0])) seen.add(a);
         else if (seen.has(a)) done.add(a);
+        if (a.orbit?.phase === "inside") inner.add(a);
+        if (a.orbit?.phase === "out") returning.add(a);
+        if (a.orbit?.missed) repeated.set(a, a.orbit.missed);
         if (radius(a) < kerb + body(a).width / 2) fault(a);
         if (!north && radius(a) > 43)
           for (const p of radialCars)
@@ -67,6 +76,9 @@ for (const north of [true, false]) {
         }
       }
     }
+    inside += inner.size;
+    merged += returning.size;
+    for (const n of repeated.values()) missed += n;
     entered += seen.size;
     left += done.size;
   }
@@ -79,12 +91,18 @@ for (const north of [true, false]) {
       checks,
       entered,
       left,
+      inside,
+      merged,
+      missed,
       issues: issues.length,
     }),
   );
   if (seeds >= 12) {
     assert.ok(legs >= seeds * 4);
-    if (!north) assert.ok(entered > seeds && left > entered * 0.8);
+    if (!north) {
+      assert.ok(entered > seeds && left > entered * 0.8);
+      assert.ok(inside >= seeds && merged >= inside * 0.7);
+    }
   }
 }
 console.log(JSON.stringify(issues));

@@ -1,5 +1,6 @@
 import { blend, ease } from "./profile.ts";
 import flights from "./valeriano.json";
+import border from "./valeriano-border.json";
 import type { Mark } from "./markings.ts";
 import type { Point } from "./network.ts";
 
@@ -82,6 +83,12 @@ export const dividers = valeriano.dashes.map((dash, i) => {
   arc(valeriano.middle, angle - half, angle + half, 0.143);
   return { angle, length };
 });
+
+// Keep only the outer line fragments supported by two or more flights.
+// The images cannot resolve the width. Use the inner stripe's width.
+export const marginArcs = border.flatMap(({ runs }) => runs);
+for (const { radius: r, start, end } of marginArcs)
+  arc(r, (start * Math.PI) / 180, (end * Math.PI) / 180, 0.19);
 
 // Sample the same terrain as the approaches, once per loaded network.
 // Smooth around the closed loop. A periodic cubic B-spline keeps both

@@ -25,7 +25,9 @@ function close(a: number, b: number, tol = 1e-7) {
 test("Hoya y Siete Palmas · el arbolado comparte las medidas de las copas con la sombra ambiental", () => {
   assert.equal(treeData.hoya.length + treeData.segura.length, 127);
   assert.equal(treeData.avenida.length, 112);
-  assert.equal(crownEdge.size, 239);
+  assert.equal(treeData.valeriano.length, 18);
+  assert.equal(treeData.valeriano.filter((row) => row[1] === -1).length, 8);
+  assert.equal(crownEdge.size, 257);
   const mapped = new Set(
     Object.values(net.palmas!.layers)
       .flat()

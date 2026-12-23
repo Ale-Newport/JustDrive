@@ -1,5 +1,80 @@
 # Validación de JustDrive
 
+## Dos carriles en Valeriano García Vilela
+
+Ensayos del 23 de diciembre de 2026 con map-261220 y gc-mdt-1. Pasaron 565 pruebas de Node, cuatro de Python, la compilación, Prettier y Ruff. Vite avisó del tamaño de los módulos de JavaScript. Al regenerar las [lecturas de los márgenes](../core/valeriano-border.json) y el [registro de vegetación](../core/canopy.json) se obtuvieron archivos idénticos byte a byte. Se conservan las 239 lecturas anteriores y se agregan 18 de la glorieta.
+
+### Tráfico y retorno al exterior
+
+Las [pruebas del planificador](../tests/valeriano-orbit.test.ts) recorrieron los dieciséis pares de entrada y salida en cada firme. Siete pasaron por el interior con el anillo libre. También se ensayó la cuarta salida desde los cuatro brazos, en seco y en mojado, con el jugador a la misma altura en el carril exterior durante toda la ventana de retorno. En los ocho casos el coche siguió por dentro, dio una vuelta adicional y tomó la salida prevista desde el exterior. Se comprobó el ángulo recorrido alrededor del centro, independiente de la orientación de la carrocería al virar.
+
+En la [prueba de llegadas simultáneas](../tools/valeriano-queues.mjs) cuatro turismos llegaron a la vez, uno por brazo. Se ensayaron las 256 combinaciones de destinos. A partir del segundo ocho se incorporó otro coche por brazo hacia la segunda salida cuando quedaban 9 m libres para situarlo. Se siguió cada turismo hasta el 96 % del enlace de salida. Se compararon rectángulos orientados a 30 Hz.
+
+| Firme | Vehículos que salieron por su enlace | Usaron el interior | Vueltas adicionales | Separación mínima entre carrocerías | Última salida |
+|---|---:|---:|---:|---:|---:|
+| Seco | 2.048 de 2.048 | 448 | 110 | 0,50 m | 79,77 s |
+| Mojado | 2.048 de 2.048 | 448 | 0 | 1,06 m | 72,70 s |
+
+Al principio se exigía una vuelta adicional en ambos firmes en este ensayo. En mojado cambiaron los tiempos de llegada y todos encontraron hueco. Se conservó la misma secuencia y se separó el requisito de vuelta adicional en la prueba con obstrucción deliberada.
+
+Con [tráfico ambiental](../tools/valeriano-traffic.mjs) se simularon 128 semillas por firme en la glorieta y otras 128 por firme en el extremo norte del paseo, con tres densidades y 90 segundos a 30 Hz por caso. En la tabla se cuentan vehículos distintos dentro de cada sesión, salvo la última columna, que cuenta intentos aplazados. Al terminar el intervalo todavía había coches circulando.
+
+| Firme | Entraron | Salieron | Alcanzaron el interior | Iniciaron el retorno | Salidas aplazadas |
+|---|---:|---:|---:|---:|---:|
+| Seco | 1.144 | 994 | 299 | 273 | 41 |
+| Mojado | 1.143 | 1.010 | 294 | 285 | 6 |
+
+El registro no detectó solapamientos en las zonas ensayadas. Incluye coches, aparcados y peatones próximos, con 4.093.454 comprobaciones entre vehículos y peatones en la glorieta. Los resultados dependen del controlador, la distribución de destinos y las semillas. No son aforos.
+
+### Dirección y agarre por rueda
+
+El [ensayo de conducción](../tools/valeriano-drive.mjs) aplica volante y pedales a 30 Hz con la física del jugador a 120 Hz. Tras 96 recorridos de dos vueltas por carril fijo, se probaron 48 recorridos de dos vueltas con dos cambios de carril por vuelta. Cada fila reúne los doce coches y 48 cambios. La holgura se mide entre las esquinas de la carrocería y los límites radiales. La carga se compara con el apoyo estático de cada rueda después de los primeros 0,4 s.
+
+| Consigna | Agua | Error radial máximo | Carga mínima | Holgura mínima | Aceleración lateral máxima |
+|---|---:|---:|---:|---:|---:|
+| 20 km/h | 0 mm | 0,206 m | 82,3 % | 1,55 m | 2,55 m/s² |
+| 20 km/h | 3 mm | 0,207 m | 82,3 % | 1,55 m | 2,30 m/s² |
+| 26 km/h | 0 mm | 0,288 m | 71,6 % | 1,49 m | 3,07 m/s² |
+| 26 km/h | 3 mm | 0,299 m | 71,6 % | 1,48 m | 3,08 m/s² |
+
+Todos los coches tocaron pintura en cada configuración. Se repitieron las [576 frenadas de los seis pasos](#frenada-en-los-seis-pasos-de-valeriano) y los [432 recorridos de la miniglorieta en Hoya](#miniglorieta-de-sargento-provisional). Las velocidades son consignas del ensayo virtual.
+
+### Cobertura de la plaza y luces
+
+Se comprobaron doce vistas de Siete Palmas en cada configuración de Chrome, de día en seco y con lluvia, de noche con lluvia y de noche en calidad baja. En la semilla 17 con observador en el centro, el turismo blanco inicia el cambio al interior con el intermitente izquierdo. A los 32,1 segundos se ve la señal derecha antes de volver. A los 36,1 s en seco aplaza la salida y apaga el intermitente. Con lluvia encuentra un hueco. La [comprobación de las ópticas](../tools/check-orbit.mjs) lee la emisión de las dos luces del modelo en la fase encendida del destello.
+
+![Turismo que regresa al carril exterior en lluvia nocturna en el simulador](media/valeriano-retorno.jpg)
+
+Se contrastaron 16.945 puntos de la malla por configuración. Se midieron 15.120 del firme, 217 de los arcos exteriores, 201 del bordillo y 1.407 de las aceras. Las diferencias respecto al modelo quedaron por debajo de un milímetro en la calzada y 22 mm en las aceras, incluidos los alcorques. Un primer barrido confundió varios troncos con el suelo. En las aceras se excluyen caras con más de 9 cm de desnivel entre vértices y se comprueban por separado los contactos de los 19 árboles con los doce coches. Se ajustaron los marcos de los alcorques a la inclinación del pavimento. La inspección visual también detectó que las rodadas recibían el acabado metálico de las rejillas. Se separó ese material y se repitieron las capturas. Las distancias entre la malla y el modelo no cuantifican la precisión respecto a la calle real.
+
+Se verificaron otras ocho vistas nocturnas de Hoya con la línea 24 y lluvia. En el acceso norte a Valeriano, Edge 159, Firefox 162 y WebKit 27.2 generaron el informe de conducción en local con agua y salida a las 22:38.
+
+En Electron con Apple M2 Max, 1.920 × 1.080, cabina, tráfico alto y lluvia a las 22:38, la entrada este tardó 16,39 s en cargar con perfil nuevo y 3,38 s al repetir. Entre las fases de iluminación de calle y vista trasera pasaron 10,79 s en la primera ejecución y 1,15 en la segunda. En 1.197 intervalos el máximo fue 27 ms. Las medias por muestra fueron de 53,36 a 58,54 imágenes por segundo. El ensayo breve incluye aceleración, frenada y tiempo en parado. Queda por medir la fluidez de recorridos largos.
+
+### Repetición de las pruebas de los dos carriles
+
+Se usaron los archivos de [geo/north.json](../geo/north.json) y la capa lp-1 en local. La [regeneración de copas](../geo/canopy.py) requiere también los recortes de las otras calles. Para las capturas, con el servidor de desarrollo en el puerto 5173, repite el comando de la avenida con `--rain`, `--night --rain` y `--low --night`.
+
+```sh
+.venv/bin/python geo/valeriano.py
+.venv/bin/python geo/valeriano_border.py
+.venv/bin/python geo/canopy.py
+npm run build
+npm test
+.venv/bin/python -m unittest discover geo
+node --import tsx tools/valeriano-drive.mjs
+node --import tsx tools/radiales-drive.mjs
+node --import tsx tools/mini-drive.mjs
+node --import tsx tools/valeriano-queues.mjs
+node --import tsx tools/valeriano-queues.mjs --rain
+node --import tsx tools/valeriano-traffic.mjs 128
+node --import tsx tools/valeriano-traffic.mjs 128 --rain
+node tools/park-front.mjs --avenue paseoOrbit paseoOrbitDriver paseoOrbitWait paseoOrbitBack paseoRing paseoArm0 paseoArm1 paseoArm2 paseoSouth paseoGiveWay paseoBus paseoFoot
+node tools/park-front.mjs --saramago --night --rain diegoMiniPlan diegoMiniBus diegoMiniWait diegoMiniNorth diegoMiniSouth diegoParadaPlan diegoBus diegoPlan
+PLAYWRIGHT_BROWSERS_PATH=.cache/pw node tools/browsers.mjs http://127.0.0.1:5173/ --water --night --valeriano-north
+node tools/benchmark-desktop.mjs --valeriano-east --night
+```
+
 ## Miniglorieta de Sargento Provisional
 
 El 23 de diciembre de 2026 se reprodujo [mini.json](../core/mini.json) con el PBF de Canarias y los tres recortes de Parque Atlántico. La comparación fue idéntica byte a byte. El SHA-256 fue `a128f55e5f32cec577386a802f463df056dfa5fe319faee5405a9ad0bb991093`. Los [nueve casos del núcleo](../tests/mini.test.ts) incluyen una comprobación de la proporción de pintura a tres distancias del borde, con cada rueda girada, doce vehículos y dos sentidos.

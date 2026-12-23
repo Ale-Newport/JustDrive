@@ -152,6 +152,10 @@ Entra en **10. Tráfico urbano → Otra práctica · Salida de una guagua** para
 
 En la web puedes llegar a Valeriano García Vilela desde [las cuatro entradas](docs/uso.md#las-cuatro-entradas-a-valeriano-garcía-vilela). Elige **Punto de partida → Lomo San Lázaro · Entrada este a Valeriano García Vilela** y activa el tráfico. Entre las dos filas de coches verás el paso de peatones y, a la izquierda, el refugio para cruzar en dos tiempos. Puedes comparar [la glorieta de día](docs/media/valeriano-anillo.jpg) con la vista desde el coche cuando llueve.
 
+Con tráfico alto, observa cómo los turismos se colocan para salir. En [siete de los dieciséis recorridos](docs/ingenieria.md#cambios-de-carril-y-vuelta-adicional) pueden usar el carril interior. Si no consiguen volver al exterior a tiempo, dan otra vuelta. Los [siete tramos de pintura del margen y las copas del arbolado](docs/palmas.md#márgenes-y-copas-en-valeriano-garcía-vilela) se ajustaron con tres ortofotos.
+
+![Un coche cruza la divisoria de Valeriano con el intermitente izquierdo encendido en JustDrive](docs/media/valeriano-cambio.jpg)
+
 ![Entrada desde Lomo San Lázaro con un peatón en el paso de cebra. Captura de JustDrive](docs/media/valeriano-cabina.jpg)
 
 En la web elige **Punto de partida → Pintor Felo Monzón · Hacia la rotonda Valeriano García Vilela**. Desde la cabina verás el paso de peatones, la isleta y la entrada al anillo. También puedes probar [las dos salidas al norte del paseo](docs/uso.md#los-extremos-del-paseo-de-pintor-felo-monzón). Consulta [qué se midió en las ortofotos](docs/palmas.md#pasos-del-paseo-y-rotonda-valeriano-garcía-vilela) y [cómo se comprobaron las dos vueltas en seco y con lluvia](docs/pruebas.md#pruebas-del-paseo-y-la-rotonda-valeriano-garcía-vilela).

@@ -43,7 +43,20 @@ import {
   upperPhase,
 } from "./alferez-sur.ts";
 import { valerianoLink, valerianoGap } from "./valeriano-lanes.ts";
-import { valeriano, ringWays } from "./valeriano.ts";
+import {
+  valeriano,
+  ringWays,
+  laneRadius,
+  radius as ringRadius,
+} from "./valeriano.ts";
+import {
+  type Orbit,
+  independent,
+  planOrbit,
+  steerOrbit,
+  orbitAdvance,
+  orbitPose,
+} from "./valeriano-orbit.ts";
 import { farinosGap, farinosLink } from "./farinos-lanes.ts";
 import { farinos, farinosRing, farinosWalk, acrossFarinos } from "./farinos.ts";
 import {
@@ -148,6 +161,7 @@ export type Participant =
 type Agent = Participant & {
   slot?: number;
   ride?: Ride;
+  orbit?: Orbit;
   lane?: Lane;
   passing?: Pass;
   edge: number;
@@ -456,6 +470,21 @@ export class Traffic {
             // cuts across the hatched nose and the approaching traffic.
             !(r[0] === 38062339 && net.way(j)[0] === 824199619),
         );
+      let orbitSignal = 0;
+      const circulating = link && ringWays.has(r[0]);
+      if (circulating) {
+        const o = (a.orbit ??= planOrbit(net, i, this.random()));
+        if (o) {
+          const s = o.base + a.t * link.length;
+          orbitSignal = steerOrbit(a, o, s, [player, ...this.agents, ...buses]);
+          const leave =
+            o.phase === "outside" &&
+            Math.abs(o.base + link.length - o.station) < 0.001;
+          a.next = leave
+            ? o.exit
+            : (options.find((j) => ringWays.has(net.way(j)[0])) ?? 0);
+        }
+      }
       if (a.lane) a.next = a.lane.edges[a.lane.index].next ?? 0;
       if (!a.next && options.length) {
         // A near reversal from a through lane into a parallel access
@@ -512,14 +541,16 @@ export class Traffic {
             oval?.length ??
             net.len(i)) *
           (1 - a.t);
-      a.indicator = r[9]
-        ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
-        : !entering &&
-            d < Math.max(14, a.v * 3) &&
-            Math.abs(turn) > 0.43 &&
-            options.length > 1
-          ? Math.sign(turn)
-          : 0;
+      a.indicator = a.orbit
+        ? orbitSignal
+        : r[9]
+          ? Number(!!a.next && !net.way(a.next)[9] && d < Math.max(14, a.v * 3))
+          : !entering &&
+              d < Math.max(14, a.v * 3) &&
+              Math.abs(turn) > 0.43 &&
+              options.length > 1
+            ? Math.sign(turn)
+            : 0;
       let target =
         Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
       if (
@@ -577,6 +608,18 @@ export class Traffic {
         );
       if (options.length > 1 || r[9] || entering)
         target = Math.min(target, 5.5);
+      if (a.orbit && link) {
+        const remaining = a.orbit.station - a.orbit.base - a.t * link.length;
+        // Approach the tangent at the branch's own curvature limit.
+        target = Math.min(
+          target,
+          this.wet ? 4.7 : 5.5,
+          Math.sqrt(
+            a.orbit.limit ** 2 +
+              (this.wet ? 2.8 : 3.8) * Math.max(0, remaining - 1.6),
+          ),
+        );
+      }
       const lateral = r[0] === terraceWay;
       if (lateral)
         target = Math.min(target, Math.abs(i) === serviceStraight ? 6.6 : 3.85);
@@ -890,6 +933,23 @@ export class Traffic {
           )
         )
           continue;
+        if (
+          circulating &&
+          (b === player
+            ? ringRadius(b) > 20.4 && ringRadius(b) < 30.5
+            : "edge" in b && ringWays.has(net.way(b.edge as number)[0]))
+        ) {
+          if (independent(a, b)) continue;
+          // Use arc length on the tighter of the two paths. A tangent
+          // can point across a parallel lane even with metres of clearance.
+          const delta = angle(
+            Math.atan2(a.z - valeriano.z, a.x - valeriano.x) -
+              Math.atan2(b.z - valeriano.z, b.x - valeriano.x),
+          );
+          const lead =
+            delta * Math.min(laneRadius, ringRadius(a), ringRadius(b));
+          if (lead > 0 && lead < 35) gap = Math.min(gap, lead - 3.5);
+        }
         if (mouth)
           gap = Math.min(
             gap,
@@ -1285,7 +1345,11 @@ export class Traffic {
         net.len(i);
       a.t = curve
         ? curve.fraction(curve.travel(a.t) + a.v * dt)
-        : a.t + (a.v * dt * (meeting?.scale ?? 1)) / length;
+        : a.t +
+          (a.orbit
+            ? orbitAdvance(a.orbit, a.orbit.base + a.t * length, a.v * dt)
+            : a.v * dt * (meeting?.scale ?? 1)) /
+            length;
       if (a.t >= 1) {
         if (!options.length) {
           a.v = 0;
@@ -1303,6 +1367,10 @@ export class Traffic {
             (a.through || path?.branch === "through");
           a.fromTerrace = terraceExit(i) ? i : undefined;
           a.edge = a.next;
+          if (a.orbit) {
+            if (a.edge === a.orbit.exit) a.orbit = undefined;
+            else a.orbit.base += length;
+          }
           a.next = 0;
           const enter = courtGuide(net, a.edge);
           a.t = Math.min(
@@ -1319,19 +1387,23 @@ export class Traffic {
           a.done = false;
         }
       }
-      const next = a.through
-        ? net.point(a.edge, a.t, true, true)
-        : a.passing
-          ? passPose(a.passing, a.t * streetLength)
-          : ((meeting && spec ? pullInPose(a, spec.base) : undefined) ??
-            a.lane?.edges[a.lane.index].position(a.t) ??
-            circleLink(net, a.edge)?.position(a.t) ??
-            (terraceEntry(a.edge) ||
-            net.way(a.edge)[0] === terraceWay ||
-            a.fromTerrace
-              ? terraceTurn(net, a)
-              : undefined) ??
-            approachLane(net, a.edge, a.t));
+      const ring = a.orbit && valerianoLink(net, a.edge);
+      const next =
+        a.orbit && ring
+          ? orbitPose(a.orbit, ring.position(a.t), a.t * ring.length)
+          : a.through
+            ? net.point(a.edge, a.t, true, true)
+            : a.passing
+              ? passPose(a.passing, a.t * streetLength)
+              : ((meeting && spec ? pullInPose(a, spec.base) : undefined) ??
+                a.lane?.edges[a.lane.index].position(a.t) ??
+                circleLink(net, a.edge)?.position(a.t) ??
+                (terraceEntry(a.edge) ||
+                net.way(a.edge)[0] === terraceWay ||
+                a.fromTerrace
+                  ? terraceTurn(net, a)
+                  : undefined) ??
+                approachLane(net, a.edge, a.t));
       if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
         const d = local(next, albahaca).along;
         Object.assign(

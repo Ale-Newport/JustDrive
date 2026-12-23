@@ -1,6 +1,6 @@
 import { diegoWalls } from "./diego.ts";
 import { garden as ringBeds } from "../../core/radiales.json";
-import { ringPoint, valeriano } from "../../core/valeriano.ts";
+import { ringPoint, valeriano, outer as ringR } from "../../core/valeriano.ts";
 import { streetLens } from "./street-lighting.ts";
 import { avenueBed } from "./paseo.ts";
 import { paseoFrame } from "../../core/paseo.ts";
@@ -76,9 +76,12 @@ import { hillSurvey } from "../../core/graderio.ts";
 // Fit the envelope of the existing clusters rather than scaling the
 // trunk, roots or their collision cylinders.
 export const crownEdge = new Map<number, number>(
-  [...transects.hoya, ...transects.segura, ...transects.avenida].map(
-    ([id, , edge]) => [id!, edge!],
-  ),
+  [
+    ...transects.hoya,
+    ...transects.segura,
+    ...transects.avenida,
+    ...transects.valeriano,
+  ].map(([id, , edge]) => [id!, edge!]),
 );
 export function crownShape(edge: number) {
   const radius = Math.min(5.85, Math.max(1.16, edge / 1.29));
@@ -829,6 +832,21 @@ export function streets(
           return u >= 15 && u < a.end && gap > 0.56 && gap < 1.93;
         });
       if (arm && quality > 0) treeWell(b, net, x, z, false, arm.cos, arm.sin);
+      const range = distance({ x, z }, valeriano);
+      const onRing = range < 34.3;
+      if (quality > 0 && range > ringR + 0.62 && range < ringR + 1.55)
+        treeWell(
+          b,
+          net,
+          x,
+          z,
+          false,
+          (x - valeriano.x) / range,
+          (z - valeriano.z) / range,
+          range - ringR,
+          // Seat the frame on the sloping footway by the outer kerb.
+          (d) => -0.006 + 0.003 * (range - ringR + d - 0.27),
+        );
       const mature = park || lakeside || !!median;
       if (
         hoya &&
@@ -863,6 +881,7 @@ export function streets(
       const localTree = !!(
         (x > 46208 && x < 46432 && z > 11710 && z < 12240) ||
         circle ||
+        onRing ||
         felo ||
         hoya ||
         lakeside ||
@@ -885,6 +904,7 @@ export function streets(
         : (hoya ? 0.169 : 0.125) + rand() * 0.076;
       if (
         circle ||
+        onRing ||
         felo ||
         fondos ||
         (hoya && station > -113 && station < 208) ||
@@ -914,7 +934,7 @@ export function streets(
           ? 5
           : full
             ? 24
-            : felo || hoya || lakeside || fondos
+            : felo || onRing || hoya || lakeside || fondos
               ? 16
               : 9;
       const tint = new T.Color()
@@ -924,7 +944,7 @@ export function streets(
           0.46 + rand() * 0.19,
           T.SRGBColorSpace,
         )
-        .multiplyScalar(felo ? 1.26 : hoya ? 1.32 : 1.69);
+        .multiplyScalar(felo || onRing ? 1.26 : hoya ? 1.32 : 1.69);
       if (envelope) {
         // Stronger self-occlusion and cooler shadows in dense crowns.
         tint.lerp(new T.Color(0x697f63), 0.28 + 0.28 * envelope.mature);
