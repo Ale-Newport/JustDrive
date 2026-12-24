@@ -277,9 +277,10 @@ test("Ojeda · cuatro entradas simultáneas con peatones y calzada mojada", (t) 
         traffic.tick(1 / 30, sec, observer);
         traffic.agents = traffic.agents.filter((a) => onOjeda(a.lane));
         for (const a of traffic.agents) {
+          assert.ok(a.slot !== undefined);
           if (a.v < 0.05) waiting.add(a.slot);
           for (const b of traffic.agents)
-            if (a.slot < b.slot)
+            if (b.slot !== undefined && a.slot < b.slot)
               min = Math.min(
                 min,
                 hullDistance(
