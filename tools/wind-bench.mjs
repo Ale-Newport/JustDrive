@@ -65,7 +65,14 @@ for (const mode of [3, 4])
         const t = i * step;
         l.drive(c, u, t);
         if (!correct) u.steer = 0;
-        const w = shelter.wind(mode, 42, t, c, start.edge);
+        const w = shelter.bodyWind(
+          mode,
+          42,
+          t,
+          c,
+          start.edge,
+          cars[c.index].length,
+        );
         advance(
           c,
           u,

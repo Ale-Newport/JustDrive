@@ -70,7 +70,7 @@ export function runTrafficCar(
   const spec = cars[c.index],
     plane = net.contactPlane(c, actor.edge, spec);
   const air =
-    net.shelter?.wind(wind, seed, time, c, actor.edge) ??
+    net.shelter?.bodyWind(wind, seed, time, c, actor.edge, spec.length) ??
     windAt(wind, seed, time, c);
   advance(c, u, plane, wet, true, false, air, water);
   Object.assign(actor, bodyCenter(c, spec), {

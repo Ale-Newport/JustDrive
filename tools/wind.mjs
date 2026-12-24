@@ -20,7 +20,7 @@ function recording() {
     const t = n * step;
     l.drive(c, u, t);
     if (n % 12 === 1) i = net.nearest(c, 35, false, i).edge;
-    const wind = shelter.wind(3, 42, t, c, i);
+    const wind = shelter.bodyWind(3, 42, t, c, i, cars[c.index].length);
     const brake = u.hand ? 0.42 : u.brake;
     const request = [u.gas, brake, u.steer];
     const prev = inputs.at(-1) ?? [0, 0, 0];

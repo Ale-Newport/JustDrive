@@ -13,7 +13,7 @@ import {
 import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
-import { relativeAir } from "./wind.ts";
+import { relativeAir, sideLoad, type BodyWind } from "./wind.ts";
 import { wheelFilm, waterContact } from "./water.ts";
 import { surfaces, patchGrip } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
@@ -784,7 +784,7 @@ export function advance(
   wet = false,
   assist = false,
   rough = false,
-  wind?: { x: number; z: number },
+  wind?: BodyWind,
   filmMM = 0,
   switches?: Switches,
 ) {
@@ -821,9 +821,10 @@ export function advance(
   const aero = air
     ? pressure * s.drag * air.along
     : -0.61 * s.drag * c.v * speed;
-  const lateralAir = air
-    ? pressure * 0.61 * s.length * s.height * air.across
-    : 0;
+  const loadAir =
+    wind && (air || wind.nose || wind.tail) ? sideLoad(c, s, wind) : undefined;
+  const lateralAir = loadAir?.lateral ?? 0;
+  const airYaw = loadAir?.yaw ?? 0;
   const rollMoment = lateralAir * 0.55 * s.height;
   // dv/dt includes yaw rate times lateral velocity (rotating frame).
   // Approximate drag as acting at the centre of mass, so coasting
@@ -1189,7 +1190,7 @@ export function advance(
       patches,
       m * gravity - aero,
       m * gravityRight - lateralAir,
-      lateralAir * 0.074 * s.length,
+      airYaw,
       drive,
       brakeBias,
       regen,
@@ -1434,7 +1435,7 @@ export function advance(
     c.pitchCorrection = c.spin * c.side + airCorrection;
     c.ax = clamp((c.v - previous) / dt, -16, 16);
     c.ay = (fy + lateralAir) / m - gravityRight;
-    moment += lateralAir * 0.074 * s.length;
+    moment += airYaw;
     const mix = clamp((speed - 1) / 2.6, 0, 1);
     c.spin +=
       dt *

@@ -58,3 +58,30 @@ export function relativeAir(
     across: -wind.x * dz + wind.z * dx - c.side,
   };
 }
+
+// Integrate side pressure at two Gauss points along a rectangular profile.
+// Its effective pressure centre remains 7.4% of body length ahead of the
+// mass centre. The lever about that point changes sign between samples.
+export const pressureLead = 0.074,
+  pressureArm = 1 / Math.sqrt(12);
+export type BodyWind = Point & { nose?: Point; tail?: Point };
+export function sideLoad(
+  c: { yaw: number; v: number; side: number },
+  car: { length: number; height: number },
+  wind: BodyWind,
+) {
+  function force(w: Point) {
+    const air = relativeAir(c, w);
+    const pressure = 0.61 * Math.hypot(air.along, air.across);
+    return pressure * 0.61 * car.length * car.height * air.across;
+  }
+  const front = force(wind.nose ?? wind),
+    rear = wind.tail ? force(wind.tail) : front;
+  const lateral = (front + rear) * 0.5;
+  return {
+    lateral,
+    yaw:
+      car.length *
+      (pressureLead * lateral + pressureArm * (front - rear) * 0.5),
+  };
+}

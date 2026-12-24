@@ -66,8 +66,14 @@ function run(wind = 0, water = 0, seed = 42, fault = "") {
       !!water,
       false,
       false,
-      net.shelter?.wind(wind, seed, j * step, c, edge) ??
-        windAt(wind, seed, j * step, c),
+      net.shelter?.bodyWind(
+        wind,
+        seed,
+        j * step,
+        c,
+        edge,
+        cars[c.index].length,
+      ) ?? windAt(wind, seed, j * step, c),
       water,
     );
     const hits =

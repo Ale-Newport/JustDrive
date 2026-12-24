@@ -103,7 +103,7 @@ test("Las doce configuraciones responden menos a las rachas tras una fachada en 
       for (let j = 0; j < 180; j++) {
         const t = j * step;
         const wind = cover
-          ? shelter.wind(4, 42, t, c, 20021)
+          ? shelter.bodyWind(4, 42, t, c, 20021, cars[index].length)
           : windAt(4, 42, t, c);
         advance(
           c,

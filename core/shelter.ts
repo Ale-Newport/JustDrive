@@ -1,8 +1,20 @@
-import { streetBlocks, archContours } from "./archivero-blocks.ts";
+import { cityBlocks, ramblasPart } from "./ramblas.ts";
+import { archContours } from "./archivero-blocks.ts";
 import type { Network, Point } from "./network.ts";
-import { prevailing, windAt } from "./wind.ts";
+import {
+  prevailing,
+  windAt,
+  pressureArm,
+  pressureLead,
+  type BodyWind,
+} from "./wind.ts";
 
+// Include the northern row. Without this margin the 96 m upwind
+// search fades out in the middle of Juan Carlos I and the plaza.
 export const shelterTiles = [
+  "44_9",
+  "45_9",
+  "46_9",
   "44_10",
   "44_11",
   "44_12",
@@ -14,8 +26,9 @@ export const shelterTiles = [
   "46_12",
 ];
 const x0 = 44000,
-  z0 = 10000,
+  z0 = 9000,
   side = 1500,
+  rows = 2000,
   step = 2;
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 type Portal = Point & { dx: number; dz: number };
@@ -106,7 +119,7 @@ export class Portals {
 }
 
 export class Shelter {
-  private height = new Uint8Array(side * side);
+  private height = new Uint8Array(side * rows);
   private cache = new Map<number, number>();
   readonly portals: Portals;
   buildings = 0;
@@ -118,7 +131,7 @@ export class Shelter {
         row.length < 7 ||
         row[1] < 439000 ||
         row[1] > 471000 ||
-        row[2] < 99000 ||
+        row[2] < 89000 ||
         row[2] > 131000
       )
         return;
@@ -127,13 +140,15 @@ export class Shelter {
       seen.add(key);
       // Use mapped heights or floor counts only. Unmeasured façades have
       // no aerodynamic effect, even if the renderer supplies a placeholder.
+      const part = ramblasPart(row);
+      if (part?.floors === 0) return;
       const height = Math.min(
         80,
         Math.round(row[0] / 10 || (net.palmas?.floors(row) ?? 0) * 3.1),
       );
       if (height < 3) return;
       const points = [];
-      let low = side,
+      let low = rows,
         high = 0;
       for (let i = 1; i < row.length; i += 2) {
         const x = (row[i] / 10 - x0) / step,
@@ -147,7 +162,7 @@ export class Shelter {
         z: (z - z0) / step,
       }));
       let used = false;
-      for (let j = Math.max(0, Math.ceil(low)); j < Math.min(side, high); j++) {
+      for (let j = Math.max(0, Math.ceil(low)); j < Math.min(rows, high); j++) {
         const cuts = [];
         for (const points of contours)
           for (let k = 0, l = points.length - 1; k < points.length; l = k++) {
@@ -164,19 +179,28 @@ export class Shelter {
             i++
           ) {
             const id = j * side + i;
-            this.height[id] = Math.max(height, this.height[id]);
+            // The site drops towards the rear. A constant roof datum
+            // exposes a taller wall downhill, even within a single slab.
+            const local =
+              part && net.heights
+                ? Math.round(
+                    part.top - net.residentHeight(x0 + i * step, z0 + j * step),
+                  )
+                : height;
+            if (local < 3) continue;
+            this.height[id] = Math.max(Math.min(80, local), this.height[id]);
             used = true;
           }
       }
       if (used) this.buildings++;
     };
-    for (const tile of tiles) for (const row of streetBlocks(tile)) append(row);
+    for (const tile of tiles) for (const row of cityBlocks(tile)) append(row);
     if (net.palmas)
       for (const rows of Object.values(net.palmas.city.additions))
         for (const row of rows) append(row);
   }
   private sample(i: number, j: number, index: number) {
-    const key = (side * index + j) * side + i;
+    const key = (rows * index + j) * side + i;
     const known = this.cache.get(key);
     if (known !== undefined) return known;
     const air = prevailing(index),
@@ -198,7 +222,7 @@ export class Shelter {
       }
       shelter += (cover * (3 - Math.abs(k))) / 9;
     }
-    const fade = smooth((Math.min(i, j, side - 1 - i, side - 1 - j) - 52) / 24);
+    const fade = smooth((Math.min(i, j, side - 1 - i, rows - 1 - j) - 52) / 24);
     const value = 1 - 0.73 * shelter * fade;
     this.cache.set(key, value);
     return value;
@@ -206,13 +230,36 @@ export class Shelter {
   exposure(p: Point, index: number) {
     const x = (p.x - x0) / step,
       z = (p.z - z0) / step;
-    if (x <= 52 || z <= 52 || x >= side - 53 || z >= side - 53) return 1;
+    if (x <= 52 || z <= 52 || x >= side - 53 || z >= rows - 53) return 1;
     const i = Math.floor(x),
       j = Math.floor(z);
     const row = (k: number) =>
       this.sample(i, k, index) * (i + 1 - x) +
       this.sample(i + 1, k, index) * (x - i);
     return row(j) * (j + 1 - z) + row(j + 1) * (z - j);
+  }
+  // Evaluate the same weather instant at the pressure stations of the
+  // car. At a corner or a tunnel mouth one can be sheltered before the
+  // other. Keep the centre sample for longitudinal drag and instruments.
+  bodyWind(
+    index: number,
+    seed: number,
+    t: number,
+    p: Point & { yaw: number },
+    edge: number,
+    length: number,
+  ): BodyWind {
+    const centre = this.wind(index, seed, t, p, edge);
+    if (!index) return centre;
+    const dx = Math.cos(p.yaw) * length,
+      dz = Math.sin(p.yaw) * length;
+    const station = (u: number) =>
+      this.wind(index, seed, t, { x: p.x + u * dx, z: p.z + u * dz }, edge);
+    return {
+      ...centre,
+      nose: station(pressureLead + pressureArm),
+      tail: station(pressureLead - pressureArm),
+    };
   }
   wind(index: number, seed: number, t: number, p: Point, edge: number) {
     if (!index) return { x: 0, z: 0 };

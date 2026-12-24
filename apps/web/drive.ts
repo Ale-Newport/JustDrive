@@ -1622,7 +1622,7 @@ export async function drive(
     const on = c.on,
       gear = c.gear;
     const wind =
-      net.shelter?.wind(s.wind, s.seed, t, c, edge) ??
+      net.shelter?.bodyWind(s.wind, s.seed, t, c, edge, spec.length) ??
       windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
     advance(
       c,

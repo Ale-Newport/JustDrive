@@ -203,7 +203,14 @@ test("Dos turismos con cuatro ruedas y el compacto recorren el enlace a 120 Hz e
             water > 0,
             false,
             false,
-            shelter?.wind(wind, seed, j * step, c, edge),
+            shelter?.bodyWind(
+              wind,
+              seed,
+              j * step,
+              c,
+              edge,
+              cars[c.index].length,
+            ),
             water,
           );
           assert.ok(!wallContact(net, c, edge));
