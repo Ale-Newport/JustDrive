@@ -1,4 +1,4 @@
-// node --import tsx tools/profesor-bus.mjs [--full]
+// node --import tsx tools/profesor-bus.mjs [--full] [--timing]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { Traffic } from "../core/traffic.ts";
@@ -44,11 +44,14 @@ function run(dir, i, j, delay, wet) {
     bus: [bus.actor.edge, bus.actor.travel, bus.actor.v],
   });
   let gap = Infinity,
+    brake = 0,
     closest;
   for (let n = 0; n < 30 * 90; n++) {
-    if (n === Math.max(0, delay * 30)) tr.agents.push(car);
-    if (n === Math.max(0, -delay * 30)) tr.service.runs.push(bus);
+    if (n === Math.max(0, Math.round(delay * 30))) tr.agents.push(car);
+    if (n === Math.max(0, -Math.round(delay * 30))) tr.service.runs.push(bus);
+    const before = bus.actor.v;
     tr.tick(1 / 30, n / 30, observer);
+    brake = Math.max(brake, (before - bus.actor.v) * 30);
     if (tr.agents.length && tr.service.runs.length) {
       const d = hullDistance(
         car,
@@ -64,9 +67,28 @@ function run(dir, i, j, delay, wet) {
     }
     if (!onProfesor(car.lane)) tr.agents.length = 0;
     if (!car.lane && bus.actor.travel > (dir ? 296 : 826))
-      return { gap, closest, time: n / 30 };
+      return { gap, brake, closest, time: n / 30 };
   }
   throw Error("No se despeja " + JSON.stringify(state()));
+}
+if (process.argv.includes("--timing")) {
+  // Vary the arrival by one simulation tick around the last possible
+  // stop. A delay in seconds can round to a non-integer tick.
+  let n = 0,
+    peak = 0,
+    minimum = Infinity,
+    latest = 0;
+  for (const wet of [false, true])
+    for (const exit of [0, 1, 2])
+      for (let ticks = 60; ticks <= 180; ticks++) {
+        const r = run(1, 0, exit, -ticks / 30, wet);
+        peak = Math.max(peak, r.brake);
+        minimum = Math.min(minimum, r.gap);
+        latest = Math.max(latest, r.time);
+        n++;
+      }
+  console.log({ n, peak, minimum, latest });
+  assert.ok(peak < 4.8 && minimum > 0.4 && n === 726);
 }
 let runs = 0,
   minimum = Infinity,
