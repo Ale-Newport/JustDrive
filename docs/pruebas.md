@@ -1,5 +1,70 @@
 # Validación de JustDrive
 
+## Hortensia y el STOP de Acacia
+
+### Firme y conducción
+
+El [ensayo del tramo](../tests/acacia.test.ts) apoya los doce coches cada 20 cm sobre los carriles de Hortensia y sobre el giro desde Acacia. Compara el [firme modelado](../core/acacia.ts) con las mismas ruedas sobre el terreno sin perfil de carretera.
+
+| Máximo absoluto | Hortensia, terreno | Hortensia, firme | Acacia, terreno | Acacia, firme |
+|---|---:|---:|---:|---:|
+| Pendiente entre ejes | 12,03 % | 11,27 % | 9,13 % | 7,45 % |
+| Inclinación transversal | 8,19 % | 1,29 % | 6,65 % | 6,50 % |
+| Torsión diagonal del apoyo | 9,57 mm | 3,32 mm | 8,22 mm | 7,40 mm |
+| Variación de pendiente en 20 cm | 0,185 puntos | 0,139 puntos | 0,432 puntos | 0,211 puntos |
+
+El radio mínimo de la guía fue de 5,18 m. Los puntos medios de 623 tramos de bordillo quedaron fuera de los edificios. Los 27 coches aparcados dejan al menos 37 cm libres a una furgoneta de 2,02 m de ancho centrada en el carril.
+
+Un controlador manejó volante y pedales con la física a 120 Hz, en seco y con agua.
+
+| Recorrido | Intentos | Morro antes de la línea del paso | Resultado |
+|---|---:|---:|---|
+| Acacia con parada en el STOP y frenada en el segundo paso | 24 | 1,09 a 1,33 m | Sin avisos |
+| Acacia sin parar en el STOP | 24 | 1,09 a 1,33 m | Un aviso por coche |
+| Hortensia hasta el primer paso | 24 | 0,89 a 1,17 m | Sin avisos |
+
+Ninguna esquina muestreada salió de la calzada. La desviación máxima del eje trasero fue de 21,2 cm y la carga mínima de una rueda, de 812 N.
+
+### Tráfico y peatones
+
+En doce combinaciones de lluvia, orden de actualización y distancia inicial, tres turismos salieron de Acacia mientras otros tres bajaban por Hortensia. Todos completaron el recorrido en 41 s o menos. Los de Acacia estuvieron detenidos al menos 1,5 s en la línea. La separación mínima fue de 1,98 m entre carrocerías y de 4,02 m a un peatón. En 40 llegadas por Hortensia ningún coche simulado entró en Acacia en contra de la flecha.
+
+Una prueba comprueba la cota detrás de las aceras. Se añadió al ver en una captura la entrada de un garaje hundida 22 cm. Con el error reintroducido, la prueba falla.
+
+### Imagen, mapa y navegadores
+
+El [muestreo cenital](../tools/check-mimosa.mjs) comprobó 19.820 puntos de firme, 375 de pintura y 240 de rebaje en dos vistas. Las diferencias máximas con la cota calculada fueron de 16,3, 0,57 y 6,7 mm. No se hallaron huecos en la muestra. En las ocho configuraciones del [mapa](../tools/check-menu-map.mjs) aparecieron las 30 salidas y los 59 trazos de los siete pasos. Se corrigió el límite norte del mapa detallado, que dejaba sin pintar las marcas nuevas.
+
+La [malla de luz](ingenieria.md#luz-ambiental-en-siete-palmas-y-hoya) gana 90.112 celdas al norte. Las 2.433.024 compartidas con la versión anterior coinciden en ambos canales.
+
+![Bajada de Hortensia de noche con las farolas y los coches aparcados](media/hortensia-noche.jpg)
+
+En Chrome, con lluvia, tráfico alto y noche, se condujo desde las dos salidas. Hubo dos aceleraciones y dos frenadas por sesión, sin faltas ni calados. Hortensia sumó 20 m con 22,5 km/h de máxima y Acacia 17 m con 18,6 km/h. En otras dos sesiones se comprobó que el aviso del STOP aparece al cruzar la línea sin parar y no aparece al detenerse antes. Edge generó su informe desde Acacia. Firefox y WebKit quedan sin probar en esta revisión.
+
+En un Mac con Apple M2 Max se ejecutó `node tools/benchmark-desktop.mjs --acacia --night --trace-startup --trace-frames` y se repitió con `--low`, sin otras tareas del proyecto en marcha.
+
+| Calidad y lienzo | Perfil | Entrada desde el menú | Intervalos entre fotogramas | Máximo |
+|---|---|---:|---:|---:|
+| Alta, 1.920 × 1.080 | Nuevo | 3,919 s | 905 | 25,1 ms |
+| Alta, 1.920 × 1.080 | Reutilizado | 3,992 s | 894 | 23,1 ms |
+| Baja, 1.440 × 810 | Nuevo | 8,232 s | 1.276 | 10,4 ms |
+| Baja, 1.440 × 810 | Reutilizado | 2,672 s | 1.277 | 10,4 ms |
+
+Ningún intervalo superó 50 ms. En calidad alta la salida de Acacia va más lenta que la de Nardo, que dio 1.123 intervalos y 18,7 ms de máximo con el mismo procedimiento. Falta aislar la causa.
+
+### Repetición
+
+```sh
+.venv/bin/python geo/acacia.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/acacia.test.ts tests/violeta.test.ts tests/street-light.test.ts
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --jpeg diegoPilarAcaciaPlanO diegoPilarAcaciaPlanE diegoPilarAcaciaStop
+node tools/streaming.mjs http://127.0.0.1:5173/ --acacia --night --pilar-drive
+```
+
+Son resultados de escenarios simulados. Faltan medidas de campo de pendientes, anchuras, prioridades y visibilidad.
+
 ## Nardo, Hortensia y portales en pendiente
 
 ### Firme y conducción

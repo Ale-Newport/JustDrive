@@ -4,6 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Hortensia y el STOP de Acacia
+
+En la web, abre **Conducción libre → Punto de partida** y busca **Acacia** u **Hortensia**.
+
+- **Acacia · STOP hacia Hortensia** comienza a 30 m del cruce. Detén el coche antes de la línea blanca. Los coches que bajan por la derecha tienen prioridad en el simulador. Gira a la izquierda cuando la calle quede libre y prepara la siguiente frenada. El segundo paso está unos 54 m más abajo.
+- **Hortensia · Cruce con Acacia** te sitúa en la bajada entre dos filas de coches, 42 m antes del primer paso. Vigila los vados de la derecha y la salida de Acacia por la izquierda.
+
+![STOP de Acacia y salida a Hortensia en el simulador](media/acacia-stop.jpg)
+
+Si cruzas la línea de Acacia sin haberte detenido, la sesión registra el aviso **Posible STOP sin detención**. Cuenta la parada junto a la línea. Una parada anterior, por ejemplo detrás de otro coche, no basta. Las [marcas proceden de tres ortofotos](palmas.md#bajada-de-hortensia-y-stop-de-acacia). Las prioridades reales están por comprobar.
+
 ### De Violeta a Hortensia
 
 En la web, abre **Conducción libre → Punto de partida** y busca **Violeta · Cruce con Nardo**. Activa **Tráfico**. Saldrás a unos 29 m del centro del cruce. Las guaguas de la 35 circulan por Nardo entre Mimosa y la glorieta de Domingo Rodríguez Ojeda. El momento en que llegan depende del tráfico.

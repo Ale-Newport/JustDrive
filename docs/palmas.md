@@ -512,7 +512,31 @@ En los [resultados](../core/hortensia.json) de 2021 y 2018 los centros de las se
 
 Hacia Ojeda se conservaron los centros y las longitudes de los cinco trazos de máxima actualidad. Se adoptó un ancho de 13,5 cm para evitar interpretar el halo de contraste como pintura. La falta de detección en 2021 no demuestra que la marca estuviera ausente.
 
-El [firme](../core/nardo.ts) comparte los extremos de las aceras con las otras tres reconstrucciones y vuelve al perfil ordinario en la salida de Hortensia. La calzada, los rebajes y la pintura se usan para la imagen y para el contacto de las ruedas. La rasante, los dos rebajes, el ancho de las aceras, los alzados de los edificios, los giros permitidos y las prioridades requieren comprobación sobre el terreno.
+El [firme](../core/nardo.ts) comparte los extremos de las aceras con las otras tres reconstrucciones y se une en la salida de Hortensia con la [bajada hacia Acacia](#bajada-de-hortensia-y-stop-de-acacia). La calzada, los rebajes y la pintura se usan para la imagen y para el contacto de las ruedas. La rasante, los dos rebajes, el ancho de las aceras, los alzados de los edificios, los giros permitidos y las prioridades requieren comprobación sobre el terreno.
+
+### Bajada de Hortensia y STOP de Acacia
+
+[Hortensia](https://www.openstreetmap.org/way/393394233) baja desde Nardo en sentido único con aparcamiento a ambos lados. A unos 105 m está el [paso 4278485252](https://www.openstreetmap.org/node/4278485252). Doce metros después desemboca por la izquierda [Acacia](https://www.openstreetmap.org/way/159546269) y 54 m más abajo está el [paso 4278485255](https://www.openstreetmap.org/node/4278485255). Las salidas de práctica están en el segmento 159652, 42 m antes del primer paso, y en el 56949, a 30 m del cruce.
+
+![Vista superior del tramo simulado, con Hortensia de arriba abajo y Acacia a la derecha](media/acacia-plano.jpg)
+
+El [extractor](../geo/acacia.py) compara tres recortes del PNOA de IGN y CNIG de 220 × 250 m a 10 cm por píxel, archivados en el [manifiesto](../geo/north.json) con las peticiones WMS y las huellas SHA-256. Los [resultados](../core/acacia.json) guardan franjas, líneas, STOP, bordillos y recuadros por vuelo.
+
+| Elemento detectado | Máxima actualidad | 2021 | 2018 |
+|---|---|---|---|
+| Franjas del primer paso | Cinco | Seis | Cuatro |
+| Franjas del segundo paso | Seis | Seis | Seis |
+| Línea del segundo paso | Completa | Sin detectar | Parcial |
+| Línea de Acacia respecto al eje de Hortensia | 3,087 m | 3,037 m | 3,012 m |
+| Ancho de la línea de Acacia | 0,50 m | 0,45 m | 0,50 m |
+
+En 30 comparaciones de una misma franja entre dos vuelos, la mayor diferencia transversal fue de 13,7 cm. Se usaron las seis franjas de 2021 en el primer paso y las seis de máxima actualidad en el segundo. Donde un coche tapa una línea, se prolongó hasta el bordillo.
+
+En los tres vuelos la línea de detención ocupa toda la boca de Acacia, con la palabra STOP y una flecha a la izquierda. OpenStreetMap describe esa calle con doble sentido. El [tráfico simulado](../core/acacia-lanes.ts) sigue las marcas y no entra desde Hortensia. El jugador puede hacerlo porque falta confirmar la prohibición en la calle. No se ha dibujado una señal vertical por falta de datos.
+
+Los tres recuadros amarillos frente a los vados están desgastados y ningún vuelo muestra todos los extremos. Se tomó cada extremo de las imágenes en las que se distingue. La plaza reservada antes del primer paso aparece en 2021 y en máxima actualidad. En las imágenes, la bahía izquierda empieza unos 14 m más arriba. El modelo la acorta porque una huella importada de Catastro ocupa esa acera.
+
+Son estimaciones la rasante, los rebajes, el fondo de las aceras, la forma exacta de la flecha, el desgaste, los 27 coches aparcados y las seis farolas. La isleta cebreada donde confluyen Cocotero y José Gómez Bosch, después del segundo paso, sigue sin modelar.
 
 ### Calle Violeta y la salida de Gardenia
 

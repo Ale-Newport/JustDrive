@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, elige [**Acacia · STOP hacia Hortensia**](docs/uso.md#hortensia-y-el-stop-de-acacia). Detente en la línea, cede el paso a los coches que bajan y gira hacia la calle con aparcamiento a ambos lados. La sesión avisa si pasas sin parar.
+
+![STOP de Acacia con Hortensia al fondo en JustDrive](docs/media/acacia-stop.jpg)
+
 En la web, elige [**Violeta · Cruce con Nardo**](docs/uso.md#de-violeta-a-hortensia). Practica la bajada hasta el cruce por el que circula la línea 35 y la segunda frenada ante el paso de Hortensia. Puedes repetirla de noche con lluvia para comparar los reflejos en el firme y los portales.
 
 ![Firme y portales de Violeta en la aproximación a Nardo con lluvia nocturna en JustDrive](docs/media/nardo-noche.jpg)
