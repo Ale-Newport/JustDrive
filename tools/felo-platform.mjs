@@ -1,4 +1,4 @@
-// node --import tsx tools/felo-platform.mjs [--full]
+// node --import tsx tools/felo-platform.mjs [--full] [--736]
 // Controlled arrivals on the southbound carriageway. The bay guide,
 // timetable and bicycle track are test inputs, not an imported route.
 import assert from "node:assert/strict";
@@ -16,24 +16,34 @@ import { readFileSync } from "node:fs";
 const road = boulevards[2],
   row = road.crossings[0],
   edge = 230984;
+const far = process.argv.includes("--736");
 const stop = JSON.parse(readFileSync("core/commercial.json", "utf8"))
   .find((r) => r.way === road.way)
-  .stops.find((r) => r.ref === 704);
+  .stops.find((r) => r.ref === (far ? 736 : 704));
 const watch = at(24, -9, road),
   foot = { length: 0.58, width: 0.58 };
 const parked = shoppingParking(net).filter(
   (p) => Math.abs(frame(p, road).q) < 6 && frame(p, road).u > 0,
 );
+// At 736 the front doorway lines up with the mapped pole.
+const station = stop.u - (far ? 3.5 : 0);
 const pad = 15;
 assert.equal(net.controls.get(net.to(edge))[1], row.node);
-const profile = (u) => 1.15 + 1.91 * ease(u, 32, 51) * ease(u, 78, 59);
+// The next berth has less lateral space. Return to the through lane
+// ahead of the parked vehicle at station 112, including the front swing.
+const profile = (u) =>
+  far
+    ? 1.15 +
+      1.81 * ease(u, 58, 86) * ease(u, 111, station) -
+      0.11 * ease(u, station, 111)
+    : 1.15 + 1.91 * ease(u, 32, 51) * ease(u, 78, 59);
 const guide = (direction) => ({
   direction,
-  terminus: pad + 122,
+  terminus: pad + (far ? 134 : 122),
   junctions: new Map(),
   entries: [],
-  curves: [{ station: pad + 58, speed: 5 }],
-  stops: [{ ...stop, station: pad + stop.u }],
+  curves: [{ station: pad + (far ? 94 : 58), speed: 5 }],
+  stops: [{ ...stop, station: pad + station }],
   crossings: [{ station: pad, edge }],
   at(s) {
     const u = s - pad;
@@ -70,6 +80,7 @@ function run(hz, wet, flip, delay, speed, trace) {
     pedestrians = Infinity,
     line = Infinity,
     maxBrake = 0,
+    parkedGap = Infinity,
     minKerb = Infinity;
   const first = 87 + delay,
     second = first + 7;
@@ -84,6 +95,7 @@ function run(hz, wet, flip, delay, speed, trace) {
     buses,
     pedestrians,
     minKerb,
+    parkedGap,
     dwell,
     depart,
     legs,
@@ -151,8 +163,8 @@ function run(hz, wet, flip, delay, speed, trace) {
               row.bar.width / 2 -
               busBody.length / 2,
           );
-      if (a.platform === 704) dwell[k] = Math.max(dwell[k], a.dwell);
-      if (!depart[k] && a.travel > pad + stop.u + 0.06) depart[k] = t;
+      if (a.platform === stop.ref) dwell[k] = Math.max(dwell[k], a.dwell);
+      if (!depart[k] && a.travel > pad + station + 0.06) depart[k] = t;
       if (sim.cycles.riders.length)
         bicycles = Math.min(
           bicycles,
@@ -166,8 +178,13 @@ function run(hz, wet, flip, delay, speed, trace) {
         if (u > 0) minKerb = Math.min(minKerb, kerbWidth(road, u, 1) - q);
       }
       for (const p of parked)
-        if (Math.abs(frame(p, a).u) < 9)
-          assert.ok(hullDistance(a, busBody, p, cars[p.index]) > 0.18);
+        if (Math.abs(frame(p, a).u) < 9) {
+          parkedGap = Math.min(
+            parkedGap,
+            hullDistance(a, busBody, p, cars[p.index]),
+          );
+          assert.ok(parkedGap > 0.18, JSON.stringify(state(t)));
+        }
     }
     if (actors.length === 2)
       buses = Math.min(
@@ -206,7 +223,7 @@ function run(hz, wet, flip, delay, speed, trace) {
       throw Error(JSON.stringify(state(t)));
     if (
       actors.length === 2 &&
-      actors.every((a) => a.travel > pad + 87) &&
+      actors.every((a) => a.travel > pad + (far ? 120 : 87)) &&
       rider.u > 89 &&
       legs.every((l) => l >= 3)
     )
@@ -243,12 +260,14 @@ for (const hz of full ? [30, 60] : [30])
         }
 const min = (key) => Math.min(...runs.map((r) => r[key]));
 console.log({
+  stop: stop.ref,
   n: runs.length,
   bicycles: min("bicycles"),
   buses: min("buses"),
   pedestrians: min("pedestrians"),
   line: min("line"),
   minKerb: min("minKerb"),
+  ...(far ? { parkedGap: min("parkedGap") } : {}),
   maxBrake: Math.max(...runs.map((r) => r.maxBrake)),
   longest: Math.max(...runs.map((r) => r.t)),
 });
