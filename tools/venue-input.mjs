@@ -1,5 +1,8 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  ["--ojeda", "Domingo Rodríguez Ojeda · Desde Las Ramblas"],
+  ["--ojeda-nardo", "Domingo Rodríguez Ojeda · Desde Nardo"],
+  ["--ojeda-norte", "Domingo Rodríguez Ojeda · Desde Juan Carlos I norte"],
   ["--ramblas", "Las Ramblas · Torres de Juan Carlos I"],
   ["--juan-403", "Juan Carlos I · Camelia y parada 403"],
   ["--juan-404", "Juan Carlos I · Las Ramblas y parada 404"],

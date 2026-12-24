@@ -1,3 +1,11 @@
+import { ojeda } from "./ojeda.ts";
+import {
+  chooseOjeda,
+  ojedaEntries,
+  onOjeda,
+  ojedaGap,
+  ojedaTravel,
+} from "./ojeda-lanes.ts";
 import { at } from "./light-frame.ts";
 import { juanBar, juanSignal, juanWalk, juanLevel } from "./juan-carlos.ts";
 import { archTurn } from "./archivero-turn.ts";
@@ -473,6 +481,7 @@ export class Traffic {
         net.diaz.has(i) ||
         distance(pos, farinos) < 52 ||
         distance(pos, valeriano) < 39 ||
+        distance(pos, ojeda) < 62 ||
         distance(pos, gregorio) < 60 ||
         distance(pos, profesorRing) < 49 ||
         distance(pos, feria) < 36 ||
@@ -666,6 +675,7 @@ export class Traffic {
       if (!a.lane && a.next) {
         const lane =
           archTurn(net, i, a.next) ??
+          chooseOjeda(net, i, this.random) ??
           chooseGregorio(net, i, this.random) ??
           chooseProfesor(net, i, this.random) ??
           estateLane(net, i, a.next) ??
@@ -787,13 +797,19 @@ export class Traffic {
           target,
           Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
         );
-      if (gregorioEntries.includes(a.next) || profesorEntries.includes(a.next))
+      if (
+        ojedaEntries.includes(a.next) ||
+        gregorioEntries.includes(a.next) ||
+        profesorEntries.includes(a.next)
+      )
         target = Math.min(
           target,
           Math.sqrt(4.1 ** 2 + 3.1 * Math.max(0, d - 3)),
         );
-      if (onGregorio(a.lane)) {
-        const travel = gregorioTravel(a.lane, a.t);
+      if (onGregorio(a.lane) || onOjeda(a.lane)) {
+        const travel = onOjeda(a.lane)
+          ? ojedaTravel(a.lane, a.t)
+          : gregorioTravel(a.lane, a.t);
         const metres = a.lane.bar - travel;
         const bend = metres > -14 || travel > a.lane.leave - 8;
         const speed = bend ? (this.wet ? 3.5 : 3.95) : this.wet ? 4.7 : 5.35;
@@ -1244,6 +1260,11 @@ export class Traffic {
             gap,
             gregorioGap(a.lane, a, bus, spec?.length ?? 4.6, this.wet),
           );
+        else if (onOjeda(a.lane))
+          gap = Math.min(
+            gap,
+            ojedaGap(a.lane, a, bus, spec?.length ?? 4.6, this.wet),
+          );
         else if (onProfesor(a.lane))
           gap = Math.min(
             gap,
@@ -1272,6 +1293,11 @@ export class Traffic {
           gap = Math.min(
             gap,
             gregorioGap(a.lane, a, b, spec?.length ?? 4.6, this.wet),
+          );
+        if (onOjeda(a.lane))
+          gap = Math.min(
+            gap,
+            ojedaGap(a.lane, a, b, spec?.length ?? 4.6, this.wet),
           );
         if (onProfesor(a.lane))
           gap = Math.min(
@@ -1593,6 +1619,7 @@ export class Traffic {
           // checking the leader, but finish the committed manoeuvre.
           !mouth &&
           !onProfesor(a.lane) &&
+          !onOjeda(a.lane) &&
           !onGregorio(a.lane) &&
           (!link || b === player) &&
           (!a.lane || d > (feriaRing.has(net.way(a.next)[0]) ? 2.7 : 4.5)) &&

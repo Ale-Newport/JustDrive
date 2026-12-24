@@ -1,3 +1,4 @@
+import { ojedaWalks } from "./ojeda.ts";
 import { juanRoads } from "./juan-carlos.ts";
 import { gregorioWalks } from "./gregorio.ts";
 import { archIn, archOut, archAxis } from "./archivero.ts";
@@ -775,6 +776,15 @@ export const venues: (Point & {
     ...at(-141.8, -21.15, archAxis),
     road: at(-141.8, -21.15, archAxis),
   },
+  ...[0, 2, 3].map((k, i) => ({
+    name:
+      "Domingo Rodríguez Ojeda · " +
+      ["Desde Las Ramblas", "Desde Nardo", "Desde Juan Carlos I norte"][i],
+    way: [246155244, 393394232, 31538759][i],
+    area: "Siete Palmas",
+    ...at(-32, 0, ojedaWalks[k].axis),
+    road: at(-32, 0, ojedaWalks[k].axis),
+  })),
   ...juanRoads.map((r, i) => ({
     name: i
       ? "Juan Carlos I · Las Ramblas y parada 404"

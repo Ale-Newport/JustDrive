@@ -24,6 +24,7 @@ try {
         await import("/core/albahaca-norte.ts");
       const { archCrossings: archWalks } = await import("/core/archivero.ts");
       const { juanRoads, juanPoint } = await import("/core/juan-carlos.ts");
+      const { ojeda, ojedaWalks } = await import("/core/ojeda.ts");
       const { gregorio, gregorioWalks } = await import("/core/gregorio.ts");
       const { profesorGive } = await import("/core/profesor-road.ts");
       const { profesorRing, profesorArcs } =
@@ -72,6 +73,9 @@ try {
         "Camelia y parada 403",
         "Las Ramblas y parada 404",
         "Torres de Juan Carlos I",
+        "Domingo Rodríguez Ojeda · Desde Las Ramblas",
+        "Domingo Rodríguez Ojeda · Desde Nardo",
+        "Domingo Rodríguez Ojeda · Desde Juan Carlos I norte",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -236,6 +240,26 @@ try {
             juanPaint++;
           }
         }
+        let ojedaPaint = 0;
+        for (const w of ojedaWalks) {
+          map.focus(w.axis, 12);
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (const { a, b } of [...w.marks, ...w.stops]) {
+            if (
+              [0.31, 0.5, 0.69].some((t) =>
+                ink([
+                  ojeda.x + a[0] + (b[0] - a[0]) * t - 46365.48,
+                  ojeda.z + a[1] + (b[1] - a[1]) * t - 10128.6,
+                ]),
+              )
+            )
+              ojedaPaint++;
+            else
+              throw new Error(
+                JSON.stringify({ w: w.node, a, b, centre: map.center }),
+              );
+          }
+        }
         let gregorioPaint = 0;
         for (const w of gregorioWalks) {
           map.focus(w.axis, 12);
@@ -293,6 +317,7 @@ try {
           lasRamblas,
           juanPaint,
           patio403,
+          ojedaPaint,
           gregorioPaint,
           building,
           albahaca,
@@ -322,7 +347,7 @@ try {
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
           30840, -30840, 20884, 20889, 20883, 20889, 19390, 56575, 19387,
-          100014, 100012,
+          100014, 100012, 100015, 159648, 19377,
         ],
       );
       assert.equal(r.divider, 19);
@@ -330,6 +355,7 @@ try {
       assert.equal(r.albahaca, 18);
       assert.equal(r.archivero, 47);
       assert.equal(r.gregorioPaint, 72);
+      assert.equal(r.ojedaPaint, 60);
       assert.equal(r.juanPaint, 22);
       assert.equal(r.patio403, true);
       assert.equal(r.lasRamblas, true);

@@ -230,6 +230,7 @@ try {
         const { valeriano } = await import("/core/valeriano.ts");
         const { profesorPoint } = await import("/core/profesor-road.ts");
         const { archAxis } = await import("/core/archivero.ts");
+        const { ojedaPoint } = await import("/core/ojeda.ts");
         const { gregorioPoint } = await import("/core/gregorio.ts");
         const juan = name.startsWith("diegoPilarJuan");
         const { juanRoads } = await import("/core/juan-carlos.ts");
@@ -240,35 +241,37 @@ try {
                 q,
                 juanRoads[Number(name.startsWith("diegoPilarJuan404"))].axis,
               )
-            : name.startsWith("diegoPilarGregorio")
-              ? { ...gregorioPoint(u, q), yaw: 0 }
-              : name.startsWith("diegoPilarRingPaseo")
-                ? at(u, q, archAxis)
-                : /^diegoPilarRing[A-Z]/.test(name)
-                  ? { ...profesorPoint(u, q), yaw: 0 }
-                  : pilar
-                    ? pilarPoint(u, q)
-                    : name.startsWith("paseoFront")
-                      ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
-                      : doble
-                        ? doblePoint(u, q)
-                        : diego
-                          ? diegoPoint(u, q)
-                          : school && name.startsWith("sack")
-                            ? sackPoint(u, q)
-                            : school && name.startsWith("hill")
-                              ? hillPoint(u, q)
-                              : school && name.startsWith("pitch")
-                                ? courtPoint(u, q)
-                                : local
-                                  ? at(u, q, local)
-                                  : a
-                                    ? radial(a, u, q)
-                                    : at(
-                                        u,
-                                        q,
-                                        central || feria ? signal : homeSite,
-                                      );
+            : name.startsWith("diegoPilarOjeda")
+              ? { ...ojedaPoint(u, q), yaw: 0 }
+              : name.startsWith("diegoPilarGregorio")
+                ? { ...gregorioPoint(u, q), yaw: 0 }
+                : name.startsWith("diegoPilarRingPaseo")
+                  ? at(u, q, archAxis)
+                  : /^diegoPilarRing[A-Z]/.test(name)
+                    ? { ...profesorPoint(u, q), yaw: 0 }
+                    : pilar
+                      ? pilarPoint(u, q)
+                      : name.startsWith("paseoFront")
+                        ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+                        : doble
+                          ? doblePoint(u, q)
+                          : diego
+                            ? diegoPoint(u, q)
+                            : school && name.startsWith("sack")
+                              ? sackPoint(u, q)
+                              : school && name.startsWith("hill")
+                                ? hillPoint(u, q)
+                                : school && name.startsWith("pitch")
+                                  ? courtPoint(u, q)
+                                  : local
+                                    ? at(u, q, local)
+                                    : a
+                                      ? radial(a, u, q)
+                                      : at(
+                                          u,
+                                          q,
+                                          central || feria ? signal : homeSite,
+                                        );
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : pilar
@@ -491,6 +494,49 @@ try {
         }
         let actors = [],
           service;
+        if (name.startsWith("diegoPilarOjeda") && !name.endsWith("Plan")) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { ojedaEntries, ojedaExits, ojedaRoute } =
+            await import("/core/ojeda-lanes.ts");
+          const tr = new Traffic(net, 0, 85, rain);
+          const observer = { ...ojedaPoint(0, 0), yaw: 0, index: 0, v: 0 };
+          for (const [i, entry] of ojedaEntries.entries()) {
+            const lane = ojedaRoute(net, entry, ojedaExits[i]);
+            const t = 0;
+            tr.agents.push({
+              ...lane.edges[0].position(t),
+              t,
+              lane,
+              slot: [2, 4, 0, 7, 5][i],
+              edge: entry,
+              v: 3.3,
+              indicator: 0,
+              braking: false,
+              next: 0,
+              target: 0.93,
+              done: false,
+              wait: 0,
+            });
+          }
+          const duration =
+            name.endsWith("Sur") || name.endsWith("Norte")
+              ? 7
+              : name.endsWith("Manzanilla")
+                ? 10
+                : 12;
+          for (let n = 0; n < duration * 30; n++) {
+            tr.school.tick(n / 30, observer, tr.agents, []);
+            tr.tick(1 / 30, n / 30, observer);
+          }
+          actors = tr.participants;
+          if (actors.length !== 4)
+            throw Error("Faltan turismos en Domingo Rodríguez Ojeda");
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            speeds: actors.map((a) => a.v),
+            walkers: tr.school.walkers.map((w) => w.crossingNode),
+          };
+        }
         if (name.startsWith("diegoPilarGregorio") && !name.endsWith("Plan")) {
           const { Traffic } = await import("/core/traffic.ts");
           const { gregorioEntries, gregorioExits, gregorioRoute } =
@@ -1927,6 +1973,10 @@ try {
           const { checkJuan } = await import("/tools/check-juan.mjs");
           coverage = checkJuan(view.world, net);
         }
+        if (name === "diegoPilarOjedaPlan") {
+          const { checkOjeda } = await import("/tools/check-ojeda.mjs");
+          coverage = checkOjeda(view.world, net);
+        }
         if (name === "diegoPilarGregorioPlan") {
           const { checkGregorio } = await import("/tools/check-gregorio.mjs");
           coverage = checkGregorio(view.world, net);
@@ -3117,6 +3167,21 @@ try {
         ],
         ["diegoPilarJuan404Centro", 100014, 2, [-9, 25, 132], [14, 45, 2], 23],
         ["diegoPilarJuan404Vista", 100014, 2, [-47, -4, 23], [6, -8, 1], 23],
+        ["diegoPilarOjedaPlan", 227822, 2, [0, 3, 118], [0, 2.99, 0], 23],
+        ["diegoPilarOjedaVista", 227822, 2, [-45, 70, 37], [0, 2, 1.3], 23],
+        ["diegoPilarOjedaSur", 227822, 2, [-24, 58, 1.57], [-7, 31, 1.03], 23],
+        ["diegoPilarOjedaNardo", 227822, 2, [-48, -40, 1.6], [-20, -21, 1], 23],
+        ["diegoPilarOjedaBarry", 227822, 2, [56, 27, 1.5], [30, 12, 1.35], 23],
+        [
+          "diegoPilarOjedaNorte",
+          227822,
+          2,
+          [33, -54, 1.57],
+          [16, -32, 1.12],
+          23,
+        ],
+        ["diegoPilarOjedaIsla", 227822, 2, [4, 25, 2.9], [21, 8, 2], 23],
+        ["diegoPilarOjedaGaraje", 227822, 2, [0, 69, 12], [-25, 48, 0.5], 23],
         ["diegoPilarGregorioPlan", 229004, 2, [0, 0, 124], [0, -0.01, 0], 23],
         ["diegoPilarGregorioVista", 229004, 2, [-28, 66, 34], [1, 1, 1], 23],
         [
@@ -4599,6 +4664,7 @@ try {
       100012: 246155244,
       100014: 246155244,
       100015: 246155244,
+      227822: 1325863158,
       229004: 1327239083,
       20883: 32879957,
       20884: 32879957,
