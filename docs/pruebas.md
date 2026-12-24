@@ -1,5 +1,82 @@
 # Validación de JustDrive
 
+## Gardenia, la línea 35 y los faros en Mimosa
+
+### Rasante y conducción
+
+En el [ensayo de Gardenia](../tests/gardenia.test.ts) se tomaron 50.784 posiciones cada 10 cm para los doce coches y las doce trayectorias. La misma prueba con la rasante anterior mostraba una depresión al salir de la calle. El enlace corto con el terreno lateral se aplicaba también donde la calle continuaba.
+
+| Magnitud máxima en valor absoluto | Antes | Con el enlace prolongado |
+|---|---:|---:|
+| Pendiente longitudinal entre ejes | 11,11 % | 5,90 % |
+| Inclinación transversal | 6,12 % | 5,96 % |
+| Componente diagonal de la altura de las cuatro ruedas | 30,99 mm | 7,94 mm |
+| Cambio de pendiente longitudinal en 10 cm | 0,569 puntos porcentuales | 0,177 puntos porcentuales |
+
+El radio mínimo estimado de los giros es de 5,17 m. En el estrechamiento posterior a la 506, la primera guía acercaba la carrocería al borde antes de recuperar el carril general. Se adelantó la transición. En los dos sentidos, 13.558 puntos de una caja de 4,95 × 2,26 m quedaron dentro de la calzada modelada entre las estaciones 0 y 153,7 m. El barrido no incluye la continuación exterior de la calle.
+
+Se hicieron 48 arranques desde Gardenia con la física del jugador a 120 Hz, primera marcha, cambio asistido y un controlador de volante y pedales. Los doce coches giraron a ambos lados en seco y con 3 mm de agua. La guía solo determina los mandos. El integrador calcula la posición y las fuerzas de las ruedas.
+
+- El eje trasero se desvió como máximo 15,53 cm respecto a la trayectoria de referencia.
+- Tras un segundo detenido, la esquina delantera más próxima a la línea quedó entre 1,31 y 1,55 m antes de ella. La separación lateral mínima de la carrocería respecto al eje de separación de sentidos fue de 15,33 cm.
+- El giro a la izquierda hacia la 506 cruza la pintura y deja poco espacio para enderezar el vehículo al frenar. La carga mínima medida a partir del paso 51 fue de 862 N. Las pruebas se hicieron sin tráfico en ese ejercicio. No se ha contrastado la respuesta con vehículos instrumentados.
+
+### Colas y prioridades
+
+Se comprobaron las llegadas a 30 Hz con tráfico guiado y los dos pasos peatonales en uso. Los coches se retiran del ensayo al terminar su trayectoria. Se registró la distancia entre las cajas orientadas en cada paso de tiempo. Para el peatón se empleó un cuadrado de 55 cm durante el cruce.
+
+| Escenario | Ensayos | Entre coches | Coche y guagua | Coche y peatón | Última salida comprobada |
+|---|---:|---:|---:|---:|---:|
+| Cuatro coches desde Gardenia, dos guaguas y paso por Nardo | 16 | 3,03 m | 2,22 m | 4,71 m | 52,27 s |
+| Cuatro brazos simultáneos, la mitad con guaguas | 24 | 0,75 m | 1,41 m | 5,13 m | 28,03 s |
+
+Los márgenes son mínimos de cada grupo. En la primera serie se esperó también a que la guagua hacia La Ballena superase el giro de Nardo y la de Auditorio rebasase Gardenia. La separación mínima entre ambas fue de 49,9 cm. Al ensayar la cola, el seguidor perdía de vista a quien se detenía en curva antes de la cebra. Se corrigió la distancia de seguimiento usando la longitud recorrida sobre la trayectoria. La velocidad de giro máxima de los coches de esa cola fue de 0,628 rad/s. Falta ensayar tráfico continuo y salidas bloqueadas durante más de un ciclo peatonal.
+
+### Fachadas y luz directa
+
+En las [fachadas](../tests/street-wall.test.ts) se comprobaron 3.522 paños con alturas de prueba y trece recuentos de plantas. Se reservan al menos 75 cm de muro bajo los cristales en esa muestra. La escena de la 454 en calidad baja etiquetó 2.767 paños repartidos en nueve grupos, con 375.720 bytes de atributos adicionales y sin subdividir los triángulos. La medida incluye todos los vértices de esos grupos.
+
+Con Vite en el puerto 5173, se puede repetir la comparación en Chrome. El segundo argumento identifica las capturas guardadas en `.cache`.
+
+```sh
+node tools/lighting-coach.mjs 0 baja
+node tools/lighting-coach.mjs 1 media
+node tools/lighting-coach.mjs 2 alta
+```
+
+El [ensayo de exposición](../tools/lighting-coach.mjs) usa la guagua detenida en la 454, lluvia de noche y separaciones de 3,84, 13,92 y 29,92 m. Se mantienen las posiciones de referencia anteriores al ajuste del carril. Se leen 2.592 muestras proyectadas en la trasera desde la cabina y 2.304 en la zona baja del lateral desde la calle. El valor es una media ponderada de los canales de imagen de 0 a 1. Puede incluir oclusiones, gotas y muestras repetidas del mismo píxel. No mide la iluminancia física ni aísla solo el neumático.
+
+| Vista con luces encendidas | Media anterior | Media actual | Percentil 90 anterior | Percentil 90 actual |
+|---|---:|---:|---:|---:|
+| Trasera a 13,92 m, calidad baja | 0,895 | 0,657 | 1,000 | 0,762 |
+| Lateral a 3,84 m, calidad alta | 0,808 | 0,469 | 0,925 | 0,655 |
+
+En el primer caso, la fracción de lecturas por encima de 0,95 pasó del 60,1 % al 0 % redondeado a una décima. En las 18 parejas de imágenes, encender los faros elevó la media al menos 0,04 y menos del 1 % de las lecturas superó 0,95. La corrección actúa sobre la reflexión directa de la carrocería, con una ganancia común a los tres canales antes de añadir luces propias y reflejos del entorno.
+
+En Chrome a 1.360 × 808 se revisaron 14 vistas diurnas y nocturnas con lluvia, en calidad baja y alta, para un total de 56. Los controles de pavimento de Juan Carlos I, Ojeda y Mimosa sumaron 131.189 puntos por pasada sin huecos. El [mapa](../tools/check-menu-map.mjs) encontró los 26 puntos de partida seleccionados en ocho configuraciones.
+
+### Salidas de la web y de Electron
+
+Se ensayó la compilación local con `tools/streaming.mjs`, `--night --pilar-drive` y los selectores de la tabla. En Chrome, con tráfico alto y lluvia de hasta 3 mm, las cuatro sesiones tuvieron dos aceleraciones, dos frenadas, cero calados y cero incidencias registradas. Estas pruebas cortas de teclado terminan antes del cruce. Edge, Firefox y WebKit comprobaron también el nombre de la calle, el movimiento y el informe de los cuatro puntos. Esas doce sesiones y las cuatro de Chrome preceden al último desplazamiento del reloj de cabina.
+
+| Selector | Calle | Recorrido | Velocidad máxima |
+|---|---|---:|---:|
+| `--mimosa-454` | Mimosa hacia la 454 | 16 m | 17,7 km/h |
+| `--mimosa-506` | Mimosa hacia la 506 | 17 m | 18,2 km/h |
+| `--gardenia` | Gardenia | 17 m | 18,3 km/h |
+| `--reina-zebra` | Profesor Reina, Hoya del Enamorado | 17 m | 18,6 km/h |
+
+Con Electron en el M2 Max se usó `node tools/benchmark-desktop.mjs --mimosa-454 --night --trace-startup --trace-frames` y se añadió `--low` en la prueba de calidad baja. Cada fila resume ocho ventanas de medida. El perfil nuevo es un directorio de usuario temporal. No se vació la caché del controlador gráfico.
+
+| Calidad y lienzo | Perfil | Entrada desde el menú | Intervalos | Máximo |
+|---|---|---:|---:|---:|
+| Baja, 1.440 × 810 | Nuevo | 12,656 s | 1.275 | 10,4 ms |
+| Baja, 1.440 × 810 | Reutilizado | 2,672 s | 1.277 | 10,4 ms |
+| Alta, 1.920 × 1.080 | Nuevo | 9,464 s | 1.005 | 25,2 ms |
+| Alta, 1.920 × 1.080 | Reutilizado | 4,158 s | 1.009 | 25,0 ms |
+
+El mando detrás del volante ocultaba el primer dígito del reloj en la consola. Se desplazó la hora y se verificó en Chrome a 1.360 × 808 y en [la captura de Electron](media/mimosa-cabina.jpg) a 1.920 × 1.080. En estos dos últimos arranques de Electron con calidad alta, la entrada tardó 4,143 y 4,039 s. Los máximos de los 1.002 y 1.007 intervalos fueron 18,7 y 23,2 ms. Ninguna de las seis sesiones registró intervalos por encima de 50 ms en las ventanas de medida. La dispersión de la primera carga impide atribuirla al nivel de detalle con este ensayo corto.
+
 ## Domingo Rodríguez Ojeda, Nardo y Mimosa
 
 ### Relieve y neumáticos

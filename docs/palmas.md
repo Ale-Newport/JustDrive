@@ -493,6 +493,16 @@ Las paradas [454](https://www.openstreetmap.org/node/4278485232) y [506](https:/
 
 Al reconstruir el sentido hacia La Ballena, la [primera vía](https://www.openstreetmap.org/way/159437280) permite salir por dos extremos. Solo el recorrido que empieza por el segmento −56863 alcanza Nardo en el orden de la relación. La guía verifica la continuidad antes de aceptar la ruta. Los [dos giros](../core/mimosa-line.ts) se ajustaron al barrido de una carrocería de 10,40 por 2,48 m. La espera mutua en la curva es una regla de la simulación. Los horarios y la prioridad observada en esa calle siguen sin confirmar.
 
+### Cruce de Gardenia con Mimosa
+
+El nodo interno 57835 comunica [Mimosa](https://www.openstreetmap.org/way/159437280), [Gardenia](https://www.openstreetmap.org/way/159554238) y la [calle opuesta](https://www.openstreetmap.org/way/543792361). Las [doce trayectorias](../core/gardenia.ts) proceden de las opciones de la red local entre los cuatro brazos, sin cambios de sentido. Los puntos de control, el orden de entrada y los huecos de espera se ajustaron en el simulador. Faltan observaciones de los giros permitidos y las prioridades actuales.
+
+Los ejes de los carriles de paso quedan a +2,80 y −0,97 m en el sistema de referencia de [Mimosa](../core/mimosa.ts). Se usaron las franjas, las dos paradas y los bordes de la calzada para situarlos. Los coches vuelven al trazado general a distancias distintas en cada sentido, porque la calzada pierde anchura al final del tramo. La rasante transversal enlaza con la de cada acceso hasta 18 m del eje en la parte central de las bocas. Se conserva el perfil de las dos cebras. Esta transición se ha estimado a partir del modelo de terreno previo.
+
+![Parada 454 y fachadas en calidad baja, en una vista diurna del simulador](media/mimosa-detalle-bajo.jpg)
+
+En los edificios de representación genérica se estima el número de plantas a partir de la altura útil sobre el terreno. Las ventanas siguen líneas horizontales desde la cubierta y el portal queda centrado en el paño. El zócalo recoge los cambios de cota. Los huecos, las persianas y los interiores encendidos no se han inventariado sobre el terreno.
+
 ### Las Ramblas desde la parada 404
 
 [Las Ramblas](https://lasramblascentro.com/) sitúa el centro en la avenida Juan Carlos I, 29 y distingue [oficinas](https://lasramblascentro.com/oficinas/) y [comercios](https://lasramblascentro.com/comercios/). En el simulador, la plaza está a la derecha al descender hacia la parada 404. La orientación de la rotulación y las fachadas se ha diseñado para esta escena. Los rótulos son propios.

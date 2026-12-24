@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Mimosa y Gardenia
+
+En **Conducción libre → Punto de partida**, escribe **Mimosa**. Activa **Tráfico** para que circulen las guaguas. Las tres opciones están disponibles en la web y la compilación local.
+
+- **Mimosa · Hacia la parada 454** te coloca detrás de la guagua que va hacia Auditorio. Al acercarte, mira también los extremos del paso que hay después de la marquesina.
+- **Mimosa · Hacia la parada 506** recorre la calle en sentido contrario, hacia Nardo. La guagua de La Ballena hace su parada antes del cruce con Gardenia.
+- **Gardenia · Cruce con Mimosa** comienza unos 38 m antes del eje de Mimosa. Al llegar, en la simulación puedes girar a la derecha hacia Nardo o a la izquierda hacia la 506. Hay pasos de peatones muy cerca de ambas salidas. Para practicar, repite el giro con lluvia y comprueba en la repetición dónde quedó el morro al frenar.
+
+En **Configuración → Calidad → Baja**, los edificios conservan las ventanas, las puertas y los zócalos. La iluminación de las habitaciones y los portales es una interpretación. Las maniobras disponibles proceden de la red importada y requieren contraste en la calle.
+
 ### Rotonda de Domingo Rodríguez Ojeda
 
 En la web, abre **Conducción libre → Punto de partida**, escribe **Ojeda** y activa **Tráfico**. Las tres salidas empiezan unos 32 m antes del centro del paso de peatones.

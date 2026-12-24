@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En **Conducción libre → Punto de partida**, [busca **Mimosa** o **Gardenia**](docs/uso.md#mimosa-y-gardenia). Las tres salidas permiten seguir a la 35 o practicar los dos giros junto a las paradas. Prueba la lluvia de noche para ver cómo se reflejan los faros en los pasos de peatones.
+
+![La línea 35 en la parada 454 con lluvia nocturna en JustDrive](docs/media/mimosa-faros.jpg)
+
 En la web, busca [**Domingo Rodríguez Ojeda**](docs/uso.md#rotonda-de-domingo-rodríguez-ojeda) en **Conducción libre → Punto de partida**. Puedes entrar desde Las Ramblas, Nardo o el norte de Juan Carlos I. Con tráfico activado, la línea 35 recorre la glorieta y llega a las dos paradas de Mimosa.
 
 ![Accesos a la rotonda de Domingo Rodríguez Ojeda desde Juan Carlos I en JustDrive](docs/media/ojeda-vista.jpg)
