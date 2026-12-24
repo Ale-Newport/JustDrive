@@ -125,3 +125,91 @@ export function estateLane(net: Network, edge: number, next: number) {
 }
 export const onEstate = (lane?: Lane): lane is Guide =>
   !!lane && "estate" in lane;
+
+// Use one longitudinal axis for the two junctions. A turn cuts
+// across the through lane well before the shared OSM vertex.
+type Driver = Pose & {
+  edge: number;
+  done: boolean;
+  t: number;
+  lane?: Lane;
+  v: number;
+};
+type Body = Pose & Partial<Driver> & { bus?: number };
+const north = -8.5,
+  south = -43.2;
+export const nearEstateTurn = (i: number) =>
+  i === -224676 ||
+  i === 188757 ||
+  i === -224675 ||
+  i === 188758 ||
+  i === 188759 ||
+  i === -224674 ||
+  (Math.abs(i) >= 25533 && Math.abs(i) <= 25536);
+function crossing(b: Body) {
+  if (b.edge === -224675) return north;
+  if (b.edge === 188758) return south;
+  if (!onEstate(b.lane)) return;
+  const g = b.lane,
+    k = g.estate;
+  const travel =
+    (g.index ? g.edges[0].length : 0) + g.edges[g.index].length * (b.t ?? 0);
+  if (k === 1 || travel > g.exit + 1) return;
+  if (k === 0 && (travel < g.entry - 1 || travel > g.exit - 2)) return;
+  return k < 4 ? north : south;
+}
+
+export function estateReserve(
+  net: Network,
+  a: Driver,
+  others: Body[],
+  d: number,
+) {
+  const i = a.edge;
+  const lane = onEstate(a.lane) ? a.lane : undefined;
+  const left = lane?.estate === 0;
+  const stop = i === -224676 || i === 188757;
+  const road = Math.abs(i) >= 25533 && Math.abs(i) <= 25536;
+  const sign = Math.sign(i);
+  const axis = net.point(25534, 1);
+  const self = frame(a, axis);
+  let hold = Infinity;
+  for (const b of others) {
+    if (b === a || Math.abs(b.x - a.x) > 84 || Math.abs(b.z - a.z) > 84)
+      continue;
+    const point = frame(b, axis);
+    const v = Math.max(0, b.v ?? 0);
+    const heading = Math.cos(b.yaw - axis.yaw);
+    const pad = b.bus === undefined ? 0 : 6;
+    // Wait clear of the zebra until there is room to turn. A car
+    // already across the stop must be allowed to leave the crossing.
+    if (
+      (stop && a.done && d > 3.4) ||
+      (left && lane.index === 0 && self.u < north - 5.8)
+    ) {
+      const site = i === 188757 ? south : north;
+      const longitudinal = (site - point.u) * Math.sign(heading);
+      const relevant = !left || heading < 0;
+      // A parked player well upstream is not a continuous stream of
+      // traffic. Keep their physical envelope at the merge itself.
+      const approach = v < 0.4 ? 10 : Math.max(31, 5.5 * v);
+      if (
+        relevant &&
+        Math.abs(heading) > 0.52 &&
+        Math.abs(point.q) < 7 + pad &&
+        longitudinal > -10 - pad &&
+        longitudinal < approach + pad
+      ) {
+        hold = Math.min(hold, stop ? d - 0.83 : north - self.u - 6.7 + 3.1);
+      }
+    }
+    if (!road) continue;
+    const site = crossing(b);
+    if (site === undefined) continue;
+    const k = onEstate(b.lane) ? b.lane.estate : undefined;
+    if (sign > 0 && (k === 0 || k === 3 || k === 5)) continue;
+    const reach = sign * (site - self.u);
+    if (reach > 3 && reach < 65) hold = Math.min(hold, reach - 10.5 + 3.1);
+  }
+  return hold;
+}

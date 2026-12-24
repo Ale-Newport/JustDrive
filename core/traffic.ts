@@ -51,7 +51,12 @@ import {
   reinaLane,
   onReina,
 } from "./reina-lanes.ts";
-import { estateLane, onEstate } from "./mercedes-lanes.ts";
+import {
+  estateLane,
+  onEstate,
+  nearEstateTurn,
+  estateReserve,
+} from "./mercedes-lanes.ts";
 import { onPlaza, plazaLane, plazaReserve } from "./barranco-lanes.ts";
 import { barryStop } from "./barry.ts";
 import {
@@ -837,6 +842,9 @@ export class Traffic {
       if (i === -224660 && a.next === -224670)
         target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
+        (nearEstateTurn(i)
+          ? estateReserve(net, a, [...this.agents, player, ...buses], d)
+          : undefined) ??
         (onBarry(a.lane) || i === -57015 || i === -57014 || i === -57013
           ? barryReserve(
               a,

@@ -20,6 +20,14 @@ Se repitieron 1.344 recorridos de los seis grupos anteriores de Hoya. En el tram
 
 El modelo de quince partes suma 27.379 triángulos en detalle y 3.305 en la distancia de prueba. Se contrastaron las cubiertas con el horizonte y el cálculo de luz. En la vista general se comprobaron 95.809 puntos de calzada, 1.172 de pintura, 5.738 de rodadura en los accesos, 2.240 sobre los giros dentro de la calzada detallada, 5.016 apoyos de vehículos y 9.273 de suelas. El mayor error en los giros fue de 16,18 mm. En 5.985 comprobaciones de paso junto a fachadas y obstáculos quedaron como mínimo 1,02 m hasta los obstáculos medidos.
 
+### Tráfico simultáneo en los accesos de Reina Mercedes
+
+En una primera serie de 400 encuentros, 46 bajaron de 12 cm de holgura entre los dos coches, algunos con solapamiento. En 25 el vehículo que giraba no alcanzó la salida en 36 s. La referencia genérica del cruce estaba después del lugar en el que se cortan las dos trayectorias. Se trasladó la decisión al inicio del giro y a los STOP. Al probar los pasos con un observador estacionario, este también retenía el tráfico desde lejos. Se limitó la reserva de vehículos detenidos al entorno de la incorporación.
+
+El primer [ensayo con peatones](../tools/mercedes-flow.mjs) que cubría las cuatro aproximaciones de salida y las dos entradas mostró otra incidencia. En doce casos, al introducir un coche directamente en −25535, aparecía sobre el paso anterior con alguien cruzando. Se cambió el inicio a −25536 para que el vehículo recorra el acceso y pueda frenar. Se mantuvo la exigencia de al menos 48 cm de separación peatonal.
+
+Se completaron 2.640 encuentros sin peatones y 2.640 con ellos. Las diez combinaciones de giro y sentido se repitieron con el segundo vehículo a 3, 6 y 9 m/s, 22 desfases de llegada de −4 a 6,5 s, ambos órdenes de actualización, en seco y mojado. Se exigió la llegada de los dos coches a sus salidas, el cumplimiento de los STOP cuando correspondía y, con peatones, que se completase el paso de la urbanización. El menor hueco entre vehículos fue de 0,341 m sin peatones y 1,079 m con ellos. La menor separación entre coche y peatón fue de 3,064 m. Los máximos de tiempo fueron 28,57 y 34,83 s. Siguen pendientes las colas simultáneas en los dos STOP y el bloqueo de la salida por el jugador.
+
 ### Doble frenada y tráfico de frente en Doctor Julio Barry
 
 En la primera serie en seco, 65 de 960 encuentros incumplieron el margen de 15 cm de la guagua respecto al tráfico. El mínimo fue de 12,9 cm. Tras cambiar la posición dentro del carril y volver a medir las longitudes, el [barrido estático](../tools/check-barry.mjs) dejó 10,84 cm o más junto a los bordillos altos y 20,06 cm o más frente a la carrocería de referencia. Se repitieron los 1.920 viajes con una frenada y se hicieron otros 1.920 con un turismo de frente y dos frenadas, la segunda tras avanzar 3,75 m desde la primera parada.
@@ -50,7 +58,7 @@ En la [prueba del cristal](../tests/water.test.ts) la exposición lateral tras t
 
 Se completaron 136 vistas de Hoya y 76 de Siete Palmas con Chrome. Se usaron día seco, lluvia diurna, noche seca en calidad baja y lluvia nocturna en alta. No se detectaron cámaras bloqueadas. Firefox, Edge y WebKit generaron doce informes de conducción con lluvia nocturna en Felo y en las tres salidas nuevas. La compilación local en Chrome registró dos aceleraciones, dos frenadas y cero faltas en cada una de las salidas de Profesor Reina y los dos sentidos de Virgen del Pilar. Las distancias finales fueron 17, 52 y 54 m respectivamente.
 
-Pasaron la compilación de la web, 688 pruebas de Node, cuatro de Python, la comparación de las dos extracciones de Profesor Reina, la reproducción del atlas para 4.074 estructuras y las comprobaciones de formato. Vite mantiene el aviso por tamaño de los módulos. Se completaron 42 trayectos a los destinos de los 21 municipios en seco y mojado, sin recolocaciones.
+Pasaron la compilación de la web, 689 pruebas de Node, cuatro de Python, la comparación de las dos extracciones de Profesor Reina, la reproducción del atlas para 4.074 estructuras y las comprobaciones de formato. Vite mantiene el aviso por tamaño de los módulos. Se completaron 42 trayectos a los destinos de los 21 municipios en seco y mojado, sin recolocaciones.
 
 En Electron a 1.920 × 1.080 en el Apple M2 Max, el menú apareció en 0,958 s con un perfil nuevo y 0,831 s al reutilizarlo. La carga desde **Profesor Reina · Bandas de Reina Mercedes** con lluvia nocturna tardó 10,818 y 3,736 s. En los dos recorridos breves se midieron 794 y 809 intervalos entre imágenes. Los máximos fueron 25,3 y 26,6 ms. En ambos se enlazaron 55 programas antes de iniciar la marcha y se usaron 53. Ninguno se enlazó después de la salida. Queda por provocar el primer uso de los otros dos y repetir las mediciones en recorridos largos y con equipos distintos. Un perfil nuevo no garantiza que la caché del controlador esté vacía.
 
@@ -62,6 +70,8 @@ Para repetir las comprobaciones específicas con los archivos de origen preparad
 node --import tsx tools/skylight.mjs --check
 node --import tsx --test tests/mercedes.test.ts tests/refuge.test.ts tests/water.test.ts
 node --import tsx tools/pilar-drive.mjs --mercedes
+node --import tsx tools/mercedes-flow.mjs --full
+node --import tsx tools/mercedes-flow.mjs --full --walk
 node --import tsx tools/check-barry.mjs
 node --import tsx tools/barry-flow.mjs --convoy --repeat --opposing --full
 node tools/check-menu-map.mjs

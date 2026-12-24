@@ -2,7 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
 import { frame, at } from "../core/light-frame.ts";
-import { estateGuide, estateTurns, onEstate } from "../core/mercedes-lanes.ts";
+import {
+  estateGuide,
+  estateTurns,
+  onEstate,
+  estateReserve,
+} from "../core/mercedes-lanes.ts";
 import { angle, distance } from "../core/network.ts";
 import { plazaCars } from "../core/barranco.ts";
 
@@ -259,4 +264,30 @@ test("Reina Mercedes · los seis giros enlazan con el carril de salida sin salto
   }
   t.diagnostic(JSON.stringify({ trips, step, rotation, gap }));
   assert.ok(step < 0.17 && rotation < 0.08 && gap > 0.38);
+});
+
+test("Reina Mercedes · ceder antes del paso y dejar salir a quien ya está cruzando", () => {
+  const road = net.point(25534, 1);
+  const driver = (edge: number, t: number, v: number) => ({
+    ...net.point(edge, t, true),
+    edge,
+    t,
+    v,
+    done: true,
+  });
+  const stop = driver(-224676, 1 - 3.93 / net.len(-224676), 0);
+  const approach = { ...at(-30, 1.56, road), v: 6 };
+  assert.ok(estateReserve(net, stop, [approach], 3.93) <= 3.11);
+  assert.equal(
+    estateReserve(net, stop, [{ ...approach, v: 0 }], 3.93),
+    Infinity,
+  );
+  assert.ok(estateReserve(net, stop, [at(-7, 1.56, road)], 3.93) <= 3.11);
+  const left = { ...driver(25534, 0.6, 3), lane: estateGuide(net, 0) };
+  const opposite = driver(-25535, 0.5, 6);
+  assert.ok(Number.isFinite(estateReserve(net, left, [opposite], 14)));
+  assert.equal(estateReserve(net, left, [approach], 14), Infinity);
+  const committed = driver(-224675, 0.3, 2);
+  assert.ok(Number.isFinite(estateReserve(net, opposite, [committed], 8)));
+  assert.equal(estateReserve(net, opposite, [stop], 8), Infinity);
 });
