@@ -40,11 +40,27 @@ type Parcel = {
   start: number;
   amount: number;
 };
-const linger = 2.4;
+const linger = 2.4,
+  damping = 2.35;
+// Under piecewise constant air velocity w, dv/dt = damping*(w-v).
+// Keep terminal velocity between frames so a gust cannot instantaneously
+// reverse old droplets. The same integral applies to a partial birth frame.
+function advect(
+  p: Pick<Parcel, "x" | "z" | "vx" | "vz">,
+  wind: Point,
+  dt: number,
+  drag = -Math.expm1(-damping * dt),
+) {
+  p.x += wind.x * dt + ((p.vx - wind.x) * drag) / damping;
+  p.z += wind.z * dt + ((p.vz - wind.z) * drag) / damping;
+  p.vx += drag * (wind.x - p.vx);
+  p.vz += drag * (wind.z - p.vz);
+}
 
 export class Spray {
   private free = 0;
   private clock = -1;
+  private air: Point = { x: 0, z: 0 };
   private plume: Parcel[] = [];
   private lastParcel = 0;
   // A glass sampler at bonnet height. Intensity is a visual approximation,
@@ -54,9 +70,8 @@ export class Spray {
     for (const p of this.plume) {
       const t = this.clock - p.start;
       if (t < 0 || t >= linger || Math.abs(ground - p.y) > 2) continue;
-      const drag = -Math.expm1(-2.35 * t) / 2.35;
-      const dx = x - p.x - p.vx * drag;
-      const dz = z - p.z - p.vz * drag;
+      const dx = x - p.x,
+        dz = z - p.z;
       const radius = 0.49 + 0.94 * t;
       const d2 = (dx * dx + dz * dz) / (radius * radius);
       if (d2 > 12) continue;
@@ -67,9 +82,12 @@ export class Spray {
           Math.min(1, t / 0.42)) /
         radius;
     }
-    return Math.min(1, sum);
+    // Independent encounters overlap. Keep contrast between two dense
+    // trails instead of clipping the whole glass at one deposition unit.
+    return -Math.expm1(-sum);
   }
   private buckets = 0;
+  private birthWindow = 0;
   private random = rng(212);
   private buffer: Drop[] = Array.from({ length: count }, () => ({
     x: 0,
@@ -126,21 +144,16 @@ export class Spray {
   }
   begin(t: number, wind: Point, height: number, light: number) {
     const dt = this.clock < 0 ? 0 : t - this.clock;
-    this.clock = t;
-    // Accumulate wind by moving the parcels with the air each frame.
-    if (this.plume.length && dt > 0) {
-      for (const p of this.plume) {
-        const age = t - dt - p.start;
-        if (age < 0 || age >= linger) continue;
-        const drag = (Math.exp(-2.35 * age) * -Math.expm1(-2.35 * dt)) / 2.35;
-        p.x += wind.x * (dt - drag);
-        p.z += wind.z * (dt - drag);
-      }
-    }
+    this.air = wind;
     this.buckets = Math.max(
       0,
-      Math.min(6, Math.floor(t * 40) - Math.floor((t - dt) * 40)),
+      Math.min(
+        6,
+        Math.floor(t * 40) - Math.floor((this.clock < 0 ? t : this.clock) * 40),
+      ),
     );
+    this.clock = t;
+    this.birthWindow = Math.min(dt, this.buckets * 0.025);
     const u = this.mesh.material.uniforms;
     u.height.value = height;
     u.light.value = light;
@@ -151,16 +164,16 @@ export class Spray {
       return;
     }
     // Integrate linear drag exactly, even when frames are irregular.
-    const drag = -Math.expm1(-dt * 2.35);
+    const drag = -Math.expm1(-dt * damping);
+    if (dt > 0)
+      for (const p of this.plume)
+        if (t - p.start < linger) advect(p, wind, dt, drag);
     for (const d of this.buffer) {
       if (d.life <= d.age) continue;
       d.age += dt;
-      d.x += wind.x * dt + ((d.vx - wind.x) * drag) / 2.35;
-      d.z += wind.z * dt + ((d.vz - wind.z) * drag) / 2.35;
+      advect(d, wind, dt, drag);
       d.y += dt * (d.vy - 4.905 * dt);
       d.vy -= 9.81 * dt;
-      d.vx += drag * (wind.x - d.vx);
-      d.vz += drag * (wind.z - d.vz);
     }
   }
   emit(
@@ -200,13 +213,7 @@ export class Spray {
     tyres?: Vehicle["tyres"],
     plane?: RoadPlane,
   ) {
-    if (
-      !this.buckets ||
-      Math.abs(speed) < 2.6 ||
-      !filmSetting(mm) ||
-      (edge && net.way(edge)[8] < 0)
-    )
-      return;
+    if (!this.buckets || Math.abs(speed) < 2.6 || !filmSetting(mm)) return;
     const c = Math.cos(center.yaw),
       s = Math.sin(center.yaw),
       rand = this.random;
@@ -256,6 +263,7 @@ export class Spray {
             start,
             amount,
           };
+          advect(parcel, this.air, lag);
           this.plume[this.lastParcel++ % 768] = parcel;
         }
       }
@@ -269,7 +277,7 @@ export class Spray {
       for (let j = 0; j < total; j++) {
         const d = this.buffer[this.free++ % count];
         const fine = rand() < 0.52;
-        const lag = rand() * 0.025 * this.buckets;
+        const lag = rand() * this.birthWindow;
         const u = rolling * (rand() * 0.52 - 0.11),
           v = side * (0.4 + rand() * (0.65 + speedScale * 1.53));
         const vy = 0.45 + rand() * (0.73 + speedScale * 1.76);
@@ -278,14 +286,16 @@ export class Spray {
         const back = Math.sign(rolling) * spec.wheel * 0.34;
         d.vx = dx * u - dz * v;
         d.vz = dz * u + dx * v;
-        const ox = lag * (d.vx - rolling * dx) - dz * lateral - dx * back;
-        const oz = lag * (d.vz - rolling * dz) + dx * lateral - dz * back;
+        const ox = -lag * rolling * dx - dz * lateral - dx * back;
+        const oz = -lag * rolling * dz + dx * lateral - dz * back;
         const gx = c * road.grade - s * road.bank,
           gz = s * road.grade + c * road.bank;
-        d.vy = vy + gx * d.vx + gz * d.vz - lag * 9.81;
+        d.vy = vy + gx * d.vx + gz * d.vz;
         d.x = x + ox;
         d.z = z + oz;
-        d.y = h + 0.051 + ox * gx + oz * gz + lag * (vy - lag * 4.905);
+        d.y = h + 0.051 + ox * gx + oz * gz + lag * (d.vy - lag * 4.905);
+        d.vy -= lag * 9.81;
+        advect(d, this.air, lag);
         d.age = lag;
         d.life = (2 * vy) / 9.81;
         d.scale = fine ? 0.012 + rand() * 0.029 : 0.12 + rand() * 0.28;

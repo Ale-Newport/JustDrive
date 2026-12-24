@@ -13,7 +13,7 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 | Artenara | 1803 | 35,79 | 35,79 | 3,38 |
 | Arucas | 301 | 10,91 | 10,91 | 1,85 |
 | Firgas | 554 | 17,08 | 17,08 | 2,84 |
-| Gáldar | 863 | 26,32 | 26,32 | 2,35 |
+| Gáldar | 863 | 26,32 | 26,32 | 2,36 |
 | Ingenio | 1093 | 29,41 | 29,41 | 2,88 |
 | La Aldea de San Nicolás | 3579 | 61,93 | 61,93 | 3,45 |
 | Las Palmas de Gran Canaria | 171 | 4,62 | 4,62 | 2,99 |
@@ -22,9 +22,9 @@ El indicador de seguimiento combina distancia al centro de carril estimado en me
 | San Bartolomé de Tirajana | 2333 | 46,40 | 46,40 | 3,45 |
 | Santa Brígida | 416 | 11,07 | 11,07 | 2,81 |
 | Santa Lucía de Tirajana | 1965 | 50,29 | 50,29 | 3,15 |
-| Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,68 |
+| Santa María de Guía de Gran Canaria | 837 | 24,97 | 24,97 | 2,69 |
 | Tejeda | 1650 | 31,53 | 31,53 | 3,38 |
-| Telde | 550 | 16,76 | 16,76 | 2,67 |
+| Telde | 550 | 16,76 | 16,76 | 2,66 |
 | Teror | 635 | 15,81 | 15,80 | 2,17 |
 | Valleseco | 1001 | 22,78 | 22,78 | 2,44 |
 | Valsequillo de Gran Canaria | 995 | 27,89 | 27,89 | 4,53 |

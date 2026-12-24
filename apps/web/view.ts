@@ -1176,13 +1176,26 @@ export class View {
         h + cars[s.car].height * 0.78,
         wind,
       );
+    const glassX = x + 0.7 * dx,
+      glassZ = z + 0.7 * dz;
+    const shelter = covered
+      ? 1
+      : this.rain
+        ? 1 - world.net.portals.glass({ x: glassX, z: glassZ }, this.edge)
+        : Number(tunnel);
+    const sample = (q: number) =>
+      shelter >= 1
+        ? 0
+        : (spray?.exposure(glassX - q * dz, glassZ + q * dx, h) ?? 0);
     sweep.update(
       t,
       this.wiping,
-      tunnel || !!covered,
+      shelter,
       Math.abs(car.v),
       -dz * wind.x + dx * wind.z - car.side,
-      spray?.exposure(x + 0.7 * dx, z + 0.7 * dz, h),
+      sample(0),
+      sample(-0.62),
+      sample(0.62),
     );
     for (const blade of this.blades) blade.rotation.z = sweep.angle;
     if (this.rain) {
@@ -1208,6 +1221,7 @@ export class View {
       uniforms.sheltered.value = sweep.sheltered;
       uniforms.soak.value = sweep.soak;
       uniforms.mist.value = sweep.mist;
+      uniforms.rimMist.value.set(sweep.leftMist, sweep.rightMist);
       uniforms.across.value = sweep.side;
     }
     this.cabin.visible = false;

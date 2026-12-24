@@ -1504,22 +1504,60 @@ try {
         const sweeps = [];
         const sprayShot = name.startsWith("spray");
         const following = sprayShot && mode === 1;
+        const changing = name === "sprayChange" || name === "sprayGust";
         view.wiping = rain && name === "sprayBlade";
         if (following) {
-          service.spacing = name === "sprayFar" ? 29 : 12.8;
+          service.spacing = changing ? 13.8 : name === "sprayFar" ? 29 : 12.8;
+          if (changing) {
+            actors.push({ ...actors[0], bus: -2 });
+            service.lateral = [];
+          }
           service.mist = [];
           c.v = actors[0].v;
           for (const tyre of c.tyres) tyre.omega = c.v / cars[c.index].wheel;
           c.gear = 2;
           c.rpm = gearRPM(c, c.gear);
         }
-        for (let i = 0; i < (following ? 49 : sprayShot ? 19 : 6); i++) {
+        for (
+          let i = 0;
+          i <
+          (changing
+            ? name === "sprayChange"
+              ? 55
+              : 97
+            : following
+              ? 49
+              : sprayShot
+                ? 19
+                : 6);
+          i++
+        ) {
+          let wind = following ? { x: 0, z: 0 } : undefined;
           if (sprayShot) {
             const bus = actors[0];
             bus.travel = (i * bus.v) / (following ? 24 : 30);
             if (following) {
               const station = road.length - u + bus.travel;
-              Object.assign(c, at(station, 1.56, road));
+              const f = changing
+                ? Math.min(1, Math.max(0, (i / 24 - 1.5) / 3))
+                : 0;
+              Object.assign(
+                c,
+                at(station, 1.56 - 3.12 * f * f * (3 - 2 * f), road),
+              );
+              if (changing) {
+                const gust = i <= 48 ? 3.5 : -6;
+                wind = {
+                  x: -Math.sin(road.yaw) * gust,
+                  z: Math.cos(road.yaw) * gust,
+                };
+                c.yaw += Math.atan2(-6.24 * f * (1 - f), bus.v);
+                Object.assign(actors[1], at(station + 18.3, -1.56, road), {
+                  travel: bus.travel,
+                });
+                if (net.nearest(actors[1], 8).edge !== edge)
+                  throw Error("La segunda guagua sale de Felo");
+              }
               c.dist = bus.travel;
               Object.assign(bus, at(station + service.spacing, 1.56, road));
               if (
@@ -1529,13 +1567,20 @@ try {
                 throw Error("La trayectoria abandona el tramo de Felo");
             } else Object.assign(bus, at(-6 + bus.travel, 1.56, local));
           }
+          // Long takes may cross a streaming boundary before the last shot.
+          if (changing && i === (name === "sprayChange" ? 54 : 96))
+            await view.world.update(c);
           view.render(
             c,
             actors,
             clock + i / (following ? 24 : 30),
             night || rain,
-            following ? { x: 0, z: 0 } : undefined,
+            wind,
           );
+          if (changing) {
+            const pane = view.glass?.material.uniforms.rimMist.value;
+            service.lateral.push(pane ? pane.x - pane.y : 0);
+          }
           if (following)
             service.mist.push(view.glass?.material.uniforms.mist.value ?? 0);
           if (sprayShot)
@@ -1550,6 +1595,21 @@ try {
         }
         if (sprayShot) {
           if (following) {
+            if (changing) {
+              const d = service.lateral.at(-1);
+              if (
+                !view.buses.get(-2)?.model.visible ||
+                !view.buses.get(-1)?.model.visible ||
+                (rain && !low
+                  ? name === "sprayChange"
+                    ? d > -0.06
+                    : d < 0.06
+                  : d !== 0)
+              )
+                throw Error(
+                  JSON.stringify({ name, d, buses: [...view.buses.keys()] }),
+                );
+            }
             const max = Math.max(...service.mist);
             if (rain && !low && name !== "sprayFar" ? max < 0.1 : max > 0.02)
               throw Error(JSON.stringify(service));
@@ -3604,6 +3664,8 @@ try {
               i,
             ]),
             ["cab", 20, 1, null, null, 8],
+            ["sprayChange", 90, 1, null, null, 1],
+            ["sprayGust", 90, 1, null, null, 1],
             ["sprayCab", 60, 1, null, null, 1],
             ["sprayBlade", 60, 1, null, null, 1],
             ["sprayFar", 60, 1, null, null, 1],

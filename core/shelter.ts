@@ -71,7 +71,22 @@ export class Portals {
       }
     }
   }
+  has(edge: number) {
+    return this.edges.has(Math.abs(edge));
+  }
+  // Three lengths for the same portal plane. The airflow is sheltered
+  // outside the tunnel, the glass crosses the lip and the road dries more
+  // slowly inside it. Dedicated motorway and ramp profiles take precedence.
   factor(p: Point, edge: number) {
+    return this.sample(p, edge, 8, 20);
+  }
+  road(p: Point, edge: number) {
+    return this.sample(p, edge, 10, 11.5);
+  }
+  glass(p: Point, edge: number) {
+    return this.sample(p, edge, 1.3, 2.1);
+  }
+  private sample(p: Point, edge: number, inside: number, length: number) {
     if (!edge) return 1;
     const open = this.net.way(edge)[8] < 0 ? 0 : 1;
     let d = 24,
@@ -83,8 +98,7 @@ export class Portals {
       if (r >= d) continue;
       d = r;
       const along = x * a.dx + z * a.dz;
-      // Full exposure 12 m before the entrance, shelter 8 m inside.
-      exposure = smooth((8 - along) / 20);
+      exposure = smooth((inside - along) / length);
     }
     return exposure + (open - exposure) * smooth((d - 15) / 9);
   }
@@ -96,7 +110,7 @@ export class Shelter {
   readonly portals: Portals;
   buildings = 0;
   constructor(net: Network, tiles: number[][][]) {
-    this.portals = new Portals(net);
+    this.portals = net.portals;
     const seen = new Set<string>();
     const append = (row: number[]) => {
       if (

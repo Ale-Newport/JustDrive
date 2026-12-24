@@ -46,7 +46,7 @@ import {
   padPaint,
   padArea,
 } from "./forecourt.ts";
-import { Shelter, shelterTiles } from "./shelter.ts";
+import { Portals, Shelter, shelterTiles } from "./shelter.ts";
 import {
   farinosPaint,
   farinosArea,
@@ -334,6 +334,7 @@ export class Network {
   private formation?: Formation;
   layerVersion = "";
   decks = new Map<number, [number, number]>();
+  readonly portals: Portals;
   shelter?: Shelter;
   async loadShelter() {
     if (this.shelter) return;
@@ -522,6 +523,7 @@ export class Network {
     const mini = way && miniWay(way[0]) && nearMini(p);
     const parada = way?.[0] === diegoWay && p.z < 10648 && p.z > 10564;
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
+    const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
       pilar ||
       doble ||
@@ -529,6 +531,7 @@ export class Network {
       parada ||
       diego ||
       service ||
+      mouth ||
       (way && way[8] < 0) ||
       upper ||
       oval ||
@@ -715,6 +718,7 @@ export class Network {
           stadiumLip(point, p.yaw, patch, s.tread, steer, scale);
         if (ramp) patch.rain = shelter(point.x, point.z);
         else if (motorway) patch.rain = exposure(motorway, point.z);
+        else if (mouth) patch.rain = this.portals.road(point, i);
         else if (way && way[8] < 0) patch.rain = 0;
         patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
       }
@@ -800,6 +804,7 @@ export class Network {
     this.ramp = new Ramp(this);
     this.bends = new Tamaraceite(this);
     this.devices = indexDevices(this);
+    this.portals = new Portals(this);
   }
   node(n: number) {
     return { x: this.pos[n * 2] / 10, z: this.pos[n * 2 + 1] / 10 };

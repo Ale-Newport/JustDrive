@@ -17,6 +17,8 @@ export class Wipers {
   flow = 0;
   soak = 1;
   mist = 0;
+  leftMist = 0;
+  rightMist = 0;
   sheltered = 0;
   side = 0;
   get angle() {
@@ -27,26 +29,35 @@ export class Wipers {
   update(
     time: number,
     enabled: boolean,
-    covered: boolean,
+    covered: boolean | number,
     speed: number,
     across: number,
     plume = 0,
+    left = plume,
+    right = plume,
   ) {
     if (time < this.last) Object.assign(this, new Wipers());
     const dt = this.last < 0 ? 0 : time - this.last;
-    if (this.last < 0 && covered) this.soak = 0;
+    const roof = Math.min(1, Math.max(0, Number(covered)));
+    if (this.last < 0) this.soak = 1 - roof;
     this.last = time;
-    this.soak = covered
-      ? this.soak * Math.exp(-dt * (0.053 + 0.008 * speed))
-      : 1 - (1 - this.soak) * Math.exp(-dt * 1.52);
-    // Impact of suspended spray and slower drainage between strokes.
-    const impact = covered
-      ? 0
-      : Math.min(1, Math.max(0, plume) * Math.min(1, speed / 7));
-    this.mist +=
-      (impact - this.mist) * -Math.expm1(-dt * (impact > this.mist ? 8 : 1.55));
-    this.sheltered = covered ? this.sheltered + dt : 0;
-    this.flow += dt * (1 + 0.012 * speed) * (covered ? 0.12 : 1);
+    const feed = 1.52 * (1 - roof),
+      decay = feed + roof * (0.053 + 0.008 * Math.abs(speed));
+    this.soak += (feed / decay - this.soak) * -Math.expm1(-dt * decay);
+    // Keep an independent film on either side while crossing the edge
+    // of a plume. Only the rubber footprint clears the beads at draw time.
+    const impact = (1 - roof) * Math.min(1, Math.max(0, speed / 7));
+    const deposit = (film: number, density: number) => {
+      const target = impact * Math.min(1, Math.max(0, density));
+      return (
+        film + (target - film) * -Math.expm1(-dt * (target > film ? 8 : 1.55))
+      );
+    };
+    this.mist = deposit(this.mist, plume);
+    this.leftMist = deposit(this.leftMist, left);
+    this.rightMist = deposit(this.rightMist, right);
+    this.sheltered = roof > 0 ? this.sheltered + dt * roof : 0;
+    this.flow += dt * (1 + 0.012 * speed) * (1 - 0.88 * roof);
     this.side +=
       (Math.tanh(across / 12) - this.side) * (1 - Math.exp(-dt * 1.8));
 

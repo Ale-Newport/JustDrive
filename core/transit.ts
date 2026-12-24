@@ -387,7 +387,8 @@ export function paradaPaths(net: Network) {
   return paths;
 }
 export function lineDisplay(direction: number) {
-  if (direction === -1) return { line: "", destination: "En pruebas" };
+  // Negative IDs distinguish independent test coaches in the same scene.
+  if (direction < 0) return { line: "", destination: "En pruebas" };
   if (direction === line24)
     return { line: "24", destination: street24.destination };
   const service = plan.routes[direction];
