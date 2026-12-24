@@ -210,7 +210,22 @@ try {
             else
               throw new Error(JSON.stringify({ j, a, b, centre: map.center }));
         }
+        // In the six-storey block the central courtyard cuts through
+        // the coloured roof. Sample both on the same scanline.
+        const centre = { x: 45757.9, z: 10366.3 };
+        map.focus(centre, 12);
+        const tiled = (dx) => {
+          const px = ctx.getImageData(
+            Math.floor((map.cx + map.scale * dx) * devicePixelRatio),
+            Math.floor(map.cy * devicePixelRatio),
+            1,
+            1,
+          ).data;
+          return px[0] === 174 && px[1] === 106 && px[2] === 86;
+        };
+        const building = tiled(-6) && tiled(5) && !tiled(0);
         rows.push({
+          building,
           albahaca,
           archivero,
           give,
@@ -244,6 +259,7 @@ try {
       assert.equal(r.give, 19);
       assert.equal(r.albahaca, 18);
       assert.equal(r.archivero, 47);
+      assert.equal(r.building, true);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);
       assert.equal(r.recta, 14);

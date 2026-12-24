@@ -1,3 +1,4 @@
+import archBuildings from "../../core/archivero-bloques.json";
 import { archTrees } from "../../core/archivero.ts";
 import {
   profesorOutline,
@@ -157,6 +158,22 @@ export function district(net: Network) {
           ring.map(([u, v]) => [x + u, z + v]),
           floors >= 6 ? "#ae6a56" : floors >= 3 ? "#b79676" : "#927664",
         );
+    // Keep the opposite winding of the ten internal courtyards so that
+    // the map exposes the same gaps as the roof and the collision mesh.
+    for (const { raw, wells } of archBuildings.parts) {
+      const path = new Path2D();
+      for (const ring of [raw.slice(1), ...wells]) {
+        path.moveTo(ring[0] / 10, ring[1] / 10);
+        for (let i = 2; i < ring.length; i += 2)
+          path.lineTo(ring[i] / 10, ring[i + 1] / 10);
+        path.closePath();
+      }
+      paths.push({
+        path,
+        color: raw[0] >= 186 ? "#ae6a56" : raw[0] >= 93 ? "#b79676" : "#927664",
+        line: false,
+      });
+    }
     for (const { ring, floors } of block.parts)
       shape(
         ring.map(([x, z]) => [x + block.origin[0], z + block.origin[1]]),
