@@ -1,5 +1,70 @@
 # Validación de JustDrive
 
+## Paseo completo entre los cuatro pasos de Archivero
+
+### Desnivel y apoyo de los doce coches
+
+Se condujeron [cinco itinerarios](../tools/profesor-drive.mjs) que entran o salen de la glorieta por Archivero. Tres usan la bajada desde el extremo alto y tres la subida hasta el paso opuesto. La vuelta al mismo brazo cuenta una sola vez. Las combinaciones de doce coches, velocidades objetivo de 14 y 21 km/h, calzada seca o con 3 mm de agua y paso con o sin parada dieron 480 recorridos. Se repitieron otros 480 con las aproximaciones cortas.
+
+En los recorridos largos la carga mínima de rueda fue de 1.181 N. La desviación máxima respecto a la trayectoria guiada fue de 0,34 m. En la bajada se conservaron al menos 1,09 m respecto a los vehículos estacionados. Los [ensayos de contacto](../tests/archivero.test.ts) cubrieron 21.696 planos, con pendiente máxima del 12,41 % y pendiente transversal del 2,63 %, además de 4.512 apoyos en pintura y 4.224 muestras junto a los ocho rebajes. Son resultados del modelo de conducción y del perfil filtrado. Faltan medidas de carga, adherencia y rasante en la calle.
+
+### Llegada de la 35 y cesión en la glorieta
+
+Al aproximarse a las paradas 597 y 606 se examinaron 13.183 puntos a 24 cm del costado de la guagua en tres secciones de la carrocería. Todos quedaron en calzada. Se retiró una plaza simulada que dejaba apenas 12 cm de margen al entrar en la 606. La separación mínima final respecto a los coches aparcados fue de 0,93 m. Las dos puertas de cada guagua quedaron entre 24 y 55 cm del bordillo. Los ensayos de puerta abierta parten de una llegada preparada. El tramo de la 35 hacia Auditorio termina unos 11 m antes del nodo del cruce alto.
+
+Se reprodujeron y se corrigieron dos fallos.
+
+- Un coche ocupaba las franjas del paso de salida cuando había una cola a 12 m. El paso superior, 181 m más adelante, sustituía al primero en la previsión. Se repitieron los [546 casos de cola y peatón](../tools/archivero-flow.mjs), incluidos 222 con la salida bloqueada temporalmente. Se completaron sin invadir el paso ocupado.
+- Con lluvia, al entrar la 35 cuatro segundos después que un coche en la otra boca, la guagua podía pasar de 4,27 m/s a cero en un instante y ambos quedaban inmóviles. El [ensayo de desfases](../tools/profesor-bus.mjs) recorre de dos a seis segundos en pasos de 1/30 s con tres salidas y dos estados del firme. En 726 encuentros el margen mínimo fue de 2,33 m y la máxima deceleración de la 35 fue de 4,64 m/s². En el barrido general se completaron 984 encuentros de coche y guagua y 82 de dos guaguas. Los márgenes mínimos fueron 0,70 y 0,50 m, respectivamente.
+
+Se repitieron [1.404 encuentros entre turismos y 224 con peatones](../tools/profesor-flow.mjs). La separación mínima entre los coches fue de 1,49 m. El margen mínimo de los que se detuvieron antes de la línea peatonal fue de 0,70 m. Queda por ensayar el carril interior y combinar una cola en la salida con tráfico continuo en el anillo.
+
+### Mallas, patios y mapa
+
+La primera vista alta reveló una discontinuidad de unos 49 cm en el extremo de la acera. Faltaba construir parte de la calle en el sector contiguo. Tras la corrección se comprobaron en Chrome 18 vistas de día y de noche con lluvia, en dos calidades, para un total de 72. En cada planta se [muestreó la malla](../tools/check-profesor.mjs) en 41.754 puntos de calzada y 38.254 adicionales del tramo alto, sin huecos detectados. En los 5.223 puntos de apoyo peatonal del paso alto el error máximo fue de 1,82 cm. El muestreo compara la malla y el modelo, sin dar precisión topográfica a la reconstrucción.
+
+La [prueba de edificios](../tests/archivero-blocks.test.ts) compara las superficies trianguladas de las ocho partes con los contornos menos los diez patios, en dos calidades. Comprueba los huecos en la colisión, los 73 remates dentro de los tejados, la vista lejana y el rechazo de una tesela modificada. El [mapa del navegador](../tools/check-menu-map.mjs) mostró las 47 piezas de pintura de los cuatro pasos y el vacío de un patio, con 15 búsquedas en cuatro anchuras y dos densidades de píxel.
+
+### Dos paradas en Siete Palmas
+
+Se repitió la llegada de dos guaguas con un ciclista y dos peatones en la calzada de Pintor Felo Monzón junto a Hipercor. Se usaron por separado los nodos de la [704](https://www.openstreetmap.org/node/4275734741) y la [736](https://www.openstreetmap.org/node/4275734739). Se alternaron el orden de los vehículos en el motor, la lluvia, cinco demoras, cuatro velocidades de bicicleta y 30 o 60 actualizaciones por segundo.
+
+| Parada | Casos | Guagua y bicicleta | Entre guaguas | Bordillo | Deceleración máxima |
+|---|---:|---:|---:|---:|---:|
+| 704 | 160 | 0,75 m | 2,08 m | 0,20 m | 3,74 m/s² |
+| 736 | 160 | 0,65 m | 2,09 m | 0,23 m | 3,74 m/s² |
+
+En la primera trayectoria de la 736 la cola de la guagua invadía la acera unos 6 cm y el fin del recorrido no dejaba espacio para pasar con el segundo vehículo. Se adelantó la posición de la puerta delantera hasta el poste, se suavizó la maniobra y se prolongó la salida. El margen mínimo al coche aparcado fue de 0,35 m. Las 32 combinaciones de fase pasaron por separado. Estas dos aproximaciones son pruebas guiadas. Incorporarlas al tráfico libre requiere contrastar el recorrido, el carril de aproximación y los horarios.
+
+En otros 320 casos se asignó una parada distinta a cada guagua y se invirtió cuál llegaba primero. Un compacto guiado arrancó en verde en el carril interior, pasó junto a las dos paradas y se detuvo antes del cruce siguiente. El mínimo respecto a los demás participantes fue de 0,75 m para el compacto. Entre las guaguas quedaron al menos 2,09 m y entre la guagua y el coche estacionado, 0,25 m. Se usaron las dimensiones del modelo y las fases del simulador.
+
+### Salidas de Archivero en navegador y Electron
+
+En Chrome se realizaron dos aceleraciones y dos frenadas con tráfico y lluvia nocturna en cada una de las cuatro salidas del menú. Se midieron 20 m en la bajada desde Gregorio Toledo, 16 m en la subida hacia Gregorio Toledo, 11 m en la bajada hacia la glorieta y 16 m en la subida junto al paseo. En estas pruebas cortas de conducción libre el informe no registró incidencias ni calados. Edge, Firefox y WebKit generaron el informe de las dos salidas altas y de la avenida Pintor Felo Monzón.
+
+En Electron local en un Apple M2 Max a 1.920 × 1.080, de noche y con lluvia, se midieron dos arranques desde la bajada alta. El menú tardó 980 y 873 ms y la preparación posterior 8,49 y 3,77 s con el perfil recién creado y reutilizado. La primera etapa de iluminación tardó 2.653 y 73 ms. Las ocho muestras de cada ejecución sumaron 601 y 604 intervalos de animación, con máximos de 26,5 y 27 ms. La mediana por muestra fue de 16,6 a 16,7 ms. Los intervalos incluyen el trabajo del compositor. No se vació la caché del controlador ni se ensayó otra GPU.
+
+### Repetición del tramo completo
+
+```sh
+.venv/bin/python geo/archivero_alto.py --check
+.venv/bin/python geo/archivero_bloques.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx tools/profesor-drive.mjs --paseo --full
+node --import tsx tools/profesor-drive.mjs --archivero --full
+node --import tsx tools/archivero-flow.mjs --full
+node --import tsx tools/profesor-bus.mjs --timing --full
+node --import tsx tools/profesor-flow.mjs --full
+node --import tsx tools/felo-platform.mjs --full
+node --import tsx tools/felo-platform.mjs --736 --full
+node --import tsx tools/felo-platform.mjs --mixed --full
+node --import tsx tools/felo-platform.mjs --mixed --736 --full
+node --import tsx tools/felo-phase.mjs
+node tools/benchmark-desktop.mjs --arch-descent --night --trace-startup --trace-frames --trace-programs
+```
+
+Con Vite en el puerto 5173, ejecutar `node tools/check-menu-map.mjs` y `node tools/park-front.mjs --saramago diegoPilarRingPlan diegoPilarRingPaseoDesdeArriba diegoPilarRingPaseoAnden diegoPilarRingPaseoTechos`. Usar `--low` para la calidad baja y `--night --rain` para la lluvia nocturna.
+
 ## Archivero y la parada 704 de Siete Palmas
 
 ### Suspensión y paso de peatones

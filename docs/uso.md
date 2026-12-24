@@ -4,6 +4,19 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Archivero desde Gregorio Toledo
+
+En la parte alta del paseo se puede elegir **Archivero · Bajada desde Gregorio Toledo** o **Archivero · Subida hacia Gregorio Toledo** en **Conducción libre → Punto de partida**. Activa **Tráfico** para practicar con peatones y guaguas. Las otras dos salidas de Archivero están cerca de la glorieta de Profesor Reina y Albahaca.
+
+![La bajada hacia Hoya vista desde el paso alto de Archivero](media/archivero-desde-arriba.jpg)
+
+- En la bajada empiezas después del paso superior. Los coches aparcados quedan a la derecha. Levanta el pie y observa cómo la pendiente influye en la velocidad. Más abajo, la línea 35 puede acercarse al bordillo de la parada 606 antes del desvío de Albahaca.
+- En la subida empiezas a unos 38 m del paso superior. Mira hacia la mediana al acercarte a las franjas. Prueba a detenerte antes de la línea y a arrancar de nuevo con lluvia. Una persona puede estar cruzando la otra calzada mientras esperas.
+
+![Poste de la 606 y línea 35 hacia La Ballena en una prueba de llegada](media/archivero-606.jpg)
+
+La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, termina la simulación del servicio más arriba de la 597, antes del paso superior. La [reconstrucción detallada](palmas.md#extremo-de-gregorio-toledo) llega hasta los pasos. La rotonda de Doctor Gregorio Toledo Rodríguez conserva la geometría general del mapa.
+
 ### Las dos calzadas de Archivero
 
 En **Conducción libre → Punto de partida**, escribe **Archivero** y activa **Tráfico**. Con **Bajada hacia la glorieta** empiezas cuesta abajo, unos 28 m antes del primer paso. A la derecha hay coches aparcados. Fíjate en el borde de la acera y en la línea transversal antes de las franjas. Si te detienes, mantén el freno mientras esperas.

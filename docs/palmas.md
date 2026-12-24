@@ -318,10 +318,10 @@ La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la l
 
 | Sentido | Paradas incluidas en orden | Segmentos dirigidos | Longitud del trazado simulado |
 |---|---|---:|---:|
-| Auditorio | 595 Los Geranios → 663 Hoya del Enamorado (IES José Saramago) → 597 Archivero Joaquín Blanco Montesdeoca | 41 | 1.012,45 m |
-| La Ballena | 606 Archivero Joaquín Blanco Montesdeoca → 670 Hoya del Enamorado (IES José Saramago) → 608 Los Geranios | 43 | 1.008,74 m |
+| Auditorio | 595 Los Geranios → 663 Hoya del Enamorado (IES José Saramago) → 597 Archivero Joaquín Blanco Montesdeoca | 41 | 1.006,70 m |
+| La Ballena | 606 Archivero Joaquín Blanco Montesdeoca → 670 Hoya del Enamorado (IES José Saramago) → 608 Los Geranios | 43 | 1.008,64 m |
 
-Los puntos 663 y 670 caen junto al extremo sur de la calle rotulada Albahaca en esta edición de OSM. Se conserva el nombre comercial de la parada y el nombre del segmento de conducción por separado. Los postes se representan con un diseño propio. Se apartan de la trayectoria si la distancia a la puerta resulta inferior a 2,07 m, como en la 597. Los nodos de Los Geranios incluyen marquesina. La posición exacta del mobiliario, la forma de las dársenas, la flota, las frecuencias y las maniobras reales siguen pendientes de inspección.
+Los puntos 663 y 670 caen junto al extremo sur de la calle rotulada Albahaca en esta edición de OSM. Se conserva el nombre comercial de la parada y el nombre del segmento de conducción por separado. Los postes se representan con un diseño propio. En las dos paradas de Archivero se ha conservado la posición longitudinal de cada nodo y se ha desplazado el poste hasta la acera. En las demás se aparta de la trayectoria si queda a menos de 2,07 m de la puerta. Los nodos de Los Geranios incluyen marquesina. La posición exacta del mobiliario, la forma de las dársenas, la flota, las frecuencias y las maniobras reales siguen pendientes de inspección.
 
 ### Los pasos del IES José Saramago
 
@@ -470,9 +470,33 @@ En [el talud](../geo/reina_talud.py) el desplazamiento del cruce es de −0,84 y
 
 La alineación del [muro 623585854](https://www.openstreetmap.org/way/623585854) procede de OSM. Para el [suelo de la ladera](../geo/reina_sur.py) se excluyeron los muros, la escalera y la plataforma de aparcamiento. En 4.514 celdas de un metro cuadrado, al menos el 24 % de las muestras quedó por debajo del umbral de luminosidad. Se usan el contraste, la oscuridad y el predominio del verde para variar el aspecto de piedras, matas y suelo seco. La sombra también oscurece la imagen. Son estimaciones visuales, al igual que la altura del muro, sus dos hiladas, las luminarias, las fachadas, las plazas y el peralte. Quedan por contrastar en la calle los rebajes, los extremos ocultos, el relieve y la posición de los elementos verticales.
 
+### Extremo de Gregorio Toledo
+
+Los pasos altos de [bajada](https://www.openstreetmap.org/node/1709963727) y [subida](https://www.openstreetmap.org/node/4278326029) están a unos 181 m de los pasos de la glorieta de Albahaca. Ambos nodos de OSM indican pavimento táctil. Las dimensiones de las cuatro superficies táctiles se han estimado. En el enlace lateral de Albahaca se interrumpe el bordillo para dejar libre el giro.
+
+El [análisis del tramo alto](../geo/archivero_alto.py) usa tres recortes de 10 cm por píxel del PNOA del IGN. Se conservan los [resultados de los tres vuelos](../core/archivero-alto.json) y el [registro de origen](../geo/north.json). Las diferencias entre vuelos y las zonas en sombra limitan la precisión. La longitud visible de pintura puede ser menor que la real.
+
+| Vuelo | Franjas detectadas en bajada y subida | Fragmentos de discontinuas en las tres alineaciones |
+|---|---|---|
+| Máxima actualidad | 10 y 10 | 17, 19 y 19 |
+| 2021 | 9 y 10 | 21, 19 y 17 |
+| 2018 | 10 y 10 | 20, 19 y 19 |
+
+En el vuelo más reciente la línea transversal de bajada comienza 3,34 m antes del nodo y se ven 7,15 m de trazo. La de subida comienza 5,21 m antes del nodo. Se distinguen dos fragmentos de 4,05 y 0,33 m. En 2018 se apreciaban unos 10,33 m seguidos. El dibujo y el agarre de los neumáticos siguen los fragmentos recientes. El paseo cambia de trama hacia arriba. Hay pares de juntas separados aproximadamente 3 m, con unos 6,6 m hasta el siguiente par. El ajuste da periodos de 9,65 y 9,58 m según la dirección de las diagonales.
+
+El tramo añade 30 posiciones de árboles del extracto de OSM a las seis inferiores. Las once jardineras laterales adicionales siguen bandas oscuras del vuelo más reciente. Su función, la vegetación y las plazas ocupadas son interpretaciones. Se han dejado huecos para las paradas [597](https://www.openstreetmap.org/node/12278667898) y [606](https://www.openstreetmap.org/node/12278667899).
+
+### Viviendas junto a la parada 606
+
+![Los ocho volúmenes del simulador con diez patios abiertos, los jardines interiores y el paseo de Archivero](media/archivero-cubiertas.jpg)
+
+En el conjunto de cuatro huellas del extracto, varios vértices ocupaban parte del espacio entre las viviendas y el paseo. El [extractor](../geo/archivero_bloques.py) coteja esas cuatro filas de la tesela 45_10 con ocho partes de [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html) del municipio 35017. Conserva los vértices compartidos y diez huecos. La suma de superficies en planta, descontando los patios, es de unos 3.934 m². Los [contornos y plantas](../core/archivero-bloques.json) se aplican juntos cuando coinciden las cuatro huellas originales. El mapa de conducción, las paredes próximas, el horizonte, el sombreado ambiental, el abrigo frente al viento y la colisión usan los mismos contornos.
+
+Los edificios tienen entre una y siete plantas. Se estiman 3,1 m por planta sobre la esquina más alta. Para seis cubiertas se ajustó el desplazamiento entre la planta y la posición aparente del pretil en la imagen. Se encontraron 73 puntos claros aislados con sombra próxima en el vuelo de máxima actualidad. Se representan con pequeños remates de altura supuesta. Las imágenes no identifican los equipos. El contraste de las cubiertas, los balcones, las persianas, los portales, la fábrica de los zócalos y los caminos entre bloques son aproximaciones visuales. Los cuatro parterres de la plaza trasera conservan los polígonos de OSM. Las doce copas añadidas en los jardines interiores se situaron por interpretación visual.
+
 ### Pasos y paseo de Archivero
 
-En la calle Archivero Joaquín Blanco Montesdeoca, el [paso 4278326026](https://www.openstreetmap.org/node/4278326026) está en la bajada a la glorieta, en la vía 32879957. El [370347817](https://www.openstreetmap.org/node/370347817) está en la salida, en la 32879977. La escena enlaza los dos pasos con el paseo central. Sustituye el extremo de 32 m de cada recta y los tramos 20885 a 20888 junto al anillo. Conserva los sentidos de circulación y el itinerario de la 35.
+En la calle Archivero Joaquín Blanco Montesdeoca, el [paso 4278326026](https://www.openstreetmap.org/node/4278326026) está en la bajada a la glorieta, en la vía 32879957. El [370347817](https://www.openstreetmap.org/node/370347817) está en la salida, en la 32879977. La escena enlaza los dos pasos con el paseo central. El primer tramo de 32 m de cada recta se prolongó hasta los pasos altos. Junto al anillo se mantienen los tramos 20885 a 20888. Conserva los sentidos de circulación y el itinerario de la 35.
 
 ![Planta de los dos pasos, las calzadas y el refugio central de Archivero en el simulador](media/archivero-planta.jpg)
 
@@ -485,7 +509,7 @@ El [extractor](../geo/archivero.py) lee tres recortes del PNOA del IGN a 10 cm p
 
 En la bajada se conservan una franja corta y dos interrumpidas. En la imagen de 2021 también se interrumpe la línea transversal. Algunas manchas claras de 2018 se unen con el pavimento de la acera. No se convirtieron en franjas adicionales. En la subida se interpretaron tres flechas, dos ángulos y un óvalo. Se aprovecharon 37 fragmentos de pintura de la imagen más reciente sin asignar un límite de velocidad al símbolo.
 
-Las dos familias de juntas diagonales del paseo se repiten cada 3,15 a 3,21 m entre los tres vuelos. El material emplea la orientación, el periodo y la posición de las juntas del recorte más reciente. Los seis árboles del paseo conservan las posiciones del extracto de OpenStreetMap. Las dos bandas claras con zonas oscuras persistentes se interpretaron como bordes con jardineras. Las especies, las alturas, los rebajes y los dos coches aparcados son aproximaciones. Quedan por comprobar las marcas ocultas y la continuidad hacia las paradas 597 y 606.
+Junto a la glorieta de Albahaca, las dos familias de juntas diagonales del paseo se repiten cada 3,15 a 3,21 m entre los tres vuelos. El material emplea la orientación, el periodo y la posición de las juntas del recorte más reciente. Los seis árboles de este extremo conservan las posiciones del extracto de OpenStreetMap. Las dos bandas claras con zonas oscuras persistentes se interpretaron como bordes con jardineras. Las especies, las alturas, los rebajes y los dos coches aparcados son aproximaciones. Quedan por comprobar las marcas ocultas, las plazas y los rebajes en la calle.
 
 ### Isleta entre Profesor Reina y Albahaca
 
@@ -514,7 +538,7 @@ La [extracción de Albahaca](../geo/albahaca_norte.py) usa tres recortes de 1.50
 
 Se midieron por separado la dirección, los extremos y el área de cuatro bandas en la curva de aproximación. Solo se aislaron con ese procedimiento en máxima actualidad. El resultado se guarda en [las mediciones del paso](../core/albahaca-norte.json). Se representan como pintura. La ortofoto no permite deducir un resalto.
 
-En ambos taludes se usaron [2.574 celdas de un metro](../core/albahaca-talud.json) para distribuir piedras y matas, evitando la calzada y el pie de la torre. Una sombra, la tierra y una roca pueden dar intensidades parecidas. Las celdas orientan la apariencia general y no permiten contar plantas. Las dos calzadas de Archivero tienen un tratamiento propio junto a los pasos. Falta prolongar las aceras hasta las paradas de la línea 35.
+En ambos taludes se usaron [2.574 celdas de un metro](../core/albahaca-talud.json) para distribuir piedras y matas, evitando la calzada y el pie de la torre. Una sombra, la tierra y una roca pueden dar intensidades parecidas. Las celdas orientan la apariencia general y no permiten contar plantas. Las dos calzadas de Archivero tienen un tratamiento propio junto a los pasos. Las aceras llegan a las paradas de la línea 35 y los pasos altos.
 
 ### Urbanización Residencial Reina Mercedes
 
