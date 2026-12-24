@@ -1,3 +1,5 @@
+import { archQueue } from "./archivero-queue.ts";
+import { archWalk } from "./archivero.ts";
 import { profesorRadius } from "./profesor-road.ts";
 import {
   chooseProfesor,
@@ -1685,6 +1687,13 @@ export class Traffic {
               2 * Math.max(0.9, limit.plan) * Math.max(0, remaining - 2),
           ),
         );
+        const road = archWalk(hillsideNode);
+        if (
+          road &&
+          remaining > 0 &&
+          archQueue(road, a, spec?.length ?? 4.6, player, this.agents, buses)
+        )
+          gap = Math.min(gap, remaining - 0.93 + 3.1);
         if (requested(hillsideNode)) {
           if (a.clearingRise === undefined)
             a.clearingRise =

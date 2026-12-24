@@ -229,28 +229,35 @@ try {
         const doble = pen || giro || (diego && name.startsWith("diegoDoble"));
         const { valeriano } = await import("/core/valeriano.ts");
         const { profesorPoint } = await import("/core/profesor-road.ts");
+        const { archAxis } = await import("/core/archivero.ts");
         const pointAt = (u, q) =>
-          /^diegoPilarRing[A-Z]/.test(name)
-            ? { ...profesorPoint(u, q), yaw: 0 }
-            : pilar
-              ? pilarPoint(u, q)
-              : name.startsWith("paseoFront")
-                ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
-                : doble
-                  ? doblePoint(u, q)
-                  : diego
-                    ? diegoPoint(u, q)
-                    : school && name.startsWith("sack")
-                      ? sackPoint(u, q)
-                      : school && name.startsWith("hill")
-                        ? hillPoint(u, q)
-                        : school && name.startsWith("pitch")
-                          ? courtPoint(u, q)
-                          : local
-                            ? at(u, q, local)
-                            : a
-                              ? radial(a, u, q)
-                              : at(u, q, central || feria ? signal : homeSite);
+          name.startsWith("diegoPilarRingPaseo")
+            ? at(u, q, archAxis)
+            : /^diegoPilarRing[A-Z]/.test(name)
+              ? { ...profesorPoint(u, q), yaw: 0 }
+              : pilar
+                ? pilarPoint(u, q)
+                : name.startsWith("paseoFront")
+                  ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+                  : doble
+                    ? doblePoint(u, q)
+                    : diego
+                      ? diegoPoint(u, q)
+                      : school && name.startsWith("sack")
+                        ? sackPoint(u, q)
+                        : school && name.startsWith("hill")
+                          ? hillPoint(u, q)
+                          : school && name.startsWith("pitch")
+                            ? courtPoint(u, q)
+                            : local
+                              ? at(u, q, local)
+                              : a
+                                ? radial(a, u, q)
+                                : at(
+                                    u,
+                                    q,
+                                    central || feria ? signal : homeSite,
+                                  );
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : pilar
@@ -1186,6 +1193,48 @@ try {
           service = {
             progress: walker.progress,
             velocity: tr.agents.map((q) => q.v),
+          };
+        }
+        if (school && /^diegoPilarRingPaseo(Bus|Paso|Refugio)$/.test(name)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { busPaths, Bus } = await import("/core/transit.ts");
+          const { archIn, archOut } = await import("/core/archivero.ts");
+          const tr = new Traffic(net, 0, 85, rain);
+          const entering = name.endsWith("Paso");
+          const refuge = name.endsWith("Refugio");
+          const w = entering ? archIn : archOut;
+          const observer = { ...at(-42, w.mid, archAxis), v: 0, index: 0 };
+          const path = busPaths(net)[Number(entering)];
+          const crossing = path.crossings.find(
+            (c) => c.edge === (entering ? 20884 : 20888),
+          );
+          const run = new Bus(path, crossing.station - 36, 4.4);
+          tr.service.runs.push(run);
+          let person;
+          tr.school.tick(-3.4, observer, [], []);
+          for (let j = 0; j < 20 * 30; j++) {
+            tr.school.tick(j / 30, observer, tr.agents, tr.service.actors);
+            tr.tick(1 / 30, j / 30, observer);
+            person = tr.school.walkers.find((p) =>
+              refuge
+                ? p.leg?.footway === archIn.node
+                : p.crossingNode === w.node,
+            );
+            if (
+              person?.walking &&
+              person.progress > (refuge ? 0.4 : 0.68) &&
+              (refuge || run.actor.v < 0.02)
+            )
+              break;
+          }
+          if (!person?.walking || (!refuge && run.actor.v >= 0.02))
+            throw Error("Falta el encuentro con la 35 en Archivero");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            progress: person.progress,
+            velocity: run.actor.v,
+            node: person.crossingNode,
           };
         }
         if (school && name === "diegoPilarRingBus") {
@@ -2890,6 +2939,78 @@ try {
           [7.2, -19.98, 1.56],
           23,
         ],
+        [
+          "diegoPilarRingPaseoPlan",
+          20884,
+          2,
+          [-2, -10, 49],
+          [-2, -9.98, 0],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoIn",
+          20884,
+          2,
+          [-23.6, 1.46, 1.44],
+          [8, 1.32, 0.82],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoOut",
+          20888,
+          2,
+          [12.02, -24.19, 1.56],
+          [-12.75, -24.16, 0.85],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoAxis",
+          20884,
+          2,
+          [-0.14, 7.39, 1.72],
+          [-0.17, -15.86, 1.43],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoPlaza",
+          20884,
+          2,
+          [-17, -10.07, 1.7],
+          [10, -10.36, 1.28],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoWest",
+          20884,
+          2,
+          [-28.52, -16.2, 14.7],
+          [4.5, -8.6, 0.59],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoBus",
+          20888,
+          2,
+          [-7.6, -17.21, 1.79],
+          [4.8, -23.21, 1.15],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoPaso",
+          20884,
+          2,
+          [7.8, 5.63, 1.68],
+          [-6.84, 0.93, 1.12],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoRefugio",
+          20884,
+          2,
+          [-8.37, -12.53, 1.74],
+          [1.3, -10.65, 1.24],
+          23,
+        ],
         ["diegoPilarRingPlan", 25530, 2, [0, 1, 73], [0, 1.02, 0], 23],
         [
           "diegoPilarRingEast",
@@ -4096,10 +4217,11 @@ try {
       );
       assert.ok(Math.min(...row.contrast) > 15);
     }
+    const archWay = { 20884: 32879957, 20888: 32879977 }[shot[1]];
     assert.equal(
       row.way,
-      Math.abs(shot[1]) === 30840
-        ? 44886592
+      Math.abs(shot[1]) === 30840 || archWay
+        ? (archWay ?? 44886592)
         : row.name.startsWith("diegoPilarBarry")
           ? Math.abs(shot[1]) >= 89703
             ? 231532686

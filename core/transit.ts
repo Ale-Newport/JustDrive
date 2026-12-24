@@ -1,3 +1,5 @@
+import { archQueue } from "./archivero-queue.ts";
+import { archWalk } from "./archivero.ts";
 import { profesorRing } from "./profesor-ring.ts";
 import { profesorRoute, profesorConflict } from "./profesor-lanes.ts";
 import { albahacaWalk } from "./albahaca-norte.ts";
@@ -126,7 +128,12 @@ function trace(net: Network, route: (typeof plan.routes)[number]) {
 export class BusPath {
   readonly samples: Sample[] = [];
   readonly junctions = new Map<number, number>();
-  readonly entries: { edge: number; station: number; merge?: number }[] = [];
+  readonly entries: {
+    edge: number;
+    station: number;
+    merge?: number;
+    archivero?: boolean;
+  }[] = [];
   readonly crossings: { edge: number; station: number }[] = [];
   readonly stops: PathStop[] = [];
   readonly curves: { station: number; speed: number }[] = [];
@@ -253,6 +260,9 @@ export class BusPath {
         this.entries.push({
           edge: to,
           station: this.samples[i].station,
+          archivero:
+            profesor?.profesor === 20885 &&
+            profesor.edges.some((e) => e.edge === to),
           merge: profesor?.edges.some((e) => e.edge === to)
             ? profesor.merge
             : undefined,
@@ -446,6 +456,7 @@ export class Bus {
   next: number;
   accel = 0;
   private ride = restingRide();
+  private archHold?: number;
   constructor(
     public path: BusPath,
     start = 8,
@@ -539,7 +550,9 @@ export class Bus {
         const blocked = (p: Pose & { v?: number }) =>
           p !== a && profesorConflict(merge, p, wet, true);
         if (blocked(player) || actors.some(blocked) || other.some(blocked))
-          remaining = Math.min(remaining, d - 10.25);
+          // On Archivero the short pocket fits the 35 only when
+          // its rear corner clears the last stripe at the yield line.
+          remaining = Math.min(remaining, d - (entry.archivero ? 9.53 : 10.25));
       } else if (
         approachingEntry(net, entry.edge, player, playerEdge, 7) ||
         actors.some((p) =>
@@ -554,8 +567,33 @@ export class Bus {
     }
     for (const crossing of path.crossings) {
       const d = crossing.station - a.travel;
-      if (d > busBody.length / 2 + 2.2 && d < 60 && walk(crossing.edge)) {
-        const node = net.controls.get(net.to(crossing.edge))?.[1];
+      if (d <= busBody.length / 2 + 2.2 || d >= 60) continue;
+      const node = net.controls.get(net.to(crossing.edge))?.[1];
+      const road = archWalk(node);
+      const queue =
+        road &&
+        d > busBody.length / 2 + road.setback &&
+        archQueue(road, a, busBody.length, player, actors, other);
+      const request = walk(crossing.edge);
+      if (road) {
+        // A request made after the last feasible braking point must
+        // leave time for the bus to clear. The walker still checks the
+        // approach before stepping down. Latch an accepted stop until
+        // release so a change of friction cannot cancel it mid-brake.
+        if (!queue && !request) this.archHold = undefined;
+        else if (this.archHold !== node) {
+          const room = d - busBody.length / 2 - road.setback - 0.35;
+          if (
+            room <
+            0.22 +
+              0.26 * a.v +
+              (a.v * a.v) / (2 * Math.max(0.1, Math.min(4.5, limits.brake)))
+          )
+            continue;
+          this.archHold = node;
+        }
+      }
+      if (queue || request) {
         const lights = signalPlan(node);
         // The new bar lies closer to the OSM node than the other school crossings.
         // Keep the hold until the refuge is reached, even inside 9.7 metres.
@@ -563,6 +601,7 @@ export class Bus {
           (schoolCrossing(node) || crossingAt(node)) &&
           node !== dobleMain.node &&
           node !== paso76.node &&
+          !road &&
           node !== albahacaWalk.node &&
           d < 9.7
         )

@@ -1,3 +1,4 @@
+import { archWalk, archLevel } from "../../core/archivero.ts";
 import { albahacaWalk, albahacaLevel } from "../../core/albahaca-norte.ts";
 import { mallFoot } from "../../core/mall.ts";
 import type { Walker } from "../../core/crossing.ts";
@@ -15,6 +16,7 @@ const stripes = indexPaint(pilarMarks);
 // The renderer raises the marking mesh by 16 mm to keep it clear of
 // the underlying triangles. This offset never changes tyre physics.
 export function crossingLevel(point: Point, crossing: { node: number }) {
+  if (archWalk(crossing.node)) return archLevel(point);
   if (crossing.node === albahacaWalk.node) return albahacaLevel(point);
   return (
     rampLevel(crossing.node, point) ??
@@ -37,7 +39,7 @@ export function crossingGround(
   const crossing =
     node === albahacaWalk.node
       ? albahacaWalk
-      : pilarWalks.find((w) => w.node === node);
+      : (archWalk(node) ?? pilarWalks.find((w) => w.node === node));
   if (!crossing) return;
   return (forward, lateral) => {
     const point = at(forward, lateral, p);
