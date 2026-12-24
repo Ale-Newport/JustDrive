@@ -1,3 +1,4 @@
+import { gregorioWalks, gregorioWalk, gregorioLevel } from "./gregorio.ts";
 import { highWalks } from "./archivero.ts";
 import { ArchPromenade } from "./archivero-walk.ts";
 import { albahacaWalk, albahacaLevel } from "./albahaca-norte.ts";
@@ -197,6 +198,14 @@ const rows = [
     range: 68,
     delay: 5,
   },
+  ...gregorioWalks.map((row, j) => ({
+    row,
+    axis: row.axis,
+    centre: 0,
+    half: row.half,
+    range: 68,
+    delay: [3, 10, 7, 4, 4, 11, 6][j],
+  })),
 ];
 
 export class SchoolCrossings {
@@ -401,6 +410,7 @@ export class SchoolCrossings {
         initial === southWalk ||
         initial === straightWalk ||
         initial === hillWalk ||
+        !!gregorioWalk(initial.node) ||
         initial === albahacaWalk ||
         mercedesWalks.some((w) => w === initial) ||
         plazaWalks.some((w) => w === initial) ||
@@ -455,7 +465,8 @@ export class SchoolCrossings {
         const height =
           initial === albahacaWalk
             ? albahacaLevel(person)
-            : rampLevel(initial.node, person);
+            : (gregorioLevel(person, initial.node) ??
+              rampLevel(initial.node, person));
         if (height !== undefined) person.elevation = height;
       }
       if (initial === penichetRow) {

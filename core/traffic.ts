@@ -1,3 +1,11 @@
+import { gregorio, manzanillaWalk } from "./gregorio.ts";
+import {
+  chooseGregorio,
+  gregorioEntries,
+  onGregorio,
+  gregorioGap,
+  gregorioTravel,
+} from "./gregorio-lanes.ts";
 import { archQueue } from "./archivero-queue.ts";
 import { archWalk } from "./archivero.ts";
 import { profesorRadius } from "./profesor-road.ts";
@@ -455,6 +463,7 @@ export class Traffic {
         net.diaz.has(i) ||
         distance(pos, farinos) < 52 ||
         distance(pos, valeriano) < 39 ||
+        distance(pos, gregorio) < 60 ||
         distance(pos, profesorRing) < 49 ||
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
@@ -644,6 +653,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          chooseGregorio(net, i, this.random) ??
           chooseProfesor(net, i, this.random) ??
           estateLane(net, i, a.next) ??
           barryLane(net, i, a.next, this.random) ??
@@ -764,11 +774,26 @@ export class Traffic {
           target,
           Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
         );
-      if (profesorEntries.includes(a.next))
+      if (gregorioEntries.includes(a.next) || profesorEntries.includes(a.next))
         target = Math.min(
           target,
           Math.sqrt(4.1 ** 2 + 3.1 * Math.max(0, d - 3)),
         );
+      if (onGregorio(a.lane)) {
+        const travel = gregorioTravel(a.lane, a.t);
+        const metres = a.lane.bar - travel;
+        const bend = metres > -14 || travel > a.lane.leave - 8;
+        const speed = bend ? (this.wet ? 3.5 : 3.95) : this.wet ? 4.7 : 5.35;
+        target = Math.min(
+          target,
+          Math.sqrt(
+            speed ** 2 +
+              3.1 * Math.max(0, metres - 13, travel - a.lane.leave - 24),
+          ),
+        );
+        if (travel >= a.lane.leave - 13 && travel < a.lane.leave + 22)
+          a.indicator = 1;
+      }
       if (onProfesor(a.lane)) {
         const travel = profesorTravel(a.lane, a.t);
         const tail = a.lane.end - travel;
@@ -1213,6 +1238,11 @@ export class Traffic {
           )
         )
           continue;
+        if (onGregorio(a.lane))
+          gap = Math.min(
+            gap,
+            gregorioGap(a.lane, a, b, spec?.length ?? 4.6, this.wet),
+          );
         if (onProfesor(a.lane))
           gap = Math.min(
             gap,
@@ -1379,6 +1409,18 @@ export class Traffic {
             continue;
           }
         }
+        // The first tangent of the Manzanilla exit points into the queue
+        // on its opposite kerb. Only the two guided paths have a verified
+        // clearance. Keep the physical test against the player.
+        if (
+          i === 228273 &&
+          onGregorio(a.lane) &&
+          plannedCar(b) &&
+          b.edge === -228273 &&
+          onGregorio(b.lane) &&
+          Math.cos(a.yaw - b.yaw) < -0.65
+        )
+          continue;
         // The turning driver's tangent swings across the opposite queue
         // before it lines up with the northbound lane on Pablo Rada.
         if (
@@ -1521,6 +1563,7 @@ export class Traffic {
           // checking the leader, but finish the committed manoeuvre.
           !mouth &&
           !onProfesor(a.lane) &&
+          !onGregorio(a.lane) &&
           (!link || b === player) &&
           (!a.lane || d > (feriaRing.has(net.way(a.next)[0]) ? 2.7 : 4.5)) &&
           d < 26 &&
@@ -1679,6 +1722,17 @@ export class Traffic {
             a.done = true;
         }
         if (!a.done) gap = Math.min(gap, clearance - 0.82 + 3.1);
+      }
+      // Manzanilla has no graph node at its crossing and shares one
+      // physical zebra in both directions. Stop relative to its own axis.
+      if (Math.abs(i) === 228273) {
+        const { u } = frame(a, manzanillaWalk.axis);
+        const metres = Math.sign(i) * u;
+        if (metres > 0 && metres < 72) {
+          hillsideNode = manzanillaWalk.node;
+          riseDistance = metres;
+          riseEdge = i;
+        }
       }
       if (hillsideNode !== undefined && riseDistance < 72) {
         // Anticipate both approaches, including the short link just before

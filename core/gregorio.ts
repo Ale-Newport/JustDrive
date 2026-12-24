@@ -1,3 +1,4 @@
+import { indexPaint } from "./markings.ts";
 import { archAxis } from "./archivero.ts";
 import { profesorHeight } from "./profesor-grade.ts";
 import survey from "./gregorio.json";
@@ -129,9 +130,33 @@ export const gregorioWalks = survey.walks.map(
       b: sample(u, b),
       width,
     }));
-    return { node, axis, half: i === 6 ? 3.62 : 5.21, u: 0, marks, stops };
+    // A negative local key keeps the unmapped Manzanilla zebra separate
+    // from PBF node IDs. Estimate the setback only where no bar is visible.
+    const setback = bars.length ? -bars[0][0] + bars[0][3] / 2 : 4.15;
+    return {
+      node: node || -228273,
+      setback,
+      axis,
+      half: i === 6 ? 3.62 : 5.21,
+      u: 0,
+      marks,
+      stops,
+    };
   },
 );
+
+export const gregorioWalk = (id?: number) =>
+  gregorioWalks.find((w) => w.node === id);
+export const manzanillaWalk = gregorioWalks[6];
+const stripes = indexPaint(gregorioWalks.flatMap((w) => w.marks));
+export function gregorioLevel(p: Point, id: number) {
+  const w = gregorioWalk(id);
+  if (!w) return;
+  const { u, q } = frame(p, w.axis),
+    d = Math.abs(q) - w.half;
+  if (d >= 0) return albahacaSlab(u, d);
+  return d > -0.065 || stripes(...local(p)) ? 0.018 : 0.002;
+}
 
 // Positive graph edge, cut from its start (+) or end (-), road width,
 // and original segment vector. The terminal must meet the general mesh

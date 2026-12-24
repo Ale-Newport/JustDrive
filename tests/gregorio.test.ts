@@ -1,3 +1,13 @@
+import {
+  gregorioExits,
+  gregorioEntries,
+  gregorioRoute,
+  onGregorio,
+} from "../core/gregorio-lanes.ts";
+import { SchoolCrossings } from "../core/school-crossings.ts";
+import { crossingGround } from "../apps/web/street-gait.ts";
+import { Traffic } from "../core/traffic.ts";
+import { hullDistance, trafficModel } from "../core/contact.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
@@ -163,4 +173,112 @@ test("Gregorio Toledo · los cuatro apoyos de cada coche detectan las marcas y l
         }
     }
   t.diagnostic(JSON.stringify({ paint, ramps, min }));
+});
+
+test("Gregorio Toledo · 25 itinerarios conectados y sin invadir las aceras", (t) => {
+  let checks = 0;
+  for (const entry of gregorioEntries)
+    for (const exit of gregorioExits) {
+      const lane = gregorioRoute(net, entry, exit);
+      assert.equal(lane.index, 0);
+      assert.ok(lane.bar > 7 && lane.bar < lane.leave);
+      let prev = lane.edges[0].position(0);
+      for (const [index, e] of lane.edges.entries()) {
+        assert.ok(
+          net.choices(e.edge).includes(e.next) ||
+            index === lane.edges.length - 1,
+        );
+        assert.ok(e.length > 1 && distance(e.position(0), prev) < 1e-6);
+        const n = Math.ceil(e.length / 0.4);
+        for (let j = 1; j <= n; j++) {
+          const p = e.position(j / n);
+          assert.ok(
+            distance(p, prev) < 0.44 && Math.cos(p.yaw - prev.yaw) > 0.99,
+          );
+          prev = p;
+          if (distance(centre, p) > 50) continue;
+          for (const along of [-2.56, 0, 2.56])
+            for (const side of [-1.08, 1.08]) {
+              const v = at(along, side, p);
+              if (distance(centre, v) > 51) continue;
+              assert.ok(
+                gregorioPavement(v) || profesorPavement(v),
+                JSON.stringify({ entry, exit, edge: e.edge, v }),
+              );
+              checks++;
+            }
+        }
+      }
+    }
+  t.diagnostic(JSON.stringify({ checks }));
+});
+test("Manzanilla · una salida no queda atrapada por la cola de la misma calle", (t) => {
+  const traffic = new Traffic(net, 0, 85, true);
+  function driver(i: number, j: number, slot: number) {
+    const edge = gregorioEntries[i],
+      lane = gregorioRoute(net, edge, gregorioExits[j]);
+    const t = i === 2 ? 92 / lane.edges[0].length : 0;
+    return {
+      ...lane.edges[0].position(t),
+      t,
+      edge,
+      lane,
+      slot,
+      next: 0,
+      v: 3.3,
+      indicator: 0,
+      braking: false,
+      target: 0.93,
+      wait: 0,
+      done: false,
+    };
+  }
+  const a = driver(1, 2, 5),
+    b = driver(2, 0, 6);
+  const observer = { ...centre, yaw: 0, v: 0, index: 0 };
+  traffic.agents.push(a);
+  let gap = Infinity;
+  for (let i = 0; i < 3000; i++) {
+    if (i === 150) traffic.agents.push(b);
+    traffic.tick(1 / 30, i / 30, observer);
+    if (i >= 150)
+      gap = Math.min(
+        gap,
+        hullDistance(
+          a,
+          cars[trafficModel(a.slot)],
+          b,
+          cars[trafficModel(b.slot)],
+        ),
+      );
+    traffic.agents = traffic.agents.filter((agent) => onGregorio(agent.lane));
+    if (!traffic.agents.length) break;
+  }
+  assert.equal(traffic.agents.length, 0);
+  assert.ok(gap > 0.5 && gap < 1);
+  t.diagnostic(JSON.stringify({ gap }));
+});
+test("Gregorio Toledo · los peatones apoyan los pies en los dos extremos y esperan a que se despeje el paso", () => {
+  const observer = { ...centre, yaw: 0, v: 0, index: 0 };
+  for (const w of gregorioWalks) {
+    const stage = new SchoolCrossings();
+    const blocker = { ...w.axis, v: 0 };
+    const progress = [];
+    for (let j = 0; j < 1100; j++) {
+      stage.tick(j / 30, observer, j < 480 ? [blocker] : [], []);
+      const p = stage.walkers.find((p) => p.crossingNode === w.node);
+      if (!p) continue;
+      if (j < 480) assert.equal(p.progress, 0);
+      const support = crossingGround(
+        p,
+        (x, z) => net.height(x, z),
+        net.height(p.x, p.z),
+      );
+      assert.ok(support && Math.abs(support(0, 0) - p.elevation!) < 0.0001);
+      progress.push(p.progress);
+      if (p.progress === 1) break;
+    }
+    assert.equal(progress[0], 0);
+    assert.equal(progress.at(-1), 1);
+  }
 });

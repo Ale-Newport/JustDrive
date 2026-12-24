@@ -483,6 +483,49 @@ try {
         }
         let actors = [],
           service;
+        if (name.startsWith("diegoPilarGregorio") && !name.endsWith("Plan")) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { gregorioEntries, gregorioExits, gregorioRoute } =
+            await import("/core/gregorio-lanes.ts");
+          const tr = new Traffic(net, 0, 85, rain);
+          const observer = { ...gregorioPoint(0, 0), yaw: 0, index: 0, v: 0 };
+          for (const [i, entry] of gregorioEntries.entries()) {
+            const lane = gregorioRoute(net, entry, gregorioExits[i]);
+            const t = i === 2 ? 92 / lane.edges[0].length : 0;
+            tr.agents.push({
+              ...lane.edges[0].position(t),
+              t,
+              lane,
+              slot: [2, 4, 0, 7, 5][i],
+              edge: entry,
+              v: 3.3,
+              indicator: 0,
+              braking: false,
+              next: 0,
+              target: 0.93,
+              done: false,
+              wait: 0,
+            });
+          }
+          const duration =
+            name.endsWith("Sur") || name.endsWith("Norte")
+              ? 7
+              : name.endsWith("Manzanilla")
+                ? 10
+                : 12;
+          for (let n = 0; n < duration * 30; n++) {
+            tr.school.tick(n / 30, observer, tr.agents, []);
+            tr.tick(1 / 30, n / 30, observer);
+          }
+          actors = tr.participants;
+          if (actors.length !== 5)
+            throw Error("Faltan turismos en Gregorio Toledo");
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            speeds: actors.map((a) => a.v),
+            walkers: tr.school.walkers.map((w) => w.crossingNode),
+          };
+        }
         if (mall) {
           view.world.avenueWalkers = [];
           if (name.startsWith("spray")) {
