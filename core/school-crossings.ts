@@ -1,3 +1,4 @@
+import { albahacaWalk, albahacaLevel } from "./albahaca-norte.ts";
 import { hillWalk } from "./reina-talud.ts";
 import { straightWalk } from "./reina-recta.ts";
 import { mercedesWalks } from "./mercedes.ts";
@@ -185,6 +186,14 @@ const rows = [
     half: hillWalk.half,
     range: 74,
     delay: 3,
+  },
+  {
+    row: albahacaWalk,
+    axis: albahacaWalk.axis,
+    centre: 0,
+    half: albahacaWalk.half,
+    range: 68,
+    delay: 5,
   },
 ];
 
@@ -378,6 +387,7 @@ export class SchoolCrossings {
         initial === southWalk ||
         initial === straightWalk ||
         initial === hillWalk ||
+        initial === albahacaWalk ||
         mercedesWalks.some((w) => w === initial) ||
         plazaWalks.some((w) => w === initial) ||
         barryWalks.some((w) => w === initial);
@@ -428,7 +438,10 @@ export class SchoolCrossings {
           stance: motion?.stance,
           gaze: motion?.gaze,
         };
-        const height = rampLevel(initial.node, person);
+        const height =
+          initial === albahacaWalk
+            ? albahacaLevel(person)
+            : rampLevel(initial.node, person);
         if (height !== undefined) person.elevation = height;
       }
       if (initial === penichetRow) {

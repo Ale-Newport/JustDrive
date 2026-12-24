@@ -1,3 +1,4 @@
+import { nearProfesor, profesorWalls } from "./profesor-road.ts";
 import { dobleWay, nearDoble, dobleKerbs } from "./diego-norte.ts";
 import {
   radialArms,
@@ -858,6 +859,10 @@ export function alferezCurb(c: Vehicle) {
 import { penichetKerbs, nearPenichet } from "./penichet.ts";
 import { pilarWay, nearPilar, pilarWalls } from "./pilar.ts";
 export function sackCurb(c: Vehicle, way: number) {
+  if (nearProfesor(c)) {
+    const hit = polylineCurb(c, profesorWalls);
+    if (hit) return hit;
+  }
   if (nearPilar(c) && pilarWay(way)) {
     const hit = polylineCurb(c, pilarWalls);
     if (hit) return hit;

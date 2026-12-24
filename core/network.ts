@@ -1,3 +1,11 @@
+import { profesorHeight } from "./profesor-grade.ts";
+import {
+  profesorWays,
+  profesorMouth,
+  profesorLanePoint,
+  nearProfesor,
+  profesorContact,
+} from "./profesor-road.ts";
 import { inAisle, plazaMatch, plazaPose } from "./barranco-lanes.ts";
 import { estatePose } from "./mercedes.ts";
 import { reinaMatch, reinaPose } from "./reina-lanes.ts";
@@ -518,6 +526,10 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const profesor =
+      way &&
+      nearProfesor(p) &&
+      (profesorWays.has(way[0]) || profesorMouth(way[0]));
     const pilar = way && pilarWay(way[0]) && nearPilar(p);
     const doble = way && dobleWay(way[0]) && nearDoble(p);
     const mini = way && miniWay(way[0]) && nearMini(p);
@@ -525,6 +537,7 @@ export class Network {
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
+      profesor ||
       pilar ||
       doble ||
       mini ||
@@ -701,6 +714,8 @@ export class Network {
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (profesor)
+          profesorContact(point, p.yaw, patch, s.tread, steer, scale);
         if (pilar) pilarContact(point, p.yaw, patch, s.tread, steer, scale);
         if (mini) miniContact(point, p.yaw, patch, s.tread, steer, scale);
         if (parada) paradaContact(point, p.yaw, patch, s.tread, steer, scale);
@@ -879,6 +894,29 @@ export class Network {
       const fork = northPose(i, t) ?? forkPose(i, t);
       if (fork) return fork;
     }
+    if (lane && Math.abs(i) === 30839 && r[0] === 44886592) {
+      // Join the surveyed Aulaga guide to the tangent at the crossing.
+      // Independently offsetting these links leaves a 38 cm step.
+      const forward = i > 0;
+      const p = this.point(forward ? 30838 : -30840, 1, true),
+        q = this.point(forward ? 30840 : -30838, 0, true);
+      const h = distance(p, q);
+      const axis = (a: number, b: number, m: number, n: number) => {
+        const d = b - a;
+        return [
+          a +
+            t *
+              (h * m +
+                t * (3 * d - h * (2 * m + n) + t * (h * (m + n) - 2 * d))),
+          h * m +
+            2 * t * (3 * d - h * (2 * m + n)) +
+            3 * t * t * (h * (m + n) - 2 * d),
+        ];
+      };
+      const [x, dx] = axis(p.x, q.x, Math.cos(p.yaw), Math.cos(q.yaw));
+      const [z, dz] = axis(p.z, q.z, Math.sin(p.yaw), Math.sin(q.yaw));
+      return { x, z, yaw: Math.atan2(dz, dx) };
+    }
     if (lane && r[0] === 44886592) {
       const z = i > 0 ? a.z : b.z;
       if (Math.abs(z - 10645.6) < 0.1 || Math.abs(z - 10611.9) < 0.1)
@@ -902,6 +940,8 @@ export class Network {
       const section = upperIndex(r[0], i > 0 ? a.z : b.z);
       if (section >= 0) return upperLane(section, t, Math.sign(i));
     }
+    if (lane && i > 0 && profesorWays.has(r[0]))
+      return profesorLanePoint(a, b, t);
     if (lane && i > 0 && ringWays.has(r[0])) return ringLane(a, b, t);
     if (lane && i > 0) {
       const fitted = radialLane(r[0], {
@@ -1154,6 +1194,14 @@ export class Network {
       h = dobleHeight(this, x, z, h);
     if (this.palmas && this.heights && nearPilar({ x, z }))
       h = pilarHeight(this, x, z, h);
+    if (
+      this.palmas &&
+      this.heights &&
+      Math.abs(x - 45937) < 71 &&
+      z > 10383 &&
+      z < 10565
+    )
+      h = profesorHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

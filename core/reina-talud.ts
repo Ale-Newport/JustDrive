@@ -65,17 +65,12 @@ export const hillMarks: Mark[] = [
   ...hillStripes,
   ...hillBars,
   ...hillBands,
-  { a: hillPoint(-16.94, 0.27), b: hillPoint(-5.34, 0.5), width: 0.142 },
+  { a: hillPoint(-12.4, 0.42), b: hillPoint(-5.34, 0.5), width: 0.142 },
   ...guide.slice(1).map((b, j) => ({ a: guide[j], b, width: 0.142 })),
 ];
 export const entranceHeading = Math.atan2(-18.6, 13.6);
-const opening = (side: number) =>
-  hillPoint(
-    -17.08 * Math.cos(entranceHeading - yaw) -
-      side * 3.12 * Math.sin(entranceHeading - yaw),
-    -17.08 * Math.sin(entranceHeading - yaw) +
-      side * 3.12 * Math.cos(entranceHeading - yaw),
-  );
+// The approach opens out towards both yield markings. The end
+// points below are shared with the two footways of the roundabout.
 export const hillEast: Pair[] = [
   bendPoint(36, 6.83),
   bendPoint(28, 6.82),
@@ -86,16 +81,16 @@ export const hillEast: Pair[] = [
   hillPoint(7.5, 6.72),
   hillPoint(3.9, 6.69),
   hillPoint(-5.58, 6.69),
-  hillPoint(-8.1, 6.36),
-  hillPoint(-11.4, 5.51),
-  hillPoint(-14.55, 4.19),
-  opening(1),
+  hillPoint(-8.1, 6.35),
+  hillPoint(-12, 6.09),
+  hillPoint(-14.8, 6.02),
+  hillPoint(-17, 6.13),
 ];
 export const hillWest: Pair[] = [
-  opening(-1),
-  hillPoint(-14, -3.22),
-  hillPoint(-11, -4.47),
-  hillPoint(-8, -5.38),
+  hillPoint(-17, -6.03),
+  hillPoint(-14, -5.52),
+  hillPoint(-11, -5.41),
+  hillPoint(-8, -5.46),
   hillPoint(-5.58, -5.63),
   hillPoint(3.9, -5.63),
   hillPoint(11.4, -5.47),

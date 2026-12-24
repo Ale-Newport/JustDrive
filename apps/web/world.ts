@@ -1,3 +1,6 @@
+import albahacaBank from "../../core/albahaca-talud.json";
+import { profesorScene, profesorFinish, profesorSlope } from "./profesor.ts";
+import { profesorTrim, profesorWays } from "../../core/profesor-road.ts";
 import { islandFinish } from "./valeriano.ts";
 import { plazaRoof } from "./barranco.ts";
 import { barryCars } from "../../core/barry.ts";
@@ -595,6 +598,7 @@ export class Batch {
      ${islandFinish}
      ${penichetFinish}
      ${pilarFinish}
+     ${profesorFinish}
      ${feriaShader}`
          : ""
      }
@@ -753,6 +757,7 @@ export class Batch {
        float local=1.-smoothstep(42.,124.,length(vViewPosition));
        vec3 soil=mix(vec3(.12,.088,.061),vec3(.32,.259,.183),blocks);
        vec3 ground=mix(soil,aerial*clamp(.24/max(lum,.012),.22,1.),.61);
+       ${profesorSlope}
        if(abs(gcPosition.x-46038.)<99. && abs(gcPosition.z-10338.)<132.){
           // Weathered hillside behind the surveyed retaining wall.
           vec2 offset=gcPosition.xz-vec2(46008.5,10367.4);
@@ -2019,10 +2024,21 @@ export class World {
         this.quality,
         this.sway,
       );
+    if (net.palmas && (cx === 286 || cx === 287) && cz === 65)
+      profesorScene(
+        b,
+        props,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
     if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
       lotCover(props, inside, terrain, this.quality);
     if ((cx === 287 || cx === 288) && (cz === 63 || cz === 64 || cz === 65))
       bankCover(props, inside, terrain, this.quality);
+    if (net.palmas && (cx === 286 || cx === 287) && (cz === 65 || cz === 66))
+      bankCover(props, inside, terrain, this.quality, albahacaBank);
     avenuesScene(
       b,
       props,
@@ -2043,6 +2059,7 @@ export class World {
         net.ramp.byEdge.has(i) ||
         net.bends.byEdge.has(i) ||
         net.bends.accessRoad(i) ||
+        profesorWays.has(net.way(i)[0]) ||
         ringWays.has(net.way(i)[0]) ||
         roundWays.has(net.way(i)[0])
       )
@@ -2149,11 +2166,7 @@ export class World {
       const northJoin = r[0] === palmWay && Math.abs(a.z - 10607) < 0.05;
       const southPalm = r[0] === palmWay && Math.abs(a.z - 10797.8) < 0.05;
       const pirezCut =
-        r[0] === palmWay && Math.abs(a.z - 10873.1) < 0.05
-          ? exitCut
-          : r[0] === 44886592 && Math.abs(a.z - 10611.9) < 0.1
-            ? 66
-            : 0;
+        r[0] === palmWay && Math.abs(a.z - 10873.1) < 0.05 ? exitCut : 0;
       const schoolSection =
         pirezEntry ||
         (r[0] === palmWay &&
@@ -2187,6 +2200,7 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
+        profesorTrim(i, l) ??
         pilarTrim(i, l) ??
         dobleTrim(i, l) ??
         miniTrim(i, l) ??

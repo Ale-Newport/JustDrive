@@ -713,6 +713,21 @@ export const venues: (Point & {
       reverse: false,
     },
   ].map((v) => ({ ...v, area: "Hoya del Enamorado", ...v.road })),
+  ...[
+    { name: "Albahaca · Glorieta de Profesor Reina", reverse: false, d: 25.85 },
+    { name: "Albahaca · Cuatro bandas hacia Aulaga", reverse: true, d: 7.3 },
+  ].map(({ name, reverse, d }) => ({
+    name,
+    reverse,
+    way: 44886592,
+    area: "Hoya del Enamorado",
+    x: 45951,
+    z: 10499.6,
+    road: {
+      x: 45951 + (9.4 * d) / Math.hypot(9.4, 28.8),
+      z: 10499.6 + (28.8 * d) / Math.hypot(9.4, 28.8),
+    },
+  })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

@@ -190,7 +190,6 @@ export const mercedesTrim = (i: number, l: number) => {
     (i >= 224991 && i <= 224993)
   )
     return { start: 0, end: 0 };
-  if (i === 25530) return { start: 0, end: l - 17 };
   if (i === 188754) return { start: 0, end: l - 8 };
   if (i === 188741) return { start: 0, end: 0 };
   if (i === 188742) return { start: 3.26, end: l };

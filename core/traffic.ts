@@ -1,3 +1,12 @@
+import { profesorRadius } from "./profesor-road.ts";
+import {
+  chooseProfesor,
+  onProfesor,
+  profesorGap,
+  profesorTravel,
+  profesorEntries,
+} from "./profesor-lanes.ts";
+import { profesorRing } from "./profesor-ring.ts";
 import {
   parkingChoice,
   parkingLane,
@@ -444,6 +453,7 @@ export class Traffic {
         net.diaz.has(i) ||
         distance(pos, farinos) < 52 ||
         distance(pos, valeriano) < 39 ||
+        distance(pos, profesorRing) < 49 ||
         distance(pos, feria) < 36 ||
         distance(pos, alferez) < 29 ||
         distance(pos, harald) < 30 ||
@@ -631,6 +641,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          chooseProfesor(net, i, this.random) ??
           estateLane(net, i, a.next) ??
           barryLane(net, i, a.next, this.random) ??
           plazaLane(i, a.next) ??
@@ -750,6 +761,17 @@ export class Traffic {
           target,
           Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
         );
+      if (profesorEntries.includes(a.next))
+        target = Math.min(
+          target,
+          Math.sqrt(4.1 ** 2 + 3.1 * Math.max(0, d - 3)),
+        );
+      if (onProfesor(a.lane)) {
+        const travel = profesorTravel(a.lane, a.t);
+        const tail = a.lane.end - travel;
+        if (tail < 36) a.indicator = 1;
+        target = Math.min(target, this.wet ? 3.5 : 3.85);
+      }
       if (curve) target = Math.min(target, curve.limit(a.t, this.wet));
       if (oval) target = Math.min(target, r[9] ? 5.1 : 3.65);
       const nextLink =
@@ -1077,6 +1099,17 @@ export class Traffic {
       for (const bus of buses) {
         if (distance(bus, a) > 60 || !overlapsLevel(net, a, i, bus, bus.edge))
           continue;
+        // A stopped bus on the approach can look like a leader in the
+        // tangent of the circulating car. Its nose is still behind the
+        // yield line, so the outside lane must continue to clear.
+        if (
+          onProfesor(a.lane) &&
+          (bus.edge === 20886 || bus.edge === 30841) &&
+          profesorRadius(a) < 25.5 &&
+          profesorRadius(bus) > 29.6 &&
+          bus.v < 0.25
+        )
+          continue;
         // The bus from Albahaca sweeps across the west entry. Keep the
         // yield line occupied through its entire northern approach, even
         // when slowing down before it enters the circulating edge.
@@ -1148,7 +1181,12 @@ export class Traffic {
           leg = outgoing;
           reach += net.len(leg);
         }
-        if (
+        if (onProfesor(a.lane))
+          gap = Math.min(
+            gap,
+            profesorGap(a.lane, a, bus, spec?.length ?? 4.6, this.wet),
+          );
+        else if (
           entering &&
           d < 30 &&
           approachingEntry(net, a.next, bus, bus.edge, 7)
@@ -1167,6 +1205,11 @@ export class Traffic {
           )
         )
           continue;
+        if (onProfesor(a.lane))
+          gap = Math.min(
+            gap,
+            profesorGap(a.lane, a, b, spec?.length ?? 4.6, this.wet),
+          );
         if (roundLink && !roundLink.entry)
           gap = Math.min(gap, exitGap(net, a, b, this.wet));
         if (
@@ -1469,6 +1512,7 @@ export class Traffic {
           // circulating lane can block both drivers indefinitely. Continue
           // checking the leader, but finish the committed manoeuvre.
           !mouth &&
+          !onProfesor(a.lane) &&
           (!link || b === player) &&
           (!a.lane || d > (feriaRing.has(net.way(a.next)[0]) ? 2.7 : 4.5)) &&
           d < 26 &&

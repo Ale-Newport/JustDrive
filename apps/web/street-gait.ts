@@ -1,3 +1,4 @@
+import { albahacaWalk, albahacaLevel } from "../../core/albahaca-norte.ts";
 import { mallFoot } from "../../core/mall.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { indexPaint } from "../../core/markings.ts";
@@ -14,6 +15,7 @@ const stripes = indexPaint(pilarMarks);
 // The renderer raises the marking mesh by 16 mm to keep it clear of
 // the underlying triangles. This offset never changes tyre physics.
 export function crossingLevel(point: Point, crossing: { node: number }) {
+  if (crossing.node === albahacaWalk.node) return albahacaLevel(point);
   return (
     rampLevel(crossing.node, point) ??
     (stripes(point.x - 46365.48, point.z - 10128.6) ? 0.018 : 0.002)
@@ -32,7 +34,10 @@ export function crossingGround(
       return height(point.x, point.z) + mallFoot(point, boulevard) - origin;
     };
   const node = p.crossingNode ?? p.leg?.footway;
-  const crossing = pilarWalks.find((w) => w.node === node);
+  const crossing =
+    node === albahacaWalk.node
+      ? albahacaWalk
+      : pilarWalks.find((w) => w.node === node);
   if (!crossing) return;
   return (forward, lateral) => {
     const point = at(forward, lateral, p);

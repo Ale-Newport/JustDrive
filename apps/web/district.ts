@@ -1,3 +1,8 @@
+import {
+  profesorOutline,
+  profesorPaint,
+  profesorRoadMarks,
+} from "../../core/profesor-road.ts";
 import { profesorRing, profesorArcs } from "../../core/profesor-ring.ts";
 import { mercedesGarden } from "../../core/mercedes.ts";
 import {
@@ -80,7 +85,17 @@ export function district(net: Network) {
     paint = new Map<number, Path2D>(),
     gold = new Map<number, Path2D>();
   const anchor = pilarPoint(0, 0);
-  const profesorDivider = new Path2D();
+  const profesorDeck = new Path2D(),
+    profesorDivider = new Path2D();
+  for (const p of profesorOutline) profesorDeck.lineTo(...p);
+  profesorDeck.closePath();
+  const streetInk = new Map<number, Path2D>();
+  for (const { a, b, width } of profesorPaint.slice(profesorRoadMarks)) {
+    const row = streetInk.get(width) ?? new Path2D();
+    row.moveTo(...a);
+    row.lineTo(...b);
+    streetInk.set(width, row);
+  }
   for (const { lo, hi, radius } of profesorArcs) {
     profesorDivider.moveTo(radius * Math.cos(lo), radius * Math.sin(lo));
     profesorDivider.arc(0, 0, radius, lo, hi);
@@ -214,12 +229,8 @@ export function district(net: Network) {
     else if (origin && scale > 1.3) {
       ctx.save();
       ctx.translate(profesorRing.x, profesorRing.z);
-      // The outer road tint is approximate at the mouths. Keep the
-      // measured kerb, unwrapped arcs and route overlay independent.
-      ctx.beginPath();
-      ctx.arc(0, 0, 25.25, 0, Math.PI * 2);
       ctx.fillStyle = "#717276";
-      ctx.fill();
+      ctx.fill(profesorDeck);
       ctx.beginPath();
       ctx.arc(0, 0, profesorRing.radius, 0, Math.PI * 2);
       ctx.fillStyle = "#5d784e";
@@ -252,6 +263,15 @@ export function district(net: Network) {
       ctx.restore();
       ctx.save();
       ctx.beginPath();
+      ctx.save();
+      ctx.translate(profesorRing.x, profesorRing.z);
+      ctx.strokeStyle = "#fcf5dd";
+      ctx.lineCap = "butt";
+      for (const [w, row] of streetInk) {
+        ctx.lineWidth = w;
+        ctx.stroke(row);
+      }
+      ctx.restore();
       ctx.arc(farinos.x, farinos.z, farinos.kerb, 0, Math.PI * 2);
       ctx.fillStyle = "#647d46";
       ctx.fill();

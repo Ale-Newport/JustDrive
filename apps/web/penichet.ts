@@ -61,10 +61,16 @@ export const penichetFinish = `
 // Slice the entire junction once, including both one-way arms. Each
 // station pairs consecutive boundary intersections from west to east.
 // This leaves the gap open between the service aisle and the zebra.
-export function penichetDeck(outline = boundary, from = 415.5, count = 185) {
+export function penichetDeck(
+  outline = boundary,
+  from = 415.5,
+  count = 185,
+  holes: Pair[][] = [],
+) {
+  const loops = [outline, ...holes];
   const cuts = Array.from(
     new Set([
-      ...outline.map((p) => p[0]),
+      ...loops.flatMap((loop) => loop.map((p) => p[0])),
       ...Array.from({ length: count }, (_, j) => from + j * 0.5),
     ]),
   ).sort((a, b) => a - b);
@@ -81,13 +87,14 @@ export function penichetDeck(outline = boundary, from = 415.5, count = 185) {
       b = cuts[j],
       m = (a + b) * 0.5;
     const span: Pair[] = [];
-    for (let i = 0; i < outline.length; i++) {
-      const [u, q] = outline[i],
-        [x, y] = outline[(i + 1) % outline.length];
-      if (u > m === x > m) continue;
-      const at = (d: number) => q + ((y - q) * (d - u)) / (x - u);
-      span.push([at(a), at(b)]);
-    }
+    for (const loop of loops)
+      for (let i = 0; i < loop.length; i++) {
+        const [u, q] = loop[i],
+          [x, y] = loop[(i + 1) % loop.length];
+        if (u > m === x > m) continue;
+        const at = (d: number) => q + ((y - q) * (d - u)) / (x - u);
+        span.push([at(a), at(b)]);
+      }
     span.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
     for (let k = 0; k < span.length; k += 2) {
       const [l, L] = span[k],

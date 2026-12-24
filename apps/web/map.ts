@@ -1,3 +1,4 @@
+import { albahacaWalk } from "../../core/albahaca-norte.ts";
 import busLine from "../../core/transit.json";
 import { district } from "./district.ts";
 import { pilarWalks } from "../../core/pilar.ts";
@@ -276,8 +277,8 @@ export class Island {
       ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
         (s > 1.3 &&
           X(46400) > 0 &&
-          X(45910) < w &&
-          Y(10482) > 0 &&
+          X(45893) < w &&
+          Y(10560) > 0 &&
           Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
@@ -420,7 +421,7 @@ export class Island {
     const crossings: number[][] = [];
     if (local && s > 1.3) {
       // Keep street and venue names off the stripes and stopping lines.
-      for (const { axis, u, half } of pilarWalks) {
+      for (const { axis, u, half } of [...pilarWalks, albahacaWalk]) {
         const p = at(u, 0, axis),
           x = X(p.x),
           y = Y(p.z);

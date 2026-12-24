@@ -41,6 +41,12 @@ export const parkPalms = [
   [1.34, 48.95, 4.52, 2.6],
 ];
 export function pilarPalm(id: number) {
+  // Four crown silhouettes in the latest flight. The tree species,
+  // trunk heights and frond lengths here are visual estimates.
+  if (id >= 11170773676 && id <= 11170773679) {
+    const radius = [2.6, 3.22, 3.03, 2.38][id - 11170773676];
+    return { radius, height: 4.2 + 0.63 * radius, ...palmShadow(radius) };
+  }
   if (
     (id >= 12048164421 && id <= 12048164431) ||
     id === 12048164433 ||

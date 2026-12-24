@@ -1,3 +1,5 @@
+import { profesorMast } from "./profesor.ts";
+import { profesorPavement } from "../../core/profesor-road.ts";
 import { waste as diegoBins } from "../../core/diego-norte.json";
 import { doblePavement } from "../../core/diego-norte.ts";
 import { diegoWalls } from "./diego.ts";
@@ -178,7 +180,12 @@ export function leafTexture() {
 // A point conflicting with the modelled drivable lane needs review. Hide
 // conflicting scenery rather than moving its georeferenced coordinates.
 export function intrudes(net: Network, x: number, z: number) {
-  if (doblePavement({ x, z }) || avenueAccess({ x, z })) return true;
+  if (
+    profesorPavement({ x, z }) ||
+    doblePavement({ x, z }) ||
+    avenueAccess({ x, z })
+  )
+    return true;
   const n = net.nearest({ x, z }, 8);
   if (!n.edge) return false;
   const r = net.way(n.edge);
@@ -262,6 +269,7 @@ export function canopyShade(net: Network, cx: number, cz: number) {
       if (!features) continue;
       for (const [kind, id, ex, ez] of features) {
         if (kind !== "tree" && kind !== "palm") continue;
+        if (id === 11170773680) continue;
         const u = ex / 10 - x0 - 0.5,
           v = ez / 10 - z0 - 0.5;
         if (
@@ -682,6 +690,13 @@ export function streets(
       continue;
     // Radial silhouettes at the edge of the park. Keep the PBF position
     // and do not count these estimates as measured crown radii.
+    // The historic SW crown is unresolved in the newest image. The
+    // custom light and planting bed use the same positions as the PBF.
+    if (id === 11170775649 && kind === "street_lamp") {
+      profesorMast(props, net, trunks, coords[0] / 10, coords[1] / 10);
+      continue;
+    }
+    if (id === 11170773680 || id === 1205353585) continue;
     const estimate = kind === "tree" ? pilarPalm(id) : undefined;
     if (estimate) {
       const x = coords[0] / 10,

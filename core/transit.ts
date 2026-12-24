@@ -1,3 +1,6 @@
+import { profesorRing } from "./profesor-ring.ts";
+import { profesorRoute, profesorConflict } from "./profesor-lanes.ts";
+import { albahacaWalk } from "./albahaca-norte.ts";
 import {
   main as dobleMain,
   paso76,
@@ -123,7 +126,7 @@ function trace(net: Network, route: (typeof plan.routes)[number]) {
 export class BusPath {
   readonly samples: Sample[] = [];
   readonly junctions = new Map<number, number>();
-  readonly entries: { edge: number; station: number }[] = [];
+  readonly entries: { edge: number; station: number; merge?: number }[] = [];
   readonly crossings: { edge: number; station: number }[] = [];
   readonly stops: PathStop[] = [];
   readonly curves: { station: number; speed: number }[] = [];
@@ -149,8 +152,20 @@ export class BusPath {
       first > 0 && leaving > first
         ? feriaLane(net, edges.slice(first - 1, leaving + 1), true)
         : undefined;
+    // Both directions of line 35 cross the ring. Preserve the directed
+    // OSM edges and use the measured flares instead of the straight chord
+    // from a shared node to the outside lane.
+    const arrival = edges.findIndex((i) => i === 30841 || i === 20885);
+    const profesor =
+      arrival < 0
+        ? undefined
+        : edges[arrival] === 30841
+          ? profesorRoute(net, 30841, 20887)
+          : profesorRoute(net, 20885, -30841);
+    if (profesor?.edges.some(({ edge }, j) => edges[arrival + j] !== edge))
+      throw new Error("Revisar el recorrido de la 35 por Profesor Reina");
     for (const [k, edge] of edges.entries()) {
-      const curve = round?.edges[k - first + 1];
+      const curve = profesor?.edges[k - arrival] ?? round?.edges[k - first + 1];
       const count = Math.ceil((curve?.length ?? net.len(edge)) / 0.42);
       for (let j = 0; j < count; j++) {
         const origin =
@@ -177,6 +192,27 @@ export class BusPath {
             (main - 1.56) * ease((along + 13) / 12) * ease((155 - along) / 15) +
             (bay - main) * ease((25 - Math.abs(along - center)) / 18);
           Object.assign(p, offset(p, 0, q));
+        }
+        // The extra smoothing for a long wheelbase cuts the two corners
+        // next to Albahaca. Start the turn nearer the lane divider and
+        // leave space for the corners of the body past each kerb.
+        if (profesor && curve) {
+          const x = p.x - profesorRing.x,
+            z = p.z - profesorRing.z;
+          if (profesor.profesor === 30841) {
+            const w =
+              ease((z - 8) / 10) *
+              ease((36 - z) / 10) *
+              ease((x - 3) / 6) *
+              ease((24 - x) / 6);
+            p.x -= w * 1.48;
+            p.z -= w * 0.74;
+          } else {
+            const w =
+              ease((z - 14) / 9) * ease((39 - z) / 9) * ease((x + 15) / 9);
+            p.x += w * 0.55;
+            p.z -= w * 0.63;
+          }
         }
         this.samples.push({ x: p.x, z: p.z, edge, station: 0 });
       }
@@ -214,7 +250,13 @@ export class BusPath {
         to = this.samples[i + 1]?.edge;
       this.junctions.set(net.to(from), this.samples[i].station);
       if (to && !net.way(from)[9] && net.way(to)[9])
-        this.entries.push({ edge: to, station: this.samples[i].station });
+        this.entries.push({
+          edge: to,
+          station: this.samples[i].station,
+          merge: profesor?.edges.some((e) => e.edge === to)
+            ? profesor.merge
+            : undefined,
+        });
     }
     for (const i of controls) {
       const { edge, station } = this.samples[i];
@@ -490,7 +532,15 @@ export class Bus {
       const d = entry.station - a.travel;
       if (d < 6.4 || d > 52) continue;
       limit = Math.min(limit, Math.sqrt(4.35 ** 2 + 2.6 * Math.max(d - 10, 0)));
-      if (
+      // The node can be behind a circulating car already entering the
+      // swept area of the bus. Reserve the arc up to the physical merge.
+      if (entry.merge !== undefined) {
+        const merge = entry.merge;
+        const blocked = (p: Pose & { v?: number }) =>
+          p !== a && profesorConflict(merge, p, wet, true);
+        if (blocked(player) || actors.some(blocked) || other.some(blocked))
+          remaining = Math.min(remaining, d - 10.25);
+      } else if (
         approachingEntry(net, entry.edge, player, playerEdge, 7) ||
         actors.some((p) =>
           approachingEntry(net, entry.edge, p, p.edge ?? 0, 7),
@@ -513,6 +563,7 @@ export class Bus {
           (schoolCrossing(node) || crossingAt(node)) &&
           node !== dobleMain.node &&
           node !== paso76.node &&
+          node !== albahacaWalk.node &&
           d < 9.7
         )
           continue;
