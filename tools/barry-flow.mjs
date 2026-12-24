@@ -1,4 +1,4 @@
-// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving | --shared | --brake | --coach | --convoy [--repeat] [--opposing]]
+// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving | --shared | --brake | --coach | --convoy [--repeat] [--opposing | --tandem]]
 import assert from "node:assert/strict";
 import { busBody } from "../core/bus-body.ts";
 import { physicalDriver } from "./barry-brake.mjs";
@@ -12,7 +12,8 @@ import { trafficModel, hullDistance } from "../core/contact.ts";
 const watch = { ...plazaPoint(-274, -27), index: 10, v: 0 };
 import { follow, convoyStats } from "./barry-convoy.mjs";
 const repeat = process.argv.includes("--repeat"),
-  opposing = process.argv.includes("--opposing");
+  tandem = process.argv.includes("--tandem"),
+  opposing = tandem || process.argv.includes("--opposing");
 const convoy = repeat || opposing || process.argv.includes("--convoy");
 const brake = convoy || process.argv.includes("--brake");
 const coach = process.argv.includes("--coach");
@@ -113,6 +114,7 @@ for (const wet of climates) {
     ...(convoy ? convoyStats() : {}),
     ...(repeat ? { secondEntry: 100, secondDistance: 0 } : {}),
     ...(opposing ? { oncoming: 0, met: 0 } : {}),
+    ...(tandem ? { secondMet: 0, pairGap: 100 } : {}),
     cases: 0,
     departures: 0,
     stops: 0,
@@ -156,6 +158,7 @@ for (const wet of climates) {
     const people = new Set();
     let concurrent = false,
       met = false,
+      metAgain = false,
       yielded = false;
     tr.agents.push(a, b, c);
     const opposite = opposing
@@ -164,6 +167,18 @@ for (const wet of climates) {
         : actor("ES", 89703, 18, i + 3)
       : undefined;
     if (opposite) tr.agents.push(opposite);
+    // Stagger the following driver by 13 metres along the same route.
+    const follower = tandem
+      ? crossing.pass === "ES"
+        ? actor(
+            "SE",
+            -228914,
+            7.5 + 13 - net.len(-228912) - net.len(-228913),
+            i + 4,
+          )
+        : actor("ES", 89702, 18 + 13 - net.len(89703), i + 4)
+      : undefined;
+    if (follower) tr.agents.push(follower);
     if (walk) tr.school.tick(-3, watch, [], []);
     stats.cases++;
     const stopped = new Set(),
@@ -173,6 +188,7 @@ for (const wet of climates) {
     for (let n = 0; n < timeout; n++) {
       const time = n / 30;
       for (const agent of tr.agents) {
+        if (agent === follower && agent.edge === -228913) agent.next = -228912;
         const lane = barryRoute(net, agent.turn);
         if (agent.edge === lane.edges[0].edge && !agent.lane) agent.lane = lane;
       }
@@ -275,12 +291,21 @@ for (const wet of climates) {
             through.player.v > 0.25
           )
             met = true;
+          if (
+            agent === follower &&
+            gap < 6 &&
+            agent.v > 0.25 &&
+            through.player.v > 0.25
+          )
+            metAgain = true;
           stats.player = Math.min(stats.player, gap);
           if (gap < 0.15) return fail("player", gap);
         }
         for (const other of tr.agents)
           if (agent !== other) {
             const gap = hullDistance(agent, spec, other, model(other));
+            if (agent === opposite && other === follower)
+              stats.pairGap = Math.min(stats.pairGap, gap);
             stats.traffic = Math.min(stats.traffic, gap);
             if (gap < 0.15) return fail("traffic", gap);
           }
@@ -303,7 +328,7 @@ for (const wet of climates) {
           (agent.edge === -89703 && agent.t > 0.8) ||
           agent.edge === 228911
         ) {
-          if (agent === opposite) stats.oncoming++;
+          if (agent === opposite || agent === follower) stats.oncoming++;
           else if ((queue || agent === a) && !stopped.has(agent))
             return fail("stop", dwell.get(agent));
           tr.agents.splice(tr.agents.indexOf(agent), 1);
@@ -316,6 +341,7 @@ for (const wet of climates) {
         (!convoy || !tr.service.runs.length)
       ) {
         if (met) stats.met++;
+        if (metAgain) stats.secondMet++;
         if (concurrent) stats.concurrent++;
         if (yielded) stats.yielded++;
         stats.maxTime = Math.max(stats.maxTime, time);
@@ -411,8 +437,15 @@ for (const wet of climates) {
     }),
   );
   assert.equal(failed.length, 0);
-  assert.equal(stats.departures, stats.cases * (opposing ? 4 : 3));
-  if (opposing) assert.ok(stats.oncoming === stats.cases && stats.met > 0);
+  assert.equal(stats.departures, stats.cases * (tandem ? 5 : opposing ? 4 : 3));
+  if (opposing)
+    assert.ok(
+      stats.oncoming === stats.cases * (tandem ? 2 : 1) && stats.met > 0,
+    );
+  if (tandem)
+    assert.ok(
+      stats.secondMet > 0 && stats.pairGap >= 0.15 && stats.pairGap < 10,
+    );
   assert.equal(stats.stops, stats.cases * (queue ? 3 : 1));
   assert.ok(stats.margin > 0.13 && stats.dwell >= 1.46);
   if (convoy) {
