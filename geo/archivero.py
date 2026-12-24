@@ -26,7 +26,7 @@ def intervals(values, along, minimum):
     ]
 
 
-def crossing(img, centre, direction, first, stop):
+def crossing(img, centre, direction, first, stop, *, window=(-3.35, 3.2), support=0.5):
     # The outer two windows can also catch the pavement. Preserve those
     # responses separately so a bright landing cannot add a stripe.
     u = np.arange(-8.0, 7.0, 0.025)
@@ -43,7 +43,9 @@ def crossing(img, centre, direction, first, stop):
         mid = np.mean(bounds)
         profile = np.median(f[:, np.abs(q - mid) < 0.12], axis=1)
         parts = [
-            [lo, hi] for lo, hi in intervals(profile, u, 159) if hi > -3.35 and lo < 3.2
+            [lo, hi]
+            for lo, hi in intervals(profile, u, 159)
+            if hi > window[0] and lo < window[1]
         ]
         traces.append(
             dict(
@@ -54,7 +56,10 @@ def crossing(img, centre, direction, first, stop):
         )
     lane = (q > first + 0.1) & (q < first + 8.9)
     near = np.abs(u - stop) < 0.58
-    a, b = span(np.median(f[near][:, lane], axis=1), u[near], 156)
+    # For a partly hidden line a majority vote can lose the entire mark.
+    # Measure its width using the specified fraction, then retain only the
+    # actual transverse intervals, including gaps and occlusions.
+    a, b = span(np.quantile(f[near][:, lane], 1 - support, axis=1), u[near], 156)
     cuts = (q > first - 0.78) & (q < first + 9.77)
     profile = np.median(f[np.abs(u - (a + b) / 2) < 0.13], axis=0)
     pieces = intervals(profile[cuts], q[cuts], 158)
