@@ -1,3 +1,5 @@
+import { riderSize } from "./cycling.ts";
+import { boulevards } from "./mall.ts";
 import { archQueue } from "./archivero-queue.ts";
 import { archWalk } from "./archivero.ts";
 import { profesorRing } from "./profesor-ring.ts";
@@ -450,6 +452,19 @@ export function lineDisplay(direction: number) {
       .destination,
   };
 }
+// Use the approach side of the measured line, including its width.
+// The bus may be coming off a short curve with its centre off the axis.
+const mallLines = new Map(
+  boulevards.flatMap((r) => r.crossings.map((w) => [w.node, w.bar] as const)),
+);
+function mallReserve(node: number | undefined, site: Pose) {
+  const line = mallLines.get(node ?? 0);
+  if (!line) return 3.85;
+  const project = ([x, z]: number[]) => -frame({ x, z }, site).u;
+  return Math.max(project(line.a), project(line.b)) + line.width * 0.5 + 0.42;
+}
+// Keep 43 cm on either side of the rider in the sweep.
+const cycleEnvelope = { ...riderSize, width: riderSize.width + 0.86 };
 const duration = 9;
 export class Bus {
   actor: Coach;
@@ -487,6 +502,7 @@ export class Bus {
     other: Coach[],
     walk: (edge: number) => boolean,
     wet = false,
+    riders: Body[] = [],
   ) {
     const a = this.actor,
       path = this.path,
@@ -612,7 +628,9 @@ export class Bus {
             ? schoolSetback(node!, crossing.edge) + 0.35
             : crossingAt(node)
               ? 4.85
-              : 3.85;
+              : mallLines.has(node ?? 0)
+                ? mallReserve(node, path.at(crossing.station))
+                : 3.85;
         remaining = Math.min(remaining, d - busBody.length / 2 - reserve);
       }
     }
@@ -620,18 +638,33 @@ export class Bus {
     // the platform must be allowed to pass before we rejoin the driving lane.
     let hardStop = remaining;
     const scan = Math.min(48, Math.max(15, 9 + a.v * 1.1 + (a.v * a.v) / 5));
-    const check = (p: Body, index: number, isBus = false) => {
+    const check = (p: Body, index: number, isBus = false, bike = false) => {
       if (
         p === a ||
         distance(p, a) > scan + 12 ||
-        !overlapsLevel(net, a, a.edge, p, p.edge ?? playerEdge)
+        !overlapsLevel(net, a, a.edge, p, p.edge ?? (bike ? 0 : playerEdge))
       )
         return;
-      const size = isBus ? busBody : cars[index];
+      const size = bike ? cycleEnvelope : isBus ? busBody : cars[index];
       const centre = p === player ? bodyCenter(p, cars[index]) : p;
       const { along, right } = local(centre, a);
+      // A bicycle passing the rear doors can reach the front of the
+      // coach before it completes a pull-out. Keep the rear blind spot
+      // in the check until both ends of the bike have passed the nose.
+      if (
+        bike &&
+        leaving &&
+        a.v < 0.01 &&
+        ((p.v ?? 0) > 0.12 || along > 0) &&
+        Math.cos(p.yaw - a.yaw) > 0.76 &&
+        Math.abs(right) < 3.54 &&
+        along < busBody.length / 2 + riderSize.length / 2 + 0.92 &&
+        along + 2.6 * (p.v ?? 0) > -busBody.length / 2 - riderSize.length / 2
+      )
+        remaining = hardStop = 0;
       if (along < -size.length / 2 && Math.abs(right) < 2.7) return;
       if (
+        !bike &&
         leaving &&
         Math.abs(right) < 4.4 &&
         right < 0 &&
@@ -679,6 +712,7 @@ export class Bus {
     check(player, player.index ?? 0);
     actors.forEach((p, i) => check(p, trafficModel(p.slot ?? i)));
     other.forEach((p) => check(p, 0, true));
+    riders.forEach((p) => check(p, 0, false, true));
     if (stop && to <= 0.0001 && a.v < 1.8 * dt * dt) {
       a.travel = stop.station;
       a.dwell += dt;
@@ -887,11 +921,22 @@ export class Service {
     cars: Body[],
     walk: (edge: number) => boolean,
     wet = false,
+    riders: Body[] = [],
   ) {
     this.time = time;
     if (!this.runs.length) return;
     const actors = this.actors;
     for (const run of this.runs)
-      run.tick(dt, this.net, player, playerEdge, cars, actors, walk, wet);
+      run.tick(
+        dt,
+        this.net,
+        player,
+        playerEdge,
+        cars,
+        actors,
+        walk,
+        wet,
+        riders,
+      );
   }
 }

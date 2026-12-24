@@ -548,6 +548,7 @@ export class Traffic {
         (controlled(applies(net, edge)) &&
           signalPhase(net, edge, time) === "red"),
       this.wet,
+      this.cycles.riders,
     );
     const buses = this.service.actors;
     this.harald.update(this.agents, dt, player);

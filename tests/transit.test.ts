@@ -142,6 +142,28 @@ test("La guagua guarda distancia y espera si alguien está pasando junto a las p
     assert.ok(wait.actor.travel > stop + 24);
   }
 });
+test("La 35 espera al ciclista que llega por detrás al cerrar las puertas y se reincorpora cuando pasa", () => {
+  for (const path of paths) {
+    const stop = path.stops[1].station;
+    const run = new Bus(path, stop);
+    const origin = path.at(stop);
+    const tick = (along: number) => {
+      const rider = { ...offset(origin, along, -2.36), v: 4.5 };
+      run.tick(dt, net, remote, 0, [], [], () => false, true, [rider]);
+    };
+    for (let i = 0; i < 9 * 30; i++) tick(-10 - (9 - i * dt) * 4.5);
+    for (let i = 0; i < 240; i++) {
+      const along = -10 + i * dt * 4.5;
+      tick(along);
+      if (along < 6.7) {
+        assert.equal(run.actor.travel, stop);
+        assert.equal(run.actor.v, 0);
+      }
+    }
+    assert.ok(run.actor.travel > stop + 6);
+  }
+});
+
 test("La 35 espera hasta que la esquina trasera de un coche oblicuo deja libre su carril en La Feria", () => {
   // The tail of this west-to-north turn still overlaps the swept area
   // even when the centre is over 2.9 m from the bus lane.
