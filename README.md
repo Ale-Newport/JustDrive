@@ -4,6 +4,8 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, busca [**Violeta · Cruce con Gardenia**](docs/uso.md#violeta-y-los-portales-de-hoya) para practicar la frenada en bajada ante un peatón o girar hacia Mimosa. En Hoya del Enamorado, las ventanas iluminadas y los balcones de los tres bloques junto al parque se conservan al cambiar la calidad gráfica.
+
 En **Conducción libre → Punto de partida**, [busca **Mimosa** o **Gardenia**](docs/uso.md#mimosa-y-gardenia). Las tres salidas permiten seguir a la 35 o practicar los dos giros junto a las paradas. Prueba la lluvia de noche para ver cómo se reflejan los faros en los pasos de peatones.
 
 ![La línea 35 en la parada 454 con lluvia nocturna en JustDrive](docs/media/mimosa-faros.jpg)

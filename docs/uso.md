@@ -4,6 +4,18 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Violeta y los portales de Hoya
+
+En la web, abre **Conducción libre → Punto de partida** y busca **Violeta · Cruce con Gardenia**. Saldrás a unos 27 m del cruce con Gardenia. Con **Tráfico** activado, verás coches que pueden llegar por ambos lados.
+
+- Sigue recto por Violeta para probar la frenada en bajada. El paso de cinco franjas está unos 50 m después del cruce. En la simulación un peatón espera hasta que puede cruzar.
+- Gira a la izquierda hacia Gardenia para llegar a Mimosa y a las paradas de la 35. Si las dos salidas están bloqueadas, los coches que llegan desde Gardenia esperan antes de entrar.
+- Para comparar la iluminación, repite el tramo con lluvia de noche y las luces de cruce encendidas. En **Hoya del Enamorado**, mira los bloques junto al parque. Al cambiar de calidad se conservan las ventanas encendidas, la posición de las persianas y los balcones.
+
+![Faros sobre los portales de Violeta en una noche de lluvia simulada](media/violeta-faros.jpg)
+
+Las prioridades y la distancia de espera son reglas del simulador. Los datos importados y las ortofotos no certifican la señalización actual.
+
 ### Mimosa y Gardenia
 
 En **Conducción libre → Punto de partida**, escribe **Mimosa**. Activa **Tráfico** para que circulen las guaguas. Las tres opciones están disponibles en la web y la compilación local.

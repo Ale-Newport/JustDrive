@@ -1,5 +1,86 @@
 # Validación de JustDrive
 
+## Violeta, Gardenia y las fachadas de Hoya
+
+### Rasante y giro del jugador
+
+Se usaron los [cinco recorridos entre Violeta y Gardenia](../core/violeta-lanes.ts). La guía recorre las curvas según la distancia y calcula la velocidad de entrada a partir de la curvatura y el estado del firme. Cada recorrido termina con 2,55 m de tangente sobre la salida. Se descuenta el tramo ya recorrido al pasar al siguiente enlace, también para anticipar la frenada.
+
+En el [ensayo de apoyo](../tests/violeta.test.ts) se muestrearon los doce coches cada 10 cm desde 8 m antes del punto de espera hasta la tangente de salida. Se compararon 15.732 posiciones con las mismas ruedas sobre el modelo del terreno sin perfil de carretera. La primera transición probada daba 11,66 mm de torsión máxima. Al extenderla a 20 m en ambos accesos de Gardenia bajó a 5,06 mm.
+
+| Máximo absoluto | Terreno directo | Firme modelado |
+|---|---:|---:|
+| Pendiente entre ejes | 6,79 % | 6,00 % |
+| Inclinación transversal | 5,60 % | 3,34 % |
+| Torsión diagonal del apoyo | 9,49 mm | 5,06 mm |
+| Variación de pendiente en 10 cm | 0,096 puntos porcentuales | 0,063 puntos porcentuales |
+
+El radio mínimo calculado fue de 5,48 m. Se compararon los ocho extremos del contorno con las normales de los cuatro enlaces originales. Los 296 puntos de los bordes quedaron fuera de los edificios de la muestra. Estas cifras miden la continuidad del modelo. Faltan cotas de campo para validar cómo se inclina la calle.
+
+Se recorrieron los tres itinerarios que desembocan en el paso de Violeta con los doce vehículos, en seco y con agua. Un controlador de prueba operó dirección, acelerador y freno sobre el modelo del jugador a 120 Hz. En los 72 recorridos se mantuvo el coche parado durante al menos un segundo, con el morro entre 2,52 y 2,74 m antes de la pintura. El error lateral máximo del eje trasero fue de 0,31 m. La carga mínima medida tras los primeros 50 pasos de integración fue de 1.189 N. Las 24 llegadas desde la entrada de sentido único de Gardenia tocaron la banda transversal con los neumáticos.
+
+Los [ensayos de neumáticos](../tests/mimosa.test.ts) incluyen los seis trazos de Violeta y Gardenia y los 39 de Mimosa. Se probaron 2.160 contactos centrados en la pintura, con menor agarre que en asfalto mojado, y 4.224 posiciones durante el paso por los ocho rebajes. La fracción de acera bajo la huella aumentó sin retroceder en los barridos.
+
+### Cruces ocupados
+
+- **Violeta**. En 32 combinaciones de sentido de giro, orden de actualización, lluvia y ocupación por el jugador, se lanzaron cinco turismos desde tres entradas. El jugador mantuvo el cruce cerrado durante 18 s en la mitad de las tandas. Los cinco terminaron en 51,1 s o menos. La separación mínima entre carrocerías fue de 1,28 m. La velocidad angular máxima fue de 0,61 rad/s y la aceleración lateral estimada de 2,07 m/s². En cuatro ensayos adicionales de tres turismos y un peatón, la separación mínima con el peatón fue de 3,21 m.
+- **Gardenia**. Dos coches detenidos sobre los pasos de Mimosa durante 190 s dejaban que los siguientes entrasen en el cruce sin poder salir. Se añadió una comprobación de la cola al otro lado de la curva. En las [cuatro repeticiones](../tests/gardenia.test.ts) con dos guaguas y tres turismos detrás, el primer coche de Gardenia conservó al menos 2,38 m respecto al límite de referencia de la boca. Se liberó la segunda salida 6 s después de la primera. Antes de 225 s los dos peatones habían cruzado y los tres turismos habían terminado de girar. Las separaciones mínimas medidas fueron de 3,29 m entre turismos, 1,91 m respecto a las guaguas y 2,93 m respecto a los peatones que cruzaban.
+
+### Huecos, persianas y luz de cruce
+
+Los [ensayos de geometría](../tests/street-wall.test.ts) compararon dos niveles de detalle. En tres bloques de Hoya coincidieron los huecos de los 306 balcones y las posiciones de los 140 paños de vidrio de las plantas retranqueadas y los patios. Se obtuvieron las catorce posiciones de persiana y 58 combinaciones distintas en las fachadas que tienen al menos tres huecos.
+
+| Hoya del Enamorado en calidad baja | Mismo encuadre en calidad alta |
+|---|---|
+| ![Balcones y ventanas iluminadas en calidad baja](media/hoya-balcones-baja.jpg) | ![Persianas, pasamanos y reflejos en alta](media/hoya-balcones-alta.jpg) |
+
+En 48 sectores se estudiaron 515 huellas adicionales de Catastro, 320 de ellas con un borde compartido. Se reconocieron 1.290 lados contando ambas caras. En calidad baja se omitió la decoración en 1.283 paños sin modificar el cierre. En alta se ahorraron 267.192 vértices en este ensayo de generación aislada. Para los 2.471 portales genéricos, la altura del vidrio sobre el terreno en sus dos extremos quedó entre 0,56 y 0,89 m. En 1.077 de ellos el terreno varió más de 4 cm de lado a lado. Falta verificar el encuentro con los umbrales y pavimentos reales.
+
+En Chrome, [la prueba de iluminación](../tools/check-apartments.mjs) compara las mismas ventanas en 52 paredes de al menos seis metros. Con cámara ortográfica fija y luz ambiente constante se cambia el encendido y se mide si el canal rojo aumenta más de 25 niveles en el hueco. En Hoya respondieron 58 de 216 ventanas y en Mimosa 55 de 243. No hubo discrepancias entre calidades en esta muestra. El encendido de cada habitación es simulado.
+
+En Violeta los faros dibujaban bandas verticales en la pared. El orden de los vértices de algunas fachadas dirigía la normal del cálculo de sombra al interior. Se conservó ese orden para las coordenadas del vidrio y se corrigió la normal. También se suavizaron los máximos nocturnos de los revestimientos conservando la proporción entre canales. El [control de luz](../tools/check-wall-light.mjs) compara el rojo de 6.033 píxeles de cuatro zonas despejadas con una segunda pasada de diagnóstico. Esta última aleja la sombra mediante un desplazamiento de profundidad, que se restaura antes de la captura. La mayor variación media entre píxeles horizontales vecinos pasó de 23,59 a 4,48 niveles en una escala de 255. Ningún píxel de la muestra final llegó a 250 en rojo.
+
+### Repetición local
+
+Con el entorno geográfico preparado, los [tres recortes de Mimosa](../geo/north.json) en la caché y Vite en el puerto 5173, se puede repetir la revisión.
+
+```sh
+.venv/bin/python geo/violeta.py --check
+.venv/bin/python geo/mimosa.py --check
+node --import tsx --test tests/violeta.test.ts tests/gardenia.test.ts tests/mimosa.test.ts tests/street-wall.test.ts
+node tools/check-menu-map.mjs
+node tools/check-apartments.mjs
+node tools/park-front.mjs --saramago --night --rain --jpeg diegoPilarMimosaCebra diegoPilarMimosaVioleta diegoPilarMimosaPlanoV
+node tools/park-front.mjs --night --rain --jpeg balconies frontage houses
+node tools/hillside.mjs --hoya --night --rain
+```
+
+### Pruebas desde el menú
+
+La revisión final de los edificios y la rasante incluyó 32 vistas en Chrome, con día seco y lluvia nocturna en calidades baja y alta, y dos vistas más junto al parque de Hoya con lluvia nocturna. En el [muestreo de la superficie combinada](../tools/check-mimosa.mjs) de Mimosa, Gardenia y Violeta se comprobaron 30.401 puntos de calzada, 225 de pintura y 480 de rebaje por vista cenital. Las diferencias máximas respecto de la cota calculada fueron de 16,18 mm, 0,66 mm y 4,21 mm, redondeadas hacia arriba. No se hallaron huecos en la muestra. En las ocho configuraciones del mapa se localizaron 27 salidas y los 38 trazos de los cuatro pasos.
+
+En la compilación local, Chrome completó estas sesiones nocturnas con lluvia y tráfico. Los cuatro informes registraron cero faltas, sin contactos ni calados. La prueba de Hoya es una comprobación corta de arranque y frenada en la vía de servicio.
+
+| Salida | Recorrido | Velocidad máxima | Frenadas |
+|---|---:|---:|---:|
+| Violeta hacia Gardenia | 18 m | 18,9 km/h | 2 |
+| Gardenia hacia Mimosa | 17 m | 18,5 km/h | 2 |
+| Mimosa hacia la parada 454 | 16 m | 17,7 km/h | 2 |
+| Hoya del Enamorado junto al colegio | 6 m | 15,9 km/h | 1 |
+
+Edge, Firefox y WebKit generaron sus doce informes en las mismas cuatro salidas. Las pruebas de navegador cubren la selección, la carga, los controles y la generación del informe. Los giros completos de Violeta se ensayaron por separado con el motor de física.
+
+En el Mac con Apple M2 Max se ejecutó `node tools/benchmark-desktop.mjs --violeta --night --trace-startup --trace-frames` y se repitió con `--low`. Cada configuración empezó con un perfil temporal que se reutilizó una vez. Se registraron ocho muestras de movimiento y frenada por arranque.
+
+| Calidad y lienzo | Perfil | Entrada desde el menú | Intervalos entre fotogramas | Máximo |
+|---|---|---:|---:|---:|
+| Alta, 1.920 × 1.080 | Nuevo | 12,969 s | 1.006 | 18,6 ms |
+| Alta, 1.920 × 1.080 | Reutilizado | 4,181 s | 1.028 | 18,7 ms |
+| Baja, 1.440 × 810 | Nuevo | 9,721 s | 1.276 | 10,4 ms |
+| Baja, 1.440 × 810 | Reutilizado | 2,577 s | 1.278 | 10,4 ms |
+
+Ningún intervalo medido superó 50 ms. Son intervalos de `requestAnimationFrame` durante una prueba corta. No se midió el tiempo de GPU por separado ni se controló la temperatura de las cachés del controlador.
+
 ## Gardenia, la línea 35 y los faros en Mimosa
 
 ### Rasante y conducción

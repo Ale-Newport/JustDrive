@@ -493,6 +493,29 @@ Las paradas [454](https://www.openstreetmap.org/node/4278485232) y [506](https:/
 
 Al reconstruir el sentido hacia La Ballena, la [primera vía](https://www.openstreetmap.org/way/159437280) permite salir por dos extremos. Solo el recorrido que empieza por el segmento −56863 alcanza Nardo en el orden de la relación. La guía verifica la continuidad antes de aceptar la ruta. Los [dos giros](../core/mimosa-line.ts) se ajustaron al barrido de una carrocería de 10,40 por 2,48 m. La espera mutua en la curva es una regla de la simulación. Los horarios y la prioridad observada en esa calle siguen sin confirmar.
 
+### Calle Violeta y la salida de Gardenia
+
+La [calle Violeta](https://www.openstreetmap.org/way/44886887) pasa por el nodo interno 31654 antes del [paso 4278485237](https://www.openstreetmap.org/node/4278485237). La simulación conserva el sentido único de Violeta y de [la entrada de Gardenia](https://www.openstreetmap.org/way/159554235) que llega desde el otro lado del cruce. [El tramo entre Violeta y Mimosa](https://www.openstreetmap.org/way/159554238) es de doble sentido en el grafo. Salen cinco recorridos dirigidos de tres entradas. La fecha de un objeto de OpenStreetMap no acredita la vigencia de un sentido ni la prioridad en la calle.
+
+El [extractor](../geo/violeta.py) usa los tres recortes de Mimosa de [IGN y CNIG](../geo/north.json) con las huellas digitales y las peticiones WMS archivadas en el manifiesto. El recorte abarca de 455670 a 456020 m este y de 3109890 a 3110160 m norte en EPSG 4083. La cuadrícula de consulta es de 0,10 m. El muestreo interpolado cada 2,5 cm facilita la comparación entre vuelos y no indica precisión topográfica.
+
+| Objeto | Máxima actualidad | 2021 | 2018 |
+|---|---|---|---|
+| Paso de Violeta | Cinco ejes, anchuras de 0,425 a 0,500 m | Cinco ejes a menos de 0,19 m de los anteriores | El detector no recupera franjas |
+| Banda de Gardenia | 0,475 m de ancho, 6,475 m visibles | 0,375 m de ancho | 0,500 m de ancho |
+
+Se conservaron los centros, anchuras y extremos aguas arriba del vuelo de máxima actualidad. En las franjas primera, segunda, cuarta y quinta se prolongó el extremo opuesto hasta la posición visible en 2021. El [archivo de medidas](../core/violeta.json) separa los tres vuelos. La pintura de Gardenia se representa como una banda transversal. La falta de una línea inequívoca en la aproximación de Violeta se resuelve reservando 1,15 m de margen antes de la pintura. Esta hipótesis se usa para la circulación simulada.
+
+![Paso de cinco franjas de Violeta visto cuesta abajo entre los portales del simulador](media/violeta-paso.jpg)
+
+El [firme](../core/violeta.ts) enlaza cuatro secciones de la red. La rasante longitudinal usa el modelo del terreno de 5 m filtrado en los dos ejes y una transición de 20 m en las bocas. Los radios de las esquinas, la anchura de las aceras, los dos rebajes, el bombeo, el desgaste del asfalto y los extremos bajo los coches se estiman. Se redujo el ancho tras comprobar las separaciones con los edificios de ambas aceras. No hay observaciones de campo para certificar estas dimensiones.
+
+### Huecos de Hoya y medianeras
+
+En los tres bloques de Hoya del Enamorado se mantienen las plantas principales, los patios y las plantas retranqueadas al cambiar de calidad. Las luces, los interiores, las persianas y los portales son ilustrativos. La semilla de la fachada se calcula a partir de sus dos extremos y la de cada hueco incluye su planta y su columna. Dos paredes del mismo ancho ya pueden mostrar habitaciones distintas.
+
+En las huellas adicionales de Catastro se comprueban los lados completos de los contornos en el sector y sus ocho vecinos. Cuando los extremos coinciden y los interiores quedan a lados opuestos, la [medianera](../apps/web/party-walls.ts) conserva el cierre opaco en ambos edificios. Así se evitan huecos iluminados y balcones dentro de la casa contigua al descargar un sector o cuando cambia la altura de una cubierta. Quedan fuera las coincidencias parciales, los muros de edificios personalizados y las separaciones que solo se aprecian en alzado.
+
 ### Cruce de Gardenia con Mimosa
 
 El nodo interno 57835 comunica [Mimosa](https://www.openstreetmap.org/way/159437280), [Gardenia](https://www.openstreetmap.org/way/159554238) y la [calle opuesta](https://www.openstreetmap.org/way/543792361). Las [doce trayectorias](../core/gardenia.ts) proceden de las opciones de la red local entre los cuatro brazos, sin cambios de sentido. Los puntos de control, el orden de entrada y los huecos de espera se ajustaron en el simulador. Faltan observaciones de los giros permitidos y las prioridades actuales.
