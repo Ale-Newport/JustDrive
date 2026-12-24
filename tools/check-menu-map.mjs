@@ -82,6 +82,7 @@ try {
         "Mimosa · Hacia la parada 506",
         "Gardenia · Cruce con Mimosa",
         "Violeta · Cruce con Gardenia",
+        "Violeta · Cruce con Nardo",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -375,6 +376,7 @@ try {
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
           30840, -30840, 20884, 20889, 20883, 20889, 19390, 56575, 19387,
           100014, 100012, 100015, 159648, 19377, 56859, -56863, 56957, 30849,
+          30851,
         ],
       );
       assert.equal(r.divider, 19);
@@ -382,7 +384,7 @@ try {
       assert.equal(r.albahaca, 18);
       assert.equal(r.archivero, 47);
       assert.equal(r.gregorioPaint, 72);
-      assert.equal(r.mimosaPaint, 38);
+      assert.equal(r.mimosaPaint, 45);
       assert.equal(r.ojedaPaint, 60);
       assert.equal(r.juanPaint, 22);
       assert.equal(r.patio403, true);

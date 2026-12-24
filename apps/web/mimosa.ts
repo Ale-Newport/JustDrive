@@ -1,4 +1,10 @@
 import {
+  nardoOutline,
+  nardoPaint,
+  nardoRims,
+  hortensiaWalk,
+} from "../../core/nardo.ts";
+import {
   violetaRims,
   violetaOutline,
   violetaWalk,
@@ -18,7 +24,7 @@ import { roundDeck } from "./round-deck.ts";
 // stops. This finish is illustrative and never changes the friction map.
 const { x, z, yaw } = mimosaAxis;
 export const mimosaFinish = `
-if(abs(gcPosition.x-45770.)<73.&&abs(gcPosition.z-9960.)<89.){
+if(gcPosition.x>45697.&&gcPosition.x<45894.&&abs(gcPosition.z-9960.)<89.){
  vec2 p=gcPosition.xz-vec2(${x},${z});
  vec2 axisM=vec2(${Math.cos(yaw).toFixed(7)},${Math.sin(yaw).toFixed(7)});
  float s=dot(p,axisM),q=dot(p,vec2(-axisM.y,axisM.x));
@@ -51,6 +57,21 @@ if(abs(gcPosition.x-45770.)<73.&&abs(gcPosition.z-9960.)<89.){
    shade*=1.-close*(paint?.66*smoothstep(.57,.84,chip):.43*seam);
    diffuseColor.rgb*=mix(1.,shade,weight);
  }
+ if((road||paint)&&s<22.&&s> -50.&&q< -27.&&q> -91.){
+   float ds=s+18.62-.074*(q+49.92);
+   float dq=q+49.91-.0126*(s+18.62)+2.94*(1.-smoothstep(-33.,-15.,s))-.09*min(0.,s+33.);
+   float along=1.-smoothstep(2.8,4.2,abs(ds));
+   float lateral=1.-smoothstep(2.2,3.8,abs(dq));
+   float travel=min(abs(abs(abs(ds)-1.56)-.93),abs(abs(dq)-.81));
+   float wear=(1.-smoothstep(.085,.51,travel))*(.61+.39*gcNoise(p*.41));
+   float line=along*smoothstep(-91.,-82.,q)*(1.-smoothstep(-34.,-27.,q));
+   float side=lateral*smoothstep(-50.,-40.,s)*(1.-smoothstep(12.,22.,s));
+   float binder=gcNoise(p*vec2(.84,.34));
+   float grit=grain*.53+gcNoise(p*9.15)*.47;
+   float shade=paint?1.-.39*wear-.52*smoothstep(.53,.86,grit):
+     .93+.18*binder-.19*wear-.21*smoothstep(2.51,3.24,abs(ds))*(1.-lateral);
+   diffuseColor.rgb*=mix(1.,shade+(grit-.5)*.51*(1.-smoothstep(.05,.22,length(fwidth(p)))),max(side,line));
+ }
  if((road||paint)&&s>0.&&s<148.&&abs(q)<5.2){
   float gutter=smoothstep(4.01,4.85,abs(q-.003*s+.21));
   float platform=1.-smoothstep(8.,39.,abs(s-(q>.5?64.:119.6)));
@@ -69,6 +90,19 @@ if(abs(gcPosition.x-45770.)<73.&&abs(gcPosition.z-9960.)<89.){
  }
 }
 `;
+export const nardoScene = roundDeck({
+  centre: mimosaCentre,
+  island: [],
+  outline: nardoOutline,
+  rims: nardoRims,
+  paint: nardoPaint,
+  slab: mimosaSlab,
+  walks: [hortensiaWalk],
+  medians: [],
+  widths: [2.2, 3.1, 2.4, 2.55],
+  posts: [],
+  tactile: [false],
+});
 export const violetaScene = roundDeck({
   centre: mimosaCentre,
   island: [],

@@ -219,6 +219,7 @@ function pilarPlan() {
     has("--mimosa-454") ||
     has("--mimosa-506") ||
     has("--gardenia") ||
+    has("--nardo") ||
     has("--violeta") ||
     has("--ojeda") ||
     has("--ojeda-nardo") ||

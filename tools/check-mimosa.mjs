@@ -1,3 +1,4 @@
+import { nardoPaint } from "../core/nardo.ts";
 import { violetaPaint } from "../core/violeta.ts";
 import {
   mimosaPoint,
@@ -13,14 +14,14 @@ export function checkMimosa(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
     45696,
-    45846,
+    45894,
     9884,
     10052,
     true,
   );
   const test = (p, h, key, tol = 0.024) =>
     check(p, net.height(p.x, p.z) + h, key, tol, 0.38);
-  for (let u = -64; u <= 73; u += 0.28)
+  for (let u = -64; u <= 121; u += 0.28)
     for (let v = -74; v <= 89; v += 0.31) {
       const p = mimosaPoint(u, v);
       if (
@@ -37,7 +38,7 @@ export function checkMimosa(world, net) {
   for (const {
     a: [x, z],
     b: [u, v],
-  } of [...mimosaPaint, ...violetaPaint])
+  } of [...mimosaPaint, ...violetaPaint, ...nardoPaint])
     for (let i = 1; i <= 5; i++)
       test(
         mimosaPoint(x + ((u - x) * i) / 6, z + ((v - z) * i) / 6),

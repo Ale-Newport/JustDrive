@@ -1,3 +1,4 @@
+import { nardoOutline, nardoPaint } from "../../core/nardo.ts";
 import { violetaOutline, violetaPaint } from "../../core/violeta.ts";
 import { mimosaOutline, mimosaPoint, mimosaPaint } from "../../core/mimosa.ts";
 import {
@@ -128,7 +129,7 @@ export function district(net: Network) {
       juanPaint.set(width, shape);
     }
   }
-  for (const outline of [mimosaOutline, violetaOutline]) {
+  for (const outline of [mimosaOutline, violetaOutline, nardoOutline]) {
     for (const [i, v] of outline.entries()) {
       const { x, z } = mimosaPoint(...v);
       if (!i) juanDeck.moveTo(x, z);
@@ -136,7 +137,11 @@ export function district(net: Network) {
     }
     juanDeck.closePath();
   }
-  for (const { a, b, width } of [...mimosaPaint, ...violetaPaint]) {
+  for (const { a, b, width } of [
+    ...mimosaPaint,
+    ...violetaPaint,
+    ...nardoPaint,
+  ]) {
     const shape = juanPaint.get(width) ?? new Path2D(),
       p = mimosaPoint(...a),
       q = mimosaPoint(...b);

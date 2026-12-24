@@ -16,7 +16,12 @@ import {
   wallLayout,
 } from "./street-wall.ts";
 import { mimosaTrim, mimosaWalk } from "../../core/mimosa.ts";
-import { mimosaScene, mimosaFinish, violetaScene } from "./mimosa.ts";
+import {
+  mimosaScene,
+  mimosaFinish,
+  violetaScene,
+  nardoScene,
+} from "./mimosa.ts";
 import { ojedaScene, ojedaFinish } from "./ojeda.ts";
 import { ojedaWays, ojedaTrim, ojedaWalk } from "../../core/ojeda.ts";
 import { cityBlocks, ramblasPart } from "../../core/ramblas.ts";
@@ -2218,6 +2223,16 @@ export class World {
       );
     if (net.palmas && (cx === 286 || cx === 287) && (cz === 62 || cz === 63))
       ramblasPlaza(props, net, inside, trees, this.quality > 0);
+    if (net.palmas && cx === 286 && cz >= 61 && cz <= 62)
+      nardoScene(
+        b,
+        props,
+        trees,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
     if (net.palmas && cx >= 285 && cx <= 286 && cz >= 61 && cz <= 62)
       violetaScene(
         b,

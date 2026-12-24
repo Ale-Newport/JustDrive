@@ -802,6 +802,14 @@ export const venues: (Point & {
     reverse: true,
   },
   {
+    name: "Violeta · Cruce con Nardo",
+    way: 44886887,
+    area: "Siete Palmas",
+    ...at(10, -49.56, mimosaAxis),
+    yaw: mimosaAxis.yaw - Math.PI + 0.0126,
+    road: at(10, -49.56, mimosaAxis),
+  },
+  {
     name: "Violeta · Cruce con Gardenia",
     way: 44886887,
     area: "Siete Palmas",

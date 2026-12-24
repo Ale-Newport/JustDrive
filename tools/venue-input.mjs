@@ -2,6 +2,7 @@
 export const startName = [
   ["--mimosa-454", "Mimosa · Hacia la parada 454"],
   ["--mimosa-506", "Mimosa · Hacia la parada 506"],
+  ["--nardo", "Violeta · Cruce con Nardo"],
   ["--violeta", "Violeta · Cruce con Gardenia"],
   ["--gardenia", "Gardenia · Cruce con Mimosa"],
   ["--ojeda", "Domingo Rodríguez Ojeda · Desde Las Ramblas"],

@@ -1985,7 +1985,8 @@ try {
         }
         if (
           name === "diegoPilarMimosaPlan" ||
-          name === "diegoPilarMimosaPlanoV"
+          name === "diegoPilarMimosaPlanoV" ||
+          name === "diegoPilarMimosaPlanoN"
         ) {
           const { checkMimosa } = await import("/tools/check-mimosa.mjs");
           coverage = checkMimosa(view.world, net);
@@ -3220,6 +3221,38 @@ try {
           2,
           [72, -47, 76],
           [71.99, -47, 0],
+          23,
+        ],
+        [
+          "diegoPilarMimosaNardo",
+          30851,
+          2,
+          [7, -49.59, 1.56],
+          [-21, -50, 1.26],
+          23,
+        ],
+        [
+          "diegoPilarMimosaPasoH",
+          30851,
+          2,
+          [-19, -50.34, 1.58],
+          [-33, -52.92, 1.24],
+          23,
+        ],
+        [
+          "diegoPilarMimosaBus",
+          229030,
+          2,
+          [-15.89, -32.8, 1.62],
+          [-18, -57, 1.47],
+          23,
+        ],
+        [
+          "diegoPilarMimosaPlanoN",
+          30851,
+          2,
+          [-15, -50, 56],
+          [-15.01, -50, 0],
           23,
         ],
         ["diegoPilarMimosaPlan", 56860, 2, [63, 1, 112], [62.99, 1, 0], 23],
@@ -4740,6 +4773,8 @@ try {
       56860: 159437280,
       30849: 44886887,
       30850: 44886887,
+      30851: 44886887,
+      229030: 1327239091,
       227822: 1325863158,
       229004: 1327239083,
       20883: 32879957,
