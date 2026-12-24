@@ -1,5 +1,33 @@
 # Validación de JustDrive
 
+## Cinco brazos de Gregorio Toledo
+
+### Tres carriles y 25 recorridos
+
+El [ensayo de conducción](../tools/gregorio-drive.mjs) utiliza el mismo modelo de cuatro ruedas que la conducción libre, con dirección y pedales guiados. Se recorrió una vuelta completa a cada uno de los radios de 26,44, 31,02 y 35,55 m, con un objetivo de 25 km/h. También se ensayaron las cinco salidas desde cada entrada, incluidas las vueltas para regresar al mismo brazo. En los enlaces se pidieron 18 km/h y en la incorporación de Manzanilla 15 km/h. El conductor automático reduce la consigna al prever un giro cerrado.
+
+Los doce coches repitieron cada trayectoria en seco y con una película de agua simulada de 3,2 mm. Las 72 vueltas y los 600 enlaces suman unos 101,53 km de guía. El error máximo del centro de la carrocería fue de 0,376 m y la carga vertical mínima fue de 1.404 N por rueda. Ningún vehículo tocó los bordillos en estas pruebas. La tanda de [480 recorridos desde el paseo de Archivero](../tools/profesor-drive.mjs) también se completó.
+
+Una primera transición radial de la rasante introducía casi 5 mm de torsión al pasar del anillo a la bajada de Archivero. Se prolongó el perfil transversal de las dos calzadas por los pasos altos. Al repetir los 21.696 planos de contacto de Archivero, el máximo bajó a 1,33 mm redondeado al alza. En el anillo, los [25.920 planos de contacto](../tests/gregorio.test.ts) dieron máximos de 5,80 % longitudinal, 1,95 % transversal y 2,57 mm de torsión. Se comprobaron 20.448 apoyos sobre pintura, 7.392 junto a los rebajes y 52.026 posiciones del contorno de un vehículo en los giros.
+
+### Colas en Manzanilla y peatones
+
+En la primera serie de [encuentros entre turismos](../tools/gregorio-flow.mjs), un coche que salía hacia Manzanilla se detenía delante de otro que esperaba para entrar. La prolongación recta de la salida cruzaba el carril contrario. Se comprobó el barrido de las dos curvas y se acotó esa excepción a los coches guiados que se encuentran de frente en el mismo tramo. El jugador conserva la comprobación de proximidad.
+
+Se repitieron 2.500 encuentros entre entradas contiguas con cinco desfases, dos órdenes de actualización, las cinco salidas para cada coche y ambos firmes. Los dos coches acabaron el recorrido en todos los ensayos. La separación mínima de las carrocerías fue de 0,523 m. En otros diez casos se mantuvo el carril ocupado durante 15 s. Las cinco entradas dejaron entre 0,848 y 0,850 m delante del parachoques y reanudaron la marcha.
+
+En los [siete pasos](../tools/gregorio-walk.mjs) se probaron ocho sentidos de circulación, ocho vehículos del tráfico simulado, siete tiempos de llegada y dos firmes. De los 896 casos, 489 incluyeron una parada mientras estaba presente el peatón. El margen mínimo al detenerse fue de 0,31 m respecto al límite modelado. La separación mínima con la envolvente de 58 cm del peatón fue de 1,52 m. Las medidas se refieren a los escenarios ensayados. Faltan aforos y comprobaciones de campo.
+
+### Renderizado y conducción libre
+
+Se corrigió una superposición de 14 cm de la mediana de Archivero sobre la calzada. Se probaron [diez vistas](../tools/park-front.mjs) en Chrome con dos calidades, de día en seco y de noche con lluvia. En cada combinación se [comprobaron 63.465 alturas de la malla](../tools/check-gregorio.mjs) de la calzada, la pintura, el césped y los rebajes. Ninguna superó la tolerancia de su categoría. En las pruebas de noche se registraron hasta siete haces por celda, sin superar el presupuesto de ocho. Las imágenes de tráfico se prepararon con cinco coches y el movimiento de peatones activo.
+
+![Glorieta y aproximaciones en la prueba de lluvia nocturna](media/gregorio-lluvia.jpg)
+
+El [mapa ampliado](../tools/check-menu-map.mjs) mostró las 72 piezas de pintura de los siete pasos en ocho configuraciones y encontró las 17 salidas consultadas. En Chrome, sobre la compilación local con tráfico y lluvia nocturna, se hicieron dos aceleraciones y dos frenadas desde cada salida. En Juan Carlos I se midieron 16 m y una máxima de 17,7 km/h, en Pintor Felo Monzón 17 m y 18,3 km/h y en la subida de Archivero 16 m y 17,5 km/h. Los tres informes quedaron sin calados ni incidencias. Se probaron también las dos entradas y la salida del centro comercial en Edge, Firefox y WebKit, con generación de los nueve informes.
+
+En Electron, sobre el M2 Max a 1.920 × 1.080, la entrada desde Juan Carlos I tardó 6,444 s desde el menú con perfil nuevo y 3,690 s al reutilizarlo. Se midieron 848 y 846 intervalos entre cuadros en dos pruebas breves. Los máximos fueron de 25,4 y 25,3 ms. El resultado depende del equipo y de la caché. Los instaladores públicos 0.3.0 son anteriores a estos cambios.
+
 ## Paseo completo entre los cuatro pasos de Archivero
 
 ### Desnivel y apoyo de los doce coches

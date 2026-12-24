@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, busca **Gregorio Toledo** para [entrar desde Juan Carlos I o Pintor Felo Monzón](docs/uso.md#rotonda-de-gregorio-toledo). Los cinco accesos se unen en un anillo de tres carriles. Prueba la salida hacia Archivero para continuar hasta Hoya del Enamorado.
+
+![Rotonda de Gregorio Toledo en JustDrive, con la entrada de Pintor Felo Monzón en primer plano](docs/media/gregorio-toledo.jpg)
+
 Busca **Archivero** en **Conducción libre** para elegir entre [cuatro puntos de partida](docs/uso.md#archivero-desde-gregorio-toledo). Prueba **Bajada desde Gregorio Toledo** con tráfico para pasar junto a la parada 606 y acercarte a la glorieta de Albahaca. En la calzada de subida puedes practicar cómo arrancar en pendiente antes del paso superior.
 
 ![Bajada de Archivero junto al paseo hacia Hoya del Enamorado en JustDrive](docs/media/archivero-desde-arriba.jpg)

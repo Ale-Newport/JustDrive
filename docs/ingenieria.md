@@ -51,6 +51,26 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Rotonda de Gregorio Toledo
+
+El [perfil del anillo](../core/gregorio.ts) toma 96 azimuts en el MDT de 5 m. La altura procede del radio de 30,5 m y la pendiente transversal se estima entre 26 y 35 m. Las dos series se filtran circularmente y se interpolan con derivadas compartidas. En las dos calzadas de Archivero se prolonga la pendiente transversal del paseo al cruzar el paso superior. La [malla](../apps/web/gregorio.ts) usa una sola superficie con hueco central para evitar solapes al girar. Las aristas virtuales que unen las bocas quedan fuera del cálculo de bordillos.
+
+La [pintura](../core/gregorio.ts) conserva las interrupciones del [vuelo reciente](palmas.md#rotonda-de-gregorio-toledo). El mapa, las mallas y el área de los cuatro apoyos parten de los mismos trazos. La altura visual de la pintura evita parpadeos y el espesor físico simulado alcanza 1 mm cuando se cubre toda la huella.
+
+Las [25 trayectorias](../core/gregorio-lanes.ts) se parametrizan por distancia. Cada una recorre una secuencia válida de tramos del grafo y enlaza con el carril exterior. Dos primeras salidas muy próximas tienen una curva propia para evitar una vuelta de más. La cesión utiliza la distancia al punto de cruce con la línea de entrada. En Manzanilla los dos sentidos comparten el paso y su identificador local negativo. Se conserva el control de colisión ante el jugador incluso donde los dos recorridos guiados dejan margen para pasar en paralelo.
+
+Para repetir los [ensayos de conducción y tráfico](pruebas.md#cinco-brazos-de-gregorio-toledo) con los datos preparados, ejecuta desde la raíz los siguientes comandos. El primero necesita los originales del IGN y el extracto de OSM en la caché.
+
+```sh
+.venv/bin/python geo/gregorio.py --check
+node --import tsx --test tests/gregorio.test.ts
+node --import tsx tools/gregorio-drive.mjs --full
+node --import tsx tools/gregorio-flow.mjs --full
+node --import tsx tools/gregorio-walk.mjs --full
+```
+
+Con Vite en el puerto 5173, usa `node tools/check-menu-map.mjs` y `node tools/park-front.mjs --saramago --jpeg diegoPilarGregorioPlan diegoPilarGregorioVista diegoPilarGregorioNorte`. Repite con `--low` y con `--night --rain`. Las salidas de las pruebas de navegador y escritorio aceptan `--gregorio-north` y `--gregorio-south`.
+
 ## Apoyos y esperas en Archivero
 
 Al salir de la zona de influencia de la glorieta, el cambio al terreno sin filtrar descargaba una de las ruedas en la bajada. La [rasante de Archivero](../core/profesor-grade.ts) se calcula ahora sobre dos perfiles separados 21,42 m, con muestras cada 5 m, filtro binomial y tramos de Hermite. Entre las calzadas se interpola la altura. Los perfiles alcanzan los 210 m desde el paso de la glorieta de Albahaca. Entre los metros 183 y 207, pasados los pasos superiores, se vuelve gradualmente al relieve exterior. El peralte añadido de hasta el 2 % es una aproximación. La suspensión conserva sus parámetros.

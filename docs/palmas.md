@@ -470,6 +470,33 @@ En [el talud](../geo/reina_talud.py) el desplazamiento del cruce es de −0,84 y
 
 La alineación del [muro 623585854](https://www.openstreetmap.org/way/623585854) procede de OSM. Para el [suelo de la ladera](../geo/reina_sur.py) se excluyeron los muros, la escalera y la plataforma de aparcamiento. En 4.514 celdas de un metro cuadrado, al menos el 24 % de las muestras quedó por debajo del umbral de luminosidad. Se usan el contraste, la oscuridad y el predominio del verde para variar el aspecto de piedras, matas y suelo seco. La sombra también oscurece la imagen. Son estimaciones visuales, al igual que la altura del muro, sus dos hiladas, las luminarias, las fachadas, las plazas y el peralte. Quedan por contrastar en la calle los rebajes, los extremos ocultos, el relieve y la posición de los elementos verticales.
 
+### Rotonda de Gregorio Toledo
+
+En la rotonda de Doctor Gregorio Toledo Rodríguez se encuentran la avenida Juan Carlos I, los dos brazos de Archivero Joaquín Blanco Montesdeoca, Prolongación Manzanilla y la avenida Pintor Felo Monzón. El [anillo de OSM](https://www.openstreetmap.org/way/31538772) sigue formando parte del grafo. La [calzada de detalle](../core/gregorio.ts) une los cinco brazos y el paseo reconstruido hacia Hoya del Enamorado.
+
+El [extractor](../geo/gregorio.py) compara tres recortes del PNOA del IGN de 2.200 por 2.200 píxeles solicitados a 10 cm por píxel en EPSG 4083. Las URL y huellas están en [north.json](../geo/north.json) y los [ajustes por vuelo](../core/gregorio.json) se guardan por separado. En cada recorte se busca el borde claro de la isleta sobre 1.440 direcciones y se ajusta un círculo minimizando la influencia de valores extremos.
+
+| Vuelo | Direcciones retenidas | Radio ajustado | Desviación radial mediana | Percentil 95 | Trazos de los dos separadores |
+|---|---:|---:|---:|---:|---:|
+| Máxima actualidad | 1.398 | 24,170 m | 0,057 m | 0,482 m | 23 y 24 |
+| 2021 | 1.397 | 24,221 m | 0,046 m | 0,666 m | 23 y 27 |
+| 2018 | 1.242 | 24,155 m | 0,123 m | 1,094 m | 24 y 21 |
+
+La desviación mide cuánto se aparta la muestra del círculo dentro de cada imagen. La incertidumbre de la posición en la calle también depende de la ortorrectificación y del relieve. Para conducir se usan el círculo y las discontinuas del vuelo más reciente. Los intervalos a unos 28,7 y 33,35 m del centro cambian de posición entre vuelos. Se dejan abiertos los huecos sin evidencia reciente.
+
+En las cuatro entradas con línea visible se detectan 31 rectángulos de cesión. La sombra de la entrada de Pintor Felo Monzón impide ajustar una quinta línea. La simulación estima allí la espera a 39 m del centro. Las nueve figuras triangulares, los bordes de las bocas, el ancho de la pintura curva y el enlace entre calzadas se interpretaron a partir del recorte actual.
+
+| Paso | Ejes de franja visibles en entrada y salida | Origen de la posición |
+|---|---|---|
+| Juan Carlos I | 10 y 10 | [Entrada](https://www.openstreetmap.org/node/1716712430) y [salida](https://www.openstreetmap.org/node/1716712633) |
+| Archivero al noroeste | 9 y 7 | [Entrada](https://www.openstreetmap.org/node/361069830) y [salida](https://www.openstreetmap.org/node/1716711815) |
+| Pintor Felo Monzón | 10 y 10 | [Entrada](https://www.openstreetmap.org/node/4278024263) y [salida](https://www.openstreetmap.org/node/4278024266) |
+| Prolongación Manzanilla | 7 en un solo paso de doble sentido | Ortofoto de máxima actualidad |
+
+Los siete pasos añaden 63 ejes de franja, con 67 fragmentos y otros cinco de línea de detención. El contraste con los dos huecos contiguos permite seguir las franjas bajo la sombra. Vehículos y árboles aún ocultan partes de los pasos. Los seis nodos del extracto llevan la etiqueta de pavimento táctil. Su forma y la altura de los catorce rebajes se han estimado. Los dos [pasos de Archivero al sureste](#extremo-de-gregorio-toledo) se obtienen del levantamiento del paseo.
+
+En la isleta se distinguen cuatro sectores oscuros alrededor del césped. Se han representado como parterres de follaje granate. El [primero de los cuatro árboles](https://www.openstreetmap.org/node/11170773684) y los tres nodos siguientes fijan los troncos. El porte de las palmeras, las texturas, las doce luminarias, las zonas verdes de los refugios y las pendientes transversales son interpretaciones. Falta contrastar los taludes, el alumbrado y los obstáculos desde la calle.
+
 ### Extremo de Gregorio Toledo
 
 Los pasos altos de [bajada](https://www.openstreetmap.org/node/1709963727) y [subida](https://www.openstreetmap.org/node/4278326029) están a unos 181 m de los pasos de la glorieta de Albahaca. Ambos nodos de OSM indican pavimento táctil. Las dimensiones de las cuatro superficies táctiles se han estimado. En el enlace lateral de Albahaca se interrumpe el bordillo para dejar libre el giro.

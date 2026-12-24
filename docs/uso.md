@@ -4,6 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Rotonda de Gregorio Toledo
+
+En la web, abre **Conducción libre → Punto de partida** y busca **Gregorio Toledo**. Las dos salidas comienzan unos 32 m antes de los pasos de peatones. Activa **Tráfico** para practicar la aproximación y la espera.
+
+- **Entrada desde Juan Carlos I** permite ver primero el paso de peatones y después los triángulos de cesión. Si sigues por el anillo, encontrarás el brazo de Archivero que sale hacia el noroeste, Prolongación Manzanilla y Pintor Felo Monzón. El siguiente brazo de Archivero baja hacia la parada 606 y Albahaca.
+- **Entrada desde Pintor Felo Monzón** queda frente a la isleta de las cuatro palmeras. La primera salida lleva a la bajada de Archivero. Observa si queda sitio antes del paso de salida y repite la aproximación con lluvia.
+
+![Paso de peatones desde Juan Carlos I y coches circulando por el anillo](media/gregorio-juan-carlos.jpg)
+
+El mapa ampliado muestra la pintura utilizada en la simulación. El [análisis de las ortofotos](palmas.md#rotonda-de-gregorio-toledo) deja huecos en algunas franjas y en la línea de cesión. La posición de las farolas, la pendiente transversal y las trayectorias del tráfico son estimaciones. El examen fiel sigue deshabilitado.
+
 ### Archivero desde Gregorio Toledo
 
 En la parte alta del paseo se puede elegir **Archivero · Bajada desde Gregorio Toledo** o **Archivero · Subida hacia Gregorio Toledo** en **Conducción libre → Punto de partida**. Activa **Tráfico** para practicar con peatones y guaguas. Las otras dos salidas de Archivero están cerca de la glorieta de Profesor Reina y Albahaca.
@@ -15,7 +26,7 @@ En la parte alta del paseo se puede elegir **Archivero · Bajada desde Gregorio 
 
 ![Poste de la 606 y línea 35 hacia La Ballena en una prueba de llegada](media/archivero-606.jpg)
 
-La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, termina la simulación del servicio más arriba de la 597, antes del paso superior. La [reconstrucción detallada](palmas.md#extremo-de-gregorio-toledo) llega hasta los pasos. La rotonda de Doctor Gregorio Toledo Rodríguez conserva la geometría general del mapa.
+La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, termina la simulación del servicio más arriba de la 597, antes del paso superior. Los [pasos altos de Archivero](palmas.md#extremo-de-gregorio-toledo) enlazan con la rotonda de Doctor Gregorio Toledo Rodríguez.
 
 ### Las dos calzadas de Archivero
 
