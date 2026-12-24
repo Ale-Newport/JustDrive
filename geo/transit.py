@@ -93,10 +93,10 @@ def extract():
         osm.filter.TagFilter(("highway", "bus_stop"))
     ):
         ref = node.tags.get("ref")
-        if ref not in ("663", "670", "597", "606", "595", "608"):
+        if ref not in ("663", "670", "597", "606", "595", "608", "403", "404"):
             continue
         x, y = t(node.location.lon, node.location.lat)
-        if not (45700 < x - 410000 < 46200 and 10300 < 3120000 - y < 10940):
+        if not (45700 < x - 410000 < 46200 and 10050 < 3120000 - y < 10940):
             continue
         stops[node.id] = dict(
             ref=int(ref),
@@ -116,10 +116,19 @@ def extract():
         ]
         north = rel.id == 18196120
         assert [p["ref"] for p in platforms] == (
-            [595, 663, 597] if north else [606, 670, 608]
+            [595, 663, 597, 404] if north else [403, 606, 670, 608]
         )
-        start, end = (158895473, 32879977) if north else (32879957, 158895473)
+        outer = platforms[-1 if north else 0]
+        assert outer["id"] == (4278485226 if north else 4278485220)
+        assert outer["shelter"] == "no"
+        # Include every platform between the limits, even if a future
+        # extract adds another stop outside the current filter.
+        nodes = [m.ref for m in rel.members if m.type == "n"]
+        a, b = nodes.index(platforms[0]["id"]), nodes.index(platforms[-1]["id"])
+        assert nodes[a : b + 1] == [p["id"] for p in platforms]
+        start, end = (158895473, 246155244) if north else (31538779, 158895473)
         section = ways[ways.index(start) : ways.index(end) + 1]
+        assert (1327239083 if north else 1326103772) in section
         assert 44886592 in section and 1248256105 in section
         routes.append(
             dict(id=rel.id, destination=rel.tags["to"], ways=section, stops=platforms)

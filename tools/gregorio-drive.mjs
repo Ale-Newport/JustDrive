@@ -1,3 +1,4 @@
+import { archTurn } from "../core/archivero-turn.ts";
 // node --import tsx tools/gregorio-drive.mjs [--full]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
@@ -101,26 +102,48 @@ function run(key, point, length, speed, turn = false) {
     JSON.stringify({ key, count, length, maxError, minLoad, minRim, onPaint }),
   );
 }
-for (const r of [26.44, 31.02, 35.55])
-  run("R" + r, (s) => gregorioPosition(0.68 - s / r, r), 2 * Math.PI * r, 25);
-for (const [i, e] of gregorioEntries.entries())
-  for (const [j, x] of gregorioExits.entries()) {
-    const route = extend(gregorioRoute(net, e, x), [], []);
+if (process.argv.includes("--albahaca")) {
+  for (const [edge, next] of [
+    [-57046, -57045],
+    [20883, 57045],
+  ]) {
+    const route = extend(archTurn(net, edge, next), [], []);
     const first = route.position(0),
       last = route.position(route.length);
-    const start = i === 2 ? 81 : 0,
-      finish = route.length - (j === 2 ? 81 : 0);
-    const point = (s) =>
-      s < 0
-        ? at(s, 0, first)
-        : s > route.length
-          ? at(s - route.length, 0, last)
-          : route.position(s);
     run(
-      i + "-" + j,
-      (s) => point(s + start),
-      finish - start,
-      i === 2 ? 15 : 18,
-      true,
+      "Albahaca " + edge,
+      (s) =>
+        s < 0
+          ? at(s, 0, first)
+          : s > route.length
+            ? at(s - route.length, 0, last)
+            : route.position(s),
+      route.length,
+      16,
     );
   }
+} else {
+  for (const r of [26.44, 31.02, 35.55])
+    run("R" + r, (s) => gregorioPosition(0.68 - s / r, r), 2 * Math.PI * r, 25);
+  for (const [i, e] of gregorioEntries.entries())
+    for (const [j, x] of gregorioExits.entries()) {
+      const route = extend(gregorioRoute(net, e, x), [], []);
+      const first = route.position(0),
+        last = route.position(route.length);
+      const start = i === 2 ? 81 : 0,
+        finish = route.length - (j === 2 ? 81 : 0);
+      const point = (s) =>
+        s < 0
+          ? at(s, 0, first)
+          : s > route.length
+            ? at(s - route.length, 0, last)
+            : route.position(s);
+      run(
+        i + "-" + j,
+        (s) => point(s + start),
+        finish - start,
+        i === 2 ? 15 : 18,
+        true,
+      );
+    }
+}

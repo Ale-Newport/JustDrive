@@ -1,3 +1,4 @@
+import { archTurn } from "./archivero-turn.ts";
 import { gregorio, manzanillaWalk } from "./gregorio.ts";
 import {
   chooseGregorio,
@@ -7,7 +8,7 @@ import {
   gregorioTravel,
 } from "./gregorio-lanes.ts";
 import { archQueue } from "./archivero-queue.ts";
-import { archWalk } from "./archivero.ts";
+import { archWalk, archAxis } from "./archivero.ts";
 import { profesorRadius } from "./profesor-road.ts";
 import {
   chooseProfesor,
@@ -653,6 +654,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          archTurn(net, i, a.next) ??
           chooseGregorio(net, i, this.random) ??
           chooseProfesor(net, i, this.random) ??
           estateLane(net, i, a.next) ??
@@ -1155,6 +1157,18 @@ export class Traffic {
           d > 4.5
         )
           gap = Math.min(gap, d - 4.1);
+        // A bus pulling out of 606 crosses the return from Albahaca.
+        // Hold the approach before its swept rear corner reaches the
+        // taper. Once committed, let the turning car clear the junction.
+        if (
+          (i === -57046 || i === -57045) &&
+          (bus.edge === 20883 || bus.edge === 20884)
+        ) {
+          const { u } = frame(bus, archAxis);
+          const room = frame(a, archAxis).q - 10.5;
+          if (u > -56 && u < -26 && bus.platform === undefined && room > -1.6)
+            gap = Math.min(gap, 3.1 + room);
+        }
         const { along, right } = local(bus, a);
         // Keep following distance along the arc even before the front
         // vehicle is directly in the follower's field of view.
@@ -1214,7 +1228,12 @@ export class Traffic {
           leg = outgoing;
           reach += net.len(leg);
         }
-        if (onProfesor(a.lane))
+        if (onGregorio(a.lane))
+          gap = Math.min(
+            gap,
+            gregorioGap(a.lane, a, bus, spec?.length ?? 4.6, this.wet),
+          );
+        else if (onProfesor(a.lane))
           gap = Math.min(
             gap,
             profesorGap(a.lane, a, bus, spec?.length ?? 4.6, this.wet),

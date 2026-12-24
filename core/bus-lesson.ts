@@ -8,8 +8,8 @@ import { cars, step, type Input, type Vehicle } from "./vehicle.ts";
 
 export function busSite(net: Network) {
   const site = approach(net, venues[7].name);
-  const south = busPaths(net).find((p) => p.stops[1].ref === 670);
-  const north = busPaths(net).find((p) => p.stops[1].ref === 663);
+  const south = busPaths(net).find((p) => p.stops.some((s) => s.ref === 670));
+  const north = busPaths(net).find((p) => p.stops.some((s) => s.ref === 663));
   if (!site || !north || !south) return;
   return { edge: site.edge, t: site.t, north, south };
 }
@@ -39,9 +39,13 @@ export class BusLesson {
   opposite: Bus;
   private tail: number;
   constructor(site: Site, c: Vehicle) {
-    const stop = site.south.stops[1].station;
+    const stop = site.south.stops.find((s) => s.ref === 670)!.station;
     this.lead = new Bus(site.south, stop - 35, 5.2);
-    this.opposite = new Bus(site.north, site.north.stops[1].station - 17, 3.8);
+    this.opposite = new Bus(
+      site.north,
+      site.north.stops.find((s) => s.ref === 663)!.station - 17,
+      3.8,
+    );
     this.tail = local(site.south.at(stop), albahaca).along + busBody.length / 2;
     this.position(c);
   }

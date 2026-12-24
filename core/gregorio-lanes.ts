@@ -249,6 +249,28 @@ export function chooseGregorio(net: Network, i: number, random: () => number) {
       gregorioExits[Math.floor(random() * arms.length)],
     );
 }
+// A 10.4 m bus waiting at either yield line would cover the preceding
+// zebra. Reserve a longer arc before the front passes the pedestrian bar.
+export function gregorioConflict(
+  merge: number,
+  b: Pose & { t?: number; lane?: Lane; v?: number },
+  wet: boolean,
+) {
+  const r = radius(b);
+  if (r < 24.15 || r > 40.6) return false;
+  if (
+    onGregorio(b.lane) &&
+    b.t !== undefined &&
+    gregorioTravel(b.lane, b.t) < b.lane.bar - 1.6
+  )
+    return false;
+  const delta = bearing(b) - merge;
+  const lead = 35.55 * Math.atan2(Math.sin(delta), Math.cos(delta));
+  return (
+    lead > -10 &&
+    lead < Math.max(33, 19 + (wet ? 7.4 : 6.7) * Math.max(0, b.v ?? 0))
+  );
+}
 export function gregorioGap(
   lane: Guide,
   a: Pose & { t: number },

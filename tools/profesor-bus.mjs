@@ -15,6 +15,8 @@ import { profesorPoint } from "../core/profesor-road.ts";
 const full = process.argv.includes("--full");
 const observer = { ...profesorPoint(55, 40), yaw: 0, v: 0, index: 0 };
 const paths = busPaths(net);
+// Keep the encounter at Profesor Reina when the upstream line changes.
+const approach = paths[1].entries.find((e) => e.archivero).station - 20.895;
 function run(dir, i, j, delay, wet) {
   const tr = new Traffic(net, 0, 85, wet);
   const edge = profesorEntries[i];
@@ -33,7 +35,7 @@ function run(dir, i, j, delay, wet) {
     wait: 0,
     done: false,
   };
-  const bus = new Bus(paths[dir], dir ? 196 : 701, 3.8);
+  const bus = new Bus(paths[dir], dir ? approach : 701, 3.8);
   const state = () => ({
     dir,
     i,
@@ -66,7 +68,7 @@ function run(dir, i, j, delay, wet) {
       if (!d) throw Error("Contacto " + JSON.stringify(state()));
     }
     if (!onProfesor(car.lane)) tr.agents.length = 0;
-    if (!car.lane && bus.actor.travel > (dir ? 296 : 826))
+    if (!car.lane && bus.actor.travel > (dir ? approach + 100 : 826))
       return { gap, brake, closest, time: n / 30 };
   }
   throw Error("No se despeja " + JSON.stringify(state()));
@@ -122,7 +124,7 @@ for (const wet of [false, true])
     : [-9, 0, 9]) {
     const tr = new Traffic(net, 0, 85, wet);
     const a = new Bus(paths[0], 701, 3.8),
-      b = new Bus(paths[1], 196, 3.8);
+      b = new Bus(paths[1], approach, 3.8);
     let j = 0;
     for (; j < 75 * 30; j++) {
       if (j === Math.max(0, delay * 30)) tr.service.runs.push(a);
@@ -143,7 +145,7 @@ for (const wet of [false, true])
           }),
         );
       }
-      if (a.actor.travel > 826 && b.actor.travel > 296) break;
+      if (a.actor.travel > 826 && b.actor.travel > approach + 100) break;
     }
     assert.ok(
       j < 75 * 30,

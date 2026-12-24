@@ -107,4 +107,7 @@ console.log(
 assert.ok(sideWalks > 0);
 assert.deepEqual(results, []);
 assert.deepEqual(stalls, []);
-assert.equal(completed, 160);
+assert.equal(
+  completed,
+  40 * (busPaths(net)[0].stops.length + avenuePaths(net)[0].stops.length),
+);

@@ -17,20 +17,20 @@ const paths = busPaths(net);
 const remote = { x: 0, z: 0, yaw: 0 };
 const dt = 1 / 30;
 
-test("La 35 enlaza las seis paradas en el orden de sus relaciones dirigidas", () => {
+test("La 35 enlaza las ocho paradas en el orden de sus relaciones dirigidas", () => {
   assert.equal(paths.length, 2);
   assert.equal(busPaths(net), paths);
   for (const path of paths) {
     const route = survey.routes[path.direction];
     assert.deepEqual(
       path.stops.map((s) => s.ref),
-      path.direction ? [606, 670, 608] : [595, 663, 597],
+      path.direction ? [403, 606, 670, 608] : [595, 663, 597, 404],
     );
     assert.deepEqual(
       [...new Set(path.edges.map((i) => net.way(i)[0]))],
       route.ways,
     );
-    assert.ok(path.length > 990 && path.length < 1030);
+    assert.ok(path.length > 1320 && path.length < 1440);
     for (const [j, edge] of path.edges.entries()) {
       if (j) assert.ok(net.choices(path.edges[j - 1]).includes(edge));
     }
@@ -39,7 +39,9 @@ test("La 35 enlaza las seis paradas en el orden de sus relaciones dirigidas", ()
       assert.ok(local(s, p).right > 0);
       assert.ok(distance(s, p) < 9);
     }
-    const b = path.at(path.stops[1].station);
+    const b = path.at(
+      path.stops.find((s) => s.ref === 663 || s.ref === 670)!.station,
+    );
     assert.ok(Math.abs(local(b, albahaca).right) > 4);
     assert.ok(
       local(b, albahaca).along > survey.crossings[0].hi + busBody.length / 2,
@@ -77,7 +79,7 @@ test("Dos trayectos completos con frenada, apertura inmóvil, arrodillamiento y 
     const called = new Map<number, number>();
     const opened = new Set<number>();
     const indicated = new Set<number>();
-    for (let i = 0; i < 6500; i++) {
+    for (let i = 0; i < 9600; i++) {
       const a = service.actor;
       const old = { ...a };
       service.tick(dt, net, remote, 0, [], [], () => false);
@@ -113,7 +115,7 @@ test("Dos trayectos completos con frenada, apertura inmóvil, arrodillamiento y 
       [...called.keys()],
       path.stops.map((s) => s.ref),
     );
-    assert.equal(opened.size, 3);
+    assert.equal(opened.size, 4);
     assert.deepEqual(indicated, opened);
     for (const n of called.values()) assert.ok(Math.abs(n * dt - 9) < 0.04);
     assert.equal(service.actor.v, 0);
@@ -122,7 +124,9 @@ test("Dos trayectos completos con frenada, apertura inmóvil, arrodillamiento y 
 });
 test("La guagua guarda distancia y espera si alguien está pasando junto a las puertas", () => {
   for (const path of paths) {
-    const stop = path.stops[1].station,
+    const stop = path.stops.find(
+        (s) => s.ref === 663 || s.ref === 670,
+      )!.station,
       lead = vehicle(0, path.at(stop - 32));
     const run = new Bus(path, stop - 70, 7.5);
     for (let i = 0; i < 600; i++) {
@@ -144,7 +148,9 @@ test("La guagua guarda distancia y espera si alguien está pasando junto a las p
 });
 test("La 35 espera al ciclista que llega por detrás al cerrar las puertas y se reincorpora cuando pasa", () => {
   for (const path of paths) {
-    const stop = path.stops[1].station;
+    const stop = path.stops.find(
+      (s) => s.ref === 663 || s.ref === 670,
+    )!.station;
     const run = new Bus(path, stop);
     const origin = path.at(stop);
     const tick = (along: number) => {
@@ -207,7 +213,7 @@ test("El agente deja el paso ocupado libre y arranca cuando termina el cruce", (
   }
 });
 test("La envolvente física incluye el voladizo de la guagua", () => {
-  const p = paths[1].at(paths[1].stops[1].station);
+  const p = paths[1].at(paths[1].stops.find((s) => s.ref === 670)!.station);
   const player = vehicle(0, offset(p, -6.8, 0));
   assert.ok(vehicleContact(player, p, busBody));
   assert.equal(vehicleContact(player, p, cars[0]), undefined);

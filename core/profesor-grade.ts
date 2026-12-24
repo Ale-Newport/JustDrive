@@ -94,16 +94,49 @@ const west = [0, -21.42].map((q) =>
 );
 function westernGrade(net: Network, dx: number, dz: number, base: number) {
   const { u, q } = archFrame(dx, dz);
-  if (u >= -7 || u <= -207 || q >= 15 || q <= -36) return base;
+  // The Albahaca approach rises obliquely to the existing crossfall.
+  // A short fade to the formation put a false 27% crest at the kerb.
+  // Interpolate both tangents across the bellmouth and extend the outer
+  // slope until the vehicle's rear wheels have cleared the junction.
+  const spur = q > 2 && q < 34 && u > -51 && u < -15;
+  if (u >= -7 || u <= -207 || (q >= 15 && !spur) || q <= -36) return base;
   const outer = Math.max(q, -21.42 - q);
   const reach = blend(10.24, 5.04, ease(-u, 25, 40));
   const strength =
     ease(-u, 7, 23) * ease(-u, 207, 183) * ease(outer, reach + 4.4, reach);
-  if (!strength) return base;
+  if (!strength && !spur) return base;
   const bank = blend(0.02, 0.012, ease(-u, 29, 60));
   const upper = interpolate(west[0](net), u) + bank * q;
   const lower = interpolate(west[1](net), u) + bank * (q + 21.42);
-  return blend(base, blend(upper, lower, ease(q, -6, -15.42)), strength);
+  const through = blend(
+    base,
+    blend(upper, lower, ease(q, -6, -15.42)),
+    strength,
+  );
+  if (!spur) return through;
+  // At the other end use the tangent of 57046 to sample the MDT.
+  // Project across the carriageway to avoid retaining the hillside bank.
+  const h = (v: number) => {
+    const slope = 6.8 / 10;
+    const axis = -37.25 + slope * (v - 12.3);
+    const across = (0.54 * (u - axis)) / (1 + slope * slope);
+    const p = at(u - across, v + across * slope, archAxis);
+    return net.groundHeight(p.x, p.z) + 0.012 * across;
+  };
+  const slope = (h(26) - h(20)) / 6;
+  const target = interpolate(
+    [
+      [2, upper - bank * (q - 2), bank],
+      [23, h(23), slope],
+    ],
+    q,
+  );
+  const x = u - 0.41 * Math.max(0, q - 11);
+  return blend(
+    through,
+    target,
+    ease(x, -51, -43) * ease(x, -21, -29) * ease(q, 34, 23),
+  );
 }
 export function profesorHeight(
   net: Network,

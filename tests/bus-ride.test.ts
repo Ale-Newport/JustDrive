@@ -22,7 +22,7 @@ test("Las guaguas sueltan el freno progresivamente y mantienen las ruedas quieta
         roll = 0,
         rotation = 0;
       const visits = new Set<number>();
-      for (let j = 0; j < 6200; j++) {
+      for (let j = 0; j < 9600; j++) {
         const before = { ...a };
         run.tick(dt, net, remote, 0, [], [], () => false, wet);
         const acceleration = (a.v - before.v) / dt;
@@ -72,7 +72,7 @@ test("Las guaguas sueltan el freno progresivamente y mantienen las ruedas quieta
         path.stops.map((s) => s.ref),
       );
       assert.ok(jerk <= 3.201 && brake < 2.2 && rack <= 0.901);
-      if (path.stops.length === 3) assert.ok(rotation > 0.01 && roll > 0.02);
+      if (path.stops.length === 4) assert.ok(rotation > 0.01 && roll > 0.02);
     }
   }
 });
@@ -86,7 +86,10 @@ test("Albahaca · margen continuo al alcanzar una cola parada en puntos intermed
     for (const wet of [false, true])
       for (const hz of [30, 120])
         for (const delta of [0, 0.14, 0.28, 0.42, 0.56]) {
-          const target = path.stops[1].station - 32 + delta;
+          const target =
+            path.stops.find((s) => s.ref === 663 || s.ref === 670)!.station -
+            32 +
+            delta;
           const stop = path.at(target);
           const lead = vehicle(0, stop);
           const run = new Bus(path, target - 38 - delta, 7.5);

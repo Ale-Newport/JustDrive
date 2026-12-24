@@ -453,7 +453,8 @@ test("Glorieta · la guagua comprometida con la entrada no se clava al aparecer 
         done: false,
       };
       const observer = { ...profesorPoint(55, 40), yaw: 0, v: 0, index: 0 };
-      const bus = new Bus(path, 196, 3.8);
+      const start = path.entries.find((e) => e.archivero)!.station - 20.895;
+      const bus = new Bus(path, start, 3.8);
       tr.agents.push(a);
       for (let n = 0; n < 75 * hz; n++) {
         if (n === 4 * hz) tr.service.runs.push(bus);
@@ -468,7 +469,7 @@ test("Glorieta · la guagua comprometida con la entrada no se clava al aparecer 
         }
         if (!a.lane) break;
       }
-      assert.ok(!a.lane && bus.actor.travel > 296);
+      assert.ok(!a.lane && bus.actor.travel > start + 100);
     }
   t.diagnostic(JSON.stringify({ gap, peak }));
   assert.ok(peak <= 4.8 && gap > 0.4);

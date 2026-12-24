@@ -1,7 +1,9 @@
+import { gregorioWalk } from "./gregorio.ts";
+import { gregorioRoute, gregorioConflict } from "./gregorio-lanes.ts";
 import { riderSize } from "./cycling.ts";
 import { boulevards } from "./mall.ts";
 import { archQueue } from "./archivero-queue.ts";
-import { archWalk, archAxis } from "./archivero.ts";
+import { archWalk, archAxis, highWalks } from "./archivero.ts";
 import { profesorRing } from "./profesor-ring.ts";
 import { profesorRoute, profesorConflict } from "./profesor-lanes.ts";
 import { albahacaWalk } from "./albahaca-norte.ts";
@@ -95,13 +97,16 @@ function trace(net: Network, route: (typeof plan.routes)[number]) {
   const ids = route.ways;
   const start = route.stops[0],
     goal = route.stops.at(-1)!;
-  const first = [...net.near(start.x, start.z, 120)].filter(
+  const first = [...net.near(start.x, start.z, 300)].filter(
     (i) => net.way(i)[0] === ids[0],
   );
   const path: number[] = [];
+  // In a one-way street choices(-i) cannot see the previous link.
+  // Use the physical ends, independent of the order of the spatial grid.
+  const ends = new Set(first.map((i) => net.to(i)));
   let edge = first.find(
     (i) =>
-      !net.choices(-i).some((j) => net.way(j)[0] === ids[0]) &&
+      !ends.has(net.from(i)) &&
       net.choices(i).some((j) => net.way(j)[0] === ids[0]),
   );
   if (!edge) return;
@@ -138,6 +143,12 @@ export class BusPath {
   }[] = [];
   readonly crossings: { edge: number; station: number }[] = [];
   readonly stops: PathStop[] = [];
+  readonly gregorio?: {
+    merge: number;
+    inlet: number;
+    exit: number;
+    edge: number;
+  };
   readonly curves: { station: number; speed: number }[] = [];
   length = 0;
   get terminus() {
@@ -173,8 +184,22 @@ export class BusPath {
           : profesorRoute(net, 20885, -30841);
     if (profesor?.edges.some(({ edge }, j) => edges[arrival + j] !== edge))
       throw new Error("Revisar el recorrido de la 35 por Profesor Reina");
+    const ring =
+      direction >= plan.routes.length
+        ? undefined
+        : direction === 0
+          ? gregorioRoute(net, 20890, 100010)
+          : gregorioRoute(net, 19391, 20882);
+    const start = ring ? edges.indexOf(ring.gregorio) : -1;
+    if (
+      ring &&
+      (start < 1 || ring.edges.some(({ edge }, j) => edges[start + j] !== edge))
+    )
+      throw new Error("Revisar el recorrido de la 35 por Gregorio Toledo");
     for (const [k, edge] of edges.entries()) {
-      const curve = profesor?.edges[k - arrival] ?? round?.edges[k - first + 1];
+      const gregorio = ring?.edges[k - start];
+      const curve =
+        gregorio ?? profesor?.edges[k - arrival] ?? round?.edges[k - first + 1];
       const count = Math.ceil((curve?.length ?? net.len(edge)) / 0.42);
       for (let j = 0; j < count; j++) {
         const origin =
@@ -215,7 +240,7 @@ export class BusPath {
         // The extra smoothing for a long wheelbase cuts the two corners
         // next to Albahaca. Start the turn nearer the lane divider and
         // leave space for the corners of the body past each kerb.
-        if (profesor && curve) {
+        if (profesor?.edges[k - arrival]) {
           const x = p.x - profesorRing.x,
             z = p.z - profesorRing.z;
           if (profesor.profesor === 30841) {
@@ -232,6 +257,23 @@ export class BusPath {
             p.x += w * 0.55;
             p.z -= w * 0.63;
           }
+        }
+        // Leave extra space for the front and rear overhang as the bus
+        // turns right across the two flares. Blend back to the outside lane.
+        if (ring && gregorio) {
+          const s = ring.starts[k - start] + (gregorio.length * j) / count;
+          const weight = (centre: number) =>
+            ease((14 - Math.abs(s - centre)) / 11) *
+            ease(s / 8) *
+            ease((ring.end - s) / 8);
+          Object.assign(
+            p,
+            offset(
+              p,
+              0,
+              -0.5 * weight(ring.bar + 1) - 0.58 * weight(ring.end - 10),
+            ),
+          );
         }
         this.samples.push({ x: p.x, z: p.z, edge, station: 0 });
       }
@@ -283,6 +325,16 @@ export class BusPath {
     for (const i of controls) {
       const { edge, station } = this.samples[i];
       this.crossings.push({ edge, station });
+    }
+    if (ring) {
+      const inlet = edges[start - 1];
+      const exit = ring.edges.at(-1)!.edge;
+      this.gregorio = {
+        merge: ring.merge,
+        inlet,
+        exit: this.crossings.find((c) => c.edge === exit)!.station,
+        edge: ring.edges.find((e) => net.way(e.edge)[9])!.edge,
+      };
     }
     for (const stop of route.stops) {
       const nearest = this.samples.reduce((a, b) =>
@@ -356,7 +408,7 @@ export function busPaths(net: Network) {
     if (!edges) return;
     const path = new BusPath(net, dir, edges);
     if (
-      path.stops.length === 3 &&
+      path.stops.length === r.stops.length &&
       path.stops.every(
         (stop, i) =>
           stop.station > 10 &&
@@ -475,13 +527,40 @@ function mallReserve(node: number | undefined, site: Pose) {
 }
 // Keep 43 cm on either side of the rider in the sweep.
 const cycleEnvelope = { ...riderSize, width: riderSize.width + 0.86 };
+// Reserve the space the entire bus will need beyond a crossing. Sweep
+// the curved guide, not the tangent at the control node. The same test
+// covers the first exit before entering the short arc from Archivero.
+function queueAcross(
+  path: BusPath,
+  station: number,
+  a: Coach,
+  player: Body,
+  actors: Body[],
+  other: Coach[],
+) {
+  const mid = path.at(station + 8);
+  const blocks = (p: Body & { bus?: number }) => {
+    if (p === a || (p.v ?? 0) > 2.2 || distance(p, mid) > 17) return false;
+    const size =
+      p.bus !== undefined
+        ? busBody
+        : cars[p.index ?? trafficModel(p.slot ?? 0)];
+    const origin = p === player ? bodyCenter(p, cars[p.index ?? 0]) : p;
+    const { along } = local(origin, mid);
+    if (along < -10 || Math.cos(origin.yaw - mid.yaw) < 0.36) return false;
+    for (const d of [3, 6.5, 10.5])
+      if (hullContact(path.at(station + d), busBody, origin, size)) return true;
+    return false;
+  };
+  return blocks(player) || actors.some(blocks) || other.some(blocks);
+}
 const duration = 9;
 export class Bus {
   actor: Coach;
   next: number;
   accel = 0;
   private ride = restingRide();
-  private archHold?: number;
+  private crossingHold?: number;
   constructor(
     public path: BusPath,
     start = 8,
@@ -571,6 +650,7 @@ export class Bus {
       limit = Math.min(limit, Math.sqrt(4.35 ** 2 + 2.6 * Math.max(d - 10, 0)));
       // The node can be behind a circulating car already entering the
       // swept area of the bus. Reserve the arc up to the physical merge.
+      if (entry.edge === path.gregorio?.edge) continue;
       if (entry.merge !== undefined) {
         const merge = entry.merge;
         const line = d - (entry.archivero ? 9.53 : 10.25);
@@ -602,19 +682,33 @@ export class Bus {
       const d = crossing.station - a.travel;
       if (d <= busBody.length / 2 + 2.2 || d >= 60) continue;
       const node = net.controls.get(net.to(crossing.edge))?.[1];
-      const road = archWalk(node);
+      const arch = archWalk(node);
+      const road = arch ?? gregorioWalk(node);
+      const ring = path.gregorio;
+      const inlet = ring?.inlet === crossing.edge;
+      const conflict = (p: Body) =>
+        p !== a && ring && gregorioConflict(ring.merge, p, wet);
       const queue =
         road &&
         d > busBody.length / 2 + road.setback &&
-        archQueue(road, a, busBody.length, player, actors, other);
+        (arch && !highWalks.includes(arch)
+          ? archQueue(arch, a, busBody.length, player, actors, other)
+          : queueAcross(path, crossing.station, a, player, actors, other) ||
+            (inlet &&
+              (conflict(player) ||
+                actors.some(conflict) ||
+                other.some(conflict) ||
+                (ring.exit - crossing.station < 65 &&
+                  queueAcross(path, ring.exit, a, player, actors, other)))));
       const request = walk(crossing.edge);
       if (road) {
         // A request made after the last feasible braking point must
         // leave time for the bus to clear. The walker still checks the
         // approach before stepping down. Latch an accepted stop until
         // release so a change of friction cannot cancel it mid-brake.
-        if (!queue && !request) this.archHold = undefined;
-        else if (this.archHold !== node) {
+        if (!queue && !request) {
+          if (this.crossingHold === node) this.crossingHold = undefined;
+        } else if (this.crossingHold !== node) {
           const room = d - busBody.length / 2 - road.setback - 0.35;
           if (
             room <
@@ -623,7 +717,7 @@ export class Bus {
               (a.v * a.v) / (2 * Math.max(0.1, Math.min(4.5, limits.brake)))
           )
             continue;
-          this.archHold = node;
+          this.crossingHold = node;
         }
       }
       if (queue || request) {
@@ -767,12 +861,9 @@ export class Bus {
         ? a.v > 0 &&
           ((remaining < 0.42 && this.accel < 0) ||
             2 * plan * (distance - 0.24 * a.v) <= a.v * a.v)
-        : a.v > 0.08 && 2 * plan * (distance - 0.12) <= a.v * a.v;
+        : a.v > 0 && 2 * plan * (distance - 0.12) <= a.v * a.v;
       const wanted = braking
-        ? -Math.min(
-            brake,
-            (a.v * a.v) / (2 * Math.max(planned ? 1e-8 : 0.01, distance)),
-          )
+        ? -Math.min(brake, (a.v * a.v) / (2 * Math.max(1e-8, distance)))
         : clamp((target - a.v) * 3.1, -brake, Math.min(1.22, limits.power));
       const hard = remaining < (a.v * a.v) / 4.7 + (planned ? 0 : 0.6);
       this.accel += clamp(
@@ -856,7 +947,7 @@ export class Service {
       return false;
     });
     const paths: BusPath[] = [];
-    if (Math.abs(player.x - 45935) < 480 && Math.abs(player.z - 10670) < 515)
+    if (Math.abs(player.x - 45935) < 480 && Math.abs(player.z - 10560) < 625)
       paths.push(...busPaths(this.net));
     if (distance(player, avenues[0].site) < 335)
       paths.push(...avenuePaths(this.net));
@@ -885,7 +976,14 @@ export class Service {
             );
       if (distance(near, player) > (path.direction === line24 ? 244 : 224))
         continue;
-      const lead = near === path.stops[1] ? (path.direction ? 46 : 17) : 30;
+      const lead =
+        near.ref === 670
+          ? 46
+          : near.ref === 663
+            ? 17
+            : avenueRoute(path.direction) && near === path.stops[1]
+              ? 46
+              : 30;
       const first = this.time === 0;
       const starts =
         path.direction === line24
@@ -914,6 +1012,15 @@ export class Service {
               : 8,
           near.station - ahead,
         );
+        // A streamed-in bus must have room to give way before the
+        // zebra. Never insert it into the circulating lane or its exits.
+        if (path.gregorio) {
+          const approach = path.crossings.find(
+            (c) => c.edge === path.gregorio!.inlet,
+          )!;
+          if (start > approach.station - 32 && start < path.gregorio.exit + 15)
+            continue;
+        }
         const p = path.at(start);
         if (
           distance(player, p) < (first ? 14 : 125) ||
