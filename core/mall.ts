@@ -239,8 +239,11 @@ export function mallFoot(p: Point, index: number) {
     const r = boulevards[i];
     const { u, q } = frame(p, r);
     const depth = Math.abs(q) - kerbWidth(r, u, Math.sign(q));
-    if (depth <= 0) return 0.002;
-    h = Math.min(h, mallSlab(r, u, depth));
+    if (depth <= -0.1) return 0.002;
+    // The sole spans the sloping kerb return at the end of the
+    // carriageway. Blend over the contact width of the shoe.
+    const blend = smooth((depth + 0.1) / 0.2);
+    h = Math.min(h, 0.002 + blend * (mallSlab(r, u, depth) - 0.002));
   }
   return h;
 }

@@ -82,6 +82,22 @@ export const refugeNodes = new Set([
   ...felo.map((c) => c.node),
   ...radialNodes,
 ]);
+// Offset both ends along each kerb. The far carriageway has the
+// opposite heading, so swap the sign there, including on the way back.
+// Preserve the same endpoints while walking across the refuge.
+const abreast = [-0.53, 0.53].flatMap((side) =>
+  commercial.map((pair) =>
+    pair.map((c, k) => {
+      const u = k ? -side : side;
+      return {
+        ...c,
+        u,
+        outer: at(u, c.right + 1, c.site),
+        inner: at(u, c.left - 1, c.site),
+      };
+    }),
+  ),
+);
 const speed = 1.28;
 type Trip = WalkTrip & {
   start: number;
@@ -97,7 +113,10 @@ export class AvenueCrossings {
   requested = new Set<number>();
   private promenade?: PromenadeWalkers;
   private trips: (Trip | undefined)[] = [];
-  constructor(private area: "north" | "mall" = "north") {}
+  constructor(
+    private area: "north" | "mall" = "north",
+    private paired = false,
+  ) {}
   tick(
     time: number,
     player: Body,
@@ -118,23 +137,26 @@ export class AvenueCrossings {
       this.promenade = undefined;
       return;
     }
-    for (const [j, pair] of (mall ? commercial : pairs).entries()) {
+    const streets = mall ? (this.paired ? abreast : commercial) : pairs;
+    for (const [id, pair] of streets.entries()) {
+      const j = mall ? id % commercial.length : id;
+      const companion = mall && id !== j;
       if (
         (mall || j >= 3) &&
         Math.hypot(player.x - pair[0].outer.x, player.z - pair[0].outer.z) >
           (mall ? 165 : 142)
       ) {
-        this.trips[j] = undefined;
+        this.trips[id] = undefined;
         continue;
       }
-      const trip = (this.trips[j] ??= {
+      const trip = (this.trips[id] ??= {
         start:
           time +
           (j >= radialStart
             ? 1 + (j - radialStart) * 3
             : !mall && j >= 3
               ? 0
-              : j * 9),
+              : j * 9 + (companion ? 0.18 : 0)),
         leg: 0,
         travelled: 0,
         reverse: (mall || j < 3) && j % 2 === 1,
@@ -225,7 +247,7 @@ export class AvenueCrossings {
           stance: motion?.stance,
           gaze: motion?.gaze,
         };
-        person.style = 3 + j;
+        person.style = 3 + id;
       }
       this.walkers.push(
         mall

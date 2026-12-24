@@ -17,7 +17,7 @@ import {
 } from "../../core/mall.ts";
 import { shoppingMarks } from "../../core/farinos.ts";
 import { alferezGrates } from "../../core/alferez.ts";
-import { at } from "../../core/light-frame.ts";
+import { at, frame } from "../../core/light-frame.ts";
 import type { Network, Point } from "../../core/network.ts";
 import type { Mark } from "../../core/markings.ts";
 import type { Batch, V } from "./world.ts";
@@ -88,7 +88,7 @@ function closeMedian(
       r = at(v, -kerbWidth(east, v, -1), east);
     const span = Math.hypot(l.x - r.x, l.z - r.z);
     const dir = end ? 1 : -1;
-    const depth = ring ? 0.52 : 5.54;
+    const depth = ring ? 0.52 : 2.67;
     const point = (d: number, q: number): V => {
       const a = at(d * dir, 0, l),
         c = at(-d * dir, 0, r);
@@ -115,13 +115,15 @@ function closeMedian(
       : [depth, span / 2, span - depth];
     const offsets = ring
       ? [-0.23, 0.14, 0.64, 1.41, 2.19]
-      : [-0.08, 0.72, 1.6, 2.61, 3.8, 5.3, 6.45];
+      : [-0.38, 0.72, 1.6, 2.61, 3.8, 5.3, 6.45];
     for (let i = 1; i < offsets.length; i++) {
       const d = offsets[i - 1],
         s = offsets[i];
       for (let j = 1; j < bands.length; j++) {
-        const a = bands[j - 1],
-          c = bands[j],
+        // Cover both oblique joints under the promenade before
+        // narrowing the infill between the two approach pavements.
+        const a = !ring && i > 1 && j === 1 ? 5.54 : bands[j - 1],
+          c = !ring && i > 1 && j === 2 ? span - 5.54 : bands[j],
           mid = point((d + s) / 2, (a + c) / 2);
         if (inside(mid[0], mid[2]))
           b.quad(
@@ -160,11 +162,16 @@ function promenade(
     const v = east.length * (1 - u / west.length);
     const a = at(u, -kerbWidth(west, u, -1) - 2.77, west),
       c = at(v, -kerbWidth(east, v, -1) - 2.77, east);
-    const l = at(u, edges[0][1], west),
-      r = at(u, edges[0][0], west);
+    // The opposite road can end 29 cm beyond the perpendicular from
+    // this axis. Keep the two inlaid strips on the chord between
+    // pavements, including their outer corners at the last panel.
+    const left = frame(a, west),
+      right = frame(c, west);
+    const inlay = (q: number) =>
+      at(u + ((right.u - u) * (q - left.q)) / (right.q - left.q), q, west);
     const pt = (p: Point): V => [p.x, net.height(p.x, p.z) + 0.14, p.z];
-    const marks = (p: typeof a) => [-0.12, 0.12].map((q) => pt(at(0, q, p)));
-    return [pt(a), ...marks(l).reverse(), ...marks(r).reverse(), pt(c)];
+    const marks = (q: number) => [0.12, -0.12].map((d) => pt(inlay(q + d)));
+    return [pt(a), ...marks(edges[0][1]), ...marks(edges[0][0]), pt(c)];
   };
   for (let i = 1; i < stations.length; i++) {
     const u = stations[i - 1],

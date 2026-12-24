@@ -175,3 +175,80 @@ test("Felo · bicicleta en el refugio y turismo en curva cuando el peatón reanu
   assert.equal(stops, 32);
   assert.ok(minBike > 0.48 && minTurn > 0.48);
 });
+
+test("Felo · dos personas llegan a la mediana al arrancar una guagua en la segunda calzada", (t) => {
+  let completed = 0,
+    closest = Infinity,
+    gap = Infinity,
+    pause = Infinity,
+    stagger = 0;
+  for (let road = 0; road < 4; road++)
+    for (const order of [-1, 1])
+      for (const offset of [0, 0.38])
+        for (const hz of [30, 60]) {
+          const { watch } = trial(road);
+          const group = new AvenueCrossings("mall", true);
+          const track = [3 + road, 7 + road];
+          const legs = [0, 0],
+            rest = [0, 0],
+            arrive = [0, 0],
+            depart = [0, 0];
+          let start: number | undefined, origin: Walker | undefined;
+          for (let i = 0; i < 78 * hz; i++) {
+            const time = i / hz;
+            const dt = start === undefined ? 0 : Math.max(0, time - start);
+            const accelerating = Math.min(dt, 4);
+            const advance = 1.2 * accelerating * (dt - accelerating / 2);
+            const bus = origin && {
+              ...at(4.12, order * (8.8 - advance), origin),
+              yaw: origin.yaw - (order * Math.PI) / 2,
+              bus: 1,
+              v: accelerating * 1.2,
+            };
+            group.tick(time, watch, [], bus ? [bus] : [], () => true);
+            const pair = track.map((style) =>
+              group.walkers.find((p) => p.style === style),
+            );
+            if (pair[0] && pair[1])
+              gap = Math.min(
+                gap,
+                hullDistance(pair[0], footprint, pair[1], footprint),
+              );
+            for (const [k, p] of pair.entries()) {
+              if (!p) continue;
+              if (bus)
+                closest = Math.min(
+                  closest,
+                  hullDistance(p, footprint, bus, busBody),
+                );
+              if (legs[k] === 2) {
+                if (!origin) {
+                  origin = p;
+                  start = time + offset;
+                }
+                if (!p.walking && bus && bus.v > 0) {
+                  assert.ok(group.requested.size > 0);
+                  rest[k] += 1 / hz;
+                }
+                if (p.walking && !depart[k]) depart[k] = time;
+              }
+              if (p.progress === 1) {
+                legs[k]++;
+                if (legs[k] === 2) arrive[k] = time;
+              }
+            }
+            if (legs.every((l) => l === 3)) break;
+          }
+          assert.ok(
+            legs.every((l) => l === 3) && depart.every((v) => v > 0),
+            JSON.stringify({ road, order, hz, offset, legs, rest, depart }),
+          );
+          pause = Math.min(pause, ...rest);
+          stagger = Math.max(stagger, Math.abs(arrive[0] - arrive[1]));
+          completed++;
+        }
+  t.diagnostic(JSON.stringify({ completed, closest, gap, pause, stagger }));
+  assert.ok(
+    completed === 32 && closest > 1 && gap > 0.3 && pause > 3 && stagger < 0.5,
+  );
+});

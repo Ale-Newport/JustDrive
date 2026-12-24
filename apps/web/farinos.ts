@@ -82,7 +82,14 @@ export function buildFarinos(
         // rounded coping belongs to the arc away from the zebra.
         const rise =
           h > 0
-            ? h * Math.min(1, Math.hypot(p.x - end.x, p.z - end.z) / 1.52)
+            ? h *
+              Math.min(
+                1,
+                Math.max(
+                  0,
+                  (Math.hypot(p.x - end.x, p.z - end.z) - 1.6) / 1.52,
+                ),
+              )
             : h;
         return surface(p.x + p.nx * d, p.z + p.nz * d, p.height + rise);
       };
