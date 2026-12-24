@@ -1,12 +1,4 @@
-// The footprint and eaves come from the block geometry. Windows and
-// blinds are procedural. Each edge has its own metre coordinate so a
-// window cannot straddle a corner or drift as the camera moves.
-export const distantWalls = `
-float random(vec2 v){
- vec3 a=fract(vec3(v.xyx)*.1031);
- a+=dot(a,a.yzx+33.33);
- return fract((a.x+a.y)*a.z);
-}
+export const openingFilter = `
 // Box-filter a centred interval repeated every metre in local bay space.
 // The integral handles windows that have become smaller than a pixel.
 float openingIntegral(float x,float width){
@@ -16,6 +8,18 @@ float opening(float u,float width,float footprint){
  float f=clamp(footprint,.018,8.);
  return clamp((openingIntegral(u+.5*f,width)-openingIntegral(u-.5*f,width))/f,0.,1.);
 }
+`;
+
+// The footprint and eaves come from the block geometry. Windows and
+// blinds are procedural. Each edge has its own metre coordinate so a
+// window cannot straddle a corner or drift as the camera moves.
+export const distantWalls = `
+float random(vec2 v){
+ vec3 a=fract(vec3(v.xyx)*.1031);
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
+${openingFilter}
 vec3 blockColour(vec4 wall,vec3 n,float dist,vec3 sky,vec3 solar,float day){
  float key=wall.x;
  float model=random(vec2(key,.36));

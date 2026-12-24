@@ -1,3 +1,9 @@
+import {
+  StreetWalls,
+  wallSurface,
+  wallUniforms,
+  wallLayout,
+} from "./street-wall.ts";
 import { mimosaTrim, mimosaWalk } from "../../core/mimosa.ts";
 import { mimosaScene, mimosaFinish } from "./mimosa.ts";
 import { ojedaScene, ojedaFinish } from "./ojeda.ts";
@@ -300,6 +306,7 @@ export class Batch {
   xyz: number[] = [];
   pavement = new Pavement();
   glazing = new Glazing();
+  walls = new StreetWalls();
   rgb: number[] = [];
   color = new T.Color();
   cuts?: Volume[];
@@ -395,6 +402,7 @@ export class Batch {
     const road =
       !this.architecture || !!(ortho || wet || paved || angled || oval);
     const glazed = this.glazing.bind(g);
+    const fronts = this.walls.bind(g);
     const m = new T.Mesh(
       g,
       new T.MeshLambertMaterial({
@@ -415,6 +423,7 @@ export class Batch {
       (probe ? "store-" : "") +
       (sky ? "skylight-" : "") +
       (shade && !sky ? "canopy-" : "") +
+      (fronts ? "street-walls-" : "") +
       (glazed ? "glazed-" : "") +
       (panels ? "panels-" : paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
@@ -473,16 +482,19 @@ export class Batch {
       }
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
+        (fronts ? "attribute vec4 front; varying vec4 gcFront;\n" : "") +
         (glazed ? "attribute vec3 pane; varying vec3 gcPane;\n" : "") +
         (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
         "varying vec3 gcPosition; varying float gcLuminaire;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
           "#include <begin_vertex>\n gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
+            (fronts ? "gcFront=vec4(front.xyz*.01,front.w);" : "") +
             (glazed ? "gcPane=pane;" : "") +
             (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
+        (fronts ? wallUniforms : "") +
         (glazed ? "varying vec3 gcPane;\n" : "") +
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
         (wet ? "#define WET_STREET\n" : "") +
@@ -759,6 +771,7 @@ export class Batch {
        vec3 gcTurf=mix(vec3(.048,.108,.028),vec3(.254,.239,.083),dry);
        diffuseColor.rgb=gcTurf*(.49+1.07*clump);
      }
+     ${fronts ? wallSurface : ""}
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
      ${
        road
@@ -848,6 +861,7 @@ export class Batch {
         "#include <opaque_fragment>",
         `
         ${glazed ? (landmark ? shopWindow + arenaGlass : windowLight) : ""}
+        ${fronts ? "outgoingLight+=gcInterior;" : ""}
         ${oval ? diazLights : ""}
         ${farinosLights}
         ${padLight}
@@ -1035,6 +1049,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       }
       continue;
     }
+    const wallStart = b.xyz.length;
     panel(
       0,
       w,
@@ -1061,13 +1076,26 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
       continue;
     }
-    if (!near) continue;
+    const middle = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5);
+    const layout = wallLayout(w, h, top - middle);
+    if (!near) {
+      if (!b.cuts?.length)
+        b.walls.add(
+          wallStart,
+          b.xyz.length,
+          w,
+          top - ground,
+          layout.height,
+          top - middle,
+        );
+      continue;
+    }
     for (const sign of [exterior]) {
       panel(0, w, top - 0.24, top, 0.06 * sign, 0xf3ebdb);
       panel(0, w, ground, top - h + 1, 0.04 * sign, 0x92867c);
     }
-    const count = Math.min(22, Math.floor(w / 2.8));
-    const entrance = hoya ? w > 9 : w > 3.1;
+    const count = layout.bays;
+    const entrance = hoya ? w > 9 : layout.entrance;
     if (hoya) {
       frontage(
         b,
@@ -1081,7 +1109,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     } else if (entrance) {
       for (const sign of [exterior]) {
         const mid = w * 0.5,
-          base = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5) - 0.38;
+          base = middle - 0.16;
         panel(
           mid - 0.76,
           mid + 0.76,
@@ -1138,8 +1166,17 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
     }
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
-      for (let y = top - 2.63; y > top - h - 0.1; y -= 3.15) {
-        if (entrance && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
+      for (
+        let y = top - (hoya ? 2.63 : layout.sill);
+        y > top - (hoya ? h + 0.1 : layout.height);
+        y -= hoya ? 3.15 : layout.pitch
+      ) {
+        if (!hoya && !layout.rows) break;
+        if (
+          entrance &&
+          Math.abs(x - w * 0.5) < (hoya ? 1.5 : 1.77) &&
+          y < (hoya ? top - h + 2.45 : middle + 2.65)
+        )
           continue;
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         for (const sign of [exterior]) {
@@ -1172,7 +1209,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
               );
             }
           }
-          if (hoya || ((i + seed) % 4 === 1 && w > 7)) {
+          if (hoya || ((i + seed) % 4 === 1 && w > 7 && y > middle + 2.8)) {
             const depth = hoya ? 0.69 : 0.47;
             b.quad(
               f(x - 0.97, y),
