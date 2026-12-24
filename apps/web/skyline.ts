@@ -1,3 +1,4 @@
+import { archPart } from "../../core/archivero-blocks.ts";
 import { distantWalls } from "./distant-walls.ts";
 import { expandUpperBlock } from "./hoya-alta.ts";
 import { wells } from "./segura.ts";
@@ -42,7 +43,8 @@ export function skylineGeometry(
       isWest(row)
     )
       return;
-    const holes = wells(row);
+    const holes = wells(row),
+      precise = !!archPart(row);
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {
       const u = row[i] / 10,
@@ -50,6 +52,7 @@ export function skylineGeometry(
       const prev = ring.at(-1);
       if (
         roof !== undefined ||
+        precise ||
         holes.length ||
         !prev ||
         (prev.x - u) ** 2 + (prev.y - v) ** 2 > 1
@@ -59,7 +62,8 @@ export function skylineGeometry(
     const h = buildingHeight(row, net);
     if (
       ring.length < 3 ||
-      (roof === undefined &&
+      (!precise &&
+        roof === undefined &&
         Math.abs(T.ShapeUtils.area(ring)) < (h < 8 ? 62 : 28))
     )
       return;

@@ -1,3 +1,4 @@
+import { archPart } from "../../core/archivero-blocks.ts";
 import * as T from "three";
 import data from "../../core/segura.json";
 import type { Batch, V } from "./world.ts";
@@ -31,7 +32,7 @@ export function wells(row: number[]) {
   const cuts =
     row[1] === data.high[1] && same(row, data.high)
       ? data.wells
-      : vilelaPart(row)?.wells;
+      : (vilelaPart(row)?.wells ?? archPart(row)?.wells);
   if (!cuts?.length) return [];
   return cuts.map((coords) => {
     const ring: T.Vector2[] = [];

@@ -248,6 +248,31 @@ for (const [i, [u, v, r]] of [
   points.push(["tree", id, x * 10, z * 10]);
   parkClumps.set(key, points);
 }
+// Approximate centres in the planted gaps between the Archivero blocks.
+// They share the shading and trunk visibility of the other local clumps.
+for (const [j, [u, v, r]] of [
+  [567, 903, 2.52],
+  [620, 898, 1.82],
+  [538, 977, 2.8],
+  [526, 1047, 2.1],
+  [495, 1113, 2.26],
+  [563, 1102, 2.12],
+  [563, 1264, 1.32],
+  [559, 1347, 1.1],
+  [1001, 1257, 2.21],
+  [1056, 1287, 2.39],
+  [1046, 1320, 1.84],
+  [974, 1344, 1.81],
+].entries()) {
+  const x = 457200 + u,
+    z = 102600 + v;
+  const key = Math.floor(x / 1600) * 512 + Math.floor(z / 1600);
+  const id = -8500 - j;
+  parkEdges.set(id, r * 1.29);
+  const points = parkClumps.get(key) ?? [];
+  points.push(["tree", id, x, z]);
+  parkClumps.set(key, points);
+}
 function withPark<T>(key: number, rows: T[] | undefined) {
   const clumps = parkClumps.get(key);
   return clumps ? [...(rows ?? []), ...clumps] : rows;
@@ -1316,8 +1341,9 @@ export function streets(
         (id === 1302946823 ||
           id === 1302946822 ||
           northSurvey.gardens.some((g) => g.id === id));
+      const plazaGrass = kind === "grass" && id >= 820950684 && id <= 820950687;
       const level = (x: number, z: number) =>
-        H(x, z) + (north ? 0.01 : mouth ? 0.208 : -0.23);
+        H(x, z) + (plazaGrass ? 0.202 : north ? 0.01 : mouth ? 0.208 : -0.23);
       const verts = points.map((p) => [p.x, level(p.x, p.y), p.y] as V);
       if (verts.length < 3) continue;
       // The gardens flanking the GC-23 viaduct have long, thin triangles.
@@ -1328,7 +1354,9 @@ export function streets(
         const l = length(a, d),
           m = length(d, c),
           n = length(c, a);
-        if (Math.max(l, m, n) < (north ? 1.44 : mouth ? 2.56 : 64))
+        if (
+          Math.max(l, m, n) < (north || plazaGrass ? 1.44 : mouth ? 2.56 : 64)
+        )
           return b.tri(a, d, c, mouth ? 0x82734f : colorsByUse[kind]);
         if (m > l && m >= n) [a, d, c] = [d, c, a];
         else if (n > l) [a, d, c] = [c, a, d];

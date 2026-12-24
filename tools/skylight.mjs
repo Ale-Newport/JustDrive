@@ -1,3 +1,4 @@
+import { archBlocks, archContours } from "../core/archivero-blocks.ts";
 // Derive a street-level ambient light atlas from map-261220 + lp-1.
 // No illumination values are measured. Run node --import tsx tools/skylight.mjs.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -53,6 +54,10 @@ function raster(row, override) {
     floor = Math.max(floor, net.residentHeight(x, z));
     points.push([(x - x0) / pitch, j]);
   }
+  const contours = archContours(row, points, (x, z) => [
+    (x - x0) / pitch,
+    (z - z0) / pitch,
+  ]);
   const roof = override ?? floor + buildingHeight(row, net);
   let used = false;
   for (
@@ -61,11 +66,12 @@ function raster(row, override) {
     j++
   ) {
     const cuts = [];
-    for (let i = 0, k = points.length - 1; i < points.length; k = i++) {
-      const [x, z] = points[k],
-        [X, Z] = points[i];
-      if (z > j !== Z > j) cuts.push(x + ((j - z) * (X - x)) / (Z - z));
-    }
+    for (const points of contours)
+      for (let i = 0, k = points.length - 1; i < points.length; k = i++) {
+        const [x, z] = points[k],
+          [X, Z] = points[i];
+        if (z > j !== Z > j) cuts.push(x + ((j - z) * (X - x)) / (Z - z));
+      }
     cuts.sort((a, b) => a - b);
     for (let i = 1; i < cuts.length; i += 2)
       for (
@@ -93,7 +99,7 @@ for (
     const rows = JSON.parse(
       gunzipSync(readFileSync("public/world/tiles/" + x + "_" + z + ".bin")),
     );
-    rows.forEach(add);
+    archBlocks(rows).forEach(add);
   }
 Object.values(net.palmas.city.additions).forEach((parts) => parts.forEach(add));
 // The projected solid angle below an elevation alpha is sin²(alpha)

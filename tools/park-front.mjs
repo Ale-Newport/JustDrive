@@ -3149,6 +3149,22 @@ try {
           23,
         ],
         [
+          "diegoPilarRingPaseoTechos",
+          20883,
+          2,
+          [-108, 42, 118],
+          [-108, 41.98, 0],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoFachada",
+          20883,
+          2,
+          [-96, -8, 1.77],
+          [-120, 15, 8.6],
+          23,
+        ],
+        [
           "diegoPilarRingPaseoPeaton",
           20889,
           2,

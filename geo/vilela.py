@@ -31,7 +31,7 @@ def bars():
                 yield row, p
 
 
-def exact():
+def exact(east=455468, north=3108516, anchor=centre):
     tr = Transformer.from_crs(32628, 4083, always_xy=True).transform
     with (
         ZipFile(source("palmas.json", "35017.zip")) as src,
@@ -52,7 +52,7 @@ def exact():
                 if exterior:
                     exterior = False
                     x0, y0 = coords.split(maxsplit=2)[:2]
-                    if abs(float(x0) - 455468) > 245 or abs(float(y0) - 3108516) > 245:
+                    if abs(float(x0) - east) > 245 or abs(float(y0) - north) > 245:
                         continue
                 elif outline is None:
                     continue
@@ -75,7 +75,7 @@ def exact():
                     yield (
                         (levels * 31, *p),
                         sh.Polygon(
-                            outline / 10 - centre, [h / 10 - centre for h in holes]
+                            outline / 10 - anchor, [h / 10 - anchor for h in holes]
                         ),
                     )
 

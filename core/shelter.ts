@@ -1,3 +1,4 @@
+import { archBlocks, archContours } from "./archivero-blocks.ts";
 import type { Network, Point } from "./network.ts";
 import { prevailing, windAt } from "./wind.ts";
 
@@ -141,15 +142,20 @@ export class Shelter {
         high = Math.max(high, z);
         points.push({ x, z });
       }
+      const contours = archContours(row, points, (x, z) => ({
+        x: (x - x0) / step,
+        z: (z - z0) / step,
+      }));
       let used = false;
       for (let j = Math.max(0, Math.ceil(low)); j < Math.min(side, high); j++) {
         const cuts = [];
-        for (let k = 0, l = points.length - 1; k < points.length; l = k++) {
-          const a = points[l],
-            b = points[k];
-          if (a.z > j !== b.z > j)
-            cuts.push(a.x + ((j - a.z) * (b.x - a.x)) / (b.z - a.z));
-        }
+        for (const points of contours)
+          for (let k = 0, l = points.length - 1; k < points.length; l = k++) {
+            const a = points[l],
+              b = points[k];
+            if (a.z > j !== b.z > j)
+              cuts.push(a.x + ((j - a.z) * (b.x - a.x)) / (b.z - a.z));
+          }
         cuts.sort((a, b) => a - b);
         for (let k = 1; k < cuts.length; k += 2)
           for (
@@ -164,7 +170,7 @@ export class Shelter {
       }
       if (used) this.buildings++;
     };
-    for (const tile of tiles) for (const row of tile) append(row);
+    for (const tile of tiles) for (const row of archBlocks(tile)) append(row);
     if (net.palmas)
       for (const rows of Object.values(net.palmas.city.additions))
         for (const row of rows) append(row);

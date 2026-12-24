@@ -1,3 +1,5 @@
+import { archBlocks, insideBuilding } from "../../core/archivero-blocks.ts";
+import { archResidence, archCourts } from "./archivero-blocks.ts";
 import { archCars } from "../../core/archivero.ts";
 import albahacaBank from "../../core/albahaca-talud.json";
 import { profesorScene, profesorFinish, profesorSlope } from "./profesor.ts";
@@ -908,6 +910,7 @@ function palm(b: Batch, x: number, y: number, z: number, h: number) {
 }
 function building(b: Batch, raw: number[], net: Network, near: boolean) {
   if (
+    archResidence(b, raw, net, near) ||
     upperResidence(b, raw, net, near) ||
     eastResidence(b, raw, net, near) ||
     terrace(b, raw, net, near)
@@ -1212,17 +1215,7 @@ function footprint(data: number[]): Footprint {
 }
 function contains(f: Footprint, x: number, z: number) {
   if (x < f.minX || x > f.maxX || z < f.minZ || z > f.maxZ) return false;
-  const p = f.polygon;
-  let inside = false;
-  for (let i = 1, j = p.length - 2; i < p.length; j = i, i += 2) {
-    if (
-      p[i + 1] > z * 10 !== p[j + 1] > z * 10 &&
-      x * 10 <
-        ((p[j] - p[i]) * (z * 10 - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]
-    )
-      inside = !inside;
-  }
-  return inside;
+  return insideBuilding(f.polygon, x, z);
 }
 
 export class World {
@@ -1353,7 +1346,10 @@ export class World {
       this.tiles.set(
         k,
         read("tiles/" + k + ".gz", this.net.meta)
-          .then((data) => JSON.parse(strFromU8(data)))
+          .then((data) => {
+            const rows = JSON.parse(strFromU8(data));
+            return k === "45_10" ? archBlocks(rows) : rows;
+          })
           .catch((error) => {
             this.tiles.delete(k);
             throw error;
@@ -2039,6 +2035,8 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality,
       );
+    if (net.palmas && cx >= 285 && cx <= 286 && cz >= 64 && cz <= 65)
+      archCourts(b, net, inside);
     if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
       lotCover(props, inside, terrain, this.quality);
     if ((cx === 287 || cx === 288) && (cz === 63 || cz === 64 || cz === 65))
