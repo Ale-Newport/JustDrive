@@ -1,5 +1,7 @@
 import { courtLines, lotHeight } from "../apps/web/barry.ts";
 import survey from "../core/barry.json";
+import south from "../core/reina-sur.json";
+import { estateGuide, estateTurns } from "../core/mercedes-lanes.ts";
 import { barryRoute, barryTurns } from "../core/barry-lanes.ts";
 import { barryCars } from "../core/barry.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
@@ -66,10 +68,15 @@ export function checkPark(world, net) {
   return { samples, errors, gaps };
 }
 
+const estateApproaches = [
+  188754, 188755, 188756, 188757, 188758, 188759, 188760, 188761, 188740,
+  188741, 224674, -224674, 224675, -224675, 224676, -224676, 224991, 224992,
+  224993,
+];
 export function checkPlaza(world, net) {
   const obstacles = [...world.trunks.values()]
     .flat()
-    .filter((p) => p.x > 46050 && p.x < 46165 && p.z > 10045 && p.z < 10270);
+    .filter((p) => p.x > 45994 && p.x < 46165 && p.z > 10045 && p.z < 10355);
   let nearest = Infinity,
     count = 0,
     where = [];
@@ -103,18 +110,24 @@ export function checkPlaza(world, net) {
     const route = barryRoute(net, turn);
     for (let s = 0; s < route.length; s += 0.2) check(route.position(s));
   }
+  for (const k of estateTurns.keys()) {
+    const m = estateGuide(net, k);
+    for (let d = 0; d < m.length; d += 0.2) check(m.position(d), 2.06);
+  }
   for (const p of [...plazaCars, ...barryCars])
     check(p, cars[p.index].width, cars[p.index].length);
   const lane = plazaRoute();
   for (let s = 0; s < lane.length; s += 0.2) check(lane.position(s));
   for (const [lo, hi] of [
     [228909, 228915],
-    [25535, 25542],
+    [25534, 25542],
   ]) {
     for (let i = lo; i <= hi; i++)
       for (const e of [i, -i])
         for (let j = 0; j <= 60; j++) check(net.point(e, j / 60, true));
   }
+  for (const e of estateApproaches)
+    for (let i = 0; i <= 60; i++) check(net.point(e, i / 60, true));
   if (nearest < 0.1 || !Number.isFinite(nearest))
     throw Error(JSON.stringify({ nearest, where }));
   return { count, nearest, obstacles: obstacles.length };
@@ -125,18 +138,18 @@ export function checkPlaza(world, net) {
 export function checkPilar(world, net, west = true) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
-    46051,
+    45994,
     46398,
     10015,
-    10308,
+    10370,
     true,
   );
   const test = (p, h, tag, limit = 0.026) =>
     check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
-  for (let x = west ? -302.71 : -244.71; x < 26; x += 0.37)
+  for (let x = west ? -359.41 : -244.71; x < 26; x += 0.37)
     for (
       let z = x < -107 && x > -166 ? -105.91 : x < -235 ? -78.99 : -27.19;
-      z < (x < -235 ? 170 : 62.2);
+      z < (x < -235 ? 223 : 62.2);
       z += 0.41
     ) {
       let inside = false;
@@ -194,7 +207,7 @@ export function checkPilar(world, net, west = true) {
       [57013, 57014],
       [89703, 89706],
       [188731, 188738],
-      [25535, 25542],
+      [25534, 25542],
     ]) {
       for (let i = first; i <= last; i++)
         for (const e of first === 188731 ? [i] : [i, -i])
@@ -204,6 +217,20 @@ export function checkPilar(world, net, west = true) {
           }
     }
   if (west) {
+    for (const e of estateApproaches)
+      for (let i = 0; i <= 150; i++) {
+        const p = net.point(e, i / 150, true);
+        for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "mercedes");
+      }
+    for (const k of estateTurns.keys()) {
+      const m = estateGuide(net, k);
+      for (let d = 0; d < m.length; d += 0.2) {
+        const p = m.position(d);
+        // Edge −25533 leaves the custom street 13 m south of the junction.
+        if (p.z > 10339) break;
+        for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "estateTurn");
+      }
+    }
     for (const [[x, z], [u, v]] of courtLines) {
       const n = Math.ceil(Math.hypot(u - x, v - z) * 5);
       for (let j = 0; j < n; j++) {
@@ -216,7 +243,7 @@ export function checkPilar(world, net, west = true) {
         );
       }
     }
-    for (const [u, v] of survey.scrub) {
+    for (const [u, v] of [...survey.scrub, ...south.scrub]) {
       const p = pilarPoint(u + 0.5, v + 0.5);
       check(
         p,

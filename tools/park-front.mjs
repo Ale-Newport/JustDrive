@@ -48,7 +48,8 @@ try {
       school,
     }) => {
       const { load } = await import("/core/network.ts");
-      const { vehicle, cars, advance } = await import("/core/vehicle.ts");
+      const { vehicle, cars, advance, gearRPM } =
+        await import("/core/vehicle.ts");
       const { View } = await import("/apps/web/view.ts");
       const { settings } = await import("/apps/web/state.ts");
       const { FreeCamera } = await import("/apps/web/free-camera.ts");
@@ -498,7 +499,8 @@ try {
               await import("/core/contact.ts");
             const { busBody } = await import("/core/bus-body.ts");
             const { coachSight } = await import("/core/walk-motion.ts");
-            const sim = new AvenueCrossings("mall");
+            const paired = name.startsWith("coachPair");
+            const sim = new AvenueCrossings("mall", paired);
             const axis = roads[0],
               row = axis.crossings[1],
               station = frame(row, axis).u;
@@ -522,8 +524,11 @@ try {
               car,
               hidden = false,
               closest = Infinity;
-            const end =
-              name === "coachClear" ? 267 : name === "coachBlind" ? 124 : 186;
+            const end = name.endsWith("Clear")
+              ? 267
+              : name === "coachBlind"
+                ? 124
+                : 186;
             const passing = name !== "coachLook" && name !== "coachTail";
             for (let n = 0; n <= end; n++) {
               const t = n / 30;
@@ -560,9 +565,18 @@ try {
               !sim.requested.has(row.node) ||
               closest < 0.48 ||
               person.walking !==
-                (name === "coachClear" || name === "coachBlind")
+                (name.endsWith("Clear") || name === "coachBlind")
             )
               throw Error(JSON.stringify({ name, hidden, person, closest }));
+            if (paired) {
+              const second = sim.walkers.find((p) => p.style === 7);
+              if (
+                !second ||
+                second.walking !== person.walking ||
+                Math.hypot(person.x - second.x, person.z - second.z) < 1
+              )
+                throw Error("Falta la segunda persona en Felo");
+            }
             actors = passing ? [bus, car] : [bus];
             view.world.avenueWalkers = sim.walkers;
             service = {
@@ -1474,13 +1488,41 @@ try {
         } else if (avenue) view.world.avenueWalkers = [];
         const sweeps = [];
         const sprayShot = name.startsWith("spray");
-        for (let i = 0; i < (sprayShot ? 19 : 6); i++) {
+        const following = sprayShot && mode === 1;
+        view.wiping = rain && name === "sprayBlade";
+        if (following) {
+          service.spacing = name === "sprayFar" ? 29 : 12.8;
+          service.mist = [];
+          c.v = actors[0].v;
+          for (const tyre of c.tyres) tyre.omega = c.v / cars[c.index].wheel;
+          c.gear = 2;
+          c.rpm = gearRPM(c, c.gear);
+        }
+        for (let i = 0; i < (following ? 49 : sprayShot ? 19 : 6); i++) {
           if (sprayShot) {
             const bus = actors[0];
-            bus.travel = (i * bus.v) / 30;
-            Object.assign(bus, at(-6 + bus.travel, 1.56, local));
+            bus.travel = (i * bus.v) / (following ? 24 : 30);
+            if (following) {
+              const station = road.length - u + bus.travel;
+              Object.assign(c, at(station, 1.56, road));
+              c.dist = bus.travel;
+              Object.assign(bus, at(station + service.spacing, 1.56, road));
+              if (
+                net.nearest(bus, 8).edge !== edge ||
+                net.nearest(c, 8).edge !== edge
+              )
+                throw Error("La trayectoria abandona el tramo de Felo");
+            } else Object.assign(bus, at(-6 + bus.travel, 1.56, local));
           }
-          view.render(c, actors, clock + i / 30, night || rain);
+          view.render(
+            c,
+            actors,
+            clock + i / (following ? 24 : 30),
+            night || rain,
+            following ? { x: 0, z: 0 } : undefined,
+          );
+          if (following)
+            service.mist.push(view.glass?.material.uniforms.mist.value ?? 0);
           if (sprayShot)
             service.drops.push(view.spray?.mesh.geometry.drawRange.count ?? 0);
           if (name.startsWith("coach")) {
@@ -1492,6 +1534,11 @@ try {
           await new Promise((r) => requestAnimationFrame(r));
         }
         if (sprayShot) {
+          if (following) {
+            const max = Math.max(...service.mist);
+            if (rain && !low && name !== "sprayFar" ? max < 0.1 : max > 0.02)
+              throw Error(JSON.stringify(service));
+          }
           const n = service.drops.at(-1);
           if (rain && !low ? n < 30 : n !== 0)
             throw Error(JSON.stringify(service));
@@ -1537,6 +1584,8 @@ try {
         }
 
         if (
+          name === "diegoPilarMercedesPlan" ||
+          name === "diegoPilarSurPlan" ||
           name === "diegoPilarPlan" ||
           name === "diegoPilarWestPlan" ||
           name === "diegoPilarRadaPlan" ||
@@ -1551,7 +1600,11 @@ try {
             net,
             !low || Math.floor(c.x / 160) === 288,
           );
-          if (name === "diegoPilarPlazaPlan" || name === "diegoPilarBarryPlan")
+          if (
+            name === "diegoPilarPlazaPlan" ||
+            name === "diegoPilarBarryPlan" ||
+            name === "diegoPilarMercedesPlan"
+          )
             coverage.clearance = checkPlaza(view.world, net);
         }
 
@@ -2527,7 +2580,80 @@ try {
         ],
         // The probe covers the southern end of Profesor Reina too. Load
         // from the junction so row 64 is resident even with a 3×3 window.
-        ["diegoPilarSurPlan", 25535, 2, [-281, 145, 49], [-281, 145.04, 0], 23],
+        [
+          "diegoPilarMercedesPlan",
+          25541,
+          2,
+          [-322, 180, 69],
+          [-322, 180.03, 0],
+          23,
+        ],
+        [
+          "diegoPilarMercedesPlanta",
+          25534,
+          2,
+          [-318, 178, 58],
+          [-320, 178.03, 0],
+          23,
+        ],
+        [
+          "diegoPilarMercedesNorte",
+          -224676,
+          2,
+          [-322, 169, 1.49],
+          [-297, 170, 1.15],
+          23,
+        ],
+        [
+          "diegoPilarMercedesSur",
+          188757,
+          2,
+          [-335, 184, 1.43],
+          [-323, 200, 1.1],
+          23,
+        ],
+        [
+          "diegoPilarMercedesArco",
+          188755,
+          2,
+          [-345, 191, 1.6],
+          [-333, 180, 1.18],
+          23,
+        ],
+        [
+          "diegoPilarMercedesBandas",
+          25534,
+          2,
+          [-310, 194, 1.36],
+          [-284, 159, 1.05],
+          23,
+        ],
+        ["diegoPilarMercedesCab", 25534, 1, null, null, 23],
+        [
+          "diegoPilarMercedesBloque",
+          -25534,
+          2,
+          [-295, 175, 2.4],
+          [-352, 183, 12.4],
+          23,
+        ],
+        [
+          "diegoPilarMercedesEste",
+          -25534,
+          2,
+          [-291, 168, 1.65],
+          [-320, 183, 1.5],
+          23,
+        ],
+        [
+          "diegoPilarMercedesJardin",
+          -25534,
+          2,
+          [-303, 178, 1.58],
+          [-324, 181, 1.2],
+          23,
+        ],
+        ["diegoPilarSurPlan", 25541, 2, [-281, 145, 49], [-281, 145.04, 0], 23],
         ["diegoPilarSurHigh", 25535, 2, [-278, 157, 25], [-283, 151, 0], 23],
         [
           "diegoPilarSurNear",
@@ -3368,12 +3494,31 @@ try {
               i,
             ]),
             ["cab", 20, 1, null, null, 8],
+            ["sprayCab", 60, 1, null, null, 1],
+            ["sprayBlade", 60, 1, null, null, 1],
+            ["sprayFar", 60, 1, null, null, 1],
             ["sprayPass", 23, 2, [-9.7, -2.62, 1.19], [-2.7, 1.3, 1.03], 1],
             ["sprayWheel", 23, 2, [-6.19, -1.34, 0.61], [-3.35, 0.31, 0.43], 1],
             ["coachTail", 23, 2, [4.1, 3.04, 1.45], [-3.08, -1.08, 1.21], 1],
             ["coachBlind", 23, 2, [-4.8, -1.34, 1.58], [3.72, -1.29, 1.4], 1],
             ["coachLook", 23, 2, [-3.4, -3.18, 1.42], [1.93, 0.16, 1.21], 1],
             ["coachWait", 23, 2, [-2.25, 4.52, 1.52], [2.25, -1.42, 1.17], 1],
+            [
+              "coachPairWait",
+              23,
+              2,
+              [-3.7, -5.7, 1.66],
+              [0.12, -1.15, 1.17],
+              1,
+            ],
+            [
+              "coachPairClear",
+              23,
+              2,
+              [-3.7, -3.6, 1.66],
+              [0.05, 1.22, 1.17],
+              1,
+            ],
             ["coachClear", 23, 2, [-3.42, -3.6, 1.58], [2.53, 0.81, 1.21], 1],
             ["pause", 14, 2, [-4.5, -4.18, 1.63], [1.23, -2.87, 0.97], 1],
             ["pauseWalk", 14, 2, [-3.31, 0.86, 1.34], [0.48, -3.42, 1.02], 1],
@@ -3595,20 +3740,25 @@ try {
                   ? 429074833
                   : Math.abs(shot[1]) >= 228909 && Math.abs(shot[1]) <= 228915
                     ? 1327124568
-                    : Math.abs(shot[1]) >= 25535 && Math.abs(shot[1]) <= 25543
-                      ? 40014592
-                      : [224669, 224670].includes(Math.abs(shot[1]))
-                        ? 1300774485
-                        : Math.abs(shot[1]) >= 224671 &&
-                            Math.abs(shot[1]) <= 224673
-                          ? 1300774486
-                          : Math.abs(shot[1]) >= 224653 &&
-                              Math.abs(shot[1]) <= 224657
-                            ? 1300774483
-                            : Math.abs(shot[1]) >= 224658 &&
-                                Math.abs(shot[1]) <= 224668
-                              ? 1300774484
-                              : 158895455
+                    : Math.abs(shot[1]) >= 224674 && Math.abs(shot[1]) <= 224676
+                      ? 1301563626
+                      : shot[1] >= 188755 && shot[1] <= 188759
+                        ? 429074835
+                        : Math.abs(shot[1]) >= 25534 &&
+                            Math.abs(shot[1]) <= 25543
+                          ? 40014592
+                          : [224669, 224670].includes(Math.abs(shot[1]))
+                            ? 1300774485
+                            : Math.abs(shot[1]) >= 224671 &&
+                                Math.abs(shot[1]) <= 224673
+                              ? 1300774486
+                              : Math.abs(shot[1]) >= 224653 &&
+                                  Math.abs(shot[1]) <= 224657
+                                ? 1300774483
+                                : Math.abs(shot[1]) >= 224658 &&
+                                    Math.abs(shot[1]) <= 224668
+                                  ? 1300774484
+                                  : 158895455
           : row.name === "diegoPenStop"
             ? 158895460
             : row.name === "diegoDobleWest"

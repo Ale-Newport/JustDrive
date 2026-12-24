@@ -23,6 +23,8 @@ try {
       const { Island } = await import("/apps/web/map.ts");
       const { load } = await import("/core/network.ts");
       const { pilarPoint } = await import("/core/pilar.ts");
+      const { mercedesMarks, mercedesWalks } =
+        await import("/core/mercedes.ts");
       const { southMarks, southPoint } = await import("/core/reina-sur.ts");
       const net = await load();
       const canvas = document.querySelector("canvas");
@@ -40,6 +42,9 @@ try {
       const starts = [
         "Paso sur hacia la plaza",
         "Bandas antes del paso sur",
+        "STOP del acceso norte",
+        "STOP del acceso sur",
+        "Bandas de Reina Mercedes",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -58,7 +63,7 @@ try {
         map.start = { edge: 25535, t: 0.54 };
         map.focus(pilarPoint(...southPoint(0, -2.85)), 12);
         const ctx = canvas.getContext("2d");
-        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
         const ink = ([u, v]) => {
           const { x, z } = pilarPoint(u, v);
           const i = Math.floor(
@@ -80,13 +85,38 @@ try {
           ]);
         }).length;
         const gap = ink(southPoint(0, 4.14));
-        rows.push({ width, starts, layout, drift, count, gap, elapsed });
+        let stripe = 0;
+        for (const [j, w] of mercedesWalks.entries()) {
+          map.focus(w.axis, 12);
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          const start = [0, 10, 15][j],
+            end = [10, 15, 21][j];
+          for (const { a, b } of mercedesMarks.slice(start, end)) {
+            if (
+              [0.26, 0.5, 0.74].some((t) =>
+                ink([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]),
+              )
+            )
+              stripe++;
+          }
+        }
+        rows.push({
+          width,
+          starts,
+          layout,
+          drift,
+          count,
+          stripe,
+          gap,
+          elapsed,
+        });
       }
       return rows;
     });
     for (const r of rows) {
       console.log(JSON.stringify({ ratio, ...r }));
-      assert.deepEqual(r.starts, [25535, -25537]);
+      assert.deepEqual(r.starts, [25535, -25537, -224676, 188756, 25534]);
+      assert.equal(r.stripe, 21);
       assert.ok(r.layout <= 8 && r.drift < 1e-8);
       assert.equal(r.count, 16);
       assert.equal(r.gap, false);

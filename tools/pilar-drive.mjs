@@ -1,4 +1,4 @@
-// node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza | --barry]
+// node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza | --barry | --mercedes]
 import assert from "node:assert/strict";
 import { at } from "../core/light-frame.ts";
 import { distance } from "../core/network.ts";
@@ -16,6 +16,8 @@ import { plazaCars } from "../core/barranco.ts";
 import { plazaRoute } from "../core/barranco-lanes.ts";
 import { barryRoutes, drivePedals, extend, segment } from "./pilar-path.mjs";
 import { barryGap, barryCars } from "../core/barry.ts";
+import { estateGuide, estateTurns } from "../core/mercedes-lanes.ts";
+const estate = process.argv.includes("--mercedes");
 const barry = process.argv.includes("--barry");
 const plaza = process.argv.includes("--plaza");
 const reina = process.argv.includes("--reina");
@@ -33,7 +35,7 @@ function plazaRoutes() {
   const loop = plazaRoute();
   const bends = [
     [228909, 228910, 228911, 228912, 228913, 228914, 228915, 224671],
-    [25535, 25536, 25537, 25538, 25539, 25540, 25541, 25542, 25543],
+    [25534, 25535, 25536, 25537, 25538, 25539, 25540, 25541, 25542, 25543],
   ];
   return [
     ...bends.flatMap((ids) =>
@@ -48,31 +50,46 @@ function plazaRoutes() {
     ),
   ];
 }
-const routes = barry
-  ? barryRoutes()
-  : plaza
-    ? plazaRoutes()
-    : reina
-      ? reinaTurns.map((key) =>
-          extend(
-            { ...reinaRoute(key), pilar: key },
-            key === "SE" ? [25542, 25543] : key === "WS" ? [224673] : [-224660],
-            key === "SE" ? [224660] : [-25543, -25542],
-          ),
-        )
-      : rada
-        ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
-        : process.argv.includes("--south")
-          ? pilarTurns
-              .filter((k) => k.includes("S"))
-              .map((key) =>
-                extend(
-                  pilarRoute(key),
-                  key[0] === "S" ? [56607, 56608] : [],
-                  key[1] === "S" ? [-56608, -56607] : [],
-                ),
-              )
-          : pilarTurns.map(pilarRoute);
+const routes = estate
+  ? estateTurns.map(([edge, exit], k) => {
+      const before =
+        k < 2 ? [] : k < 4 ? [-224676, -224675] : [188756, 188757, 188758];
+      const incoming = k < 2 ? undefined : -net.len(before.at(-1));
+      return extend(
+        { ...estateGuide(net, k), pilar: edge + "→" + exit, stop: incoming },
+        before,
+        k < 2 ? [224675, 224676] : [],
+      );
+    })
+  : barry
+    ? barryRoutes()
+    : plaza
+      ? plazaRoutes()
+      : reina
+        ? reinaTurns.map((key) =>
+            extend(
+              { ...reinaRoute(key), pilar: key },
+              key === "SE"
+                ? [25542, 25543]
+                : key === "WS"
+                  ? [224673]
+                  : [-224660],
+              key === "SE" ? [224660] : [-25543, -25542],
+            ),
+          )
+        : rada
+          ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
+          : process.argv.includes("--south")
+            ? pilarTurns
+                .filter((k) => k.includes("S"))
+                .map((key) =>
+                  extend(
+                    pilarRoute(key),
+                    key[0] === "S" ? [56607, 56608] : [],
+                    key[1] === "S" ? [-56608, -56607] : [],
+                  ),
+                )
+            : pilarTurns.map(pilarRoute);
 function surface(model) {
   let count = 0,
     grade = 0,
@@ -109,6 +126,8 @@ if (barry)
       current.twist < old.twist &&
       current.change < old.change,
   );
+else if (estate)
+  assert.ok(current.twist < old.twist && current.change < old.change);
 else if (plaza)
   assert.ok(
     current.twist < 0.005 &&
@@ -154,9 +173,12 @@ function drive(route, index, speed, film) {
   c.rpm = gearRPM(c, 1);
   const stop = barry
     ? route.barry[0] === "W"
-    : reina || plaza
+    : reina || plaza || estate
       ? route.stop !== undefined
       : rada && route.pilar[0] === "N";
+  // The two estate STOP nodes sit upstream of the oblique crosswalk bars.
+  // Stop relative to the OSM nodes on these short, curved approaches.
+  const buffer = estate ? 1.8 : 1.6;
   let dwell = 0,
     margin = Infinity;
   let edge = a.edge,
@@ -193,17 +215,17 @@ function drive(route, index, speed, film) {
     // through the turn from rest with the same tyres and driveline.
     const delta = barry
       ? barryGap(body, spec.length, spec.width)
-      : reina || plaza
+      : reina || plaza || estate
         ? route.stop - travel - spec.length * 0.5
         : radaBar - pilarLocal(body)[1] - spec.length * 0.5;
     const braking = stop && dwell < 45;
     if (braking) {
       margin = Math.min(margin, delta);
       if (delta < 2.1 && Math.abs(c.v) < 0.03) dwell++;
-      limit = Math.min(limit, Math.sqrt(3.1 * Math.max(0, delta - 1.6)));
+      limit = Math.min(limit, Math.sqrt(3.1 * Math.max(0, delta - buffer)));
     }
     const pedals = drivePedals(point, travel, spec, c, edge, limit);
-    if (braking && (delta <= 1.65 || dwell)) {
+    if (braking && (delta <= buffer + 0.05 || dwell)) {
       pedals.gas = 0;
       pedals.brake = 0.52;
     }
@@ -302,6 +324,27 @@ for (const high of [false, true]) {
             .slice(0, 2),
         ),
       );
+    else if (estate)
+      assert.ok(
+        results.every(
+          (r) =>
+            r.error < 0.87 &&
+            r.minimum > 900 &&
+            r.gap > 0.26 &&
+            r.margin > 1.17,
+        ),
+        JSON.stringify(
+          results
+            .filter(
+              (r) =>
+                r.error >= 0.87 ||
+                r.minimum <= 900 ||
+                r.gap <= 0.26 ||
+                r.margin <= 1.17,
+            )
+            .slice(0, 2),
+        ),
+      );
     else if (plaza)
       assert.ok(
         results.every(
@@ -354,7 +397,7 @@ for (const high of [false, true]) {
       route.pilar,
       speed,
       results.length,
-      ...(barry || plaza || rada || reina
+      ...(estate || barry || plaza || rada || reina
         ? [
             "error",
             "peak",

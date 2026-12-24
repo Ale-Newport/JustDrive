@@ -193,8 +193,10 @@ async function sectors(page) {
 // Start on the alignment before the crossing and wait for both directions
 // of the simulated traffic to yield. HUD distances round to ten metres.
 async function pilarDrive(page) {
+  const south = process.argv.includes("--reina-zebra");
   assert.ok(
-    process.argv.includes("--pilar-cross") ||
+    south ||
+      process.argv.includes("--pilar-cross") ||
       process.argv.includes("--pilar-return"),
   );
   const stop = async () => {
@@ -203,32 +205,38 @@ async function pilarDrive(page) {
       () => Number(document.querySelector("#speed").textContent) === 0,
     );
   };
-  await page.keyboard.down("w");
-  await page.waitForFunction(
-    () => Number(document.querySelector("#speed").textContent) >= 22,
-  );
-  await page.keyboard.up("w");
-  await page.waitForFunction(() =>
-    /0[.,]02 km/.test(document.querySelector("#modeNow").textContent),
-  );
+  const gas = async (target) => {
+    await page.keyboard.down("w");
+    await page.waitForFunction(
+      (min) => Number(document.querySelector("#speed").textContent) >= min,
+      target,
+    );
+    await page.keyboard.up("w");
+  };
+  const reach = (km) =>
+    page.waitForFunction(
+      (km) =>
+        document
+          .querySelector("#modeNow")
+          .textContent.replace(",", ".")
+          .includes(km + " km"),
+      km,
+    );
+  await gas(south ? 10 : 22);
+  if (!south) await reach("0.02");
   await stop();
   const hold = await page.innerText("#modeNow");
   console.log("Espera", hold);
-  assert.match(hold, /0[.,]02 km/);
+  const position = south ? /0[.,]00 km/ : /0[.,]02 km/;
+  assert.match(hold, position);
   await page.waitForFunction(() =>
     /00:1[789]/.test(document.querySelector("#modeNow").textContent),
   );
   assert.equal(await page.innerText("#speed"), "0");
-  assert.match(await page.innerText("#modeNow"), /0[.,]02 km/);
+  assert.match(await page.innerText("#modeNow"), position);
   await page.keyboard.up("s");
-  await page.keyboard.down("w");
-  await page.waitForFunction(
-    () => Number(document.querySelector("#speed").textContent) >= 29,
-  );
-  await page.keyboard.up("w");
-  await page.waitForFunction(() =>
-    /0[.,]05 km/.test(document.querySelector("#modeNow").textContent),
-  );
+  await gas(south ? 16 : 29);
+  await reach(south ? "0.02" : "0.05");
   await stop();
 }
 
@@ -428,7 +436,11 @@ async function drive(page, url, module) {
   if (process.argv.includes("--pilar-drive")) {
     assert.match(report, /2 frenadas/);
     assert.match(report, /0 calados/);
-    assert.match(report, /min · [45]\d m/);
+    if (process.argv.includes("--reina-zebra")) {
+      assert.match(report, /min · 1[6-9] m/);
+      assert.match(report, /0 leves · 0 deficientes · 0 eliminatorias/);
+      assert.match(report, /2 aceleraciones/);
+    } else assert.match(report, /min · [45]\d m/);
   }
   if (startName)
     assert.doesNotMatch(report, /Contacto con |Colisión con |Atropello/);
