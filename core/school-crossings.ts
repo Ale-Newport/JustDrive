@@ -1,3 +1,4 @@
+import { highWalks } from "./archivero.ts";
 import { ArchPromenade } from "./archivero-walk.ts";
 import { albahacaWalk, albahacaLevel } from "./albahaca-norte.ts";
 import { hillWalk } from "./reina-talud.ts";
@@ -289,22 +290,24 @@ export class SchoolCrossings {
         ? { start: time + 13, dir: -dir, leg: 0 }
         : { start: time + 0.55, dir, leg: 1 };
   }
-  private arch = new ArchPromenade();
+  private arch = [new ArchPromenade(), new ArchPromenade(highWalks)];
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
     this.requested.clear();
     this.reinaOccupied.clear();
     this.refuge(time, player, cars, buses);
-    const arch = this.arch.tick(
-      time,
-      player,
-      cars,
-      buses,
-      this.requested,
-      this.reinaOccupied,
-    );
-    if (arch) this.walkers.push(arch);
+    for (const crossing of this.arch) {
+      const arch = crossing.tick(
+        time,
+        player,
+        cars,
+        buses,
+        this.requested,
+        this.reinaOccupied,
+      );
+      if (arch) this.walkers.push(arch);
+    }
     this.westOccupied =
       this.penichetOccupied =
       this.giroOccupied =

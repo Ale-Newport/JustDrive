@@ -1,7 +1,10 @@
+import upper from "../../core/archivero-alto.json";
 import archSurvey from "../../core/archivero.json";
 import { ease, blend } from "../../core/profile.ts";
 import {
   archAxis,
+  highWalks,
+  upperU,
   archLevel,
   archTrees,
   archVerge,
@@ -53,17 +56,23 @@ function joint([phi, pitch, phase]: number[]) {
   return `abs(fract((dot(uv,vec2(${Math.cos(phi)},${Math.sin(phi)}))-${phase})/${pitch}+.5)-.5)*${pitch}`;
 }
 const [first, second] = archSurvey.flights[0].grid.map(joint);
+const paired = upper.flights[0].grid.flatMap(([phi, pitch, a, b]) => [
+  joint([phi, pitch, a]),
+  joint([phi, pitch, b]),
+]);
 const ac = Math.cos(archAxis.yaw),
   as = Math.sin(archAxis.yaw);
 const archFinish = `
- if (gcPosition.x>45872.&&gcPosition.x<45938.&&gcPosition.z>10375.&&gcPosition.z<10456.){
+ if (gcPosition.x>45735.&&gcPosition.x<45938.&&gcPosition.z>10277.&&gcPosition.z<10456.){
    vec2 local=gcPosition.xz-vec2(${archAxis.x}.,${archAxis.z});
    vec2 uv=vec2(dot(local,vec2(${ac},${as})),dot(local,vec2(${-as},${ac})));
    if(distance(vColor.rgb,vec3(.610496,.520996,.423268))<.003){
      float joint=min(${first},${second});
+     float diamond=min(min(${paired[0]},${paired[1]}),min(${paired[2]},${paired[3]}));
+     joint=mix(diamond,joint,smoothstep(-43.,-35.,uv.x));
      float aa=clamp(fwidth(joint)*.6,.01,.24);
      float cut=smoothstep(.153-aa,.153+aa,joint);
-     float aisle=smoothstep(1.37,1.52,abs(uv.x+.14));
+     float aisle=smoothstep(1.37,1.52,min(abs(uv.x+.14),abs(uv.x+${-upperU})));
      vec2 grid=uv*2.5;
      vec2 edge=abs(fract(grid)-.5);
      float seam=max(edge.x,edge.y);
@@ -74,22 +83,35 @@ const archFinish = `
      float speck=gcNoise(uv*.72);
      vec3 tile=mix(vec3(.215,.201,.18),vec3(.61,.55,.461),cut*aisle);
      diffuseColor.rgb=tile*grout*(.64+.16*hue+.28*grit+.18*speck);
-   } else if(uv.x<12. && uv.x> -32. && uv.y<6.4 && uv.y> -27.6){
+   } else if(uv.x<12. && uv.x> -191. && uv.y<6.4 && uv.y> -27.6){
      bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
      bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
      if(road||paint){
-       float q=uv.y< -10.?uv.y+21.7:uv.y-.89;
+       float q=uv.y< -10.?uv.y+21.7-.0027*abs(uv.x):uv.y-mix(1.59,.89,smoothstep(-69.,-11.,uv.x));
        float noise=gcNoise(uv*vec2(.24,1.28));
        float track=abs(abs(mod(q+1.68,3.36)-1.68)-.81+.12*(noise-.5));
        float wear=1.-smoothstep(.073,.41,track);
        float drain=smoothstep(4.76,5.24,abs(q));
-       float mask=smoothstep(-32.,-24.,uv.x)*(1.-smoothstep(6.,12.,uv.x));
+       float mask=smoothstep(-191.,-182.,uv.x)*(1.-smoothstep(6.,12.,uv.x));
        if(road) diffuseColor.rgb*=1.+mask*(.28*(noise-.5)-.14*wear-.28*drain);
        if(paint){
           float fleck=.47*gcNoise(uv*12.)+.29*grain+.24*gcNoise(.87*uv);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.073,.075,.077),mask*(.075+.125*wear+.68*smoothstep(.52,.84,fleck+.06*wear)));
        }
      }
+   }
+   // Tactile paving is tagged at both upper crossings. Render only
+   // the landing, preserving the underlying ramp and any lane paint.
+   if(abs(uv.x+${-upperU})<1.88 && uv.y> -28. && uv.y<8.) {
+      float apron=abs(uv.y-(uv.y< -10.?${highWalks[1].mid}:${highWalks[0].mid}))-${highWalks[0].half};
+      if(apron>.25&&apron<.94){
+        vec2 st=vec2(uv.x,apron)*14.;
+        vec2 boss=fract(st)-.5;
+        float coverage=1.-smoothstep(.085,.56,fwidth(st.x)+fwidth(st.y));
+        float press=(1.-smoothstep(.19,.254,length(boss)))*coverage;
+        float seam=1.-.24*step(.479,max(abs(fract(.2*st).x-.5),abs(fract(.2*st).y-.5)));
+        diffuseColor.rgb=vec3(.445,.331,.202)*(.91+.14*grain+press*(.08+1.6*boss.y))*seam;
+      }
    }
  }
 `;
@@ -136,7 +158,7 @@ export const profesorFinish = `
 
 // One scan conversion with the green island as a hole prevents
 // interpenetration of two differently tessellated asphalt surfaces.
-const deck = penichetDeck(profesorOutline, -65, 194, [profesorIsland]);
+const deck = penichetDeck(profesorOutline, -193, 450, [profesorIsland]);
 type Pair = [number, number];
 const normals = profesorRims.map((line, k) =>
   line.map((_, i): Pair => {
@@ -163,8 +185,8 @@ const median = penichetDeck(
     const [dx, dz] = normals[2][i];
     return [x + 0.24 * dx, z + 0.24 * dz];
   }),
-  -61,
-  103,
+  -193,
+  367,
 );
 const grass = 0x4e693a;
 
@@ -283,7 +305,7 @@ function garden(
           );
         }
       }
-      const random = rng(4843 + j + side * 220);
+      const random = rng(4843 + j + side * 220 + Math.round(start * 100));
       const n = quality ? 14 : 7;
       const color = [0x49552b, 0x596633, 0x656937, 0x788142, 0x424a29];
       for (let i = 0; i < n; i++) {
@@ -401,10 +423,18 @@ export function profesorScene(
       band(0.026, 0.193, 0.148, 0.148, j % 3 ? 0xbdb7ac : 0xc9c5b8);
       band(0.193, 0.24, 0.148, 0.132, 0x8e887e);
       if (bed || k === 2) continue;
-      const width = [2.6, 2.12, 2.42, 2.57][k];
+      const width = [2.6, 2.12, 2.42, 2.57, 0, 2.1][k];
       const outer = (a: number, b: number) => {
-        if (k !== 1 && k !== 3) return width;
+        if (k !== 1 && k !== 3 && k !== 5) return width;
         const { u, q } = archFrame(a, b);
+        if (k === 5)
+          return blend(
+            width,
+            10.46 - q,
+            ease(u, -42, -51) * ease(u, -190, -178),
+          );
+        if (k === 3 && u < -24 && q < -23)
+          return blend(width, q + 31.14, ease(u, -192, -179));
         const verge = archVerge[k === 1 ? 0 : 1];
         const weight = ease(u, -31, -23) * ease(u, 13, 6);
         return blend(width, Math.abs(verge.outer - q), weight);
@@ -457,7 +487,7 @@ export function profesorScene(
         0x887d70,
       );
       if (extent > 3.5) {
-        const h = k === 1 ? 0.42 : 0.31;
+        const h = k === 1 || k === 5 ? 0.42 : 0.31;
         b.quad(
           A(startWidth - 0.12, 0.13),
           B(endWidth - 0.12, 0.13),

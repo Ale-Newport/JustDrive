@@ -3,7 +3,9 @@ import {
   archAxis,
   archU,
   archFrame,
-  archWalks,
+  highWalks,
+  upperU,
+  archCrossings,
   archIn,
   archOut,
   archSupport,
@@ -34,11 +36,15 @@ import survey from "./profesor-ring.json";
 type Pair = [number, number];
 export const profesorWays = new Set([32879952, 1327239087, 1327239088]);
 export const profesorMouth = (id: number) =>
-  id === 40014592 || id === 44886592 || id === 32879957 || id === 32879977;
+  id === 159554261 ||
+  id === 40014592 ||
+  id === 44886592 ||
+  id === 32879957 ||
+  id === 32879977;
 export const nearProfesor = (p: Point) =>
-  p.x > centre.x - 68 &&
+  p.x > centre.x - 196 &&
   p.x < centre.x + 44 &&
-  p.z > centre.z - 64 &&
+  p.z > centre.z - 181 &&
   p.z < centre.z + 103;
 export const profesorPoint = (u: number, v: number) => ({
   x: centre.x + u,
@@ -65,11 +71,14 @@ export function profesorLanePoint(a: Point, b: Point, t: number) {
 
 // Distances along the signed graph's positive edges, starting at their first node.
 // Retain the general road on the far side of the three seams.
-const extension = 32;
+const fromCircle = 9.6,
+  toCircle = 10.45,
+  sideRoad = 9.8;
 export function profesorTrim(edge: number, length: number) {
-  if (edge === 20884) return { start: 0, end: length - extension };
-  if (edge === 20889) return { start: extension, end: length };
-  if (edge >= 20885 && edge <= 20888) return { start: 0, end: 0 };
+  if (edge === 20882) return { start: 0, end: length - fromCircle };
+  if (edge === 20890) return { start: toCircle, end: length };
+  if (edge === 57045) return { start: sideRoad, end: length };
+  if (edge >= 20883 && edge <= 20889) return { start: 0, end: 0 };
   if (edge >= 30838 && edge <= 30841) return { start: 0, end: 0 };
   if (edge === 25530) return { start: 0, end: 0 };
 }
@@ -87,19 +96,57 @@ function seam(
     z - centre.z + (dz * d + dx * width * side) / l,
   ];
 }
-const arrive = seam(45902, 10436.9, 29.3, 25.6, -extension, 3.12);
-const leave = seam(45915.9, 10420.6, -136.8, -118.1, extension, 4.68);
-const archBank = (road: typeof archIn, side: number) => {
-  const q = road.mid + side * road.half;
-  const edge = road === archIn ? arrive(side) : leave(-side);
+const arrive = seam(45764.8, 10318.4, 15.3, 7.7, -fromCircle, 3.12);
+const leave = seam(45779.1, 10302.5, -11, -12.9, toCircle, 4.68);
+const branch = seam(45872.7, 10411.3, -6.9, 10.5, sideRoad, 3.12);
+const rampStations = [
+  -4.32, -3.12, -2.77, -2.42, -2.1, -1, 0, 1, 2.1, 2.42, 2.77, 3.12, 4.32,
+];
+const upperBank = (incoming: boolean, side: number) => {
+  const w = highWalks[incoming ? 0 : 1];
+  const q = w.mid + side * w.half;
+  const edge = incoming ? arrive(side) : leave(-side);
   return [
     edge,
-    archPoint(-28.5, (q + archFrame(...edge).q) * 0.5),
+    archPoint(-187.55, q * 0.77 + 0.23 * archFrame(...edge).q),
+    ...rampStations.map((d) => archPoint(upperU + d, q)),
+    archPoint(-169, q),
+  ];
+};
+// Split the south kerb at the short, two-way link to Albahaca. Its
+// two end points meet the retained part of edge 57045 exactly.
+const branchFar = [
+  ...upperBank(true, 1),
+  archPoint(-84, 6.34),
+  archPoint(-52, 6.28),
+  archPoint(-46, 6.27),
+  archPoint(-44.15, 6.52),
+  archPoint(-42.48, 7.15),
+  archPoint(-41.35, 8.35),
+  branch(1),
+].reverse();
+const archBank = (road: typeof archIn, side: number) => {
+  const q = road.mid + side * road.half;
+  const incoming = road === archIn;
+  const start =
+    incoming && side === 1
+      ? [
+          branch(-1),
+          archPoint(-34.18, 7.97),
+          archPoint(-33.52, 6.97),
+          archPoint(-32.68, 6.4),
+          archPoint(-31.27, 6.15),
+        ]
+      : [
+          ...upperBank(incoming, side),
+          archPoint(-82, incoming ? -4.12 : side > 0 ? -16.16 : -26.64),
+          archPoint(-49, incoming ? -4.21 : side > 0 ? -16.19 : -26.71),
+        ];
+  return [
+    ...start,
     archPoint(-24.4, q),
-    ...[
-      -8, -4.32, -3.12, -2.77, -2.42, -2.1, -1, 0, 1, 2.1, 2.42, 2.77, 3.12,
-      4.32,
-    ].map((u) => archPoint(archU + u, q)),
+    archPoint(-8, q),
+    ...rampStations.map((d) => archPoint(archU + d, q)),
   ];
 };
 // The preceding 66 metres already belong to the surveyed Aulaga deck.
@@ -213,26 +260,29 @@ export const profesorIsland = Array.from(
 );
 // One-metre kerb units. Break up long approaches to keep collision
 // culling, the vertical profile and the visual joints in agreement.
-export const profesorRims = [...banks, profesorIsland].map((line) => [
-  line[0],
-  ...line.slice(1).flatMap(([x, z], i) => {
-    const [u, v] = line[i],
-      n = Math.ceil(Math.hypot(x - u, z - v) / 1.05);
-    return Array.from({ length: n }, (_, j): Pair => [
-      u + ((x - u) * (j + 1)) / n,
-      v + ((z - v) * (j + 1)) / n,
-    ]);
-  }),
-]);
-export const profesorOutline = profesorRims.slice(0, 4).flat();
+export const profesorRims = [...banks, profesorIsland, branchFar].map(
+  (line) => [
+    line[0],
+    ...line.slice(1).flatMap(([x, z], i) => {
+      const [u, v] = line[i],
+        n = Math.ceil(Math.hypot(x - u, z - v) / 1.05);
+      return Array.from({ length: n }, (_, j): Pair => [
+        u + ((x - u) * (j + 1)) / n,
+        v + ((z - v) * (j + 1)) / n,
+      ]);
+    }),
+  ],
+);
+export const profesorOutline = [0, 1, 5, 2, 3].flatMap((k) => profesorRims[k]);
 export function profesorSlab(x: number, z: number, depth: number) {
   if (x < -15 && z < -3) {
     const p = archFrame(x, z);
-    if (
-      Math.abs(p.u - archU) <= 3.13 &&
-      archWalks.some((w) => Math.abs(Math.abs(p.q - w.mid) - w.half) < 0.06)
-    )
-      return albahacaSlab(p.u - archU, depth);
+    for (const w of archCrossings)
+      if (
+        Math.abs(p.u - w.station) <= 3.13 &&
+        Math.abs(Math.abs(p.q - w.mid) - w.half) < 0.06
+      )
+        return albahacaSlab(p.u - w.station, depth);
   }
   const { u, q } = albahacaFrame(x, z);
   if (Math.abs(Math.abs(q) - albahacaWalk.half) < 0.06 && Math.abs(u) <= 3.13)

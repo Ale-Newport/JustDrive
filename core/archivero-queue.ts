@@ -34,7 +34,11 @@ export function archQueue(
     const rear = station - 0.5 * (size.length * c + size.width * s);
     if (station < -1.6 || rear > length + 6.1) return false;
     const lane =
-      road === archIn ? 0.71 + 0.012 * Math.max(0, station) ** 2 : -2.8;
+      road === archIn
+        ? 0.71 + 0.012 * Math.max(0, station) ** 2
+        : road.direction > 0
+          ? 0.54
+          : -2.8;
     const half = 0.5 * (size.width * c + size.length * s);
     return Math.abs(lane - q) < half + 1.24;
   };

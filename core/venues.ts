@@ -745,6 +745,20 @@ export const venues: (Point & {
     z: archOut.axis.z,
     road: at(-6.48, -21.41, archAxis),
   },
+  {
+    name: "Archivero · Bajada desde Gregorio Toledo",
+    way: 32879957,
+    area: "Hoya del Enamorado",
+    ...at(-165.7, 0.26, archAxis),
+    road: at(-165.7, 0.26, archAxis),
+  },
+  {
+    name: "Archivero · Subida hacia Gregorio Toledo",
+    way: 32879977,
+    area: "Hoya del Enamorado",
+    ...at(-141.8, -21.15, archAxis),
+    road: at(-141.8, -21.15, archAxis),
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

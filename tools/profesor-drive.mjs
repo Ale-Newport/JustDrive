@@ -1,4 +1,6 @@
-// node --import tsx tools/profesor-drive.mjs [--full] [--archivero]
+// node --import tsx tools/profesor-drive.mjs [--full] [--archivero | --paseo]
+import { archCars } from "../core/archivero.ts";
+import { hullDistance } from "../core/contact.ts";
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { extend, drivePedals } from "./pilar-path.mjs";
@@ -41,8 +43,9 @@ function drive(route, index, speed, film, stop) {
     load = Infinity,
     rim = Infinity,
     margin = Infinity,
-    paint = 0;
-  let edge = route.profesor;
+    paint = 0,
+    clearance = Infinity;
+  let edge = route.edges[0].edge;
   const state = () => ({
     entry: route.profesor,
     exit: route.edges.at(-1).edge,
@@ -58,7 +61,7 @@ function drive(route, index, speed, film, stop) {
     dwell,
     edge,
   });
-  for (let j = 0; j < 90 * 30; j++) {
+  for (let j = 0; j < (long ? 200 : 90) * 30; j++) {
     const body = bodyCenter(c, spec);
     while (
       travel <= route.length &&
@@ -72,7 +75,7 @@ function drive(route, index, speed, film, stop) {
         JSON.stringify(state()),
       );
       assert.ok(paint > 0, JSON.stringify(state()));
-      return { error, load, rim, margin, paint };
+      return { error, load, rim, margin, paint, clearance };
     }
     edge = net.nearest(c, 14, false, edge).edge;
     const way = net.way(edge)[0];
@@ -104,6 +107,19 @@ function drive(route, index, speed, film, stop) {
         r = profesorRadius(p);
       if (r < 29 && !profesorPavement(p))
         throw Error("Fuera de la calzada " + JSON.stringify(state()));
+      if (long && way === 32879957) {
+        for (const v of archCars) {
+          if (Math.abs(p.x - v.x) > 9 || Math.abs(p.z - v.z) > 9) continue;
+          clearance = Math.min(
+            clearance,
+            hullDistance(p, spec, v, cars[v.index]),
+          );
+          if (clearance < 0.48)
+            throw Error(
+              "Aparcamiento " + JSON.stringify({ ...state(), clearance }),
+            );
+        }
+      }
       if (sackCurb(c, way))
         throw Error(
           "Bordillo " +
@@ -121,13 +137,20 @@ function drive(route, index, speed, film, stop) {
   throw Error("Recorrido sin terminar " + JSON.stringify(state()));
 }
 const full = process.argv.includes("--full");
-const arch = process.argv.includes("--archivero");
+const long = process.argv.includes("--paseo");
+const arch = long || process.argv.includes("--archivero");
 let total = 0;
 for (const entry of profesorEntries)
   for (const exit of profesorExits) {
     if (arch && entry !== 20885 && exit !== 20887) continue;
     const legs =
-      entry === 30841 ? [30839, 30840] : arch && entry === 20885 ? [20884] : [];
+      entry === 30841
+        ? [30839, 30840]
+        : arch && entry === 20885
+          ? long
+            ? [20883, 20884]
+            : [20884]
+          : [];
     const route = extend(
       profesorRoute(net, entry, exit),
       legs,
@@ -137,7 +160,7 @@ for (const entry of profesorEntries)
           ? [20889]
           : [],
     );
-    if (arch && exit === 20887) route.length -= net.len(20889) - 28;
+    if (arch && !long && exit === 20887) route.length -= net.len(20889) - 28;
     route.bar += legs.reduce((s, i) => s + net.len(i), 0);
     const runs = [];
     for (const index of full ? cars.keys() : [0, 10])
@@ -155,6 +178,7 @@ for (const entry of profesorEntries)
       runs: runs.length,
       error: peak,
       minimumLoad: min("load"),
+      ...(long && entry === 20885 ? { parked: min("clearance") } : {}),
       rim: min("rim"),
       margin: min("margin"),
       paint: min("paint"),

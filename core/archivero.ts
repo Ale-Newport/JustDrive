@@ -1,3 +1,4 @@
+import upper from "./archivero-alto.json";
 import survey from "./archivero.json";
 import { at, frame } from "./light-frame.ts";
 import { profesorRing as centre } from "./profesor-ring.ts";
@@ -8,7 +9,7 @@ import type { Patch } from "./surface.ts";
 import { indexPaint } from "./markings.ts";
 
 type Pair = [number, number];
-const { yaw, origins, nodes } = survey;
+const { yaw, origins } = survey;
 export const archAxis = { x: origins[0][0], z: origins[0][1], yaw };
 const c = Math.cos(yaw),
   s = Math.sin(yaw);
@@ -26,47 +27,65 @@ export const archFrame = (x: number, z: number) => ({
 // Use a single through axis for the walking route, including the refuge.
 const current = survey.flights[0];
 export const archU = -0.14;
-export const archWalks = current.entries.map(({ stripes, bar, spans }, i) => {
-  const [x, z] = origins[i],
-    direction = i ? -1 : 1;
-  const base = frame({ x, z }, archAxis);
-  const mid = base.q + (direction * (stripes[0]!.q + stripes.at(-1)!.q)) / 2;
-  const atNode = (u: number, q: number) =>
-    archPoint(base.u + direction * u, base.q + direction * q);
-  const marks: Mark[] = stripes.flatMap((row) =>
-    row!.parts.map(([a, b]) => ({
-      a: atNode(a, row!.q),
-      b: atNode(b, row!.q),
-      width: row!.width,
-    })),
-  );
-  const stop = (bar[0] + bar[1]) / 2;
-  const bars: Mark[] = spans.map(([a, b]) => ({
-    a: atNode(stop, a),
-    b: atNode(stop, b),
-    width: bar[1] - bar[0],
-  }));
-  return {
-    node: nodes[i],
-    axis: at(archU, mid, archAxis),
-    u: 0,
-    mid,
-    half: 5.3,
-    setback: -bar[0],
-    direction,
-    marks,
-    bars,
-  };
-});
-export const archWalk = (id?: number) => archWalks.find((w) => w.node === id);
+export const upperU = -180.21;
+function pair(
+  {
+    nodes,
+    origins,
+    flights,
+  }: Pick<typeof survey, "nodes" | "origins" | "flights"> | typeof upper,
+  station: number,
+  half: number,
+) {
+  return flights[0].entries.map(({ stripes, bar, spans }, i) => {
+    const [x, z] = origins[i],
+      direction = i ? -1 : 1;
+    const base = frame({ x, z }, archAxis);
+    const mid = base.q + (direction * (stripes[0]!.q + stripes.at(-1)!.q)) / 2;
+    const atNode = (u: number, q: number) =>
+      archPoint(base.u + direction * u, base.q + direction * q);
+    const marks: Mark[] = stripes.flatMap((row) =>
+      row!.parts.map(([a, b]) => ({
+        a: atNode(a, row!.q),
+        b: atNode(b, row!.q),
+        width: row!.width,
+      })),
+    );
+    const stop = (bar[0] + bar[1]) / 2;
+    const bars: Mark[] = spans.map(([a, b]) => ({
+      a: atNode(stop, a),
+      b: atNode(stop, b),
+      width: bar[1] - bar[0],
+    }));
+    return {
+      node: nodes[i],
+      axis: at(station, mid, archAxis),
+      station,
+      u: 0,
+      mid,
+      half,
+      setback: -bar[0],
+      direction,
+      marks,
+      bars,
+    };
+  });
+}
+export const archWalks = pair(survey, archU, 5.3);
+export const highWalks = pair(upper, upperU, 5.21);
+export const archCrossings = [...archWalks, ...highWalks];
+export const archWalk = (id?: number) =>
+  archCrossings.find((w) => w.node === id);
 export const [archIn, archOut] = archWalks;
 export const archMedian = (archIn.mid + archOut.mid) / 2;
-const stripes = indexPaint(archWalks.flatMap((w) => w.marks));
+const roadAt = (u: number, q: number) =>
+  (u < -90 ? highWalks : archWalks)[q > archMedian ? 0 : 1];
+const stripes = indexPaint(archCrossings.flatMap((w) => w.marks));
 export function archLevel(p: Point) {
   const { u, q } = frame(p, archAxis);
-  const road = q > archMedian ? archIn : archOut;
+  const road = roadAt(u, q);
   const d = Math.abs(q - road.mid) - road.half;
-  if (d >= 0) return albahacaSlab(u - archU, Math.min(d, 2));
+  if (d >= 0) return albahacaSlab(u - road.station, Math.min(d, 2));
   return d > -0.065 || stripes(p.x - centre.x, p.z - centre.z) ? 0.018 : 0.002;
 }
 export function archSupport(
@@ -78,9 +97,9 @@ export function archSupport(
   scale: number,
 ) {
   const { u, q } = frame(p, archAxis);
-  const road = q > archMedian ? archIn : archOut;
+  const road = roadAt(u, q);
   rampSupport(
-    u - archU,
+    u - road.station,
     q - road.mid,
     road.half,
     heading - yaw,
@@ -93,12 +112,34 @@ export function archSupport(
 
 // The arrows, dashes, chevrons and oval are interpretations of the
 // latest crop. The digits cannot be resolved with enough confidence.
-export const archPaint: Mark[] = archWalks.flatMap((w) => [
+export const archPaint: Mark[] = archCrossings.flatMap((w) => [
   ...w.marks,
   ...w.bars,
 ]);
 const line = (x: number, z: number, u: number, v: number, width = 0.132) =>
   archPaint.push({ a: archPoint(x, z), b: archPoint(u, v), width });
+for (const [a, b, q] of upper.flights[0].dashes.flat()) line(a, q, b, q, 0.137);
+// Keep the short gaps beside parked vehicles and leave the mouth of
+// the side street open. Arrows are interpretations of the upper approach.
+for (const [a, b] of [
+  [-167, -145.9],
+  [-140.3, -122.1],
+  [-115.7, -95.6],
+  [-89.1, -67.5],
+])
+  line(a, 3.54, b, 3.48, 0.104);
+line(-176.1, -19.57, -160, -19.61);
+line(-176.1, -22.94, -160, -23.01);
+for (const q of [-24.68, -21.32, -17.94]) {
+  line(-184.13, q, -187.27, q, 0.21);
+  for (const sign of [-1, 1]) {
+    line(-185.94, q + 0.52 * sign, -187.27, q, 0.17);
+    line(-186.41, q + 0.17 * sign, -187.22, q, 0.177);
+  }
+}
+for (const u of [-151.8, -150.91])
+  for (const sign of [-1, 1])
+    line(u - 0.3, 1.67 + 1.12 * sign, u + 0.31, 1.67, 0.147);
 for (const q of [-20, -23.4, -0.78]) {
   const neg = q < -10;
   for (let i = 0; i < 4; i++) {
@@ -135,6 +176,7 @@ for (let j = 0; j < 40; j++) {
 // PBF trunks retained in the median. Offsets and species of the
 // surrounding planting beds are not part of the survey.
 export const archTrees = [
+  ...upper.trees,
   [11170773640, 45918.2, 10430.6],
   [11170773641, 45903.7, 10417.8],
   [11170773642, 45897.1, 10412],
@@ -159,7 +201,41 @@ export const archVerge = current.verges.map(({ band, shade }, i) => {
     lip: outer - side * 0.12,
   };
 });
+// The long side strips coincide with the dark runs in the latest
+// flight. Keep a gap beside each 35 stop and the Albahaca junction.
+for (const [i, spans] of upper.flights[0].beds.entries()) {
+  const side = i ? -1 : 1,
+    q = i ? -28.03 : 7.44;
+  for (const [start, end] of spans)
+    archVerge.push({
+      start,
+      end,
+      q,
+      side,
+      outer: i ? -31.16 : 10.46,
+      inner: q + side * 0.85,
+      lip: i ? -31.04 : 10.34,
+    });
+}
+// Position the pole at the kerb, preserving the OSM station along
+// the road. Both original points fall in the outer lane.
+export function archPole(p: Point, ref: number) {
+  if (ref !== 597 && ref !== 606) return;
+  const { u } = frame(p, archAxis);
+  return {
+    ...at(u, ref === 597 ? -27.1 : 6.95, archAxis),
+    yaw: yaw + (ref === 597 ? Math.PI : 0),
+  };
+}
 export const archCars = [
+  ...[
+    -171.3, -165.83, -155.2, -149.3, -143.6, -137.95, -126.8, -121.4, -115.95,
+    -110.1, -104.5, -93.3, -87.5, -81.9,
+  ].map((u, i) => [
+    u,
+    4.87 + 0.09 * Math.sin(i * 1.13),
+    [4, 0, 2, 6, 9, 1, 7][i % 7],
+  ]),
   [-19.96, 4.84, 0],
   [-14.48, 4.87, 4],
 ].map(([u, q, index]) => ({ ...at(u, q, archAxis), index }));

@@ -1,7 +1,7 @@
 import { riderSize } from "./cycling.ts";
 import { boulevards } from "./mall.ts";
 import { archQueue } from "./archivero-queue.ts";
-import { archWalk } from "./archivero.ts";
+import { archWalk, archAxis } from "./archivero.ts";
 import { profesorRing } from "./profesor-ring.ts";
 import { profesorRoute, profesorConflict } from "./profesor-lanes.ts";
 import { albahacaWalk } from "./albahaca-norte.ts";
@@ -182,6 +182,16 @@ export class BusPath {
         const p = track
           ? avenuePose(track, frame(origin, track.site).u, true)
           : origin;
+        // Use the outer strip beside 606. The kerb tapers into the side
+        // street downstream. Allow for the box filter and both overhangs.
+        if (edge === 20883 || edge === 20884 || edge === 20889) {
+          const { u, q } = frame(p, archAxis);
+          const out = edge === 20889;
+          const weight = out
+            ? ease((-u - 10) / 17) * ease((u + 65) / 21)
+            : ease((u + 81) / 20) * ease((-u - 30) / 18);
+          Object.assign(p, offset(p, 0, weight * (out ? q + 25.09 : 4.59 - q)));
+        }
         if (direction === line24) {
           const { u } = diegoFrame(origin);
           const north = dobleFrame(origin);

@@ -1,4 +1,4 @@
-import { archAxis, archLevel, archU } from "../core/archivero.ts";
+import { archAxis, archLevel, archU, upperU } from "../core/archivero.ts";
 import { albahacaWalk, albahacaLevel } from "../core/albahaca-norte.ts";
 import { at } from "../core/light-frame.ts";
 import { profesorRing } from "../core/profesor-ring.ts";
@@ -17,9 +17,9 @@ import { meshProbe } from "./check-hill.mjs";
 export function checkProfesor(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
-    45869,
+    45741,
     45975,
-    10386,
+    10277,
     10556,
     true,
   );
@@ -86,6 +86,17 @@ export function checkProfesor(world, net) {
       const p = at(archU + delta, -27.72 + i * 0.02, archAxis);
       test(p, archLevel(p), "archivero", 0.022);
     }
+  for (let i = 0; i <= 1740; i++)
+    for (const delta of [-0.22, 0, 0.22]) {
+      const p = at(upperU + delta, -27.5 + i * 0.02, archAxis);
+      test(p, archLevel(p), "upper", 0.022);
+    }
+  for (let i = 0; i < 617; i++)
+    for (const mid of [1.1, -21.5])
+      for (let j = -15; j <= 15; j++) {
+        const p = at(-184 + 0.24 * i, mid + j * 0.296, archAxis);
+        if (profesorPavement(p)) test(p, 0, "upperRoad");
+      }
   if (gaps.length)
     throw Error(JSON.stringify({ gaps: gaps.slice(0, 4), samples, errors }));
   return { samples, errors, gaps };

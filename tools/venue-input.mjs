@@ -1,5 +1,7 @@
 // Choose by the same label as the driver so new venues can be appended.
 export const startName = [
+  ["--arch-descent", "Archivero · Bajada desde Gregorio Toledo"],
+  ["--arch-climb", "Archivero · Subida hacia Gregorio Toledo"],
   ["--arch-in", "Archivero · Bajada hacia la glorieta"],
   ["--arch-out", "Archivero · Subida junto al paseo"],
   ["--albahaca-up", "Albahaca · Glorieta de Profesor Reina"],

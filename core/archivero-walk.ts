@@ -3,7 +3,6 @@ import type { Walker } from "./crossing.ts";
 import { at, frame } from "./light-frame.ts";
 import {
   archAxis,
-  archU,
   archIn,
   archOut,
   archLevel,
@@ -19,6 +18,7 @@ const pace = 1.31,
 // walking across the median, then look again at the opposite traffic.
 export class ArchPromenade {
   private trip?: Trip;
+  constructor(private pair = [archIn, archOut]) {}
   tick(
     time: number,
     player: Body,
@@ -28,7 +28,9 @@ export class ArchPromenade {
     occupied: Set<number>,
   ): Walker | undefined {
     const here = frame(player, archAxis);
-    if (Math.hypot(here.u, here.q - archMedian) > 79) {
+    const [incoming, outgoing] = this.pair,
+      archU = incoming.station;
+    if (Math.hypot(here.u - archU, here.q - archMedian) > 79) {
       this.trip = undefined;
       return;
     }
@@ -39,8 +41,8 @@ export class ArchPromenade {
     });
     const { leg, direction } = trip;
     if (!leg && time < trip.start) return;
-    const a = direction > 0 ? archOut : archIn,
-      b = direction > 0 ? archIn : archOut;
+    const a = direction > 0 ? outgoing : incoming,
+      b = direction > 0 ? incoming : outgoing;
     const road = leg === 0 ? a : b;
     const points = [
       a.mid - direction * (a.half + landing),

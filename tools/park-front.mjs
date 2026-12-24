@@ -1195,18 +1195,54 @@ try {
             velocity: tr.agents.map((q) => q.v),
           };
         }
-        if (school && /^diegoPilarRingPaseo(Bus|Paso|Refugio)$/.test(name)) {
+        if (
+          school &&
+          /^diegoPilarRingPaseo(Anden|Guagua|Paradas)$/.test(name)
+        ) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { Bus, busPaths } = await import("/core/transit.ts");
+          const tr = new Traffic(net, 0, 85, rain);
+          for (const path of busPaths(net)) {
+            const stop = path.stops.find((s) => s.ref === 597 || s.ref === 606);
+            tr.service.runs.push(new Bus(path, stop.station - 26, 3.8));
+          }
+          for (let j = 0; j < 600; j++) {
+            tr.tick(1 / 30, j / 30, at(-40, -10, archAxis));
+            if (tr.service.actors.every((a) => a.doors > 0.95)) break;
+          }
+          if (
+            tr.service.actors.length !== 2 ||
+            tr.service.actors.some((a) => a.v !== 0 || a.doors < 0.95)
+          )
+            throw Error("Falta la doble parada");
+          actors = tr.participants;
+          service = tr.service.actors.map(({ platform, doors, kneel }) => ({
+            platform,
+            doors,
+            kneel,
+          }));
+        }
+        if (
+          school &&
+          /^diegoPilarRingPaseo(Bus|Paso|Refugio|Peaton)$/.test(name)
+        ) {
           const { Traffic } = await import("/core/traffic.ts");
           const { busPaths, Bus } = await import("/core/transit.ts");
-          const { archIn, archOut } = await import("/core/archivero.ts");
+          const { archIn, archOut, highWalks } =
+            await import("/core/archivero.ts");
+          const high = name.endsWith("Peaton");
           const tr = new Traffic(net, 0, 85, rain);
           const entering = name.endsWith("Paso");
           const refuge = name.endsWith("Refugio");
-          const w = entering ? archIn : archOut;
-          const observer = { ...at(-42, w.mid, archAxis), v: 0, index: 0 };
+          const w = high ? highWalks[1] : entering ? archIn : archOut;
+          const observer = {
+            ...at(high ? -132 : -42, w.mid, archAxis),
+            v: 0,
+            index: 0,
+          };
           const path = busPaths(net)[Number(entering)];
           const crossing = path.crossings.find(
-            (c) => c.edge === (entering ? 20884 : 20888),
+            (c) => c.edge === (high ? 20889 : entering ? 20884 : 20888),
           );
           const run = new Bus(path, crossing.station - 36, 4.4);
           tr.service.runs.push(run);
@@ -1830,8 +1866,13 @@ try {
           coverage = checkStreetLight(view.world, low);
         }
         if (name === "diegoPilarRingPlan") {
+          // The western seam extends across sector 285. In the nine-sector
+          // renderer, centre the mesh inspection one sector further west.
+          if (low)
+            await view.world.update({ ...c, ...at(-51, 1.52, archAxis) });
           const { checkProfesor } = await import("/tools/check-profesor.mjs");
           coverage = checkProfesor(view.world, net);
+          if (low) await view.world.update(c);
         }
 
         if (name === "diegoPilarParkPlan") {
@@ -3009,6 +3050,118 @@ try {
           2,
           [-8.37, -12.53, 1.74],
           [1.3, -10.65, 1.24],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoAlto",
+          20883,
+          2,
+          [-175, -10.07, 46],
+          [-175, -10.05, 0],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoLargo",
+          20883,
+          2,
+          [-105, -10.21, 86],
+          [-105, -10.18, 0],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoCima",
+          20889,
+          2,
+          [-163.4, -24.12, 1.56],
+          [-192, -23.9, 1.06],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoDesdeArriba",
+          20883,
+          2,
+          [-182.5, 1.82, 1.63],
+          [-136, 1.85, 1.33],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoRampa",
+          20883,
+          2,
+          [-182.76, 6.52, 1.72],
+          [-178.98, -1.47, 0.5],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoJuntas",
+          20883,
+          2,
+          [-156, -9.6, 1.73],
+          [-132, -10.32, 1.28],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoTrama",
+          20883,
+          2,
+          [-139, -10.13, 15.8],
+          [-125, -10.55, 0],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoCurva",
+          20883,
+          2,
+          [-50, 5.05, 21],
+          [-34, -3.96, 1],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoParadas",
+          20883,
+          2,
+          [-68, -9.84, 16.3],
+          [-42, -9.84, 0.6],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoAnden",
+          20883,
+          2,
+          [-44, 5.7, 1.75],
+          [-57.8, 4.59, 1.36],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoGuagua",
+          20889,
+          2,
+          [-51.2, -26.44, 1.72],
+          [-31, -24.28, 1.16],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoCuesta",
+          20889,
+          2,
+          [-56, -24.18, 1.4],
+          [-109, -24.4, 0.74],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoPeaton",
+          20889,
+          2,
+          [-187.58, -17.18, 1.74],
+          [-176.65, -22.3, 0.96],
+          23,
+        ],
+        [
+          "diegoPilarRingPaseoJardin",
+          20889,
+          2,
+          [-124.76, -28.11, 1.84],
+          [-107.33, -26.78, 1.06],
           23,
         ],
         ["diegoPilarRingPlan", 25530, 2, [0, 1, 73], [0, 1.02, 0], 23],
@@ -4217,7 +4370,12 @@ try {
       );
       assert.ok(Math.min(...row.contrast) > 15);
     }
-    const archWay = { 20884: 32879957, 20888: 32879977 }[shot[1]];
+    const archWay = {
+      20883: 32879957,
+      20884: 32879957,
+      20888: 32879977,
+      20889: 32879977,
+    }[shot[1]];
     assert.equal(
       row.way,
       Math.abs(shot[1]) === 30840 || archWay

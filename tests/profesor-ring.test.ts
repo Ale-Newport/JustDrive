@@ -141,10 +141,12 @@ test("Glorieta · intervalos de las cuatro orillas, tres líneas de cesión y tr
     }
   for (const { a, b } of profesorPaint)
     for (const p of [a, b]) assert.ok(profesorPavement(profesorPoint(...p)));
-  assert.ok(
-    profesorWalls.length < profesorKerbs.length &&
-      profesorWalls.every((w) => w.height >= 0.072),
-  );
+  // Raised beds have collision faces of their own. Compare membership
+  // of individual kerbs without counting those additional obstacles.
+  const walls = new Set(profesorWalls);
+  assert.ok(profesorKerbs.some((k) => k.height < 0.072));
+  for (const k of profesorKerbs) assert.equal(walls.has(k), k.height >= 0.072);
+  assert.ok(profesorWalls.every((w) => w.height >= 0.072));
   for (let i = 0; i < 360; i += 15) {
     const c = vehicle(
       0,

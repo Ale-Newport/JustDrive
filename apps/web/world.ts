@@ -2026,7 +2026,11 @@ export class World {
         this.quality,
         this.sway,
       );
-    if (net.palmas && (cx === 286 || cx === 287) && (cz === 64 || cz === 65))
+    if (
+      net.palmas &&
+      ((cx === 285 && cz === 64) ||
+        ((cx === 286 || cx === 287) && (cz === 64 || cz === 65)))
+    )
       profesorScene(
         b,
         props,

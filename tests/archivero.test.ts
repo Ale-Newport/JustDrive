@@ -1,3 +1,4 @@
+import upper from "../core/archivero-alto.json";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
@@ -9,7 +10,9 @@ import {
   archOut,
   archTrees,
   archAxis,
-  archU,
+  highWalks,
+  archCrossings,
+  archPole,
   archLevel,
   archCars,
 } from "../core/archivero.ts";
@@ -85,13 +88,13 @@ test("Archivero · ejes, discontinuidades de contraste y trama de la mediana en 
     );
   }
 });
-test("Archivero · continuidad del apoyo entre los dos tramos de subida y bajada y en ambas salidas del menú", (t) => {
+test("Archivero · continuidad del apoyo en la subida y la bajada de 181 m desde las cuatro salidas del menú", (t) => {
   const starts = venues
     .filter((v) => v.name.startsWith("Archivero ·"))
     .map((v) => approach(net, v.name)!);
   assert.deepEqual(
     starts.map((s) => s.edge),
-    [20884, 20889],
+    [20884, 20889, 20883, 20889],
   );
   let grade = 0,
     bank = 0,
@@ -103,7 +106,9 @@ test("Archivero · continuidad del apoyo entre los dos tramos de subida y bajada
       assert.ok(!sackCurb(c, net.way(start.edge)[0]));
       for (const parked of archCars)
         assert.ok(hullDistance(c, spec, parked, cars[parked.index]) > 0.5);
-      for (let j = 0; j <= 200; j++) {
+      // The four spawn poses are checked above. Trace each road only once.
+      if (start === starts[2] || start === starts[3]) continue;
+      for (let j = 0; j <= 903; j++) {
         const d = j / 5;
         const edge =
           start.edge === 20889 ? 20889 : d <= net.len(20884) ? 20884 : 20883;
@@ -124,12 +129,12 @@ test("Archivero · continuidad del apoyo entre los dos tramos de subida y bajada
   t.diagnostic(JSON.stringify({ checks, grade, bank, twist }));
   assert.ok(grade < 0.126 && bank < 0.028 && twist < 0.0016);
 });
-test("Archivero · agarre de los fragmentos de pintura y transición del neumático sobre los cuatro rebajes", (t) => {
+test("Archivero · agarre de los fragmentos de pintura y transición del neumático sobre los ocho rebajes", (t) => {
   let n = 0,
     ramps = 0,
     min = 1;
-  for (const [k, w] of archWalks.entries()) {
-    const edge = k ? 20888 : 20884;
+  for (const [k, w] of archCrossings.entries()) {
+    const edge = [20884, 20888, 20882, 20889][k];
     assert.equal(applies(net, edge)?.[1], w.node);
     assert.ok(
       schoolCrossing(w.node) && schoolSetback(w.node, edge) === w.setback,
@@ -178,50 +183,146 @@ test("Archivero · agarre de los fragmentos de pintura y transición del neumát
         }
       }
   }
-  assert.equal(n, 2304);
+  assert.equal(n, 4512);
   t.diagnostic(JSON.stringify({ n, ramps, min }));
 });
 test("Archivero · un solo peatón espera dos veces, libera las dos calzadas en la mediana y apoya los pies en ambos sentidos", () => {
-  for (const initial of archWalks) {
-    const sim = new SchoolCrossings();
-    const observer = at(-46, initial.mid, archAxis);
-    const second = initial === archIn ? archOut : archIn;
-    let previous,
-      legs = 0,
-      refuge = 0,
-      wait = 0;
-    for (let n = 0; n < 50 * 30; n++) {
-      const block = at(0, 0, second.axis);
-      sim.tick(n / 30, observer, n < 30 * 27 ? [block] : [], []);
-      const person = sim.walkers.find((p) =>
-        archWalk(p.crossingNode ?? p.leg?.footway),
+  for (const [a, b] of [archWalks, highWalks])
+    for (const initial of [a, b]) {
+      const sim = new SchoolCrossings();
+      const observer = at(
+        initial.station + (initial.station < -90 ? 46 : -46),
+        initial.mid,
+        archAxis,
       );
-      const requested = [...sim.requested].filter((id) => archWalk(id));
-      assert.ok(requested.length <= 1);
-      if (!person) continue;
-      if (previous) assert.ok(distance(previous, person) < 0.045);
-      const { u } = frame(person, archAxis);
-      assert.ok(Math.abs(u - archU) < 1e-6);
-      assert.equal(person.elevation, archLevel(person));
-      const h = (x: number, z: number) => net.height(x, z);
-      const support = crossingGround(person, h, h(person.x, person.z))!;
-      assert.ok(Math.abs(support(0, 0) - person.elevation!) < 1e-7);
-      if (person.leg?.footway) {
-        assert.equal(requested.length, 0);
-        refuge++;
-      } else {
-        assert.equal(requested[0], person.crossingNode);
-        if (person.crossingNode === second.node && n < 27 * 30) {
-          assert.ok(!person.walking && !sim.reinaOccupied.has(second.node));
-          wait++;
+      const second = initial === a ? b : a;
+      let previous,
+        legs = 0,
+        refuge = 0,
+        wait = 0;
+      for (let n = 0; n < 50 * 30; n++) {
+        const block = at(0, 0, second.axis);
+        sim.tick(n / 30, observer, n < 30 * 27 ? [block] : [], []);
+        const person = sim.walkers.find((p) =>
+          archWalk(p.crossingNode ?? p.leg?.footway),
+        );
+        const requested = [...sim.requested].filter((id) => archWalk(id));
+        assert.ok(requested.length <= 1);
+        if (!person) continue;
+        if (previous) assert.ok(distance(previous, person) < 0.045);
+        const { u } = frame(person, archAxis);
+        assert.ok(Math.abs(u - initial.station) < 1e-6);
+        assert.equal(person.elevation, archLevel(person));
+        const h = (x: number, z: number) => net.height(x, z);
+        const support = crossingGround(person, h, h(person.x, person.z))!;
+        assert.ok(Math.abs(support(0, 0) - person.elevation!) < 1e-7);
+        if (person.leg?.footway) {
+          assert.equal(requested.length, 0);
+          refuge++;
+        } else {
+          assert.equal(requested[0], person.crossingNode);
+          if (person.crossingNode === second.node && n < 27 * 30) {
+            assert.ok(!person.walking && !sim.reinaOccupied.has(second.node));
+            wait++;
+          }
+          if (person.progress === 1 && ++legs === 2) break;
         }
-        if (person.progress === 1 && ++legs === 2) break;
+        previous = person;
       }
-      previous = person;
+      assert.ok(legs === 2 && refuge > 200 && wait > 140);
     }
-    assert.ok(legs === 2 && refuge > 200 && wait > 140);
+});
+test("Gregorio Toledo · las franjas, las dos líneas y las juntas conservan las diferencias de vuelo", () => {
+  assert.deepEqual(upper.tactile, upper.nodes);
+  assert.deepEqual(
+    upper.flights.map((f) =>
+      f.entries.map((w) => w.stripes.filter(Boolean).length),
+    ),
+    [
+      [10, 10],
+      [9, 10],
+      [10, 10],
+    ],
+  );
+  assert.deepEqual(
+    upper.flights.map((f) => f.dashes.map((a) => a.length)),
+    [
+      [17, 19, 19],
+      [21, 19, 17],
+      [20, 19, 19],
+    ],
+  );
+  for (const f of upper.flights) {
+    for (const [angle, pitch, a, b] of f.grid) {
+      assert.ok(Math.abs(Math.abs(angle) - Math.PI / 4) < 0.02);
+      assert.ok(pitch > 9.51 && pitch < 9.72 && b - a > 2.91 && b - a < 3.19);
+    }
+    for (const w of f.entries)
+      for (const stripe of w.stripes)
+        for (const [a, b] of stripe?.parts ?? [])
+          assert.ok(a > w.bar[1] && a < b);
+  }
+  assert.equal(archTrees.length, 36);
+  assert.deepEqual(
+    highWalks.map((w) => w.bars.length),
+    [1, 2],
+  );
+  for (const [i, v] of archCars.entries()) {
+    for (const p of archCars.slice(i + 1))
+      assert.ok(hullDistance(p, cars[p.index], v, cars[v.index]) > 0.37);
+    for (const j of [-1, 1])
+      for (const k of [-1, 1])
+        assert.ok(
+          profesorPavement(
+            at(
+              (j * cars[v.index].length) / 2,
+              (k * cars[v.index].width) / 2,
+              v,
+            ),
+          ),
+        );
   }
 });
+test("Paradas 597 y 606 · puertas junto a la acera, poste fuera del carril y barrido sin invadir las plazas", (t) => {
+  let parked = Infinity,
+    samples = 0;
+  for (const path of busPaths(net)) {
+    const stop = path.stops.find((s) => s.ref === 597 || s.ref === 606)!;
+    const pole = archPole(stop, stop.ref)!;
+    assert.ok(!profesorPavement(pole));
+    const dock = path.at(stop.station);
+    assert.ok(distance(at(4.1, 0, dock), pole) < 2.42);
+    const lip = stop.ref === 597 ? -26.74 : 6.28;
+    for (const u of [-3.9, 4.1]) {
+      const door = at(u, busBody.width / 2, dock);
+      const gap = Math.abs(frame(door, archAxis).q - lip);
+      assert.ok(gap > 0.24 && gap < 0.55);
+    }
+    for (let s = stop.station - 48; s < stop.station + 39; s += 0.07) {
+      const pose = path.at(s);
+      for (const v of archCars)
+        parked = Math.min(
+          parked,
+          hullDistance(pose, busBody, v, cars[v.index]),
+        );
+      for (const u of [-5.2, 0, 5.2])
+        for (const side of [-1, 1]) {
+          const p = at(u, side * (busBody.width / 2 + 0.24), pose);
+          const { u: station, q } = frame(p, archAxis);
+          if (station < -6) {
+            assert.ok(
+              profesorPavement(p),
+              JSON.stringify({ station, q, ref: stop.ref }),
+            );
+            samples++;
+          }
+        }
+    }
+  }
+  t.diagnostic(JSON.stringify({ parked, samples }));
+  assert.ok(parked > 0.81 && samples > 9300);
+});
+
 test("Archivero · la 35 espera antes de la línea si no cabe al otro lado y al ceder despeja el paso con la esquina trasera", (t) => {
   let margin = Infinity,
     tail = Infinity,

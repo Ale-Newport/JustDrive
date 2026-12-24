@@ -1,3 +1,4 @@
+import { archPole } from "../../core/archivero.ts";
 import { oldPitches } from "./pirez-rise.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { allotments } from "./feria-grounds.ts";
@@ -317,7 +318,8 @@ export function schoolArea(
         0,
         2.07,
       );
-      const p = offset({ ...pos, yaw: pose.yaw }, 0, delta);
+      const pole = archPole(pos, stop.ref);
+      const p = pole ?? offset({ ...pos, yaw: pose.yaw }, 0, delta);
       platform(
         group,
         props,
@@ -326,8 +328,8 @@ export function schoolArea(
         stop.ref,
         !!stop.shelter && stop.shelter === "yes",
         "35",
-        true,
-        stop.ref === 663 || stop.ref === 670 ? posts : undefined,
+        !pole,
+        pole || stop.ref === 663 || stop.ref === 670 ? posts : undefined,
       );
     }
   }

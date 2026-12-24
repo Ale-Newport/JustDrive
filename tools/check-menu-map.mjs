@@ -22,7 +22,7 @@ try {
     const rows = await page.evaluate(async () => {
       const { albahacaWalk, albahacaBars, albahacaStripes, albahacaBands } =
         await import("/core/albahaca-norte.ts");
-      const { archWalks } = await import("/core/archivero.ts");
+      const { archCrossings: archWalks } = await import("/core/archivero.ts");
       const { profesorGive } = await import("/core/profesor-road.ts");
       const { profesorRing, profesorArcs } =
         await import("/core/profesor-ring.ts");
@@ -63,6 +63,8 @@ try {
         "Cuatro bandas hacia Aulaga",
         "Bajada hacia la glorieta",
         "Subida junto al paseo",
+        "Bajada desde Gregorio Toledo",
+        "Subida hacia Gregorio Toledo",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -235,13 +237,13 @@ try {
         r.starts,
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
-          30840, -30840, 20884, 20889,
+          30840, -30840, 20884, 20889, 20883, 20889,
         ],
       );
       assert.equal(r.divider, 19);
       assert.equal(r.give, 19);
       assert.equal(r.albahaca, 18);
-      assert.equal(r.archivero, 24);
+      assert.equal(r.archivero, 47);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);
       assert.equal(r.recta, 14);

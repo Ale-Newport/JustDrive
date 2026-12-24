@@ -90,17 +90,17 @@ function southernGrade(net: Network, dx: number, dz: number, base: number) {
 // pair of profiles. Sample each line separately, then interpolate
 // across the refuge. The raw grid also contains the steep cuttings.
 const west = [0, -21.42].map((q) =>
-  groundProfile(-80, -5, (u) => at(u, q, archAxis)),
+  groundProfile(-210, -5, (u) => at(u, q, archAxis)),
 );
 function westernGrade(net: Network, dx: number, dz: number, base: number) {
   const { u, q } = archFrame(dx, dz);
-  if (u >= -7 || u <= -76 || q >= 15 || q <= -36) return base;
+  if (u >= -7 || u <= -207 || q >= 15 || q <= -36) return base;
   const outer = Math.max(q, -21.42 - q);
   const reach = blend(10.24, 5.04, ease(-u, 25, 40));
   const strength =
-    ease(-u, 7, 23) * ease(-u, 76, 51) * ease(outer, reach + 4.4, reach);
+    ease(-u, 7, 23) * ease(-u, 207, 183) * ease(outer, reach + 4.4, reach);
   if (!strength) return base;
-  const bank = blend(0.02, 0, ease(-u, 29, 60));
+  const bank = blend(0.02, 0.012, ease(-u, 29, 60));
   const upper = interpolate(west[0](net), u) + bank * q;
   const lower = interpolate(west[1](net), u) + bank * (q + 21.42);
   return blend(base, blend(upper, lower, ease(q, -6, -15.42)), strength);

@@ -1,4 +1,4 @@
-import { archWalks } from "../../core/archivero.ts";
+import { archCrossings as archWalks } from "../../core/archivero.ts";
 import { albahacaWalk } from "../../core/albahaca-norte.ts";
 import busLine from "../../core/transit.json";
 import { district } from "./district.ts";
@@ -278,7 +278,7 @@ export class Island {
       ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
         (s > 1.3 &&
           X(46400) > 0 &&
-          X(45868) < w &&
+          X(45742) < w &&
           Y(10560) > 0 &&
           Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
