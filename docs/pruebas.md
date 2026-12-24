@@ -1,5 +1,67 @@
 # Validación de JustDrive
 
+## Juan Carlos I y la línea 35
+
+### Desde Camelia y Las Ramblas
+
+Los [ensayos de las dos calzadas](../tests/juan-carlos.test.ts) comprueban los cuatro empalmes con la malla anterior, los inicios del menú y la posición de las franjas en [tres vuelos](palmas.md#pasos-y-paradas-de-juan-carlos-i). Al recorrer los carriles de la derecha, el segmento más cercano cambiaba a Cerraja o Camelia en 63 puntos del muestreo. Se mantuvo el firme de la avenida en las dos bocas aunque el eje de referencia cambie.
+
+| Calzada | Planos de apoyo | Pendiente máxima | Inclinación transversal máxima | Torsión máxima |
+|---|---:|---:|---:|---:|
+| Parada 403 | 22.968 | 7,01 % | 1,60 % | 3,68 mm |
+| Parada 404 | 30.060 | 6,91 % | 1,60 % | 4,08 mm |
+
+Antes del ajuste del perfil longitudinal se medían en el modelo hasta 17,22 mm de torsión cerca de Camelia. Para cada uno de los doce coches se centraron los cuatro neumáticos sobre las 93 marcas pintadas y se midió el contacto en once posiciones por rebaje. Los 4.464 apoyos sobre pintura tuvieron menor agarre en mojado que el asfalto del simulador. Los 2.112 de los rebajes comprobaron el aumento gradual de la superficie de acera bajo la rueda.
+
+En el [ensayo guiado](../tools/gregorio-drive.mjs) con `--juan --full` se recorrieron los seis carriles en seco y con 3,2 mm de agua a una velocidad objetivo de 25 km/h. Los 144 recorridos suman 25,92 km de guía. El error máximo fue de 29,11 cm y la carga mínima por rueda fue de 1.555 N. Los pies de los peatones siguen el rebaje y la pintura durante la fase roja del tráfico. Se comprobó el avance a 1,35 m/s y el apoyo en ambos sentidos de la avenida.
+
+### Desde Albahaca hasta la rotonda
+
+En el [giro del enlace lateral de Albahaca](../tests/archivero-turn.test.ts) el primer trazado alcanzaba el bordillo y una rueda llegaba a descargarse hasta 147 N. Se abrió la curva y se enlazaron los perfiles con la pendiente de Archivero. Se midieron 6.636 planos con máximos del 13,80 % longitudinal, 8,79 % transversal y 11,63 mm de torsión. Las dos maniobras con `--albahaca --full` sumaron 48 recorridos. Se mantuvieron al menos 1.193 N por rueda y la mayor separación de la guía fue de 38,13 cm. Se repitieron también las 72 vueltas y 600 enlaces de Gregorio Toledo y los 480 recorridos del paseo de Archivero.
+
+En Gregorio Toledo se comprobaron [122.060 posiciones](../tests/gregorio-bus.test.ts) a 15 cm de los dos costados de la guagua de 10,4 m. Se probaron 60 esperas con vehículos en la salida o en el anillo, en seco y con lluvia, a 30 y 60 Hz. La esquina delantera mantuvo al menos 10 cm de margen hasta la línea. En Juan Carlos I se probaron otras 16 esperas y reanudaciones ante un semáforo o una cola. La separación lateral entre el costado derecho y el bordillo en las paradas 403 y 404 estuvo entre 32 y 35 cm en los puntos muestreados.
+
+- En [1.100 encuentros de guagua y turismo y 82 entre guaguas](../tools/gregorio-bus.mjs) terminaron ambos vehículos. La distancia mínima entre carrocerías fue de 2,18 m.
+- En [672 encuentros con peatones](../tools/gregorio-bus-walk.mjs) la guagua se detuvo 456 veces. El margen mínimo al peatón fue de 1,18 m y la deceleración máxima fue de 3,10 m/s² tras corregir el último instante de frenada.
+- La primera prueba de tráfico descubrió solapes al crear una guagua cerca de la glorieta y al cruzarse con coches de la lateral. Tras corregir la entrada en escena y los giros, el [ensayo de servicio](../tools/transit-traffic.mjs) completó 200 ventanas de 90 s en seco y otras 200 con lluvia a 30 Hz. Se observaron las 320 visitas de la 35 y las 80 de la 26 sin pérdida de parada ni solapes con otras guaguas o turismos. Los observadores estaban fuera de la carretera.
+
+### Comprobación visual y arranque
+
+Al comprobar la malla se encontró una caída de 50 cm en el empalme con Gregorio Toledo porque faltaba parte del sector contiguo. También se retiró la acera general que invadía Cerraja y se elevó la copa que tapaba la óptica roja en la aproximación a la 404. Las [doce vistas](../tools/park-front.mjs) se repitieron en Chrome en dos calidades, de día en seco y de noche con lluvia. En cada combinación se [compararon](../tools/check-juan.mjs) 44.352 muestras de calzada, 558 de pintura y 2.800 de rebaje con sus superficies del modelo. Las diferencias máximas fueron de 16,34 mm, 0,26 mm y 22,63 mm respectivamente. Estas diferencias miden la coherencia interna de la escena.
+
+![Llegada de la 35 en la prueba de lluvia nocturna junto a la 404](media/juan-carlos-404.jpg)
+
+La [prueba de las viviendas](../tests/archivero-blocks.test.ts) compara el área de los triángulos de cubierta con los 19 contornos menos los 14 patios de Camelia. Contó 6.368 triángulos en las mallas sencillas y 31.022 en las próximas. Comprueba también la sustitución independiente de las huellas en Archivero y Juan Carlos I, el número de volúmenes del horizonte y la exclusión de los patios en las colisiones. Se regeneró la luz ambiental con 4.092 volúmenes.
+
+El [mapa ampliado](../tools/check-menu-map.mjs) mostró el hueco del patio norte del bloque de la 403, las 22 piezas de los dos pasos y sus líneas, además de las 72 de Gregorio Toledo. Se comprobaron 19 búsquedas en ocho configuraciones. En la compilación local con lluvia nocturna, Chrome registró 16 m desde Camelia, 18 m desde Las Ramblas y 16 m desde la entrada de Gregorio Toledo por Juan Carlos I. Cada sesión terminó con dos aceleraciones, dos frenadas, cero calados y cero faltas registradas.
+
+En el [ensayo de Electron](../tools/benchmark-desktop.mjs) con `--juan-403 --night --trace-startup --trace-frames` sobre el M2 Max a 1.920 × 1.080, la entrada desde el menú tardó 3,756 s con un perfil nuevo y 3,846 s al reutilizarlo. Se midieron 985 y 969 intervalos, con máximos de 33 y 25 ms. En una ejecución anterior a la actualización de las viviendas, el primer arranque había tardado 7,331 s. La caché del controlador gráfico podía estar caliente en la repetición. Estas muestras cortas describen ese equipo.
+
+### Repetir las pruebas de la avenida
+
+Con el entorno geográfico preparado y los recortes de [north.json](../geo/north.json) disponibles, las siguientes órdenes comprueban los datos y la conducción guiada. Los ensayos de tráfico usan semillas fijas. El conductor guiado y las cargas estimadas permiten detectar regresiones en el simulador. La validación de la dinámica real necesita mediciones instrumentadas.
+
+```sh
+.venv/bin/python geo/juan_carlos.py --check
+.venv/bin/python geo/juan_bloques.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/juan-carlos.test.ts tests/archivero-blocks.test.ts tests/archivero-turn.test.ts tests/gregorio-bus.test.ts
+node --import tsx tools/gregorio-drive.mjs --full --juan
+node --import tsx tools/gregorio-drive.mjs --full --albahaca
+node --import tsx tools/gregorio-bus.mjs --full
+node --import tsx tools/gregorio-bus-walk.mjs --full
+node --import tsx tools/transit-traffic.mjs
+node --import tsx tools/transit-traffic.mjs --rain
+```
+
+Con el servidor de desarrollo abierto en 127.0.0.1 y el puerto 5173, la vista en planta ejecuta también la comparación de la malla. Se puede añadir `--low` para repetirla en calidad baja.
+
+```sh
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --jpeg diegoPilarJuan403Plan diegoPilarJuan403Fachada diegoPilarJuan403Patios diegoPilarJuan404Cruce
+node tools/park-front.mjs --saramago --jpeg --rain --night diegoPilarJuan403Plan diegoPilarJuan403Puertas diegoPilarJuan404Parada
+```
+
 ## Cinco brazos de Gregorio Toledo
 
 ### Tres carriles y 25 recorridos
@@ -4260,9 +4322,9 @@ Revisión de la web del 22 de diciembre de 2026. Se completaron 77 pruebas de No
 
 ### Tráfico y geometría
 
-* [Dos recorridos sin otros vehículos](../tests/transit.test.ts) recorren las dos secuencias de vías de la 35. Cada vehículo efectúa tres paradas de unos nueve segundos a 30 Hz con puertas abiertas solo en reposo. Se comprueban frenada, señalización, descenso lateral, bordillos, trece coches estacionados y separación de las catorce siluetas del recinto occidental. Hay pruebas independientes de seguimiento de un vehículo detenido, de espera ante un paso ocupado y de incorporación con un turismo al lado.
+* [Dos recorridos sin otros vehículos](../tests/transit.test.ts) recorren las dos secuencias de vías de la 35. Cada vehículo efectúa cuatro paradas de unos nueve segundos a 30 Hz con puertas abiertas solo en reposo. Se comprueban frenada, señalización, descenso lateral, bordillos, trece coches estacionados y separación de las catorce siluetas del recinto occidental. Hay pruebas independientes de seguimiento de un vehículo detenido, de espera ante un paso ocupado y de incorporación con un turismo al lado.
 * El primer barrido de la carrocería dio un exceso de unos 7 cm sobre el bordillo en el lado este. Tras desplazar la detención hacia el carril, las esquinas quedaron dentro de los límites simulados. Las doce carrocerías del jugador se probaron en ambos bordillos y en el rebaje. En los dos pasos se probaron las fuerzas sobre pintura y asfalto en los centros de las franjas y sus huecos.
-* El [ensayo con tráfico](../tools/transit-traffic.mjs) reproduce 120 sesiones de 90 s, 20 por parada, con tres densidades y observador fijo fuera de la carretera. El primer barrido de 120 detectó cinco sesiones con solapes. Se anticipó la cesión en glorietas y tramos cortos y se corrigió la distancia de seguimiento en curva. En la repetición final hubo 120 visitas a la parada observada y cero solapes de las envolventes de las guaguas entre sí o con turismos activos. Se añaden 24 encuentros de 36 s con el jugador detenido en las dos salidas.
+* La primera versión del [ensayo con tráfico](../tools/transit-traffic.mjs) reprodujo 120 sesiones de 90 s, 20 por parada, con tres densidades y observador fijo fuera de la carretera. El primer barrido de 120 detectó cinco sesiones con solapes. Se anticipó la cesión en glorietas y tramos cortos y se corrigió la distancia de seguimiento en curva. En la repetición final hubo 120 visitas a la parada observada y cero solapes de las envolventes de las guaguas entre sí o con turismos activos. Se añaden 24 encuentros de 36 s con el jugador detenido en las dos salidas.
 * Estos ensayos no excluyen bloqueos, solapes entre turismos o problemas con otras semillas, peatones o un conductor en movimiento. El tráfico regional y los horarios no se han calibrado. El embarque es una animación local en 663 y 670. La trayectoria central se suaviza y se muestrea por longitud de arco. El modelo de guagua de 10,4 × 2,48 m con 5,2 m de batalla usa aceleración limitada y una envolvente orientada. La simulación se detiene antes del extremo del trazado y retira el vehículo cuando se aleja el jugador.
 
 ### Neumáticos y conducción

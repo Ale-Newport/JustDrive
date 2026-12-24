@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En **Conducción libre → Punto de partida**, busca **Juan Carlos I** para [practicar los dos pasos con semáforo](docs/uso.md#juan-carlos-i-y-la-línea-35). Con tráfico activado puedes seguir a la línea 35 desde la 403 por Gregorio Toledo hacia Hoya del Enamorado o encontrarla en la otra calzada junto a la 404.
+
+![Vista de JustDrive desde el carril derecho de la avenida Juan Carlos I](docs/media/juan-carlos-cruce.jpg)
+
 En la web, busca **Gregorio Toledo** para [entrar desde Juan Carlos I o Pintor Felo Monzón](docs/uso.md#rotonda-de-gregorio-toledo). Los cinco accesos se unen en un anillo de tres carriles. Prueba la salida hacia Archivero para continuar hasta Hoya del Enamorado.
 
 ![Rotonda de Gregorio Toledo en JustDrive, con la entrada de Pintor Felo Monzón en primer plano](docs/media/gregorio-toledo.jpg)

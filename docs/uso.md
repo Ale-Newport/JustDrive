@@ -4,6 +4,17 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Juan Carlos I y la línea 35
+
+En **Conducción libre → Punto de partida**, escribe **Juan Carlos I**. Activa **Tráfico**. Las dos salidas de la avenida empiezan unos 38 m antes de las franjas. Cada calzada tiene su propio semáforo.
+
+- Con **Camelia y parada 403** conduces hacia la rotonda de Gregorio Toledo. La parada queda en el carril derecho, después de la calle Camelia. Para continuar en el sentido de la 35 hacia La Ballena, rodea la isleta hasta la salida de Archivero que baja a Hoya del Enamorado. Encontrarás la parada 606 antes del desvío de Albahaca.
+- Con **Las Ramblas y parada 404** te alejas de la rotonda en sentido Auditorio. Observa el semáforo de la derecha y el movimiento de los peatones desde la mediana. Pasado el cruce, la 35 puede acercarse al bordillo. Prueba la misma aproximación con lluvia.
+
+![Puertas de la línea 35 abiertas frente al poste de la parada 403](media/juan-carlos-403.jpg)
+
+La imagen muestra una llegada preparada para comprobar las puertas. Durante la conducción libre, la posición de las guaguas depende de la sesión y del tráfico. El juego reproduce [cuatro paradas por sentido](palmas.md#línea-35-y-calle-albahaca). Los tiempos de paso y los ciclos de los semáforos son simulados. Estos puntos de partida están en la web y son posteriores a la distribución de escritorio 0.3.0.
+
 ### Rotonda de Gregorio Toledo
 
 En la web, abre **Conducción libre → Punto de partida** y busca **Gregorio Toledo**. Las dos salidas comienzan unos 32 m antes de los pasos de peatones. Activa **Tráfico** para practicar la aproximación y la espera.
@@ -26,7 +37,7 @@ En la parte alta del paseo se puede elegir **Archivero · Bajada desde Gregorio 
 
 ![Poste de la 606 y línea 35 hacia La Ballena en una prueba de llegada](media/archivero-606.jpg)
 
-La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, termina la simulación del servicio más arriba de la 597, antes del paso superior. Los [pasos altos de Archivero](palmas.md#extremo-de-gregorio-toledo) enlazan con la rotonda de Doctor Gregorio Toledo Rodríguez.
+La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, la 35 continúa desde la 597 por el paso superior, sale de Gregorio Toledo hacia Juan Carlos I y se detiene en la 404. Los [pasos altos de Archivero](palmas.md#extremo-de-gregorio-toledo) enlazan con la rotonda de Doctor Gregorio Toledo Rodríguez.
 
 ### Las dos calzadas de Archivero
 
