@@ -1,3 +1,4 @@
+import { mimosaWalk, mimosaWalks, mimosaLevel } from "./mimosa.ts";
 import { ojedaWalks, ojedaWalk, ojedaLevel } from "./ojeda.ts";
 import { gregorioWalks, gregorioWalk, gregorioLevel } from "./gregorio.ts";
 import { highWalks } from "./archivero.ts";
@@ -199,6 +200,14 @@ const rows = [
     range: 68,
     delay: 5,
   },
+  ...mimosaWalks.map((row, j) => ({
+    row,
+    axis: row.axis,
+    centre: 0,
+    half: row.half,
+    range: 58,
+    delay: [3, 7, 5][j],
+  })),
   ...ojedaWalks.map((row, j) => ({
     row,
     axis: row.axis,
@@ -362,7 +371,11 @@ export class SchoolCrossings {
       const high = trip.high === true;
       const row = high ? palmRow : initial;
       const axis = high ? palmAxis : site.axis;
-      const span = (high ? palmHalf : site.half) + 0.82;
+      // Along Mimosa the narrow pavement has less than one metre
+      // between the crossing and the walls on the eastern side.
+      const span =
+        (high ? palmHalf : site.half) +
+        (mimosaWalk(initial.node) ? 0.43 : 0.82);
       const path = plazaPaths.find((p) => p.node === initial.node);
       if (path && trip.direction === -1) {
         const person = plazaApproach(path, trip, time, player, cars, buses);
@@ -419,6 +432,7 @@ export class SchoolCrossings {
         initial === southWalk ||
         initial === straightWalk ||
         initial === hillWalk ||
+        !!mimosaWalk(initial.node) ||
         !!ojedaWalk(initial.node) ||
         !!gregorioWalk(initial.node) ||
         initial === albahacaWalk ||
@@ -475,7 +489,8 @@ export class SchoolCrossings {
         const height =
           initial === albahacaWalk
             ? albahacaLevel(person)
-            : (ojedaLevel(person, initial.node) ??
+            : (mimosaLevel(person, initial.node) ??
+              ojedaLevel(person, initial.node) ??
               gregorioLevel(person, initial.node) ??
               rampLevel(initial.node, person));
         if (height !== undefined) person.elevation = height;

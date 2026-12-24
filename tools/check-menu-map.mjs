@@ -24,6 +24,8 @@ try {
         await import("/core/albahaca-norte.ts");
       const { archCrossings: archWalks } = await import("/core/archivero.ts");
       const { juanRoads, juanPoint } = await import("/core/juan-carlos.ts");
+      const { mimosaCentre: mimosa, mimosaWalks } =
+        await import("/core/mimosa.ts");
       const { ojeda, ojedaWalks } = await import("/core/ojeda.ts");
       const { gregorio, gregorioWalks } = await import("/core/gregorio.ts");
       const { profesorGive } = await import("/core/profesor-road.ts");
@@ -240,6 +242,26 @@ try {
             juanPaint++;
           }
         }
+        let mimosaPaint = 0;
+        for (const w of mimosaWalks) {
+          map.focus(w.axis, 12);
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (const { a, b } of [...w.marks, ...w.stops]) {
+            if (
+              [0.31, 0.5, 0.69].some((t) =>
+                ink([
+                  mimosa.x + a[0] + (b[0] - a[0]) * t - 46365.48,
+                  mimosa.z + a[1] + (b[1] - a[1]) * t - 10128.6,
+                ]),
+              )
+            )
+              mimosaPaint++;
+            else
+              throw new Error(
+                JSON.stringify({ w: w.node, a, b, centre: map.center }),
+              );
+          }
+        }
         let ojedaPaint = 0;
         for (const w of ojedaWalks) {
           map.focus(w.axis, 12);
@@ -317,6 +339,7 @@ try {
           lasRamblas,
           juanPaint,
           patio403,
+          mimosaPaint,
           ojedaPaint,
           gregorioPaint,
           building,
@@ -355,6 +378,7 @@ try {
       assert.equal(r.albahaca, 18);
       assert.equal(r.archivero, 47);
       assert.equal(r.gregorioPaint, 72);
+      assert.equal(r.mimosaPaint, 33);
       assert.equal(r.ojedaPaint, 60);
       assert.equal(r.juanPaint, 22);
       assert.equal(r.patio403, true);

@@ -1,3 +1,4 @@
+import { mimosaWalks } from "../../core/mimosa.ts";
 import { ojedaWalks, ojedaWays } from "../../core/ojeda.ts";
 import { juanRoads } from "../../core/juan-carlos.ts";
 import { gregorioWalks } from "../../core/gregorio.ts";
@@ -283,7 +284,7 @@ export class Island {
           X(46400) > 0 &&
           X(45672) < w &&
           Y(10560) > 0 &&
-          Y(9930) < h));
+          Y(9882) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),
@@ -432,6 +433,7 @@ export class Island {
         ...pilarWalks,
         albahacaWalk,
         ...archWalks,
+        ...mimosaWalks,
         ...ojedaWalks,
         ...gregorioWalks,
         ...juanRoads.map((r) => ({ axis: r.axis, u: r.mid, half: 5.8 })),
@@ -443,6 +445,7 @@ export class Island {
           b = Math.abs(Math.cos(axis.yaw));
         const margin = [
           ...archWalks,
+          ...mimosaWalks,
           ...ojedaWalks,
           ...gregorioWalks,
           ...juanRoads,

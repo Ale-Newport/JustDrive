@@ -33,13 +33,15 @@ export function roundDeck({
   posts: Pair[];
   tactile: boolean[];
 }) {
-  const deck = penichetDeck(outline, -63, 260, [island]);
+  const deck = island.length
+    ? penichetDeck(outline, -63, 260, [island])
+    : penichetDeck(outline, -66, 280);
 
   const refuges = medians.map((k) => penichetDeck(rims[k], -60, 230));
   const normals = rims.map((row, k) =>
     row.map((p, i): Pair => {
       const last = row.length - 1,
-        loop = k === rims.length - 1;
+        loop = island.length > 0 && k === rims.length - 1;
       const normal = ([x, z]: Pair, [u, v]: Pair) => {
         const l = Math.hypot(u - x, v - z);
         return [(v - z) / l, (x - u) / l];
@@ -210,7 +212,7 @@ export function roundDeck({
     const vertex = (a: number, r: number, h = 0) =>
       pos(r * Math.cos(a), r * Math.sin(a), lawn(r) + h);
     const n = quality ? 22 : 14;
-    for (let j = 0; j < 216; j++) {
+    for (let j = 0; island.length && j < 216; j++) {
       const a = (j * Math.PI) / 108,
         d = ((j + 1) * Math.PI) / 108;
       for (let i = 0; i < n; i++) {

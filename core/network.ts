@@ -1,3 +1,4 @@
+import { nearMimosa, mimosaContact, mimosaHeight } from "./mimosa.ts";
 import {
   ojedaContact,
   nearOjeda,
@@ -548,6 +549,7 @@ export class Network {
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
     const juan = way && juanSurface(way[0], p);
+    const mimosa = way && nearMimosa(p);
     const ojeda = way && nearOjeda(p);
     const gregorio = way && nearGregorio(p);
     const profesor =
@@ -562,6 +564,7 @@ export class Network {
     const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
       juan ||
+      mimosa ||
       ojeda ||
       gregorio ||
       profesor ||
@@ -742,6 +745,7 @@ export class Network {
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
         if (juan) juanSupport(juan, point, p.yaw, patch, s.tread, steer, scale);
+        if (mimosa) mimosaContact(point, p.yaw, patch, s.tread, steer, scale);
         if (ojeda) ojedaContact(point, p.yaw, patch, s.tread, steer, scale);
         if (gregorio)
           gregorioContact(point, p.yaw, patch, s.tread, steer, scale);
@@ -1259,6 +1263,8 @@ export class Network {
       h = gregorioHeight(this, x, z, h);
     if (this.palmas && this.heights && nearOjeda({ x, z }))
       h = ojedaHeight(this, x, z, h);
+    if (this.palmas && this.heights && nearMimosa({ x, z }))
+      h = mimosaHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

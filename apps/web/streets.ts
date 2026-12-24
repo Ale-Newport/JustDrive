@@ -1,3 +1,4 @@
+import { mimosaPavement } from "../../core/mimosa.ts";
 import { ojedaPavement } from "../../core/ojeda.ts";
 import { trees as ojedaTrees } from "../../core/ojeda.json";
 import juanSurvey from "../../core/juan-carlos.json";
@@ -188,6 +189,7 @@ export function leafTexture() {
 // conflicting scenery rather than moving its georeferenced coordinates.
 export function intrudes(net: Network, x: number, z: number) {
   if (
+    mimosaPavement({ x, z }) ||
     ojedaPavement({ x, z }) ||
     gregorioPavement({ x, z }) ||
     profesorPavement({ x, z }) ||

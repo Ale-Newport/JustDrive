@@ -1,3 +1,4 @@
+import { mimosaOutline, mimosaPoint, mimosaPaint } from "../../core/mimosa.ts";
 import {
   ojeda,
   ojedaPaint,
@@ -125,6 +126,20 @@ export function district(net: Network) {
       shape.lineTo(q.x, q.z);
       juanPaint.set(width, shape);
     }
+  }
+  for (const [i, v] of mimosaOutline.entries()) {
+    const { x, z } = mimosaPoint(...v);
+    if (!i) juanDeck.moveTo(x, z);
+    else juanDeck.lineTo(x, z);
+  }
+  juanDeck.closePath();
+  for (const { a, b, width } of mimosaPaint) {
+    const shape = juanPaint.get(width) ?? new Path2D(),
+      p = mimosaPoint(...a),
+      q = mimosaPoint(...b);
+    shape.moveTo(p.x, p.z);
+    shape.lineTo(q.x, q.z);
+    juanPaint.set(width, shape);
   }
   const ojedaDeck = new Path2D(),
     ojedaMedians = new Path2D(),
