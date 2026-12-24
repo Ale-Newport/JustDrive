@@ -124,29 +124,6 @@ export function gardenRoute(net: Network, source: number, dest: number) {
       position: (t: number) => position(s + clamp(t, 0, 1) * metres),
     };
   });
-  // Speed envelope from the curvature under a wheelbase and comfortable
-  // braking on approach. v² is integrated backwards in distance, including
-  // across graph edges. The support solver still limits actual tyre forces.
-  const step = 0.25,
-    count = Math.ceil(length / step);
-  const dry = new Float32Array(count + 1),
-    wet = new Float32Array(count + 1);
-  for (let j = count; j >= 0; j--) {
-    const s = j * step,
-      lo = Math.max(0, s - 0.9),
-      hi = Math.min(length, s + 0.9);
-    const k = Math.max(
-      0.001,
-      Math.abs(angle(position(hi).yaw - position(lo).yaw)) / (hi - lo),
-    );
-    dry[j] = Math.min(2.02 / k, (dry[j + 1] ?? 42) + step * 3.65, 42);
-    wet[j] = Math.min(1.59 / k, (wet[j + 1] ?? 32) + step * 3.12, 32);
-  }
-  // The rear axle and the sprung body leave the arc after the nose.
-  for (let j = 1; j <= count; j++) {
-    dry[j] = Math.min(dry[j], dry[j - 1] + step * 2.7);
-    wet[j] = Math.min(wet[j], wet[j - 1] + step * 2.4);
-  }
   const yieldAt =
     a === 2
       ? distance(p, knot(92.03, -9.6))
@@ -167,8 +144,7 @@ export function gardenRoute(net: Network, source: number, dest: number) {
       yieldAt,
       length,
       position,
-      pace: (s: number, rain: boolean) =>
-        Math.sqrt((rain ? wet : dry)[clamp(Math.round(s / step), 0, count)]),
+      pace: turnPace(position, length),
     },
   };
 }
@@ -207,6 +183,19 @@ export function gardenGap(l: Guide, t: number, vehicles: Actor[]) {
     const coach = v.bus !== undefined;
     const speed = Math.max(0, v.v ?? 0);
     const lane = v.lane;
+    // The swept arc can hide a stopped car behind the kerb return.
+    // Wait outside the intersection if there is no space to finish
+    // the turn and leave the downstream pedestrian crossing clear.
+    if (room >= -0.15 && g.a >= 2 && g.b < 2 && speed < 1.6) {
+      const sign = g.b === 0 ? -1 : 1;
+      const beyond = sign * (u - (g.b === 0 ? left : right));
+      const sameExit =
+        sign * forward > 0.6 && Math.abs(q - mimosaLaneCentre(sign)) < 1.9;
+      if (sameExit && beyond > -9 && beyond < (coach ? 10.3 : 7.6)) {
+        following = Math.min(following, 3.1 + room);
+        continue;
+      }
+    }
     if (onGarden(lane)) {
       const other = lane.garden;
       if (g.a === other.a) {
@@ -271,4 +260,32 @@ export function gardenGap(l: Guide, t: number, vehicles: Actor[]) {
       following = Math.min(following, 3.1 + room);
   }
   return following;
+}
+
+export function turnPace(position: (s: number) => Pose, length: number) {
+  // Speed envelope from the curvature under a wheelbase and comfortable
+  // braking on approach. v² is integrated backwards in distance, including
+  // across graph edges. The support solver still limits actual tyre forces.
+  const step = 0.25,
+    count = Math.ceil(length / step);
+  const dry = new Float32Array(count + 1),
+    wet = new Float32Array(count + 1);
+  for (let j = count; j >= 0; j--) {
+    const s = j * step,
+      lo = Math.max(0, s - 0.9),
+      hi = Math.min(length, s + 0.9);
+    const k = Math.max(
+      0.001,
+      Math.abs(angle(position(hi).yaw - position(lo).yaw)) / (hi - lo),
+    );
+    dry[j] = Math.min(2.02 / k, (dry[j + 1] ?? 42) + step * 3.65, 42);
+    wet[j] = Math.min(1.59 / k, (wet[j + 1] ?? 32) + step * 3.12, 32);
+  }
+  // The rear axle and the sprung body leave the arc after the nose.
+  for (let j = 1; j <= count; j++) {
+    dry[j] = Math.min(dry[j], dry[j - 1] + step * 2.7);
+    wet[j] = Math.min(wet[j], wet[j - 1] + step * 2.4);
+  }
+  return (s: number, rain: boolean) =>
+    Math.sqrt((rain ? wet : dry)[clamp(Math.round(s / step), 0, count)]);
 }

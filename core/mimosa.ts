@@ -1,3 +1,13 @@
+import { mimosaAxis, mimosaCentre, local, relative } from "./mimosa-grid.ts";
+import {
+  violetaWalk,
+  violetaHeight,
+  violetaPaint,
+  violetaTrim,
+  violetaOutline,
+  violetaRims,
+} from "./violeta.ts";
+export { mimosaAxis, mimosaCentre };
 import type { Network, Point, Pose } from "./network.ts";
 import type { Patch } from "./surface.ts";
 import type { Mark } from "./markings.ts";
@@ -9,11 +19,8 @@ import { albahacaSlab, rampSupport } from "./albahaca-norte.ts";
 import survey from "./mimosa.json";
 
 type Pair = [number, number];
-const [x, z, bearing] = survey.axis;
-export const mimosaAxis = { x, z, yaw: (bearing * Math.PI) / 180 };
-export const mimosaCentre = { x: 45770, z: 9960, radius: 0 };
 export const nearMimosa = (p: Point) =>
-  Math.abs(p.x - 45770) < 93 && Math.abs(p.z - 9960) < 85;
+  Math.abs(p.x - 45770) < 93 && Math.abs(p.z - 9960) < 95;
 const position = (s: number, q: number) => at(s, q, mimosaAxis);
 export const mimosaLaneCentre = (sign: number) => (sign > 0 ? 2.8 : -0.97);
 
@@ -43,8 +50,6 @@ export function mimosaLane(i: number, t: number, p: Pose) {
     yaw: mimosaAxis.yaw + (i < 0 ? Math.PI : 0) + Math.atan(slope),
   };
 }
-const local = (p: Point): Pair => [p.x - mimosaCentre.x, p.z - mimosaCentre.z];
-const relative = (s: number, q: number) => local(position(s, q));
 export const mimosaPoint = (x: number, z: number) => ({
   x: x + mimosaCentre.x,
   z: z + mimosaCentre.z,
@@ -79,9 +84,10 @@ export const mimosaWalks = survey.flights[0].map(
     };
   },
 );
+export const districtWalks = [...mimosaWalks, violetaWalk];
 export const mimosaWalk = (node?: number) =>
-  mimosaWalks.find((w) => w.node === node);
-const zebra = indexPaint(mimosaWalks.flatMap((w) => w.marks));
+  districtWalks.find((w) => w.node === node);
+const zebra = indexPaint(districtWalks.flatMap((w) => w.marks));
 export function mimosaLevel(p: Point, id: number) {
   const w = mimosaWalk(id);
   if (!w) return;
@@ -92,7 +98,7 @@ export function mimosaLevel(p: Point, id: number) {
 }
 export function mimosaSlab(x: number, z: number, d: number) {
   const p = mimosaPoint(x, z);
-  for (const w of mimosaWalks) {
+  for (const w of districtWalks) {
     const { u, q } = frame(p, w.axis);
     if (Math.abs(u) <= 3.13 && Math.abs(Math.abs(q) - w.half) < 0.06)
       return albahacaSlab(u, d);
@@ -107,6 +113,7 @@ export function mimosaHeight(net: Network, x: number, z: number, base: number) {
   // wheels. Extend the transition along each access while retaining the
   // original surface beyond the returns and at both zebra crossings.
   const side = Math.abs(q);
+  if (q < -16) base = violetaHeight(net, { x, z }, base);
   if (side >= 18) return base;
   const centre = q < 0 ? 93.65 + 0.027 * q : 92.47 - 0.146 * q;
   const mouth = ease(Math.abs(u - centre), 10, 4);
@@ -136,12 +143,14 @@ const seams = [
 const replaced = new Set([56858, 56859, 56860, 56861, 56862, 56958, 202573]);
 export function mimosaTrim(edge: number, l: number) {
   if (replaced.has(edge)) return { start: 0, end: 0 };
+  const cut = violetaTrim(edge, l);
+  if (cut && edge !== 56957) return cut;
   const row = seams.find((s) => s[0] === edge);
   if (row && (edge === 56890 || edge === 56945))
     return { start: 0, end: row[1] };
   if (row)
     return row[1] < 0
-      ? { start: 0, end: l + row[1] }
+      ? { start: cut?.start ?? 0, end: l + row[1] }
       : { start: row[1], end: l };
 }
 function end(i: number, side: number): Pair {
@@ -234,9 +243,12 @@ export const mimosaOutline = mimosaRims.flat();
 export function mimosaPavement(p: Point) {
   if (!nearMimosa(p)) return false;
   const [x, z] = local(p);
+  return inDeck(x, z, mimosaOutline) || inDeck(x, z, violetaOutline);
+}
+function inDeck(x: number, z: number, outline: Pair[]) {
   let inside = false;
-  let [u, v] = mimosaOutline.at(-1)!;
-  for (const [a, b] of mimosaOutline) {
+  let [u, v] = outline.at(-1)!;
+  for (const [a, b] of outline) {
     if (v > z !== b > z && x < u + ((a - u) * (z - v)) / (b - v))
       inside = !inside;
     u = a;
@@ -244,7 +256,7 @@ export function mimosaPavement(p: Point) {
   }
   return inside;
 }
-export const mimosaWalls = mimosaRims
+export const mimosaWalls = [...mimosaRims, ...violetaRims]
   .flatMap((row) =>
     row.slice(1).map(([x, z], i) => {
       const [u, v] = row[i],
@@ -282,7 +294,7 @@ for (const [a, b] of [
 }
 line(-10.49, 0.18, -4.35, 0.18);
 line(-10.49, -4.75, -10.49, 0.18, 0.34);
-const ink = coverage(mimosaPaint);
+const ink = coverage([...mimosaPaint, ...violetaPaint]);
 export function mimosaContact(
   p: Point,
   yaw: number,
@@ -291,7 +303,7 @@ export function mimosaContact(
   steer = 0,
   scale = 1,
 ) {
-  for (const w of mimosaWalks) {
+  for (const w of districtWalks) {
     if (Math.abs(p.x - w.axis.x) > 10 || Math.abs(p.z - w.axis.z) > 10)
       continue;
     const { u, q } = frame(p, w.axis);

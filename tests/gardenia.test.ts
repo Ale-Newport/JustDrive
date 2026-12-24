@@ -390,7 +390,8 @@ function run(
   };
   assert.ok(
     finished === 4 &&
-      walks.size === 2 &&
+      walks.size === 3 &&
+      walks.has(4278485237) &&
       held &&
       sec < 65 &&
       bus > 1.1 &&
@@ -422,4 +423,128 @@ test("Gardenia · entradas simultáneas desde los cuatro brazos y llegadas de am
           ),
         );
       }
+});
+test("Gardenia · las dos salidas de Mimosa bloqueadas a la vez con peatones y las dos guaguas", (t) => {
+  const pause = 190;
+  for (const reverse of [false, true])
+    for (const wet of [false, true]) {
+      const traffic = new Traffic(net, 0, 85, wet);
+      const buses = paths.map(
+        (path, j) =>
+          new Bus(path, path.junctions.get(57835)! - (j ? 36 : 89), 4),
+      );
+      traffic.service.runs = reverse ? buses.slice().reverse() : buses;
+      const blockers = [-56860, 56863].map((edge, i) => {
+        const t = 0.002;
+        return {
+          ...net.point(edge, t, true),
+          slot: 7 + i,
+          edge,
+          t,
+          next: 0,
+          v: 0,
+          braking: true,
+          wait: 0,
+          target: 0,
+          done: false,
+          indicator: 0,
+        };
+      });
+      const queued = [1, 4, 0].map((slot, j) =>
+        driver(
+          56957,
+          (j + Number(reverse)) % 2 ? -56861 : 56862,
+          slot,
+          net.len(56957) - 16 - j * 9,
+        ),
+      );
+      traffic.agents.push(...blockers, ...queued);
+      let min = Infinity,
+        coach = Infinity,
+        margin = Infinity,
+        person = Infinity,
+        completed = 0,
+        sec = 0,
+        held = 0;
+      const crossed = new Set<number>(),
+        waiting = new Set<number>();
+      for (let n = 0; n < 30 * (pause + 110); n++) {
+        sec = n / 30;
+        for (const [j, b] of blockers.entries())
+          if (sec >= pause + 6 * Number(!!j === reverse)) b.target = 0.86;
+        traffic.school.tick(
+          sec,
+          observer,
+          traffic.agents,
+          traffic.service.actors,
+        );
+        traffic.tick(1 / 30, sec, observer);
+        for (const person of traffic.school.walkers) {
+          if (!mimosaWalks.slice(1).some((w) => w.node === person.crossingNode))
+            continue;
+          if (sec < pause && person.progress > 0) throw Error("paso ocupado");
+          if (sec < pause) waiting.add(person.crossingNode!);
+          if (person.progress === 1) crossed.add(person.crossingNode!);
+        }
+        for (const a of traffic.agents) {
+          const s = cars[trafficModel(a.slot!)];
+          if (a.slot! < 7 && sec < pause) {
+            if (a.v < 0.1) held++;
+            margin = Math.min(
+              margin,
+              -frame(a, mimosaAxis).q - s.length * 0.5 - 4.8,
+            );
+          }
+          for (const bus of traffic.service.actors)
+            coach = Math.min(coach, hullDistance(a, s, bus, busBody));
+          for (const b of traffic.agents)
+            if (a.slot! < b.slot!)
+              min = Math.min(
+                min,
+                hullDistance(a, s, b, cars[trafficModel(b.slot!)]),
+              );
+          for (const w of traffic.school.walkers)
+            if (w.crossingNode && w.progress > 0 && w.progress < 1)
+              person = Math.min(
+                person,
+                hullDistance(a, s, w, { width: 0.55, length: 0.55 }),
+              );
+        }
+        traffic.agents = traffic.agents.filter((a) => {
+          if (a.slot! >= 7) return a.t * net.len(a.edge) < 10;
+          if (onGarden(a.lane)) return true;
+          completed++;
+          return false;
+        });
+        if (completed === 3 && crossed.size === 2) break;
+      }
+      const r = {
+        wet,
+        reverse,
+        sec,
+        min,
+        margin,
+        coach,
+        person,
+        held,
+        completed,
+        walks: crossed.size,
+        waiting: waiting.size,
+        stuck: traffic.agents.map((a) => [
+          a.edge,
+          a.slot,
+          a.v,
+          frame(a, mimosaAxis),
+        ]),
+      };
+      t.diagnostic(JSON.stringify(r));
+      assert.ok(
+        completed === 3 &&
+          crossed.size === 2 &&
+          waiting.size === 2 &&
+          sec < 230 &&
+          held > 16000,
+      );
+      assert.ok(margin > 2.3 && min > 3 && coach > 1.8 && person > 2.8);
+    }
 });

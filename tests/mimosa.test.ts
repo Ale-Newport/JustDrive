@@ -1,3 +1,4 @@
+import { violetaPaint } from "../core/violeta.ts";
 import { net, binary } from "./network-fixture.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +13,7 @@ import {
   mimosaPavement,
   mimosaPoint,
   mimosaRims,
-  mimosaWalks,
+  districtWalks,
   mimosaStops,
   mimosaTrim,
   mimosaPaint,
@@ -70,7 +71,7 @@ test("Mimosa · tres pasos, seis líneas, seis encuentros con las vías generale
   for (const i of [56890, 56945, 229030, 56957, 202572, 56863]) {
     const l = net.len(i),
       { start, end } = mimosaTrim(i, l)!;
-    const p = net.point(i, (start || end) / l);
+    const p = net.point(i, (i === 56957 ? end : start || end) / l);
     for (const side of [-1, 1]) {
       const v = at(0, side * width(net.way(i)) * 0.5, p);
       assert.ok(
@@ -80,7 +81,7 @@ test("Mimosa · tres pasos, seis líneas, seis encuentros con las vías generale
     }
   }
 });
-test("Calle Mimosa · los cuatro apoyos de cada coche detectan las marcas y los seis rebajes", (t) => {
+test("Calle Mimosa · los cuatro apoyos de cada coche detectan las marcas y los ocho rebajes", (t) => {
   let paint = 0,
     ramps = 0,
     min = 1;
@@ -97,7 +98,7 @@ test("Calle Mimosa · los cuatro apoyos de cada coche detectan las marcas y los 
         );
         return net.contactPlane(c, edge, s).patches![j];
       }
-      for (const { a, b } of mimosaPaint) {
+      for (const { a, b } of [...mimosaPaint, ...violetaPaint]) {
         const p = {
           ...mimosaPoint((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
           yaw: Math.atan2(b[1] - a[1], b[0] - a[0]),
@@ -112,7 +113,7 @@ test("Calle Mimosa · los cuatro apoyos de cada coche detectan las marcas y los 
         min = Math.min(min, patch.paintShare!);
         paint++;
       }
-      for (const w of mimosaWalks)
+      for (const w of districtWalks)
         for (const sign of [-1, 1]) {
           let last = -1;
           for (let k = -5; k <= 5; k++) {
@@ -132,7 +133,7 @@ test("Calle Mimosa · los cuatro apoyos de cada coche detectan las marcas y los 
   t.diagnostic(JSON.stringify({ paint, ramps, min }));
 });
 test("Calle Mimosa · los peatones apoyan los pies en los dos extremos y esperan a que se despeje el paso", () => {
-  for (const w of mimosaWalks) {
+  for (const w of districtWalks) {
     const observer = { ...at(-19, 0, w.axis), v: 0, index: 0 };
     const stage = new SchoolCrossings();
     const blocker = { ...w.axis, v: 0 };

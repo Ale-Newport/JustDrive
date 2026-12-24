@@ -1,4 +1,4 @@
-import { mimosaWalk, mimosaWalks, mimosaLevel } from "./mimosa.ts";
+import { mimosaWalk, districtWalks, mimosaLevel } from "./mimosa.ts";
 import { ojedaWalks, ojedaWalk, ojedaLevel } from "./ojeda.ts";
 import { gregorioWalks, gregorioWalk, gregorioLevel } from "./gregorio.ts";
 import { highWalks } from "./archivero.ts";
@@ -200,13 +200,13 @@ const rows = [
     range: 68,
     delay: 5,
   },
-  ...mimosaWalks.map((row, j) => ({
+  ...districtWalks.map((row, j) => ({
     row,
     axis: row.axis,
     centre: 0,
     half: row.half,
     range: 58,
-    delay: [3, 7, 5][j],
+    delay: [3, 7, 5, 6][j],
   })),
   ...ojedaWalks.map((row, j) => ({
     row,
