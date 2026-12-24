@@ -28,9 +28,47 @@ type Drop = {
   scale: number;
   density: number;
 };
+// Fine suspended water outlasts the large ballistic drops. Keep a
+// bounded trail in world space so a turn, lane change or stopped bus
+// never teleports its plume onto a following windscreen.
+type Parcel = {
+  x: number;
+  z: number;
+  y: number;
+  vx: number;
+  vz: number;
+  start: number;
+  amount: number;
+};
+const linger = 2.4;
+
 export class Spray {
   private free = 0;
   private clock = -1;
+  private plume: Parcel[] = [];
+  private lastParcel = 0;
+  // A glass sampler at bonnet height. Intensity is a visual approximation,
+  // not a water depth or a visibility distance used by the traffic rules.
+  exposure(x: number, z: number, ground: number) {
+    let sum = 0;
+    for (const p of this.plume) {
+      const t = this.clock - p.start;
+      if (t < 0 || t >= linger || Math.abs(ground - p.y) > 2) continue;
+      const drag = -Math.expm1(-2.35 * t) / 2.35;
+      const dx = x - p.x - p.vx * drag;
+      const dz = z - p.z - p.vz * drag;
+      const radius = 0.49 + 0.94 * t;
+      const d2 = (dx * dx + dz * dz) / (radius * radius);
+      if (d2 > 12) continue;
+      sum +=
+        (p.amount *
+          Math.exp(-0.5 * d2) *
+          (1 - t / linger) *
+          Math.min(1, t / 0.42)) /
+        radius;
+    }
+    return Math.min(1, sum);
+  }
   private buckets = 0;
   private random = rng(212);
   private buffer: Drop[] = Array.from({ length: count }, () => ({
@@ -89,6 +127,16 @@ export class Spray {
   begin(t: number, wind: Point, height: number, light: number) {
     const dt = this.clock < 0 ? 0 : t - this.clock;
     this.clock = t;
+    // Accumulate wind by moving the parcels with the air each frame.
+    if (this.plume.length && dt > 0) {
+      for (const p of this.plume) {
+        const age = t - dt - p.start;
+        if (age < 0 || age >= linger) continue;
+        const drag = (Math.exp(-2.35 * age) * -Math.expm1(-2.35 * dt)) / 2.35;
+        p.x += wind.x * (dt - drag);
+        p.z += wind.z * (dt - drag);
+      }
+    }
     this.buckets = Math.max(
       0,
       Math.min(6, Math.floor(t * 40) - Math.floor((t - dt) * 40)),
@@ -99,6 +147,7 @@ export class Spray {
     if (dt < 0 || dt > 0.7) {
       for (const drop of this.buffer) drop.life = 0;
       this.buckets = 0;
+      this.plume.length = this.lastParcel = 0;
       return;
     }
     // Integrate linear drag exactly, even when frames are irregular.
@@ -192,6 +241,24 @@ export class Spray {
         dz = Math.sin(yaw);
       const rolling =
         (speed * wheels[i].scale) / Math.hypot(1, (curvature * spec.base) / 2);
+      if (i >= 2 && spec === busBody && rolling > 4) {
+        const rate = clamp((rolling - 4) / 8, 0, 1) * clamp(level / 1.7, 0, 1);
+        for (let j = 0; j < this.buckets; j++) {
+          const start = (Math.floor(this.clock * 40) - j) / 40,
+            lag = this.clock - start;
+          const amount = (rate * rolling) / 40;
+          const parcel = {
+            x: x - c * rolling * lag,
+            z: z - s * rolling * lag,
+            y: h,
+            vx: dx * rolling * 0.14,
+            vz: dz * rolling * 0.14,
+            start,
+            amount,
+          };
+          this.plume[this.lastParcel++ % 768] = parcel;
+        }
+      }
       const speedScale = clamp((Math.abs(rolling) - 2.6) / 16, 0, 1);
       const weight = (0.42 + 0.71 * level) * speedScale;
       const n =

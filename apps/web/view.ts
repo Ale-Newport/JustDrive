@@ -1182,6 +1182,7 @@ export class View {
       tunnel || !!covered,
       Math.abs(car.v),
       -dz * wind.x + dx * wind.z - car.side,
+      spray?.exposure(x + 0.7 * dx, z + 0.7 * dz, h),
     );
     for (const blade of this.blades) blade.rotation.z = sweep.angle;
     if (this.rain) {
@@ -1206,6 +1207,7 @@ export class View {
       uniforms.previous.value = sweep.previous;
       uniforms.sheltered.value = sweep.sheltered;
       uniforms.soak.value = sweep.soak;
+      uniforms.mist.value = sweep.mist;
       uniforms.across.value = sweep.side;
     }
     this.cabin.visible = false;

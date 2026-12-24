@@ -44,7 +44,7 @@ export function blades(cabin: T.Group, dark: T.Material, trim: T.Material) {
 // The mesh in the low-cost renderer and the depth-aware HDR pass share
 // one set of droplet normals, timing and blade footprints in glass metres.
 export const droplets = `
-  uniform float flow,phase,previous,idle,soak,sheltered,across,light;
+  uniform float flow,phase,previous,idle,soak,sheltered,across,light,mist;
   float dropHash(vec2 p){
     vec3 a=fract(vec3(p.xyx)*.1031);
     a+=dot(a,a.yzx+33.33);
@@ -88,6 +88,13 @@ export const droplets = `
     float delay=min(age(p),age(p-vec2(${pivots[1] - pivots[0]},0.)));
     float trail=(1.-smoothstep(.025,.36,delay))*smoothstep(.002,.021,delay);
     float streak=sin(min(length(p),length(p-vec2(${pivots[1] - pivots[0]},0.)))*479.)*.37+.5;
+    if(mist>.002){
+      // The passing rubber clears this fine layer as well as the larger
+      // rain drops. Avoid a full-screen haze over the mirrors and dash.
+      vec4 atomized=beads(p+8.13,94.,flow*1.72);
+      float splash=mist*smoothstep(.018,.39,delay)*(1.-.49*smoothstep(.15,.55,p.y));
+      fine+=splash*(atomized*vec4(1.7,1.7,1.9,1.7)+vec4(.0,.0,.078,.22));
+    }
     return soak*((drop+fine*vec4(.47,.47,.47,.56))*smoothstep(.034,1.42,delay)
       +vec4(.01,0.,.017,.026)*trail*(.4+streak));
   }
@@ -127,6 +134,7 @@ export function windscreen() {
       previous: { value: -1 },
       idle: { value: 0 },
       soak: { value: 1 },
+      mist: { value: 0 },
       sheltered: { value: 0 },
       across: { value: 0 },
       light: { value: 1 },

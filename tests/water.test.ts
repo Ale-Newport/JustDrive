@@ -1,3 +1,4 @@
+import { boulevards } from "../core/mall.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advance, cars, vehicle, restoreVehicle } from "../core/vehicle.ts";
@@ -252,6 +253,64 @@ test("La guagua desprende agua por cuatro ruedas con deriva independiente del ri
   t.diagnostic(JSON.stringify({ live: whole.length / 3 }));
   assert.ok(whole.length > 12);
   assert.deepEqual(trail(8), whole);
+});
+
+test("Felo Monzón · el agua en suspensión queda sobre el carril y las escobillas siguen limpiando la luna", (t) => {
+  const axis = boulevards[0];
+  function run(hz: number, mm = 3, wind = 0, speed = 8.9) {
+    const bus = new Bus(avenuePaths(net)[0], 18, speed).actor;
+    const cloud = new Spray(),
+      motor = new Wipers();
+    const atRoad = (t: number, d = 0, q = 0) =>
+      at(axis.length - 60 + speed * t + d, 1.56 + q, axis);
+    const air = { x: -Math.sin(axis.yaw) * wind, z: Math.cos(axis.yaw) * wind };
+    const read = (t: number, d: number, q = 0, y = 0) => {
+      const p = atRoad(t, d, q);
+      return cloud.exposure(p.x, p.z, net.roadHeight(p, 19417) + y);
+    };
+    let close = 0,
+      adjacent = 0,
+      far = 0;
+    for (let j = 0; j <= hz * 3; j++) {
+      const time = j / hz;
+      cloud.begin(time, air, 720, 1);
+      cloud.emitCoach(
+        net,
+        { ...bus, ...atRoad(time, 12.8), edge: 19417, v: speed, steer: 0 },
+        mm,
+      );
+      const v = read(time, 0.7);
+      close = Math.max(close, v);
+      adjacent = Math.max(adjacent, read(time, 0.7, 3.2));
+      far = Math.max(far, read(time, -15.5));
+      assert.equal(read(time, 0.7, 0, 6), 0);
+      motor.update(time, true, false, speed, wind, v);
+    }
+    const wet = motor.mist;
+    motor.update(3.47, true, true, speed, wind, 1);
+    assert.ok(motor.mist <= wet * 0.49);
+    cloud.begin(2.98, air, 720, 1);
+    assert.equal(read(3, 0.7), 0);
+    motor.update(2.98, false, true, speed, wind, 1);
+    assert.equal(motor.mist, 0);
+    cloud.mesh.geometry.dispose();
+    cloud.mesh.material.dispose();
+    return { close, adjacent, far, wet };
+  }
+  const dry = run(30, 0),
+    stopped = run(30, 3, 0, 0),
+    steady = run(30),
+    fast = run(120),
+    gust = run(60, 3, 6);
+  t.diagnostic(JSON.stringify({ steady, fast, gust }));
+  assert.equal(dry.close + stopped.close, 0);
+  assert.ok(
+    steady.wet > 0.12 &&
+      steady.close > steady.adjacent * 1.6 &&
+      steady.far < 0.03,
+  );
+  assert.ok(Math.abs(steady.wet - fast.wet) < 0.015);
+  assert.ok(gust.wet < steady.wet * 0.65 && gust.adjacent > gust.close);
 });
 
 test("Los 106 trazos laterales, los dos óvalos y la línea del parque coinciden con las ruedas en ambos sentidos", () => {

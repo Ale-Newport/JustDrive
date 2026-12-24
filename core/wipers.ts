@@ -16,6 +16,7 @@ export class Wipers {
   previous = -1;
   flow = 0;
   soak = 1;
+  mist = 0;
   sheltered = 0;
   side = 0;
   get angle() {
@@ -29,6 +30,7 @@ export class Wipers {
     covered: boolean,
     speed: number,
     across: number,
+    plume = 0,
   ) {
     if (time < this.last) Object.assign(this, new Wipers());
     const dt = this.last < 0 ? 0 : time - this.last;
@@ -37,6 +39,12 @@ export class Wipers {
     this.soak = covered
       ? this.soak * Math.exp(-dt * (0.053 + 0.008 * speed))
       : 1 - (1 - this.soak) * Math.exp(-dt * 1.52);
+    // Impact of suspended spray and slower drainage between strokes.
+    const impact = covered
+      ? 0
+      : Math.min(1, Math.max(0, plume) * Math.min(1, speed / 7));
+    this.mist +=
+      (impact - this.mist) * -Math.expm1(-dt * (impact > this.mist ? 8 : 1.55));
     this.sheltered = covered ? this.sheltered + dt : 0;
     this.flow += dt * (1 + 0.012 * speed) * (covered ? 0.12 : 1);
     this.side +=
