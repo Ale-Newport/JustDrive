@@ -1,5 +1,57 @@
 # Validación de JustDrive
 
+## Las Ramblas y viento en Hoya
+
+### Edificios y plaza
+
+El [ensayo de geometría](../tests/ramblas.test.ts) compara los triángulos de las 37 construcciones y las tres galerías con sus polígonos, en ambos niveles de detalle. Se recuperan 6.005,84 y 1.417,13 m², respectivamente. El horizonte conserva las cuarenta cotas, con los 13 cm de separación previstos para la transición de detalle. Los tres techos abiertos se dibujan con un canto de 26 cm en la distancia y 66 apoyos con colisión de cerca. En los accesos del garaje se comprobaron 6.600 puntos de las carrocerías de los doce coches colocados en los dos umbrales, el cierre interior y la separación de la barrera exterior en cuatro tramos.
+
+La primera vista aérea reveló que parte del patio quedaba en un sector que no recibía el pavimento. Tras extender la malla, la [prueba de las juntas](../tools/check-juan.mjs) localizó un punto sin apoyo a 94 m del semáforo. Se hicieron coincidir las divisiones transversales de la acera y la plaza antes de convertir las coordenadas a precisión simple.
+
+| Superficie | Muestras por pasada | Diferencia vertical máxima con la referencia del modelo |
+|---|---:|---:|
+| Dos calzadas | 44.352 | 16,34 mm |
+| Pintura | 558 | 0,26 mm |
+| Rebajes | 2.800 | 22,63 mm |
+| Plaza, incluidos bordes de alcorques | 517 | 70,28 mm |
+| Empalme con la acera | 633 | 35,06 mm |
+| Galerías y patio | 1.445 | 0,82 mm |
+
+Se probaron once vistas en Chrome en dos calidades, de día en seco y de noche con lluvia. En cada una de las cuatro pasadas se midieron 50.305 puntos sin huecos. Las dos guaguas se colocaron junto a los postes para revisar la posición de las puertas. Las diferencias de la tabla son internas al modelo. El pavimento y los alzados aún requieren contraste en la calle.
+
+![Avenida Juan Carlos I y fachadas de Las Ramblas con lluvia nocturna en el simulador](media/ramblas-noche.jpg)
+
+### Viento, frenada y dirección
+
+Para las fuerzas laterales, el [modelo de aire](../core/wind.ts) toma dos muestras a lo largo del coche en cada paso físico. Se usan los dos puntos de Gauss de un perfil rectangular centrado un 7,4 % de la longitud por delante del centro de masa. Se promedian las fuerzas y se suman sus momentos con brazos de signo distinto respecto a ese punto. El arrastre longitudinal sigue usando el viento en el centro de masa. Se comprobó el caso uniforme, el cambio de signo al exponer el extremo opuesto y la aparición de un par con fuerza lateral neta nula. El perfil rectangular, los coeficientes y la posición del centro de presión son aproximaciones.
+
+Con las mismas teselas, al sustituir las huellas en [Las Ramblas](palmas.md#las-ramblas-desde-la-parada-404) la fracción de viento del este que llega al eje de la avenida, 75 m antes del semáforo, pasó de 0,837 a 0,317. A 45 m después queda en 0,623. Se corrigió el desvanecimiento artificial del abrigo en el borde norte. La variación máxima entre muestras separadas un centímetro en 189 m fue 0,000902.
+
+Los [144 ensayos de frenada](../tests/wind-profile.test.ts) combinan doce coches, tres carriles, viento del este y del oeste, seco y película de agua de 0,66 mm. Parten en punto muerto a 12 m/s. Un controlador corrige rumbo y posición. El freno se aplica a 44 m del cruce. Las distancias desde la orden hasta la parada quedaron entre 11,94 y 15,67 m. La desviación máxima respecto al eje del carril fue de 8,76 cm y la contribución máxima del gradiente de viento al momento de guiñada fue de 138,89 N·m. Son resultados de simulación con la semilla 42.
+
+En [Dirección con viento](../tools/wind.mjs), Chrome reprodujo en Hoya la demostración y una práctica con lluvia y mando simulado. De los 110 m, el coche recorrió 105 m entre 18 y 30 km/h. El informe registró 3 cm de desviación máxima y una racha transversal máxima de 70 km/h. Se volvió a abrir el informe tras recargar y se comprobó el rechazo de otro intento por superar los 30 km/h.
+
+### Salida y rendimiento en Las Ramblas
+
+El [ensayo del mapa](../tools/check-menu-map.mjs) encontró las veinte salidas solicitadas en ocho combinaciones de tamaño y escala. Comprobó la torre, el comercio y la cubierta de la galería por sus colores y dos espacios abiertos por la ausencia de esos rellenos.
+
+En la compilación local de producción, Chrome realizó dos aceleraciones y dos frenadas con tráfico, lluvia y horario nocturno desde cada salida. La sesión de las torres recorrió 18 m con una máxima de 18,9 km/h. Las de Camelia y la 404 recorrieron 16 y 18 m. Las tres terminaron sin calados ni faltas. Edge, Firefox y WebKit generaron sus nueve informes de prueba.
+
+En dos arranques locales de Electron desde las torres a 1.920 × 1.080 en el M2 Max, el tiempo desde el menú fue de 8,150 s con perfil nuevo y 3,955 s al reutilizarlo. Se midieron 738 y 745 intervalos de imagen, con percentil 95 de 25 ms en ambos y máximos de 27,0 y 26,9 ms. La muestra es corta y la caché del sistema no se purgó. La primera carga y el coste de compilar materiales siguen siendo puntos de mejora.
+
+### Reproducción de Las Ramblas
+
+Con los datos locales de [Las Palmas](palmas.md#las-ramblas-desde-la-parada-404) y las versiones de los archivos fijadas en el manifiesto se usaron estas órdenes. Las dos últimas utilizan el servidor de desarrollo en el puerto 5173. Para variar las vistas se añaden `--low`, `--night --rain` o las tres opciones.
+
+```sh
+.venv/bin/python geo/ramblas.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/ramblas.test.ts tests/wind-profile.test.ts
+node --import tsx tools/wind-bench.mjs
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --jpeg diegoPilarJuan404Torres diegoPilarJuan404Locales diegoPilarJuan404Portal diegoPilarJuan404Plaza diegoPilarJuan404Galeria diegoPilarJuan404Centro diegoPilarJuan404Cruce diegoPilarJuan404Parada diegoPilarJuan403Plan diegoPilarJuan404Garaje diegoPilarJuan404Puertas
+```
+
 ## Juan Carlos I y la línea 35
 
 ### Desde Camelia y Las Ramblas
@@ -3788,11 +3840,11 @@ La [prueba del reloj](../tests/twilight.test.ts) incluye ambos cambios estaciona
 
 ### Viento en las calles y en los túneles
 
-El [modelo de abrigo](../core/shelter.ts) rasteriza a 2 m las huellas con altura o plantas disponibles en nueve sectores de 1 km. Intervinieron 6.471 contornos en la malla. Se combinan cinco líneas de muestreo hasta 96 m a barlovento según la dirección de la racha predominante, con interpolación entre celdas y transición a campo abierto en los límites. La atenuación máxima elegida es del 73 %. La aproximación omite turbulencia de esquinas, relieve, permeabilidad y canalización entre edificios.
+El [modelo de abrigo](../core/shelter.ts) rasteriza a 2 m las huellas con altura o plantas disponibles en doce sectores de 1 km de lado. En la revisión de Las Ramblas intervinieron 7.628 contornos en la malla. Se combinan cinco líneas de muestreo hasta 96 m a barlovento según la dirección de la racha predominante, con interpolación entre celdas y transición a campo abierto en los límites. La atenuación máxima elegida es del 73 %. La aproximación omite turbulencia de esquinas, relieve, permeabilidad y canalización entre edificios.
 
 Se detectaron 394 conexiones entre segmentos cubiertos y abiertos en la red insular. Se siguieron los enlaces del grafo para reducir el viento gradualmente entre 12 m antes y 8 m después de la boca. Se comprobó el perfil en ambos sentidos en la unión de los segmentos 5081 y 65726. Hay que contrastar las bocas, especialmente en ramales cortos, e instrumentar el resto de túneles.
 
-En las doce configuraciones en punto muerto a 9 m/s en el tramo 20021, la deriva lateral al cabo de 1,5 s con viento del este fue menor que el 80 % del valor sin abrigo. El [ensayo de dirección](../tools/wind-bench.mjs) de semilla 42 completó 110 m con corrección en los cuatro casos. La racha transversal máxima en seco y mojado fue de 70,0 y 70,0 km/h desde el oeste y de 52,5 y 51,0 km/h desde el este. Sin corregir se abandonó el carril en los cuatro ensayos. En Chrome se repitieron la demostración y la práctica con lluvia, el informe y el fallo al superar los 30 km/h. Las cifras proceden de simulación.
+En las doce configuraciones en punto muerto a 9 m/s en el tramo 20021, la deriva lateral al cabo de 1,5 s con viento del este fue menor que el 80 % del valor sin abrigo. El [ensayo de dirección](../tools/wind-bench.mjs) de semilla 42 completó 110 m con corrección en los cuatro casos. La racha transversal máxima en seco y mojado fue de 69,9 y 70,0 km/h desde el oeste y de 52,3 y 50,7 km/h desde el este. Sin corregir se abandonó el carril en los cuatro ensayos. En Chrome se repitieron la demostración y la práctica con lluvia, el informe y el fallo al superar los 30 km/h. Las cifras proceden de simulación.
 
 ### Regresión y reproducción
 

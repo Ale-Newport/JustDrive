@@ -4,9 +4,19 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Las Ramblas desde las torres
+
+En la web, abre **Conducción libre → Punto de partida** y busca **Torres de Juan Carlos I**. Sales cuesta abajo a unos 102 m del semáforo de Las Ramblas. A la derecha verás primero las torres, después los escaparates a la altura del paso y, más adelante, la plaza con palmeras. Con tráfico activado, una guagua de la 35 puede detenerse en la 404.
+
+![Plaza de Las Ramblas desde la avenida, después de la parada 404](media/ramblas-plaza.jpg)
+
+En **Clima → Viento**, elige **Rachas del este** y repite el tramo en calma. Junto a las torres se atenúa el empuje del este. Al llegar a la plaza aumenta. El cambio puede alcanzar primero la parte delantera del coche y hacerlo girar ligeramente. Comprueba el efecto con el mismo coche y la misma semilla. Las rachas y la respuesta a los edificios están simuladas.
+
+Hay otra salida, **Juan Carlos I · Las Ramblas y parada 404**, más cerca del semáforo. El aparcamiento situado detrás de la plaza tiene dos accesos exteriores. Cada uno termina dentro de su portal. No hay recorrido interior entre ellos.
+
 ### Juan Carlos I y la línea 35
 
-En **Conducción libre → Punto de partida**, escribe **Juan Carlos I**. Activa **Tráfico**. Las dos salidas de la avenida empiezan unos 38 m antes de las franjas. Cada calzada tiene su propio semáforo.
+En **Conducción libre → Punto de partida**, escribe **Juan Carlos I**. Activa **Tráfico**. Las dos salidas junto a las paradas empiezan unos 38 m antes de las franjas. Cada calzada tiene su propio semáforo.
 
 - Con **Camelia y parada 403** conduces hacia la rotonda de Gregorio Toledo. La parada queda en el carril derecho, después de la calle Camelia. Para continuar en el sentido de la 35 hacia La Ballena, rodea la isleta hasta la salida de Archivero que baja a Hoya del Enamorado. Encontrarás la parada 606 antes del desvío de Albahaca.
 - Con **Las Ramblas y parada 404** te alejas de la rotonda en sentido Auditorio. Observa el semáforo de la derecha y el movimiento de los peatones desde la mediana. Pasado el cruce, la 35 puede acercarse al bordillo. Prueba la misma aproximación con lluvia.

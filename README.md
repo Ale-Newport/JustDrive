@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, elige [**Las Ramblas · Torres de Juan Carlos I**](docs/uso.md#las-ramblas-desde-las-torres) para bajar desde las oficinas hasta la plaza. Prueba **Rachas del este** y compara el empuje del viento junto a las torres y al salir de su abrigo.
+
+![Centro comercial Las Ramblas visto desde el paso de Juan Carlos I en JustDrive](docs/media/ramblas-cruce.jpg)
+
 En **Conducción libre → Punto de partida**, busca **Juan Carlos I** para [practicar los dos pasos con semáforo](docs/uso.md#juan-carlos-i-y-la-línea-35). Con tráfico activado puedes seguir a la línea 35 desde la 403 por Gregorio Toledo hacia Hoya del Enamorado o encontrarla en la otra calzada junto a la 404.
 
 ![Vista de JustDrive desde el carril derecho de la avenida Juan Carlos I](docs/media/juan-carlos-cruce.jpg)
@@ -330,7 +334,7 @@ npm run dev
 
 ## Datos y atribuciones
 
-Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve insular producido con Copernicus DEM GLO-30. En Las Palmas, MDT y ortofoto PNOA adaptados © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Construcciones derivadas de INSPIRE. Autora y propietaria de los datos originales, Dirección General del Catastro (Ministerio de Hacienda). [Procedencia, transformaciones y descargas](docs/palmas.md).
+Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve insular producido con Copernicus DEM GLO-30. En Las Palmas, MDT, MDS, modelos normalizados de edificación y vegetación y ortofoto PNOA adaptados © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Construcciones derivadas de INSPIRE. Autora y propietaria de los datos originales, Dirección General del Catastro (Ministerio de Hacienda). [Procedencia, transformaciones y descargas](docs/palmas.md).
 
 > produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 

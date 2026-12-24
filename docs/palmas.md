@@ -6,6 +6,7 @@ Esta capa se carga al iniciar la práctica. La red de diciembre de 2026 conserva
 
 | Evidencia | Transformación y alcance |
 |---|---|
+| [Servicio WCS MDS del Sistema Cartográfico Nacional](https://wcs-mds.idee.es/mds?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities) | © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). MDS de 5 m y MDS normalizados de edificación y vegetación de 2,5 m reproyectados y agregados para [Las Ramblas](#las-ramblas-desde-la-parada-404). |
 | [Servicio WCS MDT del Sistema Cartográfico Nacional](https://servicios.idee.es/wcs-inspire/mdt?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities) | Cuatro descargas de Elevacion4083_5, valores enteros de metro, recorte de 16 × 18 km que incluye mar, malla de 5 m. El filtro gaussiano de 6,6 m atenúa los escalones del muestreo. La codificación a 5 cm evita perder decimales del filtro. No acredita esa precisión. |
 | [Ortofoto de máxima actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetCapabilities) | Textura del terreno de 4096 × 4096 sobre 3,2 × 3,2 km de Siete Palmas. Consulta aparte de 165 × 330 m para situar las hileras, la acera y el aparcamiento. Sin fecha de vuelo confirmada. |
 | [Catastro INSPIRE, edificios](https://www.catastro.hacienda.gob.es/webinspire/index.html) | Municipio 35017, 21 de agosto de 2026. Se emplean plantas y geometría transformada, sin referencias catastrales ni direcciones. De 110.917 partes consideradas, se generan 35.545 volúmenes adicionales, y se estima altura para 17.764 huellas OSM sin dato propio. Se excluyeron 3.978 candidatos por proximidad al tráfico antes del último recorte. Una parte no equivale a un edificio. |
@@ -314,7 +315,7 @@ Los alcorques siguen los nodos [4384066825](https://www.openstreetmap.org/node/4
 
 ## Línea 35 y calle Albahaca
 
-La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la línea 35 entre Auditorio y La Ballena por Las Torres. A las seis paradas contrastadas anteriormente se añaden dos del extracto de OSM. La posición y las vías se extraen de las relaciones [18196120](https://www.openstreetmap.org/relation/18196120) y [18196121](https://www.openstreetmap.org/relation/18196121) del extracto de OpenStreetMap. Los destinos del panel son los de la línea. El [extractor](../geo/transit.py) comprueba el orden de los ocho nodos, los códigos y la ausencia de otras paradas intermedias en esas relaciones. La [guía del vehículo](../core/transit.ts) comprueba la secuencia dirigida de los enlaces dentro de las glorietas. El recorrido conserva solo el tramo que pasa por Siete Palmas y Hoya del Enamorado.
+La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la línea 35 entre Auditorio y La Ballena por Las Torres. Se contrastaron también las dos paradas de Juan Carlos I con la ficha del operador. En sentido Auditorio, la secuencia es 597, 404 y 454. Hacia La Ballena es 506, 403 y 606. Las dos paradas de Mimosa, 454 y 506, quedan fuera del tramo simulado. La posición y las vías se extraen de las relaciones [18196120](https://www.openstreetmap.org/relation/18196120) y [18196121](https://www.openstreetmap.org/relation/18196121) del extracto de OpenStreetMap. Los destinos del panel son los de la línea. El [extractor](../geo/transit.py) comprueba el orden de los ocho nodos, los códigos y la ausencia de otras paradas intermedias en esas relaciones. La [guía del vehículo](../core/transit.ts) comprueba la secuencia dirigida de los enlaces dentro de las glorietas. El recorrido conserva solo el tramo que pasa por Siete Palmas y Hoya del Enamorado.
 
 | Sentido | Paradas incluidas en orden | Segmentos dirigidos | Longitud del trazado simulado |
 |---|---|---:|---:|
@@ -469,6 +470,30 @@ En [la recta](../geo/reina_recta.py) se desplaza el centro del cruce −0,39 m a
 En [el talud](../geo/reina_talud.py) el desplazamiento del cruce es de −0,84 y +0,53 m en los mismos ejes locales. Los intervalos longitudinales de las líneas son −5,34 a −4,74 m y +3,51 a +4,09 m respecto al nodo. La segunda queda parcialmente oculta. La mediana de la luminosidad en cada carril permite separar cuatro bandas de otras cuatro sin incorporar la silueta clara de un coche. Los vuelos anteriores no resolvieron esos grupos ni las cuatro bandas de la recta con los mismos criterios. El simulador les asigna pintura a ras del firme. Su altura real queda pendiente de medición.
 
 La alineación del [muro 623585854](https://www.openstreetmap.org/way/623585854) procede de OSM. Para el [suelo de la ladera](../geo/reina_sur.py) se excluyeron los muros, la escalera y la plataforma de aparcamiento. En 4.514 celdas de un metro cuadrado, al menos el 24 % de las muestras quedó por debajo del umbral de luminosidad. Se usan el contraste, la oscuridad y el predominio del verde para variar el aspecto de piedras, matas y suelo seco. La sombra también oscurece la imagen. Son estimaciones visuales, al igual que la altura del muro, sus dos hiladas, las luminarias, las fachadas, las plazas y el peralte. Quedan por contrastar en la calle los rebajes, los extremos ocultos, el relieve y la posición de los elementos verticales.
+
+### Las Ramblas desde la parada 404
+
+[Las Ramblas](https://lasramblascentro.com/) sitúa el centro en la avenida Juan Carlos I, 29 y distingue [oficinas](https://lasramblascentro.com/oficinas/) y [comercios](https://lasramblascentro.com/comercios/). En el simulador, la plaza está a la derecha al descender hacia la parada 404. La orientación de la rotulación y las fachadas se ha diseñado para esta escena. Los rótulos son propios.
+
+![Vista superior del modelo de Las Ramblas con el paso de Juan Carlos I, las galerías y la plaza](media/ramblas-planta.jpg)
+
+El [extractor](../geo/ramblas.py) cruza [la huella principal](https://www.openstreetmap.org/way/685983240) y las construcciones [anexa](https://www.openstreetmap.org/way/1301150279) y [contigua](https://www.openstreetmap.org/way/1301150280) con las partes del municipio 35017 de Catastro INSPIRE. Se seleccionan las partes cuyo solape supera el 75 % de su propia superficie. Las 37 piezas ocupan 6.005,84 m² en planta tras redondear a decímetros. Se comprobaron los encuentros entre ellas y con las huellas vecinas. Las tres cubiertas de OSM [1301157586](https://www.openstreetmap.org/way/1301157586), [1301157587](https://www.openstreetmap.org/way/1301157587) y [1301157588](https://www.openstreetmap.org/way/1301157588) suman 1.417,13 m² de proyección. Tienen pilares y dejan paso por debajo. Se conserva el quiosco aislado del patio con su huella original.
+
+El [modelo de superficies del IGN](https://wcs-mds.idee.es/mds?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities) procede de la primera cobertura LiDAR. Se descargaron tres rejillas en ETRS89 huso 30 extendido y se transformaron los centros de celda a REGCAN95, EPSG 4083. Con el MDS de 5 m se obtuvieron 158 muestras a más de un metro del contorno de las construcciones y 59 dentro de las cubiertas. El MDS normalizado de edificación de 2,5 m aportó 679 muestras interiores, útiles para estimar la altura relativa a falta de una rasante. El mismo producto de vegetación se usó para consultar un radio de 3 m sobre cada una de las 24 posiciones de árbol del extracto. Las copas visibles en fechas posteriores pueden no figurar en la primera cobertura.
+
+| Plantas según Catastro | Cota de cubierta en el modelo | Criterio |
+|---|---:|---|
+| 1 | 160 m | Mediana de la clase |
+| 2 | 163 m | Mediana de la clase |
+| 3 | 167 m | Mediana de la clase |
+| 9 | 192 m | Mediana de la clase |
+| 7, 8, 10 y 11 | 185,8 a 198,2 m | Extrapolación de 3,1 m por planta desde la cota de nueve plantas |
+
+Estas cotas se refieren al nivel del mar. La altura sobre la calle varía con la rasante. La agrupación reduce los saltos en piezas estrechas e introduce incertidumbre en los encuentros con las torres. Los alzados, los acabados, la iluminación interior, el número de pilares y la especie y el porte actuales de cada árbol requieren contraste en la calle. Las formas claras de las cubiertas tampoco identifican equipos concretos.
+
+Las [peticiones de imagen y superficie](../geo/north.json) llevan SHA-256. Los tres recortes del PNOA se solicitaron a 10 cm por píxel. En la galería paralela a la calle se detectó una repetición de 1,504 m en máxima actualidad, 1,490 m en 2021 y 1,498 m en 2018. En el pavimento se usa medio ciclo del patrón alterno. Los periodos de 9,658 y 9,908 m dan módulos de unos 4,89 m. En 2018 se obtuvo 7,126 m y se excluyó ese dato del ajuste. Se guardan [las medidas por fecha](../core/ramblas.json), incluidos once centros de manchas claras compactas con sombra próxima en las azoteas. La perspectiva y los cambios entre vuelos pueden desplazar estos rasgos.
+
+El exterior del garaje respeta los extremos de [entrada](https://www.openstreetmap.org/way/437730739) y [salida](https://www.openstreetmap.org/way/437730740) y el [carril de sentido único](https://www.openstreetmap.org/way/437730741). Se estimaron los huecos y 4,8 m de fondo detrás de la pared para que quepan los voladizos. No se conoce el itinerario interior. La simulación mantiene separados los extremos de la red.
 
 ### Pasos y paradas de Juan Carlos I
 
