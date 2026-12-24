@@ -1,5 +1,6 @@
 """Crossing 480987896 on Profesor Reina. Coordinates relative to the OSM node."""
 
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -104,7 +105,10 @@ def cover():
             (-252, 158),
             (-264, 177),
             (-282, 200),
-            (-297, 203),
+            (-292, 217),
+            (-310, 235),
+            (-324, 230),
+            (-302, 209),
             (-286, 187),
             (-274, 167),
             (-263, 151),
@@ -123,10 +127,23 @@ def cover():
             (-349, 144),
         ]
     )
-    xx, zz = np.arange(-350, -228), np.arange(90, 204)
+    xx, zz = np.arange(-350, -228), np.arange(90, 236)
     image = Survey("reina-sur.jpg", 0.1)
+    # Keep stepped paving and the upper parking apron free of stones.
+    # Mask their existing PBF geometry including the width of the walls.
+    layers = json.loads(gzip.decompress(Path("public/palmas/detail.bin").read_bytes()))
+    keep_clear = []
+    for layer in layers.values():
+        for kind, key, *coords in layer:
+            if key not in (623585853, 623585854, 1304115052, 1304115057):
+                continue
+            xy = np.reshape(coords, (-1, 2)) / 10 - [anchor.real, anchor.imag]
+            p = sh.Polygon(xy) if kind == "parking" else sh.LineString(xy)
+            keep_clear.append(p.buffer(2.0 if kind == "steps" else 1.15))
+    exclusion = sh.union_all(keep_clear)
     result = []
     for polygon in (east, west):
+        polygon = polygon.difference(exclusion)
         contained = sh.contains_xy(polygon, xx[:, None] + 0.5, zz[None, :] + 0.5)
         for i, j in np.argwhere(contained):
             x, z = xx[i], zz[j]

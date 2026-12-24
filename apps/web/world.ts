@@ -1988,8 +1988,8 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
       );
     if (
-      Math.abs(originX + 80 - 46322) < 354 &&
-      Math.abs(originZ + 80 - 10151) < 189
+      Math.abs(originX + 80 - 46322) < 399 &&
+      Math.abs(originZ + 80 - 10151) < 274
     )
       pilarScene(
         b,

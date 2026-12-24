@@ -51,6 +51,7 @@ import {
   reinaLane,
   onReina,
 } from "./reina-lanes.ts";
+import { estateLane, onEstate } from "./mercedes-lanes.ts";
 import { onPlaza, plazaLane, plazaReserve } from "./barranco-lanes.ts";
 import { barryStop } from "./barry.ts";
 import {
@@ -340,7 +341,7 @@ export class Traffic {
   cycles = new CycleTraffic();
   avenue = new AvenueCrossings();
   school = new SchoolCrossings();
-  commercial = new AvenueCrossings("mall");
+  commercial: AvenueCrossings;
   random: () => number;
   net: Network;
   density: number;
@@ -366,6 +367,7 @@ export class Traffic {
         0,
         entrance - bar + 0.34,
       );
+    this.commercial = new AvenueCrossings("mall", density >= 3);
     this.density = density;
     this.random = rng(seed);
     const axis = hoyaAxis(net);
@@ -442,6 +444,10 @@ export class Traffic {
         distance(pos, harald) < 30 ||
         distance(pos, pirez) < 24 ||
         inBarry(i) ||
+        i === -224674 ||
+        i === 188759 ||
+        (i === 25534 && net.len(i) * (1 - t) < 14) ||
+        (i === -25535 && net.len(i) * (1 - t) < 7) ||
         inPilar(pos) ||
         inMini(pos) ||
         distance(pos, aulagaNode) < 24 ||
@@ -620,6 +626,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          estateLane(net, i, a.next) ??
           barryLane(net, i, a.next, this.random) ??
           plazaLane(i, a.next) ??
           parkingLane(i, a.next) ??
@@ -788,6 +795,22 @@ export class Traffic {
             feriaRing.has(net.way(a.lane.edges[1].edge)[0]))
         )
           target = Math.min(target, 4.35);
+        if (onEstate(a.lane)) {
+          const g = a.lane;
+          const s = g.index ? g.length - d : g.edges[0].length - d;
+          a.indicator =
+            s > g.entry - Math.max(9, a.v * 2) && s < g.exit + 1.6
+              ? g.direction
+              : 0;
+          if (s < g.exit)
+            target = Math.min(
+              target,
+              Math.sqrt(
+                (this.wet ? 1.55 : 1.9) * g.radius +
+                  3.1 * Math.max(0, g.entry - s - 1),
+              ),
+            );
+        }
         if (onRada(a.lane)) {
           const l = a.lane;
           const to =

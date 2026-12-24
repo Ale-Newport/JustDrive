@@ -1,4 +1,5 @@
 import { inAisle, plazaMatch, plazaPose } from "./barranco-lanes.ts";
+import { estatePose } from "./mercedes.ts";
 import { reinaMatch, reinaPose } from "./reina-lanes.ts";
 import { pilarPose } from "./pilar-lanes.ts";
 import { nearPilar, pilarContact, pilarHeight, pilarWay } from "./pilar.ts";
@@ -844,7 +845,11 @@ export class Network {
         Math.sign(i),
       );
     if (lane && pilarWay(r[0])) {
-      const p = plazaPose(i, t) ?? reinaPose(i, t) ?? pilarPose(i, t);
+      const p =
+        plazaPose(i, t) ??
+        estatePose(i, t) ??
+        reinaPose(i, t) ??
+        pilarPose(i, t);
       if (p) return p;
     }
     if (lane && miniWay(r[0])) {

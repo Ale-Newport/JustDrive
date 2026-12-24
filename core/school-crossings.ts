@@ -1,3 +1,4 @@
+import { mercedesWalks } from "./mercedes.ts";
 import {
   penichetRow,
   penichetAxis,
@@ -159,6 +160,14 @@ const rows = [
     range: 74,
     delay: 3,
   },
+  ...mercedesWalks.map((row, i) => ({
+    row,
+    axis: row.axis,
+    centre: 0,
+    half: row.half,
+    range: 68,
+    delay: 4 + i * 4,
+  })),
 ];
 
 export class SchoolCrossings {
@@ -349,6 +358,7 @@ export class SchoolCrossings {
         initial === gardenWalk ||
         initial === reinaWalk ||
         initial === southWalk ||
+        mercedesWalks.some((w) => w === initial) ||
         plazaWalks.some((w) => w === initial) ||
         barryWalks.some((w) => w === initial);
       const yaw = axis.yaw + (trip.direction * Math.PI) / 2;

@@ -79,8 +79,6 @@ for (let i = 1; i < southGuide.length; i++) {
   line(a, b, 0.15);
 }
 export const southHeading = Math.atan2(-37.2, 29.2);
-const end = (side: number) =>
-  offset(-291.58, 165.8, southHeading, -0.09, side * 3.12);
 // Taper both kerbs into the open graph edges. The road boundary under
 // parked vehicles is interpolated, not a survey of the pavement width.
 export const eastKerb: Pair[] = [
@@ -97,11 +95,8 @@ export const eastKerb: Pair[] = [
   southPoint(-5.5, 5.46),
   southPoint(-9, 5.98),
   southPoint(-13, 5.57),
-  end(1),
 ];
 export const westKerb: Pair[] = [
-  end(-1),
-  southPoint(-14, -7.23),
   southPoint(-11, -9.6),
   southPoint(-7, -10.16),
   southPoint(-4.1, -10.3),

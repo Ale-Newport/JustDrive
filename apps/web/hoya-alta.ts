@@ -1,3 +1,4 @@
+import estate from "../../core/mercedes.json";
 import * as T from "three";
 import sites from "../../core/harald-blocks.json";
 import data from "../../core/hoya-alta.json";
@@ -30,6 +31,13 @@ export function upperParts(net: Network) {
 }
 
 export function flickBuilding(row: number[]) {
+  const block = estate.block;
+  if (
+    row[1] === block.source[1] &&
+    row.length === block.source.length &&
+    block.source.every((v, i) => row[i] === v)
+  )
+    return block;
   if (row[1] < 458870 || row[1] > 459390 || row[2] < 115330 || row[2] > 116640)
     return;
   return sites.find(
@@ -88,6 +96,7 @@ export function upperResidence(
 ) {
   const site = flickBuilding(row);
   if (site?.kind === "school" || (!site && !upperBlock(row))) return false;
+  const mercedes = site === estate.block;
   const clinic = site?.kind === "hospital",
     apartments = site?.kind === "residential";
   const parts = site
@@ -122,7 +131,7 @@ export function upperResidence(
     const plaster = clinic
       ? 0xdfdfd8
       : apartments
-        ? floors === 7
+        ? floors === 7 || (mercedes && floors === 13)
           ? 0xb9644a
           : 0xe6d6bb
         : floors === 5
@@ -205,14 +214,21 @@ export function upperResidence(
       if (w < 2.1) continue;
       // Keep railings and reveals on the façades facing the crossing.
       // Windows on the inner and far façades retain their glass shader.
-      const detail = near && (!apartments || (a.x < 45950 && a.y > 11560));
+      const detail =
+        near &&
+        (!apartments ||
+          (a.x < 45950 && a.y > 11560) ||
+          (mercedes && (dz > 0 || dx < 0)));
       const count = Math.max(1, Math.round(w / (clinic ? 2.54 : 3.08)));
       for (let k = 0; k < count; k++) {
         const x = (w * (k + 0.5)) / count;
         for (let j = 0; j < floors; j++) {
           const y = base + 3.1 * j;
           const balcony =
-            !clinic && j > 0 && w > 6 && (k === 0 || k === count - 1);
+            !clinic &&
+            j > 0 &&
+            w > (mercedes ? 4.7 : 6) &&
+            (k === 0 || k === count - 1);
           const door =
             j === 0 &&
             (site
@@ -322,10 +338,12 @@ export function upperResidence(
 // Procedural finishes only. Keep the unshifted cadastral footprint in
 // projected space so the grain does not move with the floating origin.
 export const upperFinish = `
- if((street.x>72.&&street.x<126.&&street.y>175.&&street.y<210.)||
+ bool mercedes=abs(gcPosition.x-45999.)<24.&&abs(gcPosition.z-10313.)<23.;
+ if(mercedes||(street.x>72.&&street.x<126.&&street.y>175.&&street.y<210.)||
     (gcPosition.z>11524.&&gcPosition.z<11668.&&gcPosition.x>45886.&&gcPosition.x<45974.)){
     vec2 p=gcPosition.xz-vec2(45890.,11510.);
     vec2 uv=vec2(dot(p,vec2(.974,.227)),dot(p,vec2(-.227,.974)));
+    if(mercedes)uv=vec2(dot(p,vec2(.673,.740)),dot(p,vec2(-.740,.673)));
     bool terracotta=distance(vColor.rgb,vec3(.45641,.23840,.16827))<.001||
       distance(vColor.rgb,vec3(.4452,.12214,.08438))<.001||
       distance(vColor.rgb,vec3(.47353,.15593,.0999))<.001;

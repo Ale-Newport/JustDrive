@@ -1,3 +1,4 @@
+import { mercedesPoint } from "./mercedes.ts";
 import { pilarPoint } from "./pilar.ts";
 
 import { doblePoint } from "./diego-norte.ts";
@@ -30,6 +31,7 @@ export const venues: (Point & {
   road: Point;
   area?: string;
   reverse?: boolean;
+  shortLink?: number;
 })[] = [
   {
     name: "Estadio de Gran Canaria",
@@ -651,11 +653,40 @@ export const venues: (Point & {
     way: 40014592,
     ...pilarPoint(-281.18, 152.5),
   })),
+  ...[
+    {
+      name: "Reina Mercedes · STOP del acceso norte",
+      way: 1301563626,
+      shortLink: 224676,
+      road: pilarPoint(...mercedesPoint(594, 957)),
+      reverse: true,
+    },
+    {
+      name: "Reina Mercedes · STOP del acceso sur",
+      way: 429074835,
+      shortLink: 188756,
+      road: pilarPoint(...mercedesPoint(417, 1138)),
+      reverse: false,
+    },
+    {
+      name: "Profesor Reina · Bandas de Reina Mercedes",
+      way: 40014592,
+      road: pilarPoint(...mercedesPoint(571, 1285)),
+      reverse: false,
+    },
+  ].map((v) => ({ ...v, area: "Hoya del Enamorado", ...v.road })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);
   if (!venue) return;
-  const n = net.nearest(venue.road, 18, true);
+  // Two reviewed, short approaches. The normal spawn heuristic prefers
+  // a longer street beyond the kerb. Guard the link against reimports.
+  const link = venue.shortLink;
+  const n = link
+    ? { edge: link, ...net.project(venue.road, link) }
+    : net.nearest(venue.road, 18, true);
+  if (link && (n.d > 0.2 || Math.min(n.t, 1 - n.t) * net.len(link) < 3.35))
+    return;
   if (n.edge && net.way(n.edge)[0] === venue.way && n.d < 3)
     return venue.reverse && !net.way(n.edge)[4]
       ? { ...n, edge: -n.edge, t: 1 - n.t }

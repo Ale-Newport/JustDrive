@@ -18,9 +18,9 @@ sites = {
 }
 
 
-def contours():
+def contours(sites=sites, tile="45_11"):
     rows = json.loads(
-        gzip.decompress(Path("public/world/tiles/45_11.bin").read_bytes())
+        gzip.decompress(Path(f"public/world/tiles/{tile}.bin").read_bytes())
     )
     tr = Transformer.from_crs(4326, 4083, always_xy=True).transform
     found = {}

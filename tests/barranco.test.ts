@@ -134,7 +134,7 @@ test("Tres inicios de práctica entre filas de coches y fuera de los bordillos",
   }
 });
 test("Las filas del aparcamiento y la curva dejan libres los rebajes y el paso", () => {
-  assert.equal(plazaCars.length, 77);
+  assert.equal(plazaCars.length, 80);
   for (const [i, p] of plazaCars.entries()) {
     const spec = cars[p.index];
     for (const a of [...plazaCars.slice(0, i), ...reinaCars])

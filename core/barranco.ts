@@ -1,3 +1,4 @@
+import { mercedesEast, mercedesNorth, mercedesPoint } from "./mercedes.ts";
 import {
   eastKerb,
   westKerb,
@@ -78,8 +79,10 @@ export const outerBend: Pair[] = [
   [-260.58, 112.49],
   [-261.65, 115.76],
   ...eastKerb,
+  ...mercedesEast,
 ];
 export const innerBend: Pair[] = [
+  ...mercedesNorth,
   ...westKerb,
   [-270.04, 115.88],
   [-270.99, 109.47],
@@ -285,6 +288,13 @@ for (const [u, q, index] of [
     index,
   );
 }
+for (const [i, j, idx] of [
+  [877, 969, 2],
+  [730, 1159, 1],
+  [624, 1290, 4],
+]) {
+  add(...mercedesPoint(i, j), southWalk.axis.yaw, idx);
+}
 const grid = terrainGrid(
   (x, z) => {
     // At the T the 5 m grid also samples the verge above Barry and
@@ -307,7 +317,7 @@ const grid = terrainGrid(
     }
     // Compress the terrain under the hill-facing shoulder along the
     // southern arc without changing longitudinal drainage in the lot.
-    if (z > 120 && x > -319 && x < -240) {
+    if (z > 120 && x > -356 && x < -240) {
       // Project each sample onto the nearest part of the bend. Retain
       // some transverse slope and fade out before the sidewalks end.
       let best = Infinity,
@@ -319,7 +329,7 @@ const grid = terrainGrid(
         const a = X - u,
           b = Z - v;
         const t = Math.max(
-          j === 1 ? -2 : 0,
+          j === 1 ? -9 : 0,
           Math.min(
             j === southGuide.length - 1 ? 3 : 1,
             ((x - u) * a + (z - v) * b) / (a * a + b * b),
@@ -354,17 +364,18 @@ const grid = terrainGrid(
     }
     return plazaPoint(x, z);
   },
-  -330,
+  -370,
   -110,
-  28,
-  64,
+  36,
+  72,
 );
 export function plazaHeight(net: Network, u: number, v: number, h: number) {
-  if (u <= -316 || u >= -230 || v <= -91 || v >= 183) return h;
+  if (u <= -359 || u >= -230 || v <= -91 || v >= 226) return h;
   const w =
-    ease(u, -316, -301) *
+    ease(u, -359, -347) *
     ease(u, -230, -248) *
     ease(v, -91, -71) *
-    ease(v, 183, 170);
+    ease(v, 226, 209) *
+    Math.max(ease(u, -316, -301), ease(v, 126, 150));
   return blend(h, grid(net, u, v), w);
 }

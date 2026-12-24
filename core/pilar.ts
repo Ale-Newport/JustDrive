@@ -1,3 +1,12 @@
+import {
+  mercedesPoint,
+  mercedesSouth,
+  mercedesWest,
+  mercedesGarden,
+  mercedesMarks,
+  mercedesWalks,
+  mercedesTrim,
+} from "./mercedes.ts";
 import { southWalk } from "./reina-sur.ts";
 import { plazaHeight, plazaMarks, stopIsland, plazaWalks } from "./barranco.ts";
 import { barryMarks, barryNorth, barryWalks } from "./barry.ts";
@@ -50,8 +59,11 @@ export const pilarWay = (id: number) =>
 export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
-  (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312);
+  (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312) ||
+  (p.x > 46005 && p.x < 46129 && p.z > 10253 && p.z < 10356);
 export function pilarTrim(i: number, l: number) {
+  const estate = mercedesTrim(i, l);
+  if (estate) return estate;
   if (
     (i >= 56607 && i <= 56609) ||
     (i >= 224653 && i <= 224673) ||
@@ -209,10 +221,17 @@ export const banks: Pair[][] = [
   reinaIsland,
   stopIsland,
   barryNorth,
+  mercedesSouth,
+  mercedesWest,
+  mercedesGarden,
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
   ...reinaSouth,
+  ...mercedesSouth,
+  ...mercedesWest,
+  ...mercedesGarden,
+  ...mercedesWest.slice(-1),
   ...reinaCorner,
   ...barryNorth,
   ...reinaNorth,
@@ -269,6 +288,7 @@ export const pilarWalks = [
   ...barryWalks,
   oldCrossing,
   southWalk,
+  ...mercedesWalks,
 ];
 export const pilarRamps = pilarWalks.flatMap((walk) =>
   [-1, 1].map((side) => {
@@ -448,12 +468,13 @@ export function pilarHeight(net: Network, x: number, z: number, base: number) {
   return blend(prior, radaGrid(net, u, q), west);
 }
 
-export const pilarMarks: Mark[] = [
+export const pilarMarks: (Mark & { yellow?: boolean })[] = [
   ...westPaint,
   ...radaPaint,
   ...reinaPaint,
   ...plazaMarks,
   ...barryMarks,
+  ...mercedesMarks,
 ];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)
@@ -657,6 +678,8 @@ const stops = [
   marking(-114.58, radaBar - 2.67, 1.52),
   marking(-135.62, -19.16, 1.54),
   marking(-200.56, slipBar - 3.13, 1.53),
+  marking(...mercedesPoint(663, 974), -0.06),
+  marking(...mercedesPoint(494, 1193), 1.08),
 ];
 const lettering: Pair[][] = [
   [

@@ -172,7 +172,7 @@ test("Hoya y Felo · otra llegada al reanudar, marcha atrás y tránsito sobre e
   }
   console.log({ runs, changes, median, gap, minimum, drift, checked });
   assert.ok(checked > 0);
-  assert.equal(runs, 240);
+  assert.equal(runs, 276);
   assert.ok(gap >= 0.48 && minimum >= 0.48);
   assert.ok(drift < 1e-6);
 });

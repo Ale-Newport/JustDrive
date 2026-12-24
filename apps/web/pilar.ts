@@ -13,6 +13,13 @@ import {
   planting,
   plazaFinish,
 } from "./barranco.ts";
+import {
+  estateFinish,
+  gardenLevel,
+  gardenPath,
+  gardenPlanting,
+} from "./mercedes.ts";
+import { mercedesGarden, mercedesPoint } from "../../core/mercedes.ts";
 import { southPoint } from "../../core/reina-sur.ts";
 import { stopIsland, plazaWalks } from "../../core/barranco.ts";
 import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
@@ -45,6 +52,7 @@ import { streetPole } from "./street-pole.ts";
 import type { Batch, V } from "./world.ts";
 
 export const pilarFinish =
+  estateFinish +
   barryFinish +
   plazaFinish +
   reinaFinish +
@@ -179,7 +187,7 @@ const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
   slope = pave(hillside);
-const deck = penichetDeck(pilarBoundary, -310, 674);
+const deck = penichetDeck(pilarBoundary, -360, 774);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -201,6 +209,7 @@ function raised(loop: Pair[]) {
 }
 const divider = raised(radaDivider),
   refuge = raised(reinaIsland),
+  estate = raised(mercedesGarden),
   platform = raised(stopIsland);
 const plaza = pave([
   [-4.25, -14.86],
@@ -322,19 +331,25 @@ export function pilarScene(
   // Limit interpolation error over the change in slope at the three throats.
   function surface(rows: typeof deck, color: number, h = 0) {
     const point =
-      rows === platform
-        ? (x: number, z: number) => pos(x, z, platformLevel(x, z))
-        : rows === letterBoxApron || rows === playApron
-          ? (x: number, z: number) => {
-              const w = plazaWalks[rows === letterBoxApron ? 0 : 1];
-              const dx = x + 46365.48 - w.axis.x,
-                dz = z + 10128.6 - w.axis.z;
-              const c = Math.cos(w.axis.yaw),
-                s = Math.sin(w.axis.yaw);
-              const d = Math.max(0, dz * c - dx * s - w.half);
-              return pos(x, z, reinaSlab(Math.abs(dx * c + dz * s), d) - 0.008);
-            }
-          : pos;
+      rows === estate
+        ? (x: number, z: number) => pos(x, z, gardenLevel(x, z))
+        : rows === platform
+          ? (x: number, z: number) => pos(x, z, platformLevel(x, z))
+          : rows === letterBoxApron || rows === playApron
+            ? (x: number, z: number) => {
+                const w = plazaWalks[rows === letterBoxApron ? 0 : 1];
+                const dx = x + 46365.48 - w.axis.x,
+                  dz = z + 10128.6 - w.axis.z;
+                const c = Math.cos(w.axis.yaw),
+                  s = Math.sin(w.axis.yaw);
+                const d = Math.max(0, dz * c - dx * s - w.half);
+                return pos(
+                  x,
+                  z,
+                  reinaSlab(Math.abs(dx * c + dz * s), d) - 0.008,
+                );
+              }
+            : pos;
     for (const { a, b: end, l, L, r, R } of rows) {
       if (!own((a + end) * 0.5, (l + L + r + R) * 0.25)) continue;
       // A nearly north-south edge can change station by more than ten
@@ -407,6 +422,8 @@ export function pilarScene(
   paintCourt(b, own, pos);
   surface(divider, 0xada698, 0.129);
   surface(refuge, 0xada698, 0.129);
+  surface(estate, 0x806444);
+  gardenPlanting(props, own, pos, quality);
   surface(platform, 0xada698, 0.129);
   surface(lots, 0x59595a, -0.012);
   surface(plaza, 0xbf9079, 0.116);
@@ -489,6 +506,7 @@ export function pilarScene(
       if (k === 9) depth = 2.86;
       if (k === 8 && x < -244 && z < -6 && z > -38) depth = 1.3;
       if (k === 12) depth = 2.85;
+      if (k === 15) depth = gardenPath(x, z);
       if (k === 10) depth = 0.22;
       if (k === 11) depth = reinaLand(x, z) < 2.13 ? 1.26 : 0.26;
       if (k === 5) depth = z < -73 ? 2.16 : 1.75;
@@ -617,6 +635,10 @@ export function pilarScene(
     [...southPoint(18.9, -11.55), 0.38],
     [...southPoint(-5.4, -11.6), 0.65],
     [...southPoint(6.7, 6.78), -2.49],
+    [...mercedesPoint(599, 909), 1.53],
+    [...mercedesPoint(371, 1019), 0.24],
+    [...mercedesPoint(620, 1336), -2.46],
+    [...mercedesPoint(744, 1174), -2.49],
     [-269.93, 66.94, 0.37],
     [-242.53, 49.12, -2.16],
     [-178.26, -15.72, 1.56],

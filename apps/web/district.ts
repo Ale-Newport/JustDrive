@@ -1,3 +1,4 @@
+import { mercedesGarden } from "../../core/mercedes.ts";
 import {
   diaz,
   diazIsland,
@@ -74,15 +75,20 @@ export function district(net: Network) {
   // Share the footprint, islands and individual stripe widths with the
   // tyre contact model. The doubled bridges belong to an even-odd ring.
   const pilar = new Path2D(),
-    paint = new Map<number, Path2D>();
+    estate = new Path2D(),
+    paint = new Map<number, Path2D>(),
+    gold = new Map<number, Path2D>();
   const anchor = pilarPoint(0, 0);
   for (const p of pilarBoundary) pilar.lineTo(...p);
   pilar.closePath();
-  for (const { a, b, width } of pilarMarks) {
-    const stripe = paint.get(width) ?? new Path2D();
+  for (const p of mercedesGarden) estate.lineTo(...p);
+  estate.closePath();
+  for (const { a, b, width, yellow } of pilarMarks) {
+    const color = yellow ? gold : paint;
+    const stripe = color.get(width) ?? new Path2D();
     stripe.moveTo(...a);
     stripe.lineTo(...b);
-    paint.set(width, stripe);
+    color.set(width, stripe);
   }
   // Paths are cached by width. The high-zoom map shares the world stencil.
   const court = new Path2D(),
@@ -204,7 +210,14 @@ export function district(net: Network) {
       ctx.translate(anchor.x, anchor.z);
       ctx.fillStyle = "#717276";
       ctx.fill(pilar, "evenodd");
+      ctx.fillStyle = "#728451";
+      ctx.fill(estate);
       ctx.lineCap = "butt";
+      for (const [width, stripe] of gold) {
+        ctx.strokeStyle = "#f1bc49";
+        ctx.lineWidth = width;
+        ctx.stroke(stripe);
+      }
       ctx.strokeStyle = "#fcf5dd";
       for (const [width, stripe] of paint) {
         ctx.lineWidth = width;

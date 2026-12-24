@@ -1,4 +1,10 @@
 import {
+  estateWays,
+  mercedesLand,
+  mercedesWalks,
+  mercedesPoint,
+} from "./mercedes.ts";
+import {
   aisleWay,
   bendWay,
   outerBend,
@@ -32,6 +38,7 @@ export const reinaWay = (id: number) =>
   id === 1300774485 ||
   id === 1300774486 ||
   id === 40014592 ||
+  estateWays.includes(id) ||
   id === aisleWay ||
   id === bendWay ||
   barryWays.includes(id);
@@ -44,6 +51,7 @@ export const reinaNode = (id?: number) =>
   id === survey.north ||
   id === survey.south ||
   id === southWalk.node ||
+  mercedesWalks.some((w) => w.node === id) ||
   id === barryWalks[0].node ||
   id === barryWalks[1].node;
 const pos = (x: number, z: number, yaw = 0) => ({
@@ -75,6 +83,7 @@ export const diagonal = (s: number, q: number): Pair => [
 export const reinaStation = (x: number, z: number) =>
   cs * (x + 223.18) + sn * (z - 30.1);
 export function reinaLand(x: number, z: number) {
+  if (z > 145 && x < -294) return mercedesLand(x, z);
   if (z > 116 && x < -254) return southLanding(x, z);
   if (z < -38 && x < -238) return barryLanding(x, z);
   if (x < -239) return plazaLanding(x, z);
@@ -89,6 +98,8 @@ export function reinaSlab(d: number, depth: number) {
 }
 export function reinaSetback(node: number, edge: number) {
   if (node === southWalk.node) return southSetback(edge);
+  if (mercedesWalks.some((w) => w.node === node))
+    return node === 4281948291 ? 4.12 : 3.82;
   const offset = barrySetback(node, edge);
   if (offset !== undefined) return offset;
   if (node === survey.north) {
@@ -101,6 +112,9 @@ export function reinaSetback(node: number, edge: number) {
 }
 export const reinaPoles = new Map([
   [barryStop, barryPole],
+  [12055575429, pos(...mercedesPoint(637, 1026))],
+  [4281947784, pos(...mercedesPoint(428, 1214))],
+  [4281948292, pos(...mercedesPoint(463, 980))],
   [survey.slip, pos(-204.86, 8.48)],
   [survey.give, pos(-182.84, -2.16)],
   [survey.merge, pos(-168.82, -0.91)],
