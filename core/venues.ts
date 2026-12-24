@@ -1,3 +1,4 @@
+import { gregorioWalks } from "./gregorio.ts";
 import { archIn, archOut, archAxis } from "./archivero.ts";
 import { hillPoint, bendPoint } from "./reina-talud.ts";
 import { straightPoint } from "./reina-recta.ts";
@@ -729,6 +730,20 @@ export const venues: (Point & {
       z: 10499.6 + (28.8 * d) / Math.hypot(9.4, 28.8),
     },
   })),
+  {
+    name: "Gregorio Toledo · Entrada desde Juan Carlos I",
+    way: 31538779,
+    area: "Siete Palmas",
+    ...at(-32, 0, gregorioWalks[0].axis),
+    road: at(-32, 0, gregorioWalks[0].axis),
+  },
+  {
+    name: "Gregorio Toledo · Entrada desde Pintor Felo Monzón",
+    way: 158857619,
+    area: "Siete Palmas",
+    ...at(-32, 0, gregorioWalks[4].axis),
+    road: at(-32, 0, gregorioWalks[4].axis),
+  },
   {
     name: "Archivero · Bajada hacia la glorieta",
     way: 32879957,

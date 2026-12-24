@@ -1,3 +1,4 @@
+import { archCorners, gregorio } from "./gregorio.ts";
 import {
   archVerge,
   archAxis,
@@ -71,12 +72,8 @@ export function profesorLanePoint(a: Point, b: Point, t: number) {
 
 // Distances along the signed graph's positive edges, starting at their first node.
 // Retain the general road on the far side of the three seams.
-const fromCircle = 9.6,
-  toCircle = 10.45,
-  sideRoad = 9.8;
+const sideRoad = 9.8;
 export function profesorTrim(edge: number, length: number) {
-  if (edge === 20882) return { start: 0, end: length - fromCircle };
-  if (edge === 20890) return { start: toCircle, end: length };
   if (edge === 57045) return { start: sideRoad, end: length };
   if (edge >= 20883 && edge <= 20889) return { start: 0, end: 0 };
   if (edge >= 30838 && edge <= 30841) return { start: 0, end: 0 };
@@ -96,8 +93,12 @@ function seam(
     z - centre.z + (dz * d + dx * width * side) / l,
   ];
 }
-const arrive = seam(45764.8, 10318.4, 15.3, 7.7, -fromCircle, 3.12);
-const leave = seam(45779.1, 10302.5, -11, -12.9, toCircle, 4.68);
+function corner(i: number): Pair {
+  const [x, z] = archCorners[i];
+  return [gregorio.x + x - centre.x, gregorio.z + z - centre.z];
+}
+const arrive = (side: number) => corner(side > 0 ? 3 : 2);
+const leave = (side: number) => corner(side > 0 ? 0 : 1);
 const branch = seam(45872.7, 10411.3, -6.9, 10.5, sideRoad, 3.12);
 const rampStations = [
   -4.32, -3.12, -2.77, -2.42, -2.1, -1, 0, 1, 2.1, 2.42, 2.77, 3.12, 4.32,
@@ -108,7 +109,7 @@ const upperBank = (incoming: boolean, side: number) => {
   const edge = incoming ? arrive(side) : leave(-side);
   return [
     edge,
-    archPoint(-187.55, q * 0.77 + 0.23 * archFrame(...edge).q),
+    archPoint(-185.65, q * 0.77 + 0.23 * archFrame(...edge).q),
     ...rampStations.map((d) => archPoint(upperU + d, q)),
     archPoint(-169, q),
   ];

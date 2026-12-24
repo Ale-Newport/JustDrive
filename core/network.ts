@@ -1,3 +1,10 @@
+import {
+  gregorioContact,
+  nearGregorio,
+  gregorioHeight,
+  gregorioLanePoint,
+  gregorioWays,
+} from "./gregorio.ts";
 import { profesorHeight } from "./profesor-grade.ts";
 import {
   profesorWays,
@@ -526,6 +533,7 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const gregorio = way && nearGregorio(p);
     const profesor =
       way &&
       nearProfesor(p) &&
@@ -537,6 +545,7 @@ export class Network {
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
+      gregorio ||
       profesor ||
       pilar ||
       doble ||
@@ -714,6 +723,8 @@ export class Network {
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (gregorio)
+          gregorioContact(point, p.yaw, patch, s.tread, steer, scale);
         if (profesor)
           profesorContact(point, p.yaw, patch, s.tread, steer, scale);
         if (pilar) pilarContact(point, p.yaw, patch, s.tread, steer, scale);
@@ -940,6 +951,8 @@ export class Network {
       const section = upperIndex(r[0], i > 0 ? a.z : b.z);
       if (section >= 0) return upperLane(section, t, Math.sign(i));
     }
+    if (lane && i > 0 && gregorioWays.has(r[0]))
+      return gregorioLanePoint(a, b, t);
     if (lane && i > 0 && profesorWays.has(r[0]))
       return profesorLanePoint(a, b, t);
     if (lane && i > 0 && ringWays.has(r[0])) return ringLane(a, b, t);
@@ -1203,6 +1216,8 @@ export class Network {
       z < 10565
     )
       h = profesorHeight(this, x, z, h);
+    if (this.palmas && this.heights && nearGregorio({ x, z }))
+      h = gregorioHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&
