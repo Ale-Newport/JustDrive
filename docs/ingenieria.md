@@ -51,6 +51,26 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Rasante de Profesor Reina y agua por rueda
+
+El extremo sur aprovecha los últimos 17 m de 25530 y continúa por 25531, 25532 y 25533. La guía y la calzada se enlazan con 25534 manteniendo la tangente en los empalmes. Se conserva la pendiente longitudinal del modelo de terreno suavizado y se atenúa el efecto transversal de la ladera. La línea donde se detiene el vehículo se referencia al nodo de la red. La boca del rebaje, las marcas y el recorrido a pie se referencian al paso medido. Mezclar ambos orígenes altera los márgenes de frenado hasta 84 cm.
+
+La [malla del talud](../apps/web/reina-bank.ts) sigue la misma diagonal que los triángulos del terreno de 5 m. Cada celda usa su posición como semilla. Los bordes de las piedras se apoyan de forma independiente y las matas se inclinan y ramifican a partir de una raíz. La calidad baja conserva una parte de esas posiciones. Para la revisión gráfica en ventanas de 3 × 3 sectores, las comprobaciones del norte y del talud se solapan entre las coordenadas locales 10374 y 10378. Algunos tramos que atraviesan el límite 10400 pertenecen al sector donde está el centro del tramo.
+
+El [índice de bocas](../core/shelter.ts) es común al viento y la lluvia y está disponible también sin la capa urbana. Se recorre la red conectada a cada boca hasta 24 m. La proyección longitudinal sobre la normal de entrada se evalúa en cada apoyo y a 70 cm por delante del coche para el cristal. La interpolación cúbica recorre los siguientes intervalos desde el exterior hasta el interior.
+
+| Magnitud | Exposición completa | Fin de la transición |
+| --- | ---: | ---: |
+| Viento | −12 m | +8 m |
+| Lluvia directa en el cristal | −0,80 m | +1,30 m |
+| Agua en el pavimento general | −1,50 m | +10 m |
+
+Las funciones específicas de la GC-23 y del ramal tienen precedencia en el pavimento. Las transiciones son hipótesis de simulación. El material y la posición de cada rueda determinan el agua disponible para la física y para las salpicaduras. Se conserva la separación entre la vía cubierta y las calzadas superiores que comparten posición en planta.
+
+En la [estela de las guaguas](../apps/web/spray.ts) cada emisión conserva su velocidad horizontal. Para una racha constante durante un fotograma se integra la diferencia respecto al viento con una tasa de 2,35 s⁻¹, también durante la fracción del fotograma en que nace la gota. Las gotas grandes siguen además una parábola vertical. La niebla fina se emite a 40 Hz desde los dos neumáticos traseros, dura hasta 2,4 s y usa una reserva circular de 768 muestras. La superposición de densidades se convierte en exposición mediante `1 − exp(−suma)`.
+
+El centro del parabrisas y dos puntos a 62 cm de él conservan depósitos independientes. La interpolación se hace sobre el cristal, de modo que mirar a un lado no cambia de lugar la estela. El barrido y la refracción se aplican después. Esta intensidad visual carece de unidades y no se utiliza para evaluar la conducción.
+
 ## Giros de Reina Mercedes y pasos de Felo
 
 Los puntos de [Reina Mercedes](../core/mercedes.ts) se expresan en la ventana de Profesor Reina y se trasladan al marco de Virgen del Pilar. En el enlace entre cada STOP y su paso se comparte la tangente entre segmentos cortos. Las [seis trayectorias](../core/mercedes-lanes.ts) enlazan dos rectas mediante una cúbica, tabulan la longitud de arco y conservan la secuencia de vías. En dos giros se reserva espacio para el voladizo junto a un estacionado. El coche se desplaza 28 u 86 cm hacia el interior del carril y recupera gradualmente la alineación durante 12 m. El tráfico regula la velocidad antes de la curva y mantiene el intermitente al cruzar el nodo. En [el ensayo físico](../tools/pilar-drive.mjs) cada vehículo conserva su transmisión y su dirección. La curva sirve de referencia para mirar hacia delante.

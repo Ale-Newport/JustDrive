@@ -451,6 +451,25 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Recta y talud de Profesor Reina
+
+El modelo local sigue la [vía 40014592 de OpenStreetMap](https://www.openstreetmap.org/way/40014592) desde el entorno de la glorieta hasta la urbanización. El extracto identifica los pasos [4281947777](https://www.openstreetmap.org/node/4281947777) y [2532314765](https://www.openstreetmap.org/node/2532314765) como cruces sin semáforo. Se conserva cada nodo para la navegación y se ajusta la posición de la pintura por separado. El anillo de la glorieta permanece en la capa general.
+
+Se compararon la [ortofoto de máxima actualidad](https://pnoa.ign.es/pnoa-imagen/ortofotos-pnoa-maxima-actualidad) y las capas de 2021 y 2018 de los [servicios del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web). Las [peticiones y sus huellas](../geo/north.json) fijan dos ventanas en EPSG 4083. La recta usa 455990, 3109620 a 456150, 3109800. El talud usa 455880, 3109500 a 456050, 3109660. El píxel solicitado de 10 cm y el intervalo de cálculo de 2,5 cm no acreditan precisión topográfica. Máxima actualidad designa una capa y no fija la fecha del vuelo.
+
+| Paso | Ejes de franja resueltos en máxima actualidad | 2021 | 2018 | Bandas transversales adicionales en máxima actualidad |
+| --- | ---: | ---: | ---: | ---: |
+| Bajo los árboles | 11 de 12 | 8 | 11 | 4 |
+| Junto al talud | 12 de 12 | 12 | 11 | 8 |
+
+En [la recta](../geo/reina_recta.py) se desplaza el centro del cruce −0,39 m a lo largo del eje y +0,46 m en sentido transversal respecto al nodo. Se conservan nueve franjas completas y cuatro fragmentos de otras dos. El tercer eje y un extremo de la línea de detención se apoyan en 2021. Los catorce trazos visibles representan doce ejes. Las cuatro bandas se localizaron por separado a 20,62, 24,09, 27,65 y 31,19 m del nodo. El cálculo usa el eje principal de cada componente claro y su área.
+
+![Paso de la recta bajo lluvia, con el edificio y los coches junto a la acera](media/reina-recta.jpg)
+
+En [el talud](../geo/reina_talud.py) el desplazamiento del cruce es de −0,84 y +0,53 m en los mismos ejes locales. Los intervalos longitudinales de las líneas son −5,34 a −4,74 m y +3,51 a +4,09 m respecto al nodo. La segunda queda parcialmente oculta. La mediana de la luminosidad en cada carril permite separar cuatro bandas de otras cuatro sin incorporar la silueta clara de un coche. Los vuelos anteriores no resolvieron esos grupos ni las cuatro bandas de la recta con los mismos criterios. El simulador les asigna pintura a ras del firme. Su altura real queda pendiente de medición.
+
+La alineación del [muro 623585854](https://www.openstreetmap.org/way/623585854) procede de OSM. Para el [suelo de la ladera](../geo/reina_sur.py) se excluyeron los muros, la escalera y la plataforma de aparcamiento. En 4.514 celdas de un metro cuadrado, al menos el 24 % de las muestras quedó por debajo del umbral de luminosidad. Se usan el contraste, la oscuridad y el predominio del verde para variar el aspecto de piedras, matas y suelo seco. La sombra también oscurece la imagen. Son estimaciones visuales, al igual que la altura del muro, sus dos hiladas, las luminarias, las fachadas, las plazas y el peralte. Quedan por contrastar en la calle los rebajes, los extremos ocultos, el relieve y la posición de los elementos verticales.
+
 ### Urbanización Residencial Reina Mercedes
 
 La conexión con Profesor Reina abarca el acceso de doble sentido de la [vía 1301563626](https://www.openstreetmap.org/way/1301563626), el arco de sentido único de la [429074835](https://www.openstreetmap.org/way/429074835) y la isleta ajardinada. El grafo conserva los STOP [12055575429](https://www.openstreetmap.org/node/12055575429) y [4281947784](https://www.openstreetmap.org/node/4281947784), y el [ceda 4281948292](https://www.openstreetmap.org/node/4281948292). El primero se aplica en el sentido inverso de la vía. La posición de los postes, los rótulos del suelo y los radios de giro son aproximaciones para el simulador.

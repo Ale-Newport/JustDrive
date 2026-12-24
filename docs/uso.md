@@ -4,6 +4,21 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Profesor Reina desde la glorieta
+
+En **Conducción libre → Punto de partida**, escribe **Profesor Reina**. Estas cuatro salidas permiten recorrer la recta en ambos sentidos.
+
+| Salida | Qué se ve al avanzar |
+| --- | --- |
+| **Paso desde la glorieta** | El paso junto al tendido eléctrico y la primera fila de coches |
+| **Ocho bandas junto al talud** | Dos grupos de cuatro marcas en sentidos opuestos y el muro de la ladera |
+| **Recta bajo los árboles** | El otro paso, con varias franjas interrumpidas junto a la acera |
+| **Recta desde la urbanización** | Cuatro bandas antes de llegar al paso bajo los árboles |
+
+![Las bandas en ambos carriles, la fila de árboles y el muro al pie de la ladera](media/reina-talud.jpg)
+
+Activa el tráfico y acércate despacio en vista de cabina. Comprueba los huecos entre los vehículos aparcados y observa cuándo termina de cruzar la persona que sale del lado de los árboles. Con lluvia se aprecia el reflejo del firme y cambia la adherencia cuando una rueda pisa la pintura. [Qué se pudo medir y qué se estimó](palmas.md#recta-y-talud-de-profesor-reina).
+
 ### Reina Mercedes y Profesor Reina
 
 En **Conducción libre → Punto de partida**, escribe **Reina Mercedes**. Las tres salidas permiten recorrer la misma zona desde ángulos distintos.
@@ -25,6 +40,12 @@ En la cámara de cabina, con lluvia y calidad media o alta, la estela de una gua
 | Escobillas paradas | Durante el barrido |
 | --- | --- |
 | ![Gotas en el cristal al pasar por la estela](media/felo-gotas-cab.jpg) | ![Barrido del cristal tras la guagua](media/felo-gotas-blade.jpg) |
+
+El viento desplaza las gotas que ya están en el aire. Si la nube llega de lado, moja primero un extremo del cristal. En una boca de túnel pueden seguir salpicando las ruedas después de que deje de caer lluvia directa sobre el parabrisas.
+
+![Dos guaguas de prueba frente al centro comercial vistas desde el asiento de conducción](media/felo-dos-estelas.jpg)
+
+Las dos guaguas de la imagen recorren trayectorias programadas para [comprobar la estela](pruebas.md#agua-y-visibilidad-en-siete-palmas). La frecuencia de paso en conducción libre depende del tráfico.
 
 ### Paso sur de Profesor Reina
 

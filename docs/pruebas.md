@@ -1,5 +1,65 @@
 # Validación de JustDrive
 
+## De la glorieta a Reina Mercedes
+
+El 24 de diciembre de 2026 se reprodujeron las mediciones de [los dos pasos de Profesor Reina](palmas.md#recta-y-talud-de-profesor-reina) y de los accesos de la urbanización. El mapa a doce aumentos mostró 14 trazos bajo los árboles, 12 franjas junto al talud y las 12 bandas. Se probaron las nueve salidas de la zona a 390, 760, 761 y 1.360 píxeles de ancho con densidades de pantalla 1 y 2.
+
+| Prueba | Resultado en el simulador |
+| --- | --- |
+| 50.208 muestras de los cuatro apoyos en el conjunto de recorridos de la plaza | La torsión máxima bajó de 42,83 a 2,86 mm frente al perfil de terreno sin corregir |
+| 96 trayectos por el nuevo tramo en los dos sentidos, doce modelos, 14 y 21 km/h en seco y con 3 mm | Desviación máxima de 0,291 m, separación mínima de 0,570 m y carga mínima por rueda de 1.712 N redondeada |
+| 42 marcas, dos sentidos, cuatro ruedas y doce coches | 4.032 comprobaciones de contacto con la pintura |
+| 48 encuentros por paso con una fila en cada sentido | Al menos 0,902 y 0,878 m hasta las líneas, 4,094 y 5,085 m entre las envolventes del coche y el peatón, redondeados al milímetro |
+| Vegetación y piedras en 4.514 celdas, seis sectores, orden directo e inverso | 92.934 triángulos en calidad alta y 8.432 en baja. Mismas sumas de control al dividir y reordenar |
+
+En el conjunto de la zona se repitieron 1.344 recorridos con seis opciones de `pilar-drive` y 288 por los seis giros de Reina Mercedes. Estos recuentos incluyen los 96 trayectos del nuevo tramo en el primer conjunto. En 2.640 cruces de trayectorias sin peatones la menor separación entre vehículos fue de 0,341 m. En otros 2.640 con peatones los mínimos fueron de 0,997 m entre vehículos y 3,064 m respecto a personas.
+
+### Las dos colas de la urbanización
+
+Se ensayaron [dos turismos por STOP](../tools/mercedes-queues.mjs), con los dos pasos solicitados a la vez y el jugador interrumpiendo una salida durante 16 o 21 s. Una primera trayectoria programada mantenía la velocidad incluso al alcanzar a otro coche detenido en el paso siguiente. Se corrigió el conductor de prueba para que mantuviese distancia al volver a arrancar. Se conservaron los dos desfases de llegada de peatones. Con el desfase tardío un coche puede salir antes de la segunda solicitud.
+
+Los cuatro turismos se detuvieron y despejaron el cruce en 1.536 casos de 31,7 a 49,6 s. Hubo 211 casos con deceleración adicional del jugador. La mínima separación fue de 0,282 m entre vehículos y 2,192 m frente a los peatones. Los dos pasos permanecieron ocupados a la vez durante al menos 5,3 s. El jugador sigue una guía con velocidad regulada en este ensayo.
+
+### Dos vehículos de frente en Doctor Julio Barry
+
+En [el ensayo de doble frenada](../tools/barry-flow.mjs) se añadieron dos turismos separados inicialmente 13 m en sentido contrario. El jugador utiliza el modelo físico, con tres turismos en el STOP, una guagua detrás y dos pasos activos. Las 960 pruebas en seco y 960 con lluvia terminaron con 3.840 frenadas del jugador, 5.760 paradas en el STOP y 1.920 reanudaciones de la guagua. Los márgenes mínimos entre la guagua y un turismo del tráfico fueron 0,377 y 0,382 m. Entre los dos turismos de frente fueron 1,985 y 1,339 m. El segundo pasó a menos de 6 m con ambos en movimiento en 928 y 956 casos. La trayectoria de la guagua se usa solo para la prueba.
+
+### Agua y visibilidad en Siete Palmas
+
+En [el paso 352988331](../tools/felo-phase.mjs) la primera guagua se mantuvo detenida al otro lado. Una persona cruzó y su acompañante esperó en la mediana. Con tráfico alto simulado, la segunda guagua permaneció parada los 30 s de rojo ensayados, arrancó en verde y dejó el paso libre antes de la siguiente fase peatonal. En 32 casos a 30 y 60 Hz en ambos carriles, en seco y mojado, la mínima separación entre persona y guagua fue de 2,07 m. Se usaron guías de ensayo y el programa de fases del simulador. Los horarios y las fases municipales reales quedan por contrastar.
+
+En [la prueba del parabrisas](../tests/spray.test.ts) dos guaguas circulan a 8,9 m/s con 13,8 y 18,3 m de adelanto. El coche se desplaza 3,12 m en tres segundos. Con viento lateral sucesivo de +3,5, −6 y +2 m/s, la diferencia máxima respecto al cálculo a 120 Hz fue 0,0107 en la escala visual de 0 a 1 al comparar 30 y 60 Hz. Se comprobó el transporte de una emisión aislada frente a la solución analítica. La exposición en el lado izquierdo llegó a superar en 0,146 a la derecha y la derecha en 0,231 a la izquierda.
+
+En la boca de la GC-309 se probaron 19.296 apoyos de rueda, con los doce coches en ambos sentidos, cada 10 cm. El cambio máximo de exposición del pavimento por muestra fue 0,0131 redondeado hacia arriba. La guagua de prueba aún produjo gotas en la entrada y dejó de emitir a 16 m dentro del túnel. Son comprobaciones del modelo y no mediciones de lluvia ni de agarre real.
+
+Para repetir estas pruebas con los datos preparados se pueden usar los siguientes comandos.
+
+```sh
+.venv/bin/python geo/reina_recta.py --check
+.venv/bin/python geo/reina_talud.py --check
+.venv/bin/python geo/reina_sur.py --check
+node --import tsx --test tests/reina-sur.test.ts tests/spray.test.ts
+node --import tsx tools/pilar-drive.mjs --plaza
+node --import tsx tools/mercedes-queues.mjs --full
+node --import tsx tools/barry-flow.mjs --convoy --repeat --tandem --full
+node --import tsx tools/felo-phase.mjs
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --night --low diegoPilarMercedesPlan diegoPilarTaludPlan
+node tools/park-front.mjs --mall --rain sprayChange sprayGust
+```
+
+### Comprobación local de la recta y del talud
+
+Pasaron 698 pruebas de Node, cuatro de Python, la compilación, la comparación de las extracciones de Profesor Reina y Reina Mercedes con los datos guardados y la reproducción del atlas para 4.074 estructuras. Vite mantiene el aviso de módulos de más de 500 kB. Los [42 recorridos a destinos municipales](recorridos.md) terminaron sin recolocaciones.
+
+En Chrome se generaron 188 vistas de Hoya y 84 del frente comercial en cuatro condiciones, con día seco, lluvia diurna, noche seca en calidad baja y lluvia nocturna en alta. Se añadieron otras diez con lluvia nocturna en baja. En las 282 pruebas se cargaron las ventanas de 25 o 9 sectores sin bloqueo de cámara. En la escena con dos guaguas, la resta entre el depósito izquierdo y el derecho pasó de −0,2268 a +0,1444 en calidad alta. En seco o con el efecto desactivado en baja se mantuvo en cero.
+
+La prueba de malla completa incluyó 105.499 puntos de firme, 1.224 muestras de pintura, 5.928 de neumático y 10.959 de apoyo de los pies. El mayor error fue de 18,15 mm redondeado hacia arriba. La primera prueba de calidad baja intentaba medir tramos cuyo sector propietario todavía no estaba cargado. Se repitió la comprobación en dos ventanas solapadas, sin modificar las tolerancias. Otras 6.368 comprobaciones de espacio frente a postes y troncos dieron un margen mínimo de 1,023 m redondeado al milímetro.
+
+En la compilación local Edge, Firefox y WebKit generaron quince informes con lluvia nocturna desde las cuatro salidas y la avenida de Siete Palmas. En Chrome, tres recorridos adicionales con parada y reanudación en Hoya cubrieron 17, 52 y 54 m. Cada informe registró dos aceleraciones, dos frenadas y cero calados. Estos trayectos cortos no validan un examen.
+
+En Electron a 1.920 × 1.080 en un Apple M2 Max, con calidad alta, lluvia nocturna y la salida **Ocho bandas junto al talud**, el menú tardó 0,962 s con un perfil temporal nuevo y 0,858 s al reutilizarlo. La carga de la calle duró 7,814 y 3,796 s respectivamente. Se registraron 795 y 785 intervalos con máximos de 26,6 y 28,4 ms. En ambas aperturas se enlazaron 54 programas gráficos, se usaron 52 y no se detectaron enlaces nuevos tras el arranque. La prueba llegó a 15 km/h y no vació la caché del controlador. Falta medir sesiones largas, otras cámaras y otras GPU.
+
 ## Los seis giros de Reina Mercedes
 
 El 24 de diciembre de 2026 se comprobaron los [tres pasos](palmas.md#urbanización-residencial-reina-mercedes), los dos STOP y el ceda de la urbanización. Las tres salidas del menú se ensayaron con doce carrocerías. En el mapa a doce aumentos se localizaron las 21 franjas nuevas y los 16 trazos del paso sur de Profesor Reina con anchos de 390, 760, 761 y 1.360 píxeles y relaciones de píxeles de 1 y 2.
