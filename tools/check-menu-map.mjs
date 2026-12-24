@@ -274,7 +274,23 @@ try {
         map.focus({ x: 45780.6, z: 10166.5 }, 12);
         const tile403 = (x) => tiled(x, [183, 150, 118]);
         const patio403 = tile403(-5) && tile403(5) && !tile403(0);
+        const tower = [168, 96, 73],
+          shop = [180, 151, 124],
+          roof = [120, 154, 159];
+        const lasRamblas = [
+          [-60, 23, tower],
+          [20, 20, shop],
+          [20, 29, roof],
+          [37, 38, null],
+          [80, 22, null],
+        ].every(([u, q, color]) => {
+          map.focus(juanPoint(juanRoads[1], u, q), 12);
+          return color
+            ? tiled(0, color)
+            : ![tower, shop, roof].some((c) => tiled(0, c));
+        });
         rows.push({
+          lasRamblas,
           juanPaint,
           patio403,
           gregorioPaint,
@@ -316,6 +332,7 @@ try {
       assert.equal(r.gregorioPaint, 72);
       assert.equal(r.juanPaint, 22);
       assert.equal(r.patio403, true);
+      assert.equal(r.lasRamblas, true);
       assert.equal(r.building, true);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);
