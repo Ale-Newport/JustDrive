@@ -1,3 +1,10 @@
+import {
+  ojeda,
+  ojedaPaint,
+  ojedaRims,
+  ojedaOutline,
+  ojedaBeds,
+} from "../../core/ojeda.ts";
 import { ramblas } from "../../core/ramblas.ts";
 import { juanBand, juanPoint, juanRoads } from "../../core/juan-carlos.ts";
 import {
@@ -118,6 +125,23 @@ export function district(net: Network) {
       shape.lineTo(q.x, q.z);
       juanPaint.set(width, shape);
     }
+  }
+  const ojedaDeck = new Path2D(),
+    ojedaMedians = new Path2D(),
+    ojedaInk = new Map<number, Path2D>();
+  for (const p of ojedaOutline) ojedaDeck.lineTo(...p);
+  ojedaDeck.closePath();
+  for (const i of [0, 3]) {
+    const row = ojedaRims[i];
+    ojedaMedians.moveTo(...row[0]);
+    for (const p of row.slice(1)) ojedaMedians.lineTo(...p);
+    ojedaMedians.closePath();
+  }
+  for (const { a, b, width } of ojedaPaint) {
+    const row = ojedaInk.get(width) ?? new Path2D();
+    row.moveTo(...a);
+    row.lineTo(...b);
+    ojedaInk.set(width, row);
   }
   const anchor = pilarPoint(0, 0);
   const roundabout = new Path2D(),
@@ -340,6 +364,43 @@ export function district(net: Network) {
         ctx.lineWidth = w;
         ctx.stroke(row);
       }
+      ctx.save();
+      ctx.translate(ojeda.x, ojeda.z);
+      ctx.fillStyle = "#717276";
+      ctx.fill(ojedaDeck);
+      ctx.fillStyle = "#c6b89f";
+      ctx.fill(ojedaMedians);
+      ctx.beginPath();
+      ctx.arc(0, 0, ojeda.radius, 0, 2 * Math.PI);
+      ctx.fillStyle = "#527449";
+      ctx.fill();
+      ctx.lineWidth = 0.29;
+      ctx.strokeStyle = "#ddd9c5";
+      ctx.stroke();
+      ctx.lineWidth = 3.1;
+      for (let k = 1; k < ojedaBeds.length; k++) {
+        ctx.strokeStyle =
+          k === 4 || k === 10
+            ? "#b5aa94"
+            : k === 2 || k === 7
+              ? "#653540"
+              : "#41462e";
+        ctx.beginPath();
+        ctx.arc(
+          0,
+          0,
+          19.77,
+          (ojedaBeds[k - 1] * Math.PI) / 180,
+          (ojedaBeds[k] * Math.PI) / 180,
+        );
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#fcf5dd";
+      for (const [w, row] of ojedaInk) {
+        ctx.lineWidth = w;
+        ctx.stroke(row);
+      }
+      ctx.restore();
       ctx.translate(gregorio.x, gregorio.z);
       ctx.fillStyle = "#717276";
       ctx.fill(roundabout);

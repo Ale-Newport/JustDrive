@@ -1,4 +1,16 @@
 {
+  "mimosa.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455670,3109890,456020,3110160&WIDTH=3500&HEIGHT=2700&FORMAT=image/jpeg",
+    "f903c3171b4b0cdde3ee4108971ee5304d4b175184ff1ea7601f448100750e24"
+  ],
+  "mimosa21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=455670,3109890,456020,3110160&WIDTH=3500&HEIGHT=2700&FORMAT=image/jpeg",
+    "884e1bb6d175a018564cde0c0986d1bf3cd90d8dab5364feed328c6a4bc4be72"
+  ],
+  "mimosa18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455670,3109890,456020,3110160&WIDTH=3500&HEIGHT=2700&FORMAT=image/jpeg",
+    "1e0da3bc2db17f6ee9de3fa86f4f149c59b171478ca336f4a8e2d3ea476a85a8"
+  ],
   "mdsn_e025-siete.tif": [
     "https://wcs-mds.idee.es/mds?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=mdsn_e025&SUBSET=x(-728700,-727650)&SUBSET=y(3172350,3173650)&FORMAT=image/tiff",
     "6c3527584f92f15f1b839f1aa96a104d6f31569d60e299e290a82d144ed7ac9e"

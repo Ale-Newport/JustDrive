@@ -1,3 +1,4 @@
+import { ojedaWalk, ojedaLevel } from "../../core/ojeda.ts";
 import { juanSignal, juanLevel } from "../../core/juan-carlos.ts";
 import { gregorioLevel, gregorioWalk } from "../../core/gregorio.ts";
 import { archWalk, archLevel } from "../../core/archivero.ts";
@@ -22,6 +23,7 @@ export function crossingLevel(point: Point, crossing: { node: number }) {
   if (crossing.node === albahacaWalk.node) return albahacaLevel(point);
   return (
     juanLevel(point, crossing.node) ??
+    ojedaLevel(point, crossing.node) ??
     gregorioLevel(point, crossing.node) ??
     rampLevel(crossing.node, point) ??
     (stripes(point.x - 46365.48, point.z - 10128.6) ? 0.018 : 0.002)
@@ -44,6 +46,7 @@ export function crossingGround(
     node === albahacaWalk.node
       ? albahacaWalk
       : (juanSignal(node) ??
+        ojedaWalk(node) ??
         gregorioWalk(node) ??
         archWalk(node) ??
         pilarWalks.find((w) => w.node === node));

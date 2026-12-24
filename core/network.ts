@@ -1,4 +1,11 @@
 import {
+  ojedaContact,
+  nearOjeda,
+  ojedaLanePoint,
+  ojedaHeight,
+  ojedaWays,
+} from "./ojeda.ts";
+import {
   juanSurface,
   juanWay,
   juanLane,
@@ -541,6 +548,7 @@ export class Network {
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
     const juan = way && juanSurface(way[0], p);
+    const ojeda = way && nearOjeda(p);
     const gregorio = way && nearGregorio(p);
     const profesor =
       way &&
@@ -554,6 +562,7 @@ export class Network {
     const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
       juan ||
+      ojeda ||
       gregorio ||
       profesor ||
       pilar ||
@@ -733,6 +742,7 @@ export class Network {
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
         if (juan) juanSupport(juan, point, p.yaw, patch, s.tread, steer, scale);
+        if (ojeda) ojedaContact(point, p.yaw, patch, s.tread, steer, scale);
         if (gregorio)
           gregorioContact(point, p.yaw, patch, s.tread, steer, scale);
         if (profesor)
@@ -970,6 +980,7 @@ export class Network {
       });
       if (pose) return pose;
     }
+    if (lane && i > 0 && ojedaWays.has(r[0])) return ojedaLanePoint(a, b, t);
     if (lane && i > 0 && gregorioWays.has(r[0]))
       return gregorioLanePoint(a, b, t);
     if (lane && i > 0 && profesorWays.has(r[0]))
@@ -1246,6 +1257,8 @@ export class Network {
       h = juanHeight(this, x, z, h);
     if (this.palmas && this.heights && nearGregorio({ x, z }))
       h = gregorioHeight(this, x, z, h);
+    if (this.palmas && this.heights && nearOjeda({ x, z }))
+      h = ojedaHeight(this, x, z, h);
     if (
       this.palmas &&
       this.heights &&

@@ -1,3 +1,5 @@
+import { ojedaPavement } from "../../core/ojeda.ts";
+import { trees as ojedaTrees } from "../../core/ojeda.json";
 import juanSurvey from "../../core/juan-carlos.json";
 import { trees as gregorioTrees } from "../../core/gregorio.json";
 import { gregorioPavement } from "../../core/gregorio.ts";
@@ -186,6 +188,7 @@ export function leafTexture() {
 // conflicting scenery rather than moving its georeferenced coordinates.
 export function intrudes(net: Network, x: number, z: number) {
   if (
+    ojedaPavement({ x, z }) ||
     gregorioPavement({ x, z }) ||
     profesorPavement({ x, z }) ||
     doblePavement({ x, z }) ||
@@ -784,8 +787,10 @@ export function streets(
       intrudes(net, x, z)
     )
       continue;
-    if (id >= 11170773684 && id <= 11170773687) {
-      const base = gregorioTrees.find((t) => t.node === id)!;
+    if (id >= 11170773681 && id <= 11170773687) {
+      const base = (id < 11170773684 ? ojedaTrees : gregorioTrees).find(
+        (t) => t.node === id,
+      )!;
       datePalm(
         props,
         base.x,
@@ -1057,7 +1062,8 @@ export function streets(
                 ? 3.29 + rand() * 0.86
                 : 1.55 + rand() * 2.2;
       // Keep the signal lenses clear below the crowns on both approaches.
-      const avenueTree = juanTrees.has(id);
+      const avenueTree =
+        juanTrees.has(id) || Math.hypot(x - 45935.6, z - 9992.4) < 60;
       const pruned =
         id === 11188367727 || id === 11188367699 || id === 11188367716;
       const radius = pruned
@@ -1321,6 +1327,9 @@ export function streets(
       square: 0xc2aa8b,
     };
     if (id === 1300774477 || id === 552401411) continue;
+    // The parking polygon covers Nardo and half the new zebra. MA
+    // shows exposed ground behind the kerb, with no paved parking aisles.
+    if (kind === "parking" && id === 544540008) continue;
     // The local meshes already include the surveyed parking surfaces.
     if (kind === "parking" && (id === 1482038869 || id === 552402436)) continue;
     if (id === feria.lot.id || (kind === "pitch" && id === south.court.id))

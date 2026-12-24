@@ -1,3 +1,4 @@
+import { nearOjeda, ojedaWalls } from "./ojeda.ts";
 import { juanSurface, juanWalls } from "./juan-carlos.ts";
 import { nearGregorio, gregorioWalls } from "./gregorio.ts";
 import { nearProfesor, profesorWalls } from "./profesor-road.ts";
@@ -864,6 +865,10 @@ export function sackCurb(c: Vehicle, way: number) {
   const section = juanSurface(way, c);
   if (section) {
     const hit = polylineCurb(c, juanWalls[section.ref - 403]);
+    if (hit) return hit;
+  }
+  if (nearOjeda(c)) {
+    const hit = polylineCurb(c, ojedaWalls);
     if (hit) return hit;
   }
   if (nearGregorio(c)) {

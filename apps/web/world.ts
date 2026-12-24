@@ -1,3 +1,5 @@
+import { ojedaScene, ojedaFinish } from "./ojeda.ts";
+import { ojedaWays, ojedaTrim, ojedaWalk } from "../../core/ojeda.ts";
 import { cityBlocks, ramblasPart } from "../../core/ramblas.ts";
 import { ramblasBuilding, ramblasGates, ramblasPlaza } from "./ramblas.ts";
 import { juanScene, juanFinish } from "./juan-carlos.ts";
@@ -617,6 +619,7 @@ export class Batch {
      ${penichetFinish}
      ${pilarFinish}
      ${gregorioFinish}
+     ${ojedaFinish}
      ${juanFinish}
      ${profesorFinish}
      ${feriaShader}`
@@ -2086,6 +2089,16 @@ export class World {
       );
     if (net.palmas && (cx === 286 || cx === 287) && (cz === 62 || cz === 63))
       ramblasPlaza(props, net, inside, trees, this.quality > 0);
+    if (net.palmas && cx >= 286 && cx <= 287 && cz >= 62 && cz <= 63)
+      ojedaScene(
+        b,
+        props,
+        trees,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
     if (net.palmas && cx >= 285 && cx <= 287 && cz >= 62 && cz <= 64)
       juanScene(
         b,
@@ -2134,6 +2147,7 @@ export class World {
         net.ramp.byEdge.has(i) ||
         net.bends.byEdge.has(i) ||
         net.bends.accessRoad(i) ||
+        ojedaWays.has(net.way(i)[0]) ||
         gregorioWays.has(net.way(i)[0]) ||
         profesorWays.has(net.way(i)[0]) ||
         ringWays.has(net.way(i)[0]) ||
@@ -2276,6 +2290,7 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
+        ojedaTrim(i, l) ??
         juanTrim(i, l) ??
         gregorioTrim(i, l) ??
         profesorTrim(i, l) ??
@@ -2765,6 +2780,7 @@ export class World {
             !flickWalk(control[1]) &&
             !farinosZebras.has(control[1]) &&
             !mallZebras.has(control[1]) &&
+            !ojedaWalk(control[1]) &&
             !juanSignal(control[1]) &&
             !gregorioWalks.some((w) => w.node === control[1]) &&
             !schoolCrossing(control[1]) &&

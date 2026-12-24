@@ -73,15 +73,15 @@ def beds(img, center):
     return sectors
 
 
-def dividers(img, center):
+def dividers(img, center, radii=(28.7, 33.3)):
     out = []
     a = np.arange(3600) * np.pi / 1800
-    r = np.arange(26, 36, 0.05)
+    r = np.arange(np.floor(radii[0]) - 2, np.floor(radii[-1]) + 3, 0.05)
     m = polar(img, center + np.exp(1j * a[:, None]) * r).mean(0)
     edge = nd.gaussian_filter(
         m, (1.2, 0.72), mode=("wrap", "nearest")
     ) - nd.gaussian_filter(m, (4, 6), mode=("wrap", "nearest"))
-    for rad in [28.7, 33.3]:
+    for rad in radii:
         active = np.abs(r - rad) < 0.39
         c = edge[:, active]
         mask = np.max(c, axis=1) > 11
@@ -204,10 +204,10 @@ def zebra(img, i):
     return dict(node=node, x=x, z=z, yaw=yaw, mid=mid, stripes=stripes, bars=bars)
 
 
-def register(walks):
+def register(walks, trees=tuple(range(11170773684, 11170773688))):
     transform = Transformer.from_crs(4326, 4083, always_xy=True).transform
     nodes = {w["node"]: w for w in walks if w["node"]}
-    trees = list(range(11170773684, 11170773688))
+    trees = list(trees)
     found = []
     for n in osm.FileProcessor(
         source("sources.json", "canarias.pbf"), osm.osm.NODE
@@ -222,7 +222,7 @@ def register(walks):
         else:
             assert n.tags.get("natural") == "tree"
             found.append(dict(node=n.id, x=rnd(point.real), z=rnd(point.imag)))
-    assert not nodes and len(found) == 4
+    assert not nodes and len(found) == len(trees)
     return sorted(found, key=lambda row: row["node"])
 
 

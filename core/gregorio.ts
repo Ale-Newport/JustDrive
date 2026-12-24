@@ -1,3 +1,4 @@
+import { roundGrade } from "./round-grade.ts";
 import { indexPaint } from "./markings.ts";
 import { archAxis } from "./archivero.ts";
 import { profesorHeight } from "./profesor-grade.ts";
@@ -41,49 +42,14 @@ export function gregorioLanePoint(a: Point, b: Point, t: number) {
   );
 }
 
-// One cyclic Hermite spline for the grade and one for the crossfall.
-// Bound the latter before interpolation, without a change of slope at north.
-const levels = new WeakMap<Network, number[][][]>();
-function profile(net: Network) {
-  const n = 96;
-  const rows = Array.from({ length: n }, (_, i) => {
-    const a = (2 * Math.PI * i) / n;
-    const h = (r: number) =>
-      net.groundHeight(
-        gregorio.x + Math.cos(a) * r,
-        gregorio.z + Math.sin(a) * r,
-      );
-    return [h(30.5), (h(35) - h(26)) / 9];
-  });
-  return [0, 1].map((k) => {
-    let values = rows.map((row) => row[k]);
-    const read = (i: number) => values[(i + n) % n];
-    for (let j = 0; j < 4; j++)
-      values = values.map(
-        (h, i) =>
-          (read(i - 2) +
-            4 * read(i - 1) +
-            6 * h +
-            4 * read(i + 1) +
-            read(i + 2)) /
-          16,
-      );
-    if (k) values = values.map((v) => Math.max(-0.019, Math.min(0.019, v)));
-    return Array.from({ length: n + 1 }, (_, i) => [
-      i,
-      read(i),
-      (read(i + 1) - read(i - 1)) / 2,
-    ]);
-  });
-}
+const levels = roundGrade(gregorio, 30.5);
 export function gregorioHeight(net: Network, x: number, z: number, h: number) {
   const u = x - gregorio.x,
     v = z - gregorio.z,
     r = Math.hypot(u, v);
   const weight = ease(r, 14, 23.5) * ease(r, 55, 37.7);
   if (!weight) return h;
-  let p = levels.get(net);
-  if (!p) levels.set(net, (p = profile(net)));
+  const p = levels(net);
   const a = ((Math.atan2(v, u) * 48) / Math.PI + 96) % 96;
   const height = blend(
     h,

@@ -1,3 +1,4 @@
+import { ojedaWalks, ojedaWays } from "../../core/ojeda.ts";
 import { juanRoads } from "../../core/juan-carlos.ts";
 import { gregorioWalks } from "../../core/gregorio.ts";
 import { archCrossings as archWalks } from "../../core/archivero.ts";
@@ -282,7 +283,7 @@ export class Island {
           X(46400) > 0 &&
           X(45672) < w &&
           Y(10560) > 0 &&
-          Y(10010) < h));
+          Y(9930) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),
@@ -329,7 +330,10 @@ export class Island {
         local &&
         s > 1.3 &&
         r[9] &&
-        (r[0] === 32879952 || r[0] === 1327239087 || r[0] === 1327239088)
+        (ojedaWays.has(r[0]) ||
+          r[0] === 32879952 ||
+          r[0] === 1327239087 ||
+          r[0] === 1327239088)
       )
         return;
       paths[type].moveTo(x, y);
@@ -428,6 +432,7 @@ export class Island {
         ...pilarWalks,
         albahacaWalk,
         ...archWalks,
+        ...ojedaWalks,
         ...gregorioWalks,
         ...juanRoads.map((r) => ({ axis: r.axis, u: r.mid, half: 5.8 })),
       ]) {
@@ -436,9 +441,12 @@ export class Island {
           y = Y(p.z);
         const a = Math.abs(Math.sin(axis.yaw)),
           b = Math.abs(Math.cos(axis.yaw));
-        const margin = [...archWalks, ...gregorioWalks, ...juanRoads].some(
-          (w) => w.axis === axis,
-        )
+        const margin = [
+          ...archWalks,
+          ...ojedaWalks,
+          ...gregorioWalks,
+          ...juanRoads,
+        ].some((w) => w.axis === axis)
           ? 7.4
           : 3.6;
         const dx = (half * a + margin * b) * s,

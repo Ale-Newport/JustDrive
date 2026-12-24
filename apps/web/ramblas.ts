@@ -117,7 +117,9 @@ function parking(
     v[1] = net.height(v[0], v[2]) + h;
     return v;
   };
-  for (let u = -21; u < 30; u++) {
+  // End the apron at the same station as the collision rail. The
+  // preceding five metres belong to the right lane on Juan Carlos I.
+  for (let u = -16; u < 30; u++) {
     for (let i = 0; i < 8; i++) {
       const pt = (s: number, k: number) => pad(s, (rim(s) * k) / 8, -0.091);
       b.quad(pt(u, i), pt(u + 1, i), pt(u + 1, i + 1), pt(u, i + 1), 0x6a6860);

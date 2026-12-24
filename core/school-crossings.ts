@@ -1,3 +1,4 @@
+import { ojedaWalks, ojedaWalk, ojedaLevel } from "./ojeda.ts";
 import { gregorioWalks, gregorioWalk, gregorioLevel } from "./gregorio.ts";
 import { highWalks } from "./archivero.ts";
 import { ArchPromenade } from "./archivero-walk.ts";
@@ -198,6 +199,14 @@ const rows = [
     range: 68,
     delay: 5,
   },
+  ...ojedaWalks.map((row, j) => ({
+    row,
+    axis: row.axis,
+    centre: 0,
+    half: row.half,
+    range: 65,
+    delay: [3, 9, 6, 4, 10, 5][j],
+  })),
   ...gregorioWalks.map((row, j) => ({
     row,
     axis: row.axis,
@@ -410,6 +419,7 @@ export class SchoolCrossings {
         initial === southWalk ||
         initial === straightWalk ||
         initial === hillWalk ||
+        !!ojedaWalk(initial.node) ||
         !!gregorioWalk(initial.node) ||
         initial === albahacaWalk ||
         mercedesWalks.some((w) => w === initial) ||
@@ -465,7 +475,8 @@ export class SchoolCrossings {
         const height =
           initial === albahacaWalk
             ? albahacaLevel(person)
-            : (gregorioLevel(person, initial.node) ??
+            : (ojedaLevel(person, initial.node) ??
+              gregorioLevel(person, initial.node) ??
               rampLevel(initial.node, person));
         if (height !== undefined) person.elevation = height;
       }
