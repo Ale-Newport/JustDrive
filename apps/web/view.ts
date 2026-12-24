@@ -46,7 +46,7 @@ import { prevailing, windAt } from "../../core/wind.ts";
 import { Spray } from "./spray.ts";
 import { filmSetting } from "../../core/water.ts";
 import { Wipers } from "../../core/wipers.ts";
-import { RainCover } from "../../core/rainfall.ts";
+import { RainCover, glassCover } from "../../core/rainfall.ts";
 import { applyCover, rainfall, windscreen, blades } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
@@ -1169,24 +1169,22 @@ export class View {
     // A wide overpass can shelter the glass without hiding rain outside
     // either edge. Follow the windscreen, not the current camera.
     if (this.rain) this.rainCover.update(world.net, car);
-    const covered =
-      this.rain &&
-      this.rainCover.covered(
-        { x: x + 0.7 * dx, z: z + 0.7 * dz },
-        h + cars[s.car].height * 0.78,
-        wind,
-      );
     const glassX = x + 0.7 * dx,
       glassZ = z + 0.7 * dz;
-    const shelter = covered
-      ? 1
-      : this.rain
-        ? 1 - world.net.portals.glass({ x: glassX, z: glassZ }, this.edge)
-        : Number(tunnel);
+    const shelter = this.rain
+      ? glassCover(
+          this.rainCover.spans,
+          { x: glassX, z: glassZ },
+          dx,
+          dz,
+          h + cars[s.car].height * 0.78,
+          wind,
+          world.net.portals,
+          this.edge,
+        )
+      : Number(tunnel);
     const sample = (q: number) =>
-      shelter >= 1
-        ? 0
-        : (spray?.exposure(glassX - q * dz, glassZ + q * dx, h) ?? 0);
+      spray?.exposure(glassX - q * dz, glassZ + q * dx, h) ?? 0;
     sweep.update(
       t,
       this.wiping,
@@ -1220,6 +1218,11 @@ export class View {
       uniforms.previous.value = sweep.previous;
       uniforms.sheltered.value = sweep.sheltered;
       uniforms.soak.value = sweep.soak;
+      uniforms.rimSoak.value.set(sweep.leftSoak, sweep.rightSoak);
+      uniforms.rimSheltered.value.set(
+        sweep.leftSheltered,
+        sweep.rightSheltered,
+      );
       uniforms.mist.value = sweep.mist;
       uniforms.rimMist.value.set(sweep.leftMist, sweep.rightMist);
       uniforms.across.value = sweep.side;

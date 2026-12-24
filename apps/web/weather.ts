@@ -45,13 +45,13 @@ export function blades(cabin: T.Group, dark: T.Material, trim: T.Material) {
 // one set of droplet normals, timing and blade footprints in glass metres.
 export const droplets = `
   uniform float flow,phase,previous,idle,soak,sheltered,across,light,mist;
-  uniform vec2 rimMist;
+  uniform vec2 rimMist,rimSoak,rimSheltered;
   float dropHash(vec2 p){
     vec3 a=fract(vec3(p.xyx)*.1031);
     a+=dot(a,a.yzx+33.33);
     return fract((a.x+a.y)*a.z);
   }
-  float age(vec2 p){
+  float age(vec2 p,float shelterTime){
     float angle=atan(p.y,p.x)-${sweepBase};
     float r=length(p);
     if(angle<0.||angle>${sweepLimit}||r>${tip}||r<${heel})return 10.;
@@ -63,7 +63,7 @@ export const droplets = `
       if(previous<0.)return 10.;
       elapsed=phase+previous+stroke/${sweepRate}.0;
     }
-    return max(0.,idle+elapsed-sheltered);
+    return max(0.,idle+elapsed-shelterTime);
   }
   vec4 beads(vec2 p,float scale,float t){
     vec2 uv=p*scale;
@@ -86,7 +86,12 @@ export const droplets = `
   vec4 rainGlass(vec2 p){
     vec4 drop=beads(p,23.,flow);
     vec4 fine=beads(p+4.4,55.,flow*1.1);
-    float delay=min(age(p),age(p-vec2(${pivots[1] - pivots[0]},0.)));
+    // Sample one film in glass space before transforming into the two
+    // pivot frames. The overlap of the two blades shares the same rain.
+    float wetBlend=smoothstep(0.,.55,abs(p.x-.62));
+    float shelterTime=mix(sheltered,p.x<.62?rimSheltered.x:rimSheltered.y,wetBlend);
+    float collected=mix(soak,p.x<.62?rimSoak.x:rimSoak.y,wetBlend);
+    float delay=min(age(p,shelterTime),age(p-vec2(${pivots[1] - pivots[0]},0.),shelterTime));
     float trail=(1.-smoothstep(.025,.36,delay))*smoothstep(.002,.021,delay);
     float streak=sin(min(length(p),length(p-vec2(${pivots[1] - pivots[0]},0.)))*479.)*.37+.5;
     // The local x origin is 62 cm left of the glass centre.
@@ -99,7 +104,7 @@ export const droplets = `
       float splash=localMist*smoothstep(.018,.39,delay)*(1.-.49*smoothstep(.15,.55,p.y));
       fine+=splash*(atomized*vec4(1.7,1.7,1.9,1.7)+vec4(.0,.0,.078,.22));
     }
-    return soak*((drop+fine*vec4(.47,.47,.47,.56))*smoothstep(.034,1.42,delay)
+    return collected*((drop+fine*vec4(.47,.47,.47,.56))*smoothstep(.034,1.42,delay)
       +vec4(.01,0.,.017,.026)*trail*(.4+streak));
   }
 `;
@@ -138,6 +143,8 @@ export function windscreen() {
       previous: { value: -1 },
       idle: { value: 0 },
       soak: { value: 1 },
+      rimSoak: { value: new T.Vector2(1, 1) },
+      rimSheltered: { value: new T.Vector2() },
       mist: { value: 0 },
       rimMist: { value: new T.Vector2() },
       sheltered: { value: 0 },

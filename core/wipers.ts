@@ -1,3 +1,4 @@
+import type { GlassCover } from "./rainfall.ts";
 // Motor time is independent of the scene clock. Each switch-off lets the
 // linkage travel back to its mechanical stop before the motor is disconnected.
 export const sweepRate = 5,
@@ -16,6 +17,10 @@ export class Wipers {
   previous = -1;
   flow = 0;
   soak = 1;
+  leftSoak = 1;
+  rightSoak = 1;
+  leftSheltered = 0;
+  rightSheltered = 0;
   mist = 0;
   leftMist = 0;
   rightMist = 0;
@@ -29,7 +34,7 @@ export class Wipers {
   update(
     time: number,
     enabled: boolean,
-    covered: boolean | number,
+    covered: boolean | number | GlassCover,
     speed: number,
     across: number,
     plume = 0,
@@ -38,26 +43,41 @@ export class Wipers {
   ) {
     if (time < this.last) Object.assign(this, new Wipers());
     const dt = this.last < 0 ? 0 : time - this.last;
-    const roof = Math.min(1, Math.max(0, Number(covered)));
-    if (this.last < 0) this.soak = 1 - roof;
+    const portion = (i: number) =>
+      Math.min(
+        1,
+        Math.max(0, typeof covered === "object" ? covered[i] : Number(covered)),
+      );
+    const l = portion(0),
+      roof = portion(1),
+      r = portion(2);
+    const film = (level: number, cover: number) => {
+      if (this.last < 0) return 1 - cover;
+      const feed = 1.52 * (1 - cover);
+      const decay = feed + cover * (0.053 + 0.008 * Math.abs(speed));
+      return level + (feed / decay - level) * -Math.expm1(-dt * decay);
+    };
+    this.leftSoak = film(this.leftSoak, l);
+    this.soak = film(this.soak, roof);
+    this.rightSoak = film(this.rightSoak, r);
     this.last = time;
-    const feed = 1.52 * (1 - roof),
-      decay = feed + roof * (0.053 + 0.008 * Math.abs(speed));
-    this.soak += (feed / decay - this.soak) * -Math.expm1(-dt * decay);
-    // Keep an independent film on either side while crossing the edge
-    // of a plume. Only the rubber footprint clears the beads at draw time.
-    const impact = (1 - roof) * Math.min(1, Math.max(0, speed / 7));
-    const deposit = (film: number, density: number) => {
-      const target = impact * Math.min(1, Math.max(0, density));
+    const impact = Math.min(1, Math.max(0, speed / 7));
+    const deposit = (film: number, density: number, cover: number) => {
+      const target = (1 - cover) * impact * Math.min(1, Math.max(0, density));
       return (
         film + (target - film) * -Math.expm1(-dt * (target > film ? 8 : 1.55))
       );
     };
-    this.mist = deposit(this.mist, plume);
-    this.leftMist = deposit(this.leftMist, left);
-    this.rightMist = deposit(this.rightMist, right);
-    this.sheltered = roof > 0 ? this.sheltered + dt * roof : 0;
-    this.flow += dt * (1 + 0.012 * speed) * (1 - 0.88 * roof);
+    this.mist = deposit(this.mist, plume, roof);
+    this.leftMist = deposit(this.leftMist, left, l);
+    this.rightMist = deposit(this.rightMist, right, r);
+    const duration = (seconds: number, cover: number) =>
+      cover > 0 ? seconds + dt * cover : 0;
+    this.leftSheltered = duration(this.leftSheltered, l);
+    this.sheltered = duration(this.sheltered, roof);
+    this.rightSheltered = duration(this.rightSheltered, r);
+    // Keep a single droplet clock so beads do not shear at either join.
+    this.flow += dt * (1 + 0.012 * speed) * (1 - (0.88 * (l + roof + r)) / 3);
     this.side +=
       (Math.tanh(across / 12) - this.side) * (1 - Math.exp(-dt * 1.8));
 
