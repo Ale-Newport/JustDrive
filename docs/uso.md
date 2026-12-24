@@ -4,6 +4,28 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Reina Mercedes y Profesor Reina
+
+En **Conducción libre → Punto de partida**, escribe **Reina Mercedes**. Las tres salidas permiten recorrer la misma zona desde ángulos distintos.
+
+* **Reina Mercedes · STOP del acceso norte** empieza en la calle de doble sentido. Desde la cabina se ve la señal a la derecha y el paso oblicuo por delante. Detente antes del paso y observa el tráfico de Profesor Reina en ambos sentidos.
+* **Reina Mercedes · STOP del acceso sur** recorre el arco de sentido único bajo los árboles. La isleta queda a la izquierda. Tras la parada, comprueba el espacio de giro junto al coche estacionado si vas hacia la plaza.
+* **Profesor Reina · Bandas de Reina Mercedes** avanza junto a la isleta hacia las cuatro bandas transversales. En el mapa ampliado se distinguen los tres pasos y la zona ajardinada.
+
+![Vista del STOP norte con lluvia nocturna y la ladera enfrente](media/mercedes-norte.jpg)
+
+La [reconstrucción](palmas.md#urbanización-residencial-reina-mercedes) usa cartografía y ortofotos. Las ubicaciones de las señales y las trayectorias necesitan confirmación sobre el terreno.
+
+### Lluvia y peatones en Pintor Felo Monzón
+
+Con tráfico alto, dos personas pueden llegar juntas al refugio y detenerse en momentos distintos. Observa el segundo carril cuando haya una guagua parada en el primero. En la [escena de prueba](media/felo-pareja.jpg), un coche pasa al otro lado de la guagua.
+
+En la cámara de cabina, con lluvia y calidad media o alta, la estela de una guagua en movimiento puede añadir gotas finas al parabrisas. La tecla **V** activa el limpiaparabrisas. Las imágenes comparan el mismo instante en un ensayo controlado.
+
+| Escobillas paradas | Durante el barrido |
+| --- | --- |
+| ![Gotas en el cristal al pasar por la estela](media/felo-gotas-cab.jpg) | ![Barrido del cristal tras la guagua](media/felo-gotas-blade.jpg) |
+
 ### Paso sur de Profesor Reina
 
 Busca **Profesor Reina · Bandas antes del paso sur** en el mapa y activa el tráfico en **Conducción libre**. En la curva, sigue las cuatro bandas blancas hasta el paso. La línea de detención queda antes de las franjas. Fíjate en el hueco entre los vehículos aparcados y el rebaje de la acera. Si hay una persona cruzando, espera a que termine. Las bandas están pintadas a ras de suelo en el simulador.

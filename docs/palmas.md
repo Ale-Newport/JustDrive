@@ -451,6 +451,27 @@ El [análisis](../geo/graderio.py) busca máximos de brillo cerca de las líneas
 
 Quedan por contrastar las alturas, los accesos, la vegetación y los acabados sobre el terreno.
 
+### Urbanización Residencial Reina Mercedes
+
+La conexión con Profesor Reina abarca el acceso de doble sentido de la [vía 1301563626](https://www.openstreetmap.org/way/1301563626), el arco de sentido único de la [429074835](https://www.openstreetmap.org/way/429074835) y la isleta ajardinada. El grafo conserva los STOP [12055575429](https://www.openstreetmap.org/node/12055575429) y [4281947784](https://www.openstreetmap.org/node/4281947784), y el [ceda 4281948292](https://www.openstreetmap.org/node/4281948292). El primero se aplica en el sentido inverso de la vía. La posición de los postes, los rótulos del suelo y los radios de giro son aproximaciones para el simulador.
+
+![Isleta y tres pasos en una vista vertical del simulador con lluvia](media/mercedes-planta.jpg)
+
+En los mismos [tres recortes del IGN](../geo/north.json) descritos en el [paso sur de Profesor Reina](#paso-sur-de-profesor-reina) se midieron 21 posibles franjas y dos líneas oblicuas. La [extracción](../geo/mercedes.py) parte de ventanas y direcciones elegidas a mano. Busca el tramo continuo de brillo superior a 155 sobre el perfil central y estima la longitud con un segundo umbral de 151. La [tabla de geometrías](../core/mercedes.json) conserva las lecturas fallidas como valores nulos. La cuadrícula solicitada es de 10 cm. El muestreo interpolado entre píxeles no mejora la resolución de origen. Ortofotos modificadas © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Ventana | Máxima actualidad | 2021 | 2018 |
+| --- | ---: | ---: | ---: |
+| [Paso del acceso norte](https://www.openstreetmap.org/node/4281948291) | 10 | 9 | 9 |
+| [Paso del acceso sur](https://www.openstreetmap.org/node/12055575431) | 5 | 4 | 3 |
+| [Paso occidental](https://www.openstreetmap.org/node/4281947785) | 6 | 6 | 5 |
+| Líneas oblicuas | 2 | 2 | 1 |
+
+La escena usa las 21 franjas de máxima actualidad. Las líneas miden aproximadamente 7,45 × 0,43 m y 6,50 × 0,44 m. Se mantienen independientes de los dos controles de STOP del grafo. En el tramo 25534 se representan ahora las cuatro bandas restantes de las ocho detectadas en la curva. El zigzag amarillo, la flecha, el cebreado, los rebajes, el borde de piedra y los coches estacionados son interpretaciones del entorno. Quedan por medir sus cotas y su posición actual. Las especies, la altura de las copas y la plantación baja son elecciones gráficas.
+
+![Vista del jardín y de las fachadas desde Profesor Reina](media/mercedes-jardin.jpg)
+
+La [huella 1301563622 de OSM](https://www.openstreetmap.org/way/1301563622) indica una planta. Al superponerla con las partes del municipio 35017 de [Catastro INSPIRE](https://www.catastro.hacienda.gob.es/webinspire/index.html), transformadas de EPSG 32628 a 4083, aparecen doce partes de una planta, dos de doce y una de trece. El área de la huella es de 920,145 m² y la unión de las quince partes ocupa 920,360 m². El cociente entre la intersección y la unión es del 99,735 %. La coincidencia se refiere al plano. La simulación utiliza 3,10 m por planta y estima balcones, carpinterías, colores y desgaste. Las alturas y los alzados requieren contraste en la calle.
+
 ### Paso sur de Profesor Reina
 
 El [paso 480987896](https://www.openstreetmap.org/node/480987896) de la [vía 40014592](https://www.openstreetmap.org/way/40014592) conserva el nodo de OpenStreetMap. Los tres recortes del [PNOA del IGN](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web) cubren desde E 455990 y N 3109620 hasta E 456150 y N 3109800 en REGCAN95, huso 28. Se solicitaron 1.600 × 1.800 píxeles. La cuadrícula de 10 cm describe el servicio solicitado y no acredita una precisión de 10 cm. [Peticiones y huellas SHA-256](../geo/north.json) · [Medición](../geo/reina_sur.py) · [Resultados](../core/reina-sur.json). Ortofotos modificadas © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). La fecha del vuelo de máxima actualidad queda sin determinar.

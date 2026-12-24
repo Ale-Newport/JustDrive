@@ -1,5 +1,76 @@
 # Validación de JustDrive
 
+## Los seis giros de Reina Mercedes
+
+El 24 de diciembre de 2026 se comprobaron los [tres pasos](palmas.md#urbanización-residencial-reina-mercedes), los dos STOP y el ceda de la urbanización. Las tres salidas del menú se ensayaron con doce carrocerías. En el mapa a doce aumentos se localizaron las 21 franjas nuevas y los 16 trazos del paso sur de Profesor Reina con anchos de 390, 760, 761 y 1.360 píxeles y relaciones de píxeles de 1 y 2.
+
+En las primeras vueltas el coche perdía la guía en la unión de dos segmentos cortos. Al salir por el sur, un vehículo largo llegó a tocar un estacionado. Se compartieron las tangentes en los enlaces, se abrió el giro cerrado y se reservó espacio para el morro en los dos giros junto a coches. Con una consigna de 1,60 m el margen del STOP sur llegó a 1,16 m. Se adelantó la frenada del conductor de prueba 20 cm, manteniendo el mínimo exigido de 1,17 m. La referencia de este ensayo es el nodo de control, distinto de la línea oblicua del paso.
+
+| Prueba | Resultado |
+| --- | --- |
+| [Conducción](../tools/pilar-drive.mjs) con doce vehículos, 10 y 14 km/h, seco y 3 mm de agua | 288 recorridos, 192 con detención de al menos 1,5 s y arranque |
+| Máxima separación del centro de la carrocería respecto a la guía | 0,828 m |
+| Menor hueco junto a un estacionado y menor margen en el STOP | 0,401 m y 1,338 m |
+| Carga mínima registrada en una rueda | 1.233 N |
+| Torsión máxima en 17.304 muestras de apoyo | 45 mm con la superficie de referencia y 5,12 mm con la calzada local |
+| [Tráfico sin otros coches en movimiento](../tests/mercedes.test.ts), ocho carrocerías por giro y firme | 96 salidas, máximo de 14,6 cm por intervalo a 30 Hz |
+| Cruces con un peatón, cuatro sentidos de circulación y tres velocidades | 192 encuentros, 3,06 m de separación mínima y al menos 2,10 s de parada durante el cruce |
+
+Se repitieron 1.344 recorridos de los seis grupos anteriores de Hoya. En el tramo de la plaza que pasa por 25534, entre las nuevas plazas ocupadas, quedaron al menos 57 cm de separación. En Hoya y Siete Palmas se completaron también 228 interrupciones de paso y 276 ensayos con una segunda llegada. Las pruebas individuales de giro no cubren todas las combinaciones de tráfico simultáneo.
+
+El modelo de quince partes suma 27.379 triángulos en detalle y 3.305 en la distancia de prueba. Se contrastaron las cubiertas con el horizonte y el cálculo de luz. En la vista general se comprobaron 95.809 puntos de calzada, 1.172 de pintura, 5.738 de rodadura en los accesos, 2.240 sobre los giros dentro de la calzada detallada, 5.016 apoyos de vehículos y 9.273 de suelas. El mayor error en los giros fue de 16,18 mm. En 5.985 comprobaciones de paso junto a fachadas y obstáculos quedaron como mínimo 1,02 m hasta los obstáculos medidos.
+
+### Doble frenada y tráfico de frente en Doctor Julio Barry
+
+En la primera serie en seco, 65 de 960 encuentros incumplieron el margen de 15 cm de la guagua respecto al tráfico. El mínimo fue de 12,9 cm. Tras cambiar la posición dentro del carril y volver a medir las longitudes, el [barrido estático](../tools/check-barry.mjs) dejó 10,84 cm o más junto a los bordillos altos y 20,06 cm o más frente a la carrocería de referencia. Se repitieron los 1.920 viajes con una frenada y se hicieron otros 1.920 con un turismo de frente y dos frenadas, la segunda tras avanzar 3,75 m desde la primera parada.
+
+| Dos frenadas y un coche de frente | Seco | Agua de 3 mm |
+| --- | ---: | ---: |
+| Viajes completados por el jugador y la guagua | 960 | 960 |
+| Frenadas del jugador | 1.920 | 1.920 |
+| Paradas cumplidas por los tres coches de la cola | 2.880 | 2.880 |
+| Mayor distancia en la segunda frenada | 1,959 m | 2,480 m |
+| Separación mínima entre guagua y jugador | 1,989 m | 1,977 m |
+| Separación mínima entre guagua y otro turismo | 0,377 m | 0,382 m |
+| Deceleración máxima de la guagua a 30 Hz | 2,304 m/s² | 1,678 m/s² |
+
+Son [ensayos programados](../tools/barry-flow.mjs) con peatones en los dos pasos. Las distancias se refieren a los contornos simulados. Falta contrastar el barrido, la respuesta de los neumáticos y el cabeceo con vehículos reales.
+
+### Dos peatones y la estela de una guagua en Siete Palmas
+
+Se ensayaron cuatro itinerarios, dos orientaciones, dos momentos de arranque de la guagua y frecuencias de 30 y 60 Hz. En las [32 pruebas](../tests/refuge.test.ts), la pareja llegó a la segunda calzada con un desfase máximo de 0,217 s y esperó al menos 3,36 s con la guagua en movimiento. Quedaron como mínimo 1,437 m entre peatón y guagua y 0,393 m entre los contornos de las dos personas.
+
+![Dos personas esperan ante un coche que pasa junto a la guagua de prueba](media/felo-pareja.jpg)
+
+El segundo recorrido lateral descubrió una diferencia de 26,42 mm sobre un bordillo y un hueco de hasta 24,21 cm en la mediana. Se corrigieron el remate de las esquinas de Fariñós y la junta oblicua de los paños de la mediana. Al repetir las 58.914 muestras por configuración, la mayor diferencia entre el apoyo y el triángulo fue de 22,79 mm en los pasos y 15,56 mm en los refugios.
+
+En la [prueba del cristal](../tests/water.test.ts) la exposición lateral tras tres segundos fue de 0,3201 a 30 Hz y 0,3202 a 120 Hz. Una racha desplazó la nube a un lado. En Chrome se siguió a la guagua de ensayo a 8,9 m/s durante 49 fotogramas a 24 Hz, con y sin barrido. Con lluvia, a 12,8 m entre centros el máximo de la intensidad del depósito fue 0,999. A 29 m fue cero. Las dos distancias son condiciones de ensayo. El modelo visual carece de calibración fotométrica.
+
+### Comprobaciones de la compilación local
+
+Se completaron 136 vistas de Hoya y 76 de Siete Palmas con Chrome. Se usaron día seco, lluvia diurna, noche seca en calidad baja y lluvia nocturna en alta. No se detectaron cámaras bloqueadas. Firefox, Edge y WebKit generaron doce informes de conducción con lluvia nocturna en Felo y en las tres salidas nuevas. La compilación local en Chrome registró dos aceleraciones, dos frenadas y cero faltas en cada una de las salidas de Profesor Reina y los dos sentidos de Virgen del Pilar. Las distancias finales fueron 17, 52 y 54 m respectivamente.
+
+Pasaron la compilación de la web, 688 pruebas de Node, cuatro de Python, la comparación de las dos extracciones de Profesor Reina, la reproducción del atlas para 4.074 estructuras y las comprobaciones de formato. Vite mantiene el aviso por tamaño de los módulos. Se completaron 42 trayectos a los destinos de los 21 municipios en seco y mojado, sin recolocaciones.
+
+En Electron a 1.920 × 1.080 en el Apple M2 Max, el menú apareció en 0,958 s con un perfil nuevo y 0,831 s al reutilizarlo. La carga desde **Profesor Reina · Bandas de Reina Mercedes** con lluvia nocturna tardó 10,818 y 3,736 s. En los dos recorridos breves se midieron 794 y 809 intervalos entre imágenes. Los máximos fueron 25,3 y 26,6 ms. En ambos se enlazaron 55 programas antes de iniciar la marcha y se usaron 53. Ninguno se enlazó después de la salida. Queda por provocar el primer uso de los otros dos y repetir las mediciones en recorridos largos y con equipos distintos. Un perfil nuevo no garantiza que la caché del controlador esté vacía.
+
+Para repetir las comprobaciones específicas con los archivos de origen preparados y el servidor local de desarrollo en marcha se pueden usar estos comandos.
+
+```sh
+.venv/bin/python geo/mercedes.py --check
+.venv/bin/python geo/reina_sur.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/mercedes.test.ts tests/refuge.test.ts tests/water.test.ts
+node --import tsx tools/pilar-drive.mjs --mercedes
+node --import tsx tools/check-barry.mjs
+node --import tsx tools/barry-flow.mjs --convoy --repeat --opposing --full
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --night --rain diegoPilarMercedesPlan diegoPilarMercedesCab diegoPilarMercedesNorte diegoPilarMercedesSur
+node tools/park-front.mjs --mall --rain sprayCab sprayBlade sprayFar coachPairWait coachPairClear zebra0 zebra1 zebra4 zebra5
+node tools/streaming.mjs http://127.0.0.1:5173/ --reina-zebra --night --pilar-drive
+node tools/benchmark-desktop.mjs --mercedes-bands --night --trace-startup --trace-frames --trace-programs
+```
+
 ## Guagua detrás del jugador en Doctor Julio Barry
 
 El 23 de diciembre de 2026 se ejecutó el [ensayo combinado](../tools/barry-convoy.mjs) con la transmisión y las ruedas del jugador a 120 Hz, una guagua que sigue su trayectoria, tres coches en la cola del STOP y los peatones de ambos pasos a 30 Hz. La guía de la guagua solo se usa para la prueba. Se ensayaron los doce coches, dos sentidos, cinco demoras de salida, dos puntos de frenada y cuatro combinaciones de giro. El conductor automático frena a fondo, permanece doce segundos parado y vuelve a arrancar.

@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En **Conducción libre**, busca **Reina Mercedes** para salir desde [uno de los dos STOP o la curva de Profesor Reina](docs/uso.md#reina-mercedes-y-profesor-reina). En el cruce hay tres pasos, una isleta ajardinada y un bloque de viviendas reconstruido con quince partes de Catastro. En [Pintor Felo Monzón](docs/uso.md#lluvia-y-peatones-en-pintor-felo-monzón) puedes practicar con peatones que cruzan en pareja y ver desde la cabina cómo cambia el agua del parabrisas al pasar tras una guagua.
+
+![Cruce de Reina Mercedes en el simulador](docs/media/mercedes-bloque.jpg)
+
 En la web, busca **Profesor Reina · Bandas antes del paso sur** para [conducir por la curva de Hoya del Enamorado](docs/uso.md#paso-sur-de-profesor-reina). También puedes salir hacia la plaza desde el otro lado del paso. Acerca el mapa para ver las franjas y las líneas de detención.
 
 ![Los dos sentidos se detienen en el paso sur de Profesor Reina](docs/media/reina-sur-paso.jpg)
