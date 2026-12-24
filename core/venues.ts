@@ -1,3 +1,5 @@
+import { hillPoint, bendPoint } from "./reina-talud.ts";
+import { straightPoint } from "./reina-recta.ts";
 import { mercedesPoint } from "./mercedes.ts";
 import { pilarPoint } from "./pilar.ts";
 
@@ -652,6 +654,40 @@ export const venues: (Point & {
     area: "Hoya del Enamorado",
     way: 40014592,
     ...pilarPoint(-281.18, 152.5),
+  })),
+  ...[
+    {
+      name: "Profesor Reina · Paso desde la glorieta",
+      road: pilarPoint(...hillPoint(-14.8, 0.29)),
+      reverse: false,
+    },
+    {
+      name: "Profesor Reina · Ocho bandas junto al talud",
+      road: pilarPoint(...bendPoint(35.4, 0)),
+      reverse: true,
+    },
+  ].map((v) => ({
+    ...v,
+    area: "Hoya del Enamorado",
+    way: 40014592,
+    ...pilarPoint(...hillPoint(0, 0)),
+  })),
+  ...[
+    {
+      name: "Profesor Reina · Recta bajo los árboles",
+      road: pilarPoint(...straightPoint(-15.3, 0)),
+      reverse: false,
+    },
+    {
+      name: "Profesor Reina · Recta desde la urbanización",
+      road: pilarPoint(...straightPoint(43.8, 0)),
+      reverse: true,
+    },
+  ].map((v) => ({
+    ...v,
+    area: "Hoya del Enamorado",
+    way: 40014592,
+    ...pilarPoint(...straightPoint(0, 0)),
   })),
   ...[
     {

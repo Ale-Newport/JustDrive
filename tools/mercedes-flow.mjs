@@ -15,7 +15,8 @@ const observer = { x: 46058.48, z: 10323.6, yaw: 0, v: 0, index: 0 };
 const foot = { length: 0.58, width: 0.58 };
 const size = (a) => cars[trafficModel(a.slot)];
 function car(edge, slot, v, next = 0) {
-  const t = 0.005;
+  // Edge 25533 also starts on a zebra. Enter upstream of its bar.
+  const t = edge === 25532 ? 1 - 17 / net.len(edge) : 0.005;
   return {
     ...net.point(edge, t, true),
     edge,
@@ -42,7 +43,7 @@ function encounter(k, way, delay, wet, flip, v) {
     k === 0 ? next : 0,
   );
   const b = car(
-    k < 4 ? (way > 0 ? 25534 : -25536) : way > 0 ? 25533 : -25534,
+    k < 4 ? (way > 0 ? 25534 : -25536) : way > 0 ? 25532 : -25534,
     6,
     v,
   );

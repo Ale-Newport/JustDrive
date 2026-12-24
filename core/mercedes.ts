@@ -1,3 +1,4 @@
+import { straightEast, straightWest } from "./reina-recta.ts";
 import survey from "./mercedes.json";
 import south from "./reina-sur.json";
 import { southPoint } from "./reina-sur.ts";
@@ -103,8 +104,6 @@ export const estateWays = [
   1301563626, 429074835, 429074836, 1314685452, 1314685453,
 ];
 // Meet the two unmodified one-way roads and the full two-way cross section.
-export const southTangent = Math.atan2(-35.8, 36.2);
-const exitSouth = (q: number) => offset(xy(547, 1316), southTangent, -13.1, q);
 const exitWest = (q: number) =>
   offset(xy(338, 1153), Math.atan2(-21.2, 23.4), -8.1, q);
 const exitNorth = (q: number) =>
@@ -116,10 +115,10 @@ export const mercedesEast: Pair[] = [
   xy(688, 1233),
   xy(605, 1334),
   xy(544, 1393),
-  exitSouth(3.12),
+  ...straightEast,
 ];
 export const mercedesSouth: Pair[] = [
-  exitSouth(-3.12),
+  ...straightWest,
   xy(460, 1328),
   xy(483, 1302),
   lower.lip(4.18, 1),
@@ -184,14 +183,14 @@ export const mercedesGarden: Pair[] = [
 ];
 export const mercedesTrim = (i: number, l: number) => {
   if (
-    i === 25534 ||
+    (i >= 25531 && i <= 25534) ||
     i === 188740 ||
     (i >= 188755 && i <= 188761) ||
     (i >= 224674 && i <= 224676) ||
     (i >= 224991 && i <= 224993)
   )
     return { start: 0, end: 0 };
-  if (i === 25533) return { start: 0, end: l - 13 };
+  if (i === 25530) return { start: 0, end: l - 17 };
   if (i === 188754) return { start: 0, end: l - 8 };
   if (i === 188741) return { start: 0, end: 0 };
   if (i === 188742) return { start: 3.26, end: l };

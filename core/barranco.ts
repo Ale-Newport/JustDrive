@@ -1,3 +1,5 @@
+import { hillWalk, bendPoint, approachHeading } from "./reina-talud.ts";
+import { straightPoint, straightWalk } from "./reina-recta.ts";
 import { mercedesEast, mercedesNorth, mercedesPoint } from "./mercedes.ts";
 import {
   eastKerb,
@@ -295,6 +297,36 @@ for (const [i, j, idx] of [
 ]) {
   add(...mercedesPoint(i, j), southWalk.axis.yaw, idx);
 }
+// Illustrative occupancy only. Keep the two landings and the turn
+// out of Reina Mercedes clear. Cars on the west side face south.
+for (const [u, q, index] of [
+  [8.9, -4.32, 7],
+  [14.5, -4.37, 2],
+  [24.45, -4.35, 4],
+  [33.5, -4.28, 1],
+  [39.18, -4.29, 0],
+  [9.1, 5.46, 1],
+  [15.2, 5.51, 0],
+  [29.24, 5.54, 4],
+  [34.95, 5.52, 2],
+  [40.6, 5.01, 2],
+]) {
+  add(
+    ...straightPoint(u, q),
+    straightWalk.axis.yaw + (q < 0 ? Math.PI : 0),
+    index,
+  );
+}
+for (const [u, q, index] of [
+  [0.5, -4.11, 4],
+  [6, -4.19, 2],
+  [17.8, -4.2, 0],
+  [24.35, -4.16, 1],
+  [30.4, -4.22, 7],
+  [37.6, -4.24, 2],
+  [25.7, 5.39, 4],
+])
+  add(...bendPoint(u, q), approachHeading + (q < 0 ? Math.PI : 0), index);
 const grid = terrainGrid(
   (x, z) => {
     // At the T the 5 m grid also samples the verge above Barry and
@@ -317,7 +349,7 @@ const grid = terrainGrid(
     }
     // Compress the terrain under the hill-facing shoulder along the
     // southern arc without changing longitudinal drainage in the lot.
-    if (z > 120 && x > -356 && x < -240) {
+    if (z > 120 && x > -441 && x < -240) {
       // Project each sample onto the nearest part of the bend. Retain
       // some transverse slope and fade out before the sidewalks end.
       let best = Infinity,
@@ -344,6 +376,22 @@ const grid = terrainGrid(
           dz = rz;
         }
       }
+      // Beyond Reina Mercedes transition to the axis of 25533 and 25532.
+      // Keep the 5 m grid's grade while attenuating the hillside across it.
+      const along = Math.cos(straightWalk.axis.yaw),
+        across = Math.sin(straightWalk.axis.yaw);
+      const q = (z - 238.8) * along - (x + 356.98) * across;
+      const weight = ease(z - x, 509, 546);
+      dx = blend(dx, -q * across, weight);
+      dz = blend(dz, q * along, weight);
+      best = blend(best, Math.abs(q), weight);
+      const southWeight = ease(z - x, 635, 676);
+      const hC = Math.cos(hillWalk.axis.yaw),
+        hS = Math.sin(hillWalk.axis.yaw);
+      const hQ = (z - 286.3) * hC - (x + 402.18) * hS;
+      dx = blend(dx, -hS * hQ, southWeight);
+      dz = blend(dz, hC * hQ, southWeight);
+      best = blend(best, Math.abs(hQ), southWeight);
       const k = 0.82 * ease(best, 22, 10);
       const share = ease(z, 120, 139);
       const oldAxis =
@@ -364,18 +412,18 @@ const grid = terrainGrid(
     }
     return plazaPoint(x, z);
   },
-  -370,
+  -455,
   -110,
-  36,
-  72,
+  53,
+  93,
 );
 export function plazaHeight(net: Network, u: number, v: number, h: number) {
-  if (u <= -359 || u >= -230 || v <= -91 || v >= 226) return h;
+  if (u <= -439 || u >= -230 || v <= -91 || v >= 338) return h;
   const w =
-    ease(u, -359, -347) *
+    ease(u, -439, -421) *
     ease(u, -230, -248) *
     ease(v, -91, -71) *
-    ease(v, 226, 209) *
+    ease(v, 338, 312) *
     Math.max(ease(u, -316, -301), ease(v, 126, 150));
   return blend(h, grid(net, u, v), w);
 }

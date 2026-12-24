@@ -1,3 +1,9 @@
+import { hillWalk, hillLanding, hillSetback } from "./reina-talud.ts";
+import {
+  straightLanding,
+  straightWalk,
+  straightSetback,
+} from "./reina-recta.ts";
 import {
   estateWays,
   mercedesLand,
@@ -51,6 +57,8 @@ export const reinaNode = (id?: number) =>
   id === survey.north ||
   id === survey.south ||
   id === southWalk.node ||
+  id === straightWalk.node ||
+  id === hillWalk.node ||
   mercedesWalks.some((w) => w.node === id) ||
   id === barryWalks[0].node ||
   id === barryWalks[1].node;
@@ -83,6 +91,8 @@ export const diagonal = (s: number, q: number): Pair => [
 export const reinaStation = (x: number, z: number) =>
   cs * (x + 223.18) + sn * (z - 30.1);
 export function reinaLand(x: number, z: number) {
+  if (z > 264 && x < -377) return hillLanding(x, z);
+  if (z > 219 && x < -335) return straightLanding(x, z);
   if (z > 145 && x < -294) return mercedesLand(x, z);
   if (z > 116 && x < -254) return southLanding(x, z);
   if (z < -38 && x < -238) return barryLanding(x, z);
@@ -97,6 +107,8 @@ export function reinaSlab(d: number, depth: number) {
   return blend(0.134 + 0.018 * Math.min(depth, 1), 0.019 + 0.077 * depth, ramp);
 }
 export function reinaSetback(node: number, edge: number) {
+  if (node === hillWalk.node) return hillSetback(edge);
+  if (node === straightWalk.node) return straightSetback(edge);
   if (node === southWalk.node) return southSetback(edge);
   if (mercedesWalks.some((w) => w.node === node))
     return node === 4281948291 ? 4.12 : 3.82;

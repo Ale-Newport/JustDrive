@@ -1,3 +1,5 @@
+import { straightGuide } from "./reina-recta.ts";
+import { hillGuide, entranceHeading, approachHeading } from "./reina-talud.ts";
 import { southGuide, southHeading } from "./reina-sur.ts";
 import { trafficModel } from "./contact.ts";
 import { cars } from "./vehicle.ts";
@@ -141,6 +143,13 @@ function build() {
     Math.atan2(0.5, 5.9),
     [4.63, 4.6, 4.08, 8.49, 6.11, 6.94, 9.85],
   );
+  road(25531, hillGuide, entranceHeading, approachHeading, [
+    Math.hypot(11.8, 14.5),
+    Math.hypot(33.4, 33),
+  ]);
+  road(25533, straightGuide, approachHeading, southHeading, [
+    Math.hypot(36.2, 35.8),
+  ]);
   road(
     25535,
     southGuide,
@@ -243,6 +252,7 @@ const fitted = (e: number) =>
   (e >= 57013 && e <= 57015) ||
   (e >= 89703 && e <= 89706) ||
   (e >= 228908 && e <= 228915) ||
+  (e >= 25531 && e <= 25533) ||
   (e >= 25535 && e <= 25542) ||
   inAisle(e);
 export function plazaPose(e: number, t: number) {

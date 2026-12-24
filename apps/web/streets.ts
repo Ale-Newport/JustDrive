@@ -1448,7 +1448,8 @@ export function streets(
     const fence = kind === "fence" || kind === "handrail";
     const wall =
       kind === "wall" || kind === "retaining_wall" || kind === "hedge";
-    const n = Math.ceil(length / (fence ? 2.45 : 3.3));
+    const reina = kind === "retaining_wall" && id === 623585854;
+    const n = Math.ceil(length / (reina ? 1.6 : fence ? 2.45 : 3.3));
     for (let j = 0; j < n; j++) {
       const a = j / n,
         c = (j + 1) / n;
@@ -1490,6 +1491,56 @@ export function streets(
             const u = a + k / (n * 7);
             props.beam(pt(u, 0, -0.29), pt(u, 0, h), 0.012, 0x556063);
           }
+      } else if (reina) {
+        // The OSM way fixes the alignment. Both courses, the volcanic
+        // aggregate and the projecting coping are visual estimates.
+        for (const side of [-1, 1]) {
+          const wall = (t: number, d: number, h: number) => pt(t, side * d, h);
+          props.quad(
+            wall(a, 0.119, -0.76),
+            wall(c, 0.119, -0.76),
+            wall(c, 0.119, 0.486),
+            wall(a, 0.119, 0.486),
+            0x554d47,
+          );
+          if (quality)
+            for (let row = 0; row < 2; row++) {
+              const start = row ? 0.219 : 0.347,
+                end = row ? 0.583 : 0.73;
+              const seams = [0, start, end, 1];
+              for (let i = 0; i < 3; i++) {
+                const k = 3 * row + i + 7 * j;
+                const lo = a + (seams[i] + 0.007) / n,
+                  hi = a + (seams[i + 1] - 0.007) / n;
+                const h = row ? 0.207 : -0.06;
+                const d = 0.138 + 0.01 * Math.sin(k * 57.4);
+                const col = [
+                  0x8c8172, 0x766e66, 0x6a6158, 0x968675, 0x766c61, 0x655c54,
+                ][k % 6];
+                props.quad(
+                  wall(lo, d, h),
+                  wall(hi, d, h),
+                  wall(hi, d, h + 0.251),
+                  wall(lo, d, h + 0.251),
+                  col,
+                );
+              }
+            }
+          props.quad(
+            wall(a, 0.175, 0.468),
+            wall(c, 0.175, 0.468),
+            wall(c, 0.175, 0.55),
+            wall(a, 0.175, 0.55),
+            j % 3 ? 0xc1b6a1 : 0xafa591,
+          );
+        }
+        props.quad(
+          pt(a, -0.175, 0.55),
+          pt(c, -0.175, 0.55),
+          pt(c, 0.175, 0.55),
+          pt(a, 0.175, 0.55),
+          0xd2c7af,
+        );
       } else if (wall && (id === 158811026 || id === 205606785)) {
         schoolWall(props, pt, a, c, id);
       } else if (wall) {

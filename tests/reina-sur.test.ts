@@ -1,3 +1,22 @@
+import {
+  hillWalk,
+  hillPoint,
+  hillStripes,
+  hillBars,
+  hillBands,
+  hillSetback,
+} from "../core/reina-talud.ts";
+import hillSurvey from "../core/reina-talud.json";
+import {
+  straightWalk,
+  straightBands,
+  straightStripes,
+  straightBars,
+  straightPoint,
+  straightSetback,
+} from "../core/reina-recta.ts";
+import recta from "../core/reina-recta.json";
+import { patchGrip } from "../core/surface.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
@@ -111,82 +130,226 @@ test("Profesor Reina · ambos inicios despejados y la vía identificada en la cu
       }
 });
 
-test("Profesor Reina · ambas filas paran antes de las barras y arrancan tras liberar el paso", (t) => {
-  let min = Infinity,
-    margin = Infinity,
-    held = Infinity,
-    scenarios = 0;
-  const observer = { ...pilarPoint(-267, 157), index: 10, v: 0 };
-  for (const wet of [false, true])
-    for (let i = 0; i < 8; i++)
-      for (const speed of [3.2, 4.2, 5.1]) {
-        const tr = new Traffic(net, 0, 527, wet);
-        tr.school.tick(-3, observer, [], []);
-        for (const [edge, d] of [
-          [25535, 15],
-          [-25536, 18],
-        ]) {
-          const t = 1 - d / net.len(edge);
-          tr.agents.push({
-            ...net.point(edge, t, true),
-            edge,
-            t,
-            next: edge + 1,
-            v: speed,
-            slot: i + tr.agents.length,
-            target: 0.91,
-            indicator: 0,
-            braking: false,
-            wait: 0,
-            done: false,
-          });
-        }
-        let frames = 0,
-          clear = false,
-          departed = false;
-        for (let n = 0; n < 720; n++) {
-          tr.school.tick(n / 30, observer, tr.agents, []);
-          tr.tick(1 / 30, n / 30, observer);
-          const person = tr.school.walkers.find(
-            (p) => p.crossingNode === southWalk.node,
-          );
-          if (person?.walking) {
-            assert.ok(tr.school.reinaOccupied.has(southWalk.node));
-            for (const actor of tr.agents) {
-              const spec = cars[trafficModel(actor.slot!)];
-              min = Math.min(
-                min,
-                hullDistance(actor, spec, person, {
-                  length: 0.58,
-                  width: 0.58,
-                }),
-              );
-              const theta = actor.yaw - southWalk.axis.yaw;
-              const extent =
-                (spec.length * Math.abs(Math.cos(theta)) +
-                  spec.width * Math.abs(Math.sin(theta))) *
-                0.5;
-              margin = Math.min(
-                margin,
-                Math.abs(frame(actor, southWalk.axis).u) -
-                  extent -
-                  southSetback(actor.edge),
-              );
+for (const [walk, approaches, observer, setback] of [
+  [
+    southWalk,
+    [
+      [25535, 15],
+      [-25536, 18],
+    ],
+    pilarPoint(-267, 157),
+    southSetback,
+  ],
+  [
+    straightWalk,
+    [
+      [25532, 15],
+      [-25533, 18],
+    ],
+    pilarPoint(-334, 238),
+    straightSetback,
+  ],
+  [
+    hillWalk,
+    [
+      [25530, 16],
+      [-25531, 17.4],
+    ],
+    pilarPoint(-380, 286),
+    hillSetback,
+  ],
+] as const)
+  test(
+    "Profesor Reina · dos filas ante el paso " +
+      walk.node +
+      " y salida tras quedar libre",
+    (t) => {
+      let min = Infinity,
+        margin = Infinity,
+        held = Infinity,
+        scenarios = 0;
+      const player = { ...observer, index: 10, v: 0 };
+      for (const wet of [false, true])
+        for (let i = 0; i < 8; i++)
+          for (const speed of [3.2, 4.2, 5.1]) {
+            const tr = new Traffic(net, 0, 527, wet);
+            tr.school.tick(-3, player, [], []);
+            for (const [edge, d] of approaches) {
+              const t = 1 - d / net.len(edge);
+              tr.agents.push({
+                ...net.point(edge, t, true),
+                edge,
+                t,
+                next: edge + 1,
+                v: speed,
+                slot: i + tr.agents.length,
+                target: 0.91,
+                indicator: 0,
+                braking: false,
+                wait: 0,
+                done: false,
+              });
             }
-            if (tr.agents.every((a) => a.v < 0.07)) frames++;
-            clear ||= person.progress === 1;
-          } else if (clear && tr.agents.every((a) => a.v > 1)) {
-            departed = true;
-            break;
+            // Setbacks are measured from the road node, not from the offset centre of the wider deck.
+            const origin = {
+              ...net.point(approaches[0][0], 1),
+              yaw: walk.axis.yaw,
+            };
+            let frames = 0,
+              clear = false,
+              departed = false;
+            for (let n = 0; n < 720; n++) {
+              tr.school.tick(n / 30, player, tr.agents, []);
+              tr.tick(1 / 30, n / 30, player);
+              const person = tr.school.walkers.find(
+                (p) => p.crossingNode === walk.node,
+              );
+              if (person?.walking) {
+                assert.ok(tr.school.reinaOccupied.has(walk.node));
+                for (const actor of tr.agents) {
+                  const spec = cars[trafficModel(actor.slot!)];
+                  min = Math.min(
+                    min,
+                    hullDistance(actor, spec, person, {
+                      length: 0.58,
+                      width: 0.58,
+                    }),
+                  );
+                  const theta = actor.yaw - walk.axis.yaw;
+                  const extent =
+                    (spec.length * Math.abs(Math.cos(theta)) +
+                      spec.width * Math.abs(Math.sin(theta))) *
+                    0.5;
+                  margin = Math.min(
+                    margin,
+                    Math.abs(frame(actor, origin).u) -
+                      extent -
+                      setback(actor.edge),
+                  );
+                }
+                if (tr.agents.every((a) => a.v < 0.07)) frames++;
+                clear ||= person.progress === 1;
+              } else if (clear && tr.agents.every((a) => a.v > 1)) {
+                departed = true;
+                break;
+              }
+            }
+            assert.ok(
+              departed && frames > 180,
+              JSON.stringify({ wet, i, speed, frames, clear }),
+            );
+            held = Math.min(held, frames / 30);
+            scenarios++;
           }
+      t.diagnostic(JSON.stringify({ scenarios, min, margin, held }));
+      assert.ok(margin > 0.05 && min > 2);
+    },
+  );
+
+test("Recta de Profesor Reina · dos sentidos, cuatro barras y doce bandas sin inventar un resalto", (t) => {
+  const [ma, old] = recta.flights;
+  assert.deepEqual(
+    recta.flights.map((f) => [
+      f.stripes.filter(Boolean).length,
+      f.bands.length,
+    ]),
+    [
+      [11, 4],
+      [8, 0],
+      [11, 0],
+    ],
+  );
+  assert.equal(ma.stripes[2], null);
+  assert.ok(old.stripes[2]);
+  assert.equal(straightStripes.length, 14);
+  assert.equal(straightBars.length, 2);
+  assert.equal(straightBands.length, 4);
+  assert.deepEqual(
+    hillSurvey.flights.map((f) => [
+      f.stripes.filter(Boolean).length,
+      f.bands.length,
+    ]),
+    [
+      [12, 8],
+      [12, 0],
+      [11, 0],
+    ],
+  );
+  for (const edge of [25530, -25531]) {
+    assert.equal(applies(net, edge)?.[1], hillWalk.node);
+    assert.ok(
+      distance(net.point(edge, 1), pilarPoint(...hillPoint(0, 0))) < 1e-6,
+    );
+    assert.ok(hillSetback(edge) > 4);
+  }
+  for (const edge of [25532, -25533]) {
+    assert.equal(applies(net, edge)?.[1], straightWalk.node);
+    assert.ok(
+      distance(net.point(edge, 1), pilarPoint(...straightPoint(0, 0))) < 1e-6,
+    );
+    assert.ok(straightSetback(edge) > 3);
+  }
+  let checks = 0;
+  const base = { material: "asphalt" as const, height: 0 };
+  for (const { a, b } of [
+    ...straightStripes,
+    ...straightBars,
+    ...straightBands,
+    ...hillStripes,
+    ...hillBars,
+    ...hillBands,
+  ]) {
+    const mid = pilarPoint((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+    for (const [index, s] of cars.entries())
+      for (const dir of [-1, 1])
+        for (let i = 0; i < 4; i++) {
+          const yaw = straightWalk.axis.yaw + (dir === 1 ? 0 : Math.PI);
+          const point = at(
+            (s.staticFront - Number(i < 2)) * s.base,
+            (i % 2 ? -0.5 : 0.5) * s.track,
+            { ...mid, yaw },
+          );
+          const p = net.contactPlane(
+            vehicle(index, point),
+            dir * net.nearest(mid, 12).edge,
+            s,
+          ).patches![i];
+          assert.equal(p.material, "paint");
+          assert.ok(
+            p.paintShare! > 0.98 &&
+              p.height <= 0.00101 &&
+              patchGrip(p, true) < patchGrip(base, true),
+          );
+          checks++;
         }
+  }
+  for (const q of [-5.075, -4.099]) {
+    const p = { ...base };
+    pilarContact(
+      pilarPoint(...straightPoint(0.23, q)),
+      straightWalk.axis.yaw,
+      p,
+    );
+    assert.equal(p.material, "asphalt");
+  }
+  t.diagnostic(JSON.stringify({ checks }));
+});
+test("Recta de Profesor Reina · cuatro salidas entre la glorieta y la urbanización", () => {
+  const starts = venues.filter((v) =>
+    /^Profesor Reina · (Recta|Paso desde la glorieta|Ocho bandas)/.test(v.name),
+  );
+  assert.equal(starts.length, 4);
+  for (const [j, v] of starts.entries()) {
+    const { edge, t } = approach(net, v.name)!;
+    assert.equal(edge, [25530, -25532, 25532, -25533][j]);
+    const p = net.point(edge, t, true);
+    for (const [i, s] of cars.entries()) {
+      const c = vehicle(i, p);
+      assert.equal(sackCurb(c, v.way), undefined);
+      for (const parked of plazaCars)
         assert.ok(
-          departed && frames > 180,
-          JSON.stringify({ wet, i, speed, frames, clear }),
+          hullDistance(bodyCenter(c, s), s, parked, cars[parked.index]) > 0.5,
         );
-        held = Math.min(held, frames / 30);
-        scenarios++;
-      }
-  t.diagnostic(JSON.stringify({ scenarios, min, margin, held }));
-  assert.ok(margin > 0.05 && min > 2);
+    }
+  }
 });

@@ -1,3 +1,5 @@
+import { bendPoint, hillPoint } from "../../core/reina-talud.ts";
+import { straightPoint } from "../../core/reina-recta.ts";
 import type * as T from "three";
 import {
   reinaFinish,
@@ -187,7 +189,7 @@ const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
   slope = pave(hillside);
-const deck = penichetDeck(pilarBoundary, -360, 774);
+const deck = penichetDeck(pilarBoundary, -425, 904);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -635,6 +637,10 @@ export function pilarScene(
     [...southPoint(18.9, -11.55), 0.38],
     [...southPoint(-5.4, -11.6), 0.65],
     [...southPoint(6.7, 6.78), -2.49],
+    [...hillPoint(-4.72, 8.05), -2.49],
+    [...bendPoint(12.87, 8.13), -2.35],
+    [...straightPoint(4.85, 8.07), -2.35],
+    [...straightPoint(35.4, 8.17), -2.35],
     [...mercedesPoint(599, 909), 1.53],
     [...mercedesPoint(371, 1019), 0.24],
     [...mercedesPoint(620, 1336), -2.46],

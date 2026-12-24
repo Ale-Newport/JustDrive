@@ -25,6 +25,10 @@ try {
       const { pilarPoint } = await import("/core/pilar.ts");
       const { mercedesMarks, mercedesWalks } =
         await import("/core/mercedes.ts");
+      const { hillStripes, hillWalk, bendPoint, hillBands } =
+        await import("/core/reina-talud.ts");
+      const { straightStripes, straightWalk, straightPoint, straightBands } =
+        await import("/core/reina-recta.ts");
       const { southMarks, southPoint } = await import("/core/reina-sur.ts");
       const net = await load();
       const canvas = document.querySelector("canvas");
@@ -45,6 +49,10 @@ try {
         "STOP del acceso norte",
         "STOP del acceso sur",
         "Bandas de Reina Mercedes",
+        "Recta bajo los árboles",
+        "Recta desde la urbanización",
+        "Paso desde la glorieta",
+        "Ocho bandas junto al talud",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -100,7 +108,32 @@ try {
               stripe++;
           }
         }
+        const printed = (marks) =>
+          marks.filter(({ a, b }) =>
+            [0.26, 0.5, 0.74].some((t) =>
+              ink([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]),
+            ),
+          ).length;
+        map.focus(straightWalk.axis, 12);
+        data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const recta = printed(straightStripes);
+        map.focus(pilarPoint(...straightPoint(26, 0)), 12);
+        data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const bands = printed(straightBands);
+        map.focus(hillWalk.axis, 12);
+        data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const talud = printed(hillStripes);
+        let hillTotal = 0;
+        for (const [j, u] of [6, 23].entries()) {
+          map.focus(pilarPoint(...bendPoint(u, 0)), 12);
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          hillTotal += printed(hillBands.slice(j * 4, j * 4 + 4));
+        }
         rows.push({
+          recta,
+          bands,
+          talud,
+          hillTotal,
           width,
           starts,
           layout,
@@ -115,7 +148,14 @@ try {
     });
     for (const r of rows) {
       console.log(JSON.stringify({ ratio, ...r }));
-      assert.deepEqual(r.starts, [25535, -25537, -224676, 188756, 25534]);
+      assert.deepEqual(
+        r.starts,
+        [25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532],
+      );
+      assert.equal(r.talud, 12);
+      assert.equal(r.hillTotal, 8);
+      assert.equal(r.recta, 14);
+      assert.equal(r.bands, 4);
       assert.equal(r.stripe, 21);
       assert.ok(r.layout <= 8 && r.drift < 1e-8);
       assert.equal(r.count, 16);

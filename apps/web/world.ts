@@ -753,6 +753,19 @@ export class Batch {
        float local=1.-smoothstep(42.,124.,length(vViewPosition));
        vec3 soil=mix(vec3(.12,.088,.061),vec3(.32,.259,.183),blocks);
        vec3 ground=mix(soil,aerial*clamp(.24/max(lum,.012),.22,1.),.61);
+       if(abs(gcPosition.x-46038.)<99. && abs(gcPosition.z-10338.)<132.){
+          // Weathered hillside behind the surveyed retaining wall.
+          vec2 offset=gcPosition.xz-vec2(46008.5,10367.4);
+          float u=dot(offset,vec2(.711024,-.703168));
+          float v=dot(offset,vec2(.703168,.711024))+.118*max(u-48.,0.)-.14*max(-u-47.,0.);
+          float edge=smoothstep(8.,12.,v)*(1.-smoothstep(19.,34.,v))*smoothstep(-96.,-59.,u)*(1.-smoothstep(103.,142.,u));
+          float bed=gcNoise(vec2(u*.18,gcPosition.y*1.32+v*.19+cover));
+          float specks=smoothstep(.52,.77,.41*grain+.59*gcNoise(surface*9.));
+          vec3 bank=mix(vec3(.051,.04,.031),vec3(.224,.173,.129),.33*bed+.44*blocks+.23*grain);
+          bank=mix(bank,vec3(.068,.073,.028),.63*smoothstep(.53,.71,cover));
+          ground=mix(ground,bank*(.62+.54*bed+.32*specks),edge*.98);
+          local=max(local,edge);
+       }
        if(gcPosition.x>46046.&&gcPosition.x<46141.&&gcPosition.z<10101.){
           vec2 lot=gcPosition.xz-vec2(46092.,10065.);
           float edge=(1.-smoothstep(27.,43.,abs(lot.x)))*(1.-smoothstep(16.,32.,abs(lot.y)));
@@ -1989,7 +2002,7 @@ export class World {
       );
     if (
       Math.abs(originX + 80 - 46322) < 399 &&
-      Math.abs(originZ + 80 - 10151) < 274
+      Math.abs(originZ + 80 - 10151) < 338
     )
       pilarScene(
         b,
@@ -2004,7 +2017,7 @@ export class World {
       );
     if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
       lotCover(props, inside, terrain, this.quality);
-    if ((cx === 287 || cx === 288) && (cz === 63 || cz === 64))
+    if ((cx === 287 || cx === 288) && (cz === 63 || cz === 64 || cz === 65))
       lotCover(props, inside, terrain, this.quality, reinaSouthSurvey.scrub);
     avenuesScene(
       b,

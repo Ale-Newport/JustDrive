@@ -76,7 +76,7 @@ const estateApproaches = [
 export function checkPlaza(world, net) {
   const obstacles = [...world.trunks.values()]
     .flat()
-    .filter((p) => p.x > 45994 && p.x < 46165 && p.z > 10045 && p.z < 10355);
+    .filter((p) => p.x > 45943 && p.x < 46165 && p.z > 10045 && p.z < 10448);
   let nearest = Infinity,
     count = 0,
     where = [];
@@ -120,7 +120,7 @@ export function checkPlaza(world, net) {
   for (let s = 0; s < lane.length; s += 0.2) check(lane.position(s));
   for (const [lo, hi] of [
     [228909, 228915],
-    [25534, 25542],
+    [25531, 25542],
   ]) {
     for (let i = lo; i <= hi; i++)
       for (const e of [i, -i])
@@ -135,21 +135,26 @@ export function checkPlaza(world, net) {
 // The 3×3 low-quality window at Diego or Rada ends at E 46080.
 // Probe the entire extension from the western plan and the prior
 // footprint from those eastern cameras, with identical error limits.
-export function checkPilar(world, net, west = true) {
-  const { check, samples, gaps, errors } = meshProbe(
-    world,
-    45994,
-    46398,
-    10015,
-    10370,
-    true,
-  );
+export function checkPilar(world, net, west = true, area = "all") {
+  const {
+    check: probe,
+    samples,
+    gaps,
+    errors,
+  } = meshProbe(world, 45943, 46398, 10015, 10448, true);
+  // Row 65 lies outside the 3×3 window at Profesor Reina's northern T.
+  // Overlap the two probes by four metres, using identical limits.
+  const check = (p, ...args) => {
+    if ((area === "hill" && p.z < 10394) || (area === "north" && p.z > 10398))
+      return;
+    probe(p, ...args);
+  };
   const test = (p, h, tag, limit = 0.026) =>
     check(p, net.height(p.x, p.z) + h, tag, limit, 0.25);
-  for (let x = west ? -359.41 : -244.71; x < 26; x += 0.37)
+  for (let x = west ? -424.41 : -244.71; x < 26; x += 0.37)
     for (
       let z = x < -107 && x > -166 ? -105.91 : x < -235 ? -78.99 : -27.19;
-      z < (x < -235 ? 223 : 62.2);
+      z < (x < -235 ? 315 : 62.2);
       z += 0.41
     ) {
       let inside = false;
@@ -207,7 +212,7 @@ export function checkPilar(world, net, west = true) {
       [57013, 57014],
       [89703, 89706],
       [188731, 188738],
-      [25534, 25542],
+      [25531, 25542],
     ]) {
       for (let i = first; i <= last; i++)
         for (const e of first === 188731 ? [i] : [i, -i])
@@ -217,6 +222,12 @@ export function checkPilar(world, net, west = true) {
           }
     }
   if (west) {
+    for (const e of [25530, -25530])
+      for (let i = 0; i <= 170; i++) {
+        const t = (i * 0.1) / net.len(e);
+        const p = net.point(e, e > 0 ? 1 - t : t, true);
+        for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "opening");
+      }
     for (const e of estateApproaches)
       for (let i = 0; i <= 150; i++) {
         const p = net.point(e, i / 150, true);
@@ -226,8 +237,6 @@ export function checkPilar(world, net, west = true) {
       const m = estateGuide(net, k);
       for (let d = 0; d < m.length; d += 0.2) {
         const p = m.position(d);
-        // Edge −25533 leaves the custom street 13 m south of the junction.
-        if (p.z > 10339) break;
         for (const q of [-0.85, 0.85]) test(at(0, q, p), 0, "estateTurn");
       }
     }
@@ -307,6 +316,11 @@ export function checkPilar(world, net, west = true) {
       for (const side of [-0.85, 0.85]) test(at(0, side, p), 0, "wheels");
     }
   }
+  if (
+    area === "hill" &&
+    !(samples.opening >= 684 && samples.soles >= 843 && samples.tyres >= 456)
+  )
+    throw Error(JSON.stringify({ area, samples }));
   if (gaps.length)
     throw Error(
       JSON.stringify({

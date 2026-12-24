@@ -1,4 +1,17 @@
 {
+  "reina-talud.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455880,3109500,456050,3109660&WIDTH=1700&HEIGHT=1600&FORMAT=image/jpeg",
+    "0ec986e06e881e12143ed7180f99eb4140581db42932c6f1cd85f053045408da"
+  ],
+  "reina-talud21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=455880,3109500,456050,3109660&WIDTH=1700&HEIGHT=1600&FORMAT=image/jpeg",
+    "30238b5b4b390dfedafebbdaaa512cb1ef336c31cbe8f560e4d304f561afd315"
+  ],
+  "reina-talud18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455880,3109500,456050,3109660&WIDTH=1700&HEIGHT=1600&FORMAT=image/jpeg",
+    "9f917fed7abb876b3d1aa0c2b06b27fd64d317ceec54c7b176146281d41fbf94"
+  ],
+
   "reina-sur.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455990,3109620,456150,3109800&WIDTH=1600&HEIGHT=1800&FORMAT=image/jpeg",
     "8b6396bd807355164807ad7ce55b562e9c5a38009cdf9f237d976b73f0e743a6"

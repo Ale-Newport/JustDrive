@@ -1,3 +1,5 @@
+import { hillWalk, hillMarks } from "./reina-talud.ts";
+import { straightMarks, straightWalk } from "./reina-recta.ts";
 import {
   mercedesPoint,
   mercedesSouth,
@@ -60,7 +62,7 @@ export const nearPilar = (p: Point) =>
   (Math.abs(p.x - 46361) < 49 && Math.abs(p.z - 10151) < 51) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
   (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312) ||
-  (p.x > 46005 && p.x < 46129 && p.z > 10253 && p.z < 10356);
+  (p.x > 45921 && p.x < 46129 && p.z > 10253 && p.z < 10472);
 export function pilarTrim(i: number, l: number) {
   const estate = mercedesTrim(i, l);
   if (estate) return estate;
@@ -289,6 +291,8 @@ export const pilarWalks = [
   oldCrossing,
   southWalk,
   ...mercedesWalks,
+  straightWalk,
+  hillWalk,
 ];
 export const pilarRamps = pilarWalks.flatMap((walk) =>
   [-1, 1].map((side) => {
@@ -475,6 +479,8 @@ export const pilarMarks: (Mark & { yellow?: boolean })[] = [
   ...plazaMarks,
   ...barryMarks,
   ...mercedesMarks,
+  ...straightMarks,
+  ...hillMarks,
 ];
 function line(a: Pair, b: Pair, width = 0.154) {
   if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-4)

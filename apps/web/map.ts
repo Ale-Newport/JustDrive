@@ -276,8 +276,8 @@ export class Island {
       ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
         (s > 1.3 &&
           X(46400) > 0 &&
-          X(46005) < w &&
-          Y(10356) > 0 &&
+          X(45941) < w &&
+          Y(10442) > 0 &&
           Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),

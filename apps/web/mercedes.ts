@@ -129,6 +129,31 @@ export function gardenPlanting(
 }
 
 export const estateFinish = `
+ if (abs(gcPosition.x-46009.)<58. && abs(gcPosition.z-10366.)<67.){
+    vec2 d=gcPosition.xz-vec2(46008.5,10367.4);
+    vec2 a=vec2(dot(d,vec2(.711024,-.703168)),dot(d,vec2(.703168,.711024)));
+    // The tangents diverge slightly on the bend into the roundabout.
+    a.y-=.14*max(-a.x-47.,0.);
+    float fade=smoothstep(-83.,-73.,a.x)*(1.-smoothstep(41.,51.,a.x))*(1.-smoothstep(7.,10.,abs(a.y)));
+    bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+    bool stripe=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+    if(road||stripe){
+      float grit=gcNoise(a*.22)*.28+gcNoise(a*1.7)*.22+grain*.32+gcNoise(a*6.7)*.18;
+      float axle=abs(abs(abs(a.y-.16)-1.75)-.79+(grit-.5)*.24);
+      float tyre=1.-smoothstep(.07,.53,axle);
+      if(road){
+        float join=abs(a.y-3.98+.089*(gcNoise(vec2(a.x*1.64,.1))-.5));
+        float repair=(1.-smoothstep(.04,.087+fwidth(a.y),join))*smoothstep(.31,.6,grit);
+        float verge=smoothstep(3.2,6.6,abs(a.y-.46));
+        diffuseColor.rgb*=1.+fade*(.84*(grit-.5)-.21*tyre-.39*repair);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.136,.102,.069),fade*verge*(.08+.31*grit));
+      }else{
+        float loss=smoothstep(.57,.84,.38*grit+.62*gcNoise(a*16.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.064,.062,.059),fade*(.056+.21*tyre+.68*loss));
+      }
+    }
+ }
+
  if(abs(gcPosition.x-46052.)<43.&&abs(gcPosition.z-10311.)<40.){
   vec2 p=gcPosition.xz-vec2(46044.7,10331.6);
   float mask=(1.-smoothstep(33.,42.,abs(p.x-7.3)))*(1.-smoothstep(33.,39.,abs(p.y+20.6)));

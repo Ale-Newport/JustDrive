@@ -1,3 +1,5 @@
+import { hillWalk } from "./reina-talud.ts";
+import { straightWalk } from "./reina-recta.ts";
 import { mercedesWalks } from "./mercedes.ts";
 import {
   penichetRow,
@@ -168,6 +170,22 @@ const rows = [
     range: 68,
     delay: 4 + i * 4,
   })),
+  {
+    row: straightWalk,
+    axis: straightWalk.axis,
+    centre: 0,
+    half: straightWalk.half,
+    range: 66,
+    delay: 3,
+  },
+  {
+    row: hillWalk,
+    axis: hillWalk.axis,
+    centre: 0,
+    half: hillWalk.half,
+    range: 74,
+    delay: 3,
+  },
 ];
 
 export class SchoolCrossings {
@@ -358,6 +376,8 @@ export class SchoolCrossings {
         initial === gardenWalk ||
         initial === reinaWalk ||
         initial === southWalk ||
+        initial === straightWalk ||
+        initial === hillWalk ||
         mercedesWalks.some((w) => w === initial) ||
         plazaWalks.some((w) => w === initial) ||
         barryWalks.some((w) => w === initial);

@@ -196,7 +196,7 @@ test("Hoya y Siete Palmas · espera entre dos apoyos, reserva y reanudación ant
             runs++;
           }
   }
-  assert.equal(runs, 228);
+  assert.equal(runs, 252);
   assert.ok(immediate < 12);
   assert.ok(resting > 0);
   console.log({ runs, resting, poses, immediate, minGap, maxPause });

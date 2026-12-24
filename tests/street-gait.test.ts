@@ -57,7 +57,7 @@ test("Marcha · doble apoyo, contacto sin arrastre y rodilla sin hiperextensión
   assert.equal(cycleLength, 1.28);
 });
 
-test("Hoya · la suela conserva su posición en dos sentidos, once pasos y los rebajes, incluso al cambiar de detalle", () => {
+test("Hoya · la suela conserva su posición en dos sentidos, trece pasos y los rebajes, incluso al cambiar de detalle", () => {
   const rig = new Pedestrian(0),
     mat = new T.Matrix4(),
     color = new T.Color();
@@ -98,7 +98,7 @@ test("Hoya · la suela conserva su posición en dos sentidos, once pasos y los r
       const y = height(p.x, p.z) + (p.elevation ?? 0) + 0.018;
       const footing = crossingGround(p, height, y);
       assert.ok(footing);
-      p.style = [5, 9, 1, 0, 7, 13, 2, 4, 3, 10, 8][j];
+      p.style = [5, 9, 1, 0, 7, 13, 2, 4, 3, 10, 8, 6, 12][j];
       rig.move(p, y, time, 0, n % 2 === 0, footing);
       rig.mesh.updateMatrixWorld(true);
       samples++;

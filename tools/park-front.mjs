@@ -1139,15 +1139,30 @@ try {
             velocity: tr.agents.map((q) => q.v),
           };
         }
-        if (school && /^diegoPilarSur(Walk|Near|High)$/.test(name)) {
+        if (
+          school &&
+          /^diegoPilar(Sur|Recta|Talud)(Walk|Near|High)$/.test(name)
+        ) {
           const { Traffic } = await import("/core/traffic.ts");
-          const { southWalk } = await import("/core/reina-sur.ts");
+          const hill = name.startsWith("diegoPilarTalud");
+          const straight = name.startsWith("diegoPilarRecta");
+          const southWalk = hill
+            ? (await import("/core/reina-talud.ts")).hillWalk
+            : straight
+              ? (await import("/core/reina-recta.ts")).straightWalk
+              : (await import("/core/reina-sur.ts")).southWalk;
           const tr = new Traffic(net, 0, 527, rain);
-          const observer = { ...pilarPoint(-267, 157), index: 10, v: 0 };
+          const observer = {
+            ...pilarPoint(
+              ...(hill ? [-380, 286] : straight ? [-334, 238] : [-267, 157]),
+            ),
+            index: 10,
+            v: 0,
+          };
           tr.school.tick(-3, observer, [], []);
           for (const [edge, d] of [
-            [25535, 15],
-            [-25536, 18],
+            [hill ? 25530 : straight ? 25532 : 25535, hill ? 16 : 15],
+            [hill ? -25531 : straight ? -25533 : -25536, hill ? 17.4 : 18],
           ]) {
             const t = 1 - d / net.len(edge);
             tr.agents.push({
@@ -1585,6 +1600,7 @@ try {
 
         if (
           name === "diegoPilarMercedesPlan" ||
+          name === "diegoPilarTaludPlan" ||
           name === "diegoPilarSurPlan" ||
           name === "diegoPilarPlan" ||
           name === "diegoPilarWestPlan" ||
@@ -1598,11 +1614,15 @@ try {
           coverage = checkPilar(
             view.world,
             net,
-            !low || Math.floor(c.x / 160) === 288,
+            !low ||
+              Math.floor(c.x / 160) === 288 ||
+              name === "diegoPilarTaludPlan",
+            name === "diegoPilarTaludPlan" ? "hill" : low ? "north" : "all",
           );
           if (
             name === "diegoPilarPlazaPlan" ||
             name === "diegoPilarBarryPlan" ||
+            name === "diegoPilarTaludPlan" ||
             name === "diegoPilarMercedesPlan"
           )
             coverage.clearance = checkPlaza(view.world, net);
@@ -2653,6 +2673,96 @@ try {
           [-324, 181, 1.2],
           23,
         ],
+        [
+          "diegoPilarTaludPlan",
+          -25531,
+          2,
+          [-388, 271, 58],
+          [-388, 271.03, 0],
+          23,
+        ],
+        [
+          "diegoPilarTaludHigh",
+          -25531,
+          2,
+          [-401, 288, 26],
+          [-401, 288.03, 0],
+          23,
+        ],
+        [
+          "diegoPilarTaludWalk",
+          -25531,
+          2,
+          [-402.4, 278.6, 1.58],
+          [-403, 286, 1.1],
+          23,
+        ],
+        [
+          "diegoPilarTaludNear",
+          25530,
+          2,
+          [-401.1, 293.7, 1.67],
+          [-403, 284.5, 1.04],
+          23,
+        ],
+        [
+          "diegoPilarTaludBandas",
+          25532,
+          2,
+          [-386.34, 270.1, 1.48],
+          [-352, 236.34, 1.19],
+          23,
+        ],
+        [
+          "diegoPilarTaludVuelta",
+          -25532,
+          2,
+          [-378, 257, 1.49],
+          [-404, 287, 1.26],
+          23,
+        ],
+        ["diegoPilarTaludCab", -25532, 1, null, null, 23],
+        [
+          "diegoPilarRectaHigh",
+          -25533,
+          2,
+          [-343, 225, 52],
+          [-343, 225.03, 0],
+          23,
+        ],
+        [
+          "diegoPilarRectaWalk",
+          -25533,
+          2,
+          [-356.8, 231.4, 1.58],
+          [-356.7, 240, 1.01],
+          23,
+        ],
+        [
+          "diegoPilarRectaNear",
+          25532,
+          2,
+          [-355.2, 246.3, 1.59],
+          [-357, 237, 1.11],
+          23,
+        ],
+        [
+          "diegoPilarRectaBandas",
+          -25533,
+          2,
+          [-330.85, 210.77, 1.39],
+          [-350.4, 230.45, 1.02],
+          23,
+        ],
+        [
+          "diegoPilarRectaVuelta",
+          25533,
+          2,
+          [-354, 238.4, 1.49],
+          [-324, 208, 1.41],
+          23,
+        ],
+        ["diegoPilarRectaCab", -25533, 1, null, null, 23],
         ["diegoPilarSurPlan", 25541, 2, [-281, 145, 49], [-281, 145.04, 0], 23],
         ["diegoPilarSurHigh", 25535, 2, [-278, 157, 25], [-283, 151, 0], 23],
         [
@@ -3744,7 +3854,7 @@ try {
                       ? 1301563626
                       : shot[1] >= 188755 && shot[1] <= 188759
                         ? 429074835
-                        : Math.abs(shot[1]) >= 25534 &&
+                        : Math.abs(shot[1]) >= 25530 &&
                             Math.abs(shot[1]) <= 25543
                           ? 40014592
                           : [224669, 224670].includes(Math.abs(shot[1]))

@@ -35,12 +35,40 @@ function plazaRoutes() {
   const loop = plazaRoute();
   const bends = [
     [228909, 228910, 228911, 228912, 228913, 228914, 228915, 224671],
-    [25534, 25535, 25536, 25537, 25538, 25539, 25540, 25541, 25542, 25543],
+    [
+      25531, 25532, 25533, 25534, 25535, 25536, 25537, 25538, 25539, 25540,
+      25541, 25542, 25543,
+    ],
   ];
   return [
     ...bends.flatMap((ids) =>
       [ids, ids.map((n) => -n).reverse()].map((path) =>
-        extend({ pilar: String(path[0]), edges: path.map(segment) }, [], []),
+        extend(
+          {
+            pilar: String(path[0]),
+            edges: path.flatMap((id) => {
+              if (Math.abs(id) !== 25531) return [segment(id)];
+              const edge = Math.sign(id) * 25530;
+              const approach = {
+                edge,
+                length: 17,
+                position: (t) =>
+                  net.point(
+                    edge,
+                    edge > 0
+                      ? 1 - ((1 - t) * 17) / net.len(edge)
+                      : (t * 17) / net.len(edge),
+                    true,
+                  ),
+              };
+              return edge > 0
+                ? [approach, segment(id)]
+                : [segment(id), approach];
+            }),
+          },
+          [],
+          [],
+        ),
       ),
     ),
     extend(
@@ -189,7 +217,11 @@ function drive(route, index, speed, film) {
     minimum = Infinity,
     peak = 0,
     rim = Infinity;
-  for (let j = 0; j < 120 * (plaza ? 100 : 50); j += 4) {
+  for (
+    let j = 0;
+    j < 120 * (plaza ? Math.max(100, 25 + (L * 3.6) / speed) : 50);
+    j += 4
+  ) {
     const body = bodyCenter(c, spec);
     while (
       travel <= L &&

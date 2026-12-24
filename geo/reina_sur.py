@@ -106,8 +106,10 @@ def cover():
             (-264, 177),
             (-282, 200),
             (-292, 217),
-            (-310, 235),
-            (-324, 230),
+            (-306, 249),
+            (-350, 251),
+            (-334, 231),
+            (-322, 219),
             (-302, 209),
             (-286, 187),
             (-274, 167),
@@ -127,7 +129,21 @@ def cover():
             (-349, 144),
         ]
     )
-    xx, zz = np.arange(-350, -228), np.arange(90, 236)
+    approach = sh.Polygon(
+        [
+            (-350, 251),
+            (-316, 251),
+            (-332, 263),
+            (-357, 281),
+            (-382, 305),
+            (-399, 313),
+            (-401, 306),
+            (-398, 298),
+            (-386, 283),
+            (-376, 272),
+        ]
+    )
+    xx, zz = np.arange(-402, -228), np.arange(90, 313)
     image = Survey("reina-sur.jpg", 0.1)
     # Keep stepped paving and the upper parking apron free of stones.
     # Mask their existing PBF geometry including the width of the walls.
@@ -135,14 +151,16 @@ def cover():
     keep_clear = []
     for layer in layers.values():
         for kind, key, *coords in layer:
-            if key not in (623585853, 623585854, 1304115052, 1304115057):
+            if key not in (623585853, 623585854, 1304115052, 1304115057, 1304115058):
                 continue
             xy = np.reshape(coords, (-1, 2)) / 10 - [anchor.real, anchor.imag]
             p = sh.Polygon(xy) if kind == "parking" else sh.LineString(xy)
             keep_clear.append(p.buffer(2.0 if kind == "steps" else 1.15))
     exclusion = sh.union_all(keep_clear)
     result = []
-    for polygon in (east, west):
+    for polygon in (east, west, approach):
+        if polygon is approach:
+            image = Survey("reina-talud.jpg", 0.1)
         polygon = polygon.difference(exclusion)
         contained = sh.contains_xy(polygon, xx[:, None] + 0.5, zz[None, :] + 0.5)
         for i, j in np.argwhere(contained):
@@ -150,6 +168,7 @@ def cover():
             corner = (anchor + complex(x, z) - image.corner) / image.pixel
             u, v = round(corner.real), round(corner.imag)
             patch = image.rgb[:, v : v + 10, u : u + 10].mean(0)
+            assert patch.shape == (10, 10)
             fraction = float(np.mean(patch < 87))
             if fraction >= 0.24:
                 result.append([int(x), int(z), round(100 * fraction)])
