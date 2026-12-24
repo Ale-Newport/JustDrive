@@ -1,11 +1,35 @@
 import * as T from "three";
 
+// A 10-bit facade index plus row and column. The same unsigned
+// integer mixing is used for physical shutters and virtual rooms.
+export function blindSlats(seed: number, bay: number, row: number) {
+  const key = seed + (bay + 32 * row) * 1024;
+  let n = Math.imul(key, 0x9e3779b1);
+  n = Math.imul(n ^ (n >>> 16), 0x85ebca6b);
+  const k = n >>> 22;
+  return Math.floor((14 * k * k) / 1048576);
+}
+export const roomShader = `
+float blindDrop(vec2 room){
+ uint n=uint(max(0.,room.x+room.y*1024.))*0x9e3779b1u;
+ n=(n^(n>>16u))*0x85ebca6bu;
+ float k=float(n>>22u);
+ return max(.20,.03+.097*floor(14.*k*k/1048576.));
+}
+`;
+
 // Encode local coordinates only on glazed quads. The heading shares the
 // third signed component, with a sentinel outside the range of valid angles.
 export class Glazing {
   private panes: number[] = [];
-  pane(start: number, dx: number, dz: number) {
-    this.panes.push(start, Math.atan2(dz, dx), 1);
+  pane(start: number, dx: number, dz: number, seed?: number, bay = 0, row = 0) {
+    this.panes.push(
+      start,
+      Math.atan2(dz, dx),
+      1,
+      seed === undefined ? 32767 : seed + 1,
+      seed === undefined ? 32767 : 1 + bay + 32 * row,
+    );
   }
   // Opposite signs of the packed angle distinguish an entrance from
   // an upstairs window without allocating another vertex attribute.
@@ -13,7 +37,7 @@ export class Glazing {
     if (xyz.length - start !== 18) return;
     const dx = xyz[start + 3] - xyz[start],
       dz = xyz[start + 5] - xyz[start + 2];
-    this.panes.push(start, Math.atan2(dz, dx), -1);
+    this.panes.push(start, Math.atan2(dz, dx), -1, 32767, 32767);
   }
   bind(g: T.BufferGeometry) {
     if (!this.panes.length) return false;
@@ -26,12 +50,12 @@ export class Glazing {
       [-1, 1],
       [-1, -1],
     ];
-    for (let j = 0; j < this.panes.length; j += 3) {
+    for (let j = 0; j < this.panes.length; j += 5) {
       let idx = this.panes[j];
       const axis = Math.round(16000 + this.panes[j + 1] * 4800);
       for (const [x, y] of corners) {
-        data[idx++] = 32767 * x;
-        data[idx++] = 32767 * y;
+        data[idx++] = this.panes[j + 3] * x;
+        data[idx++] = this.panes[j + 4] * y;
         data[idx++] = axis * this.panes[j + 2];
       }
     }
@@ -39,6 +63,18 @@ export class Glazing {
     return true;
   }
 }
+
+// The corner signs give the local UVs. Optional integer magnitudes
+// identify the same bay and storey as the low-detail masonry shader.
+// Full magnitude is the sentinel for custom glazing and shop windows.
+export const paneVaryings = `
+varying vec3 gcPane;
+varying vec2 gcRoom;
+`;
+export const paneVertex = `
+  gcPane=vec3(sign(pane.xy),pane.z);
+  gcRoom=floor(abs(pane.xy)*32767.+.5)-1.;
+`;
 
 // Ray-box intersection in a shallow virtual room. Procedural fabric and
 // shutters have different depths. The sky reflection is an analytic proxy.
@@ -54,6 +90,8 @@ if(abs(gcPane.z)>.005){
   vec2 base=gcPosition.xz-vec2(45831.3,11304.9)-point.x*axis.xz;
   float floorY=gcPosition.y-point.y;
   vec2 roomKey=floor(base*1.7+.5)+floor(floorY*1.5);
+  bool tagged=gcRoom.x<1024. && gcRoom.x>=0.;
+  if(tagged)roomKey=floor(gcRoom+.5);
   float variant=hash2(roomKey);
   vec2 ray=-slope/facing;
   vec2 limits=(vec2(1.7,1.43)-point*sign(ray))/max(vec2(.001),abs(ray));
@@ -77,11 +115,22 @@ if(abs(gcPane.z)>.005){
   #if NUM_HEMI_LIGHTS > 0
     day=smoothstep(.14,1.1,hemisphereLights[0].skyColor.b);
   #endif
-  float lit=(1.-day)*step(.70,hash2(roomKey+vec2(77.,29.)));
+  float lit=(tagged?gcDusk:1.-day)*step(tagged?.76:.70,hash2(roomKey+vec2(77.,29.)));
   vec3 interior=mix(vec3(.11,.091,.074),vec3(.043,.061,.077),variant)*shade;
   interior=mix(interior,vec3(.188,.164,.135)*fibres,cloth*.69);
   interior*=.25+.75*day;
-  interior+=lit*vec3(.94,.509,.195)*mix(shade,fibres,cloth*.81);
+  vec3 bulb=tagged&&variant>.93?vec3(.56,.71,.83):vec3(.94,.509,.195);
+  interior+=lit*bulb*mix(shade,fibres,cloth*.81);
+  float shutter=0.;
+  if(tagged){
+    float closed=blindDrop(roomKey);
+    float v=.8-point.y;
+    float footprint=fwidth(v);
+    float slats=.82+.18*cos(v*67.);
+    float fabric=mix(.82,slats,1.-smoothstep(.02,.07,footprint));
+    shutter=1.-smoothstep(-.012-footprint*.5,.012+footprint*.5,v-closed);
+    interior=mix(interior,vec3(.535,.496,.403)*fabric*(.063+.76*day+.064*lit),shutter);
+  }
   if(lobby){
     // Project the glass onto an entrance hall. Compare distances to the
     // floor, ceiling, side walls and lift at the back before adding detail.
@@ -127,6 +176,9 @@ if(abs(gcPane.z)>.005){
   #endif
   float fresnel=(lobby?.31:.14)+(lobby?.56:.74)*pow(1.-min(1.,facing),4.);
   vec3 glass=interior*(1.-fresnel)+sky*(.095+day*.91)*fresnel;
-  outgoingLight=mix(outgoingLight*.63+lit*vec3(.23,.12,.064),glass*trim,fade*.9);
+  if(tagged){
+    glass=mix(glass,interior,.75*shutter);
+    outgoingLight=mix(outgoingLight*.55+lit*bulb*.39*(1.-.8*shutter),glass*trim,fade*.91);
+  }else outgoingLight=mix(outgoingLight*.63+lit*vec3(.23,.12,.064),glass*trim,fade*.9);
 }
 `;

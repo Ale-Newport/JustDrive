@@ -1,7 +1,11 @@
+import { partyWalls } from "./party-walls.ts";
 import {
   StreetWalls,
   wallSurface,
   wallUniforms,
+  wallVaryings,
+  wallVertex,
+  frontageSeed,
   wallLayout,
 } from "./street-wall.ts";
 import { mimosaTrim, mimosaWalk } from "../../core/mimosa.ts";
@@ -168,7 +172,14 @@ import {
   arenaStart,
   arenaEnd,
 } from "../../core/matias.ts";
-import { Glazing, windowLight } from "./facade.ts";
+import {
+  Glazing,
+  windowLight,
+  paneVaryings,
+  paneVertex,
+  blindSlats,
+  roomShader,
+} from "./facade.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { eastPatios, sharedStreet } from "./patios.ts";
 import {
@@ -482,20 +493,21 @@ export class Batch {
       }
       if (ortho) shader.uniforms.gcTerrain = { value: ortho };
       shader.vertexShader =
-        (fronts ? "attribute vec4 front; varying vec4 gcFront;\n" : "") +
-        (glazed ? "attribute vec3 pane; varying vec3 gcPane;\n" : "") +
+        (fronts ? "attribute vec4 front;" + wallVaryings : "") +
+        (glazed ? "attribute vec3 pane;" + paneVaryings : "") +
         (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
         "varying vec3 gcPosition; varying float gcLuminaire;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
           "#include <begin_vertex>\n gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
-            (fronts ? "gcFront=vec4(front.xyz*.01,front.w);" : "") +
-            (glazed ? "gcPane=pane;" : "") +
+            (fronts ? wallVertex : "") +
+            (glazed ? paneVertex : "") +
             (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
+        (fronts || glazed ? roomShader : "") +
         (fronts ? wallUniforms : "") +
-        (glazed ? "varying vec3 gcPane;\n" : "") +
+        (glazed ? paneVaryings : "") +
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
         (wet ? "#define WET_STREET\n" : "") +
         (ortho ? "uniform sampler2D gcTerrain;\n#define LOCAL_TERRAIN\n" : "") +
@@ -945,7 +957,13 @@ function palm(b: Batch, x: number, y: number, z: number, h: number) {
     }
   }
 }
-function building(b: Batch, raw: number[], net: Network, near: boolean) {
+export function building(
+  b: Batch,
+  raw: number[],
+  net: Network,
+  near: boolean,
+  shared?: ReadonlySet<number>,
+) {
   if (
     archResidence(b, raw, net, near) ||
     upperResidence(b, raw, net, near) ||
@@ -1076,8 +1094,14 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
       panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
       continue;
     }
+    // Do not install a balcony, entrance or luminous room in the
+    // adjoining building. Leave the exposed gable above its roof solid.
+    if (shared?.has(j)) continue;
     const middle = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5);
     const layout = wallLayout(w, h, top - middle);
+    const houseKey = frontageSeed(a.x, a.y, d.x, d.y),
+      left = levels[j],
+      right = levels[(j + 1) % levels.length];
     if (!near) {
       if (!b.cuts?.length)
         b.walls.add(
@@ -1087,12 +1111,29 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
           top - ground,
           layout.height,
           top - middle,
+          houseKey,
+          top - left,
+          top - right,
+          hoya,
         );
       continue;
     }
     for (const sign of [exterior]) {
       panel(0, w, top - 0.24, top, 0.06 * sign, 0xf3ebdb);
-      panel(0, w, ground, top - h + 1, 0.04 * sign, 0x92867c);
+      // Split the footing at the height sampled for the doorway.
+      // Keep the cap below the lower window frame even on a steep slope.
+      const foot = (x: number, y: number) =>
+        f(x, Math.min(top - layout.height + 0.57, y + 0.59), 0.04 * sign);
+      const plinth = (u: number, v: number, p: number, q: number) =>
+        b.quad(
+          f(u, ground, 0.04 * sign),
+          f(v, ground, 0.04 * sign),
+          foot(v, q),
+          foot(u, p),
+          0x92867c,
+        );
+      plinth(0, w * 0.5, left, middle);
+      plinth(w * 0.5, w, middle, right);
     }
     const count = layout.bays;
     const entrance = hoya ? w > 9 : layout.entrance;
@@ -1118,6 +1159,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
           0.09 * sign,
           0x443626,
         );
+        const glass = b.xyz.length;
         panel(
           mid - 0.52,
           mid + 0.52,
@@ -1126,6 +1168,7 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
           0.12 * sign,
           0x263443,
         );
+        b.glazing.lobby(b.xyz, glass);
         panel(
           mid - 0.18,
           mid + 0.18,
@@ -1178,16 +1221,21 @@ function building(b: Batch, raw: number[], net: Network, near: boolean) {
           y < (hoya ? top - h + 2.45 : middle + 2.65)
         )
           continue;
+        const row = Math.round(
+          (top - y - (hoya ? 2.63 : layout.sill)) /
+            (hoya ? 3.15 : layout.pitch),
+        );
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         for (const sign of [exterior]) {
           panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
           const glass = b.xyz.length;
           panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
-          if (b.xyz.length - glass === 18) b.glazing.pane(glass, dx, dz);
+          if (b.xyz.length - glass === 18)
+            b.glazing.pane(glass, dx, dz, houseKey, i, row);
           panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
           panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
           if (hoya) {
-            const drop = Math.floor(rand() ** 2 * 14);
+            const drop = blindSlats(houseKey, i, row);
             for (let k = 0; k < drop; k++) {
               const sill = y + 1.57 - k * 0.097;
               panel(
@@ -1807,6 +1855,9 @@ export class World {
     const footprints: Footprint[] = [];
     const key = cx * 512 + cz;
     const additions = net.palmas?.city.additions[key] || [];
+    const shared = additions.length
+      ? partyWalls(net.palmas!.city.additions, key)
+      : undefined;
     for (const rows of [...blocks, additions, western ? hillside : []])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
@@ -1860,7 +1911,7 @@ export class World {
             }
             houses.set(section, batch);
           }
-          building(batch, pts, net, this.quality > 0);
+          building(batch, pts, net, this.quality > 0, shared?.get(pts));
         }
       }
     if (budget && (await cancelled())) return;

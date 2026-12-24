@@ -1,10 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { Batch } from "../apps/web/world.ts";
-import { StreetWalls, wallLayout } from "../apps/web/street-wall.ts";
+import { Batch, building } from "../apps/web/world.ts";
+import {
+  StreetWalls,
+  wallLayout,
+  frontageSeed,
+} from "../apps/web/street-wall.ts";
 import { buildingHeight } from "../apps/web/skyline.ts";
-import { net } from "./network-fixture.ts";
+import { partyWalls } from "../apps/web/party-walls.ts";
+import { hoyaBlock } from "../apps/web/hoya.ts";
+import { blindSlats } from "../apps/web/facade.ts";
+import { net, binary } from "./network-fixture.ts";
 
 test("Fachadas · los vértices comparten el mismo origen, sin triángulos duplicados ni pintar la cubierta", () => {
   const b = new Batch();
@@ -23,7 +30,12 @@ test("Fachadas · los vértices comparten el mismo origen, sin triángulos dupli
   );
   for (let i = 0; i < 6; i++) assert.equal(walls.getZ(i), 0);
   for (let i = 6; i < 12; i++) {
-    assert.equal(walls.getX(i), Math.round(100 * xyz.getX(i)));
+    const encoded = walls.getX(i);
+    assert.equal(encoded & 31, 2);
+    assert.equal(
+      (encoded >>> 15) * walls.getZ(i),
+      Math.round(100 * xyz.getX(i)),
+    );
     assert.equal(walls.getY(i), Math.round(100 * (5 - xyz.getY(i))));
     assert.equal(walls.getZ(i), 1200);
     assert.equal(walls.getW(i), 47 * 32 + 2);
@@ -93,4 +105,140 @@ test("Fachadas · huecos completos y zócalos en la muestra de edificios de Mimo
   assert.equal(wallLayout(2.72, 12, 12).bays, 0);
   assert.equal(wallLayout(9, 12, 2.4).entrance, false);
   assert.equal(wallLayout(9, 2, 2).rows, 0);
+});
+test("Medianeras · reconoce el borde completo entre sectores, aunque cambie el sentido del contorno", () => {
+  const a = [62, 0, 0, 90, 0, 90, 80, 0, 80],
+    b = [93, 90, 0, 90, 80, 150, 80, 150, 0],
+    same = [31, 0, 80, 90, 80, 90, 0, 0, 0],
+    partial = [31, 50, 80, 85, 80, 85, 105, 50, 105];
+  const rows = { 1: [a], 513: [b] };
+  assert.deepEqual([...partyWalls(rows, 1).get(a)!], [1]);
+  assert.deepEqual([...partyWalls(rows, 513).get(b)!], [0]);
+  assert.equal(partyWalls({ 1: [a, same, partial] }, 1).size, 0);
+  assert.equal(partyWalls(rows, 1), partyWalls(rows, 1));
+  assert.equal(frontageSeed(0, 0, 9, 0), frontageSeed(9, 0, 0, 0));
+  assert.notEqual(frontageSeed(0, 0, 9, 0), frontageSeed(9, 0, 18, 0));
+});
+
+function geometry(raw: number[], near: boolean, shared?: ReadonlySet<number>) {
+  const batch = new Batch();
+  batch.architecture = true;
+  building(batch, raw, net, near, shared);
+  return batch.mesh().geometry;
+}
+test("Medianeras · se mantiene el cerramiento sin acristalar dentro del edificio adyacente", (t) => {
+  const city = net.palmas!.city.additions;
+  let sides = 0,
+    houses = 0,
+    all = 0,
+    saved = 0,
+    untouched = 0,
+    removed = 0;
+  for (let x = 284; x < 290; x++)
+    for (let z = 61; z < 69; z++) {
+      const k = x * 512 + z,
+        shared = partyWalls(city, k);
+      all += city[k]?.length ?? 0;
+      for (const [raw, indices] of shared) {
+        houses++;
+        sides += indices.size;
+        const before = geometry(raw, false),
+          after = geometry(raw, false, indices);
+        assert.deepEqual(
+          before.getAttribute("position").array,
+          after.getAttribute("position").array,
+        );
+        const front = before.getAttribute("front"),
+          filtered = after.getAttribute("front");
+        if (!front) continue;
+        for (let i = 0; i < front.count; i += 3) {
+          if (!front.getZ(i) || front.getX(i) >= 32768) continue;
+          if (filtered?.getZ(i)) untouched++;
+          else removed++;
+        }
+        const a = geometry(raw, true).getAttribute("position").count,
+          b = geometry(raw, true, indices).getAttribute("position").count;
+        assert.ok(a >= b);
+        saved += a - b;
+      }
+    }
+  t.diagnostic(
+    JSON.stringify({ sides, houses, all, removed, untouched, saved }),
+  );
+  assert.ok(
+    houses > 300 &&
+      sides > 1200 &&
+      removed > 600 &&
+      untouched > 300 &&
+      saved > 45000,
+  );
+});
+test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posición de las persianas", (t) => {
+  const rows: number[][] = JSON.parse(
+      new TextDecoder().decode(binary("tiles/45_11")),
+    ),
+    blocks = rows.filter(hoyaBlock);
+  assert.equal(blocks.length, 3);
+  const shutters = new Set<number>(),
+    patterns = new Set<string>();
+  let windows = 0;
+  for (const raw of blocks) {
+    const lo = geometry(raw, false),
+      hi = geometry(raw, true);
+    const a = lo.getAttribute("front"),
+      pane = hi.getAttribute("pane"),
+      v = hi.getAttribute("position");
+    const expected: number[] = [],
+      found: number[] = [];
+    for (let i = 0; i < a.count; i += 3) {
+      if (!a.getZ(i) || a.getX(i) >= 32768) continue;
+      assert.ok(a.getY(i) >= 32768);
+      const w = a.getZ(i) * 0.01,
+        seed = a.getX(i) >> 5;
+      const bays = Math.min(22, Math.floor((w + 0.002) / 2.8));
+      const pattern: number[] = [];
+      for (let bay = 0; bay < bays; bay++)
+        for (let row = 0; row < 3; row++) {
+          if (
+            w > 9 &&
+            row === 2 &&
+            Math.abs(((bay + 0.5) * w) / bays - w / 2) < 1.5
+          )
+            continue;
+          expected.push(seed + 1024 * (32 * row + bay));
+          pattern.push(blindSlats(seed, bay, row));
+        }
+      if (pattern.length >= 3) patterns.add(pattern.join(","));
+    }
+    for (let i = 0; i < pane.count; i += 3) {
+      if (pane.getZ(i) < 0.005 || pane.getX(i) >= 0 || pane.getX(i) === -1)
+        continue;
+      const seed = Math.round(-32767 * pane.getX(i)) - 1,
+        code = Math.round(-32767 * pane.getY(i)) - 1;
+      found.push(seed + 1024 * code);
+      const count = blindSlats(seed, code % 32, Math.floor(code / 32));
+      shutters.add(count);
+      for (let j = 0; j < count; j++) {
+        const index = i + 18 + j * 6;
+        assert.ok(
+          Math.abs(v.getY(index + 2) - v.getY(i) - (1.57 - j * 0.097)) < 0.001,
+        );
+      }
+      windows++;
+    }
+    assert.deepEqual(
+      expected.sort((a, b) => a - b),
+      found.sort((a, b) => a - b),
+    );
+  }
+  t.diagnostic(
+    JSON.stringify({
+      windows,
+      positions: shutters.size,
+      patterns: patterns.size,
+    }),
+  );
+  assert.equal(windows, 306);
+  assert.equal(shutters.size, 14);
+  assert.ok(patterns.size > 48);
 });
