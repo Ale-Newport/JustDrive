@@ -1,3 +1,4 @@
+import { vehicleLight } from "./vehicle-light.ts";
 import { streetPower } from "./street-lighting.ts";
 import { RowModels, loadDetail } from "./row-models.ts";
 import { ParkedFleet } from "./fleet.ts";
@@ -864,6 +865,8 @@ export class View {
         if (!bus) {
           bus = new Guagua(p.bus);
           this.reflections?.apply(bus.body, false);
+          vehicleLight(bus.body);
+          for (const wheel of bus.wheels) vehicleLight(wheel);
           root.add(bus.model);
           this.buses.set(p.bus, bus);
         }
@@ -892,6 +895,7 @@ export class View {
           true,
         );
         this.reflections?.apply(g);
+        vehicleLight(g);
         const shade = new ContactShade(cars[trafficModel(i)]);
         this.actorShades[i] = shade;
         g.add(shade);
@@ -984,6 +988,7 @@ export class View {
         g = this.fleet.create(p.index, Math.round(p.x * 11 + p.z * 23), lift);
         this.reflections?.apply(g);
         this.rows?.attach(g, p.index);
+        vehicleLight(g);
         const shade = new ContactShade(cars[p.index]);
         g.add(shade);
         this.parked.set(i, g);
