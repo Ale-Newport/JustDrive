@@ -1,4 +1,4 @@
-// node --import tsx tools/felo-platform.mjs [--full] [--736]
+// node --import tsx tools/felo-platform.mjs [--full] [--736] [--mixed]
 // Controlled arrivals on the southbound carriageway. The bay guide,
 // timetable and bicycle track are test inputs, not an imported route.
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { boulevards, kerbWidth } from "../core/mall.ts";
 import { Traffic, signalPhase, pedestrianPhase } from "../core/traffic.ts";
 import { Bus, busBody } from "../core/transit.ts";
 import { at, frame } from "../core/light-frame.ts";
-import { hullDistance } from "../core/contact.ts";
+import { hullDistance, bodyCenter } from "../core/contact.ts";
 import { riderSize } from "../core/cycling.ts";
 import { shoppingParking } from "../core/parking.ts";
 import { ease } from "../core/profile.ts";
@@ -17,48 +17,56 @@ const road = boulevards[2],
   row = road.crossings[0],
   edge = 230984;
 const far = process.argv.includes("--736");
-const stop = JSON.parse(readFileSync("core/commercial.json", "utf8"))
-  .find((r) => r.way === road.way)
-  .stops.find((r) => r.ref === (far ? 736 : 704));
+const mixed = process.argv.includes("--mixed");
+const stops = JSON.parse(readFileSync("core/commercial.json", "utf8")).find(
+  (r) => r.way === road.way,
+).stops;
+const firstRef = far ? 736 : 704;
+const refs = [firstRef, mixed ? (far ? 704 : 736) : firstRef];
 const watch = at(24, -9, road),
   foot = { length: 0.58, width: 0.58 };
 const parked = shoppingParking(net).filter(
   (p) => Math.abs(frame(p, road).q) < 6 && frame(p, road).u > 0,
 );
-// At 736 the front doorway lines up with the mapped pole.
-const station = stop.u - (far ? 3.5 : 0);
+
 const pad = 15;
 assert.equal(net.controls.get(net.to(edge))[1], row.node);
 // The next berth has less lateral space. Return to the through lane
 // ahead of the parked vehicle at station 112, including the front swing.
-const profile = (u) =>
-  far
-    ? 1.15 +
-      1.81 * ease(u, 58, 86) * ease(u, 111, station) -
-      0.11 * ease(u, station, 111)
-    : 1.15 + 1.91 * ease(u, 32, 51) * ease(u, 78, 59);
-const guide = (direction) => ({
-  direction,
-  terminus: pad + (far ? 134 : 122),
-  junctions: new Map(),
-  entries: [],
-  curves: [{ station: pad + (far ? 94 : 58), speed: 5 }],
-  stops: [{ ...stop, station: pad + station }],
-  crossings: [{ station: pad, edge }],
-  at(s) {
-    const u = s - pad;
-    const p = at(u, profile(u), road);
-    p.yaw += Math.atan((profile(u + 0.05) - profile(u - 0.05)) / 0.1);
-    return { ...p, edge: u < 0 ? edge : edge + 1 };
-  },
-});
+function guide(direction, ref) {
+  const stop = stops.find((r) => r.ref === ref);
+  const far = ref === 736;
+  // At 736 the front doorway lines up with the mapped pole.
+  const station = stop.u - (far ? 3.5 : 0);
+  const profile = (u) =>
+    far
+      ? 1.15 +
+        1.81 * ease(u, 58, 86) * ease(u, 111, station) -
+        0.11 * ease(u, station, 111)
+      : 1.15 + 1.91 * ease(u, 32, 51) * ease(u, 78, 59);
+  return {
+    direction,
+    terminus: pad + (far || mixed ? 134 : 122),
+    junctions: new Map(),
+    entries: [],
+    curves: [{ station: pad + (far ? 94 : 58), speed: 5 }],
+    stops: [{ ...stop, station: pad + station }],
+    crossings: [{ station: pad, edge }],
+    at(s) {
+      const u = s - pad;
+      const p = at(u, profile(u), road);
+      p.yaw += Math.atan((profile(u + 0.05) - profile(u - 0.05)) / 0.1);
+      return { ...p, edge: u < 0 ? edge : edge + 1 };
+    },
+  };
+}
 function run(hz, wet, flip, delay, speed, trace) {
   const sim = new Traffic(net, 3, 571, wet);
   const front = delay === 0;
   const pair = [
-    new Bus(guide(-1), pad - (front ? 14.18 : 10.4)),
+    new Bus(guide(-1, refs[0]), pad - (front ? 14.18 : 10.4)),
     // Admit the second coach at the upstream end of the tangent.
-    new Bus(guide(-2), pad - 14.18),
+    new Bus(guide(-2, refs[1]), pad - 14.18),
   ];
   const start = front ? -6.34 : -10.4;
   const rider = {
@@ -81,6 +89,9 @@ function run(hz, wet, flip, delay, speed, trace) {
     line = Infinity,
     maxBrake = 0,
     parkedGap = Infinity,
+    inner = Infinity,
+    driverU = -10,
+    driverV = 0,
     minKerb = Infinity;
   const first = 87 + delay,
     second = first + 7;
@@ -96,6 +107,9 @@ function run(hz, wet, flip, delay, speed, trace) {
     pedestrians,
     minKerb,
     parkedGap,
+    inner,
+    driverU,
+    refs,
     dwell,
     depart,
     legs,
@@ -145,7 +159,36 @@ function run(hz, wet, flip, delay, speed, trace) {
       Object.assign(rider, at(rider.u, 0.74, road));
     }
     const before = pair.map((b) => b.actor.v);
-    sim.tick(1 / hz, t, watch);
+    // A compact on the inner lane waits behind the signal then passes
+    // both bays. Feed its footprint to the normal bus and pedestrian logic.
+    const spec = cars[0];
+    if (mixed && t >= first) {
+      const target = Math.min(
+        6.25,
+        Math.sqrt(Math.max(0, 3.8 * (121 - driverU))),
+      );
+      const v = Math.max(
+        driverV - 2.2 / hz,
+        Math.min(target, driverV + 1.66 / hz),
+      );
+      driverU += ((driverV + v) * 0.5) / hz;
+      driverV = v;
+    }
+    const driver = { ...at(driverU, -1.85, road), v: driverV, index: 0 };
+    const body = bodyCenter(driver, spec);
+    if (mixed) {
+      if (sim.cycles.riders.length)
+        inner = Math.min(inner, hullDistance(body, spec, rider, riderSize));
+      const { u, q } = frame(body, road);
+      if (Math.abs(u) < spec.length / 2 + 2.6)
+        assert.equal(signalPhase(net, edge, t), "green");
+      for (const sign of [-1, 1]) {
+        const end = u + (sign * spec.length) / 2;
+        if (end > 0)
+          assert.ok(kerbWidth(road, end, -1) + q - spec.width / 2 > 0.4);
+      }
+      sim.tick(1 / hz, t, driver, driverU < 0 ? edge : edge + 1);
+    } else sim.tick(1 / hz, t, watch);
     const actors = sim.service.actors;
     for (let k = 0; k < 2; k++) {
       const a = pair[k].actor;
@@ -163,8 +206,10 @@ function run(hz, wet, flip, delay, speed, trace) {
               row.bar.width / 2 -
               busBody.length / 2,
           );
-      if (a.platform === stop.ref) dwell[k] = Math.max(dwell[k], a.dwell);
-      if (!depart[k] && a.travel > pad + station + 0.06) depart[k] = t;
+      if (a.platform === refs[k]) dwell[k] = Math.max(dwell[k], a.dwell);
+      if (!depart[k] && a.travel > pair[k].path.stops[0].station + 0.06)
+        depart[k] = t;
+      if (mixed) inner = Math.min(inner, hullDistance(a, busBody, body, spec));
       if (sim.cycles.riders.length)
         bicycles = Math.min(
           bicycles,
@@ -194,6 +239,7 @@ function run(hz, wet, flip, delay, speed, trace) {
     for (const [k, id] of [4, 8].entries()) {
       const p = sim.commercial.walkers.find((p) => p.style === id);
       if (!p) continue;
+      if (mixed) inner = Math.min(inner, hullDistance(body, spec, p, foot));
       if (legs[k] === 2) {
         if (p.walking && !people[k]) {
           assert.equal(pedestrianPhase(net, edge, t), "green");
@@ -223,7 +269,8 @@ function run(hz, wet, flip, delay, speed, trace) {
       throw Error(JSON.stringify(state(t)));
     if (
       actors.length === 2 &&
-      actors.every((a) => a.travel > pad + (far ? 120 : 87)) &&
+      actors.every((a) => a.travel > pad + (far || mixed ? 120 : 87)) &&
+      (!mixed || driverU > 119) &&
       rider.u > 89 &&
       legs.every((l) => l >= 3)
     )
@@ -246,7 +293,9 @@ for (const hz of full ? [30, 60] : [30])
           }
           assert.ok(
             r.depart[0] > 0 &&
-              r.depart[1] > r.depart[0] + 9 &&
+              (mixed
+                ? r.depart[1] > 0 && r.inner > 0.4 && Number.isFinite(r.inner)
+                : r.depart[1] > r.depart[0] + 9) &&
               r.dwell.every((d) => d > 8.9) &&
               r.people.every((t) => t >= 58 && t < 85) &&
               r.line > 0.34 &&
@@ -260,14 +309,15 @@ for (const hz of full ? [30, 60] : [30])
         }
 const min = (key) => Math.min(...runs.map((r) => r[key]));
 console.log({
-  stop: stop.ref,
+  refs,
+  ...(mixed ? { inner: min("inner") } : {}),
   n: runs.length,
   bicycles: min("bicycles"),
   buses: min("buses"),
   pedestrians: min("pedestrians"),
   line: min("line"),
   minKerb: min("minKerb"),
-  ...(far ? { parkedGap: min("parkedGap") } : {}),
+  ...(far || mixed ? { parkedGap: min("parkedGap") } : {}),
   maxBrake: Math.max(...runs.map((r) => r.maxBrake)),
   longest: Math.max(...runs.map((r) => r.t)),
 });
