@@ -1,4 +1,4 @@
-import type { Network, Point } from "./network.ts";
+import type { Network, Point, Pose } from "./network.ts";
 import type { Patch } from "./surface.ts";
 import type { Mark } from "./markings.ts";
 import { indexPaint } from "./markings.ts";
@@ -15,6 +15,34 @@ export const mimosaCentre = { x: 45770, z: 9960, radius: 0 };
 export const nearMimosa = (p: Point) =>
   Math.abs(p.x - 45770) < 93 && Math.abs(p.z - 9960) < 85;
 const position = (s: number, q: number) => at(s, q, mimosaAxis);
+export const mimosaLaneCentre = (sign: number) => (sign > 0 ? 2.8 : -0.97);
+
+// The dividing stripe and the edge of the parking bays depart from
+// the graph axis. Use the same lane for the player, map and traffic.
+// Transition back to the imported offsets outside the two platforms.
+export function mimosaLane(i: number, t: number, p: Pose) {
+  const links = [0, 43.7, 73.65, 92.59, 106.32, 197.2];
+  const j = Math.abs(i) - 56859;
+  if (j < 0 || j + 1 >= links.length) return p;
+  const u = blend(links[j], links[j + 1], i > 0 ? t : 1 - t);
+  // The outgoing kerb narrows at u=138. Finish moving inwards before
+  // the seam at 154. The opposite approach still has a parking bay.
+  const length = i > 0 ? 29 : 36;
+  const x = u < 73.65 ? u / 29 : ((i > 0 ? 162 : 184) - u) / length;
+  if (x <= 0) return p;
+  const b = Math.min(1, x),
+    w = b * b * (3 - 2 * b);
+  const point = frame(p, mimosaAxis);
+  const centre = mimosaLaneCentre(i);
+  const across =
+    (centre - point.q) * 6 * b * (1 - b) * (u < 73.65 ? 1 / 29 : -1 / length);
+  const slope = Math.tan(p.yaw - mimosaAxis.yaw) * (1 - w) + across;
+  const pos = position(blend(point.u, u, w), blend(point.q, centre, w));
+  return {
+    ...pos,
+    yaw: mimosaAxis.yaw + (i < 0 ? Math.PI : 0) + Math.atan(slope),
+  };
+}
 const local = (p: Point): Pair => [p.x - mimosaCentre.x, p.z - mimosaCentre.z];
 const relative = (s: number, q: number) => local(position(s, q));
 export const mimosaPoint = (x: number, z: number) => ({
@@ -74,11 +102,23 @@ export function mimosaSlab(x: number, z: number, d: number) {
 const profile = groundProfile<Network>(-20, 155, (s) => position(s, 0));
 export function mimosaHeight(net: Network, x: number, z: number, base: number) {
   const { u, q } = frame({ x, z }, mimosaAxis);
-  const w = ease(u, -18, 1) * ease(u, 154, 132) * ease(Math.abs(q), 9, 5.1);
+  // At Gardenia there is no kerb across the two mouths. A short
+  // crossfall blend here used to make a dip right under the turning
+  // wheels. Extend the transition along each access while retaining the
+  // original surface beyond the returns and at both zebra crossings.
+  const side = Math.abs(q);
+  if (side >= 18) return base;
+  const centre = q < 0 ? 93.65 + 0.027 * q : 92.47 - 0.146 * q;
+  const mouth = ease(Math.abs(u - centre), 10, 4);
+  const local = ease(side, 9, 5.1);
+  const reach = blend(local, ease(side, 18, 3.8), mouth);
+  const w = ease(u, -18, 1) * ease(u, 154, 132) * reach;
   if (!w) return base;
+  const drop = Math.max(0, side - 4);
+  const crown = side - (mouth * drop * drop) / (drop + 2);
   return blend(
     base,
-    interpolate(profile(net), u) - 0.017 * (Math.hypot(q, 0.8) - 0.8),
+    interpolate(profile(net), u) - 0.017 * (Math.hypot(crown, 0.8) - 0.8),
     w,
   );
 }

@@ -1,3 +1,4 @@
+import { mimosaPavement } from "../../core/mimosa.ts";
 import { profesorPavement } from "../../core/profesor-road.ts";
 import { doblePavement } from "../../core/diego-norte.ts";
 import { FreeCamera } from "./free-camera.ts";
@@ -1292,6 +1293,7 @@ export async function drive(
               net.node(net.from(Math.abs(edge))).z,
             );
     const flare =
+      mimosaPavement(c) ||
       profesorPavement(c) ||
       doblePavement(c) ||
       miniPavement(r[0], c) ||

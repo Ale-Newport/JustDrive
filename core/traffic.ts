@@ -1,3 +1,10 @@
+import {
+  chooseGarden,
+  gardenTravel,
+  gardenGap,
+  onGarden,
+  gardenEntries,
+} from "./gardenia.ts";
 import { ojeda } from "./ojeda.ts";
 import {
   chooseOjeda,
@@ -459,6 +466,15 @@ export class Traffic {
         this.service.runs.some((r) => r.path.junctions.has(net.to(i)))
       )
         continue;
+      // Create turning cars before their decision point, never halfway
+      // between the guide's tangents on the short sides of Gardenia.
+      if (
+        Math.abs(i) === 56958 ||
+        Math.abs(i) === 202573 ||
+        i === -202572 ||
+        (gardenEntries.includes(i) && (1 - t) * net.len(i) < 10)
+      )
+        continue;
       const pos = approachLane(net, i, t);
       // A short exit can begin right on a zebra. Even when the next
       // control is far away, do not insert a car over someone crossing.
@@ -674,6 +690,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          chooseGarden(net, i, a.next, this.random) ??
           archTurn(net, i, a.next) ??
           chooseOjeda(net, i, this.random) ??
           chooseGregorio(net, i, this.random) ??
@@ -798,6 +815,7 @@ export class Traffic {
           Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
         );
       if (
+        gardenEntries.includes(a.next) ||
         ojedaEntries.includes(a.next) ||
         gregorioEntries.includes(a.next) ||
         profesorEntries.includes(a.next)
@@ -873,12 +891,19 @@ export class Traffic {
       if (a.lane) {
         if (
           !onRada(a.lane) &&
+          !onGarden(a.lane) &&
           (flickRoute(a.lane) ||
             !alferez.ways.includes(r[0]) ||
             distance(alferez, a) < 25 ||
             feriaRing.has(net.way(a.lane.edges[1].edge)[0]))
         )
           target = Math.min(target, 4.35);
+        if (onGarden(a.lane)) {
+          const { garden: g } = a.lane;
+          const s = gardenTravel(a.lane, a.t);
+          target = Math.min(target, g.pace(s, this.wet));
+          a.indicator = s > g.yieldAt - 13 && s < g.split + 6 ? g.signal : 0;
+        }
         if (onEstate(a.lane)) {
           const g = a.lane;
           const s = g.index ? g.length - d : g.edges[0].length - d;
@@ -921,6 +946,9 @@ export class Traffic {
       if (i === -224660 && a.next === -224670)
         target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
+        (onGarden(a.lane)
+          ? gardenGap(a.lane, a.t, [...this.agents, player, ...buses])
+          : undefined) ??
         (nearEstateTurn(i)
           ? estateReserve(net, a, [...this.agents, player, ...buses], d)
           : undefined) ??
@@ -1039,9 +1067,12 @@ export class Traffic {
         const ahead = applies(net, a.next),
           distance =
             d +
-            ((a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
-              ? a.lane.edges[1].length
-              : undefined) ??
+            ((onGarden(a.lane) &&
+            a.lane.edges[a.lane.index + 1]?.edge === a.next
+              ? a.lane.edges[a.lane.index + 1].length
+              : a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
+                ? a.lane.edges[1].length
+                : undefined) ??
               net.diaz.get(a.next)?.length ??
               circleLink(net, a.next)?.length ??
               (curve ? courtGuide(net, a.next)?.length : undefined) ??
@@ -1493,7 +1524,8 @@ export class Traffic {
         // The reservation already keeps their swept paths separated.
         if (
           plannedCar(b) &&
-          ((onPilar(a.lane) && onPilar(b.lane)) ||
+          ((onGarden(a.lane) && onGarden(b.lane)) ||
+            (onPilar(a.lane) && onPilar(b.lane)) ||
             (flickRoute(a.lane) && flickRoute(b.lane)) ||
             (isPirez(a.lane) && isPirez(b.lane))) &&
           a.lane.edges[0].edge !== b.lane.edges[0].edge &&

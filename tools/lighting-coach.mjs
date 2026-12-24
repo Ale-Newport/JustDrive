@@ -72,7 +72,14 @@ try {
     return async ([u, cab, lights]) => {
       const edge = u > 44 ? 56860 : 56859;
       const pose =
-        u === 52 ? net.point(edge, 0.28, true) : at(u, 1.38, mimosaAxis);
+        // Fixed reference pose from the original approach, independent of lane updates.
+        u === 52
+          ? {
+              x: 45771.94533672891,
+              z: 9951.378110975671,
+              yaw: 2.24501589263199,
+            }
+          : at(u, 1.38, mimosaAxis);
       const car = vehicle(0, pose);
       const distance = hullDistance(
         bodyCenter(car, cars[0]),

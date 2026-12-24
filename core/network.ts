@@ -1,4 +1,9 @@
-import { nearMimosa, mimosaContact, mimosaHeight } from "./mimosa.ts";
+import {
+  nearMimosa,
+  mimosaContact,
+  mimosaHeight,
+  mimosaLane,
+} from "./mimosa.ts";
 import {
   ojedaContact,
   nearOjeda,
@@ -1071,11 +1076,12 @@ export class Network {
         ? Math.sign(i) * patios.lugo.offset
         : (width(r) * (1 - (through && lanes(r) >= 4 ? 3 : 1) / lanes(r))) / 2
       : 0;
-    return {
+    const p = {
       x: a.x + (b.x - a.x) * t - Math.sin(yaw) * off,
       z: a.z + (b.z - a.z) * t + Math.cos(yaw) * off,
       yaw,
     };
+    return lane && r[0] === 159437280 ? mimosaLane(i, t, p) : p;
   }
   near(x: number, z: number, r: number) {
     const ids = new Set<number>();

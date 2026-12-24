@@ -8,13 +8,13 @@ const control = (p: Pose, d: number): Pair => {
   const { u, q } = frame(at(d, 0, p), axis);
   return [u, q];
 };
-const join = (p: Pose, q: Pose, a: number, b: number) => [
+export const join = (p: Pose, q: Pose, a: number, b: number) => [
   control(p, 0),
   control(p, a),
   control(q, -b),
   control(q, 0),
 ];
-const knot = (s: number, q: number, yaw = 0) => ({
+export const knot = (s: number, q: number, yaw = 0) => ({
   ...at(s, q, axis),
   yaw: axis.yaw + (yaw * Math.PI) / 180,
 });
