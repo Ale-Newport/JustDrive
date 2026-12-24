@@ -352,7 +352,12 @@ test("Violeta · tres colas, cinco coches y un jugador ocupando el centro del cr
     ),
   );
 });
-function driveToCrossing(t: TestContext, nardo: boolean) {
+function driveToCrossing(t: TestContext, nardo: boolean, service = false) {
+  let nearestBus = Infinity,
+    nearestCar = Infinity,
+    nearestWalker = Infinity,
+    maxWait = 0,
+    passed = 0;
   const crossing = nardo ? hortensiaWalk : violetaWalk;
   const dest = nardo ? 159651 : 30850;
   let min = Infinity,
@@ -362,7 +367,7 @@ function driveToCrossing(t: TestContext, nardo: boolean) {
     runs = 0,
     touched = 0,
     maxRoll = 0;
-  for (const edge of nardo ? nardoEntries : violetaEntries)
+  for (const edge of service ? [30851] : nardo ? nardoEntries : violetaEntries)
     for (const wet of [false, true])
       for (const [index, spec] of cars.entries()) {
         const guide = violetaRoute(net, edge, dest)!.violeta;
@@ -383,6 +388,20 @@ function driveToCrossing(t: TestContext, nardo: boolean) {
                 );
         const departure = guide.hold - (nardo ? 10 : 5);
         const c = vehicle(index, path(departure));
+        const traffic = service ? new Traffic(net, 0, 85, wet) : undefined;
+        if (traffic) {
+          traffic.service.runs = lines.map(
+            (p, j) =>
+              new Bus(p, p.junctions.get(net.to(edge))! - (j ? 34 : 31), 4),
+          );
+          traffic.agents.push(
+            driver(30851, -229030, 2, 34),
+            driver(30851, 159648, 5, 45),
+          );
+        }
+        let holding = service,
+          waited = 0;
+        const waitAt = net.len(edge) - 7;
         c.gear = 1;
         const u = { steer: 0, gas: 0, brake: 0, hand: false, clutch: 0 };
         let pos = departure - spec.base * spec.staticFront,
@@ -393,7 +412,7 @@ function driveToCrossing(t: TestContext, nardo: boolean) {
           rim = 0,
           margin = 0,
           paint = 0;
-        for (let n = 0; n < 29 / step; n++) {
+        for (let n = 0; n < (service ? 80 : 29) / step; n++) {
           const rear = at(-spec.staticFront * spec.base, 0, c);
           pos += frame(rear, path(pos)).u;
           const target = path(pos + 3.45);
@@ -412,14 +431,67 @@ function driveToCrossing(t: TestContext, nardo: boolean) {
             -step * 2.6,
             step * 2.6,
           );
-          const left = restart
-            ? Infinity
-            : guide.length -
-              guide.exit +
-              net.len(dest) -
-              crossing.setback -
-              pos -
-              (spec.base + spec.length) / 2;
+          if (traffic && n % 4 === 0) {
+            traffic.school.tick(
+              n * step,
+              c,
+              traffic.agents,
+              traffic.service.actors,
+            );
+            traffic.tick(
+              4 * step,
+              n * step,
+              c,
+              pos < guide.length
+                ? edge
+                : pos < guide.length - guide.exit + net.len(dest)
+                  ? dest
+                  : 159652,
+            );
+            const centre = bodyCenter(c, spec);
+            for (const b of traffic.service.actors)
+              nearestBus = Math.min(
+                nearestBus,
+                hullDistance(centre, spec, b, busBody),
+              );
+            for (const a of traffic.agents)
+              nearestCar = Math.min(
+                nearestCar,
+                hullDistance(centre, spec, a, cars[trafficModel(a.slot!)]),
+              );
+            for (const w of traffic.school.walkers)
+              if (
+                w.crossingNode === crossing.node &&
+                w.progress > 0 &&
+                w.progress < 1
+              )
+                nearestWalker = Math.min(
+                  nearestWalker,
+                  hullDistance(centre, spec, w, { width: 0.55, length: 0.55 }),
+                );
+            if (
+              holding &&
+              waited > 120 &&
+              traffic.service.runs.every(
+                (b) =>
+                  b.actor.travel - b.path.junctions.get(net.to(edge))! > 13,
+              )
+            ) {
+              holding = false;
+              maxWait = Math.max(maxWait, waited * step);
+              passed += 2;
+            }
+          }
+          const left = holding
+            ? waitAt - pos - (spec.base + spec.length) / 2
+            : restart
+              ? Infinity
+              : guide.length -
+                guide.exit +
+                net.len(dest) -
+                crossing.setback -
+                pos -
+                (spec.base + spec.length) / 2;
           const speed = Math.min(
             pos < guide.length ? (wet ? 3.05 : 3.47) : wet ? 5.4 : 5.95,
             Math.sqrt(Math.max(0, 3.8 * (left - 1.6))),
@@ -454,6 +526,10 @@ function driveToCrossing(t: TestContext, nardo: boolean) {
           for (const [w, p] of plane.patches!.entries()) {
             if ((p.paintShare ?? 0) > 0.1) paint++;
             if (n > 50) load = Math.min(load, c.tyres[w].load);
+          }
+          if (holding) {
+            if (left < 2.1 && Math.abs(c.v) < 0.04) waited++;
+            continue;
           }
           if (restart) {
             if (frame(centre, crossing.axis).u > 10) {
@@ -508,6 +584,17 @@ function driveToCrossing(t: TestContext, nardo: boolean) {
     JSON.stringify({ runs, min, max, error, load, touched, maxRoll }),
   );
 
+  if (service) {
+    const summary = { nearestBus, nearestCar, nearestWalker, maxWait, passed };
+    t.diagnostic(JSON.stringify(summary));
+    assert.ok(
+      passed === 48 &&
+        nearestBus > 1.5 &&
+        nearestCar > 0.5 &&
+        nearestWalker > 1 &&
+        maxWait > 2,
+    );
+  }
   return { runs, touched, error, load, maxRoll, min, max };
 }
 test("Hortensia · frenada después del giro en los doce coches, con suelo seco y mojado", (t) => {
@@ -828,4 +915,9 @@ test("Nardo · tráfico cruzado, peatón en Hortensia y encuentro con las dos gu
         r.held > 0,
       JSON.stringify(r),
     );
+});
+test("Nardo · el jugador espera a las dos guaguas con dos coches detrás y vuelve a frenar en Hortensia", (t) => {
+  const { runs, touched } = driveToCrossing(t, true, true);
+  assert.equal(runs, 24);
+  assert.equal(touched, runs);
 });
