@@ -1,3 +1,4 @@
+import { gregorioPavement } from "../../core/gregorio.ts";
 import { profesorMast } from "./profesor.ts";
 import { profesorPavement } from "../../core/profesor-road.ts";
 import { waste as diegoBins } from "../../core/diego-norte.json";
@@ -181,6 +182,7 @@ export function leafTexture() {
 // conflicting scenery rather than moving its georeferenced coordinates.
 export function intrudes(net: Network, x: number, z: number) {
   if (
+    gregorioPavement({ x, z }) ||
     profesorPavement({ x, z }) ||
     doblePavement({ x, z }) ||
     avenueAccess({ x, z })
@@ -762,6 +764,11 @@ export function streets(
       intrudes(net, x, z)
     )
       continue;
+    if (id >= 11170773684 && id <= 11170773687) {
+      datePalm(props, x, y + 0.07, z, 6.6 + rand() * 3.7, id, quality === 2);
+      trunks.push({ x, z, radius: 0.24 });
+      continue;
+    }
     if (
       id === 31508278 &&
       x === 44962.2 &&

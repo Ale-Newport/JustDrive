@@ -230,34 +230,37 @@ try {
         const { valeriano } = await import("/core/valeriano.ts");
         const { profesorPoint } = await import("/core/profesor-road.ts");
         const { archAxis } = await import("/core/archivero.ts");
+        const { gregorioPoint } = await import("/core/gregorio.ts");
         const pointAt = (u, q) =>
-          name.startsWith("diegoPilarRingPaseo")
-            ? at(u, q, archAxis)
-            : /^diegoPilarRing[A-Z]/.test(name)
-              ? { ...profesorPoint(u, q), yaw: 0 }
-              : pilar
-                ? pilarPoint(u, q)
-                : name.startsWith("paseoFront")
-                  ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
-                  : doble
-                    ? doblePoint(u, q)
-                    : diego
-                      ? diegoPoint(u, q)
-                      : school && name.startsWith("sack")
-                        ? sackPoint(u, q)
-                        : school && name.startsWith("hill")
-                          ? hillPoint(u, q)
-                          : school && name.startsWith("pitch")
-                            ? courtPoint(u, q)
-                            : local
-                              ? at(u, q, local)
-                              : a
-                                ? radial(a, u, q)
-                                : at(
-                                    u,
-                                    q,
-                                    central || feria ? signal : homeSite,
-                                  );
+          name.startsWith("diegoPilarGregorio")
+            ? { ...gregorioPoint(u, q), yaw: 0 }
+            : name.startsWith("diegoPilarRingPaseo")
+              ? at(u, q, archAxis)
+              : /^diegoPilarRing[A-Z]/.test(name)
+                ? { ...profesorPoint(u, q), yaw: 0 }
+                : pilar
+                  ? pilarPoint(u, q)
+                  : name.startsWith("paseoFront")
+                    ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+                    : doble
+                      ? doblePoint(u, q)
+                      : diego
+                        ? diegoPoint(u, q)
+                        : school && name.startsWith("sack")
+                          ? sackPoint(u, q)
+                          : school && name.startsWith("hill")
+                            ? hillPoint(u, q)
+                            : school && name.startsWith("pitch")
+                              ? courtPoint(u, q)
+                              : local
+                                ? at(u, q, local)
+                                : a
+                                  ? radial(a, u, q)
+                                  : at(
+                                      u,
+                                      q,
+                                      central || feria ? signal : homeSite,
+                                    );
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : pilar
@@ -1865,6 +1868,10 @@ try {
             await import("/tools/check-street-light.mjs");
           coverage = checkStreetLight(view.world, low);
         }
+        if (name === "diegoPilarGregorioPlan") {
+          const { checkGregorio } = await import("/tools/check-gregorio.mjs");
+          coverage = checkGregorio(view.world, net);
+        }
         if (name === "diegoPilarRingPlan") {
           // The western seam extends across sector 285. In the nine-sector
           // renderer, centre the mesh inspection one sector further west.
@@ -2955,6 +2962,51 @@ try {
           [-324, 181, 1.2],
           23,
         ],
+        ["diegoPilarGregorioPlan", 229004, 2, [0, 0, 124], [0, -0.01, 0], 23],
+        ["diegoPilarGregorioVista", 229004, 2, [-28, 66, 34], [1, 1, 1], 23],
+        [
+          "diegoPilarGregorioNorte",
+          229004,
+          2,
+          [16, -48, 1.56],
+          [6, -26, 1.3],
+          23,
+        ],
+        ["diegoPilarGregorioSur", 229004, 2, [2, 60, 1.57], [5, 30, 1.03], 23],
+        [
+          "diegoPilarGregorioOeste",
+          229004,
+          2,
+          [-53, -20, 1.66],
+          [-25, -6, 1.29],
+          23,
+        ],
+        [
+          "diegoPilarGregorioPaseo",
+          229004,
+          2,
+          [47, 25, 1.69],
+          [19, 6, 1.45],
+          23,
+        ],
+        [
+          "diegoPilarGregorioIsla",
+          229004,
+          2,
+          [21, -26, 1.65],
+          [-9, -16, 3.8],
+          23,
+        ],
+        [
+          "diegoPilarGregorioManzanilla",
+          229004,
+          2,
+          [-43, 43, 1.63],
+          [-21, 15, 1.12],
+          23,
+        ],
+        ["diegoPilarGregorioJuan", 229004, 2, [30, -53, 12], [-4, -3, 1.5], 23],
+        ["diegoPilarGregorioFelo", 229004, 2, [-8, 18, 8], [-15, 62, 1.25], 23],
         [
           "diegoPilarRingWalk",
           30840,
@@ -4387,6 +4439,7 @@ try {
       assert.ok(Math.min(...row.contrast) > 15);
     }
     const archWay = {
+      229004: 1327239083,
       20883: 32879957,
       20884: 32879957,
       20888: 32879977,

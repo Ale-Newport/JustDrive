@@ -215,6 +215,14 @@ function pilarPlan() {
   // The downhill run keeps gaining speed after the accelerator is
   // released. Brake at the first 10 m indication so the front of the
   // compact stays behind the line 20 m from the initial reference.
+  if (has("--gregorio-north") || has("--gregorio-south"))
+    return {
+      first: 10,
+      second: 16,
+      hold: "0.00",
+      end: "0.02",
+      range: [14, 23],
+    };
   if (has("--arch-descent"))
     return {
       first: 10,

@@ -23,6 +23,7 @@ try {
       const { albahacaWalk, albahacaBars, albahacaStripes, albahacaBands } =
         await import("/core/albahaca-norte.ts");
       const { archCrossings: archWalks } = await import("/core/archivero.ts");
+      const { gregorio, gregorioWalks } = await import("/core/gregorio.ts");
       const { profesorGive } = await import("/core/profesor-road.ts");
       const { profesorRing, profesorArcs } =
         await import("/core/profesor-ring.ts");
@@ -65,6 +66,8 @@ try {
         "Subida junto al paseo",
         "Bajada desde Gregorio Toledo",
         "Subida hacia Gregorio Toledo",
+        "Entrada desde Juan Carlos I",
+        "Entrada desde Pintor Felo Monzón",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -210,6 +213,26 @@ try {
             else
               throw new Error(JSON.stringify({ j, a, b, centre: map.center }));
         }
+        let gregorioPaint = 0;
+        for (const w of gregorioWalks) {
+          map.focus(w.axis, 12);
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (const { a, b } of [...w.marks, ...w.stops]) {
+            if (
+              [0.31, 0.5, 0.69].some((t) =>
+                ink([
+                  gregorio.x + a[0] + (b[0] - a[0]) * t - 46365.48,
+                  gregorio.z + a[1] + (b[1] - a[1]) * t - 10128.6,
+                ]),
+              )
+            )
+              gregorioPaint++;
+            else
+              throw new Error(
+                JSON.stringify({ w: w.node, a, b, centre: map.center }),
+              );
+          }
+        }
         // In the six-storey block the central courtyard cuts through
         // the coloured roof. Sample both on the same scanline.
         const centre = { x: 45757.9, z: 10366.3 };
@@ -225,6 +248,7 @@ try {
         };
         const building = tiled(-6) && tiled(5) && !tiled(0);
         rows.push({
+          gregorioPaint,
           building,
           albahaca,
           archivero,
@@ -252,13 +276,14 @@ try {
         r.starts,
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
-          30840, -30840, 20884, 20889, 20883, 20889,
+          30840, -30840, 20884, 20889, 20883, 20889, 19390, 56575,
         ],
       );
       assert.equal(r.divider, 19);
       assert.equal(r.give, 19);
       assert.equal(r.albahaca, 18);
       assert.equal(r.archivero, 47);
+      assert.equal(r.gregorioPaint, 72);
       assert.equal(r.building, true);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);

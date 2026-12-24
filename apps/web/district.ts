@@ -1,3 +1,10 @@
+import {
+  gregorio,
+  gregorioOutline,
+  gregorioPaint,
+  gregorioRims,
+} from "../../core/gregorio.ts";
+import gregorioSurvey from "../../core/gregorio.json";
 import archBuildings from "../../core/archivero-bloques.json";
 import { archTrees } from "../../core/archivero.ts";
 import {
@@ -88,6 +95,23 @@ export function district(net: Network) {
     paint = new Map<number, Path2D>(),
     gold = new Map<number, Path2D>();
   const anchor = pilarPoint(0, 0);
+  const roundabout = new Path2D(),
+    medians = new Path2D(),
+    roadInk = new Map<number, Path2D>();
+  for (const p of gregorioOutline) roundabout.lineTo(...p);
+  roundabout.closePath();
+  for (const k of [0, 4, 7]) {
+    const row = gregorioRims[k];
+    medians.moveTo(...row[0]);
+    for (const p of row.slice(1)) medians.lineTo(...p);
+    medians.closePath();
+  }
+  for (const { a, b, width } of gregorioPaint) {
+    const row = roadInk.get(width) ?? new Path2D();
+    row.moveTo(...a);
+    row.lineTo(...b);
+    roadInk.set(width, row);
+  }
   const profesorDeck = new Path2D(),
     profesorDivider = new Path2D();
   for (const p of profesorOutline) profesorDeck.lineTo(...p);
@@ -272,6 +296,33 @@ export function district(net: Network) {
       ctx.strokeStyle = "#fcf5dd";
       ctx.lineWidth = Math.max(0.17, 1.35 / scale);
       ctx.stroke(profesorDivider);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(gregorio.x, gregorio.z);
+      ctx.fillStyle = "#717276";
+      ctx.fill(roundabout);
+      ctx.fillStyle = "#b9b19d";
+      ctx.fill(medians);
+      ctx.beginPath();
+      ctx.arc(0, 0, gregorio.radius, 0, 2 * Math.PI);
+      ctx.fillStyle = "#55764b";
+      ctx.fill();
+      ctx.strokeStyle = "#ddd9c5";
+      ctx.lineWidth = 0.28;
+      ctx.stroke();
+      ctx.lineCap = "butt";
+      ctx.lineWidth = 2.77;
+      ctx.strokeStyle = "#653540";
+      for (const [a, b] of gregorioSurvey.beds) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 21.87, (a * Math.PI) / 180, (b * Math.PI) / 180);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#fcf5dd";
+      for (const [w, row] of roadInk) {
+        ctx.lineWidth = w;
+        ctx.stroke(row);
+      }
       ctx.restore();
       ctx.save();
       ctx.translate(anchor.x, anchor.z);

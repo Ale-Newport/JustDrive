@@ -1,3 +1,4 @@
+import { gregorioWalks } from "../../core/gregorio.ts";
 import { archCrossings as archWalks } from "../../core/archivero.ts";
 import { albahacaWalk } from "../../core/albahaca-norte.ts";
 import busLine from "../../core/transit.json";
@@ -278,7 +279,7 @@ export class Island {
       ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
         (s > 1.3 &&
           X(46400) > 0 &&
-          X(45734) < w &&
+          X(45672) < w &&
           Y(10560) > 0 &&
           Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
@@ -426,13 +427,18 @@ export class Island {
         ...pilarWalks,
         albahacaWalk,
         ...archWalks,
+        ...gregorioWalks,
       ]) {
         const p = at(u, 0, axis),
           x = X(p.x),
           y = Y(p.z);
         const a = Math.abs(Math.sin(axis.yaw)),
           b = Math.abs(Math.cos(axis.yaw));
-        const margin = archWalks.some((w) => w.axis === axis) ? 7.4 : 3.6;
+        const margin = [...archWalks, ...gregorioWalks].some(
+          (w) => w.axis === axis,
+        )
+          ? 7.4
+          : 3.6;
         const dx = (half * a + margin * b) * s,
           dy = (half * b + margin * a) * s;
         crossings.push([x - dx, y - dy, x + dx, y + dy]);

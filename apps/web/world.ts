@@ -1,3 +1,9 @@
+import { gregorioScene, gregorioFinish } from "./gregorio.ts";
+import {
+  gregorioTrim,
+  gregorioWalks,
+  gregorioWays,
+} from "../../core/gregorio.ts";
 import { archBlocks, insideBuilding } from "../../core/archivero-blocks.ts";
 import { archResidence, archCourts } from "./archivero-blocks.ts";
 import { archCars } from "../../core/archivero.ts";
@@ -601,6 +607,7 @@ export class Batch {
      ${islandFinish}
      ${penichetFinish}
      ${pilarFinish}
+     ${gregorioFinish}
      ${profesorFinish}
      ${feriaShader}`
          : ""
@@ -2035,6 +2042,14 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality,
       );
+    if (net.palmas && cx >= 285 && cx <= 286 && cz >= 63 && cz <= 64)
+      gregorioScene(
+        b,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
     if (net.palmas && cx >= 285 && cx <= 286 && cz >= 64 && cz <= 65)
       archCourts(b, net, inside);
     if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
@@ -2063,6 +2078,7 @@ export class World {
         net.ramp.byEdge.has(i) ||
         net.bends.byEdge.has(i) ||
         net.bends.accessRoad(i) ||
+        gregorioWays.has(net.way(i)[0]) ||
         profesorWays.has(net.way(i)[0]) ||
         ringWays.has(net.way(i)[0]) ||
         roundWays.has(net.way(i)[0])
@@ -2204,6 +2220,7 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
+        gregorioTrim(i, l) ??
         profesorTrim(i, l) ??
         pilarTrim(i, l) ??
         dobleTrim(i, l) ??
@@ -2691,6 +2708,7 @@ export class World {
             !flickWalk(control[1]) &&
             !farinosZebras.has(control[1]) &&
             !mallZebras.has(control[1]) &&
+            !gregorioWalks.some((w) => w.node === control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
