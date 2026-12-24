@@ -1,4 +1,5 @@
 import { nardoPaint } from "../core/nardo.ts";
+import { acaciaPaint, acaciaWalks } from "../core/acacia.ts";
 import { violetaPaint } from "../core/violeta.ts";
 import {
   mimosaPoint,
@@ -10,19 +11,34 @@ import { at } from "../core/light-frame.ts";
 import { albahacaSlab } from "../core/albahaca-norte.ts";
 import { meshProbe } from "./check-hill.mjs";
 
-export function checkMimosa(world, net) {
-  const { check, samples, gaps, errors } = meshProbe(
+export const checkMimosa = (world, net) =>
+  inspect(
     world,
-    45696,
-    45894,
-    9884,
-    10052,
-    true,
+    net,
+    [45696, 45894, 9884, 10052],
+    [-64, 121, -74, 89],
+    [...mimosaPaint, ...violetaPaint, ...nardoPaint],
+    districtWalks.filter((w) => !acaciaWalks.includes(w)),
   );
+// Look at one half of the street per view, where every sector is loaded.
+export const checkAcacia = (world, net, east) => {
+  const box = east ? [148, 226, -178, -68] : [98, 176, -128, -44];
+  const own = ([x, z]) => x > box[0] && x < box[1] && z > box[2] && z < box[3];
+  return inspect(
+    world,
+    net,
+    [45770 + box[0], 45770 + box[1], 9960 + box[2], 9960 + box[3]],
+    box,
+    acaciaPaint.filter((m) => own(m.a) && own(m.b)),
+    [acaciaWalks[Number(east)]],
+  );
+};
+function inspect(world, net, area, [west, east, north, south], marks, walks) {
+  const { check, samples, gaps, errors } = meshProbe(world, ...area, true);
   const test = (p, h, key, tol = 0.024) =>
     check(p, net.height(p.x, p.z) + h, key, tol, 0.38);
-  for (let u = -64; u <= 121; u += 0.28)
-    for (let v = -74; v <= 89; v += 0.31) {
+  for (let u = west; u <= east; u += 0.28)
+    for (let v = north; v <= south; v += 0.31) {
       const p = mimosaPoint(u, v);
       if (
         mimosaPavement(p) &&
@@ -38,7 +54,7 @@ export function checkMimosa(world, net) {
   for (const {
     a: [x, z],
     b: [u, v],
-  } of [...mimosaPaint, ...violetaPaint, ...nardoPaint])
+  } of marks)
     for (let i = 1; i <= 5; i++)
       test(
         mimosaPoint(x + ((u - x) * i) / 6, z + ((v - z) * i) / 6),
@@ -46,7 +62,7 @@ export function checkMimosa(world, net) {
         "paint",
         0.01,
       );
-  for (const w of districtWalks)
+  for (const w of walks)
     for (const d of [-1, 1])
       for (let i = 0; i < 60; i++) {
         const depth = 0.07 + i * 0.024;

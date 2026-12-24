@@ -5,10 +5,11 @@ import { gardenBar } from "./violeta.ts";
 import { join } from "./mimosa-line.ts";
 import { path, type Lane } from "./ring-lanes.ts";
 import { turnPace } from "./gardenia.ts";
+import { acaciaGap } from "./acacia-lanes.ts";
 
 export const violetaEntries = [30849, -56957, 56956];
 export const nardoEntries = [229030, -159648, 30851];
-export const guidedEntries = [...violetaEntries, ...nardoEntries];
+export const guidedEntries = [...violetaEntries, ...nardoEntries, 56949];
 export function violetaRoute(net: Network, source: number, dest: number) {
   const nardo = nardoEntries.includes(source);
   const a = (nardo ? nardoEntries : violetaEntries).indexOf(source);
@@ -80,6 +81,7 @@ export function violetaRoute(net: Network, source: number, dest: number) {
     violeta: {
       a,
       nardo,
+      acacia: false,
       main,
       hold,
       exit,
@@ -90,12 +92,17 @@ export function violetaRoute(net: Network, source: number, dest: number) {
     },
   };
 }
-type Guide = NonNullable<ReturnType<typeof violetaRoute>>;
+export type Guide = NonNullable<ReturnType<typeof violetaRoute>>;
 export function onVioleta(lane?: Lane): lane is Guide {
   return !!lane && "violeta" in lane;
 }
 
-type Actor = Pose & { v?: number; lane?: Lane; t?: number; bus?: number };
+export type Actor = Pose & {
+  v?: number;
+  lane?: Lane;
+  t?: number;
+  bus?: number;
+};
 // Distances relative to the centre line of Nardo. The two directions
 // of line 35 share this road. Do not hold a turning car behind the bus
 // which is itself following that car, or behind an opposite through lane.
@@ -146,6 +153,7 @@ function nardoConflict(
 // Reserve the common swept area until the tail clears the turn. Arrival
 // order on each arm is measured along the path, including past its apex.
 export function violetaGap(l: Guide, t: number, vehicles: Actor[]) {
+  if (l.violeta.acacia) return acaciaGap(l, t, vehicles);
   const g = l.violeta,
     s = t * g.length,
     room = g.hold - s;

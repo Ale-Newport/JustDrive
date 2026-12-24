@@ -1,4 +1,9 @@
 import { nardoOutline, nardoPaint } from "../../core/nardo.ts";
+import {
+  acaciaOutline,
+  acaciaPaint,
+  type AcaciaMark,
+} from "../../core/acacia.ts";
 import { violetaOutline, violetaPaint } from "../../core/violeta.ts";
 import { mimosaOutline, mimosaPoint, mimosaPaint } from "../../core/mimosa.ts";
 import {
@@ -129,7 +134,12 @@ export function district(net: Network) {
       juanPaint.set(width, shape);
     }
   }
-  for (const outline of [mimosaOutline, violetaOutline, nardoOutline]) {
+  for (const outline of [
+    mimosaOutline,
+    violetaOutline,
+    nardoOutline,
+    acaciaOutline,
+  ]) {
     for (const [i, v] of outline.entries()) {
       const { x, z } = mimosaPoint(...v);
       if (!i) juanDeck.moveTo(x, z);
@@ -137,17 +147,20 @@ export function district(net: Network) {
     }
     juanDeck.closePath();
   }
-  for (const { a, b, width } of [
+  const acaciaInk = new Map<number, Path2D>();
+  for (const { a, b, width, yellow } of [
     ...mimosaPaint,
     ...violetaPaint,
     ...nardoPaint,
-  ]) {
-    const shape = juanPaint.get(width) ?? new Path2D(),
+    ...acaciaPaint,
+  ] as AcaciaMark[]) {
+    const ink = yellow ? acaciaInk : juanPaint,
+      shape = ink.get(width) ?? new Path2D(),
       p = mimosaPoint(...a),
       q = mimosaPoint(...b);
     shape.moveTo(p.x, p.z);
     shape.lineTo(q.x, q.z);
-    juanPaint.set(width, shape);
+    ink.set(width, shape);
   }
   const ojedaDeck = new Path2D(),
     ojedaMedians = new Path2D(),
@@ -384,6 +397,11 @@ export function district(net: Network) {
       ctx.strokeStyle = "#fcf5dd";
       ctx.lineCap = "butt";
       for (const [w, row] of juanPaint) {
+        ctx.lineWidth = w;
+        ctx.stroke(row);
+      }
+      ctx.strokeStyle = "#f1bc49";
+      for (const [w, row] of acaciaInk) {
         ctx.lineWidth = w;
         ctx.stroke(row);
       }

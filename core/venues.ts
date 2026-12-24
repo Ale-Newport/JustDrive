@@ -1,4 +1,11 @@
 import { mimosaAxis } from "./mimosa.ts";
+import {
+  acaciaAxis,
+  acaciaCentre,
+  acaciaLane,
+  acaciaWay,
+  hortensiaWay,
+} from "./acacia.ts";
 import { ojedaWalks } from "./ojeda.ts";
 import { juanRoads } from "./juan-carlos.ts";
 import { gregorioWalks } from "./gregorio.ts";
@@ -823,6 +830,20 @@ export const venues: (Point & {
     area: "Siete Palmas",
     ...at(91.28, -38, mimosaAxis),
     road: at(92.83, -38, mimosaAxis),
+  },
+  {
+    name: "Hortensia · Cruce con Acacia",
+    way: hortensiaWay,
+    area: "Siete Palmas",
+    ...at(-42, acaciaCentre(-42), acaciaAxis),
+    road: at(-42, 0, acaciaAxis),
+  },
+  {
+    name: "Acacia · STOP hacia Hortensia",
+    way: acaciaWay,
+    area: "Siete Palmas",
+    ...at(-30, -0.07, acaciaLane),
+    road: at(-30, 0, acaciaLane),
   },
   ...juanRoads.map((r, i) => ({
     name: i

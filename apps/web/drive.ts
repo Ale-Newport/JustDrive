@@ -46,6 +46,7 @@ import { meetingDriver } from "../../core/terrace-meeting.ts";
 import { hillWalker } from "../../core/hill-walker.ts";
 import { northPavement } from "../../core/alferez-norte.ts";
 import { barryStop, BarryStop } from "../../core/barry.ts";
+import { AcaciaStop } from "../../core/acacia.ts";
 import { nearNorth, northSurvey, NorthStop } from "../../core/norte-frame.ts";
 import { mouthPavement } from "../../core/alferez-mouth.ts";
 import { forkPavement, nearFork } from "../../core/pirez-fork.ts";
@@ -1256,7 +1257,8 @@ export async function drive(
     ctx.fill();
   }
   const northStop = new NorthStop(),
-    barryCheck = new BarryStop();
+    barryCheck = new BarryStop(),
+    acaciaCheck = new AcaciaStop();
   let lastBar: { edge: number; gap: number } | undefined;
   function roadCheck() {
     const closest = net.nearest(
@@ -1359,6 +1361,8 @@ export async function drive(
     if (northStop.check(directed, body, spec.length, spec.width, v))
       log("stop");
     if (barryCheck.check(directed, body, spec.length, spec.width, v))
+      log("stop");
+    if (acaciaCheck.check(directed, body, spec.length, spec.width, v))
       log("stop");
     if (measured) {
       const gap = lightPosition(c, measured, directed).gap;

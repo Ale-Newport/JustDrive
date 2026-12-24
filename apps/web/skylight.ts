@@ -6,9 +6,9 @@ import type { Network, Point } from "../../core/network.ts";
 // Red = estimated loss of diffuse skylight, green = height reference.
 export const atlas = {
   x: 44800,
-  z: 9728,
+  z: 9632,
   width: 2112,
-  depth: 2592,
+  depth: 2688,
   pitch: 1.5,
   stamp: "2026-12-20T21:21:20Z",
 };

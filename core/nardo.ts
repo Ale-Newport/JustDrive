@@ -3,6 +3,7 @@ import type { Mark } from "./markings.ts";
 import { at, frame } from "./light-frame.ts";
 import { mimosaAxis, relative, local } from "./mimosa-grid.ts";
 import { blend, ease, groundProfile, interpolate } from "./profile.ts";
+import { hortensiaSeam } from "./acacia.ts";
 import survey from "./hortensia.json";
 
 type Pair = [number, number];
@@ -52,10 +53,10 @@ export function nardoTrim(i: number, length: number) {
   if (i === 229030) return { start: 25, end: 25 };
   if (i === 159648 || i === 159651) return { start: 0, end: 0 };
   if (i === 159649) return { start: length - 16, end: length - 16 };
-  if (i === 159652) return { start: 19, end: length };
 }
 // Use the normals shared with the Violeta, Mimosa and Ojeda decks.
-// Only the outer arm of Hortensia rejoins the ordinary road mesh.
+// The outer arm of Hortensia meets the deck that goes down to Acacia, at
+// the full width between its kerbs.
 const cuts = [
   [20, 1.56, 45817.7, 9975.1, 38.5, -46.8],
   [-16, 3.12, 45903.3, 9961, 19.8, 13.8],
@@ -64,8 +65,10 @@ const cuts = [
 ];
 function end(i: number, side: number): Pair {
   const [d, r, x, z, dx, dz] = cuts[i];
+  const across =
+    i === 2 ? (side < 0 ? hortensiaSeam.left : hortensiaSeam.right) : side * r;
   const { u, q } = frame(
-    at(d, side * r, { x, z, yaw: Math.atan2(dz, dx) }),
+    at(d, across, { x, z, yaw: Math.atan2(dz, dx) }),
     mimosaAxis,
   );
   return [u, q];
@@ -104,12 +107,10 @@ const lines: Pair[][] = [
     [-23.67, -57.76],
     [-25, -56.48],
     ...bank(1),
-    [-40.5, -56.66],
     end(2, 1),
   ],
   [
     end(2, -1),
-    [-41.5, -50.92],
     ...bank(-1).reverse(),
     [-25.12, -49.17],
     [-23.12, -47.87],

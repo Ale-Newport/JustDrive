@@ -18,6 +18,7 @@ export function roundDeck({
   walks,
   medians,
   widths,
+  backs,
   posts: lights,
   tactile,
 }: {
@@ -30,12 +31,19 @@ export function roundDeck({
   walks: { axis: Pose; half: number }[];
   medians: number[];
   widths: number[];
-  posts: Pair[];
+  // Matching points at the back of a pavement whose width varies.
+  backs?: Pair[][];
+  // Posts of a roundabout reach towards its centre. On a street, the
+  // third value is the direction from the lane to the post.
+  posts: (Pair | [number, number, number])[];
   tactile: boolean[];
 }) {
+  const eastings = outline.map((p) => p[0]),
+    from = Math.floor(Math.min(...eastings)),
+    to = Math.max(...eastings);
   const deck = island.length
     ? penichetDeck(outline, -63, 260, [island])
-    : penichetDeck(outline, -66, 280);
+    : penichetDeck(outline, from, 2 * (Math.ceil(to) - from) + 1);
 
   const refuges = medians.map((k) => penichetDeck(rims[k], -60, 230));
   const normals = rims.map((row, k) =>
@@ -141,11 +149,10 @@ export function roundDeck({
     }
     // Pole locations and reach are estimates. Keep the foot on the
     // pavement while the light source projects over the outside lane.
-    for (const [u, v] of lights) {
+    for (const [u, v, a = Math.atan2(v, u)] of lights) {
       if (!own(u, v)) continue;
-      const r = Math.hypot(u, v),
-        cx = u / r,
-        cz = v / r;
+      const cx = Math.cos(a),
+        cz = Math.sin(a);
       const [x, y, z] = pos(u, v, 0.134);
       posts.push({ x, z, radius: 0.11, fixture: "lamp" });
       streetPole(
@@ -160,8 +167,18 @@ export function roundDeck({
       const w = widths[k];
       const joints = row.map(([x, z], i) => {
         const [dx, dz] = normals[k][i];
-        return (d: number, offset = 0) =>
-          pos(x + dx * d, z + dz * d, slab(x, z, d) + offset);
+        const back = backs?.[k][i];
+        return (d: number, offset = 0) => {
+          if (!back || d <= 0.24)
+            return pos(x + dx * d, z + dz * d, slab(x, z, d) + offset);
+          // Spread the slabs from the gutter to the surveyed back.
+          const t = (d - 0.24) / (w - 0.24);
+          const u = x + dx * 0.24,
+            v = z + dz * 0.24;
+          const X = u + (back[0] - u) * t,
+            Z = v + (back[1] - v) * t;
+          return pos(X, Z, slab(x, z, Math.hypot(X - x, Z - z)) + offset);
+        };
       });
       let station = 0;
       for (let i = 1; i < row.length; i++) {

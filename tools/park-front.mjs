@@ -233,6 +233,7 @@ try {
         const { ojedaPoint } = await import("/core/ojeda.ts");
         const { gregorioPoint } = await import("/core/gregorio.ts");
         const { mimosaAxis } = await import("/core/mimosa.ts");
+        const { acaciaAxis } = await import("/core/acacia.ts");
         const mimosa = name.startsWith("diegoPilarMimosa");
         const juan = name.startsWith("diegoPilarJuan");
         const { juanRoads } = await import("/core/juan-carlos.ts");
@@ -245,39 +246,41 @@ try {
               )
             : mimosa
               ? at(u, q, mimosaAxis)
-              : name.startsWith("diegoPilarOjeda")
-                ? { ...ojedaPoint(u, q), yaw: 0 }
-                : name.startsWith("diegoPilarGregorio")
-                  ? { ...gregorioPoint(u, q), yaw: 0 }
-                  : name.startsWith("diegoPilarRingPaseo")
-                    ? at(u, q, archAxis)
-                    : /^diegoPilarRing[A-Z]/.test(name)
-                      ? { ...profesorPoint(u, q), yaw: 0 }
-                      : pilar
-                        ? pilarPoint(u, q)
-                        : name.startsWith("paseoFront")
-                          ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
-                          : doble
-                            ? doblePoint(u, q)
-                            : diego
-                              ? diegoPoint(u, q)
-                              : school && name.startsWith("sack")
-                                ? sackPoint(u, q)
-                                : school && name.startsWith("hill")
-                                  ? hillPoint(u, q)
-                                  : school && name.startsWith("pitch")
-                                    ? courtPoint(u, q)
-                                    : local
-                                      ? at(u, q, local)
-                                      : a
-                                        ? radial(a, u, q)
-                                        : at(
-                                            u,
-                                            q,
-                                            central || feria
-                                              ? signal
-                                              : homeSite,
-                                          );
+              : name.startsWith("diegoPilarAcacia")
+                ? at(u, q, acaciaAxis)
+                : name.startsWith("diegoPilarOjeda")
+                  ? { ...ojedaPoint(u, q), yaw: 0 }
+                  : name.startsWith("diegoPilarGregorio")
+                    ? { ...gregorioPoint(u, q), yaw: 0 }
+                    : name.startsWith("diegoPilarRingPaseo")
+                      ? at(u, q, archAxis)
+                      : /^diegoPilarRing[A-Z]/.test(name)
+                        ? { ...profesorPoint(u, q), yaw: 0 }
+                        : pilar
+                          ? pilarPoint(u, q)
+                          : name.startsWith("paseoFront")
+                            ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+                            : doble
+                              ? doblePoint(u, q)
+                              : diego
+                                ? diegoPoint(u, q)
+                                : school && name.startsWith("sack")
+                                  ? sackPoint(u, q)
+                                  : school && name.startsWith("hill")
+                                    ? hillPoint(u, q)
+                                    : school && name.startsWith("pitch")
+                                      ? courtPoint(u, q)
+                                      : local
+                                        ? at(u, q, local)
+                                        : a
+                                          ? radial(a, u, q)
+                                          : at(
+                                              u,
+                                              q,
+                                              central || feria
+                                                ? signal
+                                                : homeSite,
+                                            );
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : pilar
@@ -1991,6 +1994,10 @@ try {
           const { checkMimosa } = await import("/tools/check-mimosa.mjs");
           coverage = checkMimosa(view.world, net);
         }
+        if (/^diegoPilarAcaciaPlan[OE]$/.test(name)) {
+          const { checkAcacia } = await import("/tools/check-mimosa.mjs");
+          coverage = checkAcacia(view.world, net, name.endsWith("E"));
+        }
         if (name === "diegoPilarOjedaPlan") {
           const { checkOjeda } = await import("/tools/check-ojeda.mjs");
           coverage = checkOjeda(view.world, net);
@@ -3255,6 +3262,56 @@ try {
           [-15.01, -50, 0],
           23,
         ],
+        ["diegoPilarAcaciaPlanO", 159652, 2, [-40, 0, 84], [-40.01, 0, 0], 23],
+        [
+          "diegoPilarAcaciaPlanE",
+          159655,
+          2,
+          [34, -12, 84],
+          [33.99, -12, 0],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaBajada",
+          159652,
+          2,
+          [-34, -0.9, 1.56],
+          [0, -1, 0.9],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaStop",
+          56949,
+          2,
+          [12.4, -21, 1.56],
+          [11.6, -3, 0.9],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaPaso",
+          159655,
+          2,
+          [44, -1.2, 1.56],
+          [66, -0.8, 0.9],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaVado",
+          159652,
+          2,
+          [-20, -3.6, 1.7],
+          [-30, 3.3, 0.2],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaGaraje",
+          159655,
+          2,
+          [7.2, -2.4, 2.1],
+          [5.4, 8, 0.2],
+          23,
+        ],
+        ["diegoPilarAcaciaVista", 159655, 2, [32, 10, 15], [6, -8, 0], 23],
         ["diegoPilarMimosaPlan", 56860, 2, [63, 1, 112], [62.99, 1, 0], 23],
         ["diegoPilarMimosa454", 56860, 2, [80, 1.3, 1.65], [64, 5.1, 1.45], 23],
         [
@@ -4775,6 +4832,9 @@ try {
       30850: 44886887,
       30851: 44886887,
       229030: 1327239091,
+      159652: 393394233,
+      159655: 393394233,
+      56949: 159546269,
       227822: 1325863158,
       229004: 1327239083,
       20883: 32879957,

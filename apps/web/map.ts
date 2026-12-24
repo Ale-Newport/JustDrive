@@ -284,7 +284,7 @@ export class Island {
           X(46400) > 0 &&
           X(45672) < w &&
           Y(10560) > 0 &&
-          Y(9882) < h));
+          Y(9770) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),

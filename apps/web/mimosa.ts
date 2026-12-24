@@ -19,6 +19,16 @@ import {
   mimosaSlab,
   mimosaWalks,
 } from "../../core/mimosa.ts";
+import {
+  acaciaAxis,
+  acaciaLane,
+  acaciaBacks,
+  acaciaPosts,
+  acaciaOutline,
+  acaciaPaint,
+  acaciaRims,
+  acaciaWalks,
+} from "../../core/acacia.ts";
 import { roundDeck } from "./round-deck.ts";
 // Vary wheel wear on the approaches, keeping the band tangent to the
 // stops. This finish is illustrative and never changes the friction map.
@@ -90,6 +100,49 @@ if(gcPosition.x>45697.&&gcPosition.x<45894.&&abs(gcPosition.z-9960.)<89.){
  }
 }
 `;
+// Hortensia has a single lane between two rows of parked cars. Wear the
+// wheel paths, stain the bays and leave the yellow boxes half erased, as
+// in the images. Neither of them changes the friction map.
+const axes = (p: { yaw: number }) =>
+  `vec2(${Math.cos(p.yaw).toFixed(7)},${Math.sin(p.yaw).toFixed(7)})`;
+export const acaciaFinish = `
+if(gcPosition.x>45868.&&gcPosition.x<46004.&&gcPosition.z>9778.&&gcPosition.z<9916.){
+ bool gold=distance(vColor.rgb,vec3(.7305,.4125,.0513))<.006;
+ bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+ bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012||distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+ if(road||paint||gold){
+  vec2 axisH=${axes(acaciaAxis)},axisA=${axes(acaciaLane)};
+  vec2 p=gcPosition.xz-vec2(${acaciaAxis.x.toFixed(2)},${acaciaAxis.z.toFixed(2)});
+  vec2 r=gcPosition.xz-vec2(${acaciaLane.x.toFixed(2)},${acaciaLane.z.toFixed(2)});
+  float s=dot(p,axisH),q=dot(p,vec2(-axisH.y,axisH.x));
+  float k=dot(r,axisA),t=dot(r,vec2(-axisA.y,axisA.x));
+  float street=smoothstep(-86.,-74.,s)*(1.-smoothstep(62.,75.,s))*(1.-smoothstep(4.9,6.1,abs(q+1.)));
+  float arm=(1.-smoothstep(3.5,4.7,abs(t-.6)))*smoothstep(-44.,-36.,k)*(1.-smoothstep(-6.,-1.6,k));
+  float weight=max(street,arm);
+  float lane=-.9-.3*smoothstep(24.,40.,s);
+  float drift=.17*(gcNoise(p*.19)-.5);
+  float track=min(abs(abs(q-lane)-.79+drift)+4.*(1.-street),abs(abs(t+.07)-.79+drift)+4.*(1.-arm));
+  float wear=(1.-smoothstep(.07,.51,track))*(.52+.48*gcNoise(p*.34));
+  float close=1.-smoothstep(.043,.235,length(fwidth(p)));
+  float grit=gcNoise(p*12.7)*.52+grain*.48;
+  float stone=.51*grain+.49*gcNoise(p*.69);
+  float shade;
+  if(road){
+   float bay=max(smoothstep(.95,1.7,abs(q-lane))*street,smoothstep(1.4,2.1,t)*arm);
+   float oil=bay*smoothstep(.59,.83,gcNoise(vec2(.37*s,1.16*q)));
+   float repair=smoothstep(.6,.79,gcNoise(vec2(.19*s,1.37*q)));
+   shade=.91+.25*stone-.22*wear-.23*oil-.15*repair;
+   shade*=1.+close*(grit-.5)*.66;
+  }else{
+   float chip=gcNoise(vec2(s,q)*vec2(5.1,14.2))*.6+.4*grit;
+   float lost=smoothstep(gold?.33:.54,gold?.71:.87,.55*chip+.45*gcNoise(p*.83))*(gold?.78:.5);
+   shade=1.-.34*wear;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.071,.071,.068),lost*weight);
+  }
+  diffuseColor.rgb*=mix(1.,shade,weight);
+ }
+}
+`;
 export const nardoScene = roundDeck({
   centre: mimosaCentre,
   island: [],
@@ -102,6 +155,20 @@ export const nardoScene = roundDeck({
   widths: [2.2, 3.1, 2.4, 2.55],
   posts: [],
   tactile: [false],
+});
+export const acaciaScene = roundDeck({
+  centre: mimosaCentre,
+  island: [],
+  outline: acaciaOutline,
+  rims: acaciaRims,
+  backs: acaciaBacks,
+  paint: acaciaPaint,
+  slab: mimosaSlab,
+  walks: acaciaWalks,
+  medians: [],
+  widths: [3.4, 2.9, 2.75],
+  posts: acaciaPosts,
+  tactile: [false, false],
 });
 export const violetaScene = roundDeck({
   centre: mimosaCentre,

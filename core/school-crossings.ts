@@ -206,7 +206,7 @@ const rows = [
     centre: 0,
     half: row.half,
     range: 58,
-    delay: [3, 7, 5, 6, 4][j],
+    delay: [3, 7, 5, 6, 4, 5, 8][j],
   })),
   ...ojedaWalks.map((row, j) => ({
     row,

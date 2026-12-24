@@ -1,3 +1,4 @@
+import { acaciaRoute } from "./acacia-lanes.ts";
 import {
   violetaRoute,
   onVioleta,
@@ -626,6 +627,9 @@ export class Traffic {
             !(i === -228913 && j === 188731) &&
             !(i === 188738 && j !== 224671) &&
             !(i === -56418 && j === -56663) &&
+            // The stop line and the arrow take up the whole mouth of
+            // Acacia, although the map has it open in both directions.
+            !(i === 159654 && j === -56949) &&
             net.way(j)[0] !== sharedWay &&
             // The two flares share the eastern crossing node. A U-turn here
             // cuts across the hatched nose and the approaching traffic.
@@ -699,6 +703,7 @@ export class Traffic {
       if (!a.lane && a.next) {
         const lane =
           violetaRoute(net, i, a.next) ??
+          acaciaRoute(net, i, a.next) ??
           chooseGarden(net, i, a.next, this.random) ??
           archTurn(net, i, a.next) ??
           chooseOjeda(net, i, this.random) ??
@@ -1816,6 +1821,14 @@ export class Traffic {
           if (a.wait >= 1.5) a.done = true;
         }
         if (!a.done) gap = Math.min(gap, clearance - 0.82 + 3.1);
+      }
+      if (onVioleta(a.lane) && a.lane.violeta.acacia && !a.done) {
+        const room = a.lane.violeta.hold - a.t * a.lane.violeta.length;
+        if (room < 0.6 && a.v < 0.07) {
+          a.wait += dt;
+          if (a.wait >= 1.5) a.done = true;
+        }
+        if (!a.done) gap = Math.min(gap, room + 3.1);
       }
       if (i === 56663 && !a.done) {
         const clearance =

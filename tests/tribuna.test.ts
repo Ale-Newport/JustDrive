@@ -202,7 +202,7 @@ test("Las dos esquinas de la escalinata se apoyan en el frente deportivo y la ma
   }
   const map = unpack(readFileSync("apps/web/street-sky.bin"));
   const { width: w, data } = map.image;
-  assert.ok(data && w === 1408 && map.image.height === 1728);
+  assert.ok(data && w === 1408 && map.image.height === 1792);
   assert.equal(atlas.stamp, net.meta.stamp);
   const sample = ({ x, z }: { x: number; z: number }) => {
     const i = Math.floor((x - atlas.x) / atlas.pitch),

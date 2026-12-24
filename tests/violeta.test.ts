@@ -1,5 +1,6 @@
 import { Bus, busBody, busPaths } from "../core/transit.ts";
 import { nardoRims, nardoPaint } from "../core/nardo.ts";
+import { acaciaRims } from "../core/acacia.ts";
 import { ojedaPoint, ojedaRims } from "../core/ojeda.ts";
 import { mimosaRims } from "../core/mimosa.ts";
 import type { TestContext } from "node:test";
@@ -715,8 +716,7 @@ test("Nardo · cuatro brazos enlazados, seis franjas, barra y cinco discontinuas
     .flat()
     .map((x) => mimosaPoint(...x));
   arms.push(...ojedaRims.flat().map((x) => ojedaPoint(...x)));
-  for (const sign of [-1, 1])
-    arms.push(at(0, sign * 1.56, net.point(159652, 19 / net.len(159652))));
+  arms.push(...acaciaRims.flat().map((x) => mimosaPoint(...x)));
   let n = 0;
   const buildings: number[][] = JSON.parse(
     new TextDecoder().decode(binary("tiles/45_9")),

@@ -1,3 +1,5 @@
+import { forkLetters } from "./stop-letters.ts";
+export { forkLetters };
 import {
   mouthAxis,
   mouthRoot,
@@ -311,12 +313,6 @@ export const forkStop = bar.reduce((a, b) => a + b[0], 0) / bar.length;
 export const stopWidth = bar.reduce((a, b) => a + b[1], 0) / bar.length;
 line(spurPoint(forkStop, 1.17), spurPoint(forkStop, 3.92), stopWidth);
 line(spurPoint(16.02, 0.58), spurPoint(25.56, 1.15), 0.133);
-export const forkLetters = [
-  "20 00 02 22 24 04",
-  "00 20 10 14",
-  "00 20 24 04 00",
-  "04 00 20 22 02",
-];
 for (const [i, letter] of forkLetters.entries()) {
   const path = letter
     .split(" ")

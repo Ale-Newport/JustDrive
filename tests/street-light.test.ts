@@ -20,7 +20,7 @@ test("La luz cubre el parque, la miniglorieta y Valeriano con los ejes y cotas d
   assert.ok(data);
   const { pitch } = atlas;
   assert.equal(width, 1408);
-  assert.equal(height, 1728);
+  assert.equal(height, 1792);
   assert.throws(
     () => unpack(gzipSync(new Uint8Array(2 * 960 * 960))),
     /Tamaño/,
@@ -44,7 +44,7 @@ test("La luz cubre el parque, la miniglorieta y Valeriano con los ejes y cotas d
     return data[k];
   };
   for (const x of [44800.75, 46911.25])
-    for (const z of [9728.75, 12319.25]) {
+    for (const z of [9632.75, 12319.25]) {
       sample({ x, z });
       for (const p of [
         { x: x + (x < 45500 ? -1 : 1), z },

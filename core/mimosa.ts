@@ -6,6 +6,17 @@ import {
   nardoPaint,
   hortensiaWalk,
 } from "./nardo.ts";
+import {
+  acaciaAxis,
+  acaciaRims,
+  acaciaOutline,
+  acaciaHeight,
+  acaciaTrim,
+  acaciaPaint,
+  acaciaWalks,
+  entranceStation,
+  nearAcacia,
+} from "./acacia.ts";
 import { mimosaAxis, mimosaCentre, local, relative } from "./mimosa-grid.ts";
 import {
   violetaWalk,
@@ -28,7 +39,7 @@ import survey from "./mimosa.json";
 
 type Pair = [number, number];
 export const nearMimosa = (p: Point) =>
-  p.x > 45677 && p.x < 45900 && Math.abs(p.z - 9960) < 95;
+  (p.x > 45677 && p.x < 45900 && Math.abs(p.z - 9960) < 95) || nearAcacia(p);
 const position = (s: number, q: number) => at(s, q, mimosaAxis);
 export const mimosaLaneCentre = (sign: number) => (sign > 0 ? 2.8 : -0.97);
 
@@ -92,7 +103,12 @@ export const mimosaWalks = survey.flights[0].map(
     };
   },
 );
-export const districtWalks = [...mimosaWalks, violetaWalk, hortensiaWalk];
+export const districtWalks = [
+  ...mimosaWalks,
+  violetaWalk,
+  hortensiaWalk,
+  ...acaciaWalks,
+];
 export const mimosaWalk = (node?: number) =>
   districtWalks.find((w) => w.node === node);
 const zebra = indexPaint(districtWalks.flatMap((w) => w.marks));
@@ -106,12 +122,14 @@ export function mimosaLevel(p: Point, id: number) {
 }
 export function mimosaSlab(x: number, z: number, d: number) {
   const p = mimosaPoint(x, z);
+  // A vehicle entrance can start on the ramp of the next crossing.
+  let h = albahacaSlab(entranceStation(p)?.d ?? 5, d);
   for (const w of districtWalks) {
     const { u, q } = frame(p, w.axis);
     if (Math.abs(u) <= 3.13 && Math.abs(Math.abs(q) - w.half) < 0.06)
-      return albahacaSlab(u, d);
+      h = Math.min(h, albahacaSlab(u, d));
   }
-  return albahacaSlab(5, d);
+  return h;
 }
 const profile = groundProfile<Network>(-20, 155, (s) => position(s, 0));
 export function mimosaHeight(net: Network, x: number, z: number, base: number) {
@@ -121,6 +139,7 @@ export function mimosaHeight(net: Network, x: number, z: number, base: number) {
   // wheels. Extend the transition along each access while retaining the
   // original surface beyond the returns and at both zebra crossings.
   const side = Math.abs(q);
+  if (nearAcacia({ x, z })) base = acaciaHeight(net, { x, z }, base);
   if (q < -16) base = violetaHeight(net, { x, z }, base);
   if (q < -19 && u < 22) return nardoHeight(net, u, q, base);
   if (side >= 18) return base;
@@ -154,6 +173,8 @@ export function mimosaTrim(edge: number, l: number) {
   if (replaced.has(edge)) return { start: 0, end: 0 };
   const nardo = nardoTrim(edge, l);
   if (nardo) return nardo;
+  const slope = acaciaTrim(edge, l);
+  if (slope) return slope;
   const cut = violetaTrim(edge, l);
   if (cut && edge !== 56957) return cut;
   const row = seams.find((s) => s[0] === edge);
@@ -257,7 +278,8 @@ export function mimosaPavement(p: Point) {
   return (
     inDeck(x, z, mimosaOutline) ||
     inDeck(x, z, violetaOutline) ||
-    inDeck(x, z, nardoOutline)
+    inDeck(x, z, nardoOutline) ||
+    (nearAcacia(p) && inDeck(x, z, acaciaOutline))
   );
 }
 function inDeck(x: number, z: number, outline: Pair[]) {
@@ -271,7 +293,12 @@ function inDeck(x: number, z: number, outline: Pair[]) {
   }
   return inside;
 }
-export const mimosaWalls = [...mimosaRims, ...violetaRims, ...nardoRims]
+export const mimosaWalls = [
+  ...mimosaRims,
+  ...violetaRims,
+  ...nardoRims,
+  ...acaciaRims,
+]
   .flatMap((row) =>
     row.slice(1).map(([x, z], i) => {
       const [u, v] = row[i],
@@ -309,7 +336,12 @@ for (const [a, b] of [
 }
 line(-10.49, 0.18, -4.35, 0.18);
 line(-10.49, -4.75, -10.49, 0.18, 0.34);
-const ink = coverage([...mimosaPaint, ...violetaPaint, ...nardoPaint]);
+const ink = coverage([
+  ...mimosaPaint,
+  ...violetaPaint,
+  ...nardoPaint,
+  ...acaciaPaint,
+]);
 export function mimosaContact(
   p: Point,
   yaw: number,
@@ -324,6 +356,18 @@ export function mimosaContact(
     const { u, q } = frame(p, w.axis);
     rampSupport(u, q, w.half, yaw - w.axis.yaw, patch, tread, steer, scale);
   }
+  const entrance = entranceStation(p);
+  if (entrance)
+    rampSupport(
+      entrance.d,
+      entrance.q,
+      entrance.half,
+      yaw - acaciaAxis.yaw,
+      patch,
+      tread,
+      steer,
+      scale,
+    );
   const [x, z] = local(p),
     share = ink(x, z, yaw + steer, tread, 0, scale);
   if (!share) return;
