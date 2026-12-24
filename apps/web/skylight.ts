@@ -6,9 +6,9 @@ import type { Network, Point } from "../../core/network.ts";
 // Red = estimated loss of diffuse skylight, green = height reference.
 export const atlas = {
   x: 44800,
-  z: 9920,
+  z: 9728,
   width: 2112,
-  depth: 2400,
+  depth: 2592,
   pitch: 1.5,
   stamp: "2026-12-20T21:21:20Z",
 };
@@ -66,7 +66,7 @@ export const skyShade = `
   vec2 skyData=texture2D(gcStreetSky,skyUV).rg;
   vec2 edgeSkyGC=min(localSkyGC,spanGC-localSkyGC);
   float skyBlend=smoothstep(0.,70.56,min(edgeSkyGC.x,edgeSkyGC.y));
-  float above=gcPosition.y-(64.+255.*skyData.g);
+  float above=gcPosition.y-255.*skyData.g;
   // Only the street-level receiver has a baked value. Reduce it with
   // elevation, leaving roofs, the direct sun and headlights unchanged.
   float groundFactor=1.-smoothstep(1.35,12.5,above);

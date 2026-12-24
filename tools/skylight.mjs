@@ -21,6 +21,13 @@ const pad = 48,
   count = side * (rows + 2 * pad);
 const x0 = atlas.x + (0.5 - pad) * pitch,
   z0 = atlas.z + (0.5 - pad) * pitch;
+// Use the original sampling origin for footprint intersections. Shifting
+// a floating-point scanline when extending the atlas can round a vertex
+// on a cell boundary in the opposite direction and shade a different cell.
+const scanZ = 9920 + (0.5 - pad) * pitch;
+const first = (z0 - scanZ) / pitch;
+if (!Number.isInteger(first))
+  throw Error("El margen corta una fila de la malla de luz");
 const ground = new Float32Array(count),
   top = new Float32Array(count);
 for (let z = 0; z < rows + pad * 2; z++)
@@ -44,12 +51,12 @@ function raster(row, override) {
     return;
   const points = [];
   let floor = 0,
-    lo = rows + pad * 2,
-    hi = 0;
+    lo = rows + pad * 2 + first,
+    hi = first;
   for (let i = 1; i < row.length; i += 2) {
     const x = row[i] / 10,
       z = row[i + 1] / 10;
-    const j = (z - z0) / pitch;
+    const j = (z - scanZ) / pitch;
     lo = Math.min(lo, j);
     hi = Math.max(hi, j);
     floor = Math.max(floor, net.residentHeight(x, z));
@@ -57,14 +64,14 @@ function raster(row, override) {
   }
   const contours = archContours(row, points, (x, z) => [
     (x - x0) / pitch,
-    (z - z0) / pitch,
+    (z - scanZ) / pitch,
   ]);
   const roof =
     override ?? ramblasPart(row)?.top ?? floor + buildingHeight(row, net);
   let used = false;
   for (
-    let j = Math.max(0, Math.ceil(lo));
-    j < Math.min(rows + pad * 2, hi);
+    let j = Math.max(first, Math.ceil(lo));
+    j < Math.min(rows + pad * 2 + first, hi);
     j++
   ) {
     const cuts = [];
@@ -81,7 +88,7 @@ function raster(row, override) {
         x < Math.min(side, cuts[i]);
         x++
       ) {
-        const k = j * side + x;
+        const k = (j - first) * side + x;
         used = true;
         top[k] = Math.max(top[k], roof);
       }
@@ -159,12 +166,13 @@ for (let j = 0; j < rows; j++)
     // Retain a share of the diffuse illumination for interreflections.
     const shade = 1 - (1 - (0.77 * sum) / 16) * (1 - leaves);
     data[out] = Math.round(shade * 127) * 2;
-    data[out + 1] = Math.round(ground[k]) - 64;
+    data[out + 1] = Math.round(ground[k]);
     low = Math.min(low, ground[k]);
     high = Math.max(high, ground[k]);
     total += shade;
   }
-if (low < 64 || high >= 319) throw Error("Revisar el rango vertical");
+if (!(low >= 0 && high <= 255))
+  throw Error(`Revisar el rango vertical de ${low} a ${high} m`);
 const packed = gzipSync(data, { level: 9 });
 console.log({
   buildings,

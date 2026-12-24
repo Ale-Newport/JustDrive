@@ -1,3 +1,5 @@
+import { districtWalks, mimosaPoint } from "../core/mimosa.ts";
+import { nardoRims } from "../core/nardo.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -18,7 +20,7 @@ test("La luz cubre el parque, la miniglorieta y Valeriano con los ejes y cotas d
   assert.ok(data);
   const { pitch } = atlas;
   assert.equal(width, 1408);
-  assert.equal(height, 1600);
+  assert.equal(height, 1728);
   assert.throws(
     () => unpack(gzipSync(new Uint8Array(2 * 960 * 960))),
     /Tamaño/,
@@ -29,18 +31,20 @@ test("La luz cubre el parque, la miniglorieta y Valeriano con los ejes y cotas d
     const row = Math.floor((z - atlas.z) / pitch);
     const k = 2 * (row * width + col);
     assert.equal(
-      64 + data[k + 1],
+      data[k + 1],
       Math.round(
-        net.residentHeight(
-          atlas.x + (col + 0.5) * pitch,
-          atlas.z + (row + 0.5) * pitch,
+        Math.fround(
+          net.residentHeight(
+            atlas.x + (col + 0.5) * pitch,
+            atlas.z + (row + 0.5) * pitch,
+          ),
         ),
       ),
     );
     return data[k];
   };
   for (const x of [44800.75, 46911.25])
-    for (const z of [9920.75, 12319.25]) {
+    for (const z of [9728.75, 12319.25]) {
       sample({ x, z });
       for (const p of [
         { x: x + (x < 45500 ? -1 : 1), z },
@@ -50,6 +54,16 @@ test("La luz cubre el parque, la miniglorieta y Valeriano con los ejes y cotas d
         assert.ok(nearAtlas(p, 1));
       }
     }
+  for (const [x, z] of nardoRims.flat()) {
+    const p = mimosaPoint(x, z);
+    assert.ok(nearAtlas(p, -71));
+    assert.ok(sample(p) > 0);
+  }
+  for (const { axis } of districtWalks)
+    assert.ok(nearAtlas(axis, -71) && sample(axis) > 12);
+  // Lowest part of this extension was previously outside the 64 m
+  // encoding range. Catch wraparound in either channel.
+  assert.ok(sample({ x: 44806.75, z: 9847.25 }) >= 0);
   assert.ok(sample(valeriano) < 25);
   assert.ok(sample(pilarPoint(0, 0)) < 15);
   assert.ok(sample(pilarPoint(-30, 15)) > 105);
