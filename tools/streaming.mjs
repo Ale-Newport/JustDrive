@@ -190,15 +190,43 @@ async function sectors(page) {
 }
 // In the published build use only the displayed controls. From the
 // default start the next 160 m sector begins after about seven metres.
+// The speed targets are in km/h. The HUD rounds the distance to 10 m.
+// The final interval in metres is checked against the session report.
+function pilarPlan() {
+  const has = (flag) => process.argv.includes(flag);
+  if (has("--recta-down"))
+    return {
+      first: 21,
+      second: 27,
+      hold: "0.02",
+      end: "0.05",
+      range: [46, 59],
+    };
+  if (has("--talud-down"))
+    return {
+      first: 21,
+      second: 16,
+      hold: "0.02",
+      end: "0.03",
+      range: [25, 34],
+    };
+  if (has("--talud-up") || has("--recta-up"))
+    return { first: 9, second: 17, hold: "0.00", end: "0.02", range: [16, 24] };
+  if (has("--reina-zebra"))
+    return {
+      first: 10,
+      second: 16,
+      hold: "0.00",
+      end: "0.02",
+      range: [16, 19],
+    };
+  assert.ok(has("--pilar-cross") || has("--pilar-return"));
+  return { first: 22, second: 29, hold: "0.02", end: "0.05", range: [40, 59] };
+}
+
 // Start on the alignment before the crossing and wait for both directions
-// of the simulated traffic to yield. HUD distances round to ten metres.
-async function pilarDrive(page) {
-  const south = process.argv.includes("--reina-zebra");
-  assert.ok(
-    south ||
-      process.argv.includes("--pilar-cross") ||
-      process.argv.includes("--pilar-return"),
-  );
+// of the simulated traffic to yield.
+async function pilarDrive(page, plan) {
   const stop = async () => {
     await page.keyboard.down("s");
     await page.waitForFunction(
@@ -222,21 +250,23 @@ async function pilarDrive(page) {
           .includes(km + " km"),
       km,
     );
-  await gas(south ? 10 : 22);
-  if (!south) await reach("0.02");
+  await gas(plan.first);
+  if (plan.hold !== "0.00") await reach(plan.hold);
   await stop();
-  const hold = await page.innerText("#modeNow");
-  console.log("Espera", hold);
-  const position = south ? /0[.,]00 km/ : /0[.,]02 km/;
-  assert.match(hold, position);
+  const checkHold = async () => {
+    const mode = await page.innerText("#modeNow");
+    assert.ok(mode.replace(",", ".").includes(plan.hold + " km"), mode);
+    return mode;
+  };
+  console.log("Espera", await checkHold());
   await page.waitForFunction(() =>
     /00:1[789]/.test(document.querySelector("#modeNow").textContent),
   );
   assert.equal(await page.innerText("#speed"), "0");
-  assert.match(await page.innerText("#modeNow"), position);
+  await checkHold();
   await page.keyboard.up("s");
-  await gas(south ? 16 : 29);
-  await reach(south ? "0.02" : "0.05");
+  await gas(plan.second);
+  await reach(plan.end);
   await stop();
 }
 
@@ -385,7 +415,8 @@ async function drive(page, url, module) {
   if (!(await page.innerText("#cycle")).includes("Conductor"))
     await page.keyboard.press("c");
   const rada = !!startName?.startsWith("Pablo Rada");
-  if (process.argv.includes("--pilar-drive")) await pilarDrive(page);
+  const plan = process.argv.includes("--pilar-drive") ? pilarPlan() : null;
+  if (plan) await pilarDrive(page, plan);
   else if (meetingName) await passMeeting(page);
   else if (process.argv.includes("--neutral")) await handOnGrade(page);
   else {
@@ -433,14 +464,14 @@ async function drive(page, url, module) {
     assert.match(report, /min · [23]\d m/);
     assert.match(report, /1 frenada/);
   }
-  if (process.argv.includes("--pilar-drive")) {
+  if (plan) {
     assert.match(report, /2 frenadas/);
     assert.match(report, /0 calados/);
-    if (process.argv.includes("--reina-zebra")) {
-      assert.match(report, /min · 1[6-9] m/);
-      assert.match(report, /0 leves · 0 deficientes · 0 eliminatorias/);
-      assert.match(report, /2 aceleraciones/);
-    } else assert.match(report, /min · [45]\d m/);
+    assert.match(report, /2 aceleraciones/);
+    assert.match(report, /0 leves · 0 deficientes · 0 eliminatorias/);
+    const metres = Number(report.match(/min · (\d+) m/)?.[1]);
+    const [min, max] = plan.range;
+    assert.ok(metres >= min && metres <= max, report);
   }
   if (startName)
     assert.doesNotMatch(report, /Contacto con |Colisión con |Atropello/);

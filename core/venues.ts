@@ -680,7 +680,9 @@ export const venues: (Point & {
     },
     {
       name: "Profesor Reina · Recta desde la urbanización",
-      road: pilarPoint(...straightPoint(43.8, 0)),
+      // Start on the tangent after the approach from Reina Mercedes.
+      // At 43.8 m the blend still points 2° towards the parking row.
+      road: pilarPoint(...straightPoint(41.6, 0)),
       reverse: true,
     },
   ].map((v) => ({

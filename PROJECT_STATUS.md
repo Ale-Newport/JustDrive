@@ -34,7 +34,9 @@ En [96 recorridos por el nuevo tramo](docs/pruebas.md#de-la-glorieta-a-reina-mer
 
 En Pintor Felo Monzón se ensayó la salida de una segunda guagua en verde mientras una persona esperaba la siguiente fase en la mediana. En lluvia, [el viento desplaza las gotas](docs/ingenieria.md#rasante-de-profesor-reina-y-agua-por-rueda) y el parabrisas acumula agua distinta en el centro y a cada lado. En las bocas de túnel cambia por separado la exposición de cada rueda y del cristal. Las guaguas de estas [pruebas](docs/pruebas.md#agua-y-visibilidad-en-siete-palmas) utilizan trayectorias programadas. Quedan pendientes el contraste en calle y las mediciones de vehículos reales.
 
-La [revisión local de la recta y del talud](docs/pruebas.md#comprobación-local-de-la-recta-y-del-talud) incluyó 700 pruebas de Node y cuatro de Python, 42 recorridos a destinos municipales, 282 vistas en Chrome y quince informes entre Edge, Firefox y WebKit. Se mantiene el aviso de tamaño de Vite. Los instaladores públicos siguen en 0.3.0.
+Se corrigió la [salida desde la urbanización](docs/pruebas.md#salida-desde-la-urbanización). Un desvío inicial de unos 2° llevaba el coche hacia la fila de estacionados al reanudar la marcha sin girar. Con la salida en la recta, el compacto recorrió 50 m bajo la lluvia con dos frenadas y sin contacto. La comprobación geométrica de las doce carrocerías dejó un margen mínimo de 81 cm hasta el paso.
+
+La [revisión local de la recta y del talud](docs/pruebas.md#comprobación-local-de-la-recta-y-del-talud) incluyó 701 pruebas de Node y cuatro de Python, 42 recorridos a destinos municipales, 282 vistas en Chrome y quince informes entre Edge, Firefox y WebKit. Se mantiene el aviso de tamaño de Vite. Los instaladores públicos siguen en 0.3.0.
 
 ### Reina Mercedes, doble frenada en Barry y peatones de Felo
 

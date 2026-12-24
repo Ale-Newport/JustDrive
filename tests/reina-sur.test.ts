@@ -356,6 +356,34 @@ test("Recta de Profesor Reina · cuatro salidas entre la glorieta y la urbanizac
   }
 });
 
+test("Recta desde la urbanización · la tangente inicial deja la fila de estacionados libre hasta el paso", (t) => {
+  const { edge, t: fraction } = approach(
+    net,
+    "Profesor Reina · Recta desde la urbanización",
+  )!;
+  const p = net.point(edge, fraction, true);
+  const length = frame(p, straightWalk.axis).u;
+  assert.ok(length > 40 && length < 43);
+  assert.ok(Math.abs(angle(p.yaw - straightWalk.axis.yaw - Math.PI)) < 0.001);
+  const nearby = plazaCars.filter((q) => distance(q, p) < 55);
+  let minimum = Infinity;
+  for (const [i, s] of cars.entries()) {
+    for (let j = 0; j <= 210; j++) {
+      const pose = at((j / 210) * length, 0, p),
+        c = bodyCenter(vehicle(i, pose), s);
+      for (const parked of nearby) {
+        if (distance(c, parked) > 8) continue;
+        minimum = Math.min(
+          minimum,
+          hullDistance(c, s, parked, cars[parked.index]),
+        );
+      }
+    }
+  }
+  assert.ok(minimum > 0.75 && Number.isFinite(minimum));
+  t.diagnostic(JSON.stringify({ length, minimum }));
+});
+
 test("Talud de Profesor Reina · cada celda mantiene su relieve y su forma al dividir la ventana en sectores", (t) => {
   const cells = survey.scrub;
   assert.equal(cells.length, 4514);

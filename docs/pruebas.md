@@ -66,6 +66,30 @@ Después de las pruebas de las cámaras se incorporó la [medición de la isleta
 
 La [comprobación de la red](../tests/profesor-ring.test.ts) cerró el anillo con veinte segmentos, tres entradas y tres salidas. Se compararon 660 posiciones de la línea importada con el centro ajustado. La prueba se puede repetir con `.venv/bin/python geo/profesor_ring.py --check`, `node --import tsx --test tests/profesor-ring.test.ts` y `node tools/check-menu-map.mjs`, este último con Vite en marcha.
 
+### Salida desde la urbanización
+
+En la web de `4c3b49a` se probaron 19 salidas. En la **Recta desde la urbanización** la primera frenada a los 6 m dejó el coche libre de obstáculos. Al alargar el recorrido y arrancar por segunda vez sin tocar la dirección, se produjo un contacto con un turismo estacionado a los 32 m. El punto inicial estaba en la transición desde la curva de Reina Mercedes, con unos 2° de desvío hacia la fila.
+
+El punto de salida se adelantó 2,2 m sobre la guía, hasta la recta. La [comprobación geométrica](../tests/reina-sur.test.ts) prolonga el rumbo inicial durante 41,84 m sin corrección. La separación mínima de las doce carrocerías respecto a los coches aparcados en 211 posiciones por modelo fue de 0,81 m. Esta distancia corresponde a posiciones estáticas. En marcha intervienen además la pendiente, el agarre y la suspensión.
+
+La [prueba de conducción](../tools/streaming.mjs) utiliza el teclado en Chrome con tráfico alto, lluvia nocturna y la cámara del conductor. El coche se detiene, espera hasta el segundo 17 y vuelve a arrancar sin mover la dirección. El punto de frenado se toma del cuentakilómetros, redondeado a decenas de metros. Las distancias de la tabla proceden del informe final.
+
+| Salida | Opción | Distancia local |
+| --- | --- | ---: |
+| Recta desde la urbanización | `--recta-down` | 50 m |
+| Recta bajo los árboles | `--recta-up` | 19 m |
+| Paso desde la glorieta | `--talud-up` | 19 m |
+| Ocho bandas junto al talud | `--talud-down` | 28 m |
+
+Se repitieron también el paso sur de Profesor Reina y los dos sentidos del paso de Virgen del Pilar, con 17, 52 y 54 m respectivamente. En los siete informes hubo dos frenadas, dos aceleraciones, cero calados y cero faltas registradas por el simulador. Se repitió la salida corregida en Edge, Firefox y WebKit hasta los 17 km/h indicados y se comprobaron de nuevo las ocho configuraciones del mapa. La compilación y las 701 pruebas de Node pasaron junto con las cuatro de Python.
+
+Con `dist` servido en el puerto 5189 se puede repetir cada salida cambiando la opción de la segunda línea.
+
+```sh
+node tools/streaming.mjs http://127.0.0.1:5189/ \
+  --recta-down --night --pilar-drive
+```
+
 ## Los seis giros de Reina Mercedes
 
 El 24 de diciembre de 2026 se comprobaron los [tres pasos](palmas.md#urbanización-residencial-reina-mercedes), los dos STOP y el ceda de la urbanización. Las tres salidas del menú se ensayaron con doce carrocerías. En el mapa a doce aumentos se localizaron las 21 franjas nuevas y los 16 trazos del paso sur de Profesor Reina con anchos de 390, 760, 761 y 1.360 píxeles y relaciones de píxeles de 1 y 2.
