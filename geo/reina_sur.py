@@ -167,11 +167,20 @@ def cover():
             x, z = xx[i], zz[j]
             corner = (anchor + complex(x, z) - image.corner) / image.pixel
             u, v = round(corner.real), round(corner.imag)
-            patch = image.rgb[:, v : v + 10, u : u + 10].mean(0)
+            rgb = image.rgb[:, v : v + 10, u : u + 10]
+            patch = rgb.mean(0)
             assert patch.shape == (10, 10)
             fraction = float(np.mean(patch < 87))
             if fraction >= 0.24:
-                result.append([int(x), int(z), round(100 * fraction)])
+                # Store only coarse appearance cues, not a land-use label.
+                # A dark cell can also be rock, cast shadow or dry soil.
+                r, g, b = rgb.mean((1, 2))
+                texture = (
+                    int(patch.std() > 14)
+                    + 2 * int(patch.mean() < 52)
+                    + 4 * int(g > r and 2 * g - r - b > 3)
+                )
+                result.append([int(x), int(z), round(100 * fraction), texture])
     return result
 
 

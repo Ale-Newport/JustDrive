@@ -224,7 +224,7 @@ import { diaz, diazPost } from "../../core/diaz.ts";
 import { buildDiaz, diazLights } from "./diaz.ts";
 import { buildEscaleritas } from "./escaleritas.ts";
 import rada from "../../core/pablo-rada.json";
-import reinaSouthSurvey from "../../core/reina-sur.json";
+import { bankCover } from "./reina-bank.ts";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
 import { hillside } from "../../core/tamaraceite.ts";
 import { approach } from "./ramal.ts";
@@ -761,8 +761,12 @@ export class Batch {
           float edge=smoothstep(8.,12.,v)*(1.-smoothstep(19.,34.,v))*smoothstep(-96.,-59.,u)*(1.-smoothstep(103.,142.,u));
           float bed=gcNoise(vec2(u*.18,gcPosition.y*1.32+v*.19+cover));
           float specks=smoothstep(.52,.77,.41*grain+.59*gcNoise(surface*9.));
-          vec3 bank=mix(vec3(.051,.04,.031),vec3(.224,.173,.129),.33*bed+.44*blocks+.23*grain);
-          bank=mix(bank,vec3(.068,.073,.028),.63*smoothstep(.53,.71,cover));
+          vec3 bank=mix(vec3(.023,.021,.022),vec3(.148,.121,.11),.33*bed+.44*blocks+.23*grain);
+          float cut=gcNoise(vec2(u*.39+grain*.19,v*.82+blocks*.65));
+          bank*=.43+.75*smoothstep(.29,.74,cut);
+          float seam=abs(gcNoise(vec2(1.43*u+.29*v,1.9*v+2.2*bed))-.5);
+          bank*=.68+.37*smoothstep(.018,.1,seam+min(.09,fwidth(seam)*.35));
+          bank=mix(bank,vec3(.045,.047,.024),.55*smoothstep(.58,.8,cover));
           ground=mix(ground,bank*(.62+.54*bed+.32*specks),edge*.98);
           local=max(local,edge);
        }
@@ -2018,7 +2022,7 @@ export class World {
     if ((cx === 287 || cx === 288) && (cz === 62 || cz === 63))
       lotCover(props, inside, terrain, this.quality);
     if ((cx === 287 || cx === 288) && (cz === 63 || cz === 64 || cz === 65))
-      lotCover(props, inside, terrain, this.quality, reinaSouthSurvey.scrub);
+      bankCover(props, inside, terrain, this.quality);
     avenuesScene(
       b,
       props,

@@ -1,3 +1,5 @@
+import { bankCover } from "../apps/web/reina-bank.ts";
+import type { V } from "../apps/web/world.ts";
 import {
   hillWalk,
   hillPoint,
@@ -352,4 +354,69 @@ test("Recta de Profesor Reina · cuatro salidas entre la glorieta y la urbanizac
         );
     }
   }
+});
+
+test("Talud de Profesor Reina · cada celda mantiene su relieve y su forma al dividir la ventana en sectores", (t) => {
+  const cells = survey.scrub;
+  assert.equal(cells.length, 4514);
+  assert.deepEqual(
+    [1, 2, 4].map((bit) => cells.filter((c) => c[3] & bit).length),
+    [1973, 1027, 65],
+  );
+  const terrain = (x: number, z: number): V => [x, net.height(x, z) - 0.48, z];
+  const all = () => true;
+  function run(
+    level: number,
+    inside: (x: number, z: number) => boolean,
+    subset = cells,
+  ) {
+    let count = 0,
+      minArea = Infinity,
+      checksum = 0;
+    bankCover(
+      {
+        tri(a, b, c, col) {
+          const u = b[0] - a[0],
+            v = b[1] - a[1],
+            w = b[2] - a[2];
+          const x = c[0] - a[0],
+            y = c[1] - a[1],
+            z = c[2] - a[2];
+          minArea = Math.min(
+            minArea,
+            0.5 * Math.hypot(u * y - v * x, v * z - w * y, w * x - u * z),
+          );
+          checksum =
+            (checksum + col + Math.round(1000 * (a[0] + b[1] + c[2]))) >>> 0;
+          count++;
+        },
+      },
+      inside,
+      terrain,
+      level,
+      subset,
+    );
+    return { count, minArea, checksum };
+  }
+  const full = run(2, all),
+    low = run(0, all);
+  assert.ok(full.minArea > 1e-8 && low.minArea > 1e-8);
+  assert.deepEqual(run(2, all, cells.slice().reverse()), full);
+  for (const level of [0, 2]) {
+    let parts = 0,
+      sum = 0;
+    for (const i of [287, 288])
+      for (const j of [63, 64, 65]) {
+        const cut = run(
+          level,
+          (x, z) => Math.floor(x / 160) === i && Math.floor(z / 160) === j,
+        );
+        parts += cut.count;
+        sum = (sum + cut.checksum) >>> 0;
+      }
+    assert.equal(parts, level ? full.count : low.count);
+    assert.equal(sum, level ? full.checksum : low.checksum);
+  }
+  t.diagnostic(JSON.stringify({ low, full }));
+  assert.ok(low.count < full.count / 5 && full.count < 120000);
 });

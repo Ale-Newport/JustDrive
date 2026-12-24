@@ -143,9 +143,11 @@ export function checkPilar(world, net, west = true, area = "all") {
     errors,
   } = meshProbe(world, 45943, 46398, 10015, 10448, true);
   // Row 65 lies outside the 3×3 window at Profesor Reina's northern T.
-  // Overlap the two probes by four metres, using identical limits.
+  // Ribbons are owned by the sector containing their segment centre.
+  // Leave room for a 19 m span crossing the seam at 10400 and
+  // overlap the two probes by four metres, using identical limits.
   const check = (p, ...args) => {
-    if ((area === "hill" && p.z < 10394) || (area === "north" && p.z > 10398))
+    if ((area === "hill" && p.z < 10374) || (area === "north" && p.z > 10378))
       return;
     probe(p, ...args);
   };
