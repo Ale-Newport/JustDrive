@@ -1,5 +1,87 @@
 # Validación de JustDrive
 
+## Nardo, Hortensia y portales en pendiente
+
+### Firme y conducción
+
+El [modelo del cruce](../core/nardo.ts) mantiene la pendiente longitudinal de Nardo, reduce el bombeo en la zona de giro y empalma la bajada de Violeta en 26 m con una curva cúbica que conserva la pendiente de entrada. La salida hacia Hortensia suaviza el cambio de dirección de 6,4° sobre 4 m. Se conserva la distancia del grafo para la detección del paso y el frenado.
+
+El [ensayo de las siete trayectorias](../tests/violeta.test.ts) compara los apoyos de los doce coches cada 10 cm en 23.592 posiciones. El radio mínimo de las guías fue de 5,59 m. Se comprobaron los ocho extremos de unión con las otras calzadas y 351 tramos de bordillo. Los puntos medios quedaron fuera de los edificios.
+
+| Máximo absoluto | Terreno directo | Firme modelado |
+|---|---:|---:|
+| Pendiente entre ejes | 6,84 % | 6,67 % |
+| Inclinación transversal | 5,43 % | 1,64 % |
+| Torsión diagonal del apoyo | 11,33 mm | 5,19 mm |
+| Variación de pendiente en 10 cm | 0,136 puntos porcentuales | 0,073 puntos porcentuales |
+
+Se ensayaron tres llegadas a Hortensia con los doce coches en seco y mojado. Un controlador manejó los pedales y el volante con la física a 120 Hz. En los 72 intentos el morro quedó entre 1,12 y 1,53 m antes de la banda durante la parada. Tras un segundo detenido, cada coche volvió a arrancar y pasó al menos 10 m más allá del centro del paso. Las ruedas tocaron pintura solo después de arrancar. La desviación máxima del eje trasero fue de 27,2 cm y la carga mínima de una rueda tras los 50 primeros pasos de cálculo fue de 765,9 N. Ninguna esquina muestreada salió de la calzada. Los [ensayos de contacto](../tests/mimosa.test.ts) cubren además 2.736 apoyos en pintura y 5.280 sobre los rebajes de los cinco pasos.
+
+### La línea 35 y los giros hacia Hortensia
+
+Con la espera junto a la curva de Mimosa, cuatro coches seguían parados al terminar un ensayo de 90 s. Al acercar la espera al cruce quedaban solo 26 cm entre las carrocerías de las guaguas en otro ensayo. Ahora la [guagua que viene de Ojeda](../core/transit.ts) espera a 13,35 m del centro del cruce con Violeta cuando el otro sentido ocupa el tramo estrecho.
+
+- En 32 pruebas de las dos guaguas, la separación mínima fue de 45,4 cm y la máxima desaceleración de 2,02 m/s².
+- En 32 combinaciones de trayectorias, orden de actualización, agua y servicio de guaguas, salieron cinco turismos de tres accesos con un peatón en Hortensia. Los 160 coches terminaron en menos de 43 s por grupo. Las separaciones mínimas fueron de 1,24 m entre turismos, 55,5 cm entre turismo y guagua, 63,8 cm entre guaguas y 4,87 m entre turismo y peatón. La aceleración lateral alcanzó 2,05 m/s².
+- En 24 recorridos adicionales con dos coches detrás, el vehículo del jugador esperó en Violeta a que pasaran las dos guaguas. La mayor espera fue de 6,98 s. Las distancias mínimas fueron de 5,43 m a una guagua y 1,98 m a un seguidor. En la segunda frenada el morro quedó entre 1,33 y 1,52 m antes de la banda de Hortensia. Todos volvieron a arrancar y cruzaron.
+
+Estas mediciones pertenecen a los escenarios simulados. Falta contrastar pendientes, prioridades, radios de giro y distancias en la calle.
+
+### Asfalto, luz ambiental y fachadas
+
+La [prueba del árido](../tools/check-road-grain.mjs) desplaza horizontalmente la proyección medio píxel en Violeta a 1.360 × 808. Compara el canal verde obtenido con la media de los dos píxeles vecinos de la proyección inicial en dos zonas de asfalto seco. La tabla compara la versión anterior con la nueva textura filtrada y la iluminación actualizada.
+
+| Zona | Píxeles | Error absoluto medio antes y después, sobre 255 | Píxeles con error de al menos 5 |
+|---|---:|---:|---:|
+| Próxima | 54.009 | 2,442 → 2,236 | 9.904 → 6.145 |
+| Intermedia | 16.944 | 0,897 → 0,755 | 332 → 37 |
+
+La desviación típica de la zona próxima bajó de 11,35 a 8,13. Se reduce también el contraste. Es una prueba estática de sensibilidad al muestreo. Falta medir el parpadeo durante una conducción sostenida en varias GPU.
+
+![Textura de asfalto, portales y paso de Violeta en la prueba de día](media/violeta-portales.jpg)
+
+La [malla de luz](ingenieria.md#luz-ambiental-en-siete-palmas-y-hoya) gana 180.224 celdas al norte. Se compararon las 2.252.800 celdas compartidas con la versión anterior. Tras decodificar la altura coincidieron ambas componentes en todas ellas. Los 355 vértices del borde de Nardo y las referencias de los cinco pasos quedan fuera de la zona de desvanecimiento.
+
+En los [ensayos de portales](../tests/street-wall.test.ts) se midieron 2.471 entradas de seis diseños en 499 edificios de 48 sectores. Bajo 815 vidrios la diferencia de altura entre los extremos superó 4 cm. En nueve portales de Violeta se comprobó la acera terminada con 18 rayos. La cara superior del umbral quedó entre 4,0 y 14,9 cm por encima de las baldosas. En la [prueba de ventanas](../tools/check-apartments.mjs), se encendieron los mismos 58 de 216 paños en Hoya y 55 de 243 en el entorno de Mimosa al alternar calidad baja y alta.
+
+### Repetición y alcance
+
+Con los datos locales de [ingeniería](ingenieria.md) y el servidor de desarrollo para las vistas de Chrome, se pueden repetir estas comprobaciones.
+
+```sh
+.venv/bin/python geo/hortensia.py --check
+.venv/bin/python geo/violeta.py --check
+.venv/bin/python geo/mimosa.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/violeta.test.ts tests/mimosa.test.ts tests/street-wall.test.ts tests/street-light.test.ts
+node tools/check-menu-map.mjs
+node tools/check-apartments.mjs
+node tools/park-front.mjs --saramago --jpeg diegoPilarMimosaCebra diegoPilarMimosaPlanoN diegoPilarMimosaPasoH
+node tools/park-front.mjs --saramago --jpeg --rain --night diegoPilarMimosaBus
+```
+
+En 60 vistas de Chrome se combinaron calidad baja y alta, día seco y lluvia nocturna en el entorno de Nardo y Ojeda, Hoya y el frente comercial de Siete Palmas. El [muestreo cenital](../tools/check-mimosa.mjs) de las calzadas enlazadas comprobó 39.156 puntos de firme, 285 de pintura y 600 de rebaje por vista. Las diferencias máximas con la cota calculada fueron de 16,18 mm, 0,66 mm y 4,47 mm redondeadas hacia arriba. No se hallaron huecos en la muestra. En las ocho configuraciones del mapa aparecieron las 28 salidas previstas y los 45 trazos de los cinco pasos.
+
+En Chrome sobre la compilación local se usaron lluvia, tráfico y hora nocturna. Las cuatro sesiones terminaron sin faltas ni calados. Edge, Firefox y WebKit generaron sus doce informes en las mismas salidas. Se comprobó el arranque desde el menú, el movimiento, la frenada y el informe. Los giros completos se probaron por separado con el motor de física.
+
+| Salida | Recorrido | Velocidad máxima | Frenadas |
+|---|---:|---:|---:|
+| Violeta hacia Nardo | 19 m | 20,7 km/h | 2 |
+| Violeta hacia Gardenia | 18 m | 18,7 km/h | 2 |
+| Mimosa hacia la parada 454 | 16 m | 17,7 km/h | 2 |
+| Hoya del Enamorado por la vía de servicio | 6 m | 16,2 km/h | 1 |
+
+En un Mac con Apple M2 Max se ejecutó `node tools/benchmark-desktop.mjs --nardo --night --trace-startup --trace-frames` y se repitió con `--low`. En cada calidad se creó un perfil temporal y se reutilizó una vez. Se recogieron ocho muestras de movimiento y frenada por arranque.
+
+| Calidad y lienzo | Perfil | Entrada desde el menú | Intervalos entre fotogramas | Máximo |
+|---|---|---:|---:|---:|
+| Alta, 1.920 × 1.080 | Nuevo | 9,781 s | 1.123 | 18,7 ms |
+| Alta, 1.920 × 1.080 | Reutilizado | 4,102 s | 1.109 | 18,7 ms |
+| Baja, 1.440 × 810 | Nuevo | 10,844 s | 1.277 | 10,4 ms |
+| Baja, 1.440 × 810 | Reutilizado | 3,023 s | 1.279 | 10,4 ms |
+
+Ningún intervalo medido de `requestAnimationFrame` superó 50 ms. Son sesiones breves de un solo equipo. No se aisló el tiempo de GPU ni se vació la caché del controlador.
+
 ## Violeta, Gardenia y las fachadas de Hoya
 
 ### Rasante y giro del jugador

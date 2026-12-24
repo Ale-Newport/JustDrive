@@ -4,6 +4,18 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### De Violeta a Hortensia
+
+En la web, abre **Conducción libre → Punto de partida** y busca **Violeta · Cruce con Nardo**. Activa **Tráfico**. Saldrás a unos 29 m del centro del cruce. Las guaguas de la 35 circulan por Nardo entre Mimosa y la glorieta de Domingo Rodríguez Ojeda. El momento en que llegan depende del tráfico.
+
+1. Baja por Violeta y mira a ambos lados antes de entrar en Nardo. Para practicar la espera, deja pasar a la guagua si se acerca. Fíjate en el espacio que ocupa al pasar frente a la salida.
+2. Sigue de frente hacia Hortensia. El paso de seis franjas está justo al otro lado. Si el paso está ocupado, deja libre la intersección. Cuando haya espacio, practica una segunda frenada antes de la banda blanca.
+3. Repite con lluvia nocturna y luces de cruce. Puedes comparar el reflejo del asfalto en los dos lados de la calzada y la luz en los cristales de los portales.
+
+![Vista del paso en Hortensia desde el cruce de Nardo en el simulador](media/hortensia-paso.jpg)
+
+El ejercicio usa las [marcas reconstruidas a partir de tres ortofotos](palmas.md#cruce-de-nardo-y-paso-de-hortensia). Las prioridades del simulador y las distancias de frenada son aproximaciones para la práctica virtual.
+
 ### Violeta y los portales de Hoya
 
 En la web, abre **Conducción libre → Punto de partida** y busca **Violeta · Cruce con Gardenia**. Saldrás a unos 27 m del cruce con Gardenia. Con **Tráfico** activado, verás coches que pueden llegar por ambos lados.

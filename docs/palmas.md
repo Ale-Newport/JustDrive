@@ -493,6 +493,27 @@ Las paradas [454](https://www.openstreetmap.org/node/4278485232) y [506](https:/
 
 Al reconstruir el sentido hacia La Ballena, la [primera vía](https://www.openstreetmap.org/way/159437280) permite salir por dos extremos. Solo el recorrido que empieza por el segmento −56863 alcanza Nardo en el orden de la relación. La guía verifica la continuidad antes de aceptar la ruta. Los [dos giros](../core/mimosa-line.ts) se ajustaron al barrido de una carrocería de 10,40 por 2,48 m. La espera mutua en la curva es una regla de la simulación. Los horarios y la prioridad observada en esa calle siguen sin confirmar.
 
+### Cruce de Nardo y paso de Hortensia
+
+La [calle Violeta](https://www.openstreetmap.org/way/44886887) llega a Nardo entre Mimosa y la glorieta de Domingo Rodríguez Ojeda. El grafo importado permite seguir de frente por [Hortensia](https://www.openstreetmap.org/way/393394233) en sentido único. El [paso 4278485246](https://www.openstreetmap.org/node/4278485246) separa los segmentos internos 159651 y 159652. La salida de práctica está en el 30851, unos 28,6 m antes del centro del cruce.
+
+![Vista superior del cruce simulado con Violeta abajo, Hortensia arriba y Nardo de izquierda a derecha](media/nardo-plano.jpg)
+
+El [extractor](../geo/hortensia.py) usa las tres imágenes del PNOA de IGN y CNIG archivadas en el [manifiesto de Mimosa](../geo/north.json) con las peticiones WMS y las huellas SHA-256. El recorte abarca de 455670 a 456020 m este y de 3109890 a 3110160 m norte en EPSG 4083. Se interpola cada 2,5 cm sobre píxeles de 10 cm para comparar máximos de intensidad. Ese intervalo de interpolación no da la precisión de las posiciones en la calle.
+
+| Medida en el marco local del paso | Máxima actualidad | 2021 | 2018 |
+|---|---|---|---|
+| Franjas detectadas | Cuatro fragmentos | Seis | Seis |
+| Posición longitudinal del centro de la banda | 3,800 m | 3,938 m | 3,888 m |
+| Ancho aparente de la banda | 0,525 m | 0,550 m | 0,500 m |
+| Tramos de separador detectados en Nardo | Cinco | Ninguno con este umbral | Quince con otra separación |
+
+En los [resultados](../core/hortensia.json) de 2021 y 2018 los centros de las seis franjas difieren hasta 5 cm en sentido transversal. En máxima actualidad la sombra y el contraste de la acera dificultan separar los extremos. Los cuatro centros que se recuperan distan hasta 20 cm de los de 2021. Se usaron los seis trazos de 2021, de 45 a 50 cm de ancho y de 4,35 a 4,575 m de largo. De máxima actualidad se tomó la banda de 5,475 m. Su borde de entrada queda en el modelo a 3,60 m del nodo peatonal.
+
+Hacia Ojeda se conservaron los centros y las longitudes de los cinco trazos de máxima actualidad. Se adoptó un ancho de 13,5 cm para evitar interpretar el halo de contraste como pintura. La falta de detección en 2021 no demuestra que la marca estuviera ausente.
+
+El [firme](../core/nardo.ts) comparte los extremos de las aceras con las otras tres reconstrucciones y vuelve al perfil ordinario en la salida de Hortensia. La calzada, los rebajes y la pintura se usan para la imagen y para el contacto de las ruedas. La rasante, los dos rebajes, el ancho de las aceras, los alzados de los edificios, los giros permitidos y las prioridades requieren comprobación sobre el terreno.
+
 ### Calle Violeta y la salida de Gardenia
 
 La [calle Violeta](https://www.openstreetmap.org/way/44886887) pasa por el nodo interno 31654 antes del [paso 4278485237](https://www.openstreetmap.org/node/4278485237). La simulación conserva el sentido único de Violeta y de [la entrada de Gardenia](https://www.openstreetmap.org/way/159554235) que llega desde el otro lado del cruce. [El tramo entre Violeta y Mimosa](https://www.openstreetmap.org/way/159554238) es de doble sentido en el grafo. Salen cinco recorridos dirigidos de tres entradas. La fecha de un objeto de OpenStreetMap no acredita la vigencia de un sentido ni la prioridad en la calle.
