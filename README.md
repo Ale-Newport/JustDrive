@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En toda la isla los coches y las personas tienen ahora un [recorrido propio que repiten en bucle](docs/uso.md#tráfico-y-personas-por-la-isla), con el mismo aspecto. Elige cualquier calle, de Guanarteme a Mogán, y activa el tráfico alto. Las aceras rodean las esquinas y las autopistas pasan por debajo de sus puentes.
+
+![Calle Fernando Guanarteme con aceras y coches aparcados en JustDrive](docs/media/isla-guanarteme.jpg)
+
 En la web, elige [**Hortensia · Isleta y sus dos STOP**](docs/uso.md#isleta-de-hortensia-y-sus-dos-stop). Pasa el cruce de peatones, elige la salida hacia Cocotero o hacia José Gómez Bosch y detente en su línea antes de incorporarte. También puedes llegar por Gómez Bosch, que tiene prioridad en el simulador.
 
 ![Isleta cebreada con sus dos STOP en JustDrive](docs/media/isleta-vista.jpg)

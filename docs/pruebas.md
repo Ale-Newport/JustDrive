@@ -1,5 +1,85 @@
 # Validación de JustDrive
 
+## Tráfico, personas y calles de toda la isla
+
+### Tráfico
+
+Se simularon 48 lugares de la isla durante tres minutos con el tráfico más alto, la mitad con el jugador parado y la otra mitad en marcha. Los coches sumaron 780 km.
+
+| Medida | Resultado |
+|---|---:|
+| Coches que aparecen a menos de 180 m | 1, a 146 m |
+| Saltos de posición | 6, de 0,8 m como máximo |
+| Coches detenidos más de 70 s sin motivo | 0 |
+| Semáforos en rojo pasados | 0 de 163 cruces |
+| Solapes entre carrocerías | 16 |
+
+Los solapes se concentran en cruces con varios nodos muy juntos y glorietas pequeñas, como las de la GC-293 y Paseo Obispo Pildain. Antes de la cesión de cortesía, un coche de Fernando Guanarteme esperaba sin fin para girar hacia Pizarro.
+
+La [prueba de circuitos](../tests/circuits.test.ts) comprueba que cada bucle guardado se cierra por giros permitidos y que hay coches en doce municipios.
+
+### Personas
+
+En seis lugares de Siete Palmas, durante 150 s, ninguna persona apareció ni desapareció a menos de 150 m. La [prueba de paseos](../tests/strolls.test.ts) recorre diez localidades y verifica que nadie pisa la calzada ni atraviesa un edificio. La de [residentes](../tests/residents.test.ts) sigue durante cuatro minutos a las personas de los pasos y comprueba que cruzan, esperan y vuelven con la misma ropa y sin saltos.
+
+### Puentes, rampas y conducción
+
+La [prueba de niveles](../tests/levels.test.ts) mide la altura libre con el terreno de 5 m, recorre las rampas metro a metro en busca de escalones y comprueba que Siete Palmas conserva sus cotas. También verifica que la calle de arriba no baje con la de abajo y que el techo de los túneles excavados quede bajo el suelo.
+
+El [conductor automático](../tools/autodrive.mjs), con la física a 120 Hz, llegó a los siete destinos habituales en seco y con lluvia y a los 21 municipios en seco. Fueron 35 recorridos y 1.076 km, con tramos comunes, sin recolocaciones.
+
+En Chrome se condujo desde Hortensia, Acacia, la isleta y Gómez Bosch, de noche y con lluvia, sin faltas ni calados. Con [tools/town-drive.mjs](../tools/town-drive.mjs) se condujo además en Mesa y López, Vecindario, la Avenida Marítima, la GC-1, Mogán y Telde. Son trayectos de 24 a 45 m, sin faltas ni errores de página. Edge, Firefox y WebKit no se probaron en esta revisión.
+
+Se fotografiaron doce bocas de túnel repartidas por la isla. Esa revisión descubrió que faltaban las paredes de los túneles, los laterales de los puentes y las barreras de autopista fuera de Siete Palmas, por un error de esta misma revisión, y que tierra y asfalto tapaban las bocas. Ambos fallos están corregidos.
+
+### Rendimiento
+
+En el M2 Max se repitió `node tools/benchmark-desktop.mjs --nardo --night --trace-frames`, y lo mismo con `--acacia`, en calidad alta y sin otras tareas del proyecto. Cada fila suma ocho muestras.
+
+| Salida | Versión | Perfil nuevo | Perfil reutilizado | Intervalo máximo |
+|---|---|---:|---:|---:|
+| Nardo | Anterior (`bda6ed5`) | 776 | 773 | 25,8 ms |
+| Nardo | Esta revisión | 784 | 785 | 27 ms |
+| Acacia | Esta revisión | 913 | 926 | 25,3 ms |
+
+Las dos versiones rinden igual en Nardo. El equipo dio menos intervalos que en la [medida de Nardo publicada antes](#nardo-hortensia-y-portales-en-pendiente), así que las cifras de días distintos no son comparables. La lentitud de Acacia respecto a Nardo no se ha repetido. No se ha medido el centro de Las Palmas, donde hay más coches y personas.
+
+![Paso inferior de la Avenida Marítima en el simulador](media/isla-maritima.jpg)
+
+### Edificios que faltan en el mapa
+
+El extracto de OpenStreetMap no tiene edificios junto a muchas calles residenciales. La tabla indica qué parte de ellas tiene alguno cerca.
+
+| Municipio | Calles con edificios |
+|---|---:|
+| Valsequillo | 9 % |
+| Moya | 10 % |
+| Teror | 12 % |
+| Firgas | 21 % |
+| Telde | 22 % |
+| Artenara | 28 % |
+| Guía | 32 % |
+| Santa Brígida y Mogán | 38 % |
+| San Mateo | 42 % |
+| Tejeda | 43 % |
+| Gáldar | 49 % |
+| Las Palmas, Vecindario, Ingenio y Playa del Inglés | 97 a 100 % |
+
+El Catastro publica las huellas que faltan. El proyecto solo ha importado las de Las Palmas de Gran Canaria.
+
+### Repetición
+
+```sh
+npm test
+node --import tsx tools/loops.mjs --check
+node --import tsx tools/levels.mjs --check
+node --import tsx tools/autodrive.mjs
+node --import tsx tools/autodrive.mjs --wet
+node --import tsx tools/autodrive.mjs --island
+node tools/town-drive.mjs guanarteme:73778,0.05 mogan:35022,0.05
+node tools/place.mjs guanarteme:46700,8072 gc60:32616,47860,0,16,40
+```
+
 ## Isleta de Cocotero y José Gómez Bosch
 
 ### Firme y conducción

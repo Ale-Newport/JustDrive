@@ -51,6 +51,55 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Circuitos del tráfico
+
+[tools/loops.mjs](../tools/loops.mjs) calcula circuitos cerrados sobre el grafo de sentidos permitidos según una demanda supuesta por categoría de vía. La referencia son cuatro coches por kilómetro en una carretera terciaria. El resultado ocupa 163 kB en `public/fleet/loops.bin`. Contiene 9.884 circuitos, con 8.057 m de mediana y 56.965 m de máximo.
+
+La [flota](../core/fleet.ts) convierte cada circuito en un horario. La posición de un coche lejano es una función del tiempo, sin simulación. A menos de 300 m lo mueve el [modelo de tráfico](../core/traffic.ts), que acumula su retraso respecto al horario. Al alejarse conserva ese retraso, así que no salta. El número del circuito decide la carrocería, el color y la matrícula.
+
+En los cruces corrientes, [core/crossroads.ts](../core/crossroads.ts) enlaza los carriles con una curva y decide la preferencia. Por orden mandan la glorieta, el STOP, el ceda, la categoría de la vía, seguir por la misma calle y la derecha. Si un coche espera más de 25 s, el que llega con sitio para frenar le deja pasar.
+
+```sh
+node --import tsx tools/loops.mjs
+node --import tsx tools/loops.mjs --check
+```
+
+## Aceras y aparcamiento
+
+Fuera del rectángulo medido de Siete Palmas, [core/pavements.ts](../core/pavements.ts) calcula en cada punto la distancia al bordillo de todas las calles próximas. La malla corta esa distancia con el bordillo, la losa, el rebaje de los pasos y las fachadas. Las esquinas se redondean y las isletas terminan donde miden 1,7 m.
+
+La acera mide 2,3 m y se prolonga hasta la fachada si está a menos de 7,6 m. Donde caben, se añaden plazas en línea de 2,05 m. OpenStreetMap no indica qué calles tienen aparcamiento. La ocupación, el modelo y la separación de cada plaza son fijos y estimados.
+
+## Personas en las aceras
+
+[core/strolls.ts](../core/strolls.ts) sigue la línea de la acera a 1,55 m del bordillo y obtiene un recorrido cerrado alrededor de la manzana o uno de ida y vuelta. La posición de cada persona depende solo del tiempo. En los pasos, [core/rest-walk.ts](../core/rest-walk.ts) da un paseo a quien espera entre dos cruces y lo trae de vuelta antes del siguiente.
+
+Un número fijo decide ropa, complexión y ritmo. Hasta 14 personas a menos de 42 m usan el modelo detallado. Las demás se dibujan en una sola llamada con la misma ropa y el mismo paso.
+
+## Cruces a distinto nivel
+
+El modelo del terreno tiene la misma cota encima y debajo de casi todos los puentes. [tools/levels.mjs](../tools/levels.mjs) busca los cruces en planta entre tramos de distinto nivel y guarda en [core/clearances.json](../core/clearances.json) los metros que faltan para llegar a 5,6 m. Los de la zona medida de Siete Palmas no se tocan.
+
+[core/levels.ts](../core/levels.ts) reparte la corrección en rampas por las calles conectadas. La pendiente añadida objetivo es del 5,5 % en autopistas y del 7 al 9 % en las demás. Si la vía de arriba es menor y la de abajo es una autopista, sube la de arriba. En los demás casos baja la inferior. Junto a otra calle o a las casas se dibuja un muro de hormigón con barandilla y en el campo, un talud. La boca de los túneles tiene un frente propio y, si el terraplén de un puente invadiría la calle de abajo, se cierra con un estribo.
+
+Las calles que quedan fijas en un cruce también lo quedan para los cruces vecinos. Sin esa condición, León y Castillo bajaba 5,5 m con la Avenida Marítima. Dos ramales de superficie que pasan sobre una zanja se tratan como un puente corto. El [techo de los túneles excavados](../core/tunnel.ts) baja de 5 m hasta 3,6 m donde la calle de encima deja menos sitio, y la tierra que cerraría la boca no se dibuja.
+
+Al terminar, la herramienta busca escalones en las calles próximas y prueba cada cruce en el sentido contrario. Quedan 18 tramos con más de 40 cm de desnivel en un metro. El mayor es de 1,1 m, en León y Castillo junto a Santa Catalina.
+
+| Altura libre estimada | Antes | Ahora |
+|---|---:|---:|
+| Menos de 1 m | 222 | 12 |
+| De 1 a 3 m | 162 | 15 |
+| De 3 a 4,5 m | 55 | 10 |
+| 4,5 m o más | 136 | 538 |
+
+Las cifras describen el modelo. No sirven como gálibo de las estructuras reales.
+
+```sh
+node --import tsx tools/levels.mjs --list
+node --import tsx tools/levels.mjs --check
+```
+
 ## Rotonda de Gregorio Toledo
 
 El [perfil del anillo](../core/gregorio.ts) toma 96 azimuts en el MDT de 5 m. La altura procede del radio de 30,5 m y la pendiente transversal se estima entre 26 y 35 m. Las dos series se filtran circularmente y se interpolan con derivadas compartidas. En las dos calzadas de Archivero se prolonga la pendiente transversal del paseo al cruzar el paso superior. La [malla](../apps/web/gregorio.ts) usa una sola superficie con hueco central para evitar solapes al girar. Las aristas virtuales que unen las bocas quedan fuera del cálculo de bordillos.
@@ -1050,7 +1099,7 @@ Las secciones del [frontal](../apps/web/front.ts) y el [habitáculo exterior](..
 
 El centro luminoso se calcula por área de los triángulos de una óptica y se refleja al otro lado. Se descarta la parte central de las tiras de posición. Los dos proyectores del jugador y el único haz combinado de cada coche cercano siguen la orientación del chasis desde delante del paragolpes. Son distribuciones sintéticas. La [sonda de la calle](../apps/web/reflections.ts) añade una película de suciedad cerca de las ruedas y rugosidad variable. Con lluvia, el relieve de las gotas modifica la normal según la posición en el panel. El efecto se atenúa a distancia y cuando la huella de un píxel supera el detalle. El agua de los paneles es visual y depende del clima seleccionado.
 
-En conducción libre, cada turismo conserva su identificador mientras siga en la zona activa. Cuando sale de la zona solo queda libre su propio identificador. El [planificador](../core/traffic.ts), la vista, el radar de marcha atrás, la colisión, las guaguas y las repeticiones usan el mismo índice estable. Las muestras anteriores y los ejercicios de posiciones fijas conservan la selección por orden. La distancia de seguimiento rectilínea incluye la proyección de la carrocería precedente y la posición del centro de masa del jugador.
+En conducción libre, el identificador de cada turismo es el número de su [circuito](#circuitos-del-tráfico) y no cambia nunca. El [planificador](../core/traffic.ts), la vista, el radar de marcha atrás, la colisión, las guaguas y las repeticiones usan el mismo índice estable. Las muestras anteriores y los ejercicios de posiciones fijas conservan la selección por orden. La distancia de seguimiento rectilínea incluye la proyección de la carrocería precedente y la posición del centro de masa del jugador.
 
 El [modelo simplificado del tráfico](../core/traffic-ride.ts) toma cuatro muestras centradas en la batalla. Pondera el agarre por reparto estático, descuenta la aceleración transversal en la curva y considera la pendiente al planificar la frenada y limitar la aceleración. Se mantiene una reserva de frenado hasta un máximo de 5 m/s². La carrocería toma la inclinación del firme y el desnivel de los cuatro apoyos, con dos osciladores amortiguados para cabeceo y balanceo. La trayectoria de cada rueda se obtiene a partir del arco del centro del eje trasero, el ancho de vía y la batalla. Los recorridos mantienen el signo al retroceder. La IA normal sigue guiada por carriles a 30 Hz. El modelo completo del jugador integra fuerzas por rueda a 120 Hz e incluye la película de agua y la transmisión.
 
@@ -1227,7 +1276,7 @@ El valor de 222 kPa de referencia, la dependencia con la carga y el ancho, los c
 
 En [vehicle.ts](../core/vehicle.ts) añade una fila con caja, masa, dimensiones, potencia, par, grupo, resistencia aerodinámica, tracción, pintura y capacidad. Revisa las proporciones de [car.ts](../apps/web/car.ts), la selección en el garaje y las pruebas. Los doce perfiles comparten mallas paramétricas e interior. Para un ejercicio añade un tema en lessons y el predicado de selección en setLesson en [main.ts](../apps/web/main.ts). Los cambios de orden requieren migrar los identificadores locales.
 
-Los agentes cercanos avanzan a 30 Hz, eligen arcos permitidos y ajustan la velocidad a huecos, controles y cruces. La densidad y las fases son sintéticas. Hay peatones en un subconjunto de pasos. Los vehículos a distancia se descargan. Pueden producirse bloqueos, cambios de trayectoria abruptos y solapamientos, especialmente en cruces complejos. Las colisiones se aproximan con envolventes. El motor y la rodadura usan Web Audio. La voz depende de una voz española local disponible en el navegador.
+Los agentes cercanos avanzan a 30 Hz, siguen su [circuito](#circuitos-del-tráfico) y ajustan la velocidad a huecos, controles y cruces. La densidad y las fases son sintéticas. Más allá de 300 m la posición sale del horario del circuito. Pueden producirse solapamientos, sobre todo en glorietas pequeñas. Las colisiones se aproximan con envolventes. El motor y la rodadura usan Web Audio. La voz depende de una voz española local disponible en el navegador.
 
 
 ## Paquete de instalación para Windows

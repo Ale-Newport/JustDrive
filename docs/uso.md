@@ -4,6 +4,18 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Tráfico y personas por la isla
+
+En **Conducción libre → Punto de partida** elige una calle de cualquier municipio o tócala en el mapa. La densidad de tráfico de la sesión decide cuántos de los circuitos guardados se usan.
+
+- Cada coche recorre siempre el mismo circuito. Si lo sigues, vuelve al punto donde lo encontraste. Un circuito medio mide 8 km.
+- Las personas pasean por la acera, dan la vuelta a la manzana o regresan al llegar al final. Si alguien cruza un paso, vuelve a cruzarlo más tarde en el otro sentido.
+- Los coches aparcados son los mismos en cada visita y puedes chocar con ellos.
+
+![Paso inferior de la Avenida Marítima en el simulador](media/isla-maritima.jpg)
+
+Los circuitos, las paradas y los paseos son simulados. No representan horarios ni aforos reales.
+
 ### Hortensia y el STOP de Acacia
 
 En la web, abre **Conducción libre → Punto de partida** y busca **Acacia** u **Hortensia**.
