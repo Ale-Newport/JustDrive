@@ -1081,6 +1081,8 @@ El [generador de calzadas](../apps/web/round-deck.ts) de las glorietas y de los 
 
 La altura del firme combina dos perfiles longitudinales. Acacia toma la rasante de Hortensia en los últimos 19 m. Con una transición más corta, la torsión del apoyo casi duplicaba la del terreno en mitad del giro. El perfil lateral termina bajo la calzada principal. En una versión previa seguía hasta la otra acera y hundía 22 cm la entrada de un garaje.
 
+En la [isleta de Cocotero](../core/cocotero.ts) se juntan tres calzadas y una combinación de perfiles dejaba una cresta en la unión. Allí se ajusta una única superficie de cuarto grado al terreno, con una diferencia máxima de 9 cm, que se desvanece en las calles contiguas. Los dos STOP comparten el tramo de llegada y la bifurcación no tiene nodo propio en el grafo. Por eso cada línea se comprueba según la posición y el rumbo del coche. El [tráfico](../core/cocotero-lanes.ts) recorre curvas que enlazan varios tramos del grafo.
+
 Los [rebajes](../core/mimosa.ts) de pasos y vados próximos se unen con la menor de sus alturas. Las ruedas, los peatones y la imagen usan la misma función.
 
 ## Asfalto y portales en pendiente

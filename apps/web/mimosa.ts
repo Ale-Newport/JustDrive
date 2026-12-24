@@ -29,6 +29,15 @@ import {
   acaciaRims,
   acaciaWalks,
 } from "../../core/acacia.ts";
+import {
+  cocoteroBacks,
+  cocoteroCentre,
+  cocoteroOutline,
+  cocoteroPaint,
+  cocoteroPosts,
+  cocoteroRims,
+  cocoteroWalks,
+} from "../../core/cocotero.ts";
 import { roundDeck } from "./round-deck.ts";
 // Vary wheel wear on the approaches, keeping the band tangent to the
 // stops. This finish is illustrative and never changes the friction map.
@@ -143,6 +152,50 @@ if(gcPosition.x>45868.&&gcPosition.x<46004.&&gcPosition.z>9778.&&gcPosition.z<99
  }
 }
 `;
+// Two lanes come down Gomez Bosch and one leaves on each side of the
+// island. The wheel paths follow the lanes used by the traffic.
+export const cocoteroFinish = `
+if(gcPosition.x>45972.&&gcPosition.x<46018.&&gcPosition.z>9756.&&gcPosition.z<9811.){
+ bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+ bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012||distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+ if(road||paint){
+  vec2 p=gcPosition.xz-vec2(${cocoteroCentre.x.toFixed(2)},${cocoteroCentre.z.toFixed(2)});
+  float lane=9.2-.142*p.y+.0045*p.y*p.y;
+  float across=(p.x-lane)*.97;
+  float weight=smoothstep(-30.,-22.,p.y)*(1.-smoothstep(17.,23.,p.y))*smoothstep(-15.,-9.,p.x);
+  float main=smoothstep(-5.4,-4.2,across)*(1.-smoothstep(1.3,2.4,across));
+  float drift=.18*(gcNoise(p*.21)-.5);
+  float track=min(abs(abs(across)-.8+drift),abs(abs(across+3.1)-.8+drift));
+  float wear=main*(1.-smoothstep(.07,.52,track))*(.5+.5*gcNoise(p*.33));
+  float close=1.-smoothstep(.043,.235,length(fwidth(p)));
+  float grit=gcNoise(p*12.9)*.52+grain*.48;
+  float stone=.52*grain+.48*gcNoise(p*.71);
+  float shade;
+  if(road){
+   float bay=smoothstep(1.4,2.2,across)*smoothstep(.57,.82,gcNoise(p*vec2(1.1,.41)));
+   shade=(.92+.24*stone-.2*wear-.2*bay)*(1.+close*(grit-.5)*.66);
+  }else{
+   float lost=smoothstep(.56,.88,.55*gcNoise(p*vec2(9.7,7.3))+.45*gcNoise(p*.87));
+   shade=1.-.32*wear-.38*lost;
+  }
+  diffuseColor.rgb*=mix(1.,shade,weight);
+ }
+}
+`;
+export const cocoteroScene = roundDeck({
+  centre: mimosaCentre,
+  island: [],
+  outline: cocoteroOutline,
+  rims: cocoteroRims,
+  backs: cocoteroBacks,
+  paint: cocoteroPaint,
+  slab: mimosaSlab,
+  walks: cocoteroWalks,
+  medians: [],
+  widths: [4.9, 4.4, 3.7, 4.4],
+  posts: cocoteroPosts,
+  tactile: [false, false],
+});
 export const nardoScene = roundDeck({
   centre: mimosaCentre,
   island: [],

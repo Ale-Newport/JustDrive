@@ -1,5 +1,6 @@
 import { nardoPaint } from "../core/nardo.ts";
 import { acaciaPaint, acaciaWalks } from "../core/acacia.ts";
+import { cocoteroPaint, cocoteroWalks } from "../core/cocotero.ts";
 import { violetaPaint } from "../core/violeta.ts";
 import {
   mimosaPoint,
@@ -18,7 +19,9 @@ export const checkMimosa = (world, net) =>
     [45696, 45894, 9884, 10052],
     [-64, 121, -74, 89],
     [...mimosaPaint, ...violetaPaint, ...nardoPaint],
-    districtWalks.filter((w) => !acaciaWalks.includes(w)),
+    districtWalks.filter(
+      (w) => !acaciaWalks.includes(w) && !cocoteroWalks.includes(w),
+    ),
   );
 // Look at one half of the street per view, where every sector is loaded.
 export const checkAcacia = (world, net, east) => {
@@ -33,6 +36,15 @@ export const checkAcacia = (world, net, east) => {
     [acaciaWalks[Number(east)]],
   );
 };
+export const checkCocotero = (world, net) =>
+  inspect(
+    world,
+    net,
+    [45970, 46018, 9754, 9813],
+    [200, 248, -206, -147],
+    cocoteroPaint,
+    cocoteroWalks,
+  );
 function inspect(world, net, area, [west, east, north, south], marks, walks) {
   const { check, samples, gaps, errors } = meshProbe(world, ...area, true);
   const test = (p, h, key, tol = 0.024) =>

@@ -223,6 +223,8 @@ function pilarPlan() {
     has("--violeta") ||
     has("--hortensia") ||
     has("--acacia") ||
+    has("--isleta") ||
+    has("--bosch") ||
     has("--ojeda") ||
     has("--ojeda-nardo") ||
     has("--ojeda-norte") ||

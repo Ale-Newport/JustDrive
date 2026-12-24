@@ -17,6 +17,15 @@ import {
   entranceStation,
   nearAcacia,
 } from "./acacia.ts";
+import {
+  cocoteroOutline,
+  cocoteroPaint,
+  cocoteroRims,
+  cocoteroHeight,
+  cocoteroTrim,
+  cocoteroWalks,
+  nearCocotero,
+} from "./cocotero.ts";
 import { mimosaAxis, mimosaCentre, local, relative } from "./mimosa-grid.ts";
 import {
   violetaWalk,
@@ -39,7 +48,9 @@ import survey from "./mimosa.json";
 
 type Pair = [number, number];
 export const nearMimosa = (p: Point) =>
-  (p.x > 45677 && p.x < 45900 && Math.abs(p.z - 9960) < 95) || nearAcacia(p);
+  (p.x > 45677 && p.x < 45900 && Math.abs(p.z - 9960) < 95) ||
+  nearAcacia(p) ||
+  nearCocotero(p);
 const position = (s: number, q: number) => at(s, q, mimosaAxis);
 export const mimosaLaneCentre = (sign: number) => (sign > 0 ? 2.8 : -0.97);
 
@@ -108,6 +119,7 @@ export const districtWalks = [
   violetaWalk,
   hortensiaWalk,
   ...acaciaWalks,
+  ...cocoteroWalks,
 ];
 export const mimosaWalk = (node?: number) =>
   districtWalks.find((w) => w.node === node);
@@ -140,6 +152,7 @@ export function mimosaHeight(net: Network, x: number, z: number, base: number) {
   // original surface beyond the returns and at both zebra crossings.
   const side = Math.abs(q);
   if (nearAcacia({ x, z })) base = acaciaHeight(net, { x, z }, base);
+  if (nearCocotero({ x, z })) return cocoteroHeight(net, { x, z }, base);
   if (q < -16) base = violetaHeight(net, { x, z }, base);
   if (q < -19 && u < 22) return nardoHeight(net, u, q, base);
   if (side >= 18) return base;
@@ -173,7 +186,7 @@ export function mimosaTrim(edge: number, l: number) {
   if (replaced.has(edge)) return { start: 0, end: 0 };
   const nardo = nardoTrim(edge, l);
   if (nardo) return nardo;
-  const slope = acaciaTrim(edge, l);
+  const slope = acaciaTrim(edge, l) ?? cocoteroTrim(edge, l);
   if (slope) return slope;
   const cut = violetaTrim(edge, l);
   if (cut && edge !== 56957) return cut;
@@ -279,7 +292,8 @@ export function mimosaPavement(p: Point) {
     inDeck(x, z, mimosaOutline) ||
     inDeck(x, z, violetaOutline) ||
     inDeck(x, z, nardoOutline) ||
-    (nearAcacia(p) && inDeck(x, z, acaciaOutline))
+    (nearAcacia(p) && inDeck(x, z, acaciaOutline)) ||
+    (nearCocotero(p) && inDeck(x, z, cocoteroOutline))
   );
 }
 function inDeck(x: number, z: number, outline: Pair[]) {
@@ -298,6 +312,7 @@ export const mimosaWalls = [
   ...violetaRims,
   ...nardoRims,
   ...acaciaRims,
+  ...cocoteroRims,
 ]
   .flatMap((row) =>
     row.slice(1).map(([x, z], i) => {
@@ -341,6 +356,7 @@ const ink = coverage([
   ...violetaPaint,
   ...nardoPaint,
   ...acaciaPaint,
+  ...cocoteroPaint,
 ]);
 export function mimosaContact(
   p: Point,

@@ -20,9 +20,11 @@ import {
   mimosaScene,
   mimosaFinish,
   acaciaFinish,
+  cocoteroFinish,
   violetaScene,
   nardoScene,
   acaciaScene,
+  cocoteroScene,
 } from "./mimosa.ts";
 import { ojedaScene, ojedaFinish } from "./ojeda.ts";
 import { ojedaWays, ojedaTrim, ojedaWalk } from "../../core/ojeda.ts";
@@ -66,6 +68,7 @@ import {
 } from "../../core/pilar.ts";
 import { penichetScene, penichetFinish, penichetFront } from "./penichet.ts";
 import { acaciaCars } from "../../core/acacia.ts";
+import { cocoteroCars } from "../../core/cocotero.ts";
 import { penichetCars, penichetStop, westCars } from "../../core/penichet.ts";
 import { dobleScene, dobleFinish } from "./diego-norte.ts";
 import {
@@ -689,6 +692,7 @@ export class Batch {
      ${ojedaFinish}
      ${mimosaFinish}
      ${acaciaFinish}
+     ${cocoteroFinish}
      ${juanFinish}
      ${profesorFinish}
      ${feriaShader}`
@@ -1466,6 +1470,7 @@ export class World {
       ...barryCars,
       ...westCars,
       ...acaciaCars,
+      ...cocoteroCars,
     ];
   }
   markBay(bay: Bay) {
@@ -2240,6 +2245,16 @@ export class World {
       );
     if (net.palmas && cx >= 286 && cx <= 287 && cz >= 60 && cz <= 62)
       acaciaScene(
+        b,
+        props,
+        trees,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
+    if (net.palmas && cx === 287 && cz >= 60 && cz <= 61)
+      cocoteroScene(
         b,
         props,
         trees,

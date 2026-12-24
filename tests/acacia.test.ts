@@ -9,6 +9,7 @@ import { insideBuilding } from "../core/archivero-blocks.ts";
 import { Traffic } from "../core/traffic.ts";
 import { approach } from "../core/venues.ts";
 import { nardoRims } from "../core/nardo.ts";
+import { cocoteroRims } from "../core/cocotero.ts";
 import {
   mimosaPavement,
   mimosaPoint,
@@ -80,16 +81,14 @@ test("Acacia · bordillos continuos con Nardo, fuera de los edificios y con las 
     assert.ok(distance(mimosaPoint(...a), b) < 0.001);
   close(acaciaRims[0][0], mimosaPoint(...nardoRims[2].at(-1)!));
   close(acaciaRims[2].at(-1)!, mimosaPoint(...nardoRims[1][0]));
-  for (const [i, half, ends] of [
-    [159656, 1.56, [acaciaRims[1].at(-1)!, acaciaRims[2][0]]],
-    [56949, 3.12, [acaciaRims[1][0], acaciaRims[0].at(-1)!]],
-  ] as const) {
-    const l = net.len(i),
-      { start, end } = mimosaTrim(i, l)!;
-    const p = net.point(i, (i === 56949 ? end : start) / l);
-    close(ends[0], at(0, -half, p));
-    close(ends[1], at(0, half, p));
-  }
+  close(acaciaRims[1].at(-1)!, mimosaPoint(...cocoteroRims[0][0]));
+  close(acaciaRims[2][0], mimosaPoint(...cocoteroRims[3].at(-1)!));
+  const p = net.point(
+    56949,
+    mimosaTrim(56949, net.len(56949))!.end / net.len(56949),
+  );
+  close(acaciaRims[1][0], at(0, -3.12, p));
+  close(acaciaRims[0].at(-1)!, at(0, 3.12, p));
   const buildings: number[][] = JSON.parse(
     new TextDecoder().decode(binary("tiles/45_9")),
   );

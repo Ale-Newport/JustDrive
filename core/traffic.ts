@@ -1,5 +1,15 @@
 import { acaciaRoute } from "./acacia-lanes.ts";
 import {
+  boschMerge,
+  boschStraight,
+  chooseCocotero,
+  cocoteroEntry,
+  cocoteroGap,
+  cocoteroInner,
+  cocoteroTravel,
+  onCocotero,
+} from "./cocotero-lanes.ts";
+import {
   violetaRoute,
   onVioleta,
   violetaGap,
@@ -481,6 +491,7 @@ export class Traffic {
         i === -202572 ||
         i === 159651 ||
         (guidedEntries.includes(i) && (1 - t) * net.len(i) < 15) ||
+        cocoteroInner.includes(i) ||
         (gardenEntries.includes(i) && (1 - t) * net.len(i) < 10)
       )
         continue;
@@ -630,6 +641,8 @@ export class Traffic {
             // The stop line and the arrow take up the whole mouth of
             // Acacia, although the map has it open in both directions.
             !(i === 159654 && j === -56949) &&
+            // Turning into Cocotero starts from the other lane, with a guide.
+            !(i === 63209 && j === -79997) &&
             net.way(j)[0] !== sharedWay &&
             // The two flares share the eastern crossing node. A U-turn here
             // cuts across the hatched nose and the approaching traffic.
@@ -704,6 +717,7 @@ export class Traffic {
         const lane =
           violetaRoute(net, i, a.next) ??
           acaciaRoute(net, i, a.next) ??
+          chooseCocotero(net, i, a.next, this.random) ??
           chooseGarden(net, i, a.next, this.random) ??
           archTurn(net, i, a.next) ??
           chooseOjeda(net, i, this.random) ??
@@ -828,6 +842,12 @@ export class Traffic {
           target,
           Math.sqrt(2.15 ** 2 + 4 * Math.max(0, d - 1)),
         );
+      // The bend to either STOP of the island starts on the crossing.
+      if (a.next === cocoteroEntry)
+        target = Math.min(
+          target,
+          Math.sqrt(4.5 ** 2 + 3.1 * Math.max(0, d - 1)),
+        );
       if (
         gardenEntries.includes(a.next) ||
         ojedaEntries.includes(a.next) ||
@@ -907,6 +927,8 @@ export class Traffic {
           !onRada(a.lane) &&
           !onGarden(a.lane) &&
           !onVioleta(a.lane) &&
+          !onCocotero(a.lane) &&
+          !("ahead" in a.lane) &&
           (flickRoute(a.lane) ||
             !alferez.ways.includes(r[0]) ||
             distance(alferez, a) < 25 ||
@@ -918,6 +940,13 @@ export class Traffic {
             s = a.t * g.length;
           target = Math.min(target, g.pace(s, this.wet));
           a.indicator = s > g.hold - 14 && d > 1.3 ? g.signal : 0;
+        }
+        if (onCocotero(a.lane)) {
+          const { cocotero: g } = a.lane;
+          const s = cocoteroTravel(a.lane, a.t);
+          target = Math.min(target, g.pace(s, this.wet));
+          const from = g.kind === "turn" ? g.length - 38 : 0;
+          a.indicator = s > from && s < g.length - 5 ? g.signal : 0;
         }
         if (onGarden(a.lane)) {
           const { garden: g } = a.lane;
@@ -970,6 +999,11 @@ export class Traffic {
         (onVioleta(a.lane)
           ? violetaGap(a.lane, a.t, [...this.agents, player, ...buses])
           : undefined) ??
+        (onCocotero(a.lane)
+          ? cocoteroGap(net, a.lane, a.t, a, [...this.agents, player, ...buses])
+          : boschStraight(a)
+            ? boschMerge(a, this.agents)
+            : undefined) ??
         (onGarden(a.lane)
           ? gardenGap(a.lane, a.t, [...this.agents, player, ...buses])
           : undefined) ??
@@ -1093,7 +1127,7 @@ export class Traffic {
             d +
             ((onVioleta(a.lane)
               ? net.len(a.next) - a.lane.violeta.exit
-              : onGarden(a.lane) &&
+              : (onGarden(a.lane) || onCocotero(a.lane)) &&
                   a.lane.edges[a.lane.index + 1]?.edge === a.next
                 ? a.lane.edges[a.lane.index + 1].length
                 : a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
@@ -1546,6 +1580,14 @@ export class Traffic {
         )
           continue;
 
+        // The gap along each path already covers the island turns.
+        if (
+          plannedCar(b) &&
+          onCocotero(a.lane) &&
+          onCocotero(b.lane) &&
+          a.lane.cocotero.kind !== b.lane.cocotero.kind
+        )
+          continue;
         // At the STOP a bending lane briefly points at the opposite queue.
         // The reservation already keeps their swept paths separated.
         if (
@@ -1824,6 +1866,14 @@ export class Traffic {
       }
       if (onVioleta(a.lane) && a.lane.violeta.acacia && !a.done) {
         const room = a.lane.violeta.hold - a.t * a.lane.violeta.length;
+        if (room < 0.6 && a.v < 0.07) {
+          a.wait += dt;
+          if (a.wait >= 1.5) a.done = true;
+        }
+        if (!a.done) gap = Math.min(gap, room + 3.1);
+      }
+      if (onCocotero(a.lane) && !a.lane.index && !a.done) {
+        const room = a.lane.cocotero.hold - a.t * a.lane.edges[0].length;
         if (room < 0.6 && a.v < 0.07) {
           a.wait += dt;
           if (a.wait >= 1.5) a.done = true;

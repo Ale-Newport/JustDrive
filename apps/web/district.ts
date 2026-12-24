@@ -4,6 +4,7 @@ import {
   acaciaPaint,
   type AcaciaMark,
 } from "../../core/acacia.ts";
+import { cocoteroOutline, cocoteroPaint } from "../../core/cocotero.ts";
 import { violetaOutline, violetaPaint } from "../../core/violeta.ts";
 import { mimosaOutline, mimosaPoint, mimosaPaint } from "../../core/mimosa.ts";
 import {
@@ -139,6 +140,7 @@ export function district(net: Network) {
     violetaOutline,
     nardoOutline,
     acaciaOutline,
+    cocoteroOutline,
   ]) {
     for (const [i, v] of outline.entries()) {
       const { x, z } = mimosaPoint(...v);
@@ -153,6 +155,7 @@ export function district(net: Network) {
     ...violetaPaint,
     ...nardoPaint,
     ...acaciaPaint,
+    ...cocoteroPaint,
   ] as AcaciaMark[]) {
     const ink = yellow ? acaciaInk : juanPaint,
       shape = ink.get(width) ?? new Path2D(),

@@ -1,5 +1,67 @@
 # Validación de JustDrive
 
+## Isleta de Cocotero y José Gómez Bosch
+
+### Firme y conducción
+
+El [ensayo de la isleta](../tests/cocotero.test.ts) apoya los doce coches sobre los cuatro recorridos posibles. Compara el [firme modelado](../core/cocotero.ts) con las mismas ruedas sobre el terreno sin perfil de carretera.
+
+| Máximo absoluto, terreno → firme | Pendiente entre ejes | Inclinación transversal | Torsión diagonal |
+|---|---:|---:|---:|
+| Hortensia a Cocotero | 6,81 → 6,96 % | 8,30 → 8,30 % | 8,52 → 6,27 mm |
+| Hortensia a Gómez Bosch | 8,29 → 7,50 % | 4,23 → 4,79 % | 5,81 → 7,71 mm |
+| Gómez Bosch a Cocotero | 9,37 → 9,45 % | 8,23 → 8,25 % | 12,26 → 8,84 mm |
+| Gómez Bosch, recto | 9,57 → 10,08 % | 5,82 → 3,71 % | 9,25 → 10,32 mm |
+
+El firme es una sola superficie ajustada al terreno, sin escalón donde se juntan las tres calzadas. No siempre mejora la rasante original: en dos recorridos la torsión sube hasta 1,9 mm. Un coche de 4,95 m cabe en los cuatro sin pisar bordillo ni cebreado. El radio mínimo es de 6,57 m. Los 303 tramos de bordillo quedan fuera de los edificios.
+
+Un controlador manejó volante y pedales con la física a 120 Hz, en seco y con agua.
+
+| Recorrido | Intentos | Morro antes de la línea del paso siguiente | Resultado |
+|---|---:|---:|---|
+| STOP hacia Cocotero, con parada | 24 | 0,97 a 1,14 m | Sin avisos |
+| STOP hacia Cocotero, sin parar | 24 | 0,87 a 1,13 m | Un aviso por intento |
+| STOP hacia Gómez Bosch, con parada | 24 | 1,03 a 1,31 m | Sin avisos |
+| STOP hacia Gómez Bosch, sin parar | 24 | 0,99 a 1,30 m | Un aviso por intento |
+| Gómez Bosch a Cocotero, sin STOP | 24 | 1,06 a 1,24 m | Sin avisos |
+
+La desviación máxima del eje trasero fue de 8,4 cm y la carga mínima de una rueda, de 792 N.
+
+La unión con el modelo de Acacia cambió su [ensayo](../tests/acacia.test.ts). Ahora tiene 605 tramos de bordillo. En Hortensia la inclinación transversal llega al 2,71 % y la torsión a 7,31 mm, ambas por debajo de las del terreno.
+
+### Tráfico y peatones
+
+Seis coches se repartieron las dos salidas y el desvío en 24 combinaciones con peatones y otras 24 sin ellos. La separación mínima fue de 1,98 m entre carrocerías y de 3,41 m a un peatón. Cada coche de Hortensia estuvo detenido al menos 1,5 s en su línea. Con el código final se repitió un barrido de 60 combinaciones de reparto, lluvia, peatones y distancia inicial. Todas terminaron en 51 s o menos y ningún coche tocó un bordillo.
+
+En otras doce, el jugador bajaba por Gómez Bosch, giraba a Cocotero o se quedaba parado en la salida. El coche de Hortensia esperó en todas, con 2,01 m de separación mínima.
+
+La batería completa detectó un fallo al añadir la isleta. Los coches de Acacia llegaban demasiado rápido al desvío y se abrían 3,2 m en la curva. Se limitó la velocidad de entrada y la prueba vuelve a pasar. Es una estimación que el 35 % de los coches de Gómez Bosch gire hacia Cocotero.
+
+### Imagen, mapa y navegadores
+
+El [muestreo cenital](../tools/check-mimosa.mjs) comprobó 8.938 puntos de firme, 530 de pintura y 240 de rebaje. Las diferencias máximas con la cota calculada fueron de 16,3, 0,31 y 4,9 mm. No se hallaron huecos en la muestra. En el [mapa](../tools/check-menu-map.mjs) aparecieron las 32 salidas y los 71 trazos de los nueve pasos.
+
+![Llegada a la isleta desde Gómez Bosch de noche y con lluvia](media/isleta-noche.jpg)
+
+En Chrome, con lluvia, tráfico alto y noche, se condujo desde las dos salidas nuevas. Hubo dos aceleraciones y dos frenadas por sesión, sin faltas ni calados. Hortensia sumó 19 m con 21 km/h de máxima y Gómez Bosch 16 m con 17,6 km/h. Son trayectos cortos que no llegan a cruzar la isleta. Edge generó su informe desde Gómez Bosch.
+
+En otras dos sesiones de Chrome, sin tráfico, se cruzó cada STOP sin parar y apareció el aviso. En ambas se registró también un roce con el bordillo, porque el giro se hizo con pulsaciones fijas de teclado. Durante esas pruebas se vio que la salida estaba donde el carril se desplaza y que el coche apuntaba 1 m hacia el bordillo izquierdo. Se retrasó 18 m y, sin tocar el volante, llega recto al paso.
+
+Firefox y WebKit quedan sin probar en esta revisión. Tampoco se ha medido el rendimiento de esta zona. Sigue pendiente aislar por qué Acacia va más lenta que Nardo.
+
+### Repetición
+
+```sh
+.venv/bin/python geo/cocotero.py --check
+node --import tsx --test tests/cocotero.test.ts tests/acacia.test.ts tests/violeta.test.ts
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --check diegoPilarIsletaPlan
+node tools/streaming.mjs http://127.0.0.1:5173/ --isleta --night --pilar-drive
+node tools/streaming.mjs http://127.0.0.1:5173/ --bosch --night --pilar-drive
+```
+
+Son resultados de escenarios simulados. Faltan medidas de campo de pendientes, anchuras, prioridades y visibilidad.
+
 ## Hortensia y el STOP de Acacia
 
 ### Firme y conducción

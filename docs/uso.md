@@ -15,6 +15,17 @@ En la web, abre **Conducción libre → Punto de partida** y busca **Acacia** u 
 
 Si cruzas la línea de Acacia sin haberte detenido, la sesión registra el aviso **Posible STOP sin detención**. Cuenta la parada junto a la línea. Una parada anterior, por ejemplo detrás de otro coche, no basta. Las [marcas proceden de tres ortofotos](palmas.md#bajada-de-hortensia-y-stop-de-acacia). Las prioridades reales están por comprobar.
 
+### Isleta de Hortensia y sus dos STOP
+
+En la web, abre **Conducción libre → Punto de partida** y busca **Isleta** o **Gómez Bosch**.
+
+- **Hortensia · Isleta y sus dos STOP** comienza unos 50 m antes del paso de peatones. Al otro lado, elige la salida izquierda hacia Cocotero o la derecha hacia Gómez Bosch. Detente en la línea de tu salida, cede el paso y prepárate para otro paso de peatones a pocos metros.
+- **Gómez Bosch · Desvío hacia Cocotero** llega desde el norte por el carril de la doble flecha. Puedes seguir recto o girar a la derecha hacia Cocotero. Este brazo no tiene STOP, y los coches que salen de Hortensia te esperan.
+
+![STOP de la salida izquierda y cebreado de la isleta en el simulador](media/isleta-stop.jpg)
+
+Si cruzas cualquiera de las dos líneas sin haberte detenido, la sesión registra **Posible STOP sin detención**. Las [marcas proceden de tres ortofotos](palmas.md#isleta-de-cocotero-y-josé-gómez-bosch). Las prioridades reales están por comprobar.
+
 ### De Violeta a Hortensia
 
 En la web, abre **Conducción libre → Punto de partida** y busca **Violeta · Cruce con Nardo**. Activa **Tráfico**. Saldrás a unos 29 m del centro del cruce. Las guaguas de la 35 circulan por Nardo entre Mimosa y la glorieta de Domingo Rodríguez Ojeda. El momento en que llegan depende del tráfico.

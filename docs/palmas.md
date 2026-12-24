@@ -536,7 +536,29 @@ En los tres vuelos la línea de detención ocupa toda la boca de Acacia, con la 
 
 Los tres recuadros amarillos frente a los vados están desgastados y ningún vuelo muestra todos los extremos. Se tomó cada extremo de las imágenes en las que se distingue. La plaza reservada antes del primer paso aparece en 2021 y en máxima actualidad. En las imágenes, la bahía izquierda empieza unos 14 m más arriba. El modelo la acorta porque una huella importada de Catastro ocupa esa acera.
 
-Son estimaciones la rasante, los rebajes, el fondo de las aceras, la forma exacta de la flecha, el desgaste, los 27 coches aparcados y las seis farolas. La isleta cebreada donde confluyen Cocotero y José Gómez Bosch, después del segundo paso, sigue sin modelar.
+Son estimaciones la rasante, los rebajes, el fondo de las aceras, la forma exacta de la flecha, el desgaste, los 27 coches aparcados y las seis farolas. El tramo termina en la [isleta de Cocotero y José Gómez Bosch](#isleta-de-cocotero-y-josé-gómez-bosch).
+
+### Isleta de Cocotero y José Gómez Bosch
+
+Tras el segundo paso, [Hortensia](https://www.openstreetmap.org/way/393394233) se abre en dos salidas separadas por una isleta pintada. A la izquierda se une a [Cocotero](https://www.openstreetmap.org/way/46245991) y a la derecha a [Doctor José Gómez Bosch](https://www.openstreetmap.org/way/178662846). Cada salida tiene su propio STOP. Quien llega por Gómez Bosch puede seguir recto o girar a Cocotero sin detenerse.
+
+![Vista de la isleta simulada, con Hortensia abajo, Cocotero a la izquierda y José Gómez Bosch a la derecha](media/isleta-vista.jpg)
+
+El [extractor](../geo/cocotero.py) mide los mismos tres vuelos del PNOA de IGN y CNIG que se usaron en Acacia. Los [resultados](../core/cocotero.json) guardan por vuelo las franjas, las líneas, los bordillos y las palabras STOP.
+
+| Elemento detectado | Máxima actualidad | 2021 | 2018 |
+|---|---|---|---|
+| Línea del STOP hacia Cocotero | Detectada | Detectada | Sin detectar |
+| Línea del STOP hacia Gómez Bosch | Detectada | Detectada | Detectada |
+| Cinco franjas del cebreado | Cinco | Cuatro | Cinco |
+| Tres franjas del paso de Cocotero | Dos | Tres | Tres |
+| Seis franjas del paso de Gómez Bosch | Cuatro | Seis | Seis |
+
+En la línea hacia Gómez Bosch y cuatro franjas del cebreado, la mayor diferencia transversal entre vuelos fue de 9 cm. Donde un coche o una sombra tapa una marca se usó el vuelo que la muestra.
+
+La prioridad cambió entre 2018 y 2021. En el vuelo de 2018 la línea cortaba el brazo que viene de Gómez Bosch. Desde 2021 está en la salida izquierda de Hortensia. El simulador sigue las marcas recientes. Falta confirmar en la calle que se mantienen y si hay señales verticales, que no se han dibujado.
+
+Se trazaron a ojo sobre la imagen la franja doblada, las dos esquinas macizas de la isleta, las flechas y los muros de los jardines. Son estimaciones la rasante, los rebajes, dos de las cinco farolas y los tres coches aparcados. Las otras tres farolas se situaron por su sombra. No se han dibujado la línea central borrada de Gómez Bosch ni los círculos de velocidad del asfalto. Cocotero y Gómez Bosch siguen con el modelo general de calles más allá de sus pasos.
 
 ### Calle Violeta y la salida de Gardenia
 

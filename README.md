@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, elige [**Hortensia · Isleta y sus dos STOP**](docs/uso.md#isleta-de-hortensia-y-sus-dos-stop). Pasa el cruce de peatones, elige la salida hacia Cocotero o hacia José Gómez Bosch y detente en su línea antes de incorporarte. También puedes llegar por Gómez Bosch, que tiene prioridad en el simulador.
+
+![Isleta cebreada con sus dos STOP en JustDrive](docs/media/isleta-vista.jpg)
+
 En la web, elige [**Acacia · STOP hacia Hortensia**](docs/uso.md#hortensia-y-el-stop-de-acacia). Detente en la línea, cede el paso a los coches que bajan y gira hacia la calle con aparcamiento a ambos lados. La sesión avisa si pasas sin parar.
 
 ![STOP de Acacia con Hortensia al fondo en JustDrive](docs/media/acacia-stop.jpg)

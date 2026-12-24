@@ -6,6 +6,7 @@ import {
   acaciaWay,
   hortensiaWay,
 } from "./acacia.ts";
+import { boschLane, boschWay, cocoteroCentre } from "./cocotero.ts";
 import { ojedaWalks } from "./ojeda.ts";
 import { juanRoads } from "./juan-carlos.ts";
 import { gregorioWalks } from "./gregorio.ts";
@@ -844,6 +845,20 @@ export const venues: (Point & {
     area: "Siete Palmas",
     ...at(-30, -0.07, acaciaLane),
     road: at(-30, 0, acaciaLane),
+  },
+  {
+    name: "Hortensia · Isleta y sus dos STOP",
+    way: hortensiaWay,
+    area: "Siete Palmas",
+    ...at(16, acaciaCentre(16), acaciaAxis),
+    road: at(16, acaciaCentre(16), acaciaAxis),
+  },
+  {
+    name: "Gómez Bosch · Desvío hacia Cocotero",
+    way: boschWay,
+    area: "Siete Palmas",
+    ...at(-45, -boschLane(-45), { ...cocoteroCentre, yaw: Math.PI / 2 }),
+    road: at(-45, -22.25, { ...cocoteroCentre, yaw: Math.PI / 2 }),
   },
   ...juanRoads.map((r, i) => ({
     name: i

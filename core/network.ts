@@ -1,5 +1,6 @@
 import { hortensiaPose } from "./nardo.ts";
 import { acaciaPose, acaciaWay, hortensiaWay } from "./acacia.ts";
+import { boschWay, cocoteroPose, cocoteroWay } from "./cocotero.ts";
 import {
   nearMimosa,
   mimosaContact,
@@ -1088,6 +1089,8 @@ export class Network {
         i === 159651 || i === 159652 ? hortensiaPose(p, i) : p,
         i,
       );
+    if (lane && (r[0] === boschWay || r[0] === cocoteroWay))
+      return cocoteroPose(p, i);
     return lane && r[0] === 159437280 ? mimosaLane(i, t, p) : p;
   }
   near(x: number, z: number, r: number) {

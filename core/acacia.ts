@@ -157,8 +157,6 @@ function ordinary(d: number, t: number, x: number, z: number, yaw: number) {
   const { u, q } = frame(at(d, t, { x, z, yaw }), acaciaAxis);
   return [u, q] as Pair;
 }
-const last = (sign: number) =>
-  ordinary(10, sign * 1.56, 45984, 9796.7, Math.atan2(-10, 10));
 const first = (sign: number) =>
   ordinary(6, sign * 3.12, 45912.2, 9799.8, acaciaLane.yaw);
 const wall = (u: number) => -7.22 - 0.005 * (u + 76);
@@ -248,15 +246,10 @@ const rows: Row[][] = [
     east(54.1, -4.95),
     east(54.8, -3.85),
     east(55.8, -3.47),
+    // The deck of the hatched island starts after this crossing.
     ...crossing(1, -1).map(([u, q]) => east(u, q)),
-    east(72.2, -3.24),
-    east(73.9, -2.68),
-    [...last(-1), last(-1)[0], -4.6],
   ],
   [
-    [...last(1), last(1)[0], 3.4],
-    south(73.9, 1.55, 4.1),
-    south(72.2, 2.42, 5),
     ...crossing(1, 1)
       .reverse()
       .map(([u, q]) => south(u, q)),
@@ -296,7 +289,6 @@ export const acaciaBacks = dense.map((row) =>
 export const acaciaOutline = acaciaRims.flat();
 export function acaciaTrim(i: number, length: number) {
   if (i >= 159652 && i <= 159655) return { start: 0, end: 0 };
-  if (i === 159656) return { start: 10, end: length };
   if (i === 56949) return { start: 0, end: 6 };
   // The entrance continues behind the pavement, over the dropped kerb.
   if (i === 239189) return { start: 5.75, end: length };
