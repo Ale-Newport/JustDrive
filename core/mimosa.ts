@@ -1,3 +1,11 @@
+import {
+  nardoRims,
+  nardoOutline,
+  nardoHeight,
+  nardoTrim,
+  nardoPaint,
+  hortensiaWalk,
+} from "./nardo.ts";
 import { mimosaAxis, mimosaCentre, local, relative } from "./mimosa-grid.ts";
 import {
   violetaWalk,
@@ -20,7 +28,7 @@ import survey from "./mimosa.json";
 
 type Pair = [number, number];
 export const nearMimosa = (p: Point) =>
-  Math.abs(p.x - 45770) < 93 && Math.abs(p.z - 9960) < 95;
+  p.x > 45677 && p.x < 45900 && Math.abs(p.z - 9960) < 95;
 const position = (s: number, q: number) => at(s, q, mimosaAxis);
 export const mimosaLaneCentre = (sign: number) => (sign > 0 ? 2.8 : -0.97);
 
@@ -84,7 +92,7 @@ export const mimosaWalks = survey.flights[0].map(
     };
   },
 );
-export const districtWalks = [...mimosaWalks, violetaWalk];
+export const districtWalks = [...mimosaWalks, violetaWalk, hortensiaWalk];
 export const mimosaWalk = (node?: number) =>
   districtWalks.find((w) => w.node === node);
 const zebra = indexPaint(districtWalks.flatMap((w) => w.marks));
@@ -114,6 +122,7 @@ export function mimosaHeight(net: Network, x: number, z: number, base: number) {
   // original surface beyond the returns and at both zebra crossings.
   const side = Math.abs(q);
   if (q < -16) base = violetaHeight(net, { x, z }, base);
+  if (q < -19 && u < 22) return nardoHeight(net, u, q, base);
   if (side >= 18) return base;
   const centre = q < 0 ? 93.65 + 0.027 * q : 92.47 - 0.146 * q;
   const mouth = ease(Math.abs(u - centre), 10, 4);
@@ -143,6 +152,8 @@ const seams = [
 const replaced = new Set([56858, 56859, 56860, 56861, 56862, 56958, 202573]);
 export function mimosaTrim(edge: number, l: number) {
   if (replaced.has(edge)) return { start: 0, end: 0 };
+  const nardo = nardoTrim(edge, l);
+  if (nardo) return nardo;
   const cut = violetaTrim(edge, l);
   if (cut && edge !== 56957) return cut;
   const row = seams.find((s) => s[0] === edge);
@@ -243,7 +254,11 @@ export const mimosaOutline = mimosaRims.flat();
 export function mimosaPavement(p: Point) {
   if (!nearMimosa(p)) return false;
   const [x, z] = local(p);
-  return inDeck(x, z, mimosaOutline) || inDeck(x, z, violetaOutline);
+  return (
+    inDeck(x, z, mimosaOutline) ||
+    inDeck(x, z, violetaOutline) ||
+    inDeck(x, z, nardoOutline)
+  );
 }
 function inDeck(x: number, z: number, outline: Pair[]) {
   let inside = false;
@@ -256,7 +271,7 @@ function inDeck(x: number, z: number, outline: Pair[]) {
   }
   return inside;
 }
-export const mimosaWalls = [...mimosaRims, ...violetaRims]
+export const mimosaWalls = [...mimosaRims, ...violetaRims, ...nardoRims]
   .flatMap((row) =>
     row.slice(1).map(([x, z], i) => {
       const [u, v] = row[i],
@@ -294,7 +309,7 @@ for (const [a, b] of [
 }
 line(-10.49, 0.18, -4.35, 0.18);
 line(-10.49, -4.75, -10.49, 0.18, 0.34);
-const ink = coverage([...mimosaPaint, ...violetaPaint]);
+const ink = coverage([...mimosaPaint, ...violetaPaint, ...nardoPaint]);
 export function mimosaContact(
   p: Point,
   yaw: number,

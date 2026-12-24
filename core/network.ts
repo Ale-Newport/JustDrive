@@ -1,3 +1,4 @@
+import { hortensiaPose } from "./nardo.ts";
 import {
   nearMimosa,
   mimosaContact,
@@ -1081,6 +1082,7 @@ export class Network {
       z: a.z + (b.z - a.z) * t + Math.cos(yaw) * off,
       yaw,
     };
+    if (lane && (i === 159651 || i === 159652)) return hortensiaPose(p, i);
     return lane && r[0] === 159437280 ? mimosaLane(i, t, p) : p;
   }
   near(x: number, z: number, r: number) {

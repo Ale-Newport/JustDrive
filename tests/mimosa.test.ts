@@ -1,3 +1,4 @@
+import { nardoPaint } from "../core/nardo.ts";
 import { violetaPaint } from "../core/violeta.ts";
 import { net, binary } from "./network-fixture.ts";
 import { test } from "node:test";
@@ -98,7 +99,7 @@ test("Calle Mimosa · los cuatro apoyos de cada coche detectan las marcas y los 
         );
         return net.contactPlane(c, edge, s).patches![j];
       }
-      for (const { a, b } of [...mimosaPaint, ...violetaPaint]) {
+      for (const { a, b } of [...mimosaPaint, ...violetaPaint, ...nardoPaint]) {
         const p = {
           ...mimosaPoint((a[0] + b[0]) / 2, (a[1] + b[1]) / 2),
           yaw: Math.atan2(b[1] - a[1], b[0] - a[0]),
