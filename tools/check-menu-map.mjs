@@ -24,7 +24,7 @@ try {
         await import("/core/albahaca-norte.ts");
       const { archCrossings: archWalks } = await import("/core/archivero.ts");
       const { juanRoads, juanPoint } = await import("/core/juan-carlos.ts");
-      const { mimosaCentre: mimosa, mimosaWalks } =
+      const { mimosaCentre: mimosa, districtWalks: mimosaWalks } =
         await import("/core/mimosa.ts");
       const { ojeda, ojedaWalks } = await import("/core/ojeda.ts");
       const { gregorio, gregorioWalks } = await import("/core/gregorio.ts");
@@ -81,6 +81,7 @@ try {
         "Mimosa · Hacia la parada 454",
         "Mimosa · Hacia la parada 506",
         "Gardenia · Cruce con Mimosa",
+        "Violeta · Cruce con Gardenia",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -373,7 +374,7 @@ try {
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
           30840, -30840, 20884, 20889, 20883, 20889, 19390, 56575, 19387,
-          100014, 100012, 100015, 159648, 19377, 56859, -56863, 56957,
+          100014, 100012, 100015, 159648, 19377, 56859, -56863, 56957, 30849,
         ],
       );
       assert.equal(r.divider, 19);
@@ -381,7 +382,7 @@ try {
       assert.equal(r.albahaca, 18);
       assert.equal(r.archivero, 47);
       assert.equal(r.gregorioPaint, 72);
-      assert.equal(r.mimosaPaint, 33);
+      assert.equal(r.mimosaPaint, 38);
       assert.equal(r.ojedaPaint, 60);
       assert.equal(r.juanPaint, 22);
       assert.equal(r.patio403, true);

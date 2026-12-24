@@ -33,11 +33,17 @@ export class Glazing {
   }
   // Opposite signs of the packed angle distinguish an entrance from
   // an upstairs window without allocating another vertex attribute.
-  lobby(xyz: number[], start: number) {
+  lobby(xyz: number[], start: number, seed?: number) {
     if (xyz.length - start !== 18) return;
     const dx = xyz[start + 3] - xyz[start],
       dz = xyz[start + 5] - xyz[start + 2];
-    this.panes.push(start, Math.atan2(dz, dx), -1, 32767, 32767);
+    this.panes.push(
+      start,
+      Math.atan2(dz, dx),
+      -1,
+      seed === undefined ? 32767 : seed + 1,
+      32767,
+    );
   }
   bind(g: T.BufferGeometry) {
     if (!this.panes.length) return false;
@@ -90,7 +96,7 @@ if(abs(gcPane.z)>.005){
   vec2 base=gcPosition.xz-vec2(45831.3,11304.9)-point.x*axis.xz;
   float floorY=gcPosition.y-point.y;
   vec2 roomKey=floor(base*1.7+.5)+floor(floorY*1.5);
-  bool tagged=gcRoom.x<1024. && gcRoom.x>=0.;
+  bool tagged=!lobby && gcRoom.x<1024. && gcRoom.x>=0.;
   if(tagged)roomKey=floor(gcRoom+.5);
   float variant=hash2(roomKey);
   vec2 ray=-slope/facing;
@@ -134,7 +140,10 @@ if(abs(gcPane.z)>.005){
   if(lobby){
     // Project the glass onto an entrance hall. Compare distances to the
     // floor, ceiling, side walls and lift at the back before adding detail.
-    vec2 p=gcPane.xy*vec2(.94,1.19);
+    bool compact=gcRoom.x<1024.;
+    float house=floor(gcRoom.x+.5);
+    float style=mod(house,5.);
+    vec2 p=gcPane.xy*(compact?vec2(.52,.68):vec2(.94,1.19));
     vec2 bound=(vec2(1.95,1.34)-p*sign(ray))/max(vec2(.001),abs(ray));
     float t=min(4.6,min(bound.x,bound.y));
     vec2 uv=p+ray*t;
@@ -156,6 +165,23 @@ if(abs(gcPane.z)>.005){
       hall=mix(vec3(.047),vec3(.38,.34,.29),plate);
       if(slot.y>.58 && slot.y<.76 && abs(slot.x-.51)<.27)hall=vec3(.038);
     }
+    if(compact){
+      // A shallow porch behind the small door light. Metal glazing bars
+      // and the transom stay in the door plane as the observer moves.
+      float warm=hash2(vec2(house,13.));
+      vec3 enamel=mix(vec3(.032,.039,.043),vec3(.52,.467,.36),step(.64,warm));
+      vec2 bars=abs(fract(p*vec2(4.,3.)+.5)-.5);
+      float pixel=max(.004,.6*fwidth(p.x));
+      float frame=1.-smoothstep(.013,.013+pixel,abs(p.x));
+      float split=1.-smoothstep(.028,.028+pixel,abs(p.y-.38));
+      float grid=1.-smoothstep(.036,.036+pixel*3.,min(bars.x,bars.y));
+      float mask=style<1.?grid:style<2.?max(split,frame):style<3.?split:style<4.?frame:0.;
+      float frost=style==3.?.86:style==4.?.55:.03;
+      hall=mix(hall,vec3(.165,.214,.225),frost*(.8+.2*sin(p.y*85.)));
+      hall*=mix(vec3(.54,.69,.76),vec3(.97,.84,.62),warm);
+      hall*=.36+.44*day+.62*step(.59,warm)*gcDusk;
+      hall=mix(hall,enamel*(.13+.73*day),mask*fade);
+    }
     interior=hall*(.74+.26*day)/(1.+t*.18);
     trim*=.81+.19*smoothstep(-1.,-.58,gcPane.y);
   }
@@ -174,7 +200,7 @@ if(abs(gcPane.z)>.005){
       sky=mix(sky,local*vec3(.83,.93,1.02),weight*.94);
     }
   #endif
-  float fresnel=(lobby?.31:.14)+(lobby?.56:.74)*pow(1.-min(1.,facing),4.);
+  float fresnel=(lobby?(gcRoom.x<1024.?.43:.31):.14)+(lobby?.56:.74)*pow(1.-min(1.,facing),4.);
   vec3 glass=interior*(1.-fresnel)+sky*(.095+day*.91)*fresnel;
   if(tagged){
     glass=mix(glass,interior,.75*shutter);

@@ -181,13 +181,39 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
   assert.equal(blocks.length, 3);
   const shutters = new Set<number>(),
     patterns = new Set<string>();
-  let windows = 0;
+  const records = (geometry: T.BufferGeometry) => {
+    const pane = geometry.getAttribute("pane"),
+      v = geometry.getAttribute("position"),
+      color = geometry.getAttribute("color");
+    const glass = [],
+      slabs = [];
+    const slab = new T.Color(0xd6c6b1);
+    for (let i = 0; i < v.count; i += 3) {
+      const p = [v.getX(i), v.getY(i), v.getZ(i)];
+      if (pane?.getX(i) === -1 && pane.getZ(i) > 0.005) glass.push(p);
+      if (
+        Math.abs(color.getX(i) - slab.r) +
+          Math.abs(color.getY(i) - slab.g) +
+          Math.abs(color.getZ(i) - slab.b) <
+        0.00001
+      )
+        slabs.push(p);
+    }
+    return { glass, slabs };
+  };
+  let windows = 0,
+    upper = 0,
+    balconies = 0;
   for (const raw of blocks) {
     const lo = geometry(raw, false),
       hi = geometry(raw, true);
     const a = lo.getAttribute("front"),
       pane = hi.getAttribute("pane"),
       v = hi.getAttribute("position");
+    const structural = records(lo);
+    assert.deepEqual(structural, records(hi));
+    upper += structural.glass.length;
+    balconies += structural.slabs.length / 2;
     const expected: number[] = [],
       found: number[] = [];
     for (let i = 0; i < a.count; i += 3) {
@@ -234,11 +260,67 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
   t.diagnostic(
     JSON.stringify({
       windows,
+      upper,
+      balconies,
       positions: shutters.size,
       patterns: patterns.size,
     }),
   );
   assert.equal(windows, 306);
+  assert.equal(balconies, windows);
+  assert.equal(upper, 140);
   assert.equal(shutters.size, 14);
   assert.ok(patterns.size > 48);
+});
+test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de la entrada", (t) => {
+  const city = net.palmas!.city.additions;
+  let houses = 0,
+    doors = 0,
+    sloped = 0,
+    low = Infinity,
+    high = 0,
+    worst = 0;
+  for (let x = 284; x < 290; x++)
+    for (let z = 61; z < 69; z++) {
+      const k = x * 512 + z,
+        shared = partyWalls(city, k);
+      for (const raw of city[k] ?? []) {
+        const g = geometry(raw, true, shared.get(raw)),
+          pane = g.getAttribute("pane"),
+          v = g.getAttribute("position");
+        if (!pane) continue;
+        let used = false;
+        for (let i = 0; i < pane.count; i += 3) {
+          if (
+            pane.getZ(i) >= -0.005 ||
+            pane.getX(i) >= 0 ||
+            pane.getX(i) === -1
+          )
+            continue;
+          doors++;
+          used = true;
+          const height = (j: number) => net.height(v.getX(j), v.getZ(j));
+          const y = v.getY(i);
+          if (Math.abs(height(i) - height(i + 1)) > 0.04) sloped++;
+          low = Math.min(low, y - height(i), y - height(i + 1));
+          high = Math.max(high, y - height(i), y - height(i + 1));
+          worst = Math.max(
+            worst,
+            Math.abs(
+              y -
+                0.71 -
+                net.height(
+                  0.5 * (v.getX(i) + v.getX(i + 1)),
+                  0.5 * (v.getZ(i) + v.getZ(i + 1)),
+                ),
+            ),
+          );
+        }
+        if (used) houses++;
+      }
+    }
+  t.diagnostic(JSON.stringify({ houses, doors, sloped, low, high, worst }));
+  assert.ok(
+    doors > 500 && sloped > 200 && low > 0.3 && high < 1.2 && worst < 0.14,
+  );
 });

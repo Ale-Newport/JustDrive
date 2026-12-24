@@ -2,6 +2,7 @@
 export const startName = [
   ["--mimosa-454", "Mimosa · Hacia la parada 454"],
   ["--mimosa-506", "Mimosa · Hacia la parada 506"],
+  ["--violeta", "Violeta · Cruce con Gardenia"],
   ["--gardenia", "Gardenia · Cruce con Mimosa"],
   ["--ojeda", "Domingo Rodríguez Ojeda · Desde Las Ramblas"],
   ["--ojeda-nardo", "Domingo Rodríguez Ojeda · Desde Nardo"],
@@ -71,42 +72,44 @@ export const startName = [
   ["--valeriano-south", "Pintor Felo Monzón · Entrada sur"],
   ["--valeriano-east", "Lomo San Lázaro · Entrada este"],
 ].find(([flag]) => process.argv.includes(flag))?.[1];
-export const startStreet = startName?.startsWith("Mimosa")
-  ? /^Calle Mimosa(?= ·|$)/m
-  : startName?.startsWith("Gardenia")
-    ? /^Calle Gardenia(?= ·|$)/m
-    : startName?.startsWith("Domingo Rodríguez Ojeda")
-      ? startName.endsWith("Nardo")
-        ? /^Calle Nardo(?= ·|$)/m
-        : /^Avenida Juan Carlos I(?= ·|$)/m
-      : startName?.includes("Juan Carlos I")
-        ? /Juan Carlos I/
-        : startName?.startsWith("Archivero")
-          ? /Archivero/
-          : startName?.startsWith("Albahaca")
-            ? /Albahaca/
-            : startName?.startsWith("Reina Mercedes")
-              ? /Reina Mercedes/
-              : startName?.startsWith("Doctor Julio")
-                ? /Doctor Julio Barry Rodríguez/
-                : startName?.startsWith("Plaza Barranco")
-                  ? /Barranco La Ballena/
-                  : startName?.startsWith("Profesor Reina")
-                    ? /Profesor Reina/
-                    : startName?.startsWith("Pablo Rada")
-                      ? /Pablo Rada/
-                      : startName?.startsWith("Donante")
-                        ? /Donante Altruista/
-                        : startName?.startsWith("Virgen")
-                          ? /Virgen del Pilar/
-                          : startName?.startsWith("Guillermo")
-                            ? /Guillermo Santana Rivero/
-                            : startName?.startsWith("Pacuco")
-                              ? /Pacuco Penichet/
-                              : startName?.startsWith("Diego")
-                                ? /Diego Betancor Suárez/
-                                : startName?.startsWith("Hoya")
-                                  ? /Vía de servicio/
-                                  : startName?.startsWith("Lomo")
-                                    ? /Lomo San Lázaro/
-                                    : /Pintor Felo Monzón/;
+export const startStreet = startName?.startsWith("Violeta")
+  ? /^Calle Violeta(?= ·|$)/m
+  : startName?.startsWith("Mimosa")
+    ? /^Calle Mimosa(?= ·|$)/m
+    : startName?.startsWith("Gardenia")
+      ? /^Calle Gardenia(?= ·|$)/m
+      : startName?.startsWith("Domingo Rodríguez Ojeda")
+        ? startName.endsWith("Nardo")
+          ? /^Calle Nardo(?= ·|$)/m
+          : /^Avenida Juan Carlos I(?= ·|$)/m
+        : startName?.includes("Juan Carlos I")
+          ? /Juan Carlos I/
+          : startName?.startsWith("Archivero")
+            ? /Archivero/
+            : startName?.startsWith("Albahaca")
+              ? /Albahaca/
+              : startName?.startsWith("Reina Mercedes")
+                ? /Reina Mercedes/
+                : startName?.startsWith("Doctor Julio")
+                  ? /Doctor Julio Barry Rodríguez/
+                  : startName?.startsWith("Plaza Barranco")
+                    ? /Barranco La Ballena/
+                    : startName?.startsWith("Profesor Reina")
+                      ? /Profesor Reina/
+                      : startName?.startsWith("Pablo Rada")
+                        ? /Pablo Rada/
+                        : startName?.startsWith("Donante")
+                          ? /Donante Altruista/
+                          : startName?.startsWith("Virgen")
+                            ? /Virgen del Pilar/
+                            : startName?.startsWith("Guillermo")
+                              ? /Guillermo Santana Rivero/
+                              : startName?.startsWith("Pacuco")
+                                ? /Pacuco Penichet/
+                                : startName?.startsWith("Diego")
+                                  ? /Diego Betancor Suárez/
+                                  : startName?.startsWith("Hoya")
+                                    ? /Vía de servicio/
+                                    : startName?.startsWith("Lomo")
+                                      ? /Lomo San Lázaro/
+                                      : /Pintor Felo Monzón/;

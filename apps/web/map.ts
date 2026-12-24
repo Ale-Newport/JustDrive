@@ -1,4 +1,4 @@
-import { mimosaWalks } from "../../core/mimosa.ts";
+import { districtWalks } from "../../core/mimosa.ts";
 import { ojedaWalks, ojedaWays } from "../../core/ojeda.ts";
 import { juanRoads } from "../../core/juan-carlos.ts";
 import { gregorioWalks } from "../../core/gregorio.ts";
@@ -433,7 +433,7 @@ export class Island {
         ...pilarWalks,
         albahacaWalk,
         ...archWalks,
-        ...mimosaWalks,
+        ...districtWalks,
         ...ojedaWalks,
         ...gregorioWalks,
         ...juanRoads.map((r) => ({ axis: r.axis, u: r.mid, half: 5.8 })),
@@ -445,7 +445,7 @@ export class Island {
           b = Math.abs(Math.cos(axis.yaw));
         const margin = [
           ...archWalks,
-          ...mimosaWalks,
+          ...districtWalks,
           ...ojedaWalks,
           ...gregorioWalks,
           ...juanRoads,

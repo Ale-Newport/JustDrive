@@ -1983,7 +1983,10 @@ try {
           const { checkJuan } = await import("/tools/check-juan.mjs");
           coverage = checkJuan(view.world, net);
         }
-        if (name === "diegoPilarMimosaPlan") {
+        if (
+          name === "diegoPilarMimosaPlan" ||
+          name === "diegoPilarMimosaPlanoV"
+        ) {
           const { checkMimosa } = await import("/tools/check-mimosa.mjs");
           coverage = checkMimosa(view.world, net);
         }
@@ -3181,6 +3184,30 @@ try {
         ],
         ["diegoPilarJuan404Centro", 100014, 2, [-9, 25, 132], [14, 45, 2], 23],
         ["diegoPilarJuan404Vista", 100014, 2, [-47, -4, 23], [6, -8, 1], 23],
+        [
+          "diegoPilarMimosaVioleta",
+          30849,
+          2,
+          [116, -48.3, 1.56],
+          [92, -48.54, 1.33],
+          23,
+        ],
+        [
+          "diegoPilarMimosaCebra",
+          30850,
+          2,
+          [56, -48.9, 1.61],
+          [42, -49, 1.4],
+          23,
+        ],
+        [
+          "diegoPilarMimosaPlanoV",
+          30850,
+          2,
+          [72, -47, 76],
+          [71.99, -47, 0],
+          23,
+        ],
         ["diegoPilarMimosaPlan", 56860, 2, [63, 1, 112], [62.99, 1, 0], 23],
         ["diegoPilarMimosa454", 56860, 2, [80, 1.3, 1.65], [64, 5.1, 1.45], 23],
         [
@@ -4577,6 +4604,8 @@ try {
                   ["bay", 44, 2, [34, 1, 1.48], [60, 1.44, 0.84]],
                   ["inlay", 66, 2, [62, -1.47, 2], [68, -1.1, 0.1]],
                   ["gutter", 70, 2, [58.7, -4.65, 0.83], [60.4, -5.43, 0]],
+                  ["balconies", 70, 2, [52, 4.65, 2.98], [69, -11.9, 5.2]],
+                  ["frontage", 125, 2, [117, 6.5, 6.8], [118, -12, 6]],
                   ["houses", 100, 2, [87, 0.38, 1.67], [116, -6.8, 2.1]],
                   ["palm", 137, 2, [116, 31, 5], [150, 31, 1.6]],
                   ["stairs", 149, 2, [144, 30.6, 2.25], [164, 30.6, 0]],
@@ -4690,6 +4719,8 @@ try {
       100014: 246155244,
       100015: 246155244,
       56860: 159437280,
+      30849: 44886887,
+      30850: 44886887,
       227822: 1325863158,
       229004: 1327239083,
       20883: 32879957,

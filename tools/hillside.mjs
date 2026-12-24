@@ -376,6 +376,7 @@ try {
         ],
       ];
   for (const [id, ...params] of shots) {
+    if (process.argv.includes("--hoya") && !id.startsWith("hoya-")) continue;
     if (process.argv.includes("--zebra") && !id.startsWith("zebra")) continue;
     if (process.argv.includes("--queue") && id !== "queue") continue;
     const data = await draw.evaluate(

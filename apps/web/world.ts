@@ -9,7 +9,7 @@ import {
   wallLayout,
 } from "./street-wall.ts";
 import { mimosaTrim, mimosaWalk } from "../../core/mimosa.ts";
-import { mimosaScene, mimosaFinish } from "./mimosa.ts";
+import { mimosaScene, mimosaFinish, violetaScene } from "./mimosa.ts";
 import { ojedaScene, ojedaFinish } from "./ojeda.ts";
 import { ojedaWays, ojedaTrim, ojedaWalk } from "../../core/ojeda.ts";
 import { cityBlocks, ramblasPart } from "../../core/ramblas.ts";
@@ -1102,6 +1102,17 @@ export function building(
     const houseKey = frontageSeed(a.x, a.y, d.x, d.y),
       left = levels[j],
       right = levels[(j + 1) % levels.length];
+    function balconySlab(x: number, y: number, out: number) {
+      b.quad(
+        f(x - 0.97, y),
+        f(x + 0.97, y),
+        f(x + 0.97, y, out),
+        f(x - 0.97, y, out),
+        0xd6c6b1,
+      );
+      panel(x - 0.97, x + 0.97, y - 0.19, y, out, 0xc0ad98);
+      panel(x - 0.97, x + 0.97, y + 0.83, y + 0.89, out, 0x514b44);
+    }
     if (!near) {
       if (!b.cuts?.length)
         b.walls.add(
@@ -1116,6 +1127,20 @@ export function building(
           top - right,
           hoya,
         );
+      // The balcony slab and outline affect the silhouette even where
+      // the glass, shutters and inset frames are evaluated on the wall.
+      if (hoya && !b.cuts?.length)
+        for (let i = 0; i < layout.bays; i++) {
+          const x = (w * (i + 0.5)) / layout.bays;
+          for (let row = 0; row < 3; row++) {
+            if (row === 2 && w > 9 && Math.abs(x - 0.5 * w) < 1.5) continue;
+            const y = top - 2.63 - row * 3.15;
+            const out = exterior * 0.69;
+            balconySlab(x, y, out);
+            for (const d of [-0.95, 0, 0.95])
+              panel(x + d - 0.023, x + d + 0.023, y, y + 0.85, out, 0x544d46);
+          }
+        }
       continue;
     }
     for (const sign of [exterior]) {
@@ -1150,14 +1175,17 @@ export function building(
     } else if (entrance) {
       for (const sign of [exterior]) {
         const mid = w * 0.5,
-          base = middle - 0.16;
+          base = middle - 0.16,
+          finish = [0x4a514f, 0x443626, 0x585143, 0x373f43, 0x52443b][
+            houseKey % 5
+          ];
         panel(
           mid - 0.76,
           mid + 0.76,
           base - 0.5,
           base + 2.42,
           0.09 * sign,
-          0x443626,
+          finish,
         );
         const glass = b.xyz.length;
         panel(
@@ -1168,15 +1196,66 @@ export function building(
           0.12 * sign,
           0x263443,
         );
-        b.glazing.lobby(b.xyz, glass);
+        b.glazing.lobby(b.xyz, glass, houseKey);
+        const handle = mid + (houseKey % 2 ? 0.61 : -0.61);
         panel(
-          mid - 0.18,
-          mid + 0.18,
+          handle - 0.028,
+          handle + 0.028,
           base + 1.02,
-          base + 1.13,
-          0.14 * sign,
-          0xc0ad76,
+          base + 1.48,
+          0.169 * sign,
+          0xb6aba0,
         );
+        panel(
+          mid - 0.5,
+          mid + 0.5,
+          base + 0.34,
+          base + 0.79,
+          0.105 * sign,
+          finish,
+        );
+        // A stone reveal and thin sill frame the glass without repeating
+        // a separate projecting slab across every entrance in the street.
+        const trim = houseKey % 3 === 0 ? 0xab9d87 : 0xd5cfbe;
+        for (const side of [-1, 1]) {
+          const x = mid + side * 0.84;
+          panel(
+            x - 0.08,
+            x + 0.08,
+            base - 0.22,
+            base + 2.55,
+            0.13 * sign,
+            trim,
+          );
+        }
+        panel(
+          mid - 0.92,
+          mid + 0.92,
+          base + 2.42,
+          base + 2.55,
+          0.13 * sign,
+          trim,
+        );
+        if (houseKey % 3 !== 1) {
+          const x = mid - 0.84;
+          panel(
+            x - 0.064,
+            x + 0.064,
+            base + 1.24,
+            base + 1.59,
+            0.145 * sign,
+            0x494848,
+          );
+          panel(
+            x - 0.047,
+            x + 0.047,
+            base + 1.28,
+            base + 1.33,
+            0.16 * sign,
+            0xcac9b8,
+          );
+        }
+        if (houseKey % 3 === 0) continue;
         // Keep the lintel above its doorway. A full-width slab cut
         // through ground-floor windows on sloping streets.
         const lintel = (t: number, o: number, y: number) =>
@@ -1259,14 +1338,7 @@ export function building(
           }
           if (hoya || ((i + seed) % 4 === 1 && w > 7 && y > middle + 2.8)) {
             const depth = hoya ? 0.69 : 0.47;
-            b.quad(
-              f(x - 0.97, y),
-              f(x + 0.97, y),
-              f(x + 0.97, y, sign * depth),
-              f(x - 0.97, y, sign * depth),
-              0xd6c6b1,
-            );
-            panel(x - 0.97, x + 0.97, y - 0.19, y, sign * depth, 0xc0ad98);
+            balconySlab(x, y, sign * depth);
             if (hoya) {
               for (const side of [-0.97, 0.97]) {
                 const u = x + side;
@@ -1292,14 +1364,6 @@ export function building(
                   );
               }
             }
-            panel(
-              x - 0.97,
-              x + 0.97,
-              y + 0.83,
-              y + 0.89,
-              sign * depth,
-              0x514b44,
-            );
             for (let u = -0.95; u <= 0.98; u += 0.31)
               panel(
                 x + u - 0.016,
@@ -2207,6 +2271,16 @@ export class World {
       );
     if (net.palmas && (cx === 286 || cx === 287) && (cz === 62 || cz === 63))
       ramblasPlaza(props, net, inside, trees, this.quality > 0);
+    if (net.palmas && cx >= 285 && cx <= 286 && cz >= 61 && cz <= 62)
+      violetaScene(
+        b,
+        props,
+        trees,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
     if (net.palmas && cx >= 285 && cx <= 286 && cz >= 61 && cz <= 62)
       mimosaScene(
         b,

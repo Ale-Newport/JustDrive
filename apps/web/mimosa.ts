@@ -1,4 +1,10 @@
 import {
+  violetaRims,
+  violetaOutline,
+  violetaWalk,
+  violetaPaint,
+} from "../../core/violeta.ts";
+import {
   mimosaAxis,
   mimosaCentre,
   mimosaOutline,
@@ -12,12 +18,39 @@ import { roundDeck } from "./round-deck.ts";
 // stops. This finish is illustrative and never changes the friction map.
 const { x, z, yaw } = mimosaAxis;
 export const mimosaFinish = `
-if(abs(gcPosition.x-45770.)<68.&&abs(gcPosition.z-9960.)<80.){
+if(abs(gcPosition.x-45770.)<73.&&abs(gcPosition.z-9960.)<89.){
  vec2 p=gcPosition.xz-vec2(${x},${z});
  vec2 axisM=vec2(${Math.cos(yaw).toFixed(7)},${Math.sin(yaw).toFixed(7)});
  float s=dot(p,axisM),q=dot(p,vec2(-axisM.y,axisM.x));
  bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
  bool road=distance(vColor.rgb,vec3(.063,.067,.072))<.012||distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+ if((road||paint)&&q< -17. && s>22. && s<124.){
+   float t=q+48.43-.011*(s-92.54);
+   float arm=s-92.54-.027*(q+48.43);
+   float nearRoad=1.-smoothstep(2.4,4.,abs(t));
+   float nearArm=1.-smoothstep(2.8,4.2,abs(arm));
+   float weight=max(nearRoad*smoothstep(22.,32.,s)*(1.-smoothstep(113.,124.,s)),
+                    nearArm*smoothstep(-68.,-57.,q)*(1.-smoothstep(-34.,-25.,q)));
+   float margin=smoothstep(1.75,2.38,abs(t))*(1.-smoothstep(3.,4.7,abs(t)))*(1.-nearArm);
+   float tracks=min(abs(abs(t)-.84),abs(abs(arm)-.85));
+   float wear=(1.-smoothstep(.06,.48,tracks))*(.45+.55*gcNoise(p*.31));
+   float repair=smoothstep(.57,.76,gcNoise(vec2(.25*s,1.42*q)))*smoothstep(5.,11.,abs(arm));
+   float stone=.53*grain+.47*gcNoise(p*.67);
+   float shade=paint?1.-.44*wear-.52*smoothstep(.48,.91,stone):
+                    .89+.29*stone-.26*margin-.24*wear-.2*repair;
+   float scale=length(fwidth(p));
+   // Filter the aggregate and the partly erased edge of the repair
+   // independently. Fixed coordinates keep it still at shallow angles.
+   float close=1.-smoothstep(.043,.235,scale);
+   vec2 local=vec2(s,t);
+   float grit=gcNoise(p*13.53)*.54+grain*.46;
+   float chip=gcNoise(local*vec2(4.5,16.3))*.67+.33*grit;
+   float seal=abs(t-1.42+.061*gcNoise(p*3.1));
+   float seam=(1.-smoothstep(.012,.036+scale*.52,seal))*smoothstep(.29,.48,stone);
+   shade*=1.+close*(grit-.5)*.81;
+   shade*=1.-close*(paint?.66*smoothstep(.57,.84,chip):.43*seam);
+   diffuseColor.rgb*=mix(1.,shade,weight);
+ }
  if((road||paint)&&s>0.&&s<148.&&abs(q)<5.2){
   float gutter=smoothstep(4.01,4.85,abs(q-.003*s+.21));
   float platform=1.-smoothstep(8.,39.,abs(s-(q>.5?64.:119.6)));
@@ -36,6 +69,19 @@ if(abs(gcPosition.x-45770.)<68.&&abs(gcPosition.z-9960.)<80.){
  }
 }
 `;
+export const violetaScene = roundDeck({
+  centre: mimosaCentre,
+  island: [],
+  outline: violetaOutline,
+  rims: violetaRims,
+  paint: violetaPaint,
+  slab: mimosaSlab,
+  walks: [violetaWalk],
+  medians: [],
+  widths: [2.6, 2.1, 2.4, 2.65],
+  posts: [],
+  tactile: [false],
+});
 export const mimosaScene = roundDeck({
   centre: mimosaCentre,
   island: [],

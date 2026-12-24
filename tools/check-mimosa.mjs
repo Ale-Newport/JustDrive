@@ -1,6 +1,7 @@
+import { violetaPaint } from "../core/violeta.ts";
 import {
   mimosaPoint,
-  mimosaWalks,
+  districtWalks,
   mimosaPavement,
   mimosaPaint,
 } from "../core/mimosa.ts";
@@ -14,13 +15,13 @@ export function checkMimosa(world, net) {
     45696,
     45846,
     9884,
-    10042,
+    10052,
     true,
   );
   const test = (p, h, key, tol = 0.024) =>
     check(p, net.height(p.x, p.z) + h, key, tol, 0.38);
-  for (let u = -64; u <= 70; u += 0.28)
-    for (let v = -74; v <= 74; v += 0.31) {
+  for (let u = -64; u <= 73; u += 0.28)
+    for (let v = -74; v <= 89; v += 0.31) {
       const p = mimosaPoint(u, v);
       if (
         mimosaPavement(p) &&
@@ -36,7 +37,7 @@ export function checkMimosa(world, net) {
   for (const {
     a: [x, z],
     b: [u, v],
-  } of mimosaPaint)
+  } of [...mimosaPaint, ...violetaPaint])
     for (let i = 1; i <= 5; i++)
       test(
         mimosaPoint(x + ((u - x) * i) / 6, z + ((v - z) * i) / 6),
@@ -44,7 +45,7 @@ export function checkMimosa(world, net) {
         "paint",
         0.01,
       );
-  for (const w of mimosaWalks)
+  for (const w of districtWalks)
     for (const d of [-1, 1])
       for (let i = 0; i < 60; i++) {
         const depth = 0.07 + i * 0.024;

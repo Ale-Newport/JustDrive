@@ -375,8 +375,7 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
         col: number,
       ) => b.quad(p(l, y, v), p(r, y, v), p(r, Y, v), p(l, Y, v), col);
       panel(0, len, low, high, 0, inside ? 0xb5a490 : 0xe9d2b4);
-      if (!near) continue;
-      if (!inside) {
+      if (near && !inside) {
         panel(0, len, high - 0.16, high + 0.34, 0.016, 0xf5e2c6);
         panel(0, len, high, high + 0.34, -0.14, 0xb88f76);
         member(
@@ -392,10 +391,26 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
       for (let j = 0; j < n; j++) {
         const x = (len * (j + 0.5)) / n;
         for (let y = low + 0.54; y < high - 1.6; y += setback) {
-          panel(x - 0.813, x + 0.813, y - 0.08, y + 1.79, 0.019, 0x827665);
+          if (near)
+            panel(x - 0.813, x + 0.813, y - 0.08, y + 1.79, 0.019, 0x827665);
           const start = b.xyz.length;
           panel(x - 0.74, x + 0.74, y, y + 1.7, 0.054, 0x344950);
           if (b.xyz.length - start === 18) b.glazing.pane(start, c, s);
+          // Keep the recessed top floor and the courtyard occupied
+          // when the cornice, side frames and sill drop out.
+          const drop = ((i + j * 7 + raw[1]) % 6) * 0.131 + 0.092;
+          if (!near) {
+            panel(x - 0.029, x + 0.029, y, y + 1.7, 0.083, 0xf3e7d4);
+            panel(
+              x - 0.754,
+              x + 0.754,
+              y + 1.7 - drop,
+              y + 1.75,
+              0.096,
+              0xdfd5bd,
+            );
+            continue;
+          }
           for (const k of [-0.736, 0, 0.736])
             panel(x + k - 0.029, x + k + 0.029, y, y + 1.74, 0.083, 0xf3e7d4);
           member(
@@ -406,7 +421,6 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
             0.09,
             0xeedbc0,
           );
-          const drop = ((i + j * 7 + raw[1]) % 6) * 0.131 + 0.092;
           panel(
             x - 0.754,
             x + 0.754,

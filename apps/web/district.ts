@@ -1,3 +1,4 @@
+import { violetaOutline, violetaPaint } from "../../core/violeta.ts";
 import { mimosaOutline, mimosaPoint, mimosaPaint } from "../../core/mimosa.ts";
 import {
   ojeda,
@@ -127,13 +128,15 @@ export function district(net: Network) {
       juanPaint.set(width, shape);
     }
   }
-  for (const [i, v] of mimosaOutline.entries()) {
-    const { x, z } = mimosaPoint(...v);
-    if (!i) juanDeck.moveTo(x, z);
-    else juanDeck.lineTo(x, z);
+  for (const outline of [mimosaOutline, violetaOutline]) {
+    for (const [i, v] of outline.entries()) {
+      const { x, z } = mimosaPoint(...v);
+      if (!i) juanDeck.moveTo(x, z);
+      else juanDeck.lineTo(x, z);
+    }
+    juanDeck.closePath();
   }
-  juanDeck.closePath();
-  for (const { a, b, width } of mimosaPaint) {
+  for (const { a, b, width } of [...mimosaPaint, ...violetaPaint]) {
     const shape = juanPaint.get(width) ?? new Path2D(),
       p = mimosaPoint(...a),
       q = mimosaPoint(...b);

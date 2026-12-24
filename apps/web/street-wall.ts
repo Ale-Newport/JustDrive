@@ -185,7 +185,10 @@ if(gcFront.z>0.){
  pane=mix(pane,vec3(.593,.573,.516),split);
  diffuseColor.rgb=mix(diffuseColor.rgb,pane,glass*visible);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.536,.487),visible*lip*frameX);
- vec3 entry=mix(vec3(.064,.037,.026),vec3(.024,.043,.053),step(.69,base)*step(base,2.08)*step(abs(centre),.53));
+ float border=portal*step(abs(centre),.92)*step(base,2.51);
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.516,.464),border);
+ vec3 casing=mix(vec3(.064,.037,.026),vec3(.042,.055,.061),step(.42,hash2(vec2(floor(gcEdge.x+.5),9.))));
+ vec3 entry=mix(casing,vec3(.024,.043,.053),step(.69,base)*step(base,2.08)*step(abs(centre),.53));
  diffuseColor.rgb=mix(diffuseColor.rgb,entry,door);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.51,.413,.32),panel);
  // The luminous part is added after diffuse shading. Far away, blend
