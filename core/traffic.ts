@@ -1,4 +1,10 @@
 import {
+  violetaRoute,
+  onVioleta,
+  violetaGap,
+  violetaEntries,
+} from "./violeta-lanes.ts";
+import {
   chooseGarden,
   gardenTravel,
   gardenGap,
@@ -472,6 +478,7 @@ export class Traffic {
         Math.abs(i) === 56958 ||
         Math.abs(i) === 202573 ||
         i === -202572 ||
+        (violetaEntries.includes(i) && (1 - t) * net.len(i) < 15) ||
         (gardenEntries.includes(i) && (1 - t) * net.len(i) < 10)
       )
         continue;
@@ -690,6 +697,7 @@ export class Traffic {
       }
       if (!a.lane && a.next) {
         const lane =
+          violetaRoute(net, i, a.next) ??
           chooseGarden(net, i, a.next, this.random) ??
           archTurn(net, i, a.next) ??
           chooseOjeda(net, i, this.random) ??
@@ -892,12 +900,19 @@ export class Traffic {
         if (
           !onRada(a.lane) &&
           !onGarden(a.lane) &&
+          !onVioleta(a.lane) &&
           (flickRoute(a.lane) ||
             !alferez.ways.includes(r[0]) ||
             distance(alferez, a) < 25 ||
             feriaRing.has(net.way(a.lane.edges[1].edge)[0]))
         )
           target = Math.min(target, 4.35);
+        if (onVioleta(a.lane)) {
+          const g = a.lane.violeta,
+            s = a.t * g.length;
+          target = Math.min(target, g.pace(s, this.wet));
+          a.indicator = s > g.hold - 14 && d > 1.3 ? g.signal : 0;
+        }
         if (onGarden(a.lane)) {
           const { garden: g } = a.lane;
           const s = gardenTravel(a.lane, a.t);
@@ -946,6 +961,9 @@ export class Traffic {
       if (i === -224660 && a.next === -224670)
         target = Math.min(target, Math.sqrt(10 + 3.1 * Math.max(0, d - 3)));
       const reserve =
+        (onVioleta(a.lane)
+          ? violetaGap(a.lane, a.t, [...this.agents, player, ...buses])
+          : undefined) ??
         (onGarden(a.lane)
           ? gardenGap(a.lane, a.t, [...this.agents, player, ...buses])
           : undefined) ??
@@ -1067,12 +1085,14 @@ export class Traffic {
         const ahead = applies(net, a.next),
           distance =
             d +
-            ((onGarden(a.lane) &&
-            a.lane.edges[a.lane.index + 1]?.edge === a.next
-              ? a.lane.edges[a.lane.index + 1].length
-              : a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
-                ? a.lane.edges[1].length
-                : undefined) ??
+            ((onVioleta(a.lane)
+              ? net.len(a.next) - a.lane.violeta.exit
+              : onGarden(a.lane) &&
+                  a.lane.edges[a.lane.index + 1]?.edge === a.next
+                ? a.lane.edges[a.lane.index + 1].length
+                : a.lane?.index === 0 && a.lane.edges[1]?.edge === a.next
+                  ? a.lane.edges[1].length
+                  : undefined) ??
               net.diaz.get(a.next)?.length ??
               circleLink(net, a.next)?.length ??
               (curve ? courtGuide(net, a.next)?.length : undefined) ??
@@ -1524,7 +1544,8 @@ export class Traffic {
         // The reservation already keeps their swept paths separated.
         if (
           plannedCar(b) &&
-          ((onGarden(a.lane) && onGarden(b.lane)) ||
+          ((onVioleta(a.lane) && onVioleta(b.lane)) ||
+            (onGarden(a.lane) && onGarden(b.lane)) ||
             (onPilar(a.lane) && onPilar(b.lane)) ||
             (flickRoute(a.lane) && flickRoute(b.lane)) ||
             (isPirez(a.lane) && isPirez(b.lane))) &&
@@ -1919,7 +1940,9 @@ export class Traffic {
           a.t = 1;
           a.braking = true;
         } else {
-          const overrun = (a.t - 1) * (curve?.length ?? length);
+          const overrun =
+            (a.t - 1) * (curve?.length ?? length) +
+            (onVioleta(a.lane) ? a.lane.violeta.exit : 0);
           if (a.lane && ++a.lane.index === a.lane.edges.length)
             a.lane = undefined;
           a.passing = undefined;
