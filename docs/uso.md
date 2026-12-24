@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Las dos calzadas de Archivero
+
+En **Conducción libre → Punto de partida**, escribe **Archivero** y activa **Tráfico**. Con **Bajada hacia la glorieta** empiezas cuesta abajo, unos 28 m antes del primer paso. A la derecha hay coches aparcados. Fíjate en el borde de la acera y en la línea transversal antes de las franjas. Si te detienes, mantén el freno mientras esperas.
+
+![La 35 espera bajo la lluvia en la bajada de Archivero mientras el peatón llega al paseo](media/archivero-bajada.jpg)
+
+El peatón puede esperar en el paseo entre los dos pasos. Las guaguas y los coches vuelven a circular al quedar libre su calzada, siempre que tengan espacio al otro lado. Compara la escena desde la cabina y desde fuera con **C**. La llegada de la 35 depende de la posición del coche y del momento de la simulación.
+
+Con **Subida junto al paseo** empiezas en la otra calzada, con la glorieta y el paso a tu espalda. Para llegar a ese paso de frente, sal desde Albahaca y toma la salida de Archivero. Consulta [cómo se interpretaron las marcas y el paseo](palmas.md#pasos-y-paseo-de-archivero). El óvalo de la calzada no permite identificar una cifra en las imágenes disponibles.
+
 ### Glorieta de Albahaca
 
 En **Conducción libre → Punto de partida**, escribe **Albahaca**. Elige **Glorieta de Profesor Reina** para acercarte desde el sur. La primera línea blanca está antes del paso de doce franjas. Más adelante se abre la calzada y aparece la cuña pintada junto al ceda el paso. Desde allí, la primera salida conduce a Profesor Reina y la siguiente a Archivero Joaquín Blanco Montesdeoca.

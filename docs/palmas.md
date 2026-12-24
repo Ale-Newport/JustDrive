@@ -470,6 +470,23 @@ En [el talud](../geo/reina_talud.py) el desplazamiento del cruce es de −0,84 y
 
 La alineación del [muro 623585854](https://www.openstreetmap.org/way/623585854) procede de OSM. Para el [suelo de la ladera](../geo/reina_sur.py) se excluyeron los muros, la escalera y la plataforma de aparcamiento. En 4.514 celdas de un metro cuadrado, al menos el 24 % de las muestras quedó por debajo del umbral de luminosidad. Se usan el contraste, la oscuridad y el predominio del verde para variar el aspecto de piedras, matas y suelo seco. La sombra también oscurece la imagen. Son estimaciones visuales, al igual que la altura del muro, sus dos hiladas, las luminarias, las fachadas, las plazas y el peralte. Quedan por contrastar en la calle los rebajes, los extremos ocultos, el relieve y la posición de los elementos verticales.
 
+### Pasos y paseo de Archivero
+
+En la calle Archivero Joaquín Blanco Montesdeoca, el [paso 4278326026](https://www.openstreetmap.org/node/4278326026) está en la bajada a la glorieta, en la vía 32879957. El [370347817](https://www.openstreetmap.org/node/370347817) está en la salida, en la 32879977. La escena enlaza los dos pasos con el paseo central. Sustituye el extremo de 32 m de cada recta y los tramos 20885 a 20888 junto al anillo. Conserva los sentidos de circulación y el itinerario de la 35.
+
+![Planta de los dos pasos, las calzadas y el refugio central de Archivero en el simulador](media/archivero-planta.jpg)
+
+El [extractor](../geo/archivero.py) lee tres recortes del PNOA del IGN a 10 cm por píxel, registrados en [el inventario de la zona](../geo/north.json). En máxima actualidad, 2021 y 2018 se identificaron diez franjas por sentido. La tabla resume las [mediciones de máxima actualidad](../core/archivero.json). La distancia se mide desde el nodo de cada paso hacia atrás, sobre el eje local y hasta el primer borde que alcanza el conductor. Los decimales indican la resolución del ajuste sobre la imagen.
+
+| Calzada | Fragmentos de las diez franjas | Distancia a la línea | Longitud transversal de la línea |
+|---|---:|---:|---:|
+| Bajada | 12 | 7,26 m | 10,13 m |
+| Subida | 10 | 7,04 m | 9,88 m |
+
+En la bajada se conservan una franja corta y dos interrumpidas. En la imagen de 2021 también se interrumpe la línea transversal. Algunas manchas claras de 2018 se unen con el pavimento de la acera. No se convirtieron en franjas adicionales. En la subida se interpretaron tres flechas, dos ángulos y un óvalo. Se aprovecharon 37 fragmentos de pintura de la imagen más reciente sin asignar un límite de velocidad al símbolo.
+
+Las dos familias de juntas diagonales del paseo se repiten cada 3,15 a 3,21 m entre los tres vuelos. El material emplea la orientación, el periodo y la posición de las juntas del recorte más reciente. Los seis árboles del paseo conservan las posiciones del extracto de OpenStreetMap. Las dos bandas claras con zonas oscuras persistentes se interpretaron como bordes con jardineras. Las especies, las alturas, los rebajes y los dos coches aparcados son aproximaciones. Quedan por comprobar las marcas ocultas y la continuidad hacia las paradas 597 y 606.
+
 ### Isleta entre Profesor Reina y Albahaca
 
 En el mapa ampliado se dibuja la isleta que enlaza Profesor Reina, Albahaca y las dos calzadas de Archivero Joaquín Blanco Montesdeoca. El anillo de circulación de OpenStreetMap está repartido entre las vías [32879952](https://www.openstreetmap.org/way/32879952), [1327239087](https://www.openstreetmap.org/way/1327239087) y [1327239088](https://www.openstreetmap.org/way/1327239088). En el grafo map-261220 hay veinte tramos. El tramo 20880 sale del nodo 21560 junto al acceso de Profesor Reina.
@@ -497,7 +514,7 @@ La [extracción de Albahaca](../geo/albahaca_norte.py) usa tres recortes de 1.50
 
 Se midieron por separado la dirección, los extremos y el área de cuatro bandas en la curva de aproximación. Solo se aislaron con ese procedimiento en máxima actualidad. El resultado se guarda en [las mediciones del paso](../core/albahaca-norte.json). Se representan como pintura. La ortofoto no permite deducir un resalto.
 
-En ambos taludes se usaron [2.574 celdas de un metro](../core/albahaca-talud.json) para distribuir piedras y matas, evitando la calzada y el pie de la torre. Una sombra, la tierra y una roca pueden dar intensidades parecidas. Las celdas orientan la apariencia general y no permiten contar plantas. Siguen pendientes los pasos y la configuración completa de las aceras de Archivero.
+En ambos taludes se usaron [2.574 celdas de un metro](../core/albahaca-talud.json) para distribuir piedras y matas, evitando la calzada y el pie de la torre. Una sombra, la tierra y una roca pueden dar intensidades parecidas. Las celdas orientan la apariencia general y no permiten contar plantas. Las dos calzadas de Archivero tienen un tratamiento propio junto a los pasos. Falta prolongar las aceras hasta las paradas de la línea 35.
 
 ### Urbanización Residencial Reina Mercedes
 

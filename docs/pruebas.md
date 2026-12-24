@@ -1,5 +1,59 @@
 # Validación de JustDrive
 
+## Archivero y la parada 704 de Siete Palmas
+
+### Suspensión y paso de peatones
+
+La primera tanda larga al bajar por Archivero dio una carga mínima de 143 N en una rueda. Coincidía con la vuelta al terreno sin filtrar antes de alcanzar el paso. Tras corregir [los dos perfiles](ingenieria.md#apoyos-y-esperas-en-archivero), el mínimo en las tres rutas de bajada fue de 1.190 N. El [ensayo ampliado](../tools/profesor-drive.mjs) completó 480 recorridos sobre cinco itinerarios con doce coches, consignas de 14 y 21 km/h, en seco y con 3 mm de agua, con y sin parada. El mínimo del conjunto fue de 1.181 N y el error máximo de trayectoria de 0,34 m. Se repitieron también los 864 recorridos del anillo.
+
+Las [pruebas locales](../tests/archivero.test.ts) muestrearon 4.824 planos de contacto. Los máximos absolutos longitudinal y transversal fueron del 12,41 % y el 2,63 %. Se comprobaron 2.304 apoyos sobre la pintura y 2.112 en los cuatro rebajes. Son resultados del modelo de terreno y del vehículo. Faltan perfiles topográficos y datos de suspensión medidos en la calle.
+
+En el primer montaje gráfico, una segunda cebra automática flotaba sobre la bajada. Se retiró y se comprobó la [malla en el navegador](../tools/check-profesor.mjs) en diez vistas de día y noche con calidad alta y baja, 40 capturas en total. En la vista de control, 39.547 muestras sobre calzada, 1.905 sobre marcas y 5.223 puntos del recorrido peatonal de Archivero encontraron apoyo. La diferencia máxima de altura bajo los pies en Archivero fue de 18,2 mm, redondeada al alza. Se probaron las dos salidas en el mapa a cuatro anchos y dos densidades de píxel. Los 24 segmentos principales corresponden a las 22 partes de las franjas y las dos líneas de detención.
+
+### La 35 y los coches ante el paso
+
+El [ensayo de cruces y colas](../tools/archivero-flow.mjs) varía la llegada del peatón en relación con el conductor y coloca el coche del jugador después del paso durante 17 s en los casos con cola. Se recorren ambas calzadas en seco y mojado. La última columna mide la distancia del extremo delantero del vehículo detenido al borde próximo de la pintura.
+
+| Vehículo y situación | Casos | Paradas | Margen mínimo |
+|---|---:|---:|---:|
+| Coche con peatón | 288 | 105 | 0,79 m |
+| Coche con cola y peatón | 192 | 192 | 0,82 m |
+| Guagua con peatón | 36 | 10 | 0,53 m |
+| Guagua con cola y peatón | 30 | 30 | 0,53 m |
+
+En los casos sin cola, la menor separación de las carrocerías al peatón fue de 2,08 m con coches y 1,74 m con guaguas. Si la petición llegaba muy tarde, la 35 podía detenerse en un solo fotograma. Con la nueva comprobación de distancia disponible, el máximo de desaceleración de la guagua fue de 2,72 m/s², redondeado al alza. En la prueba independiente del ceda, la esquina trasera de la 35 quedó 53 cm más allá del paso. Se completaron de nuevo 984 encuentros de coche y guagua, 82 entre guaguas, 1.404 entre coches y 224 cruces peatonales en Albahaca.
+
+### Dos guaguas en Pintor Felo Monzón
+
+Se utilizó la [parada 704](https://www.openstreetmap.org/node/4275734741) y el paso 352988331 de la calzada hacia el sur junto a Hipercor. El [ensayo](../tools/felo-platform.mjs) ejecuta el tráfico, el semáforo, el cruce de la pareja de peatones y la conducción de las guaguas. Las horas de llegada, la guía de entrada y salida de la parada y el recorrido de la bicicleta se fijan en la prueba. El modo libre aún no ofrece ese servicio ni ese recorrido ciclista.
+
+El primer ensayo detectó un contacto al salir la guagua mientras pasaba la bicicleta. Se incorporó el [control de la zona junto a las puertas](ingenieria.md#salida-de-una-guagua-junto-a-una-bicicleta) y se comprobó la línea de detención por sus dos extremos. Se ejecutaron 160 combinaciones a 30 y 60 Hz en ambos órdenes de actualización, en seco y mojado, con cinco tiempos de entrada y cuatro velocidades objetivo para la bicicleta. Las dos guaguas completaron la parada en cada combinación. La menor separación fue de 0,755 m entre guagua y ciclista, 2,08 m entre guaguas y 4,19 m entre la pareja de peatones y el tráfico ensayado en la última calzada. El margen mínimo a la pintura fue de 0,42 m y al bordillo derecho de 0,20 m. El máximo de desaceleración fue de 3,74 m/s². Pasaron también los 32 casos independientes de las fases semafóricas.
+
+### Conducción desde el menú
+
+Con la compilación local, en Chrome se hicieron dos arranques y dos frenadas con tráfico y lluvia nocturna en cada una de las salidas de Archivero y Albahaca. En la primera bajada de Archivero se recorrieron 21 m, demasiado para detener el morro antes de la línea. En la prueba corregida se empieza a frenar cuando el contador redondeado muestra 0,01 km. El [guion de conducción](../tools/streaming.mjs) vigila que el coche no ruede durante la espera e impone un máximo de 14 m para el recorrido total en esa bajada. El informe registró 11 m al bajar y 16 m al subir. En Albahaca fueron 18 y 16 m. No hubo calados ni incidencias en esos cuatro informes.
+
+También se comprobaron el mapa, el arranque y el informe en Edge, Firefox y WebKit desde las dos salidas de Archivero y el frente comercial de Siete Palmas. En los nueve arranques se alcanzaron 26 km/h en la bajada, 12 km/h en la subida y de 18 a 19 km/h en Pintor Felo Monzón.
+
+En Electron a 1.920 × 1.080 en el Apple M2 Max, el [ensayo de arranque](../tools/benchmark-desktop.mjs) desde la bajada de Archivero tardó 0,901 s en mostrar el menú y 9,728 s en cargar la escena con perfil nuevo. Con el mismo perfil fueron 0,874 y 3,919 s. En ocho muestras por sesión se registraron 767 y 742 intervalos entre fotogramas, con máximos de 25,2 y 34,3 ms. No hubo enlaces de programas gráficos después de empezar a conducir. Las dos sesiones fueron breves y se conservó la caché del controlador.
+
+### Repetición de los ensayos de Archivero
+
+La extracción requiere los tres recortes registrados del IGN. Para las dos últimas órdenes se necesita el servidor de desarrollo en el puerto 5173.
+
+```sh
+.venv/bin/python geo/archivero.py --check
+node --import tsx --test tests/archivero.test.ts tests/transit.test.ts
+node --import tsx tools/profesor-drive.mjs --archivero --full
+node --import tsx tools/archivero-flow.mjs --full
+node --import tsx tools/felo-platform.mjs --full
+node --import tsx tools/felo-phase.mjs
+npm run build
+node tools/benchmark-desktop.mjs --arch-in --night --trace-startup --trace-frames --trace-programs
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --night --rain diegoPilarRingPlan diegoPilarRingPaseoPlan diegoPilarRingPaseoBus diegoPilarRingPaseoPaso
+```
+
 ## Glorieta de Albahaca y cubierta parcial del cristal
 
 El 24 de diciembre de 2026 se reprodujeron las [mediciones de los tres vuelos](palmas.md#isleta-entre-profesor-reina-y-albahaca) y la malla de luz para 4.074 estructuras. Pasaron 710 pruebas de Node, cuatro de Python, la compilación, Ruff y Prettier en los archivos revisados. Vite mantiene el aviso por módulos de más de 500 kB. Los recorridos se hicieron en el simulador y las distancias se refieren a sus guías y cajas de colisión.

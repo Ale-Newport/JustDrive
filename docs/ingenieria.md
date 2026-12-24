@@ -51,6 +51,20 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Apoyos y esperas en Archivero
+
+Al salir de la zona de influencia de la glorieta, el cambio al terreno sin filtrar descargaba una de las ruedas en la bajada. La [rasante de Archivero](../core/profesor-grade.ts) se calcula ahora sobre dos perfiles separados 21,42 m, con muestras cada 5 m, filtro binomial y tramos de Hermite. Entre las calzadas se interpola la altura. La transición al terreno exterior acaba a 76 m del origen de la bajada. El peralte añadido de hasta el 2 % es una aproximación. La suspensión conserva sus parámetros.
+
+La [pintura de los pasos](../core/archivero.ts) procede de los fragmentos iluminados de la ortofoto. Los neumáticos y el dibujo comparten el contorno de esas franjas. El tablero, los rebajes, el borde que alcanza el flanco del neumático y la suela del peatón se sitúan en el mismo sistema local. El sombreado del paseo calcula las juntas a partir de dos proyecciones independientes sobre el plano de la calle. El [extractor](../geo/archivero.py) ajusta orientación, separación y fase para cada vuelo.
+
+El [recorrido peatonal](../core/archivero-walk.ts) incluye dos tramos de 12,32 m y el paseo intermedio. El peatón solicita el paso de su lado, comprueba los vehículos que se acercan y libera esa calzada al llegar al paseo. Vuelve a evaluar el tráfico al otro lado. El [cálculo del espacio libre](../core/archivero-queue.ts) proyecta la esquina trasera del vehículo de delante y tiene en cuenta la longitud del que llega. Con varios enlaces cortos seguidos, medir solo la distancia al siguiente nodo dejaba parte de la guagua sobre las franjas.
+
+La [línea 35](../core/transit.ts) acepta una petición de parada si todavía hay recorrido para frenar antes de la pintura. Conserva la decisión hasta que se despeja el paso aunque cambie la adherencia. Si la petición llega tarde, el peatón espera a que pase la guagua. El desplazamiento hasta el ceda permite que la parte trasera deje libre el cruce.
+
+## Salida de una guagua junto a una bicicleta
+
+Las guaguas incluyen las bicicletas activas del mismo nivel de circulación al comprobar su trayectoria. Se amplía la anchura del ciclista en 43 cm por lado para detectar el conflicto. Al salir de una parada con maniobra de reincorporación se comprueba también si una bicicleta que se acerca en el mismo sentido va a alcanzar la zona trasera en 2,6 s. Mientras el ciclista sigue junto a las puertas, la guagua espera. La [prueba de la parada 704](pruebas.md#dos-guaguas-en-pintor-felo-monzón) incluye una aproximación guiada para aislar este encuentro. Las distancias y tiempos son parámetros de simulación.
+
 ## Rasante y tráfico en la glorieta de Albahaca
 
 La [rasante](../core/profesor-grade.ts) parte de 72 muestras del modelo del terreno de 5 m sobre una circunferencia de 19,5 m de radio. El muestreo interior limita la influencia del talud oriental. Una curva cúbica periódica cierra la vuelta. Las aproximaciones de Archivero y Albahaca se enlazan mediante curvas de Hermite. Para la curva de Albahaca se filtran también las alturas a lo largo de la calzada. La caída radial del 1,1 % es una hipótesis del simulador.
