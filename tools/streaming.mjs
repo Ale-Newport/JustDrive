@@ -212,8 +212,12 @@ function pilarPlan() {
     };
   if (has("--talud-up") || has("--recta-up"))
     return { first: 9, second: 17, hold: "0.00", end: "0.02", range: [16, 24] };
+  // The downhill run keeps gaining speed after the accelerator is
+  // released. Brake at the first 10 m indication so the front of the
+  // compact stays behind the line 20 m from the initial reference.
+  if (has("--arch-in"))
+    return { first: 10, second: 18, hold: "0.00", end: "0.01", range: [8, 14] };
   if (
-    has("--arch-in") ||
     has("--arch-out") ||
     has("--reina-zebra") ||
     has("--albahaca-up") ||
