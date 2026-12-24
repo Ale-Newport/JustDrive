@@ -1,3 +1,4 @@
+import { profesorRing, profesorArcs } from "../../core/profesor-ring.ts";
 import { mercedesGarden } from "../../core/mercedes.ts";
 import {
   diaz,
@@ -79,6 +80,11 @@ export function district(net: Network) {
     paint = new Map<number, Path2D>(),
     gold = new Map<number, Path2D>();
   const anchor = pilarPoint(0, 0);
+  const profesorDivider = new Path2D();
+  for (const { lo, hi, radius } of profesorArcs) {
+    profesorDivider.moveTo(radius * Math.cos(lo), radius * Math.sin(lo));
+    profesorDivider.arc(0, 0, radius, lo, hi);
+  }
   for (const p of pilarBoundary) pilar.lineTo(...p);
   pilar.closePath();
   for (const p of mercedesGarden) estate.lineTo(...p);
@@ -206,6 +212,26 @@ export function district(net: Network) {
         ctx.stroke(path);
       }
     else if (origin && scale > 1.3) {
+      ctx.save();
+      ctx.translate(profesorRing.x, profesorRing.z);
+      // The outer road tint is approximate at the mouths. Keep the
+      // measured kerb, unwrapped arcs and route overlay independent.
+      ctx.beginPath();
+      ctx.arc(0, 0, 25.25, 0, Math.PI * 2);
+      ctx.fillStyle = "#717276";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, profesorRing.radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#5d784e";
+      ctx.fill();
+      ctx.strokeStyle = "#ddd9c5";
+      ctx.lineWidth = Math.max(0.24, 1 / scale);
+      ctx.stroke();
+      ctx.lineCap = "butt";
+      ctx.strokeStyle = "#fcf5dd";
+      ctx.lineWidth = Math.max(0.17, 1.35 / scale);
+      ctx.stroke(profesorDivider);
+      ctx.restore();
       ctx.save();
       ctx.translate(anchor.x, anchor.z);
       ctx.fillStyle = "#717276";

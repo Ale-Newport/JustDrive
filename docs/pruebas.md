@@ -60,6 +60,12 @@ En la compilación local Edge, Firefox y WebKit generaron quince informes con ll
 
 En Electron a 1.920 × 1.080 en un Apple M2 Max, con calidad alta, lluvia nocturna y la salida **Ocho bandas junto al talud**, el menú tardó 0,962 s con un perfil temporal nuevo y 0,858 s al reutilizarlo. La carga de la calle duró 7,814 y 3,796 s respectivamente. Se registraron 795 y 785 intervalos con máximos de 26,6 y 28,4 ms. En ambas aperturas se enlazaron 54 programas gráficos, se usaron 52 y no se detectaron enlaces nuevos tras el arranque. La prueba llegó a 15 km/h y no vació la caché del controlador. Falta medir sesiones largas, otras cámaras y otras GPU.
 
+### Mapa de la glorieta de Albahaca
+
+Después de las pruebas de las cámaras se incorporó la [medición de la isleta](palmas.md#isleta-entre-profesor-reina-y-albahaca) al mapa y se repitieron la compilación, cuatro pruebas de Python y las 700 de Node. En ocho configuraciones del lienzo de Chrome se muestrearon las 19 discontinuas. Se desplazó la vista de prueba para incluir el arco norte en pantallas estrechas. Se revisó la posición de las franjas existentes y se mantuvo el trazado del grafo para la capa de cobertura y la navegación.
+
+La [comprobación de la red](../tests/profesor-ring.test.ts) cerró el anillo con veinte segmentos, tres entradas y tres salidas. Se compararon 660 posiciones de la línea importada con el centro ajustado. La prueba se puede repetir con `.venv/bin/python geo/profesor_ring.py --check`, `node --import tsx --test tests/profesor-ring.test.ts` y `node tools/check-menu-map.mjs`, este último con Vite en marcha.
+
 ## Los seis giros de Reina Mercedes
 
 El 24 de diciembre de 2026 se comprobaron los [tres pasos](palmas.md#urbanización-residencial-reina-mercedes), los dos STOP y el ceda de la urbanización. Las tres salidas del menú se ensayaron con doce carrocerías. En el mapa a doce aumentos se localizaron las 21 franjas nuevas y los 16 trazos del paso sur de Profesor Reina con anchos de 390, 760, 761 y 1.360 píxeles y relaciones de píxeles de 1 y 2.

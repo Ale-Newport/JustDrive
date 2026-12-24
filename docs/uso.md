@@ -17,6 +17,8 @@ En **Conducción libre → Punto de partida**, escribe **Profesor Reina**. Estas
 
 ![Las bandas en ambos carriles, la fila de árboles y el muro al pie de la ladera](media/reina-talud.jpg)
 
+En el mapa ampliado, sigue la calle en dirección a Albahaca para ver [la isleta y las discontinuas del anillo](palmas.md#isleta-entre-profesor-reina-y-albahaca). La escena 3D de la glorieta usa todavía la calzada general.
+
 Activa el tráfico y acércate despacio en vista de cabina. Comprueba los huecos entre los vehículos aparcados y observa cuándo termina de cruzar la persona que sale del lado de los árboles. Con lluvia se aprecia el reflejo del firme y cambia la adherencia cuando una rueda pisa la pintura. [Qué se pudo medir y qué se estimó](palmas.md#recta-y-talud-de-profesor-reina).
 
 ### Reina Mercedes y Profesor Reina

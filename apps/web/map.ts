@@ -276,8 +276,8 @@ export class Island {
       ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
         (s > 1.3 &&
           X(46400) > 0 &&
-          X(45941) < w &&
-          Y(10442) > 0 &&
+          X(45910) < w &&
+          Y(10482) > 0 &&
           Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
@@ -319,6 +319,15 @@ export class Island {
                 : k === 8
                   ? 0
                   : 1;
+      // The measured annulus replaces the three offset OSM arcs only
+      // on the detailed map. The route and data coverage retain the graph.
+      if (
+        local &&
+        s > 1.3 &&
+        r[9] &&
+        (r[0] === 32879952 || r[0] === 1327239087 || r[0] === 1327239088)
+      )
+        return;
       paths[type].moveTo(x, y);
       paths[type].lineTo(a, b);
       if (

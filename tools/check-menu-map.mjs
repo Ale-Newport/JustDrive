@@ -20,6 +20,8 @@ try {
     );
     await page.goto(url);
     const rows = await page.evaluate(async () => {
+      const { profesorRing, profesorArcs } =
+        await import("/core/profesor-ring.ts");
       const { Island } = await import("/apps/web/map.ts");
       const { load } = await import("/core/network.ts");
       const { pilarPoint } = await import("/core/pilar.ts");
@@ -129,7 +131,31 @@ try {
           data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
           hillTotal += printed(hillBands.slice(j * 4, j * 4 + 4));
         }
+        // The complete circle is wider than the narrowest viewport.
+        // Centre each half at max zoom, allowing for the higher mobile pin.
+        let divider = 0;
+        for (const half of [-1, 1]) {
+          map.focus(
+            { x: profesorRing.x + half * 10, z: profesorRing.z - 5 },
+            12,
+          );
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (const { lo, hi, radius } of profesorArcs) {
+            if (Math.sign(Math.cos((lo + hi) * 0.5)) !== half) continue;
+            if (
+              [0.25, 0.5, 0.75].some((f) => {
+                const a = lo + f * (hi - lo);
+                return ink([
+                  profesorRing.x + radius * Math.cos(a) - 46365.48,
+                  profesorRing.z + radius * Math.sin(a) - 10128.6,
+                ]);
+              })
+            )
+              divider++;
+          }
+        }
         rows.push({
+          divider,
           recta,
           bands,
           talud,
@@ -152,6 +178,7 @@ try {
         r.starts,
         [25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532],
       );
+      assert.equal(r.divider, 19);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);
       assert.equal(r.recta, 14);
