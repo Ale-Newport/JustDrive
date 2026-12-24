@@ -22,7 +22,7 @@ test("Las guaguas sueltan el freno progresivamente y mantienen las ruedas quieta
         roll = 0,
         rotation = 0;
       const visits = new Set<number>();
-      for (let j = 0; j < 9600; j++) {
+      for (let j = 0; j < 12000; j++) {
         const before = { ...a };
         run.tick(dt, net, remote, 0, [], [], () => false, wet);
         const acceleration = (a.v - before.v) / dt;
@@ -72,7 +72,7 @@ test("Las guaguas sueltan el freno progresivamente y mantienen las ruedas quieta
         path.stops.map((s) => s.ref),
       );
       assert.ok(jerk <= 3.201 && brake < 2.2 && rack <= 0.901);
-      if (path.stops.length === 4) assert.ok(rotation > 0.01 && roll > 0.02);
+      if (path.stops.length === 5) assert.ok(rotation > 0.01 && roll > 0.02);
     }
   }
 });

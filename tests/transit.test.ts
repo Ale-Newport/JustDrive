@@ -17,20 +17,20 @@ const paths = busPaths(net);
 const remote = { x: 0, z: 0, yaw: 0 };
 const dt = 1 / 30;
 
-test("La 35 enlaza las ocho paradas en el orden de sus relaciones dirigidas", () => {
+test("La 35 enlaza las diez paradas en el orden de sus relaciones dirigidas", () => {
   assert.equal(paths.length, 2);
   assert.equal(busPaths(net), paths);
   for (const path of paths) {
     const route = survey.routes[path.direction];
     assert.deepEqual(
       path.stops.map((s) => s.ref),
-      path.direction ? [403, 606, 670, 608] : [595, 663, 597, 404],
+      path.direction ? [506, 403, 606, 670, 608] : [595, 663, 597, 404, 454],
     );
     assert.deepEqual(
       [...new Set(path.edges.map((i) => net.way(i)[0]))],
       route.ways,
     );
-    assert.ok(path.length > 1320 && path.length < 1440);
+    assert.ok(path.length > 1770 && path.length < 1790);
     for (const [j, edge] of path.edges.entries()) {
       if (j) assert.ok(net.choices(path.edges[j - 1]).includes(edge));
     }
@@ -79,7 +79,7 @@ test("Dos trayectos completos con frenada, apertura inmóvil, arrodillamiento y 
     const called = new Map<number, number>();
     const opened = new Set<number>();
     const indicated = new Set<number>();
-    for (let i = 0; i < 9600; i++) {
+    for (let i = 0; i < 12000; i++) {
       const a = service.actor;
       const old = { ...a };
       service.tick(dt, net, remote, 0, [], [], () => false);
@@ -115,7 +115,7 @@ test("Dos trayectos completos con frenada, apertura inmóvil, arrodillamiento y 
       [...called.keys()],
       path.stops.map((s) => s.ref),
     );
-    assert.equal(opened.size, 4);
+    assert.equal(opened.size, 5);
     assert.deepEqual(indicated, opened);
     for (const n of called.values()) assert.ok(Math.abs(n * dt - 9) < 0.04);
     assert.equal(service.actor.v, 0);

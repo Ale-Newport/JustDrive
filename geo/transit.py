@@ -1,6 +1,7 @@
 """Reproduce the two local sections of line 35 and the Albahaca measurements."""
 
 import json
+import sys
 from pathlib import Path
 import warnings
 
@@ -93,10 +94,21 @@ def extract():
         osm.filter.TagFilter(("highway", "bus_stop"))
     ):
         ref = node.tags.get("ref")
-        if ref not in ("663", "670", "597", "606", "595", "608", "403", "404"):
+        if ref not in (
+            "663",
+            "670",
+            "597",
+            "606",
+            "595",
+            "608",
+            "403",
+            "404",
+            "454",
+            "506",
+        ):
             continue
         x, y = t(node.location.lon, node.location.lat)
-        if not (45700 < x - 410000 < 46200 and 10050 < 3120000 - y < 10940):
+        if not (45700 < x - 410000 < 46200 and 9900 < 3120000 - y < 10940):
             continue
         stops[node.id] = dict(
             ref=int(ref),
@@ -116,9 +128,12 @@ def extract():
         ]
         north = rel.id == 18196120
         assert [p["ref"] for p in platforms] == (
-            [595, 663, 597, 404] if north else [403, 606, 670, 608]
+            [595, 663, 597, 404, 454] if north else [506, 403, 606, 670, 608]
         )
-        outer = platforms[-1 if north else 0]
+        mimosa = platforms[-1 if north else 0]
+        assert mimosa["id"] == (4278485232 if north else 12278667900)
+        assert mimosa["shelter"] == "yes"
+        outer = platforms[-2 if north else 1]
         assert outer["id"] == (4278485226 if north else 4278485220)
         assert outer["shelter"] == "no"
         # Include every platform between the limits, even if a future
@@ -126,7 +141,7 @@ def extract():
         nodes = [m.ref for m in rel.members if m.type == "n"]
         a, b = nodes.index(platforms[0]["id"]), nodes.index(platforms[-1]["id"])
         assert nodes[a : b + 1] == [p["id"] for p in platforms]
-        start, end = (158895473, 246155244) if north else (31538779, 158895473)
+        start, end = (158895473, 159437280) if north else (159437280, 158895473)
         section = ways[ways.index(start) : ways.index(end) + 1]
         assert (1327239083 if north else 1326103772) in section
         assert 44886592 in section and 1248256105 in section
@@ -157,6 +172,9 @@ def extract():
 
 
 if __name__ == "__main__":
-    Path("core/transit.json").write_text(
-        json.dumps(extract(), ensure_ascii=False, indent=2) + "\n"
-    )
+    path = Path("core/transit.json")
+    data = json.dumps(extract(), ensure_ascii=False, indent=2) + "\n"
+    if "--check" in sys.argv:
+        assert data == path.read_text()
+    else:
+        path.write_text(data)

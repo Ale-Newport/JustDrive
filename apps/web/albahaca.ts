@@ -1,3 +1,4 @@
+import { mimosaStops } from "../../core/mimosa.ts";
 import { juanRoads } from "../../core/juan-carlos.ts";
 import { archPole } from "../../core/archivero.ts";
 import { oldPitches } from "./pirez-rise.ts";
@@ -119,6 +120,23 @@ export function platform(
     );
   group.add(sign);
   if (!shelter) return;
+  if (ref === 506) {
+    // Less than a metre separates the cadastral footprint from the
+    // kerb. Model a shallow cantilever without a bench or rear posts.
+    for (const d of [-4.18, -2.61, -1.04]) {
+      props.beam(f(d, 0.46, 2.15), f(d, -0.31, 2.51), 0.038, metal);
+      props.beam(f(d, 0.46, 2.46), f(d, -0.38, 2.53), 0.046, metal);
+    }
+    props.quad(
+      f(-4.46, 0.46, 2.49),
+      f(-4.46, -0.38, 2.56),
+      f(-0.76, -0.38, 2.56),
+      f(-0.76, 0.46, 2.49),
+      0xa7b5b4,
+    );
+    props.beam(f(-4.48, -0.38, 2.56), f(-0.74, -0.38, 2.56), 0.045, 0xffbb27);
+    return;
+  }
   for (const d of [-4.3, -1.15]) {
     const [x, , z] = f(d, 1.4, 0);
     posts?.push({ x, z, radius: 0.07, fixture: "stop" });
@@ -319,7 +337,9 @@ export function schoolArea(
         0,
         2.07,
       );
+      const mimosa = mimosaStops.find((r) => r.ref === stop.ref);
       const pole =
+        mimosa?.pole ??
         archPole(pos, stop.ref) ??
         juanRoads.find((r) => r.ref === stop.ref)?.pole;
       const p = pole ?? offset({ ...pos, yaw: pose.yaw }, 0, delta);
@@ -331,7 +351,7 @@ export function schoolArea(
         stop.ref,
         !!stop.shelter && stop.shelter === "yes",
         "35",
-        !pole,
+        !pole || !!mimosa,
         pole || stop.ref === 663 || stop.ref === 670 ? posts : undefined,
       );
     }

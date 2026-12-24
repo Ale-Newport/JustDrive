@@ -18,8 +18,10 @@ import { hullDistance, bodyCenter } from "../core/contact.ts";
 const paths = busPaths(net);
 const remote = { x: 0, z: 0, yaw: 0, index: 0, v: 0 };
 test("La 35 enlaza las dos calzadas completas de Juan Carlos I y deja margen para ambos voladizos en Gregorio Toledo", (t) => {
-  assert.equal(paths[0].edges.at(-1), 100017);
-  assert.equal(paths[1].edges[0], 19385);
+  assert.ok(paths[0].edges.includes(100017));
+  assert.equal(paths[0].edges.at(-1), 56863);
+  assert.ok(paths[1].edges.includes(19385));
+  assert.equal(paths[1].edges[0], -56863);
   for (const path of paths) {
     const g = path.gregorio!;
     assert.ok(g && path.entries.some((c) => c.edge === g.edge));

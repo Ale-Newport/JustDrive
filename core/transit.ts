@@ -1,3 +1,7 @@
+import { mimosaLine } from "./mimosa-line.ts";
+import { mimosaWalk, mimosaAxis, mimosaStops } from "./mimosa.ts";
+import { ojedaRoute, ojedaConflict } from "./ojeda-lanes.ts";
+import { ojeda, ojedaWalk } from "./ojeda.ts";
 import { juanSignal, juanWay } from "./juan-carlos.ts";
 import { gregorioWalk } from "./gregorio.ts";
 import { gregorioRoute, gregorioConflict } from "./gregorio-lanes.ts";
@@ -94,41 +98,46 @@ const tangent = (a: Point, b: Point) => Math.atan2(b.z - a.z, b.x - a.x);
 
 // Resolve a contiguous, legal part of each ordered bus relation, without
 // relying on the importer's edge numbering or filling gaps with a detour.
-function trace(net: Network, route: (typeof plan.routes)[number]) {
+export function trace(net: Network, route: (typeof plan.routes)[number]) {
   const ids = route.ways;
   const start = route.stops[0],
     goal = route.stops.at(-1)!;
   const first = [...net.near(start.x, start.z, 300)].filter(
     (i) => net.way(i)[0] === ids[0],
   );
-  const path: number[] = [];
-  // In a one-way street choices(-i) cannot see the previous link.
-  // Use the physical ends, independent of the order of the spatial grid.
+  // Choose only a complete directed traversal. Both ends of the first
+  // way in Mimosa are physical starts, but only one reaches Nardo.
   const ends = new Set(first.map((i) => net.to(i)));
-  let edge = first.find(
-    (i) =>
-      !ends.has(net.from(i)) &&
-      net.choices(i).some((j) => net.way(j)[0] === ids[0]),
-  );
-  if (!edge) return;
-  let index = 0;
-  for (let n = 0; n < 128; n++) {
-    path.push(edge);
-    const options = net.choices(edge);
-    const next =
-      options.find((j) => net.way(j)[0] === ids[index + 1]) ??
-      options.find((j) => net.way(j)[0] === ids[index]);
-    if (!next) break;
-    if (net.way(next)[0] !== ids[index]) index++;
-    if (path.includes(next)) return;
-    edge = next;
+  const origins = new Set(first.map((i) => net.from(i)));
+  const candidates = first.flatMap((i) => [
+    ...(!ends.has(net.from(i)) ? [i] : []),
+    ...(!net.way(i)[4] && !origins.has(net.to(i)) ? [-i] : []),
+  ]);
+  const complete: number[][] = [];
+  for (const initial of candidates) {
+    let edge = initial,
+      index = 0;
+    const path: number[] = [];
+    for (let n = 0; n < 128; n++) {
+      if (path.includes(edge)) break;
+      path.push(edge);
+      const options = net.choices(edge);
+      const next =
+        options.find((j) => net.way(j)[0] === ids[index + 1]) ??
+        options.find((j) => net.way(j)[0] === ids[index]);
+      if (!next) {
+        if (
+          index === ids.length - 1 &&
+          distance(net.point(edge, 1), goal) <= 180
+        )
+          complete.push(path);
+        break;
+      }
+      if (net.way(next)[0] !== ids[index]) index++;
+      edge = next;
+    }
   }
-  if (
-    index !== ids.length - 1 ||
-    distance(net.point(path.at(-1)!, 1), goal) > 180
-  )
-    return;
-  return path;
+  return complete.length === 1 ? complete[0] : undefined;
 }
 
 // Resample the lane at sub-metre spacing. Smooth its corners before
@@ -144,6 +153,8 @@ export class BusPath {
   }[] = [];
   readonly crossings: { edge: number; station: number }[] = [];
   readonly stops: PathStop[] = [];
+  readonly nardo?: { hold: number; clear: number };
+  readonly ojeda?: BusPath["gregorio"];
   readonly gregorio?: {
     merge: number;
     inlet: number;
@@ -199,10 +210,29 @@ export class BusPath {
       (start < 1 || ring.edges.some(({ edge }, j) => edges[start + j] !== edge))
     )
       throw new Error("Revisar el recorrido de la 35 por Gregorio Toledo");
+    const north = !ring
+      ? undefined
+      : direction === 0
+        ? ojedaRoute(net, 100016, -159650)
+        : ojedaRoute(net, 159649, 19385);
+    const garden = north ? mimosaLine(net, direction === 1) : undefined;
+    const cursor = north ? edges.indexOf(north.ojeda) : -1;
+    if (
+      north &&
+      (cursor < 1 ||
+        north.edges.some(({ edge }, j) => edges[cursor + j] !== edge))
+    )
+      throw new Error(
+        "Revisar el recorrido de la 35 por Domingo Rodríguez Ojeda",
+      );
     for (const [k, edge] of edges.entries()) {
       const gregorio = ring?.edges[k - start];
       const curve =
-        gregorio ?? profesor?.edges[k - arrival] ?? round?.edges[k - first + 1];
+        garden?.find((s) => s.edge === edge) ??
+        north?.edges[k - cursor] ??
+        gregorio ??
+        profesor?.edges[k - arrival] ??
+        round?.edges[k - first + 1];
       const count = Math.ceil((curve?.length ?? net.len(edge)) / 0.42);
       for (let j = 0; j < count; j++) {
         const origin =
@@ -287,6 +317,25 @@ export class BusPath {
             ),
           );
         }
+        // Allow both overhangs to pass the returns at Nardo and at
+        // the south exit, with a continuous fade to the ordinary lane.
+        if (north && direction === 1 && north.edges[k - cursor]) {
+          const s =
+            north.starts[k - cursor] +
+            (north.edges[k - cursor].length * j) / count;
+          const weight = (centre: number) =>
+            ease((13 - Math.abs(s - centre)) / 10) *
+            ease(s / 7) *
+            ease((north.end - s) / 8);
+          Object.assign(
+            p,
+            offset(
+              p,
+              0,
+              -0.36 * weight(north.bar - 3) - 0.32 * weight(north.leave + 7),
+            ),
+          );
+        }
         this.samples.push({ x: p.x, z: p.z, edge, station: 0 });
       }
       joins.push(this.samples.length - 1);
@@ -300,9 +349,15 @@ export class BusPath {
         const r = Math.min(
           i,
           src.length - 1 - i,
-          direction === line24 && v.edge === edges[edges.length - 7]
-            ? Math.ceil(radius * 0.59)
-            : radius,
+          // The swept paths through Ojeda already filter the tangent
+          // changes in metres. Avoid rounding off the flares twice.
+          north &&
+            (north.edges.some((e) => e.edge === v.edge) ||
+              garden?.some((e) => e.edge === v.edge))
+            ? Math.min(3, radius)
+            : direction === line24 && v.edge === edges[edges.length - 7]
+              ? Math.ceil(radius * 0.59)
+              : radius,
         );
         let x = 0,
           z = 0;
@@ -357,6 +412,30 @@ export class BusPath {
         edge: ring.edges.find((e) => net.way(e.edge)[9])!.edge,
       };
     }
+    if (north) {
+      // The rectangular sweeps overlap from the Nardo bend to the first
+      // crossing. Wait on straight, full-width pavement at either end.
+      const turn = this.crossings.find(
+        (c) => c.edge === (direction ? -56859 : 56858),
+      )!.station;
+      this.nardo = {
+        hold: turn - (direction ? 13 : 54),
+        clear: turn + (direction ? 52 : 12),
+      };
+      const inlet = direction ? 159649 : 100016;
+      const outlet = direction ? 19385 : -159650;
+      const start = this.crossings.find((c) => c.edge === inlet)!.station;
+      const exit = this.crossings.find((c) => c.edge === outlet)!.station;
+      const leave = this.samples[joins[cursor - 1] + 1].station + north.leave;
+      this.ojeda = {
+        start,
+        exit,
+        inlet,
+        merge: north.merge,
+        indication: leave - 13,
+        edge: north.edges.find((e) => net.way(e.edge)[9])!.edge,
+      };
+    }
     for (const stop of route.stops) {
       const nearest = this.samples.reduce((a, b) =>
         distance(a, stop) < distance(b, stop) ? a : b,
@@ -372,6 +451,12 @@ export class BusPath {
           nearest.station +
           (along - local(nearest, albahaca).along) * (direction === 0 ? 1 : -1);
       }
+      const pad = mimosaStops.find((p) => p.ref === stop.ref);
+      if (pad)
+        station =
+          nearest.station -
+          4.1 +
+          (pad.u - frame(nearest, mimosaAxis).u) * (direction === 0 ? 1 : -1);
       this.stops.push({ ...stop, station });
     }
     for (const i of joins) {
@@ -613,6 +698,7 @@ export class Bus {
     walk: (edge: number) => boolean,
     wet = false,
     riders: Body[] = [],
+    nardoBusy = false,
   ) {
     const a = this.actor,
       path = this.path,
@@ -656,7 +742,12 @@ export class Bus {
           : Math.abs(bend) > 0.42
             ? Math.sign(bend)
             : 0;
-    const ring = path.gregorio;
+    const ring =
+      path.ojeda &&
+      a.travel > path.ojeda.start - 70 &&
+      a.travel < path.ojeda.exit + 5
+        ? path.ojeda
+        : path.gregorio;
     if (ring && a.travel >= ring.start - 6 && a.travel < ring.exit + 2)
       a.indicator = Number(a.travel >= ring.indication);
     if (to < 65)
@@ -666,6 +757,8 @@ export class Bus {
       );
     if (leaving) limit = Math.min(limit, 4.35);
     let remaining = Math.min(to, path.terminus - a.travel);
+    if (nardoBusy && path.nardo && a.travel <= path.nardo.hold)
+      remaining = Math.min(remaining, path.nardo.hold - a.travel);
     // A 10 m bus needs to clear the merge with its tail. Check the
     // circulating lane early, until the nose commits to the entry.
     for (const entry of path.entries) {
@@ -674,7 +767,8 @@ export class Bus {
       limit = Math.min(limit, Math.sqrt(4.35 ** 2 + 2.6 * Math.max(d - 10, 0)));
       // The node can be behind a circulating car already entering the
       // swept area of the bus. Reserve the arc up to the physical merge.
-      if (entry.edge === path.gregorio?.edge) continue;
+      if (entry.edge === path.gregorio?.edge || entry.edge === path.ojeda?.edge)
+        continue;
       if (entry.merge !== undefined) {
         const merge = entry.merge;
         const line = d - (entry.archivero ? 9.53 : 10.25);
@@ -708,10 +802,22 @@ export class Bus {
       const node = net.controls.get(net.to(crossing.edge))?.[1];
       const arch = archWalk(node);
       const avenue = juanSignal(node);
-      const road = arch ?? gregorioWalk(node) ?? avenue;
+      const mimosa = mimosaWalk(node);
+      const road =
+        arch ??
+        (mimosa
+          ? { setback: mimosa.setbacks[+(crossing.edge < 0)] }
+          : undefined) ??
+        ojedaWalk(node) ??
+        gregorioWalk(node) ??
+        avenue;
       const inlet = ring?.inlet === crossing.edge;
       const conflict = (p: Body) =>
-        p !== a && ring && gregorioConflict(ring.merge, p, wet);
+        p !== a &&
+        ring &&
+        (ring === path.ojeda
+          ? ojedaConflict(ring.merge, p, wet, true)
+          : gregorioConflict(ring.merge, p, wet));
       const queue =
         road &&
         d > busBody.length / 2 + road.setback &&
@@ -948,6 +1054,7 @@ export class Bus {
 // independent of real timetables. Never recycle a vehicle beside the driver.
 export class Service {
   runs: Bus[] = [];
+  private nardoOwner?: Bus;
   private nextSpawn = new Array<number>(line24 + 1).fill(0);
   private time = 0;
   constructor(private net: Network) {}
@@ -973,7 +1080,7 @@ export class Service {
       return false;
     });
     const paths: BusPath[] = [];
-    if (Math.abs(player.x - 45935) < 480 && Math.abs(player.z - 10560) < 625)
+    if (Math.abs(player.x - 45935) < 480 && Math.abs(player.z - 10560) < 765)
       paths.push(...busPaths(this.net));
     if (distance(player, avenues[0].site) < 335)
       paths.push(...avenuePaths(this.net));
@@ -1000,7 +1107,14 @@ export class Service {
           : path.stops.reduce((a, b) =>
               distance(a, player) < distance(b, player) ? a : b,
             );
-      if (distance(near, player) > (path.direction === line24 ? 244 : 224))
+      // In the long gap between Juan Carlos I and Mimosa, approach
+      // Ojeda from outside the ring, behind a player in the same lane.
+      const arriving =
+        path.ojeda && distance(player, ojeda) < 110 ? path.ojeda : undefined;
+      if (
+        !arriving &&
+        distance(near, player) > (path.direction === line24 ? 244 : 224)
+      )
         continue;
       const lead =
         near.ref === 670
@@ -1011,8 +1125,11 @@ export class Service {
               ? 46
               : 30;
       const first = this.time === 0;
-      const starts =
-        path.direction === line24
+      const starts = arriving
+        ? first
+          ? [35, 56, 75, 129, 161]
+          : [173, 208, 239]
+        : path.direction === line24
           ? north24
             ? [near.station - 12, near.station, 0]
             : first && diegoFrame(player).u >= 180
@@ -1036,14 +1153,15 @@ export class Service {
                 ? 1
                 : 12
               : 8,
-          near.station - ahead,
+          (arriving?.start ?? near.station) - ahead,
         );
         // A streamed-in bus must have room to give way before the
         // zebra. Never insert it into the circulating lane or its exits.
         if (
-          path.gregorio &&
-          start > path.gregorio.start - 32 &&
-          start < path.gregorio.exit + 15
+          (path.nardo && start > path.nardo.hold && start < path.nardo.clear) ||
+          [path.gregorio, path.ojeda].some(
+            (r) => r && start > r.start - 32 && start < r.exit + 15,
+          )
         )
           continue;
         const p = path.at(start);
@@ -1073,7 +1191,27 @@ export class Service {
     riders: Body[] = [],
   ) {
     this.time = time;
+    // Only the two coaches share this reservation. Cars, queues and
+    // pedestrians retain their independent swept-body and crossing checks.
+    let nearest = Infinity;
+    if (
+      this.nardoOwner &&
+      (!this.runs.includes(this.nardoOwner) ||
+        this.nardoOwner.actor.travel >= this.nardoOwner.path.nardo!.clear)
+    )
+      this.nardoOwner = undefined;
     if (!this.runs.length) return;
+    if (!this.nardoOwner) {
+      for (const run of this.runs) {
+        const zone = run.path.nardo;
+        if (!zone || run.actor.travel >= zone.clear) continue;
+        const d = zone.hold - run.actor.travel;
+        if (d <= 38 && d < nearest) {
+          this.nardoOwner = run;
+          nearest = d;
+        }
+      }
+    }
     const actors = this.actors;
     for (const run of this.runs)
       run.tick(
@@ -1086,6 +1224,7 @@ export class Service {
         walk,
         wet,
         riders,
+        !!this.nardoOwner && run !== this.nardoOwner,
       );
   }
 }
