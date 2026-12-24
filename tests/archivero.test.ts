@@ -23,10 +23,11 @@ import {
   profesorPavement,
 } from "../core/profesor-road.ts";
 import { Bus, busBody, busPaths } from "../core/transit.ts";
-import { hullDistance } from "../core/contact.ts";
+import { hullDistance, trafficModel } from "../core/contact.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
 import { schoolCrossing, schoolSetback } from "../core/saramago.ts";
-import { applies } from "../core/traffic.ts";
+import { profesorRoute } from "../core/profesor-lanes.ts";
+import { Traffic, applies } from "../core/traffic.ts";
 import { vehicle, cars } from "../core/vehicle.ts";
 import { patchGrip } from "../core/surface.ts";
 import { sackCurb } from "../core/parking.ts";
@@ -386,4 +387,89 @@ test("Archivero · la 35 espera antes de la línea si no cabe al otro lado y al 
   }
   t.diagnostic(JSON.stringify({ margin, tail, peak }));
   assert.ok(margin > 0.4 && tail > 0.3 && peak < 4.8);
+});
+
+test("La salida conserva la reserva del primer paso aunque el siguiente esté en la misma calzada", () => {
+  const lane = profesorRoute(net, 30841, 20887);
+  const s = lane.end - 31;
+  lane.index = lane.starts.filter((d) => d <= s).length - 1;
+  const e = lane.edges[lane.index],
+    t = (s - lane.starts[lane.index]) / e.length;
+  const a = {
+    ...e.position(t),
+    edge: e.edge,
+    t,
+    next: e.next,
+    lane,
+    slot: 0,
+    v: 3.5,
+    indicator: 0,
+    braking: false,
+    target: 0.93,
+    wait: 0,
+    done: false,
+  };
+  const tr = new Traffic(net, 0, 85, false);
+  tr.agents.push(a);
+  const path = busPaths(net)[0];
+  const crossing = path.crossings.find((c) => c.edge === 20888)!;
+  const player = { ...path.at(crossing.station + 12), v: 0, index: 3 };
+  const observer = { ...at(-42, archOut.mid, archAxis), v: 0, index: 0 };
+  tr.school.tick(-1.4, observer, [], []);
+  let held = 0;
+  for (let j = 0; j < 1100; j++) {
+    const p = j < 510 ? player : observer;
+    tr.school.tick(j / 30, p, tr.agents, tr.service.actors);
+    tr.tick(1 / 30, j / 30, p, j < 510 ? player.edge : 0);
+    const u = archOut.direction * frame(a, archOut.axis).u;
+    if (j < 510) {
+      assert.ok(u < 0);
+      if (a.v < 0.02) held++;
+    } else if (u > 10) break;
+  }
+  assert.ok(held > 80 && archOut.direction * frame(a, archOut.axis).u > 10);
+});
+
+test("Glorieta · la guagua comprometida con la entrada no se clava al aparecer un coche al otro lado del anillo", (t) => {
+  const path = busPaths(net)[1];
+  let peak = 0,
+    gap = Infinity;
+  for (const wet of [false, true])
+    for (const hz of [30, 60]) {
+      const tr = new Traffic(net, 0, 85, wet);
+      const lane = profesorRoute(net, -25530, 25530);
+      const a = {
+        ...lane.edges[0].position(0),
+        edge: -25530,
+        t: 0,
+        next: 0,
+        lane,
+        slot: 5,
+        v: 3.3,
+        indicator: 0,
+        braking: false,
+        target: 0.93,
+        wait: 0,
+        done: false,
+      };
+      const observer = { ...profesorPoint(55, 40), yaw: 0, v: 0, index: 0 };
+      const bus = new Bus(path, 196, 3.8);
+      tr.agents.push(a);
+      for (let n = 0; n < 75 * hz; n++) {
+        if (n === 4 * hz) tr.service.runs.push(bus);
+        const v = bus.actor.v;
+        tr.tick(1 / hz, n / hz, observer);
+        if (n >= 4 * hz) {
+          peak = Math.max(peak, (v - bus.actor.v) * hz);
+          gap = Math.min(
+            gap,
+            hullDistance(a, cars[trafficModel(a.slot)], bus.actor, busBody),
+          );
+        }
+        if (!a.lane) break;
+      }
+      assert.ok(!a.lane && bus.actor.travel > 296);
+    }
+  t.diagnostic(JSON.stringify({ gap, peak }));
+  assert.ok(peak <= 4.8 && gap > 0.4);
 });

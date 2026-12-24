@@ -573,12 +573,19 @@ export class Bus {
       // swept area of the bus. Reserve the arc up to the physical merge.
       if (entry.merge !== undefined) {
         const merge = entry.merge;
+        const line = d - (entry.archivero ? 9.53 : 10.25);
+        // A vehicle can enter the prediction horizon on the far side of
+        // the roundabout *after* our last feasible stop. Braking instantly
+        // there would strand the bus's nose in the outside lane. Commit
+        // to the entry, keeping the swept-body check below active.
+        const committed =
+          a.v > 0.1 && line < (a.v * a.v) / (2 * Math.min(4.75, limits.brake));
         const blocked = (p: Pose & { v?: number }) =>
-          p !== a && profesorConflict(merge, p, wet, true);
+          p !== a && !committed && profesorConflict(merge, p, wet, true);
         if (blocked(player) || actors.some(blocked) || other.some(blocked))
           // On Archivero the short pocket fits the 35 only when
           // its rear corner clears the last stripe at the yield line.
-          remaining = Math.min(remaining, d - (entry.archivero ? 9.53 : 10.25));
+          remaining = Math.min(remaining, line);
       } else if (
         approachingEntry(net, entry.edge, player, playerEdge, 7) ||
         actors.some((p) =>

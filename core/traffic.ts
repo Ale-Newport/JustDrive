@@ -997,9 +997,14 @@ export class Traffic {
           ? signalPhase(net, a.next, time)
           : undefined;
         if (ahead && anticipateWalk(ahead[1])) {
-          riseDistance = distance;
-          hillsideNode = ahead[1];
-          riseEdge = a.next;
+          // Consecutive controlled edges need not imply nearby zebras.
+          // The far end of 20889 is 181 m away. Do not lose the request
+          // or queue on the crossing at the entrance to that street.
+          if (riseDistance === Infinity || distance < 72) {
+            riseDistance = distance;
+            hillsideNode = ahead[1];
+            riseEdge = a.next;
+          }
         } else if (
           (a.next >= 228913 && a.next <= 228915) ||
           a.next === 224671
