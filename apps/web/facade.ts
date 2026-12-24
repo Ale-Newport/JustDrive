@@ -142,8 +142,10 @@ if(abs(gcPane.z)>.005){
     // floor, ceiling, side walls and lift at the back before adding detail.
     bool compact=gcRoom.x<1024.;
     float house=floor(gcRoom.x+.5);
-    float style=mod(house,5.);
-    vec2 p=gcPane.xy*(compact?vec2(.52,.68):vec2(.94,1.19));
+    int kind=entryIndex(house);
+    float style=float(kind);
+    vec3 hole=lightsGC[kind];
+    vec2 p=gcPane.xy*(compact?vec2(hole.x,.5*(hole.z-hole.y)):vec2(.94,1.19));
     vec2 bound=(vec2(1.95,1.34)-p*sign(ray))/max(vec2(.001),abs(ray));
     float t=min(4.6,min(bound.x,bound.y));
     vec2 uv=p+ray*t;
@@ -159,8 +161,9 @@ if(abs(gcPane.z)>.005){
     }else if(t>4.59 && abs(uv.x)<.84 && uv.y<.89){
       float metal=.17+.14*cos(uv.x*4.);
       hall=vec3(.82,.88,.92)*metal*smoothstep(.01,.036,abs(uv.x));
-    }else if(abs(uv.x)>1.94 && t>1. && t<2.8 && abs(uv.y-.1)<.47){
-      vec2 slot=fract(vec2(t*3.,uv.y*5.));
+    }else if(abs(uv.x)>1.94 && t>1. && t<2.8 && abs(uv.y-.1)<.47 && (!compact || style>=3.)){
+      float columns=compact?2.+mod(house,3.):3.;
+      vec2 slot=fract(vec2(t*columns,uv.y*(compact?3.+mod(house,4.):5.)));
       float plate=step(.07,min(slot.x,slot.y));
       hall=mix(vec3(.047),vec3(.38,.34,.29),plate);
       if(slot.y>.58 && slot.y<.76 && abs(slot.x-.51)<.27)hall=vec3(.038);
@@ -175,7 +178,14 @@ if(abs(gcPane.z)>.005){
       float frame=1.-smoothstep(.013,.013+pixel,abs(p.x));
       float split=1.-smoothstep(.028,.028+pixel,abs(p.y-.38));
       float grid=1.-smoothstep(.036,.036+pixel*3.,min(bars.x,bars.y));
-      float mask=style<1.?grid:style<2.?max(split,frame):style<3.?split:style<4.?frame:0.;
+      float mask=style<1.?grid:style<2.?max(split,frame):style<3.?split:style<4.?frame:style<5.?0.:max(split,frame);
+      if(style<3.){
+        // Small street doors have a shallow, tiled vestibule. The
+        // narrow upper light and bars belong to the moving leaf.
+        float tile=1.-smoothstep(.45,.5,max(joint.x,joint.y));
+        hall*=mix(vec3(.42,.49,.5),vec3(.73,.65,.56),tile);
+        if(uv.y<-.72)hall*=.47;
+      }
       float frost=style==3.?.86:style==4.?.55:.03;
       hall=mix(hall,vec3(.165,.214,.225),frost*(.8+.2*sin(p.y*85.)));
       hall*=mix(vec3(.54,.69,.76),vec3(.97,.84,.62),warm);

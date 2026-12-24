@@ -1,3 +1,10 @@
+import {
+  entranceMesh,
+  entranceType,
+  entranceTypes,
+  entryShader,
+} from "./entrance.ts";
+import { asphaltGrain, roadAggregate, sampleAggregate } from "./aggregate.ts";
 import { partyWalls } from "./party-walls.ts";
 import {
   StreetWalls,
@@ -461,6 +468,11 @@ export class Batch {
     const coverage =
       extended || landmark ? distanceCoverage(m.material) : undefined;
     m.material.onBeforeCompile = (shader) => {
+      if (road) {
+        shader.uniforms.gcStoneMap = { value: roadAggregate() };
+        shader.fragmentShader =
+          "uniform sampler2D gcStoneMap;\n" + shader.fragmentShader;
+      }
       if (field) {
         shader.uniforms.gcDusk = field.power;
         shader.uniforms.gcLightOrigin = field.origin;
@@ -524,7 +536,7 @@ export class Batch {
             (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
-        (fronts || glazed ? roomShader : "") +
+        (fronts || glazed ? roomShader + entryShader : "") +
         (fronts ? wallUniforms : "") +
         (glazed ? paneVaryings : "") +
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
@@ -541,6 +553,7 @@ export class Batch {
         shader.fragmentShader.replace(
           "#include <color_fragment>",
           `#include <color_fragment>
+     ${road ? asphaltGrain : ""}
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
      float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
      if(gcPaving.x< -9.5){
@@ -560,6 +573,7 @@ export class Batch {
      ${
        road
          ? `if(distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009){
+       ${sampleAggregate}
        if(gcPosition.x>46135. && gcPosition.x<46224. && gcPosition.z>10690. && gcPosition.z<10715.){
          vec2 delta=gcPosition.xz-vec2(46149.8,10697.7);
          vec2 uv=vec2(dot(delta,vec2(.991757,.128133)),dot(delta,vec2(-.128133,.991757)));
@@ -1206,118 +1220,18 @@ export function building(
         entrance,
       );
     } else if (entrance) {
-      for (const sign of [exterior]) {
-        const mid = w * 0.5,
-          base = middle - 0.16,
-          finish = [0x4a514f, 0x443626, 0x585143, 0x373f43, 0x52443b][
-            houseKey % 5
-          ];
-        panel(
-          mid - 0.76,
-          mid + 0.76,
-          base - 0.5,
-          base + 2.42,
-          0.09 * sign,
-          finish,
-        );
-        const glass = b.xyz.length;
-        panel(
-          mid - 0.52,
-          mid + 0.52,
-          base + 0.87,
-          base + 2.23,
-          0.12 * sign,
-          0x263443,
-        );
-        b.glazing.lobby(b.xyz, glass, houseKey);
-        const handle = mid + (houseKey % 2 ? 0.61 : -0.61);
-        panel(
-          handle - 0.028,
-          handle + 0.028,
-          base + 1.02,
-          base + 1.48,
-          0.169 * sign,
-          0xb6aba0,
-        );
-        panel(
-          mid - 0.5,
-          mid + 0.5,
-          base + 0.34,
-          base + 0.79,
-          0.105 * sign,
-          finish,
-        );
-        // A stone reveal and thin sill frame the glass without repeating
-        // a separate projecting slab across every entrance in the street.
-        const trim = houseKey % 3 === 0 ? 0xab9d87 : 0xd5cfbe;
-        for (const side of [-1, 1]) {
-          const x = mid + side * 0.84;
-          panel(
-            x - 0.08,
-            x + 0.08,
-            base - 0.22,
-            base + 2.55,
-            0.13 * sign,
-            trim,
-          );
-        }
-        panel(
-          mid - 0.92,
-          mid + 0.92,
-          base + 2.42,
-          base + 2.55,
-          0.13 * sign,
-          trim,
-        );
-        if (houseKey % 3 !== 1) {
-          const x = mid - 0.84;
-          panel(
-            x - 0.064,
-            x + 0.064,
-            base + 1.24,
-            base + 1.59,
-            0.145 * sign,
-            0x494848,
-          );
-          panel(
-            x - 0.047,
-            x + 0.047,
-            base + 1.28,
-            base + 1.33,
-            0.16 * sign,
-            0xcac9b8,
-          );
-        }
-        if (houseKey % 3 === 0) continue;
-        // Keep the lintel above its doorway. A full-width slab cut
-        // through ground-floor windows on sloping streets.
-        const lintel = (t: number, o: number, y: number) =>
-          f(mid + t, base + y, o * sign);
-        panel(
-          mid - 0.94,
-          mid + 0.94,
-          base + 2.54,
-          base + 2.7,
-          0.22 * sign,
-          0xcbbdaf,
-        );
-        for (const y of [2.54, 2.7])
-          b.quad(
-            lintel(-0.94, 0, y),
-            lintel(0.94, 0, y),
-            lintel(0.94, 0.22, y),
-            lintel(-0.94, 0.22, y),
-            0xcbbdaf,
-          );
-        for (const t of [-0.94, 0.94])
-          b.quad(
-            lintel(t, 0, 2.54),
-            lintel(t, 0, 2.7),
-            lintel(t, 0.22, 2.7),
-            lintel(t, 0.22, 2.54),
-            0xa49484,
-          );
-      }
+      // Estimate the top of the pavement at the two ends of the step.
+      // Keep the doorway upright even when its foot crosses a steep grade.
+      const half = entranceTypes[entranceType(houseKey)][0] + 0.21;
+      const lip = (side: number) => {
+        const [x, , z] = f(w * 0.5 + side * half, middle, 0.215 * exterior);
+        return net.height(x, z);
+      };
+      const floor = Math.min(
+        middle + 0.39,
+        Math.max(lip(-1), lip(1), middle) + 0.178,
+      );
+      entranceMesh(b, f, panel, exterior, w * 0.5, middle, houseKey, floor);
     }
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;

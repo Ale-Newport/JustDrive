@@ -2875,6 +2875,12 @@ try {
         }
         const path = view.world.park;
         const lamps = view.world.lamps;
+        let aggregate;
+        if (!rain && !night && name === "diegoPilarMimosaCebra") {
+          const { checkRoadGrain } =
+            await import("/tools/check-road-grain.mjs");
+          aggregate = checkRoadGrain(view);
+        }
         let walls;
         if (!low && rain && night && name === "diegoPilarMimosaVioleta") {
           const { checkWallLight } =
@@ -2882,6 +2888,7 @@ try {
           walls = checkWallLight(view);
         }
         return {
+          aggregate,
           walls,
           light: {
             altitude: view.solar.altitude,

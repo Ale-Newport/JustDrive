@@ -1,3 +1,8 @@
+import { frame } from "../core/light-frame.ts";
+import { mimosaAxis } from "../core/mimosa-grid.ts";
+import { entranceTypes, entranceType } from "../apps/web/entrance.ts";
+import { aggregateTile, roadAggregate } from "../apps/web/aggregate.ts";
+import { violetaScene } from "../apps/web/mimosa.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
@@ -274,6 +279,7 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
 });
 test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de la entrada", (t) => {
   const city = net.palmas!.city.additions;
+  const styles = new Array(entranceTypes.length).fill(0);
   let houses = 0,
     doors = 0,
     sloped = 0,
@@ -300,7 +306,17 @@ test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de 
           doors++;
           used = true;
           const height = (j: number) => net.height(v.getX(j), v.getZ(j));
+          const id = entranceType(Math.round(-pane.getX(i) * 32767) - 1);
+          styles[id]++;
+          const [half, bottom, top] = entranceTypes[id];
+          assert.ok(
+            Math.abs(
+              Math.hypot(v.getX(i + 1) - v.getX(i), v.getZ(i + 1) - v.getZ(i)) -
+                2 * half,
+            ) < 0.005,
+          );
           const y = v.getY(i);
+          assert.ok(Math.abs(v.getY(i + 2) - y - top + bottom) < 0.001);
           if (Math.abs(height(i) - height(i + 1)) > 0.04) sloped++;
           low = Math.min(low, y - height(i), y - height(i + 1));
           high = Math.max(high, y - height(i), y - height(i + 1));
@@ -308,7 +324,7 @@ test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de 
             worst,
             Math.abs(
               y -
-                0.71 -
+                bottom -
                 net.height(
                   0.5 * (v.getX(i) + v.getX(i + 1)),
                   0.5 * (v.getZ(i) + v.getZ(i + 1)),
@@ -319,9 +335,12 @@ test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de 
         if (used) houses++;
       }
     }
-  t.diagnostic(JSON.stringify({ houses, doors, sloped, low, high, worst }));
+  t.diagnostic(
+    JSON.stringify({ houses, doors, styles, sloped, low, high, worst }),
+  );
+  assert.ok(styles.every((n) => n > 270));
   assert.ok(
-    doors > 500 && sloped > 200 && low > 0.3 && high < 1.2 && worst < 0.14,
+    doors > 500 && sloped > 200 && low > 0.3 && high < 1.2 && worst < 0.06,
   );
 });
 test("Fachadas · la normal que recibe los faros apunta al exterior en ambos sentidos del contorno", () => {
@@ -345,4 +364,71 @@ test("Fachadas · la normal que recibe los faros apunta al exterior en ambos sen
     checked++;
   }
   assert.equal(checked, 48);
+});
+
+test("Violeta · los peldaños quedan sobre las baldosas a ambos extremos del portal", (t) => {
+  const b = new Batch();
+  violetaScene(b, new Batch(), [], net, () => true, 0x47494c, 1);
+  const ground = b.mesh(),
+    city = net.palmas!.city.additions,
+    ray = new T.Raycaster();
+  const entries = new Set<number>();
+  let thresholds = 0;
+  let min = Infinity,
+    max = 0;
+  for (const k of [286 * 512 + 62, 286 * 512 + 61]) {
+    const shared = partyWalls(city, k);
+    for (const raw of city[k] ?? []) {
+      const g = geometry(raw, true, shared.get(raw)),
+        pane = g.getAttribute("pane"),
+        v = g.getAttribute("position");
+      if (!pane) continue;
+      for (let i = 0; i < pane.count; i += 3) {
+        if (pane.getZ(i) >= -0.005 || pane.getX(i) >= 0) continue;
+        const seed = Math.round(-pane.getX(i) * 32767) - 1;
+        const { u, q } = frame({ x: v.getX(i), z: v.getZ(i) }, mimosaAxis);
+        if (u < 37 || u > 82 || Math.abs(q + 49) > 4.4) continue;
+        // The top of the sill follows the glass, handle and riser.
+        for (const j of [i + 20, i + 22]) {
+          const p = new T.Vector3().fromBufferAttribute(v, j);
+          assert.equal(p.y, v.getY(i + 18));
+          ray.set(p.add(new T.Vector3(0, 1, 0)), new T.Vector3(0, -1, 0));
+          const hit = ray.intersectObject(ground)[0];
+          assert.ok(
+            hit && hit.distance < 1.5,
+            JSON.stringify({ seed, u, q, p }),
+          );
+          thresholds++;
+          const gap = hit.distance - 1;
+          min = Math.min(min, gap);
+          max = Math.max(max, gap);
+        }
+        entries.add(seed);
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify({ min, max, thresholds }));
+  assert.equal(thresholds, 18);
+  assert.ok(entries.has(859) && entries.has(1014));
+  assert.ok(min > 0 && max < 0.17);
+});
+test("Árido · misma textura lineal en todos los sectores y filtrado por escala", () => {
+  const a = roadAggregate(),
+    data = a.image.data;
+  assert.ok(data);
+  assert.equal(a, roadAggregate());
+  assert.deepEqual(data, aggregateTile().image.data);
+  assert.equal(a.minFilter, T.LinearMipmapLinearFilter);
+  assert.equal(a.generateMipmaps, true);
+  assert.equal(a.wrapS, T.RepeatWrapping);
+  assert.equal(a.wrapT, T.RepeatWrapping);
+  assert.equal(a.colorSpace, T.NoColorSpace);
+  for (let c = 0; c < 3; c++) {
+    let sum = 0;
+    for (let i = c; i < data.length; i += 4) sum += data[i];
+    assert.ok(
+      Math.abs((sum * 4) / data.length / 255 - [0.499, 0.209, 0.052][c]) <
+        0.001,
+    );
+  }
 });
