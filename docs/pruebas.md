@@ -1,5 +1,72 @@
 # Validación de JustDrive
 
+## Domingo Rodríguez Ojeda, Nardo y Mimosa
+
+### Relieve y neumáticos
+
+La [rasante periódica](../core/round-grade.ts) usa 96 muestras alrededor de la glorieta. En [Ojeda](../core/ojeda.ts) se filtran las cotas y la pendiente transversal cuatro veces antes de limitar esta última al 1,9 %. Se hacen cinco pasadas de suavizado adicionales y se interpola con una curva cúbica de Hermite. Se une al relieve de los accesos antes de calcular los cuatro contactos.
+
+En [25.920 posiciones](../tests/ojeda.test.ts) de los doce coches, a radios de 23,88, 27,80 y 31,86 m, se obtuvieron máximos absolutos de 9,28 % de pendiente, 1,99 % de inclinación transversal del plano de apoyo y 4,46 mm de torsión. La inclinación del plano incluye la curvatura y la distancia entre ruedas. Se comprobaron 15.936 contactos centrados en pintura y 6.336 en los doce rebajes. En [Mimosa](../tests/mimosa.test.ts) se probaron otros 1.872 y 3.168, respectivamente. En ambos sitios bajó la adherencia en mojado respecto al asfalto a igualdad de condiciones. Los ensayos incluyen la espera peatonal y la altura de los pies en los nueve pasos.
+
+### Circulación y maniobras de la 35
+
+Se comprobaron los 16 recorridos entre los cuatro accesos y sus salidas, con 33.850 puntos de las envolventes. En ocho sesiones entraron cuatro turismos a la vez, con peatones, en seco y en mojado. Los cuatro completaron el paso en cada sesión. La menor separación fue de 1,28 m. Estos recorridos siguen el exterior de la glorieta. Falta ensayar el cambio de carril y las salidas desde el interior.
+
+El ensayo de la 35 recorre las curvas cada 7 cm y comprueba 27 posiciones por cada lado de la caja, con 15 cm de holgura lateral. En la tabla se cuentan solo los puntos dentro del tramo de comprobación de cada malla. El radio se deduce del cambio de rumbo en dos metros.
+
+| Giro | Sentido | Puntos comprobados | Radio mínimo estimado |
+|---|---|---:|---:|
+| Ojeda | Auditorio | 132.233 | 11,90 m |
+| Ojeda | La Ballena | 66.281 | 9,96 m |
+| Nardo y Mimosa | Auditorio | 138.672 | 13,35 m |
+| Nardo y Mimosa | La Ballena | 136.404 | 8,46 m |
+
+En 56 pruebas de cola o tráfico circulante a 30 y 60 Hz, la 35 esperó antes del paso y reanudó la marcha. La menor distancia entre el frontal y la línea de detención modelada fue de 18,3 cm. La primera puerta quedó a 36,0 cm del bordillo de la 454 y a 35,6 cm del de la 506. Ambas permitieron una parada con apertura y una espera adicional ante un paso solicitado.
+
+Las primeras pruebas de encuentro en el giro de Nardo dejaron dos guaguas bloqueadas. Se añadió una reserva del tramo hasta que pase el voladizo trasero. En 32 encuentros posteriores en seco y en mojado terminaron ambas maniobras. La separación mínima entre las cajas fue de 44,1 cm y el máximo de frenada, 2,03 m/s². Son resultados de la [guía simulada](../core/transit.ts) y el modelo de colisión, pendientes de contraste con vehículos reales.
+
+### Vistas y mapa
+
+Las primeras pruebas detectaron aceras antiguas unos 15 cm por encima del firme en dos uniones y un cierre del aparcamiento que invadía el acceso desde Las Ramblas. Se corrigieron los cortes en las vías de entrada y se acortó la barandilla. En la 506 el poste original quedaba dentro de una vivienda. Se ajustó a la franja disponible y se comprobó su posición contra las huellas de los edificios.
+
+En Chrome se generaron catorce vistas por combinación de detalle y ambiente, 56 en total. Cada pasada acumuló 194.654 puntos de control sin huecos, incluidos los 50.305 de Juan Carlos I y los 63.465 de Gregorio Toledo. Las diferencias de la tabla son verticales respecto a la superficie del juego.
+
+| Superficie | [Ojeda](../tools/check-ojeda.mjs) | [Mimosa](../tools/check-mimosa.mjs) |
+|---|---:|---:|
+| Calzada | 47.061 puntos, hasta 16,76 mm | 22.248 puntos, hasta 16,11 mm |
+| Pintura | 1.660 puntos, hasta 0,89 mm | 195 puntos, hasta 0,66 mm |
+| Rebajes | 720 puntos, hasta 10,06 mm | 360 puntos, hasta 4,21 mm |
+| Anillos de control | 5.040 puntos, hasta 16,10 mm | Fuera de la glorieta |
+| Césped central | 3.600 puntos, hasta 7,44 mm | Fuera de la glorieta |
+
+En ocho combinaciones de tamaño y escala del mapa se localizaron las 23 salidas del ensayo y 93 trazos de los nueve pasos nuevos. Se comprobó el nombre de la calle al salir y la generación del informe desde los tres puntos en Edge, Firefox y WebKit. En detalle bajo se simplifican las fachadas. En Mimosa se aprecia un brillo excesivo a la altura de las ruedas de la guagua con lluvia nocturna en esa configuración.
+
+### Conducción y rendimiento desde Ojeda
+
+En la compilación local de producción, con lluvia nocturna y tráfico, Chrome aceleró y frenó dos veces en cada salida. Los tres informes registraron cero calados e incidencias. Las maniobras terminan antes del paso. El ensayo del cruce completo corresponde a los agentes de tráfico.
+
+| Salida | Recorrido | Velocidad máxima |
+|---|---:|---:|
+| Desde Las Ramblas | 18 m | 19,0 km/h |
+| Desde Nardo | 18 m | 18,4 km/h |
+| Desde Juan Carlos I norte | 16 m | 17,5 km/h |
+
+Con Electron a 1.920 × 1.080 en el M2 Max, el tiempo desde el menú fue de 9,634 s con perfil nuevo y de 4,004 s al reutilizarlo. Se midieron 684 y 734 intervalos de imagen desde Las Ramblas. Los máximos fueron de 31,7 y 27,0 ms y ningún intervalo superó los 50 ms. Son dos sesiones breves con las cachés del sistema intactas. Vite sigue avisando de paquetes JavaScript de más de 500 kB.
+
+### Reproducción
+
+Con los [datos locales de Las Palmas](palmas.md#de-domingo-rodríguez-ojeda-a-mimosa), las pruebas de escena y mapa usan Vite en el puerto 5173. Se repitieron las escenas con `--low`, con `--night --rain` y con los tres modificadores juntos.
+
+```sh
+.venv/bin/python geo/ojeda.py --check
+.venv/bin/python geo/mimosa.py --check
+.venv/bin/python geo/transit.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/ojeda.test.ts tests/mimosa.test.ts tests/transit.test.ts tests/bus-ride.test.ts
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --jpeg diegoPilarOjedaPlan diegoPilarOjedaVista diegoPilarOjedaSur diegoPilarOjedaNardo diegoPilarOjedaBarry diegoPilarOjedaNorte diegoPilarOjedaIsla diegoPilarOjedaGaraje diegoPilarGregorioPlan diegoPilarJuan403Plan diegoPilarMimosaPlan diegoPilarMimosa454 diegoPilarMimosa506 diegoPilarMimosaGiro
+```
+
 ## Las Ramblas y viento en Hoya
 
 ### Edificios y plaza

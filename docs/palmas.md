@@ -315,14 +315,14 @@ Los alcorques siguen los nodos [4384066825](https://www.openstreetmap.org/node/4
 
 ## Línea 35 y calle Albahaca
 
-La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la línea 35 entre Auditorio y La Ballena por Las Torres. Se contrastaron también las dos paradas de Juan Carlos I con la ficha del operador. En sentido Auditorio, la secuencia es 597, 404 y 454. Hacia La Ballena es 506, 403 y 606. Las dos paradas de Mimosa, 454 y 506, quedan fuera del tramo simulado. La posición y las vías se extraen de las relaciones [18196120](https://www.openstreetmap.org/relation/18196120) y [18196121](https://www.openstreetmap.org/relation/18196121) del extracto de OpenStreetMap. Los destinos del panel son los de la línea. El [extractor](../geo/transit.py) comprueba el orden de los ocho nodos, los códigos y la ausencia de otras paradas intermedias en esas relaciones. La [guía del vehículo](../core/transit.ts) comprueba la secuencia dirigida de los enlaces dentro de las glorietas. El recorrido conserva solo el tramo que pasa por Siete Palmas y Hoya del Enamorado.
+La [ficha de Guaguas Municipales](https://www.guaguas.com/lineas/35) sitúa la línea 35 entre Auditorio y La Ballena por Las Torres. Se contrastaron también las dos paradas de Juan Carlos I con la ficha del operador. En sentido Auditorio, la secuencia es 597, 404 y 454. Hacia La Ballena es 506, 403 y 606. El tramo simulado llega a las paradas 454 y 506 de [Mimosa](#de-domingo-rodríguez-ojeda-a-mimosa). La posición y las vías se extraen de las relaciones [18196120](https://www.openstreetmap.org/relation/18196120) y [18196121](https://www.openstreetmap.org/relation/18196121) del extracto de OpenStreetMap. Los destinos del panel son los de la línea. El [extractor](../geo/transit.py) comprueba el orden de los diez nodos, los códigos y la ausencia de otras paradas intermedias en esas relaciones. La [guía del vehículo](../core/transit.ts) comprueba la secuencia dirigida de los enlaces dentro de las glorietas. El recorrido conserva solo el tramo que pasa por Siete Palmas y Hoya del Enamorado.
 
 | Sentido | Paradas incluidas en orden | Segmentos dirigidos | Longitud del trazado simulado |
 |---|---|---:|---:|
-| Auditorio | 595 Los Geranios → 663 Hoya del Enamorado (IES José Saramago) → 597 Archivero Joaquín Blanco Montesdeoca → 404 Juan Carlos (Centro Comercial Las Ramblas) | 52 | 1.321,33 m |
-| La Ballena | 403 Juan Carlos I, 50 → 606 Archivero Joaquín Blanco Montesdeoca → 670 Hoya del Enamorado (IES José Saramago) → 608 Los Geranios | 68 | 1.425,46 m |
+| Auditorio | 595 Los Geranios → 663 Hoya del Enamorado (IES José Saramago) → 597 Archivero Joaquín Blanco Montesdeoca → 404 Juan Carlos (Centro Comercial Las Ramblas) → 454 Mimosa | 75 | 1.772,76 m |
+| La Ballena | 506 Mimosa → 403 Juan Carlos I, 50 → 606 Archivero Joaquín Blanco Montesdeoca → 670 Hoya del Enamorado (IES José Saramago) → 608 Los Geranios | 83 | 1.789,23 m |
 
-Los puntos 663 y 670 caen junto al extremo sur de la calle rotulada Albahaca en esta edición de OSM. Se conserva el nombre comercial de la parada y el nombre del segmento de conducción por separado. Los postes se representan con un diseño propio. En las dos paradas de Archivero se ha conservado la posición longitudinal de cada nodo y se ha desplazado el poste hasta la acera. En [Juan Carlos I](#pasos-y-paradas-de-juan-carlos-i) se usa el borde de la nueva acera. En el resto se aparta el poste de la trayectoria si queda a menos de 2,07 m de la puerta. Los nodos de Los Geranios incluyen marquesina. La posición exacta del mobiliario, la forma de las dársenas, la flota, las frecuencias y las maniobras reales siguen pendientes de inspección.
+Los puntos 663 y 670 caen junto al extremo sur de la calle rotulada Albahaca en esta edición de OSM. Se conserva el nombre comercial de la parada y el nombre del segmento de conducción por separado. Los postes se representan con un diseño propio. En las dos paradas de Archivero se ha conservado la posición longitudinal de cada nodo y se ha desplazado el poste hasta la acera. En [Juan Carlos I](#pasos-y-paradas-de-juan-carlos-i) se usa el borde de la nueva acera. En Mimosa se comprobó también el espacio entre las viviendas y el borde de la calzada. En el resto se aparta el poste de la trayectoria si queda a menos de 2,07 m de la puerta. Los nodos de Los Geranios incluyen marquesina. La posición exacta del mobiliario, la forma de las dársenas, la flota, las frecuencias y las maniobras reales siguen pendientes de inspección.
 
 ### Los pasos del IES José Saramago
 
@@ -470,6 +470,28 @@ En [la recta](../geo/reina_recta.py) se desplaza el centro del cruce −0,39 m a
 En [el talud](../geo/reina_talud.py) el desplazamiento del cruce es de −0,84 y +0,53 m en los mismos ejes locales. Los intervalos longitudinales de las líneas son −5,34 a −4,74 m y +3,51 a +4,09 m respecto al nodo. La segunda queda parcialmente oculta. La mediana de la luminosidad en cada carril permite separar cuatro bandas de otras cuatro sin incorporar la silueta clara de un coche. Los vuelos anteriores no resolvieron esos grupos ni las cuatro bandas de la recta con los mismos criterios. El simulador les asigna pintura a ras del firme. Su altura real queda pendiente de medición.
 
 La alineación del [muro 623585854](https://www.openstreetmap.org/way/623585854) procede de OSM. Para el [suelo de la ladera](../geo/reina_sur.py) se excluyeron los muros, la escalera y la plataforma de aparcamiento. En 4.514 celdas de un metro cuadrado, al menos el 24 % de las muestras quedó por debajo del umbral de luminosidad. Se usan el contraste, la oscuridad y el predominio del verde para variar el aspecto de piedras, matas y suelo seco. La sombra también oscurece la imagen. Son estimaciones visuales, al igual que la altura del muro, sus dos hiladas, las luminarias, las fachadas, las plazas y el peralte. Quedan por contrastar en la calle los rebajes, los extremos ocultos, el relieve y la posición de los elementos verticales.
+
+### De Domingo Rodríguez Ojeda a Mimosa
+
+El [anillo de Ojeda](../core/ojeda.ts) enlaza las dos calzadas de Juan Carlos I con Nardo y Doctor Julio Barry Rodríguez. Las posiciones de partida siguen las vías [246155244](https://www.openstreetmap.org/way/246155244), [393394232](https://www.openstreetmap.org/way/393394232) y [31538759](https://www.openstreetmap.org/way/31538759) de OpenStreetMap. Las [peticiones al PNOA del IGN](../geo/north.json) cubren 350 por 270 m con un paso de imagen de 10 cm en EPSG:4083. La resolución de consulta no determina la precisión de las medidas sobre el terreno.
+
+El [ajuste circular](../geo/ojeda.py) busca máximos de luminosidad en 3.600 direcciones. En máxima actualidad, 3.518 muestras del borde interior dan un centro de coordenadas 455.935,593 E y 3.110.007,607 N. La mediana y el percentil 90 de las desviaciones radiales son 8,5 y 23,9 cm. Los radios de la tabla son estimaciones en metros. Las bocas de las calles dispersan especialmente la medida exterior.
+
+| Capa | Isla | Primer separador | Segundo separador | Exterior |
+|---|---:|---:|---:|---:|
+| Máxima actualidad | 22,03 | 25,75 | 29,74 | 34,01 |
+| 2021 | 21,82 | 25,85 | 29,93 | 34,11 |
+| 2018 | 21,83 | 25,85 | 29,94 | 34,15 |
+
+Se conservaron 19 y 20 trazos discontinuos del anillo y 19 rectángulos de cesión. Las seis cebras reúnen 52 franjas. En Doctor Julio Barry se usaron tres de 2021 ocultas por un vehículo en la capa más reciente. Solo se distinguió un rectángulo de cesión en ese acceso. Los tres árboles del centro y las indicaciones de suelo táctil proceden del extracto. La especie de las palmeras, las sendas, los parterres, las farolas y el perfil de los rebajes son aproximaciones. En los solares se distribuyeron matas y piedras a partir de 1.602 muestras de color. La textura del terreno no verifica qué uso o vegetación hay hoy.
+
+En [Mimosa](../geo/mimosa.py) se separaron 27 franjas y cinco líneas de detención de máxima actualidad. Para la sexta, en sombra junto a Nardo, los perfiles de 2021 y 2018 dan centros a 4,425 y 4,388 m del origen del paso. Se empleó el de 2021. Los bordes entre pasos, las uniones con las calles laterales, el bombeo y el desgaste del firme son estimaciones.
+
+Las paradas [454](https://www.openstreetmap.org/node/4278485232) y [506](https://www.openstreetmap.org/node/12278667900) tienen marquesina en el extracto. En el modelo, los postes se separan de los nodos 3,59 y 0,82 m en planta. El primero deja espacio para frenar antes de la cebra. En la 506 queda menos de un metro entre el bordillo y la huella del edificio, por lo que se representó una cubierta corta sin asiento y anclada en la pared. Falta contrastar los dos andenes y el vuelo real de los edificios.
+
+![Parada estrecha de la línea 35 hacia La Ballena en el modelo de Mimosa](media/mimosa-506.jpg)
+
+Al reconstruir el sentido hacia La Ballena, la [primera vía](https://www.openstreetmap.org/way/159437280) permite salir por dos extremos. Solo el recorrido que empieza por el segmento −56863 alcanza Nardo en el orden de la relación. La guía verifica la continuidad antes de aceptar la ruta. Los [dos giros](../core/mimosa-line.ts) se ajustaron al barrido de una carrocería de 10,40 por 2,48 m. La espera mutua en la curva es una regla de la simulación. Los horarios y la prioridad observada en esa calle siguen sin confirmar.
 
 ### Las Ramblas desde la parada 404
 

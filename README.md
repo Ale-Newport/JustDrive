@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+En la web, busca [**Domingo Rodríguez Ojeda**](docs/uso.md#rotonda-de-domingo-rodríguez-ojeda) en **Conducción libre → Punto de partida**. Puedes entrar desde Las Ramblas, Nardo o el norte de Juan Carlos I. Con tráfico activado, la línea 35 recorre la glorieta y llega a las dos paradas de Mimosa.
+
+![Accesos a la rotonda de Domingo Rodríguez Ojeda desde Juan Carlos I en JustDrive](docs/media/ojeda-vista.jpg)
+
 En la web, elige [**Las Ramblas · Torres de Juan Carlos I**](docs/uso.md#las-ramblas-desde-las-torres) para bajar desde las oficinas hasta la plaza. Prueba **Rachas del este** y compara el empuje del viento junto a las torres y al salir de su abrigo.
 
 ![Centro comercial Las Ramblas visto desde el paso de Juan Carlos I en JustDrive](docs/media/ramblas-cruce.jpg)

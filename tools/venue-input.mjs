@@ -70,8 +70,8 @@ export const startName = [
 ].find(([flag]) => process.argv.includes(flag))?.[1];
 export const startStreet = startName?.startsWith("Domingo Rodríguez Ojeda")
   ? startName.endsWith("Nardo")
-    ? /^Calle Nardo$/
-    : /^Avenida Juan Carlos I$/
+    ? /^Calle Nardo(?= ·|$)/m
+    : /^Avenida Juan Carlos I(?= ·|$)/m
   : startName?.includes("Juan Carlos I")
     ? /Juan Carlos I/
     : startName?.startsWith("Archivero")

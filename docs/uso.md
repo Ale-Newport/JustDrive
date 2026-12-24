@@ -4,6 +4,20 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Rotonda de Domingo Rodríguez Ojeda
+
+En la web, abre **Conducción libre → Punto de partida**, escribe **Ojeda** y activa **Tráfico**. Las tres salidas empiezan unos 32 m antes del centro del paso de peatones.
+
+- **Desde Las Ramblas** te sitúa después de la parada 404. Para llegar a Mimosa, toma la salida de Nardo y gira a la izquierda hacia las viviendas. La parada 454 queda a la derecha, antes del paso junto a Gardenia.
+- **Desde Nardo** te acerca por la calle de doble sentido. Puedes cruzarte con la guagua que va hacia Auditorio. La que sale de la 506 hacia La Ballena toma la salida sur de Juan Carlos I en dirección a la 403.
+- **Desde Juan Carlos I norte** permite reconocer el acceso opuesto al de Las Ramblas. Con lluvia nocturna, compara la visibilidad de las bandas y los peatones desde la cabina y desde fuera del coche.
+
+![Reflejos sobre el paso de Juan Carlos I y peatón ante la glorieta](media/ojeda-lluvia.jpg)
+
+En la curva entre Nardo y Mimosa, cuando dos guaguas necesitan el mismo espacio, una espera en la recta. La frecuencia y el momento de llegada dependen de la simulación. La imagen de la 454 corresponde a una prueba con la guagua arrodillada y las puertas abiertas.
+
+![Guagua de la 35 frente al poste de la 454 junto a Gardenia](media/mimosa-454.jpg)
+
 ### Las Ramblas desde las torres
 
 En la web, abre **Conducción libre → Punto de partida** y busca **Torres de Juan Carlos I**. Sales cuesta abajo a unos 102 m del semáforo de Las Ramblas. A la derecha verás primero las torres, después los escaparates a la altura del paso y, más adelante, la plaza con palmeras. Con tráfico activado, una guagua de la 35 puede detenerse en la 404.
@@ -23,7 +37,7 @@ En **Conducción libre → Punto de partida**, escribe **Juan Carlos I**. Activa
 
 ![Puertas de la línea 35 abiertas frente al poste de la parada 403](media/juan-carlos-403.jpg)
 
-La imagen muestra una llegada preparada para comprobar las puertas. Durante la conducción libre, la posición de las guaguas depende de la sesión y del tráfico. El juego reproduce [cuatro paradas por sentido](palmas.md#línea-35-y-calle-albahaca). Los tiempos de paso y los ciclos de los semáforos son simulados. Estos puntos de partida están en la web y son posteriores a la distribución de escritorio 0.3.0.
+La imagen muestra una llegada preparada para comprobar las puertas. Durante la conducción libre, la posición de las guaguas depende de la sesión y del tráfico. El juego reproduce [cinco paradas por sentido](palmas.md#línea-35-y-calle-albahaca). Los tiempos de paso y los ciclos de los semáforos son simulados. Estos puntos de partida están en la web y son posteriores a la distribución de escritorio 0.3.0.
 
 ### Rotonda de Gregorio Toledo
 
@@ -47,7 +61,7 @@ En la parte alta del paseo se puede elegir **Archivero · Bajada desde Gregorio 
 
 ![Poste de la 606 y línea 35 hacia La Ballena en una prueba de llegada](media/archivero-606.jpg)
 
-La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, la 35 continúa desde la 597 por el paso superior, sale de Gregorio Toledo hacia Juan Carlos I y se detiene en la 404. Los [pasos altos de Archivero](palmas.md#extremo-de-gregorio-toledo) enlazan con la rotonda de Doctor Gregorio Toledo Rodríguez.
+La foto del simulador muestra una llegada preparada para probar el ajuste de las puertas. La línea 35 del juego cubre un tramo de su recorrido. En sentido Auditorio, la 35 continúa desde la 597 por el paso superior, sale de Gregorio Toledo hacia Juan Carlos I y se detiene en la 404 antes de continuar hacia la 454 de Mimosa. Los [pasos altos de Archivero](palmas.md#extremo-de-gregorio-toledo) enlazan con la rotonda de Doctor Gregorio Toledo Rodríguez.
 
 ### Las dos calzadas de Archivero
 
