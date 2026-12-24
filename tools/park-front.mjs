@@ -228,26 +228,29 @@ try {
         const pen = diego && name.startsWith("diegoPen");
         const doble = pen || giro || (diego && name.startsWith("diegoDoble"));
         const { valeriano } = await import("/core/valeriano.ts");
+        const { profesorPoint } = await import("/core/profesor-road.ts");
         const pointAt = (u, q) =>
-          pilar
-            ? pilarPoint(u, q)
-            : name.startsWith("paseoFront")
-              ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
-              : doble
-                ? doblePoint(u, q)
-                : diego
-                  ? diegoPoint(u, q)
-                  : school && name.startsWith("sack")
-                    ? sackPoint(u, q)
-                    : school && name.startsWith("hill")
-                      ? hillPoint(u, q)
-                      : school && name.startsWith("pitch")
-                        ? courtPoint(u, q)
-                        : local
-                          ? at(u, q, local)
-                          : a
-                            ? radial(a, u, q)
-                            : at(u, q, central || feria ? signal : homeSite);
+          /^diegoPilarRing[A-Z]/.test(name)
+            ? { ...profesorPoint(u, q), yaw: 0 }
+            : pilar
+              ? pilarPoint(u, q)
+              : name.startsWith("paseoFront")
+                ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+                : doble
+                  ? doblePoint(u, q)
+                  : diego
+                    ? diegoPoint(u, q)
+                    : school && name.startsWith("sack")
+                      ? sackPoint(u, q)
+                      : school && name.startsWith("hill")
+                        ? hillPoint(u, q)
+                        : school && name.startsWith("pitch")
+                          ? courtPoint(u, q)
+                          : local
+                            ? at(u, q, local)
+                            : a
+                              ? radial(a, u, q)
+                              : at(u, q, central || feria ? signal : homeSite);
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : pilar
@@ -1139,6 +1142,130 @@ try {
             velocity: tr.agents.map((q) => q.v),
           };
         }
+        if (school && /^diegoPilarRing(Walk|Rise)$/.test(name)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { albahacaWalk } = await import("/core/albahaca-norte.ts");
+          const tr = new Traffic(net, 0, 85, rain);
+          const observer = { ...profesorPoint(55, 40), yaw: 0, v: 0, index: 0 };
+          tr.agents.push({
+            ...net.point(30839, 0, true),
+            edge: 30839,
+            t: 0,
+            next: 0,
+            slot: 5,
+            v: 5,
+            indicator: 0,
+            braking: false,
+            target: 0.93,
+            wait: 0,
+            done: false,
+          });
+          tr.school.tick(-3, observer, tr.agents, []);
+          let walker;
+          for (let j = 0; j < 620; j++) {
+            tr.school.tick(j / 30, observer, tr.agents, []);
+            tr.tick(1 / 30, j / 30, observer);
+            walker = tr.school.walkers.find(
+              (w) => w.crossingNode === albahacaWalk.node,
+            );
+            if (
+              walker?.walking &&
+              walker.progress > 0.57 &&
+              tr.agents[0].v < 0.05
+            )
+              break;
+          }
+          if (
+            !walker?.walking ||
+            walker.progress < 0.57 ||
+            tr.agents[0].v >= 0.05
+          )
+            throw Error("Falta la cesión ante el paso de Albahaca");
+          actors = tr.participants;
+          view.world.avenueWalkers = tr.school.walkers;
+          service = {
+            progress: walker.progress,
+            velocity: tr.agents.map((q) => q.v),
+          };
+        }
+        if (school && name === "diegoPilarRingBus") {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { busPaths, Bus } = await import("/core/transit.ts");
+          const { profesorRoute } = await import("/core/profesor-lanes.ts");
+          const tr = new Traffic(net, 0, 85, rain);
+          const observer = { ...profesorPoint(55, 40), yaw: 0, v: 0, index: 0 };
+          const path = busPaths(net)[0];
+          const run = new Bus(path, 701, 3.8);
+          tr.service.runs.push(run);
+          const lane = profesorRoute(net, -25530, 25530);
+          for (let j = 0; j < 20 * 30; j++) {
+            if (j === 120)
+              tr.agents.push({
+                ...lane.edges[0].position(0),
+                edge: -25530,
+                slot: 5,
+                t: 0,
+                v: 3.3,
+                lane,
+                indicator: 0,
+                braking: false,
+                next: 0,
+                target: 0.93,
+                done: false,
+                wait: 0,
+              });
+            tr.tick(1 / 30, j / 30, observer);
+            if (run.actor.travel > 766.2) break;
+          }
+          actors = tr.participants;
+          if (actors.length !== 2 || run.actor.travel < 766)
+            throw Error("Falta la 35 frente a Profesor Reina");
+          service = {
+            travel: run.actor.travel,
+            velocity: actors.map((a) => a.v),
+          };
+        }
+        if (school && /^diegoPilarRing(West|Arch|Reina|East)$/.test(name)) {
+          const { Traffic } = await import("/core/traffic.ts");
+          const { profesorRoute } = await import("/core/profesor-lanes.ts");
+          const tr = new Traffic(net, 0, 527, rain);
+          for (const [slot, entry, exit] of [
+            [4, -25530, 25530],
+            [7, 30841, -30841],
+            [1, 20885, 20887],
+          ]) {
+            const lane = profesorRoute(net, entry, exit);
+            tr.agents.push({
+              ...lane.edges[0].position(0),
+              edge: entry,
+              slot,
+              t: 0,
+              v: 3.3,
+              lane,
+              indicator: 0,
+              braking: false,
+              next: 0,
+              target: 0.93,
+              done: false,
+              wait: 0,
+            });
+          }
+          const observer = { ...profesorPoint(55, 40), yaw: 0, v: 0, index: 0 };
+          const duration = name.endsWith("Arch")
+            ? 13
+            : name.endsWith("West")
+              ? 19
+              : 8;
+          for (let j = 0; j < duration * 30; j++)
+            tr.tick(1 / 30, j / 30, observer);
+          actors = tr.participants;
+          if (actors.length !== 3)
+            throw Error("Faltan vehículos en la glorieta");
+          service = {
+            velocity: actors.map((q) => q.v),
+            edges: actors.map((q) => q.edge),
+          };
+        }
         if (
           school &&
           /^diegoPilar(Sur|Recta|Talud)(Walk|Near|High)$/.test(name)
@@ -1653,6 +1780,11 @@ try {
             await import("/tools/check-street-light.mjs");
           coverage = checkStreetLight(view.world, low);
         }
+        if (name === "diegoPilarRingPlan") {
+          const { checkProfesor } = await import("/tools/check-profesor.mjs");
+          coverage = checkProfesor(view.world, net);
+        }
+
         if (name === "diegoPilarParkPlan") {
           const { checkPark } = await import("/tools/check-pilar.mjs");
           coverage = checkPark(view.world, net);
@@ -2733,6 +2865,74 @@ try {
           [-324, 181, 1.2],
           23,
         ],
+        [
+          "diegoPilarRingWalk",
+          30840,
+          2,
+          [7, 40.5, 1.58],
+          [15.81, 47.51, 1.16],
+          23,
+        ],
+        [
+          "diegoPilarRingRise",
+          30840,
+          2,
+          [26.1, 83.8, 12.7],
+          [12.89, 37.83, 0.38],
+          23,
+        ],
+        ["diegoPilarRingBands", 30840, 2, [24.42, 83, 1.53], [18, 57, 0.8], 23],
+        [
+          "diegoPilarRingBus",
+          25530,
+          2,
+          [19.84, -32.84, 2.1],
+          [7.2, -19.98, 1.56],
+          23,
+        ],
+        ["diegoPilarRingPlan", 25530, 2, [0, 1, 73], [0, 1.02, 0], 23],
+        [
+          "diegoPilarRingEast",
+          25530,
+          2,
+          [22.8, 7.86, 1.58],
+          [11, -19, 1.08],
+          23,
+        ],
+        [
+          "diegoPilarRingSouth",
+          25530,
+          2,
+          [13.18, 32.15, 1.56],
+          [7.83, 6.21, 1],
+          23,
+        ],
+        [
+          "diegoPilarRingArch",
+          25530,
+          2,
+          [-32.61, -12, 1.51],
+          [-16, 2, 1.05],
+          23,
+        ],
+        [
+          "diegoPilarRingReina",
+          25530,
+          2,
+          [19.54, -33.16, 1.51],
+          [6, -19.5, 1.05],
+          23,
+        ],
+        ["diegoPilarRingCab", -25530, 1, null, null, 23],
+        [
+          "diegoPilarRingTower",
+          25530,
+          2,
+          [-16.3, -16.22, 1.67],
+          [29, -2, 7],
+          23,
+        ],
+        ["diegoPilarRingWest", 25530, 2, [-29, -28.3, 17.4], [2, 1.02, 0], 23],
         [
           "diegoPilarTaludPlan",
           -25531,
@@ -3834,7 +4034,8 @@ try {
         (rain ? "rain-" : "") +
         (dusk ? "dusk-" : night ? "night-" : "") +
         row.name +
-        ".png",
+        (process.argv.includes("--jpeg") ? ".jpg" : ".png"),
+      ...(process.argv.includes("--jpeg") ? { quality: 92 } : {}),
     });
     if (row.optics)
       for (const test of row.optics) {
@@ -3897,88 +4098,91 @@ try {
     }
     assert.equal(
       row.way,
-      row.name.startsWith("diegoPilarBarry")
-        ? Math.abs(shot[1]) >= 89703
-          ? 231532686
-          : 159554250
-        : row.name.startsWith("diegoPilar")
-          ? Math.abs(shot[1]) === 160790 || Math.abs(shot[1]) === 160791
-            ? 394228320
-            : shot[1] === 56668
-              ? 158895469
-              : shot[1] === -76363
-                ? 190433498
-                : shot[1] >= 188731 && shot[1] <= 188738
-                  ? 429074833
-                  : Math.abs(shot[1]) >= 228909 && Math.abs(shot[1]) <= 228915
-                    ? 1327124568
-                    : Math.abs(shot[1]) >= 224674 && Math.abs(shot[1]) <= 224676
-                      ? 1301563626
-                      : shot[1] >= 188755 && shot[1] <= 188759
-                        ? 429074835
-                        : Math.abs(shot[1]) >= 25530 &&
-                            Math.abs(shot[1]) <= 25543
-                          ? 40014592
-                          : [224669, 224670].includes(Math.abs(shot[1]))
-                            ? 1300774485
-                            : Math.abs(shot[1]) >= 224671 &&
-                                Math.abs(shot[1]) <= 224673
-                              ? 1300774486
-                              : Math.abs(shot[1]) >= 224653 &&
-                                  Math.abs(shot[1]) <= 224657
-                                ? 1300774483
-                                : Math.abs(shot[1]) >= 224658 &&
-                                    Math.abs(shot[1]) <= 224668
-                                  ? 1300774484
-                                  : 158895455
-          : row.name === "diegoPenStop"
-            ? 158895460
-            : row.name === "diegoDobleWest"
-              ? 158895487
-              : school && row.name.startsWith("diego")
-                ? 158895455
-                : school && row.name.startsWith("sack")
-                  ? 158895456
-                  : school
-                    ? shot[5] >= 17
-                      ? shot[5] === 20 || shot[5] === 23
-                        ? 429074817
-                        : shot[5] === 19
-                          ? 158895468
-                          : 158805039
-                      : shot[5] >= 15
-                        ? 429074817
-                        : shot[5] >= 12
-                          ? 158805039
-                          : shot[5] >= 4
+      Math.abs(shot[1]) === 30840
+        ? 44886592
+        : row.name.startsWith("diegoPilarBarry")
+          ? Math.abs(shot[1]) >= 89703
+            ? 231532686
+            : 159554250
+          : row.name.startsWith("diegoPilar")
+            ? Math.abs(shot[1]) === 160790 || Math.abs(shot[1]) === 160791
+              ? 394228320
+              : shot[1] === 56668
+                ? 158895469
+                : shot[1] === -76363
+                  ? 190433498
+                  : shot[1] >= 188731 && shot[1] <= 188738
+                    ? 429074833
+                    : Math.abs(shot[1]) >= 228909 && Math.abs(shot[1]) <= 228915
+                      ? 1327124568
+                      : Math.abs(shot[1]) >= 224674 &&
+                          Math.abs(shot[1]) <= 224676
+                        ? 1301563626
+                        : shot[1] >= 188755 && shot[1] <= 188759
+                          ? 429074835
+                          : Math.abs(shot[1]) >= 25530 &&
+                              Math.abs(shot[1]) <= 25543
+                            ? 40014592
+                            : [224669, 224670].includes(Math.abs(shot[1]))
+                              ? 1300774485
+                              : Math.abs(shot[1]) >= 224671 &&
+                                  Math.abs(shot[1]) <= 224673
+                                ? 1300774486
+                                : Math.abs(shot[1]) >= 224653 &&
+                                    Math.abs(shot[1]) <= 224657
+                                  ? 1300774483
+                                  : Math.abs(shot[1]) >= 224658 &&
+                                      Math.abs(shot[1]) <= 224668
+                                    ? 1300774484
+                                    : 158895455
+            : row.name === "diegoPenStop"
+              ? 158895460
+              : row.name === "diegoDobleWest"
+                ? 158895487
+                : school && row.name.startsWith("diego")
+                  ? 158895455
+                  : school && row.name.startsWith("sack")
+                    ? 158895456
+                    : school
+                      ? shot[5] >= 17
+                        ? shot[5] === 20 || shot[5] === 23
+                          ? 429074817
+                          : shot[5] === 19
                             ? 158895468
-                            : row.name === "approach"
-                              ? 1248256105
-                              : 44886592
-                    : avenue
-                      ? row.name.startsWith("paseoArm")
-                        ? [158806405, 31545102, 40890543][
-                            Number(row.name.at(-1))
-                          ]
-                        : shot[5] === 0 ||
-                            shot[5] === 10 ||
-                            row.name === "paseoEntry"
-                          ? 31545156
-                          : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
-                            ? 820950676
-                            : 158857616
-                      : mall
-                        ? [31545092, 31545102, 1332411819, 197021776][
-                            shot[5] < 8 ? shot[5] >> 1 : shot[5] - 8
-                          ]
-                        : junction
-                          ? [
-                              158805039, 158805039, 158895473, 158895473,
-                              158805039, 158805039, 32196767, 158895473,
-                            ][shot[5]]
-                          : ([32196767, 32196776, 44886892, 1248256105][
-                              shot[5]
-                            ] ?? 32196776),
+                            : 158805039
+                        : shot[5] >= 15
+                          ? 429074817
+                          : shot[5] >= 12
+                            ? 158805039
+                            : shot[5] >= 4
+                              ? 158895468
+                              : row.name === "approach"
+                                ? 1248256105
+                                : 44886592
+                      : avenue
+                        ? row.name.startsWith("paseoArm")
+                          ? [158806405, 31545102, 40890543][
+                              Number(row.name.at(-1))
+                            ]
+                          : shot[5] === 0 ||
+                              shot[5] === 10 ||
+                              row.name === "paseoEntry"
+                            ? 31545156
+                            : shot[5] < 4 || shot[5] === 8 || shot[5] === 11
+                              ? 820950676
+                              : 158857616
+                        : mall
+                          ? [31545092, 31545102, 1332411819, 197021776][
+                              shot[5] < 8 ? shot[5] >> 1 : shot[5] - 8
+                            ]
+                          : junction
+                            ? [
+                                158805039, 158805039, 158895473, 158895473,
+                                158805039, 158805039, 32196767, 158895473,
+                              ][shot[5]]
+                            : ([32196767, 32196776, 44886892, 1248256105][
+                                shot[5]
+                              ] ?? 32196776),
     );
     assert.equal(row.sectors, low ? 9 : 25);
     assert.equal(row.blocked, false);

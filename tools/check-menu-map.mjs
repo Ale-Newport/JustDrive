@@ -20,6 +20,9 @@ try {
     );
     await page.goto(url);
     const rows = await page.evaluate(async () => {
+      const { albahacaWalk, albahacaBars, albahacaStripes, albahacaBands } =
+        await import("/core/albahaca-norte.ts");
+      const { profesorGive } = await import("/core/profesor-road.ts");
       const { profesorRing, profesorArcs } =
         await import("/core/profesor-ring.ts");
       const { Island } = await import("/apps/web/map.ts");
@@ -55,6 +58,8 @@ try {
         "Recta desde la urbanización",
         "Paso desde la glorieta",
         "Ocho bandas junto al talud",
+        "Albahaca · Glorieta de Profesor Reina",
+        "Cuatro bandas hacia Aulaga",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -154,7 +159,53 @@ try {
               divider++;
           }
         }
+        let give = 0;
+        for (const lines of profesorGive) {
+          const [u, v] = lines[Math.floor(lines.length / 2)].a;
+          map.focus({ x: profesorRing.x + u, z: profesorRing.z + v }, 12);
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (const { a, b } of lines) {
+            if (
+              [0.28, 0.5, 0.72].some((t) =>
+                ink([
+                  profesorRing.x + a[0] + (b[0] - a[0]) * t - 46365.48,
+                  profesorRing.z + a[1] + (b[1] - a[1]) * t - 10128.6,
+                ]),
+              )
+            )
+              give++;
+          }
+        }
+        const marks = [...albahacaBars, ...albahacaStripes, ...albahacaBands];
+        let albahaca = 0;
+        for (const [j, set] of [
+          marks.slice(0, 14),
+          marks.slice(14),
+        ].entries()) {
+          const [u, v] = set[0].a;
+          map.focus(
+            j
+              ? { x: profesorRing.x + u, z: profesorRing.z + v }
+              : albahacaWalk.axis,
+            12,
+          );
+          data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          for (const { a, b } of set)
+            if (
+              [0.31, 0.5, 0.69].some((t) =>
+                ink([
+                  profesorRing.x + a[0] + (b[0] - a[0]) * t - 46365.48,
+                  profesorRing.z + a[1] + (b[1] - a[1]) * t - 10128.6,
+                ]),
+              )
+            )
+              albahaca++;
+            else
+              throw new Error(JSON.stringify({ j, a, b, centre: map.center }));
+        }
         rows.push({
+          albahaca,
+          give,
           divider,
           recta,
           bands,
@@ -176,9 +227,14 @@ try {
       console.log(JSON.stringify({ ratio, ...r }));
       assert.deepEqual(
         r.starts,
-        [25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532],
+        [
+          25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
+          30840, -30840,
+        ],
       );
       assert.equal(r.divider, 19);
+      assert.equal(r.give, 19);
+      assert.equal(r.albahaca, 18);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);
       assert.equal(r.recta, 14);
