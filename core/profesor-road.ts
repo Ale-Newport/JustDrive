@@ -1,3 +1,15 @@
+import {
+  archVerge,
+  archAxis,
+  archU,
+  archFrame,
+  archWalks,
+  archIn,
+  archOut,
+  archSupport,
+  archPaint,
+  archPoint,
+} from "./archivero.ts";
 import { section as aulagaSection, northTie } from "./aulaga.ts";
 import { albahaca as southAxis } from "./pirez.ts";
 import { at as offset } from "./light-frame.ts";
@@ -24,7 +36,10 @@ export const profesorWays = new Set([32879952, 1327239087, 1327239088]);
 export const profesorMouth = (id: number) =>
   id === 40014592 || id === 44886592 || id === 32879957 || id === 32879977;
 export const nearProfesor = (p: Point) =>
-  Math.abs(p.x - centre.x) < 44 && p.z > centre.z - 44 && p.z < centre.z + 103;
+  p.x > centre.x - 68 &&
+  p.x < centre.x + 44 &&
+  p.z > centre.z - 64 &&
+  p.z < centre.z + 103;
 export const profesorPoint = (u: number, v: number) => ({
   x: centre.x + u,
   z: centre.z + v,
@@ -50,14 +65,13 @@ export function profesorLanePoint(a: Point, b: Point, t: number) {
 
 // Distances along the signed graph's positive edges, starting at their first node.
 // Retain the general road on the far side of the three seams.
-const incoming = 4,
-  outgoing = 7;
+const extension = 32;
 export function profesorTrim(edge: number, length: number) {
-  if (edge === 20885) return { start: 0, end: incoming };
-  if (edge === 20888) return { start: outgoing, end: length };
+  if (edge === 20884) return { start: 0, end: length - extension };
+  if (edge === 20889) return { start: extension, end: length };
+  if (edge >= 20885 && edge <= 20888) return { start: 0, end: 0 };
   if (edge >= 30838 && edge <= 30841) return { start: 0, end: 0 };
-  if (edge === 20886 || edge === 20887 || edge === 25530)
-    return { start: 0, end: 0 };
+  if (edge === 25530) return { start: 0, end: 0 };
 }
 function seam(
   x: number,
@@ -73,8 +87,21 @@ function seam(
     z - centre.z + (dz * d + dx * width * side) / l,
   ];
 }
-const arrive = seam(45902, 10436.9, 7.2, 7.1, incoming, 3.12);
-const leave = seam(45924.7, 10427.3, -8.8, -6.7, outgoing, 4.68);
+const arrive = seam(45902, 10436.9, 29.3, 25.6, -extension, 3.12);
+const leave = seam(45915.9, 10420.6, -136.8, -118.1, extension, 4.68);
+const archBank = (road: typeof archIn, side: number) => {
+  const q = road.mid + side * road.half;
+  const edge = road === archIn ? arrive(side) : leave(-side);
+  return [
+    edge,
+    archPoint(-28.5, (q + archFrame(...edge).q) * 0.5),
+    archPoint(-24.4, q),
+    ...[
+      -8, -4.32, -3.12, -2.77, -2.42, -2.1, -1, 0, 1, 2.1, 2.42, 2.77, 3.12,
+      4.32,
+    ].map((u) => archPoint(archU + u, q)),
+  ];
+};
 // The preceding 66 metres already belong to the surveyed Aulaga deck.
 const albahaca = (side: number): Pair => {
   const p = offset(...aulagaSection(northTie, side), southAxis);
@@ -147,23 +174,23 @@ const banks: Pair[][] = [
     [-28.33, -1.47],
     [-29.51, -3.69],
     [-31.78, -6.09],
-    [-33.35, -8.36],
-    arrive(1),
+    archPoint(8.35, 6.08),
+    ...archBank(archIn, 1).reverse(),
   ],
   [
-    arrive(-1),
-    [-27.85, -14.2],
-    [-25.93, -12.63],
-    [-24.35, -11.55],
+    ...archBank(archIn, -1),
+    archPoint(8.4, -4.33),
+    archPoint(11.62, -4.1),
     [-23.44, -11.39],
     ...rim(2).slice(3, -2),
-    [-15.72, -22.61],
-    [-18.64, -25.03],
-    leave(-1),
+    archPoint(10.43, -16.71),
+    archPoint(7.43, -16.48),
+    ...archBank(archOut, 1).reverse(),
   ],
   [
-    leave(1),
-    [-11.55, -31.44],
+    ...archBank(archOut, -1),
+    archPoint(7.27, -27.09),
+    archPoint(10.83, -27.28),
     [-8.75, -29.47],
     [-5.97, -27.86],
     [-3.05, -26.68],
@@ -199,6 +226,14 @@ export const profesorRims = [...banks, profesorIsland].map((line) => [
 ]);
 export const profesorOutline = profesorRims.slice(0, 4).flat();
 export function profesorSlab(x: number, z: number, depth: number) {
+  if (x < -15 && z < -3) {
+    const p = archFrame(x, z);
+    if (
+      Math.abs(p.u - archU) <= 3.13 &&
+      archWalks.some((w) => Math.abs(Math.abs(p.q - w.mid) - w.half) < 0.06)
+    )
+      return albahacaSlab(p.u - archU, depth);
+  }
   const { u, q } = albahacaFrame(x, z);
   if (Math.abs(Math.abs(q) - albahacaWalk.half) < 0.06 && Math.abs(u) <= 3.13)
     return albahacaSlab(u, depth);
@@ -223,6 +258,23 @@ export const profesorKerbs = profesorRims.flatMap((line) =>
 );
 
 export const profesorWalls = profesorKerbs.filter((k) => k.height >= 0.072);
+for (const { start, end, side, q } of archVerge) {
+  const n = Math.ceil(end - start);
+  const tx = -side * Math.cos(archAxis.yaw),
+    tz = -side * Math.sin(archAxis.yaw);
+  for (let j = 0; j < n; j++) {
+    const u = (side > 0 ? end : start) - (side * (end - start) * j) / n;
+    profesorWalls.push({
+      ...profesorPoint(...archPoint(u, q - side * 0.57)),
+      length: (end - start) / n,
+      tx,
+      tz,
+      nx: -tz,
+      nz: tx,
+      height: 0.23,
+    });
+  }
+}
 
 // The last three kerb sections on the adjoining panel carry the taper
 // on Profesor Reina. Include it without drawing a second layer of asphalt.
@@ -315,7 +367,12 @@ for (const [x, z, u, v] of [
 ])
   line([x, z], [u, v], 0.32);
 
-profesorPaint.push(...albahacaStripes, ...albahacaBars, ...albahacaBands);
+profesorPaint.push(
+  ...archPaint,
+  ...albahacaStripes,
+  ...albahacaBars,
+  ...albahacaBands,
+);
 // Interpret the longitudinal paint between the bars and the bend.
 // Decrease the width of the unmarked margins before the general road.
 for (const [q, tail] of [
@@ -365,9 +422,11 @@ export function profesorContact(
     0,
     scale,
   );
-  albahacaSupport(point, yaw, patch, tread, steer, scale);
+  if (point.x < centre.x - 15)
+    archSupport(point, yaw, patch, tread, steer, scale);
+  else albahacaSupport(point, yaw, patch, tread, steer, scale);
   if (!share) return;
   patch.paintShare = Math.max(patch.paintShare ?? 0, share);
-  patch.height = 0.001 * patch.paintShare;
+  patch.height = (patch.rise ?? 0) + 0.001 * patch.paintShare;
   if (patch.paintShare >= 0.5) patch.material = "paint";
 }

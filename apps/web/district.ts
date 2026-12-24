@@ -1,5 +1,7 @@
+import { archTrees } from "../../core/archivero.ts";
 import {
   profesorOutline,
+  profesorRims,
   profesorPaint,
   profesorRoadMarks,
 } from "../../core/profesor-road.ts";
@@ -89,6 +91,9 @@ export function district(net: Network) {
     profesorDivider = new Path2D();
   for (const p of profesorOutline) profesorDeck.lineTo(...p);
   profesorDeck.closePath();
+  const archRefuge = new Path2D();
+  for (const p of profesorRims[2]) archRefuge.lineTo(...p);
+  archRefuge.closePath();
   const streetInk = new Map<number, Path2D>();
   for (const { a, b, width } of profesorPaint.slice(profesorRoadMarks)) {
     const row = streetInk.get(width) ?? new Path2D();
@@ -231,6 +236,14 @@ export function district(net: Network) {
       ctx.translate(profesorRing.x, profesorRing.z);
       ctx.fillStyle = "#717276";
       ctx.fill(profesorDeck);
+      ctx.fillStyle = "#b9b19d";
+      ctx.fill(archRefuge);
+      for (const { x, z } of archTrees) {
+        ctx.beginPath();
+        ctx.arc(x - profesorRing.x, z - profesorRing.z, 1.04, 0, Math.PI * 2);
+        ctx.fillStyle = "#60784d";
+        ctx.fill();
+      }
       ctx.beginPath();
       ctx.arc(0, 0, profesorRing.radius, 0, Math.PI * 2);
       ctx.fillStyle = "#5d784e";

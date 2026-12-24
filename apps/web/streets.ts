@@ -678,6 +678,7 @@ export function streets(
       coords[2] = pathCorner.x * 10;
       coords[3] = pathCorner.z * 10;
     }
+    if (id === 820950667 || id === 820950669) continue;
     // Along the ascent this short arm is integrated into the stepped wall.
     if (
       kind === "wall" &&

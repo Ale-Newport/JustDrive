@@ -212,7 +212,13 @@ function pilarPlan() {
     };
   if (has("--talud-up") || has("--recta-up"))
     return { first: 9, second: 17, hold: "0.00", end: "0.02", range: [16, 24] };
-  if (has("--reina-zebra") || has("--albahaca-up") || has("--albahaca-down"))
+  if (
+    has("--arch-in") ||
+    has("--arch-out") ||
+    has("--reina-zebra") ||
+    has("--albahaca-up") ||
+    has("--albahaca-down")
+  )
     return {
       first: 10,
       second: 16,

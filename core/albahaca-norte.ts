@@ -72,7 +72,28 @@ export function albahacaSupport(
   scale: number,
 ) {
   const { u, q } = albahacaFrame(p.x - profesorRing.x, p.z - profesorRing.z);
-  const half = albahacaWalk.half;
+  rampSupport(
+    u,
+    q,
+    albahacaWalk.half,
+    heading - yaw,
+    patch,
+    tread,
+    steer,
+    scale,
+  );
+}
+// Archivero and Albahaca share the same estimated dropped kerb profile.
+export function rampSupport(
+  u: number,
+  q: number,
+  half: number,
+  heading: number,
+  patch: Patch,
+  tread: number,
+  steer: number,
+  scale: number,
+) {
   const depth = Math.abs(q) - half;
   if (Math.abs(u) > 3.22 || depth < -0.185 || depth > 2.6) return;
   const side = Math.sign(q);
@@ -87,7 +108,7 @@ export function albahacaSupport(
   support(
     u,
     q,
-    heading - yaw,
+    heading,
     patch,
     tread,
     steer,

@@ -1197,8 +1197,9 @@ export class Network {
     if (
       this.palmas &&
       this.heights &&
-      Math.abs(x - 45937) < 71 &&
-      z > 10383 &&
+      x > 45832 &&
+      x < 46008 &&
+      z > 10358 &&
       z < 10565
     )
       h = profesorHeight(this, x, z, h);

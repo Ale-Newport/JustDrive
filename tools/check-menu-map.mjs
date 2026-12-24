@@ -22,6 +22,7 @@ try {
     const rows = await page.evaluate(async () => {
       const { albahacaWalk, albahacaBars, albahacaStripes, albahacaBands } =
         await import("/core/albahaca-norte.ts");
+      const { archWalks } = await import("/core/archivero.ts");
       const { profesorGive } = await import("/core/profesor-road.ts");
       const { profesorRing, profesorArcs } =
         await import("/core/profesor-ring.ts");
@@ -60,6 +61,8 @@ try {
         "Ocho bandas junto al talud",
         "Albahaca · Glorieta de Profesor Reina",
         "Cuatro bandas hacia Aulaga",
+        "Bajada hacia la glorieta",
+        "Subida junto al paseo",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -177,10 +180,12 @@ try {
           }
         }
         const marks = [...albahacaBars, ...albahacaStripes, ...albahacaBands];
-        let albahaca = 0;
+        let albahaca = 0,
+          archivero = 0;
         for (const [j, set] of [
           marks.slice(0, 14),
           marks.slice(14),
+          ...archWalks.map((w) => [...w.bars, ...w.marks]),
         ].entries()) {
           const [u, v] = set[0].a;
           map.focus(
@@ -199,12 +204,13 @@ try {
                 ]),
               )
             )
-              albahaca++;
+              j < 2 ? albahaca++ : archivero++;
             else
               throw new Error(JSON.stringify({ j, a, b, centre: map.center }));
         }
         rows.push({
           albahaca,
+          archivero,
           give,
           divider,
           recta,
@@ -229,12 +235,13 @@ try {
         r.starts,
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
-          30840, -30840,
+          30840, -30840, 20884, 20889,
         ],
       );
       assert.equal(r.divider, 19);
       assert.equal(r.give, 19);
       assert.equal(r.albahaca, 18);
+      assert.equal(r.archivero, 24);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);
       assert.equal(r.recta, 14);

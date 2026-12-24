@@ -1,4 +1,4 @@
-// node --import tsx tools/profesor-drive.mjs [--full]
+// node --import tsx tools/profesor-drive.mjs [--full] [--archivero]
 import assert from "node:assert/strict";
 import { net } from "./load-network.mjs";
 import { extend, drivePedals } from "./pilar-path.mjs";
@@ -22,7 +22,7 @@ import { at } from "../core/light-frame.ts";
 
 function drive(route, index, speed, film, stop) {
   const first = route.edges[0].position(0),
-    last = route.edges.at(-1).position(1);
+    last = route.position(route.length);
   const point = (s) =>
     s < 0
       ? at(s, 0, first)
@@ -121,15 +121,23 @@ function drive(route, index, speed, film, stop) {
   throw Error("Recorrido sin terminar " + JSON.stringify(state()));
 }
 const full = process.argv.includes("--full");
+const arch = process.argv.includes("--archivero");
 let total = 0;
 for (const entry of profesorEntries)
   for (const exit of profesorExits) {
-    const legs = entry === 30841 ? [30839, 30840] : [];
+    if (arch && entry !== 20885 && exit !== 20887) continue;
+    const legs =
+      entry === 30841 ? [30839, 30840] : arch && entry === 20885 ? [20884] : [];
     const route = extend(
       profesorRoute(net, entry, exit),
       legs,
-      exit === -30841 ? [-30840, -30839] : [],
+      exit === -30841
+        ? [-30840, -30839]
+        : arch && exit === 20887
+          ? [20889]
+          : [],
     );
+    if (arch && exit === 20887) route.length -= net.len(20889) - 28;
     route.bar += legs.reduce((s, i) => s + net.len(i), 0);
     const runs = [];
     for (const index of full ? cars.keys() : [0, 10])

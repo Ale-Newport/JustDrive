@@ -1,3 +1,4 @@
+import { archCars } from "../../core/archivero.ts";
 import albahacaBank from "../../core/albahaca-talud.json";
 import { profesorScene, profesorFinish, profesorSlope } from "./profesor.ts";
 import { profesorTrim, profesorWays } from "../../core/profesor-road.ts";
@@ -1312,6 +1313,7 @@ export class World {
       ...pilarCars,
       ...radaCars,
       ...reinaCars,
+      ...archCars,
       ...plazaCars,
       ...barryCars,
       ...westCars,
@@ -2024,7 +2026,7 @@ export class World {
         this.quality,
         this.sway,
       );
-    if (net.palmas && (cx === 286 || cx === 287) && cz === 65)
+    if (net.palmas && (cx === 286 || cx === 287) && (cz === 64 || cz === 65))
       profesorScene(
         b,
         props,
@@ -2475,12 +2477,14 @@ export class World {
             urban &&
             !(upperWay(r[0]) && roundRadius(midPoint) < 43) &&
             (i === 56596 ||
+              i === 20884 ||
               d >= 3 ||
               net.devices.nodes.has(net.from(i)) ||
               (Math.abs(a.x - diaz.x) < 52 &&
                 Math.abs(a.z - diaz.z) < 61 &&
                 net.choices(-i).some((e) => net.diaz.has(-e)))) &&
             (i === 56595 ||
+              i === 20883 ||
               i === 89702 ||
               end < l - 3 ||
               (pirezCut > 0 && d === pirezCut) ||

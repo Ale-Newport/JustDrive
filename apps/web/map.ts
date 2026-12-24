@@ -1,3 +1,4 @@
+import { archWalks } from "../../core/archivero.ts";
 import { albahacaWalk } from "../../core/albahaca-norte.ts";
 import busLine from "../../core/transit.json";
 import { district } from "./district.ts";
@@ -277,7 +278,7 @@ export class Island {
       ((X(45900) > 0 && X(44950) < w && Y(11800) > 0 && Y(10800) < h) ||
         (s > 1.3 &&
           X(46400) > 0 &&
-          X(45893) < w &&
+          X(45868) < w &&
           Y(10560) > 0 &&
           Y(10010) < h));
     if (local) this.sites(c, X(0), Y(0), s);
@@ -421,14 +422,19 @@ export class Island {
     const crossings: number[][] = [];
     if (local && s > 1.3) {
       // Keep street and venue names off the stripes and stopping lines.
-      for (const { axis, u, half } of [...pilarWalks, albahacaWalk]) {
+      for (const { axis, u, half } of [
+        ...pilarWalks,
+        albahacaWalk,
+        ...archWalks,
+      ]) {
         const p = at(u, 0, axis),
           x = X(p.x),
           y = Y(p.z);
         const a = Math.abs(Math.sin(axis.yaw)),
           b = Math.abs(Math.cos(axis.yaw));
-        const dx = (half * a + 3.6 * b) * s,
-          dy = (half * b + 3.6 * a) * s;
+        const margin = archWalks.some((w) => w.axis === axis) ? 7.4 : 3.6;
+        const dx = (half * a + margin * b) * s,
+          dy = (half * b + margin * a) * s;
         crossings.push([x - dx, y - dy, x + dx, y + dy]);
       }
       reserved.push(...crossings);

@@ -1,3 +1,4 @@
+import { archWalk } from "./archivero.ts";
 import { albahacaWalk, albahacaSetback } from "./albahaca-norte.ts";
 import { hillWalk, hillLanding, hillSetback } from "./reina-talud.ts";
 import {
@@ -61,6 +62,7 @@ export const reinaNode = (id?: number) =>
   id === straightWalk.node ||
   id === hillWalk.node ||
   id === albahacaWalk.node ||
+  !!archWalk(id) ||
   mercedesWalks.some((w) => w.node === id) ||
   id === barryWalks[0].node ||
   id === barryWalks[1].node;
@@ -109,6 +111,8 @@ export function reinaSlab(d: number, depth: number) {
   return blend(0.134 + 0.018 * Math.min(depth, 1), 0.019 + 0.077 * depth, ramp);
 }
 export function reinaSetback(node: number, edge: number) {
+  const arch = archWalk(node);
+  if (arch) return arch.setback;
   if (node === albahacaWalk.node) return albahacaSetback(edge);
   if (node === hillWalk.node) return hillSetback(edge);
   if (node === straightWalk.node) return straightSetback(edge);

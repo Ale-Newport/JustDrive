@@ -1,3 +1,4 @@
+import { archIn, archOut, archAxis } from "./archivero.ts";
 import { hillPoint, bendPoint } from "./reina-talud.ts";
 import { straightPoint } from "./reina-recta.ts";
 import { mercedesPoint } from "./mercedes.ts";
@@ -728,6 +729,22 @@ export const venues: (Point & {
       z: 10499.6 + (28.8 * d) / Math.hypot(9.4, 28.8),
     },
   })),
+  {
+    name: "Archivero · Bajada hacia la glorieta",
+    way: 32879957,
+    area: "Hoya del Enamorado",
+    x: archIn.axis.x,
+    z: archIn.axis.z,
+    road: at(-27.7, -0.11, archAxis),
+  },
+  {
+    name: "Archivero · Subida junto al paseo",
+    way: 32879977,
+    area: "Hoya del Enamorado",
+    x: archOut.axis.x,
+    z: archOut.axis.z,
+    road: at(-6.48, -21.41, archAxis),
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

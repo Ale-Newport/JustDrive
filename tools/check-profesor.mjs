@@ -1,3 +1,4 @@
+import { archAxis, archLevel, archU } from "../core/archivero.ts";
 import { albahacaWalk, albahacaLevel } from "../core/albahaca-norte.ts";
 import { at } from "../core/light-frame.ts";
 import { profesorRing } from "../core/profesor-ring.ts";
@@ -11,21 +12,21 @@ import {
 } from "../core/profesor-road.ts";
 import { meshProbe } from "./check-hill.mjs";
 
-// Check the actual float32 buffers loaded across the two adjacent tiles.
+// Check the actual float32 buffers loaded across the adjacent tiles.
 // Exclude the kerb face itself when probing the carriageway.
 export function checkProfesor(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
-    45896,
+    45869,
     45975,
-    10412,
+    10386,
     10556,
     true,
   );
   const test = (p, offset, k, tol = 0.024) =>
     check(p, net.height(p.x, p.z) + offset, k, tol, 0.38);
-  for (let u = -35; u < 28; u += 0.27)
-    for (let v = -34; v < 97; v += 0.29) {
+  for (let u = -64; u < 28; u += 0.27)
+    for (let v = -60; v < 97; v += 0.29) {
       const p = profesorPoint(u, v);
       if (
         profesorPavement(p) &&
@@ -79,6 +80,11 @@ export function checkProfesor(world, net) {
     for (const u of [-0.22, 0, 0.22]) {
       const p = at(u, (i - 350) / 50, albahacaWalk.axis);
       test(p, albahacaLevel(p), "soles", 0.022);
+    }
+  for (let i = 0; i <= 1740; i++)
+    for (const delta of [-0.22, 0, 0.22]) {
+      const p = at(archU + delta, -27.72 + i * 0.02, archAxis);
+      test(p, archLevel(p), "archivero", 0.022);
     }
   if (gaps.length)
     throw Error(JSON.stringify({ gaps: gaps.slice(0, 4), samples, errors }));

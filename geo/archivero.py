@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import numpy as np
 from scipy.optimize import minimize
+from scipy.ndimage import gaussian_filter1d
 from central_walk import Survey
 from reina_sur import span
 
@@ -108,6 +109,41 @@ def paving(img):
     return axes
 
 
+def verges(img):
+    # The outer light bands run behind a darker strip. Record where
+    # low luminance persists, without classifying the objects by colour.
+    out = []
+    for lo, hi, mid, start, end in (
+        (-18.7, 9, 7.53, 8, 10.7),
+        (-30, 10, -28.3, -32, -28.4),
+    ):
+        u = np.arange(lo, hi, 0.1)
+        q = np.arange(start, end, 0.025)
+        f = img.grid(u, q, origin, axis).mean(0)
+        band = span(np.median(f, axis=0), q, 179)
+        f = img.grid(u, mid + np.arange(-0.33, 0.35, 0.08), origin, axis).mean((0, 2))
+        shade = intervals(-gaussian_filter1d(f, 2), u, -98)
+        out.append(dict(band=band, shade=shade))
+    return out
+
+
+def fragments(img):
+    # Transverse strokes on the right lane under the chevrons. Do not
+    # infer a speed restriction from the shape of the worn central ink.
+    marks = []
+    for mid, extent, half, cut in [
+        (-10.25, 0.98, 1.08, 148),
+        (-6.39, 0.83, 0.615, 163),
+    ]:
+        u = np.arange(mid - extent, mid + extent, 0.12)
+        q = np.arange(-25.08 - half, -25.08 + half, 0.015)
+        f = img.grid(u, q, origin, axis).mean(0)
+        for t, level in zip(u, f):
+            for a, b in intervals(level, q, cut):
+                marks.append([round(float(t), 3), a, b])
+    return marks
+
+
 def measure(tag):
     img = Survey("reina-talud" + tag + ".jpg", 0.1)
     return dict(
@@ -116,6 +152,8 @@ def measure(tag):
             crossing(img, exit_node, -axis, -4.23, -6.73),
         ],
         grid=paving(img),
+        verges=verges(img),
+        fragments=fragments(img),
     )
 
 

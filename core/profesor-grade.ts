@@ -1,3 +1,5 @@
+import { archAxis, archFrame } from "./archivero.ts";
+import { at } from "./light-frame.ts";
 import { profesorRing as centre } from "./profesor-ring.ts";
 import { blend, ease, groundProfile, interpolate } from "./profile.ts";
 import type { Network } from "./network.ts";
@@ -52,7 +54,7 @@ function readApproaches(net: Network) {
       -0.02,
       Math.min(0.02, (at(end, 2) - at(end, -2)) / 4),
     );
-    return { c, s, offset, end, station, slope, bank, h: at(end) };
+    return { edge, c, s, offset, end, station, slope, bank, h: at(end) };
   });
 }
 
@@ -84,6 +86,25 @@ function southernGrade(net: Network, dx: number, dz: number, base: number) {
   );
 }
 
+// Cross the change of OSM edge uphill of Archivero on a continuous
+// pair of profiles. Sample each line separately, then interpolate
+// across the refuge. The raw grid also contains the steep cuttings.
+const west = [0, -21.42].map((q) =>
+  groundProfile(-80, -5, (u) => at(u, q, archAxis)),
+);
+function westernGrade(net: Network, dx: number, dz: number, base: number) {
+  const { u, q } = archFrame(dx, dz);
+  if (u >= -7 || u <= -76 || q >= 15 || q <= -36) return base;
+  const outer = Math.max(q, -21.42 - q);
+  const reach = blend(10.24, 5.04, ease(-u, 25, 40));
+  const strength =
+    ease(-u, 7, 23) * ease(-u, 76, 51) * ease(outer, reach + 4.4, reach);
+  if (!strength) return base;
+  const bank = blend(0.02, 0, ease(-u, 29, 60));
+  const upper = interpolate(west[0](net), u) + bank * q;
+  const lower = interpolate(west[1](net), u) + bank * (q + 21.42);
+  return blend(base, blend(upper, lower, ease(q, -6, -15.42)), strength);
+}
 export function profesorHeight(
   net: Network,
   x: number,
@@ -94,7 +115,10 @@ export function profesorHeight(
     dz = z - centre.z,
     r = Math.hypot(dx, dz);
   if (r <= 6) return base;
-  if (r >= 70) return southernGrade(net, dx, dz, base);
+  if (r >= 70)
+    return dz > 0
+      ? southernGrade(net, dx, dz, base)
+      : westernGrade(net, dx, dz, base);
   const values = levels(net),
     n = values.length;
   const a = (1 + Math.atan2(dz, dx) / (2 * Math.PI)) * n,
@@ -117,11 +141,23 @@ export function profesorHeight(
     legs = readApproaches(net);
     approaches.set(net, legs);
   }
+  // Inside the paved median blend the two road profiles directly.
+  // Fading both back to the raw terrain raises a false ridge across
+  // the walking route. q is positive towards the median on -20884.
+  let archSum = 0,
+    archWeight = 0;
   for (const leg of legs) {
     const along = dx * leg.c + dz * leg.s;
     if (along < 0) continue;
     const q = dz * leg.c - dx * leg.s - leg.offset;
-    const share = ease(Math.abs(q), 11.5, 6.6) * ease(r, 70, 56);
+    const inner = leg.edge === -20884 ? q > 0 : leg.edge === 20889 && q < 0;
+    const outer = leg.edge !== -30840 && !inner;
+    const share =
+      ease(
+        Math.abs(q),
+        inner ? 15.2 : outer ? 14.8 : 11.5,
+        outer ? 10.3 : 6.6,
+      ) * ease(r, 70, 56);
     if (!share) continue;
     const remain = leg.end + leg.station - along;
     const tangent = leg.h + leg.bank * q - leg.slope * remain;
@@ -135,7 +171,14 @@ export function profesorHeight(
         ? tangent
         : blend(level - 0.011 * 2.5, target, u * u * (3 - 2 * u)) +
           38 * u * (u - 1) * (0.011 * (1 - u) + radial * u);
-    result = blend(result, h, share);
+    if (inner) {
+      archSum += share * h;
+      archWeight += share;
+    } else result = blend(result, h, share);
   }
-  return southernGrade(net, dx, dz, result);
+  if (archWeight)
+    result = blend(result, archSum / archWeight, Math.min(1, archWeight));
+  return dz > 0
+    ? southernGrade(net, dx, dz, result)
+    : westernGrade(net, dx, dz, result);
 }
