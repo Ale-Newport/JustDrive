@@ -8,7 +8,7 @@ import { net } from "./load-network.mjs";
 import { barryRoutes, extend } from "./pilar-path.mjs";
 
 const guides = new Map();
-function makeGuide(pass) {
+export function makeGuide(pass) {
   const approach = pass === "ES" ? [89702] : [-228915, -228914, -228913];
   const exit = pass === "ES" ? [228913, 228914, 228915] : [-89702];
   const route = extend(
@@ -16,15 +16,52 @@ function makeGuide(pass) {
     approach,
     exit,
   );
-  const { length, position } = route;
+  // The cab and rear overhang sweep in opposite directions in this
+  // bend. Shift the long body's centre within the available lane.
+  // Re-measure arc length, including the stations of both crossings.
+  const skew = (d) => {
+    const fade = (a, b) => {
+      const t = clamp((d - a) / (b - a), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+    return pass === "SE"
+      ? 0.345 * fade(6, 23) * fade(51, 39)
+      : -0.46 * fade(53, 65) * fade(79, 67);
+  };
   const crossings = [],
     curves = [],
     ends = [];
-  let station = 0;
+  const samples = [];
+  let length = 0,
+    station = 0;
   for (const leg of route.edges) {
+    const n = Math.ceil(leg.length / 0.18);
+    for (let i = samples.length ? 1 : 0; i <= n; i++) {
+      const d = station + (i * leg.length) / n;
+      const p = route.position(d);
+      const q = skew(d);
+      const x = p.x - q * Math.sin(p.yaw),
+        z = p.z + q * Math.cos(p.yaw);
+      const last = samples.at(-1);
+      if (last) length += Math.hypot(x - last.x, z - last.z);
+      samples.push({ x, z, s: length });
+    }
     station += leg.length;
-    ends.push({ edge: leg.edge, station });
+    ends.push({ edge: leg.edge, station: length });
     if (net.controls.has(net.to(leg.edge))) crossings.push(ends.at(-1));
+  }
+  function position(d) {
+    let i = 0,
+      j = samples.length - 1;
+    while (j - i > 1) {
+      const k = (i + j) >> 1;
+      if (d < samples[k].s) j = k;
+      else i = k;
+    }
+    const a = samples[i],
+      b = samples[j];
+    const t = (d - a.s) / (b.s - a.s);
+    return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
   }
   function at(travel) {
     const t = clamp(travel, 0, length);

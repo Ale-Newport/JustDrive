@@ -1,4 +1,4 @@
-// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving | --shared | --brake | --coach | --convoy]
+// node --import tsx tools/barry-flow.mjs [--full] [--queue | --moving | --shared | --brake | --coach | --convoy [--repeat] [--opposing]]
 import assert from "node:assert/strict";
 import { busBody } from "../core/bus-body.ts";
 import { physicalDriver } from "./barry-brake.mjs";
@@ -11,7 +11,9 @@ import { cars } from "../core/vehicle.ts";
 import { trafficModel, hullDistance } from "../core/contact.ts";
 const watch = { ...plazaPoint(-274, -27), index: 10, v: 0 };
 import { follow, convoyStats } from "./barry-convoy.mjs";
-const convoy = process.argv.includes("--convoy");
+const repeat = process.argv.includes("--repeat"),
+  opposing = process.argv.includes("--opposing");
+const convoy = repeat || opposing || process.argv.includes("--convoy");
 const brake = convoy || process.argv.includes("--brake");
 const coach = process.argv.includes("--coach");
 const shared = brake || coach || process.argv.includes("--shared");
@@ -100,10 +102,17 @@ const state = (a) => [
   +a.wait.toFixed(2),
   a.done,
 ];
-for (const wet of [false, true]) {
+const climates = process.argv.includes("--dry-only")
+  ? [false]
+  : process.argv.includes("--wet-only")
+    ? [true]
+    : [false, true];
+for (const wet of climates) {
   const stats = {
     wet,
     ...(convoy ? convoyStats() : {}),
+    ...(repeat ? { secondEntry: 100, secondDistance: 0 } : {}),
+    ...(opposing ? { oncoming: 0, met: 0 } : {}),
     cases: 0,
     departures: 0,
     stops: 0,
@@ -146,8 +155,15 @@ for (const wet of [false, true]) {
         : crossingDriver(crossing, i));
     const people = new Set();
     let concurrent = false,
+      met = false,
       yielded = false;
     tr.agents.push(a, b, c);
+    const opposite = opposing
+      ? crossing.pass === "ES"
+        ? actor("SE", -228912, 7.5, i + 3)
+        : actor("ES", 89703, 18, i + 3)
+      : undefined;
+    if (opposite) tr.agents.push(opposite);
     if (walk) tr.school.tick(-3, watch, [], []);
     stats.cases++;
     const stopped = new Set(),
@@ -252,6 +268,13 @@ for (const wet of [false, true]) {
             through.centre ?? through.player,
             coach ? busBody : cars[through.player.index],
           );
+          if (
+            agent === opposite &&
+            gap < 6 &&
+            agent.v > 0.25 &&
+            through.player.v > 0.25
+          )
+            met = true;
           stats.player = Math.min(stats.player, gap);
           if (gap < 0.15) return fail("player", gap);
         }
@@ -280,7 +303,8 @@ for (const wet of [false, true]) {
           (agent.edge === -89703 && agent.t > 0.8) ||
           agent.edge === 228911
         ) {
-          if ((queue || agent === a) && !stopped.has(agent))
+          if (agent === opposite) stats.oncoming++;
+          else if ((queue || agent === a) && !stopped.has(agent))
             return fail("stop", dwell.get(agent));
           tr.agents.splice(tr.agents.indexOf(agent), 1);
           stats.departures++;
@@ -291,6 +315,7 @@ for (const wet of [false, true]) {
         (!shared || !through) &&
         (!convoy || !tr.service.runs.length)
       ) {
+        if (met) stats.met++;
         if (concurrent) stats.concurrent++;
         if (yielded) stats.yielded++;
         stats.maxTime = Math.max(stats.maxTime, time);
@@ -329,6 +354,7 @@ for (const wet of [false, true]) {
                   speed: offset === 2.4 ? 4.65 : 5.7,
                   offset,
                   wait: 12,
+                  repeat,
                 });
     } else if (brake) {
       for (const i of full ? cars.keys() : [0, 6, 9])
@@ -385,7 +411,8 @@ for (const wet of [false, true]) {
     }),
   );
   assert.equal(failed.length, 0);
-  assert.equal(stats.departures, stats.cases * 3);
+  assert.equal(stats.departures, stats.cases * (opposing ? 4 : 3));
+  if (opposing) assert.ok(stats.oncoming === stats.cases && stats.met > 0);
   assert.equal(stats.stops, stats.cases * (queue ? 3 : 1));
   assert.ok(stats.margin > 0.13 && stats.dwell >= 1.46);
   if (convoy) {
@@ -396,7 +423,8 @@ for (const wet of [false, true]) {
   if (coach) assert.ok(stats.player > 0.45);
   if (brake) {
     assert.equal(stats.restarts, stats.cases);
-    assert.equal(stats.brakes, stats.cases);
+    assert.equal(stats.brakes, stats.cases * (repeat ? 2 : 1));
+    if (repeat) assert.ok(stats.secondEntry > 1 && stats.secondDistance > 0);
     assert.ok(
       stats.entry > 4 &&
         stats.distance > 0 &&

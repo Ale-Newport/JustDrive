@@ -9,7 +9,7 @@ import { barryRoutes, drivePedals } from "./pilar-path.mjs";
 
 const routes = new Map(barryRoutes().map((r) => [r.barry, r]));
 export function physicalDriver(
-  { pass, delay, speed, offset, wait = 3 },
+  { pass, delay, speed, offset, wait = 3, repeat = false },
   index,
   wet,
   stats,
@@ -29,7 +29,7 @@ export function physicalDriver(
   car.gear = 1;
   const stripe = pass === "ES" ? a.length - 0.88 : L - b.length + 0.12;
   // Front already clear of the east crossing or entering the southern bend.
-  const brakeAt =
+  let brakeAt =
     L -
     (pass === "SE"
       ? b.length
@@ -39,6 +39,7 @@ export function physicalDriver(
     edge = a.edge,
     travel = 0,
     hold = 0,
+    second = false,
     start,
     abs = false;
   return (time, requested) => {
@@ -51,7 +52,7 @@ export function physicalDriver(
       travel += 0.025;
     if (travel >= L) {
       assert.ok(
-        hold >= wait * 30 && car.v > 1 && car.on,
+        (!repeat || second) && hold >= wait * 30 && car.v > 1 && car.on,
         JSON.stringify({
           time,
           index,
@@ -80,11 +81,22 @@ export function physicalDriver(
       ? Math.min(speed, Math.sqrt(3.2 * Math.max(0, left)))
       : speed;
     const pedals = drivePedals(point, travel, spec, car, edge, limit);
+    // Hold again after accelerating from the first standstill.
+    // Trigger by distance, independent of the gearbox and the tyre model.
+    if (repeat && !second && hold >= wait * 30) {
+      brakeAt = travel + 3.75;
+      wait = 4;
+      hold = 0;
+      start = undefined;
+      abs = false;
+      second = true;
+    }
     const emergency = travel >= brakeAt && hold < wait * 30;
     if (emergency && !start) {
       start = { ...body, v: car.v };
       stats.brakes++;
-      stats.entry = Math.min(stats.entry, car.v);
+      if (second) stats.secondEntry = Math.min(stats.secondEntry, car.v);
+      else stats.entry = Math.min(stats.entry, car.v);
     }
     if (time < delay || (yielding && left <= 0.06) || emergency) {
       pedals.gas = 0;
@@ -117,6 +129,11 @@ export function physicalDriver(
     if (emergency && Math.abs(car.v) < 0.03) {
       if (!hold) {
         stats.distance = Math.max(stats.distance, distance(start, centre));
+        if (second)
+          stats.secondDistance = Math.max(
+            stats.secondDistance,
+            distance(start, centre),
+          );
         if (abs) stats.abs++;
       }
       hold++;
