@@ -1,6 +1,8 @@
+import type { Trunk } from "../../core/contact.ts";
+import { streetPole } from "./street-pole.ts";
 import type { Network } from "../../core/network.ts";
 import { rng } from "../../core/network.ts";
-import { frame } from "../../core/light-frame.ts";
+import { at, frame } from "../../core/light-frame.ts";
 import { albahacaSlab } from "../../core/albahaca-norte.ts";
 import survey from "../../core/gregorio.json";
 import {
@@ -29,6 +31,24 @@ export const gregorioFinish = `
       float mown=.028*sin(radius*3.68+.46*coarse);
       vec3 leaf=mix(vec3(.019,.059,.028),vec3(.086,.172,.042),smoothstep(.25,.78,wetGrass));
       diffuseColor.rgb=mix(leaf,vec3(.21,.158,.085),.57*roots+.64*ring)*(.59+.77*dust+mown);
+   }
+   if(distance(vColor.rgb,vec3(.6105,.521,.4233))<.005){
+      vec2 uv=localRoad.y<0.?mat2(.825,-.565,.565,.825)*localRoad:mat2(.98,-.198,.198,.98)*localRoad;
+      vec2 diagonal=abs(fract(vec2(uv.x+uv.y,uv.x-uv.y)/4.21)-.5);
+      float stripe=1.-smoothstep(.028,.046,min(diagonal.x,diagonal.y));
+      vec2 paver=abs(fract(uv*2.35)-.5);
+      float seam=smoothstep(.467,.5,max(paver.x,paver.y))*(1.-smoothstep(.04,.18,fwidth(uv.x)));
+      vec3 slab=mix(vec3(.58,.545,.462),vec3(.216,.194,.166),stripe);
+      float garden=length((localRoad-vec2(-9.44,42.68))/vec2(4.63,3.8));
+      garden=min(garden,length((localRoad-vec2(-37.47,-26.54))/vec2(3.21,4.55)));
+      garden=min(garden,length((localRoad-vec2(24.77,-37.4))/vec2(2.36,2.52)));
+      vec3 soil=mix(vec3(.064,.046,.026),vec3(.083,.136,.047),smoothstep(.27,.73,dust));
+      diffuseColor.rgb=mix(slab*(1.-.25*seam),soil,1.-smoothstep(.89,.97,garden))*(.76+.41*dust);
+   }
+   if(distance(vColor.rgb,vec3(.5647,.3231,.1356))<.005){
+     float dotTile=length(fract(localRoad*14.)-.5);
+     float closeUp=1.-smoothstep(.01,.085,fwidth(localRoad.x));
+     diffuseColor.rgb*=.87+.22*dust+closeUp*(.28-.41*smoothstep(.12,.29,dotTile));
    }
    bool asphalt=distance(vColor.rgb,vec3(.063,.067,.072))<.012||distance(vColor.rgb,vec3(.034,.044,.051))<.009;
    bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
@@ -85,6 +105,8 @@ function refugeHeight(x: number, z: number) {
 
 export function gregorioScene(
   b: Batch,
+  props: Batch,
+  posts: Trunk[],
   net: Network,
   inside: (x: number, z: number) => boolean,
   road: number,
@@ -121,6 +143,61 @@ export function gregorioScene(
   surface(deck, road);
   for (const refuge of refuges) surface(refuge, 0xcdbfae, true);
   paintStrokes(b, pos, own, gregorioPaint);
+  // Only the six tagged crossings have tactile paving. Follow the
+  // changing slope of each ramp and stop before its chamfer.
+  for (const [i, w] of gregorioWalks.entries()) {
+    if (!survey.walks[i].tactile) continue;
+    for (const side of [-1, 1]) {
+      const vertex = (u: number, d: number) => {
+        const p = at(u, side * (w.half + d), w.axis);
+        return pos(p.x - centre.x, p.z - centre.z, albahacaSlab(u, d) + 0.009);
+      };
+      const mid = vertex(0, 0.62);
+      if (!inside(mid[0], mid[2])) continue;
+      for (let j = 0; j < 12; j++)
+        for (let k = 0; k < 2; k++) {
+          const u = (j - 6) * 0.336,
+            d = 0.29 + k * 0.34;
+          b.quad(
+            vertex(u, d),
+            vertex(u + 0.333, d),
+            vertex(u + 0.333, d + 0.337),
+            vertex(u, d + 0.337),
+            0xc69a67,
+          );
+        }
+    }
+  }
+  // Pole locations and reach are estimates. Keep the foot on the
+  // pavement while the light source projects over the outside lane.
+  for (const [u, v] of [
+    [39.49, 3.52],
+    [36.12, -15.58],
+    [23.07, -33.16],
+    [-0.12, -39.81],
+    [-20.3, -36.14],
+    [-33.83, -23.89],
+    [-39.91, -2.14],
+    [-35.58, 20.68],
+    [-25.93, 33.16],
+    [-8.26, 39.56],
+    [12.15, 36.73],
+    [28.49, 27.28],
+  ]) {
+    if (!own(u, v)) continue;
+    const r = Math.hypot(u, v),
+      cx = u / r,
+      cz = v / r;
+    const [x, y, z] = pos(u, v, 0.134);
+    posts.push({ x, z, radius: 0.11, fixture: "lamp" });
+    streetPole(
+      props,
+      (d, h, t = 0) => [x - d * cx - t * cz, y + h, z - d * cz + t * cx],
+      3.54,
+      9.36,
+      0.11,
+    );
+  }
   for (const [k, row] of gregorioRims.entries()) {
     const w = [0, 2.52, 0, 2.34, 0, 2.06, 2.42, 0, 2.72, 0][k];
     const joints = row.map(([x, z], i) => {

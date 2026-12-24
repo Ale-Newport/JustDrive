@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 import sys
 import numpy as np
+import osmium as osm
+from pyproj import Transformer
+from parque import source
 from scipy import ndimage as nd
 from scipy.optimize import least_squares
 from central_walk import Survey
@@ -201,6 +204,28 @@ def zebra(img, i):
     return dict(node=node, x=x, z=z, yaw=yaw, mid=mid, stripes=stripes, bars=bars)
 
 
+def register(walks):
+    transform = Transformer.from_crs(4326, 4083, always_xy=True).transform
+    nodes = {w["node"]: w for w in walks if w["node"]}
+    trees = list(range(11170773684, 11170773688))
+    found = []
+    for n in osm.FileProcessor(
+        source("sources.json", "canarias.pbf"), osm.osm.NODE
+    ).with_filter(osm.filter.IdFilter(list(nodes) + trees)):
+        x, y = transform(n.location.lon, n.location.lat)
+        point = complex(x - 410000, 3120000 - y)
+        if n.id in nodes:
+            w = nodes.pop(n.id)
+            assert abs(point - complex(w["x"], w["z"])) < 0.08
+            assert n.tags.get("highway") == "crossing"
+            w["tactile"] = n.tags.get("tactile_paving") == "yes"
+        else:
+            assert n.tags.get("natural") == "tree"
+            found.append(dict(node=n.id, x=rnd(point.real), z=rnd(point.imag)))
+    assert not nodes and len(found) == 4
+    return sorted(found, key=lambda row: row["node"])
+
+
 def main():
     flights = []
     for tag in ("", "21", "18"):
@@ -220,7 +245,8 @@ def main():
                 "bars",
                 [len(w["bars"]) for w in walks],
             )
-    result = dict(flights=flights, beds=sectors, give=marks, walks=walks)
+    trees = register(walks)
+    result = dict(flights=flights, beds=sectors, give=marks, walks=walks, trees=trees)
     content = json.dumps(result, separators=(",", ":")) + "\n"
     file = Path("core/gregorio.json")
     if "--check" in sys.argv:

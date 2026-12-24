@@ -2045,6 +2045,8 @@ export class World {
     if (net.palmas && cx >= 285 && cx <= 286 && cz >= 63 && cz <= 64)
       gregorioScene(
         b,
+        props,
+        trees,
         net,
         inside,
         this.wet ? 0x343b40 : asphalt,
