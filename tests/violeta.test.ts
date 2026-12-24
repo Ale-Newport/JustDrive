@@ -1,3 +1,11 @@
+import { Bus, busBody, busPaths } from "../core/transit.ts";
+import { nardoRims, nardoPaint } from "../core/nardo.ts";
+import { ojedaPoint, ojedaRims } from "../core/ojeda.ts";
+import { mimosaRims } from "../core/mimosa.ts";
+import type { TestContext } from "node:test";
+import { nardoEntries } from "../core/violeta-lanes.ts";
+import { hortensiaWalk } from "../core/nardo.ts";
+import hortensia from "../core/hortensia.json";
 import { net, binary } from "./network-fixture.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -74,7 +82,7 @@ test("Violeta · cinco ejes emparejados, una línea en Gardenia y cuatro uniones
   assert.equal(hit, 0);
 });
 
-test("Violeta · cinco recorridos dirigidos, apoyo de doce coches y continuidad al entrar en Gardenia", (t) => {
+function supportSweep(t: TestContext, entries: number[]) {
   const raw: typeof net = Object.create(net);
   raw.height = raw.groundHeight;
   const terrain = { grade: 0, bank: 0, twist: 0, change: 0 };
@@ -87,7 +95,7 @@ test("Violeta · cinco recorridos dirigidos, apoyo de doce coches y continuidad 
     radius = Infinity,
     rim = 0,
     heading = 0;
-  for (const edge of violetaEntries)
+  for (const edge of entries)
     for (const dest of net.choices(edge)) {
       routes++;
       const { violeta: g } = violetaRoute(net, edge, dest)!;
@@ -149,6 +157,28 @@ test("Violeta · cinco recorridos dirigidos, apoyo de doce coches y continuidad 
       heading,
     }),
   );
+  return { routes, grade, terrain, bank, twist, change, rim, radius, heading };
+}
+test("Nardo · apoyo y continuidad en siete trayectorias entre Violeta, Nardo y Hortensia", (t) => {
+  const { routes, terrain, grade, bank, twist, change, rim, radius, heading } =
+    supportSweep(t, nardoEntries);
+  assert.equal(routes, 7);
+  assert.ok(
+    rim === 0 &&
+      radius > 5.5 &&
+      heading < 0.001 &&
+      grade < terrain.grade &&
+      bank < 0.017 &&
+      bank < terrain.bank &&
+      change < 0.00075 &&
+      change < terrain.change &&
+      twist < 0.0053 &&
+      twist < terrain.twist,
+  );
+});
+test("Violeta · cinco recorridos dirigidos, apoyo de doce coches y continuidad al entrar en Gardenia", (t) => {
+  const { routes, terrain, grade, bank, twist, change, rim, radius, heading } =
+    supportSweep(t, violetaEntries);
   assert.ok(
     routes === 5 &&
       grade < terrain.grade &&
@@ -322,8 +352,9 @@ test("Violeta · tres colas, cinco coches y un jugador ocupando el centro del cr
     ),
   );
 });
-test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta abajo en seco y con agua", (t) => {
-  const crossing = violetaWalk;
+function driveToCrossing(t: TestContext, nardo: boolean) {
+  const crossing = nardo ? hortensiaWalk : violetaWalk;
+  const dest = nardo ? 159651 : 30850;
   let min = Infinity,
     max = 0,
     error = 0,
@@ -331,22 +362,32 @@ test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta a
     runs = 0,
     touched = 0,
     maxRoll = 0;
-  for (const edge of violetaEntries)
+  for (const edge of nardo ? nardoEntries : violetaEntries)
     for (const wet of [false, true])
       for (const [index, spec] of cars.entries()) {
-        const guide = violetaRoute(net, edge, 30850)!.violeta;
+        const guide = violetaRoute(net, edge, dest)!.violeta;
         const path = (s: number) =>
-          s < guide.length
-            ? guide.position(s)
-            : net.point(
-                30850,
-                (s - guide.length + guide.exit) / net.len(30850),
+          nardo && s >= guide.length - guide.exit + net.len(dest)
+            ? net.point(
+                159652,
+                (s - guide.length + guide.exit - net.len(dest)) /
+                  net.len(159652),
                 true,
-              );
-        const c = vehicle(index, path(guide.hold - 5));
+              )
+            : s < guide.length
+              ? guide.position(s)
+              : net.point(
+                  dest,
+                  (s - guide.length + guide.exit) / net.len(dest),
+                  true,
+                );
+        const departure = guide.hold - (nardo ? 10 : 5);
+        const c = vehicle(index, path(departure));
         c.gear = 1;
         const u = { steer: 0, gas: 0, brake: 0, hand: false, clutch: 0 };
-        let pos = guide.hold - 5 - spec.base * spec.staticFront,
+        let pos = departure - spec.base * spec.staticFront,
+          restart = false,
+          crossed = false,
           stopped = 0,
           peak = 0,
           rim = 0,
@@ -371,13 +412,14 @@ test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta a
             -step * 2.6,
             step * 2.6,
           );
-          const left =
-            guide.length -
-            guide.exit +
-            net.len(30850) -
-            crossing.setback -
-            pos -
-            (spec.base + spec.length) / 2;
+          const left = restart
+            ? Infinity
+            : guide.length -
+              guide.exit +
+              net.len(dest) -
+              crossing.setback -
+              pos -
+              (spec.base + spec.length) / 2;
           const speed = Math.min(
             pos < guide.length ? (wet ? 3.05 : 3.47) : wet ? 5.4 : 5.95,
             Math.sqrt(Math.max(0, 3.8 * (left - 1.6))),
@@ -388,7 +430,11 @@ test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta a
           if (u.brake > 0) u.gas = 0;
           const plane = net.contactPlane(
             c,
-            pos < guide.length ? edge : 30850,
+            pos < guide.length
+              ? edge
+              : nardo && pos >= guide.length - guide.exit + net.len(dest)
+                ? 159652
+                : dest,
             spec,
           );
           advance(c, u, plane, wet, true, false, undefined, wet ? 3 : 0);
@@ -409,24 +455,40 @@ test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta a
             if ((p.paintShare ?? 0) > 0.1) paint++;
             if (n > 50) load = Math.min(load, c.tyres[w].load);
           }
+          if (restart) {
+            if (frame(centre, crossing.axis).u > 10) {
+              crossed = true;
+              break;
+            }
+            continue;
+          }
           const yaw = angle(c.yaw - crossing.axis.yaw);
           margin =
             -frame(centre, crossing.axis).u -
-            (survey.flights[0].stripes.at(-1)![3] - 42.4) -
+            (nardo
+              ? hortensia.flights[0].bar![0] +
+                0.32 +
+                hortensia.flights[0].bar![1] * 0.5
+              : survey.flights[0].stripes.at(-1)![3] - 42.4) -
             0.5 *
               (Math.abs(Math.cos(yaw)) * spec.length +
                 Math.abs(Math.sin(yaw)) * spec.width);
           stopped = left < 2.1 && Math.abs(c.v) < 0.04 ? stopped + 1 : 0;
-          if (stopped >= 120) break;
+          if (stopped >= 120) {
+            if (!nardo) break;
+            assert.equal(paint, 0);
+            restart = true;
+          }
         }
         min = Math.min(min, margin);
         max = Math.max(max, margin);
         if (paint) touched++;
         assert.ok(
           stopped >= 120 &&
-            peak >= 5 &&
+            peak >= (nardo ? 2.8 : 5) &&
             !rim &&
-            margin >= 2.45 &&
+            margin >= (nardo ? 1.1 : 2.45) &&
+            (!nardo || (crossed && paint > 0)) &&
             (edge !== 56956 || paint > 0),
           JSON.stringify({
             edge,
@@ -444,6 +506,29 @@ test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta a
       }
   t.diagnostic(
     JSON.stringify({ runs, min, max, error, load, touched, maxRoll }),
+  );
+
+  return { runs, touched, error, load, maxRoll, min, max };
+}
+test("Hortensia · frenada después del giro en los doce coches, con suelo seco y mojado", (t) => {
+  const { runs, touched, error, load, maxRoll, min, max } = driveToCrossing(
+    t,
+    true,
+  );
+  assert.ok(
+    runs === 72 &&
+      touched === 72 &&
+      error < 0.28 &&
+      load > 700 &&
+      maxRoll === 0 &&
+      min > 1.1 &&
+      max < 1.6,
+  );
+});
+test("Violeta · doce vehículos desde cada ramal frenan antes del paso cuesta abajo en seco y con agua", (t) => {
+  const { runs, touched, error, load, maxRoll, min, max } = driveToCrossing(
+    t,
+    false,
   );
   assert.ok(
     runs === 72 &&
@@ -515,4 +600,232 @@ test("Violeta · tres turismos esperan la salida de un peatón en la bajada y re
           finished === 3,
       );
     }
+});
+
+test("Nardo · cuatro brazos enlazados, seis franjas, barra y cinco discontinuas", (t) => {
+  const entry = approach(net, "Violeta · Cruce con Nardo")!;
+  assert.ok(entry.edge === 30851 && entry.d < 0.01);
+  assert.equal(net.controls.get(net.to(159651))![1], hortensiaWalk.node);
+  assert.deepEqual(
+    hortensia.flights.map((f) => [f.stripes.length, f.divider.length]),
+    [
+      [4, 5],
+      [6, 0],
+      [6, 15],
+    ],
+  );
+  const [ma, f21, f18] = hortensia.flights;
+  const drift = (f: typeof ma) =>
+    Math.max(
+      ...f.stripes.map(([k, t]) =>
+        Math.abs(t - f21.stripes.find((r) => r[0] === k)![1]),
+      ),
+    );
+  assert.ok(drift(f18) < 0.075 && drift(ma) < 0.21);
+  assert.ok(Math.abs(f21.bar![0] - ma.bar![0]) < 0.15);
+  assert.equal(nardoPaint.length, 12);
+  const arms = [...mimosaRims, ...violetaRims]
+    .flat()
+    .map((x) => mimosaPoint(...x));
+  arms.push(...ojedaRims.flat().map((x) => ojedaPoint(...x)));
+  for (const sign of [-1, 1])
+    arms.push(at(0, sign * 1.56, net.point(159652, 19 / net.len(159652))));
+  let n = 0;
+  const buildings: number[][] = JSON.parse(
+    new TextDecoder().decode(binary("tiles/45_9")),
+  );
+  for (let x = 285; x <= 287; x++)
+    for (let z = 61; z <= 62; z++)
+      buildings.push(...(net.palmas!.city.additions[x * 512 + z] ?? []));
+  for (const row of nardoRims) {
+    for (const end of [row[0], row.at(-1)!])
+      assert.ok(arms.some((p) => distance(p, mimosaPoint(...end)) < 0.001));
+    for (let j = 1; j < row.length; j++) {
+      const p = mimosaPoint(...row[j - 1]),
+        q = mimosaPoint(...row[j]);
+      const v = {
+        x: 0.5 * (p.x + q.x),
+        z: 0.5 * (p.z + q.z),
+        yaw: Math.atan2(q.z - p.z, q.x - p.x),
+      };
+      assert.ok(!buildings.some((b) => insideBuilding(b, v.x, v.z)));
+      assert.ok(
+        mimosaPavement(at(0, 0.1, v)) && !mimosaPavement(at(0, -0.1, v)),
+        JSON.stringify(v),
+      );
+      n++;
+    }
+  }
+  for (const { a, b } of nardoPaint)
+    for (const p of [a, b]) assert.ok(mimosaPavement(mimosaPoint(...p)));
+  const left = net.point(159651, 1, true),
+    right = net.point(159652, 0, true);
+  assert.ok(
+    distance(left, right) < 1e-5 && Math.abs(left.yaw - right.yaw) < 1e-5,
+  );
+  t.diagnostic(JSON.stringify({ n, drift18: drift(f18), driftMA: drift(ma) }));
+});
+const lines = busPaths(net);
+function runNardo(
+  wet: boolean,
+  reverse: boolean,
+  k: number,
+  withBuses: boolean,
+) {
+  const traffic = new Traffic(net, 0, 85, wet);
+  const buses = lines.map(
+    (path, j) =>
+      new Bus(path, path.junctions.get(net.to(30851))! - (j ? 49 : 46), 4),
+  );
+  if (withBuses)
+    traffic.service.runs = reverse ? buses.slice().reverse() : buses;
+  const exits = [159651, 159648, -229030];
+  const fleet = [
+    driver(30851, exits[k % 3], 1, 25),
+    driver(30851, exits[(k + 1) % 3], 4, 36),
+    driver(30851, exits[(k + 2) % 3], 3, 47),
+    driver(-159648, k & 1 ? 159651 : -229030, 2, 23),
+    driver(229030, k & 2 ? 159651 : 159648, 5, 24),
+  ];
+  traffic.agents.push(...(reverse ? fleet.slice().reverse() : fleet));
+  const observer = { ...at(-35, -43, mimosaAxis), index: 0, v: 0 };
+  let sec = 0,
+    clear = Infinity,
+    coach = Infinity,
+    bus = Infinity,
+    person = Infinity,
+    held = 0,
+    finished = 0,
+    turn = 0,
+    lateral = 0,
+    walk = 0;
+  for (let j = 0; j < 90 * 30; j++) {
+    sec = j / 30;
+    traffic.school.tick(sec, observer, traffic.agents, traffic.service.actors);
+    const before = fleet.map((a) => a.yaw);
+    traffic.tick(1 / 30, sec, observer);
+    if (withBuses)
+      coach = Math.min(
+        coach,
+        hullDistance(buses[0].actor, busBody, buses[1].actor, busBody),
+      );
+    for (const a of traffic.agents) {
+      const spec = cars[trafficModel(a.slot!)];
+      const rate =
+        30 *
+        Math.abs(
+          angle(a.yaw - before[fleet.findIndex((b) => b.slot === a.slot)]),
+        );
+      turn = Math.max(turn, rate);
+      lateral = Math.max(lateral, rate * a.v);
+      for (const b of traffic.agents)
+        if (a.slot! < b.slot!)
+          clear = Math.min(
+            clear,
+            hullDistance(a, spec, b, cars[trafficModel(b.slot!)]),
+          );
+      for (const b of traffic.service.actors)
+        bus = Math.min(bus, hullDistance(a, spec, b, busBody));
+      for (const b of traffic.school.walkers)
+        if (
+          b.crossingNode === hortensiaWalk.node &&
+          b.progress > 0 &&
+          b.progress < 1
+        ) {
+          walk++;
+          person = Math.min(
+            person,
+            hullDistance(a, spec, b, { length: 0.55, width: 0.55 }),
+          );
+        }
+      if (a.v < 0.1) held++;
+    }
+    traffic.agents = traffic.agents.filter((a) => {
+      if (
+        onVioleta(a.lane) ||
+        a.edge === 159651 ||
+        a.t * net.len(a.edge) < (a.edge === 159652 ? 9 : 20)
+      )
+        return true;
+      finished++;
+      return false;
+    });
+    if (
+      finished === 5 &&
+      (!withBuses ||
+        buses.every(
+          (b) => b.actor.travel > b.path.junctions.get(net.to(30851))! + 19,
+        ))
+    )
+      break;
+  }
+  return {
+    wet,
+    reverse,
+    k,
+    withBuses,
+    clear,
+    coach,
+    bus,
+    person,
+    held,
+    finished,
+    turn,
+    lateral,
+    walk,
+    sec,
+    stuck: traffic.agents.map((a) => [
+      a.slot,
+      a.edge,
+      frame(a, mimosaAxis),
+      a.v,
+    ]),
+    pos: withBuses
+      ? buses.map((b) => b.actor.travel - b.path.junctions.get(net.to(30851))!)
+      : [],
+  };
+}
+test("Nardo · tráfico cruzado, peatón en Hortensia y encuentro con las dos guaguas de la línea 35", (t) => {
+  const runs: ReturnType<typeof runNardo>[] = [];
+  for (const wet of [false, true])
+    for (const reverse of [false, true])
+      for (let k = 0; k < 4; k++)
+        for (const service of [false, true]) {
+          const r = runNardo(wet, reverse, k, service);
+          runs.push(r);
+        }
+  const fields = [
+    "clear",
+    "coach",
+    "bus",
+    "person",
+    "sec",
+    "turn",
+    "lateral",
+  ] as const;
+  t.diagnostic(
+    JSON.stringify({
+      runs: runs.length,
+      ...Object.fromEntries(
+        fields.map((key, i) => [
+          key,
+          (i < 4 ? Math.min : Math.max)(...runs.map((r) => r[key])),
+        ]),
+      ),
+    }),
+  );
+  for (const r of runs)
+    assert.ok(
+      r.finished === 5 &&
+        r.clear > 1.2 &&
+        r.bus > 0.5 &&
+        r.turn < 0.65 &&
+        r.person > 3 &&
+        r.coach > 0.5 &&
+        r.sec < 50 &&
+        r.lateral < 2.2 &&
+        r.walk > 0 &&
+        r.held > 0,
+      JSON.stringify(r),
+    );
 });

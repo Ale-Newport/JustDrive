@@ -2,7 +2,7 @@ import {
   violetaRoute,
   onVioleta,
   violetaGap,
-  violetaEntries,
+  guidedEntries,
 } from "./violeta-lanes.ts";
 import {
   chooseGarden,
@@ -478,7 +478,8 @@ export class Traffic {
         Math.abs(i) === 56958 ||
         Math.abs(i) === 202573 ||
         i === -202572 ||
-        (violetaEntries.includes(i) && (1 - t) * net.len(i) < 15) ||
+        i === 159651 ||
+        (guidedEntries.includes(i) && (1 - t) * net.len(i) < 15) ||
         (gardenEntries.includes(i) && (1 - t) * net.len(i) < 10)
       )
         continue;

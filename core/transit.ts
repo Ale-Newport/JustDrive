@@ -419,7 +419,11 @@ export class BusPath {
         (c) => c.edge === (direction ? -56859 : 56858),
       )!.station;
       this.nardo = {
-        hold: turn - (direction ? 13 : 54),
+        // Wait on the approach to Violeta so neither overhang blocks
+        // the swept turn into Hortensia while the other coach clears.
+        hold: direction
+          ? turn - 13
+          : this.junctions.get(net.to(30851))! - 13.35,
         clear: turn + (direction ? 52 : 12),
       };
       const inlet = direction ? 159649 : 100016;
