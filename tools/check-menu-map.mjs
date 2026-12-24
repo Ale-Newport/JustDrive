@@ -259,18 +259,23 @@ try {
         // the coloured roof. Sample both on the same scanline.
         const centre = { x: 45757.9, z: 10366.3 };
         map.focus(centre, 12);
-        const tiled = (dx) => {
+        const tiled = (dx, color = [174, 106, 86]) => {
           const px = ctx.getImageData(
             Math.floor((map.cx + map.scale * dx) * devicePixelRatio),
             Math.floor(map.cy * devicePixelRatio),
             1,
             1,
           ).data;
-          return px[0] === 174 && px[1] === 106 && px[2] === 86;
+          return color.every((v, i) => px[i] === v);
         };
         const building = tiled(-6) && tiled(5) && !tiled(0);
+        // North courtyard in the four-storey block at stop 403.
+        map.focus({ x: 45780.6, z: 10166.5 }, 12);
+        const tile403 = (x) => tiled(x, [183, 150, 118]);
+        const patio403 = tile403(-5) && tile403(5) && !tile403(0);
         rows.push({
           juanPaint,
+          patio403,
           gregorioPaint,
           building,
           albahaca,
@@ -309,6 +314,7 @@ try {
       assert.equal(r.archivero, 47);
       assert.equal(r.gregorioPaint, 72);
       assert.equal(r.juanPaint, 22);
+      assert.equal(r.patio403, true);
       assert.equal(r.building, true);
       assert.equal(r.talud, 12);
       assert.equal(r.hillTotal, 8);

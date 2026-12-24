@@ -1,4 +1,4 @@
-import { archBlocks, archContours } from "./archivero-blocks.ts";
+import { streetBlocks, archContours } from "./archivero-blocks.ts";
 import type { Network, Point } from "./network.ts";
 import { prevailing, windAt } from "./wind.ts";
 
@@ -170,7 +170,7 @@ export class Shelter {
       }
       if (used) this.buildings++;
     };
-    for (const tile of tiles) for (const row of archBlocks(tile)) append(row);
+    for (const tile of tiles) for (const row of streetBlocks(tile)) append(row);
     if (net.palmas)
       for (const rows of Object.values(net.palmas.city.additions))
         for (const row of rows) append(row);

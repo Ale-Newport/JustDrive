@@ -11,7 +11,7 @@ import {
   gregorioWalks,
   gregorioWays,
 } from "../../core/gregorio.ts";
-import { archBlocks, insideBuilding } from "../../core/archivero-blocks.ts";
+import { streetBlocks, insideBuilding } from "../../core/archivero-blocks.ts";
 import { archResidence, archCourts } from "./archivero-blocks.ts";
 import { archCars } from "../../core/archivero.ts";
 import albahacaBank from "../../core/albahaca-talud.json";
@@ -1363,7 +1363,7 @@ export class World {
         read("tiles/" + k + ".gz", this.net.meta)
           .then((data) => {
             const rows = JSON.parse(strFromU8(data));
-            return k === "45_10" ? archBlocks(rows) : rows;
+            return k === "45_10" ? streetBlocks(rows) : rows;
           })
           .catch((error) => {
             this.tiles.delete(k);

@@ -1,6 +1,9 @@
 import * as T from "three";
-import { archPart } from "../../core/archivero-blocks.ts";
-import survey from "../../core/archivero-bloques.json";
+import {
+  archPart,
+  residences,
+  avenueResidence,
+} from "../../core/archivero-blocks.ts";
 import type { Network } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { wells } from "./segura.ts";
@@ -15,7 +18,7 @@ function roofLevel(net: Network, row: number[]) {
 }
 function party(net: Network, h: number, a: T.Vector2, d: T.Vector2) {
   if (!h) return;
-  for (const { raw } of survey.parts) {
+  for (const { raw } of residences) {
     if (raw[0] !== h) continue;
     for (let j = 1; j < raw.length; j += 2) {
       const next = j + 2 < raw.length ? j + 2 : 1;
@@ -48,7 +51,7 @@ export function archResidence(
   const vertices = contours.flat().map((p) => [p.x, roof, p.y] as V);
   // Flight brightness controls only the relative contrast. Façade finishes,
   // fenestration and parapet dimensions are generated, not survey attributes.
-  const light = part.light[0][1];
+  const light = part.light[0]?.[1] ?? 78;
   const level = Math.round(Math.max(38, Math.min(96, light)));
   const finish = (level - 4) * 0x10000 + (level - 2) * 0x100 + level + 1;
   if (near)
@@ -101,8 +104,13 @@ export function archResidence(
   const n = row[0] / 31,
     base = roof - n * 3.1,
     seed = row[1] + row[2];
-  const render = [0xe9dfca, 0xe6d4bb, 0xddd6cc][seed % 3];
-  const trim = [0xa76b52, 0xa98162, 0x987062][seed % 3];
+  const avenue = avenueResidence(part);
+  const render = (
+    avenue ? [0xf4edda, 0xe9ddc9, 0xeee7d7] : [0xe9dfca, 0xe6d4bb, 0xddd6cc]
+  )[seed % 3];
+  const trim = (
+    avenue ? [0x879594, 0x7d9696, 0x889997] : [0xa76b52, 0xa98162, 0x987062]
+  )[seed % 3];
   for (const ring of contours) {
     const inner = ring !== exterior;
     for (const [i, a] of ring.entries()) {

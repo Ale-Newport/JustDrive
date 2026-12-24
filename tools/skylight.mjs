@@ -1,4 +1,4 @@
-import { archBlocks, archContours } from "../core/archivero-blocks.ts";
+import { streetBlocks, archContours } from "../core/archivero-blocks.ts";
 // Derive a street-level ambient light atlas from map-261220 + lp-1.
 // No illumination values are measured. Run node --import tsx tools/skylight.mjs.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -99,7 +99,7 @@ for (
     const rows = JSON.parse(
       gunzipSync(readFileSync("public/world/tiles/" + x + "_" + z + ".bin")),
     );
-    archBlocks(rows).forEach(add);
+    streetBlocks(rows).forEach(add);
   }
 Object.values(net.palmas.city.additions).forEach((parts) => parts.forEach(add));
 // The projected solid angle below an elevation alpha is sin²(alpha)

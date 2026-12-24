@@ -1,27 +1,46 @@
+import avenue from "./juan-bloques.json";
 import data from "./archivero-bloques.json";
 
 const same = (a: number[], b: number[]) =>
   a === b || (a.length === b.length && a.every((v, i) => v === b[i]));
-const parts = new Map(data.parts.map((p) => [p.raw, p]));
-const candidates = new Set(data.parts.map(({ raw }) => raw[1]));
+export const residences = [...data.parts, ...avenue.parts];
+const parts = new Map(residences.map((p) => [p.raw, p]));
+const candidates = new Set(residences.map(({ raw }) => raw[1]));
 
 export function archPart(row: number[]) {
   if (!candidates.has(row[1])) return;
-  return parts.get(row) ?? data.parts.find((p) => same(p.raw, row));
+  return parts.get(row) ?? residences.find((p) => same(p.raw, row));
 }
 
 // Apply the replacement atomically. A refreshed or already expanded tile
 // must never get a second set of walls, or lose an unmatched building.
-export function archBlocks(rows: number[][]) {
+function replace(
+  rows: number[][],
+  data: { source: number[][]; parts: { raw: number[] }[] },
+) {
   const match = data.source.map((source) =>
     rows.find((row) => row[1] === source[1] && same(row, source)),
   );
-  if (match.includes(undefined) || rows.some((row) => archPart(row)))
+  if (
+    match.includes(undefined) ||
+    rows.some(
+      (row) =>
+        candidates.has(row[1]) && data.parts.some((p) => same(p.raw, row)),
+    )
+  )
     return rows;
   return rows
     .filter((row) => !match.includes(row))
     .concat(data.parts.map((p) => p.raw));
 }
+
+export const archBlocks = (rows: number[][]) => replace(rows, data);
+// Each site can be upgraded independently when the complete original
+// set is present. A partial update to one need not suppress the other.
+export const streetBlocks = (rows: number[][]) =>
+  replace(archBlocks(rows), avenue);
+export const avenueResidence = (p: (typeof residences)[number]) =>
+  avenue.parts.some((a) => a === p);
 
 // Wind and diffuse-light rasters fill the same even-odd intervals through
 // all rings. The interior coordinates have no leading storey height.

@@ -1,4 +1,5 @@
-import test from "node:test";
+import test, { type TestContext } from "node:test";
+import avenue from "../core/juan-bloques.json";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { net, binary } from "./network-fixture.ts";
@@ -6,6 +7,7 @@ import survey from "../core/archivero-bloques.json";
 import {
   archPart,
   archBlocks,
+  streetBlocks,
   archContours,
   insideBuilding,
 } from "../core/archivero-blocks.ts";
@@ -51,11 +53,51 @@ test("Archivero · cuatro contornos completos de la tesela dan ocho partes una s
 });
 
 test("Archivero · diez patios libres en cubierta, sombra y colisión en ambos niveles de detalle", (t) => {
+  checkSurfaces(t, survey.parts, 10, 73);
+});
+test("Juan Carlos I · la actualización de la avenida y la de Archivero son independientes", (t) => {
+  const original = JSON.parse(
+    new TextDecoder().decode(binary("tiles/45_10")),
+  ) as number[][];
+  const full = streetBlocks(original);
+  assert.equal(full.length, original.length + 4 + 14);
+  assert.equal(full.filter(archPart).length, 27);
+  assert.equal(streetBlocks(full), full);
+  const variant = structuredClone(avenue.source);
+  variant[1][3]++;
+  assert.equal(streetBlocks(variant), variant);
+  assert.equal(
+    streetBlocks([...variant, ...survey.source]).filter(archPart).length,
+    8,
+  );
+  assert.equal(
+    streetBlocks([...avenue.source, ...survey.source.slice(1)]).filter(archPart)
+      .length,
+    19,
+  );
+  const skyline = skylineGeometry(net, full, 45, 10);
+  const other = skylineGeometry(
+    net,
+    full.filter((r) => !archPart(r)),
+    45,
+    10,
+  );
+  assert.equal(skyline.userData.buildings - other.userData.buildings, 27);
+  skyline.dispose();
+  other.dispose();
+  checkSurfaces(t, avenue.parts, 14, 0);
+});
+function checkSurfaces(
+  t: TestContext,
+  parts: { raw: number[]; spots: number[][] }[],
+  expectedPatios: number,
+  expectedSpots: number,
+) {
   let patios = 0,
     spots = 0,
     area = 0;
   const triangles = [0, 0];
-  for (const { raw, spots: points } of survey.parts) {
+  for (const { raw, spots: points } of parts) {
     const outer: T.Vector2[] = [];
     for (let i = 1; i < raw.length; i += 2)
       outer.push(new T.Vector2(raw[i] / 10, raw[i + 1] / 10));
@@ -101,7 +143,7 @@ test("Archivero · diez patios libres en cubierta, sombra y colisión en ambos n
     }
   }
   t.diagnostic(JSON.stringify({ patios, spots, area, triangles }));
-  assert.equal(patios, 10);
-  assert.equal(spots, 73);
+  assert.equal(patios, expectedPatios);
+  assert.equal(spots, expectedSpots);
   assert.ok(triangles[0] < triangles[1]);
-});
+}

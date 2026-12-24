@@ -3054,6 +3054,8 @@ try {
           23,
         ],
         ["diegoPilarJuan403Cruce", 19390, 2, [-16, 9, 7], [-30, -1, 1], 23],
+        ["diegoPilarJuan403Patios", 19390, 2, [-2, -16, 75], [-9, 31, 5], 23],
+        ["diegoPilarJuan403Fachada", 19390, 2, [68, -4, 4], [32, 11, 6.8], 23],
         [
           "diegoPilarJuan403Mediana",
           19390,
