@@ -785,6 +785,13 @@ export const venues: (Point & {
     z: r.pole.z,
     road: at(r.mid - 38, 0, r.axis),
   })),
+  {
+    name: "Las Ramblas · Torres de Juan Carlos I",
+    area: "Siete Palmas",
+    way: juanRoads[1].way,
+    ...at(-61, 18, juanRoads[1].axis),
+    road: at(-102, 0, juanRoads[1].axis),
+  },
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

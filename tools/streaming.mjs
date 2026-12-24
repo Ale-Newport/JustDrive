@@ -216,6 +216,7 @@ function pilarPlan() {
   // released. Brake at the first 10 m indication so the front of the
   // compact stays behind the line 20 m from the initial reference.
   if (
+    has("--ramblas") ||
     has("--juan-403") ||
     has("--juan-404") ||
     has("--gregorio-north") ||

@@ -71,6 +71,7 @@ try {
         "Entrada desde Pintor Felo Monzón",
         "Camelia y parada 403",
         "Las Ramblas y parada 404",
+        "Torres de Juan Carlos I",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -305,7 +306,7 @@ try {
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
           30840, -30840, 20884, 20889, 20883, 20889, 19390, 56575, 19387,
-          100014,
+          100014, 100012,
         ],
       );
       assert.equal(r.divider, 19);
