@@ -59,12 +59,82 @@ def dashes(image, point):
     return rows
 
 
+def outer_rim(image, point):
+    # The brightest point is often the back of the footway. Work only on
+    # uninterrupted sections and find the first high-contrast narrow ridge.
+    a = np.arange(720) * np.pi / 360
+    r = np.arange(22.5, 30, 0.05)
+    light = polar(image, point + np.exp(1j * a[:, None]) * r).mean(0)
+    smooth = ndi.gaussian_filter(light, (0.85, 1.3), mode=("wrap", "nearest"))
+    ground = ndi.gaussian_filter(light, (3, 6), mode=("wrap", "nearest"))
+    contrast = smooth - np.minimum(
+        ground, np.median(smooth[:, r < 23.25], axis=1, keepdims=True) + 12
+    )
+    result = []
+    for lo, hi in ((-30, 50), (100, 170), (200, 240), (270, 280)):
+        hits = []
+        for j in range(lo, hi, 2):
+            band = np.median(contrast[np.arange(j * 2, j * 2 + 4) % 720], axis=0)
+            peaks = np.flatnonzero(
+                (band == ndi.maximum_filter1d(band, 11))
+                & (band > 21)
+                & (r > 25.3)
+                & (r < 26.2)
+            )
+            if peaks.size:
+                hits.append(r[peaks[0]])
+        assert len(hits) >= (hi - lo) / 4
+        low, middle, high = np.percentile(hits, [10, 50, 90])
+        result.append([lo, hi, len(hits), *np.round([low, middle, high], 3).tolist()])
+    return result
+
+
+# Endpoints of the search windows in the common 10 cm crop. The stop
+# markings on Archivero are oblique, not circular arcs around the island.
+windows = (
+    (640 + 883j, 710 + 912j, 0, 0.029),
+    (296 + 1127j, 344 + 1014j, 0.11, 0),
+    (675 + 1379j, 718 + 1375j, 0.035, 0),
+)
+
+
+def give_way(image, origin):
+    result = []
+    for start, end, offset, slope in windows:
+        axis = (end - start) / abs(end - start)
+        p = image.corner + start * image.pixel
+        u = np.arange(-0.4, abs(end - start) * image.pixel + 0.4, 0.025)
+        q = np.arange(-0.6, 0.601, 0.025)
+        values = polar(image, p + (u[:, None] + 1j * q[None, :]) * axis).mean(0)
+        light = ndi.gaussian_filter(values, (1.6, 1.9))
+        beam = np.abs(q[None, :] - slope * u[:, None] - offset) < 0.105
+        profile = np.max(np.where(beam, light, 0), 1)
+        active = profile > 176
+        bounds = np.flatnonzero(np.diff(np.r_[False, active, False])).reshape(-1, 2)
+        bars = []
+        for i, j in bounds:
+            if not 0.2 < (j - i) * 0.025 < 1.2 or i == 0 or j == len(active):
+                continue
+            shift = float(np.median(q[light[i:j].argmax(1)] - slope * u[i:j]))
+            pts = []
+            for t in (u[i] - 0.0125, u[j - 1] + 0.0125):
+                v = p + (t + 1j * (shift + t * slope)) * axis - origin
+                pts.extend([round(v.real, 3), round(v.imag, 3)])
+            bars.append(pts)
+        result.append(bars)
+    return result
+
+
 def extract():
     flights = []
     for tag in ("", "21", "18"):
         image = Survey("reina-talud" + tag + ".jpg", 0.1)
         result = rim(image)
         result["arcs"] = dashes(image, complex(*result["centre"]))
+        result["outer"] = outer_rim(image, complex(*result["centre"]))
+        if not flights:
+            origin = complex(*result["centre"])
+        result["give"] = give_way(image, origin)
         flights.append(result)
 
     # The 2021 flight has the unobstructed sequence. Retain the newest
@@ -97,6 +167,8 @@ if __name__ == "__main__":
             flight["rays"],
             flight["p95"],
             len(flight["arcs"]),
+            flight["outer"],
+            list(map(len, flight["give"])),
         )
     print(data["matches"])
     path = Path("core/profesor-ring.json")

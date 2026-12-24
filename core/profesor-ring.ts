@@ -1,6 +1,6 @@
 import survey from "./profesor-ring.json";
 
-// This is a survey frame for the map. A road centreline in the imported
+// Shared survey frame for the map and road surface. A road centreline in the imported
 // graph may be displaced from the observed lane divider by over 2 m.
 const [recent, previous] = survey.flights;
 const [x, z] = recent.centre;

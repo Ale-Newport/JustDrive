@@ -1,4 +1,16 @@
 {
+  "albahaca-glorieta18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455875,3109410,456025,3109580&WIDTH=1500&HEIGHT=1700&FORMAT=image/jpeg",
+    "4d7d64a73b21191121783266a19e7e434a467fcb4d41e4235f1a69378dc6361f"
+  ],
+  "albahaca-glorieta21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=455875,3109410,456025,3109580&WIDTH=1500&HEIGHT=1700&FORMAT=image/jpeg",
+    "afc668a2f4410cf3c024c87645108e615e9f142a67e81f8e7a21da3c4330bfde"
+  ],
+  "albahaca-glorieta.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455875,3109410,456025,3109580&WIDTH=1500&HEIGHT=1700&FORMAT=image/jpeg",
+    "cb3e03684e162f4706cc67d6e0b538e9b3449df3d8f11ddc58aabeb8b0016db2"
+  ],
   "reina-talud.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455880,3109500,456050,3109660&WIDTH=1700&HEIGHT=1600&FORMAT=image/jpeg",
     "0ec986e06e881e12143ed7180f99eb4140581db42932c6f1cd85f053045408da"
