@@ -138,7 +138,13 @@ import {
 } from "./pirez-lanes.ts";
 import { pirez, pirezNode } from "./pirez.ts";
 import { DiazMerges } from "./diaz-traffic.ts";
-import { harald, flickWalk, flickPerson, flickSetback } from "./harald.ts";
+import {
+  harald,
+  flickAt,
+  flickWalk,
+  flickPerson,
+  flickSetback,
+} from "./harald.ts";
 import { haraldLane, HaraldPriority, flickRoute } from "./harald-lanes.ts";
 import {
   upperRoad,
@@ -185,7 +191,7 @@ import { AvenueCrossings, refugeNodes } from "./avenue-crossings.ts";
 import {
   signalPlan,
   lightTime,
-  progress,
+  passagePlan,
   traverse,
   stopEdge,
 } from "./lights.ts";
@@ -216,10 +222,21 @@ import { passageSpeed } from "./calming.ts";
 import { approachingEntry, ringLane, type Lane } from "./ring-lanes.ts";
 import { ringWay, inJunction } from "./lazaro.ts";
 import { approachLane, onStripes } from "./roundabout.ts";
-import { ParkCrossing } from "./crossing.ts";
+import { ParkCrossing, type Walker } from "./crossing.ts";
+import { outing, strolling, type Rest } from "./rest-walk.ts";
 import { hoyaAxis } from "./parking.ts";
 import { overlapsLevel, trafficModel } from "./contact.ts";
 import { cars } from "./vehicle.ts";
+import {
+  armCount,
+  crossroadsGap,
+  onTurn,
+  turnBetween,
+  turnSpeed,
+  type Approach,
+} from "./crossroads.ts";
+import { exits } from "./exits.ts";
+import type { Fleet, Ghost } from "./fleet.ts";
 import {
   restingRide,
   trafficLimits,
@@ -237,6 +254,15 @@ import {
   rng,
   width,
 } from "./network.ts";
+// Metres around the player. A car seen from the first distance is only a
+// few pixels wide, and the second keeps it from changing back and forth.
+const simulateRange = 300,
+  releaseRange = 345;
+export const visibleRange = 900;
+// District whose junctions have been measured one by one. Each has its own
+// guides and its own rules.
+const surveyed = (p: Pose) =>
+  p.x > 45100 && p.x < 47300 && p.z > 9600 && p.z < 12200;
 function stage(time: number, yaw: number) {
   return (time + (Math.abs(Math.sin(yaw)) > 0.707 ? 29 : 0)) % 58;
 }
@@ -258,6 +284,8 @@ export type Participant =
       wheel?: number;
       chassis?: Chassis;
       edge?: number;
+      // Position in the circuit of a car that belongs to the fleet.
+      leg?: number;
       braking?: boolean;
       reversing?: boolean;
       indicator?: number;
@@ -265,6 +293,11 @@ export type Participant =
     });
 type Agent = Participant & {
   slot?: number;
+  leg?: number;
+  detour?: number[];
+  // Previous link, while its curve reaches into this one.
+  from?: number;
+  held?: number;
   ride?: Ride;
   orbit?: Orbit;
   lane?: Lane;
@@ -314,6 +347,7 @@ function anticipateWalk(id?: number) {
 function plannedCar(p: Pose): p is Agent {
   return "lane" in p && "t" in p;
 }
+const isAgent = (p: Pose): p is Agent => "target" in p && "t" in p;
 export function applies(net: Network, i: number) {
   const c = net.controls.get(net.to(i));
   if ((c?.[4] === "forward" && i < 0) || (c?.[4] === "backward" && i > 0))
@@ -350,49 +384,63 @@ export function pedestrianPhase(net: Network, i: number, time: number) {
   if (t < 1.5 || t >= green - 2) return "red";
   return t < green - 6 ? "green" : "flash";
 }
-function passage(net: Network, i: number, time: number) {
+// Every crossing repeats a fixed cycle. `turn` counts the crossings, so the
+// same person can walk over and come back in the next one.
+type Turn = { turn: number; since: number; duration: number; period: number };
+function turnOf(
+  clock: number,
+  period: number,
+  start: number,
+  duration: number,
+): Turn {
+  const turn = Math.floor((clock - start) / period);
+  return { turn, since: clock - start - turn * period, duration, period };
+}
+function passageTurn(net: Network, i: number, time: number): Turn | undefined {
   const id = net.to(i);
   const node = net.controls.get(id)?.[1];
-  if (node && arenaCrossings.some((s) => s.node === node)) return null;
-  if (
-    net.controls.get(id)?.[1] === upperRoad.node ||
-    flickWalk(net.controls.get(id)?.[1])
-  ) {
-    return upperPhase(id, time).progress;
+  if (node && arenaCrossings.some((s) => s.node === node)) return;
+  if (node === upperRoad.node || flickWalk(node))
+    return turnOf(time + (id % 27), 41, 0, 12.8 / 1.35);
+  if (schoolCrossing(node) || crossingAt(node) || refugeNodes.has(node ?? 0))
+    return;
+  const crossing = alferezZebras.get(node ?? 0);
+  if (crossing)
+    return turnOf(
+      time + (crossing.node % 27),
+      41,
+      0,
+      (crossing.count + 2.25) / 1.35,
+    );
+  if (!controlled(net.controls.get(id)))
+    return id % 4 ? undefined : turnOf(time + id * 13, 31, 0, 10);
+  const s = signalPlan(node);
+  if (s) {
+    const { cycle, start, duration } = passagePlan(s);
+    return turnOf(time, cycle, start, duration);
   }
-  if (
-    schoolCrossing(node) ||
-    crossingAt(net.controls.get(id)?.[1]) ||
-    refugeNodes.has(net.controls.get(id)?.[1] ?? 0)
-  )
-    return null;
-  const crossing = alferezZebras.get(net.controls.get(id)?.[1] ?? 0);
-  if (crossing) {
-    const t = (time + (crossing.node % 27)) % 41;
-    const duration = (crossing.count + 2.25) / 1.35;
-    return t < duration ? t / duration : null;
-  }
-  if (!controlled(net.controls.get(id))) return pedestrian(time, id);
-  const s = signalPlan(net.controls.get(id)?.[1]);
-  if (s) return progress(s, time);
-  const t = stage(time, signalAxis(net, i));
+  const clock =
+    time + (Math.abs(Math.sin(signalAxis(net, i))) > 0.707 ? 29 : 0);
+  const walk = farinosWalk(node);
+  if (walk) return turnOf(clock, 58, 30, (walk.count + 2.4) / 1.35);
   const juan = juanSignal(node);
-  const duration = Math.min(
-    21,
-    (juan ? juanWalk(juan).span : width(net.way(i)) + 3) / 1.35,
+  return turnOf(
+    clock,
+    58,
+    29 + (id % 4),
+    Math.min(21, (juan ? juanWalk(juan).span : width(net.way(i)) + 3) / 1.35),
   );
-  const walk = farinosWalk(net.controls.get(id)?.[1]);
-  if (walk) {
-    const dt = t - 30,
-      span = (walk.count + 2.4) / 1.35;
-    return dt >= 0 && dt < span ? dt / span : null;
-  }
-  const start = 29 + (id % 4);
-  return t >= start && t < start + duration ? (t - start) / duration : null;
+}
+function passage(net: Network, i: number, time: number) {
+  const c = passageTurn(net, i, time);
+  return c && c.since < c.duration ? c.since / c.duration : null;
 }
 export { approachingEntry } from "./ring-lanes.ts";
 export class Traffic {
   agents: Agent[] = [];
+  // Cars with a fixed circuit. Without them the cars are drawn at random.
+  fleet?: Fleet;
+  private flowed?: number;
   service: Service;
   get participants(): Participant[] {
     return this.service.runs.length
@@ -401,6 +449,20 @@ export class Traffic {
   }
   crossing?: ParkCrossing;
   stadium?: ParkCrossing;
+  // Everyone who has crossed and is waiting to cross again.
+  resting(lesson?: ParkCrossing): Rest[] {
+    return [
+      ...this.avenue.resting,
+      ...this.commercial.resting,
+      ...this.school.resting,
+      ...[
+        this.cycles.resting,
+        this.cycles.outer.resting,
+        this.stadium?.resting,
+        lesson?.resting,
+      ].flatMap((r) => r ?? []),
+    ];
+  }
   cycles = new CycleTraffic();
   avenue = new AvenueCrossings();
   school = new SchoolCrossings();
@@ -436,8 +498,180 @@ export class Traffic {
     const axis = hoyaAxis(net);
     if (axis) this.crossing = new ParkCrossing(axis.origin);
   }
-  populate(p: Pose) {
+  // A place where a car can start to be simulated. Guided junctions and
+  // crossings need the whole approach.
+  private clear(i: number, t: number, pos: Pose) {
     const net = this.net;
+    // A new car rolls at 2 m/s. Leave the same 3.1 m resting distance
+    // used by the queue solver, plus v² / (2a) at its 2.5 m/s² approach.
+    const light = signalPlan(applies(net, i)?.[1]);
+    if (
+      (light || juanBar(i)) &&
+      (1 - t) * net.len(i) < stopEdge(light, i) + 3.1 + 4 / 5
+    )
+      return false;
+    if (
+      (schoolCrossing(applies(net, i)?.[1]) ||
+        crossingAt(applies(net, i)?.[1]) ||
+        refugeNodes.has(applies(net, i)?.[1] ?? 0) ||
+        applies(net, i)?.[1] === upperRoad.node ||
+        flickWalk(applies(net, i)?.[1])) &&
+      (1 - t) * net.len(i) < 10
+    )
+      return false;
+    // Near a junction shared with a bus, allow for the swept front
+    // corner and the stopping distance before creating a moving car.
+    if (
+      (1 - t) * net.len(i) < 10 &&
+      net.choices(i).length > 1 &&
+      this.service.runs.some((r) => r.path.junctions.has(net.to(i)))
+    )
+      return false;
+    // Create turning cars before their decision point, never halfway
+    // between the guide's tangents on the short sides of Gardenia.
+    if (
+      Math.abs(i) === 56958 ||
+      Math.abs(i) === 202573 ||
+      i === -202572 ||
+      i === 159651 ||
+      (guidedEntries.includes(i) && (1 - t) * net.len(i) < 15) ||
+      cocoteroInner.includes(i) ||
+      (gardenEntries.includes(i) && (1 - t) * net.len(i) < 10)
+    )
+      return false;
+    // A short exit can begin right on a zebra. Even when the next
+    // control is far away, do not insert a car over someone crossing.
+    if (
+      this.school.walkers.some(
+        (w) => (w.walking || w.progress > 0) && distance(w, pos) < 9,
+      ) ||
+      this.commercial.walkers.some(
+        (w) => (w.walking || w.progress > 0) && distance(w, pos) < 9,
+      ) ||
+      this.avenue.walkers.some((w) => w.walking && distance(w, pos) < 9)
+    )
+      return false;
+    if (
+      Math.abs(i) === 56663 ||
+      ((i === 56417 || i === 56418) && distance(pos, forkSite) < 16)
+    )
+      return false;
+    if (
+      net.diaz.has(i) ||
+      distance(pos, farinos) < 52 ||
+      distance(pos, valeriano) < 39 ||
+      distance(pos, ojeda) < 62 ||
+      distance(pos, gregorio) < 60 ||
+      distance(pos, profesorRing) < 49 ||
+      distance(pos, feria) < 36 ||
+      distance(pos, alferez) < 29 ||
+      distance(pos, harald) < 30 ||
+      distance(pos, pirez) < 24 ||
+      inBarry(i) ||
+      i === -224674 ||
+      i === 188759 ||
+      (i === 25534 && net.len(i) * (1 - t) < 14) ||
+      (i === -25535 && net.len(i) * (1 - t) < 7) ||
+      inPilar(pos) ||
+      inMini(pos) ||
+      distance(pos, aulagaNode) < 24 ||
+      inJunction(net.way(i)[0], pos, 36) ||
+      (this.stadium && distance(pos, this.stadium.at) < 16) ||
+      (this.crossing && distance(pos, this.crossing.at) < 15) ||
+      (this.cycles.person && distance(pos, this.cycles.person) < 18) ||
+      (this.cycles.outer.person &&
+        distance(pos, this.cycles.outer.person) < 18) ||
+      this.service.runs.some((r) => distance(r.actor, pos) < 28)
+    )
+      return false;
+    return true;
+  }
+  // Hand the cars of the fleet over to the traffic model before they come
+  // near, and return them to their timetable when they are far away.
+  private flow(p: Pose, time: number) {
+    const fleet = this.fleet!,
+      start = this.flowed === undefined,
+      elapsed = time - (this.flowed ?? time);
+    this.flowed = time;
+    this.agents = this.agents.filter((a) => {
+      if (a.leg === undefined) return distance(a, p) < 240;
+      if (distance(a, p) < releaseRange) return true;
+      fleet.release(a, time);
+      return false;
+    });
+    const active = new Set(this.agents.map((a) => a.slot!));
+    fleet.near(p, active);
+    const arrivals: Ghost[] = [];
+    for (const id of fleet.ids()) {
+      if (active.has(id)) continue;
+      const g = fleet.pose(id, time);
+      if (distance(g, p) < simulateRange) arrivals.push(g);
+    }
+    arrivals.sort((a, b) => distance(a, p) - distance(b, p));
+    const follows = (g: Ghost) =>
+      this.agents.some((a) => {
+        const { along, right } = local(g, a);
+        return (
+          distance(g, a) < 7 ||
+          (Math.abs(right) < 2.4 &&
+            Math.abs(along) < 14 &&
+            Math.cos(a.yaw - g.yaw) > 0.3)
+        );
+      });
+    for (let g of arrivals) {
+      const free = () =>
+        !follows(g) &&
+        (!start || distance(g, p) > 24) &&
+        this.clear(g.edge, g.t, g);
+      // Before the first frame, move the car on to the next valid place.
+      for (let n = 0; start && n < 90 && !free(); n++) {
+        fleet.delay(g.slot, 1.5);
+        g = fleet.pose(g.slot, time);
+      }
+      if (distance(g, p) > simulateRange) continue;
+      if (!free()) {
+        // Wait behind the queue instead of driving through it.
+        if (follows(g)) fleet.delay(g.slot, -elapsed);
+        continue;
+      }
+      const room = (1 - g.t) * this.net.len(g.edge);
+      this.agents.push({
+        x: g.x,
+        z: g.z,
+        yaw: g.yaw,
+        slot: g.slot,
+        leg: g.leg,
+        edge: g.edge,
+        next: 0,
+        indicator: 0,
+        braking: false,
+        t: g.t,
+        v: Math.min(g.v, Math.max(2, Math.sqrt(3 * Math.max(0, room - 12)))),
+        wait: 0,
+        target: fleet.target(g.slot),
+        done: false,
+      });
+    }
+  }
+  // Cars of the fleet too far away to need the traffic model.
+  distant(p: Pose, time: number) {
+    if (!this.fleet) return [];
+    const active = new Set(this.agents.map((a) => a.slot)),
+      res: Ghost[] = [];
+    for (const id of this.fleet.ids()) {
+      if (active.has(id)) continue;
+      const g = this.fleet.pose(id, time);
+      if (distance(g, p) < visibleRange) res.push(g);
+    }
+    return res;
+  }
+  populate(p: Pose, time = 0) {
+    const net = this.net;
+    if (this.fleet) {
+      this.service.populate(p, this.agents);
+      this.flow(p, time);
+      return;
+    }
     this.agents = this.agents.filter((a) => distance(a, p) < 240);
     if (this.density) this.service.populate(p, this.agents);
     if (this.agents.length >= this.density * 5) return;
@@ -458,90 +692,12 @@ export class Traffic {
       let i = edges[Math.floor(this.random() * edges.length)];
       if (!net.way(i)[4] && this.random() < 0.5) i = -i;
       const t = 0.2 + 0.6 * this.random();
-      // A new car rolls at 2 m/s. Leave the same 3.1 m resting distance
-      // used by the queue solver, plus v² / (2a) at its 2.5 m/s² approach.
-      const light = signalPlan(applies(net, i)?.[1]);
-      if (
-        (light || juanBar(i)) &&
-        (1 - t) * net.len(i) < stopEdge(light, i) + 3.1 + 4 / 5
-      )
-        continue;
-      if (
-        (schoolCrossing(applies(net, i)?.[1]) ||
-          crossingAt(applies(net, i)?.[1]) ||
-          refugeNodes.has(applies(net, i)?.[1] ?? 0) ||
-          applies(net, i)?.[1] === upperRoad.node ||
-          flickWalk(applies(net, i)?.[1])) &&
-        (1 - t) * net.len(i) < 10
-      )
-        continue;
-      // Near a junction shared with a bus, allow for the swept front
-      // corner and the stopping distance before creating a moving car.
-      if (
-        (1 - t) * net.len(i) < 10 &&
-        net.choices(i).length > 1 &&
-        this.service.runs.some((r) => r.path.junctions.has(net.to(i)))
-      )
-        continue;
-      // Create turning cars before their decision point, never halfway
-      // between the guide's tangents on the short sides of Gardenia.
-      if (
-        Math.abs(i) === 56958 ||
-        Math.abs(i) === 202573 ||
-        i === -202572 ||
-        i === 159651 ||
-        (guidedEntries.includes(i) && (1 - t) * net.len(i) < 15) ||
-        cocoteroInner.includes(i) ||
-        (gardenEntries.includes(i) && (1 - t) * net.len(i) < 10)
-      )
-        continue;
       const pos = approachLane(net, i, t);
-      // A short exit can begin right on a zebra. Even when the next
-      // control is far away, do not insert a car over someone crossing.
       if (
-        this.school.walkers.some(
-          (w) => (w.walking || w.progress > 0) && distance(w, pos) < 9,
-        ) ||
-        this.commercial.walkers.some(
-          (w) => (w.walking || w.progress > 0) && distance(w, pos) < 9,
-        ) ||
-        this.avenue.walkers.some((w) => w.walking && distance(w, pos) < 9)
-      )
-        continue;
-      if (
-        Math.abs(i) === 56663 ||
-        ((i === 56417 || i === 56418) && distance(pos, forkSite) < 16)
-      )
-        continue;
-      if (
-        net.diaz.has(i) ||
-        distance(pos, farinos) < 52 ||
-        distance(pos, valeriano) < 39 ||
-        distance(pos, ojeda) < 62 ||
-        distance(pos, gregorio) < 60 ||
-        distance(pos, profesorRing) < 49 ||
-        distance(pos, feria) < 36 ||
-        distance(pos, alferez) < 29 ||
-        distance(pos, harald) < 30 ||
-        distance(pos, pirez) < 24 ||
-        inBarry(i) ||
-        i === -224674 ||
-        i === 188759 ||
-        (i === 25534 && net.len(i) * (1 - t) < 14) ||
-        (i === -25535 && net.len(i) * (1 - t) < 7) ||
-        inPilar(pos) ||
-        inMini(pos) ||
-        distance(pos, aulagaNode) < 24 ||
-        inJunction(net.way(i)[0], pos, 36) ||
         distance(p, pos) < (this.agents.length ? 45 : 24) ||
         distance(p, pos) > 176 ||
-        (this.stadium && distance(pos, this.stadium.at) < 16) ||
-        (this.crossing && distance(pos, this.crossing.at) < 15) ||
-        (this.cycles.person && distance(pos, this.cycles.person) < 18) ||
-        (this.cycles.outer.person &&
-          distance(pos, this.cycles.outer.person) < 18) ||
-        this.service.runs.some((r) => distance(r.actor, pos) < 28) ||
-        this.agents.some((a) => distance(pos, a) < 14)
+        this.agents.some((a) => distance(pos, a) < 14) ||
+        !this.clear(i, t, pos)
       )
         continue;
       // Keep geometry, lights, clearance and proximity probes attached
@@ -561,6 +717,142 @@ export class Traffic {
         done: false,
       });
     }
+  }
+  // Choose the exit of a guided junction, at random or along the circuit.
+  private draw<T extends Lane>(
+    a: Agent,
+    pick: (random: () => number) => T | undefined,
+  ) {
+    return this.fleet && a.leg !== undefined
+      ? this.fleet.choose(a, pick)
+      : pick(this.random);
+  }
+  // Follow the smoothed lane. The surveyed junctions have their own guides.
+  private plain(a: Agent, i: number) {
+    const net = this.net;
+    return (
+      a.leg !== undefined &&
+      !a.lane &&
+      !a.orbit &&
+      !a.through &&
+      !a.passing &&
+      !a.fromTerrace &&
+      !circleLink(net, i) &&
+      !net.diaz.has(i) &&
+      !courtGuide(net, i) &&
+      !terraceEntry(i) &&
+      Math.abs(i) !== serviceStraight &&
+      net.way(i)[0] !== terraceWay &&
+      !net.ramp.byEdge.has(i) &&
+      !net.gc23.byEdge.has(Math.abs(i)) &&
+      !inJunction(net.way(i)[0], a, 40)
+    );
+  }
+  private bend(a: Agent) {
+    const { edge: i, next } = a;
+    return this.plain(a, i)
+      ? onTurn(
+          this.net,
+          a.from ?? 0,
+          i,
+          next && this.plain(a, next) ? next : 0,
+          a.t,
+        )
+      : undefined;
+  }
+  // Cars near each ordinary junction, in the order of their own route.
+  private crossroads(player: Pose, playerEdge: number) {
+    const net = this.net,
+      res = new Map<number, Approach[]>();
+    const add = (node: number, a: Approach) => {
+      const list = res.get(node);
+      if (list) list.push(a);
+      else res.set(node, [a]);
+    };
+    const scan = (
+      car: Pose & { held?: number; slot?: number },
+      v: number,
+      t: number,
+      route: (k: number) => number,
+      from?: number,
+    ) => {
+      const first = route(0),
+        row = { car, v, held: car.held ?? 0, id: car.slot ?? -1 };
+      let d = net.len(first) * (1 - t);
+      if (from && net.len(first) * t < 10 && armCount(net, net.from(first)) > 2)
+        add(net.from(first), {
+          ...row,
+          into: from,
+          out: first,
+          d: -net.len(first) * t,
+        });
+      for (let k = 0; k < 9 && d < 45 + 4 * v; k++) {
+        const into = route(k),
+          out = route(k + 1);
+        if (!out) break;
+        if (armCount(net, net.to(into)) > 2)
+          add(net.to(into), { ...row, into, out, d });
+        d += net.len(out);
+      }
+    };
+    for (const a of this.agents) {
+      const list = this.fleet!.upcoming(a);
+      if (a.next) list[1] = a.next;
+      scan(a, a.v, a.t, (k) => list[k] ?? 0, a.from);
+    }
+    if (playerEdge) {
+      const v = "v" in player ? Math.max(0, Number(player.v)) : 0;
+      const list = [playerEdge];
+      for (let k = 0; k < 6; k++) {
+        const yaw = net.segment(list[k]).yaw;
+        const [next] = net
+          .choices(list[k])
+          .map((j) => ({ j, d: Math.abs(angle(net.segment(j).yaw - yaw)) }))
+          .sort((a, b) => a.d - b.d);
+        if (!next) break;
+        list.push(next.j);
+      }
+      scan(player, v, net.project(player, playerEdge).t, (k) => list[k] ?? 0);
+    }
+    return res;
+  }
+  // Car in front along the circuit. A straight cone loses it on a bend.
+  private leader(a: Agent, list: number[], byEdge: Map<number, Agent[]>) {
+    const net = this.net;
+    let s = -a.t * net.len(a.edge),
+      best: { gap: number; car: Agent } | undefined;
+    for (let k = 0; k < 8 && list[k] && s < 90 && !best; k++) {
+      for (const b of byEdge.get(list[k]) ?? []) {
+        const gap = s + b.t * net.len(list[k]);
+        if (b === a || gap <= 0 || (gap === 0 && b.slot! < a.slot!)) continue;
+        if (!best || gap < best.gap) best = { gap, car: b };
+      }
+      // A car that has just taken the other branch still fills the lane.
+      if (!best && list[k + 1])
+        for (const j of exits(net, list[k])) {
+          if (j === list[k + 1]) continue;
+          for (const b of byEdge.get(j) ?? []) {
+            const on = b.t * net.len(j);
+            if (b === a || on > 40) continue;
+            const { t } = net.project(b, list[k + 1]);
+            if (distance(b, net.point(list[k + 1], t, true)) > 2.3) continue;
+            const gap = s + net.len(list[k]) + on;
+            if (gap > 0 && (!best || gap < best.gap)) best = { gap, car: b };
+          }
+        }
+      s += net.len(list[k]);
+    }
+    return best;
+  }
+  private orbit(a: Agent) {
+    if (!this.fleet || a.leg === undefined)
+      return planOrbit(this.net, a.edge, this.random());
+    let orbit;
+    for (const n of [0.1, 0.5, 0.8, 0.95]) {
+      orbit = planOrbit(this.net, a.edge, n);
+      if (!orbit || this.fleet.fits(a, orbit.exit)) break;
+    }
+    return orbit;
   }
   tick(dt: number, time: number, player: Pose, playerEdge = 0) {
     const net = this.net;
@@ -619,6 +911,14 @@ export class Traffic {
     const buses = this.service.actors;
     this.harald.update(this.agents, dt, player);
     for (const a of this.agents) changeJunction(net, a);
+    const crossroads = this.fleet && this.crossroads(player, playerEdge);
+    const byEdge = new Map<number, Agent[]>();
+    if (crossroads)
+      for (const a of this.agents) {
+        const list = byEdge.get(a.edge);
+        if (list) list.push(a);
+        else byEdge.set(a.edge, [a]);
+      }
     this.pilarPriority.update(this.agents, player, buses);
     this.miniPriority.update(this.agents, player, buses);
     this.pirezPriority.update(this.agents, player, buses);
@@ -630,28 +930,11 @@ export class Traffic {
         oval = net.diaz.get(i),
         mouth = this.ovalMerges.approach(i),
         control = applies(net, i),
-        options = net.choices(i).filter(
-          (j) =>
-            // Keep ambient drivers on Alférez instead of crossing the
-            // painted island to enter the side street.
-            parkingChoice(i, j) &&
-            !(i === -228913 && j === 188731) &&
-            !(i === 188738 && j !== 224671) &&
-            !(i === -56418 && j === -56663) &&
-            // The stop line and the arrow take up the whole mouth of
-            // Acacia, although the map has it open in both directions.
-            !(i === 159654 && j === -56949) &&
-            // Turning into Cocotero starts from the other lane, with a guide.
-            !(i === 63209 && j === -79997) &&
-            net.way(j)[0] !== sharedWay &&
-            // The two flares share the eastern crossing node. A U-turn here
-            // cuts across the hatched nose and the approaching traffic.
-            !(r[0] === 38062339 && net.way(j)[0] === 824199619),
-        );
+        options = exits(net, i);
       let orbitSignal = 0;
       const circulating = link && ringWays.has(r[0]);
       if (circulating) {
-        const o = (a.orbit ??= planOrbit(net, i, this.random()));
+        const o = (a.orbit ??= this.orbit(a));
         if (o) {
           const s = o.base + a.t * link.length;
           orbitSignal = steerOrbit(a, o, s, [player, ...this.agents, ...buses]);
@@ -668,6 +951,12 @@ export class Traffic {
       // Southwest traffic from the west turns off upstream on 224653.
       if (i === 224659 || i === 224670) a.next = 224660;
 
+      const planned =
+        !a.next && this.fleet && a.leg !== undefined ? this.fleet.next(a) : 0;
+      if (planned && options.includes(planned)) {
+        a.next = planned;
+        if (terraceEntry(i)) chooseTerrace(net, a, this.agents, playerEdge);
+      }
       if (!a.next && options.length) {
         // A near reversal from a through lane into a parallel access
         // road would require a multi-point manoeuvre.
@@ -698,9 +987,9 @@ export class Traffic {
         : 0;
       const entering = !!(a.next && !r[9] && net.way(a.next)[9]);
       if (entering && !a.lane && net.way(a.next)[0] === ringWay)
-        a.lane = ringLane(net, i, a.next, this.random);
+        a.lane = this.draw(a, (r) => ringLane(net, i, a.next, r));
       else if (entering && !a.lane && feriaRing.has(net.way(a.next)[0]))
-        a.lane = chooseFeria(net, i, a.next, this.random);
+        a.lane = this.draw(a, (r) => chooseFeria(net, i, a.next, r));
       if (
         !a.lane &&
         a.next &&
@@ -717,20 +1006,20 @@ export class Traffic {
         const lane =
           violetaRoute(net, i, a.next) ??
           acaciaRoute(net, i, a.next) ??
-          chooseCocotero(net, i, a.next, this.random) ??
-          chooseGarden(net, i, a.next, this.random) ??
+          this.draw(a, (r) => chooseCocotero(net, i, a.next, r)) ??
+          this.draw(a, (r) => chooseGarden(net, i, a.next, r)) ??
           archTurn(net, i, a.next) ??
-          chooseOjeda(net, i, this.random) ??
-          chooseGregorio(net, i, this.random) ??
-          chooseProfesor(net, i, this.random) ??
+          this.draw(a, (r) => chooseOjeda(net, i, r)) ??
+          this.draw(a, (r) => chooseGregorio(net, i, r)) ??
+          this.draw(a, (r) => chooseProfesor(net, i, r)) ??
           estateLane(net, i, a.next) ??
-          barryLane(net, i, a.next, this.random) ??
+          this.draw(a, (r) => barryLane(net, i, a.next, r)) ??
           plazaLane(i, a.next) ??
           parkingLane(i, a.next) ??
           reinaLane(i) ??
-          radaLane(net, i, a.next, this.random) ??
+          this.draw(a, (r) => radaLane(net, i, a.next, r)) ??
           pilarAccess(i, a.next) ??
-          pilarLane(i, a.next, this.random) ??
+          this.draw(a, (r) => pilarLane(i, a.next, r)) ??
           miniLane(i, a.next) ??
           haraldLane(net, i, a.next) ??
           pirezLane(net, i, a.next) ??
@@ -900,8 +1189,47 @@ export class Traffic {
           target,
           Math.sqrt((nextLink?.limit ?? 4.1) ** 2 + 4 * Math.max(0, d - 3.5)),
         );
-      if (options.length > 1 || r[9] || entering)
+      // The ordinary rules of preference replace the walking pace of the
+      // random traffic outside the surveyed district.
+      const ordinary =
+        crossroads &&
+        this.plain(a, i) &&
+        !(a.next && !this.plain(a, a.next)) &&
+        !surveyed(a);
+      if ((options.length > 1 && !ordinary) || r[9] || entering)
         target = Math.min(target, 5.5);
+      if (ordinary) {
+        const speed = (turn: { radius: number }) =>
+          Math.max(2.6, turnSpeed(turn.radius, this.wet));
+        const here = this.bend(a);
+        if (here) target = Math.min(target, speed(here));
+        const list = this.fleet!.upcoming(a);
+        if (a.next) list[1] = a.next;
+        const front = this.leader(a, list, byEdge);
+        if (front) {
+          const { car, gap } = front,
+            size = (b: Agent) => cars[trafficModel(b.slot!)].length / 2;
+          const room = gap - size(a) - size(car) - 1.6 - 0.9 * a.v;
+          target = Math.min(
+            target,
+            room < 0 && gap < 9
+              ? Math.min(car.v, Math.max(0, gap - size(a) - size(car) - 1.2))
+              : Math.sqrt(Math.max(0, car.v ** 2 + 4 * room)),
+          );
+        }
+        // Brake for the bends of the next links, not only for the first.
+        for (
+          let k = 0, s = d;
+          k < 7 && list[k + 1] && s < 75;
+          s += net.len(list[++k])
+        ) {
+          const turn = turnBetween(net, list[k], list[k + 1]);
+          target = Math.min(
+            target,
+            Math.sqrt(speed(turn) ** 2 + 3 * Math.max(0, s - turn.before)),
+          );
+        }
+      }
       if (a.orbit && link) {
         const remaining = a.orbit.station - a.orbit.base - a.t * link.length;
         // Approach the tangent at the branch's own curvature limit.
@@ -1060,6 +1388,21 @@ export class Traffic {
           : Infinity,
         reserve ?? (options.length ? Infinity : d),
       );
+      if (ordinary) {
+        let ahead = d;
+        const list = this.fleet!.upcoming(a);
+        if (a.next) list[1] = a.next;
+        for (
+          let k = 0;
+          k < 8 && ahead < 95 && list[k + 1];
+          ahead += net.len(list[++k])
+        ) {
+          const all = crossroads.get(net.to(list[k]));
+          const mine = all?.find((b) => b.car === a && b.d >= 0);
+          const room = mine && crossroadsGap(net, mine, all!);
+          if (room !== undefined) gap = Math.min(gap, room + 3.1);
+        }
+      }
       if (reserve !== undefined && distance(alferez, a) < 25)
         target = Math.min(target, 4.35);
       const straight = r[0] === fondosWay && i === this.straight;
@@ -1196,7 +1539,7 @@ export class Traffic {
                           : stopEdge(signalPlan(ahead?.[1]), a.next)
                     : 0.83),
           );
-        if (Math.abs(turn) > 0.45)
+        if (Math.abs(turn) > 0.45 && !ordinary)
           target = Math.min(
             target,
             Math.sqrt(
@@ -1515,6 +1858,19 @@ export class Traffic {
             );
         }
         if (plannedCar(b) && oppositeSlip(a, b.edge)) continue;
+        if (ordinary && isAgent(b)) {
+          const heading = Math.cos(a.yaw - b.yaw);
+          // Oncoming cars keep to their own lane. Two drivers who face each
+          // other in a turn would otherwise wait for ever.
+          if (heading < -0.5) continue;
+          if (
+            (a.held ?? 0) > 5 &&
+            (b.held ?? 0) > 3 &&
+            heading < 0.8 &&
+            ((a.held ?? 0) > (b.held ?? 0) + 1 || a.slot! < b.slot!)
+          )
+            continue;
+        }
         // A leader curving into the holding pocket leaves the straight
         // cone before the rear clears the queue. Keep its arc-length gap.
         if (
@@ -1715,6 +2071,7 @@ export class Traffic {
         }
         if (
           entering &&
+          !ordinary &&
           // Once a nose has crossed the merge line, stopping in the
           // circulating lane can block both drivers indefinitely. Continue
           // checking the leader, but finish the committed manoeuvre.
@@ -1736,6 +2093,7 @@ export class Traffic {
         }
         if (
           reserve === undefined &&
+          !ordinary &&
           !r[9] &&
           !entering &&
           d < 14 &&
@@ -1996,8 +2354,9 @@ export class Traffic {
         : a.t +
           (a.orbit
             ? orbitAdvance(a.orbit, a.orbit.base + a.t * length, a.v * dt)
-            : a.v * dt * (meeting?.scale ?? 1)) /
+            : a.v * dt * (meeting?.scale ?? this.bend(a)?.scale ?? 1)) /
             length;
+      a.held = a.v < 0.3 ? (a.held ?? 0) + dt : 0;
       if (a.t >= 1) {
         if (!options.length) {
           a.v = 0;
@@ -2016,6 +2375,7 @@ export class Traffic {
               (net.way(a.next)[2] === "GC-23" && net.way(a.next)[5] === 4)) &&
             (a.through || path?.branch === "through");
           a.fromTerrace = terraceExit(i) ? i : undefined;
+          a.from = this.plain(a, i) && this.plain(a, a.next) ? i : undefined;
           a.edge = a.next;
           if (a.orbit) {
             if (a.edge === a.orbit.exit) a.orbit = undefined;
@@ -2053,6 +2413,7 @@ export class Traffic {
                 a.fromTerrace
                   ? terraceTurn(net, a)
                   : undefined) ??
+                this.bend(a) ??
                 approachLane(net, a.edge, a.t));
       if (busBays(net.way(a.edge), net.segment(Math.abs(a.edge)).a.z)) {
         const d = local(next, albahaca).along;
@@ -2087,18 +2448,23 @@ export class Traffic {
     }
   }
 }
-export function pedestrian(t: number, id: number) {
-  if (id % 4 !== 0) return null;
-  const u = (t + id * 13) % 31;
-  return u < 10 ? u / 10 : null;
-}
 export function walker(net: Network, i: number, t: number) {
   const u = passage(net, i, t);
   if (u === null) return;
-  if (net.controls.get(net.to(i))?.[1] === upperRoad.node)
-    return acrossUpper(u);
   const walk = flickWalk(net.controls.get(net.to(i))?.[1]);
   if (walk) return flickPerson(walk, net.to(i), t);
+  return across(net, i, u);
+}
+// Position on a crossing, from the left kerb to the right one.
+function across(
+  net: Network,
+  i: number,
+  u: number,
+):
+  | (Pose & Pick<Walker, "distanceWalked" | "elevation" | "crossingNode">)
+  | undefined {
+  if (net.controls.get(net.to(i))?.[1] === upperRoad.node)
+    return acrossUpper(u);
   const s = signalPlan(net.controls.get(net.to(i))?.[1]);
   if (s) return traverse(s, u);
   const juan = juanSignal(net.controls.get(net.to(i))?.[1]);
@@ -2128,4 +2494,60 @@ export function walker(net: Network, i: number, t: number) {
       yaw: a.yaw + Math.PI / 2,
     }
   );
+}
+
+export type Resident = Walker & { style: number; resting: boolean };
+// The person who uses a crossing. After reaching the other side they stroll
+// along that pavement and come back for the next cycle, always the same one.
+// `free` tells how far the pavement continues from the kerb.
+export function resident(
+  net: Network,
+  i: number,
+  time: number,
+  free: (p: Pose, dir: number) => number,
+): Resident | undefined {
+  const c = passageTurn(net, i, time);
+  if (!c) return;
+  const node = net.controls.get(net.to(i))?.[1],
+    walk = flickWalk(node),
+    pose = (u: number) => (walk ? flickAt(walk, u) : across(net, i, u));
+  const back = c.turn % 2 !== 0,
+    style = ((net.to(i) * 2654435761) >>> 0) % 4096;
+  const place = (u: number) => {
+    const p = pose(back ? 1 - u : u);
+    if (!p) return;
+    const span = pose(1)!.distanceWalked ?? 0;
+    return {
+      ...p,
+      yaw: p.yaw + (back ? Math.PI : 0),
+      distanceWalked: u * span,
+    };
+  };
+  if (c.since < c.duration) {
+    const p = place(c.since / c.duration);
+    return (
+      p && {
+        ...p,
+        style,
+        walking: true,
+        progress: c.since / c.duration,
+        resting: false,
+      }
+    );
+  }
+  const end = place(1);
+  if (!end) return;
+  // Leave the kerb, so that nobody has to stop for someone at rest.
+  const { dir, reach } = outing(end, net.to(i) % 8 < 4 ? 1 : -1, free);
+  return {
+    ...strolling(
+      { ...end, walking: false, progress: 1 },
+      c.since - c.duration,
+      c.period - c.duration,
+      dir,
+      reach,
+    ),
+    style,
+    resting: true,
+  };
 }

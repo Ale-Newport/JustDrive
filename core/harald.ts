@@ -93,13 +93,15 @@ export function walkPoint(w: Pose, q: number, u = 0) {
 export function flickPerson(w: Pose, node: number, time: number) {
   const phase = upperPhase(node, time);
   if (!phase.waiting && phase.progress === null) return;
-  const progress = phase.progress ?? 0;
+  return { ...flickAt(w, phase.progress ?? 0), walking: !phase.waiting };
+}
+export function flickAt(w: Pose, progress: number) {
   const p = walkPoint(w, (progress - 0.5) * 12.8);
   return {
     ...p,
     yaw: w.yaw + Math.PI / 2,
     progress,
-    walking: !phase.waiting,
+    walking: true,
     distanceWalked: progress * 12.8,
     elevation: haraldPavement(p) ? 0 : 0.02,
   };

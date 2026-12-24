@@ -217,6 +217,13 @@ paths.set(slipSignal, {
   duration: 7.37 / 1.26,
   owner: true,
 });
+export function passagePlan(s: Site) {
+  return {
+    cycle: s === central ? 46 : 58,
+    start: 2,
+    duration: paths.get(s)!.duration,
+  };
+}
 export function progress(s: Site, time: number) {
   const { t } = lightTime(s, time),
     { duration } = paths.get(s)!;

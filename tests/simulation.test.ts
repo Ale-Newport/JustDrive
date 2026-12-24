@@ -188,7 +188,10 @@ test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MD
       (v) => v[1] === 11076055174,
     ),
   );
-  assert.equal(net.decks.size, 1553);
+  // Bridges and tunnels of the map, without the streets over a trench.
+  const spans = net.levels!.spans;
+  assert.equal(net.decks.size - spans.size, 1553);
+  for (const i of spans) assert.equal(net.way(i)[8], 0);
   assert.equal(net.way(start)[0], 32196776);
   for (const [i, [a, b]] of net.decks) {
     assert.ok(Number.isFinite(a + b));

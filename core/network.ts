@@ -190,6 +190,7 @@ import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
 import { Palmas } from "./palmas.ts";
 import { Formation } from "./formation.ts";
+import { Levels } from "./levels.ts";
 import { gunzipSync, strFromU8 } from "fflate";
 export type Point = { x: number; z: number };
 export type Pose = Point & { yaw: number };
@@ -289,9 +290,8 @@ export function rng(seed: number) {
 }
 export async function fetchWorld(key: string, request = fetch) {
   const url =
-    (key.startsWith("palmas/") || key.startsWith("relief/")
-      ? "./"
-      : "./world/") + key.replace(".gz", ".bin");
+    (/^(palmas|relief|fleet)\//.test(key) ? "./" : "./world/") +
+    key.replace(".gz", ".bin");
   for (let n = 0; ; n++) {
     let response: Response | undefined;
     try {
@@ -370,6 +370,8 @@ export class Network {
   relief?: Relief;
   private ovalGrade?: ReturnType<typeof diazGrade>;
   private formation?: Formation;
+  // Trenches and embankments next to bridges and tunnels.
+  levels?: Levels;
   layerVersion = "";
   decks = new Map<number, [number, number]>();
   readonly portals: Portals;
@@ -414,6 +416,7 @@ export class Network {
   // Walk degree-two chains in both directions. Each portal is anchored to the terrain.
   profileStructures() {
     if (!this.formation && this.palmas) this.formation = new Formation(this);
+    if (!this.levels && this.palmas) this.levels = new Levels(this);
     if (this.diaz.size && this.palmas) this.ovalGrade = diazGrade(this);
     this.decks.clear();
     const incidence = new Map<number, number[]>();
@@ -468,6 +471,17 @@ export class Network {
           this.decks.set(Math.abs(i), i > 0 ? [y, end] : [end, y]);
         }
       }
+    for (const i of this.levels?.spans ?? []) {
+      const [from, to] = [this.from(i), this.to(i)].map((v) => {
+        for (const j of this.levels!.around(v)) {
+          const deck = this.decks.get(Math.abs(j));
+          if (deck && this.way(j)[8]) return deck[j > 0 ? 0 : 1];
+        }
+        const { x, z } = this.node(v);
+        return this.surfaceHeight(x, z);
+      });
+      this.decks.set(i, [from, to]);
+    }
     this.gc23.prepare(this);
     this.ramp.prepare(this);
     this.bends.prepare(this);
@@ -1234,6 +1248,10 @@ export class Network {
     h = this.groundHeight(x, z),
   ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
   height(x: number, z: number) {
+    const h = this.surfaceHeight(x, z);
+    return this.levels?.touches(x, z) ? h + this.levels.at(x, z) : h;
+  }
+  private surfaceHeight(x: number, z: number) {
     let h = this.roadSurface(x, z);
     if (
       this.palmas &&

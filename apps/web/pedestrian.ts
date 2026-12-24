@@ -25,6 +25,51 @@ const wardrobe = [
   [0x956346, 0x27201f, 0xcac0a6, 0x2c3643, 1, 0.97, 0],
 ];
 
+// People outside the first list combine tones, clothes and build. The same
+// number always gives the same person.
+const tones = [
+    0xe8b796, 0xd9a17c, 0xc98d66, 0xb87c56, 0xa36a45, 0x8a573a, 0x6d432d,
+    0xe0ab88,
+  ],
+  hairs = [
+    0x2a211d, 0x3a2a21, 0x523825, 0x6e4a2c, 0x8d6a42, 0x9b948b, 0xc4bdb2,
+    0x1e1a19,
+  ],
+  shirts = [
+    0xe9e4d8, 0x2b3442, 0x9c3a34, 0x3f6f8c, 0x6f8b5b, 0xd8a13c, 0x7b5a86,
+    0x20252b, 0xb9c7cf, 0xc4684a, 0x4a5a3c, 0xe2c5b4, 0x2f5b57, 0x8b8f94,
+    0x5b3a30, 0xd9d2a8, 0x33508a, 0xa94f68,
+  ],
+  trousers = [
+    0x283447, 0x1f2226, 0x4c5866, 0x8d8268, 0x3b3f35, 0x5a4636, 0x6c7680,
+    0xa89f8a, 0x32486a,
+  ];
+const outfits = new Map<number, number[]>();
+export function outfit(style: number) {
+  if (style < wardrobe.length) return wardrobe[style];
+  let res = outfits.get(style);
+  if (!res) {
+    let n = Math.imul(style + 11, 2654435761) >>> 0;
+    const draw = () => {
+      n = Math.imul(n ^ (n >>> 15), 2246822507) >>> 0;
+      n = (n ^ (n >>> 13)) >>> 0;
+      return n / 4294967296;
+    };
+    const pick = (list: number[]) => list[Math.floor(draw() * list.length)];
+    res = [
+      pick(tones),
+      pick(hairs),
+      pick(shirts),
+      pick(trousers),
+      0.92 + 0.15 * draw(),
+      0.92 + 0.14 * draw(),
+      [0, 0, 1, 1, 2, 3][Math.floor(draw() * 6)],
+    ];
+    outfits.set(style, res);
+  }
+  return res;
+}
+
 // Shape each ring from the bottom hem to the ribbed collar. The front
 // sits further forward at the chest. Vertex light gives the folds depth.
 function garment() {
@@ -179,8 +224,7 @@ export class Pedestrian {
       "route" in p && p.route === "palmeras"
         ? 0
         : (("style" in p ? p.style : undefined) ?? this.index % 3);
-    const [skin, hair, shirt, jeans, width, height, accessory] =
-      wardrobe[style % wardrobe.length];
+    const [skin, hair, shirt, jeans, width, height, accessory] = outfit(style);
     this.mesh.scale.set(width, steps || stride ? 1 : height, 1);
     const walking = !("walking" in p) || p.walking;
     const distance = Math.max(

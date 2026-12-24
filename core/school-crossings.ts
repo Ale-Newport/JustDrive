@@ -56,6 +56,7 @@ import { linkWalker, transferTime } from "./palm-steps.ts";
 import { pirez, branchHalf, pirezRow } from "./pirez.ts";
 import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 import type { Walker } from "./crossing.ts";
+import { rest, type Rest } from "./rest-walk.ts";
 import type { Pose } from "./network.ts";
 import { at, frame } from "./light-frame.ts";
 import { albahaca, curb, laneCentre, schoolRows } from "./saramago.ts";
@@ -228,6 +229,8 @@ const rows = [
 
 export class SchoolCrossings {
   walkers: Walker[] = [];
+  // People between two crossings, on the pavement.
+  resting: Rest[] = [];
   requested = new Set<number>();
   westOccupied = false;
   reinaOccupied = new Set<number>();
@@ -254,12 +257,27 @@ export class SchoolCrossings {
       leg: 0,
     });
     const { dir, leg } = trip;
-    if (!leg && time < trip.start) return;
     const row = (dir === 1) === (leg === 0) ? aisle : main;
     const mid = midQ(row.u);
     const outside = row === aisle ? lip(row.u, 0) - 0.81 : lip(row.u, 3) + 0.81;
     const start = leg ? mid : outside,
       end = leg ? outside : mid;
+    if (!leg && time < trip.start) {
+      const j = row === aisle ? 0 : 3;
+      this.resting.push(
+        rest(
+          {
+            ...doblePoint(row.u, outside),
+            yaw: dobleAxis.yaw + (dir * Math.PI) / 2,
+            style: 40,
+            elevation: slab(row.u, 0.81, j),
+          },
+          trip.start - 13,
+          trip.start,
+        ),
+      );
+      return;
+    }
     const span = Math.abs(end - start);
     if (time >= trip.start) this.requested.add(row.node);
     // Each half has its own queue. A car already committed to the zebra
@@ -306,6 +324,7 @@ export class SchoolCrossings {
       walking,
       progress: (leg + t) / 2,
       // Replace the length projected on q by the diagonal across the refuge.
+      style: 40,
       distanceWalked:
         Math.abs(q - start) +
         Math.abs(k - (leg ? 0.5 : dir > 0 ? 0 : 1)) *
@@ -321,6 +340,7 @@ export class SchoolCrossings {
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
+    this.resting = [];
     this.requested.clear();
     this.reinaOccupied.clear();
     this.refuge(time, player, cars, buses);
@@ -333,7 +353,13 @@ export class SchoolCrossings {
         this.requested,
         this.reinaOccupied,
       );
-      if (arch) this.walkers.push(arch);
+      const style = 41 + this.arch.indexOf(crossing);
+      if (arch) this.walkers.push({ ...arch, style });
+      const { resting } = crossing;
+      if (resting) {
+        resting.end.style = style;
+        this.resting.push(resting);
+      }
     }
     this.westOccupied =
       this.penichetOccupied =
@@ -380,13 +406,29 @@ export class SchoolCrossings {
       if (path && trip.direction === -1) {
         const person = plazaApproach(path, trip, time, player, cars, buses);
         if (person) {
-          this.walkers.push(person);
+          this.walkers.push({ ...person, style: 50 + j });
           // No reservation on the pavement, including a delayed approach.
           if (time >= trip.start) trip.start = time;
           continue;
         }
       }
-      if (time < trip.start && !linked) continue;
+      if (time < trip.start && !linked) {
+        // The routes to the square end there, out of the pavement.
+        const away = path && trip.direction === -1,
+          yaw = axis.yaw + (trip.direction * Math.PI) / 2;
+        const start = away
+          ? at(path.length, 0, path.outward)
+          : { ...at(row.u, centre - trip.direction * span, axis), yaw };
+        if (away) start.yaw = path.outward.yaw + Math.PI;
+        this.resting.push(
+          rest(
+            { ...start, style: 50 + j, crossingNode: initial.node },
+            trip.start - 22 - 6 * j,
+            away ? trip.start - path.length / 1.24 : trip.start,
+          ),
+        );
+        continue;
+      }
       if (time >= trip.start) this.requested.add(row.node);
       // Both lanes share the same zebra. A bus leaving either platform or a
       // vehicle committed to the bend into Hoya can still be in the crossing.
@@ -466,6 +508,7 @@ export class SchoolCrossings {
         walking: trip.depart !== undefined && motion?.velocity !== 0,
         distanceWalked: 2 * span * progress,
         progress,
+        style: 50 + j,
       };
       if (linked) {
         person.route = "palmeras";

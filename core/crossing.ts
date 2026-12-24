@@ -2,6 +2,7 @@ import { southLane } from "./home.ts";
 import { bodyCenter } from "./contact.ts";
 import { angle, clamp, distance, type Network, type Pose } from "./network.ts";
 import { hoyaAxis, local, offset } from "./parking.ts";
+import { rest as between, type Rest } from "./rest-walk.ts";
 import stripes from "./hoya-crossing.json";
 import { cars, step, type Input, type Vehicle } from "./vehicle.ts";
 
@@ -61,6 +62,8 @@ export function crossingSite(net: Network) {
 export class ParkCrossing {
   readonly at: Pose;
   person?: Walker;
+  // The same person between two crossings.
+  resting?: Rest;
   private since = 0;
   private entered?: number;
   private cycle = 0;
@@ -87,6 +90,7 @@ export class ParkCrossing {
     return remaining > this.setback ? remaining - this.setback : Infinity;
   }
   tick(time: number, player: Moving, agents: Moving[]) {
+    this.resting = undefined;
     if (distance(player, this.at) > 180) {
       this.person = undefined;
       this.since = time;
@@ -95,7 +99,18 @@ export class ParkCrossing {
     }
     const a = this.attempt;
     const t = time - this.since;
-    if (t < 0.5 || this.guided) return;
+    if (t < 0.5 || this.guided) {
+      const dir = this.cycle % 2 === 0 ? 1 : -1;
+      this.resting = between(
+        {
+          ...offset(this.at, 0, -8.7 * dir),
+          yaw: this.at.yaw + (dir * Math.PI) / 2,
+        },
+        this.since - 17,
+        this.guided ? Infinity : this.since + 0.5,
+      );
+      return;
+    }
     const progress =
       this.entered === undefined ? 0 : clamp((time - this.entered) / 9.6, 0, 1);
     const direction = this.cycle % 2 === 0 ? 1 : -1;

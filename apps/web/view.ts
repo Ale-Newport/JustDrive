@@ -2,6 +2,7 @@ import { vehicleLight } from "./vehicle-light.ts";
 import { streetPower } from "./street-lighting.ts";
 import { RowModels, loadDetail } from "./row-models.ts";
 import { ParkedFleet } from "./fleet.ts";
+import { DistantCars, StreetRows, TrafficCars } from "./traffic-cars.ts";
 import { HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
 import type { FreeCamera } from "./free-camera.ts";
@@ -42,6 +43,7 @@ import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
 import { solarHorizon } from "../../core/horizon.ts";
 import { Horizon, Ranges } from "./horizon.ts";
+import type { Ghost } from "../../core/fleet.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { prevailing, windAt } from "../../core/wind.ts";
 import { Spray } from "./spray.ts";
@@ -195,8 +197,16 @@ export class View {
   private readonly fleet = new ParkedFleet();
   private rows?: RowModels;
   private closed = false;
+  private clock = 0;
   shade: ContactShade;
   private actorShades: ContactShade[] = [];
+  // Detailed cars in use, with the time when each one was last drawn.
+  private shown = new Map<number, number>();
+  private traffic: TrafficCars;
+  // Fleet cars that only need an outline. The rest of `actors` stay detailed.
+  distant: Ghost[] = [];
+  private far = new DistantCars();
+  private streetRows = new StreetRows();
 
   lightSwitch = false;
   constructor(net: Network, s: Settings, start?: Pose) {
@@ -233,6 +243,11 @@ export class View {
       camera.layers.enable(1);
     this.world = new World(net, s.quality, s.weather === 2);
     this.root.add(this.world.root);
+    this.traffic = new TrafficCars(s.quality > 0, (car) => {
+      this.reflections?.apply(car);
+      vehicleLight(car);
+    });
+    this.root.add(this.far.root, this.streetRows.root);
     // Always retain the full cars while fetching the optional indices.
     void loadDetail().then((detail) => {
       if (!detail || this.closed) return;
@@ -735,6 +750,33 @@ export class View {
       this.lastMirror = -1;
     }
   }
+  private parkedCar(
+    p: Pose & { index: number },
+    place: (g: T.Group, p: Pose) => void,
+  ) {
+    const { net } = this.world,
+      shape = cars[p.index];
+    const alignment = net.contactPlane(p, 0, { ...shape, staticFront: 0.5 });
+    const lift = axleOffsets(
+      net,
+      p,
+      0,
+      shape,
+      net.roadHeight(p, 0),
+      Math.atan(alignment.grade),
+      Math.atan(alignment.bank),
+    );
+    const g = this.fleet.create(p.index, Math.round(p.x * 11 + p.z * 23), lift);
+    this.reflections?.apply(g);
+    vehicleLight(g);
+    const shade = new ContactShade(shape);
+    g.add(shade);
+    place(g, p);
+    g.rotation.x = Math.atan(alignment.grade);
+    g.rotation.z = Math.atan(alignment.bank);
+    shade.project(net, p, 0);
+    return g;
+  }
   render(
     car: Vehicle,
     actors: Participant[],
@@ -854,8 +896,12 @@ export class View {
     }
     // Live actors keep their mesh when a different car leaves the area.
     // Older replays and scripted lessons retain the original list order.
-    this.actors.forEach((g) => (g.visible = false));
+    for (const slot of this.shown.keys()) this.actors[slot].visible = false;
     let visibleCars = 0;
+    const detail = [75, 110, 170][s.quality],
+      outlines = this.distant.filter(
+        (p) => Math.hypot(p.x - x, p.z - z) >= detail,
+      );
     actors.forEach((p) => {
       const autoLights =
         this.solar.dipped ||
@@ -887,17 +933,17 @@ export class View {
       }
       const i = p.slot ?? visibleCars;
       visibleCars++;
+      // The change to the outline has some slack, so that a car on the limit
+      // does not alternate between both.
+      if (
+        p.leg !== undefined &&
+        Math.hypot(p.x - x, p.z - z) > detail * (this.shown.has(i) ? 1.1 : 1)
+      ) {
+        outlines.push(p as Ghost);
+        return;
+      }
       if (!this.actors[i]) {
-        const g = vehicleMesh(
-          trafficModel(i),
-          true,
-          s.quality > 0,
-          i + 1000,
-          undefined,
-          true,
-        );
-        this.reflections?.apply(g);
-        vehicleLight(g);
+        const g = this.traffic.create(i);
         const shade = new ContactShade(cars[trafficModel(i)]);
         this.actorShades[i] = shade;
         g.add(shade);
@@ -906,6 +952,7 @@ export class View {
       }
       const actor = this.actors[i];
       actor.visible = true;
+      this.shown.set(i, this.clock);
       place(actor, p);
       const edge = p.edge ?? 0;
       if (spray && Math.hypot(p.x - x, p.z - z) < 48)
@@ -964,6 +1011,25 @@ export class View {
         p.reversing,
       );
     });
+    this.far.update(
+      world.net,
+      outlines,
+      this.solar.dipped || s.weather === 2 || s.weather === 3,
+      renderer.getPixelRatio(),
+    );
+    // Forget the cars that have been away for the longest time.
+    if (this.shown.size > 36)
+      for (const [slot] of [...this.shown]
+        .filter(([, at]) => at < this.clock)
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, this.shown.size - 36)) {
+        this.actorShades[slot].geometry.dispose();
+        this.traffic.discard(this.actors[slot]);
+        delete this.actors[slot];
+        delete this.actorShades[slot];
+        this.shown.delete(slot);
+      }
+    this.clock++;
     // Camera preparation draws at t=0, before the first wet tyre moves.
     spray?.end(t === 0);
     world.parked.forEach((p, i) => {
@@ -973,35 +1039,19 @@ export class View {
         return;
       }
       if (!g) {
-        const shape = cars[p.index];
-        const alignment = world.net.contactPlane(p, 0, {
-          ...shape,
-          staticFront: 0.5,
-        });
-        const lift = axleOffsets(
-          world.net,
-          p,
-          0,
-          shape,
-          world.net.roadHeight(p, 0),
-          Math.atan(alignment.grade),
-          Math.atan(alignment.bank),
-        );
-        g = this.fleet.create(p.index, Math.round(p.x * 11 + p.z * 23), lift);
-        this.reflections?.apply(g);
+        g = this.parkedCar(p, place);
         this.rows?.attach(g, p.index);
-        vehicleLight(g);
-        const shade = new ContactShade(cars[p.index]);
-        g.add(shade);
         this.parked.set(i, g);
         root.add(g);
-        place(g, p);
-        g.rotation.x = Math.atan(alignment.grade);
-        g.rotation.z = Math.atan(alignment.bank);
-        shade.project(world.net, p, 0);
       }
       g.visible = true;
     });
+    this.streetRows.update(
+      world,
+      car,
+      (p) => this.parkedCar(p, place),
+      (g) => this.fleet.discard(g),
+    );
     world.animate(t, car);
     const instructor = mode === 8;
     const inside = mode === 1 || mode === 4 || instructor;

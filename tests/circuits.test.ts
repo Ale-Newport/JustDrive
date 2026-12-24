@@ -1,0 +1,150 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { gunzipSync } from "fflate";
+import { exits } from "../core/exits.ts";
+import { Fleet } from "../core/fleet.ts";
+import { Loops } from "../core/loops.ts";
+import { distance, width } from "../core/network.ts";
+import { Traffic } from "../core/traffic.ts";
+import { net } from "./network-fixture.ts";
+
+const loops = new Loops(
+  net,
+  gunzipSync(new Uint8Array(readFileSync("public/fleet/loops.bin"))),
+);
+
+test("cada recorrido guardado es un bucle cerrado y permitido", () => {
+  assert.ok(loops.count > 9000);
+  for (let n = 0; n < loops.count; n += 23) {
+    const list = loops.edges(n);
+    list.forEach((i, k) => {
+      const next = list[(k + 1) % list.length];
+      assert.ok(exits(net, i).includes(next), n + ": " + i + " → " + next);
+      const r = net.way(i);
+      assert.ok(r[4] || width(r) >= 4.8, "calle estrecha " + i);
+    });
+  }
+});
+
+test("los recorridos llegan a todos los municipios de la isla", () => {
+  for (const [town, x, z] of [
+    ["Las Palmas", 47290, 8446],
+    ["Telde", 49031, 22899],
+    ["Vecindario", 46624, 39396],
+    ["Maspalomas", 33429, 49309],
+    ["Mogán", 18837, 35457],
+    ["Agaete", 21007, 11427],
+    ["Gáldar", 25758, 6646],
+    ["Arucas", 38611, 9566],
+    ["Teror", 36191, 16141],
+    ["San Mateo", 37646, 21622],
+    ["Tejeda", 29492, 23157],
+    ["La Aldea", 9695, 21967],
+  ] as const) {
+    const fleet = new Fleet(net, loops, 3);
+    fleet.near({ x, z }, new Set());
+    let passing = 0;
+    for (const id of fleet.ids())
+      if (
+        loops.edges(id).some((i) => distance(net.point(i, 0.5), { x, z }) < 700)
+      )
+        passing++;
+    assert.ok(passing >= 3, town + ": " + passing);
+  }
+});
+
+test("un coche repite su recorrido con la misma identidad", () => {
+  const fleet = new Fleet(net, loops, 3),
+    p = { x: 46250, z: 10600 };
+  fleet.near(p, new Set());
+  let checked = 0;
+  for (const id of fleet.ids()) {
+    if (id % 9) continue;
+    const start = fleet.pose(id, 0);
+    // Move with the timetable and find the lap time.
+    let last = start,
+      lap = 0;
+    for (let t = 1; t < 9000 && !lap; t++) {
+      const now = fleet.pose(id, t);
+      assert.equal(now.slot, id);
+      assert.ok(distance(now, last) < 42, id + " salta en " + t);
+      if (now.leg < last.leg) lap = t;
+      last = now;
+    }
+    if (lap) checked++;
+  }
+  assert.ok(checked > 10);
+});
+
+const drive = (
+  start: { x: number; z: number },
+  seconds: number,
+  density = 3,
+) => {
+  const traffic = new Traffic(net, density, 42),
+    near = net.nearest(start, 400, true)!,
+    p = net.point(near.edge, near.t, true),
+    player = {
+      ...p,
+      x: p.x - 9 * Math.sin(p.yaw),
+      z: p.z + 9 * Math.cos(p.yaw),
+      v: 0,
+    };
+  traffic.fleet = new Fleet(net, loops, density);
+  traffic.populate(player, 0);
+  return { traffic, player, seconds };
+};
+
+test("ningún coche aparece, desaparece ni salta cerca del jugador", () => {
+  for (const at of [
+    { x: 46700, z: 8060 },
+    { x: 46624, z: 39396 },
+    { x: 49031, z: 22899 },
+  ]) {
+    const { traffic, player } = drive(at, 60);
+    let known = new Map(traffic.agents.map((a) => [a.slot!, { ...a }]));
+    assert.ok(known.size > 4);
+    for (let k = 1; k <= 60 * 30; k++) {
+      const t = k / 30;
+      if (k % 30 === 0) traffic.populate(player, t);
+      traffic.tick(1 / 30, t, player as never, 0);
+      const now = new Map(traffic.agents.map((a) => [a.slot!, a]));
+      assert.equal(now.size, traffic.agents.length, "número repetido");
+      for (const [slot, a] of now) {
+        const before = known.get(slot);
+        if (before)
+          assert.ok(distance(before, a) < a.v / 30 + 0.5, slot + " salta");
+        else assert.ok(distance(a, player) > 170, slot + " aparece cerca");
+      }
+      for (const [slot, a] of known)
+        if (!now.has(slot))
+          assert.ok(distance(a, player) > 200, slot + " desaparece cerca");
+      known = new Map([...now].map(([slot, a]) => [slot, { ...a }]));
+    }
+  }
+});
+
+test("un coche que deja la zona sigue su recorrido donde estaba", () => {
+  const { traffic, player } = drive({ x: 46700, z: 8060 }, 0);
+  const a = traffic.agents.find((a) => a.leg !== undefined)!,
+    away = { ...player, x: a.x + 346 };
+  const { x, z, slot } = a;
+  traffic.populate(away, 0);
+  const now = traffic.distant({ ...away, x: a.x + 350 }, 0);
+  const same = now.find((g) => g.slot === slot);
+  assert.ok(same && distance(same, { x, z }) < 3);
+});
+
+test("la densidad baja usa menos coches de la misma flota", () => {
+  const low = new Fleet(net, loops, 1),
+    high = new Fleet(net, loops, 3);
+  assert.ok(low.size > 2000 && low.size < high.size);
+  low.near({ x: 46250, z: 10600 }, new Set());
+  high.near({ x: 46250, z: 10600 }, new Set());
+  for (const id of low.ids()) {
+    const a = low.pose(id, 100),
+      b = high.pose(id, 100);
+    assert.deepEqual([a.x, a.z], [b.x, b.z]);
+  }
+});

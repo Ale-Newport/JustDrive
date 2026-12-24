@@ -95,6 +95,8 @@ import { sharedWay } from "../../core/network.ts";
 import { busSite, BusLesson } from "../../core/bus-lesson.ts";
 import { busBody } from "../../core/transit.ts";
 import type { Participant } from "../../core/traffic.ts";
+import { Fleet } from "../../core/fleet.ts";
+import { loadLoops } from "../../core/loops.ts";
 import { brakingSite, BrakingLesson } from "../../core/braking.ts";
 import { localPavement } from "../../core/lazaro.ts";
 import {
@@ -609,7 +611,15 @@ export async function drive(
   else if (ring instanceof JunctionLesson) traffic.service.runs = [ring.lead];
   else if (ring) traffic.agents = [ring.actor];
   else {
-    const oncoming = !incident && traffic.density && meetingDriver(net, start);
+    const loops =
+      !incident && traffic.density ? await loadLoops(net) : undefined;
+    if (loops)
+      traffic.fleet = new Fleet(net, loops, traffic.density, s.seed % 86400);
+    const oncoming =
+      !incident &&
+      traffic.density &&
+      !traffic.fleet &&
+      meetingDriver(net, start);
     if (oncoming) traffic.agents.push(oncoming);
     traffic.populate(c);
   }
@@ -1615,7 +1625,7 @@ export async function drive(
         !shift &&
         !signals
       )
-        traffic.populate(c);
+        traffic.populate(c, t);
       report.track.push({ x: c.x, z: c.z, yaw: c.yaw });
     }
     transit?.waitForDriver();
@@ -1771,7 +1781,10 @@ export async function drive(
         if (!colliding && speed > 0.15)
           log("off", "Contacto con elemento fijo de la estación");
       }
-    for (const parked of view.world.parked) {
+    for (const parked of [
+      ...view.world.parked,
+      ...view.world.parkedNear(c, 9),
+    ]) {
       const hit = vehicleContact(c, parked, cars[parked.index]);
       if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
       contact = true;
@@ -1794,6 +1807,8 @@ export async function drive(
       }
     }
     view.world.riders = traffic.cycles.riders;
+    view.world.crowdLevel = traffic.density;
+    view.world.resting = traffic.resting(cross);
     view.world.arenaWalker = traffic.cycles.person;
     view.world.avenueWalkers = traffic.commercial.walkers.length
       ? [...traffic.avenue.walkers, ...traffic.commercial.walkers]
@@ -1835,7 +1850,7 @@ export async function drive(
     }
     view.world.parkWalker = cross?.person;
     if (ring instanceof JunctionLesson) view.world.junctionWalker = ring.person;
-    for (const p of view.world.pedestrians(t, c)) {
+    for (const p of view.world.pedestrians(t, c, 12)) {
       const hit = vehicleContact(c, p, { length: 0.39, width: 0.46 });
       if (!hit || !overlapsLevel(net, c, edge, p, 0)) continue;
       contact = true;
@@ -2298,6 +2313,7 @@ export async function drive(
     const wind =
       net.shelter?.wind(s.wind, s.seed, sceneTime, c, edge) ??
       windAt(s.wind, s.seed, sceneTime, c, net.way(edge)[8] < 0);
+    if (!review) view.distant = traffic.distant(c, t);
     stillActors = actors;
     stillTime = sceneTime;
     view.render(c, actors, sceneTime, powered && lights, wind);

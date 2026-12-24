@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { vehicleMesh, trafficColor, registration } from "./car.ts";
+import { ContactShade } from "./contact-shade.ts";
 
 // Parked cars have no changing lamps, passengers or animated trim. Batch
 // their finishes while keeping per-vertex metalness and roughness. Glass,
@@ -88,5 +89,28 @@ export class ParkedFleet {
       }
     }
     return car;
+  }
+  // Free what belongs to one car only. The bodies stay for the next ones.
+  discard(car: T.Group) {
+    car.removeFromParent();
+    car.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return;
+      const m = o.material as T.MeshStandardMaterial;
+      if (o instanceof ContactShade) {
+        o.geometry.dispose();
+        m.dispose();
+      } else if (m.name === "paint" || m.name === "registration") {
+        if (!this.owns(o)) {
+          if (m.name === "registration") m.map?.dispose();
+          m.dispose();
+        }
+      }
+    });
+  }
+  private owns(mesh: T.Mesh) {
+    for (const body of this.bodies.values())
+      for (const o of body.children)
+        if (o instanceof T.Mesh && o.material === mesh.material) return true;
+    return false;
   }
 }

@@ -2,6 +2,7 @@ import { angle, clamp, distance, type Pose, type Network } from "./network.ts";
 import { cars, step, type Vehicle, type Input } from "./vehicle.ts";
 import { bodyCenter } from "./contact.ts";
 import { type Walker } from "./crossing.ts";
+import { rest, type Rest } from "./rest-walk.ts";
 import {
   arenaCrossings,
   courtPoint,
@@ -15,6 +16,8 @@ import {
 } from "./matias.ts";
 
 export type Rider = Pose & {
+  // Progress of the turn at the end of the track.
+  turn?: number;
   u: number;
   dir: number;
   id: number;
@@ -44,6 +47,7 @@ function spawn(id: number, u: number, dir: number): Rider {
 // or pass. All times and walking speeds are simulation parameters.
 export class OuterWalks {
   person?: Walker;
+  resting?: Rest;
   node?: number;
   private site?: (typeof arenaCrossings)[number];
   private entered?: number;
@@ -97,6 +101,7 @@ export class OuterWalks {
     riders: Rider[],
     enabled: boolean,
   ) {
+    this.resting = undefined;
     if (!enabled || (this.site && distance(player, this.origin) > 168)) {
       this.site = this.person = this.node = this.entered = undefined;
       if (!enabled) return;
@@ -115,7 +120,19 @@ export class OuterWalks {
       this.direction = s.bike ? -1 : 1;
       this.ready = t + 2.35;
     }
-    if (t < this.ready) return;
+    if (t < this.ready) {
+      const q = this.direction > 0 ? -4.22 : this.right,
+        { lo, hi } = this.site;
+      this.resting = rest(
+        {
+          ...courtPoint(this.site, (lo + hi) * 0.5, q),
+          yaw: this.yaw + (this.direction * Math.PI) / 2,
+        },
+        this.ready - 23,
+        this.ready,
+      );
+      return;
+    }
     const s = this.site;
     const duration = (this.right + 4.22) / 1.31;
     if (this.entered !== undefined && t >= this.entered + duration + 1.1) {
@@ -161,16 +178,53 @@ export class OuterWalks {
   }
 }
 
+// Both ends of the track. The rider turns the bicycle at walking pace and
+// returns along the other lane.
+const ends = [38, 572],
+  turnTime = 3.2;
+function turnRound(r: Rider, dt: number) {
+  if (r.turn === undefined) {
+    if (r.dir > 0 ? r.u < ends[1] : r.u > ends[0]) return false;
+    r.turn = 0;
+  }
+  r.turn = Math.min(1, r.turn + dt / turnTime);
+  const a = cycleLine(r.u, r.dir),
+    b = cycleLine(r.u, -r.dir),
+    half = distance(a, b) / 2,
+    // The lane for the way back is always on the left.
+    k = Math.PI * r.turn;
+  const x = (a.x + b.x) / 2,
+    z = (a.z + b.z) / 2;
+  Object.assign(r, {
+    x:
+      x +
+      ((a.x - b.x) / 2) * Math.cos(k) +
+      half * Math.cos(a.yaw) * Math.sin(k),
+    z:
+      z +
+      ((a.z - b.z) / 2) * Math.cos(k) +
+      half * Math.sin(a.yaw) * Math.sin(k),
+    yaw: a.yaw - k,
+    v: (Math.PI * half) / turnTime,
+  });
+  r.travel += r.v * dt;
+  r.lean = 0;
+  if (r.turn === 1) {
+    r.turn = undefined;
+    r.dir = -r.dir;
+  }
+  return true;
+}
+
 // One pedestrian demand shared by both directions of the road and track.
-// Track traffic stays local. A rider leaving the coverage is retired.
+// Track traffic stays local. The riders go up and down the same track.
 export class CycleTraffic {
   outer = new OuterWalks();
   riders: Rider[] = [];
   person?: Walker;
+  resting?: Rest;
   lesson?: RainLesson;
   private active = false;
-  private extra = 0;
-  private serial = 0;
   private next = 0;
   private entered?: number;
   private side = 1;
@@ -196,6 +250,7 @@ export class CycleTraffic {
     density: number,
     buses: Moving[] = [],
   ) {
+    this.resting = undefined;
     this.outer.update(
       t,
       player,
@@ -217,7 +272,6 @@ export class CycleTraffic {
     if (!this.active) {
       this.active = true;
       this.next = t + 1.4;
-      this.extra = t + 14;
       this.riders = this.lesson
         ? [spawn(0, 279, 1), spawn(1, 386, -1)]
         : [
@@ -225,22 +279,23 @@ export class CycleTraffic {
             spawn(1, 403, -1),
             spawn(2, 281, 1),
             spawn(3, 485, -1),
-          ].slice(0, 1 + density);
+            spawn(4, 190, -1),
+            spawn(5, 356, 1),
+            spawn(6, 520, 1),
+          ].slice(0, 1 + 2 * density);
       if (!this.lesson)
         this.riders = this.riders.filter((r) => distance(player, r) > 4);
-      this.serial = 4;
-    }
-    if (!this.lesson && t >= this.extra) {
-      const dir = this.serial % 2 ? -1 : 1,
-        head = spawn(this.serial++, dir > 0 ? 39 : 571, dir);
-      if (
-        distance(head, player) > 18 &&
-        this.riders.every((r) => r.dir !== dir || Math.abs(r.u - head.u) > 14)
-      )
-        this.riders.push(head);
-      this.extra = t + 34 / density;
     }
     const a = this.lesson?.attempt;
+    if (t < this.next || this.finished)
+      this.resting = rest(
+        {
+          ...atCourt(crossingU, this.side > 0 ? 9.35 : -4.04),
+          yaw: matias.yaw - (this.side * Math.PI) / 2,
+        },
+        this.next - 18,
+        this.finished ? Infinity : this.next,
+      );
     if (!this.finished && t >= this.next) {
       const progress =
         this.entered === undefined ? 0 : clamp((t - this.entered) / 10.8, 0, 1);
@@ -292,6 +347,7 @@ export class CycleTraffic {
       }
     }
     for (const r of this.riders) {
+      if (turnRound(r, dt)) continue;
       const dir = r.dir;
       const ahead = cycleLine(r.u + dir, dir),
         behind = cycleLine(r.u - dir, dir);
@@ -333,7 +389,6 @@ export class CycleTraffic {
         dt * 0.62,
       );
     }
-    this.riders = this.riders.filter((r) => r.u > 38 && r.u < 572);
   }
 }
 

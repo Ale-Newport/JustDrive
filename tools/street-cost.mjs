@@ -145,7 +145,7 @@ try {
       });
     }
     for (const g of view.parked.values()) registered(g, "parked");
-    for (const g of view.actors) registered(g, "actors");
+    for (const g of view.actors) if (g) registered(g, "actors");
     view.world.root.traverse((o) => {
       if (o.name.startsWith("Horizonte ")) categories.set(o, "horizon");
       else if (o.name.endsWith("-palms")) categories.set(o, "palms");

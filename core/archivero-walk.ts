@@ -1,5 +1,6 @@
 import type { Pose } from "./network.ts";
 import type { Walker } from "./crossing.ts";
+import { rest, type Rest } from "./rest-walk.ts";
 import { at, frame } from "./light-frame.ts";
 import {
   archAxis,
@@ -18,6 +19,7 @@ const pace = 1.31,
 // walking across the median, then look again at the opposite traffic.
 export class ArchPromenade {
   private trip?: Trip;
+  resting?: Rest;
   constructor(private pair = [archIn, archOut]) {}
   tick(
     time: number,
@@ -27,6 +29,7 @@ export class ArchPromenade {
     requested: Set<number>,
     occupied: Set<number>,
   ): Walker | undefined {
+    this.resting = undefined;
     const here = frame(player, archAxis);
     const [incoming, outgoing] = this.pair,
       archU = incoming.station;
@@ -40,7 +43,6 @@ export class ArchPromenade {
       leg: 0,
     });
     const { leg, direction } = trip;
-    if (!leg && time < trip.start) return;
     const a = direction > 0 ? outgoing : incoming,
       b = direction > 0 ? incoming : outgoing;
     const road = leg === 0 ? a : b;
@@ -52,6 +54,14 @@ export class ArchPromenade {
     ];
     const origin = at(archU, points[leg], archAxis);
     origin.yaw += (direction * Math.PI) / 2;
+    if (!leg && time < trip.start) {
+      this.resting = rest(
+        { ...origin, elevation: archLevel(origin) },
+        trip.start - 14,
+        trip.start,
+      );
+      return;
+    }
     const length = Math.abs(points[leg + 1] - points[leg]);
     const asphalt = leg !== 1;
     if (asphalt && time >= trip.start) requested.add(road.node);

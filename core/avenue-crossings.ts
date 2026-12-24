@@ -6,6 +6,7 @@ import { avenues, crossSection } from "./avenue.ts";
 import { at, frame } from "./light-frame.ts";
 import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 import type { Walker } from "./crossing.ts";
+import { rest, type Rest } from "./rest-walk.ts";
 import type { Pose } from "./network.ts";
 
 type Body = Pose & { v?: number; bus?: number };
@@ -110,6 +111,7 @@ type Trip = WalkTrip & {
 // footway, then independently requests the other crossing from the refuge.
 export class AvenueCrossings {
   walkers: Walker[] = [];
+  resting: Rest[] = [];
   requested = new Set<number>();
   private promenade?: PromenadeWalkers;
   private trips: (Trip | undefined)[] = [];
@@ -126,6 +128,7 @@ export class AvenueCrossings {
     riders?: Body[],
   ) {
     this.walkers = [];
+    this.resting = [];
     this.requested.clear();
     const mall = this.area === "mall";
     if (
@@ -161,8 +164,29 @@ export class AvenueCrossings {
         travelled: 0,
         reverse: (mall || j < 3) && j % 2 === 1,
       });
-      if (time < trip.start) continue;
       const [from, to] = trip.reverse ? [pair[1], pair[0]] : pair;
+      if (time < trip.start) {
+        const { x, z } = from.outer,
+          { inner } = from;
+        this.resting.push(
+          rest(
+            {
+              x,
+              z,
+              yaw: Math.atan2(inner.z - z, inner.x - x),
+              style: mall ? 3 + id : j,
+              elevation: mall
+                ? undefined
+                : j >= radialStart
+                  ? radialFoot(radialArms[j - radialStart], from.outer)
+                  : avenueFoot(from.outer),
+            },
+            trip.start - 22 - j * 4,
+            trip.start,
+          ),
+        );
+        continue;
+      }
       const path = [from.outer, from.inner, to.inner, to.outer];
       const first = path[trip.leg],
         last = path[trip.leg + 1];
