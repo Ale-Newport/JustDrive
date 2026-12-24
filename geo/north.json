@@ -1,4 +1,16 @@
 {
+  "juan-carlos.jpg": [
+    "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455710,3109740,455940,3110000&WIDTH=2300&HEIGHT=2600&FORMAT=image/jpeg",
+    "930e056c3bac976bac3f61229153326204726d1b055cf0736b8780eec1b709cf"
+  ],
+  "juan-carlos18.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=455710,3109740,455940,3110000&WIDTH=2300&HEIGHT=2600&FORMAT=image/jpeg",
+    "56258a705863bd05baf30e51879c72c0ad66c4f5b20b8ea8bccb2ba9ff6b8083"
+  ],
+  "juan-carlos21.jpg": [
+    "https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=455710,3109740,455940,3110000&WIDTH=2300&HEIGHT=2600&FORMAT=image/jpeg",
+    "e745095e3a2cb4475da5587925ce4f5b71d9565f5a3c90dd9c3ba5bb2cd16ec7"
+  ],
   "gregorio.jpg": [
     "https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=455630,3109600,455850,3109820&WIDTH=2200&HEIGHT=2200&FORMAT=image/jpeg",
     "3443154279f2e3152330efc3b0809680e0fcdacfdefba06686a172373acc652b"
