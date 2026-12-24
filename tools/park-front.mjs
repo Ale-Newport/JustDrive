@@ -2875,7 +2875,14 @@ try {
         }
         const path = view.world.park;
         const lamps = view.world.lamps;
+        let walls;
+        if (!low && rain && night && name === "diegoPilarMimosaVioleta") {
+          const { checkWallLight } =
+            await import("/tools/check-wall-light.mjs");
+          walls = checkWallLight(view);
+        }
         return {
+          walls,
           light: {
             altitude: view.solar.altitude,
             power: lamps.power.value,
@@ -4686,6 +4693,11 @@ try {
                 occupied: 0,
               },
       );
+    if (row.walls)
+      for (const sample of row.walls) {
+        assert.ok(sample.red > 70 && sample.variation < 8 && sample.error < 9);
+        assert.equal(sample.clipped, 0);
+      }
     if (row.coverage) assert.equal(row.coverage.gaps.length, 0);
     if (row.contrast) {
       assert.equal(

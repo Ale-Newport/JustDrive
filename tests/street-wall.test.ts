@@ -324,3 +324,25 @@ test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de 
     doors > 500 && sloped > 200 && low > 0.3 && high < 1.2 && worst < 0.14,
   );
 });
+test("Fachadas · la normal que recibe los faros apunta al exterior en ambos sentidos del contorno", () => {
+  const group = new Batch();
+  group.architecture = true;
+  const blocks = [
+    [62, 458120, 99510, 458210, 99510, 458210, 99590, 458120, 99590],
+    [62, 458120, 99590, 458210, 99590, 458210, 99510, 458120, 99510],
+  ];
+  for (const raw of blocks) building(group, raw, net, false);
+  const g = group.mesh().geometry;
+  const n = g.getAttribute("normal"),
+    v = g.getAttribute("position"),
+    w = g.getAttribute("front");
+  let checked = 0;
+  for (let i = 0; i < n.count; i++) {
+    if (!w.getZ(i)) continue;
+    const dot =
+      (v.getX(i) - 45816.5) * n.getX(i) + (v.getZ(i) - 9955) * n.getZ(i);
+    assert.ok(dot > 3.9);
+    checked++;
+  }
+  assert.equal(checked, 48);
+});

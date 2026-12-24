@@ -373,7 +373,8 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
         Y: number,
         v: number,
         col: number,
-      ) => b.quad(p(l, y, v), p(r, y, v), p(r, Y, v), p(l, Y, v), col);
+      ) =>
+        b.wallQuad(p(l, y, v), p(r, y, v), p(r, Y, v), p(l, Y, v), col, sign);
       panel(0, len, low, high, 0, inside ? 0xb5a490 : 0xe9d2b4);
       if (near && !inside) {
         panel(0, len, high - 0.16, high + 0.34, 0.016, 0xf5e2c6);

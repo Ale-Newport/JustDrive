@@ -367,6 +367,19 @@ export class Batch {
     this.tri(a, b, c, col);
     this.tri(c, d, a, col);
   }
+  private inward: number[] = [];
+  // The pane UVs and the compact wall attributes follow the direction
+  // of the footprint. Preserve that order and orient only the normal
+  // used to offset the receiver in the projector and sun shadow maps.
+  wallQuad(a: V, b: V, c: V, d: V, col: number, exterior: number) {
+    const from = this.xyz.length;
+    this.quad(a, b, c, d, col);
+    if (exterior <= 0 || from === this.xyz.length) return;
+    const intervals = this.inward;
+    if (intervals.at(-1) === from)
+      intervals[intervals.length - 1] = this.xyz.length;
+    else intervals.push(from, this.xyz.length);
+  }
   beam(a: V, b: V, r: number, c: number) {
     const [x, y, z] = a,
       [X, Y, Z] = b;
@@ -405,6 +418,12 @@ export class Batch {
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
+    if (this.inward.length) {
+      const normals = g.getAttribute("normal").array;
+      for (let j = 0; j < this.inward.length; j += 2)
+        for (let i = this.inward[j]; i < this.inward[j + 1]; i++)
+          normals[i] = -normals[i];
+    }
     const angled = this.angledParking,
       oval = this.ovalLights,
       field = this.field,
@@ -878,6 +897,18 @@ export class Batch {
         ${farinosLights}
         ${padLight}
         ${field ? streetContribution : ""}
+        ${
+          !road && !landmark
+            ? `
+        // Roll off very bright headlamp reflections on plaster at night.
+        // Scale all channels together to preserve the painted hue.
+        if(gcDusk>0. && gcLuminaire<.5 ${glazed ? "&& abs(gcPane.z)<.005" : ""} ${fronts ? "&& gcInterior.r<.002" : ""}){
+          float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+          float excess=max(0.,peak-.34);
+          outgoingLight*=1.-gcDusk*excess*excess/((excess+.63)*max(.34,peak));
+        }`
+            : ""
+        }
         if(gcLuminaire>.5){
           if(gcLuminaire<1.5) outgoingLight+=gcDusk*vec3(6.,4.7,3.1);
           else outgoingLight+=vec3(.93,.75,.49);
@@ -1026,7 +1057,8 @@ export function building(
       Y: number,
       o: number,
       c: number,
-    ) => b.quad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c);
+    ) =>
+      b.wallQuad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c, exterior);
     // The triangular structure has no verified residential frontage.
     if (deck?.src === "triangle") {
       panel(0, w, ground, top, 0, 0x928676);
@@ -1150,12 +1182,13 @@ export function building(
       const foot = (x: number, y: number) =>
         f(x, Math.min(top - layout.height + 0.57, y + 0.59), 0.04 * sign);
       const plinth = (u: number, v: number, p: number, q: number) =>
-        b.quad(
+        b.wallQuad(
           f(u, ground, 0.04 * sign),
           f(v, ground, 0.04 * sign),
           foot(v, q),
           foot(u, p),
           0x92867c,
+          sign,
         );
       plinth(0, w * 0.5, left, middle);
       plinth(w * 0.5, w, middle, right);
