@@ -656,8 +656,10 @@ export class View {
     d.fillStyle = "#192632";
     d.fillRect(0, 246, 512, 54);
     d.fillStyle = "#d8e6e9";
-    d.fillText(timeLabel(this.solar), 21, 281);
-    d.fillText(cars[car.index].name, 114, 281, 222);
+    // The stalk covers the lower left of the display in the driver's view.
+    // Keep the full time and the model name clear of its silhouette.
+    d.fillText(timeLabel(this.solar), 96, 281, 68);
+    d.fillText(cars[car.index].name, 183, 281, 199);
     d.fillText(Math.round(car.temp ?? 20) + " °C", 402, 281);
     this.dash.needsUpdate = true;
   }
