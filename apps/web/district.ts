@@ -1,3 +1,4 @@
+import { juanBand, juanPoint, juanRoads } from "../../core/juan-carlos.ts";
 import {
   gregorio,
   gregorioOutline,
@@ -94,6 +95,29 @@ export function district(net: Network) {
     estate = new Path2D(),
     paint = new Map<number, Path2D>(),
     gold = new Map<number, Path2D>();
+  const juanDeck = new Path2D(),
+    juanPaint = new Map<number, Path2D>();
+  for (const road of juanRoads) {
+    const n = Math.ceil((road.to - road.from) / 2);
+    for (const side of [-1, 1])
+      for (let i = 0; i <= n; i++) {
+        const u =
+          road.from + (road.to - road.from) * (side < 0 ? i / n : 1 - i / n);
+        const { mid, half } = juanBand(road, u);
+        const { x, z } = juanPoint(road, u, mid + side * half);
+        if (side < 0 && i === 0) juanDeck.moveTo(x, z);
+        else juanDeck.lineTo(x, z);
+      }
+    juanDeck.closePath();
+    for (const { a, b, width } of road.marks) {
+      const shape = juanPaint.get(width) ?? new Path2D();
+      const p = juanPoint(road, ...a),
+        q = juanPoint(road, ...b);
+      shape.moveTo(p.x, p.z);
+      shape.lineTo(q.x, q.z);
+      juanPaint.set(width, shape);
+    }
+  }
   const anchor = pilarPoint(0, 0);
   const roundabout = new Path2D(),
     medians = new Path2D(),
@@ -298,6 +322,14 @@ export function district(net: Network) {
       ctx.stroke(profesorDivider);
       ctx.restore();
       ctx.save();
+      ctx.fillStyle = "#717276";
+      ctx.fill(juanDeck);
+      ctx.strokeStyle = "#fcf5dd";
+      ctx.lineCap = "butt";
+      for (const [w, row] of juanPaint) {
+        ctx.lineWidth = w;
+        ctx.stroke(row);
+      }
       ctx.translate(gregorio.x, gregorio.z);
       ctx.fillStyle = "#717276";
       ctx.fill(roundabout);

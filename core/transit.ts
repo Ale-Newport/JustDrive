@@ -1,3 +1,4 @@
+import { juanSignal, juanWay } from "./juan-carlos.ts";
 import { gregorioWalk } from "./gregorio.ts";
 import { gregorioRoute, gregorioConflict } from "./gregorio-lanes.ts";
 import { riderSize } from "./cycling.ts";
@@ -146,6 +147,8 @@ export class BusPath {
   readonly gregorio?: {
     merge: number;
     inlet: number;
+    start: number;
+    indication: number;
     exit: number;
     edge: number;
   };
@@ -216,6 +219,15 @@ export class BusPath {
             ? ease((-u - 10) / 17) * ease((u + 65) / 21)
             : ease((u + 81) / 20) * ease((-u - 30) / 18);
           Object.assign(p, offset(p, 0, weight * (out ? q + 25.09 : 4.59 - q)));
+        }
+        // Draw the doors closer to the platform for the last metres.
+        const dock = juanWay(net.way(edge)[0]);
+        if (ring && dock) {
+          const { u } = frame(p, dock.pole);
+          Object.assign(
+            p,
+            offset(p, 0, 0.215 * ease((u + 26) / 16) * ease((18 - u) / 15)),
+          );
         }
         if (direction === line24) {
           const { u } = diegoFrame(origin);
@@ -329,10 +341,19 @@ export class BusPath {
     if (ring) {
       const inlet = edges[start - 1];
       const exit = ring.edges.at(-1)!.edge;
+      const startStation = this.crossings.find(
+        (c) => c.edge === inlet,
+      )!.station;
+      const endStation = this.crossings.find((c) => c.edge === exit)!.station;
       this.gregorio = {
+        start: startStation,
+        indication:
+          startStation +
+          (ring.leave * (endStation - startStation)) / ring.end -
+          13,
         merge: ring.merge,
         inlet,
-        exit: this.crossings.find((c) => c.edge === exit)!.station,
+        exit: endStation,
         edge: ring.edges.find((e) => net.way(e.edge)[9])!.edge,
       };
     }
@@ -635,6 +656,9 @@ export class Bus {
           : Math.abs(bend) > 0.42
             ? Math.sign(bend)
             : 0;
+    const ring = path.gregorio;
+    if (ring && a.travel >= ring.start - 6 && a.travel < ring.exit + 2)
+      a.indicator = Number(a.travel >= ring.indication);
     if (to < 65)
       limit = Math.min(
         limit,
@@ -683,8 +707,8 @@ export class Bus {
       if (d <= busBody.length / 2 + 2.2 || d >= 60) continue;
       const node = net.controls.get(net.to(crossing.edge))?.[1];
       const arch = archWalk(node);
-      const road = arch ?? gregorioWalk(node);
-      const ring = path.gregorio;
+      const avenue = juanSignal(node);
+      const road = arch ?? gregorioWalk(node) ?? avenue;
       const inlet = ring?.inlet === crossing.edge;
       const conflict = (p: Body) =>
         p !== a && ring && gregorioConflict(ring.merge, p, wet);
@@ -733,15 +757,17 @@ export class Bus {
           d < 9.7
         )
           continue;
-        const reserve = lights
-          ? -lights.stop + 0.43
-          : schoolCrossing(node)
-            ? schoolSetback(node!, crossing.edge) + 0.35
-            : crossingAt(node)
-              ? 4.85
-              : mallLines.has(node ?? 0)
-                ? mallReserve(node, path.at(crossing.station))
-                : 3.85;
+        const reserve = avenue
+          ? avenue.setback + 0.46
+          : lights
+            ? -lights.stop + 0.43
+            : schoolCrossing(node)
+              ? schoolSetback(node!, crossing.edge) + 0.35
+              : crossingAt(node)
+                ? 4.85
+                : mallLines.has(node ?? 0)
+                  ? mallReserve(node, path.at(crossing.station))
+                  : 3.85;
         remaining = Math.min(remaining, d - busBody.length / 2 - reserve);
       }
     }
@@ -1014,13 +1040,12 @@ export class Service {
         );
         // A streamed-in bus must have room to give way before the
         // zebra. Never insert it into the circulating lane or its exits.
-        if (path.gregorio) {
-          const approach = path.crossings.find(
-            (c) => c.edge === path.gregorio!.inlet,
-          )!;
-          if (start > approach.station - 32 && start < path.gregorio.exit + 15)
-            continue;
-        }
+        if (
+          path.gregorio &&
+          start > path.gregorio.start - 32 &&
+          start < path.gregorio.exit + 15
+        )
+          continue;
         const p = path.at(start);
         if (
           distance(player, p) < (first ? 14 : 125) ||

@@ -1,3 +1,4 @@
+import { juanRoads } from "../../core/juan-carlos.ts";
 import { archPole } from "../../core/archivero.ts";
 import { oldPitches } from "./pirez-rise.ts";
 import type { Trunk } from "../../core/contact.ts";
@@ -318,7 +319,9 @@ export function schoolArea(
         0,
         2.07,
       );
-      const pole = archPole(pos, stop.ref);
+      const pole =
+        archPole(pos, stop.ref) ??
+        juanRoads.find((r) => r.ref === stop.ref)?.pole;
       const p = pole ?? offset({ ...pos, yaw: pose.yaw }, 0, delta);
       platform(
         group,

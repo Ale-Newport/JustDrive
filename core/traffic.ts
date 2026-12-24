@@ -1,3 +1,5 @@
+import { at } from "./light-frame.ts";
+import { juanBar, juanSignal, juanWalk, juanLevel } from "./juan-carlos.ts";
 import { archTurn } from "./archivero-turn.ts";
 import { gregorio, manzanillaWalk } from "./gregorio.ts";
 import {
@@ -342,7 +344,11 @@ function passage(net: Network, i: number, time: number) {
   const s = signalPlan(net.controls.get(id)?.[1]);
   if (s) return progress(s, time);
   const t = stage(time, signalAxis(net, i));
-  const duration = Math.min(21, (width(net.way(i)) + 3) / 1.35);
+  const juan = juanSignal(node);
+  const duration = Math.min(
+    21,
+    (juan ? juanWalk(juan).span : width(net.way(i)) + 3) / 1.35,
+  );
   const walk = farinosWalk(net.controls.get(id)?.[1]);
   if (walk) {
     const dt = t - 30,
@@ -423,7 +429,10 @@ export class Traffic {
       // A new car rolls at 2 m/s. Leave the same 3.1 m resting distance
       // used by the queue solver, plus v² / (2a) at its 2.5 m/s² approach.
       const light = signalPlan(applies(net, i)?.[1]);
-      if (light && (1 - t) * net.len(i) < stopEdge(light, i) + 3.1 + 4 / 5)
+      if (
+        (light || juanBar(i)) &&
+        (1 - t) * net.len(i) < stopEdge(light, i) + 3.1 + 4 / 5
+      )
         continue;
       if (
         (schoolCrossing(applies(net, i)?.[1]) ||
@@ -556,7 +565,9 @@ export class Traffic {
         requested(applies(net, edge)?.[1]) ||
         passage(net, edge, time) !== null ||
         (controlled(applies(net, edge)) &&
-          signalPhase(net, edge, time) === "red"),
+          (juanBar(edge)
+            ? signalPhase(net, edge, time) !== "green"
+            : signalPhase(net, edge, time) === "red")),
       this.wet,
       this.cycles.riders,
     );
@@ -1944,6 +1955,18 @@ export function walker(net: Network, i: number, t: number) {
   if (walk) return flickPerson(walk, net.to(i), t);
   const s = signalPlan(net.controls.get(net.to(i))?.[1]);
   if (s) return traverse(s, u);
+  const juan = juanSignal(net.controls.get(net.to(i))?.[1]);
+  if (juan) {
+    const { mid, span } = juanWalk(juan);
+    const p = at(juan.mid, mid + (u - 0.5) * span, juan.axis);
+    return {
+      ...p,
+      yaw: juan.axis.yaw + Math.PI / 2,
+      distanceWalked: u * span,
+      crossingNode: juan.node,
+      elevation: juanLevel(p, juan.node)!,
+    };
+  }
   const platform = net.devices.nodes.get(net.to(i));
   const a = platform ?? net.point(i, 1),
     span = (platform ? platform.halfWidth * 2 : width(net.way(i))) + 3,

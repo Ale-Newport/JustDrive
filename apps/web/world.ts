@@ -1,3 +1,10 @@
+import { juanScene, juanFinish } from "./juan-carlos.ts";
+import {
+  juanBand,
+  juanSignal,
+  juanPoint,
+  juanTrim,
+} from "../../core/juan-carlos.ts";
 import { gregorioScene, gregorioFinish } from "./gregorio.ts";
 import {
   gregorioTrim,
@@ -608,6 +615,7 @@ export class Batch {
      ${penichetFinish}
      ${pilarFinish}
      ${gregorioFinish}
+     ${juanFinish}
      ${profesorFinish}
      ${feriaShader}`
          : ""
@@ -2042,6 +2050,16 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality,
       );
+    if (net.palmas && cx >= 285 && cx <= 286 && cz >= 62 && cz <= 64)
+      juanScene(
+        b,
+        props,
+        trees,
+        net,
+        inside,
+        this.wet ? 0x343b40 : asphalt,
+        this.quality,
+      );
     if (net.palmas && cx >= 285 && cx <= 286 && cz >= 63 && cz <= 64)
       gregorioScene(
         b,
@@ -2222,6 +2240,7 @@ export class World {
             raisedRoad(b, net, d, roadColor);
       const avenue = avenueEdge(r[0], a);
       const trim =
+        juanTrim(i, l) ??
         gregorioTrim(i, l) ??
         profesorTrim(i, l) ??
         pilarTrim(i, l) ??
@@ -2710,6 +2729,7 @@ export class World {
             !flickWalk(control[1]) &&
             !farinosZebras.has(control[1]) &&
             !mallZebras.has(control[1]) &&
+            !juanSignal(control[1]) &&
             !gregorioWalks.some((w) => w.node === control[1]) &&
             !schoolCrossing(control[1]) &&
             !net.devices.nodes.has(control[0]) &&
@@ -2769,29 +2789,46 @@ export class World {
           const lane =
             avenue && site ? crossSection(avenue, mounting - d) : undefined;
           const slip = site === slipSignal;
+          const jc = juanSignal(control[1]);
+          const mount = (side: number): V => {
+            const road = jc!,
+              u = road.mid - 3;
+            const section = juanBand(road, u);
+            const { x, z } = juanPoint(
+              road,
+              u,
+              section.mid + side * (section.half + 0.52),
+            );
+            trees.push({ x, z, radius: 0.075, fixture: "lamp" });
+            return [x, H(x, z) + 0.135, z];
+          };
           const local = signalMount(control[1], signed, net.node(control[0]));
           const arm = signalHead(
             group,
-            local
-              ? [local.x, H(local.x, local.z), local.z]
-              : f(
-                  mounting,
-                  lane
-                    ? lane.right + 0.48
-                    : slip
-                      ? 4.65
-                      : control[1] === 1868115706
-                        ? 4.82
-                        : post,
-                ),
+            jc
+              ? mount(1)
+              : local
+                ? [local.x, H(local.x, local.z), local.z]
+                : f(
+                    mounting,
+                    lane
+                      ? lane.right + 0.48
+                      : slip
+                        ? 4.65
+                        : control[1] === 1868115706
+                          ? 4.82
+                          : post,
+                  ),
             local?.yaw ?? yaw + (signed < 0 ? Math.PI : 0),
             crossing,
-            crossing && r[4] && !local
-              ? f(mounting, lane ? lane.left - 0.48 : slip ? -2.96 : -post)
-              : undefined,
+            jc
+              ? mount(-1)
+              : crossing && r[4] && !local
+                ? f(mounting, lane ? lane.left - 0.48 : slip ? -2.96 : -post)
+                : undefined,
           );
           this.signals.set(signed, arm);
-          if (!site && !farinosBars.has(control[1]))
+          if (!site && !jc && !farinosBars.has(control[1]))
             panel(
               signD - 0.64 * sg,
               signD - 0.31 * sg,

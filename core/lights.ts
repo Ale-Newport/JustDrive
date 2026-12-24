@@ -1,3 +1,4 @@
+import { juanBar } from "./juan-carlos.ts";
 import {
   at,
   frame,
@@ -59,7 +60,9 @@ export function barHalf(s: Site, dir: number) {
 // Reserve the leading paint edge when approaching a stop. Unmapped
 // controls retain their default clearance to the node.
 export function stopEdge(s: Site | undefined, dir: number) {
-  return setback(s, dir) + (s ? barHalf(s, dir) : 0);
+  return s
+    ? setback(s, dir) + barHalf(s, dir)
+    : (juanBar(dir) ?? setback(s, dir));
 }
 export const crossingLimits = [
   Math.min(...walk.dots[0].map((m) => m.lo)),

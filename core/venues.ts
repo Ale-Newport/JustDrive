@@ -1,3 +1,4 @@
+import { juanRoads } from "./juan-carlos.ts";
 import { gregorioWalks } from "./gregorio.ts";
 import { archIn, archOut, archAxis } from "./archivero.ts";
 import { hillPoint, bendPoint } from "./reina-talud.ts";
@@ -774,6 +775,16 @@ export const venues: (Point & {
     ...at(-141.8, -21.15, archAxis),
     road: at(-141.8, -21.15, archAxis),
   },
+  ...juanRoads.map((r, i) => ({
+    name: i
+      ? "Juan Carlos I · Las Ramblas y parada 404"
+      : "Juan Carlos I · Camelia y parada 403",
+    area: "Siete Palmas",
+    way: r.way,
+    x: r.pole.x,
+    z: r.pole.z,
+    road: at(r.mid - 38, 0, r.axis),
+  })),
 ];
 export function approach(net: Network, name: string) {
   const venue = venues.find((v) => v.name === name);

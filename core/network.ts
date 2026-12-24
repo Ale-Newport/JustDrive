@@ -1,4 +1,11 @@
 import {
+  juanSurface,
+  juanWay,
+  juanLane,
+  juanSupport,
+  juanHeight,
+} from "./juan-carlos.ts";
+import {
   gregorioContact,
   nearGregorio,
   gregorioHeight,
@@ -533,6 +540,7 @@ export class Network {
     const upper = way && upperWay(way[0]);
     const oval = way && this.diaz.size && diazUpper(way[0], p);
     const service = way?.[0] === sackWay;
+    const juan = way && juanSurface(way[0], p);
     const gregorio = way && nearGregorio(p);
     const profesor =
       way &&
@@ -545,6 +553,7 @@ export class Network {
     const diego = way?.[0] === diegoWay && Math.abs(p.z - 10683) < 59;
     const mouth = !!way && this.portals.has(i);
     const patches: Patch[] | undefined =
+      juan ||
       gregorio ||
       profesor ||
       pilar ||
@@ -723,6 +732,7 @@ export class Network {
           mallContact(shopping, point, p.yaw, patch, s.tread, steer, scale);
         if (school) schoolContact(point, p.yaw, patch, s.tread, steer, scale);
         if (doble) dobleContact(point, p.yaw, patch, s.tread, steer, scale);
+        if (juan) juanSupport(juan, point, p.yaw, patch, s.tread, steer, scale);
         if (gregorio)
           gregorioContact(point, p.yaw, patch, s.tread, steer, scale);
         if (profesor)
@@ -950,6 +960,15 @@ export class Network {
       if (palm) return palm;
       const section = upperIndex(r[0], i > 0 ? a.z : b.z);
       if (section >= 0) return upperLane(section, t, Math.sign(i));
+    }
+    const juan = lane && i > 0 && juanWay(r[0]);
+    if (juan) {
+      const pose = juanLane(juan, {
+        x: a.x + (b.x - a.x) * t,
+        z: a.z + (b.z - a.z) * t,
+        yaw,
+      });
+      if (pose) return pose;
     }
     if (lane && i > 0 && gregorioWays.has(r[0]))
       return gregorioLanePoint(a, b, t);
@@ -1216,6 +1235,15 @@ export class Network {
       z < 10565
     )
       h = profesorHeight(this, x, z, h);
+    if (
+      this.palmas &&
+      this.heights &&
+      x > 45740 &&
+      x < 45930 &&
+      z > 10042 &&
+      z < 10254
+    )
+      h = juanHeight(this, x, z, h);
     if (this.palmas && this.heights && nearGregorio({ x, z }))
       h = gregorioHeight(this, x, z, h);
     if (

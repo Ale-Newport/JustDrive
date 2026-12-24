@@ -1,3 +1,4 @@
+import juanSurvey from "../../core/juan-carlos.json";
 import { trees as gregorioTrees } from "../../core/gregorio.json";
 import { gregorioPavement } from "../../core/gregorio.ts";
 import { profesorMast } from "./profesor.ts";
@@ -90,6 +91,7 @@ import { hillSurvey } from "../../core/graderio.ts";
 // Green extent measured towards the road, not trunk or crown height.
 // Fit the envelope of the existing clusters rather than scaling the
 // trunk, roots or their collision cylinders.
+const juanTrees = new Set(juanSurvey.points.map((p) => p[0]));
 export const crownEdge = new Map<number, number>(
   [
     ...transects.hoya,
@@ -817,6 +819,7 @@ export function streets(
       const u = matiasFrame({ x, z }).u;
       if (u >= 38 && u <= 572) continue;
     }
+    if (id === 4546692966 || id === 13116623418) continue;
     if (id === 1046957684 || id === 1046957687) continue;
     if (kind === "tree" || kind === "palm") {
       if (x > 44950 && x < 45250 && z > 11118 && z < 11752) {
@@ -1036,13 +1039,22 @@ export function streets(
               : hoya
                 ? 3.29 + rand() * 0.86
                 : 1.55 + rand() * 2.2;
-      const radius = envelope?.radius ?? fallbackRadius;
-      const h = envelope
-        ? 3.42 + 1.12 * radius + rand() * 0.92
-        : radius * 0.83 +
-          (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
-          rand() * 1.5;
+      // Keep the signal lenses clear below the crowns on both approaches.
+      const avenueTree = juanTrees.has(id);
+      const pruned =
+        id === 11188367727 || id === 11188367699 || id === 11188367716;
+      const radius = pruned
+        ? Math.min(2.42, fallbackRadius)
+        : (envelope?.radius ?? fallbackRadius);
+      const h = pruned
+        ? 5.12 + radius * 0.93
+        : envelope
+          ? 3.42 + 1.12 * radius + rand() * 0.92
+          : radius * 0.83 +
+            (felo || hoya || lakeside || fondos ? 4.05 : 2.6) +
+            rand() * 1.5;
       const localTree = !!(
+        avenueTree ||
         parkEdges.has(id) ||
         (x > 46208 && x < 46432 && z > 11710 && z < 12240) ||
         circle ||
@@ -1073,6 +1085,7 @@ export function streets(
         felo ||
         fondos ||
         (hoya && station > -113 && station < 208) ||
+        avenueTree ||
         parkEdges.has(id) ||
         patios.lugo.trees.some((row) => row[0] === id)
       )

@@ -231,36 +231,44 @@ try {
         const { profesorPoint } = await import("/core/profesor-road.ts");
         const { archAxis } = await import("/core/archivero.ts");
         const { gregorioPoint } = await import("/core/gregorio.ts");
+        const juan = name.startsWith("diegoPilarJuan");
+        const { juanRoads } = await import("/core/juan-carlos.ts");
         const pointAt = (u, q) =>
-          name.startsWith("diegoPilarGregorio")
-            ? { ...gregorioPoint(u, q), yaw: 0 }
-            : name.startsWith("diegoPilarRingPaseo")
-              ? at(u, q, archAxis)
-              : /^diegoPilarRing[A-Z]/.test(name)
-                ? { ...profesorPoint(u, q), yaw: 0 }
-                : pilar
-                  ? pilarPoint(u, q)
-                  : name.startsWith("paseoFront")
-                    ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
-                    : doble
-                      ? doblePoint(u, q)
-                      : diego
-                        ? diegoPoint(u, q)
-                        : school && name.startsWith("sack")
-                          ? sackPoint(u, q)
-                          : school && name.startsWith("hill")
-                            ? hillPoint(u, q)
-                            : school && name.startsWith("pitch")
-                              ? courtPoint(u, q)
-                              : local
-                                ? at(u, q, local)
-                                : a
-                                  ? radial(a, u, q)
-                                  : at(
-                                      u,
-                                      q,
-                                      central || feria ? signal : homeSite,
-                                    );
+          juan
+            ? at(
+                u,
+                q,
+                juanRoads[Number(name.startsWith("diegoPilarJuan404"))].axis,
+              )
+            : name.startsWith("diegoPilarGregorio")
+              ? { ...gregorioPoint(u, q), yaw: 0 }
+              : name.startsWith("diegoPilarRingPaseo")
+                ? at(u, q, archAxis)
+                : /^diegoPilarRing[A-Z]/.test(name)
+                  ? { ...profesorPoint(u, q), yaw: 0 }
+                  : pilar
+                    ? pilarPoint(u, q)
+                    : name.startsWith("paseoFront")
+                      ? { x: valeriano.x + u, z: valeriano.z + q, yaw: 0 }
+                      : doble
+                        ? doblePoint(u, q)
+                        : diego
+                          ? diegoPoint(u, q)
+                          : school && name.startsWith("sack")
+                            ? sackPoint(u, q)
+                            : school && name.startsWith("hill")
+                              ? hillPoint(u, q)
+                              : school && name.startsWith("pitch")
+                                ? courtPoint(u, q)
+                                : local
+                                  ? at(u, q, local)
+                                  : a
+                                    ? radial(a, u, q)
+                                    : at(
+                                        u,
+                                        q,
+                                        central || feria ? signal : homeSite,
+                                      );
         const site = branch
             ? at(u, -branch.legs[0].lane, branch.site)
             : pilar
@@ -1243,13 +1251,17 @@ try {
         }
         if (
           school &&
-          /^diegoPilarRingPaseo(Anden|Guagua|Paradas)$/.test(name)
+          (juan || /^diegoPilarRingPaseo(Anden|Guagua|Paradas)$/.test(name))
         ) {
           const { Traffic } = await import("/core/traffic.ts");
           const { Bus, busPaths } = await import("/core/transit.ts");
           const tr = new Traffic(net, 0, 85, rain);
           for (const path of busPaths(net)) {
-            const stop = path.stops.find((s) => s.ref === 597 || s.ref === 606);
+            const stop = path.stops.find((s) =>
+              juan
+                ? s.ref === 403 || s.ref === 404
+                : s.ref === 597 || s.ref === 606,
+            );
             tr.service.runs.push(new Bus(path, stop.station - 26, 3.8));
           }
           for (let j = 0; j < 600; j++) {
@@ -1910,6 +1922,10 @@ try {
           const { checkStreetLight } =
             await import("/tools/check-street-light.mjs");
           coverage = checkStreetLight(view.world, low);
+        }
+        if (name === "diegoPilarJuan403Plan") {
+          const { checkJuan } = await import("/tools/check-juan.mjs");
+          coverage = checkJuan(view.world, net);
         }
         if (name === "diegoPilarGregorioPlan") {
           const { checkGregorio } = await import("/tools/check-gregorio.mjs");
@@ -3005,6 +3021,72 @@ try {
           [-324, 181, 1.2],
           23,
         ],
+        [
+          "diegoPilarJuan403Plan",
+          19390,
+          2,
+          [-14, -8, 134],
+          [-14, -8.01, 0],
+          23,
+        ],
+        [
+          "diegoPilarJuan403Entrada",
+          19387,
+          2,
+          [-55, 2.1, 1.56],
+          [-23, 1.6, 1.22],
+          23,
+        ],
+        [
+          "diegoPilarJuan403Parada",
+          19390,
+          2,
+          [11, -1, 3.55],
+          [27, 4.7, 1.37],
+          23,
+        ],
+        [
+          "diegoPilarJuan403Puertas",
+          19390,
+          2,
+          [37, 7.63, 1.73],
+          [24, 4.67, 1.43],
+          23,
+        ],
+        ["diegoPilarJuan403Cruce", 19390, 2, [-16, 9, 7], [-30, -1, 1], 23],
+        [
+          "diegoPilarJuan403Mediana",
+          19390,
+          2,
+          [3, -12, 16],
+          [-26, -9.6, 1.5],
+          23,
+        ],
+        [
+          "diegoPilarJuan404Parada",
+          100015,
+          2,
+          [19, 7.43, 2.1],
+          [41, 4.8, 1.38],
+          23,
+        ],
+        [
+          "diegoPilarJuan404Puertas",
+          100015,
+          2,
+          [53, 7.26, 1.68],
+          [38, 4.64, 1.48],
+          23,
+        ],
+        [
+          "diegoPilarJuan404Cruce",
+          100014,
+          2,
+          [-19, 3.4, 1.63],
+          [8, 3.1, 1.08],
+          23,
+        ],
+        ["diegoPilarJuan404Vista", 100014, 2, [-47, -4, 23], [6, -8, 1], 23],
         ["diegoPilarGregorioPlan", 229004, 2, [0, 0, 124], [0, -0.01, 0], 23],
         ["diegoPilarGregorioVista", 229004, 2, [-28, 66, 34], [1, 1, 1], 23],
         [
@@ -4482,6 +4564,10 @@ try {
       assert.ok(Math.min(...row.contrast) > 15);
     }
     const archWay = {
+      19387: 31538779,
+      19390: 31538779,
+      100014: 246155244,
+      100015: 246155244,
       229004: 1327239083,
       20883: 32879957,
       20884: 32879957,

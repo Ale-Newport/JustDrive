@@ -1,3 +1,4 @@
+import { juanRoads } from "../../core/juan-carlos.ts";
 import { gregorioWalks } from "../../core/gregorio.ts";
 import { archCrossings as archWalks } from "../../core/archivero.ts";
 import { albahacaWalk } from "../../core/albahaca-norte.ts";
@@ -428,13 +429,14 @@ export class Island {
         albahacaWalk,
         ...archWalks,
         ...gregorioWalks,
+        ...juanRoads.map((r) => ({ axis: r.axis, u: r.mid, half: 5.8 })),
       ]) {
         const p = at(u, 0, axis),
           x = X(p.x),
           y = Y(p.z);
         const a = Math.abs(Math.sin(axis.yaw)),
           b = Math.abs(Math.cos(axis.yaw));
-        const margin = [...archWalks, ...gregorioWalks].some(
+        const margin = [...archWalks, ...gregorioWalks, ...juanRoads].some(
           (w) => w.axis === axis,
         )
           ? 7.4

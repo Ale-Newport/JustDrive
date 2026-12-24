@@ -1,3 +1,4 @@
+import { juanBand, juanRoads, juanPoint } from "../core/juan-carlos.ts";
 import { archTurn } from "../core/archivero-turn.ts";
 // node --import tsx tools/gregorio-drive.mjs [--full]
 import assert from "node:assert/strict";
@@ -102,7 +103,24 @@ function run(key, point, length, speed, turn = false) {
     JSON.stringify({ key, count, length, maxError, minLoad, minRim, onPaint }),
   );
 }
-if (process.argv.includes("--albahaca")) {
+if (process.argv.includes("--juan")) {
+  for (const road of juanRoads) {
+    for (const lane of [-1, 0, 1]) {
+      const point = (s) => {
+        const u = road.from + 4 + s;
+        const { mid, half } = juanBand(road, u);
+        return juanPoint(road, u, mid + (lane * half * 2) / 3);
+      };
+      run(
+        "Juan Carlos I " + road.ref + " / " + lane,
+        point,
+        road.to - road.from - 8,
+        25,
+        true,
+      );
+    }
+  }
+} else if (process.argv.includes("--albahaca")) {
   for (const [edge, next] of [
     [-57046, -57045],
     [20883, 57045],
