@@ -216,6 +216,9 @@ function pilarPlan() {
   // released. Brake at the first 10 m indication so the front of the
   // compact stays behind the line 20 m from the initial reference.
   if (
+    has("--mimosa-454") ||
+    has("--mimosa-506") ||
+    has("--gardenia") ||
     has("--ojeda") ||
     has("--ojeda-nardo") ||
     has("--ojeda-norte") ||

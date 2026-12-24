@@ -189,7 +189,10 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
         .click();
     }
     await click("settings");
-    await page.locator('[data-key="quality"]').selectOption("2");
+    const quality = process.argv.includes("--low") ? "0" : "2";
+    const detail = page.locator('[data-key="quality"]');
+    await detail.selectOption(quality);
+    assert.equal(await detail.inputValue(), quality);
     await page.keyboard.press("Escape");
     await click("weather");
     await click("water");
@@ -459,6 +462,7 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
         console.log(
           JSON.stringify({
             launch,
+            quality: Number(quality),
             sample,
             ...result,
             startSpeed: speed,

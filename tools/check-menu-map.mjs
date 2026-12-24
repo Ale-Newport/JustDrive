@@ -78,6 +78,9 @@ try {
         "Domingo Rodríguez Ojeda · Desde Las Ramblas",
         "Domingo Rodríguez Ojeda · Desde Nardo",
         "Domingo Rodríguez Ojeda · Desde Juan Carlos I norte",
+        "Mimosa · Hacia la parada 454",
+        "Mimosa · Hacia la parada 506",
+        "Gardenia · Cruce con Mimosa",
       ].map((q) => map.search(q)[0]?.edge);
       const rows = [];
       for (const width of [1360, 761, 760, 390]) {
@@ -370,7 +373,7 @@ try {
         [
           25535, -25537, -224676, 188756, 25534, 25532, -25533, 25530, -25532,
           30840, -30840, 20884, 20889, 20883, 20889, 19390, 56575, 19387,
-          100014, 100012, 100015, 159648, 19377,
+          100014, 100012, 100015, 159648, 19377, 56859, -56863, 56957,
         ],
       );
       assert.equal(r.divider, 19);

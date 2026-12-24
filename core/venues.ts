@@ -1,3 +1,4 @@
+import { mimosaAxis } from "./mimosa.ts";
 import { ojedaWalks } from "./ojeda.ts";
 import { juanRoads } from "./juan-carlos.ts";
 import { gregorioWalks } from "./gregorio.ts";
@@ -785,6 +786,28 @@ export const venues: (Point & {
     ...at(-32, 0, ojedaWalks[k].axis),
     road: at(-32, 0, ojedaWalks[k].axis),
   })),
+  {
+    name: "Mimosa · Hacia la parada 454",
+    way: 159437280,
+    area: "Siete Palmas",
+    ...at(36, 2.8, mimosaAxis),
+    road: at(36, -0.14, mimosaAxis),
+  },
+  {
+    name: "Mimosa · Hacia la parada 506",
+    way: 159437280,
+    area: "Siete Palmas",
+    ...at(146.5, -0.97, mimosaAxis),
+    road: at(146.5, 0.32, mimosaAxis),
+    reverse: true,
+  },
+  {
+    name: "Gardenia · Cruce con Mimosa",
+    way: 159554238,
+    area: "Siete Palmas",
+    ...at(91.28, -38, mimosaAxis),
+    road: at(92.83, -38, mimosaAxis),
+  },
   ...juanRoads.map((r, i) => ({
     name: i
       ? "Juan Carlos I · Las Ramblas y parada 404"
