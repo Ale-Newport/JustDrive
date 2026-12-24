@@ -51,6 +51,20 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Rasante y tráfico en la glorieta de Albahaca
+
+La [rasante](../core/profesor-grade.ts) parte de 72 muestras del modelo del terreno de 5 m sobre una circunferencia de 19,5 m de radio. El muestreo interior limita la influencia del talud oriental. Una curva cúbica periódica cierra la vuelta. Las aproximaciones de Archivero y Albahaca se enlazan mediante curvas de Hermite. Para la curva de Albahaca se filtran también las alturas a lo largo de la calzada. La caída radial del 1,1 % es una hipótesis del simulador.
+
+En el [tablero](../apps/web/profesor.ts) la isleta es un hueco. Los mismos contornos definen el límite de la calzada, los bordillos y el apoyo en los rebajes. La altura estimada pasa de 148 a 19 mm en el centro de los dos rebajes. Se mantiene la respuesta de las ruedas sobre la pintura mojada con una altura física máxima de 1 mm. La separación de 16 mm que usa el dibujo evita el parpadeo de la pintura sobre el asfalto.
+
+Los [nueve recorridos](../core/profesor-lanes.ts) unen tres entradas y tres salidas, incluidos los retornos. En Albahaca y Profesor Reina el nodo común del grafo se desdobla en dos tangentes para el tráfico. La IA sigue el carril exterior y calcula el punto de detención sobre la curva ya suavizada. Las guaguas de la [línea 35](../core/transit.ts) anticipan los dos giros junto a Albahaca para dejar espacio al voladizo. La reserva de paso sigue el ángulo hasta la incorporación física. El conductor que ya circula por el anillo puede avanzar cuando la guagua espera detrás del ceda. Falta modelar decisiones de cambio de carril y contrastar el radio de giro y la espera con observaciones reales.
+
+## Cubierta parcial del parabrisas
+
+El [cálculo de lluvia](../core/rainfall.ts) proyecta cada tablero siguiendo la velocidad de caída y el viento. Recorta los intervalos cubiertos sobre una línea horizontal de 1,65 m en el parabrisas y une los solapamientos. En los huecos integra la exposición de la boca del túnel en tres puntos por intervalo. Esto permite simular la junta entre dos losas, una entrada oblicua o una cubierta que termina a mitad de la luna.
+
+Los [limpiaparabrisas](../core/wipers.ts) mantienen la película de lluvia y el tiempo de abrigo por separado en tres franjas de 55 cm. Se interpola en coordenadas del cristal antes de aplicar el barrido de ambas escobillas. Los dos modos de [dibujo de las gotas](../apps/web/weather.ts) comparten estos datos. La inclinación vertical de cada parabrisas y los aleros que carecen de geometría en el mapa siguen pendientes.
+
 ## Rasante de Profesor Reina y agua por rueda
 
 El extremo sur aprovecha los últimos 17 m de 25530 y continúa por 25531, 25532 y 25533. La guía y la calzada se enlazan con 25534 manteniendo la tangente en los empalmes. Se conserva la pendiente longitudinal del modelo de terreno suavizado y se atenúa el efecto transversal de la ladera. La línea donde se detiene el vehículo se referencia al nodo de la red. La boca del rebaje, las marcas y el recorrido a pie se referencian al paso medido. Mezclar ambos orígenes altera los márgenes de frenado hasta 84 cm.
@@ -69,7 +83,7 @@ Las funciones específicas de la GC-23 y del ramal tienen precedencia en el pavi
 
 En la [estela de las guaguas](../apps/web/spray.ts) cada emisión conserva su velocidad horizontal. Para una racha constante durante un fotograma se integra la diferencia respecto al viento con una tasa de 2,35 s⁻¹, también durante la fracción del fotograma en que nace la gota. Las gotas grandes siguen además una parábola vertical. La niebla fina se emite a 40 Hz desde los dos neumáticos traseros, dura hasta 2,4 s y usa una reserva circular de 768 muestras. La superposición de densidades se convierte en exposición mediante `1 − exp(−suma)`.
 
-El centro del parabrisas y dos puntos a 62 cm de él conservan depósitos independientes. La interpolación se hace sobre el cristal, de modo que mirar a un lado no cambia de lugar la estela. El barrido y la refracción se aplican después. Esta intensidad visual carece de unidades y no se utiliza para evaluar la conducción.
+Para las salpicaduras, el centro del parabrisas y dos puntos a 62 cm de él conservan depósitos independientes. La interpolación se hace sobre el cristal, de modo que mirar a un lado no cambia de lugar la estela. El barrido y la refracción se aplican después. Esta intensidad visual carece de unidades y no se utiliza para evaluar la conducción.
 
 ## Giros de Reina Mercedes y pasos de Felo
 

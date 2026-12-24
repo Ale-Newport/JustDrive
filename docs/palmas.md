@@ -476,7 +476,28 @@ En el mapa ampliado se dibuja la isleta que enlaza Profesor Reina, Albahaca y la
 
 El [ajuste de la isleta](../geo/profesor_ring.py) parte de los tres recortes del talud. Se buscaron máximos de luminosidad en 720 radios y se ajustó un círculo con una función de pérdida que limita la influencia de valores extremos. El centro obtenido en máxima actualidad queda en 455937,28 y 3109546,24 m de EPSG 4083. Los radios ajustados fueron de 17,348 m en máxima actualidad, 17,349 en 2021 y 17,367 en 2018. El percentil 95 del residuo radial fue de 0,159, 0,170 y 0,145 m, respectivamente. Son residuos de ajuste dentro de las imágenes.
 
-El perfil de contraste a lo largo de la calzada se compara entre vuelos para [recuperar las discontinuas](../core/profesor-ring.json). Se aceptaron 19 intervalos coincidentes en al menos dos imágenes. Quince se dibujan según máxima actualidad y cuatro según 2021. Se rechazó el contorno claro de un coche que cubre parte de la pintura. El ancho gráfico de los trazos y el límite exterior son aproximaciones. El eje de la red, entre 19,24 y 23,77 m del centro, no coincide con la línea discontinua. La selección de vías, la cobertura de datos, la navegación y la conducción siguen usando el grafo. Queda por ajustar el pavimento en 3D y resolver los carriles de entrada y salida.
+El perfil de contraste a lo largo de la calzada se compara entre vuelos para [recuperar las discontinuas](../core/profesor-ring.json). Se aceptaron 19 intervalos coincidentes en al menos dos imágenes. Quince se dibujan según máxima actualidad y cuatro según 2021. Se rechazó el contorno claro de un coche que cubre parte de la pintura. El ancho de los trazos es aproximado. El eje de la red, entre 19,24 y 23,77 m del centro, se mantiene para seleccionar vías, navegar y calcular cobertura. La [calzada de la escena](../core/profesor-road.ts) y el mapa detallado comparten el contorno, las cuñas, los cuatro triángulos, las nueve diagonales y las tres líneas de cesión.
+
+Para estimar el borde exterior se buscó la primera cresta de contraste dentro de una banda de 25,30 a 26,20 m desde el centro. Se usaron sectores de dos grados en cuatro partes sin accesos. La tabla recoge los radios medianos en metros. El ángulo aumenta desde el este hacia el sur.
+
+| Arco | Sectores con señal en máxima actualidad | Máxima actualidad | 2021 | 2018 |
+| --- | ---: | ---: | ---: | ---: |
+| −30° a 50° | 34 | 25,75 | 25,80 | 25,75 |
+| 100° a 170° | 35 | 25,70 | 25,75 | 25,70 |
+| 200° a 240° | 18 | 25,65 | 25,70 | 25,65 |
+| 270° a 280° | 5 | 25,85 | 25,90 | 25,85 |
+
+Se distinguieron seis trazos de cesión en Profesor Reina, nueve en Archivero y cuatro en Albahaca. Dos trazos cortos en máxima actualidad se completaron según la posición de 2021. Las conexiones entre arcos y bocas, los anchos de acera y la forma de los triángulos y las cuñas se interpretaron sobre las imágenes.
+
+En la isleta se representan cuatro palmeras y el [poste central](https://www.openstreetmap.org/node/11170775649). Se conserva la torre del tendido al este. El árbol 11170773680 figura en los datos importados y las imágenes históricas. Se omitió de la escena porque en máxima actualidad no se distingue una copa en ese lugar. La especie, las alturas, las seis luminarias y el tratamiento del jardín son estimaciones visuales. Quedan por contrastar la vegetación y las instalaciones sobre el terreno.
+
+### Paso de Albahaca hacia Aulaga
+
+La [extracción de Albahaca](../geo/albahaca_norte.py) usa tres recortes de 1.500 × 1.700 píxeles a 10 cm de PNOA del IGN, con las consultas y las huellas SHA-256 en [el registro de fuentes](../geo/north.json). La referencia es el [nodo 4278326025](https://www.openstreetmap.org/node/4278326025) de la [vía 44886592](https://www.openstreetmap.org/way/44886592). El eje local se orienta hacia la glorieta. El paso se midió en perfiles de brillo longitudinales y transversales. Se detectaron doce franjas y dos barras en máxima actualidad y en 2021. En 2018 solo superaron el filtro las diez franjas centrales y las dos barras.
+
+Se midieron por separado la dirección, los extremos y el área de cuatro bandas en la curva de aproximación. Solo se aislaron con ese procedimiento en máxima actualidad. El resultado se guarda en [las mediciones del paso](../core/albahaca-norte.json). Se representan como pintura. La ortofoto no permite deducir un resalto.
+
+En ambos taludes se usaron [2.574 celdas de un metro](../core/albahaca-talud.json) para distribuir piedras y matas, evitando la calzada y el pie de la torre. Una sombra, la tierra y una roca pueden dar intensidades parecidas. Las celdas orientan la apariencia general y no permiten contar plantas. Siguen pendientes los pasos y la configuración completa de las aceras de Archivero.
 
 ### Urbanización Residencial Reina Mercedes
 

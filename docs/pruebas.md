@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## Glorieta de Albahaca y cubierta parcial del cristal
+
+El 24 de diciembre de 2026 se reprodujeron las [mediciones de los tres vuelos](palmas.md#isleta-entre-profesor-reina-y-albahaca) y la malla de luz para 4.074 estructuras. Pasaron 710 pruebas de Node, cuatro de Python, la compilación, Ruff y Prettier en los archivos revisados. Vite mantiene el aviso por módulos de más de 500 kB. Los recorridos se hicieron en el simulador y las distancias se refieren a sus guías y cajas de colisión.
+
+### Ruedas y geometría
+
+Se corrigió un roce de una rueda en la boca de Albahaca y se sustituyó el estrechamiento provisional por un tablero continuo hasta el del cruce de Aulaga. Una primera unión solapaba la acera preexistente. La [sonda sobre los triángulos](../tools/check-profesor.mjs) detectó el escalón de unos 14 cm. La malla actual usa la sección de encuentro de Aulaga para ambos extremos de esa unión.
+
+La [prueba del núcleo](../tests/profesor-ring.test.ts) recorrió las nueve combinaciones de entrada y salida a intervalos máximos de 25 cm. En 54.948 planos de apoyo de los doce vehículos, los máximos absolutos fueron 9,88 % longitudinal, 3,34 % transversal y 4,09 mm de torsión entre apoyos, redondeados hacia arriba. Se probaron 3.552 posiciones de contacto centradas en las líneas de cesión, el paso de doce franjas, las dos barras y las cuatro bandas. En todas se detectó pintura, con menor adherencia simulada en mojado que el asfalto mojado.
+
+En [864 recorridos](../tools/profesor-drive.mjs) se combinaron las doce carrocerías, los nueve itinerarios, consignas de 14 y 21 km/h, seco o película de 3 mm y paso continuo o con detención. El controlador de prueba acciona dirección, acelerador y freno. Reduce la consigna antes de girar. Se integraron cuatro pasos a 120 Hz por cada decisión de control. La desviación máxima del centro fue de 34,83 cm, la carga mínima de rueda superó 1.189 N y en los ensayos con detención el margen longitudinal mínimo del parachoques fue de 1,065 m respecto a la línea. No hubo contactos con bordillos. El tramo de Albahaca incluye el enlace 30839, la curva, las bandas y el paso.
+
+### Prioridades de la glorieta
+
+En [1.404 encuentros de dos coches](../tools/profesor-flow.mjs), se alternaron el orden de actualización, el firme, las entradas, las salidas y trece desfases entre −18 y 18 s. La separación mínima de las carrocerías fue de 1,49 m. Todos los pares completaron el recorrido en un máximo de 74,3 s desde la primera salida. Se mantuvo además un vehículo del jugador en el anillo durante 15 s ante cada incorporación, en ambos estados del firme. En los seis ensayos el agente se detuvo y después reanudó la marcha.
+
+En el paso de Albahaca se hicieron 224 ensayos de llegada de un peatón desde la acera con un vehículo en uno de los dos sentidos. En 152 se observó una detención. En esos casos el menor margen del parachoques hasta la barra fue de 70,5 cm. La persona y el vehículo terminaron en los 224.
+
+![Un vehículo espera a la línea 35 al pie de Profesor Reina con lluvia nocturna en el simulador](media/profesor-guagua.jpg)
+
+Al cambiar la guía, el primer ensayo de la 35 superó el límite de dirección y el voladizo barría el borde del giro. Se adelantó la maniobra y se conservó la espera ante el paso. La prueba de la carrocería de 10,4 m compara su rectángulo con los segmentos próximos del bordillo alto cada 10 cm en ambos trayectos. En 60.956 comparaciones el margen menor fue de 11,2 cm. Con el paso ocupado, el margen mínimo delante de la barra fue de 76,75 cm en cuatro ensayos.
+
+En el primer [ensayo mixto](../tools/profesor-bus.mjs) hubo un contacto en mojado y posteriormente un bloqueo recíproco cuando el coche confundió con un líder a la guagua detenida en Archivero. Se amplió la anticipación por el arco y se corrigió esa espera. Con 41 desfases de −20 a 20 s acabaron 984 encuentros de coche y guagua desde accesos distintos y 82 de dos guaguas de la 35. Las menores separaciones entre cajas fueron de 70,2 y 50,4 cm. No se midieron las esperas reales de la línea.
+
+### Imagen, mapa y lluvia
+
+Se comprobaron en Chrome 13 cámaras con día seco y lluvia nocturna en dos calidades, 52 vistas sin bloqueo. En cada planta de la glorieta se consultaron 29.693 puntos de calzada, 3.600 de carriles circulares, 1.225 de pintura, 515 por cada lado del bordillo, 2.880 del jardín y 2.103 de apoyo peatonal. La mayor discrepancia vertical fue de 19,99 mm en el paso. Se comprobó también la planta contigua de Profesor Reina. En el mapa se ampliaron los límites de dibujo y se reservó espacio para evitar que las etiquetas taparan el paso. Se leyeron los 19 intervalos circulares, los 19 trazos de cesión y las 18 marcas de Albahaca en ocho combinaciones de ancho y densidad de pantalla.
+
+En la [prueba de lluvia](../tests/rainfall.test.ts) se muestrearon los dos sentidos de la GC-23 bajo Cronista Martín Moreno y los dos tableros superiores, con tres vientos. De 21.636 tercios de cristal examinados, 135 quedaron parcialmente cubiertos. La diferencia máxima respecto a 500 trayectorias por tercio en las muestras de contraste fue de 0,001 de la anchura del tercio. Se verificaron la inversión izquierda y derecha, una junta simulada, el solape de cubiertas y la boca de la GC-309 en oblicuo. Los dos limpiaparabrisas conservaron la fase y se comparó la recuperación de la película a 30 y 120 Hz. En Siete Palmas se repitieron las dos vistas de salpicaduras sobre Pintor Felo Monzón y los 32 casos de la pareja de peatones con dos guaguas en el semáforo.
+
+En Electron en el Apple M2 Max, a 1.920 × 1.080 y con lluvia nocturna desde Albahaca, el menú tardó 1,261 y 0,846 s. La carga posterior tardó 13,324 y 4,149 s con perfil nuevo y reutilizado. Se observaron 789 intervalos por inicio, con máximos de 25,1 y 27 ms durante las muestras de conducción y ningún enlace de programa posterior al arranque. Son dos sesiones breves en el mismo equipo. No se vació la caché del controlador.
+
+En la compilación local con la última revisión del cristal, Chrome arrancó y frenó dos veces en cada una de las salidas de Albahaca con lluvia nocturna y tráfico. Los informes registraron 18 y 16 m, sin calados ni incidencias. Se completaron también las seis sesiones de Edge, Firefox y WebKit desde Albahaca hacia la glorieta y desde Pintor Felo Monzón. Cada motor abrió el mapa, arrancó el coche y generó el informe. La prueba en Albahaca alcanzó de 22 a 23 km/h, y en Siete Palmas de 18 a 19 km/h. Ninguna de estas sesiones breves sustituye un recorrido completo por la ciudad.
+
+### Repetición de los ensayos de Albahaca
+
+Las dos últimas órdenes necesitan el servidor de desarrollo de JustDrive en el puerto 5173. Los recortes del IGN se verifican con sus huellas antes de la extracción.
+
+```sh
+.venv/bin/python geo/profesor_ring.py --check
+.venv/bin/python geo/albahaca_norte.py --check
+node --import tsx --test tests/profesor-ring.test.ts tests/rainfall.test.ts
+node --import tsx tools/profesor-drive.mjs --full
+node --import tsx tools/profesor-flow.mjs --full
+node --import tsx tools/profesor-bus.mjs --full
+node --import tsx tools/felo-phase.mjs
+node tools/check-menu-map.mjs
+node tools/park-front.mjs --saramago --night --rain diegoPilarRingPlan diegoPilarRingWalk diegoPilarRingBus diegoPilarTaludPlan
+```
+
 ## De la glorieta a Reina Mercedes
 
 El 24 de diciembre de 2026 se reprodujeron las mediciones de [los dos pasos de Profesor Reina](palmas.md#recta-y-talud-de-profesor-reina) y de los accesos de la urbanización. El mapa a doce aumentos mostró 14 trazos bajo los árboles, 12 franjas junto al talud y las 12 bandas. Se probaron las nueve salidas de la zona a 390, 760, 761 y 1.360 píxeles de ancho con densidades de pantalla 1 y 2.

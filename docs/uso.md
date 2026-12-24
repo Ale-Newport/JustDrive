@@ -4,6 +4,16 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Glorieta de Albahaca
+
+En **Conducción libre → Punto de partida**, escribe **Albahaca**. Elige **Glorieta de Profesor Reina** para acercarte desde el sur. La primera línea blanca está antes del paso de doce franjas. Más adelante se abre la calzada y aparece la cuña pintada junto al ceda el paso. Desde allí, la primera salida conduce a Profesor Reina y la siguiente a Archivero Joaquín Blanco Montesdeoca.
+
+![Una persona cruza por Albahaca delante de un vehículo detenido en el simulador](media/albahaca-norte.jpg)
+
+Con **Tráfico** activado, la línea 35 puede atravesar la glorieta. La llegada de la guagua depende del momento y de la posición del jugador. Prueba la cámara de cabina con **C** y alterna entre día seco y lluvia nocturna para comparar la visibilidad de las marcas y los reflejos de las luces de freno.
+
+Para recorrer el otro sentido, elige **Albahaca · Cuatro bandas hacia Aulaga**. Las cuatro marcas están en el carril contrario. El [mapa ampliado](palmas.md#isleta-entre-profesor-reina-y-albahaca) permite seguir la curva y localizar los tres accesos. La altura de los bordillos y la colocación de la señalización vertical son aproximadas.
+
 ### Profesor Reina desde la glorieta
 
 En **Conducción libre → Punto de partida**, escribe **Profesor Reina**. Estas cuatro salidas permiten recorrer la recta en ambos sentidos.
@@ -17,7 +27,7 @@ En **Conducción libre → Punto de partida**, escribe **Profesor Reina**. Estas
 
 ![Las bandas en ambos carriles, la fila de árboles y el muro al pie de la ladera](media/reina-talud.jpg)
 
-En el mapa ampliado, sigue la calle en dirección a Albahaca para ver [la isleta y las discontinuas del anillo](palmas.md#isleta-entre-profesor-reina-y-albahaca). La escena 3D de la glorieta usa todavía la calzada general.
+En el mapa ampliado, sigue la calle en dirección a Albahaca para ver [la isleta y las discontinuas del anillo](palmas.md#isleta-entre-profesor-reina-y-albahaca).
 
 Activa el tráfico y acércate despacio en vista de cabina. Comprueba los huecos entre los vehículos aparcados y observa cuándo termina de cruzar la persona que sale del lado de los árboles. Con lluvia se aprecia el reflejo del firme y cambia la adherencia cuando una rueda pisa la pintura. [Qué se pudo medir y qué se estimó](palmas.md#recta-y-talud-de-profesor-reina).
 
