@@ -1,3 +1,4 @@
+import { ramblas } from "../../core/ramblas.ts";
 import { juanBand, juanPoint, juanRoads } from "../../core/juan-carlos.ts";
 import {
   gregorio,
@@ -221,6 +222,15 @@ export function district(net: Network) {
         color: raw[0] >= 186 ? "#ae6a56" : raw[0] >= 93 ? "#b79676" : "#927664",
         line: false,
       });
+    }
+    for (const { raw, floors } of ramblas) {
+      const points: number[][] = [];
+      for (let j = 1; j < raw.length; j += 2)
+        points.push([raw[j] / 10, raw[j + 1] / 10]);
+      shape(
+        points,
+        floors === 0 ? "#789a9f" : floors >= 7 ? "#a86049" : "#b4977c",
+      );
     }
     for (const { ring, floors } of block.parts)
       shape(

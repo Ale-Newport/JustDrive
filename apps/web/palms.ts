@@ -1,3 +1,4 @@
+import lasRamblas from "../../core/ramblas.json";
 import * as T from "three";
 import { streetBounds } from "./street-bounds.ts";
 import survey from "../../core/palms.json";
@@ -40,7 +41,24 @@ export const parkPalms = [
   [7.54, 12.21, 4.36, 2.4],
   [1.34, 48.95, 4.52, 2.6],
 ];
+const ramblasHeights = new Map(lasRamblas.trees.map(([node, h]) => [node, h]));
+export const ramblasTree = (node: number) => ramblasHeights.has(node);
 export function pilarPalm(id: number) {
+  // Maximum vegetation height in a 3 m disk in the first LiDAR coverage.
+  // Palms seen in later flights may postdate those returns. Keep a visual
+  // minimum for small or absent returns and allow for the crown above.
+  const h = ramblasHeights.get(id);
+  if (h !== undefined) {
+    const facade = id < 12051716450,
+      garden = id >= 12051716450 && id <= 12051716452;
+    const radius = facade
+      ? 1.54 + 0.09 * (id % 4)
+      : garden
+        ? 2.36
+        : 2.06 + 0.17 * (id % 5);
+    const height = Math.max(facade ? 3.25 : 4.48, h - 0.78) + 0.24 * (id % 4);
+    return { radius, height, ...palmShadow(radius) };
+  }
   // Four crown silhouettes in the latest flight. The tree species,
   // trunk heights and frond lengths here are visual estimates.
   if (id >= 11170773676 && id <= 11170773679) {

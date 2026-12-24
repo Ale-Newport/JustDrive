@@ -1,4 +1,5 @@
-import { streetBlocks, archContours } from "../core/archivero-blocks.ts";
+import { cityBlocks, ramblasPart } from "../core/ramblas.ts";
+import { archContours } from "../core/archivero-blocks.ts";
 // Derive a street-level ambient light atlas from map-261220 + lp-1.
 // No illumination values are measured. Run node --import tsx tools/skylight.mjs.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -58,7 +59,8 @@ function raster(row, override) {
     (x - x0) / pitch,
     (z - z0) / pitch,
   ]);
-  const roof = override ?? floor + buildingHeight(row, net);
+  const roof =
+    override ?? ramblasPart(row)?.top ?? floor + buildingHeight(row, net);
   let used = false;
   for (
     let j = Math.max(0, Math.ceil(lo));
@@ -99,7 +101,7 @@ for (
     const rows = JSON.parse(
       gunzipSync(readFileSync("public/world/tiles/" + x + "_" + z + ".bin")),
     );
-    streetBlocks(rows).forEach(add);
+    cityBlocks(rows).forEach(add);
   }
 Object.values(net.palmas.city.additions).forEach((parts) => parts.forEach(add));
 // The projected solid angle below an elevation alpha is sin²(alpha)

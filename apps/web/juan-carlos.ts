@@ -1,3 +1,4 @@
+import { plazaModule } from "../../core/ramblas.ts";
 import type { Network } from "../../core/network.ts";
 import type { Trunk } from "../../core/contact.ts";
 import { at, frame } from "../../core/light-frame.ts";
@@ -16,7 +17,7 @@ import { streetPole } from "./street-pole.ts";
 import { treeWell } from "./hoya.ts";
 
 export const juanFinish = `
-if(gcPosition.x>45740. && gcPosition.x<45930. && gcPosition.z>10042. && gcPosition.z<10254.){
+if(gcPosition.x>45740. && gcPosition.x<45992. && gcPosition.z>10030. && gcPosition.z<10254.){
  vec2 dp=gcPosition.xz-vec2(45812.6,10155.4);
  vec2 p=vec2(dot(dp,vec2(-.56225,.82697)),dot(dp,vec2(-.82697,-.56225)));
  bool east=p.y< -9.45;
@@ -34,6 +35,16 @@ if(gcPosition.x>45740. && gcPosition.x<45930. && gcPosition.z>10042. && gcPositi
     float light=gcNoise(sod*.63)*.38+.4*dust+.22*tips;
     float dry=smoothstep(.55,.79,.64*gcNoise(sod*.34)+.36*dust);
     diffuseColor.rgb*=mix(vec3(.64,.77,.57),vec3(1.37,1.04,.74),dry)*(.55+.69*light-.17*detail*(1.-tips));
+ }
+ if(east && distance(vColor.rgb,vec3(.3467,.34191,.31399))<.004){
+    vec2 tiled=mat2(.95385,.30029,-.30029,.95385)*(p-vec2(60.7,16.3))/${plazaModule.toFixed(5)};
+    vec2 bay=floor(tiled);
+    float module=mod(bay.x+bay.y,2.);
+    vec2 grid=tiled*9.;
+    vec2 rim=abs(fract(grid)-.5);
+    float joint=smoothstep(.467,.5,max(rim.x,rim.y))*detail;
+    float light=.82+.17*dust+.09*hash2(floor(grid));
+    diffuseColor.rgb*=light*(1.-joint*.45)*mix(vec3(.58,.62,.65),vec3(1.13,1.11,1.07),module);
  }
  if(distance(vColor.rgb,vec3(.53948,.46208,.3467))<.006){
     vec2 uv=vec2(along,p.y)*2.65;
@@ -66,6 +77,7 @@ if(gcPosition.x>45740. && gcPosition.x<45930. && gcPosition.z>10042. && gcPositi
  }
 }
 `;
+const forecourtCuts = [11.4, 13.8, 16, 18.5];
 const ends = [-70, -45, -11, 19, 53, 78];
 const lights = [
   [-58, -14, 22, 55, 82],
@@ -168,7 +180,21 @@ export function juanScene(
           lip(u, span(u)),
           strip ? 0x718049 : 0xc2b59f,
         );
-        if (side > 0)
+        if (side > 0 && index === 1 && m >= -86) {
+          // Reuse the two actual rear kerb vertices, including the flare
+          // behind stop 404. Subdivide across the steepest part of the MDT.
+          const extend = (d: number, q: number): V => pos(d, q, 0.166);
+          const edge = (d: number) => lip(d, span(d));
+          let e = edge(u),
+            g = edge(v);
+          for (const q of forecourtCuts) {
+            const next = extend(u, q),
+              last = extend(v, q);
+            b.quad(e, g, last, next, m < 60 ? 0xc2b59f : 0x9f9e98);
+            e = next;
+            g = last;
+          }
+        } else if (side > 0)
           b.quad(
             lip(u, span(u)),
             lip(v, span(v)),
@@ -176,6 +202,66 @@ export function juanScene(
             lip(u, span(u), -0.44),
             0x867665,
           );
+      }
+    }
+    if (index) {
+      // Continue through the open court to the long, oblique rear gallery.
+      // Keep all common boundaries on the same station grid across sectors.
+      for (let u = -5; u < 114; u++) {
+        const lines = (s: number) => {
+          const rim = 57 - 0.31 * Math.max(24, Math.min(60, s));
+          const end = 88.3 - 0.313 * s;
+          // Match the exact last cross-section including its back edge.
+          // Otherwise two different subdivisions form a T junction after
+          // conversion to Float32 at this easting.
+          const levels = [
+            juanBand(road, road.to).half + 3.05,
+            ...forecourtCuts,
+          ];
+          for (let q = 20.5; q <= 32.5; q += 2) levels.push(q);
+          for (let j = 1; j <= 9; j++)
+            levels.push(32.5 + ((rim - 32.5) * j) / 9);
+          for (let j = 1; j <= 17; j++)
+            levels.push(rim + ((end - rim) * j) / 17);
+          return levels;
+        };
+        const left = lines(u),
+          right = lines(u + 1);
+        for (let j = u < 60 ? 7 : u < 94 ? 4 : 0; j + 1 < left.length; j++) {
+          if (!owns(u + 0.5, (left[j] + right[j + 1]) * 0.5)) continue;
+          if ((u < 15 && left[j] > 51) || (u >= 110 && left[j] > 27)) break;
+          if (u === 113 || (u === 109 && j >= 9)) {
+            b.quad(
+              pos(u + 1, right[j], 0.166),
+              pos(u + 1, right[j + 1], 0.166),
+              pos(u + 1, right[j + 1], -1.1),
+              pos(u + 1, right[j], -1.1),
+              0x897e70,
+            );
+          }
+          if (u >= 94 && j === 0)
+            b.quad(
+              pos(u, left[j], 0.166),
+              pos(u + 1, right[j], 0.166),
+              pos(u + 1, right[j], -0.9),
+              pos(u, left[j], -0.9),
+              0x897e70,
+            );
+          const garden = u >= 24 && u < 60 && j >= 11 && j < 20;
+          b.quad(
+            pos(
+              u,
+              left[j],
+              u === road.to && j === 0
+                ? albahacaSlab(u - road.mid, 3.05)
+                : 0.166,
+            ),
+            pos(u + 1, right[j], 0.166),
+            pos(u + 1, right[j + 1], 0.166),
+            pos(u, left[j + 1], 0.166),
+            garden ? 0x718049 : 0x9f9e98,
+          );
+        }
       }
     }
     paintStrokes(b, pos, owns, road.marks);

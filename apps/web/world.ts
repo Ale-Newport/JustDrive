@@ -1,3 +1,5 @@
+import { cityBlocks, ramblasPart } from "../../core/ramblas.ts";
+import { ramblasBuilding, ramblasGates, ramblasPlaza } from "./ramblas.ts";
 import { juanScene, juanFinish } from "./juan-carlos.ts";
 import {
   juanBand,
@@ -11,7 +13,7 @@ import {
   gregorioWalks,
   gregorioWays,
 } from "../../core/gregorio.ts";
-import { streetBlocks, insideBuilding } from "../../core/archivero-blocks.ts";
+import { insideBuilding } from "../../core/archivero-blocks.ts";
 import { archResidence, archCourts } from "./archivero-blocks.ts";
 import { archCars } from "../../core/archivero.ts";
 import albahacaBank from "../../core/albahaca-talud.json";
@@ -1363,7 +1365,7 @@ export class World {
         read("tiles/" + k + ".gz", this.net.meta)
           .then((data) => {
             const rows = JSON.parse(strFromU8(data));
-            return k === "45_10" ? streetBlocks(rows) : rows;
+            return k === "45_10" ? cityBlocks(rows) : rows;
           })
           .catch((error) => {
             this.tiles.delete(k);
@@ -1730,6 +1732,8 @@ export class World {
         parts.cuts = tunnels;
         parts.overlay = overlay;
       }
+    let ramblasBatch: Batch | undefined;
+    const trees: Trunk[] = [];
     const footprints: Footprint[] = [];
     const key = cx * 512 + cz;
     const additions = net.palmas?.city.additions[key] || [];
@@ -1737,6 +1741,24 @@ export class World {
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
           if (mallIndex(pts) >= 0 || venueId(pts) || isWest(pts)) continue;
+          const part = ramblasPart(pts);
+          if (part) {
+            const gates = ramblasGates(part, net);
+            if (part.floors) footprints.push(footprint(gates?.ground ?? pts));
+            if (gates) footprints.push(footprint(gates.rail));
+            ramblasBatch ??= new Batch(sky, this.lamps);
+            ramblasBatch.architecture = true;
+            ramblasBuilding(
+              ramblasBatch,
+              part,
+              net,
+              this.quality > 0,
+              trees,
+              group,
+              gates,
+            );
+            continue;
+          }
           const station = forecourtBuilding(pts);
           if (station === 0 || station === 3) continue;
           footprints.push(footprint(pts));
@@ -1772,7 +1794,19 @@ export class World {
         }
       }
     if (budget && (await cancelled())) return;
-    const trees: Trunk[] = [];
+    if (ramblasBatch) {
+      const mesh = ramblasBatch.mesh(
+        undefined,
+        undefined,
+        true,
+        !!this.skyline,
+        undefined,
+        this.shopReflection,
+      );
+      mesh.name = "las-ramblas";
+      mesh.castShadow = true;
+      group.add(mesh);
+    }
     streets(
       group,
       b,
@@ -2050,7 +2084,9 @@ export class World {
         this.wet ? 0x343b40 : asphalt,
         this.quality,
       );
-    if (net.palmas && cx >= 285 && cx <= 286 && cz >= 62 && cz <= 64)
+    if (net.palmas && (cx === 286 || cx === 287) && (cz === 62 || cz === 63))
+      ramblasPlaza(props, net, inside, trees, this.quality > 0);
+    if (net.palmas && cx >= 285 && cx <= 287 && cz >= 62 && cz <= 64)
       juanScene(
         b,
         props,

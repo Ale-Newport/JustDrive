@@ -1,3 +1,4 @@
+import { ramblasPart } from "../../core/ramblas.ts";
 import { archPart } from "../../core/archivero-blocks.ts";
 import { distantWalls } from "./distant-walls.ts";
 import { expandUpperBlock } from "./hoya-alta.ts";
@@ -44,7 +45,8 @@ export function skylineGeometry(
     )
       return;
     const holes = wells(row),
-      precise = !!archPart(row);
+      part = ramblasPart(row),
+      precise = !!archPart(row) || !!part;
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {
       const u = row[i] / 10,
@@ -77,8 +79,9 @@ export function skylineGeometry(
       low = Math.min(low, elevation);
       high = Math.max(high, elevation);
     }
-    const top = (roof ?? high + h) - 0.13;
-    const drop = top - low + 12;
+    const top = (roof ?? part?.top ?? high + h) - 0.13;
+    const bottom = part?.floors === 0 ? top - 0.26 : low - 12;
+    const drop = top - bottom;
     const roofCorners: number[] = [];
     for (const contour of [ring, ...holes]) {
       for (const [j, v] of contour.entries()) {
@@ -92,13 +95,13 @@ export function skylineGeometry(
           top,
           v.y,
           v.x,
-          low - 12,
+          bottom,
           v.y,
           next.x,
           top,
           next.y,
           next.x,
-          low - 12,
+          bottom,
           next.y,
         );
         attributes.push(

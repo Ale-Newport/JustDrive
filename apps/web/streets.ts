@@ -29,6 +29,7 @@ import {
   buildPalms,
   palmSurvey,
   pilarPalm,
+  ramblasTree,
   parkPalms,
   palmShadow,
 } from "./palms.ts";
@@ -732,6 +733,22 @@ export function streets(
     if (estimate) {
       const x = coords[0] / 10,
         z = coords[1] / 10;
+      if (ramblasTree(id)) {
+        // Keep the frame of the planting pit parallel to the local tiles.
+        for (const [r, h, tone] of [
+          [0.85, 0.218, 0xccc6b5],
+          [0.69, 0.236, 0x514535],
+        ])
+          b.circle(
+            x,
+            H(x, z) + h,
+            z,
+            r,
+            tone,
+            (x, z) => H(x, z) + h + 0.018,
+            16,
+          );
+      }
       northPalms.push({ node: id, x, y: H(x, z) - 0.1, z, estimate });
       trunks.push({ x, z, radius: 0.14 + estimate.radius * 0.029 });
       continue;

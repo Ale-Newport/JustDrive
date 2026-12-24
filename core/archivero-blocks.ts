@@ -14,18 +14,18 @@ export function archPart(row: number[]) {
 
 // Apply the replacement atomically. A refreshed or already expanded tile
 // must never get a second set of walls, or lose an unmatched building.
-function replace(
+export function replaceBlocks(
   rows: number[][],
   data: { source: number[][]; parts: { raw: number[] }[] },
 ) {
-  const match = data.source.map((source) =>
-    rows.find((row) => row[1] === source[1] && same(row, source)),
+  const match = rows.filter((row) =>
+    data.source.some((s) => s[1] === row[1] && same(row, s)),
   );
   if (
-    match.includes(undefined) ||
-    rows.some(
-      (row) =>
-        candidates.has(row[1]) && data.parts.some((p) => same(p.raw, row)),
+    match.length !== data.source.length ||
+    data.source.some((s) => !match.some((row) => same(row, s))) ||
+    rows.some((row) =>
+      data.parts.some((p) => p.raw[1] === row[1] && same(p.raw, row)),
     )
   )
     return rows;
@@ -34,11 +34,11 @@ function replace(
     .concat(data.parts.map((p) => p.raw));
 }
 
-export const archBlocks = (rows: number[][]) => replace(rows, data);
+export const archBlocks = (rows: number[][]) => replaceBlocks(rows, data);
 // Each site can be upgraded independently when the complete original
 // set is present. A partial update to one need not suppress the other.
 export const streetBlocks = (rows: number[][]) =>
-  replace(archBlocks(rows), avenue);
+  replaceBlocks(archBlocks(rows), avenue);
 export const avenueResidence = (p: (typeof residences)[number]) =>
   avenue.parts.some((a) => a === p);
 

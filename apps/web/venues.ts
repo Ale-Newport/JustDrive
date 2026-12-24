@@ -633,6 +633,17 @@ if(gcPane.z < -.005){
   outside*=.07+.8*day;
   float reflection=.16+.64*pow(1.-facing,3.);
   vec3 lit=mix(hall,outside,reflection)+vec3(.10,.095,.082)*band;
+  if(gcPosition.z<10260. && gcPosition.x>45775. && gcPosition.x<46000.){
+    // Office shades and ceiling fittings vary by room, not by eye ray.
+    vec2 cell=vec2(floor(p.x/4.7),floor((gcPosition.y-gcPane.y*1.1)/3.1));
+    float state=hash2(cell);
+    float closed=smoothstep(.35,.68,state);
+    float blind=smoothstep(1.-1.74*closed,1.02-1.74*closed,gcPane.y-.09*slope.y/facing);
+    float slat=.81+.18*cos((gcPane.y-.09*slope.y/facing)*77.);
+    vec3 screen=mix(vec3(.091,.133,.154),vec3(.39,.36,.29),state)*(.16+.48*day)*slat;
+    lit=mix(lit*(.45+.51*state),screen,blind*.91);
+    lit=mix(lit,outside,.29+.3*pow(1.-facing,2.));
+  }
   outgoingLight=mix(outgoingLight,lit,.81);
 }
 `;
