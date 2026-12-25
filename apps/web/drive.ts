@@ -842,7 +842,12 @@ export async function drive(
         '<button data-touch="belt">Cinturón</button><button data-touch="start">Contacto</button><button data-touch="up">D</button><button data-touch="hand">F. mano</button><button data-touch="KeyP">P</button>';
     }
     $("touch").append(pad);
-  }
+  } else if (examiner)
+    // Without a keyboard there is no other way to fasten the belt.
+    $("touch").insertAdjacentHTML(
+      "beforeend",
+      '<div id="manoeuvre"><button data-touch="belt">Cinturón</button></div>',
+    );
   if (s.mode === 4) {
     $("keys").style.display = "block";
   }
@@ -853,7 +858,8 @@ export async function drive(
   let edge = start.edge,
     rough = false,
     paused = false,
-    belt = !prep,
+    // The examiner asks for the belt, so there it starts unfastened.
+    belt = !prep && !examiner,
     lights =
       !switches && !tunnel && !signals?.attempt.night && view.solar.dipped,
     turn = 0,

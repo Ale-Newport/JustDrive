@@ -27,7 +27,7 @@ En la misma página están los 25 ejercicios concretos y un resumen de las norma
 
 En **Examen** elige la duración y pulsa **Preparar recorrido**. Se sortean varios desde tu punto de partida y se usa el que reúne más situaciones distintas. **Sortear otro** cambia el recorrido.
 
-1. **Comprobaciones previas.** El examinador te pide accionar un mando o te hace una pregunta con tres respuestas. Contesta con 1, 2 o 3 o pulsando la opción.
+1. **Comprobaciones previas.** Empiezas sin cinturón. Abróchalo con **B**, o con el botón **Cinturón** en pantallas táctiles, antes de salir. Si no, cuenta como falta leve. El examinador te pide accionar un mando o te hace una pregunta con tres respuestas. Contesta con 1, 2 o 3 o pulsando la opción.
 2. **Conducción autónoma.** Te da un destino, la distancia y la dirección. El camino lo decides tú.
 3. **Conducción dirigida.** Te indica cada giro. Si te equivocas de calle, prepara otra ruta desde donde estés y no resta puntos.
 4. **Parada final.** Detente a la derecha, señaliza y deja puesto el freno de mano o la P.
