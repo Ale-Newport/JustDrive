@@ -33,6 +33,7 @@ execFileSync(
     "-DOUTPUT=" + dest,
     "tools/justdrive.nsi",
   ],
-  { stdio: "inherit" },
+  // Without a UTF-8 locale makensis stops with std::bad_alloc on macOS.
+  { stdio: "inherit", env: { ...process.env, LC_ALL: "en_US.UTF-8" } },
 );
 console.log(dest, files.length, "archivos");

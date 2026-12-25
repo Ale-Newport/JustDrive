@@ -42,11 +42,11 @@ La revisión cambia todas las calles del mapa, no una zona. En **Conducción lib
 
 - **Paisaje.** El terreno toma el color de la [ortofoto](docs/ingenieria.md#terreno-y-vegetación), que también decide cuántos árboles y matorrales hay en cada ladera.
 - **Carreteras equipadas.** Hay [298 carteles de destino](docs/ingenieria.md#señales-y-barreras-de-las-carreteras), hitos, radares, paneles de curva y 588 km de barreras con las que se puede chocar.
-- **Vida en las calles.** Las vías principales tienen [comercios que se encienden de noche](docs/ingenieria.md#comercios-tejados-y-azoteas), tejados en las medianías y azoteas con depósitos y antenas.
+- **Vida en las calles.** Las vías principales tienen [comercios que se encienden de noche](docs/ingenieria.md#comercios-tejados-y-azoteas), tejados en las medianías y azoteas con depósitos y antenas. Las farolas se reparten cada 30 m también en las [calles con coches aparcados a los dos lados](docs/ingenieria.md#aceras-y-aparcamiento), que estaban a oscuras.
 
 ![Avenida de Canarias en Vecindario, con comercios y aceras en el simulador](docs/media/isla-comercios.jpg)
 
-Pasaron la compilación, 886 pruebas de Node y cuatro de Python. El coche llegó a [los 21 municipios](docs/pruebas.md#rasantes-túneles-y-puentes-de-toda-la-isla) en seco y con lluvia sin recolocaciones. Se condujo en Chrome, Edge y WebKit. Firefox queda sin probar.
+Pasaron la compilación, 888 pruebas de Node y cuatro de Python. El coche llegó a [los 21 municipios](docs/pruebas.md#rasantes-túneles-y-puentes-de-toda-la-isla) en seco y con lluvia sin recolocaciones. Se condujo en Chrome, Edge y WebKit. Firefox queda sin probar.
 
 Los recorridos, las filas de coches aparcados, la anchura de las aceras, las alturas, las barreras, los comercios y el sitio de cada planta y cada cartel son estimaciones. No se han medido en la calle. Quedan cuatro cruces con poca altura y un solape entre carrocerías en 736 km de tráfico simulado. La posición de los postes y los tiempos de los semáforos no se ven en la foto. El aspecto sigue por debajo del de un simulador comercial como Euro Truck Simulator 2, con fachadas y vehículos generados por programa.
 

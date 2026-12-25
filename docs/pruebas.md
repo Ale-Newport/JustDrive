@@ -65,6 +65,10 @@ En tres cargas la versión nueva tardó entre 7,6 y 8,6 s, servida desde el prop
 
 En los once recorridos de Chrome y Edge el 95 % de los fotogramas duró 16,8 ms o menos, salvo en Mesa y López, con 33,3 ms. El más largo fue de 50 ms. Otro proyecto usaba el equipo durante estas medidas.
 
+Después se añadieron las farolas de las calles con aparcamiento a los dos lados y se repitieron de noche cuatro recorridos en Chrome. En Maspalomas, Vecindario y Telde el 95 % de los fotogramas duró 16,7 ms. En Mesa y López duró 33,4 ms, con un máximo de 66,7.
+
+![Avenida de Gran Canaria de noche, con farolas y coches aparcados en el simulador](media/isla-noche.jpg)
+
 ### Edificios
 
 Parte de las calles residenciales, en longitud, con un edificio a menos de unos 25 m. El criterio no es el mismo que el de la [tabla anterior](#edificios-que-faltan-en-el-mapa).

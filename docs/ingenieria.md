@@ -74,6 +74,8 @@ Fuera del rectángulo medido de Siete Palmas, [core/pavements.ts](../core/paveme
 
 La acera mide 2,3 m y se prolonga hasta la fachada si está a menos de 7,6 m. Donde caben, se añaden plazas en línea de 2,05 m. Sus extremos se abren en chaflán y las de dos tramos seguidos se unen en las curvas. OpenStreetMap no indica qué calles tienen aparcamiento. La ocupación, el modelo y la separación de cada plaza son fijos y estimados.
 
+Donde el mapa no tiene farolas, [core/street-lamps.ts](../core/street-lamps.ts) las reparte cada 30 m a lo largo de toda la calle, aunque el mapa la divida en muchos tramos. Se ponen junto al bordillo o detrás de los coches aparcados, lejos de los pasos de peatones, y cambian de lado donde no hay acera. Antes no había ninguna en las calles con aparcamiento a los dos lados. Su posición es estimada.
+
 ## Marcas viales leídas en la ortofoto
 
 El mapa sitúa los pasos de peatones y las líneas de STOP con varios metros de error, y le faltan muchos. Los [programas de geo/paint](../geo/paint/README.md) los buscan en la ortofoto PNOA de toda la isla, a 26 cm por píxel, y guardan el resultado en [core/paint.json](../core/paint.json). No se ha calcado Google Maps, porque sus condiciones lo prohíben.
@@ -1422,4 +1424,4 @@ Los agentes cercanos avanzan a 30 Hz, siguen su [circuito](#circuitos-del-tráfi
 
 ## Paquete de instalación para Windows
 
-Después del empaquetado con win32-x64, ejecuta `node tools/windows.mjs release/build-XXXXXX/JustDrive` con la carpeta de la compilación Windows. Requiere NSIS 3, probado con 3.13. Se puede ajustar la ruta del binario con MAKENSIS y el directorio de recursos con NSISDIR. El asistente escribe en el perfil local, registra un acceso de inicio y genera una lista explícita de archivos para desinstalar. No borra perfiles ni directorios recursivamente. Para probar una versión publicada ejecuta [desktop.yml](../.github/workflows/desktop.yml) en la revisión con el mismo número de versión.
+Después del empaquetado con win32-x64, ejecuta `node tools/windows.mjs release/build-XXXXXX/JustDrive` con la carpeta de la compilación Windows. Requiere NSIS 3, probado con 3.13. En macOS el comando fija un idioma UTF-8, porque sin él makensis se detiene. Se puede ajustar la ruta del binario con MAKENSIS y el directorio de recursos con NSISDIR. El asistente escribe en el perfil local, registra un acceso de inicio y genera una lista explícita de archivos para desinstalar. No borra perfiles ni directorios recursivamente. Para probar una versión publicada ejecuta [desktop.yml](../.github/workflows/desktop.yml) en la revisión con el mismo número de versión.

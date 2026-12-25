@@ -277,6 +277,7 @@ import { crossingGround } from "./street-gait.ts";
 import { Crowd } from "./crowd.ts";
 import { slopes } from "./embankments.ts";
 import { Roadside } from "../../core/roadside.ts";
+import { streetLamps } from "../../core/street-lamps.ts";
 import {
   type Front,
   hasShops,
@@ -2728,6 +2729,7 @@ export class World {
         room: (x, z) => !field || field.wall(x, z) > 0.3,
         paved: (x, z) => !!field?.onPavement(x, z, -0.1),
       };
+    const mappedLamps = props.lamps.map(([x, , z]) => ({ x, z }));
     this.roadside ??= new Roadside(net);
     for (const i of nearby) {
       await rest();
@@ -2899,12 +2901,14 @@ export class World {
       const kerbed = !!field && street(net, i),
         houses =
           kerbed &&
-          [-1, 1].some((side) =>
-            field.onPavement(
-              a.x + (cos * l) / 2 - side * sin * (w / 2 + 1),
-              a.z + (sin * l) / 2 + side * cos * (w / 2 + 1),
-            ),
-          );
+          // Behind the parked cars where there are.
+          [-1, 1, -1 - bayWidth, 1 + bayWidth].some((out) => {
+            const q = out + (Math.sign(out) * w) / 2;
+            return field.onPavement(
+              a.x + (cos * l) / 2 - sin * q,
+              a.z + (sin * l) / 2 + cos * q,
+            );
+          });
       const urban = field
         ? houses
         : r[3] >= 4 &&
@@ -2912,6 +2916,30 @@ export class World {
           !r[8] &&
           (surface < 4 ||
             ["both", "left", "right", "yes"].includes(r[12].sidewalk));
+      // Lamp posts stand next to the kerb and hang over the roadway.
+      const lampPost = (d: number, q: number, half: number) => {
+        const over = Math.sign(q) * half;
+        b.beam(f(d, q), f(d, q, 6.4), 0.065, 0x494e4a);
+        b.beam(
+          f(d, q, 6.4),
+          f(d, over - Math.sign(q) * 0.67, 6.8),
+          0.07,
+          0x41494e,
+        );
+        b.beam(
+          f(d, over - Math.sign(q) * 0.66, 6.8),
+          f(d, over - Math.sign(q) * 1.42, 6.8),
+          0.14,
+          streetLens(0xffefd1),
+        );
+        props.lamps.push(f(d, over - Math.sign(q) * 1.04, 6.6));
+      };
+      if (field && urban)
+        for (const lamp of streetLamps(net, field, i, mappedLamps)) {
+          if (!inside(lamp.x, lamp.z)) continue;
+          lampPost(lamp.d, lamp.q, w / 2);
+          trees.push({ x: lamp.x, z: lamp.z, radius: 0.075, fixture: "lamp" });
+        }
       const own = !measured(net.point(i, 0.5)),
         [centre, edging] = own
           ? longLines(r, urban)
@@ -3228,6 +3256,7 @@ export class World {
             );
           const frontageWalk = hoya && a.z >= 10962 && a.z < 11570;
           if (
+            !field &&
             !frontageWalk &&
             urban &&
             d >= 3 &&
@@ -3236,36 +3265,9 @@ export class World {
             sign === 1 &&
             (!crossing || d < 202)
           ) {
-            // Lamp posts stand next to the kerb.
-            // Rows of parked cars move the kerb.
-            const rows = [0.6, 0.6 + bayWidth].find((o) => {
-                const [x, , z] = f(d, q + o);
-                return field?.onPavement(x, z, 0.4);
-              }),
-              back = field ? (rows ?? 0.6) : 1.24,
-              pos = f(d, q + back * sign);
-            if (rows)
-              trees.push({
-                x: pos[0],
-                z: pos[2],
-                radius: 0.075,
-                fixture: "lamp",
-              });
-            if (
-              field
-                ? rows
-                : net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5
-            ) {
-              b.beam(pos, f(d, q + back, 6.4), 0.065, 0x494e4a);
-              b.beam(f(d, q + back, 6.4), f(d, q - 0.67, 6.8), 0.07, 0x41494e);
-              b.beam(
-                f(d, q - 0.66, 6.8),
-                f(d, q - 1.42, 6.8),
-                0.14,
-                streetLens(0xffefd1),
-              );
-              props.lamps.push(f(d, q - 1.04, 6.6));
-            }
+            const pos = f(d, q + 1.24);
+            if (net.nearest({ x: pos[0], z: pos[2] }, 10).d > w / 2 + 0.5)
+              lampPost(d, q + 1.24, w / 2);
           }
           if (boulevard) {
             // Keep both pavements continuous around the platforms. Extend
