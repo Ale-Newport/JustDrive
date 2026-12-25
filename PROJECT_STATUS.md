@@ -1,6 +1,6 @@
 # Estado de JustDrive
 
-**Versión 0.4.1 en la web y en las aplicaciones de Windows y macOS. Entrega integral pendiente.** [Web](https://ale-newport.github.io/JustDrive/) · [Distribución](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.4.1) · [Datos de Las Palmas y pruebas](docs/palmas.md). La red sigue en map-261220. La capa lp-1 se distribuye con el código y [gc-mdt-1](docs/relieve.md) se descarga por separado durante la preparación. Los recursos y modelos son originales o proceden de las fuentes indicadas. Sigue pendiente alcanzar el nivel de calidad visual, dinámica y de contenidos solicitado.
+**Versión 0.5.0 en la web y en las aplicaciones de Windows y macOS. Entrega integral pendiente.** [Web](https://ale-newport.github.io/JustDrive/) · [Distribución](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.5.0) · [Datos de Las Palmas y pruebas](docs/palmas.md). La red sigue en map-261220. La capa lp-1 se distribuye con el código y [gc-mdt-1](docs/relieve.md) se descarga por separado durante la preparación. Los recursos y modelos son originales o proceden de las fuentes indicadas. Sigue pendiente alcanzar el nivel de calidad visual, dinámica y de contenidos solicitado.
 
 ## Estado de los criterios de entrega
 
@@ -36,6 +36,10 @@ La revisión cambia todas las calles del mapa, no una zona. En **Conducción lib
 - **Puentes y pasos inferiores.** De 577 cruces a distinto nivel, [573 dejan ahora 4,5 m o más](docs/ingenieria.md#cruces-a-distinto-nivel). Al principio eran 136.
 - **Firme sin escalones.** Las 244.884 aristas de la red se calculan como [una sola superficie](docs/ingenieria.md#una-sola-superficie-para-toda-la-red). No queda ningún escalón de más de 10 cm en un metro ni ningún bache de más de 20 cm, salvo los [reductores de velocidad](docs/pruebas.md#firme-sin-escalones).
 - **Rasantes.** Las autopistas ya no suben y bajan con la ladera, los [viaductos que faltaban en el mapa](docs/ingenieria.md#rasantes-viaductos-y-túneles) están añadidos y el terreno no asoma por el asfalto.
+- **Fachadas y paisaje.** Las casas tienen [huecos con fondo, balcones, persianas y revoco envejecido](docs/ingenieria.md#fachadas), el asfalto muestra rodadas y las laderas y montañas tienen más relieve.
+- **Casas y manzanas.** Las manzanas que el mapa dibuja como un solo edificio son ahora [hileras de casas distintas](docs/ingenieria.md#fachadas), con garajes, rejas y pretiles. Los bloques en ladera se escalonan. Es una estimación.
+- **Carrocerías.** Los doce coches tienen una [chapa continua](docs/ingenieria.md#carrocerías-tráfico-y-contacto), con juntas, pilares, faros y pilotos nuevos.
+- **Muretes entre calzadas.** Donde dos calzadas casi pegadas van a distinta altura hay un [murete de hormigón](docs/ingenieria.md#muretes-entre-calzadas), estimado.
 - **Entrada a los túneles.** En 454 de 1.049 recorridos por puentes y túneles el coche [saltaba a la calle de encima](docs/ingenieria.md#seguir-la-calle-a-su-altura). Quedan 18.
 - **Pasos, líneas y señales.** Están [medidos en la ortofoto](docs/ingenieria.md#marcas-viales-leídas-en-la-ortofoto) de toda la isla allí donde se ven.
 - **Edificios.** El [Catastro](docs/ingenieria.md#edificios-de-los-demás-municipios) aporta 118.540 volúmenes a los pueblos. En Teror, las calles residenciales con edificios cerca pasan del 6 al 92 %.

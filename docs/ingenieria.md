@@ -16,7 +16,7 @@ El mapa procede del [paquete fechado](https://github.com/Ale-Newport/JustDrive/r
 
 Para ejecutar desde el código fuente, instala el runtime oficial fijado mediante `node node_modules/electron/install.js` y luego usa `npm run desktop`. La distribución cruzada actual se prepara desde macOS con los archivos oficiales comprobados mediante sus huellas, ditto, plutil y codesign.
 
-Para obtener solo una aplicación local de prueba en Apple Silicon, usa `npm run build` y luego `node tools/package.mjs darwin-arm64 --preview`. El comando comprueba la firma local y muestra la ruta en release. El nombre contiene los primeros diez caracteres de la huella SHA-256 del HTML compilado, que referencia los fragmentos de Vite. Este identificador no comprueba el contenido completo del paquete. Se conservan las versiones anteriores. Para generar los archivos distribuibles se utiliza la variante sin `--preview`.
+Para obtener solo una aplicación local de prueba en Apple Silicon, usa `npm run build` y luego `node tools/package.mjs darwin-arm64 --preview`. El comando comprueba la firma local y sustituye `release/JustDrive.app`, la única aplicación que se conserva en la carpeta. El número de versión contiene los primeros diez caracteres de la huella SHA-256 del HTML compilado, que referencia los fragmentos de Vite. Este identificador no comprueba el contenido completo del paquete. Las carpetas intermedias se crean en `.cache/`, donde Spotlight no busca. Para generar los archivos distribuibles se utiliza la variante sin `--preview`.
 
 ```sh
 npm run build
@@ -108,11 +108,31 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --check
 ```
 
+## Fachadas
+
+En calidad media y alta, [house.ts](../apps/web/house.ts) reconstruye cada pared con huecos reales de 13 cm de fondo, alféizares, cajas de persiana, balcones de obra o de hierro, aparatos de aire acondicionado y bajantes. Una clave que sale de la posición de la casa elige su pintura entre 21 tonos y el resto de los rasgos, así que una casa no cambia entre visitas. El sombreador añade suciedad bajo los aleros y los alféizares, salpicaduras junto al suelo y el grano del revoco. Todo es una estimación: el mapa solo da la planta y la altura.
+
+El mapa dibuja muchas manzanas de casas adosadas como un solo edificio. `frontages` reparte sus lados largos y bajos en casas de unos 9 m, cada una con su pintura, su puerta y sus rasgos. La casa de una esquina ocupa los dos lados. En la isla son 11.380 manzanas y unas 95.300 casas. Uno de cada cinco edificios de este tipo se deja entero. En los bloques altos se conserva la pintura y se pone un portal cada 21 m, en 4.828 edificios. Las casas pueden tener garaje donde la calle es casi llana, rejas en las ventanas de la planta baja y un pretil de altura propia. La zona medida de Siete Palmas no cambia.
+
+Un edificio que salva más desnivel que tres cuartos de su altura se construye escalonado. `terraces`, en [skyline.ts](../apps/web/skyline.ts), corta la planta en franjas a lo largo de la pendiente y separa los brazos de las plantas en U. Afecta a 17.892 de los 194.379 edificios revisados. Antes, un bloque de cuatro plantas sobre el acantilado de Arguineguín formaba una pared de 99 m.
+
+Los edificios lejanos comparten ese reparto, usan la misma pintura y reciben el mismo sol, cielo y suelo que los cercanos. Antes tenían una luz fija y otros colores.
+
+![Casas adosadas, comercios y azoteas en la Avenida de Canarias de Vecindario](media/isla-casas.jpg)
+
+En calidad baja las ventanas se pintan sobre la pared. Hasta la 0.4.1 bastaba con un túnel en el sector de 160 m para que ninguna pared de ese sector tuviera ventanas, como en Fernando Guanarteme. Ahora solo afecta a las paredes que tocan el túnel.
+
 ## Comercios, tejados y azoteas
 
 [apps/web/town-front.ts](../apps/web/town-front.ts) viste los edificios fuera de la zona medida, en calidad media y alta. Las fachadas a menos de 11 m de una vía principal, o de 7,5 m de una calle, pueden tener locales con escaparate, toldo y rótulo. Los 16 rótulos son genéricos, como Panadería o Farmacia, sin marcas. De noche se encienden. Las casas bajas por encima de 260 m pueden llevar tejado a cuatro aguas, y las demás tienen azotea con casetón, depósito y antena. Dónde hay un comercio y cómo es cada cubierta son estimaciones fijas para cada edificio.
 
 Donde la calle queda muy por debajo de la casa, las ventanas continúan hasta la planta de la calle. Las papeleras, los contenedores y las farolas que el mapa sitúa en la calzada o en una plaza de aparcamiento se apoyan en la acera más cercana.
+
+## Muretes entre calzadas
+
+Donde dos calzadas casi se tocan y van a distinta altura, [ledges.ts](../core/ledges.ts) coloca un murete de hormigón en el borde de la más alta. Se exige que sean casi paralelas, que la separación no pase de 1,4 m y que el desnivel supere 30 cm. No se coloca donde otra calle las cruza ni donde se unen. En toda la isla son 10,2 km en 827 tramos. El asfalto que rellena el hueco queda a la altura de la calzada baja, porque antes subía en cuña y tapaba su línea. El murete es una estimación: la ortofoto no enseña qué separa las calzadas.
+
+![Murete entre las dos calzadas de la carretera general en Arguineguín](media/isla-murete.jpg)
 
 ## Terreno y vegetación
 
@@ -123,6 +143,8 @@ El mismo programa cuenta en cada cuadrado de 20 m la parte cubierta por árboles
 ```sh
 .venv/bin/python geo/aerial.py --fetch
 ```
+
+La acera termina ahora en un talud de tierra de hasta 3 m que baja hasta el terreno, en lugar de quedar en el aire. Las laderas usan ruido en tres dimensiones para no estirarse en las pendientes, y las montañas lejanas tienen barrancos y estratos dibujados por el sombreador. No representan los de cada montaña. La inclinación que separa la roca de la hierba se obtiene desde la cámara: con las coordenadas del mapa, redondeadas a 4 mm, la ladera salía punteada.
 
 ## Señales y barreras de las carreteras
 
@@ -1242,9 +1264,9 @@ El [reflejo del firme mojado](../apps/web/weather.ts) se calcula sobre un plano 
 
 ## Carrocerías, tráfico y contacto
 
-Las secciones del [frontal](../apps/web/front.ts) y el [habitáculo exterior](../apps/web/canopy-car.ts) se construyen en coordenadas locales con el eje delantero hacia −Z. Cada modelo fija la inclinación del parabrisas, la coronación, los pilares y la luneta mediante [su perfil](../core/body.ts). El plano del cristal central conserva la referencia óptica de la práctica de retrovisores de Hoya. Capó, calandra, tomas de aire y luces se proyectan sobre la misma superficie curva. Los faldones y embellecedores posteriores se ajustan tras el último eje para respetar el voladizo. La caja de contacto sigue excluyendo espejos y pequeños salientes. La suspensión y la dirección conservan sus pivotes en metros al escalar la carrocería.
+La [chapa](../apps/web/coach-skin.ts) es una sola superficie: el contorno en planta, recorrido por su longitud, y una sección vertical en cada punto con los pliegues de las puertas, los pasos de rueda y el hombro. Las normales se calculan en esa superficie y no en los triángulos, y por eso los reflejos no se quiebran. Las [juntas, los cristales, los pilares, el techo y los retrovisores](../apps/web/coachwork.ts), el [frontal](../apps/web/front.ts) y la [zaga](../apps/web/tail.ts) se apoyan en ella. Las doce formas son originales y no copian ningún modelo real. Los coches de tráfico de un mismo modelo comparten la geometría y cambian la pintura y la matrícula. Las piezas se construyen en coordenadas locales con el eje delantero hacia −Z. Cada modelo fija la inclinación del parabrisas, la coronación, los pilares y la luneta mediante [su perfil](../core/body.ts). El plano del cristal central conserva la referencia óptica de la práctica de retrovisores de Hoya. Capó, calandra, tomas de aire y luces se proyectan sobre la misma superficie curva. Los faldones y embellecedores posteriores se ajustan tras el último eje para respetar el voladizo. La caja de contacto sigue excluyendo espejos y pequeños salientes. La suspensión y la dirección conservan sus pivotes en metros al escalar la carrocería.
 
-El centro luminoso se calcula por área de los triángulos de una óptica y se refleja al otro lado. Se descarta la parte central de las tiras de posición. Los dos proyectores del jugador y el único haz combinado de cada coche cercano siguen la orientación del chasis desde delante del paragolpes. Son distribuciones sintéticas. La [sonda de la calle](../apps/web/reflections.ts) añade una película de suciedad cerca de las ruedas y rugosidad variable. Con lluvia, el relieve de las gotas modifica la normal según la posición en el panel. El efecto se atenúa a distancia y cuando la huella de un píxel supera el detalle. El agua de los paneles es visual y depende del clima seleccionado.
+El centro luminoso se calcula por área de los triángulos de una óptica y se refleja al otro lado. Se descarta la parte central de las tiras de posición. Los dos proyectores del jugador y el único haz combinado de cada coche cercano siguen la orientación del chasis desde delante del paragolpes. Son distribuciones sintéticas. La [sonda de la calle](../apps/web/reflections.ts) guarda también versiones reducidas de la imagen, para que el reflejo no forme grano donde la chapa se curva, y añade una película de suciedad cerca de las ruedas y rugosidad variable. Con lluvia, el relieve de las gotas modifica la normal según la posición en el panel. El efecto se atenúa a distancia y cuando la huella de un píxel supera el detalle. El agua de los paneles es visual y depende del clima seleccionado.
 
 En conducción libre, el identificador de cada turismo es el número de su [circuito](#circuitos-del-tráfico) y no cambia nunca. El [planificador](../core/traffic.ts), la vista, el radar de marcha atrás, la colisión, las guaguas y las repeticiones usan el mismo índice estable. Las muestras anteriores y los ejercicios de posiciones fijas conservan la selección por orden. La distancia de seguimiento rectilínea incluye la proyección de la carrocería precedente y la posición del centro de masa del jugador.
 
@@ -1428,4 +1450,4 @@ Los agentes cercanos avanzan a 30 Hz, siguen su [circuito](#circuitos-del-tráfi
 
 ## Paquete de instalación para Windows
 
-Después del empaquetado con win32-x64, ejecuta `node tools/windows.mjs release/build-XXXXXX/JustDrive` con la carpeta de la compilación Windows. Requiere NSIS 3, probado con 3.13. En macOS el comando fija un idioma UTF-8, porque sin él makensis se detiene. Se puede ajustar la ruta del binario con MAKENSIS y el directorio de recursos con NSISDIR. El asistente escribe en el perfil local, registra un acceso de inicio y genera una lista explícita de archivos para desinstalar. No borra perfiles ni directorios recursivamente. Para probar una versión publicada ejecuta [desktop.yml](../.github/workflows/desktop.yml) en la revisión con el mismo número de versión.
+Después del empaquetado con win32-x64, ejecuta `node tools/windows.mjs .cache/build-XXXXXX/JustDrive` con la carpeta de la compilación Windows. Requiere NSIS 3, probado con 3.13. En macOS el comando fija un idioma UTF-8, porque sin él makensis se detiene. Se puede ajustar la ruta del binario con MAKENSIS y el directorio de recursos con NSISDIR. El asistente escribe en el perfil local, registra un acceso de inicio y genera una lista explícita de archivos para desinstalar. No borra perfiles ni directorios recursivamente. Para probar una versión publicada ejecuta [desktop.yml](../.github/workflows/desktop.yml) en la revisión con el mismo número de versión.

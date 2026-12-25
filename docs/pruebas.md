@@ -1,5 +1,27 @@
 # Validación de JustDrive
 
+## Carrocerías y casas de cerca
+
+Revisión del 25 de diciembre de 2026, posterior a la de fachadas y muretes. Explican los cambios las secciones de [carrocerías](ingenieria.md#carrocerías-tráfico-y-contacto) y [fachadas](ingenieria.md#fachadas).
+
+* Pasan las 906 pruebas de Node. Seis son nuevas: chapa continua y simétrica en los doce coches, modelos que comparten forma y no color, garajes sin huecos en la pared, manzanas repartidas en casas y dos sobre bloques en ladera.
+* Las doce carrocerías conservan sus medidas exteriores: la mayor diferencia es de 1,2 mm de largo y 0,8 mm de alto. Un coche de tráfico tiene unos 24.000 triángulos, frente a unos 15.000 antes, y el conducible unos 86.000.
+* Al escalonar los bloques en ladera, cuatro de 17.892 pierden o solapan más del 8,4 % de su planta. El peor, el 36 %. Siguen sin escalonar al menos dos casas junto a un corte del terreno, con paredes de unos 60 m.
+* Se comparó con la compilación anterior en Fernando Guanarteme y en Vecindario, en calidad alta, a 1600 × 900 y con dos cargas alternadas de cada versión. Las dos mantienen 60 fotogramas por segundo, el límite de esa prueba. El arranque pasa de entre 8,3 y 9,9 s a entre 8,5 y 10,9 s, con el equipo ocupado por otros proyectos.
+* Se condujo por tres salidas en Chrome, dos en Edge de noche con lluvia y dos en WebKit 27.2, sin faltas ni errores de página. En Chrome y Edge son trayectos rectos de 34 a 94 m. En Guanarteme y Arguineguín el coche acaba casi parado contra el borde, igual que en la compilación anterior.
+* La aplicación para Apple Silicon, empaquetada como prueba, condujo a 94 fotogramas por segundo a 1920 × 1080 con el equipo muy cargado. No se han preparado los paquetes de Windows ni de Intel. Firefox no se ha probado.
+
+## Fachadas, laderas y muretes
+
+Revisión del 25 de diciembre de 2026, posterior a la 0.4.1. Explican los cambios las secciones de [fachadas](ingenieria.md#fachadas) y [muretes](ingenieria.md#muretes-entre-calzadas).
+
+* Pasan las 900 pruebas de Node, diez de ellas nuevas: fachadas sin agujeros en cinco casas, pintura estable, talud de tierra en Tejeda y Moya, muretes que no cierran ninguna calle e icono del ejecutable de Windows.
+* Se revisaron fotografías de unas veinte zonas en Chrome, de día, de noche, con lluvia, desde la cabina y en calidad baja.
+* Se comparó con la 0.4.1 en Fernando Guanarteme y en Vecindario, en calidad alta, a 1600 × 900 y con dos cargas alternadas de cada versión. El arranque tardó entre 7,3 y 11,0 s en la 0.4.1 y entre 8,0 y 12,4 s en la nueva, con el equipo ocupado por otros proyectos. Las dos mantuvieron 60 fotogramas por segundo, que es el límite de esa prueba.
+* Se condujo por siete salidas en Chrome y Edge, dos de ellas de noche con lluvia, sin faltas ni errores de página. Son trayectos de 34 a 62 m sin girar el volante. En Guanarteme el coche acaba contra la isleta en las dos versiones. Con la compilación final se repitió Arguineguín, 93 m, y se añadió Moya, donde el coche sigue recto en la curva y se detiene a los 29 m.
+* La aplicación para Apple Silicon, empaquetada como prueba, condujo a 115 fotogramas por segundo a 1920 × 1080. No se han preparado los paquetes de Windows ni de Intel. El icono de Windows se comprobó sustituyéndolo en el ejecutable de Electron, sin abrirlo en Windows.
+* En WebKit 27.2 de Playwright se condujo en calidad alta por Vecindario y Arguineguín sin errores de página. Firefox no se ha probado con esta revisión.
+
 ## Rasantes, túneles y puentes de toda la isla
 
 La [prueba de seguimiento](../tests/tracking.test.ts) recorre 1.030 pasos por puentes y túneles y comprueba que el juego cree estar en la calle correcta. Fallan 18. En una medida aparte con 1.049 pasos, en la versión `c520bd1` fallaban 454. La [prueba de niveles](../tests/levels.test.ts) busca saltos en todas las carreteras y en los extremos de cada estructura, y comprueba que el terreno no tape los puentes.

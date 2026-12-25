@@ -1,6 +1,6 @@
 # JustDrive · Gran Canaria Driving Simulator
 
-[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.4.1) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.1/JustDrive.mp4)
+[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.5.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.5.0/JustDrive.mp4)
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
@@ -92,7 +92,7 @@ En Hoya del Enamorado ya puedes salir desde [el STOP de Donante Altruista](docs/
 
 En la web puedes recorrer [la rotonda de Valeriano y el paso de las palmeras](docs/uso.md#la-isla-de-valeriano-y-las-palmeras-de-hoya). El tráfico anticipa las colas en los cuatro ramales. Para ver cómo se reconstruyó el arbolado de ambas zonas, consulta la [ficha de las copas y del jardín](docs/palmas.md#el-jardín-de-valeriano-y-la-fila-de-diego).
 
-**Descargas 0.4.1.** Las aplicaciones de Windows y macOS llevan la misma versión que la web. [Ver capturas y mediciones](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas 0.5.0.** Las aplicaciones de Windows y macOS llevan la misma versión que la web. [Ver capturas y mediciones](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 En **Punto de partida → Rotonda Doctor Juan Díaz Rodríguez · Carretera del Norte** puedes recorrer [el óvalo de La Ballena](docs/media/diaz-rampa.jpg) desde [la cabina](docs/media/diaz-cabina.jpg) y salir hacia la GC-23. Prueba [el acceso este con lluvia](docs/media/diaz-lluvia.jpg) o [el paso inferior en cabina](docs/media/diaz-tunel.jpg). Consulta [las fuentes y los elementos aproximados](docs/palmas.md#rotonda-doctor-juan-díaz-rodríguez).
 
@@ -337,11 +337,11 @@ Consulta las [42 prácticas automatizadas en seco y mojado](docs/recorridos.md) 
 | Plataforma | Descarga | Estado |
 |---|---|---|
 | Web | [GitHub Pages](https://ale-newport.github.io/JustDrive/) | WebGL 2, sin registro |
-| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.1/JustDrive-0.4.1-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
-| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.1/JustDrive-0.4.1-darwin-x64.zip) | Integridad del ZIP comprobada. Falta validar conducción con GPU Intel |
-| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.1/JustDrive-0.4.1-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.1/JustDrive-0.4.1-win32-x64.zip) | Pruebas del instalador en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
+| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.5.0/JustDrive-0.5.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
+| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.5.0/JustDrive-0.5.0-darwin-x64.zip) | Integridad del ZIP comprobada. Falta validar conducción con GPU Intel |
+| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.5.0/JustDrive-0.5.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.5.0/JustDrive-0.5.0-win32-x64.zip) | Pruebas del instalador en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
 
-Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.1/SHA256SUMS) antes de utilizar las descargas.
+Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.5.0/SHA256SUMS) antes de utilizar las descargas.
 
 ## Desarrollo
 
