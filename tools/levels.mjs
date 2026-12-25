@@ -2,10 +2,25 @@
 // crossing needs. Usage: node --import tsx tools/levels.mjs [--check]
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+// These corrections come before the alignment, which is solved from them.
+process.env.JD_PLAIN = "1";
 const { net } = await import("../tests/network-fixture.ts");
 const { Relief } = await import("../core/relief.ts");
 const { Levels, clearances, headroom } = await import("../core/levels.ts");
-const { measured } = await import("../core/pavements.ts");
+const { grades } = await import("../core/grades.ts");
+const { covered } = await import("../core/tunnel.ts");
+const pavements = await import("../core/pavements.ts");
+const opened = new Set(
+  JSON.parse(readFileSync("core/grades.json", "utf8")).open,
+);
+// The survey did not reach the streets that the map draws as tunnels.
+// Nor GC-3, which passes under the streets that it did reach.
+const motorway = (p) =>
+  p.lo && !net.way(p.lo)[3] && !net.way(p.lo)[8] && p.x < 45130 && p.z > 11980;
+// Nor the driveway that the map draws one level below La Feria.
+const sunken = (p) => p.lo && net.way(p.lo)[12].layer === "-1";
+const measured = (p) =>
+  pavements.measured(p) && !opened.has(p.lo) && !motorway(p) && !sunken(p);
 const { width } = await import("../core/network.ts");
 const file = "core/clearances.json";
 net.relief = new Relief(
@@ -49,7 +64,11 @@ for (const list of grid.values())
         id = Math.min(i, j) * total + Math.max(i, j);
       const si = net.way(i)[8],
         sj = net.way(j)[8];
-      if (si === sj || seen.has(id)) continue;
+      if (seen.has(id)) continue;
+      // Two bridges, one above the other, by their layer on the map.
+      const layer = (k) => +(net.way(k)[12]?.layer ?? 1),
+        both = si > 0 && sj > 0 ? layer(i) - layer(j) : 0;
+      if (si === sj && !both) continue;
       const ends = [net.from(j), net.to(j)];
       if (ends.includes(net.from(i)) || ends.includes(net.to(i))) continue;
       const p = net.segment(i),
@@ -66,9 +85,13 @@ for (const list of grid.values())
       seen.add(id);
       const x = p.a.x + t * dx,
         z = p.a.z + t * dz;
-      pairs.push(si > sj ? { hi: i, lo: j, x, z } : { hi: j, lo: i, x, z });
+      pairs.push(
+        si > sj || both > 0 ? { hi: i, lo: j, x, z } : { hi: j, lo: i, x, z },
+      );
     }
 pairs.sort((a, b) => a.hi - b.hi || a.lo - b.lo);
+// tools/joints.mjs adapts the streets that join afterwards.
+const make = (list) => new Levels(net, list, undefined, undefined, new Map());
 const gaps = (levels) => {
   net.levels = levels;
   net.profileStructures();
@@ -87,16 +110,33 @@ const report = (list) => {
     else good++;
   return { ...res, bien: good };
 };
-const none = gaps(new Levels(net, []));
+const plain = gaps(make([]));
+// A tunnel first dips on its own between its mouths. Those rows ask for no
+// ramps outside. Only the rest of the height is excavated.
+const dips = pairs
+  .filter((p, n) => net.way(p.lo)[8] < 0 && plain[n] < headroom && !measured(p))
+  .map((p) => [p.hi, p.lo, 0, 0]);
+const none = gaps(make(dips));
 const fast = (i) => [0, 1, 9, 10].includes(net.way(i)[3]);
+// Two motorways have room for long ramps. A side street does not.
+const deepest = (hi, lo) => (fast(hi) && fast(lo) ? 13 : 11);
 let rows = [];
 const change = (hi, lo) =>
   Number(net.way(hi)[8] > 0 && !net.way(lo)[8] && fast(lo) && !fast(hi));
 for (const [n, { hi, lo, x, z }] of pairs.entries()) {
   const need = headroom - none[n];
-  if (need < 0.6 || measured({ x, z })) continue;
+  if (measured({ x, z, lo })) continue;
+  if (need < 0.6) {
+    if (net.way(lo)[8] < 0 && plain[n] < headroom) rows.push([hi, lo, 0, 0]);
+    continue;
+  }
   // The upper road rises over a motorway. A tunnel always goes down.
-  rows.push([hi, lo, Math.round(Math.min(need, 11) * 10) / 10, change(hi, lo)]);
+  rows.push([
+    hi,
+    lo,
+    Math.round(Math.min(need, deepest(hi, lo)) * 10) / 10,
+    change(hi, lo),
+  ]);
 }
 // Neighbouring crossings share their ramps. Ask for the missing metres again
 // and keep the best attempt.
@@ -105,7 +145,7 @@ const score = (list) =>
     (v, g, n) => v + (measured(pairs[n]) ? 0 : Math.max(0, 4.6 - g) ** 2),
     0,
   );
-let now = gaps(new Levels(net, rows)),
+let now = gaps(make(rows)),
   best = score(now),
   chosen = rows;
 for (let k = 0; k < 6; k++) {
@@ -114,7 +154,10 @@ for (let k = 0; k < 6; k++) {
     if (measured(p) || now[n] > 4.7) return;
     const id = p.hi + "," + p.lo,
       old = next.get(id) ?? [p.hi, p.lo, 0, change(p.hi, p.lo)];
-    const metres = Math.min(11, old[2] + 0.8 * (headroom - now[n]));
+    const metres = Math.min(
+      deepest(p.hi, p.lo),
+      old[2] + 0.8 * (headroom - now[n]),
+    );
     // After several attempts the other road moves instead.
     const mode =
       k === 3 && now[n] < 2 && net.way(p.hi)[8] > 0 && !net.way(p.lo)[8]
@@ -123,7 +166,7 @@ for (let k = 0; k < 6; k++) {
     next.set(id, [p.hi, p.lo, Math.round(metres * 10) / 10, mode]);
   });
   const trial = [...next.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]),
-    result = gaps(new Levels(net, trial)),
+    result = gaps(make(trial)),
     value = score(result);
   console.log(
     "vuelta",
@@ -140,11 +183,30 @@ for (let k = 0; k < 6; k++) {
   } else if (k >= 3) break;
 }
 rows = chosen;
+// Where not even a deep trench separates two roads they stay on the ground.
+{
+  const result = gaps(make(rows)),
+    lost = new Set(
+      pairs.filter((_, n) => result[n] < 3).map((p) => p.hi + "," + p.lo),
+    );
+  rows = rows.map((r) =>
+    r[2] > 8 && lost.has(r[0] + "," + r[1]) ? [r[0], r[1], 0, 0] : r,
+  );
+}
 // Steps left in the streets around the ramps. Where one is higher than 60 cm,
 // try the crossing the other way round and keep it if everything improves.
-const steps = (levels) => {
+// The corrections of the slope of each street are no steps.
+const own = grades(net);
+const corrected = (i, t) => {
+  const list = own.get(i);
+  if (!list) return 0;
+  const k = Math.min(list.length - 2, Math.floor(t * (list.length - 1)));
+  return list[k] + (list[k + 1] - list[k]) * (t * (list.length - 1) - k);
+};
+const every = Array.from({ length: total - 1 }, (_, k) => k + 1);
+const steps = (levels, edges = every) => {
   const res = [];
-  for (let i = 1; i < total; i++) {
+  for (const i of edges) {
     if (net.way(i)[8] || levels.spans.has(i)) continue;
     const { a, b } = net.segment(i),
       l = net.len(i);
@@ -155,7 +217,7 @@ const steps = (levels) => {
       at;
     for (let s = 0; s <= l; s++) {
       const p = net.point(i, s / l),
-        h = levels.at(p.x, p.z);
+        h = levels.at(p.x, p.z) - corrected(i, s / l);
       if (last !== undefined && Math.abs(h - last) > most) {
         most = Math.abs(h - last);
         at = p;
@@ -168,9 +230,9 @@ const steps = (levels) => {
 };
 const roughness = (list) => list.reduce((v, s) => v + (s.most / 0.4) ** 2, 0);
 {
-  let levels = new Levels(net, rows),
-    value = score(gaps(levels)),
-    bumps = steps(levels);
+  let levels = make(rows),
+    value = score(gaps(levels));
+  const bumps = steps(levels);
   const tried = new Set();
   for (const bump of bumps.filter((s) => s.most > 0.6))
     for (const [n, { hi, lo, x, z }] of pairs.entries()) {
@@ -181,52 +243,109 @@ const roughness = (list) => list.reduce((v, s) => v + (s.most / 0.4) ** 2, 0);
       // A tunnel cannot rise and a street on the ground has no deck to lift.
       if (net.way(hi)[8] <= 0 || net.way(lo)[8]) continue;
       tried.add(id);
-      const metres = Math.min(11, Math.max(0.6, headroom - none[n]));
+      const metres = Math.min(
+        deepest(hi, lo),
+        Math.max(0.6, headroom - none[n]),
+      );
+      // Its ramps do not reach further than this.
+      const near = [...new Set(net.near(x, z, 420))];
+      let rough = roughness(steps(make(rows), near));
       for (const row of [
         [hi, lo, Math.round(metres * 10) / 10, 1 - rows[k][3]],
         [hi, lo, 0, rows[k][3]],
       ]) {
         const trial = rows.map((r, j) => (j === k ? row : r));
-        const next = new Levels(net, trial),
+        const next = make(trial),
           gap = score(gaps(next)),
-          list = steps(next);
-        if (gap + roughness(list) >= value + roughness(bumps) - 1) continue;
+          left = roughness(steps(next, near));
+        if (gap + left >= value + rough - 1) continue;
         console.log(
           "cambio",
           row.join(),
-          (value + roughness(bumps)).toFixed(0),
+          (value + rough).toFixed(0),
           "→",
-          (gap + roughness(list)).toFixed(0),
+          (gap + left).toFixed(0),
         );
         rows = trial;
         value = gap;
-        bumps = list;
+        rough = left;
       }
     }
-  rows = rows.filter((r) => r[2] > 0);
+  rows = rows.filter((r) => r[2] > 0 || net.way(r[1])[8] < 0);
+}
+// An underpass that dips on its own can still show its ceiling above the
+// street for many metres. Then the road goes down before the mouth instead.
+{
+  const under = new Map();
+  for (const [, lo, metres] of rows)
+    if (!metres && net.way(lo)[8] < 0) under.set(net.way(lo)[0], []);
+  for (let i = 1; i < total; i++) under.get(net.way(i)[0])?.push(i);
+  const bare = (edges) => {
+    let res = 0;
+    for (const i of edges) {
+      const l = net.len(i),
+        n = Math.max(1, Math.round(l / 2));
+      if (l < 0.1 || net.way(i)[8] >= 0) continue;
+      for (let k = 0; k < n; k++)
+        if (!covered(net, i, ((k + 0.5) * l) / n)) res += l / n;
+    }
+    return res;
+  };
+  let levels = make(rows),
+    value = score(gaps(levels));
+  for (const [way, edges] of under) {
+    let open = bare(edges);
+    if (open < 40) continue;
+    const { x, z } = net.point(edges[0], 0.5),
+      near = [...new Set(net.near(x, z, 900))],
+      rough = roughness(steps(levels, near));
+    for (const metres of [3, 4.2, 5.6]) {
+      const trial = rows.map((r) =>
+        net.way(r[1])[0] === way && !r[3] ? [r[0], r[1], metres, 0] : r,
+      );
+      const next = make(trial),
+        gap = score(gaps(next)),
+        left = bare(edges);
+      if (left > 0.6 * open || gap > value + 0.5) continue;
+      if (roughness(steps(next, near)) > rough + 1) continue;
+      console.log(
+        "acceso",
+        net.way(edges[0])[1] || edges[0],
+        metres,
+        open.toFixed(0),
+        "→",
+        left.toFixed(0),
+      );
+      rows = trial;
+      levels = next;
+      value = gap;
+      open = left;
+    }
+    gaps(levels);
+  }
 }
 const text = "[\n" + rows.map((r) => JSON.stringify(r)).join(",\n") + "\n]\n";
 console.log("cruces", pairs.length, "corregidos", rows.length);
-console.log("antes", report(none));
+console.log("antes", report(plain));
 if (process.argv.includes("--check")) {
   if (text.replace(/\s/g, "") !== JSON.stringify(clearances))
     throw Error("core/clearances.json no corresponde al mapa actual");
 } else writeFileSync(file, text);
 const t = performance.now();
-const levels = new Levels(net, rows);
+const levels = make(rows);
 console.log("preparación", (performance.now() - t).toFixed(0), "ms");
 const after = gaps(levels);
 console.log("después", report(after));
 if (process.argv.includes("--list"))
   pairs.forEach(({ hi, lo, x, z }, n) => {
-    if (after[n] < 4.5 && !measured({ x, z }))
+    if (after[n] < 4.5)
       console.log(
         hi,
         net.way(hi)[1] || net.way(hi)[2],
         "|",
         lo,
         net.way(lo)[1] || net.way(lo)[2],
-        none[n].toFixed(1),
+        plain[n].toFixed(1),
         "→",
         after[n].toFixed(1),
         Math.round(x) + "," + Math.round(z),
@@ -247,7 +366,12 @@ for (const i of levels.edges) {
   if (l < 6 || net.way(i)[8]) continue;
   const p = net.point(i, 0),
     q = net.point(i, 1);
-  const change = (levels.at(q.x, q.z) - levels.at(p.x, p.z)) / l;
+  const change =
+    (levels.at(q.x, q.z) -
+      corrected(i, 1) -
+      levels.at(p.x, p.z) +
+      corrected(i, 0)) /
+    l;
   if (Math.abs(change) > 0.12) over++;
   if (Math.abs(change) > steep) {
     steep = Math.abs(change);

@@ -230,6 +230,7 @@ import { cars } from "./vehicle.ts";
 import {
   armCount,
   crossroadsGap,
+  fastRoad,
   onTurn,
   turnBetween,
   turnSpeed,
@@ -821,6 +822,21 @@ export class Traffic {
     const net = this.net;
     let s = -a.t * net.len(a.edge),
       best: { gap: number; car: Agent } | undefined;
+    // Just after a fork the car that took the other branch is still in the way.
+    const { from } = a;
+    if (from && -s < 40)
+      for (const j of exits(net, from)) {
+        if (j === a.edge) continue;
+        for (const b of byEdge.get(j) ?? []) {
+          const gap = b.t * net.len(j) + s;
+          if (gap <= 0.5 || gap > 30 || (best && gap >= best.gap)) continue;
+          const { t } = net.project(b, a.edge);
+          if (distance(b, net.point(a.edge, t, true)) < 2.3)
+            best = { gap, car: b };
+        }
+      }
+    const beside = best;
+    best = undefined;
     for (let k = 0; k < 8 && list[k] && s < 90 && !best; k++) {
       for (const b of byEdge.get(list[k]) ?? []) {
         const gap = s + b.t * net.len(list[k]);
@@ -842,7 +858,7 @@ export class Traffic {
         }
       s += net.len(list[k]);
     }
-    return best;
+    return beside && (!best || beside.gap < best.gap) ? beside : best;
   }
   private orbit(a: Agent) {
     if (!this.fleet || a.leg === undefined)
@@ -1199,10 +1215,10 @@ export class Traffic {
       if ((options.length > 1 && !ordinary) || r[9] || entering)
         target = Math.min(target, 5.5);
       if (ordinary) {
-        const speed = (turn: { radius: number }) =>
-          Math.max(2.6, turnSpeed(turn.radius, this.wet));
+        const speed = (turn: { radius: number }, fast: boolean) =>
+          Math.max(2.6, turnSpeed(turn.radius, this.wet, fast));
         const here = this.bend(a);
-        if (here) target = Math.min(target, speed(here));
+        if (here) target = Math.min(target, speed(here, fastRoad(r[3])));
         const list = this.fleet!.upcoming(a);
         if (a.next) list[1] = a.next;
         const front = this.leader(a, list, byEdge);
@@ -1223,10 +1239,15 @@ export class Traffic {
           k < 7 && list[k + 1] && s < 75;
           s += net.len(list[++k])
         ) {
-          const turn = turnBetween(net, list[k], list[k + 1]);
+          const turn = turnBetween(net, list[k], list[k + 1]),
+            fast =
+              fastRoad(net.way(list[k])[3]) &&
+              fastRoad(net.way(list[k + 1])[3]);
           target = Math.min(
             target,
-            Math.sqrt(speed(turn) ** 2 + 3 * Math.max(0, s - turn.before)),
+            Math.sqrt(
+              speed(turn, fast) ** 2 + 3 * Math.max(0, s - turn.before),
+            ),
           );
         }
       }

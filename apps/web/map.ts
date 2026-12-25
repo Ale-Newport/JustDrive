@@ -227,9 +227,13 @@ export class Island {
         sub = this.net.towns[r[10]];
       if (found.has(name + sub) || r[9]) continue;
       let edge = r[11];
-      while (edge > 0 && this.net.way(edge) === r && this.net.len(edge) < 10)
+      while (
+        edge > 0 &&
+        this.net.way(edge)[0] === r[0] &&
+        this.net.len(edge) < 10
+      )
         edge--;
-      if (!edge || this.net.way(edge) !== r) continue;
+      if (!edge || this.net.way(edge)[0] !== r[0]) continue;
       found.set(name + sub, { name, edge, t: 0.5, sub });
       if (found.size > 55) break;
     }

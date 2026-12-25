@@ -27,6 +27,11 @@ const frontage = 7.6,
 // The streets of this district were measured one by one.
 export const measured = (p: Point) =>
   p.x > 44300 && p.x < 46720 && p.z > 9560 && p.z < 12420;
+// The survey did not include GC-3, which crosses one corner of the district.
+export const surveyed = (net: Network, i: number, p: Point) => {
+  const kind = net.way(i)[3];
+  return measured(p) && !((!kind || kind === 9) && p.x < 45100 && p.z > 11980);
+};
 
 const loose = new Set(["track", "gravel", "dirt", "mud"]);
 // Kinds of road that have a pavement when there are houses beside them.
@@ -74,6 +79,10 @@ export type Bay = {
   z: number;
   yaw: number;
   half: number;
+  way: number;
+  // Metres that the asphalt goes on at each end to join the next bay.
+  before: number;
+  after: number;
 };
 export const bayWidth = 2.05;
 export type StreetCar = Pose & { index: number };
@@ -85,6 +94,7 @@ type Segment = {
   l2: number;
   yaw: number;
   half: number;
+  way: number;
   main: boolean;
   homes: boolean;
 };
@@ -151,6 +161,7 @@ export class StreetField {
         l2: (b.x - a.x) ** 2 + (b.z - a.z) ** 2,
         yaw,
         half,
+        way: r[0],
         main: street(net, i),
         homes: false,
       };
@@ -200,9 +211,24 @@ export class StreetField {
       put(this.rings, raw as number[], [x0, z0, x1, z1], 0);
     }
     const found = list.flatMap((i) => this.park(net, i));
+    // On the outer side of a bend the bays of two edges do not touch.
+    for (const a of found)
+      for (const b of found) {
+        if (b.edge !== a.edge + 1 || b.way !== a.way || b.side !== a.side)
+          continue;
+        const c = Math.cos(a.yaw),
+          s = Math.sin(a.yaw),
+          dx = b.x - b.half * Math.cos(b.yaw) - a.x - a.half * c,
+          dz = b.z - b.half * Math.sin(b.yaw) - a.z - a.half * s;
+        if (dx * c + dz * s <= 0 || Math.hypot(dx, dz) > 2.6) continue;
+        a.after = b.before = Math.hypot(dx, dz) / 2 + 0.25;
+      }
     for (const bay of found) {
       this.bays.push(bay);
-      const reach = Math.hypot(bay.half, bayWidth / 2);
+      const reach = Math.hypot(
+        bay.half + Math.max(bay.before, bay.after, 1.5),
+        bayWidth / 2,
+      );
       put(
         this.lanes,
         bay,
@@ -268,6 +294,9 @@ export class StreetField {
             ...m,
             yaw,
             half: (to - from) / 2,
+            way: r[0],
+            before: 0,
+            after: 0,
           });
         }
         from = undefined;
@@ -325,7 +354,13 @@ export class StreetField {
     // not count as a corner.
     const arms: { yaw: number; d: number }[] = [];
     // Carriageways close to the point, with the direction to each one.
-    const sides: { e: number; u: number; v: number }[] = [];
+    const sides: {
+      e: number;
+      u: number;
+      v: number;
+      way: number;
+      bay: boolean;
+    }[] = [];
     for (const s of this.roads.get(this.key(x, z)) ?? []) {
       const e = away(s, x, z) - s.half;
       if (!s.main) {
@@ -344,7 +379,7 @@ export class StreetField {
           px = s.x + t * s.dx - x,
           pz = s.z + t * s.dz - z,
           h = Math.hypot(px, pz) || 1;
-        sides.push({ e, u: px / h, v: pz / h });
+        sides.push({ e, u: px / h, v: pz / h, way: s.way, bay: false });
       }
       const arm = arms.find((a) => Math.abs(Math.sin(a.yaw - s.yaw)) < 0.42);
       if (!arm) arms.push({ yaw: s.yaw, d: e });
@@ -356,23 +391,28 @@ export class StreetField {
         c = Math.cos(bay.yaw),
         d = Math.sin(bay.yaw),
         s = px * c + pz * d,
-        u = Math.abs(s) - bay.half,
+        join = s < 0 ? bay.before : bay.after,
         out = bay.side * (pz * c - px * d),
         // The bay overlaps the roadway so that no edge shows between them.
-        q = Math.max(out - bayWidth / 2, -bayWidth / 2 - 0.5 - out);
-      const e =
-        Math.hypot(Math.max(0, u), Math.max(0, q)) +
-        Math.min(0, Math.max(u, q));
+        q = Math.max(out - bayWidth / 2, -bayWidth / 2 - 0.5 - out),
+        // It opens at an angle, except where another one follows.
+        slant = join ? 0 : 1.5,
+        n = Math.hypot(bayWidth, slant),
+        u =
+          ((Math.abs(s) - join - bay.half) * bayWidth +
+            (out - bayWidth / 2) * slant) /
+          n,
+        e = Math.max(u, q);
       if (e > 0 && e < 2.2) {
         // Direction to the nearest side of the bay.
-        const along = -Math.sign(s) * Math.max(0, u),
-          over = out - bayWidth / 2,
-          low = -bayWidth / 2 - 0.5 - out,
-          lateral = bay.side * (over > 0 ? -over : low > 0 ? low : 0);
+        const along = u > q ? (-Math.sign(s) * u * bayWidth) / n : 0,
+          lateral = bay.side * (u > q ? (-u * slant) / n : out > 0 ? -q : q);
         sides.push({
           e,
           u: (along * c - lateral * d) / e,
           v: (along * d + lateral * c) / e,
+          way: bay.way,
+          bay: true,
         });
       }
       if (e >= open) continue;
@@ -384,14 +424,17 @@ export class StreetField {
     // narrow part is paved, even far from the houses.
     let island = false;
     for (let a = 1; a < sides.length; a++)
-      for (let b = 0; b < a; b++)
+      for (let b = 0; b < a; b++) {
+        // The bays of a street touch it and one another. No island there.
+        if (sides[a].way === sides[b].way && (sides[a].bay || sides[b].bay))
+          continue;
         if (sides[a].u * sides[b].u + sides[a].v * sides[b].v < -0.6) {
           // Slits between two carriageways are smaller than the grid.
           hard = Math.max(hard, 0.01);
-          if (sides[a].e < 0 || sides[b].e < 0) continue;
           open = Math.min(open, sides[a].e + sides[b].e - 1.7);
-          island = true;
+          if (sides[a].e >= 0 && sides[b].e >= 0) island = true;
         }
+      }
     let round = 0;
     const first = arms.reduce((a, b) => (b.d < a.d ? b : a), arms[0]);
     for (const arm of arms) {
@@ -437,6 +480,24 @@ export class StreetField {
     }
     return d;
   }
+  // Where to stand something that the map puts on the roadway or in a parking
+  // bay: the nearest place behind the kerb. Nothing if it is too far inside.
+  beside(x: number, z: number, margin = 0.75): Point | undefined {
+    const first = this.kerb(x, z).d;
+    if (first >= margin) return { x, z };
+    if (first < -2.6) return;
+    for (let k = 0; k < 8; k++) {
+      const d = this.kerb(x, z).d;
+      if (d >= margin - 0.05)
+        return this.wall(x, z) > 0.25 ? { x, z } : undefined;
+      const a = this.kerb(x + 0.3, z).d - this.kerb(x - 0.3, z).d,
+        b = this.kerb(x, z + 0.3).d - this.kerb(x, z - 0.3).d,
+        h = Math.hypot(a, b);
+      if (h < 0.1) return;
+      x += (a / h) * (margin - d);
+      z += (b / h) * (margin - d);
+    }
+  }
   // The values are positive on the pavement.
   sample(x: number, z: number) {
     const { d, hard, other, homes, island } = this.kerb(x, z);
@@ -445,14 +506,33 @@ export class StreetField {
     if (island)
       return { d, hard, other, reach: 1, wall: 1, u: this.crossing(x, z) };
     const wall = d > -1.5 ? this.wall(x, z) : builtUp;
+    let reach = Math.max(pavementWidth - d, frontage - d - Math.max(0, wall));
+    if (reach < 0.4 && d < 4.8)
+      reach = Math.max(reach, pavementWidth + this.infill(x, z, d) - d);
     return {
       d,
       hard,
       other,
-      reach: Math.max(pavementWidth - d, frontage - d - Math.max(0, wall)),
+      reach,
       wall: homes ? wall + 0.7 : Math.min(builtUp - wall, wall + 0.7),
       u: this.crossing(x, z),
     };
+  }
+  // Metres that the paving grows where the block is so narrow that its bed
+  // would be a slit or a hole.
+  private infill(x: number, z: number, d: number) {
+    const e = 0.5,
+      a = this.kerb(x + e, z).d - this.kerb(x - e, z).d,
+      b = this.kerb(x, z + e).d - this.kerb(x, z - e).d,
+      h = Math.hypot(a, b),
+      t = 2.8;
+    // The distance to the kerb grows up to the middle of the block and falls
+    // beyond it.
+    const middle =
+      h < 0.35
+        ? d
+        : (d + t + this.kerb(x + (t * a) / h, z + (t * b) / h).d) / 2;
+    return 2.6 * clamp((4.7 - middle) / 0.5, 0, 1);
   }
   onPavement(x: number, z: number, margin = 0) {
     const s = this.sample(x, z);

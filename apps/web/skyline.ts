@@ -210,7 +210,7 @@ export class Skyline {
           float alpha=smoothstep(.72*start,start,dist)*(1.-smoothstep(.92*distanceLimit,distanceLimit,dist));
           float coverage=gcCoverage(alpha);
           vec3 rgb=blockColour(info,n,dist,sky,normalize(sun),day);
-          gl_FragColor=vec4(mix(rgb,sky,.1+.7*pow(dist/distanceLimit,1.3)),coverage);
+          gl_FragColor=vec4(mix(rgb,sky,.06+.16*dist/distanceLimit),coverage);
           #include <colorspace_fragment>
         }`,
       side: T.DoubleSide,
@@ -234,15 +234,16 @@ export class Skyline {
         if (d > limit) continue;
         const k = x + "_" + z;
         const hasFile = this.net.meta.files["tiles/" + k + ".gz"];
-        if (!hasFile && !(x >= 38 && x < 54 && z >= 0 && z < 18)) continue;
+        const city = x >= 38 && x < 54 && z >= 0 && z < 18;
+        if (!hasFile && !city && !this.net.blocks?.has(k)) continue;
         this.wanted.add(k);
         if (this.active.has(k) || this.requested.has(k)) continue;
         this.requested.add(k);
         // Optional distant blocks cannot hold up the first drivable frame.
         const source = hasFile ? load(k) : Promise.resolve([]);
-        source
+        Promise.all([source, this.net.blocks?.load(k)])
           .then(
-            (rows) =>
+            ([rows]) =>
               new Promise<void>((resolve, reject) =>
                 setTimeout(() => {
                   try {

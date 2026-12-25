@@ -79,7 +79,24 @@ export class TrafficCars {
 const cell = [0.13, 0.085, 0.17],
   coarse = [0.3, 0.19, 0.42];
 const kinds: Record<string, number> = { head: 1, brake: 2, stop: 2 };
+// Simplifying a model takes longer than a frame. It is done once, while the
+// drive loads, and shared by the parked cars and the distant ones.
+const outlines = new Map<string, T.BufferGeometry>();
 function outline(index: number, cell: number[]) {
+  const key = index + ":" + cell;
+  let g = outlines.get(key);
+  if (!g) outlines.set(key, (g = simplify(index, cell)));
+  return g;
+}
+export async function prepareOutlines(pause: () => Promise<void>) {
+  for (const index of cars.keys())
+    for (const size of [cell, coarse]) {
+      if (outlines.has(index + ":" + size)) continue;
+      outline(index, size);
+      await pause();
+    }
+}
+function simplify(index: number, cell: number[]) {
   const g = vehicleMesh(index, true, false, 0, undefined, true),
     found = new Map<string, number>(),
     position: number[] = [],

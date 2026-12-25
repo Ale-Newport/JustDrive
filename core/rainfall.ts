@@ -56,15 +56,25 @@ export class RainCover {
     for (const { i } of candidates.slice(0, maxSpans)) {
       const { a, yaw } = net.segment(i),
         length = net.len(i),
-        [base, top] = net.decks.get(i)!;
+        at = net.project(p, i).t * length,
+        // The part of the curve that is next to the car.
+        near = Math.max(0, at - 10),
+        far = Math.min(length, Math.max(at + 10, 0.1)),
+        [low, high] = [near, far].map((u) =>
+          net.roadHeight(
+            { x: a.x + u * Math.cos(yaw), z: a.z + u * Math.sin(yaw) },
+            i,
+          ),
+        ),
+        slope = (high - low) / Math.max(0.1, far - near);
       this.spans.push({
         edge: i,
         x: a.x,
         z: a.z,
-        base,
+        base: low - slope * near,
         c: Math.cos(yaw),
         s: Math.sin(yaw),
-        slope: (top - base) / length,
+        slope,
         length,
         half: net.ramp.bridges.has(i) ? 4.2 : width(net.way(i)) * 0.5,
       });

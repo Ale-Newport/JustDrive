@@ -68,3 +68,14 @@ test("un poste que cae en la calzada pasa a la acera más cercana", () => {
   assert.ok(distance(p, q) < 9);
   assert.deepEqual(f.aside(q), q);
 });
+
+test("dos calzadas que casi se tocan forman una sola superficie", () => {
+  // Avenida de la Unión Europea: the gap between them is under 70 cm.
+  const f = new StreetField(net, net.near(34147, 48745, 135), []);
+  for (let x = 34110; x < 34190; x++)
+    for (let z = 48740; z < 48750; z += 0.5)
+      if (f.sample(x, z).hard > -0.7) {
+        const { d } = f.sample(x, z);
+        assert.ok(d < -0.18 || Math.abs(z - 48745) > 3, x + " " + z + " " + d);
+      }
+});

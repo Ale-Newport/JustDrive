@@ -1272,7 +1272,7 @@ export async function drive(
     acaciaCheck = new AcaciaStop(),
     islandCheck = new CocoteroStop();
   let lastBar: { edge: number; gap: number } | undefined;
-  function roadCheck() {
+  function followStreet() {
     const closest = net.nearest(
       c,
       courtPavement(net.way(edge)[0], c) ? 46 : 35,
@@ -1280,6 +1280,10 @@ export async function drive(
       edge,
     );
     if (closest.edge) edge = closest.edge;
+    return closest;
+  }
+  function roadCheck() {
+    const closest = followStreet();
     const r = net.way(edge),
       v = Math.abs(c.v) * 3.6;
     const park =
@@ -1613,6 +1617,7 @@ export async function drive(
     previousBrake = u.brake > 0.1;
     previousGas = u.gas > 0.1;
     if (ticks % 12 === 1) roadCheck();
+    else if (net.changesLevel(c, edge)) followStreet();
     if (ticks % 120 === 1) {
       if (
         !merge &&
@@ -1735,7 +1740,7 @@ export async function drive(
       log("off", "Contacto con isleta simulada");
     let contact = island !== undefined;
     if (!net.way(edge)[8] && !net.gc23.byEdge.has(Math.abs(edge)))
-      for (const sector of view.world.trunks.values())
+      for (const sector of [...view.world.trunks.values(), view.world.grove])
         for (const tree of sector) {
           const hit = trunkContact(c, tree);
           if (!hit) continue;
@@ -1757,6 +1762,17 @@ export async function drive(
                         : "Contacto con árbol simulado",
             );
         }
+    for (const sector of view.world.barriers.values())
+      for (const rail of sector) {
+        if (Math.abs(rail.x - c.x) > 7 || Math.abs(rail.z - c.z) > 7) continue;
+        const hit = vehicleContact(c, rail, rail);
+        // Not that of another road above or below.
+        if (!hit || Math.abs(net.roadHeight(c, edge) - rail.y) > 1.6) continue;
+        contact = true;
+        const speed = resolveContact(c, hit, c);
+        if (!colliding && speed > 0.15)
+          log("off", "Contacto con barrera simulada");
+      }
     if (
       net.ramp.byEdge.size &&
       c.x > 46345 &&

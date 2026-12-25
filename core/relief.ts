@@ -7,6 +7,8 @@ const cellZ = (z: number) => Math.floor((z - 2.5) / 5000);
 
 export class Relief {
   private generation = 0;
+  // Changes when there is new ground.
+  revision = 0;
   private tiles = new Map<string, Int16Array>();
   private pending = new Map<string, Promise<void>>();
   constructor(readonly index: Index) {
@@ -20,6 +22,7 @@ export class Relief {
     for (let i = 0; i < values.length; i += size)
       for (let j = i + 1; j < i + size; j++) values[j] += values[j - 1];
     this.tiles.set(key, values);
+    this.revision++;
   }
   async prepare(p: Point) {
     const generation = ++this.generation;

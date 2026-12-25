@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { Alignment } from "../core/alignment.ts";
 import { Network } from "../core/network.ts";
 import { Palmas } from "../core/palmas.ts";
 const binary = (key: string) =>
@@ -16,5 +17,11 @@ const layer = (file: string) =>
   new Uint8Array(gunzipSync(readFileSync("public/palmas/" + file + ".bin")));
 const beforePalmas = net.height(29514, 30512);
 net.palmas = new Palmas(layer("mdt"), layer("detail"), layer("city"));
+// The tools that prepare the heights start from the plain ground.
+if (!process.env.JD_PLAIN)
+  net.alignment = new Alignment(
+    net,
+    new Uint8Array(gunzipSync(readFileSync("public/roads/alignment.bin"))),
+  );
 net.profileStructures();
 export { binary, net, beforePalmas };

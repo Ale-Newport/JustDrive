@@ -242,6 +242,7 @@ import {
   pavementShader,
   panelShader,
 } from "./pavement.ts";
+import { GroundPhoto, groundSample, groundUniforms } from "./ground-photo.ts";
 import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 import { roadMaterial } from "../../core/surface.ts";
 import { outing, strolling, type Rest } from "../../core/rest-walk.ts";
@@ -262,9 +263,37 @@ import {
   type Cover,
   type StreetCar,
 } from "../../core/pavements.ts";
+import {
+  broken,
+  lineAt,
+  lineOver,
+  longLines,
+  shown,
+  stopWord,
+  yieldTriangle,
+  zebraAt,
+} from "../../core/paint.ts";
 import { crossingGround } from "./street-gait.ts";
 import { Crowd } from "./crowd.ts";
-import { slopes, slopeSink } from "./embankments.ts";
+import { slopes } from "./embankments.ts";
+import { Roadside } from "../../core/roadside.ts";
+import {
+  type Front,
+  hasShops,
+  rooftop,
+  shops,
+  shopSigns,
+  tiledRoof,
+} from "./town-front.ts";
+import {
+  type Barrier,
+  boards,
+  commonSigns,
+  furnish,
+  guardRail,
+  type Setting,
+} from "./road-furniture.ts";
+import { buried } from "../../core/bumps.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { Skyline, buildingHeight } from "./skyline.ts";
@@ -309,7 +338,15 @@ import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
 import { hillside } from "../../core/tamaraceite.ts";
 import { approach } from "./ramal.ts";
 import { gallery } from "./gc23.ts";
-import { bore, lining, outside, type Volume } from "../../core/tunnel.ts";
+import {
+  bore,
+  closed,
+  covered,
+  earth,
+  lining,
+  outside,
+  type Volume,
+} from "../../core/tunnel.ts";
 import type { StreetReflections } from "./reflections.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
@@ -360,6 +397,10 @@ export class Batch {
   color = new T.Color();
   cuts?: Volume[];
   overlay?: Batch;
+  // Slope of the open ground, for normals without facets. The triangles
+  // added while it is set keep it at each corner.
+  relief?: (x: number, z: number) => readonly [number, number];
+  private smooth: { from: number; slopes: number[] }[] = [];
   tri(a: V, b: V, c: V, col: number) {
     // Split only surface geometry that can protrude through the tunnel.
     // The clipped faces remain available to cars travelling above it.
@@ -401,6 +442,13 @@ export class Batch {
     this.face(a, b, c, col);
   }
   private face(a: V, b: V, c: V, col: number) {
+    if (this.relief) {
+      const from = this.xyz.length / 3;
+      let run = this.smooth.at(-1);
+      if (!run || run.from + run.slopes.length / 2 !== from)
+        this.smooth.push((run = { from, slopes: [] }));
+      for (const v of [a, b, c]) run.slopes.push(...this.relief(v[0], v[2]));
+    }
     this.xyz.push(...a, ...b, ...c);
     const { r: red, g, b: blue } = this.color.setHex(col & 0xffffff);
     const r = lensChannel(col, red);
@@ -461,6 +509,18 @@ export class Batch {
     g.setAttribute("position", new T.Float32BufferAttribute(this.xyz, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(this.rgb, 3));
     g.computeVertexNormals();
+    if (this.smooth.length) {
+      const data = new Int8Array((this.xyz.length / 3) * 4);
+      for (const { from, slopes } of this.smooth)
+        for (let k = 0; k < slopes.length; k += 2) {
+          const l = Math.hypot(slopes[k], slopes[k + 1], 1),
+            at = (from + k / 2) * 4;
+          data[at] = (-127 * slopes[k]) / l;
+          data[at + 1] = (-127 * slopes[k + 1]) / l;
+          data[at + 2] = 127;
+        }
+      g.setAttribute("gcSmooth", new T.BufferAttribute(data, 4, true));
+    }
     if (this.inward.length) {
       const normals = g.getAttribute("normal").array;
       for (let j = 0; j < this.inward.length; j += 2)
@@ -558,15 +618,21 @@ export class Batch {
        `,
           );
       }
-      if (ortho) shader.uniforms.gcTerrain = { value: ortho };
+      if (ortho) {
+        shader.uniforms.gcTerrain = { value: ortho };
+        Object.assign(shader.uniforms, ortho.userData.ground);
+      }
       shader.vertexShader =
         (fronts ? "attribute vec4 front;" + wallVaryings : "") +
         (glazed ? "attribute vec3 pane;" + paneVaryings : "") +
         (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
+        (ortho ? "attribute vec4 gcSmooth; varying vec3 gcSlope;\n" : "") +
         "varying vec3 gcPosition; varying float gcLuminaire;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\n gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
+          "#include <begin_vertex>\n " +
+            (ortho ? "gcSlope=gcSmooth.xyz;" : "") +
+            "gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
             (fronts ? wallVertex : "") +
             (glazed ? paneVertex : "") +
             (paved ? "gcPaving=pavingType;" : ""),
@@ -577,7 +643,11 @@ export class Batch {
         (glazed ? paneVaryings : "") +
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
         (wet ? "#define WET_STREET\n" : "") +
-        (ortho ? "uniform sampler2D gcTerrain;\n#define LOCAL_TERRAIN\n" : "") +
+        (ortho
+          ? "uniform sampler2D gcTerrain;varying vec3 gcSlope;\n#define LOCAL_TERRAIN\n" +
+            groundUniforms +
+            groundSample
+          : "") +
         (field ? streetUniforms : "uniform float gcDusk;\n") +
         `varying float gcLuminaire; varying vec3 gcPosition;
      float hash2(vec2 p) {vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
@@ -591,6 +661,9 @@ export class Batch {
           `#include <color_fragment>
      ${road ? asphaltGrain : ""}
      vec2 surface=gcPosition.xz+.6*gcPosition.yy;
+     #ifdef LOCAL_TERRAIN
+     vec2 gcAcross=dFdx(gcPosition.xz),gcAlong=dFdy(gcPosition.xz);
+     #endif
      float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
      if(gcPaving.x< -9.5){
        vec2 p=gcPaving.yz;
@@ -861,6 +934,9 @@ export class Batch {
          ? `if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
       vec3 slope=normalize(cross(dFdx(gcPosition),dFdy(gcPosition)));
       float upright=abs(slope.y);
+      #ifdef LOCAL_TERRAIN
+      if(gcSlope.z>.5)upright=sqrt(max(.0,1.-dot(gcSlope.xy,gcSlope.xy)));
+      #endif
       vec2 uv=gcPosition.xz+gcPosition.yy*vec2(.52,-.72);
       float blocks=.53*gcNoise(uv*.82)+.32*gcNoise(uv*3.1)+grain*.15;
       float cover=.55*gcNoise(uv*.091)+.28*gcNoise(uv*.62)+blocks*.17;
@@ -872,13 +948,30 @@ export class Batch {
        #ifdef LOCAL_TERRAIN
        vec2 uvGC=(gcPosition.xz-vec2(44000.,9600.))/3200.;
        float dist=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
-       vec3 aerial=texture2D(gcTerrain,vec2(uvGC.x,1.-uvGC.y)).rgb;
+       float district=smoothstep(.0,.015,dist);
+       vec3 aerial=gcGroundColour(gcPosition.xz,gcAcross,gcAlong);
+       if(district>0.)aerial=mix(aerial,texture2DGradEXT(gcTerrain,vec2(uvGC.x,1.-uvGC.y),gcAcross*vec2(1.,-1.)/3200.,gcAlong*vec2(1.,-1.)/3200.).rgb,district);
        // The bright roofs, cars and dark tree shadows are already in the
        // orthophoto. Near the player use its hue with a bounded luminance.
        float lum=dot(aerial,vec3(.213,.715,.072));
        float local=1.-smoothstep(42.,124.,length(vViewPosition));
        vec3 soil=mix(vec3(.12,.088,.061),vec3(.32,.259,.183),blocks);
        vec3 ground=mix(soil,aerial*clamp(.24/max(lum,.012),.22,1.),.61);
+       if(district<1.){
+          // Stones, dry tufts and strata over the colour of the photograph.
+          vec3 tone=aerial/max(lum,.03);
+          float stones=smoothstep(.58,.8,.62*gcNoise(surface*6.7)+.38*grain);
+          float tuft=smoothstep(.5,.74,.52*gcNoise(surface*1.7)+.48*gcNoise(surface*.39));
+          vec3 open=tone*clamp(lum,.05,.25)*(.6+.42*blocks+.34*stones);
+          open=mix(open,open*vec3(.66,.72,.42)+vec3(.012,.012,0.),.6*tuft);
+          ground=mix(open,ground,district);
+          float wash=gcNoise(uv*.31),crack=gcNoise(uv*2.3+3.*wash);
+          vec3 cliff=mix(vec3(.05,.041,.037),vec3(.23,.175,.13),clamp(.2*layer+.42*wash+.38*crack,0.,1.));
+          cliff*=.62+.5*smoothstep(.2,.62,crack)+.34*grain;
+          cliff=mix(cliff,tone*dot(cliff,vec3(.213,.715,.072)),.55);
+          rock=mix(cliff,rock,district);
+          diffuseColor.rgb=mix(rock,grass,district*smoothstep(.59,.89,upright+cover*.19-.08));
+       }
        ${profesorSlope}
        if(abs(gcPosition.x-46038.)<99. && abs(gcPosition.z-10338.)<132.){
           // Weathered hillside behind the surveyed retaining wall.
@@ -933,12 +1026,19 @@ export class Batch {
           local=max(local,.92*extent);
        }
        aerial=mix(aerial,ground,local);
-       diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(.80))*(.92+grain*.1)+vec3(.018),smoothstep(.0,.015,dist)*.92*smoothstep(.54,.87,upright));
+       diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(mix(.88,.8,district)))*(.92+grain*.1)+vec3(mix(.008,.018,district)),.92*smoothstep(mix(.6,.54,district),mix(.8,.87,district),upright+(1.-district)*.12*(blocks-.5)));
        #endif
      }`
          : ""
      }
      `,
+        );
+      if (ortho)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          "#include <normal_fragment_begin>",
+          `#include <normal_fragment_begin>
+          if(gcSlope.z>.5)
+            normal=normalize((viewMatrix*vec4(gcSlope.x,sqrt(max(.01,1.-dot(gcSlope.xy,gcSlope.xy))),gcSlope.y,0.)).xyz);`,
         );
       shader.fragmentShader = shader.fragmentShader.replace(
         "#include <opaque_fragment>",
@@ -975,7 +1075,7 @@ export class Batch {
             float d=length(vViewPosition);
             float fade=smoothstep(fogFar*.77,fogFar,d);
             gl_FragColor.a=gcCoverage(1.-fade);
-            float amount=mix(.02,.31,smoothstep(.15*fogNear,fogFar,d));
+            float amount=mix(.02,.13,smoothstep(.15*fogNear,fogFar,d));
             gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,amount);
           #endif
         `,
@@ -1014,6 +1114,9 @@ export class Batch {
     return m;
   }
 }
+const paint = 0xe8e5d8;
+type Corner = [number, number];
+type Corners = [Corner, Corner, Corner, Corner];
 const localVenues = (net: Network) => !!net.meta.files["tiles/45_11.gz"];
 const covers: Record<Cover, number> = {
   slab: 0xaaa79f,
@@ -1054,6 +1157,7 @@ export function building(
   net: Network,
   near: boolean,
   shared?: ReadonlySet<number>,
+  front?: Front,
 ) {
   if (
     archResidence(b, raw, net, near) ||
@@ -1093,8 +1197,18 @@ export function building(
       !plazaRoof(b, raw, top, near) &&
       !diegoRoof(b, raw, triangles, top, near)
     )
-      for (const [a, d, c] of triangles)
-        b.tri(roof[a], roof[d], roof[c], 0xcebead);
+      if (
+        !front ||
+        h > 7.5 ||
+        // The hills have tiles, the coast flat roofs.
+        levels[0] < 260 ||
+        seed % 5 < 2 ||
+        !tiledRoof(b, corners, top, seed)
+      ) {
+        for (const [a, d, c] of triangles)
+          b.tri(roof[a], roof[d], roof[c], 0xcebead);
+        if (front) rooftop(b, corners, top, seed, wall);
+      }
   }
   const base = podium(raw);
   if (base) upperFloors(b, base, top, near);
@@ -1190,7 +1304,12 @@ export function building(
     // adjoining building. Leave the exposed gable above its roof solid.
     if (shared?.has(j)) continue;
     const middle = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5);
-    const layout = wallLayout(w, h, top - middle);
+    // Where the street runs well below the house, the windows go on down.
+    const layout = wallLayout(
+      w,
+      front ? Math.max(h, top - middle) : h,
+      top - middle,
+    );
     const houseKey = frontageSeed(a.x, a.y, d.x, d.y),
       left = levels[j],
       right = levels[(j + 1) % levels.length];
@@ -1255,6 +1374,42 @@ export function building(
     }
     const count = layout.bays;
     const entrance = hoya ? w > 9 : layout.entrance;
+    // Shops at street level, where the pavement is almost flat.
+    const trade =
+      !!front &&
+      !hoya &&
+      layout.rows > 0 &&
+      count > 1 &&
+      w > 5 &&
+      Math.max(left, middle, right) - Math.min(left, middle, right) <
+        0.045 * w + 0.25 &&
+      layout.sill < layout.height &&
+      hasShops(
+        net,
+        (a.x + d.x) / 2,
+        (a.y + d.y) / 2,
+        dz * exterior,
+        -dx * exterior,
+        houseKey,
+      );
+    if (trade)
+      shops(
+        b,
+        front,
+        f,
+        panel,
+        w,
+        count,
+        entrance,
+        (t) =>
+          t < w / 2
+            ? left + ((middle - left) * t * 2) / w
+            : middle + ((right - middle) * (2 * t - w)) / w,
+        exterior,
+        houseKey,
+        dx,
+        dz,
+      );
     if (hoya) {
       frontage(
         b,
@@ -1287,6 +1442,7 @@ export function building(
         y -= hoya ? 3.15 : layout.pitch
       ) {
         if (!hoya && !layout.rows) break;
+        if (trade && y < middle + 3.15) break;
         if (
           entrance &&
           Math.abs(x - w * 0.5) < (hoya ? 1.5 : 1.77) &&
@@ -1420,6 +1576,7 @@ export class World {
   leaves = leafTexture();
   readonly sway = new T.Uniform(new T.Vector3());
   ortho = new T.TextureLoader().load("./palmas/palmas.jpg");
+  readonly photo = new GroundPhoto();
   sectors = new Map<string, T.Group>();
   pending = new Map<string, Promise<void>>();
   private needed = new Set<string>();
@@ -1458,6 +1615,9 @@ export class World {
   shopReflection?: StreetReflections;
   footprints = new Map<string, Footprint[]>();
   trunks = new Map<string, Trunk[]>();
+  // Guard rails and walls beside the open road.
+  barriers = new Map<string, Barrier[]>();
+  private roadside?: Roadside;
   readonly lamps = new StreetLighting();
   blocked(p: Pose, w: number, l: number) {
     const c = Math.cos(p.yaw),
@@ -1479,9 +1639,46 @@ export class World {
       }
     return false;
   }
+  // One speck of ground for each kind of sector outside the surveyed district:
+  // with and without paving or trees, and the layer over the roadway. The
+  // first sector of a kind would otherwise link its shader on the move.
+  specks() {
+    const shade = {
+      map: new T.DataTexture(new Uint8Array(1), 1, 1, T.RedFormat),
+      origin: new T.Vector2(),
+    };
+    const speck = (paved: boolean) => {
+      const b = new Batch(undefined, this.lamps);
+      b.tri([0, -90, 0], [0, -90, 0.01], [0.01, -90, 0], asphalt);
+      if (paved) b.pavement.add(0, 9, pavementCode.paving, 1, 0);
+      return b;
+    };
+    const res = [false, true].flatMap((paved) =>
+      [undefined, this.quality > 0 ? shade : undefined].map((trees) =>
+        speck(paved).mesh(
+          this.ortho,
+          this.reflection,
+          false,
+          !!this.skyline,
+          trees,
+        ),
+      ),
+    );
+    if (this.reflection) for (const mesh of res) mesh.layers.set(1);
+    const cover = speck(false).mesh(this.ortho, this.reflection);
+    cover.layers.set(2);
+    res.push(cover);
+    const signs = commonSigns();
+    signs.common([0, -90, 0], 0, 0.01, 0.01, "white");
+    res.push(signs.mesh());
+    for (const mesh of res) mesh.frustumCulled = false;
+    this.root.add(...res);
+    return res;
+  }
   constructor(net: Network, q: number, wet: boolean) {
     this.ortho.colorSpace = T.SRGBColorSpace;
     this.ortho.anisotropy = 4;
+    this.ortho.userData.ground = this.photo.uniforms;
     this.net = net;
     this.quality = q;
     if (q > 0) this.sky = new Skylight(net);
@@ -1555,7 +1752,18 @@ export class World {
   ponds?: Ponds;
   private junction?: T.Mesh;
   private plaza?: T.Mesh;
-  private tile(k: string) {
+  // Tells the pavements of a drawn sector.
+  pavements(x: number, z: number) {
+    const key = Math.floor(x / size) + "_" + Math.floor(z / size);
+    if (!this.sectors.has(key)) return undefined;
+    const field = this.fields.get(key);
+    // Neither on them nor on the roadway and its parking bays.
+    return (x: number, z: number) =>
+      !!field && (field.kerb(x, z).d < 0.35 || field.onPavement(x, z, -0.25));
+  }
+  // Trees of the open country near the car, to run into.
+  grove: readonly Trunk[] = [];
+  tile(k: string) {
     if (!this.tiles.has(k))
       this.tiles.set(
         k,
@@ -1577,7 +1785,12 @@ export class World {
   private readonly queue = new SectorQueue();
   async update(p: Point, travelling = false) {
     const generation = ++this.generation;
-    await Promise.all([this.net.prepareTerrain(p), this.sky?.prepare(p)]);
+    await Promise.all([
+      this.net.prepareTerrain(p),
+      this.photo.prepare(p),
+      this.net.blocks?.prepare(p),
+      this.sky?.prepare(p),
+    ]);
     if (this.closed || generation !== this.generation) return;
     const { x, z } = this.departure.focus(p),
       radius = this.quality === 2 ? 2 : 1,
@@ -1609,6 +1822,7 @@ export class World {
                   this.routes.delete(k);
                   this.fields.delete(k);
                   this.trunks.delete(k);
+                  this.barriers.delete(k);
                   this.lamps.delete(k);
                   return;
                 }
@@ -1629,6 +1843,7 @@ export class World {
         this.routes.delete(k);
         this.fields.delete(k);
         this.trunks.delete(k);
+        this.barriers.delete(k);
         this.lamps.delete(k);
       }
     for (const k of this.tiles.keys()) {
@@ -1844,6 +2059,11 @@ export class World {
       dispose(group);
       return true;
     };
+    // From the first signal on, the caller discards what nobody needs.
+    const rest = async () => {
+      const wait = budget?.();
+      if (wait) await wait;
+    };
     const sky = nearAtlas({ x: originX + 80, z: originZ + 80 }, 80)
       ? this.sky?.map
       : undefined;
@@ -1857,7 +2077,7 @@ export class World {
         (i) =>
           net.way(i)[8] < 0 && net.len(i) > 0.05 && !net.gc23.byEdge.has(i),
       )
-      .map((i) => bore(net, i));
+      .flatMap((i) => bore(net, i));
     const local =
       originX < 46460 &&
       originX + size > 46365 &&
@@ -1940,6 +2160,10 @@ export class World {
     const footprints: Footprint[] = [];
     const key = cx * 512 + cz;
     const additions = net.palmas?.city.additions[key] || [];
+    const front: Front | undefined =
+      this.quality > 0 && !measured({ x: originX + 80, z: originZ + 80 })
+        ? { net, signs: shopSigns() }
+        : undefined;
     const shared = additions.length
       ? partyWalls(net.palmas!.city.additions, key)
       : undefined;
@@ -1996,7 +2220,7 @@ export class World {
             }
             houses.set(section, batch);
           }
-          building(batch, pts, net, this.quality > 0, shared?.get(pts));
+          building(batch, pts, net, this.quality > 0, shared?.get(pts), front);
         }
       }
     if (budget && (await cancelled())) return;
@@ -2013,6 +2237,18 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    const sideways = !measured({ x: originX + 80, z: originZ + 80 });
+    const field = sideways
+      ? new StreetField(
+          net,
+          net.near(originX + 80, originZ + 80, 135),
+          [...blocks, additions].flat().filter((r) => {
+            const x = r[1] / 10 - originX - 80,
+              z = r[2] / 10 - originZ - 80;
+            return Math.abs(x) < 190 && Math.abs(z) < 190;
+          }),
+        )
+      : undefined;
     streets(
       group,
       b,
@@ -2024,6 +2260,7 @@ export class World {
       palm,
       trees,
       this.sway,
+      field,
     );
     schoolArea(group, b, props, net, inside, trees);
     if (
@@ -2093,12 +2330,7 @@ export class World {
               : this.bay
                 ? parkTerrain(x, z, ground)
                 : ground) -
-          0.48 -
-          (net.levels?.touches(x, z)
-            ? net.levels.onSlope(x, z)
-              ? slopeSink
-              : net.levels.behind(x, z)
-            : 0) -
+          buried(net, x, z) -
           // Clear the coarse terrain triangles beneath the staircase only.
           (x === 46050 && (z === 10795 || z === 10800) ? 1.45 : 0),
         z,
@@ -2399,24 +2631,47 @@ export class World {
       (data) => footprints.push(footprint(data)),
     );
     if (budget && (await cancelled())) return;
-    const sideways = !measured({ x: originX + 80, z: originZ + 80 });
-    const field = sideways
-      ? new StreetField(
-          net,
-          net.near(originX + 80, originZ + 80, 135),
-          [...blocks, additions].flat().filter((r) => {
-            const x = r[1] / 10 - originX - 80,
-              z = r[2] / 10 - originZ - 80;
-            return Math.abs(x) < 190 && Math.abs(z) < 190;
-          }),
-        )
-      : undefined;
     const cars: StreetCar[] = [],
       trail = field && new Trail(originX, originZ, size);
     if (field) {
       for (const bay of field.bays)
         for (const car of field.parked(net, bay))
           if (inside(car.x, car.z)) cars.push(car);
+      // Slope of the ground, once for each corner of the paving.
+      const slopes = new Map<string, number>();
+      const steepness = ([x, , z]: V) => {
+        const key = Math.round(x * 50) + "_" + Math.round(z * 50);
+        let s = slopes.get(key);
+        if (s === undefined) {
+          s = Math.hypot(
+            H(x + 0.4, z) - H(x - 0.4, z),
+            H(x, z + 0.4) - H(x, z - 0.4),
+          );
+          slopes.set(key, s);
+        }
+        return s / 0.8 - 0.55;
+      };
+      // Part of a triangle of paving that does not climb a bank. It ends
+      // along the foot of the bank, without teeth.
+      const gentle = (poly: V[]) => {
+        const s = poly.map(steepness);
+        if (s.every((v) => v <= 0)) return poly;
+        const res: V[] = [];
+        poly.forEach((a, k) => {
+          const n = (k + 1) % poly.length,
+            c = poly[n];
+          if (s[k] <= 0) res.push(a);
+          if (s[k] > 0 !== s[n] > 0) {
+            const t = s[k] / (s[k] - s[n]);
+            res.push([
+              a[0] + (c[0] - a[0]) * t,
+              a[1] + (c[1] - a[1]) * t,
+              a[2] + (c[2] - a[2]) * t,
+            ]);
+          }
+        });
+        return res;
+      };
       // The filling between carriageways stays out of the tunnels.
       b.cuts = tunnels.length ? tunnels : undefined;
       const work = pavements(
@@ -2433,8 +2688,25 @@ export class World {
           )
             return;
           const at = ([x, h, z]: V): V => [x, H(x, z) + h, z];
+          // Nor is there one on the bank between a street and another that
+          // runs well above it.
+          if (
+            cover !== "road" &&
+            [
+              [p, q],
+              [q, r],
+              [r, p],
+            ].some(
+              ([a, c]) =>
+                Math.abs(H(a[0], a[2]) - H(c[0], c[2])) >
+                0.2 + 1.1 * Math.hypot(a[0] - c[0], a[2] - c[2]),
+            )
+          )
+            return;
           const color = cover === "road" && this.wet ? 0x343b40 : covers[cover];
-          b.tri(at(p), at(q), at(r), color);
+          const poly = cover === "road" ? [p, q, r] : gentle([p, q, r]);
+          for (let k = 2; k < poly.length; k++)
+            b.tri(at(poly[0]), at(poly[k - 1]), at(poly[k]), color);
         },
         trail,
       );
@@ -2442,7 +2714,23 @@ export class World {
       b.cuts = undefined;
     }
     if (budget && (await cancelled())) return;
+    const barriers: Barrier[] = [],
+      signs = commonSigns(),
+      setting: Setting = {
+        net,
+        props,
+        common: signs,
+        posts: trees,
+        barriers,
+        inside,
+        clear: (x, z) =>
+          !field || (!field.onPavement(x, z, -0.1) && field.wall(x, z) > 0.35),
+        room: (x, z) => !field || field.wall(x, z) > 0.3,
+        paved: (x, z) => !!field?.onPavement(x, z, -0.1),
+      };
+    this.roadside ??= new Roadside(net);
     for (const i of nearby) {
+      await rest();
       if (
         net.gc23.byEdge.has(i) ||
         net.ramp.byEdge.has(i) ||
@@ -2466,6 +2754,18 @@ export class World {
       // Meet the adjacent pavement at the bisector of the corner. Parallel
       // offsets at two independent headings otherwise leave triangular holes.
       const miter = (side: number) => {
+        if (field && r[0] !== 32196776 && !falla(r, a.z)) {
+          const [next, other] =
+            net.levels
+              ?.around(side > 0 ? net.to(i) : net.from(i))
+              .filter((j) => Math.abs(j) !== i) ?? [];
+          if (!next || other) return 0;
+          const bend = angle(net.segment(next).yaw - net.segment(i * side).yaw);
+          if (Math.abs(bend) > 1.5) return 0;
+          // The shortest edges cannot give more than a part of themselves.
+          const most = Math.min(0.9, (0.42 * Math.min(l, 6)) / (w / 2 + 0.8));
+          return clamp(-Math.tan(bend / 2), -most, most);
+        }
         if (r[0] !== 32196776 && !falla(r, a.z)) return 0;
         const next = net
           .choices(i * side)
@@ -2482,24 +2782,22 @@ export class World {
       const byPark = i === -(this.bay?.edge ?? 0);
       const atStart = miter(-1),
         atEnd = miter(1);
-      const groundPoint = (
-        station: number,
-        q: number,
-        h = 0,
-        d = station,
-      ): V => {
+      // The wheels follow the same curve as the mesh.
+      const lifted =
+          net.decks.has(i) || net.ramp.north.has(i) || net.ramp.approach(i),
+        strand = net.alignment?.strand(i);
+      const roadAt = (x: number, z: number) => {
+        if (lifted) return net.roadHeight({ x, z }, i);
+        const h = H(x, z);
+        // The ground is that of the street below where two of them overlap.
+        return strand && Math.abs(net.alignment!.height(strand, x, z) - h) > 0.3
+          ? net.roadHeight({ x, z }, i)
+          : h;
+      };
+      const groundPoint = (station: number, q: number, h = 0): V => {
         const x = a.x + cos * station - sin * q,
           z = a.z + sin * station + cos * q;
-        const deck = net.decks.get(i);
-        return [
-          x,
-          (deck
-            ? deck[0] + (deck[1] - deck[0]) * clamp(d / l, 0, 1)
-            : net.ramp.north.has(i) || net.ramp.approach(i)
-              ? net.roadHeight({ x, z }, i)
-              : H(x, z)) + h,
-          z,
-        ];
+        return [x, roadAt(x, z) + h, z];
       };
       const f = (d: number, q: number, h = 0): V => {
         if (byPark && q < -3.5)
@@ -2514,11 +2812,25 @@ export class World {
           d + q * (d === 0 ? atStart : d === l ? atEnd : 0),
           q,
           h,
-          d,
         );
       };
       const [low, high] = r[8] < 0 ? lining(net, i) : [0, 0],
         roof = (d: number) => low + ((high - low) * d) / l;
+      // A tunnel only has a ceiling where the ground or a building covers it.
+      // The rest is a cutting between two walls.
+      const natural =
+        r[8] < 0 && !!field && !!net.relief && !measured(net.point(i, 0.5));
+      const roofed = (d: number) => {
+        if (!natural || covered(net, i, d, [low, high])) return true;
+        const x = a.x + d * cos,
+          z = a.z + d * sin;
+        return (
+          field!.wall(x, z) < 0 ||
+          !!net.levels?.portals.some(
+            (p) => Math.hypot(p.x - x, p.z - z) < 5 && closed(net, p),
+          )
+        );
+      };
       // A barrier leaves the way clear where another road joins.
       let beside: number[] | undefined;
       const joined = (d: number, end: number, q: number, sign: number) => {
@@ -2533,6 +2845,7 @@ export class World {
             Math.abs(net.roadHeight({ x, z }, j) - y) < 1,
         );
       };
+      if (field) furnish(setting, this.roadside, i, f);
       let homeSurface = false;
       const panel = (
         d: number,
@@ -2545,6 +2858,42 @@ export class World {
         const start = b.xyz.length;
         b.quad(f(d, u, h), f(end, u, h), f(end, v, h), f(d, v, h), color);
         if (homeSurface && h === 0) bindHomePanel(b, start, originZ, size);
+      };
+      // A long line, interrupted where it would cross another street.
+      let over: ReturnType<typeof lineOver> | null = null;
+      const line = (
+        d: number,
+        end: number,
+        u: number,
+        v: number,
+        h: number,
+        color: number,
+        edge: boolean,
+      ) => {
+        if (over === null) over = own ? lineOver(net, i) : undefined;
+        if (!over) return panel(d, end, u, v, h, color);
+        const parts = Math.max(1, Math.round((end - d) / 0.75)),
+          size = (end - d) / parts;
+        let from = d;
+        for (let k = 0; k <= parts; k++) {
+          const state =
+            k < parts ? over(d + (k + 0.5) * size, (u + v) / 2, edge) : -1;
+          if (state === shown || (state === broken && k % 2 === 0)) continue;
+          const until = k === parts ? end : d + k * size;
+          if (until > from) panel(from, until, u, v, h, color);
+          from = d + (k + 1) * size;
+        }
+      };
+      // Paint of any shape, by its corners: metres along the edge and to the
+      // right of its axis.
+      const stroke = (...corners: Corners) => {
+        const at = corners.map(([d, q]) => f(d, q, 0.047)) as [V, V, V, V];
+        // Same side up in both directions of the street.
+        const [a, , c] = corners,
+          [, e, , g] = corners;
+        if ((c[0] - a[0]) * (g[1] - e[1]) - (c[1] - a[1]) * (g[0] - e[0]) > 0)
+          b.quad(...at, paint);
+        else b.quad(at[3], at[2], at[1], at[0], paint);
       };
       const surface = pavementCode[roadMaterial(r[12].surface)];
       const kerbed = !!field && street(net, i),
@@ -2563,6 +2912,12 @@ export class World {
           !r[8] &&
           (surface < 4 ||
             ["both", "left", "right", "yes"].includes(r[12].sidewalk));
+      const own = !measured(net.point(i, 0.5)),
+        [centre, edging] = own
+          ? longLines(r, urban)
+          : [2, !urban && r[3] < 5 ? 3 : 1],
+        // The line between the two directions of an ordinary street.
+        axis = own && !r[4];
       if (
         !inside(a.x, a.z) &&
         !inside(a.x + l * cos, a.z + l * sin) &&
@@ -2604,7 +2959,26 @@ export class World {
       const hoya = r[0] === 32196776,
         crossing = byPark;
       const city = !!net.palmas && a.x > 38000 && a.x < 54000 && a.z < 18000;
-      const roadColor = r[8] < 0 ? 0x393936 : this.wet ? 0x343b40 : asphalt;
+      const openColor = this.wet ? 0x343b40 : asphalt,
+        roadColor = r[8] < 0 ? 0x393936 : openColor;
+      // Where a driveway or a paved lane meets a street, the street is on top.
+      const drop = measured(net.point(i, 0.5))
+        ? 0
+        : (r[3] === 8 || r[3] > 13 ? 0.03 : 0) + (surface ? 0.015 : 0);
+      const above = drop
+        ? [
+            ...net.near(a.x + (cos * l) / 2, a.z + (sin * l) / 2, l / 2 + 12),
+          ].filter((j) => j !== i && net.way(j)[3] < 8 && !net.way(j)[8])
+        : [];
+      const under = (x: number, z: number) => {
+        let depth = 0;
+        for (const j of above)
+          depth = Math.max(
+            depth,
+            width(net.way(j)) / 2 - net.project({ x, z }, j).d,
+          );
+        return drop + 0.16 * Math.min(1, depth);
+      };
       if ((r[0] === parkAccess || r[0] === signalAccess) && this.bay) {
         if (inside(a.x, a.z))
           parkApron(b, net, f, w / 2, roadColor, r[0] === signalAccess);
@@ -2676,15 +3050,22 @@ export class World {
           if (!(net.ramp.north.has(i) && Math.abs(z - 11968) < 1))
             b.circle(
               x,
-              y - 0.018,
+              y - 0.018 - (above.length ? under(x, z) : drop),
               z,
               w * 0.5,
-              roadColor,
-              r[8]
-                ? undefined
-                : net.ramp.approach(i)
-                  ? (x, z) => net.roadHeight({ x, z }, i)
-                  : H,
+              natural && !roofed(d) ? openColor : roadColor,
+              lifted
+                ? roadAt
+                : r[8]
+                  ? undefined
+                  : net.levels?.touches(x, z)
+                    ? // It must not climb the wall over the mouth of a tunnel.
+                      (u, v) =>
+                        clamp(roadAt(u, v), y - 0.2 * w, y + 0.2 * w) -
+                        (above.length ? under(u, v) : drop)
+                    : drop
+                      ? (u, v) => H(u, v) - under(u, v)
+                      : H,
             );
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
         }
@@ -2728,7 +3109,14 @@ export class World {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
           const start = b.xyz.length;
-          panel(d, end, u, v, 0, roadColor);
+          const color = natural && !roofed(mid) ? openColor : roadColor;
+          if (above.length) {
+            const p = (s: number, q: number): V => {
+              const [x, y, z] = f(s, q);
+              return [x, y - under(x, z), z];
+            };
+            b.quad(p(d, u), p(end, u), p(end, v), p(d, v), color);
+          } else panel(d, end, u, v, -drop, color);
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
           if (
             j &&
@@ -2737,9 +3125,11 @@ export class World {
             !(hoya ? coversAxis(uSurvey) : Math.abs(uSurvey) < 6) &&
             surface < 4 &&
             !inJunction(r[0], { x: a.x + cos * mid, z: a.z + sin * mid }, 43) &&
-            d % 6 === 0 &&
-            d > 0 &&
-            end < l - 0.2 &&
+            (axis && 2 * j === n
+              ? centre > 1 && (centre === 3 || d % 6 === 0)
+              : d % 6 === 0) &&
+            (d > 0 || (axis && centre === 3)) &&
+            (end < l - 0.2 || (axis && centre === 3)) &&
             !raised?.some(
               (dev) =>
                 Math.hypot(dev.x - a.x - cos * mid, dev.z - a.z - sin * mid) <
@@ -2748,7 +3138,7 @@ export class World {
             !crossing &&
             (r[0] !== arenaWay || Math.abs(a.z - 11393.5 + sin * mid) > 5)
           )
-            panel(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df);
+            line(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df, false);
         }
         for (const sign of [-1, 1]) {
           if (splitInfill(r[0], midPoint, sign)) continue;
@@ -2807,8 +3197,35 @@ export class World {
               sin,
             );
           }
-          if (!urban && r[3] < 5 && surface < 4)
-            panel(d, end, q - 0.24 * sign, q - 0.11 * sign, 0.03, 0xeee9d9);
+          // One line in the middle where the two halves of a street overlap.
+          const [near, far] = [d, end].map((s) =>
+            sign < 0 && own && r[4] ? net.halves(i, s) : undefined,
+          );
+          if (
+            near !== undefined &&
+            far !== undefined &&
+            Math.min(near, far) < w - 0.34
+          ) {
+            const [u, v] = [near, far].map((s) =>
+              Math.max(s / -2, 0.17 - w / 2),
+            );
+            stroke(
+              [d, u - 0.07],
+              [end, v - 0.07],
+              [end, v + 0.07],
+              [d, u + 0.07],
+            );
+          } else if (edging > 1 && surface < 4 && !crossing)
+            line(
+              d,
+              end,
+              // Beside the gutter of a kerb, not over it.
+              q - (kerbed ? 0.38 : 0.24) * sign,
+              q - (kerbed ? 0.25 : 0.11) * sign,
+              0.032,
+              0xeee9d9,
+              true,
+            );
           const frontageWalk = hoya && a.z >= 10962 && a.z < 11570;
           if (
             !frontageWalk &&
@@ -3062,7 +3479,38 @@ export class World {
                 palm(b, x, y, z, 4.6 + rand() * 2.5);
             }
           }
-          if (r[8] < 0) {
+          if (natural && !roofed(mid)) {
+            // Retaining wall up to the ground, or skirt down to it.
+            const k = sign < 0 ? 0 : 2,
+              near = earth(net, i, d)[k],
+              far = earth(net, i, end)[k];
+            const top = (h: number) =>
+              h > 0.1 ? h + 0.12 : Math.min(h, 0) - 0.4;
+            b.quad(
+              f(d, q),
+              f(end, q),
+              f(end, q, top(far)),
+              f(d, q, top(near)),
+              0x8d887e,
+            );
+            panel(d, end, q - sign * 0.18, q - sign * 0.31, 0.025, 0xf7edd6);
+            // Face over the mouth, where the covered part begins.
+            for (const [s, beyond] of [
+              [d, d - 1.5],
+              [end, end + 1.5],
+            ])
+              if (roofed(beyond)) {
+                const h = roof(clamp(s, 0, l)),
+                  above = Math.max(h + 0.3, earth(net, i, beyond)[k] + 0.2);
+                b.quad(
+                  f(s, 0, h),
+                  f(s, q, h),
+                  f(s, q, above),
+                  f(s, 0, above),
+                  0x8d887e,
+                );
+              }
+          } else if (r[8] < 0) {
             const up = roof(d),
               far = roof(end);
             b.quad(f(d, q), f(end, q), f(end, q, far), f(d, q, up), 0x6a6864);
@@ -3125,15 +3573,25 @@ export class World {
             );
             panel(d, end, 0, q, -0.67, 0x67665f);
           }
-          if ((deck || (r[3] === 0 && !r[8])) && !joined(d, end, q, sign)) {
-            b.beam(f(d, q), f(d, q, 0.85), 0.072, 0x818994);
-            b.quad(
-              f(d, q, 0.52),
-              f(end, q, 0.52),
-              f(end, q, 0.85),
-              f(d, q, 0.85),
-              0xb2b8bf,
-            );
+          const [x, y, z] = f(mid, q + sign * 0.12);
+          if (
+            (deck || (r[3] === 0 && !r[8])) &&
+            !joined(d, end, q, sign) &&
+            !(field && this.roadside.obstructs(i, { x, z, yaw }, end - d, 0.2))
+          ) {
+            if (field)
+              barriers.push({ x, y, z, yaw, length: end - d, width: 0.2 });
+            if (field && !deck) guardRail(props, f, d, end, q, sign);
+            else {
+              b.beam(f(d, q), f(d, q, 0.85), 0.072, 0x818994);
+              b.quad(
+                f(d, q, 0.52),
+                f(end, q, 0.52),
+                f(end, q, 0.85),
+                f(d, q, 0.85),
+                0xb2b8bf,
+              );
+            }
           }
         }
       }
@@ -3176,8 +3634,41 @@ export class World {
             !net.devices.nodes.has(control[0]) &&
             !inJunction(r[0], net.node(control[0]))
           ) {
-            for (let t = -w / 2 + 0.16; t < w / 2 - 0.54; t += 1.02)
-              panel(d - 1.62, d + 1.62, t, t + 0.52, 0.047, 0xe8e5d8);
+            const { depth, from, to, skew, bars } = zebraAt(
+                control[0],
+                yaw,
+              ) ?? {
+                depth: 3.24,
+                from: -w / 2,
+                to: w / 2,
+                skew: 0,
+                bars: [0, 0],
+              },
+              // The axis of the map may run some metres to one side of the
+              // street of the photograph.
+              shift = Math.max(0, -w / 2 - from) - Math.max(0, to - w / 2),
+              lo = Math.max(from + shift, -w / 2) + 0.16,
+              hi = Math.min(to + shift, w / 2) - 0.12,
+              deep = depth / 2;
+            for (let t = lo; t < hi - 0.3; t += 1.02) {
+              const c = d + skew * (t + 0.26 - shift - (from + to) / 2);
+              panel(
+                c - deep,
+                c + deep,
+                t,
+                Math.min(t + 0.52, hi),
+                0.047,
+                paint,
+              );
+            }
+            // Line where a driver waits, one for each direction.
+            for (const [k, back] of bars.entries()) {
+              if (!back) continue;
+              const s = k ? -1 : 1,
+                [u, v] = r[4] ? [lo, hi] : s > 0 ? [0.1, hi] : [lo, -0.1],
+                e = d - s * back;
+              stroke([e - 0.2, u], [e + 0.2, u], [e + 0.2, v], [e - 0.2, v]);
+            }
           }
           if (!controlled(control)) continue;
         }
@@ -3283,7 +3774,10 @@ export class World {
                 : undefined,
           );
           this.signals.set(signed, arm);
-          if (!site && !jc && !farinosBars.has(control[1]))
+          // The photograph may already have given the line of this crossing.
+          const drawn =
+            crossing && zebraAt(control[0], yaw)?.bars[signed > 0 ? 0 : 1];
+          if (!site && !jc && !drawn && !farinosBars.has(control[1]))
             panel(
               signD - 0.64 * sg,
               signD - 0.31 * sg,
@@ -3349,28 +3843,110 @@ export class World {
             control[1] === donanteStop.node
           )
             continue;
-          panel(
-            d - 1.7 * sg,
-            d - 1.38 * sg,
-            r[4] ? -w / 2 : 0,
-            (w / 2) * sg,
-            0.048,
-            0xffffff,
-          );
+          const line = lineAt(signed),
+            right = Math.min(line?.to ?? w / 2, w / 2) - 0.08,
+            left = Math.max(line?.from ?? (r[4] ? -w / 2 : 0), -w / 2) + 0.08,
+            middle = (left + right) / 2,
+            front = line?.before ?? 1.54,
+            // Metres that an oblique line moves away from the middle of the
+            // lane at each side.
+            lean = (q: number) => (line?.skew ?? 0) * (q - middle),
+            // Metres before the end of the street and to the driver's right.
+            at = (back: number, q: number): [number, number] => [
+              d - sg * back,
+              sg * q,
+            ];
+          const across = (u: number, v: number) =>
+            stroke(
+              at(front + 0.2 - lean(u), u),
+              at(front - 0.2 - lean(u), u),
+              at(front - 0.2 - lean(v), v),
+              at(front + 0.2 - lean(v), v),
+            );
+          // Continuous where one must stop, broken where one gives way.
+          if (stop) across(left, right);
+          else
+            for (let q = left; q < right - 0.2; q += 1.2)
+              across(q, Math.min(q + 0.8, right));
+          if (line?.symbol) {
+            for (const [p, q, u, v] of stop ? stopWord() : yieldTriangle())
+              stroke(
+                ...([p, q, u, v].map(([back, side]) =>
+                  at(front + line.back + back, middle + side),
+                ) as Corners),
+              );
+          }
         }
       }
     }
+    if (field)
+      for (const mesh of boards(setting, this.roadside.within(cx, cz)))
+        group.add(mesh);
+    if (!signs.empty) group.add(signs.mesh());
+    if (front && !front.signs.empty) group.add(front.signs.mesh());
+    if (barriers.length) this.barriers.set(sector, barriers);
     // Draw the coarse terrain after the streets that cover it. Terrain
     // has its own excavation masks, independent of the last road.
     b.cuts = undefined;
-    const patch = (x: number, z: number, side: number) => {
-      const a = terrain(x, z),
-        u = terrain(x + side, z),
-        v = terrain(x + side, z + side),
-        w = terrain(x, z + side);
+    const { levels } = net,
+      fine = 1.25,
+      // Ground of the sector and of a border around it, on a fine grid.
+      border = 4,
+      row = size / fine + 2 * border + 1,
+      known = new Float64Array(row * row).fill(NaN),
+      level = (i: number, j: number) => {
+        const k = (j + border) * row + i + border;
+        if (known[k] !== known[k])
+          known[k] = H(originX + i * fine, originZ + j * fine);
+        return known[k];
+      },
+      last = size / fine + border - 1,
+      incline = (i: number, j: number): [number, number] => {
+        const a = clamp(i, 1 - border, last),
+          d = clamp(j, 1 - border, last);
+        return [
+          (level(a + 1, d) - level(a - 1, d)) / (2 * fine),
+          (level(a, d + 1) - level(a, d - 1)) / (2 * fine),
+        ];
+      };
+    const relief = (x: number, z: number): [number, number] => {
+      const u = (x - originX) / fine,
+        v = (z - originZ) / fine,
+        i = Math.floor(u),
+        j = Math.floor(v),
+        s = u - i,
+        t = v - j;
+      const a = incline(i, j);
+      if (s < 1e-6 && t < 1e-6) return a;
+      const c = incline(i + 1, j),
+        d = incline(i, j + 1),
+        e = incline(i + 1, j + 1);
+      const mix = (k: 0 | 1) =>
+        (a[k] * (1 - s) + c[k] * s) * (1 - t) + (d[k] * (1 - s) + e[k] * s) * t;
+      return [mix(0), mix(1)];
+    };
+    // Squares of 5 m, or of 1.25 m beside a street that leaves the ground.
+    const whole = (x: number, z: number) => !levels?.touches(x + 2.5, z + 2.5);
+    // Along a whole square the small ones follow its straight side, or the
+    // sky shows through the joint.
+    const corner = (x: number, z: number, u: number, v: number): V => {
+      const p = terrain(x + u, z + v),
+        onX = u % 5 === 0,
+        onZ = v % 5 === 0;
+      if (onX === onZ) return p;
+      const along = onZ
+        ? whole(x, v ? z + 5 : z - 5) && ([x, z + v, x + 5, z + v] as const)
+        : whole(u ? x + 5 : x - 5, z) && ([x + u, z, x + u, z + 5] as const);
+      if (!along) return p;
+      const [a, c, d, e] = along,
+        t = (onZ ? u : v) / 5;
+      p[1] = terrain(a, c)[1] * (1 - t) + terrain(d, e)[1] * t;
+      return p;
+    };
+    const patch = (a: V, u: V, v: V, w: V, side: number, [x, , z]: V = a) => {
       // Below sea level only where the ground is, not in an underpass.
-      const level = net.levels?.touches(x, z)
-        ? H(x, z) - net.levels.at(x, z) - 0.48
+      const level = levels?.touches(x, z)
+        ? H(x, z) - levels.at(x, z) - 0.48
         : a[1];
       const color =
         level <= -0.3 ? 0x367688 : level > 450 ? 0x747842 : 0x9a8b65;
@@ -3390,21 +3966,44 @@ export class World {
           ]
         ).flatMap((poly) => outside(poly, cut));
       }
-      if (!pieces) b.quad(a, u, v, w, color);
-      else
+      if (!pieces) {
+        // Split each square along the slope, or a cutting shows teeth.
+        if (sideways && Math.abs(a[1] - v[1]) > Math.abs(u[1] - w[1]))
+          b.quad(u, v, w, a, color);
+        else b.quad(a, u, v, w, color);
+      } else
         for (const poly of pieces)
           for (let k = 2; k < poly.length; k++)
             b.tri(poly[0], poly[k - 1], poly[k], color);
     };
     // The sides of trenches and embankments need a finer grid.
-    const { levels } = net;
-    slopes(b, net, originX, originZ, size, H, 0x9a8b65, earthCuts);
-    for (let x = originX; x < originX + size; x += 5)
+    await rest();
+    slopes(b, net, originX, originZ, size, H, 0x9a8b65, earthCuts, relief);
+    b.relief = relief;
+    for (let x = originX; x < originX + size; x += 5) {
+      await rest();
       for (let z = originZ; z < originZ + size; z += 5)
-        if (!levels?.touches(x + 2.5, z + 2.5)) patch(x, z, 5);
+        if (whole(x, z))
+          patch(
+            terrain(x, z),
+            terrain(x + 5, z),
+            terrain(x + 5, z + 5),
+            terrain(x, z + 5),
+            5,
+          );
         else
-          for (let u = 0; u < 5; u += 1.25)
-            for (let v = 0; v < 5; v += 1.25) patch(x + u, z + v, 1.25);
+          for (let u = 0; u < 5; u += fine)
+            for (let v = 0; v < 5; v += fine)
+              patch(
+                corner(x, z, u, v),
+                corner(x, z, u + fine, v),
+                corner(x, z, u + fine, v + fine),
+                corner(x, z, u, v + fine),
+                fine,
+              );
+    }
+    b.relief = undefined;
+    await rest();
     this.footprints.set(sector, footprints);
     if (cars.length) {
       this.rows.set(sector, cars);
@@ -3777,6 +4376,7 @@ export class World {
     this.ponds?.reflection?.target.dispose();
     this.reflection?.target.dispose();
     this.ortho.dispose();
+    this.photo.dispose();
     dispose(this.root);
   }
 }

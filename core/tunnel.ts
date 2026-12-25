@@ -1,3 +1,4 @@
+import type { Portal } from "./levels.ts";
 import { clamp, width, type Network } from "./network.ts";
 
 type Vertex = [number, number, number];
@@ -13,6 +14,13 @@ export type Volume = {
   blocks?: (poly: Vertex[]) => boolean;
 };
 
+// Height of the roadway, some metres along an edge and to its right.
+export function floor(net: Network, i: number, s: number, q = 0) {
+  const { a, yaw } = net.segment(i),
+    c = Math.cos(yaw),
+    d = Math.sin(yaw);
+  return net.roadHeight({ x: a.x + s * c - q * d, z: a.z + s * d + q * c }, i);
+}
 // Height of the ceiling at both ends of a tunnel edge. It is lower where the
 // street above leaves less room, so the lining never sticks out of the ground.
 export const ceiling = 5;
@@ -22,7 +30,6 @@ export function lining(net: Network, i: number): [number, number] {
   if (!levels?.tunnels.has(i)) return [ceiling, ceiling];
   const room = (j: number) => {
     const { a, yaw } = net.segment(j),
-      [from, to] = net.decks.get(j)!,
       l = net.len(j),
       half = width(net.way(j)) / 2,
       c = Math.cos(yaw),
@@ -37,7 +44,7 @@ export function lining(net: Network, i: number): [number, number] {
         // The headwall covers the first metres.
         if (levels.portals.some((p) => Math.hypot(p.x - x, p.z - z) < 5))
           continue;
-        const h = net.height(x, z) - from - ((to - from) * k) / n - 0.6;
+        const h = net.height(x, z) - floor(net, j, u, q) - 0.6;
         if (h >= lowest) res = Math.min(res, h);
       }
     return res;
@@ -52,19 +59,49 @@ export function lining(net: Network, i: number): [number, number] {
   ) as [number, number];
 }
 
-// A box in road coordinates following the deck grade. The lining is a
-// rendering assumption, never used to certify a clearance.
-export function bore(net: Network, i: number): Volume {
+// Metres of ground over the roadway on both sides and in the middle.
+export function earth(net: Network, i: number, s: number) {
+  const { a, yaw } = net.segment(i),
+    side = width(net.way(i)) / 2 + 0.4,
+    c = Math.cos(yaw),
+    d = Math.sin(yaw);
+  return [-side, 0, side].map(
+    (q) =>
+      net.height(a.x + s * c - q * d, a.z + s * d + q * c) -
+      floor(net, i, s, q),
+  );
+}
+// The terrain is drawn half a metre below its own height near the roads. The
+// ceiling must stay under it.
+export function covered(
+  net: Network,
+  i: number,
+  s: number,
+  [low, high] = lining(net, i),
+) {
+  const t = clamp(s / Math.max(0.1, net.len(i)), 0, 1);
+  return Math.min(...earth(net, i, s)) > low + (high - low) * t + 0.5;
+}
+// Mouth with ground over the first metres of the tunnel. The others are only
+// the end of a cutting.
+export function closed(net: Network, p: Portal) {
+  const l = net.len(p.edge),
+    s = Math.min(9, 0.9 * l);
+  return covered(net, p.edge, p.end ? l - s : s);
+}
+
+// Boxes in road coordinates that follow the roadway, one for each piece of a
+// curve. The lining is a rendering assumption, never used to certify a
+// clearance.
+export function bore(net: Network, i: number): Volume[] {
   const { a, b, yaw } = net.segment(i),
     l = net.len(i),
-    half = width(net.way(i)) * 0.5 + 0.04;
-  const [from, to] = net.decks.get(i)!,
+    half = width(net.way(i)) * 0.5 + 0.04,
     [low, high] = lining(net, i);
   const c = Math.cos(yaw),
     s = Math.sin(yaw);
   const u: Plane = (p) => (p[0] - a.x) * c + (p[2] - a.z) * s;
   const v: Plane = (p) => (p[2] - a.z) * c - (p[0] - a.x) * s;
-  const height: Plane = (p) => p[1] - from - ((to - from) * u(p)) / l;
   const portals = net.levels?.tunnels.has(i)
     ? net.levels.portals.filter(
         (p) =>
@@ -74,27 +111,53 @@ export function bore(net: Network, i: number): Volume {
           ) < 6,
       )
     : [];
-  return {
-    blocks: portals.length
-      ? (poly) =>
-          poly.some((p) => height(p) < Math.min(low, high) - 1.2) &&
-          poly.some((p) =>
-            portals.some((q) => Math.hypot(q.x - p[0], q.z - p[2]) < 6),
-          )
-      : undefined,
-    minX: Math.min(a.x, b.x) - half - 1,
-    maxX: Math.max(a.x, b.x) + half + 1,
-    minZ: Math.min(a.z, b.z) - half - 1,
-    maxZ: Math.max(a.z, b.z) + half + 1,
-    planes: [
-      (p) => u(p) + 0.48,
-      (p) => l + 0.48 - u(p),
-      (p) => half - v(p),
-      (p) => half + v(p),
-      (p) => height(p) + 0.035,
-      (p) => low + (high - low) * clamp(u(p) / l, 0, 1) + 0.02 - height(p),
-    ],
-  };
+  // As few as keep each one within 3 cm of the roadway.
+  const at = (d: number) => floor(net, i, d);
+  let n = 1;
+  for (const most = Math.max(1, Math.ceil(l / 4)); n < most; n++) {
+    let off = 0;
+    for (let k = 0; k < n; k++)
+      for (const t of [0.25, 0.5, 0.75]) {
+        const [f, g] = [at((k * l) / n), at(((k + 1) * l) / n)];
+        off = Math.max(off, Math.abs(at(((k + t) * l) / n) - f - (g - f) * t));
+      }
+    if (off < 0.03) break;
+  }
+  return Array.from({ length: n }, (_, k) => {
+    const start = (k * l) / n,
+      end = ((k + 1) * l) / n,
+      mid = (start + end) / 2,
+      from = at(start),
+      grade = (at(end) - from) / Math.max(0.01, end - start),
+      lean = (floor(net, i, mid, half) - floor(net, i, mid, -half)) / 2 / half,
+      height: Plane = (p) => p[1] - from - grade * (u(p) - start) - lean * v(p),
+      // Metres that the box goes on beyond the ends of the edge.
+      before = k ? 0 : 0.48,
+      after = k < n - 1 ? 0 : 0.48,
+      xs = [start - before, end + after].map((d) => a.x + d * c),
+      zs = [start - before, end + after].map((d) => a.z + d * s);
+    return {
+      blocks: portals.length
+        ? (poly) =>
+            poly.some((p) => height(p) < Math.min(low, high) - 1.2) &&
+            poly.some((p) =>
+              portals.some((q) => Math.hypot(q.x - p[0], q.z - p[2]) < 6),
+            )
+        : undefined,
+      minX: Math.min(...xs) - half - 1,
+      maxX: Math.max(...xs) + half + 1,
+      minZ: Math.min(...zs) - half - 1,
+      maxZ: Math.max(...zs) + half + 1,
+      planes: [
+        (p) => u(p) - start + before,
+        (p) => end + after - u(p),
+        (p) => half - v(p),
+        (p) => half + v(p),
+        (p) => height(p) + 0.035,
+        (p) => low + (high - low) * clamp(u(p) / l, 0, 1) + 0.02 - height(p),
+      ],
+    };
+  });
 }
 
 // Clip a convex polygon by the complement of a convex solid. Retain every

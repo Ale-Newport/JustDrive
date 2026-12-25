@@ -5,6 +5,7 @@ import {
   clamp,
   distance,
   fetchWorld,
+  lanes,
   rng,
   width,
   type Network,
@@ -31,10 +32,11 @@ const turn = (net: Network, i: number, j: number) =>
   Math.abs(angle(net.segment(j).yaw - net.segment(i).yaw));
 
 // Two cars cannot pass each other here, and the traffic does not reverse to
-// a wider place.
+// a wider place. The widths are the free road between kerbs or parked cars.
+export const passable = 4.8;
 const narrow = (net: Network, i: number) => {
   const r = net.way(i);
-  return !r[4] && width(r) < 4.8;
+  return !r[4] && (lanes(r) < 2 || width(r) < passable);
 };
 
 export class Planner {

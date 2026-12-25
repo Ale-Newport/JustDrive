@@ -27,7 +27,12 @@ export type Device = Point & {
 export function indexDevices(net: Network) {
   const edges = new Map<number, Device[]>(),
     nodes = new Map<number, Device>();
-  for (const raw of devices) {
+  for (const row of devices) {
+    // A crossing that the photographs moved takes its device along.
+    const moved = net.shifted.get(
+      `${Math.round(row.x * 10)},${Math.round(row.z * 10)}`,
+    );
+    const raw = moved === undefined ? row : { ...row, ...net.node(moved) };
     const arms: number[] = [];
     for (const i of net.near(raw.x, raw.z, 1)) {
       if (!raw.ways.includes(net.way(i)[0])) continue;

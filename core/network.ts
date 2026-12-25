@@ -190,6 +190,11 @@ import { roadMaterial, patchAt, north, south, type Patch } from "./surface.ts";
 import { Relief } from "./relief.ts";
 import { Palmas } from "./palmas.ts";
 import { Formation } from "./formation.ts";
+import { bridge } from "./grades.ts";
+import { survey } from "./paint.ts";
+import { Towns } from "./towns.ts";
+import { profiles } from "./profiles.ts";
+import { Alignment } from "./alignment.ts";
 import { Levels } from "./levels.ts";
 import { gunzipSync, strFromU8 } from "fflate";
 export type Point = { x: number; z: number };
@@ -266,6 +271,9 @@ export const nameOf = (r: Way) =>
 // Only the mapped single shared approach, preserving the raw centreline
 // for graph and edition matching. Both directions use the same path.
 export const sharedWay = patios.lugo.way;
+// Metres between two drivers who meet at the nose of a central reservation.
+const noseGap = 2.7;
+const recentSize = 1 << 15;
 export const lanes = (r: Way) =>
   r[0] === sharedWay
     ? 1
@@ -290,8 +298,9 @@ export function rng(seed: number) {
 }
 export async function fetchWorld(key: string, request = fetch) {
   const url =
-    (/^(palmas|relief|fleet)\//.test(key) ? "./" : "./world/") +
-    key.replace(".gz", ".bin");
+    (/^(palmas|relief|fleet|towns|roads|aerial)\//.test(key)
+      ? "./"
+      : "./world/") + key.replace(".gz", ".bin");
   for (let n = 0; ; n++) {
     let response: Response | undefined;
     try {
@@ -349,6 +358,15 @@ export async function load() {
     new Uint32Array(e.buffer),
   );
 }
+type Follow = { d: number; height: number };
+export type Joint = Point & {
+  end: 0 | 1;
+  c: number;
+  s: number;
+  half: number;
+  height: number;
+  grade: number;
+};
 export class Network {
   readonly gc23: GC23;
   readonly diaz: ReturnType<typeof diazLanes>;
@@ -361,6 +379,8 @@ export class Network {
   towns: string[];
   grid = new Map<number, number[]>();
   controls = new Map<number, Control>();
+  // Nodes that the photographs moved, by their place on the map.
+  shifted = new Map<string, number>();
   turns = new Map<number, Dataset["turns"]>();
   next: Int32Array;
   head: Int32Array;
@@ -368,12 +388,22 @@ export class Network {
   heights?: Uint16Array;
   palmas?: Palmas;
   relief?: Relief;
+  // Buildings of the other towns.
+  blocks?: Towns;
   private ovalGrade?: ReturnType<typeof diazGrade>;
   private formation?: Formation;
   // Trenches and embankments next to bridges and tunnels.
   levels?: Levels;
   layerVersion = "";
+  // Smooth heights of every road.
+  alignment?: Alignment;
   decks = new Map<number, [number, number]>();
+  // Where a street goes on along a bridge or a tunnel, by the edge that
+  // reaches it. The front wheels are already there before the car is.
+  joints = new Map<number, Joint[]>();
+  // Mouths of tunnels right below another street, by the edge that reaches
+  // them. Its last metres keep the height of the tunnel.
+  sills = new Map<number, Point & { height: number }>();
   readonly portals: Portals;
   shelter?: Shelter;
   async loadShelter() {
@@ -397,80 +427,37 @@ export class Network {
     const district = JSON.parse(
       new TextDecoder().decode(await fetchWorld("palmas/manifest.json")),
     );
-    const [main, dem, layers, city, index] = await Promise.all([
+    const [main, dem, layers, city, index, towns, roads] = await Promise.all([
       read("height.gz", this.meta),
       read("mdt.bin", district, "palmas/"),
       read("detail.bin", district, "palmas/"),
       read("city.bin", district, "palmas/"),
       fetchWorld("relief/manifest.json"),
+      fetchWorld("towns/manifest.json"),
+      fetchWorld("roads/alignment.gz"),
     ] as const);
+    this.alignment = new Alignment(this, gunzipSync(new Uint8Array(roads)));
     this.relief = new Relief(JSON.parse(new TextDecoder().decode(index)));
     this.heights = new Uint16Array(main.buffer);
     this.palmas = new Palmas(dem, layers, city);
+    this.blocks = new Towns(
+      JSON.parse(new TextDecoder().decode(towns)),
+      this.palmas.city,
+    );
     this.layerVersion = district.version + "/" + this.relief.index.version;
     this.profileStructures();
   }
   async prepareTerrain(p: Point) {
     if (await this.relief?.prepare(p)) this.profileStructures();
   }
-  // Walk degree-two chains in both directions. Each portal is anchored to the terrain.
   profileStructures() {
     if (!this.formation && this.palmas) this.formation = new Formation(this);
     if (!this.levels && this.palmas) this.levels = new Levels(this);
     if (this.diaz.size && this.palmas) this.ovalGrade = diazGrade(this);
     this.decks.clear();
-    const incidence = new Map<number, number[]>();
-    for (let i = 1; i < this.lengths.length; i++) {
-      if (!this.way(i)[8]) continue;
-      for (const j of [i, -i]) {
-        const v = this.from(j);
-        incidence.set(v, [...(incidence.get(v) || []), j]);
-      }
-    }
-    const visited = new Set<number>();
-    for (const list of incidence.values())
-      for (const first of list) {
-        if (visited.has(Math.abs(first))) continue;
-        const walk = (start: number) => {
-          const ids: number[] = [];
-          let current = start;
-          while (true) {
-            const out = incidence.get(this.to(current)) || [];
-            if (out.length !== 2) break;
-            const next = out.find((i) => i !== -current)!;
-            if (
-              !next ||
-              visited.has(Math.abs(next)) ||
-              this.way(next)[8] !== this.way(start)[8]
-            )
-              break;
-            ids.push(next);
-            visited.add(Math.abs(next));
-            current = next;
-          }
-          return ids;
-        };
-        visited.add(Math.abs(first));
-        const chain = [
-          ...walk(-first)
-            .reverse()
-            .map((i) => -i),
-          first,
-          ...walk(first),
-        ];
-        const a = this.node(this.from(chain[0])),
-          b = this.node(this.to(chain.at(-1)!));
-        const from = this.height(a.x, a.z),
-          to = this.height(b.x, b.z),
-          length = chain.reduce((v, i) => v + this.len(i), 0);
-        let offset = 0;
-        for (const i of chain) {
-          const y = from + ((to - from) * offset) / length;
-          offset += this.len(i);
-          const end = from + ((to - from) * offset) / length;
-          this.decks.set(Math.abs(i), i > 0 ? [y, end] : [end, y]);
-        }
-      }
+    this.sills.clear();
+    this.joints.clear();
+    profiles(this);
     for (const i of this.levels?.spans ?? []) {
       const [from, to] = [this.from(i), this.to(i)].map((v) => {
         for (const j of this.levels!.around(v)) {
@@ -482,6 +469,18 @@ export class Network {
       });
       this.decks.set(i, [from, to]);
     }
+    if (this.alignment)
+      for (let i = 1; i <= this.edges.length / 3; i++) {
+        if (!this.alignment.lifted(i) && !this.decks.has(i)) continue;
+        const own = this.alignment.strand(i);
+        if (!own || own.hand) continue;
+        if (own.deck)
+          this.decks.set(i, [
+            this.alignment.node(this.from(i)),
+            this.alignment.node(this.to(i)),
+          ]);
+        else this.decks.delete(i);
+      }
     this.gc23.prepare(this);
     this.ramp.prepare(this);
     this.bends.prepare(this);
@@ -498,10 +497,35 @@ export class Network {
       return this.ramp.adjacent(p, this.height(p.x, p.z), Math.abs(i));
     if (this.ramp.north.has(Math.abs(i)))
       return this.ramp.northHeight(p, this.height(p.x, p.z));
+    const road = this.alignment?.road(p.x, p.z, Math.abs(i), () =>
+      this.surfaceHeight(p.x, p.z),
+    );
+    if (road !== undefined) return road;
     const deck = this.decks.get(Math.abs(i));
-    if (!deck) return this.height(p.x, p.z);
+    if (!deck) {
+      const beyond = this.beyond(p, Math.abs(i));
+      if (beyond !== undefined) return beyond;
+      const h = this.height(p.x, p.z),
+        sill = this.sills.get(Math.abs(i));
+      if (!sill) return h;
+      const d = distance(p, sill);
+      return d < 6 ? Math.min(h, sill.height + 0.1 * d) : h;
+    }
     const t = this.project(p, Math.abs(i)).t;
     return t === 1 ? deck[1] : deck[0] + (deck[1] - deck[0]) * t;
+  }
+  private beyond(p: Point, i: number) {
+    const list = this.joints.get(i);
+    if (!list) return undefined;
+    const { t } = this.project(p, i);
+    for (const o of list) {
+      if (t !== o.end) continue;
+      const u = (p.x - o.x) * o.c + (p.z - o.z) * o.s,
+        q = (p.z - o.z) * o.c - (p.x - o.x) * o.s;
+      if (u > 0 && u < 16 && Math.abs(q) < o.half)
+        return o.height + o.grade * u;
+    }
+    return undefined;
   }
   readonly devices: ReturnType<typeof indexDevices>;
   liftAt(p: Point, edge: number) {
@@ -832,12 +856,14 @@ export class Network {
     this.meta = meta;
     this.data = data;
     this.towns = Object.keys(meta.municipalities);
+    for (const c of data.controls) this.controls.set(c[0], c);
+    [p, e] = survey(this, p, e);
     this.pos = p;
     this.edges = e;
     this.head = new Int32Array(p.length / 2);
     this.next = new Int32Array((e.length / 3) * 2 + 2);
     this.lengths = new Float32Array(e.length / 3 + 1);
-    for (const c of data.controls) this.controls.set(c[0], c);
+    bridge(this);
     for (const t of data.turns)
       this.turns.set(t[1], [...(this.turns.get(t[1]) || []), t]);
     for (let i = 1; i <= e.length / 3; i++) {
@@ -897,6 +923,86 @@ export class Network {
     const a = this.node(this.from(i)),
       b = this.node(this.to(i));
     return { a, b, yaw: Math.atan2(b.z - a.z, b.x - a.x) };
+  }
+  // Where the two carriageways of a street become one the map takes both to the
+  // middle of it. Metres between them along the last links, so that each driver
+  // keeps to the right side there.
+  private sides?: Map<number, number[]>;
+  // Metres between the axes of the two halves of a street that are about to
+  // join, at this distance along one of them.
+  halves(i: number, s: number) {
+    const list = this.noses().get(i);
+    if (!list) return undefined;
+    const n = list.length - 1,
+      u = clamp(s / this.len(i), 0, 1) * n,
+      k = Math.min(n - 1, Math.floor(u));
+    return list[k] + (list[k + 1] - list[k]) * (u - k);
+  }
+  private noses() {
+    if (this.sides) return this.sides;
+    const res = (this.sides = new Map<number, number[]>()),
+      into = new Map<number, number[]>(),
+      count = this.edges.length / 3;
+    const single = (i: number) => {
+      const r = this.way(i);
+      return !!r[4] && !r[9] && lanes(r) === 1 && this.len(i) > 0.1;
+    };
+    for (let i = 1; i < count; i++)
+      if (single(i)) {
+        const list = into.get(this.to(i));
+        if (list) list.push(i);
+        else into.set(this.to(i), [i]);
+      }
+    // Links of one carriageway from the node, at most 60 m.
+    const chain = (i: number, back: boolean) => {
+      const list = [i];
+      for (let s = this.len(i); s < 60 && list.length < 12;) {
+        const e = list.at(-1)!,
+          next = back
+            ? (into.get(this.from(e)) ?? [])
+            : this.choices(e).filter(single);
+        if (next.length !== 1 || list.includes(next[0])) break;
+        list.push(next[0]);
+        s += this.len(next[0]);
+      }
+      return list;
+    };
+    const apart = (i: number, other: number[]) => {
+      const n = Math.ceil(this.len(i) / 5);
+      return Array.from({ length: n + 1 }, (_, k) => {
+        const p = this.point(i, k / n);
+        return Math.min(...other.map((j) => this.project(p, j).d));
+      });
+    };
+    for (const [v, list] of into) {
+      const { x, z } = this.node(v);
+      if (x > 44300 && x < 46900 && z > 9560 && z < 12420) continue;
+      for (const i of list) {
+        const { yaw } = this.segment(i),
+          out = this.choices(i);
+        if (
+          !out.some(
+            (e) =>
+              !this.way(e)[4] &&
+              Math.abs(angle(this.segment(e).yaw - yaw)) < 0.8,
+          )
+        )
+          continue;
+        for (const j of out) {
+          if (!single(j)) continue;
+          const open = angle(this.segment(j).yaw - yaw - Math.PI);
+          if (open <= 0 || open > 0.6) continue;
+          const mine = chain(i, true),
+            yours = chain(j, false);
+          for (const [own, other] of [
+            [mine, yours],
+            [yours, mine],
+          ])
+            for (const e of own) if (!res.has(e)) res.set(e, apart(e, other));
+        }
+      }
+    }
+    return res;
   }
   point(i: number, t = 0.5, lane = false, through = false): Pose {
     const { a, b, yaw } = this.segment(i),
@@ -1093,6 +1199,19 @@ export class Network {
         ? Math.sign(i) * patios.lugo.offset
         : (width(r) * (1 - (through && lanes(r) >= 4 ? 3 : 1) / lanes(r))) / 2
       : 0;
+    const nose = lane && r[4] && off < 1.2 && this.noses().get(i);
+    if (nose) {
+      const n = nose.length - 1,
+        k = clamp(Math.floor(t * n), 0, n - 1),
+        slope = nose[k + 1] - nose[k],
+        shift = (noseGap - nose[k] - slope * (t * n - k)) / 2;
+      if (shift > off)
+        return {
+          x: a.x + (b.x - a.x) * t - Math.sin(yaw) * shift,
+          z: a.z + (b.z - a.z) * t + Math.cos(yaw) * shift,
+          yaw: yaw - Math.atan(((slope / 2) * n) / this.len(i)),
+        };
+    }
     const p = {
       x: a.x + (b.x - a.x) * t - Math.sin(yaw) * off,
       z: a.z + (b.z - a.z) * t + Math.cos(yaw) * off,
@@ -1142,6 +1261,7 @@ export class Network {
       if (tracked) return tracked;
     }
     const level = spawn ? undefined : this.gc23.tracking(p, prev);
+    const last = prev && !spawn ? this.follow(p, prev) : undefined;
     for (const i of this.near(p.x, p.z, r)) {
       if (level !== undefined) {
         const s = this.gc23.byEdge.get(i);
@@ -1229,10 +1349,11 @@ export class Network {
         (match?.score ??
           Math.min(h.d, laneError) + (aisle ? 4.6 : 2.85) * misalignment) +
         (joiningSchool ? 2.45 : 0) +
-        (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0) +
-        (prev && this.way(prev)[8] !== w[8] ? 5 : 0);
-      if (score < best) {
-        best = score;
+        (spawn ? Math.max(0, 20 - this.len(i)) + (w[3] === 8 ? 6 : 0) : 0);
+      if (score >= best) continue;
+      const total = last ? score + this.leap(p, prev, last, i) : score;
+      if (total < best) {
+        best = total;
         edge = i;
         d = h.d;
         t = spawn
@@ -1242,16 +1363,128 @@ export class Network {
     }
     return { edge, t, d };
   }
-  private approachHeight = (
-    x: number,
-    z: number,
-    h = this.groundHeight(x, z),
-  ) => lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
-  height(x: number, z: number) {
-    const h = this.surfaceHeight(x, z);
-    return this.levels?.touches(x, z) ? h + this.levels.at(x, z) : h;
+  // A drive only changes level along a street. Another one that passes above
+  // or below is not the way ahead, however close it is on the plan. Both
+  // heights are taken on the axis of each street.
+  private leap(p: Point, prev: number, last: Follow, i: number) {
+    const from = Math.abs(prev);
+    if (from === i) return 0;
+    const old = this.way(prev),
+      w = this.way(i),
+      ground = !old[8] && !w[8];
+    if (ground && last.d > width(old) / 2 + 2) return 0;
+    const joined = this.joined(from, i);
+    if (ground && joined) return 0;
+    // At a fork the same street goes on, unless the car clearly leaves it.
+    if (joined) return this.same(from, i) || !this.goesOn(from, i) ? 0 : 1;
+    const step = Math.abs(this.follow(p, i).height - last.height);
+    if (step > 1.2) return last.d > width(old) / 2 + 1 ? 5 : 25;
+    return old[8] === w[8] ? 0 : 5;
   }
-  private surfaceHeight(x: number, z: number) {
+  // Close to the end of a street that goes on along a bridge or a tunnel, or
+  // the other way round. The next edge cannot wait there.
+  changesLevel(p: Point, i: number) {
+    const e = Math.abs(i),
+      s = this.way(e)[8],
+      { a, b } = this.segment(e);
+    return [a, b].some(
+      (end, k) =>
+        distance(p, end) < 6 &&
+        this.levels
+          ?.around(k ? this.to(e) : this.from(e))
+          .some((j) => this.way(j)[8] !== s),
+    );
+  }
+  // Roadway of the tunnel that a point behind the car is still in, once the
+  // car itself has left it. Some tunnels are drawn in very short pieces.
+  tunnelBehind(p: Point, i: number) {
+    let edges = [Math.abs(i)];
+    const seen = new Set(edges);
+    for (let k = 0; k < 3; k++) {
+      const next: number[] = [];
+      for (const e of edges)
+        for (const v of [this.from(e), this.to(e)])
+          for (const j of this.levels?.around(v) ?? []) {
+            const n = Math.abs(j);
+            if (seen.has(n)) continue;
+            seen.add(n);
+            next.push(n);
+            const r = this.way(n);
+            if (r[8] >= 0) continue;
+            const { t, d } = this.project(p, n);
+            if (t > 0 && t < 1 && d < width(r) / 2)
+              return this.roadHeight(p, n);
+          }
+      edges = next;
+    }
+    return undefined;
+  }
+  private same(i: number, j: number) {
+    const a = this.way(i),
+      b = this.way(j);
+    return a[0] === b[0] || (!!a[1] && a[1] === b[1]);
+  }
+  private goesOn(i: number, j: number) {
+    const ends = [this.from(j), this.to(j)];
+    return [this.from(i), this.to(i)].some(
+      (v) =>
+        ends.includes(v) &&
+        this.levels?.around(v).some((k) => {
+          const e = Math.abs(k);
+          return e !== i && e !== j && this.same(i, e);
+        }),
+    );
+  }
+  private follow(p: Point, prev: number): Follow {
+    const { t, d } = this.project(p, prev);
+    return { d, height: this.roadHeight(this.point(prev, t), prev) };
+  }
+  // Consecutive edges, or with a very short one between them.
+  private joined(i: number, j: number) {
+    const ends = [this.from(j), this.to(j)];
+    for (const v of [this.from(i), this.to(i)]) {
+      if (ends.includes(v)) return true;
+      for (const k of this.levels?.around(v) ?? [])
+        if (this.len(k) < 4 && ends.includes(this.to(k))) return true;
+    }
+    return false;
+  }
+  approachHeight = (x: number, z: number, h = this.groundHeight(x, z)) =>
+    lotHeight(this, x, z, this.formation?.height(x, z, h) ?? h);
+  // The triangles of a mesh ask for each corner several times in a row, so the
+  // last answers are kept until the terrain or the streets change.
+  height(x: number, z: number): number {
+    const { levels } = this,
+      revision = this.relief?.revision ?? 0;
+    if (!levels) return this.surfaceHeight(x, z);
+    if (this.recentOf !== levels || this.recentRevision !== revision) {
+      this.recent ??= new Float64Array(3 * recentSize);
+      this.recent.fill(NaN);
+      this.recentOf = levels;
+      this.recentRevision = revision;
+    }
+    const list = this.recent!,
+      k =
+        3 *
+        ((Math.imul((x * 64) | 0, 73856093) ^
+          Math.imul((z * 64) | 0, 19349663)) &
+          (recentSize - 1));
+    if (list[k] === x && list[k + 1] === z) return list[k + 2];
+    const natural = () => this.surfaceHeight(x, z);
+    let h = this.alignment && levels.surface(x, z, natural);
+    if (h === undefined) {
+      h = natural();
+      if (this.alignment || levels.touches(x, z)) h += levels.at(x, z, h);
+    }
+    list[k] = x;
+    list[k + 1] = z;
+    return (list[k + 2] = h);
+  }
+  private recent?: Float64Array;
+  private recentOf?: Levels;
+  private recentRevision = -1;
+  // The ground before the corrections of the streets.
+  surfaceHeight(x: number, z: number) {
     let h = this.roadSurface(x, z);
     if (
       this.palmas &&

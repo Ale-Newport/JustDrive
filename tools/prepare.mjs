@@ -1,6 +1,12 @@
 import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-for (const dir of ["public/world/", "public/palmas/", "public/relief/"]) {
+for (const dir of [
+  "public/world/",
+  "public/palmas/",
+  "public/relief/",
+  "public/towns/",
+  "public/aerial/",
+]) {
   const meta = JSON.parse(readFileSync(dir + "manifest.json"));
   for (const [file, expected] of Object.entries(meta.files)) {
     const path = dir + file,

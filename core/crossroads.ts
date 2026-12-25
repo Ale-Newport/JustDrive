@@ -7,6 +7,7 @@ import {
   type Point,
   type Pose,
 } from "./network.ts";
+import { hullDistance } from "./contact.ts";
 
 // Curve between the lanes of two consecutive links. Each lane is an offset
 // of its own straight axis, so the ends do not meet at the node.
@@ -126,8 +127,16 @@ export function onTurn(
     }
   }
 }
-export const turnSpeed = (radius: number, wet: boolean) =>
-  Math.sqrt((wet ? 1.7 : 2.4) * radius);
+// Drivers take the long curves of a slip road faster than a street corner.
+export const turnSpeed = (radius: number, wet: boolean, fast = false) =>
+  Math.sqrt((wet ? 1.7 : 2.4) * (fast ? 1.5 : 1) * radius);
+export const fastRoad = (kind: number) => kind < 2 || kind === 9 || kind === 10;
+// Two cars that end up in the same lane, side by side.
+const joining = (a: Approach, b: Approach) =>
+  a.out === b.out && Math.cos(b.car.yaw - a.car.yaw) > 0.3;
+// Metres to brake behind a moving car that is ahead in that lane.
+const behindOf = (a: Approach, b: Approach) =>
+  a.d - b.d - 5.4 + (b.v * b.v) / 8;
 
 // A car on its way to a junction, or still leaving it.
 export type Approach = {
@@ -140,10 +149,12 @@ export type Approach = {
   held: number;
   id: number;
 };
+// Pairs of places of two movements where the cars would touch.
+type Conflict = { hits?: Uint8Array; rows: number; columns: number };
 type Arms = {
   arms: Map<number, number>;
   into: Map<number, number[]>;
-  conflicts: Map<string, boolean>;
+  conflicts: Map<string, Conflict>;
 };
 const memory = new WeakMap<Network, Arms>();
 const known = (net: Network) => {
@@ -159,7 +170,7 @@ const known = (net: Network) => {
 export function armCount(net: Network, node: number) {
   const { arms } = known(net);
   if (!arms.size)
-    for (let i = 1; i < net.edges.length / 3; i++)
+    for (let i = 1; i <= net.edges.length / 3; i++)
       for (const n of [net.from(i), net.to(i)])
         arms.set(n, (arms.get(n) ?? 0) + 1);
   return arms.get(node) ?? 0;
@@ -169,7 +180,7 @@ export function armCount(net: Network, node: number) {
 export function rank(net: Network, i: number) {
   let e = i,
     back = 0;
-  for (let n = 0; n < 5 && back < 18; n++) {
+  for (let n = 0; n < 8 && back < 18; n++) {
     const c = net.controls.get(n ? net.to(e) : net.to(i));
     const applies =
       c && !((c[4] === "forward" && e < 0) || (c[4] === "backward" && e > 0));
@@ -197,23 +208,66 @@ export function rank(net: Network, i: number) {
       ? kind - 8.5
       : kind;
 }
-function crosses(net: Network, a: Approach, b: Approach) {
+// Outline of a large car with a hand of air on each side.
+const body = { length: 4.9, width: 1.95 };
+const touch = (a: Pose, b: Pose) => {
+  const d = distance(a, b);
+  return d < 5.3 && (d < 1.95 || hullDistance(a, body, b, body) === 0);
+};
+const pace = 0.8;
+function conflict(net: Network, a: Approach, b: Approach) {
   const { conflicts } = known(net),
     key = [a.into, a.out, b.into, b.out].join();
-  let hit = conflicts.get(key);
-  if (hit === undefined) {
-    if (a.out === b.out) hit = true;
-    else {
-      const p = turnBetween(net, a.into, a.out),
-        q = turnBetween(net, b.into, b.out);
-      hit = false;
-      for (let s = 0; s <= p.length && !hit; s += 0.8)
-        for (let u = 0; u <= q.length && !hit; u += 0.8)
-          hit = distance(p.at(s), q.at(u)) < 2.3;
+  let res = conflicts.get(key);
+  if (!res) {
+    const p = turnBetween(net, a.into, a.out),
+      q = turnBetween(net, b.into, b.out),
+      rows = Math.floor(p.length / pace) + 1,
+      columns = Math.floor(q.length / pace) + 1,
+      hits = new Uint8Array(rows * columns),
+      other = Array.from({ length: columns }, (_, u) => q.at(u * pace));
+    let any = false;
+    for (let k = 0; k < rows; k++) {
+      const place = p.at(k * pace);
+      for (let u = 0; u < columns; u++)
+        if (touch(place, other[u])) {
+          hits[k * columns + u] = 1;
+          any = true;
+        }
     }
-    conflicts.set(key, hit);
+    conflicts.set(key, (res = { hits: any ? hits : undefined, rows, columns }));
   }
-  return hit;
+  return res;
+}
+const crosses = (net: Network, a: Approach, b: Approach) =>
+  a.out === b.out || !!conflict(net, a, b).hits;
+// Metres along the turn, negative before it begins.
+const progress = (net: Network, a: Approach) => {
+  const path = turnBetween(net, a.into, a.out);
+  return (
+    ((path.before - a.d) * path.length) /
+    Math.max(0.1, path.before + path.after)
+  );
+};
+// Metres that two cars inside the junction still have before the first place
+// where one of them would touch the other.
+function meeting(net: Network, a: Approach, b: Approach) {
+  const { hits, rows, columns } = conflict(net, a, b);
+  if (!hits) return;
+  const s = progress(net, a) / pace,
+    u = progress(net, b) / pace,
+    first = Math.max(0, Math.floor(s)),
+    second = Math.max(0, Math.floor(u));
+  let mine = Infinity,
+    yours = Infinity;
+  for (let k = first; k < rows; k++)
+    for (let n = second; n < columns; n++)
+      if (hits[k * columns + n]) {
+        mine = Math.min(mine, k - s);
+        yours = Math.min(yours, n - u);
+      }
+  if (mine === Infinity) return;
+  return [Math.max(0, mine * pace), Math.max(0, yours * pace)];
 }
 // The body of a car that is still on the path of the other one.
 function occupies(net: Network, a: Approach, { car }: Approach) {
@@ -230,6 +284,22 @@ function occupies(net: Network, a: Approach, { car }: Approach) {
         return true;
   }
   return false;
+}
+// Metres that a car inside the junction can go when another one is inside too
+// and gets first to the place where they meet.
+function blocked(net: Network, a: Approach, b: Approach) {
+  const at = meeting(net, a, b);
+  if (!at) return;
+  const [mine, yours] = at;
+  if (mine < 0.3) return;
+  if (yours > 0.3) {
+    // Stopped short of the place, so it leaves the way open.
+    if (b.v < 0.4) return;
+    const ta = mine / Math.max(a.v, 1.5),
+      tb = yours / Math.max(b.v, 1.5);
+    if (ta < tb - 0.01 || (ta < tb + 0.01 && a.id < b.id)) return;
+  }
+  return mine - 0.5;
 }
 // True if `a` has to let `b` through.
 export function givesWay(net: Network, a: Approach, b: Approach) {
@@ -254,6 +324,9 @@ export function givesWay(net: Network, a: Approach, b: Approach) {
   }
   if (opposite && Math.abs(ra - rb) < 50) return left && !otherLeft;
   if (ra !== rb) return ra > rb;
+  // Two equal lanes that become one: whoever is ahead goes first.
+  if (a.out === b.out && Math.abs(between) <= 0.35)
+    return a.d > b.d + 0.01 || (a.d > b.d - 0.01 && a.id > b.id);
   return between < -0.35 && between > -2.5;
 }
 const lines = new WeakMap<Network, Map<number, number>>();
@@ -280,8 +353,8 @@ export function setback(net: Network, i: number) {
   // Incoming links, including the one-way ones that cannot be left.
   for (const m of incoming(net, node)) {
     if (m === i || Math.abs(angle(net.segment(m).yaw - yaw)) > 1.1) continue;
-    let s = 0;
-    for (; s < 55; s++) {
+    let last = 0;
+    for (let s = 0; s < 55; s++) {
       const p = behind(net, i, s);
       if (!p) break;
       let near = Infinity;
@@ -290,13 +363,44 @@ export function setback(net: Network, i: number) {
         near = Math.min(near, distance(p, net.point(e, t, true)));
         e = before(net, e);
       }
-      if (near > 2.35) break;
+      if (near <= 2.35) last = s + 1;
+      // Lanes of different roads can end some metres apart at the node.
+      else if (s > 10) break;
     }
-    merge = Math.max(merge, s ? s + 2.7 : 0);
+    if (last) merge = Math.max(merge, last + 2.7);
+  }
+  // The lane that leaves almost alongside, in the opposite direction.
+  for (const j of leaving(net, i)) {
+    let last = 0;
+    for (let s = 0; s < 40; s++) {
+      const p = behind(net, i, s);
+      if (!p) break;
+      const { t } = net.project(p, j);
+      if (distance(p, net.point(j, t, true)) <= 2.35) last = s + 1;
+      else if (s > 10) break;
+    }
+    if (last > 5) merge = Math.max(merge, last + 2.7);
   }
   const line = Math.max(clamp(half, 1.6, 9) + 3.2, merge);
   cache.set(i, line);
   return line;
+}
+// Links that a car may take from the node, back past the ones that wait at it.
+function leaving(net: Network, i: number) {
+  const res: number[] = [],
+    { yaw } = net.segment(i);
+  for (
+    let j = net.head[net.to(i)];
+    j;
+    j = net.next[Math.abs(j) * 2 + Number(j < 0)]
+  )
+    if (
+      j !== -i &&
+      Math.abs(angle(net.segment(j).yaw - yaw - Math.PI)) < 1.1 &&
+      net.way(j)[3] !== 8
+    )
+      res.push(j);
+  return res;
 }
 function incoming(net: Network, node: number) {
   const { into } = known(net);
@@ -335,37 +439,57 @@ export function crossroadsGap(net: Network, a: Approach, others: Approach[]) {
   // at once go in through it one behind the other.
   if (a.d < stop - 1.1) {
     let room: number | undefined;
-    for (const b of others)
-      if (
-        b.car !== a.car &&
-        b.into !== a.into &&
-        b.out === a.out &&
-        b.d >= 0 &&
-        b.d < setback(net, b.into) - 1.1 &&
-        (b.d < a.d - 0.01 || (Math.abs(b.d - a.d) <= 0.01 && b.id < a.id)) &&
-        Math.cos(b.car.yaw - a.car.yaw) > 0.3
-      )
-        room = Math.min(room ?? Infinity, a.d - b.d - 5.4);
+    for (const b of others) {
+      if (b.car === a.car || b.into === a.into) continue;
+      let s: number | undefined;
+      if (joining(a, b)) {
+        const first =
+          b.d < a.d - 0.01 || (Math.abs(b.d - a.d) <= 0.01 && b.id < a.id);
+        if (first && b.d >= 0 && b.d < setback(net, b.into) - 1.1)
+          s = behindOf(a, b);
+      } else if (a.held < 6) s = blocked(net, a, b);
+      if (s !== undefined) room = Math.min(room ?? Infinity, s);
+    }
     return room;
   }
   const enter = travel(a.d - stop, a.v),
     clear = travel(a.d + 9, Math.min(a.v, 9));
+  let room = Infinity;
   for (const b of others) {
     if (b.car === a.car || b.into === a.into) {
       // Do not stop on top of the junction behind a queue.
       if (b.car !== a.car && b.out === a.out && b.d < 0 && b.d > -10 && b.v < 1)
-        return a.d - stop;
+        return Math.min(room, a.d - stop);
       continue;
     }
-    if (b.d < 0 && b.out === a.out && b.d > -10 && b.v < 1) return a.d - stop;
+    if (b.d < 0 && b.out === a.out && b.d > -10 && b.v < 1)
+      return Math.min(room, a.d - stop);
     if (!crosses(net, a, b)) continue;
     if (b.d < setback(net, b.into) - 1.1) {
+      // It is joining the same lane ahead. Fall in behind it from afar.
+      if (joining(a, b) && b.d >= 0 && b.d < a.d && b.v > 0.4) {
+        room = Math.min(room, behindOf(a, b));
+        continue;
+      }
       // The other car is crossing. Let its tail out.
-      if (a.d - stop < 14 && b.d > 0 && b.v > 0.4) return a.d - stop;
-      if (a.d - stop < 14 && b.d > -9 && occupies(net, a, b)) return a.d - stop;
+      if (a.d - stop < Math.max(14, (a.v * a.v) / 6) && b.d > 0 && b.v > 0.4)
+        return Math.min(room, a.d - stop);
+      if (a.d - stop < 14 && b.d > -9 && occupies(net, a, b))
+        return Math.min(room, a.d - stop);
       continue;
     }
-    if (!givesWay(net, a, b)) continue;
+    if (!givesWay(net, a, b)) {
+      // Nobody has preference, as when both go into the same narrow arm: the
+      // first to arrive goes on.
+      if (a.held < 6 && !joining(a, b) && !givesWay(net, b, a))
+        room = Math.min(room, blocked(net, a, b) ?? Infinity);
+      continue;
+    }
+    const joins = joining(a, b) && b.v > 0.4;
+    if (joins && b.d < a.d) {
+      room = Math.min(room, behindOf(a, b));
+      continue;
+    }
     const idle = b.v < 0.4;
     // Two cars waiting for each other. The one that has waited longer goes.
     if (
@@ -380,7 +504,12 @@ export function crossroadsGap(net: Network, a: Approach, others: Approach[]) {
     // Someone lets a car in after a long wait, if there is room to brake.
     if (a.held > 25 && b.d - setback(net, b.into) > 3 + (b.v * b.v) / 4)
       continue;
-    const arrival = b.d / Math.max(b.v, 2.4);
-    if (arrival < clear + 1.2 && arrival > enter - 5) return a.d - stop;
+    const arrival = b.d / Math.max(b.v, 2.4),
+      // The faster one behind also needs time to slow down.
+      closing = joins ? Math.max(0, b.v - Math.max(a.v, 6)) : 0,
+      margin = 1.2 + closing ** 2 / (4.4 * Math.max(b.v, 2.4));
+    if (arrival < clear + margin && arrival > enter - 5)
+      return Math.min(room, a.d - stop);
   }
+  return room < Infinity ? room : undefined;
 }

@@ -7,6 +7,7 @@ import {
   rank,
   setback,
   turnBetween,
+  turnSpeed,
   type Approach,
 } from "../core/crossroads.ts";
 import { angle, distance } from "../core/network.ts";
@@ -87,4 +88,60 @@ test("quien gira a la izquierda cede, pero no espera para siempre", () => {
   // Never in front of a car that cannot brake.
   const close = { ...coming, d: setback(net, through) + 4, v: 8 };
   assert.notEqual(crossroadsGap(net, waiting, [waiting, close]), undefined);
+});
+
+test("dos coches que se rozarían en un brazo estrecho no pasan a la vez", () => {
+  // Orilla Alta: one leaves the arm while the other goes into it. Neither
+  // has preference, so the first to arrive goes on.
+  const a = approach(94419, 234953, 9.9, 5.6, 1),
+    b = approach(234961, -94419, 5, 4.8, 2);
+  b.d = 7.4;
+  assert.equal(givesWay(net, a, b) || givesWay(net, b, a), false);
+  const gaps = [crossroadsGap(net, a, [a, b]), crossroadsGap(net, b, [a, b])];
+  assert.equal(gaps.filter((g) => g !== undefined).length, 1, String(gaps));
+  assert.ok(gaps.find((g) => g !== undefined)! < 8);
+  // The one that waits too long goes on, so nobody blocks the arm for ever.
+  assert.equal(
+    crossroadsGap(net, { ...a, v: 0, held: 7 }, [a, { ...b, v: 0 }]),
+    undefined,
+  );
+});
+
+test("la autopista deja sitio a quien ya se incorpora", () => {
+  // GC-1: the slip road is inside the merge, 30 m ahead and slower.
+  const main = approach(605, 606, 78, 22, 1),
+    slip = approach(589, 606, 46, 13, 2);
+  assert.ok(setback(net, 589) > 30);
+  const gap = crossroadsGap(net, main, [main, slip])!;
+  assert.ok(gap > 15 && gap < 60, String(gap));
+  assert.equal(crossroadsGap(net, slip, [main, slip]), undefined);
+  // Before it, the slip road waits for a fast car that comes close behind.
+  const early = approach(589, 606, 47, 12, 2);
+  early.d = 60;
+  const near = approach(605, 606, 80, 25, 1);
+  assert.ok(crossroadsGap(net, early, [near, early])! < 12);
+});
+
+test("los ramales de autopista no frenan como una esquina", () => {
+  assert.ok(turnSpeed(96, false, true) * 3.6 > 65);
+  assert.ok(turnSpeed(96, true, true) < turnSpeed(96, false, true));
+  assert.ok(turnSpeed(12, false) * 3.6 < 21);
+});
+
+test("los dos sentidos no se pisan donde se unen sus calzadas", () => {
+  // Autopista del Sur in Mogán: both carriageways end on the axis of the street.
+  for (let s = 0; s <= 40; s += 2) {
+    const p = net.point(59189, s / net.len(59189), true),
+      { t } = net.project(p, 84198),
+      q = net.point(84198, t, true);
+    assert.ok(distance(p, q) > 2.5, s + " m: " + distance(p, q).toFixed(2));
+  }
+  // It joins the lane of the two-way street without a sideways step.
+  const step = distance(net.point(84198, 1, true), net.point(59188, 0, true));
+  assert.ok(step < 0.5, String(step));
+});
+
+test("quien espera en un cruce agudo no tapa el carril contrario", () => {
+  // Agustín Millares meets the Telde - Valsequillo road at 37 degrees.
+  assert.ok(setback(net, -63002) > 9, String(setback(net, -63002)));
 });

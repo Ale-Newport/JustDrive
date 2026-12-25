@@ -1,3 +1,5 @@
+import type { StreetField } from "../../core/pavements.ts";
+import { fastRoad } from "../../core/crossroads.ts";
 import { mimosaPavement } from "../../core/mimosa.ts";
 import { ojedaPavement } from "../../core/ojeda.ts";
 import { trees as ojedaTrees } from "../../core/ojeda.json";
@@ -104,6 +106,18 @@ export const crownEdge = new Map<number, number>(
     ...transects.valeriano,
   ].map(([id, , edge]) => [id!, edge!]),
 );
+// The map does not say which footpaths go over a bridge. Those that cross a
+// motorway, or a street in a cutting, cannot lie on the ground there.
+function elsewhere(net: Network, x: number, z: number) {
+  if (Math.abs(net.levels?.at(x, z) ?? 0) > 1.2) return true;
+  for (const i of net.near(x, z, 12)) {
+    const r = net.way(i);
+    if (!r[8] && fastRoad(r[3]) && net.project({ x, z }, i).d < width(r) / 2)
+      return true;
+  }
+  return false;
+}
+
 export function crownShape(edge: number) {
   const radius = Math.min(5.85, Math.max(1.16, edge / 1.29));
   const mature = Math.min(1, Math.max(0, (edge - 1.6) / 5));
@@ -562,6 +576,42 @@ for (const [u, q, modern, old, first] of riseSurvey.scrub) {
   register(pt.x, pt.z, modern * 0.79);
 }
 
+// Street container: a body that narrows towards the ground under a sloping lid.
+function container(props: Batch, [x, y, z]: V, yaw: number, color: number) {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    at = (u: number, v: number, h: number): V => [
+      x + u * c - v * s,
+      y + h,
+      z + u * s + v * c,
+    ],
+    ring = (u: number, v: number, h: number, back = h) => [
+      at(-u, -v, h),
+      at(u, -v, h),
+      at(u, v, back),
+      at(-u, v, back),
+    ];
+  const rings = [
+      ring(0.52, 0.38, -0.3),
+      ring(0.55, 0.41, 0.14),
+      ring(0.63, 0.5, 1.12),
+      ring(0.67, 0.54, 1.14),
+      ring(0.67, 0.54, 1.24, 1.3),
+      ring(0.52, 0.3, 1.42, 1.46),
+    ],
+    tones = [0x2a2d2d, color, 0x2a2d2d, color, color];
+  for (let k = 1; k < rings.length; k++)
+    for (let j = 0; j < 4; j++)
+      props.quad(
+        rings[k - 1][j],
+        rings[k - 1][(j + 1) % 4],
+        rings[k][(j + 1) % 4],
+        rings[k][j],
+        tones[k - 1],
+      );
+  const [a, b, d, e] = rings.at(-1)!;
+  props.quad(a, b, d, e, color);
+}
 export function streets(
   group: T.Group,
   b: Batch,
@@ -573,6 +623,7 @@ export function streets(
   palm: (b: Batch, x: number, y: number, z: number, h: number) => void,
   trunks: Trunk[] = [],
   sway = new T.Uniform(new T.Vector3()),
+  field?: StreetField,
 ) {
   const features = withPark(key, net.palmas?.layers[key]) ?? [];
   const palms: Parameters<typeof buildPalms>[2] = [];
@@ -773,9 +824,14 @@ export function streets(
       continue;
     if (kind === "football" && (id === plan.red.id || id === plan.turf.id))
       continue;
-    const rand = rng(id),
-      x = coords[0] / 10,
-      z = coords[1] / 10,
+    // Outside the surveyed area the furniture keeps clear of the parked cars.
+    const place =
+      field && coords.length === 2
+        ? field.beside(coords[0] / 10, coords[1] / 10)
+        : { x: coords[0] / 10, z: coords[1] / 10 };
+    if (!place) continue;
+    const { x, z } = place,
+      rand = rng(id),
       y = H(x, z),
       dx = coords[2] / 10 - x,
       dz = coords[3] / 10 - z;
@@ -1308,6 +1364,18 @@ export function streets(
       } else if (kind === "bollard" || kind === "bicycle_parking")
         pole(0.83, 0.065, 0x353c3e);
       else {
+        if (field && kind !== "waste_basket") {
+          const { edge } = net.nearest({ x, z }, 14);
+          container(
+            props,
+            [x, y, z],
+            edge ? net.segment(edge).yaw : 0,
+            kind === "recycling"
+              ? [0x2f5f94, 0xc7a92c, 0x2f6f4c][id % 3]
+              : 0x47564c,
+          );
+          continue;
+        }
         const color =
           kind === "recycling"
             ? [0x40668d, 0xc0ad35, 0x367855][id % 3]
@@ -1555,6 +1623,12 @@ export function streets(
     for (let j = 0; j < n; j++) {
       const a = j / n,
         c = (j + 1) / n;
+      if (
+        !fence &&
+        !wall &&
+        elsewhere(net, x + (dx * (a + c)) / 2, z + (dz * (a + c)) / 2)
+      )
+        continue;
       if (fence) {
         if (id === south.fence) {
           // Two 1.9 m ways cross the vehicle gate in the source line.

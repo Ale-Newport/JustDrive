@@ -2,7 +2,12 @@ import { vehicleLight } from "./vehicle-light.ts";
 import { streetPower } from "./street-lighting.ts";
 import { RowModels, loadDetail } from "./row-models.ts";
 import { ParkedFleet } from "./fleet.ts";
-import { DistantCars, StreetRows, TrafficCars } from "./traffic-cars.ts";
+import {
+  DistantCars,
+  prepareOutlines,
+  StreetRows,
+  TrafficCars,
+} from "./traffic-cars.ts";
 import { HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
 import type { FreeCamera } from "./free-camera.ts";
@@ -19,6 +24,7 @@ import {
   timeLabel,
 } from "../../core/daylight.ts";
 import { Headlights } from "./headlights.ts";
+import { signLight } from "./road-furniture.ts";
 import { sight, type Glass } from "../../core/mirrors.ts";
 import {
   glassMaterial,
@@ -43,6 +49,7 @@ import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
 import { solarHorizon } from "../../core/horizon.ts";
 import { Horizon, Ranges } from "./horizon.ts";
+import { Vegetation } from "./vegetation.ts";
 import type { Ghost } from "../../core/fleet.ts";
 import type { Participant } from "../../core/traffic.ts";
 import { prevailing, windAt } from "../../core/wind.ts";
@@ -120,6 +127,7 @@ export class View {
   reverse: ReverseScreen;
   scan?: Scan;
   horizon?: Horizon;
+  readonly vegetation: Vegetation;
   private ranges?: Ranges;
   private observer = { x: Infinity, z: Infinity, eye: 0 };
   ridge = { angle: 0, distance: 0, visible: 1 };
@@ -302,6 +310,7 @@ export class View {
         dayLight,
         s.weather === 4 || s.weather === 2,
         this.world.ortho,
+        this.world.photo,
         s.quality,
       );
       this.world.skyline = new Skyline(
@@ -315,6 +324,22 @@ export class View {
       );
       this.root.add(this.horizon.mesh);
     }
+    this.vegetation = new Vegetation(
+      net,
+      s.quality,
+      // Without a horizon the ordinary fog hides everything.
+      s.quality > 0 && s.weather !== 3
+        ? s.weather === 4 || s.weather === 2
+          ? 1250
+          : 5150
+        : undefined,
+      s.weather === 3 ? fogRange : Infinity,
+      (k) =>
+        net.meta.files["tiles/" + k + ".gz"] ? this.world.tile(k) : undefined,
+      (x, z) => this.world.pavements(x, z),
+    );
+    this.vegetation.streets = (this.scene.fog as T.Fog).far;
+    this.root.add(this.vegetation.root);
     const sun = this.light;
     sun.shadow.mapSize.setScalar(s.quality === 2 ? 3072 : 2048);
     sun.shadow.camera.near = 0.1;
@@ -719,6 +744,9 @@ export class View {
       this.world.root.add(pedestrian.mesh);
     }
     pedestrian.prepare(true);
+    await prepareOutlines(() => new Promise((done) => setTimeout(done, 0)));
+    // They stay hidden afterwards, because a program goes with its last mesh.
+    const specks = this.world.specks();
     const trace = (
       window as Window & { startupTrace?: { start: (name: string) => void } }
     ).startupTrace;
@@ -744,6 +772,7 @@ export class View {
       trace?.start("ready");
       this.stage = undefined;
       pedestrian.prepare(false);
+      for (const speck of specks) speck.visible = false;
       this.mode = mode;
       this.look = look;
       this.tilt = tilt;
@@ -836,6 +865,9 @@ export class View {
     const shadow = this.light.shadow;
     shadow.autoUpdate = this.light.intensity > 0 || !shadow.map;
     if (s.quality > 0 && shadow.autoUpdate) this.alignSun(x, h, z, dx, dz);
+    world.photo.update(car, this.renderer);
+    this.vegetation.update(car, this.renderer, world.sway.value);
+    world.grove = this.vegetation.trunks;
     this.horizon?.update(car);
     const plane = world.net.contactPlane(car, this.edge, cars[car.index]);
     const { grade, bank } = plane;
@@ -899,8 +931,9 @@ export class View {
     for (const slot of this.shown.keys()) this.actors[slot].visible = false;
     let visibleCars = 0;
     const detail = [75, 110, 170][s.quality],
+      // One that waits for its turn behind a queue stays in sight too.
       outlines = this.distant.filter(
-        (p) => Math.hypot(p.x - x, p.z - z) >= detail,
+        (p) => Math.hypot(p.x - x, p.z - z) >= Math.min(detail, 45),
       );
     actors.forEach((p) => {
       const autoLights =
@@ -1108,6 +1141,11 @@ export class View {
     const heading = model.visible && mode !== 5 ? rot : yaw;
     const cx = offset * Math.cos(heading) - lateral * dz,
       cz = offset * Math.sin(heading) + lateral * dx;
+    const left =
+      tunnel || trench || !this.edge
+        ? undefined
+        : world.net.tunnelBehind({ x: x + cx, z: z + cz }, this.edge);
+    if (left !== undefined) cam.layers.disable(2);
     const stable = inside && s.steadyCamera;
     // Keep the road slope and the selected view while filtering body
     // motion. Vehicle position, tyre loads, headlamps and audio stay live.
@@ -1115,7 +1153,7 @@ export class View {
     const tilt = stable ? 0 : 0.78 * (Math.atan(bank + lean) + car.roll);
     cam.position.set(
       cx,
-      (tunnel || trench ? Math.min(3.9, y) : y) +
+      (tunnel || trench || left !== undefined ? Math.min(3.9, y) : y) +
         (mode === 0 || mode === 7
           ? rise * 0.36
           : stable
@@ -1123,7 +1161,7 @@ export class View {
             : rise + offset * nose + lateral * lean) +
         (trench || world.net.decks.has(Math.abs(this.edge))
           ? grade * offset
-          : Math.max(H(x + cx, z + cz) - h, grade * offset - 0.29)),
+          : Math.max((left ?? H(x + cx, z + cz)) - h, grade * offset - 0.29)),
       cz,
     );
 
@@ -1210,6 +1248,8 @@ export class View {
             : "dipped",
       car.electrical?.intensity ?? 1,
     );
+    signLight.value =
+      lights && this.solar.altitude < 5 ? (this.high ? 0.75 : 0.5) : 0;
     const reversing = car.gear === -1 && car.on;
     // Keep the projector in the lighting layout even between brake inputs.
     tailBeam(
@@ -1433,6 +1473,7 @@ export class View {
     this.lighting?.dispose();
     this.reflections?.dispose();
     this.ranges?.map.dispose();
+    this.vegetation.dispose();
     dispose(this.scene);
     this.scene.environment?.dispose();
     this.reverse.dispose();

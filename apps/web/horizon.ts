@@ -1,5 +1,10 @@
 import * as T from "three";
 import type { Network, Point } from "../../core/network.ts";
+import {
+  groundSample,
+  groundUniforms,
+  type GroundPhoto,
+} from "./ground-photo.ts";
 
 // Reuse the resident island surface beyond the streaming district. A denser
 // first kilometre avoids a uniform grid of hundreds of thousands of vertices.
@@ -14,6 +19,7 @@ export class Horizon {
     day: number,
     haze: boolean,
     ortho: T.Texture,
+    ground: GroundPhoto,
     quality: number,
   ) {
     const geometry = new T.PlaneGeometry(1, 1, 160, 160);
@@ -25,11 +31,13 @@ export class Horizon {
         range: { value: haze ? 1250 : 5150 },
         start: { value: (quality === 2 ? 390 : 200) * (haze ? 0.45 : 0.6) },
         photo: { value: ortho },
+        ...ground.uniforms,
       },
       vertexShader: `
-        varying vec3 n, sight; varying vec2 uvGC;
+        varying vec3 n, sight; varying vec2 uvGC,plan;
         varying float dist,altitude;
         void main(){
+          plan=position.xz;
           sight=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
           n=normal;uvGC=(position.xz-vec2(44000.,9600.))/3200.;
           altitude=position.y;
@@ -38,22 +46,24 @@ export class Horizon {
           gl_Position=projectionMatrix*mv;
         }`,
       fragmentShader: `
-        varying vec3 n, sight; varying vec2 uvGC;
+        varying vec3 n, sight; varying vec2 uvGC,plan;
         varying float dist,altitude;
+        ${groundUniforms}${groundSample}
         uniform vec3 sky,sun;
         uniform float day,range,start;uniform sampler2D photo;
         void main(){
+          vec2 gcAcross=dFdx(plan),gcAlong=dFdy(plan);
           if(dist<start)discard;
           vec3 slope=normalize(n);
           float lit=.48+.68*max(0.,dot(slope,normalize(sun)));
-          vec3 stone=mix(vec3(.26,.205,.135),vec3(.11,.136,.07),smoothstep(.59,.98,slope.y));
-          vec3 land=mix(vec3(.032,.16,.245),stone,smoothstep(-9.,-5.,altitude));
+          vec3 colour=.008+pow(max(gcGroundColour(plan,gcAcross,gcAlong),vec3(.001)),vec3(.88));
+          vec3 land=mix(vec3(.032,.16,.245),colour,smoothstep(-9.,-5.,altitude));
           float border=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
           vec3 aerial=texture2D(photo,vec2(uvGC.x,1.-uvGC.y)).rgb;
           land=mix(land,.035+pow(max(aerial,vec3(.001)),vec3(.75)),smoothstep(0.,.04,border)*.94);
           // Limit the haze at 4.55 km, where the more distant skyline
           // begins. Preserve some contrast in the intervening valley.
-          float air=.105+.78*(1.-exp(-dist*1.52/range));
+          float air=.05+.8*(1.-exp(-dist*.95/range));
           float backlight=pow(max(0.,dot(normalize(sun),normalize(sight))),4.);
           air+=.11*backlight*(1.-air);
           gl_FragColor=vec4(mix(land*lit*day,sky,air),1.);

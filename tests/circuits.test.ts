@@ -4,7 +4,7 @@ import test from "node:test";
 import { gunzipSync } from "fflate";
 import { exits } from "../core/exits.ts";
 import { Fleet } from "../core/fleet.ts";
-import { Loops } from "../core/loops.ts";
+import { Loops, passable } from "../core/loops.ts";
 import { distance, width } from "../core/network.ts";
 import { Traffic } from "../core/traffic.ts";
 import { net } from "./network-fixture.ts";
@@ -22,7 +22,7 @@ test("cada recorrido guardado es un bucle cerrado y permitido", () => {
       const next = list[(k + 1) % list.length];
       assert.ok(exits(net, i).includes(next), n + ": " + i + " → " + next);
       const r = net.way(i);
-      assert.ok(r[4] || width(r) >= 4.8, "calle estrecha " + i);
+      assert.ok(r[4] || width(r) >= passable, "calle estrecha " + i);
     });
   }
 });

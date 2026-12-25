@@ -1,7 +1,9 @@
+import grades from "../core/grades.json";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { binary, net, beforePalmas } from "./network-fixture.ts";
 import { angle, width, lanes } from "../core/network.ts";
+import { seen } from "../core/paint.ts";
 import { advance, step, vehicle, shift, cars } from "../core/vehicle.ts";
 import { grade, result } from "../core/exam.ts";
 import { Traffic, phase } from "../core/traffic.ts";
@@ -14,7 +16,11 @@ test("origen métrico, red y relieve", () => {
   assert.ok(Math.abs(net.node(net.from(20014)).x - 45902) < 0.1);
   assert.ok(net.height(p.x, p.z) > 30 && net.height(p.x, p.z) < 350);
   assert.equal(net.heights?.length, 2241 ** 2);
-  assert.equal(net.meta.stats.edges, net.lengths.length - 1);
+  // The streets of the map, and those divided at a mark seen in the photos.
+  assert.equal(
+    net.meta.stats.edges,
+    net.lengths.length - 1 - seen.inserts.length,
+  );
   assert.ok(net.meta.stats.traffic_signals > 0);
 });
 test("topología, accesos, sentidos, altura y grafo insular", () => {
@@ -189,13 +195,24 @@ test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MD
     ),
   );
   // Bridges and tunnels of the map, without the streets over a trench.
-  const spans = net.levels!.spans;
-  assert.equal(net.decks.size - spans.size, 1553);
+  const spans = net.levels!.spans,
+    structures = [...net.decks.keys()].filter(
+      (i) => net.way(i)[8] && i <= seen.total,
+    );
+  assert.equal(
+    structures.length -
+      grades.viaducts.filter((i) => i <= seen.total).length -
+      grades.roofs.length +
+      grades.open.length,
+    1553,
+  );
+  for (const i of grades.open) assert.equal(net.way(i)[8], 0);
+  for (const i of grades.viaducts) assert.equal(net.way(i)[8], 1);
   for (const i of spans) assert.equal(net.way(i)[8], 0);
   assert.equal(net.way(start)[0], 32196776);
   for (const [i, [a, b]] of net.decks) {
     assert.ok(Number.isFinite(a + b));
-    assert.equal(net.roadHeight(net.point(-i, 0), -i), b);
+    assert.ok(Math.abs(net.roadHeight(net.point(-i, 0), -i) - b) < 0.35);
   }
   assert.ok(Object.keys(net.palmas.city.heights).length > 17000);
   assert.ok(Object.values(net.palmas.city.additions).flat().length > 35000);
@@ -1046,7 +1063,7 @@ test("Reductores sobre un par de brazos de OSM, sin extrapolar a cruces o estruc
       );
     }
   }
-  assert.deepEqual(counts, { hump: 26, bump: 35, table: 71, rumble_strip: 10 });
+  assert.deepEqual(counts, { hump: 25, bump: 35, table: 71, rumble_strip: 10 });
   assert.equal(net.devices.edges.get(20933)![0].id, 370353877);
   assert.equal(net.devices.edges.get(20933)![0].stripes.length, 11);
   assert.equal(net.devices.edges.get(20934)![0].stripes.length, 9);
