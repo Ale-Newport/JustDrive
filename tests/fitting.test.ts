@@ -113,8 +113,9 @@ test("Cabina · la mirada pasa entre montantes, respaldos y carcasas con los dos
   const cabin = new T.Group();
   const trim = new T.MeshBasicMaterial();
   pillars(cabin, trim);
-  upholstery(cabin, trim, trim, trim);
-  for (const d of [-1, 1]) door(cabin, d, new T.Texture(), trim, trim, trim);
+  upholstery(cabin, trim, trim, trim, trim);
+  for (const d of [-1, 1])
+    door(cabin, d, new T.Texture(), trim, trim, trim, trim, trim);
   const reference = new T.Quaternion().setFromEuler(
     new T.Euler(-0.073, -1.23, 0.04, "YXZ"),
   );
@@ -297,7 +298,7 @@ function mirrorRig() {
   const cabin = new T.Group();
   const trim = new T.MeshBasicMaterial();
   for (const sign of [-1, 1])
-    door(cabin, sign, new T.Texture(), trim, trim, trim);
+    door(cabin, sign, new T.Texture(), trim, trim, trim, trim, trim);
   const centre = new T.Mesh(new T.PlaneGeometry(0.239, 0.062), trim);
   centre.name = "mirror-0";
   centre.position.copy(scenePoint(paneCenter(0)));

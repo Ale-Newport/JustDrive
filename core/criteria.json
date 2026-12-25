@@ -4,7 +4,27 @@
   "sha256": "d989b9824459c1975999edca5017a9948841c8c02d2ddc8bc04a7fc54ec60dba",
   "regulation": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-9481",
   "minutes": 25,
-  "fail": [{ "E": 1 }, { "D": 2 }, { "D": 1, "L": 5 }, { "L": 10 }],
+  "fail": [
+    {
+      "E": 1
+    },
+    {
+      "D": 2
+    },
+    {
+      "D": 1,
+      "L": 5
+    },
+    {
+      "L": 10
+    }
+  ],
+  "points": {
+    "L": 1,
+    "D": 5,
+    "E": 10,
+    "fail": 10
+  },
   "events": {
     "belt": [
       "2.3",
@@ -65,6 +85,288 @@
       "–",
       "Posible STOP sin detención",
       "Comprueba la señal y detente en la línea correspondiente."
+    ],
+    "checks": [
+      "1.1",
+      "L",
+      "Comprobación previa incorrecta",
+      "Localiza los mandos y repasa neumáticos, niveles, luces, chaleco y V-16."
+    ],
+    "edge": [
+      "4.1",
+      "L",
+      "Salida de la calzada",
+      "Mira lejos y centra el coche en su carril."
+    ],
+    "axis": [
+      "4.1",
+      "L",
+      "Circular junto al eje",
+      "Mantente a la derecha, lejos del sentido contrario."
+    ],
+    "leftLane": [
+      "4.1",
+      "L",
+      "Carril izquierdo sin necesidad",
+      "Vuelve al carril derecho cuando termines de adelantar."
+    ],
+    "leftLaneBlock": [
+      "4.1",
+      "D",
+      "Carril izquierdo con tráfico detrás",
+      "Vuelve al carril derecho y deja pasar."
+    ],
+    "close": [
+      "4.2",
+      "D",
+      "Distancia de seguridad insuficiente",
+      "Deja al menos dos segundos con el coche de delante, y más con lluvia."
+    ],
+    "slow": [
+      "4.4",
+      "L",
+      "Marcha anormalmente lenta",
+      "Adáptate al ritmo de la vía cuando no haya motivo para ir despacio."
+    ],
+    "slowBlock": [
+      "4.4",
+      "D",
+      "Marcha anormalmente lenta con tráfico detrás",
+      "Adáptate al ritmo de la vía o facilita que te adelanten."
+    ],
+    "halted": [
+      "4.4",
+      "L",
+      "Parada innecesaria",
+      "Reanuda la marcha en cuanto la vía esté libre."
+    ],
+    "haltedBlock": [
+      "4.4",
+      "D",
+      "Parada innecesaria con tráfico detrás",
+      "Reanuda la marcha en cuanto la vía esté libre."
+    ],
+    "generic10": [
+      "4.5",
+      "L",
+      "Más de 10 km/h sobre el límite genérico",
+      "Recuerda el límite de cada tipo de vía aunque no haya señal."
+    ],
+    "generic20": [
+      "4.5",
+      "D",
+      "Más de 20 km/h sobre el límite genérico",
+      "Recuerda el límite de cada tipo de vía aunque no haya señal."
+    ],
+    "generic30": [
+      "4.5",
+      "E",
+      "Más de 30 km/h sobre el límite genérico",
+      "Recuerda el límite de cada tipo de vía aunque no haya señal."
+    ],
+    "laneSignal": [
+      "5.2",
+      "L",
+      "Cambio de carril sin intermitente",
+      "Espejo, intermitente, ángulo muerto y cambio suave."
+    ],
+    "laneCut": [
+      "5.3",
+      "D",
+      "Cambio de carril sin espacio",
+      "Espera a que el otro coche se vea entero en el espejo interior."
+    ],
+    "signal": [
+      "7.2",
+      "L",
+      "Giro sin intermitente",
+      "Señaliza antes de frenar, con tiempo para que los demás lo vean."
+    ],
+    "signalWrong": [
+      "7.2",
+      "L",
+      "Intermitente al lado contrario",
+      "Comprueba el testigo antes de empezar el giro."
+    ],
+    "signalLate": [
+      "7.2",
+      "L",
+      "Intermitente demasiado tarde",
+      "Señaliza unos segundos antes de llegar al cruce."
+    ],
+    "signalStuck": [
+      "7.2",
+      "L",
+      "Intermitente olvidado",
+      "Apágalo en cuanto termines la maniobra."
+    ],
+    "wrongRing": [
+      "7.3",
+      "E",
+      "Glorieta en sentido contrario",
+      "Rodea siempre la isleta dejándola a tu izquierda."
+    ],
+    "obstruct": [
+      "7.5",
+      "D",
+      "Obstaculizar a quien tenía prioridad",
+      "Si el otro tiene que frenar por ti, debías haber esperado."
+    ],
+    "parkSignal": [
+      "9.2",
+      "L",
+      "Parada sin intermitente derecho",
+      "Señaliza a la derecha antes de acercarte al borde."
+    ],
+    "parkPlace": [
+      "9.3",
+      "L",
+      "Parada en lugar inadecuado",
+      "Aléjate de cruces, pasos de peatones, curvas y túneles."
+    ],
+    "parkPlaceBlock": [
+      "9.3",
+      "D",
+      "Parada en lugar prohibido con obstáculo",
+      "Aléjate de cruces, pasos de peatones, curvas y túneles."
+    ],
+    "parkFar": [
+      "9.4",
+      "L",
+      "Mal uso del espacio al parar",
+      "Queda paralelo al borde y lo más a la derecha posible."
+    ],
+    "parkBrake": [
+      "9.4",
+      "L",
+      "Freno de estacionamiento sin accionar",
+      "Acciónalo antes de dejar el puesto de conducción."
+    ],
+    "amber": [
+      "11.3",
+      "D",
+      "Ámbar fijo pudiendo parar",
+      "Con ámbar fijo hay que parar, salvo que ya no puedas hacerlo con seguridad."
+    ],
+    "green": [
+      "11.3",
+      "L",
+      "No reanudar con el semáforo en verde",
+      "Observa el semáforo y prepara la primera antes del verde."
+    ],
+    "halt": [
+      "11.4",
+      "E",
+      "STOP sin detención completa",
+      "Detén las ruedas del todo antes de la línea y mira a ambos lados."
+    ],
+    "yield": [
+      "11.4",
+      "E",
+      "No ceder el paso",
+      "Llega despacio y entra solo si nadie tiene que frenar por ti."
+    ],
+    "wrongWay": [
+      "11.4",
+      "E",
+      "Circular en sentido prohibido",
+      "Fíjate en las señales de dirección obligatoria y entrada prohibida."
+    ],
+    "speed10": [
+      "11.4",
+      "L",
+      "Más de 10 km/h sobre la señal",
+      "Reduce antes de llegar a la señal, no después."
+    ],
+    "speed20": [
+      "11.4",
+      "D",
+      "Más de 20 km/h sobre la señal",
+      "Reduce antes de llegar a la señal, no después."
+    ],
+    "speed30": [
+      "11.4",
+      "E",
+      "Más de 30 km/h sobre la señal",
+      "Reduce antes de llegar a la señal, no después."
+    ],
+    "solid": [
+      "11.5.1",
+      "E",
+      "Invadir el sentido contrario con línea continua",
+      "La línea continua no se pisa ni se cruza."
+    ],
+    "walker": [
+      "11.5.2",
+      "E",
+      "No dejar pasar a un peatón que cruza",
+      "Levanta el pie en cuanto veas un paso y para si hay alguien cruzando."
+    ],
+    "walkerWait": [
+      "11.5.2",
+      "D",
+      "Obstaculizar a un peatón en el paso",
+      "Cede también a quien ya está en la calzada al otro lado."
+    ],
+    "zebraStop": [
+      "11.5.2",
+      "L",
+      "Parado sobre el paso de peatones",
+      "Si no cabes al otro lado, espera antes del paso."
+    ],
+    "dark": [
+      "12.1",
+      "E",
+      "Circular sin alumbrado con poca visibilidad",
+      "Enciende el cruce de noche, en túneles y con niebla o lluvia intensa."
+    ],
+    "dipped": [
+      "12.3",
+      "L",
+      "Luces de cruce apagadas",
+      "Enciende el cruce de noche, en túneles y con niebla o lluvia intensa."
+    ],
+    "beam": [
+      "12.4",
+      "L",
+      "Luces largas donde están prohibidas",
+      "En poblado iluminado usa el cruce."
+    ],
+    "harsh": [
+      "13.1.3",
+      "L",
+      "Frenada brusca",
+      "Anticipa la detención y reparte la frenada."
+    ],
+    "gear": [
+      "13.1.5",
+      "L",
+      "Marcha inadecuada",
+      "Cambia antes de que el motor se revolucione o se ahogue."
+    ],
+    "handbrake": [
+      "13.1.6",
+      "D",
+      "Circular con el freno de mano",
+      "Suéltalo del todo antes de iniciar la marcha."
+    ],
+    "wiper": [
+      "14.1",
+      "L",
+      "Limpiaparabrisas sin usar",
+      "Actívalo en cuanto la lluvia reste visibilidad."
+    ],
+    "kerb": [
+      "15.2",
+      "E",
+      "Subir al bordillo",
+      "Abre más el giro y vigila las ruedas en los espejos."
+    ],
+    "orders": [
+      "15.3",
+      "E",
+      "No seguir las indicaciones del examinador",
+      "Si no has oído una indicación, pide que la repita."
     ]
   }
 }

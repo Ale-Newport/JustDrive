@@ -11,6 +11,18 @@ import { adjustment } from "../../core/mirrors.ts";
 import { success as startSuccess } from "../../core/start-lesson.ts";
 import { gearSite, success as gearSuccess } from "../../core/gear-lesson.ts";
 import { rehearsalSite, rehearsalSuccess } from "../../core/rehearsal.ts";
+import { examRoute } from "../../core/examiner.ts";
+import { zoneRoute, zones } from "../../core/zones.ts";
+import {
+  brief,
+  dashboard,
+  examPage,
+  examSheet,
+  learnPage,
+  lessonSheet,
+  welcome,
+  zonePage,
+} from "./home.ts";
 import { overtakeSuccess } from "../../core/overtake.ts";
 import { bendsSite, bendsSuccess } from "../../core/bend-lesson.ts";
 import { motorwaySite, success as motorSuccess } from "../../core/motorway.ts";
@@ -103,6 +115,7 @@ import {
   type Report,
   type Settings as Options,
 } from "./state.ts";
+import { flowControls, flowName, presets, setFlow, showFlow } from "./flow.ts";
 const icons = () =>
   createIcons({
     icons: {
@@ -142,11 +155,13 @@ const icons = () =>
 icons();
 const dlg = $<HTMLDialogElement>("dialog"),
   query = $<HTMLInputElement>("query");
+let busy = false;
 let map: Island,
   net: Network,
   choosingGoal = false,
   preview: ((i: number) => void) | undefined;
-const show = (title: string, body: string) => {
+const show = (title: string, body: string, wide = false) => {
+  dlg.classList.toggle("wide", wide);
   dlg.innerHTML =
     '<div class="head"><h2>' +
     esc(title) +
@@ -234,9 +249,21 @@ let lastCar = -1;
 function update() {
   document.body.classList.toggle("light", s.light);
   document.documentElement.style.fontSize = (15 * s.scale) / 100 + "px";
-  $("title").textContent = modes[s.mode];
+  const zone = zones.find((z) => z.id === s.zone),
+    page = ["drive", "drive", "academy", "exam", "", "academy"][s.mode];
+  $("title").textContent = s.mode === 5 && zone ? zone.name : modes[s.mode];
+  for (const b of document.querySelectorAll<HTMLElement>("nav [data-go]")) {
+    b.classList.toggle("active", b.dataset.go === page);
+    if (b.dataset.go === page) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  if (!busy) $("go").firstChild!.textContent = goText();
+  const initial = $("initial");
+  initial.textContent =
+    s.about[s.profile] === undefined ? "?" : s.profile.trim()[0].toUpperCase();
+  $("zones").hidden = s.mode !== 5;
   $("hour").textContent = hour();
-  $("traffic").textContent = density[s.density];
+  $("traffic").textContent = flowName(s);
   $("weather").textContent =
     weather[s.weather] +
     (s.weather === 3 ? " · " + s.fogRange + " m" : "") +
@@ -267,18 +294,47 @@ function update() {
   $("route").textContent =
     s.mode === 1
       ? map.dest && map.route.length
-        ? "Hasta " +
-          nameOf(net.way(map.dest)) +
-          " · " +
-          km(map.route.reduce((n, i) => n + net.len(i), 0))
+        ? "Hasta " + nameOf(net.way(map.dest)) + " · " + km(size(map.route))
         : "Elegir destino"
       : s.mode === 2
         ? lessons[s.lesson][0]
         : s.mode === 3
-          ? s.minutes + " min · Semilla " + s.seed
-          : "Alumno · " + s.profile;
+          ? map.route.length
+            ? s.minutes + " min · Recorrido de " + km(size(map.route))
+            : "Preparar el recorrido"
+          : s.mode === 5
+            ? zone && map.route.length
+              ? "Clase de " + km(size(map.route)) + " · " + zone.level
+              : "Clase libre · Elegir una zona"
+            : "Alumno · " + s.profile;
   map.draw();
   save();
+}
+const size = (route: number[]) => route.reduce((n, i) => n + net.len(i), 0);
+const goText = () =>
+  s.mode === 3
+    ? "Empezar el examen"
+    : s.mode === 5 || s.mode === 2
+      ? "Empezar la clase"
+      : "Iniciar conducción";
+// The card of the person who drives, over the sea at the left of the island.
+async function person() {
+  try {
+    reports = await history();
+  } catch {
+    reports = [];
+  }
+  const known = s.about[s.profile] !== undefined,
+    el = $("person");
+  el.innerHTML = known ? dashboard(s, reports) : welcome(s);
+  el.classList.toggle("first", !known);
+  el.hidden = false;
+  const line = brief(s, reports),
+    short = $("brief");
+  short.dataset.go = line.go;
+  short.innerHTML =
+    "<b>" + esc(line.title) + "</b><span>" + esc(line.text) + "</span>";
+  short.hidden = false;
 }
 function select(edge: number, t: number, focus = true) {
   if (choosingGoal) {
@@ -296,6 +352,8 @@ function select(edge: number, t: number, focus = true) {
     map.dest = 0;
     map.route = [];
     map.track = [];
+    // A lesson that starts somewhere else has no guided route.
+    if (s.mode === 5) s.zone = "";
     if (focus) map.focus(net.point(edge, t), 0.78);
   }
   query.placeholder = "Buscar calle o lugar";
@@ -826,7 +884,14 @@ async function menu(key: string) {
           modes
             .map((m, i) =>
               item(
-                ["drive", "destination", "academy", "exam", "instructor"][i],
+                [
+                  "drive",
+                  "destination",
+                  "academy",
+                  "exam",
+                  "instructor",
+                  "learnHere",
+                ][i],
                 m,
               ),
             )
@@ -912,7 +977,13 @@ async function menu(key: string) {
                 item("mist", "Alcance de la niebla", s.fogRange + " m") +
                 item("wind", "Viento", winds[s.wind]?.title ?? "Calma")
               : ""),
-        ),
+        ) +
+          (k === "traffic"
+            ? '<h3>Ajuste fino</h3><div class="flow">' +
+              flowControls(s) +
+              "</div><p>Coches y peatones se regulan por separado. En marcha puedes cambiarlos desde la pausa.</p>" +
+              btn("close", "Aplicar")
+            : ""),
       );
       break;
     case "mist":
@@ -998,6 +1069,7 @@ async function menu(key: string) {
       break;
     case "trafficSet":
       s.density = i;
+      s.vehicles = s.walkers = presets[i];
       dlg.close();
       break;
     case "venue": {
@@ -1096,6 +1168,11 @@ async function menu(key: string) {
           label("fov", "Campo visual (°)", undefined, 42, 100) +
           label("seat", "Altura del asiento (cm)", undefined, -20, 20) +
           label("seatBack", "Asiento hacia atrás (cm)", undefined, -12, 18) +
+          label("mirrorHud", "Retrovisores en pantalla", [
+            "Ninguno",
+            "El derecho",
+            "Los dos",
+          ]) +
           item("mirrors", "Ajustar retrovisores") +
           label("headMotion", "Movimiento de cabeza por aceleración") +
           label(
@@ -1212,15 +1289,76 @@ async function menu(key: string) {
       break;
     case "academy":
       show(
-        "Academia",
-        "<p>25 temas de práctica. Las recomendaciones se basan en tu historial local.</p>" +
+        "Aprender",
+        learnPage(
+          reports,
+          label("detail", "Cuánto te explica", [
+            "Solo mis errores",
+            "Lo nuevo y mis errores",
+            "Todo, siempre",
+          ]),
           list(
             lessons
               .map(([t], i) => item("lesson:" + i, i + 1 + ". " + t))
               .join(""),
           ),
+        ),
+        true,
       );
       break;
+    case "zone": {
+      const z = zones[i],
+        way = zoneRoute(net, z);
+      show(z.name, zonePage(z, reports, km(way ? size(way.route) : 0)));
+      break;
+    }
+    case "zoneGo":
+    case "zoneExam": {
+      const z = zones[i],
+        way = zoneRoute(net, z);
+      if (!way) return toast("No hay un recorrido conectado en esta zona");
+      s.mode = 5;
+      choosingGoal = false;
+      select(way.edge, way.t);
+      if (k === "zoneExam") return menu("generate");
+      s.zone = z.id;
+      map.route = way.route;
+      map.focus({ x: z.at[0], z: z.at[1] }, 420 / (z.radius * 2.4));
+      dlg.close();
+      break;
+    }
+    case "learnHere":
+      s.mode = 5;
+      s.zone = "";
+      map.route = [];
+      map.dest = 0;
+      map.track = [];
+      dlg.close();
+      break;
+    case "who":
+      // The form of the card, which is out of sight on a small screen.
+      return show("¿Quién conduce?", welcome(s).replace(/<h2>.*?<\/h2>/, ""));
+    case "level": {
+      // The same form is in the card and in the dialog of small screens.
+      const form = dlg.open ? dlg : $("person"),
+        name = form.querySelector<HTMLInputElement>("#who")!.value.trim();
+      dlg.close();
+      if (name && name !== s.profile) {
+        s.profiles = [
+          ...new Set([...s.profiles.filter((p) => p !== "Conductor"), name]),
+        ];
+        s.profile = name;
+      }
+      s.about[s.profile] = i;
+      s.detail = [2, 1, 0][i];
+      if (i === 0) {
+        s.assist = true;
+        setFlow(s, "vehicles", 30);
+        setFlow(s, "walkers", 30);
+      }
+      await person();
+      break;
+    }
     case "lesson":
       return setLesson(i);
     case "fitLocal":
@@ -1605,22 +1743,21 @@ async function menu(key: string) {
     }
     case "exam":
       show(
-        "Práctica de examen",
-        "<p>Permiso B · " +
-          rules.minutes +
-          " minutos de conducción como referencia mínima. La ruta se genera sobre OSM. Ningún itinerario tiene todavía evidencia suficiente para habilitar un examen fiel al entorno real.</p><p>Autoescuelas ECO menciona Hoya del Enamorado y el entorno de Fuente Luminosa. Confirma la citación con tu centro.</p>" +
-          label("minutes", "Minutos", undefined, 1, 180) +
-          '<div class="row">' +
-          [5, 10, 15, 20, 25, 30]
-            .map((n) => btn("mins:" + n, n + "", "secondary"))
-            .join("") +
-          "</div>" +
-          label("seed", "Semilla", undefined, 1, 99999999) +
-          label("difficulty", "Dificultad", ["Suave", "Variada", "Más giros"]) +
-          label("examCabin", "Solo vista del conductor durante la prueba") +
-          "<p>Esta opción conserva la navegación y los tres espejos. Las cámaras exteriores y la ayuda al aparcamiento vuelven a estar disponibles durante la revisión.</p>" +
-          btn("generate", "Generar práctica") +
-          btn("random", "Nueva semilla", "secondary"),
+        "Examen práctico",
+        examPage(
+          label("difficulty", "Recorrido", ["Suave", "Variado", "Más giros"]) +
+            label("examCabin", "Solo vista del conductor") +
+            label("examLive", "Mostrar las faltas mientras conduzco") +
+            label("examStop", "Terminar en cuanto esté suspendido"),
+          label("minutes", "Duración (minutos)", undefined, 1, 180) +
+            '<div class="row">' +
+            [5, 10, 15, 25, 30]
+              .map((n) => btn("mins:" + n, n + "", "secondary"))
+              .join("") +
+            "</div><p>El examen real dura al menos " +
+            rules.minutes +
+            " minutos.</p>",
+        ),
       );
       break;
     case "mins":
@@ -1629,13 +1766,13 @@ async function menu(key: string) {
       break;
     case "random":
       s.seed = 1 + Math.floor(Math.random() * 999999);
-      menu("exam");
-      break;
+      return menu("generate");
     case "generate":
       s.mode = 3;
       map.track = [];
       map.dest = 0;
-      map.route = net.practice(
+      map.route = examRoute(
+        net,
         map.start.edge,
         s.seed,
         s.minutes * 600,
@@ -1643,10 +1780,7 @@ async function menu(key: string) {
       );
       map.focus(net.point(map.start.edge), 0.1);
       dlg.close();
-      toast(
-        "Recorrido propuesto · " +
-          km(map.route.reduce((n, j) => n + net.len(j), 0)),
-      );
+      toast("Recorrido propuesto · " + km(size(map.route)));
       break;
     case "instructor":
       show(
@@ -1672,6 +1806,7 @@ async function menu(key: string) {
         $<HTMLInputElement>("new").value.trim() ||
         $<HTMLSelectElement>("pupil").value;
       if (!s.profiles.includes(s.profile)) s.profiles.push(s.profile);
+      await person();
       s.mode = 4;
       map.route = [];
       map.dest = 0;
@@ -1876,9 +2011,15 @@ async function menu(key: string) {
         solarRate: report.config.solarRate ?? 0,
         seed: report.config.seed,
         density: report.config.density,
+        vehicles: report.config.vehicles ?? presets[report.config.density],
+        walkers: report.config.walkers ?? presets[report.config.density],
         minutes: report.config.minutes,
         mode: report.config.mode,
         lesson: report.config.lesson,
+        detail: report.config.detail ?? 1,
+        zone: report.config.zone ?? "",
+        examLive: report.config.examLive ?? false,
+        examStop: report.config.examStop ?? false,
       });
       map.start = report.start;
       map.route = report.route;
@@ -2002,8 +2143,9 @@ function summary(r: Report) {
   }
   const res = result(r.events);
   show(
-    "Informe de sesión",
-    "<p>" +
+    r.exam ? "Tu examen" : r.lesson ? "Tu clase" : "Informe de sesión",
+    (r.exam ? examSheet(r) : r.lesson ? lessonSheet(r) : "") +
+      "<p>" +
       esc(r.street) +
       " · " +
       esc(cars[r.config.car].name) +
@@ -2558,7 +2700,11 @@ function summary(r: Report) {
       (r.config.assist ? "Asistencia activada" : cars[r.config.car].box) +
       " · " +
       rules.version +
-      "</p><p>Evaluación educativa parcial. Sin validez oficial ni garantía de aprobado. No se comprueba la mirada ni se puntúan señales sin verificar. El guion indica un aviso sin penalización.</p>" +
+      "</p><p>" +
+      (r.exam || r.lesson
+        ? "Evaluación educativa, sin validez oficial ni garantía de aprobado. No se comprueba la mirada. Las señales y los límites salen del mapa y pueden diferir de los de la calle."
+        : "Evaluación educativa parcial. Sin validez oficial ni garantía de aprobado. No se comprueba la mirada ni se puntúan señales sin verificar. El guion indica un aviso sin penalización.") +
+      "</p>" +
       r.events
         .map(
           (e, i) =>
@@ -2591,7 +2737,6 @@ function summary(r: Report) {
       btn("repeat", "Repetir sesión"),
   );
 }
-let busy = false;
 async function runFitting(demo: boolean, car = s.car) {
   if (busy) return;
   busy = true;
@@ -2708,6 +2853,15 @@ async function start(event = -1, type = "") {
     return choose(true);
   if (!demo && !freeCourse && event < 0 && s.mode === 3 && !map.route.length)
     return menu("exam");
+  // The route of the lesson is not kept between visits.
+  if (!type && event < 0 && s.mode === 5 && s.zone && !map.route.length) {
+    const z = zones.find((x) => x.id === s.zone),
+      way = z && zoneRoute(net, z);
+    if (way) {
+      map.start = { edge: way.edge, t: way.t };
+      map.route = way.route;
+    }
+  }
   busy = true;
   $<HTMLButtonElement>("go").disabled = true;
   $("go").firstChild!.textContent = "Preparando entorno…";
@@ -2854,6 +3008,7 @@ async function start(event = -1, type = "") {
       } catch {
         toast("No se pudo guardar el historial");
       }
+      person();
       summary(report);
     } else if (review) summary(report);
   } catch (e) {
@@ -2863,7 +3018,7 @@ async function start(event = -1, type = "") {
     busy = false;
     $("sim").hidden = true;
     $<HTMLButtonElement>("go").disabled = false;
-    $("go").firstChild!.textContent = "Iniciar conducción";
+    $("go").firstChild!.textContent = goText();
   }
 }
 $("go").onclick = () => start();
@@ -2897,6 +3052,13 @@ function showSun() {
     (sun.dipped ? " · Luces de cruce" : "") +
     (sun.hour !== s.hour ? " · Hora ajustada por el cambio de horario" : "");
 }
+dlg.oninput = (e) => {
+  const el = e.target as HTMLInputElement;
+  if (el.type !== "range" || !el.dataset.key) return;
+  setFlow(s, el.dataset.key, +el.value);
+  showFlow(dlg, s);
+  update();
+};
 dlg.onchange = (e) => {
   const el = e.target as HTMLInputElement,
     k = el.dataset.key;
@@ -2906,7 +3068,7 @@ dlg.onchange = (e) => {
     update();
     showSun();
   }
-  if (k) {
+  if (k && el.type !== "range") {
     const n =
       el.type === "number"
         ? Math.max(+el.min, Math.min(+el.max, +el.value))
@@ -2931,7 +3093,11 @@ $("prev").onclick = () => {
 };
 $("home").onclick = () => menu("drive");
 $("route").onclick = () =>
-  menu(["drive", "destination", "academy", "exam", "instructor"][s.mode]);
+  menu(
+    ["drive", "destination", "academy", "exam", "instructor", "academy"][
+      s.mode
+    ],
+  );
 $("star").onclick = () => {
   const j = s.favorites.findIndex((f) => f.edge === map.start.edge);
   if (j < 0) s.favorites.push({ ...map.start });
@@ -2989,7 +3155,19 @@ load()
     net = n;
     map = new Island($("island"), net);
     map.onSelect = (e, t) => select(e, t, false);
+    $("zones").innerHTML = zones
+      .map(
+        (z, i) =>
+          '<button data-go="zone:' + i + '">' + esc(z.name) + "</button>",
+      )
+      .join("");
+    map.marks = [...$("zones").children].map((el, i) => ({
+      el: el as HTMLElement,
+      x: zones[i].at[0],
+      z: zones[i].at[1],
+    }));
     $<HTMLButtonElement>("go").disabled = false;
+    person();
     update();
     document.fonts.ready.then(() => map.draw());
   })

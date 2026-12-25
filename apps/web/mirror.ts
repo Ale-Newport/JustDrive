@@ -38,28 +38,41 @@ export function feedMaterial(map: T.Texture) {
 
 // The glass works with linear light. Apply the tint and the occlusion of the
 // rubber lip before the cabin passes through the display transform.
-export function glassMaterial(map: T.Texture, outer: boolean) {
+export function glassMaterial(map: T.Texture, outer: boolean, side = 0) {
   const material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
-  const focus = { value: 0 };
-  material.userData.focus = focus;
+  const focus = { value: 0 },
+    alert = { value: 0 };
+  Object.assign(material.userData, { focus, alert });
   const raw = encoded(map);
   material.customProgramCacheKey = () => (raw ? "glass-encoded" : "glass");
   material.onBeforeCompile = (shader) => {
     shader.uniforms.guideMirror = focus;
+    shader.uniforms.alertMirror = alert;
+    // The picture is reversed: this is the side away from the car.
+    shader.uniforms.outerSide = { value: -side };
     shader.uniforms.convexMirror = { value: outer ? 1 : 0 };
     shader.fragmentShader =
-      "uniform float convexMirror, guideMirror;\n" +
+      "uniform float convexMirror, guideMirror, alertMirror, outerSide;\n" +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `
       vec2 p = vMapUv * 2.0 - 1.0;
       vec2 r = abs(p);
       float rim = max(r.x, r.y);
+      // Rounded outline of the glass and of the shade of its lip.
+      float outline = mix(pow(r.x,26.0)+pow(r.y,5.0),pow(r.x,6.5)+pow(r.y,4.5),convexMirror);
+      if (outline > 1.0) discard;
       vec2 lens = p * (1.0 - convexMirror * 0.046 * smoothstep(0.20,0.65,rim) * (1.0-rim*rim));
       vec4 image = texture2D(map, lens * 0.5 + 0.5);
       vec3 silver = ${raw ? "sRGBTransferEOTF(image)" : "image"}.rgb;
       silver *= mix(vec3(0.94,0.96,0.97),vec3(0.81,0.92,0.96),convexMirror);
-      silver *= 1.0 - 0.46*smoothstep(0.87,1.0,rim);
+      silver *= 1.0 - 0.5*smoothstep(0.62,1.0,outline);
+      // The outer part of the glass bends more: a dotted line marks it.
+      float bend = (1.0-smoothstep(0.004,0.011,abs(p.x*outerSide-0.66)))*step(0.45,fract(p.y*17.0));
+      silver = mix(silver,silver*0.55,convexMirror*bend);
+      // Lamp of the blind spot, lit while somebody is in it.
+      float lamp = length((p-vec2(outerSide*0.8,0.52))*vec2(1.65,1.0));
+      silver = mix(silver,vec3(1.0,0.42,0.03),convexMirror*alertMirror*(1.0-smoothstep(0.075,0.1,lamp)));
       silver += 0.006 + 0.014*pow(max(p.y,0.0),5.0);
       // Four brackets delimit the same region as the geometric test.
       vec2 dr = abs(r - vec2(0.13,0.19));
@@ -122,7 +135,14 @@ export class MirrorRefresh {
     });
   }
 
-  due(projection: T.Matrix4, t: number, previous: number, period: number) {
+  // The panes in "always" are also drawn on the screen.
+  due(
+    projection: T.Matrix4,
+    t: number,
+    previous: number,
+    period: number,
+    always: readonly Glass[] = [],
+  ) {
     this.cabin.updateMatrix();
     this.clip.multiplyMatrices(projection, this.cabin.matrix);
     this.frustum.setFromProjectionMatrix(this.clip);
@@ -131,7 +151,12 @@ export class MirrorRefresh {
     for (const pane of this.panes) {
       // Warm all three targets during camera preparation. Refresh a
       // returning pane immediately, including a glance while paused.
-      if (t !== 0 && !this.frustum.intersectsBox(pane.bounds)) pane.next = -1;
+      if (
+        t !== 0 &&
+        !always.includes(pane.side) &&
+        !this.frustum.intersectsBox(pane.bounds)
+      )
+        pane.next = -1;
       else if (t < previous || previous < 0 || t >= pane.next)
         list.push(pane.side);
     }
@@ -143,4 +168,88 @@ export class MirrorRefresh {
     }
     return list;
   }
+}
+
+// The outer mirrors over the picture, for the side that a screen in front of
+// the driver cannot show.
+export class ScreenMirrors {
+  private scene = new T.Scene();
+  private camera = new T.OrthographicCamera(0, 1, 1, 0, -1, 1);
+  private panes: T.Mesh<T.PlaneGeometry, T.Material>[];
+  constructor(maps: T.Texture[], alerts: Map<Glass, { value: number }>) {
+    this.panes = maps.map((map, i) => {
+      const side = i ? 1 : -1,
+        glass = glassMaterial(map, true, side);
+      glass.depthTest = false;
+      glass.toneMapped = false;
+      // Both pieces of glass share the lamp.
+      const compile = glass.onBeforeCompile;
+      glass.onBeforeCompile = (shader, gl) => {
+        compile.call(glass, shader, gl);
+        shader.uniforms.alertMirror = alerts.get(side as Glass)!;
+      };
+      const pane = new T.Mesh(new T.PlaneGeometry(1, 1), glass);
+      const rim = new T.Mesh(
+        rimShape(),
+        new T.MeshBasicMaterial({
+          color: 0x05080b,
+          depthTest: false,
+          toneMapped: false,
+        }),
+      );
+      rim.scale.set(-1.035, 1.055, 1);
+      rim.renderOrder = -1;
+      pane.add(rim);
+      this.scene.add(pane);
+      return pane;
+    });
+  }
+  render(gl: T.WebGLRenderer, shown: readonly Glass[]) {
+    const { width, height } = gl.domElement;
+    this.camera.right = width / height;
+    this.camera.updateProjectionMatrix();
+    const h = 0.205,
+      w = h * aperture(1).aspect,
+      margin = 0.022;
+    this.panes.forEach((pane, i) => {
+      pane.visible = shown.includes(i ? 1 : -1);
+      pane.scale.set(-w, h, 1);
+      pane.position.set(
+        i ? width / height - margin - w / 2 : margin + w / 2,
+        0.56,
+        0,
+      );
+    });
+    const clear = gl.autoClear;
+    gl.autoClear = false;
+    gl.render(this.scene, this.camera);
+    gl.autoClear = clear;
+  }
+  dispose() {
+    this.scene.traverse((o) => {
+      if (!(o instanceof T.Mesh)) return;
+      o.geometry.dispose();
+      o.material.dispose();
+    });
+  }
+}
+// The outline of the glass as a flat shape of one unit.
+function rimShape() {
+  const shape = new T.Shape();
+  for (let k = 0; k <= 96; k++) {
+    const a = (k * Math.PI) / 48,
+      x = Math.cos(a),
+      y = Math.sin(a);
+    // Scale the direction until it meets the edge.
+    let lo = 0,
+      hi = 2;
+    for (let n = 0; n < 24; n++) {
+      const m = (lo + hi) / 2;
+      if (Math.abs(m * x) ** 6.5 + Math.abs(m * y) ** 4.5 > 1) hi = m;
+      else lo = m;
+    }
+    if (k) shape.lineTo((lo * x) / 2, (lo * y) / 2);
+    else shape.moveTo((lo * x) / 2, (lo * y) / 2);
+  }
+  return new T.ShapeGeometry(shape);
 }

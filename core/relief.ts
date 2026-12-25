@@ -1,4 +1,5 @@
 import { type Point, read } from "./network.ts";
+import quays from "./quays.json";
 
 type Index = { version: string; files: Record<string, string> };
 const size = 1001;
@@ -21,6 +22,10 @@ export class Relief {
     const values = new Int16Array(bytes.buffer, bytes.byteOffset, size * size);
     for (let i = 0; i < values.length; i += size)
       for (let j = i + 1; j < i + size; j++) values[j] += values[j - 1];
+    // Quays of the port that the model still has as sea, by geo/quays.py.
+    for (const [first, ...run] of (quays as Record<string, number[][]>)[key] ??
+      [])
+      values.set(run, first);
     this.tiles.set(key, values);
     this.revision++;
   }

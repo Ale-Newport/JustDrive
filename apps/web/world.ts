@@ -252,6 +252,7 @@ import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 import { roadMaterial } from "../../core/surface.ts";
 import { outing, strolling, type Rest } from "../../core/rest-walk.ts";
 import {
+  companionOf,
   routeNear,
   strollerAt,
   Trail,
@@ -301,7 +302,7 @@ import {
   type Setting,
 } from "./road-furniture.ts";
 import { buried } from "../../core/bumps.ts";
-import { Pedestrian } from "./pedestrian.ts";
+import { childSize, Pedestrian } from "./pedestrian.ts";
 import type { Walker } from "../../core/crossing.ts";
 import { Skyline, buildingHeight, terraces } from "./skyline.ts";
 import {
@@ -343,6 +344,7 @@ import rada from "../../core/pablo-rada.json";
 import { bankCover } from "./reina-bank.ts";
 import { countryRoad, pylons, terrace } from "./tamaraceite.ts";
 import { hillside } from "../../core/tamaraceite.ts";
+import { isSea, sea, seaColour, seaShader, seaUniforms } from "./sea.ts";
 import { approach } from "./ramal.ts";
 import { gallery } from "./gc23.ts";
 import {
@@ -593,6 +595,10 @@ export class Batch {
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
     const wear = this.wear ?? this.paint;
     const panels = paved && (this.pavement.detailed || !!wear);
+    // A fragment program may read sixteen textures. In the rain, a paved
+    // sector under the sky atlas would need one more. The atlas replaces the
+    // shadow of the trees except along its border: leave that one out.
+    const crowded = !!(sky && ortho && wet && panels);
     if (wear) m.material.addEventListener("dispose", () => wear.dispose());
     m.material.customProgramCacheKey = () =>
       (road ? "" : "facade-") +
@@ -602,6 +608,7 @@ export class Batch {
       (probe ? "store-" : "") +
       (sky ? "skylight-" : "") +
       (shade && !sky ? "canopy-" : "") +
+      (crowded ? "crowded-" : "") +
       (fronts ? "street-walls-" : "") +
       (plastered ? "plaster-" : "") +
       (glazed ? "glazed-" : "") +
@@ -643,22 +650,27 @@ export class Batch {
         // with tree shadows. Use the same programs as the inner rows,
         // avoiding two synchronous links just as the car starts moving.
         // A missing tree map never samples its fallback texture.
-        shader.uniforms.gcCanopy = { value: shade?.map ?? sky };
+        if (!crowded) shader.uniforms.gcCanopy = { value: shade?.map ?? sky };
         shader.uniforms.gcOrigin = { value: shade?.origin ?? new T.Vector2() };
         shader.uniforms.gcHasCanopy = { value: !!shade };
         if (sky) shader.uniforms.gcStreetSky = { value: sky };
         shader.fragmentShader =
           (sky ? "uniform sampler2D gcStreetSky;\n" : "") +
-          "uniform sampler2D gcCanopy; uniform vec2 gcOrigin; uniform bool gcHasCanopy;\n" +
+          (crowded ? "" : "uniform sampler2D gcCanopy;\n") +
+          "uniform vec2 gcOrigin; uniform bool gcHasCanopy;\n" +
           shader.fragmentShader.replace(
             "#include <lights_fragment_end>",
             `
         #include <lights_fragment_end>
         float shaded=0.;
-        if(gcHasCanopy){
+        ${
+          crowded
+            ? ""
+            : `if(gcHasCanopy){
           vec2 locGC=(gcPosition.xz-gcOrigin)/256.;
           float edgeGC=max(abs(locGC.x-.5),abs(locGC.y-.5));
           shaded=texture2D(gcCanopy,locGC).r*(1.-smoothstep(.45,.5,edgeGC));
+        }`
         }
         ${sky ? skyShade : ""}
         reflectedLight.indirectDiffuse*=1.-shaded;
@@ -667,6 +679,7 @@ export class Batch {
       }
       if (ortho) {
         shader.uniforms.gcTerrain = { value: ortho };
+        Object.assign(shader.uniforms, sea);
         Object.assign(shader.uniforms, ortho.userData.ground);
       }
       shader.vertexShader =
@@ -696,7 +709,9 @@ export class Batch {
         (ortho
           ? "uniform sampler2D gcTerrain;varying vec3 gcSlope;\n#define LOCAL_TERRAIN\n" +
             groundUniforms +
-            groundSample
+            groundSample +
+            seaUniforms +
+            seaShader
           : "") +
         (field ? streetUniforms : "uniform float gcDusk;\n") +
         `varying float gcLuminaire; varying vec3 gcPosition;
@@ -1122,6 +1137,14 @@ export class Batch {
         ${farinosLights}
         ${padLight}
         ${field ? streetContribution : ""}
+        ${
+          ortho
+            ? `if${isSea}{
+          vec3 eyeGC=normalize(vViewPosition*mat3(viewMatrix));
+          outgoingLight=gcSea(gcPosition.xz,eyeGC,length(fwidth(gcPosition.xz)),smoothstep(-.48,-.31,gcPosition.y));
+        }`
+            : ""
+        }
         ${
           !road && !landmark
             ? `
@@ -1893,10 +1916,14 @@ export class World {
     if (!this.tiles.has(k))
       this.tiles.set(
         k,
-        read("tiles/" + k + ".gz", this.net.meta)
-          .then((data) => {
+        Promise.all([
+          read("tiles/" + k + ".gz", this.net.meta),
+          this.net.blocks?.load(k),
+        ])
+          .then(([data]) => {
             const rows = JSON.parse(strFromU8(data));
-            return k === "45_10" ? cityBlocks(rows) : rows;
+            if (k === "45_10") return cityBlocks(rows);
+            return this.net.blocks?.trim(rows) ?? rows;
           })
           .catch((error) => {
             this.tiles.delete(k);
@@ -4154,13 +4181,42 @@ export class World {
       p[1] = terrain(a, c)[1] * (1 - t) + terrain(d, e)[1] * t;
       return p;
     };
+    // The terrain hangs half a metre below its height, and the sea with it.
+    const tide = -0.3;
     const patch = (a: V, u: V, v: V, w: V, side: number, [x, , z]: V = a) => {
       // Below sea level only where the ground is, not in an underpass.
-      const level = levels?.touches(x, z)
-        ? H(x, z) - levels.at(x, z) - 0.48
-        : a[1];
-      const color =
-        level <= -0.3 ? 0x367688 : level > 450 ? 0x747842 : 0x9a8b65;
+      const corners = [a, u, v, w],
+        depth = corners.map((p) =>
+          p[1] > tide || !levels?.touches(p[0], p[2])
+            ? p[1] - tide
+            : H(p[0], p[2]) - levels.at(p[0], p[2]) - 0.48 - tide,
+        ),
+        wet = depth.filter((d) => d <= 0).length;
+      const color = wet === 4 ? seaColour : a[1] > 450 ? 0x747842 : 0x9a8b65;
+      if (wet && wet < 4 && !earthCuts.length) {
+        // The shore follows the water, not the squares of the terrain.
+        for (const side of [1, -1]) {
+          const poly: V[] = [];
+          for (let k = 0; k < 4; k++) {
+            const n = (k + 1) % 4,
+              [d, e] = [side * depth[k], side * depth[n]];
+            if (d >= 0) poly.push(corners[k]);
+            if (d < 0 === e < 0) continue;
+            const t = d / (d - e);
+            poly.push(
+              corners[k].map((c, i) => c + (corners[n][i] - c) * t) as V,
+            );
+          }
+          for (let k = 2; k < poly.length; k++)
+            b.tri(
+              poly[0],
+              poly[k - 1],
+              poly[k],
+              side > 0 ? 0x9a8b65 : seaColour,
+            );
+        }
+        return;
+      }
       let pieces: V[][] | undefined;
       for (const cut of earthCuts) {
         if (
@@ -4286,6 +4342,7 @@ export class World {
   animate(t: number, p: Point) {
     this.lamps.update(p.x, p.z, this.height);
     if (this.ponds) this.ponds.time.value = t;
+    sea.gcSeaTime.value = t;
     const clock = t + this.signalOffset;
     for (const [i, head] of this.signals) {
       if (!head.group.parent?.parent) {
@@ -4338,11 +4395,20 @@ export class World {
           pos,
           originY,
           styleOf(pos),
-          !("walking" in pos) || pos.walking,
+          !("walking" in pos) || pos.walking
+            ? (("pace" in pos ? pos.pace : undefined) ?? 1)
+            : 0,
           ("distanceWalked" in pos ? pos.distanceWalked : undefined) ??
             t * 1.31,
+          "child" in pos && pos.child ? childSize : 1,
         );
         continue;
+      }
+      // People by the kerb look at the car that comes, unless they are busy.
+      if ("action" in pos && pos.action === "look" && d < 17) {
+        const turn = angle(Math.atan2(p.z - pos.z, p.x - pos.x) - pos.yaw);
+        if (Math.abs(turn) < 1.9)
+          pos.gaze = -clamp(turn, -1.05, 1.05) * clamp((17 - d) / 5, 0, 1);
       }
       const index = detailed++;
       if (!this.people[index]) {
@@ -4573,7 +4639,10 @@ export class World {
           const people = Math.ceil((route.people * this.crowdLevel) / 3);
           for (let k = 0; k < people; k++) {
             const pos = strollerAt(route, k, t);
-            if (distance(pos, p) < reach) active.push(pos);
+            if (distance(pos, p) >= reach) continue;
+            active.push(pos);
+            const friend = companionOf(route, k, t);
+            if (friend) active.push(friend);
           }
         }
     return active;

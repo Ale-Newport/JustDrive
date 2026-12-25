@@ -40,6 +40,7 @@ export type Stroller = Walker & {
   from: number;
   to: number;
   blend: number;
+  child?: boolean;
 };
 
 const mix = (a: number) => {
@@ -282,6 +283,36 @@ function place(r: Stroll, s: number, side: number) {
     blend: t,
   };
 }
+// Nobody walks like a clock. Each person stops from time to time for a few
+// seconds and walks a little faster afterwards, so they reach the end of the
+// lap at the same moment as if they had not stopped.
+const settle = 0.9;
+export function rhythm(span: number, room: number, pace: number, seed: number) {
+  // Longest stop that does not let the next person catch up.
+  const most = Math.min(13, (0.3 * room) / pace - settle, 0.24 * span),
+    wanted = 3.5 + 11 * part(seed, 20);
+  if (most < 2.5 || part(seed, 21) < 0.28) return;
+  const stop = Math.min(most, wanted),
+    lost = stop + settle,
+    from = 4 + (span - lost - 8) * part(seed, 22);
+  if (from < 1 || from + stop + 2 * settle > span - 1) return;
+  const fast = span / (span - lost);
+  return (t: number): { t: number; pace: number } => {
+    const u = t - from;
+    if (u <= 0) return { t: t * fast, pace: 1 };
+    // Slow down, stand still and start again, without steps in the speed.
+    const down = Math.min(u, settle),
+      up = Math.max(0, Math.min(settle, u - settle - stop)),
+      rest = Math.max(0, u - 2 * settle - stop);
+    const walked =
+      down - down ** 2 / (2 * settle) + up ** 2 / (2 * settle) + rest;
+    return {
+      t: (from + walked) * fast,
+      pace: u < settle + stop ? 1 - down / settle : up / settle,
+    };
+  };
+}
+const actions = ["phone", "phone", "look", "look", "phone"] as const;
 const ease = (t: number) => {
   const u = Math.max(0, Math.min(1, t));
   return u * u * (3 - 2 * u);
@@ -289,15 +320,35 @@ const ease = (t: number) => {
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 const turning = 1.6;
 
-export function strollerAt(r: Stroll, k: number, time: number): Stroller {
+// Metres along the path between two people who walk in line.
+const inLine = 0.95;
+// With some metres behind, the place of whoever follows this person.
+export function strollerAt(
+  r: Stroll,
+  k: number,
+  time: number,
+  behind = 0,
+): Stroller {
   const id = mix(r.seed + k * 7919),
     style = id % 4096;
   const share = (k + 0.35 * part(r.seed, 10 + k)) / r.people;
+  const action = accompanied(r, k) ? "chat" : actions[id % actions.length],
+    room = r.length / r.people;
   if (r.closed) {
     const dir = part(r.seed, 3) < 0.5 ? 1 : -1,
       period = r.length / r.pace,
-      s = mod(time / period + share, 1) * r.length;
-    const p = place(r, dir > 0 ? s : r.length - s, dir);
+      laps = Math.max(1, Math.round(period / 80)),
+      span = period / laps,
+      at = mod(time / period + share, 1) * period,
+      lap = Math.min(laps - 1, Math.floor(at / span)),
+      own = rhythm(span, room, r.pace, id + lap),
+      now = own?.(at - lap * span),
+      s = Math.min(
+        r.length,
+        (lap * span + (now?.t ?? at - lap * span)) * r.pace,
+      );
+    const here = behind ? mod(s - behind, r.length) : s;
+    const p = place(r, dir > 0 ? here : r.length - here, side(r, k, dir));
     return {
       id,
       style,
@@ -305,7 +356,9 @@ export function strollerAt(r: Stroll, k: number, time: number): Stroller {
       yaw: p.yaw + (dir > 0 ? 0 : Math.PI),
       walking: true,
       progress: 1,
-      distanceWalked: s + Math.floor(time / period + share) * r.length,
+      pace: now?.pace ?? 1,
+      action,
+      distanceWalked: s + Math.floor(time / period + share) * r.length - behind,
     };
   }
   const leg = r.length / r.pace,
@@ -314,11 +367,22 @@ export function strollerAt(r: Stroll, k: number, time: number): Stroller {
   const back = t >= leg + r.pause;
   if (back) t -= leg + r.pause;
   const walking = t < leg,
-    s = walking ? t * r.pace : r.length;
+    now = walking
+      ? rhythm(leg, 2 * room, r.pace, id + (back ? 1 : 0))?.(t)
+      : undefined,
+    // Two people share the path: each one leaves room at one of its ends.
+    length = r.length - (accompanied(r, k) ? inLine : 0),
+    s =
+      (walking ? Math.min(r.length, (now?.t ?? t) * r.pace) : r.length) *
+      (length / r.length);
   // Turn round during the pause and change to the other side of the line.
   const turn = walking ? 0 : ease((t - leg - (r.pause - turning)) / turning),
     dir = back ? -1 : 1;
-  const p = place(r, back ? r.length - s : s, dir * (1 - 2 * turn));
+  const p = place(
+    r,
+    (back ? r.length - s : r.length - length + s) - behind,
+    dir * (1 - 2 * turn),
+  );
   return {
     id,
     style,
@@ -326,9 +390,52 @@ export function strollerAt(r: Stroll, k: number, time: number): Stroller {
     yaw: p.yaw + (back ? Math.PI : 0) + Math.PI * turn,
     walking,
     progress: 1,
+    pace: walking ? (now?.pace ?? 1) : 1,
+    action,
     distanceWalked: s,
-    leg: { length: r.length, distance: s, turn: 0 },
+    leg: { length, distance: s, turn: 0 },
   };
+}
+const side = (r: Stroll, k: number, dir: number) =>
+  accompanied(r, k) && r.closed
+    ? dir
+    : dir * (0.35 + 0.65 * part(r.seed, 60 + k));
+// Some people do not walk alone.
+export const accompanied = (r: Stroll, k: number) =>
+  part(r.seed, 30 + k) < (r.length / r.people > 9 ? 0.3 : 0);
+// The one who goes with them: beside on a wide pavement where nobody comes
+// the other way, one step apart on the rest. Some are children. They are
+// apart in metres, not in seconds: when they stop they do not meet.
+export function companionOf(
+  r: Stroll,
+  k: number,
+  time: number,
+): Stroller | undefined {
+  if (!accompanied(r, k)) return;
+  const id = mix(r.seed + k * 7919 + 5501),
+    child = part(r.seed, 90 + k) < 0.3;
+  const asideOf = (p: Stroller) =>
+    r.aside[p.from] + (r.aside[p.to] - r.aside[p.from]) * p.blend;
+  let behind = inLine;
+  if (r.closed) {
+    // Where there is no room to walk side by side, one goes after the other.
+    const across = 2 * asideOf(strollerAt(r, k, time));
+    behind = Math.max(
+      child ? 0.2 : 0.55,
+      Math.sqrt(Math.max(0, (child ? 0.68 : 0.8) ** 2 - across ** 2)),
+    );
+  }
+  const first = strollerAt(r, k, time, behind);
+  if (r.closed) {
+    const aside = asideOf(first);
+    // Across the walking line, where the leader is not.
+    const c = Math.cos(first.yaw),
+      s = Math.sin(first.yaw),
+      off = -2 * aside;
+    first.x -= off * s;
+    first.z += off * c;
+  }
+  return { ...first, id, style: id % 4096, action: "chat", child };
 }
 // Quick test before looking for each person of a route.
 export function routeNear(r: Stroll, p: Point, reach: number) {

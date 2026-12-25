@@ -128,6 +128,13 @@ import {
   WheelLink,
   type Bindings,
 } from "../../core/hardware.ts";
+import { ahead, pathAhead } from "../../core/ahead.ts";
+import { Coach } from "../../core/coach.ts";
+import { Examiner, type Control } from "../../core/examiner.ts";
+import { result } from "../../core/exam.ts";
+import { Watch, type Sample } from "../../core/watch.ts";
+import { Tutor } from "./tutor.ts";
+import { flowControls, setFlow, showFlow } from "./flow.ts";
 import "./drive.css";
 import {
   advance,
@@ -161,6 +168,8 @@ import {
   clock,
   modes,
   labels,
+  save,
+  settings,
   type Settings,
   type Report,
   type Incident,
@@ -543,25 +552,25 @@ export async function drive(
     Math.abs(start.t - stretch.t) < 0.001
       ? new WindLesson()
       : undefined;
+  const scripted =
+    switches ||
+    merge ||
+    rehearsal ||
+    pass ||
+    bends ||
+    motor ||
+    tunnel ||
+    back ||
+    prep ||
+    transit ||
+    rain ||
+    steering ||
+    bite ||
+    gears ||
+    startup;
   const traffic = new Traffic(
     net,
-    switches ||
-      merge ||
-      rehearsal ||
-      pass ||
-      bends ||
-      motor ||
-      tunnel ||
-      back ||
-      prep ||
-      transit ||
-      rain ||
-      steering ||
-      bite ||
-      gears ||
-      startup
-      ? 0
-      : s.density,
+    scripted ? 0 : s.density,
     s.seed,
     s.weather === 2,
   );
@@ -596,6 +605,16 @@ export async function drive(
     site && start.edge === site.edge && Math.abs(start.t - site.t) < 0.001
       ? new SignalLesson(net, night)
       : undefined;
+  // The lessons with their own cars decide who is on the road.
+  const openRoad =
+    !scripted && !ring && !signals && !shift && !incident && !demo;
+  // The examiner and the teacher look at the same things.
+  const examiner =
+      s.mode === 3 && openRoad
+        ? new Examiner(net, s.minutes * 60, s.seed, route)
+        : undefined,
+    coach = s.mode === 5 && openRoad ? new Coach(s.detail) : undefined,
+    watch = examiner || coach ? new Watch(net) : undefined;
   view.world.signalOffset =
     signals || rehearsal
       ? signalOffset
@@ -613,8 +632,10 @@ export async function drive(
   else {
     const loops =
       !incident && traffic.density ? await loadLoops(net) : undefined;
-    if (loops)
+    if (loops) {
       traffic.fleet = new Fleet(net, loops, traffic.density, s.seed % 86400);
+      traffic.fleet.fill(s.vehicles / 100);
+    }
     const oncoming =
       !incident &&
       traffic.density &&
@@ -622,6 +643,11 @@ export async function drive(
       meetingDriver(net, start);
     if (oncoming) traffic.agents.push(oncoming);
     traffic.populate(c);
+  }
+  const coachFaults: import("../../core/watch.ts").Fault[] = [];
+  const tutor = watch ? new Tutor(sim, (n) => answer(n)) : undefined;
+  function answer(n: number) {
+    if (examiner?.answer(n) !== undefined) engine.click(1900, 0.05);
   }
   const report: Report = {
     id: Date.now(),
@@ -638,7 +664,7 @@ export async function drive(
       edited: [],
       last: null,
     },
-    route,
+    route: [...route],
     street: nameOf(net.way(start.edge)),
     distance: 0,
     vmax: 0,
@@ -941,9 +967,14 @@ export async function drive(
     )
       return;
     cooldown.set(kind, t);
+    // The lesson and the exam do count what happens with the simulated signs.
+    // Whoever is hit while standing still is not to blame.
+    if (watch && kind === "stop") kind = "halt";
+    else if (watch && kind === "off" && note.startsWith("Contacto"))
+      kind = "crash";
     const score = grade(kind, {
       assist: spec.auto || s.assist,
-      verified: false,
+      verified: !!watch && (kind !== "crash" || pace > 0.4),
     });
     report.events.push({
       time: t,
@@ -953,6 +984,8 @@ export async function drive(
       grade: score,
       frames: [...recent, snapshot()],
     });
+    if (coach && kind !== "off") coachFaults.push({ kind, note });
+    if (coach || (examiner && !s.examLive)) return;
     warn(
       (score === "–" ? "Aviso" : score) +
         " · " +
@@ -1122,6 +1155,18 @@ export async function drive(
     if (code === k.leftTurn) turn = turn === -1 ? 0 : -1;
     if (code === k.rightTurn) turn = turn === 1 ? 0 : 1;
     if (code === k.hazard) turn = turn === 2 ? 0 : 2;
+    const control = (
+      [
+        [k.lights, "lights"],
+        [k.high, "high"],
+        [k.horn, "horn"],
+        [k.wiper, "wiper"],
+        [k.hazard, "hazard"],
+        [k.fog, "fog"],
+      ] as [string, Control][]
+    ).find(([key]) => key === code);
+    if (control) examiner?.operate(control[1]);
+    if (/^Digit[123]$/.test(code)) answer(Number(code[5]) - 1);
     if (code === "KeyK") {
       pause();
       const message = window.prompt("Observación del instructor");
@@ -1185,6 +1230,31 @@ export async function drive(
   $("pause").onclick = $("resume").onclick = pause;
   $("cycle").onclick = () => cycle();
   $("finish").onclick = () => finish();
+  if (openRoad && s.mode !== 3) {
+    $("bindings").insertAdjacentHTML(
+      "beforebegin",
+      '<div class="flow">' + flowControls(s) + "</div>",
+    );
+    $("paused").oninput = (e) => {
+      const el = e.target as HTMLInputElement;
+      if (!el.dataset.key) return;
+      setFlow(s, el.dataset.key, +el.value);
+      showFlow($("paused"), s);
+    };
+    $("paused").onchange = async () => {
+      if (!traffic.fleet && s.vehicles) {
+        const loops = await loadLoops(net);
+        if (loops) traffic.fleet = new Fleet(net, loops, 3, s.seed % 86400);
+      }
+      traffic.flood(s.density, s.vehicles / 100, c, t);
+      Object.assign(settings, {
+        density: s.density,
+        vehicles: s.vehicles,
+        walkers: s.walkers,
+      });
+      save();
+    };
+  }
   sim.querySelectorAll<HTMLButtonElement>("[data-touch]").forEach((el) => {
     const code =
       s.keys[el.dataset.touch as keyof Settings["keys"]] ?? el.dataset.touch!;
@@ -1344,7 +1414,7 @@ export async function drive(
           ? distance(c, net.point(edge, closest.t, true))
           : closest.d;
     const outside = !flare && lateral > paved + 0.8;
-    if (outside && !rough) log("off");
+    if (outside && !rough && !watch) log("off");
     rough = outside;
     if (!flare && lateral > paved + 2.2) {
       const point = net.point(edge, closest.t, shared);
@@ -1357,7 +1427,7 @@ export async function drive(
       c.v *= 0.22;
       c.side = c.spin = 0;
     }
-    if (r[7] && v > r[7] + 3) {
+    if (r[7] && v > r[7] + 3 && !watch) {
       limitTimer += 0.1;
       if (limitTimer > 2) {
         log("fast");
@@ -1401,14 +1471,17 @@ export async function drive(
       control[1] !== northSurvey.stop &&
       control[1] !== barryStop
     ) {
-      if (control[2] === "stop") log("stop");
+      if (control[2] === "stop" && !watch) log("stop");
       if (
+        !watch &&
         controlled(control) &&
         signalPhase(net, directed, t + view.world.signalOffset) === "red"
       )
         log("red");
     }
-    if (route.length) {
+    if (watch)
+      attend(directed, directed > 0 ? closest.t : 1 - closest.t, control);
+    if (route.length && !examiner) {
       const j = route.slice(navIndex, navIndex + 12).indexOf(directed);
       if (j !== -1) navIndex += j;
       const nav = navigation(
@@ -1423,8 +1496,114 @@ export async function drive(
         (j !== -1 && nav.remaining < 170
           ? " · " + Math.round(nav.remaining) + " m"
           : "");
-      if (nav.remaining < 100) speak(msg);
+      if (nav.remaining < 100 && !coach) speak(msg);
     }
+  }
+  function attend(
+    way: number,
+    at: number,
+    control: ReturnType<typeof applies>,
+  ) {
+    const next = route.slice(navIndex, navIndex + 30).indexOf(way);
+    if (next !== -1) navIndex += next;
+    const alone = examiner && examiner.phase !== "guided";
+    const { path, guided } = pathAhead(
+      net,
+      way,
+      alone ? [] : route,
+      navIndex,
+      280,
+    );
+    const colour =
+      controlled(control) && signalPhase(net, way, t + view.world.signalOffset);
+    const sample: Sample = {
+      t,
+      car: { x: c.x, z: c.z, yaw: c.yaw },
+      v: c.v,
+      edge: way,
+      at,
+      turn,
+      lights,
+      high,
+      wiper,
+      hand: u.hand,
+      brake: u.brake,
+      gear: c.gear,
+      rpm: c.rpm,
+      redline: spec.ev ? 16000 : 6200,
+      auto: spec.auto || s.assist,
+      outside: rough,
+      kerb: net.way(edge)[3] >= 5 || (net.way(edge)[7] || 90) <= 50,
+      dark: view.solar.dipped,
+      murk: s.weather === 3 || s.weather === 4,
+      rain: wet,
+      // Surveyed stop lines have a check of their own.
+      measured: control?.[1] === northSurvey.stop || control?.[1] === barryStop,
+      others: traffic.participants,
+      people: view.world.pedestrians(t, c, 42),
+      signal:
+        colour === "green" || colour === "amber" || colour === "red"
+          ? colour
+          : undefined,
+      cues: ahead(net, path, at, 260, guided),
+    };
+    for (const f of watch!.tick(sample)) log(f.kind, f.note);
+    if (coach) {
+      const words = coach.tick(sample, coachFaults.splice(0));
+      if (words) say(words);
+      tutor!.lesson(coach);
+      report.lesson = { zone: s.zone, met: coach.summary().met };
+      return;
+    }
+    const { lines, faults } = examiner!.tick(sample, route, navIndex, c.on);
+    for (const f of faults) log(f.kind, f.note);
+    for (const l of lines) say(l.text);
+    if (examiner!.lost && examiner!.phase === "guided") {
+      // Go on from here with another route of the same kind.
+      const more = net.practice(
+        way,
+        s.seed + Math.round(t),
+        Math.max(1500, (s.minutes * 60 - t) * 11),
+        [0.25, 1, 2.1][s.difficulty],
+      );
+      route.splice(navIndex, Infinity, ...more);
+      examiner!.lost = false;
+    }
+    const marks = result(report.events);
+    report.exam = {
+      over: examiner!.phase === "over",
+      missed: examiner!.missed,
+      check: examiner!.check.ask,
+    };
+    tutor!.exam(
+      examiner!,
+      sample,
+      s.minutes * 60,
+      s.examLive
+        ? "Leves " +
+            marks.L +
+            " · Deficientes " +
+            marks.D +
+            " · Eliminatorias " +
+            marks.E
+        : "",
+    );
+    if (s.examStop && marks.fail && !failed) {
+      failed = t;
+      say("La prueba se interrumpe aquí. Detenga el vehículo a la derecha.");
+    }
+    if (
+      (examiner!.phase === "over" && (overAt ||= t) && t - overAt > 5) ||
+      (failed && (Math.abs(c.v) < 0.3 || t - failed > 40) && t - failed > 5)
+    )
+      finish();
+  }
+  let failed = 0,
+    overAt = 0;
+  // The words of the teacher may repeat. The voice of the itinerary does not.
+  function say(text: string) {
+    said = "";
+    speak(text);
   }
   function speak(msg: string) {
     if (s.voice && msg !== said && window.speechSynthesis) {
@@ -1546,9 +1725,11 @@ export async function drive(
       change(h);
     lastH = h;
   }
+  let pace = 0;
   function physics() {
     t += step;
     ticks++;
+    pace = Math.abs(c.v);
     if (type === "controlsDemo" && switches) {
       const state = switches.demo(t);
       ({ lights, high, fog, wiper, turn } = state);
@@ -1642,7 +1823,11 @@ export async function drive(
     else if (signals) signals.move(t);
     else if (shift) shift.move(c);
     else if (ring) ring.move(c);
-    else if (!rehearsal && ticks % 4 === 0) traffic.tick(step * 4, t, c, edge);
+    else if (!rehearsal && ticks % 4 === 0) {
+      traffic.tick(step * 4, t, c, edge);
+      for (const h of traffic.horns.splice(0))
+        engine.horn(h.slot, Math.hypot(h.x - c.x, h.z - c.z));
+    }
     const on = c.on,
       gear = c.gear;
     const wind =
@@ -1823,7 +2008,7 @@ export async function drive(
       }
     }
     view.world.riders = traffic.cycles.riders;
-    view.world.crowdLevel = traffic.density;
+    view.world.crowdLevel = openRoad ? (3 * s.walkers) / 100 : traffic.density;
     view.world.resting = traffic.resting(cross);
     view.world.arenaWalker = traffic.cycles.person;
     view.world.avenueWalkers = traffic.commercial.walkers.length
@@ -2147,7 +2332,8 @@ export async function drive(
       if (recent.length > 60) recent.shift();
       for (const e of report.events) if (t - e.time < 1.6) e.frames.push(snap);
     }
-    if (s.mode === 3 && t >= s.minutes * 60) finish();
+    // An exam at one of the scripted places has no examiner.
+    if (s.mode === 3 && !examiner && t >= s.minutes * 60) finish();
   }
   function render(now: number) {
     if (done) return;

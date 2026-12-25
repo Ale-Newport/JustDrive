@@ -33,3 +33,9 @@ export function result(events: { grade: Grade }[]) {
     ),
   };
 }
+// The same verdict as a sum: one serious fault, two deficient ones, one and
+// five slight ones, or ten slight ones all reach ten points.
+export function points(events: { grade: Grade }[]) {
+  const n = result(events);
+  return n.L * rules.points.L + n.D * rules.points.D + n.E * rules.points.E;
+}

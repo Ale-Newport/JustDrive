@@ -5,6 +5,7 @@ import {
   groundUniforms,
   type GroundPhoto,
 } from "./ground-photo.ts";
+import { sea, seaShader, seaUniforms } from "./sea.ts";
 
 // Reuse the resident island surface beyond the streaming district. A denser
 // first kilometre avoids a uniform grid of hundreds of thousands of vertices.
@@ -32,6 +33,7 @@ export class Horizon {
         start: { value: (quality === 2 ? 390 : 200) * (haze ? 0.45 : 0.6) },
         photo: { value: ortho },
         ...ground.uniforms,
+        ...sea,
       },
       vertexShader: `
         varying vec3 n, sight; varying vec2 uvGC,plan;
@@ -48,7 +50,7 @@ export class Horizon {
       fragmentShader: `
         varying vec3 n, sight; varying vec2 uvGC,plan;
         varying float dist,altitude;
-        ${groundUniforms}${groundSample}
+        ${groundUniforms}${groundSample}${seaUniforms}${seaShader}
         uniform vec3 sky,sun;
         uniform float day,range,start;uniform sampler2D photo;
         float gcHash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -84,7 +86,8 @@ export class Horizon {
           colour=mix(colour,vec3(.036,.05,.022)+.22*colour,bushes*seen.z*(1.-cliff)*.8);
           colour=mix(colour,colour*vec3(.62,.72,.5),smoothstep(.45,.75,cover)*(1.-cliff)*.5*seen.x);
           colour*=.86+.3*gcCloud(plan*.045+19.)*seen.y+.12*(1.-seen.y);
-          vec3 land=mix(vec3(.032,.16,.245),colour,smoothstep(-9.,-5.,altitude));
+          float shore=smoothstep(-8.96,-8.3,altitude);
+          vec3 land=mix(vec3(.032,.16,.245),colour,shore);
           float border=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
           vec3 aerial=texture2D(photo,vec2(uvGC.x,1.-uvGC.y)).rgb;
           land=mix(land,.035+pow(max(aerial,vec3(.001)),vec3(.75)),smoothstep(0.,.04,border)*.94);
@@ -93,7 +96,9 @@ export class Horizon {
           float air=.05+.8*(1.-exp(-dist*.95/range));
           float backlight=pow(max(0.,dot(normalize(sun),normalize(sight))),4.);
           air+=.11*backlight*(1.-air);
-          gl_FragColor=vec4(mix(land*lit*day,sky,air),1.);
+          vec3 shine=land*lit*day;
+          if(shore<1.)shine=mix(gcSea(plan,-normalize(sight),pixel,0.),shine,shore);
+          gl_FragColor=vec4(mix(shine,sky,air),1.);
           #include <colorspace_fragment>
         }`,
       side: T.DoubleSide,

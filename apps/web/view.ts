@@ -25,16 +25,19 @@ import {
 } from "../../core/daylight.ts";
 import { Headlights } from "./headlights.ts";
 import { signLight } from "./road-furniture.ts";
-import { sight, type Glass } from "../../core/mirrors.ts";
+import { blindSpot, sight, type Glass } from "../../core/mirrors.ts";
+import { dashboard } from "./dashboard.ts";
 import {
   glassMaterial,
   likeScreen,
   mirrorCamera,
   inspectGlass,
   MirrorRefresh,
+  ScreenMirrors,
 } from "./mirror.ts";
 import {
   cluster,
+  lamps,
   door,
   pillars,
   steering,
@@ -51,6 +54,7 @@ import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
 import { solarHorizon } from "../../core/horizon.ts";
 import { Horizon, Ranges } from "./horizon.ts";
+import { sea } from "./sea.ts";
 import { Vegetation } from "./vegetation.ts";
 import type { Ghost } from "../../core/fleet.ts";
 import type { Participant } from "../../core/traffic.ts";
@@ -91,6 +95,8 @@ export const cameras = [
   "Panorámica",
   "Instructor",
 ];
+// Outer mirrors over the picture, by the setting of the driver.
+const onScreen: Glass[][] = [[], [1], [-1, 1]];
 export class View {
   renderer: T.WebGLRenderer;
   scene = new T.Scene();
@@ -179,6 +185,12 @@ export class View {
   driverSeat: T.Object3D;
   occupant: ReturnType<typeof seatedDriver>;
   readonly guides = new Map<Glass, { value: number }>();
+  // Lamps of the blind spots, in the glass of each outer mirror.
+  readonly alerts = new Map<Glass, { value: number }>();
+  private onScreen: ScreenMirrors;
+  private dashboard: ReturnType<typeof dashboard>;
+  // Pixels of the instruments for each unit of their drawing.
+  private sharp = 1;
   rain?: ReturnType<typeof rainfall>;
   glass?: ReturnType<typeof windscreen>;
   lastCell = "";
@@ -386,23 +398,11 @@ export class View {
         color: cars[s.car].color,
         roughness: 0.7,
       });
+    // Woven lining of the roof and of the pillars.
+    const cloth = leather(0x8b8d8c, s.quality);
+    cloth.roughness = 0.95;
     const spec = cars[s.car];
     for (const sign of [-1, 1]) {
-      const x = sign < 0 ? -0.374 : 0.652;
-      box(this.cabin, trim, x, -0.163, -0.465, 0.139, 0.088, 0.022, 0.012);
-      box(this.cabin, inlay, x, -0.163, -0.447, 0.127, 0.078, 0.019, 0.008);
-      for (let j = 0; j < 7; j++)
-        box(
-          this.cabin,
-          dark,
-          x,
-          -0.196 + j * 0.011,
-          -0.436,
-          0.115,
-          0.005,
-          0.009,
-        );
-      box(this.cabin, chrome, x, -0.163, -0.429, 0.043, 0.009, 0.006, 0.003);
       box(
         this.cabin,
         inlay,
@@ -435,22 +435,11 @@ export class View {
         0.39,
         0.025,
       );
-      box(
-        this.cabin,
-        inlay,
-        sign * 0.138,
-        -0.203,
-        -0.441,
-        0.183,
-        0.017,
-        0.024,
-      ).rotation.z = sign * 0.14;
     }
-    box(this.cabin, dark, 0.024, -0.469, -0.677, 0.69, 0.65, 0.15, 0.035);
     box(this.cabin, inlay, 0.374, -0.45, -0.293, 0.291, 0.183, 0.38, 0.033);
     box(this.cabin, chrome, 0.374, -0.354, -0.283, 0.122, 0.009, 0.151, 0.006);
     box(this.cabin, dark, 0.374, -0.348, -0.283, 0.108, 0.019, 0.139, 0.005);
-    upholstery(this.cabin, dark, trim, inlay);
+    upholstery(this.cabin, dark, trim, inlay, cloth);
     this.driverSeat = this.cabin.getObjectByName("driver-seat")!;
     this.gearbox = new Gearbox(
       this.cabin,
@@ -460,24 +449,29 @@ export class View {
       inlay,
       chrome,
     );
-    box(this.cabin, inlay, 0.312, 0.377, -0.317, 1.87, 0.084, 0.783, 0.035);
-    box(this.cabin, dark, 0.253, 0.272, -0.579, 0.032, 0.194, 0.05, 0.01);
-    box(this.cabin, trim, 0.31, -0.247, -0.422, 1.78, 0.008, 0.01);
-    box(this.cabin, dark, 0.31, -0.34, -0.67, 1.9, 0.37, 0.45, 0.09);
-    box(this.cabin, trim, 0.31, -0.251, -0.43, 1.83, 0.023, 0.021);
-    box(this.cabin, dark, 0, -0.224, -0.58, 0.49, 0.221, 0.28, 0.085);
-    box(this.cabin, dark, 0.337, -0.163, -0.464, 0.266, 0.181, 0.04, 0.019);
+    box(this.cabin, cloth, 0.312, 0.377, -0.292, 1.87, 0.084, 0.733, 0.035);
+    // Sun visors against the roof.
+    for (const x of [0, 0.62])
+      box(this.cabin, cloth, x, 0.327, -0.52, 0.36, 0.014, 0.15, 0.006);
+    // Ball joint of the inner mirror and the housing of the front camera.
+    box(this.cabin, dark, 0.252, 0.318, -0.63, 0.1, 0.05, 0.13, 0.018);
     box(
       this.cabin,
-      new T.MeshBasicMaterial({ color: 0x283646 }),
-      0.337,
-      -0.159,
-      -0.446,
+      dark,
       0.252,
-      0.155,
-      0.012,
+      0.245,
+      -0.571,
+      0.013,
+      0.12,
+      0.013,
+      0.005,
+    ).rotation.x = -0.35;
+    this.dashboard = dashboard(
+      this.cabin,
+      { dark, trim, inlay, chrome, accent: stitch },
+      s.quality,
     );
-    pillars(this.cabin, dark);
+    pillars(this.cabin, cloth);
     const steeringRadius = steering(
       this.wheel,
       this.cabin,
@@ -502,7 +496,7 @@ export class View {
     mirror.scale.x = -1;
     this.guides.set(0, mirror.material.userData.focus);
     this.cabin.add(mirror);
-    box(this.cabin, dark, 0.252, 0.167, -0.544, 0.25, 0.075, 0.018, 0.008);
+    box(this.cabin, dark, 0.252, 0.167, -0.5425, 0.249, 0.072, 0.022, 0.01);
     this.cam.add(this.cabin);
     const display = (
       tex: T.CanvasTexture,
@@ -512,8 +506,9 @@ export class View {
       w: number,
       h: number,
     ) => {
-      tex.image.width = 512;
-      tex.image.height = 192;
+      tex.image.width = 512 * this.sharp;
+      tex.image.height = 192 * this.sharp;
+      tex.anisotropy = 4;
       tex.colorSpace = T.SRGBColorSpace;
       const screen = new T.Mesh(
         new T.PlaneGeometry(w, h),
@@ -523,6 +518,7 @@ export class View {
       this.cabin.add(screen);
       return screen;
     };
+    this.sharp = s.quality ? 2 : 1;
     display(this.panel, 0, -0.151, -0.441, 0.289, 0.109);
     const displayMap = display(this.dash, 0.33, -0.151, -0.433, 0.242, 0.142);
     this.reverse = new ReverseScreen(
@@ -531,39 +527,33 @@ export class View {
       s.quality,
       !this.lighting,
     );
-    this.dash.image.height = 300;
-    for (const [i, x] of [0.257, 0.337, 0.417].entries()) {
-      const dial = new T.Mesh(
-        new T.CylinderGeometry(0.022, 0.022, 0.023, 24),
-        trim,
-      );
-      dial.rotation.x = Math.PI / 2;
-      dial.position.set(x, -0.265, -0.431);
-      this.cabin.add(dial);
-      box(
-        this.cabin,
-        i === 1 ? stitch : chrome,
-        x,
-        -0.252,
-        -0.417,
-        0.003,
-        0.01,
-        0.004,
-      );
-    }
+    this.dash.image.height = 300 * this.sharp;
     this.blades = blades(this.cabin, dark, trim);
-    for (const sign of [-1, 1] as const)
-      this.guides.set(
+    const paint = new T.MeshStandardMaterial({
+      color: cars[s.car].color,
+      roughness: 0.32,
+      metalness: 0.2,
+    });
+    for (const sign of [-1, 1] as const) {
+      const target = this.sideMirrors[sign > 0 ? 1 : 0];
+      if (s.quality) target.setSize(560, 340);
+      const { focus, alert } = door(
+        this.cabin,
         sign,
-        door(
-          this.cabin,
-          sign,
-          this.sideMirrors[sign > 0 ? 1 : 0].texture,
-          dark,
-          trim,
-          inlay,
-        ),
+        target.texture,
+        dark,
+        trim,
+        inlay,
+        cloth,
+        paint,
       );
+      this.guides.set(sign, focus);
+      this.alerts.set(sign, alert);
+    }
+    this.onScreen = new ScreenMirrors(
+      this.sideMirrors.map((m) => m.texture),
+      this.alerts,
+    );
     this.mirrorRefresh = new MirrorRefresh(this.cabin);
     this.shade = new ContactShade(cars[s.car], true);
     this.model.add(this.shade);
@@ -619,6 +609,9 @@ export class View {
       .lerp(new T.Color(0xff9053), evening * 0.68)
       .multiplyScalar(dayLight);
     this.scene.fog!.color.copy(u.bottom.value);
+    sea.gcSeaLow.value.copy(u.bottom.value);
+    sea.gcSeaHigh.value.copy(u.top.value);
+    sea.gcSeaDay.value = dayLight;
     this.scene.environmentIntensity = 0.019 + 0.301 * dayLight;
     // Under a clear sky the sun gives several times the light of the sky, and
     // what it does not reach is lit by a blue sky and a warm ground.
@@ -640,6 +633,10 @@ export class View {
       dayLight *
       clamp((y + 0.026) * 12, 0, 1) *
       (s.weather === 0 ? 3.75 : s.weather === 4 ? 2.5 : 0.72);
+    sea.gcSeaSun.value.copy(sun.position).normalize();
+    sea.gcSeaGlitter.value
+      .copy(sun.color)
+      .multiplyScalar(sun.intensity * (s.weather === 0 ? 1.4 : 0.3));
     this.world.skyline?.setDaylight(
       dayLight,
       sun,
@@ -652,36 +649,24 @@ export class View {
   }
   instruments(car: Vehicle) {
     const c = this.panel.image.getContext("2d")!;
+    c.setTransform(this.sharp, 0, 0, this.sharp, 0, 0);
     cluster(c, car);
-    if (this.flash) {
-      c.fillStyle = "#58fa97";
-      c.font = "32px sans-serif";
-      c.fillText(
-        this.indicator === 2 ? "◀  ▶" : this.indicator < 0 ? "◀" : "▶",
-        256,
-        44,
-      );
-    }
-    c.fillStyle = "#ffab46";
-    c.font = "bold 18px sans-serif";
-    c.fillText(
-      [
-        car.abs && "ABS",
-        car.esc && "ESC",
-        car.tc && "TC",
-        !this.belt && "CINT.",
-        this.pedals?.hand && "(P)",
-        !car.on && "OFF",
-      ]
-        .filter(Boolean)
-        .join(" "),
-      256,
-      174,
-      180,
-    );
+    lamps(c, {
+      dipped: this.lightSwitch && !this.high,
+      high: this.high,
+      fog: this.fogLights,
+      brake: !!this.pedals?.hand,
+      belt: !this.belt,
+      battery: !car.on,
+      abs: car.abs,
+      esc: car.esc || car.tc,
+      left: this.flash && (this.indicator === -1 || this.indicator === 2),
+      right: this.flash && (this.indicator === 1 || this.indicator === 2),
+    });
     this.panel.needsUpdate = true;
     if (this.scan) return;
     const d = this.dash.image.getContext("2d")!;
+    d.setTransform(this.sharp, 0, 0, this.sharp, 0, 0);
     d.fillStyle = "#0a111a";
     d.fillRect(0, 0, 512, 300);
     d.save();
@@ -712,9 +697,21 @@ export class View {
     d.fillText(words.slice(2).join(" "), 242, 125, 246);
     d.font = "21px sans-serif";
     d.fillStyle = "#bed1dc";
-    d.fillText($("nav").textContent || "Conducción libre", 242, 178, 252);
+    // Two lines keep the letters at their width.
+    const advice = ($("nav").textContent || "Conducción libre").split(" ");
+    let line = "",
+      y = 162;
+    for (const word of advice) {
+      if (line && d.measureText(line + " " + word).width > 250 && y < 180) {
+        d.fillText(line, 242, y);
+        line = "";
+        y += 25;
+      }
+      line += (line && " ") + word;
+    }
+    d.fillText(line, 242, y, 252);
     d.fillStyle = "#72909e";
-    d.fillText((car.dist / 1000).toFixed(2) + " km", 242, 219);
+    d.fillText((car.dist / 1000).toFixed(2) + " km", 242, 224);
     d.fillStyle = "#192632";
     d.fillRect(0, 246, 512, 54);
     d.fillStyle = "#d8e6e9";
@@ -1431,6 +1428,9 @@ export class View {
         t,
         this.lastMirror,
         s.quality === 0 ? 0.125 : 0.06,
+        mode === 1 && this.focus === undefined
+          ? (onScreen[s.mirrorHud] ?? [])
+          : [],
       );
       this.lastMirror = t;
       if (due.length) {
@@ -1481,6 +1481,9 @@ export class View {
         this.belt,
       );
       this.gearbox.update(car, this.pedals);
+      this.dashboard(this.indicator, this.flash, this.wiping, this.high);
+      for (const side of [-1, 1] as const)
+        this.alerts.get(side)!.value = blindSpot(car, actors, side) ? 1 : 0;
     } else this.lastMirror = -1;
     this.stage?.("lighting");
     if (this.lighting)
@@ -1494,6 +1497,8 @@ export class View {
         this.night?.street,
       );
     else renderer.render(this.scene, cam);
+    if (mode === 1 && this.focus === undefined && s.mirrorHud)
+      this.onScreen.render(renderer, onScreen[s.mirrorHud] ?? []);
   }
   destroy() {
     this.closed = true;
@@ -1511,6 +1516,7 @@ export class View {
     this.reverse.dispose();
     this.mirror.dispose();
     this.sideMirrors.forEach((m) => m.dispose());
+    this.onScreen.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();

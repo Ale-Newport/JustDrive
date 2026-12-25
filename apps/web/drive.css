@@ -550,3 +550,152 @@
     margin-top: 3px;
   }
 }
+#tutor {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  transform: none;
+  right: auto;
+  bottom: auto;
+  width: min(330px, 42vw);
+  max-height: calc(100dvh - 330px);
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 15px 17px;
+  border-radius: 13px;
+  border: 1px solid #ffffff27;
+  border-left: 4px solid var(--tone);
+  background: #0a131fe6;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 23px #0003;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  --tone: #ffcb39;
+}
+#tutor[hidden] {
+  display: none;
+}
+#tutor.wrong {
+  --tone: #ff7a5c;
+}
+#tutor.zone {
+  --tone: #57c5e8;
+}
+#tutor header {
+  position: static;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  height: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+#tutor .who {
+  grid-column: 1 / -1;
+  color: var(--tone);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+#tutor header b {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+#tutor time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: #dfe7ee;
+}
+#tutor p {
+  margin: 0;
+}
+#tutor .why,
+#tutor small {
+  color: #b7c4d0;
+}
+#tutor small {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#tutor ul {
+  margin: 0;
+  padding: 0 0 0 1.05em;
+  display: grid;
+  gap: 3px;
+}
+#tutor .steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+#tutor .steps i {
+  height: 4px;
+  border-radius: 2px;
+  background: #ffffff26;
+}
+#tutor .steps i.on {
+  background: var(--tone);
+}
+#tutor .answers {
+  display: grid;
+  gap: 7px;
+}
+#tutor .answers button {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #ffffff14;
+}
+#tutor .answers button:hover {
+  background: #ffffff26;
+}
+#tutor .heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#tutor .heading > b {
+  font-size: 1.7rem;
+  color: var(--tone);
+  width: 1.4em;
+  text-align: center;
+}
+#tutor .heading small {
+  display: block;
+}
+#tutor .marks:empty {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 560px) {
+  #tutor {
+    top: 92px;
+    left: 12px;
+    width: min(366px, calc(100vw - 24px));
+    max-height: 34dvh;
+    font-size: 0.8rem;
+  }
+  #tutor .why,
+  #tutor ul {
+    display: none;
+  }
+}
+/* On a phone the route goes above the teacher and the warnings below. */
+@media (max-width: 760px) {
+  #tutor {
+    top: 120px;
+  }
+  #sim:has(#tutor:not([hidden])) #warning {
+    top: auto;
+    bottom: 262px;
+  }
+}
+@media (max-width: 1100px) {
+  #sim:has(#paused:not([hidden])) #tutor {
+    display: none;
+  }
+}

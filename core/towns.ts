@@ -6,6 +6,9 @@ type Index = { files: Record<string, string> };
 export type TownPiece = {
   additions: Record<string, number[][]>;
   heights: Record<string, number>;
+  // Buildings of the map that stood on a street, by their first corners, and
+  // what is left of each one.
+  cut?: Record<string, number[][]>;
 };
 const reach = 620;
 
@@ -14,6 +17,7 @@ const reach = 620;
 export class Towns {
   private done = new Set<string>();
   private pending = new Map<string, Promise<void>>();
+  private cut = new Map<string, number[][]>();
   constructor(
     readonly index: Index,
     private city: Palmas["city"],
@@ -27,6 +31,19 @@ export class Towns {
     for (const [sector, rows] of Object.entries(piece.additions))
       (this.city.additions[sector] ??= []).push(...rows);
     Object.assign(this.city.heights, piece.heights);
+    for (const [corners, rows] of Object.entries(piece.cut ?? {}))
+      this.cut.set(corners, rows);
+  }
+  // The buildings of the map without what they had on the carriageway.
+  trim(rows: number[][]) {
+    if (!this.cut.size) return rows;
+    return rows.flatMap((row) => {
+      const corners = row.slice(1, 5).join(","),
+        rest = this.cut.get(corners);
+      if (!rest) return [row];
+      const h = row[0] || this.city.heights[corners] || 0;
+      return rest.map((part) => (part[0] || !h ? part : [h, ...part.slice(1)]));
+    });
   }
   async load(key: string) {
     if (this.done.has(key) || !this.has(key)) return;

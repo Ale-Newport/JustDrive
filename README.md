@@ -4,6 +4,10 @@
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
+Al entrar, JustDrive te pregunta quién conduce y propone la siguiente práctica según tu nivel y tus últimas sesiones. Puedes [**aprender con un profesor**](docs/uso.md#aprender-con-el-profesor) en 16 zonas de la isla, hacer un [**examen con examinador**](docs/uso.md#examen-práctico) puntuado con los criterios de la DGT y [elegir cuántos coches y peatones hay](docs/uso.md#cantidad-de-tráfico). El resultado es educativo y no tiene validez oficial.
+
+![Clase en El Puerto vista desde la cabina de JustDrive](docs/media/aprender.jpg)
+
 En toda la isla los coches y las personas tienen ahora un [recorrido propio que repiten en bucle](docs/uso.md#tráfico-y-personas-por-la-isla), con el mismo aspecto. Elige cualquier calle, de Guanarteme a Mogán, y activa el tráfico alto. Las aceras rodean las esquinas y las autopistas pasan por debajo de sus puentes. Los pasos de peatones, las líneas y los STOP están [medidos en la ortofoto](docs/ingenieria.md#marcas-viales-leídas-en-la-ortofoto), y los pueblos tienen los [edificios del Catastro](docs/ingenieria.md#edificios-de-los-demás-municipios).
 
 ![GC-60 en la cumbre con quitamiedos y barrancos al fondo en JustDrive](docs/media/isla-cumbre.jpg)

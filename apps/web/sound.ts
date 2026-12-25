@@ -291,6 +291,33 @@ export class Engine {
     s.start();
     s.stop(c.currentTime + d);
   }
+  // The horn of another car, higher or lower according to its model.
+  horn(car: number, metres: number) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const base = 330 + ((car * 37) % 11) * 14,
+      loud = 0.16 / (1 + metres / 9);
+    for (const [from, length] of car % 3
+      ? [[0, 0.42]]
+      : [
+          [0, 0.16],
+          [0.26, 0.3],
+        ])
+      for (const tone of [base, base * 1.26]) {
+        const o = ctx.createOscillator(),
+          g = ctx.createGain(),
+          at = ctx.currentTime + from;
+        o.type = "sawtooth";
+        o.frequency.value = tone;
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(loud, at + 0.02);
+        g.gain.setValueAtTime(loud, at + length - 0.05);
+        g.gain.linearRampToValueAtTime(0, at + length);
+        o.connect(g).connect(this.master);
+        o.start(at);
+        o.stop(at + length);
+      }
+  }
   beep(freq: number, d = 0.06) {
     const ctx = this.ctx;
     if (!ctx) return;

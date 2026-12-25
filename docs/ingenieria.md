@@ -51,6 +51,24 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 * **Sectores.** Un índice de 160 m agrupa los tramos. La sesión solicita teselas de edificios de 1 km y genera 9 o 25 sectores de 160 m según calidad, descarta los lejanos y conserva el grafo y el relieve. El primer punto de cada edificio determina su tesela. Hay detalle procedural en fachadas, palmeras, bordillos y luminarias. Son estimaciones visuales. La escala de altura de cubiertas puede sobreestimar edificios. La escena no es fotogramétrica.
 * **Cobertura.** [Informe por municipio](cobertura.md). El mapa de calidad muestra datos disponibles sobre anchura y cantidad de carriles. El extracto carece de aval oficial de exactitud. No se han certificado señales ni calculado porcentajes frente a un censo real completo.
 
+## Examen y clases
+
+El núcleo no depende de la pantalla y se prueba con un conductor simulado en [exam-drive.test.ts](../tests/exam-drive.test.ts).
+
+- [ahead.ts](../core/ahead.ts) recorre la calle por delante del coche y devuelve lo que se acerca: señales, glorietas, pasos, curvas, cambios de límite, incorporaciones, salidas y túneles.
+- [watch.ts](../core/watch.ts) busca faltas. El tutor y el examinador reciben los mismos datos.
+- [examiner.ts](../core/examiner.ts) lleva las cuatro partes de la prueba y elige el recorrido más variado de 24.
+- [coach.ts](../core/coach.ts) decide qué explicar y cuándo, con los textos de [rulebook.ts](../core/rulebook.ts) y las zonas de [zones.ts](../core/zones.ts). Los artículos corresponden al texto consolidado del 26 de junio de 2026, que cambió la numeración. No los copies de manuales anteriores.
+
+## Auditoría del mapa
+
+`node --import tsx tools/audit-map.mjs` busca en toda la isla calles superpuestas, calzadas en el mar, picos, edificios sobre la calzada y calles sin salida legal. `--check` falla si hay más de los admitidos en `tools/audit-map.json`. Las correcciones se aplican al cargar y no modifican los datos de origen:
+
+- `core/quays.json` da altura a los muelles que el terreno aún tenía como mar. Lo genera `geo/quays.py`.
+- `core/couples.json` ajusta el ancho de las calzadas dobles que no cabían entre sus ejes. Lo genera `tools/couples.mjs`.
+- `geo/towns.py` recorta la parte de los edificios que ocupaba la calzada.
+- `core/paint.ts` une tres finales de calle que el mapa dibuja encima de otra sin conectarlos.
+
 ## Circuitos del tráfico
 
 [tools/loops.mjs](../tools/loops.mjs) calcula circuitos cerrados sobre el grafo de sentidos permitidos según una demanda supuesta por categoría de vía. La referencia son cuatro coches por kilómetro en una carretera terciaria. El resultado ocupa 159 kB en `public/fleet/loops.bin`. Contiene 9.607 circuitos, con 9.347 m de mediana y 83.192 m de máximo.

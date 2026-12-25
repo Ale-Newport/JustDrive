@@ -17,7 +17,7 @@ export function blades(cabin: T.Group, dark: T.Material, trim: T.Material) {
   return pivots.map((x) => {
     const arm = new T.Group();
     cabin.add(arm);
-    arm.position.set(x, -0.235, -0.806);
+    arm.position.set(x, -0.235, -0.909);
     box(arm, trim, 0, 0, 0.005, 0.041, 0.035, 0.017, 0.007);
     box(arm, dark, 0.182, 0.014, 0.002, 0.365, 0.012, 0.014).rotation.z = 0.083;
     box(arm, trim, 0.324, 0.018, 0, 0.059, 0.009, 0.012).rotation.z = -0.49;
@@ -168,7 +168,7 @@ export function windscreen() {
     }`,
   });
   const glass = new T.Mesh(new T.PlaneGeometry(1.65, 0.57), material);
-  glass.position.set(0.31, 0.05, -0.817);
+  glass.position.set(0.31, 0.05, -0.92);
   glass.renderOrder = 3;
   return glass;
 }

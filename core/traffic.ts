@@ -253,8 +253,18 @@ import {
   angle,
   clamp,
   rng,
+  lanes,
   width,
 } from "./network.ts";
+import {
+  cruise,
+  manner,
+  open,
+  overtake,
+  sameLane,
+  shift,
+  swift,
+} from "./manners.ts";
 // Metres around the player. A car seen from the first distance is only a
 // few pixels wide, and the second keeps it from changing back and forth.
 const simulateRange = 300,
@@ -316,6 +326,11 @@ type Agent = Participant & {
   wait: number;
   target: number;
   done: boolean;
+  // Overtaking on a motorway, and the moment to start again.
+  beside?: number;
+  wish?: number;
+  alert?: number;
+  honk?: number;
 };
 // Leave time to restart on the climb, and room beyond the merge for
 // the whole car. Player edge IDs can change near the lane boundary.
@@ -479,6 +494,8 @@ export class Traffic {
   private ovalMerges: DiazMerges;
   private harald = new HaraldPriority();
   private straight?: number;
+  // Drivers who have just sounded the horn. Whoever plays the sound empties it.
+  horns: { x: number; z: number; slot: number }[] = [];
   wet: boolean;
   constructor(net: Network, density: number, seed: number, wet = false) {
     this.ovalMerges = new DiazMerges(net);
@@ -596,6 +613,7 @@ export class Traffic {
     this.flowed = time;
     this.agents = this.agents.filter((a) => {
       if (a.leg === undefined) return distance(a, p) < 240;
+      if (a.slot! >= fleet.size) return false;
       if (distance(a, p) < releaseRange) return true;
       fleet.release(a, time);
       return false;
@@ -653,6 +671,14 @@ export class Traffic {
         done: false,
       });
     }
+  }
+  // Change the amount of traffic during the drive.
+  flood(density: number, part: number, p: Pose, time: number) {
+    this.density = density;
+    this.fleet?.fill(part);
+    // Place the new cars as at the start, not only at the edge of the view.
+    this.flowed = undefined;
+    this.populate(p, time);
   }
   // Cars of the fleet too far away to need the traffic model.
   distant(p: Pose, time: number) {
@@ -837,9 +863,12 @@ export class Traffic {
       }
     const beside = best;
     best = undefined;
-    for (let k = 0; k < 8 && list[k] && s < 90 && !best; k++) {
+    const sight = Math.max(90, 5.5 * a.v),
+      links = a.v > 20 ? 22 : 8;
+    for (let k = 0; k < links && list[k] && s < sight && !best; k++) {
       for (const b of byEdge.get(list[k]) ?? []) {
         const gap = s + b.t * net.len(list[k]);
+        if (!sameLane(a, b)) continue;
         if (b === a || gap <= 0 || (gap === 0 && b.slot! < a.slot!)) continue;
         if (!best || gap < best.gap) best = { gap, car: b };
       }
@@ -859,6 +888,65 @@ export class Traffic {
       s += net.len(list[k]);
     }
     return beside && (!best || beside.gap < best.gap) ? beside : best;
+  }
+  // Cars of the same carriageway, with their lane counted from the right.
+  private motorway(a: Agent, player: Pose, playerEdge: number) {
+    const net = this.net,
+      res: (Agent & { ahead: number; row: number })[] = [];
+    const add = (b: Agent, row: number) => {
+      const { along, right } = local(b, a);
+      if (
+        Math.abs(along) < 140 &&
+        Math.abs(right) < 22 &&
+        Math.cos(b.yaw - a.yaw) > 0.8
+      )
+        res.push({ ...b, ahead: along, row });
+    };
+    for (const b of this.agents)
+      if (b !== a && swift(net.way(b.edge))) add(b, b.beside ?? 0);
+    const way = playerEdge ? net.way(playerEdge) : undefined;
+    if (way && swift(way)) {
+      const { t } = net.project(player, playerEdge),
+        { right } = local(player, net.point(playerEdge, t, true));
+      add(
+        {
+          ...player,
+          edge: playerEdge,
+          t,
+          v: "v" in player ? Number(player.v) : 0,
+        } as Agent,
+        clamp((-right * lanes(way)) / width(way), 0, lanes(way) - 1),
+      );
+    }
+    return res;
+  }
+  // Whoever stops in the middle of the street without a reason hears about it.
+  private complain(
+    a: Agent,
+    patience: number,
+    player: Pose,
+    edge: number,
+    time: number,
+  ) {
+    if ((a.held ?? 0) < patience || time < (a.honk ?? 0)) return;
+    const { along, right } = local(player, a);
+    if (
+      along < 0 ||
+      along > 12 ||
+      Math.abs(right) > 1.8 ||
+      Math.cos(player.yaw - a.yaw) < 0.5 ||
+      Math.abs("v" in player ? Number(player.v) : 0) > 0.6
+    )
+      return;
+    const control = edge ? applies(this.net, edge) : undefined;
+    if (
+      control &&
+      controlled(control) &&
+      signalPhase(this.net, edge, time) !== "green"
+    )
+      return;
+    a.honk = time + 8 + patience;
+    this.horns.push({ x: a.x, z: a.z, slot: a.slot! });
   }
   private orbit(a: Agent) {
     if (!this.fleet || a.leg === undefined)
@@ -1104,8 +1192,7 @@ export class Traffic {
               : 0;
       if (i === 224673 && a.next === 224653) a.indicator = 1;
       if (i === -224660 && a.next === -224670 && d < 16) a.indicator = -1;
-      let target =
-        Math.min(23, (r[7] || (r[3] <= 2 ? 70 : 30)) / 3.6) * a.target;
+      let target = cruise(net, i) * a.target;
       if (
         net.devices.edges.has(Math.abs(i)) ||
         net.devices.edges.has(Math.abs(a.next))
@@ -1219,13 +1306,24 @@ export class Traffic {
           Math.max(2.6, turnSpeed(turn.radius, this.wet, fast));
         const here = this.bend(a);
         if (here) target = Math.min(target, speed(here, fastRoad(r[3])));
-        const list = this.fleet!.upcoming(a);
+        const list = this.fleet!.upcoming(a, a.v > 20 ? 22 : 11);
         if (a.next) list[1] = a.next;
+        if (swift(r) || a.beside) {
+          const signal = overtake(
+            a,
+            target,
+            open(net, list, a.t),
+            this.motorway(a, player, playerEdge),
+            dt,
+          );
+          if (signal) a.indicator = signal;
+        }
         const front = this.leader(a, list, byEdge);
         if (front) {
           const { car, gap } = front,
             size = (b: Agent) => cars[trafficModel(b.slot!)].length / 2;
-          const room = gap - size(a) - size(car) - 1.6 - 0.9 * a.v;
+          const { headway, room: rest } = manner(a.slot!);
+          const room = gap - size(a) - size(car) - rest - headway * a.v;
           target = Math.min(
             target,
             room < 0 && gap < 9
@@ -1236,7 +1334,7 @@ export class Traffic {
         // Brake for the bends of the next links, not only for the first.
         for (
           let k = 0, s = d;
-          k < 7 && list[k + 1] && s < 75;
+          k < (a.v > 20 ? 20 : 7) && list[k + 1] && s < Math.max(75, 5 * a.v);
           s += net.len(list[++k])
         ) {
           const turn = turnBetween(net, list[k], list[k + 1]),
@@ -2347,6 +2445,15 @@ export class Traffic {
           target,
           Math.sqrt(Math.max(0, 2 * limit.plan * (gap - 3.1))),
         );
+      const own = ordinary ? manner(a.slot!) : undefined;
+      if (own) {
+        // Nobody starts at the very moment that the way is clear.
+        if ((a.held ?? 0) > 0.8 && target > 0.4) {
+          a.alert = (a.alert ?? 0) + dt;
+          if (a.alert < own.reaction) target = 0;
+        } else a.alert = 0;
+        this.complain(a, own.patience, player, playerEdge, time);
+      }
       if (meeting?.reverse !== undefined) {
         // The conventional following gap applies to the car's nose.
         // While backing use the reserved distance behind the car.
@@ -2363,7 +2470,11 @@ export class Traffic {
         );
       } else {
         a.braking = target < a.v - 0.04 || (target < 0.2 && gap < 3.3);
-        a.v += clamp(target - a.v, -limit.brake * dt, limit.power * dt);
+        // Strong from rest and lazy once the car runs.
+        const power =
+          limit.power *
+          (own ? own.power * clamp(1.25 - a.v / 38, 0.45, 1.2) : 1);
+        a.v += clamp(target - a.v, -limit.brake * dt, power * dt);
       }
       const length =
         a.lane?.edges[a.lane.index].length ??
@@ -2445,6 +2556,19 @@ export class Traffic {
             0,
             clamp(Math.min(d / 8, (140 - d) / 8), 0, 1) *
               (halfLane + Math.sign(a.edge) * laneCentre - 1.56),
+          ),
+        );
+      }
+      if (own && this.plain(a, a.edge)) {
+        const way = net.way(a.edge),
+          free = width(way) / lanes(way) - 2.9;
+        Object.assign(
+          next,
+          offset(
+            next,
+            0,
+            clamp(own.side, -free / 2, free / 2) * Number(free > 0) -
+              (swift(way) ? shift(way, a.beside ?? 0) : 0),
           ),
         );
       }

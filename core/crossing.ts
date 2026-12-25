@@ -29,6 +29,11 @@ export type Walker = Pose & {
   route?: "palmeras" | "paseo" | "alferez";
   stride?: { cycle: number; left: Sole; right: Sole };
   style?: number;
+  // From 1 when walking to 0 standing in the middle of the street, what they
+  // do meanwhile and where they look.
+  pace?: number;
+  action?: "phone" | "chat" | "look";
+  gaze?: number;
   crossingNode?: number;
   steps?: { fraction: number; stride: number; up: boolean };
 };

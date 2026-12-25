@@ -1,6 +1,7 @@
 import * as T from "three";
 import { glassMaterial } from "./mirror.ts";
 import { box } from "./car.ts";
+import { housing } from "../../core/mirrors.ts";
 import { clamp } from "../../core/network.ts";
 import { cars, type Vehicle } from "../../core/vehicle.ts";
 
@@ -32,7 +33,7 @@ export function leather(col: number, quality: number) {
   return m;
 }
 
-function decal(
+export function decal(
   parent: T.Object3D,
   text: string,
   x: number,
@@ -149,50 +150,76 @@ export function steering(
       0.006,
       0.003,
     ).rotation.z = -s * 0.29;
-    // Fixed stalks behind the steering wheel.
-    box(
-      cabin,
-      inlay,
-      0.127 * s,
-      -0.191,
-      -0.445,
-      0.171,
-      0.014,
-      0.015,
-      0.005,
-    ).rotation.z = s * 0.19;
-    box(cabin, dark, 0.209 * s, -0.174, -0.445, 0.077, 0.026, 0.031, 0.009);
-    for (const d of [0.19, 0.197, 0.224])
-      box(cabin, trim, s * d, -0.174, -0.445, 0.002, 0.028, 0.03);
-    decal(
-      cabin,
-      s < 0 ? "◀  ▶" : "INT",
-      s * 0.211,
-      -0.174,
-      -0.428,
-      0.027,
-      0.012,
-    );
   }
-  box(group, chrome, 0, -0.008, 0.009, 0.159, 0.119, 0.047, 0.021);
-  box(group, inlay, 0, -0.008, 0.015, 0.158, 0.118, 0.043, 0.021);
-  box(group, hide, 0, -0.006, 0.026, 0.152, 0.111, 0.032, 0.015);
+  // Pad of the airbag, softer at its edges than a box.
+  const pad = (
+    mat: T.Material,
+    w: number,
+    h: number,
+    z: number,
+    depth: number,
+    bevel: number,
+  ) => {
+    const x = w / 2 - bevel,
+      y = h / 2 - bevel,
+      shape = new T.Shape();
+    shape.moveTo(-x * 0.72, -y);
+    shape.quadraticCurveTo(0, -y * 1.12, x * 0.72, -y);
+    shape.quadraticCurveTo(x * 0.98, -y * 0.8, x, 0);
+    shape.quadraticCurveTo(x * 1.02, y * 0.94, x * 0.7, y);
+    shape.quadraticCurveTo(0, y * 1.1, -x * 0.7, y);
+    shape.quadraticCurveTo(-x * 1.02, y * 0.94, -x, 0);
+    shape.quadraticCurveTo(-x * 0.98, -y * 0.8, -x * 0.72, -y);
+    const mesh = new T.Mesh(
+      new T.ExtrudeGeometry(shape, {
+        depth,
+        bevelSize: bevel,
+        bevelThickness: bevel,
+        bevelSegments: 5,
+        curveSegments: 14,
+      }),
+      mat,
+    );
+    mesh.position.set(0, -0.006, z);
+    group.add(mesh);
+  };
+  pad(chrome, 0.147, 0.113, 0.004, 0.022, 0.004);
+  pad(hide, 0.144, 0.11, 0.008, 0.0225, 0.0115);
   box(group, chrome, 0, 0.008, 0.043, 0.025, 0.025, 0.003, 0.001).rotation.z =
     Math.PI / 4;
   box(group, inlay, 0, 0.008, 0.045, 0.019, 0.019, 0.002, 0.001).rotation.z =
     Math.PI / 4;
   decal(group, "AIRBAG", 0, -0.035, 0.0424, 0.045, 0.01, "#707680");
-  box(cabin, dark, 0, -0.216, -0.421, 0.089, 0.073, 0.052, 0.014);
   group.rotation.x = -0.19;
   group.position.set(0, -0.211, -0.382);
   cabin.add(group);
   return size;
 }
 
-export function pillars(cabin: T.Group, dark: T.Material) {
-  for (const x of [-0.49, 1.11])
-    box(cabin, dark, x, 0.08, -0.64, 0.077, 1.08, 0.085, 0.025).rotation.x =
-      0.47;
+// Windscreen pillars, from the end of the dashboard to the roof. The outer
+// mirrors have to be seen between them and the edge of the picture.
+export function pillars(cabin: T.Group, cloth: T.Material) {
+  for (const sign of [-1, 1]) {
+    const foot = new T.Vector3(0.31 + sign * 0.812, -0.2, -0.915),
+      head = new T.Vector3(0.31 + sign * 0.74, 0.4, -0.535),
+      along = head.clone().sub(foot);
+    const pillar = box(
+      cabin,
+      cloth,
+      0,
+      0,
+      0,
+      0.056,
+      along.length(),
+      0.075,
+      0.02,
+    );
+    pillar.position.copy(foot).lerp(head, 0.5);
+    pillar.quaternion.setFromUnitVectors(
+      new T.Vector3(0, 1, 0),
+      along.normalize(),
+    );
+  }
 }
 
 // Mirror frames and attachment arms are fixed to the door. Driver and
@@ -204,52 +231,104 @@ export function door(
   dark: T.Material,
   trim: T.Material,
   inlay: T.Material,
+  cloth: T.Material,
+  paint: T.Material,
 ) {
   const x = 0.31 + sign * 0.825;
   const mount = new T.Group();
   cabin.add(mount);
-  mount.position.set(0.31 + sign * 0.962, -0.048, -0.674);
-  mount.rotation.y = -sign * 0.27;
-  box(mount, dark, 0, 0, -0.021, 0.216, 0.132, 0.066, 0.032);
-  box(mount, trim, 0, 0, 0.008, 0.195, 0.112, 0.017, 0.007);
+  mount.position.set(0.31 + sign * housing.x, housing.y, housing.z);
+  mount.rotation.y = -sign * housing.turn;
+  // Painted shell, black lip and glass set back from it.
+  box(mount, paint, 0, 0.002, -0.034, 0.224, 0.146, 0.072, 0.034);
+  box(mount, dark, 0, 0, 0.001, 0.214, 0.136, 0.022, 0.011);
   const mirror = new T.Mesh(
-    new T.PlaneGeometry(0.186, 0.104),
-    glassMaterial(texture, true),
+    new T.PlaneGeometry(0.196, 0.119),
+    glassMaterial(texture, true, sign),
   );
   mirror.name = "mirror-" + sign;
   mirror.scale.x = -1;
-  mirror.position.z = 0.017;
+  mirror.position.z = housing.glass;
   mount.add(mirror);
   box(
     cabin,
-    inlay,
-    x + 0.067 * sign,
-    -0.109,
-    -0.695,
-    0.18,
-    0.044,
-    0.055,
-    0.017,
-  ).rotation.z = 0.22 * sign;
-  box(cabin, dark, x, -0.163, -0.675, 0.066, 0.18, 0.125, 0.02);
-  box(cabin, dark, x, -0.173, 0.073, 0.084, 0.093, 1.66, 0.034);
-  box(cabin, trim, x - 0.043 * sign, -0.186, 0.045, 0.012, 0.009, 1.14);
-  box(cabin, dark, x, 0.063, 0.382, 0.078, 0.834, 0.135, 0.022);
-  box(cabin, dark, x, 0.344, 0.14, 0.12, 0.17, 1.31, 0.048);
+    dark,
+    x + 0.052 * sign,
+    -0.146,
+    -0.79,
+    0.13,
+    0.026,
+    0.05,
+    0.011,
+  ).rotation.z = 0.3 * sign;
+  // Quarter panel where the mirror is fixed.
+  box(cabin, dark, x, -0.19, -0.82, 0.05, 0.1, 0.17, 0.02);
+  box(cabin, dark, x, -0.178, 0.013, 0.084, 0.093, 1.78, 0.034);
+  box(cabin, cloth, x, 0.063, 0.382, 0.078, 0.834, 0.135, 0.022);
+  box(cabin, cloth, x, 0.349, 0.13, 0.12, 0.17, 1.31, 0.048);
   box(cabin, dark, x, -0.417, 0.487, 0.1, 0.54, 0.93, 0.03);
   box(cabin, inlay, x - sign * 0.047, 0.02, 0.389, 0.021, 0.54, 0.049, 0.008);
   box(cabin, trim, x - sign * 0.064, 0.19, 0.389, 0.015, 0.066, 0.055, 0.008);
-  return mirror.material.userData.focus as { value: number };
+  // Handle, window switches and speaker.
+  const inner = 0.31 + sign * 0.752;
+  box(cabin, inlay, inner, -0.252, -0.47, 0.014, 0.036, 0.115, 0.006);
+  box(
+    cabin,
+    trim,
+    inner - sign * 0.008,
+    -0.25,
+    -0.48,
+    0.009,
+    0.013,
+    0.082,
+    0.004,
+  );
+  const buttons = sign < 0 ? 4 : 1;
+  box(
+    cabin,
+    inlay,
+    inner - sign * 0.014,
+    -0.2375,
+    -0.29,
+    0.056,
+    0.008,
+    0.105,
+    0.003,
+  );
+  for (let j = 0; j < buttons; j++)
+    box(
+      cabin,
+      trim,
+      inner - sign * (0.003 + 0.022 * (j % 2)),
+      -0.232,
+      -0.315 + 0.038 * Math.floor(j / 2),
+      0.015,
+      0.005,
+      0.024,
+      0.002,
+    );
+  const speaker = new T.Mesh(
+    new T.CylinderGeometry(0.075, 0.075, 0.01, 36),
+    inlay,
+  );
+  speaker.rotation.z = Math.PI / 2;
+  speaker.position.set(inner + sign * 0.007, -0.45, -0.42);
+  cabin.add(speaker);
+  return mirror.material.userData as {
+    focus: { value: number };
+    alert: { value: number };
+  };
 }
 export function upholstery(
   cabin: T.Group,
   dark: T.Material,
   trim: T.Material,
   inlay: T.Material,
+  cloth: T.Material,
 ) {
   box(cabin, inlay, 0.31, -0.698, 0.05, 1.79, 0.105, 1.98);
   box(cabin, inlay, 0.31, -0.512, -0.748, 1.79, 0.36, 0.103);
-  box(cabin, dark, 0.31, 0.397, 0.488, 1.87, 0.105, 1.06, 0.035);
+  box(cabin, cloth, 0.31, 0.397, 0.488, 1.87, 0.105, 1.06, 0.035);
   box(cabin, inlay, 0.365, -0.526, 0.018, 0.229, 0.31, 0.952, 0.043);
   box(cabin, dark, 0.365, -0.36, 0.129, 0.198, 0.064, 0.369, 0.031);
   for (const x of [0, 0.705]) {
@@ -362,7 +441,15 @@ export function cluster(c: CanvasRenderingContext2D, v: Vehicle) {
   if (v.starter.active || !v.on || !v.electrical.available) {
     c.fillStyle = v.starter.firing ? "#7ce9ce" : "#ffcb71";
     c.fillText(v.starter.volts.toFixed(1) + " V", 256, 57);
-  } else c.fillText((v.dist / 1000).toFixed(2) + " km", 256, 57);
+  } else {
+    c.font = "600 13px system-ui";
+    c.fillText((v.dist / 1000).toFixed(1) + " km", 226, 58);
+    c.fillText(
+      Math.ceil(clamp(v.energy / spec.tank, 0, 1) * 100) + " %",
+      290,
+      58,
+    );
+  }
   c.fillStyle = "#ffca33";
   c.font = "bold 44px system-ui";
   c.fillText(
@@ -381,7 +468,134 @@ export function cluster(c: CanvasRenderingContext2D, v: Vehicle) {
   c.fillRect(212, 117, 88, 5);
   c.fillStyle = fraction < 0.15 ? "#ff5e3d" : "#70e1c2";
   c.fillRect(212, 117, 88 * fraction, 5);
-  c.fillStyle = "#cedfea";
-  c.font = "16px system-ui";
-  c.fillText(Math.ceil(fraction * 100) + " %", 256, 143);
+}
+
+export type Lamps = Record<
+  | "dipped"
+  | "high"
+  | "fog"
+  | "brake"
+  | "belt"
+  | "battery"
+  | "abs"
+  | "esc"
+  | "left"
+  | "right",
+  boolean
+>;
+// Warning lamps with the shapes of a real cluster. Only the lit ones show.
+export function lamps(c: CanvasRenderingContext2D, on: Lamps) {
+  c.save();
+  c.lineWidth = 2;
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  const draw = (x: number, y: number, color: string, paint: () => void) => {
+    c.save();
+    c.translate(x, y);
+    c.strokeStyle = c.fillStyle = color;
+    paint();
+    c.restore();
+  };
+  const line = (...p: number[]) => {
+    c.beginPath();
+    c.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+    c.stroke();
+  };
+  const arrow = (dir: number) => {
+    c.beginPath();
+    c.moveTo(dir * 13, 0);
+    c.lineTo(0, -10);
+    c.lineTo(0, -4.5);
+    c.lineTo(-dir * 9, -4.5);
+    c.lineTo(-dir * 9, 4.5);
+    c.lineTo(0, 4.5);
+    c.lineTo(0, 10);
+    c.fill();
+  };
+  // Lamp with its beam towards the left, level or bent down.
+  const beam = (drop: number) => () => {
+    c.beginPath();
+    c.arc(1, 0, 8, -Math.PI / 2, Math.PI / 2);
+    c.closePath();
+    c.stroke();
+    for (const y of [-6, -2, 2, 6]) line(-3, y, -12, y + drop);
+  };
+  if (on.left) draw(206, 26, "#4df08a", () => arrow(-1));
+  if (on.right) draw(306, 26, "#4df08a", () => arrow(1));
+  if (on.high) draw(256, 26, "#4c9dff", beam(0));
+  else if (on.dipped) draw(256, 26, "#4dd483", beam(4));
+  const row: [boolean, string, () => void][] = [
+    [
+      on.brake,
+      "#ff4b3e",
+      () => {
+        c.beginPath();
+        c.arc(0, 0, 8, 0, 7);
+        c.stroke();
+        for (const s of [0, Math.PI]) {
+          c.beginPath();
+          c.arc(0, 0, 11.5, s - 0.8, s + 0.8);
+          c.stroke();
+        }
+        c.font = "bold 12px system-ui";
+        c.textAlign = "center";
+        c.fillText("P", 0, 4.4);
+      },
+    ],
+    [
+      on.belt,
+      "#ff4b3e",
+      () => {
+        c.beginPath();
+        c.arc(0, -7, 3.6, 0, 7);
+        c.fill();
+        line(-7, 10, -6, 0, 0, -2, 6, 0, 7, 10);
+        line(-5, 0, 6, 9);
+      },
+    ],
+    [
+      on.battery,
+      "#ff4b3e",
+      () => {
+        c.strokeRect(-10, -5, 20, 13);
+        line(-6, -5, -6, -8);
+        line(6, -5, 6, -8);
+        line(-7, 1.5, -2, 1.5);
+        line(2, 1.5, 7, 1.5);
+        line(4.5, -1, 4.5, 4);
+      },
+    ],
+    [on.fog, "#4dd483", beam(2)],
+    [
+      on.abs,
+      "#ffb03b",
+      () => {
+        c.beginPath();
+        c.arc(0, 0, 10, 0, 7);
+        c.stroke();
+        c.font = "bold 9px system-ui";
+        c.textAlign = "center";
+        c.fillText("ABS", 0, 3.4);
+      },
+    ],
+    [
+      on.esc,
+      "#ffb03b",
+      () => {
+        c.strokeRect(-6, -6, 12, 6);
+        for (const x of [-5, 5]) {
+          c.beginPath();
+          c.moveTo(x, 3);
+          c.bezierCurveTo(x - 5, 6, x + 5, 8, x, 11);
+          c.stroke();
+        }
+      },
+    ],
+  ];
+  const lit = row.filter(([a]) => a);
+  lit.forEach(([, color, paint], i) =>
+    draw(256 + (i - (lit.length - 1) / 2) * 27, 139, color, paint),
+  );
+  c.restore();
 }

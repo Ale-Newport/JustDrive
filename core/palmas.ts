@@ -1,4 +1,5 @@
 import { plan } from "./lights.ts";
+import quays from "./quays.json";
 import segura from "./segura.json";
 import vilela from "./vilela.json";
 import patios from "./patios.json";
@@ -53,6 +54,20 @@ export class Palmas {
     if (this.dem.length !== 3200 * 3600) throw Error("Malla MDT incompatible");
     for (let i = 0; i < this.dem.length; i += 3200)
       for (let j = i + 1; j < i + 3200; j++) this.dem[j] += this.dem[j - 1];
+    // The same quays as in the terrain of the island, on this grid.
+    for (const [key, runs] of Object.entries(
+      quays as Record<string, number[][]>,
+    )) {
+      const [west, north] = key.split(/[-.]/).map((v) => 1000 * Number(v));
+      for (const [first, ...run] of runs)
+        for (const [n, h] of run.entries()) {
+          const k = first + n,
+            i = west + (k % 1001) - 6000,
+            j = north + Math.floor(k / 1001);
+          if (i < 0 || i >= 3200 || j >= 3600) continue;
+          this.dem[j * 3200 + i] = Math.max(this.dem[j * 3200 + i], 2 * h);
+        }
+    }
   }
   height(x: number, z: number, coarse: number) {
     const border = Math.min(x - 38000, 54000 - x, z, 18000 - z);

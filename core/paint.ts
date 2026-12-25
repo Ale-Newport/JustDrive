@@ -1,3 +1,4 @@
+import couples from "./couples.json";
 import data from "./paint.json";
 import { forkLetters } from "./stop-letters.ts";
 import { width, type Control, type Network, type Way } from "./network.ts";
@@ -48,6 +49,12 @@ export type Line = {
   from: number;
   to: number;
 };
+// Los Almendros, La Lechucilla and Avenida 8 de Marzo.
+const joined: [node: number, into: number][] = [
+  [33207, 33208],
+  [176900, 77586],
+  [196250, 84374],
+];
 const kinds = ["crossing", "stop", "give_way", "traffic_signals"];
 export const seen = data as Paint;
 
@@ -71,6 +78,10 @@ export function survey(
     net.shifted.set(`${pos[2 * n]},${pos[2 * n + 1]}`, n);
     p.set(paint.moved.slice(k + 1, k + 3), 2 * n);
   }
+  // Ends of streets that the map draws on top of another without joining them.
+  const welds = new Map(joined);
+  for (let k = 0; k < edges.length; k++)
+    if (k % 3 < 2) e[k] = welds.get(e[k]) ?? e[k];
   for (const [k, [edge, x, z, kind, dir]] of list.entries()) {
     const n = nodes + k,
       at = 3 * (edge - 1);
@@ -95,6 +106,13 @@ export function survey(
     if (!row[6]) row[6] = paint.widths[k + 1];
     // Wide enough for two cars, whatever the map says.
     if (!row[4] && row[5] === 1 && row[6] >= 48) row[5] = 2;
+  }
+  // Both sides of a divided street fit between their axes, by
+  // tools/couples.mjs.
+  for (let k = 0; k < couples.widths.length; k += 2) {
+    const row = net.data.roads[couples.widths[k]];
+    net.wide.set(couples.widths[k], row[6]);
+    row[6] = couples.widths[k + 1];
   }
   for (let k = 0; k < paint.axes.length; k += 3)
     net.data.roads[paint.axes[k]][12].lines =

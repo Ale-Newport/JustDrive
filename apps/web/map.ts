@@ -55,6 +55,8 @@ export class Island {
   dest = 0;
   route: number[] = [];
   track: Point[] = [];
+  // Buttons that stay over a place of the island.
+  marks: { el: HTMLElement; x: number; z: number }[] = [];
   onSelect = (edge: number, t: number) => {};
   labels: [string, number, number, string][];
   constructor(canvas: HTMLCanvasElement, net: Network) {
@@ -612,6 +614,13 @@ export class Island {
     const pin = document.getElementById("pin")!;
     pin.style.transform = "translate(" + px + "px," + py + "px)";
     pin.style.setProperty("--heading", pt.yaw + Math.PI / 2 + "rad");
+    // The card leaves the sea free when the map comes closer.
+    document
+      .getElementById("person")!
+      .classList.toggle("away", s > 1.3 * this.base);
+    for (const m of this.marks)
+      m.el.style.transform =
+        "translate(" + X(m.x) + "px," + Y(m.z) + "px) translate(-50%,-50%)";
     const scale = document.getElementById("scale")!,
       unit =
         [5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5].find(

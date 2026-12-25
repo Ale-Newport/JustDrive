@@ -26,6 +26,7 @@ export const modes = [
   "Academia",
   "Práctica de examen",
   "Modo instructor",
+  "Aprender",
 ];
 export const actions = {
   gas: "KeyW",
@@ -84,6 +85,9 @@ const defaults = {
   fogRange: 75,
   wind: 0,
   density: 2,
+  // Percentages of cars and people. The density is their nearest step.
+  vehicles: 60,
+  walkers: 60,
   seed: 42,
   minutes: 25,
   difficulty: 1,
@@ -94,6 +98,14 @@ const defaults = {
   sound: true,
   parkingAid: true,
   examCabin: true,
+  // Show the faults during the exam, and end it with the first serious one.
+  examLive: false,
+  examStop: false,
+  // How much the teacher explains, and the zone chosen for the lesson.
+  detail: 1,
+  zone: "",
+  // Level of each profile: from zero, learning, or with a licence.
+  about: {} as Record<string, number>,
   headMotion: true,
   steadyCamera: false,
   mouse: false,
@@ -105,6 +117,8 @@ const defaults = {
   keys: { ...actions },
   bindings: {} as Bindings,
   steeringDegrees: 900,
+  // Outer mirrors over the picture: none, the right one, or both.
+  mirrorHud: 1,
   mirrorL: 11,
   mirrorR: 11,
   mirrorCenter: 0,
@@ -130,8 +144,11 @@ const defaults = {
 };
 export type Settings = typeof defaults & { courseTraffic?: boolean };
 const stored = JSON.parse(localStorage.getItem("jd-options") || "{}");
+const amount = [0, 30, 60, 100][stored.density as number] ?? 60;
 export const settings: Settings = {
   ...defaults,
+  vehicles: amount,
+  walkers: amount,
   ...stored,
   mirrorPitchR:
     stored.mirrorPitchR ?? stored.mirrorPitch ?? defaults.mirrorPitchR,
@@ -200,6 +217,8 @@ export type Report = {
   config: Settings;
   start: { edge: number; t: number };
   route: number[];
+  exam?: { over: boolean; missed: number; check: string };
+  lesson?: { zone: string; met: [string, number][] };
   events: Incident[];
   distance: number;
   vmax: number;

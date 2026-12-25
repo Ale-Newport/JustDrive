@@ -38,12 +38,20 @@ export const settingsPair = {
 
 // Metres in the cabin's right / up / rear frame. The outside housings are
 // slightly turned towards the driver. Measure the eye ray at the glass.
+// They stay clear of the windscreen pillar and inside the usual field.
+export const housing = {
+  x: 0.94,
+  y: -0.078,
+  z: -0.772,
+  turn: 0.27,
+  glass: 0.0135,
+};
 export function paneCenter(side: Glass) {
   return side
     ? {
-        x: 0.31 + side * (0.962 - 0.017 * Math.sin(0.27)),
-        y: -0.048,
-        z: -0.674 + 0.017 * Math.cos(0.27),
+        x: 0.31 + side * (housing.x - housing.glass * Math.sin(housing.turn)),
+        y: housing.y,
+        z: housing.z + housing.glass * Math.cos(housing.turn),
       }
     : { x: 0.252, y: 0.167, z: -0.53 };
 }
@@ -215,4 +223,30 @@ export function example(site: FittingSite, s: Adjustment, index: number) {
     aim(pitch, -32, 32);
   }
   return p;
+}
+
+// Somebody beside the car or closing in from behind, in the next lane, where
+// the mirror does not show them whole.
+export function blindSpot(
+  car: Pose,
+  others: readonly (Pose & { v?: number })[],
+  side: -1 | 1,
+) {
+  const cos = Math.cos(car.yaw),
+    sin = Math.sin(car.yaw);
+  return others.some((o) => {
+    const dx = o.x - car.x,
+      dz = o.z - car.z,
+      ahead = dx * cos + dz * sin,
+      right = (dz * cos - dx * sin) * side;
+    return (
+      right > 1.3 &&
+      right < 4.6 &&
+      ahead < 0.5 &&
+      ahead > -7 &&
+      // Parked cars do not light it.
+      Math.abs(o.v ?? 0) > 1.5 &&
+      Math.cos(o.yaw - car.yaw) > 0.7
+    );
+  });
 }

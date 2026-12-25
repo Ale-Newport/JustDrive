@@ -173,7 +173,8 @@ const swing = `
     transformed.z=v.x*d+v.y*c;
   }
 `;
-const capacity = 220;
+const capacity = 260;
+
 const cycle = 1.28;
 export class Crowd {
   readonly mesh: T.InstancedMesh;
@@ -195,7 +196,7 @@ export class Crowd {
       hairTone: put(3),
       shirtTone: put(3),
       jeansTone: put(3),
-      gait: put(2),
+      gait: put(3),
     };
     for (const [name, a] of Object.entries(this.values))
       g.setAttribute(name, a);
@@ -204,13 +205,13 @@ export class Crowd {
     material.customProgramCacheKey = () => "crowd";
     material.onBeforeCompile = (shader) => {
       shader.vertexShader =
-        `attribute vec2 part; attribute vec2 gait; attribute vec3 skinTone;
+        `attribute vec2 part; attribute vec3 gait; attribute vec3 skinTone;
          attribute vec3 hairTone; attribute vec3 shirtTone; attribute vec3 jeansTone;
          varying vec3 clothes;\n` +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
           `#include <begin_vertex>
-           clothes=part.y<.5?skinTone:part.y<1.5?hairTone:part.y<2.5?shirtTone:part.y<3.5?jeansTone:vec3(.03);
+           clothes=part.y<.5?skinTone:part.y<1.5?hairTone:part.y<2.5?shirtTone:part.y<3.5?(gait.z>.5&&position.y<.5?skinTone:jeansTone):vec3(.03);
            ${swing}`,
         );
       shader.fragmentShader =
@@ -230,7 +231,7 @@ export class Crowd {
     depth.customProgramCacheKey = () => "crowd-depth";
     depth.onBeforeCompile = (shader) => {
       shader.vertexShader =
-        "attribute vec2 part; attribute vec2 gait;\n" +
+        "attribute vec2 part; attribute vec3 gait;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
           "#include <begin_vertex>\n" + swing,
@@ -245,16 +246,17 @@ export class Crowd {
     p: { x: number; z: number; yaw: number },
     y: number,
     style: number,
-    walking: boolean,
+    pace: number,
     distance: number,
+    size = 1,
   ) {
     const n = this.mesh.count;
     if (n === capacity) return;
-    const look = outfit(style),
+    const look = outfit(style, size < 1),
       { o, c, values } = this;
     o.position.set(p.x, y, p.z);
     o.rotation.set(0, -p.yaw - Math.PI / 2, 0);
-    o.scale.set(look[4], look[5], 1);
+    o.scale.set(look[4] * size, look[5] * size, size);
     o.updateMatrix();
     this.mesh.setMatrixAt(n, o.matrix);
     for (const [k, name] of [
@@ -266,7 +268,7 @@ export class Crowd {
       c.setHex(look[k]);
       values[name].setXYZ(n, c.r, c.g, c.b);
     }
-    values.gait.setXY(n, (distance / cycle) % 1, walking ? 1 : 0);
+    values.gait.setXYZ(n, (distance / cycle / size) % 1, pace, look[7]);
     this.mesh.count++;
   }
   end() {

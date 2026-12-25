@@ -1,6 +1,7 @@
 import type { Lane } from "./ring-lanes.ts";
 import { exits } from "./exits.ts";
-import { driverPace, Loops } from "./loops.ts";
+import { Loops } from "./loops.ts";
+import { cruise } from "./manners.ts";
 import { angle, type Network, type Point, type Pose } from "./network.ts";
 
 // Load circuits before their car can be seen, and forget them later.
@@ -39,7 +40,7 @@ const unit = (n: number) =>
 // All the simulated cars of the island. Far from the player each one follows
 // the timetable of its circuit. The traffic model takes over nearby.
 export class Fleet {
-  readonly size: number;
+  size: number;
   private tracks = new Map<number, Track>();
   // Delay or advance of the cars that have already been simulated.
   private shift = new Map<number, number>();
@@ -53,6 +54,12 @@ export class Fleet {
     this.loops = loops;
     this.size = Math.round(loops.count * (share[density] ?? 1));
   }
+  // Share of the stored circuits in use, from 0 to 1.
+  fill(part: number) {
+    this.size = Math.round(this.loops.count * Math.max(0, Math.min(1, part)));
+    for (const id of this.tracks.keys())
+      if (id >= this.size) this.tracks.delete(id);
+  }
   private track(id: number) {
     const { net } = this,
       edges = this.loops.edges(id),
@@ -64,7 +71,7 @@ export class Fleet {
       const next = edges[(k + 1) % edges.length];
       const bend = Math.abs(angle(net.segment(next).yaw - net.segment(i).yaw));
       s +=
-        net.len(i) / (net.way(i)[9] ? 5 : driverPace(net, i) * target) +
+        net.len(i) / (net.way(i)[9] ? 5 : cruise(net, i) * target) +
         (bend > 0.5 ? 1.6 : 0);
     });
     return { edges, at, period: s, target, phase: unit(id) * s + this.epoch };
@@ -102,7 +109,7 @@ export class Fleet {
       slot: id,
       edge,
       t,
-      v: driverPace(this.net, edge) * target,
+      v: cruise(this.net, edge) * target,
       leg: lo,
     };
   }
@@ -148,14 +155,14 @@ export class Fleet {
     return a.detour?.[k + 1] ?? 0;
   }
   // Links from the current one onwards.
-  upcoming(a: Driver) {
+  upcoming(a: Driver, count = 11) {
     if (a.leg === undefined) return [a.edge];
     const { edges } = this.tracks.get(a.slot!)!,
       leg = this.ahead(a, a.edge, 60);
     if (leg === undefined)
       return a.detour?.slice(Math.max(0, a.detour.indexOf(a.edge))) ?? [a.edge];
     return Array.from(
-      { length: 11 },
+      { length: count },
       (_, k) => edges[(leg + k) % edges.length],
     );
   }

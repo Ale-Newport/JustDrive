@@ -4,11 +4,54 @@
 
 Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacenamiento local activados. El grafo y el fondo de isla se descargan al inicio. Al pulsar **Iniciar conducción** se cargan la altitud y las huellas próximas. La pantalla de preparación muestra la calle, el coche y la fase de carga de las cámaras. Espera a que aparezca la carretera antes de pulsar los mandos. El tiempo de conducción empieza al terminar la preparación. El tiempo de carga depende del equipo y de la conexión. La web necesita red para recuperar recursos que falten en caché.
 
+### Pantalla de inicio
+
+La primera vez, la tarjeta **¿Quién conduce?** pide un nombre y tu nivel: empezar de cero, sacarte el carnet o tenerlo ya. El nivel ajusta el tráfico inicial, las explicaciones y lo que se te propone. No bloquea el resto de la pantalla y puedes ignorarla. Los datos se quedan en el equipo.
+
+Después, la misma tarjeta muestra los kilómetros recorridos, las zonas dominadas, el resultado del último examen, la falta que más se repite y tu siguiente paso. Para cambiar de persona, pulsa la inicial de arriba a la derecha. En el móvil y en ventanas estrechas, la tarjeta se reduce a una línea dentro del panel.
+
+![Pantalla de inicio de JustDrive con la propuesta personal](media/inicio.jpg)
+
+### Aprender con el profesor
+
+Abre **Aprender** y elige una de las 16 zonas, ordenadas de primeros pasos a montaña. Cada una explica qué tiene de particular y prepara un recorrido. **Aprender desde mi punto de partida** hace lo mismo en cualquier calle, sin recorrido.
+
+- El panel de la izquierda avisa antes de cada STOP, ceda, glorieta, semáforo, paso de peatones, curva, incorporación o túnel. Dice qué hacer, por qué y en qué artículo está.
+- Si cometes una falta, el panel cambia a **Corrige** y explica cómo evitarla.
+- **Cuánto te explica** tiene tres opciones: solo los errores, lo nuevo y los errores, o todo siempre.
+- Al terminar, la zona queda como para repasar, bien o dominada según las faltas. Hacen falta más de 600 m para que cuente.
+
+En la misma página están los 25 ejercicios concretos y un resumen de las normas, según el texto del Reglamento General de Circulación en vigor desde el 1 de octubre de 2026.
+
+### Examen práctico
+
+En **Examen** elige la duración y pulsa **Preparar recorrido**. Se sortean varios desde tu punto de partida y se usa el que reúne más situaciones distintas. **Sortear otro** cambia el recorrido.
+
+1. **Comprobaciones previas.** El examinador te pide accionar un mando o te hace una pregunta con tres respuestas. Contesta con 1, 2 o 3 o pulsando la opción.
+2. **Conducción autónoma.** Te da un destino, la distancia y la dirección. El camino lo decides tú.
+3. **Conducción dirigida.** Te indica cada giro. Si te equivocas de calle, prepara otra ruta desde donde estés y no resta puntos.
+4. **Parada final.** Detente a la derecha, señaliza y deja puesto el freno de mano o la P.
+
+Las faltas no se ven durante la prueba, salvo que actives **Mostrar las faltas mientras conduzco**. Al final aparece APTO o NO APTO con las faltas por epígrafe, el minuto y lo que resta cada una. Partes de 10 puntos: una leve resta 1, una deficiente 5 y una eliminatoria 10. Si llegas a cero, suspendes. Equivale a los [umbrales de la DGT](evaluacion.md). Si sales antes de la parada final no hay nota.
+
+### Cantidad de tráfico
+
+En **Tráfico** hay cuatro ajustes rápidos y dos controles separados, uno para los coches y otro para los peatones, de 0 a 100 %. También están en la pausa, así que puedes cambiarlos sin salir. En el examen se fijan antes de empezar.
+
+### Cabina y retrovisores
+
+El espejo izquierdo se ve entero desde el asiento. El derecho queda fuera del campo de visión, como en un coche, y se muestra sobre la imagen. En **Configuración → Retrovisores en pantalla** puedes quitarlo o añadir el izquierdo. Una luz ámbar en el cristal avisa de quien circula por el ángulo muerto. La línea de puntos marca la parte más curva.
+
+Las palancas se mueven con los intermitentes, las luces largas y el limpiaparabrisas. El cuadro muestra los testigos de luces, antiniebla, freno de mano, cinturón, batería, ABS y control de estabilidad.
+
+![Salpicadero y retrovisores de JustDrive](media/cabina.jpg)
+
 ### Tráfico y personas por la isla
 
 En **Conducción libre → Punto de partida** elige una calle de cualquier municipio o tócala en el mapa. La densidad de tráfico de la sesión decide cuántos de los circuitos guardados se usan.
 
 - Cada coche recorre siempre el mismo circuito. Si lo sigues, vuelve al punto donde lo encontraste. Un circuito medio mide 8 km.
+- Cada conductor tiene su carácter: distancia, reflejos y paciencia distintos. En autopista adelantan por la izquierda y vuelven a la derecha, y pitan si bloqueas la calle.
 - Las personas pasean por la acera, dan la vuelta a la manzana o regresan al llegar al final. Si alguien cruza un paso, vuelve a cruzarlo más tarde en el otro sentido.
 - Los coches aparcados son los mismos en cada visita y puedes chocar con ellos.
 - Las autopistas y autovías anuncian sus salidas con los destinos del mapa. En las curvas cerradas hay paneles direccionales y, antes, un aviso.

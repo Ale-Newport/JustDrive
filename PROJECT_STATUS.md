@@ -24,6 +24,17 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Examen, clases y mapa revisado
+
+Cambios posteriores a la 0.5.0, todavía sin publicar. [Pruebas y medidas](docs/pruebas.md#examen-clases-mapa-y-cabina).
+
+- **Examen con examinador.** Comprobaciones previas, conducción autónoma, conducción dirigida y parada final, con nota según los [criterios de la DGT](docs/evaluacion.md). No tiene validez oficial.
+- **Aprender por zonas.** Un profesor avisa y corrige en 16 zonas de la isla, con el artículo de cada norma.
+- **Inicio personal y tráfico regulable.** Propuesta según nivel e historial, y coches y peatones de 0 a 100 % por separado.
+- **Conductores y peatones.** Distancias y reflejos propios, adelantamientos en autopista, parejas, niños y paradas con el móvil.
+- **Cabina.** Salpicadero, palancas y testigos nuevos, retrovisores con aviso de ángulo muerto.
+- **Mapa.** Las casas que pisaban la calzada pasan de 2.048 a 104 y ningún tramo queda sobre el mar. Siguen pendientes 127 solapes entre calzadas, 43 vértices, 14 cruces y las calles sin conexión legal del mapa importado.
+
 ### Tráfico, personas y calles de toda la isla
 
 La revisión cambia todas las calles del mapa, no una zona. En **Conducción libre** elige cualquier punto de partida y activa el tráfico.

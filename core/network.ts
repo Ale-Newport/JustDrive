@@ -381,6 +381,8 @@ export class Network {
   controls = new Map<number, Control>();
   // Nodes that the photographs moved, by their place on the map.
   shifted = new Map<string, number>();
+  // Widths of the map that did not fit beside the other carriageway, by row.
+  wide = new Map<number, number>();
   turns = new Map<number, Dataset["turns"]>();
   next: Int32Array;
   head: Int32Array;

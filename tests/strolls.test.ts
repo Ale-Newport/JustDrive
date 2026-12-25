@@ -4,7 +4,7 @@ import test from "node:test";
 import { gunzipSync } from "node:zlib";
 import { distance } from "../core/network.ts";
 import { pavements, StreetField } from "../core/pavements.ts";
-import { strollerAt, Trail } from "../core/strolls.ts";
+import { companionOf, strollerAt, Trail } from "../core/strolls.ts";
 import { net } from "./network-fixture.ts";
 
 const size = 160;
@@ -89,6 +89,40 @@ for (const [town, [x, z]] of Object.entries(towns))
           );
     }
   });
+
+test("quien va acompañado no comparte el sitio, tampoco al pararse", () => {
+  let pairs = 0,
+    still = 0,
+    children = 0;
+  for (const [town, [x, z]] of Object.entries(towns)) {
+    const { field, routes } = sector(x, z);
+    for (const r of routes)
+      for (let k = 0; k < r.people; k++) {
+        if (!companionOf(r, k, 0)) continue;
+        pairs++;
+        const period = r.closed
+          ? r.length / r.pace
+          : 2 * (r.length / r.pace + r.pause);
+        let last = companionOf(r, k, 0)!;
+        if (last.child) children++;
+        for (let t = 0; t <= period; t += 0.25) {
+          const a = strollerAt(r, k, t),
+            b = companionOf(r, k, t)!;
+          if ((a.pace ?? 1) < 0.1) still++;
+          assert.ok(
+            distance(a, b) > (b.child ? 0.45 : 0.55),
+            town + ": juntos a " + distance(a, b),
+          );
+          assert.ok(distance(a, b) < 1.6, town + ": lejos " + distance(a, b));
+          assert.ok(distance(b, last) < 0.8, town + ": " + distance(b, last));
+          const s = field.sample(b.x, b.z);
+          assert.ok(s.d > 0.05, town + ": en la calzada " + s.d);
+          last = b;
+        }
+      }
+  }
+  assert.ok(pairs > 8 && still > 50 && children > 0, [pairs, still].join());
+});
 
 test("una misma acera produce siempre las mismas personas", () => {
   const [a, b] = [0, 1].map(() => sector(46700, 8060).routes);

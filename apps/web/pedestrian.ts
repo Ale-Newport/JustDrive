@@ -5,7 +5,7 @@ import * as T from "three";
 import type { Pose } from "../../core/network.ts";
 import type { Walker } from "../../core/crossing.ts";
 
-// Skin, hair, shirt, trousers, build, height and accessory.
+// Skin, hair, shirt, trousers, build, height, accessory and bare legs.
 // Keep style with the simulated walker when the render pool is reordered.
 const wardrobe = [
   [0xb47854, 0x34251e, 0xaf4926, 0x293848, 1, 1, 0],
@@ -44,9 +44,17 @@ const tones = [
     0x283447, 0x1f2226, 0x4c5866, 0x8d8268, 0x3b3f35, 0x5a4636, 0x6c7680,
     0xa89f8a, 0x32486a,
   ];
+export const childSize = 0.68;
+const grey = new Set([0x9c968a, 0x706860, 0x9b948b, 0xc4bdb2]);
 const outfits = new Map<number, number[]>();
-export function outfit(style: number) {
-  if (style < wardrobe.length) return wardrobe[style];
+export function outfit(style: number, child = false): number[] {
+  if (child) {
+    // Nobody has grey hair at that age.
+    const res = [...outfit(style)];
+    if (grey.has(res[1])) res[1] = hairs[style % 5];
+    return res;
+  }
+  if (style < wardrobe.length) return [...wardrobe[style], 0];
   let res = outfits.get(style);
   if (!res) {
     let n = Math.imul(style + 11, 2654435761) >>> 0;
@@ -63,7 +71,9 @@ export function outfit(style: number) {
       pick(trousers),
       0.92 + 0.15 * draw(),
       0.92 + 0.14 * draw(),
-      [0, 0, 1, 1, 2, 3][Math.floor(draw() * 6)],
+      [0, 0, 1, 1, 2, 3, 4, 4][Math.floor(draw() * 8)],
+      // It is warm all the year round.
+      draw() < 0.34 ? 1 : 0,
     ];
     outfits.set(style, res);
   }
@@ -135,7 +145,7 @@ export class Pedestrian {
   mesh = new T.InstancedMesh(
     new T.SphereGeometry(1, 12, 10),
     new T.MeshLambertMaterial(),
-    56,
+    72,
   );
   private torso = garment();
   private trousers?: Trousers;
@@ -224,15 +234,30 @@ export class Pedestrian {
       "route" in p && p.route === "palmeras"
         ? 0
         : (("style" in p ? p.style : undefined) ?? this.index % 3);
-    const [skin, hair, shirt, jeans, width, height, accessory] = outfit(style);
-    this.mesh.scale.set(width, steps || stride ? 1 : height, 1);
-    const walking = !("walking" in p) || p.walking;
-    const distance = Math.max(
-      0,
-      "distanceWalked" in p && p.distanceWalked !== undefined
-        ? p.distanceWalked
-        : t * 1.31,
+    const [skin, hair, shirt, jeans, width, height, accessory, bare] = outfit(
+      style,
+      "child" in p && !!p.child,
     );
+    const size = "child" in p && p.child ? childSize : 1;
+    this.mesh.scale.set(
+      width * size,
+      (steps || stride ? 1 : height) * size,
+      size,
+    );
+    const walking = !("walking" in p) || p.walking;
+    // How much of the step is left when somebody stops in the street, and
+    // what the hands do in the meantime.
+    const pace = ("pace" in p ? p.pace : undefined) ?? 1,
+      action = "action" in p ? p.action : undefined,
+      phone = action === "phone" ? 1 - pace : 0,
+      chat = action === "chat" ? 1 - pace : 0;
+    const distance =
+      Math.max(
+        0,
+        "distanceWalked" in p && p.distanceWalked !== undefined
+          ? p.distanceWalked
+          : t * 1.31,
+      ) / size;
     const street =
       steps || stride
         ? undefined
@@ -244,6 +269,7 @@ export class Pedestrian {
             ground,
             "leg" in p ? p.leg : undefined,
           );
+    if (street) street.swing *= pace;
     if (street) this.mesh.rotation.y -= street.turn;
     const cycles = stride
       ? stride.cycle
@@ -256,11 +282,17 @@ export class Pedestrian {
       (stride
         ? 0.894 -
           0.058 * Math.min(1, Math.abs(stride.left.h - stride.right.h) * 3.2)
-        : 0.846) + (walking ? -0.023 * Math.cos(4 * Math.PI * phase) : 0);
+        : 0.846) +
+        (walking ? -0.023 * pace * Math.cos(4 * Math.PI * phase) : 0);
     this.draw(jeans, 0, hip, 0.01, 0.171, 0.141, 0.125);
     this.torso.visible = true;
     this.torso.position.y = hip;
-    const response = "leg" in p ? p.leg?.gaze : undefined;
+    const response =
+      ("leg" in p ? p.leg?.gaze : undefined) ??
+      ("gaze" in p ? p.gaze : undefined) ??
+      (phone + chat > 0.05
+        ? chat * (style % 2 ? 0.7 : -0.7) + 0.12 * phone
+        : undefined);
     // Turn the shoulders slightly into the look, keeping the hips and
     // both shoes fixed. The forearms follow the rotating shoulder line.
     const attention = (response ?? 0) * 0.19;
@@ -319,7 +351,11 @@ export class Pedestrian {
     head(skin, 0, 0.615, -0.046, 0.078, 0.073, 0.072);
     head(hair, 0, 0.76, 0.018, 0.105, 0.083, 0.125);
     head(hair, 0, 0.699, 0.066, 0.094, 0.111, 0.066);
-    if (accessory === 1) {
+    if (accessory === 4) {
+      // Long hair over the shoulders.
+      head(hair, 0, 0.66, 0.083, 0.102, 0.14, 0.058);
+      head(hair, 0, 0.545, 0.108, 0.094, 0.125, 0.045, -0.1);
+    } else if (accessory === 1) {
       head(hair, 0, 0.704, 0.124, 0.065, 0.061, 0.071);
       head(hair, 0, 0.585, 0.147, 0.05, 0.143, 0.05, -0.19);
     } else if (accessory === 2) {
@@ -365,11 +401,22 @@ export class Pedestrian {
       const kneeY = (hip + ankleY) / 2 - bend * ankleZ,
         kneeZ = ankleZ / 2 - bend * (hip - ankleY);
       const x = foot?.ankleX ?? (sole ? sole.q / width : s * 0.102);
-      if (detail) this.trousers!.leg(s, x, hip, kneeY, kneeZ, ankleY, ankleZ);
+      if (detail)
+        this.trousers!.leg(s, x, hip, kneeY, kneeZ, ankleY, ankleZ, !!bare);
       else {
         this.bone(jeans, x, hip, 0, kneeY, kneeZ, 0.096);
-        this.bone(jeans, x, kneeY, kneeZ, ankleY, ankleZ, 0.075);
+        if (!bare) this.bone(jeans, x, kneeY, kneeZ, ankleY, ankleZ, 0.075);
         this.draw(jeans, x, kneeY, kneeZ, 0.079, 0.081, 0.082);
+      }
+      if (bare) {
+        // Knee, calf and ankle.
+        const down = (t: number): [number, number] => [
+          kneeY + (ankleY - kneeY) * t,
+          kneeZ + (ankleZ - kneeZ) * t,
+        ];
+        this.bone(skin, x, ...down(-0.08), ...down(0.3), 0.058);
+        this.bone(skin, x, ...down(0.12), ...down(0.62), 0.054);
+        this.bone(skin, x, ...down(0.5), ...down(1), 0.038);
       }
       this.draw(
         0x302d28,
@@ -395,13 +442,22 @@ export class Pedestrian {
       );
       // Opposite arm swing with fixed upper arm and forearm lengths.
       const shoulder = s * 0.216 * Math.cos(attention);
-      const angle = walking
+      let angle = walking
         ? street
           ? 0.074 * (1 - street.swing) -
             street.swing * 0.43 * Math.sin(f * 2 * Math.PI)
           : 0.42 * Math.cos(f * 2 * Math.PI)
         : 0.074;
-      const flex = angle - 0.26 + 0.13 * angle;
+      // The right hand holds the telephone in front of the chest. When two
+      // people talk, the hands go with the words.
+      const raise = s > 0 ? phone : 0,
+        talk =
+          chat *
+          Math.max(0, Math.sin(t * 1.9 + style + s)) *
+          (0.5 + 0.5 * Math.sin(t * 0.43 + style * 2.1));
+      angle = angle * (1 - raise) - 0.34 * raise - 0.16 * talk;
+      const flex =
+        (angle - 0.26 + 0.13 * angle) * (1 - raise) - 2.02 * raise - 1.1 * talk;
       const drop = Math.cos(angle),
         back = Math.sin(angle);
       const shoulderY = hip + 0.423,
@@ -439,6 +495,28 @@ export class Pedestrian {
         0.047,
         -flex,
       );
+      if (raise > 0.3)
+        this.draw(
+          0x14181d,
+          shoulder - 0.012,
+          wristY - 0.1 * Math.cos(flex),
+          wristZ + 0.1 * Math.sin(flex) - 0.02,
+          0.034,
+          0.066,
+          0.008,
+          -flex - 0.35,
+        );
+      // Shopping in one hand.
+      if (s < 0 && style % 7 === 3 && accessory !== 3)
+        this.draw(
+          [0xd9d4c6, 0x4a7f56, 0x7c4a3a][style % 3],
+          shoulder - 0.012,
+          wristY - 0.27,
+          wristZ + 0.03,
+          0.055,
+          0.17,
+          0.13,
+        );
       if (detail) {
         const c = Math.cos(flex),
           d = Math.sin(flex);

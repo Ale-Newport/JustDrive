@@ -36,6 +36,7 @@ const ring = Array.from({ length: sides }, (_, i) => {
   };
 });
 
+const hem = 0.8;
 export class Trousers {
   private position = new T.BufferAttribute(
     new Float32Array(6 * vertices),
@@ -82,6 +83,7 @@ export class Trousers {
     kneeZ: number,
     ankleY: number,
     ankleZ: number,
+    short = false,
   ) {
     // Smoothly turn the cross sections through the knee. A rigid ring
     // normal on each side creates a visible split when the calf lifts.
@@ -89,7 +91,14 @@ export class Trousers {
     const calf = Math.atan2(ankleZ - kneeZ, kneeY - ankleY);
     let id = side < 0 ? 0 : vertices;
     for (let j = 0; j < profile.length; j++) {
-      const [t, width, depth] = profile[j];
+      let [t, width, depth] = profile[j];
+      // Shorts end above the knee: the rest of the rings close the hem.
+      if (short && t > hem) {
+        const last = t > 1.1;
+        t = hem;
+        width = last ? 0.03 : 0.089;
+        depth = last ? 0.03 : 0.103;
+      }
       const f = Math.max(0, Math.min(1, (t - 0.73) / 0.54));
       const a = thigh + (calf - thigh) * f * f * (3 - 2 * f);
       const c = Math.cos(a),

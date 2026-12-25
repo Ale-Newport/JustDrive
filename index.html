@@ -18,7 +18,7 @@
           <i data-lucide="steering-wheel"></i>Conducir
         </button>
         <button data-go="academy">
-          <i data-lucide="graduation-cap"></i>Academia
+          <i data-lucide="graduation-cap"></i>Aprender
         </button>
         <button data-go="exam">
           <i data-lucide="clipboard-check"></i>Examen
@@ -34,12 +34,8 @@
         <button title="Configuración" data-go="settings">
           <i data-lucide="settings"></i>
         </button>
-        <button
-          class="profile"
-          data-go="instructor"
-          title="Perfil y modo instructor"
-        >
-          <i data-lucide="user-round"></i>
+        <button class="profile" data-go="instructor" title="Cambiar de perfil">
+          <b id="initial"></b>
         </button>
         <button title="Más opciones" data-go="more">
           <i data-lucide="menu"></i>
@@ -54,6 +50,8 @@
       <div id="pin">
         <span><i data-lucide="navigation-2"></i></span>
       </div>
+      <div id="zones" hidden></div>
+      <section id="person" aria-label="Tu progreso" hidden></section>
       <div class="search">
         <i data-lucide="search"></i
         ><input
@@ -82,7 +80,8 @@
       </div>
       <div id="scale"></div>
       <button class="credits" data-go="about">
-        © OpenStreetMap · SCNE · Catastro · Copernicus <i data-lucide="info"></i>
+        © OpenStreetMap · SCNE · Catastro · Copernicus
+        <i data-lucide="info"></i>
       </button>
       <aside id="panel">
         <div class="brow"><span></span>GRAN CANARIA</div>
@@ -90,6 +89,7 @@
           <h1 id="title">Conducción libre</h1>
           <i data-lucide="chevron-down"></i>
         </button>
+        <button id="brief" hidden></button>
         <div class="line">
           <small>Punto de partida</small
           ><button title="Guardar en favoritos" id="star">
