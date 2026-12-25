@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12395a"/>
+      <stop offset=".34" stop-color="#6f5f80"/>
+      <stop offset=".58" stop-color="#ee9147"/>
+      <stop offset="1" stop-color="#ffd27a"/>
+    </linearGradient>
+    <linearGradient id="firme" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#43474b"/>
+      <stop offset="1" stop-color="#1c1f22"/>
+    </linearGradient>
+    <clipPath id="marco"><rect x="100" y="100" width="824" height="824" rx="186"/></clipPath>
+  </defs>
+  <g clip-path="url(#marco)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#cielo)"/>
+    <circle cx="690" cy="452" r="74" fill="#fff0c4"/>
+    <path d="M100 560l92-62 74 26 58-70 62 12 22-104 34-16 30 10 16 112 78 46 90-28 96 60 172-42v420H100z" fill="#3b3a4e"/>
+    <path d="M100 640l130-46 170 34 210-30 314 48v300H100z" fill="#23303a"/>
+    <path d="M476 604h72l258 340H218z" fill="url(#firme)"/>
+    <path d="M476 604h9L262 944h-44zm63 0h9l258 340h-44z" fill="#f4efe2"/>
+    <path d="M508 624h8l3 44h-14zm-5 74h18l5 66h-28zm-9 104h36l9 142h-54z" fill="#ffcc35"/>
+  </g>
+</svg>

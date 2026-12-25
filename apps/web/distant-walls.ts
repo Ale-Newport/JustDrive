@@ -1,3 +1,5 @@
+import * as T from "three";
+import { paints } from "./house.ts";
 export const openingFilter = `
 // Box-filter a centred interval repeated every metre in local bay space.
 // The integral handles windows that have become smaller than a pixel.
@@ -13,26 +15,28 @@ float opening(float u,float width,float footprint){
 // The footprint and eaves come from the block geometry. Windows and
 // blinds are procedural. Each edge has its own metre coordinate so a
 // window cannot straddle a corner or drift as the camera moves.
+const enamel = paints.map((hex) => {
+  const c = new T.Color(hex);
+  return `vec3(${[c.r, c.g, c.b].map((v) => (0.96 * v).toFixed(3))})`;
+});
 export const distantWalls = `
+const vec3 housePaints[${paints.length}]=vec3[${paints.length}](${enamel});
 float random(vec2 v){
  vec3 a=fract(vec3(v.xyx)*.1031);
  a+=dot(a,a.yzx+33.33);
  return fract((a.x+a.y)*a.z);
 }
 ${openingFilter}
+// The light of the street: direct sun, and what comes from above and below.
+uniform vec3 sunLight,skyLight,groundLight;
 vec3 blockColour(vec4 wall,vec3 n,float dist,vec3 sky,vec3 solar,float day){
  float key=wall.x;
  float model=random(vec2(key,.36));
  float variant=random(vec2(key,2.7));
- vec3 base=mix(vec3(.63,.49,.35),vec3(.82,.78,.70),variant);
- if(model<.2)base=mix(vec3(.54,.235,.133),vec3(.77,.43,.22),variant);
- if(model>.78)base=mix(vec3(.43,.48,.506),vec3(.76,.753,.70),variant);
- float exposure=max(0.,dot(n,solar));
- float ambient=.288+.17*max(0.,n.y);
- float sun=smoothstep(.0,.32,solar.y)*exposure;
- vec3 diffuse=day*(vec3(.83,.924,1.08)*ambient+vec3(.65,.598,.503)*sun);
+ vec3 base=housePaints[min(int(mod(key,32.)+.5),${paints.length - 1})];
+ vec3 diffuse=sunLight*max(0.,dot(n,solar))+mix(groundLight,skyLight,.5+.5*n.y);
  vec3 rgb=base*diffuse;
- if(abs(n.y)>.2)return vec3(.57,.496,.424)*diffuse;
+ if(abs(n.y)>.2)return vec3(.617,.515,.418)*diffuse;
  float levels=wall.y/3.1;
  float bays=max(1.,floor(.5+wall.w/(2.91+variant*.82)));
  vec2 uv=vec2(wall.z*bays/max(.05,wall.w),levels-.18);

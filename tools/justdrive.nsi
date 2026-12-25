@@ -6,6 +6,8 @@ OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\JustDrive"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+!define MUI_ICON "../apps/desktop/icon.ico"
+!define MUI_UNICON "../apps/desktop/icon.ico"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JustDrive"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES

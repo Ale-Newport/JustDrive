@@ -13,7 +13,13 @@ function parkedBody(index: number, serial: number) {
     if (!(o instanceof T.Mesh)) continue;
     const m = o.material as T.MeshStandardMaterial;
     if (m.map || m.name === "paint" || m.name === "glazing") continue;
-    const part = o.geometry as T.BufferGeometry;
+    // The geometry is shared with the moving cars. Add the finish to a copy
+    // that points at the same attributes.
+    const part = new T.BufferGeometry();
+    for (const [name, attr] of Object.entries(
+      (o.geometry as T.BufferGeometry).attributes,
+    ))
+      part.setAttribute(name, attr);
     const count = part.attributes.position.count;
     if (!part.hasAttribute("color")) {
       const rgb = new Float32Array(count * 3);

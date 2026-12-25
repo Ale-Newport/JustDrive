@@ -137,7 +137,7 @@ export class View {
   reflections?: StreetReflections;
   sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>;
   private readonly departure: number;
-  private hemisphere = new T.HemisphereLight(0xe4efff, 0x9c8a78);
+  private hemisphere = new T.HemisphereLight(0xd3e6ff, 0xa08c76);
   solar: ReturnType<typeof sunlight>;
   readonly headlights: Headlights;
   private street?: NightStreet;
@@ -342,6 +342,7 @@ export class View {
       (k) =>
         net.meta.files["tiles/" + k + ".gz"] ? this.world.tile(k) : undefined,
       (x, z) => this.world.pavements(x, z),
+      (x, z) => this.world.groundOffset(x, z),
     );
     this.vegetation.streets = (this.scene.fog as T.Fog).far;
     this.root.add(this.vegetation.root);
@@ -619,10 +620,12 @@ export class View {
       .multiplyScalar(dayLight);
     this.scene.fog!.color.copy(u.bottom.value);
     this.scene.environmentIntensity = 0.019 + 0.301 * dayLight;
+    // Under a clear sky the sun gives several times the light of the sky, and
+    // what it does not reach is lit by a blue sky and a warm ground.
     this.hemisphere.intensity =
-      0.147 + dayLight * (s.weather === 0 ? 1.133 : 1.303);
+      0.147 + dayLight * (s.weather === 0 ? 0.853 : 1.303);
+    this.lighting?.setContrast(dayLight * (s.weather === 0 ? 1 : 0.55));
     if (this.horizon) this.horizon.mesh.material.uniforms.day.value = dayLight;
-    this.world.skyline?.setDaylight(dayLight);
     if (this.glass)
       this.glass.material.uniforms.light.value = 0.15 + dayLight * 0.85;
     if (this.rain)
@@ -631,12 +634,18 @@ export class View {
     // shallow shadow slopes to preserve resolution close to the car.
     u.solar.value.set(solar.x * 55, y * 55, solar.z * 55);
     sun.position.copy(u.solar.value).setY(Math.max(8, y * 55));
-    sun.color.setHex(0xfff0de).lerp(new T.Color(0xff9d57), evening * 0.86);
+    sun.color.setHex(0xffeed8).lerp(new T.Color(0xff9d57), evening * 0.86);
     sun.intensity =
       this.ridge.visible *
       dayLight *
       clamp((y + 0.026) * 12, 0, 1) *
-      (s.weather === 0 ? 3.04 : s.weather === 4 ? 2.36 : 0.72);
+      (s.weather === 0 ? 3.75 : s.weather === 4 ? 2.5 : 0.72);
+    this.world.skyline?.setDaylight(
+      dayLight,
+      sun,
+      this.hemisphere,
+      this.scene.environmentIntensity,
+    );
     sun.castShadow = !!s.solarRate || altitude > -0.27;
     this.sunRight.crossVectors(sun.up, sun.position).normalize();
     this.sunUp.crossVectors(sun.position, this.sunRight).normalize();

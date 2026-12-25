@@ -117,6 +117,8 @@ if(abs(gcPane.z)>.005){
   float fade=1.-smoothstep(27.,87.,length(vViewPosition));
   float rim=max(abs(gcPane.x),abs(gcPane.y));
   float trim=1.-smoothstep(.85,1.,rim)*.45;
+  // Light on the plane of the window, for its frame.
+  vec3 daylight=outgoingLight/max(diffuseColor.rgb,vec3(.01));
   float day=1.;
   #if NUM_HEMI_LIGHTS > 0
     day=smoothstep(.14,1.1,hemisphereLights[0].skyColor.b);
@@ -214,7 +216,17 @@ if(abs(gcPane.z)>.005){
   vec3 glass=interior*(1.-fresnel)+sky*(.095+day*.91)*fresnel;
   if(tagged){
     glass=mix(glass,interior,.75*shutter);
-    outgoingLight=mix(outgoingLight*.55+lit*bulb*.39*(1.-.8*shutter),glass*trim,fade*.91);
+    // The lintel shades the top of the window.
+    glass*=mix(.5,1.,smoothstep(0.,.27,.8-point.y));
+    outgoingLight=mix(outgoingLight*.55+lit*bulb*.39*(1.-.8*shutter),glass,fade*.91);
+    // Frame and the two sliding leaves: aluminium, bronze, wood or green.
+    vec2 rail=(1.-abs(gcPane.xy))*vec2(.65,.8);
+    vec2 pixel=max(vec2(.004),fwidth(rail));
+    vec2 bars=1.-smoothstep(vec2(.052),.052+pixel,rail);
+    float leaf=(1.-smoothstep(.03,.03+pixel.x,abs(point.x)))*(1.-shutter);
+    float house=hash2(vec2(gcRoom.x,5.));
+    vec3 metal=house<.45?vec3(.62,.62,.59):house<.68?vec3(.066,.058,.052):house<.87?vec3(.155,.083,.043):vec3(.04,.092,.066);
+    outgoingLight=mix(outgoingLight,metal*daylight*mix(.7,1.,smoothstep(0.,.2,.8-point.y)),max(max(bars.x,bars.y),leaf));
   }else outgoingLight=mix(outgoingLight*.63+lit*vec3(.23,.12,.064),glass*trim,fade*.9);
 }
 `;

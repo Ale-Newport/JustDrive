@@ -58,6 +58,17 @@ export class Pavement {
     this.add(from + 12, from + 15, id, u, r);
     this.add(from + 15, end, id, u, q);
   }
+  // An ordinary quad of roadway: metres along the street and across it from
+  // its left edge, and the width of a lane, for the marks left by traffic.
+  lane(end: number, lane: number, u: number, U: number, q: number, Q: number) {
+    const from = end - 18,
+      id = 20 + Math.min(9, lane);
+    this.add(from, from + 3, id, u, q);
+    this.add(from + 3, from + 6, id, U, q);
+    this.add(from + 6, from + 12, id, U, Q);
+    this.add(from + 12, from + 15, id, u, Q);
+    this.add(from + 15, end, id, u, q);
+  }
   bind(g: T.BufferGeometry) {
     if (!this.runs.length) return false;
     const attr = new Float32Array(g.getAttribute("position").count * 3);
@@ -317,7 +328,9 @@ export const panelShader = `
    diffuseColor.rgb=mix(diffuseColor.rgb,tint,enamel*(1.-.73*abrasion));
  }else `;
 export const pavementShader = `
- if(gcPaving.x<-.5){
+ if(gcPaving.x>19.5){
+   // An ordinary lane. The asphalt itself reads its coordinates.
+ }else if(gcPaving.x<-.5){
    vec2 uv=gcPaving.yz;
    float mottling=gcNoise(uv*vec2(.41,2.1))*.62+gcNoise(uv*2.7)*.38;
    if(gcPaving.x> -1.5){

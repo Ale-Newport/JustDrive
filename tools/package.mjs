@@ -5,17 +5,19 @@ import { createRequire } from "node:module";
 import {
   mkdirSync,
   readFileSync,
-  existsSync,
   writeFileSync,
   cpSync,
   renameSync,
   mkdtempSync,
+  rmSync,
 } from "node:fs";
 import { resolve, join } from "node:path";
 import { execFileSync as exec } from "node:child_process";
+import { setIcon } from "./pe-icon.mjs";
 const require = createRequire(import.meta.url),
   app = require("../package.json");
 mkdirSync("release", { recursive: true });
+mkdirSync(".cache", { recursive: true });
 const preview = process.argv.includes("--preview");
 const builds = process.argv.slice(2).filter((a) => a !== "--preview");
 if (preview && (builds.length !== 1 || !builds[0].startsWith("darwin-")))
@@ -30,7 +32,8 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
     arch,
     checksums: require("electron/checksums.json"),
   });
-  const tmp = mkdtempSync(resolve("release/build-")),
+  // Spotlight does not look into hidden folders. Unpacked builds stay there.
+  const tmp = mkdtempSync(resolve(".cache/build-")),
     base = join(tmp, "JustDrive");
   mkdirSync(base);
   exec("ditto", ["-x", "-k", zip, base]);
@@ -67,7 +70,15 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
       description,
     }),
   );
+  if (!mac) {
+    const file = join(base, "JustDrive.exe");
+    writeFileSync(
+      file,
+      setIcon(readFileSync(file), readFileSync("apps/desktop/icon.ico")),
+    );
+  }
   if (mac) {
+    cpSync("apps/desktop/icon.icns", join(resources, "electron.icns"));
     for (const [k, v] of Object.entries({
       CFBundleDisplayName: "JustDrive",
       CFBundleName: "JustDrive",
@@ -77,18 +88,16 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
       exec("plutil", ["-replace", k, "-string", v, info]);
     exec("codesign", ["--force", "--deep", "--sign", "-", bundle]);
     exec("codesign", ["--verify", "--deep", bundle]);
-    if (preview) {
-      const target = resolve(
-        "release/JustDrive-" + version + "-" + arch + ".app",
-      );
-      if (existsSync(target))
-        throw Error("Ya existe esta compilación en " + target);
-      renameSync(bundle, target);
-      console.log(target);
-      continue;
-    }
   }
+  // One copy to open on this computer. It replaces the previous one.
+  if (mac && (preview || arch === process.arch)) {
+    const target = resolve("release/JustDrive.app");
+    rmSync(target, { recursive: true, force: true });
+    exec("ditto", [bundle, target]);
+    console.log(target);
+  }
+  if (preview) continue;
   const out = resolve("release/JustDrive-" + version + "-" + name + ".zip");
   exec("ditto", ["-c", "-k", "--norsrc", "--keepParent", base, out]);
-  console.log(out, bundle);
+  console.log(out, base);
 }

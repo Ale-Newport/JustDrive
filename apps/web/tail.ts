@@ -1,4 +1,6 @@
 import * as T from "three";
+import { coachSkin } from "./coach-skin.ts";
+import { steps, type Sheets } from "./coachwork.ts";
 
 type Strip = (
   m: T.Material,
@@ -25,10 +27,20 @@ const contour = [
   [0.923, 1.705],
 ];
 const full = contour.length - 1;
+const run = [0];
+for (let i = 1; i <= full; i++)
+  run.push(
+    run[i - 1] +
+      Math.hypot(
+        contour[i][0] - contour[i - 1][0],
+        contour[i][1] - contour[i - 1][1],
+      ),
+  );
 export function tailgate(
   index: number,
   wagon: boolean,
   saloon: boolean,
+  sheets: Sheets,
   paint: T.Material,
   black: T.Material,
   rim: T.Material,
@@ -60,64 +72,19 @@ export function tailgate(
         : electric
           ? 0.81
           : 1.55;
+  // Distance from the middle of the tailgate along the outline.
   const ring = (t: number) => {
-    const i = Math.min(Math.floor(t), full - 1),
-      a = contour[i],
-      b = contour[i + 1];
-    return [a[0] + (b[0] - a[0]) * (t - i), a[1] + (b[1] - a[1]) * (t - i)];
+    const i = Math.min(Math.floor(t), full - 1);
+    return run[i] + (run[i + 1] - run[i]) * (t - i);
   };
-  const ledge = saloon ? 0.932 : 0.919;
-  const skin = (t: number, h: number, bias = 0) => {
-    const [x, z] = ring(Math.abs(t)),
-      side = Math.sign(t);
-    const shoulder = T.MathUtils.smoothstep(h, 0.858, 1.002);
-    const turn = T.MathUtils.smoothstep(Math.abs(t), 3.7, 9.3);
-    const central = 1 - T.MathUtils.smoothstep(x, 0.235, 0.63);
-    const rebate = central * (1 - T.MathUtils.smoothstep(h, 0.56, 0.63)) * 0.02;
-    const crease =
-      (0.009 + 0.004 * turn) * T.MathUtils.smoothstep(h, 0.61, 0.695);
-    const depth = bias + crease - rebate - 0.071 * shoulder;
-    return [
-      side * (x + (bias - 0.055 * shoulder) * turn),
+  const coach = coachSkin(index);
+  const skin = (t: number, h: number, bias = 0) =>
+    coach.point(
+      t < 0 ? -1 : 1,
+      coach.length - ring(Math.abs(t)),
       h,
-      z + depth * (1 - turn),
-    ];
-  };
-  // Smooth normals along a painted stamping, preserving sharp folds at
-  // each panel joint. The registration recess sits below the handle.
-  const surface = (rows: number[][]) => {
-    const pts: number[] = [],
-      tri: number[] = [];
-    const stride = 2 * full + 1;
-    for (const [j, [height, bias]] of rows.entries()) {
-      for (let i = -full; i <= full; i++) {
-        const k = pts.length / 3,
-          edge = T.MathUtils.smoothstep(Math.abs(i), 5, full);
-        pts.push(...skin(i, height + (1 - height) * 0.061 * edge, bias));
-        if (j && i > -full)
-          tri.push(k - stride - 1, k - stride, k, k, k - 1, k - stride - 1);
-      }
-    }
-    const geo = new T.BufferGeometry();
-    geo.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
-    geo.setIndex(tri);
-    geo.computeVertexNormals();
-    return new T.Mesh(geo, paint);
-  };
-  const panel = surface([
-    [0.367, -0.01],
-    [0.402, 0.006],
-    [0.438, 0.009],
-    [0.57, 0.008],
-    [0.607, 0.013],
-    [0.639, 0.006],
-    [0.69, 0.004],
-    [0.801, 0.003],
-    [0.89, 0.001],
-    [ledge, 0.009],
-    [0.96, -0.001],
-    [1, -0.052],
-  ]);
+      bias * 0.36,
+    );
   for (const [j, s] of [-1, 1].entries()) {
     const amber = indicators[j];
     function band(
@@ -177,22 +144,22 @@ export function tailgate(
     // Gasket, smoked lens, light guides and segmented amber repeater.
     // The tall van lamp also bends over the shoulder in elevation.
     // Subdivide both skins so the metal cannot poke through its lens.
-    const steps = van ? 5 : 3;
-    for (let i = 0; i < steps; i++) {
+    const slices = van ? 5 : 3;
+    for (let i = 0; i < slices; i++) {
       lens(
         black,
         start,
         end,
-        -0.05 + (1.11 * i) / steps,
-        -0.05 + (1.11 * (i + 1)) / steps,
+        -0.05 + (1.11 * i) / slices,
+        -0.05 + (1.11 * (i + 1)) / slices,
         0.013,
       );
       lens(
         tint,
         start + 0.075,
         end - 0.14,
-        0.027 + (0.958 * i) / steps,
-        0.027 + (0.958 * (i + 1)) / steps,
+        0.027 + (0.958 * i) / slices,
+        0.027 + (0.958 * (i + 1)) / slices,
         0.017,
       );
     }
@@ -223,11 +190,9 @@ export function tailgate(
       0.618,
       0.03,
     );
+    // One slim amber guide under the brake light.
     const signalStart = van ? 4.8 : saloon ? 2.45 : 3.26;
-    for (let k = 0; k < 8; k++) {
-      const a = signalStart + ((7.71 - signalStart) * k) / 8;
-      lens(amber, a, a + (7.71 - signalStart) * 0.115, 0.38, 0.55, 0.023);
-    }
+    lens(amber, signalStart, 7.71, 0.41, 0.53, 0.023);
     if (electric) {
       band(
         black,
@@ -249,22 +214,50 @@ export function tailgate(
     // Outline the movable hatch and the turned lower edge. The seam
     // breaks the lens at the same station as the metal above and below.
     const seam = van ? 4.62 : wagon ? 3.39 : 2.91;
-    const joint = (a: number, y: number, b: number, h: number, w: number) => {
-      const p = (t: number, v: number) => skin(s * t, v, 0.028);
-      strip(black, p(a, y), p(a + w, y), p(b + w, h), p(b, h));
-    };
-    joint(seam, 0.908, seam, 0.683, 0.064);
-    joint(seam, 0.683, seam - 0.23, 0.628, 0.064);
-    joint(seam - 0.23, 0.628, seam - 0.63, 0.44, 0.047);
-    joint(seam - 0.63, 0.44, seam - 0.79, 0.409, 0.047);
-    band(
-      black,
-      0,
-      seam - 0.74,
-      () => 0.404,
-      () => 0.411,
-      0.021,
-    );
+    const shut = (path: [number, number][]) =>
+      sheets.seam(
+        paint,
+        path.map(([t, y]) => {
+          const d = coach.length - ring(t);
+          return { p: coach.point(s, d, y), n: coach.normal(s, d, y) };
+        }),
+      );
+    const crown = coach.top(coach.length - ring(seam)) - 0.001;
+    shut([
+      [seam, crown],
+      [seam, crown - 0.012],
+      [seam, crown - 0.03],
+      [seam, crown - 0.05],
+      [seam, Math.min(crown - 0.055, top(seam))],
+    ]);
+    // The lamp is split along the same line.
+    const split = steps(0, 1, 5).map((q) => path(seam, -0.05 + 1.11 * q));
+    split
+      .slice(1)
+      .forEach((y, i) =>
+        strip(
+          black,
+          skin(s * (seam - 0.03), split[i], 0.03),
+          skin(s * (seam + 0.03), split[i], 0.03),
+          skin(s * (seam + 0.03), y, 0.03),
+          skin(s * (seam - 0.03), y, 0.03),
+        ),
+      );
+    const foot = bottom(seam);
+    shut([
+      [seam, foot],
+      [seam, foot - 0.03],
+      [seam - 0.06, foot - 0.07],
+      [seam - 0.23, 0.6],
+      [seam - 0.42, 0.55],
+      [seam - 0.52, 0.52],
+      [seam - 0.6, 0.485],
+      [seam - 0.72, 0.43],
+      [seam - 0.79, 0.409],
+      [seam - 1.1, 0.404],
+      [1.1, 0.404],
+      [0, 0.404],
+    ]);
     band(
       black,
       0,
@@ -280,14 +273,6 @@ export function tailgate(
       () => 0.593,
       () => 0.601,
       0.023,
-    );
-    band(
-      black,
-      0,
-      1.35,
-      () => 0.418,
-      () => 0.425,
-      0.016,
     );
     // Lower red reflectors are passive even with the brakes applied.
     band(
@@ -307,5 +292,4 @@ export function tailgate(
       0.041,
     );
   }
-  return panel;
 }

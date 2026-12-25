@@ -13,7 +13,8 @@ import { roadMaterial } from "./surface.ts";
 // Kerbs and pavements of every ordinary street, taken from the distance to
 // the carriageways and to the buildings. The kerb goes round each corner
 // without gaps, and the paving reaches the nearby facades.
-export type Cover = "slab" | "kerb" | "gutter" | "road" | "tactile" | "skirt";
+export type Cover =
+  "slab" | "kerb" | "gutter" | "road" | "tactile" | "skirt" | "soil";
 export type Corner = [x: number, height: number, z: number];
 export const kerbWidth = 0.22,
   pavementWidth = 2.3,
@@ -85,6 +86,8 @@ export type Bay = {
   after: number;
 };
 export const bayWidth = 2.05;
+// Mark of a slit between two carriageways.
+const slit = 0.01;
 export type StreetCar = Pose & { index: number };
 type Segment = {
   x: number;
@@ -430,7 +433,7 @@ export class StreetField {
           continue;
         if (sides[a].u * sides[b].u + sides[a].v * sides[b].v < -0.6) {
           // Slits between two carriageways are smaller than the grid.
-          hard = Math.max(hard, 0.01);
+          hard = Math.max(hard, slit);
           open = Math.min(open, sides[a].e + sides[b].e - 1.7);
           if (sides[a].e >= 0 && sides[b].e >= 0) island = true;
         }
@@ -534,6 +537,14 @@ export class StreetField {
         : (d + t + this.kerb(x + (t * a) / h, z + (t * b) / h).d) / 2;
     return 2.6 * clamp((4.7 - middle) / 0.5, 0, 1);
   }
+  // Height of the open ground beside the streets, above the level of the road.
+  ground(x: number, z: number) {
+    const { d, other, reach, wall } = this.sample(x, z),
+      out = -Math.min(reach, wall);
+    if (d < 0.02 || other < 0.05 || out < 0 || out > verge || d > 7.4)
+      return -deep;
+    return bankHeight(d, out);
+  }
   onPavement(x: number, z: number, margin = 0) {
     const s = this.sample(x, z);
     return (
@@ -604,6 +615,20 @@ function cut(line: Vertex[] | undefined, value: (v: Vertex) => number) {
     m = a.map((v, j) => v + (b[j] - v) * t);
   return p >= 0 ? [a, m] : [m, b];
 }
+
+// Metres outside the paving, towards the open ground.
+const beyond = (v: Vertex) => Math.min(v[REACH], v[WALL]);
+const verge = 3,
+  deep = 0.56;
+// The ground is drawn half a metre below the streets, or it would show
+// through them. This bank joins the paving to it.
+function bankHeight(d: number, out: number) {
+  const t = clamp(Math.max(out / verge, (d - 6) / 1.4), 0, 1),
+    // Beside a roadway without a pavement it starts below the asphalt.
+    top = 0.075 - 0.17 * clamp(1 - d / 0.9, 0, 1);
+  return top + (-deep - top) * t * t * (3 - 2 * t);
+}
+const bank = (v: Vertex) => bankHeight(v[D], -beyond(v));
 
 // Emit the triangles of one square sector. Heights are above the road.
 export function* pavements(
@@ -680,14 +705,26 @@ export function* pavements(
         [square[2], square[3], square[0]],
       ]) {
         if (tri.some((v) => v[HARD] > 0 && v[D] < 0.1)) {
-          // Asphalt between the straight edges and the rounded corner.
+          // Asphalt between the straight edges and the rounded corner. The
+          // slit between two carriageways can cross the whole triangle.
+          const lap = tri.some((v) => v[HARD] === slit) ? 0.9 : 0.25;
           const fill = clip(
             clip(tri, (v) => 0.02 - v[D]),
-            (v) => v[HARD] + 0.25,
+            (v) => v[HARD] + lap,
           );
           face(fill, () => -0.012, "road");
         }
         trail?.triangle(node(tri[0]), node(tri[1]), node(tri[2]));
+        if (tri.some((v) => beyond(v) < 0)) {
+          const soil = [
+            (v: Vertex) => v[D] - 0.02,
+            (v: Vertex) => v[OTHER] - 0.05,
+            (v: Vertex) => -beyond(v),
+            (v: Vertex) => verge + beyond(v),
+            (v: Vertex) => 7.4 - v[D],
+          ].reduce(clip, tri);
+          if (soil.length > 2) face(soil, bank, "soil");
+        }
         const open = limits.reduce(clip, tri);
         if (open.length < 3) continue;
         if (near < 0) {

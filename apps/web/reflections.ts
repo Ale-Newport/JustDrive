@@ -32,8 +32,9 @@ export class StreetReflections {
   ) {
     const target = () =>
       new T.WebGLCubeRenderTarget(quality === 2 ? 256 : 128, {
-        generateMipmaps: false,
-        minFilter: T.LinearFilter,
+        // Curved panels compress the street into a few pixels.
+        generateMipmaps: true,
+        minFilter: T.LinearMipmapLinearFilter,
         magFilter: T.LinearFilter,
       });
     this.pending = target();
@@ -64,7 +65,7 @@ export class StreetReflections {
             `
             vec3 observer=normalize(vViewPosition);
             vec3 ray=inverseTransformDirection(reflect(-observer,normal),viewMatrix);
-            vec3 streetSample=textureCube(streetEnvironment,ray).rgb;
+            vec3 streetSample=textureCube(streetEnvironment,ray,.35).rgb;
             float grazing=pow(1.-clamp(dot(observer,normal),0.,1.),4.);
             ${
               glass
@@ -118,6 +119,8 @@ export class StreetReflections {
     player.visible = false;
     renderer.shadowMap.autoUpdate = false;
     try {
+      // The smaller levels are only needed once the panorama is complete.
+      this.pending.texture.generateMipmaps = this.face === 5;
       renderer.setRenderTarget(this.pending, this.face);
       renderer.render(scene, this.eye.children[this.face] as T.Camera);
       if (++this.face === 6) {

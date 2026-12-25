@@ -7,7 +7,7 @@ type XYZ = [number, number, number];
 // Exterior views and other cars. All interior trim and the occupant use
 // a single opaque depth pass. Positions are in the unscaled body loft.
 export function cabinInsert(index: number, occupied: boolean, variant: number) {
-  const { roofH, front, foot } = windscreenProfile(index);
+  const { roofH, front, foot, rear } = windscreenProfile(index);
   const parts: T.BufferGeometry[] = [];
   const trim = 0x202126,
     cloth = [0x42454a, 0x645951, 0x393e47, 0x434448][variant % 4];
@@ -100,7 +100,13 @@ export function cabinInsert(index: number, occupied: boolean, variant: number) {
   }
   if (index === 10) box(trim, [0, 1.104, 0.384], [1.423, 0.49, 0.032]);
   else box(cloth, [0, 0.919, 1.024], [1.345, 0.251, 0.166], 0.23);
-  box(trim, [0, 0.959, 1.317], [1.372, 0.055, 0.59]);
+  // The parcel shelf covers the bodywork, which rises to 1.008 behind it.
+  const shelf = [1.02, rear - 0.035];
+  box(
+    trim,
+    [0, 0.99, (shelf[0] + shelf[1]) / 2],
+    [1.372, 0.052, shelf[1] - shelf[0]],
+  );
   box(trim, [0, 0.907, (foot - 0.41) / 2], [1.392, 0.086, -foot - 0.41]);
   round(trim, [-0.36, 0.931, -0.679], [0.222, 0.088, 0.173]);
   box(trim, [0, roofH - 0.153, front + 0.011], [0.218, 0.059, 0.038], 0.17);

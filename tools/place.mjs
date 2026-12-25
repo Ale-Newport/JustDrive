@@ -1,12 +1,14 @@
 // Photograph any place of the island with the current traffic.
 // Usage: node tools/place.mjs [--out=dir] [--low] [--rain] [--night] [--time=s]
-//        [--warm=s] name:x,z[,mode[,height,back[,turn]]] ...
+//        [--warm=s] [--pick=u,v] name:x,z[,mode[,height,back[,turn]]] ...
 // Coordinates are metres of the map. The car goes to the nearest road. With
-// a height the camera flies behind it, turned by some degrees.
+// a height the camera flies behind it, turned by some degrees. The option
+// --pick tells which triangles are behind a pixel of the picture.
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 const option = (name, value) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? value;
+const pick = option("pick", "").split(",").filter(Boolean).map(Number);
 const flag = (name) => process.argv.includes("--" + name);
 const out = option("out", ".cache/places");
 mkdirSync(out, { recursive: true });
@@ -60,6 +62,47 @@ try {
         solarDate: "2026-12-21",
         hour: night ? 20 : 13,
       });
+      const T = await import("/node_modules/.vite/deps/three.js");
+      window.pickPixel = (u, v) => {
+        const ray = new T.Raycaster();
+        ray.layers.enableAll();
+        ray.setFromCamera(
+          new T.Vector2((2 * u) / innerWidth - 1, 1 - (2 * v) / innerHeight),
+          view.cam,
+        );
+        return ray
+          .intersectObject(view.scene, true)
+          .filter(({ object, distance }) => {
+            for (let o = object; o; o = o.parent)
+              if (!o.visible || o === view.cabin) return false;
+            return object.isMesh && distance > 0.6;
+          })
+          .slice(0, 6)
+          .map(({ object, distance, face, faceIndex }) => {
+            const g = object.geometry,
+              p = g.getAttribute("position"),
+              c = g.getAttribute("color"),
+              at = (a, i) => [a.getX(i), a.getY(i), a.getZ(i)];
+            const corners = face
+              ? [face.a, face.b, face.c].map((i) =>
+                  at(p, i).map((n) => +n.toFixed(2)),
+                )
+              : [];
+            return JSON.stringify({
+              name: object.name || object.parent?.name || object.type,
+              distance: +distance.toFixed(2),
+              color:
+                c &&
+                face &&
+                at(c, face.a)
+                  .map((n) => +n.toFixed(3))
+                  .join(),
+              faceIndex,
+              corners,
+            });
+          })
+          .join("\n");
+      };
       return async (x, z, mode = 0, height = 0, back = 22, turn = 0) => {
         const near = net.nearest({ x, z }, 400, true);
         if (!near) return { error: "Sin calle cercana" };
@@ -77,7 +120,19 @@ try {
           traffic.tick(1 / 30, from + k / 30, c, near.edge);
         }
         let ms = 0;
-        for (let j = 0; j < 9; j++) {
+        // The plants and the photograph of the ground arrive on their own.
+        const settled = () => {
+          const { vegetation, world } = view;
+          return (
+            vegetation.at &&
+            !vegetation.pending &&
+            !vegetation.queue.length &&
+            !world.photo.loading &&
+            !world.photo.queue.length
+          );
+        };
+        view.renderer.info.autoReset = false;
+        for (let j = 0; j < 9 || (j < 240 && !settled()); j++) {
           const t = time + j / 60;
           view.distant = traffic.distant(c, t);
           const { world } = view;
@@ -92,6 +147,7 @@ try {
             traffic.stadium?.person,
           ].filter(Boolean);
           const a = performance.now();
+          view.renderer.info.reset();
           view.render(c, traffic.participants, t, night || rain);
           ms = performance.now() - a;
           await new Promise((r) => requestAnimationFrame(r));
@@ -130,6 +186,10 @@ try {
   );
   for (const [name, ...args] of shots) {
     const data = await draw.evaluate((f, args) => f(...args), args);
+    if (pick.length)
+      console.log(
+        await page.evaluate(([u, v]) => window.pickPixel(u, v), pick),
+      );
     console.log(name, JSON.stringify(data));
     if (!data.error)
       await page.screenshot({

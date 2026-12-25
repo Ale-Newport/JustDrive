@@ -1,6 +1,8 @@
 import { ramblasPart } from "../../core/ramblas.ts";
 import { archPart } from "../../core/archivero-blocks.ts";
+import { measured } from "../../core/pavements.ts";
 import { distantWalls } from "./distant-walls.ts";
+import { frontages, paintIndex, paintSeed } from "./house.ts";
 import { expandUpperBlock } from "./hoya-alta.ts";
 import { wells } from "./segura.ts";
 import { mallIndex } from "./mall.ts";
@@ -22,6 +24,142 @@ export function buildingHeight(raw: number[], net: Network) {
   );
 }
 
+// Pieces of a footprint at one side of a line. The arms of a U or the wings
+// around a yard come out as separate pieces.
+function half(
+  ring: number[][],
+  [cx, cz]: number[],
+  [gx, gz]: number[],
+  at: number,
+  keep: number,
+): number[][][] {
+  const side = ring.map(([x, z]) => {
+    const d = keep * ((x - cx) * gx + (z - cz) * gz - at);
+    return Math.abs(d) < 1e-6 ? 1e-6 : d;
+  });
+  const chains: number[][][] = [],
+    crossings: { u: number; chain: number; enter: boolean }[] = [],
+    n = ring.length,
+    start = side.findIndex((d, i) => d < 0 && side[(i + 1) % n] > 0);
+  if (start < 0) return side[0] > 0 ? [ring] : [];
+  for (let k = 0; k < n; k++) {
+    const i = (start + k) % n,
+      j = (i + 1) % n;
+    if (side[i] > 0) chains.at(-1)!.push(ring[i]);
+    if (side[i] > 0 === side[j] > 0) continue;
+    const t = side[i] / (side[i] - side[j]),
+      p = [0, 1].map((m) => ring[i][m] + (ring[j][m] - ring[i][m]) * t),
+      u = p[1] * gx - p[0] * gz,
+      enter = side[j] > 0;
+    if (enter) chains.push([p]);
+    else chains.at(-1)!.push(p);
+    crossings.push({ u, chain: chains.length - 1, enter });
+  }
+  // Along the line, the inside of the building lies between each pair.
+  crossings.sort((p, q) => p.u - q.u);
+  const following = new Map<number, number>();
+  for (let k = 0; k + 1 < crossings.length; k += 2) {
+    const [p, q] = [crossings[k], crossings[k + 1]];
+    if (p.enter === q.enter) return [ring];
+    following.set((p.enter ? q : p).chain, (p.enter ? p : q).chain);
+  }
+  const res: number[][][] = [],
+    done = new Set<number>();
+  for (let first = 0; first < chains.length; first++) {
+    if (done.has(first)) continue;
+    const piece: number[][] = [];
+    for (let k = first; !done.has(k); k = following.get(k)!) {
+      done.add(k);
+      piece.push(...chains[k]);
+    }
+    res.push(piece);
+  }
+  return res;
+}
+
+// A block that covers more of a hillside than its own height is built in
+// steps. Cut the footprint across the slope. A single roof would turn four
+// storeys on a cliff into a wall of a hundred metres.
+export function terraces(raw: number[], net: Network): number[][] {
+  if (raw.length < 7) return [raw];
+  const pts: [number, number, number][] = [];
+  let low = Infinity,
+    high = -Infinity;
+  for (let j = 1; j < raw.length; j += 2) {
+    const x = raw[j] / 10,
+      z = raw[j + 1] / 10,
+      y = net.height(x, z);
+    pts.push([x, z, y]);
+    low = Math.min(low, y);
+    high = Math.max(high, y);
+  }
+  const relief = high - low;
+  if (relief < 5) return [raw];
+  const h = buildingHeight(raw, net);
+  if (relief <= 0.75 * h) return [raw];
+  // Direction of the slope: least squares plane through the corners.
+  const n = pts.length,
+    c = [0, 1, 2].map((i) => pts.reduce((a, p) => a + p[i], 0) / n);
+  let xx = 1e-6,
+    zz = 1e-6,
+    xz = 0,
+    xy = 0,
+    zy = 0;
+  for (const [x, z, y] of pts) {
+    const u = x - c[0],
+      v = z - c[1],
+      w = y - c[2];
+    xx += u * u;
+    zz += v * v;
+    xz += u * v;
+    xy += u * w;
+    zy += v * w;
+  }
+  const det = xx * zz - xz * xz;
+  let gx = (xy * zz - zy * xz) / det,
+    gz = (zy * xx - xy * xz) / det;
+  const slope = Math.hypot(gx, gz);
+  if (!(slope > 0.02) || det < 1e-3) return [raw];
+  gx /= slope;
+  gz /= slope;
+  const along = pts.map(([x, z]) => (x - c[0]) * gx + (z - c[1]) * gz);
+  const from = Math.min(...along),
+    span = Math.max(...along) - from;
+  const count = Math.min(
+    16,
+    Math.floor(span / 3.4),
+    Math.ceil(relief / Math.max(3, 0.5 * h)),
+  );
+  if (count < 2) return [raw];
+  const rows: number[][] = [];
+  for (let k = 0; k < count; k++) {
+    let rings: number[][][] = [pts.map(([x, z]) => [x, z])];
+    if (k)
+      rings = rings.flatMap((r) =>
+        half(r, c, [gx, gz], from + (span * k) / count, 1),
+      );
+    if (k < count - 1)
+      rings = rings.flatMap((r) =>
+        half(r, c, [gx, gz], from + (span * (k + 1)) / count, -1),
+      );
+    for (let ring of rings) {
+      const row = [Math.round(h * 10)];
+      let area = 0;
+      ring = ring.filter((p, i) => {
+        const q = ring[(i + 1) % ring.length];
+        return Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) > 0.12;
+      });
+      ring.forEach((p, i) => {
+        const q = ring[(i + 1) % ring.length];
+        area += (p[0] * q[1] - q[0] * p[1]) / 2;
+        row.push(Math.round(p[0] * 10), Math.round(p[1] * 10));
+      });
+      if (ring.length > 2 && Math.abs(area) > 3) rows.push(row);
+    }
+  }
+  return rows.length ? rows : [raw];
+}
+
 // The street mesh can contain thousands of window, railing and door triangles.
 // For the next kilometre retain only the original footprint and the roof line.
 export function skylineGeometry(
@@ -34,7 +172,8 @@ export function skylineGeometry(
     attributes: number[] = [],
     indices: number[] = [];
   let buildings = 0;
-  const append = (row: number[], roof?: number) => {
+  // A step of a building on a slope carries the seed of the building.
+  const append = (row: number[], roof?: number, step?: number) => {
     if (expandUpperBlock(row, net, append)) return;
     if (
       row.length < 7 ||
@@ -47,6 +186,26 @@ export function skylineGeometry(
     const holes = wells(row),
       part = ramblasPart(row),
       precise = !!archPart(row) || !!part;
+    // What was surveyed on site stays as it is.
+    const ordinary =
+      !precise &&
+      !holes.length &&
+      roof === undefined &&
+      !measured({ x: row[1] / 10, z: row[2] / 10 });
+    if (ordinary && step === undefined) {
+      const parts = terraces(row, net);
+      if (parts.length > 1) {
+        for (const p of parts) append(p, undefined, paintSeed(row));
+        return;
+      }
+    }
+    const h = buildingHeight(row, net);
+    const house = step ?? paintSeed(row);
+    const whole: T.Vector2[] = [];
+    for (let i = 1; i < row.length; i += 2)
+      whole.push(new T.Vector2(row[i] / 10, row[i + 1] / 10));
+    const stretches = ordinary ? frontages(whole, h, house) : [];
+    const split = stretches.length > whole.length;
     const ring: T.Vector2[] = [];
     for (let i = 1; i < row.length; i += 2) {
       const u = row[i] / 10,
@@ -55,23 +214,28 @@ export function skylineGeometry(
       if (
         roof !== undefined ||
         precise ||
+        split ||
         holes.length ||
         !prev ||
         (prev.x - u) ** 2 + (prev.y - v) ** 2 > 1
       )
         ring.push(new T.Vector2(u, v));
     }
-    const h = buildingHeight(row, net);
     if (
       ring.length < 3 ||
       (!precise &&
         roof === undefined &&
+        step === undefined &&
         Math.abs(T.ShapeUtils.area(ring)) < (h < 8 ? 62 : 28))
     )
       return;
     const faces = T.ShapeUtils.triangulateShape(ring, holes);
     if (!faces.length) return;
-    const seed = (Math.imul(row[1], 31) + Math.imul(row[2], 71)) & 4095;
+    const place = Math.imul(row[1], 31) + Math.imul(row[2], 71);
+    // The last five bits name the paint that the house has from the street.
+    const seedOf = (home: number) =>
+      ((place + (home === house ? 0 : Math.imul(home, 97))) & 4064) |
+      paintIndex(home);
     let low = Infinity,
       high = -Infinity;
     for (const v of ring) {
@@ -86,52 +250,32 @@ export function skylineGeometry(
     for (const contour of [ring, ...holes]) {
       for (const [j, v] of contour.entries()) {
         const next = contour[(j + 1) % contour.length];
-        const span = v.distanceTo(next),
-          first = vertices.length / 3;
-        // Split the two uprights at each corner. Both triangles of a
-        // facade have the same span, including the last edge of a patio.
-        vertices.push(
-          v.x,
-          top,
-          v.y,
-          v.x,
-          bottom,
-          v.y,
-          next.x,
-          top,
-          next.y,
-          next.x,
-          bottom,
-          next.y,
-        );
-        attributes.push(
-          seed,
-          0,
-          0,
-          span,
-          seed,
-          drop,
-          0,
-          span,
-          seed,
-          0,
-          span,
-          span,
-          seed,
-          drop,
-          span,
-          span,
-        );
-        roofCorners.push(first);
-        if (span > 0.001)
-          indices.push(
-            first,
-            first + 1,
-            first + 2,
-            first + 2,
-            first + 1,
-            first + 3,
-          );
+        const length = v.distanceTo(next);
+        roofCorners.push(vertices.length / 3);
+        for (const s of split
+          ? stretches.filter((s) => s.side === j)
+          : [{ from: 0, to: length, house }]) {
+          const first = vertices.length / 3,
+            span = s.to - s.from,
+            seed = seedOf(s.house),
+            a = s.from ? v.clone().lerp(next, s.from / length) : v,
+            d = s.to < length ? v.clone().lerp(next, s.to / length) : next;
+          // Split the two uprights at each corner. Both triangles of a
+          // facade have the same span, including the last edge of a patio.
+          vertices.push(a.x, top, a.y, a.x, bottom, a.y);
+          vertices.push(d.x, top, d.y, d.x, bottom, d.y);
+          attributes.push(seed, 0, 0, span, seed, drop, 0, span);
+          attributes.push(seed, 0, span, span, seed, drop, span, span);
+          if (span > 0.001)
+            indices.push(
+              first,
+              first + 1,
+              first + 2,
+              first + 2,
+              first + 1,
+              first + 3,
+            );
+        }
       }
     }
     for (const [a, b, c] of faces)
@@ -160,8 +304,23 @@ export function skylineGeometry(
 
 export class Skyline {
   private material: T.ShaderMaterial;
-  setDaylight(day: number) {
-    this.material.uniforms.day.value = day;
+  // The same light as the buildings of the street, which a standard material
+  // divides by pi.
+  setDaylight(
+    day: number,
+    sun: T.Light,
+    sky: T.HemisphereLight,
+    probe: number,
+  ) {
+    const u = this.material.uniforms;
+    u.day.value = day;
+    u.sunLight.value.copy(sun.color).multiplyScalar(sun.intensity / Math.PI);
+    u.skyLight.value
+      .copy(sky.color)
+      .multiplyScalar(sky.intensity / Math.PI + 0.62 * probe);
+    u.groundLight.value
+      .copy(sky.groundColor)
+      .multiplyScalar(sky.intensity / Math.PI + 0.42 * probe);
   }
   private active = new Map<string, T.Mesh>();
   private requested = new Set<string>();
@@ -180,6 +339,9 @@ export class Skyline {
         sky: { value: sky },
         sun: { value: sun },
         day: { value: day },
+        sunLight: { value: new T.Color(0) },
+        skyLight: { value: new T.Color(0) },
+        groundLight: { value: new T.Color(0) },
         distanceLimit: {
           value: (quality === 2 ? 1100 : 800) * (haze ? 0.65 : 1),
         },

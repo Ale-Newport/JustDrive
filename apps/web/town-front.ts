@@ -69,16 +69,14 @@ type Panel = (
   c: number,
 ) => void;
 
-// Whether a wall has shops: a street with life passes right before it.
-export function hasShops(
+// Share of shops, in eighths, that the streets in front of a wall have.
+function liveliness(
   net: Network,
   x: number,
   z: number,
   nx: number,
   nz: number,
-  seed: number,
 ) {
-  if (measured({ x, z })) return false;
   let share = 0;
   for (const i of net.near(x + 5 * nx, z + 5 * nz, 12)) {
     const r = net.way(i);
@@ -91,7 +89,26 @@ export function hasShops(
     if ((q.x - x) * nx + (q.z - z) * nz < 0.6 * p.d) continue;
     share = Math.max(share, r[3] < 5 ? 6 : r[3] === 5 ? 4 : 1);
   }
-  return (seed >>> 3) % 8 < share;
+  return share;
+}
+export const facesStreet = (
+  net: Network,
+  x: number,
+  z: number,
+  nx: number,
+  nz: number,
+) => !measured({ x, z }) && liveliness(net, x, z, nx, nz) > 0;
+// Whether a wall has shops: a street with life passes right before it.
+export function hasShops(
+  net: Network,
+  x: number,
+  z: number,
+  nx: number,
+  nz: number,
+  seed: number,
+) {
+  if (measured({ x, z })) return false;
+  return (seed >>> 3) % 8 < liveliness(net, x, z, nx, nz);
 }
 
 // One shop in each pair of bays, but for the entrance of the building.

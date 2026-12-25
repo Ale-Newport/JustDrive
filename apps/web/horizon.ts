@@ -28,7 +28,7 @@ export class Horizon {
         sky: { value: sky },
         sun: { value: sun },
         day: { value: day },
-        range: { value: haze ? 1250 : 5150 },
+        range: { value: haze ? 1250 : 6400 },
         start: { value: (quality === 2 ? 390 : 200) * (haze ? 0.45 : 0.6) },
         photo: { value: ortho },
         ...ground.uniforms,
@@ -51,12 +51,39 @@ export class Horizon {
         ${groundUniforms}${groundSample}
         uniform vec3 sky,sun;
         uniform float day,range,start;uniform sampler2D photo;
+        float gcHash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+        float gcCloud(vec2 p){
+          vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          return mix(mix(gcHash(i),gcHash(i+vec2(1,0)),f.x),mix(gcHash(i+vec2(0,1)),gcHash(i+vec2(1,1)),f.x),f.y);
+        }
+        // Ravines, ledges and boulders that the coarse mesh does not have.
+        // Each size disappears when it is no longer larger than a pixel.
+        float gcRelief(vec2 p,vec3 seen){
+          return 9.*seen.x*gcCloud(p*.021)+3.6*seen.y*gcCloud(p*.07+7.)+1.1*seen.z*gcCloud(p*.27+3.);
+        }
         void main(){
           vec2 gcAcross=dFdx(plan),gcAlong=dFdy(plan);
           if(dist<start)discard;
+          float pixel=max(length(gcAcross),length(gcAlong));
+          vec3 seen=1.-smoothstep(vec3(9.,2.8,.7),vec3(42.,13.,3.4),vec3(pixel));
           vec3 slope=normalize(n);
-          float lit=.48+.68*max(0.,dot(slope,normalize(sun)));
-          vec3 colour=.008+pow(max(gcGroundColour(plan,gcAcross,gcAlong),vec3(.001)),vec3(.88));
+          if(slope.y<0.)slope=-slope;
+          float steep=1.-slope.y;
+          float here=gcRelief(plan,seen),rugged=.35+1.5*smoothstep(.02,.4,steep);
+          vec2 bump=vec2(gcRelief(plan+vec2(1.5,0.),seen),gcRelief(plan+vec2(0.,1.5),seen))-here;
+          vec3 facet=normalize(slope-rugged*.42*vec3(bump.x,0.,bump.y));
+          float lit=.40+.86*max(0.,dot(facet,normalize(sun)));
+          vec3 colour=.004+pow(max(gcGroundColour(plan,gcAcross,gcAlong),vec3(.001)),vec3(.95));
+          // Bare rock in level beds on the cliffs, and scattered bushes on
+          // the slopes that hold some earth.
+          float bed=gcCloud(vec2(altitude*.16+2.*gcCloud(plan*.011),dot(plan,vec2(.006,.004))));
+          float cliff=smoothstep(.16,.42,steep+.12*(bed-.5))*seen.x;
+          colour=mix(colour,colour*mix(vec3(.6,.56,.54),vec3(1.22,1.12,1.02),bed),.75*cliff);
+          float cover=.6*gcCloud(plan*.017+11.)+.4*gcCloud(plan*.06);
+          float bushes=smoothstep(.56,.74,gcCloud(plan*.31)*.6+gcCloud(plan*.13+5.)*.4+.3*(cover-.5));
+          colour=mix(colour,vec3(.036,.05,.022)+.22*colour,bushes*seen.z*(1.-cliff)*.8);
+          colour=mix(colour,colour*vec3(.62,.72,.5),smoothstep(.45,.75,cover)*(1.-cliff)*.5*seen.x);
+          colour*=.86+.3*gcCloud(plan*.045+19.)*seen.y+.12*(1.-seen.y);
           vec3 land=mix(vec3(.032,.16,.245),colour,smoothstep(-9.,-5.,altitude));
           float border=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
           vec3 aerial=texture2D(photo,vec2(uvGC.x,1.-uvGC.y)).rgb;

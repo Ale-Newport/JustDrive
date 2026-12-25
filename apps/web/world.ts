@@ -4,7 +4,12 @@ import {
   entranceTypes,
   entryShader,
 } from "./entrance.ts";
-import { asphaltGrain, roadAggregate, sampleAggregate } from "./aggregate.ts";
+import {
+  asphaltGrain,
+  roadAggregate,
+  roadTone,
+  sampleAggregate,
+} from "./aggregate.ts";
 import { partyWalls } from "./party-walls.ts";
 import {
   StreetWalls,
@@ -280,6 +285,7 @@ import { Roadside } from "../../core/roadside.ts";
 import { streetLamps } from "../../core/street-lamps.ts";
 import {
   type Front,
+  facesStreet,
   hasShops,
   rooftop,
   shops,
@@ -297,7 +303,7 @@ import {
 import { buried } from "../../core/bumps.ts";
 import { Pedestrian } from "./pedestrian.ts";
 import type { Walker } from "../../core/crossing.ts";
-import { Skyline, buildingHeight } from "./skyline.ts";
+import { Skyline, buildingHeight, terraces } from "./skyline.ts";
 import {
   buildSouth,
   southBuilding,
@@ -351,11 +357,24 @@ import {
 import type { StreetReflections } from "./reflections.ts";
 import { WetReflection, wetRoad } from "./weather.ts";
 import { streets, leafTexture } from "./streets.ts";
+import { buildPalms } from "./palms.ts";
+import {
+  Plaster,
+  houseFront,
+  frontages,
+  garageOf,
+  parapet,
+  housePaint,
+  paintSeed,
+  houseStyle,
+  plasterSurface,
+} from "./house.ts";
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
 import { streetBounds } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
+import { ledges, slitHeight } from "../../core/ledges.ts";
 import {
   Network,
   sharedWay,
@@ -394,6 +413,7 @@ export class Batch {
   pavement = new Pavement();
   glazing = new Glazing();
   walls = new StreetWalls();
+  plaster = new Plaster();
   rgb: number[] = [];
   color = new T.Color();
   cuts?: Volume[];
@@ -472,6 +492,30 @@ export class Batch {
       intervals[intervals.length - 1] = this.xyz.length;
     else intervals.push(from, this.xyz.length);
   }
+  // Take back the last wall, to build it again with openings.
+  retract(from: number) {
+    this.xyz.length = this.rgb.length = from;
+    const list = this.inward;
+    while (list.length && list[list.length - 2] >= from) list.length -= 2;
+    if (list.length && list[list.length - 1] > from)
+      list[list.length - 1] = from;
+  }
+  // Round post, thinner at the top.
+  post(a: V, b: V, r: number, R: number, c: number, sides = 7) {
+    const [x, y, z] = a,
+      [X, Y, Z] = b;
+    for (let k = 0; k < sides; k++) {
+      const u = (2 * Math.PI * k) / sides,
+        v = (2 * Math.PI * (k + 1)) / sides;
+      this.quad(
+        [x + r * Math.cos(v), y, z + r * Math.sin(v)],
+        [x + r * Math.cos(u), y, z + r * Math.sin(u)],
+        [X + R * Math.cos(u), Y, Z + R * Math.sin(u)],
+        [X + R * Math.cos(v), Y, Z + R * Math.sin(v)],
+        c,
+      );
+    }
+  }
   beam(a: V, b: V, r: number, c: number) {
     const [x, y, z] = a,
       [X, Y, Z] = b;
@@ -537,6 +581,7 @@ export class Batch {
       !this.architecture || !!(ortho || wet || paved || angled || oval);
     const glazed = this.glazing.bind(g);
     const fronts = this.walls.bind(g);
+    const plastered = this.plaster.bind(g);
     const m = new T.Mesh(
       g,
       new T.MeshLambertMaterial({
@@ -558,6 +603,7 @@ export class Batch {
       (sky ? "skylight-" : "") +
       (shade && !sky ? "canopy-" : "") +
       (fronts ? "street-walls-" : "") +
+      (plastered ? "plaster-" : "") +
       (glazed ? "glazed-" : "") +
       (panels ? "panels-" : paved ? "paving-" : "") +
       (extended ? "extended-" : "") +
@@ -625,6 +671,7 @@ export class Batch {
       }
       shader.vertexShader =
         (fronts ? "attribute vec4 front;" + wallVaryings : "") +
+        (plastered ? "attribute vec4 plaster; varying vec4 gcWall;\n" : "") +
         (glazed ? "attribute vec3 pane;" + paneVaryings : "") +
         (paved ? "attribute vec3 pavingType; varying vec3 gcPaving;\n" : "") +
         (ortho ? "attribute vec4 gcSmooth; varying vec3 gcSlope;\n" : "") +
@@ -635,12 +682,14 @@ export class Batch {
             (ortho ? "gcSlope=gcSmooth.xyz;" : "") +
             "gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
             (fronts ? wallVertex : "") +
+            (plastered ? "gcWall=plaster;" : "") +
             (glazed ? paneVertex : "") +
             (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
         (fronts || glazed ? roomShader + entryShader : "") +
         (fronts ? wallUniforms : "") +
+        (plastered ? "varying vec4 gcWall;\n" : "") +
         (glazed ? paneVaryings : "") +
         (paved ? "varying vec3 gcPaving;\n" : "#define gcPaving vec3(0.)\n") +
         (wet ? "#define WET_STREET\n" : "") +
@@ -655,6 +704,10 @@ export class Batch {
      float gcNoise(vec2 p){
        vec2 q=floor(p),u=fract(p);u=u*u*(3.0-2.0*u);
        return mix(mix(hash2(q),hash2(q+vec2(1,0)),u.x),mix(hash2(q+vec2(0,1)),hash2(q+vec2(1,1)),u.x),u.y);
+     }
+     float gcNoise(vec3 p){
+       float k=floor(p.y),u=p.y-k;u=u*u*(3.-2.*u);
+       return mix(gcNoise(p.xz+k*vec2(37.,17.)),gcNoise(p.xz+(k+1.)*vec2(37.,17.)),u);
      }
      ` +
         shader.fragmentShader.replace(
@@ -704,9 +757,7 @@ export class Batch {
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.15,.077),fade*gutter*.42*oil);
        }
        float base=gcNoise(surface*.33)*.41+gcNoise(surface*2.7)*.34+grain*.25;
-       diffuseColor.rgb*=.72+.57*base;
-       diffuseColor.rgb*=1.-.18*smoothstep(.76,.84,gcNoise(surface*vec2(.73,.18)));
-       if(vColor.r<.05) diffuseColor.rgb+=vec3(.017,.026,.037)*(.6+.4*base);
+       ${roadTone}
        if(onFondos){
           float axle=avenue.y>0.?1.71:-1.54;
           float rubber=1.-smoothstep(.085,.51,abs(abs(avenue.y-axle)-.762));
@@ -908,6 +959,9 @@ export class Batch {
        vec2 grid=abs(fract(paving)-.5);
        diffuseColor.rgb*=.71+.28*smoothstep(.008,.025+length(fwidth(surface)),min(grid.x,grid.y));
        diffuseColor.rgb*=.91+.14*hash2(floor(paving+.5));
+       // Cement tiles trodden for years, with the marks of the rain.
+       float trodden=gcNoise(surface*.83)*.55+gcNoise(surface*3.7)*.45;
+       diffuseColor.rgb*=(.66+.2*trodden)*vec3(1.,.985,.955);
        if(onHoya){
          bool housing=street.x>0.;
          float sideEnd=housing?${homeLength.toFixed(3)}:${parkEnd.toFixed(3)};
@@ -929,18 +983,26 @@ export class Batch {
        diffuseColor.rgb=gcTurf*(.49+1.07*clump);
      }
      ${fronts ? wallSurface : ""}
+     ${plastered ? plasterSurface : ""}
      diffuseColor.rgb*=.87+.17*grain+.10*gcNoise(surface*2.);
      ${
        road
          ? `if((abs(vColor.r-.323)<.006&&abs(vColor.g-.258)<.006)||distance(vColor.rgb,vec3(.175,.188,.054))<.009){
-      vec3 slope=normalize(cross(dFdx(gcPosition),dFdy(gcPosition)));
-      float upright=abs(slope.y);
+      // From the camera. Far from the origin of the map the coordinates are
+      // rounded to 4 mm, too coarse for the derivatives of one pixel.
+      vec3 slope=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+      float upright=abs(dot(slope,(viewMatrix*vec4(0.,1.,0.,0.)).xyz));
       #ifdef LOCAL_TERRAIN
       if(gcSlope.z>.5)upright=sqrt(max(.0,1.-dot(gcSlope.xy,gcSlope.xy)));
       #endif
-      vec2 uv=gcPosition.xz+gcPosition.yy*vec2(.52,-.72);
-      float blocks=.53*gcNoise(uv*.82)+.32*gcNoise(uv*3.1)+grain*.15;
-      float cover=.55*gcNoise(uv*.091)+.28*gcNoise(uv*.62)+blocks*.17;
+      // Noise in three dimensions. A projection smears it down the steep faces
+      // of a cutting.
+      vec2 uv=gcPosition.xz;
+      grain=mix(gcNoise(gcPosition*29.),.5,smoothstep(.012,.046,length(fwidth(gcPosition))));
+      // Each scale fades out before it is smaller than a pixel.
+      float texel=length(fwidth(gcPosition));
+      float blocks=.36*mix(gcNoise(gcPosition*.82),.5,smoothstep(.35,1.1,texel))+.36*mix(gcNoise(gcPosition*3.1),.5,smoothstep(.09,.3,texel))+grain*.28;
+      float cover=.55*gcNoise(uv*.091)+.28*gcNoise(gcPosition*.62)+blocks*.17;
       float layer=gcNoise(vec2(dot(gcPosition.xz,vec2(.19,.132)),gcPosition.y*.91+cover*.56));
       vec3 rock=mix(vec3(.065,.049,.043),vec3(.31,.22,.154),.46*blocks+.54*layer);
       rock*=.58+.64*smoothstep(.22,.6,blocks)+.33*grain;
@@ -961,12 +1023,12 @@ export class Batch {
        if(district<1.){
           // Stones, dry tufts and strata over the colour of the photograph.
           vec3 tone=aerial/max(lum,.03);
-          float stones=smoothstep(.58,.8,.62*gcNoise(surface*6.7)+.38*grain);
+          float stones=smoothstep(.58,.8,.62*gcNoise(gcPosition*6.7)+.38*grain);
           float tuft=smoothstep(.5,.74,.52*gcNoise(surface*1.7)+.48*gcNoise(surface*.39));
           vec3 open=tone*clamp(lum,.05,.25)*(.6+.42*blocks+.34*stones);
           open=mix(open,open*vec3(.66,.72,.42)+vec3(.012,.012,0.),.6*tuft);
           ground=mix(open,ground,district);
-          float wash=gcNoise(uv*.31),crack=gcNoise(uv*2.3+3.*wash);
+          float wash=gcNoise(gcPosition*.31),crack=gcNoise(gcPosition*vec3(1.3,2.9,1.3)+3.*wash);
           vec3 cliff=mix(vec3(.05,.041,.037),vec3(.23,.175,.13),clamp(.2*layer+.42*wash+.38*crack,0.,1.));
           cliff*=.62+.5*smoothstep(.2,.62,crack)+.34*grain;
           cliff=mix(cliff,tone*dot(cliff,vec3(.213,.715,.072)),.55);
@@ -1025,6 +1087,16 @@ export class Batch {
           extent*=smoothstep(44358.,44482.,gcPosition.x)*(1.-smoothstep(44650.,44691.,gcPosition.x));
           ground=mix(ground,sand340*(.6+.41*grain+.36*blocks),extent*.82);
           local=max(local,.92*extent);
+       }
+       if(district<1.){
+          // The same ravines and bushes as in the relief beyond the streets.
+          float pixelGC=max(length(gcAcross),length(gcAlong));
+          vec2 seenGC=1.-smoothstep(vec2(2.8,.7),vec2(13.,3.4),vec2(pixelGC));
+          float coverGC=.6*gcNoise(uv*.017+11.)+.4*gcNoise(uv*.06);
+          float bushGC=smoothstep(.56,.74,gcNoise(uv*.31)*.6+gcNoise(uv*.13+5.)*.4+.3*(coverGC-.5));
+          aerial*=mix(1.,.72+.36*gcNoise(uv*.07+7.)+.24*gcNoise(uv*.27+3.),seenGC.x);
+          aerial=mix(aerial,vec3(.036,.05,.022)+.22*aerial,bushGC*seenGC.y*.7*(1.-local));
+          aerial=mix(aerial,aerial*vec3(.62,.72,.5),smoothstep(.45,.75,coverGC)*.4);
        }
        aerial=mix(aerial,ground,local);
        diffuseColor.rgb=mix(diffuseColor.rgb, pow(max(aerial,vec3(.001)),vec3(mix(.88,.8,district)))*(.92+grain*.1)+vec3(mix(.008,.018,district)),.92*smoothstep(mix(.6,.54,district),mix(.8,.87,district),upright+(1.-district)*.12*(blocks-.5)));
@@ -1121,37 +1193,24 @@ type Corners = [Corner, Corner, Corner, Corner];
 const localVenues = (net: Network) => !!net.meta.files["tiles/45_11.gz"];
 const covers: Record<Cover, number> = {
   slab: 0xaaa79f,
-  kerb: 0xd4cfc5,
+  kerb: 0xb5b0a6,
   gutter: 0x76746e,
   road: 0x47494c,
   tactile: 0xa85c48,
   skirt: 0x897d6d,
+  soil: 0x9a8b65,
 };
 const asphalt = 0x47494c,
   stone = 0xaaa79f;
-function palm(b: Batch, x: number, y: number, z: number, h: number) {
-  b.beam([x, y - 0.35, z], [x + 0.26, y + h, z], 0.17, 0x806045);
-  for (let j = 0; j < 21; j++) {
-    const a = j * 2.39,
-      l = 1.6 + j * 0.064,
-      f = (t: number, d: number): V => [
-        x + 0.26 + l * t * Math.cos(a) - d * Math.sin(a),
-        y + h + (1 - j * 0.081) * t + 3 * t * (1 - t),
-        z + l * t * Math.sin(a) + d * Math.cos(a),
-      ];
-    for (let k = 0; k < 5; k++) {
-      const t = k / 5,
-        w = 0.29 * Math.sin(Math.PI * t);
-      b.quad(
-        f(t, -w),
-        f(t, w),
-        f(t + 0.2, w * 0.68),
-        f(t + 0.2, -w * 0.68),
-        [0x536e25, 0x839038, 0x355d2b][j % 3],
-      );
-    }
-  }
-}
+// Without a survey of its own.
+const ordinary = (raw: number[]) =>
+  !measured({ x: raw[1] / 10, z: raw[2] / 10 }) &&
+  !cemeteryRow(raw) &&
+  !hoyaBlock(raw) &&
+  !smallPart(raw) &&
+  !vilelaPart(raw) &&
+  !roofPart(raw) &&
+  !podium(raw);
 export function building(
   b: Batch,
   raw: number[],
@@ -1159,6 +1218,7 @@ export function building(
   near: boolean,
   shared?: ReadonlySet<number>,
   front?: Front,
+  tone?: number,
 ) {
   if (
     archResidence(b, raw, net, near) ||
@@ -1172,18 +1232,23 @@ export function building(
     corners.push(new T.Vector2(raw[j] / 10, raw[j + 1] / 10));
   const levels = corners.map((v) => net.height(v.x, v.y)),
     ground = Math.min(...levels) - 1;
-  const seed = Math.floor(raw[1] + raw[2]),
+  const seed = tone ?? paintSeed(raw),
     rand = rng(seed);
+  if (tone === undefined && ordinary(raw)) {
+    const steps = terraces(raw, net);
+    if (steps.length > 1) {
+      for (const part of steps)
+        building(b, part, net, near, undefined, front, seed);
+      return;
+    }
+  }
   const niches = cemeteryRow(raw),
     hoya = hoyaBlock(raw),
     h = buildingHeight(raw, net) - (hoya ? upperStep : 0),
     top = Math.max(...levels) + h;
   if (retailBuilding(b, raw, top, ground, near)) return;
-  const walls = [
-      0xead8b9, 0xdfd7c8, 0xe3b87c, 0xdda796, 0xf1eddd, 0xb7d3d5, 0xf5edd9,
-      0xd5c4aa,
-    ],
-    wall = niches ? 0xb9aa95 : hoya ? 0xe7cfac : walls[seed % walls.length];
+  let tiled = false;
+  const facing = niches ? 0xb9aa95 : hoya ? 0xe7cfac : housePaint(seed);
   const small = smallPart(raw),
     vilela = vilelaPart(raw),
     deck = roofPart(raw);
@@ -1204,20 +1269,41 @@ export function building(
         // The hills have tiles, the coast flat roofs.
         levels[0] < 260 ||
         seed % 5 < 2 ||
-        !tiledRoof(b, corners, top, seed)
+        !(tiled = tiledRoof(b, corners, top, seed))
       ) {
-        for (const [a, d, c] of triangles)
-          b.tri(roof[a], roof[d], roof[c], 0xcebead);
-        if (front) rooftop(b, corners, top, seed, wall);
+        // The upper face carries the normal, which keeps the roof out of its
+        // own shadow.
+        for (const [a, d, c] of triangles) {
+          const [p, q, r] = [roof[a], roof[d], roof[c]],
+            up = (q[2] - p[2]) * (r[0] - p[0]) > (q[0] - p[0]) * (r[2] - p[2]);
+          if (up) b.tri(p, q, r, 0xcebead);
+          else b.tri(p, r, q, 0xcebead);
+        }
+        if (front) rooftop(b, corners, top, seed, facing);
       }
   }
   const base = podium(raw);
   if (base) upperFloors(b, base, top, near);
-  for (let j = 0; j < corners.length; j++) {
-    const a = corners[j],
-      d = corners[(j + 1) % corners.length],
+  const stretches = frontages(ordinary(raw) ? corners : [], h, seed);
+  if (!stretches.length)
+    corners.forEach((a, side) => {
+      const to = a.distanceTo(corners[(side + 1) % corners.length]);
+      stretches.push({ side, from: 0, to, house: seed });
+    });
+  for (const [order, { side: j, from, to, house }] of stretches.entries()) {
+    const end = (j + 1) % corners.length,
+      length = corners[j].distanceTo(corners[end]);
+    if (to - from < 0.01) continue;
+    const a = from
+        ? corners[j].clone().lerp(corners[end], from / length)
+        : corners[j],
+      d =
+        to < length
+          ? corners[j].clone().lerp(corners[end], to / length)
+          : corners[end],
       w = a.distanceTo(d);
-    if (w < 0.01) continue;
+    const wall = house === seed ? facing : housePaint(house),
+      style = houseStyle(house, wall);
     const dx = (d.x - a.x) / w,
       dz = (d.y - a.y) / w;
     const f = (t: number, y: number, o = 0): V => [
@@ -1303,7 +1389,21 @@ export function building(
     }
     // Do not install a balcony, entrance or luminous room in the
     // adjoining building. Leave the exposed gable above its roof solid.
-    if (shared?.has(j)) continue;
+    if (shared?.has(j)) {
+      if (near)
+        b.plaster.add(
+          wallStart,
+          b.xyz.length,
+          0,
+          w,
+          ground,
+          top,
+          net.height((a.x + d.x) / 2, (a.y + d.y) / 2),
+          top,
+          style.key,
+        );
+      continue;
+    }
     const middle = net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5);
     // Where the street runs well below the house, the windows go on down.
     const layout = wallLayout(
@@ -1312,8 +1412,8 @@ export function building(
       top - middle,
     );
     const houseKey = frontageSeed(a.x, a.y, d.x, d.y),
-      left = levels[j],
-      right = levels[(j + 1) % levels.length];
+      left = from ? net.height(a.x, a.y) : levels[j],
+      right = to < length ? net.height(d.x, d.y) : levels[end];
     function balconySlab(x: number, y: number, out: number) {
       b.quad(
         f(x - 0.97, y),
@@ -1325,8 +1425,16 @@ export function building(
       panel(x - 0.97, x + 0.97, y - 0.19, y, out, 0xc0ad98);
       panel(x - 0.97, x + 0.97, y + 0.83, y + 0.89, out, 0x514b44);
     }
+    // Next to a tunnel the wall stays whole, with the windows on it.
+    const whole = !!b.cuts?.some(
+      (v) =>
+        Math.max(a.x, d.x) + 1 > v.minX &&
+        Math.min(a.x, d.x) - 1 < v.maxX &&
+        Math.max(a.y, d.y) + 1 > v.minZ &&
+        Math.min(a.y, d.y) - 1 < v.maxZ,
+    );
     if (!near) {
-      if (!b.cuts?.length)
+      if (!whole)
         b.walls.add(
           wallStart,
           b.xyz.length,
@@ -1341,7 +1449,7 @@ export function building(
         );
       // The balcony slab and outline affect the silhouette even where
       // the glass, shutters and inset frames are evaluated on the wall.
-      if (hoya && !b.cuts?.length)
+      if (hoya && !whole)
         for (let i = 0; i < layout.bays; i++) {
           const x = (w * (i + 0.5)) / layout.bays;
           for (let row = 0; row < 3; row++) {
@@ -1354,24 +1462,6 @@ export function building(
           }
         }
       continue;
-    }
-    for (const sign of [exterior]) {
-      panel(0, w, top - 0.24, top, 0.06 * sign, 0xf3ebdb);
-      // Split the footing at the height sampled for the doorway.
-      // Keep the cap below the lower window frame even on a steep slope.
-      const foot = (x: number, y: number) =>
-        f(x, Math.min(top - layout.height + 0.57, y + 0.59), 0.04 * sign);
-      const plinth = (u: number, v: number, p: number, q: number) =>
-        b.wallQuad(
-          f(u, ground, 0.04 * sign),
-          f(v, ground, 0.04 * sign),
-          foot(v, q),
-          foot(u, p),
-          0x92867c,
-          sign,
-        );
-      plinth(0, w * 0.5, left, middle);
-      plinth(w * 0.5, w, middle, right);
     }
     const count = layout.bays;
     const entrance = hoya ? w > 9 : layout.entrance;
@@ -1393,6 +1483,56 @@ export function building(
         -dx * exterior,
         houseKey,
       );
+    const level = (t: number) =>
+      t < w / 2
+        ? left + ((middle - left) * t * 2) / w
+        : middle + ((right - middle) * (2 * t - w)) / w;
+    const garage =
+      !!front &&
+      !hoya &&
+      !trade &&
+      facesStreet(
+        net,
+        (a.x + d.x) / 2,
+        (a.y + d.y) / 2,
+        dz * exterior,
+        -dx * exterior,
+      )
+        ? garageOf(style, layout, w, level)
+        : undefined;
+    // The openings are let into the wall, which is built again around them.
+    if (!hoya && !whole) b.retract(wallStart);
+    for (const sign of [exterior]) {
+      panel(0, w, top - 0.24, top, 0.06 * sign, hoya ? 0xf3ebdb : style.trim);
+      // Split the footing at the height sampled for the doorway.
+      // Keep the cap below the lower window frame even on a steep slope.
+      const foot = (x: number, y: number) =>
+        f(
+          x,
+          Math.min(
+            top - layout.height + 0.57,
+            y + (hoya ? 0.59 : style.skirting),
+          ),
+          0.04 * sign,
+        );
+      const plinth = (u: number, v: number, p: number, q: number) =>
+        b.wallQuad(
+          f(u, ground, 0.04 * sign),
+          f(v, ground, 0.04 * sign),
+          foot(v, q),
+          foot(u, p),
+          hoya ? 0x92867c : style.plinth,
+          sign,
+        );
+      const cuts = [0, w * 0.5, w];
+      if (garage) cuts.push(garage.l, garage.r);
+      cuts.sort((p, q) => p - q);
+      for (let k = 1; k < cuts.length; k++)
+        if (cuts[k - 1] !== garage?.l)
+          plinth(cuts[k - 1], cuts[k], level(cuts[k - 1]), level(cuts[k]));
+      if (front && !hoya && !tiled && h < 13)
+        parapet(b, f, style, w, top, sign);
+    }
     if (trade)
       shops(
         b,
@@ -1402,10 +1542,7 @@ export function building(
         w,
         count,
         entrance,
-        (t) =>
-          t < w / 2
-            ? left + ((middle - left) * t * 2) / w
-            : middle + ((right - middle) * (2 * t - w)) / w,
+        level,
         exterior,
         houseKey,
         dx,
@@ -1435,106 +1572,86 @@ export function building(
       );
       entranceMesh(b, f, panel, exterior, w * 0.5, middle, houseKey, floor);
     }
+    if (!hoya) {
+      houseFront(b, style, f, {
+        width: w,
+        ground,
+        top,
+        street: middle,
+        layout,
+        ends: [left, right],
+        exterior,
+        index: order,
+        entrance,
+        trade,
+        whole,
+        garage,
+        dx,
+        dz,
+      });
+      continue;
+    }
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
-      for (
-        let y = top - (hoya ? 2.63 : layout.sill);
-        y > top - (hoya ? h + 0.1 : layout.height);
-        y -= hoya ? 3.15 : layout.pitch
-      ) {
-        if (!hoya && !layout.rows) break;
-        if (trade && y < middle + 3.15) break;
-        if (
-          entrance &&
-          Math.abs(x - w * 0.5) < (hoya ? 1.5 : 1.77) &&
-          y < (hoya ? top - h + 2.45 : middle + 2.65)
-        )
+      for (let y = top - 2.63; y > top - h - 0.1; y -= 3.15) {
+        if (entrance && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
           continue;
-        const row = Math.round(
-          (top - y - (hoya ? 2.63 : layout.sill)) /
-            (hoya ? 3.15 : layout.pitch),
-        );
+        const row = Math.round((top - y - 2.63) / 3.15);
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
-        for (const sign of [exterior]) {
-          panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
-          const glass = b.xyz.length;
-          panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
-          if (b.xyz.length - glass === 18)
-            b.glazing.pane(glass, dx, dz, houseKey, i, row);
-          panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
-          panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
-          if (hoya) {
-            const drop = blindSlats(houseKey, i, row);
-            for (let k = 0; k < drop; k++) {
-              const sill = y + 1.57 - k * 0.097;
-              panel(
-                x - 0.65,
-                x + 0.65,
-                sill - 0.089,
-                sill,
-                sign * 0.134,
-                0xe1d7bc,
-              );
-            }
-            for (const side of [-0.78, 0.78]) {
-              b.quad(
-                f(x + side, y - 0.11),
-                f(x + side, y + 1.69),
-                f(x + side, y + 1.69, sign * 0.16),
-                f(x + side, y - 0.11, sign * 0.16),
-                0xb9a893,
-              );
-            }
-          }
-          if (hoya || ((i + seed) % 4 === 1 && w > 7 && y > middle + 2.8)) {
-            const depth = hoya ? 0.69 : 0.47;
-            balconySlab(x, y, sign * depth);
-            if (hoya) {
-              for (const side of [-0.97, 0.97]) {
-                const u = x + side;
-                b.quad(
-                  f(u, y - 0.19),
-                  f(u, y),
-                  f(u, y, sign * depth),
-                  f(u, y - 0.19, sign * depth),
-                  0xd3c0a9,
-                );
-                b.beam(
-                  f(u, y + 0.86, sign * depth),
-                  f(u, y + 0.86),
-                  0.026,
-                  0x514b44,
-                );
-                for (const d of [0.07, 0.32, 0.56])
-                  b.beam(
-                    f(u, y, sign * d),
-                    f(u, y + 0.86, sign * d),
-                    0.016,
-                    0x544d46,
-                  );
-              }
-            }
-            for (let u = -0.95; u <= 0.98; u += 0.31)
-              panel(
-                x + u - 0.016,
-                x + u + 0.016,
-                y,
-                y + 0.85,
-                sign * depth,
-                0x544d46,
-              );
-          }
-          panel(x - 0.8, x + 0.8, y - 0.12, y, sign * 0.16, 0xfcf1dc);
-          if (seed % 3 === 0)
-            panel(
-              x - 0.72,
-              x + 0.72,
-              y + 1.29,
-              y + 1.62,
-              sign * 0.14,
-              0x61786e,
+        const sign = exterior;
+        panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
+        const glass = b.xyz.length;
+        panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
+        if (b.xyz.length - glass === 18)
+          b.glazing.pane(glass, dx, dz, houseKey, i, row);
+        panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
+        panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
+        const drop = blindSlats(houseKey, i, row);
+        for (let k = 0; k < drop; k++) {
+          const sill = y + 1.57 - k * 0.097;
+          panel(x - 0.65, x + 0.65, sill - 0.089, sill, sign * 0.134, 0xe1d7bc);
+        }
+        for (const side of [-0.78, 0.78]) {
+          b.quad(
+            f(x + side, y - 0.11),
+            f(x + side, y + 1.69),
+            f(x + side, y + 1.69, sign * 0.16),
+            f(x + side, y - 0.11, sign * 0.16),
+            0xb9a893,
+          );
+        }
+        const depth = 0.69;
+        balconySlab(x, y, sign * depth);
+        for (const side of [-0.97, 0.97]) {
+          const u = x + side;
+          b.quad(
+            f(u, y - 0.19),
+            f(u, y),
+            f(u, y, sign * depth),
+            f(u, y - 0.19, sign * depth),
+            0xd3c0a9,
+          );
+          b.beam(f(u, y + 0.86, sign * depth), f(u, y + 0.86), 0.026, 0x514b44);
+          for (const d of [0.07, 0.32, 0.56])
+            b.beam(
+              f(u, y, sign * d),
+              f(u, y + 0.86, sign * d),
+              0.016,
+              0x544d46,
             );
         }
+        for (let u = -0.95; u <= 0.98; u += 0.31)
+          panel(
+            x + u - 0.016,
+            x + u + 0.016,
+            y,
+            y + 0.85,
+            sign * depth,
+            0x544d46,
+          );
+        panel(x - 0.8, x + 0.8, y - 0.12, y, sign * 0.16, 0xfcf1dc);
+        if (seed % 3 === 0)
+          panel(x - 0.72, x + 0.72, y + 1.29, y + 1.62, sign * 0.14, 0x61786e);
       }
     }
   }
@@ -1761,6 +1878,14 @@ export class World {
     // Neither on them nor on the roadway and its parking bays.
     return (x: number, z: number) =>
       !!field && (field.kerb(x, z).d < 0.35 || field.onPavement(x, z, -0.25));
+  }
+  // Height of the drawn ground of the open country above the streets' level.
+  groundOffset(x: number, z: number) {
+    const field = this.fieldAt({ x, z });
+    return Math.max(
+      field ? field.ground(x, z) : -Infinity,
+      -buried(this.net, x, z),
+    );
   }
   // Trees of the open country near the car, to run into.
   grove: readonly Trunk[] = [];
@@ -2238,6 +2363,18 @@ export class World {
       mesh.castShadow = true;
       group.add(mesh);
     }
+    // Palms of the ordinary streets. Their size is an estimate.
+    const palms: Parameters<typeof buildPalms>[2] = [],
+      palm = (_: Batch, x: number, y: number, z: number, h: number) => {
+        const node = Math.abs(Math.round(x * 7) * 31 + Math.round(z * 7) * 17);
+        palms.push({
+          node,
+          x,
+          y,
+          z,
+          estimate: { height: h, radius: 1.75 + 0.13 * h + (node % 5) * 0.09 },
+        });
+      };
     const sideways = !measured({ x: originX + 80, z: originZ + 80 });
     const field = sideways
       ? new StreetField(
@@ -2704,10 +2841,22 @@ export class World {
             )
           )
             return;
-          const color = cover === "road" && this.wet ? 0x343b40 : covers[cover];
-          const poly = cover === "road" ? [p, q, r] : gentle([p, q, r]);
-          for (let k = 2; k < poly.length; k++)
-            b.tri(at(poly[0]), at(poly[k - 1]), at(poly[k]), color);
+          const color =
+            cover === "road" && this.wet
+              ? 0x343b40
+              : cover === "soil" && H(p[0], p[2]) > 450
+                ? 0x747842
+                : covers[cover];
+          const poly =
+            cover === "road" || cover === "soil"
+              ? [p, q, r]
+              : gentle([p, q, r]);
+          const corners = poly.map(at),
+            tall = corners.map((v) => v[1]);
+          if (cover === "road" && Math.max(...tall) - Math.min(...tall) > 0.3)
+            for (const v of corners) v[1] = slitHeight(net, v[0], v[2], v[1]);
+          for (let k = 2; k < corners.length; k++)
+            b.tri(corners[0], corners[k - 1], corners[k], color);
         },
         trail,
       );
@@ -2919,7 +3068,8 @@ export class World {
       // Lamp posts stand next to the kerb and hang over the roadway.
       const lampPost = (d: number, q: number, half: number) => {
         const over = Math.sign(q) * half;
-        b.beam(f(d, q), f(d, q, 6.4), 0.065, 0x494e4a);
+        b.post(f(d, q), f(d, q, 0.62), 0.105, 0.095, 0x3f4441);
+        b.post(f(d, q, 0.62), f(d, q, 6.42), 0.078, 0.047, 0x4d524e);
         b.beam(
           f(d, q, 6.4),
           f(d, over - Math.sign(q) * 0.67, 6.8),
@@ -3146,6 +3296,8 @@ export class World {
             b.quad(p(d, u), p(end, u), p(end, v), p(d, v), color);
           } else panel(d, end, u, v, -drop, color);
           if (surface) b.pavement.add(start, b.xyz.length, surface, cos, sin);
+          else if (own && !homeSurface && b.xyz.length - start === 18)
+            b.pavement.lane(b.xyz.length, w / n, d, end, u + w / 2, v + w / 2);
           if (
             j &&
             !homeSurface &&
@@ -3597,6 +3749,63 @@ export class World {
           }
         }
       }
+      // Low concrete wall between two carriageways at different heights.
+      if (own)
+        for (const { from, to, side, gap, ends, drop } of ledges(net, i)) {
+          const centre = side * (w / 2 + clamp(gap / 2, -0.05, 0.6)),
+            [x, y, z] = f((from + to) / 2, centre);
+          if (!inside(x, z)) continue;
+          // It always stands on its own carriageway, whichever of the two is
+          // nearer to the wall.
+          const lane = side * (w / 2 - 0.3),
+            at = (d: number, q: number, h: number): V => {
+              const p = f(d, lane),
+                o = f(d, q);
+              return [o[0], net.roadHeight({ x: p[0], z: p[2] }, i) + h, o[2]];
+            };
+          const [m, n] = ends.map(
+              (g) => side * (w / 2 + clamp(g / 2, -0.05, 0.6)),
+            ),
+            half = side * 0.11,
+            foot = (k: number) => -Math.max(0, drop[k]) - 0.3,
+            // It fades out where both meet.
+            top = (k: number) => clamp(drop[k] - 0.05, 0.02, 0.42),
+            [u, v, s, t] = [foot(0), foot(1), top(0), top(1)];
+          b.quad(
+            at(from, m + half, u),
+            at(to, n + half, v),
+            at(to, n + half, t),
+            at(from, m + half, s),
+            0x9a968c,
+          );
+          b.quad(
+            at(from, m - half, -0.3),
+            at(to, n - half, -0.3),
+            at(to, n - half, t),
+            at(from, m - half, s),
+            0x9a968c,
+          );
+          b.quad(
+            at(from, m - half, s),
+            at(to, n - half, t),
+            at(to, n + half, t),
+            at(from, m + half, s),
+            0xaaa69b,
+          );
+          for (const [d, k, c] of [
+            [from, 0, m],
+            [to, 1, n],
+          ])
+            b.quad(
+              at(d, c - half, foot(k)),
+              at(d, c + half, foot(k)),
+              at(d, c + half, top(k)),
+              at(d, c - half, top(k)),
+              0x9a968c,
+            );
+          if (field && Math.min(...drop) > 0.35)
+            barriers.push({ x, y, z, yaw, length: to - from, width: 0.22 });
+        }
       for (const signed of r[4] ? [i] : [i, -i]) {
         const control = applies(net, signed);
         if (!control || l < 1) continue;
@@ -3789,7 +3998,7 @@ export class World {
               0xeee9da,
             );
         } else {
-          b.beam(base, top, 0.046, 0x777e84);
+          b.post(base, top, 0.034, 0.034, 0x8b9196, 6);
           const canvas = document.createElement("canvas");
           canvas.width = canvas.height = 128;
           const ctx = canvas.getContext("2d")!,
@@ -4006,6 +4215,7 @@ export class World {
     }
     b.relief = undefined;
     await rest();
+    buildPalms(group, props, palms, Math.min(1, this.quality), this.sway);
     this.footprints.set(sector, footprints);
     if (cars.length) {
       this.rows.set(sector, cars);

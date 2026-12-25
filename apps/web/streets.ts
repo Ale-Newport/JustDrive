@@ -156,11 +156,11 @@ export function leafTexture() {
         );
     } else {
       // Tapered leaf pairs grow along the terminal shoots.
-      for (let j = 0; j < 26; j++) {
+      for (let j = 0; j < 19; j++) {
         const s = r() * 6.28,
           rad = r() * 34;
-        const light = 33 + Math.floor(r() * 36) - Math.floor(v / 21);
-        const hue = 61 + r() * 43;
+        const light = 20 + Math.floor(r() * 34) - Math.floor(v / 34);
+        const hue = 64 + r() * 38;
         const h = 1.5 + r() * 2.9,
           w = 4 + r() * 8;
         const along = Math.cos(s),
@@ -1196,12 +1196,14 @@ export function streets(
             ? 24
             : felo || onRing || hoya || lakeside || fondos
               ? 16
-              : 9;
+              : quality === 2
+                ? 15
+                : 9;
       const tint = new T.Color()
         .setHSL(
           (hoya ? 0.214 : 0.19) + rand() * 0.08,
-          0.19 + rand() * 0.16,
-          0.46 + rand() * 0.19,
+          0.16 + rand() * 0.15,
+          0.42 + rand() * 0.17,
           T.SRGBColorSpace,
         )
         .multiplyScalar(felo || onRing ? 1.26 : hoya ? 1.32 : 1.69);
@@ -1846,7 +1848,7 @@ export function streets(
               // a zero length vector at the centre or on a grazing face.
               vec3 radial=gcTwig.xyz*vec3(1.,1.34,1.);
               float offsetGC=length(radial);
-              float wrapGC=.78*smoothstep(.04,.77,offsetGC);
+              float wrapGC=.58*smoothstep(.04,.77,offsetGC);
               vec3 outGC=mat3(viewMatrix)*radial/max(offsetGC,.001);
               vec3 perturbed=mix(normal,outGC,wrapGC);
               normal=length(perturbed)>.012?normalize(perturbed):normal;
@@ -1858,7 +1860,11 @@ export function streets(
               float neutralGC=dot(albedoGC,vec3(.22,.71,.07));
               albedoGC=mix(albedoGC,vec3(neutralGC),.19+.23*occludedGC);
               diffuseColor.rgb=albedoGC*mix(vec3(.64,.83,1.02),vec3(1.11,1.06,.92),upperGC);
-              diffuseColor.rgb*=.92+.11*shellGC-.30*occludedGC;
+              diffuseColor.rgb*=.86+.24*shellGC-.42*occludedGC;
+              // Each shoot has its own age and place in the crown.
+              vec3 cellGC=floor(gcTwig.xyz*3.1+37.);
+              float shootGC=fract(sin(dot(cellGC,vec3(12.99,78.23,37.72)))*43758.55);
+              diffuseColor.rgb*=.78+.42*shootGC;
             }
             `,
           )

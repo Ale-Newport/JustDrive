@@ -61,7 +61,7 @@ function atlas() {
     for (let n = 0; n < 34; n++) {
       const b = r() * 6.2832,
         l = 26 + 40 * r();
-      g.strokeStyle = `hsl(${78 + 22 * r()} ${24 + 14 * r()}% ${30 + 32 * r()}%)`;
+      g.strokeStyle = `hsl(${78 + 22 * r()} ${20 + 13 * r()}% ${24 + 30 * r()}%)`;
       g.lineWidth = 1.7 + 1.1 * r();
       g.beginPath();
       g.moveTo(x, y);
@@ -77,13 +77,13 @@ function atlas() {
   g.restore();
   // A frond from left to right, with leaflets on both sides.
   at(0, 1);
-  for (let k = 0; k < 128; k++) {
-    const u = k / 128,
+  for (let k = 0; k < 68; k++) {
+    const u = k / 68,
       x = 14 + 484 * u,
       l = (46 + 178 * Math.sin(Math.PI * Math.min(1, 0.16 + u * 0.86))) * 0.98;
     for (const s of [-1, 1]) {
-      g.strokeStyle = `hsl(${76 + 16 * r()} ${28 + 12 * r()}% ${34 + 28 * r()}%)`;
-      g.lineWidth = 5.4 - 2.6 * u;
+      g.strokeStyle = `hsl(${74 + 18 * r()} ${22 + 11 * r()}% ${25 + 26 * r()}%)`;
+      g.lineWidth = 4.9 - 2.2 * u;
       g.beginPath();
       g.moveTo(x, 256);
       g.quadraticCurveTo(
@@ -545,6 +545,8 @@ export class Vegetation {
       x: number,
       z: number,
     ) => ((x: number, z: number) => boolean) | undefined,
+    // The ground is drawn a little below the level of the streets.
+    private drop: (x: number, z: number) => number,
   ) {
     this.reach = reaches[quality].map((r) => Math.min(r, limit));
     this.close = quality === 2 ? 105 : quality ? 70 : 34;
@@ -758,6 +760,7 @@ export class Vegetation {
         layer,
         paved ? (x, z, m) => paved(x, z) || covers(x, z, m) : covers,
       );
+      for (const o of list) o.y += this.drop(o.x, o.z);
       this.patches.set(key, list);
     }
     return list;

@@ -118,6 +118,7 @@ const composite =
    uniform sampler2D bloom;uniform bool showBloom;
   #endif
   uniform vec2 aoSize;
+  uniform float contrast;
   void main(){
     vec3 color=texture2D(colorBuffer,uv0).rgb;
     float d=metres(uv0);
@@ -163,6 +164,10 @@ const composite =
     #ifdef WINDSCREEN
       color=wetView(color,uv0,d);
     #endif
+    // By day, a film curve: deeper shadows and brighter lights around a
+    // middle grey that stays where it was.
+    float middle=dot(color,vec3(.2126,.7152,.0722));
+    color*=clamp(pow(max(middle,.004)/.19,.17*contrast),.55,1.22);
     // Roll off the brightest component and apply the same gain to all
     // channels. Reserve a little headroom for the final saturation pass.
     float peak=max(color.r,max(color.g,color.b));
@@ -204,6 +209,9 @@ export class Lighting {
   }
   setBloom(active: boolean) {
     this.finish.uniforms.showBloom.value = active;
+  }
+  setContrast(value: number) {
+    this.finish.uniforms.contrast.value = value;
   }
   private haloReady = false;
   private halo?: {
@@ -307,6 +315,7 @@ export class Lighting {
         disc: { value: new T.Vector3() },
         tangentSize: { value: new T.Vector2() },
         aoSize: { value: new T.Vector2() },
+        contrast: { value: 0 },
       },
     });
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2), this.visibility);
