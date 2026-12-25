@@ -12,12 +12,38 @@ export function mirrorCamera(side: Glass) {
   return new T.PerspectiveCamera(fov, aspect, side ? 0.15 : 0.12, 650);
 }
 
-// The render target is linear. Apply the tint and the occlusion of the
+// Without the HDR image the scene is drawn with the colours of the screen. A
+// view that keeps them in the same form shares every program with it, instead
+// of compiling a second copy of each one.
+export function likeScreen(target: T.WebGLRenderTarget) {
+  target.texture.colorSpace = T.SRGBColorSpace;
+  // The renderer only heeds the colour space of a target with this mark.
+  Object.assign(target, { isXRRenderTarget: true });
+}
+const encoded = (map: T.Texture) => map.colorSpace === T.SRGBColorSpace;
+// Video of a view on a screen of the cabin.
+export function feedMaterial(map: T.Texture) {
+  const material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
+  if (encoded(map)) {
+    material.customProgramCacheKey = () => "feed";
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        "diffuseColor *= sRGBTransferEOTF(texture2D(map, vMapUv));",
+      );
+    };
+  }
+  return material;
+}
+
+// The glass works with linear light. Apply the tint and the occlusion of the
 // rubber lip before the cabin passes through the display transform.
 export function glassMaterial(map: T.Texture, outer: boolean) {
   const material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
   const focus = { value: 0 };
   material.userData.focus = focus;
+  const raw = encoded(map);
+  material.customProgramCacheKey = () => (raw ? "glass-encoded" : "glass");
   material.onBeforeCompile = (shader) => {
     shader.uniforms.guideMirror = focus;
     shader.uniforms.convexMirror = { value: outer ? 1 : 0 };
@@ -30,7 +56,8 @@ export function glassMaterial(map: T.Texture, outer: boolean) {
       vec2 r = abs(p);
       float rim = max(r.x, r.y);
       vec2 lens = p * (1.0 - convexMirror * 0.046 * smoothstep(0.20,0.65,rim) * (1.0-rim*rim));
-      vec3 silver = texture2D(map, lens * 0.5 + 0.5).rgb;
+      vec4 image = texture2D(map, lens * 0.5 + 0.5);
+      vec3 silver = ${raw ? "sRGBTransferEOTF(image)" : "image"}.rgb;
       silver *= mix(vec3(0.94,0.96,0.97),vec3(0.81,0.92,0.96),convexMirror);
       silver *= 1.0 - 0.46*smoothstep(0.87,1.0,rim);
       silver += 0.006 + 0.014*pow(max(p.y,0.0),5.0);

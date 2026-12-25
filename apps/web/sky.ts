@@ -26,16 +26,18 @@ void main(){
  vec2 plane=ray.xz/(v+.065);
  // Fine streaks and a lower broken layer move at different speeds.
  vec2 upper=(plane-advection*clockTime/2900.)*vec2(.73,2.7)+vec2(.002*clockTime,.3);
- float ice=noise(upper)*.62+noise(upper*2.7)*.25+noise(upper*5.7)*.13;
+ // There are none below the horizon.
+ bool aloft=ray.y>0.;
+ float ice=aloft ? noise(upper)*.62+noise(upper*2.7)*.25+noise(upper*5.7)*.13 : 0.;
  float cirrus=smoothstep(.57,.84,ice)*smoothstep(.01,.27,v);
  radiance=mix(radiance,vec3(.83,.88,.93)*dayLight,cirrus*.25*clear);
  vec2 uv=plane*1.14+(length(advection)>.1 ? -advection/1100. : vec2(.0009,.006))*clockTime;
- float cloud=clouds(uv);
+ float cloud=aloft ? clouds(uv) : 0.;
  float horizon=smoothstep(.0,.15,v);
  float dens=smoothstep(.735-cover,.914-cover,cloud)*horizon;
  // A second sample towards the light estimates the shadow below a crest.
  vec2 delta=lightDir.xz-ray.xz*lightDir.y/(v+.065);
- float neighbor=clouds(uv+.136*delta);
+ float neighbor=dens>0. ? clouds(uv+.136*delta) : cloud;
  float crest=smoothstep(-.04,.119,cloud-neighbor);
  float optical=smoothstep(.62-cover*.55,.84,neighbor*.53+cloud*.47);
  vec3 shadow=mix(vec3(.29,.375,.492),vec3(.118,.156,.186),1.-clear);

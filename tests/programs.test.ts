@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { feedMaterial, glassMaterial, likeScreen } from "../apps/web/mirror.ts";
+import { programsReady, requestPrograms } from "../apps/web/programs.ts";
+
+test("los materiales se piden para cada destino y se restaura el anterior aunque falle", () => {
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(),
+    previous = new T.WebGLCubeRenderTarget(128),
+    mirror = new T.WebGLRenderTarget(64, 32);
+  const state = {
+    target: previous as T.WebGLRenderTarget | null,
+    face: 2,
+    mip: 1,
+  };
+  const asked: (T.WebGLRenderTarget | null)[] = [];
+  let failure = false;
+  const renderer = {
+    getRenderTarget: () => state.target,
+    getActiveCubeFace: () => state.face,
+    getActiveMipmapLevel: () => state.mip,
+    setRenderTarget: (target: T.WebGLRenderTarget | null, face = 0, mip = 0) =>
+      Object.assign(state, { target, face, mip }),
+    compile: (world: T.Object3D, eye: T.Camera) => {
+      assert.equal(world, scene);
+      assert.equal(eye, camera);
+      if (failure) throw Error("Ensayo de enlace");
+      asked.push(state.target);
+    },
+  } as unknown as T.WebGLRenderer;
+  const ask = () => requestPrograms(renderer, scene, camera, [mirror, null]);
+  ask();
+  assert.deepEqual(asked, [mirror, null]);
+  assert.deepEqual(state, { target: previous, face: 2, mip: 1 });
+  failure = true;
+  assert.throws(ask, /Ensayo de enlace/);
+  assert.deepEqual(state, { target: previous, face: 2, mip: 1 });
+  previous.dispose();
+  mirror.dispose();
+});
+
+test("la espera avanza con los programas terminados y no dura para siempre", async () => {
+  let clock = 0;
+  const pause = async () => void clock++;
+  const list = [3, 1, 2].map((n) => ({ isReady: () => clock >= n }));
+  const seen: number[] = [];
+  assert.ok(
+    await programsReady(
+      () => list,
+      (x) => seen.push(x),
+      pause,
+    ),
+  );
+  assert.deepEqual(
+    seen.map((x) => Math.round(3 * x)),
+    [0, 1, 2, 3],
+  );
+  // Without the extension there is nothing to ask.
+  assert.ok(
+    await programsReady(
+      () => [{}],
+      () => {},
+      pause,
+    ),
+  );
+  const stuck = [{ isReady: () => false }];
+  assert.equal(
+    await programsReady(
+      () => stuck,
+      () => {},
+      pause,
+      5,
+    ),
+    false,
+  );
+});
+
+test("un retrovisor con los colores de la pantalla vuelve a luz lineal en su cristal", () => {
+  const compiled = (material: T.Material) => {
+    const shader = {
+      uniforms: {},
+      vertexShader: "",
+      fragmentShader: "#include <map_fragment>",
+    };
+    material.onBeforeCompile(
+      shader as unknown as T.WebGLProgramParametersWithUniforms,
+      undefined as unknown as T.WebGLRenderer,
+    );
+    return shader.fragmentShader;
+  };
+  const linear = new T.WebGLRenderTarget(64, 32),
+    screen = new T.WebGLRenderTarget(64, 32);
+  likeScreen(screen);
+  for (const make of [
+    (map: T.Texture) => glassMaterial(map, true),
+    feedMaterial,
+  ]) {
+    const plain = make(linear.texture),
+      encoded = make(screen.texture);
+    assert.doesNotMatch(compiled(plain), /sRGBTransferEOTF/);
+    assert.match(compiled(encoded), /sRGBTransferEOTF/);
+    // Both cannot share a program: only one of them decodes the picture.
+    assert.notEqual(
+      plain.customProgramCacheKey(),
+      encoded.customProgramCacheKey(),
+    );
+    plain.dispose();
+    encoded.dispose();
+  }
+  linear.dispose();
+  screen.dispose();
+});

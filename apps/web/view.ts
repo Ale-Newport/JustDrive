@@ -28,6 +28,7 @@ import { signLight } from "./road-furniture.ts";
 import { sight, type Glass } from "../../core/mirrors.ts";
 import {
   glassMaterial,
+  likeScreen,
   mirrorCamera,
   inspectGlass,
   MirrorRefresh,
@@ -44,6 +45,7 @@ import { ReverseScreen } from "./reverse.ts";
 import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
 import { Lighting } from "./lighting.ts";
+import { programsReady, requestPrograms } from "./programs.ts";
 import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
@@ -295,12 +297,15 @@ export class View {
           },
           cover: { value: [0.19, 0.47, 0.59, 0.65, 0.36][s.weather] },
         },
+        // At the far end of the depth range, behind everything.
         vertexShader:
-          "varying vec3 point;void main(){point=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+          "varying vec3 point;void main(){point=position;gl_Position=(projectionMatrix*modelViewMatrix*vec4(position,1.)).xyww;}",
         fragmentShader: atmosphere,
       }),
     );
-    this.sky.renderOrder = -10;
+    // Last of the solid objects. Its clouds are expensive and most of it is
+    // hidden behind the streets, the car and the cabin.
+    this.sky.renderOrder = 10;
     this.scene.add(this.sky);
     if (s.quality > 0 && s.weather !== 3) {
       this.horizon = new Horizon(
@@ -484,6 +489,9 @@ export class View {
       stitch,
     );
     this.occupant = seatedDriver(this.cabin, this.wheel, steeringRadius);
+    if (!this.lighting)
+      for (const target of [this.mirror, ...this.sideMirrors])
+        likeScreen(target);
     const mirror = new T.Mesh(
       new T.PlaneGeometry(0.239, 0.062),
       glassMaterial(this.mirror.texture, false),
@@ -516,7 +524,12 @@ export class View {
     };
     display(this.panel, 0, -0.151, -0.441, 0.289, 0.109);
     const displayMap = display(this.dash, 0.33, -0.151, -0.433, 0.242, 0.142);
-    this.reverse = new ReverseScreen(this.cabin, displayMap, s.quality);
+    this.reverse = new ReverseScreen(
+      this.cabin,
+      displayMap,
+      s.quality,
+      !this.lighting,
+    );
     this.dash.image.height = 300;
     for (const [i, x] of [0.257, 0.337, 0.417].entries()) {
       const dial = new T.Mesh(
@@ -714,7 +727,7 @@ export class View {
   // the same shader variants. Exercise their real render paths at t=0 before
   // accepting input. Compiling scene materials alone misses the mirror pass.
   private stage?: (name: string) => void;
-  private queueMaterials = false;
+  private linking = false;
   async prepareCameras(
     car: Vehicle,
     actors: Participant[],
@@ -751,8 +764,19 @@ export class View {
       window as Window & { startupTrace?: { start: (name: string) => void } }
     ).startupTrace;
     try {
+      // With the lights of the first view, but without drawing it.
+      progress("Preparando materiales", 0);
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      trace?.start("link");
+      this.mode = 0;
+      this.linking = true;
+      this.render(car, actors, 0, lights);
+      await programsReady(
+        () => this.renderer.info.programs ?? [],
+        (done) => progress("Preparando materiales", 0.6 * done),
+      );
       for (const [i, [name, camera, lever]] of stages.entries()) {
-        progress(name, (i + 1) / (stages.length + 1));
+        progress(name, 0.6 + (0.4 * (i + 1)) / (stages.length + 1));
         // Yield for a paint before submitting the next set of draw calls.
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => setTimeout(resolve, 0)),
@@ -764,7 +788,6 @@ export class View {
           this.stage = (phase) => trace.start(camera + " " + phase);
           this.stage("scene");
         }
-        this.queueMaterials = i === 0;
         this.render(car, actors, 0, lights);
         this.stage?.("present");
       }
@@ -1325,16 +1348,16 @@ export class View {
       uniforms.across.value = sweep.side;
     }
     this.cabin.visible = false;
-    if (this.queueMaterials && this.lighting) {
-      this.queueMaterials = false;
-      this.stage?.("link");
-      this.lighting.queueMaterials(
+    if (this.linking) {
+      this.linking = false;
+      requestPrograms(
         renderer,
         this.scene,
         cam,
-        this.cabin,
-        world.root,
+        // The screen shares them when there is no HDR image.
+        [this.mirror],
       );
+      return;
     }
     this.stage?.("environment");
     this.reflections?.render(

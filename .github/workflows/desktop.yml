@@ -14,7 +14,7 @@ jobs:
           - os: macos-26-intel
             suffix: darwin-x64.zip
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 12
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,11 +46,13 @@ jobs:
           if (!(Test-Path "$dir/resources/app/dist/palmas/mdt.bin")) { throw 'Falta el MDT' }
           if (!(Test-Path "$dir/Uninstall.exe")) { throw 'Falta el desinstalador' }
           node tools/desktop-test.mjs "$dir/JustDrive.exe"
-          if ($LASTEXITCODE -ne 0) { throw 'Fallo durante la conducción' }
+          $drive = $LASTEXITCODE
           Set-Content -Path "$dir/personal.txt" -Value 'Conservar'
           Start-Process -FilePath "$dir/Uninstall.exe" -ArgumentList '/S' -Wait
           Start-Sleep -Seconds 4
           if ((Test-Path "$dir/JustDrive.exe") -or !(Test-Path "$dir/personal.txt")) { throw 'Desinstalación incorrecta' }
+          Write-Output 'Desinstalación correcta: conserva el archivo ajeno'
+          if ($drive -ne 0) { throw 'Fallo durante la conducción' }
       - name: Verificar paquete Intel y conducir
         if: runner.os == 'macOS'
         run: |

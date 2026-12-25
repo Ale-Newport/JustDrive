@@ -355,9 +355,13 @@ La opción `--trace-menu` del [ensayo de escritorio](../tools/benchmark-desktop.
 
 ## Preparación de materiales de la cabina y del firme
 
-Cuando está activa la iluminación HDR, la [primera preparación de cámaras](../apps/web/view.ts) solicita el enlace de los materiales de cabina y de una malla visible por cada variante de pavimento cargada. [El renderizador](../apps/web/lighting.ts) usa el destino HDR y la iluminación real de la escena. El controlador puede así trabajar en los enlaces mientras se calculan los reflejos. El resto de cámaras y la comprobación de programas conservan sus pasadas. Se restaura el destino anterior, incluida la cara y el nivel de mipmap, incluso si falla la compilación.
+La tarjeta gráfica tiene que traducir cada material antes de dibujarlo por primera vez, y Three.js espera a cada uno por turno. Con la isla completa eran unos noventa. Al arrancar se [piden todos a la vez](../apps/web/programs.ts), se espera sin bloquear el navegador y después se preparan las cámaras. Se restaura el destino anterior, incluida la cara y el nivel de mipmap, incluso si falla la compilación. Un material que no responda en unos tres minutos se deja para el primer dibujo.
 
-La [prueba de restauración](../tests/lighting-queue.test.ts) utiliza un renderizador de prueba. Las mediciones reales de la [salida desde Diego](pruebas.md#preparación-de-la-calle-en-diego-betancor-suárez) se obtienen con Electron y el registro de programas activado.
+Sin iluminación HDR, los retrovisores y la cámara de marcha atrás usaban luz lineal y la pantalla usaba sus propios colores, así que casi todos los materiales se traducían dos veces. Ahora esas [vistas guardan los colores de la pantalla](../apps/web/mirror.ts) y el cristal deshace la conversión antes de aplicar su tinte. Con iluminación HDR no hacía falta, porque los espejos y la imagen ya compartían la luz lineal.
+
+El [cielo](../apps/web/sky.ts) se dibuja el último de los objetos opacos, al fondo del rango de profundidad. Sus nubes son lo más caro de la escena y así solo se calculan donde no las tapan la calle, el coche o la cabina. Por debajo del horizonte no se calculan.
+
+La [prueba de preparación](../tests/programs.test.ts) utiliza un renderizador de prueba. Los tiempos con una tarjeta gráfica real están en [pruebas](pruebas.md#primer-arranque).
 
 ## Segunda llegada al paso y vehículos largos
 

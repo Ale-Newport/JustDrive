@@ -1,6 +1,6 @@
 # Estado de JustDrive
 
-**Versión 0.4.0 en la web y en las aplicaciones de Windows y macOS. Entrega integral pendiente.** [Web](https://ale-newport.github.io/JustDrive/) · [Distribución](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.4.0) · [Datos de Las Palmas y pruebas](docs/palmas.md). La red sigue en map-261220. La capa lp-1 se distribuye con el código y [gc-mdt-1](docs/relieve.md) se descarga por separado durante la preparación. Los recursos y modelos son originales o proceden de las fuentes indicadas. Sigue pendiente alcanzar el nivel de calidad visual, dinámica y de contenidos solicitado.
+**Versión 0.4.1 en la web y en las aplicaciones de Windows y macOS. Entrega integral pendiente.** [Web](https://ale-newport.github.io/JustDrive/) · [Distribución](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.4.1) · [Datos de Las Palmas y pruebas](docs/palmas.md). La red sigue en map-261220. La capa lp-1 se distribuye con el código y [gc-mdt-1](docs/relieve.md) se descarga por separado durante la preparación. Los recursos y modelos son originales o proceden de las fuentes indicadas. Sigue pendiente alcanzar el nivel de calidad visual, dinámica y de contenidos solicitado.
 
 ## Estado de los criterios de entrega
 
@@ -46,7 +46,7 @@ La revisión cambia todas las calles del mapa, no una zona. En **Conducción lib
 
 ![Avenida de Canarias en Vecindario, con comercios y aceras en el simulador](docs/media/isla-comercios.jpg)
 
-Pasaron la compilación, 888 pruebas de Node y cuatro de Python. El coche llegó a [los 21 municipios](docs/pruebas.md#rasantes-túneles-y-puentes-de-toda-la-isla) en seco y con lluvia sin recolocaciones. Se condujo en Chrome, Edge y WebKit. Firefox queda sin probar.
+Pasaron la compilación, 890 pruebas de Node y cuatro de Python. El coche llegó a [los 21 municipios](docs/pruebas.md#rasantes-túneles-y-puentes-de-toda-la-isla) en seco y con lluvia sin recolocaciones. Se condujo en Chrome, Edge y WebKit. Firefox queda sin probar. El [primer arranque](docs/pruebas.md#primer-arranque) baja a unos 4 s en calidad baja y 5 en alta en el equipo de pruebas. En un equipo sin tarjeta gráfica el simulador no es utilizable.
 
 Los recorridos, las filas de coches aparcados, la anchura de las aceras, las alturas, las barreras, los comercios y el sitio de cada planta y cada cartel son estimaciones. No se han medido en la calle. Quedan cuatro cruces con poca altura y un solape entre carrocerías en 736 km de tráfico simulado. La posición de los postes y los tiempos de los semáforos no se ven en la foto. El aspecto sigue por debajo del de un simulador comercial como Euro Truck Simulator 2, con fachadas y vehículos generados por programa.
 

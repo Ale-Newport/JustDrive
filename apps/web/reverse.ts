@@ -3,6 +3,7 @@ import { type Network } from "../../core/network.ts";
 import { offset, bumperAt } from "../../core/parking.ts";
 import { type Scan } from "../../core/proximity.ts";
 import { type Vehicle, cars } from "../../core/vehicle.ts";
+import { feedMaterial, likeScreen } from "./mirror.ts";
 
 // The scene and the overlay share one projection. Mirroring both gives the
 // driver the same left/right convention as the interior mirror.
@@ -17,7 +18,9 @@ export class ReverseScreen {
     parent: T.Group,
     private navigation: T.Mesh,
     private quality: number,
+    direct = false,
   ) {
+    if (direct) likeScreen(this.feed);
     this.canvas.width = 512;
     this.canvas.height = 300;
     this.overlay.colorSpace = T.SRGBColorSpace;
@@ -25,7 +28,7 @@ export class ReverseScreen {
     this.screen.position.copy(navigation.position);
     const video = new T.Mesh(
       navigation.geometry,
-      new T.MeshBasicMaterial({ map: this.feed.texture, side: T.DoubleSide }),
+      feedMaterial(this.feed.texture),
     );
     video.scale.x = -1;
     this.screen.add(video);

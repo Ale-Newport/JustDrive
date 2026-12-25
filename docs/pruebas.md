@@ -69,6 +69,21 @@ Después se añadieron las farolas de las calles con aparcamiento a los dos lado
 
 ![Avenida de Gran Canaria de noche, con farolas y coches aparcados en el simulador](media/isla-noche.jpg)
 
+### Primer arranque
+
+La 0.4.1 [pide todos los materiales a la vez](ingenieria.md#preparación-de-materiales-de-la-cabina-y-del-firme). Se midió desde que se pulsa el botón de conducir hasta que aparece la calle, en un MacBook con M2 Max, con Chrome recién abierto y sin materiales guardados. Son tres cargas de cada versión, alternadas.
+
+| Calidad | 0.4.0 | 0.4.1 | Materiales |
+|---|---:|---:|---:|
+| Baja | 6,0 a 11,8 s | 3,6 a 4,4 s | de 91 a 61 |
+| Alta | 7,1 a 8,6 s | 4,8 a 5,0 s | de 86 a 85 |
+
+La espera en la que el navegador no respondía bajó de entre 2,5 y 8,4 s a menos de 0,7. Se compararon capturas de las dos versiones a las 12:00 y a las 19:00. En calidad alta no cambió ningún píxel de forma apreciable y en baja cambió el 0,3 % o menos.
+
+Con esta versión se repitieron nueve recorridos en Chrome y Edge, cinco de ellos de noche con lluvia, y dos en WebKit. No hubo faltas ni errores de página. El 95 % de los fotogramas duró 16,8 ms o menos, salvo en Mesa y López, con 33,4. Hubo un tirón aislado de 200 ms en la GC-150.
+
+**Sin tarjeta gráfica no es utilizable.** Si el navegador dibuja con el procesador, el arranque en calidad baja tarda casi tres minutos y después se ve en torno a un fotograma por segundo. La 0.3.0 tardaba alrededor de un minuto e iba a unos siete, con mucho menos paisaje.
+
 ### Edificios
 
 Parte de las calles residenciales, en longitud, con un edificio a menos de unos 25 m. El criterio no es el mismo que el de la [tabla anterior](#edificios-que-faltan-en-el-mapa).

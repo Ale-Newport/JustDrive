@@ -26,7 +26,8 @@ async function test() {
     }
   });
   console.log(page.url(), await page.title());
-  page.setDefaultTimeout(75000);
+  // Virtual machines draw without a graphics card and need minutes to start.
+  page.setDefaultTimeout(process.env.CI ? 600000 : 75000);
   await page.waitForSelector("#go:enabled");
   if (process.env.CI) {
     console.log(
