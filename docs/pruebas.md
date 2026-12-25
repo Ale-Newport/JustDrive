@@ -82,7 +82,9 @@ La espera en la que el navegador no respondía bajó de entre 2,5 y 8,4 s a meno
 
 Con esta versión se repitieron nueve recorridos en Chrome y Edge, cinco de ellos de noche con lluvia, y dos en WebKit. No hubo faltas ni errores de página. El 95 % de los fotogramas duró 16,8 ms o menos, salvo en Mesa y López, con 33,4. Hubo un tirón aislado de 200 ms en la GC-150.
 
-**Sin tarjeta gráfica no es utilizable.** Si el navegador dibuja con el procesador, el arranque en calidad baja tarda casi tres minutos y después se ve en torno a un fotograma por segundo. La 0.3.0 tardaba alrededor de un minuto e iba a unos siete, con mucho menos paisaje.
+**Aplicaciones.** En la de Mac Apple Silicon, a 1920 × 1080, se midieron 85 fotogramas por segundo desde fuera y 114 en la cabina. El instalador de Windows se probó en una [máquina virtual de GitHub](https://github.com/Ale-Newport/JustDrive/actions/runs/51720436425) con Windows Server 2025. Instaló, condujo y desinstaló sin borrar un archivo ajeno, a 3 o 4 fotogramas por segundo porque la máquina no tiene tarjeta gráfica. La de Mac con Intel no pudo conducir allí, porque esa máquina no ofrece WebGL. Solo se comprobaron su firma y su contenido.
+
+**Sin tarjeta gráfica no es utilizable.** Si el navegador dibuja con el procesador, el arranque en calidad baja tarda casi tres minutos y después se ve en torno a un fotograma por segundo en el equipo de pruebas. La 0.3.0 tardaba alrededor de un minuto e iba a unos siete, con mucho menos paisaje.
 
 ### Edificios
 
