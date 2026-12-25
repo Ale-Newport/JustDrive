@@ -2,7 +2,7 @@
 
 ## Examen, clases, mapa y cabina
 
-Revisión del 25 de diciembre de 2026, posterior a la 0.5.0 y sin publicar. Explican los cambios las secciones de [examen y clases](ingenieria.md#examen-y-clases) y [auditoría del mapa](ingenieria.md#auditoría-del-mapa).
+Revisión del 25 de diciembre de 2026, posterior a la 0.5.0. Está en la web, y las aplicaciones de Windows y macOS siguen en la 0.5.0. Explican los cambios las secciones de [examen y clases](ingenieria.md#examen-y-clases) y [auditoría del mapa](ingenieria.md#auditoría-del-mapa).
 
 * Pasan las 924 pruebas de Node. Dieciocho son nuevas: examen y clases con un conductor simulado, cuenta de puntos, propuesta personal, ángulo muerto, carácter de los conductores, uniones de calles, salidas de las clases de autopista, destino de la conducción autónoma y parejas de peatones.
 * La auditoría recorre las 244.884 aristas de la isla. Compara, con la misma auditoría, la versión 0.5.0 y esta:

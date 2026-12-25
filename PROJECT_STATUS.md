@@ -26,7 +26,7 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ### Examen, clases y mapa revisado
 
-Cambios posteriores a la 0.5.0, todavía sin publicar. [Pruebas y medidas](docs/pruebas.md#examen-clases-mapa-y-cabina).
+Cambios posteriores a la 0.5.0. Están en la web, y las aplicaciones de Windows y macOS siguen en la 0.5.0. [Pruebas y medidas](docs/pruebas.md#examen-clases-mapa-y-cabina).
 
 - **Examen con examinador.** Comprobaciones previas, conducción autónoma, conducción dirigida y parada final, con nota según los [criterios de la DGT](docs/evaluacion.md). No tiene validez oficial.
 - **Aprender por zonas.** Un profesor avisa y corrige en 16 zonas de la isla, con el artículo de cada norma.
