@@ -1272,7 +1272,33 @@ export async function drive(
     },
     opt,
   );
-  window.addEventListener("resize", () => view.resize(), opt);
+  // The mirrors on the screen keep clear of the teacher and the examiner,
+  // whose panel grows with the text. Free driving has no panel.
+  const tutorBox = document.getElementById("tutor");
+  const uncover = () => {
+    const box = tutorBox?.getBoundingClientRect(),
+      { height } = sim.getBoundingClientRect();
+    view.covered = box?.height
+      ? {
+          left: box.left / height,
+          right: box.right / height,
+          bottom: box.bottom / height,
+        }
+      : undefined;
+  };
+  if (tutorBox) {
+    const size = new ResizeObserver(uncover);
+    size.observe(tutorBox);
+    abort.signal.addEventListener("abort", () => size.disconnect());
+  }
+  window.addEventListener(
+    "resize",
+    () => {
+      view.resize();
+      uncover();
+    },
+    opt,
+  );
   $("view").onpointerdown = (e) => {
     drag = true;
     $("view").setPointerCapture(e.pointerId);

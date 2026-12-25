@@ -94,6 +94,25 @@ export function reflectedRay(s: Position, side: Glass, shift = 0, fore = 0) {
 export function aperture(side: Glass) {
   return side ? { fov: 32, aspect: 224 / 136 } : { fov: 21, aspect: 3.8 };
 }
+// Place of an outer mirror drawn over the picture, in heights of the screen
+// from its top left corner. `panel` is what the teacher or the examiner covers.
+export function screenPane(
+  side: -1 | 1,
+  ratio: number,
+  panel?: { left: number; right: number; bottom: number },
+  both = false,
+) {
+  const { aspect } = aperture(side),
+    margin = 0.022,
+    // An upright phone gives half of its width to one, or to each its side.
+    w = Math.min(0.205 * aspect, both ? (ratio - 3 * margin) / 2 : ratio / 2),
+    h = w / aspect,
+    x = side < 0 ? margin + w / 2 : ratio - margin - w / 2;
+  let y = 0.44;
+  if (panel && panel.left < x + w / 2 && panel.right > x - w / 2)
+    y = Math.max(y, Math.min(panel.bottom + h / 2 + 0.016, 0.76 - h / 2));
+  return { x, y, w, h };
+}
 export type Attitude = {
   yaw: number;
   grade: number;

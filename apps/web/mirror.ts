@@ -3,6 +3,7 @@ import {
   aperture,
   mirrors,
   eyeRay,
+  screenPane,
   type Glass,
   type Position,
 } from "../../core/mirrors.ts";
@@ -204,21 +205,25 @@ export class ScreenMirrors {
       return pane;
     });
   }
-  render(gl: T.WebGLRenderer, shown: readonly Glass[]) {
+  render(
+    gl: T.WebGLRenderer,
+    shown: readonly Glass[],
+    panel?: Parameters<typeof screenPane>[2],
+  ) {
     const { width, height } = gl.domElement;
     this.camera.right = width / height;
     this.camera.updateProjectionMatrix();
-    const h = 0.205,
-      w = h * aperture(1).aspect,
-      margin = 0.022;
     this.panes.forEach((pane, i) => {
-      pane.visible = shown.includes(i ? 1 : -1);
+      const side = i ? 1 : -1,
+        { x, y, w, h } = screenPane(
+          side,
+          width / height,
+          panel,
+          shown.length > 1,
+        );
+      pane.visible = shown.includes(side);
       pane.scale.set(-w, h, 1);
-      pane.position.set(
-        i ? width / height - margin - w / 2 : margin + w / 2,
-        0.56,
-        0,
-      );
+      pane.position.set(x, 1 - y, 0);
     });
     const clear = gl.autoClear;
     gl.autoClear = false;

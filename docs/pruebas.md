@@ -4,7 +4,7 @@
 
 Revisión del 25 de diciembre de 2026, posterior a la 0.5.0. Está en la web, y las aplicaciones de Windows y macOS siguen en la 0.5.0. Explican los cambios las secciones de [examen y clases](ingenieria.md#examen-y-clases) y [auditoría del mapa](ingenieria.md#auditoría-del-mapa).
 
-* Pasan las 934 pruebas de Node. Veintiocho son nuevas: conexiones, cruces y pistas del mapa, vías privadas, ramales que se juntan, examen y clases con un conductor simulado, cuenta de puntos, propuesta personal, ángulo muerto, carácter de los conductores, uniones de calles, salidas de las clases de autopista, destino de la conducción autónoma y parejas de peatones.
+* Pasan las 935 pruebas de Node. Veintinueve son nuevas: retrovisores en pantalla, conexiones, cruces y pistas del mapa, vías privadas, ramales que se juntan, examen y clases con un conductor simulado, cuenta de puntos, propuesta personal, ángulo muerto, carácter de los conductores, uniones de calles, salidas de las clases de autopista, destino de la conducción autónoma y parejas de peatones.
 * La auditoría recorre los 246.763 tramos de la isla. Compara la versión 0.5.0, la primera revisión del mapa y la segunda:
 
 | Defecto | 0.5.0 | Primera | Segunda |
@@ -28,6 +28,7 @@ Revisión del 25 de diciembre de 2026, posterior a la 0.5.0. Está en la web, y 
 * A 1600 × 900 y en calidad alta, la vista exterior y la cabina con los tres espejos mantuvieron 60 fotogramas por segundo en una calle de Telde, el límite de esa prueba.
 * Interfaz nueva, revisada en Chrome: inicio en oscuro y en claro a 1440 × 860, 1100 × 680 y 1024 × 640, y en móvil en vertical y en horizontal. En marcha, conducción libre, clase de El Puerto, examen, mandos, preparación, pausa e informes.
 * Los mandos táctiles se pulsaron en un móvil simulado de 390 × 844 y otro de 844 × 390: P, D, R, intermitentes, avería, limpiaparabrisas y cinturón cambian el estado del coche. No se ha probado un teléfono físico.
+* El retrovisor en pantalla se revisó en 390 × 844, 390 × 664, 844 × 390 y 1440 × 860. Baja cuando el panel del examinador o del profesor llega hasta él.
 * Se revisaron en Chrome la pantalla de inicio en oscuro, en claro y en móvil, las clases de La Isleta, El Puerto y la GC-1, y el examen hasta la conducción autónoma en la compilación de producción, sin errores de página.
 * El examen completo de 25 minutos se ha recorrido con el conductor simulado de las pruebas, no a mano en el navegador. No se han probado Firefox, WebKit, un volante físico ni las aplicaciones de Windows y macOS con esta revisión.
 

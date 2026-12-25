@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { points, result, rules, type Grade } from "../core/exam.ts";
-import { blindSpot } from "../core/mirrors.ts";
+import { blindSpot, screenPane } from "../core/mirrors.ts";
 import { cruise, manner } from "../core/manners.ts";
 import { zoneRoute, zones } from "../core/zones.ts";
 import { Examiner, examRoute } from "../core/examiner.ts";
@@ -85,6 +85,36 @@ test("el aviso del ángulo muerto solo ve a quien circula al lado", () => {
   assert.ok(!blindSpot(car, other(-20, 3), 1));
   assert.ok(!blindSpot(car, other(-3, 3, 0), 1), "aparcado");
   assert.ok(!blindSpot(car, other(-3, -3, 12, Math.PI), -1), "de frente");
+});
+test("el retrovisor en pantalla no queda debajo del examinador", () => {
+  // Upright phone of 390 × 844, with the panel as short and as long as it gets.
+  const ratio = 390 / 844,
+    panel = (px: number) => ({
+      left: 8 / 844,
+      right: 358 / 844,
+      bottom: px / 844,
+    });
+  for (const px of [240, 330, 409])
+    for (const side of [-1, 1] as const) {
+      const p = screenPane(side, ratio, panel(px));
+      assert.ok(p.y - p.h / 2 > px / 844, `${px} ${side}`);
+      // Nor over the buttons, nor out of the screen.
+      assert.ok(p.y + p.h / 2 <= 0.77, `${px} ${side}`);
+      assert.ok(p.w <= ratio / 2 && p.x + p.w / 2 < ratio && p.x > p.w / 2);
+    }
+  // With both on, a low phone keeps them apart.
+  const low = 390 / 664,
+    [l, r] = ([-1, 1] as const).map((side) =>
+      screenPane(side, low, undefined, true),
+    );
+  assert.ok(l.x + (1.035 * l.w) / 2 < r.x - (1.035 * r.w) / 2);
+  // On a wide screen the right one stays, and only the left one gives way.
+  const wide = { left: 0.02, right: 0.42, bottom: 0.47 },
+    still = screenPane(1, 1440 / 860);
+  assert.equal(still.h, 0.205);
+  assert.deepEqual(screenPane(1, 1440 / 860, wide), still);
+  const left = screenPane(-1, 1440 / 860, wide);
+  assert.ok(left.y - left.h / 2 > wide.bottom);
 });
 test("cada conductor tiene su carácter y lo conserva", () => {
   const all = Array.from({ length: 400 }, (_, i) => manner(i));

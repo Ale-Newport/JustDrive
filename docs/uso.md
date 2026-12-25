@@ -51,7 +51,7 @@ En **Tráfico** hay cuatro ajustes rápidos y dos controles separados, uno para 
 
 ### Cabina y retrovisores
 
-El espejo izquierdo se ve entero desde el asiento. El derecho queda fuera del campo de visión, como en un coche, y se muestra sobre la imagen. En **Configuración → Retrovisores en pantalla** puedes quitarlo o añadir el izquierdo. Una luz ámbar en el cristal avisa de quien circula por el ángulo muerto. La línea de puntos marca la parte más curva.
+El espejo izquierdo se ve entero desde el asiento. El derecho queda fuera del campo de visión, como en un coche, y se muestra sobre la imagen. En **Configuración → Retrovisores en pantalla** puedes quitarlo o añadir el izquierdo. Si el panel del profesor o del examinador llega hasta un espejo, el espejo baja. Una luz ámbar en el cristal avisa de quien circula por el ángulo muerto. La línea de puntos marca la parte más curva.
 
 Las palancas se mueven con los intermitentes, las luces largas y el limpiaparabrisas. El cuadro muestra los testigos de luces, antiniebla, freno de mano, cinturón, batería, ABS y control de estabilidad.
 

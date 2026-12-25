@@ -188,6 +188,8 @@ export class View {
   // Lamps of the blind spots, in the glass of each outer mirror.
   readonly alerts = new Map<Glass, { value: number }>();
   private onScreen: ScreenMirrors;
+  // What the teacher or the examiner covers, in heights of the screen.
+  covered?: { left: number; right: number; bottom: number };
   private dashboard: ReturnType<typeof dashboard>;
   // Pixels of the instruments for each unit of their drawing.
   private sharp = 1;
@@ -1498,7 +1500,7 @@ export class View {
       );
     else renderer.render(this.scene, cam);
     if (mode === 1 && this.focus === undefined && s.mirrorHud)
-      this.onScreen.render(renderer, onScreen[s.mirrorHud] ?? []);
+      this.onScreen.render(renderer, onScreen[s.mirrorHud] ?? [], this.covered);
   }
   destroy() {
     this.closed = true;
