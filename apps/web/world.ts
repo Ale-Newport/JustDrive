@@ -3310,6 +3310,9 @@ export class World {
         // Cover the outer stop bars on both adjoining segments as well.
         homeSurface =
           hoya && !!this.bay && midPoint.z >= 10965 && midPoint.z <= 11517;
+        // Where two carriageways become one, the lanes past the middle belong
+        // to the other side.
+        const apart = own && r[4] ? net.halves(i, mid) : undefined;
         for (let j = 0; j < n; j++) {
           const u = -w / 2 + (w * j) / n,
             v = u + w / n;
@@ -3343,6 +3346,7 @@ export class World {
                 dev.half + 2.2,
             ) &&
             !crossing &&
+            !(apart !== undefined && u < 0.3 - apart / 2) &&
             (r[0] !== arenaWay || Math.abs(a.z - 11393.5 + sin * mid) > 5)
           )
             line(d, end, u - 0.068, u + 0.068, 0.032, 0xf5f2df, false);

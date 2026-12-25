@@ -65,13 +65,38 @@ El núcleo no depende de la pantalla y se prueba con un conductor simulado en [e
 `node --import tsx tools/audit-map.mjs` busca en toda la isla calles superpuestas, calzadas en el mar, picos, edificios sobre la calzada y calles sin salida legal. `--check` falla si hay más de los admitidos en `tools/audit-map.json`. Las correcciones se aplican al cargar y no modifican los datos de origen:
 
 - `core/quays.json` da altura a los muelles que el terreno aún tenía como mar. Lo genera `geo/quays.py`.
+- `core/links.json` recupera accesos, pistas y vías privadas que el importador descartaba aunque fueran la única entrada o salida de una calle. Donde ni así había salida legal, da doble sentido al tramo más corto que la abre. Ese doble sentido es una **estimación**, no un dato del mapa. Lo genera `geo/links.py` a partir del extracto fijado de OpenStreetMap.
+- `core/mends.json` une 14 cruces a la misma altura que no tenían nudo, redondea 9 curvas dibujadas como un solo vértice y deja un carril por sentido en un tramo de la GC-500 contrastado con la ortofoto. Lo genera `tools/mends.mjs`. [core/mends.ts](../core/mends.ts) lo aplica al cargar y numera los tramos nuevos detrás de los existentes. También da firme de tierra y 3 m de ancho a las pistas sin datos.
 - `core/couples.json` ajusta el ancho de las calzadas dobles que no cabían entre sus ejes. Lo genera `tools/couples.mjs`.
-- `geo/towns.py` recorta la parte de los edificios que ocupaba la calzada.
+- `geo/towns.py` recorta la parte de los edificios que ocupaba la calzada, con los ejes y anchos que dibuja el simulador (`tools/axes.mjs`).
+- [Network.halves](../core/network.ts) reconoce dónde se juntan dos calzadas, también si la señal prohíbe cambiar de sentido, y evita que los carriles de una pisen la otra.
 - `core/paint.ts` une tres finales de calle que el mapa dibuja encima de otra sin conectarlos.
+
+Cada paso depende del anterior. Si cambias uno, repite los siguientes en este orden y termina con la auditoría:
+
+```sh
+.venv/bin/python geo/links.py
+node --import tsx tools/mends.mjs
+node --import tsx tools/couples.mjs
+node --import tsx tools/grades.mjs
+node --import tsx tools/levels.mjs
+node --import tsx tools/joints.mjs
+node --import tsx tools/alignment.mjs
+node --import tsx tools/bumps.mjs
+node --import tsx tools/loops.mjs
+.venv/bin/python geo/towns.py
+node --import tsx tools/audit-map.mjs --check
+```
+
+## Interfaz
+
+Los colores y medidas están al principio de [style.css](../apps/web/style.css). El menú y la salida ocupan `--rail` y `--dock`, y [map.ts](../apps/web/map.ts) los lee para centrar la isla en el hueco libre. El relieve se tiñe una vez al cargar y se aplana al acercarse. Los números de carretera llevan el color de su categoría en España. La tipografía es Barlow, con licencia OFL.
+
+En marcha, [drive.css](../apps/web/drive.css) agrupa abajo a la derecha el mapa, la marcha, la velocidad y el límite. Las indicaciones aparecen arriba como un cartel azul, y los avisos dicen la gravedad de la falta. En pantallas táctiles, el examen, las clases y la conducción libre añaden dos filas de mandos, y **Mandos** despliega la segunda.
 
 ## Circuitos del tráfico
 
-[tools/loops.mjs](../tools/loops.mjs) calcula circuitos cerrados sobre el grafo de sentidos permitidos según una demanda supuesta por categoría de vía. La referencia son cuatro coches por kilómetro en una carretera terciaria. El resultado ocupa 159 kB en `public/fleet/loops.bin`. Contiene 9.607 circuitos, con 9.347 m de mediana y 83.192 m de máximo.
+[tools/loops.mjs](../tools/loops.mjs) calcula circuitos cerrados sobre el grafo de sentidos permitidos según una demanda supuesta por categoría de vía. La referencia son cuatro coches por kilómetro en una carretera terciaria. El resultado ocupa 160 kB en `public/fleet/loops.bin`. Contiene 9.621 circuitos, con 9.336 m de mediana y 83.192 m de máximo.
 
 La [flota](../core/fleet.ts) convierte cada circuito en un horario. La posición de un coche lejano es una función del tiempo, sin simulación. A menos de 300 m lo mueve el [modelo de tráfico](../core/traffic.ts), que acumula su retraso respecto al horario. Al alejarse conserva ese retraso, así que no salta. El número del circuito decide la carrocería, el color y la matrícula.
 
@@ -119,7 +144,7 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 
 ## Edificios de los demás municipios
 
-[geo/towns.py](../geo/towns.py) lee las huellas y las plantas del Catastro de los 21 municipios, quita las que ya están en el mapa y recorta 16.026 que invadían una calle. Añade 118.540 volúmenes en 1.070 piezas de 1 km, 7 MB en total, que el [juego carga](../core/towns.ts) al acercarse. No guarda direcciones, titulares ni referencias de parcela. Fachadas, colores y altura por planta son estimaciones.
+[geo/towns.py](../geo/towns.py) lee las huellas y las plantas del Catastro de los 21 municipios, quita las que ya están en el mapa y recorta 16.026 que invadían una calle. Añade 118.855 volúmenes en 1.070 piezas de 1 km, 7 MB en total, que el [juego carga](../core/towns.ts) al acercarse. No guarda direcciones, titulares ni referencias de parcela. Fachadas, colores y altura por planta son estimaciones.
 
 ```sh
 .venv/bin/python geo/towns.py --fetch

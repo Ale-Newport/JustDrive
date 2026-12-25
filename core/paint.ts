@@ -1,5 +1,6 @@
 import couples from "./couples.json";
 import data from "./paint.json";
+import { begin, finish, tails, type Mends } from "./mends.ts";
 import { forkLetters } from "./stop-letters.ts";
 import { width, type Control, type Network, type Way } from "./network.ts";
 
@@ -65,8 +66,11 @@ export function survey(
   pos: Int32Array,
   edges: Uint32Array,
   paint = seen,
+  mends?: Mends,
 ): [Int32Array, Uint32Array] {
   if (edges.length / 3 !== paint.total) return [pos, edges];
+  edges = edges.slice();
+  const copies = begin(net, edges);
   const list = paint.inserts as Insert[],
     nodes = pos.length / 2,
     p = new Int32Array(pos.length + 2 * list.length),
@@ -117,13 +121,14 @@ export function survey(
   for (let k = 0; k < paint.axes.length; k += 3)
     net.data.roads[paint.axes[k]][12].lines =
       `${paint.axes[k + 1]}${paint.axes[k + 2]}`;
-  return [p, e];
+  return finish(net, p, e, copies, mends);
 }
 
 const cache = new WeakMap<Paint, [Map<number, Zebra>, Map<number, Line>]>();
 function index(paint: Paint) {
   let maps = cache.get(paint);
   if (!maps) {
+    const far = tails(paint.total + paint.inserts.length);
     maps = [
       new Map(
         paint.zebras.map(([n, yaw, depth, from, to, skew, a, b]) => [
@@ -140,7 +145,7 @@ function index(paint: Paint) {
       ),
       new Map(
         paint.lines.map(([i, before, symbol, back, skew, from, to]) => [
-          i,
+          far.get(i) ?? i,
           {
             before: before / 10,
             symbol,

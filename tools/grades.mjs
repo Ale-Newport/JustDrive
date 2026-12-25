@@ -29,7 +29,12 @@ const at = (p) => net.height(p.x, p.z);
 const total = net.edges.length / 3,
   // The map as it comes, without the bridges added by an earlier run.
   base = survey(
-    { data: net.data, controls: new Map(), shifted: new Map() },
+    {
+      data: JSON.parse(new TextDecoder().decode(binary("network"))),
+      controls: new Map(),
+      shifted: new Map(),
+      wide: new Map(),
+    },
     new Int32Array(binary("positions")),
     new Uint32Array(binary("edges")),
   )[1],
@@ -52,7 +57,7 @@ const usual = (kind) =>
     [0.07, 0.08, 0.11, 0.13, 0.16, 0.21, 0.21, 0.21, 0.27][kind] ??
     (kind < 11 ? 0.09 : kind < 14 ? 0.12 : 0.3),
   hill = (kind) =>
-    [0.07, 0.08, 0.14, 0.17, 0.28, 0.35, 0.35, 0.35, 0.4][kind] ??
+    [0.07, 0.08, 0.14, 0.17, 0.24, 0.3, 0.3, 0.3, 0.38][kind] ??
     (kind < 11 ? 0.1 : kind < 14 ? 0.15 : 0.45);
 // More metres of fill than this are a bridge.
 const fill = (kind) => (kind === 8 ? 6 : 4.5);

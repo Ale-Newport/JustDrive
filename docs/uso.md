@@ -6,9 +6,20 @@ Abre [JustDrive](https://ale-newport.github.io/JustDrive/) con WebGL 2 y almacen
 
 ### Pantalla de inicio
 
-La primera vez, la tarjeta **¿Quién conduce?** pide un nombre y tu nivel: empezar de cero, sacarte el carnet o tenerlo ya. El nivel ajusta el tráfico inicial, las explicaciones y lo que se te propone. No bloquea el resto de la pantalla y puedes ignorarla. Los datos se quedan en el equipo.
+El menú de la izquierda lleva a conducir, aprender, el examen, tu progreso y el garaje. Abajo están el coche, el punto de partida, la hora, el clima y el tráfico, y a la derecha el botón para salir. El mapa ocupa el resto: arrástralo, acércalo o toca una calle para salir desde ella.
 
-Después, la misma tarjeta muestra los kilómetros recorridos, las zonas dominadas, el resultado del último examen, la falta que más se repite y tu siguiente paso. Para cambiar de persona, pulsa la inicial de arriba a la derecha. En el móvil y en ventanas estrechas, la tarjeta se reduce a una línea dentro del panel.
+La primera vez, el recuadro **¿Quién conduce?** pide un nombre y tu nivel: empezar de cero, sacarte el carnet o tenerlo ya. El nivel ajusta el tráfico inicial, las explicaciones y lo que se te propone. No bloquea el resto de la pantalla y puedes ignorarla. Los datos se quedan en el equipo.
+
+Después, el mismo sitio muestra los kilómetros recorridos, las zonas dominadas, el resultado del último examen, la falta que más se repite y tu siguiente paso. Para cambiar de persona, pulsa tu nombre en lo alto del menú. En el móvil el menú pasa arriba y tu siguiente paso queda en una línea.
+
+### En marcha
+
+- **Abajo a la derecha:** mapa, marcha, velocidad y límite de la calle. Encima, los mandos encendidos.
+- **Arriba en el centro:** la siguiente indicación, como un cartel de carretera.
+- **Avisos:** cada falta dice si es leve, deficiente o eliminatoria.
+- **Pausa (Esc):** continuar o terminar, el tráfico, los controles y el estado del coche.
+
+En pantallas táctiles tienes además intermitentes, freno de mano, P, D y R, o embrague y marchas si el coche es manual. **Mandos** abre cinturón, luces, largas, antiniebla, limpiaparabrisas, claxon, avería y contacto. En el examen esa fila empieza abierta.
 
 ![Pantalla de inicio de JustDrive con la propuesta personal](media/inicio.jpg)
 

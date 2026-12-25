@@ -6,6 +6,7 @@ import {
   distance,
   fetchWorld,
   lanes,
+  restricted,
   rng,
   width,
   type Network,
@@ -62,7 +63,10 @@ export class Planner {
     const { net } = this;
     if (!net.way(i)) return 0;
     const rate = demand[net.way(i)[3]] ?? 0;
-    return net.way(i)[9] || net.len(i) < 14 || narrow(net, i)
+    return net.way(i)[9] ||
+      net.len(i) < 14 ||
+      narrow(net, i) ||
+      restricted(net.way(i))
       ? 0
       : (rate * carsPerKilometre * net.len(i)) / 1000;
   }
@@ -84,6 +88,7 @@ export class Planner {
           random() +
           turn(net, i, j) * 0.3 +
           (r[3] === 8 || r[3] === 15 ? 2.4 : 0) +
+          (restricted(r) ? 8 : 0) +
           0.16 * clamp(r[3] - net.way(start)[3], 0, 6);
         if (score < best) {
           best = score;
@@ -126,7 +131,7 @@ export class Planner {
           c +
           (net.len(j) / driverPace(net, j)) *
             (used.has(-j) ? 4 : 1) *
-            (r[3] === 8 || r[3] === 15 ? 4 : 1) +
+            (restricted(r) ? 12 : r[3] === 8 || r[3] === 15 ? 4 : 1) +
           turn(net, i, j) * 2;
         const k = id(j);
         if (seen[k] === stamp && cost[k] <= step) continue;

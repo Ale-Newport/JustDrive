@@ -161,7 +161,8 @@ function signs(i, add) {
     add("limite", i, net.point(i, 0.5), r[7] + " km/h");
   if ((r[3] === 6 || r[3] === 7) && r[7] > 60)
     add("limite", i, net.point(i, 0.5), r[7] + " km/h en calle residencial");
-  if (r[6] && (r[6] < 22 || r[6] / 10 / lanes(r) > 9))
+  // The widest roundabouts have no lanes painted, only 11 or 12 m of roadway.
+  if (r[6] && (r[6] < 22 || r[6] / 10 / lanes(r) > (r[9] ? 12.5 : 9)))
     add("ancho", i, net.point(i, 0.5), `${r[6] / 10} m, ${lanes(r)} carriles`);
 }
 

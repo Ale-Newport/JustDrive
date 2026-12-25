@@ -4,25 +4,30 @@
 
 Revisión del 25 de diciembre de 2026, posterior a la 0.5.0. Está en la web, y las aplicaciones de Windows y macOS siguen en la 0.5.0. Explican los cambios las secciones de [examen y clases](ingenieria.md#examen-y-clases) y [auditoría del mapa](ingenieria.md#auditoría-del-mapa).
 
-* Pasan las 924 pruebas de Node. Dieciocho son nuevas: examen y clases con un conductor simulado, cuenta de puntos, propuesta personal, ángulo muerto, carácter de los conductores, uniones de calles, salidas de las clases de autopista, destino de la conducción autónoma y parejas de peatones.
-* La auditoría recorre las 244.884 aristas de la isla. Compara, con la misma auditoría, la versión 0.5.0 y esta:
+* Pasan las 934 pruebas de Node. Veintiocho son nuevas: conexiones, cruces y pistas del mapa, vías privadas, ramales que se juntan, examen y clases con un conductor simulado, cuenta de puntos, propuesta personal, ángulo muerto, carácter de los conductores, uniones de calles, salidas de las clases de autopista, destino de la conducción autónoma y parejas de peatones.
+* La auditoría recorre los 246.763 tramos de la isla. Compara la versión 0.5.0, la primera revisión del mapa y la segunda:
 
-| Defecto | Antes | Ahora |
-|---|---:|---:|
-| Casas que pisan la calzada | 2.048 | 104 |
-| Metros de calle ocupados por casas | 17.524 | 213 |
-| Calzadas opuestas que se solapan más de 1 m | 257 | 127 |
-| Tramos sobre el mar | 99 | 0 |
-| Vértices que vuelven sobre sí mismos | 43 | 43 |
-| Cruces a la misma altura sin unión | 14 | 14 |
-| Rampas de más del 33 % | 75 | 74 |
-| Anchos dudosos del mapa | 109 | 109 |
-| Tramos sin entrada o salida legal | 2.968 | 2.917 |
+| Defecto | 0.5.0 | Primera | Segunda |
+|---|---:|---:|---:|
+| Casas que pisan la calzada | 2.048 | 104 | 5 |
+| Metros de calle ocupados por casas | 17.524 | 213 | 11 |
+| Calzadas opuestas que se solapan más de 1 m | 257 | 127 | 16 |
+| Tramos sobre el mar | 99 | 0 | 0 |
+| Vértices que vuelven sobre sí mismos | 43 | 43 | 25 |
+| Cruces a la misma altura sin unión | 14 | 14 | 0 |
+| Rampas de más del 33 % | 75 | 74 | 70 |
+| Anchos dudosos del mapa | 109 | 109 | 0 |
+| Tramos sin entrada o salida legal | 2.968 | 2.917 | 361 |
 
-* Lo que queda procede del mapa importado y no se ha contrastado en la calle. Casi todos los tramos sin conexión son vías de servicio.
+* De los 16 solapes, 13 están en el distrito medido a mano, donde el dibujo no usa esos ejes. Los 25 vértices son cruces en ángulo muy cerrado. Los 361 tramos sin conexión suman 5,4 km y en el mapa están aislados o solo se unen al resto a pie.
+* Las 70 rampas son calles de barrios en ladera. El terreno de 5 m confirma cuestas de más del 30 % en El Jurel, Río Tormes o Asebino, pero la pendiente exacta no se ha medido.
+* 45 anchos dudosos eran glorietas sin carriles pintados. La ortofoto de la GC-500 muestra unos 11 m, así que la auditoría los admite. Los otros 64 eran calles de menos de 2,6 m, que ahora miden 3.
+* Se han recuperado 175 accesos, 38,6 km, que el mapa tenía y el importador descartaba. Otros 6,4 km de sentido único pasan a doble sentido porque sin eso no se podía salir. Ese cambio es una estimación y hay que contrastarlo en la calle.
 * La [tabla del terreno](../core/bumps.json) se regeneró con la rasante nueva: tres puntos más, ocho menos y el mismo máximo. Tres paneles de 3,7 millones siguen sin resolverse. Los circuitos del tráfico coinciden con los guardados.
 * En 70 s de autopista con el tráfico al máximo hubo 5 cambios de carril en Telde y 4 más al sur, sin coches superpuestos. Una versión intermedia de esta revisión hacía 101.
 * A 1600 × 900 y en calidad alta, la vista exterior y la cabina con los tres espejos mantuvieron 60 fotogramas por segundo en una calle de Telde, el límite de esa prueba.
+* Interfaz nueva, revisada en Chrome: inicio en oscuro y en claro a 1440 × 860, 1100 × 680 y 1024 × 640, y en móvil en vertical y en horizontal. En marcha, conducción libre, clase de El Puerto, examen, mandos, preparación, pausa e informes.
+* Los mandos táctiles se pulsaron en un móvil simulado de 390 × 844 y otro de 844 × 390: P, D, R, intermitentes, avería, limpiaparabrisas y cinturón cambian el estado del coche. No se ha probado un teléfono físico.
 * Se revisaron en Chrome la pantalla de inicio en oscuro, en claro y en móvil, las clases de La Isleta, El Puerto y la GC-1, y el examen hasta la conducción autónoma en la compilación de producción, sin errores de página.
 * El examen completo de 25 minutos se ha recorrido con el conductor simulado de las pruebas, no a mano en el navegador. No se han probado Firefox, WebKit, un volante físico ni las aplicaciones de Windows y macOS con esta revisión.
 

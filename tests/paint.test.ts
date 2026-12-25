@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import links from "../core/links.json" with { type: "json" };
+import mends from "../core/mends.json" with { type: "json" };
 import { distance, width } from "../core/network.ts";
 import {
   broken,
@@ -21,7 +23,13 @@ const map = new Int32Array(binary("positions")),
   nodes = map.length / 2;
 
 test("Las marcas nuevas parten calles del mapa sin cambiar su número", () => {
-  assert.equal(net.edges.length / 3, seen.total + seen.inserts.length);
+  assert.equal(
+    net.edges.length / 3,
+    seen.total +
+      seen.inserts.length +
+      links.edges.length / 3 +
+      mends.cuts.length / 2,
+  );
   const old = new Uint32Array(binary("edges"));
   assert.equal(old.length / 3, seen.total);
   for (const [k, [edge, , , kind]] of seen.inserts.entries()) {

@@ -7,6 +7,7 @@ Usage: python geo/towns.py [--fetch] [--check]
 import gzip
 import hashlib
 import json
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -59,25 +60,13 @@ def parts(code):
     return sh.to_wkb(polys[good]), storeys[good]
 
 
-def read(name):
-    return gzip.decompress(Path("public/world", name + ".bin").read_bytes())
-
-
 def streets():
     """Axes at ground level with the half width of the carriageway."""
-    vertices = np.frombuffer(read("positions"), dtype="<i4").reshape(-1, 2)
-    edges = np.frombuffer(read("edges"), dtype="<u4").reshape(-1, 3)
-    roads = json.loads(read("network"))["roads"]
-    measured = json.loads(Path("core/paint.json").read_text())["widths"]
-    seen = dict(zip(measured[::2], measured[1::2]))
-    half = np.zeros(len(roads))
-    for i, w in enumerate(roads):
-        lanes = w[5] or ((2 if w[3] <= 1 else 1) if w[4] else (1 if w[3] == 8 else 2))
-        wide = lanes * (35 if w[3] < 4 else 39 if w[3] == 8 else 31.2)
-        half[i] = np.clip(w[6] or seen.get(i) or wide, 26, 320) / 2
-    ground = np.array([not w[8] for w in roads])[edges[:, 2]]
-    edges = edges[ground]
-    return sh.linestrings(vertices[edges[:, :2]]), half[edges[:, 2]]
+    rows = subprocess.run(
+        ["node", "--import", "tsx", "tools/axes.mjs"], capture_output=True, check=True
+    ).stdout
+    rows = np.frombuffer(rows, dtype="<f4").reshape(-1, 5).astype(float)
+    return sh.linestrings(rows[:, :4].reshape(-1, 2, 2)), rows[:, 4]
 
 
 def whole(shape):
@@ -109,7 +98,7 @@ def clear(shapes, lines, room):
             continue
         way = sh.union_all(sh.buffer(lines[near], room[near] - 4, quad_segs=4))
         # A corner that only touches the kerb stays as it was.
-        if shape.intersection(sh.buffer(way, -6)).area < 60:
+        if shape.intersection(sh.buffer(way, -6)).area < 8:
             continue
         rest = shape.difference(way)
         through = sh.length(sh.intersection(lines[near], shape)).sum()

@@ -286,6 +286,10 @@ export const width = (r: Way) =>
         2.6,
         32,
       );
+// Private roads and those for buses only. They are here because some street
+// has no other way in, and nobody else is sent through them.
+export const restricted = (r: Way) =>
+  r[13] === "private" || r[13] === "no" || r[13] === "bus";
 export const normalize = (s: string) =>
   s
     .toLowerCase()
@@ -947,7 +951,7 @@ export class Network {
       count = this.edges.length / 3;
     const single = (i: number) => {
       const r = this.way(i);
-      return !!r[4] && !r[9] && lanes(r) === 1 && this.len(i) > 0.1;
+      return !!r[4] && !r[9] && lanes(r) < 4 && this.len(i) > 0.1;
     };
     for (let i = 1; i < count; i++)
       if (single(i)) {
@@ -955,6 +959,17 @@ export class Network {
         if (list) list.push(i);
         else into.set(this.to(i), [i]);
       }
+    // Also where the signs forbid to turn back into the other carriageway.
+    const leaving = (i: number) => {
+      const res: number[] = [];
+      for (
+        let j = this.head[this.to(i)];
+        j;
+        j = this.next[2 * Math.abs(j) + Number(j < 0)]
+      )
+        if (j !== -i) res.push(j);
+      return res;
+    };
     // Links of one carriageway from the node, at most 60 m.
     const chain = (i: number, back: boolean) => {
       const list = [i];
@@ -962,7 +977,7 @@ export class Network {
         const e = list.at(-1)!,
           next = back
             ? (into.get(this.from(e)) ?? [])
-            : this.choices(e).filter(single);
+            : leaving(e).filter(single);
         if (next.length !== 1 || list.includes(next[0])) break;
         list.push(next[0]);
         s += this.len(next[0]);
@@ -981,15 +996,7 @@ export class Network {
       if (x > 44300 && x < 46900 && z > 9560 && z < 12420) continue;
       for (const i of list) {
         const { yaw } = this.segment(i),
-          out = this.choices(i);
-        if (
-          !out.some(
-            (e) =>
-              !this.way(e)[4] &&
-              Math.abs(angle(this.segment(e).yaw - yaw)) < 0.8,
-          )
-        )
-          continue;
+          out = leaving(i);
         for (const j of out) {
           if (!single(j)) continue;
           const open = angle(this.segment(j).yaw - yaw - Math.PI);
@@ -1663,7 +1670,8 @@ export class Network {
           rand() * difficulty +
           Number(seen.has(j)) * 5 +
           Math.abs(angle(this.segment(j).yaw - a)) * 0.42 +
-          Number(this.way(j)[3] === 8) * 2,
+          Number(this.way(j)[3] === 8) * 2 +
+          Number(restricted(this.way(j))) * 8,
       }));
       if (!ranked.length) break;
       const j = ranked.sort((a, b) => a.cost - b.cost)[0].j;
@@ -1692,7 +1700,8 @@ export class Network {
         const costTurn = turn > 2.2 ? 80 + 3600 * (turn - 2.2) : 0;
         const c =
           cost.get(i)! +
-          this.len(j) * (this.way(j)[3] === 8 ? 1.8 : 1) +
+          this.len(j) *
+            (restricted(this.way(j)) ? 12 : this.way(j)[3] === 8 ? 1.8 : 1) +
           costTurn;
         if (c >= (cost.get(j) ?? Infinity)) continue;
         cost.set(j, c);

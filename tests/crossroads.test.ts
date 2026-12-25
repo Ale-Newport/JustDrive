@@ -91,10 +91,10 @@ test("quien gira a la izquierda cede, pero no espera para siempre", () => {
 });
 
 test("dos coches que se rozarían en un brazo estrecho no pasan a la vez", () => {
-  // Orilla Alta: one leaves the arm while the other goes into it. Neither
+  // María Zambrano: one leaves the arm while the other goes into it. Neither
   // has preference, so the first to arrive goes on.
-  const a = approach(94419, 234953, 9.9, 5.6, 1),
-    b = approach(234961, -94419, 5, 4.8, 2);
+  const a = approach(8200, 219352, 9.9, 5.6, 1),
+    b = approach(219351, -8200, 5, 4.8, 2);
   b.d = 7.4;
   assert.equal(givesWay(net, a, b) || givesWay(net, b, a), false);
   const gaps = [crossroadsGap(net, a, [a, b]), crossroadsGap(net, b, [a, b])];
@@ -105,6 +105,20 @@ test("dos coches que se rozarían en un brazo estrecho no pasan a la vez", () =>
     crossroadsGap(net, { ...a, v: 0, held: 7 }, [a, { ...b, v: 0 }]),
     undefined,
   );
+});
+
+test("donde se juntan dos ramales con el cambio de sentido prohibido caben ambos", () => {
+  // Orilla Alta: the two halves used to lie on top of each other.
+  const a = approach(94419, 234953, 9.9, 5.6, 1),
+    b = approach(234961, -94419, 5, 4.8, 2);
+  b.d = 7.4;
+  assert.equal(crossroadsGap(net, a, [a, b]), undefined);
+  assert.equal(crossroadsGap(net, b, [a, b]), undefined);
+  for (let s = 0; s <= 4; s++) {
+    const p = net.point(234953, s / net.len(234953), true),
+      { t } = net.project(p, 234961);
+    assert.ok(distance(p, net.point(234961, t, true)) > 2.5, s + " m");
+  }
 });
 
 test("la autopista deja sitio a quien ya se incorpora", () => {

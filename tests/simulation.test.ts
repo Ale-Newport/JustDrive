@@ -2,7 +2,7 @@ import grades from "../core/grades.json";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { binary, net, beforePalmas } from "./network-fixture.ts";
-import { angle, width, lanes } from "../core/network.ts";
+import { angle, width, lanes, restricted } from "../core/network.ts";
 import { seen } from "../core/paint.ts";
 import { advance, step, vehicle, shift, cars } from "../core/vehicle.ts";
 import { grade, result } from "../core/exam.ts";
@@ -16,11 +16,8 @@ test("origen métrico, red y relieve", () => {
   assert.ok(Math.abs(net.node(net.from(20014)).x - 45902) < 0.1);
   assert.ok(net.height(p.x, p.z) > 30 && net.height(p.x, p.z) < 350);
   assert.equal(net.heights?.length, 2241 ** 2);
-  // The streets of the map, and those divided at a mark seen in the photos.
-  assert.equal(
-    net.meta.stats.edges,
-    net.lengths.length - 1 - seen.inserts.length,
-  );
+  // The streets of the map. The rest are divisions and recovered accesses.
+  assert.equal(net.meta.stats.edges, seen.total);
   assert.ok(net.meta.stats.traffic_signals > 0);
 });
 test("topología, accesos, sentidos, altura y grafo insular", () => {
@@ -28,12 +25,14 @@ test("topología, accesos, sentidos, altura y grafo insular", () => {
     one = 0,
     bridge = 0,
     tunnel = 0,
-    circle = 0;
+    circle = 0,
+    closed = 0;
   for (let i = 1; i < net.lengths.length; i++) {
     const r = net.way(i);
     assert.ok(net.len(i) > 0 && net.len(i) < 3000);
     assert.ok(width(r) > 2 && lanes(r) >= 1 && r[7] >= 0);
-    assert.ok(r[13] !== "private" && r[13] !== "no");
+    // Only the recovered accesses, where a street has no other way in.
+    if (restricted(r)) closed += net.len(i);
     if (r[8] > 0) bridge++;
     if (r[8] < 0) tunnel++;
     if (r[9]) circle++;
@@ -45,6 +44,7 @@ test("topología, accesos, sentidos, altura y grafo insular", () => {
       assert.notEqual(j, -i);
     }
   }
+  assert.ok(closed < 0.004 * m, String(closed));
   assert.ok(m > 5000000 && bridge * tunnel * circle * one > 0);
   console.log({ m, bridge, tunnel, circle, one });
 });
@@ -203,7 +203,7 @@ test("Siete Palmas conserva el grafo, las referencias de arbolado y las cotas MD
     structures.length -
       grades.viaducts.filter((i) => i <= seen.total).length -
       grades.roofs.length +
-      grades.open.length,
+      grades.open.filter((i) => i <= seen.total).length,
     1553,
   );
   for (const i of grades.open) assert.equal(net.way(i)[8], 0);
