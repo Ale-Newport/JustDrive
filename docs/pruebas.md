@@ -9,7 +9,9 @@ Revisión del 25 de diciembre de 2026, posterior a la de fachadas y muretes. Exp
 * Al escalonar los bloques en ladera, cuatro de 17.892 pierden o solapan más del 8,4 % de su planta. El peor, el 36 %. Siguen sin escalonar al menos dos casas junto a un corte del terreno, con paredes de unos 60 m.
 * Se comparó con la compilación anterior en Fernando Guanarteme y en Vecindario, en calidad alta, a 1600 × 900 y con dos cargas alternadas de cada versión. Las dos mantienen 60 fotogramas por segundo, el límite de esa prueba. El arranque pasa de entre 8,3 y 9,9 s a entre 8,5 y 10,9 s, con el equipo ocupado por otros proyectos.
 * Se condujo por tres salidas en Chrome, dos en Edge de noche con lluvia y dos en WebKit 27.2, sin faltas ni errores de página. En Chrome y Edge son trayectos rectos de 34 a 94 m. En Guanarteme y Arguineguín el coche acaba casi parado contra el borde, igual que en la compilación anterior.
-* La aplicación para Apple Silicon, empaquetada como prueba, condujo a 94 fotogramas por segundo a 1920 × 1080 con el equipo muy cargado. No se han preparado los paquetes de Windows ni de Intel. Firefox no se ha probado.
+* La aplicación para Apple Silicon, empaquetada como prueba, condujo a 94 fotogramas por segundo a 1920 × 1080 con el equipo muy cargado. Firefox no se ha probado.
+* La aplicación 0.5.0 para Mac Apple Silicon condujo a unos 97 fotogramas por segundo a 1920 × 1080. El instalador de Windows se probó en una [máquina virtual de GitHub](https://github.com/Ale-Newport/JustDrive/actions/runs/51783423285) con Windows Server 2025: instaló, condujo y desinstaló sin borrar un archivo ajeno, a entre 2,6 y 4,2 fotogramas por segundo porque la máquina no tiene tarjeta gráfica. La de Mac con Intel no pudo conducir allí, porque esa máquina no ofrece WebGL. Solo se comprobaron su firma y su contenido.
+* La [web publicada](https://ale-newport.github.io/JustDrive/) coincide con la compilación local. Se condujo por Vecindario y Maspalomas en Chrome, a 60 fotogramas por segundo y sin errores.
 
 ## Fachadas, laderas y muretes
 
