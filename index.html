@@ -6,118 +6,118 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=3"
     />
-    <meta name="theme-color" content="#101820" />
+    <meta name="theme-color" content="#191c1e" />
     <link rel="icon" href="./mark.svg" />
     <title>JustDrive · Gran Canaria Driving Simulator</title>
   </head>
   <body>
-    <header>
-      <button id="home"><img src="./mark.svg" alt="" />JustDrive</button>
-      <nav>
-        <button class="active" data-go="drive">
-          <i data-lucide="steering-wheel"></i>Conducir
+    <main>
+      <canvas
+        id="island"
+        aria-label="Mapa de Gran Canaria. Selecciona una carretera para situar el coche."
+      ></canvas>
+      <div id="zones" hidden></div>
+      <div id="pin">
+        <span><i data-lucide="navigation-2"></i></span>
+      </div>
+      <header id="rail">
+        <button id="home" title="Volver a la conducción libre">
+          <img src="./mark.svg" alt="" />JustDrive
         </button>
-        <button data-go="academy">
-          <i data-lucide="graduation-cap"></i>Aprender
+        <button class="profile" data-go="instructor" title="Cambiar de perfil">
+          <b id="initial"></b>
+          <span id="driver"><small></small><strong></strong></span>
         </button>
-        <button data-go="exam">
-          <i data-lucide="clipboard-check"></i>Examen
-        </button>
-        <button data-go="progress">
-          <i data-lucide="chart-no-axes-column-increasing"></i>Mi progreso
-        </button>
-      </nav>
+        <nav aria-label="Menú principal">
+          <button class="active" data-go="drive">
+            <i data-lucide="steering-wheel"></i>Conducir
+          </button>
+          <button data-go="academy">
+            <i data-lucide="graduation-cap"></i>Aprender
+          </button>
+          <button data-go="exam">
+            <i data-lucide="clipboard-check"></i>Examen
+          </button>
+          <button data-go="progress">
+            <i data-lucide="chart-no-axes-column-increasing"></i>Mi progreso
+          </button>
+          <button data-go="garage">
+            <i data-lucide="car-front"></i>Garaje
+          </button>
+        </nav>
+        <section id="person" aria-label="Tu progreso" hidden></section>
+      </header>
       <div class="tools">
+        <div class="search">
+          <i data-lucide="search"></i
+          ><input
+            id="query"
+            placeholder="Buscar calle o lugar"
+            aria-label="Buscar calle o lugar"
+            autocomplete="off"
+          /><kbd>/</kbd>
+          <section id="matches"></section>
+        </div>
         <button title="Pantalla completa" id="full">
           <i data-lucide="maximize"></i>
         </button>
         <button title="Configuración" data-go="settings">
           <i data-lucide="settings"></i>
         </button>
-        <button class="profile" data-go="instructor" title="Cambiar de perfil">
-          <b id="initial"></b>
-        </button>
         <button title="Más opciones" data-go="more">
           <i data-lucide="menu"></i>
         </button>
       </div>
-    </header>
-    <main>
-      <canvas
-        id="island"
-        aria-label="Mapa de Gran Canaria. Selecciona una carretera para situar el coche."
-      ></canvas>
-      <div id="pin">
-        <span><i data-lucide="navigation-2"></i></span>
-      </div>
-      <div id="zones" hidden></div>
-      <section id="person" aria-label="Tu progreso" hidden></section>
-      <div class="search">
-        <i data-lucide="search"></i
-        ><input
-          id="query"
-          placeholder="Buscar calle o lugar"
-          aria-label="Buscar calle o lugar"
-          autocomplete="off"
-        /><kbd>/</kbd>
-        <section id="matches"></section>
-      </div>
       <div class="ctrl">
-        <button title="Capas y calidad" data-go="layers">
-          <i data-lucide="layers-3"></i></button
+        <button title="Acercar" id="plus"><i data-lucide="plus"></i></button
+        ><button title="Alejar" id="minus"><i data-lucide="minus"></i></button
         ><button title="Centrar en la salida" id="center">
-          <i data-lucide="locate-fixed"></i>
-        </button>
-        <div>
-          <button title="Acercar" id="plus"><i data-lucide="plus"></i></button
-          ><button title="Alejar" id="minus">
-            <i data-lucide="minus"></i>
-          </button>
-        </div>
-        <button title="Ver isla completa" id="fit">
-          <i data-lucide="scan"></i>
+          <i data-lucide="locate-fixed"></i></button
+        ><button title="Ver isla completa" id="fit">
+          <i data-lucide="scan"></i></button
+        ><button title="Capas y calidad" data-go="layers">
+          <i data-lucide="layers-3"></i>
         </button>
       </div>
       <div id="scale"></div>
       <button class="credits" data-go="about">
-        © OpenStreetMap · SCNE · Catastro · Copernicus
+        © OpenStreetMap, SCNE, Catastro y Copernicus
         <i data-lucide="info"></i>
       </button>
-      <aside id="panel">
-        <div class="brow"><span></span>GRAN CANARIA</div>
-        <button id="mode" data-go="modes">
-          <h1 id="title">Conducción libre</h1>
-          <i data-lucide="chevron-down"></i>
-        </button>
-        <button id="brief" hidden></button>
-        <div class="line">
-          <small>Punto de partida</small
-          ><button title="Guardar en favoritos" id="star">
-            <i data-lucide="star"></i>
-          </button>
-        </div>
-        <button id="place" class="field" data-go="place">
-          <i data-lucide="map-pin"></i>
-          <div><b id="street">Cargando la red…</b><span id="town"></span></div>
-          <i data-lucide="chevron-right"></i>
-        </button>
-        <button id="route" hidden></button>
-        <div class="line">
-          <small>Vehículo</small
-          ><button data-go="garage" class="link">
-            Ver garaje<i data-lucide="chevron-right"></i>
-          </button>
-        </div>
+      <aside id="panel" aria-label="Preparar la salida">
         <div class="stage">
           <button title="Vehículo anterior" id="prev">
             <i data-lucide="chevron-left"></i>
           </button>
           <canvas id="vehicle"></canvas>
+          <button id="model" data-go="garage"><b></b><span></span></button>
           <button title="Vehículo siguiente" id="next">
             <i data-lucide="chevron-right"></i>
           </button>
         </div>
-        <button id="model" data-go="garage"><b></b><span></span></button>
+        <button id="brief" hidden></button>
+        <div class="trip">
+          <button id="mode" data-go="modes">
+            <h1 id="title">Conducción libre</h1>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div class="from">
+            <button
+              id="place"
+              data-go="place"
+              title="Cambiar el punto de partida"
+            >
+              <i data-lucide="map-pin"></i>
+              <span
+                ><b id="street">Cargando la red…</b><span id="town"></span
+              ></span>
+            </button>
+            <button title="Guardar en favoritos" id="star">
+              <i data-lucide="star"></i>
+            </button>
+          </div>
+          <button id="route" hidden></button>
+        </div>
         <div class="conditions">
           <button data-go="time">
             <i data-lucide="clock-3"></i><span>Hora</span><b id="hour"></b>

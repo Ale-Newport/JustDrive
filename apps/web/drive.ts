@@ -304,7 +304,13 @@ export async function drive(
   const shortcut = (key: string) => !Object.values(s.keys).includes(key);
   sim.hidden = false;
   sim.innerHTML =
-    '<div id="top"><div><b id="streetNow"></b><span id="modeNow"></span></div><div id="nav"></div><button id="cycle">C · Exterior</button><button id="pause">Ⅱ</button></div><canvas id="mini" width="360" height="360"></canvas><div id="meter"><div id="gear"></div><div><strong id="speed">0</strong><small> km/h</small><div id="rpm"></div></div><div id="limit"></div></div><div id="status"></div><div id="warning"></div><div id="keys">W / S · Pedales　 A / D · Dirección　 C · Vista　 Esc · Pausa</div><div id="touch"><button data-touch="left">◀</button><button data-touch="right">▶</button><button data-touch="brake">Freno</button><button data-touch="gas">Gas</button></div><section id="paused" hidden><div><h2>Sesión en pausa</h2><p id="telemetry"></p><div id="bindings">' +
+    '<div id="top"><div><b id="streetNow"></b><span id="modeNow"></span></div><div id="nav"></div><div class="buttons"><button id="cycle">C · Exterior</button><button id="pause" aria-label="Pausa">Ⅱ</button></div></div><canvas id="mini" width="360" height="360"></canvas><div id="meter"><div id="gear"></div><div><strong id="speed">0</strong><small> km/h</small><div id="rpm"></div></div><div id="limit"></div></div><div id="status"></div><div id="warning"></div><div id="keys">W / S · Pedales　 A / D · Dirección　 C · Vista　 Esc · Pausa</div><div id="touch"><button data-touch="left">◀</button><button data-touch="right">▶</button><button data-touch="brake">Freno</button><button data-touch="gas">Gas</button></div><section id="paused" hidden><div><div class="menu"><h2>Sesión en pausa</h2><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
+    (demo
+      ? "Volver a la lección"
+      : review
+        ? "Volver al informe"
+        : "Finalizar y ver informe") +
+    '</button></div><div class="state"><h3>Controles</h3><div id="bindings">' +
     Object.entries(s.keys)
       .map(
         ([, value], i) =>
@@ -315,13 +321,7 @@ export async function drive(
           "</kbd></span>",
       )
       .join("") +
-    '</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 2 · Mirar la palanca　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><button class="primary" id="resume">Continuar</button><button class="secondary" id="finish">' +
-    (demo
-      ? "Volver a la lección"
-      : review
-        ? "Volver al informe"
-        : "Finalizar y ver informe") +
-    "</button></div></section>";
+    '</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 2 · Mirar la palanca　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><h3>Estado del coche</h3><p id="telemetry"></p></div></div></section>';
   if (explore) {
     const hint = document.createElement("div");
     hint.id = "cameraHint";
@@ -842,12 +842,63 @@ export async function drive(
         '<button data-touch="belt">Cinturón</button><button data-touch="start">Contacto</button><button data-touch="up">D</button><button data-touch="hand">F. mano</button><button data-touch="KeyP">P</button>';
     }
     $("touch").append(pad);
-  } else if (examiner)
-    // Without a keyboard there is no other way to fasten the belt.
+  } else if (openRoad) {
+    // Everything that a drive needs without a keyboard. The second row holds
+    // what is used now and then, and the examiner asks for it at the start.
+    const manual = !spec.auto && !s.assist,
+      row = (cls: string, list: [string, string, string?][]) =>
+        '<div class="' +
+        cls +
+        '">' +
+        list
+          .map(
+            ([key, text, name]) =>
+              '<button data-touch="' +
+              key +
+              '"' +
+              (name ? ' aria-label="' + name + '"' : "") +
+              ">" +
+              text +
+              "</button>",
+          )
+          .join("");
     $("touch").insertAdjacentHTML(
       "beforeend",
-      '<div id="manoeuvre"><button data-touch="belt">Cinturón</button></div>',
+      '<div id="manoeuvre" class="road' +
+        (examiner ? " open" : "") +
+        '">' +
+        row("more", [
+          ["belt", "Cinturón"],
+          ["lights", "Luces"],
+          ["high", "Largas"],
+          ["fog", "Niebla"],
+          ["wiper", "Limpia"],
+          ["horn", "Claxon"],
+          ["hazard", "Avería"],
+          ["start", "Contacto"],
+        ]) +
+        "</div>" +
+        row("often", [
+          ["leftTurn", "↰", "Intermitente izquierdo"],
+          ["hand", "F. mano"],
+          ...((manual
+            ? [
+                ["clutch", "Embrague"],
+                ["down", "−", "Bajar marcha"],
+                ["up", "＋", "Subir marcha"],
+              ]
+            : [
+                ["KeyP", "P", "Aparcar"],
+                ["up", "D", "Marcha adelante"],
+              ]) as [string, string, string?][]),
+          ["reverse", "R", "Marcha atrás"],
+          ["rightTurn", "↱", "Intermitente derecho"],
+        ]) +
+        '<button class="fold" aria-label="Más mandos">Mandos</button></div></div>',
     );
+    sim.querySelector<HTMLElement>("#manoeuvre .fold")!.onclick = () =>
+      $("manoeuvre").classList.toggle("open");
+  }
   if (s.mode === 4) {
     $("keys").style.display = "block";
   }
@@ -961,8 +1012,20 @@ export async function drive(
     }),
     controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
-  function warn(text: string) {
-    $("warning").textContent = text;
+  let shownState = "";
+  // A fault says first how serious it is. The rest are plain notices.
+  function warn(text: string, score?: string) {
+    const el = $("warning");
+    el.textContent = text;
+    if (score) {
+      const label = document.createElement("small");
+      label.textContent =
+        { L: "Falta leve", D: "Falta deficiente", E: "Falta eliminatoria" }[
+          score
+        ] ?? "Aviso";
+      el.prepend(label);
+    }
+    el.dataset.grade = score ?? "";
     lastWarning = t;
   }
   function log(kind: EventKind, note = "") {
@@ -992,11 +1055,7 @@ export async function drive(
     });
     if (coach && kind !== "off") coachFaults.push({ kind, note });
     if (coach || (examiner && !s.examLive)) return;
-    warn(
-      (score === "–" ? "Aviso" : score) +
-        " · " +
-        (note || rules.events[kind][2]),
-    );
+    warn(note || rules.events[kind][2], score);
   }
   function pause() {
     if (done) return;
@@ -1237,10 +1296,12 @@ export async function drive(
   $("cycle").onclick = () => cycle();
   $("finish").onclick = () => finish();
   if (openRoad && s.mode !== 3) {
-    $("bindings").insertAdjacentHTML(
-      "beforebegin",
-      '<div class="flow">' + flowControls(s) + "</div>",
-    );
+    sim
+      .querySelector("#paused .state")!
+      .insertAdjacentHTML(
+        "afterbegin",
+        '<h3>Tráfico</h3><div class="flow">' + flowControls(s) + "</div>",
+      );
     $("paused").oninput = (e) => {
       const el = e.target as HTMLInputElement;
       if (!el.dataset.key) return;
@@ -1270,7 +1331,7 @@ export async function drive(
       if (
         !entry.isConnected &&
         !paused &&
-        (el.parentElement?.id === "manoeuvre" || el.closest(".controls"))
+        (el.closest("#manoeuvre") || el.closest(".controls"))
       )
         button(code);
     };
@@ -1296,7 +1357,7 @@ export async function drive(
     if (motor) return motorwayPlan(ctx, c, motor.actors);
     const scale = 1.36;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#192b32";
+    ctx.fillStyle = "#2b3033";
     ctx.fillRect(0, 0, 360, 360);
     ctx.translate(180, 197);
     ctx.rotate(-c.yaw - Math.PI / 2);
@@ -1323,17 +1384,17 @@ export async function drive(
     for (const j of net.near(c.x, c.z, 170)) draw(j);
     ctx.lineCap = "round";
     ctx.lineWidth = 6;
-    ctx.strokeStyle = "#92a9ad";
+    ctx.strokeStyle = "#9aa09f";
     ctx.stroke();
     ctx.beginPath();
     route.slice(navIndex, navIndex + 90).forEach(draw);
-    ctx.strokeStyle = "#ffcd48";
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = "#ff5a36";
+    ctx.lineWidth = 7;
     ctx.stroke();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#ffcb39";
-    ctx.strokeStyle = "white";
-    ctx.lineWidth = 4;
+    ctx.fillStyle = "#f5a81c";
+    ctx.strokeStyle = "#191c1e";
+    ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(180, 170);
     ctx.lineTo(165, 212);
@@ -2584,7 +2645,7 @@ export async function drive(
     const flash = c.electrical.available && turn && sceneTime % 1 < 0.52;
     if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))
       engine.beep(860);
-    $("status").textContent = [
+    const state = [
       u.direct
         ? "Directo · " + Math.round(wheelDegrees(c, s.steeringDegrees)) + "°"
         : wheelLink.mode === "center"
@@ -2633,9 +2694,21 @@ export async function drive(
       s.assist ? "Asistencia" : "",
       powered && wiper ? "Limpia" : "",
       flash && turn !== -1 ? "▶" : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    ].filter(Boolean);
+    // Rebuilt only when it changes: this runs many times a second.
+    if (state.join() !== shownState) {
+      shownState = state.join();
+      $("status").replaceChildren(
+        ...state.map((text) => {
+          const el = document.createElement("span");
+          el.textContent = text;
+          if (text === "◀" || text === "▶") el.className = "turn";
+          else if (/^(FRENO|EMBRAGUE|SERVO|Sin |Motor p)/.test(text))
+            el.className = "alert";
+          return el;
+        }),
+      );
+    }
     $("keys").hidden =
       review ||
       (view.mode !== 8 &&

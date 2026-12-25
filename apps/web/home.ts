@@ -73,7 +73,7 @@ export function suggestion(level: number, all: Report[]) {
     action: mastery(all, next.id) ? "Repasar la zona" : "Ver la zona",
   };
 }
-function hello(now = new Date()) {
+export function hello(now = new Date()) {
   const h = now.getHours();
   return h < 6 || h > 20
     ? "Buenas noches"
@@ -108,10 +108,6 @@ export function dashboard(s: Settings, all: Report[]) {
     weak = weakness(all),
     exam = all.find((r) => r.exam?.over);
   return (
-    "<h2>" +
-    hello() +
-    (s.profile === "Conductor" ? "" : ", " + esc(s.profile)) +
-    "</h2>" +
     (all.length
       ? '<dl class="numbers"><div><dt>Recorridos</dt><dd>' +
         whole(all.reduce((n, r) => n + r.distance, 0) / 1000) +

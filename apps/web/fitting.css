@@ -59,17 +59,14 @@
 #fitSteps i {
   height: 3px;
   flex: 1;
-  border-radius: 3px;
+  border-radius: 1px;
   background: var(--field);
 }
 #fitSteps .filled {
   background: var(--accent);
 }
 #fitName {
-  font:
-    760 clamp(1.42rem, 2.4vw, 2rem)/1.17 "Manrope Variable",
-    sans-serif;
-  letter-spacing: -0.03em;
+  font: 600 clamp(1.6rem, 2.6vw, 2.3rem)/1.1 var(--head);
   outline: none;
 }
 #fitTask {

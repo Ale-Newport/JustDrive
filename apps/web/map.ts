@@ -18,6 +18,16 @@ import {
   nameOf,
   type Point,
 } from "../../core/network.ts";
+const head = '"Barlow Condensed", "Arial Narrow", sans-serif';
+// Colours of the number plates of Spanish roads: motorways, then the main,
+// secondary and local ones.
+const plates = [
+  ["#1c5fa8", "#fff"],
+  ["#1c5fa8", "#fff"],
+  ["#d9641a", "#fff"],
+  ["#1c7a4c", "#fff"],
+  ["#f2c230", "#191c1e"],
+];
 export class Island {
   canvas: HTMLCanvasElement;
   net: Network;
@@ -29,6 +39,22 @@ export class Island {
   quality = false;
   aerial = false;
   photo = new Image();
+  // The relief in the greys of the rest of the screen, and its sea.
+  private ground?: HTMLCanvasElement;
+  private sea = "#14181b";
+  private tint() {
+    const el = document.createElement("canvas"),
+      side = (el.width = el.height = this.bg.naturalWidth);
+    const c = el.getContext("2d", { willReadFrequently: false })!;
+    c.drawImage(this.bg, 0, 0);
+    c.globalCompositeOperation = "color";
+    c.fillStyle = "#59626a";
+    c.fillRect(0, 0, side, side);
+    c.globalCompositeOperation = "source-over";
+    const [r, g, b] = c.getImageData(2, 2, 1, 1).data;
+    this.sea = `rgb(${r},${g},${b})`;
+    this.ground = el;
+  }
   toggleAerial(onError: () => void) {
     this.aerial = !this.aerial;
     if (this.aerial) {
@@ -104,6 +130,7 @@ export class Island {
     this.labels.sort((a, b) => order(a) - order(b));
     this.fit();
     this.bg.onload = () => {
+      this.tint();
       this.draw();
       URL.revokeObjectURL(this.bg.src);
     };
@@ -175,16 +202,25 @@ export class Island {
     return this.canvas.clientHeight;
   }
   get cx() {
-    return this.w * 0.5 + (this.w > 760 ? Math.min(224, this.w * 0.18) : 0);
+    return (this.w + this.inset.left) / 2;
   }
   get cy() {
-    return this.h * (this.w > 760 ? 0.51 : 0.32);
+    return (this.h + this.inset.top - this.inset.bottom) / 2;
+  }
+  // Pixels that the menu and the departure take from the map.
+  private get inset() {
+    const style = getComputedStyle(this.canvas),
+      size = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
+    return this.w > 760
+      ? { left: size("--rail"), top: 0, bottom: size("--dock") }
+      : { left: 0, top: 145, bottom: 0.44 * this.h };
   }
   fit() {
     this.center = { x: 31100, z: 27000 };
+    const { left, top, bottom } = this.inset;
     this.scale = this.base = Math.min(
-      (this.w > 760 ? this.w - this.cx * 2 + this.w : this.w) / 60500,
-      this.h / (this.w > 760 ? 59200 : 97000),
+      (this.w - left) / 56500,
+      (this.h - top - bottom) / 53500,
     );
     this.draw();
   }
@@ -264,10 +300,17 @@ export class Island {
     const X = (x: number) => cx + (x - this.center.x) * s,
       Y = (z: number) => cy + (z - this.center.z) * s;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
-    c.fillStyle = "#0a1a27";
+    c.fillStyle = this.sea;
     c.fillRect(0, 0, w, h);
-    if (this.bg.naturalWidth)
-      c.drawImage(this.bg, X(-12.5), Y(-12.5), s * 56025, s * 56025);
+    if (this.ground)
+      c.drawImage(this.ground, X(-12.5), Y(-12.5), s * 56025, s * 56025);
+    // Close to the street the relief is only a blur. A flat plan reads better.
+    if (s > 0.05) {
+      c.globalAlpha = Math.min(0.82, (s - 0.05) * 3.4);
+      c.fillStyle = "#2c3338";
+      c.fillRect(0, 0, w, h);
+      c.globalAlpha = 1;
+    }
     const overlay =
       this.aerial &&
       this.photo.naturalWidth &&
@@ -294,6 +337,7 @@ export class Island {
     if (local) this.sites(c, X(0), Y(0), s);
     const paths = Array.from({ length: 6 }, () => new Path2D()),
       tags = new Map<string, number[]>(),
+      kinds = new Map<string, number>(),
       streets = new Map<string, number[]>();
     const visible =
       s > 0.15
@@ -357,6 +401,7 @@ export class Island {
         const list = tags.get(r[2]) || [];
         list.push(x, y);
         tags.set(r[2], list);
+        kinds.set(r[2], Math.min(k, kinds.get(r[2]) ?? 4));
       }
       if (s > 0.67 && r[1] && net.len(i) * s > 90)
         streets.set(r[1], [(x + a) / 2, (y + b) / 2, Math.atan2(b - y, a - x)]);
@@ -367,21 +412,21 @@ export class Island {
     if (overlay && !this.quality) c.globalAlpha = 0.78;
     for (let i = 0; i < 6; i++) {
       const width = Math.max(
-        [0.3, 0.48, 0.9, 1.35, 2.1, 2.2][i] *
+        [0.3, 0.45, 1, 1.7, 2.9, 2.2][i] *
           clamp(Math.sqrt(s / 0.016), 0.8, 2.3),
         s * [3.2, 5.6, 6, 7, 9, 7][i],
       );
       if (i > 1 || s > 0.14) {
         c.lineWidth =
-          (overlay ? Math.min(width, 3) : width) + (s > 0.14 ? 1.8 : 1.2);
-        c.strokeStyle = "#11242b99";
+          (overlay ? Math.min(width, 3) : width) + (s > 0.14 ? 2 : 1.6);
+        c.strokeStyle = "#15181acc";
         c.stroke(paths[i]);
       }
       c.lineWidth = overlay ? Math.min(width, 2.4) : width;
       c.strokeStyle = (
         this.quality
           ? ["", "", "#f69768", "", "#ffe065", "#53efb0"]
-          : ["#a6c5c542", "#c3d6cf77", "#dbd9b7bc", "#ebd49b", "#ffca55", ""]
+          : ["#c9ccc638", "#d3d5cf66", "#d9d8ceb0", "#f4f1e8", "#f5a81c", ""]
       )[i];
       c.stroke(paths[i]);
     }
@@ -415,7 +460,7 @@ export class Island {
     const drawLine = (pts: Point[], color: string) => {
       c.beginPath();
       for (const p of pts) c.lineTo(X(p.x), Y(p.z));
-      c.strokeStyle = "#19282d";
+      c.strokeStyle = "#fff";
       c.lineWidth = 7;
       c.stroke();
       c.strokeStyle = color;
@@ -425,9 +470,9 @@ export class Island {
     if (this.route.length)
       drawLine(
         this.route.map((i) => net.node(net.to(i))),
-        "#52eaff",
+        "#ff5a36",
       );
-    if (this.track.length) drawLine(this.track, "#ffb326");
+    if (this.track.length) drawLine(this.track, "#ff5a36");
     const pt = net.point(this.start.edge, this.start.t, true),
       px = X(pt.x),
       py = Y(pt.z);
@@ -500,7 +545,7 @@ export class Island {
           c.beginPath();
           c.roundRect(u - 29, v - 9, 58, 18, 4);
           c.fill();
-          c.font = "700 10px Inter Variable, sans-serif";
+          c.font = "600 12px " + head;
           c.fillStyle = "#ffc148";
           c.fillText("35 · " + stop.ref, u, v);
         }
@@ -511,8 +556,8 @@ export class Island {
         y = Y(zz / 10);
       if (x < 0 || x > w || y < 0 || y > h) continue;
       const big = i < 3,
-        sz = (big ? 15 : i < 14 ? 13 : 12) * (w < 760 ? 0.8 : 1);
-      c.font = (big ? 800 : 680) + " " + sz + "px Inter Variable, sans-serif";
+        sz = (big ? 21 : i < 14 ? 17 : 15) * (w < 760 ? 0.76 : 1);
+      c.font = "600 " + sz + "px " + head;
       const words =
         name === "Las Palmas de Gran Canaria"
           ? ["Las Palmas", "de Gran Canaria"]
@@ -551,10 +596,10 @@ export class Island {
           continue;
         baseline = above;
       }
-      c.fillStyle = kind === "venue" ? "#ffd478" : "#fafcfc";
-      c.shadowColor = "#081621";
+      c.fillStyle = kind === "venue" ? "#f8c566" : "#f4f1e8";
+      c.shadowColor = "#101314";
       c.shadowBlur = 5;
-      c.strokeStyle = "#0b1c25b0";
+      c.strokeStyle = "#15181ac0";
       c.lineWidth = 3;
       words.forEach((v, j) => {
         const a = baseline + (j - (words.length - 1) / 2) * (sz + 2);
@@ -572,32 +617,35 @@ export class Island {
         (a, b) => a[0].length - b[0].length,
       )) {
         if (s < 0.03 && tag.length > 4) continue;
-        c.font = "bold 10px Inter Variable,sans-serif";
-        const l = c.measureText(tag).width / 2 + 5;
+        c.font = "600 13px " + head;
+        const l = c.measureText(tag).width / 2 + 6,
+          [back, front] = plates[kinds.get(tag)!];
         for (let j = 0; j < list.length; j += 2) {
           const k = (j + Math.floor(list.length / 4) * 2) % list.length,
             x = list[k],
             y = list[k + 1];
           if (!space(x, y, l + 12, 14)) continue;
-          c.fillStyle = "#1b577d";
-          c.strokeStyle = "#a5d6e5";
-          c.lineWidth = 0.85;
+          c.fillStyle = back;
+          c.strokeStyle = front;
+          c.lineWidth = 1;
           c.beginPath();
-          c.roundRect(x - l, y - 8, l * 2, 16, 3);
+          c.roundRect(x - l, y - 9, l * 2, 18, 3);
           c.fill();
+          c.beginPath();
+          c.roundRect(x - l + 1.5, y - 7.5, l * 2 - 3, 15, 2);
           c.stroke();
-          c.fillStyle = "white";
-          c.fillText(tag, x, y + 0.5);
+          c.fillStyle = front;
+          c.fillText(tag, x, y + 1);
           break;
         }
       }
-    c.font = "600 11px Inter Variable,sans-serif";
+    c.font = "500 14px " + head;
     for (const [street, [x, y, a]] of streets) {
       if (!space(x, y, c.measureText(street).width / 2, 24)) continue;
       c.save();
       c.translate(x, y);
       c.rotate(Math.abs(a) > Math.PI / 2 ? a + Math.PI : a);
-      c.strokeStyle = "#1c333b";
+      c.strokeStyle = "#15181a";
       c.lineWidth = 3;
       c.strokeText(street, 0, 0);
       c.fillStyle = "white";
@@ -606,18 +654,17 @@ export class Island {
     }
     if (this.dest) {
       const dest = net.point(this.dest);
-      c.fillStyle = "#66ffff";
+      c.fillStyle = "#ff5a36";
+      c.strokeStyle = "#fff";
+      c.lineWidth = 3;
       c.beginPath();
       c.arc(X(dest.x), Y(dest.z), 8, 0, 7);
       c.fill();
+      c.stroke();
     }
     const pin = document.getElementById("pin")!;
     pin.style.transform = "translate(" + px + "px," + py + "px)";
     pin.style.setProperty("--heading", pt.yaw + Math.PI / 2 + "rad");
-    // The card leaves the sea free when the map comes closer.
-    document
-      .getElementById("person")!
-      .classList.toggle("away", s > 1.3 * this.base);
     for (const m of this.marks)
       m.el.style.transform =
         "translate(" + X(m.x) + "px," + Y(m.z) + "px) translate(-50%,-50%)";

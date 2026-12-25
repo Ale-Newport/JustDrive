@@ -18,6 +18,7 @@ import {
   dashboard,
   examPage,
   examSheet,
+  hello,
   learnPage,
   lessonSheet,
   welcome,
@@ -261,6 +262,8 @@ function update() {
   const initial = $("initial");
   initial.textContent =
     s.about[s.profile] === undefined ? "?" : s.profile.trim()[0].toUpperCase();
+  $("driver").children[0].textContent = hello();
+  $("driver").children[1].textContent = s.profile;
   $("zones").hidden = s.mode !== 5;
   $("hour").textContent = hour();
   $("traffic").textContent = flowName(s);
@@ -317,7 +320,7 @@ const goText = () =>
     : s.mode === 5 || s.mode === 2
       ? "Empezar la clase"
       : "Iniciar conducción";
-// The card of the person who drives, over the sea at the left of the island.
+// The person who drives, under the menu.
 async function person() {
   try {
     reports = await history();
@@ -3169,7 +3172,12 @@ load()
     $<HTMLButtonElement>("go").disabled = false;
     person();
     update();
-    document.fonts.ready.then(() => map.draw());
+    // The canvas does not ask for a font until it needs it.
+    Promise.all(
+      [500, 600, 700].map((w) =>
+        document.fonts.load(w + ' 16px "Barlow Condensed"'),
+      ),
+    ).finally(() => map.draw());
   })
   .catch((e) => {
     console.error(e);

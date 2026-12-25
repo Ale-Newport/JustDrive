@@ -2,13 +2,16 @@
   position: fixed;
   inset: 0;
   z-index: 10;
-  background: #111a26;
-  color: white;
-  --text: #fff;
-  --line: #ffffff2e;
-  --field: #263440;
-  --soft: #aab8c6;
-  --accent: #ffcb39;
+  background: #14181b;
+  color: var(--text);
+  --asphalt: #191c1e;
+  --plate: #24282b;
+  --panel: #24282be8;
+  --field: #363b3f;
+  --text: #f4f1e8;
+  --soft: #b9bbb6;
+  --line: #ffffff24;
+  --accent: #f5a81c;
   user-select: none;
   touch-action: none;
 }
@@ -20,43 +23,43 @@
 #sim:has(#entry) > :not(#entry) {
   visibility: hidden;
 }
+/* The road ahead is painted while everything loads. */
 #entry {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at 50% 40%, #203448, #0b1421 82%);
+  align-items: end;
+  background: linear-gradient(#24282b, #191c1e 62%);
 }
 #entry > div {
-  width: min(440px, 85vw);
   display: grid;
-  gap: 12px;
+  gap: 4px;
+  padding: 0 clamp(20px, 6vw, 90px) 11vh;
 }
 #entry span {
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #ffcb39;
+  font: 500 1.4rem/1.2 var(--head);
+  color: var(--accent);
 }
 #entry strong {
-  line-height: 1.2;
-  font-size: clamp(1.3rem, 5vw, 2rem);
+  font: 600 clamp(2.4rem, 7vw, 5.4rem)/1 var(--head);
+  overflow-wrap: anywhere;
 }
 #entry div div {
-  margin-top: 16px;
-  height: 4px;
-  background: #ffffff24;
+  margin: 30px 0 8px;
+  height: 10px;
+  mask: repeating-linear-gradient(90deg, #000 0 64px, transparent 64px 112px);
+  background: #ffffff1f;
 }
 #entry i {
   display: block;
   height: 100%;
-  background: #ffcb39;
+  background: var(--text);
   transform-origin: left;
   transform: scaleX(0);
   transition: transform 0.25s;
 }
 #entry small {
-  color: #c0c9d2;
+  font-size: 1rem;
 }
 #top,
 #meter,
@@ -68,140 +71,274 @@
   position: absolute;
 }
 #top {
-  inset: 20px 24px auto;
-  display: flex;
+  inset: 16px 16px auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: start;
   gap: 12px;
 }
-#top > *,
+#top > div:first-child,
+#top button,
 #meter,
-#warning:not(:empty),
-#keys,
-#status:not(:empty) {
-  border-radius: 13px;
-  border: 1px solid #ffffff27;
-  background: #0a131fe6;
-  padding: 13px 17px;
-  box-shadow: 0 6px 23px #0002;
-  backdrop-filter: blur(8px);
+#keys {
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: var(--panel);
 }
 #top > div:first-child {
   display: grid;
-  gap: 5px;
-  margin-right: auto;
+  gap: 2px;
+  justify-self: start;
+  padding: 9px 15px 10px;
+  border-left: 5px solid var(--amber);
+}
+#streetNow {
+  font: 600 1.32rem/1.1 var(--head);
 }
 #modeNow,
 #rpm {
-  font-size: 0.77rem;
-  color: #c0c9d2;
+  font-size: 0.86rem;
+  color: var(--soft);
 }
 #nav:empty,
 #warning:empty,
 #status:empty {
   display: none;
 }
-#nav,
-#status {
-  color: #ffcb39;
-  font-weight: 600;
+/* Directions come as the sign over a motorway. */
+#nav {
+  grid-column: 2;
+  max-width: min(560px, 42vw);
+  padding: 10px 20px 11px;
+  border-radius: 5px;
+  background: var(--sign);
+  box-shadow:
+    inset 0 0 0 2px var(--sign),
+    inset 0 0 0 4px #fff,
+    0 4px 16px #0006;
+  color: #fff;
+  font: 600 1.32rem/1.18 var(--head);
+  text-align: center;
+}
+#top .buttons {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  gap: 6px;
 }
 #top button {
-  font-weight: 600;
-  font-size: 0.86rem;
+  min-height: 42px;
+  min-width: 42px;
+  padding: 0 13px;
+  font: 600 1.1rem/1 var(--head);
 }
+#top button:hover {
+  background: var(--field);
+}
+/* The adviser: map above and dials below, in one piece. */
 #mini {
-  bottom: 27px;
-  left: 25px;
-  border: 3px solid #d5e0e6a1;
-  border-radius: 50%;
-  width: 174px;
-  height: 174px;
-  box-shadow: 0 6px 15px #0005;
+  right: 16px;
+  bottom: 96px;
+  width: 296px;
+  height: 188px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  background: #24282b;
 }
 #meter {
-  bottom: 27px;
-  right: 25px;
+  bottom: 16px;
+  right: 16px;
+  width: 296px;
+  height: 80px;
+  padding: 0 14px 0 0;
   display: flex;
-  align-items: center;
-  gap: 18px;
+  align-items: stretch;
+  gap: 15px;
+  border-top: 3px solid var(--amber);
   font-variant-numeric: tabular-nums;
 }
+#meter > * {
+  align-self: center;
+}
 #speed {
-  font-size: 2.44rem;
-  font-weight: 630;
+  font: 600 2.9rem/0.86 var(--head);
+}
+#meter small {
+  font-size: 0.93rem;
 }
 #gear {
-  font-size: 1.5rem;
-  color: #ffcb39;
-  font-weight: 650;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  background: var(--asphalt);
+  color: var(--amber);
+  font: 700 2.2rem/1 var(--head);
 }
 #rpm {
-  margin-top: 4px;
+  margin-top: 3px;
 }
 #limit {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
   border-radius: 50%;
   background: white;
-  color: #1c1c1c;
-  border: 5px solid #d72222;
-  line-height: 36px;
-  font-weight: 800;
+  color: #17191b;
+  border: 5px solid #cf2b22;
+  font: 700 1.5rem/37px var(--head);
   text-align: center;
+}
+#status {
+  right: 16px;
+  bottom: 292px;
+  max-width: 296px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+#sim.cockpit #status {
+  bottom: 16px;
+  max-width: 34vw;
+}
+#status span {
+  padding: 3px 9px 4px;
+  border-radius: 2px;
+  background: var(--panel);
+  font: 600 1.05rem/1.2 var(--head);
+}
+#status .alert {
+  background: #c7321f;
+  color: #fff;
+}
+#status .turn {
+  background: #2e9c57;
+  color: #fff;
 }
 #warning,
 #keys {
   left: 50%;
   transform: translateX(-50%);
-  text-align: center;
 }
+/* A notice slides in with the triangle that warns of any other danger. */
 #warning {
-  top: 18%;
-  font-weight: 550;
+  top: 19%;
+  display: grid;
+  align-items: center;
+  column-gap: 14px;
+  max-width: min(620px, 92vw);
+  padding: 11px 20px;
+  border-radius: 2px;
+  border-left: 5px solid var(--tone, var(--amber));
+  background: var(--panel);
+  box-shadow: 0 8px 26px #0007;
+  font: 600 1.28rem/1.2 var(--head);
+  animation: notice 0.22s ease-out;
+}
+#warning small {
+  font: 600 0.95rem/1.2 var(--head);
+  color: var(--tone, var(--amber));
+}
+#warning:has(small) {
+  grid-template-columns: 34px auto;
+}
+#warning:has(small):before {
+  content: "";
+  grid-row: 1 / 3;
+  width: 34px;
+  height: 30px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 60'%3E%3Cpath d='M34 4 64 56H4z' fill='%23fff' stroke='%23cf2b22' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M31 22h6l-1.4 17h-3.2zM31 42.500h6v6h-6z' fill='%2317191b'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+#warning[data-grade="D"] {
+  --tone: #ef7b34;
+}
+#warning[data-grade="E"] {
+  --tone: #ff5b43;
+}
+@keyframes notice {
+  from {
+    transform: translate(-50%, -14px);
+    opacity: 0;
+  }
 }
 #keys {
-  bottom: 26px;
-  font-size: 0.82rem;
+  bottom: 18px;
+  padding: 9px 16px;
+  font-size: 0.93rem;
+  text-align: center;
 }
-#status {
-  bottom: 143px;
-  right: 25px;
-}
+/* Pause: what to do on the left, how the car is on the right. */
 #paused {
   position: absolute;
   inset: 0;
-  background: #0509149c;
-  display: grid;
-  place-items: center;
-  backdrop-filter: blur(5px);
+  z-index: 6;
+  background: #0d0f10b0;
 }
 #paused > div {
-  background: #121e2a;
-  padding: 25px;
-  border-radius: 16px;
-  width: min(94vw, 540px);
-  max-height: 92dvh;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(100vw, 860px);
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  background: var(--panel);
+}
+#paused .menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 24px 0;
+  background: var(--asphalt);
+}
+#paused h2 {
+  padding: 0 22px 16px;
+}
+#paused .menu button {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0 22px;
+  min-height: 52px;
+  border-radius: 0;
+  font-size: 1.42rem;
+  text-align: left;
+}
+#paused .menu .secondary {
+  background: none;
+  box-shadow: none;
+}
+#paused .menu .secondary:hover {
+  background: var(--field);
+  box-shadow: inset 5px 0 var(--amber);
+}
+#paused .state {
   overflow: auto;
+  padding: 24px;
+  scrollbar-width: thin;
+}
+#paused .state h3 {
+  margin: 20px 0 10px;
+}
+#paused .state h3:first-child {
+  margin-top: 0;
 }
 #paused p {
-  color: #adbece;
-  font-size: 0.84rem;
-  margin: 14px auto;
-  line-height: 1.6;
+  color: var(--soft);
+  font-size: 0.93rem;
+  margin: 10px 0;
+  line-height: 1.5;
 }
 #bindings {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px 26px;
-  font-size: 0.8rem;
+  gap: 6px 26px;
+  font-size: 0.93rem;
 }
 #bindings span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-#paused button {
-  margin-top: 10px;
 }
 #touch {
   display: none;
@@ -210,50 +347,116 @@
   #keys {
     display: none;
   }
+  #sim {
+    --pads: 84px;
+  }
+  #sim:has(#manoeuvre) {
+    --pads: 132px;
+  }
+  #sim:has(#manoeuvre.open),
+  #sim:has(#manoeuvre.prepare) {
+    --pads: 180px;
+  }
   #mini {
-    width: 99px;
-    height: 99px;
-    left: 12px;
-    bottom: 95px;
+    right: 8px;
+    width: 148px;
+    height: 92px;
+    bottom: calc(var(--pads) + 54px);
   }
   #meter {
-    bottom: 95px;
-    right: 12px;
-    gap: 10px;
-    padding: 8px;
+    bottom: var(--pads);
+    right: 8px;
+    width: 148px;
+    height: 54px;
+    gap: 8px;
+    padding-right: 6px;
+  }
+  #gear {
+    width: 36px;
+    font-size: 1.4rem;
   }
   #speed {
-    font-size: 1.5rem;
+    font-size: 1.9rem;
+  }
+  #meter small {
+    font-size: 0.75rem;
+  }
+  #rpm {
+    display: none;
+  }
+  #limit {
+    width: 34px;
+    height: 34px;
+    border-width: 4px;
+    font-size: 1.05rem;
+    line-height: 25px;
+  }
+  #sim #status,
+  #sim.cockpit #status {
+    top: auto;
+    right: auto;
+    left: 8px;
+    bottom: var(--pads);
+    max-width: calc(100vw - 172px);
+    justify-content: flex-start;
+  }
+  #status span {
+    font-size: 0.95rem;
   }
   #touch {
     display: flex;
-    inset: auto 10px 12px;
+    inset: auto 8px 10px;
     gap: 6px;
   }
   #touch button {
-    background: #0e1b28bb;
-    padding: 17px;
-    border-radius: 12px;
+    min-height: 62px;
+    padding: 0 20px;
+    border-radius: 2px;
+    background: #24282bd9;
+    font: 600 1.2rem/1 var(--head);
+    touch-action: none;
+  }
+  #touch button:active {
+    background: var(--amber);
+    color: var(--ink);
   }
   #touch button:nth-child(3) {
     margin-left: auto;
   }
   #top {
-    inset: 10px 8px auto;
-    gap: 5px;
-    flex-wrap: wrap;
+    inset: 8px 8px auto;
+    gap: 6px;
   }
-  #top > * {
-    padding: 9px;
-  }
-  #nav {
-    order: 4;
-  }
-  #status {
-    bottom: 170px;
+  #top > div:first-child {
+    padding: 7px 11px;
   }
   #warning {
-    top: 26%;
+    top: 30%;
+    font-size: 1.12rem;
+  }
+}
+@media (max-width: 760px) {
+  #top {
+    grid-template-columns: 1fr auto;
+  }
+  #top .buttons {
+    grid-column: 2;
+  }
+  #nav {
+    grid-area: 2 / 1 / 3 / 3;
+    max-width: none;
+    padding: 8px 14px;
+    font-size: 1.14rem;
+  }
+  #paused > div {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #paused .menu {
+    padding: 14px 0 8px;
+  }
+  #paused h2 {
+    padding: 0 16px 10px;
   }
 }
 
@@ -267,7 +470,7 @@
   visibility: visible;
   width: min(25vw, 260px);
   height: min(25vw, 260px);
-  border-radius: 17px;
+  border-radius: 2px;
   border: 1px solid #ffffff47;
 }
 @media (max-width: 760px) {
@@ -288,41 +491,45 @@
   width: 100%;
   justify-content: center;
 }
-#manoeuvre button {
-  padding: 12px;
+#touch #manoeuvre button {
+  min-height: 42px;
+  padding: 0 10px;
   margin: 0;
+  font-size: 1.08rem;
 }
-@media (max-width: 760px), (pointer: coarse) {
-  #sim:has(#manoeuvre) #mini,
-  #sim:has(#manoeuvre) #meter {
-    bottom: 126px;
-  }
-  #sim:has(#manoeuvre) #status {
-    bottom: 203px;
-  }
+#manoeuvre.road {
+  flex-direction: column;
+}
+#manoeuvre.road > div {
+  display: flex;
+  gap: 4px;
+}
+#manoeuvre.road button {
+  flex: 1 1 auto;
+}
+#touch #manoeuvre .more button {
+  padding: 0 4px;
+  font-size: 1rem;
+}
+#manoeuvre:not(.open) .more {
+  display: none;
+}
+#manoeuvre.open .fold {
+  box-shadow: inset 0 -3px var(--amber);
 }
 @media (max-height: 520px) {
-  #sim:has(#manoeuvre) #mini {
-    width: 27vh;
-    height: 27vh;
-  }
-  #sim:has(#manoeuvre) #meter {
-    gap: 6px;
-    padding: 4px;
-  }
-  #sim:has(#manoeuvre) #rpm,
-  #sim:has(#manoeuvre) #limit {
+  #keys:not([class]) {
     display: none;
+  }
+  #sim:has(#manoeuvre) #mini {
+    height: 64px;
   }
 }
 
 @media (min-width: 761px) and (pointer: fine) {
   #sim.cockpit #status {
-    top: 91px;
+    top: 74px;
     bottom: auto;
-    right: 24px;
-    font-size: 0.82rem;
-    padding: 8px 12px;
   }
 }
 #keys.bite {
@@ -336,7 +543,7 @@
   align-items: center;
 }
 #sliding {
-  color: #ffcb39;
+  color: var(--amber);
   font-weight: 650;
 }
 #keys .travel {
@@ -346,9 +553,9 @@
   border-radius: 4px;
   background: linear-gradient(
     to right,
-    #64caa4 29%,
-    #ffcb39 29% 81%,
-    #556271 81%
+    #58b988 29%,
+    var(--amber) 29% 81%,
+    #5c6468 81%
   );
 }
 #keys .travel i {
@@ -358,7 +565,7 @@
   border-radius: 2px;
   transform: translateX(-2px);
   background: white;
-  box-shadow: 0 0 0 1px #121c28;
+  box-shadow: 0 0 0 1px var(--asphalt);
 }
 #keys.gears .travel {
   background: repeating-linear-gradient(
@@ -371,7 +578,7 @@
   width: 12px;
   height: 11px;
   border-radius: 3px;
-  background: #ffcb39;
+  background: var(--amber);
   transform: translateX(-6px);
 }
 #keys.gears #shaftRPM {
@@ -418,13 +625,13 @@
 }
 #keys.inspection span {
   flex: 1;
-  background: #39434f;
-  border-radius: 6px;
+  background: var(--field);
+  border-radius: 2px;
   padding: 5px;
   font-weight: 700;
 }
 #keys.inspection .current {
-  box-shadow: 0 0 0 2px #ffc63d;
+  box-shadow: 0 0 0 2px var(--amber);
 }
 #keys.inspection .checked {
   background: #68dfb1;
@@ -462,9 +669,9 @@
   max-width: 90%;
   margin: auto;
   padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 2px;
   color: #fff;
-  background: #0a131fe6;
+  background: var(--panel);
   border: 1px solid #ffffff27;
   font-size: 0.8rem;
   text-align: center;
@@ -476,7 +683,7 @@
   touch-action: none;
   width: min(660px, 94vw);
   padding: 12px;
-  background: #0b1521f2;
+  background: var(--panel);
   font-variant-numeric: tabular-nums;
 }
 #keys.controls > div:first-child {
@@ -491,9 +698,9 @@
   font-size: 0.8rem;
   font-weight: 550;
   padding: 7px 10px;
-  border-radius: 7px;
-  background: #273646;
-  color: #e7edf5;
+  border-radius: 2px;
+  background: var(--field);
+  color: var(--text);
   touch-action: none;
   opacity: 1;
 }
@@ -502,20 +709,20 @@
   color: white;
 }
 #keys.controls button.suggested {
-  box-shadow: inset 0 0 0 2px #ffc63d;
+  box-shadow: inset 0 0 0 2px var(--amber);
 }
 #keys.controls kbd {
   line-height: 22px;
   min-width: 22px;
   border-radius: 4px;
-  background: #101e2b;
-  color: #ffc63d;
+  background: var(--asphalt);
+  color: var(--amber);
 }
 #keys.controls > div:last-child {
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #bcd3de;
+  color: var(--soft);
   margin-top: 9px;
 }
 #keys.controls meter {
@@ -525,9 +732,8 @@
   display: none;
 }
 #sim:has(.controls) #status {
-  top: auto;
-  bottom: 183px;
-  font-size: 0.81rem;
+  top: 74px;
+  bottom: auto;
 }
 @media (max-width: 620px), (max-height: 520px) {
   #keys.controls {
@@ -550,76 +756,62 @@
     margin-top: 3px;
   }
 }
+/* The teacher and the examiner, on the left as the passenger's voice. */
 #tutor {
   position: absolute;
-  top: 24px;
-  left: 24px;
-  transform: none;
-  right: auto;
-  bottom: auto;
-  width: min(330px, 42vw);
-  max-height: calc(100dvh - 330px);
+  top: 88px;
+  left: 16px;
+  width: min(340px, 42vw);
+  max-height: calc(100dvh - 230px);
   overflow: auto;
+  scrollbar-width: thin;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  padding: 15px 17px;
-  border-radius: 13px;
-  border: 1px solid #ffffff27;
-  border-left: 4px solid var(--tone);
-  background: #0a131fe6;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 6px 23px #0003;
-  font-size: 0.86rem;
-  line-height: 1.45;
-  --tone: #ffcb39;
+  padding: 0 16px 14px;
+  border-radius: 2px;
+  background: var(--panel);
+  box-shadow: 0 8px 26px #0006;
+  line-height: 1.42;
+  --tone: var(--amber);
 }
 #tutor[hidden] {
   display: none;
 }
 #tutor.wrong {
-  --tone: #ff7a5c;
+  --tone: #ef7b34;
 }
 #tutor.zone {
-  --tone: #57c5e8;
+  --tone: #6db3f2;
 }
 #tutor header {
-  position: static;
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  height: auto;
-  padding: 0;
-  background: none;
-  border: 0;
+  align-items: baseline;
+  gap: 1px 12px;
+  margin: 0 -16px;
+  padding: 9px 16px 10px;
+  background: var(--asphalt);
+  border-left: 5px solid var(--tone);
 }
 #tutor .who {
   grid-column: 1 / -1;
   color: var(--tone);
-  font-size: 0.74rem;
-  font-weight: 650;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 #tutor header b {
-  font-size: 1.05rem;
-  line-height: 1.25;
+  font: 600 1.42rem/1.12 var(--head);
 }
 #tutor time {
+  font: 600 1.3rem/1 var(--head);
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  color: #dfe7ee;
 }
 #tutor p {
   margin: 0;
 }
-#tutor .why,
-#tutor small {
-  color: #b7c4d0;
-}
-#tutor small {
-  font-size: 0.76rem;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
+#tutor .why {
+  color: var(--soft);
 }
 #tutor ul {
   margin: 0;
@@ -630,54 +822,59 @@
 #tutor .steps {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
+  gap: 8px;
 }
 #tutor .steps i {
-  height: 4px;
-  border-radius: 2px;
+  height: 5px;
   background: #ffffff26;
 }
 #tutor .steps i.on {
-  background: var(--tone);
+  background: var(--text);
 }
 #tutor .answers {
   display: grid;
-  gap: 7px;
+  gap: 3px;
 }
 #tutor .answers button {
   justify-content: flex-start;
   text-align: left;
   padding: 9px 11px;
-  border-radius: 8px;
-  background: #ffffff14;
+  background: var(--field);
 }
 #tutor .answers button:hover {
-  background: #ffffff26;
+  box-shadow: inset 4px 0 var(--amber);
 }
 #tutor .heading {
   display: flex;
   align-items: center;
   gap: 12px;
+  font: 600 1.2rem/1.2 var(--head);
 }
 #tutor .heading > b {
-  font-size: 1.7rem;
+  font-size: 2rem;
   color: var(--tone);
   width: 1.4em;
   text-align: center;
 }
 #tutor .heading small {
   display: block;
+  font-family: "Barlow", sans-serif;
+  font-weight: 400;
 }
 #tutor .marks:empty {
   display: none;
 }
 @media (max-width: 760px), (max-height: 560px) {
   #tutor {
-    top: 92px;
-    left: 12px;
-    width: min(366px, calc(100vw - 24px));
+    top: 74px;
+    left: 8px;
+    width: min(350px, calc(100vw - 16px));
     max-height: 34dvh;
-    font-size: 0.8rem;
+    gap: 7px;
+    padding-bottom: 10px;
+  }
+  #tutor header {
+    padding-block: 6px 7px;
   }
   #tutor .why,
   #tutor ul {
@@ -687,11 +884,11 @@
 /* On a phone the route goes above the teacher and the warnings below. */
 @media (max-width: 760px) {
   #tutor {
-    top: 120px;
+    top: 122px;
   }
   #sim:has(#tutor:not([hidden])) #warning {
     top: auto;
-    bottom: 262px;
+    bottom: 300px;
   }
 }
 @media (max-width: 1100px) {
