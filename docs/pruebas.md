@@ -84,6 +84,8 @@ Con esta versión se repitieron nueve recorridos en Chrome y Edge, cinco de ello
 
 **Aplicaciones.** En la de Mac Apple Silicon, a 1920 × 1080, se midieron 85 fotogramas por segundo desde fuera y 114 en la cabina. El instalador de Windows se probó en una [máquina virtual de GitHub](https://github.com/Ale-Newport/JustDrive/actions/runs/51720436425) con Windows Server 2025. Instaló, condujo y desinstaló sin borrar un archivo ajeno, a 3 o 4 fotogramas por segundo porque la máquina no tiene tarjeta gráfica. La de Mac con Intel no pudo conducir allí, porque esa máquina no ofrece WebGL. Solo se comprobaron su firma y su contenido.
 
+El 25 de diciembre de 2026 se borraron de GitHub las versiones 0.1.0, 0.2.0, 0.3.0 y 0.4.0 con sus paquetes y vídeos. Solo se puede descargar la 0.4.1. Las etiquetas del código y los datos `map-261220` y `gc-mdt-1` se conservan.
+
 **Sin tarjeta gráfica no es utilizable.** Si el navegador dibuja con el procesador, el arranque en calidad baja tarda casi tres minutos y después se ve en torno a un fotograma por segundo en el equipo de pruebas. La 0.3.0 tardaba alrededor de un minuto e iba a unos siete, con mucho menos paisaje.
 
 ### Edificios
@@ -5310,7 +5312,7 @@ node tools/desktop-test.mjs release/JustDrive-0.3.0.app/Contents/MacOS/Electron 
 
 ### Comprobaciones tras publicar la 0.3.0
 
-El [despliegue de Pages](https://github.com/Ale-Newport/JustDrive/actions/runs/50943980803) superó las pruebas. Coincidieron con el equipo local el manifiesto insular y el sector 7-2 de la web. Las cinco huellas SHA-256 de los ZIP, instalador y vídeo coincidieron con los metadatos de [GitHub Releases](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0).
+El [despliegue de Pages](https://github.com/Ale-Newport/JustDrive/actions/runs/50943980803) superó las pruebas. Coincidieron con el equipo local el manifiesto insular y el sector 7-2 de la web. Las cinco huellas SHA-256 de los ZIP, instalador y vídeo coincidieron con los metadatos de GitHub Releases. Esa versión se retiró de las descargas el 25 de diciembre de 2026.
 
 La primera comprobación pública superó el tiempo de espera de 60 s al abrir la conducción, mientras se subían los paquetes. No se pudo determinar la causa. En la repetición instrumentada el menú se habilitó en 3,68 s y la última descarga del entorno inicial, la ortofoto, terminó a los 26,26 s desde la navegación, incluyendo la interacción con los menús. Chrome aceleró a 44 km/h, recorrió 55 m, produjo el informe y recuperó el historial tras la repetición y recarga. Una sesión pública adicional recorrió unos 60 m en sentido inverso con lluvia y accionó la escobilla. Ambas terminaron sin errores registrados.
 
