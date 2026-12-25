@@ -1,6 +1,118 @@
 # Validación de JustDrive
 
+## Rasantes, túneles y puentes de toda la isla
+
+La [prueba de seguimiento](../tests/tracking.test.ts) recorre 1.030 pasos por puentes y túneles y comprueba que el juego cree estar en la calle correcta. Fallan 18. En una medida aparte con 1.049 pasos, en la versión `c520bd1` fallaban 454. La [prueba de niveles](../tests/levels.test.ts) busca saltos en todas las carreteras y en los extremos de cada estructura, y comprueba que el terreno no tape los puentes.
+
+| Medida | Versión `c520bd1` | Esta revisión |
+|---|---:|---:|
+| Cruces a distinto nivel con 4,5 m o más | 538 de 575 | 573 de 577 |
+| Tramos marcados «Revisar» en la [cobertura](cobertura.md) | 726 | 322 |
+| Solapes entre carrocerías | 16 en 784 km | 1 en 736 km |
+| Coches detenidos sin motivo y semáforos en rojo pasados | 0 | 0 |
+
+El solape que queda está en Callejón del Castillo, una calle estrecha de doble sentido. En ese ensayo tres coches de 1.422 pasaron de su horario al modelo de conducción a 134, 175 y 177 m del jugador. Hasta 900 m se dibujan antes de ese cambio, así que no aparecen de la nada.
+
+### Firme sin escalones
+
+[tools/roughness.mjs](../tools/roughness.mjs) recorre cada carril de 5.435 km de calzadas cada medio metro. La primera columna es de esta misma revisión, antes de calcular [toda la red como una sola superficie](ingenieria.md#una-sola-superficie-para-toda-la-red).
+
+| Tramos, de 244.243 | Antes | Ahora |
+|---|---:|---:|
+| Escalón de más de 5 cm en un metro | 82.481 | 99 |
+| Escalón de más de 8 cm | 39.274 | 2 |
+| Escalón de más de 12 cm | 13.399 | 0 |
+| Bache de más de 8 cm | 105.497 | 2.718 |
+| Bache de más de 12 cm | 58.873 | 52 |
+| Bache de más de 20 cm | 16.271 | 0 |
+
+El mayor bache mide 18 cm, en Calle del Níspero. Un bache es aquí cuánto se aparta la calle de un plano en unos 9 m, así que incluye los cambios de rasante suaves. Los reductores de velocidad se dibujan aparte y no cuentan. Con `--check` la herramienta falla si aparece un escalón de más de 10 cm o un bache de más de 20 cm.
+
+Los 383 cruces a distinto nivel que hubo que corregir dejan al menos 5,18 m. El [terreno](../tests/levels.test.ts) no tapa los puentes ni asoma por la calzada.
+
+### Marcas, ancho y señales
+
+La [prueba de pintura](../tests/paint.test.ts) comprueba que cada paso medido cae en su calzada, que los semáforos quedan a la entrada del cruce y que las líneas largas no atraviesan otra calle. Se compararon con la ortofoto ocho cruces y tres ramales elegidos al azar con una semilla fija, además de los nudos corregidos. Así se encontraron las líneas que cruzaban las glorietas y la doble línea de detención junto a algunos semáforos.
+
+![Simulador, a la izquierda, y ortofoto PNOA-MA CC BY 4.0 scne.es, a la derecha, en Mogán, Gáldar e Ingenio](media/isla-ortofoto.jpg)
+
+Es una muestra. No se ha revisado a ojo cada calle de la isla.
+
+### Barreras, carteles y plantas
+
+La [prueba de los márgenes](../tests/roadside.test.ts) comprueba que los carteles quedan a la derecha y fuera de la calzada, que cada señal de velocidad dice el límite de su calle y que ninguna planta nace en el asfalto. Al medir las 326.060 piezas de barrera de la isla, 4.589 habrían rozado a un coche en su carril, casi todas en carreteras locales estrechas. Se quitaron, y en la repetición ninguna de las 319.500 restantes lo toca.
+
+Se fotografiaron 35 lugares elegidos al azar con una semilla fija, la mitad en vías principales. Se corrigieron contenedores dibujados dentro de coches aparcados, fachadas sin ventanas en calles en cuesta, laderas negras donde la ortofoto está en sombra y bordillos deformados al final de los aparcamientos.
+
+![GC-1 a la altura de Telde, con cartel de salida y barrera en el simulador](media/isla-autopista.jpg)
+
+### Conducción
+
+El [conductor automático](../tools/autodrive.mjs) llegó a los 21 municipios en seco y con lluvia, sin recolocaciones. Sigue una ruta fija y por eso no detecta los errores de seguimiento.
+
+Se condujo la versión compilada, sin errores de página:
+
+- **Chrome, de día:** Mesa y López, Arucas, San Mateo, la GC-60 en Tejeda, Vecindario, Telde, Teror y La Feria.
+- **Edge, de noche con lluvia:** Telde, Teror y La Aldea de San Nicolás.
+- **WebKit 27.2 en calidad baja:** Mesa y López y la GC-2 en Agaete.
+- **Firefox:** sin probar. El navegador de pruebas instalado no responde ni con una página vacía.
+
+Son trayectos de 20 a 103 m con el acelerador a fondo y sin girar el volante. En San Mateo y Tejeda el coche acabó contra el quitamiedos y en La Feria contra la isleta, y el informe anotó cada contacto. En los demás no hubo contactos ni faltas.
+
+### Carga y fotogramas
+
+En tres cargas la versión nueva tardó entre 7,6 y 8,6 s, servida desde el propio equipo. La web publicada tardó entre 11,6 y 13,7 s con la descarga por internet, así que las dos cifras no se comparan entre sí. En la revisión anterior tardaba entre 8,3 y 9,2 s.
+
+En los once recorridos de Chrome y Edge el 95 % de los fotogramas duró 16,8 ms o menos, salvo en Mesa y López, con 33,3 ms. El más largo fue de 50 ms. Otro proyecto usaba el equipo durante estas medidas.
+
+### Edificios
+
+Parte de las calles residenciales, en longitud, con un edificio a menos de unos 25 m. El criterio no es el mismo que el de la [tabla anterior](#edificios-que-faltan-en-el-mapa).
+
+| Municipio | Solo OpenStreetMap | Con el Catastro |
+|---|---:|---:|
+| Agaete | 80 % | 91 % |
+| Agüimes | 81 % | 85 % |
+| Artenara | 34 % | 72 % |
+| Arucas | 21 % | 92 % |
+| Firgas | 7 % | 85 % |
+| Gáldar | 27 % | 86 % |
+| Ingenio | 94 % | 95 % |
+| La Aldea de San Nicolás | 33 % | 75 % |
+| Las Palmas de Gran Canaria | 51 % | 91 % |
+| Mogán | 50 % | 83 % |
+| Moya | 7 % | 86 % |
+| San Bartolomé de Tirajana | 73 % | 84 % |
+| Santa Brígida | 15 % | 86 % |
+| Santa Lucía de Tirajana | 88 % | 92 % |
+| Santa María de Guía | 14 % | 86 % |
+| Tejeda | 38 % | 70 % |
+| Telde | 46 % | 85 % |
+| Teror | 6 % | 92 % |
+| Valleseco | 11 % | 87 % |
+| Valsequillo | 9 % | 83 % |
+| Vega de San Mateo | 24 % | 88 % |
+
+La [prueba de los edificios](../tests/towns.test.ts) verifica las piezas y que ninguno pise la calzada en una muestra de seis zonas.
+
+### Repetición
+
+```sh
+npm test
+node --import tsx tools/grades.mjs --check
+node --import tsx tools/levels.mjs --check
+node --import tsx tools/joints.mjs --check
+node --import tsx tools/alignment.mjs --check
+node --import tsx tools/bumps.mjs --check
+node --import tsx tools/roughness.mjs --check
+node --import tsx tools/loops.mjs --check
+node --import tsx tools/autodrive.mjs --island --wet
+node tools/town-drive.mjs luengo:202113,0.55,6 aldea:136939,0.12,6
+```
+
 ## Tráfico, personas y calles de toda la isla
+
+Estas medidas son de la versión `c520bd1`. La [revisión posterior de rasantes y túneles](#rasantes-túneles-y-puentes-de-toda-la-isla) actualiza las de tráfico, cruces y rendimiento.
 
 ### Tráfico
 
@@ -42,7 +154,7 @@ En el M2 Max se repitió `node tools/benchmark-desktop.mjs --nardo --night --tra
 | Nardo | Esta revisión | 784 | 785 | 27 ms |
 | Acacia | Esta revisión | 913 | 926 | 25,3 ms |
 
-Las dos versiones rinden igual en Nardo. El equipo dio menos intervalos que en la [medida de Nardo publicada antes](#nardo-hortensia-y-portales-en-pendiente), así que las cifras de días distintos no son comparables. La lentitud de Acacia respecto a Nardo no se ha repetido. No se ha medido el centro de Las Palmas, donde hay más coches y personas.
+Las dos versiones rinden igual en Nardo. El equipo dio menos intervalos que en la [medida de Nardo publicada antes](#nardo-hortensia-y-portales-en-pendiente), así que las cifras de días distintos no son comparables. La lentitud de Acacia respecto a Nardo no se ha repetido. El centro de Las Palmas se midió en la [revisión posterior](#carga-y-fotogramas).
 
 ![Paso inferior de la Avenida Marítima en el simulador](media/isla-maritima.jpg)
 
@@ -65,7 +177,7 @@ El extracto de OpenStreetMap no tiene edificios junto a muchas calles residencia
 | Gáldar | 49 % |
 | Las Palmas, Vecindario, Ingenio y Playa del Inglés | 97 a 100 % |
 
-El Catastro publica las huellas que faltan. El proyecto solo ha importado las de Las Palmas de Gran Canaria.
+Esa versión solo tenía los edificios del Catastro de Las Palmas de Gran Canaria. Los de los demás municipios están en la [revisión posterior](#edificios).
 
 ### Repetición
 

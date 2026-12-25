@@ -1,12 +1,16 @@
 # JustDrive · Gran Canaria Driving Simulator
 
-[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive.mp4)
+[Conducir en el navegador](https://ale-newport.github.io/JustDrive/) · [Descargar para Windows y macOS](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.4.0) · [Ver una conducción real del simulador en vídeo](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.0/JustDrive.mp4)
 
 Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus prácticas en el mismo equipo. No se necesita cuenta. El mapa de diciembre de 2026 contiene 5.447,33 km de ejes viales, con datos de los 21 municipios, y utiliza un [modelo de terreno de 5 m](docs/relieve.md) por sectores con un fondo de Copernicus. La [capa de Las Palmas](docs/palmas.md) añade terreno de 5 m, arbolado, construcciones y ortofoto de Siete Palmas. [Consultar cobertura y avisos por municipio](docs/cobertura.md).
 
-En toda la isla los coches y las personas tienen ahora un [recorrido propio que repiten en bucle](docs/uso.md#tráfico-y-personas-por-la-isla), con el mismo aspecto. Elige cualquier calle, de Guanarteme a Mogán, y activa el tráfico alto. Las aceras rodean las esquinas y las autopistas pasan por debajo de sus puentes.
+En toda la isla los coches y las personas tienen ahora un [recorrido propio que repiten en bucle](docs/uso.md#tráfico-y-personas-por-la-isla), con el mismo aspecto. Elige cualquier calle, de Guanarteme a Mogán, y activa el tráfico alto. Las aceras rodean las esquinas y las autopistas pasan por debajo de sus puentes. Los pasos de peatones, las líneas y los STOP están [medidos en la ortofoto](docs/ingenieria.md#marcas-viales-leídas-en-la-ortofoto), y los pueblos tienen los [edificios del Catastro](docs/ingenieria.md#edificios-de-los-demás-municipios).
 
-![Calle Fernando Guanarteme con aceras y coches aparcados en JustDrive](docs/media/isla-guanarteme.jpg)
+![GC-60 en la cumbre con quitamiedos y barrancos al fondo en JustDrive](docs/media/isla-cumbre.jpg)
+
+Todas las carreteras forman ahora [una sola superficie](docs/ingenieria.md#una-sola-superficie-para-toda-la-red), sin escalones en los cruces ni en los puentes. Hay [carteles de salida, quitamiedos y paneles de curva](docs/ingenieria.md#señales-y-barreras-de-las-carreteras), [pinares, palmerales y tabaibas](docs/ingenieria.md#terreno-y-vegetación) donde la ortofoto muestra vegetación, y [comercios y azoteas](docs/ingenieria.md#comercios-tejados-y-azoteas) en los pueblos.
+
+![Avenida de Canarias en Vecindario, con comercios y aceras en JustDrive](docs/media/isla-comercios.jpg)
 
 En la web, elige [**Hortensia · Isleta y sus dos STOP**](docs/uso.md#isleta-de-hortensia-y-sus-dos-stop). Pasa el cruce de peatones, elige la salida hacia Cocotero o hacia José Gómez Bosch y detente en su línea antes de incorporarte. También puedes llegar por Gómez Bosch, que tiene prioridad en el simulador.
 
@@ -88,7 +92,7 @@ En Hoya del Enamorado ya puedes salir desde [el STOP de Donante Altruista](docs/
 
 En la web puedes recorrer [la rotonda de Valeriano y el paso de las palmeras](docs/uso.md#la-isla-de-valeriano-y-las-palmeras-de-hoya). El tráfico anticipa las colas en los cuatro ramales. Para ver cómo se reconstruyó el arbolado de ambas zonas, consulta la [ficha de las copas y del jardín](docs/palmas.md#el-jardín-de-valeriano-y-la-fila-de-diego).
 
-**Descargas preliminares 0.3.0.** La web incluye cambios posteriores en Academia, el parque Juan Pablo II, la Ciudad Deportiva, la glorieta de Lomo San Lázaro, los tipos de firme, los pasos elevados de Manuel de Falla, las líneas 24 y 35 en Hoya del Enamorado, la cabina con cámara de marcha atrás, el paso del Arena, Fondos del Segura, los semáforos de Hoya, Pintor Felo Monzón y Escaleritas, el ABS por rueda, la transferencia lateral de carga, la línea 26, la suspensión con masas separadas, la glorieta de La Feria, el cabeceo al frenar, el cruce de Alférez Provisional, la conducción nocturna, los dos centros comerciales de Siete Palmas, la rotonda Doctor Manuel Paradas Fariñós, las rachas de viento, el paso del día a la noche y la estación de Hoya de la Gallina. [Ver capturas y mediciones de la última compilación](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas 0.4.0.** Las aplicaciones de Windows y macOS llevan la misma versión que la web. [Ver capturas y mediciones](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 En **Punto de partida → Rotonda Doctor Juan Díaz Rodríguez · Carretera del Norte** puedes recorrer [el óvalo de La Ballena](docs/media/diaz-rampa.jpg) desde [la cabina](docs/media/diaz-cabina.jpg) y salir hacia la GC-23. Prueba [el acceso este con lluvia](docs/media/diaz-lluvia.jpg) o [el paso inferior en cabina](docs/media/diaz-tunel.jpg). Consulta [las fuentes y los elementos aproximados](docs/palmas.md#rotonda-doctor-juan-díaz-rodríguez).
 
@@ -333,11 +337,11 @@ Consulta las [42 prácticas automatizadas en seco y mojado](docs/recorridos.md) 
 | Plataforma | Descarga | Estado |
 |---|---|---|
 | Web | [GitHub Pages](https://ale-newport.github.io/JustDrive/) | WebGL 2, sin registro |
-| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
-| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-darwin-x64.zip) | Integridad del ZIP comprobada. Falta validar conducción con GPU Intel |
-| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/JustDrive-0.3.0-win32-x64.zip) | Pruebas del instalador en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
+| Mac Apple Silicon | [Aplicación arm64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.0/JustDrive-0.4.0-darwin-arm64.zip) | Ejecución automatizada en M2 Max |
+| Mac Intel | [Aplicación x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.0/JustDrive-0.4.0-darwin-x64.zip) | Integridad del ZIP comprobada. Falta validar conducción con GPU Intel |
+| Windows 11 | [Instalador x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.0/JustDrive-0.4.0-setup-x64.exe) · [Portable x64](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.0/JustDrive-0.4.0-win32-x64.zip) | Pruebas del instalador en Windows Server 2025 virtualizado. Pendiente Windows 11 físico |
 
-Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.3.0/SHA256SUMS) antes de utilizar las descargas.
+Los ZIP incluyen el mapa para uso local. No hay notarización de Apple ni firma de editor para Windows. Comprueba [SHA256SUMS](https://github.com/Ale-Newport/JustDrive/releases/download/v0.4.0/SHA256SUMS) antes de utilizar las descargas.
 
 ## Desarrollo
 
@@ -360,7 +364,7 @@ npm run dev
 
 ## Datos y atribuciones
 
-Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve insular producido con Copernicus DEM GLO-30. En Las Palmas, MDT, MDS, modelos normalizados de edificación y vegetación y ortofoto PNOA adaptados © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Construcciones derivadas de INSPIRE. Autora y propietaria de los datos originales, Dirección General del Catastro (Ministerio de Hacienda). [Procedencia, transformaciones y descargas](docs/palmas.md).
+Red, costa y edificios © [colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0. [Datos derivados descargables](https://github.com/Ale-Newport/JustDrive/releases/tag/map-261220). Relieve insular producido con Copernicus DEM GLO-30. MDT y ortofoto PNOA de toda la isla y, en Las Palmas, MDS y modelos normalizados de edificación y vegetación, adaptados © Sistema Cartográfico Nacional, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Construcciones derivadas de INSPIRE. Autora y propietaria de los datos originales, Dirección General del Catastro (Ministerio de Hacienda). [Procedencia, transformaciones y descargas](docs/palmas.md).
 
 > produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 

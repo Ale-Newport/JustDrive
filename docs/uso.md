@@ -11,10 +11,12 @@ En **Conducción libre → Punto de partida** elige una calle de cualquier munic
 - Cada coche recorre siempre el mismo circuito. Si lo sigues, vuelve al punto donde lo encontraste. Un circuito medio mide 8 km.
 - Las personas pasean por la acera, dan la vuelta a la manzana o regresan al llegar al final. Si alguien cruza un paso, vuelve a cruzarlo más tarde en el otro sentido.
 - Los coches aparcados son los mismos en cada visita y puedes chocar con ellos.
+- Las autopistas y autovías anuncian sus salidas con los destinos del mapa. En las curvas cerradas hay paneles direccionales y, antes, un aviso.
+- Los quitamiedos y los muros detienen el coche. El choque queda en el informe.
 
 ![Paso inferior de la Avenida Marítima en el simulador](media/isla-maritima.jpg)
 
-Los circuitos, las paradas y los paseos son simulados. No representan horarios ni aforos reales.
+Los circuitos, las paradas y los paseos son simulados. No representan horarios ni aforos reales. La posición de los carteles y de las barreras es estimada.
 
 ### Hortensia y el STOP de Acacia
 
@@ -105,7 +107,7 @@ En **Conducción libre → Punto de partida**, escribe **Juan Carlos I**. Activa
 
 ![Puertas de la línea 35 abiertas frente al poste de la parada 403](media/juan-carlos-403.jpg)
 
-La imagen muestra una llegada preparada para comprobar las puertas. Durante la conducción libre, la posición de las guaguas depende de la sesión y del tráfico. El juego reproduce [cinco paradas por sentido](palmas.md#línea-35-y-calle-albahaca). Los tiempos de paso y los ciclos de los semáforos son simulados. Estos puntos de partida están en la web y son posteriores a la distribución de escritorio 0.3.0.
+La imagen muestra una llegada preparada para comprobar las puertas. Durante la conducción libre, la posición de las guaguas depende de la sesión y del tráfico. El juego reproduce [cinco paradas por sentido](palmas.md#línea-35-y-calle-albahaca). Los tiempos de paso y los ciclos de los semáforos son simulados.
 
 ### Rotonda de Gregorio Toledo
 
@@ -975,15 +977,15 @@ El objetivo de entrenamiento exige un metro de marcha atrás en la zona, toda la
 
 ### Salida en pendiente en la web
 
-Abre **Academia** y selecciona **Salida en pendiente**. Espera al cálculo de la pendiente y prepara la salida. El coche comienza con el freno de mano puesto. Mantén Mayús izquierdo, pulsa E para engranar primera y mantén Espacio. Da gas con W, suelta progresivamente el embrague y suelta Espacio cuando el coche empiece a tirar. La pantalla indica cuánto has avanzado y el retroceso máximo durante los primeros 10 m. El informe conserva el resultado. La pendiente se estima a partir de las cotas del simulador. Esta revisión es posterior a los paquetes 0.3.0.
+Abre **Academia** y selecciona **Salida en pendiente**. Espera al cálculo de la pendiente y prepara la salida. El coche comienza con el freno de mano puesto. Mantén Mayús izquierdo, pulsa E para engranar primera y mantén Espacio. Da gas con W, suelta progresivamente el embrague y suelta Espacio cuando el coche empiece a tirar. La pantalla indica cuánto has avanzado y el retroceso máximo durante los primeros 10 m. El informe conserva el resultado. La pendiente se estima a partir de las cotas del simulador.
 
 ## macOS
 
-En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.3.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.3.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
+En [versiones](https://github.com/Ale-Newport/JustDrive/releases/tag/v0.4.0), elige darwin-arm64 para Apple Silicon o darwin-x64 para Intel. Compara la huella del archivo con SHA256SUMS mediante `shasum -a 256 JustDrive-0.4.0-darwin-arm64.zip`, cambiando el nombre si corresponde. Descomprime y mueve JustDrive.app a Aplicaciones. La aplicación está firmada localmente, sin certificado de distribución de Apple ni notarización. Gatekeeper puede impedir su apertura. En tal caso utiliza la web o compila en tu equipo. Conserva los avisos de licencia junto a la descarga.
 
 ## Windows 11 de 64 bits
 
-Se comprobó la instalación por usuario en una máquina virtual Windows Server 2025. El instalador JustDrive-0.3.0-setup-x64.exe instala por usuario en la carpeta local de programas, crea una entrada de inicio y permite desinstalar desde Aplicaciones. La alternativa portátil es el ZIP win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.3.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. Consulta el [estado de las pruebas](../PROJECT_STATUS.md).
+Se comprobó la instalación por usuario en una máquina virtual Windows Server 2025. El instalador JustDrive-0.4.0-setup-x64.exe instala por usuario en la carpeta local de programas, crea una entrada de inicio y permite desinstalar desde Aplicaciones. La alternativa portátil es el ZIP win32-x64. Comprueba el ZIP con `Get-FileHash .\\JustDrive-0.4.0-win32-x64.zip -Algorithm SHA256` en PowerShell. Extrae la carpeta completa. Ejecuta JustDrive.exe junto a resources y las bibliotecas suministradas. Es un paquete portable sin firma Authenticode. Si la política del equipo impide ejecutarlo, utiliza la web. Consulta el [estado de las pruebas](../PROJECT_STATUS.md).
 
 Los paquetes incluyen la isla completa y el navegador de ejecución. El esquema interno justdrive sirve los archivos del propio paquete. No hace falta arrancar un servidor ni iniciar sesión. No existe sincronización de perfiles entre plataformas. Los perfiles se guardan en la instalación o navegador, sin contraseña ni aislamiento entre usuarios del mismo equipo. Evita anotar datos sensibles. El JSON exportado incluye el perfil activo y el itinerario.
 

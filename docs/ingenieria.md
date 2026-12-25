@@ -53,11 +53,15 @@ Los nombres y sumas originales están en [sources.json](../geo/sources.json). La
 
 ## Circuitos del tráfico
 
-[tools/loops.mjs](../tools/loops.mjs) calcula circuitos cerrados sobre el grafo de sentidos permitidos según una demanda supuesta por categoría de vía. La referencia son cuatro coches por kilómetro en una carretera terciaria. El resultado ocupa 163 kB en `public/fleet/loops.bin`. Contiene 9.884 circuitos, con 8.057 m de mediana y 56.965 m de máximo.
+[tools/loops.mjs](../tools/loops.mjs) calcula circuitos cerrados sobre el grafo de sentidos permitidos según una demanda supuesta por categoría de vía. La referencia son cuatro coches por kilómetro en una carretera terciaria. El resultado ocupa 159 kB en `public/fleet/loops.bin`. Contiene 9.607 circuitos, con 9.347 m de mediana y 83.192 m de máximo.
 
 La [flota](../core/fleet.ts) convierte cada circuito en un horario. La posición de un coche lejano es una función del tiempo, sin simulación. A menos de 300 m lo mueve el [modelo de tráfico](../core/traffic.ts), que acumula su retraso respecto al horario. Al alejarse conserva ese retraso, así que no salta. El número del circuito decide la carrocería, el color y la matrícula.
 
 En los cruces corrientes, [core/crossroads.ts](../core/crossroads.ts) enlaza los carriles con una curva y decide la preferencia. Por orden mandan la glorieta, el STOP, el ceda, la categoría de la vía, seguir por la misma calle y la derecha. Si un coche espera más de 25 s, el que llega con sitio para frenar le deja pasar.
+
+Para cada pareja de giros se guarda en qué puntos se tocarían las dos carrocerías. Con eso, dos coches que ya están dentro del cruce saben cuántos metros les faltan para encontrarse y pasa primero el que llega antes. La misma regla vale cuando ninguno tiene preferencia, como en un brazo estrecho en el que uno sale y otro entra. En una incorporación, el coche de la vía principal empieza a frenar en cuanto el del ramal está dentro, según la diferencia de velocidad. Los ramales de autopista se toman con una aceleración lateral un 50 % mayor que una esquina.
+
+Donde las dos calzadas de una carretera se juntan en una sola, el mapa acerca los ejes hasta que coinciden. [Network.point](../core/network.ts) aparta a cada conductor hacia su derecha para que siempre queden 2,7 m entre ellos. En un cruce muy cerrado, quien espera se detiene antes de invadir la salida contraria.
 
 ```sh
 node --import tsx tools/loops.mjs
@@ -68,13 +72,146 @@ node --import tsx tools/loops.mjs --check
 
 Fuera del rectángulo medido de Siete Palmas, [core/pavements.ts](../core/pavements.ts) calcula en cada punto la distancia al bordillo de todas las calles próximas. La malla corta esa distancia con el bordillo, la losa, el rebaje de los pasos y las fachadas. Las esquinas se redondean y las isletas terminan donde miden 1,7 m.
 
-La acera mide 2,3 m y se prolonga hasta la fachada si está a menos de 7,6 m. Donde caben, se añaden plazas en línea de 2,05 m. OpenStreetMap no indica qué calles tienen aparcamiento. La ocupación, el modelo y la separación de cada plaza son fijos y estimados.
+La acera mide 2,3 m y se prolonga hasta la fachada si está a menos de 7,6 m. Donde caben, se añaden plazas en línea de 2,05 m. Sus extremos se abren en chaflán y las de dos tramos seguidos se unen en las curvas. OpenStreetMap no indica qué calles tienen aparcamiento. La ocupación, el modelo y la separación de cada plaza son fijos y estimados.
+
+## Marcas viales leídas en la ortofoto
+
+El mapa sitúa los pasos de peatones y las líneas de STOP con varios metros de error, y le faltan muchos. Los [programas de geo/paint](../geo/paint/README.md) los buscan en la ortofoto PNOA de toda la isla, a 26 cm por píxel, y guardan el resultado en [core/paint.json](../core/paint.json). No se ha calcado Google Maps, porque sus condiciones lo prohíben.
+
+| Dato | Cantidad |
+|---|---:|
+| Pasos con forma y posición medidas | 9.298 |
+| Pasos añadidos que faltaban en el mapa | 1.695 |
+| STOP añadidos | 1.599 |
+| Ceda el paso añadidos | 610 |
+| Señales del mapa movidas a su línea | 1.239 |
+| Señales del mapa confirmadas en su sitio | 1.259 |
+| Señales del mapa con el tipo corregido | 4 |
+| Cruces con el semáforo llevado del centro a sus entradas | 45, con 26 entradas estimadas |
+| Calles con el ancho medido | 15.805 |
+| Calles con el tipo de línea leído | 7.461 |
+
+[core/paint.ts](../core/paint.ts) mueve el nudo de la señal, así que el tráfico, las personas y la pintura usan el mismo punto. Las señales nuevas parten el tramo en dos sin cambiar el número de los demás.
+
+Las líneas largas se cortan donde entrarían en la calzada de otra calle. El borde de la vía principal sigue, discontinuo, ante la boca de la menor. Donde se juntan las dos calzadas de una carretera se dibuja una sola línea entre ambas.
+
+La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árboles, coches o sombras muy oscuras, y ahí queda lo que dice el mapa.
+
+## Edificios de los demás municipios
+
+[geo/towns.py](../geo/towns.py) lee las huellas y las plantas del Catastro de los 21 municipios, quita las que ya están en el mapa y recorta 16.026 que invadían una calle. Añade 118.540 volúmenes en 1.070 piezas de 1 km, 7 MB en total, que el [juego carga](../core/towns.ts) al acercarse. No guarda direcciones, titulares ni referencias de parcela. Fachadas, colores y altura por planta son estimaciones.
+
+```sh
+.venv/bin/python geo/towns.py --fetch
+.venv/bin/python geo/towns.py --check
+```
+
+## Comercios, tejados y azoteas
+
+[apps/web/town-front.ts](../apps/web/town-front.ts) viste los edificios fuera de la zona medida, en calidad media y alta. Las fachadas a menos de 11 m de una vía principal, o de 7,5 m de una calle, pueden tener locales con escaparate, toldo y rótulo. Los 16 rótulos son genéricos, como Panadería o Farmacia, sin marcas. De noche se encienden. Las casas bajas por encima de 260 m pueden llevar tejado a cuatro aguas, y las demás tienen azotea con casetón, depósito y antena. Dónde hay un comercio y cómo es cada cubierta son estimaciones fijas para cada edificio.
+
+Donde la calle queda muy por debajo de la casa, las ventanas continúan hasta la planta de la calle. Las papeleras, los contenedores y las farolas que el mapa sitúa en la calzada o en una plaza de aparcamiento se apoyan en la acera más cercana.
+
+## Terreno y vegetación
+
+[geo/aerial.py](../geo/aerial.py) recorta la ortofoto PNOA en piezas de 2,56 km a 5 m por píxel, y el [terreno](../apps/web/ground-photo.ts) toma de ahí su color. El sombreador devuelve la calidez que pierde la foto de vuelo y sustituye por color de tierra las sombras de los barrancos, donde la foto es negra.
+
+El mismo programa cuenta en cada cuadrado de 20 m la parte cubierta por árboles, césped y matorral. [core/plants.ts](../core/plants.ts) reparte con eso ocho tipos de planta según la altitud y la vertiente: pino, palmera, frondosa, cardón, tabaiba, retama, pitera y hierba seca. La cantidad viene de la foto. El sitio exacto, el tamaño y la especie de cada planta son estimados y siempre los mismos. Ninguna nace en una calzada, una acera ni una plaza de aparcamiento.
+
+```sh
+.venv/bin/python geo/aerial.py --fetch
+```
+
+## Señales y barreras de las carreteras
+
+[geo/signs.py](../geo/signs.py) extrae de OpenStreetMap los destinos y números de las salidas, los puntos kilométricos y los radares. [core/roadside.ts](../core/roadside.ts) decide dónde va cada elemento y [apps/web/road-furniture.ts](../apps/web/road-furniture.ts) lo dibuja.
+
+| Elemento | Cantidad | Procedencia |
+|---|---:|---|
+| Carteles de destino | 298, 76 en banderola | Texto del mapa, sitio estimado |
+| Hitos kilométricos | 55 | Mapa |
+| Radares fijos | 17 | Mapa |
+| Quitamiedos | 588 km, 57 como muro de mampostería | Estimados donde el terreno cae junto a la calzada |
+| Hitos de arista | 33.236 | Estimados cada 50 m en las vías principales |
+| Paneles de curva | 6.972 | Estimados en giros de más de 46° en 24 m |
+| Avisos de curva peligrosa | 2.170 | Estimados 75 m antes |
+| Señales de velocidad | 309 | Límite del mapa, sitio estimado |
+
+Las señales son retrorreflectantes con los faros encendidos. Se puede chocar con las barreras. Antes de colocar una se comprueba que no toque a un coche que circula por el centro de su carril, ni en esa calle ni en otra a la misma altura.
 
 ## Personas en las aceras
 
 [core/strolls.ts](../core/strolls.ts) sigue la línea de la acera a 1,55 m del bordillo y obtiene un recorrido cerrado alrededor de la manzana o uno de ida y vuelta. La posición de cada persona depende solo del tiempo. En los pasos, [core/rest-walk.ts](../core/rest-walk.ts) da un paseo a quien espera entre dos cruces y lo trae de vuelta antes del siguiente.
 
 Un número fijo decide ropa, complexión y ritmo. Hasta 14 personas a menos de 42 m usan el modelo detallado. Las demás se dibujan en una sola llamada con la misma ropa y el mismo paso.
+
+## Rasantes, viaductos y túneles
+
+El modelo del terreno no conoce las obras de una carretera. Una autopista que en la realidad va en trinchera o sobre un viaducto subía y bajaba con la ladera. [tools/grades.mjs](../tools/grades.mjs) mueve cada calle lo mínimo para que no supere la pendiente de su categoría, medida sobre 60 m a cada lado, y guarda los metros en [core/grades.json](../core/grades.json).
+
+- **Viaductos.** Donde harían falta más de 4,5 m de relleno se supone que falta un puente en el mapa. Son 355 tramos y 10,7 km. Una carretera que ya pasa por debajo de un puente del mapa nunca se convierte en viaducto.
+- **Cuestas de pueblo.** Una calle conserva su pendiente si toda la ladera es así. Caraballo sigue subiendo entre el 20 y el 27 %.
+- **Túneles sin tierra encima.** 29 tramos marcados como túnel pasan a ser calle abierta, porque ni el terreno ni un edificio los cubren. Uno cruza bajo la GC-23 en Siete Palmas y se excava, aunque quede dentro del rectángulo medido.
+- **Techo solo donde lo hay.** Los demás túneles se dibujan como una trinchera con muros hasta que el suelo cubre el techo. Bajan hasta un 7 % entre las bocas y, si aun así asoman, la rampa empieza antes de la boca. En Julio Luengo había 251 y 216 m al aire en los dos tubos y quedan 18 y 30 m.
+
+- **Túneles que empiezan bajo otra vía.** El mapa pone la boca de dos túneles en el centro de la carretera de encima, en Camino Llanos de Parra y en un ramal de la Avenida Marítima. Su último tramo también se cubre.
+- **GC-3 en Siete Palmas.** Una esquina del rectángulo medido nunca se midió y la autopista cruzaba allí un terraplén de 15 m. Ahora pasa en trinchera bajo sus dos puentes.
+
+El [perfil de puentes y túneles](../core/profiles.ts) solo toma la cota del terreno en los extremos que lo tocan. Un cruce en mitad de un viaducto queda colgado entre ellos, y la calle que se le une sube hasta él. La boca de un túnel toma la cota de su propia rampa, aunque otra calle pase justo por encima.
+
+| Longitud por encima de esa pendiente | Antes | Ahora |
+|---|---:|---:|
+| Autopista, 12 % | 4,53 % | 0,09 % |
+| Autovía, 12 % | 3,21 % | 0,06 % |
+| Primaria y secundaria, 20 % | 1,61 % | 0,02 % |
+
+Un último paso alisa los baches que se notarían a la velocidad de cada vía. Limita la aceleración vertical a 2,2 m/s² en las vías principales y a 4,5 en las calles de barrio, con el menor movimiento posible. Lo que esto no resolvía lo corrige después [el cálculo conjunto de toda la red](#una-sola-superficie-para-toda-la-red).
+
+El terreno se dibuja con una malla de 5 m y en las laderas asomaba a través del asfalto. [tools/bumps.mjs](../tools/bumps.mjs) recorre 3,7 millones de paneles de calzada y guarda en [core/bumps.json](../core/bumps.json) los 1.188 puntos donde hay que bajarlo. El mayor recorte es de 8,87 m, y en tres paneles no basta.
+
+### Uniones con una calle mayor
+
+Un ramal o una bocacalle comparte unos metros de asfalto con la vía a la que se une. Cada uno llevaba su propia rasante y en la unión quedaba un escalón. [tools/joints.mjs](../tools/joints.mjs) da a la calle menor la altura de la mayor mientras comparten calzada, limita después su pendiente y guarda el resultado en [core/joints.json](../core/joints.json). Cambia 14.795 tramos.
+
+La misma herramienta rebaja el terreno que tapaba el tablero de los puentes. Mide los dos bordes y el centro cada 2 m y repite el cálculo cuatro veces, porque rebajar un puente mueve el terreno de su vecino. Ese rebaje solo fija hasta dónde puede llegar la tierra. Nunca mueve la calzada de otra calle, y el extremo del puente conserva la cota de la calle que llega.
+
+### Una sola superficie para toda la red
+
+Los pasos anteriores corrigen cada calle por separado, y entre una y otra seguían quedando escalones y baches. [tools/alignment.mjs](../tools/alignment.mjs) calcula ahora las 244.884 aristas a la vez con [geo/alignment.py](../geo/alignment.py) y guarda el resultado en public/roads/alignment.bin, 1,7 MB. [core/alignment.ts](../core/alignment.ts) lo lee durante la conducción.
+
+- Cada calle es una cadena de curvas suaves de 12 m como máximo, con altura, pendiente y peralte en cada punto. Se apoya en el terreno como una regla flexible, más rígida cuanto mayor es la vía.
+- En un cruce todos los brazos comparten un mismo plano. No puede haber escalón entre ellos.
+- Los puentes y los túneles continúan la pendiente de la calle que llega.
+- Donde un puente deja menos de 5 m, ceden las dos calles hasta que cabe un vehículo alto.
+- Donde una curva vertical sigue siendo brusca para su categoría, el cálculo aumenta la rigidez y repite, catorce veces en total.
+
+En algunos cañones la calle se separa varios metros del modelo de terreno, porque una celda de 5 m no distingue la plataforma de la carretera de la ladera. El talud o el muro se dibuja hasta la cota nueva.
+
+[tools/roughness.mjs](../tools/roughness.mjs) recorre cada carril cada medio metro y compara la altura con el plano que mejor ajusta la calle a ambos lados. Los reductores de velocidad se dibujan aparte y no entran en la cuenta. Con `--check` falla si queda un escalón de más de 10 cm en un metro o un bache de más de 20 cm. Las [medidas](pruebas.md#firme-sin-escalones) están en las pruebas.
+
+### Orden
+
+Las herramientas se ejecutan en este orden, porque cada una parte de la anterior. Después hay que repetir [tools/loops.mjs](#circuitos-del-tráfico), que depende de los puentes añadidos, y geo/towns.py.
+
+```sh
+node --import tsx tools/grades.mjs
+node --import tsx tools/levels.mjs
+node --import tsx tools/joints.mjs
+node --import tsx tools/alignment.mjs
+node --import tsx tools/bumps.mjs
+```
+
+Con `--check` comparan el resultado con lo guardado sin escribir nada. Son estimaciones: no reproducen el proyecto de ninguna carretera.
+
+### Seguir la calle a su altura
+
+El juego busca qué calle hay bajo el coche. Antes elegía la más cercana en planta y penalizaba el paso de calle a túnel. Si otra vía cruzaba por encima, el coche subía a ella durante unos metros. Ocurría en 454 de 1.049 recorridos por puentes y túneles, con saltos de hasta 17,5 m.
+
+Ahora [Network.nearest](../core/network.ts) compara la altura de cada candidata con la de la calle seguida y prefiere la continuación directa. Junto a las bocas se comprueba en cada paso de la física, no diez veces por segundo. Quedan 18 recorridos con más de 1 m de error. En los casos revisados, el mapa hace nacer un ramal dentro del propio carril, como en Julio Luengo.
+
+Las ruedas que cruzan la boca antes que el centro del coche leían la altura de la ladera y el coche recibía durante unas décimas la pendiente máxima del modelo. La calle prolonga ahora la cota del puente o del túnel más allá de su extremo. La cámara exterior hace lo mismo al salir.
+
+![Entrada a tres túneles en la versión anterior, arriba, y en esta, abajo](media/isla-tuneles.jpg)
 
 ## Cruces a distinto nivel
 
@@ -84,14 +221,18 @@ El modelo del terreno tiene la misma cota encima y debajo de casi todos los puen
 
 Las calles que quedan fijas en un cruce también lo quedan para los cruces vecinos. Sin esa condición, León y Castillo bajaba 5,5 m con la Avenida Marítima. Dos ramales de superficie que pasan sobre una zanja se tratan como un puente corto. El [techo de los túneles excavados](../core/tunnel.ts) baja de 5 m hasta 3,6 m donde la calle de encima deja menos sitio, y la tierra que cerraría la boca no se dibuja.
 
-Al terminar, la herramienta busca escalones en las calles próximas y prueba cada cruce en el sentido contrario. Quedan 18 tramos con más de 40 cm de desnivel en un metro. El mayor es de 1,1 m, en León y Castillo junto a Santa Catalina.
+Al terminar, la herramienta busca escalones en las calles próximas y prueba cada cruce en el sentido contrario. El [cálculo conjunto](#una-sola-superficie-para-toda-la-red) los elimina después.
+
+Dos bocas contiguas, como las de Julio Luengo y su ramal, comparten un solo [frente de hormigón](../apps/web/embankments.ts).
 
 | Altura libre estimada | Antes | Ahora |
 |---|---:|---:|
-| Menos de 1 m | 222 | 12 |
-| De 1 a 3 m | 162 | 15 |
-| De 3 a 4,5 m | 55 | 10 |
-| 4,5 m o más | 136 | 538 |
+| Menos de 1 m | 222 | 1 |
+| De 1 a 3 m | 162 | 0 |
+| De 3 a 4,5 m | 55 | 3 |
+| 4,5 m o más | 136 | 573 |
+
+El de menos de 1 m es entre dos vías de servicio, en 51625, 29622, donde haría falta una zanja de más de 8 m. Los otros tres dejan 4,0, 4,3 y 4,4 m. Fuera de esta cuenta hay 13 cruces entre pasillos de aparcamiento que el mapa marca a distinto nivel sin puente ni túnel. Se quedan a la misma altura.
 
 Las cifras describen el modelo. No sirven como gálibo de las estructuras reales.
 
