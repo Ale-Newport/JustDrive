@@ -620,9 +620,21 @@ export class Batch {
       extended || landmark ? distanceCoverage(m.material) : undefined;
     m.material.onBeforeCompile = (shader) => {
       if (road) {
-        shader.uniforms.gcStoneMap = { value: roadAggregate() };
+        shader.uniforms.gcStoneMap = {
+          value: wet?.aggregate.map ?? roadAggregate(),
+        };
+        if (wet) shader.uniforms.gcWake = wet.aggregate.origin;
         shader.fragmentShader =
-          "uniform sampler2D gcStoneMap;\n" + shader.fragmentShader;
+          (wet
+            ? `uniform highp sampler2DArray gcStoneMap;
+            uniform vec4 gcWake;
+            vec3 gcMineral(vec2 p,vec2 dx,vec2 dy){
+              return textureGrad(gcStoneMap,vec3(p*.5,0.),dx*.5,dy*.5).rgb;
+            }\n`
+            : `uniform sampler2D gcStoneMap;
+            vec3 gcMineral(vec2 p,vec2 dx,vec2 dy){
+              return textureGrad(gcStoneMap,p,dx,dy).rgb;
+            }\n`) + shader.fragmentShader;
       }
       if (field) {
         shader.uniforms.gcDusk = field.power;
@@ -2071,7 +2083,7 @@ export class World {
       this.root.add(this.ponds.root);
     } else if (!north && this.ponds) {
       this.root.remove(this.ponds.root);
-      this.ponds.reflection?.target.dispose();
+      this.ponds.reflection?.dispose();
       dispose(this.ponds.root);
       this.ponds = undefined;
     }
@@ -4681,8 +4693,8 @@ export class World {
     this.sky?.dispose();
     this.skyline?.dispose();
     this.leaves.dispose();
-    this.ponds?.reflection?.target.dispose();
-    this.reflection?.target.dispose();
+    this.ponds?.reflection?.dispose();
+    this.reflection?.dispose();
     this.ortho.dispose();
     this.photo.dispose();
     dispose(this.root);

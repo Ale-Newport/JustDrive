@@ -61,8 +61,8 @@ export const sampleAggregate = `
   mat2 coarseGrid=mat2(.31,-.23,.23,.31);
   // A small positive mip bias suppresses high frequencies before they
   // cross a pixel. Preserve anisotropy in the distance.
-  vec3 fineStone=textureGrad(gcStoneMap,fineGrid*gcStone,fineGrid*gcDx*1.35,fineGrid*gcDy*1.35).rgb;
-  vec3 coarseStone=textureGrad(gcStoneMap,coarseGrid*gcStone,coarseGrid*gcDx*1.17,coarseGrid*gcDy*1.17).rgb;
+  vec3 fineStone=gcMineral(fineGrid*gcStone,fineGrid*gcDx*1.35,fineGrid*gcDy*1.35);
+  vec3 coarseStone=gcMineral(coarseGrid*gcStone,coarseGrid*gcDx*1.17,coarseGrid*gcDy*1.17);
   vec3 mineral=.6*fineStone+.4*coarseStone;
   float visibleGrain=1.-smoothstep(.013,.052,max(length(gcDx),length(gcDy)));
   grain=clamp(.5+visibleGrain*dot(mineral-vec3(.499,.209,.052),vec3(.69,.94,-.81)),.02,.98);

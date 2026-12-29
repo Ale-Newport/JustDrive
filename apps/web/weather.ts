@@ -10,6 +10,8 @@ import {
   sweepRate,
   tip,
 } from "../../core/wipers.ts";
+import { WakeMap, clearedFilm } from "./wake-map.ts";
+import type { WheelWake } from "../../core/wheel-wake.ts";
 import { pondShader } from "../../core/water.ts";
 import { box } from "./car.ts";
 import { doorPanes, paneHit, paneFilm } from "./door-glass.ts";
@@ -308,6 +310,15 @@ export function applyCover(
 // A small, linear-colour render of the real scene reflected about the current
 // road tangent. Road surfaces are on layer 1 so they never read their own target.
 export class WetReflection {
+  private tiles?: WakeMap;
+  get aggregate() {
+    return (this.tiles ??= new WakeMap());
+  }
+  dispose() {
+    this.tiles?.map.dispose();
+    this.target.dispose();
+  }
+  wake?: WheelWake;
   readonly target: T.WebGLRenderTarget;
   readonly matrix = new T.Matrix4();
   readonly film = new T.Uniform(0);
@@ -351,6 +362,8 @@ export class WetReflection {
       .set(-dx * grade + dz * bank, 1, -dz * grade - dx * bank)
       .normalize();
     this.time.value = t;
+    if (this.wake || this.tiles)
+      this.aggregate.update(this.wake, root.position);
     if (
       dt >= 0 &&
       dt < (this.quality === 2 ? 0.032 : 0.065) &&
@@ -416,6 +429,7 @@ export const wetRoad = `
     vec3 nGC=transformNormalByInverseViewMatrix(normal,viewMatrix);
     float gradeGC=length(nGC.xz)/max(.001,abs(nGC.y));
     ${pondShader}
+    ${clearedFilm}
     // Separate the broad undulations and small capillary ripples. Once
     // individual waves fit inside a pixel they broaden the lobe instead
     // of displacing one ray by their full amplitude.
@@ -425,6 +439,10 @@ export const wetRoad = `
     float middle=1.-smoothstep(.036,.16,pixelGC);
     vec2 rough=vec2(gcNoise(gcStone*6.7)-.5,gcNoise(gcStone*15.3)-.5)*vec2(middle,fine);
     rough.y+=(gcNoise(gcStone*vec2(2.4,1.8))-.5)*(.5-.35*fine)*(1.-smoothstep(.14,.55,pixelGC));
+    // A passing tread exposes the darker wet binder and breaks up the
+    // continuous specular surface. The rain then replenishes it.
+    puddle*=1.-cleared;
+    outgoingLight*=1.-cleared*.22;
     float scatter=1.2-.84*puddle;
     uv+=rough*vec2(.007,.036)*scatter;
     if(depth>.3&&pixelGC<.03){
@@ -441,7 +459,7 @@ export const wetRoad = `
     vec3 reflection=textureLod(gcReflection,uv,lod).rgb*.4+
       (textureLod(gcReflection,uv+blur,lod).rgb+textureLod(gcReflection,uv-blur,lod).rgb)*.3;
     float fresnel=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
-    outgoingLight=mix(outgoingLight,reflection,strength*(.06+fresnel*.38+.058*depth)*(.41+.59*puddle));
+    outgoingLight=mix(outgoingLight,reflection,strength*(1.-.74*cleared)*(.06+fresnel*.38+.058*depth)*(.41+.59*puddle));
   }
 `;
 

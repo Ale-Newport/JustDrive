@@ -177,6 +177,7 @@ import {
 } from "./state.ts";
 import { View, cameras } from "./view.ts";
 import { windSite, WindLesson } from "../../core/wind-lesson.ts";
+import { WheelWake } from "../../core/wheel-wake.ts";
 import { filmSetting } from "../../core/water.ts";
 import { relativeAir, windAt } from "../../core/wind.ts";
 import { Engine } from "./sound.ts";
@@ -939,6 +940,8 @@ export async function drive(
     wiper,
     brake: u.brake > 0.55,
   });
+  const wake = water && !review ? new WheelWake() : undefined;
+  if (view.world.reflection) view.world.reflection.wake = wake;
   if (water) report.water = { depth: 0, share: 0, drag: 0 };
   let aux: Window | null = null,
     previousBrake = false,
@@ -1928,10 +1931,19 @@ export async function drive(
     const wind =
       net.shelter?.bodyWind(s.wind, s.seed, t, c, edge, spec.length) ??
       windAt(s.wind, s.seed, t, c, net.way(edge)[8] < 0);
+    const surface = net.contactPlane(c, edge, spec);
+    wake?.step(
+      net,
+      c,
+      edge,
+      surface,
+      t,
+      ticks % 4 === 0 ? traffic.participants : undefined,
+    );
     advance(
       c,
       u,
-      net.contactPlane(c, edge, spec),
+      surface,
       wet,
       s.assist,
       rough,
@@ -1945,6 +1957,7 @@ export async function drive(
         horn: t < hornUntil,
         blink: t % 1 < 0.52 ? turn : 0,
       },
+      wake,
     );
     const power = (report.electrics ??= { peak: 0, wh: 0, charge: 1 });
     power.peak = c.electrical.peak;

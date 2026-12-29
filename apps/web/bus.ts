@@ -277,8 +277,10 @@ export class Guagua {
       panel(light, s * 0.973, 0.792, 5.2, 0.182, 0.081, 0.026);
       stopLamp(s * 0.999, 2.741, 0.175, 0.064, 6);
       for (const z of [-3.34, -1.69, 1.69, 3.36]) {
-        panel(trim, s * 1.229, 0.412, z, 0.016, 0.071, 0.139, 0.006);
-        panel(this.marker, s * 1.237, 0.412, z, 0.009, 0.047, 0.116, 0.004);
+        // A rounded lens above its gasket exposes a luminous edge to
+        // traffic looking back along the flank in a mirror.
+        panel(trim, s * 1.23, 0.412, z, 0.018, 0.079, 0.152, 0.008);
+        panel(this.marker, s * 1.245, 0.412, z, 0.029, 0.059, 0.132, 0.012);
       }
     }
     // Driver, steering wheel, swept windscreen and two wiper arms.

@@ -15,6 +15,7 @@ import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir, sideLoad, type BodyWind } from "./wind.ts";
 import { footprintScale } from "./paint-area.ts";
+import type { WheelWake } from "./wheel-wake.ts";
 import { wheelFilm, waterContact } from "./water.ts";
 import { surfaces, patchGrip } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
@@ -816,6 +817,7 @@ export function advance(
   wind?: BodyWind,
   filmMM = 0,
   switches?: Switches,
+  wake?: WheelWake,
 ) {
   const s = cars[c.index],
     dt = step,
@@ -1131,17 +1133,23 @@ export function advance(
       : 0;
     tyre.film = tyre.waterLoad = tyre.waterDrag = 0;
     if (water) {
-      tyre.film = wheelFilm(
-        filmMM,
-        patch,
-        grade,
-        bank,
-        c.x + cos * dx - sin * dy,
-        c.z + sin * dx + cos * dy,
-        c.yaw + steer,
-        s.tread,
-        footprintScale(load, nominal),
-      );
+      const x = c.x + cos * dx - sin * dy,
+        z = c.z + sin * dx + cos * dy;
+      const scale = footprintScale(load, nominal);
+      const left = wake?.remaining(x, z, c.yaw + steer, s.tread, scale) ?? 1;
+      tyre.film =
+        left *
+        wheelFilm(
+          filmMM,
+          patch,
+          grade,
+          bank,
+          x,
+          z,
+          c.yaw + steer,
+          s.tread,
+          scale,
+        );
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
           vy = c.side + c.spin * dx;

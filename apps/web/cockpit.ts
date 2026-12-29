@@ -317,6 +317,7 @@ export function door(
   return mirror.material.userData as {
     focus: { value: number };
     alert: { value: number };
+    rainFilm: T.Uniform<T.Vector4>;
   };
 }
 export function upholstery(

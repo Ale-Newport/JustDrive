@@ -253,3 +253,21 @@ test("Las ventanillas de calidad baja terminan en los pilares y comparten el agu
     glass.material.dispose();
   }
 });
+
+test("Los espejos siguen el abrigo de sus carcasas con independencia de las puertas y del barrido", () => {
+  for (const frequency of [15, 30, 120]) {
+    const w = new Wipers();
+    w.update(0, false, 0, 10, 0, 0, 0, 0, [0, 1], [1, 0]);
+    assert.deepEqual(
+      [w.doorLeft, w.doorRight, w.mirrorLeft, w.mirrorRight],
+      [1, 0, 0, 1],
+    );
+    for (let i = 1; i <= frequency * 3; i++)
+      w.update(i / frequency, true, 0, 10, 0, 0, 0, 0, [0, 1], [0, 1]);
+    assert.ok(Math.abs(w.mirrorLeft - (1 - Math.exp(-3 * 1.52))) < 1e-10);
+    assert.ok(Math.abs(w.mirrorRight - Math.exp(-3 * 0.133)) < 1e-10);
+    assert.equal(w.doorRight, 0);
+    w.update(0, true, 0, 10, 0, 0, 0, 0, [1, 1], [1, 0.5]);
+    assert.deepEqual([w.mirrorLeft, w.mirrorRight], [0, 0.5]);
+  }
+});

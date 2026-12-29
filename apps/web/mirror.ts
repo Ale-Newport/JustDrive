@@ -37,22 +37,51 @@ export function feedMaterial(map: T.Texture) {
   return material;
 }
 
+// Beads are fixed to the glass, independent of the reflected camera and
+// the driver's gaze. Height in metres sets both spatial frequencies.
+// Sparse large beads slide a few millimetres before leaving each cell.
+const mirrorBeads = `
+  uniform vec4 gcMirrorFilm;
+  vec4 glassDrops(vec2 uv, float grid, float runoff, float footprint) {
+    vec2 cell=uv*grid;
+    vec2 id=floor(cell);
+    vec3 seed=fract(vec3(id.xyx)*vec3(.1031,.103,.0973));
+    seed+=dot(seed,seed.yzx+33.33);
+    vec3 rnd=fract((seed.xxy+seed.yzz)*seed.zyx);
+    float t=fract(rnd.x+gcMirrorFilm.y*(.09+.13*rnd.z));
+    float wet=gcMirrorFilm.x;
+    float slide=smoothstep(.57,.98,t)*runoff;
+    vec2 center=.5+.38*(rnd.yz-.5)+vec2(.07*gcMirrorFilm.w,.09-slide);
+    vec2 p=fract(cell)-center;
+    p.y*=1.-.23*slide;
+    float radius=(.09+.14*rnd.z)*sqrt(wet)*smoothstep(0.,.17,t)*(1.-smoothstep(.88,1.,t));
+    float pixel=max(.01,grid*footprint);
+    float opacity=smoothstep(.15,.83,radius/pixel)*(1.-smoothstep(radius-.45*pixel,radius+.45*pixel,length(p)));
+    vec2 n=p/max(.025,radius);
+    float glint=pow(max(0.,1.-length(n-vec2(-.34,.4))),4.);
+    return vec4(n*opacity,glint*opacity,opacity);
+  }
+`;
+
 // The glass works with linear light. Apply the tint and the occlusion of the
 // rubber lip before the cabin passes through the display transform.
 export function glassMaterial(map: T.Texture, outer: boolean, side = 0) {
   const material = new T.MeshBasicMaterial({ map, side: T.DoubleSide });
   const focus = { value: 0 },
     alert = { value: 0 };
-  Object.assign(material.userData, { focus, alert });
+  const rainFilm = new T.Uniform(new T.Vector4(0, 0, 0, 0));
+  Object.assign(material.userData, { focus, alert, rainFilm });
   const raw = encoded(map);
   material.customProgramCacheKey = () => (raw ? "glass-encoded" : "glass");
   material.onBeforeCompile = (shader) => {
     shader.uniforms.guideMirror = focus;
+    shader.uniforms.gcMirrorFilm = rainFilm;
     shader.uniforms.alertMirror = alert;
     // The picture is reversed: this is the side away from the car.
     shader.uniforms.outerSide = { value: -side };
     shader.uniforms.convexMirror = { value: outer ? 1 : 0 };
     shader.fragmentShader =
+      mirrorBeads +
       "uniform float convexMirror, guideMirror, alertMirror, outerSide;\n" +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
@@ -64,8 +93,17 @@ export function glassMaterial(map: T.Texture, outer: boolean, side = 0) {
       float outline = mix(pow(r.x,26.0)+pow(r.y,5.0),pow(r.x,6.5)+pow(r.y,4.5),convexMirror);
       if (outline > 1.0) discard;
       vec2 lens = p * (1.0 - convexMirror * 0.046 * smoothstep(0.20,0.65,rim) * (1.0-rim*rim));
+      vec4 droplet=vec4(0.);
+      if(convexMirror>.5 && gcMirrorFilm.x>.001){
+        vec2 point=p*vec2(.098,.0595)+vec2(outerSide*1.52,2.38);
+        float px=max(length(dFdx(point)),length(dFdy(point)));
+        droplet=glassDrops(point,85.,.16,px)+.51*glassDrops(point+.321,176.,.025,px);
+        lens+=vec2(.023,.037)*droplet.xy;
+      }
       vec4 image = texture2D(map, lens * 0.5 + 0.5);
       vec3 silver = ${raw ? "sRGBTransferEOTF(image)" : "image"}.rgb;
+      silver *= 1.-.31*droplet.w;
+      silver += vec3(.79,.88,1.)*gcMirrorFilm.z*(.038*droplet.w+.47*droplet.z);
       silver *= mix(vec3(0.94,0.96,0.97),vec3(0.81,0.92,0.96),convexMirror);
       silver *= 1.0 - 0.5*smoothstep(0.62,1.0,outline);
       // The outer part of the glass bends more: a dotted line marks it.
@@ -177,17 +215,22 @@ export class ScreenMirrors {
   private scene = new T.Scene();
   private camera = new T.OrthographicCamera(0, 1, 1, 0, -1, 1);
   private panes: T.Mesh<T.PlaneGeometry, T.Material>[];
-  constructor(maps: T.Texture[], alerts: Map<Glass, { value: number }>) {
+  constructor(
+    maps: T.Texture[],
+    alerts: Map<Glass, { value: number }>,
+    films: Map<Glass, T.Uniform<T.Vector4>>,
+  ) {
     this.panes = maps.map((map, i) => {
       const side = i ? 1 : -1,
         glass = glassMaterial(map, true, side);
       glass.depthTest = false;
       glass.toneMapped = false;
-      // Both pieces of glass share the lamp.
+      // The inset repeats both the warning lamp and the physical film.
       const compile = glass.onBeforeCompile;
       glass.onBeforeCompile = (shader, gl) => {
         compile.call(glass, shader, gl);
         shader.uniforms.alertMirror = alerts.get(side as Glass)!;
+        shader.uniforms.gcMirrorFilm = films.get(side)!;
       };
       const pane = new T.Mesh(new T.PlaneGeometry(1, 1), glass);
       const rim = new T.Mesh(

@@ -191,6 +191,7 @@ export class View {
   // Lamps of the blind spots, in the glass of each outer mirror.
   readonly alerts = new Map<Glass, { value: number }>();
   private onScreen: ScreenMirrors;
+  readonly mirrorFilms = new Map<Glass, T.Uniform<T.Vector4>>();
   // What the teacher or the examiner covers, in heights of the screen.
   covered?: { left: number; right: number; bottom: number };
   private dashboard: ReturnType<typeof dashboard>;
@@ -542,7 +543,7 @@ export class View {
     for (const sign of [-1, 1] as const) {
       const target = this.sideMirrors[sign > 0 ? 1 : 0];
       if (s.quality) target.setSize(560, 340);
-      const { focus, alert } = door(
+      const { focus, alert, rainFilm } = door(
         this.cabin,
         sign,
         target.texture,
@@ -554,10 +555,12 @@ export class View {
       );
       this.guides.set(sign, focus);
       this.alerts.set(sign, alert);
+      this.mirrorFilms.set(sign, rainFilm);
     }
     this.onScreen = new ScreenMirrors(
       this.sideMirrors.map((m) => m.texture),
       this.alerts,
+      this.mirrorFilms,
     );
     this.mirrorRefresh = new MirrorRefresh(this.cabin);
     this.shade = new ContactShade(cars[s.car], true);
@@ -942,6 +945,7 @@ export class View {
     for (const bus of this.buses.values()) bus.model.visible = false;
     const spray = this.spray;
     if (spray) {
+      spray.wake = world.reflection?.wake;
       spray.begin(
         t,
         wind,
@@ -1329,6 +1333,30 @@ export class View {
       : Number(tunnel);
     const sample = (q: number) =>
       spray?.exposure(glassX - q * dz, glassZ + q * dx, h) ?? 0;
+    // The mirror heads protrude beyond both doors. Trace drops at the
+    // same physical origins used to draw their independent views.
+    const mirrorBody = {
+      yaw,
+      grade: Math.tan(model.rotation.x),
+      bank: Math.tan(model.rotation.z),
+      rise,
+      index: car.index,
+    };
+    const mirrorShelter = (side: -1 | 1) => {
+      const { origin: o } = sight(s, side, mirrorBody);
+      const cover = glassCover(
+        this.rainCover.spans,
+        { x: x + o.x, z: z + o.z },
+        dx,
+        dz,
+        h + o.y,
+        wind,
+        world.net.portals,
+        this.edge,
+        0.196,
+      );
+      return (cover[0] + cover[1] + cover[2]) / 3;
+    };
     sweep.update(
       t,
       this.wiping,
@@ -1350,6 +1378,7 @@ export class View {
             this.edge,
           )
         : undefined,
+      this.rain ? [mirrorShelter(-1), mirrorShelter(1)] : undefined,
     );
     for (const blade of this.blades) blade.rotation.z = sweep.angle;
     if (this.rain) {
@@ -1383,6 +1412,16 @@ export class View {
       uniforms.rimMist.value.set(sweep.leftMist, sweep.rightMist);
       uniforms.across.value = sweep.side;
       uniforms.doorSoak.value.set(sweep.doorLeft, sweep.doorRight);
+      for (const [side, film] of this.mirrorFilms) {
+        const soak = side < 0 ? sweep.mirrorLeft : sweep.mirrorRight;
+        const mist = side < 0 ? sweep.leftMist : sweep.rightMist;
+        film.value.set(
+          soak * Math.min(1, 0.74 - 0.26 * side * sweep.side + 0.22 * mist),
+          sweep.flow,
+          uniforms.light.value,
+          sweep.side,
+        );
+      }
       uniforms.draft.value = Math.tanh((vx * dx + vz * dz) / 12);
     }
     this.cabin.visible = false;
@@ -1468,13 +1507,7 @@ export class View {
       if (due.length) {
         const shadow = renderer.shadowMap.autoUpdate,
           target = renderer.getRenderTarget();
-        const body = {
-          yaw,
-          grade: Math.tan(model.rotation.x),
-          bank: Math.tan(model.rotation.z),
-          rise,
-          index: car.index,
-        };
+        const body = mirrorBody;
         renderer.shadowMap.autoUpdate = false;
         try {
           for (const d of due) {

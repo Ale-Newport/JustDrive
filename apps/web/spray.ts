@@ -8,6 +8,7 @@ import {
   type RoadPlane,
 } from "../../core/network.ts";
 import { cars, tyreClearance, type Vehicle } from "../../core/vehicle.ts";
+import type { WheelWake } from "../../core/wheel-wake.ts";
 import { filmSetting, wheelFilm } from "../../core/water.ts";
 import { coachPlane } from "../../core/coach-contact.ts";
 import { footprintScale } from "../../core/paint-area.ts";
@@ -60,6 +61,7 @@ function advect(
 }
 
 export class Spray {
+  wake?: WheelWake;
   private free = 0;
   private clock = -1;
   private air: Point = { x: 0, z: 0 };
@@ -256,7 +258,7 @@ export class Spray {
         z = center.z + s * along + c * across;
       const patch = road.patches?.[i];
       const yaw = center.yaw + (tyre?.steer ?? wheels[i].steer);
-      const level =
+      let level =
         tyre?.film ??
         wheelFilm(
           mm,
@@ -271,6 +273,15 @@ export class Spray {
         );
       if (!(level > 0)) continue;
       const h = net.roadHeight({ x, z }, edge) + (patch?.rise ?? 0);
+      if (!tyre && this.wake)
+        level *= this.wake.remaining(
+          x,
+          z,
+          yaw,
+          spec.tread,
+          footprintScale(ratio, 1),
+          h,
+        );
       const dx = Math.cos(yaw),
         dz = Math.sin(yaw);
       const rolling =
