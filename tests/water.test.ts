@@ -18,7 +18,7 @@ import homes from "../core/homes.json";
 import { Batch } from "../apps/web/world.ts";
 import { roofDetails, setback, hoyaBlock } from "../apps/web/hoya.ts";
 import { Bus, avenuePaths, busBody } from "../core/transit.ts";
-import { coachWheel } from "../apps/web/coach-wheel.ts";
+import { CoachWheel, coachRim } from "../apps/web/coach-wheel.ts";
 import * as T from "three";
 import { Spray } from "../apps/web/spray.ts";
 
@@ -312,28 +312,36 @@ test("El aerosol se desprende de las ruedas, cae y no salta al rebobinar", () =>
   mist.mesh.geometry.dispose();
 });
 test("La rueda de la guagua conserva radio y gálibo, con flanco curvo y cuatro canales", () => {
-  const wheel = coachWheel();
+  const wheel = new CoachWheel(coachRim());
   const bounds = new T.Box3().setFromObject(wheel);
   assert.ok(
     Math.abs(bounds.max.y - busBody.wheel) < 0.0001 &&
       Math.abs(bounds.min.z + busBody.wheel) < 0.0001,
   );
   assert.ok(bounds.max.x + busBody.track / 2 < busBody.width / 2);
-  const tread = (wheel.children[0] as T.Mesh<T.LatheGeometry>).geometry;
-  const section = tread.parameters.points;
-  const channels = section.filter(
-    (p, i) =>
-      i &&
-      p.x < busBody.wheel - 0.007 &&
-      section[i - 1].x === busBody.wheel &&
-      Math.abs(p.y) < 0.1,
-  );
-  assert.equal(channels.length, 4);
-  for (const piece of wheel.children)
+  // Inspect the actual sidewall vertices at the top seam, before loading.
+  const tread = wheel.casing.geometry.getAttribute("position");
+  let channels = 0;
+  let previous = 0;
+  for (let i = 0; i < tread.count && Math.abs(tread.getZ(i)) < 1e-6; i++) {
+    const r = tread.getY(i);
+    if (
+      Math.abs(tread.getX(i)) < 0.1 &&
+      r < busBody.wheel - 0.007 &&
+      previous > busBody.wheel - 0.004
+    )
+      channels++;
+    previous = r;
+  }
+  assert.equal(channels, 4);
+  assert.ok(Math.abs(tread.getY(0) - 0.292) < 1e-6);
+  wheel.traverse((piece) => {
     if (piece instanceof T.Mesh) {
       piece.geometry.dispose();
+      piece.material.map?.dispose();
       piece.material.dispose();
     }
+  });
 });
 
 test("La guagua desprende agua por cuatro ruedas con deriva independiente del ritmo de dibujo", (t) => {

@@ -67,6 +67,7 @@ import {
 } from "./saramago.ts";
 
 import { busBody } from "./bus-body.ts";
+import { coachPlane, coachLoads } from "./coach-contact.ts";
 export { busBody };
 export type Coach = Pose & {
   edge: number;
@@ -82,6 +83,7 @@ export type Coach = Pose & {
   pitch: number;
   chassis?: Chassis;
   lifts?: number[];
+  loadRatios?: number[];
   platform?: number;
   dwell: number;
 };
@@ -709,8 +711,15 @@ export class Bus {
       stop = path.stops[this.next];
     const to = stop ? stop.station - a.travel : Infinity;
     const before = { x: a.x, z: a.z, yaw: a.yaw, v: a.v };
-    const plane = net.contactPlane(a, a.edge, busBody);
-    const limits = trafficLimits(busBody, plane, wet, this.ride.lateral);
+    const plane = coachPlane(net, a);
+    const limits = trafficLimits(
+      busBody,
+      plane,
+      wet,
+      this.ride.lateral,
+      false,
+      a.loadRatios,
+    );
     const last = path.stops[this.next - 1];
     const leaving =
       !avenueRoute(path.direction) && last && a.travel - last.station < 18;
@@ -1036,6 +1045,7 @@ export class Bus {
       a.chassis,
     );
     a.chassis = pose.chassis;
+    a.loadRatios = coachLoads(plane, (a.v - before.v) / dt, this.ride.lateral);
     a.lifts = plane.patches?.map((p) => p.rise ?? 0);
     if (before.v + a.v > 0) {
       // Read a chord ahead of and behind the axle to filter the joins

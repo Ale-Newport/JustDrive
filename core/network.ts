@@ -541,7 +541,9 @@ export class Network {
       : 0;
   }
   contactPlane(
-    p: Pose & { tyres?: readonly { steer: number; load?: number }[] },
+    p: Pose & {
+      tyres?: readonly { steer: number; load?: number; loadRatio?: number }[];
+    },
     i: number,
     s: {
       base: number;
@@ -662,7 +664,11 @@ export class Network {
           seeded && s.mass
             ? (s.mass * 9.81 * (j < 2 ? s.staticFront : 1 - s.staticFront)) / 2
             : undefined;
-        const scale = footprintScale(p.tyres?.[j].load, nominal);
+        const wheelState = p.tyres?.[j];
+        const scale =
+          wheelState?.loadRatio === undefined
+            ? footprintScale(wheelState?.load, nominal)
+            : footprintScale(wheelState.loadRatio, 1);
         const patch: Patch =
           (upper && circlePaint(point)) ||
           (oval && diazPaint(point)) ||

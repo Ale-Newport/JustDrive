@@ -58,14 +58,18 @@ export function trafficLimits(
   wet: boolean,
   lateral: number,
   reverse = false,
+  loadRatios?: readonly number[],
 ) {
   const { bank, patches } = plane;
   const grade = reverse ? -plane.grade : plane.grade;
   const normal = 9.81 / Math.hypot(1, grade, bank);
   let grip = 0;
+  const total = loadRatios?.reduce((a, b) => a + b, 0);
   for (let i = 0; i < 4; i++) {
     const fraction = i < 2 ? s.staticFront : 1 - s.staticFront;
-    grip += fraction * 0.5 * patchGrip(patches?.[i], wet);
+    // The total normal force already includes grade and bank below.
+    const share = loadRatios && total ? loadRatios[i] / total : fraction * 0.5;
+    grip += share * patchGrip(patches?.[i], wet);
   }
   const cornering = lateral + bank * normal;
   const available = Math.sqrt(

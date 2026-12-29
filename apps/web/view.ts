@@ -983,16 +983,17 @@ export class View {
           this.buses.set(p.bus, bus);
         }
         bus.model.visible = true;
-        if (spray && Math.hypot(p.x - x, p.z - z) < 48)
-          spray.emitCoach(world.net, p, s.water);
-        bus.animate(
+        const contact = bus.animate(
           p,
           world.net,
           t,
           autoLights,
           s.weather === 2,
           this.rain?.material.uniforms.light.value ?? 1,
+          !!this.lighting,
         );
+        if (spray && Math.hypot(p.x - x, p.z - z) < 48)
+          spray.emitCoach(world.net, p, s.water, contact);
         return;
       }
       const i = p.slot ?? visibleCars;

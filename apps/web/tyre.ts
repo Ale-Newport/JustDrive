@@ -8,7 +8,9 @@ import {
 import { footprintScale } from "../../core/paint-area.ts";
 import { cars, tyreClearance, type Vehicle } from "../../core/vehicle.ts";
 
-type Spec = (typeof cars)[number];
+type Spec = Pick<(typeof cars)[number], "wheel" | "tread" | "staticFront"> & {
+  mass?: number;
+};
 const tau = Math.PI * 2;
 
 // The tyre's free radius also remains the effective rolling radius used
@@ -150,7 +152,7 @@ export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
     wall: number;
     face: number;
   }[] = [];
-  constructor(spec: Spec, front: boolean) {
+  constructor(spec: Spec, front: boolean, beadRadius?: number) {
     const geom = new T.BufferGeometry();
     super(
       geom,
@@ -162,15 +164,31 @@ export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
     );
     this.name = "casing";
     this.spec = spec;
+    // Coaches expose load ratios, avoiding a fictitious passenger mass.
     this.nominal =
-      (spec.mass * 9.81 * (front ? spec.staticFront : 1 - spec.staticFront)) /
-      2;
+      spec.mass === undefined
+        ? 1
+        : (spec.mass *
+            9.81 *
+            (front ? spec.staticFront : 1 - spec.staticFront)) /
+          2;
     this.castShadow = this.receiveShadow = true;
     this.width = spec.tread;
     this.radius = spec.wheel;
-    this.cross = section.map(([x, r], j) => {
-      const [a, b] = section[Math.max(0, j - 1)],
-        [u, v] = section[Math.min(stride - 1, j + 1)];
+    // Match the bead to the pressed-steel rim. Only the inner sidewall
+    // changes. The five tread ribs keep their free rolling radius.
+    const profile =
+      beadRadius === undefined
+        ? section
+        : section.map(([x, r]) => [
+            x,
+            r +
+              Math.max(0, (0.846 - r) / (0.846 - 0.714)) *
+                (beadRadius / spec.wheel - 0.714),
+          ]);
+    this.cross = profile.map(([x, r], j) => {
+      const [a, b] = profile[Math.max(0, j - 1)],
+        [u, v] = profile[Math.min(stride - 1, j + 1)];
       const dx = (u - a) * this.width,
         dr = (v - b) * this.radius;
       const len = Math.hypot(dx, dr);
@@ -259,6 +277,37 @@ export class Casing extends T.Mesh<T.BufferGeometry, T.MeshStandardMaterial> {
 // Solve the height along the suspension axis, with the road normal
 // expressed in the pitched and rolled frame. The axle locations and
 // roadHeight queries stay in the same horizontal frame as contactPlane.
+export function wheelSeat(model: T.Group) {
+  const vertical = new T.Vector3(0, 1, 0),
+    up = new T.Vector3(),
+    normal = new T.Vector3();
+  const inv = new T.Quaternion().setFromEuler(
+    new T.Euler(-model.rotation.x, 0, -model.rotation.z, "ZXY"),
+  );
+  const orient = new T.Quaternion();
+  return (
+    knuckle: T.Object3D,
+    u: number,
+    v: number,
+    grade: number,
+    bank: number,
+    road: number,
+    radius: number,
+    steer: number,
+  ) => {
+    up.set(-bank, 1, grade).normalize();
+    normal.copy(up).applyQuaternion(inv);
+    orient.setFromUnitVectors(vertical, normal);
+    const distance =
+      up.y * (model.position.y - road + grade * u + bank * v) +
+      normal.x * v -
+      normal.z * u;
+    knuckle.rotation.set(0, -steer, 0);
+    knuckle.quaternion.premultiply(orient);
+    return (radius - distance) / normal.y;
+  };
+}
+
 export function seatWheels(
   model: T.Group,
   net: Network,
@@ -270,13 +319,7 @@ export function seatWheels(
   const s = cars[car.index],
     cos = Math.cos(car.yaw),
     sin = Math.sin(car.yaw);
-  const vertical = new T.Vector3(0, 1, 0),
-    up = new T.Vector3(),
-    normal = new T.Vector3();
-  const inv = new T.Quaternion().setFromEuler(
-    new T.Euler(-model.rotation.x, 0, -model.rotation.z, "ZXY"),
-  );
-  const orient = new T.Quaternion();
+  const seat = wheelSeat(model);
   for (const node of model.children) {
     if (!node.name.startsWith("tyre")) continue;
     const j = Number(node.name[4]);
@@ -292,21 +335,21 @@ export function seatWheels(
     const patch = plane.patches?.[j];
     const grade = plane.grade + (patch?.grade ?? 0),
       bank = plane.bank + (patch?.bank ?? 0);
-    up.set(-bank, 1, grade).normalize();
-    normal.copy(up).applyQuaternion(inv);
-    orient.setFromUnitVectors(vertical, normal);
     const road =
       net.roadHeight(point, edge) + (patch?.height ?? t?.profile ?? 0);
     const gap = t ? tyreClearance(t) : 0;
-    const distance =
-      up.y * (model.position.y - road + grade * u + bank * v) +
-      normal.x * v -
-      normal.z * u;
-    const height = (s.wheel - casing.depth + gap - distance) / normal.y;
+    const height = seat(
+      knuckle,
+      u,
+      v,
+      grade,
+      bank,
+      road,
+      s.wheel - casing.depth + gap,
+      t?.steer ?? 0,
+    );
     const rest = node.userData.rest * model.scale.y;
     node.position.y =
       (rest + clamp(height - rest, -0.115, 0.115)) / model.scale.y;
-    knuckle.rotation.set(0, -(t?.steer ?? 0), 0);
-    knuckle.quaternion.premultiply(orient);
   }
 }

@@ -1,41 +1,17 @@
 import * as T from "three";
 import { busBody } from "../../core/bus-body.ts";
 
-// Radius and lateral station in metres. The hub is visible from both
-// sides of a cloned wheel. Four grooves separate the five tread ribs.
-function section() {
-  const R = busBody.wheel;
-  const shoulder = [
-    [0.292, -0.139],
-    [0.321, -0.146],
-    [0.326, -0.149],
-    [0.331, -0.146],
-    [0.357, -0.152],
-    [0.391, -0.154],
-    [0.406, -0.151],
-    [0.413, -0.152],
-    [0.418, -0.149],
-    [0.443, -0.143],
-    [R - 0.007, -0.132],
-    [R - 0.001, -0.119],
-  ];
-  const ribs = [[R, -0.107]];
-  for (const q of [-0.081, -0.027, 0.027, 0.081])
-    ribs.push(
-      [R, q - 0.006],
-      [R - 0.009, q - 0.003],
-      [R - 0.009, q + 0.003],
-      [R, q + 0.006],
-    );
-  ribs.push([R, 0.107]);
-  return [...shoulder, ...ribs, ...shoulder.reverse().map(([r, q]) => [r, -q])];
-}
+import { Casing, wheelSeat } from "./tyre.ts";
+import { coachPlane } from "../../core/coach-contact.ts";
+import { tyrePath } from "../../core/traffic-ride.ts";
+import { clamp, type Network } from "../../core/network.ts";
+import { offset } from "../../core/parking.ts";
+import type { Coach } from "../../core/transit.ts";
 
-export function coachWheel() {
+export function coachRim() {
   const g = new T.Group();
   const finish = (color: number, metalness: number, roughness: number) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
-  const rubber = finish(0x17191b, 0.03, 0.78);
   const steel = finish(0xc0c7ca, 0.53, 0.32);
   const recess = finish(0x303338, 0.29, 0.45);
   function lathe(m: T.Material, points: number[][]) {
@@ -47,7 +23,6 @@ export function coachWheel() {
     mesh.rotation.z = -Math.PI / 2;
     g.add(mesh);
   }
-  lathe(rubber, section());
   const lip = [
     [0.185, 0.152],
     [0.222, 0.144],
@@ -106,4 +81,61 @@ export function coachWheel() {
     }
   }
   return g;
+}
+
+export class CoachWheel extends T.Group {
+  readonly casing = new Casing(busBody, true, 0.292);
+  constructor(readonly rim: T.Group) {
+    super();
+    this.add(this.casing, rim);
+  }
+}
+
+// Fit the visual axle to the *current* four contact heights. The traffic
+// integrator sampled the previous pose, up to 31 cm earlier at 30 Hz.
+export function seatCoach(
+  model: T.Group,
+  wheels: CoachWheel[],
+  net: Network,
+  a: Coach,
+) {
+  const road = coachPlane(net, a);
+  const heights = wheels.map(
+    (w, i) =>
+      net.roadHeight(offset(a, -w.position.z, w.position.x), a.edge) +
+      (road.patches?.[i].height ?? 0),
+  );
+  const y = heights.reduce((s, n) => s + n, 0) / 4;
+  const grade =
+    (heights[0] + heights[1] - heights[2] - heights[3]) / (busBody.base * 2);
+  const bank =
+    (heights[1] - heights[0] + heights[3] - heights[2]) / (busBody.track * 2);
+  model.position.set(a.x, y + 0.017, a.z);
+  model.rotation.set(
+    Math.atan(grade),
+    -a.yaw - Math.PI / 2,
+    Math.atan(bank),
+    "YXZ",
+  );
+  const seat = wheelSeat(model);
+  const curvature = Math.tan(a.steer) / busBody.base;
+  wheels.forEach((w, i) => {
+    const angle = a.chassis?.rotation[i] ?? a.travel / busBody.wheel;
+    w.casing.roll(angle, a.loadRatios?.[i] ?? 1);
+    w.rim.rotation.x = -angle;
+    const patch = road.patches?.[i];
+    const height = seat(
+      w,
+      -w.position.z,
+      w.position.x,
+      road.grade + (patch?.grade ?? 0),
+      road.bank + (patch?.bank ?? 0),
+      heights[i],
+      busBody.wheel - w.casing.depth,
+      tyrePath(busBody, i, curvature).steer,
+    );
+    const rest = busBody.wheel - 0.017;
+    w.position.y = rest + clamp(height - rest, -0.14, 0.14);
+  });
+  return road;
 }

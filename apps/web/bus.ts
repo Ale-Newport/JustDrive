@@ -1,4 +1,4 @@
-import { coachWheel } from "./coach-wheel.ts";
+import { CoachWheel, coachRim, seatCoach } from "./coach-wheel.ts";
 import { CoachGlass } from "./coach-glass.ts";
 import { ContactShade } from "./contact-shade.ts";
 import * as T from "three";
@@ -6,7 +6,6 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { busBody, type Coach } from "../../core/transit.ts";
 import { lineDisplay } from "../../core/transit.ts";
 import { clamp, type Network } from "../../core/network.ts";
-import { offset } from "../../core/parking.ts";
 import { box } from "./car.ts";
 import { Pedestrian } from "./pedestrian.ts";
 
@@ -75,10 +74,11 @@ const enamel = (color: number, metalness = 0.16, roughness = 0.46) =>
 export class Guagua {
   model = new T.Group();
   body = new T.Group();
-  wheels: T.Group[] = [];
+  wheels: CoachWheel[] = [];
   doors: T.Group[] = [];
   boarding = new Pedestrian(2);
-  brake = enamel(0xa21812);
+  brake = enamel(0x75100a, 0.05, 0.28);
+  tail = enamel(0x5c0a08, 0.08, 0.33);
   front = enamel(0xe4f3fc);
   marker = enamel(0xe68c1c);
   blink = [enamel(0xa75810), enamel(0xa75810)];
@@ -99,7 +99,8 @@ export class Guagua {
     glass.transparent = true;
     glass.opacity = 0.63;
     glass.depthWrite = false;
-    this.brake.emissive.setHex(0xf4140c);
+    this.brake.emissive.setHex(0xff2a11);
+    this.tail.emissive.setHex(0xf41609);
     this.front.emissive.setHex(0xd3f4ff);
     this.marker.emissive.setHex(0xff9a28);
     for (const light of this.blink) light.emissive.setHex(0xff8500);
@@ -113,6 +114,29 @@ export class Guagua {
       l: number,
       r = 0,
     ) => box(g, m, x, y, z, w, h, l, r);
+    // The lens and its recessed surround share a material across all
+    // clusters. Short bars behind the ribs brighten under braking.
+    const stopLamp = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      n: number,
+    ) => {
+      panel(trim, x, y, 5.183, w + 0.018, h + 0.016, 0.038, 0.009);
+      panel(this.tail, x, y, 5.203, w, h, 0.014, 0.006);
+      const step = (w - 0.01) / n;
+      for (let j = 0; j < n; j++)
+        panel(
+          this.brake,
+          x + step * (j - (n - 1) / 2),
+          y,
+          5.211,
+          step * 0.83,
+          h * 0.76,
+          0.005,
+        );
+    };
     const display = led(line + " " + destination.toUpperCase());
     const code = led(line || destination.toUpperCase());
     const plate = fleetPlate(351 + direction);
@@ -240,13 +264,18 @@ export class Guagua {
       panel(silver, s * 1.555, 2.016, -4.869, 0.155, 0.331, 0.017);
       // Light clusters and marker lights.
       panel(trim, s * 0.877, 0.611, -5.172, 0.444, 0.317, 0.052, 0.025);
-      panel(this.front, s * 0.877, 0.626, -5.201, 0.352, 0.141, 0.02);
-      panel(this.front, s * 0.877, 0.499, -5.201, 0.355, 0.021, 0.019);
+      // Paired recessed reflectors and the separate strip below them.
+      for (const x of [0.786, 0.968]) {
+        panel(silver, s * x, 0.63, -5.195, 0.167, 0.147, 0.024, 0.012);
+        panel(trim, s * x, 0.63, -5.206, 0.154, 0.135, 0.014, 0.006);
+        panel(this.front, s * x, 0.63, -5.205, 0.133, 0.113, 0.04, 0.019);
+      }
+      panel(this.front, s * 0.877, 0.499, -5.201, 0.355, 0.021, 0.019, 0.009);
       panel(trim, s * 0.973, 0.766, 5.176, 0.224, 0.83, 0.04);
       for (const h of [0.46, 0.65, 0.944, 1.082])
-        panel(this.brake, s * 0.973, h, 5.2, 0.182, 0.094, 0.026);
+        stopLamp(s * 0.973, h, 0.182, 0.094, 6);
       panel(light, s * 0.973, 0.792, 5.2, 0.182, 0.081, 0.026);
-      panel(this.brake, s * 0.999, 2.741, 5.18, 0.175, 0.064, 0.043);
+      stopLamp(s * 0.999, 2.741, 0.175, 0.064, 6);
       for (const z of [-3.34, -1.69, 1.69, 3.36]) {
         panel(trim, s * 1.229, 0.412, z, 0.016, 0.071, 0.139, 0.006);
         panel(this.marker, s * 1.237, 0.412, z, 0.009, 0.047, 0.116, 0.004);
@@ -274,7 +303,8 @@ export class Guagua {
     panel(trim, 0, 2.217, 5.131, 2.184, 1.12, 0.121, 0.046);
     panel(glass, 0, 2.212, 5.193, 1.965, 0.929, 0.012);
     sign(code, 0, 2.34, 5.208, 1.576, 0.365, 0);
-    panel(this.brake, 0, 2.81, 5.135, 0.65, 0.046, 0.025);
+    // The previous central stop sat inside the roof above the rear glass.
+    stopLamp(0, 2.818, 0.65, 0.056, 22);
     panel(trim, 0, 1.346, 5.163, 1.698, 0.472, 0.014);
     for (const x of [-0.56, -0.28, 0, 0.28, 0.56])
       panel(silver, x, 1.34, 5.171, 0.011, 0.448, 0.012);
@@ -342,10 +372,10 @@ export class Guagua {
       panel(trim, 1.174, 2.643, center, 0.112, 0.329, w * 2);
     }
     this.model.add(this.shade, g, this.boarding.mesh);
-    const template = coachWheel();
+    const template = coachRim();
     combine(template);
     for (let i = 0; i < 4; i++) {
-      const w = i ? template.clone() : template;
+      const w = new CoachWheel(i ? template.clone() : template);
       w.position.set(
         (i % 2 ? 0.5 : -0.5) * busBody.track,
         busBody.wheel,
@@ -363,50 +393,13 @@ export class Guagua {
     lights: boolean,
     rain = false,
     illumination = 1,
+    hdr = true,
   ) {
     this.screen.update(t, a.bus, rain, illumination);
-    const h = (d: number, q: number) => net.roadHeight(offset(a, d, q), a.edge);
-    const heights = this.wheels.map(
-      (w, i) => h(-w.position.z, w.position.x) + (a.lifts?.[i] ?? 0),
-    );
-    const y = heights.reduce((s, n) => s + n, 0) / 4;
-    const grade =
-      (heights[0] + heights[1] - heights[2] - heights[3]) / (busBody.base * 2);
-    const bank =
-      (heights[1] - heights[0] + heights[3] - heights[2]) / (busBody.track * 2);
-    this.model.position.set(a.x, y + 0.017, a.z);
-    this.model.rotation.set(
-      Math.atan(grade),
-      -a.yaw - Math.PI / 2,
-      Math.atan(bank),
-      "YXZ",
-    );
+    const road = seatCoach(this.model, this.wheels, net, a);
     this.shade.project(net, a, a.edge);
     this.body.rotation.set(a.pitch, 0, a.roll - 0.051 * a.kneel);
     this.body.position.y = -0.068 * a.kneel;
-    this.wheels.forEach((w, i) => {
-      w.position.y =
-        busBody.wheel -
-        0.014 +
-        clamp(
-          heights[i] - y + grade * w.position.z - bank * w.position.x,
-          -0.14,
-          0.14,
-        );
-      const steer =
-        i < 2
-          ? Math.atan2(
-              busBody.base * Math.tan(a.steer),
-              busBody.base - w.position.x * Math.tan(a.steer),
-            )
-          : 0;
-      w.rotation.set(
-        -(a.chassis?.rotation[i] ?? a.travel / busBody.wheel),
-        -steer,
-        0,
-        "YXZ",
-      );
-    });
     for (const d of this.doors) {
       const { w, center, dir } = d.userData;
       d.position.set(
@@ -415,8 +408,10 @@ export class Guagua {
         center + dir * (w * 0.5 + (w - 0.055) * a.doors),
       );
     }
-    this.brake.emissiveIntensity = a.braking ? 3.5 : lights ? 0.85 : 0.06;
-    this.front.emissiveIntensity = lights ? 3 : 0.18;
+    this.tail.emissiveIntensity = a.braking ? 0.55 : lights ? 0.13 : 0.005;
+    this.brake.emissiveIntensity = a.braking ? 3.35 : lights ? 0.19 : 0.007;
+    // Without the floating point pass there is no highlight roll-off.
+    this.front.emissiveIntensity = lights ? (hdr ? 2.55 : 0.71) : 0.05;
     this.marker.emissiveIntensity = lights ? 1.8 : 0.04;
     this.blink.forEach(
       (m, i) =>
@@ -442,5 +437,6 @@ export class Guagua {
         t,
       );
     }
+    return road;
   }
 }

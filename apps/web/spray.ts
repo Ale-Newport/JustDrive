@@ -9,6 +9,8 @@ import {
 } from "../../core/network.ts";
 import { cars, tyreClearance, type Vehicle } from "../../core/vehicle.ts";
 import { filmSetting, wheelFilm } from "../../core/water.ts";
+import { coachPlane } from "../../core/coach-contact.ts";
+import { footprintScale } from "../../core/paint-area.ts";
 import { busBody } from "../../core/bus-body.ts";
 import { tyrePath } from "../../core/traffic-ride.ts";
 import type { Coach } from "../../core/transit.ts";
@@ -199,8 +201,20 @@ export class Spray {
       plane,
     );
   }
-  emitCoach(net: Network, actor: Coach, mm: number) {
-    this.release(net, actor, actor.edge, busBody, actor.v, mm, actor.steer);
+  emitCoach(net: Network, actor: Coach, mm: number, plane?: RoadPlane) {
+    if (!this.buckets || Math.abs(actor.v) < 2.6 || !filmSetting(mm)) return;
+    this.release(
+      net,
+      actor,
+      actor.edge,
+      busBody,
+      actor.v,
+      mm,
+      actor.steer,
+      undefined,
+      plane ?? coachPlane(net, actor),
+      actor.loadRatios,
+    );
   }
   private release(
     net: Network,
@@ -212,6 +226,7 @@ export class Spray {
     steer: number,
     tyres?: Vehicle["tyres"],
     plane?: RoadPlane,
+    ratios?: readonly number[],
   ) {
     if (!this.buckets || Math.abs(speed) < 2.6 || !filmSetting(mm)) return;
     const c = Math.cos(center.yaw),
@@ -231,6 +246,8 @@ export class Spray {
       });
     for (let i = 0; i < 4; i++) {
       const tyre = tyres?.[i];
+      const ratio = ratios?.[i] ?? 1;
+      if (ratio <= 0) continue;
       if (tyre && (tyreClearance(tyre) > 0 || tyre.load <= 0)) continue;
       const side = i % 2 ? 1 : -1;
       const along = (i < 2 ? 0.5 : -0.5) * spec.base,
@@ -241,7 +258,17 @@ export class Spray {
       const yaw = center.yaw + (tyre?.steer ?? wheels[i].steer);
       const level =
         tyre?.film ??
-        wheelFilm(mm, patch, road.grade, road.bank, x, z, yaw, spec.tread);
+        wheelFilm(
+          mm,
+          patch,
+          road.grade,
+          road.bank,
+          x,
+          z,
+          yaw,
+          spec.tread,
+          footprintScale(ratio, 1),
+        );
       if (!(level > 0)) continue;
       const h = net.roadHeight({ x, z }, edge) + (patch?.rise ?? 0);
       const dx = Math.cos(yaw),
