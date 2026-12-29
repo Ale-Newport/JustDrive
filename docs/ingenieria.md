@@ -151,6 +151,14 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --check
 ```
 
+## Muestreo del asfalto y del enlucido
+
+En el vértice, [el material de calle](../apps/web/world.ts) resta un origen común de 45.800 m en X y 10.800 m en Z. La interpolación conserva mejor los milímetros y las derivadas entre píxeles en los barrios estudiados. El origen es independiente del sector y de la cámara. Las marcas, el mapa y el relieve mantienen sus coordenadas anteriores.
+
+En el [árido del asfalto](../apps/web/aggregate.ts), las derivadas que eligen el nivel de textura se amplían un 35 % para la escala fina y un 17 % para la gruesa. En los lotes de arquitectura, las caras verticales usan la elevación y el eje horizontal más largo del paño. Dos campos de ruido interpolado, rotados entre sí y atenuados por la superficie que cubre un píxel, sustituyen a las celdas oblicuas de color constante. Se reduce también el contraste de detalle. La [medición en movimiento](pruebas.md#asfalto-fachadas-y-apoyo-de-las-ruedas) conserva la escena y separa el error de muestreo de la variación de luminosidad propia de la textura.
+
+En las viviendas ordinarias, la clave de pintura identifica la casa. La de las ventanas se calcula con los extremos del paño, la fila y el vano. La malla detallada y el material de menor detalle vuelven a compartir esta segunda clave. El número de orden de la fachada se sigue usando para variar su decoración.
+
 ## Fachadas
 
 En calidad media y alta, [house.ts](../apps/web/house.ts) reconstruye cada pared con huecos reales de 13 cm de fondo, alféizares, cajas de persiana, balcones de obra o de hierro, aparatos de aire acondicionado y bajantes. Una clave que sale de la posición de la casa elige su pintura entre 21 tonos y el resto de los rasgos, así que una casa no cambia entre visitas. El sombreador añade suciedad bajo los aleros y los alféizares, salpicaduras junto al suelo y el grano del revoco. Todo es una estimación: el mapa solo da la planta y la altura.
@@ -1292,6 +1300,14 @@ El código de material de la [malla](../apps/web/pavement.ts) distingue ejes con
 Los bordillos de Alférez se indexan en bandas de 8 m con margen de 4 m. En los pasos descienden de 144 a 20 mm. El perfil de la baldosa vuelve a 124 mm a tres metros del borde. Los tramos de más de 72 mm usan reacción rígida y la altura local para calcular la sección de rueda y el brazo del impulso. Ese cálculo de altura se comparte con los contornos poligonales de La Feria, Fariños y la estación de Hoya de la Gallina. Las cotas del rebaje son parámetros de simulación.
 
 En movimiento, [la cola](../apps/web/sector-queue.ts) devuelve un sector lejano a la espera si han transcurrido al menos 6 ms al acabar una fase de construcción. Las comprobaciones separan rampas, galerías, edificios, vegetación y terreno del resto de la calzada. Se publican al final sus obstáculos, troncos y farolas. Si cambia el radio de carga, se descarta la geometría parcial que haya salido de él. El valor de 6 ms es el umbral para ceder el turno entre fases. Una fase individual puede superarlo.
+
+## Contacto parcial del neumático
+
+Cada paso de conducción de 1/120 s contiene cuatro pasos de suspensión. Al inicio se calcula por rueda el recorrido hasta la pérdida de contacto. Es la precarga normal, incluida la transferencia de peso, dividida por la masa estática asignada a la rueda y por la rigidez normalizada de 580 s⁻². Con el reparto nominal en llano son unos 16,9 mm. En pendiente, con peralte o con una rueda más alta que las demás, cada esquina puede partir de una compresión distinta.
+
+[La integración radial](../core/vehicle.ts) aproxima la compresión como una función lineal durante 1/480 s. Se intersectan dos intervalos, el de compresión positiva y el de fuerza positiva de muelle y amortiguador. Se integra la reacción lineal en ese intervalo y se divide por la duración del paso completo. Así una rueda que toma contacto a mitad de paso transmite sólo parte del impulso. La precarga se resta antes de actualizar la masa no suspendida, con el fin de conservar el equilibrio al aparecer sobre un plano elevado.
+
+La fuerza disponible para dirigir, acelerar o frenar depende del promedio de los cuatro pasos. Al dibujar importa el instante final. La distancia libre es el exceso de altura del buje respecto al plano de la rueda una vez descontado aquel recorrido. [La cubierta](../apps/web/tyre.ts), [el buje](../apps/web/car.ts), [la sombra](../apps/web/contact-shade.ts) y [el agua](../apps/web/spray.ts) usan esa distancia. Puede quedar carga media después de un despegue, con el neumático ya redondeado y sin emitir nuevas gotas. La [prueba de aterrizaje](../tests/axle.test.ts) verifica la coherencia interna. Faltan valores de rigidez y amortiguación medidos por neumático y presión.
 
 ## Carga de las ruedas, suspensión y frenado
 

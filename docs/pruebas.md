@@ -1,5 +1,99 @@
 # Validación de JustDrive
 
+## Asfalto, fachadas y apoyo de las ruedas
+
+Revisión del 29 de diciembre de 2026 sobre `f61ba0d`. Pasaron `npm run build`, 939 pruebas de Node y las cuatro de Python de `geo`. Vite sigue avisando del tamaño de los módulos. Se comprobó `geo/acacia.py --check` y se regeneró el contenido de `homes.json` en memoria con `geo/homes.py`. Coincidió con el archivo versionado. Los datos de partida son los ya disponibles en el proyecto.
+
+### Asfalto con la cámara en movimiento
+
+Para [la prueba en Chrome](../tools/check-road-grain.mjs) se fijaron el sol, la escena seca y el nivel de detalle. Se avanzó en la dirección de la mirada seis posiciones por velocidad, con desplazamientos equivalentes a 15 y 40 km/h a 60 Hz. Entre la primera y la última posición hay 0,35 y 0,93 m. En cada posición se comparó el canal verde del píxel central con el promedio de cuatro tomas desplazadas ±0,25 píxeles en ambos ejes. Son 36 posiciones y 180 lecturas por versión.
+
+La tabla recoge el cambio absoluto medio del error con signo entre posiciones sucesivas, en niveles sobre 255. Se comparó cada píxel con la misma posición en pantalla. El primer valor corresponde al material anterior y el segundo al [nuevo filtrado](ingenieria.md#muestreo-del-asfalto-y-del-enlucido). En cada fila se usaron 36.080 pares próximos y 23.320 intermedios, con un lienzo de 1.360 × 808.
+
+| Vista | km/h | Franja próxima | Franja intermedia |
+|---|---:|---:|---:|
+| Hoya, frente al parque | 15 | 2,147 → 0,675 | 0,666 → 0,450 |
+| Hoya, frente al parque | 40 | 2,290 → 0,678 | 0,633 → 0,427 |
+| Violeta, junto a Mimosa | 15 | 4,464 → 1,223 | 1,652 → 0,877 |
+| Violeta, junto a Mimosa | 40 | 4,590 → 1,218 | 1,663 → 0,883 |
+| Hortensia, junto a Acacia | 15 | 4,588 → 1,155 | 2,013 → 0,923 |
+| Hortensia, junto a Acacia | 40 | 4,244 → 1,104 | 2,040 → 0,939 |
+
+En otra prueba, a cámara fija, se comparó el desplazamiento horizontal de medio píxel con la media de sus dos vecinos. En los 54.009 píxeles próximos de Violeta, el error medio pasó de 3,360 a 1,066. Los errores de cinco niveles o más pasaron de 13.021 a 222. La desviación típica bajó de 10,758 a 10,171. El filtrado suaviza parte del contraste. Estas cifras miden estabilidad de muestreo en las áreas seleccionadas. La velocidad se usó para colocar la cámara y no indica la frecuencia de imagen conseguida en carretera.
+
+### Portales y luces de las viviendas
+
+En dos zonas del enlucido a ambos lados de la entrada sur de Hoya se repitió la prueba de medio píxel, manteniendo ya las nuevas puertas. En 22.999 y 10.530 píxeles, los errores medios pasaron de 1,864 y 2,445 a 0,379 y 0,358. La desviación típica bajó de 10,251 y 8,691 a 8,671 y 6,954. Desaparece la trama diagonal más visible.
+
+Los [seis portales de Hoya](palmas.md#accesos-de-los-tres-bloques) tenían balcones que cruzaban la entrada. El vidrio delantero se hundía entre 17,4 y 30,3 cm en la acera y el trasero quedaba entre 25,2 y 40,3 cm por encima del terreno. Ahora hay 294 balcones y 140 ventanas de patios y plantas retranqueadas en ambas calidades. En [la prueba de geometría](../tests/street-wall.test.ts), los 192 rayos dirigidos al vidrio desde cuatro alturas y cuatro posiciones por puerta y calidad llegaron sin encontrar barandillas.
+
+La [prueba de umbrales](../tools/check-thresholds.mjs) toma el centro y ambos extremos del canto exterior y busca verticalmente los triángulos del suelo en los sectores cargados. Excluye la propia arquitectura. Se exige que el peldaño quede entre 1 y 20 cm sobre esa superficie, como control visual del modelo.
+
+| Superficie | Accesos | Desnivel observado |
+|---|---:|---:|
+| Acera de Hoya | 3 | 2,44–17,87 cm |
+| Terreno trasero de Hoya, peldaño inferior | 3 | 4,69–13,74 cm |
+| Acera de Hortensia | 9 | 2,24–18,68 cm |
+
+El resultado de Hoya coincidió en alta y baja. En Hortensia se midió en alta. En Violeta siguen pasando las 18 comprobaciones de extremos de nueve portales. La precisión numérica sólo describe la malla, sin medición a pie de calle.
+
+Al repetir la [comparación de iluminación](../tools/check-apartments.mjs), la muestra de Mimosa quedó vacía porque las ventanas detalladas usaban el identificador de pintura y un desplazamiento de fila. Se corrigió la asignación del vidrio. En dos sectores, 2.076 ventanas de 118 edificios tienen ahora una dirección de fachada, fila y vano presente en la versión compacta. En Chrome coincidió el encendido de 204 ventanas de Hoya y 243 del entorno de Mimosa. Había 58 y 55 encendidas respectivamente. La prueba óptica compara 52 fachadas y deja fuera los huecos sin correspondencia visual comprobable.
+
+### Carga y despegue
+
+La [prueba de contacto](../tests/axle.test.ts) compara el impulso del paso completo con 32 subdivisiones en 35 combinaciones de velocidad y compresión. La diferencia quedó por debajo de 10⁻¹⁰. Con los doce vehículos, pendientes de −11 %, 0 y 11 % y tres torsiones del plano de apoyo, se simularon 108 descensos desde 54 mm de altura adicional, a 9 m/s y con los bujes bajando a 0,4 m/s. Se contaron 432 recuperaciones de contacto. En 1.773 muestras anteriores al apoyo fueron nulas las fuerzas normal, lateral y longitudinal.
+
+Frente a una copia con la misma transferencia de peso y sin desplazamiento de los bujes, el cálculo anterior de separación difería hasta 7,31 mm. El [cálculo por rueda](ingenieria.md#contacto-parcial-del-neumático) difirió menos de 10⁻¹⁰ m. En Hoya, Hortensia, Alférez y Fondos se comprobó el punto más bajo de las 192 ruedas sobre el plano local y de nuevo al elevarlas 8 mm. El margen geométrico fue de 10⁻⁶ m. Falta contrastar estas hipótesis de carga con mediciones instrumentadas.
+
+### Reproducción
+
+Con Vite en el puerto 5173, se ejecutan las siguientes pruebas. Para las vistas de día en baja se cambia `--motion` por `--low`. Para la lluvia de noche se sustituye por `--rain --night`, con y sin `--low`.
+
+```sh
+node --import tsx --test tests/axle.test.ts tests/house.test.ts tests/street-wall.test.ts
+node tools/check-apartments.mjs
+node tools/park-front.mjs --jpeg --motion houses entradaHoya entradaNorte entradaTrasera
+node tools/park-front.mjs --jpeg --motion --saramago diegoPilarAcaciaPaso diegoPilarAcaciaPortal diegoPilarAcaciaPortalB diegoPilarMimosaCebra diegoPilarMimosaVioleta
+```
+
+### Conducción en producción local
+
+Se comprobaron nueve vistas de Chrome en cuatro combinaciones de calidad alta o baja y día seco o noche con lluvia. Pasaron las 36, incluida la comprobación de exposición en cuatro zonas de fachada de Violeta bajo la luz de cruce. Las imágenes de los [portales](palmas.md#accesos-de-los-tres-bloques) proceden del motor.
+
+Desde la compilación `index-KDAFgjFp` servida en el puerto 5189 se condujo en Chrome con calidad y tráfico altos, lluvia de hasta 3 mm y salida a las 22:38. Se comprobó el nombre de la calle, se aceleró y frenó por teclado desde cabina y se abrió cada informe. En las dos últimas salidas se comprobó también que el coche se mantenía detenido hasta el segundo 17. Los tres informes registraron cero calados e incidencias.
+
+| Salida | Recorrido | Velocidad máxima | Frenadas |
+|---|---:|---:|---:|
+| Hoya del Enamorado | 28 m | 25,3 km/h | 1 |
+| Hortensia hacia Acacia | 20 m | 22,4 km/h | 2 |
+| Violeta junto a Nardo | 19 m | 20,7 km/h | 2 |
+
+En la misma salida de Violeta con lluvia nocturna, Edge 159.0.4402.72, Firefox 162.0.1 y WebKit 27.2 alcanzaron respectivamente 23, 23 y 22 km/h y abrieron el informe. Son comprobaciones cortas de funcionamiento en un Mac.
+
+```sh
+python3 -m http.server 5189 --bind 127.0.0.1 --directory dist
+# En otra terminal, con los navegadores instalados
+node tools/streaming.mjs http://127.0.0.1:5189/ --night
+node tools/streaming.mjs http://127.0.0.1:5189/ --hortensia --night --pilar-drive
+node tools/streaming.mjs http://127.0.0.1:5189/ --nardo --night --pilar-drive
+node tools/browsers.mjs http://127.0.0.1:5189/ --nardo --night --water
+```
+
+### Preparación en Albahaca hacia Hoya
+
+Se ejecutó dos veces `node tools/benchmark-desktop.mjs --pirez --night --trace-startup --trace-frames` sobre la misma compilación, en Electron local en un Apple M2 Max a 1.920 × 1.080. Cada serie abrió un perfil temporal nuevo y lo volvió a usar. Calidad y tráfico altos, lluvia de hasta 3 mm, 22:38 y reloj solar a 60×. Las dos primeras columnas de tiempo miden la espera hasta el menú y desde iniciar hasta tener las cámaras listas. El lapso se midió entre los avisos de iluminación de calle y vista trasera.
+
+| Serie y apertura | Menú | Entrada | Lapso | Intervalos en marcha | Mayor intervalo |
+|---|---:|---:|---:|---:|---:|
+| A, nueva | 1,318 s | 30,616 s | 16,575 s | 934 | 25,6 ms |
+| A, repetida | 0,942 s | 6,090 s | 0,447 s | 945 | 25,3 ms |
+| B, nueva | 0,977 s | 6,098 s | 0,406 s | 911 | 27,5 ms |
+| B, repetida | 1,003 s | 6,533 s | 0,414 s | 923 | 28,7 ms |
+
+En la apertura más lenta, la primera cámara dedicó 3,645 s al entorno, 1,807 s al reflejo del firme y 11,122 s a la iluminación. Las llamadas WebGL de más de 2 ms sumaron 16,379 s en esa vista. En iluminación, dos consultas a `getProgramInfoLog` para suelo mojado con ortofoto y cielo consumieron 2,098 y 1,850 s. Dos llamadas a `texSubImage2D` ocuparon 1,614 y 0,952 s. Después, ya en la cabina, otra consulta a un programa de material estándar retuvo 6,206 s adicionales. Estas duraciones miden el hilo que realiza la llamada. Pueden incluir la espera de trabajos enviados antes.
+
+Para la segunda serie se amplió [el registro](../tools/startup-trace.mjs) para sumar por vista todas las llamadas de más de 2 ms antes de limitar la lista a las veinte más lentas. Durante la primera vista, las cuatro llamadas lentas a `texSubImage2D` ocuparon 189,7 y 188,0 ms en las dos aperturas. Las cinco consultas lentas de programa sumaron 17,8 y 16,5 ms. Un perfil nuevo puede reutilizar cachés del sistema. El primer arranque de más de 30 s sigue siendo un problema abierto. Se necesita aislar la preparación de los programas del firme y de la cabina en otros equipos.
+
 ## Examen, clases, mapa y cabina
 
 Revisión del 25 de diciembre de 2026, posterior a la 0.5.0. Está en la web, y las aplicaciones de Windows y macOS siguen en la 0.5.0. Explican los cambios las secciones de [examen y clases](ingenieria.md#examen-y-clases) y [auditoría del mapa](ingenieria.md#auditoría-del-mapa).

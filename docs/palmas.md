@@ -239,6 +239,20 @@ Las [ortofotos del PNOA](https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servic
 
 ![Portales y banda oriental de aparcamiento en el modelo](media/portales-parque.jpg)
 
+### Accesos de los tres bloques
+
+Los alzados son una interpretación. El 29 de diciembre de 2026 se volvió a ejecutar en memoria la medición de las cubiertas y la calzada. El resultado coincidió byte a byte con [homes.json](../core/homes.json). Las huellas, la división por alturas y los 55 remates proceden de la reconstrucción anterior. No se deducen de la ortofoto las posiciones exactas de las puertas ni la altura de los escalones.
+
+En el modelo, cada bloque muestra un portal frente al parque y otro hacia el terreno posterior. Se retiraron los dos balcones de planta baja que invadían cada entrada. Los 294 restantes y los seis portales conservan su posición en las dos calidades comprobadas. La puerta, los tiradores, el interfono y la franja junto al canto del peldaño siguen el plano horizontal del umbral. El borde exterior se ajusta a la pendiente de las baldosas. Detrás del bloque, dos peldaños adicionales salvan el desnivel hasta la superficie de terreno que dibuja el motor.
+
+| Acceso frente al parque | Acceso posterior |
+|---|---|
+| ![Entrada y reflejo del arbolado en Hoya del Enamorado](media/hoya-umbral.jpg) | ![Escalones hacia el terreno posterior del bloque central](media/hoya-umbral-trasero.jpg) |
+
+En Hortensia se usó la misma [prueba de altura](pruebas.md#asfalto-fachadas-y-apoyo-de-las-ruedas) para nueve portales contiguos a la acera. La medición excluye las fachadas retranqueadas y los accesos de calles laterales. El ajuste visual no certifica la accesibilidad de los edificios ni cambia el trazado de circulación.
+
+![Desnivel entre el portal y la acera de Hortensia en el simulador](media/hortensia-umbral.jpg)
+
 La ortofoto de 2021 permite seguir 79 trazos junto al aparcamiento. Se aceptan máximos con contraste transversal, longitud compatible y al menos un vecino a entre 1,7 y 2,5 m. Se conservan las interrupciones del perfil. También se aprecian dos óvalos a 43,3 y 74,35 m desde el extremo norte del tramo. Se ha interpretado el numeral como 40 por el atributo de la [vía 32196776](https://www.openstreetmap.org/way/32196776). Su lectura y vigencia requieren comprobación en calle. No generan penalizaciones nuevas.
 
 La [revisión histórica](../geo/parque_history.py) añade las tomas de 2018 del [PNOA histórico](https://centrodedescargas.cnig.es/CentroDescargas/ortofotos-historicas-pnoa) a las de 2021 y máxima actualidad. Entre −6,8 y +70,2 m se muestrea el eje cada 10 cm en los tres vuelos. El pico central supera ambos flancos en al menos 35 niveles en 707, 143 y 47 de las 770 secciones respectivamente. El perfil de 2018 permite aproximar el tramo de línea que faltaba bajo las copas. Siete ventanas de 10 m dan un desplazamiento al este de entre 40 y 50 cm. Los extremos enlazan con las marcas de los dos sectores contiguos. El perfil de 2018 es una referencia histórica. Entre las últimas tomas ha cambiado la pintura junto al semáforo.
