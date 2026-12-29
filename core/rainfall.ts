@@ -94,8 +94,6 @@ export class RainCover {
 export type GlassCover = readonly [number, number, number];
 const open: GlassCover = [0, 0, 0],
   closed: GlassCover = [1, 1, 1];
-const halfGlass = 0.825,
-  strip = 0.55;
 export function glassCover(
   spans: readonly Span[],
   p: Point,
@@ -105,7 +103,10 @@ export function glassCover(
   wind: Point,
   portals?: Network["portals"],
   edge = 0,
+  width = 1.65,
 ): GlassCover {
+  const halfGlass = width * 0.5,
+    strip = width / 3;
   const mouth = !!edge && portals?.has(edge);
   if (!mouth && portals?.glass(p, edge) === 0) return closed;
   if (!spans.length && !mouth) return open;

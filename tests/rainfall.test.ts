@@ -8,7 +8,8 @@ import {
   maxSpans,
   fallSpeed,
 } from "../core/rainfall.ts";
-import { rainfall, applyCover } from "../apps/web/weather.ts";
+import { rainfall, applyCover, windscreen } from "../apps/web/weather.ts";
+import { doorCover, pane } from "../apps/web/door-glass.ts";
 import { net } from "./network-fixture.ts";
 
 const still = { x: 0, z: 0 };
@@ -189,4 +190,66 @@ test("Una boca oblicua moja primero el lado expuesto y el barrido no cambia de f
     return area;
   };
   assert.equal(history(30), history(120));
+});
+
+test("Las dos ventanillas toman la lluvia por separado detrás de la luna, sin barrido de las escobillas", () => {
+  const car = { x: 0, z: 0 };
+  const span = {
+    edge: 1,
+    x: -2,
+    z: -0.78,
+    c: 1,
+    s: 0,
+    length: 4,
+    half: 0.35,
+    base: 13.8,
+    slope: 0,
+  };
+  const sample = (wind = still) => doorCover([span], car, 1, 0, 1, wind);
+  assert.deepEqual(sample(), [1, 0]);
+  assert.deepEqual(sample({ x: 0, z: 1.56 }), [0, 1]);
+  assert.deepEqual(doorCover([span], car, -1, 0, 1, still), [0, 1]);
+  const opening = pane.front - pane.foot * pane.rise;
+  const rear = { ...span, length: 2 + 0.7 - (opening + pane.rear) * 0.5 };
+  const partial = doorCover([rear, rear], car, 1, 0, 1, still);
+  assert.ok(Math.abs(partial[0] - 0.5) < 1e-10 && partial[1] === 0);
+  for (const active of [true, false]) {
+    const m = new Wipers();
+    const update = (t: number) =>
+      m.update(t, active, false, 5, 0, 0, 0, 0, sample());
+    update(0);
+    assert.equal(m.doorLeft, 0);
+    assert.equal(m.doorRight, 1);
+    m.update(0.5, active, true, 5, 0, 0, 0, 0, [0, 1]);
+    assert.ok(m.doorLeft > 0.5 && m.doorRight < 1 && m.doorRight > 0.9);
+    update(0.1);
+    assert.equal(m.doorLeft, 0);
+    assert.equal(m.doorRight, 1);
+  }
+});
+
+test("Las ventanillas de calidad baja terminan en los pilares y comparten el agua con el pase HDR", () => {
+  const mesh = windscreen();
+  const hdr = windscreen(false);
+  assert.equal(hdr.children.length, 0);
+  const sides = mesh.children[0] as typeof mesh;
+  const v = sides.geometry.attributes.position;
+  assert.equal(v.count, 8);
+  assert.equal(sides.material.depthWrite, false);
+  assert.equal(sides.material.uniforms, mesh.material.uniforms);
+  for (let i = 0; i < 8; i++) {
+    const h = v.getY(i) - pane.foot;
+    assert.ok(
+      Math.abs(Math.abs(v.getX(i)) + h * pane.slope - pane.half) < 1e-6,
+    );
+    assert.ok(
+      Math.abs(
+        v.getZ(i) - (i % 2 === 0 ? pane.front + h * pane.rise : pane.rear),
+      ) < 1e-6,
+    );
+  }
+  for (const glass of [mesh, hdr, sides]) {
+    glass.geometry.dispose();
+    glass.material.dispose();
+  }
 });

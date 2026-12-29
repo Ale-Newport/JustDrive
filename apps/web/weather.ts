@@ -12,6 +12,7 @@ import {
 } from "../../core/wipers.ts";
 import { pondShader } from "../../core/water.ts";
 import { box } from "./car.ts";
+import { doorPanes, paneHit, paneFilm } from "./door-glass.ts";
 
 export function blades(cabin: T.Group, dark: T.Material, trim: T.Material) {
   return pivots.map((x) => {
@@ -65,14 +66,14 @@ export const droplets = `
     }
     return max(0.,idle+elapsed-shelterTime);
   }
-  vec4 beads(vec2 p,float scale,float t){
+  vec4 beads(vec2 p,float scale,float t,float drift){
     vec2 uv=p*scale;
     vec2 cell=floor(uv);
     float id=dropHash(cell);
     float life=fract(t*(.37+.24*id)+dropHash(cell+7.61));
     float slide=smoothstep(.57,1.,life)*(.094+.15*id);
     vec2 offset=vec2(id,dropHash(cell-2.85))*.54+vec2(.23,.323);
-    vec2 q=fract(uv)-offset+slide*vec2(across*.48,1.);
+    vec2 q=fract(uv)-offset+slide*vec2(drift*.48,1.);
     float radius=(.025+.132*id)*smoothstep(.0,.11,life)*(1.-smoothstep(.8,1.,life));
     q.y*=.94-.24*life;
     float dist=length(q);
@@ -84,8 +85,8 @@ export const droplets = `
     return vec4(n,.055+spec*.89+rim*.27,1.)*alpha;
   }
   vec4 rainGlass(vec2 p){
-    vec4 drop=beads(p,23.,flow);
-    vec4 fine=beads(p+4.4,55.,flow*1.1);
+    vec4 drop=beads(p,23.,flow,across);
+    vec4 fine=beads(p+4.4,55.,flow*1.1,across);
     // Sample one film in glass space before transforming into the two
     // pivot frames. The overlap of the two blades shares the same rain.
     float wetBlend=smoothstep(0.,.55,abs(p.x-.62));
@@ -100,7 +101,7 @@ export const droplets = `
     if(localMist>.002){
       // The passing rubber clears this fine layer as well as the larger
       // rain drops. Avoid a full-screen haze over the mirrors and dash.
-      vec4 atomized=beads(p+8.13,94.,flow*1.72);
+      vec4 atomized=beads(p+8.13,94.,flow*1.72,across);
       float splash=localMist*smoothstep(.018,.39,delay)*(1.-.49*smoothstep(.15,.55,p.y));
       fine+=splash*(atomized*vec4(1.7,1.7,1.9,1.7)+vec4(.0,.0,.078,.22));
     }
@@ -112,6 +113,8 @@ export const droplets = `
 // Intersect each eye ray with the physical windscreen. The opaque depth
 // rejects mirrors, pillars, moving arms and the dashboard before refraction.
 export const refraction = `
+  ${paneHit}
+  ${paneFilm}
   uniform mat4 eyeToGlass;
   uniform vec2 glassFov;
   uniform bool onGlass;
@@ -119,12 +122,22 @@ export const refraction = `
     if(!onGlass)return color;
     vec3 origin=eyeToGlass[3].xyz;
     vec3 ray=mat3(eyeToGlass)*vec3((2.*coord-1.)*glassFov,-1.);
-    if(ray.z>=-.0001)return color;
-    float distanceZ=-origin.z/ray.z;
+    float distanceZ=ray.z<-.0001?-origin.z/ray.z:-1.;
     vec2 p=origin.xy+distanceZ*ray.xy;
-    if(distanceZ<0.||depth<=distanceZ||abs(p.x)>.825||abs(p.y)>.285)return color;
-    vec4 drop=rainGlass(p+vec2(.62,.285));
-    vec2 uv=coord-drop.xy*.019/glassFov;
+    vec3 pane;
+    vec4 drop;
+    vec2 bend;
+    if(distanceZ>0.&&depth>distanceZ&&abs(p.x)<=.825&&abs(p.y)<=.285){
+      drop=rainGlass(p+vec2(.62,.285));
+      bend=drop.xy;
+    }else if(hitsDoor(origin,ray,depth,pane)){
+      drop=doorRain(pane);
+      // The glass tangent runs towards the rear, projecting in opposite
+      // directions through the left and right windows.
+      vec3 normal=vec3(0.,drop.y,drop.x);
+      bend=vec2(dot(normal,eyeToGlass[0].xyz),dot(normal,eyeToGlass[1].xyz));
+    }else return color;
+    vec2 uv=coord-bend*.019/glassFov;
     vec3 street=texture2D(colorBuffer,uv).rgb;
     float opacity=clamp(drop.w,0.,1.);
     vec3 spec=vec3(.76,.87,1.)*drop.z*light;
@@ -132,7 +145,7 @@ export const refraction = `
   }
 `;
 
-export function windscreen() {
+export function windscreen(meshSides = true) {
   const material = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -149,6 +162,8 @@ export function windscreen() {
       rimMist: { value: new T.Vector2() },
       sheltered: { value: 0 },
       across: { value: 0 },
+      draft: { value: 0 },
+      doorSoak: { value: new T.Vector2(1, 1) },
       light: { value: 1 },
     },
     vertexShader: `
@@ -170,6 +185,36 @@ export function windscreen() {
   const glass = new T.Mesh(new T.PlaneGeometry(1.65, 0.57), material);
   glass.position.set(0.31, 0.05, -0.92);
   glass.renderOrder = 3;
+  if (meshSides) {
+    const sides = new T.Mesh(
+      doorPanes(),
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        uniforms: material.uniforms,
+        vertexShader: `
+        varying vec3 pane;
+        void main(){
+          pane=position;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        }`,
+        fragmentShader:
+          droplets +
+          paneFilm +
+          `
+        varying vec3 pane;
+        void main(){
+          vec4 drop=doorRain(pane);
+          gl_FragColor=vec4(vec3(.81,.89,1.)*min(1.0,drop.z)*light,clamp(drop.w*.59,0.,.78));
+          #include <colorspace_fragment>
+        }`,
+      }),
+    );
+    sides.material.forceSinglePass = true;
+    sides.renderOrder = 3;
+    glass.add(sides);
+  }
   return glass;
 }
 

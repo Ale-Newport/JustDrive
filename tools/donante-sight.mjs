@@ -4,7 +4,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const url = "http://127.0.0.1:5173/";
 const night = process.argv.includes("--night");
-const quality = process.argv.includes("--low") ? 0 : 2;
+const panes = process.argv.includes("--panes");
+const quality = process.argv.includes("--low")
+  ? 0
+  : process.argv.includes("--medium")
+    ? 1
+    : 2;
 mkdirSync(".cache", { recursive: true });
 const browser = await chromium.launch({
   channel: "chrome",
@@ -13,7 +18,7 @@ const browser = await chromium.launch({
 });
 try {
   const issues = [];
-  for (const index of [0, 6, 10]) {
+  for (const index of panes ? [0] : [0, 6, 10]) {
     const page = await browser.newPage({
       viewport: { width: 1360, height: 808 },
     });
@@ -29,7 +34,7 @@ try {
     );
     await page.goto(url);
     const capture = await page.evaluateHandle(
-      async ({ index, quality, night }) => {
+      async ({ index, quality, night, panes }) => {
         const { load } = await import("/core/network.ts");
         const { pilarAccess } = await import("/core/pilar-lanes.ts");
         const { pilarCars, pilarPoint, donanteStop } =
@@ -73,8 +78,8 @@ try {
             solarDate: "2026-07-12",
             hour: night ? 22 : 14,
             minute: 12,
-            weather: night ? 2 : 0,
-            water: night ? 3 : 0,
+            weather: night || panes ? 2 : 0,
+            water: night || panes ? 3 : 0,
           },
           centerAt(3),
         );
@@ -90,9 +95,11 @@ try {
         view.edge = 56669;
         view.mode = 1;
         view.look = -0.92;
-        view.wiping = night;
+        view.wiping = night || panes;
+        const { checkDoorRain } = await import("/tools/check-door-rain.mjs");
         const time = 4;
-        return async ({ margin, bus, seatBack, t }) => {
+        return async ({ margin, bus, seatBack, t, look }) => {
+          view.look = look ?? -0.92;
           const target = {
             ...net.point(edge, t, true),
             edge,
@@ -132,6 +139,24 @@ try {
             for (let i = 0; i < 60; i++) view.reach.update(peek, 1 / 60, true);
             view.render(car, [a], time, night);
             const actor = bus ? view.buses.get(-1).model : view.actors[0];
+            if (panes) {
+              result.push({
+                quality,
+                night,
+                peek,
+                look,
+                ...checkDoorRain(view),
+              });
+              view.render(car, [a], time, night);
+              await window.saveScene({
+                image: view.renderer.domElement.toDataURL("image/jpeg", 0.96),
+                peek,
+                bus,
+                margin,
+                t: "glass-" + quality + "-" + look,
+              });
+              continue;
+            }
             const sight = crossVisibility(view, actor);
             origin ??= view.cabin.matrixWorld.clone();
             initial ??= view.cam.position.clone();
@@ -175,7 +200,7 @@ try {
           return result;
         };
       },
-      { index, night, quality },
+      { index, night, quality, panes },
     );
     await page.exposeFunction(
       "saveScene",
@@ -190,6 +215,24 @@ try {
         );
       },
     );
+    if (panes) {
+      for (const look of [-0.92, 0.92, -1.45, 1.45]) {
+        const rows = await capture.evaluate((fn, args) => fn(args), {
+          margin: 0.15,
+          bus: false,
+          t: 0.35,
+          seatBack: 0,
+          look,
+        });
+        for (const r of rows) {
+          console.log(JSON.stringify(r));
+          assert.ok(r.inside > 8000 && r.drops > 150 && r.mean > 0.04);
+          assert.ok(r.outside < r.drops * 0.025 + 3);
+        }
+      }
+      await page.close();
+      continue;
+    }
     for (const bus of [false, true])
       for (const t of index === 0 ? [0.35, 0.72, 0.84] : [0.35])
         for (const margin of [3, 2, 1.3, 0.8, 0.4, 0.15])

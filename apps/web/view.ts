@@ -62,6 +62,7 @@ import { prevailing, windAt } from "../../core/wind.ts";
 import { Spray } from "./spray.ts";
 import { filmSetting } from "../../core/water.ts";
 import { Wipers } from "../../core/wipers.ts";
+import { doorCover } from "./door-glass.ts";
 import { RainCover, glassCover } from "../../core/rainfall.ts";
 import { applyCover, rainfall, windscreen, blades } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
@@ -563,7 +564,7 @@ export class View {
     this.model.add(this.shade);
 
     if (s.weather === 2) {
-      this.glass = windscreen();
+      this.glass = windscreen(!this.lighting);
       this.cabin.add(this.glass);
       this.lighting?.bindGlass(this.glass);
       this.rain = rainfall();
@@ -1337,6 +1338,18 @@ export class View {
       sample(0),
       sample(-0.62),
       sample(0.62),
+      this.rain
+        ? doorCover(
+            this.rainCover.spans,
+            car,
+            dx,
+            dz,
+            h + cars[s.car].height * 0.78,
+            wind,
+            world.net.portals,
+            this.edge,
+          )
+        : undefined,
     );
     for (const blade of this.blades) blade.rotation.z = sweep.angle;
     if (this.rain) {
@@ -1369,6 +1382,8 @@ export class View {
       uniforms.mist.value = sweep.mist;
       uniforms.rimMist.value.set(sweep.leftMist, sweep.rightMist);
       uniforms.across.value = sweep.side;
+      uniforms.doorSoak.value.set(sweep.doorLeft, sweep.doorRight);
+      uniforms.draft.value = Math.tanh((vx * dx + vz * dz) / 12);
     }
     this.cabin.visible = false;
     if (this.linking) {

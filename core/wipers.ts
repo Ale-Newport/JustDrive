@@ -17,6 +17,8 @@ export class Wipers {
   previous = -1;
   flow = 0;
   soak = 1;
+  doorLeft = 1;
+  doorRight = 1;
   leftSoak = 1;
   rightSoak = 1;
   leftSheltered = 0;
@@ -40,6 +42,7 @@ export class Wipers {
     plume = 0,
     left = plume,
     right = plume,
+    doors?: readonly [number, number],
   ) {
     if (time < this.last) Object.assign(this, new Wipers());
     const dt = this.last < 0 ? 0 : time - this.last;
@@ -60,6 +63,8 @@ export class Wipers {
     this.leftSoak = film(this.leftSoak, l);
     this.soak = film(this.soak, roof);
     this.rightSoak = film(this.rightSoak, r);
+    this.doorLeft = film(this.doorLeft, doors?.[0] ?? l);
+    this.doorRight = film(this.doorRight, doors?.[1] ?? r);
     this.last = time;
     const impact = Math.min(1, Math.max(0, speed / 7));
     const deposit = (film: number, density: number, cover: number) => {
