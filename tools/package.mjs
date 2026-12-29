@@ -11,7 +11,7 @@ import {
   mkdtempSync,
   rmSync,
 } from "node:fs";
-import { resolve, join } from "node:path";
+import { basename, resolve, join } from "node:path";
 import { execFileSync as exec } from "node:child_process";
 import { setIcon } from "./pe-icon.mjs";
 const require = createRequire(import.meta.url),
@@ -53,7 +53,14 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
   const dest = join(resources, "app");
   mkdirSync(dest);
   for (const src of ["dist", "apps/desktop"])
-    cpSync(src, join(dest, src), { recursive: true });
+    cpSync(src, join(dest, src), {
+      recursive: true,
+      // Finder may write metadata in dist after the web build.
+      filter(file) {
+        const name = basename(file);
+        return name !== ".DS_Store" && !name.startsWith("._");
+      },
+    });
   const { main, productName, description } = app;
   const revision = createHash("sha256")
     .update(readFileSync(join(dest, "dist/index.html")))
