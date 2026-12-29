@@ -20,6 +20,27 @@ export const vehicleResponse = `
   }
 }
 `;
+// The last moving car can leave before its replacement arrives. Three
+// releases its programs with it. Keep the two untextured trim variants
+// in the scene for compile(), including a start with no nearby traffic.
+// A hidden group has no draw calls and shares the scene's disposal path.
+export function trafficFinishes() {
+  const finishes = new T.Group();
+  finishes.visible = false;
+  const empty = new T.BufferGeometry();
+  // Even with zero vertices both attributes participate in Three's
+  // cache key. Without normals a flat-shaded variant would be prepared.
+  for (const name of ["position", "normal"])
+    empty.setAttribute(name, new T.Float32BufferAttribute([], 3));
+  for (const side of [T.FrontSide, T.DoubleSide] as const) {
+    const trim = new T.Mesh(empty, new T.MeshStandardMaterial({ side }));
+    trim.receiveShadow = true;
+    finishes.add(trim);
+  }
+  vehicleLight(finishes);
+  return finishes;
+}
+
 const treated = new WeakMap<T.Material, T.Material["onBeforeCompile"]>();
 export function vehicleLight(model: T.Object3D) {
   model.traverse((o) => {

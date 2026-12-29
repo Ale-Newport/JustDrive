@@ -1,4 +1,5 @@
-import { vehicleLight } from "./vehicle-light.ts";
+import { installSpotlightFilter } from "./spotlight.ts";
+import { trafficFinishes, vehicleLight } from "./vehicle-light.ts";
 import { streetPower } from "./street-lighting.ts";
 import { RowModels, loadDetail } from "./row-models.ts";
 import { ParkedFleet } from "./fleet.ts";
@@ -239,6 +240,7 @@ export class View {
   lightSwitch = false;
   constructor(net: Network, s: Settings, start?: Pose) {
     this.s = s;
+    installSpotlightFilter();
     const gl = (this.renderer = new T.WebGLRenderer({
       antialias: s.quality > 0,
       powerPreference: "high-performance",
@@ -277,7 +279,7 @@ export class View {
       this.reflections?.apply(car);
       vehicleLight(car);
     });
-    this.root.add(this.far.root, this.streetRows.root);
+    this.root.add(this.far.root, this.streetRows.root, trafficFinishes());
     // Always retain the full cars while fetching the optional indices.
     void loadDetail().then((detail) => {
       if (!detail || this.closed) return;

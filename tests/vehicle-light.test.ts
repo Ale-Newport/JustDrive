@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { vehicleLight, vehicleResponse } from "../apps/web/vehicle-light.ts";
+import { skipUnlitSpotlights } from "../apps/web/spotlight.ts";
+import {
+  trafficFinishes,
+  vehicleLight,
+  vehicleResponse,
+} from "../apps/web/vehicle-light.ts";
 import { StreetReflections } from "../apps/web/reflections.ts";
 
 test("Iluminación de carrocerías · se limita la respuesta directa una sola vez por material, sin tocar las ópticas", () => {
@@ -41,4 +46,46 @@ test("Iluminación de carrocerías · se limita la respuesta directa una sola ve
     assert.match(a.customProgramCacheKey(), /local-paint.*vehicle-light/);
   }
   reflection.dispose();
+});
+
+test("Faros · sólo se omite la contribución nula, después de mapas y sombras", () => {
+  const stock = T.ShaderChunk.lights_fragment_begin;
+  const shader = skipUnlitSpotlights(stock);
+  const marker = "if (directLight.visible) {RE_Direct(";
+  const j = shader.indexOf(marker);
+  assert.ok(
+    j > shader.indexOf("getSpotLightInfo(") &&
+      j <
+        shader.indexOf(
+          "#pragma unroll_loop_end",
+          shader.indexOf("getSpotLightInfo("),
+        ),
+  );
+  assert.ok(
+    j > shader.indexOf("getShadow( spotShadowMap") &&
+      j > shader.indexOf("texture2D( spotLightMap"),
+  );
+  assert.equal(
+    shader.replace(/if \(directLight.visible\) \{(RE_Direct\([^;]+;)\}/g, "$1"),
+    stock,
+  );
+  assert.equal(skipUnlitSpotlights(shader), shader);
+  const unknown = stock.replace("getSpotLightInfo", "getNewInfo");
+  assert.equal(skipUnlitSpotlights(unknown), unknown);
+});
+
+test("Tráfico · los dos acabados de carrocería conservan posición y normales sin enviar vértices a la GPU", () => {
+  const shell = trafficFinishes();
+  assert.equal(shell.visible, false);
+  const sides = [];
+  for (const part of shell.children) {
+    assert.ok(part instanceof T.Mesh);
+    sides.push(part.material.side);
+    assert.ok(part.material instanceof T.MeshStandardMaterial);
+    assert.ok(part.receiveShadow);
+    assert.match(part.material.customProgramCacheKey(), /-vehicle-light$/);
+    for (const attr of ["position", "normal"])
+      assert.equal(part.geometry.getAttribute(attr).count, 0);
+  }
+  assert.deepEqual(sides, [T.FrontSide, T.DoubleSide]);
 });
