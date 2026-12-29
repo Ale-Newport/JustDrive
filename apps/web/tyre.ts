@@ -6,7 +6,7 @@ import {
   type RoadPlane,
 } from "../../core/network.ts";
 import { footprintScale } from "../../core/paint-area.ts";
-import { cars, radialRate, type Vehicle } from "../../core/vehicle.ts";
+import { cars, tyreClearance, type Vehicle } from "../../core/vehicle.ts";
 
 type Spec = (typeof cars)[number];
 const tau = Math.PI * 2;
@@ -297,10 +297,7 @@ export function seatWheels(
     orient.setFromUnitVectors(vertical, normal);
     const road =
       net.roadHeight(point, edge) + (patch?.height ?? t?.profile ?? 0);
-    const gap =
-      t && !t.load
-        ? Math.max(0, (t.hub ?? 0) - (t.roadRise ?? 0) - 9.81 / radialRate)
-        : 0;
+    const gap = t ? tyreClearance(t) : 0;
     const distance =
       up.y * (model.position.y - road + grade * u + bank * v) +
       normal.x * v -

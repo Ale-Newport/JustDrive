@@ -1,6 +1,6 @@
 import * as T from "three";
 import { clamp, type Network, type Pose } from "../../core/network.ts";
-import type { Vehicle } from "../../core/vehicle.ts";
+import { tyreClearance, type Vehicle } from "../../core/vehicle.ts";
 
 type Body = {
   length: number;
@@ -142,7 +142,7 @@ export class ContactShade extends T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial> {
     if (tyres)
       for (let i = 0; i < 4; i++) {
         const t = tyres[i],
-          gap = Math.max(0, (t.hub ?? t.roadRise ?? 0) - (t.roadRise ?? 0));
+          gap = tyreClearance(t);
         this.weights.setComponent(i, Math.exp(-gap / 0.042));
       }
   }

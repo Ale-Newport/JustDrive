@@ -7,7 +7,7 @@ import {
   type Pose,
   type RoadPlane,
 } from "../../core/network.ts";
-import { cars, type Vehicle } from "../../core/vehicle.ts";
+import { cars, tyreClearance, type Vehicle } from "../../core/vehicle.ts";
 import { filmSetting, wheelFilm } from "../../core/water.ts";
 import { busBody } from "../../core/bus-body.ts";
 import { tyrePath } from "../../core/traffic-ride.ts";
@@ -231,8 +231,7 @@ export class Spray {
       });
     for (let i = 0; i < 4; i++) {
       const tyre = tyres?.[i];
-      if (tyre && (tyre.hub - tyre.roadRise > 0.025 || tyre.load <= 0))
-        continue;
+      if (tyre && (tyreClearance(tyre) > 0 || tyre.load <= 0)) continue;
       const side = i % 2 ? 1 : -1;
       const along = (i < 2 ? 0.5 : -0.5) * spec.base,
         across = (side * spec.track) / 2;

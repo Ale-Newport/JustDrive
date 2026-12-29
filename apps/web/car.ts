@@ -10,7 +10,7 @@ import { angle, clamp, distance, type Pose } from "../../core/network.ts";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { cars, type Vehicle } from "../../core/vehicle.ts";
+import { cars, tyreClearance, type Vehicle } from "../../core/vehicle.ts";
 export function box(
   group: T.Object3D,
   mat: T.Material,
@@ -917,7 +917,8 @@ export function animateCar(
         tyre = knuckle.children[0];
       knuckle.rotation.set(0, -t.steer, 0);
       const casing = knuckle.children[1];
-      if (casing instanceof Casing) casing.roll(t.angle, t.load);
+      if (casing instanceof Casing)
+        casing.roll(t.angle, tyreClearance(t) > 0 ? 0 : t.load);
       tyre.rotation.order = "ZXY";
       tyre.rotation.y = -t.angle;
       node.position.y =

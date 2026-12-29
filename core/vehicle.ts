@@ -351,6 +351,7 @@ export function vehicle(index: number, p: Pose) {
       brakePower: 0,
       profile: 0,
       roadRise: 0,
+      freeRise: 9.81 / radialRate,
       hub: 0,
       hubSpeed: 0,
       sprung: 0,
@@ -570,9 +571,35 @@ export function modulate(
 }
 type Corner = Vehicle["tyres"][number];
 const verticalStep = step / 4;
-// Normalised radial stiffness. At nominal static load the free spring
-// length is reached when the hub has risen g / radialRate above rest.
+// Load transfer changes how far the hub can rise before the tyre leaves
+// the road. Keep that distance alongside the instantaneous suspension state.
 export const radialRate = 580;
+export function tyreClearance(
+  t: Pick<Corner, "hub" | "roadRise" | "freeRise">,
+) {
+  return Math.max(
+    0,
+    (t.hub ?? 0) - (t.roadRise ?? 0) - (t.freeRise ?? 9.81 / radialRate),
+  );
+}
+
+// Mean radial reaction per kg over one suspension substep. Interpolate
+// compression linearly and integrate just the interval in which the tyre
+// both touches the surface and pushes on it. Damping cannot act across air.
+export function radialSupport(
+  compression: number,
+  closing: number,
+  dt = verticalStep,
+) {
+  const damp = 0.74 * closing;
+  const start = radialRate * compression + Math.min(0, damp);
+  const end = start + radialRate * closing * dt;
+  const impact = Math.max(0, damp);
+  if (start <= 0 && end <= 0) return 0;
+  if (start >= 0 && end >= 0) return 0.5 * (start + end) + impact;
+  const positive = Math.max(start, end);
+  return (0.5 * positive + impact) * (positive / Math.abs(end - start));
+}
 function settled(t: Corner, rise: number) {
   return (
     !rise && !t.roadRise && !t.hub && !t.sprung && !t.hubSpeed && !t.springSpeed
@@ -598,7 +625,6 @@ function corner(
   t: Corner,
   road: number,
   slope: number,
-  preload: number,
   body: number,
   wheel: number,
   rate: number,
@@ -613,18 +639,20 @@ function corner(
         (relative > 0 ? 5.4 : 8.2) * relative +
         1050 * end) +
     bar;
-  const tyre = Math.max(
-    -preload,
-    (body + wheel) *
-      (radialRate * (road - t.hub) + 0.74 * (slope - t.hubSpeed)),
+  // Subtract the static support before multiplying by mass so a car
+  // spawned on a raised platform remains exactly at equilibrium.
+  const reaction = radialSupport(
+    t.freeRise + (road - t.hub),
+    slope - t.hubSpeed,
   );
+  const tyre = (body + wheel) * (reaction - radialRate * t.freeRise);
   t.vertical = spring / body;
   t.hubSpeed += (verticalStep * (tyre - spring)) / wheel;
   t.springSpeed += verticalStep * t.vertical;
   t.hub += verticalStep * t.hubSpeed;
   t.sprung += verticalStep * t.springSpeed;
   t.thump = Math.max(t.thump, Math.min(1.2, Math.abs(relative) * 0.75));
-  return tyre;
+  return (body + wheel) * reaction;
 }
 // Anti-roll torque from local suspension travel. Read BOTH deflections
 // before stepping either corner. The bar redistributes force in the axle,
@@ -639,6 +667,8 @@ function suspension(
   loadR: number,
   front: boolean,
 ) {
+  left.freeRise = loadL / (mass * radialRate);
+  right.freeRise = loadR / (mass * radialRate);
   left.thump *= 1 - 14 * step;
   right.thump *= 1 - 14 * step;
   if (settled(left, a) && settled(right, b)) {
@@ -662,7 +692,6 @@ function suspension(
       left,
       left.roadRise + slopeL * n * verticalStep,
       slopeL,
-      loadL,
       body,
       wheel,
       rate,
@@ -672,15 +701,14 @@ function suspension(
       right,
       right.roadRise + slopeR * n * verticalStep,
       slopeR,
-      loadR,
       body,
       wheel,
       rate,
       -bar,
     );
   }
-  settle(left, a, loadL + sumL / 4);
-  settle(right, b, loadR + sumR / 4);
+  settle(left, a, sumL / 4);
+  settle(right, b, sumR / 4);
 }
 const stopSpeed = 0.028;
 // Solve the static contact reactions before locking the body. The hand

@@ -9,6 +9,9 @@ import {
   step,
   restoreVehicle,
   modulate,
+  radialRate,
+  radialSupport,
+  tyreClearance,
 } from "../core/vehicle.ts";
 import { upperPoint } from "../core/alferez-sur.ts";
 import { lane, station } from "../core/fondos.ts";
@@ -143,6 +146,94 @@ test("A 90 km/h el ABS reduce el desvío con agarre desigual y repone presión s
   }
 });
 
+test("El neumático solo reacciona durante la fracción del paso con contacto y compresión", () => {
+  const dt = step / 4;
+  near(radialSupport(-0.0022, 1, dt), 0);
+  near(radialSupport(-0.004, -1, dt), 0);
+  near(radialSupport(0.01, 0, dt), 0.01 * radialRate);
+  // Landing midway through the step, then leaving it halfway
+  // through the positive part of the reaction on rebound.
+  near(radialSupport(-dt / 2, 1, dt), 0.5 * (0.74 + 0.25 * dt * radialRate));
+  near(
+    radialSupport(0.74 / radialRate + dt / 2, -1, dt),
+    0.125 * dt * radialRate,
+  );
+  for (const speed of [-3, -1, 0, 0.4, 2.1])
+    for (const initial of [-0.002, -0.0001, 0, 0.0001, 0.001, 0.005, 0.01]) {
+      const whole = radialSupport(initial, speed, dt);
+      const split = Array.from({ length: 32 }, (_, i) =>
+        radialSupport(initial + (i * dt * speed) / 32, speed, dt / 32),
+      );
+      near(whole, split.reduce((a, b) => a + b) / 32, 1e-10);
+      assert.ok(whole >= 0);
+    }
+});
+
+test("Al aterrizar, el recorrido libre depende de la carga instantánea de cada esquina", (t) => {
+  const passive = { ...brake, brake: 0 };
+  let cases = 0,
+    landings = 0,
+    maxError = 0,
+    unloaded = 0,
+    peak = 0,
+    formerly = 0;
+  for (const [index, s] of cars.entries())
+    for (const grade of [-0.11, 0, 0.11])
+      for (const twist of [-0.008, 0, 0.008]) {
+        const c = vehicle(index, p),
+          plane = { grade, bank: grade * 0.21, twist };
+        c.dist = 1;
+        c.v = 9;
+        c.gear = 0;
+        c.on = false;
+        advance(c, passive, plane);
+        for (const w of c.tyres) {
+          w.hub = w.sprung = 0.054;
+          w.hubSpeed = -0.4;
+        }
+        const touched = new Set<number>();
+        for (let n = 0; n < 16; n++) {
+          // A copy without the excitation gives the preload after the same
+          // pitch, roll, steering and road inputs, independently of the hub.
+          const ref = restoreVehicle(c);
+          for (const w of ref.tyres)
+            w.hub = w.sprung = w.hubSpeed = w.springSpeed = 0;
+          advance(ref, passive, plane);
+          advance(c, passive, plane);
+          for (const [j, w] of c.tyres.entries()) {
+            const mass =
+              0.5 * s.mass * (j < 2 ? s.staticFront : 1 - s.staticFront);
+            const free = ref.tyres[j].load / (mass * radialRate);
+            const expected = Math.max(0, w.hub - w.roadRise - free);
+            const old = w.load
+              ? 0
+              : Math.max(0, w.hub - w.roadRise - 9.81 / radialRate);
+            formerly = Math.max(formerly, Math.abs(old - expected));
+            maxError = Math.max(
+              maxError,
+              Math.abs(tyreClearance(w) - expected),
+            );
+            peak = Math.max(peak, w.load);
+            if (expected > 0 && !touched.has(j)) {
+              assert.equal(w.load, 0);
+              assert.equal(Math.hypot(w.force, w.lateral), 0);
+              unloaded++;
+            } else if (!touched.has(j)) {
+              touched.add(j);
+              landings++;
+            }
+          }
+        }
+        assert.equal(touched.size, 4);
+        cases++;
+      }
+  t.diagnostic(
+    JSON.stringify({ cases, landings, maxError, formerly, unloaded, peak }),
+  );
+  assert.equal(landings, 432);
+  assert.ok(maxError < 1e-10 && formerly > 0.006 && unloaded > 500);
+});
+
 test("La cuerda de contacto coincide con el muestreo de pintura y el neumático se recupera al perder apoyo", () => {
   for (const [index, s] of cars.entries()) {
     const tyre = new Casing(s, true);
@@ -218,6 +309,7 @@ test("Hoya, Alférez y Fondos · el neumático se apoya en el plano de cada rued
     const model = vehicleMesh(index);
     for (const [at, edge] of [
       [net.point(20021, 0.23, true), 20021],
+      [net.point(159652, 0.58, true), 159652],
       [upperPoint(94, 1.6), 56430],
       [station(90, lane(90, 1)), 56546],
     ] as const) {
@@ -236,38 +328,45 @@ test("Hoya, Alférez y Fondos · el neumático se apoya en el plano de cada rued
         net.roadHeight(center, edge) + 0.021,
         center.z,
       );
-      animateCar(model, c, true, false, 0);
-      seatWheels(model, net, c, center, edge, plane);
-      model.updateMatrixWorld(true);
-      for (const [j, w] of c.tyres.entries()) {
-        const v = (j % 2 ? 0.5 : -0.5) * s.track,
-          u = (j < 2 ? 0.5 : -0.5) * s.base;
-        const d = Math.sin(c.yaw),
-          b = Math.cos(c.yaw);
-        const x = center.x + b * u - d * v,
-          z = center.z + d * u + b * v;
-        const patch = plane.patches?.[j];
-        const y = net.roadHeight({ x, z }, edge) + (patch?.height ?? 0);
-        const g = plane.grade + (patch?.grade ?? 0),
-          h = plane.bank + (patch?.bank ?? 0);
-        const normal = new T.Vector3(
-          -g * b + h * d,
-          1,
-          -g * d - h * b,
-        ).normalize();
-        const tyre = model
-          .getObjectByName("tyre" + j)!
-          .getObjectByName("casing") as Casing;
-        const pos = tyre.geometry.getAttribute("position");
-        const a = new T.Vector3(),
-          origin = new T.Vector3(x, y, z);
-        let gap = Infinity;
-        for (let k = 0; k < pos.count; k++) {
-          a.fromBufferAttribute(pos, k).applyMatrix4(tyre.matrixWorld);
-          gap = Math.min(gap, a.sub(origin).dot(normal));
+      // Test a wheel that has just lifted. Its integrated load can
+      // still be positive even when the end-of-step surface is clear.
+      for (const lift of [0, 0.008]) {
+        if (lift)
+          for (const t of c.tyres) t.hub = t.roadRise + t.freeRise + lift;
+        animateCar(model, c, true, false, 0);
+        seatWheels(model, net, c, center, edge, plane);
+        model.updateMatrixWorld(true);
+        for (const [j, w] of c.tyres.entries()) {
+          const v = (j % 2 ? 0.5 : -0.5) * s.track,
+            u = (j < 2 ? 0.5 : -0.5) * s.base;
+          const d = Math.sin(c.yaw),
+            b = Math.cos(c.yaw);
+          const x = center.x + b * u - d * v,
+            z = center.z + d * u + b * v;
+          const patch = plane.patches?.[j];
+          const y = net.roadHeight({ x, z }, edge) + (patch?.height ?? 0);
+          const g = plane.grade + (patch?.grade ?? 0),
+            h = plane.bank + (patch?.bank ?? 0);
+          const normal = new T.Vector3(
+            -g * b + h * d,
+            1,
+            -g * d - h * b,
+          ).normalize();
+          const tyre = model
+            .getObjectByName("tyre" + j)!
+            .getObjectByName("casing") as Casing;
+          const pos = tyre.geometry.getAttribute("position");
+          const a = new T.Vector3(),
+            origin = new T.Vector3(x, y, z);
+          let gap = Infinity;
+          for (let k = 0; k < pos.count; k++) {
+            a.fromBufferAttribute(pos, k).applyMatrix4(tyre.matrixWorld);
+            gap = Math.min(gap, a.sub(origin).dot(normal));
+          }
+          near(gap, lift, 1e-6);
+          assert.ok(w.load > 0);
+          if (lift) assert.equal(tyre.depth, 0);
         }
-        near(gap, 0, 1e-6);
-        assert.ok(w.load > 0);
       }
     }
     dispose(model);
