@@ -70,9 +70,23 @@ export function barryRoutes() {
   });
 }
 
-export function drivePedals(point, travel, spec, c, edge, limit) {
+export function drivePedals(
+  point,
+  travel,
+  spec,
+  c,
+  edge,
+  limit,
+  aisle = false,
+) {
   const rear = at(-spec.staticFront * spec.base, 0, c);
-  const target = point(travel + 3.1);
+  // In the aisles the reference runs through the centre of the body.
+  // Aim slightly inside the bend to avoid tracking the centreline with
+  // the rear axle. Keep the steering rate and lock of the virtual wheel.
+  const preview = point(travel + (aisle ? 2.4 : 3.1));
+  const target = aisle
+    ? at(0, 0.35 * angle(preview.yaw - point(travel).yaw), preview)
+    : preview;
   const local = frame(target, rear);
   const rack = Math.atan(
     (2 * spec.base * local.q) / (local.u ** 2 + local.q ** 2),
@@ -84,7 +98,11 @@ export function drivePedals(point, travel, spec, c, edge, limit) {
     );
     limit = Math.min(
       limit,
-      Math.sqrt(3.2 / Math.max(0.001, change) + 2 * Math.max(s - 3, 0)),
+      // change spans two metres. Aim for 0.55 m/s² lateral in
+      // parking manoeuvres and 1.6 m/s² in through traffic.
+      Math.sqrt(
+        (aisle ? 1.1 : 3.2) / Math.max(0.001, change) + 2 * Math.max(s - 3, 0),
+      ),
     );
   }
   const command = (limit - c.v) * 1.6 + net.grade(c, edge) * 9.81;

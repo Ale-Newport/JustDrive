@@ -249,6 +249,8 @@ else if (rada)
   );
 else assert.ok(current.twist < old.twist && current.change < old.change);
 function drive(route, index, speed, film) {
+  const aisle =
+    donante && (route.pilar === "acceso" || route.pilar === "salida");
   const [a] = route.edges,
     b = route.edges.at(-1),
     L = route.length;
@@ -321,7 +323,7 @@ function drive(route, index, speed, film) {
       if (delta < 2.1 && Math.abs(c.v) < 0.03) dwell++;
       limit = Math.min(limit, Math.sqrt(3.1 * Math.max(0, delta - buffer)));
     }
-    const pedals = drivePedals(point, travel, spec, c, edge, limit);
+    const pedals = drivePedals(point, travel, spec, c, edge, limit, aisle);
     if (braking && (delta <= buffer + 0.05 || dwell)) {
       pedals.gas = 0;
       pedals.brake = 0.52;
@@ -406,12 +408,7 @@ for (const high of [false, true]) {
           (r) =>
             // Both aisle exits turn through more than 100 degrees.
             // Check body tracking and parked clearance independently.
-            r.error <
-              (route.pilar === "acceso"
-                ? 1
-                : route.pilar === "salida"
-                  ? 0.9
-                  : 0.5) &&
+            r.error < 0.5 &&
             r.gap >
               (route.pilar === "salida" || route.pilar === "acceso"
                 ? 1
