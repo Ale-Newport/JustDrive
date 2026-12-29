@@ -31,6 +31,13 @@ export class Glazing {
       seed === undefined ? 32767 : 1 + bay + 32 * row,
     );
   }
+  // For curtain walls, store signed centimetres above the floor at
+  // both horizontal edges. Leave the 10-bit residential keys and the
+  // untagged value 32767 free. No extra vertex attribute is required.
+  display(start: number, dx: number, dz: number, low: number, high: number) {
+    const encode = (v: number) => 16385 + Math.round(v * 100);
+    this.panes.push(start, Math.atan2(dz, dx), 1, encode(low), encode(high));
+  }
   // Opposite signs of the packed angle distinguish an entrance from
   // an upstairs window without allocating another vertex attribute.
   lobby(xyz: number[], start: number, seed?: number) {

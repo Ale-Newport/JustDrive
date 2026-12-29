@@ -10,7 +10,13 @@ import {
   roadTone,
   sampleAggregate,
 } from "./aggregate.ts";
-import { partyWalls } from "./party-walls.ts";
+import { StreetDetail } from "./street-detail.ts";
+import {
+  partyWalls,
+  PartySides,
+  divideWall,
+  type WallPart,
+} from "./party-walls.ts";
 import {
   StreetWalls,
   wallSurface,
@@ -1346,13 +1352,20 @@ export function building(
   }
   const base = podium(raw);
   if (base) upperFloors(b, base, top, near);
-  const stretches = frontages(ordinary(raw) ? corners : [], h, seed);
+  const stretches: WallPart[] = frontages(
+    ordinary(raw) ? corners : [],
+    h,
+    seed,
+  );
   if (!stretches.length)
     corners.forEach((a, side) => {
       const to = a.distanceTo(corners[(side + 1) % corners.length]);
       stretches.push({ side, from: 0, to, house: seed });
     });
-  for (const [order, { side: j, from, to, house }] of stretches.entries()) {
+  for (const [
+    order,
+    { side: j, from, to, house, solid },
+  ] of stretches.entries()) {
     const end = (j + 1) % corners.length,
       length = corners[j].distanceTo(corners[end]);
     if (to - from < 0.01) continue;
@@ -1432,26 +1445,43 @@ export function building(
       small ? 0xd8cbb8 : vilela ? vilelaRender[vilela.zone] : wall,
     );
     if (small) continue;
-    if (reinaFacade(b, raw, w, top, ground, exterior, f, near, net)) continue;
-    if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
-    if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
-    if (penichetFront(b, raw, w, top, ground, exterior, f, near)) continue;
-    if (palmFrontage(b, raw, net, w, top, ground, exterior, f, near)) continue;
-    if (courtResidence(b, raw, w, top, ground, h, exterior, f, near)) continue;
-    if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
-    if (fondosFacade(b, a, d, w, top, ground, f, near, net)) continue;
-    if (vilela) {
-      vilelaFront(b, vilela, j, w, top, ground, f, near);
-      continue;
-    }
-    if (niches) {
-      panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
-      panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
-      continue;
+    if (solid === undefined) {
+      if (reinaFacade(b, raw, w, top, ground, exterior, f, near, net)) continue;
+      if (miniFront(b, raw, w, top, ground, exterior, f, near)) continue;
+      if (diegoFront(b, raw, w, top, ground, exterior, f, near)) continue;
+      if (penichetFront(b, raw, w, top, ground, exterior, f, near)) continue;
+      if (palmFrontage(b, raw, net, w, top, ground, exterior, f, near))
+        continue;
+      if (courtResidence(b, raw, w, top, ground, h, exterior, f, near))
+        continue;
+      if (avenueFacade(b, raw, net, w, top, ground, f, near)) continue;
+      if (fondosFacade(b, a, d, w, top, ground, f, near, net)) continue;
+      if (vilela) {
+        vilelaFront(b, vilela, j, w, top, ground, f, near);
+        continue;
+      }
+      if (niches) {
+        panel(0, w, top - 0.24, top, 0.09 * exterior, 0xe3ded3);
+        panel(0, w, ground, top - 2.85, 0.06 * exterior, 0x897d70);
+        continue;
+      }
+      // Resolve only ordinary walls after all surveyed fronts have had
+      // first refusal. Never retract a triangle clipped into a tunnel overlay.
+      const runs =
+        !hoya &&
+        !base &&
+        !b.cuts?.length &&
+        shared instanceof PartySides &&
+        shared.partial.get(j);
+      if (runs) {
+        b.retract(wallStart);
+        stretches.push(...divideWall(stretches[order], runs));
+        continue;
+      }
     }
     // Do not install a balcony, entrance or luminous room in the
     // adjoining building. Leave the exposed gable above its roof solid.
-    if (shared?.has(j)) {
+    if (solid || (!hoya && !base && shared?.has(j))) {
       if (near)
         b.plaster.add(
           wallStart,
@@ -1566,7 +1596,8 @@ export function building(
         ? garageOf(style, layout, w, level)
         : undefined;
     // The openings are let into the wall, which is built again around them.
-    if (!hoya && !whole) b.retract(wallStart);
+    const inset = hoya && !whole && count > 0;
+    if (!whole && (!hoya || inset)) b.retract(wallStart);
     for (const sign of [exterior]) {
       panel(0, w, top - 0.24, top, 0.06 * sign, hoya ? 0xf3ebdb : style.trim);
       // Split the footing at the height sampled for the doorway.
@@ -1649,32 +1680,91 @@ export function building(
       });
       continue;
     }
+    // The three Hoya apartment blocks have a continuous outer render.
+    // Cut each opening out of it and return the masonry to the recessed
+    // frame. The canopy and balcony slabs keep their surveyed plan.
+    const reveal = inset ? 0.255 : 0;
+    const render = (l: number, r: number, low: number, high: number) => {
+      if (r <= l || high <= low) return;
+      const at = b.xyz.length;
+      panel(l, r, low, high, 0, wall);
+      b.plaster.add(at, b.xyz.length, l, r, low, high, middle, high, style.key);
+    };
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
+      let endY = top;
+      if (inset) {
+        render((w * i) / count, x - 0.78, ground, top);
+        render(x + 0.78, (w * (i + 1)) / count, ground, top);
+      }
       for (let y = top - 2.63; y > top - h - 0.1; y -= 3.15) {
         const row = Math.round((top - y - 2.63) / 3.15);
         if (entrance && row === 2 && Math.abs(x - w * 0.5) < hoyaOpening)
           continue;
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         const sign = exterior;
-        panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
+        if (inset) {
+          render(x - 0.78, x + 0.78, y + 1.68, endY);
+          endY = y - 0.07;
+          for (const [h, tint] of [
+            [y + 1.68, 0x897864],
+            [y - 0.07, 0xd4c4a8],
+          ]) {
+            b.quad(
+              f(x - 0.78, h),
+              f(x + 0.78, h),
+              f(x + 0.78, h, -0.211 * sign),
+              f(x - 0.78, h, -0.211 * sign),
+              tint,
+            );
+          }
+        }
+        panel(
+          x - 0.78,
+          x + 0.78,
+          y - 0.07,
+          y + 1.68,
+          sign * (0.044 - reveal),
+          0x443f39,
+        );
         const glass = b.xyz.length;
-        panel(x - 0.65, x + 0.65, y, y + 1.6, sign * 0.08, shade);
+        panel(x - 0.65, x + 0.65, y, y + 1.6, sign * (0.08 - reveal), shade);
         if (b.xyz.length - glass === 18)
           b.glazing.pane(glass, dx, dz, houseKey, i, row);
-        panel(x - 0.035, x + 0.035, y, y + 1.58, sign * 0.113, 0xe6e1d4);
-        panel(x - 0.69, x + 0.69, y + 1.4, y + 1.62, sign * 0.12, 0x24292d);
+        panel(
+          x - 0.035,
+          x + 0.035,
+          y,
+          y + 1.58,
+          sign * (0.113 - reveal),
+          0xe6e1d4,
+        );
+        panel(
+          x - 0.69,
+          x + 0.69,
+          y + 1.4,
+          y + 1.62,
+          sign * (0.12 - reveal),
+          0x24292d,
+        );
         const drop = blindSlats(houseKey, i, row);
         for (let k = 0; k < drop; k++) {
           const sill = y + 1.57 - k * 0.097;
-          panel(x - 0.65, x + 0.65, sill - 0.089, sill, sign * 0.134, 0xe1d7bc);
+          panel(
+            x - 0.65,
+            x + 0.65,
+            sill - 0.089,
+            sill,
+            sign * (0.134 - reveal),
+            0xe1d7bc,
+          );
         }
         for (const side of [-0.78, 0.78]) {
           b.quad(
-            f(x + side, y - 0.11),
-            f(x + side, y + 1.69),
-            f(x + side, y + 1.69, sign * 0.16),
-            f(x + side, y - 0.11, sign * 0.16),
+            f(x + side, y - 0.07, inset ? -0.211 * sign : 0),
+            f(x + side, y + 1.68, inset ? -0.211 * sign : 0),
+            f(x + side, y + 1.68, sign * (inset ? 0.025 : 0.16)),
+            f(x + side, y - 0.07, sign * (inset ? 0.025 : 0.16)),
             0xb9a893,
           );
         }
@@ -1708,9 +1798,35 @@ export function building(
             0x544d46,
           );
         panel(x - 0.8, x + 0.8, y - 0.12, y, sign * 0.16, 0xfcf1dc);
+        if (inset) {
+          // A single folded sill across the threshold, and an underside
+          // to the slab. Neither should float above a gap from below.
+          b.quad(
+            f(x - 0.78, y, -0.211 * sign),
+            f(x + 0.78, y, -0.211 * sign),
+            f(x + 0.78, y),
+            f(x - 0.78, y),
+            0xebe2ce,
+          );
+          b.quad(
+            f(x - 0.97, y - 0.19),
+            f(x + 0.97, y - 0.19),
+            f(x + 0.97, y - 0.19, sign * depth),
+            f(x - 0.97, y - 0.19, sign * depth),
+            0xb39d80,
+          );
+        }
         if (seed % 3 === 0)
-          panel(x - 0.72, x + 0.72, y + 1.29, y + 1.62, sign * 0.14, 0x61786e);
+          panel(
+            x - 0.72,
+            x + 0.72,
+            y + 1.29,
+            y + 1.62,
+            sign * (0.14 - reveal),
+            0x61786e,
+          );
       }
+      if (inset) render(x - 0.78, x + 0.78, ground, endY);
     }
   }
 }
@@ -2215,22 +2331,35 @@ export class World {
     const inside = (x: number, z: number) =>
       x >= originX && x < originX + size && z >= originZ && z < originZ + size;
     const tiles: Promise<number[][]>[] = [];
+    // Include origins in all eight adjacent sectors for party-wall
+    // matching, even across kilometre tiles. Only the local tiles build.
+    const extra: Promise<number[][]>[] = [];
+    const district = measured({ x: originX + 80, z: originZ + 80 });
+    const pad = district ? size : 0;
     for (
-      let x = Math.floor(originX / 1000);
-      x <= Math.floor((originX + size) / 1000);
+      let x = Math.floor((originX - pad) / 1000);
+      x <= Math.floor((originX + size + pad - 1) / 1000);
       x++
     )
       for (
-        let z = Math.floor(originZ / 1000);
-        z <= Math.floor((originZ + size) / 1000);
+        let z = Math.floor((originZ - pad) / 1000);
+        z <= Math.floor((originZ + size + pad - 1) / 1000);
         z++
       ) {
         const k = x + "_" + z,
           file = "tiles/" + k + ".gz";
         if (!net.meta.files[file]) continue;
-        tiles.push(this.tile(k));
+        const nearby =
+          x * 1000 >= originX + size ||
+          (x + 1) * 1000 <= originX ||
+          z * 1000 >= originZ + size ||
+          (z + 1) * 1000 <= originZ;
+        (nearby ? extra : tiles).push(this.tile(k));
       }
-    const blocks = await Promise.all(tiles);
+    const [blocks, neighbours] = await Promise.all([
+      Promise.all(tiles),
+      Promise.all(extra),
+    ]);
     const sector = cx + "_" + cz;
     if (this.closed || !this.needed.has(sector)) return;
     await this.queue.wait(cx, cz);
@@ -2257,6 +2386,7 @@ export class World {
       : undefined;
     const b = new Batch(sky, this.lamps),
       houses = new Map<number, Batch>(),
+      previews = new Map<Batch, number[][]>(),
       props = new Batch(sky, this.lamps),
       rand = rng(cx * 573 + cz);
     const nearby = net.near(originX + 80, originZ + 80, 110);
@@ -2352,9 +2482,14 @@ export class World {
       this.quality > 0 && !measured({ x: originX + 80, z: originZ + 80 })
         ? { net, signs: shopSigns() }
         : undefined;
-    const shared = additions.length
-      ? partyWalls(net.palmas!.city.additions, key)
-      : undefined;
+    const shared =
+      net.palmas && (additions.length || district)
+        ? partyWalls(
+            net.palmas.city.additions,
+            key,
+            district ? blocks.concat(neighbours) : [],
+          )
+        : undefined;
     for (const rows of [...blocks, additions, western ? hillside : []])
       for (const pts of rows) {
         if (inside(pts[1] / 10, pts[2] / 10)) {
@@ -2409,6 +2544,13 @@ export class World {
             houses.set(section, batch);
           }
           building(batch, pts, net, this.quality > 0, shared?.get(pts), front);
+          // Keep the original in tunnels (the clipping overlay is shared)
+          // and in streets whose storefronts use a separate sign atlas.
+          if (this.quality > 0 && !tunnels.length && !front) {
+            let rows = previews.get(batch);
+            if (!rows) previews.set(batch, (rows = []));
+            rows.push(pts);
+          }
         }
       }
     if (budget && (await cancelled())) return;
@@ -2500,6 +2642,25 @@ export class World {
         this.shopReflection,
       );
       mesh.castShadow = true;
+      const rows = previews.get(batch);
+      if (rows && batch.xyz.length > 9000) {
+        const small = new Batch(sky, this.lamps);
+        small.architecture = true;
+        for (const raw of rows)
+          building(small, raw, net, false, shared?.get(raw));
+        if (small.xyz.length && small.xyz.length < batch.xyz.length * 0.7) {
+          const preview = small.mesh(
+            undefined,
+            undefined,
+            false,
+            !!this.skyline,
+            undefined,
+            this.shopReflection,
+          );
+          group.add(new StreetDetail(mesh, preview));
+          continue;
+        }
+      }
       group.add(mesh);
     }
     if (budget && (await cancelled())) return;
@@ -4529,7 +4690,12 @@ export class World {
       minZ = Math.min(...points.map((p) => p.z)),
       maxZ = Math.max(...points.map((p) => p.z));
     this.root.traverse((o) => {
-      if (!(o instanceof T.Mesh) || o instanceof T.InstancedMesh) return;
+      if (
+        !(o instanceof T.Mesh) ||
+        o instanceof T.InstancedMesh ||
+        (o.parent instanceof StreetDetail && o.parent.compact === o)
+      )
+        return;
       if (o.position.x || o.position.z || o.parent?.position.x) return;
       const v = (o.geometry as T.BufferGeometry).attributes.position?.array,
         index = (o.geometry as T.BufferGeometry).index?.array;

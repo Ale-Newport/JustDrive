@@ -158,6 +158,7 @@ function curtain(
   high: number,
   detail: boolean,
   south: boolean,
+  net?: Network,
 ) {
   const { w, f, dx, dz } = wall;
   const n = Math.max(1, Math.round(w / (detail ? 2.16 : 4.7)));
@@ -166,14 +167,22 @@ function curtain(
       d = (w * (i + 1)) / n;
     b.quad(f(a, y, z), f(d, y, z), f(d, h, z), f(a, h, z), color);
   };
+  // Along the sloping promenade, keep the same shop floor across a
+  // group of adjacent lights. Upper galleries use the structural slab.
+  const bays = Math.max(1, Math.round((8.5 * n) / w));
+  let floor = low;
   for (let j = 0; j < n; j++) {
     const u = (w * j) / n;
+    if (net && !(j % bays)) {
+      const [x, , z] = f(0.5 * (u + Math.min(w, u + (bays * w) / n)), 0, 2.1);
+      floor = Math.min(high - 3.54, Math.max(low, net.height(x, z) + 0.16));
+    }
     const dark = south && j % 10 > 6;
     tile(j, low, high - 0.48, dark ? 0x746e63 : glass, 0.049);
     const index = b.xyz.length;
     if (!dark) {
       tile(j, low + 0.24, high - 0.81, j % 4 ? 0x51707a : 0x405e6c, 0.071);
-      b.glazing.pane(index, dx, dz);
+      b.glazing.display(index, dx, dz, low + 0.24 - floor, high - 0.81 - floor);
     }
     if (detail) {
       member(b, f(u, low, 0.11), f(u, high, 0.11), 0.089, 0.14, metal);
@@ -231,7 +240,7 @@ export function shoppingCenter(
     );
     for (const wall of street) {
       if (wall.nx > 0.25 && wall.w > 2.7) {
-        curtain(b, wall, ground - 3.1, ground + storey, detail, false);
+        curtain(b, wall, ground - 3.1, ground + storey, detail, false, net);
         entrance(b, wall.f, wall.w, ground + 3.99, 2.77, detail);
         if (wall.w > 38 && wall.nx > 0.84) {
           member(
@@ -346,7 +355,7 @@ export function shoppingCenter(
       if (w < 1.6) continue;
       if (nx > 0.62) {
         const mid = high - 11.7;
-        curtain(b, wall, ground - 6, mid, detail, true);
+        curtain(b, wall, ground - 6, mid, detail, true, net);
         if (w < 30) entrance(b, f, w, mid - 0.74, 2.67, detail);
         const n = Math.ceil(w / 2.95);
         for (let j = 0; j < n; j++) {
@@ -542,37 +551,67 @@ if(gcPane.z>.005){
   float facing=sqrt(max(.01,1.-dot(slope,slope)));
   vec2 ray=-slope/facing;
   float u=dot(gcPosition.xz-vec2(45200.,11920.),axis.xz);
-  vec2 p=vec2(u,gcPane.y*2.7);
-  float depth=min(5.,(2.72-p.y*sign(ray.y))/max(.001,abs(ray.y)));
+  bool fitted=gcRoom.x>2048. && gcRoom.x<30000.;
+  vec2 floors=fitted?(gcRoom-16384.)*.01:vec2(0.,5.4);
+  float roof=min(4.05,floors.y+.02);
+  vec2 p=vec2(u,mix(floors.x,floors.y,gcPane.y*.5+.5));
+  // Intersect a bounded gallery. A grazing ray hits the side return,
+  // never a shop on the other side of a partition.
+  float width=8.5;
+  float shop=floor(p.x/width);
+  float mid=(shop+.5)*width;
+  vec2 limit=(vec2(width*.5,roof*.5)-vec2(p.x-mid,p.y-roof*.5)*sign(ray))/max(vec2(.001),abs(ray));
+  float depth=max(0.,min(6.6,min(limit.x,limit.y)));
   vec2 hit=p+depth*ray;
-  float shop=floor(hit.x/8.5);
   float v=hash2(vec2(shop,3.719));
-  vec3 paint=mix(vec3(.69,.27,.12),vec3(.11,.47,.54),v);
-  float shelf=step(.16,fract(hit.y*1.72))*smoothstep(-2.51,-2.14,hit.y)*(1.-smoothstep(.66,.79,hit.y));
-  float strip=1.-smoothstep(.18,.32,abs(hit.y-1.42));
-  vec3 back=vec3(.12,.107,.099)+paint*(strip*.78+shelf*(.23+.6*hash2(floor(hit*vec2(3.1,1.72)))));
-  float ceiling=step(2.71,hit.y);
-  float spot=1.-smoothstep(.025,.081,length(fract(vec2(hit.x,depth)/1.88)-.5));
-  vec3 room=mix(back,vec3(.13,.12,.1)+vec3(3.3,2.7,1.6)*spot,ceiling);
-  vec2 tile=abs(fract(vec2(hit.x,depth)*1.25)-.5);
-  float joint=smoothstep(.002,.021,min(tile.x,tile.y));
-  room=mix(room,vec3(.18,.15,.13)*(.69+.31*joint),step(hit.y,-2.71));
-  // Set a second row of display bays in front of the back wall. Project
-  // each ray to the nearer plane so the shelving slides against the aisles.
-  vec2 bay=p+1.65*ray;
-  float section=hash2(vec2(floor(bay.x/4.2),9.));
-  float inset=abs(fract(bay.x/4.2)-.5);
-  if(depth>1.65 && inset<.37 && bay.y<.47 && bay.y> -2.63){
-    float panels=step(.16,fract(bay.y*2.35));
-    vec2 id=floor(bay*vec2(4.,2.35));
-    vec3 boxes=mix(vec3(.71,.48,.26),vec3(.11,.38,.43),hash2(id+1.));
-    float product=step(.085,fract(bay.x*4.))*step(.25,hash2(id));
-    vec3 rack=mix(vec3(.076,.056,.042),boxes*(.4+section*.33),product);
-    room=mix(vec3(.41,.36,.29),rack,panels);
-    room*=.5+.5*smoothstep(-1.5,.4,bay.y);
+  vec3 paint=mix(vec3(.39,.14,.065),vec3(.076,.224,.24),v);
+  vec3 lamp=mix(vec3(1.,.72,.44),vec3(.77,.87,1.),smoothstep(.38,.86,v));
+  vec2 plan=vec2(hit.x-mid,depth);
+  float px=clamp(max(fwidth(p.x),fwidth(p.y)),.004,.24);
+  float fixture=length(vec2(mod(plan.x+1.05,2.1)-1.05,mod(depth,1.9)-.95));
+  float wash=.58+.42*exp(-fixture*1.93);
+  float back=step(6.59,depth);
+  float aisle=mix(depth,hit.x-mid,back);
+  float board=1.-smoothstep(.15,.16+px,abs(hit.y-2.6));
+  float groove=1.-smoothstep(.002,.006+px,abs(fract(aisle)-.5));
+  vec3 room=mix(vec3(.15,.126,.093),paint,board*.9+.21);
+  room*=lamp*(.6+.58*wash)*(.47+.53*smoothstep(.04,1.24,hit.y))*(1.-.4*groove);
+  if(hit.y>=roof-.005){
+    float spot=1.-smoothstep(.061,.08+px,fixture);
+    float rail=1.-smoothstep(.016,.038+px,abs(mod(plan.x+1.05,2.1)-1.05));
+    room=lamp*(.132-.089*rail+3.44*spot+.42*exp(-fixture*6.));
+  }else if(hit.y<.005){
+    vec2 grid=abs(fract(plan/.74)-.5);
+    float seam=1.-smoothstep(.001,.006+px,min(grid.x,grid.y));
+    room=lamp*(.126+.23*exp(-fixture*4.))*(1.-seam*.54);
   }
-  float column=abs(fract((p.x+ray.x*.77)/8.4)-.5);
-  if(depth>.77 && column<.023)room=vec3(.137,.14,.133)*(.76+7.*column);
+  // Merchandise, a timber display and its shadow live in front of the
+  // back wall. Some bays are left open for access through the arcade.
+  vec2 bay=p+1.36*ray;
+  float offset=abs(bay.x-mid);
+  if(depth>1.36 && offset>.96 && offset<3.86 && bay.y<2.1 && bay.y>.065){
+    float pitch=v>.57?.515:.386;
+    vec2 uv=vec2((bay.x-mid)*4.8,(bay.y-.08)/pitch);
+    vec2 id=floor(uv);
+    float box=hash2(id+vec2(shop,6.1));
+    float high=.32+.56*hash2(id+5.);
+    float edge=max(abs(fract(uv.x)-.5)-(.32+.135*box),fract(uv.y)-high);
+    float goods=(1.-smoothstep(-.02,.04+px*2.,edge))*smoothstep(.06,.18,box);
+    vec3 tint=mix(paint,vec3(.71,.535,.29),hash2(id+1.));
+    tint=mix(tint,vec3(.68,.62,.55),step(.79,box));
+    float rail=1.-smoothstep(.051,.092+px,fract(uv.y));
+    float stile=1.-smoothstep(.01,.033+px,abs(fract(offset-.96)-.5));
+    room=mix(room,tint*lamp*(.24+.48*fract(uv.y)),goods);
+    room=mix(room,lamp*vec3(.41,.32,.217),max(rail,stile));
+    room*=.6+.4*smoothstep(.05,1.56,bay.y);
+  }
+  // The toe board, skirt and soffit remain fixed to the real glazing.
+  float jamb=1.-smoothstep(.006,.052+px,abs(abs(p.x-mid)-width*.5));
+  float cap=1.-smoothstep(.002,.026+px,abs(p.y-2.55));
+  float trim=max(max(jamb,cap),1.-smoothstep(.14,.155+px,p.y));
+  trim=max(trim,smoothstep(roof-.06,roof+px,p.y));
+  room=mix(room,vec3(.058,.065,.061),trim);
+  room*=.63+.37*smoothstep(.0,.32,depth);
   float glow=.9;
   #if NUM_HEMI_LIGHTS > 0
     glow=smoothstep(.15,1.1,hemisphereLights[0].skyColor.b);
@@ -593,8 +632,10 @@ if(gcPane.z>.005){
     }
   #endif
   float edge=smoothstep(.909,1.,max(abs(gcPane.x),abs(gcPane.y)));
-  float sheen=.31+.55*pow(1.-facing,3.);
-  vec3 glass=mix(room*vec3(.68,.77,.86),reflected*(.15+.85*glow),sheen);
+  float sheen=.21+.71*pow(1.-facing,3.);
+  // At night a local probe already contains the light of actual lamps.
+  room*=mix(.45,1.14,glow)+.25*step(.48,v)*(1.-glow);
+  vec3 glass=mix(room*vec3(.68,.77,.86),reflected*(.32+.68*glow),sheen);
   outgoingLight=mix(outgoingLight,glass*(1.-edge*.56),.91-.51*smoothstep(50.,110.,length(vViewPosition)));
 }
 `;

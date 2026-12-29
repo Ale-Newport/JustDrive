@@ -17,7 +17,8 @@ export function checkThresholds(world, hoya) {
   );
   const rows = [];
   for (const sector of world.sectors.values())
-    sector.traverse((o) => {
+    // Only the geometry in the street camera, never its mirror proxy.
+    sector.traverseVisible((o) => {
       const pane = o.geometry?.getAttribute("pane");
       if (!pane) return;
       const pos = o.geometry.getAttribute("position");

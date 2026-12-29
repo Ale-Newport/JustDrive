@@ -13,7 +13,7 @@ import {
   frontageSeed,
 } from "../apps/web/street-wall.ts";
 import { buildingHeight } from "../apps/web/skyline.ts";
-import { partyWalls } from "../apps/web/party-walls.ts";
+import { divideWall, partyWalls } from "../apps/web/party-walls.ts";
 import { hoyaBlock } from "../apps/web/hoya.ts";
 import { blindSlats } from "../apps/web/facade.ts";
 import { net, binary } from "./network-fixture.ts";
@@ -119,10 +119,72 @@ test("Medianeras · reconoce el borde completo entre sectores, aunque cambie el 
   const rows = { 1: [a], 513: [b] };
   assert.deepEqual([...partyWalls(rows, 1).get(a)!], [1]);
   assert.deepEqual([...partyWalls(rows, 513).get(b)!], [0]);
-  assert.equal(partyWalls({ 1: [a, same, partial] }, 1).size, 0);
+  assert.equal(partyWalls({ 1: [a, same] }, 1).size, 0);
+  const joined = partyWalls({ 1: [a, partial] }, 1);
+  assert.deepEqual(joined.get(a)?.partial.get(2), [{ from: 0.5, to: 4 }]);
+  assert.ok(joined.get(partial)?.has(0));
   assert.equal(partyWalls(rows, 1), partyWalls(rows, 1));
   assert.equal(frontageSeed(0, 0, 9, 0), frontageSeed(9, 0, 0, 0));
   assert.notEqual(frontageSeed(0, 0, 9, 0), frontageSeed(9, 0, 18, 0));
+});
+
+test("Medianeras · unión de vecinos, aberturas en ambos extremos y rechazo de callejones y esquinas", () => {
+  const a = [96, 0, 0, 220, 0, 220, 95, 0, 95];
+  const b = [40, 50, 95, 95, 95, 95, 160, 50, 160],
+    c = [80, 95, 95, 167, 95, 167, 145, 95, 145],
+    gap = [96, 0, 96, 220, 96, 220, 120, 0, 120],
+    angle = [96, 0, 95, 100, 103, 100, 160, 0, 160],
+    corner = [96, 220, 95, 300, 95, 300, 130, 220, 130];
+  const city = { 0: [a] };
+  for (const other of [gap, angle, corner])
+    assert.equal(partyWalls(city, 0, [[other]]).size, 0);
+  const m = partyWalls(city, 0, [[b, c]]);
+  assert.ok(m.get(b)?.has(0) && m.get(c)?.has(0));
+  const wall = m.get(a)!;
+  const runs = wall.partial.get(2)!;
+  assert.deepEqual(runs, [{ from: 5.3, to: 17 }]);
+  assert.deepEqual(
+    divideWall({ side: 2, house: 12, from: 3, to: 20 }, runs).map((p) => [
+      p.from,
+      p.to,
+      p.solid,
+    ]),
+    [
+      [3, 5.3, false],
+      [5.3, 17, true],
+      [17, 20, false],
+    ],
+  );
+  assert.equal(partyWalls(city, 0).size, 0);
+});
+test("Medianeras · las franjas ciegas conservan la superficie en ambas mallas y el vidrio respeta los dos extremos", () => {
+  const a = [
+      93, 457000, 110000, 457220, 110000, 457220, 110095, 457000, 110095,
+    ],
+    b = [62, 457060, 110095, 457160, 110095, 457160, 110160, 457060, 110160];
+  const shared = partyWalls({ 1: [a, b] }, 1).get(a)!;
+  assert.deepEqual(shared.partial.get(2), [{ from: 6, to: 16 }]);
+  for (const near of [false, true]) {
+    const g = geometry(a, near, shared),
+      v = g.getAttribute("position");
+    let blank = 0,
+      left = 0,
+      right = 0;
+    const attr = g.getAttribute(near ? "pane" : "front");
+    for (let i = 0; i < v.count; i += 3) {
+      if (v.getZ(i) < 11009.49 || v.getZ(i + 1) < 11009.49) continue;
+      const min = Math.min(v.getX(i), v.getX(i + 1)),
+        max = Math.max(v.getX(i), v.getX(i + 1));
+      if (Math.abs(max - min - 10) < 0.005 && Math.abs(min - 45706) < 0.005)
+        blank++;
+      if (!attr.getZ(i)) continue;
+      assert.ok(max <= 45706 || min >= 45716);
+      if (max <= 45706) left++;
+      else right++;
+    }
+    assert.equal(blank, 2);
+    assert.ok(left && right);
+  }
 });
 
 function geometry(raw: number[], near: boolean, shared?: ReadonlySet<number>) {
@@ -145,10 +207,12 @@ test("Medianeras · se mantiene el cerramiento sin acristalar dentro del edifici
         shared = partyWalls(city, k);
       all += city[k]?.length ?? 0;
       for (const [raw, indices] of shared) {
+        // Compare identical vertex layouts for the full edges only.
+        if (!indices.size) continue;
         houses++;
         sides += indices.size;
         const before = geometry(raw, false),
-          after = geometry(raw, false, indices);
+          after = geometry(raw, false, new Set(indices));
         assert.deepEqual(
           before.getAttribute("position").array,
           after.getAttribute("position").array,
@@ -162,7 +226,9 @@ test("Medianeras · se mantiene el cerramiento sin acristalar dentro del edifici
           else removed++;
         }
         const a = geometry(raw, true).getAttribute("position").count,
-          b = geometry(raw, true, indices).getAttribute("position").count;
+          b = geometry(raw, true, new Set(indices)).getAttribute(
+            "position",
+          ).count;
         assert.ok(a >= b);
         saved += a - b;
       }
@@ -294,6 +360,25 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
       const seed = Math.round(-32767 * pane.getX(i)) - 1,
         code = Math.round(-32767 * pane.getY(i)) - 1;
       found.push(seed + 1024 * code);
+      // Distance along the normal to the original footprint, independent
+      // of the shader and the moving origin. Check all 294 balcony panes.
+      const centre = new T.Vector2(
+        (v.getX(i) + v.getX(i + 1)) / 2,
+        (v.getZ(i) + v.getZ(i + 1)) / 2,
+      );
+      let recess = Infinity;
+      for (let k = 1; k < raw.length; k += 2) {
+        const j = k + 2 < raw.length ? k + 2 : 1;
+        const a = new T.Vector2(raw[k] / 10, raw[k + 1] / 10);
+        const delta = new T.Vector2(raw[j] / 10, raw[j + 1] / 10).sub(a);
+        const t = centre.clone().sub(a).dot(delta) / delta.lengthSq();
+        if (t >= 0 && t <= 1)
+          recess = Math.min(
+            recess,
+            centre.distanceTo(a.addScaledVector(delta, t)),
+          );
+      }
+      assert.ok(Math.abs(recess - 0.175) < 0.004);
       const count = blindSlats(seed, code % 32, Math.floor(code / 32));
       shutters.add(count);
       for (let j = 0; j < count; j++) {

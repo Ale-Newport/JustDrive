@@ -1,3 +1,4 @@
+import { crownDetail } from "./street-detail.ts";
 import type { StreetField } from "../../core/pavements.ts";
 import { fastRoad } from "../../core/crossroads.ts";
 import { mimosaPavement } from "../../core/mimosa.ts";
@@ -1925,6 +1926,7 @@ export function streets(
       )
     )
       canopy.layers.set(2);
+    if (quality) crownDetail(canopy, quality + 1);
     streetBounds(canopy, 1.5);
     group.add(canopy);
   }
