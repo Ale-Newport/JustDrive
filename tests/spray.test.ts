@@ -70,6 +70,8 @@ test("Felo · la bruma conserva el impulso al invertir la racha y pierde la memo
             plane.bank,
             patch.x,
             patch.z,
+            bus.yaw,
+            busBody.tread,
           );
           sum +=
             (((((Math.min(1, film / 1.7) * (speed - 4)) / 8) * speed) / 40) *

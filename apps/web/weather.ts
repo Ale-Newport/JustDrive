@@ -269,6 +269,8 @@ export class WetReflection {
   readonly time = new T.Uniform(0);
   private view = new T.PerspectiveCamera();
   private normal = new T.Vector3();
+  private tangent = new T.Vector3();
+  private height = 0;
   private forward = new T.Vector3();
   private updated = -1;
   private source = new T.Vector3();
@@ -278,6 +280,7 @@ export class WetReflection {
     this.target = new T.WebGLRenderTarget(
       quality === 2 ? 768 : 416,
       quality === 2 ? 432 : 234,
+      { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter },
     );
   }
   render(
@@ -295,7 +298,14 @@ export class WetReflection {
     // At a pause or seek, camera motion is independent of the clock.
     // In particular a change from the driver's seat to a low exterior
     // shot must never project the old image across the new viewpoint.
+    // The waves run at display rate even when the reflected image is
+    // reused. A turn or change of grade can rotate the plane without
+    // moving the eye (especially during replay).
     const dt = t - this.updated;
+    const axis = this.normal
+      .set(-dx * grade + dz * bank, 1, -dz * grade - dx * bank)
+      .normalize();
+    this.time.value = t;
     if (
       dt >= 0 &&
       dt < (this.quality === 2 ? 0.032 : 0.065) &&
@@ -304,6 +314,9 @@ export class WetReflection {
       this.anchor.distanceToSquared(root.position) < (dt === 0 ? 1e-10 : 4) &&
       Math.abs(this.rotation.dot(camera.quaternion)) >
         (dt === 0 ? 1 - 1e-10 : 0.9994) &&
+      this.tangent.distanceToSquared(axis) < (dt === 0 ? 1e-12 : 0.000016) &&
+      Math.abs((level ?? 0) - this.height) < (dt === 0 ? 1e-8 : 0.015) &&
+      camera.far === this.view.far &&
       camera.fov === this.view.fov &&
       camera.aspect === this.view.aspect
     )
@@ -312,10 +325,8 @@ export class WetReflection {
     this.rotation.copy(camera.quaternion);
     this.anchor.copy(root.position);
     this.updated = t;
-    this.time.value = t;
-    const axis = this.normal
-      .set(-dx * grade + dz * bank, 1, -dz * grade - dx * bank)
-      .normalize();
+    this.tangent.copy(axis);
+    this.height = level ?? 0;
     const view = this.view;
     view.position.copy(camera.position).reflect(axis);
     view.position.addScaledVector(axis, 2 * (level ?? 0) * axis.y);
@@ -348,31 +359,43 @@ export class WetReflection {
 }
 
 export const wetRoad = `
-  if(gcPaving.x<3.5 && distance(vColor.rgb,vec3(.034,.044,.051))<.009){
+  // 20 + lane width describes asphalt with wheel tracks. 4–7 are
+  // unsealed surfaces. The colour alone cannot tell them apart.
+  if((gcPaving.x<3.5 || gcPaving.x>19.5) && distance(vColor.rgb,vec3(.034,.044,.051))<.009){
     vec4 reflectedCoord=gcProjection*vec4(gcPosition,1.);
     vec2 uv=reflectedCoord.xy/max(.01,reflectedCoord.w)*.5+.5;
     float margin=min(min(uv.x,1.-uv.x),min(uv.y,1.-uv.y));
-    float strength=smoothstep(.05,.4,reflectedCoord.w)*smoothstep(.00,.09,margin)*(1.-smoothstep(20.,50.,length(vViewPosition)));
-    float puddle=smoothstep(.28,.77,gcNoise(gcPosition.xz*.52)*.7+gcNoise(gcPosition.xz*1.9)*.3);
+    float rangeGC=length(vViewPosition);
+    float strength=smoothstep(.05,.4,reflectedCoord.w)*smoothstep(.00,.09,margin)*(1.-smoothstep(20.,50.,rangeGC));
+    float pixelGC=max(length(gcDx),length(gcDy));
+    vec3 nGC=transformNormalByInverseViewMatrix(normal,viewMatrix);
+    float gradeGC=length(nGC.xz)/max(.001,abs(nGC.y));
     ${pondShader}
-    float depth=gcFilm*(.51+.49*basin);
-    puddle=mix(puddle,basin+.15,clamp(depth*.43,0.,1.));
-    vec2 rough=vec2(gcNoise(surface*6.7),gcNoise(surface*15.3))-.5;
-    uv+=rough*vec2(.007,.036)*(1.2-.84*puddle);
-    if(depth>.3&&length(vViewPosition)<27.){
-      // Small, dissipating capillary rings, stable in projected space.
+    // Separate the broad undulations and small capillary ripples. Once
+    // individual waves fit inside a pixel they broaden the lobe instead
+    // of displacing one ray by their full amplitude.
+    float pool=smoothstep(.28,.77,gcNoise(gcStone*.52)*.7+gcNoise(gcStone*1.9)*.3);
+    float puddle=mix(pool,.15+.85*basin,clamp(depth*.43,0.,1.));
+    float fine=1.-smoothstep(.012,.065,pixelGC);
+    float middle=1.-smoothstep(.036,.16,pixelGC);
+    vec2 rough=vec2(gcNoise(gcStone*6.7)-.5,gcNoise(gcStone*15.3)-.5)*vec2(middle,fine);
+    rough.y+=(gcNoise(gcStone*vec2(2.4,1.8))-.5)*(.5-.35*fine)*(1.-smoothstep(.14,.55,pixelGC));
+    float scatter=1.2-.84*puddle;
+    uv+=rough*vec2(.007,.036)*scatter;
+    if(depth>.3&&pixelGC<.03){
       vec2 cell=rel*1.52;
       float seq=hash2(floor(cell));
       float phase=fract(seq+gcWetTime*.97);
       vec2 d=fract(cell)-.5+vec2(.21,-.19)*(seq-.5);
       float wavefront=length(d)-phase*.374;
       float ring=sin(wavefront*115.)*exp(-abs(wavefront)*17.)*(1.-phase);
-      uv+=vec2(.022,.056)*d*ring*basin*(1.-smoothstep(11.,27.,length(vViewPosition)));
+      uv+=vec2(.022,.056)*d*ring*basin*(1.-smoothstep(.007,.03,pixelGC));
     }
     vec2 blur=vec2(.0007,.008-.005*puddle);
-    vec3 reflection=texture2D(gcReflection,uv).rgb*.4+
-      (texture2D(gcReflection,uv+blur).rgb+texture2D(gcReflection,uv-blur).rgb)*.3;
-    float fresnel=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+    float lod=log2(1.+float(textureSize(gcReflection,0).y)*scatter*(.002+.003*(1.-fine)));
+    vec3 reflection=textureLod(gcReflection,uv,lod).rgb*.4+
+      (textureLod(gcReflection,uv+blur,lod).rgb+textureLod(gcReflection,uv-blur,lod).rgb)*.3;
+    float fresnel=pow(clamp(1.-abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
     outgoingLight=mix(outgoingLight,reflection,strength*(.06+fresnel*.38+.058*depth)*(.41+.59*puddle));
   }
 `;

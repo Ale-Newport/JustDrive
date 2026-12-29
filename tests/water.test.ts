@@ -3,7 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advance, cars, vehicle, restoreVehicle } from "../core/vehicle.ts";
 import { Wipers, cycle, sweepLimit, sweepBase } from "../core/wipers.ts";
-import { filmDepth, waterContact, pond } from "../core/water.ts";
+import { footprintScale } from "../core/paint-area.ts";
+import {
+  filmDepth,
+  footprintPond,
+  waterContact,
+  wheelFilm,
+  pond,
+} from "../core/water.ts";
 import { net } from "./network-fixture.ts";
 import { frame, at } from "../core/light-frame.ts";
 import { homeSite, homeLines, homePaint } from "../core/home.ts";
@@ -98,6 +105,118 @@ test("La lámina se reduce en pendientes y bajo cubierta y permanece fija en el 
   advance(c, brake, plane, false, false, false, undefined, 3);
   assert.ok(c.tyres.every((w) => !w.waterLoad && !w.film && !w.waterDrag));
 });
+test("Hoya y Felo · el agua sobre la huella girada se aproxima a una integral de 32 × 32 puntos", (t) => {
+  let n = 0,
+    error = 0,
+    center = 0,
+    max = 0,
+    pointMax = 0;
+  const N = 32;
+  for (const axis of [homeSite, boulevards[0]])
+    for (let k = 0; k < 37; k++)
+      for (const { tread } of [...cars, busBody])
+        for (const scale of [0.7, 1, 1.3]) {
+          const p = at(10 + k * 0.58, 1.56, axis);
+          p.yaw += 0.5 * Math.sin(k);
+          let total = 0;
+          for (let i = 0; i < N; i++)
+            for (let j = 0; j < N; j++) {
+              const { x, z } = at(
+                tread * 0.7 * scale * ((i + 0.5) / N - 0.5),
+                tread * ((j + 0.5) / N - 0.5),
+                p,
+              );
+              total += pond(x, z);
+            }
+          const ref = total / N ** 2;
+          const d = Math.abs(
+            footprintPond(p.x, p.z, p.yaw, tread, scale) - ref,
+          );
+          const point = Math.abs(pond(p.x, p.z) - ref);
+          max = Math.max(max, d);
+          pointMax = Math.max(pointMax, point);
+          error += d;
+          center += point;
+          n++;
+        }
+  t.diagnostic(
+    JSON.stringify({ n, mean: error / n, center: center / n, max, pointMax }),
+  );
+  assert.ok(error < center * 0.02 && max < 0.0007);
+});
+
+test("Al frenar en curva cada neumático usa su propia carga y ángulo en la lámina de agua", () => {
+  for (const [index, s] of cars.entries()) {
+    const car = vehicle(index, p);
+    car.v = 9;
+    for (const w of car.tyres) w.omega = car.v / s.wheel;
+    const patch = {
+      height: 0,
+      material: "asphalt" as const,
+      grade: 0.012,
+      bank: -0.014,
+      rain: 0.72,
+      drainShare: 0.36,
+    };
+    const plane = {
+      grade: 0.028,
+      bank: -0.016,
+      twist: 0,
+      patches: [patch, patch, patch, patch],
+    };
+    const before = { ...p };
+    for (let i = 0; i < 36; i++) {
+      const { x, z, yaw } = car;
+      Object.assign(before, { x, z, yaw });
+      advance(
+        car,
+        { ...brake, brake: 0.52, steer: 0.25 },
+        plane,
+        true,
+        false,
+        false,
+        undefined,
+        3,
+      );
+      for (const [j, w] of car.tyres.entries()) {
+        const pos = at(
+          ((j < 2 ? 1 : 0) - s.staticFront) * s.base,
+          (j % 2 ? 0.5 : -0.5) * s.track,
+          before,
+        );
+        const scale = footprintScale(
+          w.load,
+          (s.mass * 9.81 * (j < 2 ? s.staticFront : 1 - s.staticFront)) / 2,
+        );
+        const avg = footprintPond(pos.x, pos.z, yaw + w.steer, s.tread, scale);
+        const expected =
+          ((3 * 0.72 * (0.51 + 0.49 * avg)) / (1 + 6 * 0.05)) *
+          (1 - 0.65 * 0.36);
+        assert.ok(Math.abs(w.film - expected) < 1e-8);
+        assert.ok(w.waterDrag > 0 && w.waterLoad > 0);
+        assert.equal(
+          wheelFilm(
+            3,
+            { ...patch, rain: 0 },
+            0,
+            0,
+            pos.x,
+            pos.z,
+            yaw,
+            s.tread,
+            scale,
+          ),
+          0,
+        );
+      }
+    }
+    assert.ok(
+      car.tyres[1].steer > car.tyres[0].steer && car.tyres[0].steer > 0,
+    );
+    assert.ok(car.v < 8.9);
+  }
+});
+
 test("Agua en dos ruedas produce un momento, frena en reversa y se reproduce desde el historial", () => {
   const ground = {
     bank: 0,

@@ -14,6 +14,7 @@ import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import { coldClutch, dryClutch, clutchPressure } from "./clutch.ts";
 import { relativeAir, sideLoad, type BodyWind } from "./wind.ts";
+import { footprintScale } from "./paint-area.ts";
 import { wheelFilm, waterContact } from "./water.ts";
 import { surfaces, patchGrip } from "./surface.ts";
 import { clamp, type Pose, type RoadPlane } from "./network.ts";
@@ -1123,6 +1124,11 @@ export function advance(
     const load = tyre.load;
     const surface = surfaces[patches?.[j].material ?? "asphalt"];
     let mu = patchGrip(patch, wet, rough);
+    const steer = steering
+      ? Math.atan(
+          (s.base * Math.tan(c.wheel)) / (s.base - dy * Math.tan(c.wheel)),
+        )
+      : 0;
     tyre.film = tyre.waterLoad = tyre.waterDrag = 0;
     if (water) {
       tyre.film = wheelFilm(
@@ -1132,6 +1138,9 @@ export function advance(
         bank,
         c.x + cos * dx - sin * dy,
         c.z + sin * dx + cos * dy,
+        c.yaw + steer,
+        s.tread,
+        footprintScale(load, nominal),
       );
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
@@ -1182,11 +1191,6 @@ export function advance(
       0.1,
     );
     tyre.damper = compliance * (dive * c.pitchVelocity + lean * c.rollVelocity);
-    const steer = steering
-      ? Math.atan(
-          (s.base * Math.tan(c.wheel)) / (s.base - dy * Math.tan(c.wheel)),
-        )
-      : 0;
     // At a standstill the contact patch twists relative to the rim. Fresh
     // rubber entering the patch releases this deflection as the tyre rolls.
     if (steering) {

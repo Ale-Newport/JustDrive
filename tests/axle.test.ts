@@ -417,3 +417,49 @@ test("El reflejo respeta pendiente y peralte y cambia de cámara durante la paus
   assert.ok(renderer.shadowMap.autoUpdate);
   wet.target.dispose();
 });
+
+test("El reflejo comparte la imagen entre fotogramas sin congelar las ondas ni reutilizar otra rasante", () => {
+  for (const quality of [1, 2]) {
+    const wet = new WetReflection(quality);
+    const scene = new T.Scene(),
+      root = new T.Group();
+    root.position.set(-45821, -129, -11351);
+    const camera = new T.PerspectiveCamera(54, 16 / 9, 0.08, 800);
+    camera.position.set(0, 1.3, 1);
+    camera.lookAt(0, 0, -12);
+    camera.updateMatrixWorld();
+    let calls = 0;
+    const renderer = {
+      shadowMap: { autoUpdate: true },
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      render: () => {
+        calls++;
+      },
+    } as unknown as T.WebGLRenderer;
+    function draw(count: number, t: number, grade = 0, bank = 0, level = 0) {
+      wet.render(renderer, scene, root, camera, t, 1, 0, grade, level, bank);
+      assert.equal(calls, count);
+      assert.equal(wet.time.value, t);
+      assert.ok(renderer.shadowMap.autoUpdate);
+    }
+    assert.ok(wet.target.texture.generateMipmaps);
+    assert.equal(wet.target.texture.minFilter, T.LinearMipmapLinearFilter);
+    draw(1, 1);
+    const flat = wet.matrix.clone();
+    draw(1, 1.016);
+    assert.ok(flat.equals(wet.matrix));
+    draw(2, 1.019, 0.05);
+    assert.ok(!flat.equals(wet.matrix));
+    draw(2, 1.023, 0.0502);
+    draw(3, 1.024, 0.05, -0.03);
+    draw(4, 1.024, 0.05, -0.03, 0.004);
+    draw(5, 1.024, 0.05, -0.029, 0.004);
+    draw(5, 1.024, 0.05, -0.029, 0.004);
+    draw(6, 0.9, 0.05, -0.029, 0.004);
+    camera.far = 1250;
+    draw(7, 0.901, 0.05, -0.029, 0.004);
+    draw(quality === 1 ? 7 : 8, 0.95, 0.05, -0.029, 0.004);
+    wet.target.dispose();
+  }
+});

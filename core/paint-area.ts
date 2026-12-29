@@ -14,6 +14,9 @@ export function footprintScale(load?: number, nominal?: number) {
   return Math.sqrt(Math.min(1.69, Math.max(0.49, load / nominal)));
 }
 
+export const patchHalfLength = (halfWidth: number, scale: number) =>
+  0.7 * scale * halfWidth;
+
 type Vertex = [number, number];
 type Plane = [number, number, number];
 type Strip = { planes: Plane[] };
@@ -121,7 +124,7 @@ export function coverage(marks: (Mark & { cutAtStations?: boolean })[]) {
     const c = Math.cos(yaw),
       s = Math.sin(yaw),
       half = tread / 2;
-    const length = 0.7 * scale * half,
+    const length = patchHalfLength(half, scale),
       ax = length * c,
       az = length * (s - shear * c),
       bx = -half * s,

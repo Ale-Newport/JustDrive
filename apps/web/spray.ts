@@ -238,11 +238,12 @@ export class Spray {
       const x = center.x + c * along - s * across,
         z = center.z + s * along + c * across;
       const patch = road.patches?.[i];
+      const yaw = center.yaw + (tyre?.steer ?? wheels[i].steer);
       const level =
-        tyre?.film ?? wheelFilm(mm, patch, road.grade, road.bank, x, z);
+        tyre?.film ??
+        wheelFilm(mm, patch, road.grade, road.bank, x, z, yaw, spec.tread);
       if (!(level > 0)) continue;
       const h = net.roadHeight({ x, z }, edge) + (patch?.rise ?? 0);
-      const yaw = center.yaw + (tyre?.steer ?? wheels[i].steer);
       const dx = Math.cos(yaw),
         dz = Math.sin(yaw);
       const rolling =
