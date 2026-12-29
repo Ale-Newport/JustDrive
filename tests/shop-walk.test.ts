@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as T from "three";
+import { net } from "./network-fixture.ts";
+import plan from "../apps/web/mall.json";
+import { Batch } from "../apps/web/world.ts";
+import { shell, curtain, entrance, shopDoors } from "../apps/web/mall.ts";
+import { walkBack } from "../apps/web/shop-walk.ts";
+import { frame } from "../core/light-frame.ts";
+import { boulevards } from "../core/mall.ts";
+import { balconyTrim, treeWell } from "../apps/web/hoya.ts";
+
+test("Felo · la acera llega hasta las puertas, alineadas con los pasillos y libres de pilares", (t) => {
+  const totals = [0, 0];
+  let rays = 0,
+    sign = false;
+  for (const [index, plot] of plan.plots.entries()) {
+    const south = index === 1;
+    const ground = south
+      ? net.height(45195.9, 12144.8)
+      : net.height(45255.1, 11999);
+    const low = ground - (south ? 6 : 3.1),
+      high = ground + (south ? plot.height - 11.7 : 4.86);
+    for (const wall of shell(new Batch(), plot.outline, low, high, 0, 0)) {
+      const { w, nx, f, dx, dz } = wall;
+      if (south ? w < 1.6 || nx <= 0.62 : w <= 2.7 || nx <= 0.25) continue;
+      const doors = shopDoors(wall, net, low, high, south);
+      const batch = new Batch();
+      curtain(batch, wall, low, high, true, south, net);
+      if (!south || w < 30)
+        entrance(
+          batch,
+          net,
+          wall,
+          high - (south ? 0.74 : 0.87),
+          south ? 2.67 : 2.77,
+          true,
+        );
+      assert.ok(batch.xyz.every(Number.isFinite));
+      const mesh = batch.mesh();
+      mesh.material.side = T.DoubleSide;
+      const ray = new T.Raycaster();
+      const direction = new T.Vector3(-nx, 0, -wall.nz);
+      for (const { u, floor } of doors) {
+        totals[index]++;
+        if (!south && nx > 0.84 && w > 38 && Math.abs(u - 11.25) < 0.2)
+          sign = true;
+        const [x, , z] = f(u, 0, 0.071);
+        const { u: station, q } = frame({ x, z }, boulevards[2 * index]);
+        assert.ok(walkBack(2 * index, station) >= q);
+        // The midline of the physical door must coincide with the
+        // empty aisle behind the glass, including quantised wall angles.
+        const angle = Math.round(Math.atan2(dz, dx) * 4800) / 4800;
+        const along =
+          (x - 45200) * Math.cos(angle) + (z - 11920) * Math.sin(angle);
+        assert.ok(Math.abs(along / 8.5 - Math.floor(along / 8.5) - 0.5) < 1e-6);
+        for (const y of [0.5, 1.22, 1.9, 2.1])
+          for (const offset of [-0.82, -0.23, 0.23, 0.82]) {
+            ray.set(new T.Vector3(...f(u + offset, floor + y, 3.2)), direction);
+            const hit = ray.intersectObject(mesh)[0];
+            assert.ok(
+              hit && Math.abs(hit.distance - (3.2 - 0.071)) < 0.006,
+              JSON.stringify({
+                index,
+                i: wall.i,
+                u,
+                y,
+                offset,
+                hit: hit?.distance,
+              }),
+            );
+            rays++;
+          }
+      }
+      mesh.geometry.dispose();
+      mesh.material.dispose();
+    }
+  }
+  assert.deepEqual(totals, [8, 5]);
+  assert.ok(sign);
+  t.diagnostic(JSON.stringify({ totals, rays }));
+});
+
+test("Hoya · las jardineras quedan dentro del balcón, sin cambiar al repetir la vista", () => {
+  const sample = (side: number, seed: number) => {
+    const b = new Batch();
+    balconyTrim(b, (x, h, d) => [x, h, d], 0, 0, side, seed, 2, 1);
+    return b.xyz;
+  };
+  let plants = 0;
+  for (let i = 0; i < 64; i++) {
+    const a = sample(1, i),
+      b = sample(-1, i);
+    assert.deepEqual(a, sample(1, i));
+    assert.equal(a.length, b.length);
+    if (a.length > 36) plants++;
+    assert.ok(a.length / 9 <= 102);
+    for (let j = 36; j < a.length; j += 3) {
+      assert.ok(
+        Math.abs(a[j]) < 0.95 &&
+          a[j + 1] >= 0 &&
+          a[j + 1] < 0.85 &&
+          a[j + 2] > 0.05 &&
+          a[j + 2] < 0.62,
+      );
+      assert.ok(b[j + 2] < -0.05 && b[j + 2] > -0.62);
+    }
+  }
+  assert.ok(plants > 9 && plants < 32);
+});
+
+test("Alcorques · la tornillería sigue el plano inclinado sin ensanchar el marco", () => {
+  const b = new Batch();
+  const x = 45280,
+    z = 11879;
+  treeWell(b, net, x, z, false, 1, 0, 0.41, (d) => 0.08 * d);
+  for (let i = 0; i < b.xyz.length; i += 3) {
+    const X = b.xyz[i],
+      h = b.xyz[i + 1],
+      Z = b.xyz[i + 2];
+    const level = h - net.height(X, Z) - 0.08 * (X - x);
+    assert.ok(Math.abs(X - x) < 0.371 && Math.abs(Z - z) < 0.761);
+    assert.ok(level > 0.146 && level < 0.171);
+  }
+});

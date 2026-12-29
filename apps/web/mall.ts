@@ -1,4 +1,5 @@
 import { streetLens } from "./street-lighting.ts";
+import { onShopWalk } from "./shop-walk.ts";
 import { roofDeck } from "./roof-deck.ts";
 import type { Trunk } from "../../core/contact.ts";
 import * as T from "three";
@@ -100,31 +101,56 @@ export function shell(
   });
 }
 
-function entrance(
+function canopyPosts(wall: ReturnType<typeof shell>[number]) {
+  const { w, nx } = wall;
+  const n = Math.max(1, Math.ceil(w / 6));
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const u = ((w - 0.68) * k) / n + 0.34;
+    // Leave the opening beneath the existing access sign clear.
+    return w > 38 && nx > 0.84 && Math.abs(u - 11.25) < 1.36
+      ? 11.25 + (u < 11.25 ? -1.36 : 1.36)
+      : u;
+  });
+}
+
+export function entrance(
   b: Batch,
-  f: Line,
-  w: number,
+  net: Network,
+  wall: ReturnType<typeof shell>[number],
   h: number,
   depth: number,
   detail: boolean,
 ) {
   const p = 0x49585c,
     light = 0xe6e1d7;
+  const { w, f } = wall;
+  // The promenade rises independently of the floor slabs. Sample each
+  // post and keep the braces clear of the pavement at the uphill end.
+  const posts = canopyPosts(wall).map((x) => {
+    const [a, , d] = f(x, 0, depth - 0.67);
+    const floor = net.height(a, d) + 0.16;
+    h = Math.max(h, floor + 2.86);
+    return { x, floor };
+  });
   b.quad(f(0, h), f(0, h, depth), f(w, h, depth), f(w, h), p);
   member(b, f(0, h, depth), f(w, h, depth), 0.25, 0.41, light);
-  const n = Math.max(1, Math.ceil(w / 6));
-  for (let k = 0; k <= n; k++) {
-    const x = ((w - 0.68) * k) / n + 0.34;
+  for (const { x, floor } of posts) {
+    const brace = Math.max(h - 1.6, floor + 2.33);
     member(
       b,
-      f(x, h - 6.8, depth - 0.67),
-      f(x, h - 0.63, depth - 0.67),
+      f(x, floor - 0.42, depth - 0.67),
+      f(x, h, depth - 0.67),
       0.24,
       0.24,
       metal,
     );
-    member(b, f(x, h - 1.6, depth - 0.67), f(x, h, depth), 0.13, 0.13, light);
-    member(b, f(x, h - 1.6, depth - 0.67), f(x, h, 0.2), 0.13, 0.13, light);
+    member(b, f(x, brace, depth - 0.67), f(x, h, depth), 0.13, 0.13, light);
+    member(b, f(x, brace, depth - 0.67), f(x, h, 0.2), 0.13, 0.13, light);
+    if (detail) {
+      const end = (y: number) => f(x, floor + y, depth - 0.67);
+      member(b, end(-0.14), end(0.194), 0.338, 0.338, 0x676863);
+      member(b, end(0.194), end(0.228), 0.36, 0.36, 0xb7b9b1);
+    }
     if (detail)
       member(b, f(x, h - 0.06, 0.04), f(x, h - 0.06, depth), 0.1, 0.19, trim);
   }
@@ -151,7 +177,120 @@ function dome(b: Batch, x: number, z: number, r: number, roof: number) {
   }
 }
 
-function curtain(
+const shopPitch = 8.5;
+
+// Intersect the actual façade with the same grid as the interior shader.
+// The packed heading has finite precision, visible on the longer walls.
+// Keep only complete openings with space above the walk and no masonry,
+// change of level or column across the path. These are visual modules,
+// not mapped public entrances or navigation destinations.
+export function shopDoors(
+  wall: ReturnType<typeof shell>[number],
+  net: Network,
+  low: number,
+  high: number,
+  south: boolean,
+) {
+  const { w, f, dx, dz } = wall;
+  if (!onShopWalk(south, wall.i)) return [];
+  const heading = Math.round(Math.atan2(dz, dx) * 4800) / 4800;
+  const [a, , b] = f(0, 0, 0.071);
+  const c = Math.cos(heading),
+    s = Math.sin(heading);
+  const offset = (a - 45200) * c + (b - 11920) * s;
+  const stride = dx * c + dz * s;
+  const n = Math.max(1, Math.round(w / 2.16));
+  const posts = !south || w < 30 ? canopyPosts(wall) : [];
+  const doors: { u: number; floor: number }[] = [];
+  for (
+    let k = Math.floor(offset / shopPitch);
+    k <= (offset + w) / shopPitch;
+    k++
+  ) {
+    const u = ((k + 0.5) * shopPitch - offset) / stride;
+    if (u < 1.17 || u > w - 1.17) continue;
+    const first = Math.floor(((u - 1.07) * n) / w),
+      last = Math.floor(((u + 1.07) * n) / w);
+    if (south && (first % 10 > 6 || last % 10 > 6)) continue;
+    if (posts.some((x) => Math.abs(x - u) < 1.15)) continue;
+    const levels = [-1.04, 0, 1.04].map((q) => {
+      const [x, , z] = f(u + q, 0, 0.37);
+      return net.height(x, z) + 0.16;
+    });
+    const floor = Math.max(...levels);
+    if (
+      floor < low + 0.24 ||
+      floor > high - 3.54 ||
+      floor - Math.min(...levels) > 0.16
+    )
+      continue;
+    doors.push({ u, floor });
+  }
+  return doors;
+}
+
+function shopDoor(b: Batch, f: Line, u: number, floor: number) {
+  const p = (x: number, y: number, d: number) => f(u + x, floor + y, d);
+  const strip = (
+    x: number,
+    X: number,
+    y: number,
+    Y: number,
+    d: number,
+    tint: number,
+  ) => b.quad(p(x, y, d), p(X, y, d), p(X, Y, d), p(x, Y, d), tint);
+  const rail = 0x9ca8a7;
+  member(
+    b,
+    p(-1.07, -0.125, 0.218),
+    p(1.07, -0.125, 0.218),
+    0.31,
+    0.25,
+    0x89877e,
+  );
+  // Raised drive box, guide channel and infrared detector.
+  member(
+    b,
+    p(-1.113, 2.351, 0.175),
+    p(1.113, 2.351, 0.175),
+    0.21,
+    0.224,
+    metal,
+  );
+  member(
+    b,
+    p(-0.123, 2.342, 0.301),
+    p(0.123, 2.342, 0.301),
+    0.074,
+    0.095,
+    0x273337,
+  );
+  strip(-1.08, 1.08, 2.247, 2.27, 0.284, 0x31383c);
+  for (const sign of [-1, 1]) {
+    const x = sign * 1.017;
+    strip(x - 0.05, x + 0.05, 0, 2.24, 0.234, rail);
+    for (const a of [x - 0.05, x + 0.05])
+      b.quad(
+        p(a, 0, 0.073),
+        p(a, 0, 0.234),
+        p(a, 2.24, 0.234),
+        p(a, 2.24, 0.073),
+        metal,
+      );
+    const left = sign * 0.034,
+      right = sign * 0.966;
+    strip(left, right, 0.018, 0.151, 0.117, metal);
+    strip(left, right, 2.181, 2.235, 0.117, rail);
+    for (const h of [0.91, 1.44]) {
+      strip(left, right, h, h + 0.038, 0.084, 0xd3ddd8);
+      strip(left, right, h - 0.029, h - 0.016, 0.084, 0x77999b);
+    }
+    strip(sign * 0.011, sign * 0.041, 0, 2.24, 0.121, rail);
+  }
+  strip(-0.011, 0.011, 0, 2.24, 0.119, 0x172b32);
+}
+
+export function curtain(
   b: Batch,
   wall: ReturnType<typeof shell>[number],
   low: number,
@@ -169,7 +308,8 @@ function curtain(
   };
   // Along the sloping promenade, keep the same shop floor across a
   // group of adjacent lights. Upper galleries use the structural slab.
-  const bays = Math.max(1, Math.round((8.5 * n) / w));
+  const doors = net ? shopDoors(wall, net, low, high, south) : [];
+  const bays = Math.max(1, Math.round((shopPitch * n) / w));
   let floor = low;
   for (let j = 0; j < n; j++) {
     const u = (w * j) / n;
@@ -177,15 +317,26 @@ function curtain(
       const [x, , z] = f(0.5 * (u + Math.min(w, u + (bays * w) / n)), 0, 2.1);
       floor = Math.min(high - 3.54, Math.max(low, net.height(x, z) + 0.16));
     }
-    const dark = south && j % 10 > 6;
+    const end = (w * (j + 1)) / n;
+    const door = doors.find((d) => d.u + 1.07 > u && d.u - 1.07 < end);
+    const base = door?.floor ?? floor;
+    const dark = south && !door && j % 10 > 6;
     tile(j, low, high - 0.48, dark ? 0x746e63 : glass, 0.049);
     const index = b.xyz.length;
     if (!dark) {
       tile(j, low + 0.24, high - 0.81, j % 4 ? 0x51707a : 0x405e6c, 0.071);
-      b.glazing.display(index, dx, dz, low + 0.24 - floor, high - 0.81 - floor);
+      b.glazing.display(index, dx, dz, low + 0.24 - base, high - 0.81 - base);
     }
     if (detail) {
-      member(b, f(u, low, 0.11), f(u, high, 0.11), 0.089, 0.14, metal);
+      const start = doors.find((d) => Math.abs(u - d.u) < 1.17);
+      member(
+        b,
+        f(u, start ? start.floor + 2.46 : low, 0.11),
+        f(u, high, 0.11),
+        0.089,
+        0.14,
+        metal,
+      );
       member(
         b,
         f(u, high - 1.3, 0.105),
@@ -196,6 +347,7 @@ function curtain(
       );
     }
   }
+  if (detail) for (const d of doors) shopDoor(b, f, d.u, d.floor);
   member(
     b,
     f(0, high - 0.39, 0.14),
@@ -241,7 +393,7 @@ export function shoppingCenter(
     for (const wall of street) {
       if (wall.nx > 0.25 && wall.w > 2.7) {
         curtain(b, wall, ground - 3.1, ground + storey, detail, false, net);
-        entrance(b, wall.f, wall.w, ground + 3.99, 2.77, detail);
+        entrance(b, net, wall, ground + 3.99, 2.77, detail);
         if (wall.w > 38 && wall.nx > 0.84) {
           member(
             b,
@@ -356,7 +508,7 @@ export function shoppingCenter(
       if (nx > 0.62) {
         const mid = high - 11.7;
         curtain(b, wall, ground - 6, mid, detail, true, net);
-        if (w < 30) entrance(b, f, w, mid - 0.74, 2.67, detail);
+        if (w < 30) entrance(b, net, wall, mid - 0.74, 2.67, detail);
         const n = Math.ceil(w / 2.95);
         for (let j = 0; j < n; j++) {
           const a = (j * w) / n,
@@ -557,7 +709,7 @@ if(gcPane.z>.005){
   vec2 p=vec2(u,mix(floors.x,floors.y,gcPane.y*.5+.5));
   // Intersect a bounded gallery. A grazing ray hits the side return,
   // never a shop on the other side of a partition.
-  float width=8.5;
+  float width=${shopPitch};
   float shop=floor(p.x/width);
   float mid=(shop+.5)*width;
   vec2 limit=(vec2(width*.5,roof*.5)-vec2(p.x-mid,p.y-roof*.5)*sign(ray))/max(vec2(.001),abs(ray));

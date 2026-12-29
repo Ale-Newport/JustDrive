@@ -1,3 +1,4 @@
+import { walkBack } from "./shop-walk.ts";
 import { streetLens } from "./street-lighting.ts";
 import { platform } from "./albahaca.ts";
 import type { Group } from "three";
@@ -318,16 +319,17 @@ export function commercialStreet(
         // The back of the pavement follows the frontage, independently
         // of the varying distance of the kerb from the road axis.
         const width = (v: number, q: number) => {
-          const w = side < 0 ? 5.8 : (index % 2 === 0 ? 16.13 : 12.63) - q;
+          const w = side < 0 ? 5.8 : walkBack(index, v) - q;
           return w + (4.85 - w) * Math.max(0, Math.max(-v, v - r.length) / 12);
         };
         const left = width(u, a),
           right = width(d, c);
         let x = 2.77,
           X = x;
-        for (let j = 1; j <= 4; j++) {
-          const s = 2.77 + ((left - 2.77) * j) / 4,
-            e = 2.77 + ((right - 2.77) * j) / 4;
+        const strips = side > 0 && index % 2 === 0 ? 8 : 4;
+        for (let j = 1; j <= strips; j++) {
+          const s = 2.77 + ((left - 2.77) * j) / strips,
+            e = 2.77 + ((right - 2.77) * j) / strips;
           b.quad(
             point(u, a, x, 0.14),
             point(d, c, X, 0.14),

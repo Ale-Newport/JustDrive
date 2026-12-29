@@ -325,6 +325,7 @@ import {
   sidewalk,
   signalWalk,
   frontage,
+  balconyTrim,
   hoyaBlock,
   parkApron,
   roofDetails,
@@ -1816,6 +1817,7 @@ export function building(
             0xb39d80,
           );
         }
+        balconyTrim(b, f, x, y, sign, houseKey, i, row);
         if (seed % 3 === 0)
           panel(
             x - 0.72,

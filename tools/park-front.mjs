@@ -2927,6 +2927,11 @@ try {
         }
         const path = view.world.park;
         const lamps = view.world.lamps;
+        let shops;
+        if (!low && !rain && !night && mall && name === "doors") {
+          const { checkShops } = await import("/tools/check-thresholds.mjs");
+          shops = checkShops(view.world);
+        }
         let thresholds;
         if (
           !rain &&
@@ -2970,6 +2975,7 @@ try {
           walls = checkWallLight(view);
         }
         return {
+          shops,
           aggregate,
           grainMotion,
           thresholds,
@@ -4831,6 +4837,9 @@ try {
             ["pauseWalk", 14, 2, [-3.31, 0.86, 1.34], [0.48, -3.42, 1.02], 1],
             ["pauseClear", 14, 2, [-4.5, -4.18, 1.63], [1.23, -2.87, 0.97], 1],
 
+            ["doors", 70, 2, [66.1, 7.24, 1.65], [70.2, 12.18, 1.2], 8],
+            ["sliding", 78, 2, [78.1, 6.28, 1.74], [78.17, 12.14, 1.85], 8],
+            ["southDoors", 60, 2, [63.6, 12.66, 1.7], [59.3, 17.8, 1.35], 10],
             ["facade", 38, 2, [23, 1.4, 1.65], [63, 6, 2.1], 8],
             ["parade", 45, 2, [28, -11, 1.6], [52, -11, 0.4], 8],
             ["mall", 75, 2, [57, -3.3, 4], [119, 12, 1], 8],
@@ -4925,6 +4934,7 @@ try {
                   ["bay", 44, 2, [34, 1, 1.48], [60, 1.44, 0.84]],
                   ["inlay", 66, 2, [62, -1.47, 2], [68, -1.1, 0.1]],
                   ["gutter", 70, 2, [58.7, -4.65, 0.83], [60.4, -5.43, 0]],
+                  ["planters", 70, 2, [71.1, -6.68, 5.86], [76.3, -11.9, 4.92]],
                   ["balconies", 70, 2, [52, 4.65, 2.98], [69, -11.9, 5.2]],
                   ["frontage", 125, 2, [117, 6.5, 6.8], [118, -12, 6]],
                   [
@@ -5028,6 +5038,17 @@ try {
                 occupied: 0,
               },
       );
+    if (row.shops) {
+      assert.equal(row.shops.length, 13);
+      for (const shop of row.shops) {
+        assert.ok(shop.min > 0.12 && shop.max < 0.16, JSON.stringify(shop));
+        assert.ok(
+          shop.gaps.every((g) => g > 0.01 && g < 0.18),
+          JSON.stringify(shop),
+        );
+      }
+    }
+
     if (row.thresholds) {
       const blocks = row.name === "houses";
       const front = row.thresholds.filter((s) => !s.rear);

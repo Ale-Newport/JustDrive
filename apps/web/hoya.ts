@@ -286,6 +286,32 @@ export function treeWell(
   ) => b.quad(pt(l, a, h), pt(r, a, h), pt(r, d, h), pt(l, d, h), color);
   rect(-half - 0.055, half + 0.055, -0.76, 0.76, 0.147, 0x847968);
   rect(-half, half, -0.705, 0.705, 0.151, 0x3e382e);
+  // Four bearing edges close the outer frame. A pair of longitudinal
+  // rails picks up the free ends of the slats around the trunk. Follow
+  // the same ramp function as the existing grate, including its fixings.
+  for (const s of [-1, 1]) {
+    const x = s * (half - 0.032);
+    rect(-half, half, 0.697 * s, 0.726 * s, 0.164, 0x646560);
+    rect(x - 0.008, x + 0.008, -0.694, 0.694, 0.165, 0x757671);
+    const rim = s * 0.52 * half;
+    rect(rim - 0.014, rim + 0.014, -0.362, 0.362, 0.166, 0x636661);
+    rect(-0.52 * half, 0.52 * half, 0.344 * s, 0.367 * s, 0.166, 0x636661);
+    for (const end of [-0.61, 0.61]) {
+      const head = (a: number, w: number, h: number) =>
+        pt(x + w * Math.cos(a), end + w * Math.sin(a), h);
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI * k) / 3,
+          d = a + Math.PI / 3;
+        b.tri(
+          pt(x, end, 0.17),
+          head(a, 0.023, 0.17),
+          head(d, 0.023, 0.17),
+          0x8e8d80,
+        );
+      }
+    }
+  }
+
   for (const sign of [-1, 1]) {
     rect(half * sign, (half - 0.065) * sign, -0.7, 0.7, 0.159, 0x565654);
     for (let j = 0; j < 7; j++) {
@@ -491,6 +517,106 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
   }
 }
 
+// Small objects only in the close façade batch. Keep the same silhouette
+// and key for every camera. Decorations are illustrative, not survey data.
+export function balconyTrim(
+  b: Batch,
+  f: Frame,
+  x: number,
+  y: number,
+  side: number,
+  seed: number,
+  bay: number,
+  floor: number,
+) {
+  const pos = (u: number, h: number, d: number) => f(x + u, y + h, side * d);
+  const key = Math.imul(seed + (bay + floor * 32) * 1024, 0x9e3779b1) >>> 0;
+  // A bottom crosspiece and a lighter return on the handrail. The edge
+  // is seen against the sky when climbing out of the junction.
+  b.quad(
+    pos(-0.97, 0.104, 0.688),
+    pos(0.97, 0.104, 0.688),
+    pos(0.97, 0.143, 0.688),
+    pos(-0.97, 0.143, 0.688),
+    0x484441,
+  );
+  b.quad(
+    pos(-0.97, 0.89, 0.69),
+    pos(0.97, 0.89, 0.69),
+    pos(0.97, 0.89, 0.631),
+    pos(-0.97, 0.89, 0.631),
+    0x827a6c,
+  );
+  if (key >>> 28 >= 5) return;
+  const centre = (key & 0x10000 ? 1 : -1) * 0.43;
+  const p = (u: number, h: number, d: number) => pos(centre + u, h, d);
+  const colour = [0xad6040, 0x85523d, 0xc3aa88, 0x5d706b][(key >>> 12) & 3];
+  // Tapered clay or painted trough on the slab, behind the grille.
+  for (const s of [-1, 1]) {
+    const d = 0.413 + s * 0.128;
+    b.quad(
+      p(-0.29, 0, 0.413 + s * 0.095),
+      p(0.29, 0, 0.413 + s * 0.095),
+      p(0.341, 0.275, d),
+      p(-0.341, 0.275, d),
+      colour,
+    );
+    b.quad(
+      p(s * 0.29, 0, 0.318),
+      p(s * 0.29, 0, 0.508),
+      p(s * 0.341, 0.275, 0.541),
+      p(s * 0.341, 0.275, 0.285),
+      colour,
+    );
+  }
+  member(
+    b,
+    p(-0.353, 0.278, 0.413),
+    p(0.353, 0.278, 0.413),
+    0.286,
+    0.046,
+    colour,
+  );
+  b.quad(
+    p(-0.318, 0.302, 0.29),
+    p(0.318, 0.302, 0.29),
+    p(0.318, 0.302, 0.536),
+    p(-0.318, 0.302, 0.536),
+    0x463628,
+  );
+  const blossom = [0xbb384d, 0xe87b5c, 0xf6e4cc, 0x903561][(key >>> 18) & 3];
+  const greens = [0x39633c, 0x678442, 0x506f49, 0x295339];
+  for (let n = 0; n < 3; n++) {
+    const u = (n - 1) * 0.197;
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.39996 + n + key * 0.0001,
+        c = Math.cos(a),
+        s = Math.sin(a);
+      const h = 0.55 + 0.117 * Math.cos(3 * a);
+      const root = p(u, 0.305, 0.41);
+      const edge = p(u + 0.187 * c, h - 0.04, 0.41 + 0.17 * s);
+      const mid = p(u + 0.085 * c - 0.065 * s, h, 0.41 + 0.075 * s + 0.065 * c);
+      const fold = p(
+        u + 0.085 * c + 0.065 * s,
+        h - 0.09,
+        0.41 + 0.075 * s - 0.065 * c,
+      );
+      b.tri(root, mid, fold, greens[(i + n) % 4]);
+      b.tri(mid, edge, fold, greens[(i + n + 1) % 4]);
+    }
+    if (key & 0x400000) {
+      const centre = p(u, 0.682, 0.45);
+      b.beam(p(u, 0.302, 0.41), centre, 0.011, 0x49713d);
+      for (let j = 0; j < 5; j++) {
+        const a = (j * 2 * Math.PI) / 5;
+        const petal = (t: number) =>
+          p(u + 0.074 * Math.cos(t), 0.675 + 0.064 * Math.sin(t), 0.485);
+        b.tri(centre, petal(a), petal(a + 1.26), j === 3 ? 0xf9be78 : blossom);
+      }
+    }
+  }
+}
+
 export function frontage(
   b: Batch,
   f: Frame,
@@ -636,6 +762,58 @@ export function frontage(
       0xb39c75,
     );
   }
+  if (trim) {
+    // Fold the limestone trim back to the glass. The uprights are
+    // outside the door leaves and preserve the clear route to the steps.
+    for (const side of [-1, 1]) {
+      const jamb = x + side * 0.883,
+        stone = x + side * 1.03,
+        outer = x + side * 1.33;
+      b.quad(
+        p(jamb, floor, 0.143),
+        p(stone, floor, 0.17),
+        p(stone, base + 2.55, 0.17),
+        p(jamb, base + 2.55, 0.143),
+        0x897761,
+      );
+      b.quad(
+        p(outer, foot, 0.054),
+        p(outer, foot, 0.17),
+        p(outer, base + 2.82, 0.17),
+        p(outer, base + 2.82, 0.054),
+        0x8e816e,
+      );
+      for (let h = floor + 0.4; h < base + 2.52; h += 0.46)
+        face(stone, outer, h, h + 0.012, 0.174, 0x8d7d69);
+    }
+    b.quad(
+      p(x - 0.882, base + 2.55, 0.123),
+      p(x + 0.882, base + 2.55, 0.123),
+      p(x + 0.882, base + 2.55, 0.195),
+      p(x - 0.882, base + 2.55, 0.195),
+      0x65584b,
+    );
+    // Glazing beads, transom and frame of the canopy light.
+    face(x - 0.83, x + 0.83, floor + 2.04, floor + 2.084, 0.146, 0xb7ac9a);
+    for (const d of [0.3, 0.77])
+      member(
+        b,
+        p(x - 1.6, base + 2.802, d),
+        p(x + 1.6, base + 2.802, d),
+        0.052,
+        0.036,
+        0x75624f,
+      );
+    member(
+      b,
+      p(x - 0.38, base + 2.783, 0.535),
+      p(x + 0.38, base + 2.783, 0.535),
+      0.175,
+      0.06,
+      0xede0c6,
+    );
+  }
+
   face(x - 1.42, x + 1.42, base + 2.55, base + 2.83, 0.195, 0x514839);
   face(x - 0.39, x + 0.39, base + 2.64, base + 2.73, 0.201, 0xffefd7);
   for (const s of [-1, 1]) {

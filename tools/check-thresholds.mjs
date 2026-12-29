@@ -85,3 +85,59 @@ export function checkThresholds(world, hoya) {
     });
   return rows.sort((a, b) => a.u - b.u);
 }
+
+// A shop threshold is a 2.14 × 0.31 × 0.25 m member. Read its upper
+// face from the uploaded commercial mesh and probe the street batches
+// separately. Include the walk out to the columns, not only the sill.
+export function checkShops(world) {
+  const { check } = meshProbe(world, 45140, 45320, 11820, 12200, true);
+  const rows = [];
+  world.shops.traverseVisible((o) => {
+    const p = o.geometry?.getAttribute("position");
+    if (!p || o.geometry.index) return;
+    for (let i = 12; i + 5 < p.count; i += 6) {
+      const y = p.getY(i);
+      if (
+        Math.abs(y - p.getY(i - 12) - 0.25) > 0.001 ||
+        p.getY(i + 1) !== y ||
+        p.getY(i + 2) !== y
+      )
+        continue;
+      const dx = p.getX(i + 1) - p.getX(i),
+        dz = p.getZ(i + 1) - p.getZ(i);
+      if (
+        Math.abs(Math.hypot(dx, dz) - 2.14) > 0.006 ||
+        Math.abs(
+          Math.hypot(
+            p.getX(i + 2) - p.getX(i + 1),
+            p.getZ(i + 2) - p.getZ(i + 1),
+          ) - 0.31,
+        ) > 0.006
+      )
+        continue;
+      const x = 0.5 * (p.getX(i) + p.getX(i + 2)),
+        z = 0.5 * (p.getZ(i) + p.getZ(i + 2));
+      const sign = Math.sign(dz);
+      const gaps = [],
+        walk = [];
+      for (const depth of [0.16, 0.5, 1, 1.9]) {
+        for (const q of [-1, 0, 1]) {
+          const a = x + (q * dx + sign * depth * dz) / 2.14,
+            b = z + (q * dz - sign * depth * dx) / 2.14;
+          const h = world.net.height(a, b);
+          const level = check({ x: a, z: b }, h, "shop", 1, 0.58);
+          if (depth === 0.16) gaps.push(+(y - level).toFixed(4));
+          walk.push(+(level - h).toFixed(4));
+        }
+      }
+      rows.push({
+        x: +x.toFixed(2),
+        z: +z.toFixed(2),
+        gaps,
+        min: Math.min(...walk),
+        max: Math.max(...walk),
+      });
+    }
+  });
+  return rows.sort((a, b) => a.z - b.z);
+}
