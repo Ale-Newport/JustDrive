@@ -13,6 +13,7 @@ const perMetre = gridSize / metres,
   radius = metres / 2;
 const rewetSeconds = 1.8;
 type Contact = { x: number; z: number; y: number; time: number };
+type Wheel = Contact & { strength: number };
 type Cell = Contact & { amount: number };
 const key = (x: number, z: number) => x + z * 4194304;
 const clamp = (v: number) => Math.max(0, Math.min(v, 1));
@@ -24,7 +25,7 @@ export class WheelWake {
   get stacked() {
     return this.other.size > 0;
   }
-  private wheels = new Map<number, Contact>();
+  private wheels = new Map<number, Wheel>();
   private nextSweep = 0;
   time = 0;
   height = 0;
@@ -129,7 +130,11 @@ export class WheelWake {
     }
     const time = this.time;
     if (previous?.time === time) return;
-    this.wheels.set(id, { x, y, z, time });
+    const strength =
+      clamp(wet) *
+      (0.2 + 0.34 * clamp((Math.abs(speed) - 1) / 12)) *
+      clamp(Math.sqrt(load));
+    this.wheels.set(id, { x, y, z, time, strength });
     if (!previous) return;
     const dt = time - previous.time,
       dx = x - previous.x,
@@ -145,10 +150,6 @@ export class WheelWake {
     const ax = dx / length,
       az = dz / length;
     const extent = width * 0.5 + 0.5 / perMetre;
-    const strength =
-      clamp(wet) *
-      (0.2 + 0.34 * clamp((Math.abs(speed) - 1) / 12)) *
-      clamp(Math.sqrt(load));
     const lastX = Math.floor((Math.max(x, previous.x) + extent) * perMetre);
     const lastZ = Math.floor((Math.max(z, previous.z) + extent) * perMetre);
     for (
@@ -167,21 +168,36 @@ export class WheelWake {
         if (u < 0 || u >= length) continue;
         const q = Math.abs((pz - previous.z) * ax - (px - previous.x) * az);
         if (q >= extent) continue;
-        const h = previous.y + (y - previous.y) * (u / length);
+        // A cell starts to refill when the tyre passes its centre, not
+        // at the next traffic or replay sample. Interpolate only inside
+        // an uninterrupted strip, never across a stop or lost contact.
+        const fraction = u / length;
+        const h = previous.y + (y - previous.y) * fraction;
+        const crossed = previous.time + dt * fraction;
+        const amount =
+          previous.strength + (strength - previous.strength) * fraction;
         const id = key(i, j),
           first = this.cells.get(id);
         const map =
           first && Math.abs(first.y - h) >= 1.2 ? this.other : this.cells;
         const prior = map === this.cells ? first : map.get(id);
-        const old =
-          prior && Math.abs(prior.y - h) < 1.2 ? this.deficit(prior) : 0;
-        const removed = strength * clamp((extent - q) * perMetre);
+        const same = prior && Math.abs(prior.y - h) < 1.2 ? prior : undefined;
+        // Two vehicles can stamp one cell in the same tick. Never run
+        // its decay backwards when they are visited in the other order.
+        const latest = same ? Math.max(crossed, same.time) : crossed;
+        const removed = amount * clamp((extent - q) * perMetre);
+        const firstPass = same && same.time > crossed;
+        const old = same
+          ? (firstPass ? removed : same.amount) *
+            Math.exp(-Math.abs(crossed - same.time) / rewetSeconds)
+          : 0;
+        const fresh = firstPass ? same.amount : removed;
         map.set(id, {
           x: px,
           z: pz,
           y: h,
-          time,
-          amount: Math.min(0.8, old + (1 - old) * removed),
+          time: latest,
+          amount: Math.min(0.8, old + (1 - old) * fresh),
         });
       }
   }
