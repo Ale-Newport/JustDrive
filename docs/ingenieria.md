@@ -622,11 +622,36 @@ node --import tsx tools/pilar-traffic.mjs --full
 node --import tsx tools/pilar-free.mjs 72 --drain
 ```
 
-[El perfil local](../core/pilar.ts) interpola una malla de 24 × 26 muestras del MDT de 5 m. Bajo la parte occidental se estrecha la ventana transversal hacia el eje para limitar la influencia de la ladera vecina. En los bordes se mezcla progresivamente con el relieve existente. La [malla visible](../apps/web/pilar.ts) se corta por los vértices del perímetro y por secciones de medio metro. La pintura procede de los mismos trazos que consulta cada rueda. La huella usa el ángulo de dirección y el ancho de la banda de rodadura. La contribución del relieve pintado varía de cero a un milímetro.
+[El perfil local](../core/pilar.ts) interpola una malla de 37 × 26 muestras del MDT de 5 m. Bajo la parte occidental se estrecha la ventana transversal hacia el eje para limitar la influencia de la ladera vecina. En los bordes se mezcla progresivamente con el relieve existente. La [malla visible](../apps/web/pilar.ts) se corta por los vértices del perímetro y por secciones de medio metro. La pintura procede de los mismos trazos que consulta cada rueda. La huella usa el ángulo de dirección y el ancho de la banda de rodadura. La contribución del relieve pintado varía de cero a un milímetro.
 
 Los [seis giros](../core/pilar-lanes.ts) usan curvas cúbicas parametrizadas por distancia. Se conservan las aristas de navegación y se proyecta la línea de cesión sobre la curva. Mientras un coche atraviesa la zona común, los demás esperan antes de su propia línea. Para conceder el siguiente turno se comprueban también la posición del jugador y las guaguas. Es una regla conservadora de simulación. El tráfico toma la salida norte al incorporarse desde Donante y usa giros cortos en el aparcamiento. Estas preferencias de los agentes no recortan las opciones del jugador.
 
 Para repetir las vistas con el servidor local de desarrollo, usar `node tools/park-front.mjs --saramago diegoPilarPlan diegoPilarTop diegoPilarTurn diegoPilarPlant diegoPilarStop`. Se pueden añadir `--night --rain` o `--low --night`. La vista de planta activa la [comprobación de alturas](../tools/check-pilar.mjs). En las herramientas que usan el selector de salidas se admiten `--pilar-south`, `--pilar-east`, `--pilar-west` y `--donante`.
+
+### Calzada y aparcamientos de Donante Altruista
+
+El [extractor](../geo/donante.py) usa las tres imágenes de la miniglorieta y el mismo PBF. En el sistema de Pilar, el origen de las plazas está 14,10 m al este y 12,13 m al sur. El eje longitudinal forma 0,916 rad hacia el sur desde el este. Son referencias de ajuste. La mediana transversal reduce la influencia de los coches y un segundo barrido recoge la parte corta que sobresale. Se elige como máximo una cresta por posición inicial. Se ajusta el paso de cada fila por separado, se descartan residuos de 14 cm o más y se vuelve a ajustar. Los anchos de cresta corresponden al 36 % de la prominencia en la señal suavizada. La anchura gráfica se decide aparte.
+
+[El modelo](../core/donante.ts) comparte el perímetro entre la malla, los bordillos y las colisiones. Los cuatro empalmes con el viario general se solapan unos 8 cm. Los tramos se identifican con el mapa actual. Si cambia el grafo, hay que comprobar las conexiones, el sentido de cada tramo y las secciones de empalme. Para la física se interpola otra cuadrícula de 35 × 29 muestras a 5 m en los ejes de las plazas. Una curva de Hermite concentra el muestreo transversal alrededor de las calzadas. Los pesos se desvanecen en los bordes para volver al relieve común. La compresión, los perfiles de bordillo y los radios de giro son ajustes del simulador.
+
+En el [acceso este](../core/pilar-lanes.ts), el arco de radio aproximado de 5,23 m comienza antes de terminar el pasillo. El tráfico cede al carril que sale de Diego antes de ocuparlo con el morro. En las dos salidas de aparcamiento, la distancia al coche que espera se mide a lo largo de los tramos comunes incluso cuando la curva lo saca del campo de seguimiento recto. Se reserva espacio para las dos carrocerías y para la reacción según la velocidad de acercamiento y el estado del firme. Para dar paso en la miniglorieta también se comprueba la salida elegida. Una caja orientada a 3,7 m del punto de liberación detecta otro vehículo en el mismo sentido. La [prueba de colas](../tools/pilar-queue.mjs) coloca al jugador en cada uno de los seis giros, lo frena durante dos segundos y mantiene la parada catorce segundos. Se siguen admitiendo vehículos a lo largo del ensayo hasta alcanzar tres por acceso, siempre que quede espacio.
+
+```sh
+python3 geo/donante.py --check
+node --import tsx --test tests/donante.test.ts tests/pilar.test.ts
+node --import tsx tools/pilar-drive.mjs --donante
+node --import tsx tools/pilar-queue.mjs --full
+node --import tsx tools/pilar-traffic.mjs --full
+node --import tsx tools/pilar-free.mjs 72 --drain
+```
+
+Con Vite en el puerto 5173, la vista de planta activa la [comparación de cotas](../tools/check-donante.mjs). Las cuatro vistas de tráfico usan la [máscara de profundidad](../tools/check-cross-traffic.mjs). Se dibuja la escena sin el coche observado y se conserva la profundidad. Después se cuentan los píxeles de su geometría opaca con y sin los obstáculos. La comparación usa una cámara de inspección a 1,24 m, orientada al otro vehículo. Se excluyen cristales, sombras transparentes, geometría instanciada y el interior del vehículo del observador. El área visible mide la obstrucción geométrica en ese fotograma. La legibilidad con lluvia, la percepción y los tiempos de reacción necesitan otros ensayos.
+
+```sh
+node tools/park-front.mjs --saramago --jpeg diegoPilarDonantePlan diegoPilarDonanteAisle diegoPilarDonanteView diegoPilarDonanteEast diegoPilarStop diegoPilarDonanteLeft diegoPilarDonanteMerge diegoPilarDonanteExit diegoPilarDonanteAdvance diegoPilarPlan diegoPilarParkPlan diegoPilarWest
+```
+
+Repetir con `--low`, con `--rain --night` y con `--low --rain --night`.
 
 ## Jardinería y salidas bloqueadas en Valeriano
 

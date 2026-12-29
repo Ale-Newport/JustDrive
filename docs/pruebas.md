@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## Apoyo y tráfico en Donante Altruista
+
+El 29 de diciembre de 2026 se reprodujeron el [ajuste de las filas](palmas.md#aparcamientos-de-donante-altruista), la miniglorieta y la malla de luz. Pasaron las cuatro pruebas de Python, Ruff para el extractor, 945 pruebas de Node y la compilación local con el aviso de tamaño de Vite. Respecto a `205495c` cambian 274 muestras de sombra del arbolado y ninguna altura en la malla de luz descomprimida. Esta malla usa el relieve general. El coche usa además el perfil local. [Método y comandos](ingenieria.md#calzada-y-aparcamientos-de-donante-altruista).
+
+### Calzada y ruedas
+
+Se intersectaron los triángulos de suelo de los sectores cargados con las posiciones de las ruedas. La referencia es la altura vial más el relieve de la huella. En los tramos rectos se muestreó cada 24 cm como máximo y en los accesos guiados cada 14 cm hasta 22 m de cada tramo. La primera columna de medidas procede de una sonda de diagnóstico en `205495c` que imprimió los valores antes de fallar al comprobar la estructura del informe. Se comparan solo trayectorias que conservaron la geometría en planta.
+
+| Tramo | Máximo anterior | Máximo actual |
+| --- | ---: | ---: |
+| 56668, Donante desde el metro 34 | 482,66 mm | 0,39 mm |
+| 188710, pasillo desde el metro 8 | 17,64 mm | 1,43 mm |
+| 76364, primeros 69 m de Guillermo | 25,13 mm | 3,65 mm |
+| 224665, Virgen del Pilar | 0,28 mm | 0,15 mm |
+
+El máximo anterior de Donante estaba en el empalme con el suelo genérico. Las diferencias son internas al simulador. No miden la distancia a la calle real. El ensayo final por configuración abarcó 149.424 muestras de ruedas en ruta, 128 de coches estacionados, 515 de pintura y 19.929 del interior de la calzada. Las 169.996 quedaron dentro de tolerancia. La mayor diferencia del interior fue de 17,60 mm. Los trazos se dibujan 16 mm por encima para separarlos del asfalto, la altura física de la pintura llega a 1 mm. La distancia mínima entre una carrocería aparcada y un poste o tronco comprobado fue de 1,21 m.
+
+Al recorrer 224665 cada 20 cm con los doce coches, la inclinación transversal máxima en sentido positivo pasó del límite del 10 % al 2,38 % y la torsión absoluta del plano de apoyo, de 7,27 a 1,21 mm. En 76364 la torsión bajó de 8,47 a 1,15 mm y el máximo transversal subió de 1,99 a 2,69 %. En el corto 188711 la torsión aumentó de 0,79 a 4,91 mm. En otro ensayo de 30.072 posiciones de cinco recorridos actuales, la torsión máxima con el terreno general fue de 14,23 mm y con el perfil local, de 7,37 mm. Son dos comparaciones distintas.
+
+### Marcha, frenado y colas
+
+El controlador completó 240 recorridos a 120 Hz con doce vehículos, objetivos de 10 y 14 km/h y firme seco o con 3 mm de agua. Cubrió ambos sentidos entre Virgen del Pilar y Guillermo, la incorporación desde el aparcamiento, la entrada desde Diego y el STOP de Donante. El margen mínimo a estacionados fue de 0,63 m y la carga mínima de una rueda de 1.337 N. Los 48 ensayos con parada dejaron al menos 1,26 m hasta la referencia longitudinal del STOP. La mayor desviación del centro de la carrocería respecto a la trayectoria alcanzó 0,95 m en la incorporación.
+
+Se repitieron 144 frenadas en los tres accesos a la miniglorieta con una segunda pasada que desactiva el efecto de la pintura en el agarre. A 28 km/h con 3 mm de agua, las 36 frenadas sobre pintura necesitaron entre 4,71 y 6,08 m, de 1,6 a 22,5 cm adicionales. En seco a 28 km/h fueron más largas 31 de las 36. Las mediciones empiezan al accionar el freno y carecen de tiempo de percepción y reacción humano.
+
+Al frenar el jugador al salir de la miniglorieta, cuatro de doce escenarios iniciales quedaron por debajo del umbral de separación de 15 cm. Con la reserva de salida revisada, en 96 escenarios pasaron 864 vehículos, 192 de los cuales entraron durante la parada. Separaciones mínimas de 1,36 m respecto al jugador y 1,25 m entre agentes. El último caso tardó hasta 94,8 s simulados en despejarse. La prueba independiente de los cruces sin bloqueo completó 768 pasos.
+
+La primera prueba con tráfico libre detectó contactos en cinco combinaciones de semilla y clima. Un coche parado ya había doblado y quedaba fuera de la franja recta que vigilaba el de atrás. Tras medir la distancia por el arco común, con las mismas 72 semillas en seco y en mojado, pasaron los 595 y 625 vehículos seguidos en la miniglorieta. Los 87 y 91 que aún circulaban al cerrar la admisión a los 90 s terminaron en un máximo de 45,8 y 32,2 s más, respectivamente. Sin contactos en 540.463 comparaciones de carrocerías próximas en el radio de 42 m de la prueba, incluidas las estacionadas. El recuento incluye varias comparaciones de una misma pareja en instantes consecutivos.
+
+### Visión hacia los accesos
+
+![La parte trasera del vehículo aparcado oculta parte del que se acerca a Donante en el simulador](media/donante-izquierda.jpg)
+
+En Chrome se generaron doce vistas de día y otras doce con lluvia nocturna en cada uno de los dos niveles de calidad. Se usaron 25 y 9 sectores respectivamente. Cada porcentaje expresa la parte visible de la silueta opaca del vehículo transversal con respecto a la misma toma sin obstáculos.
+
+| Posición de la cámara de inspección | 25 sectores | 9 sectores |
+| --- | ---: | ---: |
+| Donante hacia la izquierda | 23,91 % | 23,65 % |
+| Segunda posición en Donante, a 1,81 m de la primera | 49,01 % | 49,25 % |
+| Salida hacia Guillermo | 87,38 % | 86,88 % |
+| Salida del pasillo hacia Diego | 100 % | 100 % |
+
+El obstáculo principal junto al STOP fue el coche aparcado. En Guillermo interviene una farola. La geometría da los mismos recuentos de día y de noche a igual resolución. La cámara está a 1,24 m de altura, sin el interior del vehículo. Quedan fuera el montante del parabrisas, el contraste con lluvia, la trayectoria continua del observador y la respuesta humana. Los resultados no permiten recomendar un punto de detención.
+
+### Prácticas con la compilación local
+
+En Chrome, con tráfico alto y lluvia de hasta 3 mm a las 22 h, se inició la conducción desde Donante, Virgen del Pilar, Guillermo Santana Rivero, el semáforo de Hoya del Enamorado, el cruce de Violeta con Nardo y dos puntos de Pintor Felo Monzón. Los siete informes dieron cero incidencias y cero calados. Los tres primeros ensayos fueron cortos, de 6 m cada uno. En Hoya se recorrieron 28 m, en Violeta 19 m con espera en parado, junto al centro comercial de Siete Palmas 29 m y en el paseo 28 m.
+
+En Donante, Edge 159, Firefox 162 y WebKit 27.2 cargaron el mapa y la sesión nocturna con agua. Se comprobó el mando de limpiaparabrisas, se alcanzaron 19 km/h y se generó el informe en los tres motores. Las pruebas corresponden al equipo de desarrollo con los navegadores automatizados y al código de `7b81f5d`. Quedan pendientes otras GPU y recorridos largos.
+
 ## Asfalto, fachadas y apoyo de las ruedas
 
 Revisión del 29 de diciembre de 2026 sobre `f61ba0d`. Pasaron `npm run build`, 939 pruebas de Node y las cuatro de Python de `geo`. Vite sigue avisando del tamaño de los módulos. Se comprobó `geo/acacia.py --check` y se regeneró el contenido de `homes.json` en memoria con `geo/homes.py`. Coincidió con el archivo versionado. Los datos de partida son los ya disponibles en el proyecto.

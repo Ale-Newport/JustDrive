@@ -965,6 +965,28 @@ La dispersión describe el ajuste dentro de cada imagen. La resolución de los r
 
 Los bordes de acera, las flechas, las bicicletas, los separadores, las letras y las líneas de cesión se interpretaron a mano. La fila discontinua sur usa también la referencia de 2021 por la sombra y un coche en la otra toma. Se dejaron vacíos los dos óvalos porque la cifra no se distingue con seguridad. El poste del STOP se apoya en el extremo de la isleta para que el tronco no tape la señal al salir. Esta posición, las otras señales, las luces, los coches aparcados y las alturas son aproximaciones. La posición de las copas del parque se revisó al ampliar el paseo. Queda por contrastar el perfil del parque y la situación de los portales sobre el terreno.
 
+### Aparcamientos de Donante Altruista
+
+Hay dos salidas distintas hacia Diego Betancor Suárez y otra que desemboca en Guillermo Santana Rivero. En el extracto local de © colaboradores de OpenStreetMap, el [pasillo oriental](https://www.openstreetmap.org/way/158895458) está etiquetado como vía de aparcamiento de doble sentido. Llega al [nodo 1710195272](https://www.openstreetmap.org/node/1710195272) de [Guillermo Santana Rivero](https://www.openstreetmap.org/way/190433498). El vehículo del jugador puede recorrer el pasillo. El tráfico simulado que sale por él gira hacia la derecha.
+
+![Planta de la simulación con la miniglorieta, el parque, el edificio entre las filas y los accesos a Diego](media/donante-plazas.jpg)
+
+El [análisis de las tres ortofotos](../geo/donante.py) usa las mismas referencias y resolución que la miniglorieta. El [resultado guardado](../core/donante.json) separa las posiciones detectadas en máxima actualidad de las que se completan por repetición. La dispersión se calcula sobre los centros detectados respecto a la pauta de cada fila.
+
+| Fila | Centros detectados | Separación ajustada | Dispersión | Interpolados | Situados a mano |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Larga, junto al pasillo | 29 | 2,497 m | 1,7 cm | 1 | 2 |
+| Lado de Guillermo | 10 | 2,484 m | 1,9 cm | 3 | 0 |
+| Lado de Donante | 4 | 2,507 m | 0,8 cm | 1 | 0 |
+
+Las 50 marcas en T delimitan tramos de varias filas. La tabla cuenta marcas, sin deducir el número de plazas. El ajuste interno tampoco da la exactitud geográfica. Al buscar en las mismas franjas de 2021 aparecieron tres, cero y cuatro candidatos y en 2018, cero, cero y cuatro, antes del filtro de residuos. No se han usado para colocar las marcas actuales ni se ha deducido la fecha en que se pintaron.
+
+![Vista del pasillo en el simulador, con el paseo de las pérgolas al otro lado de Guillermo](media/donante-pasillo.jpg)
+
+La longitud de los trazos, los bordes, las farolas, los alcorques y los coches son aproximados. En la parte en sombra junto al edificio se representan coches sin prolongar las filas de pintura fuera de la zona identificada. La presencia de un coche aparcado cerca del STOP condiciona la [visibilidad hacia Diego](pruebas.md#apoyo-y-tráfico-en-donante-altruista). Faltan la comprobación en calle y las alturas independientes de las aceras.
+
+![Incorporación desde el aparcamiento hacia Guillermo con lluvia de noche, en el simulador](media/donante-incorporacion.jpg)
+
 ### El parque de Guillermo Santana Rivero
 
 ![Paseo, pérgolas y arbolado reconstruidos en el borde del parque](media/pilar-pergolas.jpg)
