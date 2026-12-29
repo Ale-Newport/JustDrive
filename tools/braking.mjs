@@ -76,7 +76,14 @@ try {
     await page
       .locator("#nav")
       .filter({ hasText: text })
-      .waitFor({ timeout: 26000 });
+      .waitFor({ timeout: 26000 })
+      .catch(async (err) => {
+        console.error(
+          await page.locator("#nav").innerText(),
+          await page.locator("#modeNow").innerText(),
+        );
+        throw err;
+      });
     console.log(
       await page.locator("#modeNow").innerText(),
       await page.locator("#nav").innerText(),
