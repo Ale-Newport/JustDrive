@@ -1327,6 +1327,20 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## Acera comercial y portales de Hoya
+
+En **Pintor Felo Monzón**, el paseo terminaba a 16,13 m del eje. Algunas fachadas quedan más atrás. Al colocar los umbrales sobre el terreno, una vista desde el edificio sur dejó a la vista un hueco bajo la puerta. El [nuevo borde posterior](../apps/web/shop-walk.ts) sigue las aristas 9 a 18 del contorno norte y 0 a 1 del sur, proyectadas sobre los ejes de la avenida. La interpolación conserva los bordillos, los pasos de peatones y las trazas de los carriles. El pavimento entra hasta 46 cm bajo la fachada para cerrar la junta. En los extremos enlaza con la geometría anterior.
+
+![Acera, escaparates y columnas al norte de la avenida](media/felo-paseo-norte.jpg)
+
+Las 13 puertas de cristal se sitúan donde el pasillo interior coincide con un paño completo y no se interpone un pilar. Ocho pertenecen al edificio norte y cinco al sur. Los pilares se apoyan a la cota de su propia base. El bastidor incluye los perfiles de las dos hojas, franjas de contraste, guía y detector. [Vista del sur](media/felo-paseo-sur.jpg) y [vista nocturna bajo el rótulo](media/felo-acceso-noche.jpg).
+
+En **Hoya del Enamorado**, los tres bloques junto al parque conservan los huecos y las losas de los balcones. De cerca se ven los travesaños, el remate de las barandillas, algunas jardineras, la piedra de las jambas y el marco bajo las marquesinas. [Detalle del portal](media/hoya-portal-calle.jpg).
+
+![Barandillas y vegetación en Hoya](media/hoya-balcones-cerca.jpg)
+
+Las huellas se toman de los contornos existentes en el proyecto. El acabado, la situación de las puertas comerciales, las plantas y sus macetas son interpretaciones gráficas. No acreditan el acceso a un establecimiento ni la altura real de un peldaño. Los nuevos elementos no aportan reglas de examen.
+
 ## Balcones de Hoya y planta baja de Felo Monzón
 
 Los tres bloques junto al parque conservan su distribución de huecos y las seis entradas. El modelo recorta la pared en las 294 ventanas de balcón y añade jambas, dintel, alféizar y sombra bajo la losa. El vidrio se sitúa 17,5 cm por detrás del plano de fachada. Ese retranqueo es una decisión de modelado. Falta medirlo en obra.

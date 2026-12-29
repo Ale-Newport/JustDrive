@@ -16,6 +16,17 @@ El mapa procede del [paquete fechado](https://github.com/Ale-Newport/JustDrive/r
 
 Para ejecutar desde el código fuente, instala el runtime oficial fijado mediante `node node_modules/electron/install.js` y luego usa `npm run desktop`. La distribución cruzada actual se prepara desde macOS con los archivos oficiales comprobados mediante sus huellas, ditto, plutil y codesign.
 
+Para preparar una versión de prueba desde un Mac, compila la web y usa el comando siguiente con NSIS disponible para Windows. Puedes seleccionar una sola plataforma. Si `makensis` está fuera de la ruta habitual, indica la ruta absoluta mediante `MAKENSIS` y la carpeta de recursos mediante `NSISDIR`.
+
+```sh
+npm run build
+node tools/package.mjs --candidate darwin-arm64 darwin-x64 win32-x64
+```
+
+La carpeta `release/<versión>-dev.<identificador>` incluye los ZIP elegidos. Con `win32-x64` se genera también el instalador por usuario. El identificador son los diez primeros caracteres hexadecimales del SHA-256 de `dist/index.html`. Identifica la portada de la compilación, no todos los archivos del mapa. Para comprobar un paquete completo utiliza su propia suma de verificación. Si se repite el comando con la misma portada se regeneran los paquetes en la misma carpeta.
+
+**JustDrive Pruebas** tiene un perfil separado del de JustDrive. En Windows tiene su propia carpeta de instalación, acceso directo y registro de desinstalación. En macOS se conserva el nombre de archivo `JustDrive.app` dentro del ZIP y cambia el identificador de la aplicación. Extrae el ZIP en una carpeta independiente. El comando de prueba no sustituye la copia de `release/JustDrive.app` ni publica una versión en GitHub.
+
 Para obtener solo una aplicación local de prueba en Apple Silicon, usa `npm run build` y luego `node tools/package.mjs darwin-arm64 --preview`. El comando comprueba la firma local y sustituye `release/JustDrive.app`, la única aplicación que se conserva en la carpeta. El número de versión contiene los primeros diez caracteres de la huella SHA-256 del HTML compilado, que referencia los fragmentos de Vite. Este identificador no comprueba el contenido completo del paquete. Las carpetas intermedias se crean en `.cache/`, donde Spotlight no busca. Para generar los archivos distribuibles se utiliza la variante sin `--preview`.
 
 ```sh
@@ -150,6 +161,16 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --fetch
 .venv/bin/python geo/towns.py --check
 ```
+
+## Luz directa, resistencia por rueda y rodadas
+
+[El filtro de los focos](../apps/web/spotlight.ts) aprovecha la visibilidad que calcula Three.js cuando la energía incidente es cero. Se omite la evaluación del material para ese foco. Las texturas proyectadas, la consulta de sombras y las derivadas permanecen en su orden original. La sustitución se aplica al bloque compartido al abrir la vista. Es idempotente y se conserva la versión de Three.js si no se reconoce la llamada esperada. Al actualizar la dependencia conviene repetir el contraste de píxeles y la traza de programas.
+
+El último coche de un modelo puede salir antes de que entre otro. [Dos materiales invisibles](../apps/web/vehicle-light.ts) conservan las variantes de una y dos caras hasta cerrar la escena. La geometría sin vértices declara posición y normal para que coincidan las claves de compilación. Si faltan las normales, el controlador prepara una variante plana y se bloquea al necesitar la otra en marcha.
+
+[La rodadura](../core/vehicle.ts) usa la carga de cada contacto menos la parte que sostiene el agua. La fuerza se opone a la proyección de la velocidad local del buje sobre la rueda orientada. Se suma su momento con los mismos brazos que en el contacto neumático. Entre 1 y 3,6 m/s la transición sigue al modelo de guiñada. En maniobra lenta la pérdida longitudinal se limita a la velocidad que queda para no invertirla al parar. La rodadura pasiva no se contabiliza como energía recuperada por el motor. Los coeficientes son parámetros del simulador pendientes de ensayo instrumental.
+
+En [la rejilla de agua](../core/wheel-wake.ts), cada centro de celda recibe un instante de paso y una intensidad interpolados a lo largo de la huella. El agua se repone desde ese instante. Dos pasadas en un mismo intervalo se combinan en orden temporal. El modelo descarta saltos, pérdidas de contacto y ruedas paradas. La física sigue a 120 Hz, las marcas se actualizan con el tráfico a 30 Hz y las repeticiones utilizan sus muestras de 10 Hz. No se modifican las sesiones guardadas.
 
 ## Detalle por cámara y contacto en los rebajes
 

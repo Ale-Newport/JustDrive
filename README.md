@@ -28,7 +28,7 @@ En la web, elige [**Violeta · Cruce con Nardo**](docs/uso.md#de-violeta-a-horte
 
 ![Firme y portales de Violeta en la aproximación a Nardo con lluvia nocturna en JustDrive](docs/media/nardo-noche.jpg)
 
-En la web, busca [**Violeta · Cruce con Gardenia**](docs/uso.md#violeta-y-los-portales-de-hoya) para practicar la frenada en bajada ante un peatón o girar hacia Mimosa. En Hoya del Enamorado, las ventanas iluminadas y los balcones de los tres bloques junto al parque se conservan al cambiar la calidad gráfica.
+En la web, busca [**Violeta · Cruce con Gardenia**](docs/uso.md#violeta-y-los-portales-de-hoya) para practicar la frenada en bajada ante un peatón o girar hacia Mimosa. En Hoya del Enamorado, las ventanas iluminadas y los balcones de los tres bloques junto al parque se conservan al cambiar la calidad gráfica. En calidad alta puedes ver [los portales y los escaparates de Pintor Felo Monzón](docs/palmas.md#acera-comercial-y-portales-de-hoya).
 
 En **Conducción libre → Punto de partida**, [busca **Mimosa** o **Gardenia**](docs/uso.md#mimosa-y-gardenia). Las tres salidas permiten seguir a la 35 o practicar los dos giros junto a las paradas. Prueba la lluvia de noche para ver cómo se reflejan los faros en los pasos de peatones.
 
@@ -96,7 +96,7 @@ En Hoya del Enamorado ya puedes salir desde [el STOP de Donante Altruista](docs/
 
 En la web puedes recorrer [la rotonda de Valeriano y el paso de las palmeras](docs/uso.md#la-isla-de-valeriano-y-las-palmeras-de-hoya). El tráfico anticipa las colas en los cuatro ramales. Para ver cómo se reconstruyó el arbolado de ambas zonas, consulta la [ficha de las copas y del jardín](docs/palmas.md#el-jardín-de-valeriano-y-la-fila-de-diego).
 
-**Descargas 0.5.0.** Las aplicaciones de Windows y macOS llevan la misma versión que la web. [Ver capturas y mediciones](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
+**Descargas 0.5.0.** Las descargas públicas de Windows y macOS corresponden a la 0.5.0. La web incorpora los cambios posteriores que se indican en [el estado del proyecto](PROJECT_STATUS.md). [Ver capturas y mediciones](docs/pruebas.md). Los controles viales proceden de datos incompletos y la geometría de carriles es en parte estimada. No hay itinerarios acreditados para simular un examen fiel a la vía real. El informe educativo cubre un subconjunto de las conductas. No es una calificación de la DGT.
 
 En **Punto de partida → Rotonda Doctor Juan Díaz Rodríguez · Carretera del Norte** puedes recorrer [el óvalo de La Ballena](docs/media/diaz-rampa.jpg) desde [la cabina](docs/media/diaz-cabina.jpg) y salir hacia la GC-23. Prueba [el acceso este con lluvia](docs/media/diaz-lluvia.jpg) o [el paso inferior en cabina](docs/media/diaz-tunel.jpg). Consulta [las fuentes y los elementos aproximados](docs/palmas.md#rotonda-doctor-juan-díaz-rodríguez).
 

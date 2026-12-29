@@ -1,5 +1,61 @@
 # Validación de JustDrive
 
+## Alta a 1080p en los dos barrios
+
+Revisión de 29 de diciembre de 2026 en Apple M2 Max con Electron 45.8.2. Salidas desde Hoya del Enamorado y Pintor Felo Monzón en cabina, de noche a las 22 h 38, lluvia de 3 mm y tráfico alto. Se comprobó una resolución interna de 1920 × 1080 durante las cuatro pruebas. Cada pareja incluye un perfil nuevo y su segundo arranque.
+
+| Salida | Segundos | Intervalos | FPS medios | Mínimo en ventanas de 1 s | P95 en ms | P99 en ms | Máximo en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya, primera | 13,943 | 1568 | 112,46 | 105,51 | 16,2 | 16,8 | 33,3 |
+| Hoya, segunda | 13,942 | 1564 | 112,18 | 105,46 | 16,4 | 16,8 | 26,0 |
+| Felo, primera | 10,993 | 1311 | 119,26 | 112,94 | 9,2 | 9,4 | 24,9 |
+| Felo, segunda | 10,983 | 1311 | 119,37 | 113,32 | 9,3 | 10,1 | 17,5 |
+
+[La herramienta](../tools/benchmark-desktop.mjs) registra una secuencia continua de intervalos de animación, incluidos los huecos entre las ocho muestras y las consultas de memoria. Cada ventana de un segundo llega hasta el primer fotograma que completa el segundo. En total, 45 de 5754 intervalos excedieron 16,77 ms. Ninguno superó 50 ms. El resultado mide la cadencia de la aplicación en este equipo. No mide la presentación física del monitor ni acredita toda la isla o el rendimiento en otra GPU.
+
+Para comparar con la revisión ba6af80 se utilizaron las ocho ventanas originales en ambas versiones. Las medias de Hoya pasaron de 67,87 y 67,81 a 112,49 y 112,07 FPS. En Felo pasaron de 91,76 y 92,01 a 119,22 y 119,35. El máximo anterior en Hoya fue de 78,9 ms. En una traza independiente, dos consultas síncronas de programas gráficos ocuparon más de 61 ms de una pausa de 77 ms. Después del cambio, las cuatro salidas cortas registraron cero enlaces durante la conducción. Los tiempos de carga fueron de 4,97 a 6,97 s. Durante los ensayos con nuevos programas y caché de controlador fría llegó a medirse un arranque de 36 s.
+
+En Chrome se compararon las imágenes nocturnas con lluvia, con y sin el filtro de focos, antes de añadir la nueva geometría. De 1.098.880 píxeles por imagen cambiaron 24 en Hoya y 54 en Felo. Las raíces normalizadas del error cuadrático medio fueron 0,0000112 y 0,0000240. Se conservaron las sombras dinámicas.
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --moving --night --trace-frames --trace-programs
+node tools/benchmark-desktop.mjs --mall --night --trace-frames --trace-programs
+```
+
+Con `--minute` la traza continúa después de la frenada, manteniendo el freno pisado hasta completar un minuto con tráfico. La parte de circulación conserva su duración original.
+
+### Prueba de un minuto por salida
+
+Al repetir los dos comandos anteriores con `--minute`, la escena siguió a 1920 × 1080 internos. La conducción inicial ocupó unos 14 s en Hoya y 11 s en Felo. Durante el resto de cada minuto el coche permaneció frenado con los espejos, la lluvia y los demás vehículos activos.
+
+| Salida | Intervalos | FPS medios | Mínimo en 1 s | P95 en ms | P99 en ms | Máximo en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya, primera | 7075 | 117,89 | 102,96 | 9,3 | 16,6 | 34,1 |
+| Hoya, segunda | 6743 | 112,34 | 96,93 | 15,8 | 17,2 | 33,9 |
+| Felo, primera | 6556 | 109,21 | 93,57 | 16,6 | 17,6 | 34,5 |
+| Felo, segunda | 7039 | 117,28 | 102,45 | 9,3 | 16,7 | 25,0 |
+
+De 27.413 intervalos, 372 superaron 16,77 ms y tres superaron 33,43 ms. Ninguno superó 50 ms y no se enlazaron programas en marcha. El mínimo por segundo supera 60 FPS en estas condiciones. Quedan tirones aislados y falta una conducción prolongada con más cambios de sector.
+
+### Geometría y física de los dos frentes
+
+- [La comprobación de accesos](../tests/shop-walk.test.ts) lanzó 208 rayos desde el paseo a las hojas de las 13 puertas comerciales. En Chrome, [las sondas de suelo](../tools/check-thresholds.mjs) encontraron baldosa en los 156 puntos del recorrido desde el umbral hasta los pilares. La altura sobre el terreno varió de 13,54 a 14,12 cm. Los 39 desniveles en el borde de los umbrales quedaron entre 2,02 y 16,44 cm. Son cotas virtuales, pendientes de contraste en calle. En Hoya se comprobaron los seis portales y los 294 balcones.
+- Para reproducir las vistas, con Vite en el puerto 5173, ejecutar `node tools/park-front.mjs --mall doors sliding southDoors` y `node tools/park-front.mjs planters balconies entradaHoya houses`. Añadir `--rain --night` para repetir con lluvia. [Galería](palmas.md#acera-comercial-y-portales-de-hoya).
+- [Rodadura](../tests/rolling.test.ts) y [rebajes](../tests/tribuna.test.ts) en las doce configuraciones, con cobertura parcial de grava o pavimento, inversión de marcha, dirección girada, rueda descargada y reposo. Se contrastaron el momento de guiñada y la aceleración con sus valores analíticos.
+- En los recorridos automáticos desde Hoya se llegó a los 21 destinos en seco y en mojado. Se sumaron 621,86 km y 621,85 km respectivamente, sin recolocaciones.
+
+### Agua de la sesión y de la repetición
+
+[Prueba a tres frecuencias](../tests/replay-film.test.ts) con los doce coches. Se parte a 36 km/h en punto muerto con la suspensión cargada. Durante 1,5 s se aplica un giro variable y se frena en el último medio segundo. Cada muestra de la repetición se compara sobre la misma trayectoria y la misma altura con la sesión original y con una referencia que deposita marcas en todos los pasos físicos. Se incluyen los bordes de ambas huellas donde al menos una conserva una marca. Las cifras representan diferencias absolutas de fracción de agua desplazada en puntos porcentuales.
+
+| Lugar | Puntos | Media anterior frente a sesión | Media actual | P95 actual | Máximo actual | Media frente a 120 Hz | P95 frente a 120 Hz |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya | 25.248 | 0,685 | 0,177 | 0,639 | 14,81 | 0,203 | 0,707 |
+| Felo | 25.483 | 0,691 | 0,189 | 0,635 | 17,99 | 0,216 | 0,706 |
+
+En Felo la muestra anterior incluía un punto menos. Quedan diferencias puntuales en la periferia de las huellas. En el cruce del ramal sobre la GC-3 se comprobaron 85 puntos con ambas rodadas y 6,40 m entre niveles. En la avenida Cronista Martín Moreno sobre la GC-23 fueron 79 puntos y 6,29 m. Se invirtió el orden de los vehículos y se contrastó la salida de las dos capas de textura. Son recorridos sobre segmentos cartografiados. La lluvia y las separaciones verticales proceden del modelo.
+
 ## Fluidez y detalle en Hoya y Siete Palmas
 
 Revisión de 29 de diciembre de 2026. Para la prueba se utilizó un Apple M2 Max con Electron 45.8.2, salida de 1920 × 1080, calidad alta y cámara del conductor. Se inició de noche a las 22 h 38, con lluvia, hasta 3 mm de agua y tráfico alto. El primer arranque de cada pareja abre un perfil temporal vacío y el segundo lo reutiliza. No se vaciaron las cachés del sistema. La referencia es `ca12f8c` y la revisión es `d2eaf32`. La revisión utiliza la opción de resolución adaptativa activada de forma predeterminada.
