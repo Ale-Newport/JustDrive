@@ -12,6 +12,16 @@ La primera vez, el recuadro **¿Quién conduce?** pide un nombre y tu nivel: emp
 
 Después, el mismo sitio muestra los kilómetros recorridos, las zonas dominadas, el resultado del último examen, la falta que más se repite y tu siguiente paso. Para cambiar de persona, pulsa tu nombre en lo alto del menú. En el móvil el menú pasa arriba y tu siguiente paso queda en una línea.
 
+### Fluidez en Hoya y Siete Palmas
+
+En **Configuración**, la opción **Ajustar resolución de la escena para buscar 60 FPS** viene activada. Con calidad media o alta y una tarjeta compatible con la iluminación HDR, el simulador puede reducir la resolución de la vista 3D cuando se acumulan fotogramas lentos. Las letras de la interfaz mantienen su tamaño. Al recuperar margen, la resolución vuelve a subir por pasos. Desactiva la opción antes de empezar una práctica si prefieres mantener la resolución original. La física sigue funcionando a 120 Hz con ambos ajustes.
+
+Pulsa **Esc** para ver la fluidez de los últimos 240 intervalos de imagen o de los que lleves si acabas de empezar. **P95** indica el tiempo que no se superó en el 95 % de los intervalos. Para mantener 60 FPS cada fotograma dispone de unos 16,7 ms. Un máximo muy superior puede corresponder a un tirón, incluso si la media supera 60 FPS. **Escena** muestra la resolución interna actual. Los segundos pasados en pausa quedan fuera del cálculo.
+
+Para apreciar los cambios de las fachadas, recorre Hoya del Enamorado junto al parque con luz lateral. Mira los laterales de los huecos detrás de las barandillas. En la avenida de Felo Monzón, sigue la pendiente frente al centro comercial de noche. Las bases de los escaparates cambian de altura por grupos y el piso superior mantiene su cota.
+
+En la repetición de una incidencia con lluvia, las huellas en el agua se vuelven a formar a partir del primer instante guardado. Si vuelves atrás, el programa descarta las huellas posteriores y reconstruye el tramo hasta el punto elegido.
+
 ### En marcha
 
 - **Abajo a la derecha:** mapa, marcha, velocidad y límite de la calle. Encima, los mandos encendidos.

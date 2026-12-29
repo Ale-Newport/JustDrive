@@ -151,6 +151,20 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --check
 ```
 
+## Detalle por cámara y contacto en los rebajes
+
+La [selección de detalle](../apps/web/street-detail.ts) usa la distancia desde el ojo a la caja del bloque con el origen flotante aplicado. A campo normal, la vista principal cambia al modelo compacto al superar 173 m y recupera el completo al volver a 151 m. El zoom amplía esos límites. Los espejos, la superficie reflectante de la calzada y la sonda de entorno tienen sus propias distancias de 46, 28 y 20 m. Las vistas auxiliares simplifican además las copas y el parque móvil estacionado. No avanzan la histéresis del conductor.
+
+El [filtro del tráfico lejano](../apps/web/traffic-visibility.ts) copia una vez por paso las transformaciones y el color de cada coche. Antes de que Three.js suba las instancias de una cámara, comprueba la esfera que contiene la carrocería en la posición de cada coche. Esto conserva la identidad del tráfico al pasar de un retrovisor vacío a otro con vehículos. Las instancias con sombras compartidas mantienen el conjunto completo. Los faros reciben una versión de cuatro triángulos de cada pieza de copa. La sombra solar conserva la curvatura original.
+
+[Los grupos grandes de mobiliario](../apps/web/street-bounds.ts), el parque y la Ciudad Deportiva comparten los atributos de vértice entre sus partes. Solo se separan los índices. Los tres vértices de cada triángulo amplían la caja de su grupo, incluso en los tramos diagonales largos. Así los espejos, la cabina y los faros pueden omitir una parte completa sin abrir cortes en los límites.
+
+El [control de resolución](../apps/web/frame-budget.ts) agrupa intervalos de animación en ventanas de unos 900 ms. Baja de nivel si la media supera 17,55 ms y al menos el 14 % supera 18,5 ms. Una interrupción de 125 ms reinicia la muestra. Los niveles del renderizado HDR son 100, 90, 80 y 72 % por eje, con un mínimo de 720 píxeles en el eje corto cuando la ventana lo permite. La composición final conserva las dimensiones de salida. La recuperación exige varias ventanas con margen para evitar reasignaciones continuas. Con menos resolución también se espacian las actualizaciones de reflejos del firme y del entorno. Se mantienen los pasos de la simulación.
+
+En [los rebajes](../core/surface.ts) se integra la altura del pavimento sobre una huella rectangular orientada con cada rueda. La longitud depende de la carga. Las medias de bordes opuestos dan las derivadas a lo largo y a lo ancho de la rueda, que se giran al sistema del chasis. La regla de Simpson de 3 × 3 se refina a 5 × 5 reutilizando los nueve puntos si la segunda diferencia central supera 4 mm en algún eje. El [control independiente](../tests/ramp-reference.ts) emplea 40 × 40 puntos medios. Es una comparación numérica, pendiente de calibración con neumáticos instrumentados.
+
+[El agua desplazada](../core/wheel-wake.ts) admite dos alturas por celda a partir de 1,2 m de separación. La segunda utiliza un mapa disperso y una capa de la textura existente. La [repetición](../apps/web/replay-wake.ts) procesa las muestras del vehículo y los agentes a 10 Hz, incluidas las intermedias si el reproductor salta un fotograma. Al retroceder reconstruye el historial desde el inicio de la incidencia. No se repite la física ni se escriben cambios en la grabación. Se desconoce la huella anterior a la primera muestra y se corta el trazo si hay un salto temporal superior a 101 ms.
+
 ## Agua desplazada por las ruedas
 
 Con acumulación de agua durante la conducción, [el modelo local](../core/wheel-wake.ts) conserva la fracción desplazada de la película en coordenadas métricas. Se actualiza a 30 Hz con las huellas barridas de las cuatro ruedas, el tráfico próximo y las guaguas. Cada pasada empieza detrás de la zona de apoyo. La velocidad, la carga, el abrigo y el drenaje modulan la retirada. Se evita unir posiciones si el recorrido exige un salto o si la rueda se queda sin apoyo. El tráfico ordinario usa carga nominal y las guaguas aportan cuatro razones de carga.

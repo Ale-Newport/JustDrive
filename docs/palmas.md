@@ -1327,6 +1327,14 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## Balcones de Hoya y planta baja de Felo Monzón
+
+Los tres bloques junto al parque conservan su distribución de huecos y las seis entradas. El modelo recorta la pared en las 294 ventanas de balcón y añade jambas, dintel, alféizar y sombra bajo la losa. El vidrio se sitúa 17,5 cm por detrás del plano de fachada. Ese retranqueo es una decisión de modelado. Falta medirlo en obra.
+
+En Felo Monzón, la altura de referencia de cada grupo de escaparates procede de la rasante del modelo, muestreada a 2,1 m del frente. Se añade un resalto estimado de 16 cm. La planta alta se referencia al forjado para que el edificio mantenga la horizontal. Los fondos de tienda, los expositores, los pasillos y la luz interior son interpretaciones visuales. Faltan las cotas topográficas de cada acceso y los alzados de los locales.
+
+El [análisis de medianeras](../tools/audit-fronts.mjs) compara los contornos de la red base y las incorporaciones locales, incluidos los sectores vecinos. En Hoya localiza 27 intervalos de contacto parcial sobre 24 lados de 15 contornos. En el entorno de Felo localiza 67 intervalos sobre 60 lados de 44 contornos. El recuento corresponde a cada lado orientado y puede incluir ambas caras de la misma pared. Se han evitado huecos en la parte coincidente sin cerrar la porción expuesta. Las coincidencias geométricas requieren contraste sobre el terreno, especialmente en las juntas estrechas y los cambios de altura.
+
 ## Extremos de las discontinuas en Hoya y Siete Palmas
 
 La segunda lectura del eje de Hoya del Enamorado y de las cuatro calzadas comerciales de Pintor Felo Monzón compara las tomas de 2021 y de máxima actualidad de [PNOA, IGN](../geo/north.json). El [extractor](../geo/dash_ends.py) comprueba las huellas de los cuatro ficheros locales. Sobre los ejes ya ajustados busca el máximo de intensidad en 40 cm y le resta el más claro de los dos fondos laterales. Delimita el trazo a medio contraste entre el interior y los dos huecos contiguos. Rechaza manchas ambiguas, intensidades débiles y longitudes incompatibles con la serie.

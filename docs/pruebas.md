@@ -1,5 +1,45 @@
 # Validación de JustDrive
 
+## Fluidez y detalle en Hoya y Siete Palmas
+
+Revisión de 29 de diciembre de 2026. Para la prueba se utilizó un Apple M2 Max con Electron 45.8.2, salida de 1920 × 1080, calidad alta y cámara del conductor. Se inició de noche a las 22 h 38, con lluvia, hasta 3 mm de agua y tráfico alto. El primer arranque de cada pareja abre un perfil temporal vacío y el segundo lo reutiliza. No se vaciaron las cachés del sistema. La referencia es `ca12f8c` y la revisión es `d2eaf32`. La revisión utiliza la opción de resolución adaptativa activada de forma predeterminada.
+
+| Lugar y compilación | FPS iniciales | FPS al reabrir | Peor P95 de cada arranque en ms | Intervalos de más de 50 ms |
+|---|---:|---:|---:|---:|
+| Hoya del Enamorado, referencia | 41,7 | 45,2 | 46,6 / 38,1 | 4 / 2 |
+| Hoya del Enamorado, revisión | 62,7 | 60,4 | 26,4 / 26,1 | 1 / 0 |
+| Pintor Felo Monzón, referencia | 51,8 | 57,5 | 33,3 / 27,8 | 1 / 0 |
+| Pintor Felo Monzón, revisión | 70,7 | 67,7 | 25,0 / 26,2 | 0 / 0 |
+
+Se suman los intervalos entre llamadas a `requestAnimationFrame` y se dividen por la duración observada en ocho ventanas por arranque. Se incluye el tiempo detenido. En Felo se frena antes del ceda, de modo que sus cifras solo son comparables con las de la misma salida. El P95 es el peor percentil 95 de las ocho ventanas. Estas cifras miden la presentación de la escena, con la espera del compositor incluida. No aíslan el tiempo de GPU.
+
+En Hoya se registraron resoluciones internas de 1728 × 972 y 1382 × 778 al cierre de las ventanas. En Felo se observaron 1920 × 1080 y 1728 × 972. Los intervalos máximos de cada arranque fueron de 90,3 y 31,4 ms en Hoya y de 33,7 y 33,2 ms en Felo. La ventana más lenta de Hoya promedió 56,5 FPS y la de Felo 55,3. La espera desde el inicio de práctica fue de 5,85 y 6,20 s y de 5,16 y 6,94 s, respectivamente. En otra pareja inmediatamente anterior a la instrumentación de pausa, Hoya promedió 57,1 y 62,5 FPS. Persiste la variabilidad entre ejecuciones y no se sostienen 60 FPS en todo momento. Falta repetir con sesiones largas y en un equipo de gama media.
+
+### Reproducción de las mediciones
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --moving --night --trace-frames
+node tools/benchmark-desktop.mjs --mall --night --trace-frames
+node --import tsx tools/audit-fronts.mjs
+node --import tsx tools/autodrive.mjs --island
+node --import tsx tools/autodrive.mjs --island --wet
+```
+
+Los [ensayos de visibilidad](../tests/street-detail.test.ts) cambian entre cámara frontal, cámara vacía y retrovisor. Verifican los colores, la posición, la restauración de las copas después de dibujar sombras y la exclusión de la pausa al calcular los intervalos. La [prueba del mobiliario](../tests/street-bounds.test.ts) cuenta una vez cada uno de 30.000 triángulos y comprueba la visibilidad de una diagonal que atraviesa varias celdas. En un muestreo independiente de 60 fotogramas de Hoya, sumando sombras, vistas secundarias y vista principal, se observaron 5,23 millones de triángulos por imagen antes del filtro de tráfico y la división de los grupos, y 3,31 millones después. La resolución interna durante ambos muestreos varió.
+
+### Fachadas y calzada
+
+![Huecos de los balcones de Hoya con luz de día](media/hoya-vanos.jpg)
+
+[Los ensayos de fachadas](../tests/street-wall.test.ts) comprueban los 294 vidrios y la partición de las medianeras. En los seis portales se observaron 18 separaciones entre el peldaño y la superficie de apoyo de 2,44 a 17,87 cm. Son distancias dentro del modelo. Véanse [el origen de las cotas y sus límites](palmas.md#balcones-de-hoya-y-planta-baja-de-felo-monzón).
+
+![Escaparates y reflejos de noche en el frente comercial de Felo Monzón](media/felo-escaparates.jpg)
+
+Con Vite en ejecución, `node tools/wheel-wake.mjs --medium` de día a 720p y `node tools/wheel-wake.mjs --night` de noche a 1080p comparan dos alturas en cada zona. Se añadió una segunda pasada sintética 4 m por encima de la primera solo para la prueba. Antes de esa pasada el nivel superior permaneció intacto. A 1080p cambiaron 5.014 y 3.283 píxeles en los niveles inferior y superior de Hoya, y 4.783 y 3.322 en Felo. Tras nueve segundos el recuento fue cero en las cuatro pruebas. La [repetición](../tests/wheel-wake.test.ts) comprueba saltos, retroceso y conservación de las muestras originales.
+
+La conducción automática desde Hoya llegó a los 21 destinos en seco y con agua, sin recolocaciones. Se registraron 621,85 km por configuración. Las pruebas cubren ejes seleccionados y no acreditan el estado de cada calle.
+
 ## Rodadas en Hoya y Siete Palmas
 
 Revisión del 29 de diciembre de 2026. Dos compactos iguales parten del mismo punto a 36 km/h en segunda, con el embrague pisado y agua de hasta 3 mm. Uno calcula la película restante tras el paso de cada rueda. El otro encuentra la película inicial en cada punto. Se ensayan por separado el segmento 20018 de Hoya del Enamorado y el 19417 de Pintor Felo Monzón.
