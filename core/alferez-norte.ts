@@ -50,7 +50,7 @@ export function northRamp(
 ) {
   const { u, q } = frame(p, northSite);
   const d = Math.abs(q - northCentre) - northHalf;
-  if (clear(u) >= 3.1 || d < -0.25 || d > 2.54) return;
+  if (clear(u) >= 3.34 || d < -0.44 || d > 2.78) return;
   const fade = (u: number, d: number) =>
     ease(clear(u), 3.1, 1.07) * ease(d, 2.54, 1.94);
   const rise = (u: number, q: number) => {

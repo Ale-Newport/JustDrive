@@ -219,7 +219,7 @@ export function schoolContact(
   }
   if (d < -0.56 || d > 4.9) return;
   if (d < 0.05) grateContact(metal, u, q, heading, patch, tread, steer, scale);
-  if (d < -0.24 || schoolClear(u) >= 3.1) return;
+  if (d < -0.44 || schoolClear(u) >= 3.34) return;
   const side = Math.sign(k);
   const fade = (x: number, depth: number) =>
     smooth((3.1 - schoolClear(x)) / 2.03) * smooth((4.9 - depth) / 2.3);

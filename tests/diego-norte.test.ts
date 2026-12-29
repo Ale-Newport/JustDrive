@@ -1,3 +1,4 @@
+import { checkRamp } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net, binary } from "./network-fixture.ts";
@@ -125,7 +126,9 @@ test("Diego norte · cuatro rebajes y dos accesos sin bordillo transversal", () 
     const a: Patch = { height: 0, material: "asphalt" };
     const p = doblePoint(u, q + sign(j) * 0.3);
     dobleContact(p, p.yaw, a);
-    near(a.rise!, slab(u, 0.3, j));
+    checkRamp(a.rise!, (delta, du) =>
+      slab(u + du, 0.3 + delta + sign(j) * (q - lip(u + du, j)), j),
+    );
     assert.equal(a.material, "paving");
   }
   for (const edge of [224699, 224763]) {

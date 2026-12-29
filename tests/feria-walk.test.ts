@@ -82,7 +82,7 @@ test("Las 40 franjas dejan media huella en cada borde con dirección oblicua", (
           staticFront: 0.5,
         }).patches![0];
         near(wheel.paintShare!, 0.5);
-        near(wheel.height, 0.0005);
+        near(wheel.height - (wheel.rise ?? 0), 0.0005);
         near(patchGrip(wheel, true), 0.525);
         near(feriaArea(p, pose.yaw, 0.18, 0.7), 0.5);
         near(
@@ -114,16 +114,17 @@ test("Los ocho rebajes comparten cortes, apoyo, pendiente y cambio de material",
       };
       const lip = tyre(0);
       near(lip.pavingShare!, 0.5);
-      near(lip.rise!, 0.0135);
+      // The outside of the tread is already over the drainage chamfer.
+      assert.ok(lip.rise! < 0.0135 && lip.rise! > 0.0132);
       near(lip.bank!, -tyre(0, true).bank!);
       assert.ok(lip.bank! * sign > 0.07);
       near(tyre(0.48).rise!, 0.015);
       near(tyre(1.67).rise!, 0.075);
-      near(tyre(2.52).rise!, 0.135);
+      assert.ok(tyre(2.52).rise! < 0.135 && tyre(2.52).rise! > 0.132);
       near(tyre(2.52).pavingShare!, 0.5);
       assert.equal(tyre(0.6).material, "paving");
-      assert.equal(tyre(-0.3).rise, undefined);
-      assert.equal(tyre(5.6).rise, undefined);
+      assert.equal(tyre(-0.36).rise, undefined);
+      assert.equal(tyre(5.7).rise, undefined);
     }
   }
 });

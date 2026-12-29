@@ -1,3 +1,4 @@
+import { checkRamp, rampEntry } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net, binary } from "./network-fixture.ts";
@@ -136,7 +137,13 @@ test("Parada 74 · los doce vehículos conservan el contacto parcial en las cuat
       const w: Patch = { height: 0, material: "asphalt" };
       paradaContact(p, p.yaw, w, 0.2, 0.4, 1.2);
       near(w.pavingShare!, depth ? 1 : 0.5);
-      near(w.height, diegoSlab(0, depth) * (depth ? 1 : 0.5));
+      checkRamp(
+        w.height,
+        (q) => diegoSlab(0, depth + q) * rampEntry(depth + q),
+        0.4,
+        0.2,
+        1.2,
+      );
     }
     const check = (u: number) =>
       sackCurb(

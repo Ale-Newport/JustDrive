@@ -253,7 +253,7 @@ export function pirezRamp(
     d = Math.abs(lateral) - branchHalf;
   // Ease out the support beyond the top landing over a wheelbase.
   // A sudden drop behind the pavement creates a fictitious second kerb.
-  if (d < -0.24 || d > 5.6) return;
+  if (d < -0.44 || d > 5.84) return;
   const fade = (x: number, y: number) =>
     smooth((3.1 - clear(x)) / 2.03) * smooth((5.6 - y) / 3.06);
   const rise = (x: number, y: number) => {

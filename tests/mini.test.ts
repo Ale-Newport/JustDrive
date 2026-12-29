@@ -1,3 +1,4 @@
+import { checkRamp, rampEntry } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net, binary } from "./network-fixture.ts";
@@ -104,7 +105,13 @@ test("Paso norte · fracción mojada en cada rueda, dos rampas y bordillo contin
       const patch: Patch = { height: 0, material: "asphalt" };
       miniContact(p, p.yaw, patch, 0.2, 0.4, 1.2);
       near(patch.pavingShare!, d ? 1 : 0.5);
-      near(patch.height, miniSlab(crossU, d) * (d ? 1 : 0.5));
+      checkRamp(
+        patch.height,
+        (q) => miniSlab(crossU, d + q) * rampEntry(d + q),
+        0.4,
+        0.2,
+        1.2,
+      );
     }
   }
   assert.ok(miniKerbs.every((x) => x.length > 0 && x.length < 0.35));

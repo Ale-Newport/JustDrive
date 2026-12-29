@@ -246,7 +246,7 @@ export function drivewayContact(
   if (p.x < 46067 || p.x > 46089 || p.z < 10718 || p.z > 10824) return;
   const { u, q } = frame(p, terraceAxis);
   const d = -q - terraceWidth(u);
-  if (d < -0.24 || d > 2.1 || gateDistance(u) > 3.6) return;
+  if (d < -0.44 || d > 2.34 || gateDistance(u) > 3.84) return;
   const fade = (u: number, d: number) =>
     ease(gateDistance(u), 3.6, shoulder) * ease(d, 2.1, 1.52);
   support(

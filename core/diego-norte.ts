@@ -473,7 +473,7 @@ export function dobleContact(
   const fade = (x: number, d: number) =>
     ease(Math.abs(x - cross), 3.7, 3.04) * ease(d, 2.4, 1.94);
   const d = depth(u, q);
-  if (d < -0.21 || d > 2.42) return;
+  if (d < -0.44 || d > 2.64) return;
   support(
     u,
     q,

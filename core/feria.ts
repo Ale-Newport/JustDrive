@@ -247,11 +247,11 @@ export function feriaRamp(
 ) {
   for (const a of approaches) {
     const { u, q } = armFrame(a, p);
-    if (Math.abs(u - a.station) > 3.7) continue;
+    if (Math.abs(u - a.station) > 3.94) continue;
     const side = q < a.axis ? -1 : 1;
     const edge = (x: number) => side * kerb(a, x, side);
     const depth = side * q - edge(u);
-    if (depth < -0.24 || depth > 5.52) continue;
+    if (depth < -0.44 || depth > 5.76) continue;
     // Continue the height into the verge with a gradual blend. Adhesion
     // returns to the underlying surface at the back edge of the paving.
     const fade = (x: number, d: number) =>

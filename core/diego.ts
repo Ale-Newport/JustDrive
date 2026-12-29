@@ -221,7 +221,7 @@ export function stripContact(
     const side = q > 0 ? 1 : -1;
     const lip = side > 0 ? east : west;
     const d = Math.abs(q) - lip;
-    if (Math.abs(u) >= 3 || d < -0.25 || d > 2.65) return;
+    if (Math.abs(u) >= 3.24 || d < -0.44 || d > 2.89) return;
     const fade = (x: number, h: number) =>
       ease(Math.abs(x), 3, 2.52) * ease(h, 2.65, 2.05);
     const rise = (x: number, y: number) => {

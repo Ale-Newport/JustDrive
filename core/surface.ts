@@ -1,4 +1,4 @@
-import { pavingArea, type coverage } from "./paint-area.ts";
+import { patchHalfLength, pavingArea, type coverage } from "./paint-area.ts";
 import crossing from "./hoya-crossing.json";
 import type { Point } from "./network.ts";
 
@@ -158,16 +158,69 @@ export function support(
   paved: number,
   side = Math.sign(q),
 ) {
-  const height = rise(u, q);
+  // Integrate in tyre coordinates, including when only the leading edge
+  // has reached the ramp. Simpson weights also integrate each boundary.
+  // The difference between opposite edge means is the derivative of the
+  // area integral, even when the centre crosses a kink in the pavement.
+  const half = tread / 2,
+    reach = patchHalfLength(half, scale);
+  if (!(half > 0 && reach > 0)) return;
+  const angle = heading + steer,
+    c = Math.cos(angle),
+    s = Math.sin(angle),
+    a = reach * c,
+    b = reach * s,
+    d = half * s,
+    e = half * c;
+  const fl = rise(u + a + d, q + b - e),
+    f = rise(u + a, q + b),
+    fr = rise(u + a - d, q + b + e),
+    l = rise(u + d, q - e),
+    middle = rise(u, q),
+    r = rise(u - d, q + e),
+    bl = rise(u - a + d, q - b - e),
+    back = rise(u - a, q - b),
+    br = rise(u - a - d, q - b + e);
+  const ahead = fl + 4 * f + fr,
+    behind = bl + 4 * back + br;
+  let height = (ahead + behind + 4 * (l + 4 * middle + r)) / 36;
   if (!height) return;
-  const du = (rise(u + 0.08, q) - rise(u - 0.08, q)) / 0.16;
-  const dq = (rise(u, q + 0.08) - rise(u, q - 0.08)) / 0.16;
-  const c = Math.cos(heading),
-    s = Math.sin(heading);
-  patch.rise = height;
+  let along = (ahead - behind) / (12 * reach),
+    across = (fr + 4 * r + br - (fl + 4 * l + bl)) / (12 * half);
+  // A steep change of slope at a garage sill can fall between the three
+  // stations. Refine both axes only there and reuse the original samples.
+  if (
+    Math.max(Math.abs(f + back - 2 * middle), Math.abs(l + r - 2 * middle)) >
+    0.004
+  ) {
+    const sample = (x: number, y: number) =>
+      rise(u + x * a - y * d, q + x * b + y * e);
+    const frontEdge = ahead - 2 * f + 4 * (sample(1, -0.5) + sample(1, 0.5));
+    const rearEdge =
+      behind - 2 * back + 4 * (sample(-1, -0.5) + sample(-1, 0.5));
+    const centre = l + 2 * middle + r + 4 * (sample(0, -0.5) + sample(0, 0.5));
+    const left = sample(-0.5, -1) + sample(0.5, -1);
+    const right = sample(-0.5, 1) + sample(0.5, 1);
+    const strips =
+      left +
+      right +
+      2 * (sample(-0.5, 0) + sample(0.5, 0)) +
+      4 *
+        (sample(-0.5, -0.5) +
+          sample(-0.5, 0.5) +
+          sample(0.5, -0.5) +
+          sample(0.5, 0.5));
+    height = (frontEdge + rearEdge + 2 * centre + 4 * strips) / 144;
+    along = (frontEdge - rearEdge) / (24 * reach);
+    across =
+      (fr + br - fl - bl + 2 * (r - l) + 4 * (right - left)) / (24 * half);
+  }
+  const cs = Math.cos(steer),
+    sn = Math.sin(steer);
+  patch.rise = (patch.rise ?? 0) + height;
   patch.height += height;
-  patch.grade = du * c + dq * s;
-  patch.bank = dq * c - du * s;
+  patch.grade = (patch.grade ?? 0) + along * cs - across * sn;
+  patch.bank = (patch.bank ?? 0) + across * cs + along * sn;
   const m = (side * (lip(u + 0.08) - lip(u - 0.08))) / 0.16;
   const share =
     paved *

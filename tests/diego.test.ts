@@ -1,3 +1,4 @@
+import { checkRamp, rampEntry } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net, binary } from "./network-fixture.ts";
@@ -141,7 +142,13 @@ test("Diego · los dos rebajes comparten el perfil de las baldosas y el resto de
         patch: Patch = { height: 0, material: "asphalt" };
       diegoContact(p, p.yaw, patch, 0.2, 0.4, 1.2);
       near(patch.pavingShare!, d ? 1 : 0.5);
-      near(patch.height, diegoSlab(0, d) * (d ? 1 : 0.5));
+      checkRamp(
+        patch.height,
+        (q) => diegoSlab(0, d + q) * rampEntry(d + q),
+        0.4,
+        0.2,
+        1.2,
+      );
       if (d < 1) assert.ok(patch.bank! * s > 0);
       near(patchGrip(patch, true), d ? 0.49 : 0.55);
     }

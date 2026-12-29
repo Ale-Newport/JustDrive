@@ -516,7 +516,7 @@ export function alferezContact(
     station = a.station + t;
     depth = Math.sign(dx * tz - dz * tx) * Math.sqrt(squared);
   }
-  if (!nearest || depth < -0.22) return;
+  if (!nearest || depth < -0.44) return;
   // The walks run clockwise, with road on the right. Interpolate the
   // same longitudinal profile as the mesh, including the oblique corner.
   const { ps, i, tx, tz } = nearest;

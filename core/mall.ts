@@ -275,7 +275,8 @@ export function mallContact(
   if (!side || mallGap(r, u) > 3.2) return;
   const lip = (x: number) => kerbWidth(r, x, side);
   const d = Math.abs(q) - lip(u);
-  if (d < -0.24 || d > 6.05) return;
+  // Include a full projected tyre on either side of the ramp.
+  if (d < -0.44 || d > 6.24) return;
   const fade = (x: number) => smooth((3.2 - mallGap(r, x)) / 1.76);
   const height = (x: number, y: number) => {
     const depth = y * side - lip(x);

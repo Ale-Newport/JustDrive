@@ -1,3 +1,4 @@
+import { checkRamp } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -49,8 +50,10 @@ test("Rebajes · continuidad, reparto de adherencia, pendiente y cambio de signo
         pilarContact(p, heading, s, 0.23, steer, scale);
         return s;
       };
-      const before = patch(-0.2);
+      const before = patch(-0.28);
       assert.equal(before.rise, undefined);
+      // The leading edge is already on the blend before the hub is.
+      assert.ok(patch(-0.2).rise! > 0);
       let last = 0;
       for (let j = -20; j <= 108; j++) {
         const a = patch(j * 0.01);
@@ -79,7 +82,12 @@ test("Rebajes · continuidad, reparto de adherencia, pendiente y cambio de signo
         Math.abs(a.grade! + b.grade!) < 1e-8 &&
           Math.abs(a.bank! + b.bank!) < 1e-8,
       );
-      assert.ok(Math.abs(a.rise! - r.slab(u, 0.57)) < 1e-8);
+      checkRamp(
+        a.rise!,
+        (delta, du) => r.rise(u + du, r.side * (r.lip(u) + 0.57 + delta)),
+        Math.PI / 2,
+        0.23,
+      );
     }
 });
 

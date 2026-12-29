@@ -95,7 +95,7 @@ export function rampSupport(
   scale: number,
 ) {
   const depth = Math.abs(q) - half;
-  if (Math.abs(u) > 3.22 || depth < -0.185 || depth > 2.6) return;
+  if (Math.abs(u) > 3.42 || depth < -0.425 || depth > 2.84) return;
   const side = Math.sign(q);
   const weight = (t: number, d: number) =>
     ease(Math.abs(t), 3.18, 2.1) * ease(d, 2.6, 1.67);

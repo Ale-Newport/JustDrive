@@ -415,7 +415,7 @@ export function penichetContact(
   const side = y < penichetMid ? -1 : 1,
     edge = side < 0 ? -westLip : eastLip;
   const d = side * y - edge;
-  if (d < -0.21 || d > 2.42) return;
+  if (d < -0.44 || d > 2.64) return;
   const fade = (a: number, b: number) =>
     ease(Math.abs(a - penichetRow.u), 4.09, 3.35) * ease(b, 2.4, 1.94);
   support(

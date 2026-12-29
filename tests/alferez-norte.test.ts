@@ -1,3 +1,4 @@
+import { checkRamp, rampEntry } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
@@ -215,7 +216,14 @@ test("Alférez norte · los doce chasis detectan ambos labios de la isleta y pas
     for (const d of [0, 0.28, 0.84, 1.52]) {
       const patch: Patch = { height: 0, material: "asphalt" };
       schoolContact(offset(p, 0, d * sign), p.yaw, patch, 0.2);
-      near(patch.rise!, northSlab(u, d) * (d ? 1 : 0.5));
+      checkRamp(
+        patch.rise!,
+        (q) => northSlab(u, d + q) * rampEntry(d + q),
+        0,
+        0.2,
+        1,
+        0.0007,
+      );
       near(patch.pavingShare!, d ? 1 : 0.5);
     }
   }

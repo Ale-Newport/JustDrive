@@ -167,7 +167,7 @@ export function radialContact(
     const side = inner ? -l.sign : l.sign;
     const lip = (x: number) => (inner ? -innerLip(a, l, x) : outerLip(l, x));
     const d = q * side - lip(u);
-    if (d < -0.25 || d > 4.5) continue;
+    if (d < -0.44 || d > 4.74) continue;
     const fade = (x: number, y: number) =>
       ease(Math.abs(x - a.u), 5.25, 3.6) * ease(y, 4.5, 2.6);
     const rise = (x: number, y: number) => {

@@ -107,10 +107,24 @@ test("Las rampas de Hoya dan la misma cota, con pendiente y peralte opuestos al 
         close(a.grade!, -b.grade!);
         close(a.bank!, -b.bank!);
         close(a.rise!, b.rise!);
-        close(side * sample(-0.07, 0, j).bank!, a.grade!);
+        // A turned tyre rolls over its shorter axis. The slopes equal the
+        // change across the corresponding full dimension of the patch.
+        const slope = (span: number) =>
+          (lowLip * (1.5 - 0.5 * (span / 0.33) ** 2)) / 0.33;
+        // The curb itself also tapers slightly across the patch.
+        assert.ok(
+          Math.abs(side * sample(-0.065, 0, j).bank! - slope(s.tread)) <
+            0.00025,
+        );
+        assert.ok(
+          Math.abs(
+            sample(-0.065, (side * Math.PI) / 2, j).grade! -
+              slope(0.7 * s.tread),
+          ) < 0.00025,
+        );
         close(sample(0.26, 0, j).rise!, lowLip);
         assert.equal(sample(0.26, 0, j).material, "paving");
-        assert.equal(sample(-0.32, 0, j).rise, undefined);
+        assert.equal(sample(-0.39, 0, j).rise, undefined);
       }
     }
 });

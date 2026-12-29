@@ -216,7 +216,7 @@ export function riseRamp(
 ) {
   const { u, q } = frame(p, riseAxis);
   const d = Math.abs(q) - halfRise;
-  if (clear(u) > 3.1 || d < -0.24 || d > 5.6) return;
+  if (clear(u) > 3.34 || d < -0.44 || d > 5.84) return;
   const fade = (x: number, y: number) =>
     ease(clear(x), 3.1, 1.07) * ease(y, 5.6, 2.54);
   const rise = (x: number, y: number) => {

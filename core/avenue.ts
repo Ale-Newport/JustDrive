@@ -650,7 +650,7 @@ export function avenueContact(
     return side === 1 ? l.right : -l.left;
   };
   const d = q * side - lip(u);
-  if (d < -0.24 || d > 5) return;
+  if (d < -0.44 || d > 5.24) return;
   const fade = (x: number) => smooth((2.9 - crossSection(a, x).clear) / 1.9);
   const rise = (x: number, y: number) => {
     const depth = y * side - lip(x);

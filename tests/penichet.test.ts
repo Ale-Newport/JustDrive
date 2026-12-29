@@ -1,3 +1,4 @@
+import { checkRamp, rampEntry } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
@@ -105,7 +106,10 @@ test("Paso de las palmeras · contacto parcial, rebajes y adherencia de los dos 
     const p = penichetPoint(row.u, lip + Math.sign(lip) * 0.27);
     const patch: Patch = { height: 0, material: "asphalt" };
     dobleContact(p, p.yaw, patch);
-    near(patch.height, penichetSlab(row.u, 0.27));
+    checkRamp(
+      patch.height,
+      (q) => penichetSlab(row.u, 0.27 + q) * rampEntry(0.27 + q, 0.195),
+    );
     near(patchGrip(patch, true), 0.49);
   }
   const right = apronBounds(454)[1];

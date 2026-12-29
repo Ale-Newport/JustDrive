@@ -1,3 +1,4 @@
+import { checkRamp, rampEntry } from "./ramp-reference.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net, binary } from "./network-fixture.ts";
@@ -128,7 +129,17 @@ test("Lateral · las ruedas delanteras se apoyan en la rampa y siguen chocando c
       const p = terracePoint(u, -terraceWidth(u) - d);
       const patch: Patch = { height: 0, material: "asphalt" };
       schoolContact(p, p.yaw - Math.PI / 2, patch, 0.2, 0.3);
-      near(patch.rise!, terraceSlab(u, d) * (d ? 1 : 0.5));
+      checkRamp(
+        patch.rise!,
+        (q, du) => {
+          const t = d - q + terraceWidth(u) - terraceWidth(u + du);
+          return terraceSlab(u + du, t) * rampEntry(t);
+        },
+        -Math.PI / 2 + 0.3,
+        0.2,
+        1,
+        0.00085,
+      );
       near(patch.pavingShare!, d ? 1 : 0.5);
       if (d === 0.54) assert.ok(patch.grade! > 0.2);
     }

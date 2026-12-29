@@ -402,9 +402,9 @@ function rampContact(
     if (Math.abs(r.centre.x - p.x) > 11 || Math.abs(r.centre.z - p.z) > 11)
       continue;
     const { u, q } = frame(p, r.centre);
-    if (Math.abs(u) >= 3.18 || q * r.side < r.walk.half - 0.54) continue;
+    if (Math.abs(u) >= 3.42 || q * r.side < r.walk.half - 0.78) continue;
     const d = q * r.side - r.lip(u);
-    if (d <= -0.185 || d >= 3.8) continue;
+    if (d <= -0.425 || d >= 4.04) continue;
     support(
       u,
       q,

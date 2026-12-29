@@ -165,7 +165,7 @@ export function palmRamp(
   const d = Math.abs(q) - palmHalf;
   // The ramp ends behind this pavement. Do not apply a second lip
   // on the other side of the retaining wall in the service lane.
-  if (clear(u) >= 3.1 || d < -0.25 || d > 2.36) return;
+  if (clear(u) >= 3.34 || d < -0.44 || d > 2.36) return;
   const depth = palmDepth(u, Math.sign(q));
   if (d >= depth) return;
   const fade = (u: number, d: number) =>
