@@ -94,6 +94,25 @@ En la apertura más lenta, la primera cámara dedicó 3,645 s al entorno, 1,807 
 
 Para la segunda serie se amplió [el registro](../tools/startup-trace.mjs) para sumar por vista todas las llamadas de más de 2 ms antes de limitar la lista a las veinte más lentas. Durante la primera vista, las cuatro llamadas lentas a `texSubImage2D` ocuparon 189,7 y 188,0 ms en las dos aperturas. Las cinco consultas lentas de programa sumaron 17,8 y 16,5 ms. Un perfil nuevo puede reutilizar cachés del sistema. El primer arranque de más de 30 s sigue siendo un problema abierto. Se necesita aislar la preparación de los programas del firme y de la cabina en otros equipos.
 
+### Mapa móvil y frenada en Manuel de Falla
+
+La [comprobación en Chrome](../tools/check-menu-map.mjs) detectó diez lecturas de tamaño por dibujo a 760 px de ancho, por encima de las ocho que admitía el ensayo. La compilación posterior `index-D3ybSJ77` calcula el encuadre con dos lecturas y mantiene la misma referencia al acercar el mapa. A 390, 760, 761 y 1.360 px con densidades de uno y dos píxeles por punto, se midieron dos lecturas al dibujar y cuatro al acercar y redibujar. La mayor deriva del punto bajo el cursor fue inferior a 10⁻⁸ m en las coordenadas internas. Se comprobaron también 32 puntos de partida, la pintura, las torres de Las Ramblas y los patios.
+
+La [práctica con mando simulado](../tools/braking.mjs) no se detenía donde indicaba la grabación. La herramienta calculaba los pedales con el relieve sin aplicar la rasante de las carreteras. Se incorporó [la misma capa que carga la aplicación](../tools/load-network.mjs). No se modificaron los márgenes de evaluación. En Chrome, tras conducir en Hoya y completar la demostración, el compacto llegó a 18,8 km/h en la práctica, paró a 2,3 m de la rampa y cruzó a 13,7 km/h con 37 mm de compresión. El informe registró cero incidencias y se conservó tras recargar. Al repetir sin detenerse apareció el aviso de parada omitida.
+
+Con las rasantes cargadas se repitieron 96 arranques y frenadas de [carga por eje](../tools/axle-run.mjs) y 288 casos de [dirección directa](../tools/wheel-sweep.mjs). En [1.296 frenadas](../tools/arena-braking.mjs) en Hoya y Siete Palmas se compararon tríos de frenadas en seco, con lluvia de hasta 3 mm y con la misma lluvia suprimiendo la pintura. En las 432 comparaciones se prolongó la frenada con pintura mojada respecto a las otras dos. También pasaron 192 frenadas de [ABS](../tools/abs.mjs) en plano y 18 vistas de ruedas con los vehículos 0, 5 y 11. El atlas de luz volvió a coincidir al ejecutar `tools/skylight.mjs --check`.
+
+```sh
+node tools/check-menu-map.mjs
+node --import tsx tools/braking.mjs http://127.0.0.1:5189/
+node --import tsx tools/axle-run.mjs
+node --import tsx tools/wheel-sweep.mjs
+node --import tsx tools/abs.mjs
+for zona in --hoya --central --mall --avenue; do
+  node --import tsx tools/arena-braking.mjs "$zona"
+done
+```
+
 ## Examen, clases, mapa y cabina
 
 Revisión del 25 de diciembre de 2026, posterior a la 0.5.0. Está en la web, y las aplicaciones de Windows y macOS siguen en la 0.5.0. Explican los cambios las secciones de [examen y clases](ingenieria.md#examen-y-clases) y [auditoría del mapa](ingenieria.md#auditoría-del-mapa).
