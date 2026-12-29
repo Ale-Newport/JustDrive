@@ -1,5 +1,38 @@
 # Validación de JustDrive
 
+## Incorporación desde el pasillo a Diego
+
+El 29 de diciembre de 2026 se continuó desde `dd6bc39` con un [enlace curvo al acceso sur de la miniglorieta](ingenieria.md#salida-del-pasillo-hacia-diego). Pasaron 947 pruebas de Node, la compilación local con el aviso de tamaño de Vite y la comprobación de la malla de luz. Las [mediciones de la primera revisión](#apoyo-y-tráfico-en-donante-altruista) corresponden al trazado anterior.
+
+### Curva y frenada
+
+Con la nueva geometría, al muestrear cada 5 cm el giro sobre el relieve de la revisión anterior se obtuvo una inclinación transversal máxima del 7,46 %. Al suavizar el perfil a la entrada de Diego quedó en el 5,77 %. En 188711 la torsión máxima en el barrido cada 20 cm pasó de 4,91 a 4,08 mm y en 188712 pasó de 0,74 a 2,56 mm. Estas dos últimas comparaciones incluyen el cambio de trayectoria. En 35.052 posiciones de los seis itinerarios, la torsión máxima con el terreno general fue de 14,23 mm y con el perfil local, de 6,99 mm.
+
+Se realizaron 288 recorridos, 48 de ellos por la nueva salida. La desviación máxima del centro de la carrocería en ese giro fue de 0,81 m a 10 km/h y de 0,86 m a 14 km/h. Superó la tolerancia de 0,50 m del ensayo inicial de los tramos menos cerrados. Se conservó esa tolerancia para ellos. Para el giro nuevo se comprueban 0,90 m de desviación máxima y más de 1 m a los estacionados. En la incorporación hacia Guillermo se mantuvo el máximo de 1 m de desviación y también se exige ahora más de 1 m a los estacionados. La separación mínima medida fue de 1,23 m al salir hacia Diego y 1,31 m hacia Guillermo. Ninguna rueda tocó un bordillo en los recorridos ensayados. Queda por ajustar el seguimiento del volante de los vehículos largos y contrastar el radio real.
+
+Las 144 parejas de frenadas se repitieron con el perfil revisado. A 28 km/h sobre 3 mm de agua se midieron entre 4,71 y 6,22 m, con un aumento de entre 1,6 y 22,5 cm respecto a la misma prueba sin efecto de la pintura. A 28 km/h en seco, la distancia aumentó en 34 de las 36 parejas.
+
+### Vehículos en espera
+
+En la primera ejecución del nuevo giro con tráfico libre se detectaron cuatro alcances. El coche parado ante el ceda quedaba fuera del tramo que se comprobaba antes de girar. Con la detección ampliada, dieciséis escenarios con un vehículo esperando detrás de otro mantuvieron más de un metro de separación entre ellos. Otros dieciséis ensayos dejaron libre el acceso hasta el ceda y mantuvieron el disco ocupado. Se ensayaron ambos destinos, en seco y mojado. Se exigió en los dos grupos una espera superior a ocho segundos, la reanudación, pasos menores de 27 cm y cambios de orientación menores de 0,03 rad por actualización a 30 Hz.
+
+Con las mismas 72 semillas en cada estado del firme, el ensayo de tráfico libre completó los 592 recorridos en seco y los 600 en mojado. Sin contactos en 533.139 comparaciones de proximidad. Al cerrar la admisión a los 90 s quedaban 84 y 72 coches en la miniglorieta, que tardaron como máximo 45,8 y 39,4 s más en salir. La prueba de colas con frenada del jugador volvió a completar 864 pasos y la de cruce sin bloqueo, 768.
+
+### Geometría visible
+
+En las 48 vistas repetidas en Chrome se comprobaron 171.052 posiciones por configuración. De ellas, 6.192 corresponden a las ruedas en la nueva salida de los tramos 188711 y 188712. El máximo absoluto respecto a la malla de suelo en esos dos tramos fue de 0,26 mm. La silueta visible del coche transversal al salir hacia Guillermo fue del 87,34 % y del 86,87 % con calidad reducida. Desde el pasillo que da a Diego se conservó el 100 % en la posición de inspección. Se mantienen los [límites de la medición](#visión-hacia-los-accesos).
+
+### Prácticas en Chrome
+
+En la compilación local con `index--DnmK0Fz` se probaron el arranque, la parada, la espera hasta el segundo 17 del reloj de la práctica y la reanudación. Con tráfico alto y lluvia de hasta 3 mm a las 22 h se recorrieron 16 m en Donante, 18 m en Diego y 19 m en Violeta. Cada informe registró dos aceleraciones, dos frenadas, cero calados y cero incidencias. Son pruebas de aproximación. El recorrido completo por el giro se comprueba por separado con el controlador. Se repitió también la práctica corta con una frenada desde Donante y Diego, el semáforo de Hoya del Enamorado y el centro comercial de Siete Palmas. Los dos últimos informes registraron 29 m cada uno.
+
+Con la web compilada servida en el puerto 5189 se puede repetir la práctica larga. El nombre del módulo de entrada tras la URL debe corresponder a la compilación ensayada.
+
+```sh
+node tools/streaming.mjs http://127.0.0.1:5189/ index--DnmK0Fz --donante --pilar-drive --night
+node tools/streaming.mjs http://127.0.0.1:5189/ index--DnmK0Fz --pilar-south --pilar-drive --night
+```
+
 ## Apoyo y tráfico en Donante Altruista
 
 El 29 de diciembre de 2026 se reprodujeron el [ajuste de las filas](palmas.md#aparcamientos-de-donante-altruista), la miniglorieta y la malla de luz. Pasaron las cuatro pruebas de Python, Ruff para el extractor, 945 pruebas de Node y la compilación local con el aviso de tamaño de Vite. Respecto a `205495c` cambian 274 muestras de sombra del arbolado y ninguna altura en la malla de luz descomprimida. Esta malla usa el relieve general. El coche usa además el perfil local. [Método y comandos](ingenieria.md#calzada-y-aparcamientos-de-donante-altruista).

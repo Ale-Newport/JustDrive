@@ -628,6 +628,14 @@ Los [seis giros](../core/pilar-lanes.ts) usan curvas cúbicas parametrizadas por
 
 Para repetir las vistas con el servidor local de desarrollo, usar `node tools/park-front.mjs --saramago diegoPilarPlan diegoPilarTop diegoPilarTurn diegoPilarPlant diegoPilarStop`. Se pueden añadir `--night --rain` o `--low --night`. La vista de planta activa la [comprobación de alturas](../tools/check-pilar.mjs). En las herramientas que usan el selector de salidas se admiten `--pilar-south`, `--pilar-east`, `--pilar-west` y `--donante`.
 
+### Salida del pasillo hacia Diego
+
+El eje de 188710 cambiaba unos 53° al empezar 188711. La guía actual reparte esa curva a ambos lados de la unión y enlaza después con un giro a la derecha de radio aproximado de 4,94 m. La trayectoria cruza el extremo del tramo de enlace y termina 4,80 m dentro del acceso sur de la miniglorieta, en la parte común a las dos salidas y a 5,32 m del ceda. Al cambiar de tramo el tráfico suma esos 4,80 m al avance del paso de simulación para evitar que el coche retroceda al inicio del acceso.
+
+En los últimos metros de la salida se estrecha la franja de relieve que afecta al apoyo transversal. La referencia de este ajuste es la coordenada sur local de 21,7 m. La corrección máxima del 28 % se reduce al alejarse del eje, tanto hacia la miniglorieta como hacia los edificios. Es una interpolación del relieve disponible, sin una medición independiente de peralte.
+
+Las [pruebas del enlace](../tests/donante.test.ts) incluyen una parada a la entrada de la miniglorieta con el paso ocupado. Un segundo escenario coloca un coche esperando en el ceda. Antes de girar se comprueba que la cola ha rebasado la zona de incorporación. El tramo de comprobación se extiende hacia el norte hasta la coordenada sur local de 7 m. La maniobra usa el mismo acelerador, el freno y el intermitente que las demás guías de tráfico.
+
 ### Calzada y aparcamientos de Donante Altruista
 
 El [extractor](../geo/donante.py) usa las tres imágenes de la miniglorieta y el mismo PBF. En el sistema de Pilar, el origen de las plazas está 14,10 m al este y 12,13 m al sur. El eje longitudinal forma 0,916 rad hacia el sur desde el este. Son referencias de ajuste. La mediana transversal reduce la influencia de los coches y un segundo barrido recoge la parte corta que sobresale. Se elige como máximo una cresta por posición inicial. Se ajusta el paso de cada fila por separado, se descartan residuos de 14 cm o más y se vuelve a ajustar. Los anchos de cresta corresponden al 36 % de la prominencia en la señal suavizada. La anchura gráfica se decide aparte.
