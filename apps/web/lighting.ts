@@ -1,3 +1,4 @@
+import { sceneScale } from "./frame-budget.ts";
 import { mist, mistUniforms, projectBeams } from "./mist.ts";
 import type { Headlights } from "./headlights.ts";
 import { droplets, refraction, type windscreen } from "./weather.ts";
@@ -185,6 +186,7 @@ const composite =
   }`;
 
 export class Lighting {
+  scale = 1;
   private image: T.WebGLRenderTarget;
   private ao: T.WebGLRenderTarget;
   private quad: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>;
@@ -330,8 +332,13 @@ export class Lighting {
     head?: Headlights,
     street?: T.SpotLight[],
   ) {
-    const { x: w, y: h } = renderer.getDrawingBufferSize(this.size);
-    if (w < 2 || h < 2) return;
+    const { x, y } = renderer.getDrawingBufferSize(this.size);
+    if (x < 2 || y < 2) return;
+    const scale = sceneScale(x, y, this.scale),
+      w = Math.round(x * scale),
+      h = Math.round(y * scale);
+    if (w !== this.image.width || h !== this.image.height)
+      renderer.domElement.dataset.sceneSize = w + "x" + h;
     const u = this.visibility.uniforms;
     this.image.setSize(w, h);
     this.ao.setSize(Math.ceil(w / 2), Math.ceil(h / 2));

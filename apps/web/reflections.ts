@@ -42,6 +42,7 @@ export class StreetReflections {
     this.eye = new T.CubeCamera(0.17, 680, this.pending);
     this.eye.coordinateSystem = T.WebGLCoordinateSystem;
     this.eye.updateCoordinateSystem();
+    for (const face of this.eye.children) face.userData.streetOverview = 20;
     this.eye.layers.enable(2);
   }
   apply(model: T.Group, car = true) {
@@ -91,9 +92,14 @@ export class StreetReflections {
     t: number,
     speed: number,
     tunnel: boolean,
+    limited = false,
   ) {
     const interval =
-      Math.abs(speed) < 0.1 ? 0.085 : this.quality === 2 ? 0.015 : 0.031;
+      Math.abs(speed) < 0.1
+        ? 0.085
+        : this.quality === 2 && !limited
+          ? 0.015
+          : 0.031;
     if (this.strength.value && t >= this.last && t - this.last < interval)
       return;
     if (

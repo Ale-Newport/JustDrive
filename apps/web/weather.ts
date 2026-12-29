@@ -333,6 +333,7 @@ export class WetReflection {
   private rotation = new T.Quaternion();
   private anchor = new T.Vector3();
   constructor(private quality: number) {
+    this.view.userData.streetOverview = 28;
     this.target = new T.WebGLRenderTarget(
       quality === 2 ? 768 : 416,
       quality === 2 ? 432 : 234,
@@ -350,6 +351,7 @@ export class WetReflection {
     grade: number,
     level?: number,
     bank = 0,
+    limited = false,
   ) {
     // At a pause or seek, camera motion is independent of the clock.
     // In particular a change from the driver's seat to a low exterior
@@ -366,7 +368,7 @@ export class WetReflection {
       this.aggregate.update(this.wake, root.position);
     if (
       dt >= 0 &&
-      dt < (this.quality === 2 ? 0.032 : 0.065) &&
+      dt < (this.quality === 2 ? (limited ? 0.046 : 0.032) : 0.065) &&
       this.source.distanceToSquared(camera.position) <
         (dt === 0 ? 1e-10 : 0.16) &&
       this.anchor.distanceToSquared(root.position) < (dt === 0 ? 1e-10 : 4) &&

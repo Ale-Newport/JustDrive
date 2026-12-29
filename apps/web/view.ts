@@ -267,6 +267,8 @@ export class View {
       s.quality > 0 ? 7500 : max * 1.6,
     );
     this.scene.add(this.cam, this.root);
+    this.sideCamera.userData.streetOverview = 46;
+    this.rear.userData.streetOverview = 46;
     for (const camera of [this.cam, this.sideCamera, this.rear])
       camera.layers.enable(1);
     this.world = new World(net, s.quality, s.weather === 2);
@@ -1436,6 +1438,8 @@ export class View {
       );
       return;
     }
+    const limited = (this.lighting?.scale ?? 1) <= 0.9;
+    this.rows?.preview(x, z);
     this.stage?.("environment");
     this.reflections?.render(
       renderer,
@@ -1445,6 +1449,7 @@ export class View {
       t,
       car.v,
       tunnel,
+      limited,
     );
     if (world.ponds) {
       const lake = windAt(s.wind, s.seed, t, { x: 45835, z: 11039 });
@@ -1467,6 +1472,7 @@ export class View {
       grade,
       undefined,
       bank,
+      limited,
     );
     this.stage?.("mirrors");
     this.scan =
@@ -1550,6 +1556,7 @@ export class View {
       for (const side of [-1, 1] as const)
         this.alerts.get(side)!.value = blindSpot(car, actors, side) ? 1 : 0;
     } else this.lastMirror = -1;
+    this.rows?.finishPreview();
     this.stage?.("lighting");
     if (this.lighting)
       this.lighting.render(

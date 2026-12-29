@@ -177,6 +177,8 @@ import {
 } from "./state.ts";
 import { View, cameras } from "./view.ts";
 import { windSite, WindLesson } from "../../core/wind-lesson.ts";
+import { ReplayWake } from "./replay-wake.ts";
+import { FrameBudget } from "./frame-budget.ts";
 import { WheelWake } from "../../core/wheel-wake.ts";
 import { filmSetting } from "../../core/water.ts";
 import { relativeAir, windAt } from "../../core/wind.ts";
@@ -940,7 +942,10 @@ export async function drive(
     wiper,
     brake: u.brake > 0.55,
   });
-  const wake = water && !review ? new WheelWake() : undefined;
+  const budget = new FrameBudget();
+  const playback =
+    water && review && incident ? new ReplayWake(net, incident) : undefined;
+  const wake = playback?.film ?? (water ? new WheelWake() : undefined);
   if (view.world.reflection) view.world.reflection.wake = wake;
   if (water) report.water = { depth: 0, share: 0, drag: 0 };
   let aux: Window | null = null,
@@ -2463,9 +2468,10 @@ export async function drive(
     let actors: Participant[] = traffic.participants;
     if (review && incident) {
       t += dt;
-      const current = incident.frames.find(
+      const frameIndex = incident.frames.findIndex(
         (f) => f.time >= incident.frames[0].time + t,
       );
+      const current = incident.frames[frameIndex];
       if (!current) {
         finish();
         return;
@@ -2478,6 +2484,7 @@ export async function drive(
         !current.car.electrical
           ? restoreVehicle(current.car)
           : current.car;
+      playback?.show(frameIndex);
       actors = current.actors;
       view.world.riders = current.riders ?? [];
       view.world.arenaWalker = current.arenaWalker;
@@ -2631,6 +2638,8 @@ export async function drive(
     if (!review) view.distant = traffic.distant(c, t);
     stillActors = actors;
     stillTime = sceneTime;
+    if (view.lighting && s.adaptiveResolution)
+      view.lighting.scale = budget.frame(now);
     view.render(c, actors, sceneTime, powered && lights, wind);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);

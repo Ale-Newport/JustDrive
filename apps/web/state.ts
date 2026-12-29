@@ -113,6 +113,7 @@ const defaults = {
   fov: 66,
   seat: 0,
   quality: 1,
+  adaptiveResolution: true,
   scale: 100,
   keys: { ...actions },
   bindings: {} as Bindings,

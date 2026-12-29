@@ -1168,6 +1168,10 @@ async function menu(key: string) {
         label("light", "Tema claro") +
           label("scale", "Interfaz (%)", undefined, 80, 130) +
           label("quality", "Calidad", ["Baja", "Media", "Alta"]) +
+          label(
+            "adaptiveResolution",
+            "Ajustar resolución de la escena para buscar 60 FPS",
+          ) +
           label("fov", "Campo visual (°)", undefined, 42, 100) +
           label("seat", "Altura del asiento (cm)", undefined, -20, 20) +
           label("seatBack", "Asiento hacia atrás (cm)", undefined, -12, 18) +

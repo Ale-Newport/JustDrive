@@ -110,6 +110,13 @@ test("distancia al conductor y al ojo de la cámara con histéresis y cristal co
     assert.equal(glass.visible, true);
   }
   at(37, 49, false);
+  rows.preview(543, 311);
+  assert.ok(low.visible && !full[0].visible && glass.visible);
+  rows.finishPreview();
+  assert.ok(!low.visible && full[0].visible);
+  rows.preview(575, 311);
+  assert.ok(!low.visible && full[0].visible);
+  rows.finishPreview();
   at(43, 38, false);
   at(39, 44, true);
   at(34, 36, true);

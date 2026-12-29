@@ -432,6 +432,7 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
                   .sort((a, b) => a - b);
                 const p = (q) => +d[Math.ceil(q * d.length) - 1].toFixed(2);
                 r({
+                  scene: document.getElementById("view")?.dataset.sceneSize,
                   intervals: d.length,
                   rate: +((1000 * d.length) / (t - frames[0])).toFixed(2),
                   median: p(0.5),

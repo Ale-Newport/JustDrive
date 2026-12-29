@@ -182,6 +182,29 @@ export class RowModels {
     car.add(reduced);
     this.cars.set(car, { full, reduced });
   }
+  private restore: { full: T.Object3D[]; reduced: T.Group }[] = [];
+  // Auxiliary draws render several times fewer pixels per car. Reuse the
+  // same selection and return to the exact previous hysteresis state.
+  preview(x: number, z: number) {
+    for (const [car, entry] of this.cars) {
+      if (
+        !car.visible ||
+        entry.reduced.visible ||
+        (car.position.x - x) ** 2 + (car.position.z - z) ** 2 < 12 ** 2
+      )
+        continue;
+      this.restore.push(entry);
+      entry.reduced.visible = true;
+      for (const node of entry.full) node.visible = false;
+    }
+  }
+  finishPreview() {
+    for (const entry of this.restore) {
+      entry.reduced.visible = false;
+      for (const node of entry.full) node.visible = true;
+    }
+    this.restore.length = 0;
+  }
   update(x: number, z: number, eye: T.Vector3) {
     for (const [car, { full, reduced }] of this.cars) {
       if (!car.visible) continue;
