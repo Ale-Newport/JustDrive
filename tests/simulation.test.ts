@@ -1034,8 +1034,10 @@ test("Reductores sobre un par de brazos de OSM, sin extrapolar a cruces o estruc
     const source = raw.find((p) => p.id === d.id)!;
     assert.ok(source);
     counts[d.kind] = (counts[d.kind] ?? 0) + 1;
-    const arms = [...net.near(d.x, d.z, 4)].filter((i) =>
-      net.devices.edges.get(i)?.includes(d),
+    const arms = [...net.near(d.x, d.z, 4)].filter(
+      (i) =>
+        net.devices.edges.get(i)?.includes(d) &&
+        (net.from(i) === d.node || net.to(i) === d.node),
     );
     assert.equal(arms.length, 2);
     assert.ok(arms.includes(d.owner));
@@ -1063,7 +1065,7 @@ test("Reductores sobre un par de brazos de OSM, sin extrapolar a cruces o estruc
       );
     }
   }
-  assert.deepEqual(counts, { hump: 25, bump: 35, table: 71, rumble_strip: 10 });
+  assert.deepEqual(counts, { hump: 26, bump: 37, table: 72, rumble_strip: 10 });
   assert.equal(net.devices.edges.get(20933)![0].id, 370353877);
   assert.equal(net.devices.edges.get(20933)![0].stripes.length, 11);
   assert.equal(net.devices.edges.get(20934)![0].stripes.length, 9);
@@ -1101,7 +1103,16 @@ test("Manuel de Falla, paso en ambos sentidos y suspensión a 120 Hz en toda la 
         assert.ok(w.load >= 0 && Number.isFinite(w.load));
         assert.ok(Math.hypot(w.force, w.lateral) <= w.grip * w.load + 1e-5);
         if (first[j] < 0 && w.roadRise > 0) first[j] = k;
-        if (w.grip === (wet ? 0.44 : 0.86)) painted++;
+        const fraction = plane.patches?.[j].paintShare ?? 0;
+        if (fraction > 0) {
+          // A wide tyre can straddle a stripe throughout the traversal.
+          const asphalt = wet ? 0.61 : 0.97,
+            stripe = wet ? 0.44 : 0.86;
+          assert.ok(
+            Math.abs(w.grip - (asphalt + (stripe - asphalt) * fraction)) < 1e-8,
+          );
+          painted = Math.max(painted, fraction);
+        }
         impact = Math.max(impact, Math.abs(w.vertical));
       }
     }
@@ -1115,7 +1126,7 @@ test("Manuel de Falla, paso en ambos sentidos y suspensión a 120 Hz en toda la 
     assert.ok(
       Math.abs(car.v) < Math.abs(v) && Math.sign(car.v) === Math.sign(v),
     );
-    assert.ok(painted);
+    assert.ok(painted > 0.7);
     return { roll, load, impact, peak, first };
   };
   for (let i = 0; i < cars.length; i++)

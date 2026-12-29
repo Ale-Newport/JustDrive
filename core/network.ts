@@ -828,7 +828,11 @@ export class Network {
         else if (motorway) patch.rain = exposure(motorway, point.z);
         else if (mouth) patch.rain = this.portals.road(point, i);
         else if (way && way[8] < 0) patch.rain = 0;
-        patches.push(raised ? devicePatch(raised, point, p.yaw, patch) : patch);
+        patches.push(
+          raised
+            ? devicePatch(raised, point, p.yaw, patch, s.tread, steer, scale)
+            : patch,
+        );
       }
       return this.roadHeight(point, i);
     };
