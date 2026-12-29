@@ -201,41 +201,58 @@ export class Island {
   get h() {
     return this.canvas.clientHeight;
   }
+  // Resolve the frame once per projection. A draw must use the same
+  // dimensions for the canvas, labels and cursor, even at the breakpoint.
+  private get frame() {
+    const { w, h } = this;
+    let left = 0,
+      top = 145,
+      bottom = 0.44 * h;
+    if (w > 760) {
+      const style = getComputedStyle(this.canvas);
+      left = parseFloat(style.getPropertyValue("--rail")) || 0;
+      top = 0;
+      bottom = parseFloat(style.getPropertyValue("--dock")) || 0;
+    }
+    return {
+      w,
+      h,
+      cx: (w + left) / 2,
+      cy: (h + top - bottom) / 2,
+      availableWidth: w - left,
+      availableHeight: h - top - bottom,
+    };
+  }
   get cx() {
-    return (this.w + this.inset.left) / 2;
+    return this.frame.cx;
   }
   get cy() {
-    return (this.h + this.inset.top - this.inset.bottom) / 2;
-  }
-  // Pixels that the menu and the departure take from the map.
-  private get inset() {
-    const style = getComputedStyle(this.canvas),
-      size = (name: string) => parseFloat(style.getPropertyValue(name)) || 0;
-    return this.w > 760
-      ? { left: size("--rail"), top: 0, bottom: size("--dock") }
-      : { left: 0, top: 145, bottom: 0.44 * this.h };
+    return this.frame.cy;
   }
   fit() {
     this.center = { x: 31100, z: 27000 };
-    const { left, top, bottom } = this.inset;
+    const { availableWidth, availableHeight } = this.frame;
     this.scale = this.base = Math.min(
-      (this.w - left) / 56500,
-      (this.h - top - bottom) / 53500,
+      availableWidth / 56500,
+      availableHeight / 53500,
     );
     this.draw();
   }
   world(x: number, y: number) {
+    const { cx, cy } = this.frame;
     return {
-      x: this.center.x + (x - this.cx) / this.scale,
-      z: this.center.z + (y - this.cy) / this.scale,
+      x: this.center.x + (x - cx) / this.scale,
+      z: this.center.z + (y - cy) / this.scale,
     };
   }
-  zoom(k: number, x = this.cx, y = this.cy) {
-    const p = this.world(x, y);
-    this.scale = clamp(this.scale * k, this.base * 0.72, 12);
-    const q = this.world(x, y);
-    this.center.x += p.x - q.x;
-    this.center.z += p.z - q.z;
+  zoom(k: number, x?: number, y?: number) {
+    const { cx, cy } = this.frame;
+    const next = clamp(this.scale * k, this.base * 0.72, 12);
+    if (!(this.scale > 0 && next > 0)) return;
+    const difference = 1 / this.scale - 1 / next;
+    this.center.x += ((x ?? cx) - cx) * difference;
+    this.center.z += ((y ?? cy) - cy) * difference;
+    this.scale = next;
     this.draw();
   }
   focus(p: Point, scale = 0.65) {
@@ -283,7 +300,8 @@ export class Island {
       .slice(0, 10);
   }
   draw() {
-    const { canvas, net, scale: s, w, h } = this;
+    const { canvas, net, scale: s } = this;
+    const { w, h, cx, cy } = this.frame;
     if (!w || !h || !s) return;
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     if (
@@ -294,9 +312,6 @@ export class Island {
       canvas.height = Math.round(h * ratio);
     }
     const c = canvas.getContext("2d")!;
-    // Resolve the canvas layout once per draw. At island scale each
-    // getter would otherwise query the DOM for every projected endpoint.
-    const { cx, cy } = this;
     const X = (x: number) => cx + (x - this.center.x) * s,
       Y = (z: number) => cy + (z - this.center.z) * s;
     c.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -556,7 +571,7 @@ export class Island {
         y = Y(zz / 10);
       if (x < 0 || x > w || y < 0 || y > h) continue;
       const big = i < 3,
-        sz = (big ? 21 : i < 14 ? 17 : 15) * (w < 760 ? 0.76 : 1);
+        sz = (big ? 21 : i < 14 ? 17 : 15) * (w <= 760 ? 0.76 : 1);
       c.font = "600 " + sz + "px " + head;
       const words =
         name === "Las Palmas de Gran Canaria"
@@ -569,13 +584,13 @@ export class Island {
       const l = Math.max(...words.map((v) => c.measureText(v).width)) / 2;
       const lx =
           name === "Las Palmas de Gran Canaria"
-            ? w < 760
+            ? w <= 760
               ? x - 20
               : x + l + 19
             : x,
         ly =
           name === "Las Palmas de Gran Canaria"
-            ? w < 760
+            ? w <= 760
               ? y - 44
               : y - 7
             : y - 13;

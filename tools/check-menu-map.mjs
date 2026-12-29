@@ -99,7 +99,9 @@ try {
           layout = reads;
         const pixel = [width * 0.41, 258],
           before = map.world(...pixel);
+        reads = 0;
         map.zoom(2.4, ...pixel);
+        const zoomReads = reads;
         const after = map.world(...pixel);
         const drift = Math.hypot(after.x - before.x, after.z - before.z);
         map.start = { edge: 25535, t: 0.54 };
@@ -363,6 +365,7 @@ try {
           width,
           starts,
           layout,
+          zoomReads,
           drift,
           count,
           stripe,
@@ -399,7 +402,8 @@ try {
       assert.equal(r.recta, 14);
       assert.equal(r.bands, 4);
       assert.equal(r.stripe, 21);
-      assert.ok(r.layout <= 8 && r.drift < 1e-8);
+      assert.ok(r.layout <= 2 && r.zoomReads <= 4);
+      assert.ok(r.drift < 1e-8);
       assert.equal(r.count, 16);
       assert.equal(r.gap, false);
     }
