@@ -1238,7 +1238,7 @@ async function menu(key: string) {
     case "controls":
       show(
         "Controles",
-        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar. Desde el asiento, mantén 1 o 3 para consultar los lados. Con Alt izquierdo también puedes mirar sobre el hombro. Mantén 4, 5 o 6 para ampliar el espejo izquierdo, central o derecho.</p>" +
+        "<p>Pulsa una tecla de la lista para reasignarla. Las flechas también sirven para conducir. N selecciona punto muerto y P aparcamiento en automáticos. Arrastra para mirar. Desde el asiento, mantén 1 o 3 para consultar los lados. Mantén T para asomarte si no la has asignado a otra función. Con Alt izquierdo también puedes mirar sobre el hombro. Mantén 4, 5 o 6 para ampliar el espejo izquierdo, central o derecho.</p>" +
           btn("calibrate", "Calibrar dispositivos y palanca en H") +
           list(
             Object.entries(s.keys)

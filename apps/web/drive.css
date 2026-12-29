@@ -511,6 +511,16 @@
   padding: 0 4px;
   font-size: 1rem;
 }
+#sim:not(.cockpit) [data-touch="Peek"] {
+  display: none;
+}
+@media (max-width: 640px) {
+  #touch #manoeuvre.road .often button {
+    padding: 0 3px;
+    font-size: 0.95rem;
+  }
+}
+
 #manoeuvre:not(.open) .more {
   display: none;
 }

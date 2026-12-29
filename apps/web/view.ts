@@ -8,7 +8,7 @@ import {
   StreetRows,
   TrafficCars,
 } from "./traffic-cars.ts";
-import { HeadMotion } from "../../core/head-motion.ts";
+import { DriverReach, HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
 import type { FreeCamera } from "./free-camera.ts";
 import { wheelDegrees } from "../../core/steering.ts";
@@ -153,6 +153,8 @@ export class View {
   private glare = 0;
   private reverseLamp = new T.SpotLight(0xf4f7ff, 0, 8, 1.02, 0.54, 1.62);
   private head = new HeadMotion();
+  readonly reach = new DriverReach();
+  private reachShift = new T.Vector3();
   cabin = new T.Group();
   wheel = new T.Group();
   mirror = new T.WebGLRenderTarget(684, 180);
@@ -1237,8 +1239,20 @@ export class View {
           ),
         )
       : undefined;
-    const shift = (cam.position.z - cz) * dx - (cam.position.x - cx) * dz;
-    const fore = (cam.position.x - cx) * dx + (cam.position.z - cz) * dz;
+    let shift = (cam.position.z - cz) * dx - (cam.position.x - cx) * dz;
+    let fore = (cam.position.x - cx) * dx + (cam.position.z - cz) * dz;
+    if (mode === 1 && reference) {
+      // Apply the same offset in the tilted cabin frame and in world space.
+      // Keep the pillars fixed and use the displaced eye for mirror sightlines.
+      const lean = this.reach.offset(this.look, s.seatBack || 0);
+      shift += lean.side;
+      fore += lean.fore;
+      cam.position.add(
+        this.reachShift
+          .set(lean.side, 0, -lean.fore)
+          .applyQuaternion(reference),
+      );
+    }
     if (this.focus !== undefined && reference)
       inspectGlass(
         cam,

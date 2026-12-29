@@ -321,7 +321,9 @@ export async function drive(
           "</kbd></span>",
       )
       .join("") +
-    '</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 2 · Mirar la palanca　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><h3>Estado del coche</h3><p id="telemetry"></p></div></div></section>';
+    "</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 " +
+    (shortcut("KeyT") ? "T · Asomarse　 " : "") +
+    '2 · Mirar la palanca　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><h3>Estado del coche</h3><p id="telemetry"></p></div></div></section>';
   if (explore) {
     const hint = document.createElement("div");
     hint.id = "cameraHint";
@@ -894,7 +896,7 @@ export async function drive(
           ["reverse", "R", "Marcha atrás"],
           ["rightTurn", "↱", "Intermitente derecho"],
         ]) +
-        '<button class="fold" aria-label="Más mandos">Mandos</button></div></div>',
+        '<button data-touch="Peek" aria-label="Mantén para asomarte">Asomarse</button><button class="fold" aria-label="Más mandos">Mandos</button></div></div>',
     );
     sim.querySelector<HTMLElement>("#manoeuvre .fold")!.onclick = () =>
       $("manoeuvre").classList.toggle("open");
@@ -2504,6 +2506,11 @@ export async function drive(
               ? 1
               : undefined,
       dt,
+    );
+    view.reach.update(
+      keys.has("Peek") || (keys.has("KeyT") && shortcut("KeyT")),
+      dt,
+      view.mode === 1 && !view.free,
     );
     if (!drag && (view.mode === 1 || view.mode === 4)) {
       const assigned = Object.values(s.keys);

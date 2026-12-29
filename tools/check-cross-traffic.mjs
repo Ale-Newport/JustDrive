@@ -3,8 +3,14 @@ import * as T from "three";
 // Compare the approaching vehicle's opaque silhouette with the pixels
 // passing the same camera's depth test, without changing its materials.
 export function checkCrossTraffic(view, slot) {
-  const { scene, cam, renderer } = view,
-    actor = view.actors[slot];
+  const result = crossVisibility(view, view.actors[slot]);
+  if (!result.seen) throw Error(JSON.stringify(result));
+  return result;
+}
+
+// A fully obscured vehicle is a valid result for the driver's eye.
+export function crossVisibility(view, actor) {
+  const { scene, cam, renderer } = view;
   const w = renderer.domElement.width,
     h = renderer.domElement.height;
   const target = new T.WebGLRenderTarget(w, h);
@@ -49,7 +55,7 @@ export function checkCrossTraffic(view, slot) {
     renderer.autoClear = false;
     const seen = read(false),
       total = read(true);
-    if (!(total > 250 && seen > 0 && seen <= total))
+    if (!(total > 250 && seen <= total))
       throw Error(JSON.stringify({ total, seen }));
     return { seen, total, ratio: seen / total };
   } finally {

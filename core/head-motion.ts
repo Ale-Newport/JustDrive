@@ -33,3 +33,25 @@ export class HeadMotion {
     follow(this.fore, dt, clamp(-ax * 0.003, -0.024, 0.024), 14.2);
   }
 }
+
+// Deliberate motion is independent of inertial motion and camera damping.
+// The eye stays behind the wheel even with the seat fully forward.
+export class DriverReach {
+  private weight = { position: 0, speed: 0 };
+  update(held: boolean, dt: number, driving: boolean) {
+    if (!driving || !Number.isFinite(dt) || dt < 0 || dt > 0.35) {
+      this.weight.position = this.weight.speed = 0;
+      return;
+    }
+    follow(this.weight, dt, Number(held), 14);
+    if (!held && this.weight.position < 1e-5)
+      this.weight.position = this.weight.speed = 0;
+  }
+  offset(look: number, seatBack: number) {
+    const reach = this.weight.position;
+    return {
+      fore: reach * clamp(0.23 + seatBack / 100, 0, 0.2),
+      side: reach * 0.065 * Math.sin(look),
+    };
+  }
+}
