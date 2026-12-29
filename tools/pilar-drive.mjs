@@ -7,7 +7,12 @@ import { cars, vehicle, advance, gearRPM } from "../core/vehicle.ts";
 import { hullDistance, bodyCenter } from "../core/contact.ts";
 import { sackCurb } from "../core/parking.ts";
 import { pilarCars, pilarCentre, pilarWay, pilarLocal } from "../core/pilar.ts";
-import { pilarRoute, pilarTurns, pilarAccess } from "../core/pilar-lanes.ts";
+import {
+  pilarRoute,
+  pilarTurns,
+  pilarAccess,
+  aisleJoin,
+} from "../core/pilar-lanes.ts";
 import { radaRoute, radaTurns } from "../core/rada-lanes.ts";
 import { radaBar, radaCars } from "../core/pablo-rada.ts";
 import { reinaRoute, reinaTurns } from "../core/reina-lanes.ts";
@@ -105,6 +110,11 @@ function donanteRoutes() {
     route("pasillo", [
       ...entry.slice(0, 3),
       portion(entry[3], 0, entry[3].length - 9),
+    ]),
+    route("salida", [
+      portion(segment(188710), 8),
+      ...pilarAccess(188711, 188712).edges,
+      portion(pilarRoute("SW").edges[0], aisleJoin, 9.5),
     ]),
     route("donante", [approach, ...stop], approach.length + stop[0].length),
     route("oeste-este", [
@@ -394,8 +404,18 @@ for (const high of [false, true]) {
       assert.ok(
         results.every(
           (r) =>
-            r.error < (route.pilar === "acceso" ? 1 : 0.5) &&
-            r.gap > 0.38 &&
+            // Both aisle exits turn through more than 100 degrees.
+            // Check body tracking and parked clearance independently.
+            r.error <
+              (route.pilar === "acceso"
+                ? 1
+                : route.pilar === "salida"
+                  ? 0.9
+                  : 0.5) &&
+            r.gap >
+              (route.pilar === "salida" || route.pilar === "acceso"
+                ? 1
+                : 0.38) &&
             r.minimum > 1200 &&
             r.margin > 1.17,
         ),

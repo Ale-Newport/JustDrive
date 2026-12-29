@@ -82,6 +82,7 @@ import {
   pilarLane,
   pilarSignal,
   pilarAccess,
+  aisleJoin,
   donanteConflict,
   inPilar,
   PilarPriority,
@@ -769,6 +770,7 @@ export class Traffic {
       !courtGuide(net, i) &&
       !terraceEntry(i) &&
       Math.abs(i) !== serviceStraight &&
+      i !== 188710 &&
       net.way(i)[0] !== terraceWay &&
       !net.ramp.byEdge.has(i) &&
       !net.gc23.byEdge.has(Math.abs(i)) &&
@@ -1168,6 +1170,8 @@ export class Traffic {
         i === 56639 ||
         i === 56669 ||
         i === 56670 ||
+        i === 188711 ||
+        i === 188712 ||
         (i === 56608 && a.next === -188712) ||
         (i === -56604 && a.next === 188647 && d < 18)
       )
@@ -1228,7 +1232,8 @@ export class Traffic {
         miniEntry(a.next) ||
         pilarEntry(a.next) ||
         a.next === 224666 ||
-        a.next === 56631
+        a.next === 56631 ||
+        a.next === 188711
       )
         target = Math.min(
           target,
@@ -2304,7 +2309,9 @@ export class Traffic {
           const x = b.x - 46365.48,
             z = b.z - 10128.6;
           return (
-            z > 14 &&
+            // The common entry reaches into Diego. A car already waiting
+            // at the yield line still occupies the last part of this turn.
+            z > 7 &&
             z < 26 + Math.max(12, 4 * ("v" in b ? Number(b.v) || 0 : 0)) &&
             x > -3.1 - (z - 19) * 0.29 &&
             x < 4 &&
@@ -2529,7 +2536,12 @@ export class Traffic {
         } else {
           const overrun =
             (a.t - 1) * (curve?.length ?? length) +
-            (onVioleta(a.lane) ? a.lane.violeta.exit : 0);
+            (onVioleta(a.lane) ? a.lane.violeta.exit : 0) +
+            (i === 188712 &&
+            a.next === 56609 &&
+            a.lane?.edges[0].edge === 188711
+              ? aisleJoin
+              : 0);
           if (a.lane && ++a.lane.index === a.lane.edges.length)
             a.lane = undefined;
           a.passing = undefined;

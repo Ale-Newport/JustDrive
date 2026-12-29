@@ -462,7 +462,12 @@ const radaGrid = terrainGrid(
 );
 
 export function pilarHeight(net: Network, x: number, z: number, base: number) {
-  const [u, q] = pilarLocal({ x, z });
+  const [u, south] = pilarLocal({ x, z });
+  // The west aisle traverses the slope towards Diego. Taper the DEM
+  // window across the shared apron, including the end of the turn.
+  const apron =
+    ease(u, -11, 2) * ease(u, 24, 12) * ease(Math.abs(south - 21.7), 19, 5);
+  const q = blend(south, 21.7, 0.28 * apron);
   let prior = plazaHeight(net, u, q, reinaHeight(net, u, q, base));
   if (u > -110 && u < 40 && q > -25 && q < 70) {
     const weight =

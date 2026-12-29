@@ -9,6 +9,8 @@ import {
   aislePoint,
 } from "../core/donante.ts";
 import {
+  aisleJoin,
+  onPilar,
   pilarAccess,
   pilarRoute,
   pilarTurns,
@@ -227,4 +229,102 @@ test("Al doblar en los dos pasillos se frena detrás de la cola y se arranca al 
       assert.ok(gap > 0.45, JSON.stringify({ from, wet, gap }));
     }
   }
+});
+
+test("Salida a Diego · las dos curvas enlazan por tangencia antes del ceda", () => {
+  const turn = pilarAccess(188711, 188712)!;
+  let previous = net.point(188710, 1, true);
+  for (const arc of turn.edges) {
+    assert.ok(distance(previous, arc.position(0)) < 0.001);
+    for (let n = 0; n <= 100; n++) {
+      const p = arc.position(n / 100);
+      assert.ok(Math.abs(angle(previous.yaw - p.yaw)) < 0.035);
+      assert.ok(!sackCurb(vehicle(6, p), net.way(arc.edge)[0]));
+      previous = p;
+    }
+  }
+  for (const direction of ["SE", "SW"] as const) {
+    const l = pilarRoute(direction);
+    assert.ok(distance(previous, l.position(aisleJoin)) < 0.001);
+    assert.ok(Math.abs(angle(previous.yaw - l.position(aisleJoin).yaw)) < 0.01);
+    assert.ok(l.hold - aisleJoin > 5);
+  }
+});
+
+test("Al salir del pasillo se conserva la posición y se espera al despeje del disco", () => {
+  const seen = new Set<string>();
+  for (const wet of [false, true])
+    for (const occupied of [false, true])
+      for (let slot = 0; slot < 8; slot++) {
+        const traffic = new Traffic(net, 0, slot, wet);
+        const car: Traffic["agents"][number] = {
+          ...net.point(188710, 0.76, true),
+          t: 0.76,
+          edge: 188710,
+          slot,
+          v: 5,
+          indicator: 0,
+          target: 0.91,
+          done: false,
+          braking: false,
+          wait: 0,
+          next: 188711,
+        };
+        const entry = pilarRoute(slot % 2 ? "SE" : "SW");
+        const station = entry.hold - 3.54;
+        const leader = {
+          ...car,
+          ...entry.position(station),
+          slot: (slot + 3) % 8,
+          lane: entry,
+          v: 0,
+          edge: 56609,
+          t: station / entry.edges[0].length,
+          next: entry.edges[0].next!,
+        };
+        traffic.agents.push(car);
+        if (occupied) traffic.agents.push(leader);
+        let waited = 0,
+          joined = false;
+        for (let n = 0; n < 45 * 30; n++) {
+          const before = { ...car };
+          traffic.tick(
+            1 / 30,
+            n / 30,
+            n < 600 ? pilarPoint(1, 2) : pilarPoint(-42, 45),
+            n < 600 ? 56609 : 0,
+          );
+          assert.ok(distance(before, car) < 0.27);
+          assert.ok(Math.abs(angle(car.yaw - before.yaw)) < 0.03);
+          if (before.edge === 188712) assert.equal(car.indicator, 1);
+          if (occupied) {
+            assert.ok(
+              hullDistance(
+                car,
+                cars[trafficModel(slot)],
+                leader,
+                cars[trafficModel(leader.slot)],
+              ) > 1,
+            );
+            if (n < 600) {
+              assert.ok(car.edge === 188710 || car.edge === 188711);
+              if (car.edge === 188711 && car.v < 0.05) waited++;
+            }
+          }
+          const lane = car.lane;
+          if (onPilar(lane)) {
+            seen.add(lane.pilar);
+            joined = true;
+            if (n < 600) {
+              assert.ok(
+                !lane.index && lane.hold - car.t * lane.edges[0].length > 3.5,
+              );
+              if (car.v < 0.05) waited++;
+            }
+          } else if (joined) break;
+        }
+        assert.ok(waited > 240);
+        assert.ok(car.edge === -224666 || car.edge === 76364);
+      }
+  assert.deepEqual(seen, new Set(["SW", "SE"]));
 });

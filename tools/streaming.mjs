@@ -194,6 +194,17 @@ async function sectors(page) {
 // The final interval in metres is checked against the session report.
 function pilarPlan() {
   const has = (flag) => process.argv.includes(flag);
+  // Donante starts on the last straight before the STOP. Diego starts
+  // farther back and passes the mouth of Donante on the second launch.
+  if (has("--donante") || has("--pilar-south"))
+    return {
+      first: 10,
+      second: 14,
+      hold: "0.00",
+      end: "0.02",
+      range: [15, 21],
+    };
+
   if (has("--recta-down"))
     return {
       first: 21,

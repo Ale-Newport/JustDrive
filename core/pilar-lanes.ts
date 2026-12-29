@@ -192,6 +192,9 @@ export function pilarLane(edge: number, next: number, random: () => number) {
   const opts = starts[edge];
   if (opts) return pilarRoute(opts[Number(random() >= 0.5)]);
 }
+// The right turn from the west aisle finishes on the shared initial
+// straight of both south entries, before their common yield marking.
+export const aisleJoin = 4.8;
 const access = new Map<number, Lane>();
 // An arriving car at the one-way STOP turns north. The second throat
 // serves the parking aisle. AI uses the near-side turns to avoid cutting
@@ -282,15 +285,32 @@ export function pilarAccess(i: number, next: number) {
   } else if (i === 188711) {
     curve = [
       [
-        [12.42, 20.7],
-        [9.6, 20.73],
-        [6.62, 20.75],
-        [3.32, 20.8],
+        [13.05, 22.3064],
+        [12.24, 21.8268],
+        [11.315, 21.55],
+        [10.23, 21.55],
       ],
-      [[3.32, 20.8], [0.97, 20.82], [-1.94, 21.89], south],
+      [
+        [10.23, 21.55],
+        [8.36, 21.55],
+        [6.61, 21.8444],
+        [4.6852, 21.8444],
+      ],
+      [
+        [4.6852, 21.8444],
+        [3.0861, 21.8444],
+        [1.5859, 21.0703],
+        [0.6592, 19.7671],
+      ],
+      [
+        [0.6592, 19.7671],
+        [-0.2675, 18.4638],
+        [-0.506, 16.7926],
+        [0.0192, 15.2821],
+      ],
     ];
     edges = [188711, 188712];
-    cuts = [0, 9.1];
+    cuts = [0, 8.51];
   } else return;
   const motion = path(curve, pilarPoint);
   cuts.push(motion.lengthMetres);
@@ -329,6 +349,20 @@ const approach: Record<number, Parts> = {
       [-11.16, 53.01],
       [-8.54, 45.21],
       [-6.17, 38.26],
+    ],
+  ],
+  188710: [
+    [
+      [66.72, 91.2],
+      [49.54, 68.8933],
+      [32.36, 46.5867],
+      [15.18, 24.28],
+    ],
+    [
+      [15.18, 24.28],
+      [14.555, 23.4685],
+      [13.86, 22.786],
+      [13.05, 22.3064],
     ],
   ],
   56630: [
@@ -383,6 +417,10 @@ const defaults: Record<number, Turn> = {
   76363: "WE",
 };
 export function pilarPose(edge: number, t: number) {
+  if (edge === 188711 || edge === 188712)
+    return pilarAccess(188711, 188712)!.edges[edge === 188711 ? 0 : 1].position(
+      t,
+    );
   if (edge === 56631 || edge === 56632)
     return pilarAccess(56631, 56632)!.edges[edge === 56631 ? 0 : 1].position(t);
   if (edge === 56669 || edge === 56670)
