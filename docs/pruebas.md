@@ -1,5 +1,86 @@
 # Validación de JustDrive
 
+## Frenada de la 35 en Hoya del Enamorado
+
+Pruebas del 29 de diciembre de 2026 con Chrome y WebGL2 en el Mac de desarrollo. Se siguió la guagua desde la salida de su recorrido en el sentido 0, con pasos de 1/30 s. Las tres poses pertenecen a la arista 222416 de la calle Hoya del Enamorado. Al pasar por 346, 349 y 352 m de recorrido iba a 8,65, 8,17 y 7,69 m/s. El coche se coloca 13 m atrás sobre la misma guía. La distancia mínima entre envolventes fue de 5,81 m.
+
+![La tercera luz de freno de la 35 sobre el indicador de línea en Hoya](media/guagua-freno-hoya.jpg)
+
+Con Vite en el puerto 5173, ejecutar las seis combinaciones de [la prueba en curva](../tools/coach-turn.mjs). Sin opciones se usa la calidad alta, las 22:12, lluvia de 3 mm y luces de cruce. La opción de día selecciona las 14:12 en seco.
+
+```sh
+node --import tsx tools/coach-turn.mjs --low
+node --import tsx tools/coach-turn.mjs --low --day
+node --import tsx tools/coach-turn.mjs --medium
+node --import tsx tools/coach-turn.mjs --medium --day
+node --import tsx tools/coach-turn.mjs
+node --import tsx tools/coach-turn.mjs --day
+```
+
+Se probaron cinco cámaras por pose, detrás, delante, ambos lados y el asiento del conductor. La [máscara de profundidad](../tools/check-coach.mjs) clasifica los triángulos de las cuatro cubiertas y 33 zonas de iluminación. Cada grupo de cinco cámaras debe reunir las 37 etiquetas. En las dos vistas traseras se compara cada uno de los once pilotos rojos con la misma imagen sin frenar. El tiempo, los faros, la posición de las ruedas y la suspensión se mantienen. Se mide el color de la imagen final en una escala de 0 a 255.
+
+En la versión anterior faltaba el piloto central alto en las doce imágenes traseras de calidad media. Su lente quedaba detrás de la cubierta. Con lluvia, el menor aumento medio del canal rojo en los otros diez pilotos era de 9,11 niveles. Se adelantó la lente hacia el exterior, se separaron marco, material rojo y emisores, y se ajustó el brillo frontal para el dibujo sin HDR.
+
+| Calidad | Resolución | Mínimo de píxeles del piloto central | Menor aumento rojo en seco | Menor aumento rojo con lluvia | Mayor luminancia media de las cuatro zonas delanteras con lluvia |
+|---|---|---:|---:|---:|---:|
+| Baja | 1020 × 606 | 117 | 122,97 | 36,79 | 211,66 |
+| Media | 1360 × 808 | 234 | 121,59 | 32,46 | 232,96 |
+| Alta | 1360 × 808 | 234 | 131,00 | 34,28 | 233,00 |
+
+Pasaron las 90 vistas. Se detectaron las once zonas rojas en las 36 imágenes desde atrás o desde cabina. Cada cubierta del lado observado sumó al menos 1.251 píxeles. En Mimosa se repitieron 36 vistas de la parada 454, en tres distancias y las tres calidades, con y sin luces y con cámara interior y exterior. Para repetir, utilizar `node tools/lighting-coach.mjs 2 faros` cambiando 2 por 1 y 0. Es una comparación de imágenes de la simulación. Sigue pendiente medir otras GPU y contrastar la distribución de luz con referencias fotométricas.
+
+### Apoyo de las líneas 24, 26 y 35
+
+La [prueba de carga](../tests/coach-contact.test.ts) verifica 405 combinaciones de pendiente, peralte, torsión y aceleración. Se verifica además que dos huellas sobre pintura mojada limitan más la frenada bajo el eje cargado. En la guía de Pintor Felo Monzón se varía la carga delantera manteniendo fijas las marcas. Cambia la fracción de pintura en más de veinte muestras delanteras y se mantiene la trasera.
+
+En cinco recorridos en seco y mojado se examinaron 1.500 poses, 540 con freno y velocidad superior a 1 m/s, 351 de ellas con dirección superior a 0,08 rad en valor absoluto. En 162 poses la guagua estaba inclinada para el acceso a la parada. En los 6.000 apoyos, la diferencia máxima entre el punto inferior de la cubierta y su plano local fue de 1,5 × 10⁻⁸ m. El acortamiento del radio vertical estuvo entre 6,08 y 15,04 mm. Esa tolerancia mide la coherencia entre dos cálculos internos. El [modelo de carga](ingenieria.md#carga-de-las-guaguas-y-movimiento-de-cabina) necesita contraste con datos externos.
+
+## Visibilidad al salir de Donante Altruista
+
+[Prueba en cabina](../tools/donante-sight.mjs) con el compacto escuela mirando 0,92 rad a la izquierda, como al mantener **1**. Se colocó el coche en seis posiciones de la guía 56669. La distancia se mide desde el plano delantero del paragolpes hasta la proyección longitudinal del nodo de STOP 12047756777. La marca real y los márgenes de detención sobre el terreno siguen pendientes de comprobación.
+
+La tabla muestra el porcentaje de la silueta opaca del turismo de Diego que se ve en pantalla con la cabina completa. En cada pareja se lee primero la postura normal y después el avance con **T**. El turismo se fija al 35 % del tramo 56607. Se conserva el compacto estacionado de la escena y luego se sustituye, solo para la prueba, por un SUV de 4,95 m y una furgoneta de 4,76 m.
+
+| Distancia al nodo | Compacto | SUV grande | Furgoneta |
+|---|---:|---:|---:|
+| 3,00 m | 7,5 → 8,0 | 0,6 → 0,5 | 0,0 → 0,0 |
+| 2,00 m | 17,0 → 19,3 | 2,0 → 3,5 | 3,2 → 4,7 |
+| 1,30 m | 24,8 → 26,8 | 8,1 → 10,5 | 9,6 → 11,9 |
+| 0,80 m | 30,8 → 33,1 | 14,6 → 16,6 | 15,2 → 17,2 |
+| 0,40 m | 35,9 → 38,6 | 19,3 → 21,4 | 19,5 → 21,9 |
+| 0,15 m | 39,4 → 42,3 | 22,2 → 24,7 | 22,3 → 25,4 |
+
+El montante delantero oculta distintas partes del coche según su posición en Diego. Sin cabina, al 72 % del tramo, se ve el 100 % del turismo. Con cabina y a 0,80 m del nodo se ve el 79,8 % en posición normal y el 65,5 % al asomarse. Al 84 % del tramo, a 3 m del nodo, se pasa del [83,5 %](media/donante-montante.jpg) al [96,9 %](media/donante-mirada.jpg). Cambiar de postura permite inspeccionar la zona que antes quedaba tapada. No siempre aumenta la porción visible.
+
+En la misma prueba se colocó una guagua de 10,4 m como segundo tipo de vehículo transversal. Al 35 % del tramo, con furgoneta aparcada y a 3 m del nodo, se ve el 63,1 % de la silueta en cuadro frente al 0 % del turismo. La guagua de ensayo no acredita un servicio de línea por ese acceso. Los tres objetos de prueba están inmóviles en cada toma. La comparación descarta las superficies transparentes del vehículo y solo cuenta la silueta proyectada dentro del encuadre. Mide geometría, sin evaluar tiempos de reacción ni reconocer objetos en movimiento.
+
+Se midieron 160 vistas en seco y 160 con lluvia nocturna. La mayor variación de silueta visible entre ambas ejecuciones fue de 0,235 puntos porcentuales. La distancia mínima entre las envolventes comprobadas fue de 20,1 cm. Se incluyen los dos extremos del ajuste longitudinal del asiento a 15 cm del nodo. Con el ajuste central, el ojo avanzó 20 cm y se desplazó 5,17 cm hacia la izquierda. La matriz de la cabina se mantuvo fija con una diferencia máxima de 2,3 × 10⁻¹⁶ por componente en seco. Se comprobó el retorno de la mirada al soltar el mando y el límite de recorrido entre 24 y 144 FPS en [pruebas de integración temporal](../tests/head-motion.test.ts).
+
+```sh
+# Con npm run dev en el puerto 5173
+node tools/donante-sight.mjs
+node tools/donante-sight.mjs --night
+# Contra la compilación servida en el puerto 5189
+node tools/driver-reach.mjs http://127.0.0.1:5189/
+```
+
+### Gotas sobre las dos ventanillas
+
+La [comparación de la imagen con el cristal seco y mojado](../tools/check-door-rain.mjs) utiliza el mismo fotograma dos veces. Se cambia solo el agua sobre las puertas. La escena conserva la lluvia exterior, el parabrisas y los faros. Una segunda pasada dibuja la geometría de los cristales sobre el búfer de profundidad. Se cuenta como cambio una diferencia de tres o más niveles en el canal verde de 8 bits.
+
+Se probaron cuatro ángulos de mirada, ±0,92 y ±1,45 rad, desde el asiento y al asomarse. Pasaron las 48 vistas. En la columna exterior se indica el máximo de píxeles cambiados fuera de la máscara de las lunas por vista. El recuento fuera de la máscara quedó por debajo del 0,50 % del recuento dentro del cristal.
+
+| Calidad | Hora | Porcentaje de la ventanilla visible que cambió | Máximo exterior |
+|---|---|---:|---:|
+| Baja | 14:12 | 6,40–9,96 % | 4 |
+| Media | 14:12 | 5,75–7,47 % | 53 |
+| Alta | 14:12 | 5,84–7,81 % | 48 |
+| Baja | 22:12 | 3,56–4,02 % | 8 |
+| Media | 22:12 | 4,79–6,81 % | 44 |
+| Alta | 22:12 | 4,78–6,77 % | 29 |
+
+Para repetir, ejecutar `node tools/donante-sight.mjs --panes` con Vite activo. Añadir `--night` para la noche, y `--low` o `--medium` para las otras calidades. Las [pruebas del abrigo](../tests/rainfall.test.ts) cubren viento cruzado, cambio de sentido, tableros solapados, secado y reinicio del reloj. Queda por contrastar la distribución de gotas con observaciones reales.
+
 ## Asfalto mojado desde cabina
 
 Ensayo local del 29 de diciembre de 2026 con Chrome en el Mac de desarrollo. Se usaron el compacto de escuela, lluvia con ajuste de 3 mm, limpiaparabrisas y la cámara del conductor. La fecha simulada fue el 12 de julio de 2026, a las 14:12 y a las 22:12. La [sonda de conducción](../tools/wet-drive.mjs) reproduce en el navegador estados del vehículo calculados a 120 Hz con el modelo de suspensión, las superficies y las cargas de las ruedas. No se generó tráfico en movimiento.

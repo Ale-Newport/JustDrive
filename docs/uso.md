@@ -337,6 +337,10 @@ En la web, abre **Conducción libre → Punto de partida**. Para practicar la in
 
 ![Vista del STOP en la salida de Donante Altruista del simulador](media/pilar-donante.jpg)
 
+Con el coche detenido, mantén **1** para mirar por la ventanilla izquierda. Pulsa y suelta **T** sin soltar **1** y observa el hueco junto al vehículo aparcado. El montante puede ocultar otra parte de la calle al cambiar de posición. Las [pruebas de visibilidad](pruebas.md#visibilidad-al-salir-de-donante-altruista) muestran cómo cambia la vista. Si activas la lluvia, fíjate en las gotas que permanecen en la ventanilla cuando pasa la escobilla por el parabrisas.
+
+![Vista de la esquina de Donante al asomarse con lluvia](media/donante-ventanilla.jpg)
+
 Puedes empezar más cerca del disco con **Diego Betancor Suárez · Hacia Virgen del Pilar**. Para llegar desde el oeste elige **Virgen del Pilar · Hacia Guillermo Santana Rivero** y desde el este **Guillermo Santana Rivero · Hacia Diego Betancor Suárez**. Activa tráfico y lluvia para comparar la visibilidad de las líneas de cesión en los tres accesos.
 
 Si sales desde **Diego Betancor Suárez · Hacia Virgen del Pilar**, busca el [edificio triangular](palmas.md#cubiertas-de-diego-y-edificio-triangular-de-virgen-del-pilar) a tu izquierda, justo antes del disco. Desde la cabina se ve el murete de piedra entre la acera y la parcela. En la vista exterior se distingue el borde claro de la cubierta.
@@ -1087,7 +1091,7 @@ La opción **Volante directo** es para un eje de volante calibrado con ambos top
 
 La pausa muestra el ángulo y una estimación del par antes de la asistencia de dirección. El informe conserva el tiempo de uso directo y los máximos absolutos. El simulador no manda fuerzas al periférico. La conexión con volantes reales sigue pendiente de prueba.
 
-En la web, mantén **1** para mirar a la izquierda o **3** para mirar a la derecha en cabina. Añade **Alt izquierdo** para mirar sobre el hombro y suelta para volver al frente. En el asiento del conductor, mantén **4**, **5** o **6** para acercar la vista al espejo izquierdo, al central o al derecho. Al soltar la tecla, la vista regresa al encuadre anterior. Una tecla reasignada a la conducción tiene prioridad. También puedes arrastrar para mirar. Para reducir el balanceo, desactiva **Movimiento de cabeza por aceleración**.
+En la web, mantén **1** para mirar a la izquierda o **3** para mirar a la derecha en cabina. Añade **Alt izquierdo** para mirar sobre el hombro y suelta para volver al frente. Mantén **T** para asomarte desde el asiento del conductor. Puedes combinarlo con la mirada lateral o arrastrar la vista. Al soltar **T** vuelves a la posición del asiento. En conducción libre con pantalla táctil, mantén **Asomarse** en la fila de mandos de cabina. En el asiento del conductor, mantén **4**, **5** o **6** para acercar la vista al espejo izquierdo, al central o al derecho. Al soltar la tecla, la vista regresa al encuadre anterior. Una tecla reasignada a la conducción tiene prioridad. También puedes arrastrar para mirar. Para reducir el balanceo, desactiva **Movimiento de cabeza por aceleración**.
 
 Los retrovisores admiten ajuste angular en Configuración. El asiento se puede desplazar vertical y longitudinalmente. Pulsa U para largas, G para antiniebla y L para cruce. La pantalla central muestra la navegación y una estimación térmica del vehículo. Al arrastrar la mirada hacia abajo se ven los mandos inferiores.
 
