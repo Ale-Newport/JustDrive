@@ -178,6 +178,53 @@ test("Medianeras · se mantiene el cerramiento sin acristalar dentro del edifici
       saved > 45000,
   );
 });
+test("Mimosa · el vidrio detallado conserva el edificio, la fila y el vano del nivel compacto", (t) => {
+  const city = net.palmas!.city.additions;
+  let panes = 0,
+    houses = 0,
+    facades = 0;
+  for (const k of [285 * 512 + 62, 286 * 512 + 62]) {
+    const shared = partyWalls(city, k);
+    for (const raw of city[k] ?? []) {
+      const lo = geometry(raw, false, shared.get(raw)),
+        hi = geometry(raw, true, shared.get(raw));
+      const front = lo.getAttribute("front"),
+        pane = hi.getAttribute("pane");
+      if (!front || !pane) continue;
+      const keys = new Set<number>();
+      for (let i = 0; i < front.count; i += 3) {
+        const w = front.getZ(i) * 0.01;
+        if (!w || front.getX(i) >= 32768) continue;
+        const seed = front.getX(i) >> 5;
+        const h = Math.floor(front.getW(i) / 32) * 0.1;
+        const grid = wallLayout(w, h, h);
+        for (let bay = 0; bay < grid.bays; bay++)
+          for (let row = 0; row < grid.rows; row++)
+            keys.add(seed + 1024 * (32 * row + bay));
+        facades++;
+      }
+      let n = 0;
+      for (let i = 0; i < pane.count; i += 3) {
+        if (pane.getZ(i) < 0.005 || pane.getX(i) >= 0 || pane.getX(i) === -1)
+          continue;
+        const seed = Math.round(-32767 * pane.getX(i)) - 1;
+        const code = Math.round(-32767 * pane.getY(i)) - 1;
+        assert.ok(
+          keys.has(seed + 1024 * code),
+          JSON.stringify({ seed, code, wall: raw.slice(0, 3) }),
+        );
+        n++;
+      }
+      if (n) houses++;
+      panes += n;
+      hi.dispose();
+      lo.dispose();
+    }
+  }
+  t.diagnostic(JSON.stringify({ houses, facades, panes }));
+  assert.ok(panes > 1000 && houses > 32);
+});
+
 test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posición de las persianas", (t) => {
   const rows: number[][] = JSON.parse(
       new TextDecoder().decode(binary("tiles/45_11")),
@@ -233,7 +280,7 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
           if (
             w > 9 &&
             row === 2 &&
-            Math.abs(((bay + 0.5) * w) / bays - w / 2) < 1.5
+            Math.abs(((bay + 0.5) * w) / bays - w / 2) - 0.97 < 1.66
           )
             continue;
           expected.push(seed + 1024 * (32 * row + bay));
@@ -271,12 +318,64 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
       patterns: patterns.size,
     }),
   );
-  assert.equal(windows, 306);
+  assert.equal(windows, 294);
   assert.equal(balconies, windows);
   assert.equal(upper, 140);
   assert.equal(shutters.size, 14);
   assert.ok(patterns.size > 48);
 });
+test("Hoya · los seis huecos permiten llegar al vidrio sin atravesar una barandilla", (t) => {
+  const blocks: number[][] = JSON.parse(
+    new TextDecoder().decode(binary("tiles/45_11")),
+  );
+  const ray = new T.Raycaster();
+  let doors = 0,
+    clear = 0;
+  for (const near of [false, true])
+    for (const raw of blocks.filter(hoyaBlock)) {
+      const g = geometry(raw, near),
+        p = g.getAttribute("position"),
+        pane = g.getAttribute("pane");
+      const mesh = new T.Mesh(
+        g,
+        new T.MeshBasicMaterial({ side: T.DoubleSide }),
+      );
+      const point = (i: number) => new T.Vector3().fromBufferAttribute(p, i);
+      for (let i = 0; i < p.count; i += 3) {
+        if (pane.getX(i) !== -1 || pane.getZ(i) >= -0.005) continue;
+        doors++;
+        const a = point(i),
+          b = point(i + 1),
+          centre = a.clone().lerp(b, 0.5);
+        const step = point(i + 8).lerp(point(i + 10), 0.5);
+        const outward = step.clone().sub(centre).setY(0).normalize();
+        assert.ok(Math.abs(centre.y - step.y - 0.032) < 0.001);
+        assert.ok(p.getY(i + 2) - step.y > 2.14);
+        for (const u of [0.05, 0.23, 0.77, 0.95]) {
+          for (const h of [0.48, 0.91, 1.32, 1.83]) {
+            const start = a
+              .clone()
+              .lerp(b, u)
+              .setY(step.y + h)
+              .addScaledVector(outward, 1.2);
+            ray.set(start, outward.clone().negate());
+            const hit = ray.intersectObject(mesh)[0];
+            assert.ok(
+              hit && Math.abs(hit.distance - 1.2) < 0.005,
+              JSON.stringify({ centre, u, h, hit: hit?.distance }),
+            );
+            clear++;
+          }
+        }
+      }
+      mesh.material.dispose();
+      g.dispose();
+    }
+  t.diagnostic(JSON.stringify({ doors, clear }));
+  assert.equal(doors, 12);
+  assert.equal(clear, 192);
+});
+
 test("Portales · altura del vidrio sobre el terreno inclinado a ambos lados de la entrada", (t) => {
   const city = net.palmas!.city.additions;
   const styles = new Array(entranceTypes.length).fill(0);

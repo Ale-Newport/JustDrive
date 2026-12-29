@@ -15,6 +15,7 @@ import {
 } from "../../core/home.ts";
 import { member } from "./matias.ts";
 import type { Batch, V } from "./world.ts";
+import { buried } from "../../core/bumps.ts";
 import type { Network } from "../../core/network.ts";
 type Frame = (u: number, v: number, h: number) => V;
 
@@ -498,6 +499,8 @@ export function frontage(
   top: number,
   base: number,
   entrance: boolean,
+  net: Network,
+  trim = true,
 ) {
   const p = (u: number, h: number, d: number) => f(u, h, d * sign);
   const face = (
@@ -510,46 +513,127 @@ export function frontage(
   ) => b.quad(p(u, y, d), p(v, y, d), p(v, Y, d), p(u, Y, d), c);
   const ledge = (u: number, v: number, y: number, d: number, c: number) =>
     b.quad(p(u, y, 0), p(v, y, 0), p(v, y, d), p(u, y, d), c);
-  face(0, w, top - 0.24, top + 0.39, 0.014, 0xf6e1bb);
-  face(0, w, top, top + 0.39, -0.17, 0xab8063);
-  b.quad(
-    p(0, top + 0.39, 0.05),
-    p(w, top + 0.39, 0.05),
-    p(w, top + 0.39, -0.22),
-    p(0, top + 0.39, -0.22),
-    0xffedc9,
-  );
-  if (w < 2) return;
-  for (const u of [0.067, w - 0.067]) {
-    face(u - 0.062, u + 0.062, base, top - 0.22, 0.071, 0xf8e4c3);
-    b.beam(p(u, base, 0.094), p(u, top - 0.19, 0.094), 0.039, 0xbfb39f);
-  }
-  for (let i = 1; i <= 2; i++) {
-    const y = top - i * 3.15;
-    face(0, w, y - 0.16, y + 0.013, 0.062, 0xf1dfc2);
-    ledge(0, w, y + 0.013, 0.07, 0xfdf1d9);
+  if (trim) {
+    face(0, w, top - 0.24, top + 0.39, 0.014, 0xf6e1bb);
+    face(0, w, top, top + 0.39, -0.17, 0xab8063);
+    b.quad(
+      p(0, top + 0.39, 0.05),
+      p(w, top + 0.39, 0.05),
+      p(w, top + 0.39, -0.22),
+      p(0, top + 0.39, -0.22),
+      0xffedc9,
+    );
+    if (w < 2) return;
+    for (const u of [0.067, w - 0.067]) {
+      face(u - 0.062, u + 0.062, base, top - 0.22, 0.071, 0xf8e4c3);
+      b.beam(p(u, base, 0.094), p(u, top - 0.19, 0.094), 0.039, 0xbfb39f);
+    }
+    for (let i = 1; i <= 2; i++) {
+      const y = top - i * 3.15;
+      face(0, w, y - 0.16, y + 0.013, 0.062, 0xf1dfc2);
+      ledge(0, w, y + 0.013, 0.07, 0xfdf1d9);
+    }
   }
   if (!entrance) return;
   const x = w * 0.5;
-  face(x - 1.42, x + 1.42, base, base + 2.94, 0.054, 0x60564a);
+  // Only the street faces meet the tiled walk. The rear opens onto the
+  // lower terrain mesh. Keep the lintel under the belt course on both.
+  const [X, , Z] = p(x, 0, 0);
+  const street = frame({ x: X, z: Z }, homeSite).q > -20;
+  const rise = 0.15;
+  const edge = (offset: number) => {
+    const [a, , c] = p(x + offset, 0, street ? 0.34 : 0.96);
+    if (street) return net.height(a, c) + 0.147;
+    // In these three back yards the substrate is the uncut 5 m grid.
+    // Interpolate on the drawn diagonal, not on the road height field.
+    const u = Math.floor(a / 5) * 5,
+      v = Math.floor(c / 5) * 5;
+    const s = (a - u) / 5,
+      t = (c - v) / 5;
+    const h = (i: number, j: number) => net.height(i, j) - buried(net, i, j);
+    const y =
+      h(u, v) * (1 - Math.max(s, t)) +
+      h(u + 5, v + 5) * Math.min(s, t) +
+      (s > t ? h(u + 5, v) * (s - t) : h(u, v + 5) * (t - s));
+    return y + 0.047 + 2 * rise;
+  };
+  const floor = Math.max(edge(-0.98), edge(0), edge(0.98));
+  const foot = base - 0.72;
+  face(x - 1.42, x + 1.42, foot, base + 2.94, 0.054, 0x60564a);
   const glass = b.xyz.length;
-  face(x - 0.83, x + 0.83, base, base + 2.65, 0.123, 0x294350);
+  face(x - 0.83, x + 0.83, floor + 0.032, base + 2.55, 0.123, 0x294350);
   b.glazing.lobby(b.xyz, glass);
-  face(x - 0.026, x + 0.026, base, base + 2.65, 0.147, 0xc8bfac);
+  for (let k = 0; k < (street ? 1 : 3); k++) {
+    const y = floor - k * rise,
+      inner = k === 0 ? 0.054 : 0.34 + (k - 1) * 0.31,
+      outer = 0.34 + k * 0.31;
+    const a = x - 0.98,
+      c = x + 0.98;
+    b.quad(
+      p(a, y, inner),
+      p(c, y, inner),
+      p(c, y, outer),
+      p(a, y, outer),
+      0xd3c4b0,
+    );
+    face(a, c, y - 0.033, y, outer, 0xb4a38c);
+    face(a, c, foot, y - 0.033, outer, 0x897d6d);
+    for (const u of [a, c])
+      b.quad(
+        p(u, foot, inner),
+        p(u, foot, outer),
+        p(u, y, outer),
+        p(u, y, inner),
+        0x978c7a,
+      );
+    b.quad(
+      p(a, y + 0.003, outer - 0.055),
+      p(c, y + 0.003, outer - 0.055),
+      p(c, y + 0.003, outer - 0.035),
+      p(a, y + 0.003, outer - 0.035),
+      0x5b5750,
+    );
+  }
+  face(x - 0.85, x + 0.85, floor, floor + 0.12, 0.14, 0x94897b);
+  face(x - 0.026, x + 0.026, floor, base + 2.55, 0.147, 0xc8bfac);
   for (const side of [-1, 1]) {
     const u = x + side * 0.122;
-    face(u - 0.019, u + 0.019, base + 1.04, base + 1.68, 0.176, 0xd3c5a7);
-    face(x + side * 1.03, x + side * 1.33, base, base + 2.92, 0.17, 0xc8b59e);
+    for (const h of [0.84, 1.31]) {
+      b.beam(p(u, floor + h, 0.127), p(u, floor + h, 0.194), 0.021, 0x655f57);
+    }
+    b.beam(
+      p(u, floor + 0.78, 0.194),
+      p(u, floor + 1.37, 0.194),
+      0.036,
+      0xe4d6be,
+    );
+    face(
+      x + side * 0.83,
+      x + side * 0.883,
+      floor,
+      base + 2.55,
+      0.143,
+      0xb7ac9a,
+    );
+    face(x + side * 1.03, x + side * 1.33, foot, base + 2.92, 0.17, 0xc8b59e);
   }
-  face(x + 1.09, x + 1.26, base + 1.53, base + 1.83, 0.191, 0x242c34);
-  for (let k = 0; k < 4; k++) {
+  face(x + 1.09, x + 1.26, floor + 1.19, floor + 1.55, 0.191, 0x242c34);
+  for (let k = 0; k < 5; k++) {
     face(
       x + 1.113,
-      x + 1.236,
-      base + 1.558 + 0.03 * k,
-      base + 1.573 + 0.03 * k,
+      x + 1.211,
+      floor + 1.218 + 0.032 * k,
+      floor + 1.235 + 0.032 * k,
       0.196,
       0xb7b8b5,
+    );
+    face(
+      x + 1.22,
+      x + 1.243,
+      floor + 1.218 + 0.032 * k,
+      floor + 1.235 + 0.032 * k,
+      0.196,
+      0xb39c75,
     );
   }
   face(x - 1.42, x + 1.42, base + 2.55, base + 2.83, 0.195, 0x514839);

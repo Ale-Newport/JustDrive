@@ -2,7 +2,13 @@ import { Vector4 } from "three";
 // The close strip is all asphalt at the fixed Violeta camera. Evaluate
 // an offset by half a pixel against the two neighbouring pixel centres.
 // Restore the projection matrix even if the driver reports an error.
-export function checkRoadGrain(view) {
+export function checkRoadGrain(
+  view,
+  regions = [
+    [0.79, 0.98, 0.37, 0.63],
+    [0.68, 0.74, 0.37, 0.63],
+  ],
+) {
   const { cam, renderer, scene } = view,
     canvas = renderer.domElement;
   const w = canvas.width,
@@ -25,10 +31,7 @@ export function checkRoadGrain(view) {
     cam.clearViewOffset();
     read();
   }
-  return [
-    [0.79, 0.98],
-    [0.68, 0.74],
-  ].map(([start, end]) => {
+  return regions.map(([start, end, left, right]) => {
     let n = 0,
       error = 0,
       large = 0,
@@ -37,7 +40,7 @@ export function checkRoadGrain(view) {
       sum = 0,
       sq = 0;
     for (let y = Math.ceil(h * start); y < h * end; y++)
-      for (let x = Math.ceil(w * 0.37); x < w * 0.63; x++) {
+      for (let x = Math.ceil(w * left); x < w * right; x++) {
         const i = 4 * (y * w + x) + 1,
           a = normal[i],
           b = normal[i + 4],

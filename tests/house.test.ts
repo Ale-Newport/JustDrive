@@ -43,6 +43,7 @@ function front(
       ends: [0, 0],
       exterior: 1,
       index: key % 5,
+      roomSeed: (key + 307) & 1023,
       entrance: false,
       trade: false,
       whole,

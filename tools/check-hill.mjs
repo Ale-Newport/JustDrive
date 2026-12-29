@@ -105,6 +105,7 @@ export function meshProbe(world, west, east, north, south, groundOnly = false) {
     if (Math.abs(error) > limit && gaps.length < 15)
       gaps.push([tag, samples[tag], x, z, h, top, hit]);
     errors[tag] = Math.max(errors[tag] ?? 0, Math.abs(error));
+    return top;
   }
   return { check, samples, gaps, errors };
 }

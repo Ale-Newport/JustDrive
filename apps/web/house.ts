@@ -258,6 +258,7 @@ export function houseFront(
     ends,
     exterior: sign,
     index,
+    roomSeed,
     entrance,
     trade,
     whole,
@@ -273,6 +274,7 @@ export function houseFront(
     ends: readonly [number, number];
     exterior: number;
     index: number;
+    roomSeed: number;
     entrance: boolean;
     trade: boolean;
     whole: boolean;
@@ -380,7 +382,9 @@ export function houseFront(
         glass = b.xyz.length;
       panel(l, r, bottom, head, back, 0x344950);
       if (b.xyz.length - glass === 18)
-        b.glazing.pane(glass, dx, dz, key, i, row + 16 * (index % 60));
+        // The paint is shared by a whole house. Its individual windows
+        // must keep the address used by the low-detail wall shader.
+        b.glazing.pane(glass, dx, dz, roomSeed, i, row);
       if (!whole) {
         const side = shade(wall, 0.8);
         b.quad(

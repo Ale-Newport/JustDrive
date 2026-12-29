@@ -2895,6 +2895,16 @@ try {
         }
         const path = view.world.park;
         const lamps = view.world.lamps;
+        let thresholds;
+        if (
+          !rain &&
+          !night &&
+          (name === "houses" || (!low && name === "diegoPilarAcaciaPaso"))
+        ) {
+          const { checkThresholds } =
+            await import("/tools/check-thresholds.mjs");
+          thresholds = checkThresholds(view.world, name === "houses");
+        }
         let grainMotion;
         if (
           motion &&
@@ -2912,6 +2922,15 @@ try {
             await import("/tools/check-road-grain.mjs");
           aggregate = checkRoadGrain(view);
         }
+        let plaster;
+        if (!low && !rain && !night && name === "entradaHoya") {
+          const { checkRoadGrain } =
+            await import("/tools/check-road-grain.mjs");
+          plaster = checkRoadGrain(view, [
+            [0.25, 0.51, 0.26, 0.34],
+            [0.32, 0.52, 0.634, 0.682],
+          ]);
+        }
         let walls;
         if (!low && rain && night && name === "diegoPilarMimosaVioleta") {
           const { checkWallLight } =
@@ -2921,6 +2940,8 @@ try {
         return {
           aggregate,
           grainMotion,
+          thresholds,
+          plaster,
           walls,
           light: {
             altitude: view.solar.altitude,
@@ -3296,6 +3317,22 @@ try {
           2,
           [-15, -50, 56],
           [-15.01, -50, 0],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaPortal",
+          159652,
+          2,
+          [-31, -3.15, 1.53],
+          [-36.4, -7.3, 1.16],
+          23,
+        ],
+        [
+          "diegoPilarAcaciaPortalB",
+          159655,
+          2,
+          [43, -2.62, 1.5],
+          [47.6, -7.34, 1.37],
           23,
         ],
         ["diegoPilarAcaciaPlanO", 159652, 2, [-40, 0, 84], [-40.01, 0, 0], 23],
@@ -4774,6 +4811,27 @@ try {
                   ["gutter", 70, 2, [58.7, -4.65, 0.83], [60.4, -5.43, 0]],
                   ["balconies", 70, 2, [52, 4.65, 2.98], [69, -11.9, 5.2]],
                   ["frontage", 125, 2, [117, 6.5, 6.8], [118, -12, 6]],
+                  [
+                    "entradaHoya",
+                    125,
+                    2,
+                    [122.85, -5.3, 1.56],
+                    [125.1, -10.6, 1.28],
+                  ],
+                  [
+                    "entradaNorte",
+                    30,
+                    2,
+                    [29, -5.7, 1.33],
+                    [30.45, -10.6, 1.22],
+                  ],
+                  [
+                    "entradaTrasera",
+                    77,
+                    2,
+                    [76.3, -40, 1.46],
+                    [77.55, -34.9, 1.28],
+                  ],
                   ["houses", 100, 2, [87, 0.38, 1.67], [116, -6.8, 2.1]],
                   ["palm", 137, 2, [116, 31, 5], [150, 31, 1.6]],
                   ["stairs", 149, 2, [144, 30.6, 2.25], [164, 30.6, 0]],
@@ -4854,6 +4912,14 @@ try {
                 occupied: 0,
               },
       );
+    if (row.thresholds) {
+      const blocks = row.name === "houses";
+      const front = row.thresholds.filter((s) => !s.rear);
+      const rear = row.thresholds.filter((s) => s.rear);
+      assert.equal(new Set(front.map((s) => s.u)).size, blocks ? 3 : 9);
+      assert.equal(new Set(rear.map((s) => s.u)).size, blocks ? 3 : 0);
+      assert.equal(row.thresholds.length, blocks ? 6 : 9);
+    }
     if (row.walls)
       for (const sample of row.walls) {
         assert.ok(sample.red > 70 && sample.variation < 8 && sample.error < 9);

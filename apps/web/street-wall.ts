@@ -17,6 +17,9 @@ export function wallLayout(width: number, nominal: number, door: number) {
   return { bays, height, pitch, rows, sill, entrance };
 }
 
+// Canopy and projecting balcony must clear one another in both levels.
+export const hoyaOpening = 1.66 + 0.97;
+
 // Input footprint points are on a decimetre grid. The same wall must
 // have the same seed after reordering sectors or moving the render origin.
 export function frontageSeed(x: number, z: number, X: number, Z: number) {
@@ -152,12 +155,6 @@ if(gcFront.z>0.){
  float col=hash2(vec2(code.x+.38,part.x));
  float tall=step(.5,rows);
  float portal=step(hoya?9.001:3.101,span)*step(2.699,entryH);
- int kind=entryIndex(code.x);
- vec3 lightGC=hoya?vec3(.53,.69,2.08):lightsGC[kind];
- float wide=lightGC.x+(hoya?.23:.21);
- float top=hoya?2.38:2.258;
- float door=portal*step(abs(centre),wide)*step(base,top);
- float panel=portal*step(abs(centre),wide+.18)*step(top+.125,base)*step(base,top+.28)*max(float(hoya),step(.5,mod(code.x,3.)));
  vec3 stone=vec3(.256,.214,.181);
  vec3 plaster=diffuseColor.rgb;
  // Follow the end elevations on a slope. Blend back to the sampled
@@ -169,7 +166,7 @@ if(gcFront.z>0.){
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.817,.757,.675),roof);
  float lip=opening(uv.y-.91/rise,.13/rise,foot.y);
  float mid=(part.x+.5)*pitch-.5*span;
- float reserved=portal*step(abs(mid),hoya?1.5:1.77)*step((hoya?height-2.45:entryH-2.65),(part.y+.5)*rise+(hoya?1.055:.8));
+ float reserved=portal*step(abs(mid),hoya?${hoyaOpening.toFixed(2)}:1.77)*step((hoya?2.:entryH-2.65),(hoya?part.y:(part.y+.5)*rise+.8));
  float visible=step(2.799,span)*(1.-reserved)*tall*step(part.y+.5,rows)*step(-.5,part.y);
  float frameX=opening(uv.x,1.56/pitch,foot.x);
  float frameY=opening(uv.y,1.77/rise,foot.y);
@@ -189,21 +186,27 @@ if(gcFront.z>0.){
  pane=mix(pane,vec3(.593,.573,.516),split);
  diffuseColor.rgb=mix(diffuseColor.rgb,pane,glass*visible);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.536,.487),visible*lip*frameX);
- float border=portal*step(abs(centre),wide+.14)*step(base,top+.132);
+ // Both quality settings draw the six Hoya lobbies in three dimensions.
+ if(!hoya && portal>.5){
+ int kind=entryIndex(code.x);
+ vec3 lightGC=lightsGC[kind];
+ float wide=lightGC.x+.21;
+ float top=2.258;
+ float door=step(abs(centre),wide)*step(base,top);
+ float panel=step(abs(centre),wide+.18)*step(top+.125,base)*step(base,top+.28)*step(.5,mod(code.x,3.));
+ float border=step(abs(centre),wide+.14)*step(base,top+.132);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.55,.516,.464),border);
- vec3 casing=mix(vec3(.064,.037,.026),vec3(.042,.055,.061),step(.42,hash2(vec2(floor(gcEdge.x+.5),9.))));
- if(!hoya)casing=doorsGC[kind];
+ vec3 casing=doorsGC[kind];
  float aperture=step(lightGC.y,base)*step(base,lightGC.z)*step(abs(centre),lightGC.x);
  vec3 entry=mix(casing,vec3(.024,.043,.053),aperture);
- if(!hoya){
     float side=2.*mod(code.x,2.)-1.;
     float latch=1.-smoothstep(.019,.032+foot.x*pitch,abs(centre-side*(lightGC.x+.094)));
     vec3 metal=mix(vec3(.44,.31,.17),vec3(.46,.43,.393),step(4.,mod(code.x,8.)));
     entry=mix(entry,metal,latch*step(abs(base-1.12),.26)*sharp);
     entry=mix(entry,stone,step(base,.19));
- }
  diffuseColor.rgb=mix(diffuseColor.rgb,entry,door);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.51,.413,.32),panel);
+ }
  // The luminous part is added after diffuse shading. Far away, blend
  // unresolved rooms to the mean fraction of windows with lights on.
  float lit=mix(.24,step(.76,hash2(code+vec2(77.,29.))),sharp);

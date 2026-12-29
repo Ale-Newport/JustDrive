@@ -18,6 +18,7 @@ import {
   wallVaryings,
   wallVertex,
   frontageSeed,
+  hoyaOpening,
   wallLayout,
 } from "./street-wall.ts";
 import { mimosaTrim, mimosaWalk } from "../../core/mimosa.ts";
@@ -684,7 +685,15 @@ export class Batch {
       }
       // Subtract the origin before rasterization. Interpolating the full
       // easting quantizes the gravel and its screen gradients to millimetres.
-      const stoneUV = road ? "varying vec2 gcStone;\n" : "";
+      const stoneUV = "varying vec2 gcStone;\n";
+      // On walls, use elevation and the longer horizontal axis. Projecting
+      // both X and Z diagonally along Y gave plaster a woven pattern.
+      const grainAxes = road
+        ? ""
+        : `
+        if(abs(normal.y)<.707)
+          gcStone=vec2(abs(normal.x)>abs(normal.z)?gcStone.y:gcStone.x,position.y);
+      `;
       shader.vertexShader =
         stoneUV +
         (fronts ? "attribute vec4 front;" + wallVaryings : "") +
@@ -698,7 +707,8 @@ export class Batch {
           "#include <begin_vertex>\n " +
             (ortho ? "gcSlope=gcSmooth.xyz;" : "") +
             "gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
-            (road ? "gcStone=position.xz-vec2(45800.,10800.);" : "") +
+            "gcStone=position.xz-vec2(45800.,10800.);" +
+            grainAxes +
             (fronts ? wallVertex : "") +
             (plastered ? "gcWall=plaster;" : "") +
             (glazed ? paneVertex : "") +
@@ -739,7 +749,18 @@ export class Batch {
      #ifdef LOCAL_TERRAIN
      vec2 gcAcross=dFdx(gcPosition.xz),gcAlong=dFdy(gcPosition.xz);
      #endif
-     float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));
+     ${
+       road
+         ? "float grain=mix(hash2(floor(surface*42.)),.5,smoothstep(.017,.046,length(fwidth(surface))));"
+         : `
+     float gcFootprint=length(fwidth(gcStone));
+     float grain=.5;
+     if(gcFootprint<.043){
+       vec2 finish=mat2(.8,.6,-.6,.8)*gcStone;
+       grain+=.60*(gcNoise(finish*33.)-.5)*(1.-smoothstep(.006,.043,gcFootprint));
+       if(gcFootprint<.016)grain+=.40*(gcNoise(gcStone*103.)-.5)*(1.-smoothstep(.002,.016,gcFootprint));
+     }`
+     }
      if(gcPaving.x< -9.5){
        vec2 p=gcPaving.yz;
        float closeUp=1.-smoothstep(.004,.023,length(fwidth(p)));
@@ -1478,11 +1499,14 @@ export function building(
         );
       // The balcony slab and outline affect the silhouette even where
       // the glass, shutters and inset frames are evaluated on the wall.
+      if (hoya && !whole && w > 9)
+        frontage(b, f, w, exterior, top, middle - 0.12, true, net, false);
       if (hoya && !whole)
         for (let i = 0; i < layout.bays; i++) {
           const x = (w * (i + 0.5)) / layout.bays;
           for (let row = 0; row < 3; row++) {
-            if (row === 2 && w > 9 && Math.abs(x - 0.5 * w) < 1.5) continue;
+            if (row === 2 && w > 9 && Math.abs(x - 0.5 * w) < hoyaOpening)
+              continue;
             const y = top - 2.63 - row * 3.15;
             const out = exterior * 0.69;
             balconySlab(x, y, out);
@@ -1578,15 +1602,7 @@ export function building(
         dz,
       );
     if (hoya) {
-      frontage(
-        b,
-        f,
-        w,
-        exterior,
-        top,
-        net.height((a.x + d.x) * 0.5, (a.y + d.y) * 0.5) - 0.12,
-        entrance,
-      );
+      frontage(b, f, w, exterior, top, middle - 0.12, entrance, net);
     } else if (entrance) {
       // Estimate the top of the pavement at the two ends of the step.
       // Keep the doorway upright even when its foot crosses a steep grade.
@@ -1611,6 +1627,7 @@ export function building(
         ends: [left, right],
         exterior,
         index: order,
+        roomSeed: houseKey,
         entrance,
         trade,
         whole,
@@ -1623,9 +1640,9 @@ export function building(
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
       for (let y = top - 2.63; y > top - h - 0.1; y -= 3.15) {
-        if (entrance && Math.abs(x - w * 0.5) < 1.5 && y < top - h + 2.45)
-          continue;
         const row = Math.round((top - y - 2.63) / 3.15);
+        if (entrance && row === 2 && Math.abs(x - w * 0.5) < hoyaOpening)
+          continue;
         const shade = rand() > 0.82 ? 0x879a9b : 0x344950;
         const sign = exterior;
         panel(x - 0.78, x + 0.78, y - 0.07, y + 1.68, sign * 0.044, 0x443f39);
