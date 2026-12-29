@@ -46,6 +46,7 @@ try {
       mall,
       avenue,
       school,
+      motion,
     }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance, gearRPM } =
@@ -2894,6 +2895,17 @@ try {
         }
         const path = view.world.park;
         const lamps = view.world.lamps;
+        let grainMotion;
+        if (
+          motion &&
+          ["houses", "diegoPilarMimosaCebra", "diegoPilarAcaciaPaso"].includes(
+            name,
+          )
+        ) {
+          const { checkRoadMotion } =
+            await import("/tools/check-road-grain.mjs");
+          grainMotion = checkRoadMotion(view, name);
+        }
         let aggregate;
         if (!rain && !night && name === "diegoPilarMimosaCebra") {
           const { checkRoadGrain } =
@@ -2908,6 +2920,7 @@ try {
         }
         return {
           aggregate,
+          grainMotion,
           walls,
           light: {
             altitude: view.solar.altitude,
@@ -2934,7 +2947,19 @@ try {
         };
       };
     },
-    { low, rain, dusk, night, central, feria, junction, mall, avenue, school },
+    {
+      low,
+      rain,
+      dusk,
+      night,
+      central,
+      feria,
+      junction,
+      mall,
+      avenue,
+      school,
+      motion: process.argv.includes("--motion"),
+    },
   );
   for (const shot of school
     ? [

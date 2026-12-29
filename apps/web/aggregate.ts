@@ -54,14 +54,15 @@ export const roadAggregate = () => (tile ??= aggregateTile());
 // from continuous coordinates, before branching on the pavement colour.
 // Mipmaps filter the gravel at grazing angles and in mirrors.
 export const asphaltGrain = `
-vec2 gcStone=gcPosition.xz-vec2(45800.,10800.);
 vec2 gcDx=dFdx(gcStone),gcDy=dFdy(gcStone);
 `;
 export const sampleAggregate = `
   mat2 fineGrid=mat2(.84,.47,-.47,.84);
   mat2 coarseGrid=mat2(.31,-.23,.23,.31);
-  vec3 fineStone=textureGrad(gcStoneMap,fineGrid*gcStone,fineGrid*gcDx,fineGrid*gcDy).rgb;
-  vec3 coarseStone=textureGrad(gcStoneMap,coarseGrid*gcStone,coarseGrid*gcDx,coarseGrid*gcDy).rgb;
+  // A small positive mip bias suppresses high frequencies before they
+  // cross a pixel. Preserve anisotropy in the distance.
+  vec3 fineStone=textureGrad(gcStoneMap,fineGrid*gcStone,fineGrid*gcDx*1.35,fineGrid*gcDy*1.35).rgb;
+  vec3 coarseStone=textureGrad(gcStoneMap,coarseGrid*gcStone,coarseGrid*gcDx*1.17,coarseGrid*gcDy*1.17).rgb;
   vec3 mineral=.6*fineStone+.4*coarseStone;
   float visibleGrain=1.-smoothstep(.013,.052,max(length(gcDx),length(gcDy)));
   grain=clamp(.5+visibleGrain*dot(mineral-vec3(.499,.209,.052),vec3(.69,.94,-.81)),.02,.98);

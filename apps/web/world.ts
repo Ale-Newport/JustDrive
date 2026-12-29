@@ -682,7 +682,11 @@ export class Batch {
         Object.assign(shader.uniforms, sea);
         Object.assign(shader.uniforms, ortho.userData.ground);
       }
+      // Subtract the origin before rasterization. Interpolating the full
+      // easting quantizes the gravel and its screen gradients to millimetres.
+      const stoneUV = road ? "varying vec2 gcStone;\n" : "";
       shader.vertexShader =
+        stoneUV +
         (fronts ? "attribute vec4 front;" + wallVaryings : "") +
         (plastered ? "attribute vec4 plaster; varying vec4 gcWall;\n" : "") +
         (glazed ? "attribute vec3 pane;" + paneVaryings : "") +
@@ -694,12 +698,14 @@ export class Batch {
           "#include <begin_vertex>\n " +
             (ortho ? "gcSlope=gcSmooth.xyz;" : "") +
             "gcPosition=position;gcLuminaire=floor(vColor.r*.5);vColor.r-=2.*gcLuminaire;" +
+            (road ? "gcStone=position.xz-vec2(45800.,10800.);" : "") +
             (fronts ? wallVertex : "") +
             (plastered ? "gcWall=plaster;" : "") +
             (glazed ? paneVertex : "") +
             (paved ? "gcPaving=pavingType;" : ""),
         );
       shader.fragmentShader =
+        stoneUV +
         (fronts || glazed ? roomShader + entryShader : "") +
         (fronts ? wallUniforms : "") +
         (plastered ? "varying vec4 gcWall;\n" : "") +
