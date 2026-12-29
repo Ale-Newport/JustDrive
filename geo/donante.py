@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import numpy as np
 import osmium as osm
+from pyproj import Transformer
 from pilar import Survey, anchor, source, peaks, rounded
 
 origin = 14.10 + 12.13j
@@ -15,17 +16,38 @@ bearing = np.exp(1j * yaw)
 def connection():
     aisle = 158895458
     street = 190433498
+    west = 429074824
+    tr = Transformer.from_crs(4326, 4083, always_xy=True)
+    links = {}
     roads = {}
     for way in (
         osm.FileProcessor(source("sources.json", "canarias.pbf"))
+        .with_locations()
         .with_filter(osm.filter.EntityFilter(osm.osm.WAY))
-        .with_filter(osm.filter.IdFilter([aisle, street]))
+        .with_filter(osm.filter.IdFilter([aisle, street, west]))
     ):
         roads[way.id] = [p.ref for p in way.nodes]
-        if way.id == aisle:
+        if way.id in (aisle, west):
             assert way.tags["oneway"] == "no" and way.tags["service"] == "parking_aisle"
+            # Retain the same decimetre grid as map-261220. The outer
+            # bend spans two links. Keep the next point for its tangent.
+            refs = list(way.nodes)[-6:-2]
+            points, errors = [], []
+            for n in refs:
+                x, y = tr.transform(n.lon, n.lat)
+                a, b = round(x, 1), round(y, 1)
+                points.append([a - 456365.48, 3109871.40 - b])
+                errors.append(np.hypot(a - x, b - y))
+            links["west" if way.id == west else "east"] = dict(
+                way=way.id,
+                nodes=[n.ref for n in refs],
+                points=points,
+                rounding=max(errors),
+            )
     assert roads[aisle][-1] == roads[street][3]
-    return dict(way=aisle, connection=roads[aisle][-1])
+    assert links["west"]["nodes"][2] == 4281948309
+    assert links["east"]["nodes"][2] == 1710195389
+    return dict(way=aisle, connection=roads[aisle][-1], links=links)
 
 
 def dividers(img, start, end, bands):

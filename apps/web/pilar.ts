@@ -29,7 +29,12 @@ import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
 import { westWalk, westSlab } from "../../core/pilar-west.ts";
 import { treeWell } from "./hoya.ts";
-import { outerEdge, aislePoint, aisleTrees } from "../../core/donante.ts";
+import {
+  outerEdge,
+  aislePoint,
+  aisleTrees,
+  aisleEnds,
+} from "../../core/donante.ts";
 import { frameScene, parkDetail, bankOutline, bankZ } from "./pilar-park.ts";
 import { buildPalms, parkPalms } from "./palms.ts";
 import type { Network } from "../../core/network.ts";
@@ -225,6 +230,7 @@ const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
   slope = pave(hillside);
+const entrances = aisleEnds.map(pave);
 const deck = penichetDeck(pilarBoundary, -425, 1028);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
@@ -443,6 +449,7 @@ export function pilarScene(
     }
   }
   surface(deck, road);
+  for (const entry of entrances) surface(entry, road);
   surface(cornerPaving, 0xb2a898, 0.098);
   for (const paving of barryPaving) surface(paving, 0xada698, 0.123);
   ridgeWall(props, own, pos, posts, quality);

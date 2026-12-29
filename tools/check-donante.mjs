@@ -27,6 +27,7 @@ export function checkDonante(world, net) {
     if (!worst[tag] || Math.abs(y - h) > Math.abs(worst[tag][2]))
       worst[tag] = [...pilarLocal(p), y - h];
   }
+  let centres = 0;
   function wheels(edge, p, tag) {
     for (const spec of tag === "parked" ? [cars[p.index]] : cars) {
       // Parked poses are centred on the body. The contact solver
@@ -34,6 +35,14 @@ export function checkDonante(world, net) {
       const centre =
         tag === "parked" ? at((spec.staticFront - 0.5) * spec.base, 0, p) : p;
       const road = net.contactPlane(centre, edge, spec);
+      const bend =
+        tag === "56629" || tag === "188709" || tag.startsWith("node");
+      if (bend) {
+        const body = at((0.5 - spec.staticFront) * spec.base, 0, centre);
+        if (world.blocked(body, spec.width, spec.length))
+          throw Error(JSON.stringify({ edge, body }));
+        centres++;
+      }
       for (let j = 0; j < 4; j++) {
         const w = at(
           ((j < 2 ? 1 : 0) - (tag === "parked" ? 0.5 : spec.staticFront)) *
@@ -45,6 +54,7 @@ export function checkDonante(world, net) {
           w,
           net.roadHeight(w, edge) + (road.patches?.[j]?.height ?? 0),
           tag,
+          bend ? 0.001 : 0.024,
         );
       }
     }
@@ -52,8 +62,12 @@ export function checkDonante(world, net) {
   for (const [id, d0, d1] of [
     [224665, 0, net.len(224665)],
     [76364, 0, 69],
-    [56630, 2, net.len(56630)],
-    [188710, 8, net.len(188710)],
+    [56628, 0, net.len(56628)],
+    [56629, 0, net.len(56629)],
+    [56630, 0, net.len(56630)],
+    [188708, 0, net.len(188708)],
+    [188709, 0, net.len(188709)],
+    [188710, 0, net.len(188710)],
     [56668, 34, net.len(56668)],
   ]) {
     const n = Math.ceil((d1 - d0) / 0.24);
@@ -66,6 +80,18 @@ export function checkDonante(world, net) {
           String(id),
         );
       }
+  }
+  // Keep the original, angular OSM lines as a separate regression probe.
+  // A smoother guide must not hide a gap under a wheel in free driving.
+  for (const id of [56629, 56630, 188709, 188710]) {
+    for (const sign of [-1, 1]) {
+      const e = sign * id;
+      for (let j = 0; j <= 60; j++) {
+        const d = (j * 0.05) / net.len(id);
+        const t = id === 56629 || id === 188709 ? 1 - d : d;
+        wheels(e, net.point(e, sign === 1 ? t : 1 - t), "node" + id);
+      }
+    }
   }
   for (const id of [56631, 56669, 56608, 188711]) {
     for (const e of pilarAccess(id, id === 56608 ? -188712 : 0).edges) {
@@ -130,6 +156,7 @@ export function checkDonante(world, net) {
     missing,
     worst,
     blocked,
+    centres,
     postGap,
     gaps: gaps.map(([k, n, x, z, h, y]) => [
       k,

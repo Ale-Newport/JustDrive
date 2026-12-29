@@ -79,6 +79,7 @@ import { forkSite, forkArm, forkStop, stopWidth } from "./pirez-fork.ts";
 import { frame } from "./light-frame.ts";
 import {
   pilarEntry,
+  aislePace,
   pilarLane,
   pilarSignal,
   pilarAccess,
@@ -122,6 +123,7 @@ import {
   inBarry,
 } from "./barry-lanes.ts";
 import { gardenWalk, reinaNode } from "./reina.ts";
+import { aisleLink } from "./donante.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
@@ -770,7 +772,7 @@ export class Traffic {
       !courtGuide(net, i) &&
       !terraceEntry(i) &&
       Math.abs(i) !== serviceStraight &&
-      i !== 188710 &&
+      !aisleLink(Math.abs(i)) &&
       net.way(i)[0] !== terraceWay &&
       !net.ramp.byEdge.has(i) &&
       !net.gc23.byEdge.has(Math.abs(i)) &&
@@ -1197,6 +1199,10 @@ export class Traffic {
       if (i === 224673 && a.next === 224653) a.indicator = 1;
       if (i === -224660 && a.next === -224670 && d < 16) a.indicator = -1;
       let target = cruise(net, i) * a.target;
+      if (aisleLink(Math.abs(i))) {
+        const length = a.lane?.edges[a.lane.index].length ?? net.len(i);
+        target = Math.min(target, aislePace(i, d, a.t * length, this.wet));
+      }
       if (
         net.devices.edges.has(Math.abs(i)) ||
         net.devices.edges.has(Math.abs(a.next))
@@ -2323,7 +2329,14 @@ export class Traffic {
       // Keep the entire front overhang behind the swept path on Guillermo.
       // Once committed, finish the turn instead of stopping across that lane
       // when another distant car starts to leave the roundabout.
-      if (i === 56631 && d > 0.18 + (a.v * a.v) / (1.6 * limit.brake)) {
+      // Measure braking room from the waiting position, not the end
+      // of the edge. Stopping at the latter would put the front corner
+      // into the through lane. Allow 0.48 m past the nominal stop.
+      const guillermoHold = 2.68;
+      if (
+        i === 56631 &&
+        d > guillermoHold - 0.48 + (a.v * a.v) / (1.6 * limit.brake)
+      ) {
         const yielding = [...this.agents, player, ...buses].some((b) => {
           if (b === a) return false;
           const x = b.x - 46365.48,
@@ -2347,7 +2360,7 @@ export class Traffic {
         });
         // The large-radius merge starts in the aisle. Keep the nose
         // clear while waiting for an eastbound vehicle to pass.
-        if (yielding) gap = Math.min(gap, d + 0.42);
+        if (yielding) gap = Math.min(gap, d - guillermoHold + 3.1);
       }
       if (
         i === 56669 &&

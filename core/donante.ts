@@ -13,14 +13,15 @@ export function aislePoint(u: number, q: number): Pair {
   return [x0 + c * u - s * q, z0 + s * u + c * q];
 }
 
-// Connect to the unmodified strips across the exact end sections, with
-// 8 cm of longitudinal overlap for the independent float32 meshes.
+// Use the original strip outside the rebuilt area. The same six links
+// have a dedicated guide, so the traffic solver skips generic turns here.
+export const aisleLink = (id: number) =>
+  (id >= 56628 && id <= 56630) || (id >= 188708 && id <= 188710);
 export function aisleTrim(i: number, l: number) {
   if (i === 76363 || i === 56631 || i === 56632 || i === 188711)
     return { start: 0, end: 0 };
   if (i === 76364) return { start: 69, end: l };
-  if (i === 56630) return { start: 0, end: 2 };
-  if (i === 188710) return { start: 0, end: 8 };
+  if (aisleLink(i)) return { start: 0, end: 0 };
   if (i === 56668) return { start: 0, end: 34 };
 }
 // The western ends of the first two kerbs flank the opening to the
@@ -123,6 +124,39 @@ export const donanteFar: Pair[] = [
   a(20.78, 31.86),
 ];
 
+// OSM centre lines, in the same local metres as the paint. Keep the
+// last node beyond the apron for the direction of the adjoining strip.
+type AisleLine = [Pair, Pair, Pair, Pair];
+export const westLine = survey.links.west.points as AisleLine;
+export const eastLine = survey.links.east.points as AisleLine;
+
+// Join both banks exactly at the existing detailed section. At the two
+// bends, intersect the offsets of the 3.90 m strip instead of capping
+// independent strips with a pair of inscribed discs.
+function outline(line: AisleLine, right: Pair, left: Pair): Pair[] {
+  const yaw = line
+    .slice(1)
+    .map(([x, z], i) => Math.atan2(z - line[i][1], x - line[i][0]));
+  const edge = (side: number): Pair[] =>
+    line.slice(0, 3).map(([x, z], i) => {
+      const a = yaw[i],
+        b = yaw[Math.max(0, i - 1)];
+      const width = (side * 1.95) / (1 + Math.cos(a - b));
+      // The two unmodified links meet the opening at 14 and 18 degrees.
+      // Carry the cap past their farthest corner, including float32 tolerance.
+      const overlap = i === 0 ? 0.72 : 0;
+      return [
+        x - width * (Math.sin(a) + Math.sin(b)) - overlap * Math.cos(a),
+        z + width * (Math.cos(a) + Math.cos(b)) - overlap * Math.sin(a),
+      ];
+    });
+  return [...edge(1), right, left, ...edge(-1).reverse()];
+}
+export const aisleEnds = [
+  outline(westLine, innerEdge[innerEdge.length - 1], frontage[0]),
+  outline(eastLine, outerEdge[outerEdge.length - 1], ridgeEdge[0]),
+];
+
 // The DEM includes the bank underneath the block between the streets.
 // Keep the measured longitudinal trend. Vary the transverse sampling
 // density continuously instead of changing reference surfaces by road ID.
@@ -148,6 +182,19 @@ const lateral = [
   [31, 29.3, 0.39],
   [39, 39, 1],
 ];
+// Near the far ends the links run almost east–west. Resample the same
+// DEM in that frame. Keep the 76.5 and 87 m axes fixed and let the bank
+// between the aisles take up more of the height difference.
+const crossing = [
+  [64, 64, 1],
+  [72, 74, 0.38],
+  [76.5, 76.5, 0.4],
+  [79, 77.8, 0.78],
+  [84, 85.45, 0.86],
+  [87, 87, 0.43],
+  [90, 88.5, 0.69],
+  [101, 101, 1],
+];
 export function aisleHeight(net: Network, x: number, z: number, base: number) {
   const u = c * (x - x0) + s * (z - z0),
     q = c * (z - z0) - s * (x - x0);
@@ -157,7 +204,14 @@ export function aisleHeight(net: Network, x: number, z: number, base: number) {
   const local =
     blend(ease(u, 10, 37), ease(u, -10, 14), ease(q, -4, 4)) * ease(u, 110, 89);
   const t = blend(q, interpolate(lateral, q), local);
-  return blend(base, grid(net, u, t), weight);
+  let y = grid(net, u, t);
+  if (x > 57 && x < 111 && z > 63 && z < 103) {
+    const w =
+      ease(x, 57, 75) * ease(x, 111, 96) * ease(z, 63, 72) * ease(z, 103, 94);
+    const dz = interpolate(crossing, z) - z;
+    y = blend(y, grid(net, u + s * dz, q + c * dz), w);
+  }
+  return blend(base, y, weight);
 }
 
 export const aisleMarks: Mark[] = [];

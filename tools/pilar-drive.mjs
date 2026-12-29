@@ -116,6 +116,21 @@ function donanteRoutes() {
       ...pilarAccess(188711, 188712).edges,
       portion(pilarRoute("SW").edges[0], aisleJoin, 9.5),
     ]),
+    ...[56628, 188708].flatMap((start) => {
+      const end = start + 2;
+      return [
+        route("entrada-" + end, [
+          segment(start),
+          segment(start + 1),
+          portion(segment(end), 0, 24),
+        ]),
+        route("retorno-" + end, [
+          portion(segment(-end), net.len(end) - 24),
+          segment(-(start + 1)),
+          segment(-start),
+        ]),
+      ];
+    }),
     route("donante", [approach, ...stop], approach.length + stop[0].length),
     route("oeste-este", [
       segment(224665),
@@ -250,7 +265,10 @@ else if (rada)
 else assert.ok(current.twist < old.twist && current.change < old.change);
 function drive(route, index, speed, film) {
   const aisle =
-    donante && (route.pilar === "acceso" || route.pilar === "salida");
+    donante &&
+    (route.pilar === "acceso" ||
+      route.pilar === "salida" ||
+      /^(entrada|retorno)-/.test(route.pilar));
   const [a] = route.edges,
     b = route.edges.at(-1),
     L = route.length;

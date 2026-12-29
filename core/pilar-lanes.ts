@@ -1,3 +1,4 @@
+import { westLine, eastLine } from "./donante.ts";
 import { path, type Lane } from "./ring-lanes.ts";
 import type { Pose, Point } from "./network.ts";
 import { pilarPoint, pilarLocal, yieldBars, type Pair } from "./pilar.ts";
@@ -192,6 +193,78 @@ export function pilarLane(edge: number, next: number, random: () => number) {
   const opts = starts[edge];
   if (opts) return pilarRoute(opts[Number(random() >= 0.5)]);
 }
+// The last two graph nodes before each long aisle are degree two.
+// Round them about their bisectors without moving the routing nodes.
+// The steering envelope is an estimate, not a survey of wheel tracks.
+const bendRadius = 5.6;
+
+function elbow(a: Pair, p: Pair, b: Pair, radius = bendRadius) {
+  const turnIn = Math.atan2(p[1] - a[1], p[0] - a[0]);
+  const turnOut = Math.atan2(b[1] - p[1], b[0] - p[0]);
+  const d = turnOut - turnIn;
+  const half = Math.atan2(Math.sin(d), Math.cos(d)) / 2;
+  const cut = radius * Math.abs(Math.tan(half));
+  const handle = (4 / 3) * radius * Math.abs(Math.tan(half / 4));
+  const along = ([x, z]: Pair, yaw: number, metres: number): Pair => [
+    x + Math.cos(yaw) * metres,
+    z + Math.sin(yaw) * metres,
+  ];
+  const start = along(p, turnIn, -cut),
+    end = along(p, turnOut, cut);
+  const mid = turnIn + half;
+  const split = along(
+    p,
+    mid + Math.PI / 2,
+    Math.sign(half) * radius * (1 / Math.cos(half) - 1),
+  );
+  return {
+    entry: [
+      start,
+      along(start, turnIn, handle),
+      along(split, mid, -handle),
+      split,
+    ],
+    exit: [split, along(split, mid, handle), along(end, turnOut, -handle), end],
+  };
+}
+function straight(a: Pair, b: Pair): Pair[] {
+  const at = (t: number): Pair => [
+    a[0] + t * (b[0] - a[0]),
+    a[1] + t * (b[1] - a[1]),
+  ];
+  return [a, at(1 / 3), at(2 / 3), b];
+}
+function aisleGuide(a: Pair, b: Pair, c: Pair, d: Pair) {
+  const first = elbow(a, b, c),
+    last = elbow(b, c, d);
+  const reverse = [...last.exit].reverse();
+  return {
+    before: [straight(a, first.entry[0]), first.entry],
+    link: [first.exit, straight(first.exit[3], last.entry[0]), last.entry],
+    start: last.exit,
+    reverse,
+    raw: [straight(d, last.exit[3]), reverse],
+  };
+}
+const diegoAisle = aisleGuide(...westLine);
+const guillermoAisle = aisleGuide(...eastLine);
+
+// Distance to the paired bends from either direction. Keep the lower
+// speed until the rear axle clears the tangent point. d is measured in
+// the direction of travel, also on the guide back from Diego.
+export function aislePace(i: number, d: number, travel: number, wet: boolean) {
+  const edge = Math.abs(i);
+  const short = edge === 56628 || edge === 188708;
+  const long = edge === 56630 || edge === 188710;
+  const lead = short ? (i > 0 ? d : travel) : long ? (i > 0 ? travel : d) : 0;
+  const clear = Math.max(0, lead - (short ? 2.5 : 5.7));
+  const cruise = (wet ? 18 : 20) / 3.6;
+  return Math.min(
+    cruise,
+    Math.sqrt(bendRadius * (wet ? 1.05 : 1.4) + 3.1 * clear),
+  );
+}
+
 // The right turn from the west aisle finishes on the shared initial
 // straight of both south entries, before their common yield marking.
 export const aisleJoin = 4.8;
@@ -273,12 +346,8 @@ export function pilarAccess(i: number, next: number) {
         [11.77, 20.06],
         [13.52, 22.34],
       ],
-      [
-        [13.52, 22.34],
-        [30.18, 44.06],
-        [48.9, 68.05],
-        [66.72, 91.2],
-      ],
+      [[13.52, 22.34], [30.18, 44.06], [48.9, 68.05], diegoAisle.reverse[0]],
+      diegoAisle.reverse,
     ];
     edges = [56608, -188712, -188711, -188710];
     cuts = [0, 17.6, 21.32, 27.82];
@@ -351,13 +420,12 @@ const approach: Record<number, Parts> = {
       [-6.17, 38.26],
     ],
   ],
+  188708: diegoAisle.before,
+  188709: diegoAisle.link,
+  [-188710]: diegoAisle.raw,
   188710: [
-    [
-      [66.72, 91.2],
-      [49.54, 68.8933],
-      [32.36, 46.5867],
-      [15.18, 24.28],
-    ],
+    diegoAisle.start,
+    straight(diegoAisle.start[3], [15.18, 24.28]),
     [
       [15.18, 24.28],
       [14.555, 23.4685],
@@ -365,13 +433,12 @@ const approach: Record<number, Parts> = {
       [13.05, 22.3064],
     ],
   ],
+  56628: guillermoAisle.before,
+  56629: guillermoAisle.link,
+  [-56630]: guillermoAisle.raw,
   56630: [
-    [
-      [68.72, 75.8],
-      [55.19, 58.41],
-      [47.68, 48.81],
-      [42.41, 42.01],
-    ],
+    guillermoAisle.start,
+    [guillermoAisle.start[3], [55.19, 58.41], [47.68, 48.81], [42.41, 42.01]],
     [
       [42.41, 42.01],
       [38.64, 37.14],
@@ -416,7 +483,7 @@ const defaults: Record<number, Turn> = {
   76362: "WE",
   76363: "WE",
 };
-export function pilarPose(edge: number, t: number) {
+export function pilarPose(edge: number, t: number): Pose | undefined {
   if (edge === 188711 || edge === 188712)
     return pilarAccess(188711, 188712)!.edges[edge === 188711 ? 0 : 1].position(
       t,
@@ -425,6 +492,15 @@ export function pilarPose(edge: number, t: number) {
     return pilarAccess(56631, 56632)!.edges[edge === 56631 ? 0 : 1].position(t);
   if (edge === 56669 || edge === 56670)
     return pilarAccess(56669, 56670)!.edges[edge === 56669 ? 0 : 1].position(t);
+  if (
+    edge === -188709 ||
+    edge === -188708 ||
+    edge === -56629 ||
+    edge === -56628
+  ) {
+    const p = pilarPose(-edge, 1 - t)!;
+    return { ...p, yaw: Math.atan2(-Math.sin(p.yaw), -Math.cos(p.yaw)) };
+  }
   const parts = approach[edge];
   if (parts) {
     let lane = shoulders.get(edge);
