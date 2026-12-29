@@ -1,14 +1,19 @@
 Unicode True
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "JustDrive ${VERSION}"
+!ifdef CANDIDATE
+  !define PRODUCT "JustDrive Pruebas"
+!else
+  !define PRODUCT "JustDrive"
+!endif
+Name "${PRODUCT} ${VERSION}"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\Programs\JustDrive"
+InstallDir "$LOCALAPPDATA\Programs\${PRODUCT}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 !define MUI_ICON "../apps/desktop/icon.ico"
 !define MUI_UNICON "../apps/desktop/icon.ico"
-!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JustDrive"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCT}"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -28,8 +33,8 @@ Section "JustDrive"
   SetOutPath "$INSTDIR"
   File /r "${ROOT}/*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\JustDrive.lnk" "$INSTDIR\JustDrive.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayName" "JustDrive"
+  CreateShortcut "$SMPROGRAMS\${PRODUCT}.lnk" "$INSTDIR\JustDrive.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "${PRODUCT}"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\JustDrive.exe"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
@@ -38,7 +43,7 @@ Section "JustDrive"
 SectionEnd
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$SMPROGRAMS\JustDrive.lnk"
+  Delete "$SMPROGRAMS\${PRODUCT}.lnk"
   !include "${MANIFEST}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

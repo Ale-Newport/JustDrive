@@ -19,7 +19,19 @@ const require = createRequire(import.meta.url),
 mkdirSync("release", { recursive: true });
 mkdirSync(".cache", { recursive: true });
 const preview = process.argv.includes("--preview");
-const builds = process.argv.slice(2).filter((a) => a !== "--preview");
+const candidate = process.argv.includes("--candidate");
+const builds = process.argv
+  .slice(2)
+  .filter((a) => a !== "--preview" && a !== "--candidate");
+if (candidate && preview)
+  throw Error("Elige previsualización o paquetes de prueba");
+if (
+  candidate &&
+  builds.some(
+    (name) => !["darwin-x64", "darwin-arm64", "win32-x64"].includes(name),
+  )
+)
+  throw Error("Plataforma no admitida");
 if (preview && (builds.length !== 1 || !builds[0].startsWith("darwin-")))
   throw Error("La previsualización requiere una única arquitectura Mac");
 for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
@@ -66,14 +78,20 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
     .update(readFileSync(join(dest, "dist/index.html")))
     .digest("hex")
     .slice(0, 10);
-  const version = preview ? app.version + "-dev." + revision : app.version;
+  const version =
+    preview || candidate ? app.version + "-dev." + revision : app.version;
+  const output = resolve("release", candidate ? version : ".");
+  mkdirSync(output, { recursive: true });
+  // Electron derives its profile from the application name. Keep the
+  // development installation separate without migrating a driver's data.
+  const title = candidate ? "JustDrive Pruebas" : productName;
   writeFileSync(
     join(dest, "package.json"),
     JSON.stringify({
-      name: "justdrive",
+      name: candidate ? "justdrive-pruebas" : "justdrive",
       version,
       main,
-      productName,
+      productName: title,
       description,
     }),
   );
@@ -87,9 +105,11 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
   if (mac) {
     cpSync("apps/desktop/icon.icns", join(resources, "electron.icns"));
     for (const [k, v] of Object.entries({
-      CFBundleDisplayName: "JustDrive",
-      CFBundleName: "JustDrive",
-      CFBundleIdentifier: "org.justdrive.gc",
+      CFBundleDisplayName: title,
+      CFBundleName: title,
+      CFBundleIdentifier: candidate
+        ? "org.justdrive.gc.pruebas"
+        : "org.justdrive.gc",
       CFBundleShortVersionString: version,
     }))
       exec("plutil", ["-replace", k, "-string", v, info]);
@@ -97,14 +117,18 @@ for (const name of builds.length ? builds : ["darwin-arm64", "win32-x64"]) {
     exec("codesign", ["--verify", "--deep", bundle]);
   }
   // One copy to open on this computer. It replaces the previous one.
-  if (mac && (preview || arch === process.arch)) {
+  if (!candidate && mac && (preview || arch === process.arch)) {
     const target = resolve("release/JustDrive.app");
     rmSync(target, { recursive: true, force: true });
     exec("ditto", [bundle, target]);
     console.log(target);
   }
   if (preview) continue;
-  const out = resolve("release/JustDrive-" + version + "-" + name + ".zip");
+  const out = join(output, "JustDrive-" + version + "-" + name + ".zip");
   exec("ditto", ["-c", "-k", "--norsrc", "--keepParent", base, out]);
   console.log(out, base);
+  if (candidate && !mac)
+    exec(process.execPath, ["tools/windows.mjs", base, "--candidate"], {
+      stdio: "inherit",
+    });
 }
