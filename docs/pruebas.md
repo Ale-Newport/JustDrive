@@ -1,5 +1,40 @@
 # Validación de JustDrive
 
+## Peatones y cámaras en Siete Palmas
+
+Revisión de la compilación `51f9d2c` del 29 de diciembre de 2026. La [prueba de los ocho pasos de Pintor Felo Monzón](../tools/mall-traffic.mjs) falló en el nodo 4278024200 con la semilla 1. Exigía que la persona estuviera siempre en movimiento dentro de la calzada. En el instante 1.211 de la simulación a 30 Hz había frenado al 27,5 % del cruce. Su velocidad era cero y la reserva de paso seguía activa.
+
+La prueba actual comprueba que la petición se mantiene hasta salir de la calzada, que la posición permanece estable durante la pausa y que la persona reanuda el paso sin retroceder ni desaparecer. Se usan los límites de los bordillos en cada calzada. En tráfico alto se incluyen las dos trayectorias separadas del eje central por 53 cm, que quedaban fuera de la franja anterior de 3 cm a cada lado. Se contrastan las cajas de personas y vehículos próximos, incluidas las bicicletas si las hay. Se ejecutaron 24 semillas por cada pareja de pasos con tres densidades, durante 90 s por sesión.
+
+| Firme | Sesiones | Cruces de una calzada terminados | De ellos, en tráfico alto | Pausas y reanudaciones | Pausa máxima | Comparaciones de proximidad |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Seco | 96 | 339 | 168 | 21 | 2,90 s | 21.352 |
+| Mojado | 96 | 344 | 173 | 20 | 2,63 s | 19.320 |
+
+No hubo contactos en esas comparaciones. Se cuentan cruces individuales de una calzada y se excluye el recorrido por la mediana. Un mismo vehículo puede aparecer en varios instantes. El cambio está en el ensayo. La reacción del peatón ante un conflicto ya formaba parte del simulador.
+
+En el ensayo de dos guaguas con semáforo se completaron 32 casos. En las 160 maniobras con tráfico mixto junto a los andenes 704 y 736, la distancia mínima registrada entre guaguas fue de 2,10 m y la separación mínima al bordillo, de 20 cm. Se emplearon llegadas controladas.
+
+```sh
+node --import tsx tools/mall-traffic.mjs
+node --import tsx tools/mall-traffic.mjs --wet
+node --import tsx tools/felo-phase.mjs
+node --import tsx tools/felo-platform.mjs --full --mixed
+```
+
+### Vista del conductor y cambios de cámara
+
+En Electron local en un Mac con M2 Max, a 1920 × 1080 y calidad alta, se recorrió dos veces el ciclo de nueve cámaras en Pintor Felo Monzón. El coche se movía entre 19 y 32 km/h y el limpiaparabrisas estaba activo. En los 30 intervalos de presentación tras cada cambio, el máximo observado fue de 27 ms. La medición incluye el tiempo del compositor y del navegador. Se utilizó un perfil temporal.
+
+![Vista del conductor en Donante Altruista con lluvia nocturna en la aplicación local](media/donante-cabina.jpg)
+
+En otro perfil temporal de Electron, con lluvia de hasta 3 mm, tráfico alto y horario nocturno en Donante, pasaron 7,16 s desde el inicio de la práctica hasta retirar la pantalla de carga. Al reabrir el perfil fueron 5,98 s. Las 16 ventanas de muestreo registraron entre 70,68 y 74,49 imágenes por segundo. El coche alcanzó 17 km/h en ambos intentos y permaneció detenido durante parte de la medida. Es una observación en un solo equipo, sin aislar el efecto de la caché del sistema ni las demás tareas en curso.
+
+```sh
+node tools/desktop-test.mjs "$(node -p "require('electron')")" --local --high --water --mall --moving --cameras
+node tools/benchmark-desktop.mjs --donante --night --trace-startup
+```
+
 ## Incorporación desde el pasillo a Diego
 
 El 29 de diciembre de 2026 se continuó desde `dd6bc39` con un [enlace curvo al acceso sur de la miniglorieta](ingenieria.md#salida-del-pasillo-hacia-diego). Pasaron 947 pruebas de Node, la compilación local con el aviso de tamaño de Vite y la comprobación de la malla de luz. Las [mediciones de la primera revisión](#apoyo-y-tráfico-en-donante-altruista) corresponden al trazado anterior.

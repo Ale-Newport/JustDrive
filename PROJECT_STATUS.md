@@ -24,6 +24,12 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Pasos de Pintor Felo Monzón y cámaras en movimiento
+
+Con la compilación del 29 de diciembre de 2026 se corrigió la [prueba de los pasos de Siete Palmas](docs/pruebas.md#peatones-y-cámaras-en-siete-palmas). La versión anterior interpretaba como fallo que un peatón se detuviera en la calzada y dejaba fuera las dos trayectorias paralelas con tráfico alto. Se comprueba que la reserva permanece activa, que la persona se mantiene en su posición y que reanuda el paso. En 192 sesiones se completaron 683 cruces de una calzada y se reanudaron las 41 pausas observadas. No se detectaron contactos en 40.672 comparaciones próximas.
+
+En una [prueba local de Electron](docs/pruebas.md#vista-del-conductor-y-cambios-de-cámara) se alternaron las nueve cámaras con el coche en movimiento en Pintor Felo Monzón. En Donante se midieron dos aperturas con lluvia nocturna en el mismo equipo. Siguen pendientes otras GPU, configuraciones de asiento y recorridos largos.
+
 ### Del pasillo de aparcamiento al ceda de Diego
 
 Segunda revisión del 29 de diciembre de 2026. Se suavizó el [enlace de 188710 y 188711](docs/ingenieria.md#salida-del-pasillo-hacia-diego) y se prolongó el giro hasta el carril de Diego. El tráfico espera si la cola de la miniglorieta todavía ocupa el final del giro. Los cuatro alcances detectados durante el ajuste dejaron de reproducirse al repetir las 72 semillas en seco y mojado.

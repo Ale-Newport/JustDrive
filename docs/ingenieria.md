@@ -1153,6 +1153,7 @@ node --import tsx --test tests/{mall,mall-walk,farinos,avenue}.test.ts
 node --import tsx tools/arena-braking.mjs --mall
 node --import tsx tools/central-ramp.mjs --mall
 node --import tsx tools/mall-traffic.mjs
+node --import tsx tools/mall-traffic.mjs --wet
 node --import tsx tools/farinos-traffic.mjs
 node --import tsx tools/transit-traffic.mjs
 node tools/park-front.mjs --mall
