@@ -10,11 +10,12 @@ export class WakeMap {
   readonly origin = new T.Uniform(new T.Vector4(0, 0, 0, 0));
   private last = -1;
   private pixels: Uint8Array;
+  private second: Uint8Array;
   constructor() {
     const n = gridSize;
     const source = roadAggregate().image;
     const plane = n * n * 4;
-    const data = new Uint8Array(plane * 2);
+    const data = new Uint8Array(plane * 3);
     if (!source.data) throw new Error("Falta la textura del asfalto");
     const stride = source.width * 4;
     for (let i = 0; i < n; i++) {
@@ -22,8 +23,9 @@ export class WakeMap {
       const row = source.data.subarray(offset, offset + stride);
       for (let j = 0; j < n * 4; j += stride) data.set(row, i * n * 4 + j);
     }
-    this.pixels = data.subarray(plane);
-    const map = (this.map = new T.DataArrayTexture(data, n, n, 2));
+    this.pixels = data.subarray(plane, plane * 2);
+    this.second = data.subarray(plane * 2);
+    const map = (this.map = new T.DataArrayTexture(data, n, n, 3));
     map.wrapS = map.wrapT = T.RepeatWrapping;
     map.magFilter = T.LinearFilter;
     map.minFilter = T.LinearMipmapLinearFilter;
@@ -49,12 +51,15 @@ export class WakeMap {
     const x = Math.round(-base.x),
       z = Math.round(-base.z),
       h = -base.y;
-    const count = wake.write(this.pixels, x, z, h);
-    center.set(x, z, h, count ? 1 : 0);
+    const count = wake.write(this.pixels, x, z, h, this.second);
+    center.set(x, z, h, count ? (wake.stacked ? 2 : 1) : 0);
     this.last = wake.time;
-    // The first allocation must upload both layers.
+    // The first allocation must include the aggregate.
     if (count) {
-      if (this.map.version > 1) this.map.addLayerUpdate(1);
+      if (this.map.version > 1) {
+        this.map.addLayerUpdate(1);
+        if (wake.stacked) this.map.addLayerUpdate(2);
+      }
       this.map.needsUpdate = true;
     }
   }
@@ -70,7 +75,13 @@ export const clearedFilm = `
       vec3 mark=textureLod(gcStoneMap,vec3(shift/${metres}.+.5,1.),lod).rgb;
       float height=gcWake.z+16.*(mark.g/max(.001,mark.b)-.5);
       float sameDeck=1.-smoothstep(.48,1.2,abs(gcPosition.y-height));
-      cleared=mark.r*sameDeck*(1.-smoothstep(${metres / 2 - 3}.,${metres / 2}.,edge));
+      cleared=mark.r*sameDeck;
+      if(gcWake.w>1.5){
+        vec3 upper=textureLod(gcStoneMap,vec3(shift/${metres}.+.5,2.),lod).rgb;
+        float high=gcWake.z+16.*(upper.g/max(.001,upper.b)-.5);
+        cleared+=upper.r*(1.-smoothstep(.48,1.2,abs(gcPosition.y-high)));
+      }
+      cleared=min(.8,cleared)*(1.-smoothstep(${metres / 2 - 3}.,${metres / 2}.,edge));
       depth*=1.-cleared;
     }
   }

@@ -19,16 +19,22 @@ const clamp = (v: number) => Math.max(0, Math.min(v, 1));
 
 export class WheelWake {
   private cells = new Map<number, Cell>();
+  private other = new Map<number, Cell>();
+  constructor(private readonly maxInterval = 0.09) {}
+  get stacked() {
+    return this.other.size > 0;
+  }
   private wheels = new Map<number, Contact>();
   private nextSweep = 0;
   time = 0;
   height = 0;
   get size() {
-    return this.cells.size;
+    return this.cells.size + this.other.size;
   }
   begin(time: number, x: number, z: number, y: number) {
     if (time < this.time || time - this.time > 0.5) {
       this.cells.clear();
+      this.other.clear();
       this.wheels.clear();
       this.nextSweep = time;
     }
@@ -36,13 +42,19 @@ export class WheelWake {
     this.height = y;
     if (time >= this.nextSweep) {
       this.nextSweep = time + 0.25;
+      const expired = (p: Cell) =>
+        time - p.time > 8 ||
+        Math.abs(p.x - x) > radius + 2 ||
+        Math.abs(p.z - z) > radius + 2;
+      for (const [id, p] of this.other) if (expired(p)) this.other.delete(id);
       for (const [id, p] of this.cells)
-        if (
-          time - p.time > 8 ||
-          Math.abs(p.x - x) > radius + 2 ||
-          Math.abs(p.z - z) > radius + 2
-        )
-          this.cells.delete(id);
+        if (expired(p)) {
+          const spare = this.other.get(id);
+          if (spare) {
+            this.cells.set(id, spare);
+            this.other.delete(id);
+          } else this.cells.delete(id);
+        }
       for (const [id, p] of this.wheels)
         if (time - p.time > 0.15) this.wheels.delete(id);
     }
@@ -51,8 +63,12 @@ export class WheelWake {
     return p.amount * Math.exp((p.time - this.time) / rewetSeconds);
   }
   private at(x: number, z: number, y: number) {
-    const p = this.cells.get(key(x, z));
-    return p && Math.abs(y - p.y) < 1.2 ? this.deficit(p) : 0;
+    const id = key(x, z),
+      p = this.cells.get(id);
+    if (!p) return 0;
+    if (Math.abs(y - p.y) < 1.2) return this.deficit(p);
+    const second = this.other.size ? this.other.get(id) : undefined;
+    return second && Math.abs(y - second.y) < 1.2 ? this.deficit(second) : 0;
   }
   sample(x: number, z: number, y = this.height) {
     const u = x * perMetre - 0.5,
@@ -120,7 +136,7 @@ export class WheelWake {
       dz = z - previous.z;
     const length = Math.hypot(dx, dz);
     if (
-      dt > 0.09 ||
+      dt > this.maxInterval ||
       length < 1e-5 ||
       length > 0.2 + Math.abs(speed) * dt * 1.6 ||
       Math.abs(y - previous.y) > 1
@@ -152,9 +168,15 @@ export class WheelWake {
         const q = Math.abs((pz - previous.z) * ax - (px - previous.x) * az);
         if (q >= extent) continue;
         const h = previous.y + (y - previous.y) * (u / length);
-        const old = this.at(i, j, h);
+        const id = key(i, j),
+          first = this.cells.get(id);
+        const map =
+          first && Math.abs(first.y - h) >= 1.2 ? this.other : this.cells;
+        const prior = map === this.cells ? first : map.get(id);
+        const old =
+          prior && Math.abs(prior.y - h) < 1.2 ? this.deficit(prior) : 0;
         const removed = strength * clamp((extent - q) * perMetre);
-        this.cells.set(key(i, j), {
+        map.set(id, {
           x: px,
           z: pz,
           y: h,
@@ -241,25 +263,59 @@ export class WheelWake {
   // R stores the displaced fraction. G is height relative to the player,
   // B coverage. Divide G by B after filtering so a faint wake still
   // has an accurate height, even next to an empty texel.
-  write(data: Uint8Array, x: number, z: number, y: number) {
+  write(
+    data: Uint8Array,
+    x: number,
+    z: number,
+    y: number,
+    second?: Uint8Array,
+  ) {
     data.fill(0);
     let count = 0;
-    for (const p of this.cells.values()) {
-      if (
-        Math.abs(p.x - x) >= radius ||
-        Math.abs(p.z - z) >= radius ||
-        Math.abs(p.y - y) >= 8
-      )
-        continue;
-      const u = Math.floor((p.x - x + radius) * perMetre);
-      const v = Math.floor((p.z - z + radius) * perMetre);
-      const k = 4 * (v * gridSize + u);
-      const n = Math.round(255 * this.deficit(p));
-      data[k] = n;
-      data[k + 1] = Math.round(255 * (0.5 + (p.y - y) / 16));
-      data[k + 2] = 255;
-      count++;
+    // Use one horizontal partition across the footprint, including its
+    // unpaired fringe. Filtering cannot average deck and underpass heights
+    // into an imaginary third surface at a crossing.
+    let split = Infinity;
+    if (second && this.other.size) {
+      second.fill(0);
+      const id = this.other.keys().next().value!;
+      split = (this.other.get(id)!.y + this.cells.get(id)!.y) * 0.5;
     }
+    const pack = (cells: Map<number, Cell>) => {
+      for (const p of cells.values()) {
+        if (
+          Math.abs(p.x - x) >= radius ||
+          Math.abs(p.z - z) >= radius ||
+          Math.abs(p.y - y) >= 8
+        )
+          continue;
+        const u = Math.floor((p.x - x + radius) * perMetre);
+        const v = Math.floor((p.z - z + radius) * perMetre);
+        const k = 4 * (v * gridSize + u);
+        const n = Math.round(255 * this.deficit(p));
+        let upper = p.y > split;
+        if (this.other.size) {
+          const id = key(
+            Math.floor(p.x * perMetre),
+            Math.floor(p.z * perMetre),
+          );
+          const peer = (cells === this.cells ? this.other : this.cells).get(id);
+          if (peer) {
+            // A second crossing can be at an entirely different elevation.
+            // Sort each pair even where both sides fall above the first split.
+            if (second) upper = p.y > peer.y;
+            else if (Math.abs(peer.y - y) < Math.abs(p.y - y)) continue;
+          }
+        }
+        const out = upper ? second! : data;
+        out[k] = n;
+        out[k + 1] = Math.round(255 * (0.5 + (p.y - y) / 16));
+        out[k + 2] = 255;
+        count++;
+      }
+    };
+    pack(this.cells);
+    if (this.other.size) pack(this.other);
     return count;
   }
 }

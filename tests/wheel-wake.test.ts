@@ -9,6 +9,89 @@ import { WheelWake, gridSize } from "../core/wheel-wake.ts";
 import { WakeMap } from "../apps/web/wake-map.ts";
 import { roadAggregate } from "../apps/web/aggregate.ts";
 
+import { ReplayWake } from "../apps/web/replay-wake.ts";
+import type { Incident } from "../apps/web/state.ts";
+
+test("Rodadas · calzada y tablero simultáneos se filtran por separado en ambos órdenes y a dos altitudes", () => {
+  for (const reverse of [false, true]) {
+    const wake = new WheelWake();
+    for (let j = 0; j <= 30; j++) {
+      const x = j / 3;
+      wake.begin(j / 30, x, 0, 85);
+      for (const i of reverse ? [1, 0] : [0, 1]) {
+        wake.stamp(i, x, 0, 85 + 4 * i, 0.2, 10, i ? 0.25 : 1, 1);
+        wake.stamp(i + 2, x, 2, 88 + 3 * i, 0.2, 10, i ? 0.25 : 1, 1);
+      }
+    }
+    assert.ok(wake.stacked);
+    const full = wake.sample(6, 0, 85);
+    assert.ok(full > 0.25 && full < 0.5);
+    assert.ok(Math.abs(full * 0.5 - wake.sample(6, 0, 89)) < 1e-8);
+    assert.equal(wake.sample(6, 0, 87), 0);
+    const layers = new WakeMap();
+    layers.update(wake, new Vector3(-6, -85, 0));
+    assert.equal(layers.origin.value.w, 2);
+    const data = layers.map.image.data!;
+    for (const z of [0, 2])
+      for (const i of [0, 1]) {
+        const y = z ? 88 + 3 * i : 85 + 4 * i;
+        const k =
+          4 *
+          ((i + 1) * gridSize * gridSize +
+            (gridSize / 2 + z * 16) * gridSize +
+            gridSize / 2);
+        assert.ok(
+          Math.abs(data[k] / 255 - wake.sample(6 + 1 / 32, z + 1 / 32, y)) <
+            0.002,
+        );
+        assert.ok(
+          Math.abs(85 + 16 * (data[k + 1] / data[k + 2] - 0.5) - y) < 0.034,
+        );
+      }
+    layers.map.dispose();
+    for (let i = 1; i <= 35; i++) wake.begin(1 + i / 4, 6, 0, 85);
+    assert.equal(wake.stacked, false);
+    assert.equal(wake.size, 0);
+  }
+});
+
+test("Repetición de Hoya · conservar las dos rodadas del tráfico al saltar muestras y rebobinar", () => {
+  const edge = 20018,
+    p = net.point(edge, 0.19, true);
+  const frames = Array.from({ length: 15 }, (_, j) => ({
+    time: 12 + j * 0.1,
+    car: vehicle(0, p),
+    actors: [{ ...at(j, 0, p), v: 10, edge, slot: 0 }],
+  }));
+  const incident: Incident = {
+    time: 13,
+    kind: "belt",
+    edge,
+    note: "",
+    grade: "L",
+    frames,
+  };
+  const original = structuredClone(incident);
+  const slow = new ReplayWake(net, incident),
+    fast = new ReplayWake(net, incident);
+  for (let i = 0; i < 15; i++) fast.show(i);
+  for (const i of [0, 1, 1, 3, 7, 9, 13, 14, 14]) slow.show(i);
+  assert.ok(slow.film.size > 500);
+  assert.equal(slow.film.size, fast.film.size);
+  for (const side of [-0.5, 0.5]) {
+    const q = at(7, cars[trafficModel(0)].track * side, p);
+    const h = net.roadHeight(q, edge);
+    const wet = fast.film.sample(q.x, q.z, h);
+    assert.ok(wet > 0.2);
+    assert.equal(slow.film.sample(q.x, q.z, h), wet);
+    slow.show(0);
+    assert.equal(slow.film.size, 0);
+    slow.show(14);
+    assert.equal(slow.film.sample(q.x, q.z, h), wet);
+  }
+  assert.deepEqual(incident, original);
+});
+
 function strip(hz = 30, speed = 10, load = 1, rain = 1) {
   const wake = new WheelWake();
   for (let i = 0; i <= hz; i++) {

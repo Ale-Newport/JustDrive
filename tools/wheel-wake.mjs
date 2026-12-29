@@ -75,6 +75,20 @@ try {
         for (let i = 0; i <= 36; i++) {
           leader = { ...at(i / 3, 0, p), v: 10, edge, slot: 0, braking: false };
           wake.step(net, car, edge, plane, 10 + i / 30, [leader]);
+          // A virtual second deck in the same footprint, four metres up.
+          for (const side of [-1, 1]) {
+            const mark = at(i / 3, side * 0.77, p);
+            wake.stamp(
+              800 + side,
+              mark.x,
+              mark.z,
+              net.roadHeight(mark, edge) + 4,
+              0.23,
+              10,
+              0.5,
+              1,
+            );
+          }
         }
         wet.wake = wake;
         view.render(car, [leader], 11.2, true, { x: 0, z: 0 });
@@ -121,7 +135,10 @@ try {
         // above these tracks should not display them.
         wet.aggregate.origin.value.z += 4;
         const deck = delta();
-        wet.aggregate.origin.value.z -= 4;
+        wet.aggregate.origin.value.z -= 8;
+        const upper = delta();
+        wet.aggregate.origin.value.z += 4;
+        const layers = wet.aggregate.origin.value.w;
         const age = (seconds) => {
           const end = wake.time + seconds;
           while (wake.time < end - 1e-6)
@@ -131,7 +148,18 @@ try {
         const after2 = age(2),
           after6 = age(4),
           after9 = age(3);
-        return { jpeg, w, h, fresh, deck, after2, after6, after9 };
+        return {
+          jpeg,
+          w,
+          h,
+          fresh,
+          deck,
+          upper,
+          layers,
+          after2,
+          after6,
+          after9,
+        };
       },
       { quality, night, edge },
     );
@@ -145,6 +173,8 @@ try {
     const { fresh, deck, after2, after6, after9 } = sample;
     assert.ok(fresh.pixels > 200 && fresh.dark > fresh.total * 0.5);
     assert.equal(deck.total, 0);
+    assert.equal(sample.layers, 2);
+    assert.ok(sample.upper.pixels > 100 && sample.upper.total < fresh.total);
     assert.ok(after2.total < fresh.total * 0.6 && after2.total > 0);
     assert.ok(after6.total < after2.total * 0.4);
     assert.equal(after9.total, 0);
