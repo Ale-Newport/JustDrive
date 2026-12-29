@@ -107,13 +107,38 @@ export function beginStartupTrace() {
 export function endStartupTrace() {
   const { entries, phases, finish } = window.startupTrace;
   finish();
+  // Report the calls from each camera preparation in full. A global
+  // top 20 loses short stalls and can mix the cockpit with the pedal view,
+  // both of which use camera 1. Times are on the calling thread only.
+  const passes = [];
+  let pass;
   const stages = phases.slice(0, -1).map(([name, t], i) => {
     const slow = entries.filter(
       (a) => a.start >= t && a.start < phases[i + 1][1],
     );
+    if (name.endsWith(" scene")) {
+      pass = {
+        camera: Number(name.split(" ")[0]),
+        elapsed: 0,
+        slow: 0,
+        calls: {},
+      };
+      passes.push(pass);
+    }
+    const elapsed = phases[i + 1][1] - t;
+    if (pass) {
+      pass.elapsed += elapsed;
+      for (const { key, ms } of slow) {
+        pass.slow += ms;
+        const call = (pass.calls[key] ??= { count: 0, ms: 0 });
+        call.ms += ms;
+        call.count++;
+      }
+      if (name.endsWith(" present")) pass = undefined;
+    }
     return [
       name,
-      Math.round(phases[i + 1][1] - t),
+      Math.round(elapsed),
       Math.round(slow.reduce((a, e) => a + e.ms, 0)),
       slow.length,
     ];
@@ -122,6 +147,7 @@ export function endStartupTrace() {
   for (const e of entries) total[e.key] = (total[e.key] ?? 0) + e.ms;
   return {
     stages,
+    passes,
     total,
     slowest: entries.sort((a, b) => b.ms - a.ms).slice(0, 20),
   };
