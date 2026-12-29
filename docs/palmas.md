@@ -1327,16 +1327,36 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## Extremos de las discontinuas en Hoya y Siete Palmas
+
+La segunda lectura del eje de Hoya del Enamorado y de las cuatro calzadas comerciales de Pintor Felo Monzón compara las tomas de 2021 y de máxima actualidad de [PNOA, IGN](../geo/north.json). El [extractor](../geo/dash_ends.py) comprueba las huellas de los cuatro ficheros locales. Sobre los ejes ya ajustados busca el máximo de intensidad en 40 cm y le resta el más claro de los dos fondos laterales. Delimita el trazo a medio contraste entre el interior y los dos huecos contiguos. Rechaza manchas ambiguas, intensidades débiles y longitudes incompatibles con la serie.
+
+Solo se actualiza un trazo si aparecen los dos extremos en ambos vuelos y la separación de cada par no supera 30 cm. La [tabla de observaciones](../core/dash-ends.json) guarda el índice en la serie original, el inicio y fin en 2021 y los dos límites en máxima actualidad, en metros. Se aplica el punto medio de cada pareja. El índice comercial incluye los intervalos recortados al aproximarse a los pasos.
+
+| Vía OSM | Trazos ajustados | Mediana de discrepancia entre vuelos | Máximo cambio de un extremo en el simulador |
+|---|---:|---:|---:|
+| 32196776, Hoya | 10 | 15 cm | 18 cm |
+| 31545092, Siete Palmas | 7 | 15 cm | 47,5 cm |
+| 31545102, Siete Palmas | 4 | 5 cm | 59,5 cm |
+| 1332411819, Hipercor | 5 | 15 cm | 55 cm |
+| 197021776, Hipercor | 10 | 5,5 cm | 64 cm |
+
+Se mantienen el ancho, el desplazamiento transversal, los demás trazos y el hueco sin evidencia cerca de −90 m en Hoya. Los límites alimentan tanto la textura de calzada como el área pintada bajo cada rueda. La interpolación cada 5 cm sigue partiendo de píxeles de 20 cm. El acuerdo entre imágenes no mide la precisión absoluta sobre el terreno ni identifica repintados posteriores.
+
 ## Manuel de Falla y reductores
 
-Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 142 posiciones insulares y quedan 16 por revisar. El inventario depende de las etiquetas y de la cobertura del mapa.
+Se cruzan las vías y nodos de [OSM](https://www.openstreetmap.org/copyright) con el [extracto derivado de 158 registros](../core/calming.json) de tipo plataforma, lomo, resalto corto o banda transversal. La [selección](../core/calming.ts) exige dos brazos vinculados por ID de vía y extremo común, con un giro máximo de 0,45 radianes y margen de 2,25 m más allá del perfil. Omite estructuras y glorietas. Se activan 145 posiciones insulares y quedan 13 excluidas. El inventario depende de las etiquetas y de la cobertura del mapa.
 
 | Perfil | Puntos activos | Geometría adoptada |
 |---|---:|---|
-| Plataforma | 71 | 10 cm de altura, una meseta de 4 m por defecto y rampas de 1 a 2,5 m |
+| Plataforma | 72 | 10 cm de altura, una meseta de 4 m por defecto y rampas de 1 a 2,5 m |
 | Lomo | 26 | 6 cm en el centro y parábola de 4 m |
-| Resalto corto | 35 | 3 o 5 cm, con longitudes de 0,6 o 1,2 m |
+| Resalto corto | 37 | 3 o 5 cm, con longitudes de 0,6 o 1,2 m |
 | Bandas | 10 | Cinco franjas de 12 mm de alto, con 0,75 m entre centros |
+
+El perfil entero debe caber entre los dos segmentos del nodo. Cuando solo falta margen para el cambio de tramo, se admite un segmento adicional de la misma vía OSM, con el mismo sentido de digitalización, sin ramales y con un cambio de dirección máximo de 0,1 radianes. Esta revisión recuperó los nodos 3709344666 en Avenida Alejandro del Castillo, 14188737183 en Pedro González García y los dos resaltos 12099639982 y 12099639983 de la vía 45757677. Se comparte el contacto en la transición y se genera una sola malla por dispositivo.
+
+El índice `net.devices.omitted` permite revisar los descartes. Hay cinco en glorietas, siete con geometría o márgenes insuficientes y uno, el 11494503119, sin la vía 249351845 en la red actual. No se trasladó a la calle más cercana.
 
 Las dimensiones de los tres primeros modelos se inspiran en la [Orden FOM/3053/2008, apartado 3.3.2](https://www.boe.es/buscar/doc.php?id=BOE-A-2008-17255), referida a la red estatal. Se estima la rampa a partir de la velocidad cartografiada, con 1 m por defecto. Las alturas, las rampas y el pintado de advertencia no se han medido en las vías municipales. Las bandas son una hipótesis de simulación.
 
@@ -1901,6 +1921,7 @@ node tools/prepare.mjs
 .venv/bin/python geo/alferez.py
 .venv/bin/python geo/mall.py
 .venv/bin/python geo/commercial.py
+.venv/bin/python geo/dash_ends.py
 .venv/bin/python geo/farinos.py
 .venv/bin/python geo/forecourt.py
 .venv/bin/python geo/transit.py

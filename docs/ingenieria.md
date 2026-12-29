@@ -151,6 +151,26 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --check
 ```
 
+## Agua desplazada por las ruedas
+
+Con acumulación de agua durante la conducción, [el modelo local](../core/wheel-wake.ts) conserva la fracción desplazada de la película en coordenadas métricas. Se actualiza a 30 Hz con las huellas barridas de las cuatro ruedas, el tráfico próximo y las guaguas. Cada pasada empieza detrás de la zona de apoyo. La velocidad, la carga, el abrigo y el drenaje modulan la retirada. Se evita unir posiciones si el recorrido exige un salto o si la rueda se queda sin apoyo. El tráfico ordinario usa carga nominal y las guaguas aportan cuatro razones de carga.
+
+En cada paso de 1/120 s se promedian cuatro muestras bilineales de la fracción restante sobre la huella orientada. El resultado multiplica la profundidad antes de calcular elevación hidráulica y arrastre. Se mantiene la adherencia de base del firme mojado. La emisión de gotas usa el resultado de cada rueda del jugador y calcula el agua disponible para el resto de los vehículos. La visualización de la repetición lee las muestras grabadas de la sesión y no reconstruye el historial de agua en el suelo.
+
+El déficit máximo es del 80 %. Se repone exponencialmente con una constante de 1,8 s y se retira de la memoria pasados 8 s, con un barrido cada cuarto de segundo. Los parámetros son de simulación. El índice conserva una cota por celda y filtra por diferencia de altura. Dos vías superpuestas pueden sustituirse en la memoria, sin transferir la huella a la otra altura.
+
+En calidad media y alta, [la textura](../apps/web/wake-map.ts) dedica 512 × 512 celdas a 32 m de lado. Se usa una textura de dos capas para mantener el límite de 16 unidades de textura en las calles con iluminación y sombras. La primera repite el árido a escala constante. La segunda guarda déficit, cota local y ocupación. Dividir la cota filtrada por la ocupación evita mezclar el suelo con las celdas vacías. La huella atenúa el reflejo y se desvanece en los últimos tres metros. La calidad baja conserva el cálculo físico.
+
+## Agua en los retrovisores exteriores
+
+La [vista](../apps/web/view.ts) calcula el abrigo de cada espejo a partir de su posición tridimensional, con la pendiente del vehículo y la dirección de la lluvia. Se toma una franja de 19,6 cm paralela al eje transversal. La exposición de cada lado se integra por separado en [el modelo de lluvia](../core/wipers.ts). Se añaden viento lateral y agua pulverizada en el lado correspondiente. El ritmo de movimiento de las gotas comparte el reloj del parabrisas.
+
+El [material de espejo](../apps/web/mirror.ts) desplaza la lectura del reflejo en dos escalas y atenúa el borde de cada gota. El tamaño proyectado filtra las gotas pequeñas. El aviso de ángulo muerto y las ayudas de ajuste se dibujan encima. Las dos presentaciones del mismo espejo comparten los datos de humedad. El interior queda protegido.
+
+## Contacto sobre los reductores
+
+El [perfil transversal elevado](../core/calming.ts) se evalúa sobre la longitud y el ancho proyectados del neumático, con su ángulo de dirección y su carga. La proyección de una huella rectangular sobre el eje de la vía da una distribución trapezoidal o uniforme. En cada intervalo entre quiebros se integra el producto de esa distribución y la altura por la regla de Simpson. El perfil es lineal o cuadrático a trozos. Con las mismas muestras se obtiene la pendiente por integración por partes. La pendiente se proyecta en los ejes de la carrocería. La proporción sobre las franjas de una meseta usa el recorte de polígonos de las demás marcas.
+
 ## Carga de las guaguas y movimiento de cabina
 
 Las líneas 24, 26 y 35 usan el [reparto por rueda](../core/coach-contact.ts) en cada paso de tráfico. En llano, en reposo y sin torsión, cada apoyo recibe un cuarto del peso. Se estima la aceleración normal con la pendiente y el peralte. La transferencia longitudinal depende de la aceleración y de la altura del centro de gravedad dividida por la batalla. En el reparto lateral intervienen la aceleración de giro y la vía. La torsión modifica las dos diagonales en sentidos contrarios. Se acota en el primer apoyo que se descarga, manteniendo las sumas por eje y por lado. La altura del centro de gravedad de 1,18 m y la compresión estática de 10 cm son hipótesis de trabajo.

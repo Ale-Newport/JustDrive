@@ -499,6 +499,10 @@ En **Mi progreso** puedes consultar el resultado, imprimirlo, descargar el JSON 
 3. En la esquina superior izquierda, junto a la distancia, aparece la mayor profundidad actual entre las cuatro ruedas. En pausa con **Esc** se muestra cada rueda en el mismo orden que los frenos, desde la delantera izquierda a la trasera derecha.
 4. El informe conserva los máximos de profundidad, fracción de carga sostenida por el agua y resistencia al avance. Pueden darse en momentos distintos. **Repetir sesión** recupera el clima del informe.
 
+Con **Tráfico** y agua acumulada, observa las dos franjas oscuras detrás de un vehículo en Hoya o en **Pintor Felo Monzón**. El reflejo se atenúa al pasar las ruedas y regresa poco a poco. Al rodar sobre la misma zona, el eje trasero suele encontrar menos agua que el delantero. La diferencia depende de la trayectoria y del tiempo transcurrido.
+
+Los retrovisores exteriores se mojan por separado. El espejo derecho ampliado muestra las mismas gotas que el de la puerta. Las escobillas solo barren el parabrisas.
+
 ![Barrido en la cabina frente al parque Juan Pablo II con agua acumulada](media/agua-hoya.jpg)
 
 La profundidad depende del escenario, del punto, del firme, de la pendiente y de la exposición a la lluvia. Los charcos son sintéticos. Los [ensayos de frenada](pruebas.md#lluvia-y-viviendas-de-hoya) sirven para comparar ajustes del simulador. No permiten determinar una velocidad segura en carretera.

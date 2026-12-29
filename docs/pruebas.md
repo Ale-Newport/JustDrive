@@ -1,5 +1,59 @@
 # Validación de JustDrive
 
+## Rodadas en Hoya y Siete Palmas
+
+Revisión del 29 de diciembre de 2026. Dos compactos iguales parten del mismo punto a 36 km/h en segunda, con el embrague pisado y agua de hasta 3 mm. Uno calcula la película restante tras el paso de cada rueda. El otro encuentra la película inicial en cada punto. Se ensayan por separado el segmento 20018 de Hoya del Enamorado y el 19417 de Pintor Felo Monzón.
+
+- En el primer segundo, tras cruzar la distancia entre ejes, las ruedas delanteras mantuvieron la lectura del control dentro del 1 %. A los 0,5 s las traseras registraron entre el 62 y el 65 % de la profundidad del control. Disminuyeron la fuerza de arrastre y el apoyo hidráulico. La diferencia de velocidad al segundo fue inferior a 0,01 m/s.
+- [Los ensayos del núcleo](../tests/wheel-wake.test.ts) cubren la marcha atrás, descargas, paradas, saltos, dos alturas, una guagua y un turismo precedente. Se comprueba la continuidad de la textura al trasladar el origen, el retorno del agua y el borrado en un reinicio.
+- [La comparación de imagen](../tools/wheel-wake.mjs) sitúa un turismo doce metros por delante al final de su recorrido. Cámara en cabina, asiento elevado 6 cm, lluvia de 3 mm y tráfico de prueba. Se mantiene la imagen reflejada y se apartan de la medición los cristales mojados, las gotas en el aire y el agua pulverizada. Se cuentan los píxeles que varían al menos tres niveles de verde al activar las huellas en la misma escena. Las capturas conservan la lluvia visible.
+
+![Rodadas detrás del turismo en Pintor Felo Monzón](media/rodadas-felo.jpg)
+
+| Chrome, WebGL2 | Recién formadas | A los 2 s | A los 6 s | A los 9 s | Huella trasladada 4 m en vertical |
+|---|---:|---:|---:|---:|---:|
+| Hoya, 1280 × 720, día | 2.960 | 1.778 | 0 | 0 | 0 |
+| Felo, 1280 × 720, día | 2.195 | 1.226 | 9 | 0 | 0 |
+| Hoya, 1920 × 1080, noche | 5.015 | 2.367 | 0 | 0 | 0 |
+| Felo, 1920 × 1080, noche | 4.735 | 2.046 | 13 | 0 | 0 |
+
+La [prueba de reflejos en movimiento](../tools/wet-drive.mjs) pasó en las dos calles a 720p de día. El error medio absoluto del muestreo fue de 0,49 y 0,50 niveles. El recuento en imagen mide el efecto del material. La profundidad y los tiempos de reposición son hipótesis del [modelo local](ingenieria.md#agua-desplazada-por-las-ruedas).
+
+### Retrovisor derecho con las líneas 24 y 26
+
+Se situó una guagua tres metros antes de la estación longitudinal de la primera parada de su recorrido. El compacto se coloca sobre el carril contiguo, tomando la proyección del punto situado 13 m más adelante en el recorrido. Se observa el retrovisor derecho ampliado con la misma humedad que el espejo de la puerta. Se comparan fotogramas con la posición y el tiempo fijos, desactivando por separado las luces laterales y el intermitente izquierdo. Se cuentan los píxeles cuyo canal rojo aumenta más de ocho niveles.
+
+![La 26 en el espejo derecho en Pintor Felo Monzón con lluvia de noche](media/retrovisor-guagua-26.jpg)
+
+| Escena del 12 de julio simulado | Píxeles de posición a 720p | Intermitente a 720p | Posición a 1080p | Intermitente a 1080p |
+|---|---:|---:|---:|---:|
+| 24, Diego Betancor Suárez, 22:35, lluvia | 6 | 26 | 17 | 70 |
+| 26, Pintor Felo Monzón, 22:35, lluvia | 6 | 30 | 11 | 63 |
+| 24, Diego Betancor Suárez, 07:24, seco | 6 | 21 | 18 | 61 |
+| 26, Pintor Felo Monzón, 07:24, seco | 6 | 28 | 15 | 61 |
+
+En la 26 a 720p las luces de posición ocupaban un píxel en lluvia y dos en seco. Al dar relieve a la lente sobresaliendo de la junta se distinguen seis en ambos casos. Con lluvia, desactivar solo las gotas del espejo cambia más de cuatro niveles de verde en 1.660 a 3.830 píxeles. En seco cambian cero. La altura solar calculada al amanecer es de 1,44 a 1,45 grados en el sector trasero. No se comprobó que el disco solar estuviera libre de oclusiones. Quedan por medir la legibilidad en marcha y las condiciones de deslumbramiento directo.
+
+Para repetir las pruebas de imagen con Vite en el puerto 5173 y Chrome instalado, ejecutar desde la raíz del proyecto.
+
+```sh
+node --import tsx tools/wet-drive.mjs --medium hoya felo
+node tools/wheel-wake.mjs --medium
+node tools/wheel-wake.mjs --night
+node tools/mirror-coach.mjs --medium --night
+node tools/mirror-coach.mjs --medium
+node tools/mirror-coach.mjs --night
+node tools/mirror-coach.mjs
+```
+
+### Discontinuas y reductores
+
+Se reprodujeron los [36 trazos ajustados con dos ortofotos](palmas.md#extremos-de-las-discontinuas-en-hoya-y-siete-palmas) con resultado idéntico byte a byte. En los 72 extremos se comprobó la transición de material y que media huella queda pintada al centrarla en el borde. Se mantuvieron los tramos sin nueva evidencia.
+
+La [integral del contacto](../tests/calming-contact.test.ts) se contrastó con una cuadrícula de 160 × 160 puntos sobre el neumático. En cuatro tipos de perfil, seis orientaciones, dos longitudes relativas y cuatro posiciones por combinación, el error de altura quedó por debajo de 0,003 mm. Es una comparación numérica con la superficie del simulador. Los datos no determinan la altura de los reductores reales.
+
+Los [42 recorridos de prueba](../tools/autodrive.mjs) en seco y mojado desde Hoya a los 21 destinos municipales completaron 621,85 km por configuración sin recolocaciones. Esta prueba del grafo y la conducción no activa la película opcional de agua ni incluye tráfico interactivo.
+
 ## Frenada de la 35 en Hoya del Enamorado
 
 Pruebas del 29 de diciembre de 2026 con Chrome y WebGL2 en el Mac de desarrollo. Se siguió la guagua desde la salida de su recorrido en el sentido 0, con pasos de 1/30 s. Las tres poses pertenecen a la arista 222416 de la calle Hoya del Enamorado. Al pasar por 346, 349 y 352 m de recorrido iba a 8,65, 8,17 y 7,69 m/s. El coche se coloca 13 m atrás sobre la misma guía. La distancia mínima entre envolventes fue de 5,81 m.
@@ -5512,14 +5566,14 @@ Revisión de la web posterior a 0.3.0 del 22 de diciembre de 2026. Pasaron 64 pr
 
 ### Respuesta de la suspensión
 
-Se comprueban los 142 [perfiles activos](palmas.md#manuel-de-falla-y-reductores), su continuidad sobre ambos brazos de cada vía y los materiales en el centro de las franjas. La pendiente se estima en una huella de 16 cm por neumático y se proyecta en el sistema del coche. Cada esquina del chasis sigue el perfil con muelle y amortiguación distinta en compresión y extensión. La aceleración vertical modifica la carga que limita la fuerza de fricción. El desplazamiento medio y las diferencias entre ruedas orientan la carrocería, la cámara y los espejos. Se sintetiza el golpe según la velocidad relativa. Los topes y coeficientes son estimaciones. No se resuelve el vuelo de un neumático ni se han calibrado los resortes en coches físicos.
+Se comprueban los 145 [perfiles activos](palmas.md#manuel-de-falla-y-reductores), su continuidad sobre ambos brazos de cada vía y los materiales en el centro de las franjas. La pendiente se integra sobre la [huella orientada de cada neumático](ingenieria.md#contacto-sobre-los-reductores) y se proyecta en el sistema del coche. Cada esquina del chasis sigue el perfil con muelle y amortiguación distinta en compresión y extensión. La aceleración vertical modifica la carga que limita la fuerza de fricción. El desplazamiento medio y las diferencias entre ruedas orientan la carrocería, la cámara y los espejos. Se sintetiza el golpe según la velocidad relativa. Los topes y coeficientes son estimaciones. No se resuelve el vuelo de un neumático ni se han calibrado los resortes en coches físicos.
 
 La prueba a 120 Hz usa el primer paso de Manuel de Falla con el terreno base nivelado para aislar el resalto. Se hicieron 48 pasadas con las doce carrocerías, ambos sentidos de marcha a 7 m/s, en seco y mojado. Se comprueba el orden de los ejes, la pérdida de velocidad en punto muerto, la recuperación, la carga no negativa y el círculo de adherencia. Con el compacto también se compararon dos velocidades iniciales en seco.
 
 | Velocidad | Primera rueda delantera y trasera en contacto, pasos de simulación desde cero | Elevación máxima de la carrocería | Pico de carga total respecto al peso |
 |---|---:|---:|---:|
-| 18 km/h | 53 y 119 | 11,42 cm | 1,26 |
-| 50 km/h | 19 y 42 | 11,99 cm | 1,67 |
+| 18 km/h | 52 y 118 | 11,76 cm | 1,23 |
+| 50 km/h | 19 y 41 | 12,57 cm | 1,68 |
 
 El segundo caso se repitió con resultados idénticos. En una aproximación oblicua en mojado las delanteras entraron con cuatro pasos de diferencia. Es un ensayo numérico de sensibilidad, sin recomendación de velocidad. Otras pruebas cubren la salida inmóvil encima de la plataforma, la reducción de velocidad de un agente, el rechazo de contactos y paradas incorrectas y la recuperación de una sesión anterior a este modelo.
 
