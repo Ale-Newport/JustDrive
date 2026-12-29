@@ -1,5 +1,82 @@
 # Validación de JustDrive
 
+## Asfalto mojado desde cabina
+
+Ensayo local del 29 de diciembre de 2026 con Chrome en el Mac de desarrollo. Se usaron el compacto de escuela, lluvia con ajuste de 3 mm, limpiaparabrisas y la cámara del conductor. La fecha simulada fue el 12 de julio de 2026, a las 14:12 y a las 22:12. La [sonda de conducción](../tools/wet-drive.mjs) reproduce en el navegador estados del vehículo calculados a 120 Hz con el modelo de suspensión, las superficies y las cargas de las ruedas. No se generó tráfico en movimiento.
+
+![Frenada en Hoya del Enamorado bajo la lluvia](media/lluvia-cabina-hoya.jpg)
+
+Con `npm run dev` activo en el puerto 5173, ejecutar en otra terminal las cuatro variantes. Cada una recorre cuatro escenas y guarda los JPEG de la vista normal en `.cache/wet-*.jpg`.
+
+```sh
+node --import tsx tools/wet-drive.mjs --medium
+node --import tsx tools/wet-drive.mjs --medium --night
+node --import tsx tools/wet-drive.mjs
+node --import tsx tools/wet-drive.mjs --night
+```
+
+Por escena se dibujan 14 imágenes espaciadas 1/60 s en tiempo simulado. Tras seis de calentamiento se miden ocho. La [máscara](../tools/check-wet.mjs) identifica los píxeles de asfalto visible a menos de 24 m, descarta bordes según los cuatro vecinos y distingue el material de los tramos con coordenadas de carril. Se mantiene la oclusión de cabina. Las lecturas directas del suelo excluyen el posprocesado, las gotas del cristal, la lluvia en el aire y las estelas.
+
+El residuo es la diferencia entre el canal verde central de 8 bits y la media de cuatro muestras desplazadas un cuarto de píxel en ambos ejes. La tabla recoge la media del cambio absoluto de ese residuo entre imágenes sucesivas en la misma posición de pantalla. Un valor menor indica menos variación por submuestreo. Se comparó el sombreado anterior con el nuevo, conservando el movimiento de la cámara y la física de ruedas. Se ensayaron también 1080p de día y 720p de noche con la versión nueva.
+
+| Escena y arista | Maniobra durante las ocho imágenes | Día, medio 720p, antes → después | Noche, alto 1080p, antes → después |
+| --- | --- | ---: | ---: |
+| Hoya del Enamorado, 20018 | 32,36 → 30,02 km/h | 5,0511 → 0,6260 | 1,7580 → 0,4648 |
+| Pintor Felo Monzón, 19417 | 32,25 → 29,88 km/h | 5,4523 → 0,6928 | 3,1088 → 0,5006 |
+| Salida hacia Guillermo, 56631 | Giro de 2,97° a unos 8 km/h | 2,1449 → 0,4905 | 0,4166 → 0,2704 |
+| Escaleritas, 60105 | 33,67 → 31,66 km/h | 0,2558 → 0,4018 | 0,2674 → 0,2951 |
+
+![Lluvia de noche frente al centro comercial de Siete Palmas](media/lluvia-cabina-felo.jpg)
+
+En Escaleritas aumentó el residuo. Antes, en la franja con coordenadas de carril, **ningún píxel cambiaba** al desactivar el reflejo. Con la corrección cambiaron en dos niveles o más el 90,94 % de 109.054 muestras diurnas y el 99,06 % de 256.224 nocturnas. La prueba exige señal de reflejo, contraste y estabilidad a la vez. La variación media entre imágenes debe ser inferior a 1,4 niveles y al menos el 55 % de las muestras debe responder al reflejo. Las 16 combinaciones pasaron los límites. Esta prueba corta mide el muestreo en el suelo visible. No estima la calidad percibida de la lluvia, la tasa de imágenes por segundo ni el rendimiento de otras GPU.
+
+![Reflejo de la escena en las bandas de rodadura de Escaleritas](media/lluvia-cabina-escaleritas.jpg)
+
+La [prueba de agua bajo el neumático](../tests/water.test.ts) compara el promedio de la función de acumulación con una cuadrícula de 32 × 32 puntos. Se ensayaron 37 poses en cada uno de dos lugares de Hoya y Siete Palmas, los anchos de los doce coches y de la guagua y tres escalas de carga. En 2.886 comparaciones, el error medio absoluto del factor adimensional bajó de 0,001271 con la muestra central a 0,00000966 con cuatro puntos. El máximo bajó de 0,013144 a 0,000569. También se ensayó la frenada con dirección de los doce modelos. Es una comparación numérica interna. Faltan mediciones de neumáticos, drenaje y pérdida de adherencia en la calle.
+
+## Continuidad en los dos pasillos de Donante
+
+Se ampliaron las [pruebas de los enlaces](../tests/donante.test.ts) a las tres aristas de cada [serie de nodos](palmas.md#curvas-detrás-del-edificio-de-donante), hasta 11 m dentro de los dos pasillos largos. Se muestrearon en ambos sentidos con pasos de hasta 5 cm. Al entrar en 188710 y 56630 el cambio instantáneo de orientación llegaba a 70,71° y 40,23°. En la nueva trayectoria el máximo entre muestras fue 0,742°. En 30.504 evaluaciones con los doce coches, la pendiente longitudinal máxima fue del 4,10 %, la transversal del 6,55 % y la torsión diagonal de 7,00 mm. Son medidas del modelo.
+
+Antes de reconstruir la malla, al seguir el trazado angular las diferencias de altura bajo las ruedas llegaban a 47,02 cm en 188709 y 47,36 cm en 188710. Cambiar solo el guiado aún dejaba 2,52 cm de diferencia máxima en la zona. La [prueba de apoyo](../tools/check-donante.mjs) con la nueva superficie comprueba también las antiguas esquinas, para evitar que una trayectoria mejor oculte una discontinuidad. En cada uno de los cuatro ajustes se comprobaron 215.404 muestras del conjunto, incluidas marcas y explanada. En los dos enlaces intermedios y los cuatro tramos de 3 m a ambos lados de los nodos 4281948309 y 1710195389, las 7.944 posiciones de carrocería quedaron libres de obstáculos y el error de altura de rueda no pasó de 0,73 mm. En los empalmes exteriores de 188708 y 56628 fue de 7,98 y 8,33 mm. En el conjunto de la explanada se alcanzaron 17,60 mm.
+
+Se hicieron 44 vistas en calidad baja y alta, de día en seco y de noche con lluvia. La vista del fondo del pasillo aún muestra bordes angulosos y una explanada poco detallada. Para reproducir las vistas, con Vite activo, repetir la orden con `--low`, con `--rain --night` y con ambos ajustes.
+
+```sh
+node tools/park-front.mjs --saramago --jpeg diegoPilarDonantePlan diegoPilarDonanteElbows diegoPilarDonanteUpper diegoPilarDonanteLower diegoPilarDonanteAisle diegoPilarDonanteView diegoPilarDonanteEast diegoPilarDonanteLeft diegoPilarDonanteMerge diegoPilarDonanteExit diegoPilarDonanteAdvance
+```
+
+El [conductor de pruebas](../tools/pilar-path.mjs) mira 2,4 m por delante en estos giros, corrige el objetivo según el cambio de rumbo y modera la aceleración lateral a 0,55 m/s². Este ajuste solo afecta al banco de pruebas. El jugador conserva el control del volante. Se redujo a 50 cm la tolerancia de las dos salidas. En 480 recorridos de diez itinerarios, doce coches, dos velocidades objetivo y dos firmes, todas las ruedas mantuvieron más de 1.337 N de carga. La separación mínima de los estacionados fue de 63,3 cm en el conjunto y 1,23 m en las dos salidas.
+
+| Desviación máxima del conductor de prueba | Objetivo 10 km/h, antes → después | Objetivo 14 km/h, antes → después |
+| --- | ---: | ---: |
+| Hacia Guillermo | 86,9 → 40,8 cm | 94,6 → 40,7 cm |
+| Hacia Diego | 81,3 → 46,5 cm | 85,7 → 46,6 cm |
+| Cuatro recorridos nuevos por los extremos | hasta 29,1 cm | hasta 29,1 cm |
+
+En 64 recorridos del tráfico a 30 Hz, el desplazamiento máximo por paso fue 17,78 cm y el cambio de rumbo 0,01771 rad. En otras 32 pruebas con el paso ocupado durante 20 s, la espera mínima fue de 244 pasos. Cuando había cola en Diego, el siguiente coche quedó antes del último arco y lo recorrió después de despejarse. En 3.040 posiciones del tramo 188712 se midió una torsión máxima de 2,501 mm y un cambio máximo de 0,207 mm por paso. La medición del arco se hizo al pasar, sin superponer los dos vehículos.
+
+En la primera ejecución de tráfico libre hubo un contacto en seco en el paso 1.514 de la semilla 26. El coche de 56631 frenó demasiado tarde y quedó detenido con el morro en la trayectoria de 76364. Se desplazó el punto de decisión para que la frenada se complete antes de esa zona. En 66 llegadas escalonadas desde Virgen del Pilar, el vehículo de Donante pasó primero en 24 y esperó en 42. Las dos carrocerías conservaron más de 1,52 m de separación. En una ampliación local se recorrieron los ocho pares de vehículos con el coche del pasillo en el índice de tráfico de 0 a 7 y el de la vía principal cuatro posiciones más adelante, módulo ocho. En 528 encuentros el margen mínimo fue de 1,13 m. El juego de 66 llegadas con los índices 3 y 7 queda en la batería habitual.
+
+```sh
+node --import tsx --test tests/donante.test.ts tests/pilar.test.ts
+node --import tsx tools/pilar-drive.mjs --donante
+node --import tsx tools/pilar-queue.mjs
+node --import tsx tools/pilar-traffic.mjs
+node --import tsx tools/pilar-brake.mjs
+node --import tsx tools/pilar-free.mjs 96 --drain
+```
+
+En la repetición de [tráfico libre](../tools/pilar-free.mjs), con 96 semillas por firme, se siguió a cada coche detectado en una de las seis trayectorias guiadas de la miniglorieta. Tras 90 s se cerraron las incorporaciones. De los 790 coches en seco quedaban 105 por salir y de los 810 con lluvia quedaban 117. Salieron todos, con un máximo adicional de 25,77 s en seco y 46,14 s con lluvia. Hubo 691.268 comprobaciones de contacto entre carrocerías cercanas, incluidas las estacionadas, sin solapes en el área examinada. También pasaron los 108 coches de las pruebas de colas, los 96 de las pruebas de tres llegadas y los 144 pares de frenadas.
+
+### Pruebas de la compilación local con lluvia
+
+La compilación de `4eec935` pasó `npm run build` y las 953 pruebas de Node. Vite mantiene el aviso de tamaño de los módulos. Pasaron cuatro pruebas de Python, Ruff para el extractor modificado y las comprobaciones de regeneración de los dos sectores y el mapa de sombras. SHA-256 de `core/donante.json` tras regenerar los puntos y las filas de plazas, `8be7592d18fc5b9ebd4d33f05ff60d74fc4e0d90394f649324d9bd9d2e2006b3`.
+
+Se sirvió `dist` por HTTP local. [Chrome](../tools/streaming.mjs) verificó el módulo `index-CKX2iiFn` y cinco salidas de noche con calidad alta, tráfico alto y lluvia con ajuste de 3 mm. En Donante, Diego Betancor Suárez y Violeta se realizaron dos arranques y dos frenadas, con espera entre ambos. Se recorrieron 16, 18 y 19 m respectivamente. En Pintor Felo Monzón se recorrieron 29 m y en Hoya del Enamorado 28 m. Los cinco informes terminaron sin faltas. Son pruebas breves del arranque y la conducción.
+
+En [Edge 159, Firefox 162 y WebKit 27.2](../tools/browsers.mjs) se arrancó en Donante de noche, se cambió de cámara y se activó el limpiaparabrisas. Los tres mostraron 2,7 mm al arrancar, alcanzaron 19 km/h y abrieron el informe de lluvia sin errores de página ni consola.
+
 ## Peatones y cámaras en Siete Palmas
 
 Revisión de la compilación `51f9d2c` del 29 de diciembre de 2026. La [prueba de los ocho pasos de Pintor Felo Monzón](../tools/mall-traffic.mjs) falló en el nodo 4278024200 con la semilla 1. Exigía que la persona estuviera siempre en movimiento dentro de la calzada. En el instante 1.211 de la simulación a 30 Hz había frenado al 27,5 % del cruce. Su velocidad era cero y la reserva de paso seguía activa.

@@ -151,6 +151,20 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --check
 ```
 
+## Agua en la huella y reflejo del asfalto
+
+La [física](../core/vehicle.ts) usa el ángulo de cada rueda y la relación de su carga con la estática del mismo eje. La [longitud de contacto](../core/paint-area.ts) es el 70 % del ancho de banda por la raíz de la relación, con el multiplicador limitado de 0,7 a 1,3. [Cuatro puntos de Gauss](../core/water.ts) estiman la media de la depresión bajo el rectángulo orientado. Cada eje se evalúa en ambos signos de su semiextensión dividida por la raíz de tres. La cobertura de pintura, la rejilla y la mezcla de materiales ya están integradas en la consulta del suelo y se aplican una vez.
+
+La [estela de agua](../apps/web/spray.ts) toma el espesor calculado para cada rueda del jugador. Para los vehículos que no simulan la carga dinámica se calcula sobre la huella nominal orientada. El [sombreado](../apps/web/weather.ts) y la física usan la misma función de acumulación, retención por superficie y divisor `1 + 6 × pendiente`. El dibujo toma la pendiente de la normal de la malla y la física usa el plano del coche y el drenaje local. La imagen no permite leer el espesor exacto que soporta un neumático.
+
+El reflejo plano a 416 × 234 o 768 × 432 conserva una pirámide de resoluciones. El muestreo combina el centro con dos lecturas laterales de pesos 0,4, 0,3 y 0,3. La huella proyectada de un píxel atenúa antes la rugosidad de frecuencia alta que la de frecuencia media. La ondulación avanza con el tiempo de imagen aunque se reutilice la vista reflejada. Los cambios de plano y distancia de visión invalidan la imagen anterior. Las carreteras que codifican la distancia al carril con un identificador superior a 19,5 vuelven a recibir el reflejo. La selección conserva la restricción de color del material de calzada.
+
+## Enlaces de los pasillos de Donante
+
+Los [ocho puntos del mapa](palmas.md#curvas-detrás-del-edificio-de-donante) definen dos polilíneas. La [malla](../apps/web/pilar.ts) corta los dos márgenes a inglete, cubre 72 cm del enlace genérico y comparte el perímetro con las filas de aparcamiento. La altura procede de la misma rejilla de elevación para ambos sentidos. Una interpolación de Hermite desplaza progresivamente el muestreo transversal alrededor de las cotas locales de planta de 76,5 y 87 m. El conductor puede separarse de la guía sin cambiar de superficie al cruzar el límite de una arista.
+
+El [tráfico](../core/pilar-lanes.ts) enlaza los dos giros de cada pasillo por tangencia. La velocidad objetivo en curva corresponde a 1,40 m/s² de aceleración lateral en seco y 1,05 con lluvia. Al entrar o salir de las curvas se toma la distancia al tramo intermedio según el sentido de marcha. El límite sube gradualmente hasta 20 o 18 km/h al despejar el giro. Al incorporarse a Guillermo, la [decisión de frenar](../core/traffic.ts) reserva el espacio del morro respecto a la espera prevista a 2,68 m del final del primer arco, con 48 cm de tolerancia. Si llega un coche lejano desde la miniglorieta cuando ya se ha superado ese margen, el primero continúa la incorporación. Se conserva la detección de vehículos por delante.
+
 ## Muestreo del asfalto y del enlucido
 
 En el vértice, [el material de calle](../apps/web/world.ts) resta un origen común de 45.800 m en X y 10.800 m en Z. La interpolación conserva mejor los milímetros y las derivadas entre píxeles en los barrios estudiados. El origen es independiente del sector y de la cámara. Las marcas, el mapa y el relieve mantienen sus coordenadas anteriores.

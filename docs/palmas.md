@@ -965,6 +965,19 @@ La dispersión describe el ajuste dentro de cada imagen. La resolución de los r
 
 Los bordes de acera, las flechas, las bicicletas, los separadores, las letras y las líneas de cesión se interpretaron a mano. La fila discontinua sur usa también la referencia de 2021 por la sombra y un coche en la otra toma. Se dejaron vacíos los dos óvalos porque la cifra no se distingue con seguridad. El poste del STOP se apoya en el extremo de la isleta para que el tronco no tape la señal al salir. Esta posición, las otras señales, las luces, los coches aparcados y las alturas son aproximaciones. La posición de las copas del parque se revisó al ampliar el paseo. Queda por contrastar el perfil del parque y la situación de los portales sobre el terreno.
 
+### Curvas detrás del edificio de Donante
+
+El [extractor](../geo/donante.py) lee del PBF local de © colaboradores de OpenStreetMap cuatro nodos consecutivos por pasillo. El último punto de cada serie fija la dirección hacia la salida. Los dos pasillos están etiquetados como vías de servicio de aparcamiento con doble sentido. La [tabla de puntos](../core/donante.json) conserva los identificadores, las coordenadas locales en metros y el error máximo al redondear a la malla de un decímetro del mapa.
+
+| Pasillo | Aristas de la simulación | Nodos en orden hacia la salida | Redondeo máximo |
+| --- | --- | --- | ---: |
+| [Oeste, hacia Diego](https://www.openstreetmap.org/way/429074824) | 188708 a 188710 | 12063434596, 4281948311, 4281948309 y 4281948323 | 6,5 cm |
+| [Este, hacia Guillermo](https://www.openstreetmap.org/way/158895458) | 56628 a 56630 | 1710195332, 1710195089, 1710195389 y 1710195448 | 6,1 cm |
+
+La transformación de WGS 84 a REGCAN95 / UTM 28N usa EPSG 4083. Tras redondear, se resta 456365,48 m a la coordenada este y se resta el norte a 3109871,40 m. Estas diferencias coinciden con el sistema de la miniglorieta. El redondeo solo mide el cambio de representación digital. No acota el error de la posición en la calle.
+
+El [firme](../core/donante.ts) enlaza ambos extremos con las secciones ya dibujadas al lado del bloque. El ancho de 3,90 m, los radios de giro de 5,60 m y el reparto de la pendiente entre la calzada y el talud son ajustes del simulador. Falta determinar los remates de acera, los accesos a los portales, la forma de los bordes interiores y las cotas reales. Se mantienen los recuentos de divisiones de plaza de la revisión anterior.
+
 ### Aparcamientos de Donante Altruista
 
 Hay dos salidas distintas hacia Diego Betancor Suárez y otra que desemboca en Guillermo Santana Rivero. En el extracto local de © colaboradores de OpenStreetMap, el [pasillo oriental](https://www.openstreetmap.org/way/158895458) está etiquetado como vía de aparcamiento de doble sentido. Llega al [nodo 1710195272](https://www.openstreetmap.org/node/1710195272) de [Guillermo Santana Rivero](https://www.openstreetmap.org/way/190433498). El vehículo del jugador puede recorrer el pasillo. El tráfico simulado que sale por él gira hacia la derecha.
