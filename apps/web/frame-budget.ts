@@ -9,6 +9,9 @@ export class FrameBudget {
   private recovery = 0;
   private sinceChange = 0;
   private last = -1;
+  interrupt() {
+    this.last = -1;
+  }
   get scale() {
     return scales[this.level];
   }
@@ -55,4 +58,49 @@ export class FrameBudget {
 
 export function sceneScale(w: number, h: number, requested: number) {
   return Math.min(1, Math.max(requested, 720 / Math.min(w, h)));
+}
+
+// Retain stalls for the driver's measurement, even when the resolution
+// controller ignores them. Sort a copy only when opening the pause menu.
+export class FrameHistory {
+  private intervals = new Float64Array(240);
+  private filled = 0;
+  private cursor = 0;
+  private last = -1;
+  interrupt() {
+    this.last = -1;
+  }
+  frame(now: number) {
+    if (this.last >= 0 && now > this.last) {
+      this.intervals[this.cursor++] = now - this.last;
+      if (this.cursor === this.intervals.length) this.cursor = 0;
+      if (this.filled < this.intervals.length) this.filled++;
+    }
+    this.last = now;
+  }
+  read() {
+    if (!this.filled) return;
+    const data = this.intervals.slice(0, this.filled).sort();
+    return {
+      count: data.length,
+      rate: (1000 * data.length) / data.reduce((sum, d) => sum + d, 0),
+      p95: data[Math.ceil(0.95 * data.length) - 1],
+      longest: data[data.length - 1],
+    };
+  }
+  label() {
+    const sample = this.read();
+    if (!sample) return "Sin muestras de fluidez";
+    const value = (n: number) => n.toFixed(1).replace(".", ",");
+    return (
+      value(sample.rate) +
+      " FPS en " +
+      sample.count +
+      " intervalos · P95 " +
+      value(sample.p95) +
+      " ms · Máx. " +
+      value(sample.longest) +
+      " ms"
+    );
+  }
 }

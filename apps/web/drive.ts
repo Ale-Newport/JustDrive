@@ -178,7 +178,7 @@ import {
 import { View, cameras } from "./view.ts";
 import { windSite, WindLesson } from "../../core/wind-lesson.ts";
 import { ReplayWake } from "./replay-wake.ts";
-import { FrameBudget } from "./frame-budget.ts";
+import { FrameBudget, FrameHistory } from "./frame-budget.ts";
 import { WheelWake } from "../../core/wheel-wake.ts";
 import { filmSetting } from "../../core/water.ts";
 import { relativeAir, windAt } from "../../core/wind.ts";
@@ -942,7 +942,8 @@ export async function drive(
     wiper,
     brake: u.brake > 0.55,
   });
-  const budget = new FrameBudget();
+  const budget = new FrameBudget(),
+    historyFrames = new FrameHistory();
   const playback =
     water && review && incident ? new ReplayWake(net, incident) : undefined;
   const wake = playback?.film ?? (water ? new WheelWake() : undefined);
@@ -957,9 +958,6 @@ export async function drive(
     colliding = false,
     frame = 0,
     lastFrame = 0,
-    fps = 0,
-    lastFps = 0,
-    count = 0,
     done = false,
     looking = false,
     consoleView = false,
@@ -1070,6 +1068,8 @@ export async function drive(
   function pause() {
     if (done) return;
     paused = !paused;
+    historyFrames.interrupt();
+    budget.interrupt();
     $("paused").hidden = !paused;
     keys.clear();
     last = performance.now();
@@ -1080,8 +1080,13 @@ export async function drive(
         " · " +
         (c.dist / 1000).toFixed(2) +
         " km · " +
-        fps +
-        " FPS · Volante " +
+        historyFrames.label() +
+        " · Escena " +
+        ((view.lighting && view.renderer.domElement.dataset.sceneSize) ||
+          view.renderer.domElement.width +
+            "x" +
+            view.renderer.domElement.height) +
+        " · Volante " +
         Math.round(wheelDegrees(c, s.steeringDegrees)) +
         "° · Par estimado antes de asistencia " +
         steeringTorque(c, s.steeringDegrees).toFixed(1) +
@@ -2454,13 +2459,15 @@ export async function drive(
     if (paused) return;
     if (entry.isConnected) {
       // The physics clock starts with the first usable frame.
-      last = lastFps = now;
+      last = now;
       lastFrame = now - 80;
       entry.remove();
     }
     const dt = Math.min(0.18, (now - last) / 1000);
     last = now;
     if (view.free) {
+      historyFrames.interrupt();
+      budget.interrupt();
       view.free.move(keys, dt);
       view.render(c, stillActors, stillTime, lights);
       return;
@@ -2638,18 +2645,13 @@ export async function drive(
     if (!review) view.distant = traffic.distant(c, t);
     stillActors = actors;
     stillTime = sceneTime;
+    historyFrames.frame(now);
     if (view.lighting && s.adaptiveResolution)
       view.lighting.scale = budget.frame(now);
     view.render(c, actors, sceneTime, powered && lights, wind);
     $("meter").hidden = view.mode === 1;
     $("sim").classList.toggle("cockpit", view.mode === 1);
 
-    count++;
-    if (now - lastFps >= 1000) {
-      fps = Math.round((count * 1000) / (now - lastFps));
-      lastFps = now;
-      count = 0;
-    }
     if (now - lastFrame < 75) return;
     const r = net.way(edge);
     $("streetNow").textContent =

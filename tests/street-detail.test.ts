@@ -2,8 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { StreetDetail, crownDetail } from "../apps/web/street-detail.ts";
-import { FrameBudget, sceneScale } from "../apps/web/frame-budget.ts";
+import {
+  FrameBudget,
+  FrameHistory,
+  sceneScale,
+} from "../apps/web/frame-budget.ts";
 import { Glazing } from "../apps/web/facade.ts";
+import { trafficVisibility } from "../apps/web/traffic-visibility.ts";
 
 test("Resolución interna · ignorar pausas y tirones aislados, bajar por carga sostenida y recuperar despacio", () => {
   const budget = new FrameBudget();
@@ -86,12 +91,81 @@ test("Copas · mismo contorno, UV y vértice alto para cada fotograma secundario
       assert.equal(g.getAttribute("uv").getY(j), 0.5);
     }
     mesh.onAfterRender(...args);
+    const shadow = (light: T.Camera) =>
+      [args[0], args[1], camera, light, g, mesh.material, args[5]] as const;
+    mesh.onBeforeShadow(...shadow(camera));
+    assert.equal(g.drawRange.count, 12);
+    mesh.onAfterShadow(...shadow(camera));
+    const sun = new T.OrthographicCamera();
+    mesh.onBeforeShadow(...shadow(sun));
+    assert.equal(g.drawRange.count, original.length);
+    mesh.onAfterShadow(...shadow(sun));
     assert.deepEqual(g.drawRange, { start: 0, count: original.length });
     assert.deepEqual(
       Array.from(g.index!.array.slice(0, original.length)),
       original,
     );
   }
+});
+
+test("Tráfico · los espejos no pierden vehículos ni mezclan colores al volver de una cámara vacía", () => {
+  const mesh = new T.InstancedMesh(
+    new T.BoxGeometry(2, 2, 4),
+    new T.MeshStandardMaterial(),
+    4,
+  );
+  const pose = new T.Matrix4(),
+    paint = new T.Color();
+  mesh.setColorAt(0, paint);
+  const store = trafficVisibility(mesh);
+  const offsets = [
+    [0, 15],
+    [0, -15],
+    [0, 30],
+    [99, -15],
+  ];
+  for (const [i, [x, z]] of offsets.entries()) {
+    mesh.setMatrixAt(
+      i,
+      pose.makeRotationY(i * 0.2).setPosition(45800 + x, 172, 11190 + z),
+    );
+    mesh.setColorAt(i, paint.setRGB((i + 1) / 4, 0, 0));
+  }
+  mesh.position.set(-45800, -172, -11190);
+  mesh.updateMatrixWorld();
+  store();
+  const cam = new T.PerspectiveCamera(54, 1, 0.1, 80);
+  function draw(yaw: number, expected: number[]) {
+    cam.rotation.y = yaw;
+    cam.updateMatrixWorld();
+    const frustum = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(
+        cam.projectionMatrix,
+        cam.matrixWorldInverse,
+      ),
+    );
+    assert.equal(mesh.intersectsFrustum(frustum), !!expected.length);
+    assert.equal(mesh.count, expected.length);
+    for (const [j, id] of expected.entries()) {
+      mesh.getColorAt(j, paint);
+      mesh.getMatrixAt(j, pose);
+      assert.equal(paint.r, (id + 1) / 4);
+      assert.equal(pose.elements[14], 11190 + offsets[id][1]);
+    }
+  }
+  draw(0, [1]);
+  draw(Math.PI / 2, []);
+  draw(Math.PI, [0, 2]);
+  draw(0, [1]);
+  mesh.count = 1;
+  mesh.setMatrixAt(0, pose.makeTranslation(45800, 172, 11205));
+  mesh.setColorAt(0, paint.setRGB(0.25, 0, 0));
+  store();
+  draw(Math.PI, [0]);
+  draw(0, []);
+  mesh.count = 0;
+  store();
+  draw(Math.PI, []);
 });
 
 test("Escaparates · las cotas del vidrio se recuperan en centímetros incluso bajo el nivel del local", () => {
@@ -109,4 +183,19 @@ test("Escaparates · las cotas del vidrio se recuperan en centímetros incluso b
     assert.equal(Math.round(Math.abs(p.getY(i)) * 32767) - 16385, 405);
     assert.equal(Math.abs(p.getX(i + 6)), 1);
   }
+});
+
+test("Pausa · informa del intervalo largo, descarta el tiempo en pausa y conserva las 240 muestras recientes", () => {
+  const h = new FrameHistory();
+  h.frame(0);
+  assert.equal(h.read(), undefined);
+  for (let i = 1; i <= 19; i++) h.frame(10 * i);
+  h.frame(400);
+  assert.deepEqual(h.read(), { count: 20, rate: 50, p95: 10, longest: 210 });
+  assert.match(h.label(), /50,0 FPS/);
+  h.interrupt();
+  h.frame(20000);
+  assert.equal(h.read()!.longest, 210);
+  for (let i = 1; i <= 240; i++) h.frame(20000 + i * 20);
+  assert.deepEqual(h.read(), { count: 240, rate: 50, p95: 20, longest: 20 });
 });

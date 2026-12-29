@@ -1,4 +1,5 @@
 import * as T from "three";
+import { trafficVisibility } from "./traffic-visibility.ts";
 import { trafficModel } from "../../core/contact.ts";
 import type { Network, Point, Pose } from "../../core/network.ts";
 import type { StreetCar } from "../../core/pavements.ts";
@@ -320,6 +321,7 @@ const capacity = 48;
 export class DistantCars {
   readonly root = new T.Group();
   private meshes = new Map<number, T.InstancedMesh>();
+  private store = new Map<T.InstancedMesh, () => void>();
   private lamps = { value: 0 };
   private dummy = new T.Object3D();
   private paint = new T.Color();
@@ -380,6 +382,7 @@ export class DistantCars {
     let mesh = this.meshes.get(index);
     if (mesh) return mesh;
     mesh = instances(index, capacity, this.lamps);
+    this.store.set(mesh, trafficVisibility(mesh));
     this.meshes.set(index, mesh);
     this.root.add(mesh);
     return mesh;
@@ -441,9 +444,7 @@ export class DistantCars {
     if (points) for (const a of [at, facing, tail]) a.needsUpdate = true;
     for (const mesh of this.meshes.values()) {
       mesh.visible = mesh.count > 0;
-      if (!mesh.count) continue;
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.instanceColor!.needsUpdate = true;
+      this.store.get(mesh)!();
     }
   }
 }

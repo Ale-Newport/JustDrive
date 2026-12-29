@@ -39,3 +39,71 @@ export function streetBounds(mesh: T.Mesh, windMargin = 0) {
     return false;
   };
 }
+
+// A batch of railings, furniture and paths can cover hundreds of metres.
+// Split only the index list. Attributes remain shared until the whole batch
+// is retired. Each triangle belongs to one cell and expands that cell to
+// include all its vertices, including long diagonals across cell borders.
+export function divideStreet(mesh: T.Mesh, span = 72) {
+  const g = mesh.geometry,
+    p = g.getAttribute("position");
+  if (g.index || g.groups.length || p.count < 90000) return;
+  const cells = new Map<number, { ids: number[]; box: T.Box3 }>();
+  const a = new T.Vector3(),
+    b = new T.Vector3(),
+    c = new T.Vector3();
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i);
+    b.fromBufferAttribute(p, i + 1);
+    c.fromBufferAttribute(p, i + 2);
+    const x = Math.floor((a.x + b.x + c.x) / (3 * span)),
+      z = Math.floor((a.z + b.z + c.z) / (3 * span));
+    const key = x * 65536 + z;
+    let cell = cells.get(key);
+    if (!cell) cells.set(key, (cell = { ids: [], box: new T.Box3() }));
+    cell.ids.push(i, i + 1, i + 2);
+    cell.box.expandByPoint(a).expandByPoint(b).expandByPoint(c);
+  }
+  if (cells.size < 2) return;
+  // Avoid a draw for every isolated bin of signs or guardrail ends.
+  const chunks = [...cells.values()].sort(
+    (a, b) => b.ids.length - a.ids.length,
+  );
+  const centre = new T.Vector3();
+  while (chunks.length > 1 && chunks.at(-1)!.ids.length < 5400) {
+    const small = chunks.pop()!;
+    small.box.getCenter(centre);
+    let next = chunks[0],
+      distance = Infinity;
+    for (const chunk of chunks) {
+      const d = chunk.box.distanceToPoint(centre);
+      if (d < distance) {
+        distance = d;
+        next = chunk;
+      }
+    }
+    for (const id of small.ids) next.ids.push(id);
+    next.box.union(small.box);
+  }
+  if (chunks.length < 2) return;
+  for (let i = 0; i < chunks.length; i++) {
+    const { ids, box } = chunks[i];
+    const part = i ? new T.BufferGeometry() : g;
+    if (i)
+      for (const [key, attr] of Object.entries(g.attributes))
+        part.setAttribute(key, attr);
+    part.setIndex(ids);
+    part.boundingBox = box.expandByScalar(0.01);
+    part.boundingSphere = box.getBoundingSphere(new T.Sphere());
+    const node = i ? new T.Mesh(part, mesh.material) : mesh;
+    if (i) {
+      node.name = mesh.name;
+      node.castShadow = mesh.castShadow;
+      node.receiveShadow = mesh.receiveShadow;
+      node.layers.mask = mesh.layers.mask;
+      node.renderOrder = mesh.renderOrder;
+      mesh.add(node);
+    }
+    streetBounds(node);
+  }
+}

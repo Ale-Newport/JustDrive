@@ -47,7 +47,7 @@ export class StreetDetail extends T.LOD {
 
 // A crown card has a curved surface. Keep the four corners and a raised
 // centre for small reflections, using the same atlas, bend and instances.
-// The main camera and shadow pass retain the original curved grid.
+// The main camera and daylight shadows retain the original curved grid.
 export function crownDetail(mesh: T.InstancedMesh, steps: number) {
   const g = mesh.geometry;
   const full = g.index!;
@@ -80,4 +80,10 @@ export function crownDetail(mesh: T.InstancedMesh, steps: number) {
     if (camera.userData.streetOverview) g.setDrawRange(full.count, 12);
   };
   mesh.onAfterRender = () => g.setDrawRange(0, full.count);
+  // Headlamps see the foliage through small perspective shadow maps.
+  // Keep the solar shadow on the full grid, especially at low sun angles.
+  mesh.onBeforeShadow = (_renderer, _object, _camera, light) => {
+    if (light instanceof T.PerspectiveCamera) g.setDrawRange(full.count, 12);
+  };
+  mesh.onAfterShadow = () => g.setDrawRange(0, full.count);
 }

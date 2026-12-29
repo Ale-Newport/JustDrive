@@ -381,7 +381,7 @@ import {
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
-import { streetBounds } from "./street-bounds.ts";
+import { streetBounds, divideStreet } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
 import { ledges, slitHeight } from "../../core/ledges.ts";
 import {
@@ -2218,6 +2218,7 @@ export class World {
         park.material.addEventListener("dispose", () => shade.map.dispose());
       this.park.name = "Parque Juan Pablo II";
       this.park.castShadow = this.quality > 0;
+      divideStreet(this.park, 90);
       this.root.add(this.park);
     } else if (!parkLocal && this.park) {
       this.root.remove(this.park);
@@ -2302,6 +2303,7 @@ export class World {
           this.venues = model.mesh(undefined, undefined, true);
           this.venues.name = "Ciudad Deportiva de Siete Palmas";
           this.venues.castShadow = true;
+          divideStreet(this.venues, 125);
           this.lamps.set("venues", [...model.lamps, ...track.lamps]);
           this.root.add(this.venues);
         }),
@@ -4494,6 +4496,7 @@ export class World {
       props.architecture = true;
       const mesh = props.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
+      divideStreet(mesh);
       group.add(mesh);
     }
     if (overlay.xyz.length) {

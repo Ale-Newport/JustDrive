@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { streetBounds } from "../apps/web/street-bounds.ts";
+import { streetBounds, divideStreet } from "../apps/web/street-bounds.ts";
 import { Batch } from "../apps/web/world.ts";
 
 function sight(camera: T.PerspectiveCamera | T.OrthographicCamera) {
@@ -116,4 +116,51 @@ test("Las calzadas ordinarias evitan el programa de paneles sin perder las marca
   assert.match(detailed.frag, /if\(gcPaving.x<-.5\)/);
   assert.deepEqual(make([-10, 3]), detailed);
   assert.deepEqual(make([-2], true), detailed);
+});
+
+test("Mobiliario · cada triángulo se conserva una vez y las diagonales mantienen ambos extremos visibles", () => {
+  const g = new T.BufferGeometry(),
+    a = new Float32Array(90000 * 3);
+  for (let i = 0; i < 30000; i++) {
+    const x = i < 100 ? 220 : i % 2 ? 110 : -110;
+    a.set([x, 3, -40, x + 1, 3, -40, i === 1 ? -130 : x, 4, -42], 9 * i);
+  }
+  const p = new T.BufferAttribute(a, 3);
+  g.setAttribute("position", p);
+  const m = new T.Mesh(g, new T.MeshLambertMaterial());
+  m.castShadow = true;
+  m.receiveShadow = true;
+  m.layers.set(2);
+  m.name = "Parque";
+  divideStreet(m);
+  assert.equal(m.children.length, 1);
+  const seen = new Uint8Array(30000),
+    v = new T.Vector3();
+  const camera = new T.PerspectiveCamera(54, 1, 0.1, 80);
+  camera.position.x = -130;
+  let seam = false;
+  for (const part of [m, ...m.children] as T.Mesh[]) {
+    const local = part.geometry;
+    assert.equal(local.attributes.position, p);
+    assert.equal(part.name, m.name);
+    assert.equal(m.material, part.material);
+    assert.equal(part.layers.mask, m.layers.mask);
+    assert.ok(part.castShadow && part.receiveShadow);
+    const index = local.index!.array;
+    for (let i = 0; i < index.length; i += 3) {
+      const tri = index[i] / 3;
+      seen[tri]++;
+      for (let k = 0; k < 3; k++) {
+        assert.equal(index[i + k], tri * 3 + k);
+        assert.ok(
+          local.boundingBox!.containsPoint(
+            v.fromBufferAttribute(p, index[i + k]),
+          ),
+        );
+      }
+      if (tri === 1) seam = part.intersectsFrustum(sight(camera));
+    }
+  }
+  assert.ok(seam);
+  assert.ok(seen.every((n) => n === 1));
 });
