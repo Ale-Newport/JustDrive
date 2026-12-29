@@ -18,7 +18,8 @@ console.log(process.platform, process.arch, cpus()[0]?.model);
 const issues = [];
 const slope = process.argv.includes("--slope");
 const oval = process.argv.includes("--diaz");
-const traceFrames = process.argv.includes("--trace-frames");
+const minute = process.argv.includes("--minute");
+const traceFrames = minute || process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
 const north = ["--north", "--north-up", "--north-down"].some((s) =>
@@ -46,6 +47,11 @@ const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
 const short = oval || feria || school || avenue || mall || junction;
 const moving = arena || short || slope || process.argv.includes("--moving");
+if (minute)
+  assert.ok(
+    moving && !meetingName && !process.argv.includes("--study"),
+    "Usa --minute con una salida en movimiento sin encuentro ni estudio.",
+  );
 const study = process.argv.includes("--study")
   ? await import("./scene-study.mjs")
   : null;
@@ -385,6 +391,24 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
         });
         observer.observe({ type: "long-animation-frame" });
         window.longFrames = { entries, observer };
+        // One clock across all the windows. The driver also sees the
+        // frames between polls, including any stall on a gear change.
+        const view = document.getElementById("view");
+        const times = [];
+        const sizes = new Set();
+        let token;
+        function tick(now) {
+          times.push(now);
+          sizes.add(view.dataset.sceneSize);
+          token = requestAnimationFrame(tick);
+        }
+        token = requestAnimationFrame(tick);
+        window.routeSeconds = () =>
+          times.length ? (times.at(-1) - times[0]) / 1000 : 0;
+        window.routeTrace = () => {
+          cancelAnimationFrame(token);
+          return { times, sizes: [...sizes] };
+        };
       });
     if (moving && !meetingName) {
       await page.keyboard.up("s");
@@ -483,6 +507,48 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
           passing = false;
         }),
     ]);
+    if (traceFrames) {
+      // After the ordinary route hold the service brake. Keep the street,
+      // spray, AI, light cycle and mirrors running under the same trace.
+      if (minute) {
+        await page.keyboard.up("w");
+        await page.keyboard.down("s");
+        await page.waitForFunction(
+          () => window.routeSeconds() >= 60,
+          undefined,
+          { timeout: 80000 },
+        );
+        assert.equal(Number(await page.textContent("#speed")), 0);
+        assert.match(await page.innerText("#cycle"), /Conductor/);
+      }
+      const { times, sizes } = await page.evaluate(() => window.routeTrace());
+      const dt = times.slice(1).map((t, i) => t - times[i]);
+      assert.ok(dt.length && times.at(-1) - times[0] >= 1000);
+      // Start a one-second window on every frame. Include the first
+      // complete interval that crosses the boundary, even if it stalls.
+      let minRate = Infinity;
+      for (let i = 0, j = 1; i < times.length; i++) {
+        while (j < times.length && times[j] - times[i] < 1000) j++;
+        if (j === times.length) break;
+        minRate = Math.min(minRate, (1000 * (j - i)) / (times[j] - times[i]));
+      }
+      dt.sort((a, b) => a - b);
+      const percentile = (f) => +dt[Math.ceil(f * dt.length) - 1].toFixed(2);
+      const continuous = {
+        sizes,
+        frames: dt.length,
+        seconds: +((times.at(-1) - times[0]) / 1000).toFixed(3),
+        rate: +((1000 * dt.length) / (times.at(-1) - times[0])).toFixed(2),
+        minRate: +minRate.toFixed(2),
+        p95: percentile(0.95),
+        p99: percentile(0.99),
+        longest: percentile(1),
+        overBudget: dt.filter((t) => t > 1000 / 60 + 0.1).length,
+        over33: dt.filter((t) => t > 1000 / 30 + 0.1).length,
+        over50: dt.filter((t) => t > 50).length,
+      };
+      console.log(JSON.stringify({ launch, continuous }));
+    }
     if (meetingName) {
       assert.ok(reached > 10);
       console.log(launch, await page.innerText("#modeNow"));
