@@ -124,6 +124,40 @@ test("Mezcla continua de agarre, agua y rodadura entre asfalto y acera en Hoya y
           }
 });
 
+test("Los rebajes de Hoya y Siete Palmas transmiten a cada rueda la resistencia de la parte pavimentada", () => {
+  const centre = (crossing.fromU + crossing.toU) / 2;
+  for (const [site, p] of [
+    [edge, station(entrance, bays.hi)],
+    [20021, offset(homeSite, centre, 5.33)],
+  ] as const) {
+    for (const [index, s] of cars.entries()) {
+      const probe = wheelAt(index, p, 1);
+      const patch = net.contactPlane(probe, site, s).patches![1];
+      close(patch.pavingShare!, 0.5);
+      // Isolate texture from the ramp angle and suspension transient.
+      const drive = (fraction: number) => {
+        const c = wheelAt(index, p, 1);
+        c.v = 8;
+        c.gear = 0;
+        for (const t of c.tyres) t.omega = c.v / s.wheel;
+        const patches = c.tyres.map((_, j) => ({
+          material: "asphalt" as const,
+          height: 0,
+          pavingShare: j === 1 ? fraction : 0,
+        }));
+        advance(c, pedals(), { grade: 0, bank: 0, twist: 0, patches });
+        return c;
+      };
+      const a = drive(0),
+        b = drive(patch.pavingShare!),
+        d = drive(1);
+      close(b.spin, (a.spin + d.spin) * 0.5);
+      close(b.ax, (a.ax + d.ax) * 0.5);
+      assert.ok(b.spin > 0 && d.v < b.v && b.v < a.v);
+    }
+  }
+});
+
 test("Una cola de seis coches deja pasar al peatón sin bloquear la salida y se mueve al abrirse espacio", () => {
   for (const hz of [24, 30, 60])
     for (const reverse of [false, true]) {

@@ -1051,7 +1051,11 @@ export function advance(
     c.pressure * s.brake + (s.ev && c.on && ratio ? 0.78 * (1 - u.gas) : 0);
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
   const effectiveWheelMass = 15 + m * 0.0019;
+  // Blend the static capture and the moving contact model over the
+  // same speed range as the lateral and yaw solvers.
+  const mix = clamp((speed - 1) / 2.6, 0, 1);
   let coast = 0,
+    rollingX = 0,
     fx = 0,
     fy = 0,
     moment = 0,
@@ -1186,7 +1190,22 @@ export function advance(
         : surfaces.asphalt.coast +
           share * (other.coast - surfaces.asphalt.coast);
     tyre.rumble = rough ? 1 : amplitude / 0.021;
-    coast += (resistance * load) / (m * normal);
+    // The rolling loss belongs to the loaded part of this tyre. Water
+    // lift is supported by the film, whose drag was already applied above.
+    // Keep passive losses out of motor work and regenerative braking.
+    const loss =
+      ((rough ? 0.84 : resistance) * (load - tyre.waterLoad)) / normal;
+    coast += ((1 - mix) * loss) / m;
+    if (mix && loss > 0) {
+      const a = Math.cos(steer),
+        b = Math.sin(steer);
+      const along = a * (c.v - c.spin * dy) + b * (c.side + c.spin * dx);
+      // Lateral and yaw accelerations are already weighted by mix below.
+      const drag = -loss * clamp(along / stopSpeed, -1, 1);
+      rollingX += mix * a * drag;
+      fy += b * drag;
+      moment += (dx * b - dy * a) * drag;
+    }
     // Convert the two sprung displacements to corner travel. Direct
     // link forces and damper forces transfer load without adding a second
     // spring displacement. Roughness is already integrated in corner().
@@ -1462,9 +1481,8 @@ export function advance(
     c.v = c.side = c.spin = c.ay = c.ax = 0;
   } else {
     const previous = c.v;
-    const accel = fx / m - gravity + aero / m + c.spin * c.side;
+    const accel = (fx + rollingX) / m - gravity + aero / m + c.spin * c.side;
     const next = c.v + dt * accel;
-    coast = rough ? 0.84 : patches ? coast : surfaces.asphalt.coast;
     c.v = Math.sign(next) * Math.max(0, Math.abs(next) - dt * coast);
     if (
       previous * c.v < 0 &&
@@ -1476,7 +1494,6 @@ export function advance(
     c.ax = clamp((c.v - previous) / dt, -16, 16);
     c.ay = (fy + lateralAir) / m - gravityRight;
     moment += airYaw;
-    const mix = clamp((speed - 1) / 2.6, 0, 1);
     c.spin +=
       dt *
       (mix * (moment / (m * yawInertiaPerMass(s)) - 0.18 * c.spin) +
