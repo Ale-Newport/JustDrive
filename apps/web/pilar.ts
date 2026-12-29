@@ -29,6 +29,7 @@ import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
 import { westWalk, westSlab } from "../../core/pilar-west.ts";
 import { treeWell } from "./hoya.ts";
+import { outerEdge, aislePoint, aisleTrees } from "../../core/donante.ts";
 import { frameScene, parkDetail, bankOutline, bankZ } from "./pilar-park.ts";
 import { buildPalms, parkPalms } from "./palms.ts";
 import type { Network } from "../../core/network.ts";
@@ -44,6 +45,7 @@ import type { Trunk } from "../../core/contact.ts";
 import {
   pilarPoint,
   pilarBoundary,
+  banks,
   pilarRims,
   pilarMarks,
   type Pair,
@@ -108,6 +110,40 @@ export const pilarFinish =
     diffuseColor.rgb=mix(diffuseColor.rgb,dust*(.69+.38*grain+.21*stain),fade);
   }
  }
+ if(abs(gcPosition.x-46412.)<46.&&abs(gcPosition.z-10181.)<51.){
+   vec2 local=gcPosition.xz-vec2(46379.58,10140.73);
+   // One projection for all the bays, aligned with the two parking aisles.
+   vec2 bay=mat2(.60898,-.79318,.79318,.60898)*local;
+   float t=bay.x, q=bay.y;
+   float fade=smoothstep(1.,11.,t)*(1.-smoothstep(74.,85.,t))*
+     smoothstep(-13.,-9.,q+.291*t)*(1.-smoothstep(33.,36.,q));
+   bool pitch=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
+   bool paint=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+   if(fade>0. && (pitch||paint)){
+     float noiseA=.51*gcNoise(bay*vec2(.24,.45))+.29*gcNoise(bay*1.52)+.20*grain;
+     float oil=.56*gcNoise(bay*.79)+.27*gcNoise(bay*2.7)+.17*grain;
+     float d=abs(q+7.26+.291*t)*.96;
+     float track=min(min(abs(q-6.46),abs(q+4.38)),min(abs(q-28.17),abs(d-1.67)));
+     float polish=1.-smoothstep(.064,.51,abs(track-.77+.16*(oil-.5)));
+     float centre=abs(fract((t-6.8)/2.497)-.5)*2.497;
+     float stall=min(min(abs(q-.59),abs(q+10.43)),abs(q-21.92));
+     float spot=(1.-smoothstep(.15,.83,length(vec2(centre,stall))+.28*(noiseA-.5)))*smoothstep(.38,.76,oil);
+     if(pitch){
+       float edge=smoothstep(1.7,3.8,track)*(.32+.68*noiseA);
+       diffuseColor.rgb*=1.+fade*(.47*(noiseA-.5)-.166*polish-.36*spot-.106*smoothstep(.56,.74,oil));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.113,.097,.083),.29*fade*edge);
+     }else{
+       float chip=smoothstep(.5,.79,.53*grain+.47*gcNoise(bay*13.));
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.068,.063,.057),fade*(.115+.53*chip+.093*polish));
+     }
+   }else if(distance(vColor.rgb,vec3(.41788,.38133,.30947))<.007 && local.y>43.){
+     vec2 grid=bay*vec2(2.46,2.57);
+     float j=min(abs(fract(grid.x)-.5),abs(fract(grid.y)-.5));
+     float seam=(1.-smoothstep(.012,.058,j))*(1.-smoothstep(.06,.6,length(fwidth(grid))));
+     diffuseColor.rgb*=1.+fade*(.17*(hash2(floor(grid+.5))-.5)+.22*(grain-.54)-.25*seam);
+   }
+ }
+
  if(abs(gcPosition.x-46388.48)<137.&&abs(gcPosition.z-10144.)<47.){
   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
   bool roadSurface=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
@@ -189,7 +225,7 @@ const cornerPaving = pave(reinaApron),
   play = pave(playGround),
   garden = pave(palmBed),
   slope = pave(hillside);
-const deck = penichetDeck(pilarBoundary, -425, 904);
+const deck = penichetDeck(pilarBoundary, -425, 1028);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -209,6 +245,18 @@ function raised(loop: Pair[]) {
   });
   return pave(inner);
 }
+// Fill the block, splitter and triangular forecourt behind the kerb caps.
+const forecourts = [
+  pave([...outerEdge.slice(0, 21), [72, 72.6], [78.9, 71.8], [84.92, 64.9]]),
+  pave([...banks[2], [64.87, 81.97], [66.72, 77.31]]),
+  pave([...banks[3]]),
+  pave([
+    ...banks[4].slice(6, 16),
+    [-6.78, 56.84],
+    [-3.73, 58.74],
+    [1.26, 57.16],
+  ]),
+];
 const divider = raised(radaDivider),
   refuge = raised(reinaIsland),
   estate = raised(mercedesGarden),
@@ -241,9 +289,11 @@ const plaza = pave([
 const promenade = pave([
   [24, -1.7],
   [77.4, 35.81],
-  [73.25, 42.28],
-  [30.25, 11.06],
-  [24.57, 5.84],
+  [74.31, 41.58],
+  [51, 24.65],
+  [34.36, 12.6],
+  [26.9, 7.32],
+  [24.57, 5.36],
 ]);
 const earth = penichetDeck(bankOutline, -37, 239);
 const patch = pave([
@@ -292,22 +342,7 @@ const approach = pave([
   [-91.63, -36.81],
   [-107.41, -32.22],
 ]);
-const lots = pave([
-  [10.15, 10.27],
-  [27.58, 28.96],
-  [33.68, 44.25],
-  [16.29, 49.17],
-  [1.35, 27.7],
-  [0.7, 21.7],
-  [3.58, 19.01],
-]);
 const bays: { a: Pair; b: Pair; width: number }[] = [];
-for (let j = 0; j <= 9; j++) {
-  const x = 14.1 + 1.481 * j,
-    z = 12.13 + 1.873 * j;
-  bays.push({ a: [x, z], b: [x - 3.57, z + 2.812], width: 0.108 });
-  bays.push({ a: [x - 3.7, z + 2.67], b: [x - 3.43, z + 3.04], width: 0.151 });
-}
 for (const x of [-22.79]) {
   bays.push(
     { a: [x, -15.39], b: [x, -13.43], width: 0.143 },
@@ -357,7 +392,10 @@ export function pilarScene(
       // A nearly north-south edge can change station by more than ten
       // metres within one 50 cm strip. Slice it at the exact intersections
       // with the transverse grid, instead of building long, steep triangles.
-      if (a < -106 && Math.max(Math.abs(L - l), Math.abs(R - r)) > 1.2) {
+      if (
+        (a < -106 || a > 0) &&
+        Math.max(Math.abs(L - l), Math.abs(R - r)) > 1.2
+      ) {
         const rows = [l, L, r, R];
         for (
           let q = Math.floor(Math.min(l, L) * 2) * 0.5 + 0.5;
@@ -427,7 +465,7 @@ export function pilarScene(
   surface(estate, 0x806444);
   gardenPlanting(props, own, pos, quality);
   surface(platform, 0xada698, 0.129);
-  surface(lots, 0x59595a, -0.012);
+  for (const apron of forecourts) surface(apron, 0xada698, 0.129);
   surface(plaza, 0xbf9079, 0.116);
   surface(promenade, 0xada698, 0.129);
   parkDetail(b, own, pos);
@@ -453,6 +491,7 @@ export function pilarScene(
       [57.72, 25.8],
       [65.22, 31.5],
       [70.22, 35.6],
+      ...aisleTrees,
     ]) {
       if (own(x, z))
         treeWell(
@@ -503,6 +542,8 @@ export function pilarScene(
       const d = Math.max(1.09, 1 + u * U + v * V);
       let depth = k === 0 ? 2.79 : k === 1 ? 3.62 : k === 3 ? 1.86 : 1.75;
       if (k === 6) depth = 0.42;
+      if (k === 16 || (k === 2 && x > 9) || (k === 3 && x > 3.45)) depth = 0.34;
+      if (k === 1 && x > 23) depth = 1.79;
       if (k === 7) depth = 2.58;
       if (k === 8) depth = 2.19;
       if (k === 9) depth = 2.86;
@@ -599,7 +640,7 @@ export function pilarScene(
       // infill, so their inner edge cannot have an exposed vertical face.
       if (k !== 11) b.quad(a(d), c(D), c(D, -0.51), a(d, -0.51), 0x847966);
       // Asphalt-coloured drainage channel. Keep it within the kerb.
-      if (k !== 2 || z < 9) {
+      if (k !== 2 || z < 9 || x > 10) {
         b.quad(
           a(
             -0.23,
@@ -663,6 +704,12 @@ export function pilarScene(
     [-9.26, 23.44, -0.24],
     [4.63, 12.12, 3.14],
     [22.48, 13.71, -1.03],
+    [...aislePoint(19.2, -1.34), 2.49],
+    [...aislePoint(39, -1.19), 2.49],
+    [...aislePoint(58.86, -1.17), 2.49],
+    [...aislePoint(78.8, -1.13), 2.49],
+    [...aislePoint(47.3, -13.41), -0.88],
+    [...aislePoint(71.3, -15.58), -0.88],
     [-26.18, -15.91, 1.58],
     [-15.49, 49.84, 0.22],
   ]) {

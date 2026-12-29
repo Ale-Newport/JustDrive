@@ -202,28 +202,36 @@ export function pilarAccess(i: number, next: number) {
   if (known) return { ...known };
   let curve: Parts, edges: number[], cuts: number[];
   if (i === 56631) {
+    // Continue the tangent arc begun in the aisle. A 5.23 m radius
+    // eases the 164-degree turn before merging into the near lane.
     curve = [
       [
-        [31.52, 28],
-        [30.78, 27.04],
-        [29.24, 23.1],
-        [30.71, 21.08],
+        [31.951, 27.744],
+        [31.932, 25.763],
+        [33.033, 23.941],
+        [34.796, 23.038],
       ],
       [
-        [30.71, 21.08],
-        [31.68, 19.75],
-        [33.43, 19.45],
-        [35.96, 21.31],
+        [34.796, 23.038],
+        [36.558, 22.135],
+        [38.679, 22.304],
+        [40.275, 23.476],
       ],
       [
-        [35.96, 21.31],
-        [52, 33.08],
+        [40.275, 23.476],
+        [44.81, 26.8],
+        [47.62, 29.81],
+        [52.02, 33.04],
+      ],
+      [
+        [52.02, 33.04],
+        [69.05, 45.55],
         [82.2, 55.2],
         [105.7, 72.46],
       ],
     ];
     edges = [56631, 56632, 76364];
-    cuts = [0, 5.98, 12.76];
+    cuts = [0, 5.98, 11.6];
   } else if (i === 56669) {
     curve = [
       [
@@ -259,12 +267,12 @@ export function pilarAccess(i: number, next: number) {
       [
         [4.29, 20.77],
         [7.95, 20.68],
-        [10.27, 20.85],
-        [12.33, 23.54],
+        [11.77, 20.06],
+        [13.52, 22.34],
       ],
       [
-        [12.33, 23.54],
-        [29.02, 45.33],
+        [13.52, 22.34],
+        [30.18, 44.06],
         [48.9, 68.05],
         [66.72, 91.2],
       ],
@@ -323,6 +331,27 @@ const approach: Record<number, Parts> = {
       [-6.17, 38.26],
     ],
   ],
+  56630: [
+    [
+      [68.72, 75.8],
+      [55.19, 58.41],
+      [47.68, 48.81],
+      [42.41, 42.01],
+    ],
+    [
+      [42.41, 42.01],
+      [38.64, 37.14],
+      [35.65, 34.28],
+      [33.033, 30.877],
+    ],
+    [
+      [33.033, 30.877],
+      [32.342, 29.978],
+      [31.963, 28.878],
+      [31.951, 27.744],
+    ],
+  ],
+
   56608: [[[-6.17, 38.26], [-4.48, 33.29], [-3.41, 27.39], south]],
   [-56608]: [[back, [-6.97, 25.79], [-8, 30.77], [-9.68, 37.4]]],
   [-56607]: [
@@ -354,6 +383,8 @@ const defaults: Record<number, Turn> = {
   76363: "WE",
 };
 export function pilarPose(edge: number, t: number) {
+  if (edge === 56631 || edge === 56632)
+    return pilarAccess(56631, 56632)!.edges[edge === 56631 ? 0 : 1].position(t);
   if (edge === 56669 || edge === 56670)
     return pilarAccess(56669, 56670)!.edges[edge === 56669 ? 0 : 1].position(t);
   const parts = approach[edge];
@@ -383,6 +414,34 @@ export function pilarSignal(a: Driver, l: PilarRoute) {
   const lead = direct ? l.hold - 10 : l.release - 8;
   return Number(s > lead && s < l.release + 2.6);
 }
+// Test the destination lane before granting entry. On the tight SE arc
+// a waiting car is initially beside the tangent, outside normal following
+// sight. Leave one car length beyond the end of the conflict zone.
+function exitOccupied(
+  lane: PilarRoute,
+  a: Driver,
+  player: Pose,
+  agents: Pose[],
+  buses: Pose[],
+) {
+  const exit = lane.position(lane.release + 3.7);
+  const c = Math.cos(exit.yaw),
+    s = Math.sin(exit.yaw);
+  const blocks = (other: Pose) => {
+    if (
+      other === a ||
+      Math.abs(other.x - exit.x) > 6 ||
+      Math.abs(other.z - exit.z) > 6 ||
+      Math.cos(other.yaw - exit.yaw) < 0.52
+    )
+      return false;
+    const dx = other.x - exit.x,
+      dz = other.z - exit.z;
+    return Math.abs(dx * c + dz * s) < 5.4 && Math.abs(dz * c - dx * s) < 2.06;
+  };
+  return blocks(player) || agents.some(blocks) || buses.some(blocks);
+}
+
 // One short conflict zone shared by three approaches. Hold relative to
 // the measured yield markings even on multi-edge legs.
 export class PilarPriority {
@@ -403,7 +462,11 @@ export class PilarPriority {
       const lane = a.lane;
       if (!onPilar(lane)) continue;
       const gap = lane.hold - station(a, lane);
-      if (gap > -1 && gap < nearest) {
+      if (
+        gap > -1 &&
+        gap < nearest &&
+        !exitOccupied(lane, a, player, agents, buses)
+      ) {
         this.owner = a;
         nearest = gap;
       }

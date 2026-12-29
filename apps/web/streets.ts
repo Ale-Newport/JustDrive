@@ -38,6 +38,7 @@ import {
   parkPalms,
   palmShadow,
 } from "./palms.ts";
+import { aisleTrees } from "../../core/donante.ts";
 import { pilarPoint } from "../../core/pilar.ts";
 import transects from "../../core/canopy.json";
 import south from "../../core/hoya-sur.json";
@@ -264,6 +265,7 @@ for (const [i, [u, v, r]] of [
   [46.74, -3.11, 1.4],
   [54.37, -7.2, 1.64],
   [80.2, 10.32, 1.3],
+  ...aisleTrees,
 ].entries()) {
   const { x, z } = pilarPoint(u, v);
   const key = Math.floor(x / 160) * 512 + Math.floor(z / 160);

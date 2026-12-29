@@ -862,6 +862,21 @@ export function alferezCurb(c: Vehicle) {
 }
 import { penichetKerbs, nearPenichet } from "./penichet.ts";
 import { pilarWay, nearPilar, pilarWalls } from "./pilar.ts";
+// Index exactly the same four-metre neighbourhood used by polylineCurb.
+// Insert in arc order so adjoining faces at a corner keep their tie break.
+const pilarCells = new Map<number, typeof pilarWalls>();
+const cell = (x: number, z: number) =>
+  Math.floor(x / 8) * 8192 + Math.floor(z / 8);
+for (const k of pilarWalls) {
+  for (const x of [k.x - 4, k.x + 4])
+    for (const z of [k.z - 4, k.z + 4]) {
+      const id = cell(x, z);
+      let list = pilarCells.get(id);
+      if (!list) pilarCells.set(id, (list = []));
+      list.push(k);
+    }
+}
+
 export function sackCurb(c: Vehicle, way: number) {
   const section = juanSurface(way, c);
   if (section) {
@@ -885,7 +900,8 @@ export function sackCurb(c: Vehicle, way: number) {
     if (hit) return hit;
   }
   if (nearPilar(c) && pilarWay(way)) {
-    const hit = polylineCurb(c, pilarWalls);
+    const walls = pilarCells.get(cell(c.x, c.z));
+    const hit = walls && polylineCurb(c, walls);
     if (hit) return hit;
   }
   if (nearDoble(c) && dobleWay(way)) {

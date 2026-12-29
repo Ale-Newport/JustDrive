@@ -1976,6 +1976,36 @@ export class Traffic {
               ),
             );
         }
+        // At both parking exits a waiting leader can be outside the
+        // follower's straight cone until the last few metres. Measure
+        // to the leader along the common entry and its first two arcs.
+        if (
+          (i === 56630 || i === 188710 || i === 56631 || i === 188711) &&
+          isAgent(b) &&
+          b.lane &&
+          (b.lane.edges[0].edge === i || b.lane.edges[0].edge === a.next)
+        ) {
+          const first = b.lane.edges[0];
+          if (b.lane.index <= 1) {
+            const lead =
+              d -
+              (first.edge === i ? first.length : 0) +
+              (b.lane.index ? first.length : 0) +
+              b.t * b.lane.edges[b.lane.index].length;
+            if (lead > 0) {
+              const length =
+                (spec?.length ?? 4.6) +
+                (b.slot === undefined
+                  ? 4.6
+                  : cars[trafficModel(b.slot)].length);
+              const reaction =
+                Math.max(0, a.v - b.v) * (this.wet ? 0.86 : 0.55);
+              // Leave extra space for the corners during rotation.
+              gap = Math.min(gap, lead - 0.5 * length + 0.45 - reaction);
+            }
+          }
+        }
+
         if (plannedCar(b) && oppositeSlip(a, b.edge)) continue;
         if (ordinary && isAgent(b)) {
           const heading = Math.cos(a.yaw - b.yaw);
@@ -2308,7 +2338,9 @@ export class Traffic {
             Math.cos(b.yaw) > 0.45
           );
         });
-        if (yielding) gap = Math.min(gap, d + 2);
+        // The large-radius merge starts in the aisle. Keep the nose
+        // clear while waiting for an eastbound vehicle to pass.
+        if (yielding) gap = Math.min(gap, d + 0.42);
       }
       if (
         i === 56669 &&
