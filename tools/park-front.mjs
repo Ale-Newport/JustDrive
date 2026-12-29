@@ -511,6 +511,27 @@ try {
         }
         let actors = [],
           service;
+        const crossingCar = {
+          diegoPilarDonanteLeft: [56607, 0.35],
+          diegoPilarDonanteAdvance: [56607, 0.35],
+          diegoPilarDonanteMerge: [76363, 0.35],
+          diegoPilarDonanteExit: [56608, 0.23],
+        }[name];
+        if (crossingCar) {
+          const [edge, t] = crossingCar;
+          actors = [
+            {
+              ...net.point(edge, t, true),
+              edge,
+              t,
+              slot: 0,
+              v: 4.3,
+              indicator: 0,
+              braking: false,
+            },
+          ];
+        }
+
         if (name.startsWith("diegoPilarOjeda") && !name.endsWith("Plan")) {
           const { Traffic } = await import("/core/traffic.ts");
           const { ojedaEntries, ojedaExits, ojedaRoute } =
@@ -2026,6 +2047,17 @@ try {
           const { checkProfesor } = await import("/tools/check-profesor.mjs");
           coverage = checkProfesor(view.world, net);
           if (low) await view.world.update(c);
+        }
+
+        if (crossingCar) {
+          const { checkCrossTraffic } =
+            await import("/tools/check-cross-traffic.mjs");
+          service = checkCrossTraffic(view, 0);
+        }
+
+        if (name === "diegoPilarDonantePlan") {
+          const { checkDonante } = await import("/tools/check-donante.mjs");
+          coverage = checkDonante(view.world, net);
         }
 
         if (name === "diegoPilarParkPlan") {
@@ -4235,6 +4267,65 @@ try {
         ["diegoPilarMirador", 56609, 2, [10, 18, 29], [-301, -94, 8], 23],
         ["diegoPilarPanorama", 56609, 2, [-15, -4, 36], [23, 312, 9], 23],
         ["diegoPilarStop", 56668, 1, null, null, 23],
+        [
+          "diegoPilarDonanteLeft",
+          56608,
+          2,
+          [0.13, 42.51, 1.24],
+          [-11.23, 53.41, 1.06],
+          23,
+        ],
+        [
+          "diegoPilarDonanteAdvance",
+          56608,
+          2,
+          [-1.4, 41.54, 1.24],
+          [-11.23, 53.41, 1.06],
+          23,
+        ],
+        [
+          "diegoPilarDonanteMerge",
+          -76364,
+          2,
+          [32.92, 24.66, 1.24],
+          [17.55, 7.8, 1.05],
+          23,
+        ],
+        [
+          "diegoPilarDonanteExit",
+          56668,
+          2,
+          [5.14, 20.78, 1.24],
+          [-4.92, 34.07, 1.04],
+          23,
+        ],
+
+        ["diegoPilarDonantePlan", 56631, 2, [35, 44, 75], [35, 43.99, 0], 23],
+        [
+          "diegoPilarDonanteAisle",
+          188711,
+          2,
+          [6, 20.7, 2.45],
+          [29, 34, 1.1],
+          23,
+        ],
+        [
+          "diegoPilarDonanteView",
+          56631,
+          2,
+          [32, 28, 1.56],
+          [29.5, 15, 1.23],
+          23,
+        ],
+        [
+          "diegoPilarDonanteEast",
+          -76364,
+          2,
+          [71, 43, 2.16],
+          [25, 12, 0.96],
+          23,
+        ],
+
         ["diegoPilarTurn", 56668, 2, [7, 47, 3], [0.33, 41, 0.2], 23],
         [
           "diegoPilarRadaHill",
@@ -4926,6 +5017,17 @@ try {
         assert.equal(sample.clipped, 0);
       }
     if (row.coverage) assert.equal(row.coverage.gaps.length, 0);
+    if (
+      row.name.startsWith("diegoPilarDonante") &&
+      row.service?.ratio !== undefined
+    ) {
+      const threshold = row.name.endsWith("Left")
+        ? 0.15
+        : row.name.endsWith("Advance")
+          ? 0.4
+          : 0.76;
+      assert.ok(row.service.ratio > threshold, JSON.stringify(row.service));
+    }
     if (row.contrast) {
       assert.equal(
         row.contrast.length,
@@ -4962,6 +5064,11 @@ try {
       30850: 44886887,
       30851: 44886887,
       229030: 1327239091,
+      56631: 158895458,
+      188711: 429074824,
+      76364: 190433498,
+      [-76364]: 190433498,
+
       159652: 393394233,
       159655: 393394233,
       56949: 159546269,

@@ -1,4 +1,4 @@
-// node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza | --barry | --mercedes]
+// node --import tsx tools/pilar-drive.mjs [--south | --rada | --reina | --plaza | --donante | --barry | --mercedes]
 import assert from "node:assert/strict";
 import { at } from "../core/light-frame.ts";
 import { distance } from "../core/network.ts";
@@ -7,7 +7,7 @@ import { cars, vehicle, advance, gearRPM } from "../core/vehicle.ts";
 import { hullDistance, bodyCenter } from "../core/contact.ts";
 import { sackCurb } from "../core/parking.ts";
 import { pilarCars, pilarCentre, pilarWay, pilarLocal } from "../core/pilar.ts";
-import { pilarRoute, pilarTurns } from "../core/pilar-lanes.ts";
+import { pilarRoute, pilarTurns, pilarAccess } from "../core/pilar-lanes.ts";
 import { radaRoute, radaTurns } from "../core/rada-lanes.ts";
 import { radaBar, radaCars } from "../core/pablo-rada.ts";
 import { reinaRoute, reinaTurns } from "../core/reina-lanes.ts";
@@ -17,6 +17,7 @@ import { plazaRoute } from "../core/barranco-lanes.ts";
 import { barryRoutes, drivePedals, extend, segment } from "./pilar-path.mjs";
 import { barryGap, barryCars } from "../core/barry.ts";
 import { estateGuide, estateTurns } from "../core/mercedes-lanes.ts";
+const donante = process.argv.includes("--donante");
 const estate = process.argv.includes("--mercedes");
 const barry = process.argv.includes("--barry");
 const plaza = process.argv.includes("--plaza");
@@ -78,46 +79,91 @@ function plazaRoutes() {
     ),
   ];
 }
-const routes = estate
-  ? estateTurns.map(([edge, exit], k) => {
-      const before =
-        k < 2 ? [] : k < 4 ? [-224676, -224675] : [188756, 188757, 188758];
-      const incoming = k < 2 ? undefined : -net.len(before.at(-1));
-      return extend(
-        { ...estateGuide(net, k), pilar: edge + "→" + exit, stop: incoming },
-        before,
-        k < 2 ? [224675, 224676] : [],
-      );
-    })
-  : barry
-    ? barryRoutes()
-    : plaza
-      ? plazaRoutes()
-      : reina
-        ? reinaTurns.map((key) =>
-            extend(
-              { ...reinaRoute(key), pilar: key },
-              key === "SE"
-                ? [25542, 25543]
-                : key === "WS"
-                  ? [224673]
-                  : [-224660],
-              key === "SE" ? [224660] : [-25543, -25542],
-            ),
-          )
-        : rada
-          ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
-          : process.argv.includes("--south")
-            ? pilarTurns
-                .filter((k) => k.includes("S"))
-                .map((key) =>
-                  extend(
-                    pilarRoute(key),
-                    key[0] === "S" ? [56607, 56608] : [],
-                    key[1] === "S" ? [-56608, -56607] : [],
-                  ),
-                )
-            : pilarTurns.map(pilarRoute);
+function donanteRoutes() {
+  function portion(e, start = 0, end = e.length) {
+    return {
+      ...e,
+      length: end - start,
+      position: (t) => e.position((start + (end - start) * t) / e.length),
+    };
+  }
+  function route(pilar, edges, stop) {
+    return extend({ pilar, edges, stop }, [], []);
+  }
+  const out = pilarAccess(56631, 56632).edges;
+  const entry = pilarAccess(56608, -188712).edges;
+  const stop = pilarAccess(56669, 56670).edges;
+  const approach = portion(segment(56668), 34);
+  const passage = portion(segment(76364), 0, 65);
+  return [
+    route("acceso", [
+      portion(segment(56630), 4),
+      out[0],
+      out[1],
+      portion(out[2], 0, 56),
+    ]),
+    route("pasillo", [
+      ...entry.slice(0, 3),
+      portion(entry[3], 0, entry[3].length - 9),
+    ]),
+    route("donante", [approach, ...stop], approach.length + stop[0].length),
+    route("oeste-este", [
+      segment(224665),
+      segment(224666),
+      ...pilarRoute("WE").edges,
+      passage,
+    ]),
+    route("este-oeste", [
+      portion(segment(-76364), net.len(-76364) - 65),
+      ...pilarRoute("EW").edges,
+      segment(-224666),
+      segment(-224665),
+    ]),
+  ];
+}
+
+const routes = donante
+  ? donanteRoutes()
+  : estate
+    ? estateTurns.map(([edge, exit], k) => {
+        const before =
+          k < 2 ? [] : k < 4 ? [-224676, -224675] : [188756, 188757, 188758];
+        const incoming = k < 2 ? undefined : -net.len(before.at(-1));
+        return extend(
+          { ...estateGuide(net, k), pilar: edge + "→" + exit, stop: incoming },
+          before,
+          k < 2 ? [224675, 224676] : [],
+        );
+      })
+    : barry
+      ? barryRoutes()
+      : plaza
+        ? plazaRoutes()
+        : reina
+          ? reinaTurns.map((key) =>
+              extend(
+                { ...reinaRoute(key), pilar: key },
+                key === "SE"
+                  ? [25542, 25543]
+                  : key === "WS"
+                    ? [224673]
+                    : [-224660],
+                key === "SE" ? [224660] : [-25543, -25542],
+              ),
+            )
+          : rada
+            ? radaTurns.map((key) => ({ ...radaRoute(net, key), pilar: key }))
+            : process.argv.includes("--south")
+              ? pilarTurns
+                  .filter((k) => k.includes("S"))
+                  .map((key) =>
+                    extend(
+                      pilarRoute(key),
+                      key[0] === "S" ? [56607, 56608] : [],
+                      key[1] === "S" ? [-56608, -56607] : [],
+                    ),
+                  )
+              : pilarTurns.map(pilarRoute);
 function surface(model) {
   let count = 0,
     grade = 0,
@@ -145,7 +191,16 @@ function surface(model) {
 const old = surface(prior),
   current = surface(net);
 console.log({ old, current });
-if (barry)
+if (donante)
+  assert.ok(
+    current.twist < 0.008 &&
+      current.grade < 0.08 &&
+      current.bank < 0.07 &&
+      current.change < 0.021 &&
+      current.change < old.change &&
+      current.twist < old.twist,
+  );
+else if (barry)
   assert.ok(
     current.twist < 0.005 &&
       current.change < 0.011 &&
@@ -201,7 +256,7 @@ function drive(route, index, speed, film) {
   c.rpm = gearRPM(c, 1);
   const stop = barry
     ? route.barry[0] === "W"
-    : reina || plaza || estate
+    : reina || plaza || estate || donante
       ? route.stop !== undefined
       : rada && route.pilar[0] === "N";
   // The two estate STOP nodes sit upstream of the oblique crosswalk bars.
@@ -219,7 +274,7 @@ function drive(route, index, speed, film) {
     rim = Infinity;
   for (
     let j = 0;
-    j < 120 * (plaza ? Math.max(100, 25 + (L * 3.6) / speed) : 50);
+    j < 120 * (plaza || donante ? Math.max(100, 25 + (L * 3.6) / speed) : 50);
     j += 4
   ) {
     const body = bodyCenter(c, spec);
@@ -247,7 +302,7 @@ function drive(route, index, speed, film) {
     // through the turn from rest with the same tyres and driveline.
     const delta = barry
       ? barryGap(body, spec.length, spec.width)
-      : reina || plaza || estate
+      : reina || plaza || estate || donante
         ? route.stop - travel - spec.length * 0.5
         : radaBar - pilarLocal(body)[1] - spec.length * 0.5;
     const braking = stop && dwell < 45;
@@ -335,7 +390,18 @@ for (const high of [false, true]) {
       [0, 3].map((w) => drive(route, i, speed, w)),
     );
 
-    if (barry)
+    if (donante)
+      assert.ok(
+        results.every(
+          (r) =>
+            r.error < (route.pilar === "acceso" ? 1 : 0.5) &&
+            r.gap > 0.38 &&
+            r.minimum > 1200 &&
+            r.margin > 1.17,
+        ),
+        JSON.stringify({ route: route.pilar, results }),
+      );
+    else if (barry)
       assert.ok(
         results.every(
           (r) =>
@@ -429,7 +495,7 @@ for (const high of [false, true]) {
       route.pilar,
       speed,
       results.length,
-      ...(estate || barry || plaza || rada || reina
+      ...(donante || estate || barry || plaza || rada || reina
         ? [
             "error",
             "peak",

@@ -176,7 +176,9 @@ export function checkPilar(world, net, west = true, area = "all") {
     a: [x, z],
     b: [u, v],
   } of pilarMarks)
-    if (west || (x + u) * 0.5 >= -244.71)
+    // The eastern parking stripes run beyond the low west camera's sectors.
+    // checkDonante samples each of those strokes at five positions.
+    if ((x + u) * 0.5 < 32 && (west || (x + u) * 0.5 >= -244.71))
       test(pilarPoint((x + u) / 2, (z + v) / 2), 0.016, "paint", 0.01);
   for (let i = 224661; i <= 224665; i++) {
     for (const edge of [i, -i])
