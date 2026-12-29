@@ -2,7 +2,12 @@ import { frame } from "./light-frame.ts";
 import type { Point } from "./network.ts";
 import survey from "./hoya-axis.json";
 
-export const axisPaint = [...survey.dashes, survey.south];
+import { dashEnds } from "./dash-ends.ts";
+
+export const axisPaint = [
+  ...survey.dashes.map(([a, b, q], i) => [...dashEnds(32196776, i, a, b), q]),
+  survey.south,
+];
 export const poleSites = survey.lamps;
 export const stripeHalf = 0.073;
 

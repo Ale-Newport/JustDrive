@@ -1,3 +1,4 @@
+import { dashEnds } from "./dash-ends.ts";
 import details from "./mall-walk.json";
 import { grateContact, support, type Patch } from "./surface.ts";
 import { indexPaint } from "./markings.ts";
@@ -113,13 +114,14 @@ export function* paintBands(road: Boulevard) {
     if (line) yield { line, start: 6, end, half: 0.054 };
   }
   const { first, step, size } = road.pattern;
-  for (let u = first; u - size / 2 < end; u += step) {
-    const start = Math.max(6, u - size / 2);
-    if (u + size / 2 > start)
+  for (let i = 0, u = first; u - size / 2 < end; i++, u += step) {
+    const [a, b] = dashEnds(road.way, i, u - size / 2, u + size / 2);
+    const start = Math.max(6, a);
+    if (b > start)
       yield {
         line: road.middle,
         start,
-        end: Math.min(end, u + size / 2),
+        end: Math.min(end, b),
         half: 0.069,
       };
   }
