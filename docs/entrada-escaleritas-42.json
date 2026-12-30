@@ -1,0 +1,341 @@
+{
+  "road": "GC-23",
+  "venue": "Escaleritas",
+  "hardware": "Apple M2 Max",
+  "renderer": "Electron 45.8.2",
+  "runs": [
+    {
+      "base": "index-D5kDzooh",
+      "launch": "new",
+      "concurrentLocalJobs": true,
+      "workingSetAtLoadKiB": {
+        "Browser": 213152,
+        "GPU": 864944,
+        "Tab": 1572544
+      },
+      "menuMs": 940,
+      "loadMs": 5809,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080",
+          "1536x864",
+          "1728x972"
+        ],
+        "frames": 2194,
+        "seconds": 19.293,
+        "rate": 113.72,
+        "minRate": 38.68,
+        "p95": 9.4,
+        "p99": 24.1,
+        "longest": 199.9,
+        "overBudget": 34,
+        "over33": 3,
+        "over50": 2
+      },
+      "exposureFrames": {
+        "open": 1775,
+        "covered": 421
+      },
+      "afterStart": 2,
+      "activeSamples": 10,
+      "distance": 154,
+      "braking": [
+        "00:21 min · 154 m · Máx. 40,8 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-D5kDzooh",
+      "launch": "reuse",
+      "concurrentLocalJobs": true,
+      "workingSetAtLoadKiB": {
+        "Browser": 214320,
+        "GPU": 835056,
+        "Tab": 1588528
+      },
+      "menuMs": 934,
+      "loadMs": 5829,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080",
+          "1728x972"
+        ],
+        "frames": 2189,
+        "seconds": 19.251,
+        "rate": 113.71,
+        "minRate": 39.06,
+        "p95": 9.3,
+        "p99": 24.1,
+        "longest": 182.6,
+        "overBudget": 33,
+        "over33": 4,
+        "over50": 2
+      },
+      "exposureFrames": {
+        "open": 1779,
+        "covered": 412
+      },
+      "afterStart": 2,
+      "activeSamples": 10,
+      "distance": 153,
+      "braking": [
+        "00:21 min · 153 m · Máx. 40,5 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-D5kDzooh",
+      "launch": "new",
+      "concurrentLocalJobs": true,
+      "workingSetAtLoadKiB": {
+        "Browser": 212496,
+        "GPU": 866928,
+        "Tab": 1574864
+      },
+      "menuMs": 939,
+      "loadMs": 5807,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080",
+          "1728x972"
+        ],
+        "frames": 2199,
+        "seconds": 19.292,
+        "rate": 113.99,
+        "minRate": 38.96,
+        "p95": 9.3,
+        "p99": 24.1,
+        "longest": 192.5,
+        "overBudget": 32,
+        "over33": 2,
+        "over50": 2
+      },
+      "exposureFrames": {
+        "open": 1779,
+        "covered": 422
+      },
+      "newPrograms": [
+        "streets-oval-skylight-extended-walls",
+        "streets-oval-skylight-crowded-panels-extended-rain"
+      ],
+      "afterStart": 2,
+      "activeSamples": 10,
+      "distance": 155,
+      "braking": [
+        "00:21 min · 155 m · Máx. 40,9 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-D5kDzooh",
+      "launch": "reuse",
+      "concurrentLocalJobs": true,
+      "workingSetAtLoadKiB": {
+        "Browser": 212576,
+        "GPU": 856432,
+        "Tab": 1597440
+      },
+      "menuMs": 916,
+      "loadMs": 5783,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080",
+          "1728x972"
+        ],
+        "frames": 2228,
+        "seconds": 19.55,
+        "rate": 113.96,
+        "minRate": 39.67,
+        "p95": 9.4,
+        "p99": 17.6,
+        "longest": 192.2,
+        "overBudget": 33,
+        "over33": 3,
+        "over50": 2
+      },
+      "exposureFrames": {
+        "open": 1774,
+        "covered": 456
+      },
+      "newPrograms": [
+        "streets-oval-skylight-extended-walls",
+        "streets-oval-skylight-crowded-panels-extended-rain"
+      ],
+      "afterStart": 2,
+      "activeSamples": 10,
+      "distance": 157,
+      "braking": [
+        "00:21 min · 157 m · Máx. 41,2 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-Cx2F24t7",
+      "launch": "new",
+      "concurrentLocalJobs": true,
+      "workingSetAtLoadKiB": {
+        "Browser": 212560,
+        "GPU": 899568,
+        "Tab": 1690016
+      },
+      "menuMs": 1052,
+      "loadMs": 6266,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080",
+          "1536x864",
+          "1728x972"
+        ],
+        "frames": 2236,
+        "seconds": 19.718,
+        "rate": 113.4,
+        "minRate": 43.67,
+        "p95": 9.4,
+        "p99": 25,
+        "longest": 91.6,
+        "overBudget": 48,
+        "over33": 3,
+        "over50": 1
+      },
+      "exposureFrames": {
+        "open": 1730,
+        "covered": 508
+      },
+      "newPrograms": [],
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 164,
+      "braking": [
+        "00:21 min · 164 m · Máx. 42,7 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-Cx2F24t7",
+      "launch": "reuse",
+      "concurrentLocalJobs": true,
+      "workingSetAtLoadKiB": {
+        "Browser": 215600,
+        "GPU": 814464,
+        "Tab": 1555712
+      },
+      "menuMs": 1043,
+      "loadMs": 6632,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080",
+          "1536x864",
+          "1728x972"
+        ],
+        "frames": 2241,
+        "seconds": 19.574,
+        "rate": 114.49,
+        "minRate": 44.97,
+        "p95": 9.3,
+        "p99": 24.1,
+        "longest": 91.4,
+        "overBudget": 30,
+        "over33": 3,
+        "over50": 1
+      },
+      "exposureFrames": {
+        "open": 1750,
+        "covered": 492
+      },
+      "newPrograms": [],
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 163,
+      "braking": [
+        "00:21 min · 163 m · Máx. 42,9 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-B2bccZzL",
+      "launch": "new",
+      "concurrentLocalJobs": false,
+      "workingSetAtLoadKiB": {
+        "Browser": 213472,
+        "GPU": 944352,
+        "Tab": 1768576
+      },
+      "menuMs": 924,
+      "loadMs": 6355,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2307,
+        "seconds": 19.274,
+        "rate": 119.69,
+        "minRate": 117.87,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 24.8,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "exposureFrames": {
+        "open": 1880,
+        "covered": 428
+      },
+      "newPrograms": [],
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 155,
+      "braking": [
+        "00:21 min · 155 m · Máx. 41 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "base": "index-B2bccZzL",
+      "launch": "reuse",
+      "concurrentLocalJobs": false,
+      "workingSetAtLoadKiB": {
+        "Browser": 215744,
+        "GPU": 856928,
+        "Tab": 1755152
+      },
+      "menuMs": 924,
+      "loadMs": 6375,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2304,
+        "seconds": 19.262,
+        "rate": 119.61,
+        "minRate": 117.88,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 25.1,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "exposureFrames": {
+        "open": 1881,
+        "covered": 424
+      },
+      "newPrograms": [],
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 155,
+      "braking": [
+        "00:20 min · 155 m · Máx. 41 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    }
+  ]
+}

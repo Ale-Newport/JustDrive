@@ -1327,6 +1327,20 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## Lateral de Hoya y galerías de Pintor Felo Monzón
+
+Desde el nodo 11456618118 de la vía OSM 158895500 se siguen 46,11 m del lateral de Hoya. El [perfil](../core/hoya-service.json) conserva las lecturas por separado de PNOA 2021 y de máxima actualidad. Con los recortes indicados en [north.json](../geo/north.json) se puede repetir la extracción desde la raíz con `.venv/bin/python geo/hoya_service.py`. Cada cuatro metros se busca la subida de intensidad al salir de la franja oscura. Se evita el lado oculto por el edificio y se descarta la lectura discordante a los 30 m. Los diez pares aceptados sitúan el borde medio entre 3,15 y 3,65 m del eje. El píxel es de 20 cm. El muestreo a 5 cm no confiere precisión centimétrica a los datos.
+
+La acera y el bordillo siguen la rasante del juego. En la unión de los tramos 20020 y 20021 se cierra una abertura de entre 35 y 56 cm. Dos bandas transversales visibles en ambos vuelos se representan a 16,95 y 24,75 m del origen sin asignarles una función vial. Se conservan el eje, las restricciones de la red y el modelo de contacto. Queda por medir el desnivel lateral, el rebaje en la esquina y el retranqueo real de la fachada.
+
+![Acera, borde de la calzada y edificio escalonado del lateral de Hoya](media/hoya-lateral-41.jpg)
+
+Las viviendas incorporan zócalo, barandilla y armario ventilado en la fachada lateral. Los huecos con persianas llevan guías, cajón y lama inferior. En Siete Palmas los postes se estrechan hacia el brazo curvo y se distingue el cuerpo óptico. La iluminación sigue en las posiciones anteriores. En las galerías se reparten trece rótulos y trece láminas entre ocho accesos del frente norte y cinco del sur. Los cuatro motivos son diseños originales. Los acabados, la actividad comercial y el uso de cada puerta quedan por contrastar a pie de calle.
+
+![Vitrinas y acceso acristalado de la galería norte](media/felo-vitrinas-41.jpg)
+
+![Galería sur con lluvia de noche](media/felo-galeria-noche-41.jpg)
+
 ## Paradas de Felo y accesos de Hoya
 
 El [extractor](../geo/commercial.py) lee el PBF de OpenStreetMap fijado por [huella](../geo/sources.json) y conserva [siete fichas de parada](../core/commercial.json) y [dos hidrantes](../apps/web/hydrants.json). Las imágenes de esta sección son capturas del simulador del 30 de diciembre de 2026.

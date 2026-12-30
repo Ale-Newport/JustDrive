@@ -1575,6 +1575,49 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Repetir las ocho mediciones en alta
+
+Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.
+
+```sh
+npm run build
+node tools/high-routes.mjs --strict > rendimiento.json
+```
+
+El [comprobador](../tools/high-routes.mjs) escribe el informe aunque incumpla el objetivo y devuelve código 1 con `--strict` si la resolución varió respecto a 1920 × 1080, el peor segundo bajó de 60 FPS o algún intervalo superó 1000/60 + 0,1 ms. Sin esa opción, el resultado queda en `summary.withinBudget`. La tolerancia de 0,1 ms permite el redondeo del reloj. Se mantienen los máximos y los recuentos por encima de 33,43 y 50 ms.
+
+También admite seis rutas de archivos de registro, en orden de Escaleritas, Doctor Juan Díaz Rodríguez, Hoya y Felo de noche, y Hoya y Felo al atardecer. Los registros deben proceder de la misma compilación. Se verifica la cabecera de equipo, la calle, el ajuste de calidad, el movimiento, las distancias, las muestras y el cierre. Los archivos antiguos no contienen la huella de compilación. Al lanzar Electron directamente se comprueba que la entrada de `dist` no cambie entre salidas. Se excluyen del informe las trazas internas de renderizado y las fuentes de programas modificadas.
+
+## Primer dibujo de la GC-23 en los espejos
+
+En la entrada norte bajo Doctor Juan Díaz Rodríguez, la traza de Chromium situó la espera en la presentación de la imagen. Se reprodujo sin enlazar programas nuevos durante la marcha. Al cambiar las fuentes de los sombreadores en un proceso de prueba, el primer dibujo del pavimento mojado en el destino de 8 bits del espejo precedió a una pausa de 1,78 s. La misma variante ya se había usado en la escena HDR. La traza no permite atribuir todo el tiempo a una función concreta del controlador.
+
+Ahora [prepareStreetViews](../apps/web/programs.ts) selecciona un lote de calle por clave de material, máscara de capas y conjunto de atributos. Prefiere los que ya se envían y, a igualdad de condiciones, el de menos índices o vértices. En la primera preparación de la cabina se omite el descarte por volumen de esos lotes y se restituye en `finally`. Se mantienen la cámara, las capas, los planos de recorte, las pruebas de profundidad y la resolución. No se repite el recorrido del árbol en cada fotograma.
+
+Después de ese cambio apareció un intervalo de 91,6 ms al dibujar los primeros peatones y sus sombras. Durante la preparación se envían una instancia fuera de la vista y un triángulo de ropa. Con cero instancias se podía enlazar el programa sin ejecutar el dibujo. La siguiente traza tuvo un máximo de 33,2 ms. Las [mediciones de conducción](pruebas.md#cabina-en-la-gc-23-y-los-dos-barrios) se hicieron por separado.
+
+## Cambio de sector al sur de Escaleritas
+
+El límite de sector en z = 11200 se cruza antes del techo, que empieza en z = 11257,3. La [traza de renderizado](../tools/scene-study.mjs) compara los programas activos al iniciar y terminar la marcha. Las dos claves nuevas eran `streets-oval-skylight-extended-walls` y `streets-oval-skylight-crowded-panels-extended-rain`. Ambas pertenecen a la luz de la glorieta de Doctor Juan Díaz Rodríguez, que entra en el radio de carga desde el sur de la ventana.
+
+[El mundo](../apps/web/world.ts) conserva dos triángulos de preparación con los materiales, capas y atributos de la luminaria y su pavimento mientras esté cargado el atlas local. El coste de iluminación sigue limitado al sector de la glorieta. La [prueba de la GC-23](../tests/gc23.test.ts) compara claves y atributos con la geometría real del tablero, con y sin lluvia.
+
+En alta, al salir desde un tramo del corredor de la GC-23 se carga una fila más en el sentido de avance. Se conservan las cinco filas iniciales, incluidas las que ven los espejos. Al cambiar de sector se recupera la ventana normal y se libera la fila sobrante. En otras salidas se conserva la predicción habitual de 12 m. Las [pruebas de la ventana](../tests/sector-queue.test.ts) cubren ambos sentidos, cambio lateral, retroceso y reinicio. El [ensayo de Escaleritas](pruebas.md#entrada-de-escaleritas-hacia-el-sur) mide el primer cambio. Quedan por medir los siguientes, los accesos desde otras carreteras y el comportamiento con menos memoria.
+
+## Bloqueo de rueda y huellas al cambiar de carril
+
+[El integrador](../core/vehicle.ts) calcula qué fracción del paso de 1/120 s transcurre antes de que el freno detenga cada rueda. La variación de velocidad emplea el impulso total. El ángulo, el trabajo de fricción y la energía recuperable se integran solo durante el giro. Si la rueda invierte el giro, se suman los dos arcos en valor absoluto para el trabajo y con signo para el ángulo. La [prueba de retención](../tests/parking-hold.test.ts) compara ángulo y energía con la solución analítica al 7, 50 y 93 % del paso en ambos sentidos, con las doce carrocerías y sin fuerza del suelo.
+
+Las [rodadas](../core/wheel-wake.ts) se calculan con la velocidad local de cada rueda. La velocidad en el centro regula la intensidad y la del borde trasero de contacto determina la tangente de la curva. Para el tráfico y las guaguas se estima la velocidad angular a partir de la dirección, la batalla y la velocidad de avance. Una grabación antigua sin dirección conserva la aproximación recta.
+
+```sh
+node --import tsx tools/emergency-wake.mjs --merge
+node --import tsx tools/emergency-wake.mjs --matched
+node --import tsx tools/emergency-wake.mjs --pressure
+```
+
+El primer modo añade dos coches con velocidad variable y un desplazamiento lateral de 3,2 m en 3,2 s. El segundo mantiene el firme seco hasta el instante de pisar el pedal para comparar láminas de agua partiendo del mismo estado. El tercero repite ese control en el tramo 208424 a nueve posiciones de pedal. Los [resultados](pruebas.md#frenada-con-incorporación-y-control-del-abs) corresponden al modelo virtual.
+
 ## Agua por punto de la huella y tráfico en curva
 
 La altura del agua en cada rueda combina el firme y la rodada en los mismos cuatro puntos de Gauss. En [el cálculo de película](../core/water.ts) se evalúa la media de `profundidad × (1 − fracción retirada)` y se mantiene el área de contacto según la carga y el ángulo de la rueda. Así se distingue una huella que drena el lado más profundo de otra que drena el más somero. [La dinámica](../core/vehicle.ts) y [las salpicaduras](../apps/web/spray.ts) comparten el cálculo. La cota del tráfico se pasa explícitamente para separar calzadas superpuestas.

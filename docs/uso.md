@@ -18,6 +18,12 @@ En Hoya del Enamorado, elige la calle junto al parque y usa **C** para alternar 
 
 Al rodar sobre materiales distintos a cada lado, el coche tiende a desviarse hacia el lado con más resistencia al avanzar. El efecto se invierte al retroceder. La lluvia y el peso que soporta cada rueda modifican la respuesta. En una repetición, las rodadas se reconstruyen a partir de las posiciones guardadas y pueden variar ligeramente en los giros.
 
+En el lateral que sube entre las viviendas escalonadas de Hoya, mira cómo gira la acera junto a la barandilla. En **Centro Comercial Siete Palmas**, baja por Pintor Felo Monzón para ver los rótulos, el interior de las vitrinas y las luces de las galerías. Los carteles son ilustraciones del simulador.
+
+### Comparar las dos entradas de la GC-23
+
+En el selector de salida, busca **GC-23**. Elige **Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte** o **Paso inferior de Escaleritas hacia el sur**. Para reproducir las condiciones de la prueba, usa la cámara **Conductor**, calidad alta, tráfico alto y 3 mm de agua de noche. Enciende las luces de cruce con **L** y el limpiaparabrisas con **V** si están apagados. Tras pasar la boca, pausa con **Esc** y consulta el peor segundo y los intervalos largos. La carga inicial de los espejos ocurre antes de poder mover el coche.
+
 ### Paradas de Pintor Felo Monzón
 
 Desde la cabina, usa las referencias amarillas de las paradas para situarte junto al paseo comercial. La parada 624 lleva una franja táctil junto al embarque. El bordillo mantiene su altura. Las referencias de Global tienen seis cifras. La cartelería es orientativa.

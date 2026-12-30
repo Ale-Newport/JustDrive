@@ -1,5 +1,87 @@
 # Validación de JustDrive
 
+## Cabina en la GC-23 y los dos barrios
+
+El 30 de diciembre de 2026 se ejecutó la compilación `index-B2bccZzL` en Electron 45.8.2, Apple M2 Max, a 1920 × 1080. Se seleccionaron calidad alta, tráfico alto y 3 mm de agua inicial. El agua varía durante la marcha. Las lecturas son intervalos consecutivos entre llamadas de animación del navegador, incluidos los cambios de marcha y las pausas entre sondeos. El peor segundo se calcula empezando en cada fotograma e incluyendo el primero que alcanza o supera un segundo. No se mide la latencia física de la pantalla.
+
+En los ocho recorridos de la [serie normal](ingenieria.md#repetir-las-ocho-mediciones-en-alta) se registraron **119,80 FPS de media y 114,77 en el peor segundo**. Hubo 19 intervalos de más de 16,77 ms entre 41.030 (0,046 %). Los ocho trayectos mantuvieron la resolución interna y no enlazaron programas en marcha. El máximo fue de 42 ms en la muestra 29 del atardecer en Felo, que terminó a los 51 s y 6 km/h. El registro no permite identificar la causa de ese intervalo. La comprobación estricta devolvió un resultado negativo. El objetivo de 60 FPS sin tirones continúa abierto.
+
+### Tramos urbanos
+
+| Salida | Carga en s | Metros | Segundos | Intervalos | FPS medios | Peor segundo | P95 en ms | P99 en ms | Pico en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya del Enamorado de noche | 5,24 | 70 | 73,139 | 8767 | 119,87 | 117,88 | 9,3 | 9,4 | 24,9 |
+| Pintor Felo Monzón de noche | 5,03 | 87 | 64,895 | 7778 | 119,85 | 116,8 | 10,3 | 10,4 | 25 |
+| Hoya del Enamorado al atardecer | 5,258 | 71 | 73,576 | 8822 | 119,9 | 117,75 | 10,2 | 10,4 | 24,9 |
+| Pintor Felo Monzón al atardecer | 4,93 | 88 | 64,741 | 7752 | 119,74 | 114,77 | 10,2 | 10,4 | 42 |
+
+En los [cuatro trayectos](alta-hoya-felo-42.json) se recorrieron 316 m en 276,351 s. Hubo 33.119 intervalos, con 119,84 FPS de media ponderada. Superaron los 16,77 ms 13 intervalos (0,04 %). Uno superó los 33,43 ms y ninguno los 50 ms. Entre 32 y 34 de las 37 muestras por trayecto registraron movimiento. La velocidad máxima de cada salida quedó entre 16 y 16,4 km/h. Las cuatro terminaron con el coche detenido y sin contactos. Al atardecer el reloj avanzó a 60× y se conectaron las luces de cruce durante el trayecto.
+
+La [compilación intermedia](alta-hoya-felo-41.json) registró 109,96 FPS de media ponderada, 83,26 en el peor segundo y 713 intervalos superiores a 16,77 ms de 30.571. Las pasadas siguen el mismo guion, con pequeñas diferencias de tiempo, velocidad y distancia. Los cambios de sectores de la GC-23 no explican por sí solos la variación de cadencia en las calles.
+
+```sh
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs
+node tools/benchmark-desktop.mjs --mall --sunset --trace-programs
+```
+
+### Pruebas nocturnas de la GC-23
+
+Se eligieron el paso inferior de Doctor Juan Díaz Rodríguez hacia el norte y el de Escaleritas hacia el sur. En cada pareja se estrenó un perfil temporal de Electron y se volvió a abrir. El [registro](gc23-42.json) distingue la compilación normal de los dos diagnósticos. Los tiempos de carga se miden antes de mover el coche y excluyen la apertura del menú.
+
+| Paso y perfil | Carga en s | Metros | FPS medios | Peor segundo | P99 en ms | Pico en ms | Más de 16,77 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Doctor Juan Díaz Rodríguez, nuevo | 6,052 | 67 | 119,57 | 117,88 | 9,4 | 25 | 2 |
+| Doctor Juan Díaz Rodríguez, reutilizado | 6,063 | 67 | 119,49 | 117,88 | 9,4 | 25 | 2 |
+| Doctor Juan Díaz Rodríguez con fuentes nuevas, nuevo | 32,285 | 66 | 119,57 | 117,75 | 10,4 | 25,1 | 3 |
+| Doctor Juan Díaz Rodríguez con fuentes nuevas, reutilizado | 32,016 | 67 | 119,58 | 117,76 | 10,4 | 25,1 | 2 |
+| Escaleritas, nuevo | 6,506 | 155 | 119,68 | 117,88 | 9,4 | 16,9 | 1 |
+| Escaleritas, reutilizado | 6,382 | 154 | 119,69 | 117,87 | 9,4 | 24,9 | 1 |
+| Escaleritas con traza interna, nuevo | 6,355 | 155 | 119,69 | 117,87 | 9,4 | 24,8 | 2 |
+| Escaleritas con traza interna, reutilizado | 6,375 | 155 | 119,61 | 117,88 | 9,4 | 25,1 | 2 |
+
+En las cuatro pasadas normales el peor segundo fue de 117,87 FPS. Hubo seis intervalos por encima de 16,77 ms de un total de 7.911. La [pausa de más de un segundo](#entrada-a-la-gc-23-con-lluvia) no se reprodujo al entrar hacia el norte tras [preparar los espejos y los peatones](ingenieria.md#primer-dibujo-de-la-gc-23-en-los-espejos). Son recorridos de 67 a 155 m. No cubren la vía completa.
+
+`--vary-programs` desactiva la caché en disco de programas de Chromium y cambia en cada proceso las fuentes de los sombreadores de vértices y de fragmentos mediante una variación aritmética diminuta. Se usa solo para diagnóstico. No borra cachés del sistema ni garantiza un equipo frío. `--trace-passes` instrumenta la escena para comprobar la transición bajo cubierta. En las dos aperturas con fuentes nuevas se modificaron 69 programas de vértices y 69 de fragmentos por proceso. La carga duró más de 32 s y el pico en marcha fue de 25,1 ms. Las dos opciones se excluyen del balance normal.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23 --night --trace-frames --trace-programs
+node tools/benchmark-desktop.mjs --gc23-south --night --trace-frames --trace-programs
+node tools/benchmark-desktop.mjs --gc23 --night --vary-programs --trace-programs
+node tools/benchmark-desktop.mjs --gc23-south --night --trace-frames --trace-programs --trace-passes
+```
+
+### Entrada de Escaleritas hacia el sur
+
+La salida de Escaleritas queda a unos 129 m de la cubierta. La primera prueba corta de unos 64 m daba buenos tiempos, pero la traza mostraba **cero fotogramas bajo cubierta**. Se descartó. La opción `--gc23-south` usa ahora el cuentakilómetros, frena desde los 0,15 km indicados y exige recorrer entre 140 y 205 m sin contacto. La opción adicional `--trace-passes` genera una compilación temporal y exige imágenes tanto a cielo abierto como bajo la cubierta.
+
+| Compilación de partida | Intervención | Enlaces en marcha por pasada | Peor segundo entre pasadas | Máximo | Resolución mínima |
+| --- | --- | ---: | ---: | ---: | --- |
+| `index-D5kDzooh` | Identificar el cambio de sector | 2 | 38,68 FPS | 199,9 ms | 1536 × 864 |
+| `index-Cx2F24t7` | Preparar las luces del tablero | 0 | 43,67 FPS | 91,6 ms | 1536 × 864 |
+| `index-B2bccZzL` | Preparar también la fila siguiente | 0 | 117,87 FPS | 25,1 ms | 1920 × 1080 |
+
+El [registro de las ocho pasadas instrumentadas](entrada-escaleritas-42.json) separa cuatro pasadas iniciales y dos por cada intervención. En las dos últimas se recorrieron 155 m en cada una, con 428 y 424 fotogramas bajo la cubierta. El coste se traslada en parte a la carga. El tiempo de preparación pasó de 5,78–5,83 s a 6,36–6,38 s. En el momento de terminar la carga, el proceso de la pestaña ocupó 1.714–1.727 MiB frente a 1.535–1.560 MiB al principio. Son conjuntos de trabajo de procesos y no una medición de memoria exclusiva de las mallas. En las primeras pruebas se estaban creando paquetes o verificando código en paralelo. Se repitió la medición final sin esas tareas. La comparación orienta el diagnóstico y no aísla el coste de cada operación.
+
+## Frenada con incorporación y control del ABS
+
+Se completaron **1.698 frenadas virtuales**. El [resumen de los cinco ensayos](gc23-frenadas-41.json) conserva las inversiones entre espesores, los nueve pares a distinto pedal y los máximos de error de repetición. Se usaron `node --import tsx tools/emergency-wake.mjs` y una opción de la tabla por ejecución. Los dos últimos modos aíslan la respuesta del vehículo y no representan un cambio meteorológico gradual.
+
+| Opción | Caso | Frenadas | Distancia media en seco | Media a 3 mm | Separación mínima del jugador |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `--tunnels` | Hoya, Felo y ocho bocas de la GC-23 | 240 | 10,205 m | 14,352 m | Sin tráfico |
+| `--following` | Un coche a velocidad constante | 480 | 10,642 m | 14,299 m | 2,533 m |
+| `--merge` | Dos coches a velocidad variable y un cambio de carril | 480 | 10,642 m | 14,308 m | 1,777 m |
+| `--matched` | Un coche, agua aplicada al empezar la frenada | 480 | 10,642 m | 14,347 m | 2,493 m |
+| `--pressure` | Urbano en 208424, con 0,8 y 1,5 mm | 18 | — | — | Véase el registro |
+
+En cada serie con tráfico se compararon doce vehículos, ocho bocas y cinco espesores. Con incorporación la distancia de frenado a 3 mm fue mayor que en seco en los 96 pares. Entre los dos coches que circulaban delante quedaron al menos 2,404 m. La diferencia máxima en el agua reconstruida a 10 Hz fue de 0,664 puntos porcentuales respecto a las rodadas en vivo a 30 Hz y de 0,763 frente a la referencia de 120 Hz. Las trayectorias se prescriben para repetir el ensayo. La prueba no valida la toma de decisiones de los demás conductores.
+
+El Urbano frenó en el tramo 208424 **9,96 cm antes** con 1,5 mm que con 0,8 mm detrás del coche a velocidad constante. Con la incorporación la diferencia fue de 10,54 cm. Al igualar el estado inicial a 53,45218 km/h quedó una diferencia de 8,63 cm (15,82260 frente a 15,73632 m). Por tanto, la velocidad de partida no explica por completo el resultado.
+
+Con el pedal del 42 al 66 % no hubo descargas de ABS. La distancia con más agua se acortó entre 0,86 y 1,63 cm. Al 74 % solo actuó el ABS con 1,5 mm y la distancia aumentó 12,97 cm. Al 82 % aumentó 45,59 cm. A fondo se contaron 205 pasos con ABS en ambos casos, pero las descargas por rueda pasaron de 11, 13, 10 y 10 a 12, 13, 12 y 10. El impulso de arrastre aumentó 5,617 N·s y el de sustentación 147,663 N·s. El ensayo distingue el efecto a baja presión de los cambios en los ciclos del ABS. Falta validar ambos efectos en pista y medir por separado su contribución. No se fuerza el orden de las distancias intermedias.
+
 ## Alta en Hoya y Felo con las nuevas paradas
 
 El 30 de diciembre de 2026 se midió `index-CbR2qfiE` con Electron 45.8.2 en Apple M2 Max. Las cuatro pasadas se hicieron desde el asiento del conductor, con gráfica alta, tráfico alto y ajuste inicial de agua de 3 mm. El agua varía durante la conducción. Se conservaron los 1920 × 1080 internos en los cuatro casos. En las dos últimas pasadas el reloj avanzó a 60×. El contador mide intervalos entre cuadros de animación, incluidos los cambios de luz y freno. El tiempo de carga se cuenta aparte.

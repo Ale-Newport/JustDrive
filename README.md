@@ -6,7 +6,7 @@ Conduce sobre la red importada de Gran Canaria, elige una salida y revisa tus pr
 
 Al entrar, JustDrive te pregunta quién conduce y propone la siguiente práctica según tu nivel y tus últimas sesiones. Puedes [**aprender con un profesor**](docs/uso.md#aprender-con-el-profesor) en 16 zonas de la isla, hacer un [**examen con examinador**](docs/uso.md#examen-práctico) puntuado con los criterios de la DGT y [elegir cuántos coches y peatones hay](docs/uso.md#cantidad-de-tráfico). El resultado es educativo y no tiene validez oficial.
 
-En la web puedes recorrer [los portales de Hoya y la galería comercial de Pintor Felo Monzón](docs/palmas.md#de-los-portales-de-hoya-a-los-escaparates-de-siete-palmas) con distintos niveles de luz. En una pendiente, la capacidad del freno para mantener el coche parado depende de la adherencia y de la temperatura. Pulsa **Esc** para revisar [la fluidez de toda la práctica](docs/uso.md#fluidez-en-hoya-y-siete-palmas).
+En la web puedes recorrer [el acceso lateral de Hoya y los escaparates de Pintor Felo Monzón](docs/palmas.md#lateral-de-hoya-y-galerías-de-pintor-felo-monzón) con distintos niveles de luz. Para [entrar en la GC-23](docs/uso.md#comparar-las-dos-entradas-de-la-gc-23) elige Escaleritas hacia el sur o Doctor Juan Díaz Rodríguez hacia el norte. En una pendiente, la capacidad del freno para mantener el coche parado depende de la adherencia y de la temperatura. Pulsa **Esc** para revisar [la fluidez de toda la práctica](docs/uso.md#fluidez-en-hoya-y-siete-palmas). También puedes consultar las [pruebas de rendimiento en alta](docs/pruebas.md#cabina-en-la-gc-23-y-los-dos-barrios).
 
 ![Clase en El Puerto vista desde la cabina de JustDrive](docs/media/aprender.jpg)
 

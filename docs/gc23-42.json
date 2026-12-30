@@ -1,0 +1,367 @@
+{
+  "hardware": "Apple M2 Max",
+  "renderer": "Electron 45.8.2",
+  "revision": "index-B2bccZzL",
+  "rainMm": 3,
+  "traffic": "alto",
+  "runs": [
+    {
+      "venue": "Doctor Juan Díaz Rodríguez",
+      "launch": "new",
+      "tracePasses": false,
+      "varyPrograms": false,
+      "sampleSpeeds": [
+        18,
+        23,
+        22,
+        21,
+        20,
+        19,
+        17,
+        0
+      ],
+      "menuMs": 920,
+      "loadMs": 6052,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1658,
+        "seconds": 13.867,
+        "rate": 119.57,
+        "minRate": 117.88,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 25,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "activeSamples": 7,
+      "distance": 67,
+      "braking": [
+        "00:15 min · 67 m · Máx. 23,8 km/h",
+        "2 frenadas · 1 aceleración · 2 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Doctor Juan Díaz Rodríguez",
+      "launch": "reuse",
+      "tracePasses": false,
+      "varyPrograms": false,
+      "sampleSpeeds": [
+        18,
+        23,
+        22,
+        21,
+        20,
+        19,
+        17,
+        0
+      ],
+      "menuMs": 922,
+      "loadMs": 6063,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1660,
+        "seconds": 13.892,
+        "rate": 119.49,
+        "minRate": 117.88,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 25,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "activeSamples": 7,
+      "distance": 67,
+      "braking": [
+        "00:15 min · 67 m · Máx. 23,8 km/h",
+        "2 frenadas · 1 aceleración · 2 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Doctor Juan Díaz Rodríguez",
+      "launch": "new",
+      "tracePasses": false,
+      "varyPrograms": true,
+      "sampleSpeeds": [
+        19,
+        23,
+        22,
+        21,
+        20,
+        19,
+        17,
+        0
+      ],
+      "menuMs": 931,
+      "loadMs": 32285,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1661,
+        "seconds": 13.891,
+        "rate": 119.57,
+        "minRate": 117.75,
+        "p95": 10.1,
+        "p99": 10.4,
+        "longest": 25.1,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      },
+      "varied": {
+        "epsilon": "1.03507e-14",
+        "vertex": 69,
+        "fragment": 69
+      },
+      "afterStart": 0,
+      "activeSamples": 7,
+      "distance": 66,
+      "braking": [
+        "00:16 min · 66 m · Máx. 23,5 km/h",
+        "2 frenadas · 1 aceleración · 2 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Doctor Juan Díaz Rodríguez",
+      "launch": "reuse",
+      "tracePasses": false,
+      "varyPrograms": true,
+      "sampleSpeeds": [
+        19,
+        24,
+        22,
+        21,
+        20,
+        19,
+        17,
+        0
+      ],
+      "menuMs": 959,
+      "loadMs": 32016,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1661,
+        "seconds": 13.89,
+        "rate": 119.58,
+        "minRate": 117.76,
+        "p95": 10,
+        "p99": 10.4,
+        "longest": 25.1,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "varied": {
+        "epsilon": "6.12380e-15",
+        "vertex": 69,
+        "fragment": 69
+      },
+      "afterStart": 0,
+      "activeSamples": 7,
+      "distance": 67,
+      "braking": [
+        "00:16 min · 67 m · Máx. 23,9 km/h",
+        "2 frenadas · 1 aceleración · 2 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Escaleritas",
+      "launch": "new",
+      "tracePasses": false,
+      "varyPrograms": false,
+      "sampleSpeeds": [
+        15,
+        31,
+        32,
+        28,
+        24,
+        37,
+        40,
+        39,
+        37,
+        36,
+        0
+      ],
+      "menuMs": 952,
+      "loadMs": 6506,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2298,
+        "seconds": 19.201,
+        "rate": 119.68,
+        "minRate": 117.88,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 16.9,
+        "overBudget": 1,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 155,
+      "braking": [
+        "00:21 min · 155 m · Máx. 41,1 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Escaleritas",
+      "launch": "reuse",
+      "tracePasses": false,
+      "varyPrograms": false,
+      "sampleSpeeds": [
+        14,
+        31,
+        32,
+        28,
+        24,
+        37,
+        40,
+        39,
+        37,
+        36,
+        0
+      ],
+      "menuMs": 912,
+      "loadMs": 6382,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2295,
+        "seconds": 19.175,
+        "rate": 119.69,
+        "minRate": 117.87,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 24.9,
+        "overBudget": 1,
+        "over33": 0,
+        "over50": 0
+      },
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 154,
+      "braking": [
+        "00:20 min · 154 m · Máx. 40,8 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Escaleritas",
+      "launch": "new",
+      "tracePasses": true,
+      "varyPrograms": false,
+      "sampleSpeeds": [
+        14,
+        31,
+        32,
+        28,
+        25,
+        37,
+        40,
+        39,
+        37,
+        36,
+        0
+      ],
+      "menuMs": 924,
+      "loadMs": 6355,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2307,
+        "seconds": 19.274,
+        "rate": 119.69,
+        "minRate": 117.87,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 24.8,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "exposureFrames": {
+        "open": 1880,
+        "covered": 428
+      },
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 155,
+      "braking": [
+        "00:21 min · 155 m · Máx. 41 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    },
+    {
+      "venue": "Escaleritas",
+      "launch": "reuse",
+      "tracePasses": true,
+      "varyPrograms": false,
+      "sampleSpeeds": [
+        14,
+        31,
+        32,
+        28,
+        25,
+        37,
+        40,
+        39,
+        37,
+        36,
+        0
+      ],
+      "menuMs": 924,
+      "loadMs": 6375,
+      "quality": 2,
+      "continuous": {
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2304,
+        "seconds": 19.262,
+        "rate": 119.61,
+        "minRate": 117.88,
+        "p95": 9.3,
+        "p99": 9.4,
+        "longest": 25.1,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "exposureFrames": {
+        "open": 1881,
+        "covered": 424
+      },
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 155,
+      "braking": [
+        "00:20 min · 155 m · Máx. 41 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ]
+    }
+  ]
+}
