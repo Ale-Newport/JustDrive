@@ -46,6 +46,9 @@ test("Las consultas de GPU conservan el segundo de emisión aunque terminen en o
     now = 2500;
     const { gpu } = window.finishPasses();
     assert.equal(gpu.passes.main.samples, 2);
+    assert.equal(gpu.bySecond[0].slowestDraw.cell, "290_71");
+    assert.equal(gpu.bySecond[0].slowestDraw.spanMs, 1000);
+    assert.equal(gpu.bySecond[1].slowestDraw.cell, "290_70");
     assert.deepEqual(
       gpu.bySecond.map((r) => [r.second, r.passes.main.peak]),
       [

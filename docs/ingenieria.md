@@ -1568,7 +1568,7 @@ En alta, al avanzar con pasos de hasta 9 ms, el [reflejo del suelo](../apps/web/
 El [ensayo de cámaras](../tests/fitting.test.ts) comprueba las frecuencias de 30, 60, 90, 120 y 144 Hz, también con saltos. El [banco de Electron](../tools/benchmark-desktop.mjs) admite opciones de diagnóstico independientes de la aplicación distribuida.
 
 - `--trace-passes` crea una compilación temporal, sigue las vistas por fotograma y mide los tiempos de CPU de preparación y envío. En la GC-23 distingue entre tramos abiertos y cubiertos. `passes.byCell` agrupa por sector al entrar en la función de dibujo. Da la distribución de tiempos de CPU por vista y las coincidencias de cámaras auxiliares en cada sector.
-- `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. `passes.gpu.bySecond` agrupa cada consulta por el segundo del fotograma que la lanzó, medido desde el primer aviso del compositor. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
+- `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. `passes.gpu.bySecond` agrupa cada consulta por el segundo del fotograma que la lanzó, medido desde el primer aviso del compositor. Cada grupo incluye `slowestDraw`, el mayor intervalo de CPU entre dos inicios de dibujo de ese segundo. El último grupo puede tener un único fotograma sin intervalo completo. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
 - `--trace-startup` registra la espera en WebGL durante la apertura. Identifica las cargas con datos de al menos 65.536 píxeles. `--sync-uploads` añade en una pasada aparte una llamada a `finish()` antes de cada una. Se registra por separado el coste de la llamada y el de entregar los datos. El segundo modo altera la cola de trabajo. Ninguno mide por sí mismo el ancho de banda de la GPU.
 
 ## Comparación de dos paquetes en el mismo circuito
@@ -1698,19 +1698,21 @@ Para contrastar el paso oriental y la maniobra en curva, ejecutar también las s
 ```sh
 node --import tsx --test tests/guillermo.test.ts tools/guillermo-mesh.test.mjs tests/donante-bend.test.ts
 node tools/park-front.mjs --saramago --jpeg diegoPilarGuillermo diegoPilarPasoPlan diegoPilarPaseo diegoPilarPaso
+node tools/park-front.mjs --saramago --jpeg diegoPilarAcceso diegoPilarPalmeras diegoPilarSalida
 ```
 
 El segundo comando necesita Vite en el puerto 5173. El primero construye la calle en memoria. [La sonda](../tools/check-guillermo.mjs) intersecta los triángulos de calzada, pintura y acera y distingue la cota de las rejillas de los alcorques. El clasificador de adhesión y las colisiones del vehículo se comprueban por separado.
 
 ### Comparar la geometría con tres vuelos
 
-El [visor del parque](../tools/park-view.mjs) utiliza los seis JPEG de `diego-palmas` y `guillermo-east` de [north.json](../geo/north.json) en `.cache`. Cada nombre lleva los sufijos `18`, `21` o ningún sufijo antes de la extensión `.jpg`. Verifica las huellas SHA-256, el sistema de referencia y el tamaño de los recortes antes de generar la página.
+El [visor del parque](../tools/park-view.mjs) utiliza los nueve JPEG de `diego-palmas`, `guillermo-east` y `guillermo-acceso` de [north.json](../geo/north.json) en `.cache`. Cada nombre lleva los sufijos `18`, `21` o ningún sufijo antes de la extensión `.jpg`. Verifica las huellas SHA-256, el sistema de referencia y el tamaño de los recortes antes de generar la página.
 
 ```sh
+.venv/bin/python geo/guillermo_access.py --check
 node --import tsx tools/park-view.mjs
 ```
 
-Abre `.cache/parque.html`. La vista combina las ortofotos PNOA del © Sistema Cartográfico Nacional y el IGN, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con la proyección en planta de las 224 lamas y los 24 apoyos de [la geometría de alta](../apps/web/pilar-park.ts). En Donante compara las dos líneas del paseo con los bordes detectados en cada vuelo. En la senda, comprueba los perfiles perpendiculares al eje de muestreo. Pulsa sobre el plano para leer las coordenadas UTM. Las cubiertas proyectadas y los puntos de contacto del suelo se comparan por separado porque puede haber desplazamiento por la perspectiva de la toma. El visor funciona sin conexión y queda fuera de los archivos que se cargan al conducir.
+Abre `.cache/parque.html`. La vista combina las ortofotos PNOA del © Sistema Cartográfico Nacional y el IGN, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con la proyección en planta de las 224 lamas y los 24 apoyos de [la geometría de alta](../apps/web/pilar-park.ts). En Donante compara las dos líneas del paseo con los bordes detectados en cada vuelo. En la senda, comprueba los perfiles perpendiculares al eje de muestreo. Selecciona «Acceso al aparcamiento» para seguir los cambios del eje de la avenida y aislar los puntos medidos de los interpolados. Pulsa sobre el plano para leer las coordenadas UTM. Las cubiertas proyectadas y los puntos de contacto del suelo se comparan por separado porque puede haber desplazamiento por la perspectiva de la toma. El visor funciona sin conexión y queda fuera de los archivos que se cargan al conducir.
 
 ## Repetir las ocho mediciones en alta
 

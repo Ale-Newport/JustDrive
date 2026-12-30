@@ -538,6 +538,15 @@ export function instrumentPasses(gpu) {
         ),
       };
     };
+    // Keep a CPU interval for the same second as each GPU bucket even
+    // when it is below the first eight gaps in the whole run.
+    const largest = new Map();
+    for (const gap of gaps) {
+      const second = Math.floor((frames[gap.frame].start - origin) / 1000);
+      if (!largest.has(second)) largest.set(second, gap);
+    }
+    const interval = (second) =>
+      largest.has(second) ? describe(largest.get(second)) : null;
     const auxiliary = ["wet", "probe", "rear", "side"];
     // Group after collection so the diagnostic does not add a per-frame
     // sort to the workload. Use the same cell as slowestDraws (on entry).
@@ -574,13 +583,7 @@ export function instrumentPasses(gpu) {
       firstReads,
       probeOffsetMs: +(started - origin).toFixed(2),
       slowestDraws: gaps.slice(0, 8).map(describe),
-      firstSeconds: Array.from({ length: 10 }, (_, i) => {
-        const gap = gaps.find(
-          ({ frame }) =>
-            Math.floor((frames[frame].start - origin) / 1000) === i,
-        );
-        return gap ? describe(gap) : null;
-      }),
+      firstSeconds: Array.from({ length: 10 }, (_, i) => interval(i)),
       open: section(false),
       covered: section(true),
       ...workload(frames),
@@ -603,7 +606,11 @@ export function instrumentPasses(gpu) {
                 new Set(
                   frames.map((f) => Math.floor((f.start - origin) / 1000)),
                 ),
-                (second) => ({ second, passes: gpuPasses(second) }),
+                (second) => ({
+                  second,
+                  slowestDraw: interval(second),
+                  passes: gpuPasses(second),
+                }),
               ),
             },
     };

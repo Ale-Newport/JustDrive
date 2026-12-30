@@ -1,0 +1,687 @@
+{
+  "source": {
+    "revision": "index-BG7vv7ZN",
+    "commit": "a8aa43d",
+    "hardware": "Apple M2 Max",
+    "platform": "darwin",
+    "electron": "45.8.2"
+  },
+  "traffic": "alto",
+  "rainMm": 3,
+  "summary": {
+    "frames": 39430,
+    "seconds": 344.063,
+    "rate": 114.6,
+    "minRate": 70.5,
+    "longest": 49.1,
+    "overBudget": 596,
+    "over33": 1,
+    "over50": 0,
+    "missedPercent": 1.512,
+    "at1080p": true,
+    "linksWhileDriving": 0,
+    "withinBudget": false
+  },
+  "runs": [
+    {
+      "start": "Escaleritas",
+      "sunset": false,
+      "launch": "new",
+      "quality": 2,
+      "loadMs": 8407,
+      "menuMs": 1062,
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 153,
+      "sampleSpeeds": [
+        14,
+        31,
+        32,
+        28,
+        24,
+        37,
+        40,
+        38,
+        37,
+        35,
+        0
+      ],
+      "braking": [
+        "00:21 min · 153 m · Máx. 40,6 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 16449.4,
+          "endMs": 17451.3,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 5207.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 18466.1,
+            "ms": 10.3
+          },
+          {
+            "startMs": 5957.8,
+            "ms": 10.3
+          },
+          {
+            "startMs": 16599.5,
+            "ms": 10.3
+          },
+          {
+            "startMs": 18582.7,
+            "ms": 10.3
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2309,
+        "seconds": 19.241,
+        "rate": 120,
+        "minRate": 119.77,
+        "p95": 9.3,
+        "p99": 10.1,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Escaleritas",
+      "sunset": false,
+      "launch": "reuse",
+      "quality": 2,
+      "loadMs": 8310,
+      "menuMs": 969,
+      "afterStart": 0,
+      "activeSamples": 10,
+      "distance": 153,
+      "sampleSpeeds": [
+        14,
+        31,
+        32,
+        28,
+        24,
+        37,
+        40,
+        38,
+        37,
+        35,
+        0
+      ],
+      "braking": [
+        "00:21 min · 153 m · Máx. 40,5 km/h",
+        "2 frenadas · 2 aceleraciones · 6 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 16658.3,
+          "endMs": 17660.4,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 7008.3,
+            "ms": 10.5
+          },
+          {
+            "startMs": 9608.3,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9900,
+            "ms": 10.4
+          },
+          {
+            "startMs": 10850,
+            "ms": 10.4
+          },
+          {
+            "startMs": 11425,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 2295,
+        "seconds": 19.125,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10.1,
+        "p99": 10.4,
+        "longest": 10.5,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Doctor Juan Díaz Rodríguez",
+      "sunset": false,
+      "launch": "new",
+      "quality": 2,
+      "loadMs": 8865,
+      "menuMs": 952,
+      "afterStart": 0,
+      "activeSamples": 7,
+      "distance": 67,
+      "sampleSpeeds": [
+        18,
+        23,
+        22,
+        21,
+        20,
+        19,
+        17,
+        0
+      ],
+      "braking": [
+        "00:15 min · 67 m · Máx. 23,6 km/h",
+        "2 frenadas · 1 aceleración · 2 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 4639.8,
+          "endMs": 5641.9,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 5373.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9506.5,
+            "ms": 10.4
+          },
+          {
+            "startMs": 11648.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 11848.2,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4106.5,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1664,
+        "seconds": 13.866,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Doctor Juan Díaz Rodríguez",
+      "sunset": false,
+      "launch": "reuse",
+      "quality": 2,
+      "loadMs": 9128,
+      "menuMs": 945,
+      "afterStart": 0,
+      "activeSamples": 7,
+      "distance": 67,
+      "sampleSpeeds": [
+        18,
+        24,
+        22,
+        21,
+        20,
+        19,
+        17,
+        0
+      ],
+      "braking": [
+        "00:15 min · 67 m · Máx. 23,8 km/h",
+        "2 frenadas · 1 aceleración · 2 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 214.9,
+          "endMs": 1216.9,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 14.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 2339.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 4264.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5239.9,
+            "ms": 10.4
+          },
+          {
+            "startMs": 5864.9,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 1667,
+        "seconds": 13.892,
+        "rate": 120,
+        "minRate": 119.76,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Hoya del Enamorado",
+      "sunset": false,
+      "launch": "new",
+      "quality": 2,
+      "loadMs": 9882,
+      "menuMs": 944,
+      "afterStart": 0,
+      "activeSamples": 33,
+      "distance": 72,
+      "sampleSpeeds": [
+        15,
+        0,
+        5,
+        5,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        3,
+        4,
+        2,
+        4,
+        3,
+        5,
+        2,
+        4,
+        1,
+        2,
+        2,
+        3,
+        3,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        1,
+        2,
+        3,
+        4,
+        1,
+        0,
+        0,
+        0
+      ],
+      "braking": [
+        "01:15 min · 72 m · Máx. 16,1 km/h",
+        "3 frenadas · 22 aceleraciones · 0 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 45915.9,
+          "endMs": 46922,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 13071.6,
+            "ms": 15
+          },
+          {
+            "startMs": 46328.2,
+            "ms": 14.6
+          },
+          {
+            "startMs": 33278.8,
+            "ms": 14.1
+          },
+          {
+            "startMs": 46350.7,
+            "ms": 12.9
+          },
+          {
+            "startMs": 37636.5,
+            "ms": 11.6
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8806,
+        "seconds": 73.384,
+        "rate": 120,
+        "minRate": 118.28,
+        "p95": 10.1,
+        "p99": 10.3,
+        "longest": 15,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Pintor Felo Monzón",
+      "sunset": false,
+      "launch": "new",
+      "quality": 2,
+      "loadMs": 5552,
+      "menuMs": 940,
+      "afterStart": 0,
+      "activeSamples": 34,
+      "distance": 89,
+      "sampleSpeeds": [
+        15,
+        2,
+        4,
+        4,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        4,
+        3,
+        6,
+        4,
+        3,
+        5,
+        4,
+        2,
+        5,
+        4,
+        3,
+        6,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        0,
+        0,
+        0
+      ],
+      "braking": [
+        "01:07 min · 89 m · Máx. 16,1 km/h",
+        "3 frenadas · 6 aceleraciones · 0 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 58456.4,
+          "endMs": 59458.2,
+          "frames": 100
+        },
+        "peaks": [
+          {
+            "startMs": 48830.7,
+            "ms": 49.1
+          },
+          {
+            "startMs": 63976.4,
+            "ms": 24.9
+          },
+          {
+            "startMs": 59091,
+            "ms": 23
+          },
+          {
+            "startMs": 59119.2,
+            "ms": 22.6
+          },
+          {
+            "startMs": 44682.2,
+            "ms": 18.9
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7482,
+        "seconds": 65.354,
+        "rate": 114.48,
+        "minRate": 99.82,
+        "p95": 12,
+        "p99": 17.1,
+        "longest": 49.1,
+        "overBudget": 127,
+        "over33": 1,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Hoya del Enamorado",
+      "sunset": true,
+      "launch": "new",
+      "quality": 2,
+      "loadMs": 5494,
+      "menuMs": 938,
+      "afterStart": 0,
+      "activeSamples": 33,
+      "distance": 70,
+      "sampleSpeeds": [
+        15,
+        0,
+        6,
+        5,
+        4,
+        2,
+        4,
+        2,
+        4,
+        1,
+        3,
+        5,
+        3,
+        5,
+        3,
+        5,
+        2,
+        3,
+        4,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        4,
+        1,
+        2,
+        4,
+        1,
+        0,
+        0,
+        0
+      ],
+      "dippedAtSample": 9,
+      "braking": [
+        "01:16 min · 70 m · Máx. 16,6 km/h",
+        "3 frenadas · 22 aceleraciones · 0 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 12651.2,
+          "endMs": 13658.3,
+          "frames": 71
+        },
+        "peaks": [
+          {
+            "startMs": 13571.8,
+            "ms": 32.3
+          },
+          {
+            "startMs": 26897.7,
+            "ms": 29.9
+          },
+          {
+            "startMs": 17442.7,
+            "ms": 26.6
+          },
+          {
+            "startMs": 39657.8,
+            "ms": 25
+          },
+          {
+            "startMs": 13341.6,
+            "ms": 24.9
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7421,
+        "seconds": 74.003,
+        "rate": 100.28,
+        "minRate": 70.5,
+        "p95": 16.9,
+        "p99": 18.3,
+        "longest": 32.3,
+        "overBudget": 458,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "start": "Pintor Felo Monzón",
+      "sunset": true,
+      "launch": "new",
+      "quality": 2,
+      "loadMs": 5050,
+      "menuMs": 931,
+      "afterStart": 0,
+      "activeSamples": 34,
+      "distance": 88,
+      "sampleSpeeds": [
+        15,
+        3,
+        4,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        4,
+        3,
+        5,
+        4,
+        3,
+        5,
+        4,
+        2,
+        5,
+        4,
+        3,
+        6,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        0,
+        0,
+        0
+      ],
+      "dippedAtSample": 10,
+      "braking": [
+        "01:07 min · 88 m · Máx. 16,2 km/h",
+        "3 frenadas · 6 aceleraciones · 0 cambios · 0 calados"
+      ],
+      "continuous": {
+        "worst": {
+          "startMs": 59062.4,
+          "endMs": 60064.2,
+          "frames": 109
+        },
+        "peaks": [
+          {
+            "startMs": 58979.2,
+            "ms": 18.3
+          },
+          {
+            "startMs": 47633.3,
+            "ms": 18.3
+          },
+          {
+            "startMs": 60004.1,
+            "ms": 18.3
+          },
+          {
+            "startMs": 26642,
+            "ms": 18.1
+          },
+          {
+            "startMs": 58412.6,
+            "ms": 18.1
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7786,
+        "seconds": 65.198,
+        "rate": 119.42,
+        "minRate": 108.8,
+        "p95": 10.3,
+        "p99": 10.4,
+        "longest": 18.3,
+        "overBudget": 11,
+        "over33": 0,
+        "over50": 0
+      }
+    }
+  ]
+}

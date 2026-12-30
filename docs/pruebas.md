@@ -1,5 +1,64 @@
 # Validación de JustDrive
 
+## Alta en la revisión del acceso de Guillermo
+
+Ocho salidas con la [compilación de producción](alta-49.json) `index-BG7vv7ZN` del 30 de diciembre de 2026. Se empleó el [mismo protocolo](ingenieria.md#repetir-las-ocho-mediciones-en-alta) en un Apple M2 Max, Electron 45.8.2, tráfico alto y lluvia con 3 mm de agua al inicio. En la GC-23 se repite el arranque en el mismo perfil. En Hoya y Felo se conduce de noche y al atardecer. El reloj del compositor incluye las esperas fuera del dibujo.
+
+| Salida | Media FPS | Peor segundo FPS | Mayor intervalo | Excesos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 | 119,77 | 10,4 ms | 0 | 63 |
+| Escaleritas · repetición | 120 | 119,75 | 10,5 ms | 0 | 34 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 | 119,75 | 10,4 ms | 0 | 27 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 | 119,76 | 10,4 ms | 0 | 5 |
+| Hoya del Enamorado · noche | 120 | 118,28 | 15 ms | 0 | 300 |
+| Pintor Felo Monzón · noche | 114,48 | 99,82 | 49,1 ms | 127 | 126 |
+| Hoya del Enamorado · atardecer | 100,28 | 70,5 | 32,3 ms | 458 | 304 |
+| Pintor Felo Monzón · atardecer | 119,42 | 108,8 | 18,3 ms | 11 | 625 |
+
+En 344,063 s hubo **114,6 FPS de media y 70,5 en el peor segundo**. De 39.430 intervalos, 596 (1,512 %) superaron el presupuesto y uno pasó de 33,43 ms. El valor máximo fue 49,1 ms. No hubo cambios de resolución ni programas enlazados en marcha.
+
+Los [resultados anteriores](alta-47.json) se conservan para comparar una salida por condición. La variación entre pasadas impide atribuir todo el cambio a una sola modificación. Los cuatro trayectos cortos de la GC-23 y Hoya de noche cumplieron el presupuesto en esta ocasión. En Hoya al atardecer aumentaron los excesos, de 304 a 458. En Felo de noche hubo un pico de 49,1 ms a los 48,83 s, con el coche en marcha a unos 5 km/h. El objetivo estricto de fluidez sigue abierto.
+
+## Cámaras y relieve en los pasos inferiores de la GC-23
+
+Las [mediciones instrumentadas](camaras-49.json) distinguen tres revisiones del 30 de diciembre de 2026. Se usó un Apple M2 Max, Electron 45.8.2, 1920 × 1080, calidad alta, tráfico alto y lluvia con 3 mm iniciales. El ensayo recorre 628 m hacia el sur y 649 m hacia el norte. La prueba con reserva reducida comunica 4 GiB a la aplicación. La RAM instalada y la disponible para el sistema operativo no cambiaron.
+
+Antes del ajuste, en `aa4dcf8`, las dos repeticiones al norte alcanzaron 117,06 FPS con reserva de 280 m y 117,01 con reserva completa. Los mayores intervalos fueron 25,5 y 17,7 ms. El pico previo de 316 ms [ya era intermitente](#gc-23-con-actualización-diferida-de-los-sectores-y-cristal-inclinado). Las pruebas siguientes no identifican una causa única.
+
+En `62e8c9d` se distribuyó el cálculo de las normales en tandas de cinco filas. La [prueba de referencia](../tests/corridor.test.ts) compara posiciones, normales y esfera envolvente tras cambiar los datos del relieve y la dirección de marcha. En un ensayo aislado de 100 cruces entre dos cuadrículas con relieve sintético, la mediana del mayor coste por cruce pasó de 2,98 a 0,17 ms. Estos tiempos describen solo el trabajo del horizonte en Node.
+
+En `5625ddc` se aprovechó la repetición de un instante de física para adelantar el refresco de un retrovisor próximo a su plazo. En la [secuencia sintética](../tests/fitting.test.ts) de 1.200 imágenes a 120 Hz con repeticiones, las coincidencias de al menos tres vistas auxiliares pasaron de cinco a cero. Las actualizaciones de espejos subieron de 480 a 511. A cadencia regular se mantuvieron las 228 actualizaciones en cinco segundos. No se modificaron los plazos, la escala de la imagen ni el método de cálculo de FPS.
+
+| Sentido y reserva | Intervalos | Peor segundo | Mayor intervalo | Intervalos > 16,77 ms |
+|---|---:|---:|---:|---:|
+| Sur completa | 6.262 | 119,65 FPS | 10,8 ms | 0 |
+| Norte completa | 6.480 | 119,71 FPS | 10,8 ms | 0 |
+| Sur 280 m | 6.459 | 119,75 FPS | 10,4 ms | 0 |
+| Norte 280 m | 6.461 | 119,75 FPS | 10,4 ms | 0 |
+
+El sector `290_71` dio los siguientes percentiles 95 de CPU, en milisegundos. La columna de cada cámara considera solo sus actualizaciones. El tiempo total se calcula directamente sobre cada fotograma e incluye el trabajo ajeno a las cámaras. Cada fila representa una pasada.
+
+| Sentido y reserva | Principal | Asfalto | Entorno | Interior | Laterales | Total | Imágenes con ≥ 3 vistas auxiliares |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sur completa | 1,9 | 1,5 | 2,2 | 1,9 | 2,2 | 6,6 | 14 de 1.389 |
+| Norte completa | 2,7 | 2,5 | 2,2 | 1,7 | 2,5 | 7,3 | 0 de 1.408 |
+| Sur 280 m | 1,8 | 1,4 | 2,1 | 1,9 | 2,0 | 6,2 | 13 de 1.389 |
+| Norte 280 m | 2,7 | 2,3 | 2,1 | 2,0 | 2,3 | 7,5 | 21 de 1.408 |
+
+Al norte con reserva reducida, el mayor tiempo de CPU dentro de la función de dibujo fue de 9,7 ms en `290_72` y de 9,8 ms en `290_69`. No se registraron programas gráficos nuevos. Queda repetir en sesiones largas y con presión de memoria real.
+
+### GPU de Felo Monzón al atardecer
+
+La salida con `--mall --sunset --trace-gpu --trace-programs` se hizo con el cambio del horizonte y antes del de espejos. Duró 65,421 s. El peor segundo fue de 96,49 FPS y 19 intervalos superaron 16,77 ms, con un máximo de 25,3 ms. El percentil 95 de las consultas de la cámara principal por segundo desde el 61 hasta el final fue de 9,871, 11,098, 8,832, 9,201 y 10,725 ms. El último segundo es parcial. El [registro](camaras-49.json) contiene las muestras y tiempos de cada cámara. Las consultas asíncronas se atribuyen al instante de envío y pueden incluir esperas. La carga del equipo varía y estos datos no permiten atribuir el cambio de FPS solo a los ajustes del juego.
+
+## Ruedas y geometría en el acceso de Guillermo
+
+La [sonda de la escena](../tools/check-guillermo.mjs) verificó 5.789 posiciones en cada una de las calidades baja y alta, incluidas 200 en la conexión del aparcamiento. No encontró huecos. Las discrepancias máximas al contrastar la cota de la malla con la superficie de referencia fueron 4,4 mm en las siete bandas, 1,7 mm en las demás líneas y 3,3 mm en los rebajes. Se encontraron 18,9 mm en la calzada, que incluye pintura elevada 16 mm para evitar solapamientos, y 16,1 mm en el acceso.
+
+En la barra del aparcamiento se corrigió una discontinuidad de unos 14 mm cuando la malla pasaba de la avenida al arcén. Ahora se interpola la unión sobre un mismo perfil para los tres tramos. La [prueba de contacto](../tests/guillermo.test.ts) avanza en incrementos de 25 mm por el centro y ambos bordes de la barra. Comprueba que cada cambio de cota sea inferior a 2 mm. En las doce carrocerías se comprobó que la pintura bajo el eje delantero disminuye la adherencia en mojado mientras las ruedas traseras siguen en asfalto. [Vistas, fuentes y estimaciones](palmas.md#acceso-al-aparcamiento-de-guillermo-santana-rivero).
+
+En otras 24 maniobras con los doce coches, en seco y con 3 mm de agua, se entró a 1,9 m/s, se frenó hasta mantener un segundo por debajo de 0,01 m/s y se volvió a arrancar. La esquina delantera más próxima se detuvo entre 1,03 y 1,19 m antes del borde de la línea. Al avanzar, la rueda derecha entró en contacto con la pintura entre 0,517 y 0,575 s antes que la izquierda. Ningún neumático tocó el bordillo. El ensayo termina después de que las dos ruedas delanteras crucen la barra. Quedan el giro de incorporación y los encuentros con tráfico.
+
 ## Alta con lluvia en el cristal inclinado
 
 El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-CSDmtNsI` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
