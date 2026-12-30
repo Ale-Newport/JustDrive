@@ -1,0 +1,4930 @@
+[
+  {
+    "start": 56649,
+    "t": 0.817,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 9.24171,
+            "minClearanceM": 5.18328,
+            "maxOffsetM": 0.93553,
+            "maxSteerRad": 0.00813,
+            "exposure": [
+              0.1965,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98037,
+            "distanceM": 15.56523,
+            "seconds": 2.1,
+            "pedal": 0.82,
+            "waterNs": 7.13748,
+            "liftNs": 248.47108,
+            "absSteps": 67,
+            "releases": [
+              1,
+              1,
+              2,
+              2
+            ],
+            "totalM": 60.50675
+          },
+          {
+            "minCentresM": 9.23839,
+            "minClearanceM": 5.17987,
+            "maxOffsetM": 0.92039,
+            "maxSteerRad": 0.00812,
+            "exposure": [
+              0.19852,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98037,
+            "distanceM": 15.49632,
+            "seconds": 2.09167,
+            "pedal": 0.82,
+            "waterNs": 13.34402,
+            "liftNs": 404.46487,
+            "absSteps": 72,
+            "releases": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "totalM": 60.43784
+          }
+        ],
+        "history": [
+          {
+            "last": 635,
+            "yawSamples": 213,
+            "assistSamples": 0,
+            "limitedSamples": 64
+          },
+          {
+            "last": 634,
+            "yawSamples": 147,
+            "assistSamples": 0,
+            "limitedSamples": 87
+          }
+        ],
+        "cm": {
+          "change": -6.891,
+          "drag": {
+            "mean": -0.9623,
+            "min": -0.973,
+            "max": -0.953
+          },
+          "lift": {
+            "mean": 0.9482,
+            "min": 0.801,
+            "max": 1.098
+          },
+          "channel": {
+            "mean": -6.8768,
+            "min": -7.027,
+            "max": -6.724
+          },
+          "request": {
+            "mean": -13.9879,
+            "min": -14.284,
+            "max": -13.504
+          },
+          "absFraction": {
+            "mean": 7.1111,
+            "min": 6.488,
+            "max": 7.549
+          },
+          "demand": {
+            "mean": -0.184,
+            "min": -0.444,
+            "max": 0.023
+          },
+          "yawRelief": {
+            "mean": -13.8039,
+            "min": -14.307,
+            "max": -13.06
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 9.27258,
+            "minClearanceM": 5.21647,
+            "maxOffsetM": 0.86759,
+            "maxSteerRad": 0.00822,
+            "exposure": [
+              0.2306,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98037,
+            "distanceM": 14.48566,
+            "seconds": 1.91667,
+            "pedal": 1,
+            "waterNs": 6.86944,
+            "liftNs": 238.86073,
+            "absSteps": 198,
+            "releases": [
+              16,
+              13,
+              14,
+              14
+            ],
+            "totalM": 59.42718
+          },
+          {
+            "minCentresM": 9.26719,
+            "minClearanceM": 5.21084,
+            "maxOffsetM": 0.8748,
+            "maxSteerRad": 0.0082,
+            "exposure": [
+              0.2264,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98037,
+            "distanceM": 14.60812,
+            "seconds": 1.925,
+            "pedal": 1,
+            "waterNs": 12.9672,
+            "liftNs": 392.0607,
+            "absSteps": 199,
+            "releases": [
+              16,
+              13,
+              16,
+              11
+            ],
+            "totalM": 59.54963
+          }
+        ],
+        "history": [
+          {
+            "last": 612,
+            "yawSamples": 189,
+            "assistSamples": 0,
+            "limitedSamples": 693
+          },
+          {
+            "last": 614,
+            "yawSamples": 189,
+            "assistSamples": 0,
+            "limitedSamples": 697
+          }
+        ],
+        "cm": {
+          "change": 12.246,
+          "drag": {
+            "mean": -0.824,
+            "min": -0.838,
+            "max": -0.813
+          },
+          "lift": {
+            "mean": 3.473,
+            "min": 0.88,
+            "max": 6.063
+          },
+          "channel": {
+            "mean": 9.597,
+            "min": 7.007,
+            "max": 12.19
+          },
+          "request": {
+            "mean": 4.677,
+            "min": 2.576,
+            "max": 6.499
+          },
+          "absFraction": {
+            "mean": 4.92,
+            "min": 3.535,
+            "max": 6.054
+          },
+          "demand": {
+            "mean": -0.014,
+            "min": -0.675,
+            "max": 0.296
+          },
+          "yawRelief": {
+            "mean": 4.691,
+            "min": 2.921,
+            "max": 6.485
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 9.2323,
+            "minClearanceM": 5.17688,
+            "maxOffsetM": 0.90555,
+            "maxSteerRad": 0.00812,
+            "exposure": [
+              0.19491,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98036,
+            "distanceM": 15.62765,
+            "seconds": 2.1,
+            "pedal": 0.82,
+            "waterNs": 7.19793,
+            "liftNs": 250.67213,
+            "absSteps": 65,
+            "releases": [
+              1,
+              1,
+              1,
+              2
+            ],
+            "totalM": 60.56917
+          },
+          {
+            "minCentresM": 9.22821,
+            "minClearanceM": 5.17495,
+            "maxOffsetM": 0.90965,
+            "maxSteerRad": 0.00808,
+            "exposure": [
+              0.16605,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98036,
+            "distanceM": 16.82118,
+            "seconds": 2.21667,
+            "pedal": 0.82,
+            "waterNs": 14.09154,
+            "liftNs": 428.86094,
+            "absSteps": 48,
+            "releases": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "totalM": 61.7627
+          }
+        ],
+        "history": [
+          {
+            "last": 635,
+            "yawSamples": 140,
+            "assistSamples": 0,
+            "limitedSamples": 86
+          },
+          {
+            "last": 648,
+            "yawSamples": 276,
+            "assistSamples": 0,
+            "limitedSamples": 46
+          }
+        ],
+        "cm": {
+          "change": 119.353,
+          "drag": {
+            "mean": -1.0297,
+            "min": -1.092,
+            "max": -0.967
+          },
+          "lift": {
+            "mean": 1.0328,
+            "min": 0.552,
+            "max": 1.514
+          },
+          "channel": {
+            "mean": 119.3498,
+            "min": 118.808,
+            "max": 119.892
+          },
+          "request": {
+            "mean": 119.9683,
+            "min": 118.969,
+            "max": 120.928
+          },
+          "absFraction": {
+            "mean": -0.6185,
+            "min": -1.051,
+            "max": -0.161
+          },
+          "demand": {
+            "mean": 3.0707,
+            "min": -1.877,
+            "max": 8.285
+          },
+          "yawRelief": {
+            "mean": 116.8976,
+            "min": 110.684,
+            "max": 122.408
+          }
+        },
+        "extra": 14
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 9.26908,
+            "minClearanceM": 5.21498,
+            "maxOffsetM": 0.86554,
+            "maxSteerRad": 0.00819,
+            "exposure": [
+              0.22664,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98036,
+            "distanceM": 14.60468,
+            "seconds": 1.925,
+            "pedal": 1,
+            "waterNs": 6.95276,
+            "liftNs": 241.69747,
+            "absSteps": 198,
+            "releases": [
+              10,
+              15,
+              12,
+              14
+            ],
+            "totalM": 59.5462
+          },
+          {
+            "minCentresM": 9.26411,
+            "minClearanceM": 5.20924,
+            "maxOffsetM": 0.87143,
+            "maxSteerRad": 0.00817,
+            "exposure": [
+              0.22479,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              56649,
+              7892
+            ],
+            "kmhAtBrake": 50.98036,
+            "distanceM": 14.65919,
+            "seconds": 1.93333,
+            "pedal": 1,
+            "waterNs": 13.07427,
+            "liftNs": 395.02231,
+            "absSteps": 199,
+            "releases": [
+              18,
+              17,
+              12,
+              15
+            ],
+            "totalM": 59.6007
+          }
+        ],
+        "history": [
+          {
+            "last": 613,
+            "yawSamples": 167,
+            "assistSamples": 0,
+            "limitedSamples": 688
+          },
+          {
+            "last": 614,
+            "yawSamples": 157,
+            "assistSamples": 0,
+            "limitedSamples": 706
+          }
+        ],
+        "cm": {
+          "change": 5.451,
+          "drag": {
+            "mean": -0.8307,
+            "min": -0.849,
+            "max": -0.797
+          },
+          "lift": {
+            "mean": 2.6968,
+            "min": 0.841,
+            "max": 4.568
+          },
+          "channel": {
+            "mean": 3.5848,
+            "min": 1.709,
+            "max": 5.453
+          },
+          "request": {
+            "mean": -10.2673,
+            "min": -17.782,
+            "max": -1.591
+          },
+          "absFraction": {
+            "mean": 13.8522,
+            "min": 3.315,
+            "max": 22.952
+          },
+          "demand": {
+            "mean": 0.0096,
+            "min": -0.123,
+            "max": 0.206
+          },
+          "yawRelief": {
+            "mean": -10.2769,
+            "min": -17.68,
+            "max": -1.625
+          }
+        },
+        "extra": 3
+      }
+    ]
+  },
+  {
+    "start": 208421,
+    "t": 0.544,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 12.05737,
+            "minClearanceM": 8.00368,
+            "maxOffsetM": 0.40428,
+            "maxSteerRad": 0.00955,
+            "exposure": [
+              0.43892,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69537,
+            "distanceM": 12.11208,
+            "seconds": 1.80833,
+            "pedal": 0.82,
+            "waterNs": 4.98372,
+            "liftNs": 176.35327,
+            "absSteps": 128,
+            "releases": [
+              4,
+              6,
+              5,
+              4
+            ],
+            "totalM": 54.62219
+          },
+          {
+            "minCentresM": 12.05726,
+            "minClearanceM": 8.00358,
+            "maxOffsetM": 0.40428,
+            "maxSteerRad": 0.00955,
+            "exposure": [
+              0.43634,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69537,
+            "distanceM": 12.16217,
+            "seconds": 1.80833,
+            "pedal": 0.82,
+            "waterNs": 9.38294,
+            "liftNs": 290.58079,
+            "absSteps": 125,
+            "releases": [
+              6,
+              5,
+              5,
+              4
+            ],
+            "totalM": 54.67229
+          }
+        ],
+        "history": [
+          {
+            "last": 599,
+            "yawSamples": 189,
+            "assistSamples": 0,
+            "limitedSamples": 223
+          },
+          {
+            "last": 600,
+            "yawSamples": 161,
+            "assistSamples": 0,
+            "limitedSamples": 246
+          }
+        ],
+        "cm": {
+          "change": 5.009,
+          "drag": {
+            "mean": -0.5328,
+            "min": -0.547,
+            "max": -0.527
+          },
+          "lift": {
+            "mean": 1.8592,
+            "min": 0.935,
+            "max": 2.775
+          },
+          "channel": {
+            "mean": 3.6827,
+            "min": 2.766,
+            "max": 4.606
+          },
+          "request": {
+            "mean": -2.3855,
+            "min": -2.858,
+            "max": -2.084
+          },
+          "absFraction": {
+            "mean": 6.0682,
+            "min": 4.85,
+            "max": 7.464
+          },
+          "demand": {
+            "mean": 0.193,
+            "min": 0.042,
+            "max": 0.361
+          },
+          "yawRelief": {
+            "mean": -2.5785,
+            "min": -2.907,
+            "max": -2.31
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 12.06128,
+            "minClearanceM": 8.00797,
+            "maxOffsetM": 0.40428,
+            "maxSteerRad": 0.00968,
+            "exposure": [
+              0.45793,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69537,
+            "distanceM": 11.74442,
+            "seconds": 1.75,
+            "pedal": 1,
+            "waterNs": 4.83568,
+            "liftNs": 171.11316,
+            "absSteps": 178,
+            "releases": [
+              13,
+              17,
+              15,
+              11
+            ],
+            "totalM": 54.25454
+          },
+          {
+            "minCentresM": 12.06107,
+            "minClearanceM": 8.00776,
+            "maxOffsetM": 0.40428,
+            "maxSteerRad": 0.00966,
+            "exposure": [
+              0.45431,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69537,
+            "distanceM": 11.81401,
+            "seconds": 1.75833,
+            "pedal": 1,
+            "waterNs": 9.12552,
+            "liftNs": 282.42051,
+            "absSteps": 178,
+            "releases": [
+              16,
+              17,
+              14,
+              14
+            ],
+            "totalM": 54.32413
+          }
+        ],
+        "history": [
+          {
+            "last": 593,
+            "yawSamples": 135,
+            "assistSamples": 0,
+            "limitedSamples": 637
+          },
+          {
+            "last": 594,
+            "yawSamples": 115,
+            "assistSamples": 0,
+            "limitedSamples": 636
+          }
+        ],
+        "cm": {
+          "change": 6.959,
+          "drag": {
+            "mean": -0.5143,
+            "min": -0.524,
+            "max": -0.502
+          },
+          "lift": {
+            "mean": 2.4542,
+            "min": 0.787,
+            "max": 4.124
+          },
+          "channel": {
+            "mean": 5.0192,
+            "min": 3.355,
+            "max": 6.686
+          },
+          "request": {
+            "mean": 3.2211,
+            "min": 1.951,
+            "max": 4.205
+          },
+          "absFraction": {
+            "mean": 1.7981,
+            "min": 0.362,
+            "max": 2.952
+          },
+          "demand": {
+            "mean": -0.079,
+            "min": -0.419,
+            "max": 0.131
+          },
+          "yawRelief": {
+            "mean": 3.3,
+            "min": 2.116,
+            "max": 4.226
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 12.05698,
+            "minClearanceM": 8.01222,
+            "maxOffsetM": 0.40445,
+            "maxSteerRad": 0.00954,
+            "exposure": [
+              0.42286,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69531,
+            "distanceM": 12.42141,
+            "seconds": 1.83333,
+            "pedal": 0.82,
+            "waterNs": 5.22161,
+            "liftNs": 184.38234,
+            "absSteps": 120,
+            "releases": [
+              6,
+              2,
+              4,
+              3
+            ],
+            "totalM": 54.93152
+          },
+          {
+            "minCentresM": 12.05677,
+            "minClearanceM": 8.01196,
+            "maxOffsetM": 0.40445,
+            "maxSteerRad": 0.00954,
+            "exposure": [
+              0.42968,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69531,
+            "distanceM": 12.28764,
+            "seconds": 1.825,
+            "pedal": 0.82,
+            "waterNs": 9.68055,
+            "liftNs": 298.78968,
+            "absSteps": 125,
+            "releases": [
+              6,
+              4,
+              5,
+              5
+            ],
+            "totalM": 54.79775
+          }
+        ],
+        "history": [
+          {
+            "last": 603,
+            "yawSamples": 255,
+            "assistSamples": 0,
+            "limitedSamples": 178
+          },
+          {
+            "last": 601,
+            "yawSamples": 196,
+            "assistSamples": 0,
+            "limitedSamples": 205
+          }
+        ],
+        "cm": {
+          "change": -13.377,
+          "drag": {
+            "mean": -0.5717,
+            "min": -0.584,
+            "max": -0.568
+          },
+          "lift": {
+            "mean": 1.0258,
+            "min": 0.775,
+            "max": 1.268
+          },
+          "channel": {
+            "mean": -13.8312,
+            "min": -14.076,
+            "max": -13.582
+          },
+          "request": {
+            "mean": -24.7513,
+            "min": -26.996,
+            "max": -22.133
+          },
+          "absFraction": {
+            "mean": 10.9201,
+            "min": 8.057,
+            "max": 13.414
+          },
+          "demand": {
+            "mean": -0.4293,
+            "min": -1.151,
+            "max": 0.189
+          },
+          "yawRelief": {
+            "mean": -24.3219,
+            "min": -27.185,
+            "max": -20.982
+          }
+        },
+        "extra": 4
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 12.06051,
+            "minClearanceM": 8.01527,
+            "maxOffsetM": 0.40445,
+            "maxSteerRad": 0.00966,
+            "exposure": [
+              0.4568,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69531,
+            "distanceM": 11.76164,
+            "seconds": 1.75833,
+            "pedal": 1,
+            "waterNs": 4.92586,
+            "liftNs": 174.22702,
+            "absSteps": 178,
+            "releases": [
+              16,
+              18,
+              14,
+              15
+            ],
+            "totalM": 54.27175
+          },
+          {
+            "minCentresM": 12.06021,
+            "minClearanceM": 8.01501,
+            "maxOffsetM": 0.40445,
+            "maxSteerRad": 0.00964,
+            "exposure": [
+              0.45302,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208421,
+              208422
+            ],
+            "kmhAtBrake": 45.69531,
+            "distanceM": 11.83424,
+            "seconds": 1.75833,
+            "pedal": 1,
+            "waterNs": 9.29757,
+            "liftNs": 287.16719,
+            "absSteps": 179,
+            "releases": [
+              10,
+              16,
+              15,
+              16
+            ],
+            "totalM": 54.34435
+          }
+        ],
+        "history": [
+          {
+            "last": 593,
+            "yawSamples": 112,
+            "assistSamples": 0,
+            "limitedSamples": 639
+          },
+          {
+            "last": 594,
+            "yawSamples": 132,
+            "assistSamples": 0,
+            "limitedSamples": 644
+          }
+        ],
+        "cm": {
+          "change": 7.26,
+          "drag": {
+            "mean": -0.547,
+            "min": -0.564,
+            "max": -0.527
+          },
+          "lift": {
+            "mean": 2.713,
+            "min": 0.874,
+            "max": 4.543
+          },
+          "channel": {
+            "mean": 5.094,
+            "min": 3.266,
+            "max": 6.925
+          },
+          "request": {
+            "mean": 1.6695,
+            "min": 0.962,
+            "max": 2.083
+          },
+          "absFraction": {
+            "mean": 3.4245,
+            "min": 1.657,
+            "max": 4.895
+          },
+          "demand": {
+            "mean": -0.1435,
+            "min": -0.429,
+            "max": 0.031
+          },
+          "yawRelief": {
+            "mean": 1.813,
+            "min": 1.296,
+            "max": 2.094
+          }
+        },
+        "extra": 1
+      }
+    ]
+  },
+  {
+    "start": 208467,
+    "t": 0.785,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 11.07434,
+            "minClearanceM": 7.05231,
+            "maxOffsetM": 0.2342,
+            "maxSteerRad": 0.00894,
+            "exposure": [
+              0.30721,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70684,
+            "distanceM": 14.2212,
+            "seconds": 2,
+            "pedal": 0.82,
+            "waterNs": 5.53505,
+            "liftNs": 195.68736,
+            "absSteps": 74,
+            "releases": [
+              2,
+              2,
+              3,
+              2
+            ],
+            "totalM": 57.6183
+          },
+          {
+            "minCentresM": 11.07329,
+            "minClearanceM": 7.05105,
+            "maxOffsetM": 0.23609,
+            "maxSteerRad": 0.00893,
+            "exposure": [
+              0.30794,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70684,
+            "distanceM": 14.20429,
+            "seconds": 2,
+            "pedal": 0.82,
+            "waterNs": 10.38208,
+            "liftNs": 322.80862,
+            "absSteps": 66,
+            "releases": [
+              2,
+              2,
+              3,
+              2
+            ],
+            "totalM": 57.6014
+          }
+        ],
+        "history": [
+          {
+            "last": 623,
+            "yawSamples": 255,
+            "assistSamples": 0,
+            "limitedSamples": 92
+          },
+          {
+            "last": 622,
+            "yawSamples": 247,
+            "assistSamples": 0,
+            "limitedSamples": 91
+          }
+        ],
+        "cm": {
+          "change": -1.691,
+          "drag": {
+            "mean": -0.7093,
+            "min": -0.715,
+            "max": -0.703
+          },
+          "lift": {
+            "mean": 0.5407,
+            "min": 0.487,
+            "max": 0.593
+          },
+          "channel": {
+            "mean": -1.5223,
+            "min": -1.581,
+            "max": -1.465
+          },
+          "request": {
+            "mean": -6.7492,
+            "min": -6.794,
+            "max": -6.7
+          },
+          "absFraction": {
+            "mean": 5.2269,
+            "min": 5.131,
+            "max": 5.324
+          },
+          "demand": {
+            "mean": -0.1118,
+            "min": -0.208,
+            "max": -0.005
+          },
+          "yawRelief": {
+            "mean": -6.6375,
+            "min": -6.789,
+            "max": -6.492
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 11.08373,
+            "minClearanceM": 7.06109,
+            "maxOffsetM": 0.24377,
+            "maxSteerRad": 0.00905,
+            "exposure": [
+              0.36902,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70684,
+            "distanceM": 12.87371,
+            "seconds": 1.825,
+            "pedal": 1,
+            "waterNs": 5.13658,
+            "liftNs": 180.78626,
+            "absSteps": 187,
+            "releases": [
+              11,
+              18,
+              15,
+              15
+            ],
+            "totalM": 56.27081
+          },
+          {
+            "minCentresM": 11.08167,
+            "minClearanceM": 7.05906,
+            "maxOffsetM": 0.24463,
+            "maxSteerRad": 0.00903,
+            "exposure": [
+              0.36486,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70684,
+            "distanceM": 12.9605,
+            "seconds": 1.83333,
+            "pedal": 1,
+            "waterNs": 9.69337,
+            "liftNs": 299.28743,
+            "absSteps": 188,
+            "releases": [
+              15,
+              21,
+              12,
+              15
+            ],
+            "totalM": 56.35761
+          }
+        ],
+        "history": [
+          {
+            "last": 602,
+            "yawSamples": 138,
+            "assistSamples": 0,
+            "limitedSamples": 671
+          },
+          {
+            "last": 603,
+            "yawSamples": 134,
+            "assistSamples": 0,
+            "limitedSamples": 677
+          }
+        ],
+        "cm": {
+          "change": 8.679,
+          "drag": {
+            "mean": -0.5888,
+            "min": -0.604,
+            "max": -0.572
+          },
+          "lift": {
+            "mean": 2.4827,
+            "min": 0.759,
+            "max": 4.211
+          },
+          "channel": {
+            "mean": 6.7852,
+            "min": 5.06,
+            "max": 8.512
+          },
+          "request": {
+            "mean": 1.0694,
+            "min": -0.709,
+            "max": 2.263
+          },
+          "absFraction": {
+            "mean": 5.7157,
+            "min": 3.046,
+            "max": 7.829
+          },
+          "demand": {
+            "mean": -0.0234,
+            "min": -0.252,
+            "max": 0.135
+          },
+          "yawRelief": {
+            "mean": 1.0928,
+            "min": -0.69,
+            "max": 2.277
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 11.07483,
+            "minClearanceM": 7.05655,
+            "maxOffsetM": 0.25759,
+            "maxSteerRad": 0.00899,
+            "exposure": [
+              0.34939,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70683,
+            "distanceM": 13.28365,
+            "seconds": 1.90833,
+            "pedal": 0.82,
+            "waterNs": 5.02602,
+            "liftNs": 178.40099,
+            "absSteps": 102,
+            "releases": [
+              3,
+              4,
+              3,
+              3
+            ],
+            "totalM": 56.68076
+          },
+          {
+            "minCentresM": 11.07297,
+            "minClearanceM": 7.05412,
+            "maxOffsetM": 0.2647,
+            "maxSteerRad": 0.00895,
+            "exposure": [
+              0.34332,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70683,
+            "distanceM": 13.41376,
+            "seconds": 1.91667,
+            "pedal": 0.82,
+            "waterNs": 9.52329,
+            "liftNs": 298.5538,
+            "absSteps": 117,
+            "releases": [
+              3,
+              3,
+              3,
+              4
+            ],
+            "totalM": 56.81087
+          }
+        ],
+        "history": [
+          {
+            "last": 612,
+            "yawSamples": 157,
+            "assistSamples": 0,
+            "limitedSamples": 146
+          },
+          {
+            "last": 613,
+            "yawSamples": 177,
+            "assistSamples": 0,
+            "limitedSamples": 180
+          }
+        ],
+        "cm": {
+          "change": 13.011,
+          "drag": {
+            "mean": -0.6057,
+            "min": -0.621,
+            "max": -0.597
+          },
+          "lift": {
+            "mean": 1.3913,
+            "min": 0.882,
+            "max": 1.894
+          },
+          "channel": {
+            "mean": 12.2253,
+            "min": 11.717,
+            "max": 12.737
+          },
+          "request": {
+            "mean": 11.1031,
+            "min": 10.8,
+            "max": 11.31
+          },
+          "absFraction": {
+            "mean": 1.1222,
+            "min": 0.605,
+            "max": 1.545
+          },
+          "demand": {
+            "mean": 0.199,
+            "min": -0.018,
+            "max": 0.491
+          },
+          "yawRelief": {
+            "mean": 10.904,
+            "min": 10.397,
+            "max": 11.277
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 11.0851,
+            "minClearanceM": 7.0676,
+            "maxOffsetM": 0.24745,
+            "maxSteerRad": 0.00907,
+            "exposure": [
+              0.3702,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70683,
+            "distanceM": 12.8452,
+            "seconds": 1.825,
+            "pedal": 1,
+            "waterNs": 4.89121,
+            "liftNs": 173.36371,
+            "absSteps": 186,
+            "releases": [
+              14,
+              16,
+              14,
+              13
+            ],
+            "totalM": 56.24231
+          },
+          {
+            "minCentresM": 11.08362,
+            "minClearanceM": 7.06603,
+            "maxOffsetM": 0.24821,
+            "maxSteerRad": 0.00906,
+            "exposure": [
+              0.36625,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208467,
+              208466
+            ],
+            "kmhAtBrake": 47.70683,
+            "distanceM": 12.92733,
+            "seconds": 1.83333,
+            "pedal": 1,
+            "waterNs": 9.22087,
+            "liftNs": 288.34659,
+            "absSteps": 187,
+            "releases": [
+              17,
+              16,
+              14,
+              15
+            ],
+            "totalM": 56.32444
+          }
+        ],
+        "history": [
+          {
+            "last": 602,
+            "yawSamples": 114,
+            "assistSamples": 0,
+            "limitedSamples": 665
+          },
+          {
+            "last": 603,
+            "yawSamples": 150,
+            "assistSamples": 0,
+            "limitedSamples": 669
+          }
+        ],
+        "cm": {
+          "change": 8.213,
+          "drag": {
+            "mean": -0.5672,
+            "min": -0.588,
+            "max": -0.55
+          },
+          "lift": {
+            "mean": 2.4048,
+            "min": 0.72,
+            "max": 4.086
+          },
+          "channel": {
+            "mean": 6.3753,
+            "min": 4.68,
+            "max": 8.064
+          },
+          "request": {
+            "mean": 3.641,
+            "min": 2.575,
+            "max": 4.393
+          },
+          "absFraction": {
+            "mean": 2.7343,
+            "min": 1.142,
+            "max": 4.004
+          },
+          "demand": {
+            "mean": -0.0955,
+            "min": -0.499,
+            "max": 0.122
+          },
+          "yawRelief": {
+            "mean": 3.7365,
+            "min": 2.914,
+            "max": 4.382
+          }
+        },
+        "extra": 1
+      }
+    ]
+  },
+  {
+    "start": 208424,
+    "t": 0.225,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.59215,
+            "minClearanceM": 3.54773,
+            "maxOffsetM": 0.77456,
+            "maxSteerRad": 0.00757,
+            "exposure": [
+              0.14537,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 17.25441,
+            "seconds": 2.21667,
+            "pedal": 0.82,
+            "waterNs": 6.7033,
+            "liftNs": 236.03008,
+            "absSteps": 46,
+            "releases": [
+              1,
+              1,
+              2,
+              1
+            ],
+            "totalM": 63.49372
+          },
+          {
+            "minCentresM": 7.59442,
+            "minClearanceM": 3.54786,
+            "maxOffsetM": 0.85346,
+            "maxSteerRad": 0.00756,
+            "exposure": [
+              0.14192,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 17.71034,
+            "seconds": 2.25833,
+            "pedal": 0.82,
+            "waterNs": 12.75294,
+            "liftNs": 397.53266,
+            "absSteps": 32,
+            "releases": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "totalM": 63.94965
+          }
+        ],
+        "history": [
+          {
+            "last": 649,
+            "yawSamples": 112,
+            "assistSamples": 0,
+            "limitedSamples": 56
+          },
+          {
+            "last": 653,
+            "yawSamples": 170,
+            "assistSamples": 0,
+            "limitedSamples": 39
+          }
+        ],
+        "cm": {
+          "change": 45.593,
+          "drag": {
+            "mean": -0.994,
+            "min": -1.02,
+            "max": -0.971
+          },
+          "lift": {
+            "mean": 0.8065,
+            "min": 0.669,
+            "max": 0.941
+          },
+          "channel": {
+            "mean": 45.7805,
+            "min": 45.625,
+            "max": 45.931
+          },
+          "request": {
+            "mean": 44.511,
+            "min": 44.032,
+            "max": 45.165
+          },
+          "absFraction": {
+            "mean": 1.2695,
+            "min": 0.766,
+            "max": 1.803
+          },
+          "demand": {
+            "mean": 1.1887,
+            "min": -0.869,
+            "max": 3.513
+          },
+          "yawRelief": {
+            "mean": 43.3223,
+            "min": 40.519,
+            "max": 46.017
+          }
+        },
+        "extra": 5
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.66784,
+            "minClearanceM": 3.62354,
+            "maxOffsetM": 0.75331,
+            "maxSteerRad": 0.00764,
+            "exposure": [
+              0.16691,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 15.8226,
+            "seconds": 1.98333,
+            "pedal": 1,
+            "waterNs": 6.47744,
+            "liftNs": 227.66334,
+            "absSteps": 205,
+            "releases": [
+              11,
+              13,
+              10,
+              10
+            ],
+            "totalM": 62.06191
+          },
+          {
+            "minCentresM": 7.66744,
+            "minClearanceM": 3.62354,
+            "maxOffsetM": 0.73943,
+            "maxSteerRad": 0.00764,
+            "exposure": [
+              0.16868,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 15.73632,
+            "seconds": 1.975,
+            "pedal": 1,
+            "waterNs": 12.09441,
+            "liftNs": 375.32657,
+            "absSteps": 205,
+            "releases": [
+              12,
+              13,
+              12,
+              10
+            ],
+            "totalM": 61.97562
+          }
+        ],
+        "history": [
+          {
+            "last": 621,
+            "yawSamples": 236,
+            "assistSamples": 0,
+            "limitedSamples": 551
+          },
+          {
+            "last": 620,
+            "yawSamples": 152,
+            "assistSamples": 0,
+            "limitedSamples": 628
+          }
+        ],
+        "cm": {
+          "change": -8.628,
+          "drag": {
+            "mean": -0.8155,
+            "min": -0.824,
+            "max": -0.811
+          },
+          "lift": {
+            "mean": 2.36,
+            "min": 0.904,
+            "max": 3.815
+          },
+          "channel": {
+            "mean": -10.1725,
+            "min": -11.632,
+            "max": -8.721
+          },
+          "request": {
+            "mean": -29.9438,
+            "min": -44.263,
+            "max": -13.989
+          },
+          "absFraction": {
+            "mean": 19.7713,
+            "min": 2.357,
+            "max": 34.547
+          },
+          "demand": {
+            "mean": -0.1709,
+            "min": -0.731,
+            "max": 0.32
+          },
+          "yawRelief": {
+            "mean": -29.7728,
+            "min": -44.079,
+            "max": -13.836
+          }
+        },
+        "extra": 4
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.5949,
+            "minClearanceM": 3.55243,
+            "maxOffsetM": 0.76564,
+            "maxSteerRad": 0.00759,
+            "exposure": [
+              0.14494,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45233,
+            "distanceM": 17.29973,
+            "seconds": 2.225,
+            "pedal": 0.82,
+            "waterNs": 6.76472,
+            "liftNs": 238.81072,
+            "absSteps": 39,
+            "releases": [
+              1,
+              1,
+              1,
+              2
+            ],
+            "totalM": 63.53903
+          },
+          {
+            "minCentresM": 7.58441,
+            "minClearanceM": 3.54188,
+            "maxOffsetM": 0.76008,
+            "maxSteerRad": 0.00756,
+            "exposure": [
+              0.14458,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45233,
+            "distanceM": 17.33893,
+            "seconds": 2.225,
+            "pedal": 0.82,
+            "waterNs": 12.7119,
+            "liftNs": 396.6044,
+            "absSteps": 36,
+            "releases": [
+              1,
+              1,
+              1,
+              2
+            ],
+            "totalM": 63.57823
+          }
+        ],
+        "history": [
+          {
+            "last": 649,
+            "yawSamples": 103,
+            "assistSamples": 0,
+            "limitedSamples": 61
+          },
+          {
+            "last": 650,
+            "yawSamples": 113,
+            "assistSamples": 0,
+            "limitedSamples": 55
+          }
+        ],
+        "cm": {
+          "change": 3.92,
+          "drag": {
+            "mean": -0.9883,
+            "min": -0.995,
+            "max": -0.983
+          },
+          "lift": {
+            "mean": 0.8472,
+            "min": 0.742,
+            "max": 0.951
+          },
+          "channel": {
+            "mean": 4.0612,
+            "min": 3.955,
+            "max": 4.168
+          },
+          "request": {
+            "mean": -0.3316,
+            "min": -0.589,
+            "max": -0.066
+          },
+          "absFraction": {
+            "mean": 4.3928,
+            "min": 4.021,
+            "max": 4.756
+          },
+          "demand": {
+            "mean": -0.0577,
+            "min": -0.148,
+            "max": 0.044
+          },
+          "yawRelief": {
+            "mean": -0.2739,
+            "min": -0.632,
+            "max": 0.082
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.65925,
+            "minClearanceM": 3.61899,
+            "maxOffsetM": 0.72004,
+            "maxSteerRad": 0.00762,
+            "exposure": [
+              0.16594,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45233,
+            "distanceM": 15.86772,
+            "seconds": 1.98333,
+            "pedal": 1,
+            "waterNs": 6.54479,
+            "liftNs": 230.54865,
+            "absSteps": 205,
+            "releases": [
+              11,
+              13,
+              10,
+              11
+            ],
+            "totalM": 62.10703
+          },
+          {
+            "minCentresM": 7.65115,
+            "minClearanceM": 3.61035,
+            "maxOffsetM": 0.72383,
+            "maxSteerRad": 0.0076,
+            "exposure": [
+              0.16409,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45233,
+            "distanceM": 15.96169,
+            "seconds": 1.99167,
+            "pedal": 1,
+            "waterNs": 12.31946,
+            "liftNs": 382.93555,
+            "absSteps": 205,
+            "releases": [
+              11,
+              14,
+              11,
+              12
+            ],
+            "totalM": 62.201
+          }
+        ],
+        "history": [
+          {
+            "last": 621,
+            "yawSamples": 211,
+            "assistSamples": 0,
+            "limitedSamples": 599
+          },
+          {
+            "last": 622,
+            "yawSamples": 228,
+            "assistSamples": 0,
+            "limitedSamples": 588
+          }
+        ],
+        "cm": {
+          "change": 9.397,
+          "drag": {
+            "mean": -0.8252,
+            "min": -0.837,
+            "max": -0.814
+          },
+          "lift": {
+            "mean": 2.4478,
+            "min": 0.865,
+            "max": 4.03
+          },
+          "channel": {
+            "mean": 7.7743,
+            "min": 6.188,
+            "max": 9.361
+          },
+          "request": {
+            "mean": -1.8665,
+            "min": -3.651,
+            "max": -0.598
+          },
+          "absFraction": {
+            "mean": 9.6408,
+            "min": 7.891,
+            "max": 10.872
+          },
+          "demand": {
+            "mean": 0.0954,
+            "min": -0.177,
+            "max": 0.538
+          },
+          "yawRelief": {
+            "mean": -1.9619,
+            "min": -3.563,
+            "max": -0.703
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 8,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.45865,
+            "minClearanceM": 3.23235,
+            "maxOffsetM": 0.77493,
+            "maxSteerRad": 0.00732,
+            "exposure": [
+              0.14561,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74639,
+            "distanceM": 17.0383,
+            "seconds": 2.19167,
+            "pedal": 0.82,
+            "waterNs": 6.97587,
+            "liftNs": 327.00909,
+            "absSteps": 60,
+            "releases": [
+              1,
+              1,
+              2,
+              2
+            ],
+            "totalM": 63.41055
+          },
+          {
+            "minCentresM": 7.45478,
+            "minClearanceM": 3.22817,
+            "maxOffsetM": 0.78214,
+            "maxSteerRad": 0.0073,
+            "exposure": [
+              0.14519,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74639,
+            "distanceM": 17.08199,
+            "seconds": 2.19167,
+            "pedal": 0.82,
+            "waterNs": 13.10541,
+            "liftNs": 543.22673,
+            "absSteps": 63,
+            "releases": [
+              2,
+              1,
+              2,
+              2
+            ],
+            "totalM": 63.45424
+          }
+        ],
+        "history": [
+          {
+            "last": 645,
+            "yawSamples": 115,
+            "assistSamples": 0,
+            "limitedSamples": 62
+          },
+          {
+            "last": 646,
+            "yawSamples": 124,
+            "assistSamples": 0,
+            "limitedSamples": 67
+          }
+        ],
+        "cm": {
+          "change": 4.369,
+          "drag": {
+            "mean": -0.7597,
+            "min": -0.768,
+            "max": -0.752
+          },
+          "lift": {
+            "mean": 1.0983,
+            "min": 0.825,
+            "max": 1.371
+          },
+          "channel": {
+            "mean": 4.0303,
+            "min": 3.754,
+            "max": 4.307
+          },
+          "request": {
+            "mean": 0.8037,
+            "min": 0.704,
+            "max": 0.864
+          },
+          "absFraction": {
+            "mean": 3.2266,
+            "min": 2.965,
+            "max": 3.46
+          },
+          "demand": {
+            "mean": 0.0917,
+            "min": -0.019,
+            "max": 0.228
+          },
+          "yawRelief": {
+            "mean": 0.712,
+            "min": 0.478,
+            "max": 0.881
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 8,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.52336,
+            "minClearanceM": 3.29827,
+            "maxOffsetM": 0.73826,
+            "maxSteerRad": 0.00741,
+            "exposure": [
+              0.16518,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74639,
+            "distanceM": 15.717,
+            "seconds": 1.975,
+            "pedal": 1,
+            "waterNs": 6.74984,
+            "liftNs": 315.96593,
+            "absSteps": 205,
+            "releases": [
+              17,
+              16,
+              17,
+              11
+            ],
+            "totalM": 62.08925
+          },
+          {
+            "minCentresM": 7.51198,
+            "minClearanceM": 3.28668,
+            "maxOffsetM": 0.74165,
+            "maxSteerRad": 0.00739,
+            "exposure": [
+              0.16271,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74639,
+            "distanceM": 15.84525,
+            "seconds": 1.98333,
+            "pedal": 1,
+            "waterNs": 12.72652,
+            "liftNs": 526.10036,
+            "absSteps": 206,
+            "releases": [
+              17,
+              16,
+              19,
+              14
+            ],
+            "totalM": 62.2175
+          }
+        ],
+        "history": [
+          {
+            "last": 619,
+            "yawSamples": 161,
+            "assistSamples": 0,
+            "limitedSamples": 730
+          },
+          {
+            "last": 620,
+            "yawSamples": 154,
+            "assistSamples": 0,
+            "limitedSamples": 744
+          }
+        ],
+        "cm": {
+          "change": 12.825,
+          "drag": {
+            "mean": -0.6457,
+            "min": -0.657,
+            "max": -0.619
+          },
+          "lift": {
+            "mean": 4.1728,
+            "min": 0.913,
+            "max": 7.448
+          },
+          "channel": {
+            "mean": 9.2978,
+            "min": 6.022,
+            "max": 12.566
+          },
+          "request": {
+            "mean": -0.7719,
+            "min": -2.542,
+            "max": 1.004
+          },
+          "absFraction": {
+            "mean": 10.0697,
+            "min": 5.018,
+            "max": 14.721
+          },
+          "demand": {
+            "mean": 0.1308,
+            "min": -0.658,
+            "max": 0.505
+          },
+          "yawRelief": {
+            "mean": -0.9027,
+            "min": -2.333,
+            "max": 0.558
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 8,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.43405,
+            "minClearanceM": 3.21124,
+            "maxOffsetM": 0.74874,
+            "maxSteerRad": 0.0073,
+            "exposure": [
+              0.14171,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74654,
+            "distanceM": 17.55094,
+            "seconds": 2.23333,
+            "pedal": 0.82,
+            "waterNs": 7.1193,
+            "liftNs": 334.7884,
+            "absSteps": 64,
+            "releases": [
+              1,
+              1,
+              2,
+              2
+            ],
+            "totalM": 63.9232
+          },
+          {
+            "minCentresM": 7.41864,
+            "minClearanceM": 3.19506,
+            "maxOffsetM": 0.77686,
+            "maxSteerRad": 0.00727,
+            "exposure": [
+              0.14075,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74654,
+            "distanceM": 17.76412,
+            "seconds": 2.25,
+            "pedal": 0.82,
+            "waterNs": 13.44506,
+            "liftNs": 559.43482,
+            "absSteps": 55,
+            "releases": [
+              1,
+              2,
+              2,
+              3
+            ],
+            "totalM": 64.13637
+          }
+        ],
+        "history": [
+          {
+            "last": 650,
+            "yawSamples": 226,
+            "assistSamples": 0,
+            "limitedSamples": 66
+          },
+          {
+            "last": 652,
+            "yawSamples": 194,
+            "assistSamples": 0,
+            "limitedSamples": 64
+          }
+        ],
+        "cm": {
+          "change": 21.318,
+          "drag": {
+            "mean": -0.801,
+            "min": -0.809,
+            "max": -0.793
+          },
+          "lift": {
+            "mean": 0.756,
+            "min": 0.655,
+            "max": 0.857
+          },
+          "channel": {
+            "mean": 21.363,
+            "min": 21.255,
+            "max": 21.471
+          },
+          "request": {
+            "mean": 16.8795,
+            "min": 16.688,
+            "max": 17.085
+          },
+          "absFraction": {
+            "mean": 4.4835,
+            "min": 4.237,
+            "max": 4.739
+          },
+          "demand": {
+            "mean": 0.147,
+            "min": -0.033,
+            "max": 0.337
+          },
+          "yawRelief": {
+            "mean": 16.7325,
+            "min": 16.351,
+            "max": 17.118
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 8,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.51317,
+            "minClearanceM": 3.29133,
+            "maxOffsetM": 0.73284,
+            "maxSteerRad": 0.00738,
+            "exposure": [
+              0.16339,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74654,
+            "distanceM": 15.80682,
+            "seconds": 1.975,
+            "pedal": 1,
+            "waterNs": 6.80424,
+            "liftNs": 319.23443,
+            "absSteps": 204,
+            "releases": [
+              17,
+              17,
+              14,
+              18
+            ],
+            "totalM": 62.17908
+          },
+          {
+            "minCentresM": 7.50296,
+            "minClearanceM": 3.28043,
+            "maxOffsetM": 0.73836,
+            "maxSteerRad": 0.00737,
+            "exposure": [
+              0.16114,
+              1
+            ],
+            "index": 8,
+            "car": "Eléctrico urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.74654,
+            "distanceM": 15.92776,
+            "seconds": 1.98333,
+            "pedal": 1,
+            "waterNs": 12.82354,
+            "liftNs": 531.05621,
+            "absSteps": 206,
+            "releases": [
+              18,
+              17,
+              15,
+              15
+            ],
+            "totalM": 62.30001
+          }
+        ],
+        "history": [
+          {
+            "last": 620,
+            "yawSamples": 235,
+            "assistSamples": 0,
+            "limitedSamples": 696
+          },
+          {
+            "last": 621,
+            "yawSamples": 188,
+            "assistSamples": 0,
+            "limitedSamples": 706
+          }
+        ],
+        "cm": {
+          "change": 12.094,
+          "drag": {
+            "mean": -0.654,
+            "min": -0.666,
+            "max": -0.64
+          },
+          "lift": {
+            "mean": 4.5095,
+            "min": 0.901,
+            "max": 8.12
+          },
+          "channel": {
+            "mean": 8.2385,
+            "min": 4.621,
+            "max": 11.855
+          },
+          "request": {
+            "mean": -1.6995,
+            "min": -6.076,
+            "max": 2.326
+          },
+          "absFraction": {
+            "mean": 9.938,
+            "min": 2.513,
+            "max": 16.995
+          },
+          "demand": {
+            "mean": 0.1725,
+            "min": -0.347,
+            "max": 0.505
+          },
+          "yawRelief": {
+            "mean": -1.872,
+            "min": -6.06,
+            "max": 1.929
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 10,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.59822,
+            "minClearanceM": 3,
+            "maxOffsetM": 0.76447,
+            "maxSteerRad": 0.00678,
+            "exposure": [
+              0.14776,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60765,
+            "distanceM": 16.71329,
+            "seconds": 2.15833,
+            "pedal": 0.82,
+            "waterNs": 7.46704,
+            "liftNs": 460.83539,
+            "absSteps": 87,
+            "releases": [
+              2,
+              1,
+              3,
+              5
+            ],
+            "totalM": 63.02781
+          },
+          {
+            "minCentresM": 7.60417,
+            "minClearanceM": 3.00683,
+            "maxOffsetM": 0.75652,
+            "maxSteerRad": 0.00679,
+            "exposure": [
+              0.14757,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60765,
+            "distanceM": 16.73026,
+            "seconds": 2.15833,
+            "pedal": 0.82,
+            "waterNs": 13.99589,
+            "liftNs": 764.2006,
+            "absSteps": 111,
+            "releases": [
+              3,
+              2,
+              5,
+              5
+            ],
+            "totalM": 63.04477
+          }
+        ],
+        "history": [
+          {
+            "last": 641,
+            "yawSamples": 130,
+            "assistSamples": 0,
+            "limitedSamples": 123
+          },
+          {
+            "last": 642,
+            "yawSamples": 151,
+            "assistSamples": 0,
+            "limitedSamples": 179
+          }
+        ],
+        "cm": {
+          "change": 1.697,
+          "drag": {
+            "mean": -0.6043,
+            "min": -0.615,
+            "max": -0.595
+          },
+          "lift": {
+            "mean": 1.4642,
+            "min": 0.831,
+            "max": 2.096
+          },
+          "channel": {
+            "mean": 0.8372,
+            "min": 0.202,
+            "max": 1.473
+          },
+          "request": {
+            "mean": -11.7018,
+            "min": -12.478,
+            "max": -10.458
+          },
+          "absFraction": {
+            "mean": 12.539,
+            "min": 10.66,
+            "max": 13.884
+          },
+          "demand": {
+            "mean": 0.1692,
+            "min": -0.015,
+            "max": 0.429
+          },
+          "yawRelief": {
+            "mean": -11.871,
+            "min": -12.856,
+            "max": -10.54
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 10,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.65111,
+            "minClearanceM": 3.05456,
+            "maxOffsetM": 0.7318,
+            "maxSteerRad": 0.00686,
+            "exposure": [
+              0.16606,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60765,
+            "distanceM": 15.55325,
+            "seconds": 1.96667,
+            "pedal": 1,
+            "waterNs": 7.24366,
+            "liftNs": 446.53668,
+            "absSteps": 203,
+            "releases": [
+              18,
+              13,
+              20,
+              20
+            ],
+            "totalM": 61.86777
+          },
+          {
+            "minCentresM": 7.63816,
+            "minClearanceM": 3.04154,
+            "maxOffsetM": 0.73347,
+            "maxSteerRad": 0.00684,
+            "exposure": [
+              0.16299,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60765,
+            "distanceM": 15.71036,
+            "seconds": 1.975,
+            "pedal": 1,
+            "waterNs": 13.67986,
+            "liftNs": 745.188,
+            "absSteps": 206,
+            "releases": [
+              20,
+              18,
+              22,
+              20
+            ],
+            "totalM": 62.02488
+          }
+        ],
+        "history": [
+          {
+            "last": 618,
+            "yawSamples": 109,
+            "assistSamples": 0,
+            "limitedSamples": 741
+          },
+          {
+            "last": 619,
+            "yawSamples": 101,
+            "assistSamples": 0,
+            "limitedSamples": 751
+          }
+        ],
+        "cm": {
+          "change": 15.711,
+          "drag": {
+            "mean": -0.5345,
+            "min": -0.537,
+            "max": -0.534
+          },
+          "lift": {
+            "mean": 6.7255,
+            "min": 0.972,
+            "max": 12.477
+          },
+          "channel": {
+            "mean": 9.52,
+            "min": 3.768,
+            "max": 15.273
+          },
+          "request": {
+            "mean": 0.6451,
+            "min": -3.135,
+            "max": 4.029
+          },
+          "absFraction": {
+            "mean": 8.8749,
+            "min": 1.549,
+            "max": 15.814
+          },
+          "demand": {
+            "mean": -0.0291,
+            "min": -1.184,
+            "max": 0.864
+          },
+          "yawRelief": {
+            "mean": 0.6742,
+            "min": -2.762,
+            "max": 3.868
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 10,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.56565,
+            "minClearanceM": 2.97068,
+            "maxOffsetM": 0.75259,
+            "maxSteerRad": 0.00676,
+            "exposure": [
+              0.14324,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60779,
+            "distanceM": 17.19368,
+            "seconds": 2.19167,
+            "pedal": 0.82,
+            "waterNs": 7.63448,
+            "liftNs": 471.94233,
+            "absSteps": 79,
+            "releases": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "totalM": 63.5082
+          },
+          {
+            "minCentresM": 7.57089,
+            "minClearanceM": 2.9768,
+            "maxOffsetM": 0.743,
+            "maxSteerRad": 0.00675,
+            "exposure": [
+              0.14467,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60779,
+            "distanceM": 17.01749,
+            "seconds": 2.18333,
+            "pedal": 0.82,
+            "waterNs": 14.22844,
+            "liftNs": 777.71173,
+            "absSteps": 99,
+            "releases": [
+              2,
+              3,
+              3,
+              6
+            ],
+            "totalM": 63.33201
+          }
+        ],
+        "history": [
+          {
+            "last": 646,
+            "yawSamples": 157,
+            "assistSamples": 0,
+            "limitedSamples": 106
+          },
+          {
+            "last": 644,
+            "yawSamples": 136,
+            "assistSamples": 0,
+            "limitedSamples": 156
+          }
+        ],
+        "cm": {
+          "change": -17.619,
+          "drag": {
+            "mean": -0.6297,
+            "min": -0.634,
+            "max": -0.625
+          },
+          "lift": {
+            "mean": 1.0698,
+            "min": 0.843,
+            "max": 1.296
+          },
+          "channel": {
+            "mean": -18.0592,
+            "min": -18.285,
+            "max": -17.834
+          },
+          "request": {
+            "mean": -26.1988,
+            "min": -26.959,
+            "max": -25.109
+          },
+          "absFraction": {
+            "mean": 8.1397,
+            "min": 6.828,
+            "max": 9.122
+          },
+          "demand": {
+            "mean": -0.5183,
+            "min": -1.493,
+            "max": 0.116
+          },
+          "yawRelief": {
+            "mean": -25.6805,
+            "min": -27.048,
+            "max": -23.616
+          }
+        },
+        "extra": 3
+      },
+      {
+        "index": 10,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.64663,
+            "minClearanceM": 3.0527,
+            "maxOffsetM": 0.72215,
+            "maxSteerRad": 0.00685,
+            "exposure": [
+              0.16513,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60779,
+            "distanceM": 15.59639,
+            "seconds": 1.96667,
+            "pedal": 1,
+            "waterNs": 7.29244,
+            "liftNs": 449.94553,
+            "absSteps": 204,
+            "releases": [
+              17,
+              14,
+              17,
+              22
+            ],
+            "totalM": 61.9109
+          },
+          {
+            "minCentresM": 7.63198,
+            "minClearanceM": 3.03798,
+            "maxOffsetM": 0.723,
+            "maxSteerRad": 0.00682,
+            "exposure": [
+              0.16215,
+              1
+            ],
+            "index": 10,
+            "car": "Furgoneta ligera",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.60779,
+            "distanceM": 15.75184,
+            "seconds": 1.975,
+            "pedal": 1,
+            "waterNs": 13.77222,
+            "liftNs": 750.34638,
+            "absSteps": 205,
+            "releases": [
+              19,
+              17,
+              21,
+              17
+            ],
+            "totalM": 62.06636
+          }
+        ],
+        "history": [
+          {
+            "last": 618,
+            "yawSamples": 109,
+            "assistSamples": 0,
+            "limitedSamples": 739
+          },
+          {
+            "last": 620,
+            "yawSamples": 164,
+            "assistSamples": 0,
+            "limitedSamples": 749
+          }
+        ],
+        "cm": {
+          "change": 15.545,
+          "drag": {
+            "mean": -0.5393,
+            "min": -0.546,
+            "max": -0.532
+          },
+          "lift": {
+            "mean": 6.3227,
+            "min": 0.989,
+            "max": 11.657
+          },
+          "channel": {
+            "mean": 9.7617,
+            "min": 4.426,
+            "max": 15.098
+          },
+          "request": {
+            "mean": 5.6651,
+            "min": 2.522,
+            "max": 9.169
+          },
+          "absFraction": {
+            "mean": 4.0966,
+            "min": 0.972,
+            "max": 7.599
+          },
+          "demand": {
+            "mean": -0.0055,
+            "min": -0.772,
+            "max": 1.001
+          },
+          "yawRelief": {
+            "mean": 5.6706,
+            "min": 2.82,
+            "max": 9.061
+          }
+        },
+        "extra": 2
+      }
+    ]
+  },
+  {
+    "start": 7892,
+    "t": 0.635,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 9.39217,
+            "minClearanceM": 5.36635,
+            "maxOffsetM": 0.32886,
+            "maxSteerRad": 0.00816,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71101,
+            "distanceM": 17.99448,
+            "seconds": 2.49167,
+            "pedal": 0.82,
+            "waterNs": 7.64197,
+            "liftNs": 278.21575,
+            "absSteps": 232,
+            "releases": [
+              18,
+              25,
+              18,
+              18
+            ],
+            "totalM": 62.78735
+          },
+          {
+            "minCentresM": 9.38975,
+            "minClearanceM": 5.36468,
+            "maxOffsetM": 0.31019,
+            "maxSteerRad": 0.00816,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71101,
+            "distanceM": 17.87304,
+            "seconds": 2.48333,
+            "pedal": 0.82,
+            "waterNs": 14.0967,
+            "liftNs": 449.56,
+            "absSteps": 246,
+            "releases": [
+              22,
+              23,
+              17,
+              18
+            ],
+            "totalM": 62.66591
+          }
+        ],
+        "history": [
+          {
+            "last": 682,
+            "yawSamples": 489,
+            "assistSamples": 0,
+            "limitedSamples": 783
+          },
+          {
+            "last": 681,
+            "yawSamples": 213,
+            "assistSamples": 0,
+            "limitedSamples": 864
+          }
+        ],
+        "cm": {
+          "change": -12.144,
+          "drag": {
+            "mean": -1.1745,
+            "min": -1.201,
+            "max": -1.132
+          },
+          "lift": {
+            "mean": 4.9845,
+            "min": 1.652,
+            "max": 8.309
+          },
+          "channel": {
+            "mean": -15.954,
+            "min": -19.282,
+            "max": -12.61
+          },
+          "request": {
+            "mean": -53.4603,
+            "min": -83.856,
+            "max": -22.54
+          },
+          "absFraction": {
+            "mean": 37.5063,
+            "min": 3.265,
+            "max": 69.476
+          },
+          "demand": {
+            "mean": -0.1254,
+            "min": -1.39,
+            "max": 0.502
+          },
+          "yawRelief": {
+            "mean": -53.335,
+            "min": -84.048,
+            "max": -22.403
+          }
+        },
+        "extra": 10
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 9.42726,
+            "minClearanceM": 5.4051,
+            "maxOffsetM": 0.29631,
+            "maxSteerRad": 0.00827,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71101,
+            "distanceM": 17.2863,
+            "seconds": 2.44167,
+            "pedal": 1,
+            "waterNs": 7.13514,
+            "liftNs": 260.29061,
+            "absSteps": 250,
+            "releases": [
+              20,
+              26,
+              18,
+              14
+            ],
+            "totalM": 62.07917
+          },
+          {
+            "minCentresM": 9.42064,
+            "minClearanceM": 5.39803,
+            "maxOffsetM": 0.3011,
+            "maxSteerRad": 0.00824,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71101,
+            "distanceM": 17.48831,
+            "seconds": 2.45833,
+            "pedal": 1,
+            "waterNs": 13.59664,
+            "liftNs": 434.54006,
+            "absSteps": 252,
+            "releases": [
+              26,
+              23,
+              18,
+              18
+            ],
+            "totalM": 62.28118
+          }
+        ],
+        "history": [
+          {
+            "last": 675,
+            "yawSamples": 247,
+            "assistSamples": 0,
+            "limitedSamples": 923
+          },
+          {
+            "last": 678,
+            "yawSamples": 245,
+            "assistSamples": 0,
+            "limitedSamples": 940
+          }
+        ],
+        "cm": {
+          "change": 20.201,
+          "drag": {
+            "mean": -1.1498,
+            "min": -1.199,
+            "max": -1.1
+          },
+          "lift": {
+            "mean": 7.7532,
+            "min": 1.563,
+            "max": 13.929
+          },
+          "channel": {
+            "mean": 13.5977,
+            "min": 7.443,
+            "max": 19.753
+          },
+          "request": {
+            "mean": 4.6556,
+            "min": -5.403,
+            "max": 16.089
+          },
+          "absFraction": {
+            "mean": 8.9421,
+            "min": -2.782,
+            "max": 22.026
+          },
+          "demand": {
+            "mean": -0.214,
+            "min": -1.257,
+            "max": 0.238
+          },
+          "yawRelief": {
+            "mean": 4.8696,
+            "min": -4.783,
+            "max": 16.052
+          }
+        },
+        "extra": 3
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 9.3935,
+            "minClearanceM": 5.37786,
+            "maxOffsetM": 0.26587,
+            "maxSteerRad": 0.00816,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71107,
+            "distanceM": 17.81867,
+            "seconds": 2.48333,
+            "pedal": 0.82,
+            "waterNs": 7.33221,
+            "liftNs": 267.33735,
+            "absSteps": 228,
+            "releases": [
+              20,
+              21,
+              16,
+              15
+            ],
+            "totalM": 62.61154
+          },
+          {
+            "minCentresM": 9.39091,
+            "minClearanceM": 5.37413,
+            "maxOffsetM": 0.2701,
+            "maxSteerRad": 0.00816,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71107,
+            "distanceM": 17.85674,
+            "seconds": 2.48333,
+            "pedal": 0.82,
+            "waterNs": 13.83445,
+            "liftNs": 442.47029,
+            "absSteps": 244,
+            "releases": [
+              24,
+              18,
+              17,
+              18
+            ],
+            "totalM": 62.64961
+          }
+        ],
+        "history": [
+          {
+            "last": 680,
+            "yawSamples": 277,
+            "assistSamples": 0,
+            "limitedSamples": 783
+          },
+          {
+            "last": 681,
+            "yawSamples": 182,
+            "assistSamples": 0,
+            "limitedSamples": 885
+          }
+        ],
+        "cm": {
+          "change": 3.807,
+          "drag": {
+            "mean": -1.157,
+            "min": -1.175,
+            "max": -1.109
+          },
+          "lift": {
+            "mean": 5.42,
+            "min": 1.724,
+            "max": 9.101
+          },
+          "channel": {
+            "mean": -0.456,
+            "min": -4.122,
+            "max": 3.24
+          },
+          "request": {
+            "mean": -27.672,
+            "min": -46.425,
+            "max": -8.848
+          },
+          "absFraction": {
+            "mean": 27.216,
+            "min": 4.726,
+            "max": 47.756
+          },
+          "demand": {
+            "mean": -0.1047,
+            "min": -0.348,
+            "max": 0.059
+          },
+          "yawRelief": {
+            "mean": -27.5673,
+            "min": -46.425,
+            "max": -8.721
+          }
+        },
+        "extra": 6
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 9.42848,
+            "minClearanceM": 5.40924,
+            "maxOffsetM": 0.26687,
+            "maxSteerRad": 0.00827,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71107,
+            "distanceM": 17.27962,
+            "seconds": 2.44167,
+            "pedal": 1,
+            "waterNs": 7.09195,
+            "liftNs": 258.65977,
+            "absSteps": 250,
+            "releases": [
+              23,
+              21,
+              19,
+              18
+            ],
+            "totalM": 62.07249
+          },
+          {
+            "minCentresM": 9.42197,
+            "minClearanceM": 5.40292,
+            "maxOffsetM": 0.26925,
+            "maxSteerRad": 0.00825,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              7892,
+              208467
+            ],
+            "kmhAtBrake": 50.71107,
+            "distanceM": 17.45569,
+            "seconds": 2.45833,
+            "pedal": 1,
+            "waterNs": 13.47932,
+            "liftNs": 431.17778,
+            "absSteps": 252,
+            "releases": [
+              18,
+              27,
+              16,
+              17
+            ],
+            "totalM": 62.24856
+          }
+        ],
+        "history": [
+          {
+            "last": 675,
+            "yawSamples": 123,
+            "assistSamples": 0,
+            "limitedSamples": 925
+          },
+          {
+            "last": 677,
+            "yawSamples": 123,
+            "assistSamples": 0,
+            "limitedSamples": 940
+          }
+        ],
+        "cm": {
+          "change": 17.607,
+          "drag": {
+            "mean": -1.1577,
+            "min": -1.226,
+            "max": -1.069
+          },
+          "lift": {
+            "mean": 8.0023,
+            "min": 1.688,
+            "max": 14.277
+          },
+          "channel": {
+            "mean": 10.7623,
+            "min": 4.497,
+            "max": 17.048
+          },
+          "request": {
+            "mean": 0.9242,
+            "min": -0.779,
+            "max": 2.799
+          },
+          "absFraction": {
+            "mean": 9.8381,
+            "min": 1.698,
+            "max": 17.078
+          },
+          "demand": {
+            "mean": -0.3443,
+            "min": -1.847,
+            "max": 0.294
+          },
+          "yawRelief": {
+            "mean": 1.2685,
+            "min": -0.015,
+            "max": 2.752
+          }
+        },
+        "extra": 3
+      }
+    ]
+  },
+  {
+    "start": 208422,
+    "t": 0.676,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 12.40062,
+            "minClearanceM": 8.38024,
+            "maxOffsetM": 0.06646,
+            "maxSteerRad": 0.00975,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 12.9891,
+            "seconds": 2.03333,
+            "pedal": 0.82,
+            "waterNs": 5.28678,
+            "liftNs": 186.75178,
+            "absSteps": 197,
+            "releases": [
+              18,
+              17,
+              18,
+              15
+            ],
+            "totalM": 55.19341
+          },
+          {
+            "minCentresM": 12.4006,
+            "minClearanceM": 8.38021,
+            "maxOffsetM": 0.07105,
+            "maxSteerRad": 0.00973,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 13.05946,
+            "seconds": 2.04167,
+            "pedal": 0.82,
+            "waterNs": 9.98398,
+            "liftNs": 306.82061,
+            "absSteps": 202,
+            "releases": [
+              20,
+              17,
+              14,
+              13
+            ],
+            "totalM": 55.26377
+          }
+        ],
+        "history": [
+          {
+            "last": 627,
+            "yawSamples": 164,
+            "assistSamples": 0,
+            "limitedSamples": 672
+          },
+          {
+            "last": 628,
+            "yawSamples": 157,
+            "assistSamples": 0,
+            "limitedSamples": 684
+          }
+        ],
+        "cm": {
+          "change": 7.036,
+          "drag": {
+            "mean": -0.709,
+            "min": -0.723,
+            "max": -0.679
+          },
+          "lift": {
+            "mean": 3.1785,
+            "min": 1.217,
+            "max": 5.128
+          },
+          "channel": {
+            "mean": 4.5665,
+            "min": 2.619,
+            "max": 6.53
+          },
+          "request": {
+            "mean": -0.3791,
+            "min": -0.626,
+            "max": -0.149
+          },
+          "absFraction": {
+            "mean": 4.9456,
+            "min": 2.968,
+            "max": 6.934
+          },
+          "demand": {
+            "mean": -0.0676,
+            "min": -0.346,
+            "max": 0.065
+          },
+          "yawRelief": {
+            "mean": -0.3115,
+            "min": -0.395,
+            "max": -0.129
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 12.40353,
+            "minClearanceM": 8.38337,
+            "maxOffsetM": 0.07313,
+            "maxSteerRad": 0.00985,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 12.70583,
+            "seconds": 2.00833,
+            "pedal": 1,
+            "waterNs": 5.1615,
+            "liftNs": 182.10565,
+            "absSteps": 202,
+            "releases": [
+              15,
+              18,
+              14,
+              16
+            ],
+            "totalM": 54.91014
+          },
+          {
+            "minCentresM": 12.40344,
+            "minClearanceM": 8.38327,
+            "maxOffsetM": 0.07618,
+            "maxSteerRad": 0.00983,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 12.79327,
+            "seconds": 2.01667,
+            "pedal": 1,
+            "waterNs": 9.75859,
+            "liftNs": 299.47966,
+            "absSteps": 203,
+            "releases": [
+              19,
+              20,
+              18,
+              17
+            ],
+            "totalM": 54.99757
+          }
+        ],
+        "history": [
+          {
+            "last": 624,
+            "yawSamples": 115,
+            "assistSamples": 0,
+            "limitedSamples": 744
+          },
+          {
+            "last": 625,
+            "yawSamples": 112,
+            "assistSamples": 0,
+            "limitedSamples": 750
+          }
+        ],
+        "cm": {
+          "change": 8.744,
+          "drag": {
+            "mean": -0.7072,
+            "min": -0.744,
+            "max": -0.659
+          },
+          "lift": {
+            "mean": 4.2953,
+            "min": 1.256,
+            "max": 7.307
+          },
+          "channel": {
+            "mean": 5.1558,
+            "min": 2.137,
+            "max": 8.186
+          },
+          "request": {
+            "mean": 0.7346,
+            "min": -0.312,
+            "max": 1.615
+          },
+          "absFraction": {
+            "mean": 4.4212,
+            "min": 0.559,
+            "max": 8.092
+          },
+          "demand": {
+            "mean": -0.1173,
+            "min": -0.652,
+            "max": 0.062
+          },
+          "yawRelief": {
+            "mean": 0.8518,
+            "min": -0.082,
+            "max": 1.617
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 12.4005,
+            "minClearanceM": 8.38886,
+            "maxOffsetM": 0.09521,
+            "maxSteerRad": 0.00975,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 13.0011,
+            "seconds": 2.03333,
+            "pedal": 0.82,
+            "waterNs": 5.43516,
+            "liftNs": 192.5116,
+            "absSteps": 196,
+            "releases": [
+              20,
+              21,
+              14,
+              14
+            ],
+            "totalM": 55.2054
+          },
+          {
+            "minCentresM": 12.40048,
+            "minClearanceM": 8.38884,
+            "maxOffsetM": 0.09339,
+            "maxSteerRad": 0.00974,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 13.04645,
+            "seconds": 2.04167,
+            "pedal": 0.82,
+            "waterNs": 10.21601,
+            "liftNs": 313.95838,
+            "absSteps": 203,
+            "releases": [
+              17,
+              18,
+              13,
+              14
+            ],
+            "totalM": 55.25075
+          }
+        ],
+        "history": [
+          {
+            "last": 627,
+            "yawSamples": 192,
+            "assistSamples": 0,
+            "limitedSamples": 668
+          },
+          {
+            "last": 628,
+            "yawSamples": 195,
+            "assistSamples": 0,
+            "limitedSamples": 693
+          }
+        ],
+        "cm": {
+          "change": 4.535,
+          "drag": {
+            "mean": -0.7257,
+            "min": -0.749,
+            "max": -0.697
+          },
+          "lift": {
+            "mean": 3.3933,
+            "min": 1.362,
+            "max": 5.411
+          },
+          "channel": {
+            "mean": 1.8673,
+            "min": -0.149,
+            "max": 3.889
+          },
+          "request": {
+            "mean": -7.0281,
+            "min": -7.686,
+            "max": -6.295
+          },
+          "absFraction": {
+            "mean": 8.8954,
+            "min": 6.523,
+            "max": 11.33
+          },
+          "demand": {
+            "mean": -0.0835,
+            "min": -0.234,
+            "max": 0.008
+          },
+          "yawRelief": {
+            "mean": -6.9446,
+            "min": -7.481,
+            "max": -6.204
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 12.40342,
+            "minClearanceM": 8.39156,
+            "maxOffsetM": 0.08378,
+            "maxSteerRad": 0.00985,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 12.6957,
+            "seconds": 2.00833,
+            "pedal": 1,
+            "waterNs": 5.25505,
+            "liftNs": 186.31783,
+            "absSteps": 202,
+            "releases": [
+              21,
+              19,
+              13,
+              16
+            ],
+            "totalM": 54.90001
+          },
+          {
+            "minCentresM": 12.40332,
+            "minClearanceM": 8.39146,
+            "maxOffsetM": 0.08633,
+            "maxSteerRad": 0.00983,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208422,
+              22162
+            ],
+            "kmhAtBrake": 45.02018,
+            "distanceM": 12.78893,
+            "seconds": 2.01667,
+            "pedal": 1,
+            "waterNs": 9.93725,
+            "liftNs": 305.71611,
+            "absSteps": 203,
+            "releases": [
+              20,
+              12,
+              14,
+              17
+            ],
+            "totalM": 54.99324
+          }
+        ],
+        "history": [
+          {
+            "last": 624,
+            "yawSamples": 336,
+            "assistSamples": 0,
+            "limitedSamples": 743
+          },
+          {
+            "last": 625,
+            "yawSamples": 337,
+            "assistSamples": 0,
+            "limitedSamples": 751
+          }
+        ],
+        "cm": {
+          "change": 9.323,
+          "drag": {
+            "mean": -0.7293,
+            "min": -0.766,
+            "max": -0.674
+          },
+          "lift": {
+            "mean": 4.4852,
+            "min": 1.351,
+            "max": 7.594
+          },
+          "channel": {
+            "mean": 5.5672,
+            "min": 2.455,
+            "max": 8.698
+          },
+          "request": {
+            "mean": 4.6452,
+            "min": 1.374,
+            "max": 8.874
+          },
+          "absFraction": {
+            "mean": 0.922,
+            "min": -2.509,
+            "max": 5.269
+          },
+          "demand": {
+            "mean": -0.1828,
+            "min": -0.789,
+            "max": 0.212
+          },
+          "yawRelief": {
+            "mean": 4.8279,
+            "min": 1.95,
+            "max": 8.927
+          }
+        },
+        "extra": 2
+      }
+    ]
+  },
+  {
+    "start": 208466,
+    "t": 0.651,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 12.33842,
+            "minClearanceM": 8.31897,
+            "maxOffsetM": 0.29192,
+            "maxSteerRad": 0.00988,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69529,
+            "distanceM": 12.50874,
+            "seconds": 1.975,
+            "pedal": 0.82,
+            "waterNs": 4.22947,
+            "liftNs": 156.16823,
+            "absSteps": 191,
+            "releases": [
+              16,
+              15,
+              14,
+              16
+            ],
+            "totalM": 54.78375
+          },
+          {
+            "minCentresM": 12.33842,
+            "minClearanceM": 8.31897,
+            "maxOffsetM": 0.29225,
+            "maxSteerRad": 0.00988,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69529,
+            "distanceM": 12.55262,
+            "seconds": 1.975,
+            "pedal": 0.82,
+            "waterNs": 7.96047,
+            "liftNs": 259.78023,
+            "absSteps": 190,
+            "releases": [
+              15,
+              19,
+              16,
+              14
+            ],
+            "totalM": 54.82762
+          }
+        ],
+        "history": [
+          {
+            "last": 619,
+            "yawSamples": 184,
+            "assistSamples": 0,
+            "limitedSamples": 640
+          },
+          {
+            "last": 620,
+            "yawSamples": 175,
+            "assistSamples": 0,
+            "limitedSamples": 649
+          }
+        ],
+        "cm": {
+          "change": 4.388,
+          "drag": {
+            "mean": -0.5382,
+            "min": -0.547,
+            "max": -0.51
+          },
+          "lift": {
+            "mean": 2.8723,
+            "min": 1.116,
+            "max": 4.623
+          },
+          "channel": {
+            "mean": 2.0538,
+            "min": 0.31,
+            "max": 3.817
+          },
+          "request": {
+            "mean": -3.3706,
+            "min": -3.816,
+            "max": -2.959
+          },
+          "absFraction": {
+            "mean": 5.4244,
+            "min": 3.269,
+            "max": 7.5
+          },
+          "demand": {
+            "mean": -0.0566,
+            "min": -0.249,
+            "max": 0.114
+          },
+          "yawRelief": {
+            "mean": -3.314,
+            "min": -3.692,
+            "max": -2.872
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 12.34059,
+            "minClearanceM": 8.32097,
+            "maxOffsetM": 0.28359,
+            "maxSteerRad": 0.00999,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69529,
+            "distanceM": 12.19176,
+            "seconds": 1.94167,
+            "pedal": 1,
+            "waterNs": 4.05498,
+            "liftNs": 149.81084,
+            "absSteps": 195,
+            "releases": [
+              15,
+              18,
+              15,
+              17
+            ],
+            "totalM": 54.46677
+          },
+          {
+            "minCentresM": 12.34055,
+            "minClearanceM": 8.32095,
+            "maxOffsetM": 0.28486,
+            "maxSteerRad": 0.00998,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69529,
+            "distanceM": 12.26808,
+            "seconds": 1.95,
+            "pedal": 1,
+            "waterNs": 7.66648,
+            "liftNs": 250.58454,
+            "absSteps": 196,
+            "releases": [
+              15,
+              17,
+              20,
+              16
+            ],
+            "totalM": 54.54309
+          }
+        ],
+        "history": [
+          {
+            "last": 616,
+            "yawSamples": 324,
+            "assistSamples": 0,
+            "limitedSamples": 715
+          },
+          {
+            "last": 617,
+            "yawSamples": 326,
+            "assistSamples": 0,
+            "limitedSamples": 718
+          }
+        ],
+        "cm": {
+          "change": 7.632,
+          "drag": {
+            "mean": -0.5275,
+            "min": -0.542,
+            "max": -0.488
+          },
+          "lift": {
+            "mean": 3.6,
+            "min": 1.221,
+            "max": 5.969
+          },
+          "channel": {
+            "mean": 4.5595,
+            "min": 2.198,
+            "max": 6.946
+          },
+          "request": {
+            "mean": 3.9756,
+            "min": 1.626,
+            "max": 7.034
+          },
+          "absFraction": {
+            "mean": 0.5839,
+            "min": -1.617,
+            "max": 3.476
+          },
+          "demand": {
+            "mean": -0.1485,
+            "min": -0.548,
+            "max": 0.014
+          },
+          "yawRelief": {
+            "mean": 4.1241,
+            "min": 1.879,
+            "max": 7.137
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 12.33863,
+            "minClearanceM": 8.3113,
+            "maxOffsetM": 0.27686,
+            "maxSteerRad": 0.00988,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69517,
+            "distanceM": 12.49288,
+            "seconds": 1.96667,
+            "pedal": 0.82,
+            "waterNs": 4.25301,
+            "liftNs": 155.97423,
+            "absSteps": 192,
+            "releases": [
+              16,
+              18,
+              13,
+              14
+            ],
+            "totalM": 54.76788
+          },
+          {
+            "minCentresM": 12.33863,
+            "minClearanceM": 8.3113,
+            "maxOffsetM": 0.27897,
+            "maxSteerRad": 0.00987,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69517,
+            "distanceM": 12.52938,
+            "seconds": 1.975,
+            "pedal": 0.82,
+            "waterNs": 8.01847,
+            "liftNs": 259.3985,
+            "absSteps": 192,
+            "releases": [
+              13,
+              16,
+              10,
+              15
+            ],
+            "totalM": 54.80439
+          }
+        ],
+        "history": [
+          {
+            "last": 619,
+            "yawSamples": 158,
+            "assistSamples": 0,
+            "limitedSamples": 640
+          },
+          {
+            "last": 620,
+            "yawSamples": 160,
+            "assistSamples": 0,
+            "limitedSamples": 654
+          }
+        ],
+        "cm": {
+          "change": 3.65,
+          "drag": {
+            "mean": -0.5342,
+            "min": -0.544,
+            "max": -0.513
+          },
+          "lift": {
+            "mean": 2.8453,
+            "min": 1.233,
+            "max": 4.45
+          },
+          "channel": {
+            "mean": 1.3388,
+            "min": -0.264,
+            "max": 2.953
+          },
+          "request": {
+            "mean": -4.2894,
+            "min": -4.834,
+            "max": -3.438
+          },
+          "absFraction": {
+            "mean": 5.6282,
+            "min": 3.93,
+            "max": 7.612
+          },
+          "demand": {
+            "mean": -0.0032,
+            "min": -0.137,
+            "max": 0.081
+          },
+          "yawRelief": {
+            "mean": -4.2862,
+            "min": -4.876,
+            "max": -3.477
+          }
+        },
+        "extra": 1
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 12.34078,
+            "minClearanceM": 8.31371,
+            "maxOffsetM": 0.27981,
+            "maxSteerRad": 0.00999,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69517,
+            "distanceM": 12.20043,
+            "seconds": 1.94167,
+            "pedal": 1,
+            "waterNs": 4.12995,
+            "liftNs": 151.56201,
+            "absSteps": 195,
+            "releases": [
+              14,
+              17,
+              11,
+              16
+            ],
+            "totalM": 54.47544
+          },
+          {
+            "minCentresM": 12.34076,
+            "minClearanceM": 8.31367,
+            "maxOffsetM": 0.28143,
+            "maxSteerRad": 0.00998,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208466,
+              208462
+            ],
+            "kmhAtBrake": 44.69517,
+            "distanceM": 12.27656,
+            "seconds": 1.95,
+            "pedal": 1,
+            "waterNs": 7.81118,
+            "liftNs": 252.91129,
+            "absSteps": 196,
+            "releases": [
+              20,
+              15,
+              16,
+              18
+            ],
+            "totalM": 54.55156
+          }
+        ],
+        "history": [
+          {
+            "last": 616,
+            "yawSamples": 111,
+            "assistSamples": 0,
+            "limitedSamples": 716
+          },
+          {
+            "last": 617,
+            "yawSamples": 110,
+            "assistSamples": 0,
+            "limitedSamples": 719
+          }
+        ],
+        "cm": {
+          "change": 7.613,
+          "drag": {
+            "mean": -0.5385,
+            "min": -0.551,
+            "max": -0.496
+          },
+          "lift": {
+            "mean": 3.7125,
+            "min": 1.17,
+            "max": 6.24
+          },
+          "channel": {
+            "mean": 4.439,
+            "min": 1.914,
+            "max": 6.994
+          },
+          "request": {
+            "mean": 0.8323,
+            "min": -0.2,
+            "max": 1.796
+          },
+          "absFraction": {
+            "mean": 3.6067,
+            "min": 0.695,
+            "max": 6.449
+          },
+          "demand": {
+            "mean": -0.202,
+            "min": -0.561,
+            "max": 0.009
+          },
+          "yawRelief": {
+            "mean": 1.0343,
+            "min": 0.07,
+            "max": 1.884
+          }
+        },
+        "extra": 1
+      }
+    ]
+  },
+  {
+    "start": 208423,
+    "t": 0.61,
+    "trials": [
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 10.77095,
+            "minClearanceM": 6.73546,
+            "maxOffsetM": 0.35436,
+            "maxSteerRad": 0.00883,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22672,
+            "distanceM": 15.71609,
+            "seconds": 2.29167,
+            "pedal": 0.82,
+            "waterNs": 7.78171,
+            "liftNs": 270.86432,
+            "absSteps": 206,
+            "releases": [
+              22,
+              19,
+              17,
+              14
+            ],
+            "totalM": 59.38053
+          },
+          {
+            "minCentresM": 10.76814,
+            "minClearanceM": 6.73306,
+            "maxOffsetM": 0.35435,
+            "maxSteerRad": 0.00881,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22672,
+            "distanceM": 15.81487,
+            "seconds": 2.30833,
+            "pedal": 0.82,
+            "waterNs": 14.73671,
+            "liftNs": 438.74356,
+            "absSteps": 221,
+            "releases": [
+              19,
+              19,
+              14,
+              17
+            ],
+            "totalM": 59.47931
+          }
+        ],
+        "history": [
+          {
+            "last": 658,
+            "yawSamples": 280,
+            "assistSamples": 0,
+            "limitedSamples": 707
+          },
+          {
+            "last": 659,
+            "yawSamples": 212,
+            "assistSamples": 0,
+            "limitedSamples": 757
+          }
+        ],
+        "cm": {
+          "change": 9.878,
+          "drag": {
+            "mean": -1.1283,
+            "min": -1.168,
+            "max": -1.095
+          },
+          "lift": {
+            "mean": 4.1422,
+            "min": 1.465,
+            "max": 6.805
+          },
+          "channel": {
+            "mean": 6.8642,
+            "min": 4.206,
+            "max": 9.516
+          },
+          "request": {
+            "mean": -9.7529,
+            "min": -19.261,
+            "max": -0.567
+          },
+          "absFraction": {
+            "mean": 16.6171,
+            "min": 4.773,
+            "max": 27.837
+          },
+          "demand": {
+            "mean": -0.0731,
+            "min": -0.209,
+            "max": 0.204
+          },
+          "yawRelief": {
+            "mean": -9.6798,
+            "min": -19.082,
+            "max": -0.488
+          }
+        },
+        "extra": 4
+      },
+      {
+        "index": 2,
+        "steerSign": 1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 10.78265,
+            "minClearanceM": 6.74713,
+            "maxOffsetM": 0.35432,
+            "maxSteerRad": 0.00894,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22672,
+            "distanceM": 15.04731,
+            "seconds": 2.23333,
+            "pedal": 1,
+            "waterNs": 7.34091,
+            "liftNs": 255.78705,
+            "absSteps": 227,
+            "releases": [
+              21,
+              21,
+              19,
+              18
+            ],
+            "totalM": 58.71175
+          },
+          {
+            "minCentresM": 10.78105,
+            "minClearanceM": 6.74526,
+            "maxOffsetM": 0.35431,
+            "maxSteerRad": 0.00893,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22672,
+            "distanceM": 15.18509,
+            "seconds": 2.25,
+            "pedal": 1,
+            "waterNs": 13.94035,
+            "liftNs": 415.76659,
+            "absSteps": 228,
+            "releases": [
+              17,
+              19,
+              16,
+              16
+            ],
+            "totalM": 58.84953
+          }
+        ],
+        "history": [
+          {
+            "last": 651,
+            "yawSamples": 109,
+            "assistSamples": 0,
+            "limitedSamples": 838
+          },
+          {
+            "last": 653,
+            "yawSamples": 102,
+            "assistSamples": 0,
+            "limitedSamples": 846
+          }
+        ],
+        "cm": {
+          "change": 13.778,
+          "drag": {
+            "mean": -1.1075,
+            "min": -1.172,
+            "max": -1.017
+          },
+          "lift": {
+            "mean": 6.8685,
+            "min": 1.53,
+            "max": 12.157
+          },
+          "channel": {
+            "mean": 8.017,
+            "min": 2.719,
+            "max": 13.341
+          },
+          "request": {
+            "mean": 1.1907,
+            "min": -0.392,
+            "max": 2.656
+          },
+          "absFraction": {
+            "mean": 6.8263,
+            "min": 0.866,
+            "max": 12.657
+          },
+          "demand": {
+            "mean": -0.2407,
+            "min": -1.307,
+            "max": 0.104
+          },
+          "yawRelief": {
+            "mean": 1.4314,
+            "min": -0.145,
+            "max": 2.71
+          }
+        },
+        "extra": 2
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 10.76948,
+            "minClearanceM": 6.7352,
+            "maxOffsetM": 0.41083,
+            "maxSteerRad": 0.00884,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22673,
+            "distanceM": 15.68046,
+            "seconds": 2.29167,
+            "pedal": 0.82,
+            "waterNs": 7.68945,
+            "liftNs": 268.90889,
+            "absSteps": 202,
+            "releases": [
+              22,
+              17,
+              16,
+              13
+            ],
+            "totalM": 59.3449
+          },
+          {
+            "minCentresM": 10.76697,
+            "minClearanceM": 6.73232,
+            "maxOffsetM": 0.40647,
+            "maxSteerRad": 0.00883,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22673,
+            "distanceM": 15.74635,
+            "seconds": 2.3,
+            "pedal": 0.82,
+            "waterNs": 14.49286,
+            "liftNs": 433.99701,
+            "absSteps": 218,
+            "releases": [
+              20,
+              19,
+              15,
+              15
+            ],
+            "totalM": 59.41078
+          }
+        ],
+        "history": [
+          {
+            "last": 658,
+            "yawSamples": 441,
+            "assistSamples": 0,
+            "limitedSamples": 689
+          },
+          {
+            "last": 659,
+            "yawSamples": 247,
+            "assistSamples": 0,
+            "limitedSamples": 744
+          }
+        ],
+        "cm": {
+          "change": 6.589,
+          "drag": {
+            "mean": -1.1205,
+            "min": -1.143,
+            "max": -1.079
+          },
+          "lift": {
+            "mean": 4.1575,
+            "min": 1.545,
+            "max": 6.755
+          },
+          "channel": {
+            "mean": 3.552,
+            "min": 0.966,
+            "max": 6.157
+          },
+          "request": {
+            "mean": -16.4063,
+            "min": -27.029,
+            "max": -5.995
+          },
+          "absFraction": {
+            "mean": 19.9583,
+            "min": 6.961,
+            "max": 32.643
+          },
+          "demand": {
+            "mean": -0.0694,
+            "min": -0.177,
+            "max": 0.136
+          },
+          "yawRelief": {
+            "mean": -16.337,
+            "min": -26.876,
+            "max": -5.914
+          }
+        },
+        "extra": 4
+      },
+      {
+        "index": 2,
+        "steerSign": -1,
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 10.78295,
+            "minClearanceM": 6.7502,
+            "maxOffsetM": 0.36292,
+            "maxSteerRad": 0.00896,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22673,
+            "distanceM": 15.07031,
+            "seconds": 2.24167,
+            "pedal": 1,
+            "waterNs": 7.20258,
+            "liftNs": 252.1622,
+            "absSteps": 227,
+            "releases": [
+              23,
+              25,
+              14,
+              21
+            ],
+            "totalM": 58.73475
+          },
+          {
+            "minCentresM": 10.78132,
+            "minClearanceM": 6.74861,
+            "maxOffsetM": 0.36706,
+            "maxSteerRad": 0.00894,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208423,
+              84871
+            ],
+            "kmhAtBrake": 48.22673,
+            "distanceM": 15.20445,
+            "seconds": 2.25,
+            "pedal": 1,
+            "waterNs": 13.65967,
+            "liftNs": 410.28609,
+            "absSteps": 229,
+            "releases": [
+              20,
+              19,
+              16,
+              19
+            ],
+            "totalM": 58.86888
+          }
+        ],
+        "history": [
+          {
+            "last": 651,
+            "yawSamples": 179,
+            "assistSamples": 0,
+            "limitedSamples": 833
+          },
+          {
+            "last": 653,
+            "yawSamples": 210,
+            "assistSamples": 0,
+            "limitedSamples": 839
+          }
+        ],
+        "cm": {
+          "change": 13.414,
+          "drag": {
+            "mean": -1.051,
+            "min": -1.094,
+            "max": -0.998
+          },
+          "lift": {
+            "mean": 5.4,
+            "min": 1.479,
+            "max": 9.305
+          },
+          "channel": {
+            "mean": 9.065,
+            "min": 5.157,
+            "max": 12.983
+          },
+          "request": {
+            "mean": 5.3507,
+            "min": 1.868,
+            "max": 7.775
+          },
+          "absFraction": {
+            "mean": 3.7143,
+            "min": 0.785,
+            "max": 5.561
+          },
+          "demand": {
+            "mean": -0.05,
+            "min": -0.918,
+            "max": 0.379
+          },
+          "yawRelief": {
+            "mean": 5.4007,
+            "min": 2.054,
+            "max": 7.636
+          }
+        },
+        "extra": 2
+      }
+    ]
+  }
+]

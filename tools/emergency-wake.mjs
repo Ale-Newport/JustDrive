@@ -14,7 +14,10 @@ import { ReplayWake } from "../apps/web/replay-wake.ts";
 // --merge adds a second car and variable speeds. --matched compares
 // the two intermediate films from a common state at pedal application.
 const merge = process.argv.includes("--merge");
-const effects = process.argv.includes("--effects");
+// --yaw-routes repeats both steering signs at each entrance and exit.
+const sweep = process.argv.includes("--yaw-routes");
+const yaw = sweep || process.argv.includes("--yaw");
+const effects = yaw || process.argv.includes("--effects");
 const pressure = effects || process.argv.includes("--pressure");
 const matched = pressure || process.argv.includes("--matched");
 const following = merge || matched || process.argv.includes("--following");
@@ -92,7 +95,16 @@ function stats(v) {
     max: round(v.at(-1)),
   };
 }
-function pass(start, t, index, mm, diffs, pedal = 1, integrate = advance) {
+function pass(
+  start,
+  t,
+  index,
+  mm,
+  diffs,
+  pedal = 1,
+  integrate = advance,
+  steerSign = index % 2 ? -1 : 1,
+) {
   const motorway = net.gc23.byEdge.get(start);
   let minExposure = 1,
     maxExposure = 0;
@@ -135,9 +147,7 @@ function pass(start, t, index, mm, diffs, pedal = 1, integrate = advance) {
     const input = {
       steer:
         following && i >= 360 && i < 432
-          ? (index % 2 ? -1 : 1) *
-            0.04 *
-            Math.sin((2 * Math.PI * (i - 360)) / 72)
+          ? steerSign * 0.04 * Math.sin((2 * Math.PI * (i - 360)) / 72)
           : 0,
       clutch: 1,
       brake: i >= 384 ? pedal : 0,
@@ -195,8 +205,10 @@ function pass(start, t, index, mm, diffs, pedal = 1, integrate = advance) {
     }
     if (mm) {
       live.step(net, c, edge, road, time, i % 4 ? undefined : actors);
-      full.step(net, c, edge, road, time, actors);
-      if (!(i % 12)) {
+      // Only the live 30 Hz wake enters the integrator. The 10 and
+      // 120 Hz comparisons are separate from the pressure experiment.
+      if (!pressure) full.step(net, c, edge, road, time, actors);
+      if (!pressure && !(i % 12)) {
         incident.frames.push({
           time,
           car: structuredClone(c),
@@ -327,17 +339,37 @@ for (const [start, t] of [
       ]
     : []),
 ]) {
-  if (pressure && start !== 208424) continue;
+  if (pressure && !sweep && start !== 208424) continue;
   const section = net.gc23.byEdge.get(start);
   if (following && !section) continue;
   const diffs = [[], []],
     trials = [];
   if (effects) {
     const { separate } = await import("./brake-effects.mjs");
-    const trial = (mm, pedal, integrate) =>
-      pass(start, t, 2, mm, diffs, pedal, integrate);
-    for (const pedal of [0.5, 0.74, 0.82, 1])
-      trials.push(await separate(trial, pedal, advance));
+    const indices = sweep && start === 208424 ? [2, 8, 10] : [2];
+    for (const index of indices) {
+      for (const steerSign of sweep ? [1, -1] : [1]) {
+        const trial = (mm, pedal, integrate) =>
+          pass(start, t, index, mm, diffs, pedal, integrate, steerSign);
+        for (const pedal of sweep ? [0.82, 1] : [0.5, 0.74, 0.82, 1]) {
+          const outcome = await separate(trial, pedal, advance, yaw);
+          if (!sweep) {
+            trials.push(outcome);
+            continue;
+          }
+          const { refs, history, cm, yawTrials } = outcome;
+          trials.push({
+            index,
+            steerSign,
+            pedal,
+            refs,
+            history,
+            cm,
+            extra: Math.max(...yawTrials.flatMap((t) => t.extraSteps)),
+          });
+        }
+      }
+    }
     result.push({ start, t, trials });
     continue;
   }

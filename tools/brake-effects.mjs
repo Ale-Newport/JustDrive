@@ -1,4 +1,6 @@
 // node --import tsx tools/emergency-wake.mjs --effects
+// --yaw additionally separates the demand before yaw control from
+// the fraction retained during pressure relief and refilling.
 // Run the actual integrator in memory. Keep the two interventions out
 // of production and fail if either site in the source changes.
 import { readFileSync } from "node:fs";
@@ -30,7 +32,7 @@ async function laboratory() {
   );
   change(
     "const brake = modulated +",
-    "probe.capture?.(j, requested, modulated, tyre.yawRelief, assistBrake); const brake = (probe.channel?.[j] ?? modulated) +",
+    "probe.capture?.(j, requested, modulated, tyre.yawRelief, assistBrake, demandBrake); const brake = (probe.channel?.[j] ?? modulated) +",
   );
   src += "\nexport const probe = {drag:0,channel:undefined};";
   const js = stripTypeScriptTypes(src).replace(
@@ -45,7 +47,7 @@ async function laboratory() {
 // Replay both hydraulic histories in an open loop. Preserve the actual
 // force limits, wheel inertia, steering, grade, wake and stopping rule.
 // Recompute the two water reactions at the current speed and load.
-export async function separate(run, pedal, advance) {
+export async function separate(run, pedal, advance, splitYaw = false) {
   const depths = [0.8, 1.5],
     refs = [],
     channels = [];
@@ -61,7 +63,8 @@ export async function separate(run, pedal, advance) {
   assert.equal(refs[0].kmhAtBrake, refs[1].kmhAtBrake);
   const lab = await laboratory();
   const trials = [],
-    inputs = [[], []];
+    inputs = [[], []],
+    gross = [[], []];
   const lastMoving = (trace) =>
     trace.findLastIndex((row) => row.some((value) => value > 0));
   const history = channels.map((trace) => ({
@@ -86,11 +89,14 @@ export async function separate(run, pedal, advance) {
     lab.probe.capture =
       mask !== 0 && mask !== 7
         ? undefined
-        : (j, request, applied, relief, assist) => {
+        : (j, request, applied, relief, assist, demand) => {
             const row = tick - 1;
             if (row > last) return;
             assert.equal(applied, trace[row][j]);
             assert.ok(applied >= 0 && applied <= request);
+            assert.equal(demand - relief, request);
+            assert.ok(relief >= 0);
+            if (splitYaw) (gross[channel][row] ??= [0, 0, 0, 0])[j] = demand;
             if (relief > 0) history[channel].yawSamples++;
             if (assist > 0) history[channel].assistSamples++;
             if (applied < request) history[channel].limitedSamples++;
@@ -115,26 +121,31 @@ export async function separate(run, pedal, advance) {
   // This preserves the first decomposition and keeps each mixed signal
   // between zero and the pressure requested by its donor.
   lab.probe.capture = undefined;
-  const mixed = [];
-  for (let k = 0; k < 2; k++) {
-    const other = 1 - k;
+  const mixed = [],
+    yawTrials = [];
+  function retained(output, input) {
+    assert.ok(output >= 0 && output <= input);
+    return input ? output / input : 1;
+  }
+  // The three donors specify pre-relief demand, yaw compensation and
+  // ABS modulation. Hold each history at its own last moving sample.
+  function replay(base, yaw, valve, list) {
     const commands = [];
     const last = Math.max(...history.map((h) => h.last));
     for (let t = 0; t <= last; t++) {
-      const a = Math.min(t, history[k].last),
-        b = Math.min(t, history[other].last);
-      const request = inputs[k][a] ?? [0, 0, 0, 0];
-      const reference = inputs[other][b] ?? [0, 0, 0, 0];
+      const row = (d) => Math.min(t, history[d].last);
+      const request = inputs[yaw][row(yaw)] ?? [0, 0, 0, 0];
       commands.push(
         request.map((pressure, j) => {
-          const out = channels[other][b][j],
-            demand = reference[j];
-          // An idle channel has no intervention to transfer.
-          if (!demand) {
-            assert.equal(out, 0);
-            return pressure;
+          if (yaw !== base) {
+            const donor = gross[yaw][row(yaw)]?.[j] ?? 0;
+            const source = gross[base][row(base)]?.[j] ?? 0;
+            pressure = source * retained(pressure, donor);
           }
-          return pressure * (out / demand);
+          const limit = channels[valve][row(valve)][j];
+          return (
+            pressure * retained(limit, inputs[valve][row(valve)]?.[j] ?? 0)
+          );
         }),
       );
     }
@@ -151,16 +162,22 @@ export async function separate(run, pedal, advance) {
         lab.probe.channel = commands[Math.min(tick++, last)];
         lab.advance(...args);
       });
-      mixed.push({
+      list.push({
         drag,
         lift,
-        request: depths[k],
-        abs: depths[other],
+        ...(base === yaw
+          ? { request: depths[base] }
+          : { demand: depths[base], yaw: depths[yaw] }),
+        abs: depths[valve],
         distanceM: result.distanceM,
         extraSteps,
       });
     }
   }
+  for (const k of [0, 1]) replay(k, k, 1 - k, mixed);
+  if (splitYaw)
+    for (const valve of [0, 1])
+      for (const k of [0, 1]) replay(k, 1 - k, valve, yawTrials);
   // Average the marginal effects over all six possible switch orders.
   const permutations = [
     [0, 1, 2],
@@ -172,7 +189,9 @@ export async function separate(run, pedal, advance) {
   ];
   const shifts = [[], [], []],
     upstream = [],
-    abs = [];
+    abs = [],
+    demand = [],
+    relief = [];
   for (const order of permutations) {
     let before = 0;
     for (const bit of order) {
@@ -187,20 +206,41 @@ export async function separate(run, pedal, advance) {
           valveFirst = mixed[before].distanceM;
         upstream.push(100 * (requestFirst - lo), 100 * (hi - valveFirst));
         abs.push(100 * (valveFirst - lo), 100 * (hi - requestFirst));
+        // Split each request increment again, keeping the ABS donor
+        // fixed at either endpoint. Average both orders within each.
+        if (splitYaw)
+          for (const valve of [0, 1]) {
+            const a = valve ? valveFirst : lo;
+            const b = valve ? hi : requestFirst;
+            const row = valve * 8 + before;
+            const yawFirst = yawTrials[row].distanceM;
+            const demandFirst = yawTrials[row + 4].distanceM;
+            demand.push(100 * (demandFirst - a), 100 * (b - yawFirst));
+            relief.push(100 * (yawFirst - a), 100 * (b - demandFirst));
+          }
       }
       before = after;
     }
   }
   const round = (x) => +x.toFixed(4);
+  const stats = (a) => ({
+    mean: round(a.reduce((x, y) => x + y) / a.length),
+    min: round(Math.min(...a)),
+    max: round(Math.max(...a)),
+  });
   const [drag, lift, channel, request, absFraction] = [
     ...shifts,
     upstream,
     abs,
-  ].map((a) => ({
-    mean: round(a.reduce((x, y) => x + y) / a.length),
-    min: round(Math.min(...a)),
-    max: round(Math.max(...a)),
-  }));
+  ].map(stats);
+  if (splitYaw) {
+    assert.equal(yawTrials.length, 16);
+    assert.ok(
+      Math.abs(stats(demand).mean + stats(relief).mean - request.mean) < 0.0002,
+    );
+    if (history.every((h) => !h.yawSamples))
+      assert.deepEqual(stats(relief), { mean: 0, min: 0, max: 0 });
+  }
   const change = round(100 * (refs[1].distanceM - refs[0].distanceM));
   assert.ok(Math.abs(drag.mean + lift.mean + channel.mean - change) < 0.0002);
   assert.ok(Math.abs(request.mean + absFraction.mean - channel.mean) < 0.0002);
@@ -211,6 +251,15 @@ export async function separate(run, pedal, advance) {
     trials,
     history,
     mixed,
-    cm: { change, drag, lift, channel, request, absFraction },
+    ...(splitYaw ? { yawTrials } : {}),
+    cm: {
+      change,
+      drag,
+      lift,
+      channel,
+      request,
+      absFraction,
+      ...(splitYaw ? { demand: stats(demand), yawRelief: stats(relief) } : {}),
+    },
   };
 }

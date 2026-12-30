@@ -1,0 +1,1852 @@
+[
+  {
+    "start": 208424,
+    "t": 0.225,
+    "trials": [
+      {
+        "pedal": 0.5,
+        "refs": [
+          {
+            "minCentresM": 7.34142,
+            "minClearanceM": 3.29555,
+            "maxOffsetM": 0.99199,
+            "maxSteerRad": 0.0073,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 26.27235,
+            "seconds": 3.49167,
+            "pedal": 0.5,
+            "waterNs": 7.83565,
+            "liftNs": 279.81791,
+            "absSteps": 0,
+            "releases": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalM": 72.51166
+          },
+          {
+            "minCentresM": 7.34271,
+            "minClearanceM": 3.29691,
+            "maxOffsetM": 0.99107,
+            "maxSteerRad": 0.0073,
+            "exposure": [
+              0.14,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 26.25953,
+            "seconds": 3.49167,
+            "pedal": 0.5,
+            "waterNs": 14.68692,
+            "liftNs": 468.67824,
+            "absSteps": 0,
+            "releases": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalM": 72.49884
+          }
+        ],
+        "trials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 26.27235,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 26.25353,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 26.27838,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 26.25954,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 26.27235,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 26.25353,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 26.27837,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 26.25953,
+            "extraSteps": 0
+          }
+        ],
+        "history": [
+          {
+            "last": 802,
+            "yawSamples": 0,
+            "assistSamples": 0,
+            "limitedSamples": 0
+          },
+          {
+            "last": 802,
+            "yawSamples": 0,
+            "assistSamples": 0,
+            "limitedSamples": 0
+          }
+        ],
+        "mixed": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.27235,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.25353,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.27838,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.25954,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.27235,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.25353,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.27837,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.25953,
+            "extraSteps": [
+              0,
+              0
+            ]
+          }
+        ],
+        "yawTrials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.27235,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.25353,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.27838,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 26.25954,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 26.27235,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 26.25353,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 26.27837,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 26.25953,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 26.27235,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 26.25353,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 26.27838,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 26.25954,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.27235,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.25353,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.27837,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 26.25953,
+            "extraSteps": [
+              0,
+              0
+            ]
+          }
+        ],
+        "cm": {
+          "change": -1.282,
+          "drag": {
+            "mean": -1.883,
+            "min": -1.884,
+            "max": -1.882
+          },
+          "lift": {
+            "mean": 0.6015,
+            "min": 0.6,
+            "max": 0.603
+          },
+          "channel": {
+            "mean": -0.0005,
+            "min": -0.001,
+            "max": 0
+          },
+          "request": {
+            "mean": -0.0005,
+            "min": -0.001,
+            "max": 0
+          },
+          "absFraction": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          },
+          "demand": {
+            "mean": -0.0005,
+            "min": -0.001,
+            "max": 0
+          },
+          "yawRelief": {
+            "mean": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      },
+      {
+        "pedal": 0.74,
+        "refs": [
+          {
+            "minCentresM": 7.65187,
+            "minClearanceM": 3.61328,
+            "maxOffsetM": 0.72867,
+            "maxSteerRad": 0.00763,
+            "exposure": [
+              0.14161,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 17.76508,
+            "seconds": 2.35833,
+            "pedal": 0.74,
+            "waterNs": 6.65722,
+            "liftNs": 234.68763,
+            "absSteps": 0,
+            "releases": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "totalM": 64.00438
+          },
+          {
+            "minCentresM": 7.64547,
+            "minClearanceM": 3.60829,
+            "maxOffsetM": 0.69688,
+            "maxSteerRad": 0.00762,
+            "exposure": [
+              0.141,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 17.89481,
+            "seconds": 2.36667,
+            "pedal": 0.74,
+            "waterNs": 12.53345,
+            "liftNs": 391.23355,
+            "absSteps": 13,
+            "releases": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "totalM": 64.13411
+          }
+        ],
+        "trials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 17.76508,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 17.75467,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 17.77348,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 17.76308,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 17.89955,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 17.88901,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 17.90535,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 17.89481,
+            "extraSteps": 0
+          }
+        ],
+        "history": [
+          {
+            "last": 666,
+            "yawSamples": 0,
+            "assistSamples": 0,
+            "limitedSamples": 0
+          },
+          {
+            "last": 667,
+            "yawSamples": 37,
+            "assistSamples": 0,
+            "limitedSamples": 13
+          }
+        ],
+        "mixed": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.78529,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.77485,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.79213,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.78169,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.87858,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.86807,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.886,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.87551,
+            "extraSteps": [
+              1,
+              0
+            ]
+          }
+        ],
+        "yawTrials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.87829,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.86778,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.8852,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.87468,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.76659,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.7562,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.77564,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.76526,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.89916,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.88862,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.905,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.89444,
+            "extraSteps": [
+              1,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.78654,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.7761,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.79399,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.78357,
+            "extraSteps": [
+              0,
+              0
+            ]
+          }
+        ],
+        "cm": {
+          "change": 12.973,
+          "drag": {
+            "mean": -1.0473,
+            "min": -1.054,
+            "max": -1.04
+          },
+          "lift": {
+            "mean": 0.7102,
+            "min": 0.58,
+            "max": 0.841
+          },
+          "channel": {
+            "mean": 13.3102,
+            "min": 13.173,
+            "max": 13.447
+          },
+          "request": {
+            "mean": 11.3327,
+            "min": 11.243,
+            "max": 11.426
+          },
+          "absFraction": {
+            "mean": 1.9775,
+            "min": 1.861,
+            "max": 2.097
+          },
+          "demand": {
+            "mean": 0.1085,
+            "min": 0.029,
+            "max": 0.218
+          },
+          "yawRelief": {
+            "mean": 11.2242,
+            "min": 11.025,
+            "max": 11.387
+          }
+        }
+      },
+      {
+        "pedal": 0.82,
+        "refs": [
+          {
+            "minCentresM": 7.59215,
+            "minClearanceM": 3.54773,
+            "maxOffsetM": 0.77456,
+            "maxSteerRad": 0.00757,
+            "exposure": [
+              0.14537,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 17.25441,
+            "seconds": 2.21667,
+            "pedal": 0.82,
+            "waterNs": 6.7033,
+            "liftNs": 236.03008,
+            "absSteps": 46,
+            "releases": [
+              1,
+              1,
+              2,
+              1
+            ],
+            "totalM": 63.49372
+          },
+          {
+            "minCentresM": 7.59442,
+            "minClearanceM": 3.54786,
+            "maxOffsetM": 0.85346,
+            "maxSteerRad": 0.00756,
+            "exposure": [
+              0.14192,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 17.71034,
+            "seconds": 2.25833,
+            "pedal": 0.82,
+            "waterNs": 12.75294,
+            "liftNs": 397.53266,
+            "absSteps": 32,
+            "releases": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "totalM": 63.94965
+          }
+        ],
+        "trials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 17.25441,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 17.24468,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 17.2638,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 17.25409,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 17.71372,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 17.70365,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 17.72054,
+            "extraSteps": 1
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 17.71034,
+            "extraSteps": 0
+          }
+        ],
+        "history": [
+          {
+            "last": 649,
+            "yawSamples": 112,
+            "assistSamples": 0,
+            "limitedSamples": 56
+          },
+          {
+            "last": 653,
+            "yawSamples": 170,
+            "assistSamples": 0,
+            "limitedSamples": 39
+          }
+        ],
+        "mixed": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.27244,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.26269,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.27976,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.27002,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.70606,
+            "extraSteps": [
+              4,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.69598,
+            "extraSteps": [
+              4,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.71132,
+            "extraSteps": [
+              4,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.70122,
+            "extraSteps": [
+              4,
+              0
+            ]
+          }
+        ],
+        "yawTrials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.71458,
+            "extraSteps": [
+              5,
+              1
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.70435,
+            "extraSteps": [
+              4,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.72001,
+            "extraSteps": [
+              5,
+              1
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 17.70977,
+            "extraSteps": [
+              4,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.28345,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.27377,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.2955,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 17.28587,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.72205,
+            "extraSteps": [
+              5,
+              1
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.71182,
+            "extraSteps": [
+              4,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.72757,
+            "extraSteps": [
+              5,
+              1
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 17.71746,
+            "extraSteps": [
+              5,
+              1
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.30402,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.29435,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.31483,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 17.30515,
+            "extraSteps": [
+              0,
+              0
+            ]
+          }
+        ],
+        "cm": {
+          "change": 45.593,
+          "drag": {
+            "mean": -0.994,
+            "min": -1.02,
+            "max": -0.971
+          },
+          "lift": {
+            "mean": 0.8065,
+            "min": 0.669,
+            "max": 0.941
+          },
+          "channel": {
+            "mean": 45.7805,
+            "min": 45.625,
+            "max": 45.931
+          },
+          "request": {
+            "mean": 44.511,
+            "min": 44.032,
+            "max": 45.165
+          },
+          "absFraction": {
+            "mean": 1.2695,
+            "min": 0.766,
+            "max": 1.803
+          },
+          "demand": {
+            "mean": 1.1887,
+            "min": -0.869,
+            "max": 3.513
+          },
+          "yawRelief": {
+            "mean": 43.3223,
+            "min": 40.519,
+            "max": 46.017
+          }
+        }
+      },
+      {
+        "pedal": 1,
+        "refs": [
+          {
+            "minCentresM": 7.66784,
+            "minClearanceM": 3.62354,
+            "maxOffsetM": 0.75331,
+            "maxSteerRad": 0.00764,
+            "exposure": [
+              0.16691,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 0.8,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 15.8226,
+            "seconds": 1.98333,
+            "pedal": 1,
+            "waterNs": 6.47744,
+            "liftNs": 227.66334,
+            "absSteps": 205,
+            "releases": [
+              11,
+              13,
+              10,
+              10
+            ],
+            "totalM": 62.06191
+          },
+          {
+            "minCentresM": 7.66744,
+            "minClearanceM": 3.62354,
+            "maxOffsetM": 0.73943,
+            "maxSteerRad": 0.00764,
+            "exposure": [
+              0.16868,
+              1
+            ],
+            "index": 2,
+            "car": "Urbano",
+            "mm": 1.5,
+            "edges": [
+              208424,
+              208423
+            ],
+            "kmhAtBrake": 53.45218,
+            "distanceM": 15.73632,
+            "seconds": 1.975,
+            "pedal": 1,
+            "waterNs": 12.09441,
+            "liftNs": 375.32657,
+            "absSteps": 205,
+            "releases": [
+              12,
+              13,
+              12,
+              10
+            ],
+            "totalM": 61.97562
+          }
+        ],
+        "trials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 15.8226,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 0.8,
+            "distanceM": 15.81445,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 15.86075,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 0.8,
+            "distanceM": 15.85251,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 15.73539,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "channel": 1.5,
+            "distanceM": 15.72722,
+            "extraSteps": 0
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 15.74443,
+            "extraSteps": 0
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "channel": 1.5,
+            "distanceM": 15.73632,
+            "extraSteps": 0
+          }
+        ],
+        "history": [
+          {
+            "last": 621,
+            "yawSamples": 236,
+            "assistSamples": 0,
+            "limitedSamples": 551
+          },
+          {
+            "last": 620,
+            "yawSamples": 152,
+            "assistSamples": 0,
+            "limitedSamples": 628
+          }
+        ],
+        "mixed": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.16807,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.1596,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.18706,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.17845,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.63966,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.63182,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.72086,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "request": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.7124,
+            "extraSteps": [
+              0,
+              0
+            ]
+          }
+        ],
+        "yawTrials": [
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.64196,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.63412,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.72133,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 0.8,
+            "distanceM": 15.71282,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 15.8258,
+            "extraSteps": [
+              0,
+              1
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 15.81765,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 15.85922,
+            "extraSteps": [
+              0,
+              1
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 0.8,
+            "distanceM": 15.85097,
+            "extraSteps": [
+              0,
+              1
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 15.73692,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 15.72879,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 15.75154,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 0.8,
+            "yaw": 1.5,
+            "abs": 1.5,
+            "distanceM": 15.74363,
+            "extraSteps": [
+              0,
+              0
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.166,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 0.8,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.15754,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 0.8,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.18522,
+            "extraSteps": [
+              3,
+              4
+            ]
+          },
+          {
+            "drag": 1.5,
+            "lift": 1.5,
+            "demand": 1.5,
+            "yaw": 0.8,
+            "abs": 1.5,
+            "distanceM": 16.17675,
+            "extraSteps": [
+              3,
+              4
+            ]
+          }
+        ],
+        "cm": {
+          "change": -8.628,
+          "drag": {
+            "mean": -0.8155,
+            "min": -0.824,
+            "max": -0.811
+          },
+          "lift": {
+            "mean": 2.36,
+            "min": 0.904,
+            "max": 3.815
+          },
+          "channel": {
+            "mean": -10.1725,
+            "min": -11.632,
+            "max": -8.721
+          },
+          "request": {
+            "mean": -29.9438,
+            "min": -44.263,
+            "max": -13.989
+          },
+          "absFraction": {
+            "mean": 19.7713,
+            "min": 2.357,
+            "max": 34.547
+          },
+          "demand": {
+            "mean": -0.1709,
+            "min": -0.731,
+            "max": 0.32
+          },
+          "yawRelief": {
+            "mean": -29.7728,
+            "min": -44.079,
+            "max": -13.836
+          }
+        }
+      }
+    ]
+  }
+]
