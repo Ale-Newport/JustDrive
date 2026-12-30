@@ -17,7 +17,7 @@ import { net } from "./network-fixture.ts";
 test("Hoya · sólo se puede franquear el frente rebajado de cada paso", () => {
   const walls = new Set(pilarWalls);
   const found = new Set();
-  assert.equal(pilarRamps.length, 28);
+  assert.equal(pilarRamps.length, 30);
   for (const k of pilarKerbs) {
     if (walls.has(k)) {
       assert.ok(k.height >= 0.072);
@@ -36,8 +36,8 @@ test("Hoya · sólo se puede franquear el frente rebajado de cada paso", () => {
     assert.equal(hits.length, 1);
     found.add(hits[0]);
   }
-  assert.equal(found.size, 28);
-  assert.equal(pilarKerbs.length - walls.size, 339);
+  assert.equal(found.size, 30);
+  assert.equal(pilarKerbs.length - walls.size, 355);
 });
 
 test("Rebajes · continuidad, reparto de adherencia, pendiente y cambio de signo al invertir la marcha", () => {
@@ -110,10 +110,13 @@ test("Los dos neumáticos delanteros suben el rebaje y el muro lateral conserva 
         else assert.equal(p.pavingShare, undefined);
       }
       if (r.walk.node < 0) continue;
+      // In the aisles the straight section ends immediately beyond the
+      // zebra. The raised kerb is on the approach, beside the stop bar.
+      const station = "rim" in r ? -3.12 : 3.12;
       const side = vehicle(
         index,
         at(-front - 0.06, 0, {
-          ...at(3.12, r.side * r.lip(3.12), r.centre),
+          ...at(station, r.side * r.lip(station), r.centre),
           yaw,
         }),
       );

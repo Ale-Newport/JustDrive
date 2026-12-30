@@ -2,13 +2,17 @@ import { parkPalms } from "../apps/web/palms.ts";
 import { meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarRamps } from "../core/pilar.ts";
 import { at } from "../core/light-frame.ts";
+import { SchoolCrossings } from "../core/school-crossings.ts";
 import {
   bayKerbs,
   bayLip,
   bayPaint,
   parkingLink,
+  parkingWalk,
+  parkingLevel,
   parkingStrokes,
   parkingWalks,
+  parkingRamps,
 } from "../core/guillermo-parking.ts";
 import { paseo, paseoMarks, guillermoWalk } from "../core/guillermo.ts";
 
@@ -60,6 +64,37 @@ export function checkGuillermo(world, net) {
         );
       }
     }
+  }
+  // Probe both shoe tracks, including the two waiting areas and the
+  // transfer. Use the same positions and bearings as the running game.
+  const school = new SchoolCrossings();
+  const observer = at(12, 0, parkingWalks[0].axis);
+  let legs = 0;
+  for (let n = 0; n < 22 * 30; n++) {
+    school.tick(n / 30, observer, [], []);
+    const person = school.walkers.find((p) =>
+      parkingWalk(p.crossingNode ?? p.leg?.footway),
+    );
+    if (!person) continue;
+    for (const offset of [-0.1, 0.1]) {
+      const p = at(0, offset, person);
+      hit(p, parkingLevel(p), person.leg.footway ? "transfer" : "foot", 0.009);
+    }
+    if (person.crossingNode && person.progress === 1 && ++legs === 2) break;
+  }
+  if (legs !== 2) throw Error("Falta un tramo peatonal en Guillermo");
+  for (const ramp of parkingRamps) {
+    for (let i = -10; i <= 10; i++)
+      for (let j = 1; j <= 20; j++) {
+        const u = i * 0.1,
+          d = j * 0.05;
+        hit(
+          at(u, ramp.side * (ramp.walk.half + d), ramp.centre),
+          ramp.slab(u, d),
+          "landing",
+          0.009,
+        );
+      }
   }
   for (const loop of bayKerbs) {
     const n = loop.length - 1;

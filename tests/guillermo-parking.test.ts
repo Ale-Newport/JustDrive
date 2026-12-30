@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
 import {
   parkingWalks,
+  parkingRamps,
+  parkingWalk,
+  linkLift,
   parkingStrokes,
   bayCars,
   bayKerbs,
@@ -22,7 +25,9 @@ import { applies } from "../core/traffic.ts";
 import { hullDistance } from "../core/contact.ts";
 import { sackCurb } from "../core/parking.ts";
 import { cars, advance, vehicle, step, gearRPM } from "../core/vehicle.ts";
-import { clamp, width } from "../core/network.ts";
+import { clamp, width, distance, angle } from "../core/network.ts";
+import type { Walker } from "../core/crossing.ts";
+import { crossingGround } from "../apps/web/street-gait.ts";
 
 test("Guillermo · los dos pasos del aparcamiento conservan los nodos y la pintura de cada pasillo", () => {
   assert.equal(parkingStrokes.length, 11);
@@ -61,6 +66,36 @@ test("Guillermo · los dos pasos del aparcamiento conservan los nodos y la pintu
       }
     }
   }
+});
+
+test("Guillermo · la acera interior une los cuatro cortes de la calzada y deja sitio a las doce carrocerías", (t) => {
+  const { rim, walk } = parkingRamps[1];
+  const edge = walk.axis.edge;
+  for (const [index, k, d] of [
+    [0, edge, 0],
+    [1, edge, net.len(edge) - walk.before],
+    [-2, edge + 1, walk.after],
+    [-1, edge + 1, net.len(edge + 1)],
+  ]) {
+    assert.ok(
+      distance(pilarPoint(...rim.at(index)!), at(d, -1.95, net.point(k, 0))) <
+        0.001,
+    );
+  }
+  let checks = 0;
+  for (const road of parkingWalks)
+    for (const edge of [road.axis.edge, road.axis.edge + 1]) {
+      const way = net.way(edge)[0];
+      for (let j = 0; j <= 32; j++)
+        for (const [index] of cars.entries()) {
+          const pose = net.point(edge, j / 32);
+          const car = vehicle(index, pose);
+          const hit = sackCurb(car, way);
+          assert.equal(hit, undefined, JSON.stringify({ edge, j, index, hit }));
+          checks++;
+        }
+    }
+  t.diagnostic(JSON.stringify({ checks }));
 });
 
 test("Guillermo · los cuatro neumáticos atraviesan la línea y recuperan el asfalto en seco y mojado", (t) => {
@@ -167,6 +202,111 @@ test("Guillermo · los peatones esperan al vehículo y cruzan sin invadir las pl
     }
     for (const q of [-1, 0, 1]) assert.ok(seen.has(q));
   }
+});
+
+test("Guillermo · la misma persona cruza ambos pasillos y cede en el segundo sin reservar el primero", (t) => {
+  const times: number[] = [],
+    levels: number[] = [],
+    lengths: number[] = [];
+  let gap = Infinity,
+    largestStep = 0;
+  for (const first of parkingWalks)
+    for (const obstacle of ["car", "player", "bus"]) {
+      const second = parkingWalks.find((row) => row !== first)!;
+      const sim = new SchoolCrossings();
+      const here = at(13, 0, first.axis);
+      const block = at(second.u, second.centre, second.axis);
+      let progress = 0,
+        waiting = 0,
+        link = 0;
+      let previous: Walker | undefined;
+      const h = (x: number, z: number) => net.height(x, z);
+      for (let n = 0; n < 31 * 30; n++) {
+        const blocked = n < 21 * 30;
+        // Keep the first approach for activation. A vehicle reaches the
+        // other end of the link before the pedestrian reaches that kerb.
+        const arrival = blocked && n >= 7 * 30;
+        sim.tick(
+          n / 30,
+          arrival && obstacle === "player" ? block : here,
+          arrival && obstacle === "car" ? [block] : [],
+          arrival && obstacle === "bus" ? [{ ...block, bus: 35 }] : [],
+        );
+        const people = sim.walkers.filter((p) =>
+          parkingWalk(p.crossingNode ?? p.leg?.footway),
+        );
+        assert.equal(people.length, n < 4 * 30 ? 0 : 1);
+        const person = people[0];
+        if (!person) continue;
+        if (previous) {
+          assert.equal(person.style, previous.style);
+          const delta = distance(person, previous);
+          assert.ok(delta <= 1.31 / 30 + 1e-8);
+          largestStep = Math.max(largestStep, delta);
+          if (previous.progress === 1)
+            assert.ok(
+              Math.abs(angle(previous.yaw + previous.leg!.turn - person.yaw)) <
+                1e-8,
+            );
+        } else {
+          levels.push(h(person.x, person.z) + person.elevation!);
+        }
+        const support = crossingGround(person, h, h(person.x, person.z))!;
+        assert.ok(Math.abs(support(0, 0) - person.elevation!) < 1e-6);
+        for (const parked of bayCars) {
+          gap = Math.min(
+            gap,
+            hullDistance(
+              person,
+              { length: 0.52, width: 0.55 },
+              parked,
+              cars[parked.index],
+            ),
+          );
+        }
+        const claims = [...sim.requested].filter((id) => parkingWalk(id));
+        const occupied = [...sim.reinaOccupied].filter((id) => parkingWalk(id));
+        if (person.leg?.footway) {
+          assert.equal(progress, 1);
+          assert.deepEqual(claims, []);
+          assert.deepEqual(occupied, []);
+          assert.equal(person.elevation, linkLift);
+          assert.ok(person.walking);
+          link++;
+        } else {
+          const current = progress ? second : first;
+          assert.deepEqual(claims, [current.node]);
+          if (progress && blocked) {
+            assert.ok(!person.walking && person.progress === 0);
+            waiting++;
+          }
+          assert.deepEqual(occupied, person.walking ? [current.node] : []);
+          if (person.progress === 1) {
+            progress++;
+            if (progress === 2) {
+              levels.push(h(person.x, person.z) + person.elevation!);
+              lengths.push(person.leg!.length);
+              times.push(n / 30);
+              break;
+            }
+          }
+        }
+        if (person.progress === 1) lengths.push(person.leg!.length);
+        previous = person;
+      }
+      assert.equal(progress, 2);
+      assert.ok(link >= 95 && waiting > 180);
+    }
+  assert.ok(gap > 0.4);
+  t.diagnostic(
+    JSON.stringify({
+      times,
+      lengths: lengths.slice(0, 3),
+      levels: [Math.min(...levels), Math.max(...levels)],
+      gap,
+      largestStep,
+    }),
+  );
 });
 
 test("Guillermo · los coches respetan ambos pasillos y las dos caras de cada bordillo tienen contacto", (t) => {

@@ -2,6 +2,7 @@ import { mimosaWalk, mimosaLevel } from "../../core/mimosa.ts";
 import { ojedaWalk, ojedaLevel } from "../../core/ojeda.ts";
 import { juanSignal, juanLevel } from "../../core/juan-carlos.ts";
 import { gregorioLevel, gregorioWalk } from "../../core/gregorio.ts";
+import { parkingLevel, parkingWalk } from "../../core/guillermo-parking.ts";
 import { archWalk, archLevel } from "../../core/archivero.ts";
 import { albahacaWalk, albahacaLevel } from "../../core/albahaca-norte.ts";
 import { mallFoot } from "../../core/mall.ts";
@@ -20,6 +21,7 @@ const stripes = indexPaint(pilarMarks);
 // The renderer raises the marking mesh by 16 mm to keep it clear of
 // the underlying triangles. This offset never changes tyre physics.
 export function crossingLevel(point: Point, crossing: { node: number }) {
+  if (parkingWalk(crossing.node)) return parkingLevel(point);
   if (archWalk(crossing.node)) return archLevel(point);
   if (crossing.node === albahacaWalk.node) return albahacaLevel(point);
   return (
@@ -52,6 +54,7 @@ export function crossingGround(
         ojedaWalk(node) ??
         gregorioWalk(node) ??
         archWalk(node) ??
+        parkingWalk(node) ??
         pilarWalks.find((w) => w.node === node));
   if (!crossing) return;
   return (forward, lateral) => {

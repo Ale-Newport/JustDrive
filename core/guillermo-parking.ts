@@ -1,9 +1,10 @@
 import survey from "./guillermo-parking.json";
-import { at } from "./light-frame.ts";
+import { at, frame } from "./light-frame.ts";
+import { blend, ease } from "./profile.ts";
 import type { Parked } from "./parking.ts";
 import type { Pair } from "./pilar.ts";
-import type { Network, Pose } from "./network.ts";
-import type { Mark } from "./markings.ts";
+import type { Network, Point, Pose } from "./network.ts";
+import { indexPaint, type Mark } from "./markings.ts";
 
 // These are two one-way aisles at different levels. Their markings do
 // not align with the chord between routing nodes, especially on the turn.
@@ -60,11 +61,10 @@ export function parkingTrim(i: number, l: number) {
 // the measured bars and the last bands before easing into the bend.
 export function parkingDeck(net: Network, walk: (typeof parkingWalks)[number]) {
   const { axis, before, after, left, right } = walk;
-  const { edge, bands, bar } = axis;
+  const { edge } = axis;
   const start = net.point(edge, 0),
     end = net.point(edge + 1, 0);
-  const a = bar[2] - bar[3] * 0.5 - 0.1,
-    b = Math.max(...bands.map((v) => v[1])) + 0.12;
+  const [a, b] = limits(walk);
   const side = (sign: number, q: number) => [
     local(start, net.len(edge) - before, 1.95 * sign),
     local(axis, a, q),
@@ -83,6 +83,86 @@ export const parkingLink = [
   local(inner.axis, inner.u + 1.42, inner.right),
   local(inner.axis, inner.u - 1.42, inner.right),
 ];
+
+// The outer landing faces the street island. The inner landing ends at
+// the curved building. Both ramps lie inside the straight stretch.
+// Ramp height, depth and shoulder widths are estimates.
+function limits(walk: typeof outer) {
+  const { bar, bands } = walk.axis;
+  return [
+    bar[2] - bar[3] * 0.5 - 0.1,
+    Math.max(...bands.map((v) => v[1])) + 0.12,
+  ];
+}
+export const parkingRamps = parkingWalks.map((walk, i) => {
+  const side = i ? -1 : 1;
+  const centre = at(walk.u, walk.centre, walk.axis);
+  const lip = () => walk.half;
+  const [a, b] = limits(walk);
+  const rim = [a, walk.u - 1.65, walk.u - 1.2, walk.u + 1.2, b].map((u) =>
+    local(walk.axis, u, walk.centre + side * walk.half),
+  );
+  // The collision normal points into the moving lane.
+  if (side > 0) rim.reverse();
+  else {
+    // Follow 188703 and 188704 to the ends of the curved facade. The
+    // intermediate stations meet the two cuts of parkingDeck. These
+    // offsets are projections of the 1.95 m road margin, not wall data.
+    rim.unshift(
+      local(walk.axis, -7.605, -2.159),
+      local(walk.axis, -5.495, -2.101),
+    );
+    rim.push(local(walk.axis, 2.176, -2.252), local(walk.axis, 8.581, -3.09));
+  }
+  const depth = i ? 2.68 : 2.55;
+  const slab = (u: number, d: number) =>
+    blend(
+      0.018,
+      0.146,
+      Math.max(ease(Math.abs(u), 1.2, 1.65), ease(d, 0, 1.3)),
+    );
+  const fade = (u: number, d: number) =>
+    ease(u, a - walk.u, -1.2) * ease(u, b - walk.u, 1.2) * ease(d, depth, 1.7);
+  const rise = (u: number, q: number) => {
+    const d = q * side - walk.half;
+    return slab(u, d) * ease(d, -0.185, 0.185) * fade(u, d);
+  };
+  return {
+    walk,
+    side,
+    centre,
+    lip,
+    slab,
+    fade,
+    rise,
+    rim,
+    depth,
+    a: a - walk.u,
+    b: b - walk.u,
+  };
+});
+
+// The link and the bands share the same 16 mm visual lift. Sample the
+// actual quadrilateral so each shoe leaves it at the edge of its own aisle.
+const onBand = indexPaint(parkingStrokes);
+export const linkLift = 0.016;
+export function parkingLevel(p: Point) {
+  const x = p.x - 46365.48,
+    z = p.z - 10128.6;
+  if (onBand(x, z)) return 0.016;
+  for (const ramp of parkingRamps) {
+    const { u, q } = frame(p, ramp.centre);
+    const d = q * ramp.side - ramp.walk.half;
+    if (u >= ramp.a && u <= ramp.b && d >= 0 && d <= ramp.depth)
+      return ramp.slab(u, d);
+  }
+  for (let i = 0; i < parkingLink.length; i++) {
+    const [u, q] = parkingLink[i],
+      [v, r] = parkingLink[(i + 1) % parkingLink.length];
+    if ((v - u) * (z - q) > (r - q) * (x - u)) return 0;
+  }
+  return linkLift;
+}
 
 // Approximate radial rows on either side of the pedestrian link. The
 // dimensions follow the exposed tips and the ends of the rows. Vehicles

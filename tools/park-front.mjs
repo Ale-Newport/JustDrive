@@ -532,6 +532,38 @@ try {
           ];
         }
 
+        if (/^diegoPilarPasillo(Interior|Exterior|Cruce)$/.test(name)) {
+          const { SchoolCrossings } = await import("/core/school-crossings.ts");
+          const { parkingWalks } = await import("/core/guillermo-parking.ts");
+          const sim = new SchoolCrossings();
+          const [outer, inner] = parkingWalks;
+          const observer = at(12, 0, outer.axis);
+          const link = name.endsWith("Cruce");
+          const node = name.endsWith("Exterior") ? outer.node : inner.node;
+          for (let n = 0; n < 22 * 30; n++) {
+            sim.tick(n / 30, observer, [], []);
+            const person = sim.walkers.find((p) =>
+              link ? p.leg?.footway === node : p.crossingNode === node,
+            );
+            if (!person || person.progress < 0.46) continue;
+            if (
+              !person.walking ||
+              sim.requested.has(node) === link ||
+              sim.reinaOccupied.has(node) === link
+            )
+              throw Error("Fase incorrecta en los pasillos");
+            view.world.avenueWalkers = [person];
+            service = {
+              node,
+              link,
+              style: person.style,
+              time: n / 30,
+              progress: person.progress,
+            };
+            break;
+          }
+          if (!service) throw Error("Falta el peatón de los pasillos");
+        }
         if (name.startsWith("diegoPilarOjeda") && !name.endsWith("Plan")) {
           const { Traffic } = await import("/core/traffic.ts");
           const { ojedaEntries, ojedaExits, ojedaRoute } =

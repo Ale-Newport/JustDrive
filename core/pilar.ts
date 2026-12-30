@@ -66,6 +66,7 @@ import {
   bayLip,
   bayPaint,
   parkingStrokes,
+  parkingRamps,
   parkingTrim,
 } from "./guillermo-parking.ts";
 import { westPaint, westSlab, westWalk, westAxis } from "./pilar-west.ts";
@@ -254,6 +255,7 @@ export const banks: Pair[][] = [
   outerEdge,
   entryEdge,
   entryIsland,
+  ...parkingRamps.map((r) => r.rim),
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
@@ -295,12 +297,28 @@ export const pilarRims = banks.map((line) => {
   return section;
 });
 // Both the mesh and the collision rims sample the same dropped kerb.
+export function parkingRim(index: number) {
+  return parkingRamps.find((r) => r.rim === banks[index]);
+}
+export function parkingStation(
+  ramp: (typeof parkingRamps)[number],
+  x: number,
+  z: number,
+) {
+  return frame(pilarPoint(x, z), ramp.centre).u;
+}
 export function pilarLanding(x: number, z: number) {
   if (x > 87 && z > 49) return guillermoLand(x, z);
   if (x < -165) return reinaLand(x, z);
   return Math.abs(x - westWalk.u);
 }
-export function pilarSlab(x: number, z: number, depth: number) {
+export function pilarSlab(
+  x: number,
+  z: number,
+  depth: number,
+  ramp?: (typeof parkingRamps)[number],
+) {
+  if (ramp) return ramp.slab(parkingStation(ramp, x, z), depth);
   return x < -165 || (x > 87 && z > 49)
     ? reinaSlab(pilarLanding(x, z), depth)
     : westSlab(x, depth);
@@ -320,7 +338,9 @@ export const pilarKerbs = [...pilarRims, ...bayKerbs].flatMap((line, i) =>
       length,
       backLimit: i >= pilarRims.length ? bayKerbWidth / 2 : undefined,
       height:
-        i >= pilarRims.length ? bayLip : pilarSlab((x + X) / 2, (z + Z) / 2, 0),
+        i >= pilarRims.length
+          ? bayLip
+          : pilarSlab((x + X) / 2, (z + Z) / 2, 0, parkingRim(i)),
     };
   }),
 );
@@ -340,7 +360,7 @@ export const pilarWalks = [
   hillWalk,
   guillermoWalk,
 ];
-export const pilarRamps = pilarWalks.flatMap((walk) =>
+const streetRamps = pilarWalks.flatMap((walk) =>
   [-1, 1].map((side) => {
     const centre = at(walk.u, 0, walk.axis);
     const edge = pilarKerbs
@@ -417,6 +437,7 @@ export const pilarRamps = pilarWalks.flatMap((walk) =>
     return { walk, side, centre, lip, slab, rise, fade };
   }),
 );
+export const pilarRamps = [...streetRamps, ...parkingRamps];
 // Keep the full set of kerbs for drawing and surveying. Only the raised
 // sections produce a rigid impact. The tyre solver handles the ramps.
 export const pilarWalls = pilarKerbs.filter((k) => k.height >= 0.072);

@@ -32,14 +32,18 @@ import {
   bayKerbs,
   bayLip,
   parkingWalks,
+  parkingRamps,
   parkingDeck,
   parkingLink,
+  linkLift,
 } from "../../core/guillermo-parking.ts";
 import { paseo, paseoJoin } from "../../core/guillermo.ts";
 import { treeWell } from "./hoya.ts";
+import { blend } from "../../core/profile.ts";
 import {
   outerEdge,
   entryIsland,
+  entryEdge,
   parkEdge,
   aislePoint,
   aisleTrees,
@@ -71,6 +75,8 @@ import {
   pilarSlab,
   banks,
   pilarRims,
+  parkingRim,
+  parkingStation,
   pilarMarks,
   type Pair,
 } from "../../core/pilar.ts";
@@ -265,6 +271,19 @@ const cornerPaving = pave(reinaApron),
 const entrances = aisleEnds.map(pave);
 const deck = pave(pilarBoundary);
 const parkingPaving = bayFloors.map(pave);
+// Close the wedge between the two kerb ribbons behind the landing.
+// Keep the fill below the lowered lip and the two sloped shoulders.
+const outerRamp = parkingRamps[0];
+const inset = (p: Pair): Pair => [
+  p[0] - 1.36 * Math.sin(outerRamp.centre.yaw),
+  p[1] + 1.36 * Math.cos(outerRamp.centre.yaw),
+];
+const streetEnd = pave([
+  ...entryEdge,
+  outerRamp.rim[0],
+  inset(outerRamp.rim[0]),
+  inset(outerRamp.rim.at(-1)!),
+]);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -509,7 +528,25 @@ export function pilarScene(
   if (inside(parkingWalks[0].axis.x, parkingWalks[0].axis.z)) {
     for (const walk of parkingWalks)
       surface(pave(parkingDeck(net, walk)), road);
-    surface(pave(parkingLink), 0xaaa18f, 0.016);
+    surface(pave(parkingLink), 0xaaa18f, linkLift);
+    surface(streetEnd, 0xada698, 0.12);
+    // Return the two open ends of the street island down to the bank.
+    for (const [a, c] of [
+      [entryEdge.at(-1)!, outerRamp.rim[0]],
+      [inset(outerRamp.rim.at(-1)!), entryEdge[0]],
+    ]) {
+      const n = Math.ceil(Math.hypot(a[0] - c[0], a[1] - c[1]) / 0.32);
+      const edge = (i: number, h: number) =>
+        pos(blend(a[0], c[0], i / n), blend(a[1], c[1], i / n), h);
+      for (let j = 0; j < n; j++)
+        b.quad(
+          edge(j, -0.68),
+          edge(j + 1, -0.68),
+          edge(j + 1, 0.121),
+          edge(j, 0.121),
+          0x847966,
+        );
+    }
   }
   for (const bay of parkingPaving) surface(bay, road, -0.006);
   for (const loop of bayKerbs) {
@@ -623,6 +660,7 @@ export function pilarScene(
   paintStrokes(b, pos, own, pilarMarks);
   paintStrokes(b, pos, own, bays);
   for (const [k, line] of pilarRims.entries()) {
+    const ramp = parkingRim(k);
     const normal = (a: Pair, b: Pair) => {
       const x = b[0] - a[0],
         z = b[1] - a[1],
@@ -643,8 +681,11 @@ export function pilarScene(
         const u = (x - 106.62) * 0.812 + (z - 71.2) * 0.584;
         depth = Math.max(0.39, Math.min(2.26, 2.26 - (u - 1.94) * 1.06));
       }
-      if (k === 17) depth = Math.min(2.6, Math.max(0.44, (x - 119) * 0.59));
+      // The island now has its own infill. A full-width strip on this
+      // side would cover the lowered part of the opposite landing.
+      if (k === 17) depth = 0.46;
       if (k === 18) depth = 0.24;
+      if (ramp) depth = ramp.depth;
       if ((k === 16 && x <= 81) || (k === 2 && x > 9) || (k === 3 && x > 3.45))
         depth = 0.34;
       if (k === 1 && x > 23) depth = 1.79;
@@ -665,7 +706,7 @@ export function pilarScene(
         pos(
           x + ((u + U) * s) / d,
           z + ((v + V) * s) / d,
-          pilarSlab(x, z, Math.max(0, s)) + h,
+          pilarSlab(x, z, Math.max(0, s), ramp) + h,
         );
       return { corner, depth };
     });
@@ -675,8 +716,9 @@ export function pilarScene(
         [u, v] = line[j];
       running += Math.hypot(x - u, z - v);
       if (!own((x + u) / 2, (z + v) / 2)) continue;
-      const landing =
-        pilarLanding((x + u) / 2, (z + v) / 2) < (k >= 7 ? 1.9 : 1.86);
+      const landing = ramp
+        ? Math.abs(parkingStation(ramp, (x + u) / 2, (z + v) / 2)) < 1.2
+        : pilarLanding((x + u) / 2, (z + v) / 2) < (k >= 7 ? 1.9 : 1.86);
       const { corner: a, depth: d } = corners[j - 1],
         { corner: c, depth: D } = corners[j];
       b.quad(
@@ -686,23 +728,50 @@ export function pilarScene(
         a(0.004, -0.018),
         0x72685b,
       );
-      b.quad(a(0.004, -0.018), c(0.004, -0.018), c(0.033), a(0.033), 0xd6cdbd);
+      // In the two short aisles the feet can land within a centimetre
+      // of the lip. Use the flat top right up to its vertical face.
+      const toe = ramp ? 0.007 : 0.033;
+      b.quad(a(0.004, -0.018), c(0.004, -0.018), c(toe), a(toe), 0xd6cdbd);
       b.quad(
-        a(0.033),
-        c(0.033),
+        a(toe),
+        c(toe),
         c(0.194),
         a(0.194),
         Math.floor(running / 0.81) % 2 ? 0xb7af9f : 0xc2b7a5,
       );
       b.quad(a(0.194), c(0.194), c(0.23), a(0.23), 0x756f60);
-      for (let i = 0; i < 5; i++) {
-        const l = 0.23 + ((d - 0.23) * i) / 5,
-          L = 0.23 + ((D - 0.23) * i) / 5;
+      const divisions = ramp ? 10 : 5;
+      if (ramp && (j === 1 || j === line.length - 1)) {
+        const end = j === 1 ? a : c;
+        const stations = [
+          toe,
+          0.194,
+          ...Array.from(
+            { length: divisions + 1 },
+            (_, i) => 0.23 + ((ramp.depth - 0.23) * i) / divisions,
+          ),
+        ];
+        if (j === 1) stations.reverse();
+        for (let i = 1; i < stations.length; i++) {
+          const from = stations[i - 1],
+            to = stations[i];
+          b.quad(
+            end(from, -0.82),
+            end(to, -0.82),
+            end(to),
+            end(from),
+            0x847966,
+          );
+        }
+      }
+      for (let i = 0; i < divisions; i++) {
+        const l = 0.23 + ((d - 0.23) * i) / divisions,
+          L = 0.23 + ((D - 0.23) * i) / divisions;
         b.quad(
           a(l),
           c(L),
-          c(L + (D - 0.23) / 5),
-          a(l + (d - 0.23) / 5),
+          c(L + (D - 0.23) / divisions),
+          a(l + (d - 0.23) / divisions),
           landing && i === 0
             ? 0xb47c63
             : k === 1 && x > 12
@@ -715,7 +784,7 @@ export function pilarScene(
         const f = (t: number, s: number, h = 0): V => {
           const edge = (g: typeof a, w: number) => {
             const r = g(0.23),
-              q = g(0.23 + (w - 0.23) / 5);
+              q = g(0.23 + (w - 0.23) / divisions);
             return r.map((v, j) => v + (q[j] - v) * s + h * (j === 1 ? 1 : 0));
           };
           const A = edge(a, d),
@@ -741,7 +810,7 @@ export function pilarScene(
       // infill, so their inner edge cannot have an exposed vertical face.
       if (k !== 11) b.quad(a(d), c(D), c(D, -0.51), a(d, -0.51), 0x847966);
       // Asphalt-coloured drainage channel. Keep it within the kerb.
-      if (k !== 2 || z < 9 || x > 10) {
+      if (!ramp && (k !== 2 || z < 9 || x > 10)) {
         b.quad(
           a(-0.23, 0.014 - pilarSlab(x, z, 0)),
           c(-0.23, 0.014 - pilarSlab(u, v, 0)),

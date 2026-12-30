@@ -1,8 +1,7 @@
 import { mimosaWalk, districtWalks, mimosaLevel } from "./mimosa.ts";
 import { ojedaWalks, ojedaWalk, ojedaLevel } from "./ojeda.ts";
 import { gregorioWalks, gregorioWalk, gregorioLevel } from "./gregorio.ts";
-import { highWalks } from "./archivero.ts";
-import { ArchPromenade } from "./archivero-walk.ts";
+import { pairedCrossings } from "./paired-crossing.ts";
 import { albahacaWalk, albahacaLevel } from "./albahaca-norte.ts";
 import { hillWalk } from "./reina-talud.ts";
 import { straightWalk } from "./reina-recta.ts";
@@ -39,7 +38,6 @@ import { plazaWalks } from "./barranco.ts";
 import { rampLevel } from "./pilar.ts";
 import { southWalk } from "./reina-sur.ts";
 import { gardenWalk, reinaWalk } from "./reina.ts";
-import { parkingWalk, parkingWalks } from "./guillermo-parking.ts";
 import { guillermoWalk } from "./guillermo.ts";
 import { westAxis, westWalk } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
@@ -235,14 +233,6 @@ const rows = [
     range: 68,
     delay: [3, 10, 7, 4, 4, 11, 6][j],
   })),
-  ...parkingWalks.map((row, i) => ({
-    row,
-    axis: row.axis,
-    centre: row.centre,
-    half: row.half,
-    range: 48,
-    delay: 4 + 6 * i,
-  })),
 ];
 
 export class SchoolCrossings {
@@ -354,7 +344,7 @@ export class SchoolCrossings {
         ? { start: time + 13, dir: -dir, leg: 0 }
         : { start: time + 0.55, dir, leg: 1 };
   }
-  private arch = [new ArchPromenade(), new ArchPromenade(highWalks)];
+  private paired = pairedCrossings();
   private trips: (Trip | undefined)[] = [];
   tick(time: number, player: Body, cars: Body[], buses: Body[]) {
     this.walkers = [];
@@ -362,8 +352,8 @@ export class SchoolCrossings {
     this.requested.clear();
     this.reinaOccupied.clear();
     this.refuge(time, player, cars, buses);
-    for (const crossing of this.arch) {
-      const arch = crossing.tick(
+    for (const [i, crossing] of this.paired.entries()) {
+      const walker = crossing.tick(
         time,
         player,
         cars,
@@ -371,8 +361,8 @@ export class SchoolCrossings {
         this.requested,
         this.reinaOccupied,
       );
-      const style = 41 + this.arch.indexOf(crossing);
-      if (arch) this.walkers.push({ ...arch, style });
+      const style = 41 + i;
+      if (walker) this.walkers.push({ ...walker, style });
       const { resting } = crossing;
       if (resting) {
         resting.end.style = style;
@@ -487,7 +477,6 @@ export class SchoolCrossings {
       }
       const detailed =
         initial === guillermoWalk ||
-        !!parkingWalk(initial.node) ||
         initial === westWalk ||
         initial === gardenWalk ||
         initial === reinaWalk ||
