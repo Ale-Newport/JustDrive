@@ -204,6 +204,7 @@ export type RoadPlane = {
   bank: number;
   twist: number;
   patches?: Patch[];
+  mappedDrains?: boolean;
 };
 export type Way = [
   id: number,
@@ -850,6 +851,7 @@ export class Network {
       bank: clamp((fr + rr - fl - rl) / (2 * s.track), -0.1, 0.1),
       twist: clamp((fl - fr - rl + rr) * 0.25, -0.045, 0.045),
       patches,
+      mappedDrains: !!(hoya || park || shopping),
     };
   }
   grade(p: Pose, i: number) {

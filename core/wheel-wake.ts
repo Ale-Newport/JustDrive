@@ -3,6 +3,7 @@ import { cars, tyreClearance, type Vehicle } from "./vehicle.ts";
 import { bodyCenter, trafficModel } from "./contact.ts";
 import type { Participant } from "./traffic.ts";
 import { busBody } from "./bus-body.ts";
+import { grateGrid } from "./grate-grid.ts";
 import { patchHalfLength } from "./paint-area.ts";
 
 // A local water deficit, not tyre friction. A vehicle passing through
@@ -21,6 +22,7 @@ type Wheel = Contact & {
 };
 type Cell = Contact & { amount: number };
 const key = (x: number, z: number) => x + z * 4194304;
+const inlets = grateGrid(perMetre, key);
 const clamp = (v: number) => Math.max(0, Math.min(v, 1));
 
 export class WheelWake {
@@ -129,6 +131,7 @@ export class WheelWake {
     wet: number,
     vx = 0,
     vz = 0,
+    mappedDrains = false,
   ) {
     const previous = this.wheels.get(id);
     if (!wet || load <= 0 || !speed) {
@@ -230,7 +233,8 @@ export class WheelWake {
         // Two vehicles can stamp one cell in the same tick. Never run
         // its decay backwards when they are visited in the other order.
         const latest = same ? Math.max(crossed, same.time) : crossed;
-        const removed = amount * clamp((extent - q) * perMetre);
+        const drainage = mappedDrains ? 1 - 0.65 * (inlets.get(id) ?? 0) : 1;
+        const removed = amount * drainage * clamp((extent - q) * perMetre);
         const firstPass = same && same.time > crossed;
         const old = same
           ? (firstPass ? removed : same.amount) *
@@ -283,9 +287,11 @@ export class WheelWake {
         spec.tread,
         speed,
         load,
-        (patch?.rain ?? 1) * (1 - 0.65 * (patch?.drainShare ?? 0)),
+        (patch?.rain ?? 1) *
+          (plane.mappedDrains ? 1 : 1 - 0.65 * (patch?.drainShare ?? 0)),
         c * forward - s * side,
         s * forward + c * side,
+        plane.mappedDrains,
       );
     }
   }
