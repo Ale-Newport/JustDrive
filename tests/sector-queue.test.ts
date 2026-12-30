@@ -1,6 +1,47 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SectorQueue, DepartureWindow } from "../apps/web/sector-queue.ts";
+import plan from "../core/gc23.json";
+import { edgeX, firstZ, lastZ, southbound } from "../core/gc23.ts";
+
+test("GC-23 · las dos bocas, los arcenes y la diagonal quedan preparados sin reponer sectores en marcha", () => {
+  for (const sign of [-1, 1]) {
+    const w = new DepartureWindow();
+    const start = sign > 0 ? { x: 46413.5, z: 11128 } : { x: 46415, z: 11765 };
+    w.prepare({ ...start, yaw: (sign * Math.PI) / 2 }, true, plan.sections);
+    let { x, z } = w.focus(start);
+    let cells = w.window(x, z, 2);
+    const count = cells.size;
+    assert.ok(w.nearTile(47, 10, 870));
+    assert.ok(w.nearTile(47, 12, 870));
+    assert.ok(!w.nearTile(49, 10, 870));
+    assert.ok(count >= 45 && count <= 60);
+    const sections = plan.sections.filter((s) => southbound(s) === sign > 0);
+    for (let d = start.z; d >= 11033 && d <= 11805; d += sign) {
+      const section = sections.find((s) => firstZ(s) <= d && lastZ(s) >= d)!;
+      for (const side of [-1, 1]) {
+        const { x: a, z: b } = w.focus({ x: edgeX(section, d, side), z: d });
+        if (x !== a || z !== b) {
+          const next = w.window(a, b, 2);
+          assert.ok(w.alongMotorway);
+          for (const k of next.keys()) assert.ok(cells.has(k), k);
+          cells = next;
+          x = a;
+          z = b;
+        }
+        for (let i = -2; i <= 2; i++)
+          for (let j = -2; j <= 2; j++)
+            assert.ok(cells.has(a + i + "_" + (b + j)));
+      }
+    }
+    assert.ok(cells.size < count);
+    assert.equal(w.window(x + 5, z, 2).size, 25);
+    assert.equal(w.alongMotorway, false);
+    assert.ok(!w.nearTile(47, 10, 870));
+    assert.equal(w.window(x, z, 2).size, 25);
+  }
+});
+
 function scheduler() {
   const callbacks = new Map<number, () => void>();
   let id = 0;

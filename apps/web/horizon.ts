@@ -106,32 +106,72 @@ export class Horizon {
     this.mesh = new T.Mesh(geometry, material);
     this.mesh.frustumCulled = false;
   }
+  // Build rows on a CPU-only copy. Do not send partially updated
+  // mountains to the mirrors or the main camera. Keep the same grid
+  // and vertex normals for both a cold start and an ordinary crossing.
+  private next?: T.PlaneGeometry;
+  private nx = NaN;
+  private nz = NaN;
+  private revision = -1;
+  private row = 0;
   update(p: Point) {
     const cx = Math.round(p.x / 250) * 250,
       cz = Math.round(p.z / 250) * 250;
-    if (this.x === cx && this.z === cz) return;
+    const crossing = this.x !== cx || this.z !== cz;
+    const dx = p.x - cx,
+      dz = p.z - cz;
+    if (!crossing && Math.max(Math.abs(dx), Math.abs(dz)) < 81) return;
+    const alongX = Math.abs(dx) > Math.abs(dz);
+    const targetX = crossing || !alongX ? cx : cx + 250 * Math.sign(dx);
+    const targetZ = crossing || alongX ? cz : cz + 250 * Math.sign(dz);
+    const version = this.net.relief?.revision ?? 0;
+    const next = (this.next ??= new T.PlaneGeometry(1, 1, 160, 160));
+    if (
+      this.nx !== targetX ||
+      this.nz !== targetZ ||
+      version !== this.revision
+    ) {
+      this.row = 0;
+      this.nx = targetX;
+      this.nz = targetZ;
+      this.revision = version;
+    }
+    const points = next.getAttribute("position");
+    if (this.row <= 160) {
+      const offset = (v: number) =>
+        Math.sign(v) *
+        (Math.min(Math.abs(v), 40) * 25 + Math.max(Math.abs(v) - 40, 0) * 100);
+      const end = crossing ? 161 : Math.min(161, this.row + 5);
+      for (; this.row < end; this.row++) {
+        const z = targetZ + offset(this.row - 80);
+        for (let i = 0; i <= 160; i++) {
+          const x = targetX + offset(i - 80);
+          const h = this.net.groundHeight(x, z);
+          points.setXYZ(
+            this.row * 161 + i,
+            x,
+            h - (x > 44000 && x < 47200 && z > 9600 && z < 12800 ? 3.75 : 9),
+            z,
+          );
+        }
+      }
+      if (!crossing) return;
+    }
+    if (this.row === 161) {
+      next.computeVertexNormals();
+      next.computeBoundingSphere();
+      this.row++;
+    }
+    if (!crossing) return;
+    const g = this.mesh.geometry;
+    for (const key of ["position", "normal"]) {
+      const attribute = g.getAttribute(key);
+      attribute.array.set(next.getAttribute(key).array);
+      attribute.needsUpdate = true;
+    }
+    (g.boundingSphere ??= new T.Sphere()).copy(next.boundingSphere!);
     this.x = cx;
     this.z = cz;
-    const g = this.mesh.geometry,
-      points = g.getAttribute("position");
-    const offset = (v: number) =>
-      Math.sign(v) *
-      (Math.min(Math.abs(v), 40) * 25 + Math.max(0, Math.abs(v) - 40) * 100);
-    for (let j = 0; j <= 160; j++)
-      for (let i = 0; i <= 160; i++) {
-        const x = cx + offset(i - 80),
-          z = cz + offset(j - 80);
-        const h = this.net.groundHeight(x, z);
-        points.setXYZ(
-          j * 161 + i,
-          x,
-          h - (x > 44000 && x < 47200 && z > 9600 && z < 12800 ? 3.75 : 9),
-          z,
-        );
-      }
-    points.needsUpdate = true;
-    g.computeVertexNormals();
-    g.computeBoundingSphere();
   }
 }
 

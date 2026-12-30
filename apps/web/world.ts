@@ -610,6 +610,9 @@ export class Batch {
       }),
     );
     // Procedural roughness is fixed in projected space, so it remains stable when the origin moves.
+    // Do not capture the Batch in a long-lived material callback. Its
+    // JS vertex arrays have already been copied into GPU attributes.
+    const hasWear = !!this.wear;
     const wear = this.wear ?? this.paint;
     const panels = paved && (this.pavement.detailed || !!wear);
     // A fragment program may read sixteen textures. In the rain, a paved
@@ -668,7 +671,7 @@ export class Batch {
         shader.uniforms.gcWearBounds = {
           value: wear?.userData.bounds ?? new T.Vector3(0, 0, 1),
         };
-        shader.uniforms.gcHasWear = { value: !!this.wear };
+        shader.uniforms.gcHasWear = { value: hasWear };
         shader.fragmentShader =
           "uniform sampler2D gcWear; uniform bool gcHasWear; uniform vec3 gcWearBounds;\n" +
           shader.fragmentShader;
@@ -2195,6 +2198,17 @@ export class World {
   private generation = 0;
   readonly departure = new DepartureWindow();
   private readonly queue = new SectorQueue();
+  // Let all reserved materials reach the lighting and mirror passes at
+  // startup. Only draw the ordinary window once the player is in control.
+  private reserveReady = false;
+  showWindow(p: Point) {
+    this.reserveReady = true;
+    const { x, z } = this.departure.focus(p);
+    for (const [key, sector] of this.sectors) {
+      const [a, d] = key.split("_").map(Number);
+      sector.visible = Math.max(Math.abs(a - x), Math.abs(d - z)) <= 2;
+    }
+  }
   async update(p: Point, travelling = false) {
     const generation = ++this.generation;
     await Promise.all([
@@ -2217,36 +2231,33 @@ export class World {
       z,
       travelling && this.sectors.has(x + "_" + z) ? radius : 0,
     );
-    const rows = this.departure.rows(x, z, radius);
-    for (let a = x - radius; a <= x + radius; a++)
-      for (let d = rows.first; d <= rows.last; d++) {
-        const k = a + "_" + d;
-        keys.add(k);
-        if (this.sectors.has(k)) continue;
-        if (!this.pending.has(k))
-          this.pending.set(
-            k,
-            this.make(a, d)
-              .then((g) => {
-                if (!g) return;
-                if (this.closed || !this.needed.has(k)) {
-                  dispose(g);
-                  this.footprints.delete(k);
-                  this.rows.delete(k);
-                  this.routes.delete(k);
-                  this.fields.delete(k);
-                  this.trunks.delete(k);
-                  this.barriers.delete(k);
-                  this.lamps.delete(k);
-                  return;
-                }
-                this.sectors.set(k, g);
-                this.root.add(g);
-              })
-              .finally(() => this.pending.delete(k)),
-          );
-        jobs.push(this.pending.get(k)!);
-      }
+    for (const [k, { x: a, z: d }] of this.departure.window(x, z, radius)) {
+      keys.add(k);
+      if (this.sectors.has(k)) continue;
+      if (!this.pending.has(k))
+        this.pending.set(
+          k,
+          this.make(a, d)
+            .then((g) => {
+              if (!g) return;
+              if (this.closed || !this.needed.has(k)) {
+                dispose(g);
+                this.footprints.delete(k);
+                this.rows.delete(k);
+                this.routes.delete(k);
+                this.fields.delete(k);
+                this.trunks.delete(k);
+                this.barriers.delete(k);
+                this.lamps.delete(k);
+                return;
+              }
+              this.sectors.set(k, g);
+              this.root.add(g);
+            })
+            .finally(() => this.pending.delete(k)),
+        );
+      jobs.push(this.pending.get(k)!);
+    }
     for (const [k, g] of this.sectors)
       if (!keys.has(k)) {
         this.root.remove(g);
@@ -2260,6 +2271,7 @@ export class World {
         this.barriers.delete(k);
         this.lamps.delete(k);
       }
+    if (this.reserveReady) this.showWindow(p);
     for (const k of this.tiles.keys()) {
       const [a, d] = k.split("_").map(Number);
       if (
@@ -2298,7 +2310,8 @@ export class World {
     }
     const north =
       !!this.net.palmas &&
-      Math.hypot(p.x - 45829, p.z - 11122) < (this.ponds ? 715 : 650);
+      (this.departure.alongMotorway ||
+        Math.hypot(p.x - 45829, p.z - 11122) < (this.ponds ? 715 : 650));
     if (this.bay && north && !this.ponds) {
       this.ponds = new Ponds(
         new Batch(this.sky?.map, this.lamps),
@@ -2442,7 +2455,7 @@ export class World {
     }
     await Promise.all(jobs);
     if (!this.closed && generation === this.generation)
-      this.skyline?.update(p, (k) => this.tile(k));
+      this.skyline?.update(p, (k) => this.tile(k), this.departure);
   }
   async make(cx: number, cz: number) {
     const originX = cx * size,
@@ -4827,6 +4840,18 @@ export class World {
       )
         return;
       if (o.position.x || o.position.z || o.parent?.position.x) return;
+      // These bounds already enclose all vertices in the draw, even
+      // when divideStreet shares its position attribute across cells.
+      // Compare in map coordinates, before the floating origin shift.
+      const bounds = (o.geometry as T.BufferGeometry).boundingBox;
+      if (
+        bounds &&
+        (bounds.min.x > maxX ||
+          bounds.max.x < minX ||
+          bounds.min.z > maxZ ||
+          bounds.max.z < minZ)
+      )
+        return;
       const v = (o.geometry as T.BufferGeometry).attributes.position?.array,
         index = (o.geometry as T.BufferGeometry).index?.array;
       if (!v) return;

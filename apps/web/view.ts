@@ -52,7 +52,11 @@ import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
 import { Lighting } from "./lighting.ts";
 import { FrameRoot } from "./frame-root.ts";
-import { prepareStreetViews, programsReady, requestPrograms } from "./programs.ts";
+import {
+  prepareStreetViews,
+  programsReady,
+  requestPrograms,
+} from "./programs.ts";
 import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
@@ -827,6 +831,7 @@ export class View {
       this.stage = undefined;
       pedestrian.prepare(false);
       for (const speck of specks) speck.visible = false;
+      if (this.world.departure.alongMotorway) this.world.showWindow(car);
       this.mode = mode;
       this.look = look;
       this.tilt = tilt;

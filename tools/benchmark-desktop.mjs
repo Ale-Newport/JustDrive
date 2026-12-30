@@ -24,7 +24,9 @@ const minute = process.argv.includes("--minute");
 const sunset = process.argv.includes("--sunset");
 const crawl = process.argv.includes("--crawl") || sunset;
 const traceGPU = process.argv.includes("--trace-gpu");
-const tracePasses = traceGPU || process.argv.includes("--trace-passes");
+const through = process.argv.includes("--through");
+const tracePasses =
+  through || traceGPU || process.argv.includes("--trace-passes");
 const vary = process.argv.includes("--vary-programs");
 const traceFrames =
   vary ||
@@ -57,6 +59,7 @@ const avenue = paseo || process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
 const escaleritas = process.argv.includes("--gc23-south");
 const tunnel = escaleritas || process.argv.includes("--gc23");
+if (through) assert.ok(tunnel && !crawl && !minute);
 if (tunnel)
   assert.ok(
     !mall &&
@@ -132,9 +135,15 @@ const directory = study
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
     : tracePasses
-      ? await (await import("./scene-study.mjs")).studyBuild()
+      ? await (
+          await import("./scene-study.mjs")
+        ).studyBuild(through ? "corridor" : "scene")
       : (candidate ?? resolve("."));
-for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
+for (const launch of study
+  ? ["study"]
+  : crawl || through
+    ? ["new"]
+    : ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
     executablePath,
@@ -508,6 +517,11 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
         (await import("./scene-study.mjs")).instrumentPasses,
         traceGPU,
       );
+    if (through)
+      await page.evaluate(
+        (await import("./corridor.mjs")).followCorridor,
+        escaleritas,
+      );
     if (moving && !meetingName) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
@@ -526,7 +540,7 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       for (
         let sample = 0;
         passing ||
-        (escaleritas
+        (through || escaleritas
           ? !southBraking
           : sample < (crawl ? 37 : meetingName ? 13 : moving ? 8 : 5));
         sample++
@@ -561,6 +575,10 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
               await page.keyboard.up("w");
             }
           }
+        } else if (through) {
+          const state = await page.evaluate(() => window.corridor);
+          assert.ok(sample < 45, JSON.stringify(state));
+          southBraking = state.done;
         } else if (escaleritas) {
           const trip = await page.innerText("#modeNow");
           const km = trip.match(/([\d.,]+) km/)?.[1];
@@ -820,6 +838,16 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       assert.ok(spray.length > 0);
       assert.ok(spray.every((p) => !p.driving));
     }
+    if (through) {
+      const corridor = await page.evaluate(() => window.corridor);
+      console.log(JSON.stringify({ launch, corridor }));
+      assert.ok(
+        new Set(corridor.covered).size === 2 &&
+          corridor.done &&
+          corridor.maxError < 1.6 &&
+          corridor.changes.length >= 4,
+      );
+    }
     if (crawl) assert.equal(Number(await page.textContent("#speed")), 0);
     await page.keyboard.up("s");
     await page.keyboard.press("Escape");
@@ -840,7 +868,9 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       } else if (tunnel) {
         const distance = Number(report.match(/min · (\d+) m/)?.[1]);
         console.log(JSON.stringify({ launch, activeSamples, distance }));
-        if (escaleritas)
+        if (through)
+          assert.ok(distance > 615 && distance < 680 && activeSamples > 22);
+        else if (escaleritas)
           assert.ok(distance > 140 && distance < 205 && activeSamples >= 8);
         else assert.ok(distance > 43 && distance < 140);
       } else assert.match(report, /\b(?:1 frenada|2 frenadas) · /);

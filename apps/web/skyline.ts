@@ -10,6 +10,7 @@ import { silhouette } from "./ballena.ts";
 import { isWest, cemeteryRow } from "./matias.ts";
 import { gardenBuilding } from "./ponds.ts";
 import * as T from "three";
+import type { DepartureWindow } from "./sector-queue.ts";
 import type { Network, Point } from "../../core/network.ts";
 import { venueId } from "./venues.ts";
 import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
@@ -382,7 +383,11 @@ export class Skyline {
     });
     this.material.uniforms.gcMultisample = distanceCoverage(this.material);
   }
-  update(p: Point, load: (key: string) => Promise<number[][]>) {
+  update(
+    p: Point,
+    load: (key: string) => Promise<number[][]>,
+    departure?: DepartureWindow,
+  ) {
     const limit = this.material.uniforms.distanceLimit.value + 155;
     const cx = Math.floor(p.x / 1000),
       cz = Math.floor(p.z / 1000);
@@ -393,7 +398,7 @@ export class Skyline {
           Math.max(0, Math.abs(p.x - 1000 * x - 500) - 500),
           Math.max(0, Math.abs(p.z - 1000 * z - 500) - 500),
         );
-        if (d > limit) continue;
+        if (d > limit && !departure?.nearTile(x, z, limit)) continue;
         const k = x + "_" + z;
         const hasFile = this.net.meta.files["tiles/" + k + ".gz"];
         const city = x >= 38 && x < 54 && z >= 0 && z < 18;

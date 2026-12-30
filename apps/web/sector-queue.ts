@@ -1,3 +1,10 @@
+import {
+  edgeX,
+  firstZ,
+  lastZ,
+  southbound,
+  type Section,
+} from "../../core/gc23.ts";
 type Point = { x: number; z: number };
 const cell = (p: Point) => ({
   x: Math.floor(p.x / 160),
@@ -11,7 +18,13 @@ export class DepartureWindow {
   private initial?: Point;
   private next?: Point;
   private forward?: Point & { sign: number };
-  prepare(p: Point & { yaw: number }, motorway = false) {
+  private path: Point[] = [];
+  prepare(
+    p: Point & { yaw: number },
+    motorway = false,
+    sections?: Iterable<Section>,
+  ) {
+    this.path = [];
     this.initial = { x: p.x, z: p.z };
     this.next = cell({
       x: p.x + 12 * Math.cos(p.yaw),
@@ -25,6 +38,65 @@ export class DepartureWindow {
       motorway && Math.abs(dz) > 0.7
         ? { ...this.next, sign: Math.sign(dz) }
         : undefined;
+    if (!this.forward || !sections) return;
+    // Cover both shoulders, including lane changes at a diagonal grid
+    // crossing. Keep the two carriageways independent. No extra rows
+    // are requested once the car has left this set of centres.
+    const sign = this.forward.sign;
+    const visited = new Map<string, Point>();
+    for (const section of sections) {
+      if (southbound(section) !== sign > 0) continue;
+      const a = firstZ(section),
+        b = lastZ(section);
+      const n = Math.ceil((b - a) / 4);
+      for (let i = 0; i <= n; i++) {
+        const z = a + ((b - a) * i) / n;
+        if ((z - p.z) * sign < 0) continue;
+        for (const side of [-1, 1]) {
+          const pos = cell({ x: edgeX(section, z, side), z });
+          visited.set(pos.x + "_" + pos.z, pos);
+        }
+      }
+    }
+    this.path = [...visited.values()];
+  }
+  // The result only shrinks along the route, so travelling never starts
+  // a second burst of construction. Release sectors left behind.
+  window(x: number, z: number, radius: number) {
+    const sign = this.forward?.sign;
+    if (sign && this.path.some((p) => p.x === x && p.z === z)) {
+      this.path = this.path.filter((p) => (p.z - z) * sign >= 0);
+    } else {
+      this.path = [];
+    }
+    const cells = new Map<string, Point>();
+    const add = (cx: number, first: number, last: number) => {
+      for (let a = cx - radius; a <= cx + radius; a++)
+        for (let d = first; d <= last; d++)
+          cells.set(a + "_" + d, { x: a, z: d });
+    };
+    if (this.path.length) {
+      for (const p of this.path) add(p.x, p.z - radius, p.z + radius);
+    } else {
+      const rows = this.rows(x, z, radius);
+      add(x, rows.first, rows.last);
+    }
+    return cells;
+  }
+  // Skyline tiles are one kilometre wide. Include any tile that can
+  // enter the visible radius from any point of a future 160 m sector.
+  nearTile(x: number, z: number, limit: number) {
+    return this.path.some(
+      (p) =>
+        Math.hypot(
+          Math.max(0, Math.abs((p.x + 0.5) * 160 - (x + 0.5) * 1000) - 580),
+          Math.max(0, Math.abs((p.z + 0.5) * 160 - (z + 0.5) * 1000) - 580),
+        ) <= limit,
+    );
+  }
+
+  get alongMotorway() {
+    return this.path.length > 0;
   }
   rows(x: number, z: number, radius: number) {
     if (this.forward && (this.forward.x !== x || this.forward.z !== z))

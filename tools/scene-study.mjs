@@ -87,6 +87,13 @@ export async function studyBuild(profile = "scene") {
             ],
           ],
         };
+  if (profile === "corridor")
+    markers["drive.ts"] = [
+      [
+        "const surface = net.contactPlane(c, edge, spec);",
+        "window.corridorDrive?.(c,u,edge,spec);",
+      ],
+    ];
   const done = [];
   await build({
     base: "./",
