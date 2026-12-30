@@ -325,6 +325,9 @@ const promenade = pave([
   paseo(-11, -8.97),
   paseo(-3, -9.05),
   paseo(5.1, -8.95),
+  // Keep the square well inside the apron before tapering to the junction.
+  paseo(7.36, -9.43),
+  paseo(8.96, -9.43),
   paseoJoin(-5.3),
   // Join the existing kerb from behind. Its cap extends 1.79 m
   // towards the garden. Keep the apron beneath the last 20 cm.

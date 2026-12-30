@@ -67,7 +67,7 @@ test("La luz cubre el parque, la miniglorieta y Valeriano con los ejes y cotas d
   assert.ok(sample(valeriano) < 25);
   assert.ok(sample(pilarPoint(0, 0)) < 15);
   assert.ok(sample(pilarPoint(-30, 15)) > 105);
-  assert.equal(parkPalms.length, 6);
+  assert.equal(parkPalms.length, 8);
   for (const [a, b, , r] of parkPalms) {
     const p = pilarPoint(a, b);
     const patch = canopyShade(
