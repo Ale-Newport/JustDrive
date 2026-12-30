@@ -52,6 +52,43 @@ const menuMarkers = {
     ["this.meta = meta;", 'performance.mark("jd-menu-map-parsed");'],
   ],
 };
+// Stringified into the diagnostic build. The timer excludes the scan.
+function verifyPanels(g, attributes, ids, size, count, ms) {
+  const stats = (window.panelStats ??= {
+    batches: 0,
+    triangles: 0,
+    vertices: 0,
+    unique: 0,
+    source: 0,
+    packed: 0,
+    ms: 0,
+    maxMs: 0,
+  });
+  stats.batches++;
+  stats.ms += ms;
+  stats.maxMs = Math.max(stats.maxMs, ms);
+  stats.triangles += count / 3;
+  stats.vertices += count;
+  stats.unique += size;
+  stats.packed += ids.byteLength;
+  for (const [name, old] of attributes) {
+    const a = g.attributes[name];
+    stats.source += old.array.byteLength;
+    stats.packed += a.array.byteLength;
+    if (
+      a.itemSize !== old.itemSize ||
+      a.normalized !== old.normalized ||
+      a.array.constructor !== old.array.constructor
+    )
+      throw Error("Formato de atributo distinto " + name);
+    const n = a.itemSize;
+    for (let j = 0; j < count; j++)
+      for (let k = 0; k < n; k++)
+        if (old.array[j * n + k] !== a.array[ids[j] * n + k])
+          throw Error("Vértice distinto " + name + " " + j);
+  }
+}
+
 export async function studyBuild(profile = "scene") {
   const app = mkdtempSync(resolve(".cache/study-"));
   const outDir = resolve(app, "dist");
@@ -87,6 +124,27 @@ export async function studyBuild(profile = "scene") {
             ],
           ],
         };
+  // The park exclusion study addresses the original ranges of Pilar's
+  // furniture by vertex number. Only this diagnostic needs those ranges.
+  if (profile === "filter")
+    markers["world.ts"].push(
+      [
+        "if (!travelling) packPanels(mesh.geometry);\n      divideStreet(mesh);",
+        "if(!props.park)",
+      ],
+      ["divideStreet(mesh);", "if(!props.park)"],
+    );
+  if (profile === "panels")
+    markers["pack-panels.ts"] = [
+      [
+        "const count = g.attributes.position.count;",
+        `const before=performance.now();`,
+      ],
+      [
+        "g.setIndex(new T.BufferAttribute(ids, 1));",
+        `(${verifyPanels})(g, attributes, ids, size, count, performance.now()-before);`,
+      ],
+    ];
   if (profile === "corridor")
     markers["drive.ts"] = [
       [

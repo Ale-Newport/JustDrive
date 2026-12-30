@@ -109,6 +109,11 @@ const study = process.argv.includes("--study")
   ? await import("./scene-study.mjs")
   : null;
 const cabinStudy = process.argv.includes("--cabin");
+const panelStudy = process.argv.includes("--panels");
+assert.ok(
+  !panelStudy || (study && !cabinStudy),
+  "Usa --panels con --study y sin --cabin",
+);
 assert.ok(
   !cabinStudy || (study && moving && !process.argv.includes("--low")),
   "Usa --cabin con --study y --moving o --mall en Alta",
@@ -145,7 +150,9 @@ if (candidateArg !== -1) {
   console.log(JSON.stringify({ candidate: pkg.version, entry }));
 }
 const directory = study
-  ? await study.studyBuild()
+  ? await study.studyBuild(
+      panelStudy ? "panels" : cabinStudy ? "scene" : "filter",
+    )
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
     : tracePasses
@@ -478,6 +485,10 @@ for (const launch of study
       if (cabinStudy) {
         const { studyCabin } = await import("./study-cabin.mjs");
         await studyCabin(page, process.argv.includes("--night"));
+      } else if (panelStudy) {
+        const panels = await page.evaluate(() => window.panelStats);
+        console.log(JSON.stringify({ panels }));
+        assert.ok(panels?.batches > 0 && panels.packed < panels.source);
       } else await study.measureScene(page);
       continue;
     }

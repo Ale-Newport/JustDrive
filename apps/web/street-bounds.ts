@@ -74,21 +74,26 @@ export function streetBounds(mesh: T.Mesh, windMargin = 0) {
 export function divideStreet(mesh: T.Mesh, span = 72) {
   const g = mesh.geometry,
     p = g.getAttribute("position");
-  if (g.index || g.groups.length || p.count < 90000) return;
+  const index = g.index?.array,
+    count = index?.length ?? p.count;
+  if (g.groups.length || count < 90000) return;
   const cells = new Map<number, { ids: number[]; box: T.Box3 }>();
   const a = new T.Vector3(),
     b = new T.Vector3(),
     c = new T.Vector3();
-  for (let i = 0; i < p.count; i += 3) {
-    a.fromBufferAttribute(p, i);
-    b.fromBufferAttribute(p, i + 1);
-    c.fromBufferAttribute(p, i + 2);
+  for (let i = 0; i < count; i += 3) {
+    const ia = index ? index[i] : i,
+      ib = index ? index[i + 1] : i + 1,
+      ic = index ? index[i + 2] : i + 2;
+    a.fromBufferAttribute(p, ia);
+    b.fromBufferAttribute(p, ib);
+    c.fromBufferAttribute(p, ic);
     const x = Math.floor((a.x + b.x + c.x) / (3 * span)),
       z = Math.floor((a.z + b.z + c.z) / (3 * span));
     const key = x * 65536 + z;
     let cell = cells.get(key);
     if (!cell) cells.set(key, (cell = { ids: [], box: new T.Box3() }));
-    cell.ids.push(i, i + 1, i + 2);
+    cell.ids.push(ia, ib, ic);
     cell.box.expandByPoint(a).expandByPoint(b).expandByPoint(c);
   }
   if (cells.size < 2) return;

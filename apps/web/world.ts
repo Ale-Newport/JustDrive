@@ -395,6 +395,7 @@ import {
 import { lateralSpace, falla } from "../../core/formation.ts";
 import { hoyaBay, offset, type Bay, type Parked } from "../../core/parking.ts";
 import * as T from "three";
+import { packPanels } from "./pack-panels.ts";
 import { streetBounds, divideStreet } from "./street-bounds.ts";
 import { strFromU8 } from "fflate";
 import { ledges, slitHeight } from "../../core/ledges.ts";
@@ -2245,7 +2246,7 @@ export class World {
       if (!this.pending.has(k))
         this.pending.set(
           k,
-          this.make(a, d)
+          this.make(a, d, travelling)
             .then((g) => {
               if (!g) return;
               if (this.closed || !this.needed.has(k)) {
@@ -2349,6 +2350,7 @@ export class World {
         park.material.addEventListener("dispose", () => shade.map.dispose());
       this.park.name = "Parque Juan Pablo II";
       this.park.castShadow = this.quality > 0;
+      if (!travelling) packPanels(this.park.geometry);
       divideStreet(this.park, 90);
       this.root.add(this.park);
     } else if (!parkLocal && this.park) {
@@ -2444,6 +2446,7 @@ export class World {
           this.venues = model.mesh(undefined, undefined, true);
           this.venues.name = "Ciudad Deportiva de Siete Palmas";
           this.venues.castShadow = true;
+          if (!travelling) packPanels(this.venues.geometry);
           divideStreet(this.venues, 125);
           this.lamps.set("venues", [...model.lamps, ...track.lamps]);
           this.root.add(this.venues);
@@ -2465,7 +2468,7 @@ export class World {
     if (!this.closed && generation === this.generation)
       this.skyline?.update(p, (k) => this.tile(k), this.departure);
   }
-  async make(cx: number, cz: number) {
+  async make(cx: number, cz: number, travelling = false) {
     const originX = cx * size,
       originZ = cz * size,
       net = this.net,
@@ -2785,6 +2788,9 @@ export class World {
         this.shopReflection,
       );
       mesh.castShadow = true;
+      // Compact only while the loading screen is up. New sectors in
+      // motion have a tight CPU budget and keep their original triangles.
+      if (!travelling) packPanels(mesh.geometry);
       const rows = previews.get(batch);
       if (rows && batch.xyz.length > 9000) {
         const small = new Batch(sky, this.lamps);
@@ -2800,6 +2806,7 @@ export class World {
             undefined,
             this.shopReflection,
           );
+          if (!travelling) packPanels(preview.geometry);
           group.add(new StreetDetail(mesh, preview));
           continue;
         }
@@ -4648,6 +4655,7 @@ export class World {
       props.architecture = true;
       const mesh = props.mesh(undefined, undefined, false, !!this.skyline);
       mesh.castShadow = true;
+      if (!travelling) packPanels(mesh.geometry);
       divideStreet(mesh);
       group.add(mesh);
     }
