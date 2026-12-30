@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Frenada en mojado · JustDrive</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101b22;
+      color: #e8f4ef;
+      font:
+        16px/1.53 -apple-system,
+        system-ui,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      width: min(1120px, 94%);
+      margin: 2rem auto;
+    }
+    header,
+    nav,
+    .legend,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8em;
+      flex-wrap: wrap;
+    }
+    a {
+      color: #65dfc8;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+    header {
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 3.8rem);
+      line-height: 1.04;
+      margin: 1.3em 0 0.4em;
+      letter-spacing: -0.043em;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 0.5rem 0;
+    }
+    p {
+      color: #b4c6ce;
+      margin: 0.6em 0 1.4em;
+      max-width: 76ch;
+    }
+    section {
+      border: 1px solid #35454e;
+      background: #162631;
+      border-radius: 1rem;
+      margin: 1.25rem 0;
+      padding: clamp(0.8rem, 2.4vw, 2rem);
+    }
+    button,
+    select {
+      border-radius: 0.5em;
+      border: 1px solid #486671;
+      font: inherit;
+      color: #fff;
+      background: #14222c;
+      padding: 0.45em 0.7em;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] {
+      color: #10232b;
+      background: #70edd5;
+      border-color: #70edd5;
+    }
+    select {
+      max-width: 100%;
+    }
+    label {
+      color: #bcd3dc;
+    }
+    select,
+    output {
+      display: block;
+      color: white;
+    }
+    output {
+      font-size: 1.24rem;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      accent-color: #70edd5;
+      margin: 1em 0;
+      cursor: ew-resize;
+    }
+    nav {
+      justify-content: start;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      touch-action: pan-y;
+    }
+    .legend {
+      justify-content: start;
+      font-size: 0.92em;
+    }
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: #67dec6;
+    }
+    .legend span + span::before {
+      background: #ffbc7d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1em;
+      border-top: 1px solid #34515f;
+      padding-top: 1em;
+      margin-top: 1em;
+      color: #a6c2ce;
+    }
+    @media (max-width: 680px) {
+      main {
+        margin: 1em auto;
+      }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        font-size: 0.92rem;
+      }
+      .controls label {
+        width: 100%;
+      }
+      select {
+        width: 100%;
+      }
+      header {
+        font-size: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span>JustDrive &nbsp; / &nbsp; GC-23</span
+      ><a href="Inicio.html">Volver a la guía</a>
+    </header>
+    <h1>Frenada en mojado</h1>
+    <p>
+      El volante hace una pequeña corrección mientras el coche se acerca al paso
+      inferior. Elige hacia dónde empieza el giro y compara la distancia hasta
+      detenerse con dos espesores de agua. Ambos ensayos parten del mismo estado
+      al pisar el freno.
+    </p>
+    <nav aria-label="Sentido inicial del giro">
+      <button aria-pressed="true">Izquierda</button
+      ><button aria-pressed="false">Derecha</button>
+    </nav>
+    <section>
+      <h2>Escaleritas · Urbano</h2>
+      <p id="info"></p>
+      <div class="legend">
+        <span>0,8 mm de agua</span><span>1,5 mm de agua</span>
+      </div>
+      <svg
+        id="chart"
+        role="img"
+        aria-label="Distancia en metros según el porcentaje de pedal"
+      ></svg>
+      <label for="pedal">Presión de pedal <strong id="percent"></strong></label>
+      <input id="pedal" type="range" min="0" max="32" value="16" step="1" />
+      <div class="grid" id="reading" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Los dos pasos inferiores</h2>
+      <p>
+        Compara los 12 coches al entrar y salir por cada boca. Cada número de
+        tramo identifica una arista del grafo de circulación del simulador.
+      </p>
+      <div class="controls">
+        <label>Tramo<select id="portal"></select></label
+        ><label>Modelo<select id="car"></select></label
+        ><label
+          >Pedal<select id="brake">
+            <option value="0.82">82 %</option>
+            <option value="1">100 %</option>
+          </select></label
+        >
+      </div>
+      <div class="grid" id="result" aria-live="polite"></div>
+      <p id="safety"></p>
+    </section>
+    <p id="method"></p>
+    <p>
+      La contribución del control de giro se estima intercambiando el historial
+      de presión entre ensayos. El signo indica si añade o resta distancia. Los
+      espesores se refieren a la película inicial. El agua cambia al pasar los
+      otros coches. Son resultados de simulación, pendientes de mediciones
+      instrumentadas en la carretera.
+    </p>
+  </main>
+  <script>
+    const data = PEDAL_RESULTS;
+    const by = (id) => document.getElementById(id);
+    const fmt = (n, d = 2) =>
+      n.toLocaleString("es-ES", {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+      });
+    const buttons = [...document.querySelectorAll("button")];
+    let sign = -1;
+    const read = (t) =>
+      [
+        ["Con 0,8 mm", fmt(t.distance[0], 3) + " m"],
+        ["Con 1,5 mm", fmt(t.distance[1], 3) + " m"],
+        ["Diferencia", fmt(t.delta) + " cm"],
+        ["Control de giro", fmt(t.relief) + " cm"],
+      ]
+        .map(
+          ([label, v]) => "<div>" + label + "<output>" + v + "</output></div>",
+        )
+        .join("");
+    for (const start of new Set(data.fleet.map((r) => r.start)))
+      by("portal").add(new Option(String(start), start));
+    for (const row of data.fleet.filter(
+      (t) => t.start === 56649 && t.sign === 1 && t.pedal === 0.82,
+    ))
+      by("car").add(new Option(row.car, row.index));
+    by("car").value = "2";
+    function show() {
+      const band = data.band
+        .filter((t) => t.sign === sign)
+        .sort((a, b) => a.pedal - b.pedal);
+      const n = Number(by("pedal").value);
+      const t = band[n];
+      by("reading").innerHTML = read(t);
+      by("percent").textContent = fmt(t.pedal * 100) + " %";
+      by("pedal").setAttribute("aria-valuetext", fmt(t.pedal * 100) + " %");
+      const step =
+        sign === -1 ? data.summary.leftStepCm : data.summary.rightStepCm;
+      by("info").textContent =
+        "La velocidad al iniciar la frenada es de " +
+        fmt(t.speed) +
+        " km/h. Entre posiciones consecutivas del pedal, separadas por 0,25 puntos porcentuales, la distancia cambia como máximo " +
+        fmt(step) +
+        " cm.";
+      const k = +by("portal").value,
+        car = +by("car").value;
+      const f = data.fleet.find(
+        (r) =>
+          r.start === k &&
+          r.index === car &&
+          r.pedal === +by("brake").value &&
+          r.sign === sign,
+      );
+      by("result").innerHTML = read(f);
+      by("safety").textContent =
+        "El coche empieza a frenar a " +
+        fmt(f.speed) +
+        " km/h. La separación mínima de las carrocerías entre las dos pasadas es de " +
+        fmt(f.gap) +
+        " m.";
+      const g = by("chart"),
+        w = Math.max(240, g.clientWidth),
+        h = w > 550 ? 302 : 235;
+      g.setAttribute("viewBox", "0 0 " + w + " " + h);
+      const x = (i) => 49 + ((w - 68) * i) / 32;
+      const distances = data.band.flatMap((t) => t.distance);
+      const low = Math.floor(Math.min(...distances) * 10) / 10;
+      const high = Math.ceil(Math.max(...distances) * 10) / 10;
+      const y = (d) => h - 32 - ((d - low) / (high - low)) * (h - 57);
+      const axis = (a, b, c, d) =>
+        '<line x1="' +
+        a +
+        '" y1="' +
+        b +
+        '" x2="' +
+        c +
+        '" y2="' +
+        d +
+        '" stroke="#43616f"/>';
+      const label = (a, b, text) =>
+        '<text fill="#b9c9d2" font-size="12" x="' +
+        a +
+        '" y="' +
+        b +
+        '" text-anchor="middle">' +
+        text +
+        "</text>";
+      let svg = axis(x(n), 18, x(n), h - 32);
+      for (let i = 0; i <= 4; i++) {
+        const v = low + ((high - low) * i) / 4;
+        svg +=
+          axis(x(0), y(v), x(32), y(v)) +
+          label(21, y(v) + 4, fmt(v)) +
+          label(x(i * 8), h - 9, 78 + i * 2 + "%");
+      }
+      for (const [j, color] of ["#67dec6", "#ffbc7d"].entries()) {
+        svg +=
+          '<polyline stroke="' +
+          color +
+          '" fill="none" stroke-width="2.5" points="' +
+          band.map((r, i) => x(i) + "," + y(r.distance[j])).join(" ") +
+          '"/>';
+        svg +=
+          '<circle cx="' +
+          x(n) +
+          '" cy="' +
+          y(t.distance[j]) +
+          '" r="5" stroke="#13232c" stroke-width="2" fill="' +
+          color +
+          '"/>';
+      }
+      g.innerHTML = svg;
+    }
+    buttons.forEach(
+      (b, j) =>
+        (b.onclick = () => {
+          sign = 2 * j - 1;
+          buttons.forEach((k) =>
+            k.setAttribute("aria-pressed", String(k === b)),
+          );
+          show();
+        }),
+    );
+    by("chart").onclick = (e) => {
+      const r = by("chart").getBoundingClientRect();
+      by("pedal").value = Math.round(
+        ((e.clientX - r.left - 49) * 32) / (Math.max(240, r.width) - 68),
+      );
+      show();
+    };
+    for (const el of document.querySelectorAll("input,select"))
+      el.oninput = show;
+    by("method").textContent =
+      "Se ejecutaron " +
+      fmt(data.summary.brakes, 0) +
+      " frenadas, agrupadas en " +
+      data.summary.pairs +
+      " comparaciones de 34 pasadas. Cada comparación incluye dos referencias y ensayos intermedios que aíslan los efectos del agua, la presión y el control de giro.";
+    window.addEventListener("resize", show);
+    show();
+  </script>
+</html>
