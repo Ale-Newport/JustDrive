@@ -132,6 +132,37 @@ if(abs(gcPane.z)>.005){
   #endif
   float lit=(tagged?gcDusk:1.-day)*step(tagged?.76:.70,hash2(roomKey+vec2(77.,29.)));
   vec3 interior=mix(vec3(.11,.091,.074),vec3(.043,.061,.077),variant)*shade;
+  if(tagged && fade>0.){
+    // Separate the screen, cabinet and floor lamp from the back wall.
+    // Stop rays at a return or ceiling so nothing leaks across flats.
+    float soft=clamp(.004+.0009*length(vViewPosition)/max(.26,facing),.007,.086);
+    float handGC=variant>.5?1.:-1.;
+    vec2 tv=point+ray*2.83;
+    float backGC=step(2.83,depth);
+    float screen=backGC*(1.-smoothstep(.0,soft,max(abs(tv.x+.31*handGC)-.622,abs(tv.y+.155)-.34)));
+    vec3 screenTone=mix(vec3(.006,.010,.014),vec3(.069,.129,.151),smoothstep(.61,.88,variant)*(.38+.55*smoothstep(-.4,.15,tv.y)));
+    interior=mix(interior,screenTone+.018*max(.0,tv.y),screen);
+    vec2 wood=point+ray*2.51;
+    float cabinet=max(abs(wood.x+.31*handGC)-.88,abs(wood.y+.833)-.282);
+    float joinery=smoothstep(.004,.01+soft,abs(fract((wood.x+.31*handGC)*1.71+.5)-.5));
+    vec3 oak=mix(vec3(.21,.132,.071),vec3(.061,.083,.086),variant)*(.72+.28*joinery);
+    interior=mix(interior,oak*(.37+.53*lit),step(2.51,depth)*(1.-smoothstep(.0,soft,cabinet)));
+    vec2 lamp=point+ray*(1.15+.66*variant);
+    lamp.x-=handGC*(.81+.22*variant);
+    float zShade=lamp.y-.245;
+    float cone=max(abs(zShade)-.178,abs(lamp.x)-.24+.32*zShade);
+    float stem=max(abs(lamp.x)-.014,abs(lamp.y+.66)-.73);
+    float inRoom=step(1.15+.66*variant,depth);
+    interior=mix(interior,vec3(.043,.029,.016),inRoom*(1.-smoothstep(.0,soft,stem)));
+    float shadeGC=inRoom*(1.-smoothstep(.0,soft,cone));
+    vec3 paper=mix(vec3(.26,.196,.12),vec3(.237,.292,.29),variant);
+    interior=mix(interior,paper*.71,shadeGC);
+    // Light the same objects as the room, maintaining silhouettes at night.
+    shade*=1.-.86*screen-.67*inRoom*(1.-smoothstep(.0,soft,stem));
+    shade+=shadeGC*1.83;
+    float hem=1.-smoothstep(.016,.03+soft,abs(curtain.y+.49-.033*sin(curtain.x*9.)));
+    fibres*=1.-.4*hem;
+  }
   interior=mix(interior,vec3(.188,.164,.135)*fibres,cloth*.69);
   interior*=.25+.75*day;
   vec3 bulb=tagged&&variant>.93?vec3(.56,.71,.83):vec3(.94,.509,.195);

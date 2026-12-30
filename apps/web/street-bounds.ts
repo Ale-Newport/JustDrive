@@ -29,13 +29,40 @@ export function streetBounds(mesh: T.Mesh, windMargin = 0) {
     for (const area of areas.values())
       boxes.push(area.expandByScalar(windMargin));
   } else boxes.push(base.clone().expandByScalar(windMargin));
-  const world = new T.Box3();
+  // Most street meshes share only a translation. Transform their bounds
+  // once per floating origin, not again for each mirror, sun, headlight
+  // or cube face. Preserve the general path for rotated and scaled props.
+  const projected = boxes.map(() => new T.Box3());
+  const last = new T.Matrix4();
+  const shift = new T.Vector3();
+  let ready = false;
   mesh.intersectsFrustum = function (frustum) {
     // The default sphere excludes vertex motion, so use it only on fixed meshes.
     if (!windMargin && !frustum.intersectsObject(this)) return false;
-    for (const box of boxes)
-      if (frustum.intersectsBox(world.copy(box).applyMatrix4(this.matrixWorld)))
-        return true;
+    const m = this.matrixWorld;
+    if (!ready || !last.equals(m)) {
+      last.copy(m);
+      ready = true;
+      const e = m.elements;
+      const translated =
+        e[0] === 1 &&
+        e[5] === 1 &&
+        e[10] === 1 &&
+        e[1] === 0 &&
+        e[2] === 0 &&
+        e[4] === 0 &&
+        e[6] === 0 &&
+        e[8] === 0 &&
+        e[9] === 0;
+      if (translated) shift.setFromMatrixPosition(m);
+      for (let j = 0; j < boxes.length; j++) {
+        const w = projected[j].copy(boxes[j]);
+        if (translated) w.translate(shift);
+        else w.applyMatrix4(m);
+      }
+    }
+    for (let j = 0; j < projected.length; j++)
+      if (frustum.intersectsBox(projected[j])) return true;
     return false;
   };
 }

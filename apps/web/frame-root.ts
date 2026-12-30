@@ -40,3 +40,20 @@ export class FrameRoot extends Group {
     this.current = this.sharing;
   }
 }
+
+// A reserve sector can remain in memory for several hundred metres on
+// the GC-23. Three still propagates parent transforms into hidden groups.
+// Only defer traversal for whole hidden sectors. Rebase all descendants
+// before the first active view, even when the parent is now stationary.
+export class StreetSector extends Group {
+  private sleeping = false;
+
+  override updateMatrixWorld(force?: boolean) {
+    if (!this.visible) {
+      this.sleeping = true;
+      return;
+    }
+    super.updateMatrixWorld(force || this.sleeping);
+    this.sleeping = false;
+  }
+}

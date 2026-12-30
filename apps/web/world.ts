@@ -1,3 +1,4 @@
+import { StreetSector } from "./frame-root.ts";
 import {
   entranceMesh,
   entranceType,
@@ -333,6 +334,7 @@ import {
   signalWalk,
   frontage,
   balconyTrim,
+  railGarden,
   balconyScreen,
   balconyShade,
   shutterFrame,
@@ -1598,6 +1600,7 @@ export function building(
             const y = top - 2.63 - row * 3.15;
             const out = exterior * 0.69;
             balconySlab(x, y, out);
+            railGarden(b, f, x, y, exterior, houseKey, i, row, false);
             balconyScreen(b, f, x, y, exterior, houseKey, i, row, false);
             balconyShade(b, f, x, y, exterior, houseKey, i, row, false);
             for (const d of [-0.95, 0, 0.95])
@@ -1891,6 +1894,7 @@ export function building(
             0xb39d80,
           );
         }
+        railGarden(b, f, x, y, sign, houseKey, i, row, true);
         balconyTrim(b, f, x, y, sign, houseKey, i, row);
         balconyScreen(b, f, x, y, sign, houseKey, i, row, true);
         balconyShade(b, f, x, y, sign, houseKey, i, row, true);
@@ -2465,7 +2469,7 @@ export class World {
       originZ = cz * size,
       net = this.net,
       H = this.height,
-      group = new T.Group();
+      group = new StreetSector();
     const inside = (x: number, z: number) =>
       x >= originX && x < originX + size && z >= originZ && z < originZ + size;
     const tiles: Promise<number[][]>[] = [];

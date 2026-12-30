@@ -226,3 +226,33 @@ test("en la carga de la GC-23 cada formato de calle llega al espejo y se recuper
     initial,
   );
 });
+
+test("Cada espejo y foco reutiliza la caja sólo mientras no cambie la transformación del sector", () => {
+  const mesh = new T.Mesh(new T.BoxGeometry(31, 2, 8));
+  streetBounds(mesh, 0.04);
+  const box = mesh.geometry.boundingBox!.clone().expandByScalar(0.04);
+  const cams = [
+    new T.PerspectiveCamera(43, 1.3, 0.15, 113),
+    new T.OrthographicCamera(-12, 12, 8, -8, 0.1, 80),
+  ];
+  cams[1].rotation.y = 0.9;
+  const views = cams.map(sight);
+  let yes = 0;
+  for (let i = 0; i < 600; i++) {
+    mesh.position.set(
+      45 * Math.cos(i * 0.108),
+      7 * Math.sin(i * 0.08),
+      34 * Math.sin(i * 0.12) - 9,
+    );
+    mesh.rotation.set(i % 4 === 0 ? 0.8 : 0, i % 5 === 0 ? i * 0.08 : 0, 0);
+    mesh.scale.set(1, i % 7 === 0 ? 1.8 : 1, 1);
+    mesh.updateMatrixWorld();
+    const w = box.clone().applyMatrix4(mesh.matrixWorld);
+    for (const f of [...views, views[0]]) {
+      const visible = f.intersectsBox(w);
+      assert.equal(mesh.intersectsFrustum(f), visible);
+      if (visible) yes++;
+    }
+  }
+  assert.ok(yes > 100 && yes < 1700);
+});

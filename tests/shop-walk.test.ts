@@ -22,6 +22,7 @@ import { frame, at } from "../core/light-frame.ts";
 import { boulevards } from "../core/mall.ts";
 import {
   balconyTrim,
+  railGarden,
   balconyScreen,
   balconyShade,
   treeWell,
@@ -426,4 +427,42 @@ test("Hoya y Felo · las juntas mantienen la estación al doblar el bisel y baja
     assert.ok(faces > 200 && points.size < 0.6 * faces);
     g.dispose();
   }
+});
+
+test("Hoya · las jardineras de barandilla se apoyan a ambos lados, sin invadir el vidrio ni coincidir con una pantalla", () => {
+  const f = (u: number, h: number, d: number): [number, number, number] => [
+    u,
+    h,
+    d,
+  ];
+  let total = 0;
+  for (let seed = 0; seed < 128; seed++) {
+    const garden = (side: number, detail: boolean) => {
+      const b = new Batch();
+      railGarden(b, f, 0, 0, side, seed, 2, 1, detail);
+      return b.xyz;
+    };
+    const full = garden(1, true),
+      reverse = garden(-1, true),
+      small = garden(1, false);
+    assert.equal(full.length, reverse.length);
+    assert.equal(full.length === 0, small.length === 0);
+    if (!full.length) continue;
+    const screen = new Batch();
+    balconyScreen(screen, f, 0, 0, 1, seed, 2, 1, true);
+    assert.equal(screen.xyz.length, 0);
+    assert.ok(full.length / 9 <= 150 && small.length / 9 <= 84);
+    for (let i = 0; i < full.length; i += 3) {
+      const [u, h, d] = full.slice(i, i + 3);
+      assert.ok(
+        Math.abs(u) < 0.79 && h > 0.27 && h < 1.19 && d >= 0.63 && d < 1.08,
+      );
+      assert.equal(reverse[i], u);
+      assert.equal(reverse[i + 1], h);
+      assert.equal(reverse[i + 2], -d);
+    }
+    assert.deepEqual(full.slice(0, 72), small.slice(0, 72));
+    total++;
+  }
+  assert.ok(total > 16 && total < 32);
 });

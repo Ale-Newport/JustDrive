@@ -856,6 +856,140 @@ export function shutterFrame(
   }
 }
 
+// Suspended troughs on a subset of the open grilles. A single key is
+// used in the close and compact batches. Never share a railing with a
+// privacy screen or place a second trough over a floor planter.
+export function railGarden(
+  b: Batch,
+  f: Frame,
+  x: number,
+  y: number,
+  side: number,
+  seed: number,
+  bay: number,
+  floor: number,
+  detail: boolean,
+) {
+  const key = Math.imul(seed + (bay + floor * 32) * 1024, 0x9e3779b1) >>> 0;
+  if (key >>> 28 < 10 || key >>> 28 > 12) return;
+  const centre = (key & 0x20000 ? 1 : -1) * 0.172;
+  const p = (u: number, h: number, d: number) =>
+    f(x + centre + u, y + h, side * d);
+  const clay = [0xad573c, 0x6a8276, 0xc0ad8e, 0x894834][(key >>> 14) & 3];
+  const bloom = [0xd43559, 0xe47558, 0xf2e5c4, 0xbe2260][(key >>> 18) & 3];
+  const leaf = [0x47632e, 0x334f25, 0x709342, 0x55803c];
+  // Sloping body, rim, cheeks and damp soil. Feet sit on iron hooks.
+  b.quad(
+    p(-0.425, 0.604, 0.917),
+    p(0.425, 0.604, 0.917),
+    p(0.465, 0.843, 0.965),
+    p(-0.465, 0.843, 0.965),
+    clay,
+  );
+  b.quad(
+    p(-0.466, 0.81, 0.97),
+    p(0.466, 0.81, 0.97),
+    p(0.466, 0.853, 0.97),
+    p(-0.466, 0.853, 0.97),
+    clay,
+  );
+  b.quad(
+    p(-0.46, 0.836, 0.716),
+    p(-0.46, 0.836, 0.962),
+    p(0.46, 0.836, 0.962),
+    p(0.46, 0.836, 0.716),
+    0x413526,
+  );
+  b.quad(
+    p(-0.425, 0.604, 0.715),
+    p(0.425, 0.604, 0.715),
+    p(0.425, 0.604, 0.917),
+    p(-0.425, 0.604, 0.917),
+    0x623d30,
+  );
+  for (const s of [-1, 1]) {
+    b.quad(
+      p(s * 0.425, 0.604, 0.715),
+      p(s * 0.425, 0.604, 0.917),
+      p(s * 0.465, 0.843, 0.965),
+      p(s * 0.465, 0.843, 0.715),
+      clay,
+    );
+    if (!detail) continue;
+    const u = s * 0.302;
+    for (const [z, h, Z, H] of [
+      [0.64, 0.899, 0.724, 0.899],
+      [0.724, 0.899, 0.707, 0.597],
+      [0.707, 0.597, 0.932, 0.597],
+      [0.932, 0.597, 0.955, 0.712],
+    ])
+      b.quad(
+        p(u - 0.014, h, z),
+        p(u + 0.014, h, z),
+        p(u + 0.014, H, Z),
+        p(u - 0.014, H, Z),
+        0x393e3d,
+      );
+  }
+  // Folded leaves project over the rim at the same stations in both LODs.
+  let state = key;
+  const rand = () =>
+    (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  for (let i = 0; i < 8; i++) {
+    const u = (i - 3.5) * 0.117,
+      h = 0.945 + 0.148 * rand(),
+      wind = 0.086 * (rand() - 0.5);
+    const length = 0.12 + 0.47 * rand();
+    const hue = leaf[(i + (key >>> 12)) & 3];
+    const q = p(u + wind, h, 0.868);
+    b.tri(p(u - 0.124, 0.829, 0.773), p(u + 0.127, 0.825, 0.922), q, hue);
+    b.tri(
+      p(u - 0.126, 0.84, 0.931),
+      p(u + 0.117, 0.831, 0.809),
+      p(u - wind, h - 0.02, 0.925),
+      leaf[(i + 2) & 3],
+    );
+    if (i % 3 !== 1) {
+      const from = p(u, 0.93, 0.878),
+        lip = p(u + wind, 0.891, 1.008);
+      b.tri(from, p(u - 0.09, 0.881, 0.985), lip, hue);
+      b.tri(
+        p(u - 0.09, 0.882, 0.985),
+        lip,
+        p(u - 0.036, 0.892 - length, 1.021),
+        hue,
+      );
+      if (detail)
+        for (let j = 0; j < 5; j++) {
+          const a = j * 0.18,
+            dir = j % 2 ? 1 : -1,
+            z = 1.018 + 0.016 * a;
+          const v = 0.88 - length * a;
+          const l = p(u - 0.033, v, z),
+            tip = p(
+              u - 0.035 + dir * (0.078 - 0.025 * a),
+              v - 0.069,
+              z + 0.036,
+            );
+          b.tri(l, tip, p(u - 0.032, v - 0.068, z + 0.005), leaf[(i + j) & 3]);
+        }
+    }
+    if (((key >>> i) & 1) === 0 && i % 2) continue;
+    const o = p(u + wind, h + 0.005, 0.918);
+    const n = detail ? 7 : 4;
+    const petal = (j: number) => {
+      const a = (2 * Math.PI * j) / n,
+        r = j % 2 ? 0.052 : 0.07;
+      return p(
+        u + wind + r * Math.sin(a),
+        h + r * Math.cos(a),
+        0.89 + 0.017 * Math.cos(a),
+      );
+    };
+    for (let j = 0; j < n; j++) b.tri(o, petal(j), petal(j + 1), bloom);
+  }
+}
+
 // Small objects only in the close façade batch.
 export function balconyTrim(
   b: Batch,

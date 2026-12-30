@@ -1136,6 +1136,31 @@ if(gcPane.z>.005){
     if(bay.y<.132)room=metalGC*(.22+.58*step(.048,bay.y));
     room*=.63+.37*smoothstep(.05,1.56,bay.y);
   }
+  // Three spun-metal pendants per fitted display. Intersect the actual
+  // ceiling and partition before projecting each pair of shades. Keep
+  // the central entrance and the full-height shelves clear.
+  if(fitted && roof>3.18 && length(vViewPosition)<86.){
+    float fixtureDepth=1.89+.31*v;
+    vec2 lightBay=p+fixtureDepth*ray;
+    float across=abs(lightBay.x-mid);
+    if(depth>fixtureDepth && across>1.14 && across<3.96){
+      float i=floor((across-1.14)/.94);
+      float centre=1.61+i*.94;
+      float hanging=hash2(vec2(shop+11.,i+sign(lightBay.x-mid)*2.));
+      vec2 lens=vec2(across-centre,lightBay.y-(2.31+.46*hanging));
+      float a=clamp(px*.65,.006,.12);
+      float bodyGC=max(abs(lens.y-.105)-.105,abs(lens.x)-.235+.78*lens.y);
+      float halo=length(lens*vec2(1.,1.62));
+      float wire=max(abs(lens.x)-.009,.193-lens.y);
+      float socketGC=max(abs(lens.x)-.052,abs(lens.y-.23)-.061);
+      float bowl=max(abs(lens.x)-.219,abs(lens.y+.024)-.029);
+      vec3 bronze=mix(vec3(.32,.132,.064),vec3(.069,.126,.127),v);
+      float sheenGC=.48+.35*cos(lens.x*12.)+.93*exp(-abs(lens.x+.064)*39.);
+      room=mix(room,vec3(.034,.031,.029),1.-smoothstep(-a,a,min(wire,socketGC)));
+      room=mix(room,bronze*sheenGC,1.-smoothstep(-a,a,bodyGC));
+      room+=lamp*(.53*exp(-halo*5.2)+2.32*(1.-smoothstep(-a,a,bowl)));
+    }
+  }
   // The toe board, skirt and soffit remain fixed to the real glazing.
   float jamb=1.-smoothstep(.006,.052+px,abs(abs(p.x-mid)-width*.5));
   float cap=1.-smoothstep(.002,.026+px,abs(p.y-2.55));

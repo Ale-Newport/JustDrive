@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FrameRoot } from "../apps/web/frame-root.ts";
+import { FrameRoot, StreetSector } from "../apps/web/frame-root.ts";
 
 import * as T from "three";
 import { StreetDetail, crownDetail } from "../apps/web/street-detail.ts";
@@ -288,4 +288,53 @@ test("Retrovisores y reflejos · comparten la ciudad del mismo instante y permit
   scene.updateMatrixWorld();
   assert.equal(building.matrixWorld.elements[14], 30);
   assert.equal(building.count, 4);
+});
+
+test("GC-23 · al activar una fila de reserva se recupera el origen de la primera vista, incluso sin mover la cámara", () => {
+  const root = new FrameRoot(),
+    sector = new StreetSector(),
+    child = new T.Mesh();
+  child.position.set(46408, 136, 11685);
+  sector.add(child);
+  root.add(sector);
+  const expected = new T.Vector3(),
+    actual = new T.Vector3();
+  let calls = 0;
+  const update = child.updateMatrixWorld.bind(child);
+  child.updateMatrixWorld = (force) => {
+    calls++;
+    update(force);
+  };
+  sector.visible = false;
+  for (let j = 0; j < 90; j++) {
+    root.position.set(-46412 - j * 0.026, -135 + j * 0.02, -11742 + 1.6 * j);
+    root.beginViews();
+    for (let camera = 0; camera < 5; camera++) root.updateMatrixWorld(true);
+    root.endViews();
+  }
+  assert.equal(calls, 0);
+  sector.visible = true;
+  sector.matrixAutoUpdate = false;
+  child.matrixAutoUpdate = false;
+  child.updateMatrix();
+  child.matrixWorldNeedsUpdate = false;
+  root.beginViews();
+  for (let camera = 0; camera < 5; camera++) root.updateMatrixWorld();
+  root.endViews();
+  assert.equal(calls, 1);
+  expected.copy(child.position).add(root.position);
+  actual.setFromMatrixPosition(child.matrixWorld);
+  assert.ok(actual.distanceTo(expected) < 1e-8);
+  sector.visible = false;
+  root.position.x += 1.2;
+  root.updateMatrixWorld(true);
+  assert.equal(calls, 1);
+  sector.visible = true;
+  sector.updateMatrixWorld(false);
+  assert.equal(calls, 2);
+  assert.ok(
+    actual
+      .setFromMatrixPosition(child.matrixWorld)
+      .distanceTo(expected.setX(expected.x + 1.2)) < 1e-8,
+  );
 });
