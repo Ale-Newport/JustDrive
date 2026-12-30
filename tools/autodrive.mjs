@@ -161,7 +161,7 @@ function driveTo(goal) {
     peak: +peak.toFixed(2),
   };
   console.log(summary);
-  return { ...summary, stops };
+  return { ...summary, stops, ...(island ? { route } : {}) };
 }
 const standard = [
   "Maspalomas",

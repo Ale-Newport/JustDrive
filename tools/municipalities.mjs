@@ -3,17 +3,18 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 mkdirSync(".cache", { recursive: true });
 const run = (wet) => {
-  execFileSync(
-    process.execPath,
-    [
-      "--import",
-      "tsx",
-      "tools/autodrive.mjs",
-      "--island",
-      ...(wet ? ["--wet"] : []),
-    ],
-    { stdio: "inherit" },
-  );
+  if (!process.argv.includes("--from-audits"))
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        "tools/autodrive.mjs",
+        "--island",
+        ...(wet ? ["--wet"] : []),
+      ],
+      { stdio: "inherit" },
+    );
   const data = JSON.parse(
     readFileSync(".cache/island-audit" + (wet ? "-wet" : "") + ".json"),
   );
@@ -31,6 +32,11 @@ const run = (wet) => {
   return data;
 };
 const [dry, rain] = [run(false), run(true)];
+const progress = execFileSync(
+  process.execPath,
+  ["--import", "tsx", "tools/sectors.mjs"],
+  { encoding: "utf8" },
+).trim();
 const num = (n) => n.toFixed(2).replace(".", ",");
 const sum = (rows) => num(rows.reduce((value, r) => value + r.drivenKm, 0));
 const doc = [
@@ -45,6 +51,18 @@ const doc = [
     " km. Muchos itinerarios comparten tramos. Estas cifras no representan kilómetros únicos ni acreditan la circulación legal. No se simulan en este ensayo otros agentes, prioridad, señales, obstáculos urbanos ni cruces a distinto nivel en la imagen.",
   "",
   "El indicador de seguimiento combina distancia al centro de carril estimado en metros y 0,6 veces la diferencia angular absoluta en radianes. La tabla muestra el valor máximo de ambas sesiones. El umbral de recolocación es el mayor entre 5 y media anchura más 1,6. Puede haber invasión de otro carril por debajo del umbral.",
+  "",
+  "## Alcance por sectores",
+  "",
+  "![Mapa de sectores de un kilómetro con la longitud incluida en las rutas](media/sectores.svg)",
+  "",
+  progress,
+  "",
+  "El color indica qué parte de los ejes de conducción de cada celda pertenece a itinerarios que terminaron en ambas condiciones. Incluye los segmentos iniciales y finales completos aunque el coche empiece o termine dentro de ellos. Una celda al 100 % sigue pendiente de verificación presencial, de sentidos y de señalización. El espacio sin color carece de ejes en el grafo de conducción. La red de prueba incorpora los ajustes locales y las subdivisiones que usa el vehículo.",
+  "",
+  "El mismo comando crea `.cache/sectores.html`. Ábrelo en el navegador para alternar entre rutas, carriles, anchura y límite, seleccionar una celda o ir a Hoya y Siete Palmas. La cuadrícula se alinea con los ejes este y norte de REGCAN95, UTM 28 N.",
+  "",
+  "## Recorridos",
   "",
   "| Destino | Tramos | km en seco | km en mojado | Máximo de seguimiento |",
   "|---|---:|---:|---:|---:|",

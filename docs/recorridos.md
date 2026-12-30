@@ -6,6 +6,18 @@ Las 42 sesiones terminaron sin recolocaciones. Suma de distancias redondeadas en
 
 El indicador de seguimiento combina distancia al centro de carril estimado en metros y 0,6 veces la diferencia angular absoluta en radianes. La tabla muestra el valor máximo de ambas sesiones. El umbral de recolocación es el mayor entre 5 y media anchura más 1,6. Puede haber invasión de otro carril por debajo del umbral.
 
+## Alcance por sectores
+
+![Mapa de sectores de un kilómetro con la longitud incluida en las rutas](media/sectores.svg)
+
+En 1174 sectores con vías se identifican 12423 segmentos distintos incluidos en las rutas de prueba. Suman 318,6 km de los 5486,0 km de ejes de la red de conducción. 24 sectores tienen todos sus ejes incluidos, 297 tienen cobertura parcial y 853 quedan fuera de estos recorridos.
+
+El color indica qué parte de los ejes de conducción de cada celda pertenece a itinerarios que terminaron en ambas condiciones. Incluye los segmentos iniciales y finales completos aunque el coche empiece o termine dentro de ellos. Una celda al 100 % sigue pendiente de verificación presencial, de sentidos y de señalización. El espacio sin color carece de ejes en el grafo de conducción. La red de prueba incorpora los ajustes locales y las subdivisiones que usa el vehículo.
+
+El mismo comando crea `.cache/sectores.html`. Ábrelo en el navegador para alternar entre rutas, carriles, anchura y límite, seleccionar una celda o ir a Hoya y Siete Palmas. La cuadrícula se alinea con los ejes este y norte de REGCAN95, UTM 28 N.
+
+## Recorridos
+
 | Destino | Tramos | km en seco | km en mojado | Máximo de seguimiento |
 |---|---:|---:|---:|---:|
 | Agaete | 1061 | 34,38 | 34,38 | 2,86 |
