@@ -357,6 +357,28 @@ export function instrumentPasses(gpu) {
   // Sample one out of four occurrences of each pass. On tile GPUs
   // bracketing every post-process stage can change the render cost.
   const calls = Object.create(null);
+  // A vehicle entering the detailed range may allocate its body or cabin
+  // without linking a new program. Record just these activations so they
+  // can be distinguished from the renderer and sector changes.
+  const born = [],
+    started = performance.now();
+  const pool = view.traffic,
+    create = pool.create;
+  let driver;
+  pool.create = function (slot) {
+    const t = performance.now();
+    const model = create.call(this, slot);
+    const elapsed = performance.now() - t;
+    born.push({
+      slot,
+      frame: frames.length,
+      startMs: +(t - started).toFixed(2),
+      durationMs: +elapsed.toFixed(2),
+      distanceM: driver ? +driver.dist.toFixed(2) : null,
+      cell: view.lastCell,
+    });
+    return model;
+  };
   let active,
     nested = false,
     invalid = 0,
@@ -380,6 +402,7 @@ export function instrumentPasses(gpu) {
   view.render = function (...args) {
     if (ext && frames.length % 8 === 0) collect();
     const start = performance.now();
+    driver = args[0];
     const road = view.world.net.gc23.byEdge.get(Math.abs(view.edge));
     active = { covered: road?.covered };
     try {
@@ -388,6 +411,7 @@ export function instrumentPasses(gpu) {
       active.total = performance.now() - start;
       frames.push(active);
       active = undefined;
+      driver = undefined;
     }
   };
   renderer.render = function (scene, cam, ...args) {
@@ -426,6 +450,7 @@ export function instrumentPasses(gpu) {
   window.finishPasses = () => {
     view.render = render;
     renderer.render = draw;
+    pool.create = create;
     collect(true);
     function summary(a) {
       if (!a.length) return { samples: 0 };
@@ -460,6 +485,7 @@ export function instrumentPasses(gpu) {
       newPrograms: renderer.info.programs
         .filter((p) => !before.has(p))
         .map((p) => p.cacheKey),
+      traffic: born,
       open: section(false),
       covered: section(true),
       frames: frames.length,

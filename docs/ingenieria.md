@@ -1575,6 +1575,20 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Construcción de los coches que entran en detalle
+
+El [conjunto de coches de tráfico](../apps/web/traffic-cars.ts) utiliza ocho modelos, con colores de tela, ropa y piel que se repiten cada ocho variantes y pelo cada tres. Para un mismo índice de modelo el identificador de variante avanza 248 unidades cada ocho plazas. Cada 24 plazas coinciden la carrocería y el interior. Se preparan esos 24 casos al cargar una sesión en alta con tráfico. Los demás modos y la apertura del tráfico a mitad de sesión pueden usar la misma caché bajo demanda.
+
+Las matrículas y las pinturas se calculan con el número completo de cada coche. La geometría del interior se clona para que el rango de dibujo del cinturón pueda cambiar sin alterar otro vehículo y el descarte de una instancia respete las demás. La [prueba de identidad](../tests/traffic-cars.test.ts) compara posiciones, normales, colores y el texto de las placas con el constructor directo. También comprueba la independencia de los pilotos, la liberación de geometría y una segunda preparación sin trabajo adicional.
+
+Para investigar los [tiempos de construcción](pruebas.md#activación-del-tráfico-en-pintor-felo-monzón) después de compilar, ejecutar en una sesión de escritorio con Electron.
+
+```sh
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-passes --trace-programs
+```
+
+El objeto `passes.traffic` identifica cada alta con el índice de coche, el fotograma desde cero, el sector, la distancia recorrida, el instante y la duración de la función en milisegundos. La sonda se instala únicamente en la copia de diagnóstico y se retira al terminar. La duración de la llamada de JavaScript incluye la construcción de la instancia y su acabado. La subida posterior de geometría y el dibujo se miden por separado.
+
 ## Recorrer ambos pasos inferiores sin reiniciar
 
 Tras compilar, en una sesión de escritorio con Electron, ejecutar por separado los dos diagnósticos. No abrir los vídeos durante las mediciones.

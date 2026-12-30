@@ -1,5 +1,24 @@
 # Validación de JustDrive
 
+## Activación del tráfico en Pintor Felo Monzón
+
+En la [serie anterior](#fluidez-de-la-cabina-en-alta) y las dos repeticiones nocturnas desde los ZIP se observó una pausa entre los 55,92 y los 56,32 s cerca del centro comercial. A los 82,1 m de marcha la construcción de un coche de tráfico tardó **18,1 ms** dentro de una llamada de dibujo de 28,7 ms. La cámara seguía en el sector 283_74 y se mantuvo el mismo conjunto de programas gráficos.
+
+En alta, al preparar la salida con tráfico se crean los ocho modelos que pueden pasar de silueta lejana a coche detallado y los 24 interiores distintos. Se devuelve el control al navegador entre carrocerías. En el recorrido con la corrección, la incorporación a los 83,1 m tardó **0,6 ms**. De las seis altas observadas durante esa pasada, la más larga fue de 0,7 ms. En la traza anterior solo se registraban las de más de 3 ms. El [registro](felo-trafico-44.json) conserva las dos ventanas y las duraciones de las llamadas. Los números de fotograma de las sondas comienzan en uno.
+
+El primer diagnóstico coincidió con pruebas públicas de otros navegadores y con otra carga gráfica. Se redujo la resolución interna durante esa pasada. En la segunda, el sistema estaba menos ocupado y mantuvo 1920 × 1080. La comparación directa se limita a la operación de construir el coche. No es posible aislar cuánto de la variación de la media global se debe a esta corrección.
+
+### Cruce de la GC-23 con el tráfico preparado
+
+Se repitieron los [dos trayectos largos](#los-dos-pasos-inferiores-de-la-gc-23-en-marcha) con los nuevos modelos en la compilación `index-Cn8rksal`. El [registro de las seis pasadas](gc23-corredor-44.json) compara la base `ac414bc`, la primera corrección del corredor `8b6d660` y la actualización de tráfico.
+
+| Recorrido | Carga en s | Intervalos | Media en FPS | Peor segundo | P99 en ms | Pico en ms | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sur desde Escaleritas, 628 m | 8,295 | 6.254 | 119,96 | 117,88 | 9,4 | 16,7 | 0 |
+| Norte desde Doctor Juan Díaz Rodríguez, 649 m | 8,822 | 6.496 | 119,95 | 117,88 | 9,4 | 16,7 | 0 |
+
+En estos dos ensayos instrumentados se mantuvo la resolución completa en los 12.750 intervalos sin enlaces de programas durante la marcha. El usuario sigue asumiendo una espera al cargar. La suma inicial de memoria residente de pestaña y GPU fue de 2,88 y 3,26 GiB, respectivamente. La carga de los demás programas había bajado durante las pruebas. Dos pasadas en un solo equipo no permiten garantizar el mismo resultado en toda la red.
+
 ## Fluidez de la cabina en alta
 
 El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-R1tHhfFk` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
