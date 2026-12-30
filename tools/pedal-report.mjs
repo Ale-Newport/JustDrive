@@ -11,7 +11,8 @@ export function reduceSeries(rows, fleet) {
   const out = [];
   for (const { start, trials } of rows) {
     if (!fleet) assert.equal(start, 56649);
-    assert.equal(trials.length, fleet ? 48 : 66);
+    const allCars = !fleet && trials.length === 792;
+    assert.equal(trials.length, fleet ? 48 : allCars ? 792 : 66);
     const seen = new Set();
     for (const t of trials) {
       const { pedal, index, steerSign, refs, cm } = t;
@@ -23,7 +24,9 @@ export function reduceSeries(rows, fleet) {
         assert.ok(Number.isInteger(index) && index >= 0 && index < 12);
         assert.ok(pedal === 0.82 || pedal === 1);
       } else {
-        assert.equal(index, 2);
+        if (allCars)
+          assert.ok(Number.isInteger(index) && index >= 0 && index < 12);
+        else assert.equal(index, 2);
         assert.ok(
           pedal >= 0.78 &&
             pedal <= 0.86 &&
@@ -64,9 +67,9 @@ export function reduceSeries(rows, fleet) {
   return out;
 }
 
-export function maximumStep(band, sign) {
+export function maximumStep(band, sign, index = 2) {
   const trials = band
-    .filter((t) => t.sign === sign)
+    .filter((t) => t.sign === sign && t.index === index)
     .sort((a, b) => a.pedal - b.pedal);
   assert.equal(trials.length, 33);
   return +Math.max(
@@ -101,8 +104,11 @@ if (
   const summary = {
     pairs: band.length + fleet.length,
     brakes: 34 * (band.length + fleet.length),
-    leftStepCm: maximumStep(band, -1),
-    rightStepCm: maximumStep(band, 1),
+    steps: [...new Set(band.map((t) => t.index))].map((index) => ({
+      index,
+      leftStepCm: maximumStep(band, -1, index),
+      rightStepCm: maximumStep(band, 1, index),
+    })),
     minDeltaCm: Math.min(...fleet.map((r) => r.delta)),
     maxDeltaCm: Math.max(...fleet.map((r) => r.delta)),
     minGapM: Math.min(...fleet.map((r) => r.gap)),

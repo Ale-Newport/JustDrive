@@ -7,25 +7,35 @@ const { band, fleet, summary } = JSON.parse(
   readFileSync(new URL("../docs/gc23-pedal-47.json", import.meta.url), "utf8"),
 );
 test("GC-23 · el informe separa los dos signos de volante y las dos películas en los 33 puntos de pedal", () => {
-  assert.equal(summary.brakes, 15300);
-  assert.equal(summary.pairs, 450);
-  assert.equal(band.length, 66);
+  assert.equal(summary.brakes, 39984);
+  assert.equal(summary.pairs, 1176);
+  assert.equal(band.length, 792);
   assert.equal(fleet.length, 384);
   assert.equal(maximumStep(band, -1), 4.006);
   assert.equal(maximumStep(band, 1), 3.91);
   assert.ok(fleet.every((t) => t.gap > 2.5 && t.delta > 0));
-  for (const side of [-1, 1]) {
-    const point = band.find((t) => t.pedal === 0.82 && t.sign === side);
-    assert.deepEqual(
-      fleet.find(
-        (t) =>
-          t.start === 56649 &&
-          t.sign === side &&
-          t.pedal === 0.82 &&
-          t.index === 2,
-      ),
-      point,
-    );
+  assert.equal(summary.steps.length, 12);
+  for (let index = 0; index < 12; index++) {
+    const row = summary.steps.find((r) => r.index === index);
+    assert.equal(row.leftStepCm, maximumStep(band, -1, index));
+    assert.equal(row.rightStepCm, maximumStep(band, 1, index));
+    assert.ok(Math.max(row.leftStepCm, row.rightStepCm) < 4.1);
+    for (const side of [-1, 1]) {
+      const point = band.find(
+        (t) => t.index === index && t.pedal === 0.82 && t.sign === side,
+      );
+      assert.ok(point);
+      assert.deepEqual(
+        fleet.find(
+          (t) =>
+            t.start === 56649 &&
+            t.sign === side &&
+            t.pedal === 0.82 &&
+            t.index === index,
+        ),
+        point,
+      );
+    }
   }
 });
 

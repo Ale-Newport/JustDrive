@@ -169,7 +169,10 @@
       ><button aria-pressed="false">Derecha</button>
     </nav>
     <section>
-      <h2>Escaleritas · Urbano</h2>
+      <div class="controls">
+        <h2>Escaleritas</h2>
+        <label>Modelo del barrido<select id="testCar"></select></label>
+      </div>
       <p id="info"></p>
       <div class="legend">
         <span>0,8 mm de agua</span><span>1,5 mm de agua</span>
@@ -179,7 +182,9 @@
         role="img"
         aria-label="Distancia en metros según el porcentaje de pedal"
       ></svg>
-      <label for="pedal">Presión de pedal <strong id="percent"></strong></label>
+      <label for="pedal"
+        >Posición del pedal <strong id="percent"></strong
+      ></label>
       <input id="pedal" type="range" min="0" max="32" value="16" step="1" />
       <div class="grid" id="reading" aria-live="polite"></div>
     </section>
@@ -238,18 +243,23 @@
       (t) => t.start === 56649 && t.sign === 1 && t.pedal === 0.82,
     ))
       by("car").add(new Option(row.car, row.index));
-    by("car").value = "2";
+    for (const { index } of data.summary.steps)
+      by("testCar").add(
+        new Option(data.band.find((t) => t.index === index).car, index),
+      );
+    by("testCar").value = by("car").value = "2";
     function show() {
+      const selected = +by("testCar").value;
       const band = data.band
-        .filter((t) => t.sign === sign)
+        .filter((t) => t.sign === sign && t.index === selected)
         .sort((a, b) => a.pedal - b.pedal);
       const n = Number(by("pedal").value);
       const t = band[n];
       by("reading").innerHTML = read(t);
       by("percent").textContent = fmt(t.pedal * 100) + " %";
       by("pedal").setAttribute("aria-valuetext", fmt(t.pedal * 100) + " %");
-      const step =
-        sign === -1 ? data.summary.leftStepCm : data.summary.rightStepCm;
+      const steps = data.summary.steps.find((r) => r.index === selected);
+      const step = sign === -1 ? steps.leftStepCm : steps.rightStepCm;
       by("info").textContent =
         "La velocidad al iniciar la frenada es de " +
         fmt(t.speed) +
@@ -277,7 +287,9 @@
         h = w > 550 ? 302 : 235;
       g.setAttribute("viewBox", "0 0 " + w + " " + h);
       const x = (i) => 49 + ((w - 68) * i) / 32;
-      const distances = data.band.flatMap((t) => t.distance);
+      const distances = data.band
+        .filter((t) => t.index === selected)
+        .flatMap((t) => t.distance);
       const low = Math.floor(Math.min(...distances) * 10) / 10;
       const high = Math.ceil(Math.max(...distances) * 10) / 10;
       const y = (d) => h - 32 - ((d - low) / (high - low)) * (h - 57);

@@ -19,7 +19,7 @@ const merge = process.argv.includes("--merge");
 // exercise all the car specifications at every portal.
 const band = process.argv.includes("--yaw-band");
 const fleet = process.argv.includes("--yaw-fleet");
-assert.ok(!(band && fleet), "Elige la banda o la flota por separado");
+// Combine both flags for the fine pedal sweep with all twelve cars.
 const sweep = band || fleet || process.argv.includes("--yaw-routes");
 const yaw = sweep || process.argv.includes("--yaw");
 const effects = yaw || process.argv.includes("--effects");
