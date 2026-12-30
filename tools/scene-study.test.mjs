@@ -4,10 +4,21 @@ import { instrumentPasses } from "./scene-study.mjs";
 
 test("El diagnóstico registra el coche que entra en detalle y retira la sonda al terminar", () => {
   const mesh = {};
+  const shaders = [
+    { program: {}, cacheKey: "trim-vehicle-light" },
+    { program: {}, cacheKey: "other" },
+  ];
+  const proto = {
+    getProgramInfoLog(program) {
+      assert.equal(this, gl);
+      return program === shaders[0].program ? "" : null;
+    },
+  };
+  const gl = Object.create(proto);
   const view = {
     renderer: {
-      getContext: () => ({}),
-      info: { programs: [] },
+      getContext: () => gl,
+      info: { programs: [shaders[0]] },
       render() {},
     },
     world: { net: { gc23: { byEdge: new Map() } } },
@@ -35,8 +46,20 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
   try {
     instrumentPasses(false);
     view.render({ dist: 64 });
+    assert.equal(gl.getProgramInfoLog(shaders[0].program), "");
+    view.renderer.info.programs.push(shaders[1]);
+    assert.equal(gl.getProgramInfoLog(shaders[1].program), null);
     view.render({ dist: 82.1451 });
     const result = window.finishPasses();
+    assert.equal(Object.hasOwn(gl, "getProgramInfoLog"), false);
+    assert.deepEqual(
+      result.firstReads.map((r) => [r.frame, r.linkedAtStart, r.vehicle]),
+      [
+        [1, true, true],
+        [1, false, false],
+      ],
+    );
+    assert.ok(result.firstReads.every((r) => r.durationMs >= 0));
     assert.equal(result.traffic.length, 1);
     assert.equal(result.slowestDraws.length, 1);
     assert.equal(result.firstSeconds.length, 10);

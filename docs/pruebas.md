@@ -1,5 +1,22 @@
 # Validación de JustDrive
 
+## Primer reflejo de tráfico en Hoya
+
+En Hoya del Enamorado, el mayor intervalo de la [serie anterior](alta-45.json) alcanzó 33,3 ms de noche, a los 4,888 s. En una repetición instrumentada, hacia los 7,22 m, dibujar una cara del mapa de reflejos consumió 28,8 ms de los 33,5 ms de CPU del dibujo. El alta del coche 9496, cuatro fotogramas antes, había tardado 0,5 ms. Se identificó la primera pieza que llegaba al reflejo por su pertenencia al coche y por sus 5.970 vértices.
+
+Se hicieron [siete salidas breves](hoya-reflejo-46.json) con instrumentación temporal. Las dos de referencia reprodujeron la pausa. El programa ya existía al iniciar la marcha. Cuando Three empezó a usarlo llamó a `getProgramInfoLog`, una consulta al controlador que puede esperar a que avance la GPU. El tiempo de esa llamada está incluido en el tiempo de dibujo de la pieza. Las duraciones corresponden al hilo de JavaScript y pueden incluir esperas.
+
+| Variante | Duración de la consulta más larga en la primera pieza | Dibujo de la pieza | Mayor intervalo de pantalla por salida |
+|---|---:|---:|---:|
+| Referencia sin adelantar la lectura | 24,6 y 19,4 ms | 25,5 y 20,4 ms | 32,9 y 34,1 ms |
+| Lectura al empezar a medir | Sin llamada | 0,2 y 0,3 ms | 32,7 y 41,4 ms |
+| Lectura en la carga y repetición al medir | Sin llamada | 0,2 ms | 9,4 ms |
+| Lectura solo en la carga | Sin llamada | 0,3 y 0,3 ms | 17,6 y 17,4 ms |
+
+El primer intento adelantó la consulta al inicio de la medición. La preparación de los ocho programas ya enlazados ocupó 30,1 y 29,2 ms en dos repeticiones. La aplicación ahora solicita los parámetros de los programas de carrocería al terminar el enlace, antes de mostrar la primera cámara. Si se agota el tiempo de espera del enlace se mantiene el comportamiento anterior. Se conserva la comprobación de errores gráficos y se mantienen la resolución, la geometría y la cadencia de actualización de los reflejos.
+
+El banco de pruebas usó versiones temporales en un M2 Max, a las 22:38 del simulador, en alta, con tráfico alto y 3 mm iniciales de agua. Durante parte del ensayo también se trabajó en la compilación. Se guardan estas muestras aparte de la serie ordinaria. La mejora en el primer dibujo de esta pieza requiere nuevas comprobaciones en otras GPU.
+
 ## Alta con reserva de sectores según la memoria
 
 El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-CkuZaWlW` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.

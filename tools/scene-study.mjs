@@ -362,6 +362,25 @@ export function instrumentPasses(gpu) {
   // can be distinguished from the renderer and sector changes.
   const born = [],
     started = performance.now();
+  // A program linked during loading may still query the driver on first use.
+  // Time the engine's own read, without requesting extra WebGL state.
+  const firstReads = [],
+    infoLog = gl.getProgramInfoLog,
+    previous = Object.getOwnPropertyDescriptor(gl, "getProgramInfoLog");
+  gl.getProgramInfoLog = function (program) {
+    const t = performance.now();
+    const log = infoLog.call(this, program);
+    const duration = performance.now() - t;
+    const entry = renderer.info.programs.find((p) => p.program === program);
+    firstReads.push({
+      frame: frames.length,
+      startMs: +(t - started).toFixed(2),
+      durationMs: +duration.toFixed(2),
+      linkedAtStart: entry ? before.has(entry) : null,
+      vehicle: entry ? entry.cacheKey.endsWith("-vehicle-light") : null,
+    });
+    return log;
+  };
   const pool = view.traffic,
     create = pool.create;
   let driver;
@@ -456,6 +475,8 @@ export function instrumentPasses(gpu) {
     view.render = render;
     renderer.render = draw;
     pool.create = create;
+    if (previous) Object.defineProperty(gl, "getProgramInfoLog", previous);
+    else delete gl.getProgramInfoLog;
     collect(true);
     function summary(a) {
       if (!a.length) return { samples: 0 };
@@ -521,6 +542,7 @@ export function instrumentPasses(gpu) {
         .filter((p) => !before.has(p))
         .map((p) => p.cacheKey),
       traffic: born,
+      firstReads,
       probeOffsetMs: +(started - origin).toFixed(2),
       slowestDraws: gaps.slice(0, 8).map(describe),
       firstSeconds: Array.from({ length: 10 }, (_, i) => {

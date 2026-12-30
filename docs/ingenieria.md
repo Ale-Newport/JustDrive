@@ -1598,6 +1598,12 @@ node tools/benchmark-desktop.mjs --moving --night --crawl --trace-passes --trace
 node tools/benchmark-desktop.mjs --moving --sunset --trace-passes --trace-programs
 ```
 
+### Consultas al controlador durante la marcha
+
+La opción `--trace-passes` registra en `passes.firstReads` las llamadas de Three a `getProgramInfoLog` posteriores al inicio de la medición. Anota el número de fotograma, el instante respecto de la sonda, la duración de CPU de la llamada, si el programa estaba al iniciar la marcha y si tiene la clave de un material de vehículo. Las dos últimas propiedades valen `null` si la biblioteca no expone el programa. Solo se observan consultas que realiza el motor. Se conserva el resultado para el llamador y se retira la sonda al terminar.
+
+Para estudiar el primer reflejo de un coche en Hoya, repetir la salida de noche del apartado anterior y comparar `passes.traffic`, `passes.firstSeconds` y `passes.firstReads`. Una consulta puede aparecer varios fotogramas después de que se cree el coche. Una lista vacía de programas nuevos es compatible con una consulta tardía si el programa ya estaba enlazado y aún no se había utilizado. Los tiempos de CPU incluyen las esperas del controlador. Véanse las [mediciones en Hoya](pruebas.md#primer-reflejo-de-tráfico-en-hoya).
+
 ## Recorrer ambos pasos inferiores sin reiniciar
 
 Tras compilar, en una sesión de escritorio con Electron, ejecutar por separado los dos diagnósticos. No abrir los vídeos durante las mediciones.
