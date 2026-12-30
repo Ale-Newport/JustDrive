@@ -41,7 +41,17 @@ En la [prueba de las dos curvas](../tests/donante-bend.test.ts), una Furgoneta l
 | Desviación transversal máxima del eje trasero | 7,87 cm |
 | Menor carga de rueda | 950 N |
 
-Se comprobó tras cada integración el apoyo en el firme y el contacto con los bordillos. Siguen pendientes los conductores autónomos que elijan quién retrocede, la salida simultánea de una plaza, los peatones y la anchura real con retrovisores.
+Se comprobó tras cada integración el apoyo en el firme y el contacto con los bordillos. En otra serie de ocho encuentros, se sustituyó el volumen estático de un aparcado por su vehículo en la misma posición y orientación. Al iniciarse la retirada de la furgoneta, el tercero salió hacia delante en el pasillo oriental o en marcha atrás en el occidental. La maniobra termina con el coche detenido transversalmente en el pasillo.
+
+| Tercer coche | Mínimo | Máximo |
+|---|---:|---:|
+| Salida medida desde el centro inicial | 4,350 m | 4,508 m |
+| Margen de la carrocería una vez rebasada la marca de la plaza | 0,342 m | 0,610 m |
+| Menor separación de los otros dos en la maniobra | 3,106 m | 9,131 m |
+| Menor separación de los aparcados | 2,222 m | 5,755 m |
+| Tiempo con ambos coches en movimiento simultáneo por encima de 0,2 m/s | 4,125 s | 5,683 s |
+
+La prueba utiliza plazas que dan al pasillo correspondiente. Una salida de ensayo hacia el pasillo opuesto encontró el bordillo longitudinal a los 0,885 m y se descartó ese recorrido. Los conductores están programados para la prueba. Siguen pendientes decidir la prioridad de retirada en tráfico autónomo, terminar el giro desde la plaza, simular peatones próximos y contrastar la anchura con retrovisores.
 
 ## Del parque a la calzada de Guillermo
 
