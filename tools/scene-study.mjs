@@ -343,6 +343,7 @@ export function instrumentPasses(gpu) {
   const ext = gpu && gl.getExtension("EXT_disjoint_timer_query_webgl2");
   const render = view.render,
     draw = renderer.render;
+  const before = new Set(renderer.info.programs);
   const frames = [],
     pending = [],
     elapsed = {};
@@ -447,6 +448,11 @@ export function instrumentPasses(gpu) {
       };
     };
     return {
+      // Only read keys after timing. Reporting the source type alone
+      // cannot distinguish two materials sharing the same Three.js flags.
+      newPrograms: renderer.info.programs
+        .filter((p) => !before.has(p))
+        .map((p) => p.cacheKey),
       open: section(false),
       covered: section(true),
       frames: frames.length,

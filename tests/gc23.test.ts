@@ -30,8 +30,56 @@ import {
   sufficientGap,
   success,
 } from "../core/tunnel-lesson.ts";
-import { Batch } from "../apps/web/world.ts";
+import { Batch, diazSamples } from "../apps/web/world.ts";
+import { buildDiaz } from "../apps/web/diaz.ts";
+import { StreetLighting } from "../apps/web/street-lighting.ts";
+import { WetReflection } from "../apps/web/weather.ts";
+import { DataTexture, Texture } from "three";
 import { gallery } from "../apps/web/gc23.ts";
+
+test("Al bajar desde Escaleritas se preparan las dos variantes reales de la luz de Díaz", () => {
+  const lamps = new StreetLighting();
+  const sky = new DataTexture(),
+    ortho = new Texture();
+  for (const q of [1, 2]) {
+    const extended = q === 2;
+    for (const wet of [false, true]) {
+      const reflection = wet ? new WetReflection(q) : undefined;
+      const road = new Batch(sky, lamps),
+        posts = new Batch(sky, lamps);
+      buildDiaz(road, posts, net, wet, true);
+      // The ground grid follows the local deck in World.make.
+      road.relief = () => [0, 0];
+      road.tri([0, 0, 0], [1, 0, 0], [0, 0, 1], 0);
+      const samples = diazSamples(sky, lamps, ortho, reflection, extended);
+      const actual = [
+        posts.mesh(undefined, undefined, false, extended),
+        road.mesh(ortho, reflection, false, extended),
+      ];
+      for (const [i, sample] of samples.entries()) {
+        const mesh = actual[i];
+        assert.equal(
+          sample.material.customProgramCacheKey(),
+          mesh.material.customProgramCacheKey(),
+        );
+        assert.deepEqual(
+          Object.keys(sample.geometry.attributes).sort(),
+          Object.keys(mesh.geometry.attributes).sort(),
+        );
+        assert.equal(sample.layers.mask, i && wet ? 2 : 1);
+        assert.equal(sample.geometry.getAttribute("position").count, 3);
+        for (const m of [sample, mesh]) {
+          m.geometry.dispose();
+          m.material.dispose();
+        }
+      }
+      reflection?.dispose();
+    }
+  }
+  lamps.dispose();
+  sky.dispose();
+  ortho.dispose();
+});
 
 const idle = { gas: 0, brake: 0, clutch: 0, hand: false, steer: 0 };
 test("Las dos salidas dan acceso a cuatro bocas por sentido con grafo dirigido", () => {

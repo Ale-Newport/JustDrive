@@ -84,6 +84,29 @@ test("Alférez · un sector pesado vuelve a la cola entre fases y deja de espera
   assert.equal(pause(), undefined);
 });
 
+test("GC-23 · al salir en alta solo se amplía la primera fila hacia la marcha, con ambos espejos cubiertos", () => {
+  for (const sign of [-1, 1]) {
+    const w = new DepartureWindow();
+    const start = { x: 46416.81, z: 11128, yaw: (sign * Math.PI) / 2 };
+    w.prepare(start, true);
+    const { x, z } = w.focus(start);
+    const rows = w.rows(x, z, 2);
+    assert.deepEqual(
+      rows,
+      sign > 0 ? { first: 67, last: 72 } : { first: 66, last: 71 },
+    );
+    assert.deepEqual(w.rows(x, z, 2), rows);
+    const next = w.rows(x, z + sign, 2);
+    assert.equal(next.last - next.first, 4);
+    assert.ok(next.first >= rows.first && next.last <= rows.last);
+    assert.deepEqual(w.rows(x, z, 2), { first: 67, last: 71 });
+    w.prepare(start, true);
+    assert.deepEqual(w.rows(x + 1, z, 2), { first: 67, last: 71 });
+    w.prepare(start);
+    assert.deepEqual(w.rows(x, z, 1), { first: 68, last: 70 });
+  }
+});
+
 test("Albahaca · el primer sector al avanzar ya está cargado y un retroceso vuelve al sector de Hoya", () => {
   const start = { x: 45937.847, z: 10719.217, yaw: 1.68807 };
   const w = new DepartureWindow();

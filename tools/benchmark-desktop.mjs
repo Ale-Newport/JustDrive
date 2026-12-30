@@ -55,11 +55,16 @@ const paseoEnd = !!startName || process.argv.includes("--paseo-end");
 const paseo = paseoEnd || process.argv.includes("--paseo");
 const avenue = paseo || process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
-const tunnel = process.argv.includes("--gc23");
+const escaleritas = process.argv.includes("--gc23-south");
+const tunnel = escaleritas || process.argv.includes("--gc23");
 if (tunnel)
   assert.ok(
-    !mall && !arena && !meetingName && !startName,
-    "Usa una sola salida con --gc23",
+    !mall &&
+      !arena &&
+      !meetingName &&
+      !startName &&
+      !(escaleritas && process.argv.includes("--gc23")),
+    "Usa una sola salida con --gc23 o --gc23-south",
   );
 const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
@@ -69,6 +74,7 @@ const moving =
 if (crawl)
   assert.ok(
     !minute &&
+      !escaleritas &&
       !meetingName &&
       !slope &&
       !school &&
@@ -211,8 +217,9 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       await page
         .locator('[data-go^="venue:"]')
         .filter({
-          hasText:
-            "GC-23 · Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte",
+          hasText: escaleritas
+            ? "GC-23 · Paso inferior de Escaleritas hacia el sur"
+            : "GC-23 · Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte",
         })
         .click();
     } else if (slope || short || arena) {
@@ -505,6 +512,10 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
     }
+    // The Escaleritas spawn is 129 m from the roof. Measure the actual
+    // distance on the HUD (rounded to 10 m), not just elapsed windows.
+    const southGoal = 0.15;
+    let southBraking = false;
     let reached = 0;
     // At a late encounter the driver may still be stationary after
     // thirteen windows. Include the drive past and final stop as well.
@@ -514,7 +525,10 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
     const record = async () => {
       for (
         let sample = 0;
-        passing || sample < (crawl ? 37 : meetingName ? 13 : moving ? 8 : 5);
+        passing ||
+        (escaleritas
+          ? !southBraking
+          : sample < (crawl ? 37 : meetingName ? 13 : moving ? 8 : 5));
         sample++
       ) {
         const speed = Number(await page.textContent("#speed"));
@@ -547,6 +561,14 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
               await page.keyboard.up("w");
             }
           }
+        } else if (escaleritas) {
+          const trip = await page.innerText("#modeNow");
+          const km = trip.match(/([\d.,]+) km/)?.[1];
+          assert.ok(km && sample < 20, trip);
+          southBraking = Number(km.replace(",", ".")) >= southGoal;
+          if (!southBraking && speed < 27) await page.keyboard.down("w");
+          else await page.keyboard.up("w");
+          if (southBraking) await page.keyboard.down("s");
         } else if (moving && !meetingName) {
           if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
           // Brake before the yield line on the short approaches.
@@ -696,7 +718,9 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       await page.screenshot({
         path:
           (tunnel
-            ? ".cache/benchmark-gc23-"
+            ? escaleritas
+              ? ".cache/benchmark-gc23-south-"
+              : ".cache/benchmark-gc23-"
             : school
               ? fromNorth
                 ? island
@@ -816,7 +840,9 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       } else if (tunnel) {
         const distance = Number(report.match(/min · (\d+) m/)?.[1]);
         console.log(JSON.stringify({ launch, activeSamples, distance }));
-        assert.ok(distance > 43 && distance < 140);
+        if (escaleritas)
+          assert.ok(distance > 140 && distance < 205 && activeSamples >= 8);
+        else assert.ok(distance > 43 && distance < 140);
       } else assert.match(report, /\b(?:1 frenada|2 frenadas) · /);
       assert.doesNotMatch(report, /Contacto con |Colisión con /);
       console.log(

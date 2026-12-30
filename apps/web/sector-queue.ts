@@ -10,12 +10,30 @@ const cell = (p: Point) => ({
 export class DepartureWindow {
   private initial?: Point;
   private next?: Point;
-  prepare(p: Point & { yaw: number }) {
+  private forward?: Point & { sign: number };
+  prepare(p: Point & { yaw: number }, motorway = false) {
     this.initial = { x: p.x, z: p.z };
     this.next = cell({
       x: p.x + 12 * Math.cos(p.yaw),
       z: p.z + 12 * Math.sin(p.yaw),
     });
+    // The GC-23 viaduct and its tunnels run along the north/south
+    // axis. Retain the full rear window for the mirrors and prepare
+    // the next row before the first crossing in either direction.
+    const dz = Math.sin(p.yaw);
+    this.forward =
+      motorway && Math.abs(dz) > 0.7
+        ? { ...this.next, sign: Math.sign(dz) }
+        : undefined;
+  }
+  rows(x: number, z: number, radius: number) {
+    if (this.forward && (this.forward.x !== x || this.forward.z !== z))
+      this.forward = undefined;
+    const sign = this.forward?.sign ?? 0;
+    return {
+      first: z - radius + Math.min(0, sign),
+      last: z + radius + Math.max(0, sign),
+    };
   }
   focus(p: Point) {
     const current = cell(p);

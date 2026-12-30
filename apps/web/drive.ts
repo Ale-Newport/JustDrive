@@ -462,7 +462,10 @@ export async function drive(
     start = { edge: incident.edge, t: net.project(c, incident.edge).t };
   }
   try {
-    view.world.departure.prepare(c);
+    view.world.departure.prepare(
+      c,
+      view.world.quality === 2 && net.gc23.byEdge.has(Math.abs(start.edge)),
+    );
     await view.world.update(c);
   } catch (e) {
     engine.close();

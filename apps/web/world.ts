@@ -1935,6 +1935,34 @@ const styleOf = (p: Pose | Walker) =>
   "route" in p && p.route === "palmeras"
     ? 0
     : (("style" in p ? p.style : undefined) ?? 0);
+// The light over the Díaz roundabout belongs to two batches in a
+// single sector. It enters the streaming window before the southbound
+// car reaches Escaleritas. Keep both programs alive across unloads,
+// including the smooth terrain layout used for the wet road.
+export function diazSamples(
+  sky: T.DataTexture | undefined,
+  lamps: StreetLighting,
+  ortho: T.Texture,
+  reflection: WetReflection | undefined,
+  extended: boolean,
+) {
+  const posts = new Batch(sky, lamps);
+  const road = new Batch(sky, lamps);
+  road.relief = () => [0, 0];
+  for (const batch of [posts, road]) {
+    batch.ovalLights = true;
+    batch.tri([0, -90, 0], [0, -90, 0.01], [0.01, -90, 0], asphalt);
+  }
+  // The actual deck uses a wear map. A detailed panel selects the
+  // same shader without allocating a second copy of the map.
+  road.pavement.add(0, road.xyz.length, -4, 1, 0);
+  const ground = road.mesh(ortho, reflection, false, extended);
+  if (reflection) ground.layers.set(1);
+  const fixtures = posts.mesh(undefined, undefined, false, extended);
+  fixtures.castShadow = true;
+  return [fixtures, ground] as const;
+}
+
 export class World {
   root = new T.Group();
   leaves = leafTexture();
@@ -2029,6 +2057,16 @@ export class World {
       ),
     );
     if (this.reflection) for (const mesh of res) mesh.layers.set(1);
+    if (this.net.diaz.size && this.sky?.map)
+      res.push(
+        ...diazSamples(
+          this.sky.map,
+          this.lamps,
+          this.ortho,
+          this.reflection,
+          !!this.skyline,
+        ),
+      );
     const cover = speck(false).mesh(this.ortho, this.reflection);
     cover.layers.set(2);
     res.push(cover);
@@ -2179,8 +2217,9 @@ export class World {
       z,
       travelling && this.sectors.has(x + "_" + z) ? radius : 0,
     );
+    const rows = this.departure.rows(x, z, radius);
     for (let a = x - radius; a <= x + radius; a++)
-      for (let d = z - radius; d <= z + radius; d++) {
+      for (let d = rows.first; d <= rows.last; d++) {
         const k = a + "_" + d;
         keys.add(k);
         if (this.sectors.has(k)) continue;
