@@ -89,7 +89,7 @@ export class Horizon {
           float shore=smoothstep(-8.96,-8.3,altitude);
           vec3 land=mix(vec3(.032,.16,.245),colour,shore);
           float border=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
-          vec3 aerial=texture2D(photo,vec2(uvGC.x,1.-uvGC.y)).rgb;
+          vec3 aerial=texture2D(photo,uvGC).rgb;
           land=mix(land,.035+pow(max(aerial,vec3(.001)),vec3(.75)),smoothstep(0.,.04,border)*.94);
           // Limit the haze at 4.55 km, where the more distant skyline
           // begins. Preserve some contrast in the intervening valley.

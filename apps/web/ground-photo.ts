@@ -37,6 +37,67 @@ export const groundSample = `
     return gcGraded(mix(far,texture2DGradEXT(gcGround,p/w,px/w,py/w).rgb,inner));
   }`;
 
+// Decode the district once for both the moving map and the terrain.
+// Keep north at the first row for all samplers. A bitmap lets WebGL
+// submit the 4096² JPEG without converting and flipping a DOM image on
+// the first draw. The ordinary image remains the fallback.
+export class DistrictPhoto extends T.Texture<
+  HTMLImageElement | ImageBitmap | null
+> {
+  private closed = false;
+  readonly ready: Promise<void>;
+  constructor(
+    load = () => new T.ImageLoader().loadAsync("./palmas/palmas.jpg"),
+    decode = (image: HTMLImageElement) =>
+      createImageBitmap(image, {
+        premultiplyAlpha: "none",
+        colorSpaceConversion: "none",
+      }),
+    timeoutMs = 8000,
+  ) {
+    super(null);
+    this.flipY = false;
+    this.colorSpace = T.SRGBColorSpace;
+    this.anisotropy = 4;
+    const uploaded = load().then(
+      async (image) => {
+        if (this.closed) return;
+        let pixels: HTMLImageElement | ImageBitmap;
+        try {
+          pixels = await decode(image);
+        } catch {
+          pixels = image;
+        }
+        if (this.closed) {
+          if ("close" in pixels) pixels.close();
+          return;
+        }
+        this.image = pixels;
+        this.needsUpdate = true;
+      },
+      () => {
+        /* Procedural terrain and island tiles are still available. */
+      },
+    );
+    // A stalled district request must not lock the whole island.
+    // It may still finish later if the same world is active.
+    this.ready = new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, timeoutMs);
+      void uploaded.then(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+    });
+  }
+  override dispose() {
+    if (this.closed) return;
+    this.closed = true;
+    if (this.image && "close" in this.image) this.image.close();
+    this.image = null;
+    super.dispose();
+  }
+}
+
 export class GroundPhoto {
   readonly atlas = new T.DataTexture(
     new Uint8Array((pixels * across) ** 2 * 4),

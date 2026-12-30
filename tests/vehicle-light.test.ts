@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { skipUnlitSpotlights } from "../apps/web/spotlight.ts";
+import { skipUnlitSpotlights, skipDarkSun } from "../apps/web/spotlight.ts";
 import {
   trafficFinishes,
   vehicleLight,
@@ -88,4 +88,35 @@ test("Tráfico · los dos acabados de carrocería conservan posición y normales
       assert.equal(part.geometry.getAttribute(attr).count, 0);
   }
   assert.deepEqual(sides, [T.FrontSide, T.DoubleSide]);
+});
+
+test("Al anochecer se evita la sombra del sol apagado sin tocar las demás luces ni la variante del programa", () => {
+  const stock = T.ShaderChunk.lights_fragment_begin;
+  const shader = skipDarkSun(stock);
+  const gate = "if (any(notEqual(directionalLight.color, vec3(0.0)))) {";
+  const at = shader.indexOf(gate);
+  assert.ok(at > shader.indexOf("directionalLight = directionalLights[ i ]"));
+  const end = shader.indexOf("#pragma unroll_loop_end", at);
+  const body = shader.slice(at, end);
+  assert.ok(
+    body.includes("getShadow( directionalShadowMap") &&
+      body.includes("RE_Direct( directLight"),
+  );
+  assert.equal(
+    shader
+      .replace(gate + "\n", "")
+      .replace(/(RE_Direct\( directLight,[^;\n]+\);)\n\t\t}/, "$1"),
+    stock,
+  );
+  assert.equal(skipDarkSun(shader), shader);
+  assert.equal(
+    skipDarkSun(skipUnlitSpotlights(stock)),
+    skipUnlitSpotlights(shader),
+  );
+  for (const bad of [
+    stock + stock,
+    stock.replace("getDirectionalLightInfo", "other"),
+    stock.slice(0, stock.indexOf("getShadow( directionalShadowMap")),
+  ])
+    assert.equal(skipDarkSun(bad), bad);
 });

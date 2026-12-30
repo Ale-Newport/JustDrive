@@ -26,10 +26,42 @@ export function skipUnlitSpotlights(source: string) {
   );
 }
 
+// A time-lapse retains the directional light even after sunset, so Three
+// would still filter its shadow and evaluate the BRDF at zero irradiance.
+// The light colour is uniform across the draw. Wrapping the whole block
+// therefore keeps implicit texture derivatives valid across fragments.
+export function skipDarkSun(source: string) {
+  const marker = "getDirectionalLightInfo( directionalLight, directLight );";
+  const guard = "if (any(notEqual(directionalLight.color, vec3(0.0)))) {";
+  const start = source.indexOf(marker);
+  if (
+    start < 0 ||
+    start !== source.lastIndexOf(marker) ||
+    source.includes(guard)
+  )
+    return source;
+  const end = source.indexOf("#pragma unroll_loop_end", start);
+  if (end < 0) return source;
+  const section = source.slice(start, end);
+  const calls = section.match(/RE_Direct\( directLight,[^;\n]+\);/g);
+  if (
+    calls?.length !== 1 ||
+    !section.includes("getShadow( directionalShadowMap[ i ]")
+  )
+    return source;
+  return (
+    source.slice(0, start) +
+    guard +
+    "\n" +
+    section.replace(calls[0], calls[0] + "\n\t\t}") +
+    source.slice(end)
+  );
+}
+
 // Three expands this include after onBeforeCompile. Install once for all
 // views, including materials with custom glazing, paint and wet surfaces.
 export function installSpotlightFilter() {
   ShaderChunk.lights_fragment_begin = skipUnlitSpotlights(
-    ShaderChunk.lights_fragment_begin,
+    skipDarkSun(ShaderChunk.lights_fragment_begin),
   );
 }

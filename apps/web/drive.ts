@@ -1403,9 +1403,9 @@ export async function drive(
     ctx.translate(180, 197);
     ctx.rotate(-c.yaw - Math.PI / 2);
     ctx.scale(scale, scale);
-    const aerial = view.world.ortho.image as HTMLImageElement | undefined;
+    const aerial = view.world.ortho.image;
     if (
-      aerial?.naturalWidth &&
+      aerial?.width &&
       c.x >= 43800 &&
       c.x <= 47400 &&
       c.z >= 9400 &&

@@ -1471,6 +1471,7 @@ export class View {
     // The following passes change only visibility and camera-local
     // transforms. The next frame may add sectors or move every actor.
     root.beginViews();
+    if (s.quality > 0) root.reuseSun(this.light.shadow.matrix);
     this.stage?.("environment");
     const passInterval = t - this.lastMirror;
     const probe = this.reflections?.render(

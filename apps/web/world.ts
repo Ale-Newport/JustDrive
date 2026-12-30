@@ -254,7 +254,12 @@ import {
   pavementShader,
   panelShader,
 } from "./pavement.ts";
-import { GroundPhoto, groundSample, groundUniforms } from "./ground-photo.ts";
+import {
+  DistrictPhoto,
+  GroundPhoto,
+  groundSample,
+  groundUniforms,
+} from "./ground-photo.ts";
 import { distanceCoverage, distanceShader } from "./distance-coverage.ts";
 import { roadMaterial } from "../../core/surface.ts";
 import { outing, strolling, type Rest } from "../../core/rest-walk.ts";
@@ -1087,7 +1092,7 @@ export class Batch {
        float dist=min(min(uvGC.x,1.-uvGC.x),min(uvGC.y,1.-uvGC.y));
        float district=smoothstep(.0,.015,dist);
        vec3 aerial=gcGroundColour(gcPosition.xz,gcAcross,gcAlong);
-       if(district>0.)aerial=mix(aerial,texture2DGradEXT(gcTerrain,vec2(uvGC.x,1.-uvGC.y),gcAcross*vec2(1.,-1.)/3200.,gcAlong*vec2(1.,-1.)/3200.).rgb,district);
+       if(district>0.)aerial=mix(aerial,texture2DGradEXT(gcTerrain,uvGC,gcAcross/3200.,gcAlong/3200.).rgb,district);
        // The bright roofs, cars and dark tree shadows are already in the
        // orthophoto. Near the player use its hue with a bounded luminance.
        float lum=dot(aerial,vec3(.213,.715,.072));
@@ -1929,7 +1934,7 @@ export class World {
   root = new T.Group();
   leaves = leafTexture();
   readonly sway = new T.Uniform(new T.Vector3());
-  ortho = new T.TextureLoader().load("./palmas/palmas.jpg");
+  readonly ortho = new DistrictPhoto();
   readonly photo = new GroundPhoto();
   sectors = new Map<string, T.Group>();
   pending = new Map<string, Promise<void>>();
@@ -2030,8 +2035,6 @@ export class World {
     return res;
   }
   constructor(net: Network, q: number, wet: boolean) {
-    this.ortho.colorSpace = T.SRGBColorSpace;
-    this.ortho.anisotropy = 4;
     this.ortho.userData.ground = this.photo.uniforms;
     this.net = net;
     this.quality = q;
@@ -2154,6 +2157,7 @@ export class World {
     await Promise.all([
       this.net.prepareTerrain(p),
       this.photo.prepare(p),
+      this.ortho.ready,
       this.net.blocks?.prepare(p),
       this.sky?.prepare(p),
     ]);

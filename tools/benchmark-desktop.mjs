@@ -510,7 +510,10 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
             else await page.keyboard.up("s");
             if (sample < 33 && speed < 4) {
               await page.keyboard.down("w");
-              await page.waitForTimeout(380);
+              // On the uphill section a short pulse from rest can
+              // stall before the next sample. Clear the clutch take-up
+              // zone without changing the speed or distance checks.
+              await page.waitForTimeout(speed < 2 ? 470 : 380);
               await page.keyboard.up("w");
             }
           }
