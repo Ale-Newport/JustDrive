@@ -109,11 +109,17 @@ test("Las calzadas ordinarias evitan el programa de paneles sin perder las marca
   };
   const ordinary = make([-1, -2, -3, 10]);
   assert.doesNotMatch(ordinary.frag, /gcWear|vec4 drains/);
-  assert.match(ordinary.frag, /if\(gcPaving.x<-.5\)/);
+  const pavement = /if\(gcPaving\.x<-\.5 \|\| gcPaving\.x>11\.5\)/;
+  assert.match(ordinary.frag, pavement);
+  assert.match(
+    ordinary.frag,
+    /outgoingLight\+=gcDusk\*diffuseColor\.rgb.*pool/,
+  );
+  assert.deepEqual(make([11, 12, 18]), ordinary);
   const detailed = make([1, -4]);
   assert.notEqual(detailed.key, ordinary.key);
   assert.match(detailed.frag, /gcWearBounds/);
-  assert.match(detailed.frag, /if\(gcPaving.x<-.5\)/);
+  assert.match(detailed.frag, pavement);
   assert.deepEqual(make([-10, 3]), detailed);
   assert.deepEqual(make([-2], true), detailed);
 });

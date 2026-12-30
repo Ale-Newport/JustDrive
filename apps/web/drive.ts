@@ -2073,8 +2073,12 @@ export async function drive(
         if (!hit || Math.abs(net.roadHeight(c, edge) - rail.y) > 1.6) continue;
         contact = true;
         const speed = resolveContact(c, hit, c);
-        if (!colliding && speed > 0.15)
-          log("off", "Contacto con barrera simulada");
+        if (!colliding && speed > 0.15) {
+          // Canopy posts are reconstructed. Never treat their estimated
+          // position as a verified incident in the instructor's report.
+          if (rail.fixture === "column") warn("Contacto con pilar simulado");
+          else log("off", "Contacto con barrera simulada");
+        }
       }
     if (
       net.ramp.byEdge.size &&

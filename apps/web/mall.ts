@@ -1,5 +1,6 @@
+import type { Barrier } from "./road-furniture.ts";
 import { streetLens } from "./street-lighting.ts";
-import { onShopWalk } from "./shop-walk.ts";
+import { canopyPosts, onShopWalk } from "./shop-walk.ts";
 import { roofDeck } from "./roof-deck.ts";
 import type { Trunk } from "../../core/contact.ts";
 import * as T from "three";
@@ -101,18 +102,6 @@ export function shell(
   });
 }
 
-function canopyPosts(wall: ReturnType<typeof shell>[number]) {
-  const { w, nx } = wall;
-  const n = Math.max(1, Math.ceil(w / 6));
-  return Array.from({ length: n + 1 }, (_, k) => {
-    const u = ((w - 0.68) * k) / n + 0.34;
-    // Leave the opening beneath the existing access sign clear.
-    return w > 38 && nx > 0.84 && Math.abs(u - 11.25) < 1.36
-      ? 11.25 + (u < 11.25 ? -1.36 : 1.36)
-      : u;
-  });
-}
-
 export function entrance(
   b: Batch,
   net: Network,
@@ -120,6 +109,7 @@ export function entrance(
   h: number,
   depth: number,
   detail: boolean,
+  columns?: Barrier[],
 ) {
   const p = 0x49585c,
     light = 0xe6e1d7;
@@ -134,7 +124,63 @@ export function entrance(
   });
   b.quad(f(0, h), f(0, h, depth), f(w, h, depth), f(w, h), p);
   member(b, f(0, h, depth), f(w, h, depth), 0.25, 0.41, light);
+  if (detail) {
+    // Separate panels, recessed downlights and the inner fascia sit
+    // above the clear opening. Fit whole panels to each return.
+    const count = Math.ceil(w / 2.95);
+    member(
+      b,
+      f(0, h - 0.06, 0.24),
+      f(w, h - 0.06, 0.24),
+      0.146,
+      0.16,
+      0x35434a,
+    );
+    for (let i = 0; i < count; i++) {
+      const along = ((i + 0.5) * w) / count,
+        centre = depth * 0.49;
+      if (i)
+        member(
+          b,
+          f((i * w) / count, h - 0.012, 0),
+          f((i * w) / count, h - 0.012, depth),
+          0.027,
+          0.023,
+          0x303c40,
+        );
+      if (w / count < 0.75) continue;
+      const lamp = (at: number, d: number, height: number) =>
+        f(along + at, h - height, centre + d);
+      member(
+        b,
+        lamp(-0.32, 0, 0.033),
+        lamp(0.32, 0, 0.033),
+        0.18,
+        0.06,
+        0x243236,
+      );
+      b.quad(
+        lamp(-0.286, -0.064, 0.066),
+        lamp(0.286, -0.064, 0.066),
+        lamp(0.286, 0.064, 0.066),
+        lamp(-0.286, 0.064, 0.066),
+        streetLens(0xfaf3dc),
+      );
+    }
+  }
   for (const { x, floor } of posts) {
+    // Vertical members have a world-aligned square section. The lower
+    // shoe is wider than the shaft and meets the bumper first.
+    const [cx, , cz] = f(x, 0, depth - 0.67);
+    columns?.push({
+      x: cx,
+      z: cz,
+      y: floor - 0.16,
+      yaw: 0,
+      width: 0.36,
+      length: 0.36,
+      fixture: "column",
+    });
     const brace = Math.max(h - 1.6, floor + 2.33);
     member(
       b,
@@ -146,10 +192,22 @@ export function entrance(
     );
     member(b, f(x, brace, depth - 0.67), f(x, h, depth), 0.13, 0.13, light);
     member(b, f(x, brace, depth - 0.67), f(x, h, 0.2), 0.13, 0.13, light);
-    if (detail) {
+    {
       const end = (y: number) => f(x, floor + y, depth - 0.67);
       member(b, end(-0.14), end(0.194), 0.338, 0.338, 0x676863);
       member(b, end(0.194), end(0.228), 0.36, 0.36, 0xb7b9b1);
+      if (detail) {
+        member(b, end(-0.14), end(0.041), 0.36, 0.36, 0x424442);
+        member(b, end(0.229), end(0.245), 0.277, 0.277, 0x374242);
+        member(
+          b,
+          end(brace - floor - 0.075),
+          end(brace - floor + 0.075),
+          0.288,
+          0.288,
+          0x7d8c8a,
+        );
+      }
     }
     if (detail)
       member(b, f(x, h - 0.06, 0.04), f(x, h - 0.06, depth), 0.1, 0.19, trim);
@@ -372,6 +430,7 @@ export function shoppingCenter(
   net: Network,
   index: number,
   detail: boolean,
+  columns?: Barrier[],
 ) {
   const plot = plan.plots[index];
   const north = index === 0;
@@ -393,7 +452,7 @@ export function shoppingCenter(
     for (const wall of street) {
       if (wall.nx > 0.25 && wall.w > 2.7) {
         curtain(b, wall, ground - 3.1, ground + storey, detail, false, net);
-        entrance(b, net, wall, ground + 3.99, 2.77, detail);
+        entrance(b, net, wall, ground + 3.99, 2.77, detail, columns);
         if (wall.w > 38 && wall.nx > 0.84) {
           member(
             b,
@@ -508,7 +567,7 @@ export function shoppingCenter(
       if (nx > 0.62) {
         const mid = high - 11.7;
         curtain(b, wall, ground - 6, mid, detail, true, net);
-        if (w < 30) entrance(b, net, wall, mid - 0.74, 2.67, detail);
+        if (w < 30) entrance(b, net, wall, mid - 0.74, 2.67, detail, columns);
         const n = Math.ceil(w / 2.95);
         for (let j = 0; j < n; j++) {
           const a = (j * w) / n,
@@ -737,25 +796,85 @@ if(gcPane.z>.005){
     float seam=1.-smoothstep(.001,.006+px,min(grid.x,grid.y));
     room=lamp*(.126+.23*exp(-fixture*4.))*(1.-seam*.54);
   }
-  // Merchandise, a timber display and its shadow live in front of the
-  // back wall. Some bays are left open for access through the arcade.
+  // A second island stands behind the display. Its shelf edges, hanging
+  // rail and the shop window slide past each other as the car goes by.
+  vec2 farBay=p+3.46*ray;
+  float farSide=abs(farBay.x-mid);
+  if(depth>3.46 && farSide>1.17 && farSide<3.96 && farBay.y<1.53 && farBay.y>0.){
+    vec2 uv=vec2(farSide*2.7,farBay.y*2.);
+    float ledge=smoothstep(.86,.94,fract(uv.y));
+    float tone=hash2(floor(uv)+shop);
+    vec3 surfaceGC=mix(vec3(.042,.05,.058),paint*1.35,tone);
+    if(fract(uv.y)<.46+.33*tone || ledge>.0)
+      room=mix(surfaceGC,lamp*.44,ledge)*(.36+.51*farBay.y);
+  }
   vec2 bay=p+1.36*ray;
   float offset=abs(bay.x-mid);
-  if(depth>1.36 && offset>.96 && offset<3.86 && bay.y<2.1 && bay.y>.065){
-    float pitch=v>.57?.515:.386;
-    vec2 uv=vec2((bay.x-mid)*4.8,(bay.y-.08)/pitch);
-    vec2 id=floor(uv);
-    float box=hash2(id+vec2(shop,6.1));
-    float high=.32+.56*hash2(id+5.);
-    float edge=max(abs(fract(uv.x)-.5)-(.32+.135*box),fract(uv.y)-high);
-    float goods=(1.-smoothstep(-.02,.04+px*2.,edge))*smoothstep(.06,.18,box);
-    vec3 tint=mix(paint,vec3(.71,.535,.29),hash2(id+1.));
-    tint=mix(tint,vec3(.68,.62,.55),step(.79,box));
-    float rail=1.-smoothstep(.051,.092+px,fract(uv.y));
-    float stile=1.-smoothstep(.01,.033+px,abs(fract(offset-.96)-.5));
-    room=mix(room,tint*lamp*(.24+.48*fract(uv.y)),goods);
-    room=mix(room,lamp*vec3(.41,.32,.217),max(rail,stile));
-    room*=.6+.4*smoothstep(.05,1.56,bay.y);
+  if(depth>1.36 && offset>.96 && offset<3.86 && bay.y<2.1 && bay.y>0.){
+    float side=sign(bay.x-mid);
+    float styleGC=hash2(vec2(shop,side*27.));
+    float aa=clamp(px*.65,.003,.065);
+    float pole=min(offset-.96,3.86-offset);
+    float rack=1.-smoothstep(.013,.029+aa,pole);
+    vec3 metalGC=mix(vec3(.086,.098,.11),vec3(.39,.25,.13),v);
+    if(styleGC<.46){
+      // A hanging rail with individual hooks, collars, sleeves and folds.
+      float cell=floor((offset-.96)/.725);
+      float x=fract((offset-.96)/.725)-.5;
+      float hue=hash2(vec2(cell,shop+5.33*side));
+      float hem=.803-.108*hue;
+      float y=bay.y;
+      float hanger=.018-abs(y-1.653+.35*abs(x));
+      float hook=.018-abs(x);
+      float mount=max(min(hook,min(y-1.65,1.848-y)),min(hanger,.34-abs(x)));
+      float poleGC=min(abs(y-1.85),abs(y-.163));
+      float fixtureGC=max(rack,max(smoothstep(-aa,aa,mount),1.-smoothstep(.014,.025+aa,poleGC)));
+      room=mix(room,metalGC*lamp,fixtureGC);
+      float shoulder=1.656-.35*abs(x)-.37*max(0.,abs(x)-.26)-y;
+      float body=min(.326+.024*(1.-y)-abs(x),y-hem-.018*cos(x*9.));
+      float sleeves=min(.464-abs(x),y-1.21-.17*abs(x));
+      float collar=length(vec2(x*.75,y-1.65))-.096;
+      float cloth=min(min(shoulder,collar),max(body,sleeves));
+      vec3 cotton=hue<.22?vec3(.74,.67,.54):hue<.49?vec3(.074,.21,.24):hue<.77?vec3(.62,.119,.052):vec3(.066,.082,.14);
+      float cut=hash2(vec2(shop*side,cell+19.));
+      float stripe=step(.63,cut)*(1.-smoothstep(.012,.02+aa,abs(y-1.32)));
+      if(cut<.24)stripe=.82*(1.-smoothstep(.005,.012+aa,abs(mod(y+.05,.10)-.05)));
+      if(cut>.79)cotton=vec3(.18,.31,.16);
+      if(cut>.35&&cut<.59)cotton=mix(cotton,vec3(.26,.061,.041),.71);
+      cotton=mix(cotton,vec3(.73,.65,.49),max(stripe,1.-smoothstep(.014,.022+aa,collar)));
+      float fold=cos(x*48.+.81*sin(y*5.7+hue*12.));
+      float relief=.81+.12*fold+.16*cos(x*8.)+.22*smoothstep(1.34,1.6,y);
+      room=mix(room,cotton*lamp*relief,smoothstep(-aa,aa,cloth));
+    }else{
+      // Books and ceramics share the same timber uprights. Keep the
+      // partition and the clear central passage at their original depth.
+      bool books=styleGC<.73;
+      float pitch=books?.394:.493;
+      vec2 uv=vec2((offset-.96)*(books?9.8:2.91),(bay.y-.071)/pitch);
+      vec2 id=floor(uv);
+      float tint=hash2(id+vec2(shop,6.1));
+      float height=.52+.35*hash2(id+5.);
+      vec2 st=fract(uv);
+      float z=st.y/height;
+      float roundness=hash2(id+vec2(shop,8.33));
+      float profile=books?.452:.139+.095*roundness+(.24-.13*roundness)*sin(min(1.,z*(1.53-.29*roundness))*3.14)-.073*smoothstep(.72,.83,z);
+      float dist=min(profile-abs(st.x-.5),min(st.y,height-st.y));
+      float gap=smoothstep(.038,.1,tint);
+      vec3 enamel=tint<.22?vec3(.64,.179,.067):tint<.41?vec3(.052,.185,.217):tint<.62?vec3(.071,.098,.171):tint<.8?vec3(.72,.472,.2):vec3(.75,.702,.59);
+      float highlight=exp(-63.*abs(st.x-.38+.39*profile));
+      if(!books)enamel*=mix(.48,1.,smoothstep(.0,.32,profile-(st.x-.5)));
+      float band=books?(1.-smoothstep(.018,.04+aa,abs(z-.81))):0.;
+      enamel=mix(enamel,vec3(.85,.76,.55),band);
+      float falloff=books?.8+.15*sin(st.x*3.14):.92-.46*abs(st.x-.29)+.32*highlight;
+      room=mix(room,enamel*lamp*falloff*mix(.45,1.12,st.y),gap*smoothstep(-aa,aa,dist));
+      float rail=1.-smoothstep(.049,.084+aa,st.y);
+      if(bay.y>2.03)rail=1.;
+      float stile=1.-smoothstep(.012,.025+aa,abs(fract(offset-.96)-.5));
+      room=mix(room,lamp*vec3(.41,.32,.217),max(rail,max(rack,stile)));
+      room+=lamp*(1.-smoothstep(.0,.051+aa,abs(st.y-.92)))*.32;
+    }
+    if(bay.y<.132)room=metalGC*(.22+.58*step(.048,bay.y));
+    room*=.63+.37*smoothstep(.05,1.56,bay.y);
   }
   // The toe board, skirt and soffit remain fixed to the real glazing.
   float jamb=1.-smoothstep(.006,.052+px,abs(abs(p.x-mid)-width*.5));

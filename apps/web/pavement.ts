@@ -1,3 +1,4 @@
+import { arcadeUV } from "./shop-walk.ts";
 import { schoolDrains } from "../../core/saramago.ts";
 import { avenueDrains } from "../../core/avenue.ts";
 import { mallGrates, mallLocal } from "../../core/mall.ts";
@@ -330,10 +331,11 @@ export const panelShader = `
 export const pavementShader = `
  if(gcPaving.x>19.5){
    // An ordinary lane. The asphalt itself reads its coordinates.
- }else if(gcPaving.x<-.5){
-   vec2 uv=gcPaving.yz;
+ }else if(gcPaving.x<-.5 || gcPaving.x>11.5){
+   bool arcade=gcPaving.x>11.5;
+   vec2 uv=arcade?${arcadeUV}:gcPaving.yz;
    float mottling=gcNoise(uv*vec2(.41,2.1))*.62+gcNoise(uv*2.7)*.38;
-   if(gcPaving.x> -1.5){
+   if(!arcade && gcPaving.x> -1.5){
      float lane=uv.y<0.?-1.575:1.65;
      float trace=abs(abs(uv.y-lane+.1*(gcNoise(uv*.28)-.5))-.78);
      float rubber=1.-smoothstep(.078,.39,trace);
@@ -357,6 +359,24 @@ export const pavementShader = `
      vec2 inner=abs(fract(slab)-.5);
      float detail=1.-smoothstep(.086,.7,length(fwidth(slab)));
      float joint=smoothstep(.448,.497,max(inner.x,inner.y));
+     if(arcade){
+        float px=clamp(.65*length(fwidth(uv)),.002,.08);
+        // A low-contrast aggregate. The road's coarse hash would
+        // otherwise project 24 mm square pixels on the concrete.
+        grain=.5+.36*(gcNoise(uv*49.)-.5)*(1.-smoothstep(.004,.028,px));
+        float edge=(.5-max(inner.x,inner.y))*.4;
+        joint=(1.-smoothstep(.002,.005+px,edge))*.006/(.006+px);
+        // Dark recess at the shoe, broader indirect shade beneath the
+        // arcade. Match the square steel footing, including its corners.
+        vec2 post=abs(gcPaving.yz)-.18;
+        float d=length(max(post,vec2(0.)));
+        float wall=max(0.,gcPaving.x-12.1);
+        float stain=(.45+.55*mottling)*(1.-smoothstep(.04,.77,min(d,wall)));
+        float baseShadow=1.-.52*exp(-d*19.)-.18*exp(-d*4.);
+        float soffit=1.-.38*exp(-wall*4.9)-.19*exp(-wall*.55);
+        diffuseColor.rgb*=baseShadow*soffit*(1.-stain*vec3(.11,.14,.18));
+        diffuseColor.rgb*=1.+detail*.11*(1.-smoothstep(.003,.012+px,edge))*(1.-joint);
+     }
      diffuseColor.rgb*=.72+.21*hash2(floor(slab))+.27*mottling+.09*grain-.31*joint*detail;
      if(gcPaving.x< -2.5){
        vec2 button=fract(slab*6.)-.5;
@@ -371,6 +391,11 @@ export const pavementShader = `
        diffuseColor.rgb*=.67;
      #endif
    }
+ }else if(gcPaving.x>10.5){
+   // Hoya. The curbstone and the projecting bays shade the sidewalk.
+   float base=max(0.,gcPaving.y-.04), kerb=gcPaving.z-.29;
+   float contact=1.-.52*exp(-base*9.)-.18*exp(-base*1.72);
+   diffuseColor.rgb*=contact*(1.-.23*exp(-max(0.,kerb)*20.));
  }else if(gcPaving.x>9.5){
    vec2 wall=vec2(dot(gcPosition.xz-vec2(46000.,10700.),gcPaving.yz),gcPosition.y);
    vec2 blocks=wall*vec2(1.63,3.7);

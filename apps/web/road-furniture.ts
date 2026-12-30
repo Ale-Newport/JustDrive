@@ -383,7 +383,12 @@ function kilometre(km: number, ref: string) {
   return canvas;
 }
 
-export type Barrier = Pose & { length: number; width: number; y: number };
+export type Barrier = Pose & {
+  length: number;
+  width: number;
+  y: number;
+  fixture?: "column";
+};
 export type Setting = {
   net: Network;
   props: Batch;

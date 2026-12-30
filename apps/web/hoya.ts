@@ -14,9 +14,10 @@ import {
   driveHalfWidth,
 } from "../../core/home.ts";
 import { member } from "./matias.ts";
+import { streetLens } from "./street-lighting.ts";
 import type { Batch, V } from "./world.ts";
 import { buried } from "../../core/bumps.ts";
-import type { Network } from "../../core/network.ts";
+import type { Network, Point } from "../../core/network.ts";
 type Frame = (u: number, v: number, h: number) => V;
 
 // The final service link goes to the street centre in the route graph.
@@ -155,6 +156,42 @@ export function signalWalk(
 
 // Modelled finishes on the walks between the two OSM service roads.
 // The centre lines are imported. Apron widths, falls and stonework are estimates.
+// The three apartment blocks have recesses between the projecting bays.
+// Sample the real wall segments on the pavement vertices, not a common
+// distance from the road centre. Keep metres relative to the local block.
+const edges = survey.homes.flatMap(({ ring }) => {
+  const points: Point[] = [];
+  for (let i = 1; i < ring.length; i += 2)
+    points.push({ x: ring[i] / 10, z: ring[i + 1] / 10 });
+  return points
+    .map((a, i) => {
+      const b = points[(i + 1) % points.length],
+        dx = b.x - a.x,
+        dz = b.z - a.z;
+      return { a, dx, dz, span: dx * dx + dz * dz };
+    })
+    .filter(({ a, span }) => span > 0 && frame(a, homeSite).q > -15);
+});
+
+// The glass and lintel sit in the middle of the long wall segments.
+// Reuse those stations for the warm light on the walk after sunset.
+export const entranceStations = edges
+  .filter(({ span }) => span > 9 * 9)
+  .map(
+    ({ a, dx, dz }) => frame({ x: a.x + dx / 2, z: a.z + dz / 2 }, homeSite).u,
+  );
+
+export function wallGap(x: number, z: number) {
+  let nearest = 16;
+  for (const { a, dx, dz, span } of edges) {
+    const u = x - a.x,
+      v = z - a.z;
+    const t = Math.max(0, Math.min(1, (u * dx + v * dz) / span));
+    nearest = Math.min(nearest, (u - t * dx) ** 2 + (v - t * dz) ** 2);
+  }
+  return Math.sqrt(nearest);
+}
+
 export function sidewalk(
   b: Batch,
   frame: Frame,
@@ -190,6 +227,30 @@ export function sidewalk(
   strip(q, q - 0.032, 0.101, 0.139, 0xbeb9ad);
   strip(q - 0.032, q - 0.18, 0.139, 0.144, 0xded7c7);
   strip(q - 0.18, q - 0.29, 0.144, 0.137, 0xbfb8ab);
+  // Return the kerb down to the tiled deck. A missing 11 mm strip was
+  // visible through the joint at bumper height. Both heights converge
+  // to the same edge at a lowered crossing.
+  if (!lowStart || !lowEnd) strip(q - 0.29, q - 0.29, 0.137, 0.126, 0x897f73);
+  const mid = f(0.5 * (from + to), q - depth, 0);
+  const housing =
+    !west && Math.abs(mid[0] - 45820) < 55 && mid[2] > 11312 && mid[2] < 11458;
+  const tiles = (a: number, c: number) => {
+    const start = b.xyz.length;
+    const high = (d: number) => 0.126 - (0.004 * (d - 0.29)) / (depth - 0.29);
+    strip(q - a, q - c, high(a), high(c), 0xaaa79f);
+    if (!housing || b.xyz.length - start !== 18) return;
+    for (let i = start; i < start + 18; i += 3) {
+      // Type 11 stores wall clearance and kerb offset in metres.
+      const k = (i - start) / 3;
+      b.pavement.add(
+        i,
+        i + 3,
+        11,
+        wallGap(b.xyz[i], b.xyz[i + 2]),
+        k === 0 || k >= 4 ? a : c,
+      );
+    }
+  };
   if (flush && lowStart && lowEnd) {
     const start = b.xyz.length;
     b.quad(
@@ -201,8 +262,25 @@ export function sidewalk(
     );
     if (b.xyz.length === start + 18)
       b.pavement.panel(b.xyz.length, -3, from, to, 0.29, 0.29, 1.09, 1.09);
-    strip(q - 1.09, q - depth, 0.126, 0.122, 0xaaa79f);
-  } else strip(q - 0.29, q - depth, 0.126, 0.122, 0xaaa79f);
+  } else tiles(0.29, 1.09);
+  if (housing && depth > 3.5) {
+    // Retain a continuous section at the edge of the tactile paving,
+    // with shorter spans around the steps and projecting walls.
+    let a = 1.09;
+    for (const c of [
+      2.4,
+      3.3,
+      depth - 1.05,
+      depth - 0.5,
+      depth - 0.18,
+      depth,
+    ]) {
+      if (c > a) {
+        tiles(a, c);
+        a = c;
+      }
+    }
+  } else tiles(1.09, depth);
   if (!flush) {
     strip(q, q + 0.048, 0.014, 0.011, 0x44423f);
     strip(q + 0.048, q + 0.23, 0.011, 0.003, 0x797976);
@@ -812,6 +890,38 @@ export function frontage(
       0.06,
       0xede0c6,
     );
+    // Diffuser, cable box and the darker inset around the call panel.
+    b.quad(
+      p(x - 0.33, base + 2.748, 0.476),
+      p(x + 0.33, base + 2.748, 0.476),
+      p(x + 0.33, base + 2.748, 0.594),
+      p(x - 0.33, base + 2.748, 0.594),
+      streetLens(0xfaf2d8),
+    );
+    face(x + 1.075, x + 1.273, floor + 1.178, floor + 1.562, 0.181, 0x6a6252);
+    face(x + 1.139, x + 1.214, floor + 1.449, floor + 1.523, 0.196, 0x43545b);
+    face(x + 1.154, x + 1.197, floor + 1.463, floor + 1.507, 0.198, 0x161b1f);
+    for (let i = 0; i < 5; i++)
+      face(
+        x + 1.123,
+        x + 1.225,
+        floor + 1.393 + 0.009 * i,
+        floor + 1.397 + 0.009 * i,
+        0.196,
+        0x655f59,
+      );
+    for (const side of [-1, 1]) {
+      const u = x + side * 0.811;
+      for (const h of [0.26, 1.75])
+        member(
+          b,
+          p(u, floor + h, 0.158),
+          p(u, floor + h + 0.117, 0.158),
+          0.041,
+          0.04,
+          0x968975,
+        );
+    }
   }
 
   face(x - 1.42, x + 1.42, base + 2.55, base + 2.83, 0.195, 0x514839);

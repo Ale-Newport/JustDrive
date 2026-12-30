@@ -1,4 +1,4 @@
-import { walkBack } from "./shop-walk.ts";
+import { walkBack, arcadePanel } from "./shop-walk.ts";
 import { streetLens } from "./street-lighting.ts";
 import { platform } from "./albahaca.ts";
 import type { Group } from "three";
@@ -337,7 +337,9 @@ export function commercialStreet(
             point(u, a, s, 0.14),
             0xbfb8ab,
           );
-          b.pavement.panel(b.xyz.length, -2, u, d, x, X, s, e);
+          if (side > 0 && !(index % 2))
+            arcadePanel(b, index, u, d, a + x, c + X, a + s, c + e);
+          else b.pavement.panel(b.xyz.length, -2, u, d, x, X, s, e);
           x = s;
           X = e;
         }

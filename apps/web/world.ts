@@ -322,6 +322,7 @@ import { buildPark, parkTerrain } from "./parque.ts";
 import parkStripe from "../../core/hoya-crossing.json";
 import { bindHomePanel } from "./home-mask.ts";
 import {
+  entranceStations,
   sidewalk,
   signalWalk,
   frontage,
@@ -792,7 +793,7 @@ export class Batch {
      vec2 avenue=vec2(dot(deltaFS,vec2(.373898,-.92747)),dot(deltaFS,vec2(.92747,.373898)));
      avenue.y+=.006997*avenue.x-.7105;
      bool onFondos=avenue.x>0. && avenue.x<275. && abs(avenue.y)<13.;
-     vec2 localXZ=gcPosition.xz-vec2(45831.3,11304.9);
+     vec2 localXZ=${road ? "gcStone-vec2(31.3,504.9)" : "gcPosition.xz-vec2(45831.3,11304.9)"};
      vec2 street=vec2(dot(localXZ,vec2(.98167,.19061)),dot(localXZ,vec2(-.19061,.98167)));
      ${
        road
@@ -1027,9 +1028,20 @@ export class Batch {
          bool housing=street.x>0.;
          float sideEnd=housing?${homeLength.toFixed(3)}:${parkEnd.toFixed(3)};
          float margin=abs(street.x)-mix(5.33,housing?${eastLip(60).toFixed(3)}:${westLip(60).toFixed(3)},smoothstep(0.,9.,min(street.y,sideEnd-street.y)));
+         float px=max(.002,.57*length(fwidth(street)));
+         float close=1.-smoothstep(.008,.04,px);
+         grain=.5+(.57*gcNoise(paving*16.)+.43*gcNoise(paving*39.)-.5)*close;
          float stain=gcNoise(street*vec2(1.72,.35))*.56+.44*gcNoise(street*2.35);
          float dark=1.-smoothstep(.3,1.18,margin)+smoothstep(3.9,5.,margin);
-         diffuseColor.rgb*=1.08-.18*stain-dark*.26;
+         float aged=hash2(floor(paving+.5)+vec2(27.,81.));
+         float grit=gcNoise(street*12.)*.61+.39*grain;
+         float chip=smoothstep(.57,.84,grit)*smoothstep(.57,.79,aged);
+         float seam=min(grid.x,grid.y)*.4;
+         float lip=(1.-smoothstep(.004,.013+px,seam)) * close;
+         diffuseColor.rgb*=(1.08-.18*stain-dark*.26)*(1.-chip*(.19+.45*lip)+.09*lip);
+         #ifdef WET_STREET
+           diffuseColor.rgb*=.72+.17*stain;
+         #endif
          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.224,.152,.093),.31*smoothstep(.64,.89,stain));
        }
      }
@@ -1183,6 +1195,26 @@ export class Batch {
         ${farinosLights}
         ${padLight}
         ${field ? streetContribution : ""}
+        ${
+          paved
+            ? `
+        // Diffuse spill from shop windows and recessed entrances. Only
+        // the adjacent tiled deck receives it, never the road or a roof.
+        if(gcDusk>0. && gcPaving.x>10.5 && gcPaving.x<18.1){
+          float pool;
+          if(gcPaving.x>11.5){
+            float wall=max(0.,gcPaving.x-12.1);
+            vec2 post=max(abs(gcPaving.yz)-.18,vec2(0.));
+            pool=.42*exp(-.85*wall)*smoothstep(.0,.28,length(post));
+          }else{
+            float along=${entranceStations.map((u) => "abs(street.y-" + u.toFixed(3) + ")").reduce((a, c) => "min(" + a + "," + c + ")")};
+            float back=max(0.,gcPaving.y-.5);
+            pool=.53*exp(-.48*along*along-.58*back*back)*smoothstep(.29,.64,gcPaving.z);
+          }
+          outgoingLight+=gcDusk*diffuseColor.rgb*vec3(1.,.67,.38)*pool;
+        }`
+            : ""
+        }
         ${
           ortho
             ? `if${isSea}{
@@ -1689,7 +1721,21 @@ export function building(
       if (r <= l || high <= low) return;
       const at = b.xyz.length;
       panel(l, r, low, high, 0, wall);
-      b.plaster.add(at, b.xyz.length, l, r, low, high, middle, high, style.key);
+      // The clear strips below the recess end 12 cm above the
+      // underside of the slab. Flag only these panels, never the outer
+      // pilasters or the wall over the highest opening.
+      b.plaster.add(
+        at,
+        b.xyz.length,
+        l,
+        r,
+        low,
+        high,
+        middle,
+        high,
+        style.key,
+        high < top,
+      );
     };
     for (let i = 0; i < count; i++) {
       const x = (w * (i + 0.5)) / count;
@@ -1751,14 +1797,25 @@ export function building(
         const drop = blindSlats(houseKey, i, row);
         for (let k = 0; k < drop; k++) {
           const sill = y + 1.57 - k * 0.097;
-          panel(
-            x - 0.65,
-            x + 0.65,
-            sill - 0.089,
-            sill,
-            sign * (0.134 - reveal),
-            0xe1d7bc,
+          // Fold the slats outwards. A narrow, darker return casts a
+          // shadow without laying another coplanar quad over the blind.
+          const outer = sign * (0.149 - reveal),
+            inner = sign * (0.129 - reveal);
+          b.quad(
+            f(x - 0.65, sill - 0.089, outer),
+            f(x + 0.65, sill - 0.089, outer),
+            f(x + 0.65, sill, inner),
+            f(x - 0.65, sill, inner),
+            houseKey % 3 === 0 ? 0xc7c8c0 : 0xe1d7bc,
           );
+          if (k === drop - 1)
+            b.quad(
+              f(x - 0.65, sill - 0.089, outer),
+              f(x + 0.65, sill - 0.089, outer),
+              f(x + 0.65, sill - 0.103, inner),
+              f(x - 0.65, sill - 0.103, inner),
+              0x6a645b,
+            );
         }
         for (const side of [-0.78, 0.78]) {
           b.quad(
@@ -2239,6 +2296,7 @@ export class World {
           const model = new Batch(this.sky?.map, this.lamps),
             group = new T.Group(),
             colliders: Footprint[] = [],
+            columns: Barrier[] = [],
             posts: Trunk[] = [];
           for (const rows of tiles)
             for (const row of rows) {
@@ -2248,7 +2306,14 @@ export class World {
                 arcade(model, this.net, index, posts);
                 continue;
               }
-              shoppingCenter(model, group, this.net, index, this.quality > 0);
+              shoppingCenter(
+                model,
+                group,
+                this.net,
+                index,
+                this.quality > 0,
+                columns,
+              );
               colliders.push(footprint(row));
             }
           if (!colliders.length) return;
@@ -2265,6 +2330,7 @@ export class World {
           group.add(mesh);
           this.footprints.set("comercio", colliders);
           this.trunks.set("comercio", posts);
+          this.barriers.set("comercio", columns);
           this.shops = group;
           this.root.add(group);
         }),
@@ -2275,6 +2341,7 @@ export class World {
       this.shops = undefined;
       this.footprints.delete("comercio");
       this.trunks.delete("comercio");
+      this.barriers.delete("comercio");
     }
     const local =
       Math.hypot(p.x - 45125, p.z - 11460) < 1230 && localVenues(this.net);

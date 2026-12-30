@@ -5,10 +5,25 @@ import { net } from "./network-fixture.ts";
 import plan from "../apps/web/mall.json";
 import { Batch } from "../apps/web/world.ts";
 import { shell, curtain, entrance, shopDoors } from "../apps/web/mall.ts";
-import { walkBack } from "../apps/web/shop-walk.ts";
-import { frame } from "../core/light-frame.ts";
+import {
+  walkBack,
+  arcadePanel,
+  onShopWalk,
+  shopClearance,
+} from "../apps/web/shop-walk.ts";
+import { frame, at } from "../core/light-frame.ts";
 import { boulevards } from "../core/mall.ts";
-import { balconyTrim, treeWell } from "../apps/web/hoya.ts";
+import {
+  balconyTrim,
+  treeWell,
+  sidewalk,
+  wallGap,
+  entranceStations,
+} from "../apps/web/hoya.ts";
+import { homeSite, lowLip } from "../core/home.ts";
+import type { Barrier } from "../apps/web/road-furniture.ts";
+import { vehicle, cars } from "../core/vehicle.ts";
+import { vehicleContact, resolveContact } from "../core/contact.ts";
 
 test("Felo · la acera llega hasta las puertas, alineadas con los pasillos y libres de pilares", (t) => {
   const totals = [0, 0];
@@ -121,5 +136,141 @@ test("Alcorques · la tornillería sigue el plano inclinado sin ensanchar el mar
     const level = h - net.height(X, Z) - 0.08 * (X - x);
     assert.ok(Math.abs(X - x) < 0.371 && Math.abs(Z - z) < 0.761);
     assert.ok(level > 0.146 && level < 0.171);
+  }
+});
+test("Pintor Felo · zapatas, colisiones y sombras se corresponden en ambas calidades", (t) => {
+  let total = 0;
+  for (const [index, plot] of plan.plots.entries()) {
+    const axis = boulevards[2 * index];
+    for (const wall of shell(new Batch(), plot.outline, 130, 180, 0, 0)) {
+      if (!onShopWalk(index === 1, wall.i) || (index && wall.w >= 30)) continue;
+      const posts: Barrier[] = [];
+      const depth = index ? 2.67 : 2.77;
+      const b = new Batch();
+      entrance(b, net, wall, 160, depth, true, posts);
+      const low: Barrier[] = [];
+      entrance(new Batch(), net, wall, 160, depth, false, low);
+      assert.deepEqual(posts, low);
+      assert.ok(posts.length >= 2);
+      const pos = wall.f(wall.w * 0.5, 0);
+      const mid = frame({ x: pos[0], z: pos[2] }, axis);
+      assert.ok(shopClearance(2 * index, mid.u, mid.q) < 1e-8);
+      for (const post of posts) {
+        total++;
+        assert.equal(post.fixture, "column");
+        assert.ok(Math.abs(net.height(post.x, post.z) - post.y) < 1e-9);
+        let corners = 0;
+        for (let i = 0; i < b.xyz.length; i += 3) {
+          if (
+            Math.abs(Math.abs(b.xyz[i] - post.x) - 0.18) < 1e-7 &&
+            Math.abs(Math.abs(b.xyz[i + 2] - post.z) - 0.18) < 1e-7 &&
+            Math.abs(b.xyz[i + 1] - post.y - 0.388) < 1e-7
+          )
+            corners++;
+        }
+        assert.ok(corners >= 4);
+        const { u, q } = frame(post, axis);
+        const strip = new Batch();
+        const point = (s: number, d: number): [number, number, number] => {
+          const p = at(s, d, axis);
+          return [p.x, post.y, p.z];
+        };
+        strip.quad(
+          point(u - 0.25, q - 0.25),
+          point(u + 0.25, q - 0.25),
+          point(u + 0.25, q + 0.25),
+          point(u - 0.25, q + 0.25),
+          0xffffff,
+        );
+        arcadePanel(
+          strip,
+          index * 2,
+          u - 0.25,
+          u + 0.25,
+          q - 0.25,
+          q - 0.25,
+          q + 0.25,
+          q + 0.25,
+        );
+        const mesh = strip.mesh();
+        const attr = mesh.geometry.getAttribute("pavingType");
+        for (let k = 0; k < 6; k++) {
+          assert.ok(attr.getX(k) >= 12 && attr.getX(k) <= 18);
+          assert.ok(Math.abs(strip.xyz[3 * k] - attr.getY(k) - post.x) < 1e-6);
+          assert.ok(
+            Math.abs(strip.xyz[3 * k + 2] - attr.getZ(k) - post.z) < 1e-6,
+          );
+        }
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+        for (const [i, s] of cars.entries()) {
+          const centre = (0.5 - s.staticFront) * s.base;
+          const c = vehicle(i, {
+            x: post.x - centre - s.length / 2 - 0.2,
+            z: post.z,
+            yaw: 0,
+          });
+          c.v = 2;
+          assert.equal(vehicleContact(c, post, post), undefined);
+          c.x += 0.04;
+          const hit = vehicleContact(c, post, post);
+          assert.ok(hit && Math.abs(hit.depth - 0.02) < 1e-6);
+          assert.ok(resolveContact(c, hit, c) > 1.9);
+          assert.ok(c.v < 0.01);
+        }
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify({ total, checks: total * cars.length }));
+  assert.ok(total > 30);
+});
+
+test("Hoya · la cara interior del bordillo enlaza con las losas en los dos sentidos y rebajes", () => {
+  for (const side of [-1, 1])
+    for (const start of [false, true])
+      for (const end of [false, true]) {
+        const b = new Batch();
+        const f = (
+          u: number,
+          d: number,
+          h: number,
+        ): [number, number, number] => [u, h, d];
+        sidewalk(b, f, 0, 1, 5.33 * side, start, end, 4.85, true);
+        for (const [u, low] of [
+          [0, start],
+          [1, end],
+        ] as const) {
+          const heights = new Set<number>();
+          for (let k = 0; k < b.xyz.length; k += 3)
+            if (b.xyz[k] === u && Math.abs(b.xyz[k + 2] - side * 5.62) < 1e-7)
+              heights.add(b.xyz[k + 1]);
+          if (low) assert.deepEqual([...heights], [lowLip]);
+          else {
+            assert.ok(heights.has(0.126) && heights.has(0.137));
+            // Two triangles share the seam between both heights.
+            assert.equal(
+              b.xyz.filter(
+                (n, k) =>
+                  k % 3 === 0 &&
+                  n === u &&
+                  Math.abs(b.xyz[k + 2] - side * 5.62) < 1e-7,
+              ).length,
+              6,
+            );
+          }
+        }
+      }
+  // The actual wall returns at the three projecting bays lie closer
+  // to the street than the recessed doorways.
+  assert.deepEqual(
+    entranceStations.map((u) => +u.toFixed(2)),
+    [30.26, 77.54, 125.03],
+  );
+  for (const station of entranceStations) {
+    const gap = (u: number) => {
+      const a = at(u, -9, homeSite);
+      return wallGap(a.x, a.z);
+    };
+    assert.ok(gap(station) > 1.15 && gap(station - 8) < 0.45);
   }
 });

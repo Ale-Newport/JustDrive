@@ -154,6 +154,7 @@ export class Plaster {
     street: number,
     edge: number,
     key: number,
+    beneathSlab = false,
   ) {
     if (to - from === 18)
       this.rows.push(
@@ -163,7 +164,8 @@ export class Plaster {
         y - street,
         Y - street,
         edge - street,
-        key,
+        // Low ten bits retain the per-building weathering seed.
+        key + (beneathSlab ? 1024 : 0),
       );
   }
   bind(g: T.BufferGeometry) {
@@ -195,6 +197,14 @@ export const plasterSurface = `
 if(gcWall.w>.5){
   vec2 p=vec2(gcWall.x*.01,gcWall.y*.01-20.);
   float down=gcWall.z*.01,key=gcWall.w;
+  if(key>1024.5){
+    key-=1024.;
+    // Diffuse sky occlusion from the 69 cm balcony, measured from its
+    // underside. The rain streaks start at the outer drainage lip.
+    float gap=max(0.,down-.12);
+    float cover=.69*inversesqrt(.69*.69+gap*gap);
+    diffuseColor.rgb*=1.-cover*cover*(.18+.33*exp(-gap*6.));
+  }
   float px=max(fwidth(p.x),fwidth(p.y));
   float wash=gcNoise(vec2(p.x*.55+key*.37,p.y*.3));
   float runs=.62*gcNoise(vec2(p.x*4.7+key,p.y*.21))+.38*gcNoise(vec2(p.x*15.,p.y*.5+key));

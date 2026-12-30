@@ -177,6 +177,29 @@ if(abs(gcPane.z)>.005){
       hall=mix(vec3(.047),vec3(.38,.34,.29),plate);
       if(slot.y>.58 && slot.y<.76 && abs(slot.x-.51)<.27)hall=vec3(.038);
     }
+    if(!compact){
+      // Floor contact at the back wall and a recessed mat inside the
+      // paired doors. Keep it in the lobby's floor plane, not on glass.
+      if(uv.y< -1.335){
+        float border=min(1.95-abs(uv.x),4.6-t);
+        hall*=.61+.39*smoothstep(.0,.56,border);
+        vec2 mat=abs(vec2(uv.x,t-.714))-vec2(.74,.49);
+        float sd=max(mat.x,mat.y);
+        float rib=.902+.098*cos(uv.x*142.);
+        hall=mix(hall,mix(vec3(.016),vec3(.078,.06,.044)*rib,1.-smoothstep(-.05,-.03,sd)),1.-smoothstep(-.014,.0,sd));
+      }else if(uv.y<1.335){
+        hall*=.58+.42*smoothstep(-1.34,-.88,uv.y);
+        if(uv.y< -1.196)hall*=.47;
+        // Steel jambs, the return of the lift and the call button.
+        if(t>4.59){
+          vec2 box=vec2(abs(uv.x)-.883,uv.y-.89);
+          if(max(box.x,box.y)<.06 && (box.x>-.056||box.y>.0))hall=vec3(.073,.078,.079);
+          vec2 dial=uv-vec2(1.08,-.14);
+          if(abs(dial.x)<.069&&abs(dial.y)<.135)hall=vec3(.069,.079,.089);
+          if(length(dial)<.026)hall=vec3(.93,.546,.166);
+        }
+      }
+    }
     if(compact){
       // A shallow porch behind the small door light. Metal glazing bars
       // and the transom stay in the door plane as the observer moves.
