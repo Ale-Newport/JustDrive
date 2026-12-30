@@ -84,13 +84,18 @@ try {
           view.render(car, [], (view.time || 0) + 0.14, night);
           await new Promise((resolve) => requestAnimationFrame(resolve));
         }
-        const pixels = view.panel.image
+        // Instrument lettering uses logical units. The backing canvas
+        // doubles both dimensions in medium and high quality.
+        const panel = view.panel.image;
+        const scale = panel.width / 512;
+        const width = 152 * scale;
+        const pixels = panel
           .getContext("2d")
-          .getImageData(180, 65, 152, 45).data;
+          .getImageData(180 * scale, 65 * scale, width, 45 * scale).data;
         let extent = 0;
         for (let i = 0; i < pixels.length; i += 4)
           if (pixels[i] > 165 && pixels[i + 1] > 105 && pixels[i + 2] < 100)
-            extent = Math.max(extent, ((i / 4) % 152) + 180);
+            extent = Math.max(extent, ((i / 4) % width) / scale + 180);
         return {
           scan: view.scan?.nearest ?? -1,
           video: view.reverse.screen.visible,

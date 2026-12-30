@@ -361,64 +361,107 @@ export function upholstery(
     box(back, dark, 0, 0.406, 0, 0.275, 0.159, 0.124, 0.056);
   }
 }
-export function cluster(c: CanvasRenderingContext2D, v: Vehicle) {
-  const spec = cars[v.index];
+const dialAngle = (fraction: number) => Math.PI * (0.73 + 1.54 * fraction);
+function dialArc(
+  c: CanvasRenderingContext2D,
+  r: number,
+  start: number,
+  end: number,
+  color: string,
+  width: number,
+) {
+  c.beginPath();
+  c.arc(0, 0, r, dialAngle(start), dialAngle(end));
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.stroke();
+}
+
+// Bake the scales in backing pixels. Each panel owns its canvas so a
+// change of vehicle or display density cannot reuse a different dial.
+const dials = new WeakMap<
+  HTMLCanvasElement,
+  { ev: boolean; face: HTMLCanvasElement }
+>();
+function dialFace(canvas: HTMLCanvasElement, ev: boolean) {
+  const old = dials.get(canvas);
+  const { width, height } = canvas;
+  if (
+    old &&
+    old.ev === ev &&
+    old.face.width === width &&
+    old.face.height === height
+  )
+    return old.face;
+  const face = document.createElement("canvas");
+  face.width = width;
+  face.height = height;
+  const c = face.getContext("2d")!;
+  c.setTransform(width / 512, 0, 0, height / 192, 0, 0);
   c.fillStyle = "#09121b";
   c.fillRect(0, 0, 512, 192);
   c.textAlign = "center";
-  const gauge = (x: number, reading: number, label: string, step: number) => {
-    const light = spec.ev ? "#5ee6cf" : "#ffca4e";
-    const a = (fraction: number) => Math.PI * (0.73 + 1.54 * fraction);
+  for (const x of [96, 416]) {
+    const tach = x === 416;
     c.save();
     c.translate(x, 97);
-    const face = c.createRadialGradient(0, 0, 33, 0, 0, 90);
-    face.addColorStop(0, "#101a23");
-    face.addColorStop(0.83, "#1b2b39");
-    face.addColorStop(1, "#070c12");
-    c.fillStyle = face;
+    const bg = c.createRadialGradient(0, 0, 30, 0, 0, 90);
+    bg.addColorStop(0, "#101a23");
+    bg.addColorStop(0.83, "#1b2b39");
+    bg.addColorStop(1, "#070c12");
+    c.fillStyle = bg;
     c.beginPath();
     c.arc(0, 0, 89, 0, Math.PI * 2);
     c.fill();
-    const arc = (
-      r: number,
-      start: number,
-      end: number,
-      color: string,
-      w: number,
-    ) => {
-      c.beginPath();
-      c.arc(0, 0, r, a(start), a(end));
-      c.strokeStyle = color;
-      c.lineWidth = w;
-      c.stroke();
-    };
-    const value = clamp(reading / (10 * step), 0, 1);
-    arc(87, 0, 1, "#485a68", 2);
-    arc(82, 0, 1, "#384b5c", 5);
-    if (!spec.ev && x > 260) arc(82, 0.82, 1, "#cf3928", 5);
-    if (value > 0) arc(82, 0, value, light, 5);
+    dialArc(c, 87, 0, 1, "#485a68", 2);
+    dialArc(c, 82, 0, 1, "#384b5c", 5);
+    if (tach && !ev) dialArc(c, 82, 0.825, 1, "#cf3928", 5);
+    const major = tach && !ev ? 5 : 4;
     for (let j = 0; j <= 40; j++) {
-      const m = j % 4 === 0,
-        u = Math.cos(a(j / 40)),
-        w = Math.sin(a(j / 40));
-      c.strokeStyle = m ? "white" : "#8ca5b5";
-      c.lineWidth = m ? 2.45 : 1.55;
+      const labelled = j % major === 0,
+        a = dialAngle(j / 40),
+        u = Math.cos(a),
+        w = Math.sin(a);
+      c.lineWidth = labelled ? 2.45 : 1.55;
+      c.strokeStyle = labelled ? "#f5faff" : "#8ca5b5";
       c.beginPath();
       c.moveTo(u * 78, w * 78);
-      c.lineTo(u * (m ? 68 : 74), w * (m ? 68 : 74));
+      c.lineTo(u * (labelled ? 68 : 74), w * (labelled ? 68 : 74));
       c.stroke();
-      if (j % (x > 260 && !spec.ev ? 5 : 8) === 0) {
-        c.fillStyle = "#c6d6e5";
+      if (labelled) {
+        c.fillStyle = "#d6e5f2";
         c.font = "600 13px system-ui";
         c.fillText(
-          String((j * step) / (x > 260 ? 4000 : 4)),
+          String(j * (tach ? (ev ? 0.5 : 0.2) : 5)),
           u * 54,
           w * 54 + 5,
         );
       }
     }
+    if (tach) {
+      c.font = "600 11px system-ui";
+      c.fillStyle = "#9fb4c5";
+      c.fillText("×1000", 0, -26);
+    }
+    c.font = "600 15px system-ui";
+    c.fillStyle = "#bed1dc";
+    c.fillText(tach ? "rpm" : "km/h", 0, 34);
+    c.restore();
+  }
+  dials.set(canvas, { ev, face });
+  return face;
+}
+export function cluster(c: CanvasRenderingContext2D, v: Vehicle) {
+  const spec = cars[v.index];
+  c.drawImage(dialFace(c.canvas, spec.ev), 0, 0, 512, 192);
+  c.textAlign = "center";
+  const gauge = (x: number, reading: number, limit: number) => {
+    const value = clamp(reading / limit, 0, 1);
     c.save();
-    c.rotate(a(value));
+    c.translate(x, 97);
+    if (value > 0) dialArc(c, 82, 0, value, spec.ev ? "#5ee6cf" : "#ffca4e", 5);
+    c.save();
+    c.rotate(dialAngle(value));
     c.fillStyle = "#fa6545";
     c.beginPath();
     c.moveTo(40, -3);
@@ -430,13 +473,10 @@ export function cluster(c: CanvasRenderingContext2D, v: Vehicle) {
     c.fillStyle = "#fff";
     c.font = "bold 33px system-ui";
     c.fillText(String(Math.round(reading)), 0, 10, 78);
-    c.font = "600 15px system-ui";
-    c.fillStyle = "#bed1dc";
-    c.fillText(label, 0, 34);
     c.restore();
   };
-  gauge(96, Math.abs(v.v) * 3.6, "km/h", 20);
-  gauge(416, v.rpm, "rpm", spec.ev ? 2000 : 800);
+  gauge(96, Math.abs(v.v) * 3.6, 200);
+  gauge(416, v.rpm, spec.ev ? 20000 : 8000);
   c.fillStyle = "#8599ac";
   c.font = "600 15px system-ui";
   if (v.starter.active || !v.on || !v.electrical.available) {

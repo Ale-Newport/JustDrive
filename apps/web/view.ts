@@ -51,6 +51,7 @@ import {
   leather,
   upholstery,
 } from "./cockpit.ts";
+import { InstrumentClock } from "./instrument-clock.ts";
 import { ReverseScreen } from "./reverse.ts";
 import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
@@ -219,6 +220,7 @@ export class View {
   mode = 0;
   look = 0;
   tilt = 0;
+  private instrumentsDue = new InstrumentClock();
   time = 0;
   panel = new T.CanvasTexture(document.createElement("canvas"));
   dash = new T.CanvasTexture(document.createElement("canvas"));
@@ -696,7 +698,8 @@ export class View {
       right: this.flash && (this.indicator === 1 || this.indicator === 2),
     });
     this.panel.needsUpdate = true;
-    if (this.scan) return;
+  }
+  private navigation(car: Vehicle) {
     const d = this.dash.image.getContext("2d")!;
     d.setTransform(this.sharp, 0, 0, this.sharp, 0, 0);
     d.fillStyle = "#0a111a";
@@ -1558,6 +1561,7 @@ export class View {
           : [],
         world.reflection?.mirrorLead(t, passInterval, probe, limited),
       );
+      const displays = this.instrumentsDue.due(t, this.lastMirror, !!this.scan);
       this.lastMirror = t;
       if (due.length) {
         const shadow = renderer.shadowMap.autoUpdate,
@@ -1589,10 +1593,11 @@ export class View {
       }
       this.driverSeat.position.set(0, s.seat / 100, s.seatBack / 100);
       this.cabin.visible = true;
-      if (t - this.time > 0.08 || !this.time) {
+      if (displays.panel) {
         this.instruments(car);
         this.time = t;
       }
+      if (displays.map) this.navigation(car);
       this.wheel.rotation.z =
         (-wheelDegrees(car, s.steeringDegrees || 900) * Math.PI) / 180;
       this.occupant(
