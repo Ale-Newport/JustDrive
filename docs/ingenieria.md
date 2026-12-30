@@ -1551,6 +1551,22 @@ Las tres vistas comparten [un modelo geométrico](../core/mirrors.ts). En el asi
 
 En [la lección de Hoya](../core/fitting.ts) la referencia central está al 60 % del recorrido entre la base y el borde superior del parabrisas del coche de detrás. Las dos referencias exteriores están a 53,5 cm de la base de los conos. Se aceptan errores menores que el 13 % de la semianchura y el 19 % de la semialtura del encuadre. La búsqueda por grados enteros solo dirige la demostración y las pistas. Cualquier par de ángulos dentro de la tolerancia permite avanzar. Se revisan los tres encuadres antes de crear el informe.
 
+## Actualización de reflejos y espejos
+
+En alta, al avanzar con pasos de hasta 9 ms, el [reflejo del suelo](../apps/web/weather.ts) puede adelantarse un paso si la carrocería no ha renovado una cara del mapa de entorno. Cuando queda margen para dibujar un espejo, el [selector de vistas](../apps/web/mirror.ts) puede adelantarse hasta dos pasos. Se mantienen los plazos, las resoluciones, la invalidación por cambios de cámara y el modo de carga limitada.
+
+El [ensayo de cámaras](../tests/fitting.test.ts) comprueba las frecuencias de 30, 60, 90, 120 y 144 Hz, también con saltos. El [banco de Electron](../tools/benchmark-desktop.mjs) admite opciones de diagnóstico independientes de la aplicación distribuida.
+
+- `--trace-passes` crea una compilación temporal, sigue las vistas por fotograma y mide los tiempos de CPU de preparación y envío. En la GC-23 distingue entre tramos abiertos y cubiertos.
+- `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
+- `--trace-startup` registra la espera en WebGL durante la apertura. Identifica las cargas con datos de al menos 65.536 píxeles. `--sync-uploads` añade en una pasada aparte una llamada a `finish()` antes de cada una. Se registra por separado el coste de la llamada y el de entregar los datos. El segundo modo altera la cola de trabajo. Ninguno mide por sí mismo el ancho de banda de la GPU.
+
+## Freno de mano y esfuerzo de la rueda
+
+En [el modelo de vehículo](../core/vehicle.ts), el cable añade una fuerza equivalente en la banda de rodadura de cada rueda trasera igual a tres veces la masa del vehículo en kg, expresada en N. Es el mismo límite que en el cálculo estático. El par disponible se suma al del pedal tras su modulación. El esfuerzo aplicado depende del giro, la reacción del suelo y la inercia equivalente de la rueda. Al perder apoyo, la reacción del suelo desaparece y el cable sigue frenando.
+
+El paso fijo de 1/120 s comprueba si el freno puede equilibrar el par necesario para quedarse quieto. Si no alcanza, integra el deslizamiento. La fracción de fuerza lateral disminuye a medida que se pierde rodadura. El calentamiento usa la fuerza aplicada y la velocidad media en la banda durante el paso. Una rueda bloqueada puede seguir arrastrándose sin disipar más energía en el disco. Quedan por contrastar el límite de par y los coeficientes de deslizamiento con datos instrumentados.
+
 ## Dirección y esfuerzos
 
 La [entrada directa](../core/hardware.ts) normaliza por separado cada lado del eje. Exige una lectura dentro del 4,5 % del semirrecorrido bruto al tomar el control. La entrada directa elimina la rampa y la reducción por velocidad del mando virtual. Se mantiene la geometría de Ackermann en la simulación a 120 Hz. Los perfiles anteriores siguen con asistencia salvo que se calibren ambos topes y se active el modo directo.

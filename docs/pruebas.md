@@ -1,5 +1,54 @@
 # Validación de JustDrive
 
+## Cadencia en alta con los toldos y la galería de Siete Palmas
+
+Medición local del 30 de diciembre de 2026 con la compilación `index-3EN2bQeA`, Apple M2 Max, Electron 45.8.2, 1920 × 1080 internos, tráfico alto y lluvia con acumulación de 3 mm. En las cuatro pasadas se eligió el conductor, se arrancó, se aplicaron pulsos de acelerador y se frenó hasta detenerse sin colisión. Al atardecer el reloj corre a 60×. [Datos de las cuatro sesiones](alta-hoya-felo-39.json).
+
+| Salida | Carga en s | Metros | Segundos | Intervalos | FPS medios | Peor segundo | P95 en ms | P99 en ms | Pico en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya del Enamorado de noche | 17,754 | 69 | 73,216 | 8779 | 119,91 | 117,88 | 9,1 | 9,3 | 25 |
+| Pintor Felo Monzón de noche | 5,848 | 88 | 64,8 | 7754 | 119,66 | 116,05 | 9,1 | 9,4 | 25 |
+| Hoya del Enamorado al atardecer | 5,275 | 71 | 73,471 | 7618 | 103,69 | 88,6 | 16,7 | 17,5 | 33,4 |
+| Pintor Felo Monzón al atardecer | 4,923 | 88 | 65,268 | 7193 | 110,21 | 92,37 | 16,6 | 17,6 | 33,2 |
+
+Los **31.344 intervalos en 276,755 s** dan una media conjunta de **113,26 FPS**. Ninguna ventana móvil completa de un segundo cayó por debajo de 88,6 FPS. Hubo 499 intervalos mayores de 16,77 ms, de los que 491 ocurrieron al atardecer. El mayor duró 33,4 ms. El contador de enlaces de programas WebGL después de arrancar fue cero en las cuatro sesiones. La carga inicial se mide por separado, desde que se pulsa el botón de inicio hasta que desaparece el panel de preparación.
+
+En las cuatro corridas previas de `index-BiqUQL12` se registraron 1.493 intervalos por encima del mismo umbral de 16,77 ms entre 28.750 intervalos. La proporción pasó del 5,19 % al 1,59 %. La muestra es corta y la actividad de la máquina y las cachés puede cambiar entre pasadas. Se miden intervalos de animación del navegador. La prueba no acredita 60 FPS sin tirones durante sesiones largas, en otras GPU o con otro monitor.
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs
+node tools/benchmark-desktop.mjs --mall --sunset --trace-programs
+```
+
+## Entrada a la GC-23 con lluvia
+
+En el paso inferior de Doctor Juan Díaz Rodríguez hacia el norte, se condujo en alta a 1920 × 1080 con el mismo M2 Max. La primera pasada experimental con consultas de GPU en todas las llamadas de dibujo registró un intervalo de **1.042,7 ms** a unos 2,5 s de la salida, antes del túnel. El observador registró el fotograma largo sin atribución a un script. Al reutilizar el perfil hubo un máximo de 18,3 ms. No se ha aislado la causa.
+
+Con la compilación normal y registro de programas se obtuvieron 119,36 y 119,99 FPS de media, con máximos de 25 y 24,1 ms entre imágenes. No se enlazaron programas en marcha. Se redujo el muestreo de diagnóstico a una de cada cuatro llamadas por cámara y se excluyó el procesado final. En dos nuevas pasadas los máximos fueron 24,9 y 24,8 ms. Los cuatro recorridos pasaron al interior sin contacto.
+
+En las pasadas con muestreo reducido, el P95 de CPU al enviar el reflejo del asfalto fue de 1,9 y 2,1 ms tanto antes como después de entrar. La GPU devolvió 104 y 106 medidas del reflejo, con medianas de 5,01 y 4,69 ms. Son tiempos del controlador en una compilación instrumentada. La prueba [se repite en Electron](ingenieria.md#actualización-de-reflejos-y-espejos). Queda comprobar la salida del túnel y separar un posible bloqueo del controlador de una pausa del sistema.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23 --night --trace-frames --trace-programs
+node tools/benchmark-desktop.mjs --gc23 --night --trace-gpu
+```
+
+## Texturas al salir de Albahaca hacia Hoya
+
+En Electron a 1080p con calidad alta, lluvia y noche se usó `node tools/benchmark-desktop.mjs --pirez --night --trace-startup --trace-frames`. Después se sustituyó `--trace-startup` por `--sync-uploads` para añadir una llamada a `finish()` antes de cada carga grande con datos. Se abrió un perfil nuevo para cada pareja y se reutilizó en la segunda ejecución.
+
+| Apertura | Preparación en s | Espera explícita en ms | 82 cargas en ms | Mayor carga en ms |
+| --- | ---: | ---: | ---: | ---: |
+| Normal, primera | 9,902 | — | 227,3 | 172,4 |
+| Normal, segunda | 6,251 | — | 227,8 | 177,0 |
+| Con espera, primera | 6,341 | 0,1 | 222,1 | 172,5 |
+| Con espera, segunda | 6,685 | 0,3 | 235,8 | 184,9 |
+
+El mayor tiempo correspondió a una llamada a `texSubImage2D` con 4096 × 4096 píxeles durante la preparación del entorno. Las consultas a `getProgramInfoLog` que superaron 2 ms sumaron 3.306 ms en la primera apertura y de 47 a 68 ms en las siguientes. La caché del controlador puede persistir entre perfiles. El tiempo de `finish()` es el observado desde JavaScript y no permite concluir que la cola de la GPU estuviera vacía.
+
 ## Frenada y agua en Hoya, Felo Monzón y la GC-23
 
 Con `node --import tsx tools/emergency-wake.mjs --tunnels` se ejecutan **240 frenadas**. Son 12 coches, dos estados del firme y diez lugares. Cada coche parte a 50 km/h en punto muerto, rueda 3,2 s y aplica el pedal a fondo. El vehículo ya ha ganado o perdido velocidad a causa de la pendiente al empezar la medición. La distancia va desde la orden de frenar hasta la parada. En la GC-23 se comprueba que cada trayectoria pase de un tramo abierto a otro cubierto o a la inversa, sin salir de la calzada elegida.
