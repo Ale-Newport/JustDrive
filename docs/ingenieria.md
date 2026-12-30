@@ -162,6 +162,18 @@ La foto no enseña postes, semáforos ni tiempos. Tampoco se lee nada bajo árbo
 .venv/bin/python geo/towns.py --check
 ```
 
+## De la rueda al agua y a los retrovisores
+
+[El equilibrio del freno](../core/vehicle.ts) considera las cuatro ruedas cuando hay presión de pedal. Se calcula la fuerza disponible con la dirección, la reacción vertical, la temperatura y el agarre de cada apoyo. En la prueba con sólo freno de estacionamiento sigue actuando el eje trasero. El viento y la pendiente introducen fuerzas y momentos que deben poder compensarse simultáneamente.
+
+[Las rodadas](../core/wheel-wake.ts) unen las posiciones consecutivas con una curva cúbica cuando las velocidades de los extremos concuerdan con la trayectoria. Cada límite se comparte entre dos tramos. La interpolación del cuadrado de la velocidad con la distancia aproxima una aceleración constante y permite estimar cuándo pasa la rueda por cada celda. La reposición empieza en ese instante. No se conectan cambios de sentido, pérdidas de apoyo ni saltos de posición.
+
+En las calzadas seleccionadas de Hoya y Pintor Felo Monzón se recortan [las 57 rejillas](../core/grate-grid.ts) contra la malla de agua de 6,25 cm. El recorte se calcula una sola vez. La adherencia sigue usando el área de neumático apoyada sobre el metal. La huella que deja el agua usa la fracción de metal de la propia celda. Fuera de estos tramos se conserva el cálculo a partir del apoyo. El factor del 65 % es una aproximación pendiente de medir.
+
+[FrameRoot](../apps/web/frame-root.ts) permite que las vistas del mismo instante compartan la transformación del mundo. La cabina, las cámaras y las luces que se desplazan entre vistas permanecen fuera del grupo. La primera pasada actualiza los objetos y un bloque `finally` restablece el comportamiento normal incluso si falla el dibujo. Cualquier cambio futuro de posición, escala o rotación de un objeto de ese grupo debe ocurrir antes de `beginViews()` o iniciar otra actualización. La visibilidad puede cambiar entre pasadas.
+
+[FrameHistory](../apps/web/frame-budget.ts) mantiene los 240 intervalos recientes y una cola circular de inicios del último segundo. Cada inicio entra y sale una vez. Al llegar un fotograma tardío se cierran todas las ventanas completas que lo incluyen. Los máximos de sesión persisten al pausar. La pausa descarta sólo los inicios incompletos. El control de resolución adaptativa sigue separado de estas estadísticas.
+
 ## Luz directa, resistencia por rueda y rodadas
 
 [El filtro de los focos](../apps/web/spotlight.ts) aprovecha la visibilidad que calcula Three.js cuando la energía incidente es cero. Se omite la evaluación del material para ese foco. Las texturas proyectadas, la consulta de sombras y las derivadas permanecen en su orden original. La sustitución se aplica al bloque compartido al abrir la vista. Es idempotente y se conserva la versión de Three.js si no se reconoce la llamada esperada. Al actualizar la dependencia conviene repetir el contraste de píxeles y la traza de programas.

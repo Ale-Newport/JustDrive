@@ -1,0 +1,700 @@
+[
+  {
+    "start": 20018,
+    "t": 0.19,
+    "street": "Calle Hoya del Enamorado",
+    "trials": [
+      {
+        "index": 0,
+        "car": "Compacto escuela",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.47232,
+        "distanceM": 9.6048,
+        "seconds": 1.46667,
+        "absSteps": 47,
+        "totalM": 52.38227
+      },
+      {
+        "index": 0,
+        "car": "Compacto escuela",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.24091,
+        "distanceM": 14.46037,
+        "seconds": 2.21667,
+        "absSteps": 226,
+        "totalM": 57.1296
+      },
+      {
+        "index": 1,
+        "car": "Compacto escuela",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.45599,
+        "distanceM": 9.58055,
+        "seconds": 1.46667,
+        "absSteps": 44,
+        "totalM": 52.35076
+      },
+      {
+        "index": 1,
+        "car": "Compacto escuela",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.21174,
+        "distanceM": 14.44232,
+        "seconds": 2.21667,
+        "absSteps": 226,
+        "totalM": 57.09826
+      },
+      {
+        "index": 2,
+        "car": "Urbano",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.36917,
+        "distanceM": 9.66013,
+        "seconds": 1.48333,
+        "absSteps": 10,
+        "totalM": 52.39229
+      },
+      {
+        "index": 2,
+        "car": "Urbano",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.04623,
+        "distanceM": 14.29169,
+        "seconds": 2.2,
+        "absSteps": 224,
+        "totalM": 56.87276
+      },
+      {
+        "index": 3,
+        "car": "Urbano",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.38,
+        "distanceM": 9.72556,
+        "seconds": 1.49167,
+        "absSteps": 35,
+        "totalM": 52.46228
+      },
+      {
+        "index": 3,
+        "car": "Urbano",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.07975,
+        "distanceM": 14.30367,
+        "seconds": 2.2,
+        "absSteps": 225,
+        "totalM": 56.89992
+      },
+      {
+        "index": 4,
+        "car": "Berlina",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.61381,
+        "distanceM": 9.59143,
+        "seconds": 1.46667,
+        "absSteps": 51,
+        "totalM": 52.4379
+      },
+      {
+        "index": 4,
+        "car": "Berlina",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.41705,
+        "distanceM": 14.58993,
+        "seconds": 2.225,
+        "absSteps": 228,
+        "totalM": 57.34476
+      },
+      {
+        "index": 5,
+        "car": "SUV compacto",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.39303,
+        "distanceM": 9.63169,
+        "seconds": 1.475,
+        "absSteps": 100,
+        "totalM": 52.3728
+      },
+      {
+        "index": 5,
+        "car": "SUV compacto",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.18566,
+        "distanceM": 14.43783,
+        "seconds": 2.21667,
+        "absSteps": 226,
+        "totalM": 57.08171
+      },
+      {
+        "index": 6,
+        "car": "SUV grande",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.49479,
+        "distanceM": 9.46389,
+        "seconds": 1.45,
+        "absSteps": 59,
+        "totalM": 52.25336
+      },
+      {
+        "index": 6,
+        "car": "SUV grande",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.37485,
+        "distanceM": 14.60172,
+        "seconds": 2.23333,
+        "absSteps": 229,
+        "totalM": 57.33482
+      },
+      {
+        "index": 7,
+        "car": "Deportivo",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.5253,
+        "distanceM": 9.10285,
+        "seconds": 1.4,
+        "absSteps": 131,
+        "totalM": 51.91001
+      },
+      {
+        "index": 7,
+        "car": "Deportivo",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.29218,
+        "distanceM": 14.4857,
+        "seconds": 2.21667,
+        "absSteps": 228,
+        "totalM": 57.1841
+      },
+      {
+        "index": 8,
+        "car": "Eléctrico urbano",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.52686,
+        "distanceM": 9.71658,
+        "seconds": 1.48333,
+        "absSteps": 64,
+        "totalM": 52.51925
+      },
+      {
+        "index": 8,
+        "car": "Eléctrico urbano",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.29558,
+        "distanceM": 14.47699,
+        "seconds": 2.21667,
+        "absSteps": 226,
+        "totalM": 57.17162
+      },
+      {
+        "index": 9,
+        "car": "Gran turismo EV",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.71686,
+        "distanceM": 9.54599,
+        "seconds": 1.45,
+        "absSteps": 51,
+        "totalM": 52.436
+      },
+      {
+        "index": 9,
+        "car": "Gran turismo EV",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.59059,
+        "distanceM": 14.74367,
+        "seconds": 2.24167,
+        "absSteps": 230,
+        "totalM": 57.57466
+      },
+      {
+        "index": 10,
+        "car": "Furgoneta ligera",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.33107,
+        "distanceM": 9.62855,
+        "seconds": 1.475,
+        "absSteps": 105,
+        "totalM": 52.34006
+      },
+      {
+        "index": 10,
+        "car": "Furgoneta ligera",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.16714,
+        "distanceM": 14.44759,
+        "seconds": 2.21667,
+        "absSteps": 227,
+        "totalM": 57.08196
+      },
+      {
+        "index": 11,
+        "car": "Familiar",
+        "mm": 0,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.5442,
+        "distanceM": 9.52516,
+        "seconds": 1.45833,
+        "absSteps": 4,
+        "totalM": 52.33787
+      },
+      {
+        "index": 11,
+        "car": "Familiar",
+        "mm": 3,
+        "edges": [
+          20018,
+          20019
+        ],
+        "kmhAtBrake": 46.36343,
+        "distanceM": 14.56175,
+        "seconds": 2.225,
+        "absSteps": 228,
+        "totalM": 57.29003
+      }
+    ],
+    "replay10vsLive30pp": {
+      "samples": 50660,
+      "mean": 0.01357,
+      "p95": 0.07051,
+      "max": 0.34688
+    },
+    "replay10vsFull120pp": {
+      "samples": 50660,
+      "mean": 0.0173,
+      "p95": 0.09541,
+      "max": 0.45425
+    }
+  },
+  {
+    "start": 19417,
+    "t": 0.65,
+    "street": "Avenida Pintor Felo Monzón",
+    "trials": [
+      {
+        "index": 0,
+        "car": "Compacto escuela",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.95323,
+        "distanceM": 9.64935,
+        "seconds": 1.45833,
+        "absSteps": 77,
+        "totalM": 52.38748
+      },
+      {
+        "index": 0,
+        "car": "Compacto escuela",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.7038,
+        "distanceM": 15.27096,
+        "seconds": 2.3,
+        "absSteps": 237,
+        "totalM": 57.89411
+      },
+      {
+        "index": 1,
+        "car": "Compacto escuela",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.93632,
+        "distanceM": 9.65189,
+        "seconds": 1.45833,
+        "absSteps": 77,
+        "totalM": 52.38277
+      },
+      {
+        "index": 1,
+        "car": "Compacto escuela",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.67326,
+        "distanceM": 15.20236,
+        "seconds": 2.29167,
+        "absSteps": 237,
+        "totalM": 57.81196
+      },
+      {
+        "index": 2,
+        "car": "Urbano",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.84381,
+        "distanceM": 9.69245,
+        "seconds": 1.45833,
+        "absSteps": 55,
+        "totalM": 52.38529
+      },
+      {
+        "index": 2,
+        "car": "Urbano",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.49569,
+        "distanceM": 14.71016,
+        "seconds": 2.24167,
+        "absSteps": 231,
+        "totalM": 57.24262
+      },
+      {
+        "index": 3,
+        "car": "Urbano",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.85632,
+        "distanceM": 9.67382,
+        "seconds": 1.45833,
+        "absSteps": 66,
+        "totalM": 52.3712
+      },
+      {
+        "index": 3,
+        "car": "Urbano",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.53255,
+        "distanceM": 14.8503,
+        "seconds": 2.25833,
+        "absSteps": 233,
+        "totalM": 57.39848
+      },
+      {
+        "index": 4,
+        "car": "Berlina",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 47.09471,
+        "distanceM": 9.67947,
+        "seconds": 1.45833,
+        "absSteps": 80,
+        "totalM": 52.49113
+      },
+      {
+        "index": 4,
+        "car": "Berlina",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.88302,
+        "distanceM": 15.20236,
+        "seconds": 2.29167,
+        "absSteps": 237,
+        "totalM": 57.91644
+      },
+      {
+        "index": 5,
+        "car": "SUV compacto",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.87686,
+        "distanceM": 9.63319,
+        "seconds": 1.45833,
+        "absSteps": 98,
+        "totalM": 52.33492
+      },
+      {
+        "index": 5,
+        "car": "SUV compacto",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.65303,
+        "distanceM": 15.2475,
+        "seconds": 2.3,
+        "absSteps": 237,
+        "totalM": 57.8459
+      },
+      {
+        "index": 6,
+        "car": "SUV grande",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.98305,
+        "distanceM": 9.57772,
+        "seconds": 1.45833,
+        "absSteps": 115,
+        "totalM": 52.33037
+      },
+      {
+        "index": 6,
+        "car": "SUV grande",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.85273,
+        "distanceM": 15.45881,
+        "seconds": 2.325,
+        "absSteps": 241,
+        "totalM": 58.15123
+      },
+      {
+        "index": 7,
+        "car": "Deportivo",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 47.00603,
+        "distanceM": 9.20728,
+        "seconds": 1.40833,
+        "absSteps": 131,
+        "totalM": 51.97824
+      },
+      {
+        "index": 7,
+        "car": "Deportivo",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.75639,
+        "distanceM": 15.27243,
+        "seconds": 2.31667,
+        "absSteps": 240,
+        "totalM": 57.92831
+      },
+      {
+        "index": 8,
+        "car": "Eléctrico urbano",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 47.00638,
+        "distanceM": 9.69194,
+        "seconds": 1.45833,
+        "absSteps": 86,
+        "totalM": 52.45499
+      },
+      {
+        "index": 8,
+        "car": "Eléctrico urbano",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.75659,
+        "distanceM": 15.18761,
+        "seconds": 2.29167,
+        "absSteps": 236,
+        "totalM": 57.83573
+      },
+      {
+        "index": 9,
+        "car": "Gran turismo EV",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 47.20104,
+        "distanceM": 9.67177,
+        "seconds": 1.45833,
+        "absSteps": 84,
+        "totalM": 52.52516
+      },
+      {
+        "index": 9,
+        "car": "Gran turismo EV",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 47.06381,
+        "distanceM": 15.50872,
+        "seconds": 2.31667,
+        "absSteps": 240,
+        "totalM": 58.2989
+      },
+      {
+        "index": 10,
+        "car": "Furgoneta ligera",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 46.81912,
+        "distanceM": 9.6353,
+        "seconds": 1.45833,
+        "absSteps": 128,
+        "totalM": 52.30821
+      },
+      {
+        "index": 10,
+        "car": "Furgoneta ligera",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.64175,
+        "distanceM": 15.23757,
+        "seconds": 2.3,
+        "absSteps": 238,
+        "totalM": 57.82833
+      },
+      {
+        "index": 11,
+        "car": "Familiar",
+        "mm": 0,
+        "edges": [
+          19417
+        ],
+        "kmhAtBrake": 47.02733,
+        "distanceM": 9.62224,
+        "seconds": 1.45833,
+        "absSteps": 75,
+        "totalM": 52.39793
+      },
+      {
+        "index": 11,
+        "car": "Familiar",
+        "mm": 3,
+        "edges": [
+          19417,
+          19418
+        ],
+        "kmhAtBrake": 46.83218,
+        "distanceM": 15.3141,
+        "seconds": 2.30833,
+        "absSteps": 239,
+        "totalM": 57.99983
+      }
+    ],
+    "replay10vsLive30pp": {
+      "samples": 51429,
+      "mean": 0.04799,
+      "p95": 0.18749,
+      "max": 0.49237
+    },
+    "replay10vsFull120pp": {
+      "samples": 51429,
+      "mean": 0.05533,
+      "p95": 0.21582,
+      "max": 0.5719
+    }
+  }
+]

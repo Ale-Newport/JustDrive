@@ -1,5 +1,20 @@
 # Validación de JustDrive
 
+## Frenada, agua y retención en pendiente
+
+El ensayo de [48 frenadas](frenada-emergencia.json) usa las doce carrocerías en seco y con 3 mm de lluvia en las dos calles. Se parte a 50 km/h en punto muerto, se rueda 3,2 s y después se pisa el freno a fondo. La velocidad efectiva al pisar se registra por coche. Las distancias parten de ese instante. Para repetirlo, ejecuta `node --import tsx tools/emergency-wake.mjs`.
+
+| Calle | Distancia en seco | Con lluvia | Lecturas sobre agua | Error máximo anterior | Error máximo actual |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Hoya del Enamorado | 9,10–9,73 m | 14,29–14,74 m | 50.660 | 13,068 pp | 0,347 pp |
+| Pintor Felo Monzón | 9,21–9,69 m | 14,71–15,51 m | 51.429 | 12,571 pp | 0,492 pp |
+
+Los errores comparan la fracción de agua desplazada en la repetición a 10 Hz y en conducción a 30 Hz, en puntos porcentuales. La integración física es de 120 Hz en ambos casos. Frente a la referencia de huellas a 120 Hz, los máximos actuales son 0,454 y 0,572 puntos. En las 24 pruebas con agua se activó el ABS y cada frenada fue más larga que su equivalente en seco. Son resultados de simulación. No se ha medido un coche real.
+
+[El ensayo de las rejillas](../tests/grate-wake.test.ts) compara los 57 rectángulos en ambos sentidos, con 3.762 lecturas a 14 m/s. La diferencia máxima de fracción entre las tres frecuencias fue inferior a 10⁻⁷. Una trayectoria circular sintética de 60 s a 12 m/s y radio de 18 m pasa varias veces por una rejilla. En 14.750 lecturas el error máximo fue de 0,037 puntos porcentuales. Esta última trayectoria sólo estresa el cálculo del agua.
+
+[La prueba de retención](../tests/parking-hold.test.ts) incluye ambos sentidos de una pendiente del 15,5 %. En los doce coches, a igualdad de presión, el calentamiento simulado a 620 °C permite que el coche empiece a deslizar. Al aumentar el pedal recupera la parada. También se ensayan ruedas giradas, agarre desigual, viento y peralte.
+
 ## Alta a 1080p en los dos barrios
 
 Revisión de 29 de diciembre de 2026 en Apple M2 Max con Electron 45.8.2. Salidas desde Hoya del Enamorado y Pintor Felo Monzón en cabina, de noche a las 22 h 38, lluvia de 3 mm y tráfico alto. Se comprobó una resolución interna de 1920 × 1080 durante las cuatro pruebas. Cada pareja incluye un perfil nuevo y su segundo arranque.

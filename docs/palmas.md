@@ -1327,6 +1327,30 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## De los portales de Hoya a los escaparates de Siete Palmas
+
+En los tres bloques junto a **Hoya del Enamorado**, la acera sigue los entrantes y salientes de la planta del edificio. Se ha cerrado el hueco de 11 mm entre la pieza interior del bordillo y las losas. En las rampas del paso de peatones las dos alturas convergen. La sombra al pie de la fachada se calcula a partir de la distancia de cada vértice a los muros.
+
+![Bloques, alcorques y balcones del modelo de Hoya](media/hoya-barandillas.jpg)
+
+Los seis portales tienen tiradores, bisagras, portero y un vestíbulo visible a través del cristal. En los tres de la calle, el centro del dintel también determina dónde recibe luz el pavimento al anochecer. Los balcones proyectan sombra sobre la pared y las persianas muestran el pliegue de las lamas.
+
+| Entrada de día | La misma entrada de noche, con lluvia |
+| --- | --- |
+| ![Portero y acceso con la acera a nivel](media/hoya-portal-acera.jpg) | ![Luz del portal y buzones de Hoya](media/hoya-portal-noche.jpg) |
+
+En **Pintor Felo Monzón**, los escaparates muestran estantes, libros, ropa y cerámica. Al pasar cambia el ángulo desde el que se ve el interior. Las juntas de la acera se mantienen fijas al mover la cámara. Al caer la tarde, la luz de los locales se atenúa con la distancia al cristal y se interrumpe al pie de los pilares.
+
+| Galería comercial de día | Galería de noche, con lluvia |
+| --- | --- |
+| ![Losas, puertas y expositores bajo la marquesina](media/felo-galeria-comercios.jpg) | ![Iluminación del paseo junto a los locales](media/felo-escaparates-lluvia.jpg) |
+
+Las capturas proceden de Chrome a 1360 × 808. Para repetirlas con el servidor local de Vite en marcha, ejecuta `node tools/park-front.mjs --jpeg entradaHoya houses balconies` y `node tools/park-front.mjs --jpeg --mall doors sliding southDoors mall`. Añade `--night --rain` para la segunda iluminación.
+
+![El frente residencial bajo la lluvia, visto desde la calzada](media/hoya-bloques-lluvia.jpg)
+
+Las huellas importadas orientan las fachadas. El color, los interiores, la mercancía, los soportes, la luz, los retranqueos y los remates son interpretaciones del modelo. Las vistas no documentan ocupantes ni negocios reales. Siguen pendientes los alzados, el mobiliario y las cotas medidos en la calle.
+
 ## Acera comercial y portales de Hoya
 
 En **Pintor Felo Monzón**, el paseo terminaba a 16,13 m del eje. Algunas fachadas quedan más atrás. Al colocar los umbrales sobre el terreno, una vista desde el edificio sur dejó a la vista un hueco bajo la puerta. El [nuevo borde posterior](../apps/web/shop-walk.ts) sigue las aristas 9 a 18 del contorno norte y 0 a 1 del sur, proyectadas sobre los ejes de la avenida. La interpolación conserva los bordillos, los pasos de peatones y las trazas de los carriles. El pavimento entra hasta 46 cm bajo la fachada para cerrar la junta. En los extremos enlaza con la geometría anterior.
