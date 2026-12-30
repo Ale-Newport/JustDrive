@@ -14,6 +14,7 @@ import {
   driveHalfWidth,
 } from "../../core/home.ts";
 import { member } from "./matias.ts";
+import { rng } from "../../core/network.ts";
 import { streetLens } from "./street-lighting.ts";
 import type { Batch, V } from "./world.ts";
 import { buried } from "../../core/bumps.ts";
@@ -407,6 +408,34 @@ export function treeWell(
         );
     }
   }
+  // Fold a scattering of leaves around the slats. Follow the actual
+  // crossfall even on a lowered pavement. No separate materials.
+  const random = rng(Math.round(31 * x + 113 * z));
+  const count = 3 + Math.floor(random() * 9);
+  for (let i = 0; i < count; i++) {
+    const u = (random() - 0.5) * (2 * half - 0.19);
+    const v = (0.415 + 0.185 * random()) * (random() < 0.5 ? -1 : 1);
+    const angle = random() * Math.PI * 2;
+    const c = Math.cos(angle),
+      s = Math.sin(angle);
+    const scale = 0.035 + random() * 0.041;
+    const leaf = (a: number, d: number, h: number) =>
+      pt(u + scale * (a * c - d * s), v + scale * (a * s + d * c), h);
+    const root = leaf(-1, 0, 0.168),
+      tip = leaf(1, 0, 0.17);
+    const ridge = leaf(-0.16, 0, 0.167);
+    const colour = Math.floor(random() * 4);
+    for (const dir of [-1, 1]) {
+      const wing = leaf(-0.14, dir * 0.423, 0.169);
+      const tint = (
+        dir > 0
+          ? [0x906f38, 0xc3a052, 0x806534, 0x807b3c]
+          : [0xad8748, 0xd7b569, 0x977448, 0x969245]
+      )[colour];
+      b.tri(root, ridge, wing, tint);
+      b.tri(ridge, tip, wing, tint);
+    }
+  }
 }
 
 function block(raw: number[]) {
@@ -593,6 +622,90 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
     member(b, p(-0.218, 0.42), p(0.218, 0.42), 0.445, 0.59, 0xe2cbae);
     member(b, p(-0.191, 0.758), p(0.191, 0.758), 0.382, 0.126, 0x514b44);
     member(b, p(-0.285, 0.857), p(0.285, 0.857), 0.57, 0.087, 0xfff1d5);
+  }
+}
+
+// A removable privacy screen fastened to the inside of a railing. The
+// same bays and colours are visible in both levels of detail.
+export function balconyScreen(
+  b: Batch,
+  f: Frame,
+  x: number,
+  y: number,
+  side: number,
+  seed: number,
+  bay: number,
+  floor: number,
+  detail: boolean,
+) {
+  const key = Math.imul(seed + (bay + floor * 32) * 1024, 0x9e3779b1) >>> 0;
+  // Leave the planters and most railings open.
+  if (key >>> 28 < 5 || key >>> 28 > 9) return;
+  const shade = (key >>> 18) & 3;
+  const tint = [0xa97b52, 0xd1b391, 0x5e8080, 0x798479][shade];
+  const seam = [0x69412a, 0x917456, 0x354e53, 0x4c584a][shade];
+  const drop = 0.61 + 0.065 * ((key >>> 21) & 3);
+  const point = (u: number, h: number, d: number) => f(x + u, y + h, side * d);
+  const panel = (
+    a: number,
+    c: number,
+    bottom: number,
+    top: number,
+    d: number,
+    col: number,
+  ) =>
+    b.quad(
+      point(a, bottom, d),
+      point(c, bottom, d),
+      point(c, top, d),
+      point(a, top, d),
+      col,
+    );
+  const left = -0.949,
+    right = 0.911;
+  panel(left, right, 0.15, drop, 0.642, tint);
+  if (!detail) return;
+  // Two stitched hems, a narrow return at each end and steel clips.
+  for (const h of [0.15, drop - 0.022])
+    panel(left, right, h, h + 0.022, 0.651, seam);
+  for (const u of [left, right]) {
+    const s = Math.sign(u);
+    b.quad(
+      point(u, 0.15, 0.642),
+      point(u, 0.15, 0.276),
+      point(u, drop, 0.276),
+      point(u, drop, 0.642),
+      tint,
+    );
+    b.quad(
+      point(u, drop, 0.276),
+      point(u, drop, 0.642),
+      point(u + s * 0.012, drop - 0.02, 0.642),
+      point(u + s * 0.012, drop - 0.02, 0.276),
+      seam,
+    );
+  }
+  for (let i = 0; i < 7; i += 2) {
+    const u = left + i * 0.31;
+    for (const h of [0.172, drop - 0.024]) {
+      panel(u - 0.023, u + 0.023, h - 0.009, h + 0.009, 0.701, 0xbeafa0);
+      for (const s of [-1, 1]) {
+        const v = u + s * 0.023;
+        b.quad(
+          point(v, h - 0.009, 0.634),
+          point(v, h - 0.009, 0.701),
+          point(v, h + 0.009, 0.701),
+          point(v, h + 0.009, 0.634),
+          0x766c62,
+        );
+      }
+    }
+  }
+  // Reed panels have narrower, uneven seams than canvas.
+  const n = shade < 2 ? 25 : 6;
+  for (let i = 1; i < n; i++) {
+    const u = left + ((right - left) * i) / n;
+    panel(u - 0.006, u + 0.006, 0.173, drop - 0.023, 0.648, seam);
   }
 }
 

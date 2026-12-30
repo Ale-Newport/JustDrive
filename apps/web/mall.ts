@@ -288,6 +288,58 @@ export function shopDoors(
   return doors;
 }
 
+// Ribbed entrance mat on the actual pavement grade. Join the raised
+// threshold to the walk instead of projecting the floor through a slope.
+export function entranceMat(
+  b: Batch,
+  f: Line,
+  u: number,
+  floor: number,
+  net: Network,
+) {
+  function pt(x: number, d: number, h = 0): V {
+    const [X, , Z] = f(u + x, 0, d);
+    const k = Math.min(1, Math.max(0, (d - 0.374) / 0.48));
+    const level = net.height(X, Z) + 0.149;
+    return [
+      X,
+      Math.max(level, floor + 0.003 + (level - floor - 0.003) * k) + h,
+      Z,
+    ];
+  }
+  const strip = (
+    x: number,
+    X: number,
+    z: number,
+    Z: number,
+    h: number,
+    tint: number,
+  ) => {
+    b.quad(pt(x, z, h), pt(X, z, h), pt(X, Z, h), pt(x, Z, h), tint);
+  };
+  const rows = 16,
+    pitch = 0.057;
+  for (let i = 0; i < rows; i++) {
+    const d = 0.375 + pitch * i;
+    strip(-0.978, 0.978, d, d + pitch, 0, 0x353837);
+    for (const s of [-1, 1])
+      strip(0.978 * s, 1.016 * s, d, d + pitch, 0, 0xa9a89a);
+    if (!i || i === rows - 1)
+      strip(-0.978, 0.978, d + 0.006, d + 0.041, 0.004, 0x979786);
+    else {
+      strip(-0.978, 0.978, d + 0.007, d + 0.017, 0.004, 0x81827a);
+      strip(
+        -0.978,
+        0.978,
+        d + 0.019,
+        d + 0.046,
+        0.003,
+        i % 3 ? 0x514f47 : 0x57534c,
+      );
+    }
+  }
+}
+
 function shopDoor(b: Batch, f: Line, u: number, floor: number) {
   const p = (x: number, y: number, d: number) => f(u + x, floor + y, d);
   const strip = (
@@ -414,6 +466,26 @@ function shopDoor(b: Batch, f: Line, u: number, floor: number) {
       strip(left, right, h, h + 0.038, 0.084, 0xd3ddd8);
       strip(left, right, h - 0.029, h - 0.016, 0.084, 0x77999b);
     }
+    // Two frosted sliding-leaf pictograms face opposite directions.
+    const tag = (x: number, h: number, depth: number) =>
+      p(sign * (0.5 + x), 1.187 + h, depth);
+    for (let i = 0; i < 16; i++) {
+      const point = (j: number) =>
+        tag(
+          0.106 * Math.cos((j * Math.PI) / 8),
+          0.106 * Math.sin((j * Math.PI) / 8),
+          0.084,
+        );
+      b.tri(tag(0, 0, 0.084), point(i), point(i + 1), 0x226064);
+    }
+    for (const s of [-1, 1])
+      b.quad(
+        tag(-0.014, 0, 0.092),
+        tag(0.01, 0, 0.092),
+        tag(-0.046, s * 0.057, 0.092),
+        tag(-0.057, s * 0.041, 0.092),
+        0xe2e1cf,
+      );
     strip(sign * 0.011, sign * 0.041, 0, 2.24, 0.121, rail);
   }
   strip(-0.011, 0.011, 0, 2.24, 0.119, 0x172b32);
@@ -515,7 +587,10 @@ export function curtain(
     }
   }
   if (detail) {
-    for (const d of doors) shopDoor(b, f, d.u, d.floor);
+    for (const d of doors) {
+      shopDoor(b, f, d.u, d.floor);
+      if (net) entranceMat(b, f, d.u, d.floor, net);
+    }
     signs?.add(b, wall, doors);
   }
   member(

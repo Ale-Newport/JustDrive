@@ -333,6 +333,7 @@ import {
   signalWalk,
   frontage,
   balconyTrim,
+  balconyScreen,
   balconyShade,
   shutterFrame,
   hoyaBlock,
@@ -1597,6 +1598,7 @@ export function building(
             const y = top - 2.63 - row * 3.15;
             const out = exterior * 0.69;
             balconySlab(x, y, out);
+            balconyScreen(b, f, x, y, exterior, houseKey, i, row, false);
             balconyShade(b, f, x, y, exterior, houseKey, i, row, false);
             for (const d of [-0.95, 0, 0.95])
               panel(x + d - 0.023, x + d + 0.023, y, y + 0.85, out, 0x544d46);
@@ -1890,6 +1892,7 @@ export function building(
           );
         }
         balconyTrim(b, f, x, y, sign, houseKey, i, row);
+        balconyScreen(b, f, x, y, sign, houseKey, i, row, true);
         balconyShade(b, f, x, y, sign, houseKey, i, row, true);
         if (seed % 3 === 0)
           panel(

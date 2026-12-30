@@ -5,7 +5,13 @@ import { commercialStreet } from "../apps/web/boulevard.ts";
 import { net } from "./network-fixture.ts";
 import plan from "../apps/web/mall.json";
 import { Batch } from "../apps/web/world.ts";
-import { shell, curtain, entrance, shopDoors } from "../apps/web/mall.ts";
+import {
+  shell,
+  curtain,
+  entrance,
+  shopDoors,
+  entranceMat,
+} from "../apps/web/mall.ts";
 import {
   walkBack,
   arcadePanel,
@@ -16,6 +22,7 @@ import { frame, at } from "../core/light-frame.ts";
 import { boulevards } from "../core/mall.ts";
 import {
   balconyTrim,
+  balconyScreen,
   balconyShade,
   treeWell,
   sidewalk,
@@ -60,6 +67,23 @@ test("Felo · la acera llega hasta las puertas, alineadas con los pasillos y lib
       const direction = new T.Vector3(-nx, 0, -wall.nz);
       for (const { u, floor } of doors) {
         totals[index]++;
+        const mat = new Batch();
+        entranceMat(mat, f, u, floor, net);
+        const [X, , Z] = f(u, 0, 0);
+        const distances = [];
+        for (let i = 0; i < mat.xyz.length; i += 3) {
+          const x = mat.xyz[i],
+            h = mat.xyz[i + 1],
+            z = mat.xyz[i + 2];
+          const across = (x - X) * dx + (z - Z) * dz;
+          const depth = (x - X) * nx + (z - Z) * wall.nz;
+          const base = net.height(x, z) + 0.14;
+          assert.ok(Math.abs(across) < 1.02 && h >= base + 0.008);
+          if (depth > 0.86) assert.ok(h < base + 0.014);
+          distances.push(depth);
+        }
+        assert.ok(Math.abs(Math.min(...distances) - 0.375) < 1e-6);
+        assert.ok(Math.abs(Math.max(...distances) - 1.287) < 1e-6);
         if (!south && nx > 0.84 && w > 38 && Math.abs(u - 11.25) < 0.2)
           sign = true;
         const [x, , z] = f(u, 0, 0.071);
@@ -124,6 +148,39 @@ test("Hoya · las jardineras quedan dentro del balcón, sin cambiar al repetir l
     }
   }
   assert.ok(plants > 9 && plants < 32);
+});
+
+test("Hoya · la pantalla interior se conserva al alejarse y deja libres las jardineras", () => {
+  let fitted = 0;
+  for (let i = 0; i < 64; i++) {
+    const p = (u: number, h: number, d: number) =>
+      [u, h, d] as [number, number, number];
+    const trim = new Batch();
+    balconyTrim(trim, p, 0, 0, 1, i, 2, 1);
+    const low = new Batch();
+    balconyScreen(low, p, 0, 0, 1, i, 2, 1, false);
+    for (const side of [-1, 1]) {
+      const high = new Batch();
+      balconyScreen(high, p, 0, 0, side, i, 2, 1, true);
+      if (!low.xyz.length) {
+        assert.equal(high.xyz.length, 0);
+        continue;
+      }
+      if (side === 1) {
+        fitted++;
+        assert.deepEqual(high.xyz.slice(0, 18), low.xyz);
+        assert.deepEqual(high.rgb.slice(0, 18), low.rgb);
+      }
+      assert.equal(trim.xyz.length, 36);
+      assert.ok(high.xyz.length <= 112 * 9);
+      for (let j = 0; j < high.xyz.length; j += 3) {
+        const d = high.xyz[j + 2] * side;
+        assert.ok(d > 0.27 && d < 0.71 && Math.abs(high.xyz[j]) < 0.98);
+        assert.ok(high.xyz[j + 1] >= 0.15 && high.xyz[j + 1] < 0.84);
+      }
+    }
+  }
+  assert.ok(fitted > 12 && fitted < 28);
 });
 
 test("Alcorques · la tornillería sigue el plano inclinado sin ensanchar el marco", () => {

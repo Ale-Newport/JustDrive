@@ -1211,6 +1211,12 @@ export function streets(
         }
 
       const shoots = rng(id + 571);
+      // Bias branch groups away from a uniformly dense sphere. Keep
+      // the surveyed tree centre and the span towards the carriageway.
+      const avenueCrown = shaped && !!(hoya || felo);
+      const pruning = rng(id + 8293);
+      const forkAngle = pruning() * Math.PI * 2;
+      const shape = pruning();
       const count =
         quality === 0
           ? 5
@@ -1250,6 +1256,14 @@ export function streets(
           y + h + (j < 3 ? 0.33 : rand() * 0.73 - 0.48) * radius,
           z + Math.sin(a) * spread,
         ];
+        if (avenueCrown && j >= 3) {
+          const sector = a - forkAngle;
+          const vigour = 0.5 + 0.5 * Math.cos(sector * 3 + shape * 2);
+          const stretch = 0.67 + 0.31 * vigour;
+          top[0] = x + (top[0] - x) * stretch;
+          top[2] = z + (top[2] - z) * stretch;
+          top[1] += radius * (0.21 * Math.sin(sector) + 0.27 * vigour - 0.1);
+        }
         if (j >= 3 && j < (hoya ? 10 : 7)) {
           if (localTree) {
             const mid: V = [
@@ -1316,6 +1330,15 @@ export function streets(
           m.scale.x *= 0.76 + 0.32 * shoots();
           m.scale.y *= 0.77 + 0.28 * shoots();
         }
+        if (avenueCrown) {
+          const vigour = 0.5 + 0.5 * Math.cos((a - forkAngle) * 3 + shape * 2);
+          // Keep the crossed core, let sunlight through the younger
+          // shoots. A few sprays rise above each row of pruned crowns.
+          if (j >= 3) {
+            m.scale.x *= 0.64 + 0.33 * vigour;
+            m.scale.y *= 0.63 + 0.29 * vigour;
+          }
+        }
         if (envelope) {
           // Broad rows overhang the lane. Keep the whole cluster clear
           // of vehicles, even when a card has tilted onto its diagonal.
@@ -1344,9 +1367,10 @@ export function streets(
         // its wind motion or random sequence used for the next tree.
         if (shaped && (felo || hoya)) {
           const young = Math.max(0, Math.sin(angle + j * 2.39996));
-          rgb.r *= 1.13 + 0.25 * young + 0.22 * lower;
-          rgb.g *= 1.09 + 0.08 * young + 0.24 * lower;
-          rgb.b *= 1.05 - 0.17 * young + 0.27 * lower;
+          const bounce = 1.09 + 0.34 * lower + 0.14 * shape;
+          rgb.r *= bounce * (1.17 + 0.34 * young + 0.26 * lower);
+          rgb.g *= bounce * (1.13 + 0.1 * young + 0.28 * lower);
+          rgb.b *= bounce * (1.1 - 0.18 * young + 0.32 * lower);
         }
         if (envelope)
           rgb.multiplyScalar(1.08 - (0.24 + 0.38 * envelope.mature) * lower);
