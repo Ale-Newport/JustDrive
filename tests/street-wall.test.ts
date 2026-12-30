@@ -319,6 +319,30 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
     }
     return { glass, slabs };
   };
+  const hems = [0x48594e, 0x8e6e4f, 0x53656e].map((c) => new T.Color(c));
+  // The near fabric is pleated. Its two hem corners must still agree
+  // with the silhouette visible from the far side of the street.
+  function tips(g: T.BufferGeometry) {
+    const c = g.getAttribute("color"),
+      v = g.getAttribute("position");
+    let count = 0;
+    const points = new Set<string>();
+    for (let i = 0; i < v.count; i++)
+      if (
+        hems.some(
+          (a) =>
+            Math.abs(c.getX(i) - a.r) +
+              Math.abs(c.getY(i) - a.g) +
+              Math.abs(c.getZ(i) - a.b) <
+            0.00001,
+        )
+      ) {
+        count++;
+        points.add([v.getX(i), v.getY(i), v.getZ(i)].join("/"));
+      }
+    return { count, points };
+  }
+  let shades = 0;
   let windows = 0,
     upper = 0,
     balconies = 0;
@@ -328,6 +352,11 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
     const a = lo.getAttribute("front"),
       pane = hi.getAttribute("pane"),
       v = hi.getAttribute("position");
+    const outline = tips(lo),
+      folds = tips(hi);
+    for (const corner of outline.points) assert.ok(folds.points.has(corner));
+    assert.equal(folds.count, outline.count * 5);
+    shades += outline.count / 6;
     const structural = records(lo);
     assert.deepEqual(structural, records(hi));
     upper += structural.glass.length;
@@ -399,10 +428,12 @@ test("Hoya · los dos niveles mantienen los mismos huecos por planta y la posici
       windows,
       upper,
       balconies,
+      shades,
       positions: shutters.size,
       patterns: patterns.size,
     }),
   );
+  assert.ok(shades > 0 && shades < windows / 2);
   assert.equal(windows, 294);
   assert.equal(balconies, windows);
   assert.equal(upper, 140);

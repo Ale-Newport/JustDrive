@@ -21,7 +21,7 @@ import { vehicle, cars, advance } from "../core/vehicle.ts";
 import { wheelExtent, avenueCurb, shoppingParking } from "../core/parking.ts";
 import { vehicleContact, type Trunk } from "../core/contact.ts";
 import { roofDeck } from "../apps/web/roof-deck.ts";
-import { Group } from "three";
+import { Group, Vector3, Triangle } from "three";
 import deck from "../apps/web/deck.json";
 
 import plan from "../apps/web/mall.json";
@@ -40,6 +40,26 @@ test("Siete Palmas reconoce las dos parcelas y dos cubiertas por su perímetro c
   const b = new Batch(),
     columns: Trunk[] = [];
   arcade(b, net, 2, columns);
+  const surface = (k: number) => new Vector3().fromArray(b.xyz, k);
+  let lenses = 0;
+  const facets = (plan.roofs[0].outline.length - 2) * 9;
+  for (let i = facets; i < b.xyz.length; i += 3) {
+    if (b.rgb[i] < 2) continue;
+    const lens = surface(i);
+    assert.ok(lens.y - net.height(lens.x, lens.z) > 3.2);
+    lens.y += 0.136;
+    let gap = Infinity;
+    for (let j = 0; j < facets; j += 9) {
+      const face = new Triangle(surface(j), surface(j + 3), surface(j + 6));
+      gap = Math.min(
+        gap,
+        face.closestPointToPoint(lens, new Vector3()).distanceTo(lens),
+      );
+    }
+    assert.ok(gap < 0.0001);
+    lenses++;
+  }
+  assert.ok(lenses >= 60 * 6 && lenses % 12 === 0);
   arcade(b, net, 3, columns);
   assert.ok(
     columns.length >= 20 && b.xyz.length > 400 && b.xyz.every(Number.isFinite),
