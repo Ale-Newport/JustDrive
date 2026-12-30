@@ -18,13 +18,14 @@ export const trafficPaint = (slot: number) =>
 // geometry. Each one keeps its own paint, plate, driver and lamps.
 export class TrafficCars {
   private templates = new Map<number, T.Group>();
+  private occupants = new Map<number, T.BufferGeometry>();
   private rolling: boolean;
   private finish: (car: T.Group) => void;
   constructor(rolling: boolean, finish: (car: T.Group) => void) {
     this.rolling = rolling;
     this.finish = finish;
   }
-  create(slot: number) {
+  private template(slot: number) {
     const index = trafficModel(slot);
     let body = this.templates.get(index);
     if (!body) {
@@ -37,16 +38,44 @@ export class TrafficCars {
         true,
       );
       this.templates.set(index, body);
+      const insert = body.getObjectByName("occupied") as T.Mesh;
+      this.occupants.set(slot % 24, insert.geometry);
     }
-    const car = body.clone(),
+    return body;
+  }
+  // Body indices repeat every eight slots. The occupant's clothing and
+  // skin repeat every eight variants, hair every three. After 24 slots
+  // both the model and all colours match. Plates and paint remain unique.
+  private occupant(slot: number) {
+    const key = slot % 24;
+    let geometry = this.occupants.get(key);
+    if (!geometry) {
+      geometry = cabinInsert(trafficModel(slot), true, variant(slot)).geometry;
+      this.occupants.set(key, geometry);
+    }
+    return geometry;
+  }
+  async prepare(pause: () => Promise<void>) {
+    for (let i = 0; i < 8; i++) {
+      if (
+        this.occupants.has(i) &&
+        this.occupants.has(i + 8) &&
+        this.occupants.has(i + 16)
+      )
+        continue;
+      this.template(i);
+      for (let slot = i; slot < 24; slot += 8) this.occupant(slot);
+      await pause();
+    }
+  }
+  create(slot: number) {
+    const index = trafficModel(slot);
+    const car = this.template(slot).clone(),
       own = new Map<T.Material, T.Material>();
-    for (const node of [...car.children])
-      if (node.name === "occupied" || node.name === "vacant") {
-        node.removeFromParent();
-        car.add(cabinInsert(index, true, variant(slot)));
-      }
     car.traverse((o) => {
-      if (!(o instanceof T.Mesh) || o.name === "occupied") return;
+      if (!(o instanceof T.Mesh)) return;
+      // The belt draw range and disposal belong to the individual car.
+      if (o.name === "occupied") o.geometry = this.occupant(slot).clone();
       let m = own.get(o.material);
       if (!m) {
         m = (o.material as T.Material).clone();

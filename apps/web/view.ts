@@ -789,7 +789,10 @@ export class View {
       this.world.root.add(pedestrian.mesh);
     }
     pedestrian.prepare(true);
-    await prepareOutlines(() => new Promise((done) => setTimeout(done, 0)));
+    const pause = () => new Promise<void>((done) => setTimeout(done, 0));
+    await prepareOutlines(pause);
+    if (this.s.quality === 2 && this.s.density > 0)
+      await this.traffic.prepare(pause);
     // They stay hidden afterwards, because a program goes with its last mesh.
     const specks = this.world.specks();
     const trace = (
