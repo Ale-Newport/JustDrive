@@ -11,6 +11,8 @@ Revisión de 29 de diciembre de 2026 en Apple M2 Max con Electron 45.8.2. Salida
 | Felo, primera | 10,993 | 1311 | 119,26 | 112,94 | 9,2 | 9,4 | 24,9 |
 | Felo, segunda | 10,983 | 1311 | 119,37 | 113,32 | 9,3 | 10,1 | 17,5 |
 
+Los [resultados por muestra y por salida](mediciones-hoya-felo.json) permiten comparar las ocho ventanas originales, los registros continuos y las pruebas de un minuto. El campo `minRate` indica el mínimo en las ventanas móviles. `overBudget` cuenta intervalos que superan 1000/60 ms más 0,1 ms de tolerancia.
+
 [La herramienta](../tools/benchmark-desktop.mjs) registra una secuencia continua de intervalos de animación, incluidos los huecos entre las ocho muestras y las consultas de memoria. Cada ventana de un segundo llega hasta el primer fotograma que completa el segundo. En total, 45 de 5754 intervalos excedieron 16,77 ms. Ninguno superó 50 ms. El resultado mide la cadencia de la aplicación en este equipo. No mide la presentación física del monitor ni acredita toda la isla o el rendimiento en otra GPU.
 
 Para comparar con la revisión ba6af80 se utilizaron las ocho ventanas originales en ambas versiones. Las medias de Hoya pasaron de 67,87 y 67,81 a 112,49 y 112,07 FPS. En Felo pasaron de 91,76 y 92,01 a 119,22 y 119,35. El máximo anterior en Hoya fue de 78,9 ms. En una traza independiente, dos consultas síncronas de programas gráficos ocuparon más de 61 ms de una pausa de 77 ms. Después del cambio, las cuatro salidas cortas registraron cero enlaces durante la conducción. Los tiempos de carga fueron de 4,97 a 6,97 s. Durante los ensayos con nuevos programas y caché de controlador fría llegó a medirse un arranque de 36 s.
@@ -43,7 +45,7 @@ De 27.413 intervalos, 372 superaron 16,77 ms y tres superaron 33,43 ms. Ninguno 
 - [La comprobación de accesos](../tests/shop-walk.test.ts) lanzó 208 rayos desde el paseo a las hojas de las 13 puertas comerciales. En Chrome, [las sondas de suelo](../tools/check-thresholds.mjs) encontraron baldosa en los 156 puntos del recorrido desde el umbral hasta los pilares. La altura sobre el terreno varió de 13,54 a 14,12 cm. Los 39 desniveles en el borde de los umbrales quedaron entre 2,02 y 16,44 cm. Son cotas virtuales, pendientes de contraste en calle. En Hoya se comprobaron los seis portales y los 294 balcones.
 - Para reproducir las vistas, con Vite en el puerto 5173, ejecutar `node tools/park-front.mjs --mall doors sliding southDoors` y `node tools/park-front.mjs planters balconies entradaHoya houses`. Añadir `--rain --night` para repetir con lluvia. [Galería](palmas.md#acera-comercial-y-portales-de-hoya).
 - [Rodadura](../tests/rolling.test.ts) y [rebajes](../tests/tribuna.test.ts) en las doce configuraciones, con cobertura parcial de grava o pavimento, inversión de marcha, dirección girada, rueda descargada y reposo. Se contrastaron el momento de guiñada y la aceleración con sus valores analíticos.
-- En los recorridos automáticos desde Hoya se llegó a los 21 destinos en seco y en mojado. Se sumaron 621,86 km y 621,85 km respectivamente, sin recolocaciones.
+- En los [recorridos automáticos desde Hoya](recorridos.md) se llegó a los 21 destinos en seco y en mojado. Se sumaron 621,86 km y 621,85 km respectivamente, sin recolocaciones.
 
 ### Agua de la sesión y de la repetición
 
