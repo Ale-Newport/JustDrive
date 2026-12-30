@@ -1,6 +1,6 @@
 import * as T from "three";
 import { box } from "./car.ts";
-import { decal, leather } from "./cockpit.ts";
+import { compactTrim, decal, leather } from "./cockpit.ts";
 
 type Materials = {
   dark: T.Material;
@@ -190,7 +190,9 @@ function climate(parent: T.Object3D, m: Materials, z: number) {
 }
 // Everything in front of the driver except the wheel. The returned function
 // moves the stalks and lights the hazard switch.
-export function dashboard(cabin: T.Group, m: Materials, quality: number) {
+export function dashboard(parent: T.Group, m: Materials, quality: number) {
+  const cabin = new T.Group();
+  parent.add(cabin);
   const upper = leather(0x1d2227, quality),
     lower = leather(0x2b3036, quality),
     satin = new T.MeshStandardMaterial({
@@ -282,7 +284,11 @@ export function dashboard(cabin: T.Group, m: Materials, quality: number) {
   vent(cabin, m, -0.392, -0.208, -0.452, 0.122, 0.046);
   vent(cabin, m, 0.27, -0.252, -0.44, 0.098, 0.036);
   vent(cabin, m, 0.404, -0.252, -0.44, 0.098, 0.036);
-  vent(cabin, m, 1.01, -0.208, -0.452, 0.122, 0.046);
+  // The far vent normally falls outside the driver’s frustum.
+  const passenger = new T.Group();
+  parent.add(passenger);
+  vent(passenger, m, 1.01, -0.208, -0.452, 0.122, 0.046);
+  compactTrim(passenger);
   climate(cabin, m, -0.446);
   // The hazard switch stays between the two central vents.
   const hazard = new T.MeshStandardMaterial({
@@ -302,9 +308,10 @@ export function dashboard(cabin: T.Group, m: Materials, quality: number) {
   box(cabin, m.chrome, -0.262, -0.255, -0.4335, 0.0016, 0.007, 0.001);
   // Glove box: its gap, its lid and its handle.
   frame(cabin, m.inlay, [0.8, -0.345, -0.444], 0.4, 0.15, 0.014, 0.0025, 0.03);
-  box(cabin, satin, 0.8, -0.288, -0.451, 0.07, 0.012, 0.014, 0.004);
+  box(parent, satin, 0.8, -0.288, -0.451, 0.07, 0.012, 0.014, 0.004);
   // Column and stalks. They turn at the column, behind the wheel.
   box(cabin, m.dark, 0, -0.22, -0.43, 0.104, 0.086, 0.094, 0.022);
+  compactTrim(cabin);
   const stalks = [-1, 1].map((s) => {
     const g = new T.Group();
     g.position.set(s * 0.042, -0.226, -0.436);
@@ -331,6 +338,7 @@ export function dashboard(cabin: T.Group, m: Materials, quality: number) {
     rod(m.inlay, 0.217, 0.22, 0.0106, 0.0088);
     decal(g, s < 0 ? "◁ ▷" : "INT", s * 0.175, 0.0005, 0.0101, 0.021, 0.0105);
     decal(g, s < 0 ? "AUTO" : "AUT", s * 0.2035, 0.0005, 0.0101, 0.019, 0.0095);
+    compactTrim(g);
     return g;
   });
   const rest = 0.2;

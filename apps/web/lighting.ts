@@ -87,17 +87,29 @@ const highlights = `
     }
     gl_FragColor=vec4(sum*.25,1.);
   }`;
+// Linear sampling blends adjacent texels. Place one tap at their weighted
+// centroid so the two contributions add up to the original 13-tap kernel.
+// Both passes sample the centres of equally sized, clamp-to-edge targets.
+export const glowPairs = [1, 3, 5].map((i) => {
+  const weight = (x: number) => 0.158 * Math.exp(-0.077 * x * x);
+  const a = weight(i),
+    b = weight(i + 1);
+  return { offset: i + b / (a + b), weight: a + b };
+});
 const soften = `
   uniform sampler2D source;
   uniform vec2 axis;
   varying vec2 uv0;
   void main(){
     vec3 rgb=texture2D(source,uv0).rgb*.158;
-    for(int i=1;i<=6;i++){
-      vec2 off=float(i)*axis;
-      float w=.158*exp(-.077*float(i*i));
-      rgb+=w*(texture2D(source,uv0+off).rgb+texture2D(source,uv0-off).rgb);
-    }
+    ${glowPairs
+      .map(
+        ({ offset, weight }) => `{
+      vec2 off=${offset}*axis;
+      rgb+=${weight}*(texture2D(source,uv0+off).rgb+texture2D(source,uv0-off).rgb);
+    }`,
+      )
+      .join("\n")}
     gl_FragColor=vec4(rgb,1.);
   }`;
 const composite =
@@ -275,6 +287,8 @@ export class Lighting {
       const target = () =>
         new T.WebGLRenderTarget(1, 1, {
           type: T.HalfFloatType,
+          minFilter: T.LinearFilter,
+          magFilter: T.LinearFilter,
           depthBuffer: false,
         });
       this.halo = {

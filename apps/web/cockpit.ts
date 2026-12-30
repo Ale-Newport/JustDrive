@@ -1,4 +1,5 @@
 import * as T from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { glassMaterial } from "./mirror.ts";
 import { box } from "./car.ts";
 import { housing } from "../../core/mirrors.ts";
@@ -9,28 +10,91 @@ import { cars, type Vehicle } from "../../core/vehicle.ts";
 // wheel, with a derivative cutoff to avoid shimmer at grazing angles.
 export function leather(col: number, quality: number) {
   const m = new T.MeshStandardMaterial({ color: col, roughness: 0.72 });
-  if (quality === 0) return m;
-  m.onBeforeCompile = (shader) => {
-    shader.vertexShader =
-      "varying vec3 hidePt;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nhidePt=position;",
-      );
-    shader.fragmentShader =
-      "varying vec3 hidePt;\n" +
-      shader.fragmentShader.replace(
-        "#include <color_fragment>",
-        `#include <color_fragment>
+  if (quality) m.onBeforeCompile = grain;
+  return m;
+}
+const grain: T.Material["onBeforeCompile"] = (shader) => {
+  shader.vertexShader =
+    `varying vec3 hidePt;
+#ifdef BAKED_HIDE
+attribute vec3 hidePosition;
+#else
+#define hidePosition position
+#endif
+` +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\nhidePt=hidePosition;",
+    );
+  shader.fragmentShader =
+    "varying vec3 hidePt;\n" +
+    shader.fragmentShader.replace(
+      "#include <color_fragment>",
+      `#include <color_fragment>
  vec2 coords=(hidePt.xy+vec2(.52,-.65)*hidePt.z)*680.;
  vec3 seed=fract(vec3(floor(coords).xyx)*vec3(.1031,.1021,.0973));
  seed+=dot(seed,seed.yzx+33.33);
  float grain=fract((seed.x+seed.y)*seed.z)-.5;
  diffuseColor.rgb*=1.+grain*.51*(1.-smoothstep(.6,2.,length(fwidth(coords))));
  `,
-      );
-  };
-  return m;
+    );
+};
+
+// Batch only a rigid assembly, before attaching hands or movable parts.
+// Keep indexed primitives indexed (in particular, the rim). The controls'
+// decals and stitching retain their original material and draw order.
+export function compactTrim(root: T.Group) {
+  type Part = T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>;
+  const batches = [
+    new Map<T.MeshStandardMaterial, Part[]>(),
+    new Map<T.MeshStandardMaterial, Part[]>(),
+  ];
+  root.traverseVisible((mesh) => {
+    if (
+      !(mesh instanceof T.Mesh) ||
+      !(mesh.material instanceof T.MeshStandardMaterial) ||
+      mesh.material.transparent ||
+      mesh.material.map ||
+      mesh.name
+    )
+      return;
+    const groups = batches[mesh.geometry.index ? 1 : 0];
+    const parts = groups.get(mesh.material) ?? [];
+    parts.push(mesh);
+    groups.set(mesh.material, parts);
+  });
+  for (const groups of batches)
+    for (const [material, meshes] of groups) {
+      if (meshes.length < 2) continue;
+      const hide = material.onBeforeCompile === grain;
+      const parts = meshes.map((mesh) => {
+        const geometry = mesh.geometry.clone();
+        // The soft dashboard profile has no UVs. None of these finishes
+        // uses a map. Grain is sampled in the original part's coordinates.
+        geometry.deleteAttribute("uv");
+        if (hide)
+          geometry.setAttribute(
+            "hidePosition",
+            mesh.geometry.attributes.position,
+          );
+        const transform = new T.Matrix4();
+        for (let p: T.Object3D = mesh; p !== root; p = p.parent!) {
+          p.updateMatrix();
+          transform.premultiply(p.matrix);
+        }
+        return geometry.applyMatrix4(transform);
+      });
+      const combined = mergeGeometries(parts);
+      if (!combined) continue;
+      let finish = material;
+      if (hide) {
+        finish = material.clone();
+        finish.defines = { ...material.defines, BAKED_HIDE: 1 };
+        finish.onBeforeCompile = grain;
+      }
+      for (const mesh of meshes) mesh.removeFromParent();
+      root.add(new T.Mesh(combined, finish));
+    }
 }
 
 export function decal(
@@ -190,6 +254,7 @@ export function steering(
   box(group, inlay, 0, 0.008, 0.045, 0.019, 0.019, 0.002, 0.001).rotation.z =
     Math.PI / 4;
   decal(group, "AIRBAG", 0, -0.035, 0.0424, 0.045, 0.01, "#707680");
+  compactTrim(group);
   group.rotation.x = -0.19;
   group.position.set(0, -0.211, -0.382);
   cabin.add(group);
