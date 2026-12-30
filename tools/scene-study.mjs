@@ -406,11 +406,11 @@ export function instrumentPasses(gpu) {
     if (!ext) return;
     const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
     while (pending.length) {
-      const { query, key } = pending[0];
+      const { query, key, start } = pending[0];
       if (disjoint) invalid++;
       else if (gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
         const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
-        if (ns > 0) (elapsed[key] ??= []).push(ns / 1e6);
+        if (ns > 0) (elapsed[key] ??= []).push({ start, ms: ns / 1e6 });
         else invalid++;
       } else if (!end) break;
       else skipped++;
@@ -467,7 +467,7 @@ export function instrumentPasses(gpu) {
       active[key] = (active[key] ?? 0) + (performance.now() - start);
       if (query) {
         gl.endQuery(ext.TIME_ELAPSED_EXT);
-        pending.push({ query, key });
+        pending.push({ query, key, start: active.start });
       }
     }
   };
@@ -495,6 +495,24 @@ export function instrumentPasses(gpu) {
     // Time outside render() also includes the simulation, uploads and
     // scheduling. It must not be reported as a GPU duration.
     const origin = window.routeStart?.() ?? started;
+    // Attribute asynchronous results to the frame that issued the
+    // query, even when it is collected several seconds later.
+    const gpuEntries = Object.entries(elapsed);
+    const gpuPasses = (second) =>
+      Object.fromEntries(
+        gpuEntries.map(([key, rows]) => [
+          key,
+          summary(
+            rows
+              .filter(
+                (r) =>
+                  second === undefined ||
+                  Math.floor((r.start - origin) / 1000) === second,
+              )
+              .map((r) => r.ms),
+          ),
+        ]),
+      );
     const gaps = frames
       .slice(1)
       .map((next, frame) => ({
@@ -521,12 +539,23 @@ export function instrumentPasses(gpu) {
       };
     };
     const auxiliary = ["wet", "probe", "rear", "side"];
-    const cpu = Object.fromEntries(
-      ["total", "main", ...auxiliary, "other"].map((key) => [
-        key,
-        summary(frames.filter((r) => key in r).map((r) => r[key])),
-      ]),
-    );
+    // Group after collection so the diagnostic does not add a per-frame
+    // sort to the workload. Use the same cell as slowestDraws (on entry).
+    function workload(rows) {
+      return {
+        frames: rows.length,
+        wetAndProbe: rows.filter((r) => "wet" in r && "probe" in r).length,
+        threeOrMore: rows.filter(
+          (r) => auxiliary.filter((k) => k in r).length >= 3,
+        ).length,
+        cpu: Object.fromEntries(
+          ["total", "main", ...auxiliary, "other"].map((key) => [
+            key,
+            summary(rows.filter((r) => key in r).map((r) => r[key])),
+          ]),
+        ),
+      };
+    }
     const section = (covered) => {
       const rows = frames.filter((f) => f.covered === covered);
       return {
@@ -554,12 +583,14 @@ export function instrumentPasses(gpu) {
       }),
       open: section(false),
       covered: section(true),
-      frames: frames.length,
-      wetAndProbe: frames.filter((r) => "wet" in r && "probe" in r).length,
-      threeOrMore: frames.filter(
-        (r) => auxiliary.filter((k) => k in r).length >= 3,
-      ).length,
-      cpu,
+      ...workload(frames),
+      byCell: Array.from(
+        Map.groupBy(frames, (row) => row.cell),
+        ([cell, rows]) => ({
+          cell,
+          ...workload(rows),
+        }),
+      ),
       gpu: !gpu
         ? "off"
         : !ext
@@ -567,8 +598,12 @@ export function instrumentPasses(gpu) {
           : {
               invalid,
               skipped,
-              passes: Object.fromEntries(
-                Object.entries(elapsed).map(([k, a]) => [k, summary(a)]),
+              passes: gpuPasses(),
+              bySecond: Array.from(
+                new Set(
+                  frames.map((f) => Math.floor((f.start - origin) / 1000)),
+                ),
+                (second) => ({ second, passes: gpuPasses(second) }),
               ),
             },
     };

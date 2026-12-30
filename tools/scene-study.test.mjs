@@ -2,6 +2,63 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { instrumentPasses } from "./scene-study.mjs";
 
+test("Las consultas de GPU conservan el segundo de emisión aunque terminen en otro sector", (t) => {
+  let now = 100;
+  t.mock.method(performance, "now", () => now);
+  const gl = {
+    getExtension: () => ({ TIME_ELAPSED_EXT: 1 }),
+    getParameter: () => false,
+    createQuery: () => ({ issued: now }),
+    beginQuery() {},
+    endQuery() {},
+    deleteQuery() {},
+    QUERY_RESULT_AVAILABLE: 2,
+    QUERY_RESULT: 3,
+    getQueryParameter: ({ issued }, field) =>
+      field === 2 ? now > 2000 : issued * 1e4,
+  };
+  const view = {
+    renderer: {
+      getContext: () => gl,
+      getRenderTarget: () => null,
+      info: { programs: [] },
+      render() {},
+    },
+    world: { net: { gc23: { byEdge: new Map() } } },
+    traffic: { create() {} },
+    cam: {},
+    render() {
+      this.renderer.render({}, this.cam);
+    },
+  };
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { studyView: view, routeStart: () => 100 },
+  });
+  try {
+    instrumentPasses(true);
+    for (const second of [0, 1]) {
+      now = 100 + 1000 * second;
+      view.lastCell = "290_" + (71 - second);
+      for (let i = 0; i < 4; i++) view.render({ dist: 0 });
+    }
+    now = 2500;
+    const { gpu } = window.finishPasses();
+    assert.equal(gpu.passes.main.samples, 2);
+    assert.deepEqual(
+      gpu.bySecond.map((r) => [r.second, r.passes.main.peak]),
+      [
+        [0, 1],
+        [1, 11],
+      ],
+    );
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "window", prior);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
+
 test("El diagnóstico registra el coche que entra en detalle y retira la sonda al terminar", () => {
   const mesh = {};
   const shaders = [
@@ -49,6 +106,7 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     assert.equal(gl.getProgramInfoLog(shaders[0].program), "");
     view.renderer.info.programs.push(shaders[1]);
     assert.equal(gl.getProgramInfoLog(shaders[1].program), null);
+    view.lastCell = "283_75";
     view.render({ dist: 82.1451 });
     const result = window.finishPasses();
     assert.equal(Object.hasOwn(gl, "getProgramInfoLog"), false);
@@ -61,6 +119,13 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     );
     assert.ok(result.firstReads.every((r) => r.durationMs >= 0));
     assert.equal(result.traffic.length, 1);
+    assert.deepEqual(
+      result.byCell.map((r) => [r.cell, r.frames, r.cpu.total.samples]),
+      [
+        ["283_74", 1, 1],
+        ["283_75", 1, 1],
+      ],
+    );
     assert.equal(result.slowestDraws.length, 1);
     assert.equal(result.firstSeconds.length, 10);
     const drawPair = result.slowestDraws[0];
@@ -76,7 +141,7 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     assert.deepEqual(drawPair.passesMs, {});
     const [sample] = result.traffic;
     assert.equal(sample.slot, 22);
-    assert.equal(sample.cell, "283_74");
+    assert.equal(sample.cell, "283_75");
     assert.equal(sample.frame, 1);
     assert.equal(sample.distanceM, 82.15);
     assert.ok(sample.startMs >= 0 && sample.durationMs >= 0);

@@ -83,16 +83,21 @@ test("Horizonte de la GC-23 · la preparación progresiva coincide con el salto 
   assert.equal(run(46500, 11500), 161 * 161);
   const g = h.mesh.geometry;
   const initial = g.attributes.position.array.slice();
+  const lighting = g.attributes.normal.array.slice();
   for (let i = 0; i < 60; i++) {
     if (i === 14) relief.revision++;
     assert.ok(run(46420, 11590 + i * 0.5) <= 5 * 161);
   }
   assert.deepEqual(g.attributes.position.array, initial);
+  assert.deepEqual(g.attributes.normal.array, lighting);
   assert.equal(run(46420, 11626), 0);
   function compare(x: number, z: number) {
     const ref = terrain();
     ref.update({ x, z });
     const direct = ref.mesh.geometry;
+    // Independent reference for the complete grid, including strip
+    // boundaries and the transition from 25 to 100 metre spacing.
+    direct.computeVertexNormals();
     for (const key of ["position", "normal"])
       assert.deepEqual(g.attributes[key].array, direct.attributes[key].array);
     assert.deepEqual(g.boundingSphere, direct.boundingSphere);

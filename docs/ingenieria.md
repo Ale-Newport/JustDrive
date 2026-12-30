@@ -1567,8 +1567,8 @@ En alta, al avanzar con pasos de hasta 9 ms, el [reflejo del suelo](../apps/web/
 
 El [ensayo de cámaras](../tests/fitting.test.ts) comprueba las frecuencias de 30, 60, 90, 120 y 144 Hz, también con saltos. El [banco de Electron](../tools/benchmark-desktop.mjs) admite opciones de diagnóstico independientes de la aplicación distribuida.
 
-- `--trace-passes` crea una compilación temporal, sigue las vistas por fotograma y mide los tiempos de CPU de preparación y envío. En la GC-23 distingue entre tramos abiertos y cubiertos.
-- `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
+- `--trace-passes` crea una compilación temporal, sigue las vistas por fotograma y mide los tiempos de CPU de preparación y envío. En la GC-23 distingue entre tramos abiertos y cubiertos. `passes.byCell` agrupa por sector al entrar en la función de dibujo. Da la distribución de tiempos de CPU por vista y las coincidencias de cámaras auxiliares en cada sector.
+- `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. `passes.gpu.bySecond` agrupa cada consulta por el segundo del fotograma que la lanzó, medido desde el primer aviso del compositor. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
 - `--trace-startup` registra la espera en WebGL durante la apertura. Identifica las cargas con datos de al menos 65.536 píxeles. `--sync-uploads` añade en una pasada aparte una llamada a `finish()` antes de cada una. Se registra por separado el coste de la llamada y el de entregar los datos. El segundo modo altera la cola de trabajo. Ninguno mide por sí mismo el ancho de banda de la GPU.
 
 ## Comparación de dos paquetes en el mismo circuito
@@ -1636,7 +1636,7 @@ node tools/benchmark-desktop.mjs --gc23-south --through --night --trace-programs
 node tools/benchmark-desktop.mjs --gc23 --through --night --trace-programs --reported-4gb
 ```
 
-[Skyline](../apps/web/skyline.ts) adelanta la petición de las teselas de edificios que pueden hacerse visibles desde los próximos sectores. El [relieve](../apps/web/horizon.ts) calcula cinco de las 161 filas por fotograma desde 81 m del centro de la cuadrícula. Al cruzar a 125 m se transfiere la geometría entera con sus normales. Un salto de posición o la llegada de nuevos datos de relieve puede exigir terminar la actualización en un solo fotograma. La altura de los pies al andar también descarta de antemano las caras de acera cuya envolvente queda fuera de las muestras.
+[Skyline](../apps/web/skyline.ts) adelanta la petición de las teselas de edificios que pueden hacerse visibles desde los próximos sectores. El [relieve](../apps/web/horizon.ts) calcula cinco de las 161 filas por fotograma desde 81 m del centro de la cuadrícula. En cada tanda acumula las normales de los triángulos en el orden de los índices y deja sin normalizar la última fila hasta recibir la siguiente. Así se distribuye el trabajo de 51.200 triángulos sin cambiar la iluminación en las uniones. Al cruzar a 125 m se transfiere la geometría entera con sus normales. Un salto de posición o la llegada de nuevos datos de relieve puede exigir terminar la actualización en un solo fotograma. La altura de los pies al andar también descarta de antemano las caras de acera cuya envolvente queda fuera de las muestras.
 
 ## Ruedas retenidas y regulación de la frenada
 

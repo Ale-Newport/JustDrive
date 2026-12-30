@@ -7,6 +7,43 @@ import {
 } from "./ground-photo.ts";
 import { sea, seaShader, seaUniforms } from "./sea.ts";
 
+// A plane's indices run across one strip at a time. Accumulate the
+// unnormalised face normals in index order, just as computeVertexNormals
+// does. Only the last row still needs contributions from the next strip.
+function shadeRows(grid: T.PlaneGeometry, first: number, end: number) {
+  const width = grid.parameters.widthSegments + 1;
+  const index = grid.index!.array;
+  const p = grid.attributes.position.array;
+  const n = grid.attributes.normal.array;
+  n.fill(0, first * width * 3, end * width * 3);
+  const from = Math.max(0, first - 1);
+  const stride = 6 * (width - 1);
+  for (let i = from * stride; i < (end - 1) * stride; i += 3) {
+    const a = 3 * index[i],
+      b = 3 * index[i + 1],
+      c = 3 * index[i + 2];
+    const ax = p[a] - p[b],
+      ay = p[a + 1] - p[b + 1],
+      az = p[a + 2] - p[b + 2];
+    const cx = p[c] - p[b],
+      cy = p[c + 1] - p[b + 1],
+      cz = p[c + 2] - p[b + 2];
+    const x = cy * az - cz * ay,
+      y = cz * ax - cx * az,
+      z = cx * ay - cy * ax;
+    for (let j = i; j < i + 3; j++) {
+      const k = 3 * index[j];
+      n[k] += x;
+      n[k + 1] += y;
+      n[k + 2] += z;
+    }
+  }
+  const stop = end > grid.parameters.heightSegments ? end : end - 1;
+  const v = new T.Vector3();
+  for (let k = from * width * 3; k < stop * width * 3; k += 3)
+    v.fromArray(n, k).normalize().toArray(n, k);
+}
+
 // Reuse the resident island surface beyond the streaming district. A denser
 // first kilometre avoids a uniform grid of hundreds of thousands of vertices.
 export class Horizon {
@@ -141,7 +178,8 @@ export class Horizon {
       const offset = (v: number) =>
         Math.sign(v) *
         (Math.min(Math.abs(v), 40) * 25 + Math.max(Math.abs(v) - 40, 0) * 100);
-      const end = crossing ? 161 : Math.min(161, this.row + 5);
+      const first = this.row;
+      const end = crossing ? 161 : Math.min(161, first + 5);
       for (; this.row < end; this.row++) {
         const z = targetZ + offset(this.row - 80);
         for (let i = 0; i <= 160; i++) {
@@ -155,10 +193,10 @@ export class Horizon {
           );
         }
       }
+      shadeRows(next, first, end);
       if (!crossing) return;
     }
     if (this.row === 161) {
-      next.computeVertexNormals();
       next.computeBoundingSphere();
       this.row++;
     }
