@@ -19,7 +19,9 @@ const issues = [];
 const slope = process.argv.includes("--slope");
 const oval = process.argv.includes("--diaz");
 const minute = process.argv.includes("--minute");
-const traceFrames = minute || process.argv.includes("--trace-frames");
+const sunset = process.argv.includes("--sunset");
+const crawl = process.argv.includes("--crawl") || sunset;
+const traceFrames = minute || crawl || process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
 const north = ["--north", "--north-up", "--north-down"].some((s) =>
@@ -47,6 +49,22 @@ const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
 const short = oval || feria || school || avenue || mall || junction;
 const moving = arena || short || slope || process.argv.includes("--moving");
+if (crawl)
+  assert.ok(
+    !minute &&
+      !meetingName &&
+      !slope &&
+      !school &&
+      !junction &&
+      !oval &&
+      !arena &&
+      !avenue &&
+      !feria &&
+      moving &&
+      !process.argv.includes("--study") &&
+      !(sunset && process.argv.includes("--night")),
+    "Usa --crawl o --sunset con --moving o --mall sin otras prácticas.",
+  );
 if (minute)
   assert.ok(
     moving && !meetingName && !process.argv.includes("--study"),
@@ -65,7 +83,7 @@ const directory = study
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
     : resolve(".");
-for (const launch of study ? ["study"] : ["new", "reuse"]) {
+for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
     executablePath,
@@ -205,7 +223,17 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
     await click("waterSet:3");
     await click("traffic");
     await click("trafficSet:3");
-    await setTime(page, process.argv.includes("--night") ? "22" : "17", "3");
+    if (sunset) {
+      await click("time");
+      await page.locator("#solarDate").fill("2026-12-21");
+      await page.locator('[data-key="hour"]').fill("17");
+      await page.locator('[data-key="minute"]').fill("40");
+      await page.keyboard.press("Tab");
+      await page.locator('[data-key="solarRate"]').selectOption("3");
+      await page.getByRole("button", { name: "Aplicar", exact: true }).click();
+      assert.equal(await page.innerText("#hour"), "17:40");
+    } else
+      await setTime(page, process.argv.includes("--night") ? "22" : "17", "3");
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
     if (tracePrograms) {
@@ -418,14 +446,42 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
     // At a late encounter the driver may still be stationary after
     // thirteen windows. Include the drive past and final stop as well.
     let passing = !!meetingName;
+    let activeSamples = 0,
+      dipped = false;
     const record = async () => {
       for (
         let sample = 0;
-        passing || sample < (meetingName ? 13 : moving ? 8 : 5);
+        passing || sample < (crawl ? 37 : meetingName ? 13 : moving ? 8 : 5);
         sample++
       ) {
         const speed = Number(await page.textContent("#speed"));
-        if (moving && !meetingName) {
+        if (crawl) {
+          // Reach the same initial speed in both streets. Use controlled
+          // throttle pulses to stay on the straight until the final stop.
+          if (
+            sunset &&
+            !dipped &&
+            (await page.innerText("#status")).includes("Poca luz")
+          ) {
+            await page.keyboard.press("l");
+            await page
+              .locator("#status")
+              .filter({ hasText: /Cruce/ })
+              .waitFor();
+            dipped = true;
+            console.log(JSON.stringify({ launch, dippedAtSample: sample }));
+          }
+          if (sample === 1) await page.keyboard.up("w");
+          if (sample >= 1) {
+            if (sample >= 34 || speed > 10) await page.keyboard.down("s");
+            else await page.keyboard.up("s");
+            if (sample < 33 && speed < 4) {
+              await page.keyboard.down("w");
+              await page.waitForTimeout(380);
+              await page.keyboard.up("w");
+            }
+          }
+        } else if (moving && !meetingName) {
           if (sample === (short ? 2 : 1)) await page.keyboard.up("w");
           // Brake before the yield line on the short approaches.
           // The tangent of the service lane hits a parked car after ten metres.
@@ -473,7 +529,7 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
             ? 1700
             : lateral && sample === 1
               ? 600
-              : short && sample < 4
+              : short && (!crawl || sample > 0) && sample < 4
                 ? 950
                 : moving
                   ? 1700
@@ -483,6 +539,7 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
         assert.match(await page.innerText("#cycle"), /Conductor/);
         const kmh = Number(await page.textContent("#speed"));
         reached = Math.max(reached, kmh);
+        if (kmh > 0) activeSamples++;
         if (!moving) assert.equal(kmh, 0);
         console.log(
           JSON.stringify({
@@ -656,15 +713,24 @@ for (const launch of study ? ["study"] : ["new", "reuse"]) {
       assert.ok(spray.length > 0);
       assert.ok(spray.every((p) => !p.driving));
     }
+    if (crawl) assert.equal(Number(await page.textContent("#speed")), 0);
     await page.keyboard.up("s");
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
-    if (mouth || meetingName) {
+    if (mouth || meetingName || crawl) {
       const report = await page.innerText("dialog");
       if (meetingName) checkMeeting(report);
       // Holding S during setup also counts as a brake application.
-      assert.match(report, /\b(?:1 frenada|2 frenadas) · /);
+      if (crawl) {
+        const distance = Number(report.match(/min · (\d+) m/)?.[1]);
+        console.log(JSON.stringify({ launch, activeSamples, distance }));
+        assert.ok(activeSamples >= 27 && distance > 50);
+        if (sunset) {
+          assert.ok(dipped);
+          assert.match(report, /21\/12\/2026 · 17:40 · Reloj 60×/);
+        }
+      } else assert.match(report, /\b(?:1 frenada|2 frenadas) · /);
       assert.doesNotMatch(report, /Contacto con |Colisión con /);
       console.log(
         JSON.stringify({

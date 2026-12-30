@@ -67,12 +67,64 @@ export class FrameHistory {
   private filled = 0;
   private cursor = 0;
   private last = -1;
+  private starts = new Float64Array(256);
+  private first = 0;
+  private size = 0;
+  private minRate = Infinity;
+  private count = 0;
+  private overBudget = 0;
+  private over33 = 0;
+  private over50 = 0;
+  private peak = 0;
+
   interrupt() {
     this.last = -1;
+    this.first = this.size = 0;
   }
+
+  // Finish each sliding window at the first frame spanning at least
+  // 1 s. A late frame closes every affected window, even after a stall.
+  private observe(now: number) {
+    while (this.size && now - this.starts[this.first] >= 1000) {
+      const dt = now - this.starts[this.first];
+      this.minRate = Math.min(this.minRate, (1000 * this.size) / dt);
+      this.first = (this.first + 1) % this.starts.length;
+      this.size--;
+    }
+    if (this.size === this.starts.length) {
+      const next = new Float64Array(2 * this.size);
+      next.set(this.starts.subarray(this.first));
+      next.set(this.starts.subarray(0, this.first), this.size - this.first);
+      this.starts = next;
+      this.first = 0;
+    }
+    this.starts[(this.first + this.size++) % this.starts.length] = now;
+  }
+
+  session() {
+    return {
+      count: this.count,
+      minRate: Number.isFinite(this.minRate) ? this.minRate : undefined,
+      overBudget: this.overBudget,
+      over33: this.over33,
+      over50: this.over50,
+      longest: this.peak,
+    };
+  }
+
   frame(now: number) {
-    if (this.last >= 0 && now > this.last) {
-      this.intervals[this.cursor++] = now - this.last;
+    if (!Number.isFinite(now) || now < 0 || now === this.last) return;
+    if (now < this.last) this.interrupt();
+    this.observe(now);
+    if (this.last >= 0) {
+      const dt = now - this.last;
+      this.peak = Math.max(this.peak, dt);
+      this.count++;
+      // Same 0.1 ms timestamp tolerance as the desktop benchmark.
+      if (dt > 1000 / 60 + 0.1) this.overBudget++;
+      if (dt > 1000 / 30 + 0.1) this.over33++;
+      if (dt > 50) this.over50++;
+      this.intervals[this.cursor++] = dt;
       if (this.cursor === this.intervals.length) this.cursor = 0;
       if (this.filled < this.intervals.length) this.filled++;
     }
@@ -100,6 +152,20 @@ export class FrameHistory {
       value(sample.p95) +
       " ms · Máx. " +
       value(sample.longest) +
+      " ms · Sesión" +
+      (Number.isFinite(this.minRate)
+        ? " · Peor segundo " + value(this.minRate) + " FPS"
+        : "") +
+      " · >16,77 ms " +
+      this.overBudget +
+      "/" +
+      this.count +
+      " · >33,43 ms " +
+      this.over33 +
+      " · >50 ms " +
+      this.over50 +
+      " · Pico " +
+      value(this.peak) +
       " ms"
     );
   }

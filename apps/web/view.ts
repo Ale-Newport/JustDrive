@@ -49,6 +49,7 @@ import { ReverseScreen } from "./reverse.ts";
 import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
 import { Lighting } from "./lighting.ts";
+import { FrameRoot } from "./frame-root.ts";
 import { programsReady, requestPrograms } from "./programs.ts";
 import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
@@ -105,7 +106,7 @@ export class View {
   world: World;
   cam: T.PerspectiveCamera;
   rear = mirrorCamera(0);
-  root = new T.Group();
+  root = new FrameRoot();
   model: T.Group;
   actors: T.Group[] = [];
   buses = new Map<number, Guagua>();
@@ -867,6 +868,20 @@ export class View {
         !!this.edge && this.world.net.way(this.edge)[8] < 0,
       ),
   ) {
+    try {
+      this.draw(car, actors, t, lights, wind);
+    } finally {
+      // Also release when a target is lost or an auxiliary draw fails.
+      this.root.endViews();
+    }
+  }
+  private draw(
+    car: Vehicle,
+    actors: Participant[],
+    t: number,
+    lights: boolean,
+    wind: ReturnType<typeof windAt>,
+  ) {
     const { world, cam, root, model, s, mode, renderer } = this;
     const { x, z, yaw } = car,
       H = world.height,
@@ -1442,6 +1457,9 @@ export class View {
     }
     const limited = (this.lighting?.scale ?? 1) <= 0.9;
     this.rows?.preview(x, z);
+    // The following passes change only visibility and camera-local
+    // transforms. The next frame may add sectors or move every actor.
+    root.beginViews();
     this.stage?.("environment");
     this.reflections?.render(
       renderer,

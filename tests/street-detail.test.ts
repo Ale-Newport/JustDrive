@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { FrameRoot } from "../apps/web/frame-root.ts";
+
 import * as T from "three";
 import { StreetDetail, crownDetail } from "../apps/web/street-detail.ts";
 import {
@@ -198,4 +200,92 @@ test("Pausa · informa del intervalo largo, descarta el tiempo en pausa y conser
   assert.equal(h.read()!.longest, 210);
   for (let i = 1; i <= 240; i++) h.frame(20000 + i * 20);
   assert.deepEqual(h.read(), { count: 240, rate: 50, p95: 20, longest: 20 });
+});
+
+test("Pausa · mide todas las ventanas de un segundo, incluso con un parón y cambios de frecuencia", () => {
+  const h = new FrameHistory();
+  let time = 0;
+  const times = [time];
+  h.frame(time);
+  for (const [n, dt] of [
+    [349, 10],
+    [1300, 2],
+    [5, 1000 / 60],
+    [1, 1200],
+    [30, 33.4],
+    [2, 50],
+    [400, 8],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      times.push((time += dt));
+      h.frame(time);
+    }
+  }
+  const rates: number[] = [];
+  for (let i = 0; i < times.length; i++) {
+    const j = times.findIndex((t) => t - times[i] >= 1000);
+    if (j >= 0) rates.push((1000 * (j - i)) / (times[j] - times[i]));
+  }
+  assert.deepEqual(h.session(), {
+    count: times.length - 1,
+    minRate: Math.min(...rates),
+    overBudget: 33,
+    over33: 3,
+    over50: 1,
+    longest: 1200,
+  });
+  assert.equal(h.read()!.longest, 8);
+  assert.match(h.label(), /Pico 1200,0 ms/);
+  const old = h.session();
+  h.interrupt();
+  h.frame(90000);
+  h.frame(90000);
+  h.frame(NaN);
+  h.frame(300);
+  assert.deepEqual(h.session(), old);
+  const short = new FrameHistory();
+  for (let i = 0; i < 3; i++) {
+    short.frame(i * 5000);
+    short.frame(i * 5000 + 600);
+    short.interrupt();
+  }
+  assert.equal(short.session().minRate, undefined);
+  assert.equal(short.session().longest, 600);
+});
+
+test("Retrovisores y reflejos · comparten la ciudad del mismo instante y permiten mover la cámara", () => {
+  class Counter extends T.Group {
+    count = 0;
+    override updateMatrixWorld(force?: boolean) {
+      this.count++;
+      super.updateMatrixWorld(force);
+    }
+  }
+  const scene = new T.Scene(),
+    root = new FrameRoot(),
+    building = new Counter(),
+    camera = new T.PerspectiveCamera(),
+    dashboard = new Counter();
+  scene.add(root, camera);
+  camera.add(dashboard);
+  root.add(building);
+  building.position.x = 4000;
+  dashboard.position.y = 0.25;
+  for (let frame = 1; frame <= 3; frame++) {
+    root.position.x = -4000 + frame;
+    root.beginViews();
+    for (let i = 0; i < 5; i++) {
+      camera.position.y = i;
+      scene.updateMatrixWorld(true);
+      assert.equal(building.matrixWorld.elements[12], frame);
+      assert.equal(dashboard.matrixWorld.elements[13], i + 0.25);
+    }
+    root.endViews();
+    assert.equal(building.count, frame);
+    assert.equal(dashboard.count, frame * 5);
+  }
+  building.position.z = 30;
+  scene.updateMatrixWorld();
+  assert.equal(building.matrixWorld.elements[14], 30);
+  assert.equal(building.count, 4);
 });
