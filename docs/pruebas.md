@@ -1,5 +1,26 @@
 # Validación de JustDrive
 
+## Alta con los modelos de tráfico preparados
+
+El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-Cn8rksal` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
+
+En 348,647 s se registraron **111,81 FPS de media y 81,26 FPS en el peor segundo**. Hubo 821 intervalos de más de 16,77 ms entre 38.981 (2,106 %), 0 por encima de 33,43 ms y 0 por encima de 50 ms. La escena se mantuvo a 1920 × 1080 en los ocho recorridos. Se enlazaron 0 programas gráficos durante la marcha. El [informe de medición](alta-44.json) conserva las distancias, las velocidades de muestra y los cinco intervalos más largos de cada pasada, incluidos los que caen entre dos muestras.
+
+| Salida | Carga en s | Metros | FPS medios | Peor segundo | P99 en ms | Pico en ms | Instante del pico en s | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Escaleritas, perfil nuevo | 8,240 | 156 | 119,49 | 114,89 | 9,4 | 17,6 | 14,499 | 3 |
+| Escaleritas, perfil reutilizado | 8,562 | 155 | 120,00 | 119,87 | 9,4 | 9,5 | 9,708 | 0 |
+| Doctor Juan Díaz Rodríguez, perfil nuevo | 9,253 | 68 | 118,94 | 110,89 | 9,4 | 17,6 | 10,916 | 2 |
+| Doctor Juan Díaz Rodríguez, perfil reutilizado | 9,447 | 68 | 115,93 | 102,90 | 16,7 | 17,7 | 8,524 | 12 |
+| Hoya del Enamorado de noche | 5,600 | 72 | 111,63 | 91,62 | 17,2 | 22,7 | 41,480 | 185 |
+| Pintor Felo Monzón de noche | 5,349 | 92 | 118,55 | 104,99 | 16,5 | 17,7 | 53,303 | 31 |
+| Hoya del Enamorado al atardecer | 5,321 | 74 | 109,88 | 86,56 | 17,2 | 32,9 | 4,793 | 207 |
+| Pintor Felo Monzón al atardecer | 5,324 | 92 | 100,54 | 81,26 | 17,6 | 25,1 | 62,955 | 381 |
+
+La media divide el total de intervalos por el tiempo total de marcha. Las salidas urbanas y las dos primeras bocas son recorridos cortos. Los ensayos continuos de más de 600 m por la GC-23 se presentan por separado. Quedan excesos respecto al objetivo estricto de 60 FPS sin tirones. Las medidas de una sola máquina con otros procesos activos no permiten atribuir a la aplicación cada intervalo aislado ni asegurar el resultado en otro equipo.
+
+En Hoya al atardecer el intervalo de 32,9 ms comenzó a los 4,793 s. El peor segundo de esa salida se produjo más tarde, entre los 60,821 y los 61,826 s, con 87 intervalos y 86,56 FPS. En Felo de noche el máximo en la ventana de la muestra 31 pasó de 34,3 a 17,3 ms. Durante esta serie había menos carga de otros programas gráficos que en la anterior. Para comprobar cuánto costó crear el coche cercano en ese instante se usó una [traza independiente](#activación-del-tráfico-en-pintor-felo-monzón).
+
 ## Activación del tráfico en Pintor Felo Monzón
 
 En la [serie anterior](#fluidez-de-la-cabina-en-alta) y las dos repeticiones nocturnas desde los ZIP se observó una pausa entre los 55,92 y los 56,32 s cerca del centro comercial. A los 82,1 m de marcha la construcción de un coche de tráfico tardó **18,1 ms** dentro de una llamada de dibujo de 28,7 ms. La cámara seguía en el sector 283_74 y se mantuvo el mismo conjunto de programas gráficos.
