@@ -1,5 +1,43 @@
 # Validación de JustDrive
 
+## Visibilidad del navegador en Hoya
+
+En Chrome, a 1920 × 1080, [la prueba de visibilidad](../tools/dashboard-visibility.mjs) sitúa el compacto en Hoya del Enamorado y mide 405 vistas de la cabina. Cruza tres alturas del asiento (−20, 0 y 20 cm), tres desplazamientos hacia atrás (−12, 0 y 18 cm), tres campos de visión (42°, 66° y 100°) y cinco posiciones del volante (−135°, −45°, 0°, 45° y 135°). Cada combinación se mide mirando al frente, a la palanca y al navegador. Se proyectan puntos de la pantalla en la cámara y se intersecan rayos con los objetos opacos visibles de la cabina.
+
+| Dirección de la mirada | Calle y giro completos | Reloj completo | Altura proyectada de 21 unidades de la textura |
+| --- | ---: | ---: | ---: |
+| Al frente | 80/135 | 100/135 | 6,1–44,1 px |
+| Palanca, tecla 2 | 90/135 | 120/135 | 5,7–44,9 px |
+| Navegador, tecla 7 | 135/135 | 135/135 | 25,7–33,6 px |
+
+En la última vista, las 36 muestras del mapa entraron en pantalla. El volante y sus mandos ocultaron entre cero y seis de ellas según la postura. Las áreas de indicaciones se midieron con 27 puntos cada una y el reloj con doce. Estas medidas comprueban encuadre y geometría. No sustituyen una prueba de lectura por personas en movimiento. Con el servidor de Vite en marcha, ejecuta `node tools/dashboard-visibility.mjs`. [Las pruebas de proyección](../tests/fitting.test.ts) también cubren cuatro proporciones de pantalla y tres desplazamientos de la cabeza.
+
+## Cuatro recorridos con lluvia y tráfico alto
+
+Prueba local del 30 de diciembre de 2026 con Apple M2 Max, Electron 45.8.2, cabina del conductor y calidad alta. Los cuatro recorridos mantuvieron la escena a 1920 × 1080. Se aplicaron los mandos de teclado, se comprobó que el coche se movía en al menos 27 de las 37 muestras por trayecto y se frenó hasta detenerse sin contactos. Se usaron 3 mm de lluvia y tráfico alto. La salida nocturna fue a las 22 h 38 y el atardecer empezó el 21 de diciembre simulado a las 17 h 40, con el reloj a 60× y encendido manual de las luces de cruce.
+
+| Salida | Carga en s | Metros | Segundos | Intervalos | FPS medios | Peor segundo | P95 en ms | P99 en ms | Pico en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya del Enamorado de noche | 17,029 | 68 | 72,525 | 7968 | 109,87 | 100,19 | 16,6 | 17,4 | 25,2 |
+| Pintor Felo Monzón de noche | 5,836 | 88 | 64,786 | 7292 | 112,56 | 97 | 16 | 17,4 | 41,6 |
+| Hoya del Enamorado al atardecer | 5,336 | 63 | 73,912 | 7900 | 106,88 | 96,58 | 16,7 | 18 | 33,9 |
+| Pintor Felo Monzón al atardecer | 4,959 | 92 | 66,221 | 6630 | 100,12 | 76,77 | 16,9 | 18,3 | 41,7 |
+
+Se registraron **29.790 intervalos en 277,444 s**, con una media conjunta de **107,37 FPS**. En 1.040 intervalos se superaron los 16,77 ms, en cinco se superaron los 33,43 ms y ninguno pasó de 50 ms. Los dos primeros límites incluyen 0,1 ms de tolerancia. El peor segundo fue de 76,77 FPS y el intervalo máximo de 41,7 ms. La ventana se abre en cada fotograma y termina en el primero que alcanza un segundo. Las cargas se miden por separado y pueden reutilizar cachés del sistema. No se detectaron nuevos enlaces de programas WebGL después de empezar a conducir.
+
+El recorrido acumulado fue de 311 m a baja velocidad. La muestra sirve para detectar pausas al dibujar carrocerías, lluvia, cristales y reflejos al cambiar la luz. No demuestra una cadencia constante de 60 FPS en todo momento, a velocidades de carretera ni en otro equipo.
+
+Los [registros de las ocho salidas](alta-hoya-felo.json) incluyen una versión intermedia y la compilación `index-BfmU3s4j` previa a añadir la tecla 7. En Chrome, al cronometrar cuatro actualizaciones seguidas de las matrices de la misma escena de día, la mediana de 100 repeticiones pasó de unos 0,5 a 0,2 ms en ambos barrios. Esa medición aísla trabajo de CPU. La segunda serie a 1080p tuvo más intervalos por encima de 16,77 ms que la intermedia, con condiciones de ejecución y velocidades ligeramente distintas. Hubo pruebas de CPU en paralelo con parte de la segunda serie. La comparación no permite atribuir una mejora global de FPS al cambio.
+
+Para repetir la medición tras compilar, ejecuta cada línea por separado.
+
+```sh
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs
+node tools/benchmark-desktop.mjs --mall --sunset --trace-programs
+```
+
 ## Frenada, agua y retención en pendiente
 
 El ensayo de [48 frenadas](frenada-emergencia.json) usa las doce carrocerías en seco y con 3 mm de lluvia en las dos calles. Se parte a 50 km/h en punto muerto, se rueda 3,2 s y después se pisa el freno a fondo. La velocidad efectiva al pisar se registra por coche. Las distancias parten de ese instante. Para repetirlo, ejecuta `node --import tsx tools/emergency-wake.mjs`.
