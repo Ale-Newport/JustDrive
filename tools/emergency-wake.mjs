@@ -14,7 +14,8 @@ import { ReplayWake } from "../apps/web/replay-wake.ts";
 // --merge adds a second car and variable speeds. --matched compares
 // the two intermediate films from a common state at pedal application.
 const merge = process.argv.includes("--merge");
-const pressure = process.argv.includes("--pressure");
+const effects = process.argv.includes("--effects");
+const pressure = effects || process.argv.includes("--pressure");
 const matched = pressure || process.argv.includes("--matched");
 const following = merge || matched || process.argv.includes("--following");
 const tunnels = following || process.argv.includes("--tunnels");
@@ -91,7 +92,7 @@ function stats(v) {
     max: round(v.at(-1)),
   };
 }
-function pass(start, t, index, mm, diffs, pedal = 1) {
+function pass(start, t, index, mm, diffs, pedal = 1, integrate = advance) {
   const motorway = net.gc23.byEdge.get(start);
   let minExposure = 1,
     maxExposure = 0;
@@ -232,7 +233,7 @@ function pass(start, t, index, mm, diffs, pedal = 1) {
               }
       }
     }
-    advance(
+    integrate(
       c,
       input,
       road,
@@ -331,6 +332,15 @@ for (const [start, t] of [
   if (following && !section) continue;
   const diffs = [[], []],
     trials = [];
+  if (effects) {
+    const { separate } = await import("./brake-effects.mjs");
+    const trial = (mm, pedal, integrate) =>
+      pass(start, t, 2, mm, diffs, pedal, integrate);
+    for (const pedal of [0.5, 0.74, 0.82, 1])
+      trials.push(await separate(trial, pedal, advance));
+    result.push({ start, t, trials });
+    continue;
+  }
   if (pressure) {
     // At low pedal travel there are no ABS releases. At high travel the
     // hydraulic controller reacts to the slip at each wheel independently.

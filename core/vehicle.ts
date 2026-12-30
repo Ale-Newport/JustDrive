@@ -1440,9 +1440,17 @@ export function advance(
           ) / 0.88
         : 0;
       const peak = reserve * (1 - 0.2 * slide);
-      // Keep sliding resistance down to the static capture speed on a ramp.
+      // A locked rear tyre slides along the velocity of its own patch,
+      // including the contribution from yaw. Project one kinetic force
+      // onto the two axes. At the capture speed it tapers to zero.
+      const across = parkingBrake
+        ? a * (c.side + c.spin * dx) - b * (c.v - c.spin * dy)
+        : 0;
+      const kinetic = parkingBrake
+        ? (cap * 0.8) / Math.max(stopSpeed, Math.hypot(longitudinal, across))
+        : 0;
       const locked = parkingBrake
-        ? -clamp(longitudinal / stopSpeed, -1, 1) * cap * 0.8
+        ? -longitudinal * kinetic
         : clamp(-stiffness * longitudinal, -peak, peak);
       const residual = free - response * locked;
       const trial = free - Math.sign(residual) * brake * response;
@@ -1459,8 +1467,9 @@ export function advance(
       const next =
         Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
       const lateral =
-        clamp(corner, -available, available) *
-        (1 - 0.78 * (parkingBrake && held ? 1 : slide));
+        parkingBrake && held
+          ? -across * kinetic
+          : clamp(corner, -available, available) * (1 - 0.78 * slide);
       // Energy dissipated at the rotor is the reacted torque times
       // angular travel, not the tyre-road work of a locked wheel.
       const reacted = Math.min(brake, Math.abs(circum) / response);

@@ -191,6 +191,37 @@ test("Al perder eficacia térmica el pedal deja de sostener la pendiente y recup
     }
 });
 
+test("en un derrape con el freno de mano la fuerza de cada rueda bloqueada se opone al deslizamiento local", () => {
+  for (const [i, s] of cars.entries())
+    for (const direction of [-1, 1])
+      for (const side of [-1, 1])
+        for (const wet of [false, true]) {
+          const c = neutral(i);
+          const v = (c.v = 8 * direction);
+          const across = (c.side = 4 * side);
+          const spin = (c.spin = side * 0.38);
+          c.dist = 25;
+          for (const t of c.tyres.slice(0, 2)) t.omega = v / s.wheel;
+          // Prior force from a turn in the opposite direction must not
+          // push a locked wheel into the skid.
+          for (const t of c.tyres.slice(2)) t.lateral = side * 1400;
+          advance(c, lever, slope(0), wet);
+          for (const j of [2, 3]) {
+            const t = c.tyres[j];
+            const vx = v - spin * (j === 2 ? -0.5 : 0.5) * s.track;
+            const vy = across - spin * s.base * s.staticFront;
+            assert.equal(Math.abs(t.omega), 0);
+            assert.ok(t.load > 0 && t.force * vx + t.lateral * vy < 0);
+            assert.ok(Math.abs(t.force * vy - t.lateral * vx) < 1e-6);
+            assert.ok(
+              Math.abs(Math.hypot(t.force, t.lateral) - 0.8 * t.grip * t.load) <
+                1e-6,
+            );
+            assert.equal(t.brakePower, 0);
+          }
+        }
+});
+
 test("el cable frena con par finito, bloquea y deja volver a girar las dos ruedas traseras", () => {
   for (const [i, s] of cars.entries())
     for (const direction of [1, -1])
