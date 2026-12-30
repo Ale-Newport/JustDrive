@@ -101,7 +101,7 @@ export class StreetReflections {
           ? 0.015
           : 0.031;
     if (this.strength.value && t >= this.last && t - this.last < interval)
-      return;
+      return false;
     if (
       t < this.last ||
       root.position.distanceToSquared(this.origin) > 50 ** 2
@@ -143,6 +143,7 @@ export class StreetReflections {
       this.display.value = this.strength.value;
       player.visible = visible;
     }
+    return true;
   }
   dispose() {
     this.complete.dispose();

@@ -1472,7 +1472,8 @@ export class View {
     // transforms. The next frame may add sectors or move every actor.
     root.beginViews();
     this.stage?.("environment");
-    this.reflections?.render(
+    const passInterval = t - this.lastMirror;
+    const probe = this.reflections?.render(
       renderer,
       this.scene,
       root,
@@ -1504,6 +1505,7 @@ export class View {
       undefined,
       bank,
       limited,
+      world.reflection.lead(passInterval, probe, car.v, limited),
     );
     this.stage?.("mirrors");
     this.scan =
@@ -1539,6 +1541,7 @@ export class View {
         mode === 1 && this.focus === undefined
           ? (onScreen[s.mirrorHud] ?? [])
           : [],
+        world.reflection?.mirrorLead(t, passInterval, probe, limited),
       );
       this.lastMirror = t;
       if (due.length) {

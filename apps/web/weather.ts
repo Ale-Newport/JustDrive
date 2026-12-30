@@ -352,6 +352,7 @@ export class WetReflection {
     level?: number,
     bank = 0,
     limited = false,
+    lead = 0,
   ) {
     // At a pause or seek, camera motion is independent of the clock.
     // In particular a change from the driver's seat to a low exterior
@@ -368,7 +369,7 @@ export class WetReflection {
       this.aggregate.update(this.wake, root.position);
     if (
       dt >= 0 &&
-      dt < (this.quality === 2 ? (limited ? 0.046 : 0.032) : 0.065) &&
+      dt + lead < this.period(limited) &&
       this.source.distanceToSquared(camera.position) <
         (dt === 0 ? 1e-10 : 0.16) &&
       this.anchor.distanceToSquared(root.position) < (dt === 0 ? 1e-10 : 4) &&
@@ -380,7 +381,7 @@ export class WetReflection {
       camera.fov === this.view.fov &&
       camera.aspect === this.view.aspect
     )
-      return;
+      return false;
     this.source.copy(camera.position);
     this.rotation.copy(camera.quaternion);
     this.anchor.copy(root.position);
@@ -415,6 +416,47 @@ export class WetReflection {
       renderer.setRenderTarget(old);
       renderer.shadowMap.autoUpdate = update;
     }
+    return true;
+  }
+
+  private period(limited: boolean) {
+    return this.quality === 2 ? (limited ? 0.046 : 0.032) : 0.065;
+  }
+
+  // At high refresh rates an environment face normally lands every
+  // second physics tick. Move the road reflection one tick earlier to
+  // split the pair, without relaxing any camera invalidation thresholds.
+  lead(
+    dt: number,
+    probe: boolean | undefined,
+    speed: number,
+    limited: boolean,
+  ) {
+    return this.quality === 2 &&
+      !limited &&
+      Math.abs(speed) >= 0.1 &&
+      probe === false &&
+      dt > 0 &&
+      dt <= 0.009
+      ? dt
+      : 0;
+  }
+  mirrorLead(
+    t: number,
+    dt: number,
+    probe: boolean | undefined,
+    limited: boolean,
+  ) {
+    if (
+      dt <= 0 ||
+      dt > 0.018 ||
+      this.quality !== 2 ||
+      limited ||
+      this.updated === t
+    )
+      return 0;
+    if (!probe && dt <= 0.009) return 2 * dt;
+    return t + dt - this.updated >= this.period(limited) ? dt : 0;
   }
 }
 

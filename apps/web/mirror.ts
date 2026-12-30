@@ -209,6 +209,7 @@ export class MirrorRefresh {
     previous: number,
     period: number,
     always: readonly Glass[] = [],
+    lead = 0,
   ) {
     this.cabin.updateMatrix();
     this.clip.multiplyMatrices(projection, this.cabin.matrix);
@@ -226,6 +227,19 @@ export class MirrorRefresh {
         pane.next = -1;
       else if (t < previous || previous < 0 || t >= pane.next)
         list.push(pane.side);
+    }
+    // Use spare time before the next wet-road pass for the earliest
+    // pending pane. A hidden mirror has no deadline. Never postpone an
+    // overdue pane or reuse a texture after seeking or turning the head.
+    if (!list.length && lead > 0) {
+      let earliest = t + lead + 1e-8;
+      let candidate: Glass | undefined;
+      for (const pane of this.panes)
+        if (pane.next > t && pane.next < earliest) {
+          earliest = pane.next;
+          candidate = pane.side;
+        }
+      if (candidate !== undefined) list.push(candidate);
     }
     // If two panes just entered together, bring one deadline forward
     // to separate the draws. Never defer a frame beyond its old period.

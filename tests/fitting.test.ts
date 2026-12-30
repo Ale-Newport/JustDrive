@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { WetReflection } from "../apps/web/weather.ts";
+import { StreetReflections } from "../apps/web/reflections.ts";
+
 import { vehicleMesh, dispose } from "../apps/web/car.ts";
 import { bodyFrame } from "../core/body.ts";
 import { net } from "./network-fixture.ts";
@@ -415,4 +418,79 @@ test("Retrovisores · alterna las pasadas manteniendo el período máximo y cubr
       }
     }
   }
+});
+
+test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada imagen incluso al saltar fotogramas", (t) => {
+  for (const hz of [60, 120, 90, 144, 30])
+    for (const uneven of [false, true]) {
+      const { cam, updates } = mirrorRig(),
+        wet = new WetReflection(2),
+        cube = new StreetReflections(2, true);
+      const gl = {
+        shadowMap: { autoUpdate: true },
+        getRenderTarget: () => null,
+        setRenderTarget: () => {},
+        render: () => {},
+      } as unknown as T.WebGLRenderer;
+      const scene = new T.Scene(),
+        root = new T.Group(),
+        body = new T.Group();
+      cam.position.y = 1.3;
+      cam.updateMatrixWorld();
+      let last = -1,
+        road = -1,
+        face = -1,
+        tick = 0,
+        overlap = 0,
+        heavy = 0;
+      const seen = new Map<number, number>();
+      for (let i = 0; i < hz * 5; i++) {
+        if (uneven && i % 37 === 0) tick += 3;
+        const time = 1 + Math.floor((i * 120) / hz + tick) / 120;
+        const dt = time - last;
+        root.position.x = -time * 4;
+        const probe = cube.render(gl, scene, root, body, time, 4, false);
+        const roadDraw = wet.render(
+          gl,
+          scene,
+          root,
+          cam,
+          time,
+          1,
+          0,
+          0,
+          undefined,
+          0,
+          false,
+          wet.lead(dt, probe, 4, false),
+        );
+        const list = updates.due(
+          cam.projectionMatrix,
+          time,
+          last,
+          0.06,
+          mirrors,
+          wet.mirrorLead(time, dt, probe, false),
+        );
+        if (i > 10) {
+          if (probe && roadDraw) overlap++;
+          if (+probe + +roadDraw + list.length >= 3) heavy++;
+        }
+        for (const side of list) seen.set(side, time);
+        for (const side of mirrors)
+          assert.ok(time - seen.get(side)! < 0.060001);
+        if (roadDraw) road = time;
+        if (probe) face = time;
+        assert.ok(time - road < 0.032001 && time - face < 0.015001);
+        assert.ok(gl.shadowMap.autoUpdate && body.visible);
+        last = time;
+      }
+      if (hz === 120 && !uneven) {
+        t.diagnostic(JSON.stringify({ overlap, heavy }));
+        assert.equal(overlap, 0);
+        assert.equal(heavy, 0);
+      }
+      cube.dispose();
+      wet.dispose();
+    }
 });
