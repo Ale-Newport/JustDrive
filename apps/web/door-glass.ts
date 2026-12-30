@@ -15,6 +15,47 @@ export const pane = {
   slope: 0.12,
 };
 
+// The front window joins the two doors along the A pillars. Work in
+// the same fixed cabin frame as doorPanes so seats and head turns never
+// change either seam. Blade lengths and the water film use surface metres.
+const rake = Math.atan(pane.rise);
+export const front = {
+  bottom: -0.325,
+  pivot: -0.285,
+  top: 0.31, // inside the roof lining, just above the sun visors
+  rake,
+  stretch: Math.hypot(1, pane.rise),
+  side: (y: number) => pane.half - pane.slope * (y - pane.foot),
+  depth: (y: number) => pane.front + pane.rise * (y - pane.foot),
+};
+
+export function frontPane() {
+  const geo = new T.BufferGeometry();
+  const corners: number[] = [];
+  for (const y of [front.bottom, front.top]) {
+    const x = front.side(y),
+      z = front.depth(y);
+    corners.push(-x, y, z, x, y, z);
+  }
+  geo.setAttribute("position", new T.Float32BufferAttribute(corners, 3));
+  geo.setIndex([0, 1, 2, 1, 3, 2]);
+  return geo;
+}
+
+// Eye rays have unit axial depth. Use that parameter directly against
+// the depth buffer to keep droplets behind the mirror, roof and rubber.
+export const frontHit = `
+  bool hitsFront(vec3 origin,vec3 ray,float depth,out vec3 p){
+    float denom=${pane.rise}*ray.y-ray.z;
+    if(denom<=.0001)return false;
+    float t=(origin.z-${pane.front}-${pane.rise}*(origin.y-(${pane.foot})))/denom;
+    if(t<=0.||depth<=t)return false;
+    p=origin+t*ray;
+    return p.y>=${front.bottom}&&p.y<=${front.top}
+      &&abs(p.x)<=${pane.half}-${pane.slope}*(p.y-(${pane.foot}));
+  }
+`;
+
 // Sample the horizontal centre line of each window, behind the windscreen.
 // Rotating the sampling frame puts the three strips along the length of the car.
 export function doorCover(

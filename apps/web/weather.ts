@@ -14,13 +14,23 @@ import { WakeMap, clearedFilm } from "./wake-map.ts";
 import type { WheelWake } from "../../core/wheel-wake.ts";
 import { pondShader } from "../../core/water.ts";
 import { box } from "./car.ts";
-import { doorPanes, paneHit, paneFilm } from "./door-glass.ts";
+import {
+  front,
+  frontHit,
+  frontPane,
+  doorPanes,
+  paneHit,
+  paneFilm,
+} from "./door-glass.ts";
 
 export function blades(cabin: T.Group, dark: T.Material, trim: T.Material) {
   return pivots.map((x) => {
     const arm = new T.Group();
     cabin.add(arm);
-    arm.position.set(x, -0.235, -0.909);
+    // The rotation about local Z stays in the plane of the raked glass.
+    arm.rotation.x = front.rake;
+    arm.position.set(x, 0.05 + front.pivot, -0.92 + front.depth(front.pivot));
+    arm.translateZ(0.011);
     box(arm, trim, 0, 0, 0.005, 0.041, 0.035, 0.017, 0.007);
     box(arm, dark, 0.182, 0.014, 0.002, 0.365, 0.012, 0.014).rotation.z = 0.083;
     box(arm, trim, 0.324, 0.018, 0, 0.059, 0.009, 0.012).rotation.z = -0.49;
@@ -68,27 +78,73 @@ export const droplets = `
     }
     return max(0.,idle+elapsed-shelterTime);
   }
+  // Randomise each impact independently of the size and position of
+  // its predecessor. The clock stays fixed to the pane as the eye moves.
+  vec3 impactHash(vec2 p){
+    vec3 a=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+    a+=dot(a,a.yxz+33.33);
+    return fract((a.xxy+a.yzz)*a.zyx);
+  }
   vec4 beads(vec2 p,float scale,float t,float drift){
     vec2 uv=p*scale;
+    // Stagger the rows so highlights do not line up across the horizon.
+    uv.x+=fract(floor(uv.y)*.618034);
     vec2 cell=floor(uv);
-    float id=dropHash(cell);
-    float life=fract(t*(.37+.24*id)+dropHash(cell+7.61));
-    float slide=smoothstep(.57,1.,life)*(.094+.15*id);
-    vec2 offset=vec2(id,dropHash(cell-2.85))*.54+vec2(.23,.323);
-    vec2 q=fract(uv)-offset+slide*vec2(drift*.48,1.);
-    float radius=(.025+.132*id)*smoothstep(.0,.11,life)*(1.-smoothstep(.8,1.,life));
-    q.y*=.94-.24*life;
+    float seed=dropHash(cell);
+    float clock=t*(.22+.39*seed)+seed*13.39;
+    float life=fract(clock);
+    vec3 rnd=impactHash(cell+floor(clock)*vec2(13.71,7.23));
+    float size=rnd.z*rnd.z;
+    float radius=(.034+.147*size)*smoothstep(0.,.052,life)*(1.-smoothstep(.85,1.,life));
+    float run=smoothstep(.33,.96,life)*size;
+    vec2 q=fract(uv)-mix(vec2(.21,.26),vec2(.79,.76),rnd.xy);
+    q.y+=run*(.05+.28*rnd.y);
+    q.x+=run*.049*drift+q.y*(.15*drift+.09*(seed-.5));
+    // The upper contact line sticks while gravity pulls the belly down.
+    q.y*=1.-.32*run-.085*seed;
+    q.x*=1.+clamp(q.y*3.,-.1,.65)*(.34+run);
     float dist=length(q);
-    float edge=clamp(.65*fwidth(dist),.009,.12);
-    float alpha=(1.-smoothstep(radius-edge,radius+edge,dist))*step(.02,radius);
+    float edge=clamp(.65*fwidth(dist),.008,.14);
+    float alpha=(1.-smoothstep(radius-edge,radius+edge,dist))*smoothstep(0.,.036,radius);
     vec2 n=q/max(.034,radius);
-    float spec=1.-smoothstep(.01,.46,length(n+vec2(.32,-.34)));
-    float rim=smoothstep(.58,1.,length(n));
-    return vec4(n,.055+spec*.89+rim*.27,1.)*alpha;
+    // A small sky reflection above a brighter caustic at the lower lip.
+    float glint=1.-smoothstep(.01,.37,length(n-vec2(-.32+.25*seed,.48-.23*rnd.y)));
+    float lip=smoothstep(.36,.86,dot(n,n))*clamp(.13-.72*n.y+.24*n.x*(seed-.5),0.,1.);
+    return vec4(n*(.45+.53*rnd.z),.012+glint*.71+lip*.48,1.)*alpha;
+  }
+  // Sparse sliding drops occupy longer cells. A narrow thread remains
+  // pinned behind the moving head and recedes from the top as it drains.
+  vec4 rivulets(vec2 p){
+    vec2 uv=p*vec2(21.,6.);
+    uv.y+=fract(.381966*floor(uv.x));
+    vec2 cell=floor(uv);
+    float seed=dropHash(cell+31.7);
+    float clock=flow*(.23+.19*seed)+seed*17.;
+    float life=fract(clock);
+    vec3 rnd=impactHash(cell+floor(clock)*7.17);
+    float travel=smoothstep(.1,.94,life);
+    float path=.39+.23*rnd.y;
+    float start=.84-.1*seed;
+    float y=fract(uv.y);
+    float dy=(y-start+path*travel)*3.5;
+    float x=fract(uv.x)-(.26+.48*rnd.x)+across*.16*(start-y);
+    x+=.023*sin(y*25.+seed*32.)+.029*sin(y*10.+rnd.x*8.);
+    vec2 n=vec2(x,dy*.68);
+    float r=(.059+.067*rnd.z)*smoothstep(.0,.11,life)*(1.-smoothstep(.84,1.,life));
+    float d=length(n);
+    float aa=clamp(.58*fwidth(d),.008,.064);
+    float head=(1.-smoothstep(r-aa,r+aa,d))*smoothstep(.0,.03,r);
+    float neck=1.-smoothstep(.0,.078,abs(x));
+    float line=neck*neck*smoothstep(0.,.1,dy)*(1.-smoothstep(.06,.17+rnd.y*.94,dy))*
+      (1.-smoothstep(start-.055,start,y))*(1.-smoothstep(.69,1.,life));
+    n/=max(.035,r);
+    float shine=1.-smoothstep(0.,.41,length(n-vec2(-.28,.34)));
+    return (head*vec4(n,.022+.72*shine+.42*smoothstep(.46,1.,-n.y),1.)
+      +line*vec4(3.2*x,.006,.065,.37))*smoothstep(.38,.57,rnd.z);
   }
   vec4 rainGlass(vec2 p){
-    vec4 drop=beads(p,23.,flow,across);
-    vec4 fine=beads(p+4.4,55.,flow*1.1,across);
+    vec4 drop=beads(p,28.,flow,across);
+    vec4 fine=beads(p+4.4,72.,flow*1.1,across);
     // Sample one film in glass space before transforming into the two
     // pivot frames. The overlap of the two blades shares the same rain.
     float wetBlend=smoothstep(0.,.55,abs(p.x-.62));
@@ -107,14 +163,24 @@ export const droplets = `
       float splash=localMist*smoothstep(.018,.39,delay)*(1.-.49*smoothstep(.15,.55,p.y));
       fine+=splash*(atomized*vec4(1.7,1.7,1.9,1.7)+vec4(.0,.0,.078,.22));
     }
-    return collected*((drop+fine*vec4(.47,.47,.47,.56))*smoothstep(.034,1.42,delay)
-      +vec4(.01,0.,.017,.026)*trail*(.4+streak));
+    // Fresh specks collect first. Runoff needs an uninterrupted film;
+    // a pair of closely spaced strokes cannot restore a previous thread.
+    return collected*(drop*smoothstep(.12,1.52,delay)
+      +rivulets(p)*smoothstep(.82,2.1,delay)
+      +fine*vec4(.38,.38,.43,.48)*smoothstep(.035,.87,delay)
+      +vec4(.002,0.,.0024,.019)*trail*(.4+streak));
   }
 `;
+
+// The glass meets the A pillars inside the rounded headliner. Test
+// against the outer skin of the trim (up to 14 cm further along the
+// ray at the top). Keep the physical hit, normals and UVs unchanged.
+const trimDepth = 1.27;
 
 // Intersect each eye ray with the physical windscreen. The opaque depth
 // rejects mirrors, pillars, moving arms and the dashboard before refraction.
 export const refraction = `
+  ${frontHit}
   ${paneHit}
   ${paneFilm}
   uniform mat4 eyeToGlass;
@@ -124,14 +190,14 @@ export const refraction = `
     if(!onGlass)return color;
     vec3 origin=eyeToGlass[3].xyz;
     vec3 ray=mat3(eyeToGlass)*vec3((2.*coord-1.)*glassFov,-1.);
-    float distanceZ=ray.z<-.0001?-origin.z/ray.z:-1.;
-    vec2 p=origin.xy+distanceZ*ray.xy;
+
     vec3 pane;
     vec4 drop;
     vec2 bend;
-    if(distanceZ>0.&&depth>distanceZ&&abs(p.x)<=.825&&abs(p.y)<=.285){
-      drop=rainGlass(p+vec2(.62,.285));
-      bend=drop.xy;
+    if(hitsFront(origin,ray,depth/${trimDepth},pane)){
+      drop=rainGlass(vec2(pane.x+.62,(pane.y-(${front.pivot}))*${front.stretch}));
+      vec3 normal=vec3(drop.x,drop.y*${Math.cos(front.rake)},drop.y*${Math.sin(front.rake)});
+      bend=vec2(dot(normal,eyeToGlass[0].xyz),dot(normal,eyeToGlass[1].xyz));
     }else if(hitsDoor(origin,ray,depth,pane)){
       drop=doorRain(pane);
       // The glass tangent runs towards the rear, projecting in opposite
@@ -139,11 +205,12 @@ export const refraction = `
       vec3 normal=vec3(0.,drop.y,drop.x);
       bend=vec2(dot(normal,eyeToGlass[0].xyz),dot(normal,eyeToGlass[1].xyz));
     }else return color;
-    vec2 uv=coord-bend*.019/glassFov;
-    vec3 street=texture2D(colorBuffer,uv).rgb;
+    if(drop.w<.0001)return color;
+    vec2 uv=coord-bend*.014/glassFov;
+    vec3 street=textureLod(colorBuffer,uv,0.).rgb;
     float opacity=clamp(drop.w,0.,1.);
     vec3 spec=vec3(.76,.87,1.)*drop.z*light;
-    return mix(color,street*.67,.81*opacity)+spec;
+    return mix(color,street*(.84-.26*bend.y),.85*opacity)+spec;
   }
 `;
 
@@ -171,8 +238,11 @@ export function windscreen(meshSides = true) {
     vertexShader: `
     varying vec2 pos;
     void main(){
-      pos=position.xy+vec2(.62,.285);
+      pos=vec2(position.x+.62,(position.y-(${front.pivot}))*${front.stretch});
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      // Project the same point at trimDepth * view depth, without
+      // scaling clip.w or changing perspective-correct interpolation.
+      gl_Position.z+=projectionMatrix[3][2]*(1./${trimDepth}-1.);
     }`,
     fragmentShader:
       droplets +
@@ -184,7 +254,7 @@ export function windscreen(meshSides = true) {
       #include <colorspace_fragment>
     }`,
   });
-  const glass = new T.Mesh(new T.PlaneGeometry(1.65, 0.57), material);
+  const glass = new T.Mesh(frontPane(), material);
   glass.position.set(0.31, 0.05, -0.92);
   glass.renderOrder = 3;
   if (meshSides) {
