@@ -1,5 +1,68 @@
 # Validación de JustDrive
 
+## Alta con lluvia en el cristal inclinado
+
+El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-CSDmtNsI` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
+
+En 353,361 s se registraron **104,93 FPS de media y 65,92 FPS en el peor segundo**. Hubo 1484 intervalos de más de 16,77 ms entre 37.078 (4,002 %), 0 por encima de 33,43 ms y 0 por encima de 50 ms. La escena se mantuvo a 1920 × 1080 en los ocho recorridos. Se enlazaron 0 programas gráficos durante la marcha. El [informe de medición](alta-47.json) conserva las distancias, las velocidades de muestra y los cinco intervalos más largos de cada pasada, incluidos los que caen entre dos muestras.
+
+| Salida | Carga en s | Metros | FPS medios | Peor segundo | P99 en ms | Pico en ms | Instante del pico en s | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Escaleritas, perfil nuevo | 9,744 | 165 | 111,43 | 87,97 | 17,4 | 18,9 | 0,143 | 63 |
+| Escaleritas, perfil reutilizado | 9,016 | 162 | 113,68 | 97,99 | 17,0 | 17,6 | 10,745 | 34 |
+| Doctor Juan Díaz Rodríguez, perfil nuevo | 9,670 | 69 | 114,98 | 86,28 | 17,1 | 17,7 | 13,666 | 27 |
+| Doctor Juan Díaz Rodríguez, perfil reutilizado | 10,452 | 70 | 119,02 | 113,91 | 9,4 | 17,5 | 2,799 | 5 |
+| Hoya del Enamorado de noche | 6,015 | 78 | 106,80 | 70,41 | 17,4 | 25,9 | 65,682 | 300 |
+| Pintor Felo Monzón de noche | 5,478 | 91 | 114,22 | 96,12 | 17,0 | 24,5 | 1,554 | 126 |
+| Hoya del Enamorado al atardecer | 6,458 | 77 | 104,85 | 86,28 | 17,5 | 25,5 | 41,924 | 304 |
+| Pintor Felo Monzón al atardecer | 5,292 | 96 | 84,45 | 65,92 | 17,7 | 33,3 | 65,383 | 625 |
+
+La media divide el total de intervalos por el tiempo total de marcha. Las salidas urbanas y las dos primeras bocas son recorridos cortos. Los ensayos continuos de más de 600 m por la GC-23 se presentan por separado. Quedan excesos respecto al objetivo estricto de 60 FPS sin tirones. Las medidas de una sola máquina con otros procesos activos no permiten atribuir a la aplicación cada intervalo aislado ni asegurar el resultado en otro equipo.
+
+### Comparación de las salidas urbanas
+
+| Versión en Alta | Hoya noche | Felo noche | Hoya atardecer | Felo atardecer | Intervalos de más de 16,77 ms en las ocho salidas |
+|---|---:|---:|---:|---:|---:|
+| [Anterior, 16f7fcd090](alta-46.json) | 115,79 | 118,27 | 115,40 | 110,39 | 366 de 39.868 |
+| [Calles y cristal vertical, 5ca4771782](alta-47-cristal-vertical.json) | 88,45 | 98,13 | 106,84 | 107,69 | 1.668 de 35.866 |
+| [Calles y cristal inclinado, 6db063b7b3](alta-47.json) | 106,80 | 114,22 | 104,85 | 84,45 | 1.484 de 37.078 |
+
+Las cuatro columnas centrales indican FPS medios. Se repitieron los mismos mandos en el mismo M2 Max en distintos momentos. La pasada intermedia de Felo de noche llegó a 54,51 FPS en una ventana de un segundo. En la del atardecer hubo una reducción a 1728 × 972. La versión con lluvia sobre todo el parabrisas mantuvo los 1080p y superó 60 FPS en todas las ventanas de un segundo, con más intervalos largos que la revisión anterior al trabajo de calles. En particular, el peor segundo de Felo al atardecer comenzó a los 61,74 s y el mayor intervalo de 33,3 ms llegó a los 65,38 s. La carga de los otros procesos, la duración de la pasada y el estado de la caché variaron. Estas observaciones no aíslan el coste del efecto de lluvia.
+
+## GC-23 con actualización diferida de los sectores y cristal inclinado
+
+El 30 de diciembre de 2026 se volvió a probar el corredor en ambos sentidos con la compilación `index-CSDmtNsI`. El coche siguió los once ejes mediante dirección y pedales. Se atravesaron los dos pasos inferiores sin reinicios ni colisiones. Los [registros del diagnóstico](gc23-corredor-47.json) conservan la geometría, los cambios de sector, los tiempos y las lecturas de memoria. El equipo fue el M2 Max en Electron 45.8.2, en alta, con tráfico alto y lluvia a las 22:38.
+
+| Reserva | Sentido | Carga en s | Intervalos | Media en FPS | Peor segundo | P99 en ms | Pico en ms | >16,77 ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Completa | Sur, 628 m | 9,448 | 5.983 | 111,37 | 66,89 | 17,1 | 25,1 | 112 |
+| Completa | Norte, 649 m | 10,027 | 5.881 | 108,25 | 69,88 | 17,3 | 25,0 | 187 |
+| 280 m | Sur, 628 m | 6,921 | 5.969 | 110,97 | 79,99 | 17,2 | 18,9 | 103 |
+| 280 m | Norte, 649 m | 7,831 | 5.791 | 107,07 | 36,97 | 18,7 | 316,3 | 193 |
+
+Con la reserva completa hubo 299 intervalos por encima de 16,77 ms entre 11.864. Los picos del primer ensayo anterior a estas mejoras de la GC-23 eran 135,5 ms al sur y 150,6 ms al norte. Los cambios incluyen la preparación del corredor al inicio, el reparto del cálculo del terreno, la preparación de los coches y el adelanto de las consultas al controlador. Las diferencias entre pasadas incluyen variaciones de carga y no se pueden atribuir por completo a un cambio concreto.
+
+La reserva de 280 m se obtuvo cambiando la memoria declarada de 32 a 4 GiB en el mismo Mac. Hubo 296 intervalos por encima del umbral entre 11.760. La prueba simula la selección de sectores, con menor detalle posible a distancia. Sigue pendiente medir en un equipo con 4 GiB físicos. Los cuatro recorridos conservaron 1920 × 1080 y no enlazaron programas nuevos en marcha.
+
+La pasada al norte con reserva de 280 m presentó **siete intervalos superiores a 50 ms y un máximo de 316,3 ms**. El peor segundo dio 36,97 FPS. El registro de dibujo incluye dos pausas a 95,52 y 578,08 m de la salida, poco después de los cambios a los sectores `290_72` y `290_69`. La primera incluye 107,7 ms en el espejo lateral. En la segunda se registraron 137,3 ms en el reflejo del pavimento y 202,5 ms fuera de la función de dibujo. En este intervalo entre dibujos coinciden varios fotogramas tardíos. No hubo enlaces de programas nuevos durante la marcha. Es necesario repetir el recorrido y medir la gestión de memoria y los recursos de esos dos sectores para aislar la causa.
+
+### Dibujo entre los dos pasos inferiores
+
+En las dos travesías con reserva completa, el peor segundo comenzó a los 26,93 y 25,86 s, en el sector `290_71`. El coche ya había entrado en ese sector a los 19,70 y 20,17 s, respectivamente. El desfase indica que conviene separar el estudio del cambio de sector del trabajo por fotograma dentro de la misma zona.
+
+| Dentro del sector | Sur | Norte |
+|---|---:|---:|
+| Distancia desde la salida en el mayor intervalo entre dibujos | 340,11 m | 332,89 m |
+| Duración entre comienzos de dibujo | 24,7 ms | 22,4 ms |
+| Tiempo en la función de dibujo | 19,7 ms | 17,8 ms |
+| Vista principal | 3,9 ms | 4,8 ms |
+| Reflejo de la calzada | Sin actualización | 3,8 ms |
+| Captura del entorno | 3,3 ms | 2,5 ms |
+| Retrovisor interior | 3,2 ms | Sin actualización |
+| Retrovisor lateral | 2,9 ms | 2,1 ms |
+
+En toda la travesía coincidieron tres o más pases auxiliares en 196 de 5.986 dibujos hacia el sur y en 256 de 5.885 hacia el norte. Los contadores pertenecen al [diagnóstico de dibujo](../tools/scene-study.mjs) y cubren también el margen de inicio y final. Los tiempos se toman en el hilo del navegador y pueden incluir esperas. No miden por separado el coste de GPU de cada cámara. El registro `render` del [informe](gc23-corredor-47.json) conserva los ocho intervalos entre dibujos más largos por pasada, las cámaras actualizadas y la distancia recorrida.
+
 ## Lluvia desde el asiento del conductor
 
 En Hoya se compararon parejas de imágenes a la misma hora y en la misma posición. En cada pareja sólo se retiró la película del parabrisas. Se cuenta un píxel si el canal verde cambia en más de cinco niveles sobre 255, antes de comprimir la captura. El [ensayo](../tools/windscreen.mjs) usa diez franjas sucesivas del 4 % de la altura de imagen entre el 30 y el 59 % del ancho. En la primera comprobación las tres primeras franjas, desde el 2,5 % de la altura, daban cero en las tres vistas. Para excluir el guarnecido se desplazó el inicio de la medición final al 3,5 %. Entre el 3,5 y el 14,5 % ambas mediciones se solapan.
