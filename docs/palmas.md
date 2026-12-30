@@ -1327,6 +1327,35 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## Paradas de Felo y accesos de Hoya
+
+El [extractor](../geo/commercial.py) lee el PBF de OpenStreetMap fijado por [huella](../geo/sources.json) y conserva [siete fichas de parada](../core/commercial.json) y [dos hidrantes](../apps/web/hydrants.json). Las imágenes de esta sección son capturas del simulador del 30 de diciembre de 2026.
+
+| Referencia | Nombre abreviado | Atributos presentes |
+| --- | --- | --- |
+| 725 | C. C. Siete Palmas | Sin marquesina |
+| 636 | Felo Monzón, 37 | Marquesina, banco y papelera |
+| 101011 y 101032 | Siete Palmas | Marquesina, banco y papelera en ambas |
+| 704 | Hoya de la Gallina | Marquesina, banco y papelera. Sin iluminación propia ni pavimento táctil |
+| 736 | Hipercor | Marquesina y banco |
+| 624 | Frente Hipercor | Marquesina, banco, papelera y pavimento táctil |
+
+Los [postes](../apps/web/albahaca.ts) se desplazan hacia el interior cuando el eje del poste cae a menos de 69 cm del bordillo reconstruido. El ajuste afecta a la 725. La menor separación longitudinal entre postes contiguos es de 3,56 m. Se reservan 3,44 m para cada cubierta. Los dos bancos contiguos conservan su propio respaldo y apoyos. Las bandas del vidrio, el tamaño de las piezas, las papeleras adosadas y los acabados son interpretaciones. En la 624 se modelan tres metros de baldosa táctil a la altura de la acera. En las cinco marquesinas sin dato explícito de iluminación, las luces bajo el techo son una hipótesis visual. No se simulan horarios a partir de los paneles.
+
+![Paradas 101011 y 704 en el paseo de Felo](media/felo-marquesinas-704.jpg)
+
+![Franja táctil junto al embarque de la 624](media/felo-tactil-624.jpg)
+
+El [mobiliario](../apps/web/felo-stops.ts) incorpora los nodos 12402983713 y 12650413111. El primero indica color rojo, el segundo indica pilar en acera. Se ha empleado un modelo de pilar rojo de 92 cm para ambos. La cota parte del relieve local y una elevación estimada de la acera. Los 19 postes y soportes y los dos hidrantes tienen contacto físico con aviso. El juego no descuenta puntos por estos contactos. Falta medir los objetos y confirmar su estado sobre el terreno.
+
+![Hidrante del sector norte visto desde el bordillo](media/felo-hidrante.jpg)
+
+En la galería sur se añadieron lamas inclinadas, juntas, cerco y zócalo a las partes ciegas de planta baja. Las puertas y los huecos de los escaparates mantienen su posición. En los tres bloques de Hoya, las bajantes tienen codos, enchufes y abrazaderas. Los tres accesos que dan a la calle incorporan armarios de servicio ventilados y apliques en las jambas. Las luminarias siguen el ciclo de luz de la calle. La forma y el lugar de estos elementos de acabado se han estimado dentro de la envolvente existente.
+
+![Galería sur y paños ventilados desde el paseo](media/felo-lamas-sur.jpg)
+
+![Entrada de Hoya con lluvia nocturna](media/hoya-apliques.jpg)
+
 ## Toldos, marquesina y bordillos en Siete Palmas y Hoya
 
 En la calle Hoya del Enamorado se conservan los **294 balcones** de los tres bloques. En 64 huecos de las plantas altas se ha añadido un toldo de lona con brazos, rodillo, caída y dobladillo. Su posición depende del edificio, el piso y el hueco. Al reducir el detalle se mantienen los extremos del faldón. Las entradas a pie de calle quedan libres.

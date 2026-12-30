@@ -1561,6 +1561,29 @@ El [ensayo de cámaras](../tests/fitting.test.ts) comprueba las frecuencias de 3
 - `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
 - `--trace-startup` registra la espera en WebGL durante la apertura. Identifica las cargas con datos de al menos 65.536 píxeles. `--sync-uploads` añade en una pasada aparte una llamada a `finish()` antes de cada una. Se registra por separado el coste de la llamada y el de entregar los datos. El segundo modo altera la cola de trabajo. Ninguno mide por sí mismo el ancho de banda de la GPU.
 
+## Agua por punto de la huella y tráfico en curva
+
+La altura del agua en cada rueda combina el firme y la rodada en los mismos cuatro puntos de Gauss. En [el cálculo de película](../core/water.ts) se evalúa la media de `profundidad × (1 − fracción retirada)` y se mantiene el área de contacto según la carga y el ángulo de la rueda. Así se distingue una huella que drena el lado más profundo de otra que drena el más somero. [La dinámica](../core/vehicle.ts) y [las salpicaduras](../apps/web/spray.ts) comparten el cálculo. La cota del tráfico se pasa explícitamente para separar calzadas superpuestas.
+
+En [la estela](../core/wheel-wake.ts), el vector tangente de los turismos y las guaguas del tráfico usa su velocidad y rumbo al comienzo y al final del intervalo. Al dividir dos barridos consecutivos por la misma normal se reducen los solapes y huecos en curva. Si los vectores no concuerdan con el desplazamiento se conserva el cálculo por cuerda. El coche del conductor sigue incluyendo velocidad lateral y giro de la carrocería.
+
+Para repetir las comprobaciones desde la raíz del proyecto con el mapa preparado, ejecuta las dos modalidades por separado.
+
+```sh
+node --import tsx tools/emergency-wake.mjs --tunnels
+node --import tsx tools/emergency-wake.mjs --following
+```
+
+La primera modalidad compara seco y 3 mm en Hoya, Felo y ocho bocas de la GC-23. La segunda utiliza cinco profundidades en las ocho bocas y guarda también la separación entre centros, el desplazamiento respecto al carril y el ángulo máximo de dirección. Los resultados no certifican distancias de seguridad.
+
+## Ortofoto y sombras con origen móvil
+
+El [mapa de distrito](../apps/web/ground-photo.ts) comparte el bitmap entre el navegador y las texturas del suelo y del horizonte. La primera fila apunta al norte. Si falla la conversión se conserva el JPEG decodificado por el navegador. Si la petición tarda más de ocho segundos, el resto de la isla puede cargarse y la foto se incorpora al terminar. Con Vite activo en el puerto 5173, `node tools/district-photo.mjs` coteja píxeles del mapa y de una textura sRGB en WebGL 2.
+
+Las vistas de agua, espejos y entorno reutilizan el mapa de sombras solar de la pasada principal anterior. [FrameRoot](../apps/web/frame-root.ts) compensa la diferencia entre el origen anterior y el actual en los tres ejes antes de esas vistas. La siguiente pasada principal vuelve a calcular la matriz. [La prueba](../tests/district-render.test.ts) compara la proyección de un poste durante 240 desplazamientos con cambios de dirección y cota. La comprobación geométrica no mide por sí sola el parpadeo de las barandillas finas.
+
+El [filtro solar](../apps/web/spotlight.ts) omite el filtrado de la sombra y la iluminación directa cuando el color de la luz direccional es exactamente cero. Así se conserva la variante del programa durante una puesta de sol. El resto de las luces sigue activo.
+
 ## Freno de mano y esfuerzo de la rueda
 
 En [el modelo de vehículo](../core/vehicle.ts), el cable añade una fuerza equivalente en la banda de rodadura de cada rueda trasera igual a tres veces la masa del vehículo en kg, expresada en N. Es el mismo límite que en el cálculo estático. El par disponible se suma al del pedal tras su modulación. El esfuerzo aplicado depende del giro, la reacción del suelo y la inercia equivalente de la rueda. Al perder apoyo, la reacción del suelo desaparece y el cable sigue frenando.

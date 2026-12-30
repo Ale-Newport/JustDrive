@@ -18,6 +18,12 @@ En Hoya del Enamorado, elige la calle junto al parque y usa **C** para alternar 
 
 Al rodar sobre materiales distintos a cada lado, el coche tiende a desviarse hacia el lado con más resistencia al avanzar. El efecto se invierte al retroceder. La lluvia y el peso que soporta cada rueda modifican la respuesta. En una repetición, las rodadas se reconstruyen a partir de las posiciones guardadas y pueden variar ligeramente en los giros.
 
+### Paradas de Pintor Felo Monzón
+
+Desde la cabina, usa las referencias amarillas de las paradas para situarte junto al paseo comercial. La parada 624 lleva una franja táctil junto al embarque. El bordillo mantiene su altura. Las referencias de Global tienen seis cifras. La cartelería es orientativa.
+
+Los postes de estas siete paradas, los apoyos de las marquesinas y los dos hidrantes de la avenida pueden detener el coche al tocarlos. El contacto genera un aviso sin descuento de puntos. Los acabados y dimensiones siguen pendientes de medición presencial.
+
 ### Consultar el navegador desde el asiento
 
 En la cámara **Conductor**, mantén pulsado **7** para centrar la mirada en la pantalla de la consola. Al soltar la tecla, vuelves a la vista anterior. El encuadre se adapta a la altura y distancia del asiento. Si has asignado el 7 a otra función, prevalece tu asignación. La tecla **2** sigue mirando hacia la palanca. Con la marcha atrás seleccionada la misma pantalla muestra la cámara trasera.

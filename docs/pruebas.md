@@ -1,5 +1,37 @@
 # Validación de JustDrive
 
+## Frenada con tráfico y corrección de dirección en la GC-23
+
+Se completaron las 240 frenadas de referencia en Hoya, Felo y la GC-23 y otras **480 en las ocho bocas de la GC-23**, con los doce coches. En la segunda serie, el coche delantero sale a 16 m sobre el eje del carril y avanza a 12 m/s. La transición entre tramos se redondea durante 14 m a cada lado. El coche bajo prueba sale a 50 km/h, avanza sin gas con el embrague pisado y frena a fondo a los 3,2 s. Entre los segundos 3 y 3,6 se aplica una corrección sinusoidal del 4 % del mando que cambia de sentido a mitad del ciclo. El signo inicial alterna según el vehículo. Es tráfico simulado con una trayectoria programada. El ensayo no mide la reacción de un conductor ni la de la IA ante un obstáculo.
+
+| Agua de partida | Ensayos | Media de frenada en m | Mínimo en m | Máximo en m |
+| --- | ---: | ---: | ---: | ---: |
+| 0 mm | 96 | 10,64 | 8,43 | 14,87 |
+| 0,8 mm | 96 | 14,02 | 11,64 | 17,63 |
+| 1,5 mm | 96 | 14,14 | 11,71 | 17,83 |
+| 2,4 mm | 96 | 14,24 | 11,78 | 18,02 |
+| 3 mm | 96 | 14,30 | 11,80 | 18,13 |
+
+Al iniciar la frenada, la velocidad variaba entre 44,60 y 54,07 km/h con la pendiente y las resistencias. Estos recorridos miden la distancia desde la aplicación del pedal. Los 96 pares de seco y 3 mm dieron mayor distancia en mojado. Una pareja de profundidades intermedias invirtió el orden. No se presupone que cada incremento de agua produzca una distancia individual mayor. La separación mínima entre centros fue de 7,19 m, y la desviación máxima respecto al centro del carril derecho, de 0,89 m. El máximo ángulo del mando físico simulado fue 0,01062 rad.
+
+En 1.483.805 posiciones no vacías se contrastaron las rodadas de la reproducción a 10 Hz con la estela a 30 Hz y con la referencia numérica a 120 Hz. Los mayores percentiles 95 entre las ocho bocas fueron de 0,09821 y 0,11643 puntos porcentuales de agua retirada, respectivamente. Los máximos absolutos fueron 0,641 y 0,75721 puntos. Se conserva el límite de un punto de la prueba de referencia. Los [ensayos de película](../tests/water.test.ts) también comparan 864 muestras con integración por punto y comprueban que una estela de otro tablero no afecte a la rueda.
+
+Para reproducir ambos lotes, véanse los [mandos y las condiciones de la prueba](ingenieria.md#agua-por-punto-de-la-huella-y-tráfico-en-curva). Quedan por medir en carretera la variación de adherencia, la reposición de agua y las huellas de los neumáticos.
+
+## Paradas, bajantes y sombras de la calle
+
+Se revisaron 26 capturas de Chrome de Hoya y Siete Palmas, con vistas en alta y baja y comprobaciones de lluvia nocturna. En las 26, el comprobador de posición de la cámara devolvió `blocked: false`. Las sondas de los seis accesos de Hoya dieron entre 2,45 y 17,01 cm de desnivel. En los trece umbrales de la galería se obtuvieron entre 2,02 y 16,44 cm. Son lecturas de la malla, sin medición presencial.
+
+En el [contraste de orientación de la ortofoto](../tools/district-photo.mjs), 42 puntos de la textura sRGB en WebGL coincidieron exactamente con el lienzo 2D del navegador tanto en la ruta de bitmap como con la imagen HTML. En 38 puntos se distinguía el color de la fila opuesta a más de diez unidades de canal. La [regresión de la escena](../tests/district-render.test.ts) incluye pérdida de imagen, tiempo de espera, cierre del bitmap y la proyección relativa del sol.
+
+```sh
+# Con npm run dev -- --strictPort activo
+node tools/district-photo.mjs
+node tools/park-front.mjs --jpeg entradaHoya entradaNorte houses balconies
+node tools/park-front.mjs --jpeg --mall doors stop636 stop704 stop624 hidrante bocaSur service southDoors
+node tools/park-front.mjs --jpeg --mall --rain --night stop704 stop636 southDoors
+```
+
 ## Cadencia en alta con los toldos y la galería de Siete Palmas
 
 Medición local del 30 de diciembre de 2026 con la compilación `index-3EN2bQeA`, Apple M2 Max, Electron 45.8.2, 1920 × 1080 internos, tráfico alto y lluvia con acumulación de 3 mm. En las cuatro pasadas se eligió el conductor, se arrancó, se aplicaron pulsos de acelerador y se frenó hasta detenerse sin colisión. Al atardecer el reloj corre a 60×. [Datos de las cuatro sesiones](alta-hoya-felo-39.json).
