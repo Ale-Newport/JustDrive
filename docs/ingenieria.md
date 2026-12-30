@@ -457,6 +457,16 @@ En el [tablero](../apps/web/profesor.ts) la isleta es un hueco. Los mismos conto
 
 Los [nueve recorridos](../core/profesor-lanes.ts) unen tres entradas y tres salidas, incluidos los retornos. En Albahaca y Profesor Reina el nodo común del grafo se desdobla en dos tangentes para el tráfico. La IA sigue el carril exterior y calcula el punto de detención sobre la curva ya suavizada. Las guaguas de la [línea 35](../core/transit.ts) anticipan los dos giros junto a Albahaca para dejar espacio al voladizo. La reserva de paso sigue el ángulo hasta la incorporación física. El conductor que ya circula por el anillo puede avanzar cuando la guagua espera detrás del ceda. Falta modelar decisiones de cambio de carril y contrastar el radio de giro y la espera con observaciones reales.
 
+## Gotas hasta el borde superior del parabrisas
+
+El cristal frontal seguía un plano vertical a 92 cm del ojo de referencia y terminaba por debajo del techo en la imagen. La [superficie nueva](../apps/web/door-glass.ts) es un trapecio que sigue la inclinación y el estrechamiento de los montantes. El marco de las ventanillas conserva sus coordenadas. El talón y la punta de cada escobilla se miden en metros sobre la superficie inclinada, con el origen en su eje. La [prueba geométrica](../tests/windscreen.test.ts) proyecta 450 rayos desde los dos asientos delanteros y comprueba los cuatro extremos del caucho en 121 posiciones.
+
+En [Alta y Media](../apps/web/weather.ts) se intersecta el rayo del ojo con el cristal antes de desviar la muestra del entorno. En Baja se dibuja la malla con la misma función de gotas y sin muestreo refractado de la escena. El contraste con la profundidad reserva espacio para las piezas del guarnecido que se solapan con el plano del cristal. En Baja sólo se desplaza la profundidad proyectada, manteniendo las coordenadas de las gotas y de las escobillas.
+
+Cada impacto tiene posición, radio y duración independientes. Las gotas pequeñas se adhieren al vidrio. En las grandes el borde superior se estira y el agua que baja forma un hilo sinuoso. La luz se concentra en el borde inferior. Tras el paso de la goma vuelven primero las gotas finas, luego las más grandes y por último los regueros. Es una aproximación visual que comparte el abrigo bajo puentes, el viento y el tiempo del motor. No resuelve el caudal de cada gota ni su fusión con gotas vecinas.
+
+Con el servidor de desarrollo en el puerto 5173, ejecutar `node tools/windscreen.mjs` en otra terminal. El [ensayo](../tools/windscreen.mjs) compara la misma escena con y sin película en Hoya sin retirar la lluvia exterior. Guarda los fotogramas en `.cache/parabrisas` antes y durante el barrido. Comprueba diez franjas del cristal, el techo, el retrovisor interior, el salpicadero, la zona barrida y la superior que queda fuera del arco. Los [resultados y capturas](pruebas.md#lluvia-desde-el-asiento-del-conductor) muestran la diferencia en píxeles.
+
 ## Cubierta parcial del parabrisas
 
 El [cálculo de lluvia](../core/rainfall.ts) proyecta cada tablero siguiendo la velocidad de caída y el viento. Recorta los intervalos cubiertos sobre una línea horizontal de 1,65 m en el parabrisas y une los solapamientos. En los huecos integra la exposición de la boca del túnel en tres puntos por intervalo. Esto permite simular la junta entre dos losas, una entrada oblicua o una cubierta que termina a mitad de la luna.
@@ -1656,6 +1666,20 @@ node --import tsx tools/emergency-wake.mjs --yaw-routes > giro-bocas.json
 
 Cada grupo reúne dos referencias y 32 combinaciones. La salida guarda referencias, contadores y efectos medios para cada grupo. `steerSign` indica el signo de la primera mitad de un ciclo sinusoidal de amplitud 0,04 que comienza 0,2 s antes de pisar el pedal y termina 0,4 s después. `extra` indica la mayor prolongación del mando final entre las dieciséis combinaciones de alivio por giro, en pasos de 1/120 s. Se conserva la estela de rodadas de 30 Hz que recibe la física. Las variantes de presión omiten la comparación con la repetición de 10 Hz y el control de 120 Hz, que se calculan aparte en `--following`.
 
+### Comparar el pedal y el giro en las ocho bocas
+
+El [ensayo](../tools/emergency-wake.mjs) mueve el volante durante 0,6 s, con una senoide de amplitud 0,04 sobre el recorrido normalizado. Aplica el freno 0,2 s después de empezar a girar. Se conserva la física de 120 Hz, el conductor de delante y el mismo estado al inicio de las dos frenadas. Los datos se mantienen separados por modelo, tramo y sentido de la primera corrección.
+
+```sh
+node --import tsx tools/emergency-wake.mjs --yaw-band > .cache/banda.json
+node --import tsx tools/emergency-wake.mjs --yaw-fleet > .cache/flota.json
+node --import tsx tools/emergency-wake.mjs --yaw-band --yaw-fleet > .cache/todas.json
+node tools/pedal-report.mjs .cache/todas.json .cache/flota.json .cache/pedal.json .cache/Frenada.html
+node --test tools/pedal-report.test.mjs
+```
+
+La banda corta cubre el Urbano en Escaleritas con 33 posiciones desde el 78 hasta el 86 % de pedal. Las dos opciones juntas repiten la misma banda con los doce coches. El ensayo de flota cubre las ocho bocas al 82 y al 100 %. El [visor](../tools/pedal-report.html) acepta cualquiera de las dos bandas como primer archivo y comprueba la coincidencia del punto común al 82 % con la flota antes de escribir los resultados. El cambio entre posiciones consecutivas se calcula para cada espesor de agua por separado. La diferencia entre películas compara las dos distancias en la misma posición del pedal.
+
 ## Regenerar el extremo oriental de Guillermo
 
 Con las tres imágenes de Guillermo del [manifiesto](../geo/north.json) disponibles en la caché geográfica, generar primero la base y después la continuación. Quitar `--check` actualiza las salidas. Las dos palmeras nuevas requieren actualizar también el atlas de iluminación.
@@ -1668,6 +1692,15 @@ node --import tsx --test tests/pilar-park.test.ts tests/street-light.test.ts tes
 ```
 
 Con Vite en el puerto 5173, `node tools/park-front.mjs --saramago --jpeg diegoPilarEastWalk diegoPilarEastPlan diegoPilarTrailEast diegoPilarRow diegoPilarParkPlan` genera las vistas del parque y la comprobación de superficies. Repetir con `--rain --night` y con `--low` en pasadas separadas.
+
+Para contrastar el paso oriental y la maniobra en curva, ejecutar también las siguientes pruebas.
+
+```sh
+node --import tsx --test tests/guillermo.test.ts tools/guillermo-mesh.test.mjs tests/donante-bend.test.ts
+node tools/park-front.mjs --saramago --jpeg diegoPilarGuillermo diegoPilarPasoPlan diegoPilarPaseo diegoPilarPaso
+```
+
+El segundo comando necesita Vite en el puerto 5173. El primero construye la calle en memoria. [La sonda](../tools/check-guillermo.mjs) intersecta los triángulos de calzada, pintura y acera y distingue la cota de las rejillas de los alcorques. El clasificador de adhesión y las colisiones del vehículo se comprueban por separado.
 
 ### Comparar la geometría con tres vuelos
 
@@ -1691,6 +1724,12 @@ node tools/high-routes.mjs --strict > rendimiento.json
 El [comprobador](../tools/high-routes.mjs) escribe el informe aunque incumpla el objetivo y devuelve código 1 con `--strict` si la resolución varió respecto a 1920 × 1080, el peor segundo bajó de 60 FPS o algún intervalo superó 1000/60 + 0,1 ms. Sin esa opción, el resultado queda en `summary.withinBudget`. La tolerancia de 0,1 ms permite el redondeo del reloj. Se mantienen los máximos y los recuentos por encima de 33,43 y 50 ms.
 
 También admite seis rutas de archivos de registro, en orden de Escaleritas, Doctor Juan Díaz Rodríguez, Hoya y Felo de noche, y Hoya y Felo al atardecer. Los registros deben proceder de la misma compilación. Se verifica la cabecera de equipo, la calle, el ajuste de calidad, el movimiento, las distancias, las muestras y el cierre. Los archivos antiguos no contienen la huella de compilación. Al lanzar Electron directamente se comprueba que la entrada de `dist` no cambie entre salidas. Se excluyen del informe las trazas internas de renderizado y las fuentes de programas modificadas.
+
+### Sectores ocultos y cambio de origen
+
+En la GC-23 la reserva contiene más filas que la ventana visible. [StreetSector](../apps/web/frame-root.ts) difiere la propagación de las matrices de un sector completo cuando queda oculto. Al volver a entrar fuerza una actualización de todos los descendientes antes de la primera cámara. No se salta la preparación inicial, cuando la reserva se hace visible para preparar sus materiales. Los vehículos, el tablero y los focos conservan su propio ciclo de actualización.
+
+En cada [lote de calle](../apps/web/street-bounds.ts) se conserva la caja en coordenadas del mundo mientras no cambie la matriz. Los retrovisores, focos, reflejos y cámara de cabina reutilizan la transformación. Cada vista comprueba sus propios planos de recorte. Una traslación pura desplaza los dos extremos y una rotación o cambio de escala vuelve a transformar la caja completa. Se mantienen los márgenes de viento.
 
 ## Primer dibujo de la GC-23 en los espejos
 

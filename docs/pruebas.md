@@ -1,5 +1,54 @@
 # Validación de JustDrive
 
+## Lluvia desde el asiento del conductor
+
+En Hoya se compararon parejas de imágenes a la misma hora y en la misma posición. En cada pareja sólo se retiró la película del parabrisas. Se cuenta un píxel si el canal verde cambia en más de cinco niveles sobre 255, antes de comprimir la captura. El [ensayo](../tools/windscreen.mjs) usa diez franjas sucesivas del 4 % de la altura de imagen entre el 30 y el 59 % del ancho. En la primera comprobación las tres primeras franjas, desde el 2,5 % de la altura, daban cero en las tres vistas. Para excluir el guarnecido se desplazó el inicio de la medición final al 3,5 %. Entre el 3,5 y el 14,5 % ambas mediciones se solapan.
+
+| Vista | Primera franja | Segunda | Tercera | Centro antes del barrido | Centro tras 0,45 s | Por encima del barrido a los 0,45 s |
+|---|---:|---:|---:|---:|---:|---:|
+| Alta de día, 1440 × 900 | 6,05 % | 5,25 % | 4,87 % | 5,62 % | 0,025 % | 4,34 % |
+| Baja de día, 1080 × 675 | 7,14 % | 6,26 % | 6,07 % | 6,55 % | 0 % | 5,41 % |
+| Alta de noche, 1440 × 900 | 4,25 % | 4,10 % | 3,35 % | 4,65 % | 0 % | 2,91 % |
+
+El primer ajuste dibujaba gotas sobre el techo porque el plano cortaba el guarnecido. Tras corregir la [prueba de profundidad](ingenieria.md#gotas-hasta-el-borde-superior-del-parabrisas), las tres vistas dieron cero píxeles por encima del umbral en las zonas del techo, el retrovisor interior y el salpicadero. Los porcentajes miden cambios visibles de imagen. Dependen de la luz y del fondo, y no equivalen a volumen de agua.
+
+| Antes | Cristal inclinado |
+|---|---|
+| [![Zona seca entre los montantes](media/parabrisas-antes-47.jpg)](media/parabrisas-antes-47.jpg) | [![Gotas hasta el borde superior](media/parabrisas-47.jpg)](media/parabrisas-47.jpg) |
+| Durante el barrido | En Hoya de noche |
+| [![Los limpias dejan agua por encima de su arco](media/parabrisas-barrido-47.jpg)](media/parabrisas-barrido-47.jpg) | [![Gotas en la cabina de noche](media/parabrisas-noche-47.jpg)](media/parabrisas-noche-47.jpg) |
+
+## Pedal y volante en Escaleritas
+
+El [ensayo de frenada](ingenieria.md#comparar-el-pedal-y-el-giro-en-las-ocho-bocas) parte de dos estados de agua de 0,8 y 1,5 mm. Se reproduce la misma entrada de volante con ambos signos. Dentro de cada pareja la velocidad inicial al pisar el pedal es idéntica. Las diferencias se calcularon sobre la distancia recorrida hasta detenerse.
+
+Con el Urbano a 50,98 km/h, giro a la izquierda y 82 % de pedal, antes se recorrían 15,628 y 16,821 m. La diferencia era de 119,35 cm, de los que el análisis de efectos atribuía 116,90 cm al alivio de presión por giro. La variación de adherencia entre ruedas se pondera ahora respecto al caudal de descarga de un paso del ABS. La misma pareja dio 14,947 y 15,046 m, con una diferencia de 9,87 cm y una contribución de 4,84 cm del alivio por giro. Hacia la derecha se midieron 14,923 y 15,059 m. El indicador de estabilidad exige intervención efectiva. En marcha atrás se invierte la selección de la rueda para obtener el par corrector.
+
+- En el tramo 56649 se ensayaron 33 posiciones de pedal desde el 78 al 86 %, cada 0,25 puntos porcentuales, en ambos sentidos de giro y con los doce coches. El mayor salto entre puntos contiguos para una misma película fue de 4,006 cm. Sólo en el Urbano a la izquierda, antes del ajuste se habían medido 100,634 cm. Los 66 grupos del Urbano coincidieron con la ejecución independiente.
+- En las ocho bocas se probaron el 82 y el 100 % del pedal en los doce coches y en ambos sentidos de giro. En los 384 grupos, la mayor película alargó la frenada entre 6,939 y 21,539 cm. El menor margen respecto al coche delantero fue de 2,520 m.
+- El [registro](gc23-pedal-47.json) contiene 792 grupos en Escaleritas y 384 en las ocho bocas. Cada grupo incluye 34 integraciones de referencia y de separación de efectos, 39.984 en total. Los 24 grupos que se repiten al 82 % entre las dos series se usaron para verificar la igualdad de los resultados. El barrido y la serie de ocho bocas con el Urbano se repitieron de forma independiente. La estabilidad numérica no demuestra que las distancias correspondan a un coche real.
+
+## Retirada en las curvas de Donante
+
+En la [prueba de las dos curvas](../tests/donante-bend.test.ts), una Furgoneta ligera y un Urbano avanzan uno hacia otro a 1,65 m/s de consigna. La furgoneta entra en la curva de encuentro por los dos sentidos posibles, en los pasillos oriental y occidental y en seco y con 3 mm de agua. Los dos vehículos frenan cuando la separación entre las cajas baja de 5 m. Tras 1,5 s detenidos, la furgoneta selecciona R y retrocede por la curva hasta pararse. En los ocho encuentros se usaron los mandos y la física a 120 Hz sin reposiciones.
+
+| Magnitud | Resultado de los ocho encuentros |
+|---|---:|
+| Separación mínima entre ambos vehículos | 4,187 m |
+| Separación mínima de los aparcados | 1,475 m |
+| Retroceso medido sobre la guía | 5,841 a 5,912 m |
+| Giro de la carrocería durante la retirada | 24,58° a 42,92° |
+| Desviación transversal máxima del eje trasero | 7,87 cm |
+| Menor carga de rueda | 950 N |
+
+Se comprobó tras cada integración el apoyo en el firme y el contacto con los bordillos. Siguen pendientes los conductores autónomos que elijan quién retrocede, la salida simultánea de una plaza, los peatones y la anchura real con retrovisores.
+
+## Del parque a la calzada de Guillermo
+
+La [comprobación de malla](../tools/guillermo-mesh.test.mjs) muestreó los dos niveles de calidad por separado. En cada uno se contrastaron 666 posiciones en las franjas, 813 en las demás líneas, 1.122 en los dos rebajes, 996 en calzada, 475 en acera y 23 en alcorques. Un primer barrido encontró el final del pavimento antes de llegar al último alcorque. Se prolongó el relleno bajo la rejilla y se repitieron los 4.095 puntos por nivel.
+
+La máxima diferencia vertical entre el nivel esperado y el triángulo de la escena fue de 4,4 mm en las franjas, 1,7 mm en las demás líneas y 3,3 mm en los rebajes. Se detectaron 18,9 mm en calzada, que incluye pintura elevada 16 mm para el dibujo, 24,2 mm en las baldosas y 29,2 mm en los alcorques. Son diferencias internas del modelo. La [prueba de circulación](../tests/guillermo.test.ts) verificó el cruce en ambos sentidos, en seco y mojado, la espera de los dos coches detrás de sus líneas y la reanudación. Los [ensayos de los rebajes](../tests/pilar-ramps.test.ts) cubren ahora 28 lados de paso en el sector.
+
 ## Alta tras preparar los parámetros de las carrocerías
 
 El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-C6AxmQ6C` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.

@@ -1038,6 +1038,36 @@ Se mantuvo la recta previa de las losas. Solo se aceptaron centros a menos de 22
 
 Las cuatro pérgolas tienen seis apoyos cada una, con colisión. Se regeneró el atlas de luz al ampliar el arbolado. Se comprobaron los apoyos, gradas, acera, losas y rebordes sobre la malla de juego. Los 1.856 puntos en alta de día, 1.856 en alta con lluvia nocturna y 1.850 en baja quedaron cubiertos. La mayor diferencia vertical respecto a la superficie prevista de losas fue de 2,88 mm y en el bordillo de 0,54 mm. Esto comprueba el ensamblaje del modelo. Las cotas físicas, la identificación de las cubiertas y el resto de la avenida siguen pendientes de verificación.
 
+### Paso de Guillermo Santana Rivero y extremo oriental del paseo
+
+![Aproximación al paso de Guillermo desde las pérgolas](media/guillermo-paso-47.jpg)
+
+Se prolongó el paseo desde la cuarta cubierta hasta unos 11,5 m después del [nodo 480987712](https://www.openstreetmap.org/node/480987712). La nueva transición recoge el ancho del tramo que queda antes del acceso al aparcamiento. El asfalto, la traza de rodadura, la pintura, las aceras, los alcorques y las dos franjas táctiles comparten el relieve.
+
+La medición utiliza las tres ortofotos de Guillermo del [manifiesto del IGN](../geo/north.json) y el mismo sistema local del parque. Se proyecta el punto de la red sobre un eje orientado 0,624 radianes desde el este hacia el sur. La estación cero corresponde a 456472,10 m E y 3109800,20 m N en REGCAN95, UTM 28N. Las cifras siguientes son lecturas de imagen, sujetas al tamaño del píxel original, el contraste y los desplazamientos entre vuelos.
+
+| Ortofoto | Franjas con los dos bordes legibles | Centro de la línea hacia el este | Centro de la línea hacia el oeste |
+|---|---:|---:|---:|
+| Máxima actualidad | 7 | −4,096 m | +4,366 m |
+| 2021 | 7 | −3,529 m | +3,993 m |
+| 2018 | 6 | −3,510 m | +4,019 m |
+
+El [extractor](../geo/guillermo.py) mide primero el perfil transversal y después estima los dos extremos de cada franja mediante cortes longitudinales. En 2018 la última franja se confunde con el borde del pavimento. El modelo conserva únicamente la pintura de máxima actualidad. Las siete franjas miden entre 4,01 y 4,12 m de largo y entre 46 y 56 cm de ancho. Las dos líneas de detención se obtienen de cinco perfiles por lado. No se han promediado las marcas antiguas con las recientes.
+
+![Planta de la reconstrucción en el simulador](media/guillermo-planta-47.jpg)
+
+El [trazado](../core/guillermo.ts) conserva el nodo de navegación. La persona cruza por el centro de la pintura, los coches esperan con el morro detrás de la línea y los neumáticos encuentran una superficie distinta sobre las marcas y los dos rebajes. Se suavizó el muestreo transversal del modelo de elevaciones de 5 m para separar la caída del talud del bombeo de la calzada. Los bordillos intermedios, la profundidad de los rebajes, el estrechamiento final, la luminaria y las alturas de palmeras siguen siendo aproximaciones. Falta levantamiento a pie de calle.
+
+### Balcones y cristaleras
+
+![Jardineras suspendidas en las viviendas de Hoya del Enamorado](media/hoya-balcones-47.jpg)
+
+En Hoya se distinguen macetas de suelo, pantallas y jardineras exteriores. Las últimas se fijan con ganchos al pasamanos y conservan la misma posición en las dos mallas de edificio. Las lámparas, pantallas y muebles interiores se calculan a distintas profundidades y se recortan en las paredes de cada habitación. La cortina queda delante de esos planos y la persiana controla la apertura visible.
+
+![Escaparates de la galería sur en Siete Palmas con lluvia de noche](media/felo-galeria-47.jpg)
+
+En las galerías de Siete Palmas las pantallas de iluminación de los expositores se proyectan detrás de los cristales. Las piezas de los dos lados de una entrada comparten el forjado y se recortan en los divisores de tienda. Se conserva libre el paso central. Son interpretaciones visuales de los interiores y acabados, pendientes de contrastar con fotografías y alzados autorizados.
+
 ### Cerramientos de Hoya y entradas de Felo
 
 ![Barandillas, jardineras y cierres parciales en Hoya](media/hoya-balcones-43.jpg)
