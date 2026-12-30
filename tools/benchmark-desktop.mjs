@@ -8,7 +8,7 @@ import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import { _electron as electron } from "playwright-core";
 import { resolve } from "node:path";
-import { mkdirSync, mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { startName, startStreet } from "./venue-input.mjs";
 import { cpus } from "node:os";
@@ -93,13 +93,35 @@ assert.ok(
   !tracePasses || (!study && !menuStudy),
   "Usa las medidas de pasadas en una ejecución independiente",
 );
+// Use the very same driver and Electron runtime to compare two extracted
+// candidate bundles, without replacing the project's dist folder.
+const candidateArg = process.argv.indexOf("--candidate-dir");
+let candidate;
+if (candidateArg !== -1) {
+  assert.ok(crawl && !study && !menuStudy && !tracePasses);
+  const arg = process.argv[candidateArg + 1];
+  assert.ok(
+    arg && !arg.startsWith("--"),
+    "Indica la carpeta Resources/app del paquete de pruebas",
+  );
+  candidate = resolve(arg);
+  const pkg = JSON.parse(
+    readFileSync(resolve(candidate, "package.json"), "utf8"),
+  );
+  assert.equal(pkg.name, "justdrive-pruebas");
+  assert.equal(pkg.main, "apps/desktop/main.cjs");
+  const html = readFileSync(resolve(candidate, "dist/index.html"), "utf8");
+  const entry = html.match(/assets\/(index-[\w-]+)\.js/)?.[1];
+  assert.ok(entry);
+  console.log(JSON.stringify({ candidate: pkg.version, entry }));
+}
 const directory = study
   ? await study.studyBuild()
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
     : tracePasses
       ? await (await import("./scene-study.mjs")).studyBuild()
-      : resolve(".");
+      : (candidate ?? resolve("."));
 for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({

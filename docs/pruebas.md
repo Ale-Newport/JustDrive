@@ -1,5 +1,36 @@
 # Validación de JustDrive
 
+## Alta en Hoya y Felo con las nuevas paradas
+
+El 30 de diciembre de 2026 se midió `index-CbR2qfiE` con Electron 45.8.2 en Apple M2 Max. Las cuatro pasadas se hicieron desde el asiento del conductor, con gráfica alta, tráfico alto y ajuste inicial de agua de 3 mm. El agua varía durante la conducción. Se conservaron los 1920 × 1080 internos en los cuatro casos. En las dos últimas pasadas el reloj avanzó a 60×. El contador mide intervalos entre cuadros de animación, incluidos los cambios de luz y freno. El tiempo de carga se cuenta aparte.
+
+| Salida | Carga en s | Metros | Segundos | Intervalos | FPS medios | Peor segundo | P95 en ms | P99 en ms | Pico en ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Hoya del Enamorado de noche | 5,348 | 72 | 73,949 | 8743 | 118,23 | 106,89 | 9,3 | 16,5 | 25 |
+| Pintor Felo Monzón de noche | 5,512 | 89 | 66,18 | 7094 | 107,19 | 93 | 16,7 | 17,5 | 41,4 |
+| Hoya del Enamorado al atardecer | 5,819 | 78 | 77,267 | 8138 | 105,32 | 86,99 | 16,7 | 17,5 | 33,3 |
+| Pintor Felo Monzón al atardecer | 5,441 | 95 | 66,983 | 6200 | 92,56 | 75,68 | 17 | 17,6 | 41,6 |
+
+En **30.175 intervalos durante 284,379 s y 334 m** se obtuvieron **106,11 FPS** de media conjunta. El peor segundo móvil fue de **75,68 FPS**. Hubo **1.115 intervalos por encima de 16,77 ms** (3,70 %), tres por encima de 33,43 ms y ninguno por encima de 50 ms. Los tres superiores a 33,43 ms se produjeron en Felo. Los umbrales admiten 0,1 ms de tolerancia por el reloj de animación. No se enlazaron programas nuevos durante la marcha. Los cuatro recorridos acabaron con el coche detenido, sin contacto y con al menos 32 de 37 muestras en movimiento.
+
+En la [serie anterior](#cadencia-en-alta-con-los-toldos-y-la-galería-de-siete-palmas) la media fue 113,26 FPS y el 1,59 % de los intervalos superó 16,77 ms. El resultado actual empeora en esos dos indicadores. Las rutas difieren en velocidad y distancia. Se amplió el pulso del acelerador de la prueba de 380 a 470 ms por debajo de 2 km/h tras obtener solo 23 muestras móviles en un intento previo de Hoya. Los mínimos de 27 muestras y más de 50 m siguen vigentes. La serie no permite atribuir los picos a una sola causa ni asegurar fluidez en rutas largas, a velocidad de circulación normal o en otras GPU.
+
+Al repetir por separado la salida nocturna de Felo se cubrieron 91 m durante 66,317 s. En los 6.602 intervalos se midieron 99,55 FPS de media, 80,33 en el peor segundo, P95 de 16,8 ms y máximo de 33,7 ms. Se superaron los 16,77 ms en 420 ocasiones y los 33,43 ms en una. No se repitió el pico de 41,4 ms y persistieron los intervalos largos.
+
+Con el [mismo guion en los dos paquetes](ingenieria.md#comparación-de-dos-paquetes-en-el-mismo-circuito), se recorrió de nuevo Felo de noche en dos pasadas consecutivas. Primero, la compilación anterior `index-3EN2bQeA` dio 107,46 FPS en 91 m, un peor segundo de 97,27 y un máximo de 29,7 ms. La nueva `index-CbR2qfiE` dio 111,38 FPS en 88 m, un peor segundo de 95,46 y un máximo de 25,2 ms. Los intervalos superiores a 16,77 ms pasaron de 276 de 7.037 a 165 de 7.255 en este par. La mejora en esa pareja no se reproduce en toda la serie. Queda por aislar la variabilidad entre repeticiones.
+
+La [serie principal](alta-hoya-felo-40.json) se puede reproducir con los siguientes comandos.
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs
+node tools/benchmark-desktop.mjs --mall --sunset --trace-programs
+```
+
+Por separado, un diagnóstico de pasadas de dibujo en Hoya con una compilación intermedia dio un P95 de 9,3 ms y tres pausas de más de 50 ms, con un máximo de 150,8 ms. La grabación de vídeo del ZIP final alcanzó un pico de 225,8 ms en Hoya. Al repetir las maniobras con el navegador sin captura, en recorridos de unos 12 s, los máximos fueron 16,7 ms en Hoya y 17 ms en Felo. Ninguna de estas medidas se ha sumado a la serie de cuatro recorridos.
+
 ## Frenada con tráfico y corrección de dirección en la GC-23
 
 Se completaron las 240 frenadas de referencia en Hoya, Felo y la GC-23 y otras **480 en las ocho bocas de la GC-23**, con los doce coches. En la segunda serie, el coche delantero sale a 16 m sobre el eje del carril y avanza a 12 m/s. La transición entre tramos se redondea durante 14 m a cada lado. El coche bajo prueba sale a 50 km/h, avanza sin gas con el embrague pisado y frena a fondo a los 3,2 s. Entre los segundos 3 y 3,6 se aplica una corrección sinusoidal del 4 % del mando que cambia de sentido a mitad del ciclo. El signo inicial alterna según el vehículo. Es tráfico simulado con una trayectoria programada. El ensayo no mide la reacción de un conductor ni la de la IA ante un obstáculo.
@@ -66,6 +97,16 @@ En las pasadas con muestreo reducido, el P95 de CPU al enviar el reflejo del asf
 ```sh
 node tools/benchmark-desktop.mjs --gc23 --night --trace-frames --trace-programs
 node tools/benchmark-desktop.mjs --gc23 --night --trace-gpu
+```
+
+## Transferencia de la ortofoto del distrito
+
+En la prueba de arranque de Albahaca hacia Hoya se compararon dos lanzamientos con la foto anterior y dos de una compilación intermedia con la nueva [carga de distrito](../apps/web/ground-photo.ts). En las llamadas de WebGL para la ortofoto de 4096 × 4096 se midieron 172,4 y 177,0 ms antes y 119,4 y 117,2 ms después. La carga conserva resolución y anisotropía. Son tiempos de CPU alrededor de una llamada que puede esperar a la GPU.
+
+El arranque con perfil nuevo de esa compilación intermedia tardó 27,596 s. Hubo 1,09 s en una transferencia de 2940 × 3260 y 18,88 s acumulados en la consulta del diagnóstico de programas. Al reutilizar el perfil tardó 6,672 s y la transferencia de 2940 × 3260 ocupó 5,5 ms. Dos muestras por versión no permiten aislar el estado de las cachés del controlador ni atribuir todo el tiempo de arranque a una textura.
+
+```sh
+node tools/benchmark-desktop.mjs --pirez --night --trace-startup --trace-frames
 ```
 
 ## Texturas al salir de Albahaca hacia Hoya

@@ -1561,6 +1561,20 @@ El [ensayo de cámaras](../tests/fitting.test.ts) comprueba las frecuencias de 3
 - `--trace-gpu` añade consultas `EXT_disjoint_timer_query_webgl2` a una de cada cuatro llamadas de cada cámara principal o auxiliar. El código consulta resultados en fotogramas posteriores. Descarta los intervalos invalidados por el controlador y los resultados aún pendientes al cerrar. Los valores del controlador pueden incluir esperas y no se suman para calcular FPS.
 - `--trace-startup` registra la espera en WebGL durante la apertura. Identifica las cargas con datos de al menos 65.536 píxeles. `--sync-uploads` añade en una pasada aparte una llamada a `finish()` antes de cada una. Se registra por separado el coste de la llamada y el de entregar los datos. El segundo modo altera la cola de trabajo. Ninguno mide por sí mismo el ancho de banda de la GPU.
 
+## Comparación de dos paquetes en el mismo circuito
+
+Tras extraer los ZIP de pruebas, ejecuta el mismo guion con el mismo Electron en los dos paquetes. El argumento `--candidate-dir` apunta al directorio `Contents/Resources/app` de la aplicación de Mac o a `resources/app` en Windows. El comprobador lee la versión del paquete de pruebas, registra el nombre del módulo de entrada y utiliza el perfil temporal habitual. Por ejemplo, en macOS, con ambas carpetas de extracción en la raíz del proyecto, se puede ejecutar esta secuencia.
+
+```sh
+for carpeta in anterior actual
+do
+  node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs \
+    --candidate-dir "$carpeta/JustDrive/JustDrive.app/Contents/Resources/app"
+done
+```
+
+Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
+
 ## Agua por punto de la huella y tráfico en curva
 
 La altura del agua en cada rueda combina el firme y la rodada en los mismos cuatro puntos de Gauss. En [el cálculo de película](../core/water.ts) se evalúa la media de `profundidad × (1 − fracción retirada)` y se mantiene el área de contacto según la carga y el ángulo de la rueda. Así se distingue una huella que drena el lado más profundo de otra que drena el más somero. [La dinámica](../core/vehicle.ts) y [las salpicaduras](../apps/web/spray.ts) comparten el cálculo. La cota del tráfico se pasa explícitamente para separar calzadas superpuestas.
