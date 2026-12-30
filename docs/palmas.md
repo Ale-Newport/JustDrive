@@ -1327,6 +1327,28 @@ En 78 celdas de 2 × 2 m más del 24 % de los píxeles tienen tonos verdes en m�
 
 La flecha se basa en un tramo claro que solo aparece en máxima actualidad. Los perfiles comparan su eje con los flancos a 46 cm y exigen más de 22 niveles de contraste. La punta y la longitud total se han estimado. Se conserva el doble sentido de la [vía importada](https://www.openstreetmap.org/way/158895468) hasta verificar las señales, el ancho de los carriles y el acceso al aparcamiento.
 
+## Toldos, marquesina y bordillos en Siete Palmas y Hoya
+
+En la calle Hoya del Enamorado se conservan los **294 balcones** de los tres bloques. En 64 huecos de las plantas altas se ha añadido un toldo de lona con brazos, rodillo, caída y dobladillo. Su posición depende del edificio, el piso y el hueco. Al reducir el detalle se mantienen los extremos del faldón. Las entradas a pie de calle quedan libres.
+
+| Hoya junto al parque | La misma fachada de noche |
+| --- | --- |
+| ![Toldos, jardineras y lamas sobre los balcones](media/hoya-toldos.jpg) | ![Fachada en lluvia con ventanas encendidas](media/hoya-toldos-lluvia.jpg) |
+
+En la avenida Pintor Felo Monzón, dos filas de luminarias siguen la cubierta inclinada del paseo sur. Se calculó cada anclaje sobre los triángulos del techo para que la luz siga su pendiente. Los escaparates de ambos edificios incorporan banderolas, rejillas en el mecanismo de las puertas y guías en el umbral. La luz de las banderolas y de la marquesina se activa con el alumbrado del simulador.
+
+| Paseo comercial sur | Iluminación nocturna |
+| --- | --- |
+| ![Cubierta del paseo sur, tienda y marco de las correderas](media/felo-luminarias.jpg) | ![Luminarias bajo la cubierta y acceso durante la lluvia](media/felo-luminarias-noche.jpg) |
+
+Las juntas del bordillo siguen el eje de cada calle, pasan del canto a la cara vertical y continúan por los [rebajes](media/felo-rebaje.jpg). La parte baja se oscurece junto a la cuneta. La separación de un metro, los acabados del hormigón y la humedad son parámetros visuales. Se conservan las cotas de contacto que utilizan los neumáticos.
+
+| Hoya del Enamorado | Pintor Felo Monzón |
+| --- | --- |
+| ![Bisel y encuentro con la acera junto a la rejilla de Hoya](media/hoya-juntas.jpg) | ![Juntas sobre el borde de la calzada junto al centro comercial](media/felo-juntas.jpg) |
+
+Las imágenes son capturas del simulador. Se reutilizan las huellas, la cubierta y los ejes de la reconstrucción geográfica anterior. Las banderolas, las lámparas y los toldos son una interpretación. Su cantidad, posición y aspecto en la calle requieren una visita o fotografías de referencia.
+
 ## De los portales de Hoya a los escaparates de Siete Palmas
 
 En los tres bloques junto a **Hoya del Enamorado**, la acera sigue los entrantes y salientes de la planta del edificio. Se ha cerrado el hueco de 11 mm entre la pieza interior del bordillo y las losas. En las rampas del paso de peatones las dos alturas convergen. La sombra al pie de la fachada se calcula a partir de la distancia de cada vértice a los muros.

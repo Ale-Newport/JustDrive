@@ -38,6 +38,8 @@ En la repetición de una incidencia con lluvia, las huellas en el agua se vuelve
 
 La sección **Sesión** conserva los tirones anteriores aunque hayan pasado más de 240 fotogramas. **Peor segundo** indica la menor frecuencia media de las ventanas completas de un segundo. Aparece al acumular un segundo seguido de conducción. Los contadores indican cuántos intervalos superaron 16,77, 33,43 y 50 ms, respectivamente. Son acumulativos, de modo que un intervalo de 55 ms cuenta en los tres. **Pico** conserva el intervalo más largo de toda la práctica. El cálculo excluye el tiempo en pausa y no junta los tramos separados por una pausa.
 
+En el simulador, el freno de mano actúa sobre las ruedas traseras. Si lo accionas en marcha, pueden seguir girando mientras pierden velocidad. El bloqueo depende del agarre y del peso sobre cada rueda. Al detenerte en pendiente, el programa calcula si los apoyos bastan para mantener el coche quieto.
+
 ### En marcha
 
 - **Abajo a la derecha:** mapa, marcha, velocidad y límite de la calle. Encima, los mandos encendidos.

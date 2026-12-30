@@ -1,5 +1,26 @@
 # Validación de JustDrive
 
+## Frenada y agua en Hoya, Felo Monzón y la GC-23
+
+Con `node --import tsx tools/emergency-wake.mjs --tunnels` se ejecutan **240 frenadas**. Son 12 coches, dos estados del firme y diez lugares. Cada coche parte a 50 km/h en punto muerto, rueda 3,2 s y aplica el pedal a fondo. El vehículo ya ha ganado o perdido velocidad a causa de la pendiente al empezar la medición. La distancia va desde la orden de frenar hasta la parada. En la GC-23 se comprueba que cada trayectoria pase de un tramo abierto a otro cubierto o a la inversa, sin salir de la calzada elegida.
+
+| Lugar o transición entre segmentos | En seco, m | Con lluvia de 3 mm, m | Error P95 en puntos porcentuales |
+| --- | ---: | ---: | ---: |
+| Hoya del Enamorado | 9,10–9,73 | 14,29–14,74 | 0,095 |
+| Pintor Felo Monzón | 9,21–9,69 | 14,71–15,51 | 0,216 |
+| Entrada 56649 → 7892 | 11,26–11,90 | 14,51–14,85 | 0,101 |
+| Entrada 208421 → 208422 | 8,58–9,13 | 11,74–11,97 | 0,098 |
+| Entrada 208467 → 208466 | 9,56–10,15 | 12,84–13,13 | 0,106 |
+| Entrada 208424 → 208423 | 12,53–13,25 | 15,69–16,07 | 0,120 |
+| Salida 7892 → 208467 | 11,08–11,72 | 17,61–18,21 | 0,099 |
+| Salida 208422 → 22162 | 8,30–8,83 | 12,80–13,07 | 0,097 |
+| Salida 208466 → 208462 | 8,06–8,58 | 12,25–12,50 | 0,101 |
+| Salida 208423 → 84871 | 9,80–10,40 | 15,22–15,67 | 0,080 |
+
+El error corresponde a la fracción de agua desplazada bajo las ruedas, comparando la repetición a 10 Hz con el cálculo a 120 Hz sobre las mismas trayectorias. Se midieron 473.707 muestras detrás del eje trasero, 371.618 de ellas en los pasos inferiores. El máximo absoluto fue de 0,5719 puntos en Felo y 0,49343 en la GC-23. El programa también compara la repetición con el trazado de rodadas a 30 Hz. Estas cifras miden la consistencia de las tres frecuencias. Para validar las distancias, la adherencia y el secado hace falta instrumentación externa.
+
+El [ensayo del freno de mano](../tests/parking-hold.test.ts) se ejecuta por separado. Comprueba el giro residual, la liberación, la frenada conjunta con el pedal y la energía cinética perdida en una rueda sin contacto. En seco marcha atrás, la berlina y el deportivo conservaron giro al cabo de 90 pasos con el cable tensado. Al sumar el pedal, ambas ruedas traseras llegaron al bloqueo antes del paso 135.
+
 ## Visibilidad del navegador en Hoya
 
 En Chrome, a 1920 × 1080, [la prueba de visibilidad](../tools/dashboard-visibility.mjs) sitúa el compacto en Hoya del Enamorado y mide 405 vistas de la cabina. Cruza tres alturas del asiento (−20, 0 y 20 cm), tres desplazamientos hacia atrás (−12, 0 y 18 cm), tres campos de visión (42°, 66° y 100°) y cinco posiciones del volante (−135°, −45°, 0°, 45° y 135°). Cada combinación se mide mirando al frente, a la palanca y al navegador. Se proyectan puntos de la pantalla en la cámara y se intersecan rayos con los objetos opacos visibles de la cabina.
