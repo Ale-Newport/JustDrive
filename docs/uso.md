@@ -22,6 +22,10 @@ Al rodar sobre materiales distintos a cada lado, el coche tiende a desviarse hac
 
 En la cámara **Conductor**, mantén pulsado **7** para centrar la mirada en la pantalla de la consola. Al soltar la tecla, vuelves a la vista anterior. El encuadre se adapta a la altura y distancia del asiento. Si has asignado el 7 a otra función, prevalece tu asignación. La tecla **2** sigue mirando hacia la palanca. Con la marcha atrás seleccionada la misma pantalla muestra la cámara trasera.
 
+| Con la tecla 7 pulsada | Al soltar la tecla |
+| --- | --- |
+| ![Mapa de la consola en Pintor Felo Monzón](media/felo-navegador-lluvia.jpg) | ![Vista del conductor bajo la lluvia](media/felo-vuelta-cabina.jpg) |
+
 ### Fluidez en Hoya y Siete Palmas
 
 En **Configuración**, la opción **Ajustar resolución de la escena para buscar 60 FPS** viene activada. Con calidad media o alta y una tarjeta compatible con la iluminación HDR, el simulador puede reducir la resolución de la vista 3D cuando se acumulan fotogramas lentos. Las letras de la interfaz mantienen su tamaño. Al recuperar margen, la resolución vuelve a subir por pasos. Desactiva la opción antes de empezar una práctica si prefieres mantener la resolución original. La física sigue funcionando a 120 Hz con ambos ajustes.

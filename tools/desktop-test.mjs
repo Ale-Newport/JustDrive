@@ -303,10 +303,23 @@ async function test() {
     console.log(JSON.stringify(readings));
     if (moving) assert.ok(readings.slowest > 0);
     assert.equal(readings.entry, false);
-    assert.match(readings.startView, /Exterior/);
-    assert.match(readings.views[0].name, /Conductor/);
+    // A navigation check has already selected the driver's camera.
+    const order = [
+      "Exterior",
+      "Conductor",
+      "Capó",
+      "Parachoques",
+      "Acompañante",
+      "Rueda",
+      "Trasera",
+      "Panorámica",
+      "Instructor",
+    ];
+    const first = process.argv.includes("--navigation") ? 1 : 0;
+    assert.ok(readings.startView.includes(order[first]));
+    for (const [i, v] of readings.views.entries())
+      assert.ok(v.name.includes(order[(first + i + 1) % order.length]), v.name);
     assert.equal(readings.views.at(-1).name, readings.startView);
-    assert.match(readings.views[7].name, /Instructor/);
     assert.equal(new Set(readings.views.map((v) => v.name)).size, 9);
     assert.deepEqual(issues, []);
     return;
