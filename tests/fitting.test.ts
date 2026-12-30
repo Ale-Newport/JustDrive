@@ -20,6 +20,7 @@ import {
 } from "../core/mirrors.ts";
 import { duration, Fitting, walkthrough } from "../core/fitting.ts";
 import {
+  consoleScreen,
   inspectGlass,
   mirrorCamera,
   MirrorRefresh,
@@ -292,6 +293,45 @@ test("Cabeceo y balanceo · el sistema de referencia gira con la carrocería y e
           close(p.y, 0);
         }
       }
+});
+
+test("Navegador · las cuatro esquinas quedan dentro al cambiar asiento, campo visual, orientación e inclinación", () => {
+  const { x, y, z, width, height } = consoleScreen;
+  for (const seat of [-20, 0, 20])
+    for (const seatBack of [-12, 0, 18])
+      for (const fov of [42, 66, 100])
+        for (const aspect of [9 / 16, 1, 16 / 9, 21 / 9])
+          for (const [shift, fore] of [
+            [0, 0],
+            [-0.027, 0.019],
+            [0.06, -0.02],
+          ]) {
+            const cam = new T.PerspectiveCamera(fov, aspect, 0.04, 600);
+            const ref = new T.Quaternion().setFromEuler(
+              new T.Euler(0.1, 0.93, -0.11, "YXZ"),
+            );
+            cam.position.set(shift, 0, -fore).applyQuaternion(ref);
+            const s = { ...initial, seat, seatBack, fov };
+            inspectGlass(cam, ref, "navigation", s, 0, shift, fore);
+            close(cam.fov, fov);
+            assert.ok(cam.quaternion.angleTo(new T.Quaternion()) < 1e-6);
+            inspectGlass(cam, ref, "navigation", s, 1, shift, fore);
+            cam.updateMatrixWorld();
+            for (const a of [-0.5, 0.5])
+              for (const b of [-0.5, 0.5]) {
+                const p = new T.Vector3(
+                  x + a * width,
+                  y + b * height - seat / 100,
+                  z - seatBack / 100,
+                )
+                  .applyQuaternion(ref)
+                  .project(cam);
+                assert.ok(
+                  Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) < 1,
+                  JSON.stringify({ p, seat, seatBack, aspect }),
+                );
+              }
+          }
 });
 
 function mirrorRig() {

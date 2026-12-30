@@ -18,6 +18,10 @@ En Hoya del Enamorado, elige la calle junto al parque y usa **C** para alternar 
 
 Al rodar sobre materiales distintos a cada lado, el coche tiende a desviarse hacia el lado con más resistencia al avanzar. El efecto se invierte al retroceder. La lluvia y el peso que soporta cada rueda modifican la respuesta. En una repetición, las rodadas se reconstruyen a partir de las posiciones guardadas y pueden variar ligeramente en los giros.
 
+### Consultar el navegador desde el asiento
+
+En la cámara **Conductor**, mantén pulsado **7** para centrar la mirada en la pantalla de la consola. Al soltar la tecla, vuelves a la vista anterior. El encuadre se adapta a la altura y distancia del asiento. Si has asignado el 7 a otra función, prevalece tu asignación. La tecla **2** sigue mirando hacia la palanca. Con la marcha atrás seleccionada la misma pantalla muestra la cámara trasera.
+
 ### Fluidez en Hoya y Siete Palmas
 
 En **Configuración**, la opción **Ajustar resolución de la escena para buscar 60 FPS** viene activada. Con calidad media o alta y una tarjeta compatible con la iluminación HDR, el simulador puede reducir la resolución de la vista 3D cuando se acumulan fotogramas lentos. Las letras de la interfaz mantienen su tamaño. Al recuperar margen, la resolución vuelve a subir por pasos. Desactiva la opción antes de empezar una práctica si prefieres mantener la resolución original. La física sigue funcionando a 120 Hz con ambos ajustes.

@@ -33,6 +33,8 @@ import {
   likeScreen,
   mirrorCamera,
   inspectGlass,
+  consoleScreen,
+  type GlanceTarget,
   MirrorRefresh,
   ScreenMirrors,
 } from "./mirror.ts";
@@ -168,12 +170,14 @@ export class View {
   sideCamera = mirrorCamera(1);
   lastMirror = -1;
   private mirrorRefresh: MirrorRefresh;
-  focus?: Glass;
+  focus?: GlanceTarget;
   private focusStrength = 1;
   get viewedMirror() {
-    return this.focusStrength > 0.87 ? this.focus : undefined;
+    return this.focusStrength > 0.87 && this.focus !== "navigation"
+      ? this.focus
+      : undefined;
   }
-  glance(side: Glass | undefined, dt: number) {
+  glance(side: GlanceTarget | undefined, dt: number) {
     if (this.mode !== 1) {
       this.focus = undefined;
       this.focusStrength = 0;
@@ -531,7 +535,14 @@ export class View {
     };
     this.sharp = s.quality ? 2 : 1;
     display(this.panel, 0, -0.151, -0.441, 0.289, 0.109);
-    const displayMap = display(this.dash, 0.33, -0.151, -0.433, 0.242, 0.142);
+    const displayMap = display(
+      this.dash,
+      consoleScreen.x,
+      consoleScreen.y,
+      consoleScreen.z,
+      consoleScreen.width,
+      consoleScreen.height,
+    );
     this.reverse = new ReverseScreen(
       this.cabin,
       displayMap,

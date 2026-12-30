@@ -326,7 +326,7 @@ export async function drive(
       .join("") +
     "</div><p>N · Punto muerto　 P · Aparcar　 1 / 3 · Mirar a los lados　 " +
     (shortcut("KeyT") ? "T · Asomarse　 " : "") +
-    '2 · Mirar la palanca　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><h3>Estado del coche</h3><p id="telemetry"></p></div></div></section>';
+    '2 · Mirar la palanca　 7 · Mirar el navegador　 M · Otra pantalla　 J · Freno instructor　 K · Anotar</p><h3>Estado del coche</h3><p id="telemetry"></p></div></div></section>';
   if (explore) {
     const hint = document.createElement("div");
     hint.id = "cameraHint";
@@ -2535,7 +2535,9 @@ export async function drive(
             ? 0
             : glance("Digit6")
               ? 1
-              : undefined,
+              : glance("Digit7")
+                ? "navigation"
+                : undefined,
       dt,
     );
     view.reach.update(

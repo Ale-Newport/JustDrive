@@ -215,6 +215,23 @@ async function test() {
   await page.click("#go");
   await page.waitForSelector("#streetNow:not(:empty)");
   if (gc23) assert.match(await page.innerText("#streetNow"), /GC-23/);
+  if (process.argv.includes("--navigation")) {
+    await page.locator("#entry").waitFor({ state: "detached" });
+    if (!(await page.innerText("#cycle")).includes("Conductor"))
+      await page.keyboard.press("c");
+    await page.waitForSelector("#sim.cockpit");
+    for (const phase of ["before", "navigation", "after"]) {
+      if (phase === "navigation") await page.keyboard.down("7");
+      if (phase === "after") await page.keyboard.up("7");
+      await page.waitForTimeout(650);
+      assert.equal(Number(await page.innerText("#speed")), 0);
+      assert.match(await page.innerText("#cycle"), /Conductor/);
+      await page.screenshot({
+        path: ".cache/console-" + phase + ".jpg",
+        quality: 94,
+      });
+    }
+  }
   if (mist) {
     await page.keyboard.press("g");
     await page.locator("#status").filter({ hasText: "Antiniebla" }).waitFor();

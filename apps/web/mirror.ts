@@ -126,24 +126,52 @@ export function glassMaterial(map: T.Texture, outer: boolean, side = 0) {
   return material;
 }
 
+export const consoleScreen = {
+  x: 0.33,
+  y: -0.151,
+  z: -0.433,
+  width: 0.242,
+  height: 0.142,
+};
+export type GlanceTarget = Glass | "navigation";
+
 export function inspectGlass(
   cam: T.PerspectiveCamera,
   reference: T.Quaternion,
-  side: Glass,
+  side: GlanceTarget,
   s: Position,
   strength = 1,
   shift = 0,
   fore = 0,
 ) {
-  const v = eyeRay(side, s, shift, fore);
+  const screen = consoleScreen;
+  const v =
+    side === "navigation"
+      ? {
+          x: screen.x - shift,
+          y: screen.y - s.seat * 0.01,
+          z: screen.z - s.seatBack * 0.01 + fore,
+        }
+      : eyeRay(side, s, shift, fore);
   const mix = strength * strength * (3 - 2 * strength);
   const before = cam.quaternion.clone();
   const target = new T.Vector3(v.x, v.y, v.z).applyQuaternion(reference);
   const fov =
     (2 * Math.atan2(side ? 0.186 : 0.239, 2 * target.length()) * 180) / Math.PI;
+  // Bound the oblique display by a sphere around its centre. Account
+  // for the horizontal aperture on a portrait screen and leave a rim.
+  const radius = Math.hypot(screen.width, screen.height) * 0.5;
+  const angle = Math.asin(Math.min(1, radius / target.length()));
+  const aperture =
+    side === "navigation"
+      ? (2 *
+          Math.atan((1.12 * Math.tan(angle)) / Math.min(1, cam.aspect)) *
+          180) /
+        Math.PI
+      : (fov * 1.72) / Math.min(1.7, cam.aspect);
   cam.fov = T.MathUtils.lerp(
     s.fov,
-    T.MathUtils.clamp((fov * 1.72) / Math.min(1.7, cam.aspect), 7, 78),
+    T.MathUtils.clamp(aperture, 7, 78),
     mix * mix,
   );
   cam.updateProjectionMatrix();
