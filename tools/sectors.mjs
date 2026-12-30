@@ -32,6 +32,10 @@ export function splitLink(x, z, X, Z, add) {
       Math.floor((x + dx * t) / side),
       Math.floor((z + dz * t) / side),
       length * k,
+      x + dx * cuts[i - 1],
+      z + dz * cuts[i - 1],
+      x + dx * cuts[i],
+      z + dz * cuts[i],
     );
   }
 }
@@ -70,6 +74,33 @@ const palette = ["#c9d2d3", "#c67742", "#227975", "#073e45"];
 const level = (d, total) =>
   !d ? 0 : Math.abs(d - total) < 1e-6 ? 3 : d < 0.5 * total ? 1 : 2;
 const es = (n) => n.toFixed(1).replace(".", ",");
+// A corridor drive is separate evidence. Never add its edges to the
+// municipal coverage numerator. Omit the layer on a different geometry.
+export function corridorEvidence(net, report) {
+  const traces = {};
+  for (const dir of ["south", "north"]) {
+    const run = report.runs.final[dir];
+    if (!run?.done || !run.edges.length || run.covered.length !== 2) return {};
+    for (const [i, e] of run.edges.entries()) {
+      if (!net.gc23.byEdge.has(e) || net.way(e)[2] !== "GC-23") return {};
+      const a = net.node(net.from(e)),
+        b = net.node(net.to(e));
+      const ref = report.geometry[e];
+      if (
+        !ref ||
+        [net.way(e)[0], a.x, a.z, b.x, b.z].some((v, j) => v !== ref[j])
+      )
+        return {};
+      traces[e] = {
+        dir,
+        end: i === 0 || i === run.edges.length - 1,
+        covered: run.covered.includes(e),
+      };
+    }
+  }
+  return traces;
+}
+
 export function writeSectorMaps(dry, rain, net) {
   // The driving graph includes all local survey splits and adjustments.
   // Never interpret a recorded route on the shorter, pre-survey graph.
@@ -82,6 +113,10 @@ export function writeSectorMaps(dry, rain, net) {
   assert.equal(n, net.lengths.length - 1);
   const included = pairedRoutes(dry, rain, n);
   const grid = new Map();
+  // Draw only the selected kilometre. Store the clipped endpoints
+  // in local decimetres and use the sign to mark tested geometry.
+  // Never infer a direction of travel from the coverage bit.
+  const streets = new Map();
   let metres = 0,
     unique = 0;
   for (let j = 0; j < n; j++) {
@@ -92,8 +127,18 @@ export function writeSectorMaps(dry, rain, net) {
       len = Math.hypot(X - x, Z - z);
     metres += len;
     if (seen) unique += len;
-    splitLink(x, z, X, Z, (u, q, m) => {
+    splitLink(x, z, X, Z, (u, q, m, x0, z0, x1, z1) => {
       const id = key(u, q);
+      let lines = streets.get(id);
+      if (!lines) streets.set(id, (lines = []));
+      lines.push(
+        Math.round((x0 - side * u) * 10),
+        Math.round((z0 - side * q) * 10),
+        Math.round((x1 - side * u) * 10),
+        Math.round((z1 - side * q) * 10),
+        seen ? j + 1 : -j - 1,
+        net.edges[j * 3 + 2],
+      );
       let r = grid.get(id);
       if (!r) grid.set(id, (r = [u, q, 0, 0, 0, 0, 0]));
       r[2] += m;
@@ -190,21 +235,33 @@ ${labels.map((l, i) => `<rect x="602" y="${285 + 40 * i}" width="20" height="20"
     Math.round(m * 1000),
     ...rest.map((d) => basisPoints(d, m)),
   ]);
+  const report = JSON.parse(
+    readFileSync(
+      new URL("../docs/gc23-corredor-45.json", import.meta.url),
+      "utf8",
+    ),
+  );
   const marker = /\/\*DATA\*\/\s*null/;
   assert.ok(marker.test(template));
   writeFileSync(
     ".cache/sectores.html",
     template.replace(
       marker,
-      JSON.stringify({
-        cells,
-        minX,
-        minZ,
-        size,
-        palette,
-        labels,
-        date: meta.stamp.slice(0, 10),
-      }),
+      // Map names are external text. Escape inline script terminators,
+      // and use a replacer function so dollar signs stay literal.
+      () =>
+        JSON.stringify({
+          cells,
+          streets: Object.fromEntries(streets),
+          corridor: corridorEvidence(net, report),
+          roads: net.data.roads.map((w) => [w[1], w[2], w[5], w[6], w[7]]),
+          minX,
+          minZ,
+          size,
+          palette,
+          labels,
+          date: meta.stamp.slice(0, 10),
+        }).replaceAll("<", "\\u003c"),
     ),
   );
   return description;

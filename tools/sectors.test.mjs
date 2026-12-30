@@ -1,6 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { splitLink, pairedRoutes } from "./sectors.mjs";
+import { splitLink, pairedRoutes, corridorEvidence } from "./sectors.mjs";
+import { readFileSync } from "node:fs";
+
+test("Sectores · la capa de túneles distingue los extremos y rechaza ejes recolocados o pasadas sin terminar", () => {
+  const record = JSON.parse(
+    readFileSync(
+      new URL("../docs/gc23-corredor-45.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const net = {
+    gc23: { byEdge: new Set(Object.keys(record.geometry).map(Number)) },
+    way: (e) => [record.geometry[e][0], "", "GC-23"],
+    from: (e) => [e, 1],
+    to: (e) => [e, 3],
+    node: ([e, i]) => ({
+      x: record.geometry[e][i],
+      z: record.geometry[e][i + 1],
+    }),
+  };
+  const map = corridorEvidence(net, record);
+  assert.equal(Object.keys(map).length, 11);
+  assert.equal(Object.values(map).filter((v) => v.end).length, 4);
+  assert.equal(Object.values(map).filter((v) => v.covered).length, 4);
+  assert.deepEqual(map[7892], { dir: "south", end: false, covered: true });
+  assert.equal(map[208424].dir, "north");
+  const copy = structuredClone(record);
+  copy.runs.final.north.done = false;
+  assert.deepEqual(corridorEvidence(net, copy), {});
+  copy.runs.final.north.done = true;
+  copy.geometry[7892][3] += 1;
+  assert.deepEqual(corridorEvidence(net, copy), {});
+  net.gc23.byEdge.delete(208424);
+  assert.deepEqual(corridorEvidence(net, record), {});
+});
 
 test("Sectores · las longitudes suman lo mismo en ambos sentidos y al cruzar esquinas", () => {
   function tally(a, b, c, d) {
@@ -35,6 +69,26 @@ test("Sectores · las longitudes suman lo mismo en ambos sentidos y al cruzar es
     assert.equal(f.size, r.size);
     for (const [k, v] of f) assert.ok(Math.abs(v - r.get(k)) < 1e-8);
   }
+});
+
+test("Sectores · el plano corta el eje en el borde y conserva la orientación de cada parte", () => {
+  const links = [];
+  splitLink(1020, 970, 940, 1090, (x, z, d, a, b, c, e) => {
+    assert.ok(Math.abs(Math.hypot(c - a, e - b) - d) < 1e-8);
+    links.push([x, z, a, b, c, e]);
+  });
+  assert.deepEqual(links, [
+    [1, 0, 1020, 970, 1000, 1000],
+    [0, 1, 1000, 1000, 940, 1090],
+  ]);
+  let last;
+  splitLink(801, 1020, 2580, 819, (x, z, d, a, b, c, e) => {
+    if (last) assert.deepEqual([a, b], last);
+    last = [c, e];
+    for (const n of [a - 1000 * x, b - 1000 * z, c - 1000 * x, e - 1000 * z])
+      assert.ok(n >= -1e-8 && n < 1000 + 1e-8);
+  });
+  assert.deepEqual(last, [2580, 819]);
 });
 
 test("Sectores · no se cuenta dos veces un tramo ni se acepta una ruta divergente o incompleta", () => {
