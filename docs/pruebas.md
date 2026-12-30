@@ -1,5 +1,55 @@
 # Validación de JustDrive
 
+## Fluidez de la cabina en alta
+
+El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-R1tHhfFk` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
+
+En 352,250 s se registraron **106,66 FPS de media y 63,54 FPS en el peor segundo**. Hubo 1344 intervalos de más de 16,77 ms entre 37.570 (3,577 %), 2 por encima de 33,43 ms y 1 por encima de 50 ms. La escena se mantuvo a 1920 × 1080 en los ocho recorridos. Se enlazaron 0 programas gráficos durante la marcha. El [informe de medición](alta-43.json) conserva las distancias, las velocidades de muestra y los cinco intervalos más largos de cada pasada, incluidos los que caen entre dos muestras.
+
+| Salida | Carga en s | Metros | FPS medios | Peor segundo | P99 en ms | Pico en ms | Instante del pico en s | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Escaleritas, perfil nuevo | 8,505 | 163 | 116,11 | 96,91 | 16,7 | 17,7 | 13,482 | 17 |
+| Escaleritas, perfil reutilizado | 8,430 | 160 | 115,89 | 96,97 | 16,7 | 25,0 | 6,558 | 11 |
+| Doctor Juan Díaz Rodríguez, perfil nuevo | 9,162 | 70 | 119,16 | 109,91 | 9,4 | 24,4 | 7,542 | 2 |
+| Doctor Juan Díaz Rodríguez, perfil reutilizado | 9,247 | 69 | 119,52 | 116,89 | 9,4 | 17,6 | 7,624 | 4 |
+| Hoya del Enamorado de noche | 5,278 | 77 | 113,31 | 87,92 | 17,0 | 25,4 | 31,821 | 144 |
+| Pintor Felo Monzón de noche | 5,089 | 92 | 107,08 | 72,09 | 17,4 | 57,6 | 0,459 | 213 |
+| Hoya del Enamorado al atardecer | 6,017 | 79 | 95,68 | 66,95 | 17,6 | 25,1 | 63,355 | 528 |
+| Pintor Felo Monzón al atardecer | 5,355 | 91 | 100,33 | 63,54 | 17,6 | 33,3 | 56,171 | 425 |
+
+La media divide el total de intervalos por el tiempo total de marcha. Las salidas urbanas y las dos primeras bocas son recorridos cortos. Los ensayos continuos de más de 600 m por la GC-23 se presentan por separado. Quedan excesos respecto al objetivo estricto de 60 FPS sin tirones. Las medidas de una sola máquina con otros procesos activos no permiten atribuir a la aplicación cada intervalo aislado ni asegurar el resultado en otro equipo.
+
+En el ejecutable extraído del ZIP de Apple Silicon se completaron dos ciclos de las nueve cámaras con el vehículo en marcha por Pintor Felo Monzón. No se enlazaron programas nuevos y el intervalo máximo de esos cambios fue de 20 ms. En otra comprobación, al mirar la consola y volver al frente, el máximo de la maniobra completa fue de 9,4 ms en Hoya y 17,3 ms en Felo. Los vídeos de la carpeta de pruebas se grabaron en ejecuciones distintas.
+
+En la salida nocturna de Felo, el intervalo de 57,6 ms a los 0,459 s coincidió con un fotograma largo de 61 ms sin scripts registrados. El peor segundo fue de 47,083 a 48,095 s. El pico de 34,3 ms llegó a los 55,920 s. El registro permite ubicar los episodios, pero falta aislar el tiempo de GPU en ese equipo con y sin carga externa.
+
+## Encuentros en los pasillos de Donante
+
+La [prueba de conducción](../tests/donante.test.ts) enfrenta dos coches en la recta entre las plazas de los segmentos 56630 y 188710. Se integran dos vehículos con su propia suspensión, transmisión, pedales y volante a 120 Hz, en los dos sentidos y con dos estados del firme, seco y con 3 mm de agua. El asistente de cambio está activo. Se verifican el apoyo de las ruedas, la separación entre las cajas de colisión, los coches aparcados y el contacto con el bordillo después de cada paso de la simulación.
+
+En ocho cruces los dos Urbanos se aproximaron a 2,1 m/s siguiendo trayectorias desplazadas 1 m a cada lado del eje de ensayo. La distancia mínima entre coches fue de 32,48 cm y respecto a los aparcados de 35,81 cm. En otras ocho aproximaciones se encontraron de frente por el centro una Furgoneta ligera y un Urbano. Ambos frenaron a menos de 6 m de separación y conservaron al menos 5 m. Tras 1,5 s detenidos, la furgoneta seleccionó la marcha atrás, retrocedió entre 5,896 y 5,910 m y volvió a detenerse. La holgura mínima con los coches aparcados fue de 1,23 m.
+
+El controlador del ensayo actúa sobre los mandos. El escenario cubre la recta y carece de peatones. Quedan por probar la negociación entre agentes autónomos en las dos curvas, la salida de una plaza durante la retirada y la anchura real disponible con espejos.
+
+## Los dos pasos inferiores de la GC-23 en marcha
+
+El 30 de diciembre de 2026 se ejecutó el [recorrido completo](ingenieria.md#recorrer-ambos-pasos-inferiores-sin-reiniciar) desde las salidas de Escaleritas hacia el sur y Doctor Juan Díaz Rodríguez hacia el norte. Se condujo en cabina hasta frenar después del segundo paso, con objetivo de 50 km/h. El conductor de prueba actúa sobre los mandos. El error máximo respecto al eje del carril fue de 9,2 y 10,7 cm, respectivamente. Son medidas de seguimiento dentro del simulador.
+
+En el mismo M2 Max, con Electron 45.8.2, a las 22:38 simuladas, en alta a 1920 × 1080, tráfico alto y 3 mm iniciales de agua, se comparó la base `ac414bc` con los cambios de la compilación `index-R1tHhfFk`. Se insertaron sondas temporales para seguir los cambios de sector y los programas gráficos. En las dos últimas pasadas se mantuvo la resolución completa. La primera pasada sur de la base bajó a 1728 × 972 y luego a 1536 × 864.
+
+| Recorrido | Carga en s | FPS medios | Peor segundo | Máximo en ms | >16,77 ms | >33,43 ms | >50 ms | Programas nuevos |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Sur, 628 m, antes | 7,124 | 108,93 | 33,98 | 135,5 | 185 | 18 | 9 | 4 |
+| Sur, 628 m, ahora | 8,678 | 118,64 | 100,93 | 25,0 | 23 | 0 | 0 | 0 |
+| Norte, 649 m, antes | 6,145 | 115,92 | 45,24 | 150,6 | 58 | 6 | 3 | 8 |
+| Norte, 649 m, ahora | 9,126 | 119,82 | 116,88 | 17,7 | 5 | 0 | 0 | 0 |
+
+Hacia el sur se atravesaron seis sectores y hacia el norte cinco. Se redujo el trabajo de apoyo de los peatones, se repartió la preparación del relieve y se adelantó la carga de la calzada. En el recorrido norte aún aparecía una pausa de 49,2 ms junto al cambio de sector en Z = 11520. Al mantener la ortofoto fija se repitió allí un pico de 52 ms. Se descartó esa modificación. Al pedir por adelantado las teselas de edificios, incluida la 47_10, el máximo fue de 17,7 ms en ambos sentidos en una primera repetición. En la repetición final el pico sur de 25 ms llegó a los 6,266 s y el norte de 17,7 ms a los 5,141 s.
+
+La suma de la memoria residente inicial de los procesos de pestaña y GPU pasó de 2,70 a 2,96 GiB hacia el sur y de 2,57 a 3,41 GiB hacia el norte. La suma puede contar páginas compartidas dos veces. El máximo de memoria GPU dedicada y el comportamiento en otros equipos siguen sin verificarse. En los [registros de diagnóstico](gc23-corredor-43.json) se distinguen la referencia, las repeticiones intermedias y el ensayo final. Se conserva la lista de segmentos de las primeras pruebas, anteriores a la comprobación automática de las dos bocas cubiertas.
+
+El equipo también procesaba trabajos gráficos ajenos al juego. Las diferencias entre pasadas dependen de la carga del equipo y de la caché. Los 28 excesos en 12.827 intervalos finales impiden certificar una cadencia constante. El ejercicio recorre los pasos de la zona modelada. Quedan por medir las incorporaciones desde fuera del corredor, los cambios de sentido y las sesiones con otros controladores gráficos.
+
 ## Frenada sobre las rodadas en la GC-23
 
 ¿Por qué el Urbano se detenía **8,63 cm antes** con más agua en [el ensayo anterior](#frenada-con-incorporación-y-control-del-abs)? Con el pedal a fondo, el cambio de la presión de frenado en cada rueda acorta la distancia más de lo que la pérdida de carga la alarga. Con el pedal al 82 % el efecto cambia de signo. El resultado depende del regulador del simulador y del escenario.
