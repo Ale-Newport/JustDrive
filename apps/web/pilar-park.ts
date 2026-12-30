@@ -1,3 +1,4 @@
+import east from "../../core/guillermo.json";
 import survey from "../../core/pilar.json";
 import type { Batch, V } from "./world.ts";
 import type { Pair } from "../../core/pilar.ts";
@@ -6,11 +7,16 @@ export const bank = survey.banks[0];
 export const bankZ = (x: number) => bank.offset + bank.slope * x;
 const scale = Math.hypot(1, bank.slope);
 const span = bank.width * scale * 0.5;
-// The transverse profiles stop at the edge of the source image.
-// Extend the entrance into the plaza and carry the final section half a
-// metre beyond the last profile, still inside the photo.
+// The adjoining orthophoto continues the same paved strip up to
+// the last supported profile beside the dirt track.
 export const pathStart = 18.5;
-export const pathEnd = bank.path.at(-1)![0] + 0.5;
+export const pathEnd = east.end;
+export const apron = east.apron;
+export function byLastRoof(t: number, q: number): Pair {
+  const c = Math.cos(0.624),
+    s = Math.sin(0.624);
+  return [east.roof[0] + c * t - s * q, east.roof[1] + s * t + c * q];
+}
 export const pathWidth = span * 2;
 
 const c = Math.cos(0.61),
@@ -26,11 +32,16 @@ export const bankOutline: Pair[] = [
   [-14, -49],
   [29, -48],
   [63, -48],
-  [81.3, -43],
-  [83, -26],
-  [82.4, -12],
-  [80.11, 4.23],
-  [83.19, 21.88],
+  [89, -47],
+  [95, -44],
+  [109, -29],
+  [114, -10],
+  [118, 5],
+  [124, 23],
+  [127, 39],
+  [123, 55],
+  [105, 53],
+  [96, 43],
   [77.04, 30.23],
   [66.85, 22.08],
   [58.41, 16.9],
@@ -42,11 +53,129 @@ export const bankOutline: Pair[] = [
   [-2, -15],
   [-21, -17.8],
 ];
+// Unpaved track and lines of pale stones traced by hand on the
+// eastern image. Width, relief and individual stones are estimates.
+const track: Pair[] = [
+  [91, -41.8],
+  [92.8, -39.2],
+  [96.7, -33.5],
+  [100.8, -26.4],
+  [102.7, -17.5],
+  [105.2, -9],
+  [109.4, 0.4],
+  [110.7, 10.6],
+  [113, 19.5],
+  [115.7, 28],
+  [117.4, 39],
+  [119.3, 47.3],
+  [122, 52.4],
+];
+const stoneLines: Pair[][] = [
+  [
+    [68, -11.2],
+    [74.6, -10.7],
+    [83.4, -5.7],
+    [88.6, -0.6],
+    [95, 8.5],
+    [100.8, 14.2],
+    [103, 22.4],
+  ],
+  [
+    [76, -34.2],
+    [83, -29.3],
+    [88.2, -20.4],
+    [94, -16.2],
+    [99.7, -8.7],
+    [104.2, 0.3],
+    [109.3, 9.2],
+  ],
+  [
+    [65.6, 0.6],
+    [70.7, 4.7],
+    [76.1, 10.4],
+    [80.4, 17.2],
+    [83.5, 23.7],
+  ],
+];
+
+function eastGarden(
+  b: Batch,
+  own: (x: number, z: number) => boolean,
+  pos: (x: number, z: number, h?: number) => V,
+) {
+  let seed = 8147;
+  const rand = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  // One shared cross-section between successive spans prevents triangular
+  // gaps at bends. The path narrows into the surrounding scrub.
+  let previous: V[] | undefined;
+  for (let i = 1; i < track.length; i++) {
+    const [x, z] = track[i - 1],
+      [u, v] = track[i];
+    const n = Math.ceil(Math.hypot(u - x, v - z) / 0.72);
+    for (let j = i === 1 ? 0 : 1; j <= n; j++) {
+      const t = j / n;
+      const X = x + (u - x) * t,
+        Z = z + (v - z) * t;
+      const r =
+        Math.min(1, (track.length - i - t) * 1.25 + 0.04) *
+        (0.83 + 0.12 * rand() + 0.17 * Math.sin(i + t));
+      const row = [-1.42, -0.8, 0, 0.8, 1.42].map((q) =>
+        pos(X + r * q, Z, 0.051 - Math.abs(q) * 0.019),
+      );
+      if (previous && own(X, Z))
+        for (let k = 0; k < 4; k++)
+          b.quad(
+            previous[k],
+            previous[k + 1],
+            row[k + 1],
+            row[k],
+            k === 0 || k === 3 ? 0x99805d : 0xb89c75,
+          );
+      previous = row;
+    }
+  }
+  for (const line of stoneLines)
+    for (let i = 1; i < line.length; i++) {
+      const [x, z] = line[i - 1],
+        [u, v] = line[i];
+      const n = Math.ceil(Math.hypot(u - x, v - z) / 0.68);
+      for (let j = 0; j < n; j++) {
+        const a = x + ((u - x) * j) / n + 0.26 * (rand() - 0.5),
+          d = z + ((v - z) * j) / n + 0.31 * (rand() - 0.5);
+        const h = 0.14 + 0.25 * rand(),
+          width = 0.21 + 0.15 * rand(),
+          angle = rand() * 6.28;
+        if (!own(a, d)) continue;
+        const crown = pos(a + 0.06, d - 0.04, h);
+        const edge = (k: number, r: number, y: number) =>
+          pos(
+            a + width * r * Math.cos(angle + (k * Math.PI) / 3),
+            d + width * 0.83 * r * Math.sin(angle + (k * Math.PI) / 3),
+            y,
+          );
+        for (let k = 0; k < 6; k++) {
+          const l = edge(k, 0.77, 0.71 * h),
+            r = edge(k + 1, 0.77, 0.71 * h);
+          b.quad(
+            edge(k, 1, -0.093),
+            l,
+            r,
+            edge(k + 1, 1, -0.093),
+            k % 2 ? 0x786c5e : 0x817469,
+          );
+          b.tri(l, crown, r, i % 3 ? 0xa89884 : 0x978978);
+        }
+      }
+    }
+}
+
 export function parkDetail(
   b: Batch,
   own: (x: number, z: number) => boolean,
   pos: (x: number, z: number, h?: number) => V,
 ) {
+  eastGarden(b, own, pos);
   const n = Math.ceil(((pathEnd - pathStart) * scale) / 1.26);
   const path = (x: number, q: number, y = 0.096) =>
     pos(x, bankZ(x) + q * span, y);
@@ -130,6 +259,7 @@ export const frames: Pair[] = [
   [36.74, 4.12],
   [53.03, 15.95],
   [69.28, 27.58],
+  byLastRoof(0, 0),
 ];
 export function frameScene(
   b: Batch,

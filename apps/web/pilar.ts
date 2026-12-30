@@ -31,11 +31,19 @@ import { westWalk, westSlab } from "../../core/pilar-west.ts";
 import { treeWell } from "./hoya.ts";
 import {
   outerEdge,
+  parkEdge,
   aislePoint,
   aisleTrees,
   aisleEnds,
 } from "../../core/donante.ts";
-import { frameScene, parkDetail, bankOutline, bankZ } from "./pilar-park.ts";
+import {
+  frameScene,
+  parkDetail,
+  bankOutline,
+  bankZ,
+  byLastRoof,
+  apron as parkApron,
+} from "./pilar-park.ts";
 import { buildPalms, parkPalms } from "./palms.ts";
 import type { Network } from "../../core/network.ts";
 import {
@@ -285,7 +293,10 @@ const plaza = pave([
   [67.42, 20.47],
   [72.61, 24.7],
   [78.9, 28.72],
-  [75, 36.16],
+  byLastRoof(9.8, -3.18),
+  byLastRoof(13.45, -1.62),
+  byLastRoof(17, parkApron[0]),
+  byLastRoof(-9.8, parkApron[0]),
   [41.39, 12.28],
   [27.21, 1.15],
   [10.61, -8.22],
@@ -294,14 +305,25 @@ const plaza = pave([
 ]);
 const promenade = pave([
   [24, -1.7],
-  [77.4, 35.81],
-  [74.31, 41.58],
+  byLastRoof(-9.8, parkApron[0]),
+  byLastRoof(17, parkApron[0]),
+  byLastRoof(17, parkApron[1]),
+  // Join the existing kerb from behind. Its cap extends 1.79 m
+  // towards the garden. Keep the apron beneath the last 20 cm.
+  parkEdge.at(-1)!,
+  ...parkEdge
+    .slice(3)
+    .reverse()
+    .map(([x, z]): Pair => [
+      x + 1.57 * Math.sin(0.624),
+      z - 1.57 * Math.cos(0.624),
+    ]),
   [51, 24.65],
   [34.36, 12.6],
   [26.9, 7.32],
   [24.57, 5.36],
 ]);
-const earth = penichetDeck(bankOutline, -37, 239);
+const earth = pave(bankOutline);
 const patch = pave([
   [-158.71, -1.69],
   [-115, -2.36],
@@ -498,6 +520,8 @@ export function pilarScene(
       [57.72, 25.8],
       [65.22, 31.5],
       [70.22, 35.6],
+      [76.92, 40.4],
+      ...parkPalms.slice(4).map(([x, z]) => [x, z]),
       ...aisleTrees,
     ]) {
       if (own(x, z))

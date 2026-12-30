@@ -22,6 +22,9 @@ import { at } from "../core/light-frame.ts";
 import {
   bank,
   bankZ,
+  pathEnd,
+  byLastRoof,
+  apron as eastApron,
   bandPosition,
   pathWidth,
   frames,
@@ -30,16 +33,63 @@ export function checkPark(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
     46358,
-    46450,
-    10082,
-    10168,
+    46498,
+    10079,
+    10195,
     true,
   );
   function probe(x, z, h, tag) {
     const p = pilarPoint(x, z);
     check(p, net.height(p.x, p.z) + h, tag, 0.012, 0.22);
   }
-  for (let i = 0; i < 221; i++) {
+  const trees = [
+    [76.92, 40.4],
+    [90.86, 50.55],
+    [96.28, 54.45],
+  ];
+  // Probe both finishes on either side of the joint. The plaza
+  // narrows beyond the last roof. The trees occupy the outer strip.
+  for (let t = -9.5; t <= 16.9; t += 0.25) {
+    const inner =
+      t < 9.8
+        ? -3.18
+        : t < 13.45
+          ? -3.18 + (1.56 * (t - 9.8)) / 3.65
+          : -1.62 + ((eastApron[0] + 1.62) * (t - 13.45)) / 3.55;
+    for (const f of [0.07, 0.25, 0.5, 0.75, 0.93]) {
+      const [x, z] = byLastRoof(t, inner + f * (eastApron[0] - inner));
+      probe(x, z, 0.116, "terrace");
+    }
+    for (const q of [eastApron[0] + 0.06, 4.95, 6.58]) {
+      const [x, z] = byLastRoof(t, q);
+      const grate =
+        world.quality > 0 &&
+        trees.some(
+          ([u, v]) =>
+            Math.abs(0.812 * (x - u) + 0.584 * (z - v)) < 0.545 &&
+            Math.abs(0.812 * (z - v) - 0.584 * (x - u)) < 0.76,
+        );
+      if (grate) {
+        const p = pilarPoint(x, z);
+        // Slat gaps and edges range from 164 to 187 mm.
+        check(p, net.height(p.x, p.z) + 0.1755, "grate", 0.012, 0.22);
+      } else probe(x, z, 0.129, "promenade");
+    }
+  }
+  if (world.quality > 0)
+    for (const [x, z] of trees)
+      for (const s of [-1, 1]) probe(x + s * 0.4, z, 0.17, "grate");
+  for (let t = -9; t <= 9.8; t += 0.25) {
+    const q =
+      t < -5
+        ? 8.93 + 0.009 * (t + 5)
+        : t < 3.8
+          ? 8.93 + 0.035 * (t + 5)
+          : 9.24 + 0.137 * (t - 3.8);
+    const [x, z] = byLastRoof(t, q - 0.7);
+    probe(x, z, 0.147, "kerb");
+  }
+  for (let i = 0; 25.46 + i * 0.25 < pathEnd; i++) {
     const x = 25.46 + i * 0.25;
     for (const t of [-0.47, 0, 0.47])
       probe(x, bankZ(x) + pathWidth * t, 0.096, "path");

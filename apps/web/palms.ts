@@ -40,6 +40,9 @@ export const parkPalms = [
   [15.91, -4.76, 6.11, 3.3],
   [7.54, 12.21, 4.36, 2.4],
   [1.34, 48.95, 4.52, 2.6],
+  // Continuation of the avenue east of the mapped palm 11188997287.
+  [90.86, 50.55, 6.7, 3.35],
+  [96.28, 54.45, 5.9, 2.92],
 ];
 const ramblasHeights = new Map(lasRamblas.trees.map(([node, h]) => [node, h]));
 export const ramblasTree = (node: number) => ramblasHeights.has(node);

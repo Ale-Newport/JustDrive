@@ -167,13 +167,13 @@ def axis(s):
     return pieces
 
 
-def bank(sample):
+def bright_strip(sample, stations):
     """Transverse profiles in metres. Reject obscured or ambiguous edges."""
     path = []
     bearing = (1 - 0.375j) / abs(1 - 0.375j)
     q = np.arange(-0.65, 2.35, 0.025)
     d = np.arange(-0.18, 0.2, 0.06)
-    for x in range(25, 82):
+    for x in stations:
         p = x + 1j * (-16.95 - 0.375 * (x - 24))
         grid = p + bearing * (d[:, None] + 1j * q)
         v = np.median(sample(grid.real, grid.imag), axis=0)
@@ -191,6 +191,11 @@ def bank(sample):
             continue
         c = p + 1j * bearing * (q[left] + q[right]) / 2
         path.append([c.real, c.imag, w])
+    return path
+
+
+def bank(sample):
+    path = bright_strip(sample, range(25, 82))
     X, Z, W = np.array(path).T
     m, b = np.polyfit(X, Z, 1)
     residual = (Z - m * X - b) / np.hypot(1, m)
