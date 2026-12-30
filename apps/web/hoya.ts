@@ -118,10 +118,13 @@ export function signalWalk(
     ) => {
       const start = b.xyz.length;
       b.quad(p(a, d, h), p(z, d, h), p(z, D, H), p(a, D, H), c);
+      if (!id) b.pavement.kerb(start, b.xyz.length, u, v, d, D, true);
       if (id && b.xyz.length === start + 18)
         b.pavement.panel(b.xyz.length, id, u, v, d, d, D, D);
     };
+    const face = b.xyz.length;
     b.quad(f(a, q, 0), p(a, 0, 0.101), p(z, 0, 0.101), f(z, q, 0), 0xb2aba1);
+    b.pavement.kerb(face, b.xyz.length, u, v, -0.101, 0);
     strip(0, 0.032, 0.101, 0.139, 0xbeb9ad);
     strip(0.032, 0.18, 0.139, 0.144, 0xded7c7);
     strip(0.18, 0.29, 0.144, 0.126, 0xbfb8ab);
@@ -216,6 +219,7 @@ export function sidewalk(
     H: number,
     c: number,
   ) => {
+    const start = b.xyz.length;
     b.quad(
       f(from, left, edge(from, h)),
       f(from, right, edge(from, H)),
@@ -223,6 +227,10 @@ export function sidewalk(
       f(to, left, edge(to, h)),
       c,
     );
+    if (left === q && right === q)
+      b.pavement.kerb(start, b.xyz.length, from, to, h - 0.101, H - 0.101);
+    else if (right <= q && right >= q - 0.29)
+      b.pavement.kerb(start, b.xyz.length, from, to, q - left, q - right);
   };
   strip(q, q - 0.032, 0.101, 0.139, 0xbeb9ad);
   strip(q - 0.032, q - 0.18, 0.139, 0.144, 0xded7c7);
@@ -288,6 +296,7 @@ export function sidewalk(
   if (!lowStart && !lowEnd) strip(q, q, 0, 0.043, 0x716d62);
   if (flush && (lowStart || lowEnd)) {
     // Even the lowest lip has a vertical face. Leave its foot at road level.
+    const start = b.xyz.length;
     b.quad(
       f(from, q, 0),
       f(from, q, edge(from, 0.101)),
@@ -295,6 +304,7 @@ export function sidewalk(
       f(to, q, 0),
       0xb2aba1,
     );
+    b.pavement.kerb(start, b.xyz.length, from, to, -0.101, 0);
   } else strip(q, q, !lowStart && !lowEnd ? 0.043 : 0, 0.101, 0xb2aba1);
   b.quad(
     f(from, q - depth, -0.72),
@@ -304,15 +314,6 @@ export function sidewalk(
     0x897d6d,
   );
   if (lowStart || lowEnd) return;
-  for (let u = from; u < to - 0.04; u += 0.99) {
-    b.quad(
-      f(u, q - 0.032, 0.142),
-      f(u, q - 0.18, 0.147),
-      f(u + 0.013, q - 0.18, 0.147),
-      f(u + 0.013, q - 0.032, 0.142),
-      0x72695f,
-    );
-  }
   if (!flush && from % 24 === 12 && to - from > 0.81) {
     const grate = (a: number, end: number, h: number, c: number) =>
       b.quad(
@@ -595,8 +596,86 @@ export function roofDetails(b: Batch, raw: number[], top: number, near = true) {
   }
 }
 
-// Small objects only in the close façade batch. Keep the same silhouette
-// and key for every camera. Decorations are illustrative, not survey data.
+// Illustrative sun protection, with the same outline on both levels of
+// detail. Keep the arms off the rail and the roller above the lintel.
+export function balconyShade(
+  b: Batch,
+  f: Frame,
+  x: number,
+  y: number,
+  side: number,
+  seed: number,
+  bay: number,
+  row: number,
+  detail: boolean,
+) {
+  if (row >= 2) return;
+  let key = Math.imul(seed + 1024 * (bay + row * 32), 0x9e3779b1);
+  key = Math.imul(key ^ (key >>> 16), 0xc2b2ae35) >>> 0;
+  if (key >>> 28 >= 5) return;
+  const palette = [
+    [0x657567, 0x758676, 0x48594e],
+    [0xb99669, 0xc9a978, 0x8e6e4f],
+    [0x697f88, 0x7d9299, 0x53656e],
+  ];
+  const [canvas, sun, hem] = palette[seed % 3];
+  const p = (u: number, h: number, d: number) => f(x + u, y + h, side * d);
+  const reach = 0.56 + (0.38 * ((key >>> 20) & 255)) / 255;
+  const edge = 1.94 - 0.49 * reach;
+  // Shallow sag between the roller and the weighted front rail.
+  const cloth = (u: number, t: number) =>
+    p(
+      u,
+      1.94 - 0.49 * reach * t - 0.026 * 4 * t * (1 - t),
+      0.106 + (reach - 0.106) * t,
+    );
+  const valance = (u: number) => p(u, edge - 0.126, reach - 0.014);
+  const strips = detail ? 9 : 1;
+  for (let i = 0; i < strips; i++) {
+    const a = 1.88 * (i / strips - 0.5),
+      z = 1.88 * ((i + 1) / strips - 0.5);
+    const tint = i % 2 ? sun : canvas;
+    const cut = detail ? 0.5 : 1;
+    b.quad(cloth(a, 0), cloth(z, 0), cloth(z, cut), cloth(a, cut), tint);
+    if (detail)
+      b.quad(cloth(a, 0.5), cloth(z, 0.5), cloth(z, 1), cloth(a, 1), tint);
+    b.quad(
+      cloth(a, 1),
+      cloth(z, 1),
+      valance(z),
+      valance(a),
+      i % 2 ? canvas : hem,
+    );
+  }
+  if (!detail) return;
+  member(
+    b,
+    p(-0.985, 1.957, 0.082),
+    p(0.985, 1.957, 0.082),
+    0.165,
+    0.112,
+    0xd4cdba,
+  );
+  member(
+    b,
+    p(-0.96, edge - 0.015, reach - 0.022),
+    p(0.96, edge - 0.015, reach - 0.022),
+    0.041,
+    0.033,
+    0x5d5a50,
+  );
+  for (const s of [-0.88, 0.88]) {
+    b.beam(
+      p(s, 1.124, 0.043),
+      p(s, edge - 0.019, reach - 0.026),
+      0.019,
+      0x766f61,
+    );
+    member(b, p(s, 1.061, 0), p(s, 1.19, 0), 0.081, 0.109, 0x928775);
+  }
+}
+
+// Small objects only in the close façade batch.
 export function balconyTrim(
   b: Batch,
   f: Frame,

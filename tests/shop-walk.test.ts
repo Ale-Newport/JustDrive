@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { commercialStreet } from "../apps/web/boulevard.ts";
 import { net } from "./network-fixture.ts";
 import plan from "../apps/web/mall.json";
 import { Batch } from "../apps/web/world.ts";
@@ -15,6 +16,7 @@ import { frame, at } from "../core/light-frame.ts";
 import { boulevards } from "../core/mall.ts";
 import {
   balconyTrim,
+  balconyShade,
   treeWell,
   sidewalk,
   wallGap,
@@ -272,5 +274,99 @@ test("Hoya · la cara interior del bordillo enlaza con las losas en los dos sent
       return wallGap(a.x, a.z);
     };
     assert.ok(gap(station) > 1.15 && gap(station - 8) < 0.45);
+  }
+});
+
+test("Hoya · los toldos conservan su proyección al cambiar de detalle y dejan libres las entradas", (t) => {
+  let shades = 0;
+  for (let seed = 0; seed < 64; seed++)
+    for (const row of [0, 1, 2])
+      for (const side of [-1, 1]) {
+        const reach = [];
+        for (const detail of [true, false]) {
+          const b = new Batch();
+          balconyShade(
+            b,
+            (x, h, d) => [x, h, d],
+            0,
+            0,
+            side,
+            seed,
+            4,
+            row,
+            detail,
+          );
+          if (row === 2) assert.equal(b.xyz.length, 0);
+          let end = 0;
+          for (let j = 0; j < b.xyz.length; j += 3) {
+            const x = b.xyz[j],
+              h = b.xyz[j + 1],
+              d = side * b.xyz[j + 2];
+            assert.ok(
+              Math.abs(x) < 1.02 && h > 1 && h < 2.1 && d > -0.07 && d < 1.01,
+            );
+            end = Math.max(d, end);
+          }
+          reach.push(end);
+        }
+        assert.ok(Math.abs(reach[0] - reach[1]) < 0.003);
+        if (reach[0]) shades++;
+      }
+  assert.ok(shades > 45 && shades < 112);
+  t.diagnostic(JSON.stringify({ shades }));
+});
+
+test("Hoya y Felo · las juntas mantienen la estación al doblar el bisel y bajar al asfalto", (t) => {
+  const hoya = new Batch(),
+    mall = new Batch();
+  for (const s of [-1, 1])
+    for (let i = 0; i < 4; i++)
+      sidewalk(
+        hoya,
+        (x, d, h) => [x, h, d],
+        i,
+        i + 1,
+        5.33 * s,
+        i === 1 || i === 2,
+        i === 0 || i === 1,
+        4.85,
+        true,
+      );
+  // Bus placards require a canvas. Omit only their anchor points.
+  const stops = boulevards.flatMap((r) => r.stops.map((s) => at(s.u, 0, r)));
+  commercialStreet(
+    new T.Group(),
+    mall,
+    new Batch(),
+    net,
+    (x, z) => !stops.some((p) => p.x === x && p.z === z),
+    new Batch(),
+    0x343b40,
+  );
+  for (const b of [hoya, mall]) {
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(b.xyz, 3));
+    assert.ok(b.pavement.bind(g));
+    const a = g.getAttribute("pavingType"),
+      p = g.getAttribute("position");
+    let faces = 0;
+    const points = new Map<string, number>();
+    for (let i = 0; i < a.count; i++) {
+      if (a.getX(i) !== 19) continue;
+      faces++;
+      const station = a.getY(i),
+        section = a.getZ(i);
+      if (b === hoya) assert.equal(station, p.getX(i));
+      assert.ok(section >= -0.6 && section < 0.3);
+      // The two directions can meet at the ends. Compare joints
+      // within one strip by station, width and road orientation.
+      const k = [p.getX(i), p.getY(i), p.getZ(i)].join("/");
+      if (points.has(k))
+        assert.ok(Math.abs(points.get(k)! - station) < 0.01, k);
+      points.set(k, station);
+    }
+    t.diagnostic(JSON.stringify({ vertices: faces, locations: points.size }));
+    assert.ok(faces > 200 && points.size < 0.6 * faces);
+    g.dispose();
   }
 });

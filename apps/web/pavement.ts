@@ -59,6 +59,31 @@ export class Pavement {
     this.add(from + 12, from + 15, id, u, r);
     this.add(from + 15, end, id, u, q);
   }
+  // Type 19 lies between the arcade (12..18) and traffic lanes (20+).
+  // Carry the same longitudinal joint around the face and both bevels.
+  // Some streets emit the section first, others the station first.
+  kerb(
+    start: number,
+    end: number,
+    u: number,
+    U: number,
+    q: number,
+    Q: number,
+    alongFirst = false,
+  ) {
+    if (end - start !== 18) return;
+    this.add(start, start + 3, 19, u, q);
+    this.add(start + 3, start + 6, 19, alongFirst ? U : u, alongFirst ? q : Q);
+    this.add(start + 6, start + 12, 19, U, Q);
+    this.add(
+      start + 12,
+      start + 15,
+      19,
+      alongFirst ? u : U,
+      alongFirst ? Q : q,
+    );
+    this.add(start + 15, end, 19, u, q);
+  }
   // An ordinary quad of roadway: metres along the street and across it from
   // its left edge, and the width of a lane, for the marks left by traffic.
   lane(end: number, lane: number, u: number, U: number, q: number, Q: number) {
@@ -331,6 +356,28 @@ export const panelShader = `
 export const pavementShader = `
  if(gcPaving.x>19.5){
    // An ordinary lane. The asphalt itself reads its coordinates.
+ }else if(gcPaving.x>18.5){
+   // Metres along the road and unfolded distance from the chamfer.
+   vec2 st=gcPaving.yz;
+   float px=max(.001,length(fwidth(st))*.55);
+   float closeStone=1.-smoothstep(.017,.09,px);
+   float indexStone=floor(st.x+.36);
+   float aggregate=gcNoise(st*vec2(13.2,21.5))*.54+grain*.46;
+   float patchStone=gcNoise(st*vec2(1.37,6.12));
+   float joint=abs(fract(st.x+.86)-.5);
+   float bite=smoothstep(.56,.82,aggregate)*.016;
+   float recess=1.-smoothstep(.002,.006+px+bite,joint);
+   float edgeLight=1.-smoothstep(.006,.014+px+bite,joint);
+   float lip=1.-smoothstep(.003,.023+px,abs(st.y-.024));
+   float lower=1.-smoothstep(-.082,.04,st.y+patchStone*.042);
+   float block=hash2(vec2(indexStone,7.63));
+   float shade=.74+.17*block+.19*patchStone+.15*(aggregate-.5);
+   shade*=1.-lower*.37+closeStone*(.13*edgeLight-.73*recess+.11*lip);
+   diffuseColor.rgb*=shade;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.132,.103,.071),(.21+.21*lower)*smoothstep(.58,.88,patchStone*.54+aggregate*.46));
+   #ifdef WET_STREET
+     diffuseColor.rgb*=.87-.21*lower-.115*patchStone;
+   #endif
  }else if(gcPaving.x<-.5 || gcPaving.x>11.5){
    bool arcade=gcPaving.x>11.5;
    vec2 uv=arcade?${arcadeUV}:gcPaving.yz;

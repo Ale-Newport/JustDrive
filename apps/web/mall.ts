@@ -306,6 +306,15 @@ function shopDoor(b: Batch, f: Line, u: number, floor: number) {
     0.25,
     0x89877e,
   );
+  // Anti-slip grooves, a recessed runner and the foot of the jamb.
+  for (const z of [0.163, 0.215, 0.267, 0.319])
+    b.quad(
+      p(-1, 0.003, z),
+      p(1, 0.003, z),
+      p(1, 0.003, z + 0.016),
+      p(-1, 0.003, z + 0.016),
+      0x42494a,
+    );
   // Raised drive box, guide channel and infrared detector.
   member(
     b,
@@ -324,6 +333,67 @@ function shopDoor(b: Batch, f: Line, u: number, floor: number) {
     0x273337,
   );
   strip(-1.08, 1.08, 2.247, 2.27, 0.284, 0x31383c);
+  // A thin, indirect light under the head of the door. The two
+  // perforated intake grilles flank the sensor, clear of the glass.
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 4; j++) {
+      const y = 2.305 + 0.027 * j;
+      strip(0.49 * s, 0.93 * s, y, y + 0.013, 0.284, 0x293637);
+    }
+    strip(0.16 * s, 1.04 * s, 2.273, 2.295, 0.284, streetLens(0xfde5b5));
+  }
+  // Double-sided projecting wayfinding blade with a shopping bag
+  // pictogram. Fit it above the left end of the motor housing.
+  member(
+    b,
+    p(-0.77, 2.646, 0.074),
+    p(-0.77, 2.646, 0.393),
+    0.054,
+    0.058,
+    0x4a5656,
+  );
+  member(
+    b,
+    p(-0.77, 2.646, 0.392),
+    p(-0.77, 2.646, 0.903),
+    0.068,
+    0.446,
+    0x334646,
+  );
+  const mark = streetLens(0xf4e7cd);
+  for (const sign of [-1, 1]) {
+    const tag = (d: number, h: number, inset = 0) =>
+      p(-0.77 + sign * (0.04 + inset), 2.646 + h, 0.649 + d);
+    b.quad(
+      tag(-0.229, -0.201),
+      tag(0.229, -0.201),
+      tag(0.229, 0.201),
+      tag(-0.229, 0.201),
+      0x2d6866,
+    );
+    const icon = (d: number, h: number) => tag(d, h, 0.004);
+    b.quad(
+      icon(-0.12, -0.125),
+      icon(0.12, -0.125),
+      icon(0.093, 0.048),
+      icon(-0.093, 0.048),
+      mark,
+    );
+    for (let i = 0; i < 8; i++) {
+      const ring = (j: number, r: number) =>
+        icon(
+          r * Math.cos((j * Math.PI) / 8),
+          0.044 + r * Math.sin((j * Math.PI) / 8),
+        );
+      b.quad(
+        ring(i, 0.054),
+        ring(i + 1, 0.054),
+        ring(i + 1, 0.078),
+        ring(i, 0.078),
+        mark,
+      );
+    }
+  }
   for (const sign of [-1, 1]) {
     const x = sign * 1.017;
     strip(x - 0.05, x + 0.05, 0, 2.24, 0.234, rail);
@@ -732,8 +802,70 @@ export function arcade(b: Batch, net: Network, index: number, posts: Trunk[]) {
   const ring = shape.outline.map(([x, z]) => new T.Vector2(x, z));
   const height = (p: T.Vector2) => net.height(p.x, p.y) + clearance;
   const roof = ring.map((p) => [p.x, height(p), p.y] as V);
-  for (const [a, d, c] of T.ShapeUtils.triangulateShape(ring.slice(), []))
-    b.tri(roof[a], roof[d], roof[c], 0xb0bdc0);
+  const triangles = T.ShapeUtils.triangulateShape(ring.slice(), []);
+  for (const [a, d, c] of triangles) b.tri(roof[a], roof[d], roof[c], 0xb0bdc0);
+  if (index === 2) {
+    // The arcade over the south walk tapers and climbs. Attach each
+    // rib and light to the actual triangulated underside, not the
+    // ground height at its centre. No extra light or material per bay.
+    const a = ring[2],
+      axis = ring[3].clone().sub(a).normalize();
+    const length = a.distanceTo(ring[3]);
+    const inner = ring[4].clone().sub(ring[5]);
+    const start = axis.dot(ring[5].clone().sub(a));
+    const span = axis.dot(inner);
+    const stop = Math.min(length, start + span) - 0.28;
+    const count = Math.floor((stop - start) / 2.86),
+      pitch = (stop - start) / count;
+    const point = (u: number, t: number, drop: number): V => {
+      const v = a.clone().addScaledVector(axis, u);
+      v.lerp(ring[5].clone().addScaledVector(inner, (u - start) / span), t);
+      for (const [i, j, k] of triangles) {
+        const d = ring[j].clone().sub(ring[i]);
+        const e = ring[k].clone().sub(ring[i]);
+        const r = v.clone().sub(ring[i]);
+        const w = r.cross(e) / d.cross(e),
+          q = d.cross(r) / d.cross(e);
+        if (w >= -1e-6 && q >= -1e-6 && w + q <= 1.000001)
+          return [
+            v.x,
+            (1 - w - q) * roof[i][1] + w * roof[j][1] + q * roof[k][1] - drop,
+            v.y,
+          ];
+      }
+      throw new RangeError("Luminaria fuera de la marquesina");
+    };
+    for (let i = 0; i < count; i++) {
+      const u = start + (i + 0.5) * pitch;
+      const seam = u + pitch * 0.5;
+      member(
+        b,
+        point(seam, 0, 0.043),
+        point(seam, 1, 0.043),
+        0.047,
+        0.082,
+        0x677278,
+      );
+      for (const t of [0.29, 0.71]) {
+        member(
+          b,
+          point(u - 0.62, t, 0.07),
+          point(u + 0.62, t, 0.07),
+          0.218,
+          0.118,
+          metal,
+        );
+        const lens = (x: number, d: number) => point(u + x, t + d, 0.136);
+        b.quad(
+          lens(-0.575, -0.012),
+          lens(0.575, -0.012),
+          lens(0.575, 0.012),
+          lens(-0.575, 0.012),
+          streetLens(0xfaf0d9),
+        );
+      }
+    }
+  }
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i],
       d = ring[(i + 1) % ring.length],

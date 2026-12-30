@@ -277,6 +277,7 @@ export function commercialStreet(
           k = h,
           K = H,
         ) => {
+          const start = b.xyz.length;
           b.quad(
             point(u, a, lo, h),
             point(d, c, lo, H),
@@ -284,6 +285,16 @@ export function commercialStreet(
             point(u, a, hi, k),
             color,
           );
+          if (hi <= 0.24)
+            b.pavement.kerb(
+              start,
+              b.xyz.length,
+              u,
+              d,
+              hi === 0 ? h - k : lo,
+              hi,
+              true,
+            );
         };
         strip(0, 0, 0x948f88, -0.36, -0.36, y - 0.018, Y - 0.018);
         strip(0, 0.026, 0xbab5ac, y - 0.018, Y - 0.018, y, Y);
