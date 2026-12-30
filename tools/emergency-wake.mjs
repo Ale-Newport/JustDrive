@@ -15,7 +15,12 @@ import { ReplayWake } from "../apps/web/replay-wake.ts";
 // the two intermediate films from a common state at pedal application.
 const merge = process.argv.includes("--merge");
 // --yaw-routes repeats both steering signs at each entrance and exit.
-const sweep = process.argv.includes("--yaw-routes");
+// Zoom in on the outlier at the southbound Escaleritas entrance, or
+// exercise all the car specifications at every portal.
+const band = process.argv.includes("--yaw-band");
+const fleet = process.argv.includes("--yaw-fleet");
+assert.ok(!(band && fleet), "Elige la banda o la flota por separado");
+const sweep = band || fleet || process.argv.includes("--yaw-routes");
 const yaw = sweep || process.argv.includes("--yaw");
 const effects = yaw || process.argv.includes("--effects");
 const pressure = effects || process.argv.includes("--pressure");
@@ -340,18 +345,28 @@ for (const [start, t] of [
     : []),
 ]) {
   if (pressure && !sweep && start !== 208424) continue;
+  if (band && start !== 56649) continue;
   const section = net.gc23.byEdge.get(start);
   if (following && !section) continue;
   const diffs = [[], []],
     trials = [];
   if (effects) {
     const { separate } = await import("./brake-effects.mjs");
-    const indices = sweep && start === 208424 ? [2, 8, 10] : [2];
+    const indices = fleet
+      ? [...cars.keys()]
+      : sweep && !band && start === 208424
+        ? [2, 8, 10]
+        : [2];
+    const pedals = band
+      ? Array.from({ length: 33 }, (_, i) => (312 + i) / 400)
+      : sweep
+        ? [0.82, 1]
+        : [0.5, 0.74, 0.82, 1];
     for (const index of indices) {
       for (const steerSign of sweep ? [1, -1] : [1]) {
         const trial = (mm, pedal, integrate) =>
           pass(start, t, index, mm, diffs, pedal, integrate, steerSign);
-        for (const pedal of sweep ? [0.82, 1] : [0.5, 0.74, 0.82, 1]) {
+        for (const pedal of pedals) {
           const outcome = await separate(trial, pedal, advance, yaw);
           if (!sweep) {
             trials.push(outcome);

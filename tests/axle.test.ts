@@ -146,6 +146,83 @@ test("A 90 km/h el ABS reduce el desvío con agarre desigual y repone presión s
   }
 });
 
+test("Sin diferencia de adherencia, una corrección de volante con ABS no descarga un lado ni acumula guiñada", () => {
+  for (const index of cars.keys()) {
+    for (const side of [-1, 1]) {
+      const c = vehicle(index, p);
+      c.v = 50 / 3.6;
+      c.gear = 0;
+      let active = 0,
+        peakSpin = 0;
+      for (let i = 0; i < 180; i++) {
+        const steer =
+          i < 72 ? side * 0.04 * Math.sin((2 * Math.PI * i) / 72) : 0;
+        advance(
+          c,
+          { ...brake, steer, brake: i >= 24 ? 0.82 : 0 },
+          0,
+          true,
+          true,
+        );
+        peakSpin = Math.max(peakSpin, Math.abs(c.spin));
+        if (c.abs) active++;
+        assert.equal(c.brakeYaw, 0);
+        assert.ok(c.tyres.every((w) => w.yawRelief === 0));
+        assert.equal(c.esc, false);
+      }
+      assert.ok(active > 0 && peakSpin > 0.002);
+    }
+  }
+});
+
+test("El par de frenado selectivo se opone al giro también en marcha atrás", () => {
+  for (const index of cars.keys()) {
+    for (const direction of [-1, 1])
+      for (const turn of [-1, 1]) {
+        const c = vehicle(index, p);
+        c.v = 10 * direction;
+        c.gear = 0;
+        c.spin = turn * 0.25;
+        advance(c, { ...brake, brake: 0 }, 0, false, true);
+        assert.ok(c.esc);
+        let torque = 0;
+        for (const [j, w] of c.tyres.entries()) {
+          const side = j % 2 ? 1 : -1;
+          assert.equal(w.appliedBrake > 0, side === -turn * direction);
+          torque -= side * cars[index].track * 0.5 * w.force;
+        }
+        assert.ok(turn * torque < 0);
+      }
+  }
+});
+
+test("La compensación por pintura en una rueda delantera no purga los frenos traseros sobre asfalto", () => {
+  for (const side of [0, 1]) {
+    const c = vehicle(0, p);
+    c.v = 19;
+    c.gear = 0;
+    const plane: RoadPlane = {
+      grade: 0,
+      bank: 0,
+      twist: 0,
+      patches: c.tyres.map((_, j) => ({
+        height: 0,
+        material: j === side ? "paint" : "asphalt",
+      })),
+    };
+    let hasRelief = false;
+    for (let i = 0; i < 260; i++) {
+      advance(c, brake, plane, true);
+      assert.ok(c.tyres[2].yawRelief === 0 && c.tyres[3].yawRelief === 0);
+      if (c.tyres[0].yawRelief > 0 || c.tyres[1].yawRelief > 0) {
+        hasRelief = true;
+        assert.ok(c.esc);
+      }
+    }
+    assert.ok(hasRelief);
+  }
+});
+
 test("El neumático solo reacciona durante la fracción del paso con contacto y compresión", () => {
   const dt = step / 4;
   near(radialSupport(-0.0022, 1, dt), 0);

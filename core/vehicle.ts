@@ -520,6 +520,7 @@ export function cornerPeak(cap: number, load: number, nominal: number) {
 // at the rim in newtons. The previous wheel speed is the feedback channel.
 // Use a slip band above the knee of the implicit tyre force curve.
 const refillRate = 2.7;
+const outletRate = 8;
 export function modulate(
   tyre: Vehicle["tyres"][number],
   request: number,
@@ -557,7 +558,10 @@ export function modulate(
     tyre.brakeLimit = Math.max(
       0,
       Math.min(request, tyre.brakeLimit) -
-        nominal * step * outlet * (8 + 40 * Math.min(0.35, Math.max(0, delta))),
+        nominal *
+          step *
+          outlet *
+          (outletRate + 40 * Math.min(0.35, Math.max(0, delta))),
     );
   } else if (tyre.valve && slip > 0.058) {
     tyre.valve = 1;
@@ -1320,6 +1324,22 @@ export function advance(
   // Both the tyre model and the hydraulic channel can still limit braking.
   const braking = !atRest && !u.hand && pedal > 0.24 && speed > 3.5;
   const modulating = braking && c.tyres.some((t) => t.valve !== 0);
+  // Steering transients also cause yaw error. Only enable split-grip
+  // relief where the two track surfaces differ. Compare their available
+  // forces at equal normal load to one nominal outlet pulse. This keeps
+  // load transfer from masquerading as a change of surface.
+  const frontSplit = modulating
+    ? Math.min(
+        1,
+        Math.abs(c.tyres[0].grip - c.tyres[1].grip) / (dt * outletRate),
+      )
+    : 0;
+  const rearSplit = modulating
+    ? Math.min(
+        1,
+        Math.abs(c.tyres[2].grip - c.tyres[3].grip) / (dt * outletRate),
+      )
+    : 0;
   // A rate-only controller leaves a sustained heading error on split
   // friction. Integrate the difference from the driver's requested turn
   // while ABS is active. Bleed this short memory on steering input,
@@ -1329,7 +1349,7 @@ export function advance(
     braking && straight > 0
       ? clamp(
           c.brakeYaw * Math.exp(-dt * (0.6 + 10 * (1 - straight))) +
-            (modulating ? dt * straight * error : 0),
+            dt * straight * error * Math.max(frontSplit, rearSplit),
           -0.02,
           0.02,
         )
@@ -1338,7 +1358,6 @@ export function advance(
   const balance = modulating
     ? clamp((Math.abs(yawDemand) - 0.004) * (8 + 1.6 * speed), 0, 0.62)
     : 0;
-  if (balance) c.esc = true;
   if (!atRest)
     for (let j = 0; j < 4; j++) {
       const tyre = c.tyres[j],
@@ -1361,8 +1380,9 @@ export function advance(
       const service =
         ((brakeDemand - regen) * m * (steering ? brakeBias : 1 - brakeBias)) /
         2;
+      // Reversing flips the yaw moment of a given wheel's brake.
       const assistBrake =
-        stabilise && sign === -Math.sign(error)
+        stabilise && sign === -Math.sign(error * c.v)
           ? Math.min(0.33 * cap, Math.abs(error) * m)
           : 0;
       const electric = regen * m * axle * 0.5;
@@ -1372,7 +1392,10 @@ export function advance(
       const demandBrake =
         (service + assistBrake) * brakeFactor(tyre.brakeTemp) + electric;
       const nominal = m * g * (steering ? staticFront : 1 - staticFront) * 0.5;
-      const bleed = sign === Math.sign(yawDemand * c.v) ? balance : 0;
+      const bleed =
+        sign === Math.sign(yawDemand * c.v)
+          ? balance * (steering ? frontSplit : rearSplit)
+          : 0;
       tyre.yawRelief = Math.min(
         demandBrake,
         Math.max(
@@ -1380,6 +1403,7 @@ export function advance(
           tyre.yawRelief - nominal * step * refillRate,
         ),
       );
+      if (tyre.yawRelief > 0) c.esc = true;
       const requested = demandBrake - tyre.yawRelief;
       if (!c.dist && speed > 0 && tyre.omega === 0)
         tyre.omega = longitudinal / s.wheel;
