@@ -13,7 +13,12 @@ const perMetre = gridSize / metres,
   radius = metres / 2;
 const rewetSeconds = 1.8;
 type Contact = { x: number; z: number; y: number; time: number };
-type Wheel = Contact & { strength: number };
+type Wheel = Contact & {
+  strength: number;
+  speed: number;
+  vx: number;
+  vz: number;
+};
 type Cell = Contact & { amount: number };
 const key = (x: number, z: number) => x + z * 4194304;
 const clamp = (v: number) => Math.max(0, Math.min(v, 1));
@@ -122,9 +127,11 @@ export class WheelWake {
     speed: number,
     load: number,
     wet: number,
+    vx = 0,
+    vz = 0,
   ) {
     const previous = this.wheels.get(id);
-    if (!wet || load <= 0 || Math.abs(speed) < 1) {
+    if (!wet || load <= 0 || !speed) {
       this.wheels.delete(id);
       return;
     }
@@ -134,8 +141,13 @@ export class WheelWake {
       clamp(wet) *
       (0.2 + 0.34 * clamp((Math.abs(speed) - 1) / 12)) *
       clamp(Math.sqrt(load));
-    this.wheels.set(id, { x, y, z, time, strength });
-    if (!previous) return;
+    this.wheels.set(id, { x, y, z, time, strength, speed, vx, vz });
+    // Preserve the last low-speed contact for a start or a stop between
+    // samples. Never join opposite directions across the stationary tyre.
+    if (!previous || previous.speed * speed <= 0) return;
+    const startSpeed = Math.abs(previous.speed),
+      endSpeed = Math.abs(speed);
+    if (Math.max(startSpeed, endSpeed) <= 1) return;
     const dt = time - previous.time,
       dx = x - previous.x,
       dz = z - previous.z;
@@ -143,12 +155,20 @@ export class WheelWake {
     if (
       dt > this.maxInterval ||
       length < 1e-5 ||
-      length > 0.2 + Math.abs(speed) * dt * 1.6 ||
+      length > 0.2 + (startSpeed + endSpeed) * dt * 0.8 ||
       Math.abs(y - previous.y) > 1
     )
       return;
     const ax = dx / length,
       az = dz / length;
+    // Split consecutive strips on the same normal to the contact path.
+    // Using a different chord at each end double-counts the inside of a
+    // turn and leaves holes along its outside. Fit a cubic in chord space.
+    const forward0 = previous.vx * ax + previous.vz * az,
+      forward1 = vx * ax + vz * az;
+    const curve = forward0 > 0.8 * startSpeed && forward1 > 0.8 * endSpeed;
+    const slope0 = curve ? (previous.vz * ax - previous.vx * az) / forward0 : 0;
+    const slope1 = curve ? (vz * ax - vx * az) / forward1 : 0;
     const extent = width * 0.5 + 0.5 / perMetre;
     const lastX = Math.floor((Math.max(x, previous.x) + extent) * perMetre);
     const lastZ = Math.floor((Math.max(z, previous.z) + extent) * perMetre);
@@ -165,17 +185,42 @@ export class WheelWake {
         const px = (i + 0.5) / perMetre,
           pz = (j + 0.5) / perMetre;
         const u = (px - previous.x) * ax + (pz - previous.z) * az;
-        if (u < 0 || u >= length) continue;
-        const q = Math.abs((pz - previous.z) * ax - (px - previous.x) * az);
+        if (
+          curve
+            ? (px - previous.x) * previous.vx +
+                (pz - previous.z) * previous.vz <
+                0 || (px - x) * vx + (pz - z) * vz >= 0
+            : u < 0 || u >= length
+        )
+          continue;
+        const fraction = clamp(u / length);
+        const mid =
+          length *
+          fraction *
+          (1 - fraction) *
+          (slope0 * (1 - fraction) - slope1 * fraction);
+        const q = Math.abs(
+          (pz - previous.z) * ax - (px - previous.x) * az - mid,
+        );
         if (q >= extent) continue;
         // A cell starts to refill when the tyre passes its centre, not
         // at the next traffic or replay sample. Interpolate only inside
         // an uninterrupted strip, never across a stop or lost contact.
-        const fraction = u / length;
         const h = previous.y + (y - previous.y) * fraction;
-        const crossed = previous.time + dt * fraction;
+        // For constant acceleration v² varies linearly with distance.
+        // Recover elapsed time from mean speed without subtracting two
+        // nearly equal roots. Keep a continuous onset between 1 and 2 m/s.
+        const speedHere = Math.sqrt(
+          startSpeed * startSpeed +
+            fraction * (endSpeed * endSpeed - startSpeed * startSpeed),
+        );
+        if (speedHere <= 1) continue;
+        const elapsed =
+          (fraction * (startSpeed + endSpeed)) / (startSpeed + speedHere);
+        const crossed = previous.time + dt * elapsed;
         const amount =
-          previous.strength + (strength - previous.strength) * fraction;
+          (previous.strength + (strength - previous.strength) * elapsed) *
+          clamp(speedHere - 1);
         const id = key(i, j),
           first = this.cells.get(id);
         const map =
@@ -226,6 +271,10 @@ export class WheelWake {
       const u = (i < 2 ? 0.5 : -0.5) * spec.base;
       const q = (i % 2 ? 0.5 : -0.5) * spec.track;
       const tail = u - Math.sign(speed) * (0.085 + 0.46 * spec.tread);
+      const forward = car ? speed - car.spin * q : 0;
+      const side = car
+        ? car.side + car.spin * (tail + (0.5 - spec.staticFront) * spec.base)
+        : 0;
       this.stamp(
         4 * id + i,
         body.x + c * tail - s * q,
@@ -235,6 +284,8 @@ export class WheelWake {
         speed,
         load,
         (patch?.rain ?? 1) * (1 - 0.65 * (patch?.drainShare ?? 0)),
+        c * forward - s * side,
+        s * forward + c * side,
       );
     }
   }
@@ -255,7 +306,7 @@ export class WheelWake {
     for (const [j, a] of actors.entries()) {
       if (
         !a.edge ||
-        Math.abs(a.v ?? 0) < 1 ||
+        !a.v ||
         Math.abs(a.x - car.x) > radius ||
         Math.abs(a.z - car.z) > radius
       )

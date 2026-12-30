@@ -126,11 +126,78 @@ for (const [edge, from] of [
       t.diagnostic(JSON.stringify({ edge, live, full }));
       assert.ok(live.count > 24000);
       for (const run of [live, full]) {
-        assert.ok(run.mean < 0.0026 && run.p95 < 0.008 && run.max < 0.2);
+        assert.ok(run.mean < 0.0006 && run.p95 < 0.002 && run.max < 0.007);
       }
     },
   );
 }
+
+test("Las rodadas de una curva conservan los dos bordes al frenar en ambos sentidos", () => {
+  for (const direction of [1, -1]) {
+    const radius = 12;
+    const run = (hz: number) => {
+      const w = new WheelWake(0.101);
+      for (let i = 0; i <= hz; i++) {
+        const t = i / hz;
+        const arc = (direction * (8 * t - 3.85 * t * t)) / radius;
+        const v = direction * (8 - 7.7 * t);
+        const x = radius * Math.sin(arc),
+          z = radius * (1 - Math.cos(arc));
+        w.begin(t, x, z, 85);
+        w.stamp(
+          0,
+          x,
+          z,
+          85,
+          0.22,
+          v,
+          1,
+          1,
+          v * Math.cos(arc),
+          v * Math.sin(arc),
+        );
+      }
+      return w;
+    };
+    const a = run(10),
+      b = run(120);
+    let largest = 0;
+    for (let i = 0; i <= 420; i++)
+      for (const r of [11.89, 11.94, 12, 12.06, 12.11]) {
+        const angle = (direction * i * 0.01) / radius;
+        const x = r * Math.sin(angle),
+          z = radius - r * Math.cos(angle);
+        largest = Math.max(largest, Math.abs(a.sample(x, z) - b.sample(x, z)));
+      }
+    assert.ok(largest < 0.008, String(largest));
+  }
+});
+
+test("Al cambiar a marcha atrás o perder contacto no se unen las rodadas", () => {
+  for (const cause of ["reverse", "lift", "dry", "stop"]) {
+    const w = new WheelWake(0.101);
+    for (let i = 0; i < 3; i++) {
+      w.begin(i * 0.1, 0, 0, 80);
+      const v =
+        i === 1 && cause === "stop"
+          ? 0
+          : i === 1 && cause === "reverse"
+            ? -3
+            : 3;
+      w.stamp(
+        1,
+        i * 0.3,
+        0,
+        80,
+        0.2,
+        v,
+        i === 1 && cause === "lift" ? 0 : 1,
+        i === 1 && cause === "dry" ? 0 : 1,
+      );
+    }
+    assert.equal(w.size, 0, cause);
+  }
+});
 
 test("Dos neumáticos barren la misma celda en un intervalo en distinto orden", () => {
   function cross(order: number[]) {
