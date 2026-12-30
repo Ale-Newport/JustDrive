@@ -108,6 +108,11 @@ if (minute)
 const study = process.argv.includes("--study")
   ? await import("./scene-study.mjs")
   : null;
+const cabinStudy = process.argv.includes("--cabin");
+assert.ok(
+  !cabinStudy || (study && moving && !process.argv.includes("--low")),
+  "Usa --cabin con --study y --moving o --mall en Alta",
+);
 const menuStudy = process.argv.includes("--trace-menu");
 assert.ok(
   !menuStudy || (traceStartup && !study),
@@ -470,7 +475,10 @@ for (const launch of study
       JSON.stringify(await page.evaluate(() => window.sessionStages)),
     );
     if (study) {
-      await study.measureScene(page);
+      if (cabinStudy) {
+        const { studyCabin } = await import("./study-cabin.mjs");
+        await studyCabin(page, process.argv.includes("--night"));
+      } else await study.measureScene(page);
       continue;
     }
     if (tracePrograms)

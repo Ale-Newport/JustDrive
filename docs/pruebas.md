@@ -1,5 +1,71 @@
 # Validación de JustDrive
 
+## Alta con las piezas de cabina agrupadas y el filtro de halos
+
+Ocho salidas en serie en un Apple M2 Max, el 30 de diciembre de 2026. La [compilación de producción](alta-51.json) `index-C9kRiGpu` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-50.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 119,94 | 118,75 | 10,4 ms | 18,3 ms | 1 | 0 |
+| Escaleritas · repetición | 119,99 | 119,76 | 10,3 ms | 10,5 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 119,98 | 119,76 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,02 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Hoya del Enamorado · noche | 119,89 | 114,79 | 10,4 ms | 24,7 ms | 5 | 0 |
+| Pintor Felo Monzón · noche | 119,08 | 111,78 | 10,4 ms | 39,8 ms | 30 | 69 |
+| Hoya del Enamorado · atardecer | 109,28 | 83,83 | 17,1 ms | 26,5 ms | 197 | 397 |
+| Pintor Felo Monzón · atardecer | 119,96 | 117,78 | 10,4 ms | 18,3 ms | 2 | 1 |
+
+En 344,21 s se registraron **117,53 FPS de media y 83,83 en el peor segundo**. De 40.454 intervalos, 235 (0,581 %) superaron 16,77 ms. Uno superó los 33,43 ms y ninguno pasó de 50 ms. El intervalo máximo fue de 39,8 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+**El objetivo sin tirones sigue abierto.** Los excesos bajaron de 467 a 235 en el conjunto. Hoya al atardecer concentra 197. El peor segundo de esa calle empezó a los 20,349 s y su máximo de 26,5 ms llegó a los 22,047 s. En Hoya de noche aparecieron cinco excesos entre los 49,757 y los 52,866 s. En Felo de noche el recuento bajó, pero el máximo pasó de 18,6 a 39,8 ms a los 49,238 s. En Felo al atardecer hubo dos excesos frente a uno en la tanda anterior.
+
+En los cuatro trayectos cortos de la GC-23 hubo un intervalo de 18,3 ms a los 11,008 s del primer inicio hacia Escaleritas. No se repitió al reutilizar el perfil. En la tanda previa los cuatro recorridos entraron en presupuesto. Las diferencias entre salidas y la variabilidad observada con los [instrumentos de diagnóstico](#diagnóstico-del-atardecer-en-hoya) impiden atribuir el resultado completo a un solo cambio.
+
+## Coste y aspecto de la cabina y de los halos
+
+En las [capturas de diagnóstico](cabina-51.json) se compararon `793b81a` y `db7e01a` en el mismo Apple M2 Max. Las piezas opacas con el mismo acabado se agrupan por separado en el salpicadero, la salida de aire derecha, el volante y las dos manetas. El dibujo del cuero conserva las coordenadas de cada pieza antes de colocarla. Se mantienen independientes las etiquetas, los indicadores, las pantallas, las manos y las escobillas.
+
+En 75 vistas delanteras por versión en Hoya, las llamadas de dibujo de la cabina bajaron de **162 a 89 por imagen** con los mismos 69.920 triángulos. La cifra incluye los trazos y las etiquetas. Las líneas no se cuentan como triángulos. En otras vistas aumentan los triángulos enviados cuando una pieza oculta por el encuadre comparte grupo con otra visible. En una de las vistas laterales del salpicadero y volante aislados pasaron de 42.246 a 52.566.
+
+- La [prueba de visibilidad](../tools/dashboard-visibility.mjs) produjo el mismo resultado en las 405 posiciones de asiento, mirada, campo de visión y giro. La prueba aislada en Chrome abarcó 16 combinaciones a 1920 × 1080 con los coches 0, 7, 10 y 11 y cuatro posiciones de cámara y volante. Hubo hasta 109 píxeles diferentes por imagen y hasta 11 con algún canal distinto en más de tres niveles sobre 255. La diferencia máxima en un canal alcanzó 57. La raíz del error cuadrático medio no superó los 0,067 niveles.
+- En el filtro de halos, la interpolación lineal combina cada pareja de píxeles adyacentes a un mismo lado del centro. Se conservan los pesos de las trece posiciones. Con halos a 480 × 270 y dos pasadas se pasa de 3.369.600 a 1.814.400 lecturas de textura solicitadas por imagen. Es un recuento en el programa de sombreado. Las transacciones de memoria dependen de la GPU.
+- En tres orientaciones nocturnas de Pintor Felo Monzón se compararon los dos filtros sobre el mismo búfer de iluminación, antes del ajuste tonal y la refracción. En RGB lineal, el error máximo absoluto fue 0,000977 y la raíz del error cuadrático medio quedó por debajo de 0,000010. Repetir el filtro de referencia dio diferencias nulas en este búfer. La comparación de la imagen final con lluvia sí mostró diferencias al repetir la propia referencia.
+
+Se repitió el [diagnóstico reproducible](ingenieria.md#medir-la-cabina-y-los-halos) en `5582a43`. En 75 vistas en Hoya de día y otras 75 en Felo de noche se contaron 89 llamadas y 69.920 triángulos por imagen. La diferencia máxima de los tres ensayos de halo nocturno fue 0,000611.
+
+### Diagnóstico del atardecer en Hoya
+
+Las dos salidas se hicieron con [consultas de GPU e instrumentación de pantallas](ingenieria.md#medir-la-cabina-y-los-halos). Cada consulta de GPU cubre una pasada y se toma una muestra de cada cuatro. Los tiempos pueden solaparse y no deben sumarse.
+
+| Medida | Antes | Después |
+|---|---:|---:|
+| Trayecto y duración | 71 m en 73,742 s | 70 m en 73,312 s |
+| p95 de CPU de la cámara principal | 3,4 ms | 3,1 ms |
+| p95 de CPU de toda la escena | 8,0 ms | 7,5 ms |
+| Máximo de CPU de la escena | 10,0 ms | 11,2 ms |
+| p95 de GPU de la cámara principal | 15,138 ms | 13,573 ms |
+| Peor segundo | 119,75 FPS | 118,77 FPS |
+| Mayor intervalo | 10,5 ms | 17,7 ms |
+| Intervalos por encima de 16,77 ms | 0 de 8.849 | 1 de 8.799 |
+
+En la segunda salida el exceso apareció a los 20,534 s en un intervalo con actualización del mapa. En la primera hubo 19 coincidencias del reflejo de la calzada y la sonda de entorno. En la segunda hubo 356. La ráfaga a los 15,5 s de la serie anterior no se reprodujo en estos dos diagnósticos. La diferencia de cadencia entre cámaras y el cambio en la longitud recorrida limitan la atribución de los tiempos a las dos optimizaciones.
+
+## Peatón y rebajes en los pasillos de Guillermo
+
+El [recorrido de Hoya del Enamorado](palmas.md#dos-pasos-con-un-recorrido-continuo) mide 6,68 m sobre el paso exterior y sus márgenes, 4,295 m entre los puntos de espera interiores y 5,96 m en el paso de la fachada. En las [seis pruebas a 30 Hz](../tests/guillermo-parking.test.ts), con salida desde cada extremo, un coche, la posición del jugador o una guagua bloqueaban el segundo paso entre los segundos 7 y 21. El peatón mantuvo su identidad, dejó libres los dos pasos durante la conexión y se detuvo antes de entrar en la vía ocupada. Terminó a los 25,57 s o a los 26,10 s según el sentido. El mayor desplazamiento entre muestras fue de 4,37 cm. La guagua es un obstáculo de ensayo. No implica una línea regular por el aparcamiento.
+
+La primera prueba de la malla encontró hasta **48,8 cm de vacío bajo las pisadas** en los extremos. Al añadir los rebajes, el borde de la acera de Guillermo se superponía a la rampa exterior y elevaba parte del suelo hasta 7,7 cm. Se corrigieron la anchura del borde, la cara del labio y la subdivisión del plano inclinado. Las cuatro cámaras del [visor](../tools/park-front.mjs) se repitieron de día en Baja y Alta y con lluvia nocturna en Alta. En cada escena se midieron 12.498 posiciones en los triángulos del suelo. Se conservan las 10.756 comprobaciones anteriores.
+
+| Nuevos puntos en cada escena | Muestras | Mayor error absoluto |
+|---|---:|---:|
+| Dos líneas a 10 cm del centro de la marcha, sobre los pasos y sus extremos | 702 | 3,34 mm |
+| Dos líneas entre los pasos | 200 | 0,07 mm |
+| Rejilla de 21 × 20 en cada rebaje | 840 | 4,70 mm |
+
+Las máximas se redondean hacia arriba a centésimas de milímetro. Expresan el ajuste interno al [perfil modelado](../core/guillermo-parking.ts). La malla de terreno y las alturas de rebaje aún necesitan contraste externo.
+
+En 1.584 posiciones centradas, 33 por tramo y carrocería, ningún neumático chocó con el bordillo. Los [ensayos de los 30 rebajes](../tests/pilar-ramps.test.ts) incluyen los dos nuevos. Los doce coches tienen apoyo de las dos ruedas delanteras en el centro y colisión en la parte alta del lateral. Se comprobaron marcha inversa, adherencia en mojado y fracción de la huella en cada firme. Las pruebas estáticas en el eje no cubren la trayectoria de entrada en curva.
+
 ## Alta con el nuevo cuadro y los pasillos de Guillermo
 
 Ocho salidas en serie en un Apple M2 Max, el 30 de diciembre de 2026. La [compilación de producción](alta-50.json) `index-BUgOo4RO` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-49.json).

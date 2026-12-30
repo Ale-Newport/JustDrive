@@ -1074,7 +1074,7 @@ El eje era continuo en los dos vuelos históricos. En el más reciente, ocho hue
 
 ![Salida en dirección a la curva de la avenida con lluvia y faros](media/guillermo-salida-49.jpg)
 
-Quedan por contrastar la forma de la isleta bajo las copas, la posición del poste del STOP, el perfil transversal, la altura de los árboles y la acera exterior de la curva. El paso al sur del acceso y el resto del aparcamiento aún usan la geometría general de la red.
+Quedan por contrastar la forma de la isleta bajo las copas, la posición del poste del STOP, el perfil transversal, la altura de los árboles y la acera exterior de la curva. La intervención posterior detalla dos pasos, los rebajes y las primeras filas de plazas.
 
 ### Pasillos del aparcamiento de Guillermo Santana Rivero
 
@@ -1101,6 +1101,20 @@ La [geometría](../core/guillermo-parking.ts) une los cuatro cortes a los tramos
 .venv/bin/python geo/guillermo_parking.py --check
 node tools/park-front.mjs --saramago --jpeg diegoPilarPasillosPlan diegoPilarPasilloInterior diegoPilarPasilloExterior diegoPilarPasilloCruce
 ```
+
+### Dos pasos con un recorrido continuo
+
+En el [aparcamiento de Guillermo Santana Rivero](#pasillos-del-aparcamiento-de-guillermo-santana-rivero), una persona cruza por las cinco bandas, recorre la conexión entre los coches y comprueba el tráfico de nuevo antes de pisar el segundo paso. También hace el recorrido inverso. Los dos ejes son oblicuos entre sí. Para alcanzar el centro del segundo paso, la trayectoria gira al abandonar el primero y vuelve a girar al entrar en el segundo.
+
+| Desde la isleta | Hacia la fachada |
+|---|---|
+| ![Paso exterior con el peatón a mitad de camino](media/guillermo-exterior-51.jpg) | ![Paso interior con el nuevo rebaje frente a la fachada curva](media/guillermo-interior-51.jpg) |
+
+Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatro encuentros con la calzada se calculan sobre la red del juego. En el lado opuesto, la isleta une el rebaje con el acceso a la calle. Las franjas siguen las medidas del [vuelo más reciente](#acceso-al-aparcamiento-de-guillermo-santana-rivero). La anchura libre de 2,40 m, la cota del borde bajo de 18 mm, la meseta de 146 mm y el pavimento de advertencia de ambos rebajes son estimaciones. Hay que contrastar esos detalles, la prolongación de la acera, los extremos visibles junto al terreno y la fachada.
+
+![El mismo peatón sobre la conexión libre de coches en la prueba de lluvia nocturna](media/guillermo-enlace-51.jpg)
+
+Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
 ### Balcones y cristaleras
 

@@ -1736,6 +1736,19 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Medir la cabina y los halos
+
+La [prueba de cabina](../tools/study-cabin.mjs) usa una compilación efímera. En una vista de conducción cuenta las llamadas de dibujo de WebGL que pertenecen a la cabina y a la cámara principal durante 75 intervalos. Se incluyen líneas y rótulos. De noche compara adicionalmente el filtro de halos con la suma de las trece muestras originales. Se congela la imagen de entrada de cada orientación y se lee el mismo destino de media precisión para ambos filtros. La lectura se hace antes de la composición del parabrisas. Una segunda ejecución de referencia debe coincidir con la primera.
+
+```sh
+node --import tsx --test tests/cabin-trim.test.ts
+node tools/benchmark-desktop.mjs --study --cabin --moving
+node tools/benchmark-desktop.mjs --study --cabin --mall --night
+node tools/benchmark-desktop.mjs --moving --sunset --trace-gpu --trace-programs --trace-displays
+```
+
+La última orden estudia el tiempo de renderizado de Hoya en otra sesión con observación de CPU, GPU y texturas. La [comparación de costes e imágenes](pruebas.md#coste-y-aspecto-de-la-cabina-y-de-los-halos) distingue estas pruebas de las ocho salidas ordinarias. Con Vite activo en el puerto 5173 se puede repetir la matriz de visibilidad mediante `node tools/dashboard-visibility.mjs`.
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.
