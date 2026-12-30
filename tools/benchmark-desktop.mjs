@@ -1,6 +1,7 @@
 // Build dist first. Exercise two launches of one profile, then retire it.
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
+import { measureFrames } from "./frame-series.mjs";
 import { varyPrograms } from "./cold-shaders.mjs";
 import { beginStartupTrace, endStartupTrace } from "./startup-trace.mjs";
 const syncUploads = process.argv.includes("--sync-uploads");
@@ -685,31 +686,7 @@ for (const launch of study
         assert.match(await page.innerText("#cycle"), /Conductor/);
       }
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
-      const dt = times.slice(1).map((t, i) => t - times[i]);
-      assert.ok(dt.length && times.at(-1) - times[0] >= 1000);
-      // Start a one-second window on every frame. Include the first
-      // complete interval that crosses the boundary, even if it stalls.
-      let minRate = Infinity;
-      for (let i = 0, j = 1; i < times.length; i++) {
-        while (j < times.length && times[j] - times[i] < 1000) j++;
-        if (j === times.length) break;
-        minRate = Math.min(minRate, (1000 * (j - i)) / (times[j] - times[i]));
-      }
-      dt.sort((a, b) => a - b);
-      const percentile = (f) => +dt[Math.ceil(f * dt.length) - 1].toFixed(2);
-      const continuous = {
-        sizes,
-        frames: dt.length,
-        seconds: +((times.at(-1) - times[0]) / 1000).toFixed(3),
-        rate: +((1000 * dt.length) / (times.at(-1) - times[0])).toFixed(2),
-        minRate: +minRate.toFixed(2),
-        p95: percentile(0.95),
-        p99: percentile(0.99),
-        longest: percentile(1),
-        overBudget: dt.filter((t) => t > 1000 / 60 + 0.1).length,
-        over33: dt.filter((t) => t > 1000 / 30 + 0.1).length,
-        over50: dt.filter((t) => t > 50).length,
-      };
+      const continuous = measureFrames(times, sizes);
       console.log(JSON.stringify({ launch, continuous }));
       if (vary) {
         const varied = await page.evaluate(() => window.variedPrograms);
