@@ -190,3 +190,79 @@ test("Al perder eficacia térmica el pedal deja de sostener la pendiente y recup
       }
     }
 });
+
+test("el cable frena con par finito, bloquea y deja volver a girar las dos ruedas traseras", () => {
+  for (const [i, s] of cars.entries())
+    for (const direction of [1, -1])
+      for (const wet of [false, true]) {
+        const c = neutral(i);
+        c.v = direction * 14;
+        c.dist = 5;
+        for (const t of c.tyres) t.omega = c.v / s.wheel;
+        let n = 0;
+        for (; n < 90; n++) {
+          advance(c, lever, slope(0), wet);
+          for (const [j, t] of c.tyres.entries()) {
+            assert.ok(Math.hypot(t.force, t.lateral) <= t.grip * t.load + 1e-6);
+            if (j < 2) {
+              assert.equal(t.appliedBrake, 0);
+              continue;
+            }
+            assert.ok(
+              direction * t.omega >= 0 && t.appliedBrake <= s.mass * 3 + 1e-6,
+            );
+            if (n === 0)
+              assert.ok(
+                direction * t.omega > 0 &&
+                  Math.abs(t.omega) * s.wheel < 14 &&
+                  t.brakePower > 0,
+              );
+          }
+          if (c.tyres[2].omega === 0 && c.tyres[3].omega === 0) break;
+        }
+        // In reverse, dry tarmac and load transfer can keep a rear
+        // wheel turning against the cable. Add the hydraulic brake.
+        const combined = { ...lever, brake: 0.65 };
+        const both = n === 90;
+        if (both) {
+          assert.ok(!wet && direction < 0);
+          for (const t of c.tyres.slice(2))
+            assert.ok(t.brakePower > 0 && t.omega < 0);
+          for (; n < 135; n++) {
+            advance(c, combined, slope(0), wet);
+            if (!c.tyres[2].omega && !c.tyres[3].omega) break;
+          }
+        }
+        assert.ok(n > 1 && n < 135, s.name + " " + n);
+        advance(c, both ? combined : lever, slope(0), wet);
+        for (const t of c.tyres.slice(2)) {
+          assert.equal(t.omega + 0, 0);
+          assert.equal(t.brakePower, 0);
+        }
+        for (let k = 0; k < 12; k++)
+          advance(c, { ...lever, hand: false }, slope(0), wet);
+        for (const t of c.tyres.slice(2))
+          assert.ok(
+            t.omega * direction > 0 && (!both || t.appliedBrake < s.mass),
+          );
+      }
+});
+
+test("sin apoyo, el trabajo del freno de mano coincide con la pérdida de energía de rotación", () => {
+  for (const [i, s] of cars.entries())
+    for (const direction of [-1, 1]) {
+      const c = neutral(i);
+      c.v = 14 * direction;
+      c.dist = 5;
+      for (const t of c.tyres) t.omega = c.v / s.wheel;
+      const t = c.tyres[2];
+      t.sprung = t.hub = 0.052;
+      const rim = t.omega * s.wheel;
+      advance(c, lever, 0);
+      assert.ok(!t.load && !t.force && !t.lateral);
+      const end = t.omega * s.wheel;
+      const work = 0.5 * (15 + s.mass * 0.0019) * (rim ** 2 - end ** 2);
+      assert.ok(work > 0 && Math.abs(t.brakePower / 120 - work) < 1e-7);
+      assert.ok(Math.abs(t.angle * s.wheel - (rim + end) / 240) < 1e-7);
+    }
+});

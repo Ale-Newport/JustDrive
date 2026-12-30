@@ -1359,7 +1359,7 @@ export function advance(
       const speedRef = Math.max(2.4, Math.abs(longitudinal));
       const axle =
         s.drive === "4" ? 0.5 : Number(steering === (s.drive === "F"));
-      const rearLocked = u.hand && !steering;
+      const parkingBrake = u.hand && !steering;
       const service =
         ((brakeDemand - regen) * m * (steering ? brakeBias : 1 - brakeBias)) /
         2;
@@ -1391,10 +1391,10 @@ export function advance(
         longitudinal,
         s.wheel,
         nominal,
-        !rearLocked && u.brake > 0.01,
+        !parkingBrake && u.brake > 0.01,
       );
       if (tyre.valve) c.abs = true;
-      const brake = rearLocked ? m * 3 : modulated;
+      const brake = modulated + (parkingBrake ? m * 3 : 0);
       const demand = drive * axle * 0.5;
       const common = steering ? frontLimit : rearLimit;
       if (Math.abs(demand) > common && u.gas > 0.1) c.tc = true;
@@ -1402,7 +1402,7 @@ export function advance(
       // half-shaft torque. Limit the intervention, never redirect braking
       // torque into propulsion, and account for the drive work it absorbs.
       const powered =
-        u.gas > 0.1 && Math.sign(demand) === Math.sign(ratio) && !rearLocked;
+        u.gas > 0.1 && Math.sign(demand) === Math.sign(ratio) && !parkingBrake;
       const limit = powered
         ? Math.min(steering ? frontHigh : rearHigh, common + 0.31 * m * g)
         : common;
@@ -1430,36 +1430,43 @@ export function advance(
       // At zero angular speed a brake can hold the wheel, never drive it
       // backwards. Test static equilibrium with the road reaction included,
       // then solve the slipping branch only if brake torque is exhausted.
-      const locked = clamp(-stiffness * longitudinal, -reserve, reserve);
+      // Cable torque is finite even off the ground. As the rear tyre
+      // slides, relax its longitudinal peak towards kinetic friction.
+      const slide = parkingBrake
+        ? clamp(
+            (Math.abs(longitudinal) - Math.sign(longitudinal) * angular) /
+              speedRef -
+              0.12,
+            0,
+            0.88,
+          ) / 0.88
+        : 0;
+      const peak = reserve * (1 - 0.2 * slide);
+      // Keep sliding resistance down to the static capture speed on a ramp.
+      const locked = parkingBrake
+        ? -clamp(longitudinal / stopSpeed, -1, 1) * cap * 0.8
+        : clamp(-stiffness * longitudinal, -peak, peak);
       const residual = free - response * locked;
       const trial = free - Math.sign(residual) * brake * response;
-      const force =
-        Math.abs(residual) <= brake * response
-          ? locked
-          : clamp(
-              (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
-              -reserve,
-              reserve,
-            );
-      // Keep the sliding resistance up to the static capture speed.
-      // Fading it earlier can leave the car creeping forever on a ramp
-      // even with enough pedal force to stop and hold all four wheels.
-      const contact = rearLocked
-        ? -clamp(longitudinal / stopSpeed, -1, 1) * cap * 0.8
-        : force;
+      const held = Math.abs(residual) <= brake * response;
+      const contact = held
+        ? locked
+        : clamp(
+            (stiffness * (trial - longitudinal)) / (1 + stiffness * response),
+            -peak,
+            peak,
+          );
       const available = Math.sqrt(Math.max(0, cap * cap - contact * contact));
-      const lateral =
-        clamp(corner, -available, available) * (rearLocked ? 0.22 : 1);
       const circum = free - response * contact;
-      const next = rearLocked
-        ? 0
-        : Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
+      const next =
+        Math.sign(circum) * Math.max(0, Math.abs(circum) - brake * response);
+      const lateral =
+        clamp(corner, -available, available) *
+        (1 - 0.78 * (parkingBrake && held ? 1 : slide));
       // Energy dissipated at the rotor is the reacted torque times
       // angular travel, not the tyre-road work of a locked wheel.
       const speedAtRim = 0.5 * (Math.abs(angular) + Math.abs(next));
-      const reacted = rearLocked
-        ? 0
-        : Math.min(brake, Math.abs(circum) / response);
+      const reacted = Math.min(brake, Math.abs(circum) / response);
       tyre.appliedBrake = reacted;
       const generator = Math.min(electric, reacted);
       const effectiveMass = m * (steering ? 0.0065 : 0.0045);
@@ -1468,7 +1475,10 @@ export function advance(
       tyre.brakeTemp += (tyre.brakePower * dt) / (effectiveMass * 480);
       recovery += generator * speedAtRim;
       tyre.omega = next / s.wheel;
-      tyre.angle = (tyre.angle + dt * tyre.omega) % (2 * Math.PI);
+      const travel = parkingBrake
+        ? (0.5 * (angular + next)) / s.wheel
+        : tyre.omega;
+      tyre.angle = (tyre.angle + dt * travel) % (2 * Math.PI);
       tyre.slip = (next - longitudinal) / speedRef;
       tyre.force = contact;
       tyre.lateral = lateral;
