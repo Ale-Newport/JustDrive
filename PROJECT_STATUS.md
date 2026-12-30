@@ -26,6 +26,15 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Primer reflejo en Hoya y comprobación del parque
+
+Revisión de 30 de diciembre de 2026 con `index-C6AxmQ6C` y paquetes locales `0.5.0-dev.16f7fcd090`. La referencia visual de ETS2 y la estabilidad estricta de 60 FPS siguen pendientes.
+
+- [Hoya de noche](docs/pruebas.md#primer-reflejo-de-tráfico-en-hoya). Se adelantó a la carga la lectura de parámetros de las carrocerías. En el primer reflejo del coche 9496, el tiempo de dibujo de la primera pieza pasó de 25,5 y 20,4 ms a 0,3 ms en ambas repeticiones. `--trace-passes` distingue las primeras consultas de los programas nuevos.
+- En la [serie de ocho salidas](docs/pruebas.md#alta-tras-preparar-los-parámetros-de-las-carrocerías) en alta, tráfico alto y lluvia en el M2 Max se registraron 115,57 FPS de media, 97,91 en el peor segundo y un pico de 25,0 ms. Hubo 366 intervalos de más de 16,77 ms entre 39.868. Se mantuvo la resolución de 1920 × 1080 y no hubo enlaces de programas en marcha.
+- En la [GC-23](docs/pruebas.md#gc-23-tras-adelantar-la-consulta-de-materiales), la reserva completa dio 23 intervalos por encima del umbral entre 12.676 y picos de 17,6 y 25,0 ms hacia el sur y norte. Declarando 4 GiB en el mismo ordenador hubo 10 excesos entre 12.752 intervalos. Falta repetir con 4 GiB físicos y entrando desde otras vías.
+- El [visor local de Guillermo](docs/ingenieria.md#comparar-la-geometría-con-tres-vuelos) proyecta las 224 lamas y los 24 apoyos de la geometría del juego sobre tres vuelos del IGN. Se probaron los cuatro encuadres con cada vuelo a 375 y 1.280 píxeles. La identificación como pérgolas y las alturas siguen siendo interpretaciones.
+
 ### Corredor de la GC-23, mapa por calles y frenadas
 
 Revisión del 30 de diciembre de 2026 con `index-CkuZaWlW` y paquetes locales de pruebas `0.5.0-dev.c6f08e129c`. **Siguen pendientes los 60 FPS sin tirones en alta, la verificación en otros equipos y el contraste sobre el terreno.**

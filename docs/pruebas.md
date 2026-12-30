@@ -1,5 +1,43 @@
 # Validación de JustDrive
 
+## Alta tras preparar los parámetros de las carrocerías
+
+El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-C6AxmQ6C` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
+
+En 344,974 s se registraron **115,57 FPS de media y 97,91 FPS en el peor segundo**. Hubo 366 intervalos de más de 16,77 ms entre 39.868 (0,918 %), 0 por encima de 33,43 ms y 0 por encima de 50 ms. La escena se mantuvo a 1920 × 1080 en los ocho recorridos. Se enlazaron 0 programas gráficos durante la marcha. El [informe de medición](alta-46.json) conserva las distancias, las velocidades de muestra y los cinco intervalos más largos de cada pasada, incluidos los que caen entre dos muestras.
+
+| Salida | Carga en s | Metros | FPS medios | Peor segundo | P99 en ms | Pico en ms | Instante del pico en s | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Escaleritas, perfil nuevo | 8,363 | 156 | 115,93 | 97,91 | 16,7 | 17,7 | 17,766 | 17 |
+| Escaleritas, perfil reutilizado | 8,394 | 155 | 119,94 | 118,87 | 9,4 | 16,6 | 14,401 | 0 |
+| Doctor Juan Díaz Rodríguez, perfil nuevo | 9,319 | 68 | 116,56 | 106,95 | 16,7 | 17,7 | 8,650 | 14 |
+| Doctor Juan Díaz Rodríguez, perfil reutilizado | 9,198 | 68 | 119,42 | 113,91 | 9,4 | 16,8 | 11,300 | 1 |
+| Hoya del Enamorado de noche | 5,315 | 72 | 115,79 | 98,76 | 16,7 | 19,9 | 32,363 | 67 |
+| Pintor Felo Monzón de noche | 5,178 | 91 | 118,27 | 105,88 | 16,6 | 17,7 | 15,817 | 34 |
+| Hoya del Enamorado al atardecer | 5,533 | 72 | 115,40 | 98,58 | 16,8 | 24,9 | 17,338 | 88 |
+| Pintor Felo Monzón al atardecer | 5,155 | 88 | 110,39 | 98,98 | 17,2 | 25,0 | 17,375 | 145 |
+
+La media divide el total de intervalos por el tiempo total de marcha. Las salidas urbanas y las dos primeras bocas son recorridos cortos. Los ensayos continuos de más de 600 m por la GC-23 se presentan por separado. Quedan excesos respecto al objetivo estricto de 60 FPS sin tirones. Las medidas de una sola máquina con otros procesos activos no permiten atribuir a la aplicación cada intervalo aislado ni asegurar el resultado en otro equipo.
+
+La salida de Hoya de noche tuvo un pico de 19,9 ms, a los 32,363 s. En la serie anterior se habían medido 33,3 ms a los 4,888 s. El [estudio del primer reflejo](#primer-reflejo-de-tráfico-en-hoya) separa las pausas de consulta al controlador del resto del dibujo.
+
+El intervalo más largo de esta serie se registró en Pintor Felo Monzón al atardecer a los 17,375 s. El peor segundo comenzó a los 13,591 s en Escaleritas de noche. Las pruebas del visor del parque en Chrome con GPU desactivada coincidieron con el cambio de perfil de Doctor Juan Díaz Rodríguez. El ordenador mantuvo otras aplicaciones abiertas.
+
+## GC-23 tras adelantar la consulta de materiales
+
+El 30 de diciembre de 2026 se volvió a probar el corredor en ambos sentidos con la compilación `index-C6AxmQ6C`. El coche siguió los once ejes mediante dirección y pedales. Se atravesaron los dos pasos inferiores sin reinicios ni colisiones. Los [registros del diagnóstico](gc23-corredor-46.json) conservan la geometría, los cambios de sector, los tiempos y las lecturas de memoria. El equipo fue el M2 Max en Electron 45.8.2, en alta, con tráfico alto y lluvia a las 22:38.
+
+| Reserva | Sentido | Carga en s | Intervalos | Media en FPS | Peor segundo | P99 en ms | Pico en ms | >16,77 ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Completa | Sur, 628 m | 8,555 | 6.291 | 119,79 | 116,88 | 9,4 | 17,6 | 4 |
+| Completa | Norte, 649 m | 9,171 | 6.385 | 117,88 | 93,99 | 16,6 | 25,0 | 19 |
+| 280 m | Sur, 628 m | 5,754 | 6.280 | 119,98 | 118,88 | 9,4 | 16,6 | 0 |
+| 280 m | Norte, 649 m | 6,647 | 6.472 | 119,15 | 103,99 | 9,4 | 17,7 | 10 |
+
+Con la reserva completa hubo 23 intervalos por encima de 16,77 ms entre 12.676. Los picos del primer ensayo anterior a estas mejoras de la GC-23 eran 135,5 ms al sur y 150,6 ms al norte. Los cambios incluyen la preparación del corredor al inicio, el reparto del cálculo del terreno, la preparación de los coches y el adelanto de las consultas al controlador. Las diferencias entre pasadas incluyen variaciones de carga y no se pueden atribuir por completo a un cambio concreto.
+
+La reserva de 280 m se obtuvo cambiando la memoria declarada de 32 a 4 GiB en el mismo Mac. Hubo 10 intervalos por encima del umbral entre 12.752. La prueba simula la selección de sectores, con menor detalle posible a distancia. Sigue pendiente medir en un equipo con 4 GiB físicos. Los cuatro recorridos conservaron 1920 × 1080 y no enlazaron programas nuevos en marcha.
+
 ## Primer reflejo de tráfico en Hoya
 
 En Hoya del Enamorado, el mayor intervalo de la [serie anterior](alta-45.json) alcanzó 33,3 ms de noche, a los 4,888 s. En una repetición instrumentada, hacia los 7,22 m, dibujar una cara del mapa de reflejos consumió 28,8 ms de los 33,5 ms de CPU del dibujo. El alta del coche 9496, cuatro fotogramas antes, había tardado 0,5 ms. Se identificó la primera pieza que llegaba al reflejo por su pertenencia al coche y por sus 5.970 vértices.
