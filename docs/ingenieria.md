@@ -1723,6 +1723,19 @@ node --import tsx tools/guillermo-turn-view.mjs
 
 La primera orden comprueba los 48 giros con los datos del mundo preparados para las pruebas. La segunda verifica la huella de `.cache/guillermo-acceso.jpg` y genera `.cache/giros.html`. Abre ese archivo local para seleccionar coche, sentido y agua. Puedes ocultar la ortofoto o la geometría, seguir el coche y recorrer el tiempo con el teclado. El [visor](../tools/guillermo-turn.html) interpola muestras de posición, orientación y ángulo de las ruedas delanteras cada 50 ms y la muestra final. Las comprobaciones de bordillos, pintura, parada y márgenes usan todos los pasos de la simulación.
 
+En la vista **Aparcamiento** se comparan las dos filas, las siluetas de los coches simulados y los dos pasos interiores con la ortofoto. **Cruce** encuadra la maniobra y **Seguir coche** permite inspeccionar la posición de las ruedas. Desactiva **Geometría** para ver la ocupación que había en el vuelo. La marca de detención sobre el firme actual puede haber cambiado desde la captura.
+
+## Medir las cargas del cuadro y el mapa
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs --trace-displays
+```
+
+El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de diagnóstico. En Alta reconoce los lienzos de 1024 × 384 y 1024 × 600 en las llamadas a `texImage2D` y `texSubImage2D`. Suma el tiempo de envío en CPU dentro de cada intervalo de animación. Clasifica los intervalos en cuatro grupos según se haya enviado el cuadro, el mapa, ambos o ninguno. Se ignoran los dos extremos incompletos. El campo `both` cuenta intervalos con los dos lienzos distintos y `maxPixels` recoge el pico de píxeles enviados en un intervalo. Los percentiles de `uploadMs` toman la posición inferior sobre los intervalos con envío.
+
+El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.

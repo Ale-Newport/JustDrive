@@ -1,0 +1,125 @@
+[
+  {
+    "revision": "index-BG7vv7ZN",
+    "frames": 7792,
+    "seconds": 64.901,
+    "distance": 88,
+    "panel": 778,
+    "navigation": 778,
+    "both": 778,
+    "maxPixels": 1007616,
+    "uploadMs": {
+      "median": 0.1,
+      "p95": 0.5,
+      "p99": 0.6,
+      "peak": 1.5
+    },
+    "overBudget": 0,
+    "minRate": 119.64,
+    "peakIntervalMs": 13.7,
+    "intervals": {
+      "none": {
+        "frames": 7014,
+        "overBudget": 0,
+        "peakMs": 13.7
+      },
+      "panel": {
+        "frames": 0,
+        "overBudget": 0,
+        "peakMs": 0
+      },
+      "navigation": {
+        "frames": 0,
+        "overBudget": 0,
+        "peakMs": 0
+      },
+      "both": {
+        "frames": 778,
+        "overBudget": 0,
+        "peakMs": 10.5
+      }
+    }
+  },
+  {
+    "revision": "index-CWU8oLZy",
+    "frames": 7754,
+    "seconds": 64.639,
+    "distance": 88,
+    "panel": 758,
+    "navigation": 762,
+    "both": 5,
+    "maxPixels": 1007616,
+    "uploadMs": {
+      "median": 0.1,
+      "p95": 0.2,
+      "p99": 0.6,
+      "peak": 1.5
+    },
+    "overBudget": 1,
+    "minRate": 117.81,
+    "peakIntervalMs": 17.5,
+    "intervals": {
+      "none": {
+        "frames": 6239,
+        "overBudget": 1,
+        "peakMs": 17.5
+      },
+      "panel": {
+        "frames": 753,
+        "overBudget": 0,
+        "peakMs": 16.7
+      },
+      "navigation": {
+        "frames": 757,
+        "overBudget": 0,
+        "peakMs": 10.4
+      },
+      "both": {
+        "frames": 5,
+        "overBudget": 0,
+        "peakMs": 10.3
+      }
+    }
+  },
+  {
+    "revision": "index-BUgOo4RO",
+    "frames": 7784,
+    "seconds": 64.872,
+    "distance": 90,
+    "panel": 775,
+    "navigation": 775,
+    "both": 1,
+    "maxPixels": 1007616,
+    "uploadMs": {
+      "median": 0.1,
+      "p95": 0.2,
+      "p99": 0.6,
+      "peak": 1.4
+    },
+    "intervals": {
+      "none": {
+        "frames": 6235,
+        "overBudget": 0,
+        "peakMs": 10.4
+      },
+      "panel": {
+        "frames": 774,
+        "overBudget": 0,
+        "peakMs": 10.4
+      },
+      "navigation": {
+        "frames": 774,
+        "overBudget": 0,
+        "peakMs": 15
+      },
+      "both": {
+        "frames": 1,
+        "overBudget": 0,
+        "peakMs": 9.1
+      }
+    },
+    "overBudget": 0,
+    "minRate": 118.76,
+    "peakIntervalMs": 15
+  }
+]

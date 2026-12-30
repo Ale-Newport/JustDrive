@@ -1,5 +1,68 @@
 # Validación de JustDrive
 
+## Alta con el nuevo cuadro y los pasillos de Guillermo
+
+Ocho salidas en serie en un Apple M2 Max, el 30 de diciembre de 2026. La [compilación de producción](alta-50.json) `index-BUgOo4RO` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-49.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 | 119,76 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Escaleritas · repetición | 119,99 | 119,72 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120,01 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,97 | 119,3 | 10,3 ms | 11,8 ms | 0 | 0 |
+| Hoya del Enamorado · noche | 119,99 | 118,3 | 10,4 ms | 12,3 ms | 0 | 0 |
+| Pintor Felo Monzón · noche | 117,42 | 101,9 | 16,7 ms | 18,6 ms | 69 | 127 |
+| Hoya del Enamorado · atardecer | 102,55 | 82,6 | 18,1 ms | 25,6 ms | 397 | 458 |
+| Pintor Felo Monzón · atardecer | 119,97 | 118,76 | 10,4 ms | 18 ms | 1 | 11 |
+
+En 343,669 s se registraron **115,75 FPS de media y 82,6 en el peor segundo**. De 39.781 intervalos, 467 (1,174 %) superaron 16,77 ms. Ninguno superó 33,43 ms. El intervalo máximo fue de 25,6 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+Los cuatro recorridos cortos de la GC-23 y Hoya de noche cumplieron el presupuesto en esta tanda. El máximo de la repetición al norte subió de 10,4 a 11,8 ms. En Felo de noche el máximo bajó de 49,1 a 18,6 ms y se produjo a los 60,895 s. En Hoya al atardecer se concentraron 397 de los 467 excesos, con el peor segundo a partir de 15,487 s y el mayor intervalo a los 47,779 s. El objetivo estricto sigue abierto. Estas salidas varían entre intentos y la comparación no aísla el efecto de la nueva cadencia del cuadro.
+
+## Cuadro de instrumentos y navegador en Felo
+
+El [cuadro](../apps/web/cockpit.ts) conserva en memoria las escalas a la resolución de cada pantalla y dibuja encima las agujas, indicadores y lecturas. El [reloj de actualización](../apps/web/instrument-clock.ts) separa 40 ms las dos primeras renovaciones. El periodo nominal de cada pantalla sigue siendo 80 ms. Si un fotograma llega tarde y ambas están pendientes, se envían juntas y se recupera el desfase. Al volver a cabina se muestra la lectura actual y al salir de la marcha atrás se recupera el mapa sin espera.
+
+![Cuadro en Alta, a 54 km/h y 2300 rpm](media/cuadro-50.png)
+
+Se ensayaron los doce coches con dos resoluciones del cuadro, 405 posiciones de visibilidad y el paso de D1 a R y vuelta a D1 de día y de noche. Se corrigió la comprobación de la letra de marcha atrás, que leía coordenadas de la resolución inferior en el lienzo grande. La [prueba de cadencia](../tests/instrument-clock.test.ts) incluye saltos de tiempo y frecuencias de 30, 60, 90, 120 y 144 Hz.
+
+Dos [salidas de diagnóstico](consola-50.json) de 88 m en Pintor Felo Monzón, con lluvia de 3 mm, tráfico alto, 1920 × 1080 y 22:38 en el simulador, en el Apple M2 Max. Cada fila corresponde a una ejecución con el observador de WebGL activo en Electron 45.8.2. La segunda incluye el cambio de la consola y es anterior al nuevo aparcamiento.
+
+| Versión | Intervalos | Cuadro | Mapa | Ambos en el mismo intervalo | p95 de envío | p99 | Mayor intervalo |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `index-BG7vv7ZN` | 7.792 | 778 | 778 | 778 | 0,5 ms | 0,6 ms | 13,7 ms |
+| `index-CWU8oLZy` | 7.754 | 758 | 762 | 5 | 0,2 ms | 0,6 ms | 17,5 ms |
+
+El tiempo de envío suma el coste en CPU de las llamadas de transferencia de estos dos lienzos dentro de cada intervalo afectado. El máximo quedó en 1,5 ms. En la segunda salida hubo un exceso de presupuesto frente a cero en la primera, en un intervalo sin transferencia de las dos pantallas. El peor segundo pasó de 119,64 a 117,81 FPS. La menor coincidencia de las cargas está medida. Estas dos salidas no demuestran una mejora de FPS ni explican los picos anteriores de Felo.
+
+Una tercera salida de 90 m en `index-BUgOo4RO` verificó el [observador reproducible](ingenieria.md#medir-las-cargas-del-cuadro-y-el-mapa). En 7.784 intervalos hubo 775 envíos de cada pantalla y una sola coincidencia. El p95 fue de 0,2 ms, el p99 de 0,6 ms y el máximo de envío de 1,4 ms. El mayor intervalo entre fotogramas fue de 15 ms. Esta salida también se excluye de las ocho ordinarias.
+
+## Pasos y bordillos del aparcamiento de Guillermo
+
+En los [dos pasillos](palmas.md#pasillos-del-aparcamiento-de-guillermo-santana-rivero), el trazado de cada paso determina las huellas, la solicitud de paso y el margen usado al ceder. La franja posterior de cada fila de plazas tiene dos caras. Al probar una rueda a 3 cm de la cara próxima, la opuesta también podía actuar y empujar en dirección equivocada. Ahora cada cara solo actúa hasta el centro del separador. Se comprueban los dos lados de ambos tramos con las doce carrocerías.
+
+- La [prueba de circulación](../tests/guillermo-parking.test.ts) recorrió las dos barras con doce modelos en seco y con 3 mm de agua. En las 48 pasadas a 120 Hz, con entrada a 1,9 m/s, las 192 huellas alcanzaron cobertura total sobre pintura y recuperaron asfalto antes de las franjas. Los ejes llegaron con 1,342 a 1,717 s de diferencia. Son resultados del modelo.
+- En ambas esperas se mantuvo el paso bloqueado 12 s y se comprobó que la persona cruzaba después, con la reserva de paso activa. El ensayo trata cada pasillo por separado. Queda enlazar el recorrido completo a través del desnivel y contrastar las prioridades en la calle.
+- La distancia mínima en planta entre las carrocerías aparcadas fue de 0,722 m, con 0,169 m hasta el rectángulo de calzada de 3,90 m más próximo. Las plazas bajo los coches se han interpolado.
+- La [sonda sobre los triángulos](../tools/check-guillermo.mjs) revisó 10.756 posiciones por escena en Chrome en Baja y Alta de día y en Alta de noche con lluvia. Hubo 834 muestras en los pasos y barras, 798 en sus huecos de asfalto, 2.760 en las divisiones de las plazas, 495 en la conexión y 80 en los separadores. Errores absolutos máximos de 4,49, 1,60, 3,44, 1,48 y 6,73 mm, respectivamente. Son diferencias entre superficies virtuales. En la primera comprobación de la escena completa, tres alcorques de OpenStreetMap se confundieron con el pavimento en Alta. Se identificaron sus rejillas conservando las tolerancias.
+
+### Revisión de los giros hacia Guillermo
+
+La [aproximación anterior](#giros-desde-el-aparcamiento-de-guillermo) a la derecha empezaba con las ruedas sobre el nuevo separador en los doce coches. El primer fallo acumuló 44 pasos de simulación con contacto. Se conserva esa posición en una [prueba de regresión](../tools/guillermo-turn.test.mjs). Ahora el ensayo sitúa la trasera de cada modelo delante del bordillo y comienza el giro derecho a 1 m/s por el menor espacio disponible. El izquierdo sigue empezando a 1,9 m/s. La modificación afecta al conductor de prueba.
+
+| Giro | Ejecuciones en seco y lluvia | Distancia al STOP al parar | Margen adicional |
+|---|---:|---:|---|
+| Izquierda | 24 | 1,013 a 1,205 m | Parada entre 0,958 y 1,051 m antes de la línea del paso |
+| Derecha | 24 | 0,871 a 1,214 m | Al menos 0,282 m hasta el eje de la calle |
+
+En las 48 salidas no hubo contacto de rueda con bordillos. Durante la aproximación, el muestreo de las carrocerías cada 50 ms dio un margen mínimo de 8,45 cm frente al separador y los estacionados. Es un margen estrecho que requiere pruebas con posiciones desplazadas. El [visor local](../tools/guillermo-turn-view.mjs) incorpora las nuevas divisiones y la pintura de ambos pasos. Se comprobaron los 48 recorridos y los encuadres de aparcamiento, cruce y seguimiento en Chrome, Firefox y WebKit con anchos de 1360 y 390 píxeles.
+
+```sh
+node --import tsx --test tests/guillermo-parking.test.ts tools/guillermo-mesh.test.mjs tools/guillermo-turn.test.mjs
+node --import tsx tools/guillermo-turn-view.mjs .cache/giros.html
+```
+
 ## Alta en la revisión del acceso de Guillermo
 
 Ocho salidas con la [compilación de producción](alta-49.json) `index-BG7vv7ZN` del 30 de diciembre de 2026. Se empleó el [mismo protocolo](ingenieria.md#repetir-las-ocho-mediciones-en-alta) en un Apple M2 Max, Electron 45.8.2, tráfico alto y lluvia con 3 mm de agua al inicio. En la GC-23 se repite el arranque en el mismo perfil. En Hoya y Felo se conduce de noche y al atardecer. El reloj del compositor incluye las esperas fuera del dibujo.

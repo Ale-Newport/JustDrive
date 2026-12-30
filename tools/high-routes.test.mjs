@@ -67,7 +67,11 @@ test("Escaleritas requiere ambos perfiles, un recorrido suficiente y un informe 
 
 test("La serie normal excluye trazas internas, fuentes modificadas y salidas con otros ajustes", () => {
   const rows = [...pass("new"), ...pass("reuse")];
-  for (const record of [{ passes: {} }, { varied: { vertex: 69 } }])
+  for (const record of [
+    { passes: {} },
+    { displays: {} },
+    { varied: { vertex: 69 } },
+  ])
     assert.throws(() => readLaunches(log([...rows, record]), routes[0]));
   rows.find((r) => r.quality).quality = 1;
   assert.throws(() => readLaunches(log(rows), routes[0]));

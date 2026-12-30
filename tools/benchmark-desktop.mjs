@@ -31,6 +31,12 @@ if (shortWindow) assert.ok(through && !process.argv.includes("--low"));
 const tracePasses =
   through || traceGPU || process.argv.includes("--trace-passes");
 const vary = process.argv.includes("--vary-programs");
+const traceDisplays = process.argv.includes("--trace-displays");
+if (traceDisplays)
+  assert.ok(
+    crawl && !process.argv.includes("--low"),
+    "Usa --trace-displays con --crawl o --sunset en Alta",
+  );
 const traceFrames =
   vary ||
   minute ||
@@ -523,6 +529,7 @@ for (const launch of study
         }
         token = requestAnimationFrame(tick);
         window.routeStart = () => times[0];
+        window.routeFrame = () => times.length;
         window.routeSeconds = () =>
           times.length ? (times.at(-1) - times[0]) / 1000 : 0;
         window.routeTrace = () => {
@@ -530,6 +537,10 @@ for (const launch of study
           return { times, sizes: [...sizes] };
         };
       });
+    if (traceDisplays)
+      await page.evaluate(
+        (await import("./display-uploads.mjs")).beginDisplayTrace,
+      );
     if (tracePasses)
       await page.evaluate(
         (await import("./scene-study.mjs")).instrumentPasses,
@@ -705,6 +716,13 @@ for (const launch of study
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       const continuous = measureFrames(times, sizes);
       console.log(JSON.stringify({ launch, continuous }));
+      if (traceDisplays) {
+        const { displaySummary } = await import("./display-uploads.mjs");
+        const records = await page.evaluate(() => window.endDisplayTrace());
+        console.log(
+          JSON.stringify({ launch, displays: displaySummary(times, records) }),
+        );
+      }
       if (vary) {
         const varied = await page.evaluate(() => window.variedPrograms);
         assert.ok(varied.vertex && varied.fragment);

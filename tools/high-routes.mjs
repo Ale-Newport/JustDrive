@@ -24,7 +24,10 @@ export function readLaunches(log, [start, flags]) {
     .split(/\r?\n/)
     .filter((l) => l.startsWith("{"))
     .map((s) => JSON.parse(s));
-  assert.ok(!rows.some((r) => r.varied || r.passes), "Traza de diagnóstico");
+  assert.ok(
+    !rows.some((r) => r.varied || r.passes || r.displays),
+    "Traza de diagnóstico",
+  );
   const launches = tunnel ? ["new", "reuse"] : ["new"];
   assert.equal(rows.filter((r) => r.continuous).length, launches.length, start);
   return launches.map((launch) => {
