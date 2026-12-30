@@ -1,5 +1,6 @@
 import * as T from "three";
 import { rng, type Point } from "../../core/network.ts";
+import { step } from "../../core/vehicle.ts";
 import { fallSpeed, maxSpans, type RainCover } from "../../core/rainfall.ts";
 
 import {
@@ -517,15 +518,19 @@ export class WetReflection {
     probe: boolean | undefined,
     limited: boolean,
   ) {
-    if (
-      dt <= 0 ||
-      dt > 0.018 ||
-      this.quality !== 2 ||
-      limited ||
-      this.updated === t
-    )
-      return 0;
+    if (dt < 0 || dt > 0.018 || this.quality !== 2 || limited) return 0;
+    // At 120 Hz the compositor can present the same physics tick twice
+    // and then jump two ticks. The second presentation has no cube work.
+    // Use it for one *other* pane already near its deadline. Never draw
+    // the same pane again or touch camera invalidation on a seek.
+    if (dt === 0)
+      return t > 0 && this.updated >= 0 && probe === false ? 2 * step : 0;
+    if (this.updated === t) return 0;
     if (!probe && dt <= 0.009) return 2 * dt;
+    // A missed tick can bring both the road and cube due together.
+    // Anticipate one mirror only when the road is within that window.
+    if (dt <= 0.009 && t + 2 * dt - this.updated >= this.period(limited))
+      return 2 * dt;
     return t + dt - this.updated >= this.period(limited) ? dt : 0;
   }
 }

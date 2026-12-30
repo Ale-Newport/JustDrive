@@ -422,7 +422,8 @@ test("Retrovisores · alterna las pasadas manteniendo el período máximo y cubr
 
 test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada imagen incluso al saltar fotogramas", (t) => {
   for (const hz of [60, 120, 90, 144, 30])
-    for (const uneven of [false, true]) {
+    for (const cadence of ["regular", "stalls", "repeated"]) {
+      if (cadence === "repeated" && hz !== 120) continue;
       const { cam, updates } = mirrorRig(),
         wet = new WetReflection(2),
         cube = new StreetReflections(2, true);
@@ -444,8 +445,11 @@ test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada im
         overlap = 0,
         heavy = 0;
       const seen = new Map<number, number>();
-      for (let i = 0; i < hz * 5; i++) {
-        if (uneven && i % 37 === 0) tick += 3;
+      const repeated = cadence === "repeated";
+      let paneDraws = 0;
+      for (let i = 0; i < hz * (repeated ? 10 : 5); i++) {
+        if (cadence === "stalls" && i % 37 === 0) tick += 3;
+        if (repeated) tick = (i * 37) % 201 < 15 ? -1 : 0;
         const time = 1 + Math.floor((i * 120) / hz + tick) / 120;
         const dt = time - last;
         root.position.x = -time * 4;
@@ -476,7 +480,11 @@ test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada im
           if (probe && roadDraw) overlap++;
           if (+probe + +roadDraw + list.length >= 3) heavy++;
         }
-        for (const side of list) seen.set(side, time);
+        paneDraws += list.length;
+        for (const side of list) {
+          assert.notEqual(seen.get(side), time);
+          seen.set(side, time);
+        }
         for (const side of mirrors)
           assert.ok(time - seen.get(side)! < 0.060001);
         if (roadDraw) road = time;
@@ -485,10 +493,15 @@ test("Al alternar calzada, carrocería y espejos se mantiene el plazo de cada im
         assert.ok(gl.shadowMap.autoUpdate && body.visible);
         last = time;
       }
-      if (hz === 120 && !uneven) {
-        t.diagnostic(JSON.stringify({ overlap, heavy }));
+      if (hz === 120)
+        t.diagnostic(JSON.stringify({ cadence, overlap, heavy, paneDraws }));
+      if (hz === 120 && cadence === "regular") {
         assert.equal(overlap, 0);
         assert.equal(heavy, 0);
+      }
+      if (repeated) {
+        assert.ok(heavy <= 3);
+        assert.ok(paneDraws <= 520);
       }
       cube.dispose();
       wet.dispose();
