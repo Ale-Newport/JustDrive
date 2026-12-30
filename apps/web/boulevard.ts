@@ -224,6 +224,7 @@ export function commercialStreet(
   road: Batch,
   asphalt: number,
   posts?: Trunk[],
+  detail = true,
 ) {
   for (const [index, r] of boulevards.entries()) {
     const towards = joinsAtEnd(index);
@@ -379,17 +380,95 @@ export function commercialStreet(
       if (!owns(u)) continue;
       const pole = (d: number, h: number) =>
         pos(u, -kerbWidth(r, u, -1) - 0.66 + d, h);
-      member(props, pole(0, 0), pole(0, 8.35), 0.121, 0.121, 0x57616a);
-      member(props, pole(0, 8.25), pole(2.4, 8.8), 0.085, 0.085, 0x56606a);
-      member(props, pole(2, 8.74), pole(3.2, 8.74), 0.38, 0.14, 0x525b60);
+      // Keep the existing spacing, projection and optical centre on
+      // both carriageways. The base follows the median, the head is level.
+      const base = pole(0, 0)[1];
+      const head = pole(2.7, 8.53)[1];
+      const atHead = (d: number, h: number): V => {
+        const [x, , z] = pole(d, 0);
+        return [x, head + h, z];
+      };
+      props.post(
+        pole(0, 0),
+        pole(0, 8.29),
+        0.099,
+        0.054,
+        0x626e74,
+        detail ? 10 : 6,
+      );
+      if (detail) {
+        props.post(pole(0, 0.1), pole(0, 0.63), 0.158, 0.131, 0x424f52, 10);
+        props.post(pole(0, 0.63), pole(0, 0.72), 0.139, 0.094, 0x879293, 10);
+        member(
+          props,
+          pole(-0.035, 0.85),
+          pole(-0.035, 1.34),
+          0.141,
+          0.135,
+          0x475254,
+        );
+        member(
+          props,
+          pole(-0.044, 0.88),
+          pole(-0.044, 1.31),
+          0.129,
+          0.134,
+          0x76817f,
+        );
+        props.post(pole(0, 7.89), pole(0, 8.31), 0.074, 0.074, 0x434d52, 10);
+      }
+      const root = 8.24 + base - head;
+      const arm = (t: number) =>
+        atHead(2.4 * t, root + (0.26 - root) * (2 * t - t * t));
+      const n = detail ? 6 : 1;
+      for (let j = 0; j < n; j++)
+        member(props, arm(j / n), arm((j + 1) / n), 0.084, 0.08, 0x687379);
       member(
         props,
-        pole(2.21, 8.66),
-        pole(3.16, 8.66),
-        0.32,
-        0.032,
+        atHead(2, 0.202),
+        atHead(3.24, 0.202),
+        0.395,
+        0.12,
+        0x48565c,
+      );
+      member(
+        props,
+        atHead(2.185, 0.127),
+        atHead(3.174, 0.127),
+        0.305,
+        0.03,
         streetLens(0xffedc4),
       );
+      if (detail) {
+        member(
+          props,
+          atHead(2.04, 0.271),
+          atHead(3.01, 0.271),
+          0.33,
+          0.047,
+          0x728086,
+        );
+        for (let j = 0; j < 7; j++) {
+          const d = 2.11 + 0.084 * j;
+          member(
+            props,
+            atHead(d, 0.303),
+            atHead(d + 0.024, 0.303),
+            0.29,
+            0.033,
+            0x546265,
+          );
+        }
+        for (const d of [2.508, 2.85])
+          member(
+            props,
+            atHead(d, 0.11),
+            atHead(d + 0.028, 0.11),
+            0.319,
+            0.02,
+            0x374245,
+          );
+      }
       props.lamps.push(pole(2.7, 8.53));
     }
     for (const s of r.stops) {

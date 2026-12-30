@@ -1,3 +1,4 @@
+import { GallerySigns } from "./gallery-signs.ts";
 import type { Barrier } from "./road-furniture.ts";
 import { streetLens } from "./street-lighting.ts";
 import { canopyPosts, onShopWalk } from "./shop-walk.ts";
@@ -426,6 +427,7 @@ export function curtain(
   detail: boolean,
   south: boolean,
   net?: Network,
+  signs?: GallerySigns,
 ) {
   const { w, f, dx, dz } = wall;
   const n = Math.max(1, Math.round(w / (detail ? 2.16 : 4.7)));
@@ -512,7 +514,10 @@ export function curtain(
       );
     }
   }
-  if (detail) for (const d of doors) shopDoor(b, f, d.u, d.floor);
+  if (detail) {
+    for (const d of doors) shopDoor(b, f, d.u, d.floor);
+    signs?.add(b, wall, doors);
+  }
   member(
     b,
     f(0, high - 0.39, 0.14),
@@ -541,6 +546,7 @@ export function shoppingCenter(
 ) {
   const plot = plan.plots[index];
   const north = index === 0;
+  const signs = detail ? new GallerySigns(!north) : undefined;
   const ground = north
     ? net.height(45255.1, 11999)
     : net.height(45195.9, 12144.8);
@@ -558,7 +564,16 @@ export function shoppingCenter(
     );
     for (const wall of street) {
       if (wall.nx > 0.25 && wall.w > 2.7) {
-        curtain(b, wall, ground - 3.1, ground + storey, detail, false, net);
+        curtain(
+          b,
+          wall,
+          ground - 3.1,
+          ground + storey,
+          detail,
+          false,
+          net,
+          signs,
+        );
         entrance(b, net, wall, ground + 3.99, 2.77, detail, columns);
         if (wall.w > 38 && wall.nx > 0.84) {
           member(
@@ -673,7 +688,7 @@ export function shoppingCenter(
       if (w < 1.6) continue;
       if (nx > 0.62) {
         const mid = high - 11.7;
-        curtain(b, wall, ground - 6, mid, detail, true, net);
+        curtain(b, wall, ground - 6, mid, detail, true, net, signs);
         if (w < 30) entrance(b, net, wall, mid - 0.74, 2.67, detail, columns);
         const n = Math.ceil(w / 2.95);
         for (let j = 0; j < n; j++) {
@@ -829,6 +844,7 @@ export function shoppingCenter(
     for (const [x, z, r] of plan.domes)
       dome(b, x, z, r, ground + plan.wings[0].height);
   }
+  signs?.mount(group);
 }
 
 // Covered walkways from the two separate OSM roof outlines. Only the posts

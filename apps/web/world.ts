@@ -140,6 +140,7 @@ import { buildUpperRoad, upperParking } from "./alferez-sur.ts";
 import { upperResidence, upperFinish } from "./hoya-alta.ts";
 import { buildPlot, buildUpperPlot, plotShader } from "./hoya-plot.ts";
 import { privateFrontage } from "./hoya-private.ts";
+import { serviceApron } from "./hoya-service.ts";
 import { hoyaAxis } from "./hoya-axis.ts";
 import { coversAxis } from "../../core/hoya-axis.ts";
 import { podium, upperFloors } from "./ballena.ts";
@@ -333,6 +334,7 @@ import {
   frontage,
   balconyTrim,
   balconyShade,
+  shutterFrame,
   hoyaBlock,
   parkApron,
   roofDetails,
@@ -1825,6 +1827,8 @@ export function building(
               0x6a645b,
             );
         }
+        // Keep the blind slats contiguous with the window for both LODs.
+        if (inset) shutterFrame(b, f, x, y, sign, reveal, drop);
         for (const side of [-0.78, 0.78]) {
           b.quad(
             f(x + side, y - 0.07, inset ? -0.211 * sign : 0),
@@ -2869,6 +2873,7 @@ export class World {
         commercial,
         this.wet ? 0x343b40 : asphalt,
         trees,
+        this.quality > 0,
       );
     const schoolRoad =
       Math.abs(originX + 80 - 45993) < 175 &&
@@ -3460,6 +3465,11 @@ export class World {
           );
         return drop + 0.16 * Math.min(1, depth);
       };
+      if (r[0] === 158895500 && i === 56752 && this.bay) {
+        if (inside(a.x, a.z))
+          serviceApron(b, props, net, roadColor, this.quality > 0);
+        continue;
+      }
       if ((r[0] === parkAccess || r[0] === signalAccess) && this.bay) {
         if (inside(a.x, a.z))
           parkApron(b, net, f, w / 2, roadColor, r[0] === signalAccess);

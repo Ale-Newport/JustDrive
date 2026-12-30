@@ -3,6 +3,7 @@ import { plan, at, frame } from "../../core/lights.ts";
 import { rng, type Network } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { member } from "./matias.ts";
+import { serviceWall } from "./hoya-service.ts";
 
 const { parts, front, patios } = plan.residence;
 const keys = new Set([front, ...parts].map((p) => p.slice(1, 5).join(",")));
@@ -128,6 +129,7 @@ export function eastResidence(
           );
       }
     }
+    serviceWall(b, net, p, w, high, base);
     const count = Math.max(1, Math.round(w / 3.62));
     for (let k = 0; k < count; k++) {
       const x = (w * (k + 0.5)) / count;

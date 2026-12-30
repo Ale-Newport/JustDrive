@@ -1246,7 +1246,7 @@ export function streets(
               mid[2] -= arc * Math.cos(a);
               const origin: V = [
                 fork[0] + Math.cos(a) * w * 0.36,
-                fork[1] - shoots() * 0.41 - 0.19,
+                fork[1] - shoots() * 0.41 - (felo || hoya ? 0.41 : 0.19),
                 fork[2] + Math.sin(a) * w * 0.36,
               ];
               branch(props, origin, mid, w * (j === 3 ? 0.79 : 0.54), w * 0.32);
@@ -1320,6 +1320,15 @@ export function streets(
           Math.max(0, (y + h - m.position.y) / radius + 0.34),
         );
         const rgb = tint.clone().multiplyScalar(light);
+        // Reflected sky and paving light soften the undersides of the
+        // street trees. Vary shoot age without changing the mapped crown,
+        // its wind motion or random sequence used for the next tree.
+        if (shaped && (felo || hoya)) {
+          const young = Math.max(0, Math.sin(angle + j * 2.39996));
+          rgb.r *= 1.13 + 0.25 * young + 0.22 * lower;
+          rgb.g *= 1.09 + 0.08 * young + 0.24 * lower;
+          rgb.b *= 1.05 - 0.17 * young + 0.27 * lower;
+        }
         if (envelope)
           rgb.multiplyScalar(1.08 - (0.24 + 0.38 * envelope.mature) * lower);
         colors.push(rgb);

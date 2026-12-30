@@ -675,6 +675,74 @@ export function balconyShade(
   }
 }
 
+// Recessed aluminium guides and shutter casing. All dimensions are local
+// to the existing opening, leaving the glass, rail and awning clear.
+export function shutterFrame(
+  b: Batch,
+  f: Frame,
+  x: number,
+  y: number,
+  side: number,
+  reveal: number,
+  drop: number,
+) {
+  const p = (u: number, h: number, n: number) =>
+    f(x + u, y + h, side * (n - reveal));
+  const face = (
+    l: number,
+    r: number,
+    a: number,
+    d: number,
+    z: number,
+    c: number,
+  ) => b.quad(p(l, a, z), p(r, a, z), p(r, d, z), p(l, d, z), c);
+  for (const sign of [-1, 1]) {
+    const edge = 0.65 * sign,
+      back = 0.714 * sign;
+    face(edge, back, 0, 1.565, 0.172, 0xa99e8e);
+    face(edge, edge + sign * 0.015, 0, 1.563, 0.18, 0xe9dfc9);
+    b.quad(
+      p(edge, 0, 0.088),
+      p(edge, 1.565, 0.088),
+      p(edge, 1.565, 0.172),
+      p(edge, 0, 0.172),
+      0x554f48,
+    );
+    b.quad(
+      p(back, 0, 0.045),
+      p(back, 1.565, 0.045),
+      p(back, 1.565, 0.172),
+      p(back, 0, 0.172),
+      0x7d776d,
+    );
+    // Drainage slots in the lower rail.
+    face(0.495 * sign, 0.56 * sign, 0.024, 0.036, 0.16, 0x35312f);
+  }
+  face(-0.65, 0.65, 0.002, 0.058, 0.15, 0xcac1ae);
+  face(-0.715, 0.715, 1.557, 1.656, 0.19, 0xd3cabb);
+  b.quad(
+    p(-0.715, 1.557, 0.19),
+    p(0.715, 1.557, 0.19),
+    p(0.715, 1.557, 0.124),
+    p(-0.715, 1.557, 0.124),
+    0x665d54,
+  );
+  face(-0.715, 0.715, 1.642, 1.66, 0.196, 0xf2e5ce);
+  if (drop) {
+    const sill = 1.57 - 0.097 * drop;
+    face(-0.64, 0.64, sill - 0.022, sill + 0.012, 0.154, 0x81796e);
+    for (const sign of [-1, 1])
+      face(
+        0.51 * sign,
+        0.56 * sign,
+        sill - 0.032,
+        sill + 0.015,
+        0.161,
+        0x4b4744,
+      );
+  }
+}
+
 // Small objects only in the close façade batch.
 export function balconyTrim(
   b: Batch,
