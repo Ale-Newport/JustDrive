@@ -69,6 +69,7 @@ import { plazaCars } from "../../core/barranco.ts";
 import { reinaFacade } from "./reina.ts";
 import { reinaCars, reinaPoles } from "../../core/reina.ts";
 import { radaCars, radaStop } from "../../core/pablo-rada.ts";
+import { paseo } from "../../core/guillermo.ts";
 import { westYield } from "../../core/pilar-west.ts";
 import { roofPart, diegoDeck } from "./diego-roofs.ts";
 import { lotCover } from "./barry.ts";
@@ -4272,6 +4273,8 @@ export class World {
             sg;
         const post = q + sg * lateralSpace(r, l, a.z);
         const pole =
+          // Keep the exit sign on the corner, outside the five metre bar.
+          (signed === 224648 ? pilarPoint(...paseo(21.42, 4.65)) : undefined) ??
           reinaPoles.get(control[1]) ??
           (control[1] === radaStop
             ? pilarPoint(-119.73, -17.74)
@@ -4296,6 +4299,7 @@ export class World {
         };
         if (
           (signed === 56717 ||
+            signed === 224648 ||
             control[1] === penichetStop ||
             control[1] === westYield ||
             control[1] === radaStop ||
@@ -4424,6 +4428,7 @@ export class World {
             net.diaz.has(i) ||
             signed === 56717 ||
             signed === 160790 ||
+            signed === 224648 ||
             reinaPoles.has(control[1]) ||
             control[1] === penichetStop ||
             control[1] === westYield ||

@@ -1,4 +1,11 @@
-import { paseo, paseoEnd, paseoJoin } from "./guillermo.ts";
+import {
+  paseo,
+  paseoEnd,
+  paseoJoin,
+  accessEnd,
+  accessJoin,
+  accessKerb,
+} from "./guillermo.ts";
 import survey from "./donante.json";
 import type { Pair } from "./pilar.ts";
 import type { Mark } from "./markings.ts";
@@ -21,8 +28,9 @@ export const aisleLink = (id: number) =>
 export function aisleTrim(i: number, l: number) {
   if (i === 76363 || i === 56631 || i === 56632 || i === 188711)
     return { start: 0, end: 0 };
-  if (i === 76364) return { start: 0, end: 0 };
-  if (i === 76365) return { start: paseoEnd, end: l };
+  if (i === 76364 || i === 76365 || i === 224649) return { start: 0, end: 0 };
+  if (i === 76366) return { start: paseoEnd, end: l };
+  if (i === 224648) return { start: 0, end: accessEnd };
   if (aisleLink(i)) return { start: 0, end: 0 };
   if (i === 56668) return { start: 0, end: 34 };
 }
@@ -40,13 +48,40 @@ export const parkEdge: Pair[] = [
   paseo(-16, -3.98),
   paseo(-5, -4.06),
   paseo(5, -4.06),
-  paseo(8, -4.02),
+  ...accessKerb,
   paseoJoin(-3.12),
 ];
-export const outerEdge: Pair[] = [
+// Split the south side at the access. The central apron is driveable,
+// including the route from the parallel parking aisle.
+export const entryEdge: Pair[] = [
   paseoJoin(3.12),
-  paseo(8, 3.54),
-  paseo(5, 3.54),
+  paseo(29, 3.65),
+  paseo(24, 3.58),
+  paseo(22.15, 3.59),
+  paseo(21.33, 3.84),
+  paseo(20.8, 4.3),
+  paseo(20.57, 4.91),
+  accessJoin(1.95),
+];
+// Island around node 11188997286. Its ends are estimated under the crown.
+export const entryIsland: Pair[] = [
+  paseo(14.86, 4.12),
+  paseo(14.76, 3.78),
+  paseo(14.3, 3.6),
+  paseo(10.36, 3.56),
+  paseo(9.67, 3.83),
+  paseo(9.54, 4.39),
+  paseo(9.94, 4.99),
+  paseo(10.62, 5.34),
+  paseo(14.08, 5.7),
+  paseo(14.69, 5.39),
+  paseo(14.86, 4.12),
+];
+export const outerEdge: Pair[] = [
+  paseo(3.96, 4.76),
+  paseo(4.32, 4.19),
+  paseo(4.17, 3.76),
+  paseo(3.75, 3.54),
   paseo(-5, 3.54),
   paseo(-16, 3.51),
   paseo(-24, 3.42),

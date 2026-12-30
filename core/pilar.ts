@@ -5,6 +5,8 @@ import {
   aisleCars,
   aisleTrim,
   parkEdge,
+  entryEdge,
+  entryIsland,
   outerEdge,
   ridgeEdge,
   innerEdge,
@@ -51,6 +53,7 @@ import {
 } from "./pablo-rada.ts";
 import { at, frame } from "./light-frame.ts";
 import {
+  accessJoin,
   guillermoLand,
   guillermoWalk,
   paseoHeight,
@@ -77,9 +80,13 @@ export const pilarLocal = (p: Point): Pair => [p.x - 46365.48, p.z - 10128.6];
 export const pilarCentre = survey.flights[0],
   donanteStop = survey.stop;
 export const pilarWay = (id: number) =>
-  id === aisleWay || id === radaWay || reinaWay(id) || survey.ways.includes(id);
+  id === 1300728397 ||
+  id === aisleWay ||
+  id === radaWay ||
+  reinaWay(id) ||
+  survey.ways.includes(id);
 export const nearPilar = (p: Point) =>
-  (p.x > 46312 && p.x < 46504 && p.z > 10081 && p.z < 10269) ||
+  (p.x > 46312 && p.x < 46510 && p.z > 10081 && p.z < 10269) ||
   (p.x > 46196 && p.x <= 46312 && Math.abs(p.z - 10078) < 60) ||
   (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312) ||
   (p.x > 45921 && p.x < 46129 && p.z > 10253 && p.z < 10472);
@@ -236,6 +243,8 @@ export const banks: Pair[][] = [
   mercedesWest,
   mercedesGarden,
   outerEdge,
+  entryEdge,
+  entryIsland,
 ];
 export const pilarBoundary: Pair[] = [
   ...banks[0],
@@ -257,6 +266,11 @@ export const pilarBoundary: Pair[] = [
   ...radaDivider,
   ...radaWest.slice(14),
   ...banks[1],
+  ...entryEdge,
+  accessJoin(-1.95),
+  // Follow the north margin of the two remaining parking links.
+  [112.46, 82.48],
+  [111.92, 82.16],
   ...outerEdge,
   ...banks.slice(2, 5).flat(),
 ];

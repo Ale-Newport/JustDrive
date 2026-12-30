@@ -31,6 +31,7 @@ import { paseo, paseoJoin } from "../../core/guillermo.ts";
 import { treeWell } from "./hoya.ts";
 import {
   outerEdge,
+  entryIsland,
   parkEdge,
   aislePoint,
   aisleTrees,
@@ -254,7 +255,7 @@ const cornerPaving = pave(reinaApron),
   garden = pave(palmBed),
   slope = pave(hillside);
 const entrances = aisleEnds.map(pave);
-const deck = penichetDeck(pilarBoundary, -425, 1028);
+const deck = pave(pilarBoundary);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -276,7 +277,7 @@ function raised(loop: Pair[]) {
 }
 // Fill the block, splitter and triangular forecourt behind the kerb caps.
 const forecourts = [
-  pave([...outerEdge.slice(5, -1), [72, 72.6], [78.9, 71.8], [84.92, 64.9]]),
+  pave([...outerEdge.slice(6, -1), [72, 72.6], [78.9, 71.8], [84.92, 64.9]]),
   pave([...banks[2], [64.87, 81.97], [66.72, 77.31]]),
   pave([...banks[3]]),
   pave([
@@ -325,10 +326,12 @@ const promenade = pave([
   paseo(-11, -8.97),
   paseo(-3, -9.05),
   paseo(5.1, -8.95),
-  // Keep the square well inside the apron before tapering to the junction.
-  paseo(7.36, -9.43),
-  paseo(8.96, -9.43),
-  paseoJoin(-5.3),
+  paseo(9, -9.08),
+  paseo(13, -8.7),
+  paseo(19, -8.85),
+  paseo(25, -8.8),
+  paseo(29.5, -8.94),
+  paseoJoin(-8.1),
   // Join the existing kerb from behind. Its cap extends 1.79 m
   // towards the garden. Keep the apron beneath the last 20 cm.
   paseoJoin(-4.68),
@@ -344,6 +347,7 @@ const promenade = pave([
   [26.9, 7.32],
   [24.57, 5.36],
 ]);
+const island = raised(entryIsland);
 const earth = pave(bankOutline);
 const patch = pave([
   [-158.71, -1.69],
@@ -518,6 +522,7 @@ export function pilarScene(
   for (const apron of forecourts) surface(apron, 0xada698, 0.129);
   surface(plaza, 0xbf9079, 0.116);
   surface(promenade, 0xada698, 0.129);
+  surface(island, 0x76633d, 0.121);
   parkDetail(b, own, pos);
   frameScene(
     props,
@@ -595,6 +600,12 @@ export function pilarScene(
       let depth = k === 0 ? 2.79 : k === 1 ? 3.62 : k === 3 ? 1.86 : 1.75;
       if (k === 6) depth = 0.42;
       if (k === 16 && x > 81) depth = Math.min(2.26, 0.34 + (x - 81) * 0.33);
+      if (k === 16 && x > 105) {
+        const u = (x - 106.62) * 0.812 + (z - 71.2) * 0.584;
+        depth = Math.max(0.39, Math.min(2.26, 2.26 - (u - 1.94) * 1.06));
+      }
+      if (k === 17) depth = Math.min(2.6, Math.max(0.44, (x - 119) * 0.59));
+      if (k === 18) depth = 0.24;
       if ((k === 16 && x <= 81) || (k === 2 && x > 9) || (k === 3 && x > 3.45))
         depth = 0.34;
       if (k === 1 && x > 23) depth = 1.79;

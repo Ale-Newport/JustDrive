@@ -49,9 +49,9 @@ test("Donante · las marcas siguen los perfiles del vuelo actual y llegan hasta 
       );
   }
   assert.equal(aisleMarks.length, 103);
-  for (const i of [188710, 56630, 56668, 76365]) {
+  for (const i of [188710, 56630, 56668, 76366, 224648]) {
     const trim = aisleTrim(i, net.len(i))!;
-    const t = (i === 76365 ? trim.start : trim.end) / net.len(i);
+    const t = (i === 76366 ? trim.start : trim.end) / net.len(i);
     const p = net.point(i, t, true);
     assert.ok(!sackCurb(vehicle(6, p), net.way(i)[0]));
   }
@@ -88,7 +88,8 @@ test("Al aparcar, una rueda puede pisar la línea mojada sin que cambie el apoyo
 
 test("Las dos direcciones de Virgen del Pilar y Guillermo conservan el apoyo entre el cruce y las secciones de enlace", () => {
   for (const edge of [
-    224665, -224665, 76364, -76364, 76365, -76365, 56630, 188710, 56668,
+    224665, -224665, 76364, -76364, 76365, -76365, 76366, -76366, 224649,
+    -224649, 56630, 188710, 56668,
   ]) {
     const length = net.len(edge);
     for (const spec of cars)

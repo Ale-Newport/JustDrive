@@ -811,6 +811,8 @@ export function streets(
     if (estimate) {
       const x = coords[0] / 10,
         z = coords[1] / 10;
+      if (quality > 0 && id >= 7395805635 && id <= 7395805637)
+        treeWell(b, net, x, z, false, 0.812, 0.584, 0.64, () => 0.017);
       if (ramblasTree(id)) {
         // Keep the frame of the planting pit parallel to the local tiles.
         for (const [r, h, tone] of [

@@ -8,9 +8,9 @@ export function checkGuillermo(world, net) {
   const { check, samples, gaps, errors } = meshProbe(
     world,
     46436,
-    46495,
+    46506,
     10170,
-    10219,
+    10226,
     true,
   );
   const hit = (p, height, tag, limit) =>
@@ -42,8 +42,8 @@ export function checkGuillermo(world, net) {
       }
   }
   // The crown and walk share the same DEM but are separated by a kerb.
-  for (let i = -240; i <= 90; i += 2) {
-    for (const q of [-3.34, -2, -1.1, 0.71, 1.81, 2.88])
+  for (let i = -240; i <= 320; i += 2) {
+    for (const q of [-3.34, -2, -1.1, 0.71, 1.81, i > 290 ? 2.2 : 2.88])
       hit(pilarPoint(...paseo(i / 10, q)), 0, "road", 0.022);
     for (const q of [-5.7, -6.6, -7.7]) {
       const [x, z] = paseo(i / 10, q);
@@ -56,6 +56,12 @@ export function checkGuillermo(world, net) {
       );
       if (well) hit(pilarPoint(x, z), 0.158, "wells", 0.035);
       else hit(pilarPoint(x, z), 0.129, "walk", 0.035);
+    }
+  }
+  for (let i = 0; i <= 39; i++) {
+    for (const q of [-1.22, -0.75, 0, 0.75, 1.22]) {
+      const p = net.point(224649, i / 40);
+      hit(at(0, q, p), 0, "access", 0.023);
     }
   }
   return {

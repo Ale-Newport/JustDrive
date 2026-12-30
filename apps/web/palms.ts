@@ -64,6 +64,13 @@ export function pilarPalm(id: number) {
     const height = Math.max(facade ? 3.25 : 4.48, h - 0.78) + 0.24 * (id % 4);
     return { radius, height, ...palmShadow(radius) };
   }
+  // Existing mapped trees along Guillermo beyond the crossing and in
+  // the access island. Crown size and height are visual approximations.
+  if ((id >= 7395805635 && id <= 7395805638) || id === 11188997286) {
+    const radius =
+      id === 11188997286 ? 2.3 : [2.78, 3.02, 3.44, 2.91][id - 7395805635];
+    return { height: 3.12 + radius, radius, ...palmShadow(radius) };
+  }
   // Four crown silhouettes in the latest flight. The tree species,
   // trunk heights and frond lengths here are visual estimates.
   if (id >= 11170773676 && id <= 11170773679) {

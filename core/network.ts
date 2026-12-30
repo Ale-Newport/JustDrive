@@ -40,6 +40,7 @@ import { inAisle, plazaMatch, plazaPose } from "./barranco-lanes.ts";
 import { estatePose } from "./mercedes.ts";
 import { reinaMatch, reinaPose } from "./reina-lanes.ts";
 import { pilarPose } from "./pilar-lanes.ts";
+import { accessSurface } from "./guillermo.ts";
 import { nearPilar, pilarContact, pilarHeight, pilarWay } from "./pilar.ts";
 
 import { penichetLane } from "./penichet.ts";
@@ -507,7 +508,7 @@ export class Network {
     const road = this.alignment?.road(p.x, p.z, Math.abs(i), () =>
       this.surfaceHeight(p.x, p.z),
     );
-    if (road !== undefined) return road;
+    if (road !== undefined) return accessSurface(this, p.x, p.z, road);
     const deck = this.decks.get(Math.abs(i));
     if (!deck) {
       const beyond = this.beyond(p, Math.abs(i));
@@ -1497,6 +1498,7 @@ export class Network {
       h = natural();
       if (this.alignment || levels.touches(x, z)) h += levels.at(x, z, h);
     }
+    if (this.alignment) h = accessSurface(this, x, z, h);
     list[k] = x;
     list[k + 1] = z;
     return (list[k + 2] = h);

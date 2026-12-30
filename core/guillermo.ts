@@ -2,6 +2,7 @@ import type { Network } from "./network.ts";
 import { terrainGrid } from "./terrain-grid.ts";
 import { blend, ease } from "./profile.ts";
 import east from "./guillermo.json";
+import access from "./guillermo-access.json";
 import type { Pair } from "./pilar.ts";
 import type { Mark } from "./markings.ts";
 
@@ -36,15 +37,28 @@ export function guillermoSetback(edge: number) {
   const [a, b] = bars[+(edge < 0)];
   return Math.abs((a + b) * 0.5);
 }
-// Meet the unmodified section before the parking access at 76580.
-export const paseoEnd = 11.5;
+// Match both unmodified road strips at the cut, in their own frames.
+// 76366 starts at 76580. 224648 runs from the car park towards the road.
+export const paseoEnd = 17;
+export const accessEnd = 2.15;
 export function paseoJoin(q: number): Pair {
-  const a = Math.atan2(8.8, 12.8);
+  const a = Math.atan2(12.2, 17.6);
   return [
-    x0 + paseoEnd * Math.cos(a) - q * Math.sin(a),
-    z0 + paseoEnd * Math.sin(a) + q * Math.cos(a),
+    119.42 + paseoEnd * Math.cos(a) - q * Math.sin(a),
+    80 + paseoEnd * Math.sin(a) + q * Math.cos(a),
   ];
 }
+export function accessJoin(q: number): Pair {
+  const a = Math.atan2(-5.8, 0.8);
+  return [
+    117.82 + accessEnd * Math.cos(a) - q * Math.sin(a),
+    90.2 + accessEnd * Math.sin(a) + q * Math.cos(a),
+  ];
+}
+const latest = access.flights[0];
+export const accessKerb = latest.kerb
+  .filter(([u]) => u >= 9 && u < 30)
+  .map(([u, q]) => paseo(u, q));
 // Where the bank meets the car park, the 5 m DEM puts part of the
 // downhill face inside the carriageway. Smooth across both approaches
 // in a single frame and retain the longitudinal grade along the paint.
@@ -55,7 +69,7 @@ const elevations = terrainGrid(
   },
   -50,
   -25,
-  19,
+  21,
   11,
 );
 export function paseoHeight(net: Network, x: number, z: number, base: number) {
@@ -63,19 +77,51 @@ export function paseoHeight(net: Network, x: number, z: number, base: number) {
     dz = z - z0;
   const u = c * dx + s * dz,
     q = c * dz - s * dx;
-  if (u <= -34 || u >= 26 || Math.abs(q) >= 10) return base;
-  const weight = ease(u, -34, -16) * ease(u, 26, 10) * ease(Math.abs(q), 10, 4);
+  if (u <= -34 || u >= 39 || Math.abs(q) >= 10) return base;
+  const weight = ease(u, -34, -16) * ease(u, 39, 23) * ease(Math.abs(q), 10, 4);
   return blend(base, elevations(net, u, mid + (q - mid) * 0.54), weight);
+}
+// At the parking exit three asphalt strips overlap. The generic profile
+// switches from the closest road to its verge in the middle of the bar.
+// Ease both the contact plane and terrain onto the same fitted surface.
+export function accessSurface(
+  net: Network,
+  x: number,
+  z: number,
+  base: number,
+) {
+  if (x <= 46469 || x >= 46501 || z <= 10198 || z >= 10226) return base;
+  const dx = x - 46472.1,
+    dz = z - 10199.8;
+  const u = c * dx + s * dz,
+    q = c * dz - s * dx;
+  const blendIn =
+    ease(u, 5, 12) * ease(u, 31, 22) * ease(q, -5, -1) * ease(q, 9.5, 6);
+  return blendIn > 0 ? blend(base, net.surfaceHeight(x, z), blendIn) : base;
 }
 export const paseoMarks: Mark[] = bands.map(([a, b, q, width]) => ({
   a: paseo(a, q),
   b: paseo(b, q),
   width,
 }));
+const gaps = latest.gaps.slice();
+gaps.splice(3, 0, access.fourth);
+const divider = (u: number) => paseo(u, latest.offset + u * latest.slope);
 for (const [j, [lo, hi]] of bars.entries()) {
   const u = (lo + hi) * 0.5;
   const edge = j ? -3.69 : 3.07;
   paseoMarks.push({ a: paseo(u, mid), b: paseo(u, edge), width: hi - lo });
-  const from: Pair = j ? paseoJoin(0) : [85.94, 56.67];
+  const from: Pair = j ? divider(gaps[0][0]) : [85.94, 56.67];
   paseoMarks.push({ a: from, b: paseo(u, mid), width: 0.173 });
 }
+// Keep the broken line and the bar at the parking exit in the same
+// stroke list as the tyre contact patches. Blend back to OSM at the bend.
+for (const [i, [, start]] of gaps.entries())
+  paseoMarks.push({
+    a: divider(start),
+    b: divider(gaps[i + 1]?.[0] ?? 27),
+    width: 0.173,
+  });
+paseoMarks.push({ a: divider(27), b: paseoJoin(0), width: 0.173 });
+const [lo, hi, q, width] = access.entry;
+paseoMarks.push({ a: paseo(lo, q), b: paseo(hi, q), width });

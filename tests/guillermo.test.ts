@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
+import access from "../core/guillermo-access.json";
+import { patchGrip } from "../core/surface.ts";
 import survey from "../core/guillermo.json";
 import {
   paseoMarks,
@@ -26,7 +28,7 @@ test("Guillermo · los dos sentidos usan las siete franjas y las líneas de dete
     const p = net.node(net.to(edge));
     assert.ok(Math.hypot(p.x - 46472.1, p.z - 10199.8) < 0.001);
   }
-  assert.equal(paseoMarks.length, 11);
+  assert.equal(paseoMarks.length, 22);
   const contact = (u: number, q: number) => {
     const p = pilarPoint(...paseo(u, q));
     const patch: Patch = { height: 0, material: "asphalt" };
@@ -45,6 +47,56 @@ test("Guillermo · los dos sentidos usan las siete franjas y las líneas de dete
     const d = -s * guillermoSetback(s);
     assert.equal(contact(d, s * 1.8).material, "paint");
     assert.equal(contact(d, -s * 1.8).material, "asphalt");
+  }
+});
+
+test("Guillermo · pintura y adherencia en el acceso al aparcamiento", () => {
+  const { slope, offset, gaps } = access.flights[0];
+  assert.deepEqual(
+    access.flights.map((f) => f.gaps.length),
+    [8, 0, 0],
+  );
+  const paint = (u: number) => {
+    const patch: Patch = { height: 0, material: "asphalt" };
+    pilarContact(
+      pilarPoint(...paseo(u, offset + slope * u)),
+      guillermoWalk.axis.yaw,
+      patch,
+    );
+    return patch.paintShare ?? 0;
+  };
+  for (const [a, b] of [...gaps, access.fourth]) {
+    assert.equal(paint((a + b) / 2), 0);
+    assert.ok(paint(a - 0.27) > 0.65 && paint(b + 0.27) > 0.65);
+  }
+  assert.equal(applies(net, 224648)?.[1], 12047756776);
+  const [a, b, q] = access.entry;
+  const centre = {
+    ...pilarPoint(...paseo((a + b) / 2, q)),
+    yaw: guillermoWalk.axis.yaw - Math.PI / 2,
+  };
+  for (const spec of cars) {
+    const atBar = at(-(1 - spec.staticFront) * spec.base, 0, centre);
+    const wheels = net.contactPlane(atBar, 224648, spec).patches!;
+    for (const p of wheels.slice(0, 2)) {
+      assert.ok(p.paintShare! > 0.8);
+      assert.ok(patchGrip(p, true) < patchGrip(wheels[2], true));
+    }
+    assert.ok(!wheels[2].paintShare && !wheels[3].paintShare);
+  }
+});
+test("Guillermo · el empalme entre el carril, la salida y el arcén no crea un escalón en la barra", () => {
+  const [a, b, q] = access.entry;
+  for (const side of [-0.18, 0, 0.18]) {
+    let last: number | undefined;
+    for (let u = a; u < b; u += 0.025) {
+      const p = pilarPoint(...paseo(u, q + side));
+      const height = net.height(p.x, p.z);
+      for (const edge of [76366, 224648, 224649])
+        assert.ok(Math.abs(net.roadHeight(p, edge) - height) < 0.00001);
+      if (last !== undefined) assert.ok(Math.abs(last - height) < 0.002);
+      last = height;
+    }
   }
 });
 
