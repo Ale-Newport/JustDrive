@@ -17,11 +17,17 @@ import {
   PilarPriority,
 } from "../core/pilar-lanes.ts";
 import { pilarPoint, pilarKerbs, pilarCars } from "../core/pilar.ts";
-import { cars, vehicle } from "../core/vehicle.ts";
+import { cars, vehicle, advance, shift, gearRPM } from "../core/vehicle.ts";
 import { sackCurb } from "../core/parking.ts";
-import { at } from "../core/light-frame.ts";
-import { angle, distance, type RoadPlane, type Pose } from "../core/network.ts";
-import { hullDistance, trafficModel } from "../core/contact.ts";
+import { at, frame } from "../core/light-frame.ts";
+import {
+  angle,
+  clamp,
+  distance,
+  type RoadPlane,
+  type Pose,
+} from "../core/network.ts";
+import { hullDistance, trafficModel, bodyCenter } from "../core/contact.ts";
 import { Traffic } from "../core/traffic.ts";
 import { patchGrip } from "../core/surface.ts";
 
@@ -538,4 +544,208 @@ test("El tráfico frena para las dos curvas de cada pasillo en ambos sentidos", 
         }
   t.diagnostic(JSON.stringify({ count, speeds, yaw, motion }));
   assert.ok(yaw < 0.021 && motion < 0.19);
+});
+
+// Both vehicles run through the same contact-plane and drivetrain
+// integrator as the player. These two drivers only control the pedals,
+// gear selector and steering. The straight lies between occupied bays.
+test("Donante · encuentro entre dos turismos y retirada de la furgoneta en los dos pasillos", (t) => {
+  const van = cars.findIndex((s) => s.name === "Furgoneta ligera");
+  assert.ok(van >= 0);
+  const position = (u: number, q: number, dir: number) => ({
+    ...pilarPoint(...aislePoint(u, q)),
+    yaw: survey.yaw + (dir > 0 ? 0 : Math.PI),
+  });
+  const result = [];
+  for (const [id, centre] of [
+    [56630, -4.43],
+    [188710, 6.42],
+  ])
+    for (const wet of [false, true])
+      for (const dir of [-1, 1])
+        for (const retreat of [false, true]) {
+          const axis = position(63, centre, dir);
+          function start(index: number, sign: number) {
+            const car = vehicle(
+              index,
+              position(
+                63 - 10 * dir * sign,
+                centre + (retreat ? 0 : 1) * dir * sign,
+                dir * sign,
+              ),
+            );
+            car.v = 2.1;
+            car.gear = 1;
+            car.rpm = gearRPM(car, 1);
+            for (const wheel of car.tyres)
+              wheel.omega = car.v / cars[index].wheel;
+            return car;
+          }
+          const a = start(retreat ? van : 2, 1),
+            b = start(3, -1);
+          const sa = cars[a.index],
+            sb = cars[b.index];
+          let yieldAt = Infinity,
+            reverseAt = Infinity,
+            back = 0,
+            waiting = 0;
+          let gap = Infinity,
+            parked = Infinity,
+            deviation = 0,
+            load = Infinity;
+          let rearStop = Infinity;
+          const edge = -id * dir;
+          function travel(c: typeof a) {
+            return frame(bodyCenter(c, cars[c.index]), axis).u;
+          }
+          const diagnostic = () =>
+            JSON.stringify({
+              id,
+              wet,
+              dir,
+              retreat,
+              a: travel(a),
+              b: travel(b),
+              back,
+              gap,
+              parked,
+              deviation,
+              load,
+              waiting,
+              gear: a.gear,
+              v: a.v,
+            });
+          function step(c: typeof a, i: number, sign: number, limit: number) {
+            const spec = cars[c.index];
+            const origin = position(
+              63,
+              centre + (retreat ? 0 : 1) * dir * sign,
+              dir * sign,
+            );
+            const p = bodyCenter(c, spec),
+              reverse = c.gear < 0;
+            const diff = frame(p, origin).q;
+            const err = angle(c.yaw - origin.yaw);
+            // Directional damping changes sign when reversing.
+            const steer = clamp(
+              (-0.41 * diff - (reverse ? -1 : 1) * 1.75 * err) / spec.steer,
+              -1,
+              1,
+            );
+            const surface = net.contactPlane(c, i, spec);
+            const command =
+              (limit - (reverse ? -c.v : c.v)) * 1.6 +
+              (reverse ? -1 : 1) * surface.grade * 9.81;
+            advance(
+              c,
+              {
+                gas: limit ? clamp(0.05 + command / 3.5, 0, 0.45) : 0,
+                brake: limit ? clamp(-command / 6, 0, 1) : 0.55,
+                steer,
+                clutch: 0,
+                hand: false,
+              },
+              surface,
+              wet,
+              true,
+              false,
+              undefined,
+              wet ? 3 : 0,
+            );
+            assert.ok(!sackCurb(c, net.way(i)[0]), diagnostic());
+            const now = bodyCenter(c, spec);
+            deviation = Math.max(deviation, Math.abs(frame(now, origin).q));
+            for (const tyre of c.tyres) load = Math.min(load, tyre.load);
+            for (const q of pilarCars) {
+              if (Math.abs(q.x - now.x) > 9 || Math.abs(q.z - now.z) > 9)
+                continue;
+              parked = Math.min(
+                parked,
+                hullDistance(now, spec, q, cars[q.index]),
+              );
+            }
+          }
+          let n = 0;
+          for (; n < 2400; n++) {
+            const before = hullDistance(
+              bodyCenter(a, sa),
+              sa,
+              bodyCenter(b, sb),
+              sb,
+            );
+            if (retreat && before < 6 && !Number.isFinite(yieldAt)) yieldAt = n;
+            if (
+              n >= yieldAt &&
+              n < reverseAt &&
+              Math.abs(a.v) < 0.005 &&
+              Math.abs(b.v) < 0.005
+            ) {
+              if (++waiting === 180) {
+                assert.ok(shift(a, -1, 1, true));
+                reverseAt = n;
+                rearStop = travel(a);
+              }
+            }
+            step(
+              a,
+              edge,
+              1,
+              n < yieldAt ? 2.1 : n >= reverseAt + 30 && back < 5.7 ? 1.4 : 0,
+            );
+            step(b, -edge, -1, n < yieldAt ? 2.1 : 0);
+            const d = hullDistance(
+              bodyCenter(a, sa),
+              sa,
+              bodyCenter(b, sb),
+              sb,
+            );
+            gap = Math.min(gap, d);
+            if (n >= reverseAt) {
+              back = rearStop - travel(a);
+              assert.ok(Math.abs(b.v) < 0.01, diagnostic());
+              if (back >= 5.7 && Math.abs(a.v) < 0.005) break;
+            }
+            if (!retreat && travel(a) > 6 && travel(b) < -6) break;
+          }
+          assert.ok(
+            n < 2400 &&
+              gap > 0.3 &&
+              parked > 0.32 &&
+              deviation < 0.03 &&
+              load > 0,
+            diagnostic(),
+          );
+          if (retreat)
+            assert.ok(
+              back >= 5.7 && back < 6.2 && waiting === 180 && gap > 4.8,
+              diagnostic(),
+            );
+          result.push({
+            id,
+            wet,
+            dir,
+            retreat,
+            gap,
+            parked,
+            deviation,
+            load,
+            back,
+            seconds: (n + 1) / 120,
+          });
+        }
+  assert.equal(result.length, 16);
+  for (const retreat of [false, true]) {
+    const rows = result.filter((r) => r.retreat === retreat);
+    t.diagnostic(
+      JSON.stringify({
+        retreat,
+        trials: rows.length,
+        minGap: Math.min(...rows.map((r) => r.gap)),
+        minParked: Math.min(...rows.map((r) => r.parked)),
+        maxDeviation: Math.max(...rows.map((r) => r.deviation)),
+        maxBack: Math.max(...rows.map((r) => r.back)),
+        maxSeconds: Math.max(...rows.map((r) => r.seconds)),
+      }),
+    );
+  }
 });
