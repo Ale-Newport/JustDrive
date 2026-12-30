@@ -1,5 +1,56 @@
 # Validación de JustDrive
 
+## Alta con reserva de sectores según la memoria
+
+El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-CkuZaWlW` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
+
+En 344,424 s se registraron **112,39 FPS de media y 90,24 FPS en el peor segundo**. Hubo 660 intervalos de más de 16,77 ms entre 38.711 (1,705 %), 0 por encima de 33,43 ms y 0 por encima de 50 ms. La escena se mantuvo a 1920 × 1080 en los ocho recorridos. Se enlazaron 0 programas gráficos durante la marcha. El [informe de medición](alta-45.json) conserva las distancias, las velocidades de muestra y los cinco intervalos más largos de cada pasada, incluidos los que caen entre dos muestras.
+
+| Salida | Carga en s | Metros | FPS medios | Peor segundo | P99 en ms | Pico en ms | Instante del pico en s | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Escaleritas, perfil nuevo | 8,529 | 157 | 119,69 | 117,87 | 9,4 | 17,6 | 14,374 | 2 |
+| Escaleritas, perfil reutilizado | 8,423 | 157 | 118,35 | 106,00 | 16,6 | 17,6 | 16,317 | 8 |
+| Doctor Juan Díaz Rodríguez, perfil nuevo | 9,172 | 68 | 117,89 | 112,91 | 16,7 | 17,4 | 11,921 | 11 |
+| Doctor Juan Díaz Rodríguez, perfil reutilizado | 9,453 | 68 | 114,85 | 104,90 | 16,7 | 17,7 | 12,999 | 14 |
+| Hoya del Enamorado de noche | 5,338 | 74 | 113,34 | 96,59 | 17,0 | 33,3 | 4,888 | 122 |
+| Pintor Felo Monzón de noche | 5,371 | 88 | 118,14 | 109,98 | 16,6 | 17,7 | 52,941 | 36 |
+| Hoya del Enamorado al atardecer | 5,581 | 70 | 102,52 | 90,24 | 17,5 | 25,1 | 35,129 | 322 |
+| Pintor Felo Monzón al atardecer | 5,272 | 88 | 111,11 | 101,96 | 17,1 | 25,0 | 50,680 | 145 |
+
+La media divide el total de intervalos por el tiempo total de marcha. Las salidas urbanas y las dos primeras bocas son recorridos cortos. Los ensayos continuos de más de 600 m por la GC-23 se presentan por separado. Quedan excesos respecto al objetivo estricto de 60 FPS sin tirones. Las medidas de una sola máquina con otros procesos activos no permiten atribuir a la aplicación cada intervalo aislado ni asegurar el resultado en otro equipo.
+
+El mayor intervalo, de 33,3 ms a los 4,888 s, correspondió a Hoya de noche. En esa misma salida el peor segundo llegó a los 40,118 s. La menor cadencia de la serie se dio en Hoya al atardecer, entre los 44,241 y los 45,250 s. Durante la segunda salida de Doctor Juan Díaz Rodríguez se probó también el plano de sectores en un navegador sin aceleración de GPU. Los demás procesos del equipo variaron entre pasadas. La preparación de 280 m se activa únicamente en la prueba de memoria declarada de 4 GiB dentro de esta comparativa. Las ocho salidas ordinarias usaron el valor habitual del equipo.
+
+## Diagnóstico de la GC-23 según la memoria
+
+### Pasos inferiores con la memoria del Mac
+
+En este diagnóstico de la GC-23 se mantuvo el valor de memoria declarado por Electron en el Apple M2 Max. La [reserva completa](ingenieria.md#recorrer-ambos-pasos-inferiores-sin-reiniciar) incluyó 52 sectores al iniciar la marcha hacia el sur y 55 hacia el norte. Se condujo en alta con tráfico alto y lluvia a las 22:38. Se cruzaron los dos pasos inferiores sin reinicios ni colisiones y se mantuvo la resolución de 1920 × 1080. El [registro](gc23-corredor-45.json) guarda los once ejes, sus extremos y las cuatro secuencias de dos recorridos, incluidas las series de comparación.
+
+| Sentido | Carga en s | Intervalos | Media en FPS | Peor segundo | P99 en ms | Pico en ms | >16,77 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Sur, 628 m | 8,573 | 6.162 | 116,95 | 76,93 | 16,6 | 25,0 | 32 |
+| Norte, 649 m | 9,413 | 6.420 | 118,41 | 98,24 | 16,1 | 17,6 | 23 |
+
+De los 12.582 intervalos, 55 superaron 16,77 ms. No hubo enlaces de programas gráficos en marcha. El máximo de la [pasada anterior](#cruce-de-la-gc-23-con-el-tráfico-preparado) había sido de 16,7 ms en ambos sentidos con el mismo algoritmo de reserva. La mayor pausa de esta repetición comenzó a los 8,683 s hacia el sur. La duración del peor segundo y las pausas aisladas varían entre ensayos en un mismo equipo.
+
+### Prueba de la GC-23 con 4 GiB declarados
+
+Se cambió el valor que la aplicación lee en `navigator.deviceMemory` de 32 a 4 en el M2 Max. La memoria física, el sistema operativo y la GPU se mantuvieron. Esta comparación mide cómo influye la estrategia de carga y queda pendiente su validación en equipos de 4 GiB.
+
+Con la [preparación de una sola fila adicional](gc23-memoria-44.json) en `index-Cn8rksal`, la primera pasada hacia el sur coincidió con el empaquetado. Su máximo fue de 134,3 ms. Hacia el norte llegó a 207,6 ms. En la repetición sin empaquetado, los intervalos mayores comenzaron a los 32,738 y 32,301 s, cerca de cambios de sector. Durante la marcha se incorporaron cuatro y ocho programas gráficos. La resolución se redujo en ambas direcciones.
+
+La [reserva de 280 m](ingenieria.md#recorrer-ambos-pasos-inferiores-sin-reiniciar) en `index-CkuZaWlW` cubre los dos arcenes con 34 sectores hacia el sur y 38 hacia el norte. La prueba de cobertura recorre a intervalos de un metro ambos lados y el centro de las dos calzadas. Más allá de los 280 m de los márgenes puede haber menos detalle de calle. En los dos trayectos se conservaron los 1920 × 1080 y se enlazaron cero programas gráficos en marcha. El [registro](gc23-corredor-45.json) guarda los tiempos de paso por sector y las lecturas de memoria de Electron.
+
+| Reserva y sentido | Carga en s | FPS medios | Peor segundo | Pico en ms | >16,77 ms | >50 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Fila adicional, sur | 10,889 | 92,57 | 29,00 | 249,9 | 428 | 10 |
+| Reserva de 280 m, sur | 6,881 | 119,38 | 102,98 | 18,9 | 10 | 0 |
+| Fila adicional, norte | 7,849 | 114,84 | 43,28 | 158,3 | 72 | 3 |
+| Reserva de 280 m, norte | 6,588 | 117,22 | 95,92 | 20,4 | 37 | 0 |
+
+De 12.645 intervalos, 47 superaron 16,77 ms frente a 500 de 11.168 en la repetición anterior. En las muestras de Electron, el mayor tamaño residente del proceso de renderizado pasó de 2.049 a 1.700 MiB hacia el sur y de 2.152 a 1.873 MiB hacia el norte. En el proceso de GPU pasó de 930 a 875 MiB y de 922 a 956 MiB, respectivamente. Son máximos de las muestras y pueden incluir memoria compartida. La memoria residente del proceso de GPU no mide directamente la memoria de vídeo.
+
 ## Alta con los modelos de tráfico preparados
 
 El 30 de diciembre de 2026 se ejecutó la [serie ordinaria de ocho pasadas](ingenieria.md#repetir-las-ocho-mediciones-en-alta) con la compilación `index-Cn8rksal` en Electron 45.8.2 sobre el Apple M2 Max. Se seleccionaron 1920 × 1080, tráfico alto y 3 mm iniciales de agua. Se condujo con el juego de producción y sin grabación de pantalla. El agua varía durante la marcha. Las lecturas de `requestAnimationFrame` incluyen el coste de presentar la escena y la planificación del navegador. La medida del peor segundo desplaza una ventana desde cada fotograma hasta el primero que alcanza al menos 1.000 ms.
@@ -117,6 +168,33 @@ En cada cambio de mando se reprodujo primero la petición previa al ABS de una r
 | 100 % | −29,9438 | +19,7713 | −10,1725 |
 
 A fondo, el efecto del ABS varía entre +2,357 y +34,547 cm. El de la petición previa varía entre −44,263 y −13,989 cm. El efecto combinado queda entre −11,632 y −8,721 cm. Los intervalos reflejan el orden de los cambios y las interacciones del modelo. La válvula por sí sola **alargó** la frenada en todos los cruces a fondo. En cambio, la petición previa la acortó. Se observaron 236 y 152 muestras de rueda con alivio por giro, respectivamente, y ninguna con freno de asistencia adicional. La petición incorpora también la demanda del pedal, el reparto y el estado de los frenos. Queda por contrastar la dinámica con un vehículo instrumentado. Las cifras sirven para analizar el modelo y carecen de validez como predicción de frenada en carretera.
+
+### Corrección del giro en la GC-23
+
+Se amplió el [ensayo de frenada](#intervención-del-abs) hasta [136 paradas](gc23-giro-44.json) en el tramo 208424, con el Urbano a 53,45 km/h y un coche delante. Se mantuvieron los otros factores y se intercambiaron también la demanda de freno de cada rueda y la proporción que conserva la corrección del giro antes del ABS. Un signo negativo significa que al pasar de 0,8 a 1,5 mm de agua se acorta la distancia simulada.
+
+| Pedal | Demanda inicial en cm | Alivio por giro en cm | Petición antes del ABS en cm | Válvula del ABS en cm |
+|---:|---:|---:|---:|---:|
+| 50 % | −0,0005 | 0 | −0,0005 | 0 |
+| 74 % | +0,1085 | +11,2242 | +11,3327 | +1,9775 |
+| 82 % | +1,1887 | +43,3223 | +44,5110 | +1,2695 |
+| 100 % | −0,1709 | −29,7728 | −29,9438 | +19,7713 |
+
+La tercera cifra de cada fila es la suma de las dos anteriores, con redondeo independiente. Al 82 % de pedal, cambiar el historial de alivio por giro alargó la frenada entre 40,519 y 46,017 cm. A fondo la acortó entre 13,836 y 44,079 cm. En ambas posiciones la fracción conservada por la válvula del ABS alargó la parada en promedio. Al 50 % no hubo intervención de ninguno de estos dos reguladores. Los 64 cruces adicionales necesitaron prolongar el último mando hasta cinco pasos (41,7 ms) como máximo.
+
+Los efectos se han separado reproduciendo las órdenes registradas con cada espesor de agua. Cambiar una fracción conservada puede alterar la trayectoria y la carga posterior. Las cifras dependen de la combinación, el orden del cambio y el regulador. No miden lo que ocurriría al desconectar el sistema, ni predicen la frenada de un vehículo real.
+
+### Corrección del volante en las ocho bocas
+
+Se repitieron las dos posiciones del pedal (82 y 100 %) con el Urbano en ocho bocas y con ambas orientaciones iniciales del giro. En la boca del tramo 208424 se añadieron el Eléctrico urbano y la Furgoneta ligera. En cada pareja se mantuvo el mismo estado al comenzar a frenar y se cambiaron los espesores de agua y los componentes de la fuerza como en el ensayo anterior. Se hicieron **1.360 frenadas simuladas**, incluidas 80 de referencia. El [registro](gc23-giro-bocas-45.json) guarda los 40 grupos con las referencias y los efectos medios. Las velocidades iniciales de las referencias variaron entre 44,70 y 53,75 km/h. Ninguna referencia se acercó a menos de 2,97 m de la carrocería del vehículo precedente.
+
+| Vehículo | Pares por boca y giro | Cambio de signo del efecto del alivio | Cambio de signo de la distancia total entre espesores |
+|---|---:|---:|---:|
+| Urbano | 16 | 14 | 5 |
+| Eléctrico urbano | 2 | 2 | 0 |
+| Furgoneta ligera | 2 | 2 | 1 |
+
+La inversión del efecto al pasar del 82 al 100 % del pedal se observa en 18 de 20 pares y se refleja en la diferencia total de distancia en seis. En el tramo 56649 con el primer giro negativo y pedal al 82 %, la distancia pasó de 15,628 a 16,821 m. De los 119,35 cm de diferencia, la contribución media del alivio por giro fue de 116,90 cm. Al invertir el volante en esa boca, la distancia se redujo 6,89 cm en vez de aumentar. Las muestras de alivio en el primer caso pasaron de 140 a 276. Se trata de una sensibilidad del modelo que requiere una prueba con datos de volante y presión por rueda antes de calibrar su magnitud.
 
 ## Cabina en la GC-23 y los dos barrios
 

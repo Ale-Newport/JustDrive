@@ -1589,6 +1589,15 @@ node tools/benchmark-desktop.mjs --mall --night --crawl --trace-passes --trace-p
 
 El objeto `passes.traffic` identifica cada alta con el índice de coche, el fotograma desde cero, el sector, la distancia recorrida, el instante y la duración de la función en milisegundos. La sonda se instala únicamente en la copia de diagnóstico y se retira al terminar. La duración de la llamada de JavaScript incluye la construcción de la instancia y su acabado. La subida posterior de geometría y el dibujo se miden por separado.
 
+Con `--trace-passes`, `passes.slowestDraws` guarda las ocho separaciones mayores entre comienzos de dibujo consecutivos. `passes.firstSeconds` conserva la mayor de cada uno de los diez primeros segundos. El registro usa el origen temporal de los intervalos de animación y `probeOffsetMs` indica el desfase del reloj de altas de tráfico respecto a ese origen. El número de dibujo permite asociar un vehículo nuevo con la pasada correspondiente.
+
+El reloj de la función de dibujo usa `performance.now()`. El tiempo entre dos llamadas se divide en ejecución de `render` y tiempo fuera de esa función. La espera de presentación, otras tareas del navegador y la simulación pueden intervenir en este último. La GPU trabaja de forma asíncrona. Las llamadas de dibujo de cada vista se cronometran por separado y su suma puede ser menor que el tiempo de la función completa. El registro descarta el último dibujo si falta el siguiente y ordena las duraciones cuando termina la prueba.
+
+```sh
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-passes --trace-programs
+node tools/benchmark-desktop.mjs --moving --sunset --trace-passes --trace-programs
+```
+
 ## Recorrer ambos pasos inferiores sin reiniciar
 
 Tras compilar, en una sesión de escritorio con Electron, ejecutar por separado los dos diagnósticos. No abrir los vídeos durante las mediciones.
@@ -1600,7 +1609,16 @@ node tools/benchmark-desktop.mjs --gc23 --through --night --trace-programs
 
 El [controlador](../tools/corridor.mjs) se inserta en una compilación temporal, sigue los puntos del carril derecho y aplica volante, acelerador y freno en el paso de física. Se comprueba que alcanza los dos segmentos cubiertos y se detiene. El registro incluye los cambios de sector, la desviación respecto al carril, el conjunto de programas gráficos y los intervalos del navegador. Las medidas internas de CPU dejan fuera la espera asíncrona de la GPU. Las [ocho pruebas ordinarias](#repetir-las-ocho-mediciones-en-alta) se hacen aparte con la compilación distribuida.
 
-En las salidas de la GC-23 en alta, [DepartureWindow](../apps/web/sector-queue.ts) recorre ambos márgenes de la calzada elegida a intervalos máximos de cuatro metros. Une las ventanas de 5 × 5 sectores necesarias. Se prepara el primer dibujo antes de presentar la cabina y durante la marcha se muestran los sectores del entorno activo. Se liberan las filas sobrepasadas. Si el navegador comunica menos de 8 GiB de memoria se mantiene la preparación corta. Si omite el dato se toma el mismo camino que con 8 GiB. La cifra del navegador es una aproximación y puede no representar la memoria disponible para la GPU.
+En las salidas de la GC-23 en alta, [DepartureWindow](../apps/web/sector-queue.ts) recorre ambos márgenes de la calzada elegida a intervalos máximos de cuatro metros. Une las ventanas de 5 × 5 sectores necesarias. Se prepara el primer dibujo antes de presentar la cabina y durante la marcha se muestran los sectores del entorno activo. Se liberan las filas sobrepasadas. Desde 8 GiB declarados, o si falta el dato, se prepara la unión completa. Si el navegador comunica menos de 4 GiB de memoria se mantiene la preparación corta de una fila adicional. La cifra del navegador es una aproximación y puede no representar la memoria disponible para la GPU.
+
+Entre 4 y menos de 8 GiB se guarda un conjunto de sectores dentro de la ventana completa. Se calcula la distancia de cada muestra de los dos arcenes al punto más cercano del rectángulo de cada sector. Se reservan los que estén a 284 m o menos para cubrir 280 m entre muestras. Al cambiar de sector se eliminan únicamente elementos de la reserva. Se recupera la ventana normal al salir de la ruta preparada. Puede haber menos detalle de calle más allá de los 280 m. Se conserva el horizonte de edificios. Las [pruebas](../tests/sector-queue.test.ts) recorren cada sentido a intervalos de un metro y comprueban tanto los arcenes como el centro, la liberación de sectores y la vuelta a la ventana normal.
+
+Para medir ese recorrido en un equipo con más memoria se puede sustituir el valor de `navigator.deviceMemory` en la página de prueba antes de elegir la salida. Esta prueba selecciona el algoritmo de carga. El sistema operativo y la GPU siguen disponiendo de sus recursos físicos.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23-south --through --night --trace-programs --reported-4gb
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-programs --reported-4gb
+```
 
 [Skyline](../apps/web/skyline.ts) adelanta la petición de las teselas de edificios que pueden hacerse visibles desde los próximos sectores. El [relieve](../apps/web/horizon.ts) calcula cinco de las 161 filas por fotograma desde 81 m del centro de la cuadrícula. Al cruzar a 125 m se transfiere la geometría entera con sus normales. Un salto de posición o la llegada de nuevos datos de relieve puede exigir terminar la actualización en un solo fotograma. La altura de los pies al andar también descarta de antemano las caras de acera cuya envolvente queda fuera de las muestras.
 
@@ -1613,6 +1631,24 @@ node --import tsx tools/emergency-wake.mjs --effects > efectos.json
 ```
 
 El [ensayo](../tools/brake-effects.mjs) sustituye en memoria únicamente los puntos de intervención del integrador. Comprueba que cada sustitución sea única y que los dos extremos por posición de pedal reproduzcan la referencia normal. Cada rueda recibe en cada paso una petición anterior al ABS y la fracción conservada por la válvula. Cuando la referencia pide cero se comprueba que la válvula entrega cero y se transfiere la fracción neutra. El coche se sigue integrando con sus cargas y límites de contacto. Los [resultados](pruebas.md#frenada-sobre-las-rodadas-en-la-gc-23) incluyen los cruces con el arrastre y la pérdida de carga. El ensayo no está incluido en la aplicación.
+
+Para [separar la corrección del giro](pruebas.md#corrección-del-giro-en-la-gc-23) dentro de la petición de freno, ejecutar el ensayo ampliado.
+
+```sh
+node --import tsx tools/emergency-wake.mjs --yaw > giro.json
+```
+
+Antes de aplicar el alivio se registra `demandBrake` por rueda y paso. Incluye el reparto de frenada, la asistencia, la temperatura y la regeneración. Tras aliviar la presión para corregir el giro se registra `requested` y tras la válvula del ABS, `modulated`. En los cruces se aplica a la demanda de una de las pasadas la fracción `requested / demandBrake` de la otra y después `modulated / requested` de la referencia elegida para el ABS. Si el denominador es cero, el numerador también debe serlo y se usa una fracción de uno.
+
+Por cada posición del pedal se conservan las 18 paradas de `--effects` y se añaden 16. Para cada uno de los doce cambios de petición se promedian las dos órdenes de sustitución de la demanda inicial y el alivio por giro. Se comprueba que la suma de ambas contribuciones reproduzca el efecto de la petición y que el alivio aporte cero cuando está inactivo en ambas referencias.
+
+Para completar las [ocho bocas y los dos giros](pruebas.md#corrección-del-volante-en-las-ocho-bocas), ejecutar la variante siguiente.
+
+```sh
+node --import tsx tools/emergency-wake.mjs --yaw-routes > giro-bocas.json
+```
+
+Cada grupo reúne dos referencias y 32 combinaciones. La salida guarda referencias, contadores y efectos medios para cada grupo. `steerSign` indica el signo de la primera mitad de un ciclo sinusoidal de amplitud 0,04 que comienza 0,2 s antes de pisar el pedal y termina 0,4 s después. `extra` indica la mayor prolongación del mando final entre las dieciséis combinaciones de alivio por giro, en pasos de 1/120 s. Se conserva la estela de rodadas de 30 Hz que recibe la física. Las variantes de presión omiten la comparación con la repetición de 10 Hz y el control de 120 Hz, que se calculan aparte en `--following`.
 
 ## Regenerar el extremo oriental de Guillermo
 
