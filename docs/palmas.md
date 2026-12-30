@@ -1076,6 +1076,32 @@ El eje era continuo en los dos vuelos históricos. En el más reciente, ocho hue
 
 Quedan por contrastar la forma de la isleta bajo las copas, la posición del poste del STOP, el perfil transversal, la altura de los árboles y la acera exterior de la curva. El paso al sur del acceso y el resto del aparcamiento aún usan la geometría general de la red.
 
+### Pasillos del aparcamiento de Guillermo Santana Rivero
+
+Los dos pasillos en curva tienen pasos independientes. Desde la calle se ve primero el paso de cinco bandas. El interior tiene cuatro. En la vista anterior ambos tenían la misma anchura y faltaban las dos líneas transversales.
+
+| Antes | Con las plazas y el paso entre las dos filas |
+|---|---|
+| ![Terreno y pasos sin las líneas de detención](media/guillermo-pasillos-antes-50.jpg) | ![Dos filas curvas de vehículos a ambos lados de la conexión](media/guillermo-pasillos-50.jpg) |
+
+El [análisis de la ortofoto](../geo/guillermo_parking.py) reutiliza los [tres recortes del acceso](#acceso-al-aparcamiento-de-guillermo-santana-rivero) de PNOA, © Sistema Cartográfico Nacional, IGN, CC BY 4.0. Se conservan los nodos 12047756773 y 12047756772 de OpenStreetMap. En el vuelo más reciente, con 10 cm por píxel, la lectura en ejes propios separa los dos pasos del giro de la calle. Las franjas siguen siendo distinguibles al mover el umbral de gris de 160 a 180. La primera del interior se funde con la línea del borde. Su anchura se estima con la mediana de las otras tres. Las zonas claras de 2021 y 2018 no permiten repetir el recuento.
+
+| Pasillo | Longitud de las bandas | Anchura | Línea transversal | Distancia de la línea al nodo por el eje local |
+|---|---|---|---|---|
+| Exterior | 3,05 a 3,15 m | 0,53 a 0,58 m | 4,53 × 0,48 m | 3,34 m |
+| Interior | 2,95 a 3,13 m | 0,48 a 0,53 m | 3,28 × 0,40 m | 4,20 m |
+
+![Vista cenital de los pasos y el borde posterior de las plazas](media/guillermo-plazas-50.jpg)
+
+La [geometría](../core/guillermo-parking.ts) une los cuatro cortes a los tramos de 3,90 m. El paso entre ambas filas sigue la pendiente del terreno. La sombra impide distinguir si hay peldaños. Las 20 plazas en dos arcos de 9 y 11 se interpolan entre los extremos visibles. La ocupación de 14 plazas es ilustrativa. El separador de 24 cm de anchura y 13,5 cm de altura es una estimación. Queda por contrastar el desnivel, los extremos ocultos, el resto del aparcamiento y la fachada curva. Los [ensayos de paso y apoyo](pruebas.md#pasos-y-bordillos-del-aparcamiento-de-guillermo) comprueban la correspondencia dentro del simulador.
+
+[Vista con lluvia de noche](media/guillermo-pasillos-lluvia-50.jpg). Para repetir la lectura y las cuatro cámaras con el servidor local de Vite en marcha se usan los siguientes comandos. Los recortes deben estar presentes en la caché geográfica.
+
+```sh
+.venv/bin/python geo/guillermo_parking.py --check
+node tools/park-front.mjs --saramago --jpeg diegoPilarPasillosPlan diegoPilarPasilloInterior diegoPilarPasilloExterior diegoPilarPasilloCruce
+```
+
 ### Balcones y cristaleras
 
 ![Jardineras suspendidas en las viviendas de Hoya del Enamorado](media/hoya-balcones-47.jpg)

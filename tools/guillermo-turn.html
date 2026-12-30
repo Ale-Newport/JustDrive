@@ -200,7 +200,11 @@
       </select>
       <label><input type="checkbox" id="photo" checked />Ortofoto</label>
       <label><input type="checkbox" id="lines" checked />Geometría</label>
-      <label><input type="checkbox" id="zoom" />Seguir coche</label>
+      <select id="zoom" aria-label="Vista">
+        <option value="lot">Aparcamiento</option>
+        <option value="junction">Cruce</option>
+        <option value="follow">Seguir coche</option>
+      </select>
     </div>
     <svg
       id="map"
@@ -210,6 +214,7 @@
     >
       <image id="aerial" opacity=".66" />
       <g id="geometry"></g>
+      <g id="parked"></g>
       <polyline
         id="route"
         stroke="#90ffda"
@@ -240,14 +245,17 @@
     <div class="legend">
       <span style="--ink: #90ffda">Trayectoria del centro</span
       ><span style="--ink: #ffc46d">Bordillo</span
-      ><span style="--ink: #ffffff">Pintura</span>
+      ><span style="--ink: #ffffff">Pintura</span
+      ><span style="--ink: #90b4e8">Estacionados</span>
     </div>
     <p id="info"></p>
     <p>
       La simulación avanza a 120 Hz. El visor interpola posiciones guardadas
-      cada 50 ms y la última muestra. Las dos aproximaciones son distintas. Los
-      giros se ensayaron sin tráfico ni peatones. La isleta y parte de la
-      pintura son aproximadas. El trazado sirve para comprobar el simulador.
+      cada 50 ms y la última muestra. La salida a la izquierda comienza a 1,9
+      m/s. A la derecha, el coche parte a 1 m/s con la trasera delante del
+      separador. Se ensayaron los giros sin tráfico ni peatones. La isleta, los
+      bordillos y las 20 plazas son aproximados. Los 14 vehículos estacionados
+      muestran la ocupación simulada.
     </p>
     <footer>
       Ortofoto PNOA del <a id="source">IGN</a> · ©
@@ -297,7 +305,30 @@
         new Option(name + " · " + (auto ? "Automático" : "Manual"), i),
       ),
     );
-    el("zoom").checked = innerWidth < 670;
+    el("geometry").innerHTML +=
+      '<polygon points="' +
+      points(data.link) +
+      '" fill="#c6bcaa" opacity=".8"/>';
+    el("parked").innerHTML = data.parked
+      .map(([u, q, angle, i]) => {
+        const { length: l, width: w } = specs[i];
+        return (
+          '<g transform="translate(' +
+          u +
+          " " +
+          q +
+          ") rotate(" +
+          angle +
+          ')">' +
+          rect(0, 0, l, w, 0.3, "#304a6e", "#a4caff") +
+          rect(0.04 * l, 0, 0.62 * l, 0.86 * w, 0.18, "#142c41") +
+          rect(-0.002 * l, 0, 0.37 * l, 0.78 * w, 0.12, "#90b4e8") +
+          rect(0.44 * l, 0, 0.045 * l, 0.68 * w, 0.06, "#e1e9ed") +
+          "</g>"
+        );
+      })
+      .join("");
+    if (innerWidth < 670) el("zoom").value = "follow";
     let row,
       trace,
       spec,
@@ -413,7 +444,11 @@
         lamp.style.opacity = a[7] ? 1 : 0.35;
       el("map").setAttribute(
         "viewBox",
-        el("zoom").checked ? [u - 9, q - 5.5, 18, 11].join(" ") : "-2 -6 41 18",
+        el("zoom").value === "follow"
+          ? [u - 9, q - 5.5, 18, 11].join(" ")
+          : el("zoom").value === "lot"
+            ? "-12 -6 67 49"
+            : "-2 -6 41 18",
       );
       el("trail").setAttribute(
         "points",
@@ -455,8 +490,10 @@
     for (const id of ["model", "side", "water"]) el(id).onchange = selectRun;
     el("photo").onchange = () =>
       (el("aerial").style.display = el("photo").checked ? "" : "none");
-    el("lines").onchange = () =>
-      (el("geometry").style.display = el("lines").checked ? "" : "none");
+    el("lines").onchange = () => {
+      for (const id of ["geometry", "parked"])
+        el(id).style.display = el("lines").checked ? "" : "none";
+    };
     el("zoom").onchange = () => show(+el("time").value);
     selectRun();
   </script>

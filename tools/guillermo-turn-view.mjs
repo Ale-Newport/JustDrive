@@ -5,6 +5,8 @@ import assert from "node:assert/strict";
 import { cars } from "../core/vehicle.ts";
 import { departure, origin } from "./guillermo-turn.mjs";
 import {
+  bayCars,
+  parkingLink,
   parkingStrokes,
   bayKerbs,
   bayPaint,
@@ -52,6 +54,11 @@ const payload = JSON.stringify(
     image,
     specs,
     runs,
+    link: parkingLink.map(point),
+    parked: bayCars.map((p) => {
+      const { u, q } = frame(p, origin);
+      return [u, q, ((p.yaw - origin.yaw) * 180) / Math.PI, p.index];
+    }),
     marks: [...paseoMarks, ...parkingStrokes, ...bayPaint].map(
       ({ a, b, width }) => [point(a), point(b), width],
     ),
