@@ -1,4 +1,5 @@
 import { patchHalfLength } from "./paint-area.ts";
+import type { WheelWake } from "./wheel-wake.ts";
 import type { Material, Patch } from "./surface.ts";
 
 // Optional training scenario in millimetres. Scattered shallow depressions
@@ -15,15 +16,18 @@ export function pond(x: number, z: number) {
   const a = Math.min(1, Math.max(0, (wave + 0.64) / 1.44));
   return a * a * (3 - 2 * a);
 }
-// Two Gauss points on each axis integrate a cubic exactly. Average the
-// spatially varying depression only. The surface query already integrates
-// the fractions of paving, paint and drain over the footprint.
-export function footprintPond(
+// Integrate depression depth and displaced water at the same four
+// coordinates. Multiplying two separate averages would mix water from
+// the untouched side of a puddle with the track left on the other side.
+function footprint(
   x: number,
   z: number,
   yaw: number,
   tread: number,
-  scale = 1,
+  scale: number,
+  sample: typeof remainingDepth,
+  wake?: WheelWake,
+  height?: number,
 ) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw),
@@ -34,12 +38,32 @@ export function footprintPond(
     bx = -v * s,
     bz = v * c;
   return (
-    (pond(x + ax + bx, z + az + bz) +
-      pond(x - ax + bx, z - az + bz) +
-      pond(x + ax - bx, z + az - bz) +
-      pond(x - ax - bx, z - az - bz)) /
-    4
+    0.25 *
+    (sample(x + ax + bx, z + az + bz, wake, height) +
+      sample(x - ax + bx, z - az + bz, wake, height) +
+      sample(x + ax - bx, z + az - bz, wake, height) +
+      sample(x - ax - bx, z - az - bz, wake, height))
   );
+}
+
+function remainingDepth(
+  x: number,
+  z: number,
+  wake?: WheelWake,
+  height?: number,
+) {
+  const level = 0.51 + 0.49 * pond(x, z);
+  return wake ? level * (1 - wake.sample(x, z, height)) : level;
+}
+
+export function footprintPond(
+  x: number,
+  z: number,
+  yaw: number,
+  tread: number,
+  scale = 1,
+) {
+  return footprint(x, z, yaw, tread, scale, pond);
 }
 
 const runoff = 6;
@@ -80,7 +104,7 @@ export function filmDepth(
     material,
     grade,
     bank,
-    pond(x, z),
+    remainingDepth(x, z),
     gravelShare,
     pavingShare,
   );
@@ -92,7 +116,7 @@ function retained(
   material: Material,
   grade: number,
   bank: number,
-  basin: number,
+  fraction: number,
   gravelShare?: number,
   pavingShare?: number,
 ) {
@@ -105,7 +129,7 @@ function retained(
         : gravelShare === undefined
           ? retention[material]
           : 1 - gravelShare * (1 - retention.gravel)) *
-      (0.51 + 0.49 * basin)) /
+      fraction) /
     (1 + runoff * slope)
   );
 }
@@ -121,6 +145,8 @@ export function wheelFilm(
   yaw: number,
   tread: number,
   scale = 1,
+  wake?: WheelWake,
+  height?: number,
 ) {
   const level = retained(
     mm,
@@ -128,7 +154,16 @@ export function wheelFilm(
     patch?.material ?? "asphalt",
     grade + (patch?.grade ?? 0),
     bank + (patch?.bank ?? 0),
-    footprintPond(x, z, yaw, tread, scale),
+    footprint(
+      x,
+      z,
+      yaw,
+      tread,
+      scale,
+      remainingDepth,
+      wake?.size ? wake : undefined,
+      height,
+    ),
     patch?.gravelShare,
     patch?.pavingShare,
   );

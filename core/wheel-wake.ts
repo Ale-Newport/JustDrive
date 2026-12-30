@@ -275,7 +275,10 @@ export class WheelWake {
       const u = (i < 2 ? 0.5 : -0.5) * spec.base;
       const q = (i % 2 ? 0.5 : -0.5) * spec.track;
       const tail = u - Math.sign(speed) * (0.085 + 0.46 * spec.tread);
-      const forward = car ? speed - car.spin * q : 0;
+      // Recorded traffic carries heading and speed. Use the same
+      // endpoint normal for two successive strips on a bend instead of
+      // splitting them on independent chords at each recording rate.
+      const forward = car ? speed - car.spin * q : speed;
       const side = car
         ? car.side + car.spin * (tail + (0.5 - spec.staticFront) * spec.base)
         : 0;

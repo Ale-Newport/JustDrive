@@ -258,7 +258,8 @@ export class Spray {
         z = center.z + s * along + c * across;
       const patch = road.patches?.[i];
       const yaw = center.yaw + (tyre?.steer ?? wheels[i].steer);
-      let level =
+      const h = net.roadHeight({ x, z }, edge) + (patch?.rise ?? 0);
+      const level =
         tyre?.film ??
         wheelFilm(
           mm,
@@ -270,18 +271,10 @@ export class Spray {
           yaw,
           spec.tread,
           footprintScale(ratio, 1),
-        );
-      if (!(level > 0)) continue;
-      const h = net.roadHeight({ x, z }, edge) + (patch?.rise ?? 0);
-      if (!tyre && this.wake)
-        level *= this.wake.remaining(
-          x,
-          z,
-          yaw,
-          spec.tread,
-          footprintScale(ratio, 1),
+          this.wake,
           h,
         );
+      if (!(level > 0)) continue;
       const dx = Math.cos(yaw),
         dz = Math.sin(yaw);
       const rolling =

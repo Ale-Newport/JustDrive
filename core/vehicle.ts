@@ -1141,20 +1141,18 @@ export function advance(
       const x = c.x + cos * dx - sin * dy,
         z = c.z + sin * dx + cos * dy;
       const scale = footprintScale(load, nominal);
-      const left = wake?.remaining(x, z, c.yaw + steer, s.tread, scale) ?? 1;
-      tyre.film =
-        left *
-        wheelFilm(
-          filmMM,
-          patch,
-          grade,
-          bank,
-          x,
-          z,
-          c.yaw + steer,
-          s.tread,
-          scale,
-        );
+      tyre.film = wheelFilm(
+        filmMM,
+        patch,
+        grade,
+        bank,
+        x,
+        z,
+        c.yaw + steer,
+        s.tread,
+        scale,
+        wake,
+      );
       if (!atRest && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
           vy = c.side + c.spin * dx;

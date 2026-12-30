@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { advance, cars, vehicle, restoreVehicle } from "../core/vehicle.ts";
 import { Wipers, cycle, sweepLimit, sweepBase } from "../core/wipers.ts";
+import { WheelWake } from "../core/wheel-wake.ts";
 import { footprintScale } from "../core/paint-area.ts";
 import {
   filmDepth,
@@ -500,4 +501,100 @@ test("Tres azoteas, terrazas y patios conservan sus áreas de Catastro tras la t
       assert.ok(Math.abs(area(height) - size) < 1e-4);
     }
   }
+});
+
+test("Al cruzar una rodada, el agua retirada se calcula en el mismo punto que la depresión del asfalto", (t) => {
+  let checks = 0,
+    delta = 0,
+    positive = 0,
+    negative = 0;
+  for (const [x, z] of [
+    [45831, 11304.9],
+    [45255, 11999],
+  ]) {
+    const wake = new WheelWake();
+    for (let i = 0; i <= 120; i++) {
+      const u = x - 6 + i * 0.1;
+      wake.begin(i / 120, u, z, 91);
+      wake.stamp(0, u, z, 91, 0.195, 12, 1, 1);
+    }
+    for (const spec of cars)
+      for (const yaw of [-0.65, 0, 1.08])
+        for (const scale of [0.7, 1, 1.3])
+          for (const e of [-1, 1])
+            for (const gravelShare of [0, 0.45]) {
+              const patch = {
+                height: 0,
+                material: "asphalt" as const,
+                gravelShare,
+                rain: 0.91,
+                drainShare: 0.15,
+                grade: 0.03,
+              };
+              const X = x + e * 0.49,
+                Z = z + e * 0.093;
+              const film = (y: number) =>
+                wheelFilm(
+                  3,
+                  patch,
+                  0.02,
+                  0.025,
+                  X,
+                  Z,
+                  yaw,
+                  spec.tread,
+                  scale,
+                  wake,
+                  y,
+                );
+              const full = wheelFilm(
+                3,
+                patch,
+                0.02,
+                0.025,
+                X,
+                Z,
+                yaw,
+                spec.tread,
+                scale,
+              );
+              let expected = 0;
+              for (const longitudinal of [-1, 1])
+                for (const cross of [-1, 1]) {
+                  const v = spec.tread / Math.sqrt(12),
+                    p = at(0.7 * scale * v * longitudinal, v * cross, {
+                      x: X,
+                      z: Z,
+                      yaw,
+                    });
+                  expected +=
+                    0.25 *
+                    filmDepth(
+                      3,
+                      0.91,
+                      "asphalt",
+                      0.05,
+                      0.025,
+                      p.x,
+                      p.z,
+                      gravelShare,
+                    ) *
+                    (1 - 0.65 * 0.15) *
+                    (1 - wake.sample(p.x, p.z, 91));
+                }
+              const corrected = film(91);
+              assert.ok(Math.abs(corrected - expected) < 1e-10);
+              assert.ok(corrected > 0 && corrected < full);
+              assert.equal(film(97), full);
+              const error =
+                corrected -
+                full * wake.remaining(X, Z, yaw, spec.tread, scale, 91);
+              if (error > 1e-5) positive++;
+              if (error < -1e-5) negative++;
+              delta = Math.max(delta, Math.abs(error));
+              checks++;
+            }
+  }
+  t.diagnostic(JSON.stringify({ checks, delta, positive, negative }));
+  assert.ok(delta > 0.001 && positive > 0 && negative > 0);
 });
