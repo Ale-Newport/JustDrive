@@ -1012,9 +1012,39 @@ Se usó la misma referencia local de la [miniglorieta](#miniglorieta-de-virgen-d
 | 2021 | 41 | 1,250 m | 4,8 cm | 3 |
 | 2018 | 14 | 1,325 m | 6,5 cm | 3 |
 
-En el [modelo](../apps/web/pilar-park.ts) el centro sigue la recta sur = −7,439 − 0,366 × este en metros. Se prolonga hasta el pavimento rojizo y termina medio metro después del último perfil. Los cinco mínimos de luminosidad de la superficie triangular se encuentran a 0,350, 1,625, 2,825, 4,100 y 5,325 m desde la referencia del extractor. Se interpretan como juntas de gradas descendentes. El patrón se buscó en cinco ventanas con una separación inicial de 1,24 m. La dispersión de la tabla mide el ajuste de cada ortofoto. Los recortes son de 10 cm por píxel y no se han medido alturas en campo.
+En el [modelo](../apps/web/pilar-park.ts) el centro sigue la recta sur = −7,439 − 0,366 × este en metros. La primera versión prolongaba el paseo medio metro después del último perfil del recorte. El recorte adyacente permite seguirlo hasta la senda de tierra. Los cinco mínimos de luminosidad de la superficie triangular se encuentran a 0,350, 1,625, 2,825, 4,100 y 5,325 m desde la referencia del extractor. Se interpretan como juntas de gradas descendentes. El patrón se buscó en cinco ventanas con una separación inicial de 1,24 m. La dispersión de la tabla mide el ajuste de cada ortofoto. Los recortes son de 10 cm por píxel y no se han medido alturas en campo.
 
-El paseo incluye tres rectángulos repetidos que se aprecian en las tres tomas. Se interpretan como pérgolas de cuatro vanos. Se trazaron a mano los centros, el contorno del pavimento y 26 copas adicionales. Dieciocho árboles se representan como palmeras en su posición del extracto de OpenStreetMap y otras cuatro palmeras se situaron a mano en el entorno de la miniglorieta. El número de lamas, los bancos, los materiales, las alturas, las especies y la distribución de arbustos son aproximaciones. El tratamiento detallado del parque termina dentro del barrio y no cubre toda la avenida.
+En el primer recorte del paseo se ven tres rectángulos repetidos que se aprecian en las tres tomas. Se interpretan como pérgolas de cuatro vanos. Se trazaron a mano los centros, el contorno del pavimento y 26 copas adicionales. Dieciocho árboles se representan como palmeras en su posición del extracto de OpenStreetMap y otras cuatro palmeras se situaron a mano en el entorno de la miniglorieta. El número de lamas, los bancos, los materiales, las alturas, las especies y la distribución de arbustos son aproximaciones. El tratamiento detallado del parque termina dentro del barrio y no cubre toda la avenida.
+
+### Continuación oriental del parque de Guillermo
+
+![Paseo y cuarta pérgola desde el extremo oriental](media/guillermo-paseo-43.jpg)
+
+Se añadió la franja al este de Virgen del Pilar. Los [tres recortes del IGN](../geo/north.json) cubren de 456425 a 456645 m E y de 3109790 a 3110010 m N en REGCAN95, UTM 28N. Cada recorte tiene 2.200 × 2.200 píxeles. La resolución de descarga de 10 cm/píxel difiere de la precisión de la posición en el terreno. Se usaron las capas de 2018, 2021 y [máxima actualidad del PNOA](https://pnoa.ign.es/pnoa-imagen/ortofotos-pnoa-maxima-actualidad).
+
+El [extractor](../geo/guillermo.py) busca la forma de la tercera cubierta en un entorno de ±1,2 m alrededor del centro estimado para la cuarta. La correlación normalizada se calcula dentro de cada vuelo. Se tomó la mediana de los tres centros. Las coordenadas de la tabla son metros **al este y al sur** del origen de la miniglorieta. Las dos últimas columnas describen el pavimento claro perpendicular al eje de la cubierta, girado 0,624 radianes en planta.
+
+| Capa | Centro E / S | Correlación | Perfiles de senda | Pares del paseo | Bordes medianos en m |
+|---|---:|---:|---:|---:|---:|
+| Máxima actualidad | 85,5 / 39,3 | 0,578 | 7 | 16 | 4,40 y 9,06 |
+| 2021 | 85,5 / 39,4 | 0,552 | 6 | 22 | 4,36 y 9,13 |
+| 2018 | 85,5 / 39,4 | 0,482 | 2 | 23 | 4,40 y 9,18 |
+
+Se mantuvo la recta previa de las losas. Solo se aceptaron centros a menos de 22 cm de esa recta. El [último perfil](../core/guillermo.json) llega a 91,439 m al este y enlaza con la senda de tierra. En el paseo se aplicaron los bordes de la capa más reciente y se ajustó el encuentro con el bordillo de Donante. Se añadieron tres alcorques y dos palmeras al entorno de la palmera [11188997287](https://www.openstreetmap.org/node/11188997287). La posición de los árboles extra, el camino bajo las copas, los dos grupos de piedras y los acabados son interpretaciones.
+
+![Trazado de los dos caminos y el paseo junto a Donante](media/guillermo-parque-43.jpg)
+
+Las cuatro pérgolas tienen seis apoyos cada una, con colisión. Se regeneró el atlas de luz al ampliar el arbolado. Se comprobaron los apoyos, gradas, acera, losas y rebordes sobre la malla de juego. Los 1.856 puntos en alta de día, 1.856 en alta con lluvia nocturna y 1.850 en baja quedaron cubiertos. La mayor diferencia vertical respecto a la superficie prevista de losas fue de 2,88 mm y en el bordillo de 0,54 mm. Esto comprueba el ensamblaje del modelo. Las cotas físicas, la identificación de las cubiertas y el resto de la avenida siguen pendientes de verificación.
+
+### Cerramientos de Hoya y entradas de Felo
+
+![Barandillas, jardineras y cierres parciales en Hoya](media/hoya-balcones-43.jpg)
+
+En los balcones del [bloque de Hoya](../apps/web/hoya.ts) se alternan vanos abiertos, cañizo y lona con bordes, fijaciones y retornos. Se dejaron libres los balcones con jardineras. Las ramas de los árboles de acera varían en forma y orientación. Las hojas que descansan sobre las rejillas conservan el paso libre.
+
+![Encuentro entre la puerta, el felpudo y la acera de la galería](media/felo-puertas-43.jpg)
+
+Las trece entradas de las dos [galerías de Felo](../apps/web/mall.ts) tienen distintivos opuestos en las hojas correderas y felpudos de 16 bandas de 2,032 m de ancho. Cada marco sigue el desnivel local entre umbral y acera. Las [pruebas](../tests/shop-walk.test.ts) comprueban la superficie y el espacio útil. Los materiales, la elección de balcones cerrados y el diseño de los locales son recreaciones.
 
 ### El jardín de Valeriano y la fila de Diego
 

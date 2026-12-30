@@ -1575,6 +1575,44 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Recorrer ambos pasos inferiores sin reiniciar
+
+Tras compilar, en una sesión de escritorio con Electron, ejecutar por separado los dos diagnósticos. No abrir los vídeos durante las mediciones.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23-south --through --night --trace-programs
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-programs
+```
+
+El [controlador](../tools/corridor.mjs) se inserta en una compilación temporal, sigue los puntos del carril derecho y aplica volante, acelerador y freno en el paso de física. Se comprueba que alcanza los dos segmentos cubiertos y se detiene. El registro incluye los cambios de sector, la desviación respecto al carril, el conjunto de programas gráficos y los intervalos del navegador. Las medidas internas de CPU dejan fuera la espera asíncrona de la GPU. Las [ocho pruebas ordinarias](#repetir-las-ocho-mediciones-en-alta) se hacen aparte con la compilación distribuida.
+
+En las salidas de la GC-23 en alta, [DepartureWindow](../apps/web/sector-queue.ts) recorre ambos márgenes de la calzada elegida a intervalos máximos de cuatro metros. Une las ventanas de 5 × 5 sectores necesarias. Se prepara el primer dibujo antes de presentar la cabina y durante la marcha se muestran los sectores del entorno activo. Se liberan las filas sobrepasadas. Si el navegador comunica menos de 8 GiB de memoria se mantiene la preparación corta. Si omite el dato se toma el mismo camino que con 8 GiB. La cifra del navegador es una aproximación y puede no representar la memoria disponible para la GPU.
+
+[Skyline](../apps/web/skyline.ts) adelanta la petición de las teselas de edificios que pueden hacerse visibles desde los próximos sectores. El [relieve](../apps/web/horizon.ts) calcula cinco de las 161 filas por fotograma desde 81 m del centro de la cuadrícula. Al cruzar a 125 m se transfiere la geometría entera con sus normales. Un salto de posición o la llegada de nuevos datos de relieve puede exigir terminar la actualización en un solo fotograma. La altura de los pies al andar también descarta de antemano las caras de acera cuya envolvente queda fuera de las muestras.
+
+## Ruedas retenidas y regulación de la frenada
+
+Con el freno de mano y la rueda trasera inmóvil, la [fuerza de contacto](../core/vehicle.ts) se orienta en sentido opuesto a la velocidad en la huella. Se incluye el término de giro del chasis a la distancia de cada rueda. La magnitud se limita a 0,8 veces la adherencia disponible y se reduce al aproximarse a la parada. En la [prueba de derrape](../tests/parking-hold.test.ts) se parte de una fuerza lateral residual contraria a la maniobra. Se comprueban dirección, potencia, módulo, bloqueo y disipación en los dos frenos traseros de los doce vehículos, en dos sentidos, hacia ambos lados, en seco y en mojado. Son 96 casos y 192 ruedas.
+
+```sh
+node --import tsx tools/emergency-wake.mjs --effects > efectos.json
+```
+
+El [ensayo](../tools/brake-effects.mjs) sustituye en memoria únicamente los puntos de intervención del integrador. Comprueba que cada sustitución sea única y que los dos extremos por posición de pedal reproduzcan la referencia normal. Cada rueda recibe en cada paso una petición anterior al ABS y la fracción conservada por la válvula. Cuando la referencia pide cero se comprueba que la válvula entrega cero y se transfiere la fracción neutra. El coche se sigue integrando con sus cargas y límites de contacto. Los [resultados](pruebas.md#frenada-sobre-las-rodadas-en-la-gc-23) incluyen los cruces con el arrastre y la pérdida de carga. El ensayo no está incluido en la aplicación.
+
+## Regenerar el extremo oriental de Guillermo
+
+Con las tres imágenes de Guillermo del [manifiesto](../geo/north.json) disponibles en la caché geográfica, generar primero la base y después la continuación. Quitar `--check` actualiza las salidas. Las dos palmeras nuevas requieren actualizar también el atlas de iluminación.
+
+```sh
+python3 geo/pilar.py --check
+python3 geo/guillermo.py --check
+node --import tsx tools/skylight.mjs --check
+node --import tsx --test tests/pilar-park.test.ts tests/street-light.test.ts tests/shop-walk.test.ts
+```
+
+Con Vite en el puerto 5173, `node tools/park-front.mjs --saramago --jpeg diegoPilarEastWalk diegoPilarEastPlan diegoPilarTrailEast diegoPilarRow diegoPilarParkPlan` genera las vistas del parque y la comprobación de superficies. Repetir con `--rain --night` y con `--low` en pasadas separadas.
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.
