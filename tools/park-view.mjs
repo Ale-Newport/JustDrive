@@ -14,12 +14,17 @@ import {
 } from "../apps/web/pilar-park.ts";
 
 import { paseoMarks, paseo } from "../core/guillermo.ts";
-import { parkEdge, outerEdge } from "../core/donante.ts";
+import {
+  parkEdge,
+  outerEdge,
+  entryEdge,
+  entryIsland,
+} from "../core/donante.ts";
 const east = 456365.48,
   north = 3109871.4;
 const manifest = JSON.parse(readFileSync("geo/north.json", "utf8"));
 const flights = ["", "21", "18"].map((suffix) =>
-  ["diego-palmas", "guillermo-east"].map((name) => {
+  ["diego-palmas", "guillermo-east", "guillermo-acceso"].map((name) => {
     const file = name + suffix + ".jpg";
     const [url, sha] = manifest[file];
     const bytes = readFileSync(".cache/" + file);
@@ -66,7 +71,19 @@ const path = [-1, 1].flatMap((s) =>
 );
 const borders = apron.map((q) => [-9.8, 17].map((t) => byLastRoof(t, q)));
 const samples = JSON.parse(readFileSync("core/guillermo.json", "utf8")).images;
-borders.push(parkEdge.slice(3), outerEdge.slice(0, 7));
+borders.push(parkEdge.slice(3), outerEdge.slice(0, 7), entryEdge, entryIsland);
+const access = JSON.parse(readFileSync("core/guillermo-access.json", "utf8"));
+const accessRows = access.flights.map(({ kerb, gaps, slope, offset }, i) => {
+  const centre = (u) => paseo(u, slope * u + offset);
+  return {
+    kerb: kerb.map(([u, q]) => paseo(u, q)),
+    gaps: gaps.map(([a, b]) => [centre(a), centre(b)]),
+    inferred: i ? [] : access.fourth.map(centre),
+    bar: i
+      ? []
+      : access.entry.slice(0, 2).map((u) => paseo(u, access.entry[2])),
+  };
+});
 const zebra = paseoMarks.map(({ a, b, width }) => {
   const u = b[0] - a[0],
     v = b[1] - a[1],
@@ -92,6 +109,7 @@ const payload = {
   path,
   borders,
   samples,
+  accessRows,
   zebra,
 };
 const html = readFileSync("tools/park-view.html", "utf8");

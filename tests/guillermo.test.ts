@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { net } from "./network-fixture.ts";
 import access from "../core/guillermo-access.json";
-import { patchGrip } from "../core/surface.ts";
+import { patchGrip, type Patch } from "../core/surface.ts";
 import survey from "../core/guillermo.json";
 import {
   paseoMarks,
@@ -11,11 +11,12 @@ import {
   guillermoSetback,
 } from "../core/guillermo.ts";
 import { pilarContact, pilarPoint } from "../core/pilar.ts";
-import { type Patch } from "../core/surface.ts";
+import { clamp } from "../core/network.ts";
+import { sackCurb } from "../core/parking.ts";
 import { at, frame } from "../core/light-frame.ts";
 import { applies, Traffic } from "../core/traffic.ts";
-import { cars } from "../core/vehicle.ts";
-import { trafficModel } from "../core/contact.ts";
+import { advance, cars, gearRPM, step, vehicle } from "../core/vehicle.ts";
+import { bodyCenter, trafficModel } from "../core/contact.ts";
 
 test("Guillermo · los dos sentidos usan las siete franjas y las líneas de detención de máxima actualidad", () => {
   assert.deepEqual(
@@ -98,6 +99,92 @@ test("Guillermo · el empalme entre el carril, la salida y el arcén no crea un 
       last = height;
     }
   }
+});
+
+test("Guillermo · parada y arranque sobre la barra oblicua sin tocar la isleta", (t) => {
+  const axis = { ...pilarPoint(...paseo(0, 0)), yaw: guillermoWalk.axis.yaw };
+  const lip = access.entry[2] + access.entry[3] / 2;
+  const margins: number[] = [],
+    delays: number[] = [];
+  for (const wet of [false, true])
+    for (const [index, spec] of cars.entries()) {
+      const car = vehicle(index, net.point(224648, 0.05, true));
+      car.v = 1.9;
+      car.gear = 1;
+      car.rpm = gearRPM(car, 1);
+      for (const wheel of car.tyres) wheel.omega = car.v / spec.wheel;
+      let held = 0,
+        braking = false,
+        gap = Infinity,
+        done = false;
+      const first = [-1, -1],
+        coverage = [0, 0];
+      for (let i = 0; i < 10 / step; i++) {
+        // The parking aisle is oblique to the paint. Stop the nearer
+        // corner of the bumper first, not the centre of the body.
+        const centre = bodyCenter(car, spec);
+        const margin =
+          Math.min(
+            ...[-1, 1].map(
+              (side) =>
+                frame(
+                  at(spec.length / 2, (side * spec.width) / 2, centre),
+                  axis,
+                ).q,
+            ),
+          ) - lip;
+        const rolling = held * step >= 1;
+        if (!rolling) {
+          gap = Math.min(margin, gap);
+          if (margin < 1.38) braking = true;
+          held = braking && Math.abs(car.v) < 0.01 ? held + 1 : 0;
+        }
+        const edge = net.project(car, 224648).t < 1 ? 224648 : 224649;
+        const plane = net.contactPlane(car, edge, spec);
+        assert.equal(sackCurb(car, net.way(edge)[0]), undefined);
+        if (rolling)
+          for (let k = 0; k < 2; k++) {
+            const share = plane.patches![k].paintShare ?? 0;
+            coverage[k] = Math.max(share, coverage[k]);
+            if (first[k] < 0 && share > 0.25) first[k] = i * step;
+          }
+        if (rolling && margin < -2.35) {
+          done = true;
+          break;
+        }
+        const drive = (1.74 - car.v) * 1.6 + plane.grade * 9.81;
+        const brake = braking && !rolling;
+        advance(
+          car,
+          {
+            gas: brake ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
+            brake: brake ? 0.58 : clamp(-drive / 6, 0, 1),
+            steer: 0,
+            clutch: 0,
+            hand: false,
+          },
+          plane,
+          wet,
+          true,
+          false,
+          undefined,
+          wet ? 3 : 0,
+        );
+      }
+      assert.ok(done && gap > 0.8 && gap < 1.4);
+      assert.ok(coverage.every((x) => x > 0.9));
+      const delay = first[0] - first[1];
+      assert.ok(first[1] > 1 && delay > 0.4 && delay < 0.7);
+      delays.push(delay);
+      margins.push(gap);
+    }
+  t.diagnostic(
+    JSON.stringify({
+      runs: delays.length,
+      margin: [Math.min(...margins), Math.max(...margins)],
+      delay: [Math.min(...delays), Math.max(...delays)],
+    }),
+  );
 });
 
 test("Guillermo · los coches ceden a ambos lados de los rebajes y reanudan la marcha", () => {

@@ -195,7 +195,8 @@
           <legend>Encuadre</legend>
           <button>Cuatro pérgolas</button><button>Donante</button
           ><button>Senda</button><button>Parque</button
-          ><button>Paso de Guillermo</button>
+          ><button>Paso de Guillermo</button
+          ><button>Acceso al aparcamiento</button>
         </fieldset>
         <fieldset>
           <legend>Superponer al vuelo</legend>
@@ -225,9 +226,10 @@
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
       Consultas originales en REGCAN95, UTM 28N a 10 cm/píxel, con superposición
       de JustDrive. <a id="west">Recorte oeste</a> ·
-      <a id="east">Recorte este</a>. Los desplazamientos de las cubiertas
-      respecto a la base pueden depender del ángulo de la toma. La resolución de
-      descarga no determina la precisión en el terreno.
+      <a id="east">Recorte este</a> · <a id="access">Aparcamiento</a>. Los
+      desplazamientos de las cubiertas respecto a la base pueden depender del
+      ángulo de la toma. La resolución de descarga no determina la precisión en
+      el terreno.
     </footer>
   </main>
   <script>
@@ -242,6 +244,7 @@
       [86, -37, 32, 20],
       [62, 15, 134, 151],
       [106.9, 71.1, 22, 18],
+      [120.3, 80.4, 36, 24],
     ];
     const notes = [
       "El juego interpreta los cuatro rectángulos como pérgolas. Las lamas proceden de la malla de calidad alta. Los círculos corresponden a los centros de los apoyos de colisión. Se han estimado los acabados y las alturas.",
@@ -249,6 +252,7 @@
       "Los trazos blancos representan los anchos detectados en el tramo oriental. La senda pavimentada se prolongó hasta el último centro observado, a 91,439 m al este de la referencia.",
       "La vista general permite situar las pérgolas, el paseo y la senda de Virgen del Pilar. Las capas representan las partes de la reconstrucción que se han medido aquí.",
       "El turquesa delimita la pintura y los bordillos del simulador. Los ejes blancos identifican las franjas y líneas de detención que se pudieron medir en cada ortofoto. Los extremos de las líneas de detención son aproximados. En 2018 no se distingue el borde de la última franja.",
+      "Los puntos blancos señalan el borde del paseo y los extremos de los huecos medidos en el eje. En la toma más reciente, los puntos naranjas indican un hueco estimado bajo la sombra. La línea blanca larga corresponde a la barra de salida.",
     ];
     const line = (points, col, w = 2) =>
       '<polyline points="' +
@@ -329,6 +333,7 @@
         .join("");
       id("west").href = flight[0].url;
       id("east").href = flight[1].url;
+      id("access").href = flight[2].url;
       id("roofs").innerHTML =
         data.slats
           .map(
@@ -367,7 +372,23 @@
           .join("") +
         dot(row.roof, 0.18, "white") +
         row.observed.map((p) => line(p, "white", 1.4)).join("");
-      id("note").textContent = notes[area];
+      const access = data.accessRows[year];
+      if (area === 5 || area === 3) {
+        id("points").insertAdjacentHTML(
+          "beforeend",
+          access.kerb.map((p) => dot(p, 0.145, "white")).join("") +
+            access.gaps
+              .flat()
+              .map((p) => dot(p, 0.115, "white"))
+              .join("") +
+            access.inferred.map((p) => dot(p, 0.145, "#ff994c")).join("") +
+            (access.bar.length ? line(access.bar, "white", 2) : ""),
+        );
+      }
+      id("note").textContent =
+        area === 5 && year
+          ? "En este vuelo el eje era continuo. La línea turquesa muestra las marcas del juego, basadas en la ortofoto más reciente. Los puntos blancos indican el borde del paseo."
+          : notes[area];
       id("counts").textContent =
         "El modelo incluye " +
         data.posts.length +
@@ -380,6 +401,16 @@
         " perfiles de la senda. Se distinguieron " +
         row.zebra.bands.length +
         " franjas del paso y ambas líneas de detención.";
+      if (area === 5)
+        id("counts").textContent =
+          "Se identificaron " +
+          access.kerb.length +
+          " puntos del borde de la acera. " +
+          (year
+            ? "El trazado actual se conserva para comparar los cambios de pintura."
+            : "Se midieron " +
+              access.gaps.length +
+              " huecos del eje y una barra de 5,15 m por 40 cm. La forma de la isleta bajo la palmera es aproximada.");
       id("coord").textContent =
         "Pulsa sobre el plano para leer sus coordenadas en metros.";
       id("cursor").replaceChildren();

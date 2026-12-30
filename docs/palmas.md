@@ -1058,6 +1058,24 @@ El [extractor](../geo/guillermo.py) mide primero el perfil transversal y despué
 
 El [trazado](../core/guillermo.ts) conserva el nodo de navegación. La persona cruza por el centro de la pintura, los coches esperan con el morro detrás de la línea y los neumáticos encuentran una superficie distinta sobre las marcas y los dos rebajes. Se suavizó el muestreo transversal del modelo de elevaciones de 5 m para separar la caída del talud del bombeo de la calzada. Los bordillos intermedios, la profundidad de los rebajes, el estrechamiento final, la luminaria y las alturas de palmeras siguen siendo aproximaciones. Falta levantamiento a pie de calle.
 
+### Acceso al aparcamiento de Guillermo Santana Rivero
+
+El tramo detallado al este del [paso peatonal](#paso-de-guillermo-santana-rivero-y-extremo-oriental-del-paseo) llega a 32,53 m del nodo 76579, siguiendo los dos segmentos del grafo. Antes terminaba a los 11,5 m. La reconstrucción incluye el borde del parque, la salida a la avenida y la isleta junto a la calle paralela. Se conservan las cinco posiciones del arbolado de OpenStreetMap. Las copas de las palmeras proyectan sombra y los troncos tienen colisión.
+
+| Antes de prolongar la acera | Vista actual hacia el paso |
+|---|---|
+| ![Árboles y borde genérico](media/guillermo-antes-49.jpg) | ![Palmeras y nuevo eje de Guillermo](media/guillermo-palmeras-49.jpg) |
+
+En los recortes de [máxima actualidad](https://www.ign.es/wms-inspire/pnoa-ma?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=OI.OrthoimageCoverage&STYLES=&CRS=EPSG:4083&BBOX=456450,3109720,456590,3109830&WIDTH=1400&HEIGHT=1100&FORMAT=image/jpeg), [2021](https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2021&STYLES=&CRS=EPSG:4083&BBOX=456450,3109720,456590,3109830&WIDTH=1400&HEIGHT=1100&FORMAT=image/jpeg) y [2018](https://www.ign.es/wms/pnoa-historico?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=PNOA2018&STYLES=&CRS=EPSG:4083&BBOX=456450,3109720,456590,3109830&WIDTH=1400&HEIGHT=1100&FORMAT=image/jpeg) del PNOA, © Sistema Cartográfico Nacional, IGN, se compararon cortes transversales cada dos metros. El [extractor](../geo/guillermo_access.py) conservó 14, 16 y 16 perfiles del bordillo con suficiente contraste, respectivamente. Las medidas son estimaciones sobre la ortofoto a 10 cm por píxel. La precisión de los números guardados sirve para reproducir los cálculos.
+
+![Vista superior del modelo en el juego](media/guillermo-acceso-49.jpg)
+
+El eje era continuo en los dos vuelos históricos. En el más reciente, ocho huecos se distinguen al variar el umbral de luminosidad. El cuarto queda parcialmente oculto y se interpola entre sus vecinos. En el [visor local](ingenieria.md#comparar-la-geometría-con-tres-vuelos), los puntos naranjas identifican ese par de extremos. La barra del acceso mide aproximadamente 5,15 m por 40 cm. La misma geometría define las marcas del mapa, la escena y la adherencia por rueda.
+
+![Salida en dirección a la curva de la avenida con lluvia y faros](media/guillermo-salida-49.jpg)
+
+Quedan por contrastar la forma de la isleta bajo las copas, la posición del poste del STOP, el perfil transversal, la altura de los árboles y la acera exterior de la curva. El paso al sur del acceso y el resto del aparcamiento aún usan la geometría general de la red.
+
 ### Balcones y cristaleras
 
 ![Jardineras suspendidas en las viviendas de Hoya del Enamorado](media/hoya-balcones-47.jpg)

@@ -3,6 +3,7 @@
 Use the same crossing frame as guillermo.py. Distances are in metres.
 The archived layers have continuous paint where the latest has dashes.
 """
+
 import json
 from pathlib import Path
 import sys
@@ -18,8 +19,11 @@ axis = np.exp(0.624j)
 def intervals(u, mask, minimum):
     """Interior runs only. Reject the two clipped ends and small specks."""
     edges = np.flatnonzero(np.diff(mask.astype(int))) + 1
-    return [[u[a], u[b]] for a, b in zip(edges, edges[1:])
-            if mask[a] and u[b] - u[a] >= minimum]
+    return [
+        [u[a], u[b]]
+        for a, b in zip(edges, edges[1:])
+        if mask[a] and u[b] - u[a] >= minimum
+    ]
 
 
 def measure(suffix):
@@ -36,7 +40,9 @@ def measure(suffix):
             alt = intervals(u, peak < threshold, 0.5)
             assert len(gaps) == 8
             for gap in gaps:
-                assert min(np.max(np.abs(np.subtract(gap, other))) for other in alt) < .18
+                assert (
+                    min(np.max(np.abs(np.subtract(gap, other))) for other in alt) < 0.18
+                )
     else:
         assert not gaps
     mask = peak > 119
@@ -50,8 +56,8 @@ def measure(suffix):
         section = np.median(edge[np.abs(u - t) < 0.33], axis=0)
         diff = section[:-12] - section[12:]
         j = diff.argmax()
-        if diff[j] > 28 and -4.5 < q[j+6] < -3.8:
-            kerb.append([t, q[j+6], diff[j]])
+        if diff[j] > 28 and -4.5 < q[j + 6] < -3.8:
+            kerb.append([t, q[j + 6], diff[j]])
     assert len(kerb) >= 8
     return dict(gaps=gaps, slope=slope, offset=offset, kerb=kerb)
 
@@ -64,10 +70,10 @@ def entry():
     (bar,) = intervals(u, cross.max(1) > 165, 1)
     assert 4.9 < bar[1] - bar[0] < 5.3
     centre, width = [], []
-    for line in cross[(u > bar[0]+0.3) & (u < bar[1]-0.3)]:
+    for line in cross[(u > bar[0] + 0.3) & (u < bar[1] - 0.3)]:
         for a, b in intervals(q, line > 165, 0.2):
-            centre.append((a+b)/2)
-            width.append(b-a)
+            centre.append((a + b) / 2)
+            width.append(b - a)
     assert len(width) > 120
     return [*bar, np.median(centre), np.median(width)]
 
