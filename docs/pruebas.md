@@ -19,6 +19,18 @@ En 344,063 s hubo **114,6 FPS de media y 70,5 en el peor segundo**. De 39.430 in
 
 Los [resultados anteriores](alta-47.json) se conservan para comparar una salida por condición. La variación entre pasadas impide atribuir todo el cambio a una sola modificación. Los cuatro trayectos cortos de la GC-23 y Hoya de noche cumplieron el presupuesto en esta ocasión. En Hoya al atardecer aumentaron los excesos, de 304 a 458. En Felo de noche hubo un pico de 49,1 ms a los 48,83 s, con el coche en marcha a unos 5 km/h. El objetivo estricto de fluidez sigue abierto.
 
+### Repeticiones en Felo y Hoya con consultas de GPU
+
+En el mismo equipo y con la misma compilación se registraron tres salidas adicionales en Alta con `--trace-gpu --trace-programs`. Las consultas y las mediciones de dibujo cambian la carga. Estas salidas se mantienen separadas de las ocho anteriores.
+
+| Tramo | Intervalos | Media FPS | Peor segundo FPS | Excesos > 16,77 ms | Máximo de presentación | Mayor intervalo entre dibujos |
+|---|---:|---:|---:|---:|---:|---:|
+| Felo de noche · 1 | 7.805 | 119,98 | 118,75 | 1 | 18,3 ms | 13,9 ms |
+| Felo de noche · 2 | 7.554 | 115,39 | 97,59 | 107 | 20,1 ms | 18,1 ms |
+| Hoya al atardecer | 8.864 | 119,98 | 118,77 | 1 | 17,6 ms | 14,4 ms |
+
+En las dos repeticiones de Felo de noche, entre los segundos 44 y 65, los mayores intervalos entre comienzos del dibujo fueron 13,4 y 18,1 ms. En la segunda, a los 56,11 s, se midieron 17 ms dentro del renderizado y 1,1 ms fuera, con la vista principal, el reflejo del firme, la captura del entorno y el retrovisor interior. El máximo de presentación de esa repetición, 20,1 ms a los 62,46 s, ocurrió en otro instante. El pico de 49,1 ms de la serie ordinaria sigue sin explicación. En Hoya se omitió una consulta de GPU. El salto de 458 retrasos a uno en Hoya demuestra la variabilidad entre repeticiones. Sigue pendiente medir varias salidas ordinarias consecutivas por condición.
+
 ## Cámaras y relieve en los pasos inferiores de la GC-23
 
 Las [mediciones instrumentadas](camaras-49.json) distinguen tres revisiones del 30 de diciembre de 2026. Se usó un Apple M2 Max, Electron 45.8.2, 1920 × 1080, calidad alta, tráfico alto y lluvia con 3 mm iniciales. El ensayo recorre 628 m hacia el sur y 649 m hacia el norte. La prueba con reserva reducida comunica 4 GiB a la aplicación. La RAM instalada y la disponible para el sistema operativo no cambiaron.
@@ -57,7 +69,18 @@ La [sonda de la escena](../tools/check-guillermo.mjs) verificó 5.789 posiciones
 
 En la barra del aparcamiento se corrigió una discontinuidad de unos 14 mm cuando la malla pasaba de la avenida al arcén. Ahora se interpola la unión sobre un mismo perfil para los tres tramos. La [prueba de contacto](../tests/guillermo.test.ts) avanza en incrementos de 25 mm por el centro y ambos bordes de la barra. Comprueba que cada cambio de cota sea inferior a 2 mm. En las doce carrocerías se comprobó que la pintura bajo el eje delantero disminuye la adherencia en mojado mientras las ruedas traseras siguen en asfalto. [Vistas, fuentes y estimaciones](palmas.md#acceso-al-aparcamiento-de-guillermo-santana-rivero).
 
-En otras 24 maniobras con los doce coches, en seco y con 3 mm de agua, se entró a 1,9 m/s, se frenó hasta mantener un segundo por debajo de 0,01 m/s y se volvió a arrancar. La esquina delantera más próxima se detuvo entre 1,03 y 1,19 m antes del borde de la línea. Al avanzar, la rueda derecha entró en contacto con la pintura entre 0,517 y 0,575 s antes que la izquierda. Ningún neumático tocó el bordillo. El ensayo termina después de que las dos ruedas delanteras crucen la barra. Quedan el giro de incorporación y los encuentros con tráfico.
+En otras 24 maniobras con los doce coches, en seco y con 3 mm de agua, se entró a 1,9 m/s, se frenó hasta mantener un segundo por debajo de 0,01 m/s y se volvió a arrancar. La esquina delantera más próxima se detuvo entre 1,03 y 1,19 m antes del borde de la línea. Al avanzar, la rueda derecha entró en contacto con la pintura entre 0,517 y 0,575 s antes que la izquierda. Ningún neumático tocó el bordillo. El ensayo termina después de que las dos ruedas delanteras crucen la barra. El [ensayo de giro](#giros-desde-el-aparcamiento-de-guillermo) prolonga la maniobra en dos direcciones.
+
+### Giros desde el aparcamiento de Guillermo
+
+Se ensayaron [48 incorporaciones](../tools/guillermo-turn.test.mjs) sin tráfico, con doce coches, dos sentidos y dos estados del firme. Cada una parte a 1,9 m/s, frena y mantiene un segundo a menos de 0,01 m/s antes de volver a acelerar. Las cuatro ruedas llegaron a apoyar más del 90 % de su huella sobre pintura en algún momento. No se detectó contacto de los neumáticos con los bordillos modelados.
+
+| Destino | Maniobras | Distancia al STOP al parar | Resultado |
+|---|---:|---:|---|
+| Izquierda, hacia el paso de peatones | 24 | 1,03–1,19 m | Parada de un segundo entre 0,96 y 1,05 m antes del borde de la línea del paso |
+| Derecha, hacia la curva | 24 | 1,01–1,17 m | Margen lateral mínimo de 0,287 m entre las esquinas de la carrocería y el eje modelado |
+
+El [conductor de pruebas](../tools/guillermo-turn.mjs) controla freno, acelerador y dirección mediante el mismo integrador a 120 Hz. En una primera prueba, apuntar desde la aproximación oblicua hacia el centro del carril de la derecha llevó la carrocería sobre el eje aunque las ruedas libraran el bordillo. Para el giro a la derecha se ensayó otra aproximación, casi perpendicular a la barra, y se abrió la trayectoria al principio del giro. Los márgenes corresponden a estas dos trayectorias y al contorno virtual, sin incluir espejos. Faltan las colas de tráfico, la cesión a peatones y la verificación en el lugar. [Cómo reproducir las trayectorias](ingenieria.md#reproducir-las-salidas-de-guillermo).
 
 ## Alta con lluvia en el cristal inclinado
 

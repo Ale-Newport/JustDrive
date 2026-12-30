@@ -1714,6 +1714,15 @@ node --import tsx tools/park-view.mjs
 
 Abre `.cache/parque.html`. La vista combina las ortofotos PNOA del © Sistema Cartográfico Nacional y el IGN, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con la proyección en planta de las 224 lamas y los 24 apoyos de [la geometría de alta](../apps/web/pilar-park.ts). En Donante compara las dos líneas del paseo con los bordes detectados en cada vuelo. En la senda, comprueba los perfiles perpendiculares al eje de muestreo. Selecciona «Acceso al aparcamiento» para seguir los cambios del eje de la avenida y aislar los puntos medidos de los interpolados. Pulsa sobre el plano para leer las coordenadas UTM. Las cubiertas proyectadas y los puntos de contacto del suelo se comparan por separado porque puede haber desplazamiento por la perspectiva de la toma. El visor funciona sin conexión y queda fuera de los archivos que se cargan al conducir.
 
+### Reproducir las salidas de Guillermo
+
+```sh
+node --import tsx --test tools/guillermo-turn.test.mjs
+node --import tsx tools/guillermo-turn-view.mjs
+```
+
+La primera orden comprueba los 48 giros con los datos del mundo preparados para las pruebas. La segunda verifica la huella de `.cache/guillermo-acceso.jpg` y genera `.cache/giros.html`. Abre ese archivo local para seleccionar coche, sentido y agua. Puedes ocultar la ortofoto o la geometría, seguir el coche y recorrer el tiempo con el teclado. El [visor](../tools/guillermo-turn.html) interpola muestras de posición, orientación y ángulo de las ruedas delanteras cada 50 ms y la muestra final. Las comprobaciones de bordillos, pintura, parada y márgenes usan todos los pasos de la simulación.
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.

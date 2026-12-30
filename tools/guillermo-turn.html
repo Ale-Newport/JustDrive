@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>Giros de Guillermo Santana Rivero · JustDrive</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        16px/1.48 system-ui,
+        sans-serif;
+      background: #101b22;
+      color: #e8f0ed;
+      margin: 0;
+    }
+    main {
+      width: min(1150px, 94%);
+      margin: 24px auto 44px;
+    }
+    header,
+    .row,
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+      border-bottom: 1px solid #48545b;
+      padding-bottom: 15px;
+    }
+    header b {
+      font-size: 21px;
+      letter-spacing: -0.6px;
+    }
+    header small,
+    footer,
+    p {
+      color: #bbcad0;
+    }
+    h1 {
+      font-size: clamp(23px, 3vw, 34px);
+      letter-spacing: -0.6px;
+      margin: 20px 0 6px;
+    }
+    p {
+      margin: 0 0 17px;
+      max-width: 96ch;
+    }
+    a {
+      color: #9eead9;
+    }
+    button,
+    select {
+      cursor: pointer;
+      background: #20313b;
+      border: 1px solid #546973;
+      border-radius: 20px;
+      padding: 8px 14px;
+      color: inherit;
+      font: inherit;
+      font-size: 15px;
+      max-width: 100%;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #89e7d0;
+    }
+    label {
+      cursor: pointer;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    input {
+      accent-color: #70e1c4;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      margin: 16px 0;
+      background: #23343a;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .controls {
+      flex-wrap: nowrap;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    #play {
+      background: #9eead9;
+      color: #10252a;
+      min-width: 116px;
+      font-weight: 650;
+    }
+    #time {
+      flex: 1;
+      min-width: 34px;
+      height: 30px;
+    }
+    #elapsed {
+      font-size: 14px;
+      min-width: 103px;
+      text-align: right;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 18px 0 14px;
+      background: #1a2c36;
+      border-radius: 12px;
+      gap: 12px;
+      padding: 15px 20px;
+    }
+    .metrics small {
+      color: #bbcad0;
+      display: block;
+    }
+    .metrics b {
+      font-size: 21px;
+      font-variant-numeric: tabular-nums;
+    }
+    footer {
+      font-size: 13px;
+      border-top: 1px solid #48545b;
+      padding-top: 14px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .legend span:before {
+      content: "";
+      display: inline-block;
+      width: 20px;
+      height: 3px;
+      vertical-align: middle;
+      margin-right: 6px;
+      background: var(--ink);
+    }
+    @media (max-width: 670px) {
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 12px;
+      }
+      .row {
+        gap: 7px;
+      }
+      .metrics b {
+        font-size: 18px;
+      }
+      .legend {
+        gap: 8px;
+      }
+      #model {
+        width: 100%;
+      }
+      #play {
+        min-width: 96px;
+        font-size: 14px;
+        padding: 8px;
+      }
+      #elapsed {
+        min-width: 92px;
+        font-size: 12px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>JustDrive</b
+      ><small>Hoya del Enamorado · Las Palmas de Gran Canaria</small>
+    </header>
+    <h1>Salida del aparcamiento de Guillermo Santana Rivero</h1>
+    <p>
+      Compara 48 maniobras simuladas con doce coches. Mueve el control de tiempo
+      para examinar el giro y la posición de las ruedas sobre la barra del STOP.
+    </p>
+    <div class="row">
+      <select id="model" aria-label="Coche"></select>
+      <select id="side" aria-label="Sentido del giro">
+        <option value="1">A la derecha</option>
+        <option value="0">A la izquierda</option>
+      </select>
+      <select id="water" aria-label="Firme">
+        <option value="1">Agua · 3 mm</option>
+        <option value="0">Seco</option>
+      </select>
+      <label><input type="checkbox" id="photo" checked />Ortofoto</label>
+      <label><input type="checkbox" id="lines" checked />Geometría</label>
+      <label><input type="checkbox" id="zoom" />Seguir coche</label>
+    </div>
+    <svg
+      id="map"
+      viewBox="-2 -6 41 18"
+      role="img"
+      aria-label="Trayectoria del coche y posición del paso, el STOP y los bordillos"
+    >
+      <image id="aerial" opacity=".66" />
+      <g id="geometry"></g>
+      <polyline
+        id="route"
+        stroke="#90ffda"
+        stroke-width=".11"
+        stroke-dasharray=".22 .18"
+        fill="none"
+      />
+      <polyline id="trail" stroke="#90ffda" stroke-width=".15" fill="none" />
+      <g id="car"></g>
+    </svg>
+    <div class="controls">
+      <button id="play">Reproducir</button
+      ><input
+        id="time"
+        type="range"
+        min="0"
+        step=".001"
+        value="0"
+        aria-label="Instante de la maniobra en segundos"
+      /><output id="elapsed" for="time"></output>
+    </div>
+    <div class="metrics">
+      <div><small>Velocidad</small><b id="speed"></b></div>
+      <div><small>Fase</small><b id="phase"></b></div>
+      <div><small>Parada ante el STOP</small><b id="gap"></b></div>
+      <div><small id="metric"></small><b id="margin"></b></div>
+    </div>
+    <div class="legend">
+      <span style="--ink: #90ffda">Trayectoria del centro</span
+      ><span style="--ink: #ffc46d">Bordillo</span
+      ><span style="--ink: #ffffff">Pintura</span>
+    </div>
+    <p id="info"></p>
+    <p>
+      La simulación avanza a 120 Hz. El visor interpola posiciones guardadas
+      cada 50 ms y la última muestra. Las dos aproximaciones son distintas. Los
+      giros se ensayaron sin tráfico ni peatones. La isleta y parte de la
+      pintura son aproximadas. El trazado sirve para comprobar el simulador.
+    </p>
+    <footer>
+      Ortofoto PNOA del <a id="source">IGN</a> · ©
+      <a href="https://www.scne.es/">Sistema Cartográfico Nacional</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      REGCAN95, UTM 28N a 10 cm/píxel, girada con el eje de la calle y con
+      superposición de JustDrive.
+    </footer>
+  </main>
+  <script>
+    const data = TURN_DATA;
+    const el = (id) => document.getElementById(id);
+    const { image, specs, marks, kerbs } = data;
+    const fmt = (x, n = 2) => x.toFixed(n).replace(".", ",");
+    const points = (track) => track.map((p) => p.join(",")).join(" ");
+    el("source").href = image.url;
+    for (const [k, v] of Object.entries({
+      href: image.src,
+      width: image.w,
+      height: image.h,
+      x: image.x,
+      y: image.y,
+      transform: "rotate(" + image.angle + ")",
+    }))
+      el("aerial").setAttribute(k, v);
+    el("geometry").innerHTML =
+      marks
+        .map(
+          ([a, b, w]) =>
+            '<polyline points="' +
+            points([a, b]) +
+            '" fill="none" stroke="#fff" stroke-width="' +
+            w +
+            '" opacity=".83"/>',
+        )
+        .join("") +
+      kerbs
+        .map(
+          (path) =>
+            '<polyline points="' +
+            points(path) +
+            '" stroke="#ffc46d" stroke-width=".09" fill="none"/>',
+        )
+        .join("");
+    specs.forEach(({ name, auto }, i) =>
+      el("model").add(
+        new Option(name + " · " + (auto ? "Automático" : "Manual"), i),
+      ),
+    );
+    el("zoom").checked = innerWidth < 670;
+    let row,
+      trace,
+      spec,
+      raf = 0,
+      base = 0;
+    function rect(x, y, w, h, r, color, outline = "none") {
+      return (
+        '<rect x="' +
+        (x - w / 2) +
+        '" y="' +
+        (y - h / 2) +
+        '" width="' +
+        w +
+        '" height="' +
+        h +
+        '" rx="' +
+        r +
+        '" fill="' +
+        color +
+        '" stroke="' +
+        outline +
+        '" stroke-width=".04"/>'
+      );
+    }
+    function selectRun() {
+      pause();
+      const f = trace ? +el("time").value / row.seconds : 0.49;
+      row = data.runs.find(
+        (a) =>
+          a.index === +el("model").value &&
+          a.wet === !!+el("water").value &&
+          a.right === !!+el("side").value,
+      );
+      trace = row.trace;
+      spec = specs[row.index];
+      const {
+        length: L,
+        width: W,
+        track,
+        base: wheelbase,
+        wheel,
+        tread,
+      } = spec;
+      let body =
+        rect(0, 0, L, W, 0.35, "#087e87", "#e2fffd") +
+        rect(-0.13, 0, L * 0.55, W * 0.88, 0.26, "#102936") +
+        rect(-0.2, 0, L * 0.33, W * 0.78, 0.17, "#55cec2");
+      for (const sign of [-1, 1]) {
+        body += rect(
+          L / 2 - 0.14,
+          sign * W * 0.3,
+          0.13,
+          0.42,
+          0.045,
+          "#fff8cd",
+        );
+        body +=
+          '<g class="brake">' +
+          rect(-L / 2 + 0.14, sign * W * 0.3, 0.15, 0.41, 0.05, "#ff573f") +
+          "</g>";
+      }
+      for (let k = 0; k < 4; k++)
+        body +=
+          '<g transform="translate(' +
+          ((k < 2 ? 1 : -1) * wheelbase) / 2 +
+          " " +
+          ((k % 2 ? 1 : -1) * track) / 2 +
+          ')"><g id="wheel' +
+          k +
+          '">' +
+          rect(0, 0, wheel * 2, tread, 0.035, "#0d1318", "#edffff") +
+          "</g></g>";
+      el("car").innerHTML = body;
+      el("route").setAttribute(
+        "points",
+        points(trace.map((p) => p.slice(1, 3))),
+      );
+      el("gap").textContent = fmt(row.gap) + " m";
+      el("metric").textContent = row.right
+        ? "Margen al eje"
+        : "Parada ante el paso";
+      el("margin").textContent =
+        fmt(row.right ? row.divider : row.zebra) + " m";
+      el("info").textContent =
+        (row.right
+          ? "El margen al eje es la separación lateral mínima de las cuatro esquinas de la carrocería respecto al eje modelado durante el giro."
+          : "Tras cruzar el eje, el coche frena ante la línea del paso y permanece detenido un segundo.") +
+        " El simulador registró " +
+        row.touch +
+        " contactos de las ruedas con los bordillos.";
+      el("time").max = row.seconds;
+      show(f * row.seconds);
+    }
+    function show(t) {
+      t = Math.max(0, Math.min(row.seconds, t));
+      const i = Math.min(trace.length - 2, Math.floor(t * 20));
+      const a = trace[i],
+        b = trace[i + 1],
+        k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+      const [_, u, q, yaw, v, left, right] = a.map(
+        (n, j) => n + (b[j] - n) * k,
+      );
+      el("car").setAttribute(
+        "transform",
+        "translate(" + u + " " + q + ") rotate(" + (yaw * 180) / Math.PI + ")",
+      );
+      for (const [j, angle] of [left, right].entries())
+        el("wheel" + j).setAttribute(
+          "transform",
+          "rotate(" + (angle * 180) / Math.PI + ")",
+        );
+      for (const lamp of document.querySelectorAll(".brake"))
+        lamp.style.opacity = a[7] ? 1 : 0.35;
+      el("map").setAttribute(
+        "viewBox",
+        el("zoom").checked ? [u - 9, q - 5.5, 18, 11].join(" ") : "-2 -6 41 18",
+      );
+      el("trail").setAttribute(
+        "points",
+        points([...trace.slice(0, i + 1).map((p) => p.slice(1, 3)), [u, q]]),
+      );
+      el("time").value = t;
+      el("elapsed").textContent = fmt(t) + " / " + fmt(row.seconds) + " s";
+      el("speed").textContent = fmt(Math.abs(v) * 3.6, 1) + " km/h";
+      el("phase").textContent = a[7]
+        ? Math.abs(v) < 0.01
+          ? "Detenido"
+          : "Frenando"
+        : q > 4
+          ? "Acceso"
+          : "Incorporación";
+    }
+    function pause() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      el("play").textContent = "Reproducir";
+    }
+    function play(now) {
+      const t = (now - base) / 1000;
+      show(t);
+      if (t < row.seconds) raf = requestAnimationFrame(play);
+      else pause();
+    }
+    el("time").oninput = () => {
+      pause();
+      show(+el("time").value);
+    };
+    el("play").onclick = () => {
+      if (raf) return pause();
+      const t = +el("time").value;
+      base = performance.now() - (t >= row.seconds - 0.001 ? 0 : t * 1000);
+      el("play").textContent = "Pausar";
+      raf = requestAnimationFrame(play);
+    };
+    for (const id of ["model", "side", "water"]) el(id).onchange = selectRun;
+    el("photo").onchange = () =>
+      (el("aerial").style.display = el("photo").checked ? "" : "none");
+    el("lines").onchange = () =>
+      (el("geometry").style.display = el("lines").checked ? "" : "none");
+    el("zoom").onchange = () => show(+el("time").value);
+    selectRun();
+  </script>
+</html>
