@@ -1,0 +1,18 @@
+[
+  {
+    "id": 12402983713,
+    "x": 45338.64,
+    "z": 11866.09,
+    "colour": "red",
+    "kind": null,
+    "position": null
+  },
+  {
+    "id": 12650413111,
+    "x": 45256.76,
+    "z": 12076.23,
+    "colour": null,
+    "kind": "pillar",
+    "position": "sidewalk"
+  }
+]

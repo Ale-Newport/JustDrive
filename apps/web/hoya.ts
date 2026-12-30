@@ -774,6 +774,99 @@ export function balconyTrim(
   }
 }
 
+// A rain leader in the return between the balconies. Unlike two
+// crossed planes, its rim and sockets stay visible along the facade.
+function downpipe(b: Batch, p: Frame, u: number, bottom: number, top: number) {
+  const ring = (k: number, y: number, r: number, q: number): V => {
+    const a = (k * Math.PI) / 4;
+    return p(u + r * Math.sin(a), y, q + r * Math.cos(a));
+  };
+  const course = (
+    y: number,
+    Y: number,
+    r: number,
+    R: number,
+    q: number,
+    Q: number,
+    c: number,
+  ) => {
+    for (let i = 0; i < 8; i++)
+      b.quad(
+        ring(i, y, r, q),
+        ring(i + 1, y, r, q),
+        ring(i + 1, Y, R, Q),
+        ring(i, Y, R, Q),
+        c,
+      );
+  };
+  const q = 0.121;
+  course(bottom, bottom + 0.64, 0.052, 0.052, q, q, 0x766e65);
+  course(bottom + 0.64, bottom + 0.72, 0.056, 0.056, q, q, 0x988979);
+  course(bottom + 0.72, top - 0.41, 0.044, 0.044, q, q, 0xc3b59f);
+  course(top - 0.41, top - 0.272, 0.044, 0.044, q, 0.052, 0xb7aa96);
+  course(top - 0.272, top - 0.195, 0.044, 0.05, 0.052, 0.052, 0x928571);
+  for (let h = top - 0.57; h > bottom + 0.86; h -= 3.15) {
+    course(h - 0.018, h + 0.018, 0.051, 0.051, q, q, 0x796f63);
+    b.quad(
+      p(u - 0.061, h - 0.046, 0.074),
+      p(u + 0.061, h - 0.046, 0.074),
+      p(u + 0.061, h + 0.046, 0.074),
+      p(u - 0.061, h + 0.046, 0.074),
+      0x897d6a,
+    );
+  }
+}
+
+// Recessed service cupboard in the solid wall beside a residential
+// entrance. The sill stays above the skirting even on the downhill side.
+function cabinet(b: Batch, p: Frame, x: number, y: number) {
+  const tile = (
+    a: number,
+    d: number,
+    h: number,
+    H: number,
+    q: number,
+    c: number,
+  ) =>
+    b.quad(
+      p(x + a, y + h, q),
+      p(x + d, y + h, q),
+      p(x + d, y + H, q),
+      p(x + a, y + H, q),
+      c,
+    );
+  tile(-0.454, 0.454, -0.016, 0.677, 0.022, 0x82715f);
+  tile(-0.436, 0.436, 0, 0.667, 0.038, 0xc0b29c);
+  tile(-0.408, 0.408, 0.029, 0.644, 0.044, 0x433f37);
+  for (const s of [-1, 1]) {
+    tile(
+      0.005 * s,
+      0.397 * s,
+      0.039,
+      0.633,
+      0.052,
+      s < 0 ? 0xb7afa2 : 0xafa99c,
+    );
+    for (const z of [0.11, 0.548])
+      tile(0.375 * s, 0.401 * s, z - 0.034, z + 0.034, 0.059, 0x72695e);
+    for (let i = 0; i < 6; i++) {
+      const h = 0.448 + i * 0.024;
+      tile(0.061 * s, 0.336 * s, h, h + 0.012, 0.056, 0x514f47);
+      tile(0.061 * s, 0.336 * s, h + 0.012, h + 0.021, 0.06, 0xd3cbbc);
+    }
+  }
+  tile(-0.045, -0.012, 0.259, 0.356, 0.066, 0x474741);
+  tile(-0.038, -0.019, 0.289, 0.322, 0.07, 0xd2c7af);
+  member(
+    b,
+    p(x - 0.453, y + 0.669, 0.035),
+    p(x + 0.453, y + 0.669, 0.035),
+    0.082,
+    0.027,
+    0xc9bea8,
+  );
+}
+
 export function frontage(
   b: Batch,
   f: Frame,
@@ -809,7 +902,9 @@ export function frontage(
     if (w < 2) return;
     for (const u of [0.067, w - 0.067]) {
       face(u - 0.062, u + 0.062, base, top - 0.22, 0.071, 0xf8e4c3);
-      b.beam(p(u, base, 0.094), p(u, top - 0.19, 0.094), 0.039, 0xbfb39f);
+      const [x, , z] = p(u, 0, 0.12);
+      const bottom = Math.min(base, net.height(x, z)) - 0.12;
+      downpipe(b, p, u, bottom, top);
     }
     for (let i = 1; i <= 2; i++) {
       const y = top - i * 3.15;
@@ -920,6 +1015,34 @@ export function frontage(
     );
   }
   if (trim) {
+    if (street) {
+      cabinet(b, p, x - 2.21, Math.max(floor + 0.545, base + 0.746));
+      // Matching bronze wall lamps on the jambs. Small emissive lenses
+      // share the dusk control and do not introduce punctual lights.
+      for (const side of [-1, 1]) {
+        const u = x + side * 1.178;
+        face(
+          u - 0.093,
+          u + 0.093,
+          floor + 1.864,
+          floor + 2.202,
+          0.185,
+          0x4c443c,
+        );
+        member(
+          b,
+          p(u - 0.072, floor + 2.031, 0.22),
+          p(u + 0.072, floor + 2.031, 0.22),
+          0.09,
+          0.282,
+          0x695a4b,
+        );
+        for (let i = 0; i < 3; i++) {
+          const h = floor + 1.919 + i * 0.08;
+          face(u - 0.054, u + 0.054, h, h + 0.063, 0.269, streetLens(0xfdeac6));
+        }
+      }
+    }
     // Fold the limestone trim back to the glass. The uprights are
     // outside the door leaves and preserve the clear route to the steps.
     for (const side of [-1, 1]) {

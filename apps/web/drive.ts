@@ -2049,7 +2049,11 @@ export async function drive(
           if (!hit) continue;
           contact = true;
           const speed = resolveContact(c, hit, c);
-          if (!colliding && speed > 0.15)
+          if (!colliding && speed > 0.15 && tree.fixture === "shelter")
+            warn("Contacto con parada simulada");
+          else if (!colliding && speed > 0.15 && tree.fixture === "hydrant")
+            warn("Contacto con hidrante simulado");
+          else if (!colliding && speed > 0.15)
             log(
               "off",
               tree.fixture === "lamp"

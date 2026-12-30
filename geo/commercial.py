@@ -164,10 +164,20 @@ def stops(roads):
     project = Transformer.from_crs(4326, 4083, always_xy=True).transform
     for r in roads:
         r["stops"] = []
+    hydrants = []
     for node in osm.FileProcessor(
         source("sources.json", "canarias.pbf"), osm.osm.NODE
-    ).with_filter(osm.filter.TagFilter(("highway", "bus_stop"))):
+    ).with_filter(osm.filter.TagFilter(("highway", "bus_stop"), ("emergency", "fire_hydrant"))):
         x, z = project(node.location.lon, node.location.lat)
+        if node.tags.get("emergency") == "fire_hydrant":
+            if node.id in (12402983713, 12650413111):
+                hydrants.append(dict(
+                    id=node.id, x=round(x-410000, 2), z=round(3120000-z, 2),
+                    colour=node.tags.get("colour"),
+                    kind=node.tags.get("fire_hydrant:type"),
+                    position=node.tags.get("fire_hydrant:position"),
+                ))
+            continue
         for r in roads:
             a = complex(r["x"], r["z"])
             d = complex(*r["end"]) - a
@@ -182,16 +192,22 @@ def stops(roads):
                         q=round(p.imag, 2),
                         shelter=tags.get("shelter") == "yes",
                         bench=tags.get("bench") == "yes",
+                        name=tags.get("name"),
+                        bin=tags.get("bin"),
+                        lit=tags.get("lit"),
+                        tactile=tags.get("tactile_paving"),
                     )
                 )
     assert sum(len(r["stops"]) for r in roads) == 7
+    assert len(hydrants) == 2
+    return hydrants
 
 
 def main():
     images = [read("north.json", f).mean(axis=0) for f in ("mall21.jpg", "mall.jpg")]
     result = []
     roads = json.loads(Path("core/mall.json").read_text())
-    stops(roads)
+    hydrants = stops(roads)
     for r, hints in zip(roads, seeds, strict=True):
         values = [band(r, img) for img in images]
         left, middle, right = [line(values, hint) for hint in hints]
@@ -206,7 +222,11 @@ def main():
         print(row)
         result.append(row)
     deck = courts(images[1])
-    for name, obj in [("core/commercial.json", result), ("apps/web/deck.json", deck)]:
+    for name, obj in [
+        ("core/commercial.json", result),
+        ("apps/web/deck.json", deck),
+        ("apps/web/hydrants.json", hydrants),
+    ]:
         Path(name).write_text(json.dumps(obj, indent=2) + "\n")
 
 

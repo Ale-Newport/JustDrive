@@ -18,6 +18,13 @@ import { offset, type Parked } from "../../core/parking.ts";
 import { clamp, rng, type Network, type Pose } from "../../core/network.ts";
 import type { Batch, V } from "./world.ts";
 import { box } from "./car.ts";
+import { member } from "./matias.ts";
+import {
+  feloShelter,
+  stopLabel,
+  stopDetails,
+  litterBin,
+} from "./felo-stops.ts";
 
 export const yardWalk = 2.58;
 export const yardFence = laneCentre - curb - yardWalk - 0.09;
@@ -63,8 +70,13 @@ export function platform(
     return [pt.x, y + h, pt.z];
   };
   const metal = 0x505b5e;
-  posts?.push({ x: p.x, z: p.z, radius: 0.047, fixture: "stop" });
-  props.beam(f(0, 0, -0.7), f(0, 0, 2.77), 0.047, metal);
+  const name = line === "BUS" ? stopLabel(ref) : undefined;
+  const fixture = name ? "shelter" : "stop";
+  posts?.push({ x: p.x, z: p.z, radius: 0.047, fixture });
+  if (name) {
+    member(props, f(0, 0, -0.7), f(0, 0, 2.77), 0.084, 0.084, metal);
+    member(props, f(0, 0, -0.16), f(0, 0, 0.205), 0.147, 0.147, 0x293d45);
+  } else props.beam(f(0, 0, -0.7), f(0, 0, 2.77), 0.047, metal);
   const sign = new T.Group();
   sign.name = "Parada " + ref;
   sign.position.set(p.x, y, p.z);
@@ -78,16 +90,21 @@ export function platform(
   g.textAlign = "center";
   g.fillStyle = "#0e2330";
   g.font = "bold 130px sans-serif";
-  g.fillText(line, 128, 129);
+  g.fillText(line, 128, 129, 224);
   g.fillRect(0, 163, 256, 168);
   g.fillStyle = "#fff";
   g.font = "bold 38px sans-serif";
   g.fillText("PARADA", 128, 216);
   g.font = ref >= 10000 ? "bold 57px sans-serif" : "bold 86px sans-serif";
-  g.fillText(String(ref), 128, 304);
+  g.fillText(String(ref), 128, 304, 232);
   g.fillStyle = "#0e2330";
   g.font = "bold 34px sans-serif";
-  g.fillText("GUAGUA", 128, 400);
+  if (name) {
+    g.font = "bold 29px sans-serif";
+    g.fillText("GUAGUA", 128, 368);
+    g.font = "bold 23px sans-serif";
+    g.fillText(name, 128, 409, 238);
+  } else g.fillText("GUAGUA", 128, 400);
   const tex = new T.CanvasTexture(canvas);
   tex.colorSpace = T.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -118,6 +135,53 @@ export function platform(
       0.006,
       metal,
     );
+  if (name) {
+    // Information pocket on the back of the pole as well. Keep the
+    // service diagram schematic, without fabricated times or fares.
+    member(
+      props,
+      f(0.049, -0.143, 1.34),
+      f(0.049, 0.143, 1.34),
+      0.028,
+      0.413,
+      0xe6e1d6,
+    );
+    member(
+      props,
+      f(0.069, -0.143, 1.507),
+      f(0.069, 0.143, 1.507),
+      0.013,
+      0.079,
+      0x1d3948,
+    );
+    member(
+      props,
+      f(0.066, -0.099, 1.172),
+      f(0.066, -0.099, 1.431),
+      0.011,
+      0.011,
+      0xab6213,
+    );
+    for (let i = 0; i < 6; i++) {
+      const h = 1.415 - i * 0.044;
+      member(
+        props,
+        f(0.071, -0.116, h),
+        f(0.071, -0.081, h),
+        0.011,
+        0.017,
+        0x895621,
+      );
+      member(
+        props,
+        f(0.068, -0.06, h),
+        f(0.068, i % 2 ? 0.084 : 0.114, h),
+        0.01,
+        0.012,
+        metal,
+      );
+    }
+  }
   group.add(sign);
   if (!shelter) return;
   if (ref === 506) {
@@ -139,27 +203,59 @@ export function platform(
   }
   for (const d of [-4.3, -1.15]) {
     const [x, , z] = f(d, 1.4, 0);
-    posts?.push({ x, z, radius: 0.07, fixture: "stop" });
+    posts?.push({ x, z, radius: 0.07, fixture });
+    if (name) {
+      member(props, f(d, 1.4, -0.54), f(d, 1.4, 2.48), 0.116, 0.116, metal);
+      member(props, f(d, 1.49, 2.429), f(d, -0.08, 2.49), 0.058, 0.06, metal);
+      if (bench)
+        member(props, f(d, 1.05, -0.38), f(d, 1.05, 0.44), 0.083, 0.083, metal);
+      continue;
+    }
     props.beam(f(d, 1.4, -0.54), f(d, 1.4, 2.48), 0.07, metal);
     props.beam(f(d, 1.49, 2.45), f(d, -0.08, 2.51), 0.056, metal);
     if (bench) props.beam(f(d, 1.05, -0.38), f(d, 1.05, 0.51), 0.048, metal);
   }
-  props.quad(
-    f(-4.52, 1.58, 2.46),
-    f(-4.52, -0.23, 2.54),
-    f(-0.89, -0.23, 2.54),
-    f(-0.89, 1.58, 2.46),
-    0xa7b5b4,
-  );
-  props.beam(f(-4.54, -0.22, 2.54), f(-0.87, -0.22, 2.54), 0.069, 0xffbb27);
-  if (bench)
-    for (let j = 0; j < 4; j++)
-      props.beam(
-        f(-4.38, 0.82 + 0.12 * j, 0.48),
-        f(-1, 0.82 + 0.12 * j, 0.48),
-        0.056,
-        0x987551,
-      );
+  if (name) {
+    const mapped = stopDetails.get(ref)!;
+    if (mapped.bin === "yes") litterBin(props, f);
+    feloShelter(props, f, bench, mapped.lit !== "no");
+    props.quad(
+      f(-4.42, 1.58, 2.46),
+      f(-4.42, -0.22, 2.54),
+      f(-0.98, -0.22, 2.54),
+      f(-0.98, 1.58, 2.46),
+      0xa7b5b4,
+    );
+    if (bench)
+      for (let j = 0; j < 4; j++) {
+        const q = 0.83 + j * 0.115;
+        member(
+          props,
+          f(-4.34, q, 0.473),
+          f(-1.105, q, 0.473),
+          0.102,
+          0.062,
+          j % 2 ? 0xa6704d : 0xb8865f,
+        );
+      }
+  } else {
+    props.quad(
+      f(-4.52, 1.58, 2.46),
+      f(-4.52, -0.23, 2.54),
+      f(-0.89, -0.23, 2.54),
+      f(-0.89, 1.58, 2.46),
+      0xa7b5b4,
+    );
+    props.beam(f(-4.54, -0.22, 2.54), f(-0.87, -0.22, 2.54), 0.069, 0xffbb27);
+    if (bench)
+      for (let j = 0; j < 4; j++)
+        props.beam(
+          f(-4.38, 0.82 + 0.12 * j, 0.48),
+          f(-1, 0.82 + 0.12 * j, 0.48),
+          0.056,
+          0x987551,
+        );
+  }
   const panel = new T.MeshLambertMaterial({
     color: 0x88afba,
     transparent: true,

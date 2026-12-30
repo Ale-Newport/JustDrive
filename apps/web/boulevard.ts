@@ -1,5 +1,7 @@
 import { walkBack, arcadePanel } from "./shop-walk.ts";
 import { streetLens } from "./street-lighting.ts";
+import type { Trunk } from "../../core/contact.ts";
+import { feloHydrants } from "./felo-stops.ts";
 import { platform } from "./albahaca.ts";
 import type { Group } from "three";
 import {
@@ -48,6 +50,9 @@ const stations = boulevards.map((r) => {
   const u = divisions(end ? 0 : -12, end ? r.length + 12 : r.length, [
     ...cuts,
     ...cuts.map((x) => r.length - x),
+    ...r.stops.flatMap((s) =>
+      s.tactile === "yes" ? [s.u - 3.6, s.u - 0.6] : [],
+    ),
     -3.25,
     -4.69,
     r.length + 3.25,
@@ -218,6 +223,7 @@ export function commercialStreet(
   inside: (x: number, z: number) => boolean,
   road: Batch,
   asphalt: number,
+  posts?: Trunk[],
 ) {
   for (const [index, r] of boulevards.entries()) {
     const towards = joinsAtEnd(index);
@@ -300,11 +306,17 @@ export function commercialStreet(
         strip(0, 0.026, 0xbab5ac, y - 0.018, Y - 0.018, y, Y);
         strip(0.026, 0.18, i % 4 === 0 ? 0xc2bdb2 : 0xb6b0a7);
         strip(0.18, 0.24, 0x837d77, y, Y, y - 0.009, Y - 0.009);
-        const dropped = (y + Y) / 2 < 0.072;
-        strip(0.24, 0.89, dropped ? 0xb95137 : 0xb6aa9d, y - 0.009, Y - 0.009);
+        // A tactile boarding strip does not lower the kerb.
+        const tactile =
+          (y + Y) / 2 < 0.072 ||
+          (side === 1 &&
+            r.stops.some(
+              (s) => s.tactile === "yes" && mid > s.u - 3.6 && mid < s.u - 0.6,
+            ));
+        strip(0.24, 0.89, tactile ? 0xb95137 : 0xb6aa9d, y - 0.009, Y - 0.009);
         b.pavement.panel(
           b.xyz.length,
-          dropped ? -3 : -2,
+          tactile ? -3 : -2,
           u,
           d,
           0.24,
@@ -383,10 +395,11 @@ export function commercialStreet(
     for (const s of r.stops) {
       if (!owns(s.u)) continue;
       const p = at(s.u, Math.max(s.q, kerbWidth(r, s.u, 1) + 0.69), r);
-      platform(group, props, net, p, s.ref, s.shelter, "BUS", s.bench);
+      platform(group, props, net, p, s.ref, s.shelter, "BUS", s.bench, posts);
     }
     if (index % 2 === 0) promenade(b, net, inside, index);
   }
+  feloHydrants(props, net, inside, posts);
   bindShopping(road);
 }
 

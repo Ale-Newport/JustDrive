@@ -28,7 +28,11 @@
         "u": 77.04,
         "q": 4.07,
         "shelter": false,
-        "bench": false
+        "bench": false,
+        "name": "Pintor Felo Monz\u00f3n (C.C. Siete Palmas)",
+        "bin": null,
+        "lit": null,
+        "tactile": null
       }
     ]
   },
@@ -66,7 +70,11 @@
         "u": 174.53,
         "q": 7.09,
         "shelter": true,
-        "bench": true
+        "bench": true,
+        "name": "Pintor Felo Monz\u00f3n, 37",
+        "bin": "yes",
+        "lit": null,
+        "tactile": null
       }
     ]
   },
@@ -104,7 +112,11 @@
         "u": 53.33,
         "q": 5.88,
         "shelter": true,
-        "bench": true
+        "bench": true,
+        "name": "Siete Palmas",
+        "bin": "yes",
+        "lit": null,
+        "tactile": null
       },
       {
         "id": 4275734741,
@@ -112,7 +124,11 @@
         "u": 56.89,
         "q": 6.23,
         "shelter": true,
-        "bench": true
+        "bench": true,
+        "name": "Pintor Felo Monz\u00f3n (Hoya de La Gallina)",
+        "bin": "yes",
+        "lit": "no",
+        "tactile": "no"
       },
       {
         "id": 4275734739,
@@ -120,7 +136,11 @@
         "u": 92.75,
         "q": 6.84,
         "shelter": true,
-        "bench": true
+        "bench": true,
+        "name": "Pintor Felo Monz\u00f3n (Hipercor)",
+        "bin": null,
+        "lit": null,
+        "tactile": null
       }
     ]
   },
@@ -158,7 +178,11 @@
         "u": 74.84,
         "q": 6.78,
         "shelter": true,
-        "bench": true
+        "bench": true,
+        "name": "Siete Palmas",
+        "bin": "yes",
+        "lit": null,
+        "tactile": null
       },
       {
         "id": 4275734740,
@@ -166,7 +190,11 @@
         "u": 78.41,
         "q": 6.58,
         "shelter": true,
-        "bench": true
+        "bench": true,
+        "name": "Pintor Felo Monz\u00f3n (frente Hipercor)",
+        "bin": "yes",
+        "lit": null,
+        "tactile": "yes"
       }
     ]
   }

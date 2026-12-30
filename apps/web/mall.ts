@@ -451,7 +451,44 @@ export function curtain(
     const dark = south && !door && j % 10 > 6;
     tile(j, low, high - 0.48, dark ? 0x746e63 : glass, 0.049);
     const index = b.xyz.length;
-    if (!dark) {
+    if (detail && dark && net && end - u > 1.3) {
+      // Only the blind lights of the lower south gallery. No doors,
+      // display glazing or collision boundaries are moved.
+      const back = (
+        a: number,
+        bx: number,
+        y: number,
+        Y: number,
+        z: number,
+        c: number,
+      ) => b.quad(f(a, y, z), f(bx, y, z), f(bx, Y, z), f(a, Y, z), c);
+      const l = u + 0.088,
+        r = end - 0.088,
+        m = (l + r) / 2;
+      back(l, r, low, high - 1.355, 0.067, 0x26373a);
+      for (const [a, d] of [
+        [l + 0.036, m - 0.016],
+        [m + 0.016, r - 0.036],
+      ]) {
+        back(a, d, low, high - 1.38, 0.083, 0x657376);
+        back(a, d, base + 0.016, base + 0.212, 0.101, 0x91968f);
+        const y = base + 0.355,
+          Y = high - 1.512;
+        if (Y - y < 0.22) continue;
+        back(a + 0.072, d - 0.072, y, Y, 0.094, 0x233339);
+        const n = Math.floor((Y - y) / 0.102);
+        for (let k = 0; k < n; k++) {
+          const z = y + (k * (Y - y)) / n;
+          b.quad(
+            f(a + 0.077, z, 0.127),
+            f(d - 0.077, z, 0.127),
+            f(d - 0.077, z + 0.079, 0.096),
+            f(a + 0.077, z + 0.079, 0.096),
+            k % 3 === 0 ? 0x727d7b : 0x6a7777,
+          );
+        }
+      }
+    } else if (!dark) {
       tile(j, low + 0.24, high - 0.81, j % 4 ? 0x51707a : 0x405e6c, 0.071);
       b.glazing.display(index, dx, dz, low + 0.24 - base, high - 0.81 - base);
     }

@@ -2867,6 +2867,7 @@ export class World {
         inside,
         commercial,
         this.wet ? 0x343b40 : asphalt,
+        trees,
       );
     const schoolRoad =
       Math.abs(originX + 80 - 45993) < 175 &&

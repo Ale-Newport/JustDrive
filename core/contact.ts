@@ -185,7 +185,15 @@ export type Trunk = {
   x: number;
   z: number;
   radius: number;
-  fixture?: "lamp" | "bollard" | "stop" | "yield" | "bin" | "sign";
+  fixture?:
+    | "lamp"
+    | "bollard"
+    | "stop"
+    | "shelter"
+    | "hydrant"
+    | "yield"
+    | "bin"
+    | "sign";
 };
 // Closest point of the finite body, including a rounded contact normal
 // when the bumper just clips a tree. The lever is about the mass centre.
