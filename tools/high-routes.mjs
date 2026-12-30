@@ -1,0 +1,187 @@
+// Run from the repository root after npm run build. A fresh Electron
+// profile is used for each scenario. Never mix diagnostic shaders or
+// timing hooks inside render passes into the ordinary route totals.
+import { execFileSync } from "node:child_process";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { cpus } from "node:os";
+import { pathToFileURL } from "node:url";
+
+export const routes = [
+  ["Escaleritas", "--gc23-south --night --trace-frames"],
+  ["Doctor Juan Díaz Rodríguez", "--gc23 --night --trace-frames"],
+  ["Hoya del Enamorado", "--moving --night --crawl"],
+  ["Pintor Felo Monzón", "--mall --night --crawl"],
+  ["Hoya del Enamorado", "--moving --sunset"],
+  ["Pintor Felo Monzón", "--mall --sunset"],
+];
+
+export function readLaunches(log, [start, flags]) {
+  const tunnel = flags.includes("--gc23");
+  const sunset = flags.includes("--sunset");
+  const street = tunnel ? "GC-23" : start;
+  const rows = log
+    .split(/\r?\n/)
+    .filter((l) => l.startsWith("{"))
+    .map((s) => JSON.parse(s));
+  assert.ok(!rows.some((r) => r.varied || r.passes), "Traza de diagnóstico");
+  const launches = tunnel ? ["new", "reuse"] : ["new"];
+  assert.equal(rows.filter((r) => r.continuous).length, launches.length, start);
+  return launches.map((launch) => {
+    const data = rows.filter((r) => r.launch === launch);
+    const samples = data.filter((r) => r.sample !== undefined);
+    const one = (key) => {
+      const match = data.filter((r) => r[key] !== undefined);
+      assert.equal(match.length, 1, start + " · " + launch + " · " + key);
+      return match[0][key];
+    };
+    assert.ok(one("after"), "Cierre incompleto");
+    assert.ok(one("braking").length);
+    assert.ok(samples.length >= (tunnel ? 8 : 37));
+    assert.ok(
+      samples.every(
+        (r, i) =>
+          r.sample === i && r.quality === 2 && r.location.includes(street),
+      ),
+      start,
+    );
+    const activeSamples = one("activeSamples");
+    const distance = one("distance");
+    assert.equal(activeSamples, samples.filter((r) => r.kmh > 0).length);
+    assert.ok(activeSamples >= (tunnel ? 4 : 27));
+    if (!tunnel) assert.ok(distance > 50 && samples.at(-1).kmh === 0);
+    else if (flags.includes("south"))
+      assert.ok(distance > 140 && distance < 205);
+    else assert.ok(distance > 43 && distance < 140);
+    if (sunset) assert.ok(one("dippedAtSample") > 0);
+    else assert.ok(!data.some((r) => r.dippedAtSample !== undefined));
+    const continuous = one("continuous");
+    assert.ok(continuous.seconds >= 1 && continuous.frames > 0);
+    for (const k of [
+      "longest",
+      "rate",
+      "minRate",
+      "p95",
+      "p99",
+      "overBudget",
+      "over33",
+      "over50",
+    ])
+      assert.ok(Number.isFinite(continuous[k]) && continuous[k] >= 0, k);
+    assert.ok(
+      continuous.frames >= continuous.overBudget &&
+        continuous.overBudget >= continuous.over33 &&
+        continuous.over33 >= continuous.over50,
+    );
+    assert.ok(
+      continuous.sizes.length &&
+        samples.every((s) => continuous.sizes.includes(s.scene)),
+    );
+    assert.ok(Number.isInteger(one("afterStart")) && one("afterStart") >= 0);
+    return {
+      start,
+      sunset,
+      launch,
+      quality: 2,
+      loadMs: one("loadMs"),
+      menuMs: one("menuMs"),
+      afterStart: one("afterStart"),
+      activeSamples,
+      distance,
+      sampleSpeeds: samples.map((r) => r.kmh),
+      ...(sunset ? { dippedAtSample: one("dippedAtSample") } : {}),
+      braking: one("braking"),
+      continuous,
+    };
+  });
+}
+
+export function summary(runs) {
+  assert.ok(runs.length > 0);
+  const c = runs.map((r) => r.continuous);
+  const sum = (k) => c.reduce((a, t) => a + t[k], 0);
+  const frames = sum("frames"),
+    seconds = sum("seconds");
+  const at1080p = c.every(
+    (t) => t.sizes.length === 1 && t.sizes[0] === "1920x1080",
+  );
+  const minRate = Math.min(...c.map((t) => t.minRate));
+  return {
+    frames,
+    seconds: +seconds.toFixed(3),
+    rate: +(frames / seconds).toFixed(2),
+    minRate,
+    longest: Math.max(...c.map((t) => t.longest)),
+    overBudget: sum("overBudget"),
+    over33: sum("over33"),
+    over50: sum("over50"),
+    missedPercent: +((100 * sum("overBudget")) / frames).toFixed(3),
+    at1080p,
+    linksWhileDriving: runs.reduce((a, r) => a + r.afterStart, 0),
+    withinBudget: at1080p && minRate >= 60 && sum("overBudget") === 0,
+  };
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  const strict = process.argv.includes("--strict");
+  const files = process.argv.slice(2).filter((s) => s !== "--strict");
+  assert.ok(
+    !files.length || files.length === routes.length,
+    "Indica los seis registros en orden o ninguno",
+  );
+  const entry = () =>
+    readFileSync("dist/index.html", "utf8").match(
+      /assets\/(index-[\w-]+)\.js/,
+    )?.[1];
+  const revision = files.length ? undefined : entry();
+  if (!files.length) assert.ok(revision, "Falta la compilación web");
+  const machines = new Set();
+  const runs = routes.flatMap((route, i) => {
+    const log = files.length
+      ? readFileSync(files[i], "utf8")
+      : execFileSync(
+          process.execPath,
+          [
+            "tools/benchmark-desktop.mjs",
+            ...route[1].split(" "),
+            "--trace-programs",
+          ],
+          { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+        );
+    if (!files.length)
+      assert.equal(
+        entry(),
+        revision,
+        "Cambió la compilación durante la prueba",
+      );
+    machines.add(log.split(/\r?\n/, 1)[0].trim());
+    assert.equal(
+      machines.size,
+      1,
+      "Se mezclaron registros de equipos distintos",
+    );
+    return readLaunches(log, route);
+  });
+  const result = summary(runs);
+  const source = files.length
+    ? { logs: files, machine: [...machines][0] }
+    : {
+        hardware: cpus()[0]?.model,
+        platform: process.platform,
+        electron: JSON.parse(
+          readFileSync("node_modules/electron/package.json", "utf8"),
+        ).version,
+        revision,
+      };
+  console.log(
+    JSON.stringify(
+      { source, traffic: "alto", rainMm: 3, summary: result, runs },
+      null,
+      2,
+    ),
+  );
+  if (strict && !result.withinBudget) process.exitCode = 1;
+}
