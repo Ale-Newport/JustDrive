@@ -270,3 +270,38 @@ test("La guagua respeta la descarga y el ancho de sus neumáticos sin borrar tod
     else assert.equal(a.sample(p.x, p.z), 0);
   }
 });
+
+test("en curva la rueda exterior desplaza agua más deprisa y cada eje describe su propia tangente", () => {
+  const edge = 20018,
+    p = net.point(edge, 0.19, true);
+  const c = vehicle(0, p);
+  const shape = cars[trafficModel(2)];
+  const wake = new WheelWake();
+  const calls: Parameters<WheelWake["stamp"]>[] = [];
+  wake.stamp = (...args) => {
+    if (args[0] >= 0) calls.push(args);
+  };
+  for (const sign of [-1, 1])
+    for (const v of [-10, 10]) {
+      const wheel = Math.atan((sign * shape.base) / 18);
+      wake.step(net, c, edge, net.contactPlane(c, edge, cars[0]), 0, [
+        { ...p, slot: 2, v, wheel, edge },
+      ]);
+      assert.equal(calls.length, 4);
+      for (const [j, call] of calls.entries()) {
+        const [, x, z, , , speed, , , vx = 0, vz = 0] = call;
+        const cos = Math.cos(p.yaw),
+          sin = Math.sin(p.yaw);
+        const u = (x - p.x) * cos + (z - p.z) * sin,
+          q = (z - p.z) * cos - (x - p.x) * sin;
+        const spin = (v * sign) / 18,
+          forward = v - spin * q;
+        assert.ok(Math.abs(vx * cos + vz * sin - forward) < 1e-8);
+        assert.ok(Math.abs(vz * cos - vx * sin - spin * u) < 1e-8);
+        const expected = Math.hypot(forward, (spin * shape.base) / 2);
+        assert.ok(Math.abs(speed - Math.sign(v) * expected) < 1e-8);
+        assert.equal(Math.abs(speed) > 10, (j % 2 === 0) === sign > 0);
+      }
+      calls.length = 0;
+    }
+});

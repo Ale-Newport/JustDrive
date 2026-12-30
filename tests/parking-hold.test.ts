@@ -266,3 +266,29 @@ test("sin apoyo, el trabajo del freno de mano coincide con la pérdida de energ�
       assert.ok(Math.abs(t.angle * s.wheel - (rim + end) / 240) < 1e-7);
     }
 });
+
+test("una rueda en vuelo se detiene a mitad del paso y no gira ni disipa durante la retención", () => {
+  for (const [i, s] of cars.entries())
+    for (const direction of [-1, 1])
+      for (const fraction of [0.07, 0.5, 0.93]) {
+        const c = neutral(i);
+        c.v = 7 * direction;
+        c.dist = 5;
+        const t = c.tyres[2];
+        t.sprung = t.hub = 0.065;
+        const mass = 15 + s.mass * 0.0019;
+        const force = s.mass * 3;
+        const seconds = fraction / 120;
+        const rim = (direction * seconds * force) / mass;
+        t.omega = rim / s.wheel;
+        advance(c, lever, 0);
+        assert.ok(!t.load && !t.force && !t.omega);
+        const angle = (0.5 * rim * seconds) / s.wheel;
+        assert.ok(Math.abs(t.angle - angle) < 1e-10);
+        assert.ok(Math.abs(t.appliedBrake - force * fraction) < 1e-7);
+        assert.ok(Math.abs(t.brakePower / 120 - 0.5 * mass * rim ** 2) < 1e-7);
+        advance(c, lever, 0);
+        assert.ok(!t.load && !t.omega && !t.brakePower);
+        assert.ok(Math.abs(t.angle - angle) < 1e-10);
+      }
+});

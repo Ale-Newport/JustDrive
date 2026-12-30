@@ -4,14 +4,19 @@
 import assert from "node:assert/strict";
 import { net } from "../tests/network-fixture.ts";
 import { cars, advance, step, vehicle } from "../core/vehicle.ts";
-import { bodyCenter } from "../core/contact.ts";
+import { bodyCenter, hullDistance, trafficModel } from "../core/contact.ts";
 import { at } from "../core/light-frame.ts";
 import { WheelWake } from "../core/wheel-wake.ts";
 import { ReplayWake } from "../apps/web/replay-wake.ts";
 // --tunnels adds a stop across each mouth, in the mapped direction.
 // --following runs the eight portals behind a moving car, with a
 // steering correction straddling the start of braking.
-const following = process.argv.includes("--following");
+// --merge adds a second car and variable speeds. --matched compares
+// the two intermediate films from a common state at pedal application.
+const merge = process.argv.includes("--merge");
+const pressure = process.argv.includes("--pressure");
+const matched = pressure || process.argv.includes("--matched");
+const following = merge || matched || process.argv.includes("--following");
 const tunnels = following || process.argv.includes("--tunnels");
 const depths = following ? [0, 0.8, 1.5, 2.4, 3] : [0, 3];
 function leader(start, t) {
@@ -25,9 +30,8 @@ function leader(start, t) {
   const a = net.point(start, 1 - blend / net.len(start), true);
   const b = net.point(start, 1, true);
   const c = net.point(edge, blend / net.len(edge), true);
-  return (time) => {
-    const v = 12;
-    const d = 16 + v * time - until;
+  function position(distance) {
+    const d = distance - until;
     const road = d < 0 ? start : edge;
     const fraction = (d < 0 ? 1 : 0) + d / net.len(road);
     assert.ok(fraction >= 0 && fraction <= 1);
@@ -41,8 +45,40 @@ function leader(start, t) {
       pose.z = at("z");
       pose.yaw = Math.atan2(tangent("z"), tangent("x"));
     }
-    return { ...pose, edge: road, slot: 2, v };
-  };
+    return { ...pose, edge: road };
+  }
+  if (!merge)
+    return (time) => [{ ...position(16 + 12 * time), slot: 2, v: 12 }];
+  // A pair of independently moving cars. One follows the right lane
+  // while a second one returns from the left over 3.2 s. The quintic
+  // joins both lanes with zero lateral velocity and acceleration.
+  function point(time, slot) {
+    if (slot === 2)
+      return position(15.8 + 13.7 * time + 1.6 * (1 - Math.cos(time)));
+    const road = position(9.4 + 13.65 * time + 1.1 * Math.sin(time));
+    const a = Math.min(1, Math.max(0, time / 3.2));
+    const shift = -3.2 * (1 - a ** 3 * (10 + a * (-15 + 6 * a)));
+    return { ...road, ...at(0, shift, road) };
+  }
+  return (time) =>
+    [2, 4].map((slot) => {
+      // Differentiate the offset path, including the rotation of its
+      // normal on a bend. Independent of the selected sampling rate.
+      const dt = 0.005;
+      const p = point(time, slot),
+        left = point(time - dt, slot),
+        right = point(time + dt, slot);
+      const dx = (right.x - left.x) / (2 * dt),
+        dz = (right.z - left.z) / (2 * dt),
+        v = Math.hypot(dx, dz);
+      const ax = (right.x - 2 * p.x + left.x) / dt ** 2,
+        az = (right.z - 2 * p.z + left.z) / dt ** 2;
+      const wheel = Math.atan(
+        (cars[trafficModel(slot)].base * (dx * az - dz * ax)) / v ** 3,
+      );
+      assert.ok(v > 10 && v < 17 && Math.abs(wheel) < 0.2);
+      return { ...p, yaw: Math.atan2(dz, dx), slot, v, wheel };
+    });
 }
 const round = (x) => Number(x.toFixed(5));
 function stats(v) {
@@ -55,12 +91,14 @@ function stats(v) {
     max: round(v.at(-1)),
   };
 }
-function pass(start, t, index, mm, diffs) {
+function pass(start, t, index, mm, diffs, pedal = 1) {
   const motorway = net.gc23.byEdge.get(start);
   let minExposure = 1,
     maxExposure = 0;
   const ahead = following ? leader(start, t) : undefined;
-  let gap = Infinity,
+  let clearance = Infinity,
+    between = Infinity,
+    gap = Infinity,
     peakSteer = 0,
     offset = 0;
   const spec = cars[index],
@@ -79,6 +117,10 @@ function pass(start, t, index, mm, diffs) {
     frames: [],
   };
   const replay = new ReplayWake(net, incident);
+  let waterImpulse = 0,
+    liftImpulse = 0;
+  const releases = [0, 0, 0, 0];
+  const last = [false, false, false, false];
   let edge = start,
     atBrake,
     initial,
@@ -97,15 +139,30 @@ function pass(start, t, index, mm, diffs) {
             Math.sin((2 * Math.PI * (i - 360)) / 72)
           : 0,
       clutch: 1,
-      brake: i >= 384 ? 1 : 0,
+      brake: i >= 384 ? pedal : 0,
       gas: 0,
       hand: false,
     };
-    const actors = ahead ? [ahead(time)] : [];
+    const actors = ahead ? ahead(time) : [];
     if (ahead) {
       const centre = bodyCenter(c, spec);
-      const car = actors[0];
-      gap = Math.min(gap, Math.hypot(car.x - centre.x, car.z - centre.z));
+      for (const car of actors) {
+        gap = Math.min(gap, Math.hypot(car.x - centre.x, car.z - centre.z));
+        clearance = Math.min(
+          clearance,
+          hullDistance(centre, spec, car, cars[trafficModel(car.slot)]),
+        );
+      }
+      if (merge)
+        between = Math.min(
+          between,
+          hullDistance(
+            actors[0],
+            cars[trafficModel(2)],
+            actors[1],
+            cars[trafficModel(4)],
+          ),
+        );
       peakSteer = Math.max(peakSteer, Math.abs(c.wheel));
     }
     if (i === 384) {
@@ -179,15 +236,24 @@ function pass(start, t, index, mm, diffs) {
       c,
       input,
       road,
-      !!mm,
+      !!mm && (!matched || i >= 384),
       true,
       false,
       undefined,
-      mm,
+      matched && i < 384 ? 0 : mm,
       undefined,
-      mm ? live : undefined,
+      mm && (!matched || i >= 384) ? live : undefined,
     );
-    if (c.abs && i >= 384) abs++;
+    if (i >= 384) {
+      if (c.abs) abs++;
+      for (let j = 0; j < 4; j++) {
+        waterImpulse += c.tyres[j].waterDrag * step;
+        liftImpulse += c.tyres[j].waterLoad * step;
+        const open = c.tyres[j].valve === -1;
+        if (open && !last[j]) releases[j]++;
+        last[j] = open;
+      }
+    }
     if (i >= 384 && Math.abs(c.v) < 0.02 && Math.abs(c.side) < 0.02) {
       stop ??= i;
       if (i - stop >= 24) break;
@@ -212,11 +278,17 @@ function pass(start, t, index, mm, diffs) {
       net.gc23.byEdge.get(b).covered,
     );
   }
-  if (ahead) assert.ok(gap > 6 && peakSteer > 0);
+  if (ahead)
+    assert.ok(
+      gap > 6 && peakSteer > 0 && clearance > 1 && between > 1,
+      JSON.stringify({ start, index, mm, gap, clearance, between }),
+    );
   return {
     ...(ahead
       ? {
           minCentresM: round(gap),
+          minClearanceM: round(clearance),
+          ...(merge ? { minTrafficClearanceM: round(between) } : {}),
           maxOffsetM: round(offset),
           maxSteerRad: round(peakSteer),
         }
@@ -229,7 +301,11 @@ function pass(start, t, index, mm, diffs) {
     kmhAtBrake: round(initial),
     distanceM: round(c.dist - atBrake),
     seconds: round((stop - 383) * step),
+    ...(pressure
+      ? { pedal, waterNs: round(waterImpulse), liftNs: round(liftImpulse) }
+      : {}),
     absSteps: abs,
+    releases,
     totalM: round(c.dist),
   };
 }
@@ -250,14 +326,30 @@ for (const [start, t] of [
       ]
     : []),
 ]) {
+  if (pressure && start !== 208424) continue;
   const section = net.gc23.byEdge.get(start);
   if (following && !section) continue;
   const diffs = [[], []],
     trials = [];
+  if (pressure) {
+    // At low pedal travel there are no ABS releases. At high travel the
+    // hydraulic controller reacts to the slip at each wheel independently.
+    for (const pedal of [0.42, 0.5, 0.58, 0.66, 0.74, 0.82, 0.9, 0.98, 1]) {
+      const pair = [0.8, 1.5].map((mm) => pass(start, t, 2, mm, diffs, pedal));
+      assert.equal(pair[0].kmhAtBrake, pair[1].kmhAtBrake);
+      trials.push(...pair);
+    }
+    assert.ok(
+      trials.some((t) => !t.absSteps) && trials.some((t) => t.absSteps),
+    );
+    result.push({ start, t, trials });
+    continue;
+  }
   for (const index of cars.keys())
     for (const mm of depths) {
       const trial = pass(start, t, index, mm, diffs);
       if (mm) {
+        if (matched) assert.equal(trial.kmhAtBrake, trials.at(-1).kmhAtBrake);
         assert.ok(trial.absSteps > 0);
         // Compare dry to heavy rain, as in --tunnels. Individual ABS
         // cycles can change the order of the intermediate stopping distances.

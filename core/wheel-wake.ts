@@ -259,9 +259,17 @@ export class WheelWake {
     plane: RoadPlane,
     car?: Vehicle,
     ratios?: number[],
+    steer = 0,
   ) {
     const c = Math.cos(body.yaw),
       s = Math.sin(body.yaw);
+    // Recorded vehicles follow the guide at the centre between axles.
+    // Their rack angle already incorporates steering lock. Older incident
+    // files without a rack sample retain the straight-line approximation.
+    const spin = car ? car.spin : (speed * Math.tan(steer)) / spec.base;
+    const drift = car
+      ? car.side + spin * (0.5 - spec.staticFront) * spec.base
+      : 0;
     for (let i = 0; i < 4; i++) {
       const tyre = car?.tyres[i],
         patch = plane.patches?.[i];
@@ -274,21 +282,22 @@ export class WheelWake {
           : (ratios?.[i] ?? 1);
       const u = (i < 2 ? 0.5 : -0.5) * spec.base;
       const q = (i % 2 ? 0.5 : -0.5) * spec.track;
-      const tail = u - Math.sign(speed) * (0.085 + 0.46 * spec.tread);
-      // Recorded traffic carries heading and speed. Use the same
-      // endpoint normal for two successive strips on a bend instead of
-      // splitting them on independent chords at each recording rate.
-      const forward = car ? speed - car.spin * q : speed;
-      const side = car
-        ? car.side + car.spin * (tail + (0.5 - spec.staticFront) * spec.base)
-        : 0;
+      const forward = speed - spin * q;
+      const tail = u - Math.sign(forward) * (0.085 + 0.46 * spec.tread);
+      const side = drift + spin * tail;
+      // Use speed at the contact for displacement, and the velocity at
+      // the trailing edge for the cubic tangent of the deposited strip.
+      const rolling =
+        spin || drift
+          ? Math.sign(forward) * Math.hypot(forward, drift + spin * u)
+          : speed;
       this.stamp(
         4 * id + i,
         body.x + c * tail - s * q,
         body.z + s * tail + c * q,
         h + plane.grade * tail + plane.bank * q,
         spec.tread,
-        speed,
+        rolling,
         load,
         (patch?.rain ?? 1) *
           (plane.mappedDrains ? 1 : 1 - 0.65 * (patch?.drainShare ?? 0)),
@@ -333,6 +342,7 @@ export class WheelWake {
         plane,
         undefined,
         bus ? a.loadRatios : undefined,
+        bus ? a.steer : a.wheel,
       );
     }
   }

@@ -1463,20 +1463,35 @@ export function advance(
         (1 - 0.78 * (parkingBrake && held ? 1 : slide));
       // Energy dissipated at the rotor is the reacted torque times
       // angular travel, not the tyre-road work of a locked wheel.
-      const speedAtRim = 0.5 * (Math.abs(angular) + Math.abs(next));
       const reacted = Math.min(brake, Math.abs(circum) / response);
       tyre.appliedBrake = reacted;
-      const generator = Math.min(electric, reacted);
+      // The reaction is an impulse averaged over the tick. A rotor which
+      // stops early sees the full brake torque only until capture. Use
+      // the same travel for rotation, heat and electrical recovery.
+      const capture = held && angular !== 0 && brake > 0;
+      const fraction = capture
+        ? Math.abs(angular) /
+          Math.max(
+            Math.abs(angular),
+            response * (brake - Math.sign(angular) * (motor - contact)),
+          )
+        : 1;
+      const meanRim = 0.5 * (angular + next) * fraction;
+      // If the road spins the wheel through zero in one tick, the
+      // signed arcs cancel in the angle but both dissipate energy.
+      const speedAtRim =
+        angular * next < 0
+          ? (angular ** 2 + next ** 2) / (2 * Math.abs(next - angular))
+          : Math.abs(meanRim);
+      const sliding = capture ? brake : reacted;
+      const generator = Math.min(electric, sliding);
       const effectiveMass = m * (steering ? 0.0065 : 0.0045);
       tyre.brakePower =
-        (reacted - generator + tyre.tractionBrake / s.wheel) * speedAtRim;
+        (sliding - generator + tyre.tractionBrake / s.wheel) * speedAtRim;
       tyre.brakeTemp += (tyre.brakePower * dt) / (effectiveMass * 480);
       recovery += generator * speedAtRim;
       tyre.omega = next / s.wheel;
-      const travel = parkingBrake
-        ? (0.5 * (angular + next)) / s.wheel
-        : tyre.omega;
-      tyre.angle = (tyre.angle + dt * travel) % (2 * Math.PI);
+      tyre.angle = (tyre.angle + (dt * meanRim) / s.wheel) % (2 * Math.PI);
       tyre.slip = (next - longitudinal) / speedRef;
       tyre.force = contact;
       tyre.lateral = lateral;
