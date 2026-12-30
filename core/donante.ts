@@ -1,3 +1,4 @@
+import { paseo, paseoEnd, paseoJoin } from "./guillermo.ts";
 import survey from "./donante.json";
 import type { Pair } from "./pilar.ts";
 import type { Mark } from "./markings.ts";
@@ -20,7 +21,8 @@ export const aisleLink = (id: number) =>
 export function aisleTrim(i: number, l: number) {
   if (i === 76363 || i === 56631 || i === 56632 || i === 188711)
     return { start: 0, end: 0 };
-  if (i === 76364) return { start: 69, end: l };
+  if (i === 76364) return { start: 0, end: 0 };
+  if (i === 76365) return { start: paseoEnd, end: l };
   if (aisleLink(i)) return { start: 0, end: 0 };
   if (i === 56668) return { start: 0, end: 34 };
 }
@@ -34,10 +36,20 @@ export const parkEdge: Pair[] = [
   [66.5, 36.59],
   [76.21, 43.72],
   [83.19, 49.12],
-  [87.856, 53.558],
+  paseo(-24, -3.83),
+  paseo(-16, -3.98),
+  paseo(-5, -4.06),
+  paseo(5, -4.06),
+  paseo(8, -4.02),
+  paseoJoin(-3.12),
 ];
 export const outerEdge: Pair[] = [
-  [84.164, 58.589],
+  paseoJoin(3.12),
+  paseo(8, 3.54),
+  paseo(5, 3.54),
+  paseo(-5, 3.54),
+  paseo(-16, 3.51),
+  paseo(-24, 3.42),
   [78.45, 54.95],
   [63.38, 44.01],
   [50.12, 34.41],
@@ -238,7 +250,7 @@ for (const [i, row] of rows.entries()) {
     line(a(u - 0.28, end), a(u + 0.28, end), 0.143);
   }
 }
-// Street divider from the surveyed first arm to the stock section.
+// Street divider to the continuation by the crossing.
 const axis: Pair[] = [
   [32, 16.4],
   [50.6, 29.67],

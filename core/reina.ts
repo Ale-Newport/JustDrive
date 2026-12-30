@@ -1,3 +1,4 @@
+import { guillermoWalk, guillermoSetback } from "./guillermo.ts";
 import { mimosaWalk } from "./mimosa.ts";
 import { ojedaWalk } from "./ojeda.ts";
 import { gregorioWalk } from "./gregorio.ts";
@@ -59,6 +60,7 @@ export const reinaControl = {
   give: survey.give,
 };
 export const reinaNode = (id?: number) =>
+  id === guillermoWalk.node ||
   id === survey.north ||
   id === survey.south ||
   id === southWalk.node ||
@@ -117,6 +119,7 @@ export function reinaSlab(d: number, depth: number) {
   return blend(0.134 + 0.018 * Math.min(depth, 1), 0.019 + 0.077 * depth, ramp);
 }
 export function reinaSetback(node: number, edge: number) {
+  if (node === guillermoWalk.node) return guillermoSetback(edge);
   const mimosa = mimosaWalk(node);
   if (mimosa) return mimosa.setbacks[+(edge < 0)];
   const ojeda = ojedaWalk(node);

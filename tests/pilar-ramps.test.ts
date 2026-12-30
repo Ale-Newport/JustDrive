@@ -17,7 +17,7 @@ import { net } from "./network-fixture.ts";
 test("Hoya · sólo se puede franquear el frente rebajado de cada paso", () => {
   const walls = new Set(pilarWalls);
   const found = new Set();
-  assert.equal(pilarRamps.length, 26);
+  assert.equal(pilarRamps.length, 28);
   for (const k of pilarKerbs) {
     if (walls.has(k)) {
       assert.ok(k.height >= 0.072);
@@ -36,8 +36,8 @@ test("Hoya · sólo se puede franquear el frente rebajado de cada paso", () => {
     assert.equal(hits.length, 1);
     found.add(hits[0]);
   }
-  assert.equal(found.size, 26);
-  assert.equal(pilarKerbs.length - walls.size, 315);
+  assert.equal(found.size, 28);
+  assert.equal(pilarKerbs.length - walls.size, 339);
 });
 
 test("Rebajes · continuidad, reparto de adherencia, pendiente y cambio de signo al invertir la marcha", () => {

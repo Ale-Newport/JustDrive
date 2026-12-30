@@ -13,6 +13,8 @@ import {
   apron,
 } from "../apps/web/pilar-park.ts";
 
+import { paseoMarks, paseo } from "../core/guillermo.ts";
+import { parkEdge, outerEdge } from "../core/donante.ts";
 const east = 456365.48,
   north = 3109871.4;
 const manifest = JSON.parse(readFileSync("geo/north.json", "utf8"));
@@ -64,7 +66,34 @@ const path = [-1, 1].flatMap((s) =>
 );
 const borders = apron.map((q) => [-9.8, 17].map((t) => byLastRoof(t, q)));
 const samples = JSON.parse(readFileSync("core/guillermo.json", "utf8")).images;
-const payload = { east, north, flights, slats, posts, path, borders, samples };
+borders.push(parkEdge.slice(3), outerEdge.slice(0, 7));
+const zebra = paseoMarks.map(({ a, b, width }) => {
+  const u = b[0] - a[0],
+    v = b[1] - a[1],
+    r = width / (2 * Math.hypot(u, v));
+  return [a, b, b, a, a].map(([x, z], i) => {
+    const sign = i === 2 || i === 3 ? -1 : 1;
+    return [x - sign * r * v, z + sign * r * u];
+  });
+});
+for (const row of samples) {
+  row.observed = row.zebra.bands.map(([a, b, q]) => [paseo(a, q), paseo(b, q)]);
+  for (const [j, [a, b]] of row.zebra.bars.entries()) {
+    const u = (a + b) / 2;
+    row.observed.push([paseo(u, -0.26), paseo(u, j ? -3.38 : 2.86)]);
+  }
+}
+const payload = {
+  east,
+  north,
+  flights,
+  slats,
+  posts,
+  path,
+  borders,
+  samples,
+  zebra,
+};
 const html = readFileSync("tools/park-view.html", "utf8");
 assert.ok(html.includes("PARK_DATA"));
 writeFileSync(

@@ -39,6 +39,7 @@ import { plazaWalks } from "./barranco.ts";
 import { rampLevel } from "./pilar.ts";
 import { southWalk } from "./reina-sur.ts";
 import { gardenWalk, reinaWalk } from "./reina.ts";
+import { guillermoWalk } from "./guillermo.ts";
 import { westAxis, westWalk } from "./pilar-west.ts";
 import { miniRow, miniEast, miniWest } from "./mini.ts";
 import { paradaRow, paradaHalf, paradaMid } from "./parada.ts";
@@ -161,6 +162,14 @@ const rows = [
     range: 74,
     delay: i >= 4 ? 4 + 5 * (i - 4) : 3 + 5 * i,
   })),
+  {
+    row: guillermoWalk,
+    axis: guillermoWalk.axis,
+    centre: 0,
+    half: guillermoWalk.half,
+    range: 74,
+    delay: 4,
+  },
   {
     row: southWalk,
     axis: southWalk.axis,
@@ -468,6 +477,7 @@ export class SchoolCrossings {
         else this.riseOccupied = true;
       }
       const detailed =
+        initial === guillermoWalk ||
         initial === westWalk ||
         initial === gardenWalk ||
         initial === reinaWalk ||

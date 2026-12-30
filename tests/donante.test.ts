@@ -16,7 +16,7 @@ import {
   pilarTurns,
   PilarPriority,
 } from "../core/pilar-lanes.ts";
-import { pilarPoint, pilarKerbs, pilarCars } from "../core/pilar.ts";
+import { pilarPoint, pilarWalls, pilarCars } from "../core/pilar.ts";
 import { cars, vehicle, advance, shift, gearRPM } from "../core/vehicle.ts";
 import { sackCurb } from "../core/parking.ts";
 import { at, frame } from "../core/light-frame.ts";
@@ -49,9 +49,9 @@ test("Donante · las marcas siguen los perfiles del vuelo actual y llegan hasta 
       );
   }
   assert.equal(aisleMarks.length, 103);
-  for (const i of [188710, 56630, 56668, 76364]) {
+  for (const i of [188710, 56630, 56668, 76365]) {
     const trim = aisleTrim(i, net.len(i))!;
-    const t = (i === 76364 ? trim.start : trim.end) / net.len(i);
+    const t = (i === 76365 ? trim.start : trim.end) / net.len(i);
     const p = net.point(i, t, true);
     assert.ok(!sackCurb(vehicle(6, p), net.way(i)[0]));
   }
@@ -87,12 +87,13 @@ test("Al aparcar, una rueda puede pisar la línea mojada sin que cambie el apoyo
 });
 
 test("Las dos direcciones de Virgen del Pilar y Guillermo conservan el apoyo entre el cruce y las secciones de enlace", () => {
-  for (const edge of [224665, -224665, 76364, -76364, 56630, 188710, 56668]) {
+  for (const edge of [
+    224665, -224665, 76364, -76364, 76365, -76365, 56630, 188710, 56668,
+  ]) {
     const length = net.len(edge);
     for (const spec of cars)
       for (let k = 0; k <= 100; k++) {
         const d = (k * length) / 100;
-        if (Math.abs(edge) === 76364 && d > 69) continue;
         if (
           (edge === 56630 && d < 2) ||
           (edge === 188710 && d < 8) ||
@@ -127,7 +128,7 @@ test("Guillermo · continuidad del guiado y de los bordillos por el aparcamiento
   // Sample the kerbs themselves on both sides of the sector boundary.
   let checked = 0;
   const spec = cars[2];
-  for (const k of pilarKerbs) {
+  for (const k of pilarWalls) {
     if (k.x < 46384 || k.z < 10161 || k.z > 10210) continue;
     const pose = {
       x: k.x + k.tx * k.length * 0.5 + k.nx * 0.06,

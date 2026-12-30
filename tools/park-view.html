@@ -194,7 +194,8 @@
         <fieldset id="area">
           <legend>Encuadre</legend>
           <button>Cuatro pérgolas</button><button>Donante</button
-          ><button>Senda</button><button>Parque</button>
+          ><button>Senda</button><button>Parque</button
+          ><button>Paso de Guillermo</button>
         </fieldset>
         <fieldset>
           <legend>Superponer al vuelo</legend>
@@ -239,13 +240,15 @@
       [61, 22, 82, 56],
       [85, 43, 45, 33],
       [86, -37, 32, 20],
-      [62, 3, 121, 127],
+      [62, 15, 134, 151],
+      [106.9, 71.1, 22, 18],
     ];
     const notes = [
       "El juego interpreta los cuatro rectángulos como pérgolas. Las lamas proceden de la malla de calidad alta. Los círculos corresponden a los centros de los apoyos de colisión. Se han estimado los acabados y las alturas.",
       "Junto a Donante Altruista, las líneas de color indican los dos bordes modelados del paseo. Los pares de puntos blancos corresponden a los cambios de luminosidad del pavimento. Algunas muestras extremas caen fuera de los bordes.",
       "Los trazos blancos representan los anchos detectados en el tramo oriental. La senda pavimentada se prolongó hasta el último centro observado, a 91,439 m al este de la referencia.",
       "La vista general permite situar las pérgolas, el paseo y la senda de Virgen del Pilar. Las capas representan las partes de la reconstrucción que se han medido aquí.",
+      "El turquesa delimita la pintura y los bordillos del simulador. Los ejes blancos identifican las franjas y líneas de detención que se pudieron medir en cada ortofoto. Los extremos de las líneas de detención son aproximados. En 2018 no se distingue el borde de la última franja.",
     ];
     const line = (points, col, w = 2) =>
       '<polyline points="' +
@@ -337,7 +340,8 @@
           .join("") + data.posts.map((p) => dot(p, 0.235, "#ffe899")).join("");
       id("paths").innerHTML =
         line([...data.path, data.path[0]], "#64f6df") +
-        data.borders.map((p) => line(p, "#64f6df")).join("");
+        data.borders.map((p) => line(p, "#64f6df")).join("") +
+        data.zebra.map((p) => line(p, "#64f6df", 1.3)).join("");
       const place = (t, q) => [
         85.5 + Math.cos(0.624) * t - Math.sin(0.624) * q,
         39.4 + Math.sin(0.624) * t + Math.cos(0.624) * q,
@@ -361,7 +365,8 @@
             ),
           )
           .join("") +
-        dot(row.roof, 0.18, "white");
+        dot(row.roof, 0.18, "white") +
+        row.observed.map((p) => line(p, "white", 1.4)).join("");
       id("note").textContent = notes[area];
       id("counts").textContent =
         "El modelo incluye " +
@@ -372,7 +377,9 @@
         row.paving.length +
         " pares de bordes del paseo y " +
         row.path.length +
-        " perfiles de la senda.";
+        " perfiles de la senda. Se distinguieron " +
+        row.zebra.bands.length +
+        " franjas del paso y ambas líneas de detención.";
       id("coord").textContent =
         "Pulsa sobre el plano para leer sus coordenadas en metros.";
       id("cursor").replaceChildren();

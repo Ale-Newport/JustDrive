@@ -47,16 +47,63 @@ def paving(sample):
     return rows
 
 
+def zebra(sample):
+    """Measure each stripe and each stop bar separately in the road frame."""
+    def profile(u, q):
+        p = 106.62 + 71.2j + np.exp(.624j) * (u + 1j*q)
+        return np.median(sample(p.real, p.imag), axis=0)
+
+    def runs(track, v, threshold):
+        # Linear interpolation at the same contrast level on both edges.
+        # Reject any run still open at the end of the measurement window.
+        edges = np.where(np.diff((v >= threshold).astype(int)))[0]
+        left = None
+        for i in edges:
+            t = track[i] + (threshold-v[i]) * (track[i+1]-track[i]) / (v[i+1]-v[i])
+            if v[i+1] >= threshold:
+                left = t
+            elif left is not None:
+                yield left, t
+                left = None
+
+    offsets = np.arange(-4.8, 4.81, .025)
+    stations = np.arange(-5.3, 5.31, .025)
+    shift = np.arange(-.11, .12, .025)[:, None]
+    v = profile(np.arange(-1, 1.01, .05)[:, None], offsets)
+    bands = []
+    for a, b in runs(offsets, v, 140):
+        if not .32 < b - a < .78:
+            continue
+        q = (a + b) / 2
+        longitudinal = profile(stations, q + shift)
+        for start, end in runs(stations, longitudinal, 132):
+            if 3.65 < end-start < 4.6 and start < 0 < end:
+                bands.append([start, end, q, b-a])
+    bars = []
+    for side in (1, -1):
+        edges = []
+        for off in (.7, 1.2, 1.7, 2.2, 2.7):
+            v = profile(stations, side*off + shift)
+            for a, b in runs(stations, v, 132):
+                if 3.1 < -side*(a+b)/2 < 4.7 and .29 < b-a < .74:
+                    edges.append([a, b])
+        assert len(edges) >= 4
+        bars.append(np.median(edges, axis=0).tolist())
+    assert len(bands) >= 6 and np.max(np.abs(np.diff(np.array(bands)[:, 2])-1)) < .1
+    return dict(bands=bands, bars=bars)
+
+
 def measure(suffix):
     sample = sampler(Survey("guillermo-east" + suffix + ".jpg", 0.1))
     strip = bright_strip(sample, range(75, 110))
-    return dict(roof=translation(sample), strip=strip, paving=paving(sample))
+    return dict(roof=translation(sample), strip=strip, paving=paving(sample), zebra=zebra(sample))
 
 
 def extract():
     data = rounded([measure(suffix) for suffix in ("", "21", "18")])
     roof = np.median([r["roof"][:2] for r in data], axis=0)
     assert all(r["roof"][2] > .45 and np.linalg.norm(roof - r["roof"][:2]) < .2 for r in data)
+    assert len(data[0]["zebra"]["bands"]) == 7
     bank = json.loads(Path("core/pilar.json").read_text())["banks"][0]
     for row in data:
         row["path"] = [

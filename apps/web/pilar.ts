@@ -27,7 +27,7 @@ import { stopIsland, plazaWalks } from "../../core/barranco.ts";
 import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
 import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
-import { westWalk, westSlab } from "../../core/pilar-west.ts";
+import { paseo, paseoJoin } from "../../core/guillermo.ts";
 import { treeWell } from "./hoya.ts";
 import {
   outerEdge,
@@ -58,6 +58,8 @@ import type { Trunk } from "../../core/contact.ts";
 import {
   pilarPoint,
   pilarBoundary,
+  pilarLanding,
+  pilarSlab,
   banks,
   pilarRims,
   pilarMarks,
@@ -157,10 +159,23 @@ export const pilarFinish =
    }
  }
 
- if(abs(gcPosition.x-46388.48)<137.&&abs(gcPosition.z-10144.)<47.){
+ if(abs(gcPosition.x-46388.48)<137.&&abs(gcPosition.z-10144.)<73.){
   vec2 p=gcPosition.xz-vec2(46365.48,10128.6);
   bool roadSurface=distance(vColor.rgb,vec3(.063,.067,.072))<.012 || distance(vColor.rgb,vec3(.034,.044,.051))<.009;
   bool mark=distance(vColor.rgb,vec3(.84687,.80695,.67244))<.006;
+  if(p.x>75. && p.y>36. && (roadSurface||mark)){
+    vec2 g=mat2(.81156,-.58428,.58428,.81156)*(p-vec2(106.62,71.2));
+    float lane=abs(g.y+.26);
+    float amount=smoothstep(-36.,-24.,g.x)*(1.-smoothstep(8.,11.5,g.x))*(1.-smoothstep(3.43,4.,lane));
+    float tar=.41*gcNoise(g*vec2(.31,1.3))+.29*gcNoise(g*1.72)+.3*grain;
+    float scuff=1.-smoothstep(.04,.55,abs(abs(lane-1.82)-.8+.24*(tar-.5)));
+    if(roadSurface){
+      diffuseColor.rgb*=1.+amount*(.54*(tar-.55)-.174*scuff+.09*smoothstep(3.07,3.8,lane));
+    }else{
+      float fleck=smoothstep(.57,.84,.42*grain+.36*gcNoise(g*13.)+.22*tar);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.054,.06,.065),amount*(.09+.16*scuff+.58*fleck));
+    }
+  }
   if(p.x< -26.&&p.y> -20.&&p.y<1.){
     float fade=smoothstep(-112.,-104.,p.x)*(1.-smoothstep(-36.,-26.,p.x));
     if((roadSurface||mark)&&p.y< -3.1&&p.y> -15.7){
@@ -261,7 +276,7 @@ function raised(loop: Pair[]) {
 }
 // Fill the block, splitter and triangular forecourt behind the kerb caps.
 const forecourts = [
-  pave([...outerEdge.slice(0, 21), [72, 72.6], [78.9, 71.8], [84.92, 64.9]]),
+  pave([...outerEdge.slice(5, -1), [72, 72.6], [78.9, 71.8], [84.92, 64.9]]),
   pave([...banks[2], [64.87, 81.97], [66.72, 77.31]]),
   pave([...banks[3]]),
   pave([
@@ -307,12 +322,15 @@ const promenade = pave([
   [24, -1.7],
   byLastRoof(-9.8, parkApron[0]),
   byLastRoof(17, parkApron[0]),
-  byLastRoof(17, parkApron[1]),
+  paseo(-11, -8.97),
+  paseo(-3, -9.05),
+  paseo(5.1, -8.95),
+  paseoJoin(-5.3),
   // Join the existing kerb from behind. Its cap extends 1.79 m
   // towards the garden. Keep the apron beneath the last 20 cm.
-  parkEdge.at(-1)!,
+  paseoJoin(-4.68),
   ...parkEdge
-    .slice(3)
+    .slice(3, -1)
     .reverse()
     .map(([x, z]): Pair => [
       x + 1.57 * Math.sin(0.624),
@@ -573,7 +591,9 @@ export function pilarScene(
       const d = Math.max(1.09, 1 + u * U + v * V);
       let depth = k === 0 ? 2.79 : k === 1 ? 3.62 : k === 3 ? 1.86 : 1.75;
       if (k === 6) depth = 0.42;
-      if (k === 16 || (k === 2 && x > 9) || (k === 3 && x > 3.45)) depth = 0.34;
+      if (k === 16 && x > 81) depth = Math.min(2.26, 0.34 + (x - 81) * 0.33);
+      if ((k === 16 && x <= 81) || (k === 2 && x > 9) || (k === 3 && x > 3.45))
+        depth = 0.34;
       if (k === 1 && x > 23) depth = 1.79;
       if (k === 7) depth = 2.58;
       if (k === 8) depth = 2.19;
@@ -586,14 +606,13 @@ export function pilarScene(
       if (k === 5) depth = z < -73 ? 2.16 : 1.75;
       if (k === 1 && z < -26) depth = 1.27;
       if (k === 0 && x < -109) depth = 1.82;
+      if (k === 0 && x > 87 && z > 49) depth = 1.79;
       if (k === 2 && x < 7.6 && z > 10.23) depth = 1.36;
       const corner = (s: number, h = 0) =>
         pos(
           x + ((u + U) * s) / d,
           z + ((v + V) * s) / d,
-          (k >= 7
-            ? reinaSlab(reinaLand(x, z), Math.max(0, s))
-            : westSlab(x, Math.max(0, s))) + h,
+          pilarSlab(x, z, Math.max(0, s)) + h,
         );
       return { corner, depth };
     });
@@ -604,9 +623,7 @@ export function pilarScene(
       running += Math.hypot(x - u, z - v);
       if (!own((x + u) / 2, (z + v) / 2)) continue;
       const landing =
-        k >= 7
-          ? reinaLand((x + u) / 2, (z + v) / 2) < 1.9
-          : Math.abs((x + u) / 2 - westWalk.u) < 1.86;
+        pilarLanding((x + u) / 2, (z + v) / 2) < (k >= 7 ? 1.9 : 1.86);
       const { corner: a, depth: d } = corners[j - 1],
         { corner: c, depth: D } = corners[j];
       b.quad(
@@ -673,22 +690,10 @@ export function pilarScene(
       // Asphalt-coloured drainage channel. Keep it within the kerb.
       if (k !== 2 || z < 9 || x > 10) {
         b.quad(
-          a(
-            -0.23,
-            0.014 - (k >= 7 ? reinaSlab(reinaLand(x, z), 0) : westSlab(x, 0)),
-          ),
-          c(
-            -0.23,
-            0.014 - (k >= 7 ? reinaSlab(reinaLand(u, v), 0) : westSlab(u, 0)),
-          ),
-          c(
-            0.012,
-            0.01 - (k >= 7 ? reinaSlab(reinaLand(u, v), 0) : westSlab(u, 0)),
-          ),
-          a(
-            0.012,
-            0.01 - (k >= 7 ? reinaSlab(reinaLand(x, z), 0) : westSlab(x, 0)),
-          ),
+          a(-0.23, 0.014 - pilarSlab(x, z, 0)),
+          c(-0.23, 0.014 - pilarSlab(u, v, 0)),
+          c(0.012, 0.01 - pilarSlab(u, v, 0)),
+          a(0.012, 0.01 - pilarSlab(x, z, 0)),
           0x555351,
         );
       }
@@ -739,6 +744,7 @@ export function pilarScene(
     [...aislePoint(39, -1.19), 2.49],
     [...aislePoint(58.86, -1.17), 2.49],
     [...aislePoint(78.8, -1.13), 2.49],
+    [...paseo(-6.77, -4.91), 2.195],
     [...aislePoint(47.3, -13.41), -0.88],
     [...aislePoint(71.3, -15.58), -0.88],
     [-26.18, -15.91, 1.58],

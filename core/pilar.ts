@@ -50,6 +50,12 @@ import {
   radaPaint,
 } from "./pablo-rada.ts";
 import { at, frame } from "./light-frame.ts";
+import {
+  guillermoLand,
+  guillermoWalk,
+  paseoHeight,
+  paseoMarks,
+} from "./guillermo.ts";
 import { westPaint, westSlab, westWalk, westAxis } from "./pilar-west.ts";
 import { coverage } from "./paint-area.ts";
 import { blend, ease } from "./profile.ts";
@@ -265,6 +271,17 @@ export const pilarRims = banks.map((line) => {
   }
   return section;
 });
+// Both the mesh and the collision rims sample the same dropped kerb.
+export function pilarLanding(x: number, z: number) {
+  if (x > 87 && z > 49) return guillermoLand(x, z);
+  if (x < -165) return reinaLand(x, z);
+  return Math.abs(x - westWalk.u);
+}
+export function pilarSlab(x: number, z: number, depth: number) {
+  return x < -165 || (x > 87 && z > 49)
+    ? reinaSlab(pilarLanding(x, z), depth)
+    : westSlab(x, depth);
+}
 export const pilarKerbs = pilarRims.flatMap((line) =>
   line.slice(1).map(([X, Z], j) => {
     const [x, z] = line[j],
@@ -278,10 +295,7 @@ export const pilarKerbs = pilarRims.flatMap((line) =>
       nx: -tz,
       nz: tx,
       length,
-      height:
-        x < -165
-          ? reinaSlab(reinaLand((x + X) / 2, (z + Z) / 2), 0)
-          : westSlab((x + X) / 2, 0),
+      height: pilarSlab((x + X) / 2, (z + Z) / 2, 0),
     };
   }),
 );
@@ -299,6 +313,7 @@ export const pilarWalks = [
   ...mercedesWalks,
   straightWalk,
   hillWalk,
+  guillermoWalk,
 ];
 export const pilarRamps = pilarWalks.flatMap((walk) =>
   [-1, 1].map((side) => {
@@ -477,7 +492,10 @@ export function pilarHeight(net: Network, x: number, z: number, base: number) {
       ease(q, 4 + 66 * ease(u, -52, -32), -1 + 57 * ease(u, -52, -32));
     prior = blend(base, grid(net, u, q), weight);
   }
-  if (u > -34 && q > -45 && q < 140) return aisleHeight(net, u, q, prior);
+  if (u > -34 && q > -45 && q < 140) {
+    const road = aisleHeight(net, u, q, prior);
+    return u > 72 && q > 40 ? paseoHeight(net, u, q, road) : road;
+  }
   if (u <= -169 || u >= -100.5 || q <= -110 || q >= 4) return prior;
   const west =
     ease(u, -169, -155) *
@@ -489,6 +507,7 @@ export function pilarHeight(net: Network, x: number, z: number, base: number) {
 
 export const pilarMarks: (Mark & { yellow?: boolean })[] = [
   ...aisleMarks,
+  ...paseoMarks,
   ...westPaint,
   ...radaPaint,
   ...reinaPaint,
