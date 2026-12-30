@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JustDrive · Parque de Guillermo Santana Rivero</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101b1c;
+      color: #f8f6e8;
+      font:
+        16px/1.48 -apple-system,
+        BlinkMacSystemFont,
+        Arial,
+        sans-serif;
+    }
+    main {
+      width: min(1160px, 94%);
+      margin: 30px auto;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 47px);
+      letter-spacing: -0.04em;
+      margin: 2px 0 24px;
+      line-height: 1.04;
+    }
+    header {
+      color: #f3bd72;
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 306px;
+      gap: 24px;
+      align-items: start;
+    }
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1.6;
+      border-radius: 10px;
+      background: #283b39;
+      cursor: crosshair;
+    }
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 22px;
+      min-width: 0;
+    }
+    legend {
+      font-weight: 600;
+      margin: 0 0 8px;
+      padding: 0;
+    }
+    button,
+    label {
+      display: inline-block;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      border: 1px solid #536a67;
+      border-radius: 7px;
+      background: #1f3131;
+      color: inherit;
+      padding: 9px 11px;
+      margin: 0 3px 6px 0;
+    }
+    button[aria-pressed="true"] {
+      background: #f4c27e;
+      color: #132020;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    button:hover,
+    label:hover {
+      border-color: white;
+    }
+    label {
+      display: block;
+    }
+    input {
+      accent-color: #e4bb70;
+      vertical-align: middle;
+    }
+    i {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin: 0 5px 0 2px;
+      border-radius: 50%;
+    }
+    output {
+      display: block;
+      font-variant-numeric: tabular-nums;
+      background: #1f3131;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    p,
+    footer {
+      margin: 12px 0 0;
+      color: #c3d2cb;
+      font-size: 14px;
+    }
+    a {
+      color: #f5ca89;
+    }
+    footer {
+      border-top: 1px solid #435451;
+      margin: 25px 0;
+      padding-top: 15px;
+    }
+    a:hover {
+      color: white;
+    }
+    #over polygon,
+    #over polyline,
+    #over line {
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    #over {
+      pointer-events: none;
+    }
+    @media (max-width: 870px) {
+      section {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      article,
+      aside {
+        width: 100%;
+      }
+      fieldset {
+        margin-bottom: 13px;
+      }
+      label {
+        display: inline-block;
+      }
+      main {
+        margin: 19px auto;
+      }
+      h1 {
+        margin-bottom: 14px;
+      }
+      svg {
+        aspect-ratio: 1.15;
+      }
+    }
+  </style>
+  <main>
+    <header>JustDrive &nbsp; / &nbsp; Las Palmas de Gran Canaria</header>
+    <h1>Parque de Guillermo Santana Rivero</h1>
+    <section>
+      <article>
+        <svg
+          id="map"
+          role="img"
+          aria-label="Comparación en planta de ortofotos y modelo del simulador"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <g id="photos"></g>
+          <g id="over">
+            <g id="roofs"></g>
+            <g id="paths"></g>
+            <g id="points"></g>
+            <g id="scale"></g>
+          </g>
+          <g id="cursor"></g>
+        </svg>
+        <output id="coord" aria-live="polite"
+          >Pulsa sobre el plano para leer sus coordenadas en metros.</output
+        >
+        <p id="note"></p>
+      </article>
+      <aside>
+        <fieldset id="year">
+          <legend>Ortofoto del PNOA</legend>
+          <button>Más reciente</button><button>2021</button
+          ><button>2018</button>
+        </fieldset>
+        <fieldset id="area">
+          <legend>Encuadre</legend>
+          <button>Cuatro pérgolas</button><button>Donante</button
+          ><button>Senda</button><button>Parque</button>
+        </fieldset>
+        <fieldset>
+          <legend>Superponer al vuelo</legend>
+          <label
+            ><input type="checkbox" checked value="roofs" />
+            <i style="background: #ffc472"></i> Lamas y apoyos del juego</label
+          >
+          <label
+            ><input type="checkbox" checked value="paths" />
+            <i style="background: #64f6df"></i> Bordes modelados</label
+          >
+          <label
+            ><input type="checkbox" checked value="points" />
+            <i style="background: white"></i> Muestras de la ortofoto</label
+          >
+          <button id="toggle">Ver solo la ortofoto</button>
+        </fieldset>
+        <p id="counts"></p>
+      </aside>
+    </section>
+    <footer>
+      Ortofotos PNOA del
+      <a href="https://pnoa.ign.es/pnoa-imagen/visualizadores-y-servicios-web"
+        >IGN</a
+      >
+      · © <a href="https://www.scne.es/">Sistema Cartográfico Nacional</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      Consultas originales en REGCAN95, UTM 28N a 10 cm/píxel, con superposición
+      de JustDrive. <a id="west">Recorte oeste</a> ·
+      <a id="east">Recorte este</a>. Los desplazamientos de las cubiertas
+      respecto a la base pueden depender del ángulo de la toma. La resolución de
+      descarga no determina la precisión en el terreno.
+    </footer>
+  </main>
+  <script>
+    const data = PARK_DATA;
+    const id = (k) => document.getElementById(k);
+    let year = 0,
+      area = 0,
+      clean = false;
+    const views = [
+      [61, 22, 82, 56],
+      [85, 43, 45, 33],
+      [86, -37, 32, 20],
+      [62, 3, 121, 127],
+    ];
+    const notes = [
+      "El juego interpreta los cuatro rectángulos como pérgolas. Las lamas proceden de la malla de calidad alta. Los círculos corresponden a los centros de los apoyos de colisión. Se han estimado los acabados y las alturas.",
+      "Junto a Donante Altruista, las líneas de color indican los dos bordes modelados del paseo. Los pares de puntos blancos corresponden a los cambios de luminosidad del pavimento. Algunas muestras extremas caen fuera de los bordes.",
+      "Los trazos blancos representan los anchos detectados en el tramo oriental. La senda pavimentada se prolongó hasta el último centro observado, a 91,439 m al este de la referencia.",
+      "La vista general permite situar las pérgolas, el paseo y la senda de Virgen del Pilar. Las capas representan las partes de la reconstrucción que se han medido aquí.",
+    ];
+    const line = (points, col, w = 2) =>
+      '<polyline points="' +
+      points.map((p) => p.join(",")).join(" ") +
+      '" stroke="' +
+      col +
+      '" fill="none" stroke-width="' +
+      w +
+      '"/>';
+    const dot = ([x, z], r, color) =>
+      '<circle cx="' +
+      x +
+      '" cy="' +
+      z +
+      '" r="' +
+      r +
+      '" fill="' +
+      color +
+      '" stroke="#102426" stroke-width=".08"/>';
+    function frame() {
+      const [x, z, width, height] = views[area],
+        ratio = id("map").clientWidth / id("map").clientHeight;
+      const w = Math.max(width, height * ratio),
+        h = w / ratio,
+        u = w / 100;
+      id("map").setAttribute("viewBox", [x - w / 2, z - h / 2, w, h].join(" "));
+      const left = x - w * 0.46,
+        low = z + h * 0.44,
+        len = w > 70 ? 10 : 5;
+      id("scale").innerHTML =
+        '<path stroke="white" fill="none" stroke-width="' +
+        0.32 * u +
+        '" d="M' +
+        left +
+        " " +
+        low +
+        "h" +
+        len +
+        '"/><text x="' +
+        left +
+        '" y="' +
+        (low - 1.1 * u) +
+        '" font-size="' +
+        2.4 * u +
+        '" font-weight="bold" fill="white" stroke="#1b2b2c" stroke-width="' +
+        0.45 * u +
+        '" paint-order="stroke">' +
+        len +
+        " m · N ↑</text>";
+    }
+    function change() {
+      for (const [group, selected] of [
+        ["year", year],
+        ["area", area],
+      ])
+        id(group)
+          .querySelectorAll("button")
+          .forEach((el, i) =>
+            el.setAttribute("aria-pressed", String(i === selected)),
+          );
+      const flight = data.flights[year],
+        row = data.samples[year];
+      id("photos").innerHTML = flight
+        .map(
+          (o) =>
+            '<image x="' +
+            o.x +
+            '" y="' +
+            o.z +
+            '" width="' +
+            o.w +
+            '" height="' +
+            o.h +
+            '" href="' +
+            o.src +
+            '"/>',
+        )
+        .join("");
+      id("west").href = flight[0].url;
+      id("east").href = flight[1].url;
+      id("roofs").innerHTML =
+        data.slats
+          .map(
+            (s) =>
+              '<polygon points="' +
+              s.map((p) => p.join(",")).join(" ") +
+              '" fill="#ffb951" fill-opacity=".72"/>',
+          )
+          .join("") + data.posts.map((p) => dot(p, 0.235, "#ffe899")).join("");
+      id("paths").innerHTML =
+        line([...data.path, data.path[0]], "#64f6df") +
+        data.borders.map((p) => line(p, "#64f6df")).join("");
+      const place = (t, q) => [
+        85.5 + Math.cos(0.624) * t - Math.sin(0.624) * q,
+        39.4 + Math.sin(0.624) * t + Math.cos(0.624) * q,
+      ];
+      id("points").innerHTML =
+        row.paving
+          .map(
+            ([t, a, b]) =>
+              dot(place(t, a), 0.15, "white") + dot(place(t, b), 0.15, "white"),
+          )
+          .join("") +
+        row.path
+          .map(([x, z, d]) =>
+            line(
+              [-1, 1].map((s) => {
+                const v = (s * d) / (2 * Math.hypot(0.375, 1));
+                return [x + 0.375 * v, z + v];
+              }),
+              "white",
+              2.2,
+            ),
+          )
+          .join("") +
+        dot(row.roof, 0.18, "white");
+      id("note").textContent = notes[area];
+      id("counts").textContent =
+        "El modelo incluye " +
+        data.posts.length +
+        " apoyos y " +
+        data.slats.length +
+        " lamas. En este vuelo se midieron " +
+        row.paving.length +
+        " pares de bordes del paseo y " +
+        row.path.length +
+        " perfiles de la senda.";
+      id("coord").textContent =
+        "Pulsa sobre el plano para leer sus coordenadas en metros.";
+      id("cursor").replaceChildren();
+      frame();
+    }
+    for (const group of ["year", "area"])
+      id(group)
+        .querySelectorAll("button")
+        .forEach(
+          (btn, i) =>
+            (btn.onclick = () => {
+              if (group === "year") year = i;
+              else area = i;
+              change();
+            }),
+        );
+    function layers() {
+      id("over").style.display = clean ? "none" : "";
+      id("toggle").textContent = clean
+        ? "Restaurar las capas"
+        : "Ver solo la ortofoto";
+      document
+        .querySelectorAll("input")
+        .forEach((b) => (id(b.value).style.display = b.checked ? "" : "none"));
+    }
+    document.querySelectorAll("input").forEach(
+      (b) =>
+        (b.onchange = () => {
+          clean = false;
+          layers();
+        }),
+    );
+    id("toggle").onclick = () => {
+      clean = !clean;
+      layers();
+      id("cursor").replaceChildren();
+    };
+    id("map").onclick = (e) => {
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+        id("map").getScreenCTM().inverse(),
+      );
+      id("cursor").innerHTML = dot(
+        [p.x, p.y],
+        id("map").viewBox.baseVal.width * 0.005,
+        "#fa5740",
+      );
+      const fmt = (n) =>
+        n.toLocaleString("es-ES", {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        });
+      id("coord").textContent =
+        "UTM 28N · E " +
+        fmt(data.east + p.x) +
+        " m · N " +
+        fmt(data.north - p.y) +
+        " m";
+    };
+    change();
+    new ResizeObserver(frame).observe(id("map"));
+  </script>
+</html>

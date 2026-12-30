@@ -1669,6 +1669,16 @@ node --import tsx --test tests/pilar-park.test.ts tests/street-light.test.ts tes
 
 Con Vite en el puerto 5173, `node tools/park-front.mjs --saramago --jpeg diegoPilarEastWalk diegoPilarEastPlan diegoPilarTrailEast diegoPilarRow diegoPilarParkPlan` genera las vistas del parque y la comprobación de superficies. Repetir con `--rain --night` y con `--low` en pasadas separadas.
 
+### Comparar la geometría con tres vuelos
+
+El [visor del parque](../tools/park-view.mjs) utiliza los seis JPEG de `diego-palmas` y `guillermo-east` de [north.json](../geo/north.json) en `.cache`. Cada nombre lleva los sufijos `18`, `21` o ningún sufijo antes de la extensión `.jpg`. Verifica las huellas SHA-256, el sistema de referencia y el tamaño de los recortes antes de generar la página.
+
+```sh
+node --import tsx tools/park-view.mjs
+```
+
+Abre `.cache/parque.html`. La vista combina las ortofotos PNOA del © Sistema Cartográfico Nacional y el IGN, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con la proyección en planta de las 224 lamas y los 24 apoyos de [la geometría de alta](../apps/web/pilar-park.ts). En Donante compara las dos líneas del paseo con los bordes detectados en cada vuelo. En la senda, comprueba los perfiles perpendiculares al eje de muestreo. Pulsa sobre el plano para leer las coordenadas UTM. Las cubiertas proyectadas y los puntos de contacto del suelo se comparan por separado porque puede haber desplazamiento por la perspectiva de la toma. El visor funciona sin conexión y queda fuera de los archivos que se cargan al conducir.
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.

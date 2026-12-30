@@ -1016,6 +1016,8 @@ En el [modelo](../apps/web/pilar-park.ts) el centro sigue la recta sur = −7,43
 
 En el primer recorte del paseo se ven tres rectángulos repetidos que se aprecian en las tres tomas. Se interpretan como pérgolas de cuatro vanos. Se trazaron a mano los centros, el contorno del pavimento y 26 copas adicionales. Dieciocho árboles se representan como palmeras en su posición del extracto de OpenStreetMap y otras cuatro palmeras se situaron a mano en el entorno de la miniglorieta. El número de lamas, los bancos, los materiales, las alturas, las especies y la distribución de arbustos son aproximaciones. El tratamiento detallado del parque termina dentro del barrio y no cubre toda la avenida.
 
+El [visor local del parque](ingenieria.md#comparar-la-geometría-con-tres-vuelos) permite alternar las ortofotos de 2018, 2021 y máxima actualidad con las lamas y los apoyos que genera el motor. Los perfiles de la senda y del paseo se pueden consultar por vuelo.
+
 ### Continuación oriental del parque de Guillermo
 
 ![Paseo y cuarta pérgola desde el extremo oriental](media/guillermo-paseo-43.jpg)
