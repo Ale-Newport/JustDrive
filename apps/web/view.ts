@@ -1,5 +1,9 @@
 import { installSpotlightFilter } from "./spotlight.ts";
-import { trafficFinishes, vehicleLight } from "./vehicle-light.ts";
+import {
+  prepareVehicleUniforms,
+  trafficFinishes,
+  vehicleLight,
+} from "./vehicle-light.ts";
 import { streetPower } from "./street-lighting.ts";
 import { RowModels, loadDetail } from "./row-models.ts";
 import { ParkedFleet } from "./fleet.ts";
@@ -806,10 +810,11 @@ export class View {
       this.mode = 0;
       this.linking = true;
       this.render(car, actors, 0, lights);
-      await programsReady(
+      const linked = await programsReady(
         () => this.renderer.info.programs ?? [],
         (done) => progress("Preparando materiales", 0.6 * done),
       );
+      if (linked) prepareVehicleUniforms(this.renderer.info.programs ?? []);
       for (const [i, [name, camera, lever]] of stages.entries()) {
         progress(name, 0.6 + (0.4 * (i + 1)) / (stages.length + 1));
         // Yield for a paint before submitting the next set of draw calls.

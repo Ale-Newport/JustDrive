@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { skipUnlitSpotlights, skipDarkSun } from "../apps/web/spotlight.ts";
 import {
+  prepareVehicleUniforms,
   trafficFinishes,
   vehicleLight,
   vehicleResponse,
@@ -88,6 +89,24 @@ test("Tráfico · los dos acabados de carrocería conservan posición y normales
       assert.equal(part.geometry.getAttribute(attr).count, 0);
   }
   assert.deepEqual(sides, [T.FrontSide, T.DoubleSide]);
+});
+
+test("Tráfico · se consultan los dos acabados ocultos antes de su primer reflejo", () => {
+  const shell = trafficFinishes();
+  const seen: number[] = [];
+  const programs = shell.children.map((mesh, i) => {
+    assert.ok(mesh instanceof T.Mesh);
+    return {
+      cacheKey: [i, mesh.material.customProgramCacheKey()].join(","),
+      getUniforms: () => seen.push(i),
+    };
+  });
+  prepareVehicleUniforms([
+    ...programs,
+    { cacheKey: "street", getUniforms: () => assert.fail() },
+    { cacheKey: "a-vehicle-light-other", getUniforms: () => assert.fail() },
+  ]);
+  assert.deepEqual(seen, [0, 1]);
 });
 
 test("Al anochecer se evita la sombra del sol apagado sin tocar las demás luces ni la variante del programa", () => {

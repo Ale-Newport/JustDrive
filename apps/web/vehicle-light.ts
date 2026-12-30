@@ -41,6 +41,19 @@ export function trafficFinishes() {
   return finishes;
 }
 
+const vehicleSuffix = "-vehicle-light";
+
+// A hidden trim can link at departure but first appear several seconds
+// later, in the reflection cube. Three asks for the driver logs and both
+// uniform and attribute locations on the first getUniforms(). Do this
+// after link completion, while the car is still on the loading screen.
+export function prepareVehicleUniforms(
+  programs: readonly { cacheKey: string; getUniforms(): unknown }[],
+) {
+  for (const program of programs)
+    if (program.cacheKey.endsWith(vehicleSuffix)) program.getUniforms();
+}
+
 const treated = new WeakMap<T.Material, T.Material["onBeforeCompile"]>();
 export function vehicleLight(model: T.Object3D) {
   model.traverse((o) => {
@@ -53,7 +66,7 @@ export function vehicleLight(model: T.Object3D) {
       return;
     const original = m.onBeforeCompile,
       prior = m.customProgramCacheKey();
-    m.customProgramCacheKey = () => prior + "-vehicle-light";
+    m.customProgramCacheKey = () => prior + vehicleSuffix;
     m.onBeforeCompile = (shader, renderer) => {
       original.call(m, shader, renderer);
       shader.fragmentShader = shader.fragmentShader.replace(
