@@ -142,3 +142,51 @@ test("el inicio del deslizamiento no alterna entre bloqueo y movimiento en cada 
   }
   assert.ok(c.x > 0.5);
 });
+
+test("El pedal equilibra los cuatro apoyos con carga desigual, dirección, peralte y viento", () => {
+  const wind = { x: -9, z: 14 };
+  for (const index of cars.keys())
+    for (const grade of [-0.14, 0.14]) {
+      const c = neutral(index),
+        p = slope(grade, 1, -0.04);
+      p.patches![1].bank = 0.019;
+      p.patches![3].grade = -0.026;
+      c.pressure = 1;
+      for (let n = 0; n < 120; n++)
+        advance(
+          c,
+          { ...lever, hand: false, brake: 1, steer: 0.64, direct: true },
+          p,
+          true,
+          false,
+          false,
+          wind,
+        );
+      checkBalance(c, p, wind);
+      for (const t of c.tyres) assert.ok(Math.abs(t.force) > 1);
+    }
+});
+
+test("Al perder eficacia térmica el pedal deja de sostener la pendiente y recupera la parada con más presión", () => {
+  for (const index of cars.keys())
+    for (const direction of [-1, 1]) {
+      const p = slope(0.155 * direction),
+        pedal = { ...lever, hand: false, brake: 1.9 / cars[index].brake };
+      for (const hot of [false, true]) {
+        const c = neutral(index);
+        c.pressure = pedal.brake;
+        if (hot) for (const w of c.tyres) w.brakeTemp = 620;
+        for (let n = 0; n < 240; n++) advance(c, pedal, p);
+        if (!hot) checkBalance(c, p);
+        else {
+          assert.ok(-direction * c.v > 0.25, String(index) + " " + c.v);
+          assert.ok(-direction * c.x > 0.25);
+          for (let n = 0; n < 240; n++) advance(c, { ...pedal, brake: 1 }, p);
+          assert.equal(c.v, 0);
+          const x = c.x;
+          for (let n = 0; n < 90; n++) advance(c, { ...pedal, brake: 1 }, p);
+          assert.equal(c.x, x);
+        }
+      }
+    }
+});

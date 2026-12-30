@@ -716,8 +716,9 @@ const stopSpeed = 0.028;
 // Solve the static contact reactions before locking the body. The hand
 // lever acts on the back axle. A free wheel can carry lateral load, but
 // has no longitudinal reaction along its own heading in neutral.
-function handEquilibrium(
+function brakeEquilibrium(
   c: Vehicle,
+  hand: boolean,
   patches: RoadPlane["patches"],
   target: number,
   side: number,
@@ -736,7 +737,7 @@ function handEquilibrium(
     const brake =
       service * brakeFactor(tyre.brakeTemp) +
       regen * m * axle * 0.5 +
-      (front ? 0 : 3 * m);
+      (hand && !front ? 3 * m : 0);
     const patch = patches?.[j];
     const ramp = tyre.load * (patch?.grade ?? 0);
     target += ramp;
@@ -1242,10 +1243,14 @@ export function advance(
       20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
   }
   const regen = s.ev && ratio && c.on ? (1 - u.gas) * 0.78 : 0;
-  const testHand = atRest && !c.park && u.hand;
-  if (testHand)
-    atRest = handEquilibrium(
+  // Pedal pressure is only a request. At a standstill the available
+  // torque still depends on rotor temperature and the normal load on
+  // each tyre. Solve the same force and yaw balance as with the lever.
+  const testHold = atRest && !c.park && (u.hand || c.pressure > 0);
+  if (testHold)
+    atRest = brakeEquilibrium(
       c,
+      u.hand,
       patches,
       m * gravity - aero,
       m * gravityRight - lateralAir,
@@ -1262,7 +1267,7 @@ export function advance(
       tyre.valve = tyre.appliedBrake = tyre.brakeLimit = tyre.brakeSlip = 0;
       tyre.yawRelief = 0;
       tyre.omega = tyre.slip = 0;
-      if (!testHand) {
+      if (!testHold) {
         tyre.lateral = (gravityRight * load) / normal;
         tyre.force = (gravity * load) / normal;
       }
