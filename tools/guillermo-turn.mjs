@@ -39,11 +39,14 @@ export function departure(index, wet, right, replay = false) {
   // Two different approaches in the apron. Align the right turn more
   // squarely before the stop. Starting it on the oblique centreline cuts
   // into the oncoming lane even when the tyres miss the kerb.
+  // The new divider runs under the old fixed starting position. Line
+  // the rear up in front of it for each body, then creep up to the bar.
+  const rearOverhang = spec.length / 2 + (spec.staticFront - 0.5) * spec.base;
   const start = right
-    ? { ...at(17.1, 8.85, origin), yaw: origin.yaw - 1.58 }
+    ? { ...at(17.1, 9.94 - rearOverhang, origin), yaw: origin.yaw - 1.58 }
     : net.point(224648, 0.05, true);
   const car = vehicle(index, start);
-  car.v = 1.9;
+  car.v = right ? 1 : 1.9;
   car.gear = 1;
   car.rpm = gearRPM(car, 1);
   for (const w of car.tyres) w.omega = car.v / spec.wheel;

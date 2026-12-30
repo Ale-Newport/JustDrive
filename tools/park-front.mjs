@@ -2055,6 +2055,10 @@ try {
           service = checkCrossTraffic(view, 0);
         }
 
+        if (name === "diegoPilarPasillosPlan") {
+          const { checkGuillermo } = await import("/tools/check-guillermo.mjs");
+          coverage = checkGuillermo(view.world, net);
+        }
         if (name === "diegoPilarDonantePlan") {
           const { checkDonante } = await import("/tools/check-donante.mjs");
           coverage = checkDonante(view.world, net);
@@ -3064,6 +3068,38 @@ try {
           2,
           [25.1, 9.1, 2.14],
           [50, 15.14, 2.36],
+          23,
+        ],
+        [
+          "diegoPilarPasillosPlan",
+          -76366,
+          2,
+          [116, 95, 29],
+          [116, 94.99, 0],
+          23,
+        ],
+        [
+          "diegoPilarPasilloInterior",
+          -76366,
+          2,
+          [117.2, 107.5, 1.65],
+          [110, 97, 0.3],
+          23,
+        ],
+        [
+          "diegoPilarPasilloExterior",
+          -76366,
+          2,
+          [125.3, 100.9, 1.6],
+          [118, 89.5, 0.7],
+          23,
+        ],
+        [
+          "diegoPilarPasilloCruce",
+          -76366,
+          2,
+          [126.3, 105, 10.1],
+          [116.5, 95.6, 0.25],
           23,
         ],
         ["diegoPilarAcceso", -76366, 2, [120, 81, 32], [120, 80.99, 0], 23],

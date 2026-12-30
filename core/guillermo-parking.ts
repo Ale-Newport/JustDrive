@@ -1,0 +1,150 @@
+import survey from "./guillermo-parking.json";
+import { at } from "./light-frame.ts";
+import type { Parked } from "./parking.ts";
+import type { Pair } from "./pilar.ts";
+import type { Network, Pose } from "./network.ts";
+import type { Mark } from "./markings.ts";
+
+// These are two one-way aisles at different levels. Their markings do
+// not align with the chord between routing nodes, especially on the turn.
+const fit = [
+  { before: 4.25, after: 2.65, left: -2.52, right: 2.52 },
+  { before: 5.55, after: 2.45, left: -1.96, right: 2.36 },
+];
+export const parkingWalks = survey.map((axis, i) => {
+  const { left, right, before, after } = fit[i];
+  const u =
+    axis.bands.reduce((sum, [a, b]) => sum + a + b, 0) /
+    (2 * axis.bands.length);
+  return {
+    node: axis.node,
+    axis,
+    u,
+    half: (right - left) * 0.5,
+    centre: (left + right) * 0.5,
+    before,
+    after,
+    left,
+    right,
+  };
+});
+const nodes = new Map(parkingWalks.map((w) => [w.node, w]));
+export const parkingWalk = (id?: number) =>
+  id === undefined ? undefined : nodes.get(id);
+const local = (axis: Pose, u: number, q: number): Pair => {
+  const p = at(u, q, axis);
+  return [p.x - 46365.48, p.z - 10128.6];
+};
+export const parkingStrokes: Mark[] = survey.flatMap((axis) => {
+  const [l, r, u, width] = axis.bar;
+  return [
+    ...axis.bands.map(([a, b, q, width]) => ({
+      a: local(axis, a, q),
+      b: local(axis, b, q),
+      width,
+    })),
+    { a: local(axis, u, l), b: local(axis, u, r), width },
+  ];
+});
+const cuts = new Map<number, number>();
+for (const { axis, before, after } of parkingWalks) {
+  cuts.set(axis.edge, -before);
+  cuts.set(axis.edge + 1, after);
+}
+export function parkingTrim(i: number, l: number) {
+  const d = cuts.get(i);
+  if (d !== undefined)
+    return d < 0 ? { start: 0, end: l + d } : { start: d, end: l };
+}
+// Join the unmodified 3.9 m road at both cuts. Leave a margin outside
+// the measured bars and the last bands before easing into the bend.
+export function parkingDeck(net: Network, walk: (typeof parkingWalks)[number]) {
+  const { axis, before, after, left, right } = walk;
+  const { edge, bands, bar } = axis;
+  const start = net.point(edge, 0),
+    end = net.point(edge + 1, 0);
+  const a = bar[2] - bar[3] * 0.5 - 0.1,
+    b = Math.max(...bands.map((v) => v[1])) + 0.12;
+  const side = (sign: number, q: number) => [
+    local(start, net.len(edge) - before, 1.95 * sign),
+    local(axis, a, q),
+    local(axis, b, q),
+    local(end, after, 1.95 * sign),
+  ];
+  return [...side(-1, left), ...side(1, right).reverse()];
+}
+
+const [outer, inner] = parkingWalks;
+// Approximate the shadowed link with the terrain grade. Neither the
+// number of steps nor the transverse slope can be read in this flight.
+export const parkingLink = [
+  local(outer.axis, outer.u - 1.42, outer.left),
+  local(outer.axis, outer.u + 1.42, outer.left),
+  local(inner.axis, inner.u + 1.42, inner.right),
+  local(inner.axis, inner.u - 1.42, inner.right),
+];
+
+// Approximate radial rows on either side of the pedestrian link. The
+// dimensions follow the exposed tips and the ends of the rows. Vehicles
+// obscure most dividers, so space those within each arc by interpolation.
+export const bayFloors: Pair[][] = [];
+export const bayCars: Parked[] = [];
+export const bayPaint: Mark[] = [];
+// The back of each row separates moving vehicles on both sides.
+// Keep both faces and the short returned ends in the wheel solver.
+export const bayKerbs: Pair[][] = [];
+const radius = 5.16;
+export const bayLip = 0.135;
+export const bayKerbWidth = 0.24;
+function bays(
+  x: number,
+  z: number,
+  r: number,
+  a: number,
+  b: number,
+  slots: number[],
+) {
+  const origin = { x: 46450 + x, z: 10170 + z, yaw: a };
+  const step = (b - a) / slots.length;
+  const side = (i: number, d: number, q = 0) =>
+    local({ ...origin, yaw: a + step * i }, r + d, q);
+  const front: Pair[] = [],
+    rear: Pair[] = [];
+  for (let j = 0; j <= 4 * slots.length; j++) {
+    front.push(side(j / 4, radius));
+    rear.push(side(j / 4, radius + bayKerbWidth));
+  }
+  bayKerbs.push([...front, ...rear.reverse(), front[0]]);
+  for (let i = 0; i <= slots.length; i++) {
+    const tip = i === 0 && a > -1 ? 0.52 : 0;
+    bayPaint.push(
+      { a: side(i, tip), b: side(i, 4.92), width: 0.11 },
+      { a: side(i, tip, -0.25), b: side(i, tip, 0.25), width: 0.11 },
+    );
+    if (i === slots.length) break;
+    bayFloors.push([
+      side(i, -1.98),
+      side(i, 7.42),
+      side(i + 1, 7.42),
+      side(i + 1, -1.98),
+    ]);
+    if (slots[i] < 0) continue;
+    const yaw = a + (i + 0.5) * step;
+    const p = at(r + 2.52, 0, { ...origin, yaw });
+    bayCars.push({
+      ...p,
+      index: slots[i],
+      yaw: yaw + (i % 3 === 0 ? Math.PI : 0),
+    });
+  }
+  const i = a < -1 ? slots.length : 0;
+  const sign = i === 0 ? -1 : 1;
+  bayFloors.push([
+    side(i, -1.98),
+    side(i, 7.42),
+    local(outer.axis, outer.u + sign * 1.42, outer.left),
+    local(inner.axis, inner.u + sign * 1.42, inner.right),
+  ]);
+}
+bays(1.8, 78.5, 34.9, -0.57, 0.222, [-1, 3, 8, 2, -1, 1, 5, -1, 8, 2, 0]);
+bays(4, 76.5, 33.2, -1.468, -0.79, [0, 3, -1, 1, 2, -1, 3, 8, -1]);

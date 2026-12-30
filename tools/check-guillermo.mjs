@@ -2,6 +2,14 @@ import { parkPalms } from "../apps/web/palms.ts";
 import { meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarRamps } from "../core/pilar.ts";
 import { at } from "../core/light-frame.ts";
+import {
+  bayKerbs,
+  bayLip,
+  bayPaint,
+  parkingLink,
+  parkingStrokes,
+  parkingWalks,
+} from "../core/guillermo-parking.ts";
 import { paseo, paseoMarks, guillermoWalk } from "../core/guillermo.ts";
 
 export function checkGuillermo(world, net) {
@@ -10,12 +18,24 @@ export function checkGuillermo(world, net) {
     46436,
     46506,
     10170,
-    10226,
+    10262,
     true,
   );
+  // Three more tree wells are built by streets() from the PBF, outside
+  // pilarScene. Only the complete high-detail sectors include their grates.
+  const wells = [...parkPalms];
+  if (world.quality > 0) {
+    for (const [kind, id, x, z] of net.palmas.layers[148543] ?? [])
+      if (kind === "tree" && id >= 7395805635 && id <= 7395805637)
+        wells.push([x / 10 - 46365.48, z / 10 - 10128.6]);
+  }
   const hit = (p, height, tag, limit) =>
     check(p, net.height(p.x, p.z) + height, tag, limit);
-  for (const [j, { a, b, width }] of paseoMarks.entries()) {
+  for (const [j, { a, b, width }] of [
+    ...paseoMarks,
+    ...parkingStrokes,
+    ...bayPaint,
+  ].entries()) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const n = Math.ceil(length / 0.13);
     for (let i = 0; i < n; i++) {
@@ -26,8 +46,54 @@ export function checkGuillermo(world, net) {
           a[0] + t * (b[0] - a[0]) - q * (b[1] - a[1]),
           a[1] + t * (b[1] - a[1]) + q * (b[0] - a[0]),
         );
-        hit(p, 0.016, j < 7 ? "bands" : "lines", 0.006);
+        hit(
+          p,
+          0.016,
+          j >= paseoMarks.length + parkingStrokes.length
+            ? "stalls"
+            : j >= paseoMarks.length
+              ? "aisles"
+              : j < 7
+                ? "bands"
+                : "lines",
+          0.006,
+        );
       }
+    }
+  }
+  for (const loop of bayKerbs) {
+    const n = loop.length - 1;
+    for (let i = 0; i < n / 2 - 1; i++) {
+      const segment = [loop[i], loop[i + 1], loop[n - i - 1], loop[n - i - 2]];
+      const mean = (k) => segment.reduce((s, p) => s + p[k] / 4, 0);
+      hit(pilarPoint(mean(0), mean(1)), bayLip, "divider", 0.008);
+    }
+  }
+  for (let i = 1; i < 34; i++) {
+    const t = i / 34;
+    for (let j = 1; j < 16; j++) {
+      const u = j / 16;
+      const pos = (k) =>
+        (1 - t) * ((1 - u) * parkingLink[0][k] + u * parkingLink[1][k]) +
+        t * ((1 - u) * parkingLink[3][k] + u * parkingLink[2][k]);
+      hit(pilarPoint(pos(0), pos(1)), 0.016, "link", 0.006);
+    }
+  }
+  // Probe unpainted asphalt in the gaps and on either side of the
+  // transverse line so a floating zebra cannot satisfy the mesh check.
+  for (const { axis, left, right } of parkingWalks) {
+    for (const u of [
+      axis.bar[2] - axis.bar[3] / 2 - 0.05,
+      axis.bar[2] + 0.38,
+      -2.25,
+    ]) {
+      for (let q = left + 0.08; q < right - 0.03; q += 0.06)
+        hit(at(u, q, axis), 0, "aisleSurface", 0.009);
+    }
+    for (let n = 1; n < axis.bands.length; n++) {
+      const q = (axis.bands[n - 1][2] + axis.bands[n][2]) * 0.5;
+      for (let u = -2.2; u <= 1.13; u += 0.07)
+        hit(at(u, q, axis), 0, "aisleSurface", 0.009);
     }
   }
   for (const r of pilarRamps.filter(
@@ -49,7 +115,7 @@ export function checkGuillermo(world, net) {
       const [x, z] = paseo(i / 10, q);
       // The well caps are above the paving. Check the footprint as well
       // as the exposed pavement so holes under either fail in low detail.
-      const well = parkPalms.some(
+      const well = wells.some(
         ([a, b]) =>
           Math.abs(0.812 * (x - a) + 0.584 * (z - b)) <= 0.552 &&
           Math.abs(0.812 * (z - b) - 0.584 * (x - a)) <= 0.77,

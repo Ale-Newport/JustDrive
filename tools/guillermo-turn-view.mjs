@@ -4,6 +4,11 @@ import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { cars } from "../core/vehicle.ts";
 import { departure, origin } from "./guillermo-turn.mjs";
+import {
+  parkingStrokes,
+  bayKerbs,
+  bayPaint,
+} from "../core/guillermo-parking.ts";
 import { paseoMarks } from "../core/guillermo.ts";
 import {
   entryEdge,
@@ -47,8 +52,10 @@ const payload = JSON.stringify(
     image,
     specs,
     runs,
-    marks: paseoMarks.map(({ a, b, width }) => [point(a), point(b), width]),
-    kerbs: [entryEdge, entryIsland, parkEdge, outerEdge].map((k) =>
+    marks: [...paseoMarks, ...parkingStrokes, ...bayPaint].map(
+      ({ a, b, width }) => [point(a), point(b), width],
+    ),
+    kerbs: [entryEdge, entryIsland, parkEdge, outerEdge, ...bayKerbs].map((k) =>
       k.map(point),
     ),
   },

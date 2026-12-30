@@ -27,6 +27,14 @@ import { stopIsland, plazaWalks } from "../../core/barranco.ts";
 import { reinaIsland, reinaSlab, reinaLand } from "../../core/reina.ts";
 import { radaDivider, radaIslands } from "../../core/pablo-rada.ts";
 import { pilarCourt } from "./pilar-west.ts";
+import {
+  bayFloors,
+  bayKerbs,
+  bayLip,
+  parkingWalks,
+  parkingDeck,
+  parkingLink,
+} from "../../core/guillermo-parking.ts";
 import { paseo, paseoJoin } from "../../core/guillermo.ts";
 import { treeWell } from "./hoya.ts";
 import {
@@ -256,6 +264,7 @@ const cornerPaving = pave(reinaApron),
   slope = pave(hillside);
 const entrances = aisleEnds.map(pave);
 const deck = pave(pilarBoundary);
+const parkingPaving = bayFloors.map(pave);
 function pave(points: Pair[]) {
   const start = Math.floor(Math.min(...points.map(([x]) => x)));
   const end = Math.ceil(Math.max(...points.map(([x]) => x)));
@@ -496,6 +505,36 @@ export function pilarScene(
     }
   }
   surface(deck, road);
+  // Both aisles and their link lie inside a single 160 m sector.
+  if (inside(parkingWalks[0].axis.x, parkingWalks[0].axis.z)) {
+    for (const walk of parkingWalks)
+      surface(pave(parkingDeck(net, walk)), road);
+    surface(pave(parkingLink), 0xaaa18f, 0.016);
+  }
+  for (const bay of parkingPaving) surface(bay, road, -0.006);
+  for (const loop of bayKerbs) {
+    const n = loop.length - 1;
+    for (let i = 0; i < n; i++) {
+      const a = loop[i],
+        c = loop[i + 1];
+      if (!own((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)) continue;
+      b.quad(
+        pos(...a, -0.05),
+        pos(...c, -0.05),
+        pos(...c, bayLip),
+        pos(...a, bayLip),
+        0x837b70,
+      );
+      if (i < n / 2 - 1)
+        b.quad(
+          pos(...a, bayLip),
+          pos(...c, bayLip),
+          pos(...loop[n - 2 - i], bayLip),
+          pos(...loop[n - 1 - i], bayLip),
+          i % 2 ? 0xb5ab9b : 0xc2b7a5,
+        );
+    }
+  }
   for (const entry of entrances) surface(entry, road);
   surface(cornerPaving, 0xb2a898, 0.098);
   for (const paving of barryPaving) surface(paving, 0xada698, 0.123);

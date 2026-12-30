@@ -930,7 +930,10 @@ export function sackCurb(c: Vehicle, way: number) {
   )
     return polylineCurb(c, sackKerbs);
 }
-function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
+function polylineCurb(
+  c: Vehicle,
+  segments: ((typeof kerbSegments)[number] & { backLimit?: number })[],
+) {
   const spec = cars[c.index];
   let deepest: Contact | undefined;
   const wheels = c.tyres.map((_, i) =>
@@ -940,7 +943,7 @@ function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
       (i % 2 ? 1 : -1) * spec.track * 0.5,
     ),
   );
-  for (const { x, z, nx, nz, tx, tz, length, height } of segments) {
+  for (const { x, z, nx, nz, tx, tz, length, height, backLimit } of segments) {
     if (Math.abs(x - c.x) > 4 || Math.abs(z - c.z) > 4) continue;
     for (let i = 0; i < 4; i++) {
       const w = wheels[i],
@@ -949,7 +952,11 @@ function polylineCurb(c: Vehicle, segments: typeof kerbSegments) {
       const u = dx * tx + dz * tz;
       if (u < -0.015 || u > length + 0.015) continue;
       const heading = w.yaw + c.tyres[i].steer - Math.atan2(tz, tx);
-      const depth = wheelExtent(spec, heading, height) - nx * dx - nz * dz;
+      // On a thin divider the opposite face can also fall within the
+      // solver's penetration limit. Only the nearer side may push back.
+      const distance = nx * dx + nz * dz;
+      if (backLimit !== undefined && distance < -backLimit) continue;
+      const depth = wheelExtent(spec, heading, height) - distance;
       if (depth > (deepest?.depth ?? 0) && depth < 0.42)
         deepest = {
           nx,

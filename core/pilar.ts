@@ -59,6 +59,15 @@ import {
   paseoHeight,
   paseoMarks,
 } from "./guillermo.ts";
+import {
+  bayCars,
+  bayKerbs,
+  bayKerbWidth,
+  bayLip,
+  bayPaint,
+  parkingStrokes,
+  parkingTrim,
+} from "./guillermo-parking.ts";
 import { westPaint, westSlab, westWalk, westAxis } from "./pilar-west.ts";
 import { coverage } from "./paint-area.ts";
 import { blend, ease } from "./profile.ts";
@@ -91,7 +100,7 @@ export const nearPilar = (p: Point) =>
   (p.x > 46046 && p.x < 46209 && p.z > 10036 && p.z < 10312) ||
   (p.x > 45921 && p.x < 46129 && p.z > 10253 && p.z < 10472);
 export function pilarTrim(i: number, l: number) {
-  const estate = mercedesTrim(i, l);
+  const estate = mercedesTrim(i, l) ?? parkingTrim(i, l);
   if (estate) return estate;
   if (
     (i >= 56607 && i <= 56609) ||
@@ -296,7 +305,7 @@ export function pilarSlab(x: number, z: number, depth: number) {
     ? reinaSlab(pilarLanding(x, z), depth)
     : westSlab(x, depth);
 }
-export const pilarKerbs = pilarRims.flatMap((line) =>
+export const pilarKerbs = [...pilarRims, ...bayKerbs].flatMap((line, i) =>
   line.slice(1).map(([X, Z], j) => {
     const [x, z] = line[j],
       length = Math.hypot(X - x, Z - z),
@@ -309,7 +318,9 @@ export const pilarKerbs = pilarRims.flatMap((line) =>
       nx: -tz,
       nz: tx,
       length,
-      height: pilarSlab((x + X) / 2, (z + Z) / 2, 0),
+      backLimit: i >= pilarRims.length ? bayKerbWidth / 2 : undefined,
+      height:
+        i >= pilarRims.length ? bayLip : pilarSlab((x + X) / 2, (z + Z) / 2, 0),
     };
   }),
 );
@@ -522,6 +533,8 @@ export function pilarHeight(net: Network, x: number, z: number, base: number) {
 export const pilarMarks: (Mark & { yellow?: boolean })[] = [
   ...aisleMarks,
   ...paseoMarks,
+  ...parkingStrokes,
+  ...bayPaint,
   ...westPaint,
   ...radaPaint,
   ...reinaPaint,
@@ -819,7 +832,7 @@ export function pilarContact(
   rampContact(p, yaw, patch, tread, steer, scale);
 }
 
-export const pilarCars: Parked[] = [...aisleCars];
+export const pilarCars: Parked[] = [...aisleCars, ...bayCars];
 for (const [x, z, a, index] of [
   [-88.86, -14.09, Math.PI, 0],
   [-78.81, -14.12, Math.PI, 3],

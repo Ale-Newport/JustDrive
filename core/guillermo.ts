@@ -90,14 +90,33 @@ export function accessSurface(
   z: number,
   base: number,
 ) {
-  if (x <= 46469 || x >= 46501 || z <= 10198 || z >= 10226) return base;
+  if (x <= 46457 || x >= 46515 || z <= 10198 || z >= 10270) return base;
+  // At the outer aisle the alignment cuts through the row of cars.
+  // Keep the 5 m DEM grade across both parking rows, including the
+  // pedestrian link. Fade before the footway on the main street.
+  const X = x - 46486.2,
+    Z = z - 10221.5;
+  const along = -0.568 * X - 0.823 * Z,
+    across = 0.823 * X - 0.568 * Z;
+  const south =
+    ease(along, -40, -32) *
+    ease(along, 6, 2) *
+    ease(across, -23, -18) *
+    ease(across, 5.3, 2.7);
+  const north =
+    ease(x, 46457, 46463) *
+    ease(x, 46486, 46481) *
+    ease(z, 10207, 10213) *
+    ease(z, 10232, 10225);
+  const parking = Math.max(south, north);
   const dx = x - 46472.1,
     dz = z - 10199.8;
   const u = c * dx + s * dz,
     q = c * dz - s * dx;
   const blendIn =
     ease(u, 5, 12) * ease(u, 31, 22) * ease(q, -5, -1) * ease(q, 9.5, 6);
-  return blendIn > 0 ? blend(base, net.surfaceHeight(x, z), blendIn) : base;
+  const weight = Math.max(blendIn, parking);
+  return weight > 0 ? blend(base, net.surfaceHeight(x, z), weight) : base;
 }
 export const paseoMarks: Mark[] = bands.map(([a, b, q, width]) => ({
   a: paseo(a, q),
