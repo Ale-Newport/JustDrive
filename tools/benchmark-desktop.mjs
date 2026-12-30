@@ -26,6 +26,8 @@ const sunset = process.argv.includes("--sunset");
 const crawl = process.argv.includes("--crawl") || sunset;
 const traceGPU = process.argv.includes("--trace-gpu");
 const through = process.argv.includes("--through");
+const shortWindow = process.argv.includes("--reported-4gb");
+if (shortWindow) assert.ok(through && !process.argv.includes("--low"));
 const tracePasses =
   through || traceGPU || process.argv.includes("--trace-passes");
 const vary = process.argv.includes("--vary-programs");
@@ -177,6 +179,20 @@ for (const launch of study
           .map((p) => [p.type, p.memory.workingSetSize]),
       );
     await page.waitForSelector("#go:enabled");
+    if (shortWindow) {
+      // Only exercise the web app's conditional preload. This is not a
+      // process memory limit or an emulation of a particular GPU.
+      const memoryHint = await page.evaluate(() => {
+        const original = navigator.deviceMemory ?? null;
+        Object.defineProperty(navigator, "deviceMemory", {
+          configurable: true,
+          value: 4,
+        });
+        return { original, reported: navigator.deviceMemory };
+      });
+      assert.equal(memoryHint.reported, 4);
+      console.log(JSON.stringify({ launch, memoryHint }));
+    }
     const menuMs = Math.round(performance.now() - begin);
     if (traceStartup) {
       // Capture the renderer timeline separately from process startup.

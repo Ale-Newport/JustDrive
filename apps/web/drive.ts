@@ -465,10 +465,8 @@ export async function drive(
     view.world.departure.prepare(
       c,
       view.world.quality === 2 && net.gc23.byEdge.has(Math.abs(start.edge)),
-      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ??
-        8) >= 8
-        ? net.gc23.byEdge.values()
-        : undefined,
+      net.gc23.byEdge.values(),
+      (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
     );
     await view.world.update(c);
   } catch (e) {

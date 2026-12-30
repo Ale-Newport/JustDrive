@@ -42,6 +42,59 @@ test("GC-23 · las dos bocas, los arcenes y la diagonal quedan preparados sin re
   }
 });
 
+test("GC-23 · con 4 GiB se cubren 280 m de los dos arcenes y se liberan los sectores ya pasados", () => {
+  for (const sign of [-1, 1]) {
+    const start = {
+      x: sign > 0 ? 46413.5 : 46415,
+      z: sign > 0 ? 11128 : 11765,
+      yaw: (sign * Math.PI) / 2,
+    };
+    const w = new DepartureWindow();
+    const initial = () => {
+      const { x, z } = w.focus(start);
+      return w.window(x, z, 2);
+    };
+    w.prepare(start, true, plan.sections, 2);
+    assert.equal(initial().size, 30);
+    assert.equal(w.alongMotorway, false);
+    w.prepare(start, true, plan.sections, 8);
+    const all = initial();
+    w.prepare(start, true, plan.sections, 4);
+    let cells = initial();
+    assert.ok(cells.size <= 40 && cells.size < all.size);
+    for (const k of cells.keys()) assert.ok(all.has(k));
+    const sections = plan.sections.filter((s) => southbound(s) === sign > 0);
+    let previous = "";
+    for (let d = start.z; d >= 11033 && d <= 11805; d += sign) {
+      const segment = sections.find((s) => firstZ(s) <= d && lastZ(s) >= d)!;
+      for (const side of [-1, 0, 1]) {
+        const lateral = side
+          ? edgeX(segment, d, side)
+          : (edgeX(segment, d, 1) + edgeX(segment, d, -1)) / 2;
+        const { x, z } = w.focus({ x: lateral, z: d });
+        if (previous !== x + "_" + z) {
+          previous = x + "_" + z;
+          const next = w.window(x, z, 2);
+          assert.ok(w.alongMotorway);
+          for (const k of next.keys()) assert.ok(cells.has(k), k);
+          cells = next;
+        }
+        for (let a = x - 2; a <= x + 2; a++)
+          for (let b = z - 2; b <= z + 2; b++) {
+            const dx = Math.max(a * 160 - lateral, lateral - (a + 1) * 160, 0);
+            const dz = Math.max(b * 160 - d, d - (b + 1) * 160, 0);
+            if (Math.hypot(dx, dz) <= 280)
+              assert.ok(cells.has(a + "_" + b), a + "_" + b);
+          }
+      }
+    }
+    assert.equal(w.window(287, 68, 2).size, 25);
+    assert.equal(w.alongMotorway, false);
+    w.prepare(start, true, plan.sections);
+    assert.deepEqual(initial(), all);
+  }
+});
+
 function scheduler() {
   const callbacks = new Map<number, () => void>();
   let id = 0;

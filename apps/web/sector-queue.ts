@@ -19,12 +19,15 @@ export class DepartureWindow {
   private next?: Point;
   private forward?: Point & { sign: number };
   private path: Point[] = [];
+  private corridor?: Set<string>;
   prepare(
     p: Point & { yaw: number },
     motorway = false,
     sections?: Iterable<Section>,
+    deviceGiB = 8,
   ) {
     this.path = [];
+    this.corridor = undefined;
     this.initial = { x: p.x, z: p.z };
     this.next = cell({
       x: p.x + 12 * Math.cos(p.yaw),
@@ -38,7 +41,8 @@ export class DepartureWindow {
       motorway && Math.abs(dz) > 0.7
         ? { ...this.next, sign: Math.sign(dz) }
         : undefined;
-    if (!this.forward || !sections) return;
+    if (!this.forward || !sections || deviceGiB < 4) return;
+    if (deviceGiB < 8) this.corridor = new Set<string>();
     // Cover both shoulders, including lane changes at a diagonal grid
     // crossing. Keep the two carriageways independent. No extra rows
     // are requested once the car has left this set of centres.
@@ -53,8 +57,20 @@ export class DepartureWindow {
         const z = a + ((b - a) * i) / n;
         if ((z - p.z) * sign < 0) continue;
         for (const side of [-1, 1]) {
-          const pos = cell({ x: edgeX(section, z, side), z });
+          const x = edgeX(section, z, side);
+          const pos = cell({ x, z });
           visited.set(pos.x + "_" + pos.z, pos);
+          // Keep the 280 m strip on each side of the road. Measure
+          // to the nearest point of a sector, not its centre. Pad for
+          // the spacing of samples and the motion of the shoulder.
+          if (this.corridor)
+            for (let a = pos.x - 2; a <= pos.x + 2; a++)
+              for (let d = pos.z - 2; d <= pos.z + 2; d++) {
+                const dx = Math.max(0, Math.abs(x - (a + 0.5) * 160) - 80);
+                const dz = Math.max(0, Math.abs(z - (d + 0.5) * 160) - 80);
+                if (dx * dx + dz * dz <= 284 ** 2)
+                  this.corridor.add(a + "_" + d);
+              }
         }
       }
     }
@@ -68,6 +84,7 @@ export class DepartureWindow {
       this.path = this.path.filter((p) => (p.z - z) * sign >= 0);
     } else {
       this.path = [];
+      this.corridor = undefined;
     }
     const cells = new Map<string, Point>();
     const add = (cx: number, first: number, last: number) => {
@@ -77,6 +94,9 @@ export class DepartureWindow {
     };
     if (this.path.length) {
       for (const p of this.path) add(p.x, p.z - radius, p.z + radius);
+      if (this.corridor)
+        for (const key of cells.keys())
+          if (!this.corridor.has(key)) cells.delete(key);
     } else {
       const rows = this.rows(x, z, radius);
       add(x, rows.first, rows.last);
