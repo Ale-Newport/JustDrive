@@ -8,6 +8,8 @@ import { bodyCenter } from "../core/contact.ts";
 import { at } from "../core/light-frame.ts";
 import { WheelWake } from "../core/wheel-wake.ts";
 import { ReplayWake } from "../apps/web/replay-wake.ts";
+// --tunnels adds a stop across each mouth, in the mapped direction.
+const tunnels = process.argv.includes("--tunnels");
 const round = (x) => Number(x.toFixed(5));
 function stats(v) {
   assert.ok(v.length);
@@ -20,6 +22,9 @@ function stats(v) {
   };
 }
 function pass(start, t, index, mm, diffs) {
+  const motorway = net.gc23.byEdge.get(start);
+  let minExposure = 1,
+    maxExposure = 0;
   const spec = cars[index],
     c = vehicle(index, net.point(start, t, true));
   c.v = 50 / 3.6;
@@ -59,12 +64,26 @@ function pass(start, t, index, mm, diffs) {
     }
     if (i % 4 === 0) {
       const near = net.nearest(c, 14, false, edge);
-      assert.ok(near.edge && near.d < 3.0);
-      assert.equal(net.way(near.edge)[1], roadName);
+      if (motorway) {
+        // The OSM axis can run several metres from our right lane.
+        // Check the latter directly and stay on this carriageway.
+        assert.ok(net.gc23.byEdge.has(near.edge));
+        const right = net.point(near.edge, near.t, true);
+        assert.ok(Math.hypot(right.x - c.x, right.z - c.z) < 1.9);
+      } else {
+        assert.ok(near.edge && near.d < 3.0);
+        assert.equal(net.way(near.edge)[1], roadName);
+      }
       edge = near.edge;
       touched.add(edge);
     }
     const road = net.contactPlane(c, edge, spec);
+    if (motorway) {
+      for (const wheel of road.patches) {
+        minExposure = Math.min(minExposure, wheel.rain);
+        maxExposure = Math.max(maxExposure, wheel.rain);
+      }
+    }
     if (mm) {
       live.step(net, c, edge, road, time, i % 4 ? undefined : []);
       full.step(net, c, edge, road, time, []);
@@ -124,7 +143,26 @@ function pass(start, t, index, mm, diffs) {
     } else stop = undefined;
   }
   assert.ok(stop !== undefined && c.dist > atBrake && Math.abs(c.v) < 0.02);
+  if (motorway) {
+    assert.ok(
+      touched.size === 2 && minExposure < 0.68 && maxExposure === 1,
+      JSON.stringify({
+        start,
+        index,
+        mm,
+        minExposure,
+        maxExposure,
+        edges: [...touched],
+      }),
+    );
+    const [a, b] = touched;
+    assert.notEqual(
+      net.gc23.byEdge.get(a).covered,
+      net.gc23.byEdge.get(b).covered,
+    );
+  }
   return {
+    ...(motorway ? { exposure: [round(minExposure), round(maxExposure)] } : {}),
     index,
     car: spec.name,
     mm,
@@ -140,7 +178,20 @@ const result = [];
 for (const [start, t] of [
   [20018, 0.19],
   [19417, 0.65],
+  ...(tunnels
+    ? [
+        [56649, 0.817],
+        [208421, 0.544],
+        [208467, 0.785],
+        [208424, 0.225],
+        [7892, 0.635],
+        [208422, 0.676],
+        [208466, 0.651],
+        [208423, 0.61],
+      ]
+    : []),
 ]) {
+  const section = net.gc23.byEdge.get(start);
   const diffs = [[], []],
     trials = [];
   for (const index of cars.keys())
@@ -152,14 +203,19 @@ for (const [start, t] of [
   for (const diff of diffs) {
     const { samples, mean, p95, max } = stats(diff);
     assert.ok(
-      samples > 45000 && mean < 0.08 && p95 < 0.3 && max < 1,
+      samples > (section ? 38000 : 45000) &&
+        mean < 0.08 &&
+        p95 < 0.3 &&
+        max < 1,
       JSON.stringify({ start, samples, mean, p95, max }),
     );
   }
   result.push({
     start,
     t,
-    street: net.way(start)[1],
+    street: section
+      ? "GC-23 · " + (section.covered ? "salida" : "entrada")
+      : net.way(start)[1],
     trials,
     replay10vsLive30pp: stats(diffs[0]),
     replay10vsFull120pp: stats(diffs[1]),
