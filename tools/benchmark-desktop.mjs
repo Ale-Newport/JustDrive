@@ -522,6 +522,7 @@ for (const launch of study
           token = requestAnimationFrame(tick);
         }
         token = requestAnimationFrame(tick);
+        window.routeStart = () => times[0];
         window.routeSeconds = () =>
           times.length ? (times.at(-1) - times[0]) / 1000 : 0;
         window.routeTrace = () => {

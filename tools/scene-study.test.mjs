@@ -38,6 +38,19 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     view.render({ dist: 82.1451 });
     const result = window.finishPasses();
     assert.equal(result.traffic.length, 1);
+    assert.equal(result.slowestDraws.length, 1);
+    assert.equal(result.firstSeconds.length, 10);
+    const drawPair = result.slowestDraws[0];
+    assert.equal(drawPair.frame, 0);
+    assert.equal(drawPair.cell, "283_74");
+    assert.equal(drawPair.distanceM, 64);
+    assert.ok(drawPair.inRenderMs >= 0 && drawPair.outsideRenderMs >= 0);
+    assert.ok(
+      Math.abs(
+        drawPair.spanMs - drawPair.inRenderMs - drawPair.outsideRenderMs,
+      ) < 0.011,
+    );
+    assert.deepEqual(drawPair.passesMs, {});
     const [sample] = result.traffic;
     assert.equal(sample.slot, 22);
     assert.equal(sample.cell, "283_74");

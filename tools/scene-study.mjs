@@ -404,7 +404,12 @@ export function instrumentPasses(gpu) {
     const start = performance.now();
     driver = args[0];
     const road = view.world.net.gc23.byEdge.get(Math.abs(view.edge));
-    active = { covered: road?.covered };
+    active = {
+      covered: road?.covered,
+      start,
+      cell: view.lastCell,
+      distance: driver?.dist,
+    };
     try {
       return render.apply(this, args);
     } finally {
@@ -464,6 +469,36 @@ export function instrumentPasses(gpu) {
         peak: pct(1),
       };
     }
+    // Only rank completed draw pairs, after removing all probes. This
+    // uses performance.now(), independent of the compositor timestamp.
+    // Time outside render() also includes the simulation, uploads and
+    // scheduling. It must not be reported as a GPU duration.
+    const origin = window.routeStart?.() ?? started;
+    const gaps = frames
+      .slice(1)
+      .map((next, frame) => ({
+        frame,
+        ms: next.start - frames[frame].start,
+      }))
+      .sort((a, b) => b.ms - a.ms);
+    const describe = ({ frame, ms }) => {
+      const row = frames[frame];
+      const round = (n) => +n.toFixed(2);
+      return {
+        frame,
+        startMs: round(row.start - origin),
+        spanMs: round(ms),
+        inRenderMs: round(row.total),
+        outsideRenderMs: round(ms - row.total),
+        cell: row.cell,
+        distanceM: row.distance == null ? null : round(row.distance),
+        passesMs: Object.fromEntries(
+          ["main", "wet", "probe", "rear", "side", "other"]
+            .filter((key) => key in row)
+            .map((key) => [key, round(row[key])]),
+        ),
+      };
+    };
     const auxiliary = ["wet", "probe", "rear", "side"];
     const cpu = Object.fromEntries(
       ["total", "main", ...auxiliary, "other"].map((key) => [
@@ -486,6 +521,15 @@ export function instrumentPasses(gpu) {
         .filter((p) => !before.has(p))
         .map((p) => p.cacheKey),
       traffic: born,
+      probeOffsetMs: +(started - origin).toFixed(2),
+      slowestDraws: gaps.slice(0, 8).map(describe),
+      firstSeconds: Array.from({ length: 10 }, (_, i) => {
+        const gap = gaps.find(
+          ({ frame }) =>
+            Math.floor((frames[frame].start - origin) / 1000) === i,
+        );
+        return gap ? describe(gap) : null;
+      }),
       open: section(false),
       covered: section(true),
       frames: frames.length,
