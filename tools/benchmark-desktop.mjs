@@ -1,6 +1,7 @@
 // Build dist first. Exercise two launches of one profile, then retire it.
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
+import { varyPrograms } from "./cold-shaders.mjs";
 import { beginStartupTrace, endStartupTrace } from "./startup-trace.mjs";
 const syncUploads = process.argv.includes("--sync-uploads");
 const traceStartup = syncUploads || process.argv.includes("--trace-startup");
@@ -24,8 +25,13 @@ const sunset = process.argv.includes("--sunset");
 const crawl = process.argv.includes("--crawl") || sunset;
 const traceGPU = process.argv.includes("--trace-gpu");
 const tracePasses = traceGPU || process.argv.includes("--trace-passes");
+const vary = process.argv.includes("--vary-programs");
 const traceFrames =
-  minute || crawl || tracePasses || process.argv.includes("--trace-frames");
+  vary ||
+  minute ||
+  crawl ||
+  tracePasses ||
+  process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
 const north = ["--north", "--north-up", "--north-down"].some((s) =>
@@ -129,6 +135,7 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
     args: [
       directory,
       "--disable-background-networking",
+      ...(vary ? ["--disable-gpu-shader-disk-cache"] : []),
       "--user-data-dir=" + profile,
     ],
   });
@@ -284,6 +291,7 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       await setTime(page, process.argv.includes("--night") ? "22" : "17", "3");
     assert.match(await page.innerText("#traffic"), /Alto/);
     assert.match(await page.innerText("#weather"), /Lluvia .*3 mm/);
+    if (vary) await page.evaluate(varyPrograms);
     if (tracePrograms) {
       // Opt in only. Reading shader sources can change timings.
       await page.evaluate(() => {
@@ -663,6 +671,11 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
         over50: dt.filter((t) => t > 50).length,
       };
       console.log(JSON.stringify({ launch, continuous }));
+      if (vary) {
+        const varied = await page.evaluate(() => window.variedPrograms);
+        assert.ok(varied.vertex && varied.fragment);
+        console.log(JSON.stringify({ launch, varied }));
+      }
       if (tracePasses) {
         const passes = await page.evaluate(() => window.finishPasses());
         assert.ok(passes.frames > 0 && passes.cpu.main.samples > 0);

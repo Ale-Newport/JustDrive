@@ -326,8 +326,13 @@ test("Diego · la preparación en vacío incluye la prenda sin dibujar un peató
   person.prepare(true);
   person.standby();
   assert.ok(person.mesh.visible && torso.visible);
-  assert.equal(person.mesh.count, 0);
-  assert.equal(torso.geometry.drawRange.count, 0);
+  assert.equal(person.mesh.count, 1);
+  assert.ok(person.mesh.instanceColor && person.mesh.position.y < -1000);
+  assert.equal(torso.geometry.drawRange.count, 3);
+  person.prepare(false);
+  assert.ok(!person.mesh.visible && !torso.visible && !person.mesh.count);
+  person.prepare(true);
+  person.standby();
   assert.equal(torso.frustumCulled, false);
   person.move(diegoPoint(0, 0), 172, 5);
   assert.ok(person.mesh.count > 0 && torso.visible && !torso.frustumCulled);

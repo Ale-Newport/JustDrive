@@ -201,18 +201,25 @@ export class Pedestrian {
   }
   // Arms and legs are instanced. The garment also needs an ordinary,
   // single-sided depth pass in the headlight shadow map. Submit both
-  // with zero primitives during camera preparation, even on an empty road.
+  // below the world during camera preparation. Zero instances link the
+  // programs but skip creation of the render and shadow pipelines.
+  private warming = false;
   prepare(on: boolean) {
     this.mesh.frustumCulled = this.torso.frustumCulled = !on;
-    if (!on && !this.mesh.count) this.standby();
+    if (!on && this.warming) this.standby();
   }
   standby() {
     const prepare = !this.mesh.frustumCulled;
-    this.mesh.count = 0;
+    this.warming = prepare;
+    this.mesh.count = prepare ? 1 : 0;
+    if (prepare) {
+      this.mesh.position.set(0, -1500, 0);
+      if (!this.mesh.instanceColor) this.mesh.setColorAt(0, this.color);
+    }
     this.mesh.visible = prepare;
     this.torso.visible = prepare;
     if (this.trousers) this.trousers.mesh.visible = false;
-    this.torso.geometry.setDrawRange(0, prepare ? 0 : Infinity);
+    this.torso.geometry.setDrawRange(0, prepare ? 3 : Infinity);
   }
   move(
     p: Pose | Walker,
@@ -223,8 +230,10 @@ export class Pedestrian {
     ground?: Support,
   ) {
     this.mesh.visible = true;
-    if (this.torso.geometry.drawRange.count === 0)
+    if (this.warming) {
+      this.warming = false;
       this.torso.geometry.setDrawRange(0, Infinity);
+    }
     this.mesh.position.set(p.x, y, p.z);
     this.mesh.rotation.y = -p.yaw - Math.PI / 2;
     this.count = 0;

@@ -52,7 +52,7 @@ import { scanBumper, type Scan } from "../../core/proximity.ts";
 import { Guagua } from "./bus.ts";
 import { Lighting } from "./lighting.ts";
 import { FrameRoot } from "./frame-root.ts";
-import { programsReady, requestPrograms } from "./programs.ts";
+import { prepareStreetViews, programsReady, requestPrograms } from "./programs.ts";
 import { StreetReflections } from "./reflections.ts";
 import { Skyline } from "./skyline.ts";
 import { trafficModel, bodyCenter } from "../../core/contact.ts";
@@ -776,13 +776,11 @@ export class View {
     stages.push(["Vista delantera", 2]);
     const { mode, look, tilt } = this;
     // The first walker may arrive long after the mirrors are ready.
-    // Send an empty set of coloured instances through the same depth and
-    // lighting passes. The object stays in the pool for the first crossing.
+    // Submit a clipped instance to the real shadow and colour targets.
+    // The object stays in the pool for the first crossing.
     const people = this.world.people;
     const pedestrian = people[0] ?? new Pedestrian(0);
     if (!people.length) {
-      pedestrian.mesh.setColorAt(0, new T.Color());
-      pedestrian.mesh.count = 0;
       people.push(pedestrian);
       this.world.root.add(pedestrian.mesh);
     }
@@ -818,7 +816,10 @@ export class View {
           this.stage = (phase) => trace.start(camera + " " + phase);
           this.stage("scene");
         }
-        this.render(car, actors, 0, lights);
+        const draw = () => this.render(car, actors, 0, lights);
+        if (camera === 1 && !lever && this.lighting)
+          prepareStreetViews(this.world.root, draw);
+        else draw();
         this.stage?.("present");
       }
     } finally {

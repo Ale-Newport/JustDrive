@@ -1290,6 +1290,7 @@ export class Batch {
       }
     };
     streetBounds(m);
+    m.userData.streetBatch = true;
     m.receiveShadow = true;
     return m;
   }

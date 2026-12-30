@@ -1,4 +1,38 @@
-import type * as T from "three";
+import * as T from "three";
+
+// Linking a shader doesn't populate the driver's render pipelines. The
+// mirror target and the HDR scene have different attachment formats.
+// Let one real batch per layout reach both on the first cockpit draw,
+// even if its bounds miss the narrow rear frustum at spawn. Use the
+// smallest batch available. Clipping, layers and depth tests stay active.
+export function prepareStreetViews(root: T.Object3D, draw: () => void) {
+  const layouts = new Map<string, T.Mesh>();
+  const size = (g: T.BufferGeometry) =>
+    g.index?.count ?? g.getAttribute("position").count;
+  root.traverseVisible((m) => {
+    if (!(m instanceof T.Mesh) || !m.userData.streetBatch) return;
+    const g = m.geometry;
+    const key = [
+      m.material.customProgramCacheKey(),
+      m.layers.mask,
+      ...Object.keys(g.attributes).sort(),
+    ].join("|");
+    const old = layouts.get(key);
+    if (
+      !old ||
+      (!m.frustumCulled && old.frustumCulled) ||
+      (m.frustumCulled === old.frustumCulled && size(g) < size(old.geometry))
+    )
+      layouts.set(key, m);
+  });
+  const changed = [...layouts.values()].filter((m) => m.frustumCulled);
+  try {
+    for (const mesh of changed) mesh.frustumCulled = false;
+    draw();
+  } finally {
+    for (const mesh of changed) mesh.frustumCulled = true;
+  }
+}
 
 // The first draw of a material waits for its program, and one after another
 // they stop the game for many seconds the first time. Ask the driver for all

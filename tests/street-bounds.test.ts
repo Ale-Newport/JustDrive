@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { streetBounds, divideStreet } from "../apps/web/street-bounds.ts";
+import { prepareStreetViews } from "../apps/web/programs.ts";
+
 import { Batch } from "../apps/web/world.ts";
 
 function sight(camera: T.PerspectiveCamera | T.OrthographicCamera) {
@@ -169,4 +171,58 @@ test("Mobiliario · cada triángulo se conserva una vez y las diagonales mantien
   }
   assert.ok(seam);
   assert.ok(seen.every((n) => n === 1));
+});
+
+test("en la carga de la GC-23 cada formato de calle llega al espejo y se recupera el recorte", () => {
+  const mesh = (n: number) => {
+    const b = new Batch();
+    for (let i = 0; i < n; i++)
+      b.tri([1, 0, 0], [1, 1, 1], [1, 0, 1], 0x777777);
+    const m = b.mesh();
+    m.layers.set(1);
+    return m;
+  };
+  const root = new T.Group(),
+    big = mesh(5),
+    small = mesh(2),
+    smooth = mesh(4),
+    cover = mesh(1);
+  cover.layers.set(2);
+  cover.frustumCulled = false;
+  smooth.geometry.setAttribute(
+    "gcSmooth",
+    new T.BufferAttribute(new Int8Array(48), 4, true),
+  );
+  const other = new T.Mesh(),
+    hidden = mesh(1);
+  hidden.visible = false;
+  root.add(big, small, smooth, cover, other, hidden);
+  const initial = root.children.map((m) => [
+    m.frustumCulled,
+    m.layers.mask,
+    m.visible,
+  ]);
+  const check = () => {
+    assert.deepEqual(
+      root.children.map((m) => m.frustumCulled),
+      [true, false, false, false, true, true],
+    );
+    assert.deepEqual(
+      root.children.map((m) => m.layers.mask),
+      [2, 2, 2, 4, 1, 2],
+    );
+  };
+  prepareStreetViews(root, check);
+  assert.throws(
+    () =>
+      prepareStreetViews(root, () => {
+        check();
+        throw Error("carga");
+      }),
+    /carga/,
+  );
+  assert.deepEqual(
+    root.children.map((m) => [m.frustumCulled, m.layers.mask, m.visible]),
+    initial,
+  );
 });
