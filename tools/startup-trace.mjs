@@ -1,7 +1,7 @@
 // Opt-in cold-start diagnosis for the desktop harness. Measure JS wall
 // time inside WebGL calls, not GPU execution time. Classify shaders at
 // submission, without polling link status or reading source back from GL.
-export function beginStartupTrace() {
+export function beginStartupTrace(syncUploads = false) {
   const proto = WebGL2RenderingContext.prototype;
   const sources = new WeakMap(),
     programs = new WeakMap(),
@@ -9,7 +9,10 @@ export function beginStartupTrace() {
   const entries = [],
     phases = [];
   let phase, active;
+  const uploads = [];
   const trace = {
+    syncUploads,
+    uploads,
     entries,
     phases,
     start(name) {
@@ -84,9 +87,38 @@ export function beginStartupTrace() {
     "getError",
   ]) {
     wrap(key, (ctx, real, args) => {
+      let data;
+      if (key === "texImage2D" || key === "texSubImage2D") {
+        // WebGL 2 also supports the short signature with a TexImageSource.
+        // Leave blank render-target allocations out of the texture sample.
+        const first = key === "texImage2D" ? 3 : 4;
+        const pixels = args.length >= 9 ? args[8] : args.at(-1);
+        if (pixels != null) {
+          const w =
+            args.length >= 9
+              ? args[first]
+              : pixels.videoWidth || pixels.naturalWidth || pixels.width;
+          const h =
+            args.length >= 9
+              ? args[first + 1]
+              : pixels.videoHeight || pixels.naturalHeight || pixels.height;
+          if (w * h >= 256 * 256) {
+            const before = performance.now();
+            if (syncUploads) ctx.finish();
+            data = {
+              phase,
+              key,
+              w,
+              h,
+              wait: syncUploads ? performance.now() - before : 0,
+            };
+          }
+        }
+      }
       const start = performance.now();
       const res = real.apply(ctx, args);
       const ms = performance.now() - start;
+      if (data) uploads.push({ ...data, ms });
       if (key === "useProgram") active = programs.get(args[0]);
       if (ms > 2)
         entries.push({
@@ -105,7 +137,7 @@ export function beginStartupTrace() {
 }
 
 export function endStartupTrace() {
-  const { entries, phases, finish } = window.startupTrace;
+  const { entries, phases, finish, uploads, syncUploads } = window.startupTrace;
   finish();
   // Report the calls from each camera preparation in full. A global
   // top 20 loses short stalls and can mix the cockpit with the pedal view,
@@ -145,7 +177,17 @@ export function endStartupTrace() {
   });
   const total = {};
   for (const e of entries) total[e.key] = (total[e.key] ?? 0) + e.ms;
+  const sum = (field) => +uploads.reduce((a, v) => a + v[field], 0).toFixed(2);
   return {
+    textures: {
+      syncUploads,
+      calls: uploads.length,
+      wait: sum("wait"),
+      ms: sum("ms"),
+      slowest: uploads
+        .sort((a, b) => b.ms + b.wait - a.ms - a.wait)
+        .slice(0, 8),
+    },
     stages,
     passes,
     total,

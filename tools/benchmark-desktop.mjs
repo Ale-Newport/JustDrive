@@ -2,7 +2,8 @@
 // rAF callbacks include compositor scheduling and stalls, not GPU timings.
 import executablePath from "electron";
 import { beginStartupTrace, endStartupTrace } from "./startup-trace.mjs";
-const traceStartup = process.argv.includes("--trace-startup");
+const syncUploads = process.argv.includes("--sync-uploads");
+const traceStartup = syncUploads || process.argv.includes("--trace-startup");
 import { setTime } from "./time-input.mjs";
 import { meetingName, passMeeting, checkMeeting } from "./meeting-input.mjs";
 import { _electron as electron } from "playwright-core";
@@ -21,7 +22,10 @@ const oval = process.argv.includes("--diaz");
 const minute = process.argv.includes("--minute");
 const sunset = process.argv.includes("--sunset");
 const crawl = process.argv.includes("--crawl") || sunset;
-const traceFrames = minute || crawl || process.argv.includes("--trace-frames");
+const traceGPU = process.argv.includes("--trace-gpu");
+const tracePasses = traceGPU || process.argv.includes("--trace-passes");
+const traceFrames =
+  minute || crawl || tracePasses || process.argv.includes("--trace-frames");
 const tracePrograms = process.argv.includes("--trace-programs");
 const arena = process.argv.includes("--arena");
 const north = ["--north", "--north-up", "--north-down"].some((s) =>
@@ -45,10 +49,17 @@ const paseoEnd = !!startName || process.argv.includes("--paseo-end");
 const paseo = paseoEnd || process.argv.includes("--paseo");
 const avenue = paseo || process.argv.includes("--avenue");
 const mall = process.argv.includes("--mall");
+const tunnel = process.argv.includes("--gc23");
+if (tunnel)
+  assert.ok(
+    !mall && !arena && !meetingName && !startName,
+    "Usa una sola salida con --gc23",
+  );
 const junction = process.argv.includes("--alferez");
 const feria = process.argv.includes("--feria");
 const short = oval || feria || school || avenue || mall || junction;
-const moving = arena || short || slope || process.argv.includes("--moving");
+const moving =
+  tunnel || arena || short || slope || process.argv.includes("--moving");
 if (crawl)
   assert.ok(
     !minute &&
@@ -78,11 +89,17 @@ assert.ok(
   !menuStudy || (traceStartup && !study),
   "Usa --trace-menu junto con --trace-startup y sin --study",
 );
+assert.ok(
+  !tracePasses || (!study && !menuStudy),
+  "Usa las medidas de pasadas en una ejecución independiente",
+);
 const directory = study
   ? await study.studyBuild()
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
-    : resolve(".");
+    : tracePasses
+      ? await (await import("./scene-study.mjs")).studyBuild()
+      : resolve(".");
 for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
   const begin = performance.now();
   const app = await electron.launch({
@@ -159,6 +176,15 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       await page
         .locator('[data-go^="venue:"]')
         .filter({ hasText: meetingName })
+        .click();
+    } else if (tunnel) {
+      await page.click("#place");
+      await page
+        .locator('[data-go^="venue:"]')
+        .filter({
+          hasText:
+            "GC-23 · Paso inferior de Doctor Juan Díaz Rodríguez hacia el norte",
+        })
         .click();
     } else if (slope || short || arena) {
       await page.click("#place");
@@ -299,7 +325,7 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
     }
     // Install the shorter-lived wrapper last, so startup cleanup
     // restores the observer that should remain through the drive.
-    if (traceStartup) await page.evaluate(beginStartupTrace);
+    if (traceStartup) await page.evaluate(beginStartupTrace, syncUploads);
     await page.evaluate(() => {
       const stats = { stages: [] };
       window.sessionStages = stats;
@@ -337,21 +363,23 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       );
     assert.match(
       await page.innerText("#streetNow"),
-      arena
-        ? /Matías Vega Guerra/
-        : oval
-          ? /Carretera del Norte/
-          : school
-            ? bend
-              ? palms
-                ? /Alférez Provisional/
-                : /Germán Pirez/
-              : /Albahaca/
-            : avenue || mall
-              ? startStreet
-              : slope || junction
-                ? /Alférez Provisional/
-                : /Hoya del Enamorado/,
+      tunnel
+        ? /GC-23/
+        : arena
+          ? /Matías Vega Guerra/
+          : oval
+            ? /Carretera del Norte/
+            : school
+              ? bend
+                ? palms
+                  ? /Alférez Provisional/
+                  : /Germán Pirez/
+                : /Albahaca/
+              : avenue || mall
+                ? startStreet
+                : slope || junction
+                  ? /Alférez Provisional/
+                  : /Hoya del Enamorado/,
     );
     await page.keyboard.down("s");
     if (!(await page.innerText("#cycle")).includes("Conductor"))
@@ -438,6 +466,11 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
           return { times, sizes: [...sizes] };
         };
       });
+    if (tracePasses)
+      await page.evaluate(
+        (await import("./scene-study.mjs")).instrumentPasses,
+        traceGPU,
+      );
     if (moving && !meetingName) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
@@ -605,6 +638,16 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
         over50: dt.filter((t) => t > 50).length,
       };
       console.log(JSON.stringify({ launch, continuous }));
+      if (tracePasses) {
+        const passes = await page.evaluate(() => window.finishPasses());
+        assert.ok(passes.frames > 0 && passes.cpu.main.samples > 0);
+        console.log(JSON.stringify({ launch, passes }));
+        if (tunnel)
+          assert.ok(
+            passes.open.frames > 0 && passes.covered.frames > 0,
+            "Falta el paso por la boca",
+          );
+      }
     }
     if (meetingName) {
       assert.ok(reached > 10);
@@ -614,53 +657,55 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
       await page.waitForTimeout(1000);
       await page.screenshot({
         path:
-          (school
-            ? fromNorth
-              ? island
-                ? ".cache/benchmark-aulaga-"
-                : bend
-                  ? rise
-                    ? palms
-                      ? fork
-                        ? mouth
-                          ? uphill
-                            ? north
-                              ? ".cache/benchmark-north-up-"
-                              : ".cache/benchmark-mouth-up-"
-                            : downhill
+          (tunnel
+            ? ".cache/benchmark-gc23-"
+            : school
+              ? fromNorth
+                ? island
+                  ? ".cache/benchmark-aulaga-"
+                  : bend
+                    ? rise
+                      ? palms
+                        ? fork
+                          ? mouth
+                            ? uphill
                               ? north
-                                ? ".cache/benchmark-north-down-"
-                                : ".cache/benchmark-mouth-down-"
-                              : north
-                                ? ".cache/benchmark-north-"
-                                : ".cache/benchmark-mouth-"
-                          : ".cache/benchmark-fork-"
-                        : ".cache/benchmark-palms-"
-                      : ".cache/benchmark-rise-"
-                    : ".cache/benchmark-court-"
-                  : ".cache/benchmark-pirez-"
-              : ".cache/benchmark-saramago-"
-            : avenue
-              ? paseo
-                ? paseoEnd
-                  ? startName
-                    ? ".cache/benchmark-venue-"
-                    : ".cache/benchmark-paseo-end-"
-                  : ".cache/benchmark-paseo-"
-                : ".cache/benchmark-avenue-"
-              : mall
-                ? ".cache/benchmark-mall-"
-                : junction
-                  ? ".cache/benchmark-alferez-"
-                  : feria
-                    ? ".cache/benchmark-feria-"
-                    : arena
-                      ? ".cache/benchmark-arena-"
-                      : oval
-                        ? ".cache/benchmark-diaz-"
-                        : slope
-                          ? ".cache/benchmark-slope-"
-                          : ".cache/benchmark-moving-") +
+                                ? ".cache/benchmark-north-up-"
+                                : ".cache/benchmark-mouth-up-"
+                              : downhill
+                                ? north
+                                  ? ".cache/benchmark-north-down-"
+                                  : ".cache/benchmark-mouth-down-"
+                                : north
+                                  ? ".cache/benchmark-north-"
+                                  : ".cache/benchmark-mouth-"
+                            : ".cache/benchmark-fork-"
+                          : ".cache/benchmark-palms-"
+                        : ".cache/benchmark-rise-"
+                      : ".cache/benchmark-court-"
+                    : ".cache/benchmark-pirez-"
+                : ".cache/benchmark-saramago-"
+              : avenue
+                ? paseo
+                  ? paseoEnd
+                    ? startName
+                      ? ".cache/benchmark-venue-"
+                      : ".cache/benchmark-paseo-end-"
+                    : ".cache/benchmark-paseo-"
+                  : ".cache/benchmark-avenue-"
+                : mall
+                  ? ".cache/benchmark-mall-"
+                  : junction
+                    ? ".cache/benchmark-alferez-"
+                    : feria
+                      ? ".cache/benchmark-feria-"
+                      : arena
+                        ? ".cache/benchmark-arena-"
+                        : oval
+                          ? ".cache/benchmark-diaz-"
+                          : slope
+                            ? ".cache/benchmark-slope-"
+                            : ".cache/benchmark-moving-") +
           launch +
           ".jpg",
         quality: 94,
@@ -718,7 +763,7 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
     await page.keyboard.press("Escape");
     await page.click("#finish");
     await page.waitForSelector("dialog[open]");
-    if (mouth || meetingName || crawl) {
+    if (mouth || meetingName || crawl || tunnel) {
       const report = await page.innerText("dialog");
       if (meetingName) checkMeeting(report);
       // Holding S during setup also counts as a brake application.
@@ -730,6 +775,10 @@ for (const launch of study ? ["study"] : crawl ? ["new"] : ["new", "reuse"]) {
           assert.ok(dipped);
           assert.match(report, /21\/12\/2026 · 17:40 · Reloj 60×/);
         }
+      } else if (tunnel) {
+        const distance = Number(report.match(/min · (\d+) m/)?.[1]);
+        console.log(JSON.stringify({ launch, activeSamples, distance }));
+        assert.ok(distance > 43 && distance < 140);
       } else assert.match(report, /\b(?:1 frenada|2 frenadas) · /);
       assert.doesNotMatch(report, /Contacto con |Colisión con /);
       console.log(

@@ -332,3 +332,140 @@ export async function measureScene(page) {
     );
   }
 }
+
+// Installed only in a temporary build by --trace-passes or --trace-gpu.
+// CPU spans include submission. GPU queries cover individual renderer
+// calls and are polled on later frames, never with finish() or a spin.
+export function instrumentPasses(gpu) {
+  const view = window.studyView,
+    renderer = view.renderer;
+  const gl = renderer.getContext();
+  const ext = gpu && gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  const render = view.render,
+    draw = renderer.render;
+  const frames = [],
+    pending = [],
+    elapsed = {};
+  // Sample one out of four occurrences of each pass. On tile GPUs
+  // bracketing every post-process stage can change the render cost.
+  const calls = Object.create(null);
+  let active,
+    nested = false,
+    invalid = 0,
+    skipped = 0;
+  function collect(end = false) {
+    if (!ext) return;
+    const disjoint = gl.getParameter(ext.GPU_DISJOINT_EXT);
+    while (pending.length) {
+      const { query, key } = pending[0];
+      if (disjoint) invalid++;
+      else if (gl.getQueryParameter(query, gl.QUERY_RESULT_AVAILABLE)) {
+        const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
+        if (ns > 0) (elapsed[key] ??= []).push(ns / 1e6);
+        else invalid++;
+      } else if (!end) break;
+      else skipped++;
+      gl.deleteQuery(query);
+      pending.shift();
+    }
+  }
+  view.render = function (...args) {
+    if (ext && frames.length % 8 === 0) collect();
+    const start = performance.now();
+    const road = view.world.net.gc23.byEdge.get(Math.abs(view.edge));
+    active = { covered: road?.covered };
+    try {
+      return render.apply(this, args);
+    } finally {
+      active.total = performance.now() - start;
+      frames.push(active);
+      active = undefined;
+    }
+  };
+  renderer.render = function (scene, cam, ...args) {
+    if (!active || nested) return draw.call(this, scene, cam, ...args);
+    const target = this.getRenderTarget();
+    const key =
+      cam === view.cam
+        ? "main"
+        : cam === view.rear
+          ? "rear"
+          : cam === view.sideCamera
+            ? "side"
+            : target?.isWebGLCubeRenderTarget
+              ? "probe"
+              : target && target === view.world.reflection?.target
+                ? "wet"
+                : "other";
+    const sequence = (calls[key] = (calls[key] ?? 0) + 1);
+    const measure = ext && key !== "other" && sequence % 4 === 0;
+    const query = measure && pending.length < 96 ? gl.createQuery() : null;
+    if (measure && !query) skipped++;
+    if (query) gl.beginQuery(ext.TIME_ELAPSED_EXT, query);
+    const start = performance.now();
+    nested = true;
+    try {
+      return draw.call(this, scene, cam, ...args);
+    } finally {
+      nested = false;
+      active[key] = (active[key] ?? 0) + (performance.now() - start);
+      if (query) {
+        gl.endQuery(ext.TIME_ELAPSED_EXT);
+        pending.push({ query, key });
+      }
+    }
+  };
+  window.finishPasses = () => {
+    view.render = render;
+    renderer.render = draw;
+    collect(true);
+    function summary(a) {
+      if (!a.length) return { samples: 0 };
+      a.sort((x, y) => x - y);
+      const pct = (q) => +a[Math.ceil(a.length * q) - 1].toFixed(3);
+      return {
+        samples: a.length,
+        median: pct(0.5),
+        p95: pct(0.95),
+        p99: pct(0.99),
+        peak: pct(1),
+      };
+    }
+    const auxiliary = ["wet", "probe", "rear", "side"];
+    const cpu = Object.fromEntries(
+      ["total", "main", ...auxiliary, "other"].map((key) => [
+        key,
+        summary(frames.filter((r) => key in r).map((r) => r[key])),
+      ]),
+    );
+    const section = (covered) => {
+      const rows = frames.filter((f) => f.covered === covered);
+      return {
+        frames: rows.length,
+        wet: summary(rows.filter((f) => "wet" in f).map((f) => f.wet)),
+        cpu: summary(rows.map((f) => f.total)),
+      };
+    };
+    return {
+      open: section(false),
+      covered: section(true),
+      frames: frames.length,
+      wetAndProbe: frames.filter((r) => "wet" in r && "probe" in r).length,
+      threeOrMore: frames.filter(
+        (r) => auxiliary.filter((k) => k in r).length >= 3,
+      ).length,
+      cpu,
+      gpu: !gpu
+        ? "off"
+        : !ext
+          ? "unavailable"
+          : {
+              invalid,
+              skipped,
+              passes: Object.fromEntries(
+                Object.entries(elapsed).map(([k, a]) => [k, summary(a)]),
+              ),
+            },
+    };
+  };
+}
