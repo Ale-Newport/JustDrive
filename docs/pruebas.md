@@ -1,5 +1,33 @@
 # Validación de JustDrive
 
+## Frenada sobre las rodadas en la GC-23
+
+¿Por qué el Urbano se detenía **8,63 cm antes** con más agua en [el ensayo anterior](#frenada-con-incorporación-y-control-del-abs)? Con el pedal a fondo, el cambio de la presión de frenado en cada rueda acorta la distancia más de lo que la pérdida de carga la alarga. Con el pedal al 82 % el efecto cambia de signo. El resultado depende del regulador del simulador y del escenario.
+
+Se repitió la aproximación detrás de un coche sin incorporación en el segmento 208424 a 53,45218 km/h, con el mismo estado inicial en cada pareja. Para cada posición del pedal se hicieron dos frenadas de referencia, ocho combinaciones y ocho cruces adicionales de los dos componentes del mando. Se cambió una condición a la vez en los seis órdenes posibles y se promedió su efecto marginal sobre la distancia de parada. Un valor positivo representa una frenada más larga al pasar de 0,8 a 1,5 mm.
+
+| Pedal | 0,8 mm en m | 1,5 mm en m | Arrastre en cm | Sustentación en cm | Mando de freno en cm | Total en cm |
+|---:|---:|---:|---:|---:|---:|---:|
+| 50 % | 26,27235 | 26,25953 | −1,8830 | +0,6015 | −0,0005 | −1,282 |
+| 74 % | 17,76508 | 17,89481 | −1,0473 | +0,7102 | +13,3102 | +12,973 |
+| 82 % | 17,25441 | 17,71034 | −0,9940 | +0,8065 | +45,7805 | +45,593 |
+| 100 % | 15,82260 | 15,73632 | −0,8155 | +2,3600 | −10,1725 | −8,628 |
+
+Se guardó el mando de cada rueda después de regular la presión a 120 Hz. Al reproducirlo, el integrador recalculó la velocidad, las fuerzas del agua, la carga, el giro y la trayectoria. Si la parada duraba más se mantenía la última orden en movimiento. En las ocho combinaciones principales solo hizo falta un paso adicional al 82 %. Las dos combinaciones extremas reprodujeron íntegramente sus referencias. Los cruces de los componentes del mando usaron hasta cuatro pasos adicionales (33 ms). Dos ejecuciones generaron el mismo [registro de las 72 frenadas](gc23-efectos-43.json).
+
+### Intervención del ABS
+
+En cada cambio de mando se reprodujo primero la petición previa al ABS de una referencia con la fracción de presión que dejaba pasar la válvula en la otra, y después se invirtieron los donantes. La petición incluye el alivio para corregir el giro del coche. Los dos órdenes se promediaron dentro de cada una de las seis secuencias anteriores. La suma de estas columnas explica la columna de mando de la tabla anterior.
+
+| Pedal | Petición previa en cm | Regulación del ABS en cm | Mando completo en cm |
+|---:|---:|---:|---:|
+| 50 % | −0,0005 | 0 | −0,0005 |
+| 74 % | +11,3327 | +1,9775 | +13,3102 |
+| 82 % | +44,5110 | +1,2695 | +45,7805 |
+| 100 % | −29,9438 | +19,7713 | −10,1725 |
+
+A fondo, el efecto del ABS varía entre +2,357 y +34,547 cm. El de la petición previa varía entre −44,263 y −13,989 cm. El efecto combinado queda entre −11,632 y −8,721 cm. Los intervalos reflejan el orden de los cambios y las interacciones del modelo. La válvula por sí sola **alargó** la frenada en todos los cruces a fondo. En cambio, la petición previa la acortó. Se observaron 236 y 152 muestras de rueda con alivio por giro, respectivamente, y ninguna con freno de asistencia adicional. La petición incorpora también la demanda del pedal, el reparto y el estado de los frenos. Queda por contrastar la dinámica con un vehículo instrumentado. Las cifras sirven para analizar el modelo y carecen de validez como predicción de frenada en carretera.
+
 ## Cabina en la GC-23 y los dos barrios
 
 El 30 de diciembre de 2026 se ejecutó la compilación `index-B2bccZzL` en Electron 45.8.2, Apple M2 Max, a 1920 × 1080. Se seleccionaron calidad alta, tráfico alto y 3 mm de agua inicial. El agua varía durante la marcha. Las lecturas son intervalos consecutivos entre llamadas de animación del navegador, incluidos los cambios de marcha y las pausas entre sondeos. El peor segundo se calcula empezando en cada fotograma e incluyendo el primero que alcanza o supera un segundo. No se mide la latencia física de la pantalla.

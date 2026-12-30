@@ -30,7 +30,7 @@ async function laboratory() {
   );
   change(
     "const brake = modulated +",
-    "const brake = (probe.channel?.[j] ?? modulated) +",
+    "probe.capture?.(j, requested, modulated, tyre.yawRelief, assistBrake); const brake = (probe.channel?.[j] ?? modulated) +",
   );
   src += "\nexport const probe = {drag:0,channel:undefined};";
   const js = stripTypeScriptTypes(src).replace(
@@ -60,7 +60,16 @@ export async function separate(run, pedal, advance) {
   }
   assert.equal(refs[0].kmhAtBrake, refs[1].kmhAtBrake);
   const lab = await laboratory();
-  const trials = [];
+  const trials = [],
+    inputs = [[], []];
+  const lastMoving = (trace) =>
+    trace.findLastIndex((row) => row.some((value) => value > 0));
+  const history = channels.map((trace) => ({
+    last: lastMoving(trace),
+    yawSamples: 0,
+    assistSamples: 0,
+    limitedSamples: 0,
+  }));
   for (let mask = 0; mask < 8; mask++) {
     const drag = depths[mask & 1],
       lift = depths[(mask >> 1) & 1];
@@ -69,10 +78,24 @@ export async function separate(run, pedal, advance) {
     lab.probe.drag = drag;
     // At rest the simulator resets all four limits. Hold the final
     // moving command for a longer stop in the crossed conditions.
-    const last = trace.findLastIndex((row) => row.some((value) => value > 0));
+    const { last } = history[channel];
     assert.ok(last > 384);
     let tick = 0,
       extraSteps = 0;
+    // At the matched endpoints, retain both sides of the ABS regulator.
+    lab.probe.capture =
+      mask !== 0 && mask !== 7
+        ? undefined
+        : (j, request, applied, relief, assist) => {
+            const row = tick - 1;
+            if (row > last) return;
+            assert.equal(applied, trace[row][j]);
+            assert.ok(applied >= 0 && applied <= request);
+            if (relief > 0) history[channel].yawSamples++;
+            if (assist > 0) history[channel].assistSamples++;
+            if (applied < request) history[channel].limitedSamples++;
+            (inputs[channel][row] ??= [0, 0, 0, 0])[j] = request;
+          };
     const trial = run(lift, pedal, (...args) => {
       if (tick > last && Math.abs(args[0].v) > 0.028) extraSteps++;
       lab.probe.channel = trace[Math.min(tick++, last)];
@@ -87,6 +110,57 @@ export async function separate(run, pedal, advance) {
     });
     if (mask === 0 || mask === 7) assert.deepEqual(trial, refs[channel]);
   }
+  // Within the brake channel switch the upstream request and the
+  // fraction retained by the ABS valve independently, in both orders.
+  // This preserves the first decomposition and keeps each mixed signal
+  // between zero and the pressure requested by its donor.
+  lab.probe.capture = undefined;
+  const mixed = [];
+  for (let k = 0; k < 2; k++) {
+    const other = 1 - k;
+    const commands = [];
+    const last = Math.max(...history.map((h) => h.last));
+    for (let t = 0; t <= last; t++) {
+      const a = Math.min(t, history[k].last),
+        b = Math.min(t, history[other].last);
+      const request = inputs[k][a] ?? [0, 0, 0, 0];
+      const reference = inputs[other][b] ?? [0, 0, 0, 0];
+      commands.push(
+        request.map((pressure, j) => {
+          const out = channels[other][b][j],
+            demand = reference[j];
+          // An idle channel has no intervention to transfer.
+          if (!demand) {
+            assert.equal(out, 0);
+            return pressure;
+          }
+          return pressure * (out / demand);
+        }),
+      );
+    }
+    for (let mask = 0; mask < 4; mask++) {
+      const drag = depths[mask & 1],
+        lift = depths[mask >> 1];
+      lab.probe.drag = drag;
+      let tick = 0;
+      const extraSteps = [0, 0];
+      const result = run(lift, pedal, (...args) => {
+        if (Math.abs(args[0].v) > 0.028)
+          for (let d = 0; d < 2; d++)
+            if (tick > history[d].last) extraSteps[d]++;
+        lab.probe.channel = commands[Math.min(tick++, last)];
+        lab.advance(...args);
+      });
+      mixed.push({
+        drag,
+        lift,
+        request: depths[k],
+        abs: depths[other],
+        distanceM: result.distanceM,
+        extraSteps,
+      });
+    }
+  }
   // Average the marginal effects over all six possible switch orders.
   const permutations = [
     [0, 1, 2],
@@ -96,7 +170,9 @@ export async function separate(run, pedal, advance) {
     [2, 0, 1],
     [2, 1, 0],
   ];
-  const shifts = [[], [], []];
+  const shifts = [[], [], []],
+    upstream = [],
+    abs = [];
   for (const order of permutations) {
     let before = 0;
     for (const bit of order) {
@@ -104,21 +180,37 @@ export async function separate(run, pedal, advance) {
       shifts[bit].push(
         100 * (trials[after].distanceM - trials[before].distanceM),
       );
+      if (bit === 2) {
+        const lo = trials[before].distanceM,
+          hi = trials[after].distanceM;
+        const requestFirst = mixed[4 + before].distanceM,
+          valveFirst = mixed[before].distanceM;
+        upstream.push(100 * (requestFirst - lo), 100 * (hi - valveFirst));
+        abs.push(100 * (valveFirst - lo), 100 * (hi - requestFirst));
+      }
       before = after;
     }
   }
   const round = (x) => +x.toFixed(4);
-  const cm = shifts.map((a) => ({
-    mean: round(a.reduce((x, y) => x + y) / 6),
+  const [drag, lift, channel, request, absFraction] = [
+    ...shifts,
+    upstream,
+    abs,
+  ].map((a) => ({
+    mean: round(a.reduce((x, y) => x + y) / a.length),
     min: round(Math.min(...a)),
     max: round(Math.max(...a)),
   }));
   const change = round(100 * (refs[1].distanceM - refs[0].distanceM));
-  assert.ok(Math.abs(cm.reduce((n, v) => n + v.mean, 0) - change) < 0.0002);
+  assert.ok(Math.abs(drag.mean + lift.mean + channel.mean - change) < 0.0002);
+  assert.ok(Math.abs(request.mean + absFraction.mean - channel.mean) < 0.0002);
+  if (pedal === 0.5) assert.equal(absFraction.mean, 0);
   return {
     pedal,
     refs,
     trials,
-    cm: { change, drag: cm[0], lift: cm[1], channel: cm[2] },
+    history,
+    mixed,
+    cm: { change, drag, lift, channel, request, absFraction },
   };
 }
