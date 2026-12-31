@@ -97,7 +97,7 @@ import {
   Haze,
 } from "lucide";
 import { Network, load, nameOf, lanes, width } from "../../core/network.ts";
-import { cars } from "../../core/vehicle.ts";
+import { cars, step as physicsStep } from "../../core/vehicle.ts";
 import {
   loadId,
   loadedSpec,
@@ -1256,6 +1256,8 @@ async function menu(key: string) {
           label("sound", "Sonido") +
           label("parkingAid", "Cámara de marcha atrás y aviso de vehículos") +
           label("assist", "Cambio y embrague asistidos") +
+          label("hillAssist", "Ayuda de arranque en pendiente") +
+          "<p>Con el coche parado en primera o marcha atrás cuesta arriba, mantiene el freno hasta 1,5 s al soltar el pedal. Disponible en conducción libre, ruta personalizada y modo instructor.</p>" +
           label("mouse", "Dirección con ratón") +
           list(
             item("controls", "Teclado, volante y mando") +
@@ -2075,6 +2077,7 @@ async function menu(key: string) {
         car: report.config.car,
         loadout: loadId(report.config.loadout),
         assist: report.config.assist,
+        hillAssist: report.config.hillAssist === true,
         weather: report.config.weather,
         water: report.config.water ?? 0,
         fogRange: report.config.fogRange ?? 75,
@@ -2773,6 +2776,16 @@ function summary(r: Report) {
       esc(r.config.profile) +
       " · " +
       (r.config.assist ? "Asistencia activada" : cars[r.config.car].box) +
+      (r.config.hillAssist
+        ? " · Ayuda en pendiente activada" +
+          (r.hillHolds
+            ? " · Retenciones " +
+              r.hillHolds.uses +
+              " · " +
+              num(r.hillHolds.steps * physicsStep) +
+              " s en total"
+            : " · Sin intervención")
+        : "") +
       " · " +
       rules.version +
       "</p><p>" +

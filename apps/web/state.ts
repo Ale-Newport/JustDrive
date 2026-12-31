@@ -96,6 +96,7 @@ const defaults = {
   mode: 0,
   lesson: 0,
   assist: false,
+  hillAssist: false,
   voice: true,
   sound: true,
   parkingAid: true,
@@ -229,6 +230,7 @@ export type Report = {
   electrics?: { peak: number; wh: number; charge: number };
   water?: { depth: number; share: number; drag: number };
   brakes: number;
+  hillHolds?: { uses: number; steps: number };
   shifts: number;
   accels: number;
   track: Pose[];

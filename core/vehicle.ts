@@ -10,6 +10,7 @@ import {
   electricalState,
   type Switches,
 } from "./electrics.ts";
+import { retainHillBrake } from "./hill-assist.ts";
 import { starterState, crank } from "./starter.ts";
 import { idleConverter } from "./converter.ts";
 import {
@@ -316,6 +317,7 @@ export type Input = {
   clutch: number;
   steer: number;
   direct?: boolean;
+  hillAssist?: boolean;
   hand: boolean;
 };
 export function drivingSpec(c: { index: number; loadout?: number }) {
@@ -372,6 +374,8 @@ export function vehicle(index: number, p: Pose, loadout = 0) {
     pressure: 0,
     servoReserve: 1,
     brakeStroke: 0,
+    hillTime: 0,
+    hillHolding: false,
     pitchDemand: 0,
     pitchVelocity: 0,
     longitudinalTransfer: 0,
@@ -1009,7 +1013,7 @@ export function advance(
     dt,
     safetyCircuit(u.brake > 0.1, switches?.blink),
   );
-  accessories(c, s.ev, dt, u.brake > 0.1, switches);
+  accessories(c, s.ev, dt, u.brake > 0.1 || c.hillHolding, switches);
   if (!auto && !c.on) dryClutch(c.clutch, 0, 0, s.torque, speed, dt);
   if (s.ev) {
     c.rpm = Math.abs(coupled);
@@ -1130,12 +1134,12 @@ export function advance(
   }
   c.brakeStroke = stroke;
   const pedal = stroke * (0.28 + 0.72 * c.servoReserve);
+  const beforeRelease = c.pressure;
   c.pressure +=
     (pedal - c.pressure) *
     (1 - Math.exp(-dt / (pedal > c.pressure ? 0.048 : 0.031)));
   if (Math.abs(pedal - c.pressure) < 1e-6) c.pressure = pedal;
   const regen = s.ev && c.on && ratio ? (1 - u.gas) * 0.78 * (curbMass / m) : 0;
-  const brakeDemand = c.pressure * s.brake + regen;
   const brakeBias = clamp(0.2 * 0.68 + 0.8 * front, 0.52, 0.79);
   const effectiveWheelMass = 15 + curbMass * 0.0019;
   // Blend the static capture and the moving contact model over the
@@ -1321,6 +1325,20 @@ export function advance(
   // Evaluate capture after all four spring reactions are known. Use the
   // same forces as brakeEquilibrium and the sliding contact calculation.
   const rampGravity = rampForce / m;
+  if (u.hillAssist && !u.hand) {
+    retainHillBrake(
+      c,
+      pedal,
+      beforeRelease,
+      gravity + rampGravity,
+      drive / m,
+      dt,
+    );
+  } else if (c.hillTime || c.hillHolding) {
+    c.hillTime = 0;
+    c.hillHolding = false;
+  }
+  const brakeDemand = c.pressure * s.brake + regen;
   let atRest =
     c.park ||
     (speed < stopSpeed &&

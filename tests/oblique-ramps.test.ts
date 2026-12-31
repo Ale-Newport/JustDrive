@@ -155,7 +155,16 @@ test("Guillermo · frenada oblicua en los dos rebajes con pasajero a ambos lados
 
 test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar los dos rebajes", (t) => {
   const summaries = [];
-  for (const limit of [0.24, 0.52]) {
+  for (const [limit, hillAssist, zeroGrade] of [
+    [0.24, false, false],
+    [0.52, false, false],
+    [0.24, true, false],
+    [0.52, true, false],
+    [0.24, false, true],
+  ] as const) {
+    const incomplete = new Map<number, number>();
+    let held = 0,
+      longest = 0;
     let attempts = 0,
       stopped = 0,
       reachedTarget = 0,
@@ -189,9 +198,13 @@ test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar l
               let wasStopped = false,
                 braking = false,
                 wrong = 0,
-                reverse = 0;
+                reverse = 0,
+                heldSteps = 0;
               for (let i = 0; i < 4.5 / step; i++) {
                 const plane = net.contactPlane(car, edge, spec);
+                // Counterfactual control only. Keep the four local ramps,
+                // bank and loads, cancelling the road's longitudinal grade.
+                if (zeroGrade) plane.grade = 0;
                 assert.equal(sackCurb(car, way), undefined);
                 for (const [j, p] of plane.patches!.entries()) {
                   const share = p.pavingShare ?? 0;
@@ -216,6 +229,7 @@ test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar l
                   car,
                   {
                     gas,
+                    hillAssist,
                     brake: brake ? 0.6 : 0,
                     steer: 0,
                     clutch: 1,
@@ -230,6 +244,7 @@ test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar l
                 );
                 if (i < 0.5 / step || wasStopped)
                   assert.ok(car.v === 0 && car.side === 0 && car.spin === 0);
+                if (car.hillHolding) heldSteps++;
                 reverse -= car.v * step;
                 wrong += Math.max(0, car.v) * step;
                 peak = Math.max(peak, -car.v);
@@ -249,6 +264,10 @@ test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar l
                   maxGap = Math.max(maxGap, Math.abs(gap));
                 }
               }
+              if (heldSteps) held++;
+              longest = Math.max(longest, heldSteps);
+              if (!braking)
+                incomplete.set(edge, (incomplete.get(edge) ?? 0) + 1);
               if (wrong > 0) opposite++;
               forward = Math.max(forward, wrong);
               if (braking) reachedTarget++;
@@ -257,11 +276,20 @@ test("Guillermo · bajada en marcha atrás, parada y retención tras abandonar l
             }
     assert.equal(attempts, 192);
     assert.ok(minForce > 0 && maxForce < 11000);
+    if (!hillAssist) assert.equal(held, 0);
+    else assert.ok(held > 0 && longest <= 1.5 / step);
+    if (zeroGrade) assert.equal(stopped, attempts);
     if (limit === 0.52) {
+      if (hillAssist) assert.equal(opposite, 0);
       assert.ok(peak < 2 && latest < 4 / step && forward < 0.003);
     }
     summaries.push({
       limit,
+      hillAssist,
+      zeroGrade,
+      held,
+      longest,
+      incomplete: [...incomplete],
       attempts,
       reachedTarget,
       stopped,

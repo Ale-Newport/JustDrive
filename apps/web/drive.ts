@@ -121,6 +121,7 @@ import {
   trafficModel,
   overlapsLevel,
 } from "../../core/contact.ts";
+import { hillAssistEnabled } from "../../core/hill-assist.ts";
 import { practiceLoad } from "../../core/payload.ts";
 import { wheelDegrees, steeringTorque } from "../../core/steering.ts";
 import {
@@ -670,6 +671,7 @@ export async function drive(
     config: {
       ...s,
       loadout: c.loadout ?? 0,
+      hillAssist: !demo && hillAssistEnabled(s),
       examCabin: s.mode === 3 ? seated : s.examCabin,
       solarDate: view.solar.date,
       hour: view.solar.hour,
@@ -949,7 +951,7 @@ export async function drive(
     fog,
     turn,
     wiper,
-    brake: u.brake > 0.55,
+    brake: u.brake > 0.55 || c.hillHolding,
   });
   const physicsClock = new PhysicsClock(step);
   const budget = new FrameBudget(),
@@ -1960,6 +1962,8 @@ export async function drive(
       t,
       ticks % 4 === 0 ? traffic.participants : undefined,
     );
+    const wasHolding = c.hillHolding;
+    u.hillAssist = report.config.hillAssist;
     advance(
       c,
       u,
@@ -1979,6 +1983,11 @@ export async function drive(
       },
       wake,
     );
+    if (c.hillHolding) {
+      const holds = (report.hillHolds ??= { uses: 0, steps: 0 });
+      if (!wasHolding || !holds.steps) holds.uses++;
+      holds.steps++;
+    }
     const power = (report.electrics ??= { peak: 0, wh: 0, charge: 1 });
     power.peak = c.electrical.peak;
     power.wh = c.electrical.joules / 3600;
@@ -2524,7 +2533,7 @@ export async function drive(
     const sceneTime = review && incident ? incident.frames[0].time + t : t;
     view.flash = c.electrical.available && !!turn && sceneTime % 1 < 0.52;
     view.indicator = turn;
-    view.braking = c.electrical.available && u.brake > 0.1;
+    view.braking = c.electrical.available && (u.brake > 0.1 || c.hillHolding);
     const powered = c.electrical.intensity > 0;
     view.wiping = powered && wiper;
     view.high = powered && high;
@@ -2763,6 +2772,7 @@ export async function drive(
       c.esc ? "ESC" : "",
       !belt ? "Sin cinturón" : "",
       s.assist ? "Asistencia" : "",
+      c.hillHolding ? "Freno en pendiente" : "",
       powered && wiper ? "Limpia" : "",
       flash && turn !== -1 ? "▶" : "",
     ].filter(Boolean);
