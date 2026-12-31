@@ -1,5 +1,81 @@
 # Validación de JustDrive
 
+## Alta con las incorporaciones y el frenado en cola
+
+Se midió la [primera serie](alta-v66.json) y la [repetición](alta-v66b.json) de la compilación `index-Bb0zXjM3` en un Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-v65.json) y su [repetición](alta-v65b.json) en los mismos órdenes.
+
+Cada celda indica la primera serie y la repetición. Se cuentan los intervalos mayores de 16,77 ms. El peor segundo es la menor tasa observada en una ventana de un segundo.
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 119,25 / 120,01 | 112,82 / 119,75 | 10,4 / 10,4 | 18,1 / 10,5 | 7 / 0 | 0 / 1 |
+| Escaleritas · repetición | 119 / 119,99 | 107,4 / 119,76 | 10,7 / 10,3 | 18,2 / 10,4 | 10 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 119,97 / 120,01 | 118,81 / 119,75 | 10,3 / 10,3 | 13,2 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,34 / 119,99 | 118,29 / 119,76 | 10,3 / 10,3 | 13,8 / 10,4 | 0 / 0 | 0 / 1 |
+| Hoya del Enamorado · noche | 114,8 / 119,87 | 101,45 / 116,93 | 17,1 / 10,4 | 20,3 / 16,5 | 145 / 0 | 17 / 165 |
+| Pintor Felo Monzón · noche | 117,26 / 120,07 | 102,83 / 118,76 | 16,7 / 10,4 | 25,3 / 14,6 | 63 / 0 | 17 / 193 |
+| Hoya del Enamorado · atardecer | 108,06 / 119,97 | 78,65 / 118,77 | 18 / 10,4 | 26,3 / 14,7 | 336 / 0 | 167 / 362 |
+| Pintor Felo Monzón · atardecer | 119,92 / 119,84 | 114,41 / 114,46 | 10,4 / 10,4 | 18,6 / 25,6 | 5 / 4 | 365 / 183 |
+
+En la **primera serie**, durante 346,804 s se registraron 115,67 FPS de media y 78,65 en el peor segundo. De 40.115 intervalos, 566 superaron 16,77 ms, 0 superaron 33,43 ms y 0 pasaron de 50 ms. El máximo fue de 26,3 ms.
+
+En la **repetición**, durante 345,174 s se registraron 119,95 FPS de media y 114,46 en el peor segundo. De 41.403 intervalos, 4 superaron 16,77 ms, 0 superaron 33,43 ms y 0 pasaron de 50 ms. El máximo fue de 25,6 ms.
+
+No se enlazaron programas WebGL nuevos durante la marcha.
+
+La tasa mínima en una ventana de un segundo fue de 78,65 FPS en la primera serie y 114,46 en la segunda. Todas las salidas mantuvieron los 1920 × 1080. **570 de 81.518 intervalos (0,70 %) superaron 16,77 ms**, frente a 1.471 de 80.252 (1,83 %) en la revisión anterior. El máximo bajó de 241,9 a 26,3 ms. No hubo intervalos de más de 33,43 ms en estas pruebas.
+
+El resultado varió mucho entre las dos series. Hoya al atardecer pasó de 336 excesos a cero. Felo al atardecer registró cinco y cuatro. En los ocho arranques de la GC-23 hubo 17 excesos frente a dos en la revisión anterior. Los 17 se registraron en Escaleritas en la primera serie, con un máximo de 18,2 ms. La peor ventana de un segundo en la GC-23 fue de 107,4 FPS. Seguían activos otros procesos de vídeo o Chrome al comenzar las seis pruebas de la primera serie y parte de la segunda. No se puede atribuir toda la diferencia a los cambios del juego. Queda pendiente mantener la cadencia en recorridos largos y con distinta carga del sistema.
+
+### Colas en Felo y dos incorporaciones cerca de Hoya
+
+Se reprodujeron las mismas [48 salidas por versión](colas-v66.json) con tráfico alto y firme mojado. Se usaron 24 semillas en cada calle, a las 17:40. Durante 75 s, el turismo de referencia arrancó y se detuvo tres veces en su carril. El [ensayo](ingenieria.md#prueba-de-colas-e-incorporaciones) hizo 108.000 comprobaciones por versión a 30 Hz. Las cifras de separación son distancias entre carrocerías.
+
+| Salida | Seguidores por versión | Menor separación antes y ahora | Muestras de detención sin luces de freno antes y ahora | Pares de vehículos en contacto antes y ahora |
+|---|---:|---:|---:|---:|
+| Centro Comercial Siete Palmas | 24 | 1,993 / 2,214 m | 215 / 0 | 0 / 0 |
+| Hoya del Enamorado | 24 | 2,010 / 2,286 m | 413 / 0 | 2 / 0 |
+
+El simulador anterior dejaba de encender las luces de freno en 628 de 20.904 muestras con el seguidor casi parado a menos de 3,5 m del jugador detenido. La revisión mantuvo los frenos en las 18.951 muestras equivalentes. En Felo, con la semilla 1777, desapareció un doble encendido en menos de un tercio de segundo. Los seguidores observados fueron de los perfiles prudente, previsor y regular en Felo, y prudente y regular en Hoya. Queda por probar el perfil decidido en esas mismas colas.
+
+Las dos parejas que chocaron en la versión anterior estaban dentro del radio de simulación de la salida de Hoya. En Escaleritas, semilla 113, los turismos 3002 y 3299 llegaron a solaparse 0,618 m. El conductor que se incorpora desde el enlace corto se detuvo con las luces de freno durante 118 pasos, dejó pasar al otro y entró después. La menor separación durante el ensayo fue de **4,915 m**.
+
+En la incorporación desde Lomo La Plana a Lomo San Lázaro, semilla 3141, los turismos 4832 y 9019 se solapaban hasta 1,328 m. Anticipar un único enlace dejaba apenas 19 cm en una prueba intermedia. Al consultar también los tramos cortos anteriores, la separación mínima fue de **2,791 m**. El coche se detuvo ocho pasos y terminó la incorporación. Ambas situaciones quedan cubiertas por [pruebas de regresión](../tests/district-demand.test.ts).
+
+No se detectaron contactos de los vehículos simulados con el jugador o los peatones observados en ninguna de las dos versiones. No se incluyen todos los itinerarios a pie, las bicicletas ni las maniobras libres de un jugador.
+
+### Encuentros en superficie y travesía completa de la GC-23
+
+Se hicieron [cuatro recorridos con observadores](encuentros-v66.json) en las compilaciones de diagnóstico de la revisión `369baef`. La distancia y los mínimos se refieren a cada recorrido. Los tiempos incluyen la instrumentación y la maniobra de detención. No se añaden a la tabla de 16 salidas.
+
+| Ruta en Alta | Distancia | Peor segundo FPS | Máximo en ms | Peatones a 42 m como máximo | Menor distancia del seguidor al jugador |
+|---|---:|---:|---:|---:|---:|
+| Hoya al atardecer | 79 m | 92,61 | 49,8 | 5 | 2,290 m |
+| Felo al atardecer | 87 m | 89,79 | 43,4 | 2 | 2,240 m |
+| GC-23 hacia el norte de noche | 649 m | 96,97 | 18,7 | 1 | 20,711 m |
+| GC-23 hacia el sur de noche | 628 m | 100,12 | 18,3 | 0 | 19,811 m |
+
+Se revisaron 29.406 fotogramas, 7.438 pasos de circulación y 126 cambios entre las dos distancias de simulación. No se encontraron coches repetidos o desfasados, contactos con el jugador ni programas de sombreado enlazados en marcha. Los 288 apoyos comprobados en Hoya cayeron en la acera, de 17,94 a 18,06 mm por encima de la superficie y sin solapes con paredes.
+
+La travesía sur reveló **dos contactos en superficie sobre la GC-23**. Se [repitió la misma salida](ingenieria.md#localizar-contactos-en-la-travesía) con la sonda ampliada en `f5f0acb` y `369baef`. Ambas reprodujeron los mismos pasos, posiciones y penetraciones. En la rotonda Fernando Giménez Navarro el turismo 3002 se incorporó desde Escaleritas con el 2446 circulando por el anillo. Sus carrocerías se solaparon durante 30 pasos, hasta 1,529 m. En el paso sin semáforo de la avenida, el 6662 frenó tarde y la persona que cruzaba rozó el frontal ya detenido durante 113 muestras, hasta 0,050 m. Estos dos casos quedan fuera del ensayo anterior de colas.
+
+### Memoria al anochecer y validación de la iluminación
+
+En el M2 Max se ejecutó `node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs --trace-memory --memory-early` con salida en Hoya a las 22:38. Las [trazas](memoria-v66.json) separan los 36 s iniciales de perfilado de los costes de retirar las sondas. Se usó un proceso por salida. Los bytes asignados se estiman por muestreo de JavaScript y pueden incluir objetos que ya se han liberado.
+
+| Compilación | Intervalos completos | KiB asignados por intervalo | Recogidas menores | Máxima recogida en ms | Excesos de 16,77 ms | Máximo en ms | Máximo durante el cierre en ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Anterior | 4.319 | 741,0 | 110 | 0,991 | 2 | 17,5 | 50,1 |
+| Actual | 4.208 | 641,8 | 91 | 1,650 | 40 | 19,6 | 58,4 |
+| Anterior, segunda salida | 3.960 | 794,0 | 95 | 1,156 | 134 | 24,4 | 74,6 |
+| Actual, segunda salida | 3.698 | 690,8 | 78 | 1,444 | 226 | 33,5 | 74,0 |
+
+La estimación conjunta bajó de 766,3 a 664,8 KiB por intervalo (13,3 %). En la revisión hubo 169 recogidas menores frente a 205, con mayor duración máxima. No hubo recogidas mayores. Los excesos aumentaron y solo 16 de los 266 de la revisión coincidieron con una recogida menor. En la última salida la resolución adaptativa llegó a 1382 × 778. Las pausas más largas de cada ejecución coincidieron con el cierre del perfil. La pausa anterior de 241,9 ms en Hoya no se reprodujo en estas cuatro pruebas. **No se ha determinado su causa**.
+
+Antes de cerrar la revisión se descartó una variante que sustituía las cachés numéricas de Three.js por matrices de doble precisión. Alcanzó 993,6 KiB estimados por intervalo y 152 recogidas menores. Un prototipo que comprobaba los componentes repetidos antes de llamar a Three.js dio 620,5 KiB y 95 recogidas menores. En la versión final también se reutilizan las posiciones fijas de los pasos al consultar a qué distancia están los peatones.
+
+Para [comprobar la imagen](luces-v66.json) se renderizaron cuatro vistas a 1920 × 1080 con lluvia en Chrome. En Hoya se usaron la entrada y las viviendas de noche. En Felo, la fachada y la zona comercial al atardecer. Se repitió cada vista con la cámara desplazada y los focos atenuados. El [comparador](ingenieria.md#parámetros-de-luz-por-cámara) verificó el valor de cada una de las 41.645 llamadas omitidas de 56.352 comprobadas. En seis vistas coincidieron todos los píxeles HDR. En las dos vistas desplazadas de Felo cambiaron dos píxeles por imagen. Las repeticiones de control mostraron variaciones en dos y tres píxeles, respectivamente.
+
 ## Alta con los paseos de Hoya
 
 Se midió la [primera serie](alta-v65.json) y la [repetición](alta-v65b.json) de la compilación `index-DX4yJtz5` en un Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-v64.json) y su [repetición](alta-v64b.json) en los mismos órdenes.

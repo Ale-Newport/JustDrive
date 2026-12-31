@@ -26,6 +26,15 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Incorporaciones, colas e iluminación en Siete Palmas y Hoya
+
+Compilación web `index-Bb0zXjM3` del 31 de diciembre de 2026. Las aplicaciones de escritorio publicadas siguen en la 0.5.0.
+
+- **Rendimiento.** La [doble serie en Alta](docs/pruebas.md#alta-con-las-incorporaciones-y-el-frenado-en-cola) con lluvia y tráfico alto en el M2 Max mantuvo 1920 × 1080. El peor segundo fue de 78,65 FPS. De 81.518 intervalos, 570 superaron los 16,77 ms (0,70 % frente al 1,83 % anterior). El máximo fue de 26,3 ms. En la GC-23 hubo 17 excesos frente a dos antes, todos en Escaleritas. Se mantiene pendiente la cadencia estable con carga variable.
+- **Seguimiento.** En [48 salidas de prueba por versión](docs/pruebas.md#colas-en-felo-y-dos-incorporaciones-cerca-de-hoya) los seguidores frenan con mayor margen y mantienen las luces encendidas hasta arrancar. Se corrigieron dos contactos de incorporación cerca de Hoya en las semillas 113 y 3141. Queda por probar al conductor decidido en estas colas.
+- **Memoria e imagen.** En Hoya bajó un 13,3 % la asignación estimada por intervalo. En las [salidas instrumentadas](docs/pruebas.md#memoria-al-anochecer-y-validación-de-la-iluminación) hubo más intervalos largos. Sigue sin aislarse la pausa de 241,9 ms de la versión anterior. Se comprobó el resultado de omitir cambios de luz redundantes en ocho vistas HDR.
+- **Incidencias por resolver.** La [travesía de la GC-23](docs/pruebas.md#encuentros-en-superficie-y-travesía-completa-de-la-gc-23) en sentido sur detectó dos solapes en superficie que también se reprodujeron en la compilación anterior. Hay que anticipar el ceda de la rotonda Fernando Giménez Navarro y el frenado ante la persona que cruza la avenida de Escaleritas, y repetir la travesía con ambas correcciones.
+
 ### Paseantes de Hoya del Enamorado y sombras del tráfico
 
 Web del 31 de diciembre de 2026 con `index-DX4yJtz5`. Los instaladores de escritorio permanecen en la 0.5.0.

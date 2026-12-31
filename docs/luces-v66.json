@@ -1,0 +1,136 @@
+{
+  "commit": "369baef",
+  "width": 1920,
+  "height": 1080,
+  "target": "HDR",
+  "views": [
+    {
+      "name": "entradaHoya",
+      "offset": false,
+      "edge": 20021,
+      "calls": [
+        91,
+        91
+      ],
+      "fields": {
+        "calls": 3562,
+        "passed": 1246,
+        "skipped": 2316,
+        "changed": 0,
+        "unstable": 0
+      }
+    },
+    {
+      "name": "entradaHoya",
+      "offset": true,
+      "edge": 20021,
+      "calls": [
+        89,
+        89
+      ],
+      "fields": {
+        "calls": 3530,
+        "passed": 1246,
+        "skipped": 2284,
+        "changed": 0,
+        "unstable": 0
+      }
+    },
+    {
+      "name": "houses",
+      "offset": false,
+      "edge": 20021,
+      "calls": [
+        292,
+        292
+      ],
+      "fields": {
+        "calls": 7168,
+        "passed": 1766,
+        "skipped": 5402,
+        "changed": 0,
+        "unstable": 0
+      }
+    },
+    {
+      "name": "houses",
+      "offset": true,
+      "edge": 20021,
+      "calls": [
+        284,
+        284
+      ],
+      "fields": {
+        "calls": 6762,
+        "passed": 1606,
+        "skipped": 5156,
+        "changed": 0,
+        "unstable": 0
+      }
+    },
+    {
+      "name": "facade",
+      "offset": false,
+      "edge": 19416,
+      "calls": [
+        420,
+        420
+      ],
+      "fields": {
+        "calls": 9168,
+        "passed": 2215,
+        "skipped": 6953,
+        "changed": 0,
+        "unstable": 0
+      }
+    },
+    {
+      "name": "facade",
+      "offset": true,
+      "edge": 19416,
+      "calls": [
+        424,
+        424
+      ],
+      "fields": {
+        "calls": 9234,
+        "passed": 2214,
+        "skipped": 7020,
+        "changed": 2,
+        "unstable": 2
+      }
+    },
+    {
+      "name": "mall",
+      "offset": false,
+      "edge": 19417,
+      "calls": [
+        365,
+        365
+      ],
+      "fields": {
+        "calls": 8364,
+        "passed": 2206,
+        "skipped": 6158,
+        "changed": 0,
+        "unstable": 0
+      }
+    },
+    {
+      "name": "mall",
+      "offset": true,
+      "edge": 19417,
+      "calls": [
+        379,
+        379
+      ],
+      "fields": {
+        "calls": 8564,
+        "passed": 2208,
+        "skipped": 6356,
+        "changed": 2,
+        "unstable": 3
+      }
+    }
+  ]
+}

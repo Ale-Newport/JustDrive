@@ -1,0 +1,2112 @@
+{
+  "device": "Apple M2 Max",
+  "electron": "45.8.2",
+  "platform": "darwin",
+  "rainMm": 3,
+  "traffic": "alto",
+  "quality": "alta",
+  "args": "--moving --night --crawl --trace-programs --trace-memory --memory-early",
+  "columns": [
+    "startMs",
+    "intervalMs",
+    "cell",
+    "FunctionCall",
+    "MinorGC",
+    "MajorGC"
+  ],
+  "before": {
+    "commit": "f5f0acb",
+    "revision": "index-DX4yJtz5",
+    "runs": [
+      {
+        "id": "baseMem",
+        "seconds": 36.00969999992847,
+        "frames": 4319,
+        "mibAllocated": 3125.237419128418,
+        "kibPerFrame": 740.9685383624682,
+        "maxMs": 17.5,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0,
+        "slowWithMinor": 0,
+        "worstRows": [
+          [
+            27216.7,
+            17.5,
+            null,
+            14.887,
+            0,
+            0
+          ],
+          [
+            27471.7,
+            16.8,
+            null,
+            13.436,
+            0,
+            0
+          ],
+          [
+            642.8,
+            16.6,
+            null,
+            16.34,
+            0,
+            0
+          ],
+          [
+            12229.1,
+            16.1,
+            null,
+            7.983,
+            0,
+            0
+          ],
+          [
+            19006.2,
+            16,
+            null,
+            8.338,
+            0,
+            0
+          ],
+          [
+            11984.4,
+            15.3,
+            null,
+            5.62,
+            0,
+            0
+          ]
+        ],
+        "majorGC": 0,
+        "minorGC": 110,
+        "maxMinorMs": 0.991,
+        "memoryTrace": {
+          "startMs": 360.3000000238417,
+          "endMs": 36369.99999995231,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 3277048952,
+            "distant": 246203488,
+            "largestSelf": [
+              [
+                "n1",
+                624717768
+              ],
+              [
+                "e1",
+                219817824
+              ],
+              [
+                "height",
+                217720840
+              ],
+              [
+                "pedestrians",
+                104345228
+              ],
+              [
+                "setValue",
+                97653112
+              ],
+              [
+                "update",
+                96480380
+              ],
+              [
+                "C_",
+                95686944
+              ],
+              [
+                "locate",
+                71049636
+              ],
+              [
+                "getParameters",
+                66300104
+              ],
+              [
+                "surfaceHeight",
+                65541016
+              ],
+              [
+                "shapeRow",
+                65276844
+              ],
+              [
+                "strand",
+                63705840
+              ],
+              [
+                "(anonymous)",
+                60956856
+              ],
+              [
+                "move",
+                60566768
+              ],
+              [
+                "r",
+                57674448
+              ],
+              [
+                "refreshFogUniforms",
+                52562304
+              ],
+              [
+                "hypot",
+                50858244
+              ],
+              [
+                "Dr",
+                47461876
+              ],
+              [
+                "po",
+                43653156
+              ],
+              [
+                "project",
+                41551848
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 110,
+              "longest": [
+                {
+                  "ms": 35256.507,
+                  "durationMs": 0.991,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 17486.086,
+                  "durationMs": 0.906,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 5286.6,
+                  "durationMs": 0.903,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 1994.952,
+                  "durationMs": 0.883,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 32024.798,
+                  "durationMs": 0.864,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 12432,
+              "longest": [
+                {
+                  "ms": 618.313,
+                  "durationMs": 14.084,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 27224.372,
+                  "durationMs": 12.689,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 13608.637,
+                  "durationMs": 11.734,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 2106.606,
+                  "durationMs": 11.712,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 1241.353,
+                  "durationMs": 11.13,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "cleanup": {
+          "windows": [
+            {
+              "operation": "trace",
+              "from": 36369.99999995231,
+              "to": 40292.39999992847
+            },
+            {
+              "operation": "heap",
+              "from": 40292.39999992847,
+              "to": 40392.80000002384
+            },
+            {
+              "operation": "summary",
+              "from": 40392.80000002384,
+              "to": 40414.30000002384
+            }
+          ],
+          "count": 478,
+          "longest": 50.1,
+          "slow": [
+            {
+              "startMs": 38995.5,
+              "duration": 17.7,
+              "overlapMs": {
+                "trace": 17.7
+              }
+            },
+            {
+              "startMs": 40296.5,
+              "duration": 50.1,
+              "overlapMs": {
+                "heap": 50.1
+              }
+            },
+            {
+              "startMs": 40346.6,
+              "duration": 16.9,
+              "overlapMs": {
+                "heap": 16.9
+              }
+            }
+          ]
+        },
+        "continuous": {
+          "worst": {
+            "startMs": 40285.8,
+            "endMs": 41288.8,
+            "frames": 114
+          },
+          "peaks": [
+            {
+              "startMs": 40296.5,
+              "ms": 50.1
+            },
+            {
+              "startMs": 38995.5,
+              "ms": 17.7
+            },
+            {
+              "startMs": 27216.7,
+              "ms": 17.5
+            },
+            {
+              "startMs": 40346.6,
+              "ms": 16.9
+            },
+            {
+              "startMs": 27471.7,
+              "ms": 16.8
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8966,
+          "seconds": 74.879,
+          "rate": 119.74,
+          "minRate": 113.66,
+          "p95": 10.1,
+          "p99": 10.4,
+          "longest": 50.1,
+          "overBudget": 5,
+          "over33": 1,
+          "over50": 1
+        },
+        "afterStart": 0
+      },
+      {
+        "id": "base2",
+        "seconds": 36.011299999952314,
+        "frames": 3960,
+        "mibAllocated": 3070.3935890197754,
+        "kibPerFrame": 793.9603624131944,
+        "maxMs": 24.4,
+        "overBudget": 134,
+        "over33": 0,
+        "over50": 0,
+        "slowWithMinor": 16,
+        "worstRows": [
+          [
+            10417.6,
+            24.4,
+            null,
+            23.3,
+            0,
+            0
+          ],
+          [
+            26530.2,
+            21.2,
+            null,
+            13.834,
+            0,
+            0
+          ],
+          [
+            7115.4,
+            19.2,
+            null,
+            13.262,
+            0.94,
+            0
+          ],
+          [
+            2916,
+            18.6,
+            null,
+            11.767,
+            0,
+            0
+          ],
+          [
+            21740.3,
+            18.6,
+            null,
+            18.196,
+            0,
+            0
+          ],
+          [
+            2215.9,
+            18.5,
+            null,
+            18.327,
+            0,
+            0
+          ]
+        ],
+        "majorGC": 0,
+        "minorGC": 95,
+        "maxMinorMs": 1.156,
+        "memoryTrace": {
+          "startMs": 389.8000000000002,
+          "endMs": 36401.09999995232,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 3219541028,
+            "distant": 254851452,
+            "largestSelf": [
+              [
+                "n1",
+                620392200
+              ],
+              [
+                "e1",
+                223759580
+              ],
+              [
+                "height",
+                205923608
+              ],
+              [
+                "pedestrians",
+                105131784
+              ],
+              [
+                "setValue",
+                94769400
+              ],
+              [
+                "update",
+                90843380
+              ],
+              [
+                "C_",
+                88477656
+              ],
+              [
+                "locate",
+                80352944
+              ],
+              [
+                "shapeRow",
+                60440844
+              ],
+              [
+                "surfaceHeight",
+                59936556
+              ],
+              [
+                "getParameters",
+                59653328
+              ],
+              [
+                "(anonymous)",
+                59120924
+              ],
+              [
+                "strand",
+                58200400
+              ],
+              [
+                "r",
+                57674328
+              ],
+              [
+                "refreshFogUniforms",
+                55584300
+              ],
+              [
+                "move",
+                54536496
+              ],
+              [
+                "hypot",
+                49678636
+              ],
+              [
+                "po",
+                47454372
+              ],
+              [
+                "positionOn",
+                44442664
+              ],
+              [
+                "Dr",
+                39727792
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 95,
+              "longest": [
+                {
+                  "ms": 1287.617,
+                  "durationMs": 1.156,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 11207.249,
+                  "durationMs": 1.046,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 32044.075,
+                  "durationMs": 1.005,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 30800.47,
+                  "durationMs": 0.995,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 5150.386,
+                  "durationMs": 0.99,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 11348,
+              "longest": [
+                {
+                  "ms": 10426.25,
+                  "durationMs": 21.731,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 10378.112,
+                  "durationMs": 19.96,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 25393.21,
+                  "durationMs": 18.353,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 27490.685,
+                  "durationMs": 18.217,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 27743.973,
+                  "durationMs": 17.926,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "cleanup": {
+          "windows": [
+            {
+              "operation": "trace",
+              "from": 36401.09999995232,
+              "to": 41760.09999995232
+            },
+            {
+              "operation": "heap",
+              "from": 41760.09999995232,
+              "to": 41903.99999992848
+            },
+            {
+              "operation": "summary",
+              "from": 41903.99999992848,
+              "to": 41925.49999992848
+            }
+          ],
+          "count": 616,
+          "longest": 74.6,
+          "slow": [
+            {
+              "startMs": 37609.2,
+              "duration": 16.9,
+              "overlapMs": {
+                "trace": 16.9
+              }
+            },
+            {
+              "startMs": 37900.6,
+              "duration": 16.9,
+              "overlapMs": {
+                "trace": 16.9
+              }
+            },
+            {
+              "startMs": 37965.8,
+              "duration": 18.4,
+              "overlapMs": {
+                "trace": 18.4
+              }
+            },
+            {
+              "startMs": 38082.5,
+              "duration": 17,
+              "overlapMs": {
+                "trace": 17
+              }
+            },
+            {
+              "startMs": 39200.5,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 39809.1,
+              "duration": 16.8,
+              "overlapMs": {
+                "trace": 16.8
+              }
+            },
+            {
+              "startMs": 40016.5,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 41499.2,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 41624.2,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 41732.5,
+              "duration": 17,
+              "overlapMs": {
+                "trace": 17
+              }
+            },
+            {
+              "startMs": 41767.3,
+              "duration": 74.6,
+              "overlapMs": {
+                "heap": 74.6
+              }
+            }
+          ]
+        },
+        "continuous": {
+          "worst": {
+            "startMs": 61012.5,
+            "endMs": 62013.5,
+            "frames": 91
+          },
+          "peaks": [
+            {
+              "startMs": 41767.3,
+              "ms": 74.6
+            },
+            {
+              "startMs": 10417.6,
+              "ms": 24.4
+            },
+            {
+              "startMs": 58334.5,
+              "ms": 21.9
+            },
+            {
+              "startMs": 26530.2,
+              "ms": 21.2
+            },
+            {
+              "startMs": 7115.4,
+              "ms": 19.2
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 8870,
+          "seconds": 79.579,
+          "rate": 111.46,
+          "minRate": 90.91,
+          "p95": 16.3,
+          "p99": 17.5,
+          "longest": 74.6,
+          "overBudget": 237,
+          "over33": 1,
+          "over50": 1
+        },
+        "afterStart": 0
+      }
+    ]
+  },
+  "after": {
+    "commit": "369baef",
+    "revision": "index-Bb0zXjM3",
+    "runs": [
+      {
+        "id": "new1",
+        "seconds": 36.008699999928474,
+        "frames": 4208,
+        "mibAllocated": 2637.5904655456543,
+        "kibPerFrame": 641.847109486395,
+        "maxMs": 19.6,
+        "overBudget": 40,
+        "over33": 0,
+        "over50": 0,
+        "slowWithMinor": 3,
+        "worstRows": [
+          [
+            26360.1,
+            19.6,
+            null,
+            14.124,
+            0,
+            0
+          ],
+          [
+            10777.5,
+            19.3,
+            null,
+            16.238,
+            0,
+            0
+          ],
+          [
+            24124.3,
+            18.7,
+            null,
+            12.007,
+            0,
+            0
+          ],
+          [
+            28003.5,
+            18.7,
+            null,
+            18.518,
+            0,
+            0
+          ],
+          [
+            28253.4,
+            18.7,
+            null,
+            14.86,
+            0,
+            0
+          ],
+          [
+            2116,
+            18.3,
+            null,
+            17.067,
+            0,
+            0
+          ]
+        ],
+        "majorGC": 0,
+        "minorGC": 91,
+        "maxMinorMs": 1.65,
+        "memoryTrace": {
+          "startMs": 446.5000000476839,
+          "endMs": 36455.19999997616,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 2765714060,
+            "distant": 252101936,
+            "largestSelf": [
+              [
+                "n1",
+                463130712
+              ],
+              [
+                "height",
+                206972304
+              ],
+              [
+                "update",
+                99627820
+              ],
+              [
+                "setValue",
+                90968148
+              ],
+              [
+                "C_",
+                88870884
+              ],
+              [
+                "locate",
+                76423196
+              ],
+              [
+                "surfaceHeight",
+                64893376
+              ],
+              [
+                "getParameters",
+                59526916
+              ],
+              [
+                "strand",
+                59380120
+              ],
+              [
+                "(anonymous)",
+                58465816
+              ],
+              [
+                "refreshFogUniforms",
+                56887860
+              ],
+              [
+                "move",
+                56502364
+              ],
+              [
+                "shapeRow",
+                56363544
+              ],
+              [
+                "r",
+                54266328
+              ],
+              [
+                "po",
+                45881024
+              ],
+              [
+                "Dr",
+                44577692
+              ],
+              [
+                "yD",
+                42731472
+              ],
+              [
+                "hypot",
+                41944932
+              ],
+              [
+                "positionOn",
+                39461456
+              ],
+              [
+                "project",
+                37750632
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 91,
+              "longest": [
+                {
+                  "ms": 2437.543,
+                  "durationMs": 1.65,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 28166.799,
+                  "durationMs": 1.412,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 32111.579,
+                  "durationMs": 1.315,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 25901.977,
+                  "durationMs": 1.097,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 32556.426,
+                  "durationMs": 1.068,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 12078,
+              "longest": [
+                {
+                  "ms": 26214.23,
+                  "durationMs": 20.683,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 27596.697,
+                  "durationMs": 18.232,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 28696.953,
+                  "durationMs": 16.554,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 27978.15,
+                  "durationMs": 16.487,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 26655.34,
+                  "durationMs": 16.178,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "cleanup": {
+          "windows": [
+            {
+              "operation": "trace",
+              "from": 36455.19999997616,
+              "to": 39413.00000004769
+            },
+            {
+              "operation": "heap",
+              "from": 39413.00000004769,
+              "to": 39511.400000023845
+            },
+            {
+              "operation": "summary",
+              "from": 39511.400000023845,
+              "to": 39527.50000004769
+            }
+          ],
+          "count": 364,
+          "longest": 58.4,
+          "slow": [
+            {
+              "startMs": 39421.7,
+              "duration": 58.4,
+              "overlapMs": {
+                "heap": 58.4
+              }
+            }
+          ]
+        },
+        "continuous": {
+          "worst": {
+            "startMs": 27270.4,
+            "endMs": 28272.1,
+            "frames": 104
+          },
+          "peaks": [
+            {
+              "startMs": 39421.7,
+              "ms": 58.4
+            },
+            {
+              "startMs": 26360.1,
+              "ms": 19.6
+            },
+            {
+              "startMs": 10777.5,
+              "ms": 19.3
+            },
+            {
+              "startMs": 28003.5,
+              "ms": 18.7
+            },
+            {
+              "startMs": 28253.4,
+              "ms": 18.7
+            }
+          ],
+          "sizes": [
+            "1920x1080"
+          ],
+          "frames": 9006,
+          "seconds": 76.288,
+          "rate": 118.05,
+          "minRate": 103.82,
+          "p95": 10.2,
+          "p99": 16.5,
+          "longest": 58.4,
+          "overBudget": 55,
+          "over33": 1,
+          "over50": 1
+        },
+        "afterStart": 0
+      },
+      {
+        "id": "new2",
+        "seconds": 36.010700000047684,
+        "frames": 3698,
+        "mibAllocated": 2494.8696823120117,
+        "kibPerFrame": 690.845471792185,
+        "maxMs": 33.5,
+        "overBudget": 226,
+        "over33": 1,
+        "over50": 0,
+        "slowWithMinor": 13,
+        "worstRows": [
+          [
+            567.6,
+            33.5,
+            null,
+            32.93,
+            0,
+            0
+          ],
+          [
+            645.9,
+            31.4,
+            null,
+            30.952,
+            0,
+            0
+          ],
+          [
+            17360.3,
+            29.1,
+            null,
+            21.946,
+            0,
+            0
+          ],
+          [
+            5393.3,
+            25.3,
+            null,
+            19.352,
+            0,
+            0
+          ],
+          [
+            542.6,
+            25,
+            null,
+            24.754,
+            0,
+            0
+          ],
+          [
+            7347.5,
+            24.9,
+            null,
+            24.603,
+            1.037,
+            0
+          ]
+        ],
+        "majorGC": 0,
+        "minorGC": 78,
+        "maxMinorMs": 1.444,
+        "memoryTrace": {
+          "startMs": 497.7000000000007,
+          "endMs": 36508.40000004768,
+          "allocations": {
+            "intervalBytes": 131072,
+            "total": 2616060472,
+            "distant": 230205280,
+            "largestSelf": [
+              [
+                "n1",
+                434392532
+              ],
+              [
+                "height",
+                186393076
+              ],
+              [
+                "setValue",
+                95041392
+              ],
+              [
+                "update",
+                89692256
+              ],
+              [
+                "C_",
+                83627772
+              ],
+              [
+                "locate",
+                70259728
+              ],
+              [
+                "surfaceHeight",
+                59904440
+              ],
+              [
+                "(anonymous)",
+                57679244
+              ],
+              [
+                "shapeRow",
+                56887848
+              ],
+              [
+                "getParameters",
+                55149572
+              ],
+              [
+                "move",
+                52177156
+              ],
+              [
+                "refreshFogUniforms",
+                49940724
+              ],
+              [
+                "strand",
+                49549020
+              ],
+              [
+                "r",
+                49285596
+              ],
+              [
+                "po",
+                46405924
+              ],
+              [
+                "hypot",
+                40634284
+              ],
+              [
+                "positionOn",
+                39853988
+              ],
+              [
+                "yD",
+                38274804
+              ],
+              [
+                "Dr",
+                36581156
+              ],
+              [
+                "project",
+                35522124
+              ]
+            ]
+          },
+          "events": {
+            "MinorGC": {
+              "count": 78,
+              "longest": [
+                {
+                  "ms": 17138.418,
+                  "durationMs": 1.444,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 7875.775,
+                  "durationMs": 1.412,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 6765.159,
+                  "durationMs": 1.402,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 5173.174,
+                  "durationMs": 1.15,
+                  "type": "MinorGC"
+                },
+                {
+                  "ms": 10323.943,
+                  "durationMs": 1.06,
+                  "type": "MinorGC"
+                }
+              ]
+            },
+            "MajorGC": {
+              "count": 0,
+              "longest": []
+            },
+            "FunctionCall": {
+              "count": 10578,
+              "longest": [
+                {
+                  "ms": 454.614,
+                  "durationMs": 42.474,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 647.938,
+                  "durationMs": 35.42,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 573.026,
+                  "durationMs": 31.225,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 7877.274,
+                  "durationMs": 23.921,
+                  "type": "FunctionCall"
+                },
+                {
+                  "ms": 624.521,
+                  "durationMs": 22.947,
+                  "type": "FunctionCall"
+                }
+              ]
+            }
+          }
+        },
+        "cleanup": {
+          "windows": [
+            {
+              "operation": "trace",
+              "from": 36508.40000004768,
+              "to": 41596.99999995231
+            },
+            {
+              "operation": "heap",
+              "from": 41596.99999995231,
+              "to": 41733.99999995231
+            },
+            {
+              "operation": "summary",
+              "from": 41733.99999995231,
+              "to": 41751.599999976155
+            }
+          ],
+          "count": 557,
+          "longest": 74,
+          "slow": [
+            {
+              "startMs": 36520.7,
+              "duration": 17.8,
+              "overlapMs": {
+                "trace": 17.8
+              }
+            },
+            {
+              "startMs": 36764.2,
+              "duration": 16.8,
+              "overlapMs": {
+                "trace": 16.8
+              }
+            },
+            {
+              "startMs": 36975.9,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 37017.4,
+              "duration": 17.2,
+              "overlapMs": {
+                "trace": 17.2
+              }
+            },
+            {
+              "startMs": 37199.9,
+              "duration": 17.6,
+              "overlapMs": {
+                "trace": 17.6
+              }
+            },
+            {
+              "startMs": 37441.8,
+              "duration": 18.2,
+              "overlapMs": {
+                "trace": 18.2
+              }
+            },
+            {
+              "startMs": 37768.1,
+              "duration": 16.8,
+              "overlapMs": {
+                "trace": 16.8
+              }
+            },
+            {
+              "startMs": 37999.9,
+              "duration": 17.9,
+              "overlapMs": {
+                "trace": 17.9
+              }
+            },
+            {
+              "startMs": 38034.4,
+              "duration": 17.1,
+              "overlapMs": {
+                "trace": 17.1
+              }
+            },
+            {
+              "startMs": 38184.7,
+              "duration": 17.1,
+              "overlapMs": {
+                "trace": 17.1
+              }
+            },
+            {
+              "startMs": 38251.2,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 38491.6,
+              "duration": 18.1,
+              "overlapMs": {
+                "trace": 18.1
+              }
+            },
+            {
+              "startMs": 38576.3,
+              "duration": 16.8,
+              "overlapMs": {
+                "trace": 16.8
+              }
+            },
+            {
+              "startMs": 38634.5,
+              "duration": 17,
+              "overlapMs": {
+                "trace": 17
+              }
+            },
+            {
+              "startMs": 38676,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 38758.2,
+              "duration": 18.4,
+              "overlapMs": {
+                "trace": 18.4
+              }
+            },
+            {
+              "startMs": 38940.8,
+              "duration": 18.7,
+              "overlapMs": {
+                "trace": 18.7
+              }
+            },
+            {
+              "startMs": 39016.8,
+              "duration": 18,
+              "overlapMs": {
+                "trace": 18
+              }
+            },
+            {
+              "startMs": 39233.3,
+              "duration": 18.4,
+              "overlapMs": {
+                "trace": 18.4
+              }
+            },
+            {
+              "startMs": 39275.9,
+              "duration": 17.2,
+              "overlapMs": {
+                "trace": 17.2
+              }
+            },
+            {
+              "startMs": 39800.5,
+              "duration": 17.8,
+              "overlapMs": {
+                "trace": 17.8
+              }
+            },
+            {
+              "startMs": 39983.4,
+              "duration": 18.4,
+              "overlapMs": {
+                "trace": 18.4
+              }
+            },
+            {
+              "startMs": 40017.6,
+              "duration": 17.2,
+              "overlapMs": {
+                "trace": 17.2
+              }
+            },
+            {
+              "startMs": 40043.2,
+              "duration": 16.8,
+              "overlapMs": {
+                "trace": 16.8
+              }
+            },
+            {
+              "startMs": 40438.3,
+              "duration": 17.3,
+              "overlapMs": {
+                "trace": 17.3
+              }
+            },
+            {
+              "startMs": 40597.9,
+              "duration": 16.9,
+              "overlapMs": {
+                "trace": 16.9
+              }
+            },
+            {
+              "startMs": 41605.9,
+              "duration": 74,
+              "overlapMs": {
+                "heap": 74
+              }
+            },
+            {
+              "startMs": 41679.9,
+              "duration": 17.8,
+              "overlapMs": {
+                "heap": 17.8
+              }
+            }
+          ]
+        },
+        "continuous": {
+          "worst": {
+            "startMs": 0,
+            "endMs": 1000.7,
+            "frames": 57
+          },
+          "peaks": [
+            {
+              "startMs": 41605.9,
+              "ms": 74
+            },
+            {
+              "startMs": 62.5,
+              "ms": 50
+            },
+            {
+              "startMs": 205.6,
+              "ms": 44.8
+            },
+            {
+              "startMs": 408.9,
+              "ms": 41.1
+            },
+            {
+              "startMs": 291.1,
+              "ms": 40.9
+            }
+          ],
+          "sizes": [
+            "1536x864",
+            "1382x778",
+            "1728x972",
+            "1920x1080"
+          ],
+          "frames": 8173,
+          "seconds": 78.833,
+          "rate": 103.67,
+          "minRate": 56.96,
+          "p95": 16.8,
+          "p99": 18.3,
+          "longest": 74,
+          "overBudget": 464,
+          "over33": 11,
+          "over50": 1
+        },
+        "afterStart": 0
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "id": "typedMem",
+      "seconds": 36.0095,
+      "frames": 4327,
+      "mibAllocated": 4198.534469604492,
+      "kibPerFrame": 993.5981735324706,
+      "maxMs": 10.9,
+      "overBudget": 0,
+      "over33": 0,
+      "over50": 0,
+      "slowWithMinor": 0,
+      "worstRows": [
+        [
+          8266.7,
+          10.9,
+          null,
+          6.364,
+          0.601,
+          0
+        ],
+        [
+          8250.4,
+          10.5,
+          null,
+          7.103,
+          0,
+          0
+        ],
+        [
+          2431.7,
+          10.4,
+          null,
+          8.604,
+          0,
+          0
+        ],
+        [
+          2656.7,
+          10.4,
+          null,
+          6.876,
+          0,
+          0
+        ],
+        [
+          2723.4,
+          10.4,
+          null,
+          5.861,
+          0,
+          0
+        ],
+        [
+          2956.7,
+          10.4,
+          null,
+          5.436,
+          0,
+          0
+        ]
+      ],
+      "majorGC": 0,
+      "minorGC": 152,
+      "maxMinorMs": 0.856,
+      "memoryTrace": {
+        "startMs": 349.60000000000036,
+        "endMs": 36359.1,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 4402482480,
+          "distant": 245683740,
+          "largestSelf": [
+            [
+              "n1",
+              816747840
+            ],
+            [
+              "o1",
+              799714044
+            ],
+            [
+              "e1",
+              226242864
+            ],
+            [
+              "height",
+              204219940
+            ],
+            [
+              "a1",
+              193733304
+            ],
+            [
+              "pedestrians",
+              101854324
+            ],
+            [
+              "setValue",
+              96473412
+            ],
+            [
+              "update",
+              96217876
+            ],
+            [
+              "C_",
+              87822264
+            ],
+            [
+              "locate",
+              73284864
+            ],
+            [
+              "surfaceHeight",
+              66065316
+            ],
+            [
+              "getParameters",
+              65628000
+            ],
+            [
+              "strand",
+              57807120
+            ],
+            [
+              "(anonymous)",
+              56106704
+            ],
+            [
+              "shapeRow",
+              55446112
+            ],
+            [
+              "refreshFogUniforms",
+              55183848
+            ],
+            [
+              "r",
+              54928704
+            ],
+            [
+              "move",
+              54798084
+            ],
+            [
+              "hypot",
+              48367764
+            ],
+            [
+              "Dr",
+              46282988
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 152,
+            "longest": [
+              {
+                "ms": 1422.34,
+                "durationMs": 0.856,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 11859.054,
+                "durationMs": 0.805,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 13402.866,
+                "durationMs": 0.767,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 4813.49,
+                "durationMs": 0.745,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 14333.431,
+                "durationMs": 0.744,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12580,
+            "longest": [
+              {
+                "ms": 12596.068,
+                "durationMs": 9.124,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 541.805,
+                "durationMs": 9.034,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 33195.972,
+                "durationMs": 8.981,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 3800.186,
+                "durationMs": 8.884,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 35594.438,
+                "durationMs": 8.856,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      },
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 36359.1,
+            "to": 39034.399999952315
+          },
+          {
+            "operation": "heap",
+            "from": 39034.399999952315,
+            "to": 39134.69999990463
+          },
+          {
+            "operation": "summary",
+            "from": 39134.69999990463,
+            "to": 39144.79999992847
+          }
+        ],
+        "count": 329,
+        "longest": 59.8,
+        "slow": [
+          {
+            "startMs": 39036.1,
+            "duration": 59.8,
+            "overlapMs": {
+              "heap": 59.8
+            }
+          }
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 38944.2,
+          "endMs": 39946.2,
+          "frames": 114
+        },
+        "peaks": [
+          {
+            "startMs": 39036.1,
+            "ms": 59.8
+          },
+          {
+            "startMs": 72291.6,
+            "ms": 23.4
+          },
+          {
+            "startMs": 72325.2,
+            "ms": 16.5
+          },
+          {
+            "startMs": 44949,
+            "ms": 11.8
+          },
+          {
+            "startMs": 8266.7,
+            "ms": 10.9
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8811,
+        "seconds": 73.434,
+        "rate": 119.99,
+        "minRate": 113.77,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 59.8,
+        "overBudget": 2,
+        "over33": 1,
+        "over50": 1
+      },
+      "afterStart": 0
+    },
+    {
+      "id": "gatedMem",
+      "seconds": 36.010199999928474,
+      "frames": 4313,
+      "mibAllocated": 2613.4485473632812,
+      "kibPerFrame": 620.4895229538604,
+      "maxMs": 19,
+      "overBudget": 5,
+      "over33": 0,
+      "over50": 0,
+      "slowWithMinor": 0,
+      "worstRows": [
+        [
+          36692.9,
+          19,
+          null,
+          18.819,
+          0,
+          0
+        ],
+        [
+          23369.6,
+          17.9,
+          null,
+          6.186,
+          0,
+          0
+        ],
+        [
+          36627.8,
+          17.8,
+          null,
+          17.627,
+          0,
+          0
+        ],
+        [
+          36536.7,
+          17.6,
+          null,
+          14.602,
+          0,
+          0
+        ],
+        [
+          36645.6,
+          16.8,
+          null,
+          16.577,
+          0,
+          0
+        ],
+        [
+          36554.3,
+          16.6,
+          null,
+          16.422,
+          0,
+          0
+        ]
+      ],
+      "majorGC": 0,
+      "minorGC": 95,
+      "maxMinorMs": 1.579,
+      "memoryTrace": {
+        "startMs": 1073.6999999999998,
+        "endMs": 37083.89999992847,
+        "allocations": {
+          "intervalBytes": 131072,
+          "total": 2740399424,
+          "distant": 249476572,
+          "largestSelf": [
+            [
+              "n1",
+              445667424
+            ],
+            [
+              "height",
+              106566624
+            ],
+            [
+              "C_",
+              92409996
+            ],
+            [
+              "update",
+              91763328
+            ],
+            [
+              "setValue",
+              91230300
+            ],
+            [
+              "pedestrians",
+              90056772
+            ],
+            [
+              "locate",
+              72226596
+            ],
+            [
+              "surfaceHeight",
+              61608480
+            ],
+            [
+              "shapeRow",
+              60558036
+            ],
+            [
+              "(anonymous)",
+              59252048
+            ],
+            [
+              "strand",
+              56103080
+            ],
+            [
+              "r",
+              55971308
+            ],
+            [
+              "getParameters",
+              55824088
+            ],
+            [
+              "move",
+              55192196
+            ],
+            [
+              "refreshFogUniforms",
+              49809648
+            ],
+            [
+              "hypot",
+              48236664
+            ],
+            [
+              "groundHeight",
+              46794840
+            ],
+            [
+              "Dr",
+              44183644
+            ],
+            [
+              "po",
+              43128628
+            ],
+            [
+              "t",
+              42731460
+            ]
+          ]
+        },
+        "events": {
+          "MinorGC": {
+            "count": 95,
+            "longest": [
+              {
+                "ms": 1538.359,
+                "durationMs": 1.579,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 1812.691,
+                "durationMs": 0.886,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 5072.438,
+                "durationMs": 0.789,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 1271.733,
+                "durationMs": 0.746,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 5423.531,
+                "durationMs": 0.746,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 12368,
+            "longest": [
+              {
+                "ms": 36554.705,
+                "durationMs": 17.788,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 36647.909,
+                "durationMs": 16.162,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 36664.283,
+                "durationMs": 14.93,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 36610.792,
+                "durationMs": 13.588,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 2757.63,
+                "durationMs": 13.346,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        }
+      },
+      "cleanup": {
+        "windows": [
+          {
+            "operation": "trace",
+            "from": 37083.89999992847,
+            "to": 39768.39999992847
+          },
+          {
+            "operation": "heap",
+            "from": 39768.39999992847,
+            "to": 39856.99999995231
+          },
+          {
+            "operation": "summary",
+            "from": 39856.99999995231,
+            "to": 39864.99999995231
+          }
+        ],
+        "count": 317,
+        "longest": 50.1,
+        "slow": [
+          {
+            "startMs": 39420.6,
+            "duration": 17.1,
+            "overlapMs": {
+              "trace": 17.1
+            }
+          },
+          {
+            "startMs": 39494.1,
+            "duration": 17.8,
+            "overlapMs": {
+              "trace": 17.8
+            }
+          },
+          {
+            "startMs": 39560.7,
+            "duration": 16.8,
+            "overlapMs": {
+              "trace": 16.8
+            }
+          },
+          {
+            "startMs": 39577.5,
+            "duration": 18.4,
+            "overlapMs": {
+              "trace": 18.4
+            }
+          },
+          {
+            "startMs": 39774.7,
+            "duration": 50.1,
+            "overlapMs": {
+              "heap": 50.1
+            }
+          },
+          {
+            "startMs": 39833.1,
+            "duration": 16.8,
+            "overlapMs": {
+              "heap": 16.8
+            }
+          }
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 60141.7,
+          "endMs": 61141.8,
+          "frames": 99
+        },
+        "peaks": [
+          {
+            "startMs": 39774.7,
+            "ms": 50.1
+          },
+          {
+            "startMs": 62248.7,
+            "ms": 39.2
+          },
+          {
+            "startMs": 62207.2,
+            "ms": 24.3
+          },
+          {
+            "startMs": 36692.9,
+            "ms": 19
+          },
+          {
+            "startMs": 39577.5,
+            "ms": 18.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8772,
+        "seconds": 73.994,
+        "rate": 118.55,
+        "minRate": 98.99,
+        "p95": 10.3,
+        "p99": 15.7,
+        "longest": 50.1,
+        "overBudget": 33,
+        "over33": 2,
+        "over50": 1
+      },
+      "afterStart": 0
+    }
+  ]
+}

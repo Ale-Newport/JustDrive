@@ -1591,6 +1591,33 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Localizar contactos en la travesía
+
+```sh
+node tools/benchmark-desktop.mjs --gc23-south --through --night --trace-flow --trace-programs
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-flow --trace-programs
+node --test tools/flow-trace.test.mjs
+```
+
+El [controlador](../tools/corridor.mjs) mueve volante y pedales. La [sonda de circulación](../tools/flow-trace.mjs) de la compilación temporal conserva en `flow.incidents` el primer y último paso con contacto, la cantidad de muestras y la pose de ambos participantes cuando se produjo la mayor penetración. La pareja puede haberse separado entre muestras. La identidad de la persona en pasos sin identificador se aproxima por su estilo, que se puede repetir. Conviene verificar también coordenadas y hora de cruce.
+
+Las comprobaciones de vehículos se hacen en cada paso a 30 Hz, con la geometría de cada modelo y el filtro de nivel del simulador. Se usa una caja de 39 × 46 cm para los peatones próximos al jugador, una vez por paso visible. Un solape registrado en el recorrido del paso inferior puede producirse entre dos agentes de la calle de arriba. Hay que comprobar sus tramos en el grafo antes de atribuirlo a la circulación del túnel. En [el control anterior y posterior](encuentros-v66.json) se aplicó la misma sonda a ambas versiones.
+
+## Prueba de colas e incorporaciones
+
+```sh
+node --import tsx tools/district-queues.mjs --strict
+node --import tsx tools/district-queues.mjs 17 113 1777 3141 --trace
+```
+
+[El ensayo](../tools/district-queues.mjs) usa la red, los circuitos y la circulación a 30 Hz. Parte de la posición del Centro Comercial Siete Palmas y de la salida inicial de Hoya. El jugador sigue el carril y arranca a los 8, 33 y 58 s hasta 9 km/h. Frena hasta pararse a los 20, 45 y 70 s. Se impone el mismo movimiento en las dos versiones para comprobar las decisiones de los demás participantes. Se cuentan solapes de las huellas orientadas a la misma altura, incluidos los autobuses activos, y los contactos del tráfico con los peatones de los dos controladores de la avenida y del paso del parque. Se registra por separado el contacto con el jugador. La opción `--trace` imprime el avance, la velocidad, la distancia, las luces de freno y la espera del seguidor.
+
+La medida del seguidor se limita a menos de 6 m de separación, un desplazamiento lateral máximo de 1,70 m y un coseno de diferencia de rumbo de al menos 0,94. Se cuenta como espera próxima una separación menor de 3,5 m, jugador parado y seguidor por debajo de 0,05 m/s. Se comprueba que mantenga los pilotos de freno y no haya dos encendidos en menos de diez pasos consecutivos. Con `--strict` también se comprueba que, en las semillas 113 y 3141, el coche que cede llegue a detenerse con los pilotos encendidos y complete la incorporación detrás del que tiene preferencia.
+
+En [la circulación del barrio](../core/traffic.ts) se consulta la lista de tramos que ya se usa para seguir al coche de delante. Se comprueban los enlaces cortos, de hasta 18 m, dentro de los próximos 45 m. La [regla de incorporación](../core/crossroads.ts) busca dos entradas y una única salida de sentido único sin semáforo, señal de prioridad ni glorieta. Los cruces con trayectoria guiada conservan su propio control. En los accesos con giro, la orientación del coche puede coincidir con la de la vía principal antes de tener espacio para incorporarse. Durante la aproximación de un vehículo prioritario se conserva la línea de espera.
+
+Al acercarse a una cola, el [modelo de seguimiento](../core/manners.ts) interpola la distancia de cada conductor hacia un mínimo de 2,08 m mientras la velocidad del líder baja de 2 m/s a cero. Se evitan órdenes alternas de acelerar y frenar frente al límite común de parada de 2,02 m. Los tiempos de reacción y márgenes son parámetros de simulación pendientes de contrastar con observaciones.
+
 ## Apoyo de los paseantes de Hoya del Enamorado
 
 Las aceras junto al parque tienen [baldosas propias](../apps/web/hoya.ts). En ese tramo la generación de itinerarios de la malla general dejaba ambas aceras vacías. Los [dos paseos](../core/hoya-walk.ts) se cargan juntos con el parque. Siguen el eje de referencia de la calle, del metro 15 al 142 por el este y del 25 al 184 por el oeste. En el este la trayectoria se separa hasta 19 cm más del bordillo para rodear la rejilla del árbol en el metro 63,8. Cada persona permanece en su acera. Las franjas de [actividad de Hoya](../core/district-demand.ts), los ritmos de 1,21 y 1,37 m/s y los tiempos de espera al girar son parámetros de simulación. La hora se fija al salir. En la repetición de una incidencia se recuperan esa hora y la densidad guardada en las nuevas muestras.
@@ -2070,6 +2097,10 @@ node tools/park-front.mjs --rain --light-gpu houses
 ```
 
 [El estudio](../tools/light-cost.mjs) compara la misma imagen antes y después del cambio y repite ambas lecturas para medir la variación de la propia escena. Luego desplaza la cámara 35 cm, gira 0,095 rad y reduce la intensidad de los focos al 36 %. Repite las lecturas y compara los campos de luz que recibiría el programa en cada actualización omitida de esa vista. Retira los contadores antes de cronometrar. Para cada posición original se alterna el orden del control y la versión ajustada en 96 pares. La columna de CPU mide la duración de la llamada al renderizador, incluidas posibles esperas del controlador. La de GPU procede de consultas asíncronas. Una diferencia negativa indica menor tiempo con el ajuste.
+
+Los componentes de color de difusión, emisión, niebla y luces, y los parámetros escalares de [materiales estándar](../apps/web/light-blocks.ts), se comparan por programa antes de entrar en las funciones genéricas de Three.js. Cada valor se conserva por componente para detectar cambios aunque se reutilice el mismo objeto de color. Al recibir un vector o un array en su lugar, se invalida la comparación para el color siguiente. Quedan fuera las matrices de uniformes y los muestreadores de texturas. Las [pruebas](../tests/programs.test.ts) cubren la sustitución del formato, la identidad de cada programa y la instalación repetida.
+
+La misma herramienta registra en `scenes[].numeric` las llamadas de dos dibujos, empezando con la caché de componentes vacía. Para cada valor repetido compara los componentes con la caché interna que habría consultado Three.js. Después desactiva la optimización numérica, vuelve a dibujar dos veces y compara los cuatro canales de cada píxel HDR. Conserva la variación de las repeticiones del mismo modo por separado. El tiempo de GPU de `--light-gpu` sigue comparando la agrupación de luces por cámara. Para las asignaciones de memoria se usa otra ejecución con `--trace-memory --memory-early`.
 
 ## Instantes de presentación del compositor
 

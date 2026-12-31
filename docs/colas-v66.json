@@ -1,0 +1,3142 @@
+{
+  "command": "node --import tsx tools/district-queues.mjs",
+  "wet": true,
+  "traffic": 3,
+  "hour": "17:40",
+  "hz": 30,
+  "seconds": 75,
+  "seeds": [
+    42,
+    17,
+    251,
+    27,
+    73,
+    809,
+    1547,
+    113,
+    8,
+    41,
+    931,
+    1777,
+    225,
+    3141,
+    190,
+    999,
+    1,
+    207,
+    907,
+    13,
+    436,
+    629,
+    0,
+    3912
+  ],
+  "before": {
+    "commit": "f5f0acb",
+    "summary": {
+      "Felo": {
+        "checks": 54000,
+        "stops": 11851,
+        "unlit": 215,
+        "pulses": 1,
+        "joined": 24,
+        "pairs": 0,
+        "playerContacts": 0,
+        "walkers": 0,
+        "minFollower": 1.993,
+        "minPedestrianM": 3.1942843723862127,
+        "styles": [
+          "previsor",
+          "prudente",
+          "regular"
+        ]
+      },
+      "Hoya": {
+        "checks": 54000,
+        "stops": 9053,
+        "unlit": 413,
+        "pulses": 0,
+        "joined": 24,
+        "pairs": 2,
+        "playerContacts": 0,
+        "walkers": 0,
+        "minFollower": 2.01,
+        "minPedestrianM": 2.702973124124557,
+        "styles": [
+          "prudente",
+          "regular"
+        ]
+      }
+    },
+    "runs": [
+      {
+        "site": "Felo",
+        "seed": 42,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.008340712024848,
+        "following": {
+          "steps": 2113,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0083407663144817,
+            "step": 795,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 529,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1697,
+            2.008
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 42,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897882008511043,
+        "following": {
+          "steps": 1999,
+          "closest": {
+            "id": 9622,
+            "gap": 2.01010433611007,
+            "step": 869,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 386,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1372,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 17,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.492079059875759,
+        "following": {
+          "steps": 1876,
+          "closest": {
+            "id": 1741,
+            "gap": 2.1676754342316453,
+            "step": 1741,
+            "playerMps": 0,
+            "followerMps": 0.0039198968054212635
+          }
+        },
+        "stops": 277,
+        "unlit": 72,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            1741,
+            "prudente",
+            1277,
+            2.168
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 17,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.121097336265424,
+        "following": {
+          "steps": 2164,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010086919196214,
+            "step": 840,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 415,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1402,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 251,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.751183938986549,
+        "following": {
+          "steps": 2071,
+          "closest": {
+            "id": 9628,
+            "gap": 2.008532848396251,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 523,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1672,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 251,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.122875288529434,
+        "following": {
+          "steps": 993,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010131793124542,
+            "step": 1720,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 75,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            649,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 27,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6340531365525943,
+        "following": {
+          "steps": 2236,
+          "closest": {
+            "id": 1741,
+            "gap": 2.167674843608533,
+            "step": 1741,
+            "playerMps": 0,
+            "followerMps": 0.003919615155151934
+          }
+        },
+        "stops": 314,
+        "unlit": 71,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            1741,
+            "prudente",
+            1502,
+            2.168
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 27,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897880061919473,
+        "following": {
+          "steps": 2075,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010213477624133,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 405,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1390,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 73,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.936195537700699,
+        "following": {
+          "steps": 2073,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0083551489661344,
+            "step": 801,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 523,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1673,
+            2.008
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 73,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.890205501541078,
+        "following": {
+          "steps": 993,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0101308583433126,
+            "step": 1720,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 75,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            649,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 809,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2104,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0082891413099846,
+            "step": 796,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 528,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1689,
+            2.008
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 809,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897911376845294,
+        "following": {
+          "steps": 1986,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010213673227947,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 382,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1368,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 1547,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.1942843723862127,
+        "following": {
+          "steps": 2144,
+          "closest": {
+            "id": 6735,
+            "gap": 2.01840835936702,
+            "step": 958,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 306,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            6735,
+            "prudente",
+            1354,
+            2.018
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 1547,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.1229367417630485,
+        "following": {
+          "steps": 2016,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0100267880745935,
+            "step": 864,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 391,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1377,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 113,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2146,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0085347697514733,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 533,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1843,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 113,
+        "checks": 2250,
+        "merge": {
+          "through": 3002,
+          "turning": 3299,
+          "out": 84822,
+          "feed": [
+            238419
+          ],
+          "held": 0,
+          "min": 0,
+          "depth": 0.6177930070549951,
+          "entered": true,
+          "mainFirst": false
+        },
+        "pairs": [
+          "3002/3299"
+        ],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897770142572866,
+        "following": {
+          "steps": 2037,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0102137555571855,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 397,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1382,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 8,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6339333532763525,
+        "following": {
+          "steps": 2116,
+          "closest": {
+            "id": 9628,
+            "gap": 2.008533989244304,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 530,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1706,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 8,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897910106933658,
+        "following": {
+          "steps": 2004,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010213271444122,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 388,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1374,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 41,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4931542990606985,
+        "following": {
+          "steps": 1598,
+          "closest": {
+            "id": 9629,
+            "gap": 1.993332532736538,
+            "step": 1465,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 528,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1465,
+            1.993
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 41,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 2.702973124124557,
+        "following": {
+          "steps": 2225,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0102041123317282,
+            "step": 837,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 418,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1599,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 931,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.633818396681758,
+        "following": {
+          "steps": 2167,
+          "closest": {
+            "id": 1741,
+            "gap": 2.1676748701533386,
+            "step": 1741,
+            "playerMps": 0,
+            "followerMps": 0.003919627813504523
+          }
+        },
+        "stops": 312,
+        "unlit": 72,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            1741,
+            "prudente",
+            1319,
+            2.168
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 931,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 6.7873491442901095,
+        "following": {
+          "steps": 2207,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0099958615876834,
+            "step": 838,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 417,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1554,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 1777,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4936203499159975,
+        "following": {
+          "steps": 1634,
+          "closest": {
+            "id": 9629,
+            "gap": 1.9933387846897448,
+            "step": 1465,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 564,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 1,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1502,
+            1.993
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 1777,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.170926846660391,
+        "following": {
+          "steps": 2250,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0102133266840174,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 419,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1662,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 225,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2087,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0085324852848574,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 526,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1679,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 225,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.589891419581554,
+        "following": {
+          "steps": 2187,
+          "closest": {
+            "id": 506,
+            "gap": 2.3681517917491814,
+            "step": 1741,
+            "playerMps": 0,
+            "followerMps": 0.000750620476730024
+          }
+        },
+        "stops": 413,
+        "unlit": 413,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            506,
+            "regular",
+            1691,
+            2.368
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 3141,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.496316953609422,
+        "following": {
+          "steps": 1635,
+          "closest": {
+            "id": 9629,
+            "gap": 1.993331338777871,
+            "step": 1465,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 565,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1502,
+            1.993
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 3141,
+        "checks": 2250,
+        "merge": {
+          "through": 4832,
+          "turning": 9019,
+          "out": 26576,
+          "feed": [
+            33906,
+            33907,
+            33908
+          ],
+          "held": 0,
+          "min": 0,
+          "depth": 1.3276121061024928,
+          "entered": true,
+          "mainFirst": true
+        },
+        "pairs": [
+          "4832/9019"
+        ],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.177638294717799,
+        "following": {
+          "steps": 2250,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0102134467127244,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 419,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1663,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 190,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4944035197970797,
+        "following": {
+          "steps": 1591,
+          "closest": {
+            "id": 9629,
+            "gap": 1.993326284987642,
+            "step": 1465,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 522,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1459,
+            1.993
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 190,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 6.787243571476181,
+        "following": {
+          "steps": 2194,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010213475846521,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 417,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1510,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 999,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4945799644378766,
+        "following": {
+          "steps": 1591,
+          "closest": {
+            "id": 9629,
+            "gap": 1.9932131289293027,
+            "step": 1466,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 522,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1459,
+            1.993
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 999,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 6.787209298099662,
+        "following": {
+          "steps": 2197,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0102141004594025,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 417,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1524,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 1,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.633897354600099,
+        "following": {
+          "steps": 2212,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0085311336522613,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 537,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2045,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 1,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.120340735057579,
+        "following": {
+          "steps": 2099,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0099927791361583,
+            "step": 847,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 408,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1394,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 207,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.7520193330307956,
+        "following": {
+          "steps": 2237,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0084723497125347,
+            "step": 787,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 537,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2062,
+            2.008
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 207,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897891778012446,
+        "following": {
+          "steps": 2009,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010213442013758,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 389,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1375,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 907,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6342356017016644,
+        "following": {
+          "steps": 2237,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0084509104211383,
+            "step": 787,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 537,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2063,
+            2.008
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 907,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.120342081073007,
+        "following": {
+          "steps": 2121,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010015022562586,
+            "step": 844,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 411,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1397,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 13,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.492272931959406,
+        "following": {
+          "steps": 2093,
+          "closest": {
+            "id": 9628,
+            "gap": 2.008531559656374,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 527,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1682,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 13,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.5898914341946266,
+        "following": {
+          "steps": 2035,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0100684606450048,
+            "step": 859,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 396,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1382,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 436,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4927720307390153,
+        "following": {
+          "steps": 1582,
+          "closest": {
+            "id": 9629,
+            "gap": 1.9933262724766108,
+            "step": 1465,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 513,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1450,
+            1.993
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 436,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.120199660897446,
+        "following": {
+          "steps": 2180,
+          "closest": {
+            "id": 9622,
+            "gap": 2.010106398013946,
+            "step": 839,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 416,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1442,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 629,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6348374037942555,
+        "following": {
+          "steps": 2174,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0085351449820754,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 535,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2008,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 629,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897786282356808,
+        "following": {
+          "steps": 2057,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0100502129981703,
+            "step": 854,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 401,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1387,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 0,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 7.939992220412921,
+        "following": {
+          "steps": 2102,
+          "closest": {
+            "id": 9628,
+            "gap": 2.008534863360606,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 528,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1687,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 0,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.898709351336315,
+        "following": {
+          "steps": 2039,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0100246718019696,
+            "step": 858,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 397,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1383,
+            2.01
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 3912,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2173,
+          "closest": {
+            "id": 9628,
+            "gap": 2.0085341931026557,
+            "step": 1536,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 535,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2006,
+            2.009
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 3912,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.589891416444165,
+        "following": {
+          "steps": 2055,
+          "closest": {
+            "id": 9622,
+            "gap": 2.0102136154712196,
+            "step": 1585,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 401,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1387,
+            2.01
+          ]
+        ]
+      }
+    ]
+  },
+  "after": {
+    "commit": "369baef",
+    "summary": {
+      "Felo": {
+        "checks": 54000,
+        "stops": 10356,
+        "unlit": 0,
+        "pulses": 0,
+        "joined": 24,
+        "pairs": 0,
+        "playerContacts": 0,
+        "walkers": 0,
+        "minFollower": 2.214,
+        "minPedestrianM": 3.1942843723862127,
+        "styles": [
+          "previsor",
+          "prudente",
+          "regular"
+        ]
+      },
+      "Hoya": {
+        "checks": 54000,
+        "stops": 8595,
+        "unlit": 0,
+        "pulses": 0,
+        "joined": 24,
+        "pairs": 0,
+        "playerContacts": 0,
+        "walkers": 0,
+        "minFollower": 2.286,
+        "minPedestrianM": 2.702973124124557,
+        "styles": [
+          "prudente",
+          "regular"
+        ]
+      }
+    },
+    "runs": [
+      {
+        "site": "Felo",
+        "seed": 42,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.008413688495625,
+        "following": {
+          "steps": 2111,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2414939471189506,
+            "step": 810,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 474,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1694,
+            2.241
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 42,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897882008511043,
+        "following": {
+          "steps": 1999,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2862819614966283,
+            "step": 880,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 361,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1160,
+            2.286
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 17,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.492079059875759,
+        "following": {
+          "steps": 1876,
+          "closest": {
+            "id": 1741,
+            "gap": 2.360558504674019,
+            "step": 885,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 357,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            1741,
+            "prudente",
+            1131,
+            2.361
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 17,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.121097336265424,
+        "following": {
+          "steps": 2164,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867126717172845,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 392,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1191,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 251,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.751183938986549,
+        "following": {
+          "steps": 2070,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2375211259581507,
+            "step": 819,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 466,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1670,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 251,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.122875288529434,
+        "following": {
+          "steps": 993,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2897460411082178,
+            "step": 1733,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 62,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            539,
+            2.29
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 27,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6340531365525943,
+        "following": {
+          "steps": 2236,
+          "closest": {
+            "id": 1741,
+            "gap": 2.3609222618203765,
+            "step": 847,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 394,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            1741,
+            "prudente",
+            1356,
+            2.361
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 27,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897880061919473,
+        "following": {
+          "steps": 2075,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867130984767594,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 381,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1179,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 73,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.936195537700699,
+        "following": {
+          "steps": 2072,
+          "closest": {
+            "id": 9628,
+            "gap": 2.239057704257447,
+            "step": 818,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 467,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1671,
+            2.239
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 73,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.890205501541078,
+        "following": {
+          "steps": 993,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2897432079261457,
+            "step": 1733,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 62,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            539,
+            2.29
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 809,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2104,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2377301167236183,
+            "step": 813,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 472,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1687,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 809,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897911376845294,
+        "following": {
+          "steps": 1986,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286726032750398,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 358,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1156,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 1547,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.1942843723862127,
+        "following": {
+          "steps": 2143,
+          "closest": {
+            "id": 6735,
+            "gap": 2.2825181132922343,
+            "step": 1600,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 389,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            6735,
+            "prudente",
+            1091,
+            2.283
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 1547,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.1229367417630485,
+        "following": {
+          "steps": 2016,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286710815445851,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 367,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1165,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 113,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2145,
+          "closest": {
+            "id": 9628,
+            "gap": 2.237911452140115,
+            "step": 808,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 477,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1818,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 113,
+        "checks": 2250,
+        "merge": {
+          "through": 3002,
+          "turning": 3299,
+          "out": 84822,
+          "feed": [
+            238419
+          ],
+          "held": 118,
+          "min": 4.915295085512404,
+          "depth": 0,
+          "entered": true,
+          "mainFirst": true
+        },
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897770142572866,
+        "following": {
+          "steps": 2037,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286708884981326,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 372,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1171,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 8,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.633954361196516,
+        "following": {
+          "steps": 2115,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2388151513633154,
+            "step": 811,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 474,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1698,
+            2.239
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 8,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897910106933658,
+        "following": {
+          "steps": 2004,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867276122071245,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 364,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1161,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 41,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4931542990606985,
+        "following": {
+          "steps": 1597,
+          "closest": {
+            "id": 9629,
+            "gap": 2.2137144316349913,
+            "step": 991,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 355,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1457,
+            2.214
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 41,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 2.702973124124557,
+        "following": {
+          "steps": 2225,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867118804609867,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 395,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1372,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 931,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6338184018904456,
+        "following": {
+          "steps": 2167,
+          "closest": {
+            "id": 1741,
+            "gap": 2.3602150034737726,
+            "step": 850,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 392,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            1741,
+            "prudente",
+            1173,
+            2.36
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 931,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 6.7873491442901095,
+        "following": {
+          "steps": 2207,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286312074761429,
+            "step": 848,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 394,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1324,
+            2.286
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 1777,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4936203499159975,
+        "following": {
+          "steps": 1634,
+          "closest": {
+            "id": 9629,
+            "gap": 2.216705197758569,
+            "step": 968,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 393,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1494,
+            2.217
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 1777,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.170926846660391,
+        "following": {
+          "steps": 2250,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867135204299394,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 396,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1437,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 225,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2086,
+          "closest": {
+            "id": 9628,
+            "gap": 2.241352771309211,
+            "step": 814,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 470,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1678,
+            2.241
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 225,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.589891419581554,
+        "following": {
+          "steps": 2187,
+          "closest": {
+            "id": 506,
+            "gap": 2.5264144590808457,
+            "step": 1556,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 478,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            506,
+            "regular",
+            1571,
+            2.526
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 3141,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.496316953609422,
+        "following": {
+          "steps": 1634,
+          "closest": {
+            "id": 9629,
+            "gap": 2.214122223812538,
+            "step": 969,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 393,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1494,
+            2.214
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 3141,
+        "checks": 2250,
+        "merge": {
+          "through": 4832,
+          "turning": 9019,
+          "out": 26576,
+          "feed": [
+            33906,
+            33907,
+            33908
+          ],
+          "held": 8,
+          "min": 2.79053469443846,
+          "depth": 0,
+          "entered": true,
+          "mainFirst": true
+        },
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.177638294717799,
+        "following": {
+          "steps": 2250,
+          "closest": {
+            "id": 9622,
+            "gap": 2.28671323992014,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 396,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1439,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 190,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4944035197970797,
+        "following": {
+          "steps": 1591,
+          "closest": {
+            "id": 9629,
+            "gap": 2.2140974917009046,
+            "step": 991,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 349,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1451,
+            2.214
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 190,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 6.787243571476181,
+        "following": {
+          "steps": 2194,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2865352840823205,
+            "step": 848,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 393,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1275,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 999,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4945799644378766,
+        "following": {
+          "steps": 1591,
+          "closest": {
+            "id": 9629,
+            "gap": 2.2140356105287218,
+            "step": 991,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 349,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1451,
+            2.214
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 999,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 6.787209298099662,
+        "following": {
+          "steps": 2197,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286714092061047,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 394,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1291,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 1,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.633897354600099,
+        "following": {
+          "steps": 2212,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2379661430290216,
+            "step": 804,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 481,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2041,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 1,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.120340735057579,
+        "following": {
+          "steps": 2099,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286714874560817,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 385,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1183,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 207,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.482920478892652,
+        "following": {
+          "steps": 2237,
+          "closest": {
+            "id": 9628,
+            "gap": 2.238442765089191,
+            "step": 803,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 481,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2058,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 207,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897891778012446,
+        "following": {
+          "steps": 2009,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286681271101299,
+            "step": 877,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 364,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1163,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 907,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6342356017016644,
+        "following": {
+          "steps": 2237,
+          "closest": {
+            "id": 9628,
+            "gap": 2.238392114505597,
+            "step": 803,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 481,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2059,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 907,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.120342081073007,
+        "following": {
+          "steps": 2121,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286714685449653,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 388,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1186,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 13,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.492487977773782,
+        "following": {
+          "steps": 2092,
+          "closest": {
+            "id": 9628,
+            "gap": 2.241408796820096,
+            "step": 813,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 471,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1681,
+            2.241
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 13,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.5898914341946266,
+        "following": {
+          "steps": 2035,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867085753734435,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 372,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1170,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 436,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.4927720307390153,
+        "following": {
+          "steps": 1582,
+          "closest": {
+            "id": 9629,
+            "gap": 2.214033571458989,
+            "step": 991,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 340,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9629,
+            "regular",
+            1442,
+            2.214
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 436,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 5.120199660897446,
+        "following": {
+          "steps": 2180,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867120832095726,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 393,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1192,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 629,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.6348374037942555,
+        "following": {
+          "steps": 2173,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2415561604858327,
+            "step": 804,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 480,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2003,
+            2.242
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 629,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.897786282356808,
+        "following": {
+          "steps": 2057,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867272920704607,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 378,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1175,
+            2.287
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 0,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 7.939992220412921,
+        "following": {
+          "steps": 2100,
+          "closest": {
+            "id": 9628,
+            "gap": 2.238942567410035,
+            "step": 813,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 472,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            1685,
+            2.239
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 0,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 4.898709351336315,
+        "following": {
+          "steps": 2039,
+          "closest": {
+            "id": 9622,
+            "gap": 2.286475531174499,
+            "step": 869,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 373,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1171,
+            2.286
+          ]
+        ]
+      },
+      {
+        "site": "Felo",
+        "seed": 3912,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "following": {
+          "steps": 2172,
+          "closest": {
+            "id": 9628,
+            "gap": 2.2375815596552346,
+            "step": 806,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 479,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9628,
+            "previsor",
+            2000,
+            2.238
+          ]
+        ]
+      },
+      {
+        "site": "Hoya",
+        "seed": 3912,
+        "checks": 2250,
+        "pairs": [],
+        "playerContacts": [],
+        "walkers": [],
+        "closest": 3.589891416444165,
+        "following": {
+          "steps": 2055,
+          "closest": {
+            "id": 9622,
+            "gap": 2.2867132286578946,
+            "step": 1598,
+            "playerMps": 0,
+            "followerMps": 0
+          }
+        },
+        "stops": 377,
+        "unlit": 0,
+        "joined": 1,
+        "pulses": 0,
+        "followers": [
+          [
+            9622,
+            "prudente",
+            1175,
+            2.287
+          ]
+        ]
+      }
+    ]
+  }
+}
