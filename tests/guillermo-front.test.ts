@@ -36,6 +36,8 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
   const variants = [];
   for (const near of [false, true]) {
     const b = new Batch();
+    let lenses = 0,
+      guards = 0;
     const counts = [];
     for (let i = 87; i <= 117; i++) {
       const a = corner(i),
@@ -62,6 +64,29 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
         ),
       );
       const roof = survey.roofs.find((r) => r.side === i);
+      let tagged = 0,
+        rails = 0;
+      for (let j = first; j < b.xyz.length; j += 3) {
+        if (b.rgb[j] < 2 && (b.xyz[j + 1] > top - 14.8 || roof)) continue;
+        const { u, q } = frame({ x: b.xyz[j], z: b.xyz[j + 2] }, axis);
+        if (b.rgb[j] >= 2) {
+          tagged++;
+          assert.ok(
+            near && roof && Math.abs(u - w / 2) < 0.23 && q < 0 && q > -0.16,
+          );
+          const floor = Math.max(levels[i], levels[i + 1]) + 0.17;
+          assert.ok(b.xyz[j + 1] > floor + 2.55 && b.xyz[j + 1] < floor + 2.67);
+        } else if (Math.abs(q - 0.098) < 1e-6) {
+          rails++;
+          assert.ok(near && u > 0 && u < w);
+        }
+      }
+      assert.equal(tagged, near && roof ? 12 : 0);
+      lenses += tagged;
+      if (rails) {
+        assert.equal(rails, i === 90 ? 72 : 36);
+        guards += rails / 36;
+      }
       if (!roof) continue;
       let end = 0;
       for (let j = first; j < b.xyz.length; j += 3) {
@@ -73,6 +98,8 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
       assert.equal(roof.length, [...roof.flights].sort((a, b) => a - b)[1]);
       assert.ok(Math.abs(end - roof.length - 0.03) < 0.00001);
     }
+    assert.equal(lenses, near ? 36 : 0);
+    assert.equal(guards, near ? 18 : 0);
     const mesh = b.mesh(),
       g = mesh.geometry;
     packPanels(g);

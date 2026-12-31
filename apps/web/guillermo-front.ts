@@ -1,4 +1,5 @@
 import survey from "../../core/guillermo-roof.json";
+import { streetLens } from "./street-lighting.ts";
 import { blindSlats } from "./facade.ts";
 import { entranceMesh } from "./entrance.ts";
 import { frontageSeed } from "./street-wall.ts";
@@ -137,6 +138,91 @@ export function guillermoFront(
       floor + 0.008,
     );
     if (near) {
+      // Cut limestone cheeks and soffit. The front edges are only 35 mm
+      // proud of the wall. Keep the lamp, vent and tread inside the recess.
+      const slab = (
+        a: number,
+        c: number,
+        y: number,
+        Y: number,
+        d: number,
+        tint: number,
+      ) => {
+        face(a, c, y, Y, d, tint);
+        for (const x of [a, c])
+          b.quad(f(x, y), f(x, y, d), f(x, Y, d), f(x, Y), stone);
+        b.quad(f(a, Y), f(a, Y, d), f(c, Y, d), f(c, Y), trim);
+        b.quad(f(a, y), f(a, y, d), f(c, y, d), f(c, y), stone);
+      };
+      for (const [a, c] of [
+        [0.024, l],
+        [r, w - 0.024],
+      ]) {
+        const base = floor - 0.16,
+          pitch = (h - base) / 6;
+        for (let j = 0; j < 6; j++) {
+          const y = base + j * pitch;
+          slab(
+            a,
+            c,
+            y + 0.005,
+            y + pitch - 0.005,
+            0.035,
+            j % 3 === 1 ? 0xb7afa2 : 0xbdb6a9,
+          );
+        }
+      }
+      slab(0.024, w - 0.024, h + 0.006, h + 0.209, 0.035, 0xb7afa2);
+      slab(0.012, w - 0.012, h + 0.213, h + 0.273, 0.075, 0xdedacc);
+      // The fanlight is independent of the glazed door. Its louvres sit
+      // behind the light fitting and stay clear of the 36 cm reveal.
+      face(l + 0.036, r - 0.036, floor + 2.385, h - 0.01, -0.227, 0x353d40);
+      for (let j = 0; j < 4; j++) {
+        const y = floor + 2.406 + j * 0.064;
+        b.quad(
+          f(l + 0.045, y, -0.186),
+          f(r - 0.045, y, -0.186),
+          f(r - 0.045, y + 0.032, -0.222),
+          f(l + 0.045, y + 0.032, -0.222),
+          0x88877b,
+        );
+      }
+      const lightL = centre - 0.244,
+        lightR = centre + 0.244;
+      face(lightL, lightR, h - 0.099, h, -0.052, 0x373f42);
+      b.quad(
+        f(lightL, h - 0.099, -0.052),
+        f(lightR, h - 0.099, -0.052),
+        f(lightR, h - 0.099, -0.161),
+        f(lightL, h - 0.099, -0.161),
+        0x414044,
+      );
+      for (const x of [lightL, lightR])
+        b.quad(
+          f(x, h, -0.052),
+          f(x, h, -0.161),
+          f(x, h - 0.099, -0.161),
+          f(x, h - 0.099, -0.052),
+          frame,
+        );
+      const lens = streetLens(0xf8ebd3);
+      face(lightL + 0.019, lightR - 0.019, h - 0.082, h - 0.022, -0.046, lens);
+      b.quad(
+        f(lightL + 0.019, h - 0.105, -0.061),
+        f(lightR - 0.019, h - 0.105, -0.061),
+        f(lightR - 0.019, h - 0.105, -0.152),
+        f(lightL + 0.019, h - 0.105, -0.152),
+        lens,
+      );
+      for (const d of [-0.096, -0.058]) {
+        b.quad(
+          f(l + 0.02, floor + 0.004, d),
+          f(r - 0.02, floor + 0.004, d),
+          f(r - 0.02, floor + 0.004, d + 0.018),
+          f(l + 0.02, floor + 0.004, d + 0.018),
+          frame,
+        );
+      }
       // Recessed call panel on the right jamb. Keep both columns of
       // buttons off the glass and clear of the doorway.
       const mid = (w + r) / 2;
@@ -146,7 +232,15 @@ export function guillermoFront(
         high: number,
         d: number,
         tint: number,
-      ) => face(mid - half, mid + half, floor + low, floor + high, d, tint);
+      ) =>
+        face(
+          mid - half,
+          mid + half,
+          floor + low,
+          floor + high,
+          d + 0.035,
+          tint,
+        );
       plate(0.128, 1.04, 1.57, 0.017, frame);
       plate(0.112, 1.054, 1.556, 0.025, 0xb6b8b2);
       for (let j = 0; j < 5; j++) {
@@ -155,8 +249,8 @@ export function guillermoFront(
         for (const s of [-1, 1]) {
           const x = mid + 0.05 * s;
           const y = floor + 1.092 + 0.058 * j;
-          face(x - 0.04, x + 0.04, y, y + 0.036, 0.033, frame);
-          face(x - 0.034, x + 0.006, y + 0.006, y + 0.03, 0.038, trim);
+          face(x - 0.04, x + 0.04, y, y + 0.036, 0.068, frame);
+          face(x - 0.034, x + 0.006, y + 0.006, y + 0.03, 0.073, trim);
         }
       }
     }
@@ -243,6 +337,44 @@ export function guillermoFront(
       ])
         face(l, r, mid - 0.031, mid + 0.031, d + 0.027, frame);
       if (roof) continue;
+      if (row === 4) {
+        // Recessed guards at pavement height, with a square-section
+        // handrail, lower crosspiece and four short masonry fixings.
+        const steel = 0x465659;
+        for (const v of [y + 0.125, y + 0.626]) {
+          face(l - 0.047, r + 0.047, v - 0.023, v + 0.023, 0.098, steel);
+          for (const h of [v - 0.023, v + 0.023])
+            b.quad(
+              f(l - 0.047, h, 0.057),
+              f(r + 0.047, h, 0.057),
+              f(r + 0.047, h, 0.098),
+              f(l - 0.047, h, 0.098),
+              h > v ? 0x869090 : frame,
+            );
+          for (const u of [l - 0.033, r + 0.033]) {
+            face(u - 0.034, u + 0.034, v - 0.043, v + 0.043, 0.016, frame);
+            b.quad(
+              f(u, v - 0.02),
+              f(u, v + 0.02),
+              f(u, v + 0.02, 0.098),
+              f(u, v - 0.02, 0.098),
+              frame,
+            );
+          }
+        }
+        const count = Math.ceil((r - l) / 0.118);
+        for (let j = 0; j <= count; j++) {
+          const u = l + ((r - l) * j) / count;
+          face(u - 0.009, u + 0.009, y + 0.148, y + 0.603, 0.081, steel);
+          b.quad(
+            f(u, y + 0.148, 0.068),
+            f(u, y + 0.603, 0.068),
+            f(u, y + 0.603, 0.088),
+            f(u, y + 0.148, 0.088),
+            frame,
+          );
+        }
+      }
       const slats = blindSlats(key, i, row);
       for (let j = 0; j < slats; j++) {
         const v = h - 0.097 * j;
