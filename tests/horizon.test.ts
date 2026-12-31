@@ -57,6 +57,36 @@ test("El panorama cambia de una vez tras un desplazamiento y no depende de la ho
   assert.notDeepEqual(layer.map.image.data, data);
   layer.map.dispose();
 });
+test("desde la GC-23 cada tanda reparte la vista entre costa y cumbre y conserva las 1.024 direcciones", () => {
+  const local = Object.create(net) as typeof net;
+  let samples = 0;
+  local.residentHeight = (x, z) => {
+    samples++;
+    return net.residentHeight(x, z);
+  };
+  const layer = new Ranges(local);
+  const target = { x: 46416.81, z: 11166 };
+  layer.update({ x: target.x, z: target.z - 50 }, 170);
+  const loads: number[] = [];
+  const version = layer.map.version;
+  for (let n = 0; n < 32; n++) {
+    samples = 0;
+    layer.update({ x: target.x, z: target.z + n / 12 }, 166);
+    loads.push(samples);
+    assert.equal(layer.map.version, version + Number(n === 31));
+  }
+  assert.ok(Math.min(...loads) > 0);
+  assert.ok(
+    Math.max(...loads) < 1.07 * Math.min(...loads),
+    JSON.stringify(loads),
+  );
+  const reference = new Ranges(net);
+  reference.update(target, 166);
+  assert.deepEqual(layer.map.image.data, reference.map.image.data);
+  reference.map.dispose();
+  layer.map.dispose();
+});
+
 test("Las copas de Hoya atenúan la luz ambiental sin costura entre sectores y los troncos se anclan en el alcorque", async () => {
   const { canopyShade, treeStem } = await import("../apps/web/streets.ts");
   const { Batch } = await import("../apps/web/world.ts");

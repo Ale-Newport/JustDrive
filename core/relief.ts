@@ -11,6 +11,10 @@ export class Relief {
   // Changes when there is new ground.
   revision = 0;
   private tiles = new Map<string, Int16Array>();
+  // Successive tyre, shadow and terrain samples usually hit the same tile.
+  private lastX = NaN;
+  private lastZ = NaN;
+  private lastTile?: Int16Array;
   private pending = new Map<string, Promise<void>>();
   constructor(readonly index: Index) {
     if (index.version !== "gc-mdt-1")
@@ -27,6 +31,8 @@ export class Relief {
       [])
       values.set(run, first);
     this.tiles.set(key, values);
+    this.lastX = NaN;
+    this.lastTile = undefined;
     this.revision++;
   }
   async prepare(p: Point) {
@@ -51,19 +57,30 @@ export class Relief {
     await Promise.all(tasks);
     if (generation !== this.generation) return false;
     for (const key of this.tiles.keys())
-      if (!retain.has(key)) this.tiles.delete(key);
+      if (!retain.has(key)) {
+        this.tiles.delete(key);
+        this.lastX = NaN;
+        this.lastTile = undefined;
+      }
     return tasks.length > 0;
   }
   height(x: number, z: number) {
     const i = cellX(x),
       j = cellZ(z);
-    const data = this.tiles.get(i + "-" + j + ".bin");
+    if (this.lastX !== i || this.lastZ !== j) {
+      this.lastX = i;
+      this.lastZ = j;
+      this.lastTile = this.tiles.get(i + "-" + j + ".bin");
+    }
+    const data = this.lastTile;
     if (!data) return;
     const u = (x - 8002.5) / 5 - i * 1000,
       v = (z - 2.5) / 5 - j * 1000;
-    const k = Math.floor(v) * size + Math.floor(u),
-      a = u % 1,
-      b = v % 1;
+    const col = Math.floor(u),
+      row = Math.floor(v),
+      k = row * size + col,
+      a = u - col,
+      b = v - row;
     return (
       ((data[k] * (1 - a) + data[k + 1] * a) * (1 - b) +
         (data[k + size] * (1 - a) + data[k + size + 1] * a) * b) /

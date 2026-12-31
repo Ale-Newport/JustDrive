@@ -74,9 +74,11 @@ export class Palmas {
     if (border <= 2.5) return coarse;
     const u = (x - 38002.5) / 5,
       v = (z - 2.5) / 5,
-      i = Math.floor(v) * 3200 + Math.floor(u),
-      a = u % 1,
-      b = v % 1,
+      col = Math.floor(u),
+      row = Math.floor(v),
+      i = row * 3200 + col,
+      a = u - col,
+      b = v - row,
       h = this.dem;
     const fine =
       ((h[i] * (1 - a) + h[i + 1] * a) * (1 - b) +

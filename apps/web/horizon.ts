@@ -215,9 +215,10 @@ export class Horizon {
 
 import { ridge } from "../../core/horizon.ts";
 // Three mountain ranges beyond the street-level terrain mesh. Recompute
-// consecutive bearings over several frames, then swap complete panoramas.
+// bearings over several frames, then swap complete panoramas.
 export class Ranges {
-  private size = 1024;
+  private readonly size = 1024;
+  private readonly batch = 32;
   private first = new Uint16Array(this.size * 4);
   private buffer = new Uint16Array(this.first.length);
   private origin = { x: 0, z: 0 };
@@ -247,10 +248,18 @@ export class Ranges {
       this.height = h;
       this.cursor = 0;
     }
-    const last = first ? this.size : Math.min(this.size, this.cursor + 32);
+    const last = first
+      ? this.size
+      : Math.min(this.size, this.cursor + this.batch);
     const bounds = [4550, 9000, 17000, 80000];
     for (; this.cursor < last; this.cursor++) {
-      const a = ((this.cursor + 0.5) * Math.PI * 2) / this.size;
+      // From Las Palmas a ray to the west crosses nearly the whole island.
+      // Mix long and short rays in each batch, keeping the texture order.
+      const bearing = first
+        ? this.cursor
+        : (this.cursor % this.batch) * (this.size / this.batch) +
+          Math.floor(this.cursor / this.batch);
+      const a = ((bearing + 0.5) * Math.PI * 2) / this.size;
       const x = Math.cos(a),
         z = Math.sin(a);
       for (let j = 0; j < 3; j++) {
@@ -263,7 +272,7 @@ export class Ranges {
           bounds[j],
           bounds[j + 1],
         );
-        this.buffer[this.cursor * 4 + j] = T.DataUtils.toHalfFloat(r.slope);
+        this.buffer[bearing * 4 + j] = T.DataUtils.toHalfFloat(r.slope);
       }
     }
     if (this.cursor === this.size) {

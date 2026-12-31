@@ -1687,9 +1687,11 @@ export class Network {
     if (!this.heights) return 0;
     const X = clamp(x / 25, 0, 2239.999),
       Z = clamp(z / 25, 0, 2239.999),
-      j = Math.floor(Z) * 2241 + Math.floor(X),
-      u = X % 1,
-      v = Z % 1,
+      col = Math.floor(X),
+      row = Math.floor(Z),
+      j = row * 2241 + col,
+      u = X - col,
+      v = Z - row,
       H = this.heights;
     const coarse =
       ((H[j] * (1 - u) + H[j + 1] * u) * (1 - v) +
