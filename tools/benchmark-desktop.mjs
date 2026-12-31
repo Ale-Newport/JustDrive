@@ -799,10 +799,6 @@ for (const launch of study
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       const continuous = measureFrames(times, sizes);
       console.log(JSON.stringify({ launch, continuous }));
-      if (endPresentation) {
-        const presentation = await endPresentation(times, sizes);
-        console.log(JSON.stringify({ launch, presentation }));
-      }
       if (recordMemory) {
         const changes = through
           ? await page.evaluate(() => window.corridor.changes)
@@ -834,6 +830,10 @@ for (const launch of study
             passes.open.frames > 0 && passes.covered.frames > 0,
             "Falta el paso por la boca",
           );
+      }
+      if (endPresentation) {
+        const presentation = await endPresentation(times, sizes);
+        console.log(JSON.stringify({ launch, presentation }));
       }
     }
     if (meetingName) {
