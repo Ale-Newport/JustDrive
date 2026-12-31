@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync, gunzipSync } from "fflate";
 import * as T from "three";
+import { TrafficCars } from "../apps/web/traffic-cars.ts";
+import { trafficModel } from "../core/contact.ts";
 import { ParkedFleet } from "../apps/web/fleet.ts";
 import { decodeDetail, RowModels, surfacesOf } from "../apps/web/row-models.ts";
 import { cars } from "../core/vehicle.ts";
@@ -84,6 +86,50 @@ test("cada carrocería conserva su pintura y las cuatro huellas en pendiente con
     }
   }
   dispose(world);
+});
+test("Preparar el tráfico no cambia la numeración, las ruedas ni el acabado de los coches ya aparcados y de los que vienen después", async () => {
+  const models = decodeDetail(bytes);
+  const old = new ParkedFleet(),
+    next = new ParkedFleet(),
+    rows = new RowModels(models);
+  const parked = cars.map((_, i) => old.create(i, i, travel));
+  const moving = new TrafficCars(true, () => {});
+  await moving.prepare(async () => {});
+  const compact = new Set<number>();
+  for (let slot = 0; slot < 8; slot++) {
+    const i = trafficModel(slot);
+    const car = moving.create(slot);
+    const paint = car.children.find(
+      (o) => o instanceof T.Mesh && o.material.name === "paint",
+    ) as T.Mesh;
+    assert.ok(paint.geometry.index);
+    assert.equal(paint.geometry.index.count, models[i][0].count);
+    assert.notEqual(paint.geometry, surfacesOf(parked[i])[0].geometry);
+    compact.add(i);
+  }
+  assert.equal(compact.size, 8);
+  for (const [i, previous] of parked.entries()) {
+    const current = next.create(i, i, travel);
+    const before = surfacesOf(previous),
+      after = surfacesOf(current);
+    for (const [k, part] of before.entries()) {
+      assert.equal(part.geometry.index, null);
+      assert.equal(part.geometry.attributes.position.count, models[i][k].count);
+      assert.equal(after[k].geometry.index, null);
+      assert.equal(
+        after[k].geometry.attributes.position.count,
+        models[i][k].count,
+      );
+      assert.deepEqual(
+        after[k].geometry.attributes.position.array,
+        part.geometry.attributes.position.array,
+      );
+    }
+    for (const car of [previous, current]) {
+      rows.attach(car, i);
+      assert.ok(car.getObjectByName(name));
+    }
+  }
 });
 test("distancia al conductor y al ojo de la cámara con histéresis y cristal continuo", () => {
   const rows = new RowModels(decodeDetail(bytes)),

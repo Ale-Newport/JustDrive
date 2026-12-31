@@ -1,4 +1,6 @@
 import * as T from "three";
+import type { Ghost } from "../../core/fleet.ts";
+import { DistantRoad } from "./distant-road.ts";
 import { indexRigid } from "./pack-panels.ts";
 import { carGlass } from "./glass-faces.ts";
 import { trafficVisibility } from "./traffic-visibility.ts";
@@ -48,8 +50,17 @@ export class TrafficCars {
       // Only the rigid parts shared between every instance of a model.
       // Keep the seat and belt geometry private to each passenger.
       body.traverse((o) => {
-        if (o instanceof T.Mesh && o.name !== "occupied")
-          indexRigid(o.geometry);
+        if (!(o instanceof T.Mesh) || o.name === "occupied") return;
+        // The mould also supplies the parked fleet. Its original vertex
+        // order is the address space of parked-detail.bin. Replacing it
+        // in place invalidates earlier instances and merges an indexed
+        // trim as if every three consecutive vertices made a triangle.
+        const source = o.geometry;
+        if (!source.index && source.attributes.position.count >= 96) {
+          const packed = source.clone();
+          indexRigid(packed);
+          if (packed.index) o.geometry = packed;
+        }
       });
       carGlass(body);
       this.templates.set(index, body);
@@ -428,6 +439,7 @@ type ParkedNear = (p: Point, reach: number) => StreetCar[];
 const capacity = 48;
 // Cars out of reach of the detailed models: one draw call for each model.
 export class DistantCars {
+  private road = new DistantRoad();
   readonly root = new T.Group();
   private meshes = new Map<number, T.InstancedMesh>();
   private store = new Map<T.InstancedMesh, () => void>();
@@ -502,7 +514,9 @@ export class DistantCars {
   }
   update(
     net: Network,
-    list: (Pose & { slot: number; edge: number })[],
+    list: Ghost[],
+    eye: Point,
+    timetable: number,
     lights: boolean,
     scale: number,
   ) {
@@ -516,14 +530,17 @@ export class DistantCars {
       facing = g.getAttribute("facing") as T.BufferAttribute,
       tail = g.getAttribute("tail") as T.BufferAttribute;
     let points = 0;
-    for (const p of list) {
+    this.road.begin(net);
+    for (let j = 0; j < list.length; j++) {
+      const p = list[j];
       const index = trafficModel(p.slot),
         mesh = this.mesh(index),
         s = cars[index],
         i = mesh.count;
       if (i === capacity) continue;
-      const grade = net.grade(p, p.edge);
-      dummy.position.set(p.x, net.roadHeight(p, p.edge) + 0.021, p.z);
+      this.road.place(p, eye, j < timetable);
+      const { grade, height } = this.road;
+      dummy.position.set(p.x, height + 0.021, p.z);
       dummy.rotation.set(Math.atan(grade), -p.yaw - Math.PI / 2, 0);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);

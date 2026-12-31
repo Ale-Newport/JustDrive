@@ -1063,6 +1063,7 @@ export class View {
       outlines = this.distant.filter(
         (p) => Math.hypot(p.x - x, p.z - z) >= Math.min(detail, 45),
       );
+    const timetable = outlines.length;
     actors.forEach((p) => {
       const autoLights =
         this.solar.dipped ||
@@ -1176,6 +1177,8 @@ export class View {
     this.far.update(
       world.net,
       outlines,
+      car,
+      timetable,
       this.solar.dipped || s.weather === 2 || s.weather === 3,
       renderer.getPixelRatio(),
     );

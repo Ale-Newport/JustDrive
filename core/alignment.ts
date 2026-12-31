@@ -230,8 +230,6 @@ export class Alignment {
     let ground: number | undefined;
     for (let k = 0; k < strands.length; k++) {
       const o = strands[k];
-      const kin =
-        !!own && (o.ends.includes(own.ends[0]) || o.ends.includes(own.ends[1]));
       if (!own && o.deck) continue;
       if (o.hand && !beyond) continue;
       const dx = x - o.x,
@@ -242,6 +240,8 @@ export class Alignment {
         far = over ? Math.sqrt(over * over + q * q) : Math.abs(q),
         d = far - o.half;
       if (d > (own ? verge : beside)) continue;
+      const kin =
+        !!own && (o.ends.includes(own.ends[0]) || o.ends.includes(own.ends[1]));
       const h =
         o === own
           ? base
