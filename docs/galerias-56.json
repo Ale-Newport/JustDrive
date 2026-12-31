@@ -1,0 +1,266 @@
+{
+  "current": "ba837ce",
+  "reference": "55dde78",
+  "view": "HDR",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "night": true,
+  "rainMm": 3,
+  "warmup": 24,
+  "time": "ms",
+  "runs": [
+    [
+      {
+        "view": "galeria",
+        "changed": 21634,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 7.746,
+          "p95": 11.014
+        },
+        "control": {
+          "count": 96,
+          "median": 7.4585,
+          "p95": 10.2499
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.1847,
+          "p95": 2.5707
+        }
+      },
+      {
+        "view": "sliding",
+        "changed": 99466,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 7.6905,
+          "p95": 10.6502
+        },
+        "control": {
+          "count": 96,
+          "median": 8.0188,
+          "p95": 9.4595
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.1838,
+          "p95": 0.9738
+        }
+      },
+      {
+        "view": "southDoors",
+        "changed": 82774,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 7.6276,
+          "p95": 10.136
+        },
+        "control": {
+          "count": 96,
+          "median": 8.0271,
+          "p95": 11.0785
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.452,
+          "p95": 0.9788
+        }
+      }
+    ],
+    [
+      {
+        "view": "galeria",
+        "changed": 21634,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 8.2453,
+          "p95": 12.7826
+        },
+        "control": {
+          "count": 96,
+          "median": 7.8754,
+          "p95": 12.1535
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.2701,
+          "p95": 2.2433
+        }
+      },
+      {
+        "view": "sliding",
+        "changed": 99466,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.6477,
+          "p95": 12.3505
+        },
+        "control": {
+          "count": 96,
+          "median": 6.5757,
+          "p95": 12.2351
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.1113,
+          "p95": 3.0772
+        }
+      },
+      {
+        "view": "southDoors",
+        "changed": 82778,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 6.1315,
+          "p95": 12.1616
+        },
+        "control": {
+          "count": 96,
+          "median": 6.4994,
+          "p95": 12.6369
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.3035,
+          "p95": 1.4677
+        }
+      }
+    ],
+    [
+      {
+        "view": "galeria",
+        "changed": 21634,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 4.756,
+          "p95": 10.3789
+        },
+        "control": {
+          "count": 96,
+          "median": 4.5651,
+          "p95": 8.5012
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.1871,
+          "p95": 3.9585
+        }
+      },
+      {
+        "view": "sliding",
+        "changed": 99466,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 4.3832,
+          "p95": 9.3285
+        },
+        "control": {
+          "count": 96,
+          "median": 4.4688,
+          "p95": 9.4069
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.1013,
+          "p95": 3.4124
+        }
+      },
+      {
+        "view": "southDoors",
+        "changed": 82770,
+        "unstable": 0,
+        "current": {
+          "count": 96,
+          "median": 5.1565,
+          "p95": 9.4325
+        },
+        "control": {
+          "count": 96,
+          "median": 5.4353,
+          "p95": 10.4869
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.3085,
+          "p95": 0.4211
+        }
+      }
+    ]
+  ],
+  "windscreenControl": [
+    {
+      "w": 1920,
+      "h": 1080,
+      "changed": 3.963,
+      "reference": "sin película",
+      "current": {
+        "count": 96,
+        "median": 0.93,
+        "p95": 1.0836
+      },
+      "control": {
+        "count": 96,
+        "median": 0.6181,
+        "p95": 0.7679
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.3017,
+        "p95": 0.5684
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "changed": 3.963,
+      "reference": "sin película",
+      "current": {
+        "count": 96,
+        "median": 0.4606,
+        "p95": 0.9557
+      },
+      "control": {
+        "count": 96,
+        "median": 0.3676,
+        "p95": 0.704
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.1393,
+        "p95": 0.4808
+      }
+    },
+    {
+      "w": 1920,
+      "h": 1080,
+      "changed": 3.963,
+      "reference": "sin película",
+      "current": {
+        "count": 96,
+        "median": 0.4146,
+        "p95": 0.8759
+      },
+      "control": {
+        "count": 96,
+        "median": 0.3325,
+        "p95": 0.8662
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0792,
+        "p95": 0.4275
+      }
+    }
+  ]
+}

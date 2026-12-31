@@ -1,5 +1,88 @@
 # Validación de JustDrive
 
+## Alta con el nuevo reloj de física y las galerías de Felo
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-56.json) `index-DDo9QqqI` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-55.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120 | 119,76 | 10,4 ms | 10,4 ms | 0 | 0 |
+| Escaleritas · repetición | 120,01 | 119,75 | 10,4 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120,02 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,99 | 119,75 | 10,3 ms | 10,5 ms | 0 | 0 |
+| Hoya del Enamorado · noche | 119,98 | 117,81 | 10,3 ms | 26,9 ms | 1 | 0 |
+| Pintor Felo Monzón · noche | 120 | 119,69 | 10,3 ms | 10,4 ms | 0 | 41 |
+| Hoya del Enamorado · atardecer | 120 | 118,95 | 10,4 ms | 16,5 ms | 0 | 272 |
+| Pintor Felo Monzón · atardecer | 120,01 | 119,28 | 10,4 ms | 10,8 ms | 0 | 0 |
+
+En 343,452 s se registraron **120 FPS de media y 117,81 en el peor segundo**. Solo uno de los 41.214 intervalos (0,002 %) superó 16,77 ms. Ninguno superó 33,43 ms. El intervalo máximo fue de 26,9 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+La GC-23 en los dos sentidos, Felo en ambas condiciones y Hoya al atardecer cumplieron el presupuesto en esta tanda. En Hoya de noche hubo una regresión. El intervalo de 26,9 ms empezó a los 18,965 s y superó también el máximo de 26,3 ms de toda la serie anterior. En Hoya al atardecer se alcanzaron 16,5 ms a los 19,93 s, cerca del límite. **Sigue pendiente mantener todos los intervalos dentro del presupuesto de 60 FPS.**
+
+Como referencia de variabilidad, la serie de confirmación de `index-DLxBSIJp` empezó por Hoya al atardecer y terminó por la GC-23. Hubo tres excesos en 40.951 intervalos, frente a los 313 de la [serie original](alta-55.json) con el mismo código. Los tres se concentraron en Felo de noche entre los 60,02 y los 60,38 s, con un máximo de 22,9 ms. La media fue de 119,99 FPS y el peor segundo de 113,76 FPS. El orden, la temperatura y la carga del equipo pueden influir en estas cifras.
+
+Se completaron la compilación, 1.108 pruebas de Node, cuatro de Python y la verificación de las divisiones del aparcamiento con `geo/guillermo_bays.py --check`. Vite mantiene el aviso por el tamaño de los módulos. En Chrome se comprobaron 14 vistas de los [escaparates de Felo y 18 de la curva de Guillermo](palmas.md#paseo-exterior-de-guillermo-y-escaparates-de-felo-monzón) con cinco sesiones sin errores de página ni de consola.
+
+### Cadencia real y pasos de conducción
+
+El navegador podía entregar imágenes a intervalos casi iguales mientras la simulación daba cero pasos en una y dos en la siguiente. La posición del coche se repetía y luego saltaba. El [reloj de conducción](ingenieria.md#cadencia-de-la-física-frente-a-la-del-navegador) permite retener un paso que acaba de vencer y conserva ese tiempo para el siguiente ciclo. Los neumáticos, el motor, la dirección y el tráfico siguen avanzando con sus intervalos originales.
+
+Con las [seis trazas de referencia](reloj-56.json) de `55dde78` se reprodujeron los 24.415 pasos originales y su distribución imagen a imagen. Al ejecutar el reloj nuevo sobre las mismas marcas del navegador se conservaron los 24.415 pasos. El saldo máximo pendiente fue de 8,817 ms. En los 15.068 intervalos próximos a 120 Hz, los que tenían una cantidad de pasos distinta de uno bajaron de **2.534 a 22**. Los pares contiguos 0→2 o 2→0 pasaron de 978 a cero. La reproducción mantiene fijos los tiempos del navegador y permite aislar este efecto de las variaciones de carga.
+
+| Escenario | Irregulares antes / intervalos próximos a 120 Hz | Al reproducir las mismas marcas | Nueva medición en Electron |
+|---|---:|---:|---:|
+| Hoya al atardecer | 1.159 / 5.022 | 9 / 5.022 | 0 / 6.222 |
+| Felo de noche | 520 / 4.447 | 4 / 4.447 | 0 / 5.445 |
+| Escaleritas, primer inicio | 0 / 1.648 | 0 / 1.648 | 0 / 1.769 |
+| Escaleritas, repetición | 472 / 1.625 | 0 / 1.625 | 0 / 1.546 |
+| Doctor Juan Díaz Rodríguez, primer inicio | 58 / 1.169 | 9 / 1.169 | 0 / 1.251 |
+| Doctor Juan Díaz Rodríguez, repetición | 325 / 1.157 | 0 / 1.157 | 0 / 1.244 |
+
+Se consideran próximos a 120 Hz los intervalos de 8,333 ± 0,5 ms. En las seis salidas independientes con `a5fd8f3`, anteriores al cambio visual, los 17.477 intervalos dentro de esa banda tuvieron un paso cada uno. Fuera de la banda hubo una imagen sin avance y 34 con dos pasos. Las coincidencias de sonda y reflejo del firme pasaron de 1.515 en 23.473 imágenes a 60 en 24.480. En la primera tanda 1.442 coincidencias se produjeron con dos pasos. Tres o más vistas auxiliares coincidieron 298 veces en la primera tanda y cinco en la segunda. Cambiaron también los intervalos del navegador. La correlación por sí sola no cuantifica un ahorro de GPU.
+
+### Coste de GPU en movimiento en Hoya y Felo
+
+Se repitieron los recorridos con `--trace-gpu`, antes y después de cambiar el reloj y los acabados exteriores. En [los perfiles](reloj-56.json) se mide una de cada cuatro llamadas de cada vista. Todas las cifras de tiempo de la tabla son milisegundos. La captura con consultas de GPU se hizo por separado de las de reloj y de las ocho salidas de producción.
+
+| Recorrido | Mediana principal | p95 principal | p99 principal | Pico principal | p95 del reflejo del firme | p95 de CPU de todo el dibujo |
+|---|---:|---:|---:|---:|---:|---:|
+| Hoya al atardecer, anterior | 7,100 | 14,418 | 18,947 | 29,218 | 7,761 | 7,2 |
+| Hoya al atardecer, actual | 7,379 | 14,728 | 20,790 | 24,710 | 6,073 | 7,0 |
+| Felo de noche, anterior | 6,087 | 9,961 | 13,747 | 20,508 | 5,669 | 7,5 |
+| Felo de noche, actual | 6,348 | 12,920 | 20,045 | 25,012 | 7,407 | 7,8 |
+
+Empeoró el p95 de la vista principal en ambas calles. En Felo también subió el del reflejo del suelo, aunque bajaron los de la sonda de 6,140 a 5,282 ms y del espejo interior de 6,331 a 5,599 ms. En Hoya el p95 de la sonda subió de 6,082 a 6,748 ms. Las vistas se muestrean en imágenes diferentes y sus percentiles no se suman.
+
+Se revisaron los segundos 18, 19, 40 y 41 de Hoya y 49, 54, 55 y 60 de Felo. En ninguna de esas ventanas la separación máxima entre comienzos de dibujo llegó a 11 ms en estas dos tandas. En Hoya el p95 de la vista principal en el segundo 18 subió de 14,875 a 21,111 ms. En Felo en el segundo 54, el dibujo más espaciado pasó de 6,2 a 10,1 ms dentro de la función de renderizado y de 4,3 a 0,8 ms fuera. En la nueva medición coincidieron la sonda y el espejo lateral en esa imagen. Falta reproducir los picos de la sesión sin instrumentación con la misma carga y las mismas cámaras.
+
+### Coste de los escaparates a cámara fija
+
+En Chrome, a 1920 × 1080 y con lluvia nocturna, se [alternó el material nuevo y el anterior](ingenieria.md#comparar-el-coste-de-los-escaparates-de-felo-monzón) en tres vistas de Felo. Cada celda da la mediana de 96 diferencias en milisegundos, calculadas como tiempo de la vista principal con el material nuevo menos el de la misma vista con el anterior. Se abrieron tres sesiones independientes. Los [resultados](galerias-56.json) incluyen la mediana y el p95 de cada tratamiento.
+
+| Vista | Serie 1 | Serie 2 | Serie 3 | Píxeles HDR distintos |
+|---|---:|---:|---:|---:|
+| Galería desde la calle | +0,185 | +0,270 | +0,187 | 21.634 |
+| Frente a las puertas correderas | −0,184 | −0,111 | −0,101 | 99.466 |
+| Entrada sur | −0,452 | −0,304 | −0,309 | 82.770–82.778 |
+
+El coste aumentó de forma consistente en la vista desde la calle. El p95 de esa vista pasó de 8,501 a 10,379 ms en la tercera serie. En los dos primeros planos bajó la mediana por pareja, aunque el p95 frente a las puertas correderas subió en dos de las tres series. Las posiciones y la proyección del cristal difieren de las del recorrido en movimiento. Queda por aislar el coste en la posición exacta del coche y en la vista reflejada del asfalto.
+
+La primera prueba se descartó al detectar un píxel distinto entre dos lecturas del mismo material. Tras preparar los dos programas antes de leer, las nueve comparaciones dieron cero píxeles inestables. La prueba independiente del parabrisas frente al vidrio sin agua, ahora con el mismo temporizador, dio diferencias de +0,302, +0,139 y +0,079 ms en las tres sesiones. La carga de la máquina varió entre series.
+
+### Velocidad y carga al frenar en Guillermo
+
+Se ensayaron 36 aproximaciones a la línea del paso interior de [Guillermo Santana Rivero](palmas.md#pasillos-del-aparcamiento-de-guillermo-santana-rivero). La berlina de 1.540 kg arranca a 11,2 m del origen de la sección final, en primera, en el tramo anterior a la curva. El controlador corrige el volante respecto al eje trasero. Se ensayan los desplazamientos iniciales de ±30 cm en seco y con 3 mm de agua. La velocidad al entrar en la zona de reacción varía con la pendiente y el giro.
+
+| Velocidad inicial | Velocidad al detectar la persona | Sin carga adicional | +75 kg | +225 kg |
+|---|---:|---:|---:|---:|
+| 1,60 m/s | 1,44–1,48 m/s | 0,933–0,950 s | 0,933–0,950 s | 0,917–0,942 s |
+| 1,85 m/s | 1,69–1,73 m/s | 0,750–0,758 s | 0,742–0,750 s | 0,733–0,742 s |
+| 2,15 m/s | 2,00–2,03 m/s | 0,583–0,600 s | 0,575–0,583 s | 0,558–0,567 s |
+
+Cada celda de carga indica el tiempo sin frenar hasta la primera invasión de la línea con un 57 % de pedal. Se guarda el estado completo en la primera muestra a partir de −8,6 m, se acota por bisección el cambio de signo del margen del morro y se comprueba la tendencia en los pasos contiguos. Si el primer paso con freno es el 91 han pasado 90 intervalos de 1/120 s. El caso central reproduce el [barrido anterior](#frenada-y-salida-después-de-ceder-el-paso-en-guillermo). Al pasar de la masa base a 225 kg adicionales el umbral se adelanta entre uno y cuatro pasos según la trayectoria.
+
+El [ensayo](../tests/guillermo-parking.test.ts) añade temporalmente variantes con el peso centrado y la misma fuerza nominal de frenado. El modelo recalcula los términos dependientes de la masa, incluida la inercia de giro de las ruedas. La distribución real del equipaje y las curvas medidas del vehículo siguen pendientes. Los resultados sirven para comparar el simulador y no establecen tiempos de reacción seguros en la calle.
+
 ## Alta con lluvia en el parabrisas y la nueva curva de Guillermo
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-55.json) `index-DLxBSIJp` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. Las dos últimas columnas comparan la [primera implementación de las nuevas gotas](alta-55a.json) y la [versión anterior de la web](alta-54.json).
