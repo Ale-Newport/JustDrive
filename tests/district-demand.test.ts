@@ -12,14 +12,14 @@ import { AvenueCrossings } from "../core/avenue-crossings.ts";
 import { paseoPoint } from "../core/paseo.ts";
 import { progress, traverse, feloWest } from "../core/lights.ts";
 import { Traffic } from "../core/traffic.ts";
-import { cars } from "../core/vehicle.ts";
+import { cars, vehicle } from "../core/vehicle.ts";
 import {
   transferShares,
   trafficLimits,
   trafficRide,
   restingRide,
 } from "../core/traffic-ride.ts";
-import { trafficModel, hullContact } from "../core/contact.ts";
+import { trafficModel, hullContact, hullDistance } from "../core/contact.ts";
 import type { RoadPlane } from "../core/network.ts";
 
 const loops = new Loops(
@@ -203,5 +203,96 @@ test("Guillermo · la flota anticipa la cola oculta tras la curva en mojado", ()
   assert.ok(
     braked && danger > 100 && closest > 0.6,
     JSON.stringify({ braked, danger, closest }),
+  );
+});
+
+for (const [seed, priority, feeder, out, seconds] of [
+  [113, 3002, 3299, 84822, 29],
+  [3141, 4832, 9019, 26576, 55],
+]) {
+  test(`Hoya · la incorporación hacia ${net.way(out)[1]} cede antes del conflicto y sale detrás`, () => {
+    const player = vehicle(0, net.point(20021, 0.23, true));
+    const traffic = new Traffic(net, 3, seed, true, 17 + 40 / 60);
+    traffic.fleet = new Fleet(net, loops, 3, seed, 17 + 40 / 60);
+    traffic.populate(player);
+    let travel = 0,
+      stopped = 0,
+      first = false,
+      arrived = false,
+      min = Infinity;
+    for (let k = 0; k < seconds * 30; k++) {
+      const now = k / 30,
+        u = now % 25;
+      player.v = Math.max(0, Math.min(2.5, (u - 8) * 1.5, (20 - u) * 1.5));
+      travel += player.v / 30;
+      Object.assign(
+        player,
+        net.point(20021, 0.23 + travel / net.len(20021), true),
+      );
+      if (k && k % 30 === 0) traffic.populate(player, now);
+      traffic.tick(1 / 30, now, player, 20021);
+      const main = traffic.agents.find((c) => c.slot === priority),
+        turning = traffic.agents.find((c) => c.slot === feeder);
+      if (!main || !turning) continue;
+      min = Math.min(
+        min,
+        hullDistance(
+          main,
+          cars[trafficModel(priority)],
+          turning,
+          cars[trafficModel(feeder)],
+        ),
+      );
+      if (
+        turning.v === 0 &&
+        turning.braking &&
+        distance(turning, net.node(net.from(out))) < 16
+      )
+        stopped++;
+      if (main.edge === out && turning.edge !== out && !arrived) first = true;
+      if (turning.edge === out && turning.v > 1) {
+        assert.ok(first);
+        arrived = true;
+      }
+    }
+    assert.ok(
+      min > 2 && arrived && stopped > 0,
+      JSON.stringify({ seed, min, first, stopped, arrived }),
+    );
+  });
+}
+test("Felo · la fila permanece frenada hasta la reacción del conductor", () => {
+  const seed = 17;
+  const player = vehicle(0, net.point(19416, 0.5, true));
+  const traffic = new Traffic(net, 3, seed, true, 17 + 40 / 60);
+  traffic.fleet = new Fleet(net, loops, 3, seed, 17 + 40 / 60);
+  traffic.populate(player);
+  let held = 0,
+    restart = 0,
+    offset = 0;
+  for (let k = 0; k < 30 * 36; k++) {
+    const now = k / 30;
+    const u = now % 25;
+    player.v = Math.max(0, Math.min(2.5, (u - 8) * 1.5, (20 - u) * 1.5));
+    offset += player.v / 30;
+    const past = offset - net.len(19416) * 0.5;
+    const edge = past < 0 ? 19416 : 19417;
+    Object.assign(
+      player,
+      net.point(edge, (past < 0 ? 1 : 0) + past / net.len(edge), true),
+    );
+    if (k && k % 30 === 0) traffic.populate(player, now);
+    traffic.tick(1 / 30, now, player, edge);
+    const tail = traffic.agents.find((a) => a.slot === 1741);
+    if (!tail || (now < 33 && distance(tail, player) > 8)) continue;
+    if (now >= 20 && now < 33 && tail.v < 0.05) {
+      assert.ok(tail.braking);
+      if (tail.v === 0) held++;
+    }
+    if (now >= 33 && tail.v > 0.05 && !restart) restart = now;
+  }
+  assert.ok(
+    held > 30 && restart >= 33 + manner(1741).reaction && restart < 36,
+    JSON.stringify({ held, restart }),
   );
 });

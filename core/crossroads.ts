@@ -401,6 +401,62 @@ function behind(net: Network, i: number, s: number) {
     e = before(net, e);
   }
 }
+// A one-way feeder can be shorter than a stopping distance. Check it
+// before turning off the previous road. Only a simple two-into-one merge
+// with no signal or roundabout may use the ordinary junction rules here.
+// The surveyed junctions with reserved paths keep their own priorities.
+export function districtMergeGap(
+  net: Network,
+  approaches: Map<number, Approach[]>,
+  car: Pose,
+  into: number,
+) {
+  const node = net.to(into),
+    all = approaches.get(node);
+  if (
+    !all ||
+    all.length < 2 ||
+    armCount(net, node) !== 3 ||
+    net.controls.has(node) ||
+    net.way(into)[9] ||
+    !net.way(into)[4]
+  )
+    return;
+  const mine = all.find((a) => a.car === car && a.into === into && a.d >= 0);
+  if (!mine || !net.way(mine.out)[4] || net.way(mine.out)[9]) return;
+  const arrivals = net.arrivals(node);
+  if (arrivals.length !== 2) return;
+  const other = arrivals[0] === into ? arrivals[1] : arrivals[0];
+  if (!net.way(other)[4] || net.way(other)[9]) return;
+  if (!all.some((a) => a.into === other && a.out === mine.out)) return;
+  const gap = crossroadsGap(net, mine, all);
+  // A turning feeder can begin to point along the receiving lane before
+  // its nose is clear of the main road. Do not trade the yield line for
+  // a moving gap while a priority car is still reaching that line.
+  const stop = setback(net, into),
+    room = mine.d - stop;
+  if (
+    room >= -1.1 &&
+    net.way(other)[0] === net.way(mine.out)[0] &&
+    net.way(into)[0] !== net.way(mine.out)[0]
+  ) {
+    for (const b of all) {
+      if (
+        b.into !== other ||
+        b.out !== mine.out ||
+        b.v < 0.5 ||
+        b.d < -3 ||
+        !givesWay(net, mine, b)
+      )
+        continue;
+      const arrival = b.d / b.v;
+      if (arrival < 3.2 && arrival + 1.5 >= travel(room, mine.v))
+        return Math.min(gap ?? Infinity, room);
+    }
+  }
+  return gap;
+}
+
 // Seconds to travel some metres while speeding up.
 const travel = (metres: number, v: number, a = 1.8) =>
   (Math.sqrt(v * v + 2 * a * Math.max(0, metres)) - v) / a;

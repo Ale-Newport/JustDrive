@@ -234,6 +234,7 @@ import { cars } from "./vehicle.ts";
 import {
   armCount,
   crossroadsGap,
+  districtMergeGap,
   fastRoad,
   onTurn,
   turnBetween,
@@ -1378,12 +1379,33 @@ export class Traffic {
           : undefined;
       if ((options.length > 1 && !ordinary) || r[9] || entering)
         target = Math.min(target, 5.5);
+      let mergeRoom = Infinity;
       if (districtDriver && this.fleet && a.next) {
         // The tangent of a tight bend can miss a stationary queue until
         // emergency braking is already too late. Follow the signed route
         // across the next short links, stopping at a different roadway.
         const list = this.fleet.upcoming(a, 8);
         if (list[1] === a.next) {
+          // A queue can start two or three short links before the merge.
+          // Reuse the route already needed for the following calculation.
+          if (crossroads) {
+            let ahead = d;
+            for (let j = 0; j < list.length - 1 && ahead < 45; j++) {
+              const into = list[j],
+                out = list[j + 1];
+              if (net.way(into)[9]) break;
+              const room = districtMergeGap(net, crossroads, a, into);
+              if (
+                room !== undefined &&
+                this.plain(a, i) &&
+                this.plain(a, into) &&
+                this.plain(a, out)
+              )
+                mergeRoom = Math.min(mergeRoom, room);
+              if (net.len(out) > 18) break;
+              ahead += net.len(out);
+            }
+          }
           let k = 1;
           while (
             k < list.length &&
@@ -1637,6 +1659,7 @@ export class Traffic {
         });
       let gap = Math.min(
         mergeGap(a, this.agents),
+        mergeRoom + 3.1,
         lateral || terraceEntry(i)
           ? terraceGap(net, a, this.agents, player, playerEdge)
           : Infinity,
@@ -2633,6 +2656,14 @@ export class Traffic {
           Math.sqrt(Math.max(0, 2 * limit.plan * (gap - 3.1))),
         );
       const own = ordinary ? manner(a.slot!) : districtDriver;
+      // Settle instead of creeping the last centimetres for seconds.
+      // Keep the brake applied until the driver reacts to a usable gap.
+      const holding =
+        districtDriver &&
+        a.v >= 0 &&
+        a.v < 0.25 &&
+        (target < 0.1 || (a.v === 0 && (a.held ?? 0) > 0.8 && target <= 0.4));
+      if (holding) target = Math.min(target, Math.max(0, a.v - 1.2 * dt));
       if (own) {
         // Nobody starts at the very moment that the way is clear.
         if ((a.held ?? 0) > 0.8 && target > 0.4) {
@@ -2660,9 +2691,12 @@ export class Traffic {
         // tick. A gentle sustained stop behind a queue should light the
         // brake lamps too. Hysteresis prevents flicker near coasting.
         const threshold = districtDriver
-          ? (a.braking ? 0.34 : 0.74) * dt
+          ? (a.braking ? (a.v < 1.3 ? 0 : 0.34) : 0.74) * dt
           : 0.04;
-        a.braking = target < a.v - threshold || (target < 0.2 && gap < 3.3);
+        a.braking =
+          target < a.v - threshold ||
+          (target < 0.2 && gap < 3.3) ||
+          (!!districtDriver && target === 0);
         // Strong from rest and lazy once the car runs.
         const power =
           limit.power *

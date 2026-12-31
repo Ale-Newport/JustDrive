@@ -77,7 +77,12 @@ export function followingPace(
   // speed in the square root alternates throttle and brake near a queue.
   const plan = driver.coast * (wet ? 0.82 : 1);
   const reserve = plan * (driver.headway + (wet ? driver.rainGap : 0));
-  const usable = bumperGap - driver.room - 0.1 * Math.max(0, speed - leader);
+  // At walking speed blend into the final stop envelope used by Traffic:
+  // 3.10 m less its 1.08 m bumper allowance. Leave a small margin so a
+  // driver who prefers a short gap doesn't accelerate against the brake.
+  const room =
+    driver.room + Math.max(0, 2.08 - driver.room) * Math.max(0, 1 - leader / 2);
+  const usable = bumperGap - room - 0.1 * Math.max(0, speed - leader);
   return Math.max(
     0,
     Math.sqrt(
