@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { pairedStats } from "./paired-gpu.mjs";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -118,7 +119,7 @@ try {
             renderer.getRenderTarget()
           )
             throw Error("La última pasada no es la composición de cabina");
-          const next = () => new Promise(requestAnimationFrame);
+          const { pairedDraws } = await import("/tools/paired-gpu.mjs");
           let control;
           if (reference) {
             const current = await import("/apps/web/weather.ts");
@@ -154,22 +155,6 @@ try {
             quad.material.uniformsNeedUpdate = true;
             renderer.render(quad, camera);
           };
-          const queue = [],
-            samples = [];
-          const collect = () => {
-            if (gl.getParameter(timer.GPU_DISJOINT_EXT))
-              throw Error("Medición de GPU interrumpida");
-            while (
-              queue.length &&
-              gl.getQueryParameter(queue[0].query, gl.QUERY_RESULT_AVAILABLE)
-            ) {
-              const { query, current } = queue.shift();
-              const ns = gl.getQueryParameter(query, gl.QUERY_RESULT);
-              gl.deleteQuery(query);
-              if (!(ns > 0)) throw Error("Tiempo de GPU inválido");
-              samples.push({ current, ns });
-            }
-          };
           try {
             // Confirm the control images actually differ before timing.
             draw(true);
@@ -177,42 +162,9 @@ try {
             draw(false);
             read("dry");
             const changed = coverage(0.3, 0.035, 0.29, 0.4);
-            for (let i = -24; i < 192; i++) {
-              await next();
-              collect();
-              const current = [
-                true,
-                false,
-                false,
-                true,
-                false,
-                true,
-                true,
-                false,
-              ][i & 7];
-              if (i < 0) {
-                draw(current);
-                continue;
-              }
-              const query = gl.createQuery();
-              if (!query || queue.length > 48)
-                throw Error("Cola de GPU sin respuesta");
-              gl.beginQuery(timer.TIME_ELAPSED_EXT, query);
-              try {
-                draw(current);
-              } finally {
-                gl.endQuery(timer.TIME_ELAPSED_EXT);
-                queue.push({ query, current });
-              }
-            }
-            for (let i = 0; queue.length && i < 120; i++) {
-              await next();
-              collect();
-            }
-            if (queue.length) throw Error("Faltan resultados del temporizador");
+            const samples = await pairedDraws(gl, timer, draw);
             return { w, h, changed, samples };
           } finally {
-            for (const { query } of queue) gl.deleteQuery(query);
             toggle.value = true;
             quad.material = finish;
             control?.dispose();
@@ -284,34 +236,12 @@ try {
       // Algebraically equivalent reference shaders may be pixel-identical.
       assert.ok(changed >= 0 && changed < 25);
       if (!reference) assert.ok(changed > 1);
-      assert.equal(samples.length, 192);
-      const stats = (values) => {
-        const sorted = values.toSorted((a, b) => a - b);
-        const ms = (v) => +(v / 1e6).toFixed(4);
-        const mid = sorted.length / 2;
-        return {
-          count: sorted.length,
-          median: ms((sorted[mid - 1] + sorted[mid]) / 2),
-          p95: ms(sorted[Math.ceil(sorted.length * 0.95) - 1]),
-        };
-      };
-      const mode = (current) =>
-        stats(samples.filter((s) => s.current === current).map((s) => s.ns));
-      const pairs = [];
-      for (let i = 0; i < samples.length; i += 2) {
-        const { current, ns } = samples[i],
-          other = samples[i + 1];
-        assert.notEqual(current, other.current);
-        pairs.push(current ? ns - other.ns : other.ns - ns);
-      }
       const summary = {
         w,
         h,
         changed,
         reference: reference ?? "sin película",
-        current: mode(true),
-        control: mode(false),
-        pairedMs: stats(pairs),
+        ...pairedStats(samples),
       };
       writeFileSync(
         folder + "/gpu.json",

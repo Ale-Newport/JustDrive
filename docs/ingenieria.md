@@ -1742,6 +1742,19 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Comparar el coste de los escaparates de Felo Monzón
+
+Con Vite en el puerto 5173 y el historial de Git disponible, preparar la referencia local en una carpeta nueva. Ejecutar en serie con el equipo libre.
+
+```sh
+ref=$(mktemp -d .cache/galeria-XXXXXX)
+git archive 55dde78 -- core apps/web package.json | tar -xf - -C "$ref"
+node tools/park-front.mjs --mall --shop-gpu="$ref" --night --rain sliding southDoors galeria
+node tools/windscreen.mjs .cache/vidrio-control --gpu
+```
+
+[El ensayo de la galería](../tools/shop-cost.mjs) fija la cámara, la iluminación, los objetos y las texturas auxiliares a 1920 × 1080. Sustituye el fragmento `shopWindow` del material comercial y conserva los demás programas. Antes de medir, exige que cambie algún píxel del destino HDR respecto a la referencia y que dos lecturas del material actual coincidan. Cronometra solo el dibujo de la vista principal, con las sombras ya calculadas. El [muestreo por parejas](../tools/paired-gpu.mjs) se comparte con el ensayo del parabrisas. Tras 24 dibujos de preparación alterna 96 parejas en ambos órdenes y recoge las consultas pendientes en imágenes posteriores. Una diferencia positiva significa que tardó más el material actual.
+
 ## Cadencia de la física frente a la del navegador
 
 El integrador usa pasos de 1/120 s. A 120 Hz, una secuencia de intervalos de 8,3, 8,4 y 8,3 ms puede alternar entre repetir una postura y avanzar dos pasos en la imagen siguiente. El efecto se aprecia también con FPS altos. `PhysicsClock` acumula los segundos que recibe del bucle de conducción, con el mismo límite de 180 ms por imagen. Si cabe un paso más de lo que indica el intervalo redondeado al múltiplo más cercano y acaba de vencer hace menos de 0,5 ms, se deja pendiente. Se conserva el saldo completo, incluida la pequeña corrección de redondeo de coma flotante. En marcha, el desfase queda por debajo de un paso más 0,5 ms. La cámara libre y la reproducción de incidentes usan sus propios tiempos.
