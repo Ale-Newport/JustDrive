@@ -174,7 +174,10 @@ export async function studyBuild(profile = "scene", traceFlow = false) {
         (a,b) => overlapsLevel(net,a,a.edge ?? 0,b,b.edge ?? 0), hullContact,
         (p,i) => p.bus !== undefined ? busBody : cars[trafficModel(p.slot ?? i)], hullDistance);`,
       ],
-      ["stillActors = actors;", "window.flowTrace.frame(actors,view.distant);"],
+      [
+        "stillActors = actors;",
+        "window.flowTrace.frame(actors,view.distant,ticks,motion,c);",
+      ],
       [
         "for (const h of traffic.horns.splice(0))",
         "window.flowTrace.step({...bodyCenter(c,spec),edge},spec,c.v);",
@@ -513,6 +516,30 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
       pending.shift();
     }
   }
+  // A body pass must see the contact mesh from this very frame, even
+  // after another camera has already cached the world transforms.
+  const pan = view.shade,
+    project = pan?.project;
+  const oldProject = pan && Object.getOwnPropertyDescriptor(pan, "project");
+  const playerBody = {
+    frames: 0,
+    draws: 0,
+    projections: 0,
+    unused: 0,
+    stale: 0,
+    ms: 0,
+  };
+  if (project)
+    pan.project = function (...args) {
+      const t = performance.now();
+      const res = project.apply(this, args);
+      if (active) {
+        playerBody.ms += performance.now() - t;
+        playerBody.projections++;
+        active.projected = true;
+      }
+      return res;
+    };
   view.render = function (...args) {
     if (ext && frames.length % 8 === 0) collect();
     const start = performance.now();
@@ -535,6 +562,8 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
       return render.apply(this, args);
     } finally {
       active.total = performance.now() - start;
+      if (active.body) playerBody.frames++;
+      if (active.projected && !active.body) playerBody.unused++;
       frames.push(active);
       active = undefined;
       driver = undefined;
@@ -542,6 +571,11 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
   };
   renderer.render = function (scene, cam, ...args) {
     if (!active || nested) return draw.call(this, scene, cam, ...args);
+    if (project && scene === view.scene && view.model.visible) {
+      playerBody.draws++;
+      active.body = true;
+      if (!active.projected) playerBody.stale++;
+    }
     const target = this.getRenderTarget();
     const key =
       cam === view.cam
@@ -577,6 +611,8 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
     view.render = render;
     renderer.render = draw;
     pool.create = create;
+    if (oldProject) Object.defineProperty(pan, "project", oldProject);
+    else if (project) delete pan.project;
     if (previous) Object.defineProperty(gl, "getProgramInfoLog", previous);
     else delete gl.getProgramInfoLog;
     collect(true);
@@ -683,6 +719,7 @@ export function instrumentPasses({ gpu = false, clock = false } = {}) {
         .filter((p) => !before.has(p))
         .map((p) => p.cacheKey),
       traffic: born,
+      ...(project ? { playerBody } : {}),
       firstReads,
       probeOffsetMs: +(started - origin).toFixed(2),
       ...(clock

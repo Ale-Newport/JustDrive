@@ -26,6 +26,26 @@ test("El observador detecta un fotograma atrasado al intercambiar flota y tráfi
   assert.equal(flow.report().duplicates, 3);
 });
 
+test("Al dibujar entre decisiones se compara cada coche con su pose actual sin enmascarar intercambios", () => {
+  const car = { slot: 3, x: 0, z: 1, v: 12 };
+  const traffic = { agents: [car], participants: [car] };
+  const flow = observeFlow(traffic);
+  const a = { ...car, x: 0.1 },
+    b = { ...car, x: 0.2 };
+  const motion = { at: (_, tick) => (tick === 4 ? car : tick === 5 ? a : b) };
+  const player = { x: 0, z: 0 };
+  for (const tick of [4, 5, 5, 6])
+    flow.frame([motion.at(car, tick)], [], tick, motion, player);
+  const { movement, stale } = flow.report();
+  assert.equal(stale, 0);
+  assert.equal(movement.pairs, 2);
+  assert.equal(movement.sameRaw, 2);
+  assert.equal(movement.sameShown, 0);
+  assert.equal(movement.maxShown, 0.1);
+  flow.frame([a], [], 6, motion, player);
+  assert.equal(flow.report().stale, 1);
+});
+
 test("El recuento separa niveles y conserva un solo contacto por pareja incluso en sentido inverso", () => {
   const a = { slot: 2, x: 1, z: 0, level: 0 };
   const b = { bus: 5, x: 2, z: 0, level: 0 };

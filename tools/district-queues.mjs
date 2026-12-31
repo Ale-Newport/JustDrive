@@ -17,6 +17,7 @@ import {
 import { vehicle, cars } from "../core/vehicle.ts";
 import { manner } from "../core/manners.ts";
 import { observeFlow } from "./flow-trace.mjs";
+import { betweenSteps } from "./between-steps.mjs";
 const loops = new Loops(
   net,
   gunzipSync(readFileSync("public/fleet/loops.bin")),
@@ -74,6 +75,9 @@ for (const seed of seeds)
     const driver = new Traffic(net, 3, seed, true, hour);
     driver.fleet = new Fleet(net, loops, 3, seed, hour);
     const obs = observeFlow(driver, same, hullContact, body, hullDistance);
+    const sub = process.argv.includes("--substeps")
+      ? betweenSteps(same, hullContact, body, hullDistance)
+      : undefined;
     let { edge, t } = start;
     const player = vehicle(0, net.point(edge, t, true));
     driver.populate(player);
@@ -161,6 +165,7 @@ for (const seed of seeds)
           d: Math.hypot(pos.x - player.x, pos.z - player.z),
         }));
       obs.people(walkers);
+      sub?.record(all, center, cars[0], player.v, walkers);
       for (const [i, a] of all.entries()) {
         const dx = center.x - a.x,
           dz = center.z - a.z,
@@ -255,7 +260,10 @@ for (const seed of seeds)
     }
     const { pairs, playerContacts, pedestrians, following, checks } =
       obs.report();
+    const stats = sub?.report();
     const bad =
+      stats?.incidents.length ||
+      stats?.playerContacts.length ||
       pairs.length ||
       playerContacts.length ||
       pedestrians.overlaps.length ||
@@ -280,6 +288,7 @@ for (const seed of seeds)
         joined,
         pulses,
         ...(starts ? { restarts } : {}),
+        ...(stats ? { sub: stats } : {}),
         followers: [...followers].map(([id, f]) => [
           id,
           f.style,

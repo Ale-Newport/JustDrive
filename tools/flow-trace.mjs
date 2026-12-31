@@ -66,17 +66,61 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
     }
     incidents.set(key, row);
   }
+  // Compare held and presented positions for each moving vehicle. Only
+  // count consecutive images separated by one to three physics ticks.
+  const trail = new WeakMap();
+  const movement = {
+    pairs: 0,
+    sameRaw: 0,
+    sameShown: 0,
+    rawOver20cm: 0,
+    shownOver20cm: 0,
+    maxRaw: 0,
+    maxShown: 0,
+    predictedFrames: 0,
+  };
+  function sample(raw, p, tick, player) {
+    let last = trail.get(raw);
+    if (!last) {
+      last = { tick: -99 };
+      trail.set(raw, last);
+    }
+    const moving =
+      Math.abs(raw.v ?? 0) > 1 &&
+      Math.hypot(raw.x - player.x, raw.z - player.z) <= 170;
+    if (last.moving && moving && tick > last.tick && tick - last.tick < 4) {
+      const hold = Math.hypot(raw.x - last.x, raw.z - last.z);
+      const shown = Math.hypot(p.x - last.px, p.z - last.pz);
+      movement.pairs++;
+      if (hold < 0.0001) movement.sameRaw++;
+      if (shown < 0.0001) movement.sameShown++;
+      if (hold > 0.2) movement.rawOver20cm++;
+      if (shown > 0.2) movement.shownOver20cm++;
+      movement.maxRaw = Math.max(movement.maxRaw, hold);
+      movement.maxShown = Math.max(movement.maxShown, shown);
+    }
+    last.tick = tick;
+    last.moving = moving;
+    last.x = raw.x;
+    last.z = raw.z;
+    last.px = p.x;
+    last.pz = p.z;
+  }
   return {
-    frame(actors, distant) {
+    frame(actors, distant, tick, motion, player) {
       frames++;
       near.clear();
       far.clear();
       const current = traffic.participants;
       if (
         current.length !== actors.length ||
-        current.some((p, i) => actors[i] !== p)
+        current.some((p, i) => actors[i] !== (motion ? motion.at(p, tick) : p))
       )
         stale++;
+      else if (player && motion) {
+        if (tick % 4) movement.predictedFrames++;
+        current.forEach((p, i) => sample(p, actors[i], tick, player));
+      }
       for (const p of actors) {
         if (p.bus !== undefined || p.slot === undefined) continue;
         if (near.has(p.slot)) duplicates++;
@@ -211,6 +255,7 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
         leftBothRanges: missed,
         duplicates,
         stale,
+        ...(movement.pairs ? { movement } : {}),
         pairs: [...collisions],
         incidents: [...incidents.values()],
         playerContacts: [...playerContacts],

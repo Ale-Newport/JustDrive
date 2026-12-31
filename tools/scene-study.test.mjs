@@ -74,6 +74,60 @@ test("Las consultas de GPU conservan el segundo de emisión aunque terminen en o
   }
 });
 
+test("La sonda de cabina detecta una proyección sin uso y una cámara con el apoyo atrasado", () => {
+  const view = {
+    renderer: {
+      getContext: () => ({}),
+      getRenderTarget: () => null,
+      info: { programs: [] },
+      render() {},
+    },
+    world: { net: { gc23: { byEdge: new Map() } } },
+    traffic: { create() {} },
+    cam: {},
+    shade: Object.create({
+      project() {
+        assert.equal(this, view.shade);
+        return 123;
+      },
+    }),
+    model: { visible: false },
+    scene: {},
+    render(car) {
+      if (car.prepare) assert.equal(this.shade.project(), 123);
+      this.model.visible = car.visible;
+      for (let j = 0; j < car.draws; j++)
+        this.renderer.render(this.scene, this.cam);
+    },
+  };
+  const prior = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { studyView: view },
+  });
+  try {
+    instrumentPasses();
+    view.render({ dist: 0, prepare: true, visible: false, draws: 1 });
+    view.render({ dist: 1, prepare: false, visible: true, draws: 1 });
+    view.render({ dist: 2, prepare: true, visible: true, draws: 2 });
+    const {
+      playerBody: { ms, ...stats },
+    } = window.finishPasses([]);
+    assert.ok(ms >= 0);
+    assert.deepEqual(stats, {
+      frames: 2,
+      draws: 3,
+      projections: 2,
+      unused: 1,
+      stale: 1,
+    });
+    assert.equal(Object.hasOwn(view.shade, "project"), false);
+  } finally {
+    if (prior) Object.defineProperty(globalThis, "window", prior);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
+
 test("El diagnóstico registra el coche que entra en detalle y retira la sonda al terminar", () => {
   const mesh = {};
   const shaders = [

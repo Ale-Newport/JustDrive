@@ -95,6 +95,7 @@ import { sharedWay } from "../../core/network.ts";
 import { busSite, BusLesson } from "../../core/bus-lesson.ts";
 import { busBody } from "../../core/transit.ts";
 import type { Participant } from "../../core/traffic.ts";
+import { TrafficMotion } from "../../core/traffic-motion.ts";
 import { Fleet } from "../../core/fleet.ts";
 import { loadLoops } from "../../core/loops.ts";
 import { brakingSite, BrakingLesson } from "../../core/braking.ts";
@@ -678,6 +679,11 @@ export async function drive(
     if (oncoming) traffic.agents.push(oncoming);
     traffic.populate(c);
   }
+  const motion = openRoad ? new TrafficMotion() : undefined;
+  const trafficFrame = () => {
+    const all = traffic.participants;
+    return motion ? motion.frame(all, ticks) : all;
+  };
   const coachFaults: import("../../core/watch.ts").Fault[] = [];
   const tutor = watch ? new Tutor(sim, (n) => answer(n)) : undefined;
   function answer(n: number) {
@@ -1022,21 +1028,15 @@ export async function drive(
     avenueWalkers: view.world.avenueWalkers.length
       ? view.world.avenueWalkers
       : undefined,
-    actors: traffic.participants.map((a) => {
-      if (a.bus !== undefined) return { ...a };
-      const {
-        x,
-        z,
-        yaw,
-        edge,
-        v,
-        braking,
-        indicator,
-        reversing,
-        wheel,
-        chassis,
-        slot,
-      } = a;
+    actors: trafficFrame().map((a) => {
+      // Vehicle poses between traffic decisions use reusable wheel buffers.
+      const chassis = a.chassis && {
+        ...a.chassis,
+        rotation: a.chassis.rotation.slice(),
+      };
+      if (a.bus !== undefined) return { ...a, chassis };
+      const { x, z, yaw, edge, v, braking, indicator, reversing, wheel, slot } =
+        a;
       return {
         x,
         z,
@@ -1987,6 +1987,7 @@ export async function drive(
     else if (ring) ring.move(c);
     else if (!rehearsal && ticks % 4 === 0) {
       traffic.tick(step * 4, t, c, edge);
+      motion?.record(traffic.participants, ticks);
       for (const h of traffic.horns.splice(0))
         engine.horn(h.slot, Math.hypot(h.x - c.x, h.z - c.z));
     }
@@ -2177,7 +2178,8 @@ export async function drive(
       if (!colliding && speed > 0.2)
         log("off", "Contacto con vehículo estacionado simulado");
     }
-    for (const [j, a] of traffic.participants.entries()) {
+    for (const [j, source] of traffic.participants.entries()) {
+      const a = motion ? motion.at(source, ticks) : source;
       const hit = vehicleContact(
         c,
         a,
@@ -2574,7 +2576,7 @@ export async function drive(
       for (let i = 0; i < count; i++) physics();
       // populate() may replace the near fleet during this very step.
       // Snapshot it at the same instant as the distant cars below.
-      actors = traffic.participants;
+      actors = trafficFrame();
     }
     const sceneTime = review && incident ? incident.frames[0].time + t : t;
     view.flash = c.electrical.available && !!turn && sceneTime % 1 < 0.52;

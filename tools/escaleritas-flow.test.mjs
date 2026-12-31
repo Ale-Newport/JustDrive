@@ -16,6 +16,7 @@ import {
 } from "../core/contact.ts";
 import { vehicle, cars } from "../core/vehicle.ts";
 import { observeFlow } from "./flow-trace.mjs";
+import { betweenSteps } from "./between-steps.mjs";
 const loops = new Loops(
   net,
   gunzipSync(readFileSync("public/fleet/loops.bin")),
@@ -40,6 +41,9 @@ function drive(seed) {
   const traffic = new Traffic(net, 3, seed, true, hour);
   traffic.fleet = new Fleet(net, loops, 3, seed, hour);
   const obs = observeFlow(traffic, same, hullContact, body, hullDistance);
+  const sub = process.argv.includes("--substeps")
+    ? betweenSteps(same, hullContact, body, hullDistance)
+    : undefined;
   const player = vehicle(0, point(11128));
   traffic.populate(player);
   const ring = { closest: Infinity, held: 0, priority: 0, entry: 0 };
@@ -54,15 +58,19 @@ function drive(seed) {
     const center = { ...bodyCenter(player, cars[0]), edge: p.edge };
     obs.step(center, cars[0], player.v);
     let w;
-    const people = [];
-    for (const id of [60339, 64188]) {
-      const pos = resident(net, id, t, () => 0);
-      if (pos && !pos.resting) {
-        people.push({ pos, d: Math.hypot(pos.x - p.x, pos.z - p.z) });
-        if (id === 60339) w = pos;
+    const walkers = (extra) => {
+      const people = [];
+      for (const id of [60339, 64188]) {
+        const pos = resident(net, id, t + extra, () => 0);
+        if (pos && !pos.resting) {
+          people.push({ pos, d: Math.hypot(pos.x - p.x, pos.z - p.z) });
+          if (!extra && id === 60339) w = pos;
+        }
       }
-    }
-    obs.people(people);
+      return people;
+    };
+    obs.people(walkers(0));
+    sub?.record(traffic.participants, center, cars[0], player.v, walkers);
     const agents = traffic.agents;
     const a = agents.find((a) => a.slot === 3002),
       b = agents.find((b) => b.slot === 2446),
@@ -88,6 +96,7 @@ function drive(seed) {
     seed,
     checks: r.checks,
     incidents: r.incidents,
+    ...(sub ? { sub: sub.report() } : {}),
     ...(seed === 42 ? { ring, walk } : {}),
   };
 }

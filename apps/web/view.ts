@@ -103,6 +103,7 @@ import {
 import {
   Network,
   type Pose,
+  type RoadPlane,
   clamp,
   angle,
   distance,
@@ -933,6 +934,29 @@ export class View {
       this.root.endViews();
     }
   }
+  // Tyre deformation, wheel seating and the 231-point contact mesh are
+  // visual only. Prepare them once if this frame draws the exterior.
+  // Position, body attitude, sensors and projectors always stay current.
+  private prepareExterior(
+    car: Vehicle,
+    lights: boolean,
+    center: Pose,
+    plane: RoadPlane,
+  ) {
+    const { world, model } = this;
+    this.shade.project(world.net, center, this.edge, car.tyres);
+    animateCar(
+      model,
+      car,
+      this.braking,
+      lights,
+      this.flash ? this.indicator : 0,
+      undefined,
+      this.belt,
+      this.fogLights,
+    );
+    seatWheels(model, world.net, car, center, this.edge, plane);
+  }
   private draw(
     car: Vehicle,
     actors: Participant[],
@@ -1008,18 +1032,6 @@ export class View {
     model.position.y += rise;
     model.rotation.x = Math.atan(grade + nose) - car.pitch;
     model.rotation.z = Math.atan(bank + lean) + car.roll;
-    this.shade.project(world.net, center, this.edge, car.tyres);
-    animateCar(
-      model,
-      car,
-      this.braking,
-      lights,
-      this.flash ? this.indicator : 0,
-      undefined,
-      this.belt,
-      this.fogLights,
-    );
-    seatWheels(model, world.net, car, center, this.edge, plane);
     for (const bus of this.buses.values()) bus.model.visible = false;
     const spray = this.spray;
     if (spray) {
@@ -1226,6 +1238,7 @@ export class View {
         ? clamp((13 - distance(bay.center, car)) / 4, 0, 1)
         : 0;
     model.visible = mode === 0 || mode === 7 || mode === 5;
+    if (model.visible) this.prepareExterior(car, lights, center, plane);
     const lateral =
       mode === 1 ? -0.345 : mode === 4 ? 0.36 : mode === 5 ? 1.12 : 0;
     const offset =
@@ -1620,6 +1633,12 @@ export class View {
       const displays = this.instrumentsDue.due(t, this.lastMirror, !!this.scan);
       this.lastMirror = t;
       if (due.length) {
+        if (due.some((side) => side !== 0)) {
+          this.prepareExterior(car, lights, center, plane);
+          // The wet road or environment may have drawn first. The shared
+          // root can skip this pass, so refresh the wheel transforms now.
+          model.updateMatrixWorld(true);
+        }
         const shadow = renderer.shadowMap.autoUpdate,
           target = renderer.getRenderTarget();
         const body = mirrorBody;
