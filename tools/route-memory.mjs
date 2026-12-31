@@ -139,13 +139,28 @@ export function cleanupIntervals(times, stages) {
   return { windows, count, longest: ms(longest), slow };
 }
 
+// Hoya can stall well before the usual late comparison window. Keep
+// startup and shutdown of the profiler away from the 4 s and 32 s pauses.
+export function memoryWindow({ crawl, through, early }) {
+  if (early) {
+    assert.ok(
+      crawl && !through,
+      "La ventana inicial requiere una calle a baja velocidad",
+    );
+    return { delay: 250, duration: 36000 };
+  }
+  if (through) return { delay: 250, duration: null };
+  return crawl
+    ? { delay: 44500, duration: 11500 }
+    : { delay: 7500, duration: 7300 };
+}
+
 export async function routeMemory(
   page,
   launch,
-  crawl,
-  through = false,
-  heapFirst = false,
+  { crawl, through = false, heapFirst = false, early = false },
 ) {
+  const { delay, duration } = memoryWindow({ crawl, through, early });
   const client = await page.context().newCDPSession(page);
   const events = [];
   const complete = new Promise((resolve) =>
@@ -161,7 +176,7 @@ export async function routeMemory(
     }
   });
   try {
-    await wait(through ? 250 : crawl ? 44500 : 7500);
+    await wait(delay);
     await client.send("Tracing.start", {
       categories:
         "-*,devtools.timeline,blink.user_timing,v8,disabled-by-default-v8.gc,toplevel",
@@ -176,12 +191,12 @@ export async function routeMemory(
       (name) => performance.mark(name).startTime - window.routeStart(),
       markName,
     );
-    if (through)
+    if (duration === null)
       await page.waitForFunction(() => window.corridor.done, undefined, {
         polling: 100,
         timeout: 95000,
       });
-    else await wait(crawl ? 11500 : 7300);
+    else await wait(duration);
     const endMs = await page.evaluate(
       () => performance.now() - window.routeStart(),
     );

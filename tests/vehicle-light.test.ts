@@ -1,11 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {
-  skipUnlitSpotlights,
-  skipDarkSun,
-  skipDarkSpots,
-} from "../apps/web/spotlight.ts";
+import { skipUnlitSpotlights, skipDarkSun } from "../apps/web/spotlight.ts";
+import { skipDarkSpots } from "../tools/beam-source.ts";
 import {
   prepareVehicleUniforms,
   trafficFinishes,
@@ -53,7 +50,7 @@ test("Iluminación de carrocerías · se limita la respuesta directa una sola ve
   reflection.dispose();
 });
 
-test("Faros · un foco apagado conserva la ranura sin leer el mapa ni la sombra", () => {
+test("Ensayo de faros · un foco apagado conserva la ranura sin leer el mapa ni la sombra", () => {
   const stock = skipUnlitSpotlights(
     skipDarkSun(T.ShaderChunk.lights_fragment_begin),
   );

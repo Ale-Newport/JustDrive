@@ -33,6 +33,12 @@ if (shortWindow) assert.ok(through && !process.argv.includes("--low"));
 // without per-pass or GPU instrumentation, including on the long route.
 const memoryStudy = process.argv.includes("--trace-memory");
 const heapFirst = process.argv.includes("--heap-first");
+const early = process.argv.includes("--memory-early");
+if (early)
+  assert.ok(
+    memoryStudy && crawl && !through,
+    "--memory-early requiere --trace-memory con --crawl o --sunset",
+  );
 if (heapFirst) assert.ok(memoryStudy, "--heap-first requiere --trace-memory");
 const tracePasses =
   (through && !memoryStudy) ||
@@ -776,7 +782,7 @@ for (const launch of study
     };
     const [, recordMemory] = await Promise.all([
       record(),
-      routeMemory?.(page, launch, crawl, through, heapFirst),
+      routeMemory?.(page, launch, { crawl, through, heapFirst, early }),
       meetingName &&
         passMeeting(page).finally(() => {
           passing = false;

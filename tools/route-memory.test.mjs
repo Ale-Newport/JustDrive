@@ -4,8 +4,27 @@ import {
   allocations,
   mainThread,
   memoryFrames,
+  memoryWindow,
   cleanupIntervals,
 } from "./route-memory.mjs";
+
+test("Memoria · la ventana inicial cubre los dos saltos de Hoya y conserva los perfiles de referencia", () => {
+  const w = memoryWindow({ crawl: true, early: true });
+  assert.ok(w.delay < 4000 && w.delay + w.duration > 33000);
+  assert.deepEqual(memoryWindow({ crawl: true }), {
+    delay: 44500,
+    duration: 11500,
+  });
+  assert.deepEqual(memoryWindow({ through: true }), {
+    delay: 250,
+    duration: null,
+  });
+  assert.deepEqual(memoryWindow({}), { delay: 7500, duration: 7300 });
+  assert.throws(() => memoryWindow({ early: true }));
+  assert.throws(() =>
+    memoryWindow({ crawl: true, through: true, early: true }),
+  );
+});
 
 test("Memoria · cruza intervalos de pantalla, llamadas anidadas y pausas repartidas entre sectores", () => {
   const changes = [

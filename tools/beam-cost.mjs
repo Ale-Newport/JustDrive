@@ -1,5 +1,5 @@
 import { ShaderChunk, LinearFilter, DataUtils } from "three";
-import { skipDarkSpots } from "../apps/web/spotlight.ts";
+import { skipDarkSpots } from "./beam-source.ts";
 import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
 
 export async function beamCost({ renderer, lighting, scene, cam }, mode) {
@@ -8,15 +8,10 @@ export async function beamCost({ renderer, lighting, scene, cam }, mode) {
   const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
   if (!timer || target?.width !== 1920 || target.height !== 1080)
     throw Error("Falta HDR a 1080p o el temporizador");
-  const activeSource = ShaderChunk.lights_fragment_begin;
-  const previous = activeSource
-    .replace("if (any(notEqual(spotLight.color, vec3(0.0)))) {\n\t\t", "")
-    .replace(
-      /(if \(directLight.visible\) \{RE_Direct\( directLight,[^;\n]+\);\})\n\t\t\}/,
-      "$1",
-    );
-  if (previous === activeSource || skipDarkSpots(previous) !== activeSource)
-    throw Error("No se pudo reconstruir el control de los focos");
+  const previous = ShaderChunk.lights_fragment_begin;
+  const activeSource = skipDarkSpots(previous);
+  if (previous === activeSource)
+    throw Error("No se pudo aplicar la variante de prueba de los focos");
   const next = mode === "identity" ? activeSource : previous;
   const list = [],
     controls = new Map();
