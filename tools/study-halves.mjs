@@ -2,6 +2,8 @@
 // profiles in memory. Report the first run separately from warmed V8 code.
 import assert from "node:assert/strict";
 import { cpus } from "node:os";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { net } from "../tests/network-fixture.ts";
 
 assert.ok(global.gc, "Ejecuta Node con --expose-gc");
@@ -41,6 +43,33 @@ for (let i = 0; i < 12; i++) {
     sum,
   });
 }
+// Load an optional previous source tree only after recording the timings.
+async function compare(directory) {
+  const path = pathToFileURL(resolve(directory, "tests/network-fixture.ts"));
+  const { net: previous } = await import(path.href);
+  assert.notEqual(net, previous);
+  assert.deepEqual(previous.edges, net.edges);
+  let positions = 0,
+    segments = 0;
+  const count = net.edges.length / 3;
+  for (let i = 1; i <= count; i++) {
+    const start = net.halves(i, 0);
+    assert.equal(start, previous.halves(i, 0), String(i));
+    if (start === undefined) continue;
+    segments++;
+    const samples = 2 * Math.ceil(net.len(i) / 5);
+    for (let j = 0; j <= samples; j++) {
+      const t = j / samples,
+        d = t * net.len(i);
+      assert.equal(net.halves(i, d), previous.halves(i, d), i + " " + d);
+      assert.deepEqual(net.point(i, t, true), previous.point(i, t, true));
+      positions++;
+    }
+  }
+  assert.deepEqual([...net.sides], [...previous.sides]);
+  return { count, segments, positions };
+}
+const comparison = process.argv[2] ? await compare(process.argv[2]) : undefined;
 const [first, ...rest] = rows;
 assert.ok(
   rows.every((r) => r.sum === first.sum && r.segments === first.segments),
@@ -54,6 +83,7 @@ console.log(
       node: process.versions.node,
       edges: net.edges.length / 3,
       first,
+      comparison,
       medianWarm: Object.fromEntries(
         ["buildMs", "heapDelta", "retainedDelta", "cachedMs"].map((k) => [
           k,

@@ -990,68 +990,122 @@ export class Network {
   }
   private noses() {
     if (this.sides) return this.sides;
-    const res = (this.sides = new Map<number, number[]>()),
-      into = new Map<number, number[]>(),
-      count = this.edges.length / 3;
-    const single = (i: number) => {
-      const r = this.way(i);
-      return !!r[4] && !r[9] && lanes(r) < 4 && this.len(i) > 0.1;
-    };
-    for (let i = 1; i < count; i++)
-      if (single(i)) {
-        const list = into.get(this.to(i));
-        if (list) list.push(i);
-        else into.set(this.to(i), [i]);
+    const res = (this.sides = new Map<number, number[]>());
+    // Use the surveyed reverse graph. The outgoing table intentionally
+    // includes the other carriageway even where a U-turn is forbidden.
+    const {
+      approachOffsets: offset,
+      approachEdges: incoming,
+      head,
+      next,
+      pos,
+      edges,
+    } = this;
+    const count = edges.length / 3;
+    const single = new Uint8Array(count + 1);
+    for (let i = 1; i <= count; i++) {
+      const way = this.way(i);
+      if (way[4] && !way[9] && lanes(way) < 4 && this.lengths[i] > 0.1)
+        single[i] = 1;
+    }
+    const continuation = (edge: number, back: boolean) => {
+      let found = 0;
+      if (back) {
+        const node = this.from(edge);
+        for (let k = offset[node]; k < offset[node + 1]; k++) {
+          const i = incoming[k];
+          if (i <= 0 || !single[i]) continue;
+          if (found) return 0;
+          found = i;
+        }
+      } else {
+        for (
+          let j = head[this.to(edge)];
+          j;
+          j = next[2 * Math.abs(j) + Number(j < 0)]
+        ) {
+          if (j < 0 || !single[j]) continue;
+          if (found) return 0;
+          found = j;
+        }
       }
-    // Also where the signs forbid to turn back into the other carriageway.
-    const leaving = (i: number) => {
-      const res: number[] = [];
-      for (
-        let j = this.head[this.to(i)];
-        j;
-        j = this.next[2 * Math.abs(j) + Number(j < 0)]
-      )
-        if (j !== -i) res.push(j);
-      return res;
+      return found;
     };
-    // Links of one carriageway from the node, at most 60 m.
+    // Stop at the first fork, as well as at the 60 m and 12-link limits.
     const chain = (i: number, back: boolean) => {
       const list = [i];
       for (let s = this.len(i); s < 60 && list.length < 12;) {
-        const e = list.at(-1)!,
-          next = back
-            ? (into.get(this.from(e)) ?? [])
-            : leaving(e).filter(single);
-        if (next.length !== 1 || list.includes(next[0])) break;
-        list.push(next[0]);
-        s += this.len(next[0]);
+        i = continuation(i, back);
+        if (!i || list.includes(i)) break;
+        list.push(i);
+        s += this.len(i);
       }
       return list;
     };
-    const apart = (i: number, other: number[]) => {
-      const n = Math.ceil(this.len(i) / 5);
-      return Array.from({ length: n + 1 }, (_, k) => {
-        const p = this.point(i, k / n);
-        return Math.min(...other.map((j) => this.project(p, j).d));
-      });
+    // Sample the straight map axes, not the offset lane poses that
+    // themselves need this table. Compute each vector once per junction.
+    const span = (i: number) => {
+      const a = this.node(this.from(i)),
+        b = this.node(this.to(i));
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      return { i, x: a.x, z: a.z, dx, dz, length2: dx * dx + dz * dz };
     };
-    for (const [v, list] of into) {
-      const { x, z } = this.node(v);
-      if (x > 44300 && x < 46900 && z > 9560 && z < 12420) continue;
-      for (const i of list) {
-        const { yaw } = this.segment(i),
-          out = leaving(i);
-        for (const j of out) {
-          if (!single(j)) continue;
-          const open = angle(this.segment(j).yaw - yaw - Math.PI);
+    type Span = ReturnType<typeof span>;
+    const separate = (own: Span[], other: Span[]) => {
+      for (const edge of own) {
+        const { i } = edge;
+        if (res.has(i)) continue;
+        const n = Math.ceil(this.len(i) / 5);
+        const values = new Array<number>(n + 1);
+        for (let k = 0; k <= n; k++) {
+          const u = k / n;
+          const px = edge.x + edge.dx * u,
+            pz = edge.z + edge.dz * u;
+          let nearest = Infinity;
+          for (const { x, z, dx, dz, length2 } of other) {
+            const t = clamp(((px - x) * dx + (pz - z) * dz) / length2, 0, 1);
+            nearest = Math.min(
+              nearest,
+              Math.hypot(px - (x + dx * t), pz - (z + dz * t)),
+            );
+          }
+          values[k] = nearest;
+        }
+        res.set(i, values);
+      }
+    };
+    // The first junction wins for short links reached from both ends.
+    // Visit nodes at their first eligible arrival and retain arrival order.
+    const seen = new Uint8Array(head.length);
+    for (let first = 1; first <= count; first++) {
+      if (!single[first]) continue;
+      const v = this.to(first);
+      if (seen[v]) continue;
+      seen[v] = 1;
+      const x = pos[2 * v],
+        z = pos[2 * v + 1];
+      if (x > 443000 && x < 469000 && z > 95600 && z < 124200) continue;
+      for (let k = offset[v]; k < offset[v + 1]; k++) {
+        const i = incoming[k];
+        if (i <= 0 || !single[i]) continue;
+        const from = this.from(i);
+        const dx = x - pos[2 * from],
+          dz = z - pos[2 * from + 1];
+        for (let j = head[v]; j; j = next[2 * Math.abs(j) + Number(j < 0)]) {
+          if (j < 0 || !single[j]) continue;
+          const to = this.to(j);
+          // Straight or acute joins cannot face the opposite carriageway.
+          if (dx * (pos[2 * to] - x) + dz * (pos[2 * to + 1] - z) >= 0)
+            continue;
+          const open = angle(
+            this.segment(j).yaw - this.segment(i).yaw - Math.PI,
+          );
           if (open <= 0 || open > 0.6) continue;
-          const mine = chain(i, true),
-            yours = chain(j, false);
-          for (const [own, other] of [
-            [mine, yours],
-            [yours, mine],
-          ])
-            for (const e of own) if (!res.has(e)) res.set(e, apart(e, other));
+          const mine = chain(i, true).map(span),
+            yours = chain(j, false).map(span);
+          separate(mine, yours);
+          separate(yours, mine);
         }
       }
     }

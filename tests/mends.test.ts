@@ -151,6 +151,29 @@ test("Una división coloca el nodo nuevo y conserva los dos extremos", () => {
   assert.equal(small.data.roads[0][6], 30);
 });
 
+test("La última arista de sentido único también estrecha la punta de su mediana", () => {
+  // 0 -> 1 -> 2, with the last input edge arriving at the nose.
+  // Both carriageways start 10 m away on the same side of node 1.
+  const row: Way = [1, "", "", 6, 1, 1, 31, 50, 0, 0, 0, 0, {}, "", ""];
+  const small = Object.assign(Object.create(net), {
+    pos: new Int32Array([0, 0, 100, 0, 0, -20]),
+    edges: new Uint32Array([1, 2, 0, 0, 1, 0]),
+    lengths: new Float32Array([0, Math.hypot(10, 2), 10]),
+    head: new Int32Array([2, 1, 0]),
+    next: new Int32Array(6),
+    approachOffsets: new Uint32Array([0, 0, 1, 2]),
+    approachEdges: new Int32Array([2, 1]),
+    data: { roads: [row] },
+    sides: undefined,
+  }) as typeof net;
+  assert.equal(small.halves(2, 10), 0);
+  assert.equal(small.halves(1, 0), 0);
+  assert.ok(small.halves(2, 0)! > 1.9);
+  assert.equal(small.halves(1, small.len(1)), 2);
+  assert.equal(small.halves(-2, 10), undefined);
+  assert.ok(small.point(2, 1, true).z > 1.3);
+});
+
 test("Las calzadas que se juntan se estrechan antes del nudo", () => {
   let joined = 0,
     close = 0;

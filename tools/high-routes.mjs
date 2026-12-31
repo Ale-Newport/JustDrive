@@ -56,7 +56,10 @@ export function readLaunches(log, [start, flags]) {
     .filter((l) => l.startsWith("{"))
     .map((s) => JSON.parse(s));
   assert.ok(
-    !rows.some((r) => r.varied || r.passes || r.displays || r.memoryTrace),
+    !rows.some(
+      (r) =>
+        r.varied || r.passes || r.displays || r.memoryTrace || r.separation,
+    ),
     "Traza de diagnóstico",
   );
   const launches = tunnel ? ["new", "reuse"] : ["new"];

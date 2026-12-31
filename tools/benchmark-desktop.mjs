@@ -135,6 +135,12 @@ assert.ok(
   "Usa --cabin con --study y --moving o --mall en Alta",
 );
 const menuStudy = process.argv.includes("--trace-menu");
+const startupOnly = process.argv.includes("--startup-only");
+if (startupOnly)
+  assert.ok(
+    menuStudy && !traceFrames && !tracePrograms && !meetingName && !vary,
+    "Usa --startup-only con --trace-startup y --trace-menu sin mediciones de marcha",
+  );
 assert.ok(
   !menuStudy || (traceStartup && !study),
   "Usa --trace-menu junto con --trace-startup y sin --study",
@@ -497,6 +503,28 @@ for (const launch of study
     console.log(
       JSON.stringify(await page.evaluate(() => window.sessionStages)),
     );
+    if (menuStudy) {
+      const separation = await page.evaluate(() => {
+        const entry = (name) => performance.getEntriesByName(name, "mark");
+        const from = entry("jd-halves-start");
+        const to = entry("jd-halves-ready");
+        const origin = window.sessionStages.click;
+        return {
+          built: from.length,
+          ready: to.length,
+          startMs: from.length
+            ? +(from[0].startTime - origin).toFixed(3)
+            : null,
+          durationMs: to.length
+            ? +(to[0].startTime - from[0].startTime).toFixed(3)
+            : null,
+        };
+      });
+      console.log(JSON.stringify({ launch, separation }));
+      assert.equal(separation.built, separation.ready);
+      assert.ok(separation.built <= 1);
+      if (startupOnly) continue;
+    }
     if (study) {
       if (cabinStudy) {
         const { studyCabin } = await import("./study-cabin.mjs");

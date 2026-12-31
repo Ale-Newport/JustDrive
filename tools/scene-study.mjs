@@ -32,7 +32,7 @@ const menuMarkers = {
       'performance.mark("jd-menu-map-ui");',
     ],
     [
-      "document.fonts.ready.then(() => map.draw());",
+      '$<HTMLButtonElement>("go").disabled = false;\n    person();',
       'performance.mark("jd-menu-map-ready");',
     ],
   ],
@@ -50,6 +50,14 @@ const menuMarkers = {
       'performance.mark("jd-menu-map-binary");',
     ],
     ["this.meta = meta;", 'performance.mark("jd-menu-map-parsed");'],
+    [
+      "const res = (this.sides = new Map<number, number[]>()",
+      'performance.mark("jd-halves-start");',
+    ],
+    [
+      "return res;\n  }\n  point(i: number",
+      'performance.mark("jd-halves-ready");',
+    ],
   ],
 };
 // Stringified into the diagnostic build. The timer excludes the scan.
