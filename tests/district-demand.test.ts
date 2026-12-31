@@ -361,3 +361,47 @@ test("Felo · la fila permanece frenada hasta la reacción del conductor", () =>
     JSON.stringify({ held, restart }),
   );
 });
+
+function escaleritasRun(seed: number) {
+  const links = [...net.gc23.byEdge].filter(([, s]) => s.end[1] > s.start[1]);
+  function pos(z: number) {
+    const [edge, s] = links.find(([, s]) => s.start[1] <= z && z <= s.end[1])!;
+    return {
+      ...net.point(edge, (z - s.start[1]) / (s.end[1] - s.start[1]), true),
+      edge,
+    };
+  }
+  const hour = 22 + 38 / 60;
+  const traffic = new Traffic(net, 3, seed, true, hour);
+  traffic.fleet = new Fleet(net, loops, 3, seed, hour);
+  const player = vehicle(0, pos(11128));
+  traffic.populate(player);
+  function next(k: number) {
+    const t = k / 30,
+      p = pos(11128 + (t < 6 ? (t * t * 14) / 12 : 14 * (t - 3)));
+    Object.assign(player, p, { v: Math.min(14, (t * 14) / 6) });
+    if (k % 30 === 1) traffic.populate(player, t - 0.025);
+    traffic.tick(1 / 30, t, player, p.edge);
+  }
+  return { traffic, next };
+}
+
+test("GC-23 · el primer fotograma de los coches que ya están girando respeta la curva y el hueco", () => {
+  for (const [seed, slot] of [
+    [113, 7169],
+    [8, 3710],
+  ]) {
+    const { traffic, next } = escaleritasRun(seed);
+    const a = traffic.agents.find((c) => c.slot === slot)!;
+    assert.equal(a.edge, 188713);
+    assert.ok(distance(a, net.point(a.edge, a.t, true)) > 2);
+    const start = { ...a };
+    assert.ok(traffic.agents.every((b) => b === a || distance(a, b) >= 7));
+    next(1);
+    const first = { ...a };
+    next(2);
+    assert.ok(distance(first, start) < 0.04);
+    assert.ok(distance(a, first) < 0.05);
+    assert.ok(a.v > 2 && a.next === 56719);
+  }
+});

@@ -243,6 +243,7 @@ import {
   type Approach,
 } from "./crossroads.ts";
 import { exits } from "./exits.ts";
+import { firstMotion } from "./traffic-motion.ts";
 import type { Fleet, Ghost } from "./fleet.ts";
 import {
   restingRide,
@@ -647,6 +648,25 @@ export class Traffic {
       return false;
     return true;
   }
+  private alignStart(g: Ghost) {
+    // At launch a circuit can already be in the outgoing half of a bend.
+    // Test clearance on its actual approach, including every retry. Never
+    // slide a car that has already appeared on the distant timetable.
+    if (g.t < 0.5 || !this.plain(g, g.edge)) return;
+    const next = this.fleet!.upcoming(g, 2)[1];
+    if (
+      !next ||
+      !this.plain(g, next) ||
+      !exits(this.net, g.edge).includes(next)
+    )
+      return;
+    const pose = onTurn(this.net, 0, g.edge, next, g.t);
+    if (!pose) return;
+    g.x = pose.x;
+    g.z = pose.z;
+    g.yaw = pose.yaw;
+  }
+
   // Hand the cars of the fleet over to the traffic model before they come
   // near, and return them to their timetable when they are far away.
   private flow(p: Pose, time: number) {
@@ -681,6 +701,7 @@ export class Traffic {
         );
       });
     for (let g of arrivals) {
+      if (start) this.alignStart(g);
       const free = () =>
         !follows(g) &&
         (!start || distance(g, p) > 24) &&
@@ -689,6 +710,7 @@ export class Traffic {
       for (let n = 0; start && n < 90 && !free(); n++) {
         fleet.delay(g.slot, 1.5);
         g = fleet.pose(g.slot, time);
+        this.alignStart(g);
       }
       if (distance(g, p) > simulateRange) continue;
       if (!free()) {
@@ -817,7 +839,20 @@ export class Traffic {
       : pick(this.random);
   }
   // Follow the smoothed lane. The surveyed junctions have their own guides.
-  private plain(a: Agent, i: number) {
+  private plain(
+    a: Pick<
+      Agent,
+      | "x"
+      | "z"
+      | "leg"
+      | "lane"
+      | "orbit"
+      | "through"
+      | "passing"
+      | "fromTerrace"
+    >,
+    i: number,
+  ) {
     const net = this.net;
     return (
       a.leg !== undefined &&
@@ -2893,7 +2928,10 @@ export class Traffic {
           dt,
           a.chassis,
         );
+        const fresh = !a.chassis;
         a.chassis = pose.chassis;
+        if (fresh && dt === 1 / 30 && a.edge === i && !a.passing && !a.pullIn)
+          firstMotion(spec, previous, a, k);
         if (distance(previous, a) > 0.0001 || a.wheel === undefined)
           a.wheel = pose.wheel;
       }

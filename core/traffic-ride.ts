@@ -107,6 +107,19 @@ export function transferShares(
   return out;
 }
 
+export function wheelAngles(
+  s: Spec,
+  path: ReturnType<typeof wheelPath>,
+  previous?: Chassis,
+) {
+  return [0, 1, 2, 3].map(
+    (j) =>
+      ((previous?.rotation[j] ?? 0) +
+        (path.length * tyrePath(s, j, path.curvature).scale) / s.wheel) %
+      (2 * Math.PI),
+  );
+}
+
 export function trafficRide(
   s: Spec,
   plane: RoadPlane,
@@ -117,12 +130,7 @@ export function trafficRide(
   previous?: Chassis,
 ) {
   const path = wheelPath(s, from, to);
-  const rotation = [0, 1, 2, 3].map(
-    (j) =>
-      ((previous?.rotation[j] ?? 0) +
-        (path.length * tyrePath(s, j, path.curvature).scale) / s.wheel) %
-      (2 * Math.PI),
-  );
+  const rotation = wheelAngles(s, path, previous);
   const normal = 9.81 / Math.hypot(1, plane.grade, plane.bank);
   const longitudinal = (to.v - from.v) / dt + plane.grade * normal;
   const lateral = (0.5 * (from.v + to.v) * angle(to.yaw - from.yaw)) / dt;

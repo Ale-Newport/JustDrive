@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { TrafficMotion } from "../core/traffic-motion.ts";
+import { TrafficMotion, firstMotion } from "../core/traffic-motion.ts";
+import { cars } from "../core/vehicle.ts";
 import type { Participant } from "../core/traffic.ts";
 import { hullContact } from "../core/contact.ts";
 import type { Coach } from "../core/transit.ts";
@@ -26,6 +27,38 @@ function car() {
 }
 const close = (x: number, y: number) =>
   assert.ok(Math.abs(x - y) < 1e-8, x + " frente a " + y);
+
+test("Circulación · la primera decisión ya mueve las cuatro ruedas del coche recién incorporado", () => {
+  const m = new TrafficMotion();
+  const a = { ...car(), leg: 0 };
+  const step = a.v / 30;
+  firstMotion(cars[0], { ...a, x: a.x - step / 3 }, a, 1 / 3);
+  const copy = { ...a };
+  m.record([copy, a], 24);
+  assert.equal(m.at(copy, 25), copy);
+  for (const i of [1, 2, 3]) {
+    const b = m.at(a, 24 + i);
+    const d = step * (5 / 9) * (i / 4);
+    close(b.x, a.x + d);
+    close(b.z, a.z);
+    for (const roll of b.chassis!.rotation)
+      close(roll, 6.1 + d / cars[0].wheel);
+    assert.deepEqual(a.chassis.rotation, [6.1, 6.1, 6.1, 6.1]);
+  }
+  const other = new TrafficMotion();
+  other.record([a], 28);
+  assert.equal(other.at(a, 29), a);
+});
+
+test("Circulación · un salto, un giro discontinuo o un primer retroceso descartan el avance inicial", () => {
+  for (const prev of [{ x: 2 }, { yaw: 1.55 }, { x: 10.1 }, { x: 10 }]) {
+    const a = { ...car(), leg: 0 };
+    const m = new TrafficMotion();
+    firstMotion(cars[0], { ...a, ...prev }, a, 1 / 3);
+    m.record([a], 0);
+    assert.equal(m.at(a, 3), a);
+  }
+});
 
 test("Circulación · a 12 m/s el coche recorre diez centímetros por paso sin alterar el estado de la IA", () => {
   const m = new TrafficMotion(),

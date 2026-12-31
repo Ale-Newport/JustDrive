@@ -1,4 +1,6 @@
 import type { Chassis, Participant } from "./traffic.ts";
+import type { Pose } from "./network.ts";
+import { wheelAngles, wheelPath } from "./traffic-ride.ts";
 
 // Decisions and road support are integrated at 30 Hz. The camera, contact
 // solver and player run at 120 Hz. Between two decisions continue along the
@@ -6,6 +8,54 @@ import type { Chassis, Participant } from "./traffic.ts";
 const tau = 2 * Math.PI;
 function delta(a: number) {
   return a - tau * Math.round(a / tau);
+}
+
+// A newly promoted timetable car already has one real step, from the
+// controller's first integration. Bind it to that particular chassis and
+// owner. A recording, skipped decision or reused slot has no such history.
+const starts = new WeakMap<
+  Chassis,
+  {
+    owner: Participant;
+    dx: number;
+    dz: number;
+    turn: number;
+    rotation: number[];
+  }
+>();
+export function firstMotion(
+  spec: Parameters<typeof wheelPath>[0],
+  from: Pose,
+  p: Participant & { v: number },
+  k: number,
+) {
+  if (!p.chassis || p.bus !== undefined || p.leg === undefined || p.v < 0.45)
+    return;
+  const dx = p.x - from.x,
+    dz = p.z - from.z,
+    turn = delta(p.yaw - from.yaw);
+  const c = Math.cos(p.yaw),
+    s = Math.sin(p.yaw),
+    step = p.v / 30;
+  if (
+    Math.abs(turn) >= 0.06 ||
+    dx * c + dz * s <= 0 ||
+    dx * dx + dz * dz >= (step + 0.16) ** 2
+  )
+    return;
+  // The controller blends k of its target into the previous pose. Carry
+  // the remaining offset once, with a constant-speed target on this tangent.
+  const x = (1 - k) * dx + k * step * c,
+    z = (1 - k) * dz + k * step * s,
+    yaw = (1 - k) * turn;
+  const path = wheelPath(spec, p, { x: p.x + x, z: p.z + z, yaw: p.yaw + yaw });
+  starts.set(p.chassis, {
+    owner: p,
+    dx: x,
+    dz: z,
+    turn: yaw,
+    rotation: wheelAngles(spec, path),
+  });
 }
 
 class Sample {
@@ -31,6 +81,7 @@ class Sample {
   }
 
   record(p: Participant, tick: number) {
+    const first = this.tick < 0;
     const dx = p.x - this.x,
       dz = p.z - this.z;
     const turn = delta(p.yaw - this.yaw);
@@ -70,6 +121,14 @@ class Sample {
     const ride = p.chassis;
     q.chassis = ride;
     if (ride) {
+      const start = first && starts.get(ride);
+      if (start && start.owner === p) {
+        starts.delete(ride);
+        this.dx = start.dx;
+        this.dz = start.dz;
+        this.turn = start.turn;
+        this.active = true;
+      }
       const axle = this.suspension;
       axle.pitch = ride.pitch;
       axle.roll = ride.roll;
@@ -79,13 +138,16 @@ class Sample {
         const diff = a - this.angles[j];
         // At motorway speed the wheel can rotate more than half a
         // revolution in one decision. Unwrap in the direction of travel.
-        this.roll[j] = !this.hasWheels
-          ? 0
-          : diff < -Math.PI || (diff < -0.5 && (p.v ?? 0) > 2)
-            ? diff + tau
-            : diff > Math.PI && (p.v ?? 0) <= 0
-              ? diff - tau
-              : diff;
+        this.roll[j] =
+          start && start.owner === p
+            ? start.rotation[j]
+            : !this.hasWheels
+              ? 0
+              : diff < -Math.PI || (diff < -0.5 && (p.v ?? 0) > 2)
+                ? diff + tau
+                : diff > Math.PI && (p.v ?? 0) <= 0
+                  ? diff - tau
+                  : diff;
         this.angles[j] = a;
       }
       q.chassis = axle;
