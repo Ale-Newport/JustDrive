@@ -391,6 +391,12 @@ Al entrar desde Guillermo Santana Rivero, mira hacia la derecha. La fila de palm
 
 [Consultar las medidas y las aproximaciones del cruce](palmas.md#miniglorieta-de-virgen-del-pilar).
 
+### El aparcamiento de Guillermo Santana Rivero
+
+En el mapa, busca **Guillermo Santana Rivero** y localiza el aparcamiento entre la hilera de palmeras y el [edificio curvo con tres portales](palmas.md#fachada-curva-de-guillermo-santana-rivero). Los dos pasillos tienen pasos de peatones a distinta altura. Mira también entre los coches aparcados. Una persona puede terminar un paso, recorrer el enlace y esperar para cruzar el otro.
+
+Prueba el mismo recorrido con luz de día y con lluvia nocturna. Desde la cabina, fíjate en cómo cambia la vista de la línea transversal al pasar de un coche corto a una berlina. Con la cámara exterior puedes comprobar cuánto espacio queda entre la esquina delantera y la pintura.
+
 ### La isla de Valeriano y las palmeras de Hoya
 
 En **Conducción libre → Punto de partida**, elige **Lomo San Lázaro · Entrada oeste a Valeriano García Vilela**. Desde la cabina, sigue el anillo con el jardín a la izquierda. Con tráfico activado, una cola en la salida puede detener al coche que te precede mientras aún circula por la curva.

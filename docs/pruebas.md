@@ -1,5 +1,77 @@
 # Validación de JustDrive
 
+## Alta con las fachadas compactadas
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-52.json) `index-CyYcKhKb` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-51.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 119,96 | 118,76 | 10,4 ms | 18,2 ms | 1 | 1 |
+| Escaleritas · repetición | 119,91 | 117,76 | 10,4 ms | 18,7 ms | 1 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 | 119,75 | 10,4 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 119,99 | 119,75 | 10,3 ms | 10,5 ms | 0 | 0 |
+| Hoya del Enamorado · noche | 120 | 119,75 | 10,3 ms | 10,5 ms | 0 | 5 |
+| Pintor Felo Monzón · noche | 118,96 | 111,85 | 15 ms | 25 ms | 30 | 30 |
+| Hoya del Enamorado · atardecer | 110,17 | 83,26 | 17,4 ms | 25,9 ms | 212 | 197 |
+| Pintor Felo Monzón · atardecer | 119,99 | 118,8 | 10,4 ms | 16,2 ms | 0 | 2 |
+
+En 345,53 s se registraron **117,72 FPS de media y 83,26 en el peor segundo**. De 40.677 intervalos, 244 (0,6 %) superaron 16,77 ms. Ninguno superó 33,43 ms. El intervalo máximo fue de 25,9 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+**Los 60 FPS sin tirones siguen pendientes.** La media subió de 117,53 a 117,72 FPS, pero los excesos aumentaron de 235 a 244 y el peor segundo bajó de 83,83 a 83,26 FPS. El intervalo más largo bajó de 39,8 a 25,9 ms. En Hoya al atardecer hubo 15 excesos más, con un máximo a los 21,196 s y el peor segundo a partir de los 20,213 s. En Felo de noche volvieron a aparecer 30 excesos, con el máximo a los 55,342 s. Hoya de noche y Felo al atardecer entraron en presupuesto.
+
+En Escaleritas el pico del primer inicio se repitió a los 10,940 s frente a los 11,008 s previos. En la repetición apareció otro de 18,7 ms a los 20,123 s. Se completaron 169 m en cada inicio. Al norte se recorrieron 67 m sin excesos en ninguno de los dos. La velocidad y el punto de detención varían entre salidas.
+
+Con la revisión anterior `62db6df`, en dos pruebas largas adicionales de la GC-23 se recorrieron 628 m hacia Escaleritas y 649 m en sentido contrario, con máximos de 11,3 y 10,5 ms. En las repeticiones nocturnas de Felo y Hoya con consultas de GPU, el máximo fue de 10,4 ms en ambas. No se repitieron los picos del segundo 49. Estas cuatro salidas usan un observador y se excluyen de la tabla.
+
+### Picos de imagen y pasadas de CPU en tres recorridos
+
+Se hicieron [cuatro arranques independientes de la serie](picos-52.json) con las [sondas de CPU](ingenieria.md#comparar-los-picos-de-imagen-con-la-actividad-de-dibujo) y sin consultas de tiempo de GPU. Los intervalos de imagen se miden entre marcas de `requestAnimationFrame`. Las llamadas a `view.render` usan el mismo origen temporal, pero pueden empezar antes o después de esas marcas. Las duraciones que se solapan con el pico no deben sumarse para explicarlo.
+
+- Hacia Escaleritas se recorrieron 155 y 153 m, con un máximo de 10,4 ms en ambos inicios. Los dos picos de la serie ordinaria no se repitieron.
+- En Hoya al atardecer hubo un único exceso en 77 m. A los 33,706 s se registraron 17,9 ms en el sector `286_71`. En esa ventana se midieron 4,8 ms dentro del dibujo y 10,1 ms hasta el siguiente. La coincidencia del reflejo del firme y la sonda llegó en la imagen posterior. Esta salida aislada no reproduce los 212 excesos de la serie.
+- En Felo de noche solo hubo un exceso en 88 m, pero volvió a superar los 33,43 ms. A los 48,955 s se registraron **39,9 ms** en el sector `283_74`, a unos 70 m del inicio. Una llamada de 5,8 ms fue seguida de 24,3 ms fuera del dibujo. La siguiente duró 18,2 ms, de los que 15,1 ms correspondieron a la vista principal. No se detectaron nuevos programas, consultas a `getProgramInfoLog` ni cambios de sector en ese intervalo.
+
+En Felo, entre las muestras 27 y 28, el montón de JavaScript pasó de 763 a 792 MiB y la memoria residente del proceso de la pestaña de 1.463 a 1.491 MiB. En la serie anterior se observó un aumento similar con el pico de 39,8 ms a los 49,238 s. En la serie actual sin sondas, el máximo de la muestra 28 fue de 18,6 ms y el montón bajó de 879 a 877 MiB. Las muestras abarcan más tiempo que la pausa. Para comprobar qué ocurre en ese instante queda por registrar la asignación de memoria y el hilo principal entre los segundos 47 y 51.
+
+## Memoria de los paneles de calle
+
+Se [verificaron los valores de cada esquina](ingenieria.md#medir-las-esquinas-compartidas-de-las-fachadas) en tres cargas nocturnas independientes de Alta en Electron. Los [datos](paneles-52.json) corresponden a la revisión `7900802`, antes de añadir la nueva fachada en Guillermo. Se cuentan los lotes compactados durante la preparación, incluidos los de las cámaras auxiliares. Los totales incluyen las nuevas listas de índices antes de separar las celdas espaciales.
+
+| Arranque | Triángulos conservados | Vértices antes | Vértices después | Datos antes | Datos después | Ahorro |
+|---|---:|---:|---:|---:|---:|---:|
+| Hoya | 1.115.074 | 3.345.222 | 2.319.432 | 155,21 MiB | 115,93 MiB | 25,30 % |
+| Felo | 564.867 | 1.694.601 | 1.173.661 | 80,15 MiB | 59,61 MiB | 25,62 % |
+| Escaleritas | 1.658.721 | 4.976.163 | 3.381.873 | 231,53 MiB | 167,93 MiB | 27,47 % |
+
+Estas cifras describen los búferes de geometría afectados. No miden la memoria total de la aplicación ni la memoria de vídeo. El trabajo adicional de CPU durante la carga sumó 157,5 ms, 84,2 ms y 225,1 ms respectivamente. Un lote tardó 28,7 ms. Por eso se excluyó esta operación al preparar sectores en marcha.
+
+En dos salidas aisladas de Hoya al atardecer sin consultas de GPU, la media fue de 120 FPS en ambas. La versión anterior recorrió 70 m, con un máximo de 10,4 ms. La versión con los paneles compactados recorrió 77 m, con un máximo de 18,8 ms a los 33,982 s y un exceso. El peor segundo pasó de 119,75 a 118,76 FPS. La reducción de memoria queda medida. Las dos salidas aisladas no acreditan una mejora en fluidez.
+
+### Memoria observada en producción
+
+Se compararon los [registros anteriores](paneles-52.json) y los [de la nueva tanda](alta-52.json). Los máximos de memoria residente muestreada del proceso de renderizado de la pestaña bajaron en siete salidas. En la primera de Escaleritas subieron de 2.284,8 a 2.293,1 MiB. En Hoya al atardecer bajaron de 1.937,0 a 1.831,6 MiB y en Felo de noche de 1.652,9 a 1.591,1 MiB. Los máximos del proceso de GPU bajaron en las ocho. La duración de carga aumentó en cuatro salidas, con el mayor aumento en la repetición de Doctor Juan Díaz Rodríguez, de 8,772 a 9,438 s. Las muestras dependen del momento de la recogida de memoria y del avance del vehículo.
+
+## Umbrales y frenadas en la curva de Guillermo
+
+Se ensayaron los doce coches en ambos pasillos con la calzada seca y con 3 mm de agua. El [ensayo](../tests/guillermo-parking.test.ts) integra el vehículo a 120 Hz, actualiza al peatón a 30 Hz y calcula la distancia entre los contornos en planta. El coche se aproxima al segundo paso cuando la persona ya está en la conexión. Se usa una velocidad inicial de 1,85 m/s. Las frenadas aplican un 57 % de pedal a partir de los 0,31 s. Las posiciones se miden desde el nodo de cada paso sobre el eje local, con el centro de masas como referencia del vehículo.
+
+| Maniobra | Casos | Resultado observado |
+|---|---:|---|
+| Pasar antes de que el peatón termine el enlace | 48 | Espera de 2,37 a 3,13 s. Separación mínima de 1,886 m |
+| Ceder desde 8,25 m antes del nodo | 48 | La esquina delantera más próxima se detuvo al menos 45,2 cm antes de la pintura |
+| Ceder desde 7,60 m antes del nodo | 48 | En ocho casos la carrocería invadió la línea, hasta 19,8 cm |
+
+La distancia mínima a los vehículos estacionados en los 144 casos fue de 34,9 cm. Al frenar quedaron al menos 3,414 m hasta el peatón. Los resultados incluyen la anchura del coche al proyectar la esquina más adelantada. En un ensayo previo, prolongar en recta el eje de la pintura con 20 cm de desplazamiento hacia los aparcados llegó a solapar un coche. Las frenadas de la tabla siguen la orientación del tramo de entrada. Queda por resolver la trayectoria desde la curva anterior con varias posiciones laterales. Son maniobras simuladas con consignas de prueba, sin validación en carretera.
+
+Se comprobaron **4.356 posiciones** de las doce carrocerías sobre los ejes de once tramos. En Chrome se revisaron 13.393 posiciones por escena en Alta de día, Alta con lluvia de noche y Baja de día. Se guardaron siete vistas de cada ajuste. En la acera, 850 muestras sobre la prolongación dieron un error máximo de 3,23 mm respecto al terreno más la altura modelada. En 45 muestras de los tres portales el error del pavimento fue de hasta 1,90 mm. El peldaño quedó entre 3,81 y 7,18 cm sobre el suelo dibujado. Se excluyeron los propios escalones al medir el apoyo. Los 15 umbrales de Hoya y Hortensia volvieron a pasar el control tras adaptar el lector de geometría a las esquinas compartidas.
+
+Para repetir las comprobaciones en Chrome, con `npm run dev` activo, se pueden ejecutar estas vistas desde otra terminal.
+
+```sh
+node tools/park-front.mjs --saramago --jpeg diegoPilarPasillosPlan diegoPilarPasilloFachada diegoPilarPasilloPortal diegoPilarPasilloCubiertas diegoPilarAcaciaPaso
+node tools/park-front.mjs --jpeg houses
+```
+
 ## Alta con las piezas de cabina agrupadas y el filtro de halos
 
 Ocho salidas en serie en un Apple M2 Max, el 30 de diciembre de 2026. La [compilación de producción](alta-51.json) `index-C9kRiGpu` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-50.json).

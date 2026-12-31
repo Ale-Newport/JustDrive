@@ -1736,6 +1736,22 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Medir las esquinas compartidas de las fachadas
+
+[Batch](../apps/web/world.ts) emite cada rectángulo como dos triángulos. [La compactación](../apps/web/pack-panels.ts) busca las dos esquinas repetidas de la diagonal. Compara los valores numéricos de todos los atributos de esas esquinas. Conserva separadas las normales diferentes, los límites del revoco, los cristales de distintas habitaciones y los cambios de material. Los ceros con signo opuesto se consideran iguales. Se conserva el orden de los triángulos y la precisión de las posiciones.
+
+Solo se aplica en la carga inicial y al cambiar de ubicación. Se omiten los lotes de menos de 900 vértices y los que ahorrarían menos del 20 % de vértices. La preparación de nuevos sectores durante la marcha mantiene los originales para evitar una pausa de CPU. La [división espacial](../apps/web/street-bounds.ts) calcula cada celda a partir de los tres índices del triángulo. Las pruebas de portales vuelven a leer las esquinas [en el orden de dibujo](../tools/check-hill.mjs).
+
+Para repetir el diagnóstico en una compilación temporal con Electron se puede ejecutar lo siguiente desde la raíz.
+
+```sh
+node tools/benchmark-desktop.mjs --study --panels --moving --night
+node tools/benchmark-desktop.mjs --study --panels --mall --night
+node tools/benchmark-desktop.mjs --study --panels --gc23-south --night
+```
+
+El [observador](../tools/scene-study.mjs) compara cada valor reconstruido a través del índice con la secuencia original. Comprueba también el número de componentes, su representación y la normalización. Los bytes incluyen los índices nuevos antes de repartir el lote entre celdas. La duración de la compactación excluye el recorrido de verificación. Para medir FPS se usa el protocolo de producción por separado.
+
 ## Medir la cabina y los halos
 
 La [prueba de cabina](../tools/study-cabin.mjs) usa una compilación efímera. En una vista de conducción cuenta las llamadas de dibujo de WebGL que pertenecen a la cabina y a la cámara principal durante 75 intervalos. Se incluyen líneas y rótulos. De noche compara adicionalmente el filtro de halos con la suma de las trece muestras originales. Se congela la imagen de entrada de cada orientación y se lee el mismo destino de media precisión para ambos filtros. La lectura se hace antes de la composición del parabrisas. Una segunda ejecución de referencia debe coincidir con la primera.
@@ -1749,6 +1765,14 @@ node tools/benchmark-desktop.mjs --moving --sunset --trace-gpu --trace-programs 
 
 La última orden estudia el tiempo de renderizado de Hoya en otra sesión con observación de CPU, GPU y texturas. La [comparación de costes e imágenes](pruebas.md#coste-y-aspecto-de-la-cabina-y-de-los-halos) distingue estas pruebas de las ocho salidas ordinarias. Con Vite activo en el puerto 5173 se puede repetir la matriz de visibilidad mediante `node tools/dashboard-visibility.mjs`.
 
+## Comparar los picos de imagen con la actividad de dibujo
+
+Con `node tools/benchmark-desktop.mjs --gc23-south --night --trace-passes --trace-programs` se usa una compilación temporal con un observador de CPU. Se puede sustituir `--gc23-south` por `--gc23`, `--moving --crawl` o `--mall --crawl`. Para comparar el atardecer se cambia `--night --crawl` por `--sunset`.
+
+En `passes.peakWindows` se guardan los cinco intervalos más largos de `requestAnimationFrame` y los pares de dibujos consecutivos que coinciden con ellos, con un margen de 16,67 ms a cada lado. Los pares están en orden de ejecución. Se incluyen los que empezaron antes y solapan la ventana. Se usa el origen de tiempo de la ruta para ambos relojes. Se conservan distancia, sector, estado bajo cubierta si se conoce y tiempos de las pasadas. El cruce de datos tiene lugar al finalizar, sin añadir lecturas del reloj durante la conducción.
+
+El tiempo entre inicios de dibujo incluye la actualización de la simulación y las esperas del navegador. La duración fuera de `render` no permite calcular la de la GPU. El diagnóstico puede alterar la cadencia y se mantiene separado de la [serie de producción](#repetir-las-ocho-mediciones-en-alta).
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.
@@ -1761,6 +1785,8 @@ node tools/high-routes.mjs --strict > rendimiento.json
 El [comprobador](../tools/high-routes.mjs) escribe el informe aunque incumpla el objetivo y devuelve código 1 con `--strict` si la resolución varió respecto a 1920 × 1080, el peor segundo bajó de 60 FPS o algún intervalo superó 1000/60 + 0,1 ms. Sin esa opción, el resultado queda en `summary.withinBudget`. La tolerancia de 0,1 ms permite el redondeo del reloj. Se mantienen los máximos y los recuentos por encima de 33,43 y 50 ms.
 
 También admite seis rutas de archivos de registro, en orden de Escaleritas, Doctor Juan Díaz Rodríguez, Hoya y Felo de noche, y Hoya y Felo al atardecer. Los registros deben proceder de la misma compilación. Se verifica la cabecera de equipo, la calle, el ajuste de calidad, el movimiento, las distancias, las muestras y el cierre. Los archivos antiguos no contienen la huella de compilación. Al lanzar Electron directamente se comprueba que la entrada de `dist` no cambie entre salidas. Se excluyen del informe las trazas internas de renderizado y las fuentes de programas modificadas.
+
+En cada salida, `memoryPeaks` conserva el valor y el número de la muestra del máximo observado del proceso principal, la pestaña y el proceso de GPU en KiB. Se suman solo procesos del mismo tipo en la misma muestra. El montón de JavaScript se expresa en bytes cuando el navegador lo comunica. Se excluyen el menú y el cierre. Los registros antiguos sin muestras de memoria siguen siendo válidos. Los máximos pueden corresponder a instantes distintos. El proceso de GPU puede compartir memoria con otros procesos y su tamaño residente no determina el consumo de VRAM.
 
 ### Sectores ocultos y cambio de origen
 

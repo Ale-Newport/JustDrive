@@ -1116,6 +1116,30 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Fachada curva de Guillermo Santana Rivero
+
+Desde el paso interior del aparcamiento se ven **tres portales y cinco plantas**. El edificio se apoya en una huella de 152 vértices. En la curva, los tramos son tan cortos que la regla general de 2,80 m por vano dejaba la fachada casi ciega. Ahora los 31 paños comprendidos entre los vértices 87 y 118 comparten las cotas de los pisos. La entrada de cada cuerpo se retranquea 36 cm para mantener el umbral y los tiradores fuera de la acera.
+
+![La fachada curva desde el paso exterior, con los dos portales situados a ambos lados de la conexión](media/guillermo-fachada-52.jpg)
+
+La [medición de las cubiertas](../geo/guillermo_roof.py) usa tres vuelos del IGN, a 10 cm por píxel en la imagen solicitada. Para cada saliente se busca una franja transversal de 80 cm con una respuesta azul continua. Se salva una interrupción de hasta tres píxeles en la chapa. El vuelo desplaza la cubierta respecto al pie del edificio. Se toma la mediana de la longitud aparente en las tres imágenes y se sitúa el extremo exterior sobre el paño correspondiente de la huella.
+
+| Paño de la huella | Máxima actualidad | 2021 | 2018 | Longitud utilizada |
+|---|---:|---:|---:|---:|
+| 88 | 9,7 m | 9,9 m | 9,2 m | 9,7 m |
+| 98 | 10,2 m | 10,1 m | 10,5 m | 10,2 m |
+| 110 | 9,9 m | 9,7 m | 9,8 m | 9,8 m |
+
+Los [resultados y el contorno](../core/guillermo-roof.json) permiten detectar un cambio en el parcelario. Para repetir la medición se necesitan los tres recortes `guillermo-acceso` del [manifiesto](../geo/north.json) y la tesela `46_10`. Desde la raíz se ejecuta `python3 geo/guillermo_roof.py --check`.
+
+| Acceso desde el pasillo interior | Lluvia nocturna |
+|---|---|
+| ![Umbral retranqueado, portero y bordillo frente a la fila de plazas](media/guillermo-portal-52.jpg) | ![Persianas, interiores y reflejos en el paso de Guillermo](media/guillermo-noche-52.jpg) |
+
+En el [modelo](../apps/web/guillermo-front.ts) los tres salientes se interpretan como cajas de escalera. Los vuelos permiten reconocer las cubiertas. La presencia y posición exactas de puertas, ventanas, bajantes, porteros y persianas, sus materiales y las alturas siguen pendientes de alzados de calle. Hay 90 ventanas de vivienda y doce de escalera en ambos niveles de detalle. En la vista cercana se añaden los huecos de 14,8 cm, las carpinterías, los vierteaguas y las lamas.
+
+La acera interior alcanza 66,89 m tras añadir 50,60 m junto a los tramos 188699 a 188707. Se han prolongado el pavimento y el borde de colisión hasta las tangentes de la red, con una separación estimada de 1,95 m al eje. El [control de la malla](pruebas.md#umbrales-y-frenadas-en-la-curva-de-guillermo) cubre el apoyo de los tres umbrales. Quedan por medir la anchura libre junto a cada saliente, la altura de los peldaños, la conexión con las aceras siguientes y la continuación de las filas de aparcamiento.
+
 ### Balcones y cristaleras
 
 ![Jardineras suspendidas en las viviendas de Hoya del Enamorado](media/hoya-balcones-47.jpg)

@@ -1,0 +1,331 @@
+{
+  "source": {
+    "commit": "7900802",
+    "revision": "index-UgmQk6jV",
+    "hardware": "Apple M2 Max",
+    "electron": "45.8.2",
+    "quality": 2
+  },
+  "diagnostic": "--study --panels --night",
+  "panels": [
+    {
+      "batches": 114,
+      "triangles": 1115074,
+      "vertices": 3345222,
+      "unique": 2319432,
+      "source": 162747810,
+      "packed": 121564642,
+      "ms": 157.5,
+      "maxMs": 24.9,
+      "route": "--moving"
+    },
+    {
+      "batches": 88,
+      "triangles": 564867,
+      "vertices": 1694601,
+      "unique": 1173661,
+      "source": 84041490,
+      "packed": 62507252,
+      "ms": 84.2,
+      "maxMs": 28.7,
+      "route": "--mall"
+    },
+    {
+      "batches": 201,
+      "triangles": 1658721,
+      "vertices": 4976163,
+      "unique": 3381873,
+      "source": 242775948,
+      "packed": 176084094,
+      "ms": 225.1,
+      "maxMs": 17.5,
+      "route": "--gc23-south"
+    }
+  ],
+  "comparison": "--moving --sunset --trace-programs",
+  "sunset": [
+    {
+      "revision": "index-C9kRiGpu",
+      "commit": "62db6df",
+      "distance": 70,
+      "continuous": {
+        "worst": {
+          "startMs": 30649,
+          "endMs": 31651.1,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 60740.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 60790.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 61440.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 64124,
+            "ms": 10.4
+          },
+          {
+            "startMs": 66765.7,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8797,
+        "seconds": 73.308,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 10.1,
+        "p99": 10.4,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      }
+    },
+    {
+      "revision": "index-UgmQk6jV",
+      "commit": "7900802",
+      "distance": 77,
+      "continuous": {
+        "worst": {
+          "startMs": 53365.5,
+          "endMs": 54367.5,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 33982.1,
+            "ms": 18.8
+          },
+          {
+            "startMs": 53875.6,
+            "ms": 16.6
+          },
+          {
+            "startMs": 33923,
+            "ms": 11.1
+          },
+          {
+            "startMs": 33133.8,
+            "ms": 10.9
+          },
+          {
+            "startMs": 1632.1,
+            "ms": 10.5
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8793,
+        "seconds": 73.274,
+        "rate": 120,
+        "minRate": 118.76,
+        "p95": 10.2,
+        "p99": 10.4,
+        "longest": 18.8,
+        "overBudget": 1,
+        "over33": 0,
+        "over50": 0
+      }
+    }
+  ],
+  "previousProduction": {
+    "revision": "index-C9kRiGpu",
+    "runs": [
+      {
+        "start": "Escaleritas",
+        "sunset": false,
+        "launch": "new",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 0,
+            "kiB": 214752
+          },
+          "Tab": {
+            "sample": 10,
+            "kiB": 2339632
+          },
+          "GPU": {
+            "sample": 1,
+            "kiB": 1088832
+          },
+          "heap": {
+            "sample": 10,
+            "bytes": 1645615566
+          }
+        }
+      },
+      {
+        "start": "Escaleritas",
+        "sunset": false,
+        "launch": "reuse",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 0,
+            "kiB": 215744
+          },
+          "Tab": {
+            "sample": 11,
+            "kiB": 2333968
+          },
+          "GPU": {
+            "sample": 0,
+            "kiB": 1008720
+          },
+          "heap": {
+            "sample": 9,
+            "bytes": 1622039237
+          }
+        }
+      },
+      {
+        "start": "Doctor Juan Díaz Rodríguez",
+        "sunset": false,
+        "launch": "new",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 7,
+            "kiB": 215280
+          },
+          "Tab": {
+            "sample": 7,
+            "kiB": 2576368
+          },
+          "GPU": {
+            "sample": 1,
+            "kiB": 1167184
+          },
+          "heap": {
+            "sample": 4,
+            "bytes": 1870432525
+          }
+        }
+      },
+      {
+        "start": "Doctor Juan Díaz Rodríguez",
+        "sunset": false,
+        "launch": "reuse",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 5,
+            "kiB": 216144
+          },
+          "Tab": {
+            "sample": 0,
+            "kiB": 2566736
+          },
+          "GPU": {
+            "sample": 1,
+            "kiB": 1228848
+          },
+          "heap": {
+            "sample": 5,
+            "bytes": 1858629885
+          }
+        }
+      },
+      {
+        "start": "Hoya del Enamorado",
+        "sunset": false,
+        "launch": "new",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 9,
+            "kiB": 213264
+          },
+          "Tab": {
+            "sample": 36,
+            "kiB": 1960080
+          },
+          "GPU": {
+            "sample": 0,
+            "kiB": 996656
+          },
+          "heap": {
+            "sample": 32,
+            "bytes": 1240768137
+          }
+        }
+      },
+      {
+        "start": "Pintor Felo Monzón",
+        "sunset": false,
+        "launch": "new",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 13,
+            "kiB": 216768
+          },
+          "Tab": {
+            "sample": 36,
+            "kiB": 1692560
+          },
+          "GPU": {
+            "sample": 1,
+            "kiB": 903824
+          },
+          "heap": {
+            "sample": 30,
+            "bytes": 1019135812
+          }
+        }
+      },
+      {
+        "start": "Hoya del Enamorado",
+        "sunset": true,
+        "launch": "new",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 10,
+            "kiB": 212416
+          },
+          "Tab": {
+            "sample": 36,
+            "kiB": 1983520
+          },
+          "GPU": {
+            "sample": 0,
+            "kiB": 992928
+          },
+          "heap": {
+            "sample": 36,
+            "bytes": 1240916474
+          }
+        }
+      },
+      {
+        "start": "Pintor Felo Monzón",
+        "sunset": true,
+        "launch": "new",
+        "memoryPeaks": {
+          "Browser": {
+            "sample": 13,
+            "kiB": 214032
+          },
+          "Tab": {
+            "sample": 36,
+            "kiB": 1661536
+          },
+          "GPU": {
+            "sample": 1,
+            "kiB": 905040
+          },
+          "heap": {
+            "sample": 33,
+            "bytes": 973977792
+          }
+        }
+      }
+    ]
+  }
+}
