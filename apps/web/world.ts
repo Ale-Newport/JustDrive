@@ -69,6 +69,7 @@ import { plazaCars } from "../../core/barranco.ts";
 import { reinaFacade } from "./reina.ts";
 import { reinaCars, reinaPoles } from "../../core/reina.ts";
 import { radaCars, radaStop } from "../../core/pablo-rada.ts";
+import { guillermoBlock, guillermoFront } from "./guillermo-front.ts";
 import { paseo } from "../../core/guillermo.ts";
 import { westYield } from "../../core/pilar-west.ts";
 import { roofPart, diegoDeck } from "./diego-roofs.ts";
@@ -1360,6 +1361,7 @@ export function building(
       return;
     }
   }
+  const curve = guillermoBlock(raw);
   const niches = cemeteryRow(raw),
     hoya = hoyaBlock(raw),
     h = buildingHeight(raw, net) - (hoya ? upperStep : 0),
@@ -1397,7 +1399,7 @@ export function building(
           if (up) b.tri(p, q, r, 0xcebead);
           else b.tri(p, r, q, 0xcebead);
         }
-        if (front) rooftop(b, corners, top, seed, facing);
+        if (front && !curve) rooftop(b, corners, top, seed, facing);
       }
   }
   const base = podium(raw);
@@ -1445,6 +1447,24 @@ export function building(
       c: number,
     ) =>
       b.wallQuad(f(l, y, o), f(r, y, o), f(r, Y, o), f(l, Y, o), c, exterior);
+    if (
+      curve &&
+      !from &&
+      Math.abs(to - length) < 1e-6 &&
+      guillermoFront(
+        b,
+        j,
+        w,
+        top,
+        ground,
+        levels[j],
+        levels[end],
+        f,
+        near,
+        wall,
+      )
+    )
+      continue;
     // The triangular structure has no verified residential frontage.
     if (deck?.src === "triangle") {
       panel(0, w, ground, top, 0, 0x928676);

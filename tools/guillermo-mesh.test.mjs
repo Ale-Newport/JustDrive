@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as T from "three";
-import { net } from "../tests/network-fixture.ts";
-import { Batch } from "../apps/web/world.ts";
+import { binary, net } from "../tests/network-fixture.ts";
+import { packPanels } from "../apps/web/pack-panels.ts";
+import { guillermoBlock } from "../apps/web/guillermo-front.ts";
+import { Batch, building } from "../apps/web/world.ts";
 import { pilarScene } from "../apps/web/pilar.ts";
 import { checkGuillermo } from "./check-guillermo.mjs";
 
 test("Guillermo · los centros y los dos bordes de cada franja, el paseo y los dos rebajes quedan sobre la malla de calle", (t) => {
+  const tile = JSON.parse(new TextDecoder().decode(binary("tiles/46_10")));
+  const block = tile.find(guillermoBlock);
+  assert.ok(block);
   for (const quality of [0, 2]) {
     const sectors = new Map();
     for (const [x, z] of [
@@ -33,7 +38,21 @@ test("Guillermo · los centros y los dos bordes de cada franja, el paseo y los d
       group.add(mesh);
       sectors.set(x + "/" + z, group);
     }
-    const { samples, errors, gaps } = checkGuillermo({ sectors }, net);
+    // Include the complete street facade, independently of the ground
+    // batch, so the step itself can never act as its own support.
+    const wall = new Batch();
+    wall.architecture = true;
+    building(wall, block, net, quality > 0);
+    const house = wall.mesh();
+    packPanels(house.geometry);
+    sectors.get("46400/10080").add(house);
+    const { samples, errors, gaps, thresholds } = checkGuillermo(
+      { sectors },
+      net,
+    );
+    assert.equal(samples.door, 45);
+    assert.equal(samples.curve, 850);
+    assert.ok(thresholds[0] > 0.03 && thresholds[1] < 0.08);
     t.diagnostic(
       JSON.stringify({ quality, samples, errors, gaps: gaps.slice(0, 3) }),
     );

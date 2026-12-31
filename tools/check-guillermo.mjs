@@ -1,5 +1,6 @@
 import { parkPalms } from "../apps/web/palms.ts";
-import { meshProbe } from "./check-hill.mjs";
+import survey from "../core/guillermo-roof.json";
+import { corners, meshProbe } from "./check-hill.mjs";
 import { pilarPoint, pilarRamps } from "../core/pilar.ts";
 import { at } from "../core/light-frame.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
@@ -22,7 +23,7 @@ export function checkGuillermo(world, net) {
     46436,
     46506,
     10170,
-    10262,
+    10269,
     true,
   );
   // Three more tree wells are built by streets() from the PBF, outside
@@ -65,6 +66,59 @@ export function checkGuillermo(world, net) {
       }
     }
   }
+  // Probe the new curved pavement at two distances behind the kerb.
+  // Leave the tapered landing to the dedicated check below.
+  const lip = parkingRamps[1].rim;
+  for (let i = 1; i < lip.length; i++) {
+    if (i > 4 && i < lip.length - 3) continue;
+    const [x, z] = lip[i - 1],
+      [X, Z] = lip[i];
+    const axis = { ...pilarPoint(x, z), yaw: Math.atan2(Z - z, X - x) };
+    const length = Math.hypot(X - x, Z - z);
+    for (let k = 0; k < Math.ceil(length / 0.12); k++)
+      for (const depth of [0.12, 0.4])
+        hit(
+          at((length * (k + 0.5)) / Math.ceil(length / 0.12), -depth, axis),
+          0.146,
+          "curve",
+          0.012,
+        );
+  }
+  // Recover the three actual threshold heights from the entrance mesh.
+  // The door glass is followed by the handle, riser and upper step.
+  const doors = survey.roofs.map(({ side }) => {
+    const j = 2 * (side - survey.first),
+      [x, z, X, Z] = survey.outline.slice(j, j + 4);
+    return { x: (x + X) / 20, z: (z + Z) / 20, yaw: Math.atan2(Z - z, X - x) };
+  });
+  const steps = [];
+  for (const sector of world.sectors.values())
+    sector.traverseVisible((o) => {
+      const pane = corners(o.geometry, "pane");
+      if (!pane) return;
+      const pos = corners(o.geometry, "position");
+      for (let j = 0; j < pane.count; j += 3) {
+        if (pane.getZ(j) >= -0.005 || pane.getX(j) >= 0) continue;
+        const x = (pos.getX(j) + pos.getX(j + 1)) / 2,
+          z = (pos.getZ(j) + pos.getZ(j + 1)) / 2;
+        const door = doors.find((d) => Math.hypot(d.x - x, d.z - z) < 0.27);
+        if (!door) continue;
+        const sill = pos.getY(j + 18);
+        for (let i = -7; i <= 7; i++) {
+          const p = at(i * 0.1, 0.065, door);
+          const y = check(p, net.height(p.x, p.z) + 0.146, "door", 0.012);
+          const rise = sill - y;
+          if (!(rise > 0.009 && rise < 0.18))
+            throw Error(
+              "Desnivel en el portal de Guillermo " +
+                JSON.stringify({ p, rise }),
+            );
+          steps.push(rise);
+        }
+      }
+    });
+  if (steps.length !== 45)
+    throw Error("Faltan portales en Guillermo " + steps.length);
   // Probe both shoe tracks, including the two waiting areas and the
   // transfer. Use the same positions and bearings as the running game.
   const school = new SchoolCrossings();
@@ -168,6 +222,7 @@ export function checkGuillermo(world, net) {
   return {
     samples,
     errors,
+    thresholds: [Math.min(...steps), Math.max(...steps)],
     gaps: gaps.map(([tag, n, x, z, h, y]) => [
       tag,
       n,

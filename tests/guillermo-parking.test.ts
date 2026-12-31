@@ -22,7 +22,7 @@ import { patchGrip, type Patch } from "../core/surface.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
 import { at, frame } from "../core/light-frame.ts";
 import { applies } from "../core/traffic.ts";
-import { hullDistance } from "../core/contact.ts";
+import { bodyCenter, hullDistance } from "../core/contact.ts";
 import { sackCurb } from "../core/parking.ts";
 import { cars, advance, vehicle, step, gearRPM } from "../core/vehicle.ts";
 import { clamp, width, distance, angle } from "../core/network.ts";
@@ -72,10 +72,10 @@ test("Guillermo · la acera interior une los cuatro cortes de la calzada y deja 
   const { rim, walk } = parkingRamps[1];
   const edge = walk.axis.edge;
   for (const [index, k, d] of [
-    [0, edge, 0],
-    [1, edge, net.len(edge) - walk.before],
-    [-2, edge + 1, walk.after],
-    [-1, edge + 1, net.len(edge + 1)],
+    [4, edge, 0],
+    [5, edge, net.len(edge) - walk.before],
+    [-5, edge + 1, walk.after],
+    [-4, edge + 1, net.len(edge + 1)],
   ]) {
     assert.ok(
       distance(pilarPoint(...rim.at(index)!), at(d, -1.95, net.point(k, 0))) <
@@ -84,7 +84,9 @@ test("Guillermo · la acera interior une los cuatro cortes de la calzada y deja 
   }
   let checks = 0;
   for (const road of parkingWalks)
-    for (const edge of [road.axis.edge, road.axis.edge + 1]) {
+    for (const edge of road === walk
+      ? Array.from({ length: 9 }, (_, i) => 188699 + i)
+      : [road.axis.edge, road.axis.edge + 1]) {
       const way = net.way(edge)[0];
       for (let j = 0; j <= 32; j++)
         for (const [index] of cars.entries()) {
@@ -307,6 +309,194 @@ test("Guillermo · la misma persona cruza ambos pasillos y cede en el segundo si
       largestStep,
     }),
   );
+});
+
+test("Guillermo · un coche en marcha alcanza el segundo paso mientras la persona cruza el enlace", (t) => {
+  let lateMargin = Infinity,
+    lateCount = 0,
+    parkedGap = Infinity,
+    minimum = Infinity,
+    slowest = Infinity,
+    waitMin = Infinity,
+    waitMax = 0,
+    longest = 0,
+    count = 0,
+    stopMin = Infinity,
+    stopMax = -Infinity,
+    clearance = Infinity,
+    yieldingGap = Infinity;
+  for (const start of [0, 7.6, 8.25])
+    for (const first of parkingWalks)
+      for (const wet of [false, true])
+        for (const [i, spec] of cars.entries()) {
+          const yieldWay = start > 0;
+          const second = parkingWalks.find((w) => w !== first)!;
+          const axis = second.axis;
+          const observer = at(13, 0, first.axis);
+          const sim = new SchoolCrossings();
+          const approach = net.point(axis.edge, 0),
+            exit = net.point(axis.edge + 1, 1);
+          const begin = frame(approach, axis).u,
+            end = frame(exit, axis).u;
+          const turn = approach.yaw - axis.yaw;
+          const position = yieldWay ? -start : second.u - 5.65;
+          const car = vehicle(
+            i,
+            yieldWay
+              ? at(position / Math.cos(turn), 0, { ...axis, yaw: approach.yaw })
+              : at(position, 0, axis),
+          );
+          car.v = 1.85;
+          car.gear = 1;
+          car.rpm = gearRPM(car, 1);
+          for (const tyre of car.tyres) tyre.omega = car.v / spec.wheel;
+          let elapsed = 0,
+            margin = Infinity,
+            active = false,
+            passed = false,
+            waiting = 0,
+            done = false;
+          for (let n = 0; n < 26 * 30; n++) {
+            const centre = bodyCenter(car, spec);
+            const u = frame(centre, axis).u - second.u;
+            // Observe the second aisle from the other side. The approaching
+            // car enters on the link and leaves after its tail clears the crossing.
+            sim.tick(
+              n / 30,
+              observer,
+              active && u <= 5.45 ? [{ ...centre, v: car.v }] : [],
+              [],
+            );
+            const person = sim.walkers.find((p) =>
+              parkingWalk(p.crossingNode ?? p.leg?.footway),
+            );
+            if (!person) continue;
+            if (person.leg?.footway && person.progress > 0.05) active = true;
+            if (!active) continue;
+            const gap = hullDistance(
+              person,
+              { length: 0.52, width: 0.55 },
+              centre,
+              spec,
+            );
+            minimum = Math.min(minimum, gap);
+            const yaw = centre.yaw - axis.yaw;
+            const nose =
+              u +
+              spec.length * 0.5 * Math.cos(yaw) +
+              spec.width * 0.5 * Math.abs(Math.sin(yaw));
+            if (u <= 5.45)
+              for (const parked of bayCars)
+                parkedGap = Math.min(
+                  parkedGap,
+                  hullDistance(centre, spec, parked, cars[parked.index]),
+                );
+            assert.ok(!sim.reinaOccupied.has(first.node));
+            if (!yieldWay && !passed && nose >= 0) {
+              assert.equal(person.leg?.footway, second.node);
+              passed = true;
+            }
+            if (person.crossingNode === second.node) {
+              assert.ok(sim.requested.has(second.node));
+              if (yieldWay) {
+                assert.ok(
+                  Math.abs(car.v) < 0.01,
+                  JSON.stringify({ i, v: car.v, u }),
+                );
+                stopMin = Math.min(stopMin, u);
+                stopMax = Math.max(stopMax, u);
+                margin = Math.min(
+                  margin,
+                  axis.bar[2] - second.u - nose - axis.bar[3] / 2,
+                );
+                yieldingGap = Math.min(yieldingGap, gap);
+                if (person.progress === 1) {
+                  done = true;
+                  break;
+                }
+                if (person.walking)
+                  assert.ok(sim.reinaOccupied.has(second.node));
+              } else if (u < 4.7) {
+                assert.ok(
+                  !sim.reinaOccupied.has(second.node) && person.progress === 0,
+                );
+                waiting++;
+              } else if (person.progress === 1) {
+                done = true;
+                longest = Math.max(longest, n / 30);
+                break;
+              }
+            }
+            if (u > 5.45) continue;
+            for (let j = 0; j < 1 / (30 * step); j++) {
+              const station = frame(car, axis).u;
+              const edge =
+                axis.edge +
+                (station < begin
+                  ? -1
+                  : station < 0
+                    ? 0
+                    : station < end
+                      ? 1
+                      : 2);
+              const plane = net.contactPlane(car, edge, spec);
+              const drive = 1.6 * (1.9 - car.v) + plane.grade * 9.81;
+              const stop = yieldWay && elapsed >= 0.31;
+              elapsed += step;
+              advance(
+                car,
+                {
+                  gas: stop ? 0 : clamp(0.05 + drive / 3.5, 0, 0.4),
+                  brake: stop ? 0.57 : clamp(-drive / 6, 0, 1),
+                  steer: 0,
+                  clutch: 0,
+                  hand: false,
+                },
+                plane,
+                wet,
+                true,
+                false,
+                undefined,
+                wet ? 3 : 0,
+              );
+              assert.equal(sackCurb(car, net.way(edge)[0]), undefined);
+              if (!yieldWay) slowest = Math.min(slowest, car.v);
+            }
+          }
+          assert.ok(
+            done && (yieldWay || (passed && waiting > 0)),
+            JSON.stringify({ i, wet, passed, done, waiting }),
+          );
+          if (start === 7.6) {
+            lateMargin = Math.min(lateMargin, margin);
+            if (margin < 0) lateCount++;
+          } else if (yieldWay) clearance = Math.min(clearance, margin);
+          count++;
+          if (!yieldWay) waitMin = Math.min(waitMin, waiting / 30);
+          waitMax = Math.max(waitMax, waiting / 30);
+        }
+  t.diagnostic(
+    JSON.stringify({
+      minimum,
+      slowest,
+      count,
+      waitMin,
+      waitMax,
+      longest,
+      stopMin,
+      stopMax,
+      clearance,
+      yieldingGap,
+      parkedGap,
+      lateMargin,
+      lateCount,
+    }),
+  );
+  assert.ok(
+    minimum > 1.5 && slowest > 1.5 && yieldingGap > 3 && clearance > 0.25,
+  );
+  assert.ok(parkedGap > 0.25 && lateMargin > -0.25 && lateMargin < clearance);
+  assert.equal(count, 144);
 });
 
 test("Guillermo · los coches respetan ambos pasillos y las dos caras de cada bordillo tienen contacto", (t) => {

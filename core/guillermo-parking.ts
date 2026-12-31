@@ -108,11 +108,24 @@ export const parkingRamps = parkingWalks.map((walk, i) => {
     // Follow 188703 and 188704 to the ends of the curved facade. The
     // intermediate stations meet the two cuts of parkingDeck. These
     // offsets are projections of the 1.95 m road margin, not wall data.
+    // Continue to the projecting entrances. Intersections of the
+    // 1.95 m offsets of 188698–188708 keep the visible kerb and the
+    // collision line together. Keep the existing cuts at 188703–4.
     rim.unshift(
+      local(walk.axis, -31.406, -21.881),
+      local(walk.axis, -24.354, -12.691),
+      local(walk.axis, -20.425, -8.956),
+      local(walk.axis, -13.496, -4.231),
       local(walk.axis, -7.605, -2.159),
       local(walk.axis, -5.495, -2.101),
     );
-    rim.push(local(walk.axis, 2.176, -2.252), local(walk.axis, 8.581, -3.09));
+    rim.push(
+      local(walk.axis, 2.176, -2.252),
+      local(walk.axis, 8.581, -3.09),
+      local(walk.axis, 14.565, -5.865),
+      local(walk.axis, 19.847, -9.906),
+      local(walk.axis, 24.164, -13.653),
+    );
   }
   const depth = i ? 2.68 : 2.55;
   const slab = (u: number, d: number) =>
