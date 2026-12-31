@@ -108,7 +108,44 @@ export function memoryFrames(times, changes, { startMs, endMs, timeline }) {
   return { columns: ["startMs", "intervalMs", "cell", ...fields], rows };
 }
 
-export async function routeMemory(page, launch, crawl, through = false) {
+// A slow interval near the end of a capture may span more than one
+// profiler operation. Keep the boundaries on the same renderer clock
+// and report overlaps, without assigning a CPU cause to the interval.
+export function cleanupIntervals(times, stages) {
+  const ms = (v) => +v.toFixed(3);
+  const windows = stages.slice(1).map((value, i) => ({
+    operation: value.operation,
+    from: stages[i].at,
+    to: value.at,
+  }));
+  assert.ok(windows.length > 0 && windows.every((w) => w.from <= w.to));
+  const slow = [];
+  let longest = 0,
+    count = 0;
+  for (let i = 1; i < times.length; i++) {
+    const a = times[i - 1] - times[0],
+      b = times[i] - times[0];
+    if (b <= windows[0].from || a >= windows.at(-1).to) continue;
+    count++;
+    longest = Math.max(longest, b - a);
+    if (b - a <= 1000 / 60 + 0.1) continue;
+    const overlapMs = {};
+    for (const w of windows) {
+      const dt = Math.min(w.to, b) - Math.max(w.from, a);
+      if (dt > 0) overlapMs[w.operation] = ms(dt);
+    }
+    slow.push({ startMs: ms(a), duration: ms(b - a), overlapMs });
+  }
+  return { windows, count, longest: ms(longest), slow };
+}
+
+export async function routeMemory(
+  page,
+  launch,
+  crawl,
+  through = false,
+  heapFirst = false,
+) {
   const client = await page.context().newCDPSession(page);
   const events = [];
   const complete = new Promise((resolve) =>
@@ -148,6 +185,18 @@ export async function routeMemory(page, launch, crawl, through = false) {
     const endMs = await page.evaluate(
       () => performance.now() - window.routeStart(),
     );
+    const stages = [{ operation: "end", at: endMs }];
+    const mark = async (operation) =>
+      stages.push({
+        operation,
+        at: await page.evaluate(() => performance.now() - window.routeStart()),
+      });
+    let profile;
+    const heap = async () => {
+      ({ profile } = await client.send("HeapProfiler.stopSampling"));
+      await mark("heap");
+    };
+    if (heapFirst) await heap();
     await client.send("Tracing.end");
     // A lost CDP completion event must not leave the whole suite waiting.
     const timeout = AbortSignal.timeout(15000);
@@ -159,7 +208,8 @@ export async function routeMemory(page, launch, crawl, through = false) {
         }),
       ),
     ]);
-    const { profile } = await client.send("HeapProfiler.stopSampling");
+    await mark("trace");
+    if (!heapFirst) await heap();
     const timeline = mainTimeline(events, startMs);
     const memoryTrace = {
       startMs,
@@ -168,8 +218,19 @@ export async function routeMemory(page, launch, crawl, through = false) {
       events: summarize(timeline),
     };
     console.log(JSON.stringify({ launch, memoryTrace }));
-    return (times, changes) =>
-      memoryFrames(times, changes, { startMs, endMs, timeline });
+    await mark("summary");
+    // Make the last sampled display interval observable even when
+    // both the driver and the profile finish on the same tick.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    return (times, changes) => ({
+      ...memoryFrames(times, changes, { startMs, endMs, timeline }),
+      cleanup: cleanupIntervals(times, stages),
+    });
   } finally {
     await client.detach();
   }

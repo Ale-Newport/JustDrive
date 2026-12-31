@@ -32,6 +32,8 @@ if (shortWindow) assert.ok(through && !process.argv.includes("--low"));
 // The corridor controller needs the temporary build. Run memory sampling
 // without per-pass or GPU instrumentation, including on the long route.
 const memoryStudy = process.argv.includes("--trace-memory");
+const heapFirst = process.argv.includes("--heap-first");
+if (heapFirst) assert.ok(memoryStudy, "--heap-first requiere --trace-memory");
 const tracePasses =
   (through && !memoryStudy) ||
   traceGPU ||
@@ -764,7 +766,7 @@ for (const launch of study
     };
     const [, recordMemory] = await Promise.all([
       record(),
-      routeMemory?.(page, launch, crawl, through),
+      routeMemory?.(page, launch, crawl, through, heapFirst),
       meetingName &&
         passMeeting(page).finally(() => {
           passing = false;

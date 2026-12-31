@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allocations, mainThread, memoryFrames } from "./route-memory.mjs";
+import {
+  allocations,
+  mainThread,
+  memoryFrames,
+  cleanupIntervals,
+} from "./route-memory.mjs";
 
 test("Memoria · cruza intervalos de pantalla, llamadas anidadas y pausas repartidas entre sectores", () => {
   const changes = [
@@ -94,4 +99,25 @@ test("Memoria · las pausas comparten el reloj de las imágenes y el proceso de 
   assert.equal(summary.FunctionCall.longest[0].ms, 4999.5);
   assert.equal(summary.MajorGC.count, 0);
   assert.throws(() => mainThread([event], 0));
+});
+test("Memoria · un intervalo entre varias operaciones de cierre cuenta una vez y conserva todos los solapes", () => {
+  for (const [a, b] of [
+    ["trace", "heap"],
+    ["heap", "trace"],
+  ]) {
+    const stages = [
+      { operation: "end", at: 43 },
+      { operation: a, at: 61 },
+      { operation: b, at: 96 },
+      { operation: "summary", at: 104 },
+    ];
+    const r = cleanupIntervals([20, 54, 60, 90, 100, 130, 165], stages);
+    assert.equal(r.count, 3);
+    assert.equal(r.longest, 30);
+    assert.deepEqual(r.slow, [
+      { startMs: 40, duration: 30, overlapMs: { [a]: 18, [b]: 9 } },
+      { startMs: 80, duration: 30, overlapMs: { [b]: 16, summary: 8 } },
+    ]);
+    assert.throws(() => cleanupIntervals([0, 5], stages.reverse()));
+  }
 });
