@@ -618,6 +618,11 @@ for (const launch of study
         window.programTrace.start = performance.now();
         window.programTrace.driving = true;
       });
+    // Starting the V8 profiler can suspend the renderer for hundreds of
+    // milliseconds. Start the cadence clock only after CDP acknowledges it.
+    const finishCPU = cpuStudy
+      ? await (await import("./route-cpu.mjs")).beginCPU(page, directory)
+      : undefined;
     const endPresentation = tracePresentation
       ? await (await import("./presentation.mjs")).beginPresentation(page)
       : null;
@@ -688,9 +693,6 @@ for (const launch of study
         (await import("./corridor.mjs")).followCorridor,
         escaleritas,
       );
-    const finishCPU = cpuStudy
-      ? await (await import("./route-cpu.mjs")).beginCPU(page, directory)
-      : undefined;
     if (moving && !meetingName) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");

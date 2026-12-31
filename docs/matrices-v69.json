@@ -1,0 +1,591 @@
+{
+  "commit": "05ee23e",
+  "quality": "alta",
+  "size": [
+    1920,
+    1080
+  ],
+  "runs": [
+    {
+      "name": "facade",
+      "conditions": "night",
+      "rows": [
+        {
+          "calls": [
+            420,
+            420
+          ],
+          "verified": 488,
+          "sent": 670,
+          "previous": 1158,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 268,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 268,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            424,
+            424
+          ],
+          "verified": 496,
+          "sent": 670,
+          "previous": 1166,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 272,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 272,
+              "sent": 24
+            }
+          },
+          "changed": 1,
+          "unstable": 1
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 2.75,
+          "p95": 7.6
+        },
+        "control": {
+          "count": 96,
+          "median": 3.1,
+          "p95": 8.4
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.4,
+          "p95": 4.8
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.5913,
+          "p95": 10.5245
+        },
+        "control": {
+          "count": 96,
+          "median": 6.6389,
+          "p95": 10.818
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0968,
+          "p95": 4.1969
+        }
+      }
+    },
+    {
+      "name": "mall",
+      "conditions": "night",
+      "rows": [
+        {
+          "calls": [
+            365,
+            365
+          ],
+          "verified": 410,
+          "sent": 584,
+          "previous": 994,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 229,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 229,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            379,
+            379
+          ],
+          "verified": 428,
+          "sent": 602,
+          "previous": 1030,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 238,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 238,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 2.8,
+          "p95": 7.5
+        },
+        "control": {
+          "count": 96,
+          "median": 4.2,
+          "p95": 7.9
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.6,
+          "p95": 4.7
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.9788,
+          "p95": 11.2195
+        },
+        "control": {
+          "count": 96,
+          "median": 6.93,
+          "p95": 10.4617
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0048,
+          "p95": 4.267
+        }
+      }
+    },
+    {
+      "name": "entradaHoya",
+      "conditions": "night",
+      "rows": [
+        {
+          "calls": [
+            91,
+            91
+          ],
+          "verified": 118,
+          "sent": 38,
+          "previous": 156,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 75,
+              "sent": 16
+            },
+            "directionalShadowMatrix": {
+              "visits": 75,
+              "sent": 16
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            89,
+            89
+          ],
+          "verified": 114,
+          "sent": 38,
+          "previous": 152,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 73,
+              "sent": 16
+            },
+            "directionalShadowMatrix": {
+              "visits": 73,
+              "sent": 16
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.9,
+          "p95": 4.6
+        },
+        "control": {
+          "count": 96,
+          "median": 4,
+          "p95": 4.7
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.05,
+          "p95": 0.7
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 4.177,
+          "p95": 6.226
+        },
+        "control": {
+          "count": 96,
+          "median": 4.2095,
+          "p95": 6.3116
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0082,
+          "p95": 1.9803
+        }
+      }
+    },
+    {
+      "name": "houses",
+      "conditions": "night",
+      "rows": [
+        {
+          "calls": [
+            292,
+            292
+          ],
+          "verified": 380,
+          "sent": 446,
+          "previous": 826,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 212,
+              "sent": 22
+            },
+            "directionalShadowMatrix": {
+              "visits": 212,
+              "sent": 22
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            284,
+            284
+          ],
+          "verified": 368,
+          "sent": 434,
+          "previous": 802,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 204,
+              "sent": 20
+            },
+            "directionalShadowMatrix": {
+              "visits": 204,
+              "sent": 20
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 4.4,
+          "p95": 6.9
+        },
+        "control": {
+          "count": 96,
+          "median": 4.4,
+          "p95": 7
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.45,
+          "p95": 4.2
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 7.0603,
+          "p95": 11.112
+        },
+        "control": {
+          "count": 96,
+          "median": 7.0262,
+          "p95": 10.9096
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0066,
+          "p95": 4.0149
+        }
+      }
+    },
+    {
+      "name": "facade",
+      "conditions": "dusk",
+      "rows": [
+        {
+          "calls": [
+            420,
+            420
+          ],
+          "verified": 488,
+          "sent": 670,
+          "previous": 1158,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 268,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 268,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            424,
+            424
+          ],
+          "verified": 496,
+          "sent": 670,
+          "previous": 1166,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 272,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 272,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 1
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.2,
+          "p95": 7.6
+        },
+        "control": {
+          "count": 96,
+          "median": 3.9,
+          "p95": 8.5
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.3,
+          "p95": 4.5
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.7377,
+          "p95": 11.028
+        },
+        "control": {
+          "count": 96,
+          "median": 6.7151,
+          "p95": 11.742
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0104,
+          "p95": 3.999
+        }
+      }
+    },
+    {
+      "name": "mall",
+      "conditions": "dusk",
+      "rows": [
+        {
+          "calls": [
+            365,
+            365
+          ],
+          "verified": 410,
+          "sent": 584,
+          "previous": 994,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 229,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 229,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            379,
+            379
+          ],
+          "verified": 428,
+          "sent": 602,
+          "previous": 1030,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 238,
+              "sent": 24
+            },
+            "directionalShadowMatrix": {
+              "visits": 238,
+              "sent": 24
+            }
+          },
+          "changed": 0,
+          "unstable": 1
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.4,
+          "p95": 8
+        },
+        "control": {
+          "count": 96,
+          "median": 3.7,
+          "p95": 9
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.2,
+          "p95": 4.4
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 9.4989,
+          "p95": 12.6113
+        },
+        "control": {
+          "count": 96,
+          "median": 8.9943,
+          "p95": 11.8101
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.056,
+          "p95": 2.6201
+        }
+      }
+    },
+    {
+      "name": "houses",
+      "conditions": "day",
+      "rows": [
+        {
+          "calls": [
+            292,
+            292
+          ],
+          "verified": 380,
+          "sent": 446,
+          "previous": 826,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 212,
+              "sent": 22
+            },
+            "directionalShadowMatrix": {
+              "visits": 212,
+              "sent": 22
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        },
+        {
+          "calls": [
+            284,
+            284
+          ],
+          "verified": 368,
+          "sent": 434,
+          "previous": 802,
+          "byName": {
+            "spotLightMatrix": {
+              "visits": 204,
+              "sent": 20
+            },
+            "directionalShadowMatrix": {
+              "visits": 204,
+              "sent": 20
+            }
+          },
+          "changed": 0,
+          "unstable": 0
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 2.4,
+          "p95": 6.2
+        },
+        "control": {
+          "count": 96,
+          "median": 5.1,
+          "p95": 6.9
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.4,
+          "p95": 3.7
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 8.3112,
+          "p95": 12.4203
+        },
+        "control": {
+          "count": 96,
+          "median": 8.1277,
+          "p95": 12.3572
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0535,
+          "p95": 4.5632
+        }
+      }
+    }
+  ],
+  "summary": {
+    "sent": 6888,
+    "previous": 12260,
+    "verified": 5372,
+    "changed": 1,
+    "unstable": 3
+  }
+}

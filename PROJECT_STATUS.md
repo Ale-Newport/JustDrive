@@ -26,6 +26,16 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Matrices de iluminación, marcha peatonal y galerías comerciales
+
+Web del 31 de diciembre de 2026 con `index-CoJl8qeM`. Las descargas de Windows y macOS permanecen en la 0.5.0.
+
+- **Rendimiento.** En el M2 Max las [16 salidas en Alta](docs/pruebas.md#alta-con-las-nuevas-matrices-de-luces-y-la-marcha-peatonal) conservaron 1920 × 1080 con lluvia y tráfico alto. El peor segundo subió de 69,55 a 82,56 FPS y el intervalo máximo bajó de 55,9 a 29,3 ms. Los intervalos mayores de 16,77 ms aumentaron del 2,55 al 5,69 %. En los arranques de la GC-23 bajaron de 281 a 135. En Hoya de noche empeoraron las dos [parejas alternas](docs/pruebas.md#comparación-nocturna-con-la-versión-anterior). En [dos repeticiones con trazas de Chromium](docs/pruebas.md#presentación-de-hoya-de-noche) se registraron cero excesos de presentación. La estabilidad sin tirones sigue pendiente.
+- **Iluminación.** En [14 comparaciones de vistas](docs/pruebas.md#envío-de-matrices-de-sombras-por-vista) se evitaron 5.372 de 12.260 envíos WebGL de matrices de 4 × 4. Se comprobaron los componentes en cada omisión. Una comparación varió en un píxel, dentro de la variación observada al repetir la misma opción. Se separó el arranque del [perfilador de CPU](docs/pruebas.md#perfil-de-cpu-de-los-tres-recorridos) del reloj de la ruta.
+- **Tráfico y peatones.** El cuerpo y la zancada avanzan entre decisiones en las avenidas, el paseo y el paso del parque. Se respeta el límite de detención. En [17.099 pares de imágenes de personas caminando](docs/pruebas.md#movimiento-observado-desde-el-parabrisas) se pasó de 12.357 poses repetidas a 66. Los cuatro recorridos instrumentados y los [96 ensayos de tráfico](docs/pruebas.md#continuidad-de-la-marcha-en-los-pasos-peatonales) no detectaron contactos en los casos observados. No se modificaron los aforos ni los perfiles de conducción.
+- **Siete Palmas.** Los [zócalos de los escaparates](docs/pruebas.md#zócalos-de-las-galerías-en-siete-palmas) se adaptan a la pendiente sin invadir las trece entradas modeladas. Se comprobaron 119 tramos y 208 rayos contra las puertas. Compilación local, 1.197 pruebas de JavaScript y TypeScript y cuatro de Python superadas.
+- **Siguiente trabajo.** Aislar el coste de los objetos visibles y la espera del proceso gráfico en Hoya de noche, especialmente entre 6 y 8 s. Repetir trayectos largos de la GC-23 y recorridos en los dos barrios en otros equipos. Ampliar la continuidad de los peatones a los cruces escolares, comprobar las cesiones con ciclistas y revisar la reacción de los distintos conductores ante incorporaciones. Continúan pendientes la calibración física externa, los contrastes en calle y las entregas de la tabla.
+
 ### Movimiento del tráfico, trabajo en cabina y entradas de Hoya
 
 Web del 31 de diciembre de 2026 con `index-D3MBzUIg`. Las aplicaciones publicadas para macOS y Windows permanecen en la 0.5.0.

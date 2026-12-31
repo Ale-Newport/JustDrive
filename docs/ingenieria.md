@@ -1591,6 +1591,43 @@ done
 
 Para comparar el mismo control de velocidad conviene ejecutar las dos pasadas con el mismo código del comprobador. Conserva el orden de las pruebas, el tiempo de carga, las velocidades muestreadas y la distancia. El perfil es nuevo en cada lanzamiento pero los controladores y el sistema pueden reutilizar cachés.
 
+## Matrices de las luces en cada vista
+
+En Three.js r188, al cambiar de material, el envío de matrices de sombras vuelve a empaquetar el conjunto y ejecuta `uniformMatrix4fv`. En el [tratamiento de las luces](../apps/web/light-blocks.ts) se conserva el primer envío para cada programa y pasada del renderizador, siempre que se mantenga el objeto que contiene las matrices. El filtro abarca las matrices de focos y las sombras de luces direccionales, puntuales y solares en programas estándar. Se comprueba el tipo de la matriz y el tamaño del conjunto. Los objetos que cambian de posición entre materiales, las cámaras y las texturas mantienen su propia actualización. La vía de XR queda fuera de esta reutilización. En los retrovisores, las seis caras del entorno, el agua y la cámara principal cada llamada a `renderer.render` renueva la validez.
+
+Para verificar la optimización con Vite en el puerto 5173 se ejecutan estas comparaciones por separado.
+
+```sh
+node tools/park-front.mjs --mall facade mall --night --rain --matrix-gpu
+node tools/park-front.mjs entradaHoya houses --night --rain --matrix-gpu
+node tools/park-front.mjs --mall --rain --dusk --matrix-gpu facade mall
+node tools/park-front.mjs --rain --matrix-gpu houses
+```
+
+En [la comprobación de luces](../tools/light-cost.mjs), `--matrix-gpu` cambia únicamente la vía de envío de las matrices en las parejas cronometradas. La verificación aparte intercepta la llamada WebGL, comprueba los componentes de cada matriz omitida contra la última enviada y captura dos dibujos de cada opción para distinguir la variación de la propia escena. La segunda cámara se desplaza 35 cm, gira 0,095 rad y reduce la intensidad de los focos al 36 %. `sent` y `previous` incluyen todas las matrices de 4 × 4 del dibujo, también las de los objetos. `verified` cuenta las llamadas que se pudieron omitir. El recuento de píxeles compara los cuatro canales de la imagen HDR.
+
+## Muestreo de CPU en circulación
+
+```sh
+node tools/benchmark-desktop.mjs --moving --sunset --trace-cpu --trace-programs
+node tools/benchmark-desktop.mjs --mall --sunset --trace-cpu --trace-programs
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-cpu --trace-programs
+```
+
+El [muestreo de CPU](../tools/route-cpu.mjs) solicita una muestra cada 1.000 µs al perfilador de V8 en el proceso de dibujo de Electron. Se realiza una compilación temporal con mapas de origen ocultos que se leen localmente. El controlador de la travesía se inserta en la misma línea del código de entrada para conservar el número de línea original. En la web publicada quedan fuera tanto los mapas como la sonda. Los registros agregados conservan hasta 40 filas por grupo.
+
+- `self` agrupa por función en ejecución, incluyendo la inactividad y el trabajo nativo identificado por el perfilador.
+- `caller` agrupa por la función más cercana del proyecto en la pila de la muestra. Si no aparece ninguna se asigna a `(external)`.
+- `inclusive` cuenta una sola vez cada función del proyecto en la pila, aunque aparezca repetida. Una misma muestra puede figurar en varias filas.
+
+Las frecuencias de muestreo dependen de la actividad del proceso. Solo indican dónde investigar. Las salidas con sonda se separan de las pruebas habituales en Alta.
+
+## Pasos peatonales entre decisiones
+
+En [el avance peatonal](../core/walker-motion.ts), el controlador proporciona la velocidad y la distancia autorizada al crear la pose de cada caminante. A los 8,33, 16,67 y 25 ms se prolongan únicamente los desplazamientos autorizados. Se respeta el límite de la fase de aproximación al bordillo, la longitud de cada tramo, el punto de detención intermedio y el refugio. Para el paseo se evalúa la curva original a la nueva distancia, incluida la vuelta por el origen. En la calzada se actualizan juntos pies, cuerpo y distancia acumulada. En espera se conserva el apoyo. Las personas de las rutas que ya se evalúan en tiempo continuo siguen por su trayectoria original.
+
+El avance se usa en el contacto, el dibujo y la instantánea del alumno. La próxima decisión se toma a partir de la simulación de 30 Hz. Las repeticiones usan las posiciones grabadas y las lecciones con tráfico programado conservan sus propios tiempos. En [el ensayo de colas](../tools/district-queues.mjs), `--substeps --starts --strict` comprueba también los tres pasos intermedios del alumno frente a los peatones. En Electron, `--trace-flow` contrasta desplazamientos entre imágenes consecutivas de la misma persona en los dos grupos de cruces y el parque. Solo se comparan personas caminando dentro de 170 m, con uno a tres pasos entre imágenes y sin reinicios de trayectoria.
+
 ## Movimiento del tráfico entre decisiones
 
 En conducción libre, examen y clase sin guion, el tráfico elige su trayectoria a 30 Hz y el coche del alumno se integra a 120 Hz. Mantener la última posición durante tres pasos concentra el avance de los cuatro en una sola imagen. En `core/traffic-motion.ts`, cada vehículo cercano conserva el último desplazamiento y el giro de menor amplitud. Para los tres pasos siguientes se usa ¼, ½ o ¾ de ese desplazamiento. Es una extrapolación limitada a 25 ms que se descarta al llegar la siguiente decisión. Se conserva el apoyo calculado por la IA, se desenvuelve el giro de la rueda en el sentido de marcha y se prolonga la rodadura de las guaguas. El primer paso sin historia, un cambio de objeto, una discontinuidad temporal o un salto de posición o rumbo mantienen la pose real. Los coches detenidos sin desplazamiento conservan su pose.

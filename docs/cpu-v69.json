@@ -1,0 +1,3274 @@
+{
+  "commit": "05ee23e",
+  "baseline": "c5d262b",
+  "hardware": "Apple M2 Max",
+  "intervalMicros": 1000,
+  "runs": [
+    {
+      "name": "hoya",
+      "revision": "c5d262b",
+      "cpu": {
+        "samples": 50047,
+        "self": [
+          [
+            "(idle)",
+            15691
+          ],
+          [
+            "build/three.module.js:17474 renderBufferDirect",
+            2771
+          ],
+          [
+            "build/three.module.js:18670 setProgram",
+            2384
+          ],
+          [
+            "build/three.module.js:18147 projectObject",
+            1955
+          ],
+          [
+            "build/three.core.js:13189 updateMatrixWorld",
+            1244
+          ],
+          [
+            "(program)",
+            1035
+          ],
+          [
+            "build/three.core.js:10660 multiplyMatrices",
+            1028
+          ],
+          [
+            "build/three.module.js:5246 flatten",
+            950
+          ],
+          [
+            "build/three.module.js:6227 setValue",
+            813
+          ],
+          [
+            "bindVertexArray",
+            800
+          ],
+          [
+            "build/three.module.js:9769 renderObject",
+            792
+          ],
+          [
+            "core/alignment.ts:215 road",
+            754
+          ],
+          [
+            "build/three.module.js:15251 refreshMaterialUniforms",
+            744
+          ],
+          [
+            "core/formation.ts:97 height",
+            687
+          ],
+          [
+            "uniformMatrix4fv",
+            541
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            497
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            449
+          ],
+          [
+            "uniform3f",
+            419
+          ],
+          [
+            "build/three.module.js:18442 renderObject",
+            417
+          ],
+          [
+            "build/three.core.js:24258 intersectsFrustum",
+            364
+          ],
+          [
+            "build/three.module.js:2437 bindVertexArrayObject",
+            328
+          ],
+          [
+            "build/three.module.js:5501 setValueM4",
+            319
+          ],
+          [
+            "build/three.module.js:5376 setValueV3f",
+            305
+          ],
+          [
+            "build/three.module.js:5281 arraysEqual",
+            302
+          ],
+          [
+            "build/three.module.js:15347 refreshUniformsCommon",
+            294
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            280
+          ],
+          [
+            "build/three.module.js:18415 renderObjects",
+            277
+          ],
+          [
+            "build/three.module.js:10779 bindTexture",
+            263
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            256
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            254
+          ],
+          [
+            "build/three.module.js:8432 sort",
+            252
+          ],
+          [
+            "build/three.module.js:5295 copyArray",
+            237
+          ],
+          [
+            "build/three.module.js:2392 setup",
+            237
+          ],
+          [
+            "bufferSubData",
+            235
+          ],
+          [
+            "build/three.module.js:15234 refreshFogUniforms",
+            229
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            218
+          ],
+          [
+            "core/network.ts:1120 ",
+            215
+          ],
+          [
+            "build/three.module.js:19138 markUniformsLightsNeedsUpdate",
+            208
+          ],
+          [
+            "build/three.core.js:26091 intersectsObject",
+            207
+          ],
+          [
+            "core/palmas.ts:72 height",
+            199
+          ]
+        ],
+        "caller": [
+          [
+            "(external)",
+            17007
+          ],
+          [
+            "web/lighting.ts:340 render",
+            12295
+          ],
+          [
+            "web/view.ts:960 draw",
+            3731
+          ],
+          [
+            "web/weather.ts:454 render",
+            2097
+          ],
+          [
+            "web/light-blocks.ts:134 ED.i.setValue",
+            1475
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1275
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1064
+          ],
+          [
+            "core/alignment.ts:215 road",
+            754
+          ],
+          [
+            "core/formation.ts:97 height",
+            687
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            664
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            653
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            497
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            302
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            280
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            256
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            254
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            252
+          ],
+          [
+            "core/network.ts:1120 ",
+            215
+          ],
+          [
+            "web/light-blocks.ts:52 rgb",
+            202
+          ],
+          [
+            "core/palmas.ts:72 height",
+            199
+          ],
+          [
+            "core/alignment.ts:188 around",
+            186
+          ],
+          [
+            "web/pedestrian.ts:163 draw",
+            177
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            172
+          ],
+          [
+            "web/trousers.ts:78 leg",
+            164
+          ],
+          [
+            "core/network.ts:863 grade",
+            157
+          ],
+          [
+            "web/drive.ts:1891 physics",
+            139
+          ],
+          [
+            "core/levels.ts:975 surface",
+            131
+          ],
+          [
+            "web/drive.ts:2524 render",
+            118
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            117
+          ],
+          [
+            "core/wheel-wake.ts:381 pack",
+            106
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            103
+          ],
+          [
+            "core/profile.ts:10 interpolate",
+            100
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            98
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            98
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            94
+          ],
+          [
+            "web/night.ts:105 update",
+            92
+          ],
+          [
+            "web/pedestrian.ts:224 move",
+            90
+          ],
+          [
+            "web/mirror.ts:293 render",
+            86
+          ],
+          [
+            "core/daylight.ts:13 local",
+            84
+          ],
+          [
+            "core/levels.ts:644 lay",
+            81
+          ]
+        ],
+        "inclusive": [
+          [
+            "web/drive.ts:2524 render",
+            32970
+          ],
+          [
+            "web/view.ts:910 render",
+            29941
+          ],
+          [
+            "web/view.ts:960 draw",
+            29880
+          ],
+          [
+            "web/lighting.ts:340 render",
+            14084
+          ],
+          [
+            "web/weather.ts:454 render",
+            3010
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            2791
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            2540
+          ],
+          [
+            "core/alignment.ts:215 road",
+            2155
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1909
+          ],
+          [
+            "core/network.ts:863 grade",
+            1902
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1728
+          ],
+          [
+            "web/light-blocks.ts:134 ED.i.setValue",
+            1649
+          ],
+          [
+            "core/network.ts:1584 height",
+            1480
+          ],
+          [
+            "core/traffic.ts:730 distant",
+            1476
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            1431
+          ],
+          [
+            "core/levels.ts:975 surface",
+            1328
+          ],
+          [
+            "web/drive.ts:1891 physics",
+            1305
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            1264
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            1227
+          ],
+          [
+            "web/world.ts:4771 animate",
+            992
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            988
+          ],
+          [
+            "web/view.ts:1066 p",
+            816
+          ],
+          [
+            "core/formation.ts:97 height",
+            793
+          ],
+          [
+            "core/network.ts:1120 ",
+            761
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            664
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            657
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            653
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            583
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            550
+          ],
+          [
+            "core/horizon.ts:66 viewHorizon",
+            490
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            479
+          ],
+          [
+            "web/pedestrian.ts:224 move",
+            478
+          ],
+          [
+            "web/world.ts:5037 pedestrians",
+            318
+          ],
+          [
+            "core/network.ts:548 contactPlane",
+            260
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            252
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            233
+          ],
+          [
+            "web/view.ts:940 prepareExterior",
+            222
+          ],
+          [
+            "web/light-blocks.ts:52 rgb",
+            202
+          ],
+          [
+            "core/palmas.ts:72 height",
+            199
+          ],
+          [
+            "core/alignment.ts:188 around",
+            186
+          ]
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 61463.2,
+          "endMs": 62469.5,
+          "frames": 118
+        },
+        "peaks": [
+          {
+            "startMs": 62420.7,
+            "ms": 24.2
+          },
+          {
+            "startMs": 0,
+            "ms": 17.4
+          },
+          {
+            "startMs": 62444.9,
+            "ms": 15.8
+          },
+          {
+            "startMs": 18358.1,
+            "ms": 11.7
+          },
+          {
+            "startMs": 29396.5,
+            "ms": 10.9
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8789,
+        "seconds": 73.25,
+        "rate": 119.99,
+        "minRate": 117.26,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 24.2,
+        "overBudget": 2,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 70
+    },
+    {
+      "name": "hoya",
+      "revision": "05ee23e",
+      "cpu": {
+        "samples": 49791,
+        "self": [
+          [
+            "(idle)",
+            16758
+          ],
+          [
+            "build/three.module.js:17474 renderBufferDirect",
+            2622
+          ],
+          [
+            "build/three.module.js:18670 setProgram",
+            2326
+          ],
+          [
+            "build/three.module.js:18147 projectObject",
+            2005
+          ],
+          [
+            "build/three.core.js:13189 updateMatrixWorld",
+            1249
+          ],
+          [
+            "(program)",
+            1114
+          ],
+          [
+            "build/three.core.js:10660 multiplyMatrices",
+            1034
+          ],
+          [
+            "bindVertexArray",
+            860
+          ],
+          [
+            "build/three.module.js:6227 setValue",
+            837
+          ],
+          [
+            "core/alignment.ts:215 road",
+            759
+          ],
+          [
+            "build/three.module.js:15251 refreshMaterialUniforms",
+            728
+          ],
+          [
+            "build/three.module.js:9769 renderObject",
+            727
+          ],
+          [
+            "core/formation.ts:97 height",
+            713
+          ],
+          [
+            "uniform3f",
+            457
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            446
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            442
+          ],
+          [
+            "build/three.core.js:24258 intersectsFrustum",
+            401
+          ],
+          [
+            "build/three.module.js:18442 renderObject",
+            381
+          ],
+          [
+            "uniformMatrix4fv",
+            380
+          ],
+          [
+            "build/three.module.js:2437 bindVertexArrayObject",
+            326
+          ],
+          [
+            "build/three.module.js:5501 setValueM4",
+            321
+          ],
+          [
+            "build/three.module.js:5376 setValueV3f",
+            317
+          ],
+          [
+            "build/three.module.js:18415 renderObjects",
+            312
+          ],
+          [
+            "build/three.module.js:5281 arraysEqual",
+            296
+          ],
+          [
+            "build/three.module.js:15347 refreshUniformsCommon",
+            280
+          ],
+          [
+            "build/three.module.js:10779 bindTexture",
+            264
+          ],
+          [
+            "build/three.module.js:8432 sort",
+            263
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            254
+          ],
+          [
+            "build/three.module.js:2392 setup",
+            250
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            245
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            234
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            229
+          ],
+          [
+            "build/three.module.js:5295 copyArray",
+            221
+          ],
+          [
+            "bufferSubData",
+            219
+          ],
+          [
+            "build/three.module.js:19138 markUniformsLightsNeedsUpdate",
+            206
+          ],
+          [
+            "web/view.ts:960 draw",
+            205
+          ],
+          [
+            "build/three.module.js:15234 refreshFogUniforms",
+            199
+          ],
+          [
+            "build/three.core.js:26091 intersectsObject",
+            194
+          ],
+          [
+            "core/alignment.ts:188 around",
+            183
+          ],
+          [
+            "core/network.ts:1120 ",
+            172
+          ]
+        ],
+        "caller": [
+          [
+            "(external)",
+            18139
+          ],
+          [
+            "web/lighting.ts:340 render",
+            11429
+          ],
+          [
+            "web/view.ts:960 draw",
+            3492
+          ],
+          [
+            "web/weather.ts:454 render",
+            1987
+          ],
+          [
+            "web/light-blocks.ts:152 i.setValue",
+            1763
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1147
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1027
+          ],
+          [
+            "core/alignment.ts:215 road",
+            759
+          ],
+          [
+            "core/formation.ts:97 height",
+            713
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            652
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            631
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            446
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            311
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            270
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            254
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            245
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            229
+          ],
+          [
+            "web/light-blocks.ts:65 rgb",
+            212
+          ],
+          [
+            "web/trousers.ts:78 leg",
+            185
+          ],
+          [
+            "core/alignment.ts:188 around",
+            183
+          ],
+          [
+            "core/network.ts:1120 ",
+            172
+          ],
+          [
+            "web/pedestrian.ts:163 draw",
+            169
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            166
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            166
+          ],
+          [
+            "core/levels.ts:975 surface",
+            150
+          ],
+          [
+            "core/network.ts:863 grade",
+            149
+          ],
+          [
+            "web/drive.ts:1892 physics",
+            145
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            145
+          ],
+          [
+            "core/wheel-wake.ts:381 pack",
+            142
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            105
+          ],
+          [
+            "core/daylight.ts:13 local",
+            99
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            97
+          ],
+          [
+            "web/drive.ts:2533 render",
+            92
+          ],
+          [
+            "web/pedestrian.ts:224 move",
+            91
+          ],
+          [
+            "web/night.ts:105 update",
+            88
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            87
+          ],
+          [
+            "core/profile.ts:10 interpolate",
+            77
+          ],
+          [
+            "web/mirror.ts:293 render",
+            75
+          ],
+          [
+            "core/strolls.ts:338 strollerAt",
+            70
+          ],
+          [
+            "core/levels.ts:644 lay",
+            67
+          ]
+        ],
+        "inclusive": [
+          [
+            "web/drive.ts:2533 render",
+            31593
+          ],
+          [
+            "web/view.ts:910 render",
+            28747
+          ],
+          [
+            "web/view.ts:960 draw",
+            28691
+          ],
+          [
+            "web/lighting.ts:340 render",
+            13364
+          ],
+          [
+            "web/weather.ts:454 render",
+            2937
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            2692
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            2465
+          ],
+          [
+            "core/alignment.ts:215 road",
+            2077
+          ],
+          [
+            "web/light-blocks.ts:152 i.setValue",
+            1965
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1847
+          ],
+          [
+            "core/network.ts:863 grade",
+            1827
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1679
+          ],
+          [
+            "core/network.ts:1584 height",
+            1460
+          ],
+          [
+            "web/drive.ts:1892 physics",
+            1319
+          ],
+          [
+            "core/traffic.ts:730 distant",
+            1307
+          ],
+          [
+            "core/levels.ts:975 surface",
+            1275
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            1273
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            1159
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            1108
+          ],
+          [
+            "web/world.ts:4771 animate",
+            990
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            883
+          ],
+          [
+            "web/view.ts:1066 p",
+            803
+          ],
+          [
+            "core/formation.ts:97 height",
+            714
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            666
+          ],
+          [
+            "core/network.ts:1120 ",
+            658
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            652
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            631
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            551
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            487
+          ],
+          [
+            "web/pedestrian.ts:224 move",
+            484
+          ],
+          [
+            "core/horizon.ts:66 viewHorizon",
+            462
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            450
+          ],
+          [
+            "web/world.ts:5037 pedestrians",
+            331
+          ],
+          [
+            "core/network.ts:548 contactPlane",
+            273
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            270
+          ],
+          [
+            "web/wake-map.ts:36 update",
+            221
+          ],
+          [
+            "core/wheel-wake.ts:361 write",
+            213
+          ],
+          [
+            "web/light-blocks.ts:65 rgb",
+            212
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            200
+          ],
+          [
+            "web/trousers.ts:78 leg",
+            185
+          ]
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 37620.7,
+          "endMs": 38621.7,
+          "frames": 112
+        },
+        "peaks": [
+          {
+            "startMs": 0,
+            "ms": 23.9
+          },
+          {
+            "startMs": 40606.6,
+            "ms": 18.5
+          },
+          {
+            "startMs": 36824,
+            "ms": 17.9
+          },
+          {
+            "startMs": 39982.5,
+            "ms": 17.6
+          },
+          {
+            "startMs": 36689.9,
+            "ms": 17
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 8743,
+        "seconds": 73.021,
+        "rate": 119.73,
+        "minRate": 111.89,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 23.9,
+        "overBudget": 8,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 71
+    },
+    {
+      "name": "felo",
+      "revision": "c5d262b",
+      "cpu": {
+        "samples": 43937,
+        "self": [
+          [
+            "(idle)",
+            12412
+          ],
+          [
+            "build/three.module.js:17474 renderBufferDirect",
+            2939
+          ],
+          [
+            "build/three.module.js:18670 setProgram",
+            2465
+          ],
+          [
+            "build/three.module.js:18147 projectObject",
+            1971
+          ],
+          [
+            "build/three.core.js:13189 updateMatrixWorld",
+            1127
+          ],
+          [
+            "build/three.core.js:10660 multiplyMatrices",
+            962
+          ],
+          [
+            "build/three.module.js:5246 flatten",
+            939
+          ],
+          [
+            "(program)",
+            934
+          ],
+          [
+            "build/three.module.js:15251 refreshMaterialUniforms",
+            905
+          ],
+          [
+            "bindVertexArray",
+            731
+          ],
+          [
+            "core/alignment.ts:215 road",
+            660
+          ],
+          [
+            "build/three.module.js:6227 setValue",
+            636
+          ],
+          [
+            "build/three.module.js:9769 renderObject",
+            599
+          ],
+          [
+            "core/formation.ts:97 height",
+            536
+          ],
+          [
+            "uniformMatrix4fv",
+            536
+          ],
+          [
+            "build/three.core.js:24258 intersectsFrustum",
+            440
+          ],
+          [
+            "build/three.module.js:18442 renderObject",
+            404
+          ],
+          [
+            "uniform3f",
+            379
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            350
+          ],
+          [
+            "build/three.module.js:15347 refreshUniformsCommon",
+            345
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            331
+          ],
+          [
+            "build/three.module.js:2437 bindVertexArrayObject",
+            318
+          ],
+          [
+            "build/three.module.js:5501 setValueM4",
+            310
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            301
+          ],
+          [
+            "build/three.module.js:5376 setValueV3f",
+            298
+          ],
+          [
+            "build/three.module.js:5281 arraysEqual",
+            293
+          ],
+          [
+            "build/three.module.js:10779 bindTexture",
+            286
+          ],
+          [
+            "build/three.module.js:18415 renderObjects",
+            286
+          ],
+          [
+            "build/three.module.js:19138 markUniformsLightsNeedsUpdate",
+            254
+          ],
+          [
+            "build/three.module.js:8432 sort",
+            247
+          ],
+          [
+            "build/three.module.js:5295 copyArray",
+            225
+          ],
+          [
+            "build/three.module.js:2392 setup",
+            207
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            191
+          ],
+          [
+            "web/view.ts:960 draw",
+            189
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            185
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            182
+          ],
+          [
+            "core/alignment.ts:188 around",
+            169
+          ],
+          [
+            "bufferSubData",
+            168
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            168
+          ],
+          [
+            "build/three.module.js:10614 setMaterial",
+            165
+          ]
+        ],
+        "caller": [
+          [
+            "(external)",
+            13676
+          ],
+          [
+            "web/lighting.ts:340 render",
+            12894
+          ],
+          [
+            "web/view.ts:960 draw",
+            2937
+          ],
+          [
+            "web/weather.ts:454 render",
+            2145
+          ],
+          [
+            "web/light-blocks.ts:134 ED.i.setValue",
+            1188
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1057
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            996
+          ],
+          [
+            "core/alignment.ts:215 road",
+            660
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            653
+          ],
+          [
+            "core/formation.ts:97 height",
+            536
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            456
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            350
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            301
+          ],
+          [
+            "web/light-blocks.ts:52 rgb",
+            249
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            241
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            233
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            185
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            182
+          ],
+          [
+            "core/alignment.ts:188 around",
+            169
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            168
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            154
+          ],
+          [
+            "core/network.ts:1120 ",
+            143
+          ],
+          [
+            "core/wheel-wake.ts:381 pack",
+            137
+          ],
+          [
+            "core/levels.ts:975 surface",
+            132
+          ],
+          [
+            "core/network.ts:863 grade",
+            128
+          ],
+          [
+            "web/drive.ts:1891 physics",
+            127
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            121
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            118
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            112
+          ],
+          [
+            "core/daylight.ts:13 local",
+            87
+          ],
+          [
+            "web/drive.ts:2524 render",
+            84
+          ],
+          [
+            "core/palmas.ts:72 height",
+            83
+          ],
+          [
+            "web/car.ts:904 animateCar",
+            76
+          ],
+          [
+            "web/night.ts:105 update",
+            73
+          ],
+          [
+            "web/view.ts:1066 p",
+            68
+          ],
+          [
+            "core/network.ts:1738 residentHeight",
+            68
+          ],
+          [
+            "core/levels.ts:862 shape",
+            61
+          ],
+          [
+            "web/mirror.ts:293 render",
+            61
+          ],
+          [
+            "core/levels.ts:644 lay",
+            58
+          ],
+          [
+            "web/car.ts:869 trafficWheels",
+            58
+          ]
+        ],
+        "inclusive": [
+          [
+            "web/drive.ts:2524 render",
+            30193
+          ],
+          [
+            "web/view.ts:910 render",
+            27787
+          ],
+          [
+            "web/view.ts:960 draw",
+            27742
+          ],
+          [
+            "web/lighting.ts:340 render",
+            14428
+          ],
+          [
+            "web/weather.ts:454 render",
+            3058
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            2246
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1649
+          ],
+          [
+            "core/alignment.ts:215 road",
+            1643
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            1643
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1641
+          ],
+          [
+            "web/light-blocks.ts:134 ED.i.setValue",
+            1357
+          ],
+          [
+            "core/network.ts:863 grade",
+            1234
+          ],
+          [
+            "web/view.ts:1066 p",
+            1193
+          ],
+          [
+            "web/drive.ts:1891 physics",
+            1187
+          ],
+          [
+            "core/network.ts:1584 height",
+            1123
+          ],
+          [
+            "core/traffic.ts:730 distant",
+            1015
+          ],
+          [
+            "core/levels.ts:975 surface",
+            1000
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            971
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            876
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            846
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            825
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            685
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            653
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            577
+          ],
+          [
+            "core/formation.ts:97 height",
+            536
+          ],
+          [
+            "web/world.ts:4771 animate",
+            494
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            456
+          ],
+          [
+            "core/network.ts:1120 ",
+            452
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            388
+          ],
+          [
+            "core/horizon.ts:66 viewHorizon",
+            376
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            368
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            326
+          ],
+          [
+            "web/light-blocks.ts:52 rgb",
+            249
+          ],
+          [
+            "web/world.ts:5037 pedestrians",
+            243
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            233
+          ],
+          [
+            "core/network.ts:548 contactPlane",
+            207
+          ],
+          [
+            "web/wake-map.ts:36 update",
+            201
+          ],
+          [
+            "core/wheel-wake.ts:361 write",
+            195
+          ],
+          [
+            "web/view.ts:940 prepareExterior",
+            175
+          ],
+          [
+            "core/alignment.ts:188 around",
+            169
+          ]
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 27886.5,
+          "endMs": 28893.3,
+          "frames": 115
+        },
+        "peaks": [
+          {
+            "startMs": 28812.1,
+            "ms": 32.3
+          },
+          {
+            "startMs": 28844.4,
+            "ms": 26.4
+          },
+          {
+            "startMs": 0,
+            "ms": 24
+          },
+          {
+            "startMs": 28870.8,
+            "ms": 14.4
+          },
+          {
+            "startMs": 9485.8,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7717,
+        "seconds": 64.353,
+        "rate": 119.92,
+        "minRate": 114.22,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 32.3,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 87
+    },
+    {
+      "name": "felo",
+      "revision": "05ee23e",
+      "cpu": {
+        "samples": 43631,
+        "self": [
+          [
+            "(idle)",
+            16383
+          ],
+          [
+            "build/three.module.js:17474 renderBufferDirect",
+            2497
+          ],
+          [
+            "build/three.module.js:18670 setProgram",
+            2318
+          ],
+          [
+            "build/three.module.js:18147 projectObject",
+            1897
+          ],
+          [
+            "build/three.core.js:13189 updateMatrixWorld",
+            1010
+          ],
+          [
+            "(program)",
+            855
+          ],
+          [
+            "build/three.core.js:10660 multiplyMatrices",
+            817
+          ],
+          [
+            "bindVertexArray",
+            667
+          ],
+          [
+            "core/alignment.ts:215 road",
+            597
+          ],
+          [
+            "build/three.module.js:15251 refreshMaterialUniforms",
+            595
+          ],
+          [
+            "build/three.module.js:6227 setValue",
+            530
+          ],
+          [
+            "build/three.module.js:9769 renderObject",
+            499
+          ],
+          [
+            "build/three.core.js:24258 intersectsFrustum",
+            409
+          ],
+          [
+            "uniform3f",
+            395
+          ],
+          [
+            "core/formation.ts:97 height",
+            376
+          ],
+          [
+            "build/three.module.js:18442 renderObject",
+            347
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            310
+          ],
+          [
+            "uniformMatrix4fv",
+            307
+          ],
+          [
+            "build/three.module.js:5501 setValueM4",
+            299
+          ],
+          [
+            "build/three.module.js:18415 renderObjects",
+            292
+          ],
+          [
+            "build/three.module.js:10779 bindTexture",
+            290
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            282
+          ],
+          [
+            "build/three.module.js:5281 arraysEqual",
+            274
+          ],
+          [
+            "build/three.module.js:5376 setValueV3f",
+            274
+          ],
+          [
+            "build/three.module.js:8432 sort",
+            271
+          ],
+          [
+            "build/three.module.js:15347 refreshUniformsCommon",
+            268
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            255
+          ],
+          [
+            "build/three.module.js:2437 bindVertexArrayObject",
+            239
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            219
+          ],
+          [
+            "build/three.module.js:5295 copyArray",
+            199
+          ],
+          [
+            "build/three.module.js:19138 markUniformsLightsNeedsUpdate",
+            193
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            183
+          ],
+          [
+            "build/three.module.js:2392 setup",
+            182
+          ],
+          [
+            "bufferSubData",
+            182
+          ],
+          [
+            "web/view.ts:960 draw",
+            173
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            160
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            160
+          ],
+          [
+            "build/three.module.js:10327 disable",
+            159
+          ],
+          [
+            "build/three.module.js:10614 setMaterial",
+            147
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            146
+          ]
+        ],
+        "caller": [
+          [
+            "(external)",
+            17502
+          ],
+          [
+            "web/lighting.ts:340 render",
+            10731
+          ],
+          [
+            "web/view.ts:960 draw",
+            2429
+          ],
+          [
+            "web/weather.ts:454 render",
+            1897
+          ],
+          [
+            "web/light-blocks.ts:152 i.setValue",
+            1263
+          ],
+          [
+            "web/reflections.ts:112 render",
+            903
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            807
+          ],
+          [
+            "core/alignment.ts:215 road",
+            597
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            553
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            438
+          ],
+          [
+            "core/formation.ts:97 height",
+            376
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            282
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            255
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            235
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            234
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            219
+          ],
+          [
+            "web/light-blocks.ts:65 rgb",
+            216
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            166
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            160
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            160
+          ],
+          [
+            "core/wheel-wake.ts:381 pack",
+            146
+          ],
+          [
+            "core/alignment.ts:188 around",
+            134
+          ],
+          [
+            "core/network.ts:863 grade",
+            122
+          ],
+          [
+            "core/levels.ts:975 surface",
+            119
+          ],
+          [
+            "core/network.ts:1120 ",
+            118
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            109
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            106
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            105
+          ],
+          [
+            "web/drive.ts:1892 physics",
+            98
+          ],
+          [
+            "web/drive.ts:2533 render",
+            85
+          ],
+          [
+            "web/traffic-visibility.ts:24 e.intersectsFrustum",
+            68
+          ],
+          [
+            "web/night.ts:105 update",
+            67
+          ],
+          [
+            "web/car.ts:869 trafficWheels",
+            62
+          ],
+          [
+            "core/palmas.ts:72 height",
+            62
+          ],
+          [
+            "core/daylight.ts:13 local",
+            60
+          ],
+          [
+            "web/car.ts:904 animateCar",
+            56
+          ],
+          [
+            "web/mirror.ts:293 render",
+            56
+          ],
+          [
+            "core/network.ts:1738 residentHeight",
+            55
+          ],
+          [
+            "web/view.ts:1066 p",
+            48
+          ],
+          [
+            "web/world.ts:4771 animate",
+            46
+          ]
+        ],
+        "inclusive": [
+          [
+            "web/drive.ts:2533 render",
+            26063
+          ],
+          [
+            "web/view.ts:910 render",
+            23984
+          ],
+          [
+            "web/view.ts:960 draw",
+            23942
+          ],
+          [
+            "web/lighting.ts:340 render",
+            12260
+          ],
+          [
+            "web/weather.ts:454 render",
+            2744
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            1990
+          ],
+          [
+            "core/alignment.ts:215 road",
+            1527
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            1449
+          ],
+          [
+            "web/light-blocks.ts:152 i.setValue",
+            1382
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1360
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1341
+          ],
+          [
+            "web/view.ts:1066 p",
+            1117
+          ],
+          [
+            "core/network.ts:1584 height",
+            1069
+          ],
+          [
+            "web/drive.ts:1892 physics",
+            1051
+          ],
+          [
+            "core/network.ts:863 grade",
+            1020
+          ],
+          [
+            "core/levels.ts:975 surface",
+            946
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            893
+          ],
+          [
+            "core/traffic.ts:730 distant",
+            854
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            822
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            812
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            711
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            630
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            570
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            553
+          ],
+          [
+            "core/formation.ts:97 height",
+            519
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            438
+          ],
+          [
+            "web/world.ts:4771 animate",
+            424
+          ],
+          [
+            "core/network.ts:1120 ",
+            408
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            320
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            309
+          ],
+          [
+            "core/horizon.ts:66 viewHorizon",
+            300
+          ],
+          [
+            "core/horizon.ts:43 solarHorizon",
+            289
+          ],
+          [
+            "core/network.ts:1731 groundHeight",
+            255
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            235
+          ],
+          [
+            "web/wake-map.ts:36 update",
+            218
+          ],
+          [
+            "core/network.ts:548 contactPlane",
+            216
+          ],
+          [
+            "web/light-blocks.ts:65 rgb",
+            216
+          ],
+          [
+            "core/wheel-wake.ts:361 write",
+            214
+          ],
+          [
+            "web/world.ts:5037 pedestrians",
+            208
+          ],
+          [
+            "web/view.ts:940 prepareExterior",
+            203
+          ]
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 38257,
+          "endMs": 39263.5,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 39217,
+            "ms": 16.7
+          },
+          {
+            "startMs": 0,
+            "ms": 16.4
+          },
+          {
+            "startMs": 39233.7,
+            "ms": 14
+          },
+          {
+            "startMs": 61752.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 10548.6,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 7678,
+        "seconds": 63.97,
+        "rate": 120.03,
+        "minRate": 118.23,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 16.7,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 87
+    },
+    {
+      "name": "north",
+      "revision": "c5d262b",
+      "cpu": {
+        "samples": 36824,
+        "self": [
+          [
+            "(idle)",
+            16300
+          ],
+          [
+            "build/three.module.js:17474 renderBufferDirect",
+            1510
+          ],
+          [
+            "build/three.module.js:18670 setProgram",
+            1273
+          ],
+          [
+            "build/three.module.js:18147 projectObject",
+            1142
+          ],
+          [
+            "build/three.core.js:13189 updateMatrixWorld",
+            863
+          ],
+          [
+            "(program)",
+            757
+          ],
+          [
+            "build/three.core.js:10660 multiplyMatrices",
+            581
+          ],
+          [
+            "core/alignment.ts:215 road",
+            557
+          ],
+          [
+            "build/three.module.js:5246 flatten",
+            517
+          ],
+          [
+            "core/formation.ts:97 height",
+            494
+          ],
+          [
+            "build/three.module.js:15251 refreshMaterialUniforms",
+            458
+          ],
+          [
+            "build/three.module.js:6227 setValue",
+            405
+          ],
+          [
+            "bindVertexArray",
+            399
+          ],
+          [
+            "build/three.module.js:9769 renderObject",
+            349
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            307
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            301
+          ],
+          [
+            "uniform3f",
+            253
+          ],
+          [
+            "uniformMatrix4fv",
+            239
+          ],
+          [
+            "core/network.ts:1584 height",
+            213
+          ],
+          [
+            "build/three.module.js:2437 bindVertexArrayObject",
+            205
+          ],
+          [
+            "build/three.module.js:18442 renderObject",
+            203
+          ],
+          [
+            "build/three.module.js:5376 setValueV3f",
+            198
+          ],
+          [
+            "web/horizon.ts:154 update",
+            186
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            176
+          ],
+          [
+            "build/three.module.js:18415 renderObjects",
+            172
+          ],
+          [
+            "build/three.module.js:10779 bindTexture",
+            165
+          ],
+          [
+            "bufferSubData",
+            160
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            159
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            153
+          ],
+          [
+            "build/three.module.js:5281 arraysEqual",
+            145
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            144
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            141
+          ],
+          [
+            "build/three.module.js:19138 markUniformsLightsNeedsUpdate",
+            140
+          ],
+          [
+            "build/three.module.js:15347 refreshUniformsCommon",
+            135
+          ],
+          [
+            "build/three.module.js:5501 setValueM4",
+            130
+          ],
+          [
+            "core/levels.ts:862 shape",
+            121
+          ],
+          [
+            "build/three.core.js:26142 intersectsSphere",
+            118
+          ],
+          [
+            "build/three.module.js:8432 sort",
+            117
+          ],
+          [
+            "build/three.core.js:26091 intersectsObject",
+            115
+          ],
+          [
+            "core/network.ts:1120 ",
+            109
+          ]
+        ],
+        "caller": [
+          [
+            "(external)",
+            17257
+          ],
+          [
+            "web/lighting.ts:340 render",
+            6154
+          ],
+          [
+            "web/view.ts:960 draw",
+            1804
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1497
+          ],
+          [
+            "web/weather.ts:454 render",
+            1032
+          ],
+          [
+            "web/light-blocks.ts:134 ED.i.setValue",
+            813
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            612
+          ],
+          [
+            "core/alignment.ts:215 road",
+            557
+          ],
+          [
+            "core/formation.ts:97 height",
+            494
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            487
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            432
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            307
+          ],
+          [
+            "core/network.ts:1584 height",
+            213
+          ],
+          [
+            "web/horizon.ts:154 update",
+            187
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            176
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            162
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            159
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            153
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            144
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            141
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            138
+          ],
+          [
+            "web/light-blocks.ts:52 rgb",
+            127
+          ],
+          [
+            "core/levels.ts:862 shape",
+            121
+          ],
+          [
+            "web/drive.ts:2524 render",
+            110
+          ],
+          [
+            "core/network.ts:1120 ",
+            109
+          ],
+          [
+            "core/alignment.ts:188 around",
+            104
+          ],
+          [
+            "web/night.ts:105 update",
+            103
+          ],
+          [
+            "web/drive.ts:1891 physics",
+            100
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            92
+          ],
+          [
+            "core/network.ts:863 grade",
+            90
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            81
+          ],
+          [
+            "core/daylight.ts:13 local",
+            78
+          ],
+          [
+            "core/wheel-wake.ts:381 pack",
+            71
+          ],
+          [
+            "web/car.ts:869 trafficWheels",
+            61
+          ],
+          [
+            "web/world.ts:4771 animate",
+            58
+          ],
+          [
+            "web/spray.ts:149 begin",
+            57
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            55
+          ],
+          [
+            "web/mirror.ts:293 render",
+            54
+          ],
+          [
+            "web/view.ts:1066 p",
+            53
+          ],
+          [
+            "core/strolls.ts:454 routeNear",
+            52
+          ]
+        ],
+        "inclusive": [
+          [
+            "web/drive.ts:2524 render",
+            19510
+          ],
+          [
+            "web/view.ts:910 render",
+            17277
+          ],
+          [
+            "web/view.ts:960 draw",
+            17232
+          ],
+          [
+            "web/lighting.ts:340 render",
+            7017
+          ],
+          [
+            "web/reflections.ts:112 render",
+            2272
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            1979
+          ],
+          [
+            "web/weather.ts:454 render",
+            1540
+          ],
+          [
+            "core/network.ts:1584 height",
+            1390
+          ],
+          [
+            "web/view.ts:1066 p",
+            1353
+          ],
+          [
+            "core/alignment.ts:215 road",
+            1334
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            1168
+          ],
+          [
+            "web/drive.ts:1891 physics",
+            1122
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1099
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            922
+          ],
+          [
+            "core/traffic.ts:730 distant",
+            909
+          ],
+          [
+            "core/network.ts:863 grade",
+            883
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            882
+          ],
+          [
+            "web/light-blocks.ts:134 ED.i.setValue",
+            874
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            727
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            695
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            578
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            577
+          ],
+          [
+            "core/formation.ts:97 height",
+            495
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            487
+          ],
+          [
+            "web/street-bounds.ts:39 Ae.e.intersectsFrustum",
+            432
+          ],
+          [
+            "core/network.ts:1120 ",
+            418
+          ],
+          [
+            "web/world.ts:4771 animate",
+            385
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            321
+          ],
+          [
+            "web/world.ts:5037 pedestrians",
+            228
+          ],
+          [
+            "web/horizon.ts:154 update",
+            192
+          ],
+          [
+            "web/horizon.ts:238 update",
+            150
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            144
+          ],
+          [
+            "core/traffic.ts:2948 resident",
+            138
+          ],
+          [
+            "web/light-blocks.ts:42 scalar",
+            138
+          ],
+          [
+            "core/network.ts:548 contactPlane",
+            134
+          ],
+          [
+            "web/view.ts:1014 place",
+            133
+          ],
+          [
+            "core/levels.ts:982 at",
+            128
+          ],
+          [
+            "web/light-blocks.ts:52 rgb",
+            127
+          ],
+          [
+            "core/levels.ts:862 shape",
+            126
+          ],
+          [
+            "web/night.ts:105 update",
+            115
+          ]
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 32123.7,
+          "endMs": 33127.4,
+          "frames": 116
+        },
+        "peaks": [
+          {
+            "startMs": 33042.1,
+            "ms": 23.3
+          },
+          {
+            "startMs": 33065.4,
+            "ms": 18
+          },
+          {
+            "startMs": 33083.4,
+            "ms": 17.4
+          },
+          {
+            "startMs": 0,
+            "ms": 14.9
+          },
+          {
+            "startMs": 4348.7,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6430,
+        "seconds": 53.624,
+        "rate": 119.91,
+        "minRate": 115.57,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 23.3,
+        "overBudget": 3,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 649
+    },
+    {
+      "name": "north",
+      "revision": "05ee23e",
+      "cpu": {
+        "samples": 36947,
+        "self": [
+          [
+            "(idle)",
+            16141
+          ],
+          [
+            "build/three.module.js:17474 renderBufferDirect",
+            1596
+          ],
+          [
+            "build/three.module.js:18670 setProgram",
+            1340
+          ],
+          [
+            "build/three.module.js:18147 projectObject",
+            1178
+          ],
+          [
+            "build/three.core.js:13189 updateMatrixWorld",
+            822
+          ],
+          [
+            "build/three.core.js:10660 multiplyMatrices",
+            721
+          ],
+          [
+            "(program)",
+            714
+          ],
+          [
+            "core/alignment.ts:215 road",
+            562
+          ],
+          [
+            "build/three.module.js:15251 refreshMaterialUniforms",
+            514
+          ],
+          [
+            "bindVertexArray",
+            472
+          ],
+          [
+            "core/formation.ts:97 height",
+            432
+          ],
+          [
+            "build/three.module.js:6227 setValue",
+            420
+          ],
+          [
+            "build/three.module.js:9769 renderObject",
+            382
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            306
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            284
+          ],
+          [
+            "uniform3f",
+            241
+          ],
+          [
+            "core/network.ts:1584 height",
+            223
+          ],
+          [
+            "build/three.module.js:18442 renderObject",
+            218
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            199
+          ],
+          [
+            "build/three.module.js:2437 bindVertexArrayObject",
+            193
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            182
+          ],
+          [
+            "web/horizon.ts:154 update",
+            182
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            175
+          ],
+          [
+            "build/three.module.js:5376 setValueV3f",
+            169
+          ],
+          [
+            "build/three.module.js:10779 bindTexture",
+            167
+          ],
+          [
+            "build/three.module.js:18415 renderObjects",
+            163
+          ],
+          [
+            "build/three.module.js:5281 arraysEqual",
+            159
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            151
+          ],
+          [
+            "build/three.module.js:19138 markUniformsLightsNeedsUpdate",
+            149
+          ],
+          [
+            "core/levels.ts:862 shape",
+            144
+          ],
+          [
+            "bufferSubData",
+            142
+          ],
+          [
+            "build/three.module.js:5501 setValueM4",
+            139
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            134
+          ],
+          [
+            "build/three.module.js:15347 refreshUniformsCommon",
+            132
+          ],
+          [
+            "build/three.core.js:26091 intersectsObject",
+            132
+          ],
+          [
+            "core/network.ts:1120 ",
+            121
+          ],
+          [
+            "build/three.core.js:26142 intersectsSphere",
+            118
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            116
+          ],
+          [
+            "web/night.ts:105 update",
+            116
+          ],
+          [
+            "build/three.core.js:24258 intersectsFrustum",
+            115
+          ]
+        ],
+        "caller": [
+          [
+            "(external)",
+            17082
+          ],
+          [
+            "web/lighting.ts:340 render",
+            6033
+          ],
+          [
+            "web/view.ts:960 draw",
+            1861
+          ],
+          [
+            "web/reflections.ts:112 render",
+            1402
+          ],
+          [
+            "web/weather.ts:454 render",
+            948
+          ],
+          [
+            "web/light-blocks.ts:152 i.setValue",
+            892
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            655
+          ],
+          [
+            "core/alignment.ts:215 road",
+            562
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            545
+          ],
+          [
+            "core/formation.ts:97 height",
+            432
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            424
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            306
+          ],
+          [
+            "core/network.ts:1584 height",
+            223
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            199
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            192
+          ],
+          [
+            "web/horizon.ts:154 update",
+            183
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            182
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            175
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            151
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            151
+          ],
+          [
+            "core/levels.ts:862 shape",
+            144
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            134
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            122
+          ],
+          [
+            "core/network.ts:1120 ",
+            121
+          ],
+          [
+            "web/night.ts:105 update",
+            118
+          ],
+          [
+            "web/light-blocks.ts:65 rgb",
+            113
+          ],
+          [
+            "web/drive.ts:2533 render",
+            112
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            110
+          ],
+          [
+            "web/drive.ts:1892 physics",
+            105
+          ],
+          [
+            "core/alignment.ts:188 around",
+            99
+          ],
+          [
+            "core/palmas.ts:72 height",
+            81
+          ],
+          [
+            "web/spray.ts:149 begin",
+            76
+          ],
+          [
+            "web/spray.ts:337 end",
+            72
+          ],
+          [
+            "core/network.ts:863 grade",
+            70
+          ],
+          [
+            "core/daylight.ts:13 local",
+            68
+          ],
+          [
+            "web/world.ts:4771 animate",
+            68
+          ],
+          [
+            "core/strolls.ts:454 routeNear",
+            64
+          ],
+          [
+            "web/car.ts:869 trafficWheels",
+            63
+          ],
+          [
+            "web/mirror.ts:293 render",
+            54
+          ],
+          [
+            "web/car.ts:904 animateCar",
+            54
+          ]
+        ],
+        "inclusive": [
+          [
+            "web/drive.ts:2533 render",
+            19800
+          ],
+          [
+            "web/view.ts:910 render",
+            17439
+          ],
+          [
+            "web/view.ts:960 draw",
+            17395
+          ],
+          [
+            "web/lighting.ts:340 render",
+            6909
+          ],
+          [
+            "web/reflections.ts:112 render",
+            2267
+          ],
+          [
+            "core/network.ts:501 roadHeight",
+            2040
+          ],
+          [
+            "core/network.ts:1584 height",
+            1496
+          ],
+          [
+            "web/weather.ts:454 render",
+            1492
+          ],
+          [
+            "web/view.ts:1066 p",
+            1431
+          ],
+          [
+            "core/alignment.ts:215 road",
+            1381
+          ],
+          [
+            "web/frame-root.ts:37 updateMatrixWorld",
+            1200
+          ],
+          [
+            "web/traffic-cars.ts:503 update",
+            1194
+          ],
+          [
+            "web/drive.ts:1892 physics",
+            1113
+          ],
+          [
+            "web/contact-shade.ts:116 project",
+            1027
+          ],
+          [
+            "core/traffic.ts:730 distant",
+            1014
+          ],
+          [
+            "core/fleet.ts:144 nearby",
+            975
+          ],
+          [
+            "web/light-blocks.ts:152 i.setValue",
+            973
+          ],
+          [
+            "core/network.ts:863 grade",
+            870
+          ],
+          [
+            "core/fleet.ts:153 locate",
+            778
+          ],
+          [
+            "core/network.ts:1615 surfaceHeight",
+            754
+          ],
+          [
+            "core/network.ts:1703 roadSurface",
+            600
+          ],
+          [
+            "core/traffic.ts:1023 tick",
+            581
+          ],
+          [
+            "web/frame-root.ts:51 updateMatrixWorld",
+            545
+          ],
+          [
+            "core/formation.ts:97 height",
+            493
+          ],
+          [
+            "core/network.ts:1120 ",
+            467
+          ],
+          [
+            "web/street-bounds.ts:39 Fe.e.intersectsFrustum",
+            424
+          ],
+          [
+            "web/world.ts:4771 animate",
+            421
+          ],
+          [
+            "core/network.ts:1129 positionOn",
+            361
+          ],
+          [
+            "web/world.ts:5037 pedestrians",
+            242
+          ],
+          [
+            "web/horizon.ts:154 update",
+            189
+          ],
+          [
+            "web/horizon.ts:238 update",
+            152
+          ],
+          [
+            "web/light-blocks.ts:55 scalar",
+            151
+          ],
+          [
+            "core/horizon.ts:12 ridge",
+            151
+          ],
+          [
+            "core/levels.ts:862 shape",
+            147
+          ],
+          [
+            "core/levels.ts:982 at",
+            145
+          ],
+          [
+            "core/traffic.ts:2948 resident",
+            138
+          ],
+          [
+            "core/network.ts:548 contactPlane",
+            131
+          ],
+          [
+            "web/night.ts:105 update",
+            131
+          ],
+          [
+            "web/view.ts:1014 place",
+            115
+          ],
+          [
+            "web/light-blocks.ts:65 rgb",
+            113
+          ]
+        ]
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 0,
+          "endMs": 1007.2,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 0,
+            "ms": 16.6
+          },
+          {
+            "startMs": 6180.3,
+            "ms": 10.4
+          },
+          {
+            "startMs": 6280.3,
+            "ms": 10.4
+          },
+          {
+            "startMs": 6947,
+            "ms": 10.4
+          },
+          {
+            "startMs": 8513.6,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6448,
+        "seconds": 53.739,
+        "rate": 119.99,
+        "minRate": 119.14,
+        "p95": 10,
+        "p99": 10.3,
+        "longest": 16.6,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 649
+    }
+  ],
+  "initialProbePeaks": [
+    {
+      "name": "hoya",
+      "revision": "c5d262b",
+      "peak": {
+        "startMs": 24.8,
+        "ms": 258.4
+      }
+    },
+    {
+      "name": "hoya",
+      "revision": "05ee23e",
+      "peak": {
+        "startMs": 18.4,
+        "ms": 279.8
+      }
+    },
+    {
+      "name": "felo",
+      "revision": "c5d262b",
+      "peak": {
+        "startMs": 9,
+        "ms": 239.1
+      }
+    },
+    {
+      "name": "felo",
+      "revision": "05ee23e",
+      "peak": {
+        "startMs": 0,
+        "ms": 230.4
+      }
+    },
+    {
+      "name": "north",
+      "revision": "c5d262b",
+      "peak": {
+        "startMs": 16.5,
+        "ms": 279.2
+      }
+    },
+    {
+      "name": "north",
+      "revision": "05ee23e",
+      "peak": {
+        "startMs": 16.7,
+        "ms": 283.6
+      }
+    }
+  ]
+}
