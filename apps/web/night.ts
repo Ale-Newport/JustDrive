@@ -34,6 +34,33 @@ export function tailBeam(
     .add(lamp.position);
 }
 
+// Keep just the emitters that can affect this frame plus the first one
+// outside the light budget for the crossfade. Insertion after equal
+// distances preserves the previous stable ordering at ties.
+class Closest<T> {
+  readonly items: T[] = [];
+  readonly distances: number[] = [];
+  constructor(private limit: number) {}
+  reset() {
+    this.items.length = this.distances.length = 0;
+  }
+  add(item: T, d: number) {
+    const { items, distances, limit } = this;
+    let i = items.length;
+    if (i === limit) {
+      if (d >= distances[i - 1]) return;
+      i--;
+    }
+    while (i && d < distances[i - 1]) {
+      items[i] = items[i - 1];
+      distances[i] = distances[i - 1];
+      i--;
+    }
+    items[i] = item;
+    distances[i] = d;
+  }
+}
+
 // Fixed light count for the lifetime of a scene. Fade the most distant
 // source at the boundary of the budget before handing it to the next pole.
 export class NightStreet {
@@ -41,6 +68,8 @@ export class NightStreet {
   private cars: T.SpotLight[] = [];
   readonly tail?: T.SpotLight;
   private dusk: number;
+  private nearby: Closest<V>;
+  private visible: Closest<number>;
   constructor(
     scene: T.Scene,
     quality: number,
@@ -59,6 +88,8 @@ export class NightStreet {
       this.cars.push(light);
       scene.add(light, light.target);
     }
+    this.nearby = new Closest(this.street.length + 1);
+    this.visible = new Closest(this.cars.length + 1);
     if (quality > 0) {
       this.tail = new T.SpotLight(0xff2212, 0, 8, 1.02, 0.54, 1.62);
       scene.add(this.tail, this.tail.target);
@@ -77,46 +108,59 @@ export class NightStreet {
     actors: Participant[],
     models?: T.Group[],
   ) {
-    const nearby: { d: number; p: V }[] = [];
+    const { nearby, visible } = this;
+    nearby.reset();
     for (const sector of world.lamps.values()) {
       for (const p of sector) {
         const x = p[0] + origin.x,
           z = p[2] + origin.z,
           dy = p[1] + origin.y - 7;
         if (Math.abs(x) > 75 || Math.abs(z) > 75 || Math.abs(dy) > 12) continue;
-        nearby.push({ d: Math.hypot(x, z, dy), p });
+        nearby.add(p, Math.hypot(x, z, dy));
       }
     }
-    nearby.sort((a, b) => a.d - b.d);
-    const cutoff = Math.min(75, nearby[this.street.length]?.d ?? 75);
-    for (const [i, lamp] of this.street.entries()) {
-      const source = nearby[i];
+    const cutoff = Math.min(75, nearby.distances[this.street.length] ?? 75);
+    for (let i = 0; i < this.street.length; i++) {
+      const lamp = this.street[i],
+        source = nearby.items[i];
       if (!source) {
         lamp.intensity = 0;
         continue;
       }
-      lamp.position.set(...source.p).add(origin);
+      lamp.position.set(...source).add(origin);
       lamp.target.position.copy(lamp.position);
       lamp.target.position.y -= 1;
-      lamp.intensity = this.dusk * 33 * clamp((cutoff - source.d) / 9, 0, 1);
+      lamp.intensity =
+        this.dusk * 33 * clamp((cutoff - nearby.distances[i]) / 9, 0, 1);
     }
     if (!this.cars.length) return;
-    const visible = actors
-      .map((p, i) => ({ p, i, d: Math.hypot(p.x + origin.x, p.z + origin.z) }))
-      .filter((a) => a.d < 58)
-      .sort((a, b) => a.d - b.d);
-    const limit = visible[this.cars.length]?.d ?? 58;
+    visible.reset();
+    let tail = -1,
+      tailDistance = 29,
+      reversing = false;
+    for (let i = 0; i < actors.length; i++) {
+      const p = actors[i],
+        x = p.x + origin.x,
+        z = p.z + origin.z;
+      if (Math.abs(x) >= 58 || Math.abs(z) >= 58) continue;
+      const d = Math.hypot(x, z);
+      if (d >= 58) continue;
+      visible.add(i, d);
+      // A reversing car has priority even behind both headlamp sources.
+      if (p.bus !== undefined || d >= 29 || !(p.braking || p.reversing))
+        continue;
+      if (!!p.reversing === reversing ? d < tailDistance : p.reversing) {
+        tail = i;
+        tailDistance = d;
+        reversing = !!p.reversing;
+      }
+    }
+    const limit = visible.distances[this.cars.length] ?? 58;
     if (this.tail) {
       this.tail.intensity = 0;
-      const candidates = visible.filter(
-        ({ p, d }) =>
-          p.bus === undefined && d < 29 && (p.braking || p.reversing),
-      );
-      const active =
-        candidates.find(({ p }) => p.bus === undefined && p.reversing) ??
-        candidates[0];
-      if (active && active.p.bus === undefined) {
-        const slot = active.p.slot ?? active.i,
+      const active = actors[tail];
+      if (active && active.bus === undefined) {
+        const slot = active.slot ?? tail,
           model = models?.[slot];
         if (model)
           tailBeam(
@@ -124,22 +168,23 @@ export class NightStreet {
             model,
             origin,
             cars[trafficModel(slot)].length,
-            !!active.p.reversing,
-            !!active.p.braking,
+            !!active.reversing,
+            !!active.braking,
             true,
-            this.dusk * clamp((29 - active.d) / 9, 0, 1),
+            this.dusk * clamp((29 - tailDistance) / 9, 0, 1),
           );
       }
     }
-    for (const [i, lamp] of this.cars.entries()) {
-      const car = visible[i];
-      if (!car) {
+    for (let i = 0; i < this.cars.length; i++) {
+      const lamp = this.cars[i],
+        id = visible.items[i];
+      if (id === undefined) {
         lamp.intensity = 0;
         continue;
       }
-      const p = car.p,
+      const p = actors[id],
         edge = p.edge ?? 0;
-      const slot = p.bus === undefined ? (p.slot ?? car.i) : undefined;
+      const slot = p.bus === undefined ? (p.slot ?? id) : undefined;
       const model = slot !== undefined ? models?.[slot] : undefined;
       // The pooled traffic light represents both lenses. Anchor it to
       // their midpoint, just ahead of the actual bumper. Use the same
@@ -171,7 +216,8 @@ export class NightStreet {
         lamp.target.position.set(dx, grade, dz).add(lamp.position);
         lamp.shadow.camera.up.set(0, 1, 0);
       }
-      lamp.intensity = 6200 * this.dusk * clamp((limit - car.d) / 7, 0, 1);
+      lamp.intensity =
+        6200 * this.dusk * clamp((limit - visible.distances[i]) / 7, 0, 1);
     }
   }
   dispose() {

@@ -503,3 +503,56 @@ test("Pilotos · posición real de las doce parejas traseras y relevo del foco e
   pair.dispose();
   modelList.forEach(dispose);
 });
+
+test("La luz de calle y los faros mantienen el orden de los empates, la transición y la prioridad de marcha atrás", () => {
+  const origin = new T.Vector3(-45820, -40, -11408);
+  const scene = new T.Scene(),
+    texture = new T.DataTexture();
+  const street = new NightStreet(scene, 2, -8, texture);
+  const beams = scene.children.filter(
+    (o): o is T.SpotLight => o instanceof T.SpotLight && o.map === texture,
+  );
+  assert.equal(beams.length, 2);
+  const pole = (x: number) =>
+    [45820 + x, 47, 11408] as [number, number, number];
+  const lamps = new Map([
+    ["a", [60, -13, 13, 35, -22, 11, 45, 19, 15, 12, 10].map(pole)],
+  ]);
+  const world = { net, lamps } as unknown as World;
+  const models = Array.from({ length: 8 }, (_, slot) => {
+    const m = new T.Group();
+    m.userData.projector = m.userData.tail = { y: 0.6 };
+    m.position.set(45820 + slot, 40, 11408);
+    return m;
+  });
+  const actors = [24, 10, -10, -15, 8, 7, 23, 60].map((x, slot) => ({
+    x: 45820 + x,
+    z: 11408,
+    yaw: 0,
+    braking: slot === 5,
+    reversing: slot === 0 || slot === 6,
+  }));
+  street.update(world, origin, actors, models);
+  assert.deepEqual(
+    street.street.map((s) => s.position.x),
+    [10, 11, 12, -13, 13],
+  );
+  for (const lamp of street.street)
+    near(lamp.intensity, (33 * (15 - Math.abs(lamp.position.x))) / 9);
+  near(beams[0].position.x, 5);
+  near(beams[1].position.x, 4);
+  near(beams[0].intensity, (6200 * 3) / 7);
+  near(beams[1].intensity, (6200 * 2) / 7);
+  near(street.tail!.position.x, 6);
+  near(street.tail!.intensity, (4.7 * 6) / 9);
+  lamps.clear();
+  street.update(world, origin, actors.slice(0, 4), models);
+  near(beams[0].position.x, 1);
+  near(beams[1].position.x, 2);
+  assert.ok(street.street.every((s) => s.intensity === 0));
+  street.update(world, origin, [], models);
+  assert.ok(beams.every((s) => s.intensity === 0));
+  near(street.tail!.intensity, 0);
+  street.dispose();
+  texture.dispose();
+});

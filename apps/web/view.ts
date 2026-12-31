@@ -13,6 +13,7 @@ import {
   prepareOutlines,
   StreetRows,
   TrafficCars,
+  trafficCapacity,
 } from "./traffic-cars.ts";
 import { DriverReach, HeadMotion } from "../../core/head-motion.ts";
 import { seatedDriver } from "./driver.ts";
@@ -785,6 +786,7 @@ export class View {
     actors: Participant[],
     lights: boolean,
     progress: (name: string, fraction: number) => void,
+    forecast?: (slot: number, seconds: number) => Pose,
   ) {
     const stages: [string, number, boolean?][] = [
       ["Iluminación de la calle", 0],
@@ -850,6 +852,17 @@ export class View {
           prepareStreetViews(this.world.root, draw);
         else draw();
         this.stage?.("present");
+      }
+      if (forecast) {
+        trace?.start("traffic");
+        await this.traffic.anticipate(
+          car,
+          [...actors, ...this.distant],
+          forecast,
+          this.shown,
+          (plate) => this.renderer.initTexture(plate),
+          pause,
+        );
       }
     } finally {
       trace?.start("ready");
@@ -1077,7 +1090,7 @@ export class View {
         return;
       }
       if (!this.actors[i]) {
-        const g = this.traffic.create(i);
+        const g = this.traffic.take(i);
         const shade = new ContactShade(cars[trafficModel(i)]);
         this.actorShades[i] = shade;
         g.add(shade);
@@ -1152,11 +1165,14 @@ export class View {
       renderer.getPixelRatio(),
     );
     // Forget the cars that have been away for the longest time.
-    if (this.shown.size > 36)
+    this.traffic.trim(
+      s.vehicles ? Math.max(0, trafficCapacity - this.shown.size) : 0,
+    );
+    if (this.shown.size > trafficCapacity)
       for (const [slot] of [...this.shown]
         .filter(([, at]) => at < this.clock)
         .sort((a, b) => a[1] - b[1])
-        .slice(0, this.shown.size - 36)) {
+        .slice(0, this.shown.size - trafficCapacity)) {
         this.actorShades[slot].geometry.dispose();
         this.traffic.discard(this.actors[slot]);
         delete this.actors[slot];
@@ -1666,6 +1682,7 @@ export class View {
   destroy() {
     this.closed = true;
     this.root.remove(this.world.root);
+    this.traffic.trim(0);
     this.world.destroy();
     this.street?.dispose();
     this.headlights.dispose();

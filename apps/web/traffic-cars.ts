@@ -4,6 +4,7 @@ import { carGlass } from "./glass-faces.ts";
 import { trafficVisibility } from "./traffic-visibility.ts";
 import { trafficModel } from "../../core/contact.ts";
 import type { Network, Point, Pose } from "../../core/network.ts";
+import type { Participant } from "../../core/traffic.ts";
 import type { StreetCar } from "../../core/pavements.ts";
 import { cars } from "../../core/vehicle.ts";
 import { cabinInsert } from "./cabin-insert.ts";
@@ -16,11 +17,16 @@ const variant = (slot: number) =>
 export const trafficPaint = (slot: number) =>
   trafficColor(trafficModel(slot), variant(slot));
 
+export const trafficCapacity = 36;
+
 // Detailed cars near the player. Cars of the same model share their
 // geometry. Each one keeps its own paint, plate, driver and lamps.
 export class TrafficCars {
   private templates = new Map<number, T.Group>();
   private occupants = new Map<number, T.BufferGeometry>();
+  // Cars outside the detailed radius stay detached. Merely anticipating a
+  // car must never affect its visibility, its lights or the LOD hysteresis.
+  private pending = new Map<number, T.Group>();
   private rolling: boolean;
   private finish: (car: T.Group) => void;
   constructor(rolling: boolean, finish: (car: T.Group) => void) {
@@ -77,7 +83,70 @@ export class TrafficCars {
       await pause();
     }
   }
-  create(slot: number) {
+  async anticipate(
+    player: Pose,
+    candidates: readonly Participant[],
+    forecast: (slot: number, seconds: number) => Point,
+    shown: ReadonlyMap<number, number>,
+    upload: (plate: T.Texture) => void,
+    pause: () => Promise<void>,
+  ) {
+    const limit = Math.min(10, trafficCapacity - shown.size);
+    if (limit <= this.pending.size) return;
+    // Look along the actual circuits, including bends, during a gentle
+    // start at 5 m/s. This only ranks loading candidates. The traffic model
+    // remains responsible for every pose that reaches the screen.
+    const dx = 5 * Math.cos(player.yaw),
+      dz = 5 * Math.sin(player.yaw);
+    const scores = new Map<number, number>();
+    for (const p of candidates) {
+      if (
+        p.bus !== undefined ||
+        p.leg === undefined ||
+        p.slot === undefined ||
+        shown.has(p.slot) ||
+        this.pending.has(p.slot)
+      )
+        continue;
+      const now = Math.hypot(p.x - player.x, p.z - player.z);
+      let closest = now;
+      for (let seconds = 5; seconds <= 15; seconds += 5) {
+        const q = forecast(p.slot, seconds);
+        closest = Math.min(
+          closest,
+          Math.hypot(
+            q.x - player.x - seconds * dx,
+            q.z - player.z - seconds * dz,
+          ),
+        );
+      }
+      if (closest <= 230) scores.set(p.slot, closest + 0.15 * now);
+    }
+    const order = [...scores].sort((a, b) => a[1] - b[1]);
+    let batch = 0;
+    for (const [slot] of order) {
+      if (this.pending.size >= limit) break;
+      this.pending.set(slot, this.create(slot, upload));
+      if (++batch % 4 === 0) await pause();
+    }
+  }
+  take(slot: number) {
+    const ready = this.pending.get(slot);
+    if (!ready) return this.create(slot);
+    this.pending.delete(slot);
+    return ready;
+  }
+  // Release the least likely encounters first, before evicting any car
+  // seen on the road. Passing zero also cleans up on scene destruction.
+  trim(free: number) {
+    if (this.pending.size <= free) return;
+    for (const [slot, car] of [...this.pending].reverse()) {
+      if (this.pending.size <= free) break;
+      this.pending.delete(slot);
+      this.discard(car);
+    }
+  }
+  create(slot: number, upload?: (plate: T.Texture) => void) {
     const index = trafficModel(slot);
     const car = this.template(slot).clone(),
       own = new Map<T.Material, T.Material>();
@@ -90,8 +159,10 @@ export class TrafficCars {
         m = (o.material as T.Material).clone();
         if (m instanceof T.MeshStandardMaterial) {
           if (m.name === "paint") m.color.set(trafficPaint(slot));
-          if (m.name === "registration")
+          if (m.name === "registration") {
             m.map = registration(index, true, variant(slot));
+            upload?.(m.map);
+          }
         }
         own.set(o.material, m);
       }

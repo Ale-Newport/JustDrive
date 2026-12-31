@@ -47,6 +47,13 @@ const tracePasses =
   process.argv.includes("--trace-passes");
 const vary = process.argv.includes("--vary-programs");
 const traceDisplays = process.argv.includes("--trace-displays");
+const tracePlates = process.argv.includes("--trace-plates");
+const traceFlow = process.argv.includes("--trace-flow");
+if (tracePlates)
+  assert.ok(
+    !traceDisplays && !syncUploads,
+    "Usa un único observador de texturas",
+  );
 if (traceDisplays)
   assert.ok(
     crawl && !process.argv.includes("--low"),
@@ -59,6 +66,8 @@ if (tracePresentation)
     "Usa otra ejecución para los perfiles de memoria, compilación y arranque",
   );
 const traceFrames =
+  traceFlow ||
+  tracePlates ||
   tracePresentation ||
   through ||
   vary ||
@@ -175,8 +184,18 @@ assert.ok(
 // candidate bundles, without replacing the project's dist folder.
 const candidateArg = process.argv.indexOf("--candidate-dir");
 let candidate;
+if (traceFlow)
+  assert.ok(
+    moving && !study && !menuStudy && !memoryStudy && candidateArg === -1,
+    "Usa --trace-flow durante un recorrido con la compilación temporal",
+  );
 if (candidateArg !== -1) {
-  assert.ok(crawl && !study && !menuStudy && !tracePasses);
+  assert.ok(
+    (crawl || (tunnel && !through && !memoryStudy)) &&
+      !study &&
+      !menuStudy &&
+      !tracePasses,
+  );
   const arg = process.argv[candidateArg + 1];
   assert.ok(
     arg && !arg.startsWith("--"),
@@ -199,10 +218,10 @@ const directory = study
     )
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
-    : tracePasses || through
+    : tracePasses || through || traceFlow
       ? await (
           await import("./scene-study.mjs")
-        ).studyBuild(through ? "corridor" : "scene")
+        ).studyBuild(through ? "corridor" : "scene", traceFlow)
       : (candidate ?? resolve("."));
 for (const launch of study
   ? ["study"]
@@ -625,9 +644,10 @@ for (const launch of study
           return { times, sizes: [...sizes] };
         };
       });
-    if (traceDisplays)
+    if (traceDisplays || tracePlates)
       await page.evaluate(
         (await import("./display-uploads.mjs")).beginDisplayTrace,
+        tracePlates,
       );
     if (tracePasses)
       await page.evaluate(
@@ -811,6 +831,27 @@ for (const launch of study
           : [];
         const memoryFrames = recordMemory(times, changes);
         console.log(JSON.stringify({ launch, memoryFrames }));
+      }
+      if (traceFlow) {
+        const flow = await page.evaluate(() => window.flowTrace.report());
+        console.log(JSON.stringify({ launch, flow }));
+        assert.ok(
+          flow.frames && flow.checks,
+          "Falta la circulación en la traza",
+        );
+        assert.equal(flow.stale, 0, "Fotograma con participantes antiguos");
+        assert.equal(
+          flow.duplicates,
+          0,
+          "Vehículo duplicado al cambiar de distancia",
+        );
+      }
+      if (tracePlates) {
+        const { plateSummary } = await import("./display-uploads.mjs");
+        const records = await page.evaluate(() => window.endDisplayTrace());
+        console.log(
+          JSON.stringify({ launch, plates: plateSummary(times, records) }),
+        );
       }
       if (traceDisplays) {
         const { displaySummary } = await import("./display-uploads.mjs");

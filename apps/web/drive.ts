@@ -1048,7 +1048,20 @@ export async function drive(
     }),
     controls: { input: { ...u }, edge, turn, lights, high, fog, wiper, belt },
   });
-  let shownState = "";
+  let shownState = "",
+    cockpit: boolean | undefined;
+  const meter = $("meter"),
+    limit = $("limit"),
+    keysHint = $("keys");
+  limit.title = "Límite OSM sin verificar";
+  // A read of textContent doesn't force layout. Keep each text node until
+  // its value really changes, including in the hidden external speedometer.
+  function showText(node: HTMLElement, value: string) {
+    if (node.textContent !== value) node.textContent = value;
+  }
+  function hide(node: HTMLElement, value: boolean) {
+    if (node.hidden !== value) node.hidden = value;
+  }
   // A fault says first how serious it is. The rest are plain notices.
   function warn(text: string, score?: string) {
     const el = $("warning");
@@ -2520,7 +2533,7 @@ export async function drive(
       view.render(c, stillActors, stillTime, lights);
       return;
     }
-    let actors: Participant[] = traffic.participants;
+    let actors: Participant[];
     if (review && incident) {
       t += dt;
       const frameIndex = incident.frames.findIndex(
@@ -2553,6 +2566,9 @@ export async function drive(
     } else {
       const count = physicsClock.take(dt);
       for (let i = 0; i < count; i++) physics();
+      // populate() may replace the near fleet during this very step.
+      // Snapshot it at the same instant as the distant cars below.
+      actors = traffic.participants;
     }
     const sceneTime = review && incident ? incident.frames[0].time + t : t;
     view.flash = c.electrical.available && !!turn && sceneTime % 1 < 0.52;
@@ -2696,14 +2712,19 @@ export async function drive(
     if (view.lighting && s.adaptiveResolution)
       view.lighting.scale = budget.frame(now);
     view.render(c, actors, sceneTime, powered && lights, wind);
-    $("meter").hidden = view.mode === 1;
-    $("sim").classList.toggle("cockpit", view.mode === 1);
+    if (cockpit !== (view.mode === 1)) {
+      cockpit = view.mode === 1;
+      hide(meter, cockpit);
+      sim.classList.toggle("cockpit", cockpit);
+    }
 
     if (now - lastFrame < 75) return;
     const r = net.way(edge);
-    $("streetNow").textContent =
-      (circuit ? "Circuito simulado · " : "") + nameOf(r);
-    $("modeNow").textContent =
+    showText(
+      $("streetNow"),
+      (circuit ? "Circuito simulado · " : "") + nameOf(r),
+    );
+    let trip =
       (demo ? "Demostración" : review ? "Repetición" : modes[s.mode]) +
       " · " +
       clock(t) +
@@ -2717,7 +2738,7 @@ export async function drive(
           8) %
           8
       ];
-      $("modeNow").textContent +=
+      trip +=
         " · " +
         arrow +
         " " +
@@ -2726,26 +2747,31 @@ export async function drive(
     }
     if (water) {
       const depth = Math.max(...c.tyres.map((w) => w.film ?? 0));
-      $("modeNow").textContent += " · Agua " + depth.toFixed(1) + " mm";
+      trip += " · Agua " + depth.toFixed(1) + " mm";
     }
-    $("speed").textContent = Math.round(Math.abs(c.v) * 3.6) + "";
-    $("gear").textContent = c.park
-      ? "P"
-      : c.gear === 0
-        ? "N"
-        : c.gear < 0
-          ? "R"
-          : spec.auto || s.assist
-            ? "D" + c.gear
-            : String(c.gear);
-    $("rpm").textContent =
+    showText($("modeNow"), trip);
+    showText($("speed"), Math.round(Math.abs(c.v) * 3.6) + "");
+    showText(
+      $("gear"),
+      c.park
+        ? "P"
+        : c.gear === 0
+          ? "N"
+          : c.gear < 0
+            ? "R"
+            : spec.auto || s.assist
+              ? "D" + c.gear
+              : String(c.gear),
+    );
+    showText(
+      $("rpm"),
       Math.round(c.rpm) +
-      " rpm · " +
-      Math.ceil((c.energy / spec.tank) * 100) +
-      "%";
-    $("limit").textContent = r[7] ? r[7] + "" : "";
-    $("limit").hidden = !!bends || !!pass || !!rehearsal || !r[7];
-    $("limit").title = "Límite OSM sin verificar";
+        " rpm · " +
+        Math.ceil((c.energy / spec.tank) * 100) +
+        "%",
+    );
+    showText(limit, r[7] ? r[7] + "" : "");
+    hide(limit, !!bends || !!pass || !!rehearsal || !r[7]);
     const flash = c.electrical.available && turn && sceneTime % 1 < 0.52;
     if (flash && Math.floor(t) !== Math.floor(t - (now - lastFrame) / 1000))
       engine.beep(860);
@@ -2801,8 +2827,9 @@ export async function drive(
       flash && turn !== -1 ? "▶" : "",
     ].filter(Boolean);
     // Rebuilt only when it changes: this runs many times a second.
-    if (state.join() !== shownState) {
-      shownState = state.join();
+    const labels = state.join();
+    if (labels !== shownState) {
+      shownState = labels;
       $("status").replaceChildren(
         ...state.map((text) => {
           const el = document.createElement("span");
@@ -2814,16 +2841,18 @@ export async function drive(
         }),
       );
     }
-    $("keys").hidden =
+    hide(
+      keysHint,
       review ||
-      (view.mode !== 8 &&
-        !switches &&
-        !prep &&
-        !startup &&
-        !gears &&
-        !bite &&
-        !demo &&
-        (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1))));
+        (view.mode !== 8 &&
+          !switches &&
+          !prep &&
+          !startup &&
+          !gears &&
+          !bite &&
+          !demo &&
+          (!!report.parking || (s.mode !== 4 && (t > 8 || view.mode === 1)))),
+    );
     if (panel) panel(panelState());
     else if (prep) {
       const a = prep.attempt;
@@ -2904,7 +2933,7 @@ export async function drive(
         (u.steer > 0 ? "→ " : u.steer < 0 ? "← " : "") +
         Math.round(Math.abs(u.steer) * 100) +
         "%";
-    if (t - lastWarning > 4) $("warning").textContent = "";
+    if (t - lastWarning > 4) showText($("warning"), "");
     if (aux && !aux.closed)
       aux.document.body.textContent =
         $("speed").textContent +
@@ -2928,6 +2957,8 @@ export async function drive(
   }
   try {
     view.edge = edge;
+    const fleet = !review && s.quality === 2 ? traffic.fleet : undefined;
+    if (fleet) traffic.distant(c, t, view.distant);
     await view.prepareCameras(
       c,
       review && incident ? incident.frames[0].actors : traffic.participants,
@@ -2936,6 +2967,7 @@ export async function drive(
         entry.querySelector("small")!.textContent = label;
         entry.querySelector("i")!.style.transform = "scaleX(" + fraction + ")";
       },
+      fleet ? (slot, seconds) => fleet.pose(slot, t + seconds) : undefined,
     );
     frame = requestAnimationFrame(render);
     await ended;

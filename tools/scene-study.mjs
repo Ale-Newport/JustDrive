@@ -1,6 +1,7 @@
 // Compare render costs in a temporary Electron build. The shipped entry
 // point does not export the scene or contain the measurement hooks.
 import { build } from "vite";
+import { observeFlow } from "./flow-trace.mjs";
 import {
   copyFileSync,
   mkdtempSync,
@@ -97,7 +98,7 @@ function verifyPanels(g, attributes, ids, size, count, ms) {
   }
 }
 
-export async function studyBuild(profile = "scene") {
+export async function studyBuild(profile = "scene", traceFlow = false) {
   const app = mkdtempSync(resolve(".cache/study-"));
   const outDir = resolve(app, "dist");
   const markers =
@@ -160,6 +161,27 @@ export async function studyBuild(profile = "scene") {
         "window.corridorDrive?.(c,u,edge,spec);",
       ],
     ];
+  if (traceFlow) {
+    (markers["drive.ts"] ??= []).push(
+      ["  vehicleContact,", "  hullContact,"],
+      [
+        "const fleet = !review",
+        `window.flowTrace=(${observeFlow})(traffic,
+        (a,b) => overlapsLevel(net,a,a.edge ?? 0,b,b.edge ?? 0), hullContact,
+        (p,i) => p.bus !== undefined ? busBody : cars[trafficModel(p.slot ?? i)]);`,
+      ],
+      ["stillActors = actors;", "window.flowTrace.frame(actors,view.distant);"],
+      ["for (const h of traffic.horns.splice(0))", "window.flowTrace.step();"],
+      [
+        "const speed = resolveContact(c, hit, a, a.v);",
+        "window.flowTrace.player(a);",
+      ],
+      [
+        "const speed = resolveContact(c, hit, p);",
+        "window.flowTrace.walker();",
+      ],
+    );
+  }
   const done = [];
   await build({
     base: "./",
