@@ -1,0 +1,696 @@
+{
+  "baseline": "5c3e425",
+  "commit": "a21e25a",
+  "hardware": "Apple M2 Max",
+  "quality": "alta",
+  "route": "GC-23 norte",
+  "rainMm": 3,
+  "traffic": "alto",
+  "electron": "45.8.2",
+  "runs": [
+    {
+      "revision": "5c3e425",
+      "presentation": {
+        "worst": {
+          "startMs": 23729.12,
+          "endMs": 24729.14,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 32262.48,
+            "ms": 8.34
+          },
+          {
+            "startMs": 10266.66,
+            "ms": 8.34
+          },
+          {
+            "startMs": 17791.66,
+            "ms": 8.34
+          },
+          {
+            "startMs": 18908.32,
+            "ms": 8.34
+          },
+          {
+            "startMs": 19916.66,
+            "ms": 8.34
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6427,
+        "seconds": 53.554,
+        "rate": 120.01,
+        "minRate": 120,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 8.34,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 2673.7,
+          "endMs": 3675.8,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 2048.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 2698.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 8240.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 10523.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 10973.7,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6428,
+        "seconds": 53.563,
+        "rate": 120.01,
+        "minRate": 119.75,
+        "p95": 9.8,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 649,
+      "afterStart": 0,
+      "trace": {
+        "driftMs": 0.085,
+        "leadMs": 2.844,
+        "tailMs": 5.922,
+        "duplicates": 0,
+        "seconds": [
+          {
+            "second": 24,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.337,
+              "over": 0
+            }
+          },
+          {
+            "second": 27,
+            "raf": {
+              "n": 120,
+              "peak": 10.4,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 39,
+            "raf": {
+              "n": 120,
+              "peak": 10.1,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 40,
+            "raf": {
+              "n": 120,
+              "peak": 10.4,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 32265.324,
+            "ms": 8.34
+          },
+          {
+            "startMs": 10269.504,
+            "ms": 8.34
+          },
+          {
+            "startMs": 17794.504,
+            "ms": 8.34
+          },
+          {
+            "startMs": 18911.164,
+            "ms": 8.34
+          },
+          {
+            "startMs": 19919.504,
+            "ms": 8.34
+          }
+        ]
+      }
+    },
+    {
+      "revision": "a21e25a",
+      "presentation": {
+        "worst": {
+          "startMs": 3733.33,
+          "endMs": 4733.33,
+          "frames": 118
+        },
+        "peaks": [
+          {
+            "startMs": 4016.66,
+            "ms": 16.67
+          },
+          {
+            "startMs": 4000,
+            "ms": 16.66
+          },
+          {
+            "startMs": 2108.33,
+            "ms": 8.34
+          },
+          {
+            "startMs": 19599.99,
+            "ms": 8.34
+          },
+          {
+            "startMs": 20833.32,
+            "ms": 8.34
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6423,
+        "seconds": 53.542,
+        "rate": 119.96,
+        "minRate": 118,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 16.67,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 47599.7,
+          "endMs": 48601.8,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 11299.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 15799.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 22499.8,
+            "ms": 10.4
+          },
+          {
+            "startMs": 25308.1,
+            "ms": 10.4
+          },
+          {
+            "startMs": 25608.1,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6426,
+        "seconds": 53.55,
+        "rate": 120,
+        "minRate": 119.75,
+        "p95": 9.7,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 649,
+      "afterStart": 0,
+      "trace": {
+        "driftMs": 0.045,
+        "leadMs": 3.918,
+        "tailMs": 4.251,
+        "duplicates": 2,
+        "seconds": [
+          {
+            "second": 24,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 27,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 39,
+            "raf": {
+              "n": 120,
+              "peak": 10.2,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 40,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 4020.578,
+            "ms": 16.67
+          },
+          {
+            "startMs": 4003.918,
+            "ms": 16.66
+          },
+          {
+            "startMs": 2112.248,
+            "ms": 8.34
+          },
+          {
+            "startMs": 19603.908,
+            "ms": 8.34
+          },
+          {
+            "startMs": 20837.238,
+            "ms": 8.34
+          }
+        ]
+      }
+    },
+    {
+      "revision": "a21e25a",
+      "presentation": {
+        "worst": {
+          "startMs": 11912.49,
+          "endMs": 12912.49,
+          "frames": 119
+        },
+        "peaks": [
+          {
+            "startMs": 12895.82,
+            "ms": 16.67
+          },
+          {
+            "startMs": 8594.2,
+            "ms": 9.52
+          },
+          {
+            "startMs": 8603.72,
+            "ms": 8.53
+          },
+          {
+            "startMs": 8612.25,
+            "ms": 8.43
+          },
+          {
+            "startMs": 8620.68,
+            "ms": 8.38
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6424,
+        "seconds": 53.529,
+        "rate": 120.01,
+        "minRate": 119,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 16.67,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 22069.4,
+          "endMs": 23071.4,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 12502.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 16602.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 17327.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 21002.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 23202.7,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6426,
+        "seconds": 53.545,
+        "rate": 120.01,
+        "minRate": 119.76,
+        "p95": 9.7,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 649,
+      "afterStart": 0,
+      "trace": {
+        "driftMs": 0.047,
+        "leadMs": 10.97,
+        "tailMs": 4.603,
+        "duplicates": 0,
+        "seconds": [
+          {
+            "second": 24,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 27,
+            "raf": {
+              "n": 120,
+              "peak": 10.4,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 39,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 40,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.335,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 12906.79,
+            "ms": 16.67
+          },
+          {
+            "startMs": 8605.17,
+            "ms": 9.52
+          },
+          {
+            "startMs": 8614.69,
+            "ms": 8.53
+          },
+          {
+            "startMs": 8623.22,
+            "ms": 8.43
+          },
+          {
+            "startMs": 8631.65,
+            "ms": 8.38
+          }
+        ]
+      }
+    },
+    {
+      "revision": "5c3e425",
+      "presentation": {
+        "worst": {
+          "startMs": 1287.48,
+          "endMs": 2288.14,
+          "frames": 118
+        },
+        "peaks": [
+          {
+            "startMs": 1287.48,
+            "ms": 16.67
+          },
+          {
+            "startMs": 1921.33,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2129.75,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2321.49,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2663.26,
+            "ms": 16.67
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6442,
+        "seconds": 53.689,
+        "rate": 119.99,
+        "minRate": 117.92,
+        "p95": 8.34,
+        "p99": 8.34,
+        "longest": 16.67,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "continuous": {
+        "worst": {
+          "startMs": 25020,
+          "endMs": 26022.1,
+          "frames": 120
+        },
+        "peaks": [
+          {
+            "startMs": 7553.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 8528.4,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9336.7,
+            "ms": 10.4
+          },
+          {
+            "startMs": 9645,
+            "ms": 10.4
+          },
+          {
+            "startMs": 16061.7,
+            "ms": 10.4
+          }
+        ],
+        "sizes": [
+          "1920x1080"
+        ],
+        "frames": 6444,
+        "seconds": 53.697,
+        "rate": 120.01,
+        "minRate": 119.75,
+        "p95": 9.6,
+        "p99": 10.3,
+        "longest": 10.4,
+        "overBudget": 0,
+        "over33": 0,
+        "over50": 0
+      },
+      "distance": 649,
+      "afterStart": 0,
+      "trace": {
+        "driftMs": 0.002,
+        "leadMs": 2.102,
+        "tailMs": 5.894,
+        "duplicates": 1,
+        "seconds": [
+          {
+            "second": 24,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.335,
+              "over": 0
+            }
+          },
+          {
+            "second": 27,
+            "raf": {
+              "n": 120,
+              "peak": 10.4,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          },
+          {
+            "second": 39,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.335,
+              "over": 0
+            }
+          },
+          {
+            "second": 40,
+            "raf": {
+              "n": 120,
+              "peak": 10.3,
+              "over": 0
+            },
+            "display": {
+              "n": 120,
+              "peak": 8.336,
+              "over": 0
+            }
+          }
+        ],
+        "peaks": [
+          {
+            "startMs": 1289.582,
+            "ms": 16.67
+          },
+          {
+            "startMs": 1923.432,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2131.852,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2323.592,
+            "ms": 16.67
+          },
+          {
+            "startMs": 2665.362,
+            "ms": 16.67
+          }
+        ]
+      }
+    }
+  ]
+}

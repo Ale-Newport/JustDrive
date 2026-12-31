@@ -1,0 +1,592 @@
+{
+  "revision": "a21e25a",
+  "conditions": {
+    "rain": true,
+    "night": true,
+    "quality": "alta",
+    "frames": 6,
+    "viewport": [
+      1360,
+      808
+    ]
+  },
+  "order": [
+    "beforeIsolatingTrafficMeshes",
+    "afterIsolatingTrafficMeshes"
+  ],
+  "sites": {
+    "hoya": [
+      {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "parked": 33,
+        "reduced": 5,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 396,
+          "copies": 314,
+          "checked": 2376,
+          "wood": 35
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1125,
+            "triangles": 5439500
+          },
+          "facade": {
+            "calls": 210,
+            "triangles": 2653702
+          },
+          "crowns": {
+            "calls": 307,
+            "triangles": 3944488
+          },
+          "walls": {
+            "calls": 863,
+            "triangles": 6207819
+          },
+          "props": {
+            "calls": 401,
+            "triangles": 160406
+          },
+          "actors": {
+            "calls": 1118,
+            "triangles": 1037112
+          },
+          "parked": {
+            "calls": 4110,
+            "triangles": 7975522.666666678
+          },
+          "road": {
+            "calls": 216,
+            "triangles": 2604405
+          },
+          "palms": {
+            "calls": 1,
+            "triangles": 49280
+          }
+        },
+        "parts": {
+          "axles": {
+            "calls": 1425,
+            "triangles": 1976152
+          },
+          "parked": {
+            "calls": 512,
+            "triangles": 1493010.6666666623
+          },
+          "registration": {
+            "calls": 416,
+            "triangles": 1664
+          },
+          "paint": {
+            "calls": 512,
+            "triangles": 4300984
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 429,
+            "triangles": 27456
+          },
+          "glazing": {
+            "calls": 816,
+            "triangles": 176256
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 866,
+            "triangles": 3215237.6666666656
+          },
+          "roadReflection": {
+            "calls": 1086,
+            "triangles": 3532903.9999999995
+          },
+          "mirror": {
+            "calls": 3939,
+            "triangles": 12264742.99999999
+          },
+          "headlight": {
+            "calls": 660,
+            "triangles": 3776775.9999999977
+          },
+          "main": {
+            "calls": 1758,
+            "triangles": 7281932.000000003
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      {
+        "name": "Hoya del Enamorado · Frente al IES Los Tarahales",
+        "edge": 20021,
+        "parked": 33,
+        "prepared": 33,
+        "reduced": 18,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 396,
+          "copies": 314,
+          "checked": 2376,
+          "wood": 35
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1125,
+            "triangles": 5439500
+          },
+          "facade": {
+            "calls": 210,
+            "triangles": 2653702
+          },
+          "crowns": {
+            "calls": 307,
+            "triangles": 3944488
+          },
+          "walls": {
+            "calls": 863,
+            "triangles": 6207819
+          },
+          "props": {
+            "calls": 401,
+            "triangles": 160406
+          },
+          "actors": {
+            "calls": 1118,
+            "triangles": 1037112
+          },
+          "parked": {
+            "calls": 3141,
+            "triangles": 4507808
+          },
+          "road": {
+            "calls": 216,
+            "triangles": 2604405
+          },
+          "palms": {
+            "calls": 1,
+            "triangles": 49280
+          }
+        },
+        "parts": {
+          "axles": {
+            "calls": 456,
+            "triangles": 624532
+          },
+          "parked": {
+            "calls": 512,
+            "triangles": 1730853
+          },
+          "registration": {
+            "calls": 416,
+            "triangles": 1664
+          },
+          "paint": {
+            "calls": 512,
+            "triangles": 1947047
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 429,
+            "triangles": 27456
+          },
+          "glazing": {
+            "calls": 816,
+            "triangles": 176256
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 794,
+            "triangles": 2965108
+          },
+          "roadReflection": {
+            "calls": 990,
+            "triangles": 3192312
+          },
+          "mirror": {
+            "calls": 3282,
+            "triangles": 9749178
+          },
+          "headlight": {
+            "calls": 564,
+            "triangles": 3535824
+          },
+          "main": {
+            "calls": 1710,
+            "triangles": 7161456
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      }
+    ],
+    "felo": [
+      {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "parked": 20,
+        "reduced": 8,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 456,
+          "copies": 296,
+          "checked": 2736,
+          "wood": 24
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1102,
+            "triangles": 5947475
+          },
+          "crowns": {
+            "calls": 270,
+            "triangles": 3527448
+          },
+          "walls": {
+            "calls": 889,
+            "triangles": 5416774
+          },
+          "facade": {
+            "calls": 127,
+            "triangles": 555122
+          },
+          "props": {
+            "calls": 1859,
+            "triangles": 1161246
+          },
+          "actors": {
+            "calls": 3018,
+            "triangles": 2768574
+          },
+          "parked": {
+            "calls": 2712,
+            "triangles": 5088964.333333329
+          },
+          "palms": {
+            "calls": 13,
+            "triangles": 640640
+          },
+          "road": {
+            "calls": 201,
+            "triangles": 3077943
+          }
+        },
+        "parts": {
+          "registration": {
+            "calls": 261,
+            "triangles": 1044
+          },
+          "axles": {
+            "calls": 858,
+            "triangles": 1200152
+          },
+          "parked": {
+            "calls": 405,
+            "triangles": 1157372.3333333326
+          },
+          "paint": {
+            "calls": 405,
+            "triangles": 2601244
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 263,
+            "triangles": 16832
+          },
+          "glazing": {
+            "calls": 520,
+            "triangles": 112320
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 912,
+            "triangles": 2462875.333333334
+          },
+          "roadReflection": {
+            "calls": 2724,
+            "triangles": 4541882.000000002
+          },
+          "mirror": {
+            "calls": 2217,
+            "triangles": 9405561
+          },
+          "headlight": {
+            "calls": 930,
+            "triangles": 4303692
+          },
+          "main": {
+            "calls": 3366,
+            "triangles": 7469533.9999999935
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      {
+        "name": "Centro Comercial Siete Palmas",
+        "edge": 19416,
+        "parked": 20,
+        "prepared": 20,
+        "reduced": 18,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 456,
+          "copies": 296,
+          "checked": 2736,
+          "wood": 24
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 1102,
+            "triangles": 5947475
+          },
+          "crowns": {
+            "calls": 270,
+            "triangles": 3527448
+          },
+          "walls": {
+            "calls": 889,
+            "triangles": 5416774
+          },
+          "facade": {
+            "calls": 127,
+            "triangles": 555122
+          },
+          "props": {
+            "calls": 1859,
+            "triangles": 1161246
+          },
+          "actors": {
+            "calls": 3018,
+            "triangles": 2768574
+          },
+          "parked": {
+            "calls": 1972,
+            "triangles": 2269361
+          },
+          "palms": {
+            "calls": 13,
+            "triangles": 640640
+          },
+          "road": {
+            "calls": 201,
+            "triangles": 3077943
+          }
+        },
+        "parts": {
+          "registration": {
+            "calls": 261,
+            "triangles": 1044
+          },
+          "axles": {
+            "calls": 118,
+            "triangles": 170232
+          },
+          "parked": {
+            "calls": 405,
+            "triangles": 1139732
+          },
+          "paint": {
+            "calls": 405,
+            "triangles": 829201
+          },
+          "Oclusión bajo el vehículo": {
+            "calls": 263,
+            "triangles": 16832
+          },
+          "glazing": {
+            "calls": 520,
+            "triangles": 112320
+          }
+        },
+        "passes": {
+          "cube": {
+            "calls": 868,
+            "triangles": 2290758
+          },
+          "roadReflection": {
+            "calls": 2460,
+            "triangles": 3509178
+          },
+          "mirror": {
+            "calls": 2217,
+            "triangles": 9405561
+          },
+          "headlight": {
+            "calls": 738,
+            "triangles": 3602424
+          },
+          "main": {
+            "calls": 3126,
+            "triangles": 6556020
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      }
+    ],
+    "gc": [
+      {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "parked": 0,
+        "reduced": 0,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 446,
+          "copies": 227,
+          "checked": 2676,
+          "wood": 0
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 891,
+            "triangles": 2311142
+          },
+          "crowns": {
+            "calls": 309,
+            "triangles": 3231780
+          },
+          "facade": {
+            "calls": 301,
+            "triangles": 2469413
+          },
+          "props": {
+            "calls": 393,
+            "triangles": 946994
+          },
+          "walls": {
+            "calls": 420,
+            "triangles": 1472993
+          },
+          "actors": {
+            "calls": 2880,
+            "triangles": 2734834
+          },
+          "road": {
+            "calls": 189,
+            "triangles": 2949459
+          }
+        },
+        "parts": {},
+        "passes": {
+          "cube": {
+            "calls": 619,
+            "triangles": 1670598
+          },
+          "roadReflection": {
+            "calls": 1080,
+            "triangles": 2135268
+          },
+          "mirror": {
+            "calls": 1260,
+            "triangles": 5380149
+          },
+          "headlight": {
+            "calls": 660,
+            "triangles": 1644720
+          },
+          "main": {
+            "calls": 1722,
+            "triangles": 5285238
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      },
+      {
+        "name": "GC-23 · Paso inferior de Escaleritas hacia el sur",
+        "edge": 56649,
+        "parked": 0,
+        "prepared": 0,
+        "reduced": 0,
+        "frames": 6,
+        "layout": {
+          "sectors": 25,
+          "nodes": 446,
+          "copies": 227,
+          "checked": 2676,
+          "wood": 0
+        },
+        "sun": 0,
+        "total": {
+          "other": {
+            "calls": 891,
+            "triangles": 2311142
+          },
+          "crowns": {
+            "calls": 309,
+            "triangles": 3231780
+          },
+          "facade": {
+            "calls": 301,
+            "triangles": 2469413
+          },
+          "props": {
+            "calls": 393,
+            "triangles": 946994
+          },
+          "walls": {
+            "calls": 420,
+            "triangles": 1472993
+          },
+          "actors": {
+            "calls": 2880,
+            "triangles": 2734834
+          },
+          "road": {
+            "calls": 189,
+            "triangles": 2949459
+          }
+        },
+        "parts": {},
+        "passes": {
+          "cube": {
+            "calls": 619,
+            "triangles": 1670598
+          },
+          "roadReflection": {
+            "calls": 1080,
+            "triangles": 2135268
+          },
+          "mirror": {
+            "calls": 1260,
+            "triangles": 5380149
+          },
+          "headlight": {
+            "calls": 660,
+            "triangles": 1644720
+          },
+          "main": {
+            "calls": 1722,
+            "triangles": 5285238
+          },
+          "other": {
+            "calls": 42,
+            "triangles": 642
+          }
+        }
+      }
+    ]
+  }
+}

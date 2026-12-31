@@ -26,6 +26,16 @@ Por longitud de ejes viales, el 21,13 % contiene una etiqueta numérica simple d
 
 ## Validación de la revisión
 
+### Coches aparcados, incorporaciones y pasos escolares en Alta
+
+Web del 31 de diciembre de 2026 con `index-DCHhF6y-`. Las descargas de Windows y macOS permanecen en la 0.5.0.
+
+- **Rendimiento.** En el M2 Max las [16 salidas en Alta](docs/pruebas.md#alta-con-las-filas-de-aparcamiento-y-el-perfil-lejano) a 1920 × 1080 con lluvia y tráfico alto dieron 117,78 FPS en el peor segundo. De 81.923 intervalos, cinco superaron 16,77 ms. El máximo fue de 26,3 ms en Hoya. En las [pruebas alternas](docs/pruebas.md#alternancia-de-las-dos-versiones-en-los-tres-recorridos) hubo una pausa de 35 ms en Felo. Se midieron menos intervalos largos que en la revisión anterior, aunque la carga del equipo no se pudo fijar. Los 60 FPS sin tirones siguen pendientes.
+- **GC-23.** En las salidas cortas hubo un solo exceso frente a 135 en la serie anterior. En las dos [travesías hacia el norte con traza del compositor](docs/pruebas.md#presentación-en-la-gc-23-norte) de esta revisión se registraron 12.847 intervalos de presentación y ninguno superó el umbral. En otro recorrido con seguimiento de tráfico hubo 18 excesos en el reloj de animación.
+- **Hoya y Siete Palmas.** La preparación de la circulación alteraba ocho de los doce modelos de [coches aparcados](docs/pruebas.md#carrocerías-materiales-y-coste-de-dibujo). Tras separarlos bajaron los envíos de dibujo de aparcados de 4.110 a 3.141 en Hoya y de 2.712 a 1.972 en Felo, sumando seis imágenes por zona. Se suavizaron las ramas y se dio continuidad a la corteza. Se verificaron 7.788 matrices de mobiliario, fachadas y terreno. En los coches lejanos de horario se ahorró el 79,28 % de las [consultas de altura](docs/pruebas.md#rasante-de-coches-lejanos) de los ensayos.
+- **Conductores y peatones.** Los [cuatro perfiles de conductor](docs/pruebas.md#cesiones-en-escaleritas-y-hoya) adaptan la espera en ramales secundarios a la separación que prefieren y al firme mojado. Los 96 ensayos de circulación y las [cuatro salidas desde la cabina](docs/pruebas.md#tráfico-observado-desde-la-cabina) no detectaron contactos en las parejas observadas. Se sincronizaron escaleras, refugios, pasos escolares y bicicletas con la física. En [Matías Vega](docs/pruebas.md#peatones-y-bicicletas-de-matías-vega-guerra), el paso central completó 30 cruces frente a 17 al corregir la vuelta prematura. Las bicicletas frenan antes de girar. La separación mínima bajó de 25,3 a 24,7 cm, sin contactos en nueve ensayos. Se superaron la compilación, 1.205 pruebas de JavaScript y TypeScript y cuatro de Python.
+- **Siguiente trabajo.** Investigar la pausa de Felo a los 4,20 s y comparar el coste del seguimiento de circulación en la GC-23. Corregir el salto inicial de los coches que toman la curva de 188713 a 56719, comprobar las colas de las otras entradas y vigilar la separación de las bicicletas. Quedan la validación en otros equipos y en calle, la calibración física externa y las demás entregas de la tabla.
+
 ### Matrices de iluminación, marcha peatonal y galerías comerciales
 
 Web del 31 de diciembre de 2026 con `index-CoJl8qeM`. Las descargas de Windows y macOS permanecen en la 0.5.0.
