@@ -172,8 +172,8 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
         current.forEach((p, i) => sample(p, actors[i], tick, player));
         if (world) {
           let i = 0;
-          for (const group of ["avenue", "commercial"])
-            for (const a of traffic[group].walkers)
+          for (const group of ["avenue", "commercial", "school"])
+            for (const a of traffic[group]?.walkers ?? [])
               onFoot(
                 group + "/" + (a.route ?? "cross") + "/" + a.style,
                 a,
@@ -181,6 +181,13 @@ export function observeFlow(traffic, sameLevel, contact, body, clearance) {
                 tick,
                 player,
               );
+          onFoot(
+            "arena",
+            traffic.cycles?.person,
+            world.arenaWalker,
+            tick,
+            player,
+          );
           onFoot(
             "park",
             traffic.crossing?.person,

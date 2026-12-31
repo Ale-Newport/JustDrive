@@ -89,7 +89,7 @@ import {
 import { ChangeLesson } from "../../core/change.ts";
 import { changeSite, fondosWay } from "../../core/fondos.ts";
 import { fondosCurb, sackCurb } from "../../core/parking.ts";
-import { RainLesson, riderSize } from "../../core/cycling.ts";
+import { RainLesson, riderSize, riderStep } from "../../core/cycling.ts";
 import { arenaSite, arenaWay } from "../../core/matias.ts";
 import { sharedWay } from "../../core/network.ts";
 import { busSite, BusLesson } from "../../core/bus-lesson.ts";
@@ -2194,7 +2194,11 @@ export async function drive(
         engine.beep(90, 0.32);
       }
     }
-    view.world.riders = traffic.cycles.riders;
+    const riders = traffic.cycles.riders;
+    view.world.riders =
+      motion && ticks % 4 && riders.length
+        ? riders.map((r) => riderStep(r, ticks))
+        : riders;
     view.world.crowdLevel = openRoad ? (3 * s.walkers) / 100 : traffic.density;
     if (!motion || ticks <= 1 || ticks % 4 === 0)
       view.world.resting = traffic.resting(cross);
@@ -2239,6 +2243,8 @@ export async function drive(
     }
     view.world.parkWalker = cross?.person;
     if (motion && ticks % 4) {
+      if (view.world.arenaWalker)
+        view.world.arenaWalker = footstep(view.world.arenaWalker, ticks);
       if (view.world.parkWalker)
         view.world.parkWalker = footstep(view.world.parkWalker, ticks);
       const walkers = view.world.avenueWalkers;

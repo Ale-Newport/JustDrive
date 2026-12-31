@@ -54,6 +54,7 @@ import {
 } from "./palm-crossing.ts";
 import { linkWalker, transferTime } from "./palm-steps.ts";
 import { pirez, branchHalf, pirezRow } from "./pirez.ts";
+import { walkLeg, walkPath } from "./walker-motion.ts";
 import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 import type { Walker } from "./crossing.ts";
 import { rest, type Rest } from "./rest-walk.ts";
@@ -317,28 +318,33 @@ export class SchoolCrossings {
       trip.depart === undefined
         ? 0
         : Math.min(1, ((time - trip.depart) * 1.31) / span);
-    const q = start + t * (end - start);
-    // Move diagonally across the narrow refuge to join the offset stripes.
-    const k = Math.max(0, Math.min(1, (q - mid + 0.81) / 1.62));
-    const u = aisle.u + (main.u - aisle.u) * k;
-    const j = q < mid ? (q < lip(u, 0) ? 0 : 1) : q > lip(u, 3) ? 3 : 2;
-    const depth = sign(j) * (q - lip(u, j));
-    this.walkers.push({
-      ...doblePoint(u, q),
-      yaw:
-        dobleAxis.yaw +
-        (dir * Math.PI) / 2 +
-        (k > 0 && k < 1 ? Math.atan((aisle.u - main.u) / 1.62) : 0),
-      walking,
-      progress: (leg + t) / 2,
-      // Replace the length projected on q by the diagonal across the refuge.
-      style: 40,
-      distanceWalked:
-        Math.abs(q - start) +
-        Math.abs(k - (leg ? 0.5 : dir > 0 ? 0 : 1)) *
-          (Math.hypot(1.62, main.u - aisle.u) - 1.62),
-      elevation: depth > 0 ? slab(u, depth, j) : 0,
-    });
+    const pose = (t: number): Walker => {
+      const q = start + t * (end - start);
+      // Move diagonally across the narrow refuge to join the offset stripes.
+      const k = Math.max(0, Math.min(1, (q - mid + 0.81) / 1.62));
+      const u = aisle.u + (main.u - aisle.u) * k;
+      const j = q < mid ? (q < lip(u, 0) ? 0 : 1) : q > lip(u, 3) ? 3 : 2;
+      const depth = sign(j) * (q - lip(u, j));
+      return {
+        ...doblePoint(u, q),
+        yaw:
+          dobleAxis.yaw +
+          (dir * Math.PI) / 2 +
+          (k > 0 && k < 1 ? Math.atan((aisle.u - main.u) / 1.62) : 0),
+        walking,
+        progress: (leg + t) / 2,
+        // Replace the length projected on q by the diagonal across the refuge.
+        style: 40,
+        distanceWalked:
+          Math.abs(q - start) +
+          Math.abs(k - (leg ? 0.5 : dir > 0 ? 0 : 1)) *
+            (Math.hypot(1.62, main.u - aisle.u) - 1.62),
+        elevation: depth > 0 ? slab(u, depth, j) : 0,
+      };
+    };
+    this.walkers.push(
+      walkPath(pose(t), (dt) => pose(Math.min(1, t + (dt * 1.31) / span))),
+    );
     if (t === 1)
       this.trip = leg
         ? { start: time + 13, dir: -dir, leg: 0 }
@@ -362,7 +368,10 @@ export class SchoolCrossings {
         this.reinaOccupied,
       );
       const style = 41 + i;
-      if (walker) this.walkers.push({ ...walker, style });
+      if (walker) {
+        walker.style = style;
+        this.walkers.push(walker);
+      }
       const { resting } = crossing;
       if (resting) {
         resting.end.style = style;
@@ -399,7 +408,13 @@ export class SchoolCrossings {
       // One walker follows both zebra crossings. Neither carriageway
       // is claimed during the transfer between the two landings.
       if (trip.stairs !== undefined && time < trip.start) {
-        this.walkers.push(linkWalker(time - trip.stairs, !!trip.high));
+        const elapsed = time - trip.stairs,
+          up = !!trip.high;
+        this.walkers.push(
+          walkPath(linkWalker(elapsed, up), (dt) =>
+            linkWalker(Math.min(transferTime, elapsed + dt), up),
+          ),
+        );
         continue;
       }
       const high = trip.high === true;
@@ -414,7 +429,8 @@ export class SchoolCrossings {
       if (path && trip.direction === -1) {
         const person = plazaApproach(path, trip, time, player, cars, buses);
         if (person) {
-          this.walkers.push({ ...person, style: 50 + j });
+          person.style = 50 + j;
+          this.walkers.push(person);
           // No reservation on the pavement, including a delayed approach.
           if (time >= trip.start) trip.start = time;
           continue;
@@ -519,11 +535,7 @@ export class SchoolCrossings {
         progress,
         style: 50 + j,
       };
-      if (linked) {
-        person.route = "palmeras";
-        const d = Math.abs(q) - (high ? palmHalf : halfRise);
-        if (d > 0) person.elevation = (high ? palmSlab : riseSlab)(row.u, d);
-      }
+      if (linked) person.route = "palmeras";
       if (detailed) {
         if (initial === westWalk) this.westOccupied = trip.depart !== undefined;
         else if (trip.depart !== undefined)
@@ -538,29 +550,29 @@ export class SchoolCrossings {
           stance: motion?.stance,
           gaze: motion?.gaze,
         };
-        const height =
-          initial === albahacaWalk
-            ? albahacaLevel(person)
-            : (mimosaLevel(person, initial.node) ??
-              ojedaLevel(person, initial.node) ??
-              gregorioLevel(person, initial.node) ??
-              rampLevel(initial.node, person));
-        if (height !== undefined) person.elevation = height;
       }
-      if (initial === penichetRow) {
-        const d = Math.abs(q - centre) - site.half;
-        if (d > 0) person.elevation = penichetSlab(row.u, d);
-      }
-      if (initial === paso76) {
-        const d = Math.abs(q - centre) - site.half;
-        if (d > 0) person.elevation = slab(row.u, d, q < centre ? 0 : 3);
-      }
-      if (north || diego || parada || initial === miniRow) {
-        const d = Math.abs(q - centre) - site.half;
-        if (d > 0)
-          person.elevation = north ? northSlab(row.u, d) : diegoSlab(0, d);
-      }
-      this.walkers.push(person);
+      const level = (p: Pose, lateral = frame(p, axis).q) => {
+        if (linked) {
+          const d = Math.abs(lateral) - (high ? palmHalf : halfRise);
+          if (d > 0) return (high ? palmSlab : riseSlab)(row.u, d);
+        }
+        if (detailed)
+          return initial === albahacaWalk
+            ? albahacaLevel(p)
+            : (mimosaLevel(p, initial.node) ??
+                ojedaLevel(p, initial.node) ??
+                gregorioLevel(p, initial.node) ??
+                rampLevel(initial.node, p));
+        const d = Math.abs(lateral - centre) - site.half;
+        if (d <= 0) return;
+        if (initial === penichetRow) return penichetSlab(row.u, d);
+        if (initial === paso76) return slab(row.u, d, lateral < centre ? 0 : 3);
+        if (north || diego || parada || initial === miniRow)
+          return north ? northSlab(row.u, d) : diegoSlab(0, d);
+      };
+      const height = level(person, q);
+      if (height !== undefined) person.elevation = height;
+      this.walkers.push(walkLeg(person, 2 * span, 1.31, motion, level));
       if (progress === 1) {
         if (linked && high === (trip.direction === 1))
           this.trips[j] = {

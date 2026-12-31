@@ -2,6 +2,7 @@ import { angle, clamp, distance, type Pose, type Network } from "./network.ts";
 import { cars, step, type Vehicle, type Input } from "./vehicle.ts";
 import { bodyCenter } from "./contact.ts";
 import { type Walker } from "./crossing.ts";
+import { walkLeg } from "./walker-motion.ts";
 import { rest, type Rest } from "./rest-walk.ts";
 import {
   arenaCrossings,
@@ -11,6 +12,7 @@ import {
   crossingU,
   cycleAxis,
   cycleLine,
+  pathWidth,
   matias,
   zebra,
 } from "./matias.ts";
@@ -155,6 +157,7 @@ export class OuterWalks {
       walking: this.entered !== undefined && progress < 1,
       progress,
     };
+    walkLeg(this.person, this.right + 4.22, 1.31);
     this.node = progress < 1 ? s.node : undefined;
     if (this.entered !== undefined || t < this.ready + 0.95) return;
     if (
@@ -187,7 +190,10 @@ function turnRound(r: Rider, dt: number) {
     if (r.dir > 0 ? r.u < ends[1] : r.u > ends[0]) return false;
     r.turn = 0;
   }
-  r.turn = Math.min(1, r.turn + dt / turnTime);
+  r.turn += dt / turnTime;
+  // 96 decisions span 3.2 s. Rounding just below 1 must not add
+  // a decision parked on the opposite lane.
+  if (r.turn > 1 - 1e-10) r.turn = 1;
   const a = cycleLine(r.u, r.dir),
     b = cycleLine(r.u, -r.dir),
     half = distance(a, b) / 2,
@@ -214,6 +220,22 @@ function turnRound(r: Rider, dt: number) {
     r.dir = -r.dir;
   }
   return true;
+}
+
+// Use the measured cycle path between decisions too. A freewheel must
+// not start propelling the rider during a braking or turning manoeuvre.
+const pedalling = new WeakSet<Rider>();
+export function riderStep(r: Rider, tick: number): Rider {
+  const dt = (tick % 4) / 120;
+  if (!dt || r.v === 0) return r;
+  const next = { ...r };
+  if (turnRound(next, dt)) return next;
+  const ds = r.v * dt;
+  next.u += ds * Math.cos(r.yaw - matias.yaw);
+  Object.assign(next, cycleLine(next.u, next.dir));
+  next.travel += ds;
+  if (pedalling.has(r)) next.crank += ds * 1.44;
+  return next;
 }
 
 // One pedestrian demand shared by both directions of the road and track.
@@ -308,6 +330,7 @@ export class CycleTraffic {
         walking: this.entered !== undefined && progress < 1,
         progress,
       };
+      walkLeg(this.person, 13.39, 13.39 / 10.8);
       if (progress === 1) {
         if (a) a.clear = true;
         if (t - this.entered! > 12.2) {
@@ -317,25 +340,27 @@ export class CycleTraffic {
           this.next = t + 18;
           this.finished = !!a;
         }
-      }
-      if (
+      } else if (
+        // Finishing a trip clears entered. Never reuse that instant as
+        // the departure of the return trip, before its wait has begun.
         this.entered === undefined &&
         (!a || a.stop !== undefined || a.error)
       ) {
-        const committed = (p: Moving) => {
+        const committed = (p: Moving, half = 4.35) => {
           if (distance(p, crossingPoint) > 85) return false;
           const { u, q } = coordinates(p),
             d = crossingU - u;
           if (q < -5.9 || q > 10.9) return false;
           const v = (p.v ?? 0) * Math.cos(p.yaw - matias.yaw);
           return (
-            Math.abs(d) < 4.35 ||
-            (d * v > 0 && Math.abs(d) < 4.35 + Math.abs(v) * 0.65 + (v * v) / 6)
+            Math.abs(d) < half ||
+            (d * v > 0 && Math.abs(d) < half + Math.abs(v) * 0.65 + (v * v) / 6)
           );
         };
         if (
           ((a?.stop !== undefined && !a.error) || !committed(player)) &&
-          !agents.some(committed) &&
+          !agents.some((p) => committed(p)) &&
+          !buses.some((p) => committed(p, 9)) &&
           this.riders.every(
             (r) =>
               Math.abs(r.u - crossingU) > 3.4 &&
@@ -371,7 +396,12 @@ export class CycleTraffic {
         Math.abs(q - cycleAxis(u) - dir * 0.525) < 1.9
       )
         gap = Math.min(gap, aheadCar - 4.8);
+      // Brake before the tight turnaround instead of going from
+      // cruising speed to walking pace in a single simulation step.
+      const toEnd = dir > 0 ? ends[1] - r.u : r.u - ends[0];
+      const turnSpeed = (Math.PI * pathWidth * 0.25) / turnTime;
       const target = Math.min(
+        Math.sqrt(turnSpeed ** 2 + 3.4 * Math.max(0, toEnd - 0.09)),
         clamp(4.35 + (r.id % 3) * 0.22 - 7.5 * slope, 2.4, 5.7),
         Math.sqrt(1.7 / Math.max(0.001, Math.abs(curvature))),
         Math.sqrt(Math.max(0, 3.8 * gap)),
@@ -382,7 +412,10 @@ export class CycleTraffic {
       r.u += ds * Math.cos(r.yaw - matias.yaw);
       Object.assign(r, cycleLine(r.u, dir));
       r.travel += ds;
-      if (r.v >= previous - 0.04 * dt) r.crank += ds * 1.44;
+      if (r.v >= previous - 0.04 * dt) {
+        r.crank += ds * 1.44;
+        pedalling.add(r);
+      } else pedalling.delete(r);
       r.lean += clamp(
         Math.atan2(r.v * r.v * curvature, 9.81) - r.lean,
         -dt * 0.62,

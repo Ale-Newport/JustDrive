@@ -14,6 +14,7 @@ import {
 import { sackCurb } from "../core/parking.ts";
 import { schoolCrossing, schoolSetback } from "../core/saramago.ts";
 import { Traffic, applies } from "../core/traffic.ts";
+import { footstep } from "../core/walker-motion.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
 import { approach, venues } from "../core/venues.ts";
 import { patchGrip, type Patch } from "../core/surface.ts";
@@ -165,7 +166,14 @@ test("Refugio de Diego · el peatón espera a la segunda calzada y libera la pri
       assert.ok(school.requested.size <= 1);
       if (last) assert.ok(distance(last, person) < 0.05);
       last = person;
+      const shown = footstep(person, 3);
+      if (person.walking && person.progress !== 0.5 && person.progress !== 1) {
+        assert.ok(shown.progress > person.progress);
+        assert.ok(shown.progress <= (person.progress < 0.5 ? 0.5 : 1));
+        assert.ok(distance(person, shown) < 0.038);
+      }
       if (j >= 570 && j < 720) {
+        assert.equal(shown, person);
         assert.ok(!person.walking && school.requested.has(row.node));
         near(person.progress, 0.5);
         const { u, q } = dobleFrame(person);

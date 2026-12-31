@@ -10,6 +10,7 @@ import {
   archMedian,
 } from "./archivero.ts";
 import { parkingLevel, parkingWalks } from "./guillermo-parking.ts";
+import { walkLeg } from "./walker-motion.ts";
 import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 
 type Body = Pose & { v?: number; bus?: number };
@@ -153,23 +154,29 @@ class PairedCrossing {
         leg === 2
           ? { start: time + 14, direction: -direction, leg: 0 }
           : { start: time, direction, leg: leg + 1 };
-    return {
-      ...p,
-      walking: !!motion && motion.velocity > 0,
-      elevation: level(p),
-      progress: distance / length,
-      distanceWalked: distance,
-      crossingNode: asphalt ? node : undefined,
-      leg: {
-        length,
-        distance,
-        turn,
-        footway: asphalt ? undefined : node,
-        pace: motion && motion.velocity / pace,
-        stance: motion?.stance,
-        check: motion?.check,
-        gaze: motion?.gaze,
+    return walkLeg(
+      {
+        ...p,
+        walking: !!motion && motion.velocity > 0,
+        elevation: level(p),
+        progress: distance / length,
+        distanceWalked: distance,
+        crossingNode: asphalt ? node : undefined,
+        leg: {
+          length,
+          distance,
+          turn,
+          footway: asphalt ? undefined : node,
+          pace: motion && motion.velocity / pace,
+          stance: motion?.stance,
+          check: motion?.check,
+          gaze: motion?.gaze,
+        },
       },
-    };
+      length,
+      pace,
+      motion,
+      level,
+    );
   }
 }

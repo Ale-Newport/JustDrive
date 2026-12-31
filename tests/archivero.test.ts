@@ -24,6 +24,7 @@ import {
 } from "../core/profesor-road.ts";
 import { Bus, busBody, busPaths } from "../core/transit.ts";
 import { hullDistance, trafficModel } from "../core/contact.ts";
+import { footstep } from "../core/walker-motion.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
 import { schoolCrossing, schoolSetback } from "../core/saramago.ts";
 import { profesorRoute } from "../core/profesor-lanes.ts";
@@ -214,6 +215,13 @@ test("Archivero · un solo peatón espera dos veces, libera las dos calzadas en 
         const { u } = frame(person, archAxis);
         assert.ok(Math.abs(u - initial.station) < 1e-6);
         assert.equal(person.elevation, archLevel(person));
+        const shown = footstep(person, 3);
+        assert.equal(shown.elevation, archLevel(shown));
+        if (!person.walking) assert.equal(shown, person);
+        else if (person.progress < 0.99) {
+          assert.ok(shown.leg!.distance > person.leg!.distance);
+          assert.ok(shown.leg!.distance <= person.leg!.length);
+        }
         const h = (x: number, z: number) => net.height(x, z);
         const support = crossingGround(person, h, h(person.x, person.z))!;
         assert.ok(Math.abs(support(0, 0) - person.elevation!) < 1e-7);

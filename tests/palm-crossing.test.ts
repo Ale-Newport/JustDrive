@@ -14,6 +14,7 @@ import {
   schoolArea,
   schoolContact,
 } from "../core/saramago.ts";
+import { footstep } from "../core/walker-motion.ts";
 import { SchoolCrossings } from "../core/school-crossings.ts";
 import { riseAxis, riseRow } from "../core/pirez-rise.ts";
 import {
@@ -248,6 +249,17 @@ test("Alférez · un único peatón encadena las dos calzadas y deja libre la pr
         served.push(people.palmOccupied ? upper : lower);
       if (person.steps) {
         if (!steps) transfers++;
+        const elapsed = person.progress * transferTime;
+        const expected = linkWalker(elapsed + 3 / 120, person.steps.up);
+        const shown = footstep(person, 3);
+        assert.ok(distance(expected, shown) < 1e-8);
+        assert.ok(
+          Math.abs(expected.distanceWalked! - shown.distanceWalked!) < 1e-8,
+        );
+        if (expected.steps)
+          assert.ok(
+            Math.abs(expected.steps.fraction - shown.steps!.fraction) < 1e-8,
+          );
         assert.ok(!people.requested.has(upper) && !people.requested.has(lower));
         assert.ok(!people.palmOccupied && !people.riseOccupied);
       }

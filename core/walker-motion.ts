@@ -9,9 +9,35 @@ type Advance = {
   remaining: number;
   length: number;
   curve?: (distance: number) => Pose;
-  level?: (pose: Pose) => number;
+  level?: (pose: Pose) => number | undefined;
 };
-const pending = new WeakMap<Walker, Advance>();
+type Path = (elapsed: number) => Walker;
+const pending = new WeakMap<Walker, Advance | Path>();
+
+// Stairs and offset refuges have their own stride and height functions.
+// Evaluate the authorised leg again, including changes in foot support.
+export function walkPath(person: Walker, path: Path) {
+  if (person.walking) pending.set(person, path);
+  return person;
+}
+
+export function walkLeg(
+  person: Walker,
+  length: number,
+  speed: number,
+  motion?: { velocity: number; target?: number },
+  level?: Advance["level"],
+) {
+  const limit = Math.min(length, motion?.target ?? length);
+  return walkSegment(
+    person,
+    motion?.velocity ?? speed,
+    limit - person.progress * length,
+    length,
+    undefined,
+    level,
+  );
+}
 
 export function walkSegment(
   person: Walker,
@@ -39,6 +65,7 @@ export function footstep(person: Walker, tick: number): Walker {
   if (!step || !person.walking) return person;
   const next = pending.get(person);
   if (!next) return person;
+  if (typeof next === "function") return next(step / 120);
   const { speed, remaining, length, curve, level } = next;
   const d = Math.min(remaining, (speed * step) / 120);
   const distanceWalked = person.distanceWalked! + d;

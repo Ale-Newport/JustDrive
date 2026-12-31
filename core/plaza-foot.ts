@@ -3,6 +3,7 @@ import survey from "./reina-oeste.json";
 import { at } from "./light-frame.ts";
 import type { Walker } from "./crossing.ts";
 import type { Pose } from "./network.ts";
+import { walkLeg } from "./walker-motion.ts";
 import { walkMotion, type WalkTrip } from "./walk-motion.ts";
 
 // The outer ends of the two short zebras face the post box and the
@@ -60,20 +61,25 @@ export function plazaApproach(
     if (leaving) trip.out = undefined;
     return;
   }
-  return {
-    ...at(motion.distance, 0, pose),
-    walking: motion.velocity > 0,
-    progress: motion.distance / length,
-    distanceWalked: motion.distance,
-    leg: {
-      length,
-      distance: motion.distance,
-      turn: leaving ? 0 : path.turn,
-      footway: path.node,
-      pace: motion.velocity / speed,
-      gaze: motion.gaze,
-      stance: motion.stance,
-      check: motion.check,
+  return walkLeg(
+    {
+      ...at(motion.distance, 0, pose),
+      walking: motion.velocity > 0,
+      progress: motion.distance / length,
+      distanceWalked: motion.distance,
+      leg: {
+        length,
+        distance: motion.distance,
+        turn: leaving ? 0 : path.turn,
+        footway: path.node,
+        pace: motion.velocity / speed,
+        gaze: motion.gaze,
+        stance: motion.stance,
+        check: motion.check,
+      },
     },
-  };
+    length,
+    speed,
+    motion,
+  );
 }

@@ -12,7 +12,13 @@ import {
 } from "../core/vehicle.ts";
 import { hullContact, vehicleContact } from "../core/contact.ts";
 import { Traffic } from "../core/traffic.ts";
-import { RainLesson, riderSize } from "../core/cycling.ts";
+import { footstep } from "../core/walker-motion.ts";
+import {
+  CycleTraffic,
+  riderStep,
+  RainLesson,
+  riderSize,
+} from "../core/cycling.ts";
 import {
   arenaSite,
   arenaPaint,
@@ -146,6 +152,57 @@ test("Las doce carrocerías tocan los bordillos, pueden pasar por el rebaje y ca
       for (let n = 55; n < 330; n += 10)
         assert.equal(arenaCurb(vehicle(i, pose(n, 1.56 * k))), undefined);
     }
+});
+test("Matías · el paso central espera a la parte trasera de la guagua y concede la vuelta después de la pausa", () => {
+  const sim = new CycleTraffic();
+  const observer = pose(crossingU - 25, -22);
+  const bus = pose(crossingU + 6, 1.3);
+  const crossings: number[] = [];
+  let moving = false;
+  for (let n = 0; n < 30 * 83; n++) {
+    sim.tick(net, 1 / 30, n / 30, observer, [], 1, n < 160 ? [bus] : []);
+    const a = sim.person;
+    if (n >= 45 && n < 160) {
+      assert.ok(a && !a.walking);
+      assert.equal(footstep(a, 3), a);
+    }
+    if (a?.walking && !moving) {
+      crossings.push(Math.sign(Math.sin(a.yaw - matias.yaw)));
+      const b = footstep(a, 3);
+      assert.ok(b.progress > a.progress && b.progress - a.progress < 0.003);
+    }
+    moving = !!a?.walking;
+    if (!a) continue;
+    for (let i = 0; i < 4; i++)
+      for (const r of sim.riders)
+        assert.equal(
+          hullContact(riderStep(r, i), riderSize, footstep(a, i), {
+            length: 0.39,
+            width: 0.46,
+          }),
+          undefined,
+        );
+  }
+  assert.deepEqual(crossings, [-1, 1, -1]);
+});
+test("Matías · la bici frena antes de girar y rueda entre decisiones sin alterar la trayectoria guardada", () => {
+  const sim = new CycleTraffic(),
+    eye = pose(515, -22);
+  let speed = 0,
+    turned = false;
+  for (let i = 0; i < 30 * 38; i++) {
+    sim.tick(net, 1 / 30, i / 30, eye, [], 3);
+    const a = sim.riders.find((r) => r.id === 6)!;
+    const before = { ...a };
+    if (i) assert.ok(Math.abs(a.v - speed) <= 3.1 / 30 + 1e-8);
+    speed = a.v;
+    const next = riderStep(a, i * 4 + 3);
+    if (speed > 0.4) assert.ok(next.travel > a.travel);
+    assert.deepEqual(a, before);
+    if (a.turn !== undefined) assert.ok(speed < 0.55);
+    if (a.dir === -1) turned = true;
+  }
+  assert.ok(turned);
 });
 test("Dos ciclistas ceden el paso con lluvia, esperan en ambos sentidos y arrancan tras el peatón", () => {
   const start = arenaSite(net)!;
