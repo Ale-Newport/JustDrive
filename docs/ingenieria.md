@@ -1742,6 +1742,49 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Medir las plazas bajo las palmeras de Guillermo
+
+El [ajuste de las divisiones](../geo/guillermo_bays.py) utiliza `.cache/guillermo-acceso.jpg` de la [serie del parque](#comparar-la-geometría-con-tres-vuelos). La comparación de pintura y bordillo no necesita acceso a la ortofoto una vez generado [el fichero de medidas](../core/guillermo-bays.json). Cada fila guarda metros al este y al sur de la esquina de la imagen, ángulo en radianes y número de muestras aceptadas. El umbral es diez de las 46 muestras por línea. Se comparan diecisiete orientaciones y trece desplazamientos por cada uno de los veinte puntos iniciales.
+
+```sh
+.venv/bin/python geo/guillermo_bays.py --check
+node --import tsx --test tests/guillermo-parking.test.ts tests/pilar.test.ts tools/guillermo-mesh.test.mjs
+```
+
+Con Vite en el puerto 5173, la vista elevada muestra la unión del retorno con el tramo `76372`. Las dos últimas cámaras ejecutan las sondas en sectores completos. Repetir con `--night --rain` y con `--low` en sesiones separadas.
+
+```sh
+node tools/park-front.mjs --saramago --jpeg diegoPilarPasilloPalmas diegoPilarPasilloAcera diegoPilarPasilloPlazas diegoPilarPasillosPlan diegoPilarDonantePlan
+```
+
+## Medir el horizonte y el tráfico lejano
+
+La [prueba del relieve](../tools/horizon-study.mjs) carga dos revisiones del código y los mismos datos del mundo desde la raíz actual. La referencia se extrae en un directorio nuevo bajo `.cache` para resolver las mismas dependencias. Se necesita el historial local con la revisión de referencia.
+
+```sh
+ref=$(mktemp -d .cache/relieve-XXXXXX)
+git archive 378f825 -- core apps/web tests/network-fixture.ts package.json | tar -xf - -C "$ref"
+node --import tsx tools/horizon-study.mjs "$ref"
+node --import tsx --test tests/horizon.test.ts tests/terrain.test.ts tests/circuits.test.ts
+```
+
+Se cargan las cuatro teselas de 5 m `6-1`, `6-2`, `7-2` y `7-1`. Se comparan `residentHeight` y `groundHeight` sobre 200.000 posiciones deterministas repartidas entre la isla y la capital. Para cada uno de los cuatro puntos de observación se preparan las texturas iniciales y se alterna la posición 52 m hacia el este y de vuelta. Se alterna también el orden de las revisiones. Se comprueba cada textura completa. De los catorce panoramas de cada lugar, los tres primeros sirven de calentamiento. Las 352 llamadas restantes por versión y lugar dan los percentiles de lote. El recuento de consultas se hace aparte, sin el contador en el tramo cronometrado.
+
+Las 1.024 direcciones siguen ocupando las mismas posiciones de la textura. Se calculan 32 por lote, separadas por un ángulo de 11,25 grados. Así cada lote incluye tanto direcciones al océano como direcciones que atraviesan la isla. El primer panorama se completa de una vez. La caché de la última tesela se invalida al instalar o descargar datos.
+
+La posición de cada coche lejano se reutiliza solo para dibujarlo. La caché se rehace al cambiar de tramo o de sentido. Los agentes activos y las consultas que conservan resultados reciben posiciones independientes. Para observar las asignaciones del dibujo con la [sonda de memoria](../tools/route-memory.mjs), compilar la web y ejecutar cada medición por separado con Electron.
+
+```sh
+npm run build
+node tools/benchmark-desktop.mjs --gc23-south --night --trace-frames --trace-programs --trace-memory
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-memory
+node --test tools/route-memory.test.mjs tools/high-routes.test.mjs
+```
+
+El registro `memoryTrace` marca la ventana en el reloj del recorrido. La ventana prevista en la GC-23 va de 7,5 a 14,8 s y en los recorridos urbanos largos de 44,5 a 56 s. Chromium muestrea cada 128 KiB en promedio, incluyendo objetos recogidos. Las asignaciones se acumulan en bytes y la atribución a `distant` incluye hasta seis niveles de llamadas. Las recogidas y los tiempos de ejecución pertenecen al proceso y al hilo de la marca de la página. Iniciar y detener la sonda puede bloquear ese hilo. Por ello `high-routes.mjs` rechaza estos registros al construir el informe de fluidez.
+
+Para medir por separado la construcción de la tabla de distancias entre calzadas, ejecutar `node --expose-gc --import tsx tools/study-halves.mjs`. La [prueba de separación](pruebas.md#primera-consulta-de-separación-de-calzadas) limita el cronómetro a la primera consulta y a una serie de cien mil consultas posteriores.
+
 ## Medir las esquinas compartidas de las fachadas
 
 [Batch](../apps/web/world.ts) emite cada rectángulo como dos triángulos. [La compactación](../apps/web/pack-panels.ts) busca las dos esquinas repetidas de la diagonal. Compara los valores numéricos de todos los atributos de esas esquinas. Conserva separadas las normales diferentes, los límites del revoco, los cristales de distintas habitaciones y los cambios de material. Los ceros con signo opuesto se consideran iguales. Se conserva el orden de los triángulos y la precisión de las posiciones.

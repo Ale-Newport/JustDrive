@@ -1,0 +1,706 @@
+{
+  "reference": "378f825",
+  "compared": 400000,
+  "panoramas": 56,
+  "measured": 11,
+  "framesPerUpdate": 32,
+  "sites": [
+    {
+      "site": "Escaleritas",
+      "x": 46416.81,
+      "z": 11166,
+      "eye": 148.59087000000005,
+      "prior": {
+        "reads": [
+          4033,
+          4245,
+          4685,
+          5390,
+          6458,
+          8083,
+          10728,
+          12313,
+          12313,
+          12520,
+          12957,
+          13667,
+          13844,
+          13147,
+          12706,
+          12495,
+          12495,
+          11463,
+          8902,
+          7287,
+          6209,
+          5501,
+          5063,
+          4855,
+          4855,
+          5063,
+          5501,
+          6052,
+          5390,
+          4685,
+          4245,
+          4033
+        ],
+        "minReads": 4033,
+        "maxReads": 13844,
+        "totalReads": 261183,
+        "medianTotalMs": 23.2803,
+        "medianMs": 0.6833,
+        "p95Ms": 1.1558,
+        "peakMs": 1.3067
+      },
+      "current": {
+        "reads": [
+          8173,
+          8170,
+          8174,
+          8172,
+          8173,
+          8173,
+          8173,
+          8170,
+          8165,
+          8160,
+          8158,
+          8156,
+          8155,
+          8155,
+          8151,
+          8150,
+          8150,
+          8150,
+          8153,
+          8157,
+          8154,
+          8153,
+          8154,
+          8156,
+          8160,
+          8160,
+          8162,
+          8164,
+          8168,
+          8170,
+          8171,
+          8173
+        ],
+        "minReads": 8150,
+        "maxReads": 8174,
+        "totalReads": 261183,
+        "medianTotalMs": 10.8495,
+        "medianMs": 0.3371,
+        "p95Ms": 0.3591,
+        "peakMs": 0.5807
+      }
+    },
+    {
+      "site": "Doctor Juan Díaz Rodríguez",
+      "x": 46405.71,
+      "z": 11765,
+      "eye": 148.13939999999988,
+      "prior": {
+        "reads": [
+          4039,
+          4250,
+          4689,
+          5400,
+          6463,
+          8091,
+          10728,
+          12237,
+          12237,
+          12450,
+          12888,
+          13597,
+          13837,
+          13145,
+          12706,
+          12494,
+          12494,
+          11674,
+          9184,
+          7575,
+          6490,
+          5780,
+          5342,
+          5130,
+          5130,
+          5342,
+          5780,
+          6207,
+          5400,
+          4689,
+          4250,
+          4039
+        ],
+        "minReads": 4039,
+        "maxReads": 13837,
+        "totalReads": 263757,
+        "medianTotalMs": 24.2614,
+        "medianMs": 0.729,
+        "p95Ms": 1.1677,
+        "peakMs": 1.454
+      },
+      "current": {
+        "reads": [
+          8249,
+          8246,
+          8248,
+          8249,
+          8252,
+          8251,
+          8250,
+          8248,
+          8250,
+          8250,
+          8246,
+          8246,
+          8240,
+          8238,
+          8238,
+          8240,
+          8237,
+          8233,
+          8232,
+          8232,
+          8236,
+          8233,
+          8235,
+          8233,
+          8233,
+          8238,
+          8240,
+          8244,
+          8246,
+          8248,
+          8247,
+          8249
+        ],
+        "minReads": 8232,
+        "maxReads": 8252,
+        "totalReads": 263757,
+        "medianTotalMs": 13.3564,
+        "medianMs": 0.4126,
+        "p95Ms": 0.4457,
+        "peakMs": 0.6397
+      }
+    },
+    {
+      "site": "Pintor Felo Monzón",
+      "x": 45470.96,
+      "z": 11406,
+      "eye": 205.93501999999998,
+      "prior": {
+        "reads": [
+          4538,
+          4749,
+          5185,
+          5894,
+          6968,
+          8586,
+          11166,
+          12282,
+          12282,
+          12492,
+          12929,
+          13637,
+          13739,
+          13035,
+          12595,
+          12385,
+          12385,
+          11524,
+          9015,
+          7404,
+          6326,
+          5615,
+          5177,
+          4964,
+          4964,
+          5177,
+          5615,
+          6279,
+          5894,
+          5185,
+          4749,
+          4538
+        ],
+        "minReads": 4538,
+        "maxReads": 13739,
+        "totalReads": 267273,
+        "medianTotalMs": 23.5282,
+        "medianMs": 0.7108,
+        "p95Ms": 1.1385,
+        "peakMs": 1.2754
+      },
+      "current": {
+        "reads": [
+          8356,
+          8363,
+          8355,
+          8356,
+          8355,
+          8352,
+          8355,
+          8357,
+          8354,
+          8350,
+          8347,
+          8347,
+          8344,
+          8342,
+          8345,
+          8338,
+          8342,
+          8346,
+          8345,
+          8344,
+          8346,
+          8349,
+          8351,
+          8353,
+          8359,
+          8360,
+          8364,
+          8360,
+          8361,
+          8359,
+          8360,
+          8358
+        ],
+        "minReads": 8338,
+        "maxReads": 8364,
+        "totalReads": 267273,
+        "medianTotalMs": 12.7943,
+        "medianMs": 0.3947,
+        "p95Ms": 0.4397,
+        "peakMs": 0.6829
+      }
+    },
+    {
+      "site": "Hoya del Enamorado",
+      "x": 45820.80854166914,
+      "z": 11352.769038219834,
+      "eye": 169.32382916661723,
+      "prior": {
+        "reads": [
+          4355,
+          4568,
+          5006,
+          5716,
+          6787,
+          8406,
+          11016,
+          12287,
+          12287,
+          12498,
+          12937,
+          13643,
+          13780,
+          13074,
+          12636,
+          12424,
+          12424,
+          11514,
+          8993,
+          7377,
+          6299,
+          5589,
+          5152,
+          4939,
+          4939,
+          5152,
+          5589,
+          6218,
+          5716,
+          5006,
+          4568,
+          4355
+        ],
+        "minReads": 4355,
+        "maxReads": 13780,
+        "totalReads": 265250,
+        "medianTotalMs": 25.0611,
+        "medianMs": 0.751,
+        "p95Ms": 1.2469,
+        "peakMs": 1.5214
+      },
+      "current": {
+        "reads": [
+          8295,
+          8295,
+          8296,
+          8296,
+          8294,
+          8295,
+          8293,
+          8293,
+          8290,
+          8292,
+          8284,
+          8284,
+          8280,
+          8278,
+          8281,
+          8284,
+          8279,
+          8279,
+          8277,
+          8279,
+          8283,
+          8283,
+          8292,
+          8288,
+          8289,
+          8293,
+          8296,
+          8296,
+          8299,
+          8296,
+          8296,
+          8295
+        ],
+        "minReads": 8277,
+        "maxReads": 8299,
+        "totalReads": 265250,
+        "medianTotalMs": 14.1308,
+        "medianMs": 0.4345,
+        "p95Ms": 0.49,
+        "peakMs": 0.6968
+      }
+    }
+  ],
+  "current": "5a39ca3",
+  "machine": "Apple M2 Max",
+  "node": "26.13.1",
+  "allocations": {
+    "launch": "GC-23 Escaleritas",
+    "condition": "Alta, noche, lluvia de 3 mm, tráfico alto",
+    "sampleIntervalBytes": 131072,
+    "observations": [
+      {
+        "commit": "378f825",
+        "launch": "new",
+        "markMs": 7578.3,
+        "traceEndMs": 14868.0,
+        "sampledMiB": 1907.8,
+        "distantMiB": 313.6,
+        "minorGC": 66,
+        "maxFunctionCallMs": 12.68,
+        "peakInstrumentedFrame": {
+          "startMs": 15434.9,
+          "ms": 49.8
+        }
+      },
+      {
+        "commit": "378f825",
+        "launch": "reuse",
+        "markMs": 7575.9,
+        "traceEndMs": 14867.1,
+        "sampledMiB": 1966.3,
+        "distantMiB": 314.4,
+        "minorGC": 65,
+        "maxFunctionCallMs": 11.231,
+        "peakInstrumentedFrame": {
+          "startMs": 15451.5,
+          "ms": 48.6
+        }
+      },
+      {
+        "commit": "5a39ca3",
+        "launch": "new",
+        "markMs": 7571.9,
+        "traceEndMs": 14859.7,
+        "sampledMiB": 1547.5,
+        "distantMiB": 56.8,
+        "minorGC": 53,
+        "maxFunctionCallMs": 11.922,
+        "peakInstrumentedFrame": {
+          "startMs": 15443.3,
+          "ms": 41.7
+        }
+      },
+      {
+        "commit": "5a39ca3",
+        "launch": "reuse",
+        "markMs": 7576.6,
+        "traceEndMs": 14866.6,
+        "sampledMiB": 1528.8,
+        "distantMiB": 53.9,
+        "minorGC": 52,
+        "maxFunctionCallMs": 11.829,
+        "peakInstrumentedFrame": {
+          "startMs": 15451.7,
+          "ms": 49.9
+        }
+      }
+    ]
+  },
+  "confirmation": {
+    "commit": "4971466",
+    "revision": "index-B99_IorU",
+    "previous": "378f825",
+    "allocations": [
+      {
+        "route": "Escaleritas",
+        "launch": "new",
+        "startMs": 7580.7,
+        "endMs": 14891.4,
+        "totalMiB": 1546.8,
+        "distantMiB": 49.3,
+        "events": {
+          "MinorGC": {
+            "count": 54,
+            "longest": [
+              {
+                "ms": 8148.154,
+                "durationMs": 0.857,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 7672.119,
+                "durationMs": 0.828,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 8297.122,
+                "durationMs": 0.815,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 13940.552,
+                "durationMs": 0.811,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 12472.153,
+                "durationMs": 0.794,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 2626,
+            "longest": [
+              {
+                "ms": 14327.511,
+                "durationMs": 9.709,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 12725.028,
+                "durationMs": 9.585,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14059.078,
+                "durationMs": 9.576,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14317.767,
+                "durationMs": 9.534,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 8517.414,
+                "durationMs": 9.148,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        },
+        "peakInstrumentedFrame": {
+          "startMs": 15459.4,
+          "ms": 49.7
+        }
+      },
+      {
+        "route": "Escaleritas",
+        "launch": "reuse",
+        "startMs": 7572.4,
+        "endMs": 14875.2,
+        "totalMiB": 1569.8,
+        "distantMiB": 49.1,
+        "events": {
+          "MinorGC": {
+            "count": 55,
+            "longest": [
+              {
+                "ms": 8970.68,
+                "durationMs": 0.856,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 7664.598,
+                "durationMs": 0.823,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 13364.776,
+                "durationMs": 0.802,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 8857.726,
+                "durationMs": 0.79,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 8445.124,
+                "durationMs": 0.782,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 2617,
+            "longest": [
+              {
+                "ms": 13116.738,
+                "durationMs": 9.671,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 9315.781,
+                "durationMs": 9.119,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14516.751,
+                "durationMs": 8.997,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14115.56,
+                "durationMs": 8.947,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 14717.092,
+                "durationMs": 8.888,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        },
+        "peakInstrumentedFrame": {
+          "startMs": 15433.7,
+          "ms": 48.2
+        }
+      },
+      {
+        "route": "Pintor Felo Monzón",
+        "launch": "new",
+        "startMs": 44584.9,
+        "endMs": 56094.4,
+        "totalMiB": 2717.6,
+        "distantMiB": 77.4,
+        "events": {
+          "MinorGC": {
+            "count": 92,
+            "longest": [
+              {
+                "ms": 52230.957,
+                "durationMs": 0.839,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 44642.927,
+                "durationMs": 0.683,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 52693.284,
+                "durationMs": 0.66,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 52109.866,
+                "durationMs": 0.658,
+                "type": "MinorGC"
+              },
+              {
+                "ms": 48546.461,
+                "durationMs": 0.647,
+                "type": "MinorGC"
+              }
+            ]
+          },
+          "MajorGC": {
+            "count": 0,
+            "longest": []
+          },
+          "FunctionCall": {
+            "count": 4115,
+            "longest": [
+              {
+                "ms": 52793.763,
+                "durationMs": 11.91,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 52760.089,
+                "durationMs": 11.874,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 56018.761,
+                "durationMs": 11.562,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 47177.094,
+                "durationMs": 11.505,
+                "type": "FunctionCall"
+              },
+              {
+                "ms": 52235.442,
+                "durationMs": 11.169,
+                "type": "FunctionCall"
+              }
+            ]
+          }
+        },
+        "peakInstrumentedFrame": {
+          "startMs": 57018.2,
+          "ms": 50.1
+        }
+      }
+    ],
+    "sites": [
+      {
+        "site": "Escaleritas",
+        "beforeP95Ms": 1.2573,
+        "afterP95Ms": 0.4398
+      },
+      {
+        "site": "Doctor Juan Díaz Rodríguez",
+        "beforeP95Ms": 1.4638,
+        "afterP95Ms": 0.6703
+      },
+      {
+        "site": "Pintor Felo Monzón",
+        "beforeP95Ms": 1.2514,
+        "afterP95Ms": 0.548
+      },
+      {
+        "site": "Hoya del Enamorado",
+        "beforeP95Ms": 1.4408,
+        "afterP95Ms": 0.6578
+      }
+    ]
+  }
+}

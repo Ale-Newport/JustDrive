@@ -1116,6 +1116,20 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Plazas bajo las palmeras de Guillermo Santana Rivero
+
+La fila exterior del aparcamiento de Hoya del Enamorado sigue una curva de **19 plazas** entre la calle y el pasillo. La fila central se prolonga cinco plazas hacia el sur. En estas 24 plazas nuevas hay 13 coches estacionados. La separación de las marcas y el ángulo de los coches cambian a lo largo de la curva.
+
+![Vista elevada con las plazas bajo las palmeras, el separador central y el paso entre las dos filas](media/guillermo-curva-54.jpg)
+
+En la [medición de la fila exterior](../geo/guillermo_bays.py) se parte de veinte puntos aproximados sobre la ortofoto PNOA de máxima actualidad, solicitada a 10 cm por píxel. Para ajustar el ángulo y el desplazamiento de cada línea se compara la intensidad del eje con la de dos franjas a 24 cm de cada lado. Trece líneas tienen al menos diez muestras con contraste suficiente. Las otras siete conservan la estimación inicial por falta de señal. Los vuelos de 2018 y 2021 muestran vehículos, pero no permiten verificar toda la pintura actual. Las cinco plazas centrales adicionales prolongan el arco del separador existente. Su reparto es aproximado.
+
+La acera tiene 62,56 m de borde junto a la calle, 49,16 m al fondo de las plazas y 132,20 m de perímetro al incluir los retornos. En el extremo sur se une al pavimento de la calle en el metro 24 del tramo `76372`. Las posiciones de los árboles proceden de los nodos OSM `7395805632` a `7395805634`. Las copas, los alcorques y la especie son estimaciones visuales. La profundidad de 5,18 m, el resalto de 13,5 cm, el material y la ocupación de las plazas son decisiones del modelo pendientes de medición local.
+
+![Acera, alcorques y coches en la fila exterior, mirando hacia los portales](media/guillermo-palmas-54.jpg)
+
+La [vista nocturna con lluvia](media/guillermo-lluvia-54.jpg) utiliza la misma cámara. Las [pruebas de contacto y frenada](pruebas.md#frenada-en-curva-en-los-dos-pasillos-de-guillermo) comprueban el espacio entre las carrocerías, el apoyo de las ruedas y la aproximación al paso peatonal desde ambos pasillos. Siguen abiertos el encuentro con el talud al sur y el trazado de la acera de la esquina de la fachada.
+
 ### Fachada curva de Guillermo Santana Rivero
 
 Desde el paso interior del aparcamiento se ven **tres portales y cinco plantas**. El edificio se apoya en una huella de 152 vértices. En la curva, los tramos son tan cortos que la regla general de 2,80 m por vano dejaba la fachada casi ciega. Ahora los 31 paños comprendidos entre los vértices 87 y 118 comparten las cotas de los pisos. La entrada de cada cuerpo se retranquea 36 cm para mantener el umbral y los tiradores fuera de la acera.

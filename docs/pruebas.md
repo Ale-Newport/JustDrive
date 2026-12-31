@@ -1,5 +1,89 @@
 # Validación de JustDrive
 
+## Alta con el nuevo cálculo del horizonte y el tráfico lejano
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-54.json) `index-B99_IorU` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia inicial de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-53.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120,01 | 119,75 | 10,4 ms | 10,4 ms | 0 | 2 |
+| Escaleritas · repetición | 120 | 119,76 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,02 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Hoya del Enamorado · noche | 120 | 118,79 | 10,3 ms | 12,8 ms | 0 | 0 |
+| Pintor Felo Monzón · noche | 115,2 | 100 | 16,9 ms | 26,6 ms | 107 | 0 |
+| Hoya del Enamorado · atardecer | 97,16 | 66,85 | 18,5 ms | 29,2 ms | 499 | 2 |
+| Pintor Felo Monzón · atardecer | 119,74 | 110,26 | 10,4 ms | 24,8 ms | 15 | 0 |
+
+En 342,112 s se registraron **114,16 FPS de media y 66,85 en el peor segundo**. De 39.056 intervalos, 621 (1,59 %) superaron 16,77 ms. Ninguno superó 33,43 ms. El intervalo máximo fue de 29,2 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+**Queda pendiente mantener la cadencia en las tres zonas.** En esta serie, las cuatro salidas cortas de la GC-23 quedaron dentro del presupuesto y desaparecieron los dos excesos de Escaleritas. Hoya de noche también cumplió. La media del conjunto bajó de 119,98 a 114,16 FPS y el peor segundo de 115,3 a 66,85 FPS. El máximo subió de 25,9 a 29,2 ms. Se conservan las regresiones de las tres últimas salidas.
+
+- En Felo de noche, a partir de los 41,31 s se observan intervalos de más de 20 ms. El peor segundo empezó a los 55,83 s y el máximo llegó a los 64,67 s. Hubo 107 excesos en 88 m.
+- En Hoya al atardecer, 499 intervalos sobrepasaron el presupuesto. El peor segundo empezó a los 11,41 s. El máximo llegó a los 11,79 s y el segundo pico, de 26,9 ms, a los 23,47 s. Una lectura puntual durante la prueba mostró actividad de otros procesos y ninguna advertencia térmica registrada. Sin una comparación controlada no se puede atribuir la caída a la carga externa o a un cambio concreto del juego.
+- En Felo al atardecer, el peor segundo empezó a los 36,97 s. Los dos picos de 24,8 y 24,4 ms se concentraron entre los 40,01 y los 40,52 s.
+
+Como referencia adicional, una segunda tanda anterior con `index-DlBbtb7Q` había dado tres excesos en 41.143 intervalos, con un máximo de 29,8 ms. Uno se produjo al repetir el sentido norte de la GC-23 y dos en Hoya al atardecer. Los resultados de la tabla proceden de una sola tanda por revisión, sin seleccionar el mejor arranque de cada sentido.
+
+### Relieve y tráfico lejano en la GC-23
+
+Se compararon [las revisiones `378f825` y `5a39ca3`](relieve-54.json) antes de incorporar las nuevas plazas de Guillermo. La primera mejora afecta al dibujo de los vehículos lejanos. En dos arranques de Escaleritas con la misma configuración se observó el hilo principal de Chromium entre los segundos 7,57 y 14,87 aproximadamente. El muestreo de asignaciones incluye objetos ya recogidos y atribuye a `distant` las pilas que contienen esa función entre el punto de asignación y sus seis llamantes inmediatos. La unidad es MiB asignados a lo largo de la captura. La memoria residente y la memoria de vídeo se miden por separado.
+
+| Perfil | Asignaciones atribuidas a `distant` | Total estimado | Recogidas menores | Máximo de `FunctionCall` |
+|---|---:|---:|---:|---:|
+| Nuevo | 313,6 → 56,8 MiB | 1.907,8 → 1.547,5 MiB | 66 → 53 | 12,680 → 11,922 ms |
+| Reutilizado | 314,4 → 53,9 MiB | 1.966,3 → 1.528,8 MiB | 65 → 52 | 11,231 → 11,829 ms |
+
+Las asignaciones atribuidas a los coches lejanos bajaron un 81,9 % y un 82,9 %. En la repetición aumentó el máximo de la llamada de JavaScript. Poco después de terminar la traza, hacia los 15,45 s, los máximos de imagen pasaron de 49,8 a 41,7 ms y de 48,6 a 49,9 ms respectivamente. El perfilador altera la cadencia y estos cuatro ensayos se excluyen de la serie en Alta. Tampoco permiten atribuir al recolector un tirón concreto de la versión normal.
+
+La segunda mejora reparte los rayos largos y cortos del horizonte y evita repetir la búsqueda de la última tesela de alturas. En Node 26.13.1 se comprobaron 400.000 consultas de altura y 56 panoramas completos. Los valores coincidieron exactamente. El número total de consultas por panorama se conservó. Los tiempos se refieren al cálculo en CPU de la textura de las montañas.
+
+| Lugar | Máximo de consultas por lote | p95 por lote | Mediana por panorama |
+|---|---:|---:|---:|
+| Escaleritas | 13.844 → 8.174 | 1,156 → 0,359 ms | 23,28 → 10,85 ms |
+| Doctor Juan Díaz Rodríguez | 13.837 → 8.252 | 1,168 → 0,446 ms | 24,26 → 13,36 ms |
+| Pintor Felo Monzón | 13.739 → 8.364 | 1,139 → 0,440 ms | 23,53 → 12,79 ms |
+| Hoya del Enamorado | 13.780 → 8.299 | 1,247 → 0,490 ms | 25,06 → 14,13 ms |
+
+El [método de comprobación](ingenieria.md#medir-el-horizonte-y-el-tráfico-lejano) separa estos tiempos del coste total de una imagen en Electron.
+
+Al repetir la comparación contra un árbol completo de `378f825` y la compilación final `4971466`, todas las alturas, texturas y cuentas por lote volvieron a coincidir con las esperadas. El p95 de Escaleritas fue de 1,257 frente a 0,440 ms. La [sonda de memoria integrada](ingenieria.md#medir-el-horizonte-y-el-tráfico-lejano) estimó 49,3 y 49,1 MiB para `distant` en los dos arranques de Escaleritas. En Felo de noche, entre 44,58 y 56,09 s, estimó 77,4 MiB y registró 92 recogidas menores. La mayor llamada de JavaScript duró 11,91 ms a los 52,79 s. El pico de 50,1 ms ocurrió después de la ventana, a los 57,02 s. Esta prueba tampoco explica por sí sola el descenso sostenido de la tanda ordinaria.
+
+### Primera consulta de separación de calzadas
+
+Se midió `Network.halves` en el acceso de Mogán del tramo `84198` con el mapa cargado. La [sonda de la separación](../tools/study-halves.mjs) utiliza una vista nueva de la red por ensayo y elimina la tabla de separaciones de esa vista. En [doce ejecuciones en Node 26.13.1](calzada-54.json) la tabla resultante contenía 5.266 tramos. La separación se redujo de 3,931 m a cero a lo largo del acceso en todas las ejecuciones.
+
+La primera construcción tardó 43,762 ms. La mediana de las once siguientes fue de 45,763 ms, frente a 2,82 ms para cien mil consultas con la tabla preparada. La mediana del aumento de memoria del montón antes de una recogida explícita fue de 32,91 MiB. Es una diferencia de dos lecturas del proceso. No representa el tamaño de la tabla. Esta prueba localiza un coste que supera el presupuesto de una imagen si se incurre en él durante la marcha. Falta medir en qué fase de cada salida se paga.
+
+### Frenada en curva en los dos pasillos de Guillermo
+
+Se ensayaron **192 aproximaciones con un peatón en movimiento** en el [aparcamiento de Hoya del Enamorado](palmas.md#plazas-bajo-las-palmeras-de-guillermo-santana-rivero). La [prueba de conducción](../tests/guillermo-parking.test.ts) combina las doce carrocerías, seco y mojado, dos desplazamientos de 30 cm a ambos lados del eje, dos curvas y dos retardos de frenada. El coche se sitúa a 11,20 m del nodo del segundo paso, a 1,85 m/s en primera y con las ruedas ya girando. Se inicia la marcha cuando la persona avanza por el enlace entre los pasos.
+
+El conductor simulado orienta el eje trasero hacia un punto 3,10 m por delante en el trazado. Con el centro de masa a 8,60 m del nodo empieza la cuenta del retardo. Después se aplica el 57 % de freno. El vehículo y el contacto con el bordillo se actualizan a 120 Hz. El peatón y las distancias entre las carrocerías se comprueban a 30 Hz. Para calcular el margen se proyecta la esquina delantera más adelantada sobre el eje del paso y se resta el semiancho de la línea.
+
+| Tramos | Retardo | Ensayos | Margen mínimo ante la línea | Invasiones | Mínimo al peatón | Mínimo al coche estacionado |
+|---|---:|---:|---:|---:|---:|---:|
+| 56622 a 56623 | 0,25 s | 48 | 1,642 m | 0 | 4,774 m | 2,284 m |
+| 188702 a 188703 | 0,25 s | 48 | 0,832 m | 0 | 4,444 m | 0,842 m |
+| 56622 a 56623 | 0,78 s | 48 | 0,775 m | 0 | 3,907 m | 2,284 m |
+| 188702 a 188703 | 0,78 s | 48 | −0,047 m | 4 | 3,566 m | 0,842 m |
+
+El peatón terminó de cruzar en los 192 ensayos y ninguna rueda alcanzó un bordillo. Con el retardo largo, cuatro coches del pasillo interior pisaron la línea hasta **4,69 cm**. El resultado depende del guion, la pendiente y los parámetros del vehículo. No determina una distancia de frenado segura en la calle. La prueba anterior de 144 encuentros en recta se conserva por separado, con ocho invasiones en el arranque tardío.
+
+### Apoyo de las ruedas en la curva de Guillermo
+
+Se revisaron 16.953 posiciones por escena en Chrome en Alta de día, Alta con lluvia de noche y Baja de día. La comprobación de Donante incluyó 215.699 posiciones en cada ajuste, entre ellas 236 apoyos de los 59 coches de la zona. Se usaron los triángulos del juego y las cotas del simulador. Los errores siguientes son diferencias internas y no miden la precisión de la reconstrucción frente al terreno real.
+
+| Elemento | Muestras por escena | Mayor diferencia vertical |
+|---|---:|---:|
+| Pintura de las filas centrales | 3.390 | 3,44 mm |
+| Pintura de la fila exterior | 2.520 | 3,28 mm |
+| Borde de la acera exterior | 338 | 4,88 mm |
+| Neumáticos de los diez coches de la fila exterior | 40 | 7,82 mm |
+| Neumáticos de los tres coches nuevos del arco central | 12 | 5,98 mm |
+
+En la ampliación inicial, la calzada automática atravesaba algunas divisiones y la diferencia de cota en la fila central alcanzó 47,8 mm. El primer extremo de la acera también tapaba una marca y provocaba un contacto en la aproximación anterior. Se ajustaron la transición al terreno, el retorno junto al paso y la inclinación transversal del bordillo. Tras la corrección, las doce carrocerías pasaron por 7.884 posiciones en el eje de 17 tramos sin contacto con los bordillos. Entre los nuevos coches y cualquier otro estacionado quedaron al menos 65,8 cm y el margen mínimo al carril fue de 41,4 cm. El neumático de prueba de 196 mm, centrado sobre una línea de 110 mm, pisa un 56,12 % de pintura y tiene menos adherencia con lluvia que en el asfalto contiguo.
+
 ## Alta con las entradas de los cruces preparadas
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-53.json) `index-DlBbtb7Q` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-52.json).

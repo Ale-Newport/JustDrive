@@ -1,0 +1,146 @@
+{
+  "model": "Apple M2 Max",
+  "node": "26.13.1",
+  "edges": 246763,
+  "first": {
+    "buildMs": 43.762,
+    "heapDelta": 33698112,
+    "retainedDelta": 679688,
+    "cachedMs": 3.466,
+    "count": 100000,
+    "near": 0,
+    "far": 3.931446294908452,
+    "segments": 5266,
+    "sum": 198538.03789274098
+  },
+  "medianWarm": {
+    "buildMs": 45.763,
+    "heapDelta": 34511440,
+    "retainedDelta": 91984,
+    "cachedMs": 2.82
+  },
+  "rest": [
+    {
+      "buildMs": 54.13,
+      "heapDelta": 13117128,
+      "retainedDelta": 75616,
+      "cachedMs": 2.82,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 47.272,
+      "heapDelta": 34502872,
+      "retainedDelta": 31552,
+      "cachedMs": 3.432,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 45.644,
+      "heapDelta": 36437152,
+      "retainedDelta": 37768,
+      "cachedMs": 2.511,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 45.763,
+      "heapDelta": 34511440,
+      "retainedDelta": 42160,
+      "cachedMs": 3.166,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 45.435,
+      "heapDelta": 35045248,
+      "retainedDelta": 49696,
+      "cachedMs": 3.229,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 45.332,
+      "heapDelta": 36434736,
+      "retainedDelta": 707936,
+      "cachedMs": 2.526,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 45.444,
+      "heapDelta": 28970320,
+      "retainedDelta": 710888,
+      "cachedMs": 2.078,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 53.236,
+      "heapDelta": 33453560,
+      "retainedDelta": 92992,
+      "cachedMs": 4.362,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 45.488,
+      "heapDelta": 37674536,
+      "retainedDelta": 691280,
+      "cachedMs": 2.561,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 46.97,
+      "heapDelta": 38503200,
+      "retainedDelta": 710800,
+      "cachedMs": 2.475,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    },
+    {
+      "buildMs": 55.31,
+      "heapDelta": 13607664,
+      "retainedDelta": 91984,
+      "cachedMs": 4.039,
+      "count": 100000,
+      "near": 0,
+      "far": 3.931446294908452,
+      "segments": 5266,
+      "sum": 198538.03789274098
+    }
+  ],
+  "code": "4971466"
+}
