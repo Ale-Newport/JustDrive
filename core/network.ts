@@ -1116,8 +1116,7 @@ export class Network {
   }
   // Timetable cars usually stay on one link for hundreds of frames. Reuse
   // its axis, but still evaluate the surveyed lane at the exact current t.
-  laneSampler(i: number) {
-    const axis = this.segment(i);
+  laneSampler(i: number, axis = this.segment(i)) {
     return (t: number, out: Pose) => {
       const pose = this.positionOn(axis, i, t, true, false, out);
       if (pose !== out) {

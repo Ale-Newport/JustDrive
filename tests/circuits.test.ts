@@ -210,3 +210,33 @@ test("la densidad baja usa menos coches de la misma flota", () => {
     assert.deepEqual([a.x, a.z], [b.x, b.z]);
   }
 });
+
+test("Cada límite de carga y cada relevo conserva el resultado del recorrido completo", () => {
+  const f = new Fleet(net, loops, 3, 42);
+  for (const [x, z] of [
+    [45820, 11408],
+    [45269, 11906],
+    [45513, 11270],
+    [46482, 10207],
+    [46405, 11765],
+    [49031, 22899],
+    [21007, 11427],
+  ]) {
+    const p = { x, z };
+    for (let i = 0; i < loops.count; i++) {
+      const d = loops.away(i, x, z);
+      assert.equal(loops.within(i, x, z, 950), d < 950);
+    }
+    f.near(p, new Set());
+    for (const id of f.ids()) {
+      for (const t of [0, 0.008, 1, 16, 30.5, 90, 600, 3599, -40, 1.5]) {
+        const reference = f.pose(id, t);
+        for (const radius of [300, 900]) {
+          const g = f.nearby(id, t, p, radius, radius === 900);
+          if (distance(reference, p) < radius) assert.ok(g);
+          if (g) assert.deepEqual(g, reference);
+        }
+      }
+    }
+  }
+});

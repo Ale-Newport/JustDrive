@@ -626,8 +626,8 @@ export class Traffic {
     const arrivals: Ghost[] = [];
     for (const id of fleet.ids()) {
       if (active.has(id)) continue;
-      const g = fleet.pose(id, time);
-      if (distance(g, p) < simulateRange) arrivals.push(g);
+      const g = fleet.nearby(id, time, p, simulateRange, false);
+      if (g && distance(g, p) < simulateRange) arrivals.push(g);
     }
     arrivals.sort((a, b) => distance(a, p) - distance(b, p));
     const follows = (g: Ghost) =>
@@ -683,6 +683,7 @@ export class Traffic {
     this.flowed = undefined;
     this.populate(p, time);
   }
+  private readonly visibleSlots = new Set<number>();
   // Cars of the fleet too far away to need the traffic model.
   // A view can pass its own frame buffer. Without it, return independent
   // snapshots, just as for cars about to enter the simulation.
@@ -690,11 +691,20 @@ export class Traffic {
     const res = frame ?? [];
     res.length = 0;
     if (!this.fleet) return res;
-    const active = new Set(this.agents.map((a) => a.slot));
+    const active = this.visibleSlots;
+    active.clear();
+    for (const a of this.agents) if (a.slot !== undefined) active.add(a.slot);
     for (const id of this.fleet.ids()) {
       if (active.has(id)) continue;
-      const g = this.fleet.pose(id, time, frame !== undefined);
+      const g = this.fleet.nearby(
+        id,
+        time,
+        p,
+        visibleRange,
+        frame !== undefined,
+      );
       if (
+        g &&
         Math.abs(g.x - p.x) < visibleRange &&
         Math.abs(g.z - p.z) < visibleRange &&
         distance(g, p) < visibleRange
@@ -1025,6 +1035,7 @@ export class Traffic {
       this.cycles.riders,
     );
     const buses = this.service.actors;
+    const roadUsers = [player, ...this.agents];
     this.harald.update(this.agents, dt, player);
     for (const a of this.agents) changeJunction(net, a);
     const crossroads = this.fleet && this.crossroads(player, playerEdge);
@@ -1849,7 +1860,9 @@ export class Traffic {
         )
           gap = Math.min(gap, d - 3.85);
       }
-      for (const b of [player, ...this.agents]) {
+      const headingX = Math.cos(a.yaw),
+        headingZ = Math.sin(a.yaw);
+      for (const b of roadUsers) {
         if (
           b === a ||
           !overlapsLevel(
@@ -1907,8 +1920,8 @@ export class Traffic {
           );
         const dx = b.x - a.x,
           dz = b.z - a.z,
-          along = dx * Math.cos(a.yaw) + dz * Math.sin(a.yaw),
-          across = dz * Math.cos(a.yaw) - dx * Math.sin(a.yaw);
+          along = dx * headingX + dz * headingZ,
+          across = dz * headingX - dx * headingZ;
         // The stadium crossing is mid-edge. Keep its exit clear if a
         // standing queue would trap the following car across the stripes.
         if (

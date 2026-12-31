@@ -18,7 +18,13 @@ type Track = {
   target: number;
   // Position in the timetable at time zero.
   phase: number;
-  preview?: { car: Ghost; place: ReturnType<Network["laneSampler"]> };
+  preview?: {
+    car: Ghost;
+    place: ReturnType<Network["laneSampler"]>;
+    x: number;
+    z: number;
+    reach: number;
+  };
 };
 export type Ghost = Pose & {
   slot: number;
@@ -80,10 +86,11 @@ export class Fleet {
   // Keep the circuits around the player in memory.
   near(p: Point, active: Set<number>) {
     for (let id = 0; id < this.size; id++) {
-      const away = this.loops.away(id, p.x, p.z);
       if (this.tracks.has(id)) {
-        if (away > dropRange && !active.has(id)) this.tracks.delete(id);
-      } else if (away < loadRange) this.tracks.set(id, this.track(id));
+        if (!active.has(id) && this.loops.away(id, p.x, p.z) > dropRange)
+          this.tracks.delete(id);
+      } else if (this.loops.within(id, p.x, p.z, loadRange))
+        this.tracks.set(id, this.track(id));
     }
   }
   ids() {
@@ -95,12 +102,36 @@ export class Fleet {
   // Only the renderer may borrow the preview until the next frame. Cars
   // handed to the simulation and callers keeping a snapshot own their pose.
   pose(id: number, time: number, borrow = false): Ghost {
+    return this.locate(id, time, borrow)!;
+  }
+  // The same lookup serves the preview and the one-second transfer to
+  // physical traffic. Never let a borrowed pose escape into simulation.
+  nearby(
+    id: number,
+    time: number,
+    centre: Point,
+    radius: number,
+    borrow: boolean,
+  ) {
+    return this.locate(id, time, borrow, centre, radius);
+  }
+  private locate(
+    id: number,
+    time: number,
+    borrow: boolean,
+    centre?: Point,
+    radius = 0,
+  ): Ghost | undefined {
     const track = this.tracks.get(id)!;
     const { edges, at, period, phase, target } = track;
     let s = (phase + time + (this.shift.get(id) ?? 0)) % period;
     if (s < 0) s += period;
-    let lo = 0,
+    let lo = track.preview?.car.leg ?? 0,
+      hi = lo + 1;
+    if (s < at[lo] || s >= (at[hi] ?? period)) {
+      lo = 0;
       hi = edges.length;
+    }
     while (hi > lo + 1) {
       const mid = (lo + hi) >> 1;
       if (at[mid] > s) hi = mid;
@@ -108,10 +139,23 @@ export class Fleet {
     }
     const t = (s - at[lo]) / ((at[lo + 1] ?? period) - at[lo]),
       edge = edges[lo];
-    if (borrow) {
+    if (borrow || centre) {
       if (!track.preview || track.preview.car.edge !== edge) {
+        const axis = this.net.segment(edge);
+        // Reject remote links before evaluating surveyed bends. The box
+        // extends 160 m (one full map tile) beyond both ends for junctions,
+        // ramps and lane shifts. Always use the fitted lane near the limit.
         track.preview = {
-          place: this.net.laneSampler(edge),
+          x: (axis.a.x + axis.b.x) * 0.5,
+          z: (axis.a.z + axis.b.z) * 0.5,
+          reach:
+            160 +
+            0.5 *
+              Math.max(
+                Math.abs(axis.b.x - axis.a.x),
+                Math.abs(axis.b.z - axis.a.z),
+              ),
+          place: this.net.laneSampler(edge, axis),
           car: {
             x: 0,
             z: 0,
@@ -124,11 +168,18 @@ export class Fleet {
           },
         };
       }
-      const { car, place } = track.preview;
-      car.t = t;
-      car.leg = lo;
-      place(t, car);
-      return car;
+      const { car, place, x, z, reach } = track.preview;
+      if (
+        centre &&
+        (Math.abs(x - centre.x) > radius + reach ||
+          Math.abs(z - centre.z) > radius + reach)
+      )
+        return;
+      const out = borrow ? car : { ...car };
+      out.t = t;
+      out.leg = lo;
+      place(t, out);
+      return out;
     }
     return {
       ...this.net.point(edge, t, true),

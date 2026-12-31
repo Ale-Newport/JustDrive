@@ -251,6 +251,24 @@ export class Loops {
       Math.max(0, v(1) - z, z - v(3)),
     );
   }
+  // Cheap rejection for the entire island. Only evaluate the circular
+  // boundary in a corner of the box, with the original strict comparison.
+  within(n: number, x: number, z: number, radius: number) {
+    const at = 12 + n * header + 6,
+      t = this.table;
+    const dx = Math.max(
+      0,
+      t.getUint16(at) * grid - x,
+      x - t.getUint16(at + 4) * grid,
+    );
+    if (dx >= radius) return false;
+    const dz = Math.max(
+      0,
+      t.getUint16(at + 2) * grid - z,
+      z - t.getUint16(at + 6) * grid,
+    );
+    return dz < radius && (!dx || !dz || Math.hypot(dx, dz) < radius);
+  }
   edges(n: number) {
     const at = 12 + n * header,
       res = [this.table.getInt32(at)],
