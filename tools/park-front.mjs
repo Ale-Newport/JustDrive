@@ -9,6 +9,7 @@ const browser = await chromium.launch({
 });
 const issues = [];
 try {
+  const lightGPU = process.argv.includes("--light-gpu");
   const glassGPU = process.argv.includes("--glass-gpu");
   const shopGPU = process.argv
     .find((s) => s.startsWith("--shop-gpu="))
@@ -21,16 +22,17 @@ try {
         process.argv.slice(2).some((s) => !s.startsWith("--")),
       "Indica --mall --shop-gpu=.cache/directorio y una vista de la galería",
     );
-  if (glassGPU)
+  if (glassGPU || lightGPU)
     assert.ok(
       !shopGPU &&
+        !(lightGPU && glassGPU) &&
         !process.argv.includes("--low") &&
         process.argv.slice(2).some((s) => !s.startsWith("--")),
-      "Indica una vista con cristales y calidad Alta",
+      "Indica una vista en Alta y una sola prueba de GPU",
     );
   const page = await browser.newPage({
     viewport:
-      shopGPU || glassGPU
+      shopGPU || glassGPU || lightGPU
         ? { width: 1920, height: 1080 }
         : { width: 1360, height: 808 },
   });
@@ -71,6 +73,7 @@ try {
       motion,
       shopGPU,
       glassGPU,
+      lightGPU,
     }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance, gearRPM } =
@@ -3034,13 +3037,15 @@ try {
             await import("/tools/check-wall-light.mjs");
           walls = checkWallLight(view);
         }
-        const gpu = glassGPU
-          ? await (await import("/tools/glass-cost.mjs")).glassCost(view)
-          : shopGPU
-            ? await (
-                await import("/tools/shop-cost.mjs")
-              ).shopCost(view, shopGPU)
-            : undefined;
+        const gpu = lightGPU
+          ? await (await import("/tools/light-cost.mjs")).lightCost(view)
+          : glassGPU
+            ? await (await import("/tools/glass-cost.mjs")).glassCost(view)
+            : shopGPU
+              ? await (
+                  await import("/tools/shop-cost.mjs")
+                ).shopCost(view, shopGPU)
+              : undefined;
         return {
           gpu,
           shops,
@@ -3088,6 +3093,7 @@ try {
       motion: process.argv.includes("--motion"),
       shopGPU,
       glassGPU,
+      lightGPU,
     },
   );
   for (const shot of school
@@ -5239,7 +5245,8 @@ try {
     assert.equal(row.light.spots.length, dusk || night ? (low ? 1 : 5) : 0);
     for (const power of row.light.spots)
       assert.ok(power >= 0 && power <= 33 * row.light.power);
-    if (glassGPU) assert.ok(row.gpu.versions[0] && !row.gpu.versions[1]);
+    if (lightGPU) assert.equal(row.gpu.scenes.length, 2);
+    else if (glassGPU) assert.ok(row.gpu.versions[0] && !row.gpu.versions[1]);
     else if (shopGPU)
       assert.ok(
         (shopGPU === "identity"

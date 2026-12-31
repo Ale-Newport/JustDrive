@@ -4,6 +4,95 @@ import * as T from "three";
 import { feedMaterial, glassMaterial, likeScreen } from "../apps/web/mirror.ts";
 import { programsReady, requestPrograms } from "../apps/web/programs.ts";
 
+import { prepareLightBlocks } from "../apps/web/light-blocks.ts";
+
+test("Luces · cada programa conserva solo las estructuras de la misma cámara y el mismo origen", () => {
+  const calls: string[] = [];
+  function block(id: string) {
+    return {
+      seq: [],
+      setValue(gl: unknown, value: unknown, units: unknown) {
+        assert.equal(gl, "gl");
+        assert.equal(units, 2);
+        assert.ok(Array.isArray(value));
+        calls.push(id);
+      },
+    };
+  }
+  const spotLights = block("faros"),
+    directionalLightShadows = block("sombras"),
+    second = block("otro programa"),
+    sampler = block("textura"),
+    material = block("pintura");
+  const custom = {
+    cacheKey: "ShaderMaterial,prueba",
+    getUniforms: () => assert.fail("No tocar el sombreado propio"),
+  };
+  const renderer = {
+    xr: { isPresenting: false },
+    info: {
+      render: { frame: 5 },
+      programs: [
+        {
+          cacheKey: "physical,uno",
+          getUniforms: () => ({
+            map: {
+              spotLights,
+              directionalLightShadows,
+              spotShadowMap: sampler,
+              diffuse: material,
+            },
+          }),
+        },
+        {
+          cacheKey: "lambert,dos",
+          getUniforms: () => ({ map: { spotLights: second } }),
+        },
+        { cacheKey: "phong,tres", getUniforms: () => ({}) },
+        custom,
+      ],
+    },
+  };
+  const draw = () => prepareLightBlocks(renderer as unknown as T.WebGLRenderer);
+  const original = spotLights.setValue;
+  draw();
+  assert.notEqual(spotLights.setValue, original);
+  const first = spotLights.setValue;
+  draw();
+  assert.equal(spotLights.setValue, first);
+  const lights = [{ power: 1 }];
+  const submit = (b: typeof spotLights, source = lights) =>
+    b.setValue("gl", source, 2);
+  for (let i = 0; i < 2; i++) {
+    submit(spotLights);
+    submit(directionalLightShadows);
+    submit(second);
+    submit(sampler);
+    submit(material);
+  }
+  assert.deepEqual(calls, [
+    "faros",
+    "sombras",
+    "otro programa",
+    "textura",
+    "pintura",
+    "textura",
+    "pintura",
+  ]);
+  // Same array, new view-space coordinates on the next mirror or cube face.
+  renderer.info.render.frame++;
+  lights[0].power = 0.7;
+  submit(spotLights);
+  submit(spotLights);
+  assert.equal(calls.length, 8);
+  submit(spotLights, [...lights]);
+  submit(spotLights);
+  assert.equal(calls.length, 10);
+  renderer.xr.isPresenting = true;
+  submit(spotLights);
+  submit(spotLights);
+  assert.equal(calls.length, 12);
+});
 test("los materiales se piden para cada destino y se restaura el anterior aunque falle", () => {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(),

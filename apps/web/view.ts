@@ -1,3 +1,4 @@
+import { prepareLightBlocks } from "./light-blocks.ts";
 import { installSpotlightFilter } from "./spotlight.ts";
 import {
   prepareVehicleUniforms,
@@ -827,7 +828,10 @@ export class View {
         () => this.renderer.info.programs ?? [],
         (done) => progress("Preparando materiales", 0.6 * done),
       );
-      if (linked) prepareVehicleUniforms(this.renderer.info.programs ?? []);
+      if (linked) {
+        prepareVehicleUniforms(this.renderer.info.programs ?? []);
+        prepareLightBlocks(this.renderer);
+      }
       for (const [i, [name, camera, lever]] of stages.entries()) {
         progress(name, 0.6 + (0.4 * (i + 1)) / (stages.length + 1));
         // Yield for a paint before submitting the next set of draw calls.

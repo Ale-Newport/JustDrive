@@ -1,0 +1,173 @@
+import { prepareLightBlocks } from "../apps/web/light-blocks.ts";
+import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
+
+// Instrument the structured uniforms before installing the optimisation.
+// The production camera prewarmer does not run in park-front.
+const before = new WeakMap();
+export async function lightCost({ renderer, lighting, scene, cam }) {
+  const target = lighting?.image,
+    gl = renderer.getContext();
+  const timer = gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  if (!timer || target?.width !== 1920 || target.height !== 1080)
+    throw Error("Falta HDR a 1080p o el temporizador");
+  const original = [],
+    hooks = [];
+  let visits = 0;
+  for (const program of renderer.info.programs) {
+    for (const block of program.getUniforms().seq) {
+      if (!block.seq?.length) continue;
+      if (!before.has(block)) before.set(block, block.setValue);
+      original.push(block);
+    }
+  }
+  prepareLightBlocks(renderer);
+  for (const block of original) {
+    if (block.setValue !== before.get(block)) {
+      const leaf = block.seq[0],
+        fn = leaf.setValue;
+      hooks.push({
+        block,
+        old: before.get(block),
+        current: block.setValue,
+        leaf,
+        fn,
+      });
+      leaf.setValue = function (...args) {
+        visits++;
+        return fn.apply(this, args);
+      };
+    }
+  }
+  const stopCounting = () => {
+    for (const { leaf, fn } of hooks) leaf.setValue = fn;
+  };
+  if (!hooks.length) throw Error("Faltan bloques de iluminación");
+  const last = renderer.getRenderTarget(),
+    auto = renderer.shadowMap.autoUpdate;
+  const choose = (active) => {
+    for (const h of hooks) h.block.setValue = active ? h.current : h.old;
+  };
+  const draw = (active) => {
+    choose(active);
+    renderer.render(scene, cam);
+  };
+  const diff = (a, b) => {
+    let pixels = 0;
+    for (let i = 0; i < a.length; i += 4)
+      if (
+        a[i] !== b[i] ||
+        a[i + 1] !== b[i + 1] ||
+        a[i + 2] !== b[i + 2] ||
+        a[i + 3] !== b[i + 3]
+      )
+        pixels++;
+    return pixels;
+  };
+  const shot = (active) => {
+    visits = 0;
+    draw(active);
+    const pixels = new Uint16Array(target.width * target.height * 4);
+    renderer.readRenderTargetPixels(
+      target,
+      0,
+      0,
+      target.width,
+      target.height,
+      pixels,
+    );
+    return { visits, calls: renderer.info.render.calls, pixels };
+  };
+  const position = cam.position.clone(),
+    orientation = cam.quaternion.clone();
+  const lights = [];
+  scene.traverseVisible((o) => {
+    if (o.isSpotLight) lights.push([o, o.intensity]);
+  });
+  const reset = () => {
+    cam.position.copy(position);
+    cam.quaternion.copy(orientation);
+    for (const [light, power] of lights) light.intensity = power;
+  };
+  try {
+    renderer.shadowMap.autoUpdate = false;
+    renderer.setRenderTarget(target);
+    for (let i = 0; i < 4; i++) draw(i % 2 === 0);
+    const scenes = [];
+    for (let i = 0; i < 2; i++) {
+      if (i) {
+        // A stale vector would leave the lamps in the first camera frame.
+        cam.translateX(0.35);
+        cam.rotateY(0.095);
+        for (const [light, power] of lights) light.intensity = power * 0.36;
+      }
+      const a = shot(true),
+        b = shot(false),
+        c = shot(false),
+        d = shot(true);
+      const changed = diff(a.pixels, b.pixels);
+      const unstable = diff(a.pixels, d.pixels) + diff(b.pixels, c.pixels);
+      const detail = {
+        changed,
+        unstable,
+        calls: [b.calls, a.calls],
+        visits: [b.visits, a.visits],
+      };
+      if (
+        a.calls !== b.calls ||
+        a.visits >= b.visits ||
+        !a.visits ||
+        (changed > 0 && !unstable)
+      )
+        throw Error("Cambio de luz o de geometría " + JSON.stringify(detail));
+      scenes.push(detail);
+    }
+    reset();
+    stopCounting();
+    // Compare every program-visible lamp field. Unrelated MSAA edges
+    // can vary even between two identical HDR submissions.
+    let verified = 0;
+    for (const { block, current } of hooks) {
+      let lastFrame, snapshot;
+      block.setValue = function (gl, value, textures) {
+        const frame = renderer.info.render.frame;
+        const signature = JSON.stringify(
+          block.seq.map((item) =>
+            item.seq.map((field) => value[item.id][field.id]),
+          ),
+        );
+        if (frame === lastFrame) {
+          if (signature !== snapshot)
+            throw Error("La luz cambia dentro de una pasada");
+          verified++;
+        }
+        lastFrame = frame;
+        snapshot = signature;
+        return current.call(this, gl, value, textures);
+      };
+    }
+    renderer.render(scene, cam);
+    if (!verified)
+      throw Error("No hubo cambios de programa con luces compartidas");
+    const cpu = [];
+    const samples = await pairedDraws(gl, timer, (current) => {
+      choose(current);
+      const start = performance.now();
+      renderer.render(scene, cam);
+      cpu.push({ current, ns: (performance.now() - start) * 1e6 });
+    });
+    return {
+      programBlocks: hooks.length,
+      verified,
+      scenes,
+      cpu: pairedStats(cpu.slice(-192)),
+      gpu: pairedStats(samples),
+    };
+  } finally {
+    reset();
+    renderer.setRenderTarget(last);
+    renderer.shadowMap.autoUpdate = auto;
+    // The scene remains alive between the selected shots.
+    choose(true);
+    stopCounting();
+  }
+}
