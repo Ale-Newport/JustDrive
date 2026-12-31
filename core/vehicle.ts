@@ -1148,24 +1148,8 @@ export function advance(
     moment = 0,
     recovery = 0,
     work = 0;
-  const rampGravity = patches
-    ? normal *
-      patches.reduce(
-        (sum, p, j) =>
-          sum + (p.grade ?? 0) * (j < 2 ? staticFront : 1 - staticFront) * 0.5,
-        0,
-      )
-    : 0;
-  let atRest =
-    c.park ||
-    (speed < stopSpeed &&
-      Math.abs(c.side) < 0.06 &&
-      // During breakaway the rear axle briefly gains load. Do not
-      // recapture a car that is still accelerating away from rest.
-      (u.hand
-        ? c.v * c.ax <= 0
-        : brakeDemand + 0.13 >= Math.abs(drive / m - gravity - rampGravity) ||
-          (auto && !c.selected && c.dist === 0 && u.gas === 0 && ratio > 0)));
+  let rampForce = 0;
+  const moving = !c.park && (speed > 0 || c.side !== 0 || c.spin !== 0);
   // Zero contact force also occurs during lift-off. Seed the static
   // position only once, while every corner is still uninitialised.
   const initialRest =
@@ -1219,6 +1203,9 @@ export function advance(
       );
     }
     const load = tyre.load;
+    // The local ramp is additional to the road plane. Its longitudinal
+    // reaction follows the actual suspension load on this tyre.
+    if (patch?.grade) rampForce += load * patch.grade;
     const surface = surfaces[patches?.[j].material ?? "asphalt"];
     let mu = patchGrip(patch, wet, rough);
     const steer = steering
@@ -1244,7 +1231,7 @@ export function advance(
         scale,
         wake,
       );
-      if (!atRest && load > 0 && tyre.film > 0) {
+      if (moving && load > 0 && tyre.film > 0) {
         const vx = c.v - c.spin * dy,
           vy = c.side + c.spin * dx;
         const v2 = vx * vx + vy * vy;
@@ -1331,6 +1318,19 @@ export function advance(
     tyre.brakeTemp =
       20 + (tyre.brakeTemp - 20) * Math.exp(-dt * (0.0028 + 0.00032 * speed));
   }
+  // Evaluate capture after all four spring reactions are known. Use the
+  // same forces as brakeEquilibrium and the sliding contact calculation.
+  const rampGravity = rampForce / m;
+  let atRest =
+    c.park ||
+    (speed < stopSpeed &&
+      Math.abs(c.side) < 0.06 &&
+      // During breakaway the rear axle briefly gains load. Do not
+      // recapture a car that is still accelerating away from rest.
+      (u.hand
+        ? c.v * c.ax <= 0
+        : brakeDemand + 0.13 >= Math.abs(drive / m - gravity - rampGravity) ||
+          (auto && !c.selected && c.dist === 0 && u.gas === 0 && ratio > 0)));
   // Pedal pressure is only a request. At a standstill the available
   // torque still depends on rotor temperature and the normal load on
   // each tyre. Solve the same force and yaw balance as with the lever.

@@ -1,0 +1,153 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { net } from "../tests/network-fixture.ts";
+import { parkingRamps } from "../core/guillermo-parking.ts";
+import { sackCurb } from "../core/parking.ts";
+import { at } from "../core/light-frame.ts";
+import {
+  vehicle,
+  drivingSpec,
+  cars,
+  advance,
+  gearRPM,
+  step,
+} from "../core/vehicle.ts";
+
+test("Rebajes · al soltar el freno en punto muerto cuenta la carga de la rueda que pisa la rampa", (t) => {
+  // Straddle the passive hold threshold of 0.13 m/s². Splitting the
+  // axle in half would hold both cars despite the extra downhill force.
+  let heavierMin = Infinity,
+    lighterMax = 0;
+  for (const [index] of cars.entries())
+    for (const id of [5, 6])
+      for (const j of [0, 1, 2, 3]) {
+        const car = vehicle(index, { x: 10, z: 0, yaw: 0 }, id),
+          spec = drivingSpec(car);
+        car.gear = 0;
+        car.park = false;
+        car.selected = true;
+        const slope =
+          0.1299 /
+          (9.81 * 0.5 * (j < 2 ? spec.staticFront : 1 - spec.staticFront));
+        const patches = car.tyres.map((_, k) => ({
+          material: "asphalt" as const,
+          height: 0,
+          grade: k === j ? slope : 0,
+        }));
+        const heavier = id - 5 === j % 2;
+        advance(
+          car,
+          { gas: 0, steer: 0, clutch: 1, brake: 0, hand: false },
+          { grade: 0, bank: 0, twist: 0, patches },
+        );
+        const downhill = (car.tyres[j].load * slope) / spec.mass;
+        if (heavier) {
+          heavierMin = Math.min(heavierMin, downhill);
+          assert.ok(downhill > 0.13 && car.v < 0);
+        } else {
+          lighterMax = Math.max(lighterMax, downhill);
+          assert.ok(downhill < 0.13);
+          assert.equal(car.v, 0);
+        }
+      }
+  t.diagnostic(JSON.stringify({ heavierMin, lighterMax }));
+});
+test("Guillermo · frenada oblicua en los dos rebajes con pasajero a ambos lados, en seco y con 3 mm de agua", (t) => {
+  let runs = 0,
+    gapMin = Infinity,
+    gapMax = 0,
+    earliest = Infinity,
+    latest = 0,
+    load = Infinity,
+    high = 0,
+    leastShare = 1;
+  for (const [index, s] of cars.entries())
+    for (const r of parkingRamps)
+      for (const angle of [-0.19, 0.19])
+        for (const id of [5, 6])
+          for (const wet of [false, true]) {
+            const yaw = r.centre.yaw + (r.side * Math.PI) / 2 + angle;
+            const start = at(0, r.side * (r.lip() - 0.58), r.centre);
+            const car = vehicle(
+              index,
+              at(-(1 - s.staticFront) * s.base, 0, { ...start, yaw }),
+              id,
+            );
+            const spec = drivingSpec(car),
+              edge = r.walk.axis.edge,
+              way = net.way(edge)[0];
+            car.v = 1.9;
+            car.gear = 1;
+            car.rpm = gearRPM(car, 1);
+            for (const tyre of car.tyres) tyre.omega = car.v / spec.wheel;
+            const first = [-1, -1];
+            let stop = -1,
+              after = 0;
+            const frames = Math.round(1.5 / step);
+            for (let i = 0; i < frames; i++) {
+              const plane = net.contactPlane(car, edge, spec);
+              assert.equal(sackCurb(car, way), undefined);
+              for (const [j, p] of plane.patches!.entries()) {
+                const share = p.pavingShare ?? 0;
+                if (j < 2) {
+                  if (first[j] < 0 && share > 0.5) first[j] = i;
+                  if (i === frames - 1)
+                    leastShare = Math.min(leastShare, share);
+                } else assert.equal(share, 0);
+              }
+              advance(
+                car,
+                {
+                  gas: 0,
+                  brake: i >= 53 ? 0.56 : 0,
+                  steer: 0,
+                  clutch: 1,
+                  hand: false,
+                },
+                plane,
+                wet,
+                false,
+                false,
+                undefined,
+                wet ? 3 : 0,
+              );
+              for (const tyre of car.tyres) {
+                load = Math.min(load, tyre.load);
+                high = Math.max(high, tyre.load);
+              }
+              if (car.v === 0 && stop < 0) {
+                stop = i;
+                after = car.dist;
+              }
+              if (stop >= 0) {
+                assert.equal(car.dist, after);
+                assert.equal(car.v, 0);
+              }
+            }
+            assert.ok(
+              first[0] >= 0 && first[1] >= 0 && Math.max(...first) < stop,
+            );
+            const gap = first[0] - first[1];
+            assert.ok(gap * angle < 0);
+            gapMin = Math.min(gapMin, Math.abs(gap));
+            gapMax = Math.max(gapMax, Math.abs(gap));
+            earliest = Math.min(earliest, stop);
+            latest = Math.max(latest, stop);
+            runs++;
+          }
+  assert.equal(runs, 192);
+  assert.ok(load > 0 && high < 11000 && leastShare > 0.6);
+  assert.ok(earliest > 53 && latest < 150);
+  t.diagnostic(
+    JSON.stringify({
+      runs,
+      gapMin,
+      gapMax,
+      earliest,
+      latest,
+      load,
+      high,
+      leastShare,
+    }),
+  );
+});
