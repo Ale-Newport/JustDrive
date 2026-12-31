@@ -24,12 +24,13 @@ const oval = process.argv.includes("--diaz");
 const minute = process.argv.includes("--minute");
 const sunset = process.argv.includes("--sunset");
 const crawl = process.argv.includes("--crawl") || sunset;
+const traceClock = process.argv.includes("--trace-clock");
 const traceGPU = process.argv.includes("--trace-gpu");
 const through = process.argv.includes("--through");
 const shortWindow = process.argv.includes("--reported-4gb");
 if (shortWindow) assert.ok(through && !process.argv.includes("--low"));
 const tracePasses =
-  through || traceGPU || process.argv.includes("--trace-passes");
+  through || traceGPU || traceClock || process.argv.includes("--trace-passes");
 const vary = process.argv.includes("--vary-programs");
 const traceDisplays = process.argv.includes("--trace-displays");
 if (traceDisplays)
@@ -607,7 +608,7 @@ for (const launch of study
     if (tracePasses)
       await page.evaluate(
         (await import("./scene-study.mjs")).instrumentPasses,
-        traceGPU,
+        { gpu: traceGPU, clock: traceClock },
       );
     if (through)
       await page.evaluate(

@@ -37,7 +37,7 @@ test("Las consultas de GPU conservan el segundo de emisión aunque terminen en o
     value: { studyView: view, routeStart: () => 100 },
   });
   try {
-    instrumentPasses(true);
+    instrumentPasses({ gpu: true });
     for (const second of [0, 1]) {
       now = 100 + 1000 * second;
       view.lastCell = "290_" + (71 - second);
@@ -116,15 +116,21 @@ test("El diagnóstico registra el coche que entra en detalle y retira la sonda a
     value: { studyView: view },
   });
   try {
-    instrumentPasses(false);
-    view.render({ dist: 64 });
+    window.document = { timeline: { currentTime: 1250 } };
+    instrumentPasses({ clock: true });
+    view.render({ dist: 64, v: 0 }, [], 2);
     assert.equal(gl.getProgramInfoLog(shaders[0].program), "");
     view.renderer.info.programs.push(shaders[1]);
     assert.equal(gl.getProgramInfoLog(shaders[1].program), null);
     view.lastCell = "283_75";
-    view.render({ dist: 82.1451 });
+    window.document.timeline.currentTime = 1258.3;
+    view.render({ dist: 82.1451, v: -0.3 }, [], 2 + 1 / 120);
     const result = window.finishPasses([{ startMs: 0, ms: 18 }]);
     assert.equal(result.gpu, "off");
+    assert.deepEqual(result.timing, [
+      [1250, 240, 0, 0],
+      [1258.3, 241, 1, 0],
+    ]);
     assert.deepEqual(result.peakWindows[0].draws, result.slowestDraws);
     assert.equal(Object.hasOwn(gl, "getProgramInfoLog"), false);
     assert.deepEqual(

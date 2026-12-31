@@ -1742,6 +1742,23 @@ El [observador](../tools/display-uploads.mjs) se activa solo en la prueba de dia
 
 El coste del controlador y de la GPU puede continuar después de que la función de WebGL retorne. La [comparación de Felo](pruebas.md#cuadro-de-instrumentos-y-navegador-en-felo) mide las llamadas y los intervalos de animación por separado. El comprobador de las ocho salidas rechaza los registros con este diagnóstico.
 
+## Cadencia de la física frente a la del navegador
+
+El integrador usa pasos de 1/120 s. A 120 Hz, una secuencia de intervalos de 8,3, 8,4 y 8,3 ms puede alternar entre repetir una postura y avanzar dos pasos en la imagen siguiente. El efecto se aprecia también con FPS altos. `PhysicsClock` acumula los segundos que recibe del bucle de conducción, con el mismo límite de 180 ms por imagen. Si cabe un paso más de lo que indica el intervalo redondeado al múltiplo más cercano y acaba de vencer hace menos de 0,5 ms, se deja pendiente. Se conserva el saldo completo, incluida la pequeña corrección de redondeo de coma flotante. En marcha, el desfase queda por debajo de un paso más 0,5 ms. La cámara libre y la reproducción de incidentes usan sus propios tiempos.
+
+```sh
+node --import tsx --test tests/physics-clock.test.ts tools/scene-study.test.mjs
+node tools/benchmark-desktop.mjs --moving --sunset --trace-clock --trace-programs > .cache/reloj-hoya.log
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-clock --trace-programs > .cache/reloj-felo.log
+node tools/benchmark-desktop.mjs --gc23-south --night --trace-clock --trace-programs > .cache/reloj-sur.log
+node tools/benchmark-desktop.mjs --gc23 --night --trace-clock --trace-programs > .cache/reloj-norte.log
+node --import tsx tools/study-clock.mjs .cache/reloj-*.log
+```
+
+La compilación temporal con `--trace-clock` registra en `passes.timing` la hora de presentación del navegador en milisegundos, el contador de pasos, un indicador de velocidad absoluta de al menos 0,1 m/s y los bits 1, 2, 4 y 8 de sonda, firme mojado, espejo interior y lateral. El análisis compara imágenes consecutivas y cuenta como regulares los intervalos a ±0,5 ms de 1/120 s. `uneven` cuenta los regulares con un número de pasos distinto de uno. `swaps` cuenta los pares consecutivos regulares 0→2 y 2→0, con posible solapamiento. `onDouble` cuenta coincidencias de sonda y firme en imágenes con dos pasos. Las mediciones oficiales de FPS excluyen estos perfiles instrumentados.
+
+Solo para registros del acumulador original se puede añadir `--replay` a la orden de análisis. El programa acota el saldo inicial compatible con todos los intervalos, elige el punto medio y exige reproducir **cada** incremento original. Después evalúa el reloj actual con esos mismos tiempos. Esta comparación mantiene fijos los instantes del navegador. La prueba independiente en Electron incorpora las variaciones de carga y de presentación.
+
 ## Reconstrucción de la curva y contacto con el firme en Guillermo
 
 La [curva de Guillermo](palmas.md#curva-de-guillermo-santana-rivero-desde-el-aparcamiento) interpola la posición con polinomios cúbicos. Cada nodo intermedio comparte la tangente entre la entrada y la salida. Los extremos conservan la dirección de las rectas. A 3,12 m del centro, la red puede devolver el firme o el terreno por redondeo en el límite. Por eso el canto exterior conserva su posición y toma la altura de unos milímetros hacia dentro de la acera. La última losa del paseo anterior comparte la sección transversal inicial.

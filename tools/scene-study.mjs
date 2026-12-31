@@ -409,7 +409,7 @@ export async function measureScene(page) {
 // Installed only in a temporary build by --trace-passes or --trace-gpu.
 // CPU spans include submission. GPU queries cover individual renderer
 // calls and are polled on later frames, never with finish() or a spin.
-export function instrumentPasses(gpu) {
+export function instrumentPasses({ gpu = false, clock = false } = {}) {
   const view = window.studyView,
     renderer = view.renderer;
   const gl = renderer.getContext();
@@ -495,6 +495,13 @@ export function instrumentPasses(gpu) {
       cell: view.lastCell,
       distance: driver?.dist,
     };
+    if (clock) {
+      // document.timeline uses the same presentation time as the rAF
+      // callback, regardless of earlier work on the main thread.
+      active.now = window.document.timeline.currentTime;
+      active.sim = args[2];
+      active.speed = driver.v;
+    }
     try {
       return render.apply(this, args);
     } finally {
@@ -649,6 +656,19 @@ export function instrumentPasses(gpu) {
       traffic: born,
       firstReads,
       probeOffsetMs: +(started - origin).toFixed(2),
+      ...(clock
+        ? {
+            timing: frames.map((row) => [
+              row.now,
+              Math.round(120 * row.sim),
+              Math.abs(row.speed) >= 0.1 ? 1 : 0,
+              +("probe" in row) +
+                2 * ("wet" in row) +
+                4 * ("rear" in row) +
+                8 * ("side" in row),
+            ]),
+          }
+        : {}),
       slowestDraws: gaps.slice(0, 8).map(describe),
       // rAF timestamps and JS draw starts have the same origin, but
       // different scheduling. Retain adjoining completed pairs as context,

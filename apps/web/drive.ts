@@ -179,6 +179,7 @@ import { View, cameras } from "./view.ts";
 import { windSite, WindLesson } from "../../core/wind-lesson.ts";
 import { ReplayWake } from "./replay-wake.ts";
 import { FrameBudget, FrameHistory } from "./frame-budget.ts";
+import { PhysicsClock } from "./physics-clock.ts";
 import { WheelWake } from "../../core/wheel-wake.ts";
 import { filmSetting } from "../../core/water.ts";
 import { relativeAir, windAt } from "../../core/wind.ts";
@@ -930,7 +931,6 @@ export async function drive(
     hornUntil = 0,
     mouse = 0,
     last = performance.now(),
-    acc = 0,
     t = 0,
     ticks = 0,
     lastWarning = -5,
@@ -947,6 +947,7 @@ export async function drive(
     wiper,
     brake: u.brake > 0.55,
   });
+  const physicsClock = new PhysicsClock(step);
   const budget = new FrameBudget(),
     historyFrames = new FrameHistory();
   const playback =
@@ -2516,11 +2517,8 @@ export async function drive(
         Object.assign(u, current.controls.input);
       } else edge = net.nearest(c, 50, false, edge).edge || edge;
     } else {
-      acc += dt;
-      while (acc >= step) {
-        physics();
-        acc -= step;
-      }
+      const count = physicsClock.take(dt);
+      for (let i = 0; i < count; i++) physics();
     }
     const sceneTime = review && incident ? incident.frames[0].time + t : t;
     view.flash = c.electrical.available && !!turn && sceneTime % 1 < 0.52;
