@@ -127,6 +127,7 @@ import { aisleLink } from "./donante.ts";
 import { westNode } from "./pilar-west.ts";
 import { diegoNode } from "./diego.ts";
 import { northNode, northStopGap, northSurvey } from "./norte-frame.ts";
+import { roundWays, upperWay } from "./escaleritas.ts";
 import { palmNode } from "./palm-crossing.ts";
 import { riseNode } from "./pirez-rise.ts";
 import { courtGuide } from "./court-speed.ts";
@@ -456,6 +457,28 @@ function passageTurn(net: Network, i: number, time: number): Turn | undefined {
 function passage(net: Network, i: number, time: number) {
   const c = passageTurn(net, i, time);
   return c && c.since < c.duration ? c.since / c.duration : null;
+}
+// On the approaches over the GC-23 the pedestrian returns to the kerb
+// before crossing. Anticipate that return from the same clock used for
+// their pose. Keep driving if the rear will already be clear.
+function crossingDemand(
+  net: Network,
+  i: number,
+  time: number,
+  d: number,
+  speed: number,
+) {
+  const c = passageTurn(net, i, time);
+  if (!c) return false;
+  if (c.since < c.duration) return true;
+  const until = c.period - c.since;
+  return (
+    until <= 2.6 &&
+    // Allow room for the rear overhang and the start of the stripes.
+    d + 3.8 > speed * until &&
+    upperWay(net.way(i)[0]) &&
+    net.controls.get(net.to(i))?.[6] === "uncontrolled"
+  );
 }
 export { approachingEntry } from "./ring-lanes.ts";
 export class Traffic {
@@ -1394,6 +1417,40 @@ export class Traffic {
               const into = list[j],
                 out = list[j + 1];
               if (net.way(into)[9]) break;
+              // The mapped yield sign is one short link upstream of the
+              // Escaleritas ring. Waiting for the last link leaves only
+              // 5-7 m to brake, often less than the length of the queue.
+              if (net.way(out)[9]) {
+                if (
+                  j > 0 &&
+                  roundWays.has(net.way(out)[0]) &&
+                  applies(net, list[j - 1])?.[2] === "give_way"
+                ) {
+                  const beforeSign = ahead - net.len(into);
+                  const stop =
+                    beforeSign - 0.5 * cars[trafficModel(a.slot!)].length - 0.8;
+                  // With less than the stopping distance left at 4.5 m/s²,
+                  // the car is committed. A small allowance keeps a
+                  // stationary driver at the line as the brakes settle.
+                  if (stop < (a.v * a.v) / 9 - 0.6) break;
+                  for (const b of roadUsers) {
+                    if (
+                      b !== a &&
+                      approachingEntry(
+                        net,
+                        out,
+                        b,
+                        "edge" in b ? Number(b.edge) : playerEdge,
+                        4,
+                      )
+                    ) {
+                      mergeRoom = Math.min(mergeRoom, stop);
+                      break;
+                    }
+                  }
+                }
+                break;
+              }
               const room = districtMergeGap(net, crossroads, a, into);
               if (
                 room !== undefined &&
@@ -1794,7 +1851,7 @@ export class Traffic {
           (crossing &&
             ((requested(ahead?.[1]) &&
               (!schoolCrossing(ahead?.[1]) || distance > 5.4)) ||
-              passage(net, a.next, time) !== null))
+              crossingDemand(net, a.next, time, distance, a.v)))
         )
           // A very short STOP approach must still be entered for the dwell
           // timer on that edge to run. Limit entry to a walking pace.
@@ -1849,7 +1906,7 @@ export class Traffic {
           !anticipateWalk(control?.[1]) &&
           ((requested(control?.[1]) &&
             d > (refuge || avenueWalk || schoolWalk ? 5.4 : 7.5)) ||
-            passage(net, i, time) !== null))
+            crossingDemand(net, i, time, d, a.v)))
       ) {
         gap = Math.min(
           gap,
@@ -2393,6 +2450,12 @@ export class Traffic {
           // circulating lane can block both drivers indefinitely. Continue
           // checking the leader, but finish the committed manoeuvre.
           !mouth &&
+          !(
+            this.departureHour !== undefined &&
+            a.from &&
+            roundWays.has(net.way(a.next)[0]) &&
+            applies(net, a.from)?.[2] === "give_way"
+          ) &&
           !onProfesor(a.lane) &&
           !onOjeda(a.lane) &&
           !onGregorio(a.lane) &&
