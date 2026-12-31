@@ -6,6 +6,7 @@ import {
   copyFileSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -98,11 +99,16 @@ function verifyPanels(g, attributes, ids, size, count, ms) {
   }
 }
 
-export async function studyBuild(profile = "scene", traceFlow = false) {
+export async function studyBuild(
+  profile = "scene",
+  traceFlow = false,
+  cpu = false,
+) {
   const app = mkdtempSync(resolve(".cache/study-"));
   const outDir = resolve(app, "dist");
-  const markers =
-    profile === "menu"
+  const markers = cpu
+    ? {}
+    : profile === "menu"
       ? menuMarkers
       : {
           "view.ts": [
@@ -161,6 +167,13 @@ export async function studyBuild(profile = "scene", traceFlow = false) {
         "window.corridorDrive?.(c,u,edge,spec);",
       ],
     ];
+  if (cpu && profile === "corridor")
+    markers["view.ts"] = [
+      [
+        "this.mirrorRefresh = new MirrorRefresh(this.cabin);",
+        "window.studyView=this;",
+      ],
+    ];
   if (traceFlow) {
     markers["world.ts"].push([
       "this.crowd.begin();",
@@ -176,7 +189,7 @@ export async function studyBuild(profile = "scene", traceFlow = false) {
       ],
       [
         "stillActors = actors;",
-        "window.flowTrace.frame(actors,view.distant,ticks,motion,c);",
+        "window.flowTrace.frame(actors,view.distant,ticks,motion,c,view.world);",
       ],
       [
         "for (const h of traffic.horns.splice(0))",
@@ -198,12 +211,28 @@ export async function studyBuild(profile = "scene", traceFlow = false) {
     configFile: false,
     publicDir: false,
     logLevel: "error",
-    build: { outDir, emptyOutDir: false },
+    build: { outDir, emptyOutDir: false, sourcemap: cpu ? "hidden" : false },
     plugins: [
       {
         name: "measure-scene",
         enforce: "pre",
+        // Keep the corridor controller on the original TypeScript lines.
+        // A transform without a map makes the minifier attribute the whole
+        // drive loop to the previous input module in sampled profiles.
+        load(id) {
+          if (!cpu || profile !== "corridor") return;
+          const key = Object.keys(markers).find((name) =>
+            id.endsWith("/apps/web/" + name),
+          );
+          if (!key) return;
+          const source = readFileSync(id, "utf8");
+          const [anchor, insert] = markers[key][0];
+          assert.equal(source.split(anchor).length, 2);
+          done.push(key);
+          return source.replace(anchor, insert + " " + anchor);
+        },
         transform(source, id) {
+          if (cpu) return;
           for (const [key, pairs] of Object.entries(markers)) {
             const file =
               profile === "menu"

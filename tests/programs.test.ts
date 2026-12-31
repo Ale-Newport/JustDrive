@@ -93,6 +93,81 @@ test("Luces · cada programa conserva solo las estructuras de la misma cámara y
   submit(spotLights);
   assert.equal(calls.length, 12);
 });
+test("Luces · la matriz del haz se envía una vez por vista y programa, incluso con una luz móvil", () => {
+  const values: number[] = [];
+  const block = (type = 0x8b5c, size: number | undefined = 2) => ({
+    type,
+    size,
+    setValue(gl: unknown, source: T.Matrix4[], units: unknown) {
+      assert.equal(gl, "gl");
+      assert.equal(units, 1);
+      values.push(source[0].elements[12]);
+    },
+  });
+  const a = block(),
+    b = block(),
+    shadow = block(0x8b5c, 1);
+  const unsupported = [
+    block(0x8b5e),
+    block(0x8b5c, 0),
+    { ...block(), size: undefined },
+    block(),
+    block(),
+  ];
+  const state = { frame: 1 };
+  const xr = { isPresenting: false };
+  const programs = [
+    {
+      spotLightMatrix: a,
+      directionalShadowMatrix: shadow,
+      spotShadowMap: unsupported[3],
+      modelViewMatrix: unsupported[4],
+    },
+    {
+      spotLightMatrix: b,
+      pointShadowMatrix: unsupported[0],
+      sunShadowMatrix: unsupported[1],
+      directionalShadowMatrix: unsupported[2],
+    },
+  ].map((map) => ({
+    cacheKey: "standard,lights",
+    getUniforms: () => ({ map, seq: Object.values(map) }),
+  }));
+  const renderer = {
+    info: { programs, render: state },
+    xr,
+  } as unknown as T.WebGLRenderer;
+  const old = unsupported.map((q) => q.setValue);
+  prepareLightBlocks(renderer);
+  const once = a.setValue;
+  prepareLightBlocks(renderer);
+  assert.equal(once, a.setValue);
+  assert.deepEqual(
+    unsupported.map((q) => q.setValue),
+    old,
+  );
+  const matrices = [new T.Matrix4(), new T.Matrix4()];
+  const submit = (q: typeof a, v = matrices) => q.setValue("gl", v, 1);
+  submit(a);
+  submit(b);
+  submit(a);
+  submit(shadow);
+  submit(b);
+  submit(shadow);
+  assert.deepEqual(values, [0, 0, 0]);
+  state.frame++;
+  matrices[0].makeTranslation(3, 0, 0);
+  submit(a);
+  submit(a);
+  submit(a, [new T.Matrix4().makeTranslation(4, 0, 0)]);
+  submit(a);
+  xr.isPresenting = true;
+  submit(a);
+  submit(a);
+  xr.isPresenting = false;
+  submit(a);
+  assert.deepEqual(values, [0, 0, 0, 3, 4, 3, 3, 3, 3]);
+});
 test("Luces · se omiten valores iguales por programa, respetando RGB mutable, vectores, matrices de valores y texturas", () => {
   const calls: string[] = [];
   const field = (id: string, type: number) => ({

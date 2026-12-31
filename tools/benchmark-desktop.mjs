@@ -24,6 +24,7 @@ const oval = process.argv.includes("--diaz");
 const minute = process.argv.includes("--minute");
 const sunset = process.argv.includes("--sunset");
 const crawl = process.argv.includes("--crawl") || sunset;
+const cpuStudy = process.argv.includes("--trace-cpu");
 const traceClock = process.argv.includes("--trace-clock");
 const traceGPU = process.argv.includes("--trace-gpu");
 const through = process.argv.includes("--through");
@@ -41,7 +42,7 @@ if (early)
   );
 if (heapFirst) assert.ok(memoryStudy, "--heap-first requiere --trace-memory");
 const tracePasses =
-  (through && !memoryStudy) ||
+  (through && !memoryStudy && !cpuStudy) ||
   traceGPU ||
   traceClock ||
   process.argv.includes("--trace-passes");
@@ -67,6 +68,7 @@ if (tracePresentation)
     "Usa otra ejecución para los perfiles de memoria, compilación y arranque",
   );
 const traceFrames =
+  cpuStudy ||
   traceFlow ||
   tracePlates ||
   tracePresentation ||
@@ -195,6 +197,23 @@ if (traceFlow)
     moving && !study && !menuStudy && !memoryStudy && candidateArg === -1,
     "Usa --trace-flow durante un recorrido con la compilación temporal",
   );
+if (cpuStudy)
+  assert.ok(
+    moving &&
+      (crawl || tunnel) &&
+      !traceStartup &&
+      !traceFlow &&
+      !memoryStudy &&
+      !tracePresentation &&
+      !tracePasses &&
+      !traceDisplays &&
+      !tracePlates &&
+      !vary &&
+      !study &&
+      !minute &&
+      candidateArg === -1,
+    "Usa --trace-cpu solo con --crawl, --sunset o la GC-23 en una medición independiente",
+  );
 if (candidateArg !== -1) {
   assert.ok(
     (crawl || (tunnel && !through && !memoryStudy)) &&
@@ -224,10 +243,14 @@ const directory = study
     )
   : menuStudy
     ? await (await import("./scene-study.mjs")).studyBuild("menu")
-    : tracePasses || through || traceFlow
+    : tracePasses || through || traceFlow || cpuStudy
       ? await (
           await import("./scene-study.mjs")
-        ).studyBuild(through ? "corridor" : "scene", traceFlow)
+        ).studyBuild(
+          through ? "corridor" : cpuStudy ? "cpu" : "scene",
+          traceFlow,
+          cpuStudy,
+        )
       : (candidate ?? resolve("."));
 for (const launch of study
   ? ["study"]
@@ -665,6 +688,9 @@ for (const launch of study
         (await import("./corridor.mjs")).followCorridor,
         escaleritas,
       );
+    const finishCPU = cpuStudy
+      ? await (await import("./route-cpu.mjs")).beginCPU(page, directory)
+      : undefined;
     if (moving && !meetingName) {
       await page.keyboard.up("s");
       await page.keyboard.down("w");
@@ -830,6 +856,8 @@ for (const launch of study
       }
       const { times, sizes } = await page.evaluate(() => window.routeTrace());
       const continuous = measureFrames(times, sizes);
+      if (finishCPU)
+        console.log(JSON.stringify({ launch, cpu: await finishCPU() }));
       console.log(JSON.stringify({ launch, continuous }));
       if (recordMemory) {
         const changes = through

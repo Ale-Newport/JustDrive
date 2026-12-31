@@ -12,7 +12,9 @@ try {
   const beamGPU = process.argv
     .find((s) => s.startsWith("--beam-gpu="))
     ?.split("=")[1];
-  const lightGPU = process.argv.includes("--light-gpu");
+  const lightGPU = process.argv.includes("--matrix-gpu")
+    ? "matrices"
+    : process.argv.includes("--light-gpu");
   const glassGPU = process.argv.includes("--glass-gpu");
   const shopGPU = process.argv
     .find((s) => s.startsWith("--shop-gpu="))
@@ -3046,7 +3048,9 @@ try {
         const gpu = beamGPU
           ? await (await import("/tools/beam-cost.mjs")).beamCost(view, beamGPU)
           : lightGPU
-            ? await (await import("/tools/light-cost.mjs")).lightCost(view)
+            ? await (
+                await import("/tools/light-cost.mjs")
+              ).lightCost(view, lightGPU)
             : glassGPU
               ? await (await import("/tools/glass-cost.mjs")).glassCost(view)
               : shopGPU

@@ -7,7 +7,9 @@ import { REVISION } from "three";
 // program and render. Unlike the sampler units, the vectors and scalars
 // belong to the program and survive a switch to another material.
 type Block = {
-  seq: unknown[];
+  seq?: unknown[];
+  size?: number;
+  type?: number;
   setValue: (gl: unknown, value: unknown, textures: unknown) => void;
 };
 const blocks = [
@@ -18,6 +20,17 @@ const blocks = [
   "hemisphereLights",
   "pointLights",
 ];
+// Three's PureArrayUniform flattens and submits the whole matrix array
+// on every material switch, without even the scalar component cache.
+// Restrict reuse to the transforms owned by this camera's lights. Do not
+// include the shadow samplers, object transforms or camera matrices.
+const lightMatrices = new Set([
+  "directionalShadowMatrix",
+  "pointShadowMatrix",
+  "spotLightMatrix",
+  "sunShadowMatrix",
+]);
+const lightFields = [...blocks, ...lightMatrices];
 const prepared = new WeakSet<Block | Field>();
 
 // Many cars share a program but differ in one material parameter.
@@ -119,10 +132,15 @@ export function prepareLightBlocks(renderer: WebGLRenderer) {
       map?: Record<string, Block>;
     };
     if (Array.isArray(uniforms.seq)) prepareFields(uniforms.seq);
-    for (const id of blocks) {
+    for (const id of lightFields) {
       const block = uniforms.map?.[id];
       if (
-        !Array.isArray(block?.seq) ||
+        !block ||
+        (lightMatrices.has(id)
+          ? block.type !== 0x8b5c ||
+            !Number.isInteger(block.size) ||
+            (block.size ?? 0) < 1
+          : !Array.isArray(block.seq)) ||
         typeof block.setValue !== "function" ||
         prepared.has(block)
       )
@@ -142,7 +160,7 @@ export function prepareLightBlocks(renderer: WebGLRenderer) {
         )
           return;
         upload.call(this, gl, value, textures);
-        frame = render.frame;
+        frame = renderer.xr.isPresenting ? -1 : render.frame;
         source = value;
       };
     }
