@@ -1,6 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Box3, Group, Mesh, MeshStandardMaterial, Vector3, Color } from "three";
+import {
+  Box3,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  Vector3,
+  Color,
+  BackSide,
+  FrontSide,
+  DoubleSide,
+  type BufferGeometry,
+} from "three";
+import { carGlass } from "../apps/web/glass-faces.ts";
+import { TrafficCars } from "../apps/web/traffic-cars.ts";
 import {
   animateCar,
   dispose,
@@ -100,6 +113,50 @@ test("Al agrupar las llantas se conservan el radio y los cuatro centros con dire
       assert.ok(Math.abs(high - s.wheel) < 0.00001);
     }
     dispose(g);
+  }
+});
+
+test("Lunas · las caras interior y exterior conservan orden, geometría y materiales en cada coche", () => {
+  const fleet = new ParkedFleet();
+  const traffic = new TrafficCars(true, () => {});
+  for (const [index] of cars.entries()) {
+    const player = vehicleMesh(index);
+    carGlass(player);
+    carGlass(player);
+    const parked = fleet.create(index, 100, [0, 0, 0, 0]);
+    const second = fleet.create(index, 101, [0, 0, 0, 0]);
+    const actor = traffic.create(index);
+    const panes = (g: Group) =>
+      g.children.filter(
+        (o): o is Mesh<BufferGeometry, MeshStandardMaterial> =>
+          o instanceof Mesh && o.material.name === "glazing",
+      );
+    for (const car of [player, parked, second, actor]) {
+      const pair = panes(car);
+      assert.equal(pair.length, 2);
+      const [back, front] = pair;
+      assert.equal(back.id + 1, front.id);
+      assert.equal(back.geometry, front.geometry);
+      assert.deepEqual(back.matrix, front.matrix);
+      assert.equal(back.renderOrder, front.renderOrder);
+      assert.equal(back.layers.mask, front.layers.mask);
+      assert.equal(back.receiveShadow, front.receiveShadow);
+      assert.equal(back.material.side, BackSide);
+      assert.equal(front.material.side, FrontSide);
+      assert.equal(back.material.opacity, front.material.opacity);
+      assert.ok(back.material.transparent && front.material.transparent);
+      assert.ok(!back.material.depthWrite && !front.material.depthWrite);
+    }
+    for (const i of [0, 1])
+      assert.equal(panes(parked)[i].material, panes(second)[i].material);
+    const untouched = vehicleMesh(index, true, true);
+    assert.equal(panes(untouched).length, 1);
+    assert.equal(panes(untouched)[0].material.side, DoubleSide);
+    traffic.discard(actor);
+    fleet.discard(parked);
+    dispose(second);
+    dispose(player);
+    dispose(untouched);
   }
 });
 

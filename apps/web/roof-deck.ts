@@ -1,5 +1,6 @@
 import * as T from "three";
 import deck from "./deck.json";
+import { glassFaces } from "./glass-faces.ts";
 import { member } from "./matias.ts";
 import type { Batch, V } from "./world.ts";
 
@@ -119,7 +120,7 @@ export function roofDeck(
       }),
     );
     mesh.name = "Pistas · Siete Palmas";
-    group.add(mesh);
+    group.add(...glassFaces(mesh));
   }
   // Skylight bands, solar plant and service equipment inferred from the
   // visible roof pattern. Individual modules and vents are illustrative.

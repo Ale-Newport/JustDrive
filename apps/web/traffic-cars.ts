@@ -1,4 +1,5 @@
 import * as T from "three";
+import { carGlass } from "./glass-faces.ts";
 import { trafficVisibility } from "./traffic-visibility.ts";
 import { trafficModel } from "../../core/contact.ts";
 import type { Network, Point, Pose } from "../../core/network.ts";
@@ -37,6 +38,7 @@ export class TrafficCars {
         undefined,
         true,
       );
+      carGlass(body);
       this.templates.set(index, body);
       const insert = body.getObjectByName("occupied") as T.Mesh;
       this.occupants.set(slot % 24, insert.geometry);

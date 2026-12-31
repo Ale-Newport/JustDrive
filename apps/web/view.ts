@@ -80,6 +80,7 @@ import { RainCover, glassCover } from "../../core/rainfall.ts";
 import { applyCover, rainfall, windscreen, blades } from "./weather.ts";
 import { atmosphere } from "./sky.ts";
 import * as T from "three";
+import { carGlass } from "./glass-faces.ts";
 import {
   trafficWheels,
   animateCar,
@@ -406,6 +407,7 @@ export class View {
       this.reverseLamp.target,
     );
     this.model = vehicleMesh(s.car);
+    carGlass(this.model);
     if (s.quality > 0) {
       this.reflections = new StreetReflections(s.quality, s.weather === 2);
       this.world.shopReflection = this.reflections;

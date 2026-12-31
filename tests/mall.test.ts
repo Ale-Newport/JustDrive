@@ -21,7 +21,7 @@ import { vehicle, cars, advance } from "../core/vehicle.ts";
 import { wheelExtent, avenueCurb, shoppingParking } from "../core/parking.ts";
 import { vehicleContact, type Trunk } from "../core/contact.ts";
 import { roofDeck } from "../apps/web/roof-deck.ts";
-import { Group, Vector3, Triangle } from "three";
+import { Group, Vector3, Triangle, Mesh, BackSide, FrontSide } from "three";
 import deck from "../apps/web/deck.json";
 
 import plan from "../apps/web/mall.json";
@@ -209,7 +209,15 @@ test("Seis pistas de la cubierta comercial, una transversal, sin solapes en ambo
       group = new Group();
     roofDeck(batch, group, 241, detail);
     assert.ok(batch.xyz.length > 10000 && batch.xyz.every(Number.isFinite));
-    assert.equal(group.children.length, Number(detail));
+    assert.equal(group.children.length, 2 * Number(detail));
+    if (detail) {
+      const [back, front] = group.children;
+      assert.ok(back instanceof Mesh && front instanceof Mesh);
+      assert.equal(back.geometry, front.geometry);
+      assert.equal(back.material.side, BackSide);
+      assert.equal(front.material.side, FrontSide);
+      assert.equal(back.id + 1, front.id);
+    }
   }
 });
 

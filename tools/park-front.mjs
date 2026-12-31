@@ -9,6 +9,7 @@ const browser = await chromium.launch({
 });
 const issues = [];
 try {
+  const glassGPU = process.argv.includes("--glass-gpu");
   const shopGPU = process.argv
     .find((s) => s.startsWith("--shop-gpu="))
     ?.slice("--shop-gpu=".length);
@@ -20,10 +21,18 @@ try {
         process.argv.slice(2).some((s) => !s.startsWith("--")),
       "Indica --mall --shop-gpu=.cache/directorio y una vista de la galería",
     );
+  if (glassGPU)
+    assert.ok(
+      !shopGPU &&
+        !process.argv.includes("--low") &&
+        process.argv.slice(2).some((s) => !s.startsWith("--")),
+      "Indica una vista con cristales y calidad Alta",
+    );
   const page = await browser.newPage({
-    viewport: shopGPU
-      ? { width: 1920, height: 1080 }
-      : { width: 1360, height: 808 },
+    viewport:
+      shopGPU || glassGPU
+        ? { width: 1920, height: 1080 }
+        : { width: 1360, height: 808 },
   });
   page.on("pageerror", (e) => issues.push(e.message));
   page.on("console", (m) => {
@@ -61,6 +70,7 @@ try {
       school,
       motion,
       shopGPU,
+      glassGPU,
     }) => {
       const { load } = await import("/core/network.ts");
       const { vehicle, cars, advance, gearRPM } =
@@ -3024,9 +3034,13 @@ try {
             await import("/tools/check-wall-light.mjs");
           walls = checkWallLight(view);
         }
-        const gpu = shopGPU
-          ? await (await import("/tools/shop-cost.mjs")).shopCost(view, shopGPU)
-          : undefined;
+        const gpu = glassGPU
+          ? await (await import("/tools/glass-cost.mjs")).glassCost(view)
+          : shopGPU
+            ? await (
+                await import("/tools/shop-cost.mjs")
+              ).shopCost(view, shopGPU)
+            : undefined;
         return {
           gpu,
           shops,
@@ -3073,6 +3087,7 @@ try {
       school,
       motion: process.argv.includes("--motion"),
       shopGPU,
+      glassGPU,
     },
   );
   for (const shot of school
@@ -5208,7 +5223,8 @@ try {
     assert.equal(row.light.spots.length, dusk || night ? (low ? 1 : 5) : 0);
     for (const power of row.light.spots)
       assert.ok(power >= 0 && power <= 33 * row.light.power);
-    if (shopGPU)
+    if (glassGPU) assert.ok(row.gpu.versions[0] && !row.gpu.versions[1]);
+    else if (shopGPU)
       assert.ok(
         (shopGPU === "identity"
           ? row.gpu?.changed === 0

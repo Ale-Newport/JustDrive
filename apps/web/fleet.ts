@@ -1,4 +1,5 @@
 import * as T from "three";
+import { carGlass } from "./glass-faces.ts";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { vehicleMesh, trafficColor, registration } from "./car.ts";
 import { ContactShade } from "./contact-shade.ts";
@@ -61,6 +62,7 @@ function parkedBody(index: number, serial: number) {
           "float roughnessFactor=carFinish.y;",
         );
   };
+  carGlass(g);
   const trim = new T.Mesh(mergeGeometries(parts), fixed);
   trim.castShadow = trim.receiveShadow = true;
   g.add(trim);
