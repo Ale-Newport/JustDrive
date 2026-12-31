@@ -1,5 +1,38 @@
 # Validación de JustDrive
 
+## Alta con las entradas de los cruces preparadas
+
+Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-53.json) `index-DlBbtb7Q` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-52.json).
+
+| Salida | Media FPS | Peor segundo FPS | p99 | Máximo | Intervalos > 16,77 ms | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 119,84 | 117,76 | 10,4 ms | 18,3 ms | 2 | 1 |
+| Escaleritas · repetición | 120,02 | 119,75 | 10,3 ms | 10,5 ms | 0 | 1 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120 | 119,75 | 10,3 ms | 10,4 ms | 0 | 0 |
+| Hoya del Enamorado · noche | 120,01 | 119,66 | 10,4 ms | 11,3 ms | 0 | 0 |
+| Pintor Felo Monzón · noche | 120 | 118,31 | 10,4 ms | 16,6 ms | 0 | 30 |
+| Hoya del Enamorado · atardecer | 119,95 | 115,3 | 10,4 ms | 25,9 ms | 2 | 212 |
+| Pintor Felo Monzón · atardecer | 120 | 119,27 | 10,4 ms | 10,9 ms | 0 | 0 |
+
+En 342,578 s se registraron **119,98 FPS de media y 115,3 en el peor segundo**. De 41.103 intervalos, cuatro (0,01 %) superaron 16,77 ms. Ninguno superó 33,43 ms. El intervalo máximo fue de 25,9 ms. Se mantuvieron los 1920 × 1080 y no se registraron enlaces de programas WebGL después de iniciar la marcha.
+
+**Quedan cuatro intervalos fuera del objetivo.** En el primer inicio de la GC-23 hacia Escaleritas aumentaron de uno a dos y el tiempo de carga subió de 8,55 a 10,49 s. Los intervalos fueron de 17 ms a los 11,035 s y de 18,3 ms a los 13,817 s. El primero está a menos de una décima del observado en las dos revisiones anteriores. En Hoya al atardecer se registraron dos intervalos consecutivos, de 25,8 y 25,9 ms a los 28,340 y 28,366 s. El máximo de la serie permanece en 25,9 ms.
+
+En Felo de noche el máximo bajó de 25 a 16,6 ms en los mismos 88 m. En la muestra 28 se registró un máximo de 10,4 ms. La memoria residente del proceso de renderizado pasó de 1.454 a 1.456 MiB entre las muestras 27 y 28. La suma de los tiempos de carga de las ocho salidas aumentó de 59,76 a 60,51 s y el pico de memoria de ese proceso fue mayor en seis de las ocho. La duración de la carga y los resultados de circulación varían entre inicios. Una serie no permite atribuir los 240 excesos menos a un único cambio.
+
+### Primera consulta del tráfico en Felo
+
+En la versión `49ce328`, los dos recorridos largos por los pasos inferiores de la GC-23 cubrieron 628 m hacia Escaleritas y 649 m en sentido opuesto. Con las sondas activas, el máximo fue de 10,4 ms y el peor segundo de 119,75 FPS en ambas pruebas. Las desviaciones máximas del recorrido guiado fueron de 9,2 y 10,6 cm.
+
+En otra sesión de esa versión en Felo se observó el hilo principal con el protocolo de depuración de Chromium y se muestrearon las asignaciones de memoria cada 128 KiB en promedio, entre los segundos 44,6 y 56,1. A los 49,242 s una llamada de animación ocupó 38,65 ms, con una recogida menor de memoria de 5,03 ms. La muestra de asignaciones atribuyó unos 24,6 MiB a la función que construía las listas de tramos entrantes y otros 6,8 MiB a las inserciones en su mapa durante la ventana. Son estimaciones del período completo. El muestreo afecta a la cadencia y no permite repartir con exactitud los 38,65 ms.
+
+Al calcular por primera vez dónde debía frenar un coche ante otro en un cruce, se podían recorrer los 246.763 tramos durante la marcha. Los avisos de prioridad podían construir otra copia. La [red compartida](ingenieria.md#circuitos-del-tráfico) ahora prepara 414.932 entradas legales y el número de brazos de 234.539 nodos en la carga. Los tres vectores ocupan 3.536.044 bytes (3,37 MiB). La consulta del tráfico omitía el último tramo de la red. Se corrigió el límite y se contrastaron todos los nodos y ambos sentidos con una lectura directa del mapa.
+
+En las [mediciones aisladas de Node](cruces-53.json) se alternaron once consultas por versión al tramo `-22375` con vistas nuevas de la misma red. Se ejecutó la recogida de memoria antes de cada medición. La distancia de parada resultó de 5,75 m y el número de brazos de cinco en todos los casos. Con la separación de calzadas ya preparada mediante `net.halves`, la mediana de la primera consulta de `setback` pasó de 71,96 a 0,095 ms y la de `armCount` de 15,37 a 0,0024 ms. Sin preparar esa separación, la mediana de la primera consulta de `setback` pasó de 110,84 a 37,28 ms. Esa última cifra incluye la geometría de los encuentros de calzadas. Los tiempos de Node excluyen la carga de la red y se miden por separado de los intervalos de imagen de Electron.
+
+Al repetir la prueba de Felo con el mismo muestreo de memoria y 88 m de recorrido en la nueva versión, el máximo de `FunctionCall` entre los segundos 47 y 51 pasó de 38,65 a 11,85 ms y el de `MinorGC` de 5,03 a 0,60 ms. En ambas pruebas instrumentadas los mayores intervalos de imagen llegaron después de la ventana de muestreo, cerca del segundo 57, con 48,3 y 43,3 ms. No se incluyen en la serie ordinaria. Un ensayo independiente de CPU también mostró que activar el perfilador durante la marcha puede introducir una pausa de cientos de milisegundos.
+
 ## Alta con las fachadas compactadas
 
 Ocho salidas en serie en un Apple M2 Max, el 31 de diciembre de 2026. La [compilación de producción](alta-52.json) `index-CyYcKhKb` usa el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, tráfico alto y lluvia de 3 mm. En la GC-23 se repite el perfil de cada sentido. Los cuatro recorridos urbanos empiezan con perfil nuevo. La última columna compara los [resultados previos](alta-51.json).
