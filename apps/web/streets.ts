@@ -181,7 +181,8 @@ export function leafTexture() {
         g.quadraticCurveTo(-0.25 * w, -h * 1.95, w, 0);
         g.quadraticCurveTo(0.1 * w, h * 1.68, -w, 0);
         g.fill();
-        g.fillStyle = "rgba(252,231,123,.18)";
+        g.fillStyle =
+          j % 4 === 1 ? "rgba(204,231,175,.32)" : "rgba(252,231,123,.21)";
         g.beginPath();
         g.moveTo(-w, 0);
         g.quadraticCurveTo(-0.25 * w, -h * 1.87, w, 0);
@@ -396,6 +397,28 @@ export function canopyShade(net: Network, cx: number, cz: number) {
   return { map, origin: new T.Vector2(x0, z0) };
 }
 
+// Shade the intact corners in linear colour while emitting the sector.
+// Keep the original material, wind pass and tunnel clipping.
+function toned(
+  b: Batch,
+  a: V,
+  c: V,
+  d: V,
+  ink: number,
+  first: number,
+  middle: number,
+  last: number,
+) {
+  const offset = b.rgb.length;
+  b.tri(a, c, d, ink);
+  if (b.rgb.length !== offset + 9 || b.cuts?.length) return;
+  for (let k = offset; k < offset + 3; k++) {
+    b.rgb[k] *= first;
+    b.rgb[k + 3] *= middle;
+    b.rgb[k + 6] *= last;
+  }
+}
+
 export function treeStem(
   props: Batch,
   base: V,
@@ -408,12 +431,17 @@ export function treeStem(
   const sides = detail ? 13 : 9,
     phase = rand() * 6.28;
   const [x, y, z] = base;
-  const heights = detail
-    ? [0, 0.72, 0.92, 1.34, 2, 2.77, fork[1] - y]
-    : [0, 0.73, 1.15, 2.3, fork[1] - y];
+  const rise = fork[1] - y;
+  if (rise <= 0) return;
+  // A low fork still leaves room for the collar and the sloped cap.
+  const scale = Math.min(1, rise / 3.5);
+  const heights = (
+    detail ? [0, 0.72, 0.96, 1.34, 2, 2.77] : [0, 0.73, 1.15, 2.3]
+  ).map((s) => s * scale);
+  heights.push(rise);
   const eccentric = 0.035 + 0.076 * rand();
   const rings = heights.map((height, k) => {
-    const t = height / (fork[1] - y);
+    const t = height / rise;
     const bend = Math.sin(t * Math.PI) * eccentric;
     return Array.from({ length: sides }, (_, j): V => {
       const a = phase + (Math.PI * 2 * j) / sides + t * 0.27;
@@ -433,8 +461,8 @@ export function treeStem(
           (k === 0
             ? 0
             : k === heights.length - 1
-              ? -0.23 * (1 - Math.cos(a - phase))
-              : 0.092 * flute),
+              ? -0.23 * scale * (1 - Math.cos(a - phase))
+              : 0.092 * scale * flute),
         z + t * (fork[2] - z) + bend * Math.sin(phase) + r * Math.sin(a),
       ];
     });
@@ -442,22 +470,36 @@ export function treeStem(
   const top = rings.at(-1)!;
   for (let j = 0; j < sides; j++)
     props.tri(top[j], top[(j + 1) % sides], fork, 0x594637);
+  // Long furrows continue across the seams between rings, with cooler
+  // bark near the exposed roots and a lighter, flaking shoulder.
+  const bark = [0x776451, 0x806955, 0x766957, 0x6d5e4d][Math.floor(rand() * 4)];
+  const grain = Array.from(
+    { length: sides },
+    (_, j) =>
+      0.78 +
+      0.46 * rand() +
+      0.16 * Math.sin((5 * j * 2 * Math.PI) / sides + phase),
+  );
+  const value = (i: number, j: number) => {
+    const v = grain[j];
+    const stain = Math.sin(j * 4.55 + phase + i * 0.93);
+    return (
+      v *
+      (i === 0 ? 0.27 : i === 1 ? 0.52 : i === 2 ? 0.86 : 1.04) *
+      (0.93 + 0.19 * stain + 0.34 * Math.max(0, stain - 0.42))
+    );
+  };
   for (let i = 1; i < rings.length; i++)
     for (let j = 0; j < sides; j++) {
       const a = rings[i - 1],
         b = rings[i],
         k = (j + 1) % sides;
-      props.quad(
-        a[j],
-        b[j],
-        b[k],
-        a[k],
-        i === 1
-          ? 0x49382b
-          : Math.sin(phase + j * 4.68 + i * 0.46) > 0.23
-            ? 0x685945
-            : 0x594637,
-      );
+      const lo = value(i - 1, j),
+        hi = value(i, j),
+        end = value(i, k),
+        foot = value(i - 1, k);
+      toned(props, a[j], b[j], b[k], bark, lo, hi, end);
+      toned(props, b[k], a[k], a[j], bark, end, foot, lo);
     }
 }
 
@@ -473,83 +515,153 @@ export function datePalm(
   const rand = rng(id);
   const tilt = (rand() - 0.5) * 0.8,
     lean = (rand() - 0.5) * 0.8;
-  const segments = detail ? 13 : 7,
-    sides = 8;
-  const trunk = (i: number, j: number): V => {
-    const f = i / segments,
-      a = (2 * Math.PI * j) / sides;
-    const r = 0.186 + 0.098 * (1 - f) ** 5 + 0.068 * f ** 4;
-    return [
-      x + tilt * f + r * Math.sin(a),
-      y + h * f,
-      z + lean * f + r * Math.cos(a),
-    ];
-  };
-  for (let i = 0; i < segments; i++)
+  const phase = rand() * Math.PI * 2;
+  const segments = detail ? Math.min(32, Math.ceil(h * 4.6)) : 7;
+  // Alternating offsets and raised cut edges form the spiral of old
+  // leaf bases. Share every corner, including the seam on the back.
+  const sides = 8;
+  const ring = (i: number) =>
+    Array.from({ length: sides }, (_, j): V => {
+      const f = i / segments;
+      const a = phase + (Math.PI * 2 * (j + 0.5 * (i % 2))) / sides;
+      const r =
+        (0.192 + 0.092 * (1 - f) ** 5 + 0.097 * f ** 4) * (0.95 + 0.1 * rand());
+      return [
+        x + tilt * f + r * Math.sin(a),
+        y +
+          h * f +
+          (i && i < segments ? 0.048 * Math.sin(j * 1.57 + i * 0.73) : 0),
+        z + lean * f + r * Math.cos(a),
+      ];
+    });
+  let lower = ring(0);
+  for (let i = 1; i <= segments; i++) {
+    const upper = ring(i);
+    const occlusion = i === 1 ? 0.64 : i === segments ? 0.55 : 1;
     for (let j = 0; j < sides; j++) {
-      b.quad(
-        trunk(i, j),
-        trunk(i + 1, j),
-        trunk(i + 1, j + 1),
-        trunk(i, j + 1),
-        [0x67513a, 0x81664a, 0x776044, 0x66523e][(i + j) % 4],
+      const k = (j + 1) % sides,
+        l = i % 2 ? j : k;
+      const lum = occlusion * (0.78 + 0.47 * rand());
+      toned(b, lower[j], upper[l], lower[k], 0x927c60, lum, 0.45 * lum, lum);
+      toned(
+        b,
+        upper[j],
+        upper[k],
+        lower[i % 2 ? k : j],
+        0x79624b,
+        0.59 * lum,
+        0.76 * lum,
+        1.28 * lum,
       );
     }
+    lower = upper;
+  }
+  // Trade crossed beams and slab leaves for a continuous tapered rachis
+  // with fine individual pinnae. The silhouette stays below the previous
+  // high-detail triangle budget even on the tallest trees.
   const count = detail ? 24 : 18;
   for (let j = 0; j < count; j++) {
-    const a = 2.4 * j + (id % 19),
-      t = j / count;
-    const span = 1.28 + 2.55 * t + rand() * 0.28,
-      elevation = 2.1 - 3.46 * t;
-    const pt = (f: number, d: number, droop = 0): V => [
-      x + tilt + Math.cos(a) * f * span - Math.sin(a) * d,
-      y + h + elevation * f + 4.8 * f * (1 - f) - droop,
-      z + lean + Math.sin(a) * f * span + Math.cos(a) * d,
-    ];
-    const c = [0x47632b, 0x708639, 0x677c2f, 0x566e31, 0x718237][j % 5];
-    const steps = detail ? 10 : 5;
+    const t = j / count,
+      a = phase + j * 2.39996 + (rand() - 0.5) * 0.25;
+    const span = 1.28 + 2.55 * t + rand() * 0.28;
+    const lift = 2.1 - 3.46 * t + (rand() - 0.5) * 0.54;
+    const bow = 3.85 + 1.65 * rand(),
+      sweep = (rand() - 0.5) * 1.25;
+    const ca = Math.cos(a),
+      sa = Math.sin(a);
+    const point = (u: number, offset: number, drop = 0): V => {
+      const side = offset + sweep * u * u;
+      return [
+        x + tilt + ca * span * u - sa * side,
+        y + h + lift * u + bow * u * (1 - u) - drop,
+        z + lean + sa * span * u + ca * side,
+      ];
+    };
+    const colour =
+      t > 0.84 && rand() > 0.68
+        ? 0x998349
+        : [0x54742f, 0x779144, 0x688034, 0x526d38, 0x788c3a][
+            Math.floor(rand() * 5)
+          ];
+    const steps = detail ? 10 : 4;
     for (let i = 0; i < steps; i++) {
       const u = i / steps,
         v = (i + 1) / steps;
-      const w = 0.43 * Math.sin(Math.PI * (u + 0.045)) ** 0.61;
-      if (detail) b.beam(pt(u, 0), pt(v, 0), 0.024 * (1 - u), 0x959553);
-      for (const sign of [-1, 1]) {
-        const end = (v - u) * 0.58;
-        const tip = pt(v + end, w * sign, w * (0.43 + 0.4 * t));
-        b.tri(pt(u, 0), tip, pt(v, 0), c);
-        b.tri(
-          pt(u, 0),
-          pt(u + end * 1.4, w * 0.94 * sign, w * 0.67),
+      const r = 0.052 - 0.045 * u,
+        q = 0.052 - 0.045 * v;
+      b.quad(
+        point(u, -r),
+        point(u, r),
+        point(v, q),
+        point(v, -q),
+        i < 3 ? 0x927e45 : 0x9b994c,
+      );
+    }
+    const pairs = detail ? 21 + Math.floor(t * 4) : 6;
+    for (const dir of [-1, 1]) {
+      const skip = rand() * 0.018;
+      for (let i = 0; i < pairs; i++) {
+        const step = 0.92 / pairs,
+          u = 0.052 + skip + i * step;
+        const w = Math.sin(u * Math.PI) ** 0.65 * (0.36 + rand() * 0.2);
+        const sweepTip = 0.083 + 0.112 * rand();
+        const tip = point(
+          u + (1 - u) * sweepTip,
+          dir * w,
+          w * (0.28 + 0.55 * t + 0.42 * rand()),
+        );
+        const tint = (0.91 + rand() * 0.32) * (1 - 0.22 * t);
+        const edge = dir * (0.031 - 0.027 * u);
+        toned(
+          b,
+          point(u, edge),
           tip,
-          sign === 1 ? c : 0x506829,
+          point(u + step * (0.81 + 0.18 * rand()), edge),
+          colour,
+          tint * 0.72,
+          tint * 1.54,
+          tint,
         );
       }
     }
   }
 }
 
-function branch(b: Batch, a: V, d: V, r: number, tip: number) {
-  const axis = new T.Vector3(d[0] - a[0], d[1] - a[1], d[2] - a[2]).normalize();
-  const u = new T.Vector3(1, 0, 0).cross(axis).normalize();
-  const v = axis.clone().cross(u);
-  const at = (p: V, i: number, w: number): V => {
-    const angle = (i * 2 * Math.PI) / 5,
-      x = Math.cos(angle) * w,
-      z = Math.sin(angle) * w;
-    return [
-      p[0] + x * u.x + z * v.x,
-      p[1] + x * u.y + z * v.y,
-      p[2] + x * u.z + z * v.z,
-    ];
-  };
-  for (let i = 0; i < 5; i++)
-    b.quad(
-      at(a, i, r),
-      at(d, i, tip),
-      at(d, i + 1, tip),
-      at(a, i + 1, r),
-      0x594637,
-    );
+// Share each five-sided joint across consecutive lengths. With separate
+// end faces, the outside of a bent elbow can open up against the sky.
+function branch(b: Batch, points: V[], radii: number[]) {
+  let prev: V[] | undefined;
+  const axis = new T.Vector3(),
+    u = new T.Vector3(),
+    v = new T.Vector3();
+  for (let k = 0; k < points.length; k++) {
+    const p = points[k],
+      before = points[k - 1] ?? p,
+      after = points[k + 1] ?? p;
+    axis
+      .set(after[0] - before[0], after[1] - before[1], after[2] - before[2])
+      .normalize();
+    u.set(1, 0, 0).cross(axis).normalize();
+    v.copy(axis).cross(u);
+    const next: V[] = [];
+    for (let i = 0; i < 5; i++) {
+      const angle = (i * 2 * Math.PI) / 5,
+        x = Math.cos(angle) * radii[k],
+        z = Math.sin(angle) * radii[k];
+      next.push([
+        p[0] + x * u.x + z * v.x,
+        p[1] + x * u.y + z * v.y,
+        p[2] + x * u.z + z * v.z,
+      ]);
+    }
+    if (prev)
+      for (let j = 0; j < 5; j++) {
+        const n = (j + 1) % 5;
+        const colour = j === 2 ? 0x67533f : 0x604e3e;
+        b.quad(prev[j], next[j], next[n], prev[n], colour);
+      }
+    prev = next;
+  }
 }
 
 // Sample the measured green patches once, then use the same instanced
@@ -1297,26 +1409,38 @@ export function streets(
                 fork[1] - shoots() * 0.41 - (felo || hoya ? 0.41 : 0.19),
                 fork[2] + Math.sin(a) * w * 0.36,
               ];
-              branch(props, origin, mid, w * (j === 3 ? 0.79 : 0.54), w * 0.32);
-              branch(props, mid, top, w * 0.32, 0.035);
-              const split: V = [
-                mid[0] + 1.2 * forkScale * Math.sin(a),
-                top[1] + 0.3,
-                mid[2] - 1.2 * forkScale * Math.cos(a),
-              ];
-              branch(props, mid, split, w * 0.21, 0.022);
-              if (full)
+              const width = w * (j === 3 ? 0.79 : 0.54);
+              if (full) {
+                // A short lateral growth before the limb turns towards
+                // the light. Use the same four lengths as the old fork.
+                const turn = 0.36 + 0.15 * Math.sin(2 * a - angle);
+                const spread = (0.24 + 0.22 * Math.sin(a + angle)) * forkScale;
+                const elbow: V = [
+                  origin[0] +
+                    (mid[0] - origin[0]) * turn +
+                    spread * Math.cos(a),
+                  origin[1] + (mid[1] - origin[1]) * turn,
+                  origin[2] +
+                    (mid[2] - origin[2]) * turn +
+                    spread * Math.sin(a),
+                ];
                 branch(
                   props,
-                  split,
-                  [
-                    split[0] + 0.58 * forkScale,
-                    split[1] + 0.41 * forkScale,
-                    split[2] - 0.26 * forkScale,
-                  ],
-                  0.03,
-                  0.012,
+                  [origin, elbow, mid, top],
+                  [width, width * 0.83, w * 0.32, 0.025],
                 );
+              } else
+                branch(props, [origin, mid, top], [width, w * 0.32, 0.025]);
+              const split: V = [
+                mid[0] +
+                  (top[0] - mid[0]) * 0.55 +
+                  0.64 * forkScale * Math.sin(a),
+                top[1] + 0.14,
+                mid[2] +
+                  (top[2] - mid[2]) * 0.55 -
+                  0.64 * forkScale * Math.cos(a),
+              ];
+              branch(props, [mid, split], [w * 0.21, 0.009]);
             } else {
               props.beam(fork, mid, w * 0.49, 0x584431);
               props.beam(mid, top, w * 0.28, 0x584431);
@@ -1382,7 +1506,7 @@ export function streets(
         // its wind motion or random sequence used for the next tree.
         if (shaped && (felo || hoya)) {
           const young = Math.max(0, Math.sin(angle + j * 2.39996));
-          const bounce = 1.09 + 0.34 * lower + 0.14 * shape;
+          const bounce = 1.16 + 0.41 * lower + 0.23 * shape + 0.19 * young;
           rgb.r *= bounce * (1.17 + 0.34 * young + 0.26 * lower);
           rgb.g *= bounce * (1.13 + 0.1 * young + 0.28 * lower);
           rgb.b *= bounce * (1.1 - 0.18 * young + 0.32 * lower);

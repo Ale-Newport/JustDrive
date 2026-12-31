@@ -117,6 +117,35 @@ test("Las copas de Hoya atenúan la luz ambiental sin costura entre sectores y l
     Math.abs(Math.max(...stem.filter((_, k) => k % 3 === 1)) - 3.8) < 1e-10,
   );
 });
+test("Hoya · los anillos ascienden hasta las horquillas bajas y las hojas de las palmeras conservan el presupuesto de triángulos", async () => {
+  const { treeStem, datePalm } = await import("../apps/web/streets.ts");
+  const { Batch } = await import("../apps/web/world.ts");
+  for (const detail of [false, true]) {
+    const sides = detail ? 13 : 9;
+    for (const rise of [1.32, 2.52, 3.01, 4.7]) {
+      const tree = new Batch();
+      treeStem(tree, [0, 0, 0], [0.12, rise, -0.09], 0.19, 42, detail);
+      // The top fan comes first, then each pair of side faces.
+      for (let j = 9 * sides; j < tree.xyz.length; j += 18) {
+        assert.ok(tree.xyz[j + 1] < tree.xyz[j + 4]);
+        assert.ok(tree.xyz[j + 10] > tree.xyz[j + 13]);
+      }
+      assert.equal(tree.rgb.length, tree.xyz.length);
+      assert.ok(tree.rgb.every((v) => Number.isFinite(v) && v >= 0 && v < 1));
+    }
+    const palm = (id: number) => {
+      const batch = new Batch();
+      datePalm(batch, 0, 0, 0, 10.3, id, detail);
+      assert.equal(batch.xyz.length, batch.rgb.length);
+      assert.ok(batch.xyz.length / 9 <= (detail ? 2128 : 472));
+      assert.ok(batch.xyz.every(Number.isFinite));
+      assert.ok(batch.rgb.every((v) => Number.isFinite(v) && v >= 0 && v < 1));
+      return batch.xyz;
+    };
+    assert.deepEqual(palm(91), palm(91));
+    assert.notDeepEqual(palm(91), palm(92));
+  }
+});
 test("Siete Palmas · la sombra de las copas usa el mismo programa al entrar en el borde del atlas", async () => {
   const { Batch } = await import("../apps/web/world.ts");
   const { DataTexture, Vector2, ShaderLib, WebGLRenderer } =

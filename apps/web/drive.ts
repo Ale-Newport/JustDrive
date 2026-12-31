@@ -432,7 +432,7 @@ export async function drive(
     !demo &&
     !incident &&
     !circuit &&
-    (s.mode === 0 || s.mode === 1 || s.mode === 5)
+    (s.mode === 0 || s.mode === 1 || s.mode === 4)
       ? view.solar.hour + view.solar.minute / 60
       : undefined;
   view.world.districtHour = departureHour;
