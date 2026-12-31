@@ -1,9 +1,28 @@
 import survey from "../../core/guillermo-roof.json";
+import { lightPortal, portalFittings } from "./guillermo-door.ts";
 import { streetLens } from "./street-lighting.ts";
 import { blindSlats } from "./facade.ts";
 import { entranceMesh } from "./entrance.ts";
 import { frontageSeed } from "./street-wall.ts";
 import type { Batch, V } from "./world.ts";
+
+// Shift a moulding along each wall by depth * tan(turn / 2). Adjacent
+// edges then share their offset corner even on the tight portal returns.
+// Survey coordinates are decimetres and only their directions matter.
+const mitres = Array.from({ length: survey.outline.length / 2 }, (_, i) => {
+  const j = 2 * i,
+    p = survey.outline;
+  if (!i || j + 2 >= p.length) return 0;
+  const ax = p[j] - p[j - 2],
+    az = p[j + 1] - p[j - 1],
+    bx = p[j + 2] - p[j],
+    bz = p[j + 3] - p[j + 1];
+  return (
+    (ax * bz - az * bx) /
+    (Math.hypot(ax, az) * Math.hypot(bx, bz) + ax * bx + az * bz)
+  );
+});
+const ashlar = [0x9e9384, 0x948a7c, 0x9a8d7e, 0x95877a, 0x9b8e80];
 
 export function guillermoBlock(row: number[]) {
   return (
@@ -100,29 +119,104 @@ export function guillermoFront(
   const floor = Math.max(left, right) + 0.17;
   const centre = w * 0.5,
     door = 0.91;
+  const j = side - survey.first;
+  const band = (x: number, y: number, d: number) =>
+    f(x + d * (x === 0 ? mitres[j] : x === w ? -mitres[j + 1] : 0), y, d);
   const plinth = (l: number, r: number) => {
-    const line = (x: number) => left + ((right - left) * x) / w + 0.61;
-    b.wallQuad(
-      f(l, bottom, 0.017),
-      f(r, bottom, 0.017),
-      f(r, line(r), 0.017),
-      f(l, line(l), 0.017),
-      stone,
-      -1,
+    // Every bed follows the grade. Interpolate between mitred ends
+    // instead of opening a slot where the stone turns around a corner.
+    const level = (x: number) => left + ((right - left) * x) / w;
+    const p = (u: number, h: number, d: number): V => {
+      const x = l + (r - l) * u;
+      const a = l === 0 ? mitres[j] : 0,
+        c = r === w ? -mitres[j + 1] : 0;
+      return f(x + d * (a + (c - a) * u), level(x) + h, d);
+    };
+    const mortar = near && !roof ? 0x635f59 : stone;
+    b.quad(
+      band(l, bottom, 0.013),
+      band(r, bottom, 0.013),
+      p(1, 0.61, 0.013),
+      p(0, 0.61, 0.013),
+      mortar,
     );
-    b.wallQuad(
-      f(l, line(l), 0.022),
-      f(r, line(r), 0.022),
-      f(r, line(r) + 0.074, 0.022),
-      f(l, line(l) + 0.074, 0.022),
+    if (near && !roof) {
+      // Stagger the joints of the two courses. Stop either side of
+      // the dressed portal. The front cap sheds water away from the wall.
+      const count = Math.max(1, Math.round((r - l) / 0.674)),
+        gap = 0.004 / (r - l);
+      for (const row of [0, 1]) {
+        for (let k = 0; k < count + row; k++) {
+          const a = k === 0 ? 0 : (k - 0.5 * row) / count + gap;
+          const c =
+            k === count + row - 1 ? 1 : (k + 1 - 0.5 * row) / count - gap;
+          const y = row ? 0.351 : 0.025,
+            h = row ? 0.605 : 0.342;
+          // Return the exposed ends to the backing stone alongside a
+          // portal. The jamb itself continues without the outer veneer.
+          for (const u of [a, c]) {
+            if (
+              (u === 0 &&
+                (j === 0 || survey.roofs.some((t) => t.side === side - 1))) ||
+              (u === 1 &&
+                (j + 2 === mitres.length ||
+                  survey.roofs.some((t) => t.side === side + 1)))
+            ) {
+              b.quad(
+                p(u, y, 0.013),
+                p(u, y, 0.026),
+                p(u, h - 0.008, 0.026),
+                p(u, h, 0.013),
+                stone,
+              );
+            }
+          }
+          const color = ashlar[(side + 2 * row + 3 * k) % ashlar.length];
+          b.quad(
+            p(a, y, 0.026),
+            p(c, y, 0.026),
+            p(c, h - 0.008, 0.026),
+            p(a, h - 0.008, 0.026),
+            color,
+          );
+          b.quad(
+            p(a, h - 0.008, 0.026),
+            p(c, h - 0.008, 0.026),
+            p(c, h, 0.015),
+            p(a, h, 0.015),
+            0xb2a693,
+          );
+        }
+      }
+    }
+    const cap = 0.033;
+    b.quad(
+      p(0, 0.61, cap),
+      p(1, 0.61, cap),
+      p(1, 0.671, cap),
+      p(0, 0.671, cap),
       trim,
-      -1,
+    );
+    b.quad(
+      p(0, 0.671, cap),
+      p(1, 0.671, cap),
+      p(1, 0.684, 0),
+      p(0, 0.684, 0),
+      0xd6cdb9,
+    );
+    b.quad(
+      p(0, 0.61, 0.013),
+      p(1, 0.61, 0.013),
+      p(1, 0.61, cap),
+      p(0, 0.61, cap),
+      stone,
     );
   };
   if (roof) {
     const l = centre - door,
       r = centre + door,
       h = floor + 2.67;
+    const start = b.xyz.length;
     const inset: PointAt = (x, y, d = 0) => f(x, y, -0.36 + d);
     face(l, r, bottom, h, -0.36, 0x655f59);
     reveal(l, r, floor, h, -0.36);
@@ -138,6 +232,7 @@ export function guillermoFront(
       floor + 0.008,
     );
     if (near) {
+      portalFittings(b, (u, h, d) => inset(centre + u, floor - 0.16 + h, d));
       // Cut limestone cheeks and soffit. The front edges are only 35 mm
       // proud of the wall. Keep the lamp, vent and tread inside the recess.
       const slab = (
@@ -253,6 +348,7 @@ export function guillermoFront(
           face(x - 0.034, x + 0.006, y + 0.006, y + 0.03, 0.073, trim);
         }
       }
+      lightPortal(b, start, f(centre, h - 0.105, -0.1065));
     }
     plinth(0, l);
     plinth(r, w);
@@ -297,7 +393,29 @@ export function guillermoFront(
     for (const d of [0, -length])
       b.tri(f(0, y, d), f(w, y, d), f(centre, ridge(centre), d), trim);
   } else plinth(0, w);
-  face(0, w, top - 0.24, top, 0.048, trim);
+  b.quad(
+    band(0, top - 0.24, 0.048),
+    band(w, top - 0.24, 0.048),
+    band(w, top, 0.048),
+    band(0, top, 0.048),
+    trim,
+  );
+  if (near) {
+    b.quad(
+      band(0, top, 0.048),
+      band(w, top, 0.048),
+      f(w, top),
+      f(0, top),
+      trim,
+    );
+    b.quad(
+      band(0, top - 0.24, 0.048),
+      band(w, top - 0.24, 0.048),
+      f(w, top - 0.24),
+      f(0, top - 0.24),
+      stone,
+    );
+  }
   // One common floor datum around the bend, independent of edge length.
   const n = roof ? 1 : windows.has(side) ? (side === 90 ? 2 : 1) : 0;
   if (!n) masonry(0, w, bottom, top);
@@ -387,6 +505,53 @@ export function guillermoFront(
   if (near && survey.roofs.some((r) => r.side + 1 === side)) {
     const pipe = (y: number) => f(w * 0.52, y, 0.076);
     b.post(pipe(bottom), pipe(top - 0.14), 0.054, 0.054, 0x767572);
+    // The rainwater pipe ends in a sleeved shoe with a removable
+    // inspection plate above the cap. Locate it on the local slope.
+    const base = left + 0.52 * (right - left);
+    const mid = w * 0.52;
+    b.post(pipe(base + 0.025), pipe(base + 0.45), 0.073, 0.073, 0x4c5352);
+    b.post(pipe(base + 0.45), pipe(base + 0.483), 0.073, 0.054, 0x9e9c91);
+    for (const y of [0.31, 0.747, 1.12]) {
+      const radius = y < 0.45 ? 0.078 : 0.064;
+      b.post(pipe(base + y), pipe(base + y + 0.046), radius, radius, frame);
+      b.quad(
+        f(mid, base + y),
+        f(mid, base + y + 0.046),
+        pipe(base + y + 0.046),
+        pipe(base + y),
+        frame,
+      );
+    }
+    face(mid - 0.061, mid + 0.061, base + 0.848, base + 1.052, 0.137, 0x4d5659);
+    face(mid - 0.05, mid + 0.05, base + 0.859, base + 1.041, 0.146, 0x858782);
+    b.quad(
+      f(mid - 0.061, base + 1.052, 0.059),
+      f(mid + 0.061, base + 1.052, 0.059),
+      f(mid + 0.061, base + 1.052, 0.137),
+      f(mid - 0.061, base + 1.052, 0.137),
+      0x9e9c91,
+    );
+    for (const s of [-1, 1]) {
+      const u = mid + 0.061 * s;
+      b.quad(
+        f(u, base + 0.848, 0.059),
+        f(u, base + 0.848, 0.137),
+        f(u, base + 1.052, 0.137),
+        f(u, base + 1.052, 0.059),
+        frame,
+      );
+      const x = mid + 0.036 * s;
+      for (const y of [0.875, 1.025])
+        face(
+          x - 0.006,
+          x + 0.006,
+          base + y - 0.006,
+          base + y + 0.006,
+          0.151,
+          frame,
+        );
+    }
+
     for (let j = 0; j < 5; j++) {
       const y = top - 0.94 - j * 3.18;
       b.post(pipe(y), pipe(y + 0.074), 0.069, 0.069, frame);

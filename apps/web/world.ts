@@ -1261,6 +1261,13 @@ export class Batch {
         }`
             : ""
         }
+        ${
+          glazed && !landmark
+            ? `
+        if(gcLuminaire<0.) outgoingLight+=gcDusk*(-gcLuminaire/32.)*vec3(1.,.72,.44)*diffuseColor.rgb;
+        `
+            : ""
+        }
         if(gcLuminaire>.5){
           if(gcLuminaire<1.5) outgoingLight+=gcDusk*vec3(6.,4.7,3.1);
           else outgoingLight+=vec3(.93,.75,.49);

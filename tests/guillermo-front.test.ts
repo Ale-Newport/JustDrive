@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { binary, net } from "./network-fixture.ts";
 import survey from "../core/guillermo-roof.json";
+import { streetLens } from "../apps/web/street-lighting.ts";
+import { lightPortal, portalFittings } from "../apps/web/guillermo-door.ts";
 import { guillermoBlock, guillermoFront } from "../apps/web/guillermo-front.ts";
 import { Batch, type V } from "../apps/web/world.ts";
 import { packPanels } from "../apps/web/pack-panels.ts";
@@ -39,6 +41,8 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
     let lenses = 0,
       guards = 0;
     const counts = [];
+    const ends = new Map<number, V>();
+    let checked = 0;
     for (let i = 87; i <= 117; i++) {
       const a = corner(i),
         c = corner(i + 1),
@@ -63,10 +67,41 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
           0xc0ad98,
         ),
       );
+      // Measure actual generated points on the two external courses,
+      // including inside and outside corners of the entrance cores.
+      for (const [depth, y0, y1] of [
+        [0.033, levels[i] + 0.61, levels[i + 1] + 0.61],
+        [0.048, top - 0.24, top - 0.24],
+      ] as const) {
+        let start: V | undefined, end: V | undefined;
+        for (let v = first; v < b.xyz.length; v += 3) {
+          const p = b.xyz.slice(v, v + 3) as V;
+          const { u, q } = frame({ x: p[0], z: p[2] }, axis);
+          if (Math.abs(q - depth) > 1e-7) continue;
+          if (Math.abs(p[1] - y0) < 1e-7 && Math.abs(u) < 0.06) start = p;
+          if (Math.abs(p[1] - y1) < 1e-7 && Math.abs(u - w) < 0.06) end = p;
+        }
+        assert.ok(start && end);
+        const previous = ends.get(depth);
+        if (previous) {
+          const gap = Math.hypot(
+            previous[0] - start[0],
+            previous[1] - start[1],
+            previous[2] - start[2],
+          );
+          assert.ok(gap < 1e-7);
+          for (let k = 0; k < 3; k++)
+            assert.equal(Math.fround(previous[k]), Math.fround(start[k]));
+          checked++;
+        }
+        ends.set(depth, end);
+      }
       const roof = survey.roofs.find((r) => r.side === i);
+      let spill = 0;
       let tagged = 0,
         rails = 0;
       for (let j = first; j < b.xyz.length; j += 3) {
+        if (b.rgb[j] < 0) spill++;
         if (b.rgb[j] < 2 && (b.xyz[j + 1] > top - 14.8 || roof)) continue;
         const { u, q } = frame({ x: b.xyz[j], z: b.xyz[j + 2] }, axis);
         if (b.rgb[j] >= 2) {
@@ -81,6 +116,7 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
           assert.ok(near && u > 0 && u < w);
         }
       }
+      assert.equal(spill > 0, Boolean(near && roof));
       assert.equal(tagged, near && roof ? 12 : 0);
       lenses += tagged;
       if (rails) {
@@ -98,6 +134,7 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
       assert.equal(roof.length, [...roof.flights].sort((a, b) => a - b)[1]);
       assert.ok(Math.abs(end - roof.length - 0.03) < 0.00001);
     }
+    assert.equal(checked, 60);
     assert.equal(lenses, near ? 36 : 0);
     assert.equal(guards, near ? 18 : 0);
     const mesh = b.mesh(),
@@ -117,6 +154,55 @@ test("Guillermo · los dos niveles de detalle comparten las tres cubiertas y la 
     g.dispose();
   }
   assert.deepEqual(variants[0], variants[1]);
+});
+
+test("Guillermo · los herrajes de las tres hojas quedan dentro del retranqueo y por encima del umbral", () => {
+  const b = new Batch();
+  portalFittings(b, (u, h, d) => [u, h - 0.16, d - 0.36]);
+  const mounts = new Set<number>();
+  for (let i = 0; i < b.xyz.length; i += 3) {
+    const [u, h, d] = b.xyz.slice(i, i + 3);
+    assert.ok(
+      Math.abs(u) < 0.8 && h > 0.008 && h < 2.1 && d < -0.18 && d >= -0.28,
+    );
+    if (u > 0.61 && u < 0.66 && d > -0.211 && d < -0.207)
+      mounts.add(Math.round((h + 0.16) * 1000));
+  }
+  assert.ok([673, 707, 1533, 1567].every((k) => mounts.has(k)));
+});
+
+test("Guillermo · la luz del portal se atenúa hacia el suelo y conserva los colores de día", () => {
+  const b = new Batch();
+  const panel = (h: number, color: number) =>
+    b.quad(
+      [-0.06, h, 0],
+      [0.06, h, 0],
+      [0.06, h + 0.05, 0],
+      [-0.06, h + 0.05, 0],
+      color,
+    );
+  const entrance = b.xyz.length;
+  for (const y of [0, 0.9, 1.8, 2.4, 2.9]) panel(y, 0x806339);
+  panel(2.5, streetLens(0xf8ebd3));
+  const original = b.rgb.slice();
+  lightPortal(b, entrance, [0, 2.565, -0.1]);
+  const power: number[] = [];
+  for (let i = 0; i < b.rgb.length; i += 3) {
+    const red = Math.fround(b.rgb[i]),
+      tag = Math.floor(red * 0.5);
+    if (i < 90) {
+      assert.ok(Math.abs(red - 2 * tag - original[i]) < 0.000004);
+      if (i % 18 === 0) power.push(-tag / 32);
+    } else assert.equal(tag, 1);
+    assert.deepEqual(b.rgb.slice(i + 1, i + 3), original.slice(i + 1, i + 3));
+  }
+  assert.ok(
+    power[0] > 0 &&
+      power[0] < power[1] &&
+      power[1] < power[2] &&
+      power[2] < power[3],
+  );
+  assert.ok(power[4] === 0);
 });
 
 test("Guillermo · los dos extremos prolongados del bordillo siguen las tangentes del pasillo", () => {
