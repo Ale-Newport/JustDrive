@@ -18,7 +18,93 @@ const blocks = [
   "hemisphereLights",
   "pointLights",
 ];
-const prepared = new WeakSet<Block>();
+const prepared = new WeakSet<Block | Field>();
+
+// Many cars share a program but differ in one material parameter.
+// Three's general setters also accept arrays and vectors. Skip repeated
+// scalar and RGB inputs before entering those polymorphic setters. Keep
+// the previous numeric components on each uniform (a Color can mutate).
+// Any other representation goes through Three and invalidates the shortcut.
+type Field = {
+  id: string;
+  type: number;
+  size?: number;
+  seq?: Field[];
+  cache?: unknown[];
+  setValue: Block["setValue"];
+};
+type NumericField = Field & {
+  previousX: number;
+  previousY: number;
+  previousZ: number;
+  originalUpload: Block["setValue"];
+};
+function scalar(
+  this: NumericField,
+  gl: unknown,
+  value: unknown,
+  textures: unknown,
+) {
+  if (this.previousX === value) return;
+  this.originalUpload(gl, value, textures);
+  this.previousX = typeof value === "number" ? value : NaN;
+}
+function rgb(
+  this: NumericField,
+  gl: unknown,
+  value: unknown,
+  textures: unknown,
+) {
+  const { r, g, b, x } = value as {
+    r?: number;
+    g?: number;
+    b?: number;
+    x?: number;
+  };
+  if (
+    x === undefined &&
+    r !== undefined &&
+    g !== undefined &&
+    b !== undefined
+  ) {
+    if (r === this.previousX && g === this.previousY && b === this.previousZ)
+      return;
+    this.originalUpload(gl, value, textures);
+    this.previousX = r;
+    this.previousY = g;
+    this.previousZ = b;
+  } else {
+    this.originalUpload(gl, value, textures);
+    this.previousX = NaN;
+  }
+}
+const colours = new Set(["color", "diffuse", "emissive", "fogColor"]);
+function prepareFields(seq: Field[]) {
+  for (const field of seq) {
+    if (Array.isArray(field.seq)) {
+      prepareFields(field.seq);
+      continue;
+    }
+    // FLOAT or FLOAT_VEC3. Sampler units, uniform arrays and non-colour
+    // vectors use their original calls even if only one element.
+    if (
+      field.size !== undefined ||
+      !Array.isArray(field.cache) ||
+      typeof field.setValue !== "function" ||
+      (field.type !== 0x1406 &&
+        !(field.type === 0x8b51 && colours.has(field.id))) ||
+      prepared.has(field)
+    )
+      continue;
+    prepared.add(field);
+    const f = field as NumericField;
+    f.previousX = NaN;
+    f.previousY = NaN;
+    f.previousZ = NaN;
+    f.originalUpload = f.setValue;
+    f.setValue = f.type === 0x1406 ? scalar : rgb;
+  }
+}
 
 export function prepareLightBlocks(renderer: WebGLRenderer) {
   // The program uniform layout is internal. If the driver or Three
@@ -26,8 +112,13 @@ export function prepareLightBlocks(renderer: WebGLRenderer) {
   if (REVISION !== "188") return;
   const { render, programs } = renderer.info;
   for (const program of programs ?? []) {
-    if (!/^(standard|physical|lambert|phong),/.test(program.cacheKey)) continue;
-    const uniforms = program.getUniforms() as { map?: Record<string, Block> };
+    if (!/^(standard|physical|lambert|phong|basic),/.test(program.cacheKey))
+      continue;
+    const uniforms = program.getUniforms() as {
+      seq?: Field[];
+      map?: Record<string, Block>;
+    };
+    if (Array.isArray(uniforms.seq)) prepareFields(uniforms.seq);
     for (const id of blocks) {
       const block = uniforms.map?.[id];
       if (

@@ -2042,7 +2042,12 @@ export class World {
   closed = false;
   wet: boolean;
   reflection?: WetReflection;
-  crossings = new Map<number, number>();
+  // Geometry is immutable during a drive. Reuse the anchor for both
+  // pedestrian sampling at physics rate and the renderer's larger radius.
+  readonly crossings = new Map<
+    number,
+    Point & { node: number; edge: number }
+  >();
   signalOffset = 0;
   signals = new Map<number, ReturnType<typeof signalHead>>();
   people: Pedestrian[] = [];
@@ -4253,9 +4258,13 @@ export class World {
           )
             continue;
           if (!this.crossings.has(control[0]))
-            this.crossings.set(control[0], signed);
+            this.crossings.set(control[0], {
+              ...net.node(control[0]),
+              node: control[0],
+              edge: signed,
+            });
           if (
-            this.crossings.get(control[0]) === signed &&
+            this.crossings.get(control[0])?.edge === signed &&
             !site &&
             !crossingAt(control[1]) &&
             !radialNodes.has(control[1]) &&
@@ -4763,8 +4772,8 @@ export class World {
         clock,
       );
     }
-    for (const n of this.crossings.keys())
-      if (distance(this.net.node(n), p) > 680) this.crossings.delete(n);
+    for (const at of this.crossings.values())
+      if (distance(at, p) > 680) this.crossings.delete(at.node);
     let shown = 0;
     for (const rider of this.riders) {
       const d = distance(rider, p);
@@ -5035,19 +5044,22 @@ export class World {
       pos.elevation = this.footing(end, pos);
       active.push(pos);
     }
-    for (const [n, i] of this.crossings) {
+    const radius = reach + 20;
+    for (const at of this.crossings.values()) {
       if (
-        this.junctionWalker &&
-        alferezZebras.has(this.net.controls.get(n)?.[1] ?? 0)
+        Math.abs(at.x - p.x) > radius ||
+        Math.abs(at.z - p.z) > radius ||
+        distance(at, p) > radius
       )
         continue;
+      const { node: n, edge: i } = at;
+      const control = this.net.controls.get(n);
       if (
-        this.net.controls.get(n)?.[1] === 352930539 ||
-        distance(this.net.node(n), p) > reach + 20
+        (this.junctionWalker && alferezZebras.has(control?.[1] ?? 0)) ||
+        control?.[1] === 352930539
       )
         continue;
-      const clock =
-        t + (controlled(this.net.controls.get(n)) ? this.signalOffset : 0);
+      const clock = t + (controlled(control) ? this.signalOffset : 0);
       const pos = resident(this.net, i, clock, (at, dir) =>
         this.freeWalk(n, at, dir),
       );
@@ -5056,7 +5068,7 @@ export class World {
       if (field) {
         const s = field.sample(pos.x, pos.z);
         pos.elevation = s.d > 0 ? pavementHeight(s.d, s.u) : 0;
-      } else if (this.net.controls.get(n)?.[1] === upperRoad.node) {
+      } else if (control?.[1] === upperRoad.node) {
         const over =
           Math.abs((pos.progress - 0.5) * 12.8) -
           upperLip(upperZebra, (pos.progress - 0.5) * 12.8);

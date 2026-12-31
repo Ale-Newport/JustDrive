@@ -93,6 +93,85 @@ test("Luces · cada programa conserva solo las estructuras de la misma cámara y
   submit(spotLights);
   assert.equal(calls.length, 12);
 });
+test("Luces · se omiten valores iguales por programa, respetando RGB mutable, vectores, matrices de valores y texturas", () => {
+  const calls: string[] = [];
+  const field = (id: string, type: number) => ({
+    id,
+    type,
+    cache: [],
+    setValue(gl: unknown, v: unknown, t: unknown) {
+      assert.equal(gl, "gl");
+      assert.equal(t, 3);
+      assert.equal(this.id, id);
+      calls.push(id);
+    },
+  });
+  const color = field("diffuse", 0x8b51),
+    other = field("diffuse", 0x8b51),
+    rough = field("roughness", 0x1406),
+    vector = field("direction", 0x8b51),
+    sampler = field("map", 0x8b5e),
+    array = { ...field("values", 0x1406), size: 1 };
+  const renderer = {
+    info: {
+      render: { frame: 0 },
+      programs: [
+        {
+          cacheKey: "standard,uno",
+          getUniforms: () => ({
+            seq: [color, vector, sampler, { seq: [rough, array] }],
+          }),
+        },
+        { cacheKey: "basic,dos", getUniforms: () => ({ seq: [other] }) },
+      ],
+    },
+  } as unknown as T.WebGLRenderer;
+  prepareLightBlocks(renderer);
+  const c = new T.Color(0.2, 0.3, 0.4);
+  const send = (f: typeof color, value: unknown) => f.setValue("gl", value, 3);
+  send(rough, 0);
+  send(rough, 0);
+  send(rough, 0.1);
+  send(rough, 0.1);
+  send(color, c);
+  send(color, c.clone());
+  send(other, c);
+  prepareLightBlocks(renderer);
+  send(color, c);
+  c.b += 0.01;
+  send(color, c);
+  assert.deepEqual(calls, [
+    "roughness",
+    "roughness",
+    "diffuse",
+    "diffuse",
+    "diffuse",
+  ]);
+  calls.length = 0;
+  // Switching representation must invalidate the previous RGB triple.
+  send(color, new Float32Array([0, 1, 0]));
+  send(color, c);
+  send(color, new T.Vector3(1, 1, 1));
+  send(color, c);
+  for (let k = 0; k < 2; k++) {
+    send(array, [0]);
+    send(sampler, 3);
+    send(vector, new T.Vector3());
+  }
+  assert.deepEqual(calls, [
+    "diffuse",
+    "diffuse",
+    "diffuse",
+    "diffuse",
+    "values",
+    "map",
+    "direction",
+    "values",
+    "map",
+    "direction",
+  ]);
+});
+
 test("los materiales se piden para cada destino y se restaura el anterior aunque falle", () => {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(),

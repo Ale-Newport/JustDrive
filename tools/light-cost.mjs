@@ -1,6 +1,83 @@
 import { prepareLightBlocks } from "../apps/web/light-blocks.ts";
 import { pairedDraws, pairedStats } from "./paired-gpu.mjs";
 
+// The depth and colour targets share programs across views. For every
+// shortcut check the exact cache that Three would have consulted. Also
+// compare raw target pixels with all numeric shortcuts disabled.
+function checkNumeric(renderer, draw, diff) {
+  const fields = [];
+  let calls = 0,
+    passed = 0,
+    skipped = 0;
+  function collect(seq) {
+    for (const field of seq) {
+      if (field.seq) collect(field.seq);
+      else if (field.originalUpload)
+        fields.push({
+          field,
+          fast: field.setValue,
+          original: field.originalUpload,
+        });
+    }
+  }
+  for (const p of renderer.info.programs) collect(p.getUniforms().seq);
+  if (!fields.length) throw Error("Faltan campos de color y brillo");
+  function reset() {
+    for (const { field, fast, original } of fields) {
+      field.setValue = fast;
+      field.originalUpload = original;
+      field.previousX = NaN;
+    }
+  }
+  try {
+    // Start with empty fast caches. A completely static shot can reuse
+    // every value on a subsequent draw, so include both passes.
+    reset();
+    for (const { field, fast, original } of fields) {
+      field.originalUpload = function (gl, value, textures) {
+        passed++;
+        original.call(this, gl, value, textures);
+      };
+      field.setValue = function (gl, value, textures) {
+        calls++;
+        const n = passed;
+        fast.call(this, gl, value, textures);
+        if (n === passed) {
+          skipped++;
+          const match =
+            this.type === 0x1406
+              ? this.cache[0] === value
+              : this.cache[0] === value.r &&
+                this.cache[1] === value.g &&
+                this.cache[2] === value.b;
+          if (!match) throw Error("Uniforme desactualizado " + this.id);
+        }
+      };
+    }
+    const cold = draw(true);
+    const a = draw(true);
+    for (const { field, original } of fields) field.setValue = original;
+    const b = draw(true),
+      c = draw(true);
+    const changed = diff(a.pixels, b.pixels),
+      unstable = diff(b.pixels, c.pixels) + diff(cold.pixels, a.pixels);
+    if (
+      !skipped ||
+      !passed ||
+      calls !== skipped + passed ||
+      a.calls !== b.calls ||
+      (changed && !unstable)
+    )
+      throw Error(
+        "Comparación de campos " +
+          JSON.stringify({ calls, skipped, passed, changed, unstable }),
+      );
+    return { calls, passed, skipped, changed, unstable };
+  } finally {
+    reset();
+  }
+}
+
 // Instrument the structured uniforms before installing the optimisation.
 // The production camera prewarmer does not run in park-front.
 const before = new WeakMap();
@@ -107,6 +184,7 @@ export async function lightCost({ renderer, lighting, scene, cam }) {
       const changed = diff(a.pixels, b.pixels);
       const unstable = diff(a.pixels, d.pixels) + diff(b.pixels, c.pixels);
       const detail = {
+        numeric: checkNumeric(renderer, shot, diff),
         changed,
         unstable,
         calls: [b.calls, a.calls],
