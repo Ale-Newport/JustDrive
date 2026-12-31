@@ -1,4 +1,4 @@
-import { cars, type Vehicle } from "./vehicle.ts";
+import { cars, drivingSpec, type Vehicle } from "./vehicle.ts";
 import { clamp } from "./network.ts";
 
 export function wheelDegrees(c: Vehicle, range: number) {
@@ -9,7 +9,8 @@ export function wheelDegrees(c: Vehicle, range: number) {
 // decays as the combined contact force reaches the friction circle.
 // Neither the assumed lengths nor the power assistance are OEM data.
 export function steeringTorque(c: Vehicle, range: number) {
-  const s = cars[c.index];
+  const s = drivingSpec(c);
+  const midSpeed = c.v + c.spin * (s.laden?.balance?.offset ?? 0);
   const a = Math.sin(c.wheel),
     b = Math.cos(c.wheel);
   let moment = 0;
@@ -23,7 +24,7 @@ export function steeringTorque(c: Vehicle, range: number) {
       0,
       1,
     );
-    const speed = c.v - (c.spin * sign * s.track) / 2;
+    const speed = midSpeed - (c.spin * sign * s.track) / 2;
     const travel = Math.tanh(speed / 1.35);
     const trail = 0.015 + 0.22 * s.tread * spare * travel;
     // Reserve room for longitudinal and lateral force. Static scrub

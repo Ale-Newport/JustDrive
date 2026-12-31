@@ -131,6 +131,31 @@ test("Volante · fuerzas de sentido opuesto, pérdida de apoyo y descarga de la 
   close(steeringTorque(c, 900), 0);
 });
 
+test("Volante · el par depende del avance de la rueda incluso con el centro de masa desplazado", () => {
+  for (const [index] of cars.entries()) {
+    for (const id of [5, 6]) {
+      const loaded = vehicle(index, pose, id);
+      const original = vehicle(index, pose);
+      const offset =
+        ((id === 5 ? -1 : 1) * 0.37 * 75) / (cars[index].mass + 75);
+      for (const car of [loaded, original]) {
+        car.spin = 0.45;
+        car.wheel = 0.3;
+        const t = car.tyres[1];
+        t.load = 3200;
+        t.grip = 0.75;
+        t.lateral = -1400;
+        t.windup = 0.04;
+      }
+      for (const v of [-1, 0, 0.8]) {
+        original.v = v;
+        loaded.v = v - loaded.spin * offset;
+        close(steeringTorque(loaded, 900), steeringTorque(original, 900));
+      }
+    }
+  }
+});
+
 test("Volante · torsión a vehículo parado, memoria al invertir el giro y relajación con el avance", () => {
   const turn = (index: number, angle: number, wet = false) => {
     const c = vehicle(index, pose);

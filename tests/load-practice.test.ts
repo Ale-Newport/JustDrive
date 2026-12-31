@@ -12,6 +12,7 @@ import {
 } from "../core/spring.ts";
 import {
   advance,
+  step,
   vehicle,
   cars,
   restoreVehicle,
@@ -80,6 +81,111 @@ test("Carga · cuatro repartos por modelo, misma carrocería, óptica, ruedas y 
   }
   assert.deepEqual(cars, catalogue);
 });
+test("Carga · el peso de cada rueda se conserva al arrancar sobre una plataforma de 23 mm", () => {
+  for (const [index] of cars.entries()) {
+    for (let id = 0; id <= 6; id++) {
+      const flat = vehicle(index, p, id);
+      const raised = vehicle(index, p, id);
+      const platform = {
+        grade: 0,
+        bank: 0,
+        twist: 0,
+        patches: raised.tyres.map(() => ({
+          material: "asphalt" as const,
+          height: 0,
+          rise: 0.023,
+        })),
+      };
+      advance(flat, idle, 0);
+      advance(raised, idle, platform);
+      for (const [i, t] of raised.tyres.entries()) {
+        close(t.load, flat.tyres[i].load);
+        close(t.hub, 0.023);
+        close(t.sprung, 0.023);
+      }
+      // The same support must be recovered after moving the platform
+      // under a car initially at rest on the ground.
+      for (let k = 0; k < 720; k++) advance(flat, idle, platform);
+      for (const [i, t] of flat.tyres.entries())
+        assert.ok(Math.abs(t.load - raised.tyres[i].load) < 0.01);
+    }
+  }
+});
+
+test("Carga · impulso vertical por rueda al frenar en diagonal sobre adoquines mojados", () => {
+  for (const [index, base] of cars.entries()) {
+    for (const id of [0, 4, 5, 6]) {
+      for (const dir of [-1, 1]) {
+        const car = vehicle(index, { x: 0, z: 0, yaw: 0 }, id);
+        const s = drivingSpec(car);
+        car.v = 8.5;
+        car.gear = 1;
+        for (const tyre of car.tyres) tyre.omega = car.v / s.wheel;
+        const hits = new Set<number>();
+        let split = 0;
+        for (let n = 0; n < 120; n++) {
+          const center = bodyCenter(car, s);
+          const c = Math.cos(car.yaw),
+            d = Math.sin(car.yaw);
+          const patches = car.tyres.map((_, i) => {
+            const u = (i < 2 ? 0.5 : -0.5) * s.base;
+            const v = (i % 2 ? 0.5 : -0.5) * s.track;
+            const x = center.x + u * c - v * d;
+            const z = center.z + v * c + u * d;
+            const a = x + dir * 0.45 * z - 2.7;
+            const blend = Math.max(0, Math.min(1, a / 0.4, (2 - a) / 0.4));
+            if (blend) hits.add(i);
+            return {
+              material: "asphalt" as const,
+              pavingShare: blend,
+              height: 0.005 * blend,
+              rise: 0.023 * blend,
+            };
+          });
+          const before = car.tyres.map((t) => [t.hubSpeed, t.springSpeed]);
+          advance(
+            car,
+            { ...idle, hand: false, brake: n < 12 ? 0 : 0.32 },
+            { grade: 0, bank: 0, twist: 0, patches },
+            true,
+            false,
+            false,
+            undefined,
+            3,
+          );
+          for (const [i, t] of car.tyres.entries()) {
+            const front = i < 2;
+            const ref =
+              base.mass *
+              (front ? base.staticFront : 1 - base.staticFront) *
+              0.5;
+            const bias = s.laden?.balance;
+            const transfer = (front ? bias?.front.mass : bias?.rear.mass) ?? 0;
+            const corner =
+              s.mass * (front ? s.staticFront : 1 - s.staticFront) * 0.5 +
+              (i % 2 ? transfer : -transfer);
+            const wheel = wheelMass(ref);
+            // Summing the two vertical equations eliminates the spring,
+            // damper, bump stop and anti-roll forces at this corner.
+            const impulse =
+              wheel * (t.hubSpeed - before[i][0]) +
+              (corner - wheel) * (t.springSpeed - before[i][1]);
+            close((t.load - ref * radialRate * t.freeRise) * step, impulse);
+            assert.ok(t.load >= 0);
+          }
+          if (patches[0].pavingShare !== patches[1].pavingShare)
+            split = Math.max(
+              split,
+              Math.abs(car.tyres[0].grip - car.tyres[1].grip),
+            );
+        }
+        assert.equal(hits.size, 4);
+        assert.ok(split > 0.05);
+      }
+    }
+  }
+});
+
 test("Carga · el apoyo estático conserva la rigidez al entrar en el tope de suspensión", () => {
   for (const front of [true, false]) {
     for (const delta of [-35, 0, 45, 300]) {

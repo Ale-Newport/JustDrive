@@ -714,7 +714,10 @@ function corner(
   t.hub += verticalStep * t.hubSpeed;
   t.sprung += verticalStep * t.springSpeed;
   t.thump = Math.max(t.thump, Math.min(1.2, Math.abs(relative) * 0.75));
-  return (body + wheel) * reaction;
+  // freeRise already encodes the loaded support. Convert the radial
+  // response with the same reference mass as the hub equation or a
+  // raised contact would apply the payload a second time.
+  return reference * reaction;
 }
 // Anti-roll torque from local suspension travel. Read BOTH deflections
 // before stepping either corner. The bar redistributes force in the axle,
