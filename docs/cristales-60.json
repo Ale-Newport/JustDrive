@@ -1,0 +1,449 @@
+{
+  "versions": [
+    "6f502ac",
+    "5a71af7"
+  ],
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "devFrames": 48,
+  "devResolution": [
+    1920,
+    1080
+  ],
+  "devLocation": "Hoya",
+  "rainMm": 3,
+  "before": [
+    {
+      "night": false,
+      "keys": {
+        "24": 3039,
+        "switch": 12324,
+        "params": 3039
+      },
+      "count": 27697,
+      "stats": [
+        [
+          "switch MeshStandardMaterial static",
+          7237
+        ],
+        [
+          "24 MeshStandardMaterial static",
+          2912
+        ],
+        [
+          "params MeshStandardMaterial static",
+          2912
+        ],
+        [
+          "switch MeshLambertMaterial static",
+          2325
+        ],
+        [
+          "switch MeshLambertMaterial iColor",
+          652
+        ],
+        [
+          "switch ShaderMaterial static",
+          551
+        ],
+        [
+          "switch MeshDepthMaterial static",
+          480
+        ],
+        [
+          "switch MeshBasicMaterial static",
+          356
+        ],
+        [
+          "switch MeshDepthMaterial iColor",
+          300
+        ],
+        [
+          "switch MeshPhongMaterial static",
+          148
+        ],
+        [
+          "24 MeshPhongMaterial static",
+          122
+        ],
+        [
+          "params MeshPhongMaterial static",
+          122
+        ]
+      ]
+    },
+    {
+      "night": true,
+      "keys": {
+        "24": 3039,
+        "switch": 12363,
+        "params": 3039
+      },
+      "count": 27841,
+      "stats": [
+        [
+          "switch MeshStandardMaterial static",
+          7237
+        ],
+        [
+          "24 MeshStandardMaterial static",
+          2912
+        ],
+        [
+          "params MeshStandardMaterial static",
+          2912
+        ],
+        [
+          "switch MeshLambertMaterial static",
+          2269
+        ],
+        [
+          "switch MeshLambertMaterial iColor",
+          651
+        ],
+        [
+          "switch ShaderMaterial static",
+          647
+        ],
+        [
+          "switch MeshDepthMaterial static",
+          480
+        ],
+        [
+          "switch MeshBasicMaterial static",
+          356
+        ],
+        [
+          "switch MeshDepthMaterial iColor",
+          300
+        ],
+        [
+          "switch MeshPhongMaterial static",
+          148
+        ],
+        [
+          "24 MeshPhongMaterial static",
+          122
+        ],
+        [
+          "params MeshPhongMaterial static",
+          122
+        ]
+      ]
+    }
+  ],
+  "after": [
+    {
+      "night": false,
+      "keys": {
+        "24": 5,
+        "switch": 12267,
+        "params": 5
+      },
+      "count": 27697,
+      "stats": [
+        [
+          "switch MeshStandardMaterial static",
+          7237
+        ],
+        [
+          "switch MeshLambertMaterial static",
+          2269
+        ],
+        [
+          "switch MeshLambertMaterial iColor",
+          651
+        ],
+        [
+          "switch ShaderMaterial static",
+          551
+        ],
+        [
+          "switch MeshDepthMaterial static",
+          480
+        ],
+        [
+          "switch MeshBasicMaterial static",
+          356
+        ],
+        [
+          "switch MeshDepthMaterial iColor",
+          300
+        ],
+        [
+          "switch MeshPhongMaterial static",
+          148
+        ],
+        [
+          "switch MeshDepthMaterial inst",
+          96
+        ],
+        [
+          "switch LineBasicMaterial static",
+          96
+        ],
+        [
+          "switch MeshLambertMaterial inst",
+          77
+        ],
+        [
+          "switch MeshPhysicalMaterial static",
+          6
+        ]
+      ]
+    },
+    {
+      "night": true,
+      "keys": {
+        "24": 5,
+        "switch": 12373,
+        "params": 5
+      },
+      "count": 27871,
+      "stats": [
+        [
+          "switch MeshStandardMaterial static",
+          7237
+        ],
+        [
+          "switch MeshLambertMaterial static",
+          2269
+        ],
+        [
+          "switch MeshLambertMaterial iColor",
+          657
+        ],
+        [
+          "switch ShaderMaterial static",
+          647
+        ],
+        [
+          "switch MeshDepthMaterial static",
+          480
+        ],
+        [
+          "switch MeshBasicMaterial static",
+          356
+        ],
+        [
+          "switch MeshDepthMaterial iColor",
+          304
+        ],
+        [
+          "switch MeshPhongMaterial static",
+          148
+        ],
+        [
+          "switch MeshDepthMaterial inst",
+          96
+        ],
+        [
+          "switch LineBasicMaterial static",
+          96
+        ],
+        [
+          "switch MeshLambertMaterial inst",
+          77
+        ],
+        [
+          "switch MeshPhysicalMaterial static",
+          6
+        ]
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "name": "southDoors",
+      "edge": 230985,
+      "way": 1332411819,
+      "gpu": {
+        "changed": 0,
+        "unstable": 0,
+        "glassChanged": 0,
+        "glassUnstable": 0,
+        "glassCalls": 36,
+        "calls": 219,
+        "versions": [
+          36,
+          0
+        ],
+        "current": {
+          "count": 96,
+          "median": 5.1146,
+          "p95": 10.9103
+        },
+        "control": {
+          "count": 96,
+          "median": 5.12,
+          "p95": 9.3546
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0013,
+          "p95": 2.1037
+        }
+      }
+    },
+    {
+      "name": "facade",
+      "edge": 19416,
+      "way": 31545092,
+      "gpu": {
+        "changed": 1,
+        "unstable": 1,
+        "glassChanged": 0,
+        "glassUnstable": 0,
+        "glassCalls": 58,
+        "calls": 421,
+        "versions": [
+          58,
+          0
+        ],
+        "current": {
+          "count": 96,
+          "median": 6.2312,
+          "p95": 13.4884
+        },
+        "control": {
+          "count": 96,
+          "median": 6.2138,
+          "p95": 13.3372
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.005,
+          "p95": 4.0367
+        }
+      }
+    },
+    {
+      "name": "mall",
+      "edge": 19417,
+      "way": 31545092,
+      "gpu": {
+        "changed": 0,
+        "unstable": 0,
+        "glassChanged": 0,
+        "glassUnstable": 0,
+        "glassCalls": 48,
+        "calls": 366,
+        "versions": [
+          48,
+          0
+        ],
+        "current": {
+          "count": 96,
+          "median": 6.369,
+          "p95": 12.9703
+        },
+        "control": {
+          "count": 96,
+          "median": 6.3709,
+          "p95": 13.7408
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0147,
+          "p95": 3.849
+        }
+      }
+    },
+    {
+      "name": "entradaHoya",
+      "edge": 20021,
+      "way": 32196776,
+      "gpu": {
+        "changed": 0,
+        "unstable": 0,
+        "glassChanged": 0,
+        "glassUnstable": 0,
+        "glassCalls": 2,
+        "calls": 91,
+        "versions": [
+          2,
+          0
+        ],
+        "current": {
+          "count": 96,
+          "median": 4.1711,
+          "p95": 9.8401
+        },
+        "control": {
+          "count": 96,
+          "median": 4.185,
+          "p95": 9.7743
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0134,
+          "p95": 2.2254
+        }
+      }
+    },
+    {
+      "name": "houses",
+      "edge": 20021,
+      "way": 32196776,
+      "gpu": {
+        "changed": 0,
+        "unstable": 0,
+        "glassChanged": 0,
+        "glassUnstable": 0,
+        "glassCalls": 50,
+        "calls": 292,
+        "versions": [
+          50,
+          0
+        ],
+        "current": {
+          "count": 96,
+          "median": 6.6401,
+          "p95": 13.7376
+        },
+        "control": {
+          "count": 96,
+          "median": 6.6448,
+          "p95": 13.6739
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0107,
+          "p95": 2.5703
+        }
+      }
+    },
+    {
+      "name": "diegoPilarPasilloInteriorCurva",
+      "edge": 56621,
+      "way": 158895458,
+      "gpu": {
+        "changed": 654,
+        "unstable": 1353,
+        "glassChanged": 0,
+        "glassUnstable": 0,
+        "glassCalls": 28,
+        "calls": 245,
+        "versions": [
+          28,
+          0
+        ],
+        "current": {
+          "count": 96,
+          "median": 7.5054,
+          "p95": 15.0702
+        },
+        "control": {
+          "count": 96,
+          "median": 7.5237,
+          "p95": 13.855
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0318,
+          "p95": 2.3062
+        }
+      }
+    }
+  ]
+}

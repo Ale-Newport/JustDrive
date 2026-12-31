@@ -1,5 +1,67 @@
 # Validación de JustDrive
 
+## Alta con los cambios de cristales y neumáticos
+
+Se midió la [primera serie](alta-60.json) y la [repetición](alta-60b.json) de la compilación `index-B1g9x4Hh` en el mismo Apple M2 Max el 31 de diciembre de 2026. Se usó el [protocolo habitual](ingenieria.md#repetir-las-ocho-mediciones-en-alta) de Electron 45.8.2, Alta, 1920 × 1080, tráfico alto y lluvia inicial de 3 mm. El turismo de referencia circuló sin pasajeros adicionales. En la primera se recorrió la tabla de arriba abajo. En la segunda se empezó por Hoya al atardecer, Felo de noche, Felo al atardecer y Hoya de noche. Se terminó con Doctor Juan Díaz Rodríguez y Escaleritas, ambas con dos arranques. La última columna compara la [primera serie previa](alta-59c.json) y su [repetición](alta-59d.json) en los mismos órdenes.
+
+Cada celda indica la primera serie y la repetición. Se cuentan los intervalos mayores de 16,77 ms. El peor segundo es la menor tasa observada en una ventana de un segundo.
+
+| Salida | Media FPS | Peor segundo FPS | p99 en ms | Máximo en ms | Excesos | Excesos previos |
+|---|---:|---:|---:|---:|---:|---:|
+| Escaleritas · primer inicio | 120,01 / 120 | 119,75 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 2 / 0 |
+| Escaleritas · repetición | 120 / 120 | 119,76 / 119,75 | 10,3 / 10,4 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · primer inicio | 120 / 120,02 | 119,75 / 119,76 | 10,3 / 10,3 | 10,4 / 10,4 | 0 / 0 | 0 / 0 |
+| Doctor Juan Díaz Rodríguez · repetición | 120,02 / 120 | 119,75 / 119,75 | 10,3 / 10,3 | 10,4 / 10,5 | 0 / 0 | 0 / 0 |
+| Hoya del Enamorado · noche | 119,94 / 120 | 115,23 / 119,75 | 10,3 / 10,3 | 26,4 / 10,4 | 2 / 0 | 0 / 0 |
+| Pintor Felo Monzón · noche | 119,98 / 120 | 118,72 / 119,75 | 10,3 / 10,3 | 17,1 / 10,4 | 1 / 0 | 127 / 0 |
+| Hoya del Enamorado · atardecer | 119,96 / 120 | 117,8 / 119,75 | 10,3 / 10,4 | 18,2 / 10,4 | 1 / 0 | 422 / 0 |
+| Pintor Felo Monzón · atardecer | 120 / 120 | 119,75 / 119,75 | 10,4 / 10,4 | 10,5 / 10,5 | 0 / 0 | 1 / 0 |
+
+En la **primera serie**, durante 342,824 s se registraron 119,98 FPS de media y 115,23 en el peor segundo. De 41.131 intervalos, cuatro superaron 16,77 ms y ninguno pasó de 33,43 ms. El máximo fue de 26,4 ms.
+
+En la **repetición**, durante 341,008 s se registraron 120 FPS de media y 119,75 en el peor segundo. Ninguno de los 40.921 intervalos pasó de 16,77 ms. El máximo fue de 10,5 ms.
+
+Las dieciséis salidas conservaron la resolución y no hubo enlaces de programas WebGL después de iniciar la marcha.
+
+En la primera serie, Hoya de noche registró dos intervalos seguidos de 23,6 y 26,4 ms a los 24,25 s. Hoya al atardecer tuvo otro de 18,2 ms a los 24,85 s y Felo de noche uno de 17,1 ms a los 40,43 s. La segunda serie pasó completa. La caída de 552 a cuatro excesos en el primer orden es una comparación entre ejecuciones. La versión anterior también pasó limpia en el otro orden. Aún no se ha aislado una causa única ni se han verificado 60 FPS sin tirones en todas las condiciones.
+
+### Memoria y GPU en las salidas cortas
+
+Las mediciones con trazas se hicieron en procesos distintos de las series anteriores. El muestreo de asignaciones de V8 estima bytes por unidad de tiempo durante la ventana activa. No equivale al crecimiento de memoria residente. Para comparar, se han tomado los [perfiles de Hoya y Felo](pausas-59.json) y los [de la GC-23](gc23-59.json) de `index-QnTlIF-s`, anteriores a la última corrección de suspensión.
+
+| Zona | MB/s anteriores | MB/s ahora | Ventana en s | Recogidas menores | Recogidas mayores | Máximo dentro de la ventana en ms | Máximo durante el cierre en ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [GC-23 primer arranque](gc23-60.json) | 141,2 | 122,8 | 7,309 | 31 | 0 | 10,4 | 42,5 |
+| GC-23 repetición | 141,2 | 121,9 | 7,305 | 31 | 0 | 10,4 | 41,3 |
+| [Hoya de noche](pausas-60.json) | 177,7 | 118,3 | 11,505 | 46 | 0 | 10,4 | 41,2 |
+
+Los intervalos de cierre del perfil sí aparecen en los registros de diagnóstico. Se produjeron después de la ventana de muestreo. En Hoya habían sido 69 recogidas menores. La consulta `getParameters` ha salido de la lista de mayores asignadores. [Comparación de los cristales y las carcasas](ingenieria.md#cristales-y-ruedas-en-lluvia).
+
+Los temporizadores de GPU miden la pasada principal en una parte de los fotogramas. Una consulta puede incluir esperas y terminar en otra imagen. Las cifras de GPU no se suman a la separación entre imágenes.
+
+| Zona | p95 GPU en ms | Máximo GPU en ms | Segundo del pico | Intervalo máximo en ms | Intervalos > 16,77 ms |
+|---|---:|---:|---:|---:|---:|
+| GC-23 primer arranque | 9,355 | 14,296 | 11 | 10,4 | 0 |
+| GC-23 repetición | 8,112 | 12,624 | 9 | 10,4 | 0 |
+| Felo al atardecer | 12,805 | 25,790 | 57 | 10,4 | 0 |
+| Hoya al atardecer | 14,511 | 26,909 | 54 | 10,4 | 0 |
+| Felo de noche | 15,763 | 50,351 | 27 | 18,0 | 2 |
+| Felo de noche, segunda traza | 9,501 | 20,397 | 39 | 15,3 | 0 |
+| Hoya al atardecer, segunda traza | 13,302 | 26,599 | 41 | 10,4 | 0 |
+| Felo al atardecer, segunda traza | 9,956 | 23,964 | 36 | 10,4 | 0 |
+
+**Regresión en las dos trazas de Felo al atardecer** frente al p95 anterior de 9,193 ms. En la GC-23, los dos p95 anteriores eran de 10,715 y 8,492 ms. Son medidas de la salida de Doctor Juan Díaz Rodríguez. Queda por repetir la travesía completa.
+
+En Felo de noche, la consulta máxima del segundo 27 bajó a 8,518 ms al repetir la prueba. Los dos intervalos largos de la primera traza, 18 y 17 ms, empezaron a los 1,29 y 34,73 s. En Hoya al atardecer la GPU llegó a 18,644 y 16,778 ms durante el segundo 24. Las dos trazas mantuvieron la separación entre imágenes por debajo de 10,5 ms. Queda por medir el tiempo de presentación y comparar el trabajo del tráfico y los reflejos en el mismo instante. Ninguna traza de GPU marcó consultas inválidas. Se omitió una muestra en la primera traza de Felo de noche y otra en la segunda de Hoya al atardecer.
+
+## Frenada oblicua y retención en un rebaje
+
+El cálculo que decidía si se quedaba parado el coche al soltar el freno suponía que cada rueda sostenía la mitad de la carga de su eje. La fuerza en marcha y la del freno ya usaban la carga de cada rueda por separado. Ahora las tres decisiones, incluida la de frenar al cambiar el signo de la velocidad, usan la reacción de la suspensión del mismo paso. La pendiente local bajo cada huella se añade una sola vez a la inclinación general.
+
+El [ensayo de punto muerto](../tests/oblique-ramps.test.ts) coloca una rampa bajo una única rueda y un pasajero trasero de 75 kg a izquierda o derecha. Se eligió una pendiente próxima al umbral de retención del simulador, 0,13 m/s². Con el reparto simétrico resultaban 0,1299 m/s² y se inmovilizaban los 96 casos. Ahora, en el primer paso, los 48 con el pasajero del lado de la rampa se mueven cuesta abajo, con al menos 0,13179 m/s² de componente gravitatoria. Los otros 48 quedan quietos, con un máximo de 0,12801 m/s². Este ensayo comprueba la respuesta en el umbral del modelo. Falta calibrar el umbral con neumáticos y presiones reales.
+
+En los dos rebajes de Guillermo se ensayaron los doce coches, ambos asientos traseros, dos ángulos de aproximación de ±0,19 rad y firme seco o con 3 mm de agua. La velocidad inicial era de 1,9 m/s. Se aplicó un 56 % de pedal en el paso 53 a 120 Hz. En las **192 frenadas** las ruedas delanteras superaron la mitad de su huella sobre el rebaje con 15 a 33 pasos de diferencia. Ninguna trasera subió al pavimento. El coche se detuvo entre los pasos 75 y 138 y permaneció inmóvil hasta el final de los 1,5 s. Se midieron de 397 a 9.313 N por rueda, sin intersección con el bordillo alto.
+
 ## Alta tras corregir la suspensión con carga
 
 Se repitieron las dos series de ocho salidas en Alta del 31 de diciembre de 2026 con `index-ftYm2x1l` en el mismo M2 Max. Las pruebas de cadencia usan la berlina sin carga adicional. Se mantuvieron la resolución de 1920 × 1080, el tráfico alto y los 3 mm de agua. Ninguna de las dos series enlazó programas WebGL en marcha. Los tiempos de cada salida se conservan en la [primera serie](alta-59c.json) y la [repetición en el orden alternativo](alta-59d.json).

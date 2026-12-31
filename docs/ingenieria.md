@@ -1974,6 +1974,41 @@ En `passes.peakWindows` se guardan los cinco intervalos más largos de `requestA
 
 El tiempo entre inicios de dibujo incluye la actualización de la simulación y las esperas del navegador. La duración fuera de `render` no permite calcular la de la GPU. El diagnóstico puede alterar la cadencia y se mantiene separado de la [serie de producción](#repetir-las-ocho-mediciones-en-alta).
 
+## Cristales y ruedas en lluvia
+
+Al dibujar un material transparente de dos caras, Three.js cambia la cara activa, invalida la versión del material y vuelve a comprobar los parámetros del programa. Los cristales de los coches cercanos y de las pistas de pádel conservan las dos pasadas, primero la trasera y luego la delantera. Ambos objetos usan el mismo búfer de vértices. Cada uno mantiene su material y recibe los mismos datos de faros y entorno. Los modelos lejanos opacos conservan una sola malla.
+
+Para comparar en Chrome con el servidor de desarrollo abierto en 5173, ejecutar en serie desde la raíz.
+
+```sh
+node tools/park-front.mjs --mall southDoors facade mall --night --rain --glass-gpu
+node tools/park-front.mjs entradaHoya houses --night --rain --glass-gpu
+node tools/park-front.mjs --saramago diegoPilarPasilloInteriorCurva --night --rain --glass-gpu
+```
+
+[Medición de los cristales](cristales-60.json) en Alta, a 1920 × 1080. Se comparan 96 pares por cámara con el control de dos caras y el dibujo separado en la misma escena. Se cuentan los píxeles distintos en HDR y los que cambiaron al repetir el mismo modo. Se repite la comparación dejando pasar solo los dibujos del cristal. En las seis cámaras, las lunas aisladas dieron cero píxeles distintos y las mismas llamadas de dibujo. En la escena completa, cuatro vistas coincidieron. En la fachada hubo un píxel distinto y uno inestable. En el pasillo interior fueron 654 distintos y 1.353 inestables. La variación de GPU entre pares osciló entre −0,0318 y +0,0050 ms de mediana según la cámara. No se puede atribuir una mejora de tiempo de GPU a este cambio.
+
+En una captura de diagnóstico de 48 imágenes fijas en Hoya a las 17:40 y otra a las 22:12, con 3 mm de lluvia y el vehículo a 12 m del origen de la calle, se instrumentó la llamada de Three.js a `getParameters`. El contador por tanda pasó de 3.039 a 5 en ambos horarios. Desaparecieron 2.912 consultas de los vehículos y 122 de las pistas. Las llamadas de dibujo en la captura de tarde fueron 27.697 en cada versión. En la nocturna fueron 27.841 y 27.871. Son capturas independientes del servidor de desarrollo.
+
+Al cambiar la presión sobre una rueda, la normal de cada fila de la carcasa depende de la zona de transición de la huella. [La carcasa](../apps/web/tyre.ts) conserva ese factor y acumula las filas modificadas hasta que la GPU recibe los cambios, incluso si una cámara oculta la rueda. Para contrastar la versión anterior (`5a71af7`) y la nueva (`065b0b5`) se usaron los dos ejes de cada coche y la rueda de guagua con 256 estados por geometría. En los 6.400 estados se compararon byte a byte posición y normal de 24.883.200 vértices, sin diferencias. Los rangos de normales marcados para actualizar bajaron de 29.304.000 a 12.816.864 valores de 32 bits. Se contó con una subida por paso y se vaciaron los rangos tras cada lectura. Es una cuenta de atributos solicitados. El envío real depende de la frecuencia de dibujo y de si la rueda está a la vista. En cinco ejecuciones locales de Node con el orden anterior y luego nuevo, la mediana de tiempo acumulado en el método de giro fue de 292,6 y 49,0 ms respectivamente. La prueba de [rueda oculta](../tests/axle.test.ts) cubre el caso de varias actualizaciones antes de volver a dibujarla.
+
+Para reproducir el control de geometría, arrancar el mismo servidor y ejecutar la siguiente línea. Repetir con `--night --rain` y con `--low`.
+
+```sh
+node tools/park-front.mjs --saramago --jpeg diegoPilarPasilloEsquina diegoPilarPasilloChaflan diegoPilarPasilloInteriorCurva diegoPilarPasilloRetorno diegoPilarPasilloPaseo diegoPilarPasilloAro diegoPilarPasillosPlan
+```
+
+Para los perfiles en Electron, usar `npm run build` y detener el servidor de desarrollo. Ejecutar por separado de las series ordinarias.
+
+```sh
+node tools/benchmark-desktop.mjs --gc23 --night --trace-frames --trace-programs --trace-memory
+node tools/benchmark-desktop.mjs --gc23 --night --trace-programs --trace-gpu --trace-clock
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs --trace-memory
+node tools/benchmark-desktop.mjs --mall --sunset --trace-programs --trace-gpu --trace-clock
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs --trace-gpu --trace-clock
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs --trace-gpu --trace-clock
+```
+
 ## Repetir las ocho mediciones en alta
 
 Desde la raíz, en una sesión de escritorio que pueda abrir Electron, se ejecutan las seis salidas en serie. Se toma un perfil nuevo para cada salida y se reutiliza en una segunda pasada por cada paso inferior.

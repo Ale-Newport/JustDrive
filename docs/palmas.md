@@ -1116,6 +1116,26 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Retorno sur del aparcamiento de Guillermo
+
+En Hoya del Enamorado, la línea de la última plaza bajo las palmeras quedaba en diagonal respecto al giro del pasillo 56619 hacia el 56618. Vista desde la acera, la calzada terminaba en una pendiente de tierra. También se veía un corte al final de la fila central. La primera imagen ya tiene el chaflán nuevo, pero conserva los dos cortes.
+
+![Antes de cerrar los extremos se ve el talud bajo las plazas](media/guillermo-sur-antes-60.jpg)
+
+![Después del ajuste, el asfalto sigue la última marca hasta la punta de la acera](media/guillermo-sur-60.jpg)
+
+![El mismo encuentro con el pavimento mojado por la noche](media/guillermo-sur-lluvia-60.jpg)
+
+Se usó la ortofoto del IGN de 10 cm por píxel `guillermo-acceso.jpg` y el vuelo de 2021 del mismo [inventario](../geo/north.json). La última raya arranca a 41,2 m al este y 102,4 m al sur de la esquina noroeste de la imagen. Se conserva la inclinación estimada de 0,42 rad. Se redondeó la punta al sur de la raya y se prolongó el borde hacia la acera de Guillermo. La colisión sigue el mismo contorno. Dos paños de asfalto siguen las alturas del terreno y entran 12 mm por debajo de la rasante para salvar el remate de las plazas. Se conservan el sentido de los pasillos y las plazas.
+
+El ajuste de la punta es manual. Las sombras, la oclusión de los coches y el límite sur del recorte dejan incertidumbre sobre el cierre de la fila central y el empalme con la acera. La altura, el bisel y el despiece de las piedras requieren medidas en la calle. Aún se distingue una junta entre el pavimento del aparcamiento y la acera de la vía principal.
+
+![Detalle del borde, el bisel y las juntas de la acera de Guillermo](media/guillermo-chaflan-60.jpg)
+
+Cada piedra de 184 mm de ancho comparte sus dos esquinas con la siguiente. El perfil empieza 16 mm por debajo de la baldosa y asciende 26 mm en los primeros 22 mm de ancho. El relleno de losas entra bajo la piedra a partir de 66 mm. En los 450 tramos de la acera interior y los 224 del paseo, el cálculo independiente por tramo habría separado los extremos de 318 juntas en más de 1 mm, hasta 271 mm en una esquina. Las pruebas comprueban las dos distancias perpendiculares de cada encuentro y que ninguna piedra se invierte al girar.
+
+En dos franjas de 60 × 20 muestras, antes del relleno, 1.263 de 2.400 puntos se apartaban de la rasante en más de 25 mm. El mayor desnivel era de 468,4 mm en la fila central y 175,3 mm en la oriental. Tras la corrección, el error máximo fue de 12,0 y 13,2 mm respectivamente. La [comprobación de la malla](../tools/check-guillermo.mjs) pasó en las tres configuraciones con 23.049 muestras por vista cenital. Las tolerancias varían según la superficie. Solo se han medido las franjas indicadas en esos dos remates.
+
 ### Portales y ventanas bajas de Guillermo
 
 En la fachada curva junto al aparcamiento de Guillermo Santana Rivero, los tres portales tienen jambas con seis hiladas, dintel, rejilla sobre la puerta, tiras antideslizantes y una luminaria dentro del hueco. La luz sigue el encendido del alumbrado. Las dieciocho ventanas bajas llevan una protección con dos travesaños, barrotes y cuatro anclajes. [Detalle del portal](media/guillermo-portal-59.jpg) y [vista desde las plazas con lluvia nocturna](media/guillermo-luces-59.jpg).
