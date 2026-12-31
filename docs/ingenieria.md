@@ -1974,6 +1974,41 @@ En `passes.peakWindows` se guardan los cinco intervalos más largos de `requestA
 
 El tiempo entre inicios de dibujo incluye la actualización de la simulación y las esperas del navegador. La duración fuera de `render` no permite calcular la de la GPU. El diagnóstico puede alterar la cadencia y se mantiene separado de la [serie de producción](#repetir-las-ocho-mediciones-en-alta).
 
+## Parámetros de luz por cámara
+
+En Three.js r188, al volver a un programa se recorren otra vez todos los campos de los haces y sombras. [El control por pasada](../apps/web/light-blocks.ts) conserva la primera llamada a cada bloque de luces de ese programa. Evita las siguientes si se mantienen el contador de renderizado y la referencia a los datos. Así se conservan las comparaciones de Three.js antes de escribir en WebGL. Se mantiene la secuencia de dibujo original, incluidos los materiales transparentes.
+
+Este ajuste depende de la representación interna de los uniformes estructurados de Three.js r188. Solo se instala tras el enlace de programas y en materiales estándar de iluminación. Se omite al cambiar la revisión, faltar el bloque o estar activa la presentación XR. Los mapas, las unidades de textura y los materiales propios conservan sus actualizaciones. Cada vista de JustDrive usa una llamada separada al renderizador, incluidas las caras del cubo, los espejos y la reflexión de la carretera. Si se incorporan varias cámaras dentro de una misma llamada, habrá que desactivar esta ruta para ellas o incluir la cámara en la comprobación.
+
+Con Vite en el puerto 5173, ejecutar por separado las comparaciones en Chrome.
+
+```sh
+node tools/park-front.mjs --mall southDoors facade mall --night --rain --light-gpu
+node tools/park-front.mjs entradaHoya houses --night --rain --light-gpu
+node tools/park-front.mjs --saramago diegoPilarPasilloInteriorCurva --night --rain --light-gpu
+node tools/park-front.mjs --mall --rain --dusk --light-gpu facade mall
+node tools/park-front.mjs --rain --light-gpu houses
+```
+
+[El estudio](../tools/light-cost.mjs) compara la misma imagen antes y después del cambio y repite ambas lecturas para medir la variación de la propia escena. Luego desplaza la cámara 35 cm, gira 0,095 rad y reduce la intensidad de los focos al 36 %. Repite las lecturas y compara los campos de luz que recibiría el programa en cada actualización omitida de esa vista. Retira los contadores antes de cronometrar. Para cada posición original se alterna el orden del control y la versión ajustada en 96 pares. La columna de CPU mide la duración de la llamada al renderizador, incluidas posibles esperas del controlador. La de GPU procede de consultas asíncronas. Una diferencia negativa indica menor tiempo con el ajuste.
+
+## Instantes de presentación del compositor
+
+Las series ordinarias miden la separación entre marcas de `requestAnimationFrame`. Para comprobar qué notifica el compositor de la ventana de Electron, usar [el modo de presentación](../tools/presentation.mjs) en procesos adicionales. Hacer las mediciones de memoria, compilación y arranque por separado.
+
+```sh
+node tools/benchmark-desktop.mjs --moving --sunset --trace-programs --trace-presentation
+node tools/benchmark-desktop.mjs --mall --night --crawl --trace-programs --trace-presentation
+node tools/benchmark-desktop.mjs --moving --night --crawl --trace-programs --trace-presentation
+node tools/benchmark-desktop.mjs --mall --sunset --trace-programs --trace-presentation
+node tools/benchmark-desktop.mjs --gc23 --through --night --trace-programs --trace-presentation
+node tools/benchmark-desktop.mjs --gc23-south --through --night --trace-programs --trace-presentation
+```
+
+El instrumento abre una traza mínima en el proceso de prueba con las marcas de usuario y `disabled-by-default-display.framedisplayed`. Guarda los tiempos de `Display::FrameDisplayed` y usa dos marcas para trasladarlos al reloj de la página. Tras el último callback espera 100 ms para recibir notificaciones pendientes. Solo conserva las marcas comprendidas en el recorrido. Rechaza la medición si Chromium informa de pérdidas, falta alguno de los dos extremos por 250 ms o más, hay varios hilos emisores o los relojes divergen 0,5 ms o más.
+
+La salida contiene el recuento de marcas repetidas, el desfase de los extremos y los intervalos entre marcas únicas en orden temporal. Se conserva la separación entre dos presentaciones aunque entre ellas se hayan ejecutado más callbacks. El resumen calcula el peor segundo igual que en el [análisis de fotogramas](../tools/frame-series.mjs). Para cruzar ambos relojes se usa `presentation.peaks` con origen en el primer callback. Los picos dentro de `presentation.summary` toman como origen la primera presentación. La lista `seconds` recoge las ventanas con incumplimientos en cualquiera de las dos series y las de interés en Hoya y Felo. Una marca del compositor no demuestra que la imagen haya cambiado ni mide la latencia física del panel.
+
 ## Cristales y ruedas en lluvia
 
 Al dibujar un material transparente de dos caras, Three.js cambia la cara activa, invalida la versión del material y vuelve a comprobar los parámetros del programa. Los cristales de los coches cercanos y de las pistas de pádel conservan las dos pasadas, primero la trasera y luego la delantera. Ambos objetos usan el mismo búfer de vértices. Cada uno mantiene su material y recibe los mismos datos de faros y entorno. Los modelos lejanos opacos conservan una sola malla.

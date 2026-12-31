@@ -1,0 +1,705 @@
+{
+  "machine": "Apple M2 Max",
+  "date": "2026-12-31",
+  "runtime": "75aaab5",
+  "rainMm": 3,
+  "quality": "alta",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "lighting": [
+    {
+      "name": "southDoors",
+      "hour": 22,
+      "edge": 230985,
+      "programBlocks": 150,
+      "verified": 450,
+      "scenes": [
+        {
+          "changed": 3,
+          "unstable": 3,
+          "calls": [
+            219,
+            219
+          ],
+          "visits": [
+            570,
+            120
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            207,
+            207
+          ],
+          "visits": [
+            540,
+            120
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 2.8,
+          "p95": 6.7
+        },
+        "control": {
+          "count": 96,
+          "median": 3.35,
+          "p95": 7.3
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.4,
+          "p95": 3.1
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 5.1762,
+          "p95": 11.1375
+        },
+        "control": {
+          "count": 96,
+          "median": 5.16,
+          "p95": 11.1377
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0056,
+          "p95": 4.0636
+        }
+      }
+    },
+    {
+      "name": "facade",
+      "hour": 22,
+      "edge": 19416,
+      "programBlocks": 165,
+      "verified": 905,
+      "scenes": [
+        {
+          "changed": 1,
+          "unstable": 1,
+          "calls": [
+            421,
+            421
+          ],
+          "visits": [
+            1030,
+            125
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 2,
+          "calls": [
+            425,
+            425
+          ],
+          "visits": [
+            1045,
+            125
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.7,
+          "p95": 5.7
+        },
+        "control": {
+          "count": 96,
+          "median": 4.7,
+          "p95": 8.5
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -1,
+          "p95": 1.6
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.2384,
+          "p95": 12.7561
+        },
+        "control": {
+          "count": 96,
+          "median": 6.2532,
+          "p95": 12.7434
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0114,
+          "p95": 2.9266
+        }
+      }
+    },
+    {
+      "name": "mall",
+      "hour": 22,
+      "edge": 19417,
+      "programBlocks": 165,
+      "verified": 755,
+      "scenes": [
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            366,
+            366
+          ],
+          "visits": [
+            880,
+            125
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            380,
+            380
+          ],
+          "visits": [
+            895,
+            125
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.55,
+          "p95": 7.6
+        },
+        "control": {
+          "count": 96,
+          "median": 4.4,
+          "p95": 8.3
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.8,
+          "p95": 3.6
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.3995,
+          "p95": 12.4023
+        },
+        "control": {
+          "count": 96,
+          "median": 6.4129,
+          "p95": 13.549
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0299,
+          "p95": 3.65
+        }
+      }
+    },
+    {
+      "name": "entradaHoya",
+      "hour": 22,
+      "edge": 20021,
+      "programBlocks": 185,
+      "verified": 130,
+      "scenes": [
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            91,
+            91
+          ],
+          "visits": [
+            210,
+            80
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            89,
+            89
+          ],
+          "visits": [
+            205,
+            80
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 4.65,
+          "p95": 5.6
+        },
+        "control": {
+          "count": 96,
+          "median": 4.35,
+          "p95": 5.6
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.15,
+          "p95": 3.6
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 4.2239,
+          "p95": 9.6643
+        },
+        "control": {
+          "count": 96,
+          "median": 4.2419,
+          "p95": 10.1567
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0048,
+          "p95": 2.5546
+        }
+      }
+    },
+    {
+      "name": "houses",
+      "hour": 22,
+      "edge": 20021,
+      "programBlocks": 185,
+      "verified": 665,
+      "scenes": [
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            292,
+            292
+          ],
+          "visits": [
+            775,
+            110
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            284,
+            284
+          ],
+          "visits": [
+            760,
+            100
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.2,
+          "p95": 7.1
+        },
+        "control": {
+          "count": 96,
+          "median": 4,
+          "p95": 8.6
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.8,
+          "p95": 3.3
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.6246,
+          "p95": 13.073
+        },
+        "control": {
+          "count": 96,
+          "median": 6.6374,
+          "p95": 14.0617
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0059,
+          "p95": 3.085
+        }
+      }
+    },
+    {
+      "name": "diegoPilarPasilloInteriorCurva",
+      "hour": 22,
+      "edge": 56621,
+      "programBlocks": 155,
+      "verified": 430,
+      "scenes": [
+        {
+          "changed": 680,
+          "unstable": 1395,
+          "calls": [
+            245,
+            245
+          ],
+          "visits": [
+            550,
+            120
+          ]
+        },
+        {
+          "changed": 569,
+          "unstable": 1149,
+          "calls": [
+            281,
+            281
+          ],
+          "visits": [
+            565,
+            130
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 2.8,
+          "p95": 6.6
+        },
+        "control": {
+          "count": 96,
+          "median": 3.35,
+          "p95": 7.2
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.4,
+          "p95": 3.4
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 7.0691,
+          "p95": 14.4156
+        },
+        "control": {
+          "count": 96,
+          "median": 7.0863,
+          "p95": 13.9215
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0323,
+          "p95": 2.323
+        }
+      }
+    },
+    {
+      "name": "facade",
+      "hour": 20,
+      "edge": 19416,
+      "programBlocks": 160,
+      "verified": 910,
+      "scenes": [
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            420,
+            420
+          ],
+          "visits": [
+            1030,
+            120
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            424,
+            424
+          ],
+          "visits": [
+            1045,
+            120
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.5,
+          "p95": 6.9
+        },
+        "control": {
+          "count": 96,
+          "median": 4.6,
+          "p95": 8.4
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.9,
+          "p95": 2.4
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.2081,
+          "p95": 12.914
+        },
+        "control": {
+          "count": 96,
+          "median": 6.2084,
+          "p95": 12.6277
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": 0.0251,
+          "p95": 2.7117
+        }
+      }
+    },
+    {
+      "name": "mall",
+      "hour": 20,
+      "edge": 19417,
+      "programBlocks": 160,
+      "verified": 765,
+      "scenes": [
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            365,
+            365
+          ],
+          "visits": [
+            885,
+            120
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            379,
+            379
+          ],
+          "visits": [
+            900,
+            120
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3.4,
+          "p95": 8.1
+        },
+        "control": {
+          "count": 96,
+          "median": 4.2,
+          "p95": 9.2
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.8,
+          "p95": 4
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.4275,
+          "p95": 12.6247
+        },
+        "control": {
+          "count": 96,
+          "median": 6.4294,
+          "p95": 12.4904
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.0087,
+          "p95": 2.2593
+        }
+      }
+    },
+    {
+      "name": "houses",
+      "hour": 14,
+      "edge": 20021,
+      "programBlocks": 185,
+      "verified": 655,
+      "scenes": [
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            292,
+            292
+          ],
+          "visits": [
+            765,
+            110
+          ]
+        },
+        {
+          "changed": 0,
+          "unstable": 0,
+          "calls": [
+            284,
+            284
+          ],
+          "visits": [
+            750,
+            100
+          ]
+        }
+      ],
+      "cpu": {
+        "current": {
+          "count": 96,
+          "median": 3,
+          "p95": 7.4
+        },
+        "control": {
+          "count": 96,
+          "median": 3.9,
+          "p95": 8.1
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.7,
+          "p95": 3.6
+        }
+      },
+      "gpu": {
+        "current": {
+          "count": 96,
+          "median": 6.5495,
+          "p95": 13.6112
+        },
+        "control": {
+          "count": 96,
+          "median": 6.5697,
+          "p95": 12.733
+        },
+        "pairedMs": {
+          "count": 96,
+          "median": -0.018,
+          "p95": 4.4764
+        }
+      }
+    }
+  ],
+  "reference": "d02dbff",
+  "gallery": [
+    {
+      "name": "sliding",
+      "hour": 22,
+      "edge": 19417,
+      "identity": false,
+      "changed": 28302,
+      "unstable": 0,
+      "current": {
+        "count": 96,
+        "median": 4.4703,
+        "p95": 10.2869
+      },
+      "control": {
+        "count": 96,
+        "median": 4.4364,
+        "p95": 9.2055
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0197,
+        "p95": 2.3022
+      }
+    },
+    {
+      "name": "doors",
+      "hour": 22,
+      "edge": 19417,
+      "identity": false,
+      "changed": 8147,
+      "unstable": 0,
+      "current": {
+        "count": 96,
+        "median": 4.781,
+        "p95": 11.2122
+      },
+      "control": {
+        "count": 96,
+        "median": 4.7624,
+        "p95": 9.7932
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": 0.0324,
+        "p95": 2.6415
+      }
+    },
+    {
+      "name": "mall",
+      "hour": 22,
+      "edge": 19417,
+      "identity": false,
+      "changed": 581,
+      "unstable": 0,
+      "current": {
+        "count": 96,
+        "median": 6.4063,
+        "p95": 13.3879
+      },
+      "control": {
+        "count": 96,
+        "median": 6.418,
+        "p95": 13.0277
+      },
+      "pairedMs": {
+        "count": 96,
+        "median": -0.0048,
+        "p95": 4.5032
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "name": "facade",
+      "changed": 0,
+      "unstable": 0
+    },
+    {
+      "name": "galeriaSur",
+      "changed": 1791,
+      "unstable": 1
+    },
+    {
+      "name": "galeriaSur",
+      "changed": 1793,
+      "unstable": 1
+    }
+  ]
+}

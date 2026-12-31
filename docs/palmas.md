@@ -1116,6 +1116,25 @@ Se ha prolongado la acera interior junto a los tramos 188703 y 188704. Sus cuatr
 
 Los [ensayos de paso y apoyo](pruebas.md#peatón-y-rebajes-en-los-pasillos-de-guillermo) comprueban la marcha en los dos sentidos y la altura del pavimento. El desnivel de 1,68 m entre las dos posiciones de espera proviene del terreno del simulador. La ortofoto no permite confirmar la pendiente ni la presencia de escalones.
 
+### Altura de los escaparates en las dos galerías de Felo
+
+La acera tiene pendiente. Las puertas y la distribución de los expositores usaban módulos de 8,5 m, pero el suelo interior cambiaba de altura al pasar cierto número de montantes. Una misma estantería podía quedar partida entre dos cristales. Se midió el defecto leyendo las cotas guardadas en los vértices antes y después de la corrección.
+
+| Superficie de exposición | Paños antes y ahora | Paños que atravesaban una división | Discordancias respecto al primer paño del local | Desnivel máximo dentro de un local antes y ahora |
+|---|---:|---:|---:|---:|
+| Detallada | 198 y 247 | 49 | 50 | 69 y 0 cm |
+| Simplificada | 97 y 149 | 52 | 10 | 64 y 0 cm |
+
+Se cortó solo la capa que dibuja el interior, en el punto en que cruza la división entre dos locales. Se conservan las hojas de vidrio, los marcos exteriores, las columnas y las colisiones. Cada local con puerta toma la altura de su umbral. Para los demás se usa el terreno a mitad del tramo, 2,1 m hacia la acera. La [comprobación de las dos fachadas](../tests/shop-walk.test.ts) compara el suelo con las trece puertas y con todos los paños de cada local. El error máximo respecto al umbral bajó de 206,5 a 5,0 mm en detalle alto y de 170,1 a 5,0 mm en la geometría simplificada. La precisión de las alturas en el búfer es de un centímetro.
+
+Los locales de planta baja ganaron un pasillo al fondo, con zócalo, luz, jambas y puerta doble. Al mover la cabeza cambia la parte visible de cada pared lateral. Los expositores y las lámparas delante del pasillo siguen ocultándolo desde ángulos oblicuos. Se trata de un interior simulado. No se conoce la distribución real de las tiendas ni se han añadido accesos transitables.
+
+![Antes del ajuste, una misma tienda muestra varias alturas y un muro al fondo](media/felo-local-antes-61.jpg)
+
+![Después del ajuste, el suelo de ambos lados se une al acceso](media/felo-local-61.jpg)
+
+![Vista oblicua bajo la marquesina con lluvia nocturna](media/felo-galeria-61.jpg)
+
 ### Retorno sur del aparcamiento de Guillermo
 
 En Hoya del Enamorado, la línea de la última plaza bajo las palmeras quedaba en diagonal respecto al giro del pasillo 56619 hacia el 56618. Vista desde la acera, la calzada terminaba en una pendiente de tierra. También se veía un corte al final de la fila central. La primera imagen ya tiene el chaflán nuevo, pero conserva los dos cortes.
