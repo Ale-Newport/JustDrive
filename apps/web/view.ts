@@ -89,6 +89,7 @@ import {
   vehicleMesh,
 } from "./car.ts";
 import { World } from "./world.ts";
+import { parkedVisibility } from "../../core/parked-neighborhood.ts";
 import { type Vehicle, type Input, cars } from "../../core/vehicle.ts";
 import {
   Network,
@@ -238,6 +239,7 @@ export class View {
   pedals?: Input;
   gearbox: Gearbox;
   parked = new Map<number, T.Group>();
+  private parkingRevision = -1;
   private readonly fleet = new ParkedFleet();
   private rows?: RowModels;
   private closed = false;
@@ -1151,11 +1153,21 @@ export class View {
     this.clock++;
     // Camera preparation draws at t=0, before the first wet tyre moves.
     spray?.end(t === 0);
-    world.parked.forEach((p, i) => {
+    const parkingRows = world.nearbyParking;
+    parkingRows.update(car, world.parked);
+    if (this.parkingRevision !== parkingRows.revision) {
+      for (const g of this.parked.values()) g.visible = false;
+      this.parkingRevision = parkingRows.revision;
+    }
+    for (let slot = 0; slot < parkingRows.ids.length; slot++) {
+      const i = parkingRows.ids[slot],
+        p = parkingRows.fixed[slot];
       let g = this.parked.get(i);
-      if (Math.hypot(p.x - car.x, p.z - car.z) > 124) {
+      const rx = p.x - car.x,
+        rz = p.z - car.z;
+      if (rx * rx + rz * rz > parkedVisibility ** 2) {
         if (g) g.visible = false;
-        return;
+        continue;
       }
       if (!g) {
         g = this.parkedCar(p, place);
@@ -1164,7 +1176,7 @@ export class View {
         root.add(g);
       }
       g.visible = true;
-    });
+    }
     this.streetRows.update(
       world,
       car,
@@ -1528,7 +1540,13 @@ export class View {
     this.stage?.("mirrors");
     this.scan =
       car.gear === -1 && s.parkingAid !== false && car.on
-        ? scanBumper(car, world.net, this.edge, world.parked, actors)
+        ? scanBumper(
+            car,
+            world.net,
+            this.edge,
+            parkingRows.contacts(car, world),
+            actors,
+          )
         : undefined;
     if (inside) {
       this.reverse.render(

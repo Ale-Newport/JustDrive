@@ -15,8 +15,14 @@ export function interpolate(p: number[][], z: number) {
     if (z < p[j][0]) hi = j;
     else lo = j;
   }
-  const [a, x, m] = p[lo],
-    [b, y, n] = p[hi];
+  const left = p[lo],
+    right = p[hi];
+  const a = left[0],
+    x = left[1],
+    m = left[2],
+    b = right[0],
+    y = right[1],
+    n = right[2];
   if (z < a) return x + (z - a) * m;
   if (z > b) return y + (z - b) * n;
   const t = (z - a) / (b - a);

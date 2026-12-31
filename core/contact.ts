@@ -86,6 +86,19 @@ export function hullContact(
         other.width ** 2)
   )
     return;
+  return projectedContact(a, body, b, other, x, z);
+}
+
+// Keep the closure and the four projection axes off the common
+// rejection path for parked rows and traffic on other lanes.
+function projectedContact(
+  a: Pose,
+  body: Extent,
+  b: Pose,
+  other: Extent,
+  x: number,
+  z: number,
+) {
   const c = Math.cos(a.yaw),
     s = Math.sin(a.yaw),
     d = Math.cos(b.yaw),

@@ -189,6 +189,7 @@ import { seguraRoof, smallPart } from "./segura.ts";
 import { fondosStreet, fondosFacade } from "./fondos.ts";
 import { section as fondosSection } from "../../core/fondos.ts";
 import { fondosParking } from "../../core/parking.ts";
+import { ParkedNeighborhood } from "../../core/parked-neighborhood.ts";
 import {
   westBuilding,
   isWest,
@@ -2044,6 +2045,7 @@ export class World {
   cyclists: Cyclist[] = [];
   bay?: Bay;
   parked: Parked[];
+  readonly nearbyParking = new ParkedNeighborhood();
   shopReflection?: StreetReflections;
   footprints = new Map<string, Footprint[]>();
   trunks = new Map<string, Trunk[]>();
@@ -2280,7 +2282,7 @@ export class World {
               if (this.closed || !this.needed.has(k)) {
                 dispose(g);
                 this.footprints.delete(k);
-                this.rows.delete(k);
+                if (this.rows.delete(k)) this.rowsVersion++;
                 this.routes.delete(k);
                 this.fields.delete(k);
                 this.trunks.delete(k);

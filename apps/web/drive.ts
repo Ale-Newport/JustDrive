@@ -2114,10 +2114,7 @@ export async function drive(
         if (!colliding && speed > 0.15)
           log("off", "Contacto con elemento fijo de la estación");
       }
-    for (const parked of [
-      ...view.world.parked,
-      ...view.world.parkedNear(c, 9),
-    ]) {
+    for (const parked of view.world.nearbyParking.contacts(c, view.world)) {
       const hit = vehicleContact(c, parked, cars[parked.index]);
       if (!hit || !overlapsLevel(net, c, edge, parked, 0)) continue;
       contact = true;
